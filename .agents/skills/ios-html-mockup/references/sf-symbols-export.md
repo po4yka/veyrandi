@@ -16,7 +16,9 @@ catalog as the artwork source.
 ## Steps
 
 1. Put one symbol name per line in a text file. Check each name in
-   `Contents/Resources/Metadata/name_availability.plist` of the app.
+   `Contents/Resources/Metadata/name_availability.plist` of the app. A tab, toolbar, or
+   menu symbol must have a year of 2025 or earlier (iOS 26.0); see
+   [visual system](visual-system.md#icon-roles).
 2. Create a scratch Python environment with `fonttools` and `pillow` in ignored local output.
 3. Render the lookup keys:
    `swift scripts/render-symbol-keys.swift <key-dir> $(cat names.txt)`

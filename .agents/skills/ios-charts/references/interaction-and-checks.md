@@ -1,7 +1,8 @@
 # Interaction and checks
 
-The complete versions of the snippets typecheck for an iOS 26.0 Simulator target
-with Swift 6 against the Xcode 27.0 SDK. Typechecking does not prove gesture
+The complete versions of the snippets typecheck for iOS 26.0 and iOS 27.0
+Simulator targets against the Xcode 27.0 SDK, with the project Swift settings
+(Swift 6 mode, warnings as errors, upcoming features). Typechecking does not prove gesture
 behavior: check selection, scrub, and hover in the Simulator and with a pointer on
 iPad.
 
@@ -48,6 +49,25 @@ default selection gesture of `chartXSelection`:
 Check on a device or the Simulator that a plain tap still selects and that the
 page still scrolls. The hold duration is a design value: take it from the motion
 plan, not from this snippet.
+
+On iOS 27, `LongPressGesture` and `DragGesture` take `inputKinds:`. Use
+`.directTouch` so that the scrub does not compete with pointer hover on iPad.
+Attach it in an `if #available(iOS 27, *)` branch; keep the gesture above for
+iOS 26:
+
+```swift
+@available(iOS 27, *)
+@MainActor
+func touchScrub(_ proxy: ChartProxy) -> some Gesture {
+    LongPressGesture(minimumDuration: 0.3, inputKinds: .directTouch)
+        .sequenced(before: DragGesture(minimumDistance: 0, inputKinds: .directTouch))
+        .onChanged { value in
+            if case .second(true, let drag?) = value {
+                proxy.selectXValue(at: drag.location.x)
+            }
+        }
+}
+```
 
 **Pointer hover on iPad.** A hover previews a day without a selection, and leaving
 the plot restores the previous state:
@@ -122,6 +142,9 @@ chart. A range control offers only covered ranges and All (net worth history).
   dark, hidden mode, and one accessibility text size.
 - **UI tests**: add the chart screen to the accessibility audit
   ([ios-accessibility](../../ios-accessibility/references/swiftui-patterns.md#automated-audit)).
+  On an iOS 27 Simulator, `XCUIDevice.shared.voiceOverService` can move VoiceOver
+  through the summary and the marks and return the spoken text; use it inside
+  `if #available(iOS 27, *)`.
 - **Manual**: VoiceOver reading of the summary and the marks, the audio graph,
   Reduce Motion, and selection with touch and with a pointer. A screenshot does not
   prove these.

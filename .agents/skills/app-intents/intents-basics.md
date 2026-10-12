@@ -42,8 +42,8 @@ Every intent conforms to `AppIntent` and must provide a static title and a `perf
 import AppIntents
 
 struct OpenSettingsIntent: AppIntent {
-    static var title: LocalizedStringResource = "Open Settings"
-    static var description: IntentDescription = "Opens the app settings screen"
+    static let title: LocalizedStringResource = "Open Settings"
+    static let description: IntentDescription = "Opens the app settings screen"
 
     func perform() async throws -> some IntentResult {
         await MainActor.run {
@@ -72,7 +72,7 @@ Return a spoken/displayed response to the user:
 
 ```swift
 struct CheckBalanceIntent: AppIntent {
-    static var title: LocalizedStringResource = "Check Balance"
+    static let title: LocalizedStringResource = "Check Balance"
 
     func perform() async throws -> some IntentResult & ReturnsValue<String> & ProvidesDialog {
         let balance = await AccountService.shared.currentBalance()
@@ -88,8 +88,9 @@ struct CheckBalanceIntent: AppIntent {
 
 ```swift
 struct ComposeMessageIntent: AppIntent {
-    static var title: LocalizedStringResource = "Compose Message"
-    static var openAppWhenRun = true
+    static let title: LocalizedStringResource = "Compose Message"
+    // iOS 26+: `openAppWhenRun` is deprecated; declare the mode instead
+    static let supportedModes: IntentModes = .foreground(.immediate)
 
     func perform() async throws -> some IntentResult {
         await MainActor.run {
@@ -102,7 +103,7 @@ struct ComposeMessageIntent: AppIntent {
 
 Opening the app is common, expected behavior — specifically to *show the user the change the intent made* (WWDC24 10176). Exactly two open patterns:
 
-1. The intent **inherently opens to a view** (Open Stopwatch) → conform to `OpenIntent` (see "OpenIntent for Entities" below); it implies `openAppWhenRun`.
+1. The intent **inherently opens to a view** (Open Stopwatch) → conform to `OpenIntent` (see "OpenIntent for Entities" below); it opens the app by default.
 2. The intent **completes with a UI change or shows search results** (Create Board finishing on the new board) → the system surfaces this as an **"Open When Run" toggle, default on**, so people can switch it off inside multi-step shortcuts where several intents run back-to-back without each app foregrounding.
 
 When opening to show a result, land **directly on the changed content with no additional in-app animations** — the user should be able to start working immediately (WWDC24 10176).
@@ -115,7 +116,7 @@ Use `@Parameter` to accept input from Siri or Shortcuts.
 
 ```swift
 struct CreateReminderIntent: AppIntent {
-    static var title: LocalizedStringResource = "Create Reminder"
+    static let title: LocalizedStringResource = "Create Reminder"
 
     @Parameter(title: "Title")
     var reminderTitle: String
@@ -148,8 +149,8 @@ Reference an `AppEntity` as a parameter so Siri can resolve it:
 
 ```swift
 struct OpenNoteIntent: AppIntent {
-    static var title: LocalizedStringResource = "Open Note"
-    static var openAppWhenRun = true
+    static let title: LocalizedStringResource = "Open Note"
+    static let supportedModes: IntentModes = .foreground(.immediate)
 
     @Parameter(title: "Note")
     var note: NoteEntity
@@ -231,25 +232,36 @@ An intent's summary reads: app name → verb → parameters (WWDC24 10176). The 
 
 ### Parameter Validation
 
-Validate input inside `perform()` and throw an error with a user-facing dialog:
+Validate input inside `perform()` and throw an error with a user-facing message. App Intents has no `IntentError` type: throw your own error that conforms to `CustomLocalizedStringResourceConvertible`, and the system shows its `localizedStringResource`:
 
 ```swift
+enum ReminderIntentError: Error, CustomLocalizedStringResourceConvertible {
+    case titleTooLong
+
+    var localizedStringResource: LocalizedStringResource {
+        switch self {
+        case .titleTooLong: "Title must be 200 characters or fewer."
+        }
+    }
+}
+
 func perform() async throws -> some IntentResult & ProvidesDialog {
     guard !reminderTitle.trimmingCharacters(in: .whitespaces).isEmpty else {
         throw $reminderTitle.needsValueError("Please provide a title for the reminder.")
     }
 
     guard reminderTitle.count <= 200 else {
-        throw IntentError.custom(
-            localizedDescription: "Title must be 200 characters or fewer."
-        )
+        throw ReminderIntentError.titleTooLong
     }
 
     // proceed with valid input
+    let reminder = Reminder(title: reminderTitle, dueDate: dueDate, priority: priority, notes: notes)
     try await ReminderStore.shared.save(reminder)
     return .result(dialog: "Created: \(reminderTitle)")
 }
 ```
+
+On iOS 27 and later, `AppIntentError(description:)` makes a one-off error without a custom type. Since iOS 18, `AppIntentError` also has predefined errors, such as `AppIntentError.UserActionRequired.signin` and `AppIntentError.Unrecoverable.networkFailure`.
 
 ## The perform() Method
 
@@ -272,7 +284,7 @@ When your intent produces output that another Shortcut can consume:
 
 ```swift
 struct CountItemsIntent: AppIntent {
-    static var title: LocalizedStringResource = "Count Items"
+    static let title: LocalizedStringResource = "Count Items"
 
     @Parameter(title: "List")
     var list: ListEntity
@@ -287,22 +299,28 @@ struct CountItemsIntent: AppIntent {
 ### Error Handling in perform()
 
 ```swift
+enum WorkIntentError: Error, CustomLocalizedStringResourceConvertible {
+    case notSignedIn, offline, failed
+
+    var localizedStringResource: LocalizedStringResource {
+        switch self {
+        case .notSignedIn: "Please sign in to your account first."
+        case .offline: "No network connection. Please try again later."
+        case .failed: "Something went wrong. Please try again."
+        }
+    }
+}
+
 func perform() async throws -> some IntentResult & ProvidesDialog {
     do {
         let result = try await service.doWork()
         return .result(dialog: "Done: \(result.summary)")
     } catch ServiceError.notAuthenticated {
-        throw IntentError.custom(
-            localizedDescription: "Please sign in to your account first."
-        )
+        throw WorkIntentError.notSignedIn
     } catch ServiceError.networkUnavailable {
-        throw IntentError.custom(
-            localizedDescription: "No network connection. Please try again later."
-        )
+        throw WorkIntentError.offline
     } catch {
-        throw IntentError.custom(
-            localizedDescription: "Something went wrong. Please try again."
-        )
+        throw WorkIntentError.failed
     }
 }
 ```
@@ -386,7 +404,7 @@ When you have an entity type that users open or view, conform to `OpenIntent`:
 
 ```swift
 struct OpenRecipeIntent: AppIntent, OpenIntent {
-    static var title: LocalizedStringResource = "Open Recipe"
+    static let title: LocalizedStringResource = "Open Recipe"
 
     @Parameter(title: "Recipe")
     var target: RecipeEntity
@@ -402,45 +420,50 @@ struct OpenRecipeIntent: AppIntent, OpenIntent {
 
 This enables "Open [recipe name] in [App Name]" automatically for all recipes.
 
-`OpenIntent` defines the `target` parameter and **implies `openAppWhenRun`** — delete the explicit property (WWDC24 10210).
+`OpenIntent` defines the `target` parameter and **opens the app by default** — delete any explicit `openAppWhenRun` (deprecated in iOS 26 in favor of `supportedModes`) (WWDC24 10210).
 
 ## Patterns
 
 ### ✅ Good Patterns
 
 ```swift
-// Clear, descriptive title
-static var title: LocalizedStringResource = "Add Item to Shopping List"
+struct AddShoppingItemIntent: AppIntent {
+    // Clear, descriptive title
+    static let title: LocalizedStringResource = "Add Item to Shopping List"
 
-// Descriptive parameter titles
-@Parameter(title: "Item Name")
-var itemName: String
+    // Descriptive parameter titles
+    @Parameter(title: "Item Name")
+    var itemName: String
 
-// Meaningful dialog responses
-return .result(dialog: "Added \(itemName) to your shopping list.")
+    // Optional parameters with sensible defaults
+    @Parameter(title: "Quantity", default: 1)
+    var quantity: Int
 
-// Optional parameters with sensible defaults
-@Parameter(title: "Quantity", default: 1)
-var quantity: Int
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        // Meaningful dialog responses
+        return .result(dialog: "Added \(itemName) to your shopping list.")
+    }
+}
 ```
 
 ### ❌ Anti-Patterns
 
 ```swift
-// Vague title
-static var title: LocalizedStringResource = "Do Action"
+struct DoActionIntent: AppIntent {
+    // Vague title
+    static let title: LocalizedStringResource = "Do Action"
 
-// Missing parameter title
-@Parameter
-var x: String
+    // Missing parameter title
+    @Parameter
+    var x: String
 
-// Silent result when user expects feedback
-return .result()  // User said "Add milk" and got no confirmation
+    func perform() async throws -> some IntentResult {
+        // Blocking work -- not async, holds the thread that runs perform()
+        heavyComputation()
 
-// Blocking the main thread
-func perform() async throws -> some IntentResult {
-    let result = heavyComputation()  // Not async, blocks
-    return .result(value: result)
+        // Silent result when user expects feedback
+        return .result()  // User said "Add milk" and got no confirmation
+    }
 }
 ```
 
@@ -471,7 +494,7 @@ struct TaskEntity: AppEntity {
         )
     }
 
-    static var defaultQuery = TaskEntityQuery()
+    static let defaultQuery = TaskEntityQuery()
 }
 
 // MARK: - Entity Query
@@ -493,8 +516,8 @@ struct TaskEntityQuery: EntityStringQuery {
 // MARK: - Intents
 
 struct AddTaskIntent: AppIntent {
-    static var title: LocalizedStringResource = "Add Task"
-    static var description: IntentDescription = "Creates a new task"
+    static let title: LocalizedStringResource = "Add Task"
+    static let description: IntentDescription = "Creates a new task"
 
     @Parameter(title: "Title")
     var taskTitle: String
@@ -521,8 +544,8 @@ struct AddTaskIntent: AppIntent {
 }
 
 struct CompleteTaskIntent: AppIntent {
-    static var title: LocalizedStringResource = "Complete Task"
-    static var description: IntentDescription = "Marks a task as complete"
+    static let title: LocalizedStringResource = "Complete Task"
+    static let description: IntentDescription = "Marks a task as complete"
 
     @Parameter(title: "Task")
     var task: TaskEntity

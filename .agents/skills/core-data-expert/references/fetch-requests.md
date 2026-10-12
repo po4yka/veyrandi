@@ -253,13 +253,15 @@ fetchedResultsController = NSFetchedResultsController(
 
 ### Delegate Methods (UITableView)
 
+View controllers are `@MainActor`, but `NSFetchedResultsControllerDelegate` is not, so a plain conformance is a Swift 6 error ("crosses into main actor-isolated code"). Mark it `@preconcurrency`: a controller on the `viewContext` calls its delegate on the main queue, and Swift checks that at run time.
+
 ```swift
-extension ArticlesViewController: NSFetchedResultsControllerDelegate {
-    func controllerWillChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {
+extension ArticlesViewController: @preconcurrency NSFetchedResultsControllerDelegate {
+    func controllerWillChangeContent(_ controller: NSFetchedResultsController<any NSFetchRequestResult>) {
         tableView.beginUpdates()
     }
     
-    func controller(_ controller: NSFetchedResultsController<NSFetchRequestResult>,
+    func controller(_ controller: NSFetchedResultsController<any NSFetchRequestResult>,
                    didChange anObject: Any,
                    at indexPath: IndexPath?,
                    for type: NSFetchedResultsChangeType,
@@ -287,7 +289,7 @@ extension ArticlesViewController: NSFetchedResultsControllerDelegate {
         }
     }
     
-    func controllerDidChangeContent(_ controller: NSFetchedResultsController<NSFetchRequestResult>) {
+    func controllerDidChangeContent(_ controller: NSFetchedResultsController<any NSFetchRequestResult>) {
         tableView.endUpdates()
     }
 }
@@ -335,8 +337,8 @@ class ArticlesViewController: UICollectionViewController {
     }
 }
 
-extension ArticlesViewController: NSFetchedResultsControllerDelegate {
-    func controller(_ controller: NSFetchedResultsController<NSFetchRequestResult>,
+extension ArticlesViewController: @preconcurrency NSFetchedResultsControllerDelegate {
+    func controller(_ controller: NSFetchedResultsController<any NSFetchRequestResult>,
                    didChangeContentWith snapshot: NSDiffableDataSourceSnapshotReference) {
         let snapshot = snapshot as NSDiffableDataSourceSnapshot<String, NSManagedObjectID>
         dataSource.apply(snapshot, animatingDifferences: true)

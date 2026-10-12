@@ -62,7 +62,9 @@ any release.
   active. A visible Mac window can belong to an app that is not frontmost, so the
   Mac stage must define when the cover shows.
 - Menu bar and Settings: reuse the iPad `.commands` (see `ipados-adaptive`);
-  decide whether app settings move to a `Settings` scene.
+  decide whether app settings move to a `Settings` scene. On macOS 27, menus and
+  context menus hide most menu item images, so each command name must be
+  clear without an icon.
 - Input: keyboard-first operation, pointer styles, and drag and drop as exports.
 - System surfaces: widgets on the Mac desktop, App Intents, and Spotlight follow
   their feature documents.
@@ -70,7 +72,8 @@ any release.
 ## Sources
 
 Facts come from `Package.swift`, `project.yml`, the `VeyrandiUI` sources, and
-SwiftUI interfaces typechecked for a macOS 26.0 target in the Xcode 27.0 SDK.
+SwiftUI interfaces typechecked for macOS 26.0 and macOS 27.0 targets in the Xcode
+27.0 SDK with the project Swift settings, and the macOS 27 release notes.
 Apple: [Configuring a multiplatform app](https://developer.apple.com/documentation/xcode/configuring-a-multiplatform-app-target),
 [Mac Catalyst](https://developer.apple.com/documentation/uikit/mac-catalyst),
 [Windows](https://developer.apple.com/design/human-interface-guidelines/windows),

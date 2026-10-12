@@ -52,7 +52,7 @@ public class Article: NSManagedObject {
 extension NSManagedObjectContext {
     func perform<T>(
         schedule: ScheduledTaskType = .immediate,
-        _ block: @escaping () throws -> T
+        _ block: @escaping @Sendable () throws -> T
     ) async rethrows -> T
 }
 ```
@@ -155,8 +155,10 @@ Task {
 
 ```swift
 extension NSPersistentContainer {
+    // The SDK marks the completion-handler API `NS_SWIFT_DISABLE_ASYNC`, so write the wrapper yourself.
+    // Name the continuation type: without it, the compiler cannot infer the closure.
     func loadPersistentStores() async throws {
-        try await withCheckedThrowingContinuation { continuation in
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
             self.loadPersistentStores { description, error in
                 if let error {
                     continuation.resume(throwing: error)
@@ -196,14 +198,14 @@ nonisolated struct CoreDataStore {
     
     // View context operations (main thread)
     @MainActor
-    func perform(_ block: (NSManagedObjectContext) throws -> Void) rethrows {
+    func perform<T>(_ block: (NSManagedObjectContext) throws -> T) rethrows -> T {
         try block(viewContext)
     }
     
-    // Background operations
+    // Background operations. The SDK `perform` block is `@Sendable`, so the block and its result must be too.
     @concurrent
-    func performInBackground<T>(
-        _ block: @escaping (NSManagedObjectContext) throws -> T
+    func performInBackground<T: Sendable>(
+        _ block: @escaping @Sendable (NSManagedObjectContext) throws -> T
     ) async rethrows -> T {
         let context = persistentContainer.newBackgroundContext()
         return try await context.perform {

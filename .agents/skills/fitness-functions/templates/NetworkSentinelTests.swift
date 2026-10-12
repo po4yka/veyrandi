@@ -9,10 +9,19 @@
 // Adapt the marked section to drive YOUR real production path (real
 // service, real composition; only storage in-memory), then assert the
 // counter stayed at zero.
+//
+// URLProtocol registration is process-wide, and Swift Testing runs tests in
+// parallel. `.serialized` keeps this suite's tests from sharing the counter
+// at the same time; the counter is a Mutex because URL loading calls
+// `canInit` on its own threads. Tests in OTHER suites still run in parallel:
+// keep network-using tests out of the run that includes this suite, or the
+// sentinel counts and fails their requests too.
 
 import Testing
 import Foundation
+import Synchronization
 
+@Suite(.serialized)
 struct NetworkSentinelTests {
 
     @Test func guaranteedOfflinePathIssuesNoNetworkRequests() async throws {
@@ -40,14 +49,15 @@ struct NetworkSentinelTests {
 /// every request it sees. The contract asserted above is ZERO ATTEMPTS,
 /// not zero successes.
 final class NetworkSentinelProtocol: URLProtocol, @unchecked Sendable {
-    // Test-only counter; one test method drives one sequential path.
-    nonisolated(unsafe) private static var count = 0
+    // Test-only counter. URL loading calls `canInit` from its own threads,
+    // so guard it with a Mutex instead of `nonisolated(unsafe)`.
+    private static let count = Mutex(0)
 
-    static var interceptedRequestCount: Int { count }
-    static func reset() { count = 0 }
+    static var interceptedRequestCount: Int { count.withLock { $0 } }
+    static func reset() { count.withLock { $0 = 0 } }
 
     override class func canInit(with request: URLRequest) -> Bool {
-        count += 1
+        count.withLock { $0 += 1 }
         return true
     }
 

@@ -1,6 +1,6 @@
 # Resizable windows and adaptive layouts
 
-Treat window dimensions as changeable throughout a scene's lifetime. iPad supports freely resized windows; iPhone Duo, Apple's folding iPhone, changes the app's available space as it opens and closes. Its outer display is broader and considerably shorter than other iPhones, while its larger inner display has a central fold. Most guidance below applies across devices. Rules marked iOS 27.1+ require that deployment target or an `if #available(iOS 27.1, *)` branch.
+Treat window dimensions as changeable throughout a scene's lifetime. iPad supports freely resized windows; iPhone Duo, Apple's folding iPhone, changes the app's available space as it opens and closes. Its outer display is broader and considerably shorter than other iPhones, while its larger inner display has a central fold. Most guidance below applies across devices. Rules marked iOS 27.1+ require that deployment target or an `if #available(iOS 27.1, *)` branch, and they also need the Xcode 27.1 SDK. The iOS 27.0 SDK in Xcode 27.0 does not declare these APIs, so do not write them with Xcode 27.0, even inside `#available`.
 
 Do not introduce newer layout APIs solely to modernize working code. Recommend additions only for requested behavior or a concrete layout problem; apply them within the user's requested scope. Keep deployment targets unchanged, and preserve an older-system fallback when adding an availability branch.
 
@@ -28,7 +28,7 @@ Strongly recommend Xcode 27 or newer, preferably 27.1. Builds made with Xcode 26
 
 ## Tab bars and toolbars
 
-- When creating tabs, navigation, and toolbars, prefer `TabView` and system toolbars to get the best system-native experience. iPhone Duo can combine them into a vertical outer-display bar; custom bars do not automatically relocate, overflow, or clear cameras, and no API adds those behaviors. If a custom bar is necessary, position it using `toolbarVerticalEdge` and reserved-region geometry on supported systems.
+- When creating tabs, navigation, and toolbars, prefer `TabView` and system toolbars to get the best system-native experience. iPhone Duo can combine them into a vertical outer-display bar; custom bars do not automatically relocate, overflow, or clear cameras, and no API adds those behaviors. If a custom bar is necessary, position it using `toolbarVerticalEdge` and reserved-region geometry on supported systems, building with the Xcode 27.1 SDK.
 - Supply both text and an icon for each tab and toolbar action, such as `Button("Compose", systemImage: "square.and.pencil", action: compose)`. Vertical bars show icons, while overflow menus also show titles. Title-only or custom-view items don't join the vertical bar.
 - Follow the semantic toolbar placement rules in `api.md`. Vertical bars arrange actions by purpose, not by a horizontal leading/trailing position.
 - In `NavigationSplitView`, attach toolbar declarations to the column whose content they control. Only detail-column actions migrate to the vertical bar; sidebar and content-column actions remain above their respective columns.
@@ -48,7 +48,7 @@ Strongly recommend Xcode 27 or newer, preferably 27.1. Builds made with Xcode 26
 
 ## Fold and camera geometry
 
-These APIs require iOS 27.1+.
+These APIs require iOS 27.1+ and the Xcode 27.1 SDK; Xcode 27.0 cannot compile them.
 
 - Add reserved-region handling only when a requested full-screen custom layout must avoid the fold or cameras, or testing reveals an overlap. System containers already account for these regions. Require an iOS 27.1+ target or a guarded branch preserving the older layout. Read `reservedRegions(kind: .division)` for the fold or `reservedRegions(kind: .occlusion)` for cameras from a `GeometryProxy`, obtained through `GeometryReader` or `onGeometryChange()`. Use each region's `frame` and check `isActive`; the fold becomes relevant when partly folded. Do not hardcode dimensions or positions. Frames already account for right-to-left mirroring.
 - Keep controls clear of active camera regions, where touches are suppressed. The outer camera always reserves space; the inner camera occludes content only while being used.
@@ -62,4 +62,4 @@ These APIs require iOS 27.1+.
 
 ## Checking changes
 
-For iPhone Duo work, inspect every screen, sheet, and popover on both displays in all rotations. Include vertical bars, controls near a partial fold, Split View on either side, and a right-to-left language. Folding and rotation in the simulator require manual Device Hub interaction. Check the outer-display cases available to you, then ask the user to cover the remaining manual cases and state which were not tested.
+For iPhone Duo work, inspect every screen, sheet, and popover on both displays in all rotations. Include vertical bars, controls near a partial fold, Split View on either side, and a right-to-left language. Folding and rotation in the simulator require manual Device Hub interaction. Xcode 27.0 has no iPhone Duo simulator; check `xcrun simctl list devicetypes` for the selected Xcode. Check the outer-display cases available to you, then ask the user to cover the remaining manual cases and state which were not tested.

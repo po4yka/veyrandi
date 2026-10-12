@@ -152,7 +152,7 @@ struct Recipe {
     @Guide(description: "Cooking time in minutes", .range(5...180))
     var cookingTime: Int
 
-    @Guide(description: "Difficulty level", .options(["Easy", "Medium", "Hard"]))
+    @Guide(description: "Difficulty level", .anyOf(["Easy", "Medium", "Hard"]))
     var difficulty: String
 
     @Guide(description: "List of ingredients", .count(3...15))
@@ -168,7 +168,9 @@ struct Recipe {
 | Constraint | Use Case | Example |
 |------------|----------|---------|
 | `.range(min...max)` | Numeric bounds | `.range(1...100)` |
-| `.options([...])` | Enum-like choices | `.options(["Low", "Medium", "High"])` |
+| `.anyOf([...])` | Enum-like string choices | `.anyOf(["Low", "Medium", "High"])` |
+| `.constant(value)` | Fixed string | `.constant("v1")` |
+| `.pattern(regex)` | String format | `.pattern(/[A-Z]{3}/)` |
 | `.count(n)` | Exact array length | `.count(5)` |
 | `.count(min...max)` | Array length range | `.count(3...10)` |
 
@@ -239,9 +241,10 @@ struct WeatherTool: Tool {
         var location: String
     }
 
-    func call(arguments: Arguments) async throws -> ToolOutput {
+    // `Output` is any `PromptRepresentable` type: a `String`, or a `@Generable` value.
+    func call(arguments: Arguments) async throws -> String {
         let weather = await WeatherService.shared.fetch(for: arguments.location)
-        return ToolOutput("Temperature: \(weather.temp)°F, Conditions: \(weather.conditions)")
+        return "Temperature: \(weather.temp)°F, Conditions: \(weather.conditions)"
     }
 }
 ```
@@ -258,8 +261,8 @@ Rules from the deep dive (WWDC25 301):
 ```swift
 let weatherTool = WeatherTool()
 let session = LanguageModelSession(
-    instructions: "You help users plan outdoor activities based on weather.",
-    tools: [weatherTool]
+    tools: [weatherTool],
+    instructions: "You help users plan outdoor activities based on weather."
 )
 
 // Model automatically calls tool when needed
@@ -335,8 +338,13 @@ struct StreamingView: View {
             generating: StoryIdea.self
         )
 
-        for try await snapshot in stream {
-            partial = snapshot
+        do {
+            // Each element is a `ResponseStream<StoryIdea>.Snapshot`; `content` is the partial value.
+            for try await snapshot in stream {
+                partial = snapshot.content
+            }
+        } catch {
+            partial = nil
         }
     }
 }
@@ -372,42 +380,68 @@ final class ChatViewModel {
 
 ## Error Handling
 
-⚠️ **`LanguageModelSession.GenerationError` is deprecated at iOS 27 and becomes _unavailable_ when you rebuild with Xcode 27.** This is a hard break, not a warning: Apple's deprecation note says apps built with Xcode 26 keep catching the old error until you rebuild, and you *must* move to the new types before submitting from Xcode 27. Its nine cases were split across **three** enums by concern.
+⚠️ **`LanguageModelSession.GenerationError` is deprecated in iOS 27.** It is not removed. Apple's note: apps built with Xcode 26 keep catching it until you rebuild; after you rebuild with Xcode 27, the framework throws the new error types on iOS 27. On iOS 26 devices, `GenerationError` is still the only type. So an app that supports iOS 26 needs **two paths**. Its nine cases were split across **three** enums by concern (`LanguageModelError`, `LanguageModelSession.Error`, `SystemLanguageModel.Error`), all iOS 27+.
 
 ```swift
 do {
     let response = try await session.respond(to: prompt)
-
-// ── LanguageModelError — model-level, backend-agnostic (any LanguageModel) ──
-} catch LanguageModelError.contextSizeExceeded(let e) {
-    // e.contextSize / e.tokenCount — recover by condensing the transcript (below)
-} catch LanguageModelError.guardrailViolation {
-    // Safety block: proactive features ignore silently;
-    // user-initiated features explain + offer alternatives (see safety-and-guardrails.md)
-} catch LanguageModelError.refusal(let e) {
-    // NOT a safety block — the model declined for its own reasons.
-    // e.explanation (and .explanationStream) say why. Surface it; don't retry blindly.
-} catch LanguageModelError.rateLimited(let e) {
-    // Server-backed models only. e.resetDate tells you when to retry, when known.
-} catch LanguageModelError.unsupportedLanguageOrLocale {
-    // Also pre-check SystemLanguageModel.default.supportedLanguages before prompting
-} catch LanguageModelError.unsupportedCapability(let e) {
-    // The backend doesn't do e.capability (tools / vision / reasoning / guided generation).
-    // Capabilities are NOT uniform across models — see models-and-agents.md.
-} catch LanguageModelError.timeout {
-
-// ── LanguageModelSession.Error — you drove the session wrong ──
-} catch LanguageModelSession.Error.concurrentRequests {
-    // Gate submit on session.isResponding — one request per session
-} catch LanguageModelSession.Error.transcriptMutationWhileResponding {
-    // Mutate session.transcript only while isResponding == false
-
-// ── SystemLanguageModel.Error — on-device assets ──
-} catch SystemLanguageModel.Error.assetsUnavailable {
-    // Model assets not on device — check availability first (see Quick Start)
-
+    show(response.content)
+} catch is CancellationError {
+    // Cancellation is never a model error — let the caller's task end.
 } catch {
-    print("Unexpected error: \(error)")
+    if #available(iOS 27, macOS 27, visionOS 27, *) {
+        handleModelError(error)
+    } else {
+        handleGenerationError(error)
+    }
+}
+
+@available(iOS 27, macOS 27, visionOS 27, *)
+func handleModelError(_ error: any Error) {
+    switch error {
+    // ── LanguageModelError — model-level, backend-agnostic (any LanguageModel) ──
+    case LanguageModelError.contextSizeExceeded(let e):
+        print(e.contextSize, e.tokenCount)   // recover by condensing the transcript (below)
+    case LanguageModelError.guardrailViolation:
+        break  // proactive features ignore silently; user-initiated features explain (safety-and-guardrails.md)
+    case LanguageModelError.refusal:
+        break  // NOT a safety block — the model declined. Its `explanation` says why; don't retry blindly.
+    case LanguageModelError.rateLimited:
+        break  // server-backed models only
+    case LanguageModelError.unsupportedLanguageOrLocale:
+        break  // also pre-check SystemLanguageModel.default.supportedLanguages
+    case LanguageModelError.unsupportedCapability:
+        break  // the backend doesn't do tools / vision / reasoning / guided generation (models-and-agents.md)
+    case LanguageModelError.timeout:
+        break
+    // ── LanguageModelSession.Error — you drove the session wrong ──
+    case LanguageModelSession.Error.concurrentRequests:
+        break  // gate submit on session.isResponding — one request per session
+    case LanguageModelSession.Error.transcriptMutationWhileResponding:
+        break  // mutate session.transcript only while isResponding == false
+    // ── SystemLanguageModel.Error — on-device assets ──
+    case SystemLanguageModel.Error.assetsUnavailable:
+        break  // model assets not on device — check availability first (Quick Start)
+    // ── PrivateCloudComputeLanguageModel.Error — server model only ──
+    case PrivateCloudComputeLanguageModel.Error.networkFailure,
+         PrivateCloudComputeLanguageModel.Error.quotaLimitReached,
+         PrivateCloudComputeLanguageModel.Error.serviceUnavailable:
+        break  // fall back to the on-device model or tell the user (models-and-agents.md)
+    default:
+        print("Unexpected error: \(error)")
+    }
+}
+
+// iOS 26 path. With an iOS 27 deployment target, delete it (it then warns as deprecated).
+func handleGenerationError(_ error: any Error) {
+    switch error {
+    case LanguageModelSession.GenerationError.exceededContextWindowSize:
+        break  // condense the transcript (below)
+    case LanguageModelSession.GenerationError.guardrailViolation:
+        break
+    default:
+        print("Unexpected error: \(error)")
+    }
 }
 ```
 
@@ -423,11 +457,11 @@ do {
 | `unsupportedLanguageOrLocale` | `LanguageModelError.unsupportedLanguageOrLocale` |
 | `concurrentRequests` | `LanguageModelSession.Error.concurrentRequests` (moved) |
 | `assetsUnavailable` | `SystemLanguageModel.Error.assetsUnavailable` (moved) |
-| `decodingFailure` | No documented successor — don't assume one; keep a `catch`-all |
+| `decodingFailure` | `GeneratedContent.ParsingError` (the SDK deprecation message names it) |
 
 New in iOS 27 with no iOS 26 equivalent: `LanguageModelError.timeout`, `.unsupportedCapability`, `.unsupportedTranscriptContent`, and `LanguageModelSession.Error.transcriptMutationWhileResponding`.
 
-❌ There is **no** `.cancelled` case — on any of these enums, in any OS version. Cancellation surfaces as Swift's `CancellationError`, so `catch is CancellationError` (or just let it propagate); don't write a `catch GenerationError.cancelled`, which never compiled.
+❌ There is **no** `.cancelled` case — on any of these enums, in any OS version. Cancellation surfaces as Swift's `CancellationError`, so `catch is CancellationError` (or just let it propagate).
 
 ### Context-Overflow Recovery: Condense, Don't Discard (WWDC25 301)
 
@@ -435,7 +469,7 @@ Apple's shown heuristic keeps the **first** transcript entry (the instructions �
 
 ```swift
 private func newSession(previousSession: LanguageModelSession) -> LanguageModelSession {
-    let allEntries = previousSession.transcript.entries
+    let allEntries = Array(previousSession.transcript)   // `Transcript` is a collection of entries
     var condensed = [Transcript.Entry]()
     if let first = allEntries.first {
         condensed.append(first)                          // instructions live here
@@ -455,7 +489,7 @@ Don't hardcode `4096` — query the model at runtime:
 
 ```swift
 let model = SystemLanguageModel.default
-let contextSize = try await model.contextSize
+let contextSize = model.contextSize   // synchronous; no `try` or `await`
 print("Context size: \(contextSize)")
 // 4,096 on the first-generation model; 8,192 on the rebuilt iOS 27 on-device model;
 // 32,000 on PrivateCloudComputeLanguageModel (WWDC26 241) — always query, never hardcode
@@ -463,86 +497,73 @@ print("Context size: \(contextSize)")
 
 > `contextSize` is marked `@backDeployed(before: iOS 26.4, macOS 26.4, visionOS 26.4)`.
 
-### Measure Token Usage at Runtime
+### Measure Token Usage at Runtime (iOS 26.4+)
 
-Use `tokenUsage(for:)` to measure the exact token cost of each component instead of guessing:
+Use `tokenCount(for:)` to measure the exact token cost of each component instead of guessing. It is `async throws`, returns an `Int`, and needs iOS 26.4 / macOS 26.4. It has overloads for a prompt, `Instructions`, `[any Tool]`, a `GenerationSchema`, and transcript entries. There is no combined overload: add the parts.
 
 ```swift
-let model = SystemLanguageModel.default
+@available(iOS 26.4, macOS 26.4, visionOS 26.4, *)
+func measure(model: SystemLanguageModel, tools: [any Tool]) async throws {
+    let instructions = Instructions("You're a helpful assistant that generates haiku.")
+    let instructionTokens = try await model.tokenCount(for: instructions)
 
-// Measure instruction cost
-let instructions = Instructions("You're a helpful assistant that generates haiku.")
-let instructionTokens = try await model.tokenUsage(for: instructions)
-print(instructionTokens.tokenCount) // 16
+    // Tools are serialized into the prompt — measure them too
+    let toolTokens = try await model.tokenCount(for: tools)
+    print(instructionTokens + toolTokens)
 
-// Measure instructions + tools combined
-let tools = [MoodTool()]
-let combinedTokens = try await model.tokenUsage(for: instructions, tools: tools)
-print(combinedTokens.tokenCount) // 79 — tools add significant overhead!
+    let prompt = Prompt("Generate a haiku about Swift")
+    let promptTokens = try await model.tokenCount(for: prompt)
 
-// Measure a prompt
-let prompt = Prompt("Generate a haiku about Swift")
-let promptTokens = try await model.tokenUsage(for: prompt)
-print(promptTokens.tokenCount) // 14
-
-// Track cumulative usage in a multi-turn session
-let session = LanguageModelSession(model: model, tools: tools, instructions: instructions)
-let response = try await session.respond(to: prompt)
-let transcriptTokens = try await model.tokenUsage(for: session.transcript)
-print(transcriptTokens.tokenCount)
+    // Track cumulative usage in a multi-turn session
+    let session = LanguageModelSession(model: model, tools: tools, instructions: instructions)
+    _ = try await session.respond(to: prompt)
+    let transcriptTokens = try await model.tokenCount(for: session.transcript)
+    print(promptTokens, transcriptTokens)
+}
 ```
+
+On iOS 26.0 to 26.3, guard the call with `if #available(iOS 26.4, *)` and estimate instead.
 
 ### ⚠️ Tools Multiply Token Consumption
 
-Tool definitions are serialized as JSON schemas, which significantly inflates token usage. In the example above, adding a single tool jumped instructions from **16 → 79 tokens** (nearly 5x). Always measure before adding tools, and consider whether you truly need them for a given session.
+Tool definitions are serialized as JSON schemas, which significantly inflates token usage. In Apple's example, adding a single tool raised the instruction cost from about 16 to 79 tokens (nearly 5x). Always measure before adding tools, and consider whether you truly need them for a given session.
 
 ### Token Budget Monitoring
 
 Track context usage as a percentage to prevent overflows:
 
 ```swift
-extension SystemLanguageModel.TokenUsage {
-    func percent(ofContextSize contextSize: Int) -> Float {
-        guard contextSize > 0 else { return 0 }
-        return Float(tokenCount) / Float(contextSize)
-    }
-
-    func formattedPercent(ofContextSize contextSize: Int) -> String {
-        percent(ofContextSize: contextSize)
-            .formatted(.percent.precision(.fractionLength(0)).rounded(rule: .down))
-    }
+func formattedPercent(tokens: Int, contextSize: Int) -> String {
+    guard contextSize > 0 else { return "0%" }
+    let share = Double(tokens) / Double(contextSize)
+    return share.formatted(.percent.precision(.fractionLength(0)).rounded(rule: .down))
 }
-
-// Usage
-let contextSize = try await model.contextSize
-print(instructionTokens.formattedPercent(ofContextSize: contextSize)) // "0%"
-print(combinedTokens.formattedPercent(ofContextSize: contextSize))    // "1%"
 ```
 
 ### Pre-flight Token Budget Check
 
-Check if a prompt fits before sending to prevent `exceededContextWindowSize` errors:
+Check if a prompt fits before sending, to prevent a context-size error:
 
 ```swift
+@available(iOS 26.4, macOS 26.4, visionOS 26.4, *)
 func canFit(prompt: Prompt, in session: LanguageModelSession, model: SystemLanguageModel) async throws -> Bool {
-    let contextSize = try await model.contextSize
-    let transcriptTokens = try await model.tokenUsage(for: session.transcript)
-    let promptTokens = try await model.tokenUsage(for: prompt)
-    let totalNeeded = transcriptTokens.tokenCount + promptTokens.tokenCount
-    return totalNeeded < contextSize
+    let transcriptTokens = try await model.tokenCount(for: session.transcript)
+    let promptTokens = try await model.tokenCount(for: prompt)
+    return transcriptTokens + promptTokens < model.contextSize
 }
 ```
 
-### Debug with TranscriptDebugMenu
+### Inspect the transcript
 
-During development, drop `TranscriptDebugMenu` into your SwiftUI view hierarchy to visually inspect the full conversation transcript and token consumption in real time.
+During development, read `session.transcript` (a collection of `Transcript.Entry`) and profile a session with the Foundation Models instrument in Instruments to see token use and latency. There is no transcript debug view in the SDK.
 
 ### Strategies for Large Content
 
 ```swift
 // Break content into chunks
 func processLargeDocument(_ document: String) async throws -> [Summary] {
-    let chunks = document.split(every: 10000) // ~2500 tokens per chunk
+    // `chunked(_:maxCharacters:)` is your own helper, not a standard library API.
+    let chunks = chunked(document, maxCharacters: 10_000) // ~2500 tokens per chunk
     var summaries: [Summary] = []
 
     for chunk in chunks {
@@ -581,7 +602,7 @@ let highVariance = GenerationOptions(temperature: 2.0)
 ## Specialized Use Cases & Dev Tooling (WWDC25 286)
 
 - **Content tagging adapter**: `SystemLanguageModel(useCase: .contentTagging)` — specialized for tag/topic/action/emotion extraction; combine with `@Generable` results and `@Guide(.maximumCount(3))`; works with custom instructions.
-- **Custom adapters**: trainable with Apple's adapter-training toolkit, but Apple's caveat — it "requires responsibility to retrain as Apple improves the base model." Reach for prompt engineering + guided generation first.
+- **Custom adapters are removed**: `SystemLanguageModel.Adapter` and `SystemLanguageModel(adapter:guardrails:)` were deprecated in iOS 26.4 and are obsoleted in iOS 27 — code that uses them does not compile with the iOS 27 SDK. Use prompt engineering, guided generation, and tools instead.
 - **`#Playground` macro**: prompt the model from any Swift file in your project and see responses in the Xcode canvas (with access to your project's `@Generable` types) — the fastest prompt-iteration loop.
 - **Instruments**: the Foundation Models profiling template breaks down request latency — "understanding where latency goes can help you tweak the verbosity of your prompts, or determine when to call useful APIs such as prewarming" (`session.prewarm()` before the user's first request).
 - Gate submit buttons on `session.isResponding` — one request per session at a time.
@@ -628,10 +649,10 @@ let response = try await session.respond(
 ```swift
 @Generable
 struct Classification {
-    @Guide(description: "Category", .options(["Bug", "Feature", "Question", "Other"]))
+    @Guide(description: "Category", .anyOf(["Bug", "Feature", "Question", "Other"]))
     var category: String
 
-    @Guide(description: "Priority", .options(["Low", "Medium", "High"]))
+    @Guide(description: "Priority", .anyOf(["Low", "Medium", "High"]))
     var priority: String
 
     @Guide(description: "Brief summary")

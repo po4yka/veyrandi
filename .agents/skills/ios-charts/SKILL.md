@@ -103,5 +103,5 @@ Interaction, axes, performance, and tests are in
 
 DESIGN.md sections 4, 5, 9, 10, and 11; the design index chart gallery; and the
 Swift Charts interface of the iOS 27.0 SDK in Xcode 27.0. The snippets in the
-references typecheck for an iOS 26.0 Simulator target with Swift 6. They need no
-iOS 27 API.
+references typecheck for iOS 26.0 and iOS 27.0 Simulator targets with the project
+Swift settings. Only the touch-only scrub uses an iOS 27 API, behind `#available`.

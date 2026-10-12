@@ -2,7 +2,7 @@
 name: app-intents
 description: App Intents for Siri, Shortcuts, Spotlight, and Apple Intelligence integration including intent modes, interactive snippets, visual intelligence, and entity indexing. Use when implementing Siri integration, App Shortcuts, or Spotlight indexing.
 allowed-tools: [Read, Glob, Grep]
-last_verified: 2026-07-16
+last_verified: 2026-10-12
 review_by: 2027-06-22
 os_version: iOS 27 / macOS 27
 ---
@@ -47,7 +47,7 @@ What do you need?
 |       --> annotation APIs + EntityIdentifier (advanced-features.md)
 |
 +-- Let Siri execute intents from natural language
-|   --> App Schemas: @AppIntent(schema:) / @AssistantIntent (advanced-features.md)
+|   --> App Schemas: @AppIntent(schema:) / @AppEntity(schema:) (advanced-features.md)
 |
 +-- Feed entities to Apple Intelligence (Use Model action)
 |   --> AttributedString params + entity JSON + Find actions (entities-spotlight.md)
@@ -83,20 +83,30 @@ What do you need?
 | `@Parameter` macro | iOS 16 / macOS 13 | AppIntents |
 | `IndexedEntity` protocol | iOS 18 / macOS 15 | AppIntents |
 | `@Property` with `indexingKey` | iOS 18 / macOS 15 | AppIntents |
-| Intent Modes (`supportedModes`) | iOS 26 / macOS 26 | AppIntents |
+| `IntentDonationManager` | iOS 16 / macOS 13 | AppIntents |
+| `AppIntentsPackage` protocol | iOS 17 / macOS 14 (Swift packages and static libraries need Xcode 26 or later) | AppIntents |
+| Intent Modes (`supportedModes`), `continueInForeground` | iOS 26 / macOS 26 (`openAppWhenRun` deprecated) | AppIntents |
 | `requestChoice(between:)` | iOS 26 / macOS 26 | AppIntents |
 | `@ComputedProperty` | iOS 26 / macOS 26 | AppIntents |
 | `@DeferredProperty` | iOS 26 / macOS 26 | AppIntents |
 | `SnippetIntent` protocol | iOS 26 / macOS 26 | AppIntents |
-| `AppIntentsPackage` protocol | iOS 26 / macOS 26 | AppIntents |
-| Onscreen entities (`.userActivity()`) | iOS 26 / macOS 26 | AppIntents |
+| Onscreen entities: `NSUserActivity.appEntityIdentifier` | iOS 18.2 / macOS 15.2 | AppIntents |
+| Onscreen entities: `.appEntityIdentifier(_:)` view modifiers | iOS 18.4 / macOS 15.4 | AppIntents |
+| `IntentParameter.valueState` | iOS 18.2 / macOS 15.2 | AppIntents |
 | `@UnionValue` | iOS 18 / macOS 15 | AppIntents |
-| Assistant Schemas (`@AssistantIntent`) | iOS 18 | AppIntents |
+| `@AppIntent(schema:)`, `@AppEntity(schema:)`, `@AppEnum(schema:)` macros; mail and photos domains | iOS 18 / macOS 15 (`@Assistant*` macros deprecated) | AppIntents |
 | `Transferable` entities, `FileEntity` | iOS 18 / macOS 15 | AppIntents |
 | `UndoableIntent` | iOS 26 / macOS 26 | AppIntents |
-| App Schemas on `@AppIntent(schema:)` | iOS 27 / macOS 27 | AppIntents |
-| `IntentDonationManager`, `OwnershipProvidingEntity` | iOS 27 / macOS 27 | AppIntents |
-| AppIntentsTesting framework | Xcode 26 cycle (WWDC26) | AppIntentsTesting |
+| `CancellableIntent`, `IntentCancellationReason` | iOS 26.4 / macOS 26.4 | AppIntents |
+| App Schema domains messages, calendar, audio, clock, maps; `.system.open`, `.system.searchInApp` | iOS 27 / macOS 27 | AppIntents |
+| `OwnershipProvidingEntity`, `SyncableEntity`, `IndexedEntityQuery` | iOS 27 / macOS 27 | AppIntents |
+| `EntityQuery.displayRepresentations(for:)`, `allowedExecutionTargets` | iOS 27 / macOS 27 | AppIntents |
+| `LongRunningIntent`, `performBackgroundTask` | iOS 27 / macOS 27 | AppIntents |
+| `AppIntentError(description:)`, `CSSearchableItem.relatedAppEntityIdentifier` | iOS 27 / macOS 27 | AppIntents |
+| Entity identifiers on notifications, Now Playing, AlarmKit | iOS 27 | UserNotifications, NowPlaying, AlarmKit |
+| AppIntentsTesting framework | iOS 27 (Xcode 27); tests need an iOS 27 Simulator runtime | AppIntentsTesting |
+
+With a deployment target below iOS 27, put iOS 27 APIs behind `@available(iOS 27, *)` or `if #available(iOS 27, *)`.
 
 ## Quick Reference
 
@@ -117,7 +127,8 @@ What do you need?
 | Onscreen entity association | `.userActivity()` modifier | `advanced-features.md` |
 | Computed/deferred properties | `@ComputedProperty`, `@DeferredProperty` | `advanced-features.md` |
 | Share via packages | `AppIntentsPackage` | `advanced-features.md` |
-| Make intents Siri-executable | `@AppIntent(schema:)`, `@AssistantIntent` | `advanced-features.md` |
+| Make intents Siri-executable | `@AppIntent(schema:)`, `@AppEntity(schema:)` | `advanced-features.md` |
+| Cancellation, long-running work | `CancellableIntent`, `LongRunningIntent` | `advanced-features.md` |
 | Update-intent "clear vs leave unchanged" | `valueState` (`.set`/`.set(nil)`/`.unset`) | `advanced-features.md` |
 | Custom Siri dialog | `IntentDialog(full:supporting:)` | `advanced-features.md` |
 | Donate in-app UI actions | `IntentDonationManager` | `advanced-features.md` |
@@ -171,8 +182,8 @@ struct MyIntent: AppIntent {
 
 // ✅ Correct -- static title is required
 struct MyIntent: AppIntent {
-    static var title: LocalizedStringResource = "Do Something"
-    static var description: IntentDescription = "Performs the action"
+    static let title: LocalizedStringResource = "Do Something"
+    static let description: IntentDescription = "Performs the action"
 
     func perform() async throws -> some IntentResult {
         return .result()
@@ -188,10 +199,10 @@ func saveRecipe(_ recipe: Recipe) {
     database.save(recipe)
 }
 
-// ✅ Correct -- reindex after mutations
+// ✅ Correct -- index the changed entities after mutations
 func saveRecipe(_ recipe: Recipe) async throws {
     database.save(recipe)
-    try await CSSearchableIndex.default().indexAppEntities()
+    try await CSSearchableIndex.default().indexAppEntities([RecipeEntity(recipe)])
 }
 ```
 
@@ -200,8 +211,8 @@ func saveRecipe(_ recipe: Recipe) async throws {
 ```swift
 // ❌ Wrong -- forces app to foreground for a simple toggle
 struct ToggleFavoriteIntent: AppIntent {
-    static var title: LocalizedStringResource = "Toggle Favorite"
-    static var openAppWhenRun = true  // Unnecessary
+    static let title: LocalizedStringResource = "Toggle Favorite"
+    static let supportedModes: IntentModes = .foreground(.immediate)  // Unnecessary
 
     func perform() async throws -> some IntentResult {
         toggleFavorite()
@@ -211,7 +222,7 @@ struct ToggleFavoriteIntent: AppIntent {
 
 // ✅ Correct -- runs silently in background
 struct ToggleFavoriteIntent: AppIntent {
-    static var title: LocalizedStringResource = "Toggle Favorite"
+    static let title: LocalizedStringResource = "Toggle Favorite"
 
     static let supportedModes: IntentModes = .background
 
@@ -229,7 +240,7 @@ struct ToggleFavoriteIntent: AppIntent {
 struct NoteEntity: AppEntity {
     var id: String
     var title: String
-    // Missing: static var defaultQuery
+    // Missing: static let defaultQuery
 }
 
 // ✅ Correct -- provides a query so Siri can resolve entities
@@ -237,25 +248,27 @@ struct NoteEntity: AppEntity {
     var id: String
     var title: String
 
-    static var defaultQuery = NoteEntityQuery()
+    static let defaultQuery = NoteEntityQuery()
     // ... typeDisplayRepresentation, displayRepresentation
 }
 ```
 
-### 5. Returning too many Spotlight results
+### 5. Indexing too many entities in one call
 
 ```swift
-// ❌ Wrong -- indexing thousands of items at once blocks the main thread
+// ❌ Wrong -- builds and sends 50,000 entities in one call
 func indexAll() async throws {
     let allItems = database.fetchAll()  // 50,000 items
-    try await CSSearchableIndex.default().indexAppEntities()
+    try await CSSearchableIndex.default().indexAppEntities(allItems.map { RecipeEntity($0) })
 }
 
-// ✅ Correct -- batch index and run off main thread
+// ✅ Correct -- index in batches; there is no "index every entity of this type" call
 func indexAll() async throws {
-    try await CSSearchableIndex.default().indexAppEntities(
-        of: RecipeEntity.self
-    )
+    let allItems = database.fetchAll()
+    for start in stride(from: 0, to: allItems.count, by: 500) {
+        let batch = allItems[start..<min(start + 500, allItems.count)]
+        try await CSSearchableIndex.default().indexAppEntities(batch.map { RecipeEntity($0) })
+    }
 }
 ```
 
@@ -299,11 +312,13 @@ How to decide *what* to expose and how it should behave — from Apple's design 
 
 Before shipping App Intents integration:
 
-- [ ] Every `AppIntent` has a `static var title` and `static var description`
+- [ ] Every `AppIntent` has a `static let title` and `static let description` (a stored `static var` is a Swift 6 error: mutable global state)
 - [ ] Every `AppEntity` has `typeDisplayRepresentation`, `displayRepresentation`, and `defaultQuery`
 - [ ] `@Parameter` properties have descriptive titles
 - [ ] Entities used in Shortcuts have `EntityStringQuery` or `EntityPropertyQuery`
-- [ ] `IndexedEntity` types call `CSSearchableIndex.default().indexAppEntities()` after data changes
+- [ ] `IndexedEntity` types call `CSSearchableIndex.default().indexAppEntities(_:)` with the changed entities, and `deleteAppEntities(identifiedBy:ofType:)` for removed ones
+- [ ] Intents use `supportedModes`, not the deprecated `openAppWhenRun` (iOS 26 deployment target or later)
+- [ ] iOS 27 APIs (App Schema domains, `IndexedEntityQuery`, `displayRepresentations(for:)`, AppIntentsTesting) are behind `@available(iOS 27, *)` when the deployment target is lower
 - [ ] `@Property` fields used in indexing have `indexingKey` set
 - [ ] App Shortcuts have clear, natural-language phrases with `\(.applicationName)`
 - [ ] Intent modes match the actual work: background for data ops, foreground for UI
@@ -312,7 +327,7 @@ Before shipping App Intents integration:
 - [ ] `parameterSummary` includes every required parameter without a default — the Spotlight-on-Mac visibility gate (WWDC25 260)
 - [ ] Text-accepting parameters use `AttributedString`, not `String` (Use Model rich text, WWDC25 260)
 - [ ] `perform()` handles errors gracefully and returns meaningful dialog
-- [ ] Intents are tested in the order: AppIntentsTesting → Shortcuts → Spotlight → Siri (WWDC26 240)
+- [ ] Intents are tested in the order: AppIntentsTesting (iOS 27 Simulator) → Shortcuts → Spotlight → Siri (WWDC26 240)
 - [ ] Deep links from entity results navigate to the correct screen
 
 ## WWDC Session References

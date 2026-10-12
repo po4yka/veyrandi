@@ -1,13 +1,13 @@
 # SwiftUI Advanced Animations
 
-Transactions, phase animations (iOS 17+), keyframe animations (iOS 17+), completion handlers (iOS 17+), and `@Animatable` macro (iOS 26+).
+Transactions, phase animations (iOS 17+), keyframe animations (iOS 17+), completion handlers (iOS 17+), and the `@Animatable` macro (back-deploys to iOS 13 when built with the iOS 27 SDK; iOS 26+ with the iOS 26 SDK).
 
 ## Table of Contents
 - [Transactions](#transactions)
 - [Phase Animations (iOS 17+)](#phase-animations-ios-17)
 - [Keyframe Animations (iOS 17+)](#keyframe-animations-ios-17)
 - [Animation Completion Handlers (iOS 17+)](#animation-completion-handlers-ios-17)
-- [@Animatable Macro (iOS 26+)](#animatable-macro-ios-26)
+- [@Animatable Macro](#animatable-macro)
 
 ---
 
@@ -22,7 +22,7 @@ The underlying mechanism for all animations in SwiftUI.
 withAnimation(.default) { flag.toggle() }
 
 // Equivalent explicit transaction
-var transaction = Transaction(animation: .default)
+let transaction = Transaction(animation: .default)
 withTransaction(transaction) { flag.toggle() }
 ```
 
@@ -323,9 +323,11 @@ Circle()
 
 ---
 
-## @Animatable Macro (iOS 26+)
+## @Animatable Macro
 
 The `@Animatable` macro auto-synthesizes `animatableData` from all animatable stored properties, eliminating verbose manual conformance. Use `@AnimatableIgnored` to exclude properties that should not animate.
+
+Availability depends on the SDK: in the iOS 27 SDK (Xcode 27), `@Animatable` and `@AnimatableIgnored` are declared for iOS 13+ / macOS 10.15+ and back-deploy; with the iOS 26 SDK (Xcode 26), they need iOS 26+. `AnimatableValues` stays iOS 26+.
 
 ### Before (Manual)
 
@@ -362,7 +364,7 @@ struct Wedge: Shape {
 
 ### When to Use
 - **Prefer `@Animatable`** for any custom `Shape` or type conforming to `Animatable` with multiple properties
-- **Conform `ViewModifier` types to `Animatable` directly** — not `AnimatableModifier` (soft-deprecated in SDK 27)
+- **Conform `ViewModifier` types to `Animatable` directly** — not `AnimatableModifier` (soft-deprecated in SDK 27). A `ViewModifier` is main-actor isolated, so in Swift 6 a plain `ViewModifier, Animatable` struct with a hand-written `animatableData` fails with "conformance ... crosses into main actor-isolated code" unless `InferIsolatedConformances` is on. Use `@Animatable`, mark the hand-written `animatableData` `nonisolated`, or declare the conformance as `@MainActor Animatable`
 - **Use `@AnimatableIgnored`** for properties that control behavior but should not interpolate (e.g., directions, flags, identifiers)
 - The macro works with any type conforming to `Animatable`, not just `Shape`
 
@@ -370,7 +372,7 @@ struct Wedge: Shape {
 
 ### When to Implement `animatableData` Manually
 
-Reach for an explicit `animatableData` (instead of the macro) when the interpolated value needs custom logic that doesn't map 1:1 to a stored property — normalization, clamping, or driving a derived value. For a deployment target of iOS 26+, use `AnimatableValues`; for earlier targets, use `AnimatablePair`.
+Reach for an explicit `animatableData` (instead of the macro) when the interpolated value needs custom logic that doesn't map 1:1 to a stored property — normalization, clamping, or driving a derived value. For a deployment target of iOS 26+, use `AnimatableValues`; for earlier targets, use `AnimatablePair`. On a `ViewModifier` or another main-actor type, mark the property `nonisolated` (see above).
 
 ```swift
 // iOS 26+: keep phase in 0..<2π and clamp amplitude during interpolation
@@ -423,7 +425,7 @@ On earlier deployment targets, the same logic uses `AnimatablePair` with `newVal
 - Use `.transaction(value:)` for handlers that should refire on every value change
 - Without `value:` parameter, completion only fires once
 
-### @Animatable Macro (iOS 26+)
+### @Animatable Macro (iOS 13+ with the iOS 27 SDK; iOS 26+ with the iOS 26 SDK)
 - Use `@Animatable` to auto-synthesize `animatableData` from stored properties
 - Use `@AnimatableIgnored` to exclude non-animatable properties
 - Replaces verbose manual `animatableData` getters/setters

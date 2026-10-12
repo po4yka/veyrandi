@@ -57,6 +57,7 @@ A `Skill` is a named, described block of guidance. Until the model activates it 
     let activations = SkillActivations()   // one per session — never recreate per render
 }
 
+@available(iOS 27, macOS 27, visionOS 27, *)
 struct ReviewProfile: LanguageModelSession.DynamicProfile {
     let assistant: Assistant
 

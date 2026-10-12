@@ -56,7 +56,7 @@ extension EnvironmentValues {
 }
 
 extension FocusedValues {
-    @Entry var selectedDocument: Document?
+    @Entry var selectedDocument: NoteDocument? // not `Document`: SDK 27 adds a SwiftUI `Document` protocol
 }
 ```
 
@@ -109,6 +109,17 @@ extension EnvironmentValues {
 }
 ```
 
+The `@Entry` default is evaluated in a nonisolated context. If `Model` is a `@MainActor` `@Observable` class, `Model()` fails in Swift 6 with "main actor-isolated default value in a nonisolated context". Give the model a `nonisolated init()` (it can still be `@MainActor` otherwise), or use an optional entry with a `nil` default:
+
+```swift
+@MainActor
+@Observable
+final class Model {
+    var count = 0
+    nonisolated init() {}
+}
+```
+
 Use an optional with a `nil` default when absence is meaningful. This is preferable when readers currently test a sentinel such as an empty identifier:
 
 ```swift
@@ -116,6 +127,8 @@ extension EnvironmentValues {
     @Entry var editingSession: EditingSession?
 }
 ```
+
+With Xcode 27, the `@Entry` macro itself warns about an inline class allocation ("Storing a class type in '@Entry var ...' may invalidate dependents on every update") and about a closure value ("Storing a closure in '@Entry var ...' may invalidate dependents on every update"). With warnings as errors, these fail the build.
 
 `Equatable` conformance does not repair an unstable default: the expression still allocates or changes on every read. Conversely, do not rewrite already-stable defaults. Literals, enum cases without associated values, `nil`, and structs built only from deterministic values or stable references are stable even without `Equatable`.
 

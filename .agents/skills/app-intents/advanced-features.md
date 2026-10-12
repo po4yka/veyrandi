@@ -1,6 +1,6 @@
 # Advanced Features
 
-Intent modes, interactive snippets, visual intelligence integration, onscreen entities, multiple choice, undoable intents, property macros, App Schemas for Siri, interaction donations, and Swift package support. These features require iOS 26 / macOS 26 unless noted otherwise.
+Intent modes, interactive snippets, visual intelligence integration, onscreen entities, multiple choice, undoable intents, cancellation and long-running work, property macros, App Schemas for Siri, interaction donations, and Swift package support. These features require iOS 26 / macOS 26 unless noted otherwise. Sections marked **iOS 27** need the iOS 27 SDK (Xcode 27); with a lower deployment target, guard them with `@available(iOS 27, *)` or `if #available(iOS 27, *)`.
 
 ## Intent Modes
 
@@ -10,7 +10,7 @@ Control whether your intent runs in the background or needs to come to the foreg
 
 ```swift
 struct SyncDataIntent: AppIntent {
-    static var title: LocalizedStringResource = "Sync Data"
+    static let title: LocalizedStringResource = "Sync Data"
 
     // Runs entirely in the background -- no UI needed
     static let supportedModes: IntentModes = .background
@@ -43,7 +43,7 @@ Start in background, move to foreground only if needed:
 
 ```swift
 struct EditDocumentIntent: AppIntent {
-    static var title: LocalizedStringResource = "Edit Document"
+    static let title: LocalizedStringResource = "Edit Document"
 
     @Parameter(title: "Document")
     var document: DocumentEntity
@@ -114,8 +114,11 @@ struct CreateEventIntent: AppIntent {
     static let title: LocalizedStringResource = "Create Event"
     static let supportedModes: IntentModes = .background
 
+    @Parameter(title: "Title")
+    var eventTitle: String
+
     func perform() async throws -> some IntentResult & OpensIntent {
-        let event = try await EventStore.shared.create(...)
+        let event = try await EventStore.shared.create(title: eventTitle)
         return .result(opensIntent: OpenEventIntent(target: event))
     }
 }
@@ -136,30 +139,26 @@ static let supportedModes: IntentModes = .foreground(.immediate)
 static let supportedModes: IntentModes = [.background, .foreground(.dynamic)]
 
 // ❌ Wrong -- using openAppWhenRun instead of supportedModes (legacy approach)
-static var openAppWhenRun = true
+// static let openAppWhenRun = true
 ```
 
-Note: `openAppWhenRun` still works on older OS versions but `supportedModes` is the preferred API on iOS 26+.
+Note: `openAppWhenRun` is deprecated in iOS 26 ("Please provide 'supportedModes' instead"). Use it only when the deployment target is below iOS 26.
 
 ## Multiple Choice API
 
-Present a set of options and let the user pick one. Available in iOS 26 / macOS 26.
+Present a small set of options and let the user pick one. Available in iOS 26 / macOS 26. `requestChoice` returns the chosen `IntentChoiceOption` itself (options are `Equatable`), not a value you attach — map it back to your data by position. For a long or dynamic list, use an entity parameter instead.
 
 ### requestChoice(between:dialog:)
 
 ```swift
 struct PickPlaylistIntent: AppIntent {
-    static var title: LocalizedStringResource = "Pick Playlist"
+    static let title: LocalizedStringResource = "Pick Playlist"
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let playlists = await MusicStore.shared.allPlaylists()
+        let playlists = await MusicStore.shared.pinnedPlaylists()   // a short list
 
         let options = playlists.map { playlist in
-            IntentChoiceOption(
-                value: playlist.id,
-                title: "\(playlist.name)",
-                subtitle: "\(playlist.trackCount) tracks"
-            )
+            Option(title: "\(playlist.name)")
         }
 
         let chosen = try await requestChoice(
@@ -167,9 +166,12 @@ struct PickPlaylistIntent: AppIntent {
             dialog: "Which playlist would you like to play?"
         )
 
-        await MusicPlayer.shared.play(playlistID: chosen)
-        let playlist = playlists.first { $0.id == chosen }
-        return .result(dialog: "Now playing \(playlist?.name ?? "playlist").")
+        guard let index = options.firstIndex(of: chosen) else {
+            return .result(dialog: "No playlist selected.")
+        }
+        let playlist = playlists[index]
+        await MusicPlayer.shared.play(playlistID: playlist.id)
+        return .result(dialog: "Now playing \(playlist.name).")
     }
 }
 ```
@@ -186,35 +188,29 @@ let delete  = Option(title: "Delete",  style: .destructive)
 let choice = try await requestChoice(
     between: [.cancel, archive, delete],
     dialog: "Archive or delete \(collection.name)?",
-    view: collectionSnippetView(collection)
+    view: CollectionSnippetView(collection: collection)   // a View type, not a `some View` helper function
 )
-// switch on `choice`
+// compare `choice` with the options you passed
+if choice == delete {
+    try await modelData.delete(collection)
+} else if choice == archive {
+    try await modelData.archive(collection)
+}
 ```
 
 ### IntentChoiceOption
 
-Each option has a value, title, and optional subtitle/image:
+`Option` is the in-intent alias of `IntentChoiceOption`. Its only initializer is `init(title:style:)`; there is no value, subtitle, or image. Put extra context in the `dialog` or the `view:` snippet:
 
 ```swift
-// Text only
-IntentChoiceOption(
-    value: item.id,
-    title: "\(item.name)"
-)
+// Default style
+Option(title: "Keep")
 
-// With subtitle
-IntentChoiceOption(
-    value: item.id,
-    title: "\(item.name)",
-    subtitle: "\(item.detail)"
-)
+// Destructive style
+Option(title: "Delete", style: .destructive)
 
-// With system image
-IntentChoiceOption(
-    value: item.id,
-    title: "\(item.name)",
-    image: .init(systemName: "star.fill")
-)
+// System-provided cancel option
+IntentChoiceOption.cancel
 ```
 
 ### Patterns
@@ -252,6 +248,51 @@ struct DeleteCollectionIntent: UndoableIntent {
         try await modelData.delete(collection)
         return .result()
     }
+}
+```
+
+## Cancellation, Long-Running Work, and Execution Targets
+
+- **`CancellableIntent`** (iOS 26.4): wrap work in `withIntentCancellationHandler(operation:onCancel:)`. The handler receives an `IntentCancellationReason` (`.userCancelled` or `.timeout`).
+- **`LongRunningIntent`** (iOS 27): a `ProgressReportingIntent` that can run work through `performBackgroundTask(options:operation:)`; pass `.requiresGPU` in `options` when the work needs the GPU.
+- **`allowedExecutionTargets`** (iOS 27): restricts which process may run an intent or a query: `.main` (the app), `.appIntentsExtension`, or `.widgetKitExtension`.
+
+```swift
+@available(iOS 26.4, *)
+struct ExportLibraryIntent: CancellableIntent {
+    static let title: LocalizedStringResource = "Export Library"
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let count = try await withIntentCancellationHandler {
+            try await Exporter.shared.exportAll()
+        } onCancel: { reason in
+            // reason is .userCancelled or .timeout; keep this handler short and synchronous
+            ExportLog.shared.record(reason)
+        }
+        return .result(dialog: "Exported \(count) items.")
+    }
+}
+
+@available(iOS 27, *)
+struct TranscribeArchiveIntent: LongRunningIntent {
+    static let title: LocalizedStringResource = "Transcribe Archive"
+    static let supportedModes: IntentModes = .background
+
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        let count = try await performBackgroundTask {
+            try await Transcriber.shared.transcribeAll()
+        }
+        return .result(dialog: "Transcribed \(count) recordings.")
+    }
+}
+
+struct RefreshWidgetDataIntent: AppIntent {
+    static let title: LocalizedStringResource = "Refresh Widget Data"
+
+    @available(iOS 27, *)
+    static let allowedExecutionTargets: IntentExecutionTargets = .main
+
+    func perform() async throws -> some IntentResult { .result() }
 }
 ```
 
@@ -303,17 +344,22 @@ struct PhotoEntity: AppEntity {
     var id: String
     var name: String
 
+    // A deferred property must have an `async throws` getter; a stored property is a compile error
     @DeferredProperty(title: "File Size")
-    var fileSize: Int  // Fetched lazily, only when requested
+    var fileSize: Int {
+        get async throws { try await PhotoLibrary.shared.fileSize(for: id) }
+    }
 
     @DeferredProperty(title: "Dimensions")
-    var dimensions: String  // e.g., "3024x4032"
+    var dimensions: String {  // e.g., "3024x4032"
+        get async throws { try await PhotoLibrary.shared.dimensions(for: id) }
+    }
 
     // ...display representations and defaultQuery
 }
 ```
 
-The system calls a separate fetch only when these properties are needed, avoiding upfront cost for listing entities.
+The system calls the getter only when it needs the value, avoiding upfront cost for listing entities.
 
 Decision rule (WWDC25 275): **prefer `@ComputedProperty`** (sync derive from the source of truth — lowest overhead, e.g. a `UserDefaults` read); use `@DeferredProperty` only when computation is genuinely expensive (e.g. fetched from a server). A deferred getter is `async throws` and is invoked only when a system feature actually asks:
 
@@ -338,7 +384,7 @@ Return a view from `perform()` using `.result(view:)`:
 
 ```swift
 struct WeatherIntent: AppIntent {
-    static var title: LocalizedStringResource = "Check Weather"
+    static let title: LocalizedStringResource = "Check Weather"
 
     @Parameter(title: "City")
     var city: String
@@ -515,8 +561,11 @@ Two hard rules:
 
 When your app can return different entity types from a visual search:
 
+The `VisualIntelligence` module is in the iOS device SDK but not in the iOS Simulator SDK (Xcode 27), so a Simulator build fails on `import VisualIntelligence`. Wrap the code in `#if canImport(VisualIntelligence)` and test it on a device.
+
 ```swift
 import AppIntents
+#if canImport(VisualIntelligence)
 import VisualIntelligence
 
 @UnionValue
@@ -539,16 +588,16 @@ struct ShopVisualSearchQuery: IntentValueQuery {
         return results
     }
 }
+#endif
 ```
 
 ### OpenIntent per Entity Type
 
-For each entity type in a union, provide an `OpenIntent` so users can tap to open:
+For each entity type in a union, provide an `OpenIntent` so users can tap to open. `OpenIntent` opens the app by default, so the intent declares no mode:
 
 ```swift
 struct OpenProductIntent: AppIntent, OpenIntent {
-    static var title: LocalizedStringResource = "Open Product"
-    static var openAppWhenRun = true
+    static let title: LocalizedStringResource = "Open Product"
 
     @Parameter(title: "Product")
     var target: ProductEntity
@@ -562,8 +611,7 @@ struct OpenProductIntent: AppIntent, OpenIntent {
 }
 
 struct OpenBrandIntent: AppIntent, OpenIntent {
-    static var title: LocalizedStringResource = "Open Brand"
-    static var openAppWhenRun = true
+    static let title: LocalizedStringResource = "Open Brand"
 
     @Parameter(title: "Brand")
     var target: BrandEntity
@@ -577,11 +625,15 @@ struct OpenBrandIntent: AppIntent, OpenIntent {
 }
 ```
 
-## Structured Search and Index Maintenance (WWDC26 343)
+## Structured Search and Index Maintenance (WWDC26 343, iOS 27)
 
-For content you don't index ahead of time (large, server-side, or fast-changing), `IntentValueQuery` also powers Siri's **structured search**. Unlike an `EntityQuery`, the input is a structured search value from the system, and you may return more than one entity type via `@UnionValue`:
+For content you don't index ahead of time (large, server-side, or fast-changing), `IntentValueQuery` also powers Siri's **structured search**. Unlike an `EntityQuery`, the input is a structured search value from the system, and you may return more than one entity type via `@UnionValue`. `AudioSearch` is in the `MediaIntents` module and is iOS 27 only:
 
 ```swift
+import AppIntents
+import MediaIntents
+
+@available(iOS 27, *)
 struct AudioIntentValueQuery: IntentValueQuery {
     func values(for input: AudioSearch) async throws -> [AudioEntity] {
         // AudioEntity is a @UnionValue of song | playlist
@@ -590,8 +642,10 @@ struct AudioIntentValueQuery: IntentValueQuery {
             return try await searchResults(for: query)     // relevant utterance fragment
         case .unspecified:
             return try await likedSongResults()            // vague request -> sensible default
-        case .url(let url):
-            return try await entities(from: url)           // "that playlist Glow sent me"
+        case .url(let urls):
+            return try await entities(from: urls)          // "that playlist Glow sent me"
+        @unknown default:
+            return []
         }
     }
 }
@@ -601,15 +655,15 @@ System input types like `AudioSearch` and `IntentPerson` are supported; the full
 
 Related pieces (WWDC26 343):
 
-- **`IndexedEntityQuery`**: adopt it so Spotlight can ask your app to *reindex* its entities. Not needed if you already support reindexing via Core Spotlight-level APIs.
+- **`IndexedEntityQuery`** (iOS 27): adopt it so Spotlight can ask your app to *reindex* its entities through `reindexEntities(for:indexDescription:)` and `reindexAllEntities(indexDescription:)`. Not needed if you already support reindexing via Core Spotlight-level APIs.
 - **Semantic index maintenance**: index new entities on creation; update entries when key properties change (especially properties used in the display representation); delete entries when content is removed.
-- **In-app search** (`.system.searchInApp` schema): Siri hands you the search string and `perform()` re-runs the search in your own UI. Works regardless of which other domains you adopt, even without indexing. (This schema is the renamed form of the iOS 17 `.system.search` schema.)
+- **In-app search** (`.system.searchInApp` schema, iOS 27): Siri hands you the search string and `perform()` re-runs the search in your own UI. Works regardless of which other domains you adopt, even without indexing. (This schema replaces `.system.search`, which is deprecated in iOS 27.)
 
 Apple's adoption priority order (WWDC26 343): entity `DisplayRepresentation`s → semantic index (kept fresh) → `IntentValueQuery` + in-app search → view/system annotations → interaction donations.
 
 ## Onscreen Entities
 
-Associate visible app content with entity identifiers so Siri and ChatGPT can reference what is currently on screen. Available in iOS 26 / macOS 26.
+Associate visible app content with entity identifiers so Siri and ChatGPT can reference what is currently on screen. `NSUserActivity.appEntityIdentifier` is available in iOS 18.2 / macOS 15.2; the `.appEntityIdentifier` view modifiers and the UIKit annotation APIs are available in iOS 18.4 / macOS 15.4.
 
 ### .userActivity() Modifier
 
@@ -685,26 +739,28 @@ UIKit/AppKit support all of these: `AppEntityAnnotatable`, `UICollectionViewAppI
 
 ### Fast Display Representations for On-Screen Resolution
 
-If Siri can't understand on-screen entities quickly enough, it asks to clarify or acts on the wrong thing — and people abandon the request. Implement component-based display representation queries so Siri can fetch just the text representation and skip loading full content (WWDC26 343):
+If Siri can't understand on-screen entities quickly enough, it asks to clarify or acts on the wrong thing — and people abandon the request. On iOS 27 and later, implement `displayRepresentations(for:)` on the entity's query so Siri can fetch only the display representations and skip loading full entities (WWDC26 343). The requirement takes identifiers only; there is no components parameter:
 
 ```swift
+@available(iOS 27, *)
 extension PlaylistQuery {
     func displayRepresentations(
-        for identifiers: [PlaylistEntity.ID],
-        requestedComponents: DisplayRepresentation.Components = .text
+        for identifiers: [PlaylistEntity.ID]
     ) async throws -> [PlaylistEntity.ID: DisplayRepresentation] {
-        // return lightweight text-only representations
+        // return lightweight representations without loading full entities
+        let names = try await PlaylistStore.shared.names(for: identifiers)
+        return names.mapValues { DisplayRepresentation(title: "\($0)") }
     }
 }
 ```
 
 ### Entity Annotations on Notifications, Now Playing, and AlarmKit
 
-The same entity-annotation pattern extends to three system integrations so people can act on your content wherever they meet it (WWDC26 343):
+The same entity-annotation pattern extends to three system integrations so people can act on your content wherever they meet it (WWDC26 343). All three are iOS 27 only:
 
 - **UserNotifications**: `content.appEntityIdentifiers = [EntityIdentifier(for: MessageEntity.self, identifier: message.id)]` on `UNMutableNotificationContent` — enables announced-notification actions on AirPods ("Reply, ...").
-- **Now Playing**: set `appEntityIdentifiers` on `MusicContent` in your `MediaSessionRepresentable` conformance, ordered **most specific → least specific** (song, artist, playlist) — enables "Play the live version."
-- **AlarmKit**: pass a single `EntityIdentifier` to the `appEntityIdentifier:` parameter of `AlarmManager.AlarmConfiguration.alarm(...)` — act on firing alarms/timers ("Snooze it").
+- **Now Playing**: set `appEntityIdentifiers` on `MusicContent` (any `MediaContentRepresentable`) in your `MediaSessionRepresentable` conformance, ordered **most specific → least specific** (song, artist, playlist) — enables "Play the live version." Not available in app extensions.
+- **AlarmKit**: pass a single `EntityIdentifier` to the `appEntityIdentifier:` parameter of `AlarmManager.AlarmConfiguration.alarm(...)` or `.timer(...)` — act on firing alarms/timers ("Snooze it").
 
 ❌ Hard limit: `TransientAppEntity` cannot be used with any of these three APIs — transient entities have no persistent identifiers (WWDC26 343).
 
@@ -732,45 +788,84 @@ A schema is a fixed "shape" — a declared set of inputs and outputs — that Ap
 
 Request lifecycle (WWDC24 10133): user request → Apple Intelligence models predict a schema → routed to a toolbox of all schema-conforming App Intents on device, grouped by schema → your `perform()` is invoked.
 
-### Assistant Schema Macros (iOS 18)
+### Schema Macros (iOS 18)
 
-12 App Intent domains ship in iOS 18 (Mail and Photos first, the rest rolling out after), with schemas for over 100 kinds of intents (WWDC24 10133):
+12 App Intent domains ship in iOS 18 (Mail and Photos first, the rest rolling out after), with schemas for over 100 kinds of intents (WWDC24 10133). Use `@AppIntent(schema:)`, `@AppEntity(schema:)`, and `@AppEnum(schema:)`; these macros are available from iOS 18. The original `@AssistantIntent`, `@AssistantEntity`, and `@AssistantEnum` macros and their `AssistantSchemas` values are deprecated and renamed to the `@App*` forms:
 
 ```swift
-// Schema-conforming intent -- no title/metadata needed; shape is known at compile time
-@AssistantIntent(schema: .photos.createAlbum)
+// Schema-conforming intent -- no title/metadata needed; the macro adds @Parameter and the conformance
+@AppIntent(schema: .photos.createAlbum)
 struct CreateAlbumIntent: AppIntent {
-    @Parameter var name: String
-    func perform() async throws -> some ReturnsValue<AlbumEntity> { ... }
+    var name: String
+
+    func perform() async throws -> some ReturnsValue<AlbumEntity> {
+        let album = try await PhotoLibrary.shared.createAlbum(named: name)
+        return .result(value: album)
+    }
 }
 
-// Entities and enums referenced by an assistant intent MUST also be schema-exposed
-@AssistantEntity(schema: .photos.asset)
-struct AssetEntity: IndexedEntity { ... }
+// Entities and enums referenced by a schema intent MUST also be schema-exposed
+@AppEntity(schema: .photos.album)
+struct AlbumEntity: IndexedEntity {
+    static let defaultQuery = AlbumQuery()
 
-@AssistantEnum(schema: .photos.assetType)
-enum AssetType: String, AppEnum { ... }
+    let id: UUID
+    var name: String   // the macro adds @Property
+
+    var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(title: "\(name)")
+    }
+
+    init(id: UUID, name: String) {
+        self.id = id
+        self.name = name
+    }
+}
+
+@AppEnum(schema: .photos.assetType)
+enum AssetType: String, AppEnum {
+    case photo, video
+
+    static let caseDisplayRepresentations: [AssetType: DisplayRepresentation] = [
+        .photo: "Photo",
+        .video: "Video"
+    ]
+}
 ```
 
-- Shapes are **compile-enforced** (WWDC24 10133): an unexposed referenced entity/enum, or a missing required entity property, is a build error. Xcode offers code snippets that pre-fill a schema's required shape.
-- Shapes are extensible: an `@AssistantIntent` may add optional parameters, an `@AssistantEntity` optional properties; `@AssistantEnum` imposes no shape on cases at all (WWDC24 10133).
+Not every value in a domain has the same availability: for example, `.photos.album` is iOS 18, but `.photos.asset` is iOS 27. Check the availability of each schema value.
+
+- Shapes are **build-enforced** (WWDC24 10133): an unexposed referenced entity/enum, or a missing required entity property, is a build error. Xcode offers code snippets that pre-fill a schema's required shape.
+- Shapes are extensible: a schema intent may add optional parameters, a schema entity optional properties; a schema enum imposes no shape on cases at all (WWDC24 10133).
 - Test via the Shortcuts app — schema-conforming intents automatically appear there; the same intents light up in Siri as domains roll out, with no separate Siri test harness (WWDC24 10133).
 
-### The Unified Macro Form (WWDC26)
+### New Domains (WWDC26, iOS 27)
 
-The schema moves onto the ordinary macros — `@AppEntity(schema:)` / `@AppIntent(schema:)` replace the separate `@Assistant*` macros (WWDC26 240, WWDC25 275). Same domain concept, new adoption surface and tooling:
+iOS 27 adds App Schema domains (messages, calendar, audio, clock, maps) and the `.system.open` and `.system.searchInApp` schemas, all through the same `@AppEntity(schema:)` / `@AppIntent(schema:)` macros (WWDC26 240, WWDC25 275). These schema values are iOS 27 only, so guard them when the deployment target is lower:
 
 ```swift
+@available(iOS 27, *)
 @AppEntity(schema: .messages.message)
-struct MessageEntity: IndexedEntity { ... }
+struct MessageEntity: IndexedEntity {
+    static let defaultQuery = MessageQuery()
+    let id: String
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "Message") }
+    // + the properties the schema requires (the Xcode schema snippet adds them)
+}
 
+@available(iOS 27, *)
 @AppIntent(schema: .audio.addToPlaylist)
-struct AddToPlaylistIntent { ... }
+struct AddToPlaylistIntent {
+    // + the parameters the schema requires
+    func perform() async throws -> some IntentResult { .result() }
+}
 
 // The system open schema -- called when someone taps an entity result in Spotlight/Siri
-@AppIntent(for: .system.open, isDefault: true)
+@available(iOS 27, *)
+@AppIntent(schema: .system.open)
 struct OpenEventIntent: AppIntent {
     var target: EventEntity
+
     @MainActor
     func perform() async throws -> some IntentResult {
         NavigationManager.shared.navigate(to: target)
@@ -792,14 +887,14 @@ Rules and mechanics:
 
 ### Update Intents: valueState, Not nil-Checks
 
-In an update intent, `nil` is ambiguous — "don't change" vs "remove". The `@AppIntent` macro wraps each property in an `IntentParameter` exposing `valueState` (WWDC26 344):
+In an update intent, `nil` is ambiguous — "don't change" vs "remove". The `@AppIntent` macro wraps each property in an `IntentParameter`, whose `valueState` (iOS 18.2 and later) tells the cases apart (WWDC26 344):
 
 ```swift
 // ❌ nil-check -- can't tell "clear the value" from "leave unchanged"
 if let recurrence { updatedEvent.recurrenceRule = recurrence }
 
-// ✅ Inspect valueState via the projected parameter
-if case .set(let recurrence) = $recurrence {
+// ✅ Inspect valueState on the projected parameter
+if case .set(let recurrence) = $recurrence.valueState {
     updatedEvent.recurrenceRule = recurrence   // .set(nil) here means "clear it"
 }
 // .unset -> parameter wasn't part of the request; leave unchanged
@@ -811,7 +906,7 @@ if case .set(let recurrence) = $recurrence {
 
 Validate in this order (WWDC26 240):
 
-1. **AppIntentsTesting framework** — invoke intents entirely in isolation (no Siri), pass parameters, validate results like any integration test. Fastest and most reliable way to validate business logic.
+1. **AppIntentsTesting framework** — invoke intents entirely in isolation (no Siri), pass parameters, validate results like any integration test. Fastest and most reliable way to validate business logic. The framework ships with Xcode 27 and its APIs are `@available(iOS 27.0, *)`, so these tests need an iOS 27 Simulator runtime (or device), even when the app's deployment target is lower.
 2. **Shortcuts app** — validate the *shape* of the intent: parameters, configuration, presentation.
 3. **Spotlight** — validate content integration: entities indexed, discoverable, linkable — confirm Siri can find the right data before it ever tries to act on it.
 4. **Siri end-to-end** — natural language + entity resolution + on-screen context + cross-app flows together.
@@ -833,7 +928,7 @@ func perform() async throws -> some IntentResult & ProvidesDialog {
 - Mid-perform clarifying question via the projected parameter:
 
 ```swift
-try await $label.requestValue("You already have a timer running. What should we call this one?")
+let label = try await $label.requestValue("You already have a timer running. What should we call this one?")
 ```
 
   Ask clarifying questions sparingly to avoid friction (WWDC26 343).
@@ -846,6 +941,7 @@ try await $label.requestValue("You already have a timer running. What should we 
 Apple Intelligence learns from Siri/Shortcuts usage but **cannot see actions taken in your app's UI** — donations fill that gap. Each donation is a hint that a person took a specific action, stored as schema-conforming App Intents in a temporary transcript; over time Siri infers preferences (e.g. which messaging app to use for a contact):
 
 ```swift
+// IntentDonationManager is available from iOS 16; the async form throws
 try await IntentDonationManager.shared.donate(intent: intent, result: .result(value: result))
 ```
 
@@ -858,11 +954,17 @@ Rules (WWDC26 343):
 
 ## Entity Ownership and Confirmations (WWDC26 343)
 
-Siri auto-confirms intents with meaningful side effects, and confirms *more* for content shared with others (updating a group event vs a personal one). Default assumption: entities are private to the person, so confirmations may be skipped. Inform that decision with `OwnershipProvidingEntity`:
+Siri auto-confirms intents with meaningful side effects, and confirms *more* for content shared with others (updating a group event vs a personal one). Default assumption: entities are private to the person, so confirmations may be skipped. Inform that decision with `OwnershipProvidingEntity` (iOS 27):
 
 ```swift
+@available(iOS 27, *)
 @AppEntity(schema: .calendar.event)
 struct EventEntity: OwnershipProvidingEntity {
+    static let defaultQuery = EventQuery()
+    let id: String
+    var attendees: [String]
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "Event") }
+
     var ownership: EntityOwnership {   // .shared, .public, or .unknown
         attendees.isEmpty ? .unknown : .shared
     }
@@ -873,12 +975,14 @@ Rules (WWDC26 343): conform **only** entities people can actually share or make 
 
 ## Swift Package Support
 
-Share intents across apps or with extensions using `AppIntentsPackage`. Available in iOS 26 / macOS 26 — this extends App Intents types to Swift packages and static libraries; before that, only frameworks and dynamic libraries could host them (WWDC25 244).
+Share intents across apps or with extensions using `AppIntentsPackage`. The protocol is available in iOS 17 / macOS 14. With Xcode 26 and later, Swift packages and static libraries can also host App Intents types; before that, only frameworks and dynamic libraries could host them (WWDC25 244).
 
 ### AppIntentsPackage Protocol
 
 ```swift
-// In your Swift package
+// In your Swift package (a public type needs `public import` under InternalImportsByDefault)
+public import AppIntents
+
 public struct SharedIntentsPackage: AppIntentsPackage {
     // List other packages this one depends on
     public static var includedPackages: [any AppIntentsPackage.Type] {
@@ -967,7 +1071,7 @@ struct SongEntity: AppEntity {
         )
     }
 
-    static var defaultQuery = SongEntityQuery()
+    static let defaultQuery = SongEntityQuery()
 }
 
 struct SongEntityQuery: EntityStringQuery {
@@ -987,7 +1091,7 @@ struct SongEntityQuery: EntityStringQuery {
 // MARK: - Play Intent hands off to the snippet intent
 
 struct PlaySongIntent: AppIntent {
-    static var title: LocalizedStringResource = "Play Song"
+    static let title: LocalizedStringResource = "Play Song"
 
     @Parameter(title: "Song")
     var song: SongEntity
@@ -1014,7 +1118,7 @@ struct NowPlayingSnippetIntent: SnippetIntent {
 // MARK: - Button Intents (mutations live here, never in the snippet intent)
 
 struct PauseSongIntent: AppIntent {
-    static var title: LocalizedStringResource = "Pause"
+    static let title: LocalizedStringResource = "Pause"
 
     static let supportedModes: IntentModes = .background
 
@@ -1025,7 +1129,7 @@ struct PauseSongIntent: AppIntent {
 }
 
 struct SkipSongIntent: AppIntent {
-    static var title: LocalizedStringResource = "Skip"
+    static let title: LocalizedStringResource = "Skip"
 
     static let supportedModes: IntentModes = .background
 

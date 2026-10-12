@@ -206,4 +206,4 @@ extension UTType {
 }
 ```
 
-Use `static let` for exported types and `static var` for `UTType(importedAs:)` types. Custom identifiers use lowercase reverse-DNS syntax. Flat files conform to `public.data`; packages conform to `com.apple.package`.
+Use `static let` for exported types and a computed `static var` for `UTType(importedAs:)` types, such as `static var legacyNote: UTType { UTType(importedAs: "com.example.note") }`. A stored `static var` is shared mutable state and fails in Swift 6 language mode. Custom identifiers use lowercase reverse-DNS syntax. Flat files conform to `public.data`; packages conform to `com.apple.package`.

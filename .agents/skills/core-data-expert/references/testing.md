@@ -14,7 +14,7 @@ class CoreDataTestCase: XCTestCase {
     override func setUp() {
         super.setUp()
         
-        container = NSPersistentContainer(name: "Model", managedObjectModel: Self.sharedModel)
+        container = NSPersistentContainer(name: "Model", managedObjectModel: .shared)
         
         let description = NSPersistentStoreDescription()
         description.type = NSInMemoryStoreType
@@ -48,7 +48,8 @@ Failed to find a unique match for an NSEntityDescription
 
 ```swift
 extension NSManagedObjectModel {
-    static let shared: NSManagedObjectModel = {
+    // Loaded once and never mutated afterward, so sharing it across tests is safe
+    nonisolated(unsafe) static let shared: NSManagedObjectModel = {
         guard let modelURL = Bundle.main.url(forResource: "Model", withExtension: "momd"),
               let model = NSManagedObjectModel(contentsOf: modelURL) else {
             fatalError("Failed to load model")
@@ -269,7 +270,7 @@ extension XCTestCase {
             expectation.fulfill()
         }
         
-        waitForExpectations(timeout: 5.0)
+        wait(for: [expectation], timeout: 5.0) // `waitForExpectations` is main-actor only
         return container
     }
 }

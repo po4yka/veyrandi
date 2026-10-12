@@ -1,6 +1,6 @@
 ---
 name: swiftui-expert-skill
-description: Use when writing, reviewing, or refactoring SwiftUI code for iOS or macOS, including state and `@Observable` data flow, view composition, resizable layouts, safe areas, display scale, performance, lists, environment, localization, animation, Liquid Glass, and API migration. Also use for iPhone Duo, foldable, or large-display layouts (`NavigationSplitView` on large displays, iPhone tab sidebar, two-column reflow, foldable grids, `ArrangementView`, `ReservedRegion`), hinge effects, vertical bars, `@State` initialization or synthesized-property diagnostics, `@ContentBuilder` ambiguity, `reorderable` drag/drop, custom `AsyncImage` `URLSession`, swipe actions outside List, item-bound `alert`/`confirmationDialog`, `ToolbarOverflowMenu`, `AnimatableValues`, Document APIs (`Document`/`DocumentReader`), and Instruments `.trace` capture or analysis.
+description: Use when writing, reviewing, or refactoring SwiftUI code for iOS or macOS, including state and `@Observable` data flow, view composition, resizable layouts, safe areas, display scale, performance, lists, environment, localization, animation, Liquid Glass, and API migration. Also use for iPhone Duo, foldable, or large-display layouts (`NavigationSplitView` on large displays, iPhone tab sidebar, two-column reflow, foldable grids, `ArrangementView`, `ReservedRegion`; Xcode 27.1 SDK only), hinge effects, vertical bars, `@State` initialization or synthesized-property diagnostics, `@ContentBuilder` ambiguity, `reorderable` drag/drop, custom `AsyncImage` `URLSession`, swipe actions outside List, item-bound `alert`/`confirmationDialog`, `ToolbarOverflowMenu`, `AnimatableValues`, Document APIs (`Document`/`DocumentReader`), and Instruments `.trace` capture or analysis.
 ---
 
 # SwiftUI Expert Skill
@@ -16,7 +16,7 @@ description: Use when writing, reviewing, or refactoring SwiftUI code for iOS or
 - Follow Apple's Human Interface Guidelines and API design patterns
 - Only adopt Liquid Glass when explicitly requested by the user (see `references/liquid-glass.md`)
 - Present performance optimizations as suggestions, not requirements
-- Use `#available` gating with sensible fallbacks for version-specific APIs
+- Use `#available` gating with sensible fallbacks for version-specific APIs. `#available` cannot make an API from a newer SDK compile: the iOS 27.1 APIs (`ArrangementView`, `ReservedRegion`, `onHingeChange`, vertical-bar toolbar APIs) need the Xcode 27.1 SDK and cannot be used with Xcode 27.0, so check the installed SDK first
 - For layout and rendering inputs, read the value nearest the SwiftUI view that consumes it; do not substitute process-global screen state
 
 ## Task Workflow
@@ -152,3 +152,4 @@ These are hard rules -- violations are always bugs:
 - [ ] Version-specific APIs are gated with `#available` and have sensible fallbacks
 - [ ] `import Charts` present in files using chart types
 - [ ] Previews use self-contained mock data; no dependency on live services or network
+- [ ] Previews use `#Preview` with names and traits, not `PreviewProvider` or the preview modifiers deprecated in SDK 27

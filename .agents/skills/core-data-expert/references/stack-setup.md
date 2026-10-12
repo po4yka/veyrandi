@@ -9,7 +9,7 @@ Create a custom subclass instead of configuring everything in `AppDelegate`. Thi
 ```swift
 import CoreData
 
-class PersistentContainer: NSPersistentContainer {
+class PersistentContainer: NSPersistentContainer, @unchecked Sendable {
     static let shared = PersistentContainer(name: "DataModel")
     
     private override init(name: String, managedObjectModel model: NSManagedObjectModel) {
@@ -27,7 +27,7 @@ class PersistentContainer: NSPersistentContainer {
     
     private func configure() {
         // Set merge policy for constraint handling
-        viewContext.mergePolicy = NSMergeByPropertyStoreTrumpMergePolicy
+        viewContext.mergePolicy = NSMergePolicy.mergeByPropertyStoreTrump
         
         // Enable automatic merging from parent
         viewContext.automaticallyMergesChangesFromParent = true
@@ -61,7 +61,7 @@ class PersistentContainer: NSPersistentContainer {
 ### Singleton Pattern (Recommended for Most Apps)
 
 ```swift
-class PersistentContainer: NSPersistentContainer {
+class PersistentContainer: NSPersistentContainer, @unchecked Sendable {
     static let shared = PersistentContainer(name: "DataModel")
     
     // Prevent external initialization
@@ -129,12 +129,14 @@ let testController = DataController(inMemory: true)
 
 Merge policies determine how Core Data resolves conflicts when saving. Choose based on your app's needs.
 
-### NSMergeByPropertyStoreTrumpMergePolicy (Recommended)
+Use the `NSMergePolicy` class properties. In Swift 6 language mode, the old global constants (`NSMergeByPropertyStoreTrumpMergePolicy` and its siblings) are an error: "reference to var ... is not concurrency-safe because it involves shared mutable state". `mergePolicy` is typed `Any`, so write the type name (`NSMergePolicy.mergeByPropertyStoreTrump`), not a leading dot.
+
+### NSMergePolicy.mergeByPropertyStoreTrump (Recommended)
 
 Store values win over in-memory values. **Required for constraints to work.**
 
 ```swift
-viewContext.mergePolicy = NSMergeByPropertyStoreTrumpMergePolicy
+viewContext.mergePolicy = NSMergePolicy.mergeByPropertyStoreTrump
 ```
 
 **Use when:**
@@ -142,48 +144,48 @@ viewContext.mergePolicy = NSMergeByPropertyStoreTrumpMergePolicy
 - Store data should take precedence
 - Multiple contexts might modify the same objects
 
-### NSMergeByPropertyObjectTrumpMergePolicy
+### NSMergePolicy.mergeByPropertyObjectTrump
 
 In-memory values win over store values.
 
 ```swift
-viewContext.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
+viewContext.mergePolicy = NSMergePolicy.mergeByPropertyObjectTrump
 ```
 
 **Use when:**
 - User edits should always win
 - In-memory changes are more important
 
-### NSOverwriteMergePolicy
+### NSMergePolicy.overwrite
 
 In-memory object completely replaces store object.
 
 ```swift
-viewContext.mergePolicy = NSOverwriteMergePolicy
+viewContext.mergePolicy = NSMergePolicy.overwrite
 ```
 
 **Use when:**
 - You want complete replacement
 - Conflicts should never occur
 
-### NSRollbackMergePolicy
+### NSMergePolicy.rollback
 
 Discard in-memory changes, keep store values.
 
 ```swift
-viewContext.mergePolicy = NSRollbackMergePolicy
+viewContext.mergePolicy = NSMergePolicy.rollback
 ```
 
 **Use when:**
 - Store is source of truth
 - In-memory changes should be discarded on conflict
 
-### NSErrorMergePolicy (Default)
+### NSMergePolicy.error (Default)
 
 Throws an error on conflict. You must handle manually.
 
 ```swift
-viewContext.mergePolicy = NSErrorMergePolicy
+viewContext.mergePolicy = NSMergePolicy.error
 
 do {
     try context.save()
@@ -208,7 +210,7 @@ The view context runs on the main thread and should be used for all UI operation
 let viewContext = container.viewContext
 viewContext.name = "ViewContext"
 viewContext.automaticallyMergesChangesFromParent = true
-viewContext.mergePolicy = NSMergeByPropertyStoreTrumpMergePolicy
+viewContext.mergePolicy = NSMergePolicy.mergeByPropertyStoreTrump
 ```
 
 **Best Practices:**
@@ -226,7 +228,7 @@ override func newBackgroundContext() -> NSManagedObjectContext {
     let context = super.newBackgroundContext()
     context.name = "BackgroundContext"
     context.transactionAuthor = "BackgroundAuthor"
-    context.mergePolicy = NSMergeByPropertyStoreTrumpMergePolicy
+    context.mergePolicy = NSMergePolicy.mergeByPropertyStoreTrump
     context.automaticallyMergesChangesFromParent = true
     return context
 }
@@ -459,13 +461,13 @@ Here's a production-ready stack setup:
 ```swift
 import CoreData
 
-final class CoreDataStack {
+final class CoreDataStack: Sendable {
     static let shared = CoreDataStack()
     
-    private let containerName = "DataModel"
+    let persistentContainer: NSPersistentContainer
     
-    lazy var persistentContainer: NSPersistentContainer = {
-        let container = NSPersistentContainer(name: containerName)
+    private init() {
+        let container = NSPersistentContainer(name: "DataModel")
         
         // Configure store description
         guard let description = container.persistentStoreDescriptions.first else {
@@ -488,11 +490,11 @@ final class CoreDataStack {
         
         // Configure view context
         container.viewContext.automaticallyMergesChangesFromParent = true
-        container.viewContext.mergePolicy = NSMergeByPropertyStoreTrumpMergePolicy
+        container.viewContext.mergePolicy = NSMergePolicy.mergeByPropertyStoreTrump
         container.viewContext.name = "ViewContext"
         
-        return container
-    }()
+        persistentContainer = container
+    }
     
     var viewContext: NSManagedObjectContext {
         persistentContainer.viewContext
@@ -502,21 +504,19 @@ final class CoreDataStack {
         let context = persistentContainer.newBackgroundContext()
         context.name = "BackgroundContext"
         context.transactionAuthor = "BackgroundAuthor"
-        context.mergePolicy = NSMergeByPropertyStoreTrumpMergePolicy
+        context.mergePolicy = NSMergePolicy.mergeByPropertyStoreTrump
         context.automaticallyMergesChangesFromParent = true
         return context
     }
     
-    func performBackgroundTask(_ block: @escaping (NSManagedObjectContext) -> Void) {
+    func performBackgroundTask(_ block: @escaping @Sendable (NSManagedObjectContext) -> Void) {
         persistentContainer.performBackgroundTask { context in
             context.name = "BackgroundTask"
             context.transactionAuthor = "BackgroundTaskAuthor"
-            context.mergePolicy = NSMergeByPropertyStoreTrumpMergePolicy
+            context.mergePolicy = NSMergePolicy.mergeByPropertyStoreTrump
             block(context)
         }
     }
-    
-    private init() {}
 }
 
 // Usage
@@ -571,7 +571,7 @@ struct ContentView: View {
 
 ```swift
 // Don't do this - hard to test and maintain
-class AppDelegate: UIApplicationDelegate {
+class AppDelegate: NSObject, UIApplicationDelegate {
     lazy var persistentContainer: NSPersistentContainer = {
         let container = NSPersistentContainer(name: "Model")
         // Lots of configuration code here...
@@ -600,14 +600,14 @@ let context = container.newBackgroundContext()
 ### ✅ Correct Approach
 
 ```swift
-class PersistentContainer: NSPersistentContainer {
+class PersistentContainer: NSPersistentContainer, @unchecked Sendable {
     static let shared = PersistentContainer(name: "Model")
     
     override func newBackgroundContext() -> NSManagedObjectContext {
         let context = super.newBackgroundContext()
         context.name = "BackgroundContext"
         context.transactionAuthor = "BackgroundAuthor"
-        context.mergePolicy = NSMergeByPropertyStoreTrumpMergePolicy
+        context.mergePolicy = NSMergePolicy.mergeByPropertyStoreTrump
         context.automaticallyMergesChangesFromParent = true
         return context
     }
@@ -618,7 +618,7 @@ class PersistentContainer: NSPersistentContainer {
 
 1. **Create a custom NSPersistentContainer subclass** for organized configuration
 2. **Use singleton pattern for simplicity** or dependency injection for testability
-3. **Set merge policy** to NSMergeByPropertyStoreTrumpMergePolicy (required for constraints)
+3. **Set merge policy** to NSMergePolicy.mergeByPropertyStoreTrump (required for constraints)
 4. **Name contexts and set transaction authors** for debugging and history tracking
 5. **Enable automaticallyMergesChangesFromParent** on all contexts
 6. **Load stores using the completion handler (or async bridge)** and gate access until loading completes

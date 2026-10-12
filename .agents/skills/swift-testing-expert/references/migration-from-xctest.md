@@ -118,7 +118,7 @@ import Testing
 
 - Prefer mechanical, reviewable commits.
 - Use editor pattern-replace to accelerate common assertion conversions.
-- Avoid mixing XCTest assertions in Swift Testing tests (and vice versa).
+- Avoid mixing XCTest assertions in Swift Testing tests (and vice versa). Xcode 27 reports a failed cross-framework assertion as a runtime warning; the test plan setting "Swift Testing and XCTest Interoperability" controls this.
 
 ## Common pitfalls
 

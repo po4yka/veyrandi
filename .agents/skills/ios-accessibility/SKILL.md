@@ -39,7 +39,8 @@ Keep the current platform scope from the authorized task.
 Keep test identifiers separate from spoken labels. Labels, screenshots, and test
 logs must not expose real private data. Use synthetic values in previews and tests.
 Use SwiftUI previews for layout inspection, XCTest for interaction, and assistive
-technology for spoken semantics. A screenshot cannot prove VoiceOver behavior.
+technology for spoken semantics. A screenshot cannot prove VoiceOver behavior. On an
+iOS 27 Simulator, XCTest can also drive VoiceOver and read its speech.
 Read [ios-privacy](../ios-privacy/SKILL.md) when values are hidden, locked, or shared.
 
 Use `docs/testing.md` to select local lanes. Report the checks performed and any

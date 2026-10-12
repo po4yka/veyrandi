@@ -226,10 +226,12 @@ protocol Animatable {
 
 ```swift
 // GOOD - explicit animatableData
+// ViewModifier is @MainActor; `nonisolated` keeps the Animatable conformance
+// valid in Swift 6 without the InferIsolatedConformances feature.
 struct ShakeModifier: ViewModifier, Animatable {
     var shakeCount: Double
 
-    var animatableData: Double {
+    nonisolated var animatableData: Double {
         get { shakeCount }
         set { shakeCount = newValue }
     }
@@ -264,7 +266,7 @@ struct BadShakeModifier: ViewModifier {
 
 ### Multiple Properties with AnimatablePair
 
-For deployment targets below iOS 26, use `AnimatablePair` to combine multiple animated properties. For iOS 26+ targets, prefer `@Animatable` or `AnimatableValues` — see [@Animatable Macro (iOS 26+)](animation-advanced.md#animatable-macro-ios-26) in `animation-advanced.md`.
+Use `AnimatablePair` to combine multiple animated properties when the deployment target is below iOS 26 and you need custom `animatableData` logic. For a 1:1 mapping, prefer `@Animatable` (back-deploys to iOS 13 when built with the iOS 27 SDK); for custom logic on iOS 26+, use `AnimatableValues` — see [@Animatable Macro](animation-advanced.md#animatable-macro) in `animation-advanced.md`.
 
 ```swift
 // GOOD (below iOS 26) - AnimatablePair for two properties
@@ -272,7 +274,7 @@ struct ComplexModifier: ViewModifier, Animatable {
     var scale: CGFloat
     var rotation: Double
 
-    var animatableData: AnimatablePair<CGFloat, Double> {
+    nonisolated var animatableData: AnimatablePair<CGFloat, Double> {
         get { AnimatablePair(scale, rotation) }
         set {
             scale = newValue.first
@@ -293,7 +295,7 @@ struct ThreePropertyModifier: ViewModifier, Animatable {
     var y: CGFloat
     var rotation: Double
 
-    var animatableData: AnimatablePair<AnimatablePair<CGFloat, CGFloat>, Double> {
+    nonisolated var animatableData: AnimatablePair<AnimatablePair<CGFloat, CGFloat>, Double> {
         get { AnimatablePair(AnimatablePair(x, y), rotation) }
         set {
             x = newValue.first.first
@@ -317,8 +319,8 @@ struct ThreePropertyModifier: ViewModifier, Animatable {
 ### Do
 - Place transitions outside conditional structures
 - Use `withAnimation` or `.animation` outside the `if`
-- Implement `animatableData` explicitly for custom Animatable
-- Use `AnimatablePair` for multiple animated properties on deployment targets below iOS 26; for iOS 26+, use `@Animatable` or `AnimatableValues` (see `animation-advanced.md`)
+- Implement `animatableData` explicitly for custom Animatable (mark it `nonisolated` on a `ViewModifier`), or use `@Animatable`
+- Use `AnimatablePair` for multiple animated properties with custom logic on deployment targets below iOS 26; use `@Animatable` for 1:1 mappings (iOS 13+ with the iOS 27 SDK) and `AnimatableValues` on iOS 26+ (see `animation-advanced.md`)
 - Use asymmetric transitions when insert/remove need different effects
 
 ### Don't

@@ -2,8 +2,9 @@
 
 Facts come from the Speech and AVFAudio interfaces of the Xcode 27.0 iOS 27.0
 Simulator SDK and from Apple's Speech documentation, read on 2026-10-12. Each
-snippet typechecks with
-`swiftc -typecheck -target arm64-apple-ios26.0-simulator -swift-version 6`. The
+snippet typechecks for `arm64-apple-ios26.0-simulator` and
+`arm64-apple-ios27.0-simulator` with the project settings: Swift 6 language
+mode, warnings as errors, and the upcoming features in `Package.swift`. The
 deployment floor is iOS 26.0, so APIs marked iOS 27 need `#available`.
 
 ## Types
@@ -19,7 +20,9 @@ deployment floor is iOS 26.0, so APIs marked iOS 27 need `#available`.
 | `AnalysisContext` | Contextual strings, for example the space's payee names | iOS 26 |
 | `AnalyzerInputConverter`, `CaptureInputSequenceProvider`, `AssetInputSequenceProvider` | Format conversion and input sequences from a capture device or an asset | iOS 27 only |
 
-`AnalyzerInput.buffer` is deprecated in iOS 27; do not read it back.
+`AnalyzerInput.buffer` is deprecated in iOS 27; do not read it back. Read
+`bufferStartTime` (iOS 26), `bufferFormat`, and `bufferDuration` (iOS 27)
+instead. iOS 27 also adds `AnalyzerInput(buffer:)` for a `CMReadySampleBuffer`.
 
 ## Module per language
 
@@ -125,6 +128,14 @@ launch. The prompt shows `NSMicrophoneUsageDescription`; localize it in
 The input node format is usually different, so convert each buffer. On iOS 26
 use `AVAudioConverter`; `AnalyzerInputConverter` exists only on iOS 27.
 
+`AVAudioNode.installTap(onBus:bufferSize:format:block:)` is deprecated in iOS 27
+(`AVAudioNode.h`). Its replacement is refined for Swift and has no Swift wrapper.
+Use the tap only on the iOS 26 path, and use `CaptureInputSequenceProvider` on
+iOS 27 (see [iOS 27 additions](#ios-27-additions)). The iOS 26 functions below
+have `@available(iOS, deprecated: 27)`, so they compile without warnings at both
+deployment targets, and the compiler shows each caller to remove when the floor
+moves to iOS 27.
+
 ```swift
 enum ConversionError: Error { case noConverter, noBuffer, failed }
 
@@ -160,6 +171,7 @@ stream continuation, and the analyzer for one recording. Start:
 ```swift
 enum CaptureError: Error { case noAudioFormat }
 
+@available(iOS, deprecated: 27, message: "Use CaptureInputSequenceProvider")
 func liveTranscript(
     with transcriber: SpeechTranscriber,
     onText: @escaping @Sendable (_ text: String, _ isFinal: Bool) async -> Void
@@ -222,7 +234,13 @@ func stopOnDone(_ engine: AVAudioEngine, _ continuation: AsyncStream<AnalyzerInp
 
 ## Interruptions
 
+`AVAudioSession.interruptionNotification`, `InterruptionType`, and their keys are
+deprecated in iOS 27 (`AVAudioSessionTypes.h`). On iOS 27, observe
+`.didBecomeInactive` and stop when `deactivationResult` is `.systemInterruption`.
+Keep the iOS 26 observer in the `else` branch of `if #available(iOS 27, *)`.
+
 ```swift
+@available(iOS, deprecated: 27, message: "Use AVAudioSession.didBecomeInactive")
 func watchInterruptions(stop: @escaping @Sendable () async -> Void) async {
     for await note in NotificationCenter.default.notifications(named: AVAudioSession.interruptionNotification) {
         guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
@@ -230,11 +248,21 @@ func watchInterruptions(stop: @escaping @Sendable () async -> Void) async {
         await stop()
     }
 }
+
+@available(iOS 27, *)
+@MainActor
+func watchDeactivation(stop: @escaping @MainActor () -> Void) -> NotificationCenter.ObservationToken {
+    NotificationCenter.default.addObserver(of: AVAudioSession.sharedInstance(), for: .didBecomeInactive) { message in
+        if case .systemInterruption = message.deactivationResult { stop() }
+    }
+}
 ```
 
-Stop only on `.began`; `.ended` does not restart capture. A call, Siri, or another
-recording app ends the recording. Keep the final text
-so far for editing. Do not restart capture without a new tap.
+Keep the token while the recording runs. Stop only on `.began` or
+`.systemInterruption`. The end of an interruption (`.ended`, or
+`.resumptionRecommendation` on iOS 27) does not restart capture. A call, Siri, or
+another recording app ends the recording. Keep the final text so far for editing.
+Do not restart capture without a new tap or provider.
 
 ## Context
 
@@ -274,16 +302,82 @@ func finalTranscript(of url: URL, with transcriber: SpeechTranscriber) async thr
 
 ## iOS 27 additions
 
+On iOS 27, `CaptureInputSequenceProvider` reads the microphone and gives inputs
+in the analyzer format. It replaces the tap and the conversion. Call it in the
+`if #available(iOS 27, *)` branch; keep the iOS 26 path in the `else` branch
+until the deployment floor changes.
+
 ```swift
+enum MicrophoneError: Error { case notFound }
+
 @available(iOS 27, *)
-func analyzerInputs(from buffer: AVAudioPCMBuffer, modules: [any SpeechModule]) async throws -> [AnalyzerInput] {
-    let converter = try await AnalyzerInputConverter.converter(compatibleWith: modules)
-    return try converter.convert(buffer, at: nil)
+@concurrent
+func liveTranscriptFromCapture(
+    with transcriber: SpeechTranscriber,
+    onText: @escaping @Sendable (_ text: String, _ isFinal: Bool) async -> Void
+) async throws {
+    guard let microphone = AVCaptureDevice.default(for: .audio) else { throw MicrophoneError.notFound }
+    let provider = try await CaptureInputSequenceProvider.providerWithSession(
+        from: microphone, compatibleWith: [transcriber])
+    let analyzer = SpeechAnalyzer(modules: [transcriber])
+    // Keep the record session from activateRecording().
+    provider.captureSession.automaticallyConfiguresApplicationAudioSession = false
+    try activateRecording()
+    // startRunning() blocks; @concurrent keeps it off the caller's actor.
+    provider.captureSession.startRunning()
+    defer {
+        provider.captureSession.stopRunning()
+        try? deactivateRecording()
+    }
+    try await analyzer.start(inputSequence: provider.analyzerInputs)
+
+    try await withTaskCancellationHandler {
+        for try await result in transcriber.results {
+            await onText(String(result.text.characters), result.isFinal)
+        }
+    } onCancel: {
+        Task { await analyzer.cancelAndFinishNow() }
+    }
+}
+
+@available(iOS 27, *)
+func isAudioSystemFailure(_ error: any Error) -> Bool {
+    (error as? SFSpeechError)?.code == .cannotConfigureAudioSystem
 }
 ```
 
-`CaptureInputSequenceProvider` gives analyzer inputs from a capture device.
-Keep the iOS 26 path until the deployment floor changes.
+- Without `@concurrent`, a nonisolated async function runs on the caller's
+  actor (`NonisolatedNonsendingByDefault`), and `startRunning()` blocks the main
+  actor.
+- `SFSpeechError.Code.cannotConfigureAudioSystem` (iOS 27) is the capture error
+  state, the same as a failed `engine.start()` on iOS 26.
+- Done stops the capture session and calls `finalizeAndFinishThroughEndOfInput()`.
+  It is not verified that `analyzerInputs` ends when the session stops. Test Done
+  on a device; if the call waits, use `finalizeAndFinish(through:)` with the
+  last input time.
+
+`AnalyzerInputConverter` (iOS 27) converts buffers from other sources, for
+example a file or a player. It keeps frames between calls: create one converter
+for each recording, and yield `flush()` before
+`finalizeAndFinishThroughEndOfInput()`.
+
+```swift
+@available(iOS 27, *)
+func yieldInputs(
+    from buffers: [AVAudioPCMBuffer],
+    to continuation: AsyncStream<AnalyzerInput>.Continuation,
+    modules: [any SpeechModule]
+) async throws {
+    // One converter for the whole recording: it keeps frames between calls.
+    let converter = try await AnalyzerInputConverter.converter(compatibleWith: modules)
+    for buffer in buffers {
+        for input in try converter.convert(buffer, at: nil) { continuation.yield(input) }
+    }
+    // Yield the frames that the converter still holds, then finish the input.
+    for input in try converter.flush() { continuation.yield(input) }
+    continuation.finish()
+}
+```
 
 ## Legacy route
 

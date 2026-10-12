@@ -19,6 +19,13 @@ actor isolation, and transfer across an isolation boundary. Approachable
 Concurrency is a configuration choice, not an automatic correction. Preserve the
 project settings unless the authorized change includes changing them.
 
+This project uses Swift 6 language mode with `NonisolatedNonsendingByDefault` on
+and `nonisolated` default actor isolation. A nonisolated async function runs on
+the caller's actor; mark work that must leave that actor with `@concurrent`.
+`ExistentialAny` requires `any P`, and `MemberImportVisibility` requires an import
+for each module whose members a file uses. Read the full list of upcoming features
+in `Package.swift` and `project.yml`.
+
 For isolation, Sendable, actor reentrancy, and callback bridges, use
 [swift-concurrency](../../swift-concurrency/SKILL.md). For view state and UI work,
 use [swiftui-expert-skill](../../swiftui-expert-skill/SKILL.md). Keep those skills as

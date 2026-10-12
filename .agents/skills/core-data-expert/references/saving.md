@@ -483,6 +483,26 @@ NotificationCenter.default.addObserver(
 }
 ```
 
+### iOS 27: Typed Save Messages
+
+iOS 27 adds typed messages, so you don't read `userInfo` keys. `NSManagedObjectContext.DidSaveMessage` (`.didSave`) is a `MainActorMessage` with `inserted`, `updated`, and `deleted` object sets; use it for main-queue contexts. For a private-queue context, use `DidSaveObjectIDsAsyncMessage` (`.didSaveObjectIDsAsync`): it is an `AsyncMessage` and carries `Sendable` object ID sets.
+
+```swift
+if #available(iOS 27, *) {
+    // Main-queue context: `.didSave` is delivered on the main actor
+    let viewToken = NotificationCenter.default.addObserver(of: viewContext, for: .didSave) { message in
+        print("Inserted: \(message.inserted.count), updated: \(message.updated.count), deleted: \(message.deleted.count)")
+    }
+
+    // Private-queue context: the async variant carries Sendable object IDs
+    let backgroundToken = NotificationCenter.default.addObserver(of: backgroundContext, for: .didSaveObjectIDsAsync) { message in
+        print("Inserted: \(message.insertedIDs.count), updated: \(message.updatedIDs.count), deleted: \(message.deletedIDs.count)")
+    }
+
+    // Keep the tokens. To stop observing, pass each one to `removeObserver(_:)`
+}
+```
+
 ## Testing Saves
 
 ### In Unit Tests

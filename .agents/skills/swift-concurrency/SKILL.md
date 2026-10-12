@@ -23,9 +23,9 @@ Project settings that change concurrency behavior:
 | Upcoming features | `.enableUpcomingFeature("NonisolatedNonsendingByDefault")` | `SWIFT_UPCOMING_FEATURE_*` |
 | Approachable Concurrency | N/A (use individual upcoming features) | `SWIFT_APPROACHABLE_CONCURRENCY` |
 
-> **Xcode 26 note**: New projects created in Xcode 26 will often start with `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` and `SWIFT_APPROACHABLE_CONCURRENCY = YES` enabled by default. Treat these as likely defaults for newly created projects, not as confirmed settings.
+> **Xcode 26 and 27 note**: New app projects start with `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` on the app target. The Xcode 27 project template also sets `SWIFT_VERSION = 5.0`, `SWIFT_APPROACHABLE_CONCURRENCY = YES`, and `SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES`. Xcode 27 applies the `SWIFT_APPROACHABLE_CONCURRENCY` setting only in the Swift 4 and 5 language modes, so a Swift 6 target should set the `SWIFT_UPCOMING_FEATURE_*` settings it needs explicitly. Treat template values as likely defaults, not as confirmed settings: read the target's build settings or the compiler invocation.
 
-If any of these are unknown, ask the developer to confirm them before giving migration-sensitive guidance. Do not guess, even for new Xcode 26 projects.
+If any of these are unknown, ask the developer to confirm them before giving migration-sensitive guidance. Do not guess, even for new Xcode 26 or 27 projects.
 
 Guardrails:
 
@@ -96,8 +96,12 @@ Prefer changes that preserve behavior while satisfying data-race safety:
 **Network request with UI update**
 ```swift
 Task { @concurrent in
-    let data = try await fetchData()
-    await MainActor.run { self.updateUI(with: data) }
+    do {
+        let data = try await fetchData()
+        await MainActor.run { self.updateUI(with: data) }
+    } catch {
+        await MainActor.run { self.showError(error) }
+    }
 }
 ```
 

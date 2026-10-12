@@ -6,8 +6,11 @@
   The Memory Graph Debugger shows live objects and reference cycles.
 - **Instruments:** Allocations shows growth by type and call stack; mark
   generations around a repeated flow, such as opening and closing a sheet. Leaks
-  finds unreachable cycles. Record with `xcrun xctrace record --template
-  Allocations` or `--template Leaks` and keep traces in `.local-output/`.
+  finds unreachable cycles. Record a running app on a Simulator with
+  `xcrun xctrace record --template Allocations --device <udid> --attach <app name>
+  --output .local-output/traces/allocations.trace` (or `--template Leaks`).
+  `record` needs a target (`--attach`, `--launch`, or `--all-processes`); make the
+  output folder first.
 - **XCTest:** `XCTMemoryMetric` measures physical memory around a block or for an
   application in a UI test.
 - **Runtime:** `os_proc_available_memory()` (iOS 13) returns the remaining headroom

@@ -398,7 +398,7 @@ In the new design, toolbar icons use **monochrome rendering** by default. The mo
 
 ### Sheet Presentations
 
-Partial-height sheets use a Liquid Glass background by default. If you previously used `presentationBackground(_:)` with a custom background, consider removing it to let the new material shine. Sheets can morph out of the glass controls that present them using `navigationZoomTransition`.
+Partial-height sheets use a Liquid Glass background by default. If you previously used `presentationBackground(_:)` with a custom background, consider removing it to let the new material shine. Sheets can morph out of the glass controls that present them: mark the control (or, on iOS 26+, its `ToolbarItem`) with `matchedTransitionSource(id:in:)` and apply `.navigationTransition(.zoom(sourceID:in:))` to the sheet content (see `toolbar-patterns.md`).
 
 ### Scroll Edge Effects
 

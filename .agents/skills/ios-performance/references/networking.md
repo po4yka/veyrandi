@@ -30,8 +30,9 @@ network client needs an `ios-privacy` review before implementation.
   `allowsExpensiveNetworkAccess` (cellular or a personal hotspot), both iOS 13,
   control background or optional traffic. Rate refreshes that the person did not
   request are candidates for these limits.
-- `assumesHTTP3Capable` (iOS 14.5) skips HTTP/3 discovery for a server that
-  supports it. Set it only when the provider documents HTTP/3 support.
+- `URLRequest.assumesHTTP3Capable` (iOS 14.5) skips HTTP/3 discovery for a server
+  that supports it. It is a request property, not a session setting: set it on
+  each request, and only when the provider documents HTTP/3 support.
 - Use a background session only for large transfers that must continue while the
   app is suspended. The current features need none.
 

@@ -263,13 +263,24 @@ BGTaskScheduler.shared.register(
     self.handleMigrationTask(task as! BGProcessingTask)
 }
 
-// Schedule task
-func scheduleMigration() {
+// Schedule task (`@concurrent` keeps the submission off the main thread)
+@concurrent
+func scheduleMigration() async {
     let request = BGProcessingTaskRequest(identifier: "com.example.app.migration")
     request.requiresNetworkConnectivity = false
     request.requiresExternalPower = false
-    
-    try? BGTaskScheduler.shared.submit(request)
+
+    do {
+        if #available(iOS 27, *) {
+            // `submit(_:)` is deprecated in iOS 27; the async API reports all error conditions
+            try await BGTaskScheduler.shared.submitTaskRequest(request)
+        } else {
+            try BGTaskScheduler.shared.submit(request)
+        }
+    } catch {
+        // Don't discard the error: a rejected request means the migration never runs
+        print("Failed to schedule migration: \(error)")
+    }
 }
 
 // Handle task

@@ -252,7 +252,8 @@ Text("Count: \(count)")
 // Debug modifier to log values
 struct AnimationDebugModifier: ViewModifier, Animatable {
     var value: Double
-    var animatableData: Double {
+    // `nonisolated`: ViewModifier is @MainActor; see animation-transitions.md
+    nonisolated var animatableData: Double {
         get { value }
         set {
             value = newValue

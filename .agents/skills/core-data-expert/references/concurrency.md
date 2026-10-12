@@ -37,7 +37,7 @@ extension NSManagedObjectContext {
 No async alternative for:
 ```swift
 func loadPersistentStores(
-    completionHandler: @escaping (NSPersistentStoreDescription, Error?) -> Void
+    completionHandler: @escaping (NSPersistentStoreDescription, (any Error)?) -> Void
 )
 ```
 
@@ -358,7 +358,7 @@ func processArticle(id: NSManagedObjectID) async throws {
 func deleteAllArticles() async throws {
     let context = container.newBackgroundContext()
     try await context.perform {
-        let request = NSFetchRequest<NSFetchRequestResult>(entityName: "Article")
+        let request = NSFetchRequest<any NSFetchRequestResult>(entityName: "Article")
         let deleteRequest = NSBatchDeleteRequest(fetchRequest: request)
         try context.execute(deleteRequest)
     }

@@ -30,8 +30,10 @@ An entry from `Sources/VeyrandiUI/Resources/Localizable.xcstrings`:
 ```
 
 All entries in the three catalogs use `extractionState: manual`, and
-`ShellCatalogTests` checks it for the shell keys. The compiled catalog leaves out
-an English value that equals its key, so the catalog tests read the source file.
+`ShellCatalogTests` checks it for the shell keys. With Xcode 27, the compiled
+`en.lproj/Localizable.strings` also keeps an English value that equals its key.
+The catalog tests read the source file because they check `extractionState` and
+the placeholders, which only the source file has, and the `en` and `ru` values.
 
 ## Plural entry
 

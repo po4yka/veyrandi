@@ -72,6 +72,34 @@ struct MyWidget: Widget {
 }
 ```
 
+## Portrait Extra-Large Family (iOS 27+)
+
+iOS 27 and macOS 27 add `.systemExtraLargePortrait`, an extra-large widget in a portrait orientation. Building with the iOS 27 SDK and an earlier deployment target, add the family behind an availability check and pass the result to `.supportedFamilies(supportedFamilies)`:
+
+```swift
+import WidgetKit
+
+extension MyWidget {
+    /// The supported families, with the portrait extra-large family where the system has it.
+    var supportedFamilies: [WidgetFamily] {
+        var families: [WidgetFamily] = [
+            .systemSmall,
+            .systemMedium,
+            .systemLarge,
+            .accessoryCircular,
+            .accessoryRectangular,
+            .accessoryInline
+        ]
+        if #available(iOS 27, macOS 27, *) {
+            families.append(.systemExtraLargePortrait)
+        }
+        return families
+    }
+}
+```
+
+The entry view router can match `case .systemExtraLargePortrait:` without an availability check. Give it a layout designed for the tall space instead of a scaled-up large layout.
+
 ## Timeline Entry
 
 The data model that the timeline provider produces and the views consume.
@@ -92,6 +120,9 @@ struct MyWidgetEntry: TimelineEntry {
     let progress: Double?
     let iconName: String
 
+    /// The identifier of the shown item. The widget URL uses it to open the item.
+    let itemID: String
+
     /// Whether this is placeholder data for the widget gallery.
     let isPlaceholder: Bool
 
@@ -106,6 +137,7 @@ struct MyWidgetEntry: TimelineEntry {
             subtitle: "Subtitle text",
             progress: 0.65,
             iconName: "star.fill",
+            itemID: "placeholder",
             isPlaceholder: true
         )
     }
@@ -119,6 +151,7 @@ struct MyWidgetEntry: TimelineEntry {
             subtitle: "Steps today",
             progress: 0.65,
             iconName: "figure.walk",
+            itemID: "steps",
             isPlaceholder: false
         )
     }
@@ -197,6 +230,7 @@ struct MyTimelineProvider: TimelineProvider {
         let sharedDefaults = UserDefaults(suiteName: "group.com.yourcompany.yourapp")
         let title = sharedDefaults?.string(forKey: "widgetTitle") ?? "No Data"
         let value = sharedDefaults?.string(forKey: "widgetValue") ?? "--"
+        let itemID = sharedDefaults?.string(forKey: "widgetItemID") ?? ""
 
         return MyWidgetEntry(
             date: .now,
@@ -205,6 +239,7 @@ struct MyTimelineProvider: TimelineProvider {
             subtitle: nil,
             progress: nil,
             iconName: "star.fill",
+            itemID: itemID,
             isPlaceholder: false
         )
     }
@@ -259,6 +294,7 @@ struct MyAppIntentTimelineProvider: AppIntentTimelineProvider {
             subtitle: "Updated just now",
             progress: 0.65,
             iconName: category.iconName,
+            itemID: category.rawValue,
             isPlaceholder: false
         )
     }
@@ -571,8 +607,8 @@ import WidgetKit
 
 /// An intent that performs an action when the user taps a button on the widget.
 struct ToggleTaskIntent: AppIntent {
-    static var title: LocalizedStringResource = "Toggle Task"
-    static var description: IntentDescription = "Marks a task as complete or incomplete."
+    static let title: LocalizedStringResource = "Toggle Task"
+    static let description: IntentDescription = "Marks a task as complete or incomplete."
 
     /// The ID of the task to toggle. Passed from the widget button.
     @Parameter(title: "Task ID")
@@ -647,8 +683,8 @@ import WidgetKit
 
 /// An intent that toggles a boolean setting.
 struct ToggleFeatureIntent: AppIntent {
-    static var title: LocalizedStringResource = "Toggle Feature"
-    static var description: IntentDescription = "Turns a feature on or off."
+    static let title: LocalizedStringResource = "Toggle Feature"
+    static let description: IntentDescription = "Turns a feature on or off."
 
     @Parameter(title: "Enabled")
     var isEnabled: Bool
@@ -704,8 +740,8 @@ import Foundation
 /// When the user long-presses the widget and taps "Edit Widget", the system
 /// presents UI generated from these parameters.
 struct MyWidgetConfigurationIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "Configure Widget"
-    static var description: IntentDescription = "Choose what information the widget shows."
+    static let title: LocalizedStringResource = "Configure Widget"
+    static let description: IntentDescription = "Choose what information the widget shows."
 
     /// The category to display in the widget.
     @Parameter(title: "Category", default: .general)
@@ -770,8 +806,8 @@ import Foundation
 
 /// A selectable item for widget configuration, loaded from the app's data store.
 struct SelectableItem: AppEntity {
-    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Item"
-    static var defaultQuery = SelectableItemQuery()
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Item"
+    static let defaultQuery = SelectableItemQuery()
 
     var id: String
     var name: String
@@ -803,8 +839,8 @@ struct SelectableItemQuery: EntityQuery {
     }
 
     private func loadItems() -> [SelectableItem] {
-        // Load from App Group shared storage, database, etc.
-        let sharedDefaults = UserDefaults(suiteName: "group.com.yourcompany.yourapp")
+        // Load from App Group shared storage, database, etc.:
+        // let sharedDefaults = UserDefaults(suiteName: "group.com.yourcompany.yourapp")
         // Decode and return items...
         return [
             SelectableItem(id: "1", name: "Item One", iconName: "1.circle"),
@@ -842,6 +878,9 @@ struct MyAppWidgets: WidgetBundle {
 If the widget extension contains only a single widget, the `@main` attribute can go directly on the `Widget` struct instead of using a `WidgetBundle`:
 
 ```swift
+import SwiftUI
+import WidgetKit
+
 @main
 struct MyWidget: Widget {
     let kind = "MyWidget"
@@ -994,11 +1033,64 @@ MyWidgetEntryView(entry: entry)
 
 Note: For lock screen accessory widgets, the system ignores `containerBackground` and renders in its own style. You do not need to conditionally apply it.
 
+## Accented Rendering Mode (Tinted and Clear Home Screen)
+
+When the user picks a tinted or clear Home Screen appearance, the system renders home screen widgets in the `.accented` rendering mode: it removes the background, tints primary and accent content white on iOS and macOS, and tints opaque images with one color. Read `widgetRenderingMode` to show full-color content only in `.fullColor` mode, mark the accent group with `widgetAccentable()`, and set how images render with `widgetAccentedRenderingMode(_:)` (iOS 18+).
+
+```swift
+import SwiftUI
+import WidgetKit
+
+/// A header that stays readable in the tinted and clear Home Screen appearances.
+struct AccentedHeaderView: View {
+    let entry: MyWidgetEntry
+
+    @Environment(\.widgetRenderingMode) private var renderingMode
+
+    var body: some View {
+        HStack(spacing: 8) {
+            // Accent group: the system tints it separately from the primary group.
+            Image(systemName: entry.iconName)
+                .widgetAccentable()
+
+            Text(entry.title)
+                .font(.headline)
+
+            Spacer()
+
+            // Full-color decoration only in full-color mode.
+            if renderingMode == .fullColor {
+                Circle()
+                    .fill(.blue.gradient)
+                    .frame(width: 12, height: 12)
+            }
+        }
+    }
+}
+
+/// Media artwork, such as an album cover, can keep its colors in accented mode.
+struct CoverArtView: View {
+    let cover: Image
+
+    var body: some View {
+        cover
+            .resizable()
+            .widgetAccentedRenderingMode(.fullColor)
+            .scaledToFit()
+    }
+}
+```
+
+Use `.desaturated`, `.accentedDesaturated`, or `.accented` for other images so the widget matches the Home Screen; reserve `.fullColor` for media content such as album artwork or a book cover.
+
 ## Widget URL / Deep Linking
 
 Open the main app to a specific view when the user taps the widget.
 
 ```swift
+import SwiftUI
+import WidgetKit
+
 // MARK: - On the Widget View
 
 /// Apply a URL to the entire widget (systemSmall only supports one tap target).

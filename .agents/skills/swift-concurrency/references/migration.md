@@ -320,8 +320,8 @@ Swift 6.2+ includes **semi-automatic migration** for upcoming features.
 **Example warning**:
 ```swift
 // ⚠️ Use of protocol 'Error' as a type must be written 'any Error'
-func fetchData() throws -> Data  // Before
-func fetchData() throws -> any Data  // After applying fix
+func handle(_ error: Error)  // Before
+func handle(_ error: any Error)  // After applying fix
 ```
 
 ### Package Migration
@@ -346,10 +346,14 @@ The tool automatically:
 - Applies all fix-its
 - Updates `Package.swift` to enable the feature
 
-**Available migrations** (as of Swift 6.2):
-- `ExistentialAny` (SE-335)
-- `InferIsolatedConformances` (SE-470)
-- More features will add migration support over time
+**Available migrations** (Swift 6.4; list them with `swiftc -print-supported-features`):
+- `ExistentialAny` (SE-0335)
+- `MemberImportVisibility` (SE-0444)
+- `InferIsolatedConformances` (SE-0470)
+- `NonisolatedNonsendingByDefault` (SE-0461): the fix-its add `@concurrent` where needed to keep the old behavior
+- `StrictMemorySafety` (SE-0458)
+
+The tool applies fix-its only when the target builds. If the feature already fails the build (for example a missing import under `MemberImportVisibility`), fix those errors first.
 
 > **Course Deep Dive**: This topic is covered in detail in [Lesson 12.6: Migration tooling for upcoming Swift features](https://www.swiftconcurrencycourse.com?utm_source=github&utm_medium=agent-skill&utm_campaign=lesson-reference)
 
@@ -463,20 +467,22 @@ The compiler will warn if `@preconcurrency` is unused:
 
 ### Observation Alternative
 
-Swift 6 will include **Transactional Observation** (SE-475):
+Swift 6.2 added **Transactional Observation** (SE-0475): `Observations`, an `AsyncSequence` of
+changes to `@Observable` properties. It needs iOS 26 / macOS 26 or later.
 
 ```swift
-// Future API (not yet implemented)
 let names = Observations { person.name }
 
-Task.detached {
+Task {
     for await name in names {
         print("Name updated to: \(name)")
     }
 }
 ```
 
-**Current alternatives**:
+See [observation.md](observation.md) for the full pattern and the fallback for older OS versions.
+
+**Other options**:
 - Use `@Observable` macro for SwiftUI
 - Use `AsyncStream` for custom observation
 - Consider [AsyncExtensions](https://github.com/sideeffect-io/AsyncExtensions) package
@@ -582,9 +588,10 @@ final class NotificationObserver {
 
 1. **Migrate to Swift Concurrency** (recommended):
 ```swift
+// In a `@MainActor` class, the task inherits the main actor: no `await` on the call.
 Task { [weak self] in
     for await _ in NotificationCenter.default.notifications(named: .someNotification) {
-        await self?.handleNotification()  // ✅ Compile-time safe
+        self?.handleNotification()  // ✅ Compile-time safe
     }
 }
 ```
@@ -638,20 +645,21 @@ When migrating from Combine or RxSwift, you have multiple options for handling a
 **Before: Manual Debouncing**
 
 ```swift
+@MainActor
+@Observable
 final class ArticleSearcher {
-    @MainActor private(set) var results: [Article] = []
-    private var currentSearchTask: Task<Void, Never>?
+    private(set) var results: [Article] = []
+    @ObservationIgnored private var currentSearchTask: Task<Void, Never>?
 
     func search(_ query: String) {
         currentSearchTask?.cancel()
 
+        // The task inherits the main actor from the class.
         currentSearchTask = Task {
             do {
                 try await Task.sleep(for: .milliseconds(500))
-                await MainActor.run {
-                    self.results = []
-                }
-                self.results = await APIClient.searchArticles(query)
+                results = []
+                results = await APIClient.searchArticles(query)
             } catch {
                 // Search was cancelled
             }
@@ -681,19 +689,19 @@ struct SearchView: View {
 ```swift
 import AsyncAlgorithms
 
+@MainActor
 @Observable
 final class ArticleSearcher {
-    @MainActor private(set) var results: [Article] = []
-    private var searchQueryContinuation: AsyncStream<String>.Continuation?
+    private(set) var results: [Article] = []
+    @ObservationIgnored private let searchQueryStream: AsyncStream<String>
+    @ObservationIgnored private let searchQueryContinuation: AsyncStream<String>.Continuation
 
-    private lazy var searchQueryStream: AsyncStream<String> = {
-        AsyncStream { continuation in
-            searchQueryContinuation = continuation
-        }
-    }()
+    init() {
+        (searchQueryStream, searchQueryContinuation) = AsyncStream.makeStream(of: String.self)
+    }
 
     func search(_ query: String) {
-        searchQueryContinuation?.yield(query)
+        searchQueryContinuation.yield(query)
     }
 
     func startDebouncedSearch() {
@@ -757,9 +765,10 @@ final class NotificationObserver: ObservableObject {
 **After: Standard Library Notifications**
 
 ```swift
+@MainActor
 @Observable
 final class NotificationObserver {
-    @MainActor private(set) var notifications: [AppNotification] = []
+    private(set) var notifications: [AppNotification] = []
 
     func startObserving() {
         Task {
@@ -814,9 +823,10 @@ final class MultiSourceLoader: ObservableObject {
 ```swift
 import AsyncAlgorithms
 
+@MainActor
 @Observable
 final class MultiSourceLoader {
-    @MainActor private(set) var items: [Item] = []
+    private(set) var items: [Item] = []
 
     func loadFromAllSources() async {
         let sources = [

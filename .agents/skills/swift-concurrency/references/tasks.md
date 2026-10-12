@@ -442,7 +442,7 @@ Task.detached(priority: .background) {
 .userInitiated  // User-triggered work (same as .high)
 .medium         // Default for detached tasks
 .utility        // Longer-running, non-urgent
-.low            // Similar to .background
+.low            // Same as .utility
 .background     // Lowest priority
 ```
 
@@ -563,12 +563,40 @@ await withTaskGroup(of: Image.self) { group in
 }
 ```
 
+## Newer Task APIs (Swift 6.2 to 6.4)
+
+| API | Availability | Use |
+|---|---|---|
+| `Task.immediate { }`, `group.addImmediateTask { }` | iOS 26 / macOS 26 | Run synchronously in the caller's isolation until the first suspension. |
+| `task.escalatePriority(to:)`, `withTaskPriorityEscalationHandler(operation:onPriorityEscalated:)` | iOS 26 / macOS 26 | Raise a task's priority, or react when the system raises it. |
+| `withTaskCancellationShield { }`, `Task.hasActiveCancellationShield` | iOS 27 / macOS 27 | Finish cleanup work even when the task is cancelled. |
+
+```swift
+@MainActor
+func start() {
+    // Runs on the main actor until the first suspension.
+    Task.immediate {
+        await save()
+    }
+}
+
+func cleanup() async {
+    if #available(iOS 27, macOS 27, *) {
+        await withTaskCancellationShield {
+            await flush()
+        }
+    } else {
+        await flush()
+    }
+}
+```
+
 ## Advanced: Task Timeout Pattern
 
 Create timeout wrapper using task groups:
 
 ```swift
-func withTimeout<T>(
+func withTimeout<T: Sendable>(
     _ duration: Duration,
     operation: @Sendable @escaping () async throws -> T
 ) async throws -> T {

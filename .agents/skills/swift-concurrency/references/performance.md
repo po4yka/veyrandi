@@ -259,13 +259,15 @@ nonisolated(nonsending) func process() async { }
 
 > **Course Deep Dive**: This topic is covered in detail in [Lesson 10.2: Reducing suspension points by managing isolation effectively](https://www.swiftconcurrencycourse.com?utm_source=github&utm_medium=agent-skill&utm_campaign=lesson-reference)
 
-### 4. Use non-suspending APIs
+### 4. Check cancellation without extra effects
+
+Both checks are synchronous; neither suspends. Do not write `await` on them (Swift 6.4 warns: `UnnecessaryEffectMarker`).
 
 ```swift
-// ❌ May suspend
-try await Task.checkCancellation()
+// Throw `CancellationError` to unwind
+try Task.checkCancellation()
 
-// ✅ No suspension
+// Or return early
 if Task.isCancelled {
     return
 }

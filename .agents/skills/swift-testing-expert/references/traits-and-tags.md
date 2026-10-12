@@ -10,12 +10,14 @@ Use this file when controlling test execution behavior, linking bug context, and
 - **Conditional**: `.enabled(if:)`, `.disabled(...)`, availability attributes.
 - **Behavioral**: `.timeLimit(...)`, `.serialized`.
 
+`.timeLimit` accepts only whole minutes (`.minutes(_:)`); `.seconds` and smaller units are unavailable. When a test, its suites, and the test plan each set a limit, the shortest limit applies.
+
 ## Basic trait examples
 
 ```swift
 import Testing
 
-@Test("Uploads complete quickly", .timeLimit(.seconds(10)))
+@Test("Uploads complete quickly", .timeLimit(.minutes(1)))
 func uploadWithinTimeLimit() async throws {
  #expect(true)
 }

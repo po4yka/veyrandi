@@ -29,8 +29,10 @@ first usable frame, with an owner and a cancellation policy.
   performance API; use XCTest for measured tests.
 - **Instruments:** the App Launch template shows process, runtime, and first-frame
   phases. Record from the command line with
-  `xcrun xctrace record --template 'App Launch' --device <udid> --launch -- <app>`
-  and save the trace in `.local-output/`.
+  `xcrun xctrace record --template 'App Launch' --device <udid>
+  --output .local-output/traces/launch.trace --launch -- <app>`. Put `--launch`
+  last: the words after `--` are the command to launch. Make the output folder
+  first.
 - **Signposts:** `OSSignposter` intervals mark app phases in Instruments Points of
   Interest. Names are `StaticString`; keep values out of interval messages.
 

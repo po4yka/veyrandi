@@ -11,7 +11,7 @@
 - If a button action can be provided directly as an `action` parameter, do so. For example: `Button("Label", systemImage: "plus", action: myAction)` is preferred over `Button("Label", systemImage: "plus") { action() }`.
 - When rendering SwiftUI views to images, strongly prefer `ImageRenderer` over `UIGraphicsImageRenderer`.
 - `#Preview` should be used for previews, not the legacy `PreviewProvider` protocol.
-- When using `TabView(selection:)`, use a binding to a property that stores an enum rather than an integer or string. For example, `Tab("Home", systemImage: "house", value: .home)` is better than `Tab("Home", systemImage: "house", value: 0)`.
+- When using `TabView(selection:)`, use a binding to a property that stores an enum rather than an integer or string. For example, `Tab("Home", systemImage: "house", value: .home)` is better than `Tab("Home", systemImage: "house", value: 0)`. With the iOS 27 SDK, `TabView` requires its selection to be a visible tab and might crash when the selection names a hidden or unavailable tab, so move the selection before hiding or removing its tab.
 - Strongly prefer to avoid breaking up view bodies using computed properties or methods that return `some View`, even if `@ContentBuilder` is used. Extract them into separate `View` structs instead, placing each into its own file. (Yes, this is repeated, but it's so important it needs to be mentioned twice.)
 - Remove a `Group` that merely wraps one view; attach its modifiers to that view directly. For example, `Group { Image(systemName: "leaf") }` adds no visual behavior, but gives the compiler another type to check throughout the modifier chain. Groups containing siblings, a `ForEach`, or conditional branches serve a purpose and should stay, except around branches inside a `List` row, where a `VStack` is needed instead so that the row's shape does not depend on which branch ran.
 
@@ -65,6 +65,7 @@ ScrollView {
 SwiftUI has no built-in way to apply this difference. Add a helper like this one, adapted from an Apple example, in its own file:
 
 ```swift
+@available(iOS 27, macOS 27, *)
 extension ReorderDifference where CollectionID == ReorderableSingleCollectionIdentifier {
     func apply<Items>(to items: inout Items)
     where Items: RangeReplaceableCollection,

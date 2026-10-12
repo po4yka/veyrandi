@@ -358,6 +358,21 @@ NotificationCenter.default.addObserver(
 }
 ```
 
+On iOS 27, observe the typed `DidSaveObjectIDsAsyncMessage` and merge its `Sendable` object IDs:
+
+```swift
+if #available(iOS 27, *) {
+    token = NotificationCenter.default.addObserver(of: backgroundContext, for: .didSaveObjectIDsAsync) { [viewContext] message in
+        let changes: [AnyHashable: Any] = [
+            NSInsertedObjectIDsKey: message.insertedIDs,
+            NSUpdatedObjectIDsKey: message.updatedIDs,
+            NSDeletedObjectIDsKey: message.deletedIDs
+        ]
+        NSManagedObjectContext.mergeChanges(fromRemoteContextSave: changes, into: [viewContext])
+    }
+}
+```
+
 ## Async/Await with Core Data (iOS 15+)
 
 ### Using async/await

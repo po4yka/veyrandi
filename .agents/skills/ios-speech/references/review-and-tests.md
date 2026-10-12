@@ -87,6 +87,12 @@ Select lanes with `docs/testing.md`.
 | UI | The Voice screen with an injected fake source: each state, VoiceOver labels, larger text, EN and RU | UI lane on a dedicated Simulator |
 | Capture | Real microphone, real model, interruption by a call or Siri | Physical device, only on explicit request |
 
+On an iOS 27 Simulator, a UI test can turn on VoiceOver with
+`XCUIDevice.shared.voiceOverService` (Xcode 27, iOS 27.0) and read each
+`moveForward().utterance`. Use it inside `if #available(iOS 27, *)` to check the
+labels and the focus move to the transcript after Stop. A person still checks
+the iOS 26 behavior and the speech quality.
+
 Observed on the macOS 27 host on 2026-10-12: an English fixture transcribed with
 `SpeechTranscriber` without a download. The Russian `DictationTranscriber` model
 reported `supported`, not `installed`; the Russian fixture did not run.

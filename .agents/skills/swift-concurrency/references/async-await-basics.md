@@ -45,9 +45,18 @@ Use `Task` to bridge from sync to async:
 
 ```swift
 Task {
-    let data = try await fetchData()
+    do {
+        let data = try await fetchData()
+        show(data)
+    } catch {
+        show(error)
+    }
 }
 ```
+
+Handle the error inside the task, or keep the task (`let task = Task { ... }`) and read
+`try await task.value`. Swift 6.4 warns when a throwing `Task` is neither stored nor handled
+(`NoUseUnstructuredThrowingTask`), because the error is lost.
 
 ### From async context
 

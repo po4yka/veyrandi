@@ -72,7 +72,7 @@ A safety problem should require **all** layers to fail — "like a stack of Swis
 - Automate end-to-end runs (a CLI or UI-tester app); inspect small sets manually, use **LLM-as-judge** grading at scale.
 - "Don't forget to test the **unhappy path**" — verify app behavior under safety errors.
 - Re-run evals when you change prompts **and when Apple updates the model**; greedy sampling is only deterministic per model version. WWDC26 adds a dedicated Swift **Evaluations framework** for exactly this (see `models-and-agents.md`).
-- Report safety issues via Feedback Assistant; `LanguageModelFeedbackAttachment(input:output:sentiment:issues:desiredOutputExamples:)` structures the report.
+- Report safety issues via Feedback Assistant. `session.logFeedbackAttachment(sentiment:issues:desiredResponseText:)` (iOS 26; overloads take `desiredOutput:` or `desiredResponseContent:`) returns `Data` with the session transcript; attach it to the report.
 
 ## Language Support
 

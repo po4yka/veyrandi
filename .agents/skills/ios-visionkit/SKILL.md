@@ -42,7 +42,7 @@ skill for it. PDF input belongs to F-016.
 | Need | API | Notes |
 | --- | --- | --- |
 | Camera capture of a paper receipt or page | `VNDocumentCameraViewController` (VisionKit, iOS 13) | Edge detection, crop, several pages. Needs the camera usage description. Check `isSupported`. |
-| Pick an existing photo or screenshot | `PhotosPicker` (PhotosUI) | Runs in a separate process; needs no photo library permission. |
+| Pick an existing photo or screenshot | `PhotosPicker` (PhotosUI) | Runs in a separate process; needs no photo library permission. On iOS 27, remove location metadata. |
 | Text, lines, tables, and detected money or dates in a still image | `RecognizeDocumentsRequest` (Vision, iOS 26) | First choice. Gives structure and regions for the source highlight. |
 | Plain lines with candidates and confidence | `RecognizeTextRequest` (Vision, iOS 18) | Simpler; no table structure. |
 | Live camera view that finds a total before capture | `DataScannerViewController` (VisionKit, iOS 16) | Optional. Check `isSupported` and `isAvailable`. |
@@ -130,6 +130,6 @@ Details and verified code are in [recognition](references/recognition.md) and
 
 Facts come from the iPhoneSimulator 27.0 SDK of Xcode 27.0: the VisionKit headers and
 Swift interface, the Vision and DataDetection Swift interfaces, and typechecked code
-for an iOS 26.0 Simulator target with Swift 6. Recognition behavior was observed on a
+for iOS 26.0 and iOS 27.0 Simulator targets with the project Swift settings. Recognition behavior was observed on a
 macOS 27 host with synthetic EN and RU receipts. iOS behavior on a device is not
 verified.

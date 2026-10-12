@@ -303,7 +303,7 @@ func caller() async {
 
 ### Enabling new behavior
 
-In Xcode 16+:
+In Xcode 26+ (Swift 6.2+):
 
 ```swift
 // Build setting or swift-settings
@@ -339,7 +339,7 @@ nonisolated(nonsending) func storeTouch(...) async {
 
 ### Configuring default isolation
 
-**Build setting** (Xcode 16+):
+**Build setting** (Xcode 26+, `SWIFT_DEFAULT_ACTOR_ISOLATION`):
 - Default Actor Isolation: `MainActor` or `None`
 
 **Swift Package**:
@@ -467,7 +467,7 @@ Values crossing suspension points may cross threads. **Sendable** ensures safety
 
 ## Migration Strategy
 
-### For new projects (Xcode 16+)
+### For new projects (Xcode 26+)
 
 1. Set default isolation to `@MainActor`
 2. Enable `NonisolatedNonsendingByDefault`

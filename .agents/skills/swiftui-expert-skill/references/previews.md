@@ -3,6 +3,7 @@
 ## Table of Contents
 
 - [Preview Macro](#preview-macro)
+- [Migrating Legacy Preview APIs](#migrating-legacy-preview-apis)
 - [Preview with Mock Data](#preview-with-mock-data)
 - [@Previewable Property Wrappers](#previewable-property-wrappers)
 - [Common Diagnostics](#common-diagnostics)
@@ -12,7 +13,7 @@
 
 ## Preview Macro
 
-The `#Preview` macro (Swift 5.9+, Xcode 15+) is the modern way to declare previews. The legacy `PreviewProvider` protocol still works; prefer `#Preview` for new code because it's less verbose and supports inline traits.
+The `#Preview` macro (Swift 5.9+, Xcode 15+) is the only recommended way to declare previews. The iOS 27 SDK (Xcode 27) deprecates `PreviewProvider` ("Use #Preview instead") and the preview modifiers `previewDevice`, `previewLayout`, `previewDisplayName`, `previewInterfaceOrientation`, and `previewContext`; with a 27+ deployment target they produce deprecation warnings. Use `#Preview` with a name and traits instead — see [Migrating Legacy Preview APIs](#migrating-legacy-preview-apis).
 
 ### Basic Usage
 
@@ -26,13 +27,6 @@ The `#Preview` macro (Swift 5.9+, Xcode 15+) is the modern way to declare previe
 #Preview("Dark Mode") {
     ContentView()
         .preferredColorScheme(.dark)
-}
-
-// Legacy: PreviewProvider — still valid, but verbose for new code
-struct ContentView_Previews: PreviewProvider {
-    static var previews: some View {
-        ContentView()
-    }
 }
 ```
 
@@ -72,6 +66,37 @@ Traits configure the preview environment without modifying the view itself:
 // Landscape orientation
 #Preview(traits: .landscapeLeft) {
     DashboardView()
+}
+```
+
+### Migrating Legacy Preview APIs
+
+Replace each `PreviewProvider` with one `#Preview` per preview, and map each deprecated modifier to the `#Preview` name or a trait:
+
+| Deprecated in SDK 27 | Replacement |
+|---|---|
+| `struct X_Previews: PreviewProvider` | `#Preview { ... }` |
+| `.previewDisplayName("Name")` | `#Preview("Name") { ... }` |
+| `.previewLayout(.sizeThatFits)` | `#Preview(traits: .sizeThatFitsLayout)` |
+| `.previewLayout(.fixed(width:height:))` | `#Preview(traits: .fixedLayout(width:height:))` |
+| `.previewLayout(.device)` | `#Preview(traits: .defaultLayout)` or no trait |
+| `.previewInterfaceOrientation(.landscapeLeft)` | `#Preview(traits: .landscapeLeft)` (also `.portrait`, `.landscapeRight`, `.portraitUpsideDown`) |
+| `.previewDevice(...)` | No trait; pick the device in the Xcode canvas device picker |
+| `.previewContext(WidgetPreviewContext(family:))` | WidgetKit `#Preview(as: .systemSmall) { MyWidget() } timeline: { ... }` (or `timelineProvider:`) |
+
+```swift
+// Before (deprecated in SDK 27)
+struct BadgeView_Previews: PreviewProvider {
+    static var previews: some View {
+        BadgeView(count: 5)
+            .previewLayout(.sizeThatFits)
+            .previewDisplayName("Badge")
+    }
+}
+
+// After
+#Preview("Badge", traits: .sizeThatFitsLayout) {
+    BadgeView(count: 5)
 }
 ```
 
@@ -195,7 +220,7 @@ struct LiveDataFetcher: DataFetching {
 }
 
 struct MockDataFetcher: DataFetching {
-    var result: Result<[Item], Error> = .success(Item.samples)
+    var result: Result<[Item], any Error> = .success(Item.samples)
 
     func fetchItems() async throws -> [Item] {
         try result.get()
@@ -215,7 +240,7 @@ struct MockDataFetcher: DataFetching {
 
 ## @Previewable Property Wrappers
 
-`@Previewable` (iOS 18+, Xcode 16+) lets you use `@State`, `@FocusState`, and other property wrappers directly inside a `#Preview` block, removing the need for a wrapper view to host interactive state.
+`@Previewable` (iOS 17+ / macOS 14+, Xcode 16+) lets you use `@State`, `@FocusState`, and other property wrappers directly inside a `#Preview` block, removing the need for a wrapper view to host interactive state.
 
 ### Interactive State
 
@@ -271,9 +296,9 @@ When seeding initial focus inside a preview, prefer `.defaultFocus` over writing
 }
 ```
 
-### Fallback for Pre-iOS 18 Targets
+### Fallback for Pre-iOS 17 Targets
 
-If the project's minimum deployment target is below iOS 18, `@Previewable` is unavailable. Fall back to a wrapper view:
+If the project's minimum deployment target is below iOS 17, `@Previewable` is unavailable. Fall back to a wrapper view:
 
 ```swift
 private struct SliderPreview: View {
@@ -295,7 +320,7 @@ private struct SliderPreview: View {
 | Symptom | Cause | Fix |
 |---|---|---|
 | `#Preview` body type mismatch | The closure returns a non-`View` type | Make sure the final expression is a `View` |
-| `@Previewable` only available in iOS 18+ | Using `@Previewable` with a lower deployment target | Use a wrapper view, or gate with `#available` |
+| `@Previewable` only available in iOS 17+ | Using `@Previewable` with a lower deployment target | Use a wrapper view, or gate with `#available` |
 | Preview crashes with "missing environment" | An `@Environment(SomeType.self)` value is not injected | Add `.environment(SomeType.preview)` to the preview |
 | Preview hangs or renders blank | View depends on async data that never resolves | Inject a mock that returns immediately with sample data |
 | `@MainActor`-isolated model accessed from non-isolated context | A preview helper touches main-actor-only API off the main actor | Mark the helper or the preview body `@MainActor` |
@@ -304,9 +329,9 @@ private struct SliderPreview: View {
 
 ## Summary Checklist
 
-- [ ] Prefer `#Preview` for new previews; `PreviewProvider` is still valid for older code
+- [ ] Use `#Preview` for all previews; migrate `PreviewProvider` and the deprecated preview modifiers to `#Preview` names and traits
 - [ ] Provide a named preview for each meaningful state (default, empty, error, loading)
-- [ ] Use `@Previewable` for interactive previews when targeting iOS 18+; wrapper views otherwise
+- [ ] Use `@Previewable` for interactive previews when targeting iOS 17+; wrapper views otherwise
 - [ ] Expose static `.sample` / `.preview` data on models so previews don't reconstruct values inline
 - [ ] Inject mock services through a protocol when a view depends on async data
 - [ ] Never depend on live network or disk I/O in a preview

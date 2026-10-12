@@ -18,7 +18,7 @@ In Xcode's Data Model Editor:
 ### Required Merge Policy
 
 ```swift
-viewContext.mergePolicy = NSMergeByPropertyStoreTrumpMergePolicy
+viewContext.mergePolicy = NSMergePolicy.mergeByPropertyStoreTrump
 ```
 
 **Without this merge policy, constraint violations will crash your app.**
@@ -353,7 +353,7 @@ class Article: NSManagedObject {
 class Article: NSManagedObject {
     @NSManaged var name: String?
     
-    override func validateName(_ value: AutoreleasingUnsafeMutablePointer<AnyObject?>) throws {
+    @objc func validateName(_ value: AutoreleasingUnsafeMutablePointer<AnyObject?>) throws {
         guard let name = value.pointee as? String, !name.isEmpty else {
             throw NSError(
                 domain: "ArticleValidation",
@@ -564,7 +564,7 @@ override func prepareForDeletion() {
 
 ```swift
 // Set merge policy
-viewContext.mergePolicy = NSMergeByPropertyStoreTrumpMergePolicy
+viewContext.mergePolicy = NSMergePolicy.mergeByPropertyStoreTrump
 
 // Let derived attributes compute themselves
 article.name = "New Name"
@@ -585,7 +585,7 @@ override func willSave() {
 
 ## Summary
 
-1. **Use constraints for uniqueness** - Requires NSMergeByPropertyStoreTrumpMergePolicy
+1. **Use constraints for uniqueness** - Requires NSMergePolicy.mergeByPropertyStoreTrump
 2. **Use derived attributes** - Better performance than accessing relationships
 3. **Use canonical: for search** - Case and diacritic insensitive
 4. **Use transformables for custom types** - With NSSecureCoding

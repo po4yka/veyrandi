@@ -173,8 +173,10 @@ not a content gradient (owner decision of 2026-10-12).
 ## Icon roles
 
 SF Symbols: tabs (`square.grid.2x2`, `list.bullet.rectangle`, `calendar.badge.clock`,
-`building.classical.columns`, `chart.bar.xaxis`), toolbar commands, menus, list chevrons,
-status, and settings rows. Lucide: categories (`house`, `plane`, `shopping-basket`,
+`building.columns`, `chart.bar.xaxis`), toolbar commands, menus, list chevrons,
+status, and settings rows. A tab, toolbar, or menu symbol must exist on iOS 26.0, the
+deployment floor. Check its year in `name_availability.plist` of the SF Symbols app: a
+2026 symbol (for example `building.classical.columns`) needs iOS 27.0. Lucide: categories (`house`, `plane`, `shopping-basket`,
 `utensils`, `bus`, `calendar-sync`, `heart-pulse`, `receipt-text`, `circle-dashed`), trips
 (`luggage`), and identity chips for accounts, services, plans, and goals (extension of the
 role; owner to confirm).

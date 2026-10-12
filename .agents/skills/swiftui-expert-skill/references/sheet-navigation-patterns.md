@@ -141,6 +141,22 @@ var body: some View {
 
 Prefer the item overload for an action tied to an optional value instead of synchronizing a separate Boolean or pairing `isPresented` with `presenting:`. Do not use the older `Alert`-returning `alert(item:)`. These overloads require the SDK 27 toolchain but back-deploy to iOS 15, macOS 12, tvOS 15, watchOS 8, and visionOS 1; no runtime availability gate is needed at those deployment targets.
 
+SDK 27 also adds `alert(error:actions:)` and `alert(error:actions:message:)`, which present from an optional error binding and reset it to `nil` on dismissal. For any `Error` type they need iOS 27+ (all aligned 27 releases); when the error type conforms to `LocalizedError`, inlined overloads back-deploy to iOS 15:
+
+```swift
+@State private var saveError: SaveError? // SaveError: LocalizedError
+
+var body: some View {
+    EditorView(onSaveFailure: { saveError = $0 })
+        .alert(error: $saveError) { error in
+            Button("Retry") { retrySave() }
+            Button("Cancel", role: .cancel) { }
+        } message: { error in
+            Text(error.recoverySuggestion ?? "Try again.")
+        }
+}
+```
+
 ## Navigation Patterns
 
 ### Type-Safe Navigation with NavigationStack

@@ -88,10 +88,10 @@ _ = page.reload(fromOrigin: false)
 page.stopLoading()
 ```
 
-`baseURL` resolves relative links and determines the origin for HTML and `Data` loads. Back-forward navigation loads an item from the list:
+`baseURL` resolves relative links and determines the origin for HTML and `Data` loads. Back-forward navigation loads an item from the list. `WebPage.BackForwardList` exposes `backList`, `currentItem`, and `forwardList`; the previous page is the last item of `backList`:
 
 ```swift
-if let backItem = page.backForwardList.backItem {
+if let backItem = page.backForwardList.backList.last {
     _ = page.load(backItem)
 }
 ```

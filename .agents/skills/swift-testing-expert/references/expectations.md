@@ -141,5 +141,22 @@ Issue.record("Unreachable")
 
 - Do use `#require` when later checks depend on a value.
 - Do keep `withKnownIssue` scopes narrow.
-- Don't use XCTest assertions in Swift Testing tests.
+- Don't use XCTest assertions in Swift Testing tests. In Xcode 27, a failed assertion from the other framework shows as a runtime issue with warning severity; the test plan setting "Swift Testing and XCTest Interoperability" controls it.
+
+## Newer APIs
+
+```swift
+@Test func importsFixture() throws {
+    guard ProcessInfo.processInfo.environment["FIXTURE_PATH"] != nil else {
+        try Test.cancel("The fixture is not available on this host.")
+    }
+    Issue.record("The fixture is old; refresh it.", severity: .warning)
+    Attachment.record("raw reply", named: "reply.txt")
+}
+```
+
+- `Test.cancel(_:)` stops the current test and reports it as cancelled, not failed.
+- `Issue.record(_:severity:)` with `.warning` reports an issue that does not fail the test.
+- `Attachment.record(_:named:)` attaches a value to the test results.
+- Exit tests (`#expect(processExitsWith:)`) are unavailable on iOS ("Exit tests are not available on this platform"); run them in a macOS test target.
 - Don't hide prerequisite failures inside later optional chaining.

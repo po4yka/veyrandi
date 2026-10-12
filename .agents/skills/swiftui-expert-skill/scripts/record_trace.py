@@ -17,6 +17,10 @@ Manual stop options, most to least automated:
     sends SIGINT to xctrace. Useful for `Bash run_in_background`
     workflows where there's no interactive terminal.
   * Pass --time-limit 30s / 5m / etc. — xctrace stops itself.
+
+Non-interactive runs: --no-prompt forwards xctrace's --no-prompt (Xcode 27+),
+which skips prompts such as privacy warnings. It is opt-in and does not replace
+the --allow-system-wide-recording acknowledgement for --all-processes.
 """
 from __future__ import annotations
 
@@ -56,6 +60,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--instrument", action="append", default=[],
                         help="Extra --instrument flag passthrough (can repeat).")
     parser.add_argument("--run-name", default=None)
+    parser.add_argument(
+        "--no-prompt",
+        action="store_true",
+        help="Pass --no-prompt to xctrace (Xcode 27+) to skip its interactive "
+             "prompts, such as privacy warnings. Use only after the user has "
+             "approved the recording scope; does not bypass "
+             "--allow-system-wide-recording.",
+    )
 
     target = parser.add_mutually_exclusive_group()
     target.add_argument("--launch", metavar="APP",
@@ -166,6 +178,8 @@ def _build_xctrace_cmd(args, output: Path) -> list[str]:
         cmd += ["--instrument", inst]
     for env in args.env:
         cmd += ["--env", env]
+    if args.no_prompt:
+        cmd += ["--no-prompt"]
     # Target must come last — --launch consumes the remainder.
     if args.attach:
         cmd += ["--attach", args.attach]

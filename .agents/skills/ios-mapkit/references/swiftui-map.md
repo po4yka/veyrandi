@@ -1,7 +1,8 @@
 # SwiftUI map patterns
 
-Each snippet typechecks for an `arm64-apple-ios26.0-simulator` target with Swift 6
-and the Xcode 27.0 SDK. `PlacePin` is a synthetic view model for the examples, not
+Each snippet typechecks for the `arm64-apple-ios26.0-simulator` and
+`arm64-apple-ios27.0-simulator` targets with the Xcode 27.0 SDK and the project
+Swift settings (Swift 6 mode, warnings as errors, upcoming features). `PlacePin` is a synthetic view model for the examples, not
 a project type. Map the real view state from Core reports at the adapter boundary.
 
 ## Places map

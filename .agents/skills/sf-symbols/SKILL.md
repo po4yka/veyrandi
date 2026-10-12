@@ -34,12 +34,22 @@ this skill owns selection, authoring, and rendering.)
   Thresholds distribute evenly; 0% is the only "empty" state (a symbol reads "full" before 100%).
   **Variable Draw** (SF Symbols 7) renders the path at a percentage instead of activating
   layers — an alternative for progress/temperature; a symbol can carry both but renders one.
+- **Check availability against the deployment target**: every release adds symbols (340 are new
+  in iOS 27 / macOS 27), and a name newer than the running OS has no image —
+  `UIImage(systemName:)` returns `nil`. Check the symbol's availability in the SF Symbols app
+  (its `Metadata/name_availability.plist` maps each name to a release year) and pick an older
+  name or a fallback when the symbol is newer than the target.
+- **Menus (iPadOS 27 / macOS 27)**: the menu bar, and context menus on macOS, show fewer item
+  images — SwiftUI hides menu item symbol images in most contexts by default. Use
+  `.labelStyle(.titleAndIcon)` on an item's `Label` when its icon must show, such as an item
+  that represents an object or a concept rather than an action.
 
 ## Animation vocabulary
 
-Presets: **Bounce · Pulse · Variable Color · Scale · Appear · Disappear · Replace · Draw On/Off**
-(SF Symbols 7). Behavior classes: discrete (one-off), indefinite (until removed — always pair
-with removal logic), transition, content transition.
+Presets: **Bounce · Pulse · Variable Color · Scale · Appear · Disappear · Replace · Wiggle ·
+Rotate · Breathe** (the last three iOS 18+) **· Draw On/Off** (SF Symbols 7). Behavior classes:
+discrete (one-off), indefinite (until removed — always pair with removal logic), transition,
+content transition.
 
 - Swap symbol states with `.contentTransition(.symbolEffect(.replace))` — and prefer **Magic
   Replace** (preserves matching enclosures, uses Draw Off/On where supported) for state pairs

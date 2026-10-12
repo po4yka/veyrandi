@@ -138,7 +138,7 @@ try context.save()
 let context = container.newBackgroundContext()
 
 context.perform {
-    let fetchRequest: NSFetchRequest<NSFetchRequestResult> = Article.fetchRequest()
+    let fetchRequest: NSFetchRequest<any NSFetchRequestResult> = Article.fetchRequest()
     let batchDelete = NSBatchDeleteRequest(fetchRequest: fetchRequest)
     
     do {
@@ -152,7 +152,7 @@ context.perform {
 ### With Predicate
 
 ```swift
-let fetchRequest: NSFetchRequest<NSFetchRequestResult> = Article.fetchRequest()
+let fetchRequest: NSFetchRequest<any NSFetchRequestResult> = Article.fetchRequest()
 fetchRequest.predicate = NSPredicate(format: "views < %d", 10)
 
 let batchDelete = NSBatchDeleteRequest(fetchRequest: fetchRequest)
@@ -169,7 +169,7 @@ context.perform {
 ### Getting Deleted Object IDs
 
 ```swift
-let fetchRequest: NSFetchRequest<NSFetchRequestResult> = Article.fetchRequest()
+let fetchRequest: NSFetchRequest<any NSFetchRequestResult> = Article.fetchRequest()
 let batchDelete = NSBatchDeleteRequest(fetchRequest: fetchRequest)
 batchDelete.resultType = .resultTypeObjectIDs
 
@@ -284,6 +284,8 @@ NotificationCenter.default.addObserver(
     // See persistent-history.md for full implementation
 }
 ```
+
+On iOS 27, the typed `NSPersistentStoreCoordinator.RemoteChangeMessage` (`.remoteChange`) replaces the string-named notification; see persistent-history.md.
 
 ## Performance Comparison
 
@@ -409,7 +411,7 @@ class DataCleaner {
                 to: Date()
             )!
             
-            let fetchRequest: NSFetchRequest<NSFetchRequestResult> = Article.fetchRequest()
+            let fetchRequest: NSFetchRequest<any NSFetchRequestResult> = Article.fetchRequest()
             fetchRequest.predicate = NSPredicate(
                 format: "creationDate < %@",
                 cutoffDate as NSDate

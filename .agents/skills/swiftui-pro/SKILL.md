@@ -33,7 +33,7 @@ Keep `references/performance-plus.md` out of routine reviews. Load it for a requ
 ## Core Instructions
 
 - iOS 27 exists, and is the default deployment target for new apps.
-- Xcode 27.1 and the corresponding 27.1 platform releases are available. Do not dismiss their APIs as speculative.
+- APIs marked 27.1, including the iPhone Duo APIs in `references/resizability.md`, need the Xcode 27.1 SDK. Check the selected Xcode with `xcodebuild -version`. With Xcode 27.0, do not write them, even inside `if #available(iOS 27.1, *)`: the iOS 27.0 SDK does not declare them, so the code does not compile. When the 27.1 SDK is selected, do not dismiss them as speculative.
 - iPhone Duo is a folding iPhone, with a small outer display and a large inner display.
 - Check the project's deployment target before applying version-specific advice. Use newer runtime APIs only when the target supports them or within an appropriate `#available` check. Keep the existing target unchanged. Requirements tied to an Xcode version also need that toolchain; a runtime check cannot make an older SDK recognize a new declaration.
 - Target Swift 6.4 or later, using modern Swift concurrency.

@@ -74,7 +74,8 @@ summary card code.
    is never a key, and code does not decline or change its case.
 6. Add a comment to a new entry when the English alone does not state where the
    text shows or what a placeholder holds. In the package catalog, only `Cancel`
-   has one now.
+   has one now. Xcode 27 marks a string with the comment "do not translate" as
+   Don't Translate in the catalog.
 7. Add the entry with `en` and `ru` values. Keep the placeholders the same in
    both. In Russian, use positional placeholders (`%1$@`, `%2$@`) when the order
    changes.
@@ -104,7 +105,8 @@ screen. For its strings:
 Read each new or changed Russian value in context: grammar, case after the
 preposition, plural forms with 1, 2, 5, 11, and 21, and the order of placeholders.
 Check that no value has an exclamation mark or an emoji (DESIGN.md section 2).
-Details and the locale checks are in
+Xcode 27 Generate Translations asks an agent to translate catalog strings. Treat
+its Russian as a draft and review each value in the same way. Details and the locale checks are in
 [review and testing](references/review-and-testing.md).
 
 ## Checks

@@ -198,6 +198,8 @@ final class SearchModel {
 
 `Observations` batches synchronous mutations until the next `await`, so observers only see consistent snapshots — no half-updated state. It is **not back-ported**; reach for the fallback below if you need to support older OS versions.
 
+On iOS 27 / macOS 27 and later, `withContinuousObservation(options:apply:)` delivers observation events to a closure and returns an `ObservationTracking.Token`; call `cancel()` on the token to stop. Apple's page has no discussion yet, so test the event timing before you depend on it, and guard it with `#available`.
+
 ### Pre-Swift 6.2 fallback: `withObservationTracking` + `AsyncStream`
 
 `withObservationTracking` fires `onChange` only once per cycle, so the closure has to re-register itself to keep observing.
@@ -212,23 +214,25 @@ final class SearchModel {
     private(set) var results: [Item] = []
 
     func observeQuery() async {
-        let stream = AsyncStream<String> { continuation in
-            @Sendable func track() {
-                withObservationTracking {
-                    _ = self.query
-                } onChange: {
-                    Task { @MainActor in
-                        continuation.yield(self.query)
-                        track()
-                    }
-                }
-            }
-            track()
-        }
+        let (stream, continuation) = AsyncStream.makeStream(of: String.self)
+        trackQuery(continuation)
 
         for await text in stream.debounce(for: .milliseconds(300)) {
             guard !Task.isCancelled else { return }
             results = text.isEmpty ? [] : (try? await api.search(text)) ?? []
+        }
+    }
+
+    /// Re-registers after each change, because `onChange` fires once per tracking cycle.
+    private func trackQuery(_ continuation: AsyncStream<String>.Continuation) {
+        withObservationTracking {
+            _ = query
+        } onChange: { [weak self] in
+            Task { @MainActor in
+                guard let self else { return }
+                continuation.yield(self.query)
+                self.trackQuery(continuation)
+            }
         }
     }
 }
@@ -323,22 +327,24 @@ final class Counter {
 
 ## Passing @Observable Across Isolation Boundaries
 
-`@Observable` classes are reference types and are **not** implicitly `Sendable`. Passing them across isolation boundaries triggers a compiler error in Swift 6.
+`@Observable` classes are reference types. Without global-actor isolation they are **not** implicitly `Sendable`, and passing them across isolation boundaries is a compiler error in Swift 6. (A `@MainActor` class is `Sendable`: it can cross, but its properties stay main-actor isolated.)
 
 ### Problem
 
 ```swift
-// ❌ Compiler error in Swift 6
-@MainActor
 @Observable
 final class Settings {
     var theme: String = "light"
 }
 
 actor SyncEngine {
-    func apply(settings: Settings) {
-        // Error: Sending value of non-Sendable type 'Settings' risks data races
-    }
+    func apply(settings: Settings) { }
+}
+
+@MainActor
+func sync(_ settings: Settings, with engine: SyncEngine) async {
+    // ❌ Error: sending 'settings' risks causing data races
+    await engine.apply(settings: settings)
 }
 ```
 

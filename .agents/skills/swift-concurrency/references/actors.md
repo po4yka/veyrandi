@@ -328,7 +328,9 @@ extension PersonViewModel: @MainActor Equatable {
 }
 ```
 
-**Enable**: `InferIsolatedConformances` upcoming feature.
+An explicit isolated conformance (`@MainActor Equatable`) needs no feature flag. The
+`InferIsolatedConformances` upcoming feature only changes inference: with it, a conformance of a
+global-actor-isolated type is isolated to that actor without the explicit attribute.
 
 > **Course Deep Dive**: This topic is covered in detail in [Lesson 5.6: Adding isolated conformance to protocols](https://www.swiftconcurrencycourse.com?utm_source=github&utm_medium=agent-skill&utm_campaign=lesson-reference)
 

@@ -41,34 +41,44 @@ LineMark(
 
 ### Custom Audio Graphs
 
-For advanced accessibility, conform your chart view to `AXChartDescriptorRepresentable` and implement `makeChartDescriptor()`. Attach it with `.accessibilityChartDescriptor(self)`.
+For advanced accessibility, implement `makeChartDescriptor()` in a type that conforms to `AXChartDescriptorRepresentable`, and attach it with `.accessibilityChartDescriptor(_:)`. Use a separate value type, not the chart view: a `View` is main-actor isolated, so in Swift 6 a `View, AXChartDescriptorRepresentable` conformance fails with "crosses into main actor-isolated code" (unless you write `@MainActor AXChartDescriptorRepresentable` or enable `InferIsolatedConformances`).
+
+There is no date axis descriptor and `AXDataPoint` has no `Date` initializer. For a date axis, use `AXNumericDataAxisDescriptor` with seconds since 1970 and format the values back to dates. The Accessibility types need `import Accessibility`.
 
 ```swift
-struct StepsChart: View, AXChartDescriptorRepresentable {
+import Accessibility
+import Charts
+import SwiftUI
+
+struct StepsChart: View {
     let steps: [DailySteps]
 
     var body: some View {
         Chart(steps) { day in
             LineMark(x: .value("Date", day.date), y: .value("Steps", day.count))
         }
-        .accessibilityChartDescriptor(self)
+        .accessibilityChartDescriptor(StepsChartDescriptor(steps: steps))
     }
+}
+
+struct StepsChartDescriptor: AXChartDescriptorRepresentable {
+    let steps: [DailySteps]
 
     func makeChartDescriptor() -> AXChartDescriptor {
-        guard let first = steps.first, let last = steps.last else {
-            return AXChartDescriptor(title: "Daily Step Count", summary: nil,
-                xAxis: AXNumericDataAxisDescriptor(title: "Date", range: 0...1, gridlinePositions: []) { "\($0)" },
-                yAxis: AXNumericDataAxisDescriptor(title: "Steps", range: 0...1, gridlinePositions: []) { "\($0)" },
-                additionalAxes: [], series: [])
+        let dates = steps.map(\.date.timeIntervalSince1970)
+        let xAxis = AXNumericDataAxisDescriptor(
+            title: "Date", range: (dates.min() ?? 0)...(dates.max() ?? 0),
+            gridlinePositions: []) { seconds in
+            Date(timeIntervalSince1970: seconds).formatted(date: .abbreviated, time: .omitted)
         }
-        let xAxis = AXDateDataAxisDescriptor(
-            title: "Date", range: first.date...last.date, gridlinePositions: [])
         let yAxis = AXNumericDataAxisDescriptor(
             title: "Steps", range: 0...Double(steps.map(\.count).max() ?? 0),
             gridlinePositions: []) { "\(Int($0)) steps" }
         let series = AXDataSeriesDescriptor(
             name: "Daily Steps", isContinuous: true,
-            dataPoints: steps.map { .init(x: $0.date, y: Double($0.count)) })
+            dataPoints: steps.map {
+                AXDataPoint(x: $0.date.timeIntervalSince1970, y: Double($0.count))
+            })
         return AXChartDescriptor(title: "Daily Step Count", summary: nil,
             xAxis: xAxis, yAxis: yAxis, additionalAxes: [], series: [series])
     }
@@ -90,9 +100,9 @@ Chart(weeklyRevenue) { week in
 .chartXVisibleDomain(length: 8)
 .chartXSelection(range: $selectedRange)
 .chartXAxis {
-    AxisMarks(values: .stride(by: 1)) {
+    AxisMarks(values: .stride(by: 1)) { value in
         AxisGridLine()
-        AxisValueLabel { Text("W\($0.as(Int.self) ?? 0)") }
+        AxisValueLabel { Text("W\(value.as(Int.self) ?? 0)") }
     }
 }
 ```

@@ -30,9 +30,11 @@ Use `.toolbar(id:)` when people should be able to add, remove, or rearrange tool
 ```swift
 .toolbar {
     DefaultToolbarItem(kind: .search, placement: .bottomBar)
-    DefaultToolbarItem(kind: .sidebarToggle, placement: .navigationBarLeading)
+    DefaultToolbarItem(kind: .sidebarToggle, placement: .topBarLeading)
 }
 ```
+
+Use `.topBarLeading` / `.topBarTrailing` on iOS; `.navigationBarLeading` / `.navigationBarTrailing` are soft-deprecated.
 
 The `.search` kind is available on iOS, macOS, and visionOS 26+; it is unavailable on tvOS and watchOS. The `.sidebarToggle` kind is available on every platform supported by `DefaultToolbarItem`.
 
@@ -81,6 +83,8 @@ Attach `matchedTransitionSource(id:in:)` to toolbar content that presents anothe
 The view `matchedTransitionSource(id:in:)` is available on iOS 18+, macOS 15+, tvOS 18+, watchOS 11+, and visionOS 2+. Its toolbar-content form is available on iOS 26+ and is unavailable on macOS, tvOS, watchOS, and visionOS. The zoom navigation transition is available on iOS 18+, macOS 15+, tvOS 18+, watchOS 11+, and visionOS 2+.
 
 ## Adaptive vertical bars (iOS 27.1+)
+
+The vertical-bar APIs below (`axisBehavior(_:)`, `toolbarVerticalEdge`, `toolbarVerticalCompressionBehavior(_:)`, `toolbarVerticalBehavior(_:)`) need the beta iOS 27.1 SDK (Xcode 27.1). They are not declared in the iOS 27.0 SDK, so with Xcode 27.0 the code does not compile, not even inside `#available(iOS 27.1, *)`. With Xcode 27.0, keep the ordinary system toolbar only.
 
 Build with the iOS 27.1 SDK and attach `.toolbar` content to a system `NavigationStack`, `NavigationSplitView`, or `TabView`. Those containers can move eligible controls between horizontal and vertical bars as available space and context change; a hand-built bar does not gain this behavior.
 
@@ -178,15 +182,29 @@ For deployment targets below SDK 27, prefer one availability check around the to
 
 ## Minimization, margins, and status bar
 
-`toolbarMinimizationBehavior(_:for:)`, `toolbarMinimizationSafeAreaAdjustment(_:for:)`, and `toolbarMinimizationRestoration(_:for:)` are available on all Apple platforms in SDK 27. The behavior cases `.automatic`, `.onScrollDown`, `.onScrollUp`, and `.never` and the safe-area cases `.automatic`, `.enabled`, and `.disabled` have platform-specific availability; use `.automatic` for cross-platform code and gate iOS-only cases as needed.
+`toolbarMinimizationBehavior(_:for:)`, `toolbarMinimizationSafeAreaAdjustment(_:for:)`, and `toolbarMinimizationRestoration(_:for:)` are available on all Apple platforms from the 27 releases (iOS 27+, macOS 27+, and so on); gate them with `#available` on earlier deployment targets. The behavior cases `.onScrollDown`, `.onScrollUp`, and `.never` are iOS-only; `.automatic` is available everywhere. The safe-area cases `.automatic`, `.enabled`, and `.disabled` also have platform-specific availability; use `.automatic` for cross-platform code and gate iOS-only cases as needed.
 
 ```swift
+extension View {
+    @ViewBuilder
+    func minimizesNavigationBarOnScroll() -> some View {
+        if #available(iOS 27, *) {
+            self
+                .toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
+                .toolbarMinimizationSafeAreaAdjustment(.automatic, for: .navigationBar)
+        } else {
+            self // No navigation-bar minimization before iOS 27
+        }
+    }
+}
+
 ScrollView {
     Content()
 }
-.toolbarMinimizationBehavior(.onScrollDown, for: .navigationBar)
-.toolbarMinimizationSafeAreaAdjustment(.automatic, for: .navigationBar)
+.minimizesNavigationBarOnScroll()
 ```
+
+Before iOS 27, only the tab bar can minimize: apply `tabBarMinimizeBehavior(.onScrollDown)` (iOS 26+) to the `TabView`.
 
 `contentMarginsRemoved(_:)` removes the system margins around toolbar content. It is available on iOS 27+, macOS 27+, tvOS 27+, watchOS 27+, and visionOS 27+.
 

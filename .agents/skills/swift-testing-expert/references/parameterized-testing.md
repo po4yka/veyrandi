@@ -173,18 +173,25 @@ A custom `zip` overload for `InlineArray` enforces equal-length arrays at compil
 import Testing
 
 // Custom helper: `zip` for two `InlineArray` values of the same length.
+// `InlineArray` is not a `Sequence`, so copy the elements through `indices`.
 func zip<let N: Int, A, B>(
   _ a: InlineArray<N, A>,
   _ b: InlineArray<N, B>
 ) -> Zip2Sequence<[A], [B]> {
-  zip(Array(a), Array(b))
+  var first: [A] = []
+  var second: [B] = []
+  for index in a.indices {
+    first.append(a[index])
+    second.append(b[index])
+  }
+  return zip(first, second)
 }
 
+let ingredients: InlineArray<2, Ingredient> = [.rice, .potato]
+let dishes: InlineArray<2, Dish> = [.onigiri, .fries]
+
 // ✅ Compile error if lengths differ — enforced at compile time
-@Test(arguments: zip(
-  InlineArray<2, Ingredient>(.rice, .potato),
-  InlineArray<2, Dish>(.onigiri, .curry)
-))
+@Test(arguments: zip(ingredients, dishes))
 func cook(_ ingredient: Ingredient, into dish: Dish) {
   #expect(cook(ingredient) == dish)
 }

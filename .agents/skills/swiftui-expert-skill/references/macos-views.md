@@ -7,7 +7,7 @@
 - [Quick Lookup Table](#quick-lookup-table)
 - [HSplitView & VSplitView (macOS-only)](#hsplitview--vsplitview-macos-only)
 - [Table](#table)
-- [PasteButton & CopyButton](#pastebutton--copybutton)
+- [PasteButton & Copy Commands](#pastebutton--copy-commands)
 - [File Operations](#file-operations)
 - [Drag, Drop & Pasteboard](#drag-drop--pasteboard)
 - [AppKit Interop](#appkit-interop)
@@ -25,7 +25,7 @@
 | `VSplitView` | macOS 10.15+ | Yes | Vertical resizable split layout with user-draggable dividers |
 | `Table` | macOS 12.0+ | No | Full multi-column layout with sorting; on iOS compact, columns collapse |
 | `PasteButton` | macOS 10.15+ | No | System button that reads clipboard; does NOT auto-validate on macOS |
-| `CopyButton` | macOS 15.0+ | Yes | System button that copies `Transferable` content to clipboard |
+| `copyable(_:)` / `cuttable(for:action:)` | macOS 13.0+ (iOS 27.0+) | No | Connect the Edit > Copy / Cut commands to `Transferable` content. SwiftUI has no `CopyButton` view |
 
 ### File Operations
 
@@ -42,8 +42,10 @@
 
 | API | Availability | macOS-Only? | Usage |
 |-----|-------------|:-----------:|-------|
-| `onDrag(_:)` / `draggable(_:)` | macOS 11.0+ | No | Drag image follows cursor; items draggable between apps |
-| `onDrop(of:delegate:)` / `dropDestination(for:action:)` | macOS 11.0+ | No | Accepts drops from any macOS app including Finder |
+| `onDrag(_:)` | macOS 10.15+ | No | Drag image follows cursor; items draggable between apps |
+| `draggable(_:)` | macOS 13.0+ | No | `Transferable` drag source |
+| `onDrop(of:delegate:)` | macOS 11.0+ | No | Accepts drops from any macOS app including Finder |
+| `dropDestination(for:isEnabled:action:)` | macOS 26.0+ | No | `Transferable` drop target; the action receives a `DropSession`. The older `dropDestination(for:action:isTargeted:)` (macOS 13.0+) is soft-deprecated in SDK 27 |
 
 ### AppKit Interop
 
@@ -106,7 +108,7 @@ Apply `.alternatingRowBackgrounds()` as a separate modifier instead of passing `
 
 ---
 
-## PasteButton & CopyButton
+## PasteButton & Copy Commands
 
 ### PasteButton
 
@@ -129,9 +131,9 @@ struct ClipboardView: View {
 }
 ```
 
-### CopyButton (macOS 15.0+, macOS-only)
+### Copy commands (macOS 13.0+)
 
-System button that copies `Transferable` content to the clipboard.
+SwiftUI has no `CopyButton` view. Use `copyable(_:)` to connect the system Edit > Copy command (Command-C) to `Transferable` content of the focused view, and `cuttable(for:action:)` for Cut. For a visible copy button, write a `Button` that writes to `NSPasteboard`. Use `onCopyCommand(perform:)` only when you must return `NSItemProvider` values. On iOS, these modifiers need iOS 27+.
 
 ```swift
 struct CopyableContent: View {
@@ -140,8 +142,12 @@ struct CopyableContent: View {
     var body: some View {
         HStack {
             Text(shareableText)
-            CopyButton(item: shareableText)
+            Button("Copy", systemImage: "doc.on.doc") {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(shareableText, forType: .string)
+            }
         }
+        .copyable([shareableText])
     }
 }
 ```
@@ -240,9 +246,11 @@ struct DropZone: View {
                 Text(item.title)
             }
         }
-        .dropDestination(for: MyItem.self) { items, location in
+        // macOS 26+: the action receives a DropSession and returns Void.
+        // Below macOS 26, use dropDestination(for:action:isTargeted:) with
+        // an (items, location) -> Bool action.
+        .dropDestination(for: MyItem.self) { items, session in
             droppedItems.append(contentsOf: items)
-            return true
         }
         .frame(width: 300, height: 200)
         .border(.secondary)

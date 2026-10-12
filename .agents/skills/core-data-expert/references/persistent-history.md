@@ -19,7 +19,7 @@ Persistent history tracking enables Core Data to track changes across contexts, 
 ### In NSPersistentContainer
 
 ```swift
-class PersistentContainer: NSPersistentContainer {
+class PersistentContainer: NSPersistentContainer, @unchecked Sendable {
     override init(name: String, managedObjectModel model: NSManagedObjectModel) {
         super.init(name: name, managedObjectModel: model)
         
@@ -99,6 +99,24 @@ final class PersistentHistoryObserver {
     }
 }
 ```
+
+### iOS 27: Typed Remote Change Messages
+
+On iOS 27, observe `NSPersistentStoreCoordinator.RemoteChangeMessage` (`.remoteChange`) instead of the string-named notification. It is an `AsyncMessage`: the observer closure is `@Sendable`, `async`, and not isolated to the main actor, and the message has typed `storeUUID`, `storeURL`, and `historyToken` properties. Whatever the closure calls must be `Sendable` (for example, a `@MainActor` merger, or work wrapped in `context.perform`).
+
+```swift
+@available(iOS 27, *)
+func observeRemoteChanges(
+    of coordinator: NSPersistentStoreCoordinator,
+    onChange: @escaping @Sendable (NSPersistentHistoryToken?) async -> Void
+) -> NotificationCenter.ObservationToken {
+    NotificationCenter.default.addObserver(of: coordinator, for: .remoteChange) { message in
+        await onChange(message.historyToken)
+    }
+}
+```
+
+Keep the returned token, and pass it to `NotificationCenter.default.removeObserver(_:)` to stop observing. Call the API inside `if #available(iOS 27, *)` and keep the selector-based observer for earlier versions.
 
 ## 2. Fetcher: Retrieving Transactions
 
@@ -215,7 +233,7 @@ final class PersistentHistoryMerger {
 ## 4. Cleaner: Removing Old Transactions
 
 ```swift
-class PersistentHistoryCleaner {
+final class PersistentHistoryCleaner: Sendable {
     private let context: NSManagedObjectContext
     private let targets: [AppTarget]
     
@@ -296,6 +314,7 @@ class PersistentHistoryCleaner {
 ## Complete Integration Example
 
 ```swift
+@MainActor
 class CoreDataStack {
     static let shared = CoreDataStack()
     

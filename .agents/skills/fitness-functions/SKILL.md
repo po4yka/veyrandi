@@ -43,6 +43,7 @@ Enforces "this code path never *attempts* X" — stronger than "happens to succe
 
 Key rules:
 - Register the sentinel per-test and unregister in `defer`.
+- Registration is process-wide and Swift Testing runs tests in parallel. Mark the sentinel suite `.serialized`, guard the counter with a `Mutex` (URL loading calls `canInit` from its own threads), and keep network-using tests out of the same run — otherwise the sentinel counts and fails their requests.
 - The sentinel **fails** requests loudly (never lets them reach the network) — a regression fails in CI instead of silently succeeding against a live server.
 - Assert `interceptedRequestCount == 0`: the contract is *zero attempts*, not zero successes.
 - Drive the real path (real service, real composition), with only storage in-memory.

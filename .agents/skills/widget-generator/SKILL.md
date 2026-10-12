@@ -65,7 +65,7 @@ Ask user via AskUserQuestion:
    - This determines the data model and timeline update strategy
 
 2. **Which widget sizes should be supported?**
-   - Home screen: systemSmall, systemMedium, systemLarge, systemExtraLarge (iPad only)
+   - Home screen: systemSmall, systemMedium, systemLarge, systemExtraLarge (iPad only), systemExtraLargePortrait (iOS 27+ / macOS 27+; add behind `#available`, see templates.md)
    - Lock screen: accessoryCircular, accessoryRectangular, accessoryInline
    - All home screen sizes
    - All home screen + lock screen sizes (recommended)
@@ -266,6 +266,7 @@ WidgetCenter.shared.reloadTimelines(ofKind: "{Name}Widget")
 - **40MB memory limit:** Widget extensions are killed if they exceed 40MB. Avoid loading large images or datasets. Use thumbnails and minimal data.
 - **`containerBackground` required (iOS 17+):** All widget views must use `.containerBackground(for: .widget)` to support the system's removable background feature. Without this, widgets show a default placeholder background.
 - **Accessory family rendering:** Lock screen widgets render in a limited color space. Use `AccessoryWidgetBackground()` for backgrounds and keep designs simple with high contrast.
+- **Accented rendering on the Home Screen:** With a tinted or clear Home Screen, the system renders home screen widgets in the `.accented` rendering mode, removes the background, and tints content. Read `@Environment(\.widgetRenderingMode)`, mark the accent group with `widgetAccentable()`, and set image rendering with `widgetAccentedRenderingMode(_:)` (iOS 18+). See templates.md.
 - **No animation:** Widgets do not support explicit animations. Use `Text(date, style: .timer)` for countdowns; the system animates these for you.
 - **No scrolling:** Widgets cannot scroll. Design for fixed, visible content.
 - **No video or maps:** MapKit and AVKit are not available in widget extensions.

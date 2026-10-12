@@ -31,7 +31,7 @@ struct RecipeEntity: AppEntity {
         )
     }
 
-    static var defaultQuery = RecipeEntityQuery()
+    static let defaultQuery = RecipeEntityQuery()
 }
 ```
 
@@ -45,6 +45,21 @@ var id: String { "\(name)-\(listIndex)" }
 
 // ✅ Persistent identifier from your data layer -- survives renames and reorders
 var id: UUID
+```
+
+On iOS 27 and later, an entity whose data syncs across devices can conform to `SyncableEntity` and use a `SyncableEntityIdentifier`, which holds a device-local ID and a stable ID that is the same on every device:
+
+```swift
+@available(iOS 27, *)
+struct NoteEntity: SyncableEntity {
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Note"
+    static let defaultQuery = NoteQuery()
+
+    let id: SyncableEntityIdentifier<UUID, String>   // local: UUID, stable: server ID
+    var title: String
+
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(title)") }
+}
 ```
 
 Two entity architectures — choose deliberately (WWDC24 10210): (a) conform your **model type directly** only when the whole model fits in memory; (b) a **separate entity struct that refers to the model** when instances are created on demand or the model has expensive properties your intents don't need.
@@ -141,25 +156,33 @@ struct RecipeEntityQuery: EntityStringQuery {
 Users filter by specific attributes. Useful when entities have structured, filterable data:
 
 ```swift
+// Property(\.$cuisine) needs `@Property var cuisine` on RecipeEntity (see IndexedEntity below)
 struct RecipePropertyQuery: EntityPropertyQuery {
-    static var properties = QueryProperties {
-        Property(\RecipeEntity.$cuisine) {
-            EqualToComparator { $0 }
-        }
-        Property(\RecipeEntity.$prepTime) {
-            LessThanOrEqualToComparator { $0 }
+    // Computed, not `static let`: QueryProperties and SortingOptions are not Sendable,
+    // so a stored static property is a Swift 6 error.
+    // Each comparator closure turns the user's value into your ComparatorMappingType.
+    static var properties: QueryProperties {
+        QueryProperties {
+            Property(\RecipeEntity.$cuisine) {
+                EqualToComparator { NSPredicate(format: "cuisine == %@", $0) }
+            }
+            Property(\RecipeEntity.$prepTime) {
+                LessThanOrEqualToComparator { NSPredicate(format: "prepTime <= %d", $0) }
+            }
         }
     }
 
-    static var sortingOptions = SortingOptions {
-        SortableBy(\RecipeEntity.$name)
-        SortableBy(\RecipeEntity.$prepTime)
+    static var sortingOptions: SortingOptions {
+        SortingOptions {
+            SortableBy(\RecipeEntity.$name)
+            SortableBy(\RecipeEntity.$prepTime)
+        }
     }
 
     func entities(
         matching comparators: [NSPredicate],
         mode: ComparatorMode,
-        sortedBy: [Sort<RecipeEntity>],
+        sortedBy: [EntityQuerySort<RecipeEntity>],
         limit: Int?
     ) async throws -> [RecipeEntity] {
         // Apply comparators to fetch matching entities
@@ -237,7 +260,7 @@ struct RecipeEntity: IndexedEntity {
         )
     }
 
-    static var defaultQuery = RecipeEntityQuery()
+    static let defaultQuery = RecipeEntityQuery()
 }
 ```
 
@@ -326,56 +349,69 @@ The default implementation populates the attribute set from `DisplayRepresentati
 Two more indexing levers (WWDC24 10134):
 
 - **Priority**: all IndexedEntity indexing APIs accept a `priority` — larger value = more important (boost favorites above non-favorites).
-- **Existing `CSSearchableItem` pipelines**: call `associateAppEntity(_:)` on the searchable item before indexing — this is what lets semantic search find and act on your already-indexed content without re-plumbing.
+- **Existing `CSSearchableItem` pipelines**: call `associateAppEntity(_:priority:)` on the searchable item before indexing — this is what lets semantic search find and act on your already-indexed content without re-plumbing. On iOS 27 and later, you can instead set `relatedAppEntityIdentifier` on the item to link it to an entity by identifier:
+
+```swift
+if #available(iOS 27, *) {
+    item.relatedAppEntityIdentifier = EntityIdentifier(for: RecipeEntity.self, identifier: recipe.id)
+}
+```
 
 ## Triggering Indexing
 
-After creating, updating, or deleting entities, tell Spotlight to reindex.
+After creating, updating, or deleting entities, tell Spotlight. The `CSSearchableIndex` APIs take the entity values themselves; there is no call that indexes every entity of a type for you.
 
-### Index All Entities of a Type
+### Index Entities
 
 ```swift
-// Reindex all recipes
-try await CSSearchableIndex.default().indexAppEntities(of: RecipeEntity.self)
+// Index (or update) the entities you pass
+let entities = recipes.map { RecipeEntity(from: $0) }
+try await CSSearchableIndex.default().indexAppEntities(entities)
+
+// Optional priority: a larger value is more important
+try await CSSearchableIndex.default().indexAppEntities(favoriteEntities, priority: 10)
 ```
 
 ### Delete Entities from Index
 
 ```swift
 // Remove all entities of a type
-try await CSSearchableIndex.default().deleteAppEntities(of: RecipeEntity.self)
+try await CSSearchableIndex.default().deleteAppEntities(ofType: RecipeEntity.self)
 
 // Remove specific entities by ID
 try await CSSearchableIndex.default().deleteAppEntities(
-    of: RecipeEntity.self,
-    identifiers: ["recipe-123", "recipe-456"]
+    identifiedBy: ["recipe-123", "recipe-456"],
+    ofType: RecipeEntity.self
 )
 ```
 
 ### When to Reindex
 
-Call `indexAppEntities()` at these points:
+Call `indexAppEntities(_:)` or `deleteAppEntities(identifiedBy:ofType:)` at these points:
 
 ```swift
 // After saving new or updated content
 func saveRecipe(_ recipe: Recipe) async throws {
     try await database.save(recipe)
-    try await CSSearchableIndex.default().indexAppEntities(of: RecipeEntity.self)
+    try await CSSearchableIndex.default().indexAppEntities([RecipeEntity(from: recipe)])
 }
 
 // After deleting content
 func deleteRecipe(_ id: String) async throws {
     try await database.delete(id)
-    try await CSSearchableIndex.default().indexAppEntities(of: RecipeEntity.self)
+    try await CSSearchableIndex.default().deleteAppEntities(identifiedBy: [id], ofType: RecipeEntity.self)
 }
 
 // On app launch if data may have changed externally
 func applicationDidFinishLaunching() {
     Task {
-        try? await CSSearchableIndex.default().indexAppEntities(of: RecipeEntity.self)
+        let entities = await database.allRecipes().map { RecipeEntity(from: $0) }
+        try? await CSSearchableIndex.default().indexAppEntities(entities)
     }
 }
 ```
+
+On iOS 27 and later, the system can also ask your app to reindex: conform the entity's query to `IndexedEntityQuery` and implement `reindexEntities(for:indexDescription:)` and `reindexAllEntities(indexDescription:)` (WWDC26 343).
 
 ## Transferable Entities and FileEntity
 
@@ -477,14 +513,14 @@ struct NoteEntity: IndexedEntity {
     @Property(title: "Tags", indexingKey: \.keywords)
     var tags: [String]
 
-    static var defaultQuery = NoteEntityQuery()
+    static let defaultQuery = NoteEntityQuery()
     // ...display representations
 }
 
-// Reindex after every mutation
+// Reindex the changed entity after every mutation
 func save(_ note: Note) async throws {
     try await database.save(note)
-    try await CSSearchableIndex.default().indexAppEntities(of: NoteEntity.self)
+    try await CSSearchableIndex.default().indexAppEntities([NoteEntity(from: note)])
 }
 ```
 
@@ -557,7 +593,7 @@ struct BookmarkEntity: IndexedEntity {
         )
     }
 
-    static var defaultQuery = BookmarkEntityQuery()
+    static let defaultQuery = BookmarkEntityQuery()
 }
 
 // MARK: - Query
@@ -582,15 +618,20 @@ struct BookmarkEntityQuery: EntityStringQuery {
 // MARK: - Indexing
 
 enum BookmarkIndexer {
-    static func reindex() async throws {
-        try await CSSearchableIndex.default().indexAppEntities(
-            of: BookmarkEntity.self
+    static func index(_ entities: [BookmarkEntity]) async throws {
+        try await CSSearchableIndex.default().indexAppEntities(entities)
+    }
+
+    static func remove(ids: [BookmarkEntity.ID]) async throws {
+        try await CSSearchableIndex.default().deleteAppEntities(
+            identifiedBy: ids,
+            ofType: BookmarkEntity.self
         )
     }
 
     static func clearIndex() async throws {
         try await CSSearchableIndex.default().deleteAppEntities(
-            of: BookmarkEntity.self
+            ofType: BookmarkEntity.self
         )
     }
 }
@@ -598,8 +639,8 @@ enum BookmarkIndexer {
 // MARK: - Intent
 
 struct SaveBookmarkIntent: AppIntent {
-    static var title: LocalizedStringResource = "Save Bookmark"
-    static var description: IntentDescription = "Saves a URL as a bookmark"
+    static let title: LocalizedStringResource = "Save Bookmark"
+    static let description: IntentDescription = "Saves a URL as a bookmark"
 
     @Parameter(title: "URL")
     var url: URL
@@ -617,10 +658,10 @@ struct SaveBookmarkIntent: AppIntent {
             tags: tags ?? []
         )
 
-        // Reindex so Spotlight picks up the new bookmark
-        try await BookmarkIndexer.reindex()
-
+        // Index the new bookmark so Spotlight picks it up
         let entity = BookmarkEntity(from: bookmark)
+        try await BookmarkIndexer.index([entity])
+
         return .result(
             value: entity,
             dialog: "Saved bookmark: \(bookmarkTitle)"

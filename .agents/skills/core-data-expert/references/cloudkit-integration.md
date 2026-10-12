@@ -97,6 +97,17 @@ NotificationCenter.default.addObserver(
 }
 ```
 
+On iOS 27, `NSPersistentCloudKitContainer.EventChangedMessage` (`.eventChanged`) gives the event as a typed property:
+
+```swift
+if #available(iOS 27, *) {
+    token = NotificationCenter.default.addObserver(of: container, for: .eventChanged) { message in
+        let event = message.event
+        print("\(event.type.rawValue): \(event.succeeded ? "succeeded" : "failed")")
+    }
+}
+```
+
 ### Testing Sync
 
 ```swift

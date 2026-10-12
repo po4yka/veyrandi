@@ -14,6 +14,10 @@ scene structure. This skill turns those decisions into implementation and checks
 
 - `AppShell` uses one `TabView` with `.tabViewStyle(.sidebarAdaptable)`: a tab bar
   on iPhone and a sidebar on iPad. Each destination has its own navigation stack.
+- With the iOS 27 SDK, a `TabView` selection must be a visible tab; a hidden or
+  unavailable tab can crash `TabView` (iOS 27 release notes). Check that a
+  restored or programmatic selection is a visible tab, and test restoration after
+  a tab is hidden.
 - The app declares one scene (`UIApplicationSupportsMultipleScenes` is `false`),
   so all shell state belongs to one window.
 - `docs/testing.md` defines the `ipad` lane on a dedicated iPad Simulator.
@@ -48,6 +52,9 @@ to avoid resizing. Every screen must work at every window size the system allows
 - The iPad menu bar shows the app's top-level menus, in the same order as on Mac.
   Add commands with `.commands { CommandMenu(...) }` and `CommandGroup`. The same
   commands become the Mac menu bar on a future Mac route.
+- On iPadOS 27 and macOS 27, the menu bar hides most menu item symbol images.
+  Write each command name so that it is clear without an icon. Use
+  `.labelStyle(.titleAndIcon)` only for an item that is an object, not an action.
 - Give frequent commands `keyboardShortcut(_:modifiers:)` with Mac patterns. The
   menu bar is often hidden, so every command also needs a visible route in the UI.
 - Use `focusable()` and `onKeyPress(_:action:)` for custom keyboard handling, and
@@ -59,7 +66,9 @@ to avoid resizing. Every screen must work at every window size the system allows
 
 ## Drag, drop, and windows
 
-- `draggable(_:)` and `dropDestination(for:action:)` move data between apps.
+- `draggable(_:)` and `dropDestination(for:isEnabled:action:)` (iOS 26, with a
+  `DropSession` action) move data between apps. The SDK marks the older
+  `(items, location)` variant for a future deprecation.
   Dragging records or amounts out of the app is an export: review it with
   `ios-privacy`, including hidden amounts and the active space.
 - More than one window is a product change. Each scene then needs its own shell
@@ -83,7 +92,8 @@ tablet-sized render or screenshot does not prove iPad interaction.
 ## Sources
 
 Facts come from the Xcode 27.0 SDK (`UIMainMenuSystem.h`, `UIWindowScene.h`,
-SwiftUI interfaces typechecked for an iOS 26.0 target) and Apple documentation:
+SwiftUI interfaces typechecked for iOS 26.0 and iOS 27.0 targets with the project
+Swift settings), the iOS 27 release notes, and Apple documentation:
 [Designing for iPadOS](https://developer.apple.com/design/human-interface-guidelines/designing-for-ipados),
 [Windows](https://developer.apple.com/design/human-interface-guidelines/windows),
 [The menu bar](https://developer.apple.com/design/human-interface-guidelines/the-menu-bar),

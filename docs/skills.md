@@ -92,7 +92,9 @@ SwiftUI 5.2.1 replaced the setup pin 4.2.0 on user request. It adds guidance
 for resizable layouts, safe areas, display scale, toolbars, and soft deprecation.
 Some references describe iOS 27 and iOS 27.1 APIs. The deployment target is
 iOS 26.0. Verify each API against the installed SDK and gate it with
-`#available` before use. Upstream recording scripts are
+`#available` before use. The iOS 27.1 APIs (iPhone Duo layouts and vertical bars)
+need the Xcode 27.1 SDK; with Xcode 27.0 they do not compile, even under
+`#available`. Upstream recording scripts are
 optional tools; use them only for a requested profiling task and an authorized
 target. Their presence does not grant device or process access.
 
@@ -197,8 +199,9 @@ category routers. Each folder has a copy of the upstream root license. The lock
 Local change: in six skills, the `allowed-tools` frontmatter line is removed.
 Upstream lets the agent use Write, Edit, or Bash without a prompt while the skill
 is active. Removal keeps tool permissions under the user's control. `app-intents`
-allows only Read, Glob, and Grep, so it is unchanged. All other files are
-byte-identical to upstream. After an update, remove the line again and record it.
+allows only Read, Glob, and Grep, so it is unchanged. After an update, remove the
+line again and record it. Five of these skills also have the SDK 27 corrections in
+[Local SDK 27 corrections](#local-sdk-27-corrections).
 
 The project documents own the decisions. Use each skill for API and technique only:
 
@@ -328,6 +331,53 @@ Keep TDD, authority, and pre-release rules in `AGENTS.md`,
 `openspec/config.yaml`, and `docs/development-workflow.md`. They take priority
 over generic generated examples. Regeneration must preserve the directory link
 and existing skills; use the upgrade procedure in the development workflow.
+
+## Local SDK 27 corrections
+
+On 2026-10-12 an audit checked every Apple skill against the Xcode 27.0 SDK
+(Swift 6.4): SDK interfaces and headers, Apple documentation, and typechecks for
+iOS 26.0 and 27.0 with the project's Swift 6.4 settings. The vendored skills below
+differ from their pinned upstream revision by these corrections. After an upstream
+update, keep a correction only when upstream has not fixed it, and record the
+result here.
+
+- `swiftui-expert-skill`: APIs that do not exist replaced (zoom transition, Slider
+  ticks, concentric shapes, drag container, chart accessibility types,
+  `Chart3DPose`, `copyable` for `CopyButton`, `windowIdealPlacement`,
+  `backList.last`); Swift 6 isolation fixes for `Animatable`, `Equatable`, chart
+  descriptors, preference keys, and `@Entry` defaults; corrected availability;
+  `#Preview` only, because SDK 27 deprecates `PreviewProvider` and the preview
+  modifiers; the Xcode 27.1 SDK requirement for iPhone Duo APIs; an opt-in
+  `--no-prompt` in `scripts/record_trace.py`.
+- `swiftui-pro` (both copies of its references): the statement that Xcode 27.1
+  is available is replaced by the 27.1 SDK requirement; the toolbar `hidden()`
+  note covers the 27.0 SDK; the iOS 27 `.bordered` text field style, the TabView
+  visible-selection rule, and a guarded reorder helper are added.
+- `swift-concurrency` and `swift-testing-expert`: Swift 6 compile fixes
+  (`withTimeout`, Core Data `perform`, observable classes with streams, the
+  observation fallback); Swift 6.4 warnings for unstored throwing tasks and
+  unneeded effects; Xcode 27 template and build-setting facts; newer Task APIs;
+  `.timeLimit` in minutes; the `InlineArray` example; newer Swift Testing APIs.
+- `core-data-expert`, `swiftdata-pro`, `fitness-functions`: typed `NSMergePolicy`
+  members; iOS 27 `BGTaskScheduler.submitTaskRequest` and typed notification
+  messages; Swift 6 fixes for containers and delegates; SwiftData iOS 27 APIs
+  (`isTemporary`, `ResultsObserver`, `HistoryObserver`, sectioned `@Query`); a
+  serialized network sentinel with a `Mutex` counter.
+- `foundation-models`: APIs that do not exist replaced (`@Guide(.anyOf)`, tool
+  `Output`, session initializer order, stream snapshots, `tokenCount(for:)`,
+  transcript entries, structured segments, feedback attachments); iOS 26 and
+  iOS 27 error paths; removed custom adapters (obsoleted in iOS 27); an
+  availability rule for the iOS 27 APIs.
+- `app-intents`: Swift 6 `static let` metadata; indexing, choice, error,
+  deferred-property, and query APIs that match the SDK; corrected availability;
+  `supportedModes` and `@AppIntent(schema:)` in place of deprecated APIs.
+- `widget-generator`: templates compile in Swift 6 mode (`static let`, imports);
+  the entry carries `itemID` for deep links; `systemExtraLargePortrait` (iOS 27)
+  and accented rendering are added.
+- `sf-symbols`: a symbol availability check against the deployment target; the
+  iPadOS 27 menu-bar image behavior; the Wiggle, Rotate, and Breathe presets.
+
+The local skills received the same review; their changes need no record here.
 
 ## Integrity and updates
 

@@ -153,11 +153,11 @@ WindowGroup {
 
 ### windowIdealPlacement (macOS 15.0+)
 
-For precise programmatic positioning, use a closure with display geometry:
+For precise programmatic positioning, use a closure with display geometry. The closure receives the window content (`WindowLayoutRoot`) and a `WindowPlacementContext`; `DisplayProxy` exposes `bounds`, `safeAreaInsets`, and `visibleRect`:
 
 ```swift
-.windowIdealPlacement { context in
-    let screen = context.defaultDisplay.visibleArea
+.windowIdealPlacement { content, context in
+    let screen = context.defaultDisplay.visibleRect
     return WindowPlacement(x: screen.midX, y: screen.midY,
                            width: screen.width / 2, height: screen.height)
 }

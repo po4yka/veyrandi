@@ -1,7 +1,8 @@
 # SwiftUI accessibility patterns
 
 Use these patterns for the checks in the [validation matrix](../SKILL.md#validation-matrix).
-Each snippet typechecks for an iOS 26.0 Simulator target with the Xcode 27.0 SDK. Native
+Each snippet typechecks for iOS 26.0 and iOS 27.0 Simulator targets with the Xcode 27.0 SDK and
+the project Swift settings (Swift 6 mode, warnings as errors, upcoming features). Native
 controls already do most of this; use a pattern only for a custom view.
 
 ## Hit region
@@ -56,7 +57,8 @@ Text(amount, format: .currency(code: currency))
 
 When amounts are hidden, the spoken text is hidden too: speak "Amount hidden", never the value
 ([ios-privacy](../../ios-privacy/SKILL.md)). Listen to a negative amount with VoiceOver; a
-screenshot or a test of the label string does not prove what VoiceOver speaks.
+screenshot or a test of the label string does not prove what VoiceOver speaks. On iOS 27, the
+VoiceOver service in a UI test can read the spoken text ([automated audit](#automated-audit)).
 
 ## Custom controls
 
@@ -140,4 +142,22 @@ file states the reason.
 
 When a change adds a screen, sheet, or menu, add its states to that audit with the same
 enforced types. To leave out an audit type for a new surface, state the reason in a comment, as
-the shell does. The audit does not speak: VoiceOver order and speech still need a person.
+the shell does. The audit does not speak.
+
+On an iOS 27 Simulator, a UI test can turn on VoiceOver with
+`XCUIDevice.shared.voiceOverService` (Xcode 27), move through the elements, and
+read the spoken text. Use it to check the VoiceOver order and the spoken labels:
+
+```swift
+@MainActor
+func spokenOrder(steps: Int) throws -> [String] {
+    guard #available(iOS 27, *) else { throw XCTSkip("The VoiceOver service needs iOS 27.") }
+    let voiceOver = XCUIDevice.shared.voiceOverService
+    try voiceOver.enable()
+    defer { try? voiceOver.disable() }
+    return try (0..<steps).map { _ in try voiceOver.moveForward().utterance }
+}
+```
+
+The service also has `moveBackward()`, `moveIn()`, `moveOut()`, and
+`currentSpeech()`. A person still checks speech quality, gestures, and iOS 26.

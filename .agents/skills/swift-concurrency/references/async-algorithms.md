@@ -112,19 +112,19 @@ Wait for inactivity before emitting. Use for rapid inputs like search fields.
 ```swift
 import AsyncAlgorithms
 
+@MainActor
 @Observable
 final class ArticleSearcher {
-    @MainActor private(set) var results: [Article] = []
-    private var searchQueryContinuation: AsyncStream<String>.Continuation?
+    private(set) var results: [Article] = []
+    @ObservationIgnored private let searchQueryStream: AsyncStream<String>
+    @ObservationIgnored private let searchQueryContinuation: AsyncStream<String>.Continuation
 
-    private lazy var searchQueryStream: AsyncStream<String> = {
-        AsyncStream { continuation in
-            searchQueryContinuation = continuation
-        }
-    }()
+    init() {
+        (searchQueryStream, searchQueryContinuation) = AsyncStream.makeStream(of: String.self)
+    }
 
     func search(_ query: String) {
-        searchQueryContinuation?.yield(query)
+        searchQueryContinuation.yield(query)
     }
 
     func startDebouncedSearch() {
@@ -586,7 +586,7 @@ import AsyncAlgorithms
 actor WebSocketConnection {
     private let channel = AsyncThrowingChannel<WebSocketMessage, Error>()
 
-    func getMessages() -> AsyncThrowingStream<WebSocketMessage, Error> {
+    func getMessages() -> some AsyncSequence<WebSocketMessage, any Error> {
         channel
     }
 
@@ -601,7 +601,7 @@ actor WebSocketConnection {
 
 // Usage
 do {
-    for await message in connection.getMessages() {
+    for try await message in await connection.getMessages() {
         handle(message)
     }
 } catch {
@@ -664,19 +664,19 @@ final class ArticleSearcher: ObservableObject {
 ```swift
 import AsyncAlgorithms
 
+@MainActor
 @Observable
 final class ArticleSearcher {
-    @MainActor private(set) var results: [Article] = []
-    private var searchQueryContinuation: AsyncStream<String>.Continuation?
+    private(set) var results: [Article] = []
+    @ObservationIgnored private let searchQueryStream: AsyncStream<String>
+    @ObservationIgnored private let searchQueryContinuation: AsyncStream<String>.Continuation
 
-    private lazy var searchQueryStream: AsyncStream<String> = {
-        AsyncStream { continuation in
-            searchQueryContinuation = continuation
-        }
-    }()
+    init() {
+        (searchQueryStream, searchQueryContinuation) = AsyncStream.makeStream(of: String.self)
+    }
 
     func search(_ query: String) {
-        searchQueryContinuation?.yield(query)
+        searchQueryContinuation.yield(query)
     }
 
     func startDebouncedSearch() {
@@ -729,9 +729,10 @@ final class ArticleLoader: ObservableObject {
 ```swift
 import AsyncAlgorithms
 
+@MainActor
 @Observable
 final class ArticleLoader {
-    @MainActor private(set) var items: [Item] = []
+    private(set) var items: [Item] = []
 
     func loadAllSourcesParallel() async {
         await withTaskGroup(of: [Item].self) { group in
@@ -782,12 +783,13 @@ final class FormValidator: ObservableObject {
 ```swift
 import AsyncAlgorithms
 
+@MainActor
 @Observable
 final class FormValidator {
     var username = ""
     var email = ""
 
-    @MainActor private(set) var formState: FormState = .incomplete
+    private(set) var formState: FormState = .incomplete
 
     // Option 1: combineLatest for stream-based validation
     func startStreamValidation() {
@@ -803,9 +805,8 @@ final class FormValidator {
         }
     }
 
-    // Option 2: async let for simple validation
-    func validateForm() async {
-        let (username, email) = await (username, email)
+    // Option 2: the class is main-actor isolated, so read the values directly
+    func validateForm() {
         formState = validate(
             username: username,
             email: email

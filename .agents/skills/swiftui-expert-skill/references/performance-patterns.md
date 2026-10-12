@@ -62,13 +62,13 @@ With `ObservableObject`, any `@Published` change triggers all observers. With `@
 
 ### 4. Use Equatable Views
 
-For views with expensive bodies, conform to `Equatable`:
+For views with expensive bodies, conform to `Equatable`. A `View` is main-actor isolated, so in Swift 6 mark `==` `nonisolated` (or write the conformance as `@MainActor Equatable`); otherwise the conformance fails with "crosses into main actor-isolated code" unless `InferIsolatedConformances` is on:
 
 ```swift
 struct ExpensiveView: View, Equatable {
     let data: SomeData
 
-    static func == (lhs: Self, rhs: Self) -> Bool {
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.data.id == rhs.data.id  // Custom equality check
     }
 
@@ -194,7 +194,7 @@ struct DebugView: View {
     
     var body: some View {
         #if DEBUG
-        let _ = Self._logChanges()  // Xcode 15.1+: logs to com.apple.SwiftUI subsystem
+        let _ = Self._logChanges()  // iOS 17.1+ / macOS 14.1+: logs to com.apple.SwiftUI subsystem
         #endif
         
         VStack {
@@ -206,7 +206,7 @@ struct DebugView: View {
 ```
 
 - `Self._printChanges()`: Prints which properties changed to standard output.
-- `Self._logChanges()` (iOS 17+): Logs to the `com.apple.SwiftUI` subsystem with category "Changed Body Properties", using `os_log` for structured output.
+- `Self._logChanges()` (iOS 17.1+ / macOS 14.1+): Logs to the `com.apple.SwiftUI` subsystem with category "Changed Body Properties", using `os_log` for structured output.
 
 Both print `@self` when the view value itself changed and `@identity` when the view's persistent data was recycled.
 

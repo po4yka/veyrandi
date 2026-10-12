@@ -2,8 +2,9 @@
 
 Each section maps one decided form to native code. DESIGN.md states the form; the
 section names the DESIGN.md text it implements and does not change it. The
-snippets are fragments; their complete versions typecheck for an iOS 26.0
-Simulator target with Swift 6 against the Xcode 27.0 SDK. They are shapes of the
+snippets are fragments; their complete versions typecheck for iOS 26.0 and iOS
+27.0 Simulator targets against the Xcode 27.0 SDK, with the project Swift
+settings (Swift 6 mode, warnings as errors, upcoming features). They are shapes of the
 code, not finished views: the names
 `DayColumn`, `ChartPalette`, and the other row types stand for the projection of
 the change.
@@ -281,7 +282,7 @@ views):
   the legend.
 - **Renewal calendar**: 12 month tiles in a SwiftUI `Grid`, not a chart.
 - **What-if result bar**: outlined because it is not a plan. `BarMark` has no
-  outline modifier in the iOS 26 SDK interface; draw the outline with a SwiftUI
+  outline modifier in the iOS 27 SDK interface; draw the outline with a SwiftUI
   shape in an overlay, or decide another form with the owner.
 
 Hidden mode hides these views and keeps the names.

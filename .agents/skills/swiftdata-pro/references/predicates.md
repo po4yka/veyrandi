@@ -38,7 +38,6 @@ Many common methods have no equivalent in SwiftData, and will not compile. For e
 - `Sequence.map()`
 - `Sequence.reduce()`
 - `Sequence.count(where:)`
-- `Collection.first`
 
 Custom operators are also not allowed.
 

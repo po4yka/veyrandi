@@ -1,7 +1,8 @@
 # Recognition, candidates, and tests
 
-Each snippet typechecks for an iOS 26.0 Simulator target with the Xcode 27.0 SDK and
-Swift 6 (`SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated`, as in `project.yml`). The
+Each snippet typechecks for iOS 26.0 and iOS 27.0 Simulator targets with the Xcode
+27.0 SDK and the project Swift settings: Swift 6 mode, warnings as errors, the
+upcoming features, and `SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated`. The
 observed results come from a macOS 27 host with synthetic receipts. They show the
 shape of the output, not iOS accuracy.
 

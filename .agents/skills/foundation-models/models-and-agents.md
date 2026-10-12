@@ -2,6 +2,8 @@
 
 The WWDC26 layer of the Foundation Models framework: Private Cloud Compute, the `LanguageModel` protocol, vision input, built-in tools, and the `DynamicProfile` agentic primitives. Distilled from Apple's WWDC26 "What's new in the Foundation Models framework" (241) and "Build agentic app experiences with the Foundation Models framework" (242).
 
+> ⚠️ **Availability rule.** Every API in this file needs iOS 27 / macOS 27 / visionOS 27 unless the text says otherwise (`model.contextSize` back-deploys; `tokenCount(for:)` needs 26.4). An app that also runs on iOS 26 must put each use behind `if #available(iOS 27, macOS 27, visionOS 27, *)` or mark the type `@available(iOS 27, macOS 27, visionOS 27, *)`, and keep an iOS 26 path that uses only `SystemLanguageModel.default` with plain sessions.
+
 ## The Model Landscape (WWDC26 241)
 
 | Model | Context | Traits |
@@ -29,9 +31,13 @@ Every model declares a `LanguageModelCapabilities` set — `.toolCalling`, `.vis
 The on-device model accepts images inline in prompt builders:
 
 ```swift
-let response = try await session.respond {
-    "What animal is this?"
-    Attachment(UIImage(named: "photo")!)
+@available(iOS 27, *)
+func describe(_ image: UIImage, session: LanguageModelSession) async throws -> String {
+    let response = try await session.respond {
+        "What animal is this?"
+        Attachment(image)
+    }
+    return response.content
 }
 ```
 
@@ -43,21 +49,22 @@ Vision isn't only an input story. A model can emit media **inline in its respons
 
 Walk a response's segments and render any attachment you find rather than assuming responses are text-only. Note there is **no replace**: attachments are added, and superseding one means removing it and adding a fresh one.
 
-### `Transcript.CustomSegment` — structured payloads that survive the turn
+### Structured segments — payloads that survive the turn
 
-`CustomSegment` is a **protocol you conform to**, not a fixed type — for provider- or app-specific structured data that must be readable on later turns (citations, retrieval hits, search results, debug traces). Its `Content` is any `Sendable & Equatable & Codable` type you design, and its `PromptRepresentable` / `InstructionsRepresentable` conformances control how the segment folds back into a future prompt — so render it as something the model can actually read.
+`Transcript.Segment` has three cases: `.text(TextSegment)`, `.structure(StructuredSegment)`, and (iOS 27) `.attachment(AttachmentSegment)`. There is no custom segment type. For structured data that must be readable on later turns (citations, retrieval hits, search results), store it as a `StructuredSegment` whose `content` is `GeneratedContent`. In iOS 27 its `source` property is renamed `schemaName`, and `init(id:source:content:)` becomes `init(id:schemaName:content:)`.
 
 Use it for structure you'll read back later. For free-form prose, plain text segments are still the right answer.
 
 ## Built-In System Tools (WWDC26 241)
 
-Attach like any custom `Tool`: **`BarcodeReaderTool`** and **`OCRTool`** (Vision-backed), and a **Spotlight search tool** — fully local RAG over a Spotlight index for up-to-date personal/domain knowledge.
+Attach like any custom `Tool`: **`BarcodeReaderTool`** and **`OCRTool`** (in the Vision overlay: `import Vision`), and **`SpotlightSearchTool`** (in the Core Spotlight overlay: `import CoreSpotlight`) — fully local RAG over a Spotlight index for up-to-date personal/domain knowledge. All three need iOS 27.
 
 ## DynamicProfile: Declarative Agent Configuration (WWDC26 241/242)
 
 A **`Profile`** = instructions + tools + modifiers (`.model()`, `.temperature`, `.samplingMode`, `.reasoningLevel()`); "each Profile is an agent." A `DynamicProfile`'s `body` is **re-evaluated on every prompt**, resolving to **exactly one active Profile at a time** — drive it from an `@Observable` orchestrator:
 
 ```swift
+@available(iOS 27, macOS 27, visionOS 27, *)
 struct CraftProfile: LanguageModelSession.DynamicProfile {
     let states: CraftProjectStates
     var body: some DynamicProfile {
@@ -103,12 +110,21 @@ Profile { Instructions("Answer questions about origami"); QueryOrigamiDatabaseTo
     .toolCallingMode(state.queriedDatabase ? .disallowed : .required)
     .onToolCall { state.queriedDatabase = true }
 
-// Exit 2: a final-answer tool that THROWS — throwing aborts the tool loop
+// Exit 2: a final-answer tool that THROWS — throwing aborts the tool loop.
+// `Tool` is `Sendable` and `call` is not mutating, so keep the answer in a shared box.
+final class FinalAnswer: Sendable {
+    let value = Mutex<String?>(nil)   // import Synchronization
+}
+
 struct FinalAnswerTool: Tool {
-    var output: String?
+    let name = "submitFinalAnswer"
+    let description = "Submit the final answer and stop."
+    let answer: FinalAnswer
+
     @Generable struct Arguments { var answer: String }
-    func call(arguments: Arguments) async throws -> Never {
-        output = arguments.answer
+
+    func call(arguments: Arguments) async throws -> String {
+        answer.value.withLock { $0 = arguments.answer }
         throw CancellationError()
     }
 }

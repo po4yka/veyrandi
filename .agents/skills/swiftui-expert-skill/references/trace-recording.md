@@ -12,6 +12,7 @@ The bundled `scripts/record_trace.py` wraps `xctrace record` with:
 - Normal Python exit codes so an agent can orchestrate.
 - Redacted command logging for values passed through `--env`.
 - An explicit acknowledgement gate for system-wide recordings.
+- An opt-in `--no-prompt` passthrough (xctrace 27+) for non-interactive runs.
 
 ## Privacy and consent
 
@@ -70,6 +71,12 @@ touch /tmp/stop-trace
 
 The script polls every 0.5s for the stop-file, sends SIGINT to xctrace
 when it appears, and waits up to 60s for the trace to finalise.
+
+With no terminal, an xctrace prompt (such as a privacy warning) can block
+the recording. With Xcode 27+, add `--no-prompt` to forward xctrace's
+`--no-prompt` flag, which skips those prompts. Add it only after the user
+has approved the recording scope. It does not replace the
+`--allow-system-wide-recording` acknowledgement for `--all-processes`.
 
 ### D) Time-boxed recording
 

@@ -66,3 +66,6 @@ that does not wrap or that is built in code. The scheme also has an option to
 show strings that are not localized. These are manual checks; no repository lane
 runs them. The first release has no right-to-left language (F-083), so a
 right-to-left check is optional.
+
+Xcode 27 previews can show the UI in another localization. Use this for a quick
+look at the Russian text; it does not replace the Russian UI or snapshot case.
