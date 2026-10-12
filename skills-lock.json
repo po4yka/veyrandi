@@ -731,6 +731,83 @@
         "type": "local"
       },
       "tree_sha256": "526a8a1f880d44b9128f462e8917b40ba5c46dd0f226f51b1edbc3918301fe9d"
+    },
+    "ios-charts": {
+      "files_sha256": {
+        "SKILL.md": "284d1429cda558753d0930fcff3770ed6250bedf7df8fd43b7917e9b1dc018dc",
+        "references/chart-forms.md": "2e38878b2c226843d7c50e13b6d36c728fb025fa4c3c2bf328e2376bfdc8d0b5",
+        "references/interaction-and-checks.md": "2853eb77619a8878f196abe89819f988d6109fd73db55c4156bf67579f2ee9d9"
+      },
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "source": {
+        "author": "po4yka",
+        "type": "local"
+      },
+      "tree_sha256": "a48d02b9ee22b9cc1b2e681c99f026e9147c5a10708c27f20365fab94dde7831"
+    },
+    "ios-amount-display": {
+      "files_sha256": {
+        "SKILL.md": "0ea6eacabb87548c5df2a1c656500854e292273f6ddada0718060aeff8c57a24",
+        "references/observed-formats.md": "bb3e8aca398127916ac3e4581a8daf8620bd680789169afbb08cb4a6858cebc7"
+      },
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "source": {
+        "author": "po4yka",
+        "type": "local"
+      },
+      "tree_sha256": "d9c95c30078c4b411b5751ae6f263359229839b96c282133315d004416cc1298"
+    },
+    "ios-localization": {
+      "files_sha256": {
+        "SKILL.md": "2316fb267830c292fa43ae55210bff60cf04c2054b758c2d20c85a7751fcaa62",
+        "references/catalog-format.md": "71911dccadf3f4069009785cbb20eb882f6a204b3d1c3a5d5c27ca9eb7945289",
+        "references/review-and-testing.md": "6ca8a322783b94327dc6192909a139e5dc7771bad6d5240010117a4766422d85"
+      },
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "source": {
+        "author": "po4yka",
+        "type": "local"
+      },
+      "tree_sha256": "5990ac57d474c02df51125ead0463a047748552fc846a4e9a9558749c91a943a"
+    },
+    "ios-mapkit": {
+      "files_sha256": {
+        "SKILL.md": "b25dc34d8c5e7728543820b720a957ee66150b493c9f9267a18ea13fbffb10df",
+        "references/checks.md": "cb5cdbc9df48521f5599ed69ac0f8854086adcd7827e545c6970d434e1d55341",
+        "references/swiftui-map.md": "34636f2bc341009679659dd2acdf18e0842612109d219773d881445673bba9ff"
+      },
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "source": {
+        "author": "po4yka",
+        "type": "local"
+      },
+      "tree_sha256": "548fccd5876d54f42b211a8124060974e19dc6f8d8c9f0c63c52aa45d3e78d63"
+    },
+    "ios-speech": {
+      "files_sha256": {
+        "SKILL.md": "dd9a612cae5132b1ba9960c11694efc26652a6da7d2768d99fd3cf5aa4f81471",
+        "references/review-and-tests.md": "029567a68f724af92c384b3fd877394dafb708618e80dde6f280b48c11cfee7f",
+        "references/speech-api.md": "d452488aadb25e66679ffc4369231a8a505b5f75e630102e0b0fa37e5fc15d9a"
+      },
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "source": {
+        "author": "po4yka",
+        "type": "local"
+      },
+      "tree_sha256": "b8dd083f83f67c8e0a1c4f74bafc5be7e0607cd4cc53536d7412a73cae199be6"
+    },
+    "ios-visionkit": {
+      "files_sha256": {
+        "SKILL.md": "e5965e7317d585f9ac9c61a06e7db1eb0784c9f317c18949d399581a02034abb",
+        "references/capture-ui.md": "e2360b0ce7dde60084a14c90c069d65b47a9a566b0459bb41719a2180e4bad54",
+        "references/recognition.md": "c4da9d162a26bfc65d6607faa251c23e75d7b438739c8f7191775e68dbfb0ebb"
+      },
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "source": {
+        "author": "po4yka",
+        "type": "local"
+      },
+      "tree_sha256": "2ba6887e224a6feb6706b6b90cfe4d204eb5b78e7096bb0538a0fabdf9522af1"
     }
   }
 }

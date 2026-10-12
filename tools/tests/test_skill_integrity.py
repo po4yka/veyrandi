@@ -1,12 +1,27 @@
 """Exercise the existing skill integrity CLI on copies of repository inputs."""
 import pathlib
 import json
+import re
 import shutil
 import subprocess
 import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+LINK = re.compile(r"\[[^\]]*\]\(([^\s)]+)(?:\s+[^)]*)?\)")
+
+
+def linked_documents():
+    """Repository files outside .agents that a skill links to; the verifier needs them to resolve links."""
+    found = set()
+    for document in (ROOT / ".agents/skills").rglob("*.md"):
+        for link in LINK.findall(document.read_text()):
+            if re.match(r"[a-zA-Z][a-zA-Z0-9+.-]*:", link) or link.startswith("#"):
+                continue
+            target = (document.parent / link.split("#", 1)[0]).resolve()
+            if target.is_file() and target.is_relative_to(ROOT) and not target.is_relative_to(ROOT / ".agents"):
+                found.add(target.relative_to(ROOT).as_posix())
+    return found
 
 
 class SkillIntegrityTests(unittest.TestCase):
@@ -24,6 +39,7 @@ class SkillIntegrityTests(unittest.TestCase):
             "README.md", "DESIGN.md", "project.yml", "Package.swift",
             "docs/development-workflow.md", "docs/product-decisions.md",
             "docs/domain-model.md", "docs/data-model.md", "docs/testing.md",
+            *sorted(linked_documents()),
         ):
             destination = self.root / name
             destination.parent.mkdir(parents=True, exist_ok=True)

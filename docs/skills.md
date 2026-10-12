@@ -36,6 +36,12 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `ios-performance` | Measure and verify launch, MetricKit field metrics, memory, networking, and Swift code speed | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ipados-adaptive` | iPad windows, sidebar and split layouts, menu bar, keyboard, pointer, drag and drop, scene count | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `macos-readiness` | Portable code for a future Mac app and the Mac platform decision | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `ios-charts` | Swift Charts and custom shapes for the DESIGN.md chart language: forms, selection, readouts, hidden mode, accessibility | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `ios-amount-display` | Show, enter, hide, and test money amounts and percents from exact values in EN and RU | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `ios-localization` | String Catalogs, plural and substitution phrases, Russian review, locale tests | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `ios-mapkit` | SwiftUI MapKit and Core Location for places, place search, the Places report, and location privacy | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `ios-speech` | On-device voice entry with the iOS 26 Speech framework, from microphone to reviewable drafts | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `ios-visionkit` | On-device receipt and document capture with VisionKit, Vision, and PDFKit, to reviewable drafts | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-ui-stress-test` | Inspect a UI surface with difficult synthetic data and record reproducible findings | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-ui-prototype` | Compare isolated native variants with the same data and product meaning | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-html-mockup` | Design Veyrandi screens as HTML wireframes, mockups, or prototypes in the iOS 27 design language | Project-authored, PolyForm-Noncommercial-1.0.0; the taste review adapts ideas from [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill/tree/d237dd399d57524945c0c81327da5da19f7a468d/skills) (MIT) |
@@ -121,6 +127,23 @@ Use these procedures for distinct design and investigation tasks:
 - When a change adds platform-specific code or discusses a Mac app, use
   [macos-readiness](../.agents/skills/macos-readiness/SKILL.md). It keeps shared
   code portable and adds no Mac target; the Mac route is a separate product decision.
+- For a chart, a compact chart tile, a share strip, a budget bar, or a ring, use
+  [ios-charts](../.agents/skills/ios-charts/SKILL.md). DESIGN.md sections 4 and 5
+  own the chart forms.
+- When a view shows or accepts an amount or a percent of money, use
+  [ios-amount-display](../.agents/skills/ios-amount-display/SKILL.md). Amounts stay
+  exact from `Money` to text.
+- When a change adds or edits visible text, a plural phrase, or a usage
+  description, use [ios-localization](../.agents/skills/ios-localization/SKILL.md).
+  DESIGN.md owns the copy rules.
+- For maps, places, place search, or location access, use
+  [ios-mapkit](../.agents/skills/ios-mapkit/SKILL.md).
+- For voice entry, microphone access, or transcription, use
+  [ios-speech](../.agents/skills/ios-speech/SKILL.md). F-014 owns the feature.
+- For receipt, photo, or document capture and text recognition, use
+  [ios-visionkit](../.agents/skills/ios-visionkit/SKILL.md). F-016 owns the feature.
+- The map, speech, and capture skills add no capability, usage description, or
+  privacy manifest entry. Add them only in the change that adds the feature.
 - To prepare fixtures or inspect a screen with difficult data, use
   [ios-ui-stress-test](../.agents/skills/ios-ui-stress-test/SKILL.md). Follow
   existing financial contracts and record the fixture and environment.
@@ -154,7 +177,9 @@ specialist skills. They do not change compiler settings or product requirements.
 
 Accessibility checks belong to `ios-accessibility`; data handling belongs to
 `ios-privacy`; commands and rendering evidence belong to `ios-build-test`;
-performance measurements belong to `ios-performance`.
+performance measurements belong to `ios-performance`. Amount text belongs to
+`ios-amount-display`, and catalog strings belong to `ios-localization`. The chart,
+map, speech, and capture skills link to these owners where they show amounts or text.
 Motion, stress, and performance skills link to these owners rather than repeat their rules.
 Runtime motion, hardware haptics, and VoiceOver need their own observed evidence;
 a screenshot or a skill integrity check cannot establish those results.
