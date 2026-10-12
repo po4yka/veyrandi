@@ -269,5 +269,19 @@ class TintedWidgetIncomeMarkerTests(unittest.TestCase):
                         self.assertNotEqual(m, 'income:rgba(0, 0, 0, 0)', (look, m))
 
 
+
+class ControlCenterGlyphTests(unittest.TestCase):
+    """The Control Center platter is dark in both appearances, so an inactive control glyph is white, not the tint."""
+
+    MEASURE = """return [...document.querySelectorAll('.ctl .sym')].map((x) => getComputedStyle(x).color);"""
+
+    def test_control_glyphs_are_white_on_the_dark_platter_in_both_appearances(self):
+        for mode in ('light', 'dark'):
+            with self.subTest(mode=mode):
+                colors = chrome_page('widgets.html', f'mode={mode}&pal=harbor', self.MEASURE)
+                self.assertTrue(colors, 'the control surface renders')
+                self.assertEqual(set(colors), {'rgb(255, 255, 255)'})
+
+
 if __name__ == '__main__':
     unittest.main()

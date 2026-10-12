@@ -155,3 +155,20 @@ Evidence: `TintedWidgetIncomeMarkerTests` in
 `tools/tests/test_mockup_design_audit_p1.py` (Chrome, all three looks) and
 `openspec/changes/fix-mockup-design-audit-p1/evidence/f06.md`. Native WidgetKit
 rendering modes (`.accented`, `.vibrant`) are unrun.
+
+## Readable Control Center Add glyph (design audit P1, 2026-10-12)
+
+Source: DESIGN.md §9 (the tint marks interactive controls where it stays
+readable; each control needs a readable symbol) and the system Control Center,
+whose platter stays dark in both appearances.
+
+- `.ctl .sym` drew the Add glyph in `--tint`. On the light-appearance platter
+  (about `rgb(99, 110, 132)`), Harbor `#1F6F7F` measured 1.13:1, so the glyph was
+  not visible. Inactive control glyphs now use white in both appearances, as the
+  system draws them (5.13:1 on that platter).
+- Native: a `ControlWidgetButton` with an SF Symbol; the system owns the platter
+  and the tint of an active state.
+
+Evidence: `ControlCenterGlyphTests` in `tools/tests/test_mockup_design_audit_p1.py`
+and `openspec/changes/fix-mockup-design-audit-p1/evidence/f07.md`. Native Control
+Center rendering is unrun.

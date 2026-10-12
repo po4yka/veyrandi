@@ -32,8 +32,8 @@
 
 ## 7. Readable Control Center Add glyph
 
-- [ ] 7.1 Add a regression at the artifact boundary and observe the audited failure.
-- [ ] 7.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
+- [x] 7.1 Add a regression at the artifact boundary and observe the audited failure.
+- [x] 7.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
 
 ## 8. Integrated validation
 
