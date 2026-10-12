@@ -12,8 +12,8 @@
 
 ## 3. Refundable deposit exposure
 
-- [ ] 3.1 Add a regression at the artifact boundary and observe the audited failure.
-- [ ] 3.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
+- [x] 3.1 Add a regression at the artifact boundary and observe the audited failure.
+- [x] 3.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
 
 ## 4. Subscription candidate matching in both artifacts
 
@@ -57,6 +57,6 @@
 
 ## 12. Integrated validation
 
-- [ ] 12.1 Run the complete Python suite and applicable repository/spec checks, recording actual results.
-- [ ] 12.2 Inspect affected browser layouts and interaction/privacy states, record evidence and unrun native checks.
+- [x] 12.1 Run the complete Python suite and applicable repository/spec checks, recording actual results.
+- [x] 12.2 Inspect affected browser layouts and interaction/privacy states, record evidence and unrun native checks.
 - [ ] 12.3 Review scope and all eleven fix commits on main, push, and verify remote SHA and hosted checks.
