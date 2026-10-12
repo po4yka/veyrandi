@@ -77,8 +77,8 @@ page.document.querySelector('[data-action="apply-search"]').click();
 console.log(JSON.stringify({match, filtered, empty:page.document.getElementById('scroll').textContent}));
 """)
         self.assertIn('Pharmacy', result['match'])
-        self.assertNotIn('Supermarket', result['match'])
-        self.assertIn('Coffee', result['filtered'])
+        self.assertNotIn('Vela', result['match'])  # the fixture payees (taste audit 2026-10-12, MI-4)
+        self.assertIn('Little Nook', result['filtered'])
         self.assertNotIn('Pharmacy', result['filtered'])
         self.assertIn('No matching records', result['empty'])
 

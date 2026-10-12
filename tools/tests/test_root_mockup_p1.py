@@ -38,7 +38,8 @@ def browser(script, lang='en'):
 
 
 def no_english(text, allow_extra=()):
-    allow = {'EUR', 'GEL', 'USD', 'RUB', 'JPY', 'KWD', 'CSV', 'OFX', 'QFX', 'PDF', 'JSON', 'XLSX', 'TSV', 'TXT', 'Veyrandi', 'iPhone', 'Face', 'ID', 'AI', 'OK', 'Corner', *allow_extra}
+    allow = {'EUR', 'GEL', 'USD', 'RUB', 'JPY', 'KWD', 'CSV', 'OFX', 'QFX', 'PDF', 'JSON', 'XLSX', 'TSV', 'TXT', 'Veyrandi', 'iPhone', 'Face', 'ID', 'AI', 'OK', 'Corner',
+             'Vela', 'Kalia', 'Little', 'Nook', 'Arden', 'Care', 'Pomo', *allow_extra}  # the typed payee names of the fixture (taste audit 2026-10-12, MI-4)
     return [w for w in re.findall(r'[A-Za-z]{4,}', text) if w not in allow]
 
 
@@ -5666,7 +5667,7 @@ console.log(JSON.stringify({r, text: cardText(), label: q('.aians').getAttribute
         self.assertEqual(r['cutoff'], '24 Sep 2026, 9:41')
         self.assertEqual(r['model'], {'identity': 'Apple on-device model on this iPhone', 'route': 'device'})
         self.assertEqual(r['scopeKey'], data['r']['scopeKey'])
-        self.assertIn('You spent €1,378.22 between 1 Sep and 24 Sep.', data['text'])
+        self.assertIn('You spent ≈ €1,378.22 between 1 Sep and 24 Sep.', data['text'])  # the total holds the converted record (taste audit 2026-10-12, BL-1)
         self.assertIn('Housing is the largest category: €752.50.', data['text'])
         self.assertIn('Answered by Apple on-device model on this iPhone', data['text'])
         self.assertIn('Calculated 24 Sep 2026, 9:41', data['text'])
@@ -5743,8 +5744,8 @@ console.log(JSON.stringify({t: claim('total'), k: claim('rank'), text: cardText(
 """)
         self.assertEqual((data['t']['status'], data['t']['value'], data['t']['said']), ('corrected', 137822, 137922))
         self.assertEqual(data['k']['status'], 'checked')
-        self.assertIn('You spent €1,378.22 between 1 Sep and 24 Sep.', data['text'])
-        self.assertIn('The answer first said €1,379.22. Your records say €1,378.22.', data['text'])
+        self.assertIn('You spent ≈ €1,378.22 between 1 Sep and 24 Sep.', data['text'])  # the total holds the converted record (taste audit 2026-10-12, BL-1)
+        self.assertIn('The answer first said €1,379.22. Your records say ≈ €1,378.22.', data['text'])  # the corrected total holds the converted record (taste audit 2026-10-12, BL-1)
         self.assertEqual(data['chip'], ['Corrected'])
 
     def test_a_far_off_total_and_a_wrong_rank_are_withheld_and_never_shown(self):
@@ -6264,7 +6265,7 @@ console.log(JSON.stringify(out));
 aiGo('off'); setScope('aie-period:week'); click('ai-example');
 console.log(JSON.stringify({text: cardText(), stale: !!q('.aie-stale')}));
 """)
-        self.assertIn('You spent €137.97 between 21 Sep and 24 Sep.', data['text'])
+        self.assertIn('You spent ≈ €137.97 between 21 Sep and 24 Sep.', data['text'])  # the week holds the converted record (taste audit 2026-10-12, BL-1)
         self.assertFalse(data['stale'])
 
     # ----- records pill and the refusal block -----
@@ -6408,7 +6409,7 @@ class ImportParserTests(unittest.TestCase):
     def test_the_tsv_sample_reads_five_rows_with_eight_columns(self):
         data = browser(IMP_PRE + "console.log(JSON.stringify(parsed('tsv')));")
         self.assertEqual(data['header'], ['Date', 'Description', 'Amount', 'Currency', 'Category', 'Account', 'Account type', 'Repeat'])
-        self.assertEqual([r[1] for r in data['rows']], ['Corner shop', 'Tram pass', 'Bookshop', 'Freelance', 'Coffee'])
+        self.assertEqual([r[1] for r in data['rows']], ['Corner shop', 'Tram pass', 'Bookshop', 'Freelance', 'Little Nook'])
         self.assertEqual([r[2] for r in data['rows']], ['-12.40', '-30.00', '-23.90', '210.00', '-3.60'])
         self.assertEqual([r[5] for r in data['rows']], ['Everyday', 'Travel card', 'Travel card', 'Everyday', 'Wallet'])
         self.assertEqual(data['rows'][1][7], 'Monthly')

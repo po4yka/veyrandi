@@ -65,8 +65,8 @@ class RootMockupDataTests(unittest.TestCase):
         current = next(x for x in data["weeks"] if x.get("cur"))
         self.assertEqual(money(str(current["exp"])), money("137.97"))
         self.assertEqual({x["title"]: x["amount"] for x in recent}, {
-            "Supermarket": "-38.20", "Coffee": "-3.60", "Pharmacy": "-18.03",
-            "Lunch": "-12.40", "Video streaming": "-12.99", "Market": "-52.75",
+            "Vela": "-38.20", "Little Nook": "-3.60", "Pharmacy": "-18.03",
+            "Pomo": "-12.40", "Video streaming": "-12.99", "Kalia": "-52.75",
         })
         html = data["html"]
         for title, total in [("Today · Thu 24 Sep", "−€41.80"),

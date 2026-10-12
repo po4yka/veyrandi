@@ -183,3 +183,97 @@ Limits: dark appearance, xxL, Russian layout, and VoiceOver reading of the hidde
 exact values did not run. The flat yearly figure stays as fixture data
 (`D.subsYear`) because no view shows it. The overridden planning-lane
 `plSubRow` keeps its earlier text; the subscription lane replaces it at run time.
+
+## Task 4: records, rates, Russian copy, and fixtures
+
+Scope: BL-1, MA-16, MI-2, MI-4, and MI-5 in `root-screens.html`. The handoff
+section "2026-10-12 taste audit, records and fixtures" records each change.
+Decisions against DESIGN.md: rows follow section 4 Rows (the converted amount is
+secondary) and the Accounts row pattern; list totals follow section 6 (≈); the
+Overview Cash flow card and the Planning budget card follow the estimate state of
+section 4 (the word Estimate and "an estimated"), so their heroes carry no ≈.
+MI-4 round amounts: not changed, because the reconciled totals depend on them.
+
+Red: `python3 -m unittest tools/tests/test_root_mockup_taste_records.py` ran 7
+tests: 7 failed for the expected reasons (the EUR-first row, the converted hero
+and 2.857 rate, totals without ≈, no Estimate state, Примерно and the two
+translations, the old payees and the €750 template, the missing scenario).
+
+Green: the same command ran 9 tests, OK. Two tests came after the first green run.
+`test_the_planning_budget_card_is_in_the_estimate_state_too` was observed red with
+its code reverted (`plEstimate` returning false: "Remaining · Expense limit" has no
+Estimate), then green with the code restored. `test_the_ask_ai_correction_line_follows_the_same_rule`
+failed first ("Your records say €1,378.22." without ≈), then passed after the claim
+kept an `approx` flag and `aieClaim` added ≈ to the corrected value (not in hidden
+mode; EN and RU). Tests:
+`test_a_converted_row_shows_the_original_amount_first_and_the_converted_amount_with_the_sign`,
+`test_the_record_detail_agrees_with_the_row_and_uses_the_fixture_rate`,
+`test_totals_that_include_a_converted_record_show_the_approximate_sign`,
+`test_the_overview_cash_flow_card_is_in_the_estimate_state_of_design_section_4`,
+`test_the_planning_budget_card_is_in_the_estimate_state_too`,
+`test_the_ask_ai_correction_line_follows_the_same_rule`,
+`test_the_other_totals_of_the_converted_record_show_the_sign_too`,
+`test_hidden_mode_masks_the_converted_record_detail`,
+`test_russian_copy_uses_one_word_one_date_form_and_one_translation`,
+`test_the_fixture_names_payees_without_category_words_and_the_rent_template_matches_the_plan`,
+`test_the_cost_page_footer_is_true_by_default_and_the_lifecycle_scenario_shows_the_views`.
+The totals test sums the fixture ledger with `Decimal` (expense 1378.22, income
+3410.00, Groceries 243.10) and checks 150.71 × 0.35 = 52.75.
+
+Existing tests updated because the fix changes the asserted behavior on purpose:
+
+- Payee renames (MI-4): 35 tests in `test_root_mockup_records.py`,
+  `test_root_mockup_more_menu.py`, `test_root_mockup_data.py`,
+  `test_root_mockup_settings.py`, `test_root_mockup_signature.py`, and
+  `test_root_mockup_actions.py` use the new names in their actions and
+  assertions; typed inputs use "vela"; the parser test checks the duplicate with
+  "vela 38.20" and the Groceries word with "supermarket 38.21"; the RU checks of
+  `test_root_mockup_records.py` and `test_root_mockup_p1.py` allow the new typed
+  names; the TSV sample row reads Little Nook; three negative checks now name the
+  new payees so they stay meaningful.
+- ≈ (BL-1): the Week and Top spending tile figures (`test_root_mockup_tiles.py`),
+  the Ask AI totals and the corrected value (`test_root_mockup_p1.py`), the Planning caption with Estimate
+  (`test_root_mockup_signature.py`), and two roll tests that now measure a second
+  period step, because the first step leaves the week with the converted record
+  and crossfades as a state change.
+- `test_root_mockup_scenarios.py`: nine review scenarios, with Subscription
+  lifecycle in the reset loop (MI-5).
+
+Other checks: `python3 tools/run-python-tests.py` ran 1789 tests in 112 workers
+with 0 failed workers and 0 import errors. `git diff --check` clean.
+
+Review follow-up (2026-10-12): `test_the_other_totals_of_the_converted_record_show_the_sign_too`
+failed first (the Net worth tile figure "+€2,075.78" had no ≈; then the Week change
+line), and `test_hidden_mode_masks_the_converted_record_detail` failed first (the
+hidden hero read "−€52.75"). Both pass after the fix. The Capital card sentence is
+an estimate-state exception (DESIGN.md section 4). Updated: the Net worth and Week
+assertions of `test_root_mockup_tiles.py` and the Difference check of
+`test_root_mockup_taste_overview.py` expect ≈. Main's iPad tile geometry test
+(`test_mockup_readiness_layout.py`) then failed: the ≈ at the hero size made the Net
+worth figure 3 pt too wide at 186.5 pt; the tile sign now uses the currency size, and
+the test passes.
+
+Limits: dark appearance, xxL, Russian layout, and VoiceOver did not run.
+
+## Task 5: combined checks
+
+The branch is rebased onto main 1f54d62e (design audit P1/P2, the calendar in EN
+and RU, detail pages that push, the planned-payment form context, the Trips
+report route, the calm entry form, the Ask AI page without review controls). The root handoff has one dated section for each
+task group; the calendar handoff has the two calendar sections. Combined checks
+on the final tree:
+
+- `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_taste_*.py'`:
+  40 tests, OK.
+- `python3 tools/run-python-tests.py`: 1894 tests in 119 workers, 0 failed workers,
+  0 import errors.
+- `python3 tools/verify-skills.py`: 44 skills verified.
+- `./tools/openspec.sh validate fix-mockup-taste-audit --strict`: valid.
+- `git diff --check main`: clean.
+- `./tools/check.sh`: exit 0 (the Python suite above, lint, and the Swift package
+  tests; production line coverage 93.13% against the 93.08% floor).
+
+Limitations: the template tests prove generated text, labels, classes, and
+dispatched actions. Headless Chrome renders observed the changed states in light,
+L, EN only. Dark appearance, xxL, the Russian layout, pointer gestures, and
+VoiceOver did not run. No Swift code changed, so native TDD does not apply.

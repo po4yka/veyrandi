@@ -508,6 +508,8 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .tile-k{margin:0;font:400 13px/1.3 var(--font-content);color:var(--label2)}
 /* a compact tile figure is not a hero figure: the system font, semibold, tabular figures (DESIGN.md section 2, owner decision of 2026-10-12) */
 .app .tile .hero{font-family:var(--font-content);font-weight:600;font-size:26px;letter-spacing:0;font-variant-numeric:tabular-nums;margin-top:4px;color:var(--label)}.app .tile .hero .cur{font-family:var(--font-content);font-size:15px;color:var(--cap)}.app .tile .hero .sign{color:var(--label)}
+/* the approximate sign of a tile figure sits at the size of the currency, so the figure keeps its width in a compact tile */
+.app .tile .hero .approx{font:500 15px var(--font-content);color:var(--cap);margin-right:3px}.app.xl .tile .hero .approx{font-size:19px}
 .app.xl .tile .hero{font-size:32px}.app.xl .tile .hero .cur{font-size:19px}.app.xl .tile-h{font-size:19px}.app.xl .tile-k{font-size:17px}
 .tile-c{margin-top:auto;padding-top:12px}
 .tile-note{margin:0;font:400 13px/1.3 var(--font-content);color:var(--label2)}
@@ -2962,9 +2964,9 @@ function totalAmount(value) { return `<span class="tab">${fmtTotal(value)}</span
 /* Hero figure: Geist Bold digits, one size on every screen; currency at 0.58 of the digits in the caption color; the sign at the digit size (DESIGN.md §2, owner decision 2026-10-07). */
 function hero(v, cur = 'EUR', o = {}) {
   if (v === null) return `<div class="hero hero-state" aria-label="${tr('Current value is incomplete')}">${tr('Incomplete')}</div>`;
-  const abs = Math.abs(v).toLocaleString(appLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const dg = o.dg ?? 2, abs = Math.abs(v).toLocaleString(appLocale(), { minimumFractionDigits: dg, maximumFractionDigits: dg });
   const sign = v < 0 ? '<span class="sign">−</span>' : o.sign && v > 0 ? '<span class="sign">+</span>' : '';
-  return `<div class="hero" aria-label="${esc(fmt(v, cur, o))}">${sign}${S.lang === 'ru' ? `<span>${abs}</span><span class="cur"> ${SYM[cur] || cur}</span>` : `<span class="cur">${SYM[cur] || cur}</span><span>${abs}</span>`}</div>`;
+  return `<div class="hero" aria-label="${esc((o.approx ? '≈ ' : '') + fmt(v, cur, o))}">${o.approx ? '<span class="approx" aria-hidden="true">≈</span>' : ''}${sign}${S.lang === 'ru' ? `<span>${abs}</span><span class="cur"> ${SYM[cur] || cur}</span>` : `<span class="cur">${SYM[cur] || cur}</span><span>${abs}</span>`}</div>`;
 }
 const CAT = {
   housing: ['Housing', 'house'], groceries: ['Groceries', 'shopping-basket'], eating: ['Eating out', 'utensils'], transport: ['Transport', 'bus'],
@@ -3235,27 +3237,27 @@ const FIXTURE_INPUT = {
   ledger: [
     { id: 'salary', date: '2026-09-01', category: 'income', title: 'Salary', account: 'Everyday', amount: '3200.00' },
     { id: 'rent', date: '2026-09-01', category: 'housing', title: 'Rent', account: 'Everyday', amount: '-702.00' },
-    { id: 'groceries-2', date: '2026-09-02', category: 'groceries', title: 'Supermarket', account: 'Everyday', amount: '-48.30' },
+    { id: 'groceries-2', date: '2026-09-02', category: 'groceries', title: 'Vela', account: 'Everyday', amount: '-48.30' },
     { id: 'dinner-3', date: '2026-09-03', category: 'eating', title: 'Dinner', account: 'Everyday', amount: '-18.50' },
     { id: 'dinner-5', date: '2026-09-05', category: 'eating', title: 'Dinner', account: 'Everyday', amount: '-26.40' },
-    { id: 'groceries-6', date: '2026-09-06', category: 'groceries', title: 'Market', account: 'Cash', amount: '-31.45' },
+    { id: 'groceries-6', date: '2026-09-06', category: 'groceries', title: 'Kalia', account: 'Cash', amount: '-31.45' },
     { id: 'transport-7', date: '2026-09-07', category: 'transport', title: 'Taxi and train', account: 'Everyday', amount: '-36.22' },
-    { id: 'groceries-9', date: '2026-09-09', category: 'groceries', title: 'Supermarket', account: 'Everyday', amount: '-27.80' },
+    { id: 'groceries-9', date: '2026-09-09', category: 'groceries', title: 'Vela', account: 'Everyday', amount: '-27.80' },
     { id: 'utilities', date: '2026-09-10', category: 'housing', title: 'Utilities', account: 'Everyday', amount: '-50.50' },
     { id: 'fees', date: '2026-09-12', category: 'fees', title: 'Bank fees', account: 'Everyday', amount: '-26.50' },
-    { id: 'groceries-13', date: '2026-09-13', category: 'groceries', title: 'Supermarket', account: 'Everyday', amount: '-44.60' },
+    { id: 'groceries-13', date: '2026-09-13', category: 'groceries', title: 'Vela', account: 'Everyday', amount: '-44.60' },
     { id: 'transport-14', date: '2026-09-14', category: 'transport', title: 'Train ticket', account: 'Everyday', amount: '-30.00' },
     { id: 'services', date: '2026-09-15', category: 'subs', title: 'Mobile and cloud services', account: 'Everyday', amount: '-30.48' },
-    { id: 'health-16', date: '2026-09-16', category: 'health', title: 'Clinic', account: 'Everyday', amount: '-30.00' },
+    { id: 'health-16', date: '2026-09-16', category: 'health', title: 'Arden Care', account: 'Everyday', amount: '-30.00' },
     { id: 'dinner-17', date: '2026-09-17', category: 'eating', title: 'Dinner with friends', account: 'Everyday', amount: '-107.50' },
     { id: 'freelance', date: '2026-09-19', category: 'income', title: 'Freelance', account: 'Everyday', amount: '210.00' },
     { id: 'bus-pass', date: '2026-09-19', category: 'transport', title: 'Bus pass', account: 'Everyday', amount: '-30.00' },
     { id: 'video', date: '2026-09-22', category: 'subs', title: 'Video streaming', account: 'Credit card', amount: '-12.99' },
-    { id: 'market', date: '2026-09-22', category: 'groceries', title: 'Market', account: 'Lari account', amount: '-52.75', originalAmount: '₾150.71' },
+    { id: 'market', date: '2026-09-22', category: 'groceries', title: 'Kalia', account: 'Lari account', amount: '-52.75', originalAmount: '₾150.71' },
     { id: 'pharmacy', date: '2026-09-23', category: 'health', title: 'Pharmacy', account: 'Everyday', amount: '-18.03' },
-    { id: 'lunch', date: '2026-09-23', category: 'eating', title: 'Lunch', account: 'Everyday', amount: '-12.40' },
-    { id: 'supermarket', date: '2026-09-24', category: 'groceries', title: 'Supermarket', account: 'Everyday', amount: '-38.20' },
-    { id: 'coffee', date: '2026-09-24', category: 'eating', title: 'Coffee', account: 'Cash', amount: '-3.60' },
+    { id: 'lunch', date: '2026-09-23', category: 'eating', title: 'Pomo', account: 'Everyday', amount: '-12.40' },
+    { id: 'supermarket', date: '2026-09-24', category: 'groceries', title: 'Vela', account: 'Everyday', amount: '-38.20' },
+    { id: 'coffee', date: '2026-09-24', category: 'eating', title: 'Little Nook', account: 'Cash', amount: '-3.60' },
   ],
   weeks: [
     { l: '1–6', start: 1, end: 6 }, { l: '7–13', start: 7, end: 13 }, { l: '14–20', start: 14, end: 20 },
@@ -3351,7 +3353,7 @@ D.over = D.envelopes.filter((e) => e.spent > e.limit).length;
 }
 let D = deriveFixture(FIXTURE_INPUT);
 let reviewScenario = 'normal';
-const REVIEW_SCENARIOS = [['normal', 'Normal'], ['empty', 'Empty actual period'], ['negative', 'Negative difference'], ['missing-rate', 'Missing current GEL rate'], ['incomplete', 'Incomplete investment value'], ['hidden', 'Hidden amounts'], ['long', 'Long names']];
+const REVIEW_SCENARIOS = [['normal', 'Normal'], ['empty', 'Empty actual period'], ['negative', 'Negative difference'], ['missing-rate', 'Missing current GEL rate'], ['incomplete', 'Incomplete investment value'], ['hidden', 'Hidden amounts'], ['long', 'Long names'], ['sub-lifecycle', 'Subscription lifecycle']]; /* sub-lifecycle: the ledger stays; the subscriptions add a yearly plan, a trial, a pause, an end date, and a skipped charge (taste audit 2026-10-12, MI-5) */
 function scenarioInput(name) {
   const input = JSON.parse(JSON.stringify(FIXTURE_INPUT));
   if (name === 'empty') input.ledger = [];
@@ -3651,10 +3653,11 @@ function hiddenFlowChart() {
 function overviewCash(mode = 'normal') {
   if (mode === 'hidden') return `<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div><div class="cap">${msg('overviewCaption', {date:fixtureDate(TODAY.label)})}</div><p class="sent-hidden">${msg('hiddenOverviewSummary', { period: dateRange(1, 24) })}</p>${UI.flow === 'Flow' ? hiddenFlowChart() : hiddenCashChart()}`;
   if (mode === 'empty') return `<div class="hero hero-state">${tr("No records")}</div><div class="cap">${tr("No actual records · all accounts")}</div><p class="sent-state">${msg('emptyPeriodSentence', { period: tr('September') })}</p>${actionButton('Add a record', 'add')}`;
+  const est = recApprox(D.monthActual); /* a converted record: the estimate state of the summary card, the word Estimate and an estimated amount (DESIGN.md section 4) */
   return `
     ${hero(D.diff, 'EUR', { sign: true })}
-    <div class="cap">${msg('overviewCaption', {date:fixtureDate(TODAY.label)})}</div>
-    ${summarySentence(msg('overviewIncomeExpense', {income:fmt(D.income),expense:fmt(D.expense),detail:D.cats.length ? msg('overviewLargest', {category:chip(D.cats[0][0],categoryName(D.cats[0][0])),amount:fmt(D.cats[0][1])}) : tr('No recorded expense in this scope.')}), 'overview-summary', D.cats[0]?.[0])}
+    <div class="cap">${msg('overviewCaption', {date:fixtureDate(TODAY.label)})}${est ? ` · <b>${esc(tr('Estimate'))}</b>` : ''}</div>
+    ${summarySentence(msg(est && recApprox(D.monthActual.filter((x) => x.amountMinor < 0)) ? 'overviewIncomeExpenseEstimate' : 'overviewIncomeExpense', {income:fmt(D.income),expense:fmt(D.expense),detail:D.cats.length ? msg('overviewLargest', {category:chip(D.cats[0][0],categoryName(D.cats[0][0])),amount:fmt(D.cats[0][1])}) : tr('No recorded expense in this scope.')}), 'overview-summary', D.cats[0]?.[0])}
     <div class="chead">${seg(['Over time', 'Flow'], UI.flow, { label: 'Cash flow view' })}<span class="legend">${tr(UI.flow === 'Flow' ? 'Pooled income · expenses and difference' : 'Daily expense · all accounts')}</span></div>
     ${UI.flow === 'Flow' ? flowChart() : cashChart()}`;
 }
@@ -3677,8 +3680,9 @@ const categoryShareOf = (amount, total) => percentText(localizedPercent(total > 
 /* A list that renders without the strip (the Categories sheets) prints the share basis itself; categoryBreakdown prints it once beside the strip. */
 const categoryBasis = () => `<p class="strip-cap">${tr('Share of recorded expense')}</p>`;
 function categoryValues(cats, total, scope, origin, id = '', group = { other: [], otherTotal: 0 }, basis = true) {
-  const otherRow = group.other.length ? `<li>${row({ lead: `<div class="g tile neutral">${lc('ellipsis')}</div>`, t: tr('Other'), s: `${msg('otherCategoryCount', { count: group.other.length })} · ${categoryShareOf(group.otherTotal, total)}`, amt: m(group.otherTotal), route: 'flow-other' })}</li>` : '';
-  return `<div${id ? ` id="${id}"` : ''}><p class="private-note vh">${msg('categorySummary', {dates:esc(scope.caption),status:esc(tr(scope.status)),total:m(total)})}</p>${basis ? categoryBasis() : ''}<ul class="category-values">${cats.map(([category, amount]) => `<li>${row({ lead: glyph(category), t: esc(categoryName(category)), s: categoryShareOf(amount, total), amt: m(amount), route: `category-page:${category}` })}</li>`).join('')}${otherRow}</ul></div>`;
+  const spent = (scope.records || []).filter((r) => r.amountMinor < 0), of = (ids) => spent.filter((r) => ids.includes(r.category)); /* a total that includes a converted record shows ≈ (DESIGN.md section 6) */
+  const otherRow = group.other.length ? `<li>${row({ lead: `<div class="g tile neutral">${lc('ellipsis')}</div>`, t: tr('Other'), s: `${msg('otherCategoryCount', { count: group.other.length })} · ${categoryShareOf(group.otherTotal, total)}`, amt: approxM(group.otherTotal, of(group.other.map((x) => x[0]))), route: 'flow-other' })}</li>` : '';
+  return `<div${id ? ` id="${id}"` : ''}><p class="private-note vh">${msg('categorySummary', {dates:esc(scope.caption),status:esc(tr(scope.status)),total:approxM(total, spent)})}</p>${basis ? categoryBasis() : ''}<ul class="category-values">${cats.map(([category, amount]) => `<li>${row({ lead: glyph(category), t: esc(categoryName(category)), s: categoryShareOf(amount, total), amt: approxM(amount, of([category])), route: `category-page:${category}` })}</li>`).join('')}${otherRow}</ul></div>`;
 }
 /* The 16 pt strip prints the leading segment's name and rounded share in 12 pt semibold (14 pt at the larger text size) when the segment is at least 90 pt wide and the text fits with its 8 pt insets; otherwise it prints nothing, because the rows name every segment. The on-identity color passes 4.5:1 on every category color in both appearances (white in light, #1C1C1E in dark). */
 function categoryStripLabel(id, value, total, count) {
@@ -3736,7 +3740,7 @@ function screenTransactions() {
     ${trow(T('transactions'), stepper('Sep 2026', { last: true }))}
     ${recordSearchBar()}
     ${recordFilters()}
-    <div class="record-summary" aria-label="${esc(tr("Matching record summary"))}"><p>${msg('recordSummary', {count:filtered ? countText(matching.length, 'matching record', 'matching records', 'найденная операция', 'найденные операции', 'найденных операций') : countText(matching.length + recXferDates().length /* LANE:records: a transfer group counts once */, 'transaction', 'transactions', 'операция', 'операции', 'операций'),date:fixtureDate(TODAY.label)})}</p><div class="figs"><div class="f"><div class="k">${tr("Income")}</div><div class="v pos">${m(income)}</div></div><div class="f"><div class="k">${tr("Expense")}</div><div class="v">${m(expense)}</div></div><div class="f"><div class="k">${tr("Difference")}</div><div class="v">${m(income - expense, 'EUR', { sign: true })}</div></div></div></div>
+    <div class="record-summary" aria-label="${esc(tr("Matching record summary"))}"><p>${msg('recordSummary', {count:filtered ? countText(matching.length, 'matching record', 'matching records', 'найденная операция', 'найденные операции', 'найденных операций') : countText(matching.length + recXferDates().length /* LANE:records: a transfer group counts once */, 'transaction', 'transactions', 'операция', 'операции', 'операций'),date:fixtureDate(TODAY.label)})}</p><div class="figs"><div class="f"><div class="k">${tr("Income")}</div><div class="v pos">${approxM(income, matching.filter((x) => x.amountMinor > 0))}</div></div><div class="f"><div class="k">${tr("Expense")}</div><div class="v">${approxM(expense, matching.filter((x) => x.amountMinor < 0))}</div></div><div class="f"><div class="k">${tr("Difference")}</div><div class="v">${approxM(income - expense, matching, { sign: true })}</div></div></div></div>
   </div>`;
   const dates = [...new Set([...D.monthActual.map((x) => x.date), ...recXferDates()])].sort().reverse(); /* LANE:records */
   const dayExpense = (date) => actualSum(D.monthActual.filter((x) => x.date === date), -1);
@@ -3889,7 +3893,7 @@ function monthBody() {
   const figs = `<div class="figs"><div class="f"><div class="k">${tr('Days with items')}</div><div class="v">${days}</div></div><div class="f"><div class="k">${tr(view === 'planned' ? 'Largest planned' : 'Largest day')}</div><div class="v">${items.length ? fmt(view === 'planned' ? Math.max(...items.map((x) => x.v)) : Math.max(...[...new Set(items.map((x) => x.iso))].map((iso) => items.filter((x) => x.iso === iso).reduce((sum, x) => sum + x.v, 0)))) : '—'}</div></div></div>`;
   const dates = [...new Set(items.map((x) => x.iso))].sort((a, b) => view === 'planned' ? a.localeCompare(b) : b.localeCompare(a));
   const list = dates.map((iso) => { const day = items.filter((x) => x.iso === iso), sum = day.reduce((acc, x) => acc + actualMinor(x.v.toFixed(2)), 0) / 100;
-    return `<div class="gh"><b>${esc(agendaDate(iso, { weekday: 'short', year: false }))}</b><span class="tab">${fmt(sum)}</span></div><div class="rows">${day.map((x) => view === 'planned' ? upRow(x.item, { inDay: true }) : row({ lead: glyph(x.c), t: esc(x.n), s: `${esc(categoryName(x.c))} · ${esc(x.account)}`, amt: m(-x.v), route: 'record:' + x.id })).join('')}</div>`; }).join('');
+    return `<div class="gh"><b>${esc(agendaDate(iso, { weekday: 'short', year: false }))}</b><span class="tab">${fmt(sum)}</span></div><div class="rows">${day.map((x) => view === 'planned' ? upRow(x.item, { inDay: true }) : row({ lead: glyph(x.c), t: esc(x.n), s: `${esc(categoryName(x.c))} · ${esc(x.account)}`, ...recRowAmounts(D.monthActual.find((r) => r.id === x.id), -Math.round(x.v * 100)), route: 'record:' + x.id })).join('')}</div>`; }).join('');
   return `${seg}${hero(total)}<p class="cap">${cap}</p>${figs}${monthGrid(view, month, items)}${list || `<p class="private-note">${tr('Nothing in this month.')}</p>`}`;
 }
 function monthSheet() {
@@ -3922,13 +3926,14 @@ const envelopeRank = (e, b) => (e.spent > e.limit ? 0 : e.limit > 0 && e.spent /
 const envelopesByStatus = (b) => [...D.envelopes].sort((x, y) => envelopeRank(x, b) - envelopeRank(y, b) || (envelopeRank(x, b) === 0 ? (y.spent - y.limit) - (x.spent - x.limit) : 0));
 function envelopeRow(e, b) {
   const over = e.spent > e.limit, ahead = !over && e.limit > 0 && e.spent / e.limit > b.pace;
+  const ap = recApprox((D.budgetRecords || []).filter((x) => x.category === e.c)) ? '≈ ' : ''; /* an envelope that holds a converted record shows ≈ (DESIGN.md section 6) */
   /* the status word with its symbol as the secondary line; the tone color sits on the symbol only (card catalog, rows) */
   const s = over ? msg('plEnvelopeOverRow', { symbol: plStatusSymbol('neg'), limit: m(e.limit) })
-    : ahead ? msg('plEnvelopeAheadRow', { symbol: plStatusSymbol('warn'), spent: m(e.spent), limit: m(e.limit) })
-    : msg('envelopeSpent', { spent: m(e.spent), limit: m(e.limit) });
+    : ahead ? msg('plEnvelopeAheadRow', { symbol: plStatusSymbol('warn'), spent: ap + m(e.spent), limit: m(e.limit) })
+    : msg('envelopeSpent', { spent: ap + m(e.spent), limit: m(e.limit) });
   return row({
     key: 'envelope:' + e.c, lead: glyph(e.c), t: esc(tr(e.n)), s,
-    amt: m(Math.abs(e.limit - e.spent)), amt2: tr(over ? 'over' : 'left'),
+    amt: ap + m(Math.abs(e.limit - e.spent)), amt2: tr(over ? 'over' : 'left'),
     extra: mini(e.spent / e.limit, { over, limitShare: over ? e.limit / e.spent : undefined, pace: over ? undefined : b.pace, cc: cc(e.c) }),
     action: over ? `<button class="btn-mini" type="button" data-action="cover:${e.c}" aria-label="${esc(msg('coverLabel', { name: tr(e.n) }))}">${tr("Cover")}</button>` : '',
   });
@@ -4225,14 +4230,14 @@ function screenAnalytics() {
   const lead = `<div class="lead">
     ${trow(T('analytics'), stepper('Sep 2026', { last: true }))}
     <div class="chead" style="margin-top:4px">${seg(['Week', 'Month', 'Year'], UI.range, { label: 'Period' })}</div>
-    ${hero(expense)}
+    ${hero(expense, 'EUR', { approx: recApprox(records.filter((x) => x.amountMinor < 0)) })}
     <div class="cap">${msg('analyticsCaption', {status:esc(tr(scope.status)),dates:esc(scope.caption)})}</div>
     ${analysisComparisonCard()}
     ${categoryBreakdown(cats, expense, scope, 'analytics', true)}
   </div>`;
   const insights = anInsightsSection(); /* LANE:analytics: the lead fact card and the fact rows route to their insight pages */
   const reports = sec({ title: 'Reports', chev: false, body: `<div class="rows">
-      ${row({ lead: `<div class="g">${sf('chart.bar')}</div>`, t: tr("Cash flow"), s: `${esc(scope.caption)} · ${msg('differenceValue', {amount:fmt((actualSum(records,1)-actualSum(records,-1))/100,'EUR',{sign:true})})}`, route: 'analytics-flow' })}
+      ${row({ lead: `<div class="g">${sf('chart.bar')}</div>`, t: tr("Cash flow"), s: `${esc(scope.caption)} · ${msg('differenceValue', {amount:(recApprox(records) ? '≈ ' : '') + fmt((actualSum(records,1)-actualSum(records,-1))/100,'EUR',{sign:true})})}`, route: 'analytics-flow' })}
       ${row({ lead: `<div class="g">${sf('chart.pie')}</div>`, t: tr("Categories"), s: `${esc(scope.caption)} · ${cats.length ? msg('categoryLeads', {category:esc(categoryName(cats[0][0])),amount:fmt(cats[0][1])}) : tr('No recorded expense in this scope.')}`, route: 'analytics-categories' })}
       ${row({ lead: `<div class="g">${sf('arrow.up.arrow.down')}</div>`, t: tr("Compare periods"), s: tr("Two covered September weeks · equal duration"), route: 'analysis-comparison' })}
       ${row({ lead: `<div class="g">${sf('doc.text')}</div>`, t: tr("September story"), s: msg('anStoryRow', { date: anToday() }), route: 'story-page' })}
@@ -4599,8 +4604,8 @@ const MESSAGES = {
   "goalRing": ["{share} of the goal", "{share} цели"],
   "monthPlannedCap": ["Planned · {count}", "Запланировано · {count}"],
   "monthRecordedCap": ["Recorded · {count} through {date}", "Учтено · {count} по {date}"],
-  "convertedLabel": ["Approximately {amount}, converted from {original}", "Приблизительно {amount}, пересчитано из {original}"],
-  "rateLine": ["1 € = {rate} · {date}", "1 € = {rate} · {date}"],
+  "convertedLabel": ["{original}, approximately {amount}", "{original}, приблизительно {amount}"],
+  "rateLine": ["1 {from} = {rate} {to} · {date}", "1 {from} = {rate} {to} · {date}"],
   "ruleOffer": ["Apply {category} to {payee}?", "Применить «{category}» к «{payee}»?"],
   "ruleBody": ["{count} with another category. A payee rule sets {category} for new records of this payee. History changes only after Apply in the batch preview.", "{count} с другой категорией. Правило получателя задаёт «{category}» для новых операций этого получателя. История меняется только после «Применить» в предпросмотре."],
   "ruleBodyNone": ["No earlier record of this payee has another category. A payee rule sets {category} for new records of this payee.", "У более ранних операций этого получателя другая категория отсутствует. Правило получателя задаёт «{category}» для новых операций."],
@@ -4657,6 +4662,10 @@ const MESSAGES = {
   "planningSummary": [
     "You spent <span class=\"v\">{spent}</span> of your <span class=\"v\">{limit}</span> limit through {date}, with <span class=\"v\">{days}</span> left.",
     "Вы потратили <span class=\"v\">{spent}</span> из лимита <span class=\"v\">{limit}</span> по {date}. Осталось <span class=\"v\">{days}</span>."
+  ],
+  "planningSummaryEstimate": [
+    "You spent an estimated <span class=\"v\">{spent}</span> of your <span class=\"v\">{limit}</span> limit through {date}, with <span class=\"v\">{days}</span> left.",
+    "Вы потратили примерно <span class=\"v\">{spent}</span> из лимита <span class=\"v\">{limit}</span> по {date}. Осталось <span class=\"v\">{days}</span>."
   ],
   "paceAhead": [
     "{value} ahead of the even pace",
@@ -4914,6 +4923,10 @@ const MESSAGES = {
     "You earned <span class=\"v\">{income}</span> and spent <span class=\"v\">{expense}</span>. {detail}",
     "Вы получили <span class=\"v\">{income}</span> и потратили <span class=\"v\">{expense}</span>. {detail}"
   ],
+  "overviewIncomeExpenseEstimate": [
+    "You earned <span class=\"v\">{income}</span> and spent an estimated <span class=\"v\">{expense}</span>. {detail}",
+    "Вы получили <span class=\"v\">{income}</span> и потратили примерно <span class=\"v\">{expense}</span>. {detail}"
+  ],
   "overviewLargest": [
     "The largest share went to {category} <span class=\"v\">{amount}</span>.",
     "Больше всего — <span class=\"nb\">{category}:</span> <span class=\"v\">{amount}</span>."
@@ -5018,23 +5031,29 @@ const cssq = (v) => String(v).replace(/["\\]/g, (c) => "\\" + c);
 const recordType = (r) => recTypeOf(r); /* LANE:records */
 const payeeOf = (r) => r.payee || r.title;
 const isReadOnly = () => !stCanWrite(); /* one source: the Read-only detail option or a Viewer role (settings lane stCanWrite) */
-function recordHero(r) {
-  const v = r.amountMinor / 100, income = recIsIncome(r), orig = parseMoneyText(r.originalAmount); /* LANE:records */
-  let h = hero(v, 'EUR', { sign: v > 0 });
+function recordHero(r) { /* a converted record leads with its original amount, as its row does; the Conversion group holds the reporting amount (DESIGN.md sections 4 and 6) */
+  const v = r.amountMinor / 100, income = recIsIncome(r), orig = !hiddenAmounts && parseMoneyText(r.originalAmount); /* LANE:records */
+  if (hiddenAmounts) return cpHiddenHero((parseMoneyText(r.originalAmount) || {}).cur || 'EUR'); /* hidden mode: the masked hero, no value and no sign */
+  const sign = v < 0 ? -1 : 1;
+  let h = orig ? hero(sign * orig.minor / 10 ** orig.dec, orig.cur, { sign: v > 0, dg: orig.dec }) : hero(v, 'EUR', { sign: v > 0 });
   if (income) h = h.replace('class="hero"', 'class="hero pos"');
-  if (orig && !hiddenAmounts) h = h.replace(/aria-label="[^"]*"/, `aria-label="${esc(msg('convertedLabel', { amount: fmt(v, 'EUR', { sign: income }), original: originalMoney(r.originalAmount) }))}"`).replace('>', '><span class="approx" aria-hidden="true">≈</span>');
+  if (orig) h = h.replace(/aria-label="[^"]*"/, `aria-label="${esc(msg('convertedLabel', { original: recFmt(sign * orig.minor, orig.cur, { sign: v > 0 }), amount: fmt(v, 'EUR', { sign: v > 0 }) }))}"`);
   return h;
 }
 function recordHead(r) {
   if (r.kind === 'transfer') return recXferHead(r); /* LANE:records */
-  const orig = r.originalAmount && !hiddenAmounts ? `${esc(originalMoney(r.originalAmount))} · ` : '';
   const identity = `<div class="rid">${categoryLeadMark(r.category)}<div class="rid-t"><span class="rid-n">${esc(payeeOf(r))}</span><span class="rid-c">${esc(categoryName(r.category))}</span></div></div>`;
-  return `${identity}${recordHero(r)}<p class="cap">${orig}${esc(recordDate(r.date))} · ${esc(r.account)}</p>${recHeadNote(r)}${isReadOnly() ? `<p class="cap">${tr('Read-only space')} · ${tr('Fields open for viewing. Ask the owner for edit access.')}</p>` : ''}`;
+  return `${identity}${recordHero(r)}<p class="cap">${esc(recordDate(r.date))} · ${esc(r.account)}</p>${recHeadNote(r)}${isReadOnly() ? `<p class="cap">${tr('Read-only space')} · ${tr('Fields open for viewing. Ask the owner for edit access.')}</p>` : ''}`;
 }
 function cell(label, value, o = {}) {
   const v = `<span class="v${o.ph ? ' ph' : ''}">${value}</span>`;
   if (isReadOnly() || o.locked || !o.action) return `<div class="cell"><span class="k">${esc(tr(label))}</span>${v}</div>`;
   return `<button type="button" class="cell" data-action="${esc(o.action)}"><span class="k">${esc(tr(label))}</span>${v}<span class="chev">${sf('chevron.forward')}</span></button>`;
+}
+/* the accepted rate of the record in the stored direction and precision of the fixture (1 GEL = 0.35 EUR), not a rate derived from the two amounts */
+function recRateLine(r, orig) {
+  const fx = r.rate && r.rate.value ? r.rate : { from: orig.cur, to: 'EUR', value: (REC_FX[orig.cur] || {}).rate };
+  return msg('rateLine', { from: fx.from || orig.cur, to: fx.to || 'EUR', rate: Number(fx.value).toLocaleString(appLocale(), { maximumFractionDigits: 4 }), date: recordDate(r.date) });
 }
 function recordBody(r, o = {}) {
   if (r.kind === 'transfer') return recXferBody(r, o); /* LANE:records */
@@ -5056,9 +5075,8 @@ function recordBody(r, o = {}) {
     ${cell('Date', esc(recordDate(r.date)), { locked: true })}
   </div>`;
   const conversion = orig ? `<p class="sh2">${tr('Conversion')}</p><div class="grp" aria-label="${esc(tr('Conversion'))}">
-    ${cell('Original amount', m(orig.value, orig.cur), { locked: true })}
-    ${cell('Rate', esc(msg('rateLine', { rate: `${(orig.value / Math.abs(r.amountMinor / 100)).toLocaleString(appLocale(), { maximumFractionDigits: 3 })} ${SYM[orig.cur]}`, date: recordDate(r.date) })), { locked: true })}
-    ${cell('Reporting amount', `≈ ${m(r.amountMinor / 100)}`, { locked: true })}
+    ${cell('Rate', esc(recRateLine(r, orig)), { locked: true })}
+    ${cell('Reporting amount', `${hiddenAmounts ? '' : '≈ '}${m(r.amountMinor / 100)}`, { locked: true })}
   </div>` : '';
   const actions = ro ? '' : `<div class="grp">
     <button type="button" class="cell action" data-action="record-duplicate">${tr('Duplicate')}</button>
@@ -5672,7 +5690,7 @@ function closeSheet(discard = false) {
 function budgetScopeDetail() {
   const rows = (records) => records.map((record) => row({
     lead: glyph(record.category), t: esc(record.title), s: `${esc(recordDate(record.date))} · ${categoryName(record.category)} · ${esc(record.account)}`,
-    amt: m(-record.amountMinor / 100), route: 'record:' + record.id,
+    ...recRowAmounts(record, -record.amountMinor), route: 'record:' + record.id,
   })).join('');
   const budgetCategories = new Set(D.envelopes.map((envelope) => envelope.c));
   const excludedCategories = D.cats.filter(([id]) => !budgetCategories.has(id));
@@ -6111,9 +6129,10 @@ function ovWeekTile(mode = 'normal') {
   if (before.every(Boolean)) {
     const diff = spent - before.reduce((s, t) => s + t.expMinor, 0);
     const [key, icon] = diff < 0 ? ['ovWeekLess', 'arrow.down.circle'] : diff > 0 ? ['ovWeekMore', 'arrow.up.circle'] : ['ovWeekSame', 'equal.circle'];
-    foot = `<p class="tile-foot">${sf(icon)}${msg(key, { amount: fmt(Math.abs(diff) / 100) })}</p>`;
+    foot = `<p class="tile-foot">${sf(icon)}${msg(key, { amount: (recApprox(D.monthActual.filter((x) => x.date >= days[0].iso && x.date <= TODAY_ISO && x.amountMinor < 0)) ? '≈ ' : '') + fmt(Math.abs(diff) / 100) })}</p>`; /* the change of a week that holds a converted record: ≈ */
   }
-  return ovTile({ ...OV_META.week, scope: tr('Spent this week'), figure: hero(spent / 100), chart: ovColumns(days, label) + foot });
+  const weekRecs = D.monthActual.filter((x) => x.date >= days[0].iso && x.date <= TODAY_ISO && x.amountMinor < 0); /* a total with a converted record shows ≈ (DESIGN.md section 6) */
+  return ovTile({ ...OV_META.week, scope: tr('Spent this week'), figure: hero(spent / 100, 'EUR', { approx: recApprox(weekRecs) }), chart: ovColumns(days, label) + foot });
 }
 /* the net worth change of each month from the month-end snapshots; the current month runs to today */
 function ovGrowthMonths() {
@@ -6124,8 +6143,8 @@ function ovGrowthTile() {
   const months = ovGrowthMonths();
   const label = msg('ovGrowthLabel', { months: months.map((x) => `${new Date(x.iso + 'T00:00:00Z').toLocaleDateString(appLocale(), { month: 'long', timeZone: 'UTC' })} ${x.v === null ? tr('Incomplete') : fmt(x.v, 'EUR', { sign: true })}`).join('; ') });
   /* the change holds two bases (DESIGN.md §5: keep calculation bases distinct): the recorded cash flow and the valuation change; they show only when they add up to the change */
-  const parts = D.growth !== null && r2(D.diff + D.valuation) === D.growth ? `<p class="tile-foot tile-parts">${msg('ovGrowthParts', { flow: fmt(D.diff, 'EUR', { sign: true }), valuation: fmt(D.valuation, 'EUR', { sign: true }) })}</p>` : '';
-  return ovTile({ ...OV_META.growth, scope: tr('Change this month'), figure: hero(D.growth, 'EUR', { sign: true }), chart: ovColumns(months, label) + parts });
+  const parts = D.growth !== null && r2(D.diff + D.valuation) === D.growth ? `<p class="tile-foot tile-parts">${msg('ovGrowthParts', { flow: (recApprox(D.monthActual) ? '≈ ' : '') + fmt(D.diff, 'EUR', { sign: true }), valuation: fmt(D.valuation, 'EUR', { sign: true }) })}</p>` : '';
+  return ovTile({ ...OV_META.growth, scope: tr('Change this month'), figure: hero(D.growth, 'EUR', { sign: true, approx: recApprox(D.monthActual) }), chart: ovColumns(months, label) + parts }); /* the change holds the converted record of the month: ≈ (DESIGN.md section 6) */
 }
 /* the asset mix: the three largest parts and Other, as a neutral strip with its rows as the legend. A negative part (an overdraft) or parts that do not make up the total show the reason instead of shares (DESIGN.md §5 share strip). */
 function ovAssetsTile() {
@@ -6195,7 +6214,8 @@ function ovSpendingTile() {
   const legend = ids.slice(1).map((id, i) => `<li><i class="tile-dot" style="${id === 'other' ? '--cc:var(--neutral)' : cc(id)}"></i><span>${esc(id === 'other' ? tr('Other') : categoryName(id))}</span><b>${segPct ? pctText(segPct[i + 1]) : ''}</b></li>`).join('');
   const ring = `<div class="tile-donut-w"><svg class="tile-donut" viewBox="0 0 84 84" role="img" aria-label="${esc(label)}">${arcs}</svg><span class="tile-donut-ic" style="${cc(topId)}" aria-hidden="true">${lc((CAT[topId] || CAT.uncat)[1], { size: 22 })}</span></div>`;
   /* the legend repeats what the ring label says, so assistive technology reads the label once */
-  return tile({ figure: `${hero(topV)}<p class="tile-foot tile-top"><i class="tile-dot" style="${cc(topId)}"></i>${esc(categoryName(topId))} · ${share(0, topV)}</p>`, chart: ring + (legend ? `<ul class="tile-legend tile-cats" aria-hidden="true">${legend}</ul>` : '') });
+  const topRecs = D.monthActual.filter((x) => x.date >= ovWeekDays()[0].iso && x.date <= TODAY_ISO && x.category === topId && x.amountMinor < 0);
+  return tile({ figure: `${hero(topV, 'EUR', { approx: recApprox(topRecs) })}<p class="tile-foot tile-top"><i class="tile-dot" style="${cc(topId)}"></i>${esc(categoryName(topId))} · ${share(0, topV)}</p>`, chart: ring + (legend ? `<ul class="tile-legend tile-cats" aria-hidden="true">${legend}</ul>` : '') });
 }
 /* Hidden mode keeps the tracks and hides the marks (DESIGN.md §5): the column tracks and the ring tracks stay, and no figure, share, direction, or category name shows. The share strip and the line have no track, so they say only that amounts are hidden. */
 function ovHiddenTile(id) {
@@ -6258,6 +6278,7 @@ Object.assign(RU_COPY, {
 Object.assign(MESSAGES, {
   /* the over form of the Planning · Budget sentence: three amounts and one chip, so the days clause gives way to the envelope sentence (card catalog, one envelope over) */
   plSpentThrough: ['You spent {spent} of your {limit} limit through {date}.', 'Вы потратили {spent} из лимита {limit} по {date}.'],
+  plSpentThroughEstimate: ['You spent an estimated {spent} of your {limit} limit through {date}.', 'Вы потратили примерно {spent} из лимита {limit} по {date}.'],
   plEnvelopeOver: ['{chip} is {over} over.', 'Перерасход — {chip}{colon} {over}.'],
   plEnvelopeOverRow: ['{symbol}Over · limit {limit}', '{symbol}Перерасход · лимит {limit}'],
   plEnvelopeAheadRow: ['{symbol}Ahead · {spent} of {limit}', '{symbol}Опережение · {spent} из {limit}'],
@@ -6300,8 +6321,10 @@ const plMostOverEnvelope = () => D.envelopes.filter((e) => e.spent > e.limit).so
 /* the budget caption: Remaining · Expense limit (with the scope route); hidden mode and the figures row below it share the same two parts */
 function plBudgetCaption(b, o = {}) {
   const info = `<button type="button" class="info" data-action="budget-scope" aria-label="${esc(tr('Budget scope'))}" aria-haspopup="dialog">${sf('info.circle')}</button>`;
-  return capLine([{ b: 'Remaining' }, { html: `<span class="nw">${esc(tr('Expense limit'))} ${info}</span>` }]);
+  return capLine([{ b: 'Remaining' }, { html: `<span class="nw">${esc(tr('Expense limit'))} ${info}</span>` }, !o.hidden && plEstimate() ? { b: 'Estimate' } : '']);
 }
+/* the budget spent holds a converted record: the estimate state of the summary card (DESIGN.md section 4) */
+const plEstimate = () => recApprox(D.budgetRecords || []);
 /* the budget figures: the even-pace amount once, and the Ahead status unit (symbol and word with the amount) as its own labelled figure; the shared .figs grammar under one caption; hidden mode has no figures row. Over the limit, the pace chart readout states the overshoot (DESIGN.md section 5), so no Status figure repeats it. */
 function plBudgetFigs(b) {
   const status = b.spent > b.limit ? null : b.ahead > 0 ? ['warn', PL_AHEAD, b.ahead] : null;
@@ -6311,8 +6334,8 @@ function plBudgetFigs(b) {
 /* the budget sentence: spent, limit, and the days left; with an over envelope the second sentence names it with one chip and its over amount, and the days clause gives way (three amounts, one chip) */
 function plBudgetSentence(b, worst) {
   const date = fixtureDate(TODAY.label, 'long');
-  if (!worst) return msg('planningSummary', { spent: fmt(b.spent), limit: fmt(b.limit), date, days: countText(TODAY.daysLeft, 'day', 'days', 'день', 'дня', 'дней') });
-  return `${msg('plSpentThrough', { spent: vs(fmt(b.spent)), limit: vs(fmt(b.limit)), date })} ${msg('plEnvelopeOver', { chip: echip(worst.c), colon: pn(':'), over: vs(fmt(worst.spent - worst.limit)) })}`;
+  if (!worst) return msg(plEstimate() ? 'planningSummaryEstimate' : 'planningSummary', { spent: fmt(b.spent), limit: fmt(b.limit), date, days: countText(TODAY.daysLeft, 'day', 'days', 'день', 'дня', 'дней') });
+  return `${msg(plEstimate() ? 'plSpentThroughEstimate' : 'plSpentThrough', { spent: vs(fmt(b.spent)), limit: vs(fmt(b.limit)), date })} ${msg('plEnvelopeOver', { chip: echip(worst.c), colon: pn(':'), over: vs(fmt(worst.spent - worst.limit)) })}`;
 }
 /* the chart legend: the limit rule and the even-pace line by name; the amounts stay where they are stated once (the sentence, the caption) */
 const plPaceLegend = (b, o = {}) => `<span class="legend"><i class="sw lim" aria-hidden="true"></i>${tr('Limit')}${o.hidden || b.spent > b.limit ? '' : ` · <i class="sw pace" aria-hidden="true"></i>${tr('Even pace')}`}</span>`;
@@ -6356,8 +6379,7 @@ function cpRecordRow(r, secondary) {
   const special = recSpecialRow(r, secondary); if (special) return special; /* LANE:records */
   return row({
     lead: glyph(r.category), t: esc(payeeOf(r)), s: hiddenAmounts ? tr('Amounts are hidden') : secondary,
-    amt: hiddenAmounts ? undefined : m(r.amountMinor / 100, 'EUR', { sign: r.amountMinor > 0 }), amtCls: !hiddenAmounts && r.amountMinor > 0 ? 'pos' : '',
-    amt2: hiddenAmounts ? '' : esc(originalMoney(r.originalAmount)), route: 'record:' + r.id,
+    ...(hiddenAmounts ? { amt: undefined } : recRowAmounts(r, r.amountMinor, { sign: r.amountMinor > 0 })), amtCls: !hiddenAmounts && r.amountMinor > 0 ? 'pos' : '', route: 'record:' + r.id,
   });
 }
 const cpRecordCount = (n) => countText(n, 'record', 'records', 'операция', 'операции', 'операций');
@@ -6431,14 +6453,14 @@ PAGES['category'] = {
     const env = origin === 'overview' ? D.envelopes.find((e) => e.c === id) : null; /* the envelope is a monthly limit, so it applies to the month scope only */
     let tail = '';
     if (!hiddenAmounts) {
-      if (env) tail = env.spent > env.limit ? { su: ['neg', 'Over', fmt(r2(env.spent - env.limit))] } : { v: msg('cpLeftOf', { left: fmt(r2(env.limit - env.spent)), limit: fmt(env.limit) }) };
+      if (env) tail = env.spent > env.limit ? { su: ['neg', 'Over', fmt(r2(env.spent - env.limit))] } : { v: msg('cpLeftOf', { left: (recApprox(records) ? '≈ ' : '') + fmt(r2(env.limit - env.spent)), limit: fmt(env.limit) }) };
       else tail = { v: msg('cpShare', { value: percentText(localizedPercent(expense > 0 ? spent / expense * 100 : 0)) }) };
     }
     const cap = capLine([{ b: 'Spent' }, { v: scope.caption }, tail]);
     const largest = records.reduce((best, r) => (best && best.amountMinor <= r.amountMinor ? best : r), null);
     const sentence = hiddenAmounts ? cpHiddenSentence(categoryName(id))
-      : largest ? summarySentence(msg('cpLargest', { payee: esc(payeeOf(largest)), amount: fmt(-largest.amountMinor / 100), date: cpShortDate(isoLabel(largest.date)) }), `category-records:${origin}:${id}`) : '';
-    const lead = `<div class="lead cp-lead">${cpTitleMark(id)}${hiddenAmounts ? cpHiddenHero() : hero(spent)}${cap}${sentence}</div>`;
+      : largest ? summarySentence(msg('cpLargest', { payee: esc(payeeOf(largest)), amount: (recApprox([largest]) ? '≈ ' : '') + fmt(-largest.amountMinor / 100), date: cpShortDate(isoLabel(largest.date)) }), `category-records:${origin}:${id}`) : '';
+    const lead = `<div class="lead cp-lead">${cpTitleMark(id)}${hiddenAmounts ? cpHiddenHero() : hero(spent, 'EUR', { approx: recApprox(records) })}${cap}${sentence}</div>`;
     const list = cpRecordsSection('Records', records, (r) => `${esc(recordDate(r.date))} · ${esc(r.account)}`);
     return `${lead}<div class="page">${list}${recCategorySubs(id)}</div>`; /* LANE:records: the subcategories of the category */
   },
@@ -6485,7 +6507,7 @@ Object.assign(MESSAGES, {
 /* synthetic trip fixture: a shared trip before its start; every amount derives from the linked ledger records */
 const TP = {
   key: 'Tbilisi trip', name: ['Tbilisi trip', 'Поездка в Тбилиси'], icon: 'luggage',
-  dates: ['3–9 Oct', '3–9 окт'], days: 7, daysToStart: 9, /* today is 24 Sep; the trip starts 3 Oct */
+  dates: ['3–9 Oct', '3–9 окт.'], days: 7, daysToStart: 9, /* today is 24 Sep; the trip starts 3 Oct */
   planned: '900.00',
   plan: [['travel', '480.00'], ['eating', '220.00'], ['transport', '90.00'], ['groceries', '70.00'], ['health', '40.00']],
   anna: { kind: 'person', name: ['Anna', 'Анна'], initials: 'A' },
@@ -6789,7 +6811,7 @@ const anHiddenHero = () => `<div class="hero" aria-label="${esc(tr('Amounts are 
 const anCatTotal = (id) => actualSum(D.monthActual.filter((x) => x.category === id), -1) / 100;
 /* one resolving action as a capsule with an SF Symbol (actCapsule routes a dotless name to Lucide) */
 const anAct = (label, action, icon) => `<button type="button" class="act" data-action="${esc(action)}">${icon ? sf(icon) : ''}${esc(tr(L2(label)))}</button>`;
-const anRecordRow = (r, o = {}) => row({ lead: glyph(r.category), t: esc(r.title), s: o.category ? `${esc(categoryName(r.category))} · ${esc(recordDate(r.date))}` : `${esc(recordDate(r.date))} · ${esc(r.account)}`, amt: m(r.amountMinor / 100, 'EUR', { sign: r.amountMinor > 0 }), amtCls: r.amountMinor > 0 ? 'pos' : '', route: 'record:' + r.id });
+const anRecordRow = (r, o = {}) => row({ lead: glyph(r.category), t: esc(r.title), s: o.category ? `${esc(categoryName(r.category))} · ${esc(recordDate(r.date))}` : `${esc(recordDate(r.date))} · ${esc(r.account)}`, ...recRowAmounts(r, r.amountMinor, { sign: r.amountMinor > 0 }), amtCls: r.amountMinor > 0 ? 'pos' : '', route: 'record:' + r.id });
 
 /* ===== 1. Insight detail: the title row, the fact hero, the basis caption, one sentence with one chip, one correcting action, the source rows ===== */
 function anInsight(key) {
@@ -7270,7 +7292,7 @@ const stData = () => ({ accounts: [], cats: [], catMod: {}, tags: [], tpls: [] }
 const ST = {
   space: 'personal',
   spaces: [
-    { id: 'personal', name: null, shared: false, members: [{ id: 'you', role: 'Owner' }], invites: [], ...stData(), tags: TAG_OPTIONS.map((n) => ({ id: 'tag-' + n, name: n, archived: false })), tpls: [{ id: 't1', name: 'Coffee', cat: 'eating', amount: 3.6 }, { id: 't2', name: 'Metro', cat: 'transport', amount: 1.5 }, { id: 't3', name: 'Rent', cat: 'housing', amount: 750 }] },
+    { id: 'personal', name: null, shared: false, members: [{ id: 'you', role: 'Owner' }], invites: [], ...stData(), tags: TAG_OPTIONS.map((n) => ({ id: 'tag-' + n, name: n, archived: false })), tpls: [{ id: 't1', name: 'Coffee', cat: 'eating', amount: 3.6 }, { id: 't2', name: 'Metro', cat: 'transport', amount: 1.5 }, { id: 't3', name: 'Rent', cat: 'housing', amount: 702 } /* the planned Rent (taste audit 2026-10-12, MI-4) */] },
     { id: 'home', name: 'Home', shared: true, members: [{ id: 'you', role: 'Owner' }, { id: 'anna', name: 'Anna', role: 'Editor' }, { id: 'lev', name: 'Lev', role: 'Viewer' }], invites: [{ id: 'inv-1', n: 1, role: 'Viewer', expires: '2026-10-01' }], ...stData() },
   ],
   nextInvite: 2, nextEnt: 1, ent: null,
@@ -7477,7 +7499,7 @@ function stNotificationsPage() { /* DESIGN.md §13 Permission denied: the prefer
 const stNotifLeadPage = () => stGroup('', ST_NOTIF_LEAD.map(([k, v]) => stCell(v, { check: ST.notifLead === k, action: 'st-notif-lead:' + k })), { role: 'radiogroup', label: tr('Lead time') });
 const stNotifTimePage = () => stGroup('', ST_NOTIF_TIME.map((v) => stCell(v, { raw: true, check: ST.notifTime === v, action: 'st-notif-time:' + v })), { role: 'radiogroup', label: tr('Time of day') });
 /* The offline queue is device-wide; each change names its space, and a space lists only its own (DESIGN.md §4). */
-const ST_QUEUE = [{ id: 'supermarket', title: 'Supermarket', note: 'Category changed', space: 'personal' }, { id: 'coffee', title: 'Coffee', note: 'Record added', space: 'personal' }];
+const ST_QUEUE = [{ id: 'supermarket', title: 'Vela', note: 'Category changed', space: 'personal' }, { id: 'coffee', title: 'Little Nook', note: 'Record added', space: 'personal' }];
 function stQueueRows() { /* titles hide with amounts; other spaces appear only as a count */
   const own = ST_QUEUE.filter((q) => q.space === ST.space), other = ST_QUEUE.length - own.length;
   return [...own.map((q) => stCell(hiddenAmounts ? '••••' : esc(q.title), { raw: true, sub: esc(`${tr(q.note)} · ${stName(stSpace(q.space))}`), action: hiddenAmounts ? undefined : 'open-record:' + q.id })),
@@ -8536,6 +8558,15 @@ function recOriginalMoney(value) {
   const p = recParseOriginal(value); if (!p) return value || '';
   return S.lang !== 'ru' && /^[₾€$]/.test(value) ? value : recFmt(Math.round(p.value * 10 ** p.dec), p.cur);
 }
+/* A converted record (DESIGN.md sections 4 and 6): the original amount is primary and carries the sign of the record; the converted reporting amount goes to the secondary line with the approximate sign. Hidden mode keeps the masked reporting amount only. */
+function recRowAmounts(r, eurMinor, o = {}) {
+  const p = !hiddenAmounts && r && recParseOriginal(r.originalAmount);
+  if (!p) return { amt: m(eurMinor / 100, 'EUR', o), amt2: '' };
+  return { amt: `<span class="tab">${esc(recFmt((eurMinor < 0 ? -1 : 1) * p.minor, p.cur, o))}</span>`, amt2: `≈ ${m(eurMinor / 100, 'EUR', o)}` };
+}
+/* A total that includes a converted record shows the approximate sign (DESIGN.md section 6); hidden mode shows none */
+const recApprox = (records) => !hiddenAmounts && records.some((r) => r && r.originalAmount);
+const approxM = (v, records, o) => `${recApprox(records) ? '≈ ' : ''}${m(v, 'EUR', o)}`;
 function recMatchOriginal(record, cur, minor) { const p = recParseOriginal(record.originalAmount); return !!p && p.cur === cur && p.minor === minor; }
 function recCurrencyOf(record) { return recParseOriginal(record.originalAmount)?.cur || 'EUR'; }
 function recTypeOf(r) { if (depIs(r)) return depType(r.kind); return r.kind === 'transfer' ? 'Transfer' : r.kind === 'refund' ? 'Refund' : r.amountMinor > 0 ? 'Income' : 'Expense'; }
@@ -9157,14 +9188,14 @@ function recDraftBlock() {
   return `<div class="gh rec-dh"><b>${esc(msg('recDraftsHead', { n }))}</b></div><div class="rows">${rows}</div>`;
 }
 function recRows(records, date) {
-  const rows = records.map((x) => { const refund = x.kind === 'refund', g = x.groupId && recGroupOf(x.id); return recRowWrap(row({ lead: recLead(x), t: esc(x.title), s: `${refund ? esc(tr('Refund')) + ' · ' : ''}${esc(recCatName(x))} · ${esc(x.account)}${recBadgeOf(x)}`, extra: (x.excluded ? `<div class="s">${esc(tr('Left out of reports'))}</div>` : '') + (g ? `<div class="s">${esc(msg('recFeeOf', { title: recXferTitle(g) }))}</div>` : ''), amt: m(x.amountMinor / 100, 'EUR', { sign: x.category === 'income' || refund }), amtCls: x.category === 'income' && !refund ? 'pos' : '', amt2: esc(recOriginalMoney(x.originalAmount)), route: 'record:' + x.id }), x.id); }).join('');
+  const rows = records.map((x) => { const refund = x.kind === 'refund', g = x.groupId && recGroupOf(x.id); return recRowWrap(row({ lead: recLead(x), t: esc(x.title), s: `${refund ? esc(tr('Refund')) + ' · ' : ''}${esc(recCatName(x))} · ${esc(x.account)}${recBadgeOf(x)}`, extra: (x.excluded ? `<div class="s">${esc(tr('Left out of reports'))}</div>` : '') + (g ? `<div class="s">${esc(msg('recFeeOf', { title: recXferTitle(g) }))}</div>` : ''), ...recRowAmounts(x, x.amountMinor, { sign: x.category === 'income' || refund }), amtCls: x.category === 'income' && !refund ? 'pos' : '', route: 'record:' + x.id }), x.id); }).join('');
   return rows + (date ? recXferRowsOn(date) : '');
 }
 const recCatOf = (x) => x.catId ? stCatRows(stSpace(x.space || 'personal')).find((c) => c.id === x.catId) : null; /* S6: a typed category is found by its id, so a rename and a colour follow */
 const recCatName = (x) => { const c = recCatOf(x); return c ? c.name : x.catName || categoryName(x.category); };
 const recLead = (x) => { const c = recCatOf(x), sym = c ? c.sym : x.catSym; return sym && (c || x.category === 'uncat' || !CAT[x.category]) ? recTypedGlyph(c || { sym }) : glyph(x.category); };
 function recOutRows(list) {
-  return list.map((x) => x.kind === 'transfer' ? recXferRow(x.group, { future: x.date > REC_TODAY }) : recRowWrap(row({ lead: recLead(x), t: esc(x.title), s: `${esc(recordDate(x.date))} · ${esc(recCatName(x))} · ${esc(x.account)}${recBadgeOf(x)}`, extra: x.date > REC_TODAY ? `<div class="s">${sf('calendar.badge.clock')} ${esc(tr('Dated after today'))}</div>` : '', amt: m(actualMinor(x.amount) / 100, 'EUR', { sign: x.category === 'income' }), amtCls: x.category === 'income' ? 'pos' : '', amt2: esc(recOriginalMoney(x.originalAmount)), route: 'record:' + x.id }), x.id)).join('');
+  return list.map((x) => x.kind === 'transfer' ? recXferRow(x.group, { future: x.date > REC_TODAY }) : recRowWrap(row({ lead: recLead(x), t: esc(x.title), s: `${esc(recordDate(x.date))} · ${esc(recCatName(x))} · ${esc(x.account)}${recBadgeOf(x)}`, extra: x.date > REC_TODAY ? `<div class="s">${sf('calendar.badge.clock')} ${esc(tr('Dated after today'))}</div>` : '', ...recRowAmounts(x, actualMinor(x.amount), { sign: x.category === 'income' }), amtCls: x.category === 'income' ? 'pos' : '', route: 'record:' + x.id }), x.id)).join('');
 }
 function recOutsideGroups(groups) { /* records outside the month: after today before the day groups, earlier than September after them */
   const out = [...recMonthRecords(), ...recXferViews().filter((x) => x.date > REC_TODAY || x.date < REC_OPEN_DATE)], future = out.filter((x) => x.date > REC_TODAY).sort((a, b) => a.date.localeCompare(b.date)), earlier = out.filter((x) => x.date < REC_OPEN_DATE).sort((a, b) => b.date.localeCompare(a.date));
@@ -9957,7 +9988,7 @@ function recSpecialRow(r, secondary) { /* hook of cpRecordRow: a transfer leg, a
   if (r.kind === 'adjustment') return recAdjRow(r.adj); /* S5: an adjustment row */
   if (r.kind === 'transfer') return recXferRow(r.group, { leg: r.leg });
   if (r.kind !== 'refund') return null;
-  return row({ lead: glyph(r.category), t: esc(payeeOf(r)), s: hiddenAmounts ? tr('Amounts are hidden') : `${esc(tr('Refund'))} · ${secondary}`, amt: hiddenAmounts ? undefined : m(r.amountMinor / 100, 'EUR', { sign: true }), amt2: hiddenAmounts ? '' : esc(originalMoney(r.originalAmount)), route: 'record:' + r.id });
+  return row({ lead: glyph(r.category), t: esc(payeeOf(r)), s: hiddenAmounts ? tr('Amounts are hidden') : `${esc(tr('Refund'))} · ${secondary}`, ...(hiddenAmounts ? { amt: undefined } : recRowAmounts(r, r.amountMinor, { sign: true })), route: 'record:' + r.id });
 }
 
 /* ----- trash: a transfer and its fee move together ----- */
@@ -10024,7 +10055,7 @@ Object.entries({
   'Enter a rate or the received amount': 'Введите курс или полученную сумму', 'Enter a fee above zero.': 'Введите комиссию больше нуля.', 'Rounding difference': 'Разница из-за округления', 'Entered amounts': 'Введённые суммы',
   'A fee was counted as an expense': 'Комиссия учтена как расход', 'Legs': 'Стороны перевода', 'Later rate changes do not change it.': 'Позднее изменение курса его не меняет.', 'Source': 'Источник', 'Template': 'Шаблон',
   'Move transfer to Trash?': 'Переместить перевод в корзину?', 'The transfer and its fee move together.': 'Перевод и его комиссия перемещаются вместе.',
-  'Estimated': 'Примерно', 'Fixed': 'Точно', 'Amount type': 'Тип суммы', 'Type of plan': 'Тип плана', 'Due date': 'Срок оплаты', 'Repeats': 'Повтор', 'Does not repeat': 'Не повторяется', 'Weekly': 'Каждую неделю', 'Monthly': 'Каждый месяц', 'Every 3 months': 'Раз в 3 месяца', 'Yearly': 'Каждый год', 'Custom interval': 'Свой интервал',
+  'Estimated': 'Оценка', 'Fixed': 'Точно', 'Amount type': 'Тип суммы', 'Type of plan': 'Тип плана', 'Due date': 'Срок оплаты', 'Repeats': 'Повтор', 'Does not repeat': 'Не повторяется', 'Weekly': 'Каждую неделю', 'Monthly': 'Каждый месяц', 'Every 3 months': 'Раз в 3 месяца', 'Yearly': 'Каждый год', 'Custom interval': 'Свой интервал',
   'Every': 'Интервал', 'Unit': 'Единица', 'Days': 'Дни', 'Weeks': 'Недели', 'Months': 'Месяцы', 'On day of the month': 'В какой день месяца', 'A day the month lacks moves to the last day.': 'Если такого дня в месяце нет, платёж переносится на последний день.',
   'Enter a whole number from 1 to 365.': 'Введите целое число от 1 до 365.', 'Enter a day from 1 to 31.': 'Введите день от 1 до 31.',
   'When due': 'В срок оплаты', 'Ask me': 'Спросить меня', 'Only the plan shows.': 'Виден только план.', 'Create a draft': 'Создать черновик', 'A draft appears in Drafts on the due day.': 'В день оплаты появится черновик.', 'Post automatically': 'Проводить автоматически', 'Needs a fixed amount.': 'Нужна точная сумма.',
@@ -11351,7 +11382,7 @@ function recAdjRow(x) {
 }
 function recTypedRecords(sp, ac) { /* the rows of an account in a space without the demo ledger */
   const rows = [
-    ...recSpaceRecords(sp).filter((r) => r.account === ac.name).map((r) => ({ date: r.date, html: row({ key: 'rec-space:' + r.id, lead: recLead(r), t: esc(r.title), s: hiddenAmounts ? tr('Amounts are hidden') : `${esc(recCatName(r))}${r.date > REC_TODAY ? ' · ' + esc(tr('Dated after today')) : ''}`, amt: hiddenAmounts ? undefined : m(actualMinor(r.amount) / 100, 'EUR', { sign: r.kind === 'income' }), amtCls: r.kind === 'income' ? 'pos' : '', amt2: hiddenAmounts ? '' : esc(recOriginalMoney(r.originalAmount)), chev: false }) })),
+    ...recSpaceRecords(sp).filter((r) => r.account === ac.name).map((r) => ({ date: r.date, html: row({ key: 'rec-space:' + r.id, lead: recLead(r), t: esc(r.title), s: hiddenAmounts ? tr('Amounts are hidden') : `${esc(recCatName(r))}${r.date > REC_TODAY ? ' · ' + esc(tr('Dated after today')) : ''}`, ...(hiddenAmounts ? { amt: undefined } : recRowAmounts(r, actualMinor(r.amount), { sign: r.kind === 'income' })), amtCls: r.kind === 'income' ? 'pos' : '', chev: false }) })),
     ...recSpaceGroups(sp).flatMap((g) => [g.from === ac.name ? { date: g.date, html: recXferRow(g, { leg: 'out' }) } : null, g.to === ac.name ? { date: g.date, html: recXferRow(g, { leg: 'in' }) } : null].filter(Boolean)),
     ...REC.adjustments.filter((x) => x.space === sp.id && x.account === ac.name).map((x) => ({ date: x.date, html: recAdjRow(x) })),
   ].sort((a, b) => b.date.localeCompare(a.date));
@@ -12779,10 +12810,10 @@ function recDocRead(a) { /* a file: { cards, unparsed } or { fail } */
     return { cards: [c] };
   }
   if (f.read === 'statement') {
-    const rows = [['2026-09-20', 'Fuel station', '41.50', 'transport'], ['2026-09-21', 'Bakery', '6.80', 'eating'], ['2026-09-22', 'Bookshop', '23.90', ''], ['2026-09-24', 'Supermarket', '38.20', 'groceries'], ['', 'Gym', '35.00', 'health'], ['2026-09-23', 'City utilities', '54.20', 'housing']];
+    const rows = [['2026-09-20', 'Fuel station', '41.50', 'transport'], ['2026-09-21', 'Bakery', '6.80', 'eating'], ['2026-09-22', 'Bookshop', '23.90', ''], ['2026-09-24', 'Vela', '38.20', 'groceries'], ['', 'Gym', '35.00', 'health'], ['2026-09-23', 'City utilities', '54.20', 'housing']];
     return { cards: rows.map(([date, payee, amount, cat], k) => {
       const pass = msg('recPassageRow', { n: k + 1 }), bad = !date, marks = bad ? [{ field: 'date', reason: tr('The date is not readable. Check it.') }] : cat ? [] : [{ field: 'cat', reason: tr('No category matched.') }];
-      const c = recRxCard(a, recRxItem({ payee: payee === 'Supermarket' ? payee : tr(payee), amount, date: date || REC_TODAY, cat, marks }), { kind: 'document', passage: pass }, { evidence: { kind: 'document', file: f.name, passage: pass }, mustCheck: bad });
+      const c = recRxCard(a, recRxItem({ payee: payee === 'Vela' ? payee : tr(payee), amount, date: date || REC_TODAY, cat, marks }), { kind: 'document', passage: pass }, { evidence: { kind: 'document', file: f.name, passage: pass }, mustCheck: bad });
       return c;
     }) };
   }
@@ -13272,7 +13303,7 @@ const REC_IMP_SIGNS = [['neg', 'Negative is expense'], ['pos', 'Positive is expe
 const REC_IMP_PAGE = 10; /* a commit writes this many rows at a time */
 /* LANE:import: the OFX, QFX, QIF, TSV, XLS and XLSX samples and their readers live in the import lane */
 REC_FILE_SAMPLES.push(
-  { id: 'bank', name: 'Bank-export.csv', bytes: 1126, what: 'Bank export', imp: { text: 'Date,Description,Amount,Currency,Category\n2026-09-24,Corner shop,-10.00,EUR,Groceries\n2026-09-24,Coffee,-3.60,EUR,Eating out\n2026-09-23,Taxi,-5000.00,RUB,Transport\n2026-09-31,Pharmacy,-8.20,EUR,Health', delim: ',', preset: true, map: ['Date', 'Payee', 'Amount', 'Currency', 'Category'], conv: { date: 'YYYY-MM-DD', dec: 'dot', sign: 'neg' } } },
+  { id: 'bank', name: 'Bank-export.csv', bytes: 1126, what: 'Bank export', imp: { text: 'Date,Description,Amount,Currency,Category\n2026-09-24,Corner shop,-10.00,EUR,Groceries\n2026-09-24,Little Nook,-3.60,EUR,Eating out\n2026-09-23,Taxi,-5000.00,RUB,Transport\n2026-09-31,Pharmacy,-8.20,EUR,Health', delim: ',', preset: true, map: ['Date', 'Payee', 'Amount', 'Currency', 'Category'], conv: { date: 'YYYY-MM-DD', dec: 'dot', sign: 'neg' } } },
   { id: 'euro', name: 'Bank-export-eu.csv', bytes: 1540, what: 'Bank export with two amount columns', imp: { text: 'Booking date;Details;Debit;Credit;Label\n23.09.2026;Bakery;4,80;;Eating out\n22.09.2026;Online shop;19,90;;Shopping\n21.09.2026;Gym;35,00;;Health\n20.09.2026;Refund store;;12,00;Shopping', delim: ';', preset: false } },
   { id: 'wrong', name: 'Wrong-format.txt', bytes: 2048, what: 'Text file', imp: { text: 'Packing list\nCharger\nPassport', delim: ',', preset: false } },
   { id: 'empty', name: 'Empty.csv', bytes: 0, what: 'Empty file', imp: { text: '', delim: ',', preset: false } },
@@ -15183,7 +15214,19 @@ function subSeedList() { /* the five fixture subscriptions of the Personal demo 
   });
 }
 function subResetTransient() { SUB.draft = null; SUB.form = null; SUB.fail = ''; SUB.retry = null; }
-function subReset() { SUB.items = { personal: subSeedList() }; SUB.deletedSeeds = []; SUB.seq = 1; SUB.undo = null; subResetTransient(); }
+function subReset() {
+  SUB.items = { personal: reviewScenario === 'sub-lifecycle' ? subLifecycleList() : subSeedList() }; SUB.deletedSeeds = []; SUB.seq = 1; SUB.undo = null; subResetTransient();
+  if (reviewScenario === 'sub-lifecycle') OCC.state['sub-internet:2026-12-02'] = { s: 'skipped' }; /* the skipped charge; the occurrence store resets before this hook */
+}
+/* the review scenario Subscription lifecycle: the five seeds with a pause and an end date, plus a yearly plan and a trial, so the cost views show each case */
+function subLifecycleList() {
+  const list = subSeedList(), find = (name) => list.find((s) => s.name === name), add = (o) => list.push({ ...subClone(find('Cloud storage')), ...o, seed: false });
+  find('Music streaming').pause = { from: '2026-09-20', to: '2026-11-28' };
+  find('Mobile plan').term = { end: '2027-03-31' };
+  add({ id: 'photo-vault', name: 'Photo vault', icon: 'camera', kind: 'cloud', terms: [{ from: '2027-02-10', cur: 'EUR', minor: 3900, interval: SUB_IV('yearly'), anchor: '2027-02-10' }] });
+  add({ id: 'language-course', name: 'Language course', icon: 'languages', kind: 'other', trial: { ends: '2026-10-09', first: '2026-10-10' }, terms: [{ from: '2026-10-10', cur: 'EUR', minor: 899, interval: SUB_IV(), anchor: '2026-10-10' }] });
+  return list;
+}
 P1_RESET.push(subReset);
 P1_RESET_TRANSIENT.push(subResetTransient);
 P1_DIRTY.push(() => subDirty());
@@ -16111,6 +16154,11 @@ function scChart(data) { /* the 12-month plan as a radial plot, by month or by s
   }
   return `<div class="sc-chart">${tabs}<svg class="sc-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>${SC_HATCH}</defs></svg><div class="sc-readout" id="sc-readout" aria-live="polite">${read}</div>${chart}</div>`;
 }
+/* the footer names the cases only when the plan holds all of them (the default fixture holds none; the Subscription lifecycle scenario holds each) */
+function scLifecycleShown(key = subKey()) {
+  const list = subList(key).filter((s) => !s.archived);
+  return list.some((s) => s.trial) && list.some((s) => s.pause) && list.some((s) => s.term || s.cancel || s.endedOn) && Object.entries(OCC.state).some(([k, v]) => k.startsWith('sub-') && v && v.s === 'skipped');
+}
 function scPageBody() {
   const data = scData(), hid = hiddenAmounts, range = S.lang === 'ru' /* Russian needs the genitive month, which only a full date gives */
     ? msg('scRange', { from: scMonth(SC_MONTHS[0], { day: 'numeric', month: 'long', year: 'numeric' }).replace('15', '1'), to: scMonth(SC_MONTHS[11], { day: 'numeric', month: 'long', year: 'numeric' }).replace('15', '30') })
@@ -16126,7 +16174,7 @@ function scPageBody() {
   const cats = [...subs.reduce((map, x) => map.set(x.s.cat, (map.get(x.s.cat) || 0) + x.eur), new Map())].sort((a, b) => b[1] - a[1]);
   const catWhole = wholeShares(cats.map((c) => c[1]), data.total);
   const strip = !hid && cats.length > 1 ? plSec('By category', `<div class="strip" aria-hidden="true">${cats.map(([id, v]) => `<i style="flex:${v};${cc(id)}"></i>`).join('')}</div><div class="grp">${cats.map(([id, v]) => stCell(esc(categoryName(id)), { raw: true, lead: `<span class="ic">${recGlyphFor({ def: true, id })}</span>`, value: `${m(v / 100)} · ${pctPair(percentText(catWhole[cats.findIndex((c) => c[0] === id)]), exactPct(v / data.total))}` })).join('')}</div>`) : '';
-  return `${lead}<div class="page">${charges}${svSections(data) /* LANE:sub-viz */}${plSec('By subscription', `${svPerSeg()}<div class="rows">${rows.join('')}</div>`)}${strip}<p class="help st-foot">${esc(tr('From the terms of each subscription. A trial, a pause, an end date, and a skipped charge are included. Recorded payments do not change this plan.'))}</p></div>`;
+  return `${lead}<div class="page">${charges}${svSections(data) /* LANE:sub-viz */}${plSec('By subscription', `${svPerSeg()}<div class="rows">${rows.join('')}</div>`)}${strip}<p class="help st-foot">${esc(tr(scLifecycleShown() ? 'From the terms of each subscription. A trial, a pause, an end date, and a skipped charge are included. Recorded payments do not change this plan.' : 'From the terms of each subscription. Recorded payments do not change this plan.'))}</p></div>`;
 }
 PAGES['sub-costs'] = { cls: 'pl-page-sub sc-page', body: scPageBody, toolbar: () => backToolbar('Subscription costs', 'page-close') };
 const scCell = (key = subKey()) => { /* the entry under the Subscriptions block: the 12-month plan */
@@ -16191,7 +16239,7 @@ Object.entries({
   'Planned cost by month': 'Плановые расходы по месяцам',
   'By subscription': 'По подпискам', 'By category': 'По категориям', 'By month': 'По месяцам', 'Planned amount': 'Плановая сумма', 'Show the plan': 'Показать план', 'Largest': 'Больше всего',
   'Planned 12-month cost of each subscription': 'Плановая стоимость каждой подписки за 12 месяцев', 'A radial plot needs at least three subscriptions. The rows below show each cost.': 'Для круговой диаграммы нужно не меньше трёх подписок. Стоимость каждой показана в строках ниже.',
-  'From the terms of each subscription. A trial, a pause, an end date, and a skipped charge are included. Recorded payments do not change this plan.': 'По условиям каждой подписки. Учтены пробный период, пауза, дата окончания и пропущенные списания. Записанные платежи этот план не меняют.',
+  'From the terms of each subscription. A trial, a pause, an end date, and a skipped charge are included. Recorded payments do not change this plan.': 'По условиям каждой подписки. Учтены пробный период, пауза, дата окончания и пропущенные списания. Записанные платежи этот план не меняют.', 'From the terms of each subscription. Recorded payments do not change this plan.': 'По условиям каждой подписки. Записанные платежи этот план не меняют.',
 }).forEach(([k, v]) => { if (!Object.hasOwn(RU_COPY, k)) RU_COPY[k] = v; });
 /* /LANE:sub-setup JS */
 /* LANE:sub-track JS (owned by the sub-track lane: the subscription review page with the decisions and charges of the next 60 days, the check against records, the usage check, overlaps, and the paying accounts and currencies; the price history and the type of a subscription; keep this block in place) */
@@ -17277,7 +17325,7 @@ Object.assign(MESSAGES, {
 Object.entries({
   'Plans': 'Планы', 'Plan': 'План', 'Plans summary': 'Сводка по планам', 'Purchases': 'Покупки', 'Purchase': 'Покупка', 'Expenses': 'Расходы', 'Event': 'Событие', 'All': 'Все', 'New purchase': 'Новая покупка', 'A purchase, its price and its payments': 'Покупка, её цена и платежи',
   'Paid counts payments linked to this plan. The trip total counts every record tagged to the trip.': 'Оплачено: платежи, привязанные к этому плану. В итоге поездки учтены все операции с меткой поездки.',
-  'Plan ahead': 'Планирование вперёд', 'Estimated': 'Примерно', 'Paid': 'Оплачено', 'Assigned': 'Назначено', 'Still to pay': 'Осталось оплатить', 'Refundable deposits paid': 'Возвращаемые залоги', 'Exposure': 'Залоги', 'Cash need': 'Нужно денег',
+  'Plan ahead': 'Планирование вперёд', 'Estimated': 'Оценка', 'Paid': 'Оплачено', 'Assigned': 'Назначено', 'Still to pay': 'Осталось оплатить', 'Refundable deposits paid': 'Возвращаемые залоги', 'Exposure': 'Залоги', 'Cash need': 'Нужно денег',
   'Partial': 'Не полностью', 'No price': 'Без цены', 'No price yet': 'Цены пока нет', 'Range': 'Диапазон', 'Quoted': 'По предложению', 'Finish the plan': 'Завершите план', 'Set a price': 'Укажите цену', 'Record the payment': 'Запишите платёж',
   'All paid': 'Всё оплачено', 'Show all plans': 'Показать все планы', 'Show cancelled plans': 'Показывать отменённые планы', 'Templates': 'Шаблоны', 'Template': 'Шаблон', 'Use': 'Применить', 'Delete template': 'Удалить шаблон',
   'Start from a template': 'Начать с шаблона', 'Replace what you typed?': 'Заменить введённое?', 'Replace': 'Заменить', 'Save plan': 'Сохранить план', 'Save as draft': 'Сохранить как черновик', 'Save as template': 'Сохранить как шаблон', 'Save template': 'Сохранить шаблон',
@@ -18000,7 +18048,7 @@ Object.assign(ACTION_HANDLERS, {
 
 /* ----- copy ----- */
 Object.assign(MESSAGES, {
-  pevEstLine: ['Estimated {amount}', 'Примерно {amount}'],
+  pevEstLine: ['Estimated {amount}', 'Оценка {amount}'],
   pevStagesLine: ['Stages add up to {amount}', 'Этапы в сумме: {amount}'],
   pevStagesOver: ['Stages add up to {x}, more than the estimate {y}.', 'Этапы в сумме: {x}, это больше оценки {y}.'],
   pevStagesRest: ['{x} of the estimate has no stage yet.', '{x} из оценки пока без этапа.'],
@@ -18581,13 +18629,13 @@ function aieAnswer(scope, run, prior = null) {
   const spend = data.records.filter(recIsSpend), cats = aieCats(data.records), claims = [];
   const add = (kind, truth, o) => { /* truth is the calculation; the claim is shown only when the fixture model's number passes the check */
     const said = prior ? prior.claims.find((c) => c.kind === kind).said : aieSay(kind, truth, o.second), status = aieValidate(kind, truth, said), shown = status !== 'withheld';
-    claims.push({ id: kind, kind, text: shown ? o.text : '', value: shown ? (o.value ?? truth) : null, cur: o.cur || cur, calc: calc(kind), records: shown ? o.records ?? null : null, status, said, ...(o.category ? { category: o.category } : {}) });
+    claims.push({ id: kind, kind, text: shown ? o.text : '', value: shown ? (o.value ?? truth) : null, cur: o.cur || cur, calc: calc(kind), records: shown ? o.records ?? null : null, status, said, ...(o.category ? { category: o.category } : {}), ...(o.approx ? { approx: true } : {}) }); /* approx: the value holds a converted record (DESIGN.md section 6) */
   };
   if (data.records.length) {
     if (spend.length) {
-      const total = spend.reduce((s, r) => s + aieSpend(r), 0), top = cats[0];
-      add('total', total, { records: spend.map((r) => r.id), text: msg('aieTotal', { total: recFmt(total, cur), from: recDay(rng.from), to: recDay(rng.to) }) });
-      if (top) add('rank', top[0], { category: top[0], value: top[1], records: spend.filter((r) => r.category === top[0]).map((r) => r.id), second: cats[1] && cats[1][0], text: msg('aieRank', { category: categoryName(top[0]), amount: recFmt(top[1], cur) }) });
+      const total = spend.reduce((s, r) => s + aieSpend(r), 0), top = cats[0], approx = (rs) => cur === 'EUR' && !hiddenAmounts && rs.some((r) => r.orig) ? '≈ ' : ''; /* a total that includes a converted record shows ≈ (DESIGN.md section 6); a GEL answer uses the original amounts */
+      add('total', total, { records: spend.map((r) => r.id), approx: !!approx(spend), text: msg('aieTotal', { total: approx(spend) + recFmt(total, cur), from: recDay(rng.from), to: recDay(rng.to) }) });
+      if (top) add('rank', top[0], { category: top[0], value: top[1], records: spend.filter((r) => r.category === top[0]).map((r) => r.id), second: cats[1] && cats[1][0], text: msg('aieRank', { category: categoryName(top[0]), amount: approx(spend.filter((r) => r.category === top[0])) + recFmt(top[1], cur) }) });
     }
     if (scope.domains.budgets && snapshot.available.budgets) {
       const limit = Math.round(snapshot.budget.limit * 100), spent = Math.round(snapshot.budget.spent * 100), left = limit - spent;
@@ -18648,7 +18696,7 @@ function aieStrip(r, hide) {
 function aieClaim(c) {
   if (c.status === 'withheld') return '';
   const fixed = c.status === 'corrected';
-  return `<div class="aie-claim" data-claim="${esc(c.id)}"><p class="aitxt">${esc(c.text)}</p>${fixed ? `<p class="aie-note"><span class="aie-chip">${esc(tr('Corrected'))}</span>${esc(msg('aieCorrected', { said: recFmt(c.said, c.cur), value: recFmt(c.value, c.cur) }))}</p>` : ''}<button type="button" class="aipill" data-action="aie-evidence:${esc(c.id)}" aria-label="${esc(tr('Evidence') + ': ' + c.text)}">${esc(tr('Evidence'))}</button></div>`;
+  return `<div class="aie-claim" data-claim="${esc(c.id)}"><p class="aitxt">${esc(c.text)}</p>${fixed ? `<p class="aie-note"><span class="aie-chip">${esc(tr('Corrected'))}</span>${esc(msg('aieCorrected', { said: recFmt(c.said, c.cur), value: (c.approx && !hiddenAmounts ? '≈ ' : '') + recFmt(c.value, c.cur) }))}</p>` : ''}<button type="button" class="aipill" data-action="aie-evidence:${esc(c.id)}" aria-label="${esc(tr('Evidence') + ': ' + c.text)}">${esc(tr('Evidence'))}</button></div>`;
 }
 function aieCoverage(r) {
   const cov = r.coverage, state = { included: 'Included', empty: 'Included, no data', off: 'Not selected', preview: 'Not in this preview' };
@@ -18794,7 +18842,7 @@ Object.entries({
   'Records': 'Операции', 'Budgets': 'Бюджеты', 'Subscriptions': 'Подписки', 'Planned payments and plans': 'Планируемые платежи и планы',
   'Included': 'Включено', 'Included, no data': 'Включено, данных нет', 'Not selected': 'Не выбрано', 'Not in this preview': 'Нет в этом просмотре',
   'Goals': 'Цели', 'Debts': 'Долги', 'Holdings': 'Активы', 'Jobs and shifts': 'Работа и смены', 'Business records': 'Бизнес-учёт', 'Purchase context': 'Контекст покупок',
-  'Not sent by default': 'По умолчанию не отправляется', 'Not available in this preview': 'Недоступно в этом просмотре', 'Drafts': 'Черновики',
+  'Not sent by default': 'По умолчанию не отправляется', 'Not available in this preview': 'Недоступно в этом примере', 'Drafts': 'Черновики',
   'Goals, debts, holdings, jobs, business records, and purchase context': 'Цели, долги, активы, работа, бизнес-учёт и контекст покупок',
   'At least one space must be selected.': 'Нужно выбрать хотя бы одно пространство.',
   'Changing the scope starts a new request and needs a new review.': 'Изменение области начинает новый запрос и требует новой проверки.',
@@ -18949,7 +18997,7 @@ recImpGuess = (f, t) => {
 const IMPF_TSV = [['Date', 'Description', 'Amount', 'Currency', 'Category', 'Account', 'Account type', 'Repeat'],
   ['2026-09-20', 'Corner shop', '-12.40', 'EUR', '\u{1F6D2} Food:Groceries', 'Everyday', 'Checking', ''], ['2026-09-21', 'Tram pass', '-30.00', 'EUR', '\u{1F68C} Transport', 'Travel card', 'Prepaid card', 'Monthly'],
   ['2026-09-22', 'Bookshop', '-23.90', 'EUR', 'Shopping', 'Travel card', 'Prepaid card', ''], ['2026-09-23', 'Freelance', '210.00', 'EUR', 'Income', 'Everyday', 'Checking', ''],
-  ['2026-09-23', 'Coffee', '-3.60', 'EUR', '\u2615 Eating out', 'Wallet', 'Cash', '']].map((r) => r.join('\t')).join('\n');
+  ['2026-09-23', 'Little Nook', '-3.60', 'EUR', '\u2615 Eating out', 'Wallet', 'Cash', '']].map((r) => r.join('\t')).join('\n');
 const IMPF_BOOK = [{ name: 'Transactions', rows: [['Spending diary, September 2026'], [], ['Date', 'Payee', 'Amount', 'Currency', 'Category', 'Group', 'Account', 'Repeat', 'Memo'],
   [46289, 'Corner shop', -12.4, 'EUR', 'Groceries', null, 'Everyday', null, 'Weekly shop'], [46288, 'Cinema night', { f: '=-(9.5+5.4)', v: -14.9 }, 'EUR', '\u{1F3AC} Cinema', 'Leisure', 'Everyday', null, 'Two tickets'],
   [46288, 'Metro pass', -25, 'EUR', 'Transport', null, 'Savings jar', 'Yearly', null], [46287, 'Freelance', 180, 'EUR', 'Income', null, 'Everyday', null, null]] },
@@ -18964,7 +19012,7 @@ function impfOfxText() { /* the 24 rows of the earlier sample, now as a statemen
 }
 const IMPF_QFX = [...IMPF_OFX_HEAD, '<OFX><SIGNONMSGSRSV1><SONRS><STATUS><CODE>0<SEVERITY>INFO</STATUS><DTSERVER>20260924094100<LANGUAGE>ENG<FI><ORG>Sample Bank<FID>9001</FI><INTU.BID>9001</SONRS></SIGNONMSGSRSV1>',
   '<BANKMSGSRSV1><STMTTRNRS><TRNUID>1<STATUS><CODE>0<SEVERITY>INFO</STATUS><STMTRS><CURDEF>EUR<BANKACCTFROM><BANKID>9001<ACCTID>4417003298<ACCTTYPE>CHECKING</BANKACCTFROM><BANKTRANLIST><DTSTART>20260901<DTEND>20260924',
-  impfTx('20260920', '-18.40', '20260920-001', 'Pharmacy', 'Card payment'), impfTx('20260921', '-52.70', '20260921-001', 'Supermarket'), impfTx('20260922', '1400.00', '20260922-001', 'Payroll', 'September'),
+  impfTx('20260920', '-18.40', '20260920-001', 'Pharmacy', 'Card payment'), impfTx('20260921', '-52.70', '20260921-001', 'Vela'), impfTx('20260922', '1400.00', '20260922-001', 'Payroll', 'September'),
   '</BANKTRANLIST></STMTRS></STMTTRNRS></BANKMSGSRSV1>', '<CREDITCARDMSGSRSV1><CCSTMTTRNRS><TRNUID>2<STATUS><CODE>0<SEVERITY>INFO</STATUS><CCSTMTRS><CURDEF>EUR<CCACCTFROM><ACCTID>5521009876</CCACCTFROM><BANKTRANLIST><DTSTART>20260901<DTEND>20260924',
   impfTx('20260921', '-42.10', '20260921-002', 'Fuel station'), impfTx('20260923', '-19.99', '20260923-002', 'Online course', 'Paid in dollars', '<CURRENCY><CURRATE>0.92<CURSYM>USD</CURRENCY>'),
   '</BANKTRANLIST></CCSTMTRS></CCSTMTTRNRS></CREDITCARDMSGSRSV1></OFX>'].join('\n');

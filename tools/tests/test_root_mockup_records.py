@@ -32,7 +32,8 @@ def browser(script, lang='en'):
 
 
 def no_english(text, allow_extra=()):
-    allow = {'EUR', 'GEL', 'USD', 'RUB', 'JPY', 'KWD', 'CSV', 'OFX', 'QFX', 'PDF', 'JSON', 'XLSX', 'TSV', 'TXT', 'Veyrandi', 'iPhone', 'Face', 'ID', 'AI', 'OK', 'Corner', *allow_extra}
+    allow = {'EUR', 'GEL', 'USD', 'RUB', 'JPY', 'KWD', 'CSV', 'OFX', 'QFX', 'PDF', 'JSON', 'XLSX', 'TSV', 'TXT', 'Veyrandi', 'iPhone', 'Face', 'ID', 'AI', 'OK', 'Corner',
+             'Vela', 'vela', 'Kalia', 'Little', 'Nook', 'Arden', 'Care', 'Pomo', *allow_extra}  # the typed payee names of the fixture (taste audit 2026-10-12, MI-4)
     return [w for w in re.findall(r'[A-Za-z]{4,}', text) if w not in allow]
 
 
@@ -463,7 +464,7 @@ console.log(JSON.stringify({why: q('#rec-why').textContent, invalid: page.docume
     def test_a_possible_duplicate_shows_a_hint_keep_both_hides_it_and_save_asks_once(self):
         data = browser("""
 click('add'); click('entry:Expense');
-type('entry-amount', '38.20'); type('entry-payee', 'supermarket');
+type('entry-amount', '38.20'); type('entry-payee', 'vela');
 const hint = q('#rec-dup').textContent;
 const hasView = !!q('[data-action="entry-dup-view"]');
 click('entry-save');
@@ -476,12 +477,12 @@ const kept = q('#rec-dup').textContent;
 click('entry-save');
 const direct = {saved: dialog().includes('Saved'), ledger: run('REC.ledger.length')};
 click('rec-add-another');
-type('entry-amount', '38.20'); type('entry-payee', 'supermarket');
+type('entry-amount', '38.20'); type('entry-payee', 'vela');
 click('entry-save'); const second = ask(); click('entry-dup-save');
 const saved = {ledger: run('REC.ledger.length'), saved: dialog().includes('Saved')};
 console.log(JSON.stringify({hint, hasView, asked, noRecord, back, kept, direct, second, saved}));
 """)
-        self.assertIn('Possible duplicate: Supermarket · Thu 24 Sep · €38.20', data['hint'])
+        self.assertIn('Possible duplicate: Vela · Thu 24 Sep · €38.20', data['hint'])
         self.assertTrue(data['hasView'])
         self.assertIn('Save a second record?', data['asked'])
         self.assertEqual(data['noRecord'], 0)
@@ -611,9 +612,9 @@ console.log(JSON.stringify({ruled, chosen, typed}));
     def test_payee_suggestions_fill_the_payee_and_a_tap_on_the_selected_chip_clears_it(self):
         data = browser("""
 click('add'); click('entry:Expense');
-type('entry-payee', 'sup');
+type('entry-payee', 'vel');
 const sugg = qa('#rec-sugg button').map((x) => x.dataset.action);
-click('entry-payee-set:Supermarket');
+click('entry-payee-set:Vela');
 const payee = page.document.getElementById('entry-payee').value;
 click('entry-cat:eating'); click('entry-cat:eating');
 const cleared = q('[data-action="entry-cat:eating"]').getAttribute('aria-pressed');
@@ -623,8 +624,8 @@ click('entry-cat-pick:transport');
 const after = {back: q('[role="dialog"] h2').textContent, pressed: qa('.rec-chip').filter((x) => x.getAttribute('aria-pressed') === 'true').map((x) => x.dataset.action)};
 console.log(JSON.stringify({sugg, payee, cleared, picker, after}));
 """)
-        self.assertEqual(data['sugg'], ['entry-payee-set:Supermarket'])
-        self.assertEqual(data['payee'], 'Supermarket')
+        self.assertEqual(data['sugg'], ['entry-payee-set:Vela'])
+        self.assertEqual(data['payee'], 'Vela')
         self.assertEqual(data['cleared'], 'false')
         self.assertIn('Transport', data['picker'])
         self.assertNotIn('Income', data['picker'])
@@ -739,12 +740,12 @@ click('record-duplicate');
 const form = {payee: page.document.getElementById('entry-payee').value, amount: page.document.getElementById('entry-amount').value, cat: q('[data-action="entry-cat:eating"]').getAttribute('aria-pressed'), account: q('[data-action="entry-account"]').textContent, date: page.document.getElementById('entry-date').value, hint: q('#rec-dup').textContent};
 console.log(JSON.stringify({form}));
 """)
-        self.assertEqual(data['form']['payee'], 'Coffee')
+        self.assertEqual(data['form']['payee'], 'Little Nook')
         self.assertEqual(data['form']['amount'], '3.60')
         self.assertEqual(data['form']['cat'], 'true')
         self.assertIn('Cash', data['form']['account'])
         self.assertEqual(data['form']['date'], '2026-09-24')
-        self.assertIn('Possible duplicate: Coffee', data['form']['hint'])
+        self.assertIn('Possible duplicate: Little Nook', data['form']['hint'])
 
     # ----- trash and the review panel -----
     def test_a_trashed_session_record_returns_every_figure_and_undo_restores_it_once(self):
@@ -857,7 +858,7 @@ click('rec-done');
 run("S.screen = 'transactions'; UI.query = '38.20'; render()");
 const search = q('#scroll').textContent;
 run("UI.query = '1500'; render()");
-console.log(JSON.stringify({saved, pending, search: search.includes('Supermarket'), yen: q('#scroll').textContent.includes('matching')}));
+console.log(JSON.stringify({saved, pending, search: search.includes('Vela'), yen: q('#scroll').textContent.includes('matching')}));
 """)
         self.assertIn('Waiting to sync.', data['saved'])
         self.assertTrue(data['pending'])
@@ -910,7 +911,7 @@ click('entry-cur'); click('entry-cur-set:RUB'); texts.missing = q('#rec-conv').t
 click('entry-cur'); click('entry-cur-set:KWD'); texts.kwd = q('#rec-conv').textContent + q('#rec-why').textContent;
 click('entry-cur'); click('entry-cur-set:EUR');
 type('entry-amount', '12.505'); texts.err = q('#rec-amt-help').textContent + q('#rec-why').textContent;
-type('entry-amount', '38,20'); type('entry-payee', 'supermarket'); texts.dup = q('#rec-dup').textContent;
+type('entry-amount', '38,20'); type('entry-payee', 'vela'); texts.dup = q('#rec-dup').textContent;
 click('entry-account'); grab('account'); click('sheet-back');
 click('entry-cat-all'); grab('cat'); click('sheet-back');
 click('entry-tags'); grab('tags'); click('sheet-back');
@@ -1806,8 +1807,8 @@ console.log(JSON.stringify({before, menu, form, saved, after, row, refundPage, o
         b, a = json.loads(data['before']), json.loads(data['after'])
         self.assertIn('rec-refund', data['menu'])
         self.assertEqual(data['form']['title'], 'Refund')
-        self.assertEqual((data['form']['payee'], data['form']['amount'], data['form']['date'], data['form']['cat']), ('Supermarket', '38.20', '2026-09-24', 'true'))
-        self.assertIn('Refund of Supermarket', data['form']['link'])
+        self.assertEqual((data['form']['payee'], data['form']['amount'], data['form']['date'], data['form']['cat']), ('Vela', '38.20', '2026-09-24', 'true'))
+        self.assertIn('Refund of Vela', data['form']['link'])
         self.assertIn('€38.20', data['form']['link'])
         self.assertFalse(data['form']['seg'], 'a linked refund has a fixed type')
         self.assertIn('Everyday', data['form']['account'])
@@ -1821,7 +1822,7 @@ console.log(JSON.stringify({before, menu, form, saved, after, row, refundPage, o
         self.assertIn('Everyday: €2,180.00 to €2,190.00', data['saved'])
         self.assertIn('+€10.00', data['row'])
         self.assertIn('Refund', data['row'])
-        self.assertIn('Refund of Supermarket', data['refundPage'])
+        self.assertIn('Refund of Vela', data['refundPage'])
         self.assertIn('Refunds', data['original'])
         self.assertIn('Paid €38.20 · Refunded €10.00 · Net €28.20', data['original'])
 
@@ -1859,7 +1860,7 @@ console.log(JSON.stringify({form, list: list.length, first: list[0], linked, unl
         self.assertTrue(data['form']['link'])
         self.assertFalse(data['form']['ofRow'])
         self.assertGreater(data['list'], 3)
-        self.assertIn('Refund of Supermarket', data['linked']['ofRow'])
+        self.assertIn('Refund of Vela', data['linked']['ofRow'])
         self.assertEqual(data['linked']['payee'], 'Online shop', 'a typed payee stays')
         self.assertTrue(data['linked']['unlink'])
         self.assertFalse(data['unlinked'])
@@ -2056,11 +2057,13 @@ class RecordsTextVoiceTests(unittest.TestCase):
         self.assertEqual(part['text'][part['unparsed'][0]['start']:part['unparsed'][0]['end']], 'call the bank')
 
     def test_parser_flags_a_duplicate_of_a_fixture_record(self):
-        r = self.parse('supermarket 38.20')
+        # the fixture payee is Vela (taste audit 2026-10-12, MI-4); the word supermarket still reads as Groceries
+        r = self.parse('vela 38.20')
         item = r['items'][0]
-        self.assertEqual(item['cat'], 'groceries')
         self.assertEqual((item['dup'] or {}).get('id'), 'supermarket')
-        self.assertEqual(self.parse('supermarket 38.21')['items'][0]['dup'], None)
+        other = self.parse('supermarket 38.21')['items'][0]
+        self.assertEqual(other['cat'], 'groceries')
+        self.assertEqual(other['dup'], None)
 
     def test_parser_converts_currency_words_and_flags_recurrence_and_transfers(self):
         r = self.parse('taxi in Tbilisi 15 lari, hotel 80 usd')
@@ -2384,7 +2387,7 @@ console.log(JSON.stringify({form, card, ask: askText, afterDiscard, rec: run("JS
     def test_remove_has_an_undo_row_and_select_none_and_accept_all_follow_the_rules(self):
         data = browser(AI_DEVICE + """
 click('add'); click('rec-method:text');
-type('rec-text', 'coffee 4.50, supermarket 38.20, dinner'); click('rec-analyze');
+type('rec-text', 'coffee 4.50, vela 38.20, dinner'); click('rec-analyze'); /* the fixture payee (taste audit 2026-10-12, MI-4) */
 const start = {checked: qa('[role="checkbox"]').map((x) => x.getAttribute('aria-checked')), selected: q('#rec-selected').textContent, need: q('#rec-need')?.textContent, save: q('#rec-save-selected').textContent, dup: qa('.rec-card')[1].textContent, miss: qa('.rec-card')[2].textContent};
 click('rec-select-none');
 const none = {selected: q('#rec-selected').textContent, why: q('#rec-why').textContent, disabled: q('#rec-save-selected').getAttribute('aria-disabled')};
@@ -2405,7 +2408,7 @@ console.log(JSON.stringify({start, none, all, removed, undone, picked, missPick}
         self.assertEqual(s['selected'], 'Selected 1 of 3')
         self.assertEqual(s['need'], '2 need review')
         self.assertEqual(s['save'], 'Save selected (1)')
-        self.assertIn('Possible duplicate of Supermarket', s['dup']); self.assertIn('Keep both', s['dup'])
+        self.assertIn('Possible duplicate of Vela', s['dup']); self.assertIn('Keep both', s['dup'])
         self.assertIn('Amount missing', s['miss']); self.assertIn('Add amount', s['miss'])
         self.assertEqual(data['none']['selected'], 'Selected 0 of 3')
         self.assertEqual((data['none']['why'], data['none']['disabled']), ('Select at least one draft', 'true'))
@@ -2420,7 +2423,7 @@ console.log(JSON.stringify({start, none, all, removed, undone, picked, missPick}
     def test_keep_both_ticks_a_duplicate_card_and_the_draft_with_a_missing_amount_gets_fixed_by_edit(self):
         data = browser(AI_DEVICE + """
 click('add'); click('rec-method:text');
-type('rec-text', 'supermarket 38.20, dinner'); click('rec-analyze');
+type('rec-text', 'vela 38.20, dinner'); click('rec-analyze'); /* the fixture payee (taste audit 2026-10-12, MI-4) */
 click('rec-dup-keep:0');
 const kept = {checked: qa('[role="checkbox"]')[0].getAttribute('aria-checked'), save: q('#rec-save-selected').textContent, dupText: qa('.rec-card')[0].textContent};
 click('rec-add-amount:1');
@@ -2562,7 +2565,7 @@ console.log(JSON.stringify({cards, checked}));
     def test_hidden_amounts_mask_the_review_and_the_saved_level(self):
         data = browser(AI_DEVICE + """
 click('add'); click('rec-method:text');
-type('rec-text', 'coffee 4.50, supermarket 38.20'); click('rec-analyze');
+type('rec-text', 'coffee 4.50, vela 38.20'); click('rec-analyze'); /* the fixture payee (taste audit 2026-10-12, MI-4) */
 run("hiddenAmounts = true; render()");
 const cards = qa('.rec-card').map((c) => c.textContent).join(' ');
 const dialogText = dialog();
@@ -2765,10 +2768,10 @@ const form = {title: q('[role="dialog"] h2').textContent, payee: page.document.g
 console.log(JSON.stringify({rows, foot, form, ledger: run('REC.ledger.length')}));
 """)
         self.assertEqual(len(data['rows']), 3)
-        self.assertIn('Coffee', data['rows'][0]); self.assertIn('Eating out · Cash', data['rows'][0]); self.assertIn('−€3.60', data['rows'][0])
-        self.assertIn('Supermarket', data['rows'][1])
+        self.assertIn('Little Nook', data['rows'][0]); self.assertIn('Eating out · Cash', data['rows'][0]); self.assertIn('−€3.60', data['rows'][0])
+        self.assertIn('Vela', data['rows'][1])
         self.assertFalse(data['foot'], 'no reviewer-style footer under Repeat recent (taste audit 2026-10-12, MI-3)')
-        self.assertEqual((data['form']['payee'], data['form']['amount'], data['form']['date'], data['form']['method']), ('Supermarket', '38.20', '2026-09-24', 'recent'))
+        self.assertEqual((data['form']['payee'], data['form']['amount'], data['form']['date'], data['form']['method']), ('Vela', '38.20', '2026-09-24', 'recent'))
         self.assertTrue(data['form']['back'])
         self.assertEqual(data['ledger'], 0)
 
@@ -3082,7 +3085,7 @@ console.log(JSON.stringify({base, form, ready, preview, after}));
         self.assertEqual(f['off'], 'true')
         self.assertEqual(f['why'], 'No changes yet.')
         self.assertEqual(f['amount'], '38.20')
-        self.assertEqual(f['payee'], 'Supermarket')
+        self.assertEqual(f['payee'], 'Vela')
         self.assertEqual(f['seg'], ['entry-type:Expense', 'entry-type:Income'])
         self.assertFalse(f['choose'])
         self.assertEqual(data['ready'], {'label': 'Review changes', 'off': None})
@@ -3269,7 +3272,7 @@ run("REC.panel.fail = true"); click('rec-edit-save'); const failed = {state: st(
 run("REC.panel.fail = false"); click('rec-edit-keep'); click('close'); click('discard-entry');
 tx(); click('record:supermarket'); click('record-menu'); click('rec-refund'); type('entry-amount', '10'); click('entry-save'); click('rec-done');
 tx(); click('record:rec-4'); click('record-edit');
-const form = {title: head(), amount: page.document.getElementById('entry-amount').value, seg: qa('[data-action^="entry-type:"]').length, link: q('[role="dialog"]').textContent.includes('Refund of Supermarket')};
+const form = {title: head(), amount: page.document.getElementById('entry-amount').value, seg: qa('[data-action^="entry-type:"]').length, link: q('[role="dialog"]').textContent.includes('Refund of Vela')};
 type('entry-amount', '15'); click('entry-save'); click('rec-edit-save');
 tx(); click('record:supermarket');
 console.log(JSON.stringify({base, failed, form, original: q('#scroll').textContent, groups: run("JSON.stringify(Object.values(REC.groups).map((g) => g.sent))")}));
@@ -3381,7 +3384,7 @@ console.log(JSON.stringify({base, open, second, esc, full, undone, dup}));
         self.assertIn('Undo', data['full']['notice'])
         self.assertEqual(data['undone'], data['base'])
         self.assertEqual(data['dup']['title'], 'Expense')
-        self.assertEqual(data['dup']['payee'], 'Lunch')
+        self.assertEqual(data['dup']['payee'], 'Pomo')
         self.assertEqual(data['dup']['date'], '2026-09-24')
 
     def test_a_pointer_drag_opens_the_swipe_a_long_drag_trashes_and_a_short_drag_does_nothing(self):
@@ -5035,10 +5038,10 @@ class RecordsPayeeRuleTests(unittest.TestCase):
 mkRule({text: 'Lidl', cat: 'Groceries'});
 payees(); const text = dialog(), actions = qa('[role=\\"dialog\\"] [data-action]').map((x) => x.dataset.action);
 const heads = qa('[role=\\"dialog\\"] .sh2').map((x) => x.textContent);
-console.log(JSON.stringify({text, actions, heads, n: run("D.ledger.filter((x) => payeeOf(x) === 'Supermarket').length")}));
+console.log(JSON.stringify({text, actions, heads, n: run("D.ledger.filter((x) => payeeOf(x) === 'Vela').length")}));
 """)
         self.assertEqual(data['heads'][:2], ['Payees', 'Rules'])
-        self.assertIn('Supermarket', data['text'])
+        self.assertIn('Vela', data['text'])
         self.assertIn('Payee contains Lidl', data['text'])
         self.assertIn('Rank 1', data['text'])
         self.assertIn('rec-rule-add', data['actions'])
@@ -5047,41 +5050,41 @@ console.log(JSON.stringify({text, actions, heads, n: run("D.ledger.filter((x) =>
     def test_rename_a_payee_asks_with_the_count_renames_every_record_and_keeps_the_original_capture(self):
         data = browser(S6_PRELUDE + """
 form(); type('entry-amount', '3'); type('entry-payee', 'Beans'); click('entry-save'); click('rec-done');
-const n = run("D.ledger.filter((x) => payeeOf(x) === 'Supermarket').length");
-payees(); click('rec-payee:Supermarket'); const first = {title: q('#preview-title').textContent, name: q('#rec-payee-name').value, original: dialog().includes('Original:')};
-type('rec-payee-name', 'Market Hall'); click('rec-payee-save'); const askText = q('.ask').textContent;
+const n = run("D.ledger.filter((x) => payeeOf(x) === 'Vela').length");
+payees(); click('rec-payee:Vela'); const first = {title: q('#preview-title').textContent, name: q('#rec-payee-name').value, original: dialog().includes('Original:')};
+type('rec-payee-name', 'Kalia Hall'); click('rec-payee-save'); const askText = q('.ask').textContent;
 click('rec-payee-rename-go');
-const after = {ledger: run("D.ledger.filter((x) => payeeOf(x) === 'Market Hall').length"), old: run("D.ledger.filter((x) => payeeOf(x) === 'Supermarket').length"), pg: dialog()};
-click('rec-payee:Market Hall'); const second = dialog();
+const after = {ledger: run("D.ledger.filter((x) => payeeOf(x) === 'Kalia Hall').length"), old: run("D.ledger.filter((x) => payeeOf(x) === 'Vela').length"), pg: dialog()};
+click('rec-payee:Kalia Hall'); const second = dialog();
 console.log(JSON.stringify({n, first, askText, after, second}));
 """)
         self.assertFalse(data['first']['original'])
         self.assertIn(f"Rename {data['n']} records?", data['askText'])
         self.assertEqual(data['after']['ledger'], data['n']); self.assertEqual(data['after']['old'], 0)
-        self.assertIn('Market Hall', data['after']['pg'])
-        self.assertIn('Original: Supermarket', data['second'])
+        self.assertIn('Kalia Hall', data['after']['pg'])
+        self.assertIn('Original: Vela', data['second'])
 
     def test_aliases_are_text_only_unique_and_make_the_canonical_payee_a_suggestion(self):
         data = browser(S6_PRELUDE + """
-payees(); click('rec-payee:Supermarket'); type('rec-alias-new', 'SPAR 0815'); click('rec-alias-add');
+payees(); click('rec-payee:Vela'); type('rec-alias-new', 'SPAR 0815'); click('rec-alias-add');
 type('rec-alias-new', 'spar 0815'); click('rec-alias-add'); const dup = q('#rec-alias-err')?.textContent;
-type('rec-alias-new', 'Supermarket'); click('rec-alias-add'); const same = q('#rec-alias-err')?.textContent;
+type('rec-alias-new', 'Vela'); click('rec-alias-add'); const same = q('#rec-alias-err')?.textContent;
 click('rec-payee-save'); 
 form(); type('entry-payee', 'spar'); const sugg = qa('[data-action^="entry-payee-set:"]').map((x) => x.dataset.action.split(':').slice(1).join(':'));
-payees(); click('rec-payee:Supermarket'); const listed = dialog(); click('rec-alias-del:0'); const removed = dialog();
+payees(); click('rec-payee:Vela'); const listed = dialog(); click('rec-alias-del:0'); const removed = dialog();
 console.log(JSON.stringify({dup, same, sugg, listed, removed}));
 """)
         self.assertEqual(data['dup'], 'This alias already exists.')
         self.assertEqual(data['same'], 'This is the payee name already.')
-        self.assertEqual(data['sugg'], ['Supermarket'])
+        self.assertEqual(data['sugg'], ['Vela'])
         self.assertIn('SPAR 0815', data['listed'])
         self.assertNotIn('SPAR 0815', data['removed'])
 
     def test_default_tags_and_a_default_category_of_a_payee_apply_to_new_drafts_only(self):
         data = browser(S6_PRELUDE + """
-payees(); click('rec-payee:Supermarket'); click('rec-payee-tags'); click('rec-tagpick:food'); click('sheet-back');
+payees(); click('rec-payee:Vela'); click('rec-payee-tags'); click('rec-tagpick:food'); click('sheet-back');
 click('rec-payee-cat'); pickText('Eating out'); const note = dialog(); click('rec-payee-save');
-form(); type('entry-payee', 'Supermarket'); const cat = q('[data-action="entry-cat:eating"]').getAttribute('aria-pressed'), tags = q('[data-action="entry-tags"]').textContent, caption = cap();
+form(); type('entry-payee', 'Vela'); const cat = q('[data-action="entry-cat:eating"]').getAttribute('aria-pressed'), tags = q('[data-action="entry-tags"]').textContent, caption = cap();
 type('entry-payee', 'Elsewhere'); const gone = {cat: q('[data-action="entry-cat:eating"]').getAttribute('aria-pressed'), tags: q('[data-action="entry-tags"]').textContent};
 console.log(JSON.stringify({note, cat, tags, caption, gone}));
 """)
@@ -5093,12 +5096,12 @@ console.log(JSON.stringify({note, cat, tags, caption, gone}));
 
     def test_an_archived_payee_is_not_suggested_and_its_records_keep_the_name(self):
         data = browser(S6_PRELUDE + """
-payees(); click('rec-payee:Supermarket'); click('rec-payee-archive'); const archiveLabel = dialog().includes('Archive');
-const n = run("D.ledger.filter((x) => payeeOf(x) === 'Supermarket').length");
-form(); type('entry-payee', 'Super'); const sugg = qa('[data-action^="entry-payee-set:"]').length;
-payees(); const listed = dialog(); click('rec-payee:Supermarket'); const label = q('[data-action="rec-payee-restore"]').textContent; click('rec-payee-restore');
-form(); type('entry-payee', 'Super'); const back = qa('[data-action^="entry-payee-set:"]').length;
-console.log(JSON.stringify({sugg, listed, label, back, n, still: run("D.ledger.filter((x) => payeeOf(x) === 'Supermarket').length")}));
+payees(); click('rec-payee:Vela'); click('rec-payee-archive'); const archiveLabel = dialog().includes('Archive');
+const n = run("D.ledger.filter((x) => payeeOf(x) === 'Vela').length");
+form(); type('entry-payee', 'Vel'); const sugg = qa('[data-action^="entry-payee-set:"]').length;
+payees(); const listed = dialog(); click('rec-payee:Vela'); const label = q('[data-action="rec-payee-restore"]').textContent; click('rec-payee-restore');
+form(); type('entry-payee', 'Vel'); const back = qa('[data-action^="entry-payee-set:"]').length;
+console.log(JSON.stringify({sugg, listed, label, back, n, still: run("D.ledger.filter((x) => payeeOf(x) === 'Vela').length")}));
 """)
         self.assertEqual(data['sugg'], 0)
         self.assertIn('Archived', data['listed'])
@@ -5108,11 +5111,11 @@ console.log(JSON.stringify({sugg, listed, label, back, n, still: run("D.ledger.f
 
     def test_show_records_applies_the_payee_as_a_search_on_transactions(self):
         data = browser(S6_PRELUDE + """
-payees(); click('rec-payee:Supermarket'); const count = dialog(); click('rec-payee-show');
+payees(); click('rec-payee:Vela'); const count = dialog(); click('rec-payee-show');
 console.log(JSON.stringify({screen: run('S.screen'), query: run('UI.query'), sheet: run('!!UI.sheet'), count}));
 """)
         self.assertEqual(data['screen'], 'transactions')
-        self.assertEqual(data['query'], 'Supermarket')
+        self.assertEqual(data['query'], 'Vela')
         self.assertFalse(data['sheet'])
 
     def test_a_rule_sets_its_category_with_a_caption_and_the_lowest_rank_wins(self):
@@ -5302,7 +5305,7 @@ console.log(JSON.stringify({ro, home_}));
         self.assertIn('Payee contains Lidl', data['ro']['text'])
         self.assertEqual(data['ro']['actions'], [])
         self.assertNotIn('Lidl', data['home_'])
-        self.assertNotIn('Supermarket', data['home_'])
+        self.assertNotIn('Vela', data['home_'])  # the fixture payee (taste audit 2026-10-12, MI-4)
 
 
 class RecordsTemplateDefaultsTests(unittest.TestCase):
@@ -5584,7 +5587,7 @@ mkCat({name: 'Zoo'}); run("recRuleAdd('Zoo', 'groceries')"); mkTpl({name: 'Zoo t
 cats(); grab('cats'); click('st-add-category'); grab('cat-new'); click('rec-cat-group'); grab('cat-group'); click('sheet-back'); click('rec-cat-parent'); grab('cat-parent'); click('sheet-back'); click('rec-cat-tags'); grab('cat-tags'); click('sheet-back'); click('sheet-back');
 click('rec-grp-add'); grab('grp-new'); click('sheet-back'); click('rec-cat-order'); grab('cat-order'); click('rec-cat-order-done');
 click('rec-cat-edit:eating'); click('rec-cat-archive'); grab('cat-ask');
-payees(); grab('payees'); click('rec-payee:Supermarket'); grab('payee'); click('rec-payee-cat'); grab('payee-cat'); click('sheet-back'); click('rec-payee-tags'); grab('payee-tags'); click('sheet-back'); type('rec-payee-name', 'Hall'); click('rec-payee-save'); grab('payee-ask');
+payees(); grab('payees'); click('rec-payee:Vela'); grab('payee'); click('rec-payee-cat'); grab('payee-cat'); click('sheet-back'); click('rec-payee-tags'); grab('payee-tags'); click('sheet-back'); type('rec-payee-name', 'Hall'); click('rec-payee-save'); grab('payee-ask');
 payees(); click('rec-rule-add'); grab('rule'); click('rec-rule-acct'); grab('rule-acct'); click('sheet-back');
 type('rec-rule-text', 'zoo'); click('rec-rule-cat'); click('rec-pick:2');
 tpls(); grab('tpls'); click('rec-tpl:t1'); grab('tpl-card'); click('rec-tpl-edit:t1'); grab('tpl'); click('rec-tpl-acct'); grab('tpl-acct'); click('sheet-back');
@@ -5608,7 +5611,7 @@ const raw = '<b>x</b>';
 run("ST.spaces[0].cats.push({id: 'cx', name: '<b>x</b>', sym: 'plane', archived: false})");
 cats(); const c1 = q('[role="dialog"]').innerHTML;
 payees(); click('rec-rule-add'); type('rec-rule-text', raw); click('rec-rule-cat'); click('rec-pick:1'); click('rec-rule-save'); const p1 = q('[role="dialog"]').innerHTML;
-click('rec-payee:Supermarket'); type('rec-alias-new', raw); click('rec-alias-add'); const p2 = q('[role="dialog"]').innerHTML;
+click('rec-payee:Vela'); type('rec-alias-new', raw); click('rec-alias-add'); const p2 = q('[role="dialog"]').innerHTML;
 mkTpl({name: raw, amount: '1'}); const t1 = q('[role="dialog"]').innerHTML;
 form(); type('entry-payee', raw); const f1 = q('#rec-cats').innerHTML;
 console.log(JSON.stringify({c1, p1, p2, t1, f1}));
@@ -5619,7 +5622,7 @@ console.log(JSON.stringify({c1, p1, p2, t1, f1}));
 
     def test_editors_return_focus_to_the_row_that_opened_them(self):
         data = browser(S6_PRELUDE + """
-payees(); click('rec-payee:Supermarket'); click('sheet-back'); const payee = page.document.activeElement.dataset.action;
+payees(); click('rec-payee:Vela'); click('sheet-back'); const payee = page.document.activeElement.dataset.action;
 click('rec-rule-add'); click('rec-rule-cat'); click('sheet-back'); const pick = page.document.activeElement.dataset.action; click('sheet-back');
 mkRule({text: 'Lidl', cat: 'Groceries'}); const id = run('PAYEE_RULES[0].id');
 payees(); click('rec-rule:' + id); click('sheet-back'); const rule = page.document.activeElement.dataset.action;
@@ -5627,7 +5630,7 @@ tpls(); click('rec-tpl:t1'); click('sheet-back'); const tpl = page.document.acti
 click('rec-tpl-add'); click('rec-tpl-tags'); click('sheet-back'); const tags = page.document.activeElement.dataset.action;
 console.log(JSON.stringify({payee, pick, rule, tpl, tags}));
 """)
-        self.assertEqual(data, {'payee': 'rec-payee:Supermarket', 'pick': 'rec-rule-cat', 'rule': 'rec-rule:' + data['rule'].split(':')[1], 'tpl': 'rec-tpl:t1', 'tags': 'rec-tpl-tags'})
+        self.assertEqual(data, {'payee': 'rec-payee:Vela', 'pick': 'rec-rule-cat', 'rule': 'rec-rule:' + data['rule'].split(':')[1], 'tpl': 'rec-tpl:t1', 'tags': 'rec-tpl-tags'})
 
     def test_rules_belong_to_a_space_and_a_template_of_another_space_uses_that_spaces_accounts(self):
         data = browser(S6_PRELUDE + """
@@ -5649,7 +5652,7 @@ console.log(JSON.stringify({home_, accts, draft, personal, list}));
         data = browser(S6_PRELUDE + """
 mkRule({text: 'Lidl', cat: 'Groceries'});
 run('hiddenAmounts = true'); payees(); const list = dialog();
-click('rec-payee:Supermarket'); const payee = dialog(); click('sheet-back');
+click('rec-payee:Vela'); const payee = dialog(); click('sheet-back');
 form(); click('entry-cat:eating'); type('entry-payee', 'Lidl'); const proposal = cap();
 entryPage(); const entry = dialog();
 console.log(JSON.stringify({list, payee, proposal, entry}));
@@ -5682,7 +5685,7 @@ console.log(JSON.stringify({askText, rec: run('REC.ledger[0].payee + "|" + REC.l
 
     def test_a_rename_to_a_name_that_exists_is_refused(self):
         data = browser(S6_PRELUDE + """
-payees(); click('rec-payee:Supermarket'); type('rec-payee-name', 'dinner'); const why = q('#rec-why').textContent, off = q('#rec-payee-save').getAttribute('aria-disabled');
+payees(); click('rec-payee:Vela'); type('rec-payee-name', 'dinner'); const why = q('#rec-why').textContent, off = q('#rec-payee-save').getAttribute('aria-disabled');
 console.log(JSON.stringify({why, off, names: run("recPayees().map((p) => p.name).slice(0, 3)")}));
 """)
         self.assertEqual(data['why'], 'This space already uses the name dinner.')
@@ -6484,7 +6487,7 @@ console.log(JSON.stringify({open, partial, full, over, ledger: run('REC.ledger.l
 """)
         o = data['open']
         self.assertEqual(o['head'], 'Split purchase')
-        for w in ('Supermarket', '€38.20', 'Everyday', 'Part 1', 'Part 2', 'Remaining €38.20'):
+        for w in ('Vela', '€38.20', 'Everyday', 'Part 1', 'Part 2', 'Remaining €38.20'):
             self.assertIn(w, o['text'])
         self.assertEqual(o['parts'], 4)
         self.assertEqual(o['left'], 'Remaining €38.20')
@@ -6500,7 +6503,7 @@ console.log(JSON.stringify({open, partial, full, over, ledger: run('REC.ledger.l
     def test_confirm_replaces_the_purchase_by_its_parts_keeps_the_total_and_moves_spending_between_categories(self):
         data = browser(S7S_PRELUDE + """
 const before = st(), g0 = cat('groceries'), e0 = cat('eating');
-split('supermarket'); sp(0, '30'); sp(1, '8.20'); click('rec-sp-cat-all:1'); click('rec-sp-cat-pick:1:eating'); type('rec-sp-note-1', 'Lunch snacks');
+split('supermarket'); sp(0, '30'); sp(1, '8.20'); click('rec-sp-cat-all:1'); click('rec-sp-cat-pick:1:eating'); type('rec-sp-note-1', 'Pomo snacks');
 const eff = dialog();
 click('rec-sp-go');
 const after = st(), g1 = cat('groceries'), e1 = cat('eating');
@@ -6515,13 +6518,13 @@ console.log(JSON.stringify({before, after, g0, g1, e0, e1, eff, view: gv, parts,
         self.assertAlmostEqual(data['e1']['spent'] - data['e0']['spent'], 8.20, places=2)
         self.assertEqual([p[1] for p in data['parts']], ['-30.00', '-8.20'])
         self.assertEqual([p[2] for p in data['parts']], ['groceries', 'eating'])
-        self.assertTrue(all(p[3] == 'Supermarket' and p[4] == 'Everyday' and p[5] == 'split' and p[6] and p[8] == '2026-09-24' for p in data['parts']))
-        self.assertEqual(data['parts'][1][7], 'Lunch snacks')
+        self.assertTrue(all(p[3] == 'Vela' and p[4] == 'Everyday' and p[5] == 'split' and p[6] and p[8] == '2026-09-24' for p in data['parts']))
+        self.assertEqual(data['parts'][1][7], 'Pomo snacks')
         self.assertEqual(data['hidden'], ['supermarket'])
         self.assertFalse(data['original'])
         self.assertIn('The original total stays €38.20.', data['eff'])
         self.assertEqual(data['view']['head'], 'Split purchase')
-        self.assertIn('Original · Supermarket · €38.20', data['view']['text'])
+        self.assertIn('Original · Vela · €38.20', data['view']['text'])
         self.assertIn('rec-undo-split:' + data['parts'][0][6], data['view']['acts'])
         self.assertIn('record:rec-1', data['view']['acts'])
 
@@ -6609,7 +6612,7 @@ console.log(JSON.stringify({before, mid, after, g0, g1, pg, pencil, link, menu, 
 """)
         self.assertEqual(data['after'], data['before'])
         self.assertEqual(data['g1']['spent'], data['g0']['spent'])
-        self.assertIn('Original · Supermarket · €38.20', data['pg'])
+        self.assertIn('Original · Vela · €38.20', data['pg'])
         self.assertIn('Split', data['pg'])
         self.assertFalse(data['pencil']); self.assertTrue(data['link'])
         self.assertIn('rec-undo-split', data['menu']); self.assertNotIn('rec-split', data['menu'])
@@ -6879,7 +6882,7 @@ console.log(JSON.stringify({before, rec0, rev, done, notice, recPage, total: run
         self.assertEqual(r['sum'], '4 rows · 1 valid · 1 duplicate · 2 failed')
         self.assertIn('Balance now €100.00 to €90.00', r['bal'])
         self.assertEqual(r['chips'], ['All 4✓' if False else r['chips'][0], 'Valid 1', 'Duplicates 1', 'Failed 2'])
-        self.assertEqual(r['cards'], ['Corner shop', 'Coffee', 'Taxi', 'Pharmacy'])
+        self.assertEqual(r['cards'], ['Corner shop', 'Little Nook', 'Taxi', 'Pharmacy'])
         self.assertEqual(r['sel'], 'Selected 1 of 2')
         self.assertEqual(r['dock'], 'Import 1 record')
         self.assertEqual(r['step'], 'Review')
@@ -6909,13 +6912,13 @@ console.log(JSON.stringify({dup, pressed, tick, kept, done, recs: run('REC.ledge
         self.assertIn('This row', data['dup'])
         self.assertIn('Existing record', data['dup'])
         self.assertIn('Same date, amount, and payee', data['dup'])
-        self.assertIn('Coffee · Thu 24 Sep · −€3.60 · Cash', data['dup'])
+        self.assertIn('Little Nook · Thu 24 Sep · −€3.60 · Cash', data['dup'])
         self.assertEqual(data['pressed'], [['Exclude', 'true'], ['Keep both', 'false']])
         self.assertEqual(data['tick'], 'false')
         k = data['kept']
         self.assertEqual((k['sel'], k['dock'], k['tick'], k['pressed']), ('Selected 2 of 2', 'Import 2 records', 'true', ['false', 'true']))
         self.assertIn('€100.00 to €86.40', k['bal'])
-        self.assertEqual(data['recs'], ['Corner shop', 'Coffee'])
+        self.assertEqual(data['recs'], ['Corner shop', 'Little Nook'])
         self.assertEqual(data['after'], 8640)
 
     def test_a_failed_row_can_be_fixed_or_excluded_and_a_bad_fix_says_why(self):
@@ -6958,7 +6961,7 @@ console.log(JSON.stringify({out, back, failed, pressed, dups, valid}));
         self.assertEqual(data['back'], ['Exclude'])
         self.assertEqual(data['failed'], ['Taxi', 'Pharmacy'])
         self.assertEqual(data['pressed'], 'true')
-        self.assertEqual(data['dups'], ['Coffee'])
+        self.assertEqual(data['dups'], ['Little Nook'])
         self.assertEqual(data['valid'], ['Corner shop'])
 
     def test_select_valid_and_select_none_and_a_zero_selection_blocks_the_import(self):
@@ -7355,7 +7358,7 @@ console.log(JSON.stringify({count, scope, stmt}));
         self.assertEqual(data['scope'], 'rec-exp-scope:space')
         self.assertIn('Statement · Studio cash', data['stmt'])
         self.assertIn('Paper', data['stmt'])
-        self.assertNotIn('Supermarket', data['stmt'])
+        self.assertNotIn('Vela', data['stmt'])  # the fixture payee (taste audit 2026-10-12, MI-4)
 
     def test_the_export_levels_are_complete_in_russian(self):
         data = browser(S8_PRELUDE + """
@@ -7559,16 +7562,16 @@ console.log(JSON.stringify({grey, rows, hid}));
     def test_payee_and_tag_filters_list_the_active_ones_and_narrow_the_result_line(self):
         data = browser(S8_PRELUDE + """
 home(); openFilter('Payee'); const payees = qa('[data-action^="set-filter:Payee:"]').map((x) => x.dataset.action.slice(17));
-click('set-filter:Payee:Supermarket'); const one = {line: q('#rec-res-line').textContent, chip: q('[data-action="filter:Payee"]').textContent.trim(), focus: page.document.activeElement.dataset.action, rows: qa('.rec-r, .row').length};
-openFilter('Payee'); const checked = q('[data-action="set-filter:Payee:Supermarket"]').getAttribute('aria-checked'); click('set-filter:Payee:'); const reset = !run("'Payee' in UI.filters");
+click('set-filter:Payee:Vela'); const one = {line: q('#rec-res-line').textContent, chip: q('[data-action="filter:Payee"]').textContent.trim(), focus: page.document.activeElement.dataset.action, rows: qa('.rec-r, .row').length};
+openFilter('Payee'); const checked = q('[data-action="set-filter:Payee:Vela"]').getAttribute('aria-checked'); click('set-filter:Payee:'); const reset = !run("'Payee' in UI.filters");
 openFilter('Tag'); const tags = qa('[data-action^="set-filter:Tag:"]').map((x) => x.dataset.action.slice(15));
 run("recEditOwned; LEDGER_EDITS['lunch'] = {tags: ['food']}; rederive()"); click('set-filter:Tag:food'); const tagged = {line: q('#rec-res-line').textContent, ids: run("filteredRecords().map((x) => x.id)")};
 console.log(JSON.stringify({payees, one, checked, reset, tags, tagged}));
 """)
-        self.assertIn('Supermarket', data['payees'])
+        self.assertIn('Vela', data['payees'])
         self.assertIn('Dinner with friends', data['payees'])
-        self.assertEqual(data['one']['line'], '4 records · Sep 2026 · Payee: Supermarket')
-        self.assertEqual(data['one']['chip'], 'Supermarket')
+        self.assertEqual(data['one']['line'], '4 records · Sep 2026 · Payee: Vela')
+        self.assertEqual(data['one']['chip'], 'Vela')
         self.assertEqual(data['one']['focus'], 'filter:Payee')
         self.assertEqual(data['checked'], 'true')
         self.assertTrue(data['reset'])
@@ -7650,10 +7653,10 @@ console.log(JSON.stringify({found, none}));
 
     def test_a_filtered_view_can_be_selected_and_exported_with_its_filters_named(self):
         data = browser(S8_PRELUDE + """
-home(); openFilter('Payee'); click('set-filter:Payee:Supermarket'); click('more'); click('rec-export-open');
+home(); openFilter('Payee'); click('set-filter:Payee:Vela'); click('more'); click('rec-export-open');
 console.log(JSON.stringify({text: dialog(), count: q('#rec-exp-count').textContent}));
 """)
-        self.assertIn('Payee: Supermarket', data['text'])
+        self.assertIn('Payee: Vela', data['text'])
         self.assertEqual(data['count'], '4 records will be written.')
 
     def test_the_calendar_item_opens_the_recorded_month_and_a_day_tap_filters_transactions(self):

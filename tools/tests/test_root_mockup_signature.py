@@ -538,7 +538,7 @@ const lead = page.document.querySelector('.lead.detail'); const html = lead.inne
 console.log(JSON.stringify({die: lead.querySelectorAll('.rid .g.die.lg').length, tile: lead.querySelectorAll('.rid .g.tile').length, name: lead.querySelector('.rid-n').textContent, category: lead.querySelector('.rid-c').textContent,
   before: html.indexOf('class="rid"') >= 0 && html.indexOf('class="rid"') < html.indexOf('class="hero'), cc: lead.querySelector('.rid .g').getAttribute('style')}));
 """, "S.chips = 'sticker'")
-        self.assertEqual(sticker, {'die': 0, 'tile': 1, 'name': 'Market', 'category': 'Groceries', 'before': True, 'cc': '--cc:var(--c-groceries)'})  # DESIGN.md §9: no sticker outside a sentence chip or a trip cover
+        self.assertEqual(sticker, {'die': 0, 'tile': 1, 'name': 'Kalia', 'category': 'Groceries', 'before': True, 'cc': '--cc:var(--c-groceries)'})  # DESIGN.md §9: no sticker outside a sentence chip or a trip cover
         flat = browser("""
 page.run("openRecord('market')"); const lead = page.document.querySelector('.lead.detail');
 console.log(JSON.stringify({die: lead.querySelectorAll('.g.die').length, tile: lead.querySelectorAll('.rid .g.tile.lg').length}));
@@ -565,7 +565,7 @@ page.run("showSheet(() => 'Test', () => recordHead(recordView('market')), false,
 const sheet = page.document.querySelector('[role="dialog"]');
 console.log(JSON.stringify({mark: sheet.querySelectorAll('.rid .g.tile.lg').length, name: sheet.querySelector('.rid-n').textContent}));
 """, "S.chips = 'flat'")
-        self.assertEqual(data, {'mark': 1, 'name': 'Market'})
+        self.assertEqual(data, {'mark': 1, 'name': 'Kalia'})
         self.assertIn('--die-key:var(--sheet)', MOCKUP.read_text())
 
     def test_subscription_marks_follow_the_category_color_and_invent_no_brand_color(self):
@@ -1612,6 +1612,7 @@ console.log(JSON.stringify({same: page.run('cashReadout(cashDay(17))') === shown
 const out = {};
 calls.length = 0; page.run('MO.seen = null; render()'); out.first = calls.length;
 page.document.querySelector('[data-action="segment:Period:Week"]').click();
+page.document.querySelector('[data-action="period:previous"]').click(); /* 14-20 Sep: the step from the week with the converted record changes the approximate sign, so it crossfades (taste audit 2026-10-12, BL-1) */
 calls.length = 0;
 page.document.querySelector('[data-action="period:previous"]').click();
 const hero = page.document.querySelector('.hero');
@@ -1824,7 +1825,7 @@ window.menu = sample([0, 60, 119, 125, 300], () => { const e = document.querySel
         self.assertTrue(all(v <= 0.001 for v in data['menu'][2:]), data['menu'])
 
     def test_the_period_range_change_crossfades_the_analytics_chart_and_rolls_the_hero(self):
-        data = motion_probe('screen=analytics', "document.querySelector('[data-action=\"segment:Period:Week\"]').click(); window.a = anims(); document.querySelector('[data-action=\"period:previous\"]').click(); window.b = anims();",
+        data = motion_probe('screen=analytics', "document.querySelector('[data-action=\"segment:Period:Week\"]').click(); window.a = anims(); document.querySelector('[data-action=\"period:previous\"]').click(); anims(); document.querySelector('[data-action=\"period:previous\"]').click(); window.b = anims();",  # the second step leaves the approximate sign unchanged (taste audit 2026-10-12, BL-1)
                             "return {a: window.a, b: window.b, errors: window.__errors}")
         self.assertEqual(data['errors'], [])
         self.assertTrue(any('hero' in a['cls'] and a['props'] == ['opacity'] and a['duration'] == 200 for a in data['a']), 'a changed length crossfades the whole figure')
@@ -2232,7 +2233,7 @@ console.log(JSON.stringify(caps));
 
     def test_the_planning_caption_row_has_two_parts_and_the_over_state_states_the_overshoot_in_the_chart_once(self):
         # taste audit 2026-10-12 (MA-4): over the limit the pace chart readout states the overshoot; the figures row keeps Even pace only
-        for lang, keys, cap, status in (('en', ['Even pace'], 'Remaining\u00a0· Expense limit', 'Over €107.72'), ('ru', ['Равномерный темп'], 'Остаток\u00a0· лимит расходов', 'Перерасход 107,72 €')):
+        for lang, keys, cap, status in (('en', ['Even pace'], 'Remaining\u00a0· Expense limit \u00a0· Estimate', 'Over €107.72'), ('ru', ['Равномерный темп'], 'Остаток\u00a0· лимит расходов \u00a0· Оценка', 'Перерасход 107,72 €')):  # the budget holds a converted record: the Estimate word (taste audit 2026-10-12, BL-1)
             data = browser("""
 const lead = page.document.querySelector('.lead'), cap = lead.querySelector('div.cap'), figs = lead.querySelector('.figs');
 const f = figs.querySelectorAll('.f');

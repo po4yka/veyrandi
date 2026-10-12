@@ -205,7 +205,7 @@ class RootMockupTasteOverviewTests(unittest.TestCase):
             run("S.screen='overview'; render()");
             const diff = run('fmt(D.diff, "EUR", { sign: true })');
             const parts = q('.tile-parts').textContent;
-            assert.ok(parts.startsWith('Difference ' + diff + ' · valuation '), parts);
+            assert.ok(parts.startsWith('Difference ≈ ' + diff + ' · valuation '), parts); /* the month holds the converted record (BL-1) */
             assert.ok(!parts.includes('Cash flow'), 'one value has one name');
             run("S.lang='ru'; render()");
             assert.ok(q('.tile-parts').textContent.startsWith('Разница '), q('.tile-parts').textContent);

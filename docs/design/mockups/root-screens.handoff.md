@@ -2090,3 +2090,25 @@ Unrun checks: dark appearance, xxL, Russian layout of the changed headers, and
 VoiceOver reading of the hidden exact values. Observed in headless Chrome
 (440 pt frame, light, L, EN): the Planning lead and Envelopes header, the
 Repeating payments rows, the Capital groups, and the month sheet shell.
+
+## 2026-10-12 taste audit, records and fixtures
+
+Source: the taste review of 2026-10-12 and the change `fix-mockup-taste-audit`
+(task 4). DESIGN.md decides. Regression module:
+`tools/tests/test_root_mockup_taste_records.py`.
+
+| Finding | Change |
+| --- | --- |
+| BL-1, rows | A converted record row shows its original amount first, with the sign of the record (−₾150.71), and the converted reporting amount second with the approximate sign (≈ −€52.75), as the Accounts rows do (DESIGN.md §4 Rows). `recRowAmounts` serves Transactions, the category and account pages, refunds, the month sheet Recorded list, the budget scope, and the Analytics rows. |
+| BL-1, detail | The record detail leads with the same original amount; hidden mode shows the masked hero and the Reporting amount without ≈. The Conversion group shows the Rate and the Reporting amount (≈ −€52.75); the Original amount cell and the amount in the caption are removed because the hero shows them. |
+| BL-1, totals | A total that includes a converted record shows ≈ (DESIGN.md §6): the Transactions summary (Expense and Difference; Income has no converted record), Select (as before), the Categories values and their accessible total, the category page hero and its largest-record sentence, the Analytics hero, the Week and Top spending tile figures and the Week change line, the Net worth tile figure and its Difference part, the Planning Groceries envelope (spent and left), the Analytics Reports Cash flow row, the category page amount left, and the Ask AI total, rank, and the corrected value of a correction line. A total without a converted record stays exact. Hidden mode shows no sign. |
+| BL-1, summary cards | The Overview Cash flow card, the Planning budget card, and the Capital net worth card (its sentence "Your estimated net worth …" and its history label) follow the estimate state of DESIGN.md §4: the caption adds the word Estimate (RU Оценка) and the sentence says "spent an estimated" (RU "потратили примерно"). The heroes carry no ≈, as in the difference card catalog. |
+| MA-16 | The Rate cell reads "1 GEL = 0.35 EUR · Tue 22 Sep": the stored direction and precision of the fixture (`REC_FX`, the Capital valuation basis), or the accepted rate of a record that stores one. The 2.857 derived from the two amounts is gone. |
+| MI-2 | RU: the Estimated qualifier is "Оценка" (DESIGN.md §5 keeps the word Estimate; `RU_COPY` Estimate is Оценка), also in the plan estimate line. The trip dates read "3–9 окт.". "Not available in this preview" has one translation, "Недоступно в этом примере". |
+| MI-4 | The Add chooser Rent template is €702.00, as the planned Rent. The fixture payees are invented names without category words: Supermarket → Vela, Market → Kalia, Coffee → Little Nook, Clinic → Arden Care, Lunch → Pomo, in the ledger, the sync queue, and the import samples that mirror ledger records (so duplicate detection still finds them). Place names, the voice scripts, and the Coffee template keep their names. Not changed: the round €30.00 amounts, because every reconciled total depends on the ledger, and a fixed €30.00 pass or fee is realistic. |
+| MI-5 | New review scenario Subscription lifecycle (`sub-lifecycle`): the ledger stays; the subscriptions add a yearly plan (Photo vault), a trial (Language course), a pause (Music streaming), an end date (Mobile plan), and a skipped Internet charge on 2 Dec. The cost page footer names these cases only when the plan holds all of them (`scLifecycleShown`); the default footer no longer claims them. The default totals stay (€787.44). |
+
+Observed in headless Chrome (440 pt frame, light, L, EN): the Transactions summary
+with ≈ on Expense and Difference, the renamed payees, and the record detail that
+leads with −₾150.71. Unrun checks: dark appearance, xxL, the Russian layout of the
+two-line converted rows, and VoiceOver reading of the converted hero label.

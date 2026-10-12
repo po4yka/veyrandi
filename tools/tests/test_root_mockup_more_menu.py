@@ -117,7 +117,7 @@ console.log(JSON.stringify(out));
 """)
         self.assertEqual(data['recordMenu'], [['Change category', ''], ['Duplicate', ''], ['Record a refund', ''], ['Save as template', ''], ['Split', ''], ['Create PDF', ''], ['Link to plans', ''], ['Move to Trash', 'danger']])
         self.assertEqual(data['trashed'][0], ['supermarket'])
-        self.assertIn('Supermarket', data['sheet'])
+        self.assertIn('Vela', data['sheet'])
         self.assertIn('Thu 24 Sep · Groceries · Everyday', data['sheet'])
         self.assertIn('Restore', data['sheet'])
         self.assertNotRegex(data['sheet'], r'€\d')

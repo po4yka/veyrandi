@@ -661,9 +661,9 @@ console.log(JSON.stringify(out));
         self.assertFalse(data['layoutRow'])
         self.assertNotIn('friends', data['cats'])
         self.assertIn('No tags in this space yet', data['cats'])
-        self.assertNotIn('Supermarket', data['sync'])
+        self.assertNotIn('Vela', data['sync'])  # the fixture payees (taste audit 2026-10-12, MI-4)
         self.assertIn('2 changes in other spaces', data['sync'])
-        self.assertNotIn('Coffee', data['sync'])
+        self.assertNotIn('Little Nook', data['sync'])
 
     def test_personal_offline_queue_names_the_space_and_hides_titles_with_amounts(self):
         data = browser("""
@@ -671,9 +671,9 @@ page.run("ST.sync = 'offline'"); click('st-open'); click('st-page:sync');
 const shown = dialog(); page.run('hiddenAmounts = true'); click('sheet-back'); click('st-page:sync');
 console.log(JSON.stringify({shown, hidden: dialog()}));
 """)
-        self.assertIn('Supermarket', data['shown'])
+        self.assertIn('Vela', data['shown'])
         self.assertIn('Category changed · Personal', data['shown'])
-        self.assertNotIn('Supermarket', data['hidden'])
+        self.assertNotIn('Vela', data['hidden'])
         self.assertIn('Record added · Personal', data['hidden'])
 
     def test_sync_conflict_shows_both_versions_masks_amounts_and_confirms_the_choice(self):
