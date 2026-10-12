@@ -161,15 +161,15 @@ const rows = block.querySelectorAll('.row-main');
 console.log(JSON.stringify({head: block.querySelector('.sh').textContent, foot: block.querySelector('.secfoot').textContent,
   rows: rows.map(x => ({key: x.dataset.detailKey, text: x.querySelector('.tx').textContent, fill: x.querySelectorAll('.shr .trk i').map(i => i.getAttribute('style')), trackHidden: x.querySelector('.shr .trk').getAttribute('aria-hidden')}))}));
 """, "S.screen = 'planning'")
-        self.assertIn('€62.87', data['head'])
-        self.assertIn('/ month', data['head'])
-        self.assertIn('€754.44 / year', data['head'])
+        # taste audit 2026-10-12 (MA-5, MA-9): one yearly figure, the 12-month plan with the known price change; the rows show the plan, not the monthly charge of Upcoming
+        self.assertIn('€787.44 / year', data['head'])
+        self.assertNotIn('/ month', data['head'])
         self.assertEqual([row['key'] for row in data['rows']], ['subscription:Internet', 'subscription:Video streaming', 'subscription:Mobile plan'])
-        self.assertEqual([row['fill'] for row in data['rows']], [['width:39.6%'], ['width:20.7%'], ['width:19.1%']])
+        self.assertEqual([row['fill'] for row in data['rows']], [['width:37.9%'], ['width:24.0%'], ['width:18.3%']])  # 298.80, 188.88, and 144.00 of 787.44
         self.assertEqual([row['trackHidden'] for row in data['rows']], ['true'] * 3)
         internet, video, mobile = (row['text'] for row in data['rows'])
-        self.assertIn('€298.80 / year · renews 2 Oct', internet)
-        self.assertIn('40%', internet)
+        self.assertIn('Renews 2 Oct', internet)
+        self.assertIn('38%', internet)
         self.assertNotIn('Everyday', internet + mobile)
         self.assertIn('Credit card', video)  # the account shows only when it is not the default
         self.assertEqual(data['foot'], '3 of 5 · largest first')
@@ -214,8 +214,8 @@ console.log(JSON.stringify(groups.map(g => ({name: g.getAttribute('aria-label'),
         self.assertEqual([g['name'] for g in data], ['Assets', 'Liabilities'])
         self.assertEqual(data[0]['sections'], ['Accounts', 'Investments'])
         self.assertEqual(data[1]['sections'], ['Debts'])
-        self.assertIn('≈ €12,979.00', data[0]['head'])
-        self.assertIn('€1,920.00', data[1]['head'])
+        # taste audit 2026-10-12 (MA-6): the lead figures carry the Assets and Liabilities totals; a group header names its sections only
+        self.assertEqual([g['head'] for g in data], ['Assets', 'Liabilities'])
         self.assertEqual([x.split(' of')[0] for g in data for x in g['shares']], ['91%', '9%', '15%'])
         self.assertTrue(all('% of assets' in x for g in data for x in g['shares']))
         self.assertEqual([x for g in data for x in g['fills']], ['width:91.3%', 'width:8.7%', 'width:14.8%'])
@@ -287,21 +287,21 @@ console.log(JSON.stringify({cards: section.querySelectorAll('.cvcard').length, r
         share = decimal.Decimal(data['linked']) / decimal.Decimal(data['planned']) * 100
         self.assertAlmostEqual(float(re.search(r'width:([\d.]+)%', data['width']).group(1)), float(share), places=1)
 
-    def test_planning_shows_the_same_card_and_the_trip_page_leads_with_the_cover(self):
+    def test_planning_shows_the_trip_once_in_plans_and_the_trip_page_leads_with_the_cover(self):
         data = browser("""
 const out = {};
 page.run("S.screen = 'planning'; render()");
-const plan = page.document.querySelector('section[aria-label="Trips and events"]');
-out.planning = {cards: plan.querySelectorAll('.cvcard').length, html: plan.querySelector('.cvcard').innerHTML};
+out.planning = {cards: page.document.querySelectorAll('.cvcard').length, plans: page.document.querySelector('section[aria-label="Plans"]').textContent.includes('Tbilisi trip')};
 page.run("S.screen = 'overview'; render()");
-out.overviewHtml = page.document.querySelector('section[aria-label="Trips and events"] .cvcard').innerHTML;
+out.overviewCards = page.document.querySelectorAll('section[aria-label="Trips and events"] .cvcard').length;
 page.run('tpOpen()');
 const lead = page.document.querySelector('.page-trip .lead, .lead');
 out.trip = {covers: lead.querySelectorAll('.cvcover').length, h1: lead.querySelectorAll('h1.cvname').map(x => x.textContent), heroes: lead.querySelectorAll('.hero-days').length, firstChild: lead.children[0].getAttribute('class'), old: lead.querySelectorAll('.cs-cv, .cs-trow').length, card: page.document.querySelectorAll('.cvcard').length};
 console.log(JSON.stringify(out));
 """)
-        self.assertEqual(data['planning']['cards'], 1)
-        self.assertEqual(data['planning']['html'], data['overviewHtml'], 'Planning reuses the Overview card')
+        # taste audit 2026-10-12 (MA-9): Plans owns the trip on Planning; the context card stays on Overview
+        self.assertEqual(data['planning'], {'cards': 0, 'plans': True})
+        self.assertEqual(data['overviewCards'], 1)
         self.assertEqual(data['trip']['covers'], 1)
         self.assertEqual(data['trip']['h1'], ['Tbilisi trip'])
         self.assertEqual(data['trip']['heroes'], 1, 'the days hero is drawn once, on the cover')
@@ -328,14 +328,16 @@ console.log(JSON.stringify({inLead: lead.querySelectorAll('.cvcard').length, bel
         data = browser("""
 page.run("selectReviewScenario('hidden'); S.screen = 'overview'; render()");
 const out = {};
-for (const screen of ['overview', 'planning']) {
+for (const screen of ['overview']) {
   page.run("S.screen = '" + screen + "'; render()");
   const card = page.document.querySelector('.cvcard');
   out[screen] = {text: card.textContent.replace(/\u00a0/g, ' '), fills: card.querySelectorAll('.cvtrack i').length, tracks: card.querySelectorAll('.cvtrack').length, hero: card.querySelector('.hero-days').getAttribute('aria-label')};
 }
+page.run("S.screen = 'planning'; render()"); out.planningCards = page.document.querySelectorAll('.cvcard').length;
 console.log(JSON.stringify(out));
 """)
-        for screen in ('overview', 'planning'):
+        self.assertEqual(data['planningCards'], 0, 'Planning shows the trip once, in Plans (taste audit 2026-10-12, MA-9)')
+        for screen in ('overview',):
             card = data[screen]
             for part in ('Tbilisi trip', '3\u20139 Oct', '7 days', 'Amounts are hidden', 'days to start'):
                 self.assertIn(part, card['text'], screen)
@@ -711,13 +713,14 @@ const after = page.document.querySelector('section[aria-label="Insights"]');
 console.log(JSON.stringify({card: sec.querySelectorAll('.fcard').length, rows: rows.map(r => [r.querySelector('.t').textContent, r.querySelector('.amt .a').textContent, r.querySelectorAll('.g.tile').length]), header: sec.querySelector('.sh').textContent, dots: sec.querySelectorAll('.nmark').length, lightbulb: sec.innerHTML.includes('lightbulb'), after: after.querySelector('.sh').textContent, afterDots: after.querySelectorAll('.nmark').length}));
 """, "S.screen = 'analytics'")
         self.assertEqual(data['card'], 1)
-        self.assertEqual([[r[0].replace('New', ''), r[1]] for r in data['rows']], [['Subscriptions a year', '€754.44'], ['September coverage', '24 days'], ['Housing', '54.60%']])
+        # taste audit 2026-10-12: the 12-month plan with known price changes (MA-5) and no share insight beside the Categories list (MA-7)
+        self.assertEqual([[r[0].replace('New', ''), r[1]] for r in data['rows']], [['Subscriptions a year', '€787.44'], ['September coverage', '24 days']])
         self.assertTrue(all(r[2] == 1 for r in data['rows']))
         self.assertFalse(data['lightbulb'])
-        self.assertIn('4 new', data['header'])
-        self.assertEqual(data['dots'], 4)
-        self.assertIn('2 new', data['after'])
-        self.assertEqual(data['afterDots'], 2)
+        self.assertIn('3 new', data['header'])
+        self.assertEqual(data['dots'], 3)
+        self.assertIn('1 new', data['after'])
+        self.assertEqual(data['afterDots'], 1)
 
     def test_opening_an_insight_marks_it_as_seen(self):
         data = browser("""
@@ -726,7 +729,7 @@ page.document.querySelector('[data-action="page-close"]').click();
 console.log(JSON.stringify({seen: [...page.run('AN.seen')], header: page.document.querySelector('section[aria-label="Insights"] .sh').textContent}));
 """, "S.screen = 'analytics'")
         self.assertEqual(data['seen'], ['subscriptions'])
-        self.assertIn('3 new', data['header'])
+        self.assertIn('2 new', data['header'])
 
     def test_fact_bar_is_a_neutral_capsule_track(self):
         track, fill, card = css_rule('.ftrk'), css_rule('.ftrk i'), css_rule('.fcard')
@@ -2227,20 +2230,21 @@ console.log(JSON.stringify(caps));
                     self.assertNotRegex(html, r'[^ ]·', f'{setup} {lang}')
                     self.assertNotRegex(html, r'· ', f'{setup} {lang}')
 
-    def test_the_planning_caption_row_has_two_parts_and_the_pace_and_status_are_two_labelled_figures(self):
-        for lang, keys, cap, status in (('en', ['Even pace', 'Status'], 'Remaining · Expense limit', 'Over €107.72'), ('ru', ['Равномерный темп', 'Состояние'], 'Остаток · лимит расходов', 'Перерасход 107,72 €')):
+    def test_the_planning_caption_row_has_two_parts_and_the_over_state_states_the_overshoot_in_the_chart_once(self):
+        # taste audit 2026-10-12 (MA-4): over the limit the pace chart readout states the overshoot; the figures row keeps Even pace only
+        for lang, keys, cap, status in (('en', ['Even pace'], 'Remaining\u00a0· Expense limit', 'Over €107.72'), ('ru', ['Равномерный темп'], 'Остаток\u00a0· лимит расходов', 'Перерасход 107,72 €')):
             data = browser("""
 const lead = page.document.querySelector('.lead'), cap = lead.querySelector('div.cap'), figs = lead.querySelector('.figs');
 const f = figs.querySelectorAll('.f');
 console.log(JSON.stringify({cap: cap.textContent, capInfo: cap.querySelectorAll('button.info').length, paceInCap: cap.textContent.includes('320') || cap.querySelectorAll('.su').length,
-  count: f.length, keys: f.map((x) => x.querySelector('.k').textContent), pace: f[0].querySelector('.v').textContent, status: f[1].querySelector('.v').textContent,
-  symbol: f[1].querySelectorAll('.su.neg i svg').length, hidden: f[1].querySelector('.su i').getAttribute('aria-hidden'), order: [cap, figs, lead.querySelector('.sentcard, .sent')].map((el) => lead.children.indexOf(el))}));
+  count: f.length, keys: f.map((x) => x.querySelector('.k').textContent), chart: lead.querySelector('svg.pace .delta').textContent, figs: figs.textContent,
+  order: [cap, figs, lead.querySelector('.sentcard, .sent')].map((el) => lead.children.indexOf(el))}));
 """, f"S.screen = 'planning'; S.lang = '{lang}'")
             self.assertEqual(data['cap'].strip(), cap, lang)
             self.assertEqual((data['capInfo'], data['paceInCap']), (1, False), lang)
-            self.assertEqual((data['count'], data['keys']), (2, keys), lang)
-            self.assertEqual(data['status'], status, lang)
-            self.assertEqual((data['symbol'], data['hidden']), (1, 'true'), lang)
+            self.assertEqual((data['count'], data['keys']), (1, keys), lang)
+            self.assertEqual(data['chart'].replace('\u00a0', ' '), status, lang)
+            self.assertNotIn('107', data['figs'], lang)
             self.assertEqual(data['order'], sorted(data['order']), 'the caption row is followed by the figures row and then the summary sentence')
             self.assertEqual(data['order'][1], data['order'][0] + 1, 'the figures row directly follows the caption row')
 

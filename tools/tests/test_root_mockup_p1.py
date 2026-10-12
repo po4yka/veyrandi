@@ -1130,12 +1130,12 @@ class PlanLifecycleTests(unittest.TestCase):
 planning(); const block = q('[aria-label="Repeating payments"]')?.textContent || '';
 const routes = qa('[aria-label="Repeating payments"] [data-action]').map((x) => x.dataset.action);
 click('occ-rule:seed-rent'); const sheet = {title: q('[role="dialog"] h2').textContent, text: dialog(), acts: acts()};
-console.log(JSON.stringify({block, routes, sheet, order: screenText().indexOf('Repeating payments') > screenText().indexOf('Upcoming') && screenText().indexOf('Repeating payments') < screenText().indexOf('Trips and events')}));
+console.log(JSON.stringify({block, routes, sheet, order: screenText().indexOf('Repeating payments') > screenText().indexOf('Upcoming') && screenText().indexOf('Repeating payments') < screenText().indexOf('Subscription review')})); /* Planning no longer shows the trip card (taste audit 2026-10-12, MA-9) */
 """)
         self.assertIn('Rent', data['block'])
         self.assertIn('Gym', data['block'])
         self.assertNotIn('Weekly groceries', data['block'], 'a plan that does not repeat is not a rule')
-        self.assertIn('Active', data['block'])
+        self.assertNotIn('Active', data['block'], 'a state word shows only when a rule is not Active (taste audit 2026-10-12, MA-13)')
         self.assertIn('next 1 Oct', data['block'])
         self.assertIn('Monthly on the 1st', data['block'])
         self.assertEqual(data['routes'], ['occ-rule:seed-rent', 'occ-rule:seed-gym'])
@@ -1479,7 +1479,7 @@ console.log(JSON.stringify({block, rule, paused, skipped, form: form.slice(0, 20
         digits = re.compile(r'\d{1,3}(?:[.,]\d{2})')
         for key in ('block', 'rule', 'paused', 'skipped'):
             self.assertIsNone(digits.search(data[key]), key + ': ' + data[key])
-        self.assertIn('Amounts are hidden', data['block'])
+        self.assertIn('Monthly on the 1st', data['block'])  # a rule row shows its rule and next date and no amount in any mode (taste audit 2026-10-12, MA-9)
         self.assertIn('Paused since 24 Sep', data['paused'])
         self.assertIn('Skipped', data['skipped'])
 
@@ -1590,7 +1590,7 @@ const planning = () => { run("S.screen = 'planning'; UI.page = null; render()");
 const go = (action) => run('handleAction(' + JSON.stringify(action) + ', null)');
 const sub = (name, key) => JSON.parse(run('JSON.stringify(subByName(' + JSON.stringify(name) + (key ? ', ' + JSON.stringify(key) : '') + '))'));
 const upc = (name) => JSON.parse(run("JSON.stringify(D.upcoming.filter((u) => u.n === " + JSON.stringify(name) + ").map((u) => [u.v, u.d, u.mo, u.planDate, u.est || false, u.kind, u.evt || '']))"));
-const money = () => JSON.parse(run('JSON.stringify({m: D.subsMonth, y: D.subsYear, n: D.subs.length, up: D.upTotal})'));
+const money = () => JSON.parse(run('JSON.stringify({m: D.subsMonth, n: D.subs.length, up: D.upTotal})'));
 const openAdd = () => { planning(); click('more'); click('sub-add'); click('sub-custom'); };
 const fillSub = (o) => { for (const [k, v] of Object.entries(o)) type(k, v); };
 const addSub = (o) => { openAdd(); fillSub({'sub-name': o.name, 'sub-amount': o.amount, ...(o.next === undefined ? {} : {'sub-next': o.next})}); if (o.extra) o.extra(); click('sub-save'); };
@@ -1620,7 +1620,7 @@ console.log(JSON.stringify({subs: JSON.parse(run('JSON.stringify(D.subs.map((s) 
         self.assertEqual(data['subs'], FIXTURE_SUBS)
         self.assertEqual(data['rows'], [['Music streaming', 9.99, 28, 'Sep', 'Mon', 'sub-music-streaming', '2026-09-28'], ['Internet', 24.9, 2, 'Oct', 'Fri', 'sub-internet', '2026-10-02'], ['Mobile plan', 12, 7, 'Oct', 'Wed', 'sub-mobile-plan', '2026-10-07']])
         self.assertEqual(data['money']['m'], 62.87)
-        self.assertEqual(data['money']['y'], 754.44)
+        # the flat yearly figure D.subsYear is gone; the 12-month plan of the cost page is the one yearly figure (taste audit 2026-10-12, MA-5)
         self.assertAlmostEqual(data['money']['up'], 828.89, places=2)
         self.assertEqual(data['order'], ['Weekly groceries', 'Music streaming', 'Rent', 'Internet', 'Gym', 'Mobile plan'])
 
@@ -1697,7 +1697,6 @@ console.log(JSON.stringify({before, after, page: run('UI.page'), notice: q('.not
 """)
         self.assertEqual(data['before']['m'], 62.87)
         self.assertEqual(data['after']['m'], 72.86)
-        self.assertEqual(data['after']['y'], 874.32)
         self.assertEqual(data['after']['n'], 6)
         self.assertAlmostEqual(data['after']['up'], 828.89 + 9.99, places=2)
         self.assertEqual(data['page'], 'subscription:Cinema club')
@@ -1721,8 +1720,8 @@ const keys = qa('[aria-label="Subscriptions"] [data-action^="subscription:"]').m
 const row = qa('[aria-label="Upcoming"] .row-main').map((x) => x.textContent).find((t) => t.includes('Cinema club')) || '';
 console.log(JSON.stringify({block, keys, row}));
 """)
-        self.assertIn('€102.87', data['block'])
-        self.assertEqual(data['keys'][0], 'subscription:Cinema club', 'the largest monthly cost leads')
+        self.assertIn('€1,267.44 / year', data['block'])  # 787.44 + 12 x 40.00: the 12-month plan (taste audit 2026-10-12, MA-5)
+        self.assertEqual(data['keys'][0], 'subscription:Cinema club', 'the largest 12-month cost leads')
         self.assertIn('Renews', data['row'])
 
     def test_save_fails_keeps_the_draft_then_retry_saves_once(self):
@@ -2493,7 +2492,7 @@ console.log(JSON.stringify({empty, emptyAdd, menu, title, acct, block, up, perso
         self.assertEqual(data['title'], 'Add subscription')
         self.assertIn('Joint', data['acct'])
         self.assertIn('Team chat', data['block'])
-        self.assertIn('€8.00', data['block'])
+        self.assertIn('€96.00', data['block'])  # the 12-month plan: 12 x 8.00 (taste audit 2026-10-12, MA-5)
         self.assertNotIn('Music streaming', data['block'])
         self.assertIn('Team chat', data['up'])
         self.assertEqual(data['personal'], {'n': 5, 'has': False})

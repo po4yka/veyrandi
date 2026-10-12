@@ -364,8 +364,7 @@ svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{f
 .bs-head{display:flex;align-items:baseline;gap:8px;padding:20px 0 2px;border-bottom:.5px solid var(--sep)}
 .bs-head .bs-name{font:600 13px var(--font-content);color:var(--label2);text-transform:uppercase;letter-spacing:.06em}
 .bs-head .sp{flex:1}
-.bs-head .bs-total{font:600 15px var(--font-content);color:var(--label);font-variant-numeric:tabular-nums}
-.app.xl .bs-head .bs-name{font-size:15px}.app.xl .bs-head .bs-total{font-size:18px}
+.app.xl .bs-head .bs-name{font-size:15px}
 .sec>.shr{margin:2px 0 4px}
 /* Assets versus Liabilities balance bar on the Capital lead (signature move 1): the whole bar is the Assets; ink is the net worth, the outlined end is the Liabilities, the hard-edged stripes are the converted part (an estimate). No gradient. */
 .bb{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden;background:var(--lead-track);margin-top:16px}
@@ -562,6 +561,9 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .app.dark{--sheet:#1C1C1E;--sheet-cell:#2C2C2E}
 .preview-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.32);z-index:30;display:flex;align-items:flex-end;padding:0 12px 12px;box-sizing:border-box}
 .preview-sheet{background:var(--sheet);color:var(--label);border-radius:50px;width:100%;max-height:calc(100% - 66px);box-sizing:border-box;box-shadow:0 12px 40px rgba(0,0,0,.22),inset 0 0 0 .5px rgba(255,255,255,.18);display:flex;flex-direction:column;overflow:hidden}
+/* a large sheet (visual system: from y = 62, opaque grouped background), attached to the bottom with 38 pt top corners, as in upcoming-calendar.html */
+.preview-backdrop.large{padding:0}
+.preview-backdrop.large .preview-sheet{border-radius:38px 38px 0 0;height:calc(100% - 62px);max-height:none;box-shadow:0 -1px 0 rgba(255,255,255,.12)}
 .preview-sheet .grab{width:36px;height:5px;border-radius:3px;background:var(--label3);margin:8px auto 0;flex:none}
 .preview-sheet .nav{display:flex;align-items:center;min-height:56px;padding:0 14px;gap:8px;flex:none}
 .preview-sheet .nav h2{flex:1;text-align:center;font:600 17px/1.2 var(--font-content);color:var(--label);margin:0;min-width:0;overflow-wrap:break-word;hyphens:auto;text-wrap:balance}
@@ -3330,7 +3332,6 @@ D.netWorth = D.assets === null ? null : r2(D.assets - D.liabilities); /* 11,059.
 D.growth = D.netWorth === null ? null : r2(D.netWorth - D.trend[D.trend.length - 1][1]); /* 2,075.78 = diff + valuation */
 D.upTotal = r2(D.upcoming.reduce((s, x) => s + x.v, 0)); /* 828.89 */
 D.subsMonth = r2(D.subs.reduce((s, x) => s + x.v, 0)); /* 62.87 */
-D.subsYear = r2(D.subsMonth * 12);
 const budgetCategories = new Set(D.envelopes.map((e) => e.c));
 D.budgetRecords = D.monthActual.filter((x) => recIsSpend(x) && budgetCategories.has(x.category)); /* LANE:records */
 D.budgetExcluded = D.monthActual.filter((x) => recIsSpend(x) && !budgetCategories.has(x.category));
@@ -3759,7 +3760,7 @@ function screenTransactions() {
 
 /* ===== Planning ===== */
 /* Compact pace chart (DESIGN.md §5): cumulative actual spending as daily steps, the Even pace line, the limit as a rule, a today marker, and the amount ahead of or behind the even pace at today. No forecast. */
-/* Pace chart (DESIGN.md §5 Planning defaults): a daily step line of cumulative actual spending, the Even pace line, the limit as a rule, a today marker, and one readout at today. Over the limit the readout measures the overshoot from the limit rule and uses the negative color (proposal for the owner: the spec leaves the over state open); under the limit it measures the distance from the even pace. Line and limit labels live in the legend row, not in the plot. */
+/* Pace chart (DESIGN.md §5 Planning defaults): a daily step line of cumulative actual spending, the Even pace line, the limit as a rule, a today marker, and one readout at today. Over the limit the readout measures the overshoot from the limit rule and uses the negative color (proposal for the owner: the spec leaves the over state open); under the limit it measures the distance from the even pace. Line and limit labels live in the legend row, not in the plot. No area fill: DESIGN.md section 5 names none for the app chart; the soft fill under a line is the widget idiom of section 16. */
 function paceChart(b, o = {}) {
   const xl = S.size === 'xxL', W = ipdChartW(400) /* LANE:ipad */, H = xl ? 170 : 140, top = 12, base = H - 20, days = b.days, fs = xl ? 15 : 12;
   const over = b.spent > b.limit;
@@ -3778,7 +3779,6 @@ function paceChart(b, o = {}) {
   }
   /* a day's spending posts at the start of that day, so the series holds its value through today and meets the marker flat */
   const path = `M0 ${Y(0).toFixed(1)} ` + D.budgetCum.map(([d, v]) => `H${X(d - 1).toFixed(1)} V${Y(v).toFixed(1)}`).join(' ') + ` H${X(TODAY.d).toFixed(1)}`;
-  const area = `${path} V${y0.toFixed(1)} H0 Z`;
   const yS = Y(b.spent);
   const delta = over ? b.spent - b.limit : Math.abs(b.ahead);
   const label = over ? msg('paceOverLabel', { value: fmt(delta) }) : b.ahead === 0 ? tr('On pace') : msg(b.ahead > 0 ? 'paceAheadShort' : 'paceBehindShort', { value: fmt(delta) });
@@ -3793,8 +3793,6 @@ function paceChart(b, o = {}) {
       <defs><clipPath id="pace-over-clip"><rect x="0" y="0" width="${W}" height="${yL}"/></clipPath></defs>
       ${baseline}
       <line x1="0" y1="${y0}" x2="${W}" y2="${yL}" stroke="var(--lead-ink3)" stroke-width="1" stroke-linecap="round"/>
-      <path d="${area}" fill="var(--lead-ink)" fill-opacity=".07" stroke="none"/>
-      ${over ? `<path d="${area}" fill="var(--lead-neg)" fill-opacity=".14" stroke="none" clip-path="url(#pace-over-clip)"/>` : ''}
       <line x1="${tx}" y1="${cy + ch + 4}" x2="${tx}" y2="${y0}" stroke="var(--lead-ink3)" stroke-width="1" stroke-dasharray="2 3" stroke-linecap="round"/>
       <path d="${path}" fill="none" stroke="var(--lead-ink)" stroke-width="2" stroke-opacity=".85" stroke-linejoin="round" stroke-linecap="round"/>
       ${over ? `<path d="${path}" fill="none" stroke="var(--lead-neg)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#pace-over-clip)"/>` : ''}
@@ -3945,7 +3943,7 @@ function screenPlanning() {
   const b = D.budget;
   const toCover = D.envelopes.filter((e) => e.spent > e.limit).reduce((sum, e) => sum + actualMinor(e.spent.toFixed(2)) - actualMinor(e.limit.toFixed(2)), 0) / 100;
   const worst = plMostOverEnvelope();
-  /* Planning · Budget board: Remaining hero; caption Remaining · Expense limit, then the figures Even pace and Status (the status unit); the sentence with the spent amount, the limit, and the days left, or the envelope chip and its over amount; Cover overspend as the one resolving action; the status lives in the caption, so the foot keeps the legend only */
+  /* Planning · Budget board: Remaining hero; caption Remaining · Expense limit, then the figures Even pace and, when ahead, Status (the status unit); over the limit the chart readout states the overshoot once; the sentence with the spent amount, the limit, and the days left, or the envelope chip and its over amount; Cover overspend as the one resolving action; the status lives in the caption, so the foot keeps the legend only */
   const lead = `<div class="lead">
     ${trow(T('planning'), stepper('Sep 2026', { last: true }))}
     ${hero(b.remaining)}
@@ -3960,7 +3958,7 @@ function screenPlanning() {
   const upcoming = plUpcomingBlock();
   const subs = plSubsBlock();
   const goal = plGoalBlock();
-  return `${lead}<div class="page">${p1PlanningBlocks({ env, upcoming, context: tpContextBlock(), subs, goal })}</div>`; /* LANE:budget */
+  return `${lead}<div class="page">${p1PlanningBlocks({ env, upcoming, subs, goal })}</div>`; /* LANE:budget; the trip shows once, as its plan in Plans (taste audit 2026-10-12, MA-9); its context block stays on Overview */
 }
 /* Hidden mode keeps the Planning structure: tracks stay, marks and words about pace hide (DESIGN.md §5). */
 const plHiddenUpcomingBlock = () => sec({ title: 'Upcoming', chev: false, body: `<div class="rows">${D.upcoming.map((u) => row({ lead: glyph(u.c, { ring: true }), t: esc(u.n), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)}`, chev: false, route: u.planId ? `rec-plan:${u.planId}:${u.planDate}` /* LANE:occurrences: an occurrence opens its sheet, which shows no amount */ : 'private-detail' })).join('')}</div>` }); /* LANE:budget: shared with the no-budget screen */
@@ -3972,7 +3970,7 @@ function privatePlanning() {
   const env = sec({ title: 'Envelopes', chev: false, body: `<div class="rows">${D.envelopes.map((e) => row({ lead: glyph(e.c), t: esc(tr(e.n)), s: tr('Amounts are hidden'), extra: '<div class="mini" aria-hidden="true"></div>', chev: false, route: 'private-detail' })).join('')}</div>` });
   const upcoming = plHiddenUpcomingBlock();
   const subs = plSubsBlock({ chev: false });
-  return `${lead}<div class="page">${p1PlanningBlocks({ env, upcoming, context: tpContextBlock(), subs, hidden: true })}</div>`; /* LANE:budget */
+  return `${lead}<div class="page">${p1PlanningBlocks({ env, upcoming, subs, hidden: true })}</div>`; /* LANE:budget */
 }
 
 /* ===== Capital ===== */
@@ -4127,14 +4125,17 @@ function accountsSection(o = {}) {
   const deficits = D.accounts.filter(accountDeficit);
   const deficitSum = r2(deficits.reduce((s, a) => s + (a.v ?? 0), 0));
   const total = recAccountsTotal(); /* LANE:records: an account added in this preview joins the list and the section total */
-  return sec({ title: 'Accounts', right: approxTotal(total, approx), body: `${o.share ? capShareTrack(total) : ''}<div class="rows">${recAccountRows()}</div>${deficits.length ? `<p class="secfoot">${msg('deficitsLine', { amount: fmt(deficitSum), count: countText(deficits.length, 'account', 'accounts', 'счёт', 'счёта', 'счетов') })}</p>` : ''}` });
+  return sec({ title: 'Accounts', right: approxTotal(total, approx), body: `${o.share ? capShareTrack(total, capAssetShares()[0]) : ''}<div class="rows">${recAccountRows()}</div>${deficits.length ? `<p class="secfoot">${msg('deficitsLine', { amount: fmt(deficitSum), count: countText(deficits.length, 'account', 'accounts', 'счёт', 'счёта', 'счетов') })}</p>` : ''}` });
 }
 /* Capital as a balance sheet (signature move 1): the Assets group holds Accounts and Investments, the Liabilities group holds Debts. Each block carries a 4 pt share-of-assets track under its header. A missing total or hidden mode keeps the track and drops the fill and the text. */
-function capShareTrack(part) {
+function capShareTrack(part, whole) { /* whole: the share from capAssetShares when the part belongs to the asset total */
   const frac = !hiddenAmounts && D.assets > 0 && part !== null ? part / D.assets : null;
-  return shareTrack(frac || 0, frac === null ? '' : msg('capShareOfAssets', { value: Math.round(frac * 100) }));
+  return shareTrack(frac || 0, frac === null ? '' : pctPair(msg('capShareOfAssets', { value: percentText(whole ?? Math.round(frac * 100)) }), msg('capShareOfAssets', { value: exactPct(frac) })));
 }
-const capGroup = (name, value, body) => `<div role="group" aria-label="${esc(tr(name))}"><div class="bs-head"><span class="bs-name">${esc(tr(name))}</span><span class="sp"></span><span class="bs-total">${value}</span></div>${body}</div>`;
+/* Accounts and Investments are the parts of the asset total: whole shares that add up to 100 */
+const capAssetShares = () => (D.assets > 0 && D.invTotal !== null ? ovShares([recAccountsTotal(), D.invTotal], D.assets) : null) || [];
+/* a group names its sections; the lead figures carry the Assets and Liabilities totals once (taste audit 2026-10-12, MA-6) */
+const capGroup = (name, body) => `<div role="group" aria-label="${esc(tr(name))}"><div class="bs-head"><span class="bs-name">${esc(tr(name))}</span></div>${body}</div>`;
 /* Assets versus Liabilities balance bar (signature move 1): the whole bar is the Assets; the ink segment is the net worth, the outlined end is the Liabilities, and the hard-edged 135 degree stripes (DESIGN.md §5, not a gradient) mark the part converted from GEL, which is an estimate. An incomplete value or hidden mode shows the track only. */
 const BB_HATCH = '<pattern id="bb-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="ln" width="3" height="6"/></pattern>';
 function balanceBar() {
@@ -4161,7 +4162,7 @@ function screenCapital() {
   const lead = `<div class="lead">
     ${trow(T('capital'), asof(`${tr('As of')} ${fixtureDate(TODAY.label)}`))}
     ${hero(D.netWorth)}
-    ${capLine([{ b: 'Net worth' }, { v: cpAsOf() }, { html: `<b class="nw">${esc(tr(incomplete ? 'Incomplete' : 'Estimate'))}</b> <button type="button" class="info" data-action="valuation-basis" aria-haspopup="dialog" aria-label="${esc(tr('Valuation basis'))}">${sf('info.circle')}</button>` }])}
+    ${capLine([{ b: 'Net worth' }, { html: `<b class="nw">${esc(tr(incomplete ? 'Incomplete' : 'Estimate'))}</b> <button type="button" class="info" data-action="valuation-basis" aria-haspopup="dialog" aria-label="${esc(tr('Valuation basis'))}">${sf('info.circle')}</button>` }])}
     ${sentence}
     ${incomplete ? actCapsule(D.rateGEL === null ? 'Add rate' : 'Add price', 'valuation-basis').replace('class="act"', 'class="act actbtn"') : ''}
     ${balanceBar()}
@@ -4169,20 +4170,20 @@ function screenCapital() {
     ${capitalHistory()}
   </div>`;
   const accounts = accountsSection({ share: true });
-  const inv = sec({ title: 'Investments', right: totalAmount(D.invTotal), body: `${capShareTrack(D.invTotal)}<div class="rows">
+  const inv = sec({ title: 'Investments', right: totalAmount(D.invTotal), body: `${capShareTrack(D.invTotal, capAssetShares()[1])}<div class="rows">
       ${D.investments.map(capInvestmentRow).join('')}
     </div>` });
-  const debts = sec({ title: 'Debts', right: m(D.liabilities), body: `${capShareTrack(D.liabilities)}<div class="rows">
+  const debts = sec({ title: 'Debts', body: `${capShareTrack(D.liabilities)}<div class="rows">
       ${D.debts.map(capDebtRow).join('')}
     </div>` });
-  return `${lead}<div class="page">${capGroup('Assets', approxTotal(D.assets, approx), accounts + inv)}${capGroup('Liabilities', m(D.liabilities), debts)}</div>`;
+  return `${lead}<div class="page">${capGroup('Assets', accounts + inv)}${capGroup('Liabilities', debts)}</div>`;
 }
 /* Hidden mode keeps the Capital structure: the as-of date, the subject, fixed tracks and dates, and the three sections with names (DESIGN.md §5, §12). */
 function privateCapital() {
-  const lead = `<div class="lead">${trow(T('capital'), asof(`${tr('As of')} ${fixtureDate(TODAY.label)}`))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div>${capLine([{ b: 'Net worth' }, { v: cpAsOf() }])}<p class="sent-hidden">${msg('hiddenCapitalSummary', { date: fixtureDate(TODAY.label, 'long') })}</p>${balanceBar()}<div class="figs"><div class="f"><div class="k">${tr("Assets")}</div><div class="v">€••••</div></div><div class="f"><div class="k">${tr("Liabilities")}</div><div class="v">€••••</div></div></div>${netWorthChart({ hidden: true })}<p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
+  const lead = `<div class="lead">${trow(T('capital'), asof(`${tr('As of')} ${fixtureDate(TODAY.label)}`))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div>${capLine([{ b: 'Net worth' }])}<p class="sent-hidden">${msg('hiddenCapitalSummary', { date: fixtureDate(TODAY.label, 'long') })}</p>${balanceBar()}<div class="figs"><div class="f"><div class="k">${tr("Assets")}</div><div class="v">€••••</div></div><div class="f"><div class="k">${tr("Liabilities")}</div><div class="v">€••••</div></div></div>${netWorthChart({ hidden: true })}<p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
   const hiddenRows = (items) => `<div class="rows">${items.map((x) => row({ lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
   const hiddenSec = (title, items) => sec({ title, chev: false, body: capShareTrack(null) + hiddenRows(items) });
-  return `${lead}<div class="page">${capGroup('Assets', '', hiddenSec('Accounts', [...D.accounts, ...stSpace('personal').accounts.map((a) => ({ n: a.name, ic: ST_ACCT_ICON[a.type] }))]) + hiddenSec('Investments', D.investments))}${capGroup('Liabilities', '', hiddenSec('Debts', D.debts))}</div>`;
+  return `${lead}<div class="page">${capGroup('Assets', hiddenSec('Accounts', [...D.accounts, ...stSpace('personal').accounts.map((a) => ({ n: a.name, ic: ST_ACCT_ICON[a.type] }))]) + hiddenSec('Investments', D.investments))}${capGroup('Liabilities', hiddenSec('Debts', D.debts))}</div>`;
 }
 
 function analysisComparison() {
@@ -4366,7 +4367,7 @@ const RU_COPY = {
   "Category contributions to change": "Вклад категорий в изменение",
   "Second week minus first week": "Вторая неделя минус первая",
   "About 0.5 of a monthly net pay": "Около 0,5 месячного дохода после налогов",
-  "Local projection from the current monthly total": "Расчёт на основе текущей месячной суммы",
+  "Next 12 months, with known price changes": "Следующие 12 месяцев с известными изменениями цен",
   "September coverage": "Данные за сентябрь",
   "Records through 24 Sep. No August records to compare.": "Операции по 24 сентября. Данных за август для сравнения нет.",
   "Compare periods": "Сравнить периоды",
@@ -4674,8 +4675,8 @@ const MESSAGES = {
     "Расход {spent} из лимита {limit} по {date}; {ahead}; равномерный темп {pace}"
   ],
   "envelopesSummary": [
-    "{over} over <small>· {amount} to cover</small>",
-    "превышено: {over} <small>· покрыть {amount}</small>"
+    "{over} over <small>· {amount} above envelope limits</small>",
+    "превышено: {over} <small>· {amount} сверх лимитов конвертов</small>"
   ],
   "envelopeOver": [
     "<span class=\"neg\">{symbol} Over</span> · limit {limit}",
@@ -5630,7 +5631,7 @@ function sheetMarkup() {
   const ph = '<span class="tb ph" aria-hidden="true"></span>'; /* nav.bare: the actions sit in a pinned footer of the body, so the nav holds the title only */
   const left = nav.bare ? ph : nav.left ? `<button type="button" class="tb glass txt" data-action="${esc(nav.left.action)}">${esc(tr(nav.left.label))}</button>` : sheet.parent ? `<button type="button" class="tb glass" data-action="sheet-back">${sf('chevron.backward')}<span class="vh">${esc(tr('Back'))}</span></button>` : '<span class="tb ph" aria-hidden="true"></span>';
   const right = nav.bare ? ph : nav.right ? `<button type="button" class="tb glass txt${nav.right.primary ? ' primary' : ''}" data-action="${esc(nav.right.action)}">${esc(tr(nav.right.label))}</button>` : UI.entryDismissal ? '<span class="tb ph" aria-hidden="true"></span>' : `<button type="button" class="tb glass" data-action="close">${sf('xmark')}<span class="vh">${esc(tr('Close'))}</span></button>`;
-  return `<div class="preview-backdrop${ipdSheetClass(sheet) /* LANE:ipad */}" data-action="${nav.dismiss ? esc(nav.dismiss) : nav.left ? esc(nav.left.action) : 'close'}"><section class="preview-sheet"${stFixed(sheet) || recLarge(sheet) || sheet.large ? ' data-stack="settings"' : ''} role="dialog" aria-modal="true" aria-labelledby="preview-title" tabindex="-1"><div class="grab" aria-hidden="true"></div><div class="nav">${left}<h2 id="preview-title">${esc(title)}</h2>${right}</div><div class="body">${sheetValue(sheet.body)}</div></section></div>${sheet.ask ? sheet.ask() : ''}`;
+  return `<div class="preview-backdrop${ipdSheetClass(sheet) /* LANE:ipad */ || (sheet.key === 'month' ? ' large' : '') /* the month grid is a large sheet with the calendar artifact's shell (taste audit 2026-10-12, MA-17) */}" data-action="${nav.dismiss ? esc(nav.dismiss) : nav.left ? esc(nav.left.action) : 'close'}"><section class="preview-sheet"${stFixed(sheet) || recLarge(sheet) || sheet.large ? ' data-stack="settings"' : ''} role="dialog" aria-modal="true" aria-labelledby="preview-title" tabindex="-1"><div class="grab" aria-hidden="true"></div><div class="nav">${left}<h2 id="preview-title">${esc(title)}</h2>${right}</div><div class="body">${sheetValue(sheet.body)}</div></section></div>${sheet.ask ? sheet.ask() : ''}`;
 }
 /* showSheet(title, body, privacySafe, source, o): source is the control that opened a level above the open sheet (Back returns to it); o.key replaces the open level with the same key; o.raw keeps a typed name exactly as entered; o.nav gives text buttons (Cancel / Save). */
 function showSheet(title, body, privacySafe = false, source = null, o = {}) {
@@ -6009,7 +6010,7 @@ function renderPanel() {
 const NOTES = {
   overview: 'In the default arrangement, Cash flow leads with the Difference, a summary sentence, and a column for the recorded expense of each day on one zero-based scale, a dashed daily-average rule, income dots under the income days, a readout above the plot that shows the selected day (the month to date at rest), and exact source and list routes. Flow mode draws a diagram in the same lead: one pooled Income node, the four largest categories and Other as nodes, and a neutral Difference node, joined by flat neutral bands; each node label opens its records and Show as list opens the exact list. The Customize preview can add, hide, and reorder blocks; the first visible block gets the lead sheet. Categories shows a 16 pt share strip with the leading segment named, the four largest categories, and one Other group; its header opens the complete list. Upcoming draws a 14-day runway of calendar tiles above its rows. Trips and events shows the Tbilisi trip as a cover card that opens the trip page. In the Customize preview a menu move shifts the neighboring rows into the gap. Insight is a fact card: the count of work hours, a capsule bar against the paid hours, the share line, the qualifier, and one action that opens the insight page.',
   transactions: 'A row tap pushes the record detail page: the hero amount, the payee under it, in-place fields (Category, Trip or event, Payee, Note, Tags, Attachment), Edit for Amount, Currency, Account, Type, and Date, a conversion group for a foreign-currency record, a toolbar menu with Change category, Duplicate, and Move to Trash, and the payee-rule offer with a batch preview after a category change. Record detail in the panel switches to the read-only space without inline controls. Sheets use one shell with a grabber and a navigation bar; a record opened from a list sheet is a level above it with Back. The normal view contains a visible search route, compact Income / Expense / Difference summary, record count, period stepper, search, filters, day totals with a day-total bar under each header, and source rows. Search and filters change the displayed fixture records; details are read-only previews.',
-  planning: 'Lead: Remaining with an Info button for the budget scope, the summary sentence, the pace chart (step series, even-pace line, dashed limit rule, today marker, one readout: the overshoot from the limit in the negative color when over, the distance from the even pace otherwise), and a legend row with the chip and the line values. Envelopes show the remaining amount, a spent or pace-status secondary line, the limit share and the overshoot in the bar, and one labelled Cover per over row. Upcoming is a week strip of the same calendar tiles as the month grid, with the shown week and a text Expand button that opens the month sheet with Planned and Recorded views. Envelopes rank over, ahead, then on pace, with an 8 pt bar and a gap at the limit on an over row. Subscriptions are a cost list: the monthly and yearly cost, the largest three by monthly cost with a share bar each, and how many show. Hidden mode keeps the structure with tracks only. Earlier text: The normal view states an all-account September expense limit for Groceries, Eating out, and Transport. The common ledger supplies Remaining, cumulative daily spending, and envelopes. Budget scope lists included source records and other-category exclusions. The normal view contains a summary sentence, a pace chart, envelope bars, upcoming examples, and the planned Tbilisi trip as the same cover card. Cover opens an exact before/after preview; it does not change a budget record.',
+  planning: 'Lead: Remaining with an Info button for the budget scope, the summary sentence, the pace chart (step series, even-pace line, dashed limit rule, today marker, one readout: the overshoot from the limit in the negative color when over, the distance from the even pace otherwise), and a legend row with the chip and the line values. Envelopes show the remaining amount, a spent or pace-status secondary line, the limit share and the overshoot in the bar, and one labelled Cover per over row. Upcoming is a week strip of the same calendar tiles as the month grid, with the shown week and a text Expand button that opens the month sheet with Planned and Recorded views. Envelopes rank over, ahead, then on pace, with an 8 pt bar and a gap at the limit on an over row. Subscriptions are a cost list: the 12-month plan with the known price changes, the largest three by that plan with a share bar each, and how many show. Hidden mode keeps the structure with tracks only. Earlier text: The normal view states an all-account September expense limit for Groceries, Eating out, and Transport. The common ledger supplies Remaining, cumulative daily spending, and envelopes. Budget scope lists included source records and other-category exclusions. The normal view contains a summary sentence, a pace chart, envelope bars, upcoming examples, and the planned Tbilisi trip as the same cover card. Cover opens an exact before/after preview; it does not change a budget record.',
   capital: 'The lead holds the as-of date, the net worth estimate with an Info button to the valuation basis, the estimate sentence (grew, fell, or unchanged, with the cash flow and valuation parts), Assets and Liabilities, and the net worth history: a data-fit line on a date-proportional axis with trailing value labels, the earlier months in the neutral color and the current period in the tint, a tap on a mark that opens the snapshot, 3M and All ranges, and Show as list. An incomplete current snapshot draws no mark. Hidden mode keeps the tracks, the dates, and the three sections with names under their two groups. A balance bar under the sentence shows the net worth, the estimated GEL conversion as stripes, and the liabilities as an outlined end, with a key under it. The sections sit under Assets and Liabilities, and each block carries its share of the assets as a track. Account rows keep native units as the amount and the converted total on the secondary line. Six month-end snapshots carry their composition for the snapshot detail.',
   analytics: 'The normal view contains the period stepper, Week / Month / Year control, Expense report, complete category values, and an explanation of changes between two covered equal-duration September weeks. Report and contribution routes retain their source scope. Period totals use covered September records; missing coverage is labeled. Insights lead with the Laptop plan fact card, then three rows that each carry their exact fact. The September story opens a story page for the incomplete month. Ask AI is a conversation page with a scope capsule, suggestions, a composer, and an evidence-first fixture answer or an unavailable-provider state.',
 };
@@ -6023,10 +6024,10 @@ function renderNotes() {
     ['harbor', 'Harbor palette', S.pal === 'harbor', 'Accepted default tint since 2026-10-08; Lagoon remains available.'],
     ['category-strip', 'Ranked category strip', !!document.querySelector('#category-chart-overview, #category-chart-analytics'), 'A 16 pt share strip with the leading segment named inside it and the share basis stated once. The Overview block shows the four largest categories and one Other group in the strip and the rows; the Categories header opens the complete list.'],
     ['day-bars', 'Day-total bars', !!document.querySelector('.gh-bar'), 'A 3 pt neutral ink bar on a neutral track under each Transactions day header: the day expense over the largest day expense of the month. The bar is hidden from VoiceOver; the total stays the value.'],
-    ['cost-list', 'Subscriptions as a cost list', !!document.querySelector('[data-action^="subscription:"] .shr'), 'The monthly and yearly cost in the header, rows by monthly cost with a 4 pt share bar, the yearly cost in the secondary line, and a count of the rows shown.'],
+    ['cost-list', 'Subscriptions as a cost list', !!document.querySelector('[data-action^="subscription:"] .shr'), 'The 12-month plan with the known price changes in the header, rows by that plan with a 4 pt share bar and the renewal in the secondary line, and a count of the rows shown. The dated charge stays in Upcoming.'],
     ['balance-sheet', 'Balance bar and balance sheet', !!document.querySelector('.bb'), 'An Assets versus Liabilities bar on the Capital lead, and the sections grouped under Assets and Liabilities with a 4 pt share-of-assets track each.'],
     ['over-gap', 'Over-limit envelope gap', !!document.querySelector('.mini i.over'), 'On an over envelope the category fill stops at the limit, a 2 pt gap of track marks the limit, and the negative overflow follows. DESIGN.md names the gap for a bar below its target; the over bar is not named.'],
-    ['cover-card', 'Context cover card', !!document.querySelector('.cvcard'), 'A new catalog form for a context: a card with a 132 pt flat cover in the palette middle color, pale Lucide artwork, the name and dates, a days-to-start hero in Geist Bold on the cover, and a 4 pt plan track. It shows on Overview and Planning, and the trip page leads with the cover. The catalog defines a 44 pt cover tile, and Harbor has no accepted middle and pale colors.'],
+    ['cover-card', 'Context cover card', !!document.querySelector('.cvcard'), 'A new catalog form for a context: a card with a 132 pt flat cover in the palette middle color, pale Lucide artwork, the name and dates, a days-to-start hero in Geist Bold on the cover, and a 4 pt plan track. It shows on Overview, and the trip page leads with the cover; on Planning the trip shows once, as its plan in Plans. The catalog defines a 44 pt cover tile, and Harbor has no accepted middle and pale colors.'],
     ['fact-card', 'Count-hero fact card', !!document.querySelector('.fcard'), 'The Insight block on Overview and the lead of the Analytics Insights list are a solid 26 pt card with a count hero (80 h in Geist Bold 34 pt, the unit at 0.6), a 10 pt capsule bar, the share line, and one action. DESIGN.md section 4 gives a block no hero figure and lists the Insights block as fact, visual explanation, and detail action. The three other insight rows carry an exact fact and a label-color dot until opened.'],
     ['story-proof', 'Story proof visuals', !!document.querySelector('.sproof'), 'Each story paragraph carries one neutral proof visual from the product chart language: two capsule tracks, the category share strip, week columns on tracks, and a coverage bar. DESIGN.md section 7 lists a cover, paragraphs, and then rows. Every visual has a text label and its exact values stay in the source rows.'],
     ['flow-shortfall', 'Flow shortfall source and hidden tracks', !!document.querySelector('.flow-chart'), 'When the expense is above the income, the shortfall is a neutral source node under the Income node, the Difference node is absent, and the bands leave the pooled left column, so no band names which source paid which category. In hidden mode Flow keeps neutral equal tracks with one Difference track on the right whatever its sign, and drops the bands, the amounts, the category names, and the colors. DESIGN.md section 5 names a shortfall node and one neutral node in hidden mode but gives neither a place nor a track layout.'],
@@ -6071,6 +6072,10 @@ const OV_META = {
 const pctText = (n, sign = '') => `${sign}${percentText(n)}`;
 const ovPct = (share, o = {}) => { const n = Math.round(Math.abs(share) * 100); return pctText(n, o.sign && n ? (share < 0 ? '−' : '+') : ''); };
 /* Whole percents of the parts of a total that add up to 100 (largest remainder), for the compact tiles only: full category views keep two decimals (owner decision 2026-10-11). Null when a share would mislead: no positive total, a negative part, or parts that do not add up to the total. The screen and the accessible label read the same array. */
+/* DESIGN.md section 4, owner decision of 2026-10-12: a percent on a secondary line, a caption, or a change label shows a whole percent; the accessible text keeps the exact value (two decimals), and the parts of one total add up to 100 (largest remainder) */
+const exactPct = (share) => percentText(localizedPercent(Math.abs(share) * 100));
+const pctPair = (shown, exact) => `<span aria-hidden="true">${shown}</span><span class="vh">${exact}</span>`;
+const wholeShares = (values, total) => ovShares(values, total) || values.map((v) => Math.round((v / total) * 100));
 function ovShares(values, total) {
   const sum = values.reduce((s, v) => s + v, 0);
   if (!(total > 0) || values.some((v) => v < 0) || Math.abs(sum - total) > 0.005) return null;
@@ -6256,11 +6261,8 @@ Object.assign(MESSAGES, {
   plEnvelopeOver: ['{chip} is {over} over.', 'Перерасход — {chip}{colon} {over}.'],
   plEnvelopeOverRow: ['{symbol}Over · limit {limit}', '{symbol}Перерасход · лимит {limit}'],
   plEnvelopeAheadRow: ['{symbol}Ahead · {spent} of {limit}', '{symbol}Опережение · {spent} из {limit}'],
-  /* the Subscriptions block answers what subscriptions cost (signature move 1): the monthly and yearly cost in the header, each row's yearly cost and renewal, the share of the monthly total, and how many of them show */
-  plSubsMonth: ['{total} <small>/ month</small>', '{total} <small>/ месяц</small>'],
+  /* the Subscriptions block answers what subscriptions cost (signature move 1): the 12-month plan in the header, each row's 12-month plan and renewal, the share of the plan, and how many of them show (taste audit 2026-10-12, MA-5) */
   plSubsYear: ['{total} / year', '{total} в год'],
-  plSubYearRenews: ['{year} / year · renews {date}', '{year} в год · продление {date}'],
-  plSubShare: ['{value}%<span class="vh"> of the monthly total</span>', '{value}%<span class="vh"> от суммы за месяц</span>'],
   plSubsShown: ['{shown} of {count} · largest first', '{shown} из {count} · сначала крупные'],
   plSubsShownHidden: ['{shown} of {count}', '{shown} из {count}'],
   /* the calendar tile language (signature move 6): the shown week above the strip, and the runway label that lists every day with an item */
@@ -6268,7 +6270,7 @@ Object.assign(MESSAGES, {
   runwayLabel: ['Next 14 days, {from} to {to}: {days}', 'Ближайшие 14 дней, с {from} по {to}: {days}'],
 });
 /* the status unit words of the caption: the shared "Over" key names an envelope row state, so the caption pair carries its own Russian (card catalog: Перерасход, Опережение) */
-const PL_OVER = ['Over', 'Перерасход'], PL_AHEAD = ['Ahead', 'Опережение'];
+const PL_AHEAD = ['Ahead', 'Опережение'];
 /* a status symbol before a secondary line: the tone color on the symbol only (card catalog, rows) */
 const plStatusSymbol = (tone) => `<i class="pl-st ${tone}" aria-hidden="true">${sf(tone === 'neg' ? 'exclamationmark.circle' : 'exclamationmark.triangle', { size: 11 })}</i> `;
 /* synthetic merchant marks of the subscription fixtures: a Lucide item glyph and the paying account (DESIGN.md §5, owner decision 2026-10-07). The fixtures name no known merchant, so no brand color is invented: the mark takes the Subscriptions category color, as every other item does. */
@@ -6284,17 +6286,12 @@ const plMerchant = (x) => { const fx = PL_MERCHANTS[x.n] || {}; return { kind: '
 const plMark = (spec) => entityMark({ icon: spec.icon, color: spec.color });
 const plSubsSorted = () => [...D.subs].sort((a, c) => subscriptionISO(a.next).localeCompare(subscriptionISO(c.next)));
 /* by monthly cost, largest first; hidden mode keeps the renewal order, because the cost order would disclose it */
-const plSubsByCost = () => (hiddenAmounts ? plSubsSorted() : [...D.subs].sort((a, c) => c.v - a.v));
-const plSubsHeaderValue = () => `${msg('plSubsMonth', { total: m(D.subsMonth) })}${hiddenAmounts ? '' : `<span class="v2">${msg('plSubsYear', { total: m(D.subsYear) })}</span>`}`;
+const plSubsByCost = () => { if (hiddenAmounts) return plSubsSorted(); const y = subPlanOf('personal').year; return [...D.subs].sort((a, c) => (y.get(c.id) ?? 0) - (y.get(a.id) ?? 0)); };
+/* one yearly figure: the 12-month plan of the cost page with its known price changes (taste audit 2026-10-12, MA-5); the cost page entry under the block names it without repeating the amount */
+const plSubsHeaderValue = () => msg('plSubsYear', { total: m(subPlanOf('personal').total / 100) });
 /* share track (signature move 1): a neutral ink fill on a neutral track; the track is aria-hidden and the share text, when there is one, stays readable. Hidden mode keeps the track and drops the fill and the text. */
 const shareTrack = (frac, text = '') => `<div class="shr"><span class="trk" aria-hidden="true">${frac > 0 ? `<i style="width:${(Math.min(1, frac) * 100).toFixed(1)}%"></i>` : ''}</span>${text ? `<span class="pct">${text}</span>` : ''}</div>`;
-/* a subscription row: the merchant disc, the name, the yearly cost and the renewal (the account only when it is not the default), the share of the monthly total as a bar, the monthly amount; the row opens the subscription page */
-function plSubRow(x) {
-  const spec = plMerchant(x);
-  const share = !hiddenAmounts && D.subsMonth > 0 ? x.v / D.subsMonth : 0;
-  const line = `${msg('plSubYearRenews', { year: m(r2(x.v * 12)), date: fixtureDate(x.next) })}${spec.account === ACCOUNTS[0] ? '' : ` · ${esc(spec.account)}`}`;
-  return row({ key: 'subscription:' + x.n, lead: plMark(spec), t: esc(x.n), s: line, extra: shareTrack(share, share > 0 ? msg('plSubShare', { value: Math.round(share * 100) }) : ''), amt: m(x.v), route: 'subscription:' + x.n });
-}
+let plSubRow; /* the subscription lane sets the row of the Planning block (subRowOf) */
 const plSubsBlock = (o = {}) => {
   const shown = plSubsByCost().slice(0, 3);
   return sec({ title: 'Subscriptions', chev: o.chev, right: plSubsHeaderValue(), body: `<div class="rows">${shown.map(plSubRow).join('')}</div><p class="secfoot">${msg(hiddenAmounts ? 'plSubsShownHidden' : 'plSubsShown', { shown: shown.length, count: D.subs.length })}</p>` });
@@ -6305,9 +6302,9 @@ function plBudgetCaption(b, o = {}) {
   const info = `<button type="button" class="info" data-action="budget-scope" aria-label="${esc(tr('Budget scope'))}" aria-haspopup="dialog">${sf('info.circle')}</button>`;
   return capLine([{ b: 'Remaining' }, { html: `<span class="nw">${esc(tr('Expense limit'))} ${info}</span>` }]);
 }
-/* the budget figures: the even-pace amount once, and the status unit (Over or Ahead, symbol and word with the amount) as its own labelled figure; the shared .figs grammar, two figures under one caption; hidden mode has no figures row */
+/* the budget figures: the even-pace amount once, and the Ahead status unit (symbol and word with the amount) as its own labelled figure; the shared .figs grammar under one caption; hidden mode has no figures row. Over the limit, the pace chart readout states the overshoot (DESIGN.md section 5), so no Status figure repeats it. */
 function plBudgetFigs(b) {
-  const status = b.spent > b.limit ? ['neg', PL_OVER, b.spent - b.limit] : b.ahead > 0 ? ['warn', PL_AHEAD, b.ahead] : null;
+  const status = b.spent > b.limit ? null : b.ahead > 0 ? ['warn', PL_AHEAD, b.ahead] : null;
   const fig = (k, v) => `<div class="f"><div class="k">${esc(tr(k))}</div><div class="v">${v}</div></div>`;
   return `<div class="figs">${fig('Even pace', esc(fmt(b.paceAmount)))}${status ? fig('Status', statusUnit(status[0], status[1], fmt(status[2]))) : ''}</div>`;
 }
@@ -6334,7 +6331,7 @@ Object.assign(RU_COPY, {
 });
 Object.assign(MESSAGES, {
   /* the share of the assets under a Capital block header (signature move 1) */
-  capShareOfAssets: ['{value}% of assets', '{value}% от активов'],
+  capShareOfAssets: ['{value} of assets', '{value} от активов'],
   /* the chip clause carries no amount: the sentence keeps the §4 limit of three amounts */
   cpGrewMost: ['{chip} grew the most.', 'Наибольший рост — {chip}.'],
   cpAsOf: ['as of {date}', 'на {date}'],
@@ -6726,8 +6723,8 @@ Object.assign(MESSAGES, {
   anLaptopBasis: ['Basis: the planned purchase of {amount} against the net pay of {pay} for 160 paid hours in September. Work hours are a money comparison, not time lost.', 'Основа: планируемая покупка {amount} в сравнении с доходом после налогов {pay} за 160 оплаченных часов в сентябре. Рабочие часы — сравнение денег, а не потерянного времени.'],
   anLaptopRow: ['Planned purchase · not a record', 'Планируемая покупка · не операция'],
   anSubsSentence: ['{count} in {chip} cost {month} a month; the largest is {name} at {max}.', '{count} — {chip} {month} в месяц; самая дорогая — {name}, {max}.'],
-  anSubsHidden: ['Subscriptions a year, from the current monthly total. Amounts are hidden.', 'Подписки за год по текущей месячной сумме. Суммы скрыты.'],
-  anSubsBasis: ['Basis: {count} with a monthly total of {month}, multiplied by 12. The projection is an estimate and includes no price change.', 'Основа: {count} с месячной суммой {month}, умноженной на 12. Прогноз — оценка; изменения цен не учитываются.'],
+  anSubsHidden: ['Subscriptions a year, from the subscription terms with the known price changes. Amounts are hidden.', 'Подписки за год по условиям подписок с известными изменениями цен. Суммы скрыты.'],
+  anSubsBasis: ['Basis: the planned charges of {count} in the next 12 months, from their terms, with the known price changes. This is the plan of the Subscription costs page.', 'Основа: плановые списания за следующие 12 месяцев по условиям подписок ({count}), с известными изменениями цен. Это план страницы «Расходы на подписки».'],
   anNextPayment: ['Next payment {date}', 'Следующий платёж {date}'],
   anCoverageSentence: ['{count} through {date}, {expense} of expense; {chip} is the largest part at {amount}.', '{count} по {date}, расходы — {expense}; крупнейшая часть — {chip} {amount}.'],
   anCoverageHidden: ['Covered September records through {date}. Amounts are hidden.', 'Учтённые операции сентября по {date}. Суммы скрыты.'],
@@ -6735,9 +6732,6 @@ Object.assign(MESSAGES, {
   anDaysLeft: ['{count} left', 'осталось {count}'],
   anAllRecords: ['All {count}', 'Все {count}'],
   anShareRow: ['{category} is {pct} of expense', '{category} — {pct} расходов'],
-  anShareSentence: ['{chip} took {amount} of the {expense} expense through {date}, in {count}.', 'Категория — {chip} {amount} из {expense} расходов по {date}, {count}.'],
-  anShareHidden: ['Share of the largest category in September. Amounts are hidden.', 'Доля крупнейшей категории за сентябрь. Суммы скрыты.'],
-  anShareBasis: ['Basis: the expense of {category} divided by all actual expense through {date}.', 'Основа: расходы категории «{category}», делённые на все учтённые расходы по {date}.'],
   anLimitCategorize: ['Categorize opens the records of this fact to put one in another category. This offline preview does not change a record from here. Open a record to change its category.', 'Команда «Указать категорию» открывает операции этого наблюдения, чтобы перенести одну в другую категорию. В этом офлайн-предпросмотре отсюда операции не меняются. Откройте операцию, чтобы сменить её категорию.'],
   anLimitExclude: ['Exclude a record removes one record from this fact and recomputes it. This offline preview keeps every record. Open a record to move it to Trash.', 'Команда «Исключить операцию» убирает одну операцию из наблюдения и пересчитывает его. В этом офлайн-предпросмотре все операции сохраняются. Откройте операцию, чтобы переместить её в корзину.'],
   anPvSentence: ['Move {amount} from {source} to {chip}', 'Перенести {amount} из категории «{source}». Куда — {chip}'],
@@ -6817,10 +6811,10 @@ function anInsight(key) {
     const subs = D.subs, top = [...subs].sort((a, b) => b.v - a.v)[0];
     return {
       title: ['Subscriptions a year', 'Подписки за год'],
-      hero: hid ? anHiddenHero() : hero(D.subsYear),
-      cap: [{ b: ['Estimate', 'Оценка'] }, { v: ['12 months at the current monthly total', '12 месяцев по текущей месячной сумме'] }],
+      hero: hid ? anHiddenHero() : hero(subPlanOf('personal').total / 100), /* one yearly figure: the 12-month plan with its known price changes (taste audit 2026-10-12, MA-5) */
+      cap: [{ b: ['Planned', 'План'] }, { v: ['Next 12 months, with known price changes', 'Следующие 12 месяцев с известными изменениями цен'] }],
       sentence: hid ? msg('anSubsHidden') : top ? msg('anSubsSentence', { count: vs(anSubsCount(subs.length)), chip: echip('subs') + (S.lang === 'ru' ? pn(':') : ''), month: vs(fmt(D.subsMonth)), name: vs(esc(tr(top.n))), max: vs(fmt(top.v)) }) : tr('No subscriptions in this scope.'),
-      basis: msg('anSubsBasis', { count: anSubsCount(subs.length), month: fmt(D.subsMonth) }),
+      basis: msg('anSubsBasis', { count: anSubsCount(subs.length) }),
       action: { label: ['Categorize', 'Указать категорию'], icon: 'tag', limit: 'anLimitCategorize' },
       sections: [{ title: 'Source records', rows: subs.map((s) => row({ lead: plMark(plMerchant(s)), t: esc(tr(s.n)), s: esc(msg('anNextPayment', { date: fixtureDate(s.next) })), amt: m(s.v), chev: false })).join('') }],
     };
@@ -6836,20 +6830,6 @@ function anInsight(key) {
       basis: msg('anCoverageBasis', { range, days }),
       action: { label: ['Add a record', 'Добавить операцию'], icon: 'plus', action: 'add' },
       sections: [{ title: 'Latest covered records', rows: `${latest.map((r) => anRecordRow(r)).join('')}${row({ lead: `<div class="g">${sf('chart.bar')}</div>`, t: esc(msg('anAllRecords', { count: anRecords(D.transactionCount) })), s: esc(range), route: 'overview-summary' })}` }],
-    };
-  }
-  if (key === 'share') {
-    const top = D.cats[0]; if (!top || !(D.expense > 0)) return null;
-    const [id, amount] = top, pct = Math.round(amount / D.expense * 100);
-    const records = D.monthActual.filter((x) => x.category === id && x.amountMinor < 0);
-    return {
-      title: ['Share of expense', 'Доля расходов'],
-      hero: heroUnit('percent', pct, '%', { hide: true }),
-      cap: hid ? [{ v: ['September', 'сентябрь'] }] : [{ b: categoryName(id) }, { v: ['September', 'сентябрь'] }],
-      sentence: hid ? msg('anShareHidden') : msg('anShareSentence', { chip: echip(id) + (S.lang === 'ru' ? pn(':') : ''), amount: vs(fmt(amount)), expense: vs(fmt(D.expense)), date: vs(esc(today)), count: vs(anRecords(records.length)) }),
-      basis: msg('anShareBasis', { category: categoryName(id), date: today }),
-      action: { label: ['Categorize', 'Указать категорию'], icon: 'tag', limit: 'anLimitCategorize' },
-      sections: [{ title: 'Records in the category', rows: records.map((r) => anRecordRow(r)).join('') }],
     };
   }
   return null;
@@ -6882,16 +6862,14 @@ function anInsightRows() {
   const tile = anTile;
   const fact = (key, mark, title, caption, value) => row({ lead: mark, t: esc(title) + anNew(key), s: esc(caption), amt: value, route: 'insight-page:' + key });
   const rows = [
-    fact('subscriptions', tile('calendar-sync'), tr('Subscriptions a year'), tr('Local projection from the current monthly total'), m(D.subsYear)),
+    fact('subscriptions', tile('calendar-sync'), tr('Subscriptions a year'), tr('Next 12 months, with known price changes'), m(subPlanOf('personal').total / 100)),
     fact('coverage', tile('calendar-check'), tr('September coverage'), tr('Records through 24 Sep. No August records to compare.'), esc(countText(TODAY.d, 'day', 'days', 'день', 'дня', 'дней'))),
   ];
-  const top = D.cats[0];
-  if (top && D.expense > 0 && !hiddenAmounts) rows.push(fact('share', glyph(top[0]), categoryName(top[0]), `${tr('Share of expense')} · ${tr('largest category')}`, esc(anShare(top[1]))));
-  return rows;
+  return rows; /* no share insight: the Categories list on the same screen shows the largest share (taste audit 2026-10-12, MA-7) */
 }
 /* the Insights section of the Analytics root: the lead fact card, then the fact rows; the header counts the insights not yet opened */
 function anInsightsSection() {
-  const keys = ['laptop', 'subscriptions', 'coverage', ...(D.cats[0] && D.expense > 0 && !hiddenAmounts ? ['share'] : [])], unseen = keys.filter((k) => !AN.seen.has(k)).length;
+  const keys = ['laptop', 'subscriptions', 'coverage'], unseen = keys.filter((k) => !AN.seen.has(k)).length;
   return sec({ title: 'Insights', right: unseen ? `${unseen} <small>${tr('new')}</small>` : '', body: `${anFactCard()}<div class="rows an-fact-rows">${anInsightRows().join('')}</div>` });
 }
 const anSheetSections = (ins) => ins.sections.map((s) => `<h3>${esc(tr(s.title))}</h3><div class="rows">${s.rows}</div>`).join('');
@@ -14470,7 +14448,7 @@ function budEmptyPlanning(hidden = false) { /* the Personal demo screen without 
   if (BUD.by.personal !== null) return null;
   const rw = !isReadOnly();
   const empty = `<div class="st-empty"><span class="ei">${sf('tray')}</span><h2>${esc(tr('No budget yet'))}</h2><p>${esc(tr(rw ? 'Set a limit for a category. Spending, pace and envelopes follow your records.' : 'This space has no budget.'))}</p>${rw ? `<div class="acts">${actCapsule('Set a budget', 'bud-open', { icon: 'pencil', prominent: true })}</div>` : `<p>${esc(stLimitLine())}</p>`}</div>`;
-  return `<div class="lead">${trow(T('planning'), stepper('Sep 2026', { last: true }))}${empty}</div><div class="page">${p1PlanningBlocks({ env: '', upcoming: hidden ? plHiddenUpcomingBlock() : plUpcomingBlock(), context: tpContextBlock(), subs: plSubsBlock(hidden ? { chev: false } : {}), goal: hidden ? '' : plGoalBlock(), hidden })}</div>`;
+  return `<div class="lead">${trow(T('planning'), stepper('Sep 2026', { last: true }))}${empty}</div><div class="page">${p1PlanningBlocks({ env: '', upcoming: hidden ? plHiddenUpcomingBlock() : plUpcomingBlock(), subs: plSubsBlock(hidden ? { chev: false } : {}), goal: hidden ? '' : plGoalBlock(), hidden })}</div>`;
 }
 const budIncludedText = () => esc(msg('budIncluded', { names: new Intl.ListFormat(S.lang === 'ru' ? 'ru' : 'en-US', { style: 'long', type: 'conjunction' }).format(D.envelopes.map((e) => S.lang === 'ru' ? '«' + tr(e.n) + '»' : tr(e.n))) }));
 const budScopeAction = () => isReadOnly() ? '' : `<div class="preview-actions">${actionButton('Edit budget', 'bud-open')}</div>`;
@@ -14564,7 +14542,7 @@ function occRuleWord(p) { /* the state of a repeating payment: a symbol and a wo
   const ap = occActivePause(p);
   if (ap) return { icon: 'minus.circle', text: ap.to ? msg('occPausedUntil', { date: recDay(ap.to) }) : msg(ap.from > REC_TODAY ? 'occPausesFrom' : 'occPausedSince', { date: recDay(ap.from) }) };
   if (p.until) return p.until >= REC_TODAY ? { icon: 'calendar.badge.clock', text: msg('occEndsAfter', { date: recDay(p.until) }) } : { icon: 'xmark.circle', text: msg('occEndedOn', { date: recDay(p.until) }) };
-  return { icon: 'checkmark.circle.fill', text: tr('Active') };
+  return { icon: 'checkmark.circle.fill', text: tr('Active'), active: true };
 }
 const occDay = (n) => { if (S.lang === 'ru') return String(n); const t = n % 100; return n + (t >= 11 && t <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] || 'th'); };
 const occIntended = (p) => (p.repeat && Number(p.repeat.on)) || Number(p.date.slice(8));
@@ -15136,10 +15114,10 @@ function occRulesBlock(o = {}) {
   const rules = occRules(); if (!rules.length) return '';
   const rows = rules.map((p) => {
     const w = occRuleWord(p), next = occChainNext(p);
-    return row({ key: 'rule:' + p.id, lead: glyph(p.cat, { ring: true }), t: esc(p.name), s: `${esc(occRepeatLine(p))}${next ? ' · ' + esc(msg('occNextShort', { date: recDay(next) })) : ''}`, extra: `<div class="s">${sf(w.icon)} ${esc(w.text)}</div>`,
-      amt: o.hidden || hiddenAmounts ? undefined : esc(recFmt(p.curMinor, p.cur)), amt2: !(o.hidden || hiddenAmounts) && p.est === 'Estimated' ? esc(tr('Estimated')) : '', route: 'occ-rule:' + p.id });
+    /* the rule and its next date; the amount belongs to the dated occurrence in Upcoming, and a state word shows only when the rule is not Active (taste audit 2026-10-12, MA-9 and MA-13) */
+    return row({ key: 'rule:' + p.id, lead: glyph(p.cat, { ring: true }), t: esc(p.name), s: `${esc(occRepeatLine(p))}${next ? ' · ' + esc(msg('occNextShort', { date: recDay(next) })) : ''}`, extra: w.active ? '' : `<div class="s">${sf(w.icon)} ${esc(w.text)}</div>`, route: 'occ-rule:' + p.id });
   }).join('');
-  return plSec('Repeating payments', `<div class="rows">${rows}</div>${o.hidden || hiddenAmounts ? `<p class="secfoot">${esc(tr('Amounts are hidden'))}</p>` : ''}`);
+  return plSec('Repeating payments', `<div class="rows">${rows}</div>`);
 }
 P1_PLANNING.push({ after: 'upcoming', html: (o) => occRulesBlock(o) });
 P1_SPACE_BLOCKS.push(() => occRulesBlock());
@@ -15342,7 +15320,7 @@ P1_APPLY.push((input) => {
 const subDeriveBase = deriveFixture;
 deriveFixture = (input) => { /* a trial costs nothing yet: the total counts the costed states only */
   const d = subDeriveBase(input), cents = d.subs.filter((x) => x.costed !== false).reduce((sum, x) => sum + (x.eurMinor ?? Math.round(x.v * 100)), 0);
-  d.subsMonth = cents / 100; d.subsYear = r2(d.subsMonth * 12);
+  d.subsMonth = cents / 100;
   return d;
 };
 
@@ -15781,21 +15759,27 @@ Object.assign(ACTION_HANDLERS, {
 
 /* ===== Rows, the page, the menu, the list ===== */
 const subMerchant = (s) => ({ kind: 'merchant', name: s.name, icon: s.icon || 'calendar-sync', color: 'var(--c-subs)', account: recNowName(s.account) });
-function subRowOf(s, o = {}) { /* a row of the Planning block, the list sheet and another space's block */
-  const spec = subMerchant(s), st = subState(s), eur = subMonthlyEur(s), yearly = subYearlyEur(s), costed = SUB_COSTED.includes(st) && eur !== null, next = subNext(s), text = subStateText(s);
+/* the 12-month plan of a space (the cost page): one yearly figure for each subscription with its known price changes, and whole shares that add up to 100 (taste audit 2026-10-12, MA-5; DESIGN.md section 4) */
+function subPlanOf(key) {
+  const data = scData(key), costed = data.subs.filter((x) => x.eur > 0), whole = data.total > 0 ? wholeShares(costed.map((x) => x.eur), data.total) : [];
+  return { total: data.total, year: new Map(data.subs.map((x) => [x.s.id, x.eur])), whole: new Map(costed.map((x, i) => [x.s.id, whole[i]])) };
+}
+function subRowOf(s, o = {}) { /* a row of the Planning block, the list sheet and another space's block: the renewal in the line and the 12-month plan as the amount; the dated charge belongs to Upcoming (taste audit 2026-10-12, MA-9) */
+  const spec = subMerchant(s), st = subState(s), eur = subMonthlyEur(s), costed = SUB_COSTED.includes(st) && eur !== null, next = subNext(s), text = subStateText(s);
+  const plan = o.plan || subPlanOf(subFind(s.id)?.key || subKey()), year = plan.year.get(s.id) || 0;
   const sp = stSpace(s.key.split(':')[0]), account = recNowName(s.account), tail = account !== recDefaultAccount(sp) ? ` · ${esc(account)}` : '';
-  const share = !hiddenAmounts && costed && o.total > 0 ? eur / o.total : 0;
+  const share = !hiddenAmounts && costed && plan.total > 0 && year > 0 ? year / plan.total : 0;
   let line;
   if (eur === null) line = msg('subNoRate', { cur: subTerm(s).cur });
   else if (hiddenAmounts) line = text || (next ? msg('renews', { date: subDate(next) }) : '');
-  else if (st === 'active' && next) line = msg('plSubYearRenews', { year: m(yearly / 100), date: subDate(next) });
-  else if (['active', 'trial', 'prepaid', 'fixed', 'cancelling'].includes(st)) line = `${msg('plSubsYear', { total: m(yearly / 100) })}${text ? ' · ' + text : ''}`;
+  else if (st === 'active' && next) line = msg('renews', { date: subDate(next) });
   else line = text;
   const note = swRowNote(s); /* LANE:sub-track */
-  return row({ key: 'subscription:' + s.name, lead: plMark(spec), t: esc(s.name), s: line + tail + (note ? ' · ' + esc(note) : ''), extra: o.list ? '' : shareTrack(share, share > 0 ? msg('plSubShare', { value: Math.round(share * 100) }) : ''),
-    amt: hiddenAmounts || eur === null || ['paused', 'ended', 'archived'].includes(st) ? undefined : m(eur / 100), amt2: st === 'trial' && !hiddenAmounts ? esc(tr('Free trial')) : '', route: 'subscription:' + s.name });
+  return row({ key: 'subscription:' + s.name, lead: plMark(spec), t: esc(s.name), s: line + tail + (note ? ' · ' + swRowNote(s, { html: true }) : ''), ds: `${line}${tail}${note ? ' · ' + swRowNote(s, { exact: true }) : ''}`.replace(/<[^>]*>/g, ''),
+    extra: o.list ? '' : shareTrack(share, share > 0 ? msg('scShare', { shown: percentText(plan.whole.get(s.id) ?? Math.round(share * 100)), exact: exactPct(share) }) : ''),
+    amt: hiddenAmounts || !costed || !(year > 0) ? undefined : m(year / 100), amt2: st === 'trial' && !hiddenAmounts ? esc(tr('Free trial')) : '', route: 'subscription:' + s.name });
 }
-plSubRow = (x) => { const hit = subFind(x.id); return hit ? subRowOf(hit.s, { total: Math.round(D.subsMonth * 100) }) : ''; }; /* the Planning block lists the subscriptions of the store */
+plSubRow = (x) => { const hit = subFind(x.id); return hit ? subRowOf(hit.s, { plan: subPlanOf(hit.key) }) : ''; }; /* the Planning block lists the subscriptions of the store */
 function subHero(minor, cur) { /* the charge amount in its own currency, with the decimals of the currency */
   const dg = recDigits(cur), abs = (minor / 10 ** dg).toLocaleString(appLocale(), { minimumFractionDigits: dg, maximumFractionDigits: dg });
   return `<div class="hero" aria-label="${esc(recFmt(minor, cur))}">${S.lang === 'ru' ? `<span>${abs}</span><span class="cur"> ${SYM[cur] || cur}</span>` : `<span class="cur">${SYM[cur] || cur}</span><span>${abs}</span>`}</div>`;
@@ -15882,10 +15866,9 @@ const subOtherCell = (key) => { const n = subOtherCount(key); return n ? `<secti
 P1_PLANNING.push({ after: 'subs', html: () => subOtherCell('personal') });
 function subSpaceBlock(sp) {
   const key = subKey(sp), list = subList(key), shown = list.filter((s) => SUB_IN_D.includes(subState(s))), rw = !isReadOnly();
-  const cents = shown.filter((s) => SUB_COSTED.includes(subState(s))).reduce((sum, s) => sum + (subMonthlyEur(s) ?? 0), 0);
   if (!shown.length && !subOtherCount(key)) return subEmptyBlock();
-  const right = `${msg('plSubsMonth', { total: m(cents / 100) })}${hiddenAmounts ? '' : `<span class="v2">${msg('plSubsYear', { total: m(r2(cents / 100 * 12)) })}</span>`}`;
-  const rows = shown.sort((a, b) => (subMonthlyEur(b) ?? 0) - (subMonthlyEur(a) ?? 0)).map((s) => subRowOf(s, { total: cents }));
+  const plan = subPlanOf(key), right = msg('plSubsYear', { total: m(plan.total / 100) });
+  const rows = shown.sort((a, b) => (plan.year.get(b.id) ?? 0) - (plan.year.get(a.id) ?? 0)).map((s) => subRowOf(s, { plan }));
   return sec({ title: 'Subscriptions', right: hiddenAmounts ? '' : right, body: `<div class="rows">${rows.join('')}</div>` }) + subOtherCell(key) + (rw ? stGroup('', [stCell('Add subscription', { icon: 'plus', cls: 'action', action: 'sub-add' })]) : '');
 }
 P1_SPACE_BLOCKS.push(subSpaceBlock);
@@ -16121,7 +16104,7 @@ function scChart(data) { /* the 12-month plan as a radial plot, by month or by s
       { sel: SS.sel, smooth: true, name: tr('Planned cost by month') });
   } else {
     const subs = [...data.subs].sort((a, b) => b.eur - a.eur || a.s.name.localeCompare(b.s.name)), x = subs.find((y) => y.s.id === SS.subSel) || subs[0];
-    read = scRead(SS.subSel ? tr('Planned amount') : tr('Largest'), recFmt(x.eur, 'EUR'), `${x.s.name} · ${charges(x.n)}`, `<span>${msg('scShare', { value: Math.round((x.eur / data.total) * 100) })}</span>`);
+    read = scRead(SS.subSel ? tr('Planned amount') : tr('Largest'), recFmt(x.eur, 'EUR'), `${x.s.name} · ${charges(x.n)}`, `<span>${msg('scShareRead', { shown: percentText(wholeShares(subs.map((y) => y.eur), data.total)[subs.indexOf(x)]), exact: exactPct(x.eur / data.total) })}</span>`);
     chart = subs.length < 3 ? `<p class="help">${esc(tr('A radial plot needs at least three subscriptions. The rows below show each cost.'))}</p>` : scRadar(subs.map((y) => ({
       eur: y.eur, key: y.s.id, action: 'sc-sub:' + y.s.id, label: scMk(y.s), aria: msg('scSubLabel', { name: y.s.name, amount: recFmt(y.eur, 'EUR'), count: charges(y.n) }),
     })), { sel: SS.subSel, smooth: false, name: tr('Planned 12-month cost of each subscription') });
@@ -16137,16 +16120,18 @@ function scPageBody() {
   const sel = !hid && data.months.find((mo) => mo.ym === SS.sel);
   const charges = sel ? plSec(msg('scChargesIn', { month: scMonth(sel.ym, { month: 'long' }) }), `<div class="rows">${sel.charges.map((c) => row({ key: 'sc:' + c.s.id + ':' + c.iso, lead: plMark(subMerchant(c.s)), t: esc(c.s.name), s: esc(recordDate(c.iso)), amt: m(c.eur / 100), route: 'subscription:' + c.s.name })).join('')}</div>`, m(sel.eur / 100)) : '';
   const subs = hid ? [...data.subs].sort((a, b) => a.s.name.localeCompare(b.s.name)) : [...data.subs].sort((a, b) => b.eur - a.eur);
+  const whole = wholeShares(subs.map((x) => x.eur), data.total); /* whole shares that add up to 100 (DESIGN.md section 4) */
   const rows = subs.map((x) => row({ key: 'sc-sub:' + x.s.id, lead: plMark(subMerchant(x.s)), t: esc(x.s.name), s: esc(SV.per === 'month' && !hid ? tr('Average a month') : countText(x.n, 'charge in 12 months', 'charges in 12 months', 'списание за 12 месяцев', 'списания за 12 месяцев', 'списаний за 12 месяцев')),
-    extra: hid ? '' : shareTrack(x.eur / data.total, msg('scShare', { value: Math.round((x.eur / data.total) * 100) })), amt: hid ? undefined : svRowAmt(x.eur), route: 'subscription:' + x.s.name }));
+    extra: hid ? '' : shareTrack(x.eur / data.total, msg('scShare', { shown: percentText(whole[subs.indexOf(x)]), exact: exactPct(x.eur / data.total) })), amt: hid ? undefined : svRowAmt(x.eur), route: 'subscription:' + x.s.name }));
   const cats = [...subs.reduce((map, x) => map.set(x.s.cat, (map.get(x.s.cat) || 0) + x.eur), new Map())].sort((a, b) => b[1] - a[1]);
-  const strip = !hid && cats.length > 1 ? plSec('By category', `<div class="strip" aria-hidden="true">${cats.map(([id, v]) => `<i style="flex:${v};${cc(id)}"></i>`).join('')}</div><div class="grp">${cats.map(([id, v]) => stCell(esc(categoryName(id)), { raw: true, lead: `<span class="ic">${recGlyphFor({ def: true, id })}</span>`, value: `${m(v / 100)} · ${Math.round((v / data.total) * 100)}%` })).join('')}</div>`) : '';
+  const catWhole = wholeShares(cats.map((c) => c[1]), data.total);
+  const strip = !hid && cats.length > 1 ? plSec('By category', `<div class="strip" aria-hidden="true">${cats.map(([id, v]) => `<i style="flex:${v};${cc(id)}"></i>`).join('')}</div><div class="grp">${cats.map(([id, v]) => stCell(esc(categoryName(id)), { raw: true, lead: `<span class="ic">${recGlyphFor({ def: true, id })}</span>`, value: `${m(v / 100)} · ${pctPair(percentText(catWhole[cats.findIndex((c) => c[0] === id)]), exactPct(v / data.total))}` })).join('')}</div>`) : '';
   return `${lead}<div class="page">${charges}${svSections(data) /* LANE:sub-viz */}${plSec('By subscription', `${svPerSeg()}<div class="rows">${rows.join('')}</div>`)}${strip}<p class="help st-foot">${esc(tr('From the terms of each subscription. A trial, a pause, an end date, and a skipped charge are included. Recorded payments do not change this plan.'))}</p></div>`;
 }
 PAGES['sub-costs'] = { cls: 'pl-page-sub sc-page', body: scPageBody, toolbar: () => backToolbar('Subscription costs', 'page-close') };
 const scCell = (key = subKey()) => { /* the entry under the Subscriptions block: the 12-month plan */
   const total = scData(key).total;
-  return total ? `<section class="sec" aria-label="${esc(tr('Subscription costs'))}">${stGroup('', [stCell('Next 12 months', { icon: 'chart.bar', value: hiddenAmounts ? '' : m(total / 100), action: 'sub-costs' })])}</section>` : '';
+  return total ? `<section class="sec" aria-label="${esc(tr('Subscription costs'))}">${stGroup('', [stCell('Next 12 months', { icon: 'chart.bar', action: 'sub-costs' })]) /* the block header states the 12-month total once */}</section>` : '';
 };
 P1_PLANNING.push({ after: 'subs', html: () => D.subs.length ? scCell('personal') : '' });
 
@@ -16190,7 +16175,8 @@ Object.assign(MESSAGES, {
   scLargestIn: ['Largest in {month}: {amount}', 'Больше всего: {month}, {amount}'],
   scRange: ['{from} to {to}', 'с {from} по {to}'],
   scChargesIn: ['Charges in {month}', 'Списания: {month}'],
-  scShare: ['{value}%<span class="vh"> of the 12-month total</span>', '{value}%<span class="vh"> от суммы за 12 месяцев</span>'],
+  scShare: ['<span aria-hidden="true">{shown}</span><span class="vh">{exact} of the 12-month total</span>', '<span aria-hidden="true">{shown}</span><span class="vh">{exact} от суммы за 12 месяцев</span>'],
+  scShareRead: ['<span aria-hidden="true">{shown} of the 12-month total</span><span class="vh">{exact} of the 12-month total</span>', '<span aria-hidden="true">{shown} от суммы за 12 месяцев</span><span class="vh">{exact} от суммы за 12 месяцев</span>'], /* a readout keeps the visible qualifier */
 });
 Object.entries({
   'Found in your records': 'Найдено в операциях', 'Custom subscription': 'Своя подписка', 'Any name, amount, and repeat': 'Любое название, сумма и повтор', 'Common services': 'Частые сервисы',
@@ -16238,7 +16224,8 @@ function swDecisions(key = subKey()) { /* [{s, iso, by, kind, text}]: a trial th
       const prev = s.terms[k - 1];
       if (!k || t.from <= REC_TODAY || t.from > end || (prev.minor === t.minor && prev.cur === t.cur)) return;
       const same = prev.cur === t.cur, up = same && t.minor > prev.minor;
-      out.push({ s, iso: t.from, by: recAddDays(t.from, -1), kind: 'price', text: msg(up ? 'swPriceUp' : 'swPriceNew', { from: recFmt(prev.minor, prev.cur), to: recFmt(t.minor, t.cur), pct: same ? Math.abs(swPct(prev.minor, t.minor)) : 0 }) });
+      out.push({ s, iso: t.from, by: recAddDays(t.from, -1), kind: 'price', text: msg(up ? 'swPriceUp' : 'swPriceNew', { from: recFmt(prev.minor, prev.cur), to: recFmt(t.minor, t.cur), pct: percentText(same ? Math.abs(swPct(prev.minor, t.minor)) : 0) }),
+        ...(up ? { html: msg('swPriceUp', { from: esc(recFmt(prev.minor, prev.cur)), to: esc(recFmt(t.minor, t.cur)), pct: pctPair(percentText(Math.abs(swPct(prev.minor, t.minor))), exactPct((t.minor - prev.minor) / prev.minor)) }), ds: msg('swPriceUp', { from: recFmt(prev.minor, prev.cur), to: recFmt(t.minor, t.cur), pct: exactPct((t.minor - prev.minor) / prev.minor) }) } : {}) }); /* a whole percent with the exact value for assistive technology (DESIGN.md section 4) */
     });
     if (s.term && s.term.end >= REC_TODAY && s.term.end <= end) out.push({ s, iso: s.term.end, by: s.term.end, kind: 'term', text: tr('The fixed term ends. Renew it or let it end.') });
     const exp = swExpires(s.account);
@@ -16253,9 +16240,12 @@ function swNextPrice(s) { /* the first price change after today within 60 days, 
   const k = s.terms.findIndex((t, i) => i > 0 && t.from > REC_TODAY && t.from <= swEnd() && (t.minor !== s.terms[i - 1].minor || t.cur !== s.terms[i - 1].cur));
   return k > 0 ? { prev: s.terms[k - 1], t: s.terms[k] } : null;
 }
-function swRowNote(s) { /* LANE:sub-track: the row of a subscription names an announced price change */
+function swRowNote(s, o = {}) { /* LANE:sub-track: the row of a subscription names an announced price change; a whole percent with the exact value for assistive technology (DESIGN.md section 4); o.html gives the markup, o.exact the exact plain text */
   const x = swNextPrice(s); if (!x) return '';
-  return x.prev.cur === x.t.cur && !hiddenAmounts ? msg('swRowPrice', { date: subDate(x.t.from), pct: `${x.t.minor > x.prev.minor ? '+' : '−'}${percentText(Math.abs(swPct(x.prev.minor, x.t.minor)))}` }) : msg('swRowPriceHidden', { date: subDate(x.t.from) });
+  if (x.prev.cur !== x.t.cur || hiddenAmounts) return o.html ? esc(msg('swRowPriceHidden', { date: subDate(x.t.from) })) : msg('swRowPriceHidden', { date: subDate(x.t.from) });
+  const sign = x.t.minor > x.prev.minor ? '+' : '−', whole = `${sign}${percentText(Math.abs(swPct(x.prev.minor, x.t.minor)))}`, exact = `${sign}${exactPct((x.t.minor - x.prev.minor) / x.prev.minor)}`;
+  if (o.html) return msg('swRowPrice', { date: esc(subDate(x.t.from)), pct: pctPair(whole, exact) });
+  return msg('swRowPrice', { date: subDate(x.t.from), pct: o.exact ? exact : whole });
 }
 function swPriceChart(s) { /* a step line of the price in the currency of the subscription; after the today rule the line is dashed, because those prices are planned (DESIGN.md §5) */
   if (hiddenAmounts || s.terms.length < 2 || s.terms.some((t) => t.cur !== s.terms[0].cur)) return '';
@@ -16336,7 +16326,7 @@ function swPageBody() {
   const mk = (s) => plMark(subMerchant(s)), total = charges.reduce((sum, c) => sum + c.eur, 0);
   const range = msg('scRange', { from: recDay(REC_TODAY), to: recDay(swEnd()) });
   const top = `<div class="lead">${trow(tr('Subscription review'))}${hid ? plHiddenHero() : hero(total / 100)}${capLine([{ b: 'Next 60 days' }, { html: `<span class="nw">${esc(range)}</span>` }, { html: esc(countText(charges.length, 'charge', 'charges', 'списание', 'списания', 'списаний')) }])}${hid ? `<p class="cap">${esc(tr('Amounts are hidden'))}</p>` : ''}</div>`;
-  const decisions = dec.length ? plSec('Needs a decision', `<div class="rows">${dec.map((d) => row({ key: `sw-dec:${d.s.id}:${d.kind}:${d.iso}`, lead: mk(d.s), t: esc(d.s.name), s: hid && !['term', 'card'].includes(d.kind) ? esc(tr(SW_DEC_HIDDEN[d.kind])) : esc(d.text), amt: esc(msg('swBy', { date: subDate(d.by) })), route: 'subscription:' + d.s.name })).join('')}</div>`)
+  const decisions = dec.length ? plSec('Needs a decision', `<div class="rows">${dec.map((d) => row({ key: `sw-dec:${d.s.id}:${d.kind}:${d.iso}`, lead: mk(d.s), t: esc(d.s.name), ...(hid && !['term', 'card'].includes(d.kind) ? { s: esc(tr(SW_DEC_HIDDEN[d.kind])) } : { s: d.html || esc(d.text), ds: d.ds }), amt: esc(msg('swBy', { date: subDate(d.by) })), route: 'subscription:' + d.s.name })).join('')}</div>`)
     : plSec('Needs a decision', `<p class="help sw-none">${esc(tr('Nothing needs a decision in the next 60 days.'))}</p>`);
   const coming = charges.length ? plSec('Charges in the next 60 days', `<div class="rows">${charges.map((c) => row({ key: `sw-ch:${c.s.id}:${c.iso}`, lead: mk(c.s), t: esc(c.s.name), s: esc(recordDate(c.iso)), amt: hid ? undefined : esc(recFmt(c.minor, c.cur)), route: 'subscription:' + c.s.name })).join('')}</div>`, hid ? '' : m(total / 100)) : '';
   const issues = check.filter((c) => !['matched', 'waiting'].includes(c.state)).length;
@@ -16411,7 +16401,7 @@ Object.assign(ACTION_HANDLERS, {
 /* ===== copy ===== */
 Object.assign(MESSAGES, {
   swTrial: ['The free trial ends. The first charge is {amount} on {date}.', 'Пробный период заканчивается. Первое списание {amount}, {date}.'],
-  swPriceUp: ['The price rises from {from} to {to}, {pct}% more.', 'Цена растёт с {from} до {to}, на {pct} % больше.'],
+  swPriceUp: ['The price rises from {from} to {to}, {pct} more.', 'Цена растёт с {from} до {to}, на {pct} больше.'],
   swPriceNew: ['The price changes from {from} to {to}.', 'Цена меняется с {from} на {to}.'],
   swRenew: ['Renews for {amount}. Cancel before then to stop it.', 'Продление за {amount}. Чтобы остановить, отмените раньше.'],
   swBy: ['Decide by {date}', 'Решить до {date}'],
@@ -16508,7 +16498,8 @@ function svByType(data) {
     return `${parts}<rect fill="url(#sv-hatch)" x="${f2(i * W + W * 0.18)}" y="${f2(y)}" width="${f2(W * 0.64)}" height="${f2(H - y)}"/>`;
   }).join('');
   const labels = data.months.map((mo) => `<span>${esc(scShort(mo.ym).slice(0, 1))}</span>`).join('');
-  const legend = stGroup('', types.map(([k, v]) => stCell(esc(swTypeName(k)), { raw: true, lead: `<span class="sv-sw" style="opacity:${SV_INK[rank.get(k)]}" aria-hidden="true"></span>`, value: `${m(v / 100)} · ${Math.round((v / data.total) * 100)}%` })));
+  const typeWhole = wholeShares(types.map((t) => t[1]), data.total);
+  const legend = stGroup('', types.map(([k, v]) => stCell(esc(swTypeName(k)), { raw: true, lead: `<span class="sv-sw" style="opacity:${SV_INK[rank.get(k)]}" aria-hidden="true"></span>`, value: `${m(v / 100)} · ${pctPair(percentText(typeWhole[types.findIndex((t) => t[0] === k)]), exactPct(v / data.total))}` })));
   return plSec('By type', svCard(`<svg class="sv-stack" viewBox="0 0 100 ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(msg('svTypeLabel', { types: types.map(([k, v]) => `${swTypeName(k)} ${svEur(v)}`).join(', ') }))}"><defs>${svHatch('sv-hatch', 'sv-hs')}</defs>${cols}</svg><div class="sv-ml" aria-hidden="true">${labels}</div>`) + legend);
 }
 const f2 = (v) => v.toFixed(2);
@@ -16527,14 +16518,14 @@ function svCompare(data) {
     + `<path class="sv-past" d="${line(P)}"/><path class="sv-next" d="${line(N)}"/><circle class="sv-end" cx="${X(11).toFixed(1)}" cy="${Y(N[11]).toFixed(1)}" r="3.5"/>`
     + `<text class="sv-t" x="${x0}" y="${H - 3}">${esc(msg('svMonthN', { n: 1 }))}</text><text class="sv-t" x="${x1}" y="${H - 3}" text-anchor="end">${esc(msg('svMonthN', { n: 12 }))}</text></svg>`;
   const key = `<p class="sv-legend"><span><i class="next" aria-hidden="true"></i>${esc(msg('svNextKey', { amount: svEur(N[11]) }))}</span><span><i class="past" aria-hidden="true"></i>${esc(msg('svPastKey', { amount: svEur(P[11]) }))}</span></p>`;
-  return plSec('Compared with the last 12 months', svCard(`<p class="sv-diff">${esc(msg(diff >= 0 ? 'svMore' : 'svLess', { amount: svEur(Math.abs(diff)), pct: P[11] ? Math.round((Math.abs(diff) * 100) / P[11]) : 0 }))}</p>${svg}${key}`
+  return plSec('Compared with the last 12 months', svCard(`<p class="sv-diff">${P[11] ? pctPair(esc(msg(diff >= 0 ? 'svMore' : 'svLess', { amount: svEur(Math.abs(diff)), pct: percentText(Math.round((Math.abs(diff) * 100) / P[11])) })), esc(msg(diff >= 0 ? 'svMore' : 'svLess', { amount: svEur(Math.abs(diff)), pct: exactPct(diff / P[11]) }))) : esc(msg(diff >= 0 ? 'svMore' : 'svLess', { amount: svEur(Math.abs(diff)), pct: percentText(0) }))}</p>${svg}${key}`
     + `<p class="help sv-key">${esc(tr('Solid: recorded. Dashed: planned. September 2026 counts the payments recorded so far; some are still to come.'))}</p>`));
 }
 
 /* ----- 5. the share of spending and income ----- */
 function svShare(data) {
   const month = subDiv(data.total, 12), exp = Math.round(D.expense * 100), inc = Math.round(D.income * 100);
-  const cell = (k, base) => base > 0 ? stCell(k, { value: percentText(Math.round((month * 100) / base)), sub: esc(msg('svShareOf', { part: svEur(month), base: svEur(base) })) }) + `<div class="sv-share">${shareTrack(month / base)}</div>` : '';
+  const cell = (k, base) => base > 0 ? stCell(k, { value: pctPair(percentText(Math.round((month * 100) / base)), exactPct(month / base)), sub: esc(msg('svShareOf', { part: svEur(month), base: svEur(base) })) }) + `<div class="sv-share">${shareTrack(month / base)}</div>` : '';
   return plSec('Share of the month', `${stGroup('', [cell('Of September spending', exp), cell('Of September income', inc)])}<p class="help st-foot">${esc(tr('The planned average month of subscriptions against the recorded totals of September.'))}</p>`);
 }
 
@@ -16574,8 +16565,8 @@ Object.assign(MESSAGES, {
   svMonthN: ['Month {n}', 'Месяц {n}'],
   svNextKey: ['Next 12 months, planned: {amount}', 'Следующие 12 месяцев, план: {amount}'],
   svPastKey: ['Last 12 months, recorded: {amount}', 'Последние 12 месяцев, записано: {amount}'],
-  svMore: ['{amount} more than the last 12 months, {pct}%', 'На {amount} больше, чем за последние 12 месяцев, {pct} %'],
-  svLess: ['{amount} less than the last 12 months, {pct}%', 'На {amount} меньше, чем за последние 12 месяцев, {pct} %'],
+  svMore: ['{amount} more than the last 12 months, {pct}', 'На {amount} больше, чем за последние 12 месяцев, {pct}'],
+  svLess: ['{amount} less than the last 12 months, {pct}', 'На {amount} меньше, чем за последние 12 месяцев, {pct}'],
   svShareOf: ['{part} of {base}', '{part} из {base}'],
   svWhatLabel: ['Current plan {now}; without the chosen subscriptions {then}; saving {save}', 'Текущий план {now}; без выбранных подписок {then}; экономия {save}'],
   svSave: ['Save {amount} in 12 months, about {month} a month', 'Экономия {amount} за 12 месяцев, около {month} в месяц'],

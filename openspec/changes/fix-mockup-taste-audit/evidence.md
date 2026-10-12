@@ -108,3 +108,78 @@ gestures, and VoiceOver did not run. A programmatic scroll followed by `render()
 closes an open swipe (the Transactions swipe does the same). No default fixture
 row is due and fixed, so the Approve menu item is tested through the menu builder
 of an added overdue plan.
+
+## Task 3: Planning, Capital, and Analytics
+
+Scope: MA-4, MA-5, MA-6, MA-7, MA-9, MA-13, MA-15, MA-17, and OQ-2 in
+`root-screens.html`; MA-15 in the chart gallery of `docs/design/index.html`;
+MA-17 in `upcoming-calendar.html`. Each fix was checked against DESIGN.md
+sections 4, 5, and 9 and the visual system first. No finding contradicts
+DESIGN.md, so no item is "not changed". MA-15: DESIGN.md section 5 names no area
+for the app pace chart; the soft fill under a line is the widget idiom of
+section 16. MA-17: the visual system names the large sheet (from y = 62, opaque
+grouped background); both artifacts now use it. The handoff section "2026-10-12
+taste audit, Planning, Capital, and Analytics" records each change.
+
+Red: `python3 -m unittest tools/tests/test_root_mockup_taste_planning.py` ran 9
+tests: 9 failed for the expected reasons (the Status figure, the flat €754.44,
+three "as of" and the group totals, the share insight, repeated occurrence
+amounts and the trip card, the Active word, the area fills, the floating month
+sheet, and missing exact percents).
+
+Green: the same command ran 9 tests, OK. Tests:
+`test_the_over_budget_lead_shows_the_overshoot_once_and_names_the_envelope_figure`,
+`test_one_yearly_subscription_cost_with_the_known_price_change_everywhere`,
+`test_capital_shows_each_total_and_the_as_of_date_once`,
+`test_analytics_insights_repeat_no_share_of_the_categories_list`,
+`test_planning_shows_each_item_and_amount_in_one_owner_block`,
+`test_a_repeating_rule_shows_a_state_word_only_when_it_is_not_active`,
+`test_the_pace_chart_has_no_area_fill`,
+`test_the_month_grid_uses_the_large_sheet_shell_of_the_calendar`,
+`test_secondary_percents_are_whole_with_exact_accessible_values`. The test
+computes the subscription sums (787.44, 188.88), the shares, and the exact
+percents independently with `Decimal` from the synthetic fixture values.
+
+Existing tests updated because the fix changes the asserted behavior on purpose:
+
+- `test_root_mockup_signature.py`: the over-state caption test now expects Even
+  pace only and reads the chart readout (MA-4); the cover card shows on Overview
+  only and Plans owns the trip on Planning (MA-9); the Insights rows, the "new"
+  counts, the balance-sheet group headers, and the Subscriptions header, fills,
+  and row text (MA-5, MA-6, MA-7, MA-9).
+- `test_root_mockup_p1.py`: the rule rows have no hidden-amount footnote and no
+  Active word; the block order check ends at Subscription review; the
+  subscription blocks show the 12-month plan (€96.00, €1,267.44 / year).
+- `test_root_mockup_sub_setup.py`: the cost entry shows no amount; the two
+  readouts include the hidden exact share.
+- `test_root_mockup_sub_track.py`: the row description and the decision
+  sentence keep the exact +23.09%; the line shows 23%.
+- `test_root_mockup_tiles.py`: the Russian templates take the percent text.
+
+Other checks: `python3 tools/run-python-tests.py` ran 1781 tests in 112 workers
+with 0 failed workers and 0 import errors. `token-matrix.py --fail-only` gave the
+same 15 advisory warnings as before. `git diff --check` clean.
+
+Browser: headless Chrome at a 440 pt frame, light, L, EN showed the Planning lead
+with one overshoot, the Envelopes header, the Repeating payments rows without
+amounts or Active, the Capital groups with names only, and the month grid as an
+attached large sheet.
+
+Review follow-up (2026-10-12): `test_the_cost_page_readouts_keep_the_visible_qualifier`
+failed first ("38%" only) and `test_review_follow_up_removes_dead_code_and_keeps_one_sheet_fill`
+failed first (`subsYear` in the source); the envelope wording check failed first on
+"over envelope limits". All pass after the fix: the readout uses `scShareRead`,
+the header reads "above envelope limits", and `D.subsYear`, the planning-lane
+`plSubRow`, its two messages, and the `.bs-total` CSS are removed. The test helpers
+round half up (`half_up`), as `Math.round` does; the month average keeps the
+half-to-even of `subDiv`. Integration with main c8a664ac: the signature test reads
+the RU over word "Перерасход", the area test accepts the fill of main's SF symbol
+path, and `test_mockup_design_audit_p2.test_liabilities_change_line_glues_the_date_and_the_dot`
+reads the Status word as a literal (it used the removed `PL_OVER`). Updated: the p1
+money checks drop `D.subsYear`; `test_root_mockup_sub_setup.py` reads the visible
+qualifier in the two readouts.
+
+Limits: dark appearance, xxL, Russian layout, and VoiceOver reading of the hidden
+exact values did not run. The flat yearly figure stays as fixture data
+(`D.subsYear`) because no view shows it. The overridden planning-lane
+`plSubRow` keeps its earlier text; the subscription lane replaces it at run time.

@@ -148,7 +148,8 @@ click('sc-view:sub'); const spokes = qa('.sc-chart .rd-lbl').map((x) => x.getAtt
 click('sc-sub:music-streaming'); const subCard = q('#sc-readout').textContent; click('sc-view:month'); const back = qa('.sc-chart .rd-lbl').length, noCard = !q('.sc-chart .rd.has-sel');
 console.log(JSON.stringify({cell, text, cols, ticks, curve, rows, readout, rest, pressed, dot, charges, cleared, spokes, straight, subRead, subCard, back, noCard}));
 """)
-        self.assertIn('€787.44', data['cell'])  # 754.44 at the current prices + 11 x 3.00 after the video price rise on 22 Nov
+        self.assertNotIn('€', data['cell'])  # the block header states the 12-month total once (taste audit 2026-10-12, MA-5)
+        # 787.44 = 754.44 at the current prices + 11 x 3.00 after the video price rise on 22 Nov
         self.assertIn('€787.44', data['text'])
         self.assertIn('October 2026 to September 2027', data['text'])
         self.assertIn('€65.62', data['text'])  # average a month: 787.44 / 12
@@ -166,8 +167,8 @@ console.log(JSON.stringify({cell, text, cols, ticks, curve, rows, readout, rest,
         self.assertEqual([x.split(',')[0] for x in data['spokes']], ['Internet', 'Video streaming', 'Mobile plan', 'Music streaming', 'Cloud storage'])
         self.assertEqual(data['spokes'][0], 'Internet, planned €298.80 in 12 months, 12 charges')
         self.assertTrue(data['straight'])
-        self.assertEqual(data['subRead'], 'Largest€298.80Internet · 12 charges38% of the 12-month total')  # 298.80 / 787.44
-        self.assertEqual(data['subCard'], 'Planned amount€119.88Music streaming · 12 charges15% of the 12-month total')
+        self.assertEqual(data['subRead'], 'Largest€298.80Internet · 12 charges38% of the 12-month total37.95% of the 12-month total')  # 298.80 / 787.44; the hidden text keeps the exact share (taste audit 2026-10-12, OQ-2)
+        self.assertEqual(data['subCard'], 'Planned amount€119.88Music streaming · 12 charges15% of the 12-month total15.22% of the 12-month total')
         self.assertEqual(data['back'], 12)
         self.assertTrue(data['noCard'])
         self.assertEqual([c[0] for c in data['charges']], ['Internet', 'Mobile plan', 'Cloud storage', 'Video streaming', 'Music streaming'])

@@ -17,14 +17,17 @@ class ReviewTests(unittest.TestCase):
     def test_planning_links_the_review_and_it_lists_the_next_60_days(self):
         data = sb(SEC + """
 planning(); const cell = sec('Subscription review'); review();
-const out = {cell, text: screenText(), decide: sec('Needs a decision'), charges: qa('[aria-label="Charges in the next 60 days"] .row-main').map((x) => [x.dataset.title, x.dataset.description, x.dataset.value]), paid: sec('Paid from')};
+const rise = qa('[aria-label="Needs a decision"] .row-main').find((x) => x.dataset.description.includes('price rises'));
+const out = {cell, text: screenText(), decide: sec('Needs a decision'), rise: [rise.querySelector('.s [aria-hidden="true"]').textContent, rise.dataset.description], charges: qa('[aria-label="Charges in the next 60 days"] .row-main').map((x) => [x.dataset.title, x.dataset.description, x.dataset.value]), paid: sec('Paid from')};
 console.log(JSON.stringify(out));
 """)
         self.assertIn('7 to review', data['cell'])  # 2 decisions, 3 payments not found, 2 usage questions
         self.assertIn('€128.74', data['text'])
         self.assertIn('24 Sep to 22 Nov', data['text'])
         self.assertIn('10 charges', data['text'])
-        self.assertIn('The price rises from €12.99 to €15.99, 23% more.', data['decide'])
+        # taste audit 2026-10-12 (OQ-2): the line shows a whole percent and the accessible description keeps the exact value (DESIGN.md section 4)
+        self.assertEqual(data['rise'], ['23%', 'The price rises from €12.99 to €15.99, 23.09% more.'])
+        self.assertIn('The price rises from €12.99 to €15.99, 23%', data['decide'])
         self.assertIn('Decide by 21 Nov', data['decide'])
         self.assertIn('Credit card expires on 31 Oct. Give the service the new card details.Decide by 31 Oct', data['decide'])
         self.assertEqual(len(data['charges']), 10)
@@ -134,7 +137,7 @@ openPage('Video streaming'); const coming = sec('Coming up'), terms = sec('Terms
 openPage('Internet'); const plain = !q('.sw-price') && !sec('Coming up').includes('Price changes');
 console.log(JSON.stringify({row, coming, terms, label: chart.getAttribute('aria-label'), plan, plain}));
 """)
-        self.assertIn('price changes 22 Nov (+23%)', data['row'])
+        self.assertIn('price changes 22 Nov (+23.09%)', data['row'])  # the accessible description keeps the exact value; the line shows +23% (taste audit 2026-10-12, OQ-2)
         self.assertIn('Price changes€12.99 → €15.99Sun 22 Nov', data['coming'])
         self.assertIn('From 22 Nov · €15.99 monthly', data['terms'])
         self.assertIn('€15.99 monthly', data['label'])

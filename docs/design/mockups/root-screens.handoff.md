@@ -2067,3 +2067,26 @@ on a device, pointer swipe gestures, and VoiceOver for the row menu anchor and t
 swipe. A programmatic scroll followed by `render()` closes an open swipe, as it
 does for the Transactions swipe. The Node harness checks generated text, labels,
 classes, and dispatched actions only.
+
+## 2026-10-12 taste audit, Planning, Capital, and Analytics
+
+Source: the taste review of 2026-10-12 and the change `fix-mockup-taste-audit`
+(task 3). DESIGN.md decides. Regression module:
+`tools/tests/test_root_mockup_taste_planning.py`.
+
+| Finding | Change |
+| --- | --- |
+| MA-4 | Over the limit, `plBudgetFigs` shows Even pace only. The pace chart readout ("Over €107.72") states the overshoot once, as DESIGN.md §5 asks the chart to label the distance at today. The Ahead state keeps its Status figure. The Envelopes header reads "2 over · €114.62 above envelope limits" (RU "сверх лимитов конвертов"; one "over" per header): the envelope figure sums the two over envelopes, and the budget figure nets the €6.90 left in Groceries. |
+| MA-5 | One yearly subscription figure: the 12-month plan of the cost page with the known price change (€787.44; Video streaming €188.88). `subPlanOf(key)` reads `scData`. The Planning Subscriptions header shows "€787.44 / year"; the "Next 12 months" entry under the block opens the cost page without the amount. The Analytics insight "Subscriptions a year" and its page use the same plan ("Next 12 months, with known price changes"). The flat `D.subsYear` and the overridden planning-lane `plSubRow` are removed. A readout on the cost page keeps the visible qualifier ("38% of the 12-month total"). |
+| MA-6 | The Capital caption reads "Net worth · Estimate"; the title row keeps "As of 24 Sep". The lead figures keep the Assets and Liabilities totals. The balance-sheet group headers name their sections only (the unused `.bs-total` CSS is removed), and Debts, the only section of Liabilities, shows no header total. The net worth history caption keeps its own snapshot basis. |
+| MA-7 | The Analytics Insights list has no share insight, because the Categories list on the same screen shows the largest share. The insight page `share` and its messages are removed. The header counts three insights. |
+| MA-9 | Upcoming owns the dated occurrences. A Repeating payments row shows its rule and next date with no amount. A Subscriptions row shows its renewal and its 12-month plan, not the monthly charge. Planning shows the trip once, as its plan in Plans; the Trips and events card stays on Overview and on the trip page. |
+| MA-13 | `occRuleWord` marks the Active state; a rule row shows a state word only for Paused, Ends, and Ended. The rule sheet keeps its status line. |
+| MA-15 | The pace chart has no area fill under the line or over the limit. DESIGN.md §5 names a step line, an Even pace line, the limit rule, and a today marker; the soft fill under a line is the widget idiom of §16. The chart gallery in `index.html` matches. |
+| MA-17 | The month grid opens as a large sheet: attached to the bottom from y = 62, 38 pt top corners, the opaque grouped background (visual system: large sheet). `upcoming-calendar.html` uses the same shell (`.sheet` from 54 to 62). An iPad sheet keeps its own class. The fill is the grouped background in both artifacts: `--sheet` in the root and `--lead` in the calendar have the same Paper values (#F2F2F7 light, #1C1C1E dark); they differ only under the Ink lead, a proposal that the owner did not accept. |
+| OQ-2 | A percent on a secondary line, a caption, or a change label shows a whole percent and keeps the exact value in hidden text (`exactPct`, `pctPair`). Parts of one total use largest remainder (`wholeShares`): Accounts 91% and Investments 9% of assets, the subscription rows and the cost page rows (38, 24, 18, 15, 5), the By category and By type rows. Single values: Debts 15% (14.79%), the price change +23% (+23.09%) in the row and in the decision sentence, the 12-month comparison 17% (16.82%), and the share of the month 5% and 2%. A row description keeps the exact value. |
+
+Unrun checks: dark appearance, xxL, Russian layout of the changed headers, and
+VoiceOver reading of the hidden exact values. Observed in headless Chrome
+(440 pt frame, light, L, EN): the Planning lead and Envelopes header, the
+Repeating payments rows, the Capital groups, and the month sheet shell.

@@ -294,3 +294,12 @@ Source: the taste review of 2026-10-12 (MA-3 and MA-18) and the change
   name, as in the root mockup and the difference card.
 
 Unrun checks: browser rendering of the changed rows and the sheet title.
+
+## 2026-10-12 taste audit, Planning sheet shell
+
+Source: the taste review of 2026-10-12 (MA-17). A sheet starts at y = 62, the
+large sheet of the visual system, with 38 pt top corners and the grouped
+background: `--lead` here and `--sheet` in the root mockup have the same Paper
+values; they differ only under the Ink lead proposal, which the owner did not
+accept. The root mockup opens its month grid with the same shell. Unrun:
+a browser render of the calendar sheets after the move from 54 to 62.

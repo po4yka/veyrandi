@@ -246,7 +246,7 @@ class LocaleLineBreakTests(unittest.TestCase):
                 data = browser("""
 run("S.screen = 'overview'; render()");
 const line = qa('.tile-change').map((x) => x.textContent)[0] || '';
-console.log(JSON.stringify({line, over: run("msg('paceOverLabel', { value: '1' })"), status: run("PL_OVER[S.lang === 'ru' ? 1 : 0]")}));
+console.log(JSON.stringify({line, over: run("msg('paceOverLabel', { value: '1' })"), status: run('S.lang') === 'ru' ? 'Перерасход' : 'Over'})); /* the Status word of the over state; the taste audit (MA-4) removed the Status figure, so the word is a literal here */
 """, lang=lang)
                 self.assertRegex(data['line'], r'\d\u00a0\S', data)          # day and month stay together
                 self.assertNotRegex(data['line'], r'[^\u00a0]· ', data)          # the dot is glued to the part before it

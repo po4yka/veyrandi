@@ -245,7 +245,7 @@ console.log(JSON.stringify({ru, sunday, monday: page.run('cashAxisDays()'), en: 
         data = browser("""const grid = page.document.querySelector('.tiles').innerHTML.replace(/<[^>]+>/g, ' '), rows = page.document.querySelector('#category-values-overview').textContent;
 page.run("handleAction('ov-week-cats', {})"); const sheet = page.document.querySelector('[role="dialog"]').textContent;
 page.run("UI.sheet = null; S.screen = 'analytics'; render()"); const analytics = page.document.getElementById('scroll').textContent;
-page.run("S.lang = 'ru'"); const ru = [page.run("msg('svMore', {amount: 'x', pct: 5})"), page.run("msg('svLess', {amount: 'x', pct: 5})"), page.run("msg('swPriceUp', {from: 'a', to: 'b', pct: 5})")];
+page.run("S.lang = 'ru'"); const ru = [page.run("msg('svMore', {amount: 'x', pct: percentText(5)})"), page.run("msg('svLess', {amount: 'x', pct: percentText(5)})"), page.run("msg('swPriceUp', {from: 'a', to: 'b', pct: percentText(5)})")]; /* the templates take the percent text (taste audit 2026-10-12, OQ-2) */
 console.log(JSON.stringify({grid, rows, sheet, analytics, ru}));""")
         tile_pcts = re.findall(r'(\d+(?:\.\d+)?)%', data['grid'])
         self.assertTrue(tile_pcts and all('.' not in p for p in tile_pcts), f'the tiles show whole percents: {tile_pcts}')
