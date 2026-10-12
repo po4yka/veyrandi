@@ -1636,13 +1636,30 @@ Sources: the owner request to implement the six tracking improvements proposed a
 - Needs a decision: a free trial that converts (decide by the trial end), a price change (decide by the day before), a renewal with four or fewer charges a year (decide by the day before), and a fixed term that ends. The fixture adds one announced price rise: Video streaming €12.99 to €15.99 from 22 Nov 2026, as a second term in `subSeedList`. Current prices, D, Overview, and the yearly rate stay the same; the 12-month plan grows from €754.44 to €787.44 (11 x €3.00).
 - Charges in the next 60 days: every live occurrence in date order; the price rise applies from 22 Nov.
 - Price history: the row says `price changes 22 Nov (+23%)`, Coming up has a `Price changes` cell (`€12.99 → €15.99`), and Terms draws a step line with a Today rule; the line is dashed after today because those prices are planned. Hidden mode drops the chart and the percentage.
-- Checked against records: each charge the first term expects from 1 Sep to today is matched to month records with the same payee and a date within 3 days. States: Paid as planned, Paid a different amount, Charged N times, No payment found, and Not in your records yet (inside the 3-day window). A subscription added without a start date or with a trial expects no past charges. Normal fixture: Internet, Mobile plan, and Cloud storage are not found (the ledger has a combined `Mobile and cloud services` record), Video streaming is paid. The review scenario `Subscription charge problems` adds three ledger records: Internet €27.90 (€3.00 more), a second Video streaming charge on 23 Sep, and Mobile plan €12.00 (as planned).
+- Checked against records: each expected slot checks eligible unlinked expense candidates in the same space and original currency, by counterparty or payee within 3 days. It uses original minor units, independently of reporting-currency conversion. States: Matching record found, Possible match with a different amount, multiple possible records with their dates, Not in your records yet, and No matching record found. A candidate never asserts that a slot was paid. See the repair below for current evidence.
 - Still using these?: a subscription with no answer, or a yes older than 90 days, asks `Yes, I use it` or `Not really` on the review page and on its own page. Fixture answers: Internet and Mobile plan on 14 Jul, Cloud storage on 30 Aug, so Music and Video streaming ask. `Not really` moves it to Could save with the yearly cost, Pause and Cancel (the existing lifecycle sheets), and a footnote that nothing changes until the person acts. Each answer is one write with Undo; focus moves to the next question, else to Back.
 - Overlaps: two or more live subscriptions of one type, except Other and Insurance. The type comes from the service icon, and a Type row under Details opens a radio sheet to change it (`sw-type-set:<id>:<type>`). The fixture has no overlap; set Music streaming to Video to see one.
 - Paid from: the charging subscriptions by account with count and monthly EUR, and In another currency with the original amount and `about €X a month`, or `No current rate`.
 - Open owner decisions: the matching rule (payee name and a 3-day window), the 90-day usage interval, the 60-day horizon, the large-renewal threshold, and a stored subscription type all need entries in `docs/product-decisions.md` and `docs/domain-model.md` before native work. The type list is a proposal.
 - Native mapping: the review page is a `List` with sections; the usage buttons are bordered buttons in a row; the price line is a Swift Charts `LineMark` with `.interpolationMethod(.stepEnd)` and a dashed style after a `RuleMark` at today; the type sheet is a `Picker` in a sheet.
 - Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_sub_track.py'` (11 tests, EN and RU), `test_root_mockup_sub_setup.py` with the new plan totals, the P1 lane hygiene tests, and the full suite (1,609 tests; the scenario module now expects 8 review fixtures and was rerun). Browser (hidden pane, DOM checks): the review page and the Video streaming page render with no console errors and no horizontal overflow, the answer buttons are 44 pt high. Unrun: screenshots, xxL, dark appearance, VoiceOver order, and the calendar mockup, which has no review page.
+
+### Candidate check repair (2026-10-12)
+
+The product-decisions subscription tracking contract owns this check. Reviewed
+links to any plan, transfer/refund records, another space, and another original
+currency are ineligible. Counterparty identity wins over the payee text when
+available. The first slot in date/id order consumes a candidate for this check
+only; no link, record, or paid status is written. A missing reporting rate does
+not block matching native amounts. Hidden mode keeps uncertainty without amounts
+or direction words. English and Russian use the same candidate states.
+
+`test_mockup_subscription_candidates_f04.py` observed the prior payment claims
+and eligibility failures, then passed its six tests across both mockups. The
+root tracking suite passes all 12 tests, including Russian and hidden output.
+The first native slice should check eligible candidates and unchanged actual
+links at the public subscription charge-check boundary. Browser focus and
+VoiceOver speech, native persistence and device behavior remain unrun here.
 
 ## Subscription cost views (2026-10-11)
 

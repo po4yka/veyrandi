@@ -53,6 +53,7 @@ class UpcomingMockupAuditP2Tests(unittest.TestCase):
             assert.ok(app.document.querySelector('.sheet').textContent.includes('Saved'));
             assert.equal(app.run('RECORDED.length'), count + 1);
             assert.equal(app.run('JSON.stringify(RECORDED.at(-1))'), JSON.stringify({
+                id: `record-${count}`, space: 'personal', cur: 'EUR', kind: 'expense', accepted: true,
               d:9, n:'Lunch at market', c:'uncat', v:12.34, a:'Everyday'
             }));
             app.document.querySelector('[data-record="done"]').click();

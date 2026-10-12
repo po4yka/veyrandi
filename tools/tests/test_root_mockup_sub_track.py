@@ -51,10 +51,10 @@ review(); const normal = qa('[aria-label="Checked against records"] .row-main').
 run("selectReviewScenario('sub-issues')"); review(); const issues = qa('[aria-label="Checked against records"] .row-main').map((x) => [x.dataset.title, x.dataset.description]), head = sec('Checked against records');
 console.log(JSON.stringify({normal, issues, head}));
 """)
-        self.assertEqual(data['normal'], [['Internet', 'Planned 2 Sep · No payment found'], ['Mobile plan', 'Planned 7 Sep · No payment found'],
-                                          ['Cloud storage', 'Planned 12 Sep · No payment found'], ['Video streaming', 'Planned 22 Sep · Paid as planned']])
-        self.assertEqual(data['issues'], [['Internet', 'Planned 2 Sep · Paid €27.90, €3.00 more than planned'], ['Mobile plan', 'Planned 7 Sep · Paid as planned'],
-                                          ['Cloud storage', 'Planned 12 Sep · No payment found'], ['Video streaming', 'Planned 22 Sep · Charged 2 times: 22 Sep, 23 Sep']])
+        self.assertEqual(data['normal'], [['Internet', 'Planned 2 Sep · No matching record found'], ['Mobile plan', 'Planned 7 Sep · No matching record found'],
+                                          ['Cloud storage', 'Planned 12 Sep · No matching record found'], ['Video streaming', 'Planned 22 Sep · Matching record found']])
+        self.assertEqual(data['issues'], [['Internet', 'Planned 2 Sep · Possible match €27.90, €3.00 more than planned'], ['Mobile plan', 'Planned 7 Sep · Matching record found'],
+                                          ['Cloud storage', 'Planned 12 Sep · No matching record found'], ['Video streaming', 'Planned 22 Sep · 2 possible records: 22 Sep, 23 Sep']])
         self.assertIn('3 to check', data['head'])
         self.assertIn('within 3 days of the plan', data['head'])
 
@@ -121,7 +121,7 @@ console.log(JSON.stringify({text: screenText()}));
 """)
         self.assertNotRegex(data['text'], r'€\d')
         self.assertIn('The price changes.', data['text'])
-        self.assertIn('Paid a different amount', data['text'])
+        self.assertIn('Candidate amount differs', data['text'])
         self.assertIn('Credit card expires on 31 Oct.', data['text'])  # a date and an account name are not amounts
         self.assertIn('Video streaming', data['text'])
 

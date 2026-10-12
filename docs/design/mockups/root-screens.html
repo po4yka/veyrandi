@@ -16112,31 +16112,36 @@ function swPriceChart(s) { /* a step line of the price in the currency of the su
 /* ----- 3. the plan against the records of this month ----- */
 function swPastDates(s) { /* the charges the first term expects from the 1st of the month to today; a start date or a trial limits them, and a subscription added without a start date has none */
   if (s.trial || (!s.seed && !s.started)) return [];
-  const t = s.terms[0], p = subProject(s, 0); if (!p) return [];
+  const t = s.terms[0], p = { date: t.anchor, repeat: { ...t.interval } };
   const iv = t.interval, months = ['monthly', 'quarterly', 'yearly'].includes(iv.type) || iv.unit === 'months';
   const step = iv.type === 'weekly' ? 7 : iv.unit === 'weeks' ? 7 * (iv.n || 1) : iv.n || 1;
   const back = months ? `${Number(t.anchor.slice(0, 4)) - 2}${t.anchor.slice(4)}` : recAddDays(t.anchor, -step * Math.ceil(800 / step));
   const paused = (iso) => s.pause && s.pause.from <= iso && (!s.pause.to || s.pause.to > iso);
   return subDatesPrev({ ...p, date: back, since: '', until: '' }, REC_OPEN_DATE, REC_TODAY).filter((iso) => iso < t.from && (!s.started || iso >= s.started) && !paused(iso));
 }
-const SW_NEAR = 3; /* days a recorded payment may sit from its planned date */
-function swCheck(key = subKey()) { /* [{s, iso, eur, state, paid: [records]}]: state ok, diff, twice, missing or waiting */
-  const recs = budMonth().filter((r) => r.amountMinor < 0), used = new Set(), out = [];
-  subList(key).filter(swOpen).forEach((s) => swPastDates(s).forEach((iso) => {
-    const eur = recToEur(s.terms[0].minor, s.terms[0].cur); if (eur === null) return;
+const SW_NEAR = 3; /* days an eligible candidate may sit from its planned date */
+const swRecordMoney = (r) => { const original = recParseOriginal(r.originalAmount); return { cur: r.cur || original?.cur || 'EUR', minor: Math.abs(r.curMinor ?? original?.minor ?? r.amountMinor) }; };
+const swLinked = (r) => !!r.planId || OCC.links.some((l) => l.rec === r.id);
+function swCheck(key = subKey()) { /* Matching is a suggestion, never evidence that a slot was paid. */
+  const sp = stSpace(), recs = budMonth().filter((r) => r.amountMinor < 0 && recTypeOf(r) === 'Expense' && !TRASHED.has(r.id)
+    && (!r.space || r.space === sp.id) && (r.demo === undefined || r.demo === stOwn()) && !swLinked(r));
+  const used = new Set(), slots = subList(key).filter(swOpen).flatMap((s) => swPastDates(s).map((iso) => ({ s, iso })));
+  slots.sort((a, b) => a.iso.localeCompare(b.iso) || a.s.id.localeCompare(b.s.id));
+  return slots.map(({ s, iso }) => {
+    const term = s.terms[0], cur = term.cur, minor = term.minor;
     const near = (r) => Math.abs(Date.parse(r.date) - Date.parse(iso)) <= SW_NEAR * 864e5;
-    const paid = recs.filter((r) => !used.has(r.id) && payeeOf(r).toLocaleLowerCase('en') === s.name.toLocaleLowerCase('en') && near(r));
-    paid.forEach((r) => used.add(r.id));
-    const state = paid.length > 1 ? 'twice' : paid.length ? (-paid[0].amountMinor === eur ? 'ok' : 'diff') : iso > recAddDays(REC_TODAY, -SW_NEAR) ? 'waiting' : 'missing';
-    out.push({ s, iso, eur, state, paid });
-  }));
-  return out.sort((a, b) => a.iso.localeCompare(b.iso));
+    const identity = (r) => s.counterparty ? r.counterparty === s.counterparty : payeeOf(r).toLocaleLowerCase('en') === s.name.toLocaleLowerCase('en');
+    const candidates = recs.filter((r) => !used.has(r.id) && swRecordMoney(r).cur === cur && identity(r) && near(r));
+    candidates.forEach((r) => used.add(r.id));
+    const state = candidates.length > 1 ? 'multiple' : candidates.length ? (swRecordMoney(candidates[0]).minor === minor ? 'matched' : 'diff') : iso >= recAddDays(REC_TODAY, -SW_NEAR) ? 'waiting' : 'missing';
+    return { s, iso, cur, minor, state, candidates };
+  });
 }
 function swCheckText(c) {
-  if (c.state === 'ok') return tr('Paid as planned');
-  if (c.state === 'diff') { const v = -c.paid[0].amountMinor; return msg(v > c.eur ? 'swDiffMore' : 'swDiffLess', { paid: recFmt(v, 'EUR'), diff: recFmt(Math.abs(v - c.eur), 'EUR') }); }
-  if (c.state === 'twice') return msg('swTwice', { count: c.paid.length, dates: c.paid.map((r) => recDay(r.date)).join(', ') });
-  return tr(c.state === 'waiting' ? 'Not in your records yet' : 'No payment found');
+  if (c.state === 'matched') return tr('Matching record found');
+  if (c.state === 'diff') { const v = swRecordMoney(c.candidates[0]).minor; return msg(v > c.minor ? 'swDiffMore' : 'swDiffLess', { amount: recFmt(v, c.cur), diff: recFmt(Math.abs(v - c.minor), c.cur) }); }
+  if (c.state === 'multiple') return msg('swMultiple', { count: c.candidates.length, dates: c.candidates.map((r) => recDay(r.date)).join(', ') });
+  return tr(c.state === 'waiting' ? 'Not in your records yet' : 'No matching record found');
 }
 
 /* ----- 4. still in use: a person answers; the answer stays with the subscription ----- */
@@ -16162,19 +16167,19 @@ function swAccounts(key = subKey()) { /* [{name, n, eur, norate}] of the chargin
 }
 
 /* ----- the review page ----- */
-const swCount = (key = subKey()) => swDecisions(key).length + swCheck(key).filter((c) => !['ok', 'waiting'].includes(c.state)).length + subList(key).filter(swAsk).length + swOverlaps(key).length;
+const swCount = (key = subKey()) => swDecisions(key).length + swCheck(key).filter((c) => !['matched', 'waiting'].includes(c.state)).length + subList(key).filter(swAsk).length + swOverlaps(key).length;
 function swPageBody() {
   const key = subKey(), hid = hiddenAmounts, charges = swCharges(key), dec = swDecisions(key), check = swCheck(key), ask = subList(key).filter(swAsk), unused = subList(key).filter(swUnused), over = swOverlaps(key), accts = swAccounts(key);
   const foreign = subList(key).filter((s) => SUB_COSTED.includes(subState(s)) && subTerm(s).cur !== 'EUR');
-  const mk = (s) => plMark(subMerchant(s)), money = (v) => (hid ? undefined : m(v / 100)), total = charges.reduce((sum, c) => sum + c.eur, 0);
+  const mk = (s) => plMark(subMerchant(s)), total = charges.reduce((sum, c) => sum + c.eur, 0);
   const range = msg('scRange', { from: recDay(REC_TODAY), to: recDay(swEnd()) });
   const top = `<div class="lead">${trow(tr('Subscription review'))}${hid ? plHiddenHero() : hero(total / 100)}${capLine([{ b: 'Next 60 days' }, { html: `<span class="nw">${esc(range)}</span>` }, { html: esc(countText(charges.length, 'charge', 'charges', 'списание', 'списания', 'списаний')) }])}${hid ? `<p class="cap">${esc(tr('Amounts are hidden'))}</p>` : ''}</div>`;
   const decisions = dec.length ? plSec('Needs a decision', `<div class="rows">${dec.map((d) => row({ key: `sw-dec:${d.s.id}:${d.kind}:${d.iso}`, lead: mk(d.s), t: esc(d.s.name), s: hid && !['term', 'card'].includes(d.kind) ? esc(tr(SW_DEC_HIDDEN[d.kind])) : esc(d.text), amt: esc(msg('swBy', { date: subDate(d.by) })), route: 'subscription:' + d.s.name })).join('')}</div>`)
     : plSec('Needs a decision', `<p class="help sw-none">${esc(tr('Nothing needs a decision in the next 60 days.'))}</p>`);
   const coming = charges.length ? plSec('Charges in the next 60 days', `<div class="rows">${charges.map((c) => row({ key: `sw-ch:${c.s.id}:${c.iso}`, lead: mk(c.s), t: esc(c.s.name), s: esc(recordDate(c.iso)), amt: hid ? undefined : esc(recFmt(c.minor, c.cur)), route: 'subscription:' + c.s.name })).join('')}</div>`, hid ? '' : m(total / 100)) : '';
-  const issues = check.filter((c) => !['ok', 'waiting'].includes(c.state)).length;
-  const checked = check.length ? plSec('Checked against records', `<div class="rows">${check.map((c) => row({ key: `sw-ck:${c.s.id}:${c.iso}`, lead: mk(c.s), t: esc(c.s.name), s: `${esc(msg('swPlannedOn', { date: recDay(c.iso) }))} · ${esc(hid && c.state === 'diff' ? tr('Paid a different amount') : swCheckText(c))}`, amt: money(c.eur), amt2: c.state === 'ok' ? '' : esc(tr(SW_CHECK_WORD[c.state])), route: 'subscription:' + c.s.name })).join('')}</div>`
-    + `<p class="help st-foot">${esc(tr('A payment matches when its payee has the name of the subscription and its date is within 3 days of the plan. A missing payment can come from an account outside this space or a different payee name.'))}</p>`, issues ? esc(countText(issues, 'to check', 'to check', 'на проверку', 'на проверку', 'на проверку')) : '') : '';
+  const issues = check.filter((c) => !['matched', 'waiting'].includes(c.state)).length;
+  const checked = check.length ? plSec('Checked against records', `<div class="rows">${check.map((c) => row({ key: `sw-ck:${c.s.id}:${c.iso}`, lead: mk(c.s), t: esc(c.s.name), s: `${esc(msg('swPlannedOn', { date: recDay(c.iso) }))} · ${esc(hid && c.state === 'diff' ? tr('Candidate amount differs') : swCheckText(c))}`, amt: hid ? undefined : esc(recFmt(c.minor, c.cur)), amt2: c.state === 'matched' ? '' : esc(tr(SW_CHECK_WORD[c.state])), route: 'subscription:' + c.s.name })).join('')}</div>`
+    + `<p class="help st-foot">${esc(tr('Possible matches are unlinked expenses in the same space and currency, with the same counterparty or payee, within 3 days of the plan. No payment is confirmed. Review and link a record to confirm it.'))}</p>`, issues ? esc(countText(issues, 'to check', 'to check', 'на проверку', 'на проверку', 'на проверку')) : '') : '';
   const asks = ask.length ? plSec('Still using these?', ask.map((s) => `<div class="sw-ask-row">${row({ key: 'sw-ask:' + s.id, lead: mk(s), t: esc(s.name), s: esc(swUse(s) ? msg('swAskedOn', { date: subDate(swUse(s).at) }) : tr('Not checked yet')), amt: hid || subYearlyEur(s) === null ? undefined : esc(msg('swPerYear', { amount: recFmt(subYearlyEur(s), 'EUR') })), route: 'subscription:' + s.name })}${swAskButtons(s)}</div>`).join('')) : '';
   const save = unused.length ? plSec('Could save', `<div class="rows">${unused.map((s) => row({ key: 'sw-save:' + s.id, lead: mk(s), t: esc(s.name), s: esc(msg('swNotUsedOn', { date: subDate(swUse(s).at) })), amt: hid || subYearlyEur(s) === null ? undefined : esc(msg('swPerYear', { amount: recFmt(subYearlyEur(s), 'EUR') })), route: 'subscription:' + s.name })).join('')}</div>`
     + (isReadOnly() ? '' : stGroup('', unused.flatMap((s) => [stCell(msg('swPauseName', { name: s.name }), { raw: true, icon: 'clock', action: 'sub-pause:' + s.id, cls: 'action' }), stCell(msg('swCancelName', { name: s.name }), { raw: true, icon: 'xmark.circle', action: 'sub-cancel:' + s.id, cls: 'danger' })])))
@@ -16188,7 +16193,7 @@ function swPageBody() {
   return `${top}<div class="page">${notice}${decisions}${checked}${asks}${save}${overlaps}${coming}${paidFrom}</div>`;
 }
 const SW_DEC_HIDDEN = { trial: 'The free trial ends.', price: 'The price changes.', renew: 'A large renewal.', term: 'The fixed term ends.', card: 'The paying card expires.' };
-const SW_CHECK_WORD = { diff: 'Check', twice: 'Check', missing: 'Not found', waiting: 'Waiting' };
+const SW_CHECK_WORD = { diff: 'Check', multiple: 'Check', missing: 'Not found', waiting: 'Waiting' };
 PAGES['sub-review'] = { cls: 'pl-page-sub sw-page', body: swPageBody, toolbar: () => backToolbar('Subscription review', 'page-close') };
 const swCell = (key = subKey()) => { /* the entry under the Subscriptions block: what needs attention */
   if (!subList(key).some(swOpen)) return '';
@@ -16216,7 +16221,7 @@ REVIEW_SCENARIOS.push(['sub-issues', 'Subscription charge problems']);
 const swScenarioPrev = scenarioInput;
 scenarioInput = (name) => {
   const input = swScenarioPrev(name);
-  if (name === 'sub-issues') input.ledger.push( /* Internet charged €3.00 more, Video streaming charged twice, and Mobile plan paid as planned */
+  if (name === 'sub-issues') input.ledger.push( /* Internet has a candidate €3.00 higher, Video streaming has two candidates, and Mobile plan has a matching candidate */
     { id: 'sw-internet', date: '2026-09-02', category: 'subs', title: 'Internet', account: 'Everyday', amount: '-27.90' },
     { id: 'sw-video-2', date: '2026-09-23', category: 'subs', title: 'Video streaming', account: 'Credit card', amount: '-12.99' },
     { id: 'sw-mobile', date: '2026-09-07', category: 'subs', title: 'Mobile plan', account: 'Everyday', amount: '-12.00' });
@@ -16251,9 +16256,9 @@ Object.assign(MESSAGES, {
   swRowPrice: ['price changes {date} ({pct})', 'цена меняется {date} ({pct})'],
   swRowPriceHidden: ['price changes {date}', 'цена меняется {date}'],
   swPlannedOn: ['Planned {date}', 'План: {date}'],
-  swDiffMore: ['Paid {paid}, {diff} more than planned', 'Оплачено {paid}, на {diff} больше плана'],
-  swDiffLess: ['Paid {paid}, {diff} less than planned', 'Оплачено {paid}, на {diff} меньше плана'],
-  swTwice: ['Charged {count} times: {dates}', 'Списано {count} раза: {dates}'],
+  swDiffMore: ['Possible match {amount}, {diff} more than planned', 'Возможное совпадение: {amount}, на {diff} больше плана'],
+  swDiffLess: ['Possible match {amount}, {diff} less than planned', 'Возможное совпадение: {amount}, на {diff} меньше плана'],
+  swMultiple: ['{count} possible records: {dates}', 'Возможных операций: {count}; даты: {dates}'],
   swAskLabel: ['Do you still use {name}?', 'Вы ещё пользуетесь «{name}»?'],
   swAskedOn: ['Last confirmed {date}', 'Последнее подтверждение: {date}'],
   swNotUsedOn: ['Marked as not used on {date}', 'Отмечено как неиспользуемое: {date}'],
@@ -16276,9 +16281,9 @@ Object.entries({
   'Subscription review': 'Проверка подписок', 'Next 60 days': 'Следующие 60 дней', 'Needs a decision': 'Нужно решение', 'Nothing needs a decision in the next 60 days.': 'В ближайшие 60 дней решать ничего не нужно.',
   'The fixed term ends. Renew it or let it end.': 'Фиксированный срок заканчивается. Продлите его или дайте ему закончиться.',
   'The free trial ends.': 'Пробный период заканчивается.', 'The price changes.': 'Цена меняется.', 'A large renewal.': 'Крупное продление.', 'The fixed term ends.': 'Фиксированный срок заканчивается.', 'The paying card expires.': 'Срок действия карты для оплаты заканчивается.',
-  'Charges in the next 60 days': 'Списания в ближайшие 60 дней', 'Checked against records': 'Сверка с операциями', 'Paid as planned': 'Оплачено по плану', 'Paid a different amount': 'Оплачена другая сумма',
-  'Not in your records yet': 'В операциях пока нет', 'No payment found': 'Платёж не найден', 'Check': 'Проверить', 'Not found': 'Не найден', 'Waiting': 'Ожидается',
-  'A payment matches when its payee has the name of the subscription and its date is within 3 days of the plan. A missing payment can come from an account outside this space or a different payee name.': 'Платёж совпадает, если получатель назван как подписка и дата отличается от плана не больше чем на 3 дня. Платёж может не найтись, если он со счёта вне этого пространства или с другим названием получателя.',
+  'Charges in the next 60 days': 'Списания в ближайшие 60 дней', 'Checked against records': 'Сверка с операциями', 'Matching record found': 'Найдена подходящая операция', 'Candidate amount differs': 'Сумма возможного совпадения отличается',
+  'Not in your records yet': 'В операциях пока нет', 'No matching record found': 'Подходящая операция не найдена', 'Check': 'Проверить', 'Not found': 'Не найден', 'Waiting': 'Ожидается',
+  'Possible matches are unlinked expenses in the same space and currency, with the same counterparty or payee, within 3 days of the plan. No payment is confirmed. Review and link a record to confirm it.': 'Возможные совпадения: несвязанные расходы в том же пространстве и валюте, с тем же контрагентом или получателем, в пределах 3 дней от плана. Оплата не подтверждена. Проверьте и свяжите операцию для подтверждения.',
   'Still using these?': 'Ещё пользуетесь?', 'Still using this?': 'Ещё пользуетесь?', 'Not checked yet': 'Ещё не проверено', 'Yes, I use it': 'Да, пользуюсь', 'Not really': 'Не особо', 'I use it again': 'Снова пользуюсь',
   'Tell Veyrandi if you still use it. A subscription you do not use shows under Could save.': 'Отметьте, пользуетесь ли вы ещё подпиской. Неиспользуемая подписка появится в разделе «Можно сэкономить».',
   'Could save': 'Можно сэкономить', 'Cancel what you do not use to save its yearly cost.': 'Отмените ненужное, чтобы сэкономить годовую стоимость.',

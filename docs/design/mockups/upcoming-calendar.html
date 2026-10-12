@@ -682,7 +682,7 @@ const RECORDED = [
   { d: 22, n: 'Netflix', c: 'subs', v: 12.99, a: 'Everyday', b: 'netflix' }, { d: 22, n: 'Supermarket', c: 'groceries', v: 52.75, a: 'Everyday' },
   { d: 23, n: 'Lunch', c: 'eating', v: 12.40, a: 'Cash' },
   { d: 24, n: 'Supermarket', c: 'groceries', v: 38.20, a: 'Everyday' }, { d: 24, n: 'Coffee', c: 'eating', v: 3.60, a: 'Cash' },
-];
+].map((r, i) => ({ id: `record-${i}`, space: 'personal', cur: 'EUR', kind: 'expense', accepted: true, ...r }));
 const VIEWS = { planned: PLANNED, recorded: RECORDED };
 /* Subscriptions behind the renewals of PLANNED (name, amount, day, category, and merchant come from PLANNED).
    Paid this year = charges x amount, as an exact decimal string. Basis: one monthly charge from the start month of 2026
@@ -927,12 +927,19 @@ function rvDecisions() { /* a price change (decide by the day before) and a year
   rvCharges().filter((c) => YEARLY.includes(c.x)).forEach((c) => out.push({ x: c.x, by: addDays(c.iso, -1), text: `Renews for ${fmtc(c.c100)}. Cancel before then to stop it.` }));
   return out.sort((a, b) => a.by.localeCompare(b.by));
 }
-function rvCheck() { /* each September charge up to today against the recorded payments with the same name within 3 days */
+/* Active actual links to any plan; this companion has no link-writing UI. The fixture can supply links for eligibility review. */
+const RV_LINKS = [];
+function rvCheck() { /* The single-space fixture compares eligible candidates, without asserting payment. */
+  const used = new Set();
   return renewals().filter((x) => x.d <= TODAY.d).sort((a, b) => a.d - b.d).map((x) => {
-    const paid = RECORDED.filter((r) => r.n === x.n && Math.abs(r.d - x.d) <= RV_NEAR);
-    const state = paid.length > 1 ? 'twice' : paid.length ? (cents(paid[0].v) === x.c100 ? 'ok' : 'diff') : x.d > TODAY.d - RV_NEAR ? 'waiting' : 'missing';
-    const text = { ok: 'Paid as planned', twice: `Charged ${paid.length} times`, diff: paid[0] ? `Paid ${fmt(paid[0].v)}` : '', waiting: 'Not in your records yet', missing: 'No payment found' }[state];
-    return { x, state, text };
+    const sub = SUBS[x.id], cur = sub.cur || 'EUR', space = sub.space || 'personal';
+    const candidates = RECORDED.filter((r) => r.accepted && r.kind === 'expense' && r.v > 0 && r.space === space && r.cur === cur
+      && !r.planId && !used.has(r.id) && !RV_LINKS.some((l) => l.recordId === r.id)
+      && (sub.counterparty ? r.counterparty === sub.counterparty : r.n.toLocaleLowerCase('en') === x.n.toLocaleLowerCase('en')) && Math.abs(r.d - x.d) <= RV_NEAR);
+    candidates.forEach((r) => used.add(r.id));
+    const state = candidates.length > 1 ? 'multiple' : candidates.length ? (cents(candidates[0].v) === x.c100 ? 'matched' : 'diff') : x.d >= TODAY.d - RV_NEAR ? 'waiting' : 'missing';
+    const text = { matched: 'Matching record found', multiple: `${candidates.length} possible records: ${candidates.map((r) => `${r.d} ${MONTH.short}`).join(', ')}`, diff: candidates[0] ? `Possible match ${fmt(candidates[0].v)}` : '', waiting: 'Not in your records yet', missing: 'No matching record found' }[state];
+    return { x, state, text, candidates };
   });
 }
 const rvUse = (x) => (RV.use[x.id] ? RV.use[x.id] : x.used ? { answer: 'yes', at: x.used } : null);
@@ -940,7 +947,7 @@ const rvAsk = (x) => { const u = rvUse(x); return !u || (u.answer === 'yes' && u
 const rvUnused = (x) => rvUse(x)?.answer === 'no';
 const rvYear = (x) => (x.yearly ? x.c100 : x.c100 * 12);
 function rvOverlaps() { const by = {}; rvSubs().forEach((x) => { if (x.kind !== 'other') (by[x.kind] ||= []).push(x); }); return Object.entries(by).filter(([, xs]) => xs.length > 1); }
-const rvCount = () => rvDecisions().length + rvCheck().filter((c) => !['ok', 'waiting'].includes(c.state)).length + rvSubs().filter(rvAsk).length + rvOverlaps().length;
+const rvCount = () => rvDecisions().length + rvCheck().filter((c) => !['matched', 'waiting'].includes(c.state)).length + rvSubs().filter(rvAsk).length + rvOverlaps().length;
 
 function reviewBody() {
   const charges = rvCharges(), total = charges.reduce((t, c) => t + c.c100, 0), dec = rvDecisions(), check = rvCheck(), ask = rvSubs().filter(rvAsk), unused = rvSubs().filter(rvUnused), over = rvOverlaps();
@@ -951,7 +958,7 @@ function reviewBody() {
   const save = unused.reduce((t, x) => t + rvYear(x), 0);
   return `<div class="rv-hero"><span class="hero-sm">${fmtc(total)}</span><p class="sub">Next 60 days · ${shortDate(TODAY_ISO)} to ${shortDate(addDays(TODAY_ISO, RV_DAYS - 1))} · ${charges.length} charges</p></div>`
     + sec('Needs a decision', dec.length ? `<div class="grp">${dec.map((d) => r(d.x, esc(d.text), `Decide by ${shortDate(d.by)}`)).join('')}</div>` : '<p class="sub">Nothing needs a decision in the next 60 days.</p>')
-    + sec('Checked against records', `<div class="grp">${check.map((c) => r(c.x, `Planned ${c.x.d} ${MONTH.short} · ${esc(c.text)}`, fmtc(c.x.c100))).join('')}</div><p class="foot2">A payment matches when it has the name of the subscription and its date is within 3 days of the plan.</p>`, check.every((c) => c.state === 'ok') ? 'All paid as planned' : '')
+    + sec('Checked against records', `<div class="grp">${check.map((c) => r(c.x, `Planned ${c.x.d} ${MONTH.short} · ${esc(c.text)}`, fmtc(c.x.c100))).join('')}</div><p class="foot2">Possible matches are unlinked accepted expenses in the same space and currency, with the same counterparty or payee, within 3 days of the plan. No payment is confirmed. Review and link a record in the app to confirm it.</p>`, check.every((c) => c.state === 'matched') ? 'Matching records found' : '')
     + (ask.length ? sec('Still using these?', asks) : '')
     + (unused.length ? sec('Could save', `<div class="grp">${unused.map((x) => r(x, `Marked as not used on ${shortDate(rvUse(x).at)}`, `${fmtc(rvYear(x))} a year`)).join('')}</div><p class="foot2">Cancel what you do not use to save ${fmtc(save)} a year. Nothing changes until you pause or cancel.</p>`, `${fmtc(save)} a year`) : '')
     + (over.length ? sec('Overlaps', over.map(([k, xs]) => `<div class="sh2">${xs.length} subscriptions of type ${RV_TYPES[k].toLowerCase()}</div><div class="grp">${xs.map((x) => r(x, x.yearly ? 'Yearly' : 'Monthly', `${fmtc(x.yearly ? halfEven(x.c100, 12) : x.c100)} a month`)).join('')}</div>`).join('') + '<p class="foot2">Subscriptions of one type can do the same job. Check that you need each one.</p>') : '')
@@ -1301,7 +1308,7 @@ function recordAction(action) {
   if (action === 'open') { S.add = ''; DETAIL = null; RECORD = { day: S.day, space: 'Personal', amount: '', name: '', state: 'form' }; }
   else if (!RECORD) return;
   else if (action === 'save' && RECORD.state === 'form' && recordValid()) {
-    RECORDED.push({ d: RECORD.day, n: RECORD.name.trim(), c: 'uncat', v: recordAmount(), a: 'Everyday' });
+    RECORDED.push({ id: `record-${RECORDED.length}`, space: 'personal', cur: 'EUR', kind: 'expense', accepted: true, d: RECORD.day, n: RECORD.name.trim(), c: 'uncat', v: recordAmount(), a: 'Everyday' });
     RECORD.state = 'saved';
   } else if (action === 'keep') RECORD.state = 'form';
   else if (action === 'close' && RECORD.state !== 'saved' && (RECORD.amount || RECORD.name)) RECORD.state = 'discard';

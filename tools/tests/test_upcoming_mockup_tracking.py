@@ -53,8 +53,8 @@ class UpcomingMockupTrackingTests(unittest.TestCase):
             assert.ok(dec.includes('AntivirusRenews for €39.99. Cancel before then to stop it.Decide by 2 Nov'), dec);
             assert.ok(dec.includes('NetflixThe price rises from €12.99 to €13.99, 8% more.Decide by 21 Nov'), dec);
             const check = sec('Checked against records');
-            assert.ok(check.includes('All paid as planned'));
-            assert.equal(check.split('Paid as planned').length - 1, 6, 'six September charges up to today');
+            assert.ok(check.includes('Matching records found'));
+            assert.equal(check.split('Matching record found').length - 1, 6, 'six September charges up to today');
             const ask = sec('Still using these?');
             assert.ok(ask.includes('Netflix') && ask.includes('Duolingo') && !ask.includes('Internet'), ask);
             assert.ok(sec('Overlaps').includes('2 subscriptions of type video'));
