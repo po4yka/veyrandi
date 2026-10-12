@@ -135,7 +135,10 @@ it does not judge the person's worth or present an estimate as certainty.
 
 **Design default:** a hero figure is the Overview difference, the budget Remaining,
 the figure at the top of an account, trip, or net worth page, or a report total. It
-shows its digits in Geist Bold with tabular figures. The currency symbol or code is
+shows its digits in Geist Bold with tabular figures. **Owner decision (2026-10-12):**
+a compact Overview tile figure is not a hero figure. It uses the system font,
+semibold, with tabular figures, so that the tiles do not compete with the lead hero.
+The currency symbol or code of a hero figure is
 smaller, at about 0.6 of the digit size, in Medium weight. It uses the caption color
 for financial text, selected for readable currency at its actual size. A readable
 system secondary label color is also suitable. It sits on the digit baseline.
@@ -289,6 +292,11 @@ whole percents, and the parts of one total add up to 100% (largest remainder). T
 full category views keep two decimals: the Categories block with its strip and
 rows, a category page, Analytics, the insights, and the sheets that a tile opens.
 One percent sign serves every view: a narrow no-break space before it in Russian.
+**Owner decision (2026-10-12):** outside the full category views, a percent on a
+secondary line, a caption, or a change label, such as a share of assets or a price
+change, shows whole percents.
+Its accessible value and its detail keep the exact value. The parts of one total
+still add up to 100% (largest remainder).
 
 **Design default:** the normal, hidden, and empty Overview use one arrangement.
 Each block has a version for each mode, or none when the mode has nothing true to
@@ -975,7 +983,9 @@ character from the main figure and its chart. Since 2026-10-05, solid palette
 colors appear only on context covers and artwork (neutral first, above). A striped
 pattern with hard edges, such as the planned-value stripes, is not a gradient.
 System materials such as Liquid Glass remain native. This decision replaces the
-earlier animated-gradient decision.
+earlier animated-gradient decision. **Owner decision (2026-10-12):** an alpha mask
+that fades system chrome, such as the scroll edge band or the bottom fade of a
+scrolling sheet, is not a content gradient. It adds no color.
 
 ### Hierarchy, shape, and artwork
 

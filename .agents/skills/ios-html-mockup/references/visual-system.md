@@ -123,6 +123,7 @@ so the script does not check them.
 | Use | Face | Size at L |
 | --- | --- | --- |
 | Hero amount | Geist Bold, tabular figures | 48 on a lead sheet; 34 in a card (2026-10-07) |
+| Compact tile figure | system font stack, semibold, tabular figures (2026-10-12) | 26 |
 | Summary sentence | Geist SemiBold; chip text Geist Medium at the body size | 22 (Title 2), line height 1.28 |
 | Content title / headline / body / callout / caption, rows, forms, chart labels | system font stack (SF Pro on Apple devices) | 22 / 17 / 17 / 16 / 12, line height 1.30 |
 | System chrome (bars, tabs, buttons, menus, segmented, native rows) | system font stack | per component |
@@ -166,6 +167,8 @@ zone, gradient block, gradient cover, animated palette layer, or gradient fill i
 rings, avatars, or controls. A cover or empty-state artwork uses a solid palette color with a
 Lucide context icon. Hard-edged stripes for planned values are not a gradient. The CSS
 approximation of Liquid Glass chrome and the device frame finish are not Veyrandi content and stay.
+An alpha mask that fades system chrome, such as the scroll edge band or a sheet bottom fade, is
+not a content gradient (owner decision of 2026-10-12).
 
 ## Icon roles
 
