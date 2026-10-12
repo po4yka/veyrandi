@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 DESIGN = ROOT / "docs/design"
 INDEX = DESIGN / "index.html"
 ORDER = ["proposal", "open", "accepted", "applied", "reference"]
-AB = {"chips": ("chips", "sticker", "flat"), "ink": ("lead", "paper", "ink"), "palette": ("pal", "harbor", "lagoon"), "styles": ("sticker", "sticker", "tile")}
+AB = {"chips": ("chips", "sticker", "flat"), "ink": ("lead", "paper", "ink"), "palette": ("pal", "harbor", "lagoon"), "styles": ("chips", "sticker", "tile")}
 HEAD = """
     const index = loadMockup(process.argv[1]);
     index.document.innerHTML = '<div id="decisions"></div>';

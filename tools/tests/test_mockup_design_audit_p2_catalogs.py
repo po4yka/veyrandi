@@ -81,7 +81,7 @@ return {
         for name in CATALOGS:
             with self.subTest(name=name):
                 sticker = page(name, DEFAULT, self.MEASURE)['notAccepted']
-                flat = page(name, DEFAULT + '&sticker=flat', self.MEASURE)['notAccepted']
+                flat = page(name, DEFAULT + '&chips=flat', self.MEASURE)['notAccepted']
                 self.assertGreater(sticker, 0)
                 self.assertEqual(flat, sticker)
 
@@ -164,6 +164,43 @@ return { groups: [...document.querySelectorAll('#stage > section.group')].map((g
                    if line.startswith('| [Card use cases]'))
         self.assertNotIn('story pages', row)
         self.assertIn('root-screens.html', row)
+
+
+class ReviewKeyTests(unittest.TestCase):
+    """The catalogs use the review keys of the root mockup: chips for the chip style and lead=paper|ink for the lead sheet,
+    with mode=light|dark only. The old keys sticker= and mode=ink have no alias (pre-release policy)."""
+
+    MEASURE = """const s = JSON.parse(JSON.stringify(S));
+const ink = !!document.querySelector('#stage .app.ink');
+const actions = [...document.querySelectorAll('#panel button[data-action]')].map((b) => b.dataset.action.split(':')[0]);
+writeHash();
+return { chips: s.chips, lead: s.lead, dark: s.dark, sticker: s.sticker, ink, hash: location.hash, actions: [...new Set(actions)] };"""
+
+    def test_new_keys_select_the_chip_style_and_the_ink_lead_and_round_trip(self):
+        for name in CATALOGS:
+            with self.subTest(name=name):
+                data = page(name, 'mode=light&lead=ink&chips=tile&card=page&lang=ru&width=440&pal=verdant', self.MEASURE)
+                self.assertEqual((data['chips'], data['lead'], data['dark'], data['ink']), ('tile', 'ink', False, True))
+                self.assertNotIn('sticker', data)
+                self.assertEqual(data['hash'], '#mode=light&lead=ink&chips=tile&card=page&lang=ru&width=440&pal=verdant')
+                self.assertTrue({'mode', 'lead', 'chips'} <= set(data['actions']), data['actions'])
+                self.assertNotIn('sticker', data['actions'])
+
+    def test_old_keys_have_no_alias(self):
+        for name in CATALOGS:
+            with self.subTest(name=name):
+                data = page(name, 'mode=ink&sticker=tile', self.MEASURE)
+                self.assertEqual((data['chips'], data['lead'], data['dark'], data['ink']), ('sticker', 'paper', False, False))
+                self.assertTrue(data['hash'].startswith('#mode=light&lead=paper&chips=sticker&'), data['hash'])
+
+    def test_documentation_and_index_name_the_new_keys(self):
+        readme = (ROOT / 'docs/design/README.md').read_text()
+        self.assertIn('| `mode` | `light`, `dark` |', readme)
+        self.assertNotIn('also accept `ink`', readme)
+        self.assertIn('`chips`, `lead`, `card`, and\n`width` on the card catalogs', readme)
+        index = (ROOT / 'docs/design/index.html').read_text()
+        self.assertIn("keys: 'chips=sticker' }, b: { label: 'Tile, the proposal', keys: 'chips=tile' }", index)
+        self.assertNotIn("keys: 'sticker=", index)
 
 
 if __name__ == '__main__':

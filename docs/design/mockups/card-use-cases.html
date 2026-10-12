@@ -781,22 +781,23 @@ function lc(name, o = {}) {
 }
 
 /* ===== review state ===== */
-const S = { dark: false, ink: false, pal: 'harbor', sticker: 'sticker', card: 'lead', width: 375, lang: 'en' };
+const S = { dark: false, lead: 'paper', pal: 'harbor', chips: 'sticker', card: 'lead', width: 375, lang: 'en' };
 const PALS = [['lagoon', 'Lagoon', '#4358D8'], ['harbor', 'Harbor', '#1F6F7F'], ['verdant', 'Verdant', '#356B53'], ['twilight', 'Twilight', '#6554C0'], ['copper', 'Copper', '#97553E']];
 /* The address mirrors the review state, so a link and the design documentation index open the same view. */
 function readHash() {
   let h;
   try { h = new URLSearchParams(location.hash.slice(1)); } catch (e) { return; }
   if (h.get('frame') === '1') document.body?.classList.add('frame');
-  if (['light', 'dark', 'ink'].includes(h.get('mode'))) { S.dark = h.get('mode') === 'dark'; S.ink = h.get('mode') === 'ink'; }
-  if (STICKER_STYLES.some((st) => st.id === h.get('sticker'))) S.sticker = h.get('sticker');
+  if (['light', 'dark'].includes(h.get('mode'))) S.dark = h.get('mode') === 'dark';
+  if (['paper', 'ink'].includes(h.get('lead'))) S.lead = h.get('lead');
+  if (STICKER_STYLES.some((st) => st.id === h.get('chips'))) S.chips = h.get('chips');
   if (CARD_STYLES.some((st) => st.id === h.get('card'))) S.card = h.get('card');
   if (['en', 'ru'].includes(h.get('lang'))) S.lang = h.get('lang');
   if ([375, 440, 600, 744].includes(Number(h.get('width')))) S.width = Number(h.get('width'));
   if (PALS.some((p) => p[0] === h.get('pal'))) S.pal = h.get('pal');
 }
 function writeHash() {
-  try { history.replaceState(null, '', `#mode=${S.ink ? 'ink' : S.dark ? 'dark' : 'light'}&sticker=${S.sticker}&card=${S.card}&lang=${S.lang}&width=${S.width}&pal=${S.pal}`); } catch (e) { /* file URLs in some browsers */ }
+  try { history.replaceState(null, '', `#mode=${S.dark ? 'dark' : 'light'}&lead=${S.lead}&chips=${S.chips}&card=${S.card}&lang=${S.lang}&width=${S.width}&pal=${S.pal}`); } catch (e) { /* file URLs in some browsers */ }
 }
 const SYM = { EUR: '€', GEL: '₾', USD: '$' };
 const CAT = {
@@ -878,7 +879,7 @@ function chipSpec(cat) {
   const id = typeof cat === 'string' ? cat : cat.id || 'uncat';
   return { kind: 'category', id, name, icon, neutral: id === 'uncat' };
 }
-function chipHTML(cat, lang, style) { return renderChip(chipSpec(cat), lang, style || S.sticker); }
+function chipHTML(cat, lang, style) { return renderChip(chipSpec(cat), lang, style || S.chips); }
 function plainName(cat, lang) { const name = typeof cat === 'string' ? CAT[cat][0] : cat.name; return lang === 'ru' ? RU_CAT[name] ?? name : name; }
 
 /* ===== the card ===== */
@@ -973,9 +974,9 @@ function readout(c, lang, cur) {
   else if (state === 'error') head = `${T('Difference', lang)}, ${T('Unavailable', lang)}, ${period}`;
   else head = `${T('Difference', lang)}, ${f(c.diff, true)}, ${period}${status}`;
   const probe = document.createElement('div');
-  const keep = S.sticker; S.sticker = 'flat';
+  const keep = S.chips; S.chips = 'flat';
   probe.innerHTML = card({ ...c, lang, sticker: 'flat' }, { noLabel: true });
-  S.sticker = keep;
+  S.chips = keep;
   probe.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
   const sent = strip(probe.querySelector('.sent')?.textContent || '').replace(/[\u00A0\u202F]/g, ' ');
   return `${head}. ${sent}`;
@@ -1108,9 +1109,9 @@ function ucReadout(c, lang, cur) {
   if (state === 'loading') return lang === 'ru' ? 'Загрузка' : 'Loading';
   const strip = (h) => h.replace(/\s+/g, ' ').trim();
   const probe = document.createElement('div');
-  const keep = S.sticker; S.sticker = 'flat';
+  const keep = S.chips; S.chips = 'flat';
   probe.innerHTML = ucCard({ ...c, lang, sticker: 'flat' }, { noLabel: true });
-  S.sticker = keep;
+  S.chips = keep;
   probe.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
   const clean = (sel) => strip(probe.querySelector(sel)?.textContent || '').replace(/[  ]/g, ' ');
   const title = T(L(c.block || c.screen || c.title, lang), lang);
@@ -1266,7 +1267,7 @@ function stkInline(f, tag) {
    style: the argument, else spec.style, else the panel style. The root keeps the class chip. */
 function renderChip(spec, lang, style) {
   spec = spec || {};
-  style = style || spec.style || (typeof S !== 'undefined' ? S.sticker : 'flat') || 'flat';
+  style = style || spec.style || (typeof S !== 'undefined' ? S.chips : 'flat') || 'flat';
   if (!STICKER_STYLES.some((x) => x.id === style)) style = 'flat';
   const k = spec.kind || 'category';
   if ((style === 'tag' || style === 'mono') && !STK_NEUTRAL_KINDS.includes(k)) style = 'flat';
@@ -1431,7 +1432,7 @@ const CARD_STYLES = [
       const icon = lc(cover.icon || 'luggage') || lc('luggage');
       const kind = csText(cover.kind || ['Trip', 'Поездка'], lang);
       const dates = cover.dates ? `<span class="per cs-dates nw">${esc(csText(cover.dates, lang))}</span>` : '';
-      const tile = `<div class="cs-cv${typeof S !== 'undefined' && S.sticker === 'sticker' ? ' sticker' : ''}" aria-hidden="true">${icon}</div>`;
+      const tile = `<div class="cs-cv${typeof S !== 'undefined' && S.chips === 'sticker' ? ' sticker' : ''}" aria-hidden="true">${icon}</div>`;
       return {
         head: `<div class="trow cs-trow"><div class="cs-cv-wrap">${tile}<div class="cs-cv-text"><span class="cs-cv-kind">${esc(kind)}</span><h1>${esc(csText(cover.name, lang))}</h1></div></div>${dates}</div>`,
         body: `<div class="cs-text">${p.figure}${p.caption}${p.sentence}</div>`,
@@ -1973,7 +1974,7 @@ const uceCapText = (parts, lang) => uceSpace(parts.filter(Boolean).map((p) => uc
 function uceMark(spec, lang, S) {
   const sp = chipSpec(spec);
   const f = stkFace(sp, lang);
-  const mono = !!(S && S.sticker === 'mono') && sp.kind !== 'merchant';
+  const mono = !!(S && S.chips === 'mono') && sp.kind !== 'merchant';
   if (f.t === 'g' || f.bg === 'var(--stk-fill)' || mono) return `<i class="uce-mk" aria-hidden="true" style="--mc:${esc(mono ? 'var(--lead-ink)' : f.gc || f.fg)}">${f.html}</i>`;
   return `<i class="uce-mk uce-mb" aria-hidden="true" style="--mb:${esc(f.bg)};--mf:${esc(f.fg)}">${f.html}</i>`;
 }
@@ -2891,6 +2892,7 @@ const UC_CASES_OPEN = [
   'Two cards in one grouped page at 744: two columns on the dashboard, one column at AX sizes.',
 ];
 const UC_CASES_HANDOFF = [
+  ['Review keys (2026-10-12)', 'Review layer only: the address uses the root keys <code>chips</code> (all chip styles) and <code>lead=paper|ink</code>, with <code>mode=light|dark</code>. The panel has a Lead sheet group, as in root. The old <code>sticker</code> and <code>mode=ink</code> keys have no alias (pre-release policy).', 'Evidence: <code>ReviewKeyTests</code> in <code>tools/tests/test_mockup_design_audit_p2_catalogs.py</code>.'],
   ['Story pages (2026-10-12)', 'This catalog shows no story page. The month review story page of DESIGN.md §7 is in root-screens.html (Analytics, the September story row) with its own handoff; the debt payoff and trip summary stories have no mockup yet.', 'The notes and the catalog row of docs/design/mockups/README.md no longer claim story pages. Evidence: <code>StoryPageClaimTests</code> in <code>tools/tests/test_mockup_design_audit_p2_catalogs.py</code>.'],
   ['System surface privacy (2026-10-12)', 'The Live Activity uses the permission projection of widgets.handoff.md: without the names-and-amounts permission, or while amounts are hidden, the title is Trip (Поездка), the figure and the caption are concealed, and the track has no mark; Day 3 of 7 and the cover stay. A notification is generic by default. The review tag Permitted marks each system board that shows names or amounts. The hidden count sentence writes the renewal date as a label-color span and shows no chip (DESIGN.md §4).', 'Evidence: <code>SystemSurfacePrivacyTests</code> in <code>tools/tests/test_mockup_design_audit_p2_catalogs.py</code>. Native ActivityKit content, permission revocation, and VoiceOver speech remain unrun.'],
   ['Decision state (2026-10-12)', 'Sticker chips by default with Flat available, on the Paper lead; one chip of a category, an account, or a trip in a sentence; no Ink surface (DESIGN.md §9, owner decision 2026-10-08). The notes state this decision in Decided 2026-10-08. Not accepted boards are rejected forms, not native cases.', 'The flat category chip now carries its kind class, so the Not accepted tag is the same in the Sticker and Flat styles. Evidence: <code>CurrentDecisionStateTests</code> in <code>tools/tests/test_mockup_design_audit_p2_catalogs.py</code>.'],
@@ -2917,8 +2919,9 @@ const GROUPS = [
 function b(on, label, action, cls = '') { return `<button type="button" aria-pressed="${on}" data-action="${action}" class="${cls}">${label}</button>`; }
 function renderPanel() {
   document.getElementById('panel').innerHTML = `
-    <h2>Appearance</h2><div class="opt">${b(!S.dark && !S.ink, 'Light · Paper', 'mode:light')}${b(S.dark, 'Dark', 'mode:dark')}${b(S.ink && !S.dark, 'Light · Ink', 'mode:ink', 'no')}</div>
-    <h2>Sticker style</h2><div class="opt">${STICKER_STYLES.map((st) => b(S.sticker === st.id, st.label, 'sticker:' + st.id, st.proposal ? 'prop' : '')).join('')}</div>
+    <h2>Appearance</h2><div class="opt">${b(!S.dark, 'Light', 'mode:light')}${b(S.dark, 'Dark', 'mode:dark')}</div>
+    <h2>Lead sheet</h2><div class="opt">${b(S.lead === 'paper', 'Paper (default)', 'lead:paper')}${b(S.lead === 'ink', 'Ink', 'lead:ink', 'no')}</div>
+    <h2>Chip style</h2><div class="opt">${STICKER_STYLES.map((st) => b(S.chips === st.id, st.label, 'chips:' + st.id, st.proposal ? 'prop' : '')).join('')}</div>
     <h2>Card style</h2><div class="opt">${CARD_STYLES.map((st) => b(S.card === st.id, st.label, 'card:' + st.id, st.notAccepted ? 'no' : st.proposal ? 'prop' : '')).join('')}</div>
     <h2>Language</h2><div class="opt">${b(S.lang === 'en', 'English', 'lang:en')}${b(S.lang === 'ru', 'Русский', 'lang:ru')}</div>
     <h2>Width</h2><div class="opt">${b(S.width === 375, '375', 'width:375')}${b(S.width === 440, '440', 'width:440')}${b(S.width === 600, '600', 'width:600')}${b(S.width === 744, '744', 'width:744')}</div>
@@ -2935,7 +2938,7 @@ function board(c) {
   const lang = c.lang || S.lang;
   const width = c.width || S.width;
   const cur = c.cur || 'EUR';
-  const cls = ['app', S.dark ? 'dark' : '', S.ink && !S.dark ? 'ink' : '', c.size || ''].filter(Boolean).join(' ');
+  const cls = ['app', S.dark ? 'dark' : '', S.lead === 'ink' && !S.dark ? 'ink' : '', c.size || ''].filter(Boolean).join(' ');
   let html, reads, acts;
   if (typeof c.render === 'function') {
     const r = c.render(lang, S, c);
@@ -2999,7 +3002,7 @@ function renderNotes() {
     <h2>Decided 2026-10-08</h2>
     <ul>
       <li>Restrained stickers are the default decorative treatment for a sentence chip and a trip cover (DESIGN.md §9). The panel default is Sticker; Flat stays available.</li>
-      <li>Paper is the default lead surface. The owner does not accept Ink surfaces: the Light · Ink appearance and the Ink card are Not accepted and stay for comparison only.</li>
+      <li>Paper is the default lead surface. The owner does not accept Ink surfaces: the Ink lead (<code>lead=ink</code>) and the Ink card are Not accepted and stay for comparison only.</li>
       <li>The decision does not accept new chip kinds or several chips. A sentence chip names a category, an account, or a trip, and a sentence has one chip (§4). Boards that break this rule carry Not accepted in every chip style.</li>
       <li>Shared tokens changed on 2026-10-12: lead captions and the hero currency use the caption token (<code>--lead-cap</code>), the secondary label is the iOS value at 60 %, and Fees moved to olive (<code>#6A7B27</code> light, <code>#BCD155</code> dark).</li>
     </ul>
@@ -3048,8 +3051,9 @@ document.getElementById('panel').addEventListener('click', (e) => {
   const btn = e.target.closest('button[data-action]');
   if (!btn) return;
   const [k, val] = btn.dataset.action.split(':');
-  if (k === 'mode') { S.dark = val === 'dark'; S.ink = val === 'ink'; }
-  if (k === 'sticker') S.sticker = val;
+  if (k === 'mode') S.dark = val === 'dark';
+  if (k === 'lead') S.lead = val;
+  if (k === 'chips') S.chips = val;
   if (k === 'card') S.card = val;
   if (k === 'lang') S.lang = val;
   if (k === 'width') S.width = Number(val);

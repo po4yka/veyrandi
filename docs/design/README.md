@@ -22,7 +22,7 @@ state to all embeds:
 
 | Key | Values | Read by |
 | --- | --- | --- |
-| `mode` | `light`, `dark` (the card catalogs also accept `ink`) | all current mockups |
+| `mode` | `light`, `dark` | all current mockups |
 | `pal` | `lagoon`, `harbor`, `verdant`, `twilight`, `copper` | all current mockups |
 | `size` | `L`, `xxL` | root screens, calendar, widgets |
 | `lang` | `en`, `ru` | root screens, card catalogs |
@@ -35,10 +35,11 @@ alone. The Screens wall of the index loads each mockup this way, scaled, and
 mounts a frame only when it scrolls into view.
 
 Each mockup adds its own keys, for example `screen` on the root screens, `view`
-on the calendar, `look` and `hidden` on the widgets, and `sticker`, `card`, and
-`width` on the card catalogs. The index keeps an embed's own keys when it can
-read them (the same origin over `http`); from a `file:` URL it sets only the keys
-it owns.
+on the calendar, `look` and `hidden` on the widgets, and `chips`, `lead`, `card`, and
+`width` on the card catalogs. The catalogs use the root keys for the chip style
+(`chips`) and the lead sheet (`lead=paper|ink`; Ink applies in the light
+appearance only). The index keeps an embed's own keys when it can read them (the
+same origin over `http`); from a `file:` URL it sets only the keys it owns.
 
 ## Evidence
 

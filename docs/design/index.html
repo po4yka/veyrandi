@@ -1928,7 +1928,7 @@ const AB = {
   palette: { what: 'Palette', artifact: 'root', own: { screen: 'overview' }, size: WALL_FRAME.root, note: 'Both frames ignore the shared palette.',
     a: { label: 'Harbor, accepted', keys: 'pal=harbor' }, b: { label: 'Lagoon, still available', keys: 'pal=lagoon' } },
   styles: { what: 'Sticker style', artifact: 'difference', own: {}, size: [420, 400, 20], note: 'Outline is the third style of this proposal. Open the catalog to compare all three.',
-    a: { label: 'Sticker, the default', keys: 'sticker=sticker' }, b: { label: 'Tile, the proposal', keys: 'sticker=tile' } },
+    a: { label: 'Sticker, the default', keys: 'chips=sticker' }, b: { label: 'Tile, the proposal', keys: 'chips=tile' } },
 };
 function abTile(key) {
   const [, id, side] = key.split(':'), spec = AB[id], option = spec[side];

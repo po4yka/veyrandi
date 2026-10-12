@@ -153,7 +153,8 @@ class DesignIndexTests(unittest.TestCase):
             for (const file of process.argv.slice(3)) {
               const app = loadMockup(file);
               assert.equal(app.run('S.pal'), 'harbor');
-              assert.equal(app.run('S.sticker'), 'sticker');
+              assert.equal(app.run('S.chips'), 'sticker');
+              assert.equal(app.run('S.lead'), 'paper');
             }
         """
         self.assert_node(script, str(INDEX), str(DESIGN / "mockups/widgets.html"),
@@ -163,16 +164,16 @@ class DesignIndexTests(unittest.TestCase):
     def test_card_catalogs_mirror_their_review_state_in_the_address(self):
         script = """
             const app = loadMockup(process.argv[1]);
-            app.location.hash = '#mode=ink&sticker=flat&card=page&lang=ru&width=440&pal=verdant';
+            app.location.hash = '#mode=light&lead=ink&chips=flat&card=page&lang=ru&width=440&pal=verdant';
             app.run('readHash();');
             const s = JSON.parse(app.run('JSON.stringify(S)'));
-            assert.equal(s.ink, true); assert.equal(s.dark, false); assert.equal(s.sticker, 'flat'); assert.equal(s.card, 'page');
+            assert.equal(s.lead, 'ink'); assert.equal(s.dark, false); assert.equal(s.chips, 'flat'); assert.equal(s.card, 'page');
             assert.equal(s.lang, 'ru'); assert.equal(s.width, 440); assert.equal(s.pal, 'verdant');
-            app.location.hash = '#mode=bogus&sticker=none&width=9999&pal=none';
+            app.location.hash = '#mode=ink&lead=none&chips=none&sticker=tile&width=9999&pal=none';
             app.run('readHash();');
             assert.deepEqual(JSON.parse(app.run('JSON.stringify(S)')), s, 'unknown values are ignored');
             app.run('writeHash();');
-            assert.equal(app.location.hash, '#mode=ink&sticker=flat&card=page&lang=ru&width=440&pal=verdant');
+            assert.equal(app.location.hash, '#mode=light&lead=ink&chips=flat&card=page&lang=ru&width=440&pal=verdant');
         """
         for name in ["card-use-cases", "difference-card"]:
             with self.subTest(mockup=name):
