@@ -2005,3 +2005,10 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
 - R10c Trips report: the Analytics "Trips and events" row opened a read-only stub
   sheet. It now uses the trip detail key and pushes the trip page; Back returns to
   Analytics (DESIGN.md §7 and §8: report rows lead to their source).
+- R11 Entry form: an untouched form showed "Enter an amount above zero." twice;
+  the field helper now stays empty until input (a typed 0 still shows it), and the
+  docked Save keeps its reason. The date shows in the app format ("Thu 24 Sep") on a
+  compact capsule that opens the system picker (native compact DatePicker); the
+  hidden date input keeps the value. Methods that are Off (Text card, Voice, File
+  import) use an outlined tile with a dimmed symbol, so they do not look like Form;
+  they still open how to turn them on.

@@ -337,5 +337,35 @@ console.log(JSON.stringify({page: pg, sheet, back: run('UI.page'), screen: run('
         self.assertEqual((data['back'], data['screen']), (None, 'analytics'))
 
 
+
+class EntryFormTests(unittest.TestCase):
+    """R11: no validation message before input (the dock says why Save is grey), the app date format, unavailable methods look unavailable."""
+
+    def test_untouched_form_date_and_off_methods(self):
+        data = browser("""
+click('add');
+const tiles = qa('[role="dialog"] .rec-tile').map((t) => ({text: t.textContent, off: t.classList.contains('off')}));
+click('entry:Expense');
+const help = q('#rec-amt-help').textContent.trim(), why = q('#rec-why').textContent.trim();
+const datebtn = q('[role="dialog"] [data-action="entry-date-pick"]'), input = q('#entry-date');
+console.log(JSON.stringify({tiles, help, why, date: datebtn ? datebtn.textContent.trim() : null, label: datebtn && datebtn.getAttribute('aria-label'), input: input && input.getAttribute('type'), hidden: input && input.classList.contains('vh')}));
+""")
+        self.assertEqual(data['help'], '', data)
+        self.assertIn('amount', data['why'].lower())
+        self.assertEqual(data['date'], 'Thu 24 Sep', data)
+        self.assertIn('Thu 24 Sep', data['label'])
+        self.assertEqual((data['input'], data['hidden']), ('date', True))
+        offs = {t['text']: t['off'] for t in data['tiles']}
+        self.assertFalse(offs['FormManual entry'])
+        self.assertTrue(all(v for k, v in offs.items() if k.endswith('Off')), offs)
+
+    def test_a_typed_zero_still_shows_the_message(self):
+        data = browser("""
+click('add'); click('entry:Expense'); type('entry-amount', '0');
+console.log(JSON.stringify(q('#rec-amt-help').textContent.trim()));
+""")
+        self.assertEqual(data, 'Enter an amount above zero.')
+
+
 if __name__ == '__main__':
     unittest.main()

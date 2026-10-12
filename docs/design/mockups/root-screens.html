@@ -1301,6 +1301,8 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet .rec-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:10px;margin:0 0 18px} /* S3: Form, Text card, and Voice fit one row at the compact width */
 .preview-sheet .rec-tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-height:96px;border-radius:20px;padding:14px 8px 12px;background:var(--sheet-cell);color:var(--label);font:600 15px/1.25 var(--font-content);text-align:center;overflow-wrap:anywhere}
 .preview-sheet .rec-tile .sf{font-size:24px;color:var(--label2);margin-bottom:4px}
+.preview-sheet .rec-tile.off{background:none;box-shadow:inset 0 0 0 1px var(--sep);color:var(--label2)}.preview-sheet .rec-tile.off .sf{color:var(--label3)} /* a method that is off: it opens how to turn it on, but it does not look like Form */
+.preview-sheet .rec-field .rec-date-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:6px;padding:0 16px;border:0;border-radius:22px;background:var(--sheet-cell);color:var(--label);font:400 17px var(--font-content);cursor:pointer}.preview-sheet .rec-field .rec-date-btn .sf{font-size:13px;color:var(--label2)}.preview-sheet .rec-field.rec-date > span{display:block} /* the label sits above the control, as in the other fields */.preview-sheet .rec-field .rec-date-btn[aria-invalid=true]{box-shadow:inset 0 0 0 2px var(--neg)}
 .preview-sheet .rec-tile small{font:400 13px/1.3 var(--font-content);color:var(--label2)}
 .preview-sheet .rec-ctx{font:400 15px/1.35 var(--font-content);color:var(--label2);margin:0 0 14px;overflow-wrap:anywhere}
 .preview-sheet button.rec-link{display:inline-flex;align-items:center;min-height:44px;margin:0 0 4px -4px;padding:0 4px;background:none;color:var(--tint);font:400 17px var(--font-content)}
@@ -8838,7 +8840,7 @@ function recLarge(sheet) { return !!sheet.key && sheet.key.startsWith('rec:') &&
 const recCell = (label, value, o = {}) => stCell(label, { raw: o.raw, value, action: o.action, icon: o.icon, sub: o.sub, cls: o.cls, chev: o.chev });
 const recGroup = (header, cells, o = {}) => stGroup(header, cells, o);
 function recChooserBody() {
-  const tiles = REC_METHODS.filter((m) => m.kind === 'primary' && m.available()).map((m) => `<button type="button" class="rec-tile" data-action="${esc(m.action)}">${sf(m.icon)}<span>${esc(tr(m.label))}</span><small>${esc(m.sub())}</small></button>`).join('');
+  const tiles = REC_METHODS.filter((m) => m.kind === 'primary' && m.available()).map((m) => `<button type="button" class="rec-tile${m.sub() === tr('Off') ? ' off' : ''}" data-action="${esc(m.action)}">${sf(m.icon)}<span>${esc(tr(m.label))}</span><small>${esc(m.sub())}</small></button>`).join('');
   const sources = REC_METHODS.filter((m) => m.kind === 'source' && m.available());
   return `<p class="rec-ctx">${esc(recSavesTo())}</p><p class="sh2" role="heading" aria-level="3">${esc(tr('Enter a record'))}</p><div class="rec-tiles">${tiles}</div>${sources.length ? recGroup(esc(tr('Other sources')), sources.map((m) => recCell(m.label, '', { icon: m.icon, action: m.action, sub: m.sub ? esc(m.sub()) : '' }))) : ''}${recChooserExtra()}`;
 }
@@ -8870,7 +8872,8 @@ function recAmtGrouped(text, cur) { const p = recParseAmount(text, cur); if (p.e
 function recAmtHelp(d) {
   const q = recQuote(d), e = q.parse.error, a = recAcctByName(d.account);
   if (e === 'calc') return { text: tr('Check the calculation.'), bad: true }; /* S6 */
-  if (e === 'empty' || e === 'zero' || e === 'invalid') return { text: tr('Enter an amount above zero.'), bad: !!d.amount.trim() && e !== 'empty' };
+  if (e === 'empty') return { text: '', bad: false }; /* no message before input: the docked Save says why it is grey */
+  if (e === 'zero' || e === 'invalid') return { text: tr('Enter an amount above zero.'), bad: !!d.amount.trim() };
   if (e === 'decimals') return { text: recDecimalsText(d.cur), bad: true };
   if (e === 'large') return { text: tr('This amount is too large.'), bad: true };
   if (!q.ok) return { text: '', bad: false };
@@ -8937,6 +8940,8 @@ function recAmountBlock(d) {
   const help = recAmtHelp(d), bad = d.invalid === 'entry-amount' || help.bad, name = stCurName(d.cur);
   return `<div class="rec-amt${hiddenAmounts ? ' hid' : ''}"><button type="button" class="rec-cur" id="entry-cur" data-action="entry-cur" aria-label="${esc(msg('recCurLabel', { name }))}">${esc(recSymbolOf(d.cur))}${sf('chevron.down')}</button><input id="entry-amount" inputmode="decimal" autocomplete="off" aria-label="${esc(tr('Amount'))}" aria-describedby="rec-amt-help" placeholder="${esc(recAmtZero(d.cur))}" value="${esc(d.amount)}" style="font-size:${recAmtSize(d.amount.length)}px"${bad ? ' aria-invalid="true"' : ''}></div>`;
 }
+/* the date in the app format on a compact capsule that opens the system picker (native compact DatePicker); the hidden input keeps the value */
+const recDateField = (d) => `<div class="rec-field rec-date"><span>${esc(tr('Date'))}</span><button type="button" class="rec-date-btn" data-action="entry-date-pick" aria-label="${esc(`${tr('Date')}, ${recordDate(d.date)}`)}"${d.invalid === 'entry-date' ? ' aria-invalid="true"' : ''}>${esc(recordDate(d.date))}${sf('chevron.up.chevron.down')}</button><input id="entry-date" class="vh" type="date" value="${esc(d.date)}" tabindex="-1" aria-hidden="true"></div>`;
 function recBuildSimple(d) {
   const income = d.kind === 'Income', payeeLabel = tr(income ? 'Payer' : 'Payee'), sp = stSpace(), a = recAcctByName(d.account);
   const help = recAmtHelp(d);
@@ -8944,7 +8949,7 @@ function recBuildSimple(d) {
   const amount = recAmountBlock(d) + recOpsRow() + (d.mode === 'amount' ? payee : '') + `<p class="rec-help${help.bad ? ' bad' : ''}" id="rec-amt-help" role="status">${recHelpMarkup(help)}</p><div class="rec-conv" id="rec-conv">${recConvMarkup(d)}</div><div class="rec-hint" id="rec-dup">${recDupMarkup(d)}</div>${d.kind === 'Refund' ? `<p class="rec-help ok" id="rec-refund-state" role="status">${recRefundState(d)}</p>${recRefundLinkMarkup(d)}` : ''}`;
   const cats = `<div class="rec-cats" id="rec-cats" tabindex="-1">${recCatMarkup(d)}</div>`;
   const where = `<div id="rec-where">${recWhereMarkup(d)}</div>`;
-  const date = recField('entry-date', tr('Date'), d.date, { type: 'date', invalid: d.invalid === 'entry-date' }) + `<div class="rec-datecap" id="rec-date-cap" role="status">${recDateCap(d)}</div>`;
+  const date = recDateField(d) + `<div class="rec-datecap" id="rec-date-cap" role="status">${recDateCap(d)}</div>`;
   const opt = recOptMarkup(d), tpl = recTplCell(d);
   const draftDel = d.draftId ? recGroup('', [stCell('Delete draft', { icon: 'trash', cls: 'danger', action: 'entry-delete-draft' })]) : '';
   const noAcct = !recAccounts().length ? recBanner(tr('No account in this space yet'), '', isReadOnly() ? [] : [{ label: tr('Add account'), action: 'add-account' }]) : '';
@@ -9035,7 +9040,7 @@ function recInput(t, type) {
   } else if (type !== 'input') return; /* a change that follows a blur has been handled by its input events */
   else if (id === 'entry-payee') { d.payee = t.value; d.invalid = ''; d.suggOn = true; recApplyRule(d); recSoft(); }
   else if (id === 'entry-note') { d.note = t.value; if (d.edit) recSoft(); } /* S4: an edit reviews only when something changed, so the note refreshes the Save button */
-  else if (id === 'entry-date') { d.date = t.value; d.invalid = ''; recSoft(); }
+  else if (id === 'entry-date') { d.date = t.value; d.invalid = ''; recSoft(); const b = document.querySelector('[data-action="entry-date-pick"]'); if (b && recValidDate(d.date)) { b.innerHTML = esc(recordDate(d.date)) + sf('chevron.up.chevron.down'); b.setAttribute('aria-label', `${tr('Date')}, ${recordDate(d.date)}`); } }
 }
 document.addEventListener('input', (e) => recInput(e.target, 'input'));
 document.addEventListener('change', (e) => recInput(e.target, 'change'));
@@ -9552,7 +9557,7 @@ function recXferBuild(d) {
   const where = recGroup('', [recCell('Saves to', esc(stName(sp)), { chev: false }), recXferAcctCell('from', d, q), recXferAcctCell('to', d, q)]);
   const sent = recXferAmountBlock(d, 'from') + `<p class="rec-help${h1.bad ? ' bad' : ''}" id="rec-amt-help" role="status">${recHelpMarkup(h1)}</p>`;
   const recv = recXferAmountBlock(d, 'to') + `<p class="rec-help${h2.bad ? ' bad' : ''}" id="rec-amt-to-help" role="status">${recHelpMarkup(h2)}</p><div class="rec-conv" id="rec-conv">${recXferConv(d, q)}</div>`;
-  const date = recField('entry-date', tr('Date'), d.date, { type: 'date', invalid: d.invalid === 'entry-date' }) + `<div class="rec-datecap" id="rec-date-cap" role="status">${recDateCap(d)}</div>`;
+  const date = recDateField(d) + `<div class="rec-datecap" id="rec-date-cap" role="status">${recDateCap(d)}</div>`;
   return `${noAcct}${where}${sent}${recv}${recXferFeeMarkup(d)}${date}${recField('entry-note', tr('Note'), d.note, { area: true })}${d.draftId ? recGroup('', [stCell('Delete draft', { icon: 'trash', cls: 'danger', action: 'entry-delete-draft' })]) : ''}`;
 }
 function recSoftDock(d, marks) {
@@ -9781,6 +9786,7 @@ function recPlanPay(id, iso, el) {
   recOpenEntry({}, el);
 }
 Object.assign(ACTION_HANDLERS, {
+  'entry-date-pick': () => { const i = document.getElementById('entry-date'); if (!i) return; try { i.showPicker(); } catch (e) { i.focus(); } },
   'rec-plan-pay': (arg, el) => { const i = arg.lastIndexOf(':'); recPlanPay(arg.slice(0, i), arg.slice(i + 1), el); }, /* LANE:occurrences: rec-plan and the delete handlers moved to the occurrences lane */
 });
 function recPlanDraftRows() { /* a plan that creates a draft shows one in Transactions from its due day */
