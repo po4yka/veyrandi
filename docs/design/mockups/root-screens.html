@@ -8964,7 +8964,8 @@ function recAmountBlock(d) {
   return `<div class="rec-amt${hiddenAmounts ? ' hid' : ''}"><button type="button" class="rec-cur" id="entry-cur" data-action="entry-cur" aria-label="${esc(msg('recCurLabel', { name }))}">${esc(recSymbolOf(d.cur))}${sf('chevron.down')}</button><input id="entry-amount" inputmode="decimal" autocomplete="off" aria-label="${esc(tr('Amount'))}" aria-describedby="rec-amt-help" placeholder="${esc(recAmtZero(d.cur))}" value="${esc(d.amount)}" style="font-size:${recAmtSize(d.amount.length)}px"${bad ? ' aria-invalid="true"' : ''}></div>`;
 }
 /* the date in the app format on a compact capsule that opens the system picker (native compact DatePicker); the hidden input keeps the value */
-const recDateField = (d) => `<div class="rec-field rec-date"><span>${esc(tr('Date'))}</span><button type="button" class="rec-date-btn" data-action="entry-date-pick" aria-label="${esc(`${tr('Date')}, ${recordDate(d.date)}`)}"${d.invalid === 'entry-date' ? ' aria-invalid="true"' : ''}>${esc(recordDate(d.date))}${sf('chevron.up.chevron.down')}</button><input id="entry-date" class="vh" type="date" value="${esc(d.date)}" tabindex="-1" aria-hidden="true"></div>`;
+const recDateText = (d) => recValidDate(d.date) ? recordDate(d.date) : msg('recChooseDate');
+const recDateField = (d, label = tr('Date')) => `<div class="rec-field rec-date"><span>${esc(label)}</span><button type="button" class="rec-date-btn" data-action="entry-date-pick" aria-label="${esc(`${label}, ${recDateText(d)}`)}"${d.invalid === 'entry-date' ? ' aria-invalid="true"' : ''}>${esc(recDateText(d))}${sf('chevron.up.chevron.down')}</button><input id="entry-date" class="vh" type="date" value="${esc(d.date)}" tabindex="-1" aria-hidden="true"></div>`;
 function recBuildSimple(d) {
   const income = d.kind === 'Income', payeeLabel = tr(income ? 'Payer' : 'Payee'), sp = stSpace(), a = recAcctByName(d.account);
   const help = recAmtHelp(d);
@@ -9063,7 +9064,7 @@ function recInput(t, type) {
   } else if (type !== 'input') return; /* a change that follows a blur has been handled by its input events */
   else if (id === 'entry-payee') { d.payee = t.value; d.invalid = ''; d.suggOn = true; recApplyRule(d); recSoft(); }
   else if (id === 'entry-note') { d.note = t.value; if (d.edit) recSoft(); } /* S4: an edit reviews only when something changed, so the note refreshes the Save button */
-  else if (id === 'entry-date') { d.date = t.value; d.invalid = ''; recSoft(); const b = document.querySelector('[data-action="entry-date-pick"]'); if (b && recValidDate(d.date)) { b.innerHTML = esc(recordDate(d.date)) + sf('chevron.up.chevron.down'); b.setAttribute('aria-label', `${tr('Date')}, ${recordDate(d.date)}`); } }
+  else if (id === 'entry-date') { d.date = t.value; d.invalid = ''; recSoft(); const b = document.querySelector('[data-action="entry-date-pick"]'); if (b) { b.innerHTML = esc(recDateText(d)) + sf('chevron.up.chevron.down'); b.setAttribute('aria-label', `${b.parentNode.querySelector('span')?.textContent || tr('Date')}, ${recDateText(d)}`); } }
 }
 document.addEventListener('input', (e) => recInput(e.target, 'input'));
 document.addEventListener('change', (e) => recInput(e.target, 'change'));
@@ -9168,7 +9169,7 @@ function recSubmit(o = {}) {
   const d = UI.entry; if (!d) return;
   recRetain();
   const bad = REC_TYPES[d.kind].validate(d);
-  if (bad) { d.invalid = bad.field; recSoft(); const el = document.getElementById(bad.field); el?.setAttribute('aria-invalid', 'true'); el?.focus(); return; }
+  if (bad) { d.invalid = bad.field; recSoft(); const el = document.getElementById(bad.field); el?.setAttribute('aria-invalid', 'true'); (bad.field === 'entry-date' ? document.querySelector('[data-action="entry-date-pick"]') : el)?.focus(); return; } /* the hidden date input is not focusable: focus the date capsule */
   if (d.edit) { recEditReview(d); return; } /* S4: Edit record shows a preview first */
   if (d.reviewIndex != null) { recReviewDone(d); return; } /* S3: Done applies the edits to the card */
   if (!o.anyway && recDup(d)) { recAsk('Save a second record?', 'A record with the same date, amount, and payee exists.', `<button type="button" class="primary" data-action="entry-dup-save">${esc(tr('Save anyway'))}</button><button type="button" data-action="entry-dup-back">${esc(tr('Go back'))}</button>`, 'entry-dup-back'); return; }
@@ -9746,7 +9747,7 @@ function recPlanBuild(d) {
   const acct = `<button type="button" class="cell" id="entry-account-row" data-action="${isX ? 'entry-xfer-account:from' : 'entry-account'}"><span class="k">${esc(tr(isX ? 'From' : income ? 'Receives to' : 'Pays from'))}</span><span class="v">${a ? esc(a.name) : esc(tr('No account in this space yet'))}</span><span class="chev">${sf('chevron.forward')}</span></button>`;
   const qx = isX ? recXferQuote(d) : null;
   const where = recGroup('', [recCell('Saves to', esc(stName(sp)), { chev: false }), acct, isX ? recXferAcctCell('to', d, qx) : '']);
-  const due = recField('entry-date', tr('Due date'), d.date, { type: 'date', invalid: d.invalid === 'entry-date' });
+  const due = recDateField(d, tr('Due date'));
   const lead = tr(ST_NOTIF_LEAD.find(([k]) => k === ST.notifLead)[1]);
   const repeat = recGroup('', [`<button type="button" class="cell" id="entry-repeat" data-action="entry-repeat"${d.invalid === 'entry-repeat' ? ' aria-invalid="true"' : ''}><span class="k">${esc(tr('Repeats'))}</span><span class="v">${esc(recRepeatText(recDraftRepeat(d), d.date))}</span><span class="chev">${sf('chevron.forward')}</span></button>`]);
   const autoOff = d.est === 'Estimated';
@@ -10041,6 +10042,7 @@ Object.assign(MESSAGES, {
   recNoRateX: ['No rate for {cur} on {date}. Enter a rate or type the received amount.', 'Нет курса {cur} на {date}. Введите курс или полученную сумму.'],
   recPlannedFor: ['Planned for {date}. Not paid.', 'Запланировано на {date}. Не оплачено.'],
   recPlanPosted: ['Posted today. You can undo it.', 'Проведено сегодня. Операцию можно отменить.'],
+  recChooseDate: ['Choose a date', 'Выберите дату'],
   recSettles: ['Settles the planned payment: {name}, due {date}.', 'Закрывает плановый платёж: {name}, срок {date}.'],
   recStillPlanned: ['{amount} still planned.', 'Ещё запланировано: {amount}.'],
   recRepeatEvery: ['Every {count}', 'Раз в {count}'],

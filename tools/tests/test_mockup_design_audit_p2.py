@@ -392,6 +392,21 @@ console.log(JSON.stringify({tiles, help, why, date: datebtn ? datebtn.textConten
         self.assertFalse(offs['FormManual entry'])
         self.assertTrue(all(v for k, v in offs.items() if k.endswith('Off')), offs)
 
+    def test_date_capsule_in_every_form_focus_and_clear(self):
+        # review follow-up: the planned-payment form, a failed date check, and a cleared date
+        data = browser("""
+click('add'); click('entry:Expense'); run("UI.entry.kind = 'Planned payment'; REC_TYPES['Planned payment'].init?.(UI.entry); render(); recOpenEntry({}, null)");
+const planned = {btn: !!q('[role="dialog"] [data-action="entry-date-pick"]'), dateType: q('#entry-date')?.getAttribute('type'), hidden: q('#entry-date')?.classList.contains('vh')};
+run("UI.sheet = null; UI.entry = null; render()"); click('add'); click('entry:Expense'); type('entry-amount', '5');
+const i = page.document.getElementById('entry-date'); i.value = ''; i.dispatchEvent({type: 'input'});
+const cleared = q('[data-action="entry-date-pick"]').textContent.trim();
+click('entry-save'); const focus = page.document.activeElement?.dataset?.action || page.document.activeElement?.id || '';
+console.log(JSON.stringify({planned, cleared, focus}));
+""")
+        self.assertEqual(data['planned'], {'btn': True, 'dateType': 'date', 'hidden': True}, data)
+        self.assertEqual(data['cleared'], 'Choose a date', data)
+        self.assertEqual(data['focus'], 'entry-date-pick', data)
+
     def test_a_typed_zero_still_shows_the_message(self):
         data = browser("""
 click('add'); click('entry:Expense'); type('entry-amount', '0');

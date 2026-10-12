@@ -62,3 +62,4 @@ evidence file, review the atomic diff, and commit it on main.
 
 - [x] RV1 The sheet action-button rule keeps its specificity, so component buttons keep their look (review of R2).
 - [x] RV2 List pages: no stale Back target, focus returns to the opener, one column on iPad (review of R10a).
+- [x] RV3 The date capsule is in every entry form, takes focus on a failed check, and shows a cleared date (review of R11).

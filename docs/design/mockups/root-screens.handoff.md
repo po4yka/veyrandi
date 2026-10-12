@@ -2046,6 +2046,9 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   the detail; a reset, a review scenario, or a tab change forgets the list parent. Focus
   returns to the row that opened the closed page. On a regular iPad, a list page is one
   column capped at 720 pt, like a record page.
+- RV3 (review of R11): the planned-payment form uses the date capsule for Due date. A
+  failed date check focuses the capsule, not the hidden input. An empty date shows
+  "Choose a date" (RU "Выберите дату").
 
 ## 2026-10-12 taste audit, Overview and shared rows
 
