@@ -205,3 +205,12 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   every row shows. A count that appears at xxL can wrap the caption, so the fit
   runs once more. Stale captions are longer: Accounts medium then shows 2 of 4
   and states it.
+- W3 Stale small Budget: the stale caption wrapped to three lines and the flexible
+  bar shrank to 0 pt (fresh: 8 pt). DESIGN.md §16 drops the small bar only at
+  larger text. The bar is now `flex:none`. Small widgets show the stale time as
+  the clock symbol with the time (`⟳ 08:12`), as the rectangular Lock Screen
+  widget does; the word Updated stays for VoiceOver in a visually hidden span and
+  in the widget label. The small Budget caption keeps two lines in the Color,
+  Tinted, and Clear looks in both appearances, and the status line stays inside.
+  The symbol and its time never break apart. Native: `Text(date, style: .time)`
+  with the symbol in one caption string; the accessibility label keeps the word.

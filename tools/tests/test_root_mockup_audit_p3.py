@@ -172,7 +172,7 @@ class RootMockupAuditP3Tests(unittest.TestCase):
               assert.equal(token.querySelector('[aria-hidden="true"]').textContent, 'P');
             }
             assert.equal(tokens, 5, 'Cash flow, Budget, Accounts, Net worth, and Trip small widgets carry the token');
-            for (const w of stage.querySelectorAll('.w')) { const caps = w.querySelectorAll('.wc'); if (!caps.length) continue; const notes = caps.map((c) => c.innerHTML.split('Updated 08:12').length - 1); assert.equal(notes.reduce((a, b) => a + b, 0), 1, 'exactly one freshness note per stale widget: ' + w.textContent.slice(0, 30)); assert.ok(caps.some((c) => /Updated 08:12$/.test(c.innerHTML)), 'the freshness note closes a caption'); }
+            for (const w of stage.querySelectorAll('.w')) { const caps = w.querySelectorAll('.wc'); if (!caps.length) continue; const notes = caps.map((c) => c.textContent.split('Updated 08:12').length - 1); assert.equal(notes.reduce((a, b) => a + b, 0), 1, 'exactly one freshness note per stale widget: ' + w.textContent.slice(0, 30)); assert.ok(caps.some((c) => /Updated 08:12$/.test(c.textContent)), 'the freshness note closes a caption'); }  // text, not markup: a small widget shows the clock symbol and the time, and keeps the word for VoiceOver (DESIGN.md §16, audit P2 W3)
             const netWorth = stage.querySelectorAll('.w.w-m').find((w) => w.textContent.includes('Net worth'));
             assert.equal(netWorth.innerHTML.split('Updated 08:12').length - 1, 1, 'the medium Net worth widget states freshness once');
             page.run("S.hidden=true;");

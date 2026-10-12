@@ -74,5 +74,26 @@ class ListRowCountTests(unittest.TestCase):
                 self.assertFalse(cash['countVisible'], 'a list that shows every item needs no count (§16)')
 
 
+class StaleSmallBudgetBarTests(unittest.TestCase):
+    """W3: DESIGN.md §16 drops the small Budget bar only at larger text; a stale caption must not squeeze it."""
+
+    MEASURE = """const w = [...document.querySelectorAll('.home .w-s')].find((x) => x.getAttribute('aria-label').startsWith('Budget, '));
+const box = w.getBoundingClientRect(), limit = box.bottom - parseFloat(getComputedStyle(w).paddingBottom);
+const wc = w.querySelector('.wc'), bar = w.querySelector('.bar'), st = w.querySelector('.status');
+return {bar: bar.getBoundingClientRect().height, caption: wc.getBoundingClientRect().height, line: parseFloat(getComputedStyle(wc).lineHeight),
+  statusInside: st.getBoundingClientRect().bottom <= limit + 0.5, text: w.textContent};"""
+
+    def test_bar_keeps_its_height_and_caption_keeps_two_lines(self):
+        for mode in ('light', 'dark'):
+            for look in ('color', 'tinted', 'clear'):
+                for stale in (1, 0):
+                    with self.subTest(mode=mode, look=look, stale=stale):
+                        data = chrome_page('widgets.html', f'mode={mode}&pal=harbor&look={look}&stale={stale}&size=L', self.MEASURE)
+                        self.assertEqual(data['bar'], 8)
+                        self.assertLessEqual(data['caption'], 2 * data['line'] + 0.5, 'caption within two lines')
+                        self.assertTrue(data['statusInside'], 'the status line stays inside the widget')
+                        self.assertEqual('Updated 08:12' in data['text'], bool(stale))
+
+
 if __name__ == '__main__':
     unittest.main()

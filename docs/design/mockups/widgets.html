@@ -132,6 +132,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .w .wh .spc{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--fill);color:var(--label2);font:600 11px var(--font-content)}
 .w .wc b{font-weight:500;color:var(--label)}
 .w .wc .sf{font-size:11px}
+.w .wc .nw{white-space:nowrap} /* the clock symbol never ends a line without its time */
 /* secondary figures: subheadline 15 semibold on a caption-2 label */
 .w .figs{display:flex;gap:16px;margin-top:auto}
 .w-l .figs{margin-top:8px}
@@ -149,7 +150,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .w .chartbox svg.chart{height:auto}
 
 /* budget bar: ink (or the category color) on a neutral track with the even-pace tick; the tick keeps a clear gap */
-.w .bar{position:relative;height:8px;border-radius:4px;background:var(--wtrack);margin-top:10px;overflow:visible}
+.w .bar{position:relative;height:8px;border-radius:4px;background:var(--wtrack);margin-top:10px;overflow:visible;flex:none} /* a long caption never squeezes the bar; only larger text drops it on a small widget (section 16) */
 .w .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--cc,var(--ink))}
 .w .bar i.over{background:var(--neg)}
 .w .bar b{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;border-radius:1px;background:var(--label);box-shadow:0 0 0 1.5px var(--wbg)}
@@ -468,11 +469,12 @@ const wh = (title, right) => `<div class="wh">${sf(ICONS[title] || 'circle')}${e
 /* Captions retain scope and period; freshness is additional, never a replacement. */
 const per = (t) => t;
 /* Freshness closes the caption, after the facts, so the period and the figure read first. */
-const fresh = () => (S.stale ? ` · ${sf('clock.arrow.circlepath')} Updated 08:12` : '');
+/* A small widget shows the clock symbol with the time, as the rectangular Lock Screen widget does, so the caption keeps two lines; the word stays for VoiceOver. */
+const fresh = (short) => (S.stale ? ` · <span class="nw">${sf('clock.arrow.circlepath')}${short ? ' <span class="vh">Updated </span>' : ' Updated '}08:12</span>` : '');
 const ps = () => esc(SPACE);
 /* Small family: a compact space identifier; the accessible name keeps the full space. */
 const pss = () => `<span class="spc"><span class="vh">${esc(SPACE)}</span><span aria-hidden="true">${esc(SPACE[0])}</span></span>`;
-const sc = (period, facts) => `<div class="wc">${per(period)} · ${facts}${fresh()}</div>`;
+const sc = (period, facts) => `<div class="wc">${per(period)} · ${facts}${fresh(true)}</div>`;
 const wc = (parts, count = '') => `<div class="wc">${S.hidden ? [per(parts[0]), ...(parts.includes(SPACE) ? [SPACE] : []), 'Amounts hidden'].join(' · ') : parts.map((p, i) => (i === 0 ? per(p) : p)).join(' · ')}${count}${fresh()}</div>`;
 const figs = (list) => `<div class="figs">${list.map(([k, v]) => `<div class="f"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`).join('')}</div>`;
 const bar = (frac, o = {}) => `<div class="bar" style="${o.cc || ''}"><i class="${o.over ? 'over' : ''}" style="width:${Math.min(1, frac) * 100}%"></i>${o.pace !== undefined && !o.over ? `<b style="left:${o.pace * 100}%"></b>` : ''}</div>`;
