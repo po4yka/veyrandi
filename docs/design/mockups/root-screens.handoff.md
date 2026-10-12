@@ -2012,3 +2012,11 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   hidden date input keeps the value. Methods that are Off (Text card, Voice, File
   import) use an outlined tile with a dimmed symbol, so they do not look like Form;
   they still open how to turn them on.
+- R12 Ask AI: the "Try processing example" control was a review aid in the app
+  layer; the review panel (Processing example › Start example) now starts it, and
+  the app layer shows no demo control. "AI analysis is off" uses the headline style
+  instead of the browser h2. In the off state "Choose a route" is the one prominent
+  action. The processing example Cancel and the run row use the same Cancel control
+  and word (the run row said "Stop"; RU "Отмена"). Kept on purpose: the "Fixture
+  response" and "Shortened list in this preview" labels, because simulated content
+  must stay visibly simulated (docs/design/AGENTS.md Fixtures).

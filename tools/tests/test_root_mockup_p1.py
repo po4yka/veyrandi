@@ -5033,7 +5033,7 @@ panel('p1:ait-step'); rows.push(q('.aiprog').textContent + '|' + q('.aiprov').te
 console.log(JSON.stringify(rows));
 """, lang='ru')
         self.assertIn('Подготовка запроса', data[0])
-        self.assertIn('Остановить', data[0])
+        self.assertIn('Отмена', data[0])  # P2 R12: one Cancel word for the run and the processing example (DESIGN.md §10)
         self.assertIn('Составление ответа', data[1])
         self.assertIn('Черновик, не проверено', data[1])
         self.assertIn('Сверка чисел с вашими операциями', data[2])
@@ -5614,8 +5614,8 @@ console.log(JSON.stringify(missing));
         data = browser(AI_PRE + """
 aiGo('openai'); approve(); aiAsk(SPEND);
 const run1 = aiSt();
-const entryAfterRun = !!q('[data-action="orb-start"]');
-run("ACTION_HANDLERS['ait-again']()"); click('orb-start'); const orb = aiSt();
+const entryAfterRun = !!q('#scroll [data-action="orb-start"]');
+run("ACTION_HANDLERS['ait-again']()"); panel('orb:start'); const orb = aiSt();  /* P2 R12: the review panel starts the example */
 click('orb-cancel');
 panel('aistate:recategorize'); click('an-ai-open'); click('an-ai-apply');
 console.log(JSON.stringify({run1, orb, entryAfterRun, st: aiSt(), banner: q('.an-ai-banner')?.textContent || ''}));
@@ -8090,7 +8090,7 @@ console.log(JSON.stringify({on, off}));
         self.assertIn('.ai-page>button[data-action=orb-start]', source)
         data = browser(AI_PRE + """
 aiGo('device');
-const idle = !!q('[data-action="orb-start"]');
+const idle = !q('[data-action="orb-start"]') && !!q('#panel [data-act="orb:start"]');  /* P2 R12: the review panel starts the example */
 aiAsk(SPEND);
 console.log(JSON.stringify({idle, answered: !!q('[data-action="orb-start"]'), caption: screenText().includes('Animation example only')}));
 """)

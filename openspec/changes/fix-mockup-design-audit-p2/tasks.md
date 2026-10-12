@@ -22,7 +22,7 @@ evidence file, review the atomic diff, and commit it on main.
 - [x] R9 Line breaks keep words, dates, and separator dots intact in EN and RU.
 - [x] R10 Block headers push Envelopes, Upcoming, and Subscriptions pages (R10a); Record on a planned payment shows what it settles (R10b); the Trips report opens the trip page (R10c).
 - [x] R11 Entry form: no errors before input, the app date format, unavailable methods look unavailable.
-- [ ] R12 Ask AI: no review text in the app layer, styled headings, one Cancel control, one clear next action.
+- [x] R12 Ask AI: no review text in the app layer, styled headings, one Cancel control, one clear next action.
 - [ ] R13 iPad: no empty columns, readable chart aspect, cover art inside the cover, bounded row width, 44 pt sidebar rows.
 - [ ] R14 Net worth chart labels do not overlap at RU xxL.
 - [ ] R15 App lock tile stays neutral while Off.

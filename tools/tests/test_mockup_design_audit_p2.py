@@ -367,5 +367,36 @@ console.log(JSON.stringify(q('#rec-amt-help').textContent.trim()));
         self.assertEqual(data, 'Enter an amount above zero.')
 
 
+
+class AskAiPageTests(unittest.TestCase):
+    """R12: no review control in the app layer, styled headings, one Cancel control, one clear next action."""
+
+    MEASURE = """const out = {};
+S.screen = 'analytics'; UI.page = 'ai'; UI.aiState = 'idle'; render();
+const sc = document.getElementById('scroll'), h = sc.querySelector('.lead h2'), choose = sc.querySelector('[data-action="st-page:ai"]');
+out.orbInApp = !!sc.querySelector('[data-action="orb-start"]'); out.orbInPanel = !!document.querySelector('#panel [data-act="orb:start"]');
+out.h2 = h ? getComputedStyle(h).fontSize : null; out.choose = getComputedStyle(choose).backgroundColor; out.chooseText = getComputedStyle(choose).color;
+UI.aiState = 'processing'; render();
+const oc = document.getElementById('scroll').querySelector('.orb-status button');  /* render() replaced the scroll element */ out.orbCancel = {text: oc.textContent.trim(), radius: getComputedStyle(oc).borderTopLeftRadius, bg: getComputedStyle(oc).backgroundColor, border: getComputedStyle(oc).borderTopStyle};
+return out;"""
+
+    def test_ai_page_controls(self):
+        data = chrome_cases([('screen=analytics&mode=light&pal=harbor', '', self.MEASURE)])[0]
+        self.assertFalse(data['orbInApp'], data)
+        self.assertTrue(data['orbInPanel'], data)
+        self.assertEqual(data['h2'], '17px', data)
+        self.assertEqual(data['choose'], 'rgb(31, 111, 127)', data)  # the one prominent action of the off state
+        self.assertEqual(data['chooseText'], 'rgb(255, 255, 255)', data)  # white on the tint
+        self.assertEqual(data['orbCancel'], {'text': 'Cancel', 'radius': '22px', 'bg': 'rgba(0, 0, 0, 0)', 'border': 'none'}, data)
+
+    def test_run_row_uses_cancel(self):
+        data = browser("""
+run("ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'; render()");
+run("aitStart('What did I spend in September?', null, true)");
+console.log(JSON.stringify(qa('.aiprog [data-action="ait-stop"]').map((b) => b.textContent.trim())));
+""")
+        self.assertEqual(data, ['Cancel'])
+
+
 if __name__ == '__main__':
     unittest.main()

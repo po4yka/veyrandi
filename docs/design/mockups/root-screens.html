@@ -1274,7 +1274,8 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .orb-status .orb-message{display:flex;align-items:center;gap:12px;flex:1 1 180px;min-width:0}
 .orb-status .orb-message span{min-width:0;overflow-wrap:anywhere}
 .orb-status canvas{flex:none;display:block}
-.orb-status button{min-height:44px;flex:none}
+.orb-status button{min-height:44px;flex:none;padding:0 16px;border:0;border-radius:22px;background:none;color:var(--tint);font:600 15px var(--font-content);cursor:pointer} /* the same Cancel control as the run row (DESIGN.md §10: a native Cancel action) */
+.app:not(.dark):not(.ink) .orb-status button{color:color-mix(in srgb,var(--tint) 86%,#000)}.dark .orb-status button{color:var(--tint-text,var(--tint))}
 .app.xl .orb-status button{margin-left:0}
 /* ===== Soft continuity motion (signature move 7, DESIGN.md section 10): the tokens are the --mo-* properties on :root ===== */
 .tabbar .tab-item{position:relative}
@@ -1843,9 +1844,11 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .app.xl .ai-page .ait-ready .help,.app.xl .ai-page .ait-prior{font-size:16px}
 .ait-refusal .aitxt b{font-weight:600}
 .ai-page>button[data-action=orb-start],.ai-page>button[data-action="st-page:ai"]{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;box-sizing:border-box;width:100%;min-height:44px;margin:12px 0 0;padding:8px 16px;border:0;border-radius:22px;background:var(--fill2);color:var(--tint);font:600 15px var(--font-content);text-align:left;cursor:pointer}
+.app .ai-page>button[data-action="st-page:ai"]{align-items:center;background:var(--tint);color:var(--on-tint);text-align:center} /* the one next action of the off state */
+.ai-off{font:600 17px/1.3 var(--font-content);color:var(--label);margin:14px 0 2px} /* the headline style; not the browser h2 */
 .ai-page>button[data-action=orb-start] small{font:400 13px/1.3 var(--font-content);color:var(--label2)}
-.app:not(.dark):not(.ink) .ai-page>button[data-action=orb-start],.app:not(.dark):not(.ink) .ai-page>button[data-action="st-page:ai"]{color:color-mix(in srgb,var(--tint) 86%,#000)}
-.dark .ai-page>button[data-action=orb-start],.dark .ai-page>button[data-action="st-page:ai"]{color:var(--tint-text,var(--tint))}
+.app:not(.dark):not(.ink) .ai-page>button[data-action=orb-start]{color:color-mix(in srgb,var(--tint) 86%,#000)}
+.dark .ai-page>button[data-action=orb-start]{color:var(--tint-text,var(--tint))}
 .aicomp input{min-height:44px}
 /* /LANE:ai-trust CSS */
 /* LANE:ai-evidence CSS (owned by the ai-evidence lane: the claims, notes, warnings and coverage of the Ask AI answer and the stale banner; keep this block in place) */
@@ -5210,7 +5213,7 @@ const ORB_STATES = {
 };
 const ORB_REVIEW = { state: 'working', size: 20, paused: false, reduced: false, phase: { elapsed: 0 }, player: null };
 function orbStatus() {
-  if (UI.aiState === 'failed') return `<p role="status">${tr('Example failed. Nothing changed.')}</p>${actionButton('Try processing example', 'orb-start')}`;
+  if (UI.aiState === 'failed') return `<p role="status">${tr('Example failed. Nothing changed.')}</p>`; /* the review panel starts the example again */
   if (UI.aiState !== 'processing') return '';
   return `<div class="orb-status"><div class="orb-message"><canvas data-thinking-orb="${ORB_REVIEW.state}" aria-hidden="true" width="${ORB_REVIEW.size}" height="${ORB_REVIEW.size}" style="width:${ORB_REVIEW.size}px;height:${ORB_REVIEW.size}px"></canvas><span role="status">${ORB_STATES[ORB_REVIEW.state][S.lang === 'ru' ? 1 : 0]}</span></div>${actionButton('Cancel', 'orb-cancel')}</div>`;
 }
@@ -18202,7 +18205,7 @@ function aitProgress(run) {
   const phase = run ? run.phase : { reading: 'preparing', generating: 'generating', validating: 'validating' }[UI.aiState];
   const attempt = run && run.attempt > 1 ? ' · ' + msg('aitAttempt', { n: run.attempt }) : '';
   const size = ORB_REVIEW.size;
-  return `<div class="aiprog"><canvas data-thinking-orb="${AIT_ORB[phase]}" aria-hidden="true" width="${size}" height="${size}" style="width:${size}px;height:${size}px"></canvas><span role="status">${esc(aitPhaseText(phase, run ? run.route : ST.ai.route))}<small>${esc(msg('anAiReading', { count: anRecords(aitScope().count) }) + attempt)}</small></span><button type="button" data-action="ait-stop">${esc(tr('Stop'))}</button></div>`;
+  return `<div class="aiprog"><canvas data-thinking-orb="${AIT_ORB[phase]}" aria-hidden="true" width="${size}" height="${size}" style="width:${size}px;height:${size}px"></canvas><span role="status">${esc(aitPhaseText(phase, run ? run.route : ST.ai.route))}<small>${esc(msg('anAiReading', { count: anRecords(aitScope().count) }) + attempt)}</small></span><button type="button" data-action="ait-stop">${esc(tr('Cancel'))}</button></div>`;
 }
 function aitProvisional() { /* names a category and no amount: amounts appear only after the check */
   if (hiddenAmounts) return esc(tr('Amounts are hidden. Financial details and derived facts are hidden too.'));
@@ -18243,7 +18246,7 @@ function aiPage() {
   const scope = aiScopeText();
   const [rLabel, rSub] = ST_AI[route];
   /* the analysis route from Settings: Off shows the off state and a route link instead of the composer; a route shows its cell and where the data goes */
-  const status = off ? `<h2>${tr("AI analysis is off")}</h2><p class="private-note">${tr("No AI provider is connected. This is an offline conversation preview in Analytics.")}</p>` : `<div class="grp">${stCell(rLabel, { icon: 'sparkles', sub: esc(tr(rSub)), action: 'st-page:ai' })}</div><p class="private-note">${tr(route === 'device' ? 'On this iPhone. Nothing leaves your device.' : 'Preview only, nothing is sent from this prototype.')}</p>`;
+  const status = off ? `<h2 class="ai-off">${tr("AI analysis is off")}</h2><p class="private-note">${tr("No AI provider is connected. This is an offline conversation preview in Analytics.")}</p>` : `<div class="grp">${stCell(rLabel, { icon: 'sparkles', sub: esc(tr(rSub)), action: 'st-page:ai' })}</div><p class="private-note">${tr(route === 'device' ? 'On this iPhone. Nothing leaves your device.' : 'Preview only, nothing is sent from this prototype.')}</p>`;
   const lead = `<div class="lead">${trow(tr('Ask AI'), '')}<button type="button" class="aiscope" data-action="ai-scope" aria-haspopup="dialog" aria-label="${esc(msg('anAiScopeLabel', { scope }))}"><span>${esc(scope)}</span>${sf('chevron.down')}</button>${status}</div>`;
   const bubble = asked && st !== 'idle' ? `<div class="aiq"><p>${esc(hiddenAmounts && /\d/.test(asked) ? tr('Amounts are hidden') : asked)}</p></div>` : ''; /* a typed amount does not stay on screen after the person hides amounts */
   const suggestions = `<div class="aisugs" role="group" aria-label="${esc(tr('Suggested questions'))}"><button type="button" class="aisug" data-action="ai-example">${sf('chart.bar')}<span>${esc(tr(AN_AI_SPEND))}</span></button><button type="button" class="aisug" data-action="ai-example-move">${sf('tag')}<span>${esc(tr(AN_AI_MOVE))}</span></button></div>`;
@@ -18259,9 +18262,8 @@ function aiPage() {
   const readyLine = route === 'device' && aitReady() && (AIR.readyNote || st === 'unavailable') ? `<p class="private-note" role="status">${esc(tr('Ready on this iPhone.'))}</p>` : '';
   const composer = `<div class="aicomp"><div><input id="ai-query" type="text" maxlength="200" value="${esc(UI.aiQuery)}" placeholder="${esc(tr('Ask about this scope'))}" aria-label="${esc(tr('Question'))}" enterkeyhint="send" autocomplete="off"><button type="button" class="aisend" data-action="ai-submit" aria-label="${esc(tr('Send'))}"><span>${sf('arrow.up')}</span></button></div></div>`;
   const choose = `<p>${tr("Choose a route in Settings to ask a question. The examples below use fixture data. Nothing is sent or saved.")}</p>${actionButton('Choose a route', 'st-page:ai')}`;
-  /* the offline Thinking Orbs processing example stays reachable from the page (review aid, no provider) */
-  const orbEntry = `<button type="button" data-action="orb-start"><b>${esc(tr('Try processing example'))}</b><small>${esc(tr('Animation example only. No microphone or provider is used.'))}</small></button>`; /* one control: the caption belongs to the button, not to the page */
-  return `${lead}<div class="page ai-page">${st === 'idle' || st === 'canceled' || (st === 'example' && !run) ? orbEntry : ''}${off ? choose : ''}${bubble}${orbStatus()}${body}${deviceOff ? aitDeviceBlock() : readyLine}${off ? '' : composer}</div>`;
+  /* the offline Thinking Orbs processing example is a review aid: the review panel starts it (Processing example › Start example), so the app layer shows no demo control (docs/design/AGENTS.md Layers) */
+  return `${lead}<div class="page ai-page">${off ? choose : ''}${bubble}${orbStatus()}${body}${deviceOff ? aitDeviceBlock() : readyLine}${off ? '' : composer}</div>`;
 }
 
 /* ----- handlers ----- */

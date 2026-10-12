@@ -9,8 +9,8 @@ class RootMockupOrbTests(unittest.TestCase):
         result = browser("""
 page.run("S.screen = 'analytics'; render()");
 page.document.querySelector('[data-action="ai"]').click();
-const start = page.document.querySelector('[data-action="orb-start"]');
-require('node:assert').ok(start, 'Ask AI must offer the explicit processing example');
+const start = page.document.querySelector('#panel [data-act="orb:start"]');
+require('node:assert').ok(start, 'the review panel offers the processing example (P2 R12: no review control in the app layer)');
 start.click();
 const active = page.document.querySelector('.orb-status').textContent;
 const canvas = page.document.querySelector('[data-thinking-orb]');
@@ -18,10 +18,10 @@ const hidden = canvas.getAttribute('aria-hidden');
 page.document.querySelector('[data-action="orb-cancel"]').click();
 const canceled = page.document.getElementById('scroll').textContent;
 const removed = !page.document.querySelector('[data-thinking-orb]');
-page.document.querySelector('[data-action="orb-start"]').click();
+page.document.querySelector('#panel [data-act="orb:start"]').click();
 page.document.querySelector('[data-act="orb:complete"]').click();
 const completed = page.document.getElementById('scroll').textContent;
-page.document.querySelector('[data-action="orb-start"]').click();
+page.document.querySelector('#panel [data-act="orb:start"]').click();
 page.document.querySelector('[data-act="orb:fail"]').click();
 console.log(JSON.stringify({active, hidden, canceled, removed, completed,
  failed: page.document.getElementById('scroll').textContent}));
