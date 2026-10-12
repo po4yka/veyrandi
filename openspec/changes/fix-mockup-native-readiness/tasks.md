@@ -2,8 +2,8 @@
 
 ## 1. Opening balance day and unavailable history
 
-- [ ] 1.1 Add a regression at the artifact boundary and observe the audited failure.
-- [ ] 1.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
+- [x] 1.1 Add a regression at the artifact boundary and observe the audited failure.
+- [x] 1.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
 
 ## 2. Eligible plan funding
 
@@ -32,8 +32,8 @@
 
 ## 7. Generic Live Activity privacy
 
-- [ ] 7.1 Add a regression at the artifact boundary and observe the audited failure.
-- [ ] 7.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
+- [x] 7.1 Add a regression at the artifact boundary and observe the audited failure.
+- [x] 7.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
 
 ## 8. Twelve-month subscription comparison
 
@@ -52,8 +52,8 @@
 
 ## 11. Per-destination navigation state
 
-- [ ] 11.1 Add a regression at the artifact boundary and observe the audited failure.
-- [ ] 11.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
+- [x] 11.1 Add a regression at the artifact boundary and observe the audited failure.
+- [x] 11.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
 
 ## 12. Integrated validation
 

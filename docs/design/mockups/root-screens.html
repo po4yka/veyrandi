@@ -3354,7 +3354,7 @@ function scenarioInput(name) {
 function selectReviewScenario(name) {
   if (!REVIEW_SCENARIOS.some(([key]) => key === name)) return;
   reviewScenario = name; clearLedgerEdits(); D = deriveFixture(applyLedgerEdits(scenarioInput(name))); /* LANE:occurrences: the seeded rows of Upcoming come from the occurrence store */ hiddenAmounts = name === 'hidden'; UI.notice = null; UI.rule = null; UI.menu = null; UI.trashAsk = null;
-  UI.sheet = null; UI.entry = null; UI.entryDismissal = null; UI.cover = null; UI.page = null; UI.query = ''; UI.aiQuery = ''; UI.aiAsked = ''; UI.filters = {}; UI.cashSelection = null; UI.period = {}; UI.scroll = {};
+  UI.paths = {}; UI.pageReturn = null; UI.sheet = null; UI.entry = null; UI.entryDismissal = null; UI.cover = null; UI.page = null; UI.query = ''; UI.aiQuery = ''; UI.aiAsked = ''; UI.filters = {}; UI.cashSelection = null; UI.period = {}; UI.scroll = {};
   stLongSpace(name === 'long');
 }
 function emptyActualPeriod() {
@@ -5170,6 +5170,17 @@ function askMarkup(title, body, buttons, dim = '') {
 const askRestore = (fallbackId = '') => { const el = UI.askFrom && document.querySelector(`[data-action="${cssq(UI.askFrom)}"]`); (el || document.getElementById(fallbackId) || document.querySelector('[role="dialog"]'))?.focus({ preventScroll: true }); };
 const UI = { scroll: {}, sheet: null, entryDismissal: null, agendaDay: '2026-09-24', monthView: 'planned', returnAction: 'add', entry: null, query: '', searchDraft: null, filters: {}, period: {}, cashSelection: null, capitalRange: 'all', capitalPick: null, flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','week','spending','growth','liabilities','assets','goal','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '', aiAsked: '', menu: null, rule: null, notice: null, editDraft: null, trashAsk: null, attachError: null, fieldRecord: null };
 
+/* Each destination owns its pushed page and return route. Transient sheets never travel between destinations. */
+UI.paths = {};
+function navigateDestination(id) {
+  if (!Object.hasOwn(SCREENS, id)) return;
+  UI.paths[S.screen] = { page: UI.page, pageReturn: UI.pageReturn || null };
+  const path = UI.paths[id] || { page: null, pageReturn: null };
+  S.screen = id; UI.page = path.page; UI.pageReturn = path.pageReturn;
+  if (UI.page && UI.page.startsWith('record:') && !recordView(UI.page.slice(7))) { UI.page = null; UI.pageReturn = null; }
+  UI.sheet = null; UI.menu = null; UI.rule = null;
+}
+
 const ORB_STATES = {
   working: ['Processing example…', 'Пример обработки…'],
   searching: ['Finding source records…', 'Поиск исходных операций…'],
@@ -5862,7 +5873,7 @@ function render() {
   sc.scrollTop = UI.scroll[view] || 0;
   onScroll();
   sc.addEventListener('scroll', onScroll);
-  document.querySelectorAll('[data-go]:not(.ipd-link)').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); S.screen = a.dataset.go; UI.page = null; UI.sheet = null; UI.menu = null; update(); })); /* LANE:ipad: the sidebar items run ipd-go */
+  document.querySelectorAll('[data-go]:not(.ipd-link)').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); navigateDestination(a.dataset.go); update(); })); /* LANE:ipad: the sidebar items run ipd-go */
   document.querySelectorAll('.app a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
   bindActions();
   stAfterRender();
@@ -6169,7 +6180,7 @@ ACTION_HANDLERS['ov-goal'] = () => {
 /* Top spending opens this week's categories with exact values and shares */
 ACTION_HANDLERS['ov-week-cats'] = () => { const w = ovWeekCats(); showSheet(() => 'Top spending · This week', () => (w.cats.length ? categoryValues(w.cats, w.total, w.scope, 'week') : `<p>${tr('No spending this week')}</p>`)); };
 /* a tile that opens a tab does what the tab bar does */
-ACTION_HANDLERS['ov-go'] = (id) => { if (!Object.hasOwn(SCREENS, id)) return; S.screen = id; UI.page = null; UI.sheet = null; UI.menu = null; update(); };
+ACTION_HANDLERS['ov-go'] = (id) => { if (!Object.hasOwn(SCREENS, id)) return; navigateDestination(id); update(); };
 /* wrap each run of adjacent tiles in one two-up grid */
 const ovGroupTiles = (items) => items.map(([id, html], i) => (OV_TILES.includes(id) && !OV_TILES.includes(items[i - 1]?.[0]) ? '<div class="tiles">' : '') + html + (OV_TILES.includes(id) && !OV_TILES.includes(items[i + 1]?.[0]) ? '</div>' : '')).join('');
 Object.assign(RU_COPY, {
@@ -7282,6 +7293,7 @@ const stGroup = (header, cells, o = {}) => {
   return `${header ? `<p class="sh2" id="${id}" role="heading" aria-level="3">${header}</p>` : ''}<div class="grp"${role ? ` role="${role}"` : ''}${name}${o.roam ? ' data-roam' : ''}>${cs.map((c, i) => o.role === 'radiogroup' ? c.replace('role="radio"', `role="radio" tabindex="${i === on ? 0 : -1}"`) : c).join('')}</div>${o.foot ? `<p class="help st-foot">${o.foot}</p>` : ''}`;
 };
 function resetTransient() { /* a space switch, the app lock, and setup clear every open or typed state of the old context; the space, the page, and the data stay */
+  UI.paths = {}; UI.pageReturn = null;
   recResetTransient(); /* LANE:records */
   p1ResetTransient(); /* LANE:budget */
   UI.entry = null; UI.entryDismissal = null; UI.draftDashboard = null; UI.notice = null; UI.trashAsk = null; UI.menu = null; UI.sheet = null; UI.rule = null; UI.cover = null;
@@ -19083,7 +19095,7 @@ const ipdShellExtras = () => ipdDetail(); /* the iPhone tab bar is not rendered 
 function ipdGo(id) { /* the handler of the tab bar, and the sidebar closes when it was an overlay */
   if (!Object.hasOwn(SCREENS, id)) return;
   const over = ipdSbOverlay();
-  S.screen = id; UI.page = null; UI.sheet = null; UI.menu = null;
+  navigateDestination(id);
   if (over) ipdSetSb('closed');
   update();
   focusAction(over ? 'ipd-sidebar-toggle' : 'ipd-go:' + id);

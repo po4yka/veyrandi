@@ -1708,3 +1708,7 @@ anchor at the first row date. Opening edits preview same-day effects; failed
 writes keep the accepted opening. Source: ledger-models and domain-model dates
 and balances. Runtime regressions cover these boundaries; native storage,
 reconciliation and Simulator checks remain unrun.
+
+## Destination route repair (2026-10-12)
+
+Audit finding 11: phone tabs, Overview destination links, and iPad sidebar items save and restore the destination's pushed page and record return route. Back still returns within that destination. A deleted record selection returns to the list. A space switch, lock/setup reset, or fixture reset clears stored routes. Transient sheets and menus close on a destination change. Regression tests exercise phone and iPad switches, independent account and record selections, Back, deletion, and a space switch. Native navigation remains unchanged and unrun; retain the native per-destination navigation paths.
