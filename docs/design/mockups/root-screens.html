@@ -18305,12 +18305,25 @@ function aieSay(kind, truth, second) { /* the numbers of the fixture model, set 
   if (kind === 'rank') return m === 'withheld' ? second || 'other' : truth;
   return truth;
 }
+/* A completed answer owns its data, rates, domain sources, and validation input. Presentation reads this snapshot only. */
+function aieSnapshot(scope) {
+  return aieClone({
+    data: aieData(scope), rateGEL: D.rateGEL, budget: D.budget, envelopes: D.envelopes,
+    subs: D.subs, subsMonth: D.subsMonth, upcoming: D.upcoming, upTotal: D.upTotal, plans: plnSummary(),
+    counts: Object.fromEntries(AIE_DOMAINS.map(([id]) => [id, aieDomainCount(id, scope)])),
+    available: Object.fromEntries(AIE_DOMAINS.map(([id]) => [id, aieDomainData(id, scope)])),
+    excluded: aitExcluded(aitScope(scope)), currentSpace: ST.space,
+    spaces: ST.spaces.map((sp) => ({ id: sp.id, name: sp.name || null })),
+  });
+}
+RU_COPY['Source data changed. This answer keeps the earlier data.'] = 'Исходные данные изменились. Этот ответ сохраняет прежние данные.';
+const aieDataChanged = (r) => !!r.snapshot && JSON.stringify(r.snapshot) !== JSON.stringify(aieSnapshot(r.scope));
 function aieAnswer(scope, run, prior = null) {
-  const data = aieData(scope), cur = data.cur, rng = aieRange(scope.period), route = run ? run.route : ST.ai.route;
+  const snapshot = prior ? prior.snapshot : aieSnapshot(scope), data = snapshot.data, cur = data.cur, rng = aieRange(scope.period), route = run ? run.route : ST.ai.route;
   const slug = [scope.period, scope.cur, scope.spaces.join('+')].join('.'), calc = (kind) => `calc-${slug}-${kind}`;
   const spend = data.records.filter(recIsSpend), cats = aieCats(data.records), claims = [];
   const add = (kind, truth, o) => { /* truth is the calculation; the claim is shown only when the fixture model's number passes the check */
-    const said = aieSay(kind, truth, o.second), status = aieValidate(kind, truth, said), shown = status !== 'withheld';
+    const said = prior ? prior.claims.find((c) => c.kind === kind).said : aieSay(kind, truth, o.second), status = aieValidate(kind, truth, said), shown = status !== 'withheld';
     claims.push({ id: kind, kind, text: shown ? o.text : '', value: shown ? (o.value ?? truth) : null, cur: o.cur || cur, calc: calc(kind), records: shown ? o.records ?? null : null, status, said, ...(o.category ? { category: o.category } : {}) });
   };
   if (data.records.length) {
@@ -18319,34 +18332,34 @@ function aieAnswer(scope, run, prior = null) {
       add('total', total, { records: spend.map((r) => r.id), text: msg('aieTotal', { total: recFmt(total, cur), from: recDay(rng.from), to: recDay(rng.to) }) });
       if (top) add('rank', top[0], { category: top[0], value: top[1], records: spend.filter((r) => r.category === top[0]).map((r) => r.id), second: cats[1] && cats[1][0], text: msg('aieRank', { category: categoryName(top[0]), amount: recFmt(top[1], cur) }) });
     }
-    if (scope.domains.budgets && aieDomainData('budgets', scope)) {
-      const limit = Math.round(D.budget.limit * 100), spent = Math.round(D.budget.spent * 100), left = limit - spent;
+    if (scope.domains.budgets && snapshot.available.budgets) {
+      const limit = Math.round(snapshot.budget.limit * 100), spent = Math.round(snapshot.budget.spent * 100), left = limit - spent;
       add('budget', left, { cur: 'EUR', text: left >= 0 ? msg('aieBudget', { remaining: recFmt(left, 'EUR'), limit: recFmt(limit, 'EUR') }) : msg('aieBudgetOver', { over: recFmt(-left, 'EUR'), limit: recFmt(limit, 'EUR') }) });
     }
-    if (scope.domains.subs && aieDomainData('subs', scope)) { const monthly = Math.round(D.subsMonth * 100); add('subs', monthly, { cur: 'EUR', text: msg('aieSubs', { monthly: recFmt(monthly, 'EUR') }) }); }
-    if (scope.domains.planned && aieDomainData('planned', scope)) {
-      const planned = Math.round(D.upTotal * 100), sum = plnSummary();
+    if (scope.domains.subs && snapshot.available.subs) { const monthly = Math.round(snapshot.subsMonth * 100); add('subs', monthly, { cur: 'EUR', text: msg('aieSubs', { monthly: recFmt(monthly, 'EUR') }) }); }
+    if (scope.domains.planned && snapshot.available.planned) {
+      const planned = Math.round(snapshot.upTotal * 100), sum = snapshot.plans;
       add('planned', planned, { cur: 'EUR', text: sum.count > 0 ? msg('aiePlanned', { amount: recFmt(planned, 'EUR'), need: recFmt(sum.unpaid, 'EUR') }) : msg('aiePlannedOnly', { amount: recFmt(planned, 'EUR') }) });
     }
   }
   const assumptions = [];
-  if (scope.cur === 'all' && D.rateGEL !== null) assumptions.push(hiddenAmounts ? tr('Amounts are in EUR. GEL records use the accepted rate.') : msg('aieAssumeRate', { rate: String(D.rateGEL).replace('.', S.lang === 'ru' ? ',' : '.') }));
+  if (scope.cur === 'all' && snapshot.rateGEL !== null) assumptions.push(hiddenAmounts ? tr('Amounts are in EUR. GEL records use the accepted rate.') : msg('aieAssumeRate', { rate: String(snapshot.rateGEL).replace('.', S.lang === 'ru' ? ',' : '.') }));
   if (scope.cur === 'EUR') assumptions.push(tr('Only EUR records are counted. Amounts are in EUR.'));
   if (scope.cur === 'GEL') assumptions.push(tr('Amounts are in GEL, the original amounts of the records.'));
   assumptions.push(tr('Planned payments are not counted as spending.'), tr('Transfers are not spending.'), tr('Refunds reduce spending in their own period.'), tr('Records dated after 24 Sep are not counted.'));
-  scope.spaces.filter((id) => id !== ST.space).forEach((id) => assumptions.push(msg('aieAssumeSpace', { space: aieSpaceName(id) })));
+  scope.spaces.filter((id) => id !== snapshot.currentSpace).forEach((id) => assumptions.push(msg('aieAssumeSpace', { space: snapshot.spaces.find((sp) => sp.id === id)?.name || aieSpaceName(id) })));
   const warnings = [];
   if (scope.period === 'week' || scope.period === 'month') warnings.push({ id: 'partial', text: msg('aieWarnPartial', { days: rng.days, of: rng.of }) });
   if (scope.period === 'year') warnings.push({ id: 'history', text: msg('aieWarnHistory', { date: recDayYear('2026-09-01') }) });
   Object.entries(data.noRate).forEach(([c, count]) => warnings.push({ id: 'rate-' + c, text: msg('aieWarnRate', { cur: c, count: anRecords(count) }) }));
   if (!data.records.length) warnings.push({ id: 'empty', text: tr('No records in this scope.') });
-  const state = (id) => id === 'records' ? (data.records.length ? 'included' : 'empty') : scope.domains[id] ? (aieDomainData(id, scope) ? 'included' : 'empty') : 'off';
-  const domains = [...AIE_DOMAINS.map(([id, label]) => ({ id, label: tr(label), state: state(id), count: aieDomainCount(id, scope) })), ...AIE_PREVIEW.map(([id, label]) => ({ id, label: tr(label), state: 'preview', count: 0 }))];
-  const left = aitExcluded(aitScope(scope)).map((x) => ({ id: x.id, label: tr(x.label), reason: tr(AIE_REASON[x.reason]), ...(x.count === undefined ? {} : { count: x.count }) }));
+  const state = (id) => id === 'records' ? (data.records.length ? 'included' : 'empty') : scope.domains[id] ? (snapshot.available[id] ? 'included' : 'empty') : 'off';
+  const domains = [...AIE_DOMAINS.map(([id, label]) => ({ id, label: tr(label), state: state(id), count: snapshot.counts[id] })), ...AIE_PREVIEW.map(([id, label]) => ({ id, label: tr(label), state: 'preview', count: 0 }))];
+  const left = snapshot.excluded.map((x) => ({ id: x.id, label: tr(x.label), reason: tr(AIE_REASON[x.reason]), ...(x.count === undefined ? {} : { count: x.count }) }));
   return {
-    id: ++AIE.seq, runId: run ? run.id : (prior ? prior.runId : 0), q: run ? run.q : prior ? prior.q : UI.aiAsked, scopeKey: scope.key, scope: aieClone(scope), lang: S.lang, hidden: hiddenAmounts,
+    id: prior ? prior.id : ++AIE.seq, runId: run ? run.id : (prior ? prior.runId : 0), q: run ? run.q : prior ? prior.q : UI.aiAsked, scopeKey: scope.key, scope: aieClone(scope), lang: S.lang, hidden: hiddenAmounts,
     cutoff: recDayYear(REC_TODAY) + ', 9:41', model: { identity: tr(AIE_IDENTITY[route] || AIE_IDENTITY.off), route }, claims, assumptions, warnings,
-    coverage: { period: { days: rng.days, of: rng.of, label: rng.label }, domains, left }, cats, count: data.records.length, cur,
+    coverage: { period: { days: rng.days, of: rng.of, label: rng.label }, domains, left }, cats, count: data.records.length, cur, snapshot,
   };
 }
 aitMake = ((prev) => (q, attempt, outcome, force) => { /* a run keeps the scope it started with */
@@ -18362,12 +18375,11 @@ aitDeliver = ((prev) => (id, terminal, kind = '', draw = true) => { /* the answe
 function aieShown() { /* the result of the run that is shown, or a fresh calculation for the answer without a run */
   const run = AIR.run, r = AIR.result;
   if (r && run && r.runId === run.id) {
-    if (r.lang !== S.lang || r.hidden !== hiddenAmounts) AIR.result = aieAnswer(r.scope, run, r);
-    return AIR.result;
+    return r.lang !== S.lang || r.hidden !== hiddenAmounts ? aieAnswer(r.scope, run, r) : r;
   }
   return aieAnswer(aieScope(), null);
 }
-const aieStale = (r) => !!r.runId && r.scopeKey !== aieKey();
+const aieStale = (r) => !!r.runId && (r.scopeKey !== aieKey() || aieDataChanged(r));
 
 /* ----- the answer card (F-162, F-165) ----- */
 function aieStrip(r, hide) {
@@ -18391,7 +18403,7 @@ function aieCoverage(r) {
 }
 function anAiAnswer() { /* replaces the single fixture sentence: claims with evidence, warnings, coverage, identity, and the stale banner */
   const r = aieShown(), hid = hiddenAmounts, label = tr('Fixture response');
-  const stale = aieStale(r) ? recBanner(tr('This answer used an earlier scope.'), '', [{ label: tr('Ask again'), action: 'aie-ask-again' }], 'info.circle').replace('class="rec-note info"', 'class="rec-note info aie-stale"') : '';
+  const stale = aieStale(r) ? recBanner(r.scopeKey !== aieKey() ? tr('This answer used an earlier scope.') : tr('Source data changed. This answer keeps the earlier data.'), '', [{ label: tr('Ask again'), action: 'aie-ask-again' }], 'info.circle').replace('class="rec-note info"', 'class="rec-note info aie-stale"') : '';
   const withheld = r.claims.some((c) => c.status === 'withheld');
   const shown = r.claims.filter((c) => c.status !== 'withheld');
   const text = hid ? `<p class="aitxt">${esc(tr('Amounts are hidden. Financial details and derived facts are hidden too.'))}</p>`
@@ -18407,11 +18419,12 @@ function anAiAnswer() { /* replaces the single fixture sentence: claims with evi
 
 /* ----- the evidence sheet and the records of the scope ----- */
 const aieRecordRow = (r) => { const here = r.space === ST.space; /* the record page opens only the records of the open space, so a row of another space names its space and is not a control */ return row({ lead: glyph(r.category), t: esc(r.title), s: `${esc(categoryName(r.category))} · ${esc(recordDate(r.date))}${here ? '' : ' · ' + esc(aieSpaceName(r.space))}`, amt: esc(recFmt(r.amountMinor, r.cur)), amtCls: r.amountMinor > 0 ? 'pos' : '', ...(here ? { route: 'record:' + r.id } : { chev: false }) }); };
-function aieSources(c, r) { /* the rows a claim stands on */
-  if (c.kind === 'total' || c.kind === 'rank') return [tr('Records'), `<div class="rows">${aieData(r.scope).records.filter((x) => c.records.includes(x.id)).map(aieRecordRow).join('')}</div>`];
-  const cells = c.kind === 'budget' ? D.envelopes.map((e) => recCell(esc(tr(e.n)), esc(msg('aieEnvelope', { spent: recFmt(Math.round(e.spent * 100), 'EUR'), limit: recFmt(Math.round(e.limit * 100), 'EUR') })), { raw: true, chev: false }))
-    : c.kind === 'subs' ? D.subs.filter((x) => x.costed !== false).map((x) => recCell(x.n, esc(recFmt(Math.round(x.v * 100), 'EUR')), { raw: false, chev: false }))
-    : [...D.upcoming.map((u) => recCell(u.n, esc(recFmt(Math.round(u.v * 100), 'EUR')), { chev: false, sub: esc(fixtureDate(`${u.d} ${u.mo}`)) })), plnSummary().count ? recCell('Still to pay on plans', esc(recFmt(plnSummary().unpaid, 'EUR')), { chev: false }) : ''].filter(Boolean);
+function aieSources(c, r) { /* the rows captured with the claim */
+  const source = r.snapshot;
+  if (c.kind === 'total' || c.kind === 'rank') return [tr('Records'), `<div class="rows">${source.data.records.filter((x) => c.records.includes(x.id)).map(aieRecordRow).join('')}</div>`];
+  const cells = c.kind === 'budget' ? source.envelopes.map((e) => recCell(esc(tr(e.n)), esc(msg('aieEnvelope', { spent: recFmt(Math.round(e.spent * 100), 'EUR'), limit: recFmt(Math.round(e.limit * 100), 'EUR') })), { raw: true, chev: false }))
+    : c.kind === 'subs' ? source.subs.filter((x) => x.costed !== false).map((x) => recCell(x.n, esc(recFmt(Math.round(x.v * 100), 'EUR')), { raw: false, chev: false }))
+    : [...source.upcoming.map((u) => recCell(u.n, esc(recFmt(Math.round(u.v * 100), 'EUR')), { chev: false, sub: esc(fixtureDate(`${u.d} ${u.mo}`)) })), source.plans.count ? recCell('Still to pay on plans', esc(recFmt(source.plans.unpaid, 'EUR')), { chev: false }) : ''].filter(Boolean);
   return [c.kind === 'budget' ? tr('Budgets') : c.kind === 'subs' ? tr('Subscriptions') : tr('Planned payments and plans'), recGroup('', cells)];
 }
 function aieEvidenceBody(id) {
@@ -18420,7 +18433,7 @@ function aieEvidenceBody(id) {
   const facts = recGroup('', [recCell('Period', esc(r.coverage.period.label), { chev: false }), recCell('Scope', esc(aieScopeText(r.scope)), { chev: false })]);
   return `<p>${esc(tr(c.status === 'corrected' ? 'Corrected from your records' : 'Checked against your records'))}</p><p class="help">${esc(c.text)}</p>${facts}<p class="sh2" role="heading" aria-level="3">${esc(head)}</p>${rows}<p class="help">${esc(tr('Calculation reference') + ': ' + c.calc)}</p>`; /* the calculation id is a caption, not a row that looks like a control */
 }
-function aieRecordsSheet() { const r = aieShown(), recs = aieData(r.scope).records; showSheet(() => anRecords(recs.length), () => `<div class="rows">${recs.map(aieRecordRow).join('')}</div>`); }
+function aieRecordsSheet() { const r = aieShown(), recs = r.snapshot.data.records; showSheet(() => anRecords(recs.length), () => `<div class="rows">${recs.map(aieRecordRow).join('')}</div>`); }
 
 /* ----- the scope sheet (F-161): the draft is edited in place and applied by Done ----- */
 const aieSpaceCount = (sp, period) => aieSpaceRecords(sp, AIE_PERIODS[period]).length;
@@ -18491,7 +18504,7 @@ Object.assign(ACTION_HANDLERS, {
 /* ----- review panel and copy ----- */
 P1_PANEL_ROWS.push({ h: 'Model total', opts: [['aie-model-matches', 'Matches'], ['aie-model-corrected', 'Disagrees and corrected'], ['aie-model-withheld', 'Disagrees and withheld']].map(([k, label]) => [k, label, () => AIR.model === k.slice(10)]), set: (v) => {
   AIR.model = v.slice(10);
-  if (AIR.result && AIR.run && AIR.result.runId === AIR.run.id) AIR.result = aieAnswer(AIR.result.scope, AIR.run, AIR.result);
+  /* The selector applies to the next fixture run; a completed run is immutable. */
 }, credits: 'The fixture model answer is compared with your records. A wrong number is corrected or not shown.' });
 Object.assign(MESSAGES, {
   aieScope: ['{period} · {spaces} · {cur}', '{period} · {spaces} · {cur}'],

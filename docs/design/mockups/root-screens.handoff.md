@@ -1712,3 +1712,9 @@ reconciliation and Simulator checks remain unrun.
 ## Destination route repair (2026-10-12)
 
 Audit finding 11: phone tabs, Overview destination links, and iPad sidebar items save and restore the destination's pushed page and record return route. Back still returns within that destination. A deleted record selection returns to the list. A space switch, lock/setup reset, or fixture reset clears stored routes. Transient sheets and menus close on a destination change. Regression tests exercise phone and iPad switches, independent account and record selections, Back, deletion, and a space switch. Native navigation remains unchanged and unrun; retain the native per-destination navigation paths.
+
+## Completed answer evidence repair (2026-10-12)
+
+Audit finding 6: a completed simulated AI run retains a deep snapshot of its records, rates, budgets, subscriptions, planned sources, coverage, and validation inputs. Evidence and Show records read that snapshot. Data or scope changes mark the answer stale and offer Ask again. Language and hidden-amount presentation read the snapshot without replacing the saved answer. The Model total review selector applies to the next run. A fresh run explicitly captures new data.
+
+The new regressions first failed for missing data-stale detection, then passed with unchanged answers and source figures after ledger, rate, budget, subscription, and planned-payment edits. English/Russian and hidden/visible toggles retain the saved run; Ask again incorporates the edit. These are offline fixture checks, not provider, native persistence, or recovery evidence.

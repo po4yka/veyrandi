@@ -5742,18 +5742,18 @@ console.log(JSON.stringify({t: claim('total'), k: claim('rank'), text: cardText(
         self.assertEqual(data['sentences'], 1)
         self.assertEqual(data['evidence'], 0, 'a withheld claim has no evidence button because it shows no number')
 
-    def test_the_panel_row_changes_the_shown_answer_in_place(self):
+    def test_the_model_panel_applies_to_the_next_run_and_keeps_completed_answers(self):
         data = browser(EV_PRE + """
-answer(); const a = cardText();
-panel('p1:aie-model-corrected'); const b = cardText();
-panel('p1:aie-model-withheld'); const c = cardText();
-panel('p1:aie-model-matches'); const d = cardText();
-console.log(JSON.stringify({a, b, c, d, id: res().runId}));
+answer(); const a = cardText(); const saved = res();
+panel('p1:aie-model-corrected'); const unchanged = cardText(); const retained = res();
+aiAsk(SPEND); const corrected = cardText();
+panel('p1:aie-model-withheld'); aiAsk(SPEND); const withheld = cardText();
+console.log(JSON.stringify({a, unchanged, saved, retained, corrected, withheld}));
 """)
-        self.assertNotIn('first said', data['a'])
-        self.assertIn('first said', data['b'])
-        self.assertIn('could not be checked', data['c'])
-        self.assertEqual(data['a'], data['d'])
+        self.assertEqual(data['a'], data['unchanged'])
+        self.assertEqual(data['saved'], data['retained'])
+        self.assertIn('first said', data['corrected'])
+        self.assertIn('could not be checked', data['withheld'])
 
     # ----- assumptions, warnings, coverage -----
     def test_coverage_holds_assumptions_warnings_and_rows_and_the_disclosure_toggles(self):
