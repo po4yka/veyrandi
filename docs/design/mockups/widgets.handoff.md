@@ -137,3 +137,21 @@ permit/revoke/permit sequence for the banner and three island regions. Native
 ActivityKit cache replacement, app lock, VoiceOver speech and device output remain
 unrun. The first native slice should test this projection before Activity content
 is submitted, including cached content after permission revocation.
+
+## Tinted income markers (design audit P1, 2026-10-12)
+
+Source: DESIGN.md §16: the tinted look keeps the income marker, and color marks
+meaning only.
+
+- `.look-tinted .w .cols .ev` drew every marker slot in white at 70 %, which also
+  matched the empty slots (`.ev.none`) at equal specificity. The medium and large
+  Cash flow widgets showed an income dot in all five weeks; only weeks 1 and 3
+  have income. An explicit `.look-tinted .w .cols .ev.none{background:transparent}`
+  now keeps empty slots empty. The Color and Clear looks were already correct.
+- The visible markers now match the accessible label ("income in weeks one and
+  three").
+
+Evidence: `TintedWidgetIncomeMarkerTests` in
+`tools/tests/test_mockup_design_audit_p1.py` (Chrome, all three looks) and
+`openspec/changes/fix-mockup-design-audit-p1/evidence/f06.md`. Native WidgetKit
+rendering modes (`.accented`, `.vibrant`) are unrun.

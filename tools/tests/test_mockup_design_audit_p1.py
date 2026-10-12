@@ -248,5 +248,26 @@ return [...document.querySelectorAll('section.board')].map((b) => {
         self.assertIn('2026-10-08', text)
 
 
+
+class TintedWidgetIncomeMarkerTests(unittest.TestCase):
+    """DESIGN.md §16: the tinted look keeps the income marker; a week without income shows no marker."""
+
+    MEASURE = """return [...document.querySelectorAll('.w .cols')].map((cols) => [...cols.querySelectorAll('.ev')].map((ev) => {
+  const bg = getComputedStyle(ev).backgroundColor; return ev.classList.contains('none') ? 'none:' + bg : 'income:' + bg; }));"""
+
+    def test_empty_income_markers_stay_transparent_in_every_look(self):
+        for look in ('color', 'tinted', 'clear'):
+            with self.subTest(look=look):
+                charts = chrome_page('widgets.html', f'mode=light&pal=harbor&look={look}', self.MEASURE)
+                markers = [m for chart in charts for m in chart]
+                self.assertTrue(any(m.startswith('income:') for m in markers), markers)
+                self.assertTrue(any(m.startswith('none:') for m in markers), markers)
+                for m in markers:
+                    if m.startswith('none:'):
+                        self.assertEqual(m, 'none:rgba(0, 0, 0, 0)', (look, m))
+                    else:
+                        self.assertNotEqual(m, 'income:rgba(0, 0, 0, 0)', (look, m))
+
+
 if __name__ == '__main__':
     unittest.main()

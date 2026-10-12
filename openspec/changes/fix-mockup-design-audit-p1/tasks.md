@@ -27,8 +27,8 @@
 
 ## 6. Tinted widget income markers
 
-- [ ] 6.1 Add a regression at the artifact boundary and observe the audited failure.
-- [ ] 6.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
+- [x] 6.1 Add a regression at the artifact boundary and observe the audited failure.
+- [x] 6.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
 
 ## 7. Readable Control Center Add glyph
 
