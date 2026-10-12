@@ -2042,6 +2042,10 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
 - RV1 (review of R2): the sheet action-button rule uses `:where(:not(...))`, so the
   exclusions do not raise its specificity; the Add chooser tiles, text links, and other
   component buttons keep their own style.
+- RV2 (review of R10a): Back returns to a list page only when that list page opened
+  the detail; a reset, a review scenario, or a tab change forgets the list parent. Focus
+  returns to the row that opened the closed page. On a regular iPad, a list page is one
+  column capped at 720 pt, like a record page.
 
 ## 2026-10-12 taste audit, Overview and shared rows
 

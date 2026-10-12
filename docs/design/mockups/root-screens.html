@@ -594,8 +594,8 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .preview-sheet .preview-item p{margin:6px 0}.preview-sheet .preview-item button{font-size:13px;padding:8px 10px}
 /* grouped cells (settings style) for the record detail and the field sheets */
 .grp{background:var(--sheet-cell);border-radius:26px;margin:0 0 18px;overflow:hidden} /* visual-system.md list section: radius 26 at margin 20 */
-.page .grp{background:var(--grp-bg,var(--lead))}.preview-sheet .grp{background:var(--sheet-cell)}
-.app.page-record,.app.page-places,.app.pl-page-sub{--grp-bg:var(--sheet-cell)} /* these pages sit on the grouped surface, so a section takes the cell color */ /* on a white page a section takes the grouped surface so it stays visible; in a sheet it stays the cell color on the grouped sheet */
+.page .grp{background:var(--grp-bg,var(--lead))}.preview-sheet .grp{background:var(--sheet-cell)} /* on a white page a section takes the grouped surface so it stays visible; in a sheet it stays the cell color on the grouped sheet */
+.app.page-record,.app.page-places,.app.pl-page-sub{--grp-bg:var(--sheet-cell)} /* these pages sit on the grouped surface, so a section takes the cell color */
 .grp .cell{display:flex;align-items:center;gap:12px;min-height:52px;padding:7px 16px;position:relative;font:400 17px var(--font-content);color:var(--label);border:0;background:none;width:100%;text-align:left;box-sizing:border-box;border-radius:0}
 .grp button.cell{cursor:pointer}
 .grp .cell:has(> .k small){min-height:68px} /* a two-line row */
@@ -3375,6 +3375,7 @@ function scenarioInput(name) {
 }
 function selectReviewScenario(name) {
   if (!REVIEW_SCENARIOS.some(([key]) => key === name)) return;
+  UI.listReturn = null;
   reviewScenario = name; clearLedgerEdits(); D = deriveFixture(applyLedgerEdits(scenarioInput(name))); /* LANE:occurrences: the seeded rows of Upcoming come from the occurrence store */ hiddenAmounts = name === 'hidden'; UI.notice = null; UI.rule = null; UI.menu = null; UI.trashAsk = null;
   UI.paths = {}; UI.pageReturn = null; UI.sheet = null; UI.entry = null; UI.entryDismissal = null; UI.cover = null; UI.page = null; UI.query = ''; UI.aiQuery = ''; UI.aiAsked = ''; UI.filters = {}; UI.cashSelection = null; UI.period = {}; UI.scroll = {};
   stLongSpace(name === 'long');
@@ -5220,6 +5221,7 @@ const UI = { scroll: {}, sheet: null, entryDismissal: null, agendaDay: '2026-09-
 UI.paths = {};
 function navigateDestination(id) {
   if (!Object.hasOwn(SCREENS, id)) return;
+  UI.listReturn = null; /* a list parent belongs to the destination it was opened in */
   UI.paths[S.screen] = { page: UI.page, pageReturn: UI.pageReturn || null };
   const path = UI.paths[id] || { page: null, pageReturn: null };
   S.screen = id; UI.page = path.page; UI.pageReturn = path.pageReturn;
@@ -7356,7 +7358,7 @@ const stGroup = (header, cells, o = {}) => {
   const name = o.label ? ` aria-label="${esc(o.label)}"` : id ? ` aria-labelledby="${id}"` : '', role = o.role || (name ? 'group' : '');
   return `${header ? `<p class="sh2" id="${id}" role="heading" aria-level="3">${header}</p>` : ''}<div class="grp"${role ? ` role="${role}"` : ''}${name}${o.roam ? ' data-roam' : ''}>${cs.map((c, i) => o.role === 'radiogroup' ? c.replace('role="radio"', `role="radio" tabindex="${i === on ? 0 : -1}"`) : c).join('')}</div>${o.foot ? `<p class="help st-foot">${o.foot}</p>` : ''}`;
 };
-function resetTransient() { /* a space switch, the app lock, and setup clear every open or typed state of the old context; the space, the page, and the data stay */
+function resetTransient() { UI.listReturn = null; /* a space switch, the app lock, and setup clear every open or typed state of the old context; the space, the page, and the data stay */
   UI.paths = {}; UI.pageReturn = null;
   recResetTransient(); /* LANE:records */
   p1ResetTransient(); /* LANE:budget */
@@ -19352,7 +19354,7 @@ const ipdSplit = ipdTwoPane;
 const ipdContentW = () => ipdProfile().width - (ipdSbInline() ? IPD_SIDEBAR_W : 0);
 const ipdListW = () => Math.min(IPD_LIST_MAX, Math.max(IPD_LIST_MIN, Math.round(ipdContentW() * 0.36)));
 const ipdDetailW = () => (ipdTwoPane() ? ipdContentW() - ipdListW() : 0);
-const ipdCap = () => (!ipdRegular() || ipdTwoPane() ? 0 : UI.page === 'ai' ? 640 : UI.page && UI.page.startsWith('record:') ? 720 : 0);
+const ipdCap = () => (!ipdRegular() || ipdTwoPane() ? 0 : UI.page === 'ai' ? 640 : UI.page && (UI.page.startsWith('record:') || /^(section:|sub-list$)/.test(UI.page)) ? 720 : 0); /* a list page is one capped column, like a record page */
 const IPD_MAX_COLS = { capital: 2 }; /* Capital has two page blocks (Assets, Liabilities): a third column stayed empty */
 function ipdCols() {
   if (!ipdRegular() || ipdTwoPane() || ipdCap() || !['overview', 'planning', 'capital', 'analytics'].includes(S.screen)) return 1;
@@ -19544,15 +19546,16 @@ Object.entries({
 /* a list page (section or subscription list) is the parent of the detail page it opens, so Back returns to the list */
 const listPagePrevClose = ACTION_HANDLERS['page-close'];
 const listPageHandle = handleAction;
+const isListPage = (page) => !!page && /^(section:|sub-list$)/.test(page);
 handleAction = function (action, el) {
-  const from = UI.page && /^(section:|sub-list$)/.test(UI.page) ? UI.page : null, out = listPageHandle(action, el);
-  if (from && UI.page && UI.page !== from && !/^(section:|sub-list$)/.test(UI.page)) UI.listReturn = from;
+  const prev = UI.page, from = isListPage(prev) ? prev : null, out = listPageHandle(action, el);
+  if (UI.page !== prev) UI.listReturn = from && UI.page && !isListPage(UI.page) ? from : null; /* any other page change forgets the list parent, so Back never lands on a stale list */
   return out;
 };
 ACTION_HANDLERS['page-close'] = (...a) => {
-  const back = UI.listReturn && UI.page && UI.page !== UI.listReturn ? UI.listReturn : null, out = listPagePrevClose(...a);
+  const closed = UI.page, back = UI.listReturn && UI.page && UI.page !== UI.listReturn ? UI.listReturn : null, out = listPagePrevClose(...a);
   UI.listReturn = null;
-  if (back && !UI.page) { UI.page = back; render(); }
+  if (back && !UI.page) { UI.page = back; render(); (document.querySelector(`#scroll [data-action="${cssq(closed)}"]`) || document.querySelector('[data-action="page-close"]'))?.focus({ preventScroll: true }); } /* focus returns to the row that opened the closed page */
   return out;
 };
 readHash();

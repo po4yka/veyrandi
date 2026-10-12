@@ -309,6 +309,24 @@ return {page: UI.page, scroll: bg(scroll), grp: bg(scroll.querySelector('.grp'))
         self.assertNotEqual(data['input'], data['scroll'], data)
         self.assertEqual(data['radius'], '999px', data)
 
+    def test_the_list_return_never_goes_stale(self):
+        # review follow-up: Back returns to a list page only when that list page opened the detail
+        data = browser("""
+const toSubFromList = () => { run("S.screen = 'planning'; UI.page = null; UI.sheet = null; render()"); click('section:Subscriptions'); q('#scroll [data-action^="subscription:"]').click(); };
+toSubFromList(); run('resetTransient(); UI.page = null; render()'); q('#scroll [data-action^="subscription:"]').click(); click('page-close'); const afterReset = run('UI.page');
+toSubFromList(); run("selectReviewScenario('normal')"); run("S.screen = 'planning'; UI.page = null; render()"); q('#scroll [data-action^="subscription:"]').click(); click('page-close'); const afterScenario = run('UI.page');
+toSubFromList(); click('page-close'); const focus = page.document.activeElement?.dataset?.action || '';
+console.log(JSON.stringify({afterReset, afterScenario, focus}));
+""")
+        self.assertIsNone(data['afterReset'], data)
+        self.assertIsNone(data['afterScenario'], data)
+        self.assertTrue(data['focus'].startswith('subscription:'), data)  # Back returns focus to the row that opened the detail
+
+    def test_list_pages_take_one_column_on_ipad(self):
+        measure = """handleAction('section:Upcoming', document.body); return {page: UI.page, cols: document.querySelector('.app').getAttribute('data-cols')};"""
+        data = chrome_cases([('profile=ipad13l&screen=overview&mode=light&pal=harbor', '', measure)])[0]
+        self.assertEqual(data, {'page': 'section:Upcoming', 'cols': '1'})
+
     def test_a_section_page_in_hidden_mode_shows_no_amounts(self):
         data = browser("""
 run("S.screen = 'planning'; render()"); click('section:Envelopes'); run("handleAction('privacy', {})");

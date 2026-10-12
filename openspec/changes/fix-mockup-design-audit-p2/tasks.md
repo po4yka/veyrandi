@@ -61,3 +61,4 @@ evidence file, review the atomic diff, and commit it on main.
 ## 7. Review follow-ups
 
 - [x] RV1 The sheet action-button rule keeps its specificity, so component buttons keep their look (review of R2).
+- [x] RV2 List pages: no stale Back target, focus returns to the opener, one column on iPad (review of R10a).
