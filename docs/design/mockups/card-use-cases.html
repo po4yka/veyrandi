@@ -101,6 +101,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .board h3 small{font-weight:400;color:#888}
 .board h3 .tag{font:600 10px var(--font-content);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--review);padding:2px 6px;border-radius:999px}
 .board h3 .tag.ok{background:#6C6C70}
+.board h3 .tag.no{background:#1C1C1E}
 .board .why{font-size:12px;color:#666;margin:8px 0 0;max-width:100%}
 .board .reads{font-size:11.5px;color:#777;margin:6px 0 0;line-height:1.4}
 .board .reads b{font-weight:600;color:#555}
@@ -1733,10 +1734,10 @@ const UCS_INS_CASES = [
     sentence: ['Two payments to {chip}, on {d1} and {d2}, {total} in total. The next is expected on {date}.', 'Два платежа — {chip}: {d1} и {d2}, всего {total}. Следующий ожидается — {date}.'],
     vars: ucsRecurVars({ chip: UCS_FIX.oct20 }),
     why: 'The hero is the amount a month (the pace hero kind). The sentence does not repeat it: it gives the two dates, the total, and the next date. A merchant chip and a date chip in one sentence: the second chip needs an owner decision. The date chip adds Open in Calendar as a route. Categorize puts the records in Subscriptions; the app does not create a subscription by itself.' },
-  { id: 'ucs-ins-recurring', title: 'New recurring payment, one chip', sub: 'default', open: true, ...UCS_INS, ...UCS_INS_RECUR,
+  { id: 'ucs-ins-recurring', title: 'New recurring payment, one chip', open: true, ...UCS_INS, ...UCS_INS_RECUR,
     sentence: ['Two payments to {chip}, on {d1} and {d2}, {total} in total. The next is expected on {date}.', 'Два платежа — {chip}: {d1} и {d2}, всего {total}. Следующий ожидается {date}.'],
     vars: ucsRecurVars({ text: ['20 Oct', '20 окт'] }),
-    why: 'The §4-conforming form: the merchant is the one chip, and the next date is a date span in the label color. The pace hero kind still needs an owner decision. Open in Calendar stays a menu item of the card.' },
+    why: 'One chip, as §4 requires, but a merchant chip is a chip kind that the owner did not accept on 2026-10-08 (§9), so this board is Not accepted; an accepted form names the merchant as a label-color span. The next date is a date span in the label color. The pace hero kind still needs an owner decision. Open in Calendar stays a menu item of the card.' },
   { id: 'ucs-ins-incomplete', title: 'Incomplete basis', ...UCS_INS,
     hero: { kind: 'state', text: 'Incomplete' }, caption: UCS_INS_CAP,
     sentence: ['The average needs a rate: no current rate for {n} in GEL.', 'Для среднего нужен курс: нет текущего курса для {n} в GEL.'],
@@ -2887,6 +2888,7 @@ const UC_CASES_OPEN = [
   'Two cards in one grouped page at 744: two columns on the dashboard, one column at AX sizes.',
 ];
 const UC_CASES_HANDOFF = [
+  ['Not accepted sentence chips (2026-10-12)', 'Native sentence chips name a category, an account, or a trip, and a sentence has at most one chip (DESIGN.md §4; §9, owner decision 2026-10-08). A merchant, rate, date, count, person, or space chip in a sentence, or a second chip, is not a native case: write that entity as a label-color span.', '<code>tagNotAccepted()</code> tags every board whose sentence breaks this rule as Not accepted and removes Proposal and default from it. The boards stay in the catalog as rejected forms. Chips outside a sentence (filters, agenda, entry context, settle up) follow their own sections and are not tagged. Evidence: <code>UnacceptedSentenceChipTests</code> in <code>tools/tests/test_mockup_design_audit_p1.py</code>.'],
   ['Hero kinds', 'One <code>Text</code> built from runs: the digits in <code>.custom("Geist-Bold")</code> with <code>.monospacedDigit()</code>; the sign in the digit font; the currency, unit, or percent at 0.58 of the digit size in Geist Medium and <code>.secondary</code>; <code>.lineLimit(1)</code> and <code>.minimumScaleFactor(0.5)</code> on the whole text. The Russian percent inserts U+202F before the sign.', 'The unit sits on the digit baseline at AX3, and the whole figure shrinks as one unit at 744 and at 320 pt.'],
   ['Plural rules', '<code>String(localized:)</code> with plural variations in the String Catalog (one, few, many, other for ru; one, other for en) for the day and count units. The count is a <code>%lld</code> argument, never a concatenated word.', '1, 2, 5, 11, 21, and 22 render день, дня, дней, дней, день, дня in ru; 1 and 2 render day and days in en.'],
   ['Conditions', 'One <code>enum CardCondition { case normal, readOnly(sharedBy: Member), stale(asOf: Date), offline(lastSync: Date), loading, conflict(theirs: Decimal, mine: Decimal) }</code> on the card model. The condition selects the caption line and the one action; the hero kind and the sentence come from the data.', 'Each condition sets exactly one caption line and at most one action; the figure style does not change with the condition.'],
@@ -2916,7 +2918,7 @@ function renderPanel() {
     <h2>Width</h2><div class="opt">${b(S.width === 375, '375', 'width:375')}${b(S.width === 440, '440', 'width:440')}${b(S.width === 600, '600', 'width:600')}${b(S.width === 744, '744', 'width:744')}</div>
     <h2>Palette</h2><div class="opt">${PALS.map((p) => b(S.pal === p[0], `<span class="swatch" style="background:${p[2]}"></span>${p[1]}`, 'pal:' + p[0], p[3] ? 'prop' : '')).join('')}</div>
     <h2>Anatomy</h2><p style="margin:0;color:#555">Hero: Geist Bold 48, tabular digits; the sign at the digit size; currency Geist Medium 28 on the digit baseline. Caption: system 15, secondary. Sentence: Geist SemiBold 22, line height 1.28; data spans in the label color; one chip, Geist Medium at 0.86 of the sentence, never taller than the line. Surface: the lead sheet or a card, solid, no gradient, no glass. Structure: the title row and period control, then the tappable region (hero, caption, sentence), then one optional action as a separate control.</p>
-    <h2>Review tags</h2><p style="margin:0;color:#555"><span class="tag" style="font:600 10px var(--font-content);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--review);padding:2px 6px;border-radius:999px">Open</span> marks a board that needs an owner decision. <span class="tag ok" style="font:600 10px var(--font-content);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:#6C6C70;padding:2px 6px;border-radius:999px">Proposal</span> marks a form that DESIGN.md does not define yet and that needs no decision to stay in the catalog. Every board with an entry under "Open for the owner" carries the Open tag. A board with neither tag follows DESIGN.md.</p>`;
+    <h2>Review tags</h2><p style="margin:0;color:#555"><span class="tag" style="font:600 10px var(--font-content);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--review);padding:2px 6px;border-radius:999px">Open</span> marks a board that needs an owner decision. <span class="tag ok" style="font:600 10px var(--font-content);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:#6C6C70;padding:2px 6px;border-radius:999px">Proposal</span> marks a form that DESIGN.md does not define yet and that needs no decision to stay in the catalog. <span class="tag no" style="font:600 10px var(--font-content);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:#1C1C1E;padding:2px 6px;border-radius:999px">Not accepted</span> marks a board whose sentence shows a chip kind other than a category, an account, or a trip, or more than one chip: the owner did not accept these on 2026-10-08 (DESIGN.md §9). It replaces Proposal and default on that board. Every board with an entry under "Open for the owner" carries the Open tag. A board with neither tag follows DESIGN.md.</p>`;
 }
 function menuHTML(items, lang, c) {
   const label = c && c.menuLabel ? L(c.menuLabel, lang) : lang === 'ru' ? 'Карточка' : 'Card';
@@ -2948,8 +2950,25 @@ function board(c) {
 }
 function renderStage() {
   document.getElementById('stage').innerHTML = GROUPS.map((g) => `<section class="group" id="g-${esc(g.id)}"><h2>${esc(g.title)}${g.proposal ? ' <span class="tag ok" style="font:600 10px var(--font-content);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:#6C6C70;padding:2px 6px;border-radius:999px;vertical-align:middle">Proposal</span>' : ''}</h2><p>${esc(g.why)}</p><div class="boards">${g.cases.map(board).join('')}</div></section>`).join('');
+  tagNotAccepted();
   fitChips();
   fitHeroes();
+}
+/* DESIGN.md §4 and §9 (owner decision 2026-10-08): a sentence chip names a category, an account, or a trip, and a sentence has one chip. The owner did not
+   accept new chip kinds or several chips, so a board whose sentence shows one gets the Not accepted tag instead of Proposal or default (review layer only). */
+const UC_CHIP_KINDS = ['ck-category', 'ck-account', 'ck-trip'];
+function tagNotAccepted() {
+  document.querySelectorAll('#stage section.board').forEach((b) => {
+    const bad = [...b.querySelectorAll('.app p.sent')].some((p) => {
+      const chips = [...p.querySelectorAll('.chip')];
+      return chips.length > 1 || chips.some((c) => !UC_CHIP_KINDS.some((k) => c.classList.contains(k)));
+    });
+    if (!bad) return;
+    const h = b.querySelector('h3');
+    h.querySelectorAll('small').forEach((x) => { if (x.textContent === 'default') x.remove(); });
+    h.querySelectorAll('.tag.ok').forEach((x) => x.remove());
+    h.insertAdjacentHTML('beforeend', '<span class="tag no">Not accepted</span>');
+  });
 }
 /* fragments declare their exports with const; a direct eval reads them from this script scope */
 const ucNotes = (name) => { try { return eval(name) || []; } catch (e) { return []; } };

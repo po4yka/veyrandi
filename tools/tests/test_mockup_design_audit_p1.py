@@ -1,8 +1,32 @@
 """Regressions for the P1 findings of the 2026-10-12 mockup design audit."""
+import html
+import json
+import pathlib
+import re
+import subprocess
+import tempfile
 import unittest
 
 from test_root_mockup_p1 import browser
-from test_root_mockup_signature import chrome_cases
+from test_root_mockup_signature import CHROME, chrome_cases
+
+MOCKUPS = pathlib.Path(__file__).resolve().parents[2] / 'docs/design/mockups'
+
+
+def chrome_page(name, fragment, measure, wait=400):
+    """Open one mockup in headless Chrome at the fragment and return what the measure function body returns."""
+    source = (MOCKUPS / name).read_text()
+    probe = ("<script>addEventListener('load',()=>setTimeout(()=>{let o;try{o=JSON.stringify((function(){" + measure
+             + "})())}catch(e){o=JSON.stringify('ERR '+e)}const pre=document.createElement('pre');pre.id='__out';pre.textContent=o;"
+             "document.body.appendChild(pre)}," + str(wait) + "));</script></body>")
+    with tempfile.TemporaryDirectory() as folder:
+        page = pathlib.Path(folder) / name
+        page.write_text(source.replace('</body>', probe, 1))
+        result = subprocess.run([str(CHROME), '--headless=new', '--disable-gpu', '--window-size=1600,1100', '--virtual-time-budget=4000',
+                                 '--dump-dom', f'{page.as_uri()}#{fragment}'], capture_output=True, text=True, timeout=120)
+    found = re.search(r'<pre id="__out">(.*?)</pre>', result.stdout, re.S)
+    assert found, result.stderr[-400:]
+    return json.loads(html.unescape(found.group(1)))
 
 
 class OneSpaceUntilSpacesPersistTests(unittest.TestCase):
@@ -186,6 +210,42 @@ return {glyph: getComputedStyle(g).color, tile: getComputedStyle(g.parentNode).b
         self.assertEqual(dark['glyph'], 'rgb(28, 28, 30)')
         self.assertEqual(ink['glyph'], 'rgb(28, 28, 30)')
         self.assertEqual(dark['tile'], 'rgb(183, 138, 102)')  # dark Housing identity color under the glyph
+
+
+
+class UnacceptedSentenceChipTests(unittest.TestCase):
+    """DESIGN.md §4 and §9 (2026-10-08): one chip per sentence, category, account, or trip; no new kinds, no multiple chips."""
+
+    MEASURE = """const OK = ['ck-category', 'ck-account', 'ck-trip'];
+return [...document.querySelectorAll('section.board')].map((b) => {
+  const sentences = [...b.querySelectorAll('.app p.sent')].filter((p) => p.querySelector('.chip'));
+  const kinds = sentences.flatMap((p) => [...p.querySelectorAll('.chip')].map((c) => [...c.classList].find((x) => x.startsWith('ck-'))));
+  const offending = sentences.some((p) => p.querySelectorAll('.chip').length > 1) || kinds.some((k) => !OK.includes(k));
+  return {id: b.dataset.case, offending, kinds, tags: [...b.querySelectorAll('h3 .tag')].map((t) => t.textContent.trim()),
+    subs: [...b.querySelectorAll('h3 small')].map((t) => t.textContent.trim())};
+});"""
+
+    def test_every_board_with_an_unaccepted_sentence_chip_is_tagged_not_accepted(self):
+        for lang in ('en', 'ru'):
+            with self.subTest(lang=lang):
+                boards = chrome_page('card-use-cases.html', f'mode=light&pal=harbor&lang={lang}', self.MEASURE)
+                offending = [b for b in boards if b['offending']]
+                ids = {b['id'] for b in offending}
+                # independent examples from the audit: merchant, rate, date, and person chips, and two chips in one sentence
+                for case in ('ucs-ins-recurring', 'ucs-trip-before', 'ucs-trip-estimate', 'si-rent', 'pd-date-relative', 'cond-conflict', 'ai-recat', 'ucs-ins-recurring-two'):
+                    self.assertIn(case, ids)
+                for b in offending:
+                    self.assertIn('Not accepted', b['tags'], b)
+                    self.assertNotIn('default', b['subs'], b)
+                    self.assertNotIn('Proposal', b['tags'], b)  # the owner decided; the form is not pending
+                for b in boards:
+                    if not b['offending']:
+                        self.assertNotIn('Not accepted', b['tags'], b)
+
+    def test_review_tag_legend_explains_not_accepted(self):
+        text = chrome_page('card-use-cases.html', 'mode=light&pal=harbor&lang=en', "return document.getElementById('panel').textContent;")
+        self.assertIn('Not accepted', text)
+        self.assertIn('2026-10-08', text)
 
 
 if __name__ == '__main__':

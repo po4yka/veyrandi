@@ -22,8 +22,8 @@
 
 ## 5. Unaccepted chips tagged in the card catalog
 
-- [ ] 5.1 Add a regression at the artifact boundary and observe the audited failure.
-- [ ] 5.2 Correct the mockup, observe green checks, update its notes and per-fix evidence, and review the atomic diff.
+- [x] 5.1 Add a regression at the artifact boundary and observe the audited failure.
+- [x] 5.2 Correct the mockup, observe green checks, update its notes and per-fix evidence, and review the atomic diff.
 
 ## 6. Tinted widget income markers
 
