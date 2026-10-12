@@ -229,7 +229,7 @@ page.run('UI.menu = null; render()');
 console.log(JSON.stringify({menu, reports: qa('section[aria-label="Reports"] .row-main').map((x) => x.dataset.detailKey)}));
 """)
         self.assertIn('places-page', data['menu'])
-        self.assertLess(data['reports'].index('places-page'), data['reports'].index('report:trips-events'), 'the working report comes before the inert row')
+        self.assertLess(data['reports'].index('places-page'), data['reports'].index('context:tbilisi-trip'), 'Places comes before the Trips and events row, which now opens the trip page (P2 R10c)')
 
     def test_hidden_amounts_location_states_and_empty_scope(self):
         data = browser("""
