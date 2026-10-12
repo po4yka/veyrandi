@@ -89,6 +89,7 @@ aside.notes td,aside.notes th{text-align:left;vertical-align:top;padding:4px 6px
 .opt button{font:12px var(--font-content);padding:5px 10px;border-radius:999px;border:1px solid #cfcfd6;background:#fff;cursor:pointer;color:#111}
 .opt button[aria-pressed=true]{background:#111;color:#fff;border-color:#111}
 .opt button.prop::after{content:" · proposal";color:#999}
+.opt button.no::after{content:" · not accepted";color:#999}
 .opt button[aria-pressed=true].prop::after{color:#bbb}
 .swatch{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 main.stage{padding:22px 24px 60px;overflow:auto}
@@ -101,6 +102,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .board h3 small{font-weight:400;color:#888}
 .board h3 .tag{font:600 10px var(--font-content);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--review);padding:2px 6px;border-radius:999px}
 .board h3 .tag.ok{background:#6C6C70}
+.board h3 .tag.no{background:#1C1C1E}
 .board .why{font-size:12px;color:#666;margin:8px 0 0;max-width:100%}
 .board .reads{font-size:11.5px;color:#777;margin:6px 0 0;line-height:1.4}
 .board .reads b{font-weight:600;color:#555}
@@ -469,7 +471,7 @@ body.frame .stage,body.frame main.stage{padding:12px;overflow:visible}
 </style>
 </head>
 <body>
-<header class="top"><h1>Veyrandi Difference card</h1><p>Review catalog of the Overview lead: the Difference hero, its caption, and the summary sentence with one chip (DESIGN.md §2 and §4). Every board is the same component with other data, period, state, locale, text size, or surface. Use the panel to change the appearance, the sticker style, the card style, the width, and the palette for all boards at once. The last groups add sticker styles and kinds, cards with several stickers, and card surface styles; those are proposals until the owner accepts them. Figures are synthetic and match the root-screen mockup.</p><a class="family" href="../index.html">Design documentation</a></header>
+<header class="top"><h1>Veyrandi Difference card</h1><p>Review catalog of the Overview lead: the Difference hero, its caption, and the summary sentence with one chip (DESIGN.md §2 and §4). Every board is the same component with other data, period, state, locale, text size, or surface. Use the panel to change the appearance, the sticker style, the card style, the width, and the palette for all boards at once. The last groups add sticker styles and kinds, cards with several stickers, and card surface styles. Not accepted marks the forms that the owner decision of 2026-10-08 does not accept: new chip kinds, several chips, and Ink surfaces. Figures are synthetic and match the root-screen mockup.</p><a class="family" href="../index.html">Design documentation</a></header>
 <aside class="panel" id="panel"></aside>
 <main class="stage" id="stage"></main>
 <aside class="notes" id="notes"></aside>
@@ -841,7 +843,7 @@ function renderChip(spec, lang, style) {
   /* the flat category keeps the original look; the word wrapper has no box in the capsule */
   if (k === 'category' && style === 'flat') {
     const nc = spec.neutral ? ' neutral' : '';
-    return `<span class="chip${nc}" style="--chipc:var(--c-${spec.id || 'uncat'})">${stkWords(name, lc(spec.icon || 'circle-dashed'))}</span>`;
+    return `<span class="chip ck-category${nc}" style="--chipc:var(--c-${spec.id || 'uncat'})">${stkWords(name, lc(spec.icon || 'circle-dashed'))}</span>`;
   }
   const fs = stkFaces(spec, lang, style);
   const chipc = k === 'category' ? `var(--c-${spec.id || 'uncat'})` : k === 'merchant' && spec.color ? spec.color : 'var(--lead-ink)';
@@ -897,7 +899,7 @@ const STICKER_GROUPS = [
     stkRef('tag', 'Tag', 'Text only in the sheet fill. Tag applies to count, status, rate, space, date, app, account, and person. A category, merchant, or trip keeps its identity color, so this board shows the category as Flat.'),
     stkRef('mono', 'Mono', 'Label-color marks on the sheet fill, for the same kinds as Tag. A category, merchant, or trip keeps its identity color, so this board shows the category as Flat. See Chip kinds for Mono on the other kinds.'),
   ] },
-  { id: 'sticker-kinds', title: 'Chip kinds', why: 'One board for each entity kind that a chip can name. The panel chip style applies to all boards here. DESIGN.md §4 names category, account, and trip; the other kinds are proposals. The chip text is always the label color, and the chip is never a separate control. A route, such as Open in Calendar, is in the context menu and the custom actions of the card, not on the chip.', cases: [
+  { id: 'sticker-kinds', title: 'Chip kinds', why: 'One board for each entity kind that a chip can name. The panel chip style applies to all boards here. DESIGN.md §4 names category, account, and trip; the owner did not accept the other kinds (DESIGN.md §9, 2026-10-08), so their boards are Not accepted. The chip text is always the label color, and the chip is never a separate control. A route, such as Open in Calendar, is in the context menu and the custom actions of the card, not on the chip.', cases: [
     { id: 'stk-kind-category', title: 'Category', ...BASE, sentence: ['Groceries took {amount} through 24 Sep, the second largest share after {chip}.', 'Продукты: {amount} до 24 сен, второе место. На первом — {chip}.'], vars: { amount: { amount: 243.10 }, chip: { chip: 'housing' } },
       why: 'The identity color marks the glyph and the tile. The name uses the label color. The plain name "Groceries" in the sentence is not a chip, because one chip is the rule.' },
     { id: 'stk-kind-account', title: 'Account', ...BASE, sentence: ['You paid {amount} of the expense from {chip}.', 'Счёт — {chip}: оплачено {amount} расходов.'], vars: { amount: { amount: 1102.58 }, chip: { chip: STK_FIX.card } },
@@ -923,7 +925,7 @@ const STICKER_GROUPS = [
     { id: 'stk-kind-space', title: 'Shared space', ...BASE, proposal: true, sentence: ['The shared space {chip} has {amount} of expense through 24 Sep.', 'Общее пространство — {chip}: {amount} расходов до 24 сен.'], vars: { amount: { amount: 1378.22 }, chip: { chip: STK_FIX.home } },
       why: 'A shared space is neutral, with the Lucide handshake glyph. The space name is the name that the members gave it.' },
   ] },
-  { id: 'sticker-several', title: 'Several chips', why: 'Proposal. DESIGN.md §4 allows one chip in a sentence, so every board here needs an owner decision. The boards test the fit rule, the comma after a chip, a chip at the start of a sentence, Russian order, AX3, hidden mode, and 440 pt.', cases: [
+  { id: 'sticker-several', title: 'Several chips', notAccepted: true, why: 'Not accepted. DESIGN.md §4 allows one chip in a sentence, and the owner decision of 2026-10-08 (§9) does not accept several chips. The boards stay as rejected forms. The boards test the fit rule, the comma after a chip, a chip at the start of a sentence, Russian order, AX3, hidden mode, and 440 pt.', cases: [
     { id: 'stk-many-two-cats', title: 'Two categories', ...BASE, proposal: true, sentence: ['The largest shares went to {a} {x} and {b} {y}.', 'Больше всего — {a}: {x}; на втором месте — {b}: {y}.'], vars: { a: { chip: 'housing' }, x: { amount: 752.50 }, b: { chip: 'groceries' }, y: { amount: 243.10 } },
       why: 'Two chips and two amounts. Each chip is one unit with its punctuation. The second color competes with the first, which is the main risk of this proposal.' },
     { id: 'stk-many-cat-account', title: 'Category and account', ...BASE, proposal: true, sentence: ['The largest share went to {chip} {amount}, paid from {acct}.', 'Больше всего — {chip}: {amount}; счёт оплаты — {acct}.'], vars: { chip: { chip: 'housing' }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card } },
@@ -977,7 +979,7 @@ const CARD_STYLES = [
     note: 'The Cash flow block lower on the page. Block header with a chevron, hero 34.' },
   { id: 'outline', label: 'Outline card', proposal: false, cls: 'card cs-outline', wrap: true, header: 'block',
     note: 'System background fill and a 1 pt keyline on a plain page. No shadow.' },
-  { id: 'inkcard', label: 'Ink card', proposal: true, cls: 'card cs-inkcard', wrap: true, header: 'block',
+  { id: 'inkcard', label: 'Ink card', notAccepted: true, cls: 'card cs-inkcard', wrap: true, header: 'block',
     note: 'Near-black card with white ink in the light page. In Dark it is the elevated grouped card.' },
   { id: 'figures', label: 'Lead with figures', proposal: true, cls: 'cs-figures', wrap: false, header: 'lead',
     note: 'Lead sheet with an Income and Expense row. The sentence keeps only the largest share.',
@@ -1037,7 +1039,7 @@ function csCases() {
     { id: 'cs-lead', title: 'Lead sheet', sub: 'default', ...BASE, card: 'lead', why: 'The Overview lead: the grouped background as a solid sheet, the title row with the period, and hero 48 above the sentence.' },
     { id: 'cs-page', title: 'Card in page', ...BASE, card: 'page', why: 'The Cash flow block after Customize moves it down. A white card on the grouped background, the block header with a chevron, and hero 34.' },
     { id: 'cs-outline', title: 'Outline card', ...BASE, card: 'outline', why: 'A system background card with a 1 pt keyline on a plain page. Use it where the page is not grouped. The keyline replaces a shadow.' },
-    { id: 'cs-inkcard', title: 'Ink card', ...BASE, card: 'inkcard', proposal: true, why: 'A near-black card with white ink in the light page, with the Ink sheet values. The Ink sheet is an open proposal. In Dark this is the elevated grouped card, one step lighter than the page card.' },
+    { id: 'cs-inkcard', title: 'Ink card', ...BASE, card: 'inkcard', notAccepted: true, why: 'A near-black card with white ink in the light page, with the Ink sheet values. The owner did not accept Ink surfaces (DESIGN.md §9, 2026-10-08). In Dark this is the elevated grouped card, one step lighter than the page card.' },
     { id: 'cs-figures', title: 'Lead with figures', ...BASE, card: 'figures', proposal: true, why: `An Income and Expense row under the sentence. The row repeats two amounts that the full sentence gives. ${share}` },
     { id: 'cs-poster', title: 'Poster', ...BASE, card: 'poster', proposal: true, why: 'Hero 56, sentence 19, and more space. The hero is larger than the 48 pt lead size, and the sentence becomes secondary.' },
     { id: 'cs-compact', title: 'Compact block', ...BASE, card: 'compact', proposal: true, why: 'Hero and caption only. The sentence moves to the detail. DESIGN.md §4 gives the Cash flow block its sentence, so this form suits other blocks better. A state sentence stays.' },
@@ -1120,14 +1122,14 @@ const GROUPS = [
 function b(on, label, action, cls = '') { return `<button type="button" aria-pressed="${on}" data-action="${action}" class="${cls}">${label}</button>`; }
 function renderPanel() {
   document.getElementById('panel').innerHTML = `
-    <h2>Appearance</h2><div class="opt">${b(!S.dark && !S.ink, 'Light · Paper', 'mode:light')}${b(S.dark, 'Dark', 'mode:dark')}${b(S.ink && !S.dark, 'Light · Ink', 'mode:ink', 'prop')}</div>
+    <h2>Appearance</h2><div class="opt">${b(!S.dark && !S.ink, 'Light · Paper', 'mode:light')}${b(S.dark, 'Dark', 'mode:dark')}${b(S.ink && !S.dark, 'Light · Ink', 'mode:ink', 'no')}</div>
     <h2>Sticker style</h2><div class="opt">${STICKER_STYLES.map((st) => b(S.sticker === st.id, st.label, 'sticker:' + st.id, st.proposal ? 'prop' : '')).join('')}</div>
-    <h2>Card style</h2><div class="opt">${CARD_STYLES.map((st) => b(S.card === st.id, st.label, 'card:' + st.id, st.proposal ? 'prop' : '')).join('')}</div>
+    <h2>Card style</h2><div class="opt">${CARD_STYLES.map((st) => b(S.card === st.id, st.label, 'card:' + st.id, st.notAccepted ? 'no' : st.proposal ? 'prop' : '')).join('')}</div>
     <h2>Language</h2><div class="opt">${b(S.lang === 'en', 'English', 'lang:en')}${b(S.lang === 'ru', 'Русский', 'lang:ru')}</div>
     <h2>Width</h2><div class="opt">${b(S.width === 375, '375', 'width:375')}${b(S.width === 440, '440', 'width:440')}</div>
     <h2>Palette</h2><div class="opt">${PALS.map((p) => b(S.pal === p[0], `<span class="swatch" style="background:${p[2]}"></span>${p[1]}`, 'pal:' + p[0], p[3] ? 'prop' : '')).join('')}</div>
     <h2>Anatomy</h2><p style="margin:0;color:#555">Hero: Geist Bold 48, tabular digits; the sign at the digit size; currency Geist Medium 28 on the digit baseline. Caption: system 15, secondary. Sentence: Geist SemiBold 22, line height 1.28; data spans in the label color; one chip, Geist Medium at 0.86 of the sentence, never taller than the line. Surface: the lead sheet or a card, solid, no gradient, no glass. Structure: the title row and period control, then the tappable region (hero, caption, sentence), then one optional action as a separate control.</p>
-    <h2>Review tags</h2><p style="margin:0;color:#555"><span class="tag" style="font:600 10px var(--font-content);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--review);padding:2px 6px;border-radius:999px">Open</span> marks a case that needs an owner decision. Every other board follows DESIGN.md §2, §4, and §13.</p>`;
+    <h2>Review tags</h2><p style="margin:0;color:#555"><span class="tag" style="font:600 10px var(--font-content);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--review);padding:2px 6px;border-radius:999px">Open</span> marks a case that needs an owner decision. <span class="tag ok" style="font:600 10px var(--font-content);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:#6C6C70;padding:2px 6px;border-radius:999px">Proposal</span> marks a form that DESIGN.md does not define yet. <span class="tag no" style="font:600 10px var(--font-content);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:#1C1C1E;padding:2px 6px;border-radius:999px">Not accepted</span> marks a form that the owner decision of 2026-10-08 does not accept (DESIGN.md §9): a chip kind other than a category, an account, or a trip in a sentence, more than one chip, or an Ink surface. Every other board follows DESIGN.md §2, §4, and §13.</p>`;
 }
 function menuHTML(c, lang) {
   return `<div class="menu" role="menu" aria-label="${lang === 'ru' ? 'Карточка движения денег' : 'Cash flow card'}">${cardActions(c, lang).map((i) => `<div role="menuitem">${esc(i.t)}${i.icon}</div>`).join('')}</div>`;
@@ -1138,7 +1140,7 @@ function board(c) {
   const cls = ['app', S.dark ? 'dark' : '', S.ink && !S.dark ? 'ink' : '', c.size || ''].filter(Boolean).join(' ');
   const html = card(c, { pressed: c.pressed });
   const reads = readout(c, lang, c.cur || 'EUR');
-  return `<section class="board" data-case="${c.id}"><h3>${esc(c.title)}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}${c.open ? '<span class="tag">Open</span>' : ''}${c.lang && c.lang !== S.lang ? `<small>${c.lang === 'ru' ? 'ru' : 'en'}</small>` : ''}${c.proposal ? '<span class="tag ok">Proposal</span>' : ''}</h3>
+  return `<section class="board" data-case="${c.id}"><h3>${esc(c.title)}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}${c.open ? '<span class="tag">Open</span>' : ''}${c.lang && c.lang !== S.lang ? `<small>${c.lang === 'ru' ? 'ru' : 'en'}</small>` : ''}${c.notAccepted ? '<span class="tag no">Not accepted</span>' : c.proposal ? '<span class="tag ok">Proposal</span>' : ''}</h3>
     <div class="${cls}" data-pal="${S.pal}" style="--w:${width}px">${html}${c.menu ? menuHTML(c, lang) : ''}</div>
     <p class="why" style="max-width:${width}px">${esc(c.why)}</p>
     <p class="reads" style="max-width:${width}px"><b>VoiceOver</b> ${esc(reads)}</p>
@@ -1146,13 +1148,30 @@ function board(c) {
   </section>`;
 }
 function renderStage() {
-  document.getElementById('stage').innerHTML = GROUPS.map((g) => `<section class="group" id="g-${g.id}"><h2>${esc(g.title)}</h2><p>${esc(g.why)}</p><div class="boards">${g.cases.map(board).join('')}</div></section>`).join('');
+  document.getElementById('stage').innerHTML = GROUPS.map((g) => `<section class="group" id="g-${g.id}"><h2>${esc(g.title)}</h2><p>${esc(g.why)}</p><div class="boards">${g.cases.map((c) => board(g.notAccepted ? { ...c, notAccepted: true } : c)).join('')}</div></section>`).join('');
+  tagNotAccepted();
   fitChips();
   fitHeroes();
 }
+/* DESIGN.md §4 and §9 (owner decision 2026-10-08): a sentence chip names a category, an account, or a trip, and a sentence has one chip.
+   A board whose sentence shows another kind or a second chip gets the Not accepted tag instead of Proposal (review layer only), as in card-use-cases.html. */
+const DC_CHIP_KINDS = ['ck-category', 'ck-account', 'ck-trip'];
+function tagNotAccepted() {
+  document.querySelectorAll('#stage section.board').forEach((b) => {
+    const h = b.querySelector('h3');
+    if (h.querySelector('.tag.no')) return;
+    const bad = [...b.querySelectorAll('.app p.sent')].some((p) => {
+      const chips = [...p.querySelectorAll('.chip')];
+      return chips.length > 1 || chips.some((c) => !DC_CHIP_KINDS.some((k) => c.classList.contains(k)));
+    });
+    if (!bad) return;
+    h.querySelectorAll('.tag.ok').forEach((x) => x.remove());
+    h.insertAdjacentHTML('beforeend', '<span class="tag no">Not accepted</span>');
+  });
+}
 function renderNotes() {
   document.getElementById('notes').innerHTML = `
-    <h2>What this is</h2><p>One component, the Overview Difference card, in every case the design has to handle. The first board is the reference from <a href="root-screens.html">root-screens.html</a>. Boards change one thing each; the panel changes all boards. The groups Chip styles, Chip kinds, Several chips, and Card styles are proposals for the owner: eight sticker styles, eleven entity kinds (two of them open a system app), sentences with two to four stickers, and twelve card surfaces.</p>
+    <h2>What this is</h2><p>One component, the Overview Difference card, in every case the design has to handle. The first board is the reference from <a href="root-screens.html">root-screens.html</a>. Boards change one thing each; the panel changes all boards. The groups Chip styles, Chip kinds, Several chips, and Card styles compare eight sticker styles, eleven entity kinds (two of them open a system app), sentences with two to four stickers, and twelve card surfaces. The Sticker style is the default and Flat stays available; the other kinds, several chips, and the Ink surfaces are not accepted (owner decision 2026-10-08).</p>
     <h2>Rules applied</h2>
     <ul>
       <li>Hero figure (DESIGN.md §2): Geist Bold tabular digits; currency at about 0.6 of the digits, Medium, caption color, on the baseline; the sign stays with the digits at their size, weight, and color (owner decision 2026-10-07); the figure shrinks as one unit; a symbol never stands alone on a line; hidden mode keeps the symbol next to the hidden value.</li>
@@ -1190,11 +1209,15 @@ function renderNotes() {
     </ul>
     <h2>Open for the owner</h2>
     <ul>
-      <li>Sticker chip and the Ink sheet remain proposals; the default is the flat chip on Paper.</li>
-      <li>Several stickers in one sentence: DESIGN.md §4 allows one chip. The "Several stickers" group shows what two, three, and four chips look like; accepting any of them changes that rule.</li>
-      <li>New sticker kinds (merchant, person, date, count, status, rate, app, space) and the date and app stickers that open a system app: DESIGN.md §4 names category, account, and trip chips. A chip stays part of the card; its destination is a menu item and a VoiceOver action.</li>
       <li>Sticker details: a merchant mark is a rounded square in the tile and stack styles and a disc elsewhere.</li>
       <li>Card styles: the lead sheet and the page card follow DESIGN.md. Tinted, category-tinted, and sentence-first cards conflict with §9 (tint on content) or with the 2026-10-06 decision (hero above the sentence) and are shown for comparison only.</li>
+    </ul>
+    <h2>Decided 2026-10-08</h2>
+    <ul>
+      <li>Restrained stickers are the default decorative treatment for a sentence chip and a trip cover (DESIGN.md §9). The panel default is Sticker; Flat stays available.</li>
+      <li>Paper is the default lead surface. The owner does not accept Ink surfaces: the Light · Ink appearance and the Ink card are Not accepted and stay for comparison only.</li>
+      <li>The decision does not accept new chip kinds or several chips. A sentence chip names a category, an account, or a trip, and a sentence has one chip (§4). The Several chips boards and the other kinds in Chip kinds (merchant, person, date, count, status, rate, app, space) are Not accepted.</li>
+      <li>Shared tokens changed on 2026-10-12: lead captions and the hero currency use the caption token (<code>--lead-cap</code>), the secondary label is the iOS value at 60 %, and Fees moved to olive (<code>#6A7B27</code> light, <code>#BCD155</code> dark).</li>
     </ul>
     <h2>Decided 2026-10-07</h2>
     <ul>
@@ -1209,6 +1232,7 @@ function renderNotes() {
       <tr><td>Hero</td><td>Text with Geist Bold and Medium runs, tabular digits, minimumScaleFactor on one line</td><td>Snapshot at L, xxL, AX3 in both appearances; the sign stays with the digits in en and ru</td></tr>
       <tr><td>Sentence and chip</td><td>One Text with the chip interpolated and marked by a custom text attribute; a TextRenderer draws the capsule; ViewThatFits selects the capsule or the plain form; one localized string per sentence with typed placeholders</td><td>The fit rule: capsule only when the chip and its punctuation fit one line; a long name at 375 pt shows the plain form</td></tr>
       <tr><td>States</td><td>One enum: ok, empty, future, incomplete, estimate, error, loading, hidden</td><td>Swift Testing at the summary boundary: each state produces its sentence; hidden shows no chip and no sign</td></tr>
+      <tr><td>Decision state (2026-10-12)</td><td>Sticker chips by default with Flat available, on the Paper lead; one chip of a category, an account, or a trip in a sentence; no Ink surface (DESIGN.md §9, owner decision 2026-10-08). Not accepted boards are rejected forms, not native cases.</td><td>Regression <code>CurrentDecisionStateTests</code> in <code>tools/tests/test_mockup_design_audit_p2_catalogs.py</code>: the notes state the decision; Ink, several chips, and new kinds carry Not accepted in every chip style</td></tr>
       <tr><td>Card</td><td>A tappable region (hero, caption, sentence) with a context menu and custom accessibility actions; the period control and the resolving action are sibling controls</td><td>UI test: the region opens the detail; Retry, Add rate, and Add transaction are reachable as their own VoiceOver stops; each chip route and Conversion basis appear as custom actions</td></tr>
     </table>
     <p>Unrun: native rendering, VoiceOver output, Dynamic Type on device, and the digit roll. Browser layout of this page is checked in the evidence of the change that adds it.</p>

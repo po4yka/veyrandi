@@ -89,6 +89,7 @@ aside.notes td,aside.notes th{text-align:left;vertical-align:top;padding:4px 6px
 .opt button{font:12px var(--font-content);padding:5px 10px;border-radius:999px;border:1px solid #cfcfd6;background:#fff;cursor:pointer;color:#111}
 .opt button[aria-pressed=true]{background:#111;color:#fff;border-color:#111}
 .opt button.prop::after{content:" · proposal";color:#999}
+.opt button.no::after{content:" · not accepted";color:#999}
 .opt button[aria-pressed=true].prop::after{color:#bbb}
 .swatch{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 main.stage{padding:22px 24px 60px;overflow:auto}
@@ -1273,7 +1274,7 @@ function renderChip(spec, lang, style) {
   /* the flat category keeps the original look; the word wrapper has no box in the capsule */
   if (k === 'category' && style === 'flat') {
     const nc = spec.neutral ? ' neutral' : '';
-    return `<span class="chip${nc}" style="--chipc:var(--c-${spec.id || 'uncat'})">${stkWords(name, lc(spec.icon || 'circle-dashed'))}</span>`;
+    return `<span class="chip ck-category${nc}" style="--chipc:var(--c-${spec.id || 'uncat'})">${stkWords(name, lc(spec.icon || 'circle-dashed'))}</span>`;
   }
   const fs = stkFaces(spec, lang, style);
   const chipc = k === 'category' ? `var(--c-${spec.id || 'uncat'})` : k === 'merchant' && spec.color ? spec.color : 'var(--lead-ink)';
@@ -1355,7 +1356,7 @@ const STICKER_GROUPS = [
     { id: 'stk-kind-space', title: 'Shared space', ...BASE, proposal: true, sentence: ['The shared space {chip} has {amount} of expense through 24 Sep.', 'Общее пространство — {chip}: {amount} расходов до 24 сен.'], vars: { amount: { amount: 1378.22 }, chip: { chip: STK_FIX.home } },
       why: 'A shared space is neutral, with the Lucide handshake glyph. The space name is the name that the members gave it.' },
   ] },
-  { id: 'sticker-several', title: 'Several chips', why: 'Proposal. DESIGN.md §4 allows one chip in a sentence, so every board here needs an owner decision. The boards test the fit rule, the comma after a chip, a chip at the start of a sentence, Russian order, AX3, hidden mode, and 440 pt.', cases: [
+  { id: 'sticker-several', title: 'Several chips', notAccepted: true, why: 'Not accepted. DESIGN.md §4 allows one chip in a sentence, and the owner decision of 2026-10-08 (§9) does not accept several chips. The boards stay as rejected forms. The boards test the fit rule, the comma after a chip, a chip at the start of a sentence, Russian order, AX3, hidden mode, and 440 pt.', cases: [
     { id: 'stk-many-two-cats', title: 'Two categories', ...BASE, proposal: true, sentence: ['The largest shares went to {a} {x} and {b} {y}.', 'Больше всего — {a}: {x}; на втором месте — {b}: {y}.'], vars: { a: { chip: 'housing' }, x: { amount: 752.50 }, b: { chip: 'groceries' }, y: { amount: 243.10 } },
       why: 'Two chips and two amounts. Each chip is one unit with its punctuation. The second color competes with the first, which is the main risk of this proposal.' },
     { id: 'stk-many-cat-account', title: 'Category and account', ...BASE, proposal: true, sentence: ['The largest share went to {chip} {amount}, paid from {acct}.', 'Больше всего — {chip}: {amount}; счёт оплаты — {acct}.'], vars: { chip: { chip: 'housing' }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card } },
@@ -1409,7 +1410,7 @@ const CARD_STYLES = [
     note: 'The Cash flow block lower on the page. Block header with a chevron, hero 34.' },
   { id: 'outline', label: 'Outline card', proposal: false, cls: 'card cs-outline', wrap: true, header: 'block',
     note: 'System background fill and a 1 pt keyline on a plain page. No shadow.' },
-  { id: 'inkcard', label: 'Ink card', proposal: true, cls: 'card cs-inkcard', wrap: true, header: 'block',
+  { id: 'inkcard', label: 'Ink card', notAccepted: true, cls: 'card cs-inkcard', wrap: true, header: 'block',
     note: 'Near-black card with white ink in the light page. In Dark it is the elevated grouped card.' },
   { id: 'figures', label: 'Lead with figures', proposal: true, cls: 'cs-figures', wrap: false, header: 'lead',
     note: 'Lead sheet with an Income and Expense row. The sentence keeps only the largest share.',
@@ -1469,7 +1470,7 @@ function csCases() {
     { id: 'cs-lead', title: 'Lead sheet', sub: 'default', ...BASE, card: 'lead', why: 'The Overview lead: the grouped background as a solid sheet, the title row with the period, and hero 48 above the sentence.' },
     { id: 'cs-page', title: 'Card in page', ...BASE, card: 'page', why: 'The Cash flow block after Customize moves it down. A white card on the grouped background, the block header with a chevron, and hero 34.' },
     { id: 'cs-outline', title: 'Outline card', ...BASE, card: 'outline', why: 'A system background card with a 1 pt keyline on a plain page. Use it where the page is not grouped. The keyline replaces a shadow.' },
-    { id: 'cs-inkcard', title: 'Ink card', ...BASE, card: 'inkcard', proposal: true, why: 'A near-black card with white ink in the light page, with the Ink sheet values. The Ink sheet is an open proposal. In Dark this is the elevated grouped card, one step lighter than the page card.' },
+    { id: 'cs-inkcard', title: 'Ink card', ...BASE, card: 'inkcard', notAccepted: true, why: 'A near-black card with white ink in the light page, with the Ink sheet values. The owner did not accept Ink surfaces (DESIGN.md §9, 2026-10-08). In Dark this is the elevated grouped card, one step lighter than the page card.' },
     { id: 'cs-figures', title: 'Lead with figures', ...BASE, card: 'figures', proposal: true, why: `An Income and Expense row under the sentence. The row repeats two amounts that the full sentence gives. ${share}` },
     { id: 'cs-poster', title: 'Poster', ...BASE, card: 'poster', proposal: true, why: 'Hero 56, sentence 19, and more space. The hero is larger than the 48 pt lead size, and the sentence becomes secondary.' },
     { id: 'cs-compact', title: 'Compact block', ...BASE, card: 'compact', proposal: true, why: 'Hero and caption only. The sentence moves to the detail. DESIGN.md §4 gives the Cash flow block its sentence, so this form suits other blocks better. A state sentence stays.' },
@@ -1657,7 +1658,7 @@ const UCS_TRIP_CASES = [
     hero: { kind: 'amount', value: 412.30 }, caption: UCS_TRIP_CAP,
     sentence: ['Your share is {share}, split with {a} and {b}.', 'Ваша доля — {share}. Кроме вас — {a} и {b}.'],
     vars: { share: { amount: 137.43 }, a: { chip: UCS_FIX.anna }, b: { chip: UCS_FIX.max } }, action: UCS_TRIP_LINK,
-    why: 'The same sentence with the two members as person chips: neutral circles with a monochrome initial. Two chips need an owner decision (§4 allows one). Each chip adds a route: Open Anna and Open Max.' },
+    why: 'The same sentence with the two members as person chips: neutral circles with a monochrome initial. Two chips are not accepted (§4 allows one; §9, owner decision 2026-10-08). Each chip adds a route: Open Anna and Open Max.' },
   { id: 'ucs-trip-before', title: 'Before the trip', open: true, ...UCS_TRIP, cover: { ...UCS_FIX.lisbon, dates: ['6–12 Oct', '6–12 окт'] },
     hero: { kind: 'days', value: 12, unit: ['days to start', 'дней до начала'] }, caption: [{ b: ['Planned', 'План'] }, { v: ucsPair('{}', '{}', 900) }, { v: ['7 days', '7 дней'] }],
     sentence: ['The first booked item is {chip}, {amount} on {date}.', 'Первая бронь — {chip}: {amount}, {date}.'],
@@ -1733,7 +1734,7 @@ const UCS_INS_CASES = [
   { id: 'ucs-ins-recurring-two', title: 'New recurring payment, two chips', open: true, proposal: true, ...UCS_INS, ...UCS_INS_RECUR,
     sentence: ['Two payments to {chip}, on {d1} and {d2}, {total} in total. The next is expected on {date}.', 'Два платежа — {chip}: {d1} и {d2}, всего {total}. Следующий ожидается — {date}.'],
     vars: ucsRecurVars({ chip: UCS_FIX.oct20 }),
-    why: 'The hero is the amount a month (the pace hero kind). The sentence does not repeat it: it gives the two dates, the total, and the next date. A merchant chip and a date chip in one sentence: the second chip needs an owner decision. The date chip adds Open in Calendar as a route. Categorize puts the records in Subscriptions; the app does not create a subscription by itself.' },
+    why: 'The hero is the amount a month (the pace hero kind). The sentence does not repeat it: it gives the two dates, the total, and the next date. A merchant chip and a date chip in one sentence: the second chip is not accepted (§4 allows one; §9, owner decision 2026-10-08). The date chip adds Open in Calendar as a route. Categorize puts the records in Subscriptions; the app does not create a subscription by itself.' },
   { id: 'ucs-ins-recurring', title: 'New recurring payment, one chip', open: true, ...UCS_INS, ...UCS_INS_RECUR,
     sentence: ['Two payments to {chip}, on {d1} and {d2}, {total} in total. The next is expected on {date}.', 'Два платежа — {chip}: {d1} и {d2}, всего {total}. Следующий ожидается {date}.'],
     vars: ucsRecurVars({ text: ['20 Oct', '20 окт'] }),
@@ -1885,7 +1886,6 @@ const UC_SCREENS_NOTES = [
 ];
 
 const UC_SCREENS_OPEN = [
-  'Two chips in one sentence: the trip share with two person chips (ucs-trip-during-two) and the recurring payment with a merchant and a date chip (ucs-ins-recurring-two). §4 allows one chip; the one-chip boards next to them are the conforming defaults.',
   'A percent in a sentence: the category above its usual share (ucs-ins-share) and the comparison as a percent (ucs-cmp-percent). §4 limits a sentence to amounts and counts.',
   'The warning or negative symbol inside a caption (ucs-budget-ahead, ucs-budget-over, ucs-goal-behind): §5 defines the symbol for the chart label and the envelope bar; the caption form with the status unit after the even-pace amount is a proposal.',
   'Read-only as a status word in the caption with the owner after it (ucs-trip-readonly): §8 asks for the reason in one line but does not define the form.',
@@ -2473,7 +2473,7 @@ const UC_SYSTEM_GROUPS = [
     { id: 'ag-ax3', title: 'Over-limit row, AX3', render: ucyAgenda, day: UCY_DAY.over, size: 'ax3', why: 'At AX3 the header pills and the sum wrap to a second line instead of truncating. The ring, the name, and the secondary line scale with the caption size. The trailing column keeps the symbol, the word, and the amount on one line.' },
   ] },
   { id: 'ai-preview', title: 'AI change preview', why: 'DESIGN.md §7: an AI request prepares a change and never applies it before confirmation. The preview is a sheet. The header names the surface and the affected space with the record count. The sentence states the change at Title 2 with data spans in the label color. Each change is one row with Before and After, a Result line where a derived value changes, and a 44 pt include control at the trailing edge; an excluded change stays visible with the words Excluded by you. A missing field or a conflict is one line under the rows. The pinned footer holds Cancel and Apply N changes as a full-width pair; the Apply capsule is prominent. The sheet keeps the form-sheet width of about 540 pt and sits centered at 744. The stickers here are plain: the sentence names the entities, and no chip has a route. Reference: Copilot Money AI edits, Cleo (Mobbin).', cases: [
-    { id: 'ai-recat', title: 'Recategorize one record', render: ucyPreview, ...UCY_AI.recat, open: true, why: 'Two chips in one sentence: the source and the target category. §4 allows one chip, so this form needs an owner decision. The row names the record with its date and amount, Before and After show the category, and Result shows the two envelope totals after the move. The footer says Apply 1 change.' },
+    { id: 'ai-recat', title: 'Recategorize one record', render: ucyPreview, ...UCY_AI.recat, why: 'Two chips in one sentence: the source and the target category. §4 allows one chip, and the owner decision of 2026-10-08 (§9) does not accept several chips, so this form is not accepted. The row names the record with its date and amount, Before and After show the category, and Result shows the two envelope totals after the move. The footer says Apply 1 change.' },
     { id: 'ai-recat-one', title: 'Recategorize, one chip', render: ucyPreview, ...UCY_AI.recatOne, why: 'The one-chip alternative: the source category is a plain data span, and the chip names the target only. This form follows §4 as written. The rows are the same as on the two-chip board.' },
     { id: 'ai-split', title: 'Split one record', render: ucyPreview, ...UCY_AI.split, why: 'One record becomes two, and the header says so. The sentence has three amounts and one chip, the limit of §4. The second category is a plain data span. After shows two values on one row.' },
     { id: 'ai-limit', title: 'Change a budget limit', render: ucyPreview, ...UCY_AI.limit, why: 'No chip: the sentence names the category as a plain data span and states the amounts before and after. The header names the envelope. The row repeats the two amounts as Before and After.' },
@@ -2482,7 +2482,7 @@ const UC_SYSTEM_GROUPS = [
     { id: 'ai-excluded', title: 'One change excluded', render: ucyPreview, ...UCY_AI.excluded, proposal: true, why: 'The second change is excluded by the person: the control shows the empty circle, the row stays visible in the secondary color with the words Excluded by you, and the footer counts the included changes only: Apply 1 change. The control form, a circle toggle at the trailing edge, is a proposal.' },
     { id: 'ai-incomplete', title: 'Missing rate', render: ucyPreview, ...UCY_AI.incomplete, why: 'The record is in GEL with no current rate. After shows the status word Incomplete and no figure, and the reason is one line. Add rate is the prominent footer action in place of Apply, because §4 lets the resolving action stay as a button. No fabricated converted amount.' },
     { id: 'ai-hidden', title: 'Hidden mode', render: ucyPreview, ...UCY_AI.hidden, why: 'Hidden mode keeps the structure: the sentence names the record and the categories and states that amounts are hidden, the row name and the Result line show the hidden placeholder with the currency, and the footer keeps the count of changes, which is not an amount.' },
-    { id: 'ai-ru', title: 'Recategorize, Russian', render: ucyPreview, ...UCY_AI.recat, lang: 'ru', open: true, why: 'Each chip follows a dash, so the category keeps its typed form. The Apply label uses the Russian plural of изменение. The two-chip form is the same open proposal as in English.' },
+    { id: 'ai-ru', title: 'Recategorize, Russian', render: ucyPreview, ...UCY_AI.recat, lang: 'ru', why: 'Each chip follows a dash, so the category keeps its typed form. The Apply label uses the Russian plural of изменение. The two-chip form is not accepted, as in English.' },
     { id: 'ai-ax3', title: 'One chip, AX3', render: ucyPreview, ...UCY_AI.recatOne, size: 'ax3', why: 'At AX3 the footer stacks Cancel and Apply full width, the Before and After labels sit above their values instead of in a column, and the include control grows to 52 pt. Nothing truncates.' },
   ] },
   { id: 'siri', title: 'Siri and App Intents snippet', why: 'The answer to a spoken question is a snippet view: a system material card with 20 pt corners, the app icon tile, and the app name in the system footnote style. The app draws the content inside: one sentence at Title 2 with one sticker, or a hero figure with a caption. The system draws the frame. The icon tile here is a placeholder: a neutral rounded tile with the vault glyph; the real icon artwork replaces it. Reference: Apple Weather and Stocks snippets, Things 3 (Mobbin).', cases: [
@@ -2550,7 +2550,6 @@ const UC_SYSTEM_NOTES = [
   ] },
 ];
 const UC_SYSTEM_OPEN = [
-  'AI change preview: two chips in one sentence ("Move €24.00 from Groceries to Eating out"). DESIGN.md §4 allows one chip. The one-chip alternative names the target only.',
   'Agenda day header: the Today pill is drawn neutral, with the word in the label color. The tinted alternative, as the month grid of §5 marks the number of today, would put the tint on a pill that is not a control.',
   'Dynamic Island, compact: the trailing region shows the day count. The spent figure is the alternative; it would show an amount on the Lock Screen.',
 ];
@@ -2880,7 +2879,6 @@ const UC_CASES_OPEN = [
   'Hero kinds: accept count, days, percent, and pace as hero kinds beside the amount of DESIGN.md §2, with the unit in the currency style.',
   'Russian percent: "56 %" with a narrow no-break space (GOST and ICU ru), or "56%" as in English.',
   'Hidden mode with a count hero: the count stays visible and every amount hides (the board), or the count hides too and the hidden hero shows.',
-  'The current person in a sentence: a person chip named You with the person glyph, or plain text (recommended).',
   'A chip in a caption: the conversion rate chip after the status word Estimate, or the rate as plain caption text.',
   'A glyph in a caption: the SF clock before the date and time of a stale figure.',
   'A new status word Conflict beside Planned, Estimate, Incomplete, and Over.',
@@ -2888,6 +2886,7 @@ const UC_CASES_OPEN = [
   'Two cards in one grouped page at 744: two columns on the dashboard, one column at AX sizes.',
 ];
 const UC_CASES_HANDOFF = [
+  ['Decision state (2026-10-12)', 'Sticker chips by default with Flat available, on the Paper lead; one chip of a category, an account, or a trip in a sentence; no Ink surface (DESIGN.md §9, owner decision 2026-10-08). The notes state this decision in Decided 2026-10-08. Not accepted boards are rejected forms, not native cases.', 'The flat category chip now carries its kind class, so the Not accepted tag is the same in the Sticker and Flat styles. Evidence: <code>CurrentDecisionStateTests</code> in <code>tools/tests/test_mockup_design_audit_p2_catalogs.py</code>.'],
   ['Not accepted sentence chips (2026-10-12)', 'Native sentence chips name a category, an account, or a trip, and a sentence has at most one chip (DESIGN.md §4; §9, owner decision 2026-10-08). A merchant, rate, date, count, person, or space chip in a sentence, or a second chip, is not a native case: write that entity as a label-color span.', '<code>tagNotAccepted()</code> tags every board whose sentence breaks this rule as Not accepted and removes Proposal and default from it. The boards stay in the catalog as rejected forms. Chips outside a sentence (filters, agenda, entry context, settle up) follow their own sections and are not tagged. Evidence: <code>UnacceptedSentenceChipTests</code> in <code>tools/tests/test_mockup_design_audit_p1.py</code>.'],
   ['Hero kinds', 'One <code>Text</code> built from runs: the digits in <code>.custom("Geist-Bold")</code> with <code>.monospacedDigit()</code>; the sign in the digit font; the currency, unit, or percent at 0.58 of the digit size in Geist Medium and <code>.secondary</code>; <code>.lineLimit(1)</code> and <code>.minimumScaleFactor(0.5)</code> on the whole text. The Russian percent inserts U+202F before the sign.', 'The unit sits on the digit baseline at AX3, and the whole figure shrinks as one unit at 744 and at 320 pt.'],
   ['Plural rules', '<code>String(localized:)</code> with plural variations in the String Catalog (one, few, many, other for ru; one, other for en) for the day and count units. The count is a <code>%lld</code> argument, never a concatenated word.', '1, 2, 5, 11, 21, and 22 render день, дня, дней, дней, день, дня in ru; 1 and 2 render day and days in en.'],
@@ -2911,9 +2910,9 @@ const GROUPS = [
 function b(on, label, action, cls = '') { return `<button type="button" aria-pressed="${on}" data-action="${action}" class="${cls}">${label}</button>`; }
 function renderPanel() {
   document.getElementById('panel').innerHTML = `
-    <h2>Appearance</h2><div class="opt">${b(!S.dark && !S.ink, 'Light · Paper', 'mode:light')}${b(S.dark, 'Dark', 'mode:dark')}${b(S.ink && !S.dark, 'Light · Ink', 'mode:ink', 'prop')}</div>
+    <h2>Appearance</h2><div class="opt">${b(!S.dark && !S.ink, 'Light · Paper', 'mode:light')}${b(S.dark, 'Dark', 'mode:dark')}${b(S.ink && !S.dark, 'Light · Ink', 'mode:ink', 'no')}</div>
     <h2>Sticker style</h2><div class="opt">${STICKER_STYLES.map((st) => b(S.sticker === st.id, st.label, 'sticker:' + st.id, st.proposal ? 'prop' : '')).join('')}</div>
-    <h2>Card style</h2><div class="opt">${CARD_STYLES.map((st) => b(S.card === st.id, st.label, 'card:' + st.id, st.proposal ? 'prop' : '')).join('')}</div>
+    <h2>Card style</h2><div class="opt">${CARD_STYLES.map((st) => b(S.card === st.id, st.label, 'card:' + st.id, st.notAccepted ? 'no' : st.proposal ? 'prop' : '')).join('')}</div>
     <h2>Language</h2><div class="opt">${b(S.lang === 'en', 'English', 'lang:en')}${b(S.lang === 'ru', 'Русский', 'lang:ru')}</div>
     <h2>Width</h2><div class="opt">${b(S.width === 375, '375', 'width:375')}${b(S.width === 440, '440', 'width:440')}${b(S.width === 600, '600', 'width:600')}${b(S.width === 744, '744', 'width:744')}</div>
     <h2>Palette</h2><div class="opt">${PALS.map((p) => b(S.pal === p[0], `<span class="swatch" style="background:${p[2]}"></span>${p[1]}`, 'pal:' + p[0], p[3] ? 'prop' : '')).join('')}</div>
@@ -2981,7 +2980,7 @@ function renderNotes() {
     <h2>What this is</h2><p>The second catalog of the card system from <a href="difference-card.html">difference-card.html</a>: the same hero, caption, sentence, sticker, and action parts on every other surface they fit. The first board is the committed Overview reference. Boards change one thing each; the panel changes all boards. Mobbin references for each group are in the group text where a real app shows the pattern.</p>
     <h2>Rules applied</h2>
     <ul>
-      <li>Summary sentence (§4): one per screen, on Overview, the main budget block, the net worth block, a trip or event page, and an insight detail. Every other block shows a figure and a caption. At most three amounts or counts and one chip; a second chip is a proposal and is marked Open.</li>
+      <li>Summary sentence (§4): one per screen, on Overview, the main budget block, the net worth block, a trip or event page, and an insight detail. Every other block shows a figure and a caption. At most three amounts or counts and one chip of a category, an account, or a trip; a second chip or another kind is marked Not accepted.</li>
       <li>Hero figure (§2): Geist Bold tabular digits; a currency, a unit, or a percent sign at 0.58 of the digits, Medium, caption color, on the baseline; the figure shrinks as one unit. A count, a day count, a percent, and a per-day pace are new hero kinds and are proposals.</li>
       <li>Block content (§4): the block header opens the detail; secondary routes are menu items and custom actions; one resolving action can stay as a button; a status word that changes the meaning stays.</li>
       <li>Widgets (§16) keep a figure and a caption, no sentence. A Live Activity and a notification follow the same rule: one short statement, one entity.</li>
@@ -2990,6 +2989,13 @@ function renderNotes() {
       <li>Neutral first (§9): the hero keeps the label color; the positive, warning, and negative colors mark meaning with their symbols only.</li>
     </ul>
     ${sections.map((s) => `<h2>${esc(s.h)}</h2>${s.p ? `<p>${s.p}</p>` : ''}${s.items ? li(s.items) : ''}${s.table ? `<table><tr>${s.table[0].map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${s.table.slice(1).map((r) => `<tr>${r.map((d) => `<td>${d}</td>`).join('')}</tr>`).join('')}</table>` : ''}`).join('')}
+    <h2>Decided 2026-10-08</h2>
+    <ul>
+      <li>Restrained stickers are the default decorative treatment for a sentence chip and a trip cover (DESIGN.md §9). The panel default is Sticker; Flat stays available.</li>
+      <li>Paper is the default lead surface. The owner does not accept Ink surfaces: the Light · Ink appearance and the Ink card are Not accepted and stay for comparison only.</li>
+      <li>The decision does not accept new chip kinds or several chips. A sentence chip names a category, an account, or a trip, and a sentence has one chip (§4). Boards that break this rule carry Not accepted in every chip style.</li>
+      <li>Shared tokens changed on 2026-10-12: lead captions and the hero currency use the caption token (<code>--lead-cap</code>), the secondary label is the iOS value at 60 %, and Fees moved to olive (<code>#6A7B27</code> light, <code>#BCD155</code> dark).</li>
+    </ul>
     <h2>Open for the owner</h2>${li(open)}
     <h2>Native handoff</h2>
     <table><tr><th>Surface</th><th>Native</th><th>First check</th></tr>${handoff.map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>
