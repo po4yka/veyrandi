@@ -8393,7 +8393,8 @@ class FixCssTests(unittest.TestCase):
     def test_small_controls_are_44_pt_and_the_secondary_label_meets_contrast(self):
         source = MOCKUP.read_text()
         self.assertIn('.notice button{min-height:44px;min-width:44px', source)
-        self.assertIn('.seg button{min-height:44px', source)
+        self.assertIn('.seg button{min-height:28px', source)  # a 28 pt thumb in a 32 pt track
+        self.assertIn('.seg button::after{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px}', source)  # the 44 pt hit area
         self.assertIn('--label2:rgba(60,60,67,.60)', source)  # the iOS secondary label (visual-system.md); financial captions use --cap
         self.assertIn('--cap:rgba(60,60,67,.80)', source)
         self.assertIn('.grp .cell .v.ph{color:var(--label2)}', source)

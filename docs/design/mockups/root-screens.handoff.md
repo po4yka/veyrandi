@@ -1948,3 +1948,8 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   action look (fill 2, radius 14). Filters and Envelopes rows (`.row-main`)
   became separate grey cards and unselected entry-form segments got their own
   fill. The rule now excludes `.row-main` and segment buttons.
+- R3 Segmented controls: a global `min-height:44px` on `.seg` and its buttons made
+  every track 48 pt with radius 16 (not a capsule), and the entry form drew the
+  selected segment in the tint. Tracks are now 32 pt with a 28 pt thumb
+  (visual-system.md); a transparent `::after` keeps the 44 pt hit area. Every
+  selected segment uses the label color on the thumb.

@@ -111,5 +111,28 @@ return out;"""
             self.assertFalse(look.endswith(' 14px'), data)
 
 
+
+class SegmentedControlTests(unittest.TestCase):
+    """R3: visual-system.md: track 32 pt, radius 16, thumb radius 14, label text on the thumb; the hit area stays 44 pt."""
+
+    MEASURE = """const seg = (root) => { const s = root.querySelector('.seg'); if (!s) return null; const r = s.getBoundingClientRect();
+  const sel = s.querySelector('button[aria-pressed="true"]'), b = sel.getBoundingClientRect(), cx = b.left + b.width / 2;
+  const hit = [b.top + b.height / 2 - 20, b.top + b.height / 2 + 20].map((y) => (document.elementFromPoint(cx, y) || {}).closest?.('button') === sel);
+  return {h: Math.round(r.height), radius: getComputedStyle(s).borderTopLeftRadius, color: getComputedStyle(sel).color, hit}; };
+const out = {overview: seg(document.querySelector('.lead'))};
+handleAction('entry:Expense', document.body);
+out.form = seg(document.querySelector('[role="dialog"]'));
+return out;"""
+
+    def test_tracks_are_32_pt_with_label_text_and_a_44_pt_hit_area(self):
+        data = chrome_cases([('screen=overview&mode=light&pal=harbor&size=L', '', self.MEASURE)])[0]
+        for name, seg in data.items():
+            with self.subTest(name=name):
+                self.assertEqual(seg['h'], 32, seg)
+                self.assertEqual(seg['radius'], '16px', seg)
+                self.assertEqual(seg['color'], 'rgb(0, 0, 0)', seg)
+                self.assertEqual(seg['hit'], [True, True], seg)
+
+
 if __name__ == '__main__':
     unittest.main()

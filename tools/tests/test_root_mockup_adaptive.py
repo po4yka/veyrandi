@@ -69,7 +69,8 @@ console.log(JSON.stringify(p.run('[chipFitsLine(200, 196, 4), chipFitsLine(200, 
         self.assertIn('ResizeObserver', source)
         self.assertIn('document.fonts.ready', source)
         self.assertIn('.app.xl .trow .tt{flex-basis:100%}', css)
-        self.assertIn('.seg{height:auto;min-height:44px', css)
+        self.assertIn('.seg{height:auto;min-height:32px', css)  # the track grows with the text; visual-system.md track 32 pt
+        self.assertIn('.seg button::after{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px}', css)  # 28 + 16 = 44 pt hit area
         self.assertIn('.app.xl .ftoken,.app.xl .ftoken button{min-height:44px', css)
 
 
