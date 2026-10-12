@@ -248,3 +248,58 @@ console.log(JSON.stringify({before,after:run("recBalanceAt(stSpace(),recAcctByNa
         self.assertEqual(d['totals']['outstanding'],0)
         self.assertEqual(d['totals']['eurOutstanding'],0)
         self.assertEqual(d['count'],4)
+
+    def test_original_edit_cannot_undercut_accepted_cash_or_reporting_settlements(self):
+        from test_root_mockup_p1 import pe
+        d = pe("""
+mkEvent('Wedding');run("plnFind('ps-3').est.cur='GEL';rederive()");
+click('pln-pay:ps-3');type('entry-amount','300');click('entry-save');click('rec-done');
+run("depStart('rec-1','Deposit return');UI.entry.amount='200';recSave(UI.entry);recEditOpen('rec-1');UI.entry.amount='250';UI.entry.rate={from:'GEL',to:'EUR',value:0.1,date:REC_TODAY}");
+const before=run('JSON.stringify(REC.ledger)'),invalid=run('recValidate(UI.entry)'),blocked=run('recSaveEdit(UI.entry)'),after=run('JSON.stringify(REC.ledger)');
+run("UI.entry.rate.value=0.35");const corrected=run('recSaveEdit(UI.entry)');
+run("depStart('rec-1','Deposit return');UI.entry.amount='50'");const returned=run('recSave(UI.entry)');
+console.log(JSON.stringify({before,after,invalid,blocked,corrected,amount:returned.record.amount,unit:returned.record.unitMinor,t:run('depTotals(REC.ledger[0])')}));
+""")
+        self.assertIsNotNone(d['invalid'])
+        self.assertFalse(d['blocked']['ok'])
+        self.assertEqual(d['before'],d['after'])
+        self.assertTrue(d['corrected']['ok'])
+        self.assertEqual(d['amount'],'17.50')
+        self.assertEqual(d['unit'],1750)
+        self.assertEqual(d['t']['eurOutstanding'],0)
+
+    def test_restore_revalidates_currency_date_and_accepted_coverage(self):
+        from test_root_mockup_p1 import pe
+        d = pe("""
+mkEvent('Wedding');click('pln-pay:ps-3');type('entry-amount','300');click('entry-save');click('rec-done');
+run("depStart('rec-1','Deposit return');UI.entry.amount='200';recSave(UI.entry);recTrashGroup('rec-2');recEditOpen('rec-1');UI.entry.cur='GEL';UI.entry.amount='300';recSaveEdit(UI.entry)");
+const currency=run("recRestoreGroup('rec-2')"),afterCurrency=run("TRASHED.has('rec-2')");
+run("recEditOpen('rec-1');UI.entry.cur='EUR';UI.entry.amount='300';UI.entry.date='2026-09-25';recSaveEdit(UI.entry)");
+const date=run("recRestoreGroup('rec-2')"),afterDate=run("TRASHED.has('rec-2')");
+run("recEditOpen('rec-1');UI.entry.date='2026-09-24';recSaveEdit(UI.entry);recRestoreGroup('rec-2')");
+console.log(JSON.stringify({currency,afterCurrency,date,afterDate,final:run("TRASHED.has('rec-2')"),t:run('depTotals(REC.ledger[0])')}));
+""")
+        self.assertFalse(d['currency'])
+        self.assertTrue(d['afterCurrency'])
+        self.assertFalse(d['date'])
+        self.assertTrue(d['afterDate'])
+        self.assertFalse(d['final'])
+        self.assertEqual(d['t']['eurOutstanding'],10000)
+
+    def test_reporting_basis_and_restore_are_checked_when_account_currency_still_covers(self):
+        from test_root_mockup_p1 import pe
+        d = pe("""
+mkEvent('Wedding');run("plnFind('ps-3').est.cur='GEL';rederive()");click('pln-pay:ps-3');
+run("UI.entry.account=recAccounts().find(a=>a.units.includes('GEL')&&!a.units.includes('EUR')).name");type('entry-amount','300');click('entry-save');click('rec-done');
+run("depStart('rec-1','Deposit return');UI.entry.amount='200';recSave(UI.entry);REC_FX.GEL.rate=0.1;recEditOpen('rec-1');UI.entry.amount='250'");
+const quote=run('recQuote(UI.entry)'),blocked=run('recSaveEdit(UI.entry)');
+run("recTrashGroup('rec-2')");const edited=run('recSaveEdit(UI.entry)');const restored=run("recRestoreGroup('rec-2')"),trashed=run("TRASHED.has('rec-2')");
+console.log(JSON.stringify({quote,blocked,edited,restored,trashed,t:run('depTotals(REC.ledger[0])')}));
+""")
+        self.assertEqual(d['quote']['unitMinor'],25000)
+        self.assertEqual(d['quote']['eurMinor'],2500)
+        self.assertFalse(d['blocked']['ok'])
+        self.assertTrue(d['edited']['ok'])
+        self.assertFalse(d['restored'])
+        self.assertTrue(d['trashed'])
+        self.assertEqual(d['t']['eurOutstanding'],2500)

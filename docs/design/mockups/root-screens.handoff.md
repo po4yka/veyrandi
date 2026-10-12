@@ -1794,3 +1794,13 @@ this mockup; the form requires the original account and currency. This is an
 in-memory design simulation, not native persistence or financial acceptance.
 The new Node tests exercise real artifact handlers and generated markup. Browser
 layout inspection and the combined repository gates belong to integration.
+
+### F03 follow-up: accepted coverage during edits and restore
+
+Editing a paid deposit must cover its active settlements in all three units:
+original currency, account currency, and accepted reporting currency. A changed
+rate cannot reduce the deposit below cash already returned or expense already
+retained. A settlement quote with a negative or unavailable accepted remainder
+is refused rather than producing a negative return. Restore rechecks account,
+currency, account unit, date, and all accepted amounts against the current
+deposit. This also covers a deposit edited while its earlier return was in Trash.

@@ -8653,7 +8653,8 @@ function recQuote(d) {
     const r = depSource(d.depositOf);
     if (r && d.cur === r.cur) {
       const totals = depTotals(r, d.editId), remaining = curMinor === totals.outstanding;
-      const unitLeft = Math.abs(r.unitMinor) - depChildren(r.id).filter((x) => x.id !== d.editId).reduce((n, x) => n + x.depositUnitCoverage, 0);
+      const unitLeft = totals.unitOutstanding;
+      if (![totals.outstanding, totals.eurOutstanding, unitLeft].every((n) => Number.isSafeInteger(n) && n >= 0)) return Object.assign(out, { depositBasisInvalid: true });
       const coverage = remaining ? unitLeft : Math.min(unitLeft, recRefundRatio(curMinor, Math.abs(r.unitMinor), Math.abs(r.curMinor)));
       return Object.assign(out, { ok: true, depositUnitCoverage: coverage, unitMinor: d.kind === 'Retained deposit' ? 0 : coverage, eurMinor: remaining ? totals.eurOutstanding : Math.min(totals.eurOutstanding, recRefundRatio(curMinor, Math.abs(actualMinor(r.amount)), Math.abs(r.curMinor))) });
     }
@@ -17300,7 +17301,7 @@ function depForPlan(p) { return REC.ledger.filter((r) => r.kind === 'deposit-exp
 function depTotals(r, except = '') {
   const rows = depChildren(r.id).filter((x) => x.id !== except), sum = (kind, field) => rows.filter((x) => x.kind === kind).reduce((n, x) => n + Math.abs(field === 'amount' ? actualMinor(x.amount) : x[field]), 0);
   const returned = sum('deposit-return', 'curMinor'), retained = sum('deposit-retention', 'curMinor'), eurReturned = sum('deposit-return', 'amount'), eurRetained = sum('deposit-retention', 'amount');
-  return { returned, retained, outstanding: Math.abs(r.curMinor) - returned - retained, eurReturned, eurRetained, eurOutstanding: Math.abs(actualMinor(r.amount)) - eurReturned - eurRetained };
+  return { returned, retained, outstanding: Math.abs(r.curMinor) - returned - retained, eurReturned, eurRetained, eurOutstanding: Math.abs(actualMinor(r.amount)) - eurReturned - eurRetained, unitOutstanding: Math.abs(r.unitMinor) - rows.reduce((n, x) => n + x.depositUnitCoverage, 0) };
 }
 function depValidate(d) {
   if (d.saveToken && REC.tokens[d.saveToken]) return null;
@@ -17310,12 +17311,16 @@ function depValidate(d) {
     const r = depSource(d.depositOf); if (!r) return bad('The original deposit is unavailable.');
     if (d.cur !== r.cur || d.account !== r.account) return bad('Use the original deposit account and currency.', 'entry-account-row');
     if (d.date < r.date) return bad('A settlement cannot precede the deposit.', 'entry-date');
-    if (recQuote(d).curMinor > depTotals(r, d.editId).outstanding) return bad('The amount exceeds the outstanding deposit.');
+    const q = recQuote(d);
+    if (q.depositBasisInvalid) return bad('The accepted deposit basis does not cover its settlements.');
+    if (q.curMinor > depTotals(r, d.editId).outstanding) return bad('The amount exceeds the outstanding deposit.');
   }
   if (d.kind === 'Deposit' && d.edit) {
     const r = depSource(d.editId), rows = r ? depChildren(r.id) : [];
     if (rows.length && (d.cur !== r.cur || d.account !== r.account || rows.some((x) => x.date < d.date))) return bad('Keep the account, currency and date valid for the deposit settlements.');
-    if (rows.reduce((n, x) => n + Math.abs(x.curMinor), 0) > recQuote(d).curMinor) return bad('The deposit cannot be smaller than its settlements.');
+    const q = recQuote(d);
+    if (rows.reduce((n, x) => n + Math.abs(x.curMinor), 0) > q.curMinor) return bad('The deposit cannot be smaller than its settlements.');
+    if (rows.length && (q.unit !== r.unit || rows.reduce((n, x) => n + x.depositUnitCoverage, 0) > q.unitMinor || rows.reduce((n, x) => n + Math.abs(actualMinor(x.amount)), 0) > q.eurMinor)) return bad('The accepted deposit basis does not cover its settlements.');
   }
   return null;
 }
@@ -17334,12 +17339,17 @@ function depBody(id) {
 function depOpen(id, el) { if (depSource(id)) recOpen('deposit:' + id, () => 'Refundable deposit', () => depBody(id), el); }
 Object.assign(ACTION_HANDLERS, { 'dep-restore-close': () => { if (UI.sheet) recAskClose(''); else recPageAskClose(); }, 'dep-open': depOpen, 'dep-return': (id, el) => depStart(id, 'Deposit return', el), 'dep-retain': (id, el) => depStart(id, 'Retained deposit', el) });
 REC_RECORD_SECTIONS.push((r) => depIs(r) ? recGroup('', [stCell('Refundable deposit', { action: 'dep-open:' + (r.depositOf || r.id) })]) : '');
+function depRestoreFits(r, source) {
+  if (!source || r.cur !== source.cur || r.account !== source.account || r.unit !== source.unit || r.date < source.date) return false;
+  const left = depTotals(source, r.id);
+  return [[Math.abs(r.curMinor), left.outstanding], [Math.abs(actualMinor(r.amount)), left.eurOutstanding], [r.depositUnitCoverage, left.unitOutstanding]].every(([amount, available]) => Number.isSafeInteger(amount) && amount >= 0 && Number.isSafeInteger(available) && available >= amount);
+}
 const depTrashPrev = recTrashGroup, depRestorePrev = recRestoreGroup;
 recTrashGroup = (id) => { const children = depChildren(id), r = depSource(id); if (r) r.depositTrashedChildren = children.map((x) => x.id); depTrashPrev(id); children.forEach((x) => depTrashPrev(x.id)); };
 recRestoreGroup = (id) => {
   const r = REC.ledger.find((x) => x.id === id);
-  if (r?.depositOf) { const source = depSource(r.depositOf); if (!source || Math.abs(r.curMinor) > depTotals(source).outstanding) { const body = () => askMarkup(esc(tr('Could not restore')), esc(tr('The amount exceeds the outstanding deposit.')), `<button type="button" data-action="dep-restore-close">${esc(tr('Close'))}</button>`, 'dep-restore-close'); if (UI.sheet) { UI.sheet.ask = body; render(); } else recPageAsk(body); return false; } }
-  depRestorePrev(id); (r?.depositTrashedChildren || []).forEach((child) => depRestorePrev(child)); if (r) delete r.depositTrashedChildren;
+  if (r?.depositOf) { const source = depSource(r.depositOf); if (!depRestoreFits(r, source)) { const body = () => askMarkup(esc(tr('Could not restore')), esc(tr('The settlement no longer fits the deposit account, currency, date or accepted amounts.')), `<button type="button" data-action="dep-restore-close">${esc(tr('Close'))}</button>`, 'dep-restore-close'); if (UI.sheet) { UI.sheet.ask = body; render(); } else recPageAsk(body); return false; } }
+  depRestorePrev(id); (r?.depositTrashedChildren || []).forEach((child) => recRestoreGroup(child)); if (r) delete r.depositTrashedChildren;
 };
 Object.assign(RU_COPY, {
   'Deposit return': 'Возврат залога', 'Retained deposit': 'Удержанный залог', 'Refundable deposit': 'Возвращаемый залог', 'Returned': 'Возвращено', 'Retained': 'Удержано', 'Return deposit': 'Вернуть залог', 'Retain deposit': 'Удержать залог',
@@ -17348,7 +17358,8 @@ Object.assign(RU_COPY, {
   'This return reduces exposure and is not income. Use the original account and currency.': 'Возврат уменьшает залог и не является доходом. Используйте исходный счёт и валюту.',
   'Record a deposit from its plan.': 'Запишите оплату залога из его плана.', 'The original deposit is unavailable.': 'Исходный залог недоступен.', 'Use the original deposit account and currency.': 'Используйте исходный счёт и валюту залога.',
   'A settlement cannot precede the deposit.': 'Закрытие залога не может предшествовать его оплате.', 'The amount exceeds the outstanding deposit.': 'Сумма превышает остаток залога.',
-  'Keep the account, currency and date valid for the deposit settlements.': 'Счёт, валюта и дата должны соответствовать возвратам и удержаниям залога.', 'The deposit cannot be smaller than its settlements.': 'Сумма залога не может быть меньше возвратов и удержаний.'
+  'Keep the account, currency and date valid for the deposit settlements.': 'Счёт, валюта и дата должны соответствовать возвратам и удержаниям залога.', 'The deposit cannot be smaller than its settlements.': 'Сумма залога не может быть меньше возвратов и удержаний.',
+  'The accepted deposit basis does not cover its settlements.': 'Принятых сумм залога недостаточно для его возвратов и удержаний.', 'The settlement no longer fits the deposit account, currency, date or accepted amounts.': 'Возврат или удержание больше не соответствует счёту, валюте, дате или принятым суммам залога.'
 });
 
 /* ===== The event form ===== */
