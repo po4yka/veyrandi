@@ -200,7 +200,7 @@ console.log(JSON.stringify({text: screenText(), chart: !!q('.sc-chart'), tracks:
 
     def test_the_list_sheet_links_the_cost_page_and_searches_by_name(self):
         data = sb("""
-planning(); click('section:Subscriptions'); const link = !!q('[role="dialog"] [data-action="sub-costs"]');
+planning(); click('section:Subscriptions'); const link = !!q('#scroll [data-action="sub-costs"]');  /* the list is a pushed page (owner decision 2026-10-12) */
 type('sub-list-q', 'stream'); const hits = qa('#sub-list-res .row-main').map((x) => x.dataset.title);
 type('sub-list-q', 'zzz'); const miss = q('#sub-list-res').textContent;
 console.log(JSON.stringify({link, hits, miss}));

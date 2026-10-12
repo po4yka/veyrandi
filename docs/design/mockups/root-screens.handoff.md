@@ -1988,3 +1988,12 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   part before it. Tile titles hyphenate in Russian ("Обязатель-ства") instead of
   breaking inside a word. The pace readout uses the Status word "Перерасход" in RU
   (it said "Превышение").
+- R10a Detail pages push (owner decision 2026-10-12): a block header pushes its
+  detail page; sheets stay for tasks (entry, edit, filters, pickers, previews).
+  `sectionDetail` opens `section:<Title>` (Envelopes, Upcoming, Categories,
+  Accounts, and every other list header) and the Subscriptions header opens the
+  `sub-list` page with its Add capsule, cost and review links, and search. Back from
+  a detail opened on a list page returns to that list. In hidden mode a list page
+  shows the hidden note only. Correction of R4: pages on the grouped surface
+  (record, places, subscription pages) give their sections the cell color through
+  `--grp-bg`, because the grouped color made them invisible there.

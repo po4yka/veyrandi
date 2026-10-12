@@ -88,8 +88,8 @@ const flow = page.document.querySelector('[data-action="segment:Cash flow view:F
 require('node:assert').ok(flow, 'Flow must have an action route'); flow.click();
 const flowText = page.document.getElementById('scroll').textContent;
 page.document.querySelector('[data-action="section:Accounts"]').click();
-const accounts = page.document.querySelector('[role="dialog"]').textContent;
-page.document.querySelector('[data-action="close"]').click();
+const accounts = page.document.getElementById('scroll').textContent;  /* the header pushes the list page (owner decision 2026-10-12) */
+page.document.querySelector('[data-action="page-close"]').click();
 page.document.querySelector('[aria-label="Previous period"]').click();
 const previous = page.document.getElementById('scroll').textContent;
 page.document.querySelector('[aria-label="Next period"]').click();

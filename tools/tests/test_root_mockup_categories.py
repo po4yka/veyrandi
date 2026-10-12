@@ -99,8 +99,8 @@ console.log(JSON.stringify({text,opened:page.run('UI.page'),records:page.documen
     def test_categories_header_opens_same_complete_breakdown(self):
         data = browser("""
 page.document.querySelector('[data-action="section:Categories"]').click();
-console.log(JSON.stringify({dialog:page.document.querySelector('[role="dialog"]').textContent,
- rows:page.document.querySelectorAll('[role="dialog"] [data-action^="category-page:"]').length}));
+console.log(JSON.stringify({dialog:page.document.getElementById('scroll').textContent,  /* the header pushes the list page (owner decision 2026-10-12) */
+ rows:page.document.getElementById('scroll').querySelectorAll('[data-action^="category-page:"]').length}));
 """)
         self.assertEqual(data['rows'], 7)
         self.assertIn('3.48%', data['dialog'])

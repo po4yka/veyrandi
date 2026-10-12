@@ -589,7 +589,8 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .preview-sheet .preview-item p{margin:6px 0}.preview-sheet .preview-item button{font-size:13px;padding:8px 10px}
 /* grouped cells (settings style) for the record detail and the field sheets */
 .grp{background:var(--sheet-cell);border-radius:26px;margin:0 0 18px;overflow:hidden} /* visual-system.md list section: radius 26 at margin 20 */
-.page .grp{background:var(--lead)}.preview-sheet .grp{background:var(--sheet-cell)} /* on a white page a section takes the grouped surface so it stays visible; in a sheet it stays the cell color on the grouped sheet */
+.page .grp{background:var(--grp-bg,var(--lead))}.preview-sheet .grp{background:var(--sheet-cell)}
+.app.page-record,.app.page-places,.app.pl-page-sub{--grp-bg:var(--sheet-cell)} /* these pages sit on the grouped surface, so a section takes the cell color */ /* on a white page a section takes the grouped surface so it stays visible; in a sheet it stays the cell color on the grouped sheet */
 .grp .cell{display:flex;align-items:center;gap:12px;min-height:52px;padding:7px 16px;position:relative;font:400 17px var(--font-content);color:var(--label);border:0;background:none;width:100%;text-align:left;box-sizing:border-box;border-radius:0}
 .grp button.cell{cursor:pointer}
 .grp .cell:has(> .k small){min-height:68px} /* a two-line row */
@@ -862,6 +863,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 /* one resolving action on a card: a capsule (DESIGN.md §4); darker tint text on the fill in light, a lighter tint step in dark, near-black text on a filled capsule in dark and Ink */
 .lead .act{display:inline-flex;align-items:center;gap:.4em;min-height:44px;padding:8px 16px;margin-top:16px;border:0;border-radius:999px;background:var(--lead-fill);color:var(--tint-lead,var(--tint));font:600 15px var(--font-content);cursor:pointer;max-width:100%;white-space:normal;text-align:left}
 .lead .act .sf{font-size:.85em}.lead .act .lc{width:1.1em;height:1.1em}
+.page-list .preview-actions .act{display:inline-flex;align-items:center;gap:.4em;min-height:44px;padding:8px 16px;margin:0 0 14px;border:0;border-radius:999px;background:var(--fill2);color:var(--tint);font:600 17px var(--font-content);cursor:pointer}.page-list .preview-actions .act .sf{font-size:.85em}.dark .page-list .preview-actions .act{color:var(--tint-text,var(--tint))} /* the one action of a list page, as on a lead */
 .app:not(.dark):not(.ink) .lead .act{color:color-mix(in srgb,var(--tint-lead,var(--tint)) 86%,#000)}
 .app.dark[data-pal=lagoon]{--tint-text:#8FA3FF}.app.dark[data-pal=harbor]{--tint-text:#5FBFCD}.app.dark[data-pal=verdant]{--tint-text:#8CC7A8}.app.dark[data-pal=twilight]{--tint-text:#B3A6FF}.app.dark[data-pal=copper]{--tint-text:#E09A7E}
 .dark .lead .act{color:var(--tint-text,var(--tint-lead,var(--tint)))}
@@ -1333,6 +1335,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet .rec-chip .rec-cg .lc{width:18px;height:18px}
 .preview-sheet .rec-chip.all{color:var(--tint)}
 .preview-sheet .rec-from{margin:0 4px 12px;font:400 13px/1.4 var(--font-content);color:var(--label2)}
+.page-list .rec-field{display:block;margin:0 0 14px;font:400 13px/1.3 var(--font-content);color:var(--label2)}.page-list .rec-field input{display:block;box-sizing:border-box;width:100%;margin:6px 0 0;min-height:48px;padding:10px 16px;border:0;border-radius:20px;background:var(--grp-bg,var(--lead));color:var(--label);font:400 17px var(--font-content)} /* a list page keeps the sheet field look (owner decision 2026-10-12: details push) */
 .preview-sheet .rec-field{display:block;margin:0 0 14px;font:400 13px/1.3 var(--font-content);color:var(--label2)}
 .preview-sheet .rec-field input,.preview-sheet .rec-field textarea{display:block;box-sizing:border-box;width:100%;margin:6px 0 0;min-height:48px;padding:10px 16px;border:0;border-radius:20px;background:var(--sheet-cell);color:var(--label);font:400 17px var(--font-content)}
 .preview-sheet .rec-field textarea{min-height:88px;resize:none}
@@ -5527,16 +5530,22 @@ function currentSectionRows(title) {
   root.innerHTML = SCREENS[S.screen][3]();
   return root.querySelector(`[aria-label="${esc(tr(title))}"] .rows`)?.innerHTML;
 }
-function sectionDetail(title, el) {
+function sectionBody(title) {
   const fullLists = {
     Accounts: () => D.accounts.map(accountRow).join(''),
     Upcoming: () => D.upcoming.map((u) => upRow(u)).join(''),
     Categories: () => categoryValues(D.cats, D.expense, categoryScope('overview'), 'overview'),
     Subscriptions: () => D.subs.map((x) => row({ key: 'subscription:' + x.n, lead: plMark(plMerchant(x)), t: x.n, s: msg('monthlyRenews', {date:fixtureDate(x.next)}), amt: m(x.v) })).join(''),
   };
-  const body = () => fullLists[title] ? title === 'Categories' ? fullLists[title]() : `<div class="rows">${fullLists[title]()}</div>` : currentSectionRows(title) || `<p>${tr("No extra demo records are available for this block.")}</p>`;
-  showSheet(title, body);
+  if (hiddenAmounts) return `<p class="private-note">${tr("Amounts are hidden. Show amounts with the eye button in the toolbar to inspect financial details.")}</p>`;
+  return fullLists[title] ? title === 'Categories' ? fullLists[title]() : `<div class="rows">${fullLists[title]()}</div>` : currentSectionRows(title) || `<p>${tr("No extra demo records are available for this block.")}</p>`;
 }
+function sectionDetail(title) {
+  /* owner decision 2026-10-12: a block header pushes its detail page; sheets stay for tasks (entry, edit, filters, pickers, previews) */
+  UI.sheet = null; UI.page = 'section:' + title; render();
+  document.querySelector('[data-action="page-close"]')?.focus({ preventScroll: true });
+}
+PAGES['section'] = { cls: 'page-list', body: (title) => `<div class="lead">${trow(tr(title))}</div><div class="page">${sectionBody(title)}</div>`, toolbar: (title) => backToolbar(title, 'page-close') };
 
 /* TX-1: the search field is one 44 pt capsule with a trailing filter control. The control opens the filter choices (one sheet, then the existing per-field sheet); the count is a text equivalent of the applied filters. */
 const RECORD_FILTER_FIELDS = ['Account', 'Type', 'Category', 'Currency']; /* LANE:records extends the choices with recFilterKeys() */
@@ -15784,12 +15793,13 @@ MENUS['pl-sub-menu'] = () => { /* the opener carries the id of the subscription 
   const groups = subActionCells(hit.s).map((g) => g.map((c) => { const label = /<span class="k">([^<]*)</.exec(c)[1], action = /data-action="([^"]*)"/.exec(c)[1]; return mi(label, icons[label], action, { danger: /class="cell danger"/.test(c) }); }));
   return st === 'archived' ? groups : [[open], ...groups];
 };
-function subOpenList(el) { showSheet(() => 'Subscriptions', subListBody, true, el, { key: 'sub:list' }); }
+function subOpenList() { UI.sheet = null; UI.page = 'sub-list'; render(); document.querySelector('[data-action="page-close"]')?.focus({ preventScroll: true }); } /* a pushed page (owner decision 2026-10-12) */
+PAGES['sub-list'] = { cls: 'pl-page-sub page-list', body: () => `<div class="lead">${trow(tr('Subscriptions'))}</div><div class="page">${subListBody()}</div>`, toolbar: () => backToolbar('Subscriptions', 'page-close') };
 function subListBody() { /* LANE:sub-setup: the cost page and the search come before the groups; typing patches only the groups, so the caret stays */
   const all = subList(), rw = !isReadOnly();
   const tools = all.length ? recGroup('', [stCell('Subscription costs', { icon: 'chart.bar', sub: esc(tr('Next 12 months')), action: 'sub-costs' }), stCell('Subscription review', { icon: 'calendar.badge.clock', sub: esc(tr('Next 60 days')), action: 'sub-review' }) /* LANE:sub-track */])
     + `<label class="rec-field rec-cur-q">${esc(tr('Search subscriptions'))}<input id="sub-list-q" type="search" autocomplete="off" value="${esc(SS.listQ)}"></label>` : '';
-  return `${rw ? `<div class="preview-actions">${actionButton('Add subscription', 'sub-add')}</div>` : ''}${tools}<div id="sub-list-res">${subListGroups()}</div>`;
+  return `${rw ? `<div class="preview-actions">${actCapsule('Add subscription', 'sub-add', { icon: 'plus' })}</div>` : ''}${tools}<div id="sub-list-res">${subListGroups()}</div>`;
 }
 function subListGroups() {
   const q = SS.listQ.trim().toLocaleLowerCase(appLocale()), list = subList().filter((s) => !q || s.name.toLocaleLowerCase(appLocale()).includes(q)), by = (states) => list.filter((s) => states.includes(subState(s)));
@@ -19431,6 +19441,20 @@ Object.entries({
   'Sections': 'Разделы', 'Default': 'По умолчанию', 'Open': 'Открыть',
 }).forEach(([k, v]) => { if (!Object.hasOwn(RU_COPY, k)) RU_COPY[k] = v; });
 /* /LANE:ipad JS */
+/* a list page (section or subscription list) is the parent of the detail page it opens, so Back returns to the list */
+const listPagePrevClose = ACTION_HANDLERS['page-close'];
+const listPageHandle = handleAction;
+handleAction = function (action, el) {
+  const from = UI.page && /^(section:|sub-list$)/.test(UI.page) ? UI.page : null, out = listPageHandle(action, el);
+  if (from && UI.page && UI.page !== from && !/^(section:|sub-list$)/.test(UI.page)) UI.listReturn = from;
+  return out;
+};
+ACTION_HANDLERS['page-close'] = (...a) => {
+  const back = UI.listReturn && UI.page && UI.page !== UI.listReturn ? UI.listReturn : null, out = listPagePrevClose(...a);
+  UI.listReturn = null;
+  if (back && !UI.page) { UI.page = back; render(); }
+  return out;
+};
 readHash();
 if (ST.theme === 'system') S.dark = stSystemDark();
 window.matchMedia?.('(prefers-color-scheme: dark)')?.addEventListener?.('change', () => { if (ST.theme === 'system') { S.dark = stSystemDark(); render(); } });

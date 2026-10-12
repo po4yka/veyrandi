@@ -20,7 +20,7 @@ evidence file, review the atomic diff, and commit it on main.
 - [x] R7 Status labels in charts use a symbol in the status color and label-color text.
 - [x] R8 Tab bar labels keep their size at larger text.
 - [x] R9 Line breaks keep words, dates, and separator dots intact in EN and RU.
-- [ ] R10 Block headers push Envelopes, Upcoming, and Subscriptions pages; Record on a planned payment shows what it settles; the Trips report opens the trip page.
+- [ ] R10 Block headers push Envelopes, Upcoming, and Subscriptions pages (R10a done); Record on a planned payment shows what it settles; the Trips report opens the trip page.
 - [ ] R11 Entry form: no errors before input, the app date format, unavailable methods look unavailable.
 - [ ] R12 Ask AI: no review text in the app layer, styled headings, one Cancel control, one clear next action.
 - [ ] R13 iPad: no empty columns, readable chart aspect, cover art inside the cover, bounded row width, 44 pt sidebar rows.

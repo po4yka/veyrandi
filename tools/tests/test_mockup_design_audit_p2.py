@@ -258,5 +258,50 @@ console.log(JSON.stringify({line, over: run("msg('paceOverLabel', { value: '1' }
         self.assertNotEqual(data['wrap'], 'anywhere', data)
 
 
+
+class DetailPagesPushTests(unittest.TestCase):
+    """R10 (owner decision 2026-10-12): a block header pushes its detail page; sheets stay for tasks."""
+
+    def test_envelopes_upcoming_and_subscriptions_headers_push_pages_and_back_returns(self):
+        data = browser("""
+const open = (screen, title) => { run(`S.screen = '${screen}'; UI.page = null; UI.sheet = null; render()`); click('section:' + title); return {page: run('UI.page'), sheet: run('UI.sheet && UI.sheet.key || null'), rows: qa('#scroll .row').length}; };
+const out = {envelopes: open('planning', 'Envelopes'), upcoming: open('overview', 'Upcoming'), subs: open('planning', 'Subscriptions')};
+out.search = !!q('#scroll #sub-list-q'); out.add = !!q('#scroll [data-action="sub-add"]');
+const sub = q('#scroll [data-action^="subscription:"]'); sub.click(); out.detail = run('UI.page');
+click('page-close'); out.back = run('UI.page');
+click('page-close'); out.root = run('UI.page');
+run("S.screen = 'transactions'; UI.sheet = null; render()"); click('filters'); out.filters = {page: run('UI.page'), sheet: run('UI.sheet && UI.sheet.title ? 1 : 0')};
+console.log(JSON.stringify(out));
+""")
+        self.assertEqual(data['envelopes']['page'], 'section:Envelopes', data)
+        self.assertIsNone(data['envelopes']['sheet'])
+        self.assertGreater(data['envelopes']['rows'], 2)
+        self.assertEqual(data['upcoming']['page'], 'section:Upcoming', data)
+        self.assertEqual(data['subs']['page'], 'sub-list', data)
+        self.assertTrue(data['search'] and data['add'], data)
+        self.assertTrue(data['detail'].startswith('subscription:'), data)
+        self.assertEqual(data['back'], 'sub-list')  # Back from the detail returns to the list page
+        self.assertIsNone(data['root'])
+        self.assertEqual(data['filters'], {'page': None, 'sheet': 1})  # a task stays a sheet
+
+    def test_the_subscription_list_page_keeps_visible_sections_field_and_action(self):
+        measure = """handleAction('section:Subscriptions', document.body);
+const bg = (e) => getComputedStyle(e).backgroundColor, scroll = document.getElementById('scroll'), act = scroll.querySelector('.preview-actions .act');
+return {page: UI.page, scroll: bg(scroll), grp: bg(scroll.querySelector('.grp')), input: bg(scroll.querySelector('#sub-list-q')), radius: getComputedStyle(act).borderTopLeftRadius};"""
+        data = chrome_cases([('screen=planning&mode=light&pal=harbor', '', measure)])[0]
+        self.assertEqual(data['page'], 'sub-list')
+        self.assertNotEqual(data['grp'], data['scroll'], data)
+        self.assertNotEqual(data['input'], data['scroll'], data)
+        self.assertEqual(data['radius'], '999px', data)
+
+    def test_a_section_page_in_hidden_mode_shows_no_amounts(self):
+        data = browser("""
+run("S.screen = 'planning'; render()"); click('section:Envelopes'); run("handleAction('privacy', {})");
+console.log(JSON.stringify({page: run('UI.page'), text: q('#scroll').textContent}));
+""")
+        self.assertEqual(data['page'], 'section:Envelopes')
+        self.assertNotRegex(data['text'], r'€\d')
+
+
 if __name__ == '__main__':
     unittest.main()

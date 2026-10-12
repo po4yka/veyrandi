@@ -55,7 +55,8 @@ console.log(JSON.stringify({hidden: chart.querySelector('.strip').getAttribute('
 const sheet = () => { const root = page.document.createElement('div'); root.innerHTML = page.document.querySelector('[role="dialog"]').innerHTML;
   return {cap: root.querySelectorAll('.strip-cap').map(x => x.textContent), strip: root.querySelectorAll('.strip').length, rows: root.querySelectorAll('.category-values .row').length}; };
 const out = {};
-page.run("sectionDetail('Categories')"); out.overview = sheet();
+page.run("sectionDetail('Categories')"); const root = page.document.createElement('div'); root.innerHTML = page.document.getElementById('scroll').innerHTML;  /* a pushed list page (owner decision 2026-10-12) */
+out.overview = {cap: root.querySelectorAll('.strip-cap').map(x => x.textContent), strip: root.querySelectorAll('.page .strip').length, rows: root.querySelectorAll('.page .category-values .row').length}; page.run('UI.page = null');
 page.run("UI.sheet = null; S.screen = 'analytics'; render(); handleAction('analytics-categories', {})"); out.analytics = sheet();
 page.run("UI.sheet = null; AN.report.account = D.accounts[0].n; anCategoriesReport()"); out.filtered = sheet();
 page.run("S.lang = 'ru'; UI.sheet = null; render(); anCategoriesReport()"); out.ru = page.document.querySelector('[role="dialog"]').innerHTML.includes('Доля учтённых расходов');

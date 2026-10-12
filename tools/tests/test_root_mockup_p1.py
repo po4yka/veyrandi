@@ -1643,7 +1643,8 @@ click('sub-form-cancel'); out.closed = !q('[role="dialog"]');
 planning(); click('add'); out.chooser = dialog(); click('sub-add'); click('sub-custom'); out.title2 = q('[role="dialog"] h2').textContent; out.back = !!q('[data-action="sub-form-cancel"]');
 click('sub-form-cancel'); out.backTitle = q('[role="dialog"] h2').textContent;
 click('close');
-planning(); click('section:Subscriptions'); out.list = dialog(); out.listActs = acts(); click('sub-add'); click('sub-custom'); out.title3 = q('[role="dialog"] h2').textContent;
+planning(); click('section:Subscriptions'); out.list = q('#scroll').textContent; out.listActs = qa('#scroll [data-action]').map((x) => x.dataset.action); click('sub-add');  /* the list is a pushed page (owner decision 2026-10-12) */
+ click('sub-custom'); out.title3 = q('[role="dialog"] h2').textContent;
 click('sub-form-cancel');
 console.log(JSON.stringify(out));
 """)
@@ -2300,7 +2301,7 @@ click('pl-sub-menu:internet'); click('sub-archive:internet'); const askA = ask()
 click('pl-sub-menu:internet'); click('sub-archive:internet'); click('sub-archive-go:internet');
 go('page-close');
 const archived = {state: run("subState(subByName('Internet'))"), n: JSON.parse(run('JSON.stringify(D.subs.map((s) => s.n))')), block: q('[aria-label="Subscriptions"]').textContent, ledger: run('REC.ledger.length')};
-go('section:Subscriptions'); const list = dialog(); go('close'); go('subscription:Internet');
+go('section:Subscriptions'); const list = q('#scroll').textContent; go('page-close'); go('subscription:Internet');
 click('pl-sub-menu:internet'); const menu = menuItems(); click('sub-restore:internet'); const restored = run("subState(subByName('Internet'))");
 click('pl-sub-menu:internet'); click('sub-archive:internet'); click('sub-archive-go:internet'); click('pl-sub-menu:internet'); click('sub-delete:internet'); const askD = ask(); click('sub-ask-cancel'); const stillThere = sub('Internet') !== null;
 click('pl-sub-menu:internet'); click('sub-delete:internet'); click('sub-delete-go:internet');
@@ -2430,7 +2431,7 @@ console.log(JSON.stringify({block, add, ro, rows: JSON.parse(run("JSON.stringify
         data = sb("""
 run("hiddenAmounts = true; render()"); planning();
 const block = q('[aria-label="Subscriptions"]').textContent;
-click('section:Subscriptions'); const list = dialog(); const listAdd = !!q('[role="dialog"] [data-action="sub-add"]'); click('close');
+click('section:Subscriptions'); const list = q('#scroll').textContent; const listAdd = !!q('#scroll [data-action="sub-add"]'); click('page-close');
 go('subscription:Internet'); const pg = pageText(); click('pl-sub-menu:internet'); const menu = menuItems();
 click('sub-edit:internet'); const edit = dialog();
 click('close'); click('pl-sub-menu:internet'); click('sub-pause:internet'); const pause = {title: q('[role="dialog"] h2').textContent, text: dialog()}; click('sub-pause-go');
@@ -2505,7 +2506,7 @@ openPage('Internet'); click('pl-sub-menu:internet'); click('sub-pause:internet')
 go('page-close'); go('subscription:Cloud storage'); click('pl-sub-menu:cloud-storage'); click('sub-cancel:cloud-storage'); click('sub-cancel-go');
 go('page-close');
 const cell = q('[data-action="sub-list"]'); const cellText = cell ? cell.textContent : '';
-click('sub-list'); const list = dialog(); const rows = qa('[role="dialog"] [data-action^="subscription:"]').map((x) => x.dataset.action);
+click('sub-list'); const list = q('#scroll').textContent; const rows = qa('#scroll [data-action^="subscription:"]').map((x) => x.dataset.action);
 console.log(JSON.stringify({cellText, list, rows}));
 """)
         self.assertIn('Paused, ending and ended', data['cellText'])
@@ -2526,7 +2527,7 @@ click('sub-term-toggle'); texts.term = dialog(); click('sub-term-toggle'); click
 click('sub-repeat'); texts.repeat = dialog(); click('sub-repeat-set:custom'); texts.custom = dialog(); click('sheet-back');
 click('sub-cur'); texts.cur = dialog(); click('sheet-back'); click('sub-cat'); texts.cat = dialog(); click('sheet-back'); click('sub-acct'); texts.acct = dialog(); click('sheet-back');
 fillSub({'sub-name': 'x'.repeat(81)}); texts.invalid = dialog(); click('sub-form-cancel'); texts.discard = ask(); click('p1-discard');
-go('section:Subscriptions'); texts.list = dialog(); click('close');
+go('section:Subscriptions'); texts.list = q('#scroll').textContent; click('page-close');
 go('subscription:Internet'); texts.page = pageText(); click('pl-sub-menu:internet'); texts.pageMenu = q('.menu').textContent;
 click('sub-edit:internet'); type('sub-amount', '30'); texts.edit = dialog(); click('sub-form-cancel'); click('p1-discard');
 click('pl-sub-menu:internet'); click('sub-pause:internet'); texts.pause = dialog(); click('sub-pause-pick:date'); texts.pauseDate = dialog(); click('sub-pause-pick:open'); click('sub-pause-go'); texts.paused = pageText();
@@ -2564,7 +2565,7 @@ class SubscriptionExtraTests(unittest.TestCase):
 addSub({name: '<i>Mine</i> & co', amount: '5', next: '2026-10-02'});
 const html = {page: q('#scroll').innerHTML};
 go('page-close'); html.block = q('#scroll').innerHTML; html.upcoming = q('[aria-label="Upcoming"]').innerHTML;
-click('section:Subscriptions'); html.list = q('[role="dialog"]').innerHTML; go('close');
+click('section:Subscriptions'); html.list = q('#scroll').innerHTML; go('page-close');
 click('rec-plan:sub-' + sub('<i>Mine</i> & co').id + ':2026-10-02'); html.sheet = q('[role="dialog"]').innerHTML;
 console.log(JSON.stringify(Object.fromEntries(Object.entries(html).map(([k, v]) => [k, /<i>Mine<\\/i>/.test(v)]))));
 """)
@@ -2589,7 +2590,7 @@ click('more'); click('sub-add'); click('sub-custom'); fillSub({'sub-name': 'Lari
 const help = q('#sub-help').textContent, off = q('#sub-save').getAttribute('aria-disabled');
 click('sub-save');
 const s = {page: pageText(), money: money(), entry: JSON.parse(run("JSON.stringify(D.subs.find((x) => x.n === 'Lari plan'))")), rows: upc('Lari plan')};
-click('page-close'); click('section:Subscriptions'); const list = dialog();
+click('page-close'); click('section:Subscriptions'); const list = q('#scroll').textContent;
 console.log(JSON.stringify({level, help, off, s, list}));
 """)
         self.assertIn('No rate', data['level'])
