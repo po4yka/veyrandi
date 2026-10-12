@@ -203,3 +203,17 @@ separate F10 caption spacing defect remains for its own repair.
 
 These are synthetic historical snapshots. Native query coverage, screen-reader
 speech, and device chart rendering remain unrun.
+
+## Cost-caption spacing repair (2026-10-12)
+
+The cost cards use a scoped caption rule so the general sheet footer margin
+cannot pull chart captions over the preceding content. Renewal calendar, charge
+stream, and historical comparison captions now have an 8 pt gap, no extra inline
+padding, and the card's 12 pt bottom inset. The general form footer is unchanged.
+
+A Chrome geometry regression first observed a −14 pt gap in all four L/xxL and
+light/dark cases, then passed for all three captions in each case. All 27 calendar
+tests pass. The L light and xxL dark comparison screenshots were inspected: the
+legend and caption wrap without overlap or clipping. These screenshots are local
+review evidence under `.local-output/f10/`. Native Dynamic Type and VoiceOver
+remain unrun.
