@@ -134,7 +134,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .w .wc .sf{font-size:11px}
 /* secondary figures: subheadline 15 semibold on a caption-2 label */
 .w .figs{display:flex;gap:16px;margin-top:auto}
-.w-l .figs{margin-top:10px}
+.w-l .figs{margin-top:8px}
 .w .figs .f .k{font:400 11px var(--font-content);color:var(--label2)}
 .w .figs .f .v{font:600 15px var(--font-content);color:var(--label);font-variant-numeric:tabular-nums;margin-top:1px;white-space:nowrap}
 .w .status{display:flex;align-items:center;gap:4px;margin-top:auto;font:500 12px var(--font-content);color:var(--label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -182,7 +182,9 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .w .cols .lb{font:400 11px var(--font-content);color:var(--label2)}
 .w .legend{font:400 11px/1.25 var(--font-content);color:var(--label2);display:flex;align-items:center;gap:5px;white-space:normal}
 .w .legend .ev{width:6px;height:6px;border-radius:50%;background:var(--pos);flex:none}
-.w .strip{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;margin-top:10px;background:var(--wtrack);flex:none}
+.w .strip{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;margin-top:8px;background:var(--wtrack);flex:none}
+/* large Cash flow: tighter gaps so the three categories and Other fit as four 34 pt rows at size L (section 16) */
+.w-l .figs+.chartbox{margin-top:6px}.w .strip+.rows{margin-top:6px}
 .w .strip i{background:var(--cc)}
 .w svg.chart{display:block;overflow:visible;flex:none}
 .w .cols2>.b svg.chart{margin-top:auto}
@@ -471,7 +473,7 @@ const ps = () => esc(SPACE);
 /* Small family: a compact space identifier; the accessible name keeps the full space. */
 const pss = () => `<span class="spc"><span class="vh">${esc(SPACE)}</span><span aria-hidden="true">${esc(SPACE[0])}</span></span>`;
 const sc = (period, facts) => `<div class="wc">${per(period)} · ${facts}${fresh()}</div>`;
-const wc = (parts) => `<div class="wc">${S.hidden ? [per(parts[0]), ...(parts.includes(SPACE) ? [SPACE] : []), 'Amounts hidden'].join(' · ') : parts.map((p, i) => (i === 0 ? per(p) : p)).join(' · ')}${fresh()}</div>`;
+const wc = (parts, count = '') => `<div class="wc">${S.hidden ? [per(parts[0]), ...(parts.includes(SPACE) ? [SPACE] : []), 'Amounts hidden'].join(' · ') : parts.map((p, i) => (i === 0 ? per(p) : p)).join(' · ')}${count}${fresh()}</div>`;
 const figs = (list) => `<div class="figs">${list.map(([k, v]) => `<div class="f"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`).join('')}</div>`;
 const bar = (frac, o = {}) => `<div class="bar" style="${o.cc || ''}"><i class="${o.over ? 'over' : ''}" style="width:${Math.min(1, frac) * 100}%"></i>${o.pace !== undefined && !o.over ? `<b style="left:${o.pace * 100}%"></b>` : ''}</div>`;
 const status = (o = {}) => (S.hidden ? '' : `<div class="status">${sf('exclamationmark.triangle')}${o.short ? 'Ahead of pace' : `Ahead of ${o.mid ? '' : 'even '}pace <span class="by">by ${fmt(D.budget.ahead)}</span>`}</div>`);
@@ -529,7 +531,9 @@ const accRow = (a) => `<div class="row"><div class="g">${lc(a.ic)}</div><div cla
 const catRow = ([id, v]) => `<div class="row">${glyph(id)}<div class="tx"><div class="t">${esc(CAT[id][0])}</div></div><div class="a">${fmt(v)}</div></div>`;
 const otherRow = () => `<div class="row"><div class="g" style="--cc:var(--label2)">${sf('ellipsis')}</div><div class="tx"><div class="t">Other</div><div class="s">${D.cats.length - 3} categories</div></div><div class="a">${fmt(D.catsOther)}</div></div>`;
 const cover = (size) => `<div class="cover${S.stickers ? ' sticker' : ''}" style="--cs:${size}px">${lc('luggage')}</div>`;
-const widgetRows = (rows, total, unit) => `<div class="wc" data-row-count>${rows.length} of ${total} ${esc(unit)}</div><div class="rows" data-total="${total}" data-unit="${esc(unit)}">${rows.join('')}</div>`;
+/* A list that does not show every item states the count (section 16). The count closes the caption line, so it takes no 34 pt row; fitRows updates it and hides it when every row shows. */
+const listCount = (shown, total, unit) => `<span class="cnt"${shown >= total ? ' hidden' : ''}> · <span data-row-count>${shown} of ${total} ${esc(unit)}</span></span>`;
+const widgetRows = (rows, total, unit) => `<div class="rows" data-total="${total}" data-unit="${esc(unit)}">${rows.join('')}</div>`;
 
 /* ===== the set ===== */
 const WIDGETS = {
@@ -537,23 +541,23 @@ const WIDGETS = {
     name: 'Cash flow', opens: 'Overview', desc: 'The Difference of the period. Medium adds Income and Expense with the weekly totals of recorded expense, which are not the Over time chart of the app. Large adds the week labels, the share strip, and its rows.',
     s: () => W('s', `${wh('Cash flow', pss())}${hero(D.diff, { sign: true, whole: true })}${sc('Sep', S.hidden ? 'Amounts hidden' : 'Difference')}${figs([['Income', fmt(D.income, { whole: true })], ['Expense', fmt(D.expense, { whole: true })]])}`, `Cash flow, ${SPACE}: difference ${exact(D.diff, { sign: true })} in September, income ${exact(D.income)}, expense ${exact(D.expense)}`, 'September'),
     m: () => W('m', `<div class="cols2"><div class="a">${wh('Cash flow', SPACE)}${hero(D.diff, { sign: true })}${wc(['Sep', 'Difference'])}${figs([['Income', fmt(D.income)], ['Expense', fmt(D.expense)]])}</div><div class="b">${overTime()}</div></div>`, `Cash flow, ${SPACE}: difference ${exact(D.diff, { sign: true })} in September, income ${exact(D.income)}, expense ${exact(D.expense)}; weekly totals of recorded expense, income in weeks one and three`, 'September'),
-    l: () => W('l', `${wh('Cash flow', SPACE)}${hero(D.diff, { sign: true })}${wc(['Sep · in progress', 'Difference'])}${figs([['Income', fmt(D.income)], ['Expense', fmt(D.expense)]])}<div class="chartbox">${overTime({ labels: true })}</div>${strip()}${widgetRows([...D.catsTop.map(catRow), otherRow()], D.catsTop.length + 1, 'category groups')}`, `Cash flow, ${SPACE}: difference ${exact(D.diff, { sign: true })} in September; the largest category is Housing, ${exact(752.5)}`, 'September'),
+    l: () => W('l', `${wh('Cash flow', SPACE)}${hero(D.diff, { sign: true })}${wc(['Sep · in progress', 'Difference'], listCount(D.catsTop.length + 1, D.catsTop.length + 1, 'category groups'))}${figs([['Income', fmt(D.income)], ['Expense', fmt(D.expense)]])}<div class="chartbox">${overTime({ labels: true })}</div>${strip()}${widgetRows([...D.catsTop.map(catRow), otherRow()], D.catsTop.length + 1, 'category groups')}`, `Cash flow, ${SPACE}: difference ${exact(D.diff, { sign: true })} in September; the largest category is Housing, ${exact(752.5)}`, 'September'),
   },
   budget: {
     name: 'Budget', opens: 'Planning', desc: 'Remaining of the main budget, the days left, the bar with the even-pace tick, and the pace status. Medium adds the pace chart. Large adds the envelopes with their status.',
     s: () => W('s', `${wh('Budget', pss())}${hero(D.budget.remaining, { whole: true })}${sc('Sep', `${S.hidden ? 'Amounts hidden · ' : 'Remaining · '}<b>${TODAY.daysLeft} days</b> left`)}${bar(D.budget.spent / D.budget.limit, { pace: D.budget.pace })}${status({ short: true })}`, `Budget, ${SPACE}: ${exact(D.budget.remaining)} remaining in September, 6 days left, ahead of even pace`, 'September'),
     m: () => W('m', `<div class="cols2"><div class="a">${wh('Budget', SPACE)}${hero(D.budget.remaining)}${wc(['Sep', `Remaining · <b>${TODAY.daysLeft} days</b> left`])}${status({ mid: true })}</div><div class="b fixed" style="width:132px">${pace(132, 118)}</div></div>`, `Budget, ${SPACE}: ${exact(D.budget.remaining)} remaining in September, 6 days left, ahead of even pace by ${exact(D.budget.ahead)}`, 'September'),
-    l: () => W('l', `${wh('Budget', SPACE)}${hero(D.budget.remaining)}${wc(['Sep · in progress', `Remaining · <b>${TODAY.daysLeft} days</b> left`])}<div class="chartbox">${pace(332, 96)}</div>${status()}${widgetRows(D.envelopes.map(envRow), D.envelopes.length, 'envelopes')}`, `Budget, ${SPACE}: ${exact(D.budget.remaining)} remaining in September, 6 days left, ahead of even pace by ${exact(D.budget.ahead)}; Eating out is over by ${exact(8.9)}`, 'September'),
+    l: () => W('l', `${wh('Budget', SPACE)}${hero(D.budget.remaining)}${wc(['Sep · in progress', `Remaining · <b>${TODAY.daysLeft} days</b> left`], listCount(D.envelopes.length, D.envelopes.length, 'envelopes'))}<div class="chartbox">${pace(332, 96)}</div>${status()}${widgetRows(D.envelopes.map(envRow), D.envelopes.length, 'envelopes')}`, `Budget, ${SPACE}: ${exact(D.budget.remaining)} remaining in September, 6 days left, ahead of even pace by ${exact(D.budget.ahead)}; Eating out is over by ${exact(8.9)}`, 'September'),
   },
   accounts: {
     name: 'Accounts', opens: 'Capital · Accounts', desc: 'The total of the selected accounts as of today. Small shows two accounts. Medium lists three of four with the total at the trailing edge. Large lists up to six.',
     s: () => W('s', `${wh('Accounts', pss())}${hero(D.accTotal, { whole: true })}${sc('Today', '4 accounts')}${figs([['Everyday', fmt(2180, { whole: true })], ['Savings', fmt(8695, { whole: true })]])}`, `Accounts, ${SPACE}: ${exact(D.accTotal)} in 4 accounts as of today`, 'as of today'),
-    m: () => W('m', `${wh('Accounts', `<b>${fmt(D.accTotal)}</b>`)}${wc(['Rates of 24 Sep', SPACE])}${widgetRows(D.accounts.slice(0, 3).map(accRow), D.accounts.length, 'accounts')}`, `Accounts, ${SPACE}: ${exact(D.accTotal)} in 4 accounts at the rates of 24 September; Everyday ${exact(2180)}, Savings ${exact(8695)}, Lari account ${exact(822.5)}`, 'rates of 24 September'),
+    m: () => W('m', `${wh('Accounts', `<b>${fmt(D.accTotal)}</b>`)}${wc(['Rates of 24 Sep', SPACE], listCount(3, D.accounts.length, 'accounts'))}${widgetRows(D.accounts.slice(0, 3).map(accRow), D.accounts.length, 'accounts')}`, `Accounts, ${SPACE}: ${exact(D.accTotal)} in 4 accounts at the rates of 24 September; Everyday ${exact(2180)}, Savings ${exact(8695)}, Lari account ${exact(822.5)}`, 'rates of 24 September'),
   },
   upcoming: {
     name: 'Upcoming', opens: 'Planning · Upcoming', desc: 'The next planned occurrences with the ring icon of a planned item (owner decision 2026-10-05). Medium shows three with the 14-day total. Large shows six.',
-    m: () => W('m', `${wh('Upcoming', `<b>${fmt(D.upTotal)}</b>`)}${wc(['Next 14 days', SPACE])}${widgetRows(D.upcoming.slice(0, 3).map(upRow), D.upcoming.length, 'items')}`, `Upcoming, ${SPACE}: ${exact(D.upTotal)} planned in the next 14 days; Weekly groceries Saturday 26 September ${exact(45)}, Music streaming Monday 28 September ${exact(9.99)}, Rent Thursday 1 October ${exact(702)}`, 'next 14 days'),
-    l: () => W('l', `${wh('Upcoming', SPACE)}${hero(D.upTotal)}${wc(['Next 14 days', 'Planned through 7 Oct'])}${widgetRows(D.upcoming.map(upRow), D.upcoming.length, 'items')}`, `Upcoming, ${SPACE}: ${exact(D.upTotal)} planned through 7 October, 6 items`, 'planned through 7 October'),
+    m: () => W('m', `${wh('Upcoming', `<b>${fmt(D.upTotal)}</b>`)}${wc(['Next 14 days', SPACE], listCount(3, D.upcoming.length, 'items'))}${widgetRows(D.upcoming.slice(0, 3).map(upRow), D.upcoming.length, 'items')}`, `Upcoming, ${SPACE}: ${exact(D.upTotal)} planned in the next 14 days; Weekly groceries Saturday 26 September ${exact(45)}, Music streaming Monday 28 September ${exact(9.99)}, Rent Thursday 1 October ${exact(702)}`, 'next 14 days'),
+    l: () => W('l', `${wh('Upcoming', SPACE)}${hero(D.upTotal)}${wc(['Next 14 days', 'Planned through 7 Oct'], listCount(D.upcoming.length, D.upcoming.length, 'items'))}${widgetRows(D.upcoming.map(upRow), D.upcoming.length, 'items')}`, `Upcoming, ${SPACE}: ${exact(D.upTotal)} planned through 7 October, 6 items`, 'planned through 7 October'),
   },
   networth: {
     name: 'Net worth', opens: 'Capital', desc: 'Net worth as of today with the change since the last month end. Medium adds the trend line with the tinted current period.',
@@ -628,7 +632,8 @@ function fitHeroes() {
   });
 }
 function fitRows() {
-  document.querySelectorAll('.w .rows').forEach((rows) => {
+  document.querySelectorAll('.w .rows').forEach((rows) => fit(rows, false));
+  function fit(rows, again) {
     const w = rows.closest('.w'), limit = w.getBoundingClientRect().bottom - parseFloat(getComputedStyle(w).paddingBottom);
     const items = [...rows.querySelectorAll('.row')];
     items.forEach((r) => { r.style.display = ''; });
@@ -641,11 +646,15 @@ function fitRows() {
     if (count) {
       const summary = `${shown} of ${rows.dataset.total} ${rows.dataset.unit}`;
       count.textContent = summary;
+      /* the count shows only while rows are left out; a count that appears can wrap the caption, so fit the rows once more */
+      const cnt = count.closest('.cnt'), wasHidden = cnt.getAttribute('hidden') !== null;
+      if (shown >= Number(rows.dataset.total)) cnt.setAttribute('hidden', ''); else cnt.removeAttribute('hidden');
+      if (wasHidden && shown < Number(rows.dataset.total) && !again) return fit(rows, true);
       const base = w.getAttribute('data-count-base-label') || w.getAttribute('aria-label');
       w.setAttribute('data-count-base-label', base);
       w.setAttribute('aria-label', `${base}; ${summary} shown`);
     }
-  });
+  }
 }
 
 /* ===== review shell ===== */

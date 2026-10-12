@@ -193,3 +193,15 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   Control Center glyph is white. The tokens are for parity. Text in the tint must
   use `var(--tint-text, var(--tint))`. Native: the dark variant of the tint color
   asset is used for tint text.
+- W2 Row counts at size L: the "N of M" count was a second caption line and took
+  the space of one 34 pt row. Upcoming medium showed 2 of 6 items, Accounts medium
+  2 of 4 accounts, and Cash flow large dropped Other. The count now closes the
+  caption line (`Next 14 days · Personal · 3 of 6 items`) and shows only while
+  rows are left out (DESIGN.md §16: a list that does not show every item states
+  the count). Large Cash flow uses 2 pt tighter gaps around the figures, chart,
+  and strip so that the three categories and Other fit. At size L, light and
+  dark: Upcoming medium 3 of 6, Accounts medium 3 of 4, Cash flow large 4 rows.
+  The accessible label keeps one count, such as "3 of 6 items shown", also when
+  every row shows. A count that appears at xxL can wrap the caption, so the fit
+  runs once more. Stale captions are longer: Accounts medium then shows 2 of 4
+  and states it.

@@ -40,5 +40,39 @@ return {tintText, offenders};"""
                 self.assertEqual(data['offenders'], [])
 
 
+class ListRowCountTests(unittest.TestCase):
+    """W2: DESIGN.md §16 row counts at size L; the "N of M" count shares the caption line instead of a row of its own."""
+
+    MEASURE = """return [...document.querySelectorAll('.w')].filter((w) => w.querySelector('.rows')).map((w) => {
+  const box = w.getBoundingClientRect(), limit = box.bottom - parseFloat(getComputedStyle(w).paddingBottom);
+  const rows = [...w.querySelectorAll('.row')].filter((r) => getComputedStyle(r).display !== 'none');
+  const count = w.querySelector('[data-row-count]');
+  const countBox = count && count.getBoundingClientRect();
+  return {name: w.getAttribute('aria-label').split(',')[0], size: w.className.match(/w-([sml])/)[1],
+    rows: rows.map((r) => r.querySelector('.t').textContent), inside: rows.every((r) => r.getBoundingClientRect().bottom <= limit + 0.5),
+    count: count ? count.textContent : null, countVisible: !!(countBox && countBox.height > 0), countInCaption: !!(count && count.closest('.wc') && !count.closest('.wc').hasAttribute('data-row-count')),
+    captions: w.querySelectorAll('.wc').length, label: w.getAttribute('aria-label')};
+});"""
+
+    def test_documented_rows_fit_at_size_l_in_both_appearances(self):
+        for mode in ('light', 'dark'):
+            with self.subTest(mode=mode):
+                lists = {(x['name'], x['size']): x for x in chrome_page('widgets.html', f'mode={mode}&pal=harbor&size=L', self.MEASURE)}
+                upcoming, accounts, cash = lists[('Upcoming', 'm')], lists[('Accounts', 'm')], lists[('Cash flow', 'l')]
+                self.assertEqual(upcoming['rows'], ['Weekly groceries', 'Music streaming', 'Rent'])
+                self.assertEqual(accounts['rows'], ['Everyday', 'Savings', 'Lari account'])
+                self.assertEqual(cash['rows'], ['Housing', 'Groceries', 'Eating out', 'Other'])
+                for item, count in ((upcoming, '3 of 6 items'), (accounts, '3 of 4 accounts')):
+                    self.assertEqual(item['count'], count)
+                    self.assertTrue(item['countVisible'], f'{count} is visible')
+                    self.assertTrue(item['countInCaption'], f'{count} shares the caption line')
+                    self.assertIn(f'{count} shown', item['label'])
+                    self.assertEqual(len(re.findall(r'\d+ of \d+ ', item['label'])), 1, 'one spoken count')
+                for item in lists.values():
+                    self.assertTrue(item['inside'], f"{item['name']} {item['size']}: rows inside the widget")
+                self.assertIn('4 of 4 category groups shown', cash['label'])
+                self.assertFalse(cash['countVisible'], 'a list that shows every item needs no count (§16)')
+
+
 if __name__ == '__main__':
     unittest.main()
