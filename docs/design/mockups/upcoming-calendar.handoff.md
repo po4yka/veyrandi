@@ -249,3 +249,11 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   dark) behind a 22 pt glyph in the identity color. A merchant record shows its
   logo on the category tile. A neutral record (Uncategorized) uses the label color
   on the fill. Before, the row showed a bare 22 pt glyph on no tile.
+- C4 Month grid (2026-10-12): the grid follows the root `.cal` and the root note
+  "Calendar tiles". Tiles are 56 pt (68 at xxL), the disc is 30 pt (34 at xxL)
+  in the item color through `--cc` (a merchant keeps its brand color), and the
+  weekday header uses `--label2`. In Planned, a day before today with no item is
+  a dimmed, disabled tile with the spoken state "past day". A tile is a toggle
+  button: the selected day has `aria-pressed="true"`, not `aria-selected`, which
+  a button does not support. Native: use a toggle trait (`.isSelected`) on the
+  day button.

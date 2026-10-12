@@ -89,5 +89,44 @@ return { tiles: [...new Set(rows.map((r) => r.querySelector('.g').className))], 
                 self.assertEqual(data['uncat']['color'], label)
 
 
+class MonthGridTests(unittest.TestCase):
+    """C4. Root `.cal` and the root notes "Calendar tiles": 56 pt tiles (68 at xxL), a 30 pt disc in the item color, the weekday header in --label2,
+    a planned day before today with no item is a dimmed inactive tile, and the selected tile is a toggle button with aria-pressed."""
+
+    MEASURE = """const tile = (d) => document.querySelector(`.cal .c[data-day="${d}"]`);
+const geo = () => ({ tile: tile(24).getBoundingClientRect().height, disc: tile(22).querySelector('.disc').getBoundingClientRect().width });
+const L = geo();
+const disc = getComputedStyle(tile(22).querySelector('.disc'));
+const out = { L, wd: getComputedStyle(document.querySelector('.cal .wd')).color,
+  discBg: disc.backgroundColor,
+  past: { cls: tile(3).className, disabled: tile(3).disabled, pressed: tile(3).getAttribute('aria-pressed'), label: tile(3).getAttribute('aria-label'), bg: getComputedStyle(tile(3)).backgroundColor },
+  pastWithItem: tile(2).className, future: tile(25).className,
+  selected: [...document.querySelectorAll('.cal .c[aria-pressed="true"]')].map((el) => el.dataset.day),
+  ariaSelected: document.querySelectorAll('.cal [aria-selected]').length };
+tile(28).click(); out.afterClick = [...document.querySelectorAll('.cal .c[aria-pressed="true"]')].map((el) => el.dataset.day);
+S.view = 'recorded'; render(); out.recordedPast = tile(4).className;
+S.size = 'xxL'; render(); out.xxL = geo();
+return out;"""
+
+    def test_month_grid_follows_the_root_tile_rule(self):
+        data = chrome_page(NAME, 'mode=light&pal=harbor&view=planned&day=24', self.MEASURE)
+        self.assertEqual(data['L'], {'tile': 56, 'disc': 30}, data)
+        self.assertEqual(data['xxL'], {'tile': 68, 'disc': 34}, data)
+        self.assertEqual(data['wd'], 'rgba(60, 60, 67, 0.6)')
+        self.assertIn('color:var(--label2)', re.search(r'\n\.cal \.wd\{([^}]*)\}', (MOCKUPS / NAME).read_text()).group(1), 'the root header token')
+        self.assertEqual(data['discBg'], 'rgb(229, 9, 20)', 'the Netflix disc keeps the brand color through --cc')
+        self.assertEqual(data['past']['cls'], 'c past')
+        self.assertTrue(data['past']['disabled'])
+        self.assertIsNone(data['past']['pressed'])
+        self.assertIn('past day', data['past']['label'])
+        self.assertEqual(data['past']['bg'], 'rgba(0, 0, 0, 0)')
+        self.assertNotIn('past', data['pastWithItem'])
+        self.assertNotIn('past', data['future'])
+        self.assertNotIn('past', data['recordedPast'], 'the past state belongs to the Planned view, as in root')
+        self.assertEqual(data['selected'], ['24'])
+        self.assertEqual(data['afterClick'], ['28'])
+        self.assertEqual(data['ariaSelected'], 0, 'a button has no aria-selected state')
+
+
 if __name__ == '__main__':
     unittest.main()

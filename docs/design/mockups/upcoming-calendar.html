@@ -310,20 +310,21 @@ svg.pace .lbl.delta{font-weight:600}
 /* the grid: weekday header, then 7 square tiles with 16 pt corners; a tile takes a light tint of its item color and holds one round glass disc (the merchant logo or the category glyph) with the day number small in the bottom-right corner */
 .cal{margin-top:16px;--tile:#E4E4E9;--tile-ink:rgba(60,60,67,.55);--disc-rim:rgba(255,255,255,.45)}
 .dark .cal{--tile:#2A2A2D;--tile-ink:rgba(235,235,245,.5)}
-.cal .wd{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font:500 11px/1 var(--font-content);color:var(--lead-ink2);text-transform:uppercase;letter-spacing:.04em;padding:0 0 8px}
-.cal .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.cal .c{height:64px;border-radius:16px;background:var(--tile);border:0;margin:0;padding:0;position:relative;display:flex;align-items:flex-start;justify-content:center;color:var(--lead-ink);font-family:var(--font-content);cursor:pointer;-webkit-font-smoothing:antialiased;transition:transform .15s}
+.cal .wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font:500 11px/1 var(--font-content);color:var(--label2);text-transform:uppercase;letter-spacing:.04em;padding:0 0 8px}
+.cal .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .c{height:56px;border-radius:16px;background:var(--tile);border:0;margin:0;padding:0;position:relative;display:flex;align-items:flex-start;justify-content:center;color:var(--label);font-family:var(--font-content);cursor:pointer;box-sizing:border-box;-webkit-font-smoothing:antialiased;transition:transform .15s}
 .cal .c:active{transform:scale(.96)}
 .cal .c.tint{background:color-mix(in srgb,var(--bc) 26%,var(--tile))}
-.cal .c.out{background:transparent;cursor:default}
+.cal .c.out,.cal .c.past{background:transparent;cursor:default}
 .cal .c .n{position:absolute;right:7px;bottom:5px;font:500 12px/1 var(--font-content);color:var(--tile-ink);font-variant-numeric:tabular-nums}
-.cal .c.out .n{color:var(--lead-ink3)}
+.cal .c.out .n,.cal .c.past .n{color:var(--label3)}
+.cal .c.past:disabled{color:var(--label3)}
 .cal .c.today .n{color:var(--on-tint);background:var(--tint);padding:3px 5px;right:4px;bottom:4px;border-radius:9px;font-weight:600}
-.cal .c[aria-selected=true]{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--lead-ink) 55%,transparent),inset 0 0 0 3px rgba(255,255,255,.35)}
+.cal .c[aria-pressed=true]{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--label) 55%,transparent),inset 0 0 0 3px rgba(255,255,255,.35)}
 /* the disc: a brand or category color with the white mark, a glass rim and a soft shadow */
-.cal .c .disc{width:32px;height:32px;border-radius:50%;margin-top:9px;background:var(--bc);color:#FFF;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 var(--disc-rim),inset 0 -1px 1px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.08),0 3px 8px rgba(0,0,0,.28)}
-.cal .c .disc .brand{width:18px;height:18px;display:block}
-.cal .c .disc .lc{width:17px;height:17px;stroke-width:2.2}
+.cal .c .disc{width:30px;height:30px;border-radius:50%;margin-top:7px;background:var(--cc);color:#FFF;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 var(--disc-rim),inset 0 -1px 1px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.08),0 3px 8px rgba(0,0,0,.28)}
+.cal .c .disc .brand{width:16px;height:16px;display:block}
+.cal .c .disc .lc{width:16px;height:16px;stroke-width:2.2;color:#FFF}
 .cal .c .cnt{position:absolute;left:7px;bottom:5px;font:600 10px/1 var(--font-content);color:var(--tile-ink);font-variant-numeric:tabular-nums}
 /* the bottom glass capsule: the sheet's one action */
 .addbar{position:absolute;left:0;right:0;bottom:36px;display:flex;justify-content:center;z-index:12;pointer-events:none}
@@ -339,11 +340,9 @@ svg.pace .lbl.delta{font-weight:600}
 
 /* larger text: taller tiles, larger discs and numbers */
 .app.xl .cal .wd{font-size:13px}
-.app.xl .cal .c{height:76px}
+.app.xl .cal .c{height:68px}
 .app.xl .cal .c .n{font-size:14px}
-.app.xl .cal .c .disc{width:36px;height:36px;margin-top:10px}
-.app.xl .cal .c .disc .brand{width:20px;height:20px}
-.app.xl .cal .c .disc .lc{width:19px;height:19px}
+.app.xl .cal .c .disc{width:34px;height:34px}
 .app.xl .cal .c .cnt{font-size:12px}
 .app.xl .lead .trow .sub{font-size:18px}
 .app.xl .lead .viewseg .seg button{font-size:18px}
@@ -630,7 +629,7 @@ const logo = (b, size) => `<svg class="brand" viewBox="0 0 24 24" width="${size}
 /* Tile color: the brand color of a merchant, else the category color; a neutral item takes the label color. */
 const tileColor = (x) => (x.b ? BRANDS[x.b][1] : neutral(x.c) ? 'var(--lead-ink2)' : `var(--c-${x.c})`);
 /* Grid disc: the merchant logo or the category glyph in white on the item color. */
-const disc = (x) => `<span class="disc">${x.b ? logo(x.b, 18) : lc((CAT[x.c] || CAT.uncat)[1], { size: 17 })}</span>`;
+const disc = (x) => `<span class="disc" style="--cc:${tileColor(x)}">${x.b ? logo(x.b, 18) : lc((CAT[x.c] || CAT.uncat)[1], { size: 17 })}</span>`;
 /* A row with o.sub is a button that opens the subscription detail; other rows stay links. */
 function row(o) {
   const amt = o.amt !== undefined ? `<div class="amt"><div class="a">${o.amt}</div></div>` : '';
@@ -763,8 +762,10 @@ function grid(items) {
     const marks = k ? `${disc(first)}${k > 1 ? `<span class="cnt">+${k - 1}</span>` : ''}` : '';
     const tint = k ? ` tint" style="--bc:${tileColor(first)}` : '';
     const what = k ? `, ${k} ${ring ? 'planned' : 'recorded'}, ${fmt(sum(c.items))}` : ring ? ', nothing planned' : ', nothing recorded';
+    /* a planned day before today with no item is a dimmed inactive tile (root "Calendar tiles") */
+    if (ring && !k && c.d < TODAY.d) return `<button type="button" class="c past" data-day="${c.d}" disabled aria-label="${esc(dayLong(c.d) + ', past day')}"><span class="n">${c.d}</span></button>`;
     const sel = c.d === S.day;
-    return `<button type="button" class="c${c.d === TODAY.d ? ' today' : ''}${tint}" data-day="${c.d}" aria-selected="${sel}" aria-label="${esc(dayLong(c.d) + (c.d === TODAY.d ? ', today' : '') + what)}">${marks}<span class="n">${c.d}</span></button>`;
+    return `<button type="button" class="c${c.d === TODAY.d ? ' today' : ''}${tint}" data-day="${c.d}" aria-pressed="${sel}" aria-label="${esc(dayLong(c.d) + (c.d === TODAY.d ? ', today' : '') + what)}">${marks}<span class="n">${c.d}</span></button>`;
   };
   return `<div class="cal" role="group" aria-label="${MONTH.name} ${MONTH.year}"><div class="wd" aria-hidden="true">${weekdays.map((w) => `<span>${w}</span>`).join('')}</div><div class="grid">${cells.map(cell).join('')}</div></div>`;
 }
@@ -1372,7 +1373,7 @@ function render() {
   sc.addEventListener('scroll', onScroll);
   const select = (d, scroll) => {
     S.day = d;
-    sc.querySelectorAll('.cal .c[data-day]').forEach((c) => c.setAttribute('aria-selected', String(+c.dataset.day === d)));
+    sc.querySelectorAll('.cal .c[data-day]:not(.past)').forEach((c) => c.setAttribute('aria-pressed', String(+c.dataset.day === d)));
     sc.querySelectorAll('.dg').forEach((g) => g.classList.toggle('sel', g.id === `day-${d}`));
     const g = document.getElementById(`day-${d}`) || [...sc.querySelectorAll('.dg')].find((x) => +x.id.slice(4) >= d);
     if (scroll && g) sc.scrollTo({ top: Math.max(0, g.offsetTop - 118), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -1505,10 +1506,10 @@ function renderNotes() {
   document.getElementById('notes').innerHTML = `
     <h2>The element</h2>
     <p><b>One sheet.</b> The lead sheet holds the title row with the period stepper, the Planned / Recorded control, the hero (the month total of the current view), one caption, two figures, and the grid; the page below is the day-grouped list. The block content rule holds: three figures, one chart, one list.</p>
-    <p><b>Grid.</b> The week-start preference controls weekday order and placement; Monday is the demo default and Sunday is an alternate review state. Financial dates and the selected day stay unchanged. The grid uses 7 square tiles with 16 pt corners. A tile with an item takes a light tint of the item color and holds one round glass disc: the merchant logo or the category glyph in white on the item color. The day number sits small in the bottom-right corner; a busy day adds a "+N" count at the bottom-left. Today shows the number in the tint pill. Days outside the month are muted and empty. The selected day has a glass keyline and scrolls the list to its group. The glass capsule at the bottom is the sheet's one action.</p>
+    <p><b>Grid.</b> The week-start preference controls weekday order and placement; Monday is the demo default and Sunday is an alternate review state. Financial dates and the selected day stay unchanged. The grid uses 7 square tiles with 16 pt corners. A tile with an item takes a light tint of the item color and holds one round glass disc: the merchant logo or the category glyph in white on the item color. The day number sits small in the bottom-right corner; a busy day adds a "+N" count at the bottom-left. Today shows the number in the tint pill. Days outside the month are muted and empty. A planned day before today with no item is a dimmed inactive tile. The selected day is a pressed toggle with a glass keyline and scrolls the list to its group. The glass capsule at the bottom is the sheet's one action.</p>
     <p><b>Marks.</b> A subscription with a known merchant shows the merchant logo on a disc in the brand color (owner decision 2026-10-07); every other item shows the category glyph on a disc in the category color, so cash, markets, and items without a merchant keep a mark. The ring of a planned occurrence (owner decision 2026-10-05) stays in the list rows, where planned and recorded items can meet.</p>
     <p><b>Totals.</b> The hero is the sum of the rows in the list; the group headers are the day sums. The initial Recorded total equals the Overview expense of September (€1,378.22); adding a demo record changes only this page. The repayment appears in Planned, not in Recorded expense.</p>
-    <p><b>Accessibility.</b> Each tile is one button with one label ("Tuesday 1 September, 3 planned, €761.90"). At the larger text size the tiles grow to 76 pt with larger discs and numbers.</p>
+    <p><b>Accessibility.</b> Each tile is one button with one label ("Tuesday 1 September, 3 planned, €761.90"). The tiles are 56 pt with a 30 pt disc, as in root; at the larger text size they grow to 68 pt with a 34 pt disc and larger numbers.</p>
     <h2>Add subscription</h2>
     <p><b>One sheet, a navigation stack.</b> The capsule opens the sheet at the large detent with the service picker: a search field, the popular services as discs, Custom, and the candidates that discovery found (at least three similar charges; a variable price shows its range). Nothing is created before Save. A service pushes the form; Back keeps the draft and only changes the service.</p>
     <p><b>Amount first.</b> The amount opens focused with the decimal pad; the pad closes on scroll or a tap outside the field, and the save bar stays above it. The currency is a control that defaults to the account currency. The service sits directly under the amount in caption style (owner decision 2026-10-05) and wraps; a custom service has a required name field there. The helper line carries the yearly cost, "Enter the amount" when empty, or the validation message. The figure steps down to the body size before it would wrap.</p>

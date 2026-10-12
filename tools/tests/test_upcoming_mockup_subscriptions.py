@@ -70,7 +70,7 @@ class UpcomingMockupSubscriptionTests(unittest.TestCase):
             // A day tap still selects the day and opens no sheet.
             q('[data-day="22"]').click();
             assert.equal(sheet(), null);
-            assert.equal(q('[data-day="22"]').getAttribute('aria-selected'), 'true');
+            assert.equal(q('[data-day="22"]').getAttribute('aria-pressed'), 'true');
             // Recorded: a subscription record with a merchant opens the same detail.
             app.run("S.view='recorded'; render();");
             q('#day-9 [data-sub="youtube"]').click();

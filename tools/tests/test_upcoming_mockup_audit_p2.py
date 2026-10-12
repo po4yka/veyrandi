@@ -223,7 +223,7 @@ class UpcomingMockupAuditP2Tests(unittest.TestCase):
             assert.deepEqual(headings(), ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']);
             assert.equal(dayOneOffset(),2);
             assert.equal(app.document.querySelector('[data-day="24"]').getAttribute('aria-label'),selected);
-            assert.equal(app.document.querySelector('[data-day="24"]').getAttribute('aria-selected'),'true');
+            assert.equal(app.document.querySelector('[data-day="24"]').getAttribute('aria-pressed'),'true');
             assert.equal(app.run('JSON.stringify(VIEWS)'),dates);
             const saved=app.location.hash;
             assert.equal(new URLSearchParams(saved.slice(1)).get('weekStart'),'sunday');
@@ -231,7 +231,7 @@ class UpcomingMockupAuditP2Tests(unittest.TestCase):
             assert.equal(dayOneOffset(),1);
             app.location.hash=saved; app.run('readHash(); render();');
             assert.equal(dayOneOffset(),2);
-            assert.equal(app.document.querySelector('[data-day="24"]').getAttribute('aria-selected'),'true');
+            assert.equal(app.document.querySelector('[data-day="24"]').getAttribute('aria-pressed'),'true');
             app.location.hash='#weekStart=unsupported'; app.run('readHash(); render();');
             assert.equal(dayOneOffset(),2);
         """)
