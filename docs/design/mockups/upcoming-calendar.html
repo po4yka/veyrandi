@@ -966,6 +966,30 @@ function reviewBody() {
     + sec('Paid from', `<div class="grp">${accts.map(([a, v]) => `<div class="cell"><span class="k">${esc(a)}<small>${v.n} subscriptions</small></span><span class="v">${fmtc(v.c)} a month</span></div>`).join('')}</div><p class="foot2">If a card or an account changes, these subscriptions need the new details.</p>`);
 }
 
+/* Recorded monthly subscription-category spending in this companion fixture, not derived from current terms.
+   October–December 2025 are unavailable. September comes from accepted records through today, so it is partial. */
+const RV_HISTORY = { '2026-01': '52.88', '2026-02': '62.87', '2026-03': '75.86', '2026-04': '75.86', '2026-05': '75.86', '2026-06': '82.85', '2026-07': '82.85', '2026-08': '82.85' };
+function rvComparison(months) {
+  const past = months.map((mo) => {
+    const y = mo.y - 1, m = mo.m, ym = isoOf(y, m, 1).slice(0, 7), current = y === MONTH.year && m === MONTH.m;
+    const c100 = current ? RECORDED.filter((r) => r.accepted && r.space === 'personal' && r.cur === 'EUR' && r.kind === 'expense' && r.c === 'subs' && r.d <= TODAY.d).reduce((t, r) => t + cents(r.v), 0)
+      : RV_HISTORY[ym] == null ? null : cents(RV_HISTORY[ym]);
+    return { y, m, c100, partial: current && TODAY.d < MONTH.days };
+  });
+  const total = (xs) => xs.reduce((t, x) => t + (x.c100 ?? 0), 0), known = total(past), planned = total(months);
+  const missing = past.filter((x) => x.c100 === null).length, partial = past.some((x) => x.partial), incomplete = missing > 0 || partial;
+  const range = (xs) => `${MON[xs[0].m]} ${xs[0].y} to ${MON[xs.at(-1).m]} ${xs.at(-1).y}`;
+  const nextText = `${range(months)} · Planned: ${fmtc(planned)}`, pastText = `${range(past)} · Recorded subtotal: ${fmtc(known)}`;
+  const coverage = [missing ? `${missing} ${missing === 1 ? 'month unavailable' : 'months unavailable'}` : '', partial ? `${MONTH.name} is in progress; records through ${TODAY.d} ${MONTH.short}` : ''].filter(Boolean).join(' · ');
+  const summary = incomplete ? `Incomplete · ${coverage}` : `${fmtc(Math.abs(planned - known))} ${planned >= known ? 'more' : 'less'} than the last 12 months${known ? `, ${Math.round((Math.abs(planned - known) * 100) / known)}%` : ''}`;
+  const cumulative = (xs) => { let n = 0; return xs.map((x) => x.c100 === null ? null : (n += x.c100)); }, P = cumulative(past), N = cumulative(months);
+  const W = 320, H = 140, x0 = 4, x1 = W - 4, y1 = H - 18, top = Math.max(1, known, planned) * 1.08, X = (i) => x0 + (i / 11) * (x1 - x0), Y = (v) => y1 - (v / top) * (y1 - 10);
+  const line = (xs) => xs.map((v, i) => v === null ? '' : `${i && xs[i - 1] !== null ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
+  const label = `${nextText}; ${pastText}; ${summary}`;
+  return `<p class="sv-diff">${esc(summary)}</p><svg class="sv-cmp" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><line class="sv-base" x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}"/><path class="sv-past" d="${line(P)}"/><path class="sv-next" d="${line(N)}"/><circle class="sv-end" cx="${X(11).toFixed(1)}" cy="${Y(planned).toFixed(1)}" r="3.5"/><text class="sv-t" x="${x0}" y="${H - 3}">Month 1</text><text class="sv-t" x="${x1}" y="${H - 3}" text-anchor="end">Month 12</text></svg>`
+    + `<p class="sv-legend"><span><i class="next" aria-hidden="true"></i>${esc(nextText)}</span><span><i class="past" aria-hidden="true"></i>${esc(pastText)}</span></p><p class="foot2 sv-key">Solid: available recorded subtotal, with gaps for unavailable months. Dashed: planned. Missing history is not zero.</p>`;
+}
+
 function costsBody() {
   const months = fcMonths(), subs = fcSubs(), year = months.reduce((t, x) => t + x.c100, 0), avg = Math.round(year / 12), big = Math.max(...months.flatMap((mo) => mo.charges.map((c) => c.c100)));
   const sec = (title, body, right = '') => `<section class="rv-sec" aria-label="${esc(title)}"><div class="sh2 rv-h"><span>${esc(title)}</span>${right ? `<span>${right}</span>` : ''}</div>${body}</section>`;
@@ -989,12 +1013,8 @@ function costsBody() {
   const H = 120, max = Math.max(...months.map((mo) => mo.c100)) * 1.1, W = 100 / 12;
   const cols = months.map((mo, i) => { let y = H; const parts = types.map(([k]) => [k, mo.charges.filter((c) => kindOf(c) === k).reduce((t, c) => t + c.c100, 0)]).filter(([, v]) => v).map(([k, v]) => { const hh = (v / max) * H; y -= hh; return `<rect class="sv-seg" x="${f(i * W + W * 0.18)}" y="${f(y + 0.6)}" width="${f(W * 0.64)}" height="${f(Math.max(0.5, hh - 1.2))}" style="opacity:${rank[k]}"/>`; }).join(''); return `${parts}<rect fill="url(#rv-hatch)" x="${f(i * W + W * 0.18)}" y="${f(y)}" width="${f(W * 0.64)}" height="${f(H - y)}"/>`; }).join('');
   const legend = `<div class="grp">${types.map(([k, v]) => `<div class="cell"><span class="sv-sw" style="opacity:${rank[k]}" aria-hidden="true"></span><span class="k">${RV_TYPES[k]}</span><span class="v">${fmtc(v)} · ${Math.round((v * 100) / year)}%</span></div>`).join('')}</div>`;
-  /* 4. January to September 2027 planned against January to September 2026 paid (SUBS: start month and charge count) */
-  const past = Array.from({ length: 9 }, (_, m) => renewals().reduce((t, x) => { const s = SUBS[x.id], start = MONL.indexOf(s.since); return t + (m >= start && m < start + s.charges ? x.c100 : 0); }, 0));
-  const next = months.slice(3).map((mo) => mo.c100), cum = (xs) => xs.reduce((o, v) => [...o, (o[o.length - 1] || 0) + v], []), P = cum(past), N = cum(next);
-  const CW = 320, CH = 140, x0 = 4, x1 = CW - 4, y0 = 10, y1 = CH - 18, top = Math.max(P[8], N[8]) * 1.08, CX = (i) => x0 + (i / 8) * (x1 - x0), CY = (v) => y1 - (v / top) * (y1 - y0), line = (xs) => xs.map((v, i) => `${i ? 'L' : 'M'}${CX(i).toFixed(1)} ${CY(v).toFixed(1)}`).join(''), diff = N[8] - P[8];
-  const cmp = `<p class="sv-diff">${fmtc(Math.abs(diff))} ${diff >= 0 ? 'more' : 'less'} than January to September 2026, ${Math.round((Math.abs(diff) * 100) / P[8])}%</p><svg class="sv-cmp" viewBox="0 0 ${CW} ${CH}" role="img" aria-label="${esc(`January to September 2026 paid ${fmtc(P[8])}; January to September 2027 planned ${fmtc(N[8])}`)}"><line class="sv-base" x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}"/><path class="sv-past" d="${line(P)}"/><path class="sv-next" d="${line(N)}"/><circle class="sv-end" cx="${CX(8).toFixed(1)}" cy="${CY(N[8]).toFixed(1)}" r="3.5"/><text class="sv-t" x="${x0}" y="${CH - 3}">Jan</text><text class="sv-t" x="${x1}" y="${CH - 3}" text-anchor="end">Sep</text></svg>`
-    + `<p class="sv-legend"><span><i class="next" aria-hidden="true"></i>2027, planned: ${fmtc(N[8])}</span><span><i class="past" aria-hidden="true"></i>2026, paid: ${fmtc(P[8])}</span></p><p class="foot2 sv-key">Solid: recorded. Dashed: planned.</p>`;
+  /* 4. Full future and historical twelve-month windows; unavailable history stays incomplete. */
+  const cmp = rvComparison(months);
   /* 5. share of September spending */
   const spent = cents(sum(RECORDED)), share = Math.round((avg * 100) / spent);
   /* 6. a month or 12 months for the rows */
@@ -1008,7 +1028,7 @@ function costsBody() {
     + sec('Renewal calendar', card(`<div class="sv-cal" role="list" aria-label="Renewal calendar">${tiles}</div><p class="foot2 sv-key">A dot is a charge; a large dot is a charge above €20. A bold month costs more than the average month.</p>`))
     + sec('Charge stream', card(`<div class="sv-stream" role="list" aria-label="Charges of each subscription over the next 12 months">${stream}</div><div class="sv-axis" aria-hidden="true"><span></span><div>${axis}</div></div><p class="foot2 sv-key">A bar runs from the first to the last planned charge; a dot is a charge; a triangle is a price change.</p>`))
     + sec('By type', card(`<svg class="sv-stack" viewBox="0 0 100 ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(`Planned cost by month and type. ${types.map(([k, v]) => `${RV_TYPES[k]} ${fmtc(v)}`).join(', ')}`)}">${cols}</svg><div class="sv-ml" aria-hidden="true">${months.map((mo) => `<span>${MON[mo.m][0]}</span>`).join('')}</div>`) + legend)
-    + sec('Compared with this year', card(cmp))
+    + sec('Compared with the last 12 months', card(cmp))
     + sec('Share of the month', `<div class="grp"><div class="cell"><span class="k">Of September spending<small>${fmtc(avg)} of ${fmtc(spent)}</small></span><span class="v">${share}%</span></div></div><p class="foot2">The planned average month of subscriptions against the recorded expense of September.</p>`)
     + sec('By subscription', per + rows)
     + sec('What if', what);

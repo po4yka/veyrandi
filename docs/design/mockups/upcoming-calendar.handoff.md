@@ -163,7 +163,7 @@ Sources: the owner request to implement the calendar mockup, following the root 
 - Entry: two rows under the radial plan in the cost card: `Subscription review · 5 to review` and `Cost views`. Each opens a sheet (`data-rv-open`); Close or Escape returns focus to the row. The review panel has a `Subscription review` control (Closed, Review, Cost views).
 - Fixture: Netflix announces 13.99 from 22 Nov 2026 (`RISES`), and Antivirus renews on 3 Nov instead of 3 Dec, so both fall inside the 60-day window. `priceOn` prices each monthly charge by its month. Each subscription stores `kind` and `used` (the last confirmed use). The plan is now €1,059.19 (994.20 + 39.99 + 14.00 + 11 x 1.00); November is the largest month, €123.84. September (the cards, the strip, the rows) does not change.
 - Review sheet: €206.69 for 15 charges in the next 60 days; Needs a decision (Antivirus renewal, decide by 2 Nov; Netflix price rise of 8%, decide by 21 Nov); Checked against records (all six September slots up to today have possible matching records; this does not confirm payment); Still using these? (Netflix and Duolingo have no answer); Could save after `Not really`; Overlaps (YouTube Premium and Netflix are both video); Charges in the next 60 days; Paid from (Everyday, 9 subscriptions, €87.35 a month at current prices).
-- Cost views sheet: the renewal calendar, the charge stream (a tint triangle at the Netflix price change), months by type in ink strengths with the rows as legend, January to September 2027 planned (€768.65) against January to September 2026 paid (€664.74, from the start month and charge count of each subscription, equal to Paid this year), the share of September spending (€88.27 of €1,378.22, 6%), a month or 12-month switch for the rows, and a what-if with switches that writes nothing.
+- Cost views sheet: the renewal calendar, the charge stream (a tint triangle at the Netflix price change), months by type in ink strengths with the rows as legend, October 2026 to September 2027 planned (€1,059.19) against the incomplete October 2025 to September 2026 recorded subtotal (€664.74; three months unavailable and September in progress), the share of September spending (€88.27 of €1,378.22, 6%), a month or 12-month switch for the rows, and a what-if with switches that writes nothing.
 - The detail sheet shows the stored Type.
 - Simulated: the usage answers, the what-if, and the switch are session state and reset on reload.
 - Checked: `python3 -m unittest discover -s tools/tests -p 'test_upcoming*.py'` (the new `test_upcoming_mockup_tracking.py`, 7 tests, and the cost card test with the new plan numbers). Browser (DOM checks, hidden pane) at L and xxL in both sheets: no horizontal overflow and no console errors; dark appearance resolves the cards to #2C2C2E and the ink to the dark ink. Unrun: screenshots, VoiceOver order, and Russian (this artifact is English only).
@@ -182,3 +182,24 @@ says Paid or Charged from a match. The footer makes the unconfirmed state explic
 The six cross-artifact F04 regressions first failed and now pass; the calendar
 suites pass all 23 tests. Fixtures remain separate from the root ledger. Native
 actual-link review, VoiceOver speech and durable saves remain unrun.
+
+## Twelve-month comparison repair (2026-10-12)
+
+The cost comparison follows the subscription forecast contract. Both horizons
+contain twelve consecutive months: October 2026 through September 2027 planned,
+and October 2025 through September 2026 recorded. Historical monthly expense
+snapshots are separate from current subscription terms. September reads accepted
+subscription expenses through 24 September. October to December 2025 have no
+fixture history and remain unavailable, not zero.
+
+The visible legend and chart label state both date ranges, the €1,059.19 plan,
+the €664.74 recorded subtotal, missing coverage, and the partial current month.
+The chart leaves gaps for unavailable months. It shows no difference or percentage
+while history is incomplete. The new three-test regression first failed and now
+passes, including changed current terms, new records, and unavailable versus zero
+history. All 26 calendar tests pass. Browser geometry at L and xxL in light and
+dark confirms the comparison has no horizontal overflow or script errors. The
+separate F10 caption spacing defect remains for its own repair.
+
+These are synthetic historical snapshots. Native query coverage, screen-reader
+speech, and device chart rendering remain unrun.

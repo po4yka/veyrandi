@@ -88,8 +88,9 @@ class UpcomingMockupTrackingTests(unittest.TestCase):
             assert.equal(qa('.sv-chg').length, 1, 'the Netflix price change');
             const types = sec('By type');
             assert.ok(types.includes('Video€322.76 · 30%') && types.includes('Other€14.00 · 1%'), types);
-            const cmp = sec('Compared with this year');
-            assert.ok(cmp.includes('€103.91 more than January to September 2026, 16%') && cmp.includes('2026, paid: €664.74') && cmp.includes('2027, planned: €768.65'), cmp);
+            const cmp = sec('Compared with the last 12 months');
+            assert.ok(cmp.includes('Incomplete') && cmp.includes('Oct 2025 to Sep 2026 · Recorded subtotal: €664.74') && cmp.includes('Oct 2026 to Sep 2027 · Planned: €1,059.19'), cmp);
+            assert.ok(cmp.includes('3 months unavailable') && !cmp.includes('%'), cmp);
             assert.ok(sec('Share of the month').includes('€88.27 of €1,378.226%'));
         """)
 
