@@ -17,6 +17,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `swiftui-expert-skill` | State, composition, navigation, layout, rendering, performance | [AvdLee/SwiftUI-Agent-Skill 5.2.1](https://github.com/AvdLee/SwiftUI-Agent-Skill/tree/9897311e3e42cc77e87603226e74bea711092fbd/skills/swiftui-expert-skill), MIT |
 | `swift-concurrency` | Swift 6 isolation, tasks, actors, Sendable, cancellation | [AvdLee/Swift-Concurrency-Agent-Skill](https://github.com/AvdLee/Swift-Concurrency-Agent-Skill/tree/d5770817d2622e1585b1f7eaebc791a9cb0959c8/skills/swift-concurrency), MIT |
 | `swift-testing-expert` | Swift Testing, async tests, isolation, parameterized tests | [AvdLee/Swift-Testing-Agent-Skill 1.2.0](https://github.com/AvdLee/Swift-Testing-Agent-Skill/tree/798e9b1a2bcac164d4f0c781908199e754f0bab6/swift-testing-expert), MIT |
+| `swiftui-pro` | SwiftUI code review: deprecated API, data flow, navigation, accessibility, localization, performance | [twostraws/SwiftUI-Agent-Skill 2.0.0](https://github.com/twostraws/SwiftUI-Agent-Skill/tree/f9800713b24580bc444931949aad4519128605e8/swiftui-pro), MIT |
 | `ios-app-icons` | Identity discovery, icon concepts and comparison, 24 material profiles, flat illustrations, safe export, and Icon Composer 27 | Waterlemon Icon Skills 1.0.30 archive, adapted for this project; the archive states no license (`NOASSERTION`) |
 | `ios-build-test` | Local check, XcodeGen, unsigned builds, dedicated Simulator tests | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-accessibility` | Dynamic Type, VoiceOver, focus, contrast, motion, adaptive layout | Project-authored, PolyForm-Noncommercial-1.0.0 |
@@ -28,10 +29,19 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `ios-html-mockup` | Design Veyrandi screens as HTML wireframes, mockups, or prototypes in the iOS 27 design language | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-mockup-implementation` | Implement a screen in SwiftUI from its HTML mockup and handoff, with a recorded deviation list | Project-authored, PolyForm-Noncommercial-1.0.0 |
 
-The three Swift specialist folders were installed with the `skill-installer` GitHub
-helper at full commit revisions. Each folder includes the upstream `LICENSE`
-with its copyright notice. The local Apple skills were written for this project;
-they use the repository's [PolyForm Noncommercial 1.0.0 license](../LICENSE).
+The three AvdLee Swift specialist folders were installed with the `skill-installer`
+GitHub helper at full commit revisions. Each upstream folder includes the upstream
+`LICENSE` with its copyright notice. The local Apple skills were written for this
+project; they use the repository's [PolyForm Noncommercial 1.0.0 license](../LICENSE).
+
+`swiftui-pro` is the upstream `swiftui-pro` folder at the pinned revision. The
+upstream license is at the repository root, so the folder has a copy of it. Upstream,
+`skills/swiftui-pro/references` is a symbolic link to `../../references` for the
+Claude plugin layout. The verifier rejects symbolic links in a skill, so the folder
+keeps an identical copy of those references. Use `swiftui-pro` to review SwiftUI
+code against its checklist, and use `swiftui-expert-skill` to write or restructure
+SwiftUI code. The skill states that iOS 27 is the default deployment target. For
+Veyrandi, the deployment target is iOS 26.0, so gate iOS 27 APIs as described below.
 
 Veyrandi supports Dynamic Type from the start. Data-layer and cloud
 skills can be selected after a concrete persistence and synchronization contract
