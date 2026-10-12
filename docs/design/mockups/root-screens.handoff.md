@@ -2027,3 +2027,7 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   its artwork stays inside the card. Lead lists (the Analytics category values) are
   at most 720 pt wide, so the amount stays near its name. Sidebar rows are 44 pt
   (visual-system.md), not 48.
+- R14 Net worth chart labels: at RU xxL, "+2 076 €" overlapped the value label
+  "12 тыс. €" and "6 тыс. €" overlapped the date "24 сент.". The value gutter now
+  fits its widest label, the axis dates stay inside the plot, and the current delta
+  label ends before the gutter.

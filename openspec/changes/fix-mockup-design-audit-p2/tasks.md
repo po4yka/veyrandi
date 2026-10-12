@@ -24,7 +24,7 @@ evidence file, review the atomic diff, and commit it on main.
 - [x] R11 Entry form: no errors before input, the app date format, unavailable methods look unavailable.
 - [x] R12 Ask AI: no review text in the app layer, styled headings, one Cancel control, one clear next action.
 - [x] R13 iPad: no empty columns, readable chart aspect, cover art inside the cover, bounded row width, 44 pt sidebar rows.
-- [ ] R14 Net worth chart labels do not overlap at RU xxL.
+- [x] R14 Net worth chart labels do not overlap at RU xxL.
 - [ ] R15 App lock tile stays neutral while Off.
 - [ ] R16 Upcoming week grid: weekday case from the locale and tint selection.
 

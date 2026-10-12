@@ -4014,16 +4014,18 @@ function compactMoney(v) {
 }
 /* Net worth history in the Swift Charts idiom: hairline gridlines with trailing compact value labels, a neutral line for the earlier periods meeting a tinted segment for the current period (DESIGN.md §5 trend rule), haloed marks, a date-proportional x axis. An incomplete current snapshot draws no mark and no segment. Hidden mode keeps fixed tracks and dates only. */
 function netWorthChart(o = {}) {
-  const xl = S.size === 'xxL', big = typeof ipdRegular === 'function' && ipdRegular(), W = big ? Math.min(ipdChartW(400), 720) : ipdChartW(400) /* LANE:ipad: a readable aspect on iPad, at most 720 pt wide */, H = big ? (xl ? 230 : 200) : xl ? 170 : 140, top = 14, base = H - 24, fs = xl ? 15 : 12, gutter = xl ? 60 : 46;
-  const px0 = 6, px1 = W - gutter, est = (t) => t.length * fs * 0.58;
+  const xl = S.size === 'xxL', big = typeof ipdRegular === 'function' && ipdRegular(), W = big ? Math.min(ipdChartW(400), 720) : ipdChartW(400) /* LANE:ipad: a readable aspect on iPad, at most 720 pt wide */, H = big ? (xl ? 230 : 200) : xl ? 170 : 140, top = 14, base = H - 24, fs = xl ? 15 : 12, est = (t) => t.length * fs * 0.58;
   const series = o.hidden ? { points: capitalSnapshots(), ticks: [0, 0.5, 1] } : capitalSeries();
+  /* the value gutter fits its widest label (Russian "12 тыс. €" at xxL is wider than the fixed gutter) */
+  const gutter = Math.max(xl ? 60 : 46, o.hidden ? 0 : Math.ceil(Math.max(...series.ticks.map((v) => est(compactMoney(v))))) + 8);
+  const px0 = 6, px1 = W - gutter;
   const pts = series.points, n = pts.length;
   const monthDays = new Date(Date.UTC(2026, Number(TODAY_ISO.slice(5, 7)), 0)).getUTCDate();
   const t0 = dayOf(pts[0].date), t1 = dayOf(TODAY_ISO.slice(0, 8) + String(monthDays));
   const X = (iso) => px0 + ((dayOf(iso) - t0) / (t1 - t0)) * (px1 - px0);
   const Y = o.hidden ? (f) => base - f * (base - top) : (v) => base - ((v - series.lo) / (series.hi - series.lo)) * (base - top);
   /* axis labels sit under their dates; when neighbours would touch, every other label from the current one back is dropped */
-  const labels = pts.map((x) => { const w = est(fixtureDate(x.label)), cx = X(x.date); const anchor = cx - w / 2 < 0 ? 'start' : cx + w / 2 > W ? 'end' : 'middle'; const left = anchor === 'start' ? cx : anchor === 'end' ? cx - w : cx - w / 2; return { x, cx, w, anchor, left, right: left + w }; });
+  const labels = pts.map((x) => { const w = est(fixtureDate(x.label)), cx = X(x.date); const anchor = cx - w / 2 < 0 ? 'start' : cx + w / 2 > px1 ? 'end' : 'middle'; /* the axis dates stay in the plot; the right gutter holds the value labels */ const left = anchor === 'start' ? cx : anchor === 'end' ? cx - w : cx - w / 2; return { x, cx, w, anchor, left, right: left + w }; });
   const every = labels.some((l, i) => i && l.left < labels[i - 1].right + 6) ? 2 : 1;
   const axis = labels.map((l, i) => (n - 1 - i) % every ? '' : `<text x="${l.cx.toFixed(1)}" y="${H - 3}" text-anchor="${l.anchor}" class="lbl${l.x.current ? ' cur' : ''}">${esc(fixtureDate(l.x.label))}</text>`).join('');
   const grid = series.ticks.map((v) => {
@@ -4050,7 +4052,7 @@ function netWorthChart(o = {}) {
   const deltas = valid.map((x, i) => {
     if (!i) return null;
     const d = r2(x.value - valid[i - 1].value), text = `${d < 0 ? '−' : '+'}${compactDelta(Math.abs(d))}`, w = est(text), cx = X(x.date);
-    const anchor = x.current || cx + w / 2 > px1 ? 'end' : 'middle', ax = x.current ? cx + 6 : cx;
+    const anchor = x.current || cx + w / 2 > px1 ? 'end' : 'middle', ax = x.current ? Math.min(cx + 6, px1 - 2) : cx; /* the current delta ends before the value gutter */
     const left = anchor === 'end' ? ax - w : ax - w / 2;
     return { x, text, w, cx: ax, anchor, left, right: left + w, y: Y(x.value) + (x.current ? -9 : fs + 3), neg: d < 0 };
   }).filter(Boolean);

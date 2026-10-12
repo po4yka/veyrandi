@@ -419,5 +419,22 @@ return {cols: app.getAttribute('data-cols'), link: document.querySelector('.ipd-
         self.assertLessEqual(analytics['rows'], 720, analytics)
 
 
+
+class NetWorthChartLabelTests(unittest.TestCase):
+    """R14: no two text labels of the net worth chart overlap, also in Russian at xxL."""
+
+    MEASURE = """const t = [...document.querySelectorAll('.lead svg.line text')].filter((x) => x.textContent.trim()).map((x) => { const r = x.getBoundingClientRect(); return {s: x.textContent, l: r.left, r: r.right, t: r.top, b: r.bottom}; });
+const hits = []; for (let i = 0; i < t.length; i++) for (let j = i + 1; j < t.length; j++) { const a = t[i], b = t[j];
+  if (a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1) hits.push(a.s + ' × ' + b.s); }
+return {n: t.length, hits};"""
+
+    def test_labels_do_not_overlap(self):
+        for fragment in ('screen=capital&lang=ru&size=xxL', 'screen=capital&lang=en&size=xxL', 'screen=capital&lang=ru&size=L', 'screen=capital&lang=ru&size=xxL&profile=compact'):
+            with self.subTest(fragment=fragment):
+                data = chrome_cases([(fragment, '', self.MEASURE)])[0]
+                self.assertGreater(data['n'], 5)
+                self.assertEqual(data['hits'], [], data)
+
+
 if __name__ == '__main__':
     unittest.main()
