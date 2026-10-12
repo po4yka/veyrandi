@@ -1997,3 +1997,8 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   shows the hidden note only. Correction of R4: pages on the grouped surface
   (record, places, subscription pages) give their sections the cell color through
   `--grp-bg`, because the grouped color made them invisible there.
+- R10b Record on a planned payment: the form opened from Record (the row button,
+  the occurrence sheet, or a plan draft) now starts with "Settles the planned
+  payment: <name>, due <date>." (RU "Закрывает плановый платёж: …, срок …."). It
+  used to look like a plain Expense form. The record still links to the occurrence
+  through `planId` and `planDate`.

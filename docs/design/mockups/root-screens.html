@@ -8990,7 +8990,7 @@ function recFormBody() {
   const choose = ST.entry !== 'chooser' && !d.edit && !d.planEdit /* LANE:occurrences */ && d.reviewIndex == null ? `<button type="button" class="rec-link" id="rec-choose" data-action="rec-choose">${esc(tr('Choose method'))}</button>` : '';
   const tplNote = REC.tplNote && !d.edit ? recBanner(tr('Template saved'), REC.tplNote, [], 'info.circle') : '';
   const gone = d.acctGone && !d.edit ? recBanner(msg('recAcctGone', { name: d.acctGone }), tr('Choose another account.'), [{ label: tr('Choose account'), action: 'entry-account', id: 'rec-gone-pick' }]) : '';
-  return `${choose}${tplNote}${gone}${d.refundFixed ? '' : seg}${recAiFrom(d)}${type.build(d)}${recDockMarkup(d)}`;
+  return `${choose}${tplNote}${gone}${d.refundFixed ? '' : seg}${recAiFrom(d)}${recPlanLinkMarkup(d)}${type.build(d)}${recDockMarkup(d)}`; /* a record of a planned payment says what it settles (every form type) */
 }
 REC_TYPES.Expense = { id: 'Expense', label: 'Expense', build: recBuildSimple, validate: recValidate, save: recSave };
 REC_TYPES.Income = { id: 'Income', label: 'Income', build: recBuildSimple, validate: recValidate, save: recSave };
@@ -9692,6 +9692,10 @@ function recPlanSaved(res, d) {
   const summary = res.posted ? msg('recPlanPosted') : msg('recPlannedFor', { date: recordDate(p.date) });
   return { ids: res.ids, kind: 'Planned payment', account: d.account, date: p.date, context: undefined, cur: d.cur, curChosen: true, mode: 'full', lines, summary, keep: { ptype: d.ptype, toAccount: d.toAccount, toCur: d.toCur } };
 }
+function recPlanLinkMarkup(d) { /* Record on a planned payment: the form says which occurrence this record settles */
+  const p = d.planId && (typeof occPlan === 'function' ? occPlan(d.planId) : REC.planned.find((x) => x.id === d.planId)); if (!p) return ''; /* the occurrences lane resolves seeded and saved plans */
+  return `<p class="rec-ctx rec-plan-ctx">${sf('calendar.badge.clock')} ${esc(msg('recSettles', { name: p.name || p.n, date: recDay(d.planDate) }))}</p>`;
+}
 function recPlanLine(planId, planDate) { /* a payment that does not cover its plan says what is still planned */
   if (!planId) return ''; const p = REC.planned.find((x) => x.id === planId); if (!p) return '';
   const left = p.eur - recPlanPaid(p, planDate); return left > 0 ? (hiddenAmounts ? tr('Part of the plan is still planned.') : msg('recStillPlanned', { amount: recFmt(left, 'EUR') })) : '';
@@ -9974,6 +9978,7 @@ Object.assign(MESSAGES, {
   recNoRateX: ['No rate for {cur} on {date}. Enter a rate or type the received amount.', 'Нет курса {cur} на {date}. Введите курс или полученную сумму.'],
   recPlannedFor: ['Planned for {date}. Not paid.', 'Запланировано на {date}. Не оплачено.'],
   recPlanPosted: ['Posted today. You can undo it.', 'Проведено сегодня. Операцию можно отменить.'],
+  recSettles: ['Settles the planned payment: {name}, due {date}.', 'Закрывает плановый платёж: {name}, срок {date}.'],
   recStillPlanned: ['{amount} still planned.', 'Ещё запланировано: {amount}.'],
   recRepeatEvery: ['Every {count}', 'Раз в {count}'],
   recMonthlyOn: ['Monthly on day {day}', 'Каждый месяц, {day}-го числа'],

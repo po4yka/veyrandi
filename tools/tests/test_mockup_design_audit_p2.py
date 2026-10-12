@@ -303,5 +303,23 @@ console.log(JSON.stringify({page: run('UI.page'), text: q('#scroll').textContent
         self.assertNotRegex(data['text'], r'€\d')
 
 
+
+class RecordPlannedPaymentTests(unittest.TestCase):
+    """R10b: Record on a planned payment opens a form that says which planned payment it settles."""
+
+    def test_the_form_names_the_planned_payment_and_its_due_date(self):
+        for lang, word in (('en', 'Settles'), ('ru', 'Закрывает')):
+            with self.subTest(lang=lang):
+                data = browser("""
+run("S.screen = 'planning'; render()");
+const btn = q('[data-action^="rec-plan-pay:"]'); btn.click();
+console.log(JSON.stringify({ctx: qa('[role="dialog"] .rec-plan-ctx').map((x) => x.textContent), plan: run('UI.entry && UI.entry.planId')}));
+""", lang=lang)
+                self.assertTrue(data['plan'], data)
+                self.assertEqual(len(data['ctx']), 1, data)
+                self.assertIn(word, data['ctx'][0])
+                self.assertIn('Weekly groceries', data['ctx'][0])  # the typed plan name
+
+
 if __name__ == '__main__':
     unittest.main()
