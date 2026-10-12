@@ -7,8 +7,8 @@
 
 ## 2. Eligible plan funding
 
-- [ ] 2.1 Add a regression at the artifact boundary and observe the audited failure.
-- [ ] 2.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
+- [x] 2.1 Add a regression at the artifact boundary and observe the audited failure.
+- [x] 2.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
 
 ## 3. Refundable deposit exposure
 
@@ -17,13 +17,13 @@
 
 ## 4. Subscription candidate matching in both artifacts
 
-- [ ] 4.1 Add a regression at the artifact boundary and observe the audited failure.
-- [ ] 4.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
+- [x] 4.1 Add a regression at the artifact boundary and observe the audited failure.
+- [x] 4.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
 
 ## 5. Cumulative refund review
 
-- [ ] 5.1 Add a regression at the artifact boundary and observe the audited failure.
-- [ ] 5.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
+- [x] 5.1 Add a regression at the artifact boundary and observe the audited failure.
+- [x] 5.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
 
 ## 6. Immutable AI answer and evidence
 
@@ -37,8 +37,8 @@
 
 ## 8. Twelve-month subscription comparison
 
-- [ ] 8.1 Add a regression at the artifact boundary and observe the audited failure.
-- [ ] 8.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
+- [x] 8.1 Add a regression at the artifact boundary and observe the audited failure.
+- [x] 8.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
 
 ## 9. Adaptive Overview tiles
 
@@ -47,8 +47,8 @@
 
 ## 10. Calendar caption spacing
 
-- [ ] 10.1 Add a regression at the artifact boundary and observe the audited failure.
-- [ ] 10.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
+- [x] 10.1 Add a regression at the artifact boundary and observe the audited failure.
+- [x] 10.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
 
 ## 11. Per-destination navigation state
 

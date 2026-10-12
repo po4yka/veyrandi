@@ -16577,7 +16577,7 @@ const plnAssigned = (p) => FUND.alloc.filter((a) => a.plan === p.id).reduce((n, 
 /* ----- the figures of one plan and of a space (3.3), all in EUR minor units ----- */
 function plnFigures(p) {
   const est = plnEstimate(p), target = est.target === null ? null : recToEur(est.target, est.cur), paid = plnPaid(p);
-  const unpaid = target === null ? 0 : Math.max(0, target - paid), reserved = Math.min(Math.max(0, plnAssigned(p) - paid), unpaid);
+  const unpaid = target === null ? 0 : Math.max(0, target - paid), backing = pevBacking(p), reserved = Math.min(Math.max(0, plnAssigned(p) - paid), unpaid, backing === null ? Infinity : backing);
   const exposure = p.stages.filter((s) => s.refundable && s.kind === 'deposit').reduce((n, s) => n + plnStagePaid(p, s), 0);
   return { est, target, paid, unpaid, reserved, shortage: Math.max(0, unpaid - reserved), exposure, norate: est.target !== null && target === null ? est.cur : '', unresolved: est.unresolved };
 }
@@ -17247,6 +17247,21 @@ function pevCashLeft(planId, key = plnKey()) { /* the goal balances are part of 
   return eligible === null ? null : Math.max(0, eligible - pevSources(key).reduce((n, s) => n + pevHeldOthers(s.id, planId, key), 0));
 }
 const pevAvailable = (source, planId, key = plnKey()) => pevCashLeft(planId, key) === null ? null : Math.min(pevCashLeft(planId, key), Math.max(0, pevSources(key).find((s) => s.id === source).balance - pevHeldOthers(source, planId, key)));
+function pevBacking(plan) { /* accepted allocation order decides coverage if current cash falls; stored assignments stay intact */
+  let cash = pevEligible(plan.key); if (cash === null) return null;
+  const goals = new Map(pevGoals(plan.key).map((g) => [g.id, g.balance])), paid = new Map();
+  let covered = 0;
+  for (const a of FUND.alloc) {
+    const p = plnFind(a.plan); if (!p || p.key !== plan.key || ['cancelled', 'draft'].includes(p.status)) continue;
+    if (!paid.has(p.id)) paid.set(p.id, plnPaid(p));
+    const used = Math.min(a.minor, paid.get(p.id)); paid.set(p.id, paid.get(p.id) - used);
+    const held = a.minor - used, source = a.source === 'pool' ? cash : goals.get(a.source) || 0;
+    const backed = Math.min(held, cash, source); cash -= backed;
+    if (a.source !== 'pool') goals.set(a.source, source - backed);
+    if (p.id === plan.id) covered += backed;
+  }
+  return covered;
+}
 const pevAvailableText = (minor) => minor === null ? tr('Incomplete') : pevMoney(minor, 'EUR');
 function pevFundCalc(o) { /* the pure rule of F-204: a request above the money that is available is cut, and what is left over is the shortage */
   const paid = o.paid || 0, available = Math.max(0, o.eligible - o.held), assigned = Math.min(o.request, available);
@@ -17628,7 +17643,7 @@ function pevFundCheck(d) {
 }
 function pevFundResult(d) { /* {assigned, reserved, unpaid, shortage, funded, over, unresolved} for the typed values */
   const p = plnFind(d.id), f = plnFigures(p), total = Object.values(pevFundValues(d)).reduce((n, v) => n + v, 0);
-  const reserved = Math.min(Math.max(0, total - f.paid), f.unpaid);
+  const backing = pevCashLeft(p.id, d.key), reserved = Math.min(Math.max(0, total - f.paid), f.unpaid, backing === null ? Infinity : backing);
   return { incomplete: pevEligible(d.key) === null, reserved, unpaid: f.unpaid, shortage: Math.max(0, f.unpaid - reserved), funded: f.unpaid === 0 || reserved >= f.unpaid, over: Math.max(0, total - f.paid - f.unpaid), unresolved: f.unresolved };
 }
 function pevFundResultHtml(d) {
