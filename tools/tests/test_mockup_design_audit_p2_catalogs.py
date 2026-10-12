@@ -1,5 +1,6 @@
 """Regressions for the P2 card-catalog findings (K1–K4) of the 2026-10-12 mockup design audit."""
 import pathlib
+import re
 import unittest
 
 from test_mockup_design_audit_p1 import chrome_page
@@ -83,6 +84,67 @@ return {
                 flat = page(name, DEFAULT + '&sticker=flat', self.MEASURE)['notAccepted']
                 self.assertGreater(sticker, 0)
                 self.assertEqual(flat, sticker)
+
+
+class SystemSurfacePrivacyTests(unittest.TestCase):
+    """DESIGN.md §12 and §16, widgets.handoff.md (2026-10-12): a Live Activity and a notification are generic by default.
+    Names and amounts need the Settings permission; hidden mode is generic. A board that shows them says Permitted.
+    DESIGN.md §4 (2026-10-06): a hidden sentence shows no chip."""
+
+    MEASURE = TAGS + """
+const out = {};
+for (const b of document.querySelectorAll('#g-live section.board, #g-notification section.board')) {
+  const app = b.querySelector('.app');
+  const aria = [...app.querySelectorAll('[aria-label]')].map((x) => x.getAttribute('aria-label')).join(' | ');
+  out[b.dataset.case] = { shown: app.innerText + ' | ' + aria, tags: tags(b) };
+}
+const hk = document.querySelector('[data-case="hk-count-hidden"]');
+out.cur = Object.fromEntries(['la-lock', 'la-permitted', 'la-expanded'].map((id) => [id, getComputedStyle(document.querySelector(`[data-case="${id}"] .hero .cur`)).color]));
+out['hk-count-hidden'] = { chips: hk.querySelectorAll('.app p.sent .chip').length, sentence: hk.querySelector('.app p.sent').textContent };
+return out;"""
+    NAMES = re.compile(r'Lisbon|Лиссабон|Anna|Анна|Main card|Основная карта|Groceries|Продукты|Rent|аренды')
+    AMOUNT = re.compile("[€₾$][\\u00a0\\u202f ]?\\d|\\d[\\d.,\\u00a0\\u202f]*[\\u00a0\\u202f ]?[€₾$]")
+
+    def boards(self, lang):
+        return page('card-use-cases.html', f'mode=light&pal=harbor&lang={lang}', self.MEASURE)
+
+    def test_live_activity_defaults_to_the_generic_projection(self):
+        for lang, title in (('en', 'Trip'), ('ru', 'Поездка')):
+            data = self.boards(lang)
+            for case in ('la-lock', 'la-minimal', 'la-compact', 'la-hidden', 'la-ru'):
+                with self.subTest(lang=lang, case=case):
+                    shown = data[case]['shown']
+                    self.assertIn('Поездка' if case == 'la-ru' else title, shown)
+                    self.assertIsNone(self.NAMES.search(shown), shown)
+                    self.assertIsNone(self.AMOUNT.search(shown), shown)
+                    self.assertNotIn('Permitted', data[case]['tags'])
+            self.assertIn('Amounts are hidden' if lang == 'en' else 'Суммы скрыты', data['la-hidden']['shown'])
+
+    def test_every_system_board_with_a_name_or_an_amount_says_permitted(self):
+        for lang in ('en', 'ru'):
+            data = self.boards(lang)
+            permitted = 0
+            for case, board in data.items():
+                if not case.startswith(('la-', 'nt-')) or case == 'nt-inbox':
+                    continue
+                with self.subTest(lang=lang, case=case):
+                    reveals = bool(self.NAMES.search(board['shown']) or self.AMOUNT.search(board['shown']))
+                    self.assertEqual('Permitted' in board['tags'], reveals, board)
+                    permitted += reveals
+            self.assertGreaterEqual(permitted, 8)
+            self.assertIn('la-permitted', data)
+            self.assertNotIn('Permitted', data['nt-default']['tags'])
+
+    def test_live_activity_currency_uses_the_dark_caption_token_on_the_dark_material(self):
+        cur = self.boards('en')['cur']
+        self.assertEqual(cur, {k: 'rgba(235, 235, 245, 0.6)' for k in ('la-lock', 'la-permitted', 'la-expanded')})
+
+    def test_hidden_count_sentence_shows_no_chip(self):
+        for lang, date in (('en', '1 Oct'), ('ru', '1 окт')):
+            with self.subTest(lang=lang):
+                board = self.boards(lang)['hk-count-hidden']
+                self.assertEqual(board['chips'], 0)
+                self.assertIn(date, board['sentence'])
 
 
 if __name__ == '__main__':
