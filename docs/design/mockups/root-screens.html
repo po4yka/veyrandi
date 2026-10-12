@@ -16736,7 +16736,7 @@ function plnPageBody() {
   const cap = capLine([{ b: 'Estimated' }, countText(sum.count, 'plan', 'plans', 'план', 'плана', 'планов'), sum.partial ? 'Partial' : '']);
   const figs = hid ? '' : `<div role="group" aria-label="${esc(tr('Plans summary'))}"><div class="figs">${fig('Paid', m(sum.paid / 100))}${fig('Assigned', m(sum.assigned / 100))}</div><div class="figs">${fig('Still to pay', m(sum.unpaid / 100), 'Cash need')}${sum.exposure > 0 ? fig('Exposure', m(sum.exposure / 100), 'Refundable deposits paid') : ''}</div></div>`;
   const sentence = hid ? msg('plnSummaryHidden', { count: countText(sum.count, 'plan', 'plans', 'план', 'плана', 'планов') })
-    : !sum.unpaid ? msg('plnSummaryPaid') : !sum.shortage ? msg('plnSummaryAssigned') : msg('plnSummary', { short: vs(fmt(sum.shortage / 100)) }); /* the figures above carry the rest, so the sentence says only what they do not */
+    : !sum.unpaid ? msg('plnSummaryPaid') : !sum.shortage ? msg('plnSummaryAssigned') : sum.shortage === sum.unpaid ? msg('plnSummaryNone') : msg('plnSummary', { short: vs(fmt(sum.shortage / 100)) }); /* when nothing is assigned the shortage equals Still to pay, so the sentence does not repeat that figure */ /* the figures above carry the rest, so the sentence says only what they do not */
   const lead = `<div class="lead">${trow(tr('Plans'))}${hid ? plHiddenHero() : hero(sum.estimated / 100)}${cap}${hid ? `<p class="cap">${esc(tr('Amounts are hidden'))}</p>` : ''}${figs}<p class="sent">${sentence}</p>${hid ? '' : plnNotes(sum)}${plnViews()}</div>`;
   const rows = plnSorted(vis.filter(plnInView));
   let body;
@@ -17181,6 +17181,7 @@ P1_PANEL_ROWS.push({
 /* ----- copy ----- */
 Object.assign(MESSAGES, {
   plnSummary: ['{short} of the amount still to pay has no money assigned.', '{short} из оставшейся суммы без назначенных денег.'],
+  plnSummaryNone: ['No money is assigned to the amount still to pay.', 'На оставшуюся сумму деньги не назначены.'],
   plnSummaryPaid: ['Everything planned is paid.', 'Всё запланированное оплачено.'],
   plnSummaryAssigned: ['Money is assigned for everything still to pay.', 'Деньги назначены на всё, что осталось оплатить.'],
   plnExposureNote: ['Exposure is the outstanding refundable deposit. Returns and retained amounts reduce exposure; only retained amounts are spending.', 'Залог: невозвращённый остаток депозита. Возврат и удержание уменьшают залог; только удержание становится расходом.'],

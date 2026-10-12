@@ -2787,7 +2787,7 @@ console.log(JSON.stringify({page: run('UI.page'), hero: q('.lead .hero')?.getAtt
 """)
         self.assertEqual(data['page'], 'plans')
         self.assertEqual(data['hero'], '€2,500.00')
-        for text in ('Plans', 'Estimated', '2 plans', 'Paid', '€30.00', 'Assigned', '€0.00', 'Still to pay', '€2,470.00', '€2,470.00 of the amount still to pay has no money assigned.', 'All', 'Purchases', 'Expenses'):
+        for text in ('Plans', 'Estimated', '2 plans', 'Paid', '€30.00', 'Assigned', '€0.00', 'Still to pay', '€2,470.00', 'No money is assigned to the amount still to pay.', 'All', 'Purchases', 'Expenses'):
             self.assertIn(text, data['text'], text)
         self.assertIn('Planning', data['toolbar'])
 
@@ -8176,7 +8176,7 @@ console.log(JSON.stringify({sentence, labels, text: screenText()}));
 """)
         self.assertEqual(data['labels'], ['Paid', 'Assigned', 'Still to pay'])
         self.assertNotIn('You plan', data['sentence'])
-        self.assertIn('has no money assigned', data['sentence'])
+        self.assertIn('No money is assigned', data['sentence'])  # with nothing assigned the sentence does not repeat Still to pay
         self.assertNotIn('Assigned €0.00 of', data['text'])
 
     def test_exposure_is_shown_and_explained_only_when_a_deposit_is_paid(self):

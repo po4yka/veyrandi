@@ -184,5 +184,21 @@ console.log(JSON.stringify({planning, analytics, detail, recent, filter}));
         self.assertGreater(data['filter']['rows'], 2)
 
 
+
+class LeadFigureRepetitionTests(unittest.TestCase):
+    """R6: DESIGN.md §4 Block content: a block shows its result once. (The Planning hero, Status unit, and chart readout are accepted elements: PL-1 and §5.)"""
+
+    def test_plans_sentence_does_not_repeat_still_to_pay_when_nothing_is_assigned(self):
+        data = browser("""
+run("S.screen = 'planning'; render()"); run("ACTION_HANDLERS['pln-open']()");
+const lead = q('#scroll .lead'), sum = run('plnSummary(plnKey())');
+console.log(JSON.stringify({sentence: lead.querySelector('.sent').textContent, unpaid: sum.unpaid, shortage: sum.shortage, still: run('fmt(plnSummary(plnKey()).unpaid / 100)')}));
+""")
+        if data['shortage'] == data['unpaid']:
+            self.assertNotIn(data['still'], data['sentence'], data)
+        else:
+            self.assertTrue(data['sentence'])
+
+
 if __name__ == '__main__':
     unittest.main()

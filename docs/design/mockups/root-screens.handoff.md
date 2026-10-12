@@ -1966,3 +1966,11 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   rows draw the category tile instead of a bare glyph, and the Category filter list
   shows each category's tile. (The neutral Analytics tile was the `.lead .tile`
   leak fixed in R1.)
+- R6 Lead repetition: with nothing assigned, the Plans sentence repeated Still to
+  pay ("€2,470.00 of the amount still to pay has no money assigned"). It now reads
+  "No money is assigned to the amount still to pay." when the shortage equals Still
+  to pay. Not changed: the Planning hero, the Status unit, and the chart readout
+  each show the overspend, but they are accepted elements (PL-1: the Status unit
+  carries the status word and symbol; DESIGN.md §5: the pace readout), and the
+  Overview chart readout (daily average, dates, Spent and Income) is the owner
+  decision of 2026-10-11.

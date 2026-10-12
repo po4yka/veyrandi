@@ -16,7 +16,7 @@ evidence file, review the atomic diff, and commit it on main.
 - [x] R3 Segmented controls keep a 32 pt track with a 44 pt hit area and one selected style.
 - [x] R4 List sections use radius 26 at margin 20 with 52 pt rows.
 - [x] R5 Category rows use the identity tile everywhere; stickers stay on chips and covers.
-- [ ] R6 Lead blocks show each figure once, in the DESIGN.md §4 order.
+- [x] R6 Lead blocks show each figure once (Plans; the Planning and Overview elements are accepted, see evidence).
 - [ ] R7 Status labels in charts use a symbol in the status color and label-color text.
 - [ ] R8 Tab bar labels keep their size at larger text.
 - [ ] R9 Line breaks keep words, dates, and separator dots intact in EN and RU.
@@ -48,10 +48,10 @@ evidence file, review the atomic diff, and commit it on main.
 
 ## 5. Card catalogs
 
-- [ ] K1 Current decision state after 2026-10-08 in both catalogs.
-- [ ] K2 Live Activity and notification privacy labels; no chip in a hidden sentence.
-- [ ] K3 No claim of story pages that the catalog does not show.
-- [ ] K4 Review keys `chips` and `lead` as in root.
+- [x] K1 Current decision state after 2026-10-08 in both catalogs.
+- [x] K2 Live Activity and notification privacy labels; no chip in a hidden sentence.
+- [x] K3 No claim of story pages that the catalog does not show.
+- [x] K4 Review keys `chips` and `lead` as in root.
 
 ## 6. Integrated validation
 
