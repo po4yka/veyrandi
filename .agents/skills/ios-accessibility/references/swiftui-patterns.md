@@ -1,0 +1,143 @@
+# SwiftUI accessibility patterns
+
+Use these patterns for the checks in the [validation matrix](../SKILL.md#validation-matrix).
+Each snippet typechecks for an iOS 26.0 Simulator target with the Xcode 27.0 SDK. Native
+controls already do most of this; use a pattern only for a custom view.
+
+## Hit region
+
+A small glyph keeps a 44 × 44 pt hit region. Put the frame and the content shape inside the
+button label, so that the whole region is the button.
+
+```swift
+Button(action: clear) {
+    Image(systemName: "xmark.circle.fill")
+        .imageScale(.small)
+        .frame(minWidth: 44, minHeight: 44)
+        .contentShape(.rect)
+}
+.accessibilityLabel(Text("Remove filter"))
+```
+
+Do not enlarge the region with padding outside the button: the padding is not tappable. When
+two regions would overlap, move the controls apart; do not shrink a region below the rule.
+
+## Rows and actions
+
+A list row is one VoiceOver element. Its label reads the title, then the amount. Each swipe
+action and each context menu command is also a named accessibility action, so VoiceOver,
+Voice Control, and Full Keyboard Access reach it.
+
+```swift
+HStack {
+    Text(payee)
+    Spacer()
+    Text(shown).monospacedDigit()
+}
+.accessibilityElement(children: .combine)
+.accessibilityValue(Text(spoken))
+.accessibilityAction(named: Text("Edit"), edit)
+.accessibilityAction(named: Text("Delete"), delete)
+.swipeActions {
+    Button("Delete", role: .destructive, action: delete)
+}
+```
+
+## Amounts
+
+The shown amount and the spoken amount are different texts. The spoken text names the currency
+in full and states the sign. Use the formatter of the app for the shown text; DESIGN.md owns
+its rules (sign, separators, hero figures).
+
+```swift
+Text(amount, format: .currency(code: currency))
+    .accessibilityLabel(Text(amount, format: .currency(code: currency).presentation(.fullName)))
+```
+
+When amounts are hidden, the spoken text is hidden too: speak "Amount hidden", never the value
+([ios-privacy](../../ios-privacy/SKILL.md)). Listen to a negative amount with VoiceOver; a
+screenshot or a test of the label string does not prove what VoiceOver speaks.
+
+## Custom controls
+
+Give a custom control the behavior of the native control that it replaces.
+
+```swift
+HStack {
+    Button("Previous") { index -= 1 }
+    Text(title)
+    Button("Next") { index += 1 }
+}
+.accessibilityRepresentation {
+    Stepper(title, value: $index)
+}
+```
+
+For a single value that a swipe up or down changes, use `accessibilityAdjustableAction` with
+`accessibilityLabel` and `accessibilityValue` on one element.
+
+## Charts
+
+A chart has a short label and a route to the full values (matrix row "Exact values"). Swift
+Charts marks are accessible by default. A chart that summarizes the data needs a descriptor, so
+that VoiceOver users can explore the series and play it as an audio graph.
+
+```swift
+Chart(days, id: \.day) { day in
+    BarMark(x: .value("Day", day.day), y: .value("Expense", day.total))
+}
+.accessibilityChartDescriptor(SpendingDescriptor(days: days))
+
+struct SpendingDescriptor: AXChartDescriptorRepresentable {
+    let days: [(day: Int, total: Double)]
+    func makeChartDescriptor() -> AXChartDescriptor {
+        let x = AXNumericDataAxisDescriptor(title: "Day", range: 1...31, gridlinePositions: []) { "Day \(Int($0))" }
+        let y = AXNumericDataAxisDescriptor(title: "Expense", range: 0...(days.map(\.total).max() ?? 0),
+                                            gridlinePositions: []) { "\($0)" }
+        let series = AXDataSeriesDescriptor(name: "Expense", isContinuous: false,
+                                            dataPoints: days.map { AXDataPoint(x: Double($0.day), y: $0.total) })
+        return AXChartDescriptor(title: "Daily expense", summary: nil, xAxis: x, yAxis: y,
+                                 additionalAxes: [], series: [series])
+    }
+}
+```
+
+The descriptor uses `Double` for audio and navigation only. The exact values stay in the
+domain types and in the shown text.
+
+## Navigation in long content
+
+Mark section titles with `.accessibilityAddTraits(.isHeader)`, so the headings rotor moves
+between blocks. Add a custom rotor for a filter that a person needs often, for example overdue
+items in an agenda.
+
+```swift
+.accessibilityRotor("Overdue") {
+    ForEach(items.filter(\.overdue), id: \.id) { item in
+        AccessibilityRotorEntry(item.title, id: item.id)
+    }
+}
+```
+
+## Focus, larger text, and input
+
+- Move VoiceOver focus with `@AccessibilityFocusState` and `.accessibilityFocused(_:)` after a
+  change that removes the focused element. Return focus to the control that opened a sheet; the
+  shell does this with `ShellSheetFocusReturn` and `SheetFocusReturnModifier`.
+- At an accessibility text size, change a row from horizontal to vertical with `AnyLayout`
+  and `dynamicTypeSize.isAccessibilitySize`. Do not truncate an amount.
+- Add `.accessibilityInputLabels` when the visible label is long or has a synonym that a person
+  says to Voice Control.
+
+## Automated audit
+
+`UITests/ShellAccessibilityTests.swift` runs `performAccessibilityAudit` on each root, sheet, and
+menu at the default and the largest text size, and on the sheets and menus in Russian at the
+largest text size. It enforces element
+detection, hit region, element description, and trait. It does not enforce contrast, Dynamic
+Type, and clipped text, because on the shell those report only text that the system draws; the
+file states the reason.
+
+When a change adds a screen, sheet, or menu, add its states to that audit with the same
+enforced types. To leave out an audit type for a new surface, state the reason in a comment, as
+the shell does. The audit does not speak: VoiceOver order and speech still need a person.

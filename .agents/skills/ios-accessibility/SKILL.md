@@ -28,6 +28,11 @@ materials change. A small spacing or copy edit needs no complete assistive audit
 | Motion | The `DESIGN.md` Reduce Motion equivalent; final data and required actions remain available without decorative movement |
 | iPad input | Touch, keyboard, and pointer reach the same required actions; visible focus, standard editing commands, accessible alternatives to drag and hover, and usable keyboard insets |
 
+For a custom view, use the [SwiftUI patterns](references/swiftui-patterns.md): hit
+regions, rows with actions, spoken amounts, custom controls, chart descriptors, rotors,
+focus, and larger-text layouts. A new screen, sheet, or menu adds its states to the
+automated audit in `UITests/ShellAccessibilityTests.swift`; the patterns file states how.
+
 For a future Mac feature, extend only that feature's input and layout checks.
 Keep the current platform scope from the authorized task.
 

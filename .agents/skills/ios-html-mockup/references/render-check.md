@@ -1,0 +1,69 @@
+# Render check and source map
+
+The mockup tests in `tools/tests/` run the artifact scripts without layout. They cannot show
+geometry. Taste review checks A2, A9, and A10, overflow, and clipping need a rendered page.
+This reference states how to get that evidence and how to read a large mockup.
+
+## Read a large mockup
+
+`docs/design/mockups/root-screens.html` has more than 19,000 lines. Some lines hold embedded
+fonts or symbol outlines of up to 96,000 characters. Do not print the file or those lines.
+
+```sh
+python3 .agents/skills/ios-html-mockup/scripts/mockup-map.py docs/design/mockups/root-screens.html
+python3 .agents/skills/ios-html-mockup/scripts/mockup-map.py <mockup.html> --find sub-costs
+```
+
+The map lists the banner regions with line ranges, the `PAGES` registrations, the
+`ACTION_HANDLERS` registrations (single assignments and the keys of top-level
+`Object.assign(ACTION_HANDLERS, { ... })` blocks), and the long lines. `--functions` adds the
+top-level functions. `--find NAME` lists each line that defines or names a page, action,
+function, `data-action` value, or string, and elides long lines. Then read a bounded range, for example with `sed -n`.
+The map is generated each time; it is not stored, so it is always current.
+
+## Render the states
+
+A render needs a browser and the owner's permission for browser automation. If neither is
+available, report the layout checks as "pending render", as the taste review states.
+
+1. Open the artifact from its `file:` URL. Select the state with the address keys from
+   `docs/design/README.md`, and add `frame=1` to hide the review layer. For example:
+   `root-screens.html#screen=planning&mode=dark&size=xxL&lang=ru&frame=1`.
+2. Use the states in scope: each changed screen, the normal and one larger text size, both
+   appearances when colors change, RU when copy changes, and iPad when its layout changes.
+   Pushed pages and sheets have no address key. Open them through their controls.
+3. In each state, run the audit script in the page. With an automation tool that evaluates a
+   function, pass the file contents and call the function:
+
+   ```js
+   () => { /* contents of scripts/render-audit.js */; return veyrandiRenderAudit(); }
+   ```
+
+   The default root is the app layer `.app`. Pass `{ root: '<selector>' }` for an artifact
+   with another root.
+4. Save a screenshot of each state in ignored local output, for example `.local-output/`.
+   Inspect it: the script does not judge composition (A2, A9), color, or glass.
+
+## Read the audit
+
+The result has the review scale, the number of visible targets and scrims, and the findings.
+Sizes are in points (1 CSS px = 1 pt in the mockups). A scrim is a dim or backdrop target that
+covers at least 90 % of the frame. It is not a target: the audit measures the controls inside
+it and finds no overlap with it.
+
+| Finding | Meaning | Action |
+| --- | --- | --- |
+| `small-target` | A hit region under 44 × 44 pt | A10 finding, unless the handoff states a reason. The rule is in [ios-accessibility](../../ios-accessibility/SKILL.md). |
+| `overlap` | Two hit regions overlap | A10 finding. |
+| `page-overflow` | The app layer scrolls sideways | A finding at the smallest layout in scope. |
+| `h-scroll` | A scroller has wider content than its frame | A finding when the page scroller scrolls sideways. A carousel can be intended: check DESIGN.md. |
+| `clipped` | Content is cut off by `overflow: hidden` or `clip` | Inspect the screenshot. A clipped amount or label is a finding; a decorative clip is not. |
+| `truncated` | Text ends with an ellipsis | DESIGN.md decides if the element can truncate. An amount never truncates. |
+
+The script measures the element box and an absolutely positioned `::before` or `::after` box
+with explicit offsets, the pattern that enlarges a small glyph. It does not see other ways to
+enlarge a hit region. It checks visible targets in the current state only. Its findings are
+evidence for the review, not a verdict.
+
+Record each render finding in the taste review report as a render finding, with the address
+and the screenshot path. Name each state that you did not render.

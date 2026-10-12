@@ -1,0 +1,40 @@
+# Component crosswalk
+
+This table connects mockup elements to the native views that already implement them. Before
+you build a view, look for its mockup element here and reuse or extend the native view. Find
+the mockup code with the source map in
+[render check](../../ios-html-mockup/references/render-check.md#read-a-large-mockup); a
+region name below is a banner title in that map.
+
+When a change adds a reusable native view for a mockup element, add a row in the same change.
+`tools/tests/test_component_crosswalk.py` checks that each named symbol is declared in its file.
+
+| Mockup element (root-screens.html) | Native symbol | File | Notes |
+| --- | --- | --- | --- |
+| Five-tab bar, region "tab bar" (`.tabbar`) and the iPad sidebar | `AppShell` | `Sources/VeyrandiUI/Shell/AppShell.swift` | One `TabView` with `.sidebarAdaptable`; system Liquid Glass. Do not rebuild the CSS bar. |
+| Navigation stack of a root and its pushed pages (`PAGES`) | `DestinationStack` | `Sources/VeyrandiUI/Shell/DestinationStack.swift` | A pushed page is a route in the shell state, not a CSS page. |
+| Large title and space subtitle (`.spacebtn`, `data-action="space"`) | `RootChrome` | `Sources/VeyrandiUI/Chrome/RootChrome.swift` | Applies the title, the subtitle, and the root toolbar. |
+| Space menu under the title | `SpaceMenu` | `Sources/VeyrandiUI/Chrome/SpaceMenu.swift` | |
+| Root toolbar (`.tb glass`) | `RootToolbar` | `Sources/VeyrandiUI/Chrome/RootToolbar.swift` | Avatar, context item, More, and Add. |
+| Space avatar (`.tb glass avatar`) | `SpaceAvatarButton` | `Sources/VeyrandiUI/Chrome/SpaceAvatarButton.swift` | Draws `SpaceMonogram`. |
+| Space monogram disc | `SpaceMonogram` | `Sources/VeyrandiUI/Chrome/SpaceMonogram.swift` | The mockup's uppercased monogram is a known defect. |
+| Add button (`.tb add`, `data-action="add"`) | `AddButton` | `Sources/VeyrandiUI/Chrome/AddButton.swift` | |
+| Context item of a root toolbar | `ContextItem` | `Sources/VeyrandiUI/Chrome/ContextItem.swift` | |
+| More menu (`data-action="more"`), region "Anchored menus" | `MoreMenu` | `Sources/VeyrandiUI/Chrome/MoreMenu.swift` | A native `Menu`; only working commands. |
+| Sheet frame, region "sheets" | `SheetScaffold` | `Sources/VeyrandiUI/Sheets/SheetScaffold.swift` | Inline title and the system Close control. |
+| Add chooser sheet | `AddSheet` | `Sources/VeyrandiUI/Sheets/AddSheet.swift` | Refusal-only until record entry exists. |
+| Settings by scope | `SettingsSheet` | `Sources/VeyrandiUI/Sheets/SettingsSheet.swift` | Only the Hide amounts row works now. |
+| Hidden amounts (`••••`) | `amountsHidden` | `Sources/VeyrandiUI/Privacy/AmountsHidden.swift` | The environment value; spoken text is hidden too. |
+| App cover when the scene is not active | `PrivacyCover` | `Sources/VeyrandiUI/Privacy/PrivacyCover.swift` | App name only (DESIGN.md section 12). |
+| Root with no data | `RootEmptyState` | `Sources/VeyrandiUI/Destinations/RootEmptyState.swift` | |
+| Overview lead sheet, region "lead sheet" | `DifferenceCard` | `Sources/VeyrandiUI/SummaryCard/DifferenceCard.swift` | Hero and sentence; `difference-card.html` is its catalog. |
+| Hero figure (Geist) | `HeroFigure` | `Sources/VeyrandiUI/SummaryCard/HeroFigure.swift` | |
+| Summary sentence card | `SummarySentence` | `Sources/VeyrandiUI/SummaryCard/SummarySentence.swift` | At most one chip. |
+| Chip in a sentence, region "the chip" | `SummaryChip` | `Sources/VeyrandiUI/SummaryCard/SummaryChip.swift` | Not a control. |
+| Ask AI page | `AskAIPage` | `Sources/VeyrandiUI/Destinations/AskAIPage.swift` | Refusal-only until analysis exists. |
+| Ask AI processing artwork | `ThinkingOrb` | `Sources/VeyrandiUI/ThinkingOrbs/ThinkingOrb.swift` | Decorative; always with a readable status. |
+| Processing status (`.orb-status`) | `ThinkingOrbStatusRow` | `Sources/VeyrandiUI/ThinkingOrbs/ThinkingOrbStatusRow.swift` | |
+| `--font-display` text | `VeyrandiTypography` | `Sources/VeyrandiUI/VeyrandiTypography.swift` | Hero figures and summary sentences only. |
+
+Mockup elements with no row have no native view yet: rows, lists, charts, cards, entry forms,
+calendars, and widgets. Build them in the change that needs them, and add their rows.

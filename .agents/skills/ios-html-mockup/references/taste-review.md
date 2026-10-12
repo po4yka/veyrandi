@@ -105,8 +105,9 @@ and a proposed fix. Use these severities:
   the composition of a root screen or a primary flow.
 - **Minor:** all other findings, for example a single ornament or a label drift.
 
-A2, A9, and other layout checks need a render. When no render can run, report them as
-"pending render" with the source evidence, and do not assign a severity.
+A2, A9, A10, and other layout checks need a render. [Render check](render-check.md) gives the
+procedure and an audit script. When no render can run, report them as "pending render" with
+the source evidence, and do not assign a severity.
 
 Keep three evidence types apart: source findings (from the code), template findings (generated
 text from `tools/tests/mockup_runtime.cjs`, without layout), and render findings (from an

@@ -67,7 +67,8 @@ Report a conflict when a lower source would change a higher decision.
    relevant examples from [financial scenarios and handoff](references/native-handoff.md);
    use shared synthetic data with independently checked exact totals. State the design read
    and the mode (New, Preserve, or Overhaul) from [taste review](references/taste-review.md);
-   for an existing artifact, audit the affected screens before you change them.
+   for an existing artifact, audit the affected screens before you change them. To find code in
+   a large artifact, use the source map in [render check](references/render-check.md#read-a-large-mockup).
 2. Research references with the Mobbin and 60fps MCP servers before you choose a layout or a
    unique element. Follow [design reference research](references/design-research.md); keep
    product names, links, and images out of the tracked artifact.
@@ -81,6 +82,8 @@ Report a conflict when a lower source would change a higher decision.
 6. Verify before handoff:
    - Render the changed screens and representative states. Fix runtime errors, `undefined`,
      `NaN`, broken markup, and unreachable actions. A script can help a large mockup.
+     [Render check](references/render-check.md) gives the procedure and an audit script for hit
+     regions, overlaps, overflow, and clipping.
    - Check overflow at the affected layout with normal and one larger text size. Add iPad
      when its layout changes.
    - Inspect representative renders. Check both appearances when colors change. Look for leftover

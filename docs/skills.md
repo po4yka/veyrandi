@@ -258,7 +258,7 @@ artifact. Use synthetic financial examples and the established product design.
 Native app screens still use SwiftUI and the native skill routes. An HTML
 prototype does not prove native interaction, accessibility, or app acceptance.
 
-The project adapter has two conditional references:
+The project adapter has three conditional references:
 
 - [Native component mapping](../.agents/skills/ios-html-mockup/references/native-component-map.md)
   for screen components, fixed render profiles, adaptive iPhone/iPad behavior,
@@ -266,6 +266,9 @@ The project adapter has two conditional references:
 - [Financial scenarios and native handoff](../.agents/skills/ios-html-mockup/references/native-handoff.md)
   for exact synthetic inputs, affected failure/privacy states, and a companion
   handoff that connects the artifact to OpenSpec scenarios and native checks.
+- [Render check and source map](../.agents/skills/ios-html-mockup/references/render-check.md)
+  for line maps of large artifacts and a browser audit of hit regions, overflow,
+  and clipping.
 
 Keep project rules in this adapter and the owning design, finance, and workflow
 documents. Update local integrity hashes when it changes; keep upstream files,

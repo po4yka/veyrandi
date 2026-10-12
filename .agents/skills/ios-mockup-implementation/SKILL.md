@@ -29,7 +29,8 @@ Your active OpenSpec change cannot override DESIGN.md. A mockup can contain defe
 - Find the artifact and its handoff in the catalog `docs/design/mockups/README.md`. The two card catalogs keep their handoff in their notes panel. The directory rules are in `docs/design/AGENTS.md`.
 - Handoffs are long. List the sections with `rg -n '^## '`. Read the sections for this screen: components, states, data, the native validation plan, and the first TDD slice.
 - Open the mockup at the root state that you implement. The address selects it, for example `root-screens.html#screen=planning&mode=dark&size=xxL&lang=ru`. Add `frame=1` to show the app layer only. The keys are in `docs/design/README.md`. Pushed pages and sheets have no address key; open them by hand from the root state.
-- Read mockup source with `rg -n` and bounded line ranges. Some lines hold embedded fonts or symbol outlines of up to 96,000 characters.
+- Read mockup source with bounded line ranges. Some lines hold embedded fonts or symbol outlines of up to 96,000 characters. The source map in [render check](../ios-html-mockup/references/render-check.md#read-a-large-mockup) lists the regions, pages, and actions with their lines, and `--find NAME` locates one of them.
+- Look up each mockup element in the [component crosswalk](references/component-crosswalk.md). Reuse or extend a native view that already implements it.
 - Record the mockup path and the commit that you read in the OpenSpec change. Mockups change on main.
 
 ## Translation rules
@@ -39,7 +40,7 @@ Your active OpenSpec change cannot override DESIGN.md. A mockup can contain defe
 | CSS glass, tab bar, toolbar, sheet, menu | System SwiftUI components with their own Liquid Glass. Do not make glass again with blur or materials. CSS geometry of chrome is approximate. |
 | Page tokens `--label`, `--label2`, `--sep`, `--fill`, `--bg` | The semantic system style for the same role. Do not copy an `rgba` value. A mismatch is a DESIGN.md question, not a custom color. |
 | `--tint` and the palettes | Asset colors in `Sources/VeyrandiUI/Resources/Colors.xcassets` with the values in DESIGN.md section 9. |
-| Status colors (`--pos`, `--warn`, `--neg`) and category colors (`--c-*`) | Asset colors with the light and dark pairs from the token table in `docs/design/index.html`. If a value has no source there or in DESIGN.md, ask the owner. Do not copy a hex value from a mockup. Add a color set only when the screen uses it. |
+| Status colors (`--pos`, `--warn`, `--neg`) and category colors (`--c-*`) | Asset colors with the light and dark pairs from the token table in `docs/design/index.html`. If a value has no source there or in DESIGN.md, ask the owner. Do not copy a hex value from a mockup. Add a color set only when the screen uses it, and add its source token to `SOURCES` in `tools/tests/test_color_asset_parity.py`; the test fails for a color set with no token or a different value. |
 | `--font-display` (Geist) | `VeyrandiTypography`, for hero figures and summary sentences only. |
 | CSS font sizes in px | The nearest Dynamic Type text style. Use `@ScaledMetric` for a custom metric. Do not use a fixed font size. |
 | Padding, gaps, radii | System spacing and native control radii first. Custom nested corners stay concentric (DESIGN.md section 9). Measured values from the handoff are starting points. |
@@ -50,15 +51,22 @@ Your active OpenSpec change cannot override DESIGN.md. A mockup can contain defe
 | Fixture values and in-page calculations | Test inputs only after you calculate the expected result independently ([native handoff](../ios-html-mockup/references/native-handoff.md)). The in-memory session ledger is not an architecture. |
 | Review layer: panels, scenario selectors, failure toggles, annotations | Do not copy it to the app. A failure toggle becomes an injected failure in a test fixture. |
 
+## Previews and fixtures
+
+- Put the previews of a view in a `+Previews.swift` file next to it, as `DifferenceCard+Previews.swift` does. Use a private fixture enum with synthetic values, and state the values and their totals in its doc comment.
+- Cover the states that the handoff names, at minimum: loaded, empty or incomplete, hidden amounts, Russian, and one accessibility text size. Add iPad width when the layout adapts.
+- Take fixture values from the mockup only after you calculate the expected totals independently. Previews use no real names, accounts, or amounts.
+- A preview is for inspection. It does not replace a test or a snapshot case. Snapshot cases live in `SnapshotTests/` with their own content.
+
 ## Procedure
 
 1. Read the owner documents and the handoff sections. Create or update the OpenSpec change as [the development workflow](../../../docs/development-workflow.md) requires.
 2. Write a deviation list in the change's `design.md`. For each component, write the mockup element, the native choice, and the reason. Include the mockup defects that you do not copy.
 3. Implement with TDD at the public boundary that the specification names. The handoff's first TDD slice and proposed checks are proposals. Select the checks with [docs/testing.md](../../../docs/testing.md).
-4. Compare the native result with the mockup in the same state: appearance, text size, language, and width. Use a Simulator render or a snapshot candidate. Each material difference in content, state, hierarchy, or color role is a recorded deviation or a defect to fix. A mockup render is never a snapshot baseline.
+4. Compare the native result with the mockup in the same state: appearance, text size, language, and width. Use a Simulator render or a snapshot candidate for the native side, and a mockup screenshot from the [render check](../ios-html-mockup/references/render-check.md) at the same address state for the mockup side. Each material difference in content, state, hierarchy, or color role is a recorded deviation or a defect to fix. A mockup render is never a snapshot baseline.
 5. If the native result needs a different design decision, stop and ask the owner. After the owner accepts it, update DESIGN.md, the mockup, and the handoff in the same change.
 6. Use [ios-accessibility](../ios-accessibility/SKILL.md) when labels, colors, input, or motion change. Use [ios-ui-prototype](../ios-ui-prototype/SKILL.md) when a question needs native behavior before you select a design.
 
 ## Completion
 
-The change's `design.md` names the mockup revision and contains the deviation list. The `evidence.md` contains the red and green test runs and the observed native render. The final report names each native check that did not run. A match with the mockup does not replace the checks of the specification.
+The change's `design.md` names the mockup revision and contains the deviation list. New reusable views have rows in the component crosswalk. The `evidence.md` contains the red and green test runs and the observed native render. The final report names each native check that did not run. A match with the mockup does not replace the checks of the specification.
