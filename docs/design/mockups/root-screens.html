@@ -362,7 +362,7 @@ svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{f
 .app.xl .sec .sh .v .v2{font-size:16px}
 /* balance sheet groups on Capital: a name and a total over their sections */
 .bs-head{display:flex;align-items:baseline;gap:8px;padding:20px 0 2px;border-bottom:.5px solid var(--sep)}
-.bs-head .bs-name{font:600 13px var(--font-content);color:var(--label2);text-transform:uppercase;letter-spacing:.06em}
+.bs-head .bs-name{font:600 13px var(--font-content);color:var(--label2)} /* the string keeps its case (no case change in code) */
 .bs-head .sp{flex:1}
 .app.xl .bs-head .bs-name{font-size:15px}
 .sec>.shr{margin:2px 0 4px}
@@ -440,7 +440,7 @@ svg.pace .ann-sym{color:var(--lead-neg);fill:currentColor}
 /* month grid sheet (DESIGN.md §5): square tinted tiles, category disc, corner day number */
 .cal{margin-top:16px;--tile:#E4E4E9;--tile-ink:rgba(60,60,67,.55);--disc-rim:rgba(255,255,255,.45)}
 .dark .cal{--tile:#2A2A2D;--tile-ink:rgba(235,235,245,.5)}
-.cal .wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font:500 11px/1 var(--font-content);color:var(--label2);text-transform:uppercase;letter-spacing:.04em;padding:0 0 8px}
+.cal .wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font:500 11px/1 var(--font-content);color:var(--label2);padding:0 0 8px}
 .cal .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal .c{height:56px;border-radius:16px;background:var(--tile);border:0;margin:0;padding:0;position:relative;display:flex;align-items:flex-start;justify-content:center;color:var(--label);font-family:var(--font-content);cursor:pointer;box-sizing:border-box}
 .cal .c.tint{background:color-mix(in srgb,var(--bc) 26%,var(--tile))}
@@ -448,7 +448,7 @@ svg.pace .ann-sym{color:var(--lead-neg);fill:currentColor}
 .cal .c .n{position:absolute;right:7px;bottom:5px;font:500 12px/1 var(--font-content);color:var(--tile-ink);font-variant-numeric:tabular-nums}
 .cal .c.out .n,.cal .c.past .n{color:var(--label3)}
 .cal .c.today .n{color:var(--on-tint);background:var(--tint);padding:3px 5px;right:4px;bottom:4px;border-radius:9px;font-weight:600}
-.cal .c[aria-pressed=true]{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--label) 55%,transparent),inset 0 0 0 3px rgba(255,255,255,.35)}
+.cal .c[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--tint),inset 0 0 0 3px rgba(255,255,255,.35)} /* selection uses the tint (DESIGN.md §9) */
 .cal .c .disc{width:30px;height:30px;border-radius:50%;margin-top:7px;background:var(--cc);color:#FFF;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 var(--disc-rim),inset 0 -1px 1px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.08),0 3px 8px rgba(0,0,0,.28)}
 .cal .c .disc .lc{width:16px;height:16px;stroke-width:2.2;color:#FFF}
 .cal .c .cnt{position:absolute;left:7px;bottom:5px;font:600 10px/1 var(--font-content);color:var(--tile-ink);font-variant-numeric:tabular-nums}

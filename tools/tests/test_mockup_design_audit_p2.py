@@ -454,5 +454,21 @@ return {off, on, icon: icon ? getComputedStyle(icon).backgroundColor : null};"""
         self.assertNotEqual(data['icon'], 'rgb(31, 111, 127)', data)
 
 
+
+class UpcomingGridCaseAndSelectionTests(unittest.TestCase):
+    """R16: no case change in code (docs/design/AGENTS.md Copy); a selected day uses the tint (DESIGN.md §9 selection)."""
+
+    MEASURE = """S.screen = 'planning'; render();
+const wdEl = document.querySelector('.cal .wd'), selEl = document.querySelector('.cal .c[aria-pressed="true"]');
+const wd = getComputedStyle(wdEl).textTransform, sel = selEl ? getComputedStyle(selEl).boxShadow : null;  /* read before render() detaches them */
+S.screen = 'capital'; render(); const bs = document.querySelector('.bs-head .bs-name');
+return {wd, bs: bs ? getComputedStyle(bs).textTransform : null, sel};"""
+
+    def test_case_and_selection(self):
+        data = chrome_cases([('screen=planning&mode=light&pal=harbor', '', self.MEASURE)])[0]
+        self.assertEqual((data['wd'], data['bs']), ('none', 'none'), data)
+        self.assertIn('rgb(31, 111, 127)', data['sel'] or '', data)
+
+
 if __name__ == '__main__':
     unittest.main()

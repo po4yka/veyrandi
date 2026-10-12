@@ -2035,6 +2035,10 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   the lock was Off; the quick controls now take the tint only while on (Lock now),
   as Hide amounts already did. The lock cover's app icon is a neutral tile, not a
   tint decoration (DESIGN.md §9 neutral first).
+- R16 Week grid and section headers: the weekday row of the calendar grid and the
+  Capital "Assets" / "Liabilities" headers no longer use `text-transform:uppercase`
+  (the copy rule: no case change in code); the strings keep their case. The selected
+  day outline uses the tint, as every selection does (DESIGN.md §9).
 
 ## 2026-10-12 taste audit, Overview and shared rows
 

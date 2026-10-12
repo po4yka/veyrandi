@@ -26,7 +26,7 @@ evidence file, review the atomic diff, and commit it on main.
 - [x] R13 iPad: no empty columns, readable chart aspect, cover art inside the cover, bounded row width, 44 pt sidebar rows.
 - [x] R14 Net worth chart labels do not overlap at RU xxL.
 - [x] R15 App lock tile stays neutral while Off.
-- [ ] R16 Upcoming week grid: weekday case from the locale and tint selection.
+- [x] R16 Upcoming week grid: weekday case from the locale and tint selection.
 
 ## 3. Calendar
 
