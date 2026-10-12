@@ -1974,3 +1974,8 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   carries the status word and symbol; DESIGN.md §5: the pace readout), and the
   Overview chart readout (daily average, dates, Spent and Income) is the owner
   decision of 2026-10-11.
+- R7 Chart status label: the Planning pace readout drew "Over €107.72" as red text
+  on a pink capsule with no symbol. The readout now draws the SF
+  `exclamationmark.circle` outline in the negative color, the text in the label
+  color, and a neutral capsule (visual-system.md status rule). The design index
+  chart gallery uses the same markup.

@@ -435,7 +435,7 @@ svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{f
 .lead .legend .sw{display:inline-block;width:16px;height:0;border-top:1.5px solid var(--lead-ink2);vertical-align:middle;margin:0 2px}
 .lead .legend .sw.lim{border-top:1px dashed var(--lead-ink2)}
 .lead .legend .sw{background:none;border-radius:0}.lead .legend .sw::after{content:none} /* the legend swatch shares the class name of the settings switch; it keeps no knob */
-svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
+svg.pace .ann-sym{color:var(--lead-neg);fill:currentColor}
 .sent-hidden,.sent-state{font:600 22px/1.25 var(--font-display);color:var(--lead-ink2);margin:16px 0 0;letter-spacing:-.012em}.app.xl .sent-hidden,.app.xl .sent-state{font-size:26px}
 .mini i.over{left:auto;right:0}
 /* month grid sheet (DESIGN.md §5): square tinted tiles, category disc, corner day number */
@@ -3770,8 +3770,10 @@ function paceChart(b, o = {}) {
   const delta = over ? b.spent - b.limit : Math.abs(b.ahead);
   const label = over ? msg('paceOverLabel', { value: fmt(delta) }) : b.ahead === 0 ? tr('On pace') : msg(b.ahead > 0 ? 'paceAheadShort' : 'paceBehindShort', { value: fmt(delta) });
   /* annotation capsule above the today point (Swift Charts annotation idiom) */
-  const cw = est(label) + 22, ch = fs + 12, cx = Math.min(W - cw / 2, Math.max(cw / 2, tx)), cy = top;
-  const capsule = `<rect x="${(cx - cw / 2).toFixed(1)}" y="${cy}" width="${cw.toFixed(1)}" height="${ch}" rx="${ch / 2}" class="ann${over ? ' neg' : ''}"/><text x="${cx.toFixed(1)}" y="${(cy + ch / 2 + fs * 0.36).toFixed(1)}" text-anchor="middle" class="lbl delta${over ? ' neg' : ''}">${esc(label)}</text>`;
+  /* over the limit: the SF exclamation symbol carries the negative color and the text stays in the label color (visual-system.md status rule) */
+  const sw = over ? fs + 4 : 0, cw = est(label) + 22 + sw, ch = fs + 12, cx = Math.min(W - cw / 2, Math.max(cw / 2, tx)), cy = top;
+  const sym = over ? sf('exclamationmark.circle').replace(/ style="[^"]*"/, '').replace('<svg class="sf"', `<svg class="sf ann-sym" x="${(cx - cw / 2 + 11).toFixed(1)}" y="${(cy + (ch - fs) / 2).toFixed(1)}" width="${fs}" height="${fs}"`) : '';
+  const capsule = `<rect x="${(cx - cw / 2).toFixed(1)}" y="${cy}" width="${cw.toFixed(1)}" height="${ch}" rx="${ch / 2}" class="ann"/>${sym}<text x="${(cx + sw / 2).toFixed(1)}" y="${(cy + ch / 2 + fs * 0.36).toFixed(1)}" text-anchor="middle" class="lbl delta">${esc(label)}</text>`;
   const aheadText = b.ahead === 0 ? msg('paceAt') : msg(b.ahead > 0 ? 'paceAhead' : 'paceBehind', { value: fmt(Math.abs(b.ahead)) });
   const aria = over ? msg('paceAccessibilityOver', { spent: fmt(b.spent), limit: fmt(b.limit), date: fixtureDate(TODAY.label), value: fmt(delta) }) : msg('paceAccessibility', { spent: fmt(b.spent), limit: fmt(b.limit), date: fixtureDate(TODAY.label), ahead: aheadText, pace: fmt(b.paceAmount) });
   return `<svg class="pace" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">

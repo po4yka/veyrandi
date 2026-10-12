@@ -17,7 +17,7 @@ evidence file, review the atomic diff, and commit it on main.
 - [x] R4 List sections use radius 26 at margin 20 with 52 pt rows.
 - [x] R5 Category rows use the identity tile everywhere; stickers stay on chips and covers.
 - [x] R6 Lead blocks show each figure once (Plans; the Planning and Overview elements are accepted, see evidence).
-- [ ] R7 Status labels in charts use a symbol in the status color and label-color text.
+- [x] R7 Status labels in charts use a symbol in the status color and label-color text.
 - [ ] R8 Tab bar labels keep their size at larger text.
 - [ ] R9 Line breaks keep words, dates, and separator dots intact in EN and RU.
 - [ ] R10 Block headers push Envelopes, Upcoming, and Subscriptions pages; Record on a planned payment shows what it settles; the Trips report opens the trip page.
@@ -30,12 +30,12 @@ evidence file, review the atomic diff, and commit it on main.
 
 ## 3. Calendar
 
-- [ ] C1 `--tint-text` for tint text in dark appearance.
-- [ ] C2 Planned-occurrence ring with the root metrics and the neutral color.
-- [ ] C3 Recorded rows with the identity tile.
-- [ ] C4 Month grid with the root tile metrics, colors, past state, and `aria-pressed`.
-- [ ] C5 44 pt targets and the root motion tokens.
-- [ ] C6 EN and RU through the shared `lang` key.
+- [x] C1 `--tint-text` for tint text in dark appearance.
+- [x] C2 Planned-occurrence ring with the root metrics and the neutral color.
+- [x] C3 Recorded rows with the identity tile.
+- [x] C4 Month grid with the root tile metrics, colors, past state, and `aria-pressed`.
+- [x] C5 44 pt targets and the root motion tokens.
+- [x] C6 EN and RU through the shared `lang` key.
 
 ## 4. Widgets
 

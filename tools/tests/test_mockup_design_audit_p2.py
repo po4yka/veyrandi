@@ -200,5 +200,24 @@ console.log(JSON.stringify({sentence: lead.querySelector('.sent').textContent, u
             self.assertTrue(data['sentence'])
 
 
+
+class ChartStatusLabelTests(unittest.TestCase):
+    """R7: visual-system.md status rule: the symbol carries the status color; the text stays in the label color."""
+
+    MEASURE = """const svg = document.querySelector('.lead svg.pace'), text = svg.querySelector('text.lbl.delta'), rect = svg.querySelector('rect.ann'), sym = svg.querySelector('.ann-sym');
+return {text: getComputedStyle(text).fill, label: text.textContent, rect: getComputedStyle(rect).fill, sym: sym ? getComputedStyle(sym).color : null,
+  overlap: sym ? sym.getBoundingClientRect().right > text.getBoundingClientRect().left + 1 : null};"""
+
+    def test_over_limit_readout_has_a_negative_symbol_and_label_color_text(self):
+        for mode, ink, neg in (('light', 'rgb(0, 0, 0)', 'rgb(212, 19, 41)'), ('dark', 'rgb(255, 255, 255)', 'rgb(255, 91, 93)')):
+            with self.subTest(mode=mode):
+                data = chrome_cases([(f'screen=planning&mode={mode}&pal=harbor', '', self.MEASURE)])[0]
+                self.assertIn('107.72', data['label'])
+                self.assertEqual(data['text'], ink, data)
+                self.assertEqual(data['sym'], neg, data)
+                self.assertFalse(data['overlap'], data)
+                self.assertNotIn('212, 19, 41', data['rect'])
+
+
 if __name__ == '__main__':
     unittest.main()
