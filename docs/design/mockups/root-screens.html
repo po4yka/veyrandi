@@ -8753,7 +8753,7 @@ function recSave(d) {
     if (q.cur !== 'EUR') rec.originalAmount = recSymbolOf(q.cur) + recDec(q.curMinor, q.cur);
     if (d.attachment) { rec.attachment = d.attachment.name; rec.attachInfo = { ...d.attachment }; } if (d.location) { rec.location = d.location; rec.placeKey = d.placeNew ? recPlaceCommit({ place: d.placeNew }) : d.placeKey; } if (d.evidence) rec.evidence = d.evidence; /* S7 */
     if (payee) rec.payee = payee; if (d.note.trim()) rec.note = d.note.trim(); if (d.tags.length) rec.tags = [...d.tags]; if (d.context) rec.trip = d.context; if (d.excluded) rec.excluded = true;
-    if (refund && d.refundOf) rec.refundOf = d.refundOf; if (d.planId) { rec.planId = d.planId; rec.planDate = d.planDate; }
+    if (refund && d.refundOf) { rec.refundOf = d.refundOf; const purchase = recOrigOf(d.refundOf); if (purchase) rec.refundCoverage = recRefundCoverage(purchase, q); } if (d.planId) { rec.planId = d.planId; rec.planDate = d.planDate; }
     if (cs.catId) { rec.catName = cs.catName; rec.catSym = cs.catSym; rec.catId = cs.catId; }
     if (q.rate) rec.rate = { from: q.rate.from, to: q.rate.to, value: q.rate.value, date: q.rate.date, source: q.rate.source, manual: q.rate.manual };
     REC.ledger.push(rec);
@@ -9733,10 +9733,42 @@ function recRefundLinkMarkup(d) {
   }
   return recGroup('', [recCell('Link purchase', esc(tr('Optional')), { action: 'entry-link' })]);
 }
-function recRefundState(d) { /* a refund above the purchase is allowed and says so */
-  const r = recOrigOf(d.refundOf), q = recQuote(d);
-  return r && !hiddenAmounts && q.ok && q.eurMinor > Math.abs(r.amountMinor) ? `${sf('checkmark.circle.fill')}<span>${esc(tr('Refund is larger than the purchase. It is saved as entered.'))}</span>` : '';
+function recRefundPurchaseBasis(purchase) {
+  const o = recParseOriginal(purchase.originalAmount);
+  return { cur: o ? o.cur : 'EUR', minor: o ? o.minor : Math.abs(purchase.amountMinor) };
 }
+function recRefundRatio(minor, numerator, denominator) { /* exact half-even purchase-currency coverage */
+  if (![minor, numerator, denominator].every(Number.isSafeInteger) || denominator <= 0) return null;
+  const n = BigInt(minor) * BigInt(numerator), d = BigInt(denominator), q = n / d, r = n % d;
+  const value = Number(q + (r * 2n > d || (r * 2n === d && q % 2n) ? 1n : 0n));
+  return Number.isSafeInteger(value) ? value : null;
+}
+function recRefundCoverage(purchase, value) {
+  const basis = recRefundPurchaseBasis(purchase);
+  if (value.refundCoverage && value.refundCoverage.purchase === purchase.id && value.refundCoverage.cur === basis.cur) return value.refundCoverage;
+  const o = recParseOriginal(value.originalAmount), cur = value.cur || (o ? o.cur : 'EUR');
+  const native = value.curMinor !== undefined ? Math.abs(value.curMinor) : o ? o.minor : Math.abs(value.amountMinor);
+  const eur = value.eurMinor ?? Math.abs(value.amountMinor);
+  const minor = cur === basis.cur ? native : recRefundRatio(eur, basis.minor, Math.abs(purchase.amountMinor));
+  return { purchase: purchase.id, cur: basis.cur, minor }; /* accepted reporting bases, never a live market rate */
+}
+function recRefundTotals(purchase, draft = null) {
+  const basis = recRefundPurchaseBasis(purchase), refunds = D.ledger.filter((x) => x.kind === 'refund' && x.refundOf === purchase.id && x.id !== draft?.editId);
+  const values = refunds.map((x) => recRefundCoverage(purchase, x).minor);
+  if (draft) { const quote = recQuote(draft); if (!quote.ok) return null; values.push(recRefundCoverage(purchase, quote).minor); }
+  if (values.includes(null)) return null;
+  const total = values.reduce((n, value) => n + BigInt(value), 0n), amount = Number(total);
+  return Number.isSafeInteger(amount) ? { ...basis, refunded: amount, excess: Math.max(0, amount - basis.minor) } : null;
+}
+function recRefundWarning(totals) {
+  return totals && totals.excess > 0 && !hiddenAmounts ? msg('recRefundExcess', { amount: recFmt(totals.excess, totals.cur) }) : '';
+}
+function recRefundState(d) { /* all effective links count; editing replaces its old coverage */
+  const purchase = recOrigOf(d.refundOf), totals = purchase ? recRefundTotals(purchase, d) : null;
+  const text = purchase && !totals && recQuote(d).ok && !hiddenAmounts ? tr('Refund coverage is incomplete. Review the purchase link.') : recRefundWarning(totals);
+  return text ? `${sf('exclamationmark.triangle')}<span>${esc(text)}</span>` : '';
+}
+
 REC_TYPES.Refund = { id: 'Refund', label: 'Refund', build: recRefundBuild, validate: recValidate, save: recSave };
 function recOpenRefund(id, el) {
   const r = recOrigOf(id); if (!r || isReadOnly() || r.amountMinor >= 0 || r.kind === 'refund') return;
@@ -9772,6 +9804,7 @@ REC_RECORD_SECTIONS.push((r) => { /* a purchase lists its refunds with the net; 
   const refunds = D.ledger.filter((x) => x.kind === 'refund' && x.refundOf === r.id);
   if (refunds.length) {
     const gross = Math.abs(r.amountMinor), back = refunds.reduce((s, x) => s + x.amountMinor, 0);
+    const warning = recRefundWarning(recRefundTotals(r)); if (warning) out += `<p class="help" role="status">${esc(warning)}</p>`;
     out += `<p class="sh2" role="heading" aria-level="3">${esc(tr('Refunds'))}</p><div class="grp">${refunds.map((x) => `<button type="button" class="cell" data-action="record:${esc(x.id)}"><span class="k">${esc(recordDate(x.date))}<small>${esc(x.account)}</small></span><span class="v">${esc(recFmt(x.amountMinor, 'EUR', { sign: true }))}</span><span class="chev">${sf('chevron.forward')}</span></button>`).join('')}</div><p class="help st-foot">${esc(msg('recRefundPaid', { gross: recFmt(gross, 'EUR'), refunded: recFmt(back, 'EUR'), net: recFmt(gross - back, 'EUR') }))}</p>`;
   }
   return out;
@@ -10675,7 +10708,7 @@ function recApplySimpleEdit(d) { /* one record: a session record changes in plac
   ['originalAmount', 'payee', 'note', 'trip', 'catName', 'catSym', 'catId'].forEach((k) => { if (own[k] === null || own[k] === undefined) delete own[k]; });
   if (!own.tags.length) delete own.tags; if (!own.excluded) delete own.excluded;
   if (q.rate) own.rate = { from: q.rate.from, to: q.rate.to, value: q.rate.value, date: q.rate.date, source: q.rate.source, manual: q.rate.manual }; else delete own.rate;
-  if (refund) { if (d.refundOf) own.refundOf = d.refundOf; else delete own.refundOf; }
+  if (refund) { if (d.refundOf) { own.refundOf = d.refundOf; const purchase = recOrigOf(d.refundOf); if (purchase) own.refundCoverage = recRefundCoverage(purchase, q); } else { delete own.refundOf; delete own.refundCoverage; } }
   rederive();
 }
 function recSaveEdit(d) { /* the write of an edit; a transfer replaces its legs and its fee in one group */
@@ -11017,6 +11050,7 @@ Object.assign(ACTION_HANDLERS, {
 
 /* ----- copy ----- */
 Object.assign(MESSAGES, {
+  recRefundExcess: ['Total refunds exceed this purchase by {amount}. Received cash is saved in full.', 'Общая сумма возвратов превышает покупку на {amount}. Полученные деньги сохраняются полностью.'],
   recHeadFrom: ['Changes balances from {date}', 'Меняет балансы с {date}'],
   recEditFrom: ['Balances change from {date}.', 'Балансы изменятся с {date}.'],
   recChanges: ['{field} changes', '{field}: изменится'],
@@ -11034,6 +11068,7 @@ Object.assign(MESSAGES, {
   recRowActions: ['Actions: {title}', 'Действия: {title}'],
 });
 Object.entries({
+  'Refund coverage is incomplete. Review the purchase link.': 'Данные о возвратах неполны. Проверьте связь с покупкой.',
   'Use for plan funding': 'Использовать для финансирования планов',
   'Funding is incomplete. Check account balances and rates before assigning money.': 'Данные для финансирования неполны. Проверьте остатки и курсы перед назначением денег.',
   'Unknown balance': 'Остаток неизвестен',

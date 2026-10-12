@@ -88,3 +88,51 @@ console.log(JSON.stringify({before,failed,after,investmentControl:!!q('[data-act
         self.assertEqual(d['failed'],d['before'])
         self.assertEqual(d['after'],d['before']+30000)
         self.assertFalse(d['investmentControl'])
+
+
+class CumulativeRefundTests(unittest.TestCase):
+    def test_second_refund_shows_excess_and_preserves_full_cash(self):
+        d=browser("""
+run("recOpenRefund('video'); UI.entry.amount='12.99'; recSave(UI.entry); recOpenRefund('video'); UI.entry.amount='12.99'");
+const warning=run('recRefundState(UI.entry)'); const saved=run('recSave(UI.entry)');
+console.log(JSON.stringify({warning,amount:saved.record.amount,detail:run("recRecordExtras(recordView('video'))")}));
+""")
+        self.assertIn('Total refunds exceed',d['warning'])
+        self.assertIn('€12.99',d['warning'])
+        self.assertEqual(d['amount'],'12.99')
+        self.assertIn('Total refunds exceed',d['detail'])
+
+    def test_edit_excludes_its_old_amount_and_trashed_links(self):
+        d=browser("""
+run("recOpenRefund('video'); UI.entry.amount='10'; recSave(UI.entry); recOpenRefund('video'); UI.entry.amount='5'; recSave(UI.entry); recEditOpen('rec-2'); UI.entry.amount='2.99'");
+const corrected=run('recRefundState(UI.entry)');run('recSaveEdit(UI.entry)');
+run("recTrashGroup('rec-1'); recOpenRefund('video'); UI.entry.amount='10'");const trashed=run('recRefundState(UI.entry)');
+run("recRestoreGroup('rec-1')");const restored=run('recRefundState(UI.entry)');
+console.log(JSON.stringify({corrected,trashed,restored}));
+""")
+        self.assertEqual(d['corrected'],'')
+        self.assertEqual(d['trashed'],'')
+        self.assertIn('Total refunds exceed',d['restored'])
+
+    def test_failed_refund_and_hidden_state_leave_accepted_totals(self):
+        d=browser("""
+run("recOpenRefund('video'); UI.entry.amount='12.99'; recSave(UI.entry); recOpenRefund('video'); UI.entry.amount='12.99'; REC.panel.fail=true");const before=run('JSON.stringify(REC.ledger)');const result=run('recSave(UI.entry)');
+run('hiddenAmounts=true');
+console.log(JSON.stringify({before,after:run('JSON.stringify(REC.ledger)'),ok:result.ok,hidden:run('recRefundState(UI.entry)'),amount:run('UI.entry.amount')}));
+""")
+        self.assertEqual(d['before'],d['after'])
+        self.assertFalse(d['ok'])
+        self.assertEqual(d['hidden'],'')
+        self.assertEqual(d['amount'],'12.99')
+
+    def test_cross_currency_coverage_uses_accepted_purchase_basis(self):
+        d=browser("""
+run("recOpenEntry({kind:'Expense',account:'Everyday',payee:'Foreign purchase',cur:'GEL',curChosen:true,amount:'100',cat:'groceries',fresh:true});recSave(UI.entry);recOpenRefund('rec-1');UI.entry.cur='EUR';UI.entry.amount='20';recSave(UI.entry);recOpenRefund('rec-1');UI.entry.cur='EUR';UI.entry.amount='20'");
+const warning=run('recRefundState(UI.entry)');const savedBasis=run("REC.ledger.find(x=>x.id==='rec-2').refundCoverage");
+run("REC_FX.GEL.rate=0.7");
+console.log(JSON.stringify({warning,savedBasis,afterRate:run('recRefundState(UI.entry)')}));
+""")
+        self.assertIn('Total refunds exceed',d['warning'])
+        self.assertEqual(d['savedBasis']['cur'],'GEL')
+        self.assertEqual(d['savedBasis']['minor'],5714)
+        self.assertEqual(d['afterRate'],d['warning'])

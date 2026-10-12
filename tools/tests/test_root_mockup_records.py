@@ -1833,7 +1833,7 @@ click('entry-save');
 console.log(JSON.stringify({normal, big, amount: run('REC.ledger[0].amount')}));
 """)
         self.assertEqual(data['normal'], '')
-        self.assertIn('Refund is larger than the purchase. It is saved as entered.', data['big'])
+        self.assertIn('Total refunds exceed this purchase by €11.80. Received cash is saved in full.', data['big'])
         self.assertEqual(data['amount'], '50.00')
 
     def test_an_unlinked_refund_from_add_can_link_a_purchase_later_or_stay_unlinked(self):

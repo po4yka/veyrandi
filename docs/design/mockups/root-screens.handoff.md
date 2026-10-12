@@ -1746,3 +1746,15 @@ assignments. A release can still remove an existing allocation. Budget cash
 warnings use this same eligible pool. Runtime tests cover class eligibility,
 negative balances, separate display inclusion, missing rates, failed policy
 changes and retry. Native funding and persistence acceptance remain unrun.
+
+## Cumulative refund review repair (2026-10-12)
+
+Refund review sums every effective link to the purchase in its own currency.
+The draft replaces its old coverage when edited; trashed refunds do not count.
+An excess appears in the form and purchase detail. All received cash remains
+accepted without clamping. Cross-currency coverage retains the reviewed native
+amount derived from the accepted reporting bases; current market-rate changes
+do not rewrite it. Hidden amounts conceal the excess. Failed saves preserve
+the previous linked total and the draft. Tests cover two full refunds, edited
+partial refunds, trash/restore, cross-currency bases and failed writes. Native
+command and persistence checks remain unrun.
