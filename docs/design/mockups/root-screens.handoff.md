@@ -1983,3 +1983,8 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   larger text, so "Планирование" left its 77 pt slot at RU xxL. Bar items now keep
   their 10 pt label at every size (visual-system.md: the Large Content Viewer shows
   them). Labels still do not end in an ellipsis.
+- R9 Line breaks: the Liabilities tile line could start a line with "· −24 %" and
+  split "31 / Mar"; it now glues the date with a no-break space and the dot to the
+  part before it. Tile titles hyphenate in Russian ("Обязатель-ства") instead of
+  breaking inside a word. The pace readout uses the Status word "Перерасход" in RU
+  (it said "Превышение").

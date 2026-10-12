@@ -19,7 +19,7 @@ evidence file, review the atomic diff, and commit it on main.
 - [x] R6 Lead blocks show each figure once (Plans; the Planning and Overview elements are accepted, see evidence).
 - [x] R7 Status labels in charts use a symbol in the status color and label-color text.
 - [x] R8 Tab bar labels keep their size at larger text.
-- [ ] R9 Line breaks keep words, dates, and separator dots intact in EN and RU.
+- [x] R9 Line breaks keep words, dates, and separator dots intact in EN and RU.
 - [ ] R10 Block headers push Envelopes, Upcoming, and Subscriptions pages; Record on a planned payment shows what it settles; the Trips report opens the trip page.
 - [ ] R11 Entry form: no errors before input, the app date format, unavailable methods look unavailable.
 - [ ] R12 Ask AI: no review text in the app layer, styled headings, one Cancel control, one clear next action.

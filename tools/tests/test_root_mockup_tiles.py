@@ -98,7 +98,7 @@ console.log(JSON.stringify({cols: page.document.querySelector('.app').getAttribu
 
     def test_liabilities_do_not_depend_on_the_exchange_rate(self):
         data = browser("""page.run("selectReviewScenario('missing-rate'); render()"); console.log(JSON.stringify(tile('Liabilities')));""")
-        self.assertEqual((data['hero'], data['of']), ('€1,920.00', 'Down €600.00 since 31 Mar · −24%'), 'what is owed is in euros, so a missing GEL rate does not change it')
+        self.assertEqual((data['hero'], data['of']), ('€1,920.00', 'Down €600.00 since 31\u00a0Mar\u00a0· −24%'), 'what is owed is in euros, so a missing GEL rate does not change it')
 
     def test_week_compares_with_the_same_days_of_last_week(self):
         data = browser("""const a = tile('Week'); page.run("S.weekStart = 'sunday'; render()"); console.log(JSON.stringify({a, b: tile('Week'), ledger: page.run('D.ledger')}));""")
@@ -162,8 +162,8 @@ console.log(JSON.stringify({cols: page.document.querySelector('.app').getAttribu
         first, now = D(str(data['trend'][0][2]['liabilities'])), D(str(data['now']))
         self.assertEqual(now, sum(D(str(d['v'])) for d in data['debts']), 'what is owed is the sum of the debts')
         self.assertEqual(data['t']['hero'], f"€{now:,.2f}", 'the amount owed is the figure')
-        self.assertEqual(data['t']['of'], f"Down €{first - now:,.2f} since 31 Mar · −{round((first - now) / first * 100)}%", 'the change in words, then its scale')
-        self.assertEqual(data['t']['of'], 'Down €600.00 since 31 Mar · −24%')
+        self.assertEqual(data['t']['of'], f"Down €{first - now:,.2f} since 31\u00a0Mar\u00a0· −{round((first - now) / first * 100)}%", 'the change in words, then its scale')
+        self.assertEqual(data['t']['of'], 'Down €600.00 since 31\u00a0Mar\u00a0· −24%')
         due = min((d for d in data['debts'] if d.get('repayment')), key=lambda d: d['repayment']['date'])['repayment']
         self.assertEqual((due['amount'], due['date']), ('250.00', '2026-10-15'))
         self.assertEqual(data['t']['foot'], 'Next payment €250.00 on 15 Oct', 'the next payment of a debt is the next step')
@@ -312,7 +312,7 @@ page.run('FUND.goals.length = 0; render()'); console.log(JSON.stringify({over, n
     def test_liabilities_from_zero_show_the_amount_and_no_percentage(self):
         data = browser("page.run('D.trend[0][2].liabilities = 0; render()'); console.log(JSON.stringify(tile('Liabilities')));")
         self.assertEqual(data['hero'], '€1,920.00')
-        self.assertEqual(data['of'], 'Up €1,920.00 since 31 Mar', 'from a start of zero the change has no percent')
+        self.assertEqual(data['of'], 'Up €1,920.00 since 31\u00a0Mar', 'from a start of zero the change has no percent')
 
     def test_customize_hides_a_tile_and_a_block_splits_the_grid(self):
         data = browser("""page.run("UI.hiddenBlocks = ['goal']; render()"); const without = tiles().map(t => t.title);

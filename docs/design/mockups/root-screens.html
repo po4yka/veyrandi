@@ -505,7 +505,7 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .tile-h:focus-visible{outline:none}.tile-h:focus-visible::after{outline:2px solid var(--tint);outline-offset:2px}
 .tile-h b{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
 .tile-h .sf{font-size:15px;flex:none;color:var(--label)}.tile-h .sf:last-child{font-size:12px;color:var(--label3)}
-.tile-t{margin:0;font:inherit}
+.tile-t{margin:0;font:inherit;hyphens:auto;overflow-wrap:break-word} /* a long Russian title hyphenates; it never breaks inside a word without a hyphen */
 .tile-k{margin:0;font:400 13px/1.3 var(--font-content);color:var(--label2)}
 .app .tile .hero{font-size:26px;margin-top:4px;color:var(--label)}.app .tile .hero .cur{font-size:15px;color:var(--cap)}.app .tile .hero .sign{color:var(--label)}
 .app.xl .tile .hero{font-size:32px}.app.xl .tile .hero .cur{font-size:19px}.app.xl .tile-h{font-size:19px}.app.xl .tile-k{font-size:17px}
@@ -4568,7 +4568,7 @@ function countText(count, enSingular, enPlural, ruOne, ruFew, ruMany) {
 }
 
 const MESSAGES = {
-  "paceOverLabel": ["Over {value}", "Превышение {value}"],
+  "paceOverLabel": ["Over {value}", "Перерасход {value}"],
   "paceAheadShort": ["{value} ahead", "{value} быстрее"],
   "paceBehindShort": ["{value} behind", "{value} медленнее"],
   "paceAccessibilityOver": ["Spent {spent} of the {limit} limit through {date}, over the limit by {value}", "Расход {spent} из лимита {limit} по {date}; лимит превышен на {value}"],
@@ -6140,7 +6140,7 @@ function ovLiabilitiesTile() {
   const since = fixtureDate(`${Number(pts[0][0].slice(8))} ${MONTHS_EN[Number(pts[0][0].slice(5, 7)) - 1]}`);
   /* references (2026-10-11): a debt card leads with the amount owed, says the change in words with its scale, and names the next payment */
   const [key, icon] = moved < 0 ? ['ovLiabDown', 'arrow.down.circle'] : moved > 0 ? ['ovLiabUp', 'arrow.up.circle'] : ['ovLiabSame', 'equal.circle'];
-  const figure = `${hero(D.liabilities)}<p class="tile-of tile-change">${sf(icon)}<span>${msg(key, { amount: fmt(Math.abs(moved)), date: since })}${change !== null && moved ? ` · ${ovPct(change, { sign: true })}` : ''}</span></p>`;
+  const figure = `${hero(D.liabilities)}<p class="tile-of tile-change">${sf(icon)}<span>${msg(key, { amount: fmt(Math.abs(moved)), date: since.replace(' ', '\u00a0') })}${change !== null && moved ? `\u00a0· ${ovPct(change, { sign: true })}` : ''}</span></p>`;
   const next = D.debts.filter((x) => recInTotals(x) && x.repayment).sort((a, b) => a.repayment.date.localeCompare(b.repayment.date))[0];
   const foot = next ? `<p class="tile-foot">${sf('calendar')}${msg('ovLiabNext', { amount: fmt(actualMinor(next.repayment.amount) / 100), date: agendaDate(next.repayment.date, { year: false }) })}</p>` : '';
   const label = msg('ovLiabilitiesLabel', { from: fmt(first), first: since, to: fmt(D.liabilities), date: fixtureDate(TODAY.label) });

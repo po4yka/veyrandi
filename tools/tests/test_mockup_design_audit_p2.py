@@ -236,5 +236,27 @@ class TabBarLabelTests(unittest.TestCase):
                     self.assertTrue(t['inside'], t)
 
 
+
+class LocaleLineBreakTests(unittest.TestCase):
+    """R9: DESIGN.md §4 Localization: a separator dot does not start a line, a date keeps day and month together; one term per status."""
+
+    def test_liabilities_change_line_glues_the_date_and_the_dot(self):
+        for lang in ('en', 'ru'):
+            with self.subTest(lang=lang):
+                data = browser("""
+run("S.screen = 'overview'; render()");
+const line = qa('.tile-change').map((x) => x.textContent)[0] || '';
+console.log(JSON.stringify({line, over: run("msg('paceOverLabel', { value: '1' })"), status: run("PL_OVER[S.lang === 'ru' ? 1 : 0]")}));
+""", lang=lang)
+                self.assertRegex(data['line'], r'\d\u00a0\S', data)          # day and month stay together
+                self.assertNotRegex(data['line'], r'[^\u00a0]· ', data)          # the dot is glued to the part before it
+                self.assertTrue(data['over'].startswith(data['status']), data)  # the chart readout uses the Status word
+
+    def test_tile_titles_hyphenate_instead_of_breaking_inside_a_word(self):
+        data = chrome_cases([('screen=overview&lang=ru&profile=compact', '', "const t = document.querySelector('.tile-h'); return {h: getComputedStyle(t).hyphens, wrap: getComputedStyle(t).overflowWrap, lang: t.closest('[lang]').getAttribute('lang')};")])[0]
+        self.assertEqual((data['h'], data['lang']), ('auto', 'ru'), data)
+        self.assertNotEqual(data['wrap'], 'anywhere', data)
+
+
 if __name__ == '__main__':
     unittest.main()
