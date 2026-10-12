@@ -3754,7 +3754,7 @@ function screenTransactions() {
     const total = [income ? `<span class="pos">${fmt(income, 'EUR', { sign: true })}</span>` : '', expense ? fmt(-expense) : ''].filter(Boolean).join(' · ');
     return `<div class="gh gh-bar"><b>${label}</b><span class="tab">${total}</span>${dayTrack(dayExpense(date), largestDay)}</div><div class="rows">${recRows(records, date)}</div>`; /* LANE:records */
   }).join('');
-  const days = `${UI.notice ? `<div class="notice" role="status">${esc(tr(UI.notice.text))}<span class="sp"></span><button type="button" data-action="${esc(UI.notice.action)}">${esc(tr(UI.notice.label))}</button></div>` : ''}<div class="page">${recSelectBar()}
+  const days = `${recNoticeMarkup()}<div class="page">${recSelectBar()}
     ${recDraftBlock() /* LANE:records: a Drafts header and its rows */}
     ${recOutsideGroups(groups)}${recBatchBar()}
   </div>`; /* LANE:records: the Select bar and the batch bar */
@@ -5025,7 +5025,12 @@ function applyLedgerEdits(input) {
 }
 function rederive() { D = deriveFixture(applyLedgerEdits(scenarioInput(reviewScenario))); moCause('data'); }
 function editRecord(id, patch) { return recInPlace(id, patch); /* LANE:records: an in-place edit writes through recWrite and can fail */ }
-function recordView(id) { const r = D.monthActual.find((x) => x.id === id); return r ? { ...(RECORD_EXTRAS[id] || {}), ...r, ...(LEDGER_EDITS[id] || {}) } : recViewOf(id); /* LANE:records */ }
+function recordView(id) { /* one current-space view for fixture and session records */
+  const own = REC.ledger.find((r) => r.id === id && r.space === ST.space && r.demo === recSpaceInView() && !TRASHED.has(id));
+  if (own) return { ...own, amountMinor: actualMinor(own.amount) };
+  const r = recSpaceInView() ? D.monthActual.find((x) => x.id === id) : null;
+  return r ? { ...(RECORD_EXTRAS[id] || {}), ...r, ...(LEDGER_EDITS[id] || {}) } : recViewOf(id);
+}
 function parseMoneyText(value) { return recParseOriginal(value); } /* LANE:records */
 const cssq = (v) => String(v).replace(/["\\]/g, (c) => "\\" + c);
 const recordType = (r) => recTypeOf(r); /* LANE:records */
@@ -5042,7 +5047,7 @@ function recordHero(r) { /* a converted record leads with its original amount, a
 }
 function recordHead(r) {
   if (r.kind === 'transfer') return recXferHead(r); /* LANE:records */
-  const identity = `<div class="rid">${categoryLeadMark(r.category)}<div class="rid-t"><span class="rid-n">${esc(payeeOf(r))}</span><span class="rid-c">${esc(categoryName(r.category))}</span></div></div>`;
+  const identity = `<div class="rid">${recCatOf(r) ? recLead(r) : categoryLeadMark(r.category)}<div class="rid-t"><span class="rid-n">${esc(payeeOf(r))}</span><span class="rid-c">${esc(recCatName(r))}</span></div></div>`;
   return `${identity}${recordHero(r)}<p class="cap">${esc(recordDate(r.date))} · ${esc(r.account)}</p>${recHeadNote(r)}${isReadOnly() ? `<p class="cap">${tr('Read-only space')} · ${tr('Fields open for viewing. Ask the owner for edit access.')}</p>` : ''}`;
 }
 function cell(label, value, o = {}) {
@@ -5057,8 +5062,8 @@ function recRateLine(r, orig) {
 }
 function recordBody(r, o = {}) {
   if (r.kind === 'transfer') return recXferBody(r, o); /* LANE:records */
-  const income = recIsIncome(r), c = CAT[r.category] || CAT.uncat, orig = parseMoneyText(r.originalAmount), ro = isReadOnly(), tags = r.tags || [];
-  const catValue = `<span style="${cc(r.category)}">${lc(c[1])}</span>${esc(categoryName(r.category))}`;
+  const income = recIsIncome(r), c = recCatOf(r), orig = parseMoneyText(r.originalAmount), ro = isReadOnly(), tags = r.tags || [];
+  const catValue = `<span style="${c?.color ? `--cc:var(--c-${esc(c.color)})` : cc(r.category)}">${lc(c?.sym || (CAT[r.category] || CAT.uncat)[1])}</span>${esc(recCatName(r))}`;
   const inPlace = `<div class="grp" aria-label="${esc(tr('Details'))}">
     ${cell('Category', catValue, { action: 'field:category' })}
     ${cell('Trip or event', r.trip ? esc(r.trip) : tr('None'), { action: 'field:trip', ph: !r.trip })}
@@ -5089,9 +5094,9 @@ function ruleBanner(r) {
   const rule = UI.rule; if (!rule || rule.id !== r.id) return '';
   if (rule.saved) return `<div class="banner" role="status">${esc(rule.saved)}</div>`;
   const earlier = earlierRecords(r), count = countText(earlier.length, 'earlier record', 'earlier records', 'более ранняя операция', 'более ранние операции', 'более ранних операций');
-  return `<div class="banner" role="status"><b>${esc(msg('ruleOffer', { category: categoryName(r.category), payee: payeeOf(r) }))}</b><div>${esc(earlier.length ? msg('ruleBody', { count, category: categoryName(r.category) }) : msg('ruleBodyNone', { category: categoryName(r.category) }))}</div><div class="acts">${earlier.length ? `<button type="button" class="primary" data-action="rule-batch">${tr('Review batch')}</button>` : `<button type="button" class="primary" data-action="rule-apply">${tr('Apply')}</button>`}<button type="button" data-action="rule-dismiss">${tr('Not now')}</button></div></div>`;
+  return `<div class="banner" role="status"><b>${esc(msg('ruleOffer', { category: recCatName(r), payee: payeeOf(r) }))}</b><div>${esc(earlier.length ? msg('ruleBody', { count, category: recCatName(r) }) : msg('ruleBodyNone', { category: recCatName(r) }))}</div><div class="acts">${earlier.length ? `<button type="button" class="primary" data-action="rule-batch">${tr('Review batch')}</button>` : `<button type="button" class="primary" data-action="rule-apply">${tr('Apply')}</button>`}<button type="button" data-action="rule-dismiss">${tr('Not now')}</button></div></div>`;
 }
-function earlierRecords(r) { const payee = payeeOf(r); return D.monthActual.filter((x) => x.id !== r.id && payeeOf(recordView(x.id)) === payee && x.category !== r.category && x.date <= r.date); }
+function earlierRecords(r) { const payee = payeeOf(r); return recCurrentActual().filter((x) => x.id !== r.id && payeeOf(recordView(x.id)) === payee && (x.catId || x.category) !== (r.catId || r.category) && x.date <= r.date); }
 function recordPage(id) {
   const r = recordView(id);
   if (!r) return `<div class="lead">${trow(T('transactions'), '')}</div><div class="page"><p class="private-note">${tr('This record is no longer available.')}</p></div>`;
@@ -5123,7 +5128,7 @@ function rootMenuGroups() {
     capital: [[mi('Snapshots', 'list.bullet', 'capital-snapshots'), mi('Valuation basis', 'info.circle', 'valuation-basis')], [rw && mi('Add account', 'plus.circle', 'add-account')]],
     analytics: [[mi('Compare periods', 'arrow.left.arrow.right', 'analysis-comparison'), mi('Categories report', 'chart.pie', 'analytics-categories'), mi('Places report', 'map', 'places-page'), unavailable('Export report', 'square.and.arrow.up')]],
   }[S.screen] || [];
-  return ST.space === 'personal' ? [[privacyItem()], ...screen] : [[mi('Members', 'person.2', 'st-page:members')], [mi('Space settings', 'gearshape', 'st-open')]]; /* the demo commands read the Personal ledger; another space keeps the eye button for privacy and its More holds the space commands that work without records */
+  return ST.space === 'personal' ? [[privacyItem()], ...screen] : [...(S.screen === 'transactions' && rw ? [[mi('Select', 'checkmark.circle.fill', 'rec-select-start')]] : []), [mi('Members', 'person.2', 'st-page:members')], [mi('Space settings', 'gearshape', 'st-open')]]; /* shared Transactions uses the common Select controller; space management remains in More */
 }
 const MENUS = {
   more: rootMenuGroups,
@@ -5169,8 +5174,8 @@ function recordActions(action, el) {
     UI.fieldRecord = id; const field = action.slice(6);
     const check = (on) => on ? sf('checkmark', { cls: 'check' }) : '';
     if (field === 'category') {
-      const ids = Object.keys(CAT).filter((k) => recIsIncome(r) ? k === 'income' : !['income', 'transfer'].includes(k));
-      fieldSheet('Category', () => `<div class="grp">${ids.map((k) => `<button type="button" class="cell" data-action="set-category:${k}" aria-pressed="${k === r.category}">${glyph(k)}<span class="v wide">${esc(categoryName(k))}</span>${check(k === r.category)}</button>`).join('')}</div>`, el);
+      const ids = stCatRows().filter(c => !c.archived && (recIsIncome(r) ? c.id === 'income' : !['income', 'transfer'].includes(c.id))).map(c => c.id);
+      fieldSheet('Category', () => `<div class="grp">${ids.map((k) => `<button type="button" class="cell" data-action="set-category:${k}" aria-pressed="${k === (r.catId || r.category)}">${recCatLead(recCatById(k))}<span class="v wide">${esc(recCatById(k).name)}</span>${check(k === (r.catId || r.category))}</button>`).join('')}</div>`, el);
       return true;
     }
     if (field === 'trip') { fieldSheet('Trip or event', () => `<div class="grp">${['', ...TRIP_OPTIONS].map((t) => `<button type="button" class="cell" data-action="set-trip:${esc(t)}" aria-pressed="${(r.trip || '') === t}"><span class="k">${t ? esc(t) : tr('None')}${t ? '<small>3–9 Oct</small>' : ''}</span>${check((r.trip || '') === t)}</button>`).join('')}</div>`, el); return true; }
@@ -5179,24 +5184,26 @@ function recordActions(action, el) {
     if (field === 'tags') { fieldSheet('Tags', () => { const cur = recordView(id).tags || []; return `<div class="grp">${TAG_OPTIONS.map((t) => `<button type="button" class="cell" data-action="toggle-tag:${esc(t)}" aria-pressed="${cur.includes(t)}"><span class="k">${esc(t)}</span>${check(cur.includes(t))}</button>`).join('')}</div>`; }, el); return true; }
     if (field === 'attachment') { ACTION_HANDLERS['rec-att-open']('', el); return true; } /* LANE:records: the attachment viewer */
   }
-  if (action.startsWith('set-category:')) { const cat = action.slice(13), changed = cat !== r.category && editRecord(id, { category: cat }); UI.rule = changed ? { id } : UI.rule; /* LANE:records: a failed edit offers no rule */ backSheet(); return true; }
+  if (action.startsWith('set-category:')) { const cat = action.slice(13), changed = cat !== (r.catId || r.category) && editRecord(id, recCategoryPatch(cat, r)); UI.rule = changed ? { id } : UI.rule; /* LANE:records: a failed edit offers no rule */ backSheet(); return true; }
   if (action.startsWith('set-trip:')) { editRecord(id, { trip: action.slice(9) || null }); backSheet(); return true; }
   if (action === 'save-payee') { const v = document.getElementById('field-payee').value.trim(); if (v) editRecord(id, { payee: v }); backSheet(); return true; }
   if (action === 'save-note') { editRecord(id, { note: document.getElementById('field-note').value.trim() || null }); backSheet(); return true; }
   if (action === 'field-cancel') { backSheet(); return true; }
   if (action.startsWith('toggle-tag:')) { const t = action.slice(11), cur = r.tags || []; editRecord(id, { tags: cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t] }); render(); document.querySelector(`[role="dialog"] [data-action="${cssq(action)}"]`)?.focus(); return true; }
+  if (action === 'rec-rule-batch-keep') { if (UI.sheet) UI.sheet.ask = null; render(); return true; }
   if (action === 'rule-dismiss') { UI.rule = null; render(); return true; }
-  if (action === 'rule-apply') { recRuleAdd(payeeOf(r), r.category); /* LANE:records */ UI.rule = { id, saved: msg('ruleSavedNone', { category: categoryName(r.category), payee: payeeOf(r) }) }; render(); return true; }
+  if (action === 'rule-apply') { const res = recWrite(() => { recRuleAdd(payeeOf(r), r.catId || r.category); return {}; }); if (!res.ok) { UI.notice = { text: res.reason === 'access' ? 'Access changed' : 'Could not save', action: 'rule-apply', label: 'Retry' }; render(); return true; } UI.notice = null; /* LANE:records */ UI.rule = { id, saved: msg('ruleSavedNone', { category: recCatName(r), payee: payeeOf(r) }) }; render(); return true; }
   if (action === 'rule-batch') {
     const earlier = earlierRecords(r), count = countText(earlier.length, 'record', 'records', 'операция', 'операции', 'операций');
     UI.fieldRecord = id;
-    showSheet(() => msg('batchTitle', { payee: payeeOf(r) }), () => `<p>${esc(msg('batchIntro', { category: categoryName(r.category), count }))}</p><div class="rows">${earlier.map((x) => row({ lead: glyph(x.category), t: esc(x.title), s: `${esc(recordDate(x.date))} · ${esc(categoryName(x.category))} → ${esc(categoryName(r.category))}`, amt: m(x.amountMinor / 100), chev: false })).join('')}</div><div class="preview-actions"><button type="button" class="primary" data-action="rule-batch-apply">${tr('Apply')}</button>${actionButton('Cancel', 'close')}</div>`, false, el, { key: 'batch', raw: true });
+    showSheet(() => msg('batchTitle', { payee: payeeOf(r) }), () => `<p>${esc(msg('batchIntro', { category: recCatName(r), count }))}</p><div class="rows">${earlier.map((x) => row({ lead: recLead(x), t: esc(x.title), s: `${esc(recordDate(x.date))} · ${esc(recCatName(x))} → ${esc(recCatName(r))}`, amt: m(x.amountMinor / 100), chev: false })).join('')}</div><div class="preview-actions"><button type="button" class="primary" data-action="rule-batch-apply">${tr('Apply')}</button>${actionButton('Cancel', 'close')}</div>`, false, el, { key: 'batch', raw: true });
     return true;
   }
   if (action === 'rule-batch-apply') {
-    const earlier = earlierRecords(r); earlier.forEach((x) => { LEDGER_EDITS[x.id] = { ...(LEDGER_EDITS[x.id] || {}), category: r.category }; }); rederive();
-    recRuleAdd(payeeOf(r), r.category); /* LANE:records */
-    UI.rule = { id, saved: msg('ruleSaved', { category: categoryName(r.category), payee: payeeOf(r), count: countText(earlier.length, 'record', 'records', 'операция', 'операции', 'операций') }) };
+    const earlier = earlierRecords(r), cat = r.catId || r.category;
+    const res = recWrite(() => { earlier.forEach(x => { const patch = recCategoryPatch(cat, x); if (recOwns(x.id)) recEditOwned(x.id, patch); else LEDGER_EDITS[x.id] = { ...(LEDGER_EDITS[x.id] || {}), ...patch }; }); rederive(); recRuleAdd(payeeOf(r), cat); return {}; });
+    if (!res.ok) { UI.sheet.ask = () => recFailAsk('rule-batch-apply', 'rec-rule-batch-keep', 'Nothing was changed. Try again.'); render(); return true; } /* LANE:records */
+    UI.rule = { id, saved: msg('ruleSaved', { category: recCatName(r), payee: payeeOf(r), count: countText(earlier.length, 'record', 'records', 'операция', 'операции', 'операций') }) };
     closeSheet(); return true;
   }
   if (action === 'record-duplicate') { if (!UI.sheet) UI.returnAction = 'record-duplicate'; recDuplicate(id); return true; } /* LANE:records */
@@ -7364,7 +7371,7 @@ function stSetSpaces(mode) {
 const ST_ROLES = ['Administrator', 'Editor', 'Viewer'];
 const ST_RIGHTS = { Owner: 'Full control, including members and deletion of the space.', Administrator: 'Can add, edit, and delete any record. Can invite and export.', Editor: 'Can add records and edit any record. Cannot invite or export.', Viewer: 'Can read records. Cannot change them.' };
 const stSpace = (id = ST.space) => ST.spaces.find((x) => x.id === id);
-const stRole = (sp = stSpace()) => sp.members.find((m) => m.id === 'you')?.role || 'Owner'; /* the person's own role here; ST_RIGHTS says what it allows */
+const stRole = (sp = stSpace()) => sp.members.find((m) => m.id === 'you')?.role || (sp.shared ? 'Unavailable' : 'Owner'); /* the person's own role here; ST_RIGHTS says what it allows */
 function stCanWrite() { return S.detail !== 'ro' && ['Owner', 'Administrator', 'Editor'].includes(stRole()); }
 const stCanExport = () => ['Owner', 'Administrator'].includes(stRole());
 const stCanDelete = () => stRole() === 'Owner' && !isReadOnly() && stSpace().id !== 'personal'; /* Personal is app-owned and stays */
@@ -7431,7 +7438,7 @@ function stRoot() {
     stCell('Categories and tags', { icon: 'tag', value: stCount(stCatRows().filter((c) => !c.archived).length, 'category', 'categories', 'категория', 'категории', 'категорий'), action: 'st-page:categories' }),
     stCell('Payees and rules', { icon: 'wand.and.stars', value: stCount(recRuleCount(), 'rule', 'rules', 'правило', 'правила', 'правил'), action: 'st-page:payees' }),
     stCell('Templates', { icon: 'square.on.square', value: stCount(sp.tpls.length, 'template', 'templates', 'шаблон', 'шаблона', 'шаблонов'), action: 'st-page:templates' }),
-    stCell('Trash', { icon: 'trash', value: stCount(stOwn() ? TRASHED.size : 0, 'record', 'records', 'операция', 'операции', 'операций'), action: 'st-trash' }),
+    stCell('Trash', { icon: 'trash', value: stCount(recTrashCount(), 'record', 'records', 'операция', 'операции', 'операций'), action: 'st-trash' }),
     stCell('Import and export', { icon: 'tray.and.arrow.down', action: 'st-page:data' })], { foot: sp.shared ? esc(msg('stScopeSpaceFoot', { space: stName(sp) })) : '' });
   const youHere = stGroup(msg('stScopeYouHere', { space: name }), [
     stOwn() && stCell('Customize Overview', { icon: 'square.grid.2x2', action: 'st-customize' }), /* a space without records has no dashboard to arrange */
@@ -8090,7 +8097,7 @@ Object.assign(ACTION_HANDLERS, {
     render(); focusAction('st-pc:' + k);
   },
   'st-customize': (_a, el) => { if (!stOwn()) return; UI.draftDashboard = { order: [...UI.dashboard], hidden: [...UI.hiddenBlocks] }; customizeSheet(el); },
-  'st-trash': (_a, el) => stOwn() ? trashSheet(el) : stOpenSheet(() => tr('Trash'), () => `<p>${esc(tr('Trash is empty.'))}</p>`, el, 'st-trash'),
+  'st-trash': (_a, el) => trashSheet(el),
   'st-backup': (_a, _el, action) => { ST.backupNow = true; stRefresh(action); },
   'st-restore-open': (d, el) => {
     if (d === 'bad') { ST.restoreErr = true; stRefresh('st-restore-open:bad'); return; } /* a damaged copy is refused before anything changes */
@@ -8660,7 +8667,7 @@ function recReset() { Object.assign(REC, recInitial()); }
 function recResetTransient() { if (REC.ai) clearTimeout(REC.ai.timer); if (REC.voice) clearTimeout(REC.voice.timer); REC.ai = null; REC.voice = null; REC.review = null; REC.saved = null; REC.sel = { on: false, ids: new Set() }; REC.swipe = null; REC.inplaceFail = null; REC.batchFail = null; REC.batchOp = null; REC.undo = null; REC.pageAsk = null; REC.drag = null; if (REC.press) clearTimeout(REC.press.timer); REC.press = null; REC.curQ = ''; REC.catQ = ''; REC.na = REC.an = REC.op = REC.rc = REC.ucur = REC.ua = REC.acctFail = null; REC.ucurQ = ''; REC.ce = REC.ge = REC.pe = REC.re = REC.te = REC.pk = REC.tg = null; REC.ruleNote = ''; REC.tplNote = ''; REC.att = null; REC.loc = null; REC.split = null; REC.undoSid = ''; }
 const recSyncWaits = () => stSyncNow() === 'offline' || REC.panel.net === 'offline';
 /* every write path asks here first: a failing store changes nothing */
-function recWrite(fn) { if (REC.panel.fail) return { ok: false, reason: 'storage' }; return { ok: true, ...fn() }; }
+function recWrite(fn) { if (isReadOnly()) return { ok: false, reason: 'access' }; if (REC.panel.fail) return { ok: false, reason: 'storage' }; return { ok: true, ...fn() }; }
 
 /* ----- accounts and balances (one formula for every unit: opening + effects dated from the opening's day up to today) ----- */
 function recDemoAccounts(src, o = {}) { /* the demo accounts of a derived or scenario input, in display order, with the Credit card; o.base leaves out the units that a person added */
@@ -8755,9 +8762,16 @@ function recEditOwned(id, patch) { /* an edit of a session record: the fields ch
 }
 function recTrashGroup(id) { const g = recGroupOf(id); (g ? g.ids : [id]).forEach((x) => TRASHED.add(x)); rederive(); }
 function recRestoreGroup(id) { const g = recGroupOf(id); (g ? g.ids : [id]).forEach((x) => TRASHED.delete(x)); rederive(); }
-ACTION_HANDLERS['untrash'] = (id) => { if (isReadOnly()) return; if (recRestoreGroup(id) === false) { render(); return; } UI.notice = null; render(); (UI.sheet ? document.querySelector('[role="dialog"]') : document.querySelector(`[data-action="record:${cssq(id)}"]`))?.focus({ preventScroll: true }); };
+ACTION_HANDLERS['untrash'] = (id) => {
+  const own = REC.ledger.find(r => r.id === id), g = recGroupOf(id);
+  if (own ? own.space !== ST.space || own.demo !== recSpaceInView() : g ? g.space !== ST.space || g.demo !== recSpaceInView() : !recSpaceInView()) return;
+  const res = recWrite(() => ({ restored: recRestoreGroup(id) !== false }));
+  if (!res.ok) { if (UI.sheet) UI.sheet.ask = () => recFailAsk('untrash:' + id, 'rec-restore-keep', 'Nothing was changed. Try again.'); else UI.notice = { text: res.reason === 'access' ? 'Access changed' : 'Could not save', action: 'untrash:' + id, label: 'Retry' }; render(); return; }
+  if (UI.sheet) UI.sheet.ask = null;
+  if (!res.restored) { render(); return; } UI.notice = null; render(); (UI.sheet ? document.querySelector('[role="dialog"]') : document.querySelector(`[data-action="record:${cssq(id)}"]`))?.focus({ preventScroll: true }); };
+ACTION_HANDLERS['rec-restore-keep'] = () => { if (UI.sheet) UI.sheet.ask = null; render(); };
 const recMonthRecords = () => D.ledger.filter((x) => !D.monthActual.includes(x)); /* earlier than September, or after today */
-const recTrashSource = (list) => [...list, ...REC.ledger.filter((r) => r.demo).map(recFixtureOf)]; /* the Trash sheet lists session records beside the fixture ones */
+const recTrashSource = (list) => [...(recSpaceInView() ? list : []), ...REC.ledger.filter((r) => r.space === ST.space && r.demo === recSpaceInView()).map(recFixtureOf)]; /* the Trash sheet lists session records beside the fixture ones */
 
 /* ----- quote: the amount of a draft in the account unit and in the reporting currency, with the accepted rate ----- */
 function recQuote(d) {
@@ -9248,13 +9262,27 @@ function recOutsideGroups(groups) { /* records outside the month: after today be
   return group('Dated after today', 'calendar.badge.clock', 'Left out of this month\'s totals until their date.', future) + groups + group('Before September', 'clock', 'Kept in history. Not part of this month\'s totals.', earlier);
 }
 const recSpaceRecords = (sp) => REC.ledger.filter((r) => r.space === sp.id && !r.demo && !TRASHED.has(r.id));
+Object.assign(RU_COPY, { 'Access changed': 'Доступ изменился', 'Your changes are kept. Return to the original space or ask its owner for edit access.': 'Изменения сохранены в черновике. Вернитесь в исходное пространство или попросите его владельца предоставить право редактирования.' });
+const recCurrentRecords = () => recSpaceInView() ? D.ledger : recSpaceRecords(stSpace()).map((r) => ({ ...r, amountMinor: actualMinor(r.amount) }));
+const recCurrentActual = () => recCurrentRecords().filter((r) => r.date >= REC_OPEN_DATE && r.date <= REC_TODAY);
+const recCurrentGroups = () => recLiveGroups().filter((g) => g.space === ST.space && g.demo === recSpaceInView());
+
+function recTrashCount() {
+  const ids = new Set(recTrashSource(scenarioInput(reviewScenario).ledger).filter((r) => TRASHED.has(r.id)).map((r) => recGroupOf(r.id)?.gid || r.id));
+  Object.values(REC.groups).filter((g) => g.space === ST.space && g.demo === recSpaceInView() && TRASHED.has(g.ids[0])).forEach((g) => ids.add(g.gid));
+  return ids.size;
+}
+
+function recNoticeMarkup() {
+  return UI.notice ? `<div class="notice" role="status">${esc(tr(UI.notice.text))}<span class="sp"></span><button type="button" data-action="${esc(UI.notice.action)}">${esc(tr(UI.notice.label))}</button></div>` : '';
+}
 function recSpaceScreen(sp) { /* a space with records of its own: the summary and the rows by day (the demo ledger belongs to Personal) */
   if (S.screen === 'planning') return recSpacePlanning(sp);
   const xs = recSpaceGroups(sp), recs = recSpaceRecords(sp).map((r) => ({ ...r, amountMinor: actualMinor(r.amount) })).sort((a, b) => b.date.localeCompare(a.date)), month = recs.filter((r) => r.date <= REC_TODAY && r.date >= REC_OPEN_DATE);
   const inc = recActualSum(month, 1) / 100, exp = recActualSum(month, -1) / 100;
   const dates = [...new Set([...recs.map((r) => r.date), ...xs.map((g) => g.date)])].sort().reverse();
-  const group = (date) => `<div class="gh"><b>${esc(recordDate(date))}</b></div><div class="rows">${xs.filter((g) => g.date === date).map((g) => row({ key: 'xfer-space:' + g.gid, lead: glyph('transfer'), t: esc(recXferTitle(g)), s: `${esc(tr('Transfer'))}${g.date > REC_TODAY ? ' · ' + esc(tr('Dated after today')) : ''}`, amt: `<span class="tab">${esc(recFmt(-g.sent, g.fromCur))}</span>`, amt2: g.fromCur !== g.toCur ? esc(recFmt(g.received, g.toCur, { sign: true })) : '', chev: false })).join('')}${recs.filter((r) => r.date === date).map((r) => row({ key: 'rec-space:' + r.id, lead: recLead(r), t: esc(r.title), s: `${esc(recCatName(r))} · ${esc(r.account)}${r.date > REC_TODAY ? ' · ' + esc(tr('Dated after today')) : ''}`, amt: m(r.amountMinor / 100, 'EUR', { sign: r.kind === 'income' }), amtCls: r.kind === 'income' ? 'pos' : '', amt2: esc(recOriginalMoney(r.originalAmount)), chev: false })).join('')}</div>`;
-  return `<div class="lead">${trow(T(S.screen), '')}<div class="record-summary"><p>${esc(countText(recs.length + xs.length, 'record', 'records', 'операция', 'операции', 'операций'))}</p><div class="figs"><div class="f"><div class="k">${tr('Income')}</div><div class="v pos">${m(inc)}</div></div><div class="f"><div class="k">${tr('Expense')}</div><div class="v">${m(exp)}</div></div><div class="f"><div class="k">${tr('Difference')}</div><div class="v">${m(inc - exp, 'EUR', { sign: true })}</div></div></div></div></div><div class="page">${dates.map(group).join('')}</div>`;
+  const group = (date) => `<div class="gh"><b>${esc(recordDate(date))}</b></div><div class="rows">${xs.filter((g) => g.date === date).map((g) => recXferRow(g, { future: g.date > REC_TODAY })).join('')}${recOutRows(recs.filter((r) => r.date === date))}</div>`;
+  return `<div class="lead">${trow(T(S.screen), '')}<div class="record-summary"><p>${esc(countText(recs.length + xs.length, 'record', 'records', 'операция', 'операции', 'операций'))}</p><div class="figs"><div class="f"><div class="k">${tr('Income')}</div><div class="v pos">${m(inc)}</div></div><div class="f"><div class="k">${tr('Expense')}</div><div class="v">${m(exp)}</div></div><div class="f"><div class="k">${tr('Difference')}</div><div class="v">${m(inc - exp, 'EUR', { sign: true })}</div></div></div></div></div>${recNoticeMarkup()}<div class="page">${recSelectBar()}${dates.map(group).join('')}${recBatchBar()}</div>`;
 }
 
 /* ----- actions ----- */
@@ -9264,7 +9292,7 @@ function recDuplicate(id) { /* a copy of a record, dated today: nothing is saved
   if (r.kind === 'transfer') { recDuplicateTransfer(r.group); return; }
   const o = recParseOriginal(r.originalAmount), cur = o ? o.cur : 'EUR', minor = o ? o.minor : Math.abs(r.amountMinor);
   UI.entry = null;
-  recOpenEntry({ kind: recordType(r), method: 'duplicate', payee: r.payee || r.title, cat: r.category in CAT && r.category !== 'uncat' ? r.category : '', catManual: true, account: r.account, cur, curChosen: true, amount: hiddenAmounts ? '' : recAmtPlain(minor, cur), tags: [...(r.tags || [])], note: r.note || '', excluded: false, origin: { id: r.id }, refundOf: r.refundOf || '', fresh: true });
+  recOpenEntry({ kind: recordType(r), method: 'duplicate', payee: r.payee || r.title, cat: recCatOf(r)?.id || (r.category in CAT && r.category !== 'uncat' ? r.category : ''), catManual: true, account: r.account, cur, curChosen: true, amount: hiddenAmounts ? '' : recAmtPlain(minor, cur), tags: [...(r.tags || [])], note: r.note || '', excluded: false, origin: { id: r.id }, refundOf: r.refundOf || '', fresh: true });
 }
 ACTION_HANDLERS['add'] = (_a, el) => {
   if (isReadOnly()) return;
@@ -9987,8 +10015,8 @@ const recRecordExtras = (r) => REC_RECORD_SECTIONS.map((f) => f(r)).join('');
 
 /* ----- the transfer detail and the rows of a transfer ----- */
 function recViewOf(id) { /* hook of recordView: a record outside the month (S4), and the view of a transfer, by either leg */
-  const outside = recOutsideRecord(id); if (outside) return outside;
-  const g = recLiveGroups().find((x) => x.ids.slice(0, 2).includes(id)); if (!g || g.demo !== stOwn()) return null;
+  const outside = recSpaceInView() ? recOutsideRecord(id) : null; if (outside) return outside;
+  const g = recLiveGroups().find((x) => x.ids.slice(0, 2).includes(id)); if (!g || g.space !== ST.space || g.demo !== recSpaceInView()) return null;
   return { id, kind: 'transfer', gid: g.gid, group: g, title: recXferTitle(g), payee: recXferTitle(g), date: g.date, account: g.from, category: 'transfer', amountMinor: -(g.eurSent ?? g.sent) };
 }
 function recHeroMoney(minor, cur, o = {}) {
@@ -10055,11 +10083,11 @@ function recRecordActions(action, el) { /* hook of recordActions: the trash of a
   return true;
 }
 function recTrashRows(items) {
-  const single = (r) => `<div class="preview-item"><b>${esc(r.title)}</b><p>${esc(recordDate(r.date))} · ${esc(categoryName(r.category))} · ${esc(r.account)}</p>${isReadOnly() ? '' : actionButton('Restore', 'untrash:' + r.id)}</div>`;
+  const single = (r) => `<div class="preview-item"><b>${esc(r.title)}</b><p>${esc(recordDate(r.date))} · ${esc(recCatName(r))} · ${esc(r.account)}</p>${isReadOnly() ? '' : actionButton('Restore', 'untrash:' + r.id)}</div>`;
   const grouped = (g) => `<div class="preview-item"><b>${esc(recXferTitle(g))}</b><p>${esc(recordDate(g.date))} · ${esc(tr('Transfer'))}${g.fee ? ' · ' + esc(tr('with a fee')) : ''}</p>${isReadOnly() ? '' : actionButton('Restore', 'untrash:' + g.ids[0])}</div>`;
   const seen = new Set(), out = [];
   items.forEach((r) => { const g = recGroupOf(r.id); if (!g) out.push(single(r)); else if (!seen.has(g.gid)) { seen.add(g.gid); out.push(grouped(g)); } });
-  Object.values(REC.groups).filter((g) => g.kind === 'transfer' && g.demo && TRASHED.has(g.ids[0]) && !seen.has(g.gid)).forEach((g) => out.push(grouped(g)));
+  Object.values(REC.groups).filter((g) => g.kind === 'transfer' && g.space === ST.space && g.demo === recSpaceInView() && TRASHED.has(g.ids[0]) && !seen.has(g.gid)).forEach((g) => out.push(grouped(g)));
   return out.length ? out.join('') : `<p>${tr('Trash is empty.')}</p>`;
 }
 const recSpaceGroups = (sp) => recLiveGroups().filter((g) => !g.demo && g.space === sp.id);
@@ -10803,6 +10831,7 @@ const recHeadNote = (r) => r && r.date > REC_TODAY && r.kind !== 'transfer' ? `<
 
 /* ----- in-place edits: a failed save keeps the old value and says so on the page ----- */
 function recInPlace(id, patch, quiet = false) { /* hook of editRecord; true when the value changed */
+  if (!recordView(id)) return false;
   const res = recWrite(() => {
     if (recOwns(id)) recEditOwned(id, patch); else { LEDGER_EDITS[id] = { ...(LEDGER_EDITS[id] || {}), ...patch }; rederive(); }
     return {};
@@ -10887,6 +10916,7 @@ function recApplySimpleEdit(d) { /* one record: a session record changes in plac
   rederive();
 }
 function recSaveEdit(d) { /* the write of an edit; a transfer replaces its legs and its fee in one group */
+  if (!recordView(d.editId) || isReadOnly()) return { ok: false, reason: 'access' };
   if (d.kind === 'Transfer') return recSaveTransfer(d);
   const bad = recValidate(d); if (bad) return { ok: false, reason: 'invalid', check: bad };
   return recWrite(() => { recApplySimpleEdit(d); return { ids: [d.editId] }; });
@@ -10902,8 +10932,9 @@ function recTrial(fn) { /* run an edit, read what it did, and put everything bac
 function recMetrics(accts, cats) { /* balances of the named accounts, spent of the named envelopes, and the month totals, in minor units */
   const bal = {}, env = {};
   accts.forEach((n) => { const a = recAcctByName(n); if (a) recAcctBals(stSpace(), a).forEach((x) => { bal[n + '|' + x.unit] = x.minor; }); });
-  cats.forEach((c) => { const e = D.envelopes.find((x) => x.c === c); if (e) env[c] = Math.round(e.spent * 100); });
-  return { bal, env, expense: Math.round(D.expense * 100), income: Math.round(D.income * 100) };
+  const actual = recCurrentActual();
+  cats.forEach((c) => { if (recSpaceInView()) { const e = D.envelopes.find((x) => x.c === c); if (e) env[c] = Math.round(e.spent * 100); } else env[c] = recActualSum(actual.filter((r) => r.category === c), -1); });
+  return { bal, env, expense: recActualSum(actual, -1), income: recActualSum(actual, 1) };
 }
 function recEffectLines(before, after) { /* the sentences of the effect: accounts, month totals, and budget envelopes that changed */
   const lines = [], line = (label, b, a) => msg('recBalLine', { account: label, before: recFmt(b, 'EUR'), after: recFmt(a, 'EUR') });
@@ -10913,7 +10944,7 @@ function recEffectLines(before, after) { /* the sentences of the effect: account
     lines.push(msg('recBalLine', { account: label, before: recFmt(before.bal[k], unit), after: recFmt(after.bal[k], unit) }));
   });
   [['Expense', 'expense'], ['Income', 'income']].forEach(([label, key]) => { if (before[key] !== after[key]) lines.push(msg('recEffectTotal', { label: tr(label), before: recFmt(before[key], 'EUR'), after: recFmt(after[key], 'EUR') })); });
-  Object.keys(before.env).forEach((c) => { if (before.env[c] !== after.env[c]) lines.push(line(categoryName(c), before.env[c], after.env[c])); });
+  Object.keys(before.env).forEach((c) => { if (before.env[c] !== after.env[c]) lines.push(line(recCatById(c)?.name || categoryName(c), before.env[c], after.env[c])); });
   return lines;
 }
 function recEditAccounts(d) {
@@ -10939,12 +10970,12 @@ function recPreviewBody() {
   return `${recGroup(esc(tr('Changes')), rows)}${effect.length ? recGroup(esc(tr('Effect')), effect.map((t) => `<div class="cell"><span class="k">${esc(t)}</span></div>`)) : ''}<div class="preview-actions"><button type="button" data-action="rec-edit-back">${esc(tr('Back'))}</button></div>${recDock('', tr('Save changes'), 'rec-edit-save', false, 'rec-edit-save')}`;
 }
 function recEditReview(d) { recRetain(); recOpen('preview', () => 'Review changes', recPreviewBody, document.getElementById('entry-save')); }
-function recEditFail() { recAsk('Could not save', 'Your changes are kept. Nothing was changed. Try again.', `<button type="button" class="primary" data-action="rec-edit-retry">${esc(tr('Retry'))}</button><button type="button" data-action="rec-edit-keep">${esc(tr('Keep editing'))}</button>`, 'rec-edit-keep'); }
+function recEditFail(reason = 'storage') { const access = reason === 'access' || isReadOnly(); recAsk(access ? 'Access changed' : 'Could not save', access ? 'Your changes are kept. Return to the original space or ask its owner for edit access.' : 'Your changes are kept. Nothing was changed. Try again.', `<button type="button" class="primary" data-action="rec-edit-retry">${esc(tr('Retry'))}</button><button type="button" data-action="rec-edit-keep">${esc(tr('Keep editing'))}</button>`, 'rec-edit-keep'); }
 function recEditSave() {
   const d = UI.entry; if (!d || !d.edit) return;
   if (d.kind === 'Transfer') d.saveToken ||= 'tok-' + REC.seq; /* a retry of one transfer edit carries one token */
   const res = recSaveEdit(d);
-  if (!res.ok) { recEditFail(); return; }
+  if (!res.ok) { recEditFail(res.reason); return; }
   UI.entry = null; UI.entryDismissal = null; closeSheet(true);
 }
 function recDiscardEdit() { /* the question of closing a changed edit (hook of recAskDiscard) */
@@ -10958,7 +10989,7 @@ function recEditButton(r) { /* the pencil: a transfer edits with its fee, a refu
 
 /* ----- the row: swipe actions, the menu, and the checkbox of Select mode ----- */
 const recUnesc = (t) => String(t).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&'); /* the title in a row is already escaped; the label escapes it once more */
-const recRowOn = () => S.screen === 'transactions' && !UI.page && stOwn() && !isReadOnly();
+const recRowOn = () => S.screen === 'transactions' && !UI.page && !isReadOnly();
 function recRowWrap(html, id) { /* wraps a Transactions row: the anchor of its menu, the swipe actions, or the checkbox */
   if (!id || !recRowOn() || (hiddenAmounts && !REC.sel.on)) return html;
   if (REC.sel.on) {
@@ -11024,8 +11055,8 @@ function recTrashNow(id) { /* the swipe: one write, or nothing; Undo brings the 
 }
 function recRowCatBody() {
   const r = recordView(REC.rowId); if (!r) return '';
-  const ids = recIsIncome(r) ? ['income'] : stCatRows().filter((c) => c.def && !c.sys && !c.archived).map((c) => c.id);
-  return `<div class="grp" role="radiogroup" aria-label="${esc(tr('Category'))}">${ids.map((id) => `<button type="button" class="cell" role="radio" aria-checked="${id === r.category}" data-action="rec-row-cat-set:${esc(id)}">${glyph(id)}<span class="k">${esc(categoryName(id))}</span>${id === r.category ? sf('checkmark', { cls: 'check' }) : ''}</button>`).join('')}</div>`;
+  const ids = recIsIncome(r) ? ['income'] : stCatRows().filter((c) => !c.sys && !c.archived).map((c) => c.id);
+  return `<div class="grp" role="radiogroup" aria-label="${esc(tr('Category'))}">${ids.map((id) => `<button type="button" class="cell" role="radio" aria-checked="${id === (r.catId || r.category)}" data-action="rec-row-cat-set:${esc(id)}">${recCatLead(recCatById(id))}<span class="k">${esc(recCatById(id).name)}</span>${id === (r.catId || r.category) ? sf('checkmark', { cls: 'check' }) : ''}</button>`).join('')}</div>`;
 }
 
 /* ----- Select mode and the batch actions ----- */
@@ -11037,15 +11068,16 @@ function recSelSync() { /* Select mode and an open swipe end when the screen, th
 }
 function recShownIds() { /* the records that the list shows now */
   if (UI.query || Object.keys(UI.filters).length || hiddenAmounts) return filteredRecords().map((x) => x.id);
-  return [...D.monthActual.map((x) => x.id), ...recMonthRecords().map((x) => x.id), ...recXferViews().map((x) => x.id)];
+  return [...recCurrentRecords().map((x) => x.id), ...recCurrentGroups().map((g) => g.ids[0])];
 }
 function recSelStart(id) {
-  if (isReadOnly() || !stOwn()) return;
+  if (isReadOnly() || (id && !recShownIds().includes(id))) return;
+  if (ipdTwoPane()) { UI.page = null; UI.pageReturn = null; UI.rule = null; } /* Select owns the list, so an open detail must not cancel it during render */
   REC.sel = { on: true, ids: new Set(id ? [id] : []), period: UI.period.transactions || 0 }; REC.swipe = null; REC.batchFail = null; UI.menu = null; render();
 }
 function recSelectBar() { /* the count and the selected total, under the summary */
   if (!REC.sel.on) return '';
-  const n = REC.sel.ids.size, shown = recShownIds(), recs = [...REC.sel.ids].map((id) => D.ledger.find((x) => x.id === id)).filter(Boolean);
+  const n = REC.sel.ids.size, shown = recShownIds(), recs = [...REC.sel.ids].map((id) => recordView(id)).filter((r) => r && r.kind !== 'transfer');
   let totals = '';
   if (n && !hiddenAmounts) {
     const conv = recs.filter((x) => x.originalAmount), missing = conv.some((x) => recRate(recParseOriginal(x.originalAmount).cur, 'EUR').rate === null);
@@ -11079,7 +11111,7 @@ function recBatchPlan(op) {
     if (op.kind === 'trash') { out.changes.push({ id, name, date: r.date }); return; }
     let from, to, same = '';
     if (xfer) same = 'Part of a transfer';
-    else if (op.kind === 'category') { if (recIsIncome(r) !== (op.value === 'income')) same = 'The type does not fit'; else if (r.category === op.value) same = 'Already has this value'; else { from = recCatName(r); to = categoryName(op.value); } }
+    else if (op.kind === 'category') { if (recIsIncome(r) !== (op.value === 'income')) same = 'The type does not fit'; else if ((r.catId || r.category) === op.value) same = 'Already has this value'; else { from = recCatName(r); to = recCatById(op.value)?.name || categoryName(op.value); } }
     else if (op.kind === 'tags') { const cur = r.tags || [], add = op.tags.filter((t) => !cur.includes(t)); if (!add.length) same = 'Already has this value'; else { from = cur.join(', ') || tr('None'); to = [...cur, ...add].join(', '); } }
     else if (op.kind === 'trip') { if ((r.trip || '') === op.value) same = 'Already has this value'; else { from = r.trip || tr('None'); to = op.value || tr('None'); } }
     else if (op.kind === 'account') { if (r.account === op.value) same = 'Already has this value'; else { from = r.account; to = op.value; } }
@@ -11087,8 +11119,9 @@ function recBatchPlan(op) {
   });
   return out;
 }
+const recCategoryPatch = (cat, r) => ({ catName: undefined, catSym: undefined, catId: undefined, ...recCatStore(cat, recIsIncome(r), recSpaceInView()) });
 function recBatchPatch(op, r) {
-  if (op.kind === 'category') return { category: op.value, catName: undefined, catSym: undefined, catId: undefined };
+  if (op.kind === 'category') return recCategoryPatch(op.value, r);
   if (op.kind === 'tags') return { tags: [...new Set([...(r.tags || []), ...op.tags])] };
   if (op.kind === 'trip') return { trip: op.value || null };
   return { account: op.value };
@@ -11126,7 +11159,7 @@ function recBatchFieldBody() {
     const tags = stSpace().tags.filter((t) => !t.archived);
     return `<p>${esc(tr('Choose the tags to add to every selected record.'))}</p>${tags.length ? `<div class="grp" role="group" aria-label="${esc(tr('Tags'))}">${tags.map((t) => `<button type="button" class="cell" role="checkbox" aria-checked="${op.tags.includes(t.name)}" data-action="rec-batch-tag:${esc(t.name)}"><span class="k">${esc(t.name)}</span>${op.tags.includes(t.name) ? sf('checkmark', { cls: 'check' }) : ''}</button>`).join('')}</div>` : `<p>${esc(tr('No tags in this space yet.'))}</p>`}${recDock(op.tags.length ? '' : tr('Choose at least one tag.'), tr('Review'), 'rec-batch-review', !op.tags.length, 'rec-batch-review')}`;
   }
-  const rows = op.kind === 'category' ? stCatRows().filter((c) => c.def && !c.sys && !c.archived || c.id === 'income').map((c) => ({ v: c.id, label: esc(c.name), lead: glyph(c.id) }))
+  const rows = op.kind === 'category' ? stCatRows().filter((c) => !c.sys && !c.archived || c.id === 'income').map((c) => ({ v: c.id, label: esc(c.name), lead: recCatLead(c) }))
     : op.kind === 'trip' ? ['', ...TRIP_OPTIONS].map((t) => ({ v: t, label: esc(t || tr('None')), lead: '' }))
       : recAccounts().filter((a) => !a.archived).map((a) => ({ v: a.name, label: esc(a.name), lead: '', sub: esc(recAcctKindName(a)) }));
   return `<p>${esc(tr('Choose the new value for every selected record.'))}</p><div class="grp" role="radiogroup" aria-label="${esc(tr(op.kind === 'trip' ? 'Trip or event' : op.kind === 'account' ? 'Account' : 'Category'))}">${rows.map((x) => stCell(x.label, { raw: true, lead: x.lead, sub: x.sub, check: !!(op.picked && op.value === x.v), action: 'rec-batch-pick:' + x.v })).join('')}</div>`;
@@ -11134,7 +11167,7 @@ function recBatchFieldBody() {
 function recBatchPreviewBody() {
   const op = REC.batchOp; if (!op) return '';
   const plan = recBatchPlan(op), n = plan.changes.length, hid = hiddenAmounts;
-  const valueText = op.kind === 'tags' ? op.tags.join(', ') : op.kind === 'category' ? categoryName(op.value) : op.value || tr('None');
+  const valueText = op.kind === 'tags' ? op.tags.join(', ') : op.kind === 'category' ? (recCatById(op.value)?.name || categoryName(op.value)) : op.value || tr('None');
   const field = { category: 'Category', tags: 'Tags', trip: 'Trip or event', account: 'Account' }[op.kind];
   const list = plan.changes.slice(0, 5).map((c) => stCell(esc(c.name), { raw: true, sub: esc(`${recordDate(c.date)} · ${c.from} → ${c.to}`), chev: false }));
   const more = n > 5 ? `<p class="rec-gnote">${esc(msg('recBatchMore', { count: n - 5 }))}</p>` : '';
@@ -11150,7 +11183,7 @@ function recBatchRun() { /* apply the open batch: all records or none */
   if (!ids.length) return;
   const snap = recSnapIds(ids), res = recWrite(() => { recBatchDo(op, plan); return {}; });
   if (!res.ok) { REC.batchFail = { n: ids.length }; render(); document.querySelector('[data-action="rec-batch-retry"]')?.focus(); return; }
-  REC.batchFail = null; REC.undo = { op, ids, snap };
+  REC.batchFail = null; REC.undo = { space: ST.space, op, ids, snap };
   const text = op.kind === 'trash' ? msg('recBatchTrashed', { count: recBatchCount(ids.length, false) }) : msg('recBatchDone', { count: recBatchCount(ids.length, false) });
   REC.sel = recSelOff(); UI.sheet = null; UI.notice = { text, action: 'rec-batch-undo', label: 'Undo' }; render(); document.querySelector('.notice button')?.focus();
 }
@@ -11186,9 +11219,9 @@ Object.assign(ACTION_HANDLERS, {
   'rec-trash-cancel': () => recPageAskClose(),
   'rec-row-cat': (id, el) => { if (isReadOnly()) return; REC.rowId = id; recOpen('rowcat', () => 'Category', recRowCatBody, el); },
   'rec-row-cat-set': (cat) => {
-    const id = REC.rowId; if (!id) return;
+    const id = REC.rowId, r = id && recordView(id); if (!r || isReadOnly()) return;
     REC.rowCat = cat;
-    if (recInPlace(id, { category: cat }, true)) { UI.sheet = null; render(); document.querySelector(`[data-action="record:${cssq(id)}"]`)?.focus({ preventScroll: true }); return; }
+    if (recInPlace(id, recCategoryPatch(cat, r), true)) { UI.sheet = null; render(); document.querySelector(`[data-action="record:${cssq(id)}"]`)?.focus({ preventScroll: true }); return; }
     UI.sheet = null; recPageAsk(() => recFailAsk('rec-row-cat-retry', 'rec-trash-cancel', 'Nothing was changed. Try again.'));
   },
   'rec-row-cat-retry': () => { REC.pageAsk = null; if (REC.rowCat) ACTION_HANDLERS['rec-row-cat-set'](REC.rowCat); },
@@ -11217,8 +11250,9 @@ Object.assign(ACTION_HANDLERS, {
   'rec-batch-trash-confirm': () => { REC.pageAsk = null; recBatchRun(); },
   'rec-batch-trash-cancel': () => recPageAskClose(),
   'rec-batch-undo': () => {
-    const u = REC.undo; if (!u) return;
-    if (u.op.kind === 'trash') u.ids.forEach((id) => recRestoreGroup(id)); else recRestoreIds(u.snap);
+    const u = REC.undo; if (!u || u.space !== ST.space) return;
+    const res = recWrite(() => { if (u.op.kind === 'trash') u.ids.forEach((id) => recRestoreGroup(id)); else recRestoreIds(u.snap); return {}; });
+    if (!res.ok) { UI.notice = { text: res.reason === 'access' ? 'Access changed' : 'Could not save', action: 'rec-batch-undo', label: 'Retry' }; render(); return; }
     REC.undo = null; UI.notice = null; render(); document.querySelector('[data-action="more"]')?.focus({ preventScroll: true });
   },
 });
@@ -12655,15 +12689,16 @@ const REC_PLACE_SEARCH = [
   { ref: 'mk-fabrika', name: 'Fabrika Café', address: '8 Egnate Ninoshvili St, Tbilisi', x: 30, y: 26 },
   { ref: 'mk-dry-bridge', name: 'Dry Bridge Market', address: 'Dry Bridge, Tbilisi', x: 64, y: 70 },
 ];
-const recPlaceHere = () => AN_PLACES.findIndex((p) => p.here); /* Use current place: the reverse-geocoded current position */
+const recPlaceInSpace = (p) => !!p && (p.space || 'personal') === ST.space;
+const recPlaceHere = () => { const here = AN_PLACES.findIndex((p) => p.here && recPlaceInSpace(p)); return here >= 0 ? here : AN_PLACES.findIndex((p) => p.here); }; /* Use current place: the reverse-geocoded current position */
 const recLocNow = (t) => t.kind === 'draft' ? (UI.entry && UI.entry.location) || '' : ((recordView(t.id) || {}).location || '');
 const recLocKeyNow = (t) => (t.kind === 'draft' ? UI.entry && UI.entry.placeKey : (recordView(t.id) || {}).placeKey) ?? null;
 /* the suggestions for the typed text: saved places first, then the Apple Maps results that are not saved yet; one choice is checked */
 function recLocSuggest() {
   const l = REC.loc, query = String(l.place).trim().toLowerCase(); if (!l.typed || !query) return '';
   const hit = (x) => `${x.name} ${x.address}`.toLowerCase().includes(query); /* the name or the address, as the completer matches */
-  const saved = AN_PLACES.map((p, key) => ({ p, key })).filter(({ p }) => hit(p));
-  const found = REC_PLACE_SEARCH.map((r, i) => ({ r, i })).filter(({ r }) => hit(r) && !AN_PLACES.some((p) => p.ref === r.ref));
+  const saved = AN_PLACES.map((p, key) => ({ p, key })).filter(({ p }) => recPlaceInSpace(p) && hit(p));
+  const found = REC_PLACE_SEARCH.map((r, i) => ({ r, i })).filter(({ r }) => hit(r) && !AN_PLACES.some((p) => recPlaceInSpace(p) && p.ref === r.ref));
   const cell = (name, sub, check, action) => stCell(esc(name), { raw: true, sub: esc(sub), check, action });
   const groups = [];
   if (saved.length) groups.push(recGroup(esc(tr('Saved places')), saved.map(({ p, key }) => cell(p.name, p.address || (p.x == null ? tr('No map position') : ''), l.key === key, 'rec-loc-pick:' + key)), { role: 'radiogroup' }));
@@ -12683,17 +12718,24 @@ function recLocBody() {
 /* the place that Done saves, without a write: { key } of a saved place, or { place } that is added only when the record or the entry is saved. In order: the chosen saved place; the chosen result; the current place of the record when its name was retyped; the one saved place with exactly this name; else a new place without a map position. Two saved places with one name need a choice. */
 function recLocResolve(l) {
   const name = String(l.place).trim(); if (!name) return { key: null };
-  if (l.key != null && AN_PLACES[l.key]?.name === name) return { key: l.key };
+  if (l.key != null && recPlaceInSpace(AN_PLACES[l.key]) && AN_PLACES[l.key].name === name) return { key: l.key };
+  if (l.here && l.here.name === name) return { place: l.here };
   const res = l.result != null ? REC_PLACE_SEARCH[l.result] : null;
   if (res && res.name === name) {
-    const at = AN_PLACES.findIndex((p) => p.ref === res.ref);
+    const at = AN_PLACES.findIndex((p) => recPlaceInSpace(p) && p.ref === res.ref);
     return at >= 0 ? { key: at } : { place: { name: res.name, address: res.address, x: res.x, y: res.y, ids: [], ref: res.ref } };
   }
-  const was = recLocKeyNow(l.target); if (was != null && AN_PLACES[was]?.name === name) return { key: was };
-  const same = AN_PLACES.map((p, key) => key).filter((key) => AN_PLACES[key].name.toLowerCase() === name.toLowerCase());
+  const was = recLocKeyNow(l.target); if (was != null && recPlaceInSpace(AN_PLACES[was]) && AN_PLACES[was].name === name) return { key: was };
+  const same = AN_PLACES.map((p, key) => key).filter((key) => recPlaceInSpace(AN_PLACES[key]) && AN_PLACES[key].name.toLowerCase() === name.toLowerCase());
   return same.length === 1 ? { key: same[0] } : { place: { name, address: '', x: null, y: null, ids: [] } };
 }
-const recPlaceCommit = (res) => { if (!res.place) return res.key; AN_PLACES.push(res.place); return AN_PLACES.length - 1; }; /* in the same write as the record (native: one transaction) */
+const recPlaceCommit = (res) => { if (!res.place) return res.key; AN_PLACES.push({ ...res.place, space: ST.space }); return AN_PLACES.length - 1; }; /* in the same write as the record (native: one transaction) */
+function recLocUseHere(l) { /* device-position fixture is explicitly selected, then saved inside the target space */
+  const key = recPlaceHere(), p = AN_PLACES[key]; if (!p) return;
+  l.result = null; l.place = p.name;
+  if (recPlaceInSpace(p)) { l.key = key; l.here = null; }
+  else { l.key = null; l.here = { name: p.name, address: p.address || '', x: p.x, y: p.y, ids: [], here: true }; }
+}
 function recLocOpen(target, el) {
   if (isReadOnly()) return; if (target.kind === 'draft') recRetain();
   REC.loc = { target, place: recLocNow(target), key: recLocKeyNow(target), result: null, typed: false, err: false };
@@ -12730,11 +12772,11 @@ Object.assign(ACTION_HANDLERS, {
   'rec-loc-here': () => {
     const l = REC.loc; if (!l || isReadOnly()) return;
     if (REC.panel.location === 'ask') { recAsk('Allow Veyrandi to use your location while you use the app?', 'Veyrandi saves the place and its map position with the record. To name the place, Apple Maps receives your position.', `<button type="button" class="primary" data-action="rec-loc-allow">${esc(tr('Allow'))}</button><button type="button" data-action="rec-loc-deny">${esc(tr("Don't allow"))}</button>`); return; }
-    if (REC.panel.location === 'allowed') { l.key = recPlaceHere(); l.result = null; l.place = AN_PLACES[l.key].name; recAttRedraw('#rec-place'); return; }
+    if (REC.panel.location === 'allowed') { recLocUseHere(l); recAttRedraw('#rec-place'); return; }
     document.getElementById('rec-place')?.focus();
   },
-  'rec-loc-allow': () => { const l = REC.loc; REC.panel.location = 'allowed'; if (UI.sheet) UI.sheet.ask = null; if (l) { l.key = recPlaceHere(); l.result = null; l.place = AN_PLACES[l.key].name; } recAttRedraw('#rec-place'); },
-  'rec-loc-pick': (arg) => { const l = REC.loc, key = Number(arg); if (!l || !AN_PLACES[key]) return; l.key = key; l.result = null; l.place = AN_PLACES[key].name; recAttRedraw(`[data-action="rec-loc-pick:${key}"]`); },
+  'rec-loc-allow': () => { const l = REC.loc; REC.panel.location = 'allowed'; if (UI.sheet) UI.sheet.ask = null; if (l) { recLocUseHere(l); } recAttRedraw('#rec-place'); },
+  'rec-loc-pick': (arg) => { const l = REC.loc, key = Number(arg); if (!l || !recPlaceInSpace(AN_PLACES[key])) return; l.here = null; l.key = key; l.result = null; l.place = AN_PLACES[key].name; recAttRedraw(`[data-action="rec-loc-pick:${key}"]`); },
   'rec-loc-result': (arg) => { const l = REC.loc, i = Number(arg); if (!l || !REC_PLACE_SEARCH[i]) return; l.result = i; l.key = null; l.place = REC_PLACE_SEARCH[i].name; recAttRedraw(`[data-action="rec-loc-result:${i}"]`); },
   'rec-loc-deny': () => { REC.panel.location = 'denied'; if (UI.sheet) UI.sheet.ask = null; recAttRedraw('#rec-place'); },
   'rec-loc-done': () => { if (REC.loc) recLocSave(); },
@@ -13075,13 +13117,14 @@ function recUndoWrite(sid) { /* the parts and the transfers go, the original ret
 function recSplitMetrics(accts, cats) {
   const bal = {}, cat = {};
   accts.forEach((n) => { const a = recAcctByName(n); if (a) recAcctBals(stSpace(), a).forEach((x) => { bal[n + '|' + x.unit] = x.minor; }); });
-  cats.forEach((c) => { const e = D.cats.find(([id]) => id === c); cat[c] = e ? Math.round(e[1] * 100) : 0; });
-  return { bal, cat, expense: Math.round(D.expense * 100) };
+  const actual = recCurrentActual();
+  cats.forEach((c) => { cat[c] = recActualSum(actual.filter((r) => r.category === c), -1); });
+  return { bal, cat, expense: recActualSum(actual, -1) };
 }
 function recSplitEffectLines(b, a) {
   const lines = [];
   Object.keys(b.bal).forEach((k) => { if (b.bal[k] !== a.bal[k]) { const [n, u] = k.split('|'); lines.push(msg('recBalLine', { account: n, before: recFmt(b.bal[k], u), after: recFmt(a.bal[k], u) })); } });
-  Object.keys(b.cat).forEach((c) => { if (b.cat[c] !== a.cat[c]) lines.push(msg('recBalLine', { account: categoryName(c), before: recFmt(b.cat[c], 'EUR'), after: recFmt(a.cat[c], 'EUR') })); });
+  Object.keys(b.cat).forEach((c) => { if (b.cat[c] !== a.cat[c]) lines.push(msg('recBalLine', { account: recCatById(c)?.name || categoryName(c), before: recFmt(b.cat[c], 'EUR'), after: recFmt(a.cat[c], 'EUR') })); });
   if (b.expense !== a.expense) lines.push(msg('recEffectTotal', { label: tr('Expense'), before: recFmt(b.expense, 'EUR'), after: recFmt(a.expense, 'EUR') }));
   return lines;
 }
@@ -13149,7 +13192,7 @@ function recSplitRedraw(focus) { recAttRedraw(focus); }
 /* the split as it stands: the original, the parts, and Undo split */
 const recOriginalLine = (s) => msg('recOriginalLine', { payee: s.orig.payee, total: recFmt(s.orig.total, s.orig.cur) });
 function recSplitViewBody(sid) {
-  const s = REC.splits[sid]; if (!s) return `<p>${esc(tr('This split is no longer available.'))}</p>`;
+  const s = REC.splits[sid]; if (!s || s.space !== ST.space) return `<p>${esc(tr('This split is no longer available.'))}</p>`;
   const o = s.orig, rows = s.parts.map((p) => {
     if (p.kind === 'Expense') { const r = REC.ledger.find((x) => x.id === p.id); return recCell(r ? r.title : o.title, recFmt(-p.curMinor, o.cur), { action: 'record:' + p.id, sub: esc(`${recCatName(r || { category: p.cat || 'uncat' })} · ${o.account}`) }); }
     const g = REC.groups[p.gid]; return recCell(msg('recXferTitle', { from: o.account, to: p.to }), recFmt(p.unitMinor, g ? g.fromCur : o.cur), { action: 'record:' + (g ? g.ids[0] : ''), sub: esc(tr('Transfer')) });
@@ -13158,9 +13201,9 @@ function recSplitViewBody(sid) {
   return recGroup('', [`<div class="cell"><span class="k" id="rec-sp-orig">${esc(recOriginalLine(s))}</span></div>`]) + recGroup(esc(tr('Parts')), rows) + recGroup(esc(tr('Effect')), [`<div class="cell"><span class="k">${esc(msg('recSpStays', { total: recFmt(o.total, o.cur) }))}</span></div>`, ...moved], { foot: esc(tr('To change a part, undo the split first.')) })
     + (isReadOnly() ? '' : recGroup('', [stCell('Undo split', { icon: 'arrow.uturn.backward', cls: 'danger', action: 'rec-undo-split:' + sid })]));
 }
-function recSplitViewOpen(sid, el) { recOpen('splitview', () => 'Split purchase', () => recSplitViewBody(sid), el); }
+function recSplitViewOpen(sid, el) { if (REC.splits[sid]?.space !== ST.space) return; recOpen('splitview', () => 'Split purchase', () => recSplitViewBody(sid), el); }
 function recUndoBody() {
-  const s = REC.splits[REC.undoSid]; if (!s) return `<p>${esc(tr('This split is no longer available.'))}</p>`;
+  const s = REC.splits[REC.undoSid]; if (!s || s.space !== ST.space) return `<p>${esc(tr('This split is no longer available.'))}</p>`;
   const o = s.orig;
   const accts = [...new Set([o.account, ...s.parts.filter((p) => p.kind === 'Transfer').map((p) => p.to)])], cats = [...new Set([o.category, ...s.parts.filter((p) => p.kind === 'Expense').map((p) => { const r = REC.ledger.find((x) => x.id === p.id); return r ? r.category : p.cat || 'uncat'; })])];
   let lines = [tr('Amounts are hidden')];
@@ -13169,7 +13212,7 @@ function recUndoBody() {
   return `${err}<p class="rec-ctx" id="rec-undo-text">${esc(tr('The original returns as it was.'))}</p><p class="rec-ctx">${esc(tr('The parts and any transfer of this split are removed.'))}</p>${lines.length ? recGroup(esc(tr('Effect')), lines.map((t) => `<div class="cell"><span class="k">${esc(t)}</span></div>`)) : ''}${recDock('', tr('Undo split'), 'rec-undo-split-go', false, 'rec-undo-split-go')}`;
 }
 function recUndoGo() {
-  const sid = REC.undoSid; if (!sid || !REC.splits[sid] || isReadOnly()) return;
+  const sid = REC.undoSid; if (!sid || REC.splits[sid]?.space !== ST.space || isReadOnly()) return;
   const res = recWrite(() => { recUndoWrite(sid); return {}; });
   if (!res.ok) { recAsk('Could not save', 'Nothing was changed. The split stays as it was.', `<button type="button" class="primary" data-action="rec-undo-split-retry">${esc(tr('Retry'))}</button><button type="button" data-action="rec-undo-split-keep">${esc(tr('Keep editing'))}</button>`, 'rec-undo-split-keep'); return; }
   REC.undoSid = ''; UI.sheet = null; UI.page = null; S.screen = 'transactions'; render();
@@ -13198,7 +13241,7 @@ Object.assign(ACTION_HANDLERS, {
   'rec-sp-keep': () => recAskClose('rec-sp-go'),
   'rec-split-view': (sid, el) => { if (REC.splits[sid]) recSplitViewOpen(sid, el); },
   'rec-undo-split': (arg, el) => {
-    if (isReadOnly()) return; const id = currentRecordId(), s = arg ? REC.splits[arg] : id && (recSplitOfId(id) || (recordView(id) || {}).splitId && REC.splits[recordView(id).splitId]); if (!s) return;
+    if (isReadOnly()) return; const id = currentRecordId(), s = arg ? REC.splits[arg] : id && (recSplitOfId(id) || (recordView(id) || {}).splitId && REC.splits[recordView(id).splitId]); if (!s || s.space !== ST.space) return;
     REC.undoSid = s.sid; REC.undoErr = false; recOpen('undo-split', () => 'Undo split', recUndoBody, el);
   },
   'rec-undo-split-go': () => recUndoGo(),

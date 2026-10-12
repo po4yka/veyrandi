@@ -3707,7 +3707,7 @@ console.log(JSON.stringify({dup, ask1, preview, open, note, changed}));
         self.assertEqual(data['changed']['off'], 'true')
         self.assertIn('Enter a rate to save in GEL', data['changed']['why'])
 
-    def test_another_space_offers_no_select_swipe_or_row_menu_and_a_space_switch_ends_select(self):
+    def test_space_switch_ends_select_and_shared_space_offers_current_select(self):
         data = browser(S4_PRELUDE + """
 page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 tx(); startSel(); click('rec-sel-toggle:supermarket');
@@ -3718,7 +3718,7 @@ click('more'); const menu = qa('[role="menu"] [data-action]').map((x) => x.datas
 console.log(JSON.stringify({ended, menu, rows: qa('.rec-r').length, anchors: qa('.rec-anchor').length}));
 """)
         self.assertFalse(data['ended'])
-        self.assertNotIn('rec-select-start', data['menu'])
+        self.assertIn('rec-select-start', data['menu'])
         self.assertEqual((data['rows'], data['anchors']), (0, 0))
 
     # ----- Russian and focus -----

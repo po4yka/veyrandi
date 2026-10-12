@@ -431,7 +431,8 @@ click('st-revoke-confirm:inv-1');
 console.log(JSON.stringify({toolbar, menu, trash, ask, invites: page.run("stSpace().invites.length")}));
 """)
         self.assertEqual(data['toolbar'], 'privacy', 'Search reads the Personal ledger, so another space shows the privacy action')
-        self.assertEqual(data['menu'], 'MembersSpace settings', 'More outside Personal does not repeat the eye button')
+        self.assertEqual(data['menu'], 'SelectMembersSpace settings', 'Shared Transactions offers Select and its space commands')
+        self.assertNotIn('Hide amounts', data['menu'], 'More outside Personal does not repeat the eye button')
         self.assertEqual(data['trash'], 'Trash0\u00a0records', 'a count keeps its unit and the number and the unit do not break apart')
         self.assertIn('Revoke this invitation?', data['ask']['text'])
         self.assertEqual(data['ask']['invites'], 1)

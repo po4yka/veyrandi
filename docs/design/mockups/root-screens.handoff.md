@@ -795,9 +795,9 @@ Gap rows still deferred, with the reason:
   XLS, XLSX, OFX, QFX, and QIF have samples, an Account column that matches no
   account plans a new account with a preview, and account type, groups, repeat
   words, and emoji are mapped. Transfer pair review stays open.
-- Other spaces (rows 15, 30, 31, 32): the record page, Edit, swipe, row menu,
-  Select, attachments, location, and Split do not exist for records of another
-  space or a fresh Personal space.
+- Other spaces (rows 15, 30, 31, 32): closed by Current-space record journeys
+  below. Fresh Personal and shared session records use the common detail, Edit,
+  swipe, row menu, Select, attachment, location and supported expense Split flows.
 - Hidden-amounts mode offers no swipe or row menu on name-only rows, and no
   transfer edit (a transfer edit needs its amounts on screen).
 - Pending marker and stale edit (row 39): the stale warning is raised only from
@@ -2171,3 +2171,54 @@ Native acceptance still needs touch scrubbing, keyboard and VoiceOver selection,
 `test_mockup_confirmed_defects` passes 12 cases, including current-space source isolation and KWD/JPY precision. The shared/fresh search chrome remains unavailable; that source-isolation check does not prove a positive shared search journey. Browser captures under `.local-output/confirmed-*` show settled wage card/detail, profile draft/cancel, historical note search, and Capital in compact EN/light/normal and landscape iPad RU/dark/larger text. Source freshness was checked after full reload. Captures of closing animation ghosts were replaced; settled historical/Capital states contain no dialog or ghost.
 
 The repository gate passed after its machine-wide build slot became available: 1918 Python tests, Swift package tests, project/skill/privacy/lint/security checks, and production coverage 93.13 percent (floor 93.08 percent). Native UI, VoiceOver, provider validation, and durable storage checks remain unrun and out of scope.
+
+
+## Current-space record journeys (2026-10-12)
+
+Sources: DESIGN.md sections 2, 4, 6, 7 and 10; F-003, F-013, F-017, F-070,
+F-071 and F-093; the current-space record requirement in
+`openspec/changes/complete-space-record-journeys`.
+
+Fresh Personal and the Persisted spaces review scenario use the common record
+and transfer row controllers. Stable IDs resolve only in the active space and
+review mode. Each row opens detail, Edit, its row menu and supported swipe
+actions. Select and batch controls operate on the current-space list. A space
+switch ends selection. Entering Select from the iPad list toolbar clears its
+open detail so Select remains active. Transfer principal does not count as selected spending.
+
+The first EUR 60.00 expense from EUR 1000.00 leaves EUR 940.00. An Edit preview
+shows the current-space account and actual effects. EUR 65.00 replaces the
+payment effect once and leaves EUR 935.00. Failure or loss of write access keeps
+the draft for retry. Duplicate is an unsaved draft. Custom category names and
+marks survive detail, in-place correction and batch review. The existing payee
+rule review changes only the current-space matching records in one write.
+
+Atomic batch failure keeps selection and changes no record. Current-space
+Trash lists only that space, counts grouped transfers once and supports restore.
+Batch undo and single restore recheck write access and storage failure. A missing
+shared membership grants no write access. Foreign record, transfer and split
+routes do not expose or change another space. A stale Split undo command also
+checks its target space at confirmation.
+
+Attachments can be opened, replaced and removed through the current detail.
+Location can be typed or explicitly selected; saved-place suggestions are scoped
+to the active space. The device-position sample is copied into the target space
+only when selected and saved. Failure adds no place. These metadata changes do
+not move money. A Viewer can read retained attachment and location evidence and
+cannot edit it. Denied permission and unavailable files use the existing review
+states; no real permission or file service is called.
+
+The existing expense Split supports EUR 35.00 plus EUR 25.00 from EUR 60.00.
+The account stays at EUR 940.00, classifications total EUR 60.00, and source
+evidence remains linked to the first part. Failed confirmation changes nothing.
+Undo previews the current-space classification changes and restores the source
+once. Income and refund splits remain outside the supported Split contract.
+
+Hidden mode retains the existing protected-value behavior. At regular iPad
+widths the current-space list and detail share the two-pane workspace. EN/RU
+and larger text use the same controls. Writes are synthetic, in-memory and reset
+on reload. Native F-003/F-013/F-017/F-093 acceptance, durable storage, real files,
+permissions, sharing transport and remote authority enforcement remain open.
+
+Regression commands, browser observations and material gaps are recorded in
+[change evidence](../../../openspec/changes/complete-space-record-journeys/evidence.md).
