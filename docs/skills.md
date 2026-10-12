@@ -33,7 +33,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `ios-motion-review` | Review interruption, state correctness, accessibility, and observed motion | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-ui-stress-test` | Inspect a UI surface with difficult synthetic data and record reproducible findings | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-ui-prototype` | Compare isolated native variants with the same data and product meaning | Project-authored, PolyForm-Noncommercial-1.0.0 |
-| `ios-html-mockup` | Design Veyrandi screens as HTML wireframes, mockups, or prototypes in the iOS 27 design language | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `ios-html-mockup` | Design Veyrandi screens as HTML wireframes, mockups, or prototypes in the iOS 27 design language | Project-authored, PolyForm-Noncommercial-1.0.0; the taste review adapts ideas from [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill/tree/d237dd399d57524945c0c81327da5da19f7a468d/skills) (MIT) |
 | `ios-mockup-implementation` | Implement a screen in SwiftUI from its HTML mockup and handoff, with a recorded deviation list | Project-authored, PolyForm-Noncommercial-1.0.0 |
 
 The three AvdLee Swift specialist folders were installed with the `skill-installer`

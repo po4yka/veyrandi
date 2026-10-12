@@ -65,7 +65,9 @@ Report a conflict when a lower source would change a higher decision.
    open structure questions. Use [native component mapping](references/native-component-map.md)
    for component choices, adaptive layout, and OS availability. For financial values, select
    relevant examples from [financial scenarios and handoff](references/native-handoff.md);
-   use shared synthetic data with independently checked exact totals.
+   use shared synthetic data with independently checked exact totals. State the design read
+   and the mode (New, Preserve, or Overhaul) from [taste review](references/taste-review.md);
+   for an existing artifact, audit the affected screens before you change them.
 2. Research references with the Mobbin and 60fps MCP servers before you choose a layout or a
    unique element. Follow [design reference research](references/design-research.md); keep
    product names, links, and images out of the tracked artifact.
@@ -92,6 +94,8 @@ Report a conflict when a lower source would change a higher decision.
      and tint hues. It returns success for supported input. Keep primary text and actions
      readable; softer secondary and decorative colors are allowed. Input errors still fail.
    - Check for unintended horizontal overflow at the smallest layout in scope.
+   - Run sections A to C of the [taste review](references/taste-review.md) on the changed
+     screens. Record the findings, or "No findings", with the handoff evidence.
 7. Deliver the companion [native handoff](references/native-handoff.md): connect sources,
    states, expected data, components, decisions, and browser evidence to the selected native
    checks and the first proposed TDD slice. Name unrun checks. A mockup does not prove native

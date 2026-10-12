@@ -19,6 +19,7 @@ This directory holds the HTML design prototypes of Veyrandi. It contains offline
 
 - App screens at any fidelity: [ios-html-mockup](../../.agents/skills/ios-html-mockup/SKILL.md). Its visual system has priority over the generic HTML skill defaults.
 - Other HTML in this directory (the index, plans, diagrams): the routes in [docs/skills.md](../skills.md#effective-html-artifacts), with the Veyrandi tokens that the index already uses.
+- Generic frontend taste skills, such as user-level `design-taste-frontend` or `high-end-visual-design`, do not apply to app screens. Use the adapted checks in the skill's `references/taste-review.md` instead.
 - Native SwiftUI work that starts from a mockup: [ios-mockup-implementation](../../.agents/skills/ios-mockup-implementation/SKILL.md).
 
 ## HTML rules
