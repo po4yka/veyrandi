@@ -217,3 +217,14 @@ tests pass. The L light and xxL dark comparison screenshots were inspected: the
 legend and caption wrap without overlap or clipping. These screenshots are local
 review evidence under `.local-output/f10/`. Native Dynamic Type and VoiceOver
 remain unrun.
+
+## Design audit P2 (2026-10-12)
+
+Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audit-p2/`.
+
+- T1 Text tokens: `--label2` and `--lead-ink2` use the iOS secondary label
+  (`rgba(60,60,67,.60)` light, `rgba(235,235,245,.60)` dark) in every artifact.
+  Financial captions and the hero currency use the caption token (`--cap` /
+  `--lead-cap`: `rgba(60,60,67,.80)` light, `rgba(235,235,245,.60)` dark).
+  Connective words in a summary sentence stay in the secondary label.
+  Calendar: the lead caption and hero currency used the secondary label (3.30:1).

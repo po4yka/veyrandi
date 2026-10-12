@@ -1924,3 +1924,15 @@ regression in `tools/tests/test_mockup_design_audit_p1.py`.
 - Known limit: the Sync conflict review state is a conflict with Anna in the shared
   Home space, so it names Home even in the one-space default. A conflict with
   another person needs a shared space; use it with the Persisted spaces scenario.
+
+## Design audit P2 (2026-10-12)
+
+Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audit-p2/`.
+
+- T1 Text tokens: `--label2` and `--lead-ink2` use the iOS secondary label
+  (`rgba(60,60,67,.60)` light, `rgba(235,235,245,.60)` dark) in every artifact.
+  Financial captions and the hero currency use the caption token (`--cap` /
+  `--lead-cap`: `rgba(60,60,67,.80)` light, `rgba(235,235,245,.60)` dark).
+  Connective words in a summary sentence stay in the secondary label.
+  Root: `--label2` was .75 and the dark `--lead-cap` .72; the tile and trip-card
+  hero currency and the category share now use `--cap`.

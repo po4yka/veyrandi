@@ -28,7 +28,7 @@
   --glass-ink:#000;
   --status-ink:#000;
   /* lead sheet: the grouped background (Paper) by default */
-  --lead:#F2F2F7; --lead-ink:#000; --lead-ink2:rgba(60,60,67,.60); --lead-ink3:rgba(60,60,67,.30);
+  --lead:#F2F2F7; --lead-ink:#000; --lead-ink2:rgba(60,60,67,.60); --lead-ink3:rgba(60,60,67,.30); --lead-cap:rgba(60,60,67,.80);
   --lead-fill:rgba(120,120,128,.14); --lead-track:rgba(118,118,128,.18); --lead-pos:#00812F; --lead-warn:#B94E00; --lead-neg:#D41329;
   --lead-mix:14%; --tint-lead:var(--tint);
   color:var(--label); background:var(--bg); font-family:var(--font-content); -webkit-font-smoothing:antialiased;
@@ -42,11 +42,11 @@
   --c-subs:#E33EFA; --c-health:#FF5FAE; --c-fees:#02D2E1; --c-uncat:#8E8E93;
   --glass-fill:rgba(255,255,255,.13); --glass-rim:rgba(255,255,255,.35); --glass-edge:rgba(0,0,0,.40); --glass-shadow:rgba(0,0,0,.40);
   --glass-ink:#FFF; --status-ink:#FFF;
-  --lead:#1C1C1E; --lead-ink:#FFF; --lead-ink2:rgba(235,235,245,.60); --lead-ink3:rgba(235,235,245,.30);
+  --lead:#1C1C1E; --lead-ink:#FFF; --lead-ink2:rgba(235,235,245,.60); --lead-ink3:rgba(235,235,245,.30); --lead-cap:rgba(235,235,245,.60);
   --lead-fill:rgba(255,255,255,.10); --lead-track:rgba(255,255,255,.16); --lead-pos:#30D158; --lead-warn:#FF9230; --lead-neg:#FF5B5D; --lead-mix:22%;
 }
 /* Ink lead (owner proposal, light appearance only): a near-black sheet with white ink. */
-.app.ink:not(.dark){--lead:#131315;--lead-ink:#FFF;--lead-ink2:rgba(235,235,245,.62);--lead-ink3:rgba(235,235,245,.34);
+.app.ink:not(.dark){--lead:#131315;--lead-ink:#FFF;--lead-ink2:rgba(235,235,245,.62);--lead-ink3:rgba(235,235,245,.34);--lead-cap:rgba(235,235,245,.74);
   --lead-fill:rgba(255,255,255,.10);--lead-track:rgba(255,255,255,.16);--lead-pos:#30D158;--lead-warn:#FF9230;--lead-neg:#FF5B5D;--lead-mix:22%;
   --c-housing:#B78A66;--c-groceries:#00DAC3;--c-eating:#FFD600;--c-transport:#53D1FF;--c-subs:#E33EFA;--c-health:#FF5FAE;--c-fees:#02D2E1}
 .app.ink:not(.dark) .page{--c-housing:#7D5B43;--c-groceries:#008575;--c-eating:#A16A00;--c-transport:#007EAE;--c-subs:#B02FC2;--c-health:#C4267A;--c-fees:#02828F}
@@ -118,7 +118,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .lead .trow .per .sf{font-size:.8em;color:var(--tint-lead)}
 /* hero: Geist Bold digits; the sign uses the digit size, weight, and color (owner decision 2026-10-07); the currency is 0.58 of the digits in Medium and the caption color; the whole figure scales down as one unit */
 .hero{display:flex;align-items:baseline;font:700 var(--hero,48px)/1.05 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--lead-ink);margin-top:10px;white-space:nowrap;width:max-content;max-width:100%;transform-origin:left bottom}
-.hero .cur{font:500 .58em var(--font-display);color:var(--lead-ink2);letter-spacing:0;margin-right:.07em}
+.hero .cur{font:500 .58em var(--font-display);color:var(--lead-cap);letter-spacing:0;margin-right:.07em}
 .hero .sign{font:inherit;letter-spacing:0;margin-right:.02em}
 .hero.code .cur{font-size:.5em;margin-right:.14em}
 /* hero units: a count, a day count, a percent, or a per-day pace keeps the digit style; the unit uses the currency style */
@@ -126,7 +126,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .hero .unit.pct{margin-left:.04em}
 .hero.hid span:last-child{letter-spacing:.06em}
 .hero.hero-state{font:600 var(--state,28px)/1.3 var(--font-content);letter-spacing:0;white-space:normal;overflow-wrap:anywhere;width:auto}
-.lead .cap{font:400 var(--cap-s,15px)/1.35 var(--font-content);color:var(--lead-ink2);margin-top:4px;display:block}
+.lead .cap{font:400 var(--cap-s,15px)/1.35 var(--font-content);color:var(--lead-cap);margin-top:4px;display:block}
 /* a financial value in the caption keeps the label color (§11) */
 .lead .cap .cv{color:inherit}
 .lead .cap b{color:var(--lead-ink);font-weight:500}
@@ -162,8 +162,8 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .dark .pagebg{background:#000}
 /* the page under an Ink sheet keeps the light category colors */
 .app.ink:not(.dark) .pagebg{--c-housing:#7D5B43;--c-groceries:#008575;--c-eating:#A16A00;--c-transport:#007EAE;--c-travel:#743DD4;--c-subs:#B02FC2;--c-health:#C4267A;--c-fees:#02828F}
-.card{--lead:#FFF;--lead-ink:#000;--lead-ink2:rgba(60,60,67,.60);--lead-fill:rgba(120,120,128,.12);--lead-mix:14%;--hero:34px;--state:24px;border-radius:26px;padding:16px 16px 16px}
-.dark .card{--lead:#1C1C1E;--lead-ink:#FFF;--lead-ink2:rgba(235,235,245,.60);--lead-fill:rgba(255,255,255,.10);--lead-mix:22%}
+.card{--lead:#FFF;--lead-ink:#000;--lead-ink2:rgba(60,60,67,.60);--lead-cap:rgba(60,60,67,.80);--lead-fill:rgba(120,120,128,.12);--lead-mix:14%;--hero:34px;--state:24px;border-radius:26px;padding:16px 16px 16px}
+.dark .card{--lead:#1C1C1E;--lead-ink:#FFF;--lead-ink2:rgba(235,235,245,.60);--lead-cap:rgba(235,235,245,.60);--lead-fill:rgba(255,255,255,.10);--lead-mix:22%}
 .card .bh{display:flex;align-items:center;justify-content:space-between;font:600 17px var(--font-content);color:var(--lead-ink);margin:0}
 .card .bh .sf{font-size:.7em;color:var(--lead-ink2)}
 .card .hero{margin-top:8px}

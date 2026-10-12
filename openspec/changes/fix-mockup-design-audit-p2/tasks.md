@@ -1,0 +1,59 @@
+# Tasks
+
+Each item: add a regression at the artifact boundary and observe the audited
+failure; correct the artifact, observe green, update its handoff or notes and its
+evidence file, review the atomic diff, and commit it on main.
+
+## 1. Shared tokens (all artifacts)
+
+- [x] T1 One secondary-label value; financial captions and hero currency on the caption token.
+- [ ] T2 Fees in olive in every artifact, the index token table, and the visual-system reference.
+
+## 2. Root screens
+
+- [ ] R1 Icon tiles no longer inherit the dashboard `.tile` padding and direction.
+- [ ] R2 `.preview-sheet button` styles only action buttons, not rows or segments.
+- [ ] R3 Segmented controls keep a 32 pt track with a 44 pt hit area and one selected style.
+- [ ] R4 List sections use radius 26 at margin 20 with 52 pt rows.
+- [ ] R5 Category rows use the identity tile everywhere; stickers stay on chips and covers.
+- [ ] R6 Lead blocks show each figure once, in the DESIGN.md §4 order.
+- [ ] R7 Status labels in charts use a symbol in the status color and label-color text.
+- [ ] R8 Tab bar labels keep their size at larger text.
+- [ ] R9 Line breaks keep words, dates, and separator dots intact in EN and RU.
+- [ ] R10 Block headers push Envelopes, Upcoming, and Subscriptions pages; Record on a planned payment shows what it settles; the Trips report opens the trip page.
+- [ ] R11 Entry form: no errors before input, the app date format, unavailable methods look unavailable.
+- [ ] R12 Ask AI: no review text in the app layer, styled headings, one Cancel control, one clear next action.
+- [ ] R13 iPad: no empty columns, readable chart aspect, cover art inside the cover, bounded row width, 44 pt sidebar rows.
+- [ ] R14 Net worth chart labels do not overlap at RU xxL.
+- [ ] R15 App lock tile stays neutral while Off.
+- [ ] R16 Upcoming week grid: weekday case from the locale and tint selection.
+
+## 3. Calendar
+
+- [ ] C1 `--tint-text` for tint text in dark appearance.
+- [ ] C2 Planned-occurrence ring with the root metrics and the neutral color.
+- [ ] C3 Recorded rows with the identity tile.
+- [ ] C4 Month grid with the root tile metrics, colors, past state, and `aria-pressed`.
+- [ ] C5 44 pt targets and the root motion tokens.
+- [ ] C6 EN and RU through the shared `lang` key.
+
+## 4. Widgets
+
+- [ ] W1 `--tint-text` for tint text in dark appearance.
+- [ ] W2 Row counts from DESIGN.md §16 at size L.
+- [ ] W3 The stale small Budget keeps its bar.
+- [ ] W4 Lock Screen accessories have accessible names.
+- [ ] W5 The Trip figure uses the hero style.
+- [ ] W6 EN and RU through the shared `lang` key.
+
+## 5. Card catalogs
+
+- [ ] K1 Current decision state after 2026-10-08 in both catalogs.
+- [ ] K2 Live Activity and notification privacy labels; no chip in a hidden sentence.
+- [ ] K3 No claim of story pages that the catalog does not show.
+- [ ] K4 Review keys `chips` and `lead` as in root.
+
+## 6. Integrated validation
+
+- [ ] V1 Run the complete Python suite, strict change validation, and `./tools/check.sh`; record the results.
+- [ ] V2 Inspect the affected browser states and record the evidence and the unrun native checks.

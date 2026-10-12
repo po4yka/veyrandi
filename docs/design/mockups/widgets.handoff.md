@@ -172,3 +172,14 @@ whose platter stays dark in both appearances.
 Evidence: `ControlCenterGlyphTests` in `tools/tests/test_mockup_design_audit_p1.py`
 and `openspec/changes/fix-mockup-design-audit-p1/evidence/f07.md`. Native Control
 Center rendering is unrun.
+
+## Design audit P2 (2026-10-12)
+
+Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audit-p2/`.
+
+- T1 Text tokens: `--label2` and `--lead-ink2` use the iOS secondary label
+  (`rgba(60,60,67,.60)` light, `rgba(235,235,245,.60)` dark) in every artifact.
+  Financial captions and the hero currency use the caption token (`--cap` /
+  `--lead-cap`: `rgba(60,60,67,.80)` light, `rgba(235,235,245,.60)` dark).
+  Connective words in a summary sentence stay in the secondary label.
+  Widgets: adds `--lead-cap` for parity; widget captions already used `--cap`.

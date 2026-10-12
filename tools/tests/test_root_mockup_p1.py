@@ -8394,7 +8394,8 @@ class FixCssTests(unittest.TestCase):
         source = MOCKUP.read_text()
         self.assertIn('.notice button{min-height:44px;min-width:44px', source)
         self.assertIn('.seg button{min-height:44px', source)
-        self.assertIn('--label2:rgba(60,60,67,.75)', source)
+        self.assertIn('--label2:rgba(60,60,67,.60)', source)  # the iOS secondary label (visual-system.md); financial captions use --cap
+        self.assertIn('--cap:rgba(60,60,67,.80)', source)
         self.assertIn('.grp .cell .v.ph{color:var(--label2)}', source)
         self.assertIn('.rec-amt input::placeholder{color:var(--label2)}', source)
 

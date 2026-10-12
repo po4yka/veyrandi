@@ -2004,7 +2004,7 @@ return out;"""
         self.assertIn('235, 235, 245', ink['chevron'])
         self.assertIn('235, 235, 245', ink['sep'])
         self.assertEqual(data['paper-light']['name'], 'rgb(0, 0, 0)')
-        self.assertEqual(data['paper-light']['share'], 'rgba(60, 60, 67, 0.75)')  # the secondary label token is 0.75 so captions meet 4.5:1
+        self.assertEqual(data['paper-light']['share'], 'rgba(60, 60, 67, 0.8)')  # the category share is a financial caption on the caption token (4.5:1)
         self.assertEqual(data['paper-dark']['name'], 'rgb(255, 255, 255)')
         self.assertEqual(data['paper-dark']['share'], 'rgba(235, 235, 245, 0.6)')
 
