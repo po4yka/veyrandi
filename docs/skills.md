@@ -34,6 +34,8 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `ios-motion-design` | Choose purposeful native motion and define its states and verification | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-motion-review` | Review interruption, state correctness, accessibility, and observed motion | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-performance` | Measure and verify launch, MetricKit field metrics, memory, networking, and Swift code speed | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `ipados-adaptive` | iPad windows, sidebar and split layouts, menu bar, keyboard, pointer, drag and drop, scene count | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `macos-readiness` | Portable code for a future Mac app and the Mac platform decision | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-ui-stress-test` | Inspect a UI surface with difficult synthetic data and record reproducible findings | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-ui-prototype` | Compare isolated native variants with the same data and product meaning | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-html-mockup` | Design Veyrandi screens as HTML wireframes, mockups, or prototypes in the iOS 27 design language | Project-authored, PolyForm-Noncommercial-1.0.0; the taste review adapts ideas from [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill/tree/d237dd399d57524945c0c81327da5da19f7a468d/skills) (MIT) |
@@ -113,6 +115,12 @@ Use these procedures for distinct design and investigation tasks:
 - To measure launch, resume, memory, network, or code speed, or to check a
   performance claim, use [ios-performance](../.agents/skills/ios-performance/SKILL.md).
   It requires a baseline and a repeat measurement in the same configuration.
+- For iPad layout, windows, menu bar commands, keyboard, or pointer behavior, use
+  [ipados-adaptive](../.agents/skills/ipados-adaptive/SKILL.md). DESIGN.md
+  section 11 owns the iPad decisions.
+- When a change adds platform-specific code or discusses a Mac app, use
+  [macos-readiness](../.agents/skills/macos-readiness/SKILL.md). It keeps shared
+  code portable and adds no Mac target; the Mac route is a separate product decision.
 - To prepare fixtures or inspect a screen with difficult data, use
   [ios-ui-stress-test](../.agents/skills/ios-ui-stress-test/SKILL.md). Follow
   existing financial contracts and record the fixture and environment.

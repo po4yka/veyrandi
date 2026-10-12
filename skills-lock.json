@@ -704,6 +704,28 @@
         "type": "github"
       },
       "tree_sha256": "416e19611d5aa64dfca51ee3ca21e4e0a534d832cdd5f09e48106782b8eee2d9"
+    },
+    "ipados-adaptive": {
+      "files_sha256": {
+        "SKILL.md": "7312303e211adc8c987e29e0572f24f5eaca595fcd8d48d30aedb5bf79a7a282"
+      },
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "source": {
+        "author": "po4yka",
+        "type": "local"
+      },
+      "tree_sha256": "16dcd4bd2dc8cd7d2528ca294bd5f59529a955c0a7ad23cfdeba73086dcfe71a"
+    },
+    "macos-readiness": {
+      "files_sha256": {
+        "SKILL.md": "e1eaeb305eb9e97e88b0a73cbfa2809c966e15797a478fd5468e85ba11c47aa7"
+      },
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "source": {
+        "author": "po4yka",
+        "type": "local"
+      },
+      "tree_sha256": "526a8a1f880d44b9128f462e8917b40ba5c46dd0f226f51b1edbc3918301fe9d"
     }
   }
 }

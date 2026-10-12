@@ -52,6 +52,9 @@ share SwiftUI code when settings and APIs overlap. Treat Mac Catalyst and
 the unmodified iPad-on-Mac mode as separate product choices. A watchOS app
 requires its own target. Do not claim these platforms are supported before
 their app targets and runtime checks exist. [Apple: Multiplatform configuration](https://developer.apple.com/documentation/Xcode/configuring-a-multiplatform-app-target).
+The [iPad](../.agents/skills/ipados-adaptive/SKILL.md) and
+[Mac readiness](../.agents/skills/macos-readiness/SKILL.md) skills apply these
+rules to current work.
 
 For Watch, share domain values and rules rather than an entire phone screen.
 Choose independent operation or a paired companion flow when the Watch scope
