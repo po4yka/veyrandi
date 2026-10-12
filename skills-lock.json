@@ -638,6 +638,28 @@
         "type": "github"
       },
       "tree_sha256": "dd7120eae1c2cb186fb2a22eef164678d68478d2dd6488b4e15e8fe5cbec68d3"
+    },
+    "swiftdata-pro": {
+      "files_sha256": {
+        "LICENSE": "b9b479e6df9f27cbc8e7abe91f771b396f3f0fa114d070c7c0b02c820c6b74dc",
+        "SKILL.md": "79164f3bc4942b8ca384057cbe951ca7715aecee4970bea38781d91ddb1c442e",
+        "agents/openai.yaml": "4293560a9ce8fe893a81c8d64b2b472b47b4c679023ade972f4129636dd406d5",
+        "assets/swiftdata-pro-icon.png": "6be448484728cd09655bd877e7b450fff8b12839e7fd281f1edc406748ebc51d",
+        "assets/swiftdata-pro-icon.svg": "876f9b502c4565f51a9ef1e57c15fb0821e3272d28da32d2d42e13ecd9992425",
+        "references/class-inheritance.md": "05b22c87e9864a47517ba095c9a870dc320f0e6f4cd85ff9f0b54c5ca356a41d",
+        "references/cloudkit.md": "52a549b1713d55be183b79af595d37729426af0abea36ed05f932b718d8ee11f",
+        "references/core-rules.md": "8bf45a2af28bfb0648303bb520d3d317d2794b56fcfabe599c4785ccdf02f80a",
+        "references/indexing.md": "909167e538461bf517f8fc6b00bfe70d1c8ea19b12a4749088823c275de52a82",
+        "references/predicates.md": "623c3195fccdec0ec95c0291223ced7491025b04e59c0b4f4fe5ffd23eb1019b"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "swiftdata-pro",
+        "repository": "https://github.com/twostraws/SwiftData-Agent-Skill",
+        "revision": "922d989473a9914210b41529a1ac5636aff4b8c1",
+        "type": "github"
+      },
+      "tree_sha256": "7f5e1ab14e226a51b50feef3f7742a5ab1be92f2b3041e2b0557d00aa1cf1872"
     }
   }
 }

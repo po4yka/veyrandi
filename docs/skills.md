@@ -18,6 +18,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `swift-concurrency` | Swift 6 isolation, tasks, actors, Sendable, cancellation | [AvdLee/Swift-Concurrency-Agent-Skill](https://github.com/AvdLee/Swift-Concurrency-Agent-Skill/tree/d5770817d2622e1585b1f7eaebc791a9cb0959c8/skills/swift-concurrency), MIT |
 | `swift-testing-expert` | Swift Testing, async tests, isolation, parameterized tests | [AvdLee/Swift-Testing-Agent-Skill 1.2.0](https://github.com/AvdLee/Swift-Testing-Agent-Skill/tree/798e9b1a2bcac164d4f0c781908199e754f0bab6/swift-testing-expert), MIT |
 | `swiftui-pro` | SwiftUI code review: deprecated API, data flow, navigation, accessibility, localization, performance | [twostraws/SwiftUI-Agent-Skill 2.0.0](https://github.com/twostraws/SwiftUI-Agent-Skill/tree/f9800713b24580bc444931949aad4519128605e8/swiftui-pro), MIT |
+| `swiftdata-pro` | SwiftData review: autosave, relationships, delete rules, predicates, CloudKit limits, indexes | [twostraws/SwiftData-Agent-Skill 1.0](https://github.com/twostraws/SwiftData-Agent-Skill/tree/922d989473a9914210b41529a1ac5636aff4b8c1/swiftdata-pro), MIT |
 | `ux-writing` | Interface text: labels, alerts, empty states, errors, feature names | [Apple platform skills](#apple-platform-skills), MIT |
 | `typography` | Text styles, Dynamic Type, San Francisco and custom font scaling | [Apple platform skills](#apple-platform-skills), MIT |
 | `sf-symbols` | Symbol selection, rendering modes, custom symbols, symbol animation | [Apple platform skills](#apple-platform-skills), MIT |
@@ -50,9 +51,22 @@ code against its checklist, and use `swiftui-expert-skill` to write or restructu
 SwiftUI code. The skill states that iOS 27 is the default deployment target. For
 Veyrandi, the deployment target is iOS 26.0, so gate iOS 27 APIs as described below.
 
-Veyrandi supports Dynamic Type from the start. Data-layer and cloud
-skills can be selected after a concrete persistence and synchronization contract
-exists.
+Veyrandi supports Dynamic Type from the start. Cloud skills can be selected
+after a concrete synchronization contract exists.
+
+`swiftdata-pro` is the upstream folder at the pinned revision, with a copy of the
+upstream root license. Use it to write and review SwiftData code. It does not
+select SwiftData: [storage and sync](architecture/storage-and-sync.md) owns the
+persistence choice, and the skill text that the user prefers SwiftData everywhere
+does not apply. The storage document puts persistence models behind an
+app-specific adapter: domain values, commands, and read projections do not
+depend on `ModelContext` or model objects. Do not add `@Query` to views unless
+the storage design allows views to read persistence models. Its CloudKit reference
+describes automatic SwiftData sync. The storage document forbids that sync for
+plaintext financial models, and
+[security and recovery](architecture/security-and-recovery.md) owns the
+encrypted transport. The pre-release policy in `AGENTS.md` applies to every
+schema change.
 
 SwiftUI 5.2.1 replaced the setup pin 4.2.0 on user request. It adds guidance
 for resizable layouts, safe areas, display scale, toolbars, and soft deprecation.
@@ -154,6 +168,21 @@ The skills also name upstream skills that are not installed, for example
 routes above and `swiftui-expert-skill` instead. Some text states that iOS 27 is
 the default deployment target. For Veyrandi, the target is iOS 26.0: verify each
 API against the installed SDK and gate it with `#available`.
+
+## User-level Apple references
+
+A contributor can install Apple reference skills outside the repository, in the
+user skills directory. Examples are the Apple-authored Xcode 27 skills
+(`swiftui-specialist`, `swiftui-whats-new-27`, `app-intents-specialist`,
+`app-intents-whats-new-27`) and API or HIG references generated from Apple
+documentation, such as those in
+[Prisma-Labs-Dev/apple-skills](https://github.com/Prisma-Labs-Dev/apple-skills).
+Apple owns this content, so it is not tracked or locked here.
+
+No project instruction, check, or skill depends on these references. When one
+is present, the project routes in this document and the owning project
+documents take priority. The installed SDK is the source for API availability; a
+generated documentation copy can lack recent APIs.
 
 ## Design reference research
 
