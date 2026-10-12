@@ -102,6 +102,21 @@ out.segs = [...document.querySelectorAll('[role="dialog"] .seg button:not([aria-
 out.actions = [...document.querySelectorAll('[role="dialog"] .preview-actions button:not([class])')].map(look);
 return out;"""
 
+    def test_component_buttons_in_sheets_keep_their_own_look(self):
+        # review follow-up: the exclusion must not raise the rule's specificity over component rules such as .rec-tile and .rec-link
+        measure = """handleAction('add', document.body);
+const tile = document.querySelector('[role="dialog"] .rec-tile'), tcs = getComputedStyle(tile);
+const out = {tileH: Math.round(tile.getBoundingClientRect().height), tileR: tcs.borderTopLeftRadius, tileBg: tcs.backgroundColor};
+UI.sheet = null; render(); handleAction('entry:Expense', document.body);
+const link = document.querySelector('[role="dialog"] .rec-link'); out.link = link ? getComputedStyle(link).backgroundColor : null;
+return out;"""
+        data = chrome_cases([('screen=overview&mode=light&pal=harbor', '', measure)])[0]
+        self.assertGreaterEqual(data['tileH'], 96, data)
+        self.assertEqual(data['tileR'], '20px', data)
+        self.assertNotEqual(data['tileBg'], 'rgba(118, 118, 128, 0.12)', data)
+        if data['link'] is not None:
+            self.assertEqual(data['link'], 'rgba(0, 0, 0, 0)', data)
+
     def test_rows_and_unselected_segments_in_sheets_keep_their_own_look(self):
         data = chrome_cases([('screen=transactions&mode=light&pal=harbor', '', self.MEASURE)])[0]
         self.assertTrue(data['rows'] and data['segs'], data)

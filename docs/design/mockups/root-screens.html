@@ -584,7 +584,7 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .preview-sheet h3{font:600 17px var(--font-content);margin:18px 0 6px}
 .preview-sheet p{font-size:15px;line-height:1.45;margin:12px 0}
 .preview-sheet .preview-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.preview-sheet button:not(.row-main, .cell, .seg > button){min-height:44px;border:0;border-radius:14px;padding:10px 14px;font:600 15px var(--font-content);color:var(--tint);background:var(--fill2);cursor:pointer} /* the action-button look of a sheet; list rows and segments keep their own component style */
+.preview-sheet button:where(:not(.row-main, .cell, .seg > button)){min-height:44px;border:0;border-radius:14px;padding:10px 14px;font:600 15px var(--font-content);color:var(--tint);background:var(--fill2);cursor:pointer} /* the action-button look of a sheet; :where keeps the old specificity, so component rules (.rec-tile, .rec-link, .tp-x …) still win, and list rows, cells, and segments are excluded */
 .preview-sheet button.primary{background:var(--tint);color:var(--on-tint)}
 .preview-sheet button.danger{color:var(--neg)}
 .preview-sheet button:disabled{opacity:.5;cursor:default}.preview-sheet label{display:block;font-size:15px;margin:12px 0}

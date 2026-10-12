@@ -57,3 +57,7 @@ evidence file, review the atomic diff, and commit it on main.
 
 - [ ] V1 Run the complete Python suite, strict change validation, and `./tools/check.sh`; record the results.
 - [ ] V2 Inspect the affected browser states and record the evidence and the unrun native checks.
+
+## 7. Review follow-ups
+
+- [x] RV1 The sheet action-button rule keeps its specificity, so component buttons keep their look (review of R2).

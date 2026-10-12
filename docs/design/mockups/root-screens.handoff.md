@@ -2039,6 +2039,9 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   Capital "Assets" / "Liabilities" headers no longer use `text-transform:uppercase`
   (the copy rule: no case change in code); the strings keep their case. The selected
   day outline uses the tint, as every selection does (DESIGN.md §9).
+- RV1 (review of R2): the sheet action-button rule uses `:where(:not(...))`, so the
+  exclusions do not raise its specificity; the Add chooser tiles, text links, and other
+  component buttons keep their own style.
 
 ## 2026-10-12 taste audit, Overview and shared rows
 
