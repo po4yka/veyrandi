@@ -93,7 +93,7 @@ class DesignIndexTests(unittest.TestCase):
             const index = loadMockup(process.argv[1]);
             index.run("OWN.root = { screen: 'capital' }; OWN.widgets = { hidden: '1', look: 'clear' };");
             assert.ok(index.run("mockupHash('root')").startsWith('screen=capital&mode=light&pal=harbor'));
-            assert.equal(index.run("mockupHash('widgets')"), 'mode=light&look=clear&hidden=1&pal=harbor&size=L');
+            assert.equal(index.run("mockupHash('widgets')"), 'mode=light&look=clear&hidden=1&pal=harbor&size=L&lang=en');
             // Keys the index does not own survive a merge with the embed's current address.
             const merged = new URLSearchParams(index.run("mockupHash('root', S, OWN.root, 'screen=planning&chips=flat&lead=ink&mode=dark')"));
             assert.equal(merged.get('chips'), 'flat'); assert.equal(merged.get('lead'), 'ink');

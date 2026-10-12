@@ -119,6 +119,9 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .w .wh{display:flex;align-items:center;gap:6px;font:600 13px/1.2 var(--font-content);color:var(--label);white-space:nowrap;min-width:0}
 .w .wh .sf{font-size:13px;color:var(--label2);margin-right:1px;flex:none}.w .wh .lc{width:14px;height:14px;color:var(--label2)}
 .w .wh .sp{flex:1}
+.w-s .wh{gap:4px}.w-s .wh .sf{margin-right:0}.w-s .wh .sp{display:none}.w-s .wh small{margin-left:auto;flex:none} /* room for a longer name, as in Russian */
+.app.xl .w .status{white-space:normal;line-height:1.1} /* a longer status, as in Russian, wraps at larger text instead of cutting the amount */
+.w .wh .nm{min-width:0;overflow:hidden;text-overflow:ellipsis} /* a long name at a larger text size ends in an ellipsis; the space token stays */
 .w .wh small{font-weight:400;color:var(--label2);font-size:12px;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .w .wh small b{font-weight:600;color:var(--label)}
 /* hero: Geist Bold; 34 on small, 36 on medium and large; scaled down as one unit by fitHeroes */
@@ -127,7 +130,8 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .w .hero .unit{font:500 .58em var(--font-display);color:var(--cap);letter-spacing:0;margin-left:.2em} /* a count or day figure: the unit after the digits, like the currency (section 2) */
 .w .hero .cur{font:500 .58em var(--font-display);color:var(--cap);letter-spacing:0;margin-right:.09em}
 .w .hero .sign{font:inherit;letter-spacing:0;margin-right:.03em}
-.w .hero.hid span:last-child{font-size:.62em;letter-spacing:.08em}
+.w .hero.hid .m{font-size:.62em;letter-spacing:.08em}
+.w .hero .cur.after,.sy-sys .hero .cur.after{margin-right:0;margin-left:.15em} /* Russian order: the symbol after the digits (section 2) */
 .w .wc{font:400 12px/1.3 var(--font-content);color:var(--label2);margin-top:3px;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.w.w-s .wc{-webkit-line-clamp:3}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .w .wh .spc{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--fill);color:var(--label2);font:600 11px var(--font-content)}
@@ -325,7 +329,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .sy-sys .hero .cur,.sy-sys .hero .unit{font:500 .58em var(--font-display);color:var(--sy-ink2);letter-spacing:0}
 .sy-sys .hero .cur{margin-right:.09em}
 .sy-sys .hero .unit{margin-left:.2em}
-.sy-sys .hero.hid span:last-child{font-size:.62em;letter-spacing:.08em}
+.sy-sys .hero.hid .m{font-size:.62em;letter-spacing:.08em}
 .sy-cap{font:400 13px/1.35 var(--font-content);color:var(--sy-ink2);margin-top:4px}
 .sy-cap b{color:var(--sy-ink);font-weight:500}
 .sy-cap .cv{color:var(--sy-ink)}
@@ -414,20 +418,122 @@ function lc(name, o = {}) {
 }
 const r2 = (v) => Math.round(v * 100) / 100;
 const HID = '••••';
-/* Amount text. whole:true drops the minor units (owner decision 2026-10-05: a compact surface can show whole units; the accessible value stays exact). In hidden mode the symbol stays next to the hidden value. */
-function fmt(v, o = {}) {
-  if (S.hidden && !o.force) return `€${HID}`;
-  const n = Math.abs(v).toLocaleString('en-GB', o.whole ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const sign = v < 0 ? '−' : o.sign && v > 0 ? '+' : '';
-  return `${sign}€${n}`;
+/* ===== copy (owner decision 2026-10-12: the widgets read the shared lang key and keep EN and RU). English source text is the key: T() reads RU; M() reads whole
+   phrases with {placeholders} from MSG, so Russian can change the order (section 16); plural() gives the one, few, and many forms. Names that a person typed stay as typed. ===== */
+const RU = {
+  'Cash flow': 'Движение денег', Budget: 'Бюджет', Accounts: 'Счета', Upcoming: 'Предстоящие платежи', 'Net worth': 'Чистый капитал', Trip: 'Поездка',
+  Personal: 'Личное', 'Tbilisi trip': 'Поездка в Тбилиси',
+  Housing: 'Жильё', Groceries: 'Продукты', 'Eating out': 'Кафе и рестораны', Transport: 'Транспорт', Subscriptions: 'Подписки', Health: 'Здоровье', Fees: 'Комиссии',
+  Income: 'Доход', Expense: 'Расход', Other: 'Остальные', Difference: 'Разница', Remaining: 'Остаток', Estimate: 'Оценка',
+  'Amounts hidden': 'Суммы скрыты', 'Amounts are hidden': 'Суммы скрыты', 'minus ': 'минус ', 'plus ': 'плюс ',
+  Sep: 'сент.', 'Sep · in progress': 'сент. · период продолжается', Today: 'Сегодня', 'Next 14 days': 'Ближайшие 14 дней', Planned: 'Запланировано', planned: 'запланировано', renews: 'продление',
+  September: 'сентябрь', 'as of today': 'на сегодня', 'next 14 days': 'ближайшие 14 дней', '3 to 9 October': 'с 3 по 9 октября',
+  'Bank · EUR': 'Банк · EUR', Bank: 'Банк', 'Cash · EUR + GEL': 'Наличные · EUR + GEL',
+  'Ahead of pace': 'Быстрее темпа', 'Weekly expense totals': 'Расходы по неделям', income: 'доход', Updated: 'Обновлено в',
+  'Spent of planned': 'Потрачено из плана', 'Nothing recorded yet': 'Пока ничего не учтено',
+  'Open to view': 'Откройте, чтобы посмотреть', 'Data date': 'Дата данных', Locked: 'Заблокировано', 'Open to unlock': 'Откройте, чтобы разблокировать',
+  'Nothing<br>planned': 'Планов<br>нет', Incomplete: 'Неполный итог', '1 rate missing': 'Нет 1 курса', Placeholder: 'Заполнитель', 'Sep · 00 days left': 'сент. · осталось 00 дней',
+  'Budget, loading': 'Бюджет, загрузка', 'Budget, locked': 'Бюджет, заблокировано', 'Upcoming, nothing planned in the next 14 days': 'Предстоящие платежи, на ближайшие 14 дней ничего не запланировано',
+  'Accounts, incomplete total, one rate missing': 'Счета, неполный итог, нет одного курса',
+  'Add entry': 'Добавить запись', 'Add entry control': 'Кнопка «Добавить запись»', 'Lock Screen': 'Экран блокировки', d: 'дн',
+};
+const MSG = {
+  daysLeft: ['<b>{days}</b> left', 'осталось <b>{days}</b>'],
+  daysLeftPlain: ['{days} left', 'осталось {days}'],
+  nDays: ['{n} days', '{n}\u00a0дн.'],
+  remainingDays: ['Remaining · <b>{days}</b> left', 'Остаток · осталось <b>{days}</b>'],
+  hiddenDays: ['Amounts hidden · <b>{days}</b> left', 'Суммы скрыты · ещё <b>{n}\u00a0дн.</b>'],
+  remainingDaysSmall: ['Remaining · <b>{days}</b> left', 'Остаток · ещё <b>{n}\u00a0дн.</b>'],
+  sinceAug: ['<b>{v}</b> since Aug', '<b>{v}</b> с авг.'],
+  ratesOf: ['Rates of {date}', 'Курсы на {date}'],
+  through: ['Planned through {date}', 'Запланировано по {date}'],
+  aheadBy: ['Ahead of {even}pace <span class="by">by {v}</span>', 'Быстрее {even}темпа <span class="by">на {v}</span>'],
+  even: ['even ', 'равномерного '],
+  over: ['Over {v}', 'Перерасход {v}'],
+  left: ['{v} left', 'осталось {v}'],
+  countOf: ['{shown} of {total} {unit}', '{shown} из {total} {unit}'],
+  shown: ['{count} shown', 'показано: {count}'],
+  hiddenLabel: ['{head}: {period}, amounts hidden', '{head}: {period}, суммы скрыты'],
+  staleSaid: ['; Updated 08:12', '; обновлено в 08:12'],
+  cashS: ['{name}, {space}: difference {diff} in September, income {inc}, expense {exp}', '{name}, {space}: разница {diff} за сентябрь, доход {inc}, расход {exp}'],
+  cashWeeks: ['; weekly totals of recorded expense, income in weeks one and three', '; расходы по неделям, доход в первую и третью недели'],
+  cashL: ['{name}, {space}: difference {diff} in September; the largest category is {cat}, {v}', '{name}, {space}: разница {diff} за сентябрь; самая крупная категория — {cat}, {v}'],
+  budS: ['{name}, {space}: {v} remaining in September, {days} left, ahead of even pace', '{name}, {space}: остаток {v} за сентябрь, осталось {days}, быстрее равномерного темпа'],
+  budM: ['{name}, {space}: {v} remaining in September, {days} left, ahead of even pace by {ahead}', '{name}, {space}: остаток {v} за сентябрь, осталось {days}, быстрее равномерного темпа на {ahead}'],
+  budOver: ['; {env} is over by {v}', '; перерасход в категории «{env}» — {v}'],
+  accS: ['{name}, {space}: {v} in {count} as of today', '{name}, {space}: {v} на {count} на сегодня'],
+  accM: ['{name}, {space}: {v} in {count} at the rates of {date}; {rows}', '{name}, {space}: {v} на {count} по курсам на {date}; {rows}'],
+  ratesPeriod: ['rates of {date}', 'курсы на {date}'],
+  upM: ['{name}, {space}: {v} planned in the next 14 days; {rows}', '{name}, {space}: на ближайшие 14 дней запланировано {v}; {rows}'],
+  upRowSaid: ['{n} {day} {v}', '{n}, {day}, {v}'],
+  upL: ['{name}, {space}: {v} planned through {date}, {count}', '{name}, {space}: запланировано {v} по {date}, {count}'],
+  throughPeriod: ['planned through {date}', 'запланировано по {date}'],
+  nwS: ['{name}, {space}: {v} as of today, estimate, {g} since August', '{name}, {space}: {v} на сегодня, оценка, {g} с августа'],
+  nwM: ['{name}, {space}: {v} as of today, {g} since August, estimate; rising since June', '{name}, {space}: {v} на сегодня, {g} с августа, оценка; растёт с июня'],
+  tripS: ['{name}, {space}: {trip} in {days}, {range}', '{name}, {space}: {trip} через {days}, {range}'],
+  tripPlanned: [', {v} planned, nothing recorded yet', ', запланировано {v}, пока ничего не учтено'],
+  inlineAmt: ['Budget {v} left · {n} days', 'Бюджет · {v} · {n}\u00a0дн.'],
+  inlineGen: ['Budget · {days} left', 'Бюджет · осталось {days}'],
+  rectLeft: ['<b>{v}</b> left · {rest}', 'осталось <b>{v}</b> · {rest}'],
+  next: ['Next: {n}, {when}', 'Далее: {n}, {when}'],
+  nextGen: ['Next: {when}', 'Далее: {when}'],
+  week: ['{n} planned this week', '{items} на этой неделе'],
+  budSaidAmt: ['{v} remaining in September, {days} left', 'остаток {v} за сентябрь, осталось {days}'],
+  budSaidGen: ['September, {days} left', 'сентябрь, осталось {days}'],
+  rectAmt: ['{name}, September: {v} left, {days} left, ahead of pace', '{name}, сентябрь: остаток {v}, осталось {days}, быстрее темпа'],
+  rectGen: ['{name}, September: {days} left', '{name}, сентябрь: осталось {days}'],
+  rect2Amt: ['{name}: {n}, {day}, {v}; next: {n2}, {day2}', '{name}: {n}, {day}, {v}; далее: {n2}, {day2}'],
+  rect2Gen: ['{name}: {week}; next on {day}', '{name}: {week}; следующий — {day}'],
+  sbCash: ['{name}, data date {date}, open to view', '{name}, данные на {date}, откройте, чтобы посмотреть'],
+  sbBudget: ['{name}, September, {days} left', '{name}, сентябрь, осталось {days}'],
+};
+/* a shorter Russian name where a small widget or a Lock Screen title has no room for the block name */
+const RU_SHORT = { Upcoming: 'Платежи', 'Cash flow': 'Поток денег', 'Net worth': 'Капитал' };
+const ru = () => S.lang === 'ru';
+const T = (s) => (ru() ? RU[s] ?? s : s);
+const TS = (s) => (ru() ? RU_SHORT[s] ?? T(s) : s);
+const M = (key, vars = {}) => MSG[key][ru() ? 1 : 0].replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+const PLURAL = {
+  days: [['day', 'days'], ['день', 'дня', 'дней']], toStart: [['day to start', 'days to start'], ['день до начала', 'дня до начала', 'дней до начала']],
+  accounts: [['account', 'accounts'], ['счёт', 'счёта', 'счетов']], accountsIn: [['account', 'accounts'], ['счёте', 'счетах', 'счетах']],
+  categories: [['category', 'categories'], ['категория', 'категории', 'категорий']], items: [['item', 'items'], ['платёж', 'платежа', 'платежей']],
+  subscriptions: [['subscription', 'subscriptions'], ['подписка', 'подписки', 'подписок']],
+  /* after "of N" the unit stays as before in English; Russian "из N" takes the genitive */
+  'of:items': [['items', 'items'], ['платежа', 'платежей', 'платежей']], 'of:accounts': [['accounts', 'accounts'], ['счёта', 'счетов', 'счетов']],
+  'of:category groups': [['category groups', 'category groups'], ['группы категорий', 'групп категорий', 'групп категорий']], 'of:envelopes': [['envelopes', 'envelopes'], ['конверта', 'конвертов', 'конвертов']],
+};
+function plural(n, key) {
+  const [en, ruForms] = PLURAL[key];
+  if (!ru()) return n === 1 ? en[0] : en[1];
+  const rule = new Intl.PluralRules('ru').select(n);
+  return ruForms[rule === 'one' ? 0 : rule === 'many' ? 2 : 1];
 }
-const exact = (v, o = {}) => `${v < 0 ? 'minus ' : o.sign && v > 0 ? 'plus ' : ''}€${Math.abs(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const count = (n, key) => `${n}${ru() ? '\u00a0' : ' '}${plural(n, key)}`; /* Russian keeps a number with its noun on one line */
+/* Dates come from the locale (section 11): English keeps the fixture text; Russian uses Intl ru-RU. */
+const LOC = () => (ru() ? 'ru-RU' : 'en-GB');
+const day = (iso) => new Date(`${iso}T12:00`);
+const shortDay = (u) => (ru() ? day(u.iso).toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' }) : u.when);
+const dayMonth = (iso, en) => (ru() ? day(iso).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) : en);
+const longDay = (iso) => day(iso).toLocaleDateString(LOC(), { weekday: 'long', day: 'numeric', month: 'long' });
+const longDate = (iso) => day(iso).toLocaleDateString(LOC(), { day: 'numeric', month: 'long' });
+const tripDates = () => (ru() ? new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' }).formatRange(day(D.trip.from), day(D.trip.to)) : D.trip.dates);
+/* Amount text. whole:true drops the minor units (owner decision 2026-10-05: a compact surface can show whole units; the accessible value stays exact). In hidden mode the symbol stays next to the hidden value. The locale sets the order: "€1,234.50", "1 234,50 €". */
+const NB = ' ';
+const num = (v, whole) => Math.abs(v).toLocaleString(LOC(), whole ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = (sign, n, sym = '€') => (ru() ? `${sign}${n}${NB}${sym}` : `${sign}${sym}${n}`);
+const hidAmt = () => money('', HID);
+function fmt(v, o = {}) {
+  if (S.hidden && !o.force) return hidAmt();
+  const sign = v < 0 ? '−' : o.sign && v > 0 ? '+' : '';
+  return money(sign, num(v, o.whole));
+}
+const exact = (v, o = {}) => `${v < 0 ? T('minus ') : o.sign && v > 0 ? T('plus ') : ''}${money('', num(v))}`;
 /* Hero figure of a widget: Geist Bold digits, the currency at 0.58 in the caption color on the baseline, the sign at the digit size (section 2, owner decision 2026-10-07). The figure scales down as one unit, to 0.7, to fit its width (fitHeroes). */
+const heroBody = (sign, digits) => (ru() ? `${sign}${digits}<span class="cur after">€</span>` : `${sign}<span class="cur">€</span>${digits}`);
 function hero(v, o = {}) {
-  if (S.hidden) return `<div class="hero hid"><span class="cur">€</span><span>${HID}</span></div>`;
-  const abs = Math.abs(v).toLocaleString('en-GB', o.whole ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (S.hidden) return `<div class="hero hid">${heroBody('', `<span class="m">${HID}</span>`)}</div>`;
   const sign = v < 0 ? '<span class="sign">−</span>' : o.sign && v > 0 ? '<span class="sign">+</span>' : '';
-  return `<div class="hero">${sign}<span class="cur">€</span><span>${abs}</span></div>`;
+  return `<div class="hero">${heroBody(sign, `<span>${num(v, o.whole)}</span>`)}</div>`;
 }
 const CAT = {
   housing: ['Housing', 'house'], groceries: ['Groceries', 'shopping-basket'], eating: ['Eating out', 'utensils'], transport: ['Transport', 'bus'],
@@ -437,7 +543,7 @@ const cc = (id) => `--cc:var(--c-${id})`;
 const glyph = (id, o = {}) => `<div class="g${o.ring ? ' ring' : ''}" style="${cc(id)}">${lc(CAT[id][1])}</div>`;
 
 /* ===== synthetic data (the root-screen set, derived values inlined) ===== */
-const TODAY = { d: 24, label: '24 Sep', daysLeft: 6, days: 30 };
+const TODAY = { d: 24, iso: '2026-09-24', label: '24 Sep', daysLeft: 6, days: 30 };
 const D = {
   income: 3410, expense: 1378.22, diff: 2031.78,
   weeks: [{ l: '1–6', inc: 3200, exp: 826.65 }, { l: '7–13', inc: 0, exp: 185.62 }, { l: '14–20', inc: 210, exp: 227.98 }, { l: '21–27', inc: 0, exp: 137.97, cur: true }, { l: '28–30', inc: 0, exp: 0, future: true }],
@@ -454,7 +560,7 @@ const D = {
   ],
   upTotal: 828.89,
   netWorth: 11059, growth: 2075.78, trend: [['Jun', 8420], ['Jul', 8760], ['Aug', 8983.22]],
-  trip: { n: 'Tbilisi trip', dates: '3–9 Oct', inDays: 9, planned: 900, spent: 0 },
+  trip: { n: 'Tbilisi trip', dates: '3–9 Oct', from: '2026-10-03', to: '2026-10-09', inDays: 9, planned: 900, spent: 0 },
 };
 D.catsTop = D.cats.slice(0, 3);
 D.catsOther = r2(D.cats.slice(3).reduce((s, c) => s + c[1], 0)); /* 214.22 */
@@ -463,29 +569,30 @@ const SPACE = 'Personal';
 /* ===== widget parts ===== */
 /* The whole widget is one link with one VoiceOver string: the name, the exact figure, the caption, and the status. */
 const W = (size, inner, label, period) => {
-  const description = S.hidden ? `${label.split(':')[0]}: ${period}, amounts hidden` : label;
-  return `<a class="w w-${size}" href="#" aria-label="${esc(description + (S.stale ? '; Updated 08:12' : ''))}">${inner}</a>`;
+  const description = S.hidden ? M('hiddenLabel', { head: label.split(':')[0], period }) : label;
+  return `<a class="w w-${size}" href="#" aria-label="${esc(description + (S.stale ? M('staleSaid') : ''))}">${inner}</a>`;
 };
 const ICONS = { 'Cash flow': 'chart.bar', Budget: 'chart.pie', Accounts: 'building.classical.columns', Upcoming: 'calendar.badge.clock', 'Net worth': 'chart.line.uptrend.xyaxis', Trip: 'map' };
 /* Header: the block symbol in the secondary color, the name in footnote semibold, and the space (or a total on a list widget) at the trailing edge. */
-const wh = (title, right) => `<div class="wh">${sf(ICONS[title] || 'circle')}${esc(title)}<span class="sp"></span>${right ? `<small>${right}</small>` : ''}</div>`;
+const wh = (title, right, short) => `<div class="wh">${sf(ICONS[title] || 'circle')}<span class="nm">${esc(short ? TS(title) : T(title))}</span><span class="sp"></span>${right ? `<small>${right}</small>` : ''}</div>`;
 /* Captions retain scope and period; freshness is additional, never a replacement. */
 const per = (t) => t;
 /* Freshness closes the caption, after the facts, so the period and the figure read first. */
-/* A small widget shows the clock symbol with the time, as the rectangular Lock Screen widget does, so the caption keeps two lines; the word stays for VoiceOver. */
-const fresh = (short) => (S.stale ? ` · <span class="nw">${sf('clock.arrow.circlepath')}${short ? ' <span class="vh">Updated </span>' : ' Updated '}08:12</span>` : '');
-const ps = () => esc(SPACE);
+/* A small widget, and every widget at a larger text size, shows the clock symbol with the time, as the rectangular Lock Screen widget does, so the caption keeps its lines; the word stays for VoiceOver. */
+const fresh = (short) => (S.stale ? ` · <span class="nw">${sf('clock.arrow.circlepath')}${short || S.size === 'xxL' ? ` <span class="vh">${T('Updated')} </span>` : ` ${T('Updated')} `}08:12</span>` : '');
+const space = () => T(SPACE);
+const ps = () => esc(space());
 /* Small family: a compact space identifier; the accessible name keeps the full space. */
-const pss = () => `<span class="spc"><span class="vh">${esc(SPACE)}</span><span aria-hidden="true">${esc(SPACE[0])}</span></span>`;
+const pss = () => `<span class="spc"><span class="vh">${esc(space())}</span><span aria-hidden="true">${esc(space()[0])}</span></span>`;
 const sc = (period, facts) => `<div class="wc">${per(period)} · ${facts}${fresh(true)}</div>`;
-const wc = (parts, count = '') => `<div class="wc">${S.hidden ? [per(parts[0]), ...(parts.includes(SPACE) ? [SPACE] : []), 'Amounts hidden'].join(' · ') : parts.map((p, i) => (i === 0 ? per(p) : p)).join(' · ')}${count}${fresh()}</div>`;
-const figs = (list) => `<div class="figs">${list.map(([k, v]) => `<div class="f"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`).join('')}</div>`;
+const wc = (parts, cnt = '', short = false) => `<div class="wc">${S.hidden ? [per(parts[0]), ...(parts.includes(space()) ? [space()] : []), T('Amounts hidden')].join(' · ') : parts.map((p, i) => (i === 0 ? per(p) : p)).join(' · ')}${cnt}${fresh(short)}</div>`;
+const figs = (list) => `<div class="figs">${list.map(([k, v]) => `<div class="f"><div class="k">${esc(T(k))}</div><div class="v">${v}</div></div>`).join('')}</div>`;
 const bar = (frac, o = {}) => `<div class="bar" style="${o.cc || ''}"><i class="${o.over ? 'over' : ''}" style="width:${Math.min(1, frac) * 100}%"></i>${o.pace !== undefined && !o.over ? `<b style="left:${o.pace * 100}%"></b>` : ''}</div>`;
-const status = (o = {}) => (S.hidden ? '' : `<div class="status">${sf('exclamationmark.triangle')}${o.short ? 'Ahead of pace' : `Ahead of ${o.mid ? '' : 'even '}pace <span class="by">by ${fmt(D.budget.ahead)}</span>`}</div>`);
+const status = (o = {}) => (S.hidden ? '' : `<div class="status">${sf('exclamationmark.triangle')}<span>${o.short ? T('Ahead of pace') : M('aheadBy', { even: o.mid ? '' : M('even'), v: fmt(D.budget.ahead) })}</span></div>`);
 /* Weekly totals of recorded expense (Monday weeks of September; not the Over time chart, which draws one column per day): capsules on light tracks, income as a marker, the current week on a neutral band; week labels on the large family only */
 function overTime(o = {}) {
   const max = Math.max(...D.weeks.map((w) => w.exp));
-  return `<div class="legend">Weekly expense totals <i class="ev"></i> income</div><div class="cols" aria-hidden="true">${D.weeks.map((w) => `<div class="wk${w.cur ? ' cur' : ''}"><i class="ev${w.inc ? '' : ' none'}"></i><div class="tr">${w.exp ? `<i style="height:${(w.exp / max) * 100}%"></i>` : ''}</div>${o.labels ? `<span class="lb">${w.l}</span>` : ''}</div>`).join('')}</div>`;
+  return `<div class="legend">${T('Weekly expense totals')} <i class="ev"></i> ${T('income')}</div><div class="cols" aria-hidden="true">${D.weeks.map((w) => `<div class="wk${w.cur ? ' cur' : ''}"><i class="ev${w.inc ? '' : ' none'}"></i><div class="tr">${w.exp ? `<i style="height:${(w.exp / max) * 100}%"></i>` : ''}</div>${o.labels ? `<span class="lb">${w.l}</span>` : ''}</div>`).join('')}</div>`;
 }
 /* Share strip: the three largest categories plus Other in a neutral fill; the rows below are its legend (section 5) */
 const strip = () => `<div class="strip" aria-hidden="true">${D.catsTop.map(([id, v]) => `<i style="${cc(id)};flex:${v / D.expense}"></i>`).join('')}<i style="--cc:var(--label3);flex:${D.catsOther / D.expense}"></i></div>`;
@@ -528,53 +635,59 @@ function trend(W_, H) {
 }
 /* Envelope row: the bar in the category color with the even-pace tick; the trailing column is the status: left, or the negative symbol with Over (section 5). */
 const envRow = (e) => { const over = e.spent > e.limit;
-  const st = S.hidden ? `€${HID}` : over ? `<span class="neg">${sf('exclamationmark.circle')}Over ${fmt(e.spent - e.limit)}</span>` : `${fmt(e.limit - e.spent)} left`;
-  return `<div class="row">${glyph(e.c)}<div class="tx"><div class="t">${esc(e.n)}</div>${bar(e.spent / e.limit, { over, pace: D.budget.pace, cc: cc(e.c) })}</div><div class="a st">${st}</div></div>`; };
-const upRow = (u) => `<div class="row">${glyph(u.c, { ring: true })}<div class="tx"><div class="t">${esc(u.n)}</div><div class="s">${esc(u.when)} · ${u.kind}</div></div><div class="a">${fmt(u.v)}</div></div>`;
-const accSubtitle = (a) => a.original ? `${a.original.symbol}${S.hidden ? HID : new Intl.NumberFormat('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(a.original.amount)} · ${a.s}` : a.s;
+  const st = S.hidden ? hidAmt() : over ? `<span class="neg">${sf('exclamationmark.circle')}${M('over', { v: fmt(e.spent - e.limit) })}</span>` : M('left', { v: fmt(e.limit - e.spent) });
+  return `<div class="row">${glyph(e.c)}<div class="tx"><div class="t">${esc(T(e.n))}</div>${bar(e.spent / e.limit, { over, pace: D.budget.pace, cc: cc(e.c) })}</div><div class="a st">${st}</div></div>`; };
+const upRow = (u) => `<div class="row">${glyph(u.c, { ring: true })}<div class="tx"><div class="t">${esc(u.n)}</div><div class="s">${esc(shortDay(u))} · ${T(u.kind)}</div></div><div class="a">${fmt(u.v)}</div></div>`;
+const accSubtitle = (a) => a.original ? `${money('', S.hidden ? HID : new Intl.NumberFormat(LOC(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(a.original.amount), a.original.symbol)} · ${T(a.s)}` : T(a.s);
 const accRow = (a) => `<div class="row"><div class="g">${lc(a.ic)}</div><div class="tx"><div class="t">${esc(a.n)}</div><div class="s">${esc(accSubtitle(a))}</div></div><div class="a">${fmt(a.v)}</div></div>`;
-const catRow = ([id, v]) => `<div class="row">${glyph(id)}<div class="tx"><div class="t">${esc(CAT[id][0])}</div></div><div class="a">${fmt(v)}</div></div>`;
-const otherRow = () => `<div class="row"><div class="g" style="--cc:var(--label2)">${sf('ellipsis')}</div><div class="tx"><div class="t">Other</div><div class="s">${D.cats.length - 3} categories</div></div><div class="a">${fmt(D.catsOther)}</div></div>`;
+const catRow = ([id, v]) => `<div class="row">${glyph(id)}<div class="tx"><div class="t">${esc(T(CAT[id][0]))}</div></div><div class="a">${fmt(v)}</div></div>`;
+const otherRow = () => `<div class="row"><div class="g" style="--cc:var(--label2)">${sf('ellipsis')}</div><div class="tx"><div class="t">${T('Other')}</div><div class="s">${count(D.cats.length - 3, 'categories')}</div></div><div class="a">${fmt(D.catsOther)}</div></div>`;
 /* The trip figure: the days to the start in the hero style with its unit (sections 2 and 16); a day count is not an amount, so hidden mode keeps it. */
-const daysHero = (n) => `<div class="hero days"><span>${n}</span><span class="unit"> days to start</span></div>`;
+const daysHero = (n) => `<div class="hero days"><span>${n}</span><span class="unit"> ${plural(n, 'toStart')}</span></div>`;
 const cover = (size) => `<div class="cover${S.stickers ? ' sticker' : ''}" style="--cs:${size}px">${lc('luggage')}</div>`;
 /* A list that does not show every item states the count (section 16). The count closes the caption line, so it takes no 34 pt row; fitRows updates it and hides it when every row shows. */
-const listCount = (shown, total, unit) => `<span class="cnt"${shown >= total ? ' hidden' : ''}> · <span data-row-count>${shown} of ${total} ${esc(unit)}</span></span>`;
+const countText = (shown, total, unit) => M('countOf', { shown, total, unit: plural(total, `of:${unit}`) });
+const listCount = (shown, total, unit) => `<span class="cnt"${shown >= total ? ' hidden' : ''}> · <span data-row-count>${countText(shown, total, unit)}</span></span>`;
 const widgetRows = (rows, total, unit) => `<div class="rows" data-total="${total}" data-unit="${esc(unit)}">${rows.join('')}</div>`;
+/* the spoken parts of the labels */
+const saidDays = (n) => count(n, 'days');
+const upSaid = (list) => list.map((u) => M('upRowSaid', { n: u.n, day: longDay(u.iso), v: exact(u.v) })).join(ru() ? '; ' : ', ');
 
 /* ===== the set ===== */
 const WIDGETS = {
   cash: {
     name: 'Cash flow', opens: 'Overview', desc: 'The Difference of the period. Medium adds Income and Expense with the weekly totals of recorded expense, which are not the Over time chart of the app. Large adds the week labels, the share strip, and its rows.',
-    s: () => W('s', `${wh('Cash flow', pss())}${hero(D.diff, { sign: true, whole: true })}${sc('Sep', S.hidden ? 'Amounts hidden' : 'Difference')}${figs([['Income', fmt(D.income, { whole: true })], ['Expense', fmt(D.expense, { whole: true })]])}`, `Cash flow, ${SPACE}: difference ${exact(D.diff, { sign: true })} in September, income ${exact(D.income)}, expense ${exact(D.expense)}`, 'September'),
-    m: () => W('m', `<div class="cols2"><div class="a">${wh('Cash flow', SPACE)}${hero(D.diff, { sign: true })}${wc(['Sep', 'Difference'])}${figs([['Income', fmt(D.income)], ['Expense', fmt(D.expense)]])}</div><div class="b">${overTime()}</div></div>`, `Cash flow, ${SPACE}: difference ${exact(D.diff, { sign: true })} in September, income ${exact(D.income)}, expense ${exact(D.expense)}; weekly totals of recorded expense, income in weeks one and three`, 'September'),
-    l: () => W('l', `${wh('Cash flow', SPACE)}${hero(D.diff, { sign: true })}${wc(['Sep · in progress', 'Difference'], listCount(D.catsTop.length + 1, D.catsTop.length + 1, 'category groups'))}${figs([['Income', fmt(D.income)], ['Expense', fmt(D.expense)]])}<div class="chartbox">${overTime({ labels: true })}</div>${strip()}${widgetRows([...D.catsTop.map(catRow), otherRow()], D.catsTop.length + 1, 'category groups')}`, `Cash flow, ${SPACE}: difference ${exact(D.diff, { sign: true })} in September; the largest category is Housing, ${exact(752.5)}`, 'September'),
+    said: () => M('cashS', { name: T('Cash flow'), space: space(), diff: exact(D.diff, { sign: true }), inc: exact(D.income), exp: exact(D.expense) }),
+    s: () => W('s', `${wh('Cash flow', pss(), true)}${hero(D.diff, { sign: true, whole: true })}${sc(T('Sep'), T(S.hidden ? 'Amounts hidden' : 'Difference'))}${figs([['Income', fmt(D.income, { whole: true })], ['Expense', fmt(D.expense, { whole: true })]])}`, WIDGETS.cash.said(), T('September')),
+    m: () => W('m', `<div class="cols2"><div class="a">${wh('Cash flow', ps(), true)}${hero(D.diff, { sign: true })}${wc([T('Sep'), T('Difference')])}${figs([['Income', fmt(D.income)], ['Expense', fmt(D.expense)]])}</div><div class="b fixed" style="width:140px">${overTime()}</div></div>`, WIDGETS.cash.said() + M('cashWeeks'), T('September')),
+    l: () => W('l', `${wh('Cash flow', ps())}${hero(D.diff, { sign: true })}${wc([T('Sep · in progress'), T('Difference')], listCount(D.catsTop.length + 1, D.catsTop.length + 1, 'category groups'))}${figs([['Income', fmt(D.income)], ['Expense', fmt(D.expense)]])}<div class="chartbox">${overTime({ labels: true })}</div>${strip()}${widgetRows([...D.catsTop.map(catRow), otherRow()], D.catsTop.length + 1, 'category groups')}`, M('cashL', { name: T('Cash flow'), space: space(), diff: exact(D.diff, { sign: true }), cat: T('Housing'), v: exact(752.5) }), T('September')),
   },
   budget: {
     name: 'Budget', opens: 'Planning', desc: 'Remaining of the main budget, the days left, the bar with the even-pace tick, and the pace status. Medium adds the pace chart. Large adds the envelopes with their status.',
-    s: () => W('s', `${wh('Budget', pss())}${hero(D.budget.remaining, { whole: true })}${sc('Sep', `${S.hidden ? 'Amounts hidden · ' : 'Remaining · '}<b>${TODAY.daysLeft} days</b> left`)}${bar(D.budget.spent / D.budget.limit, { pace: D.budget.pace })}${status({ short: true })}`, `Budget, ${SPACE}: ${exact(D.budget.remaining)} remaining in September, 6 days left, ahead of even pace`, 'September'),
-    m: () => W('m', `<div class="cols2"><div class="a">${wh('Budget', SPACE)}${hero(D.budget.remaining)}${wc(['Sep', `Remaining · <b>${TODAY.daysLeft} days</b> left`])}${status({ mid: true })}</div><div class="b fixed" style="width:132px">${pace(132, 118)}</div></div>`, `Budget, ${SPACE}: ${exact(D.budget.remaining)} remaining in September, 6 days left, ahead of even pace by ${exact(D.budget.ahead)}`, 'September'),
-    l: () => W('l', `${wh('Budget', SPACE)}${hero(D.budget.remaining)}${wc(['Sep · in progress', `Remaining · <b>${TODAY.daysLeft} days</b> left`], listCount(D.envelopes.length, D.envelopes.length, 'envelopes'))}<div class="chartbox">${pace(332, 96)}</div>${status()}${widgetRows(D.envelopes.map(envRow), D.envelopes.length, 'envelopes')}`, `Budget, ${SPACE}: ${exact(D.budget.remaining)} remaining in September, 6 days left, ahead of even pace by ${exact(D.budget.ahead)}; Eating out is over by ${exact(8.9)}`, 'September'),
+    s: () => W('s', `${wh('Budget', pss())}${hero(D.budget.remaining, { whole: true })}${sc(T('Sep'), M(S.hidden ? 'hiddenDays' : 'remainingDaysSmall', { days: saidDays(TODAY.daysLeft), n: TODAY.daysLeft }))}${bar(D.budget.spent / D.budget.limit, { pace: D.budget.pace })}${status({ short: true })}`, M('budS', { name: T('Budget'), space: space(), v: exact(D.budget.remaining), days: saidDays(TODAY.daysLeft) }), T('September')),
+    m: () => W('m', `<div class="cols2"><div class="a">${wh('Budget', ps())}${hero(D.budget.remaining)}${wc([T('Sep'), M('remainingDaysSmall', { days: saidDays(TODAY.daysLeft), n: TODAY.daysLeft })])}${status({ mid: true })}</div><div class="b fixed" style="width:132px">${pace(132, 118)}</div></div>`, M('budM', { name: T('Budget'), space: space(), v: exact(D.budget.remaining), days: saidDays(TODAY.daysLeft), ahead: exact(D.budget.ahead) }), T('September')),
+    l: () => W('l', `${wh('Budget', ps())}${hero(D.budget.remaining)}${wc([T('Sep · in progress'), M('remainingDays', { days: saidDays(TODAY.daysLeft) })], listCount(D.envelopes.length, D.envelopes.length, 'envelopes'))}<div class="chartbox">${pace(332, 96)}</div>${status()}${widgetRows(D.envelopes.map(envRow), D.envelopes.length, 'envelopes')}`, M('budM', { name: T('Budget'), space: space(), v: exact(D.budget.remaining), days: saidDays(TODAY.daysLeft), ahead: exact(D.budget.ahead) }) + M('budOver', { env: T('Eating out'), v: exact(8.9) }), T('September')),
   },
   accounts: {
     name: 'Accounts', opens: 'Capital · Accounts', desc: 'The total of the selected accounts as of today. Small shows two accounts. Medium lists three of four with the total at the trailing edge. Large lists up to six.',
-    s: () => W('s', `${wh('Accounts', pss())}${hero(D.accTotal, { whole: true })}${sc('Today', '4 accounts')}${figs([['Everyday', fmt(2180, { whole: true })], ['Savings', fmt(8695, { whole: true })]])}`, `Accounts, ${SPACE}: ${exact(D.accTotal)} in 4 accounts as of today`, 'as of today'),
-    m: () => W('m', `${wh('Accounts', `<b>${fmt(D.accTotal)}</b>`)}${wc(['Rates of 24 Sep', SPACE], listCount(3, D.accounts.length, 'accounts'))}${widgetRows(D.accounts.slice(0, 3).map(accRow), D.accounts.length, 'accounts')}`, `Accounts, ${SPACE}: ${exact(D.accTotal)} in 4 accounts at the rates of 24 September; Everyday ${exact(2180)}, Savings ${exact(8695)}, Lari account ${exact(822.5)}`, 'rates of 24 September'),
+    s: () => W('s', `${wh('Accounts', pss())}${hero(D.accTotal, { whole: true })}${sc(T('Today'), count(D.accounts.length, 'accounts'))}${figs([['Everyday', fmt(2180, { whole: true })], ['Savings', fmt(8695, { whole: true })]])}`, M('accS', { name: T('Accounts'), space: space(), v: exact(D.accTotal), count: count(D.accounts.length, 'accountsIn') }), T('as of today')),
+    m: () => W('m', `${wh('Accounts', `<b>${fmt(D.accTotal)}</b>`)}${wc([M('ratesOf', { date: dayMonth(TODAY.iso, TODAY.label) }), space()], listCount(3, D.accounts.length, 'accounts'))}${widgetRows(D.accounts.slice(0, 3).map(accRow), D.accounts.length, 'accounts')}`, M('accM', { name: T('Accounts'), space: space(), v: exact(D.accTotal), count: count(D.accounts.length, 'accountsIn'), date: longDate(TODAY.iso), rows: D.accounts.slice(0, 3).map((a) => `${a.n} ${exact(a.v)}`).join(', ') }), M('ratesPeriod', { date: longDate(TODAY.iso) })),
   },
   upcoming: {
     name: 'Upcoming', opens: 'Planning · Upcoming', desc: 'The next planned occurrences with the ring icon of a planned item (owner decision 2026-10-05). Medium shows three with the 14-day total. Large shows six.',
-    m: () => W('m', `${wh('Upcoming', `<b>${fmt(D.upTotal)}</b>`)}${wc(['Next 14 days', SPACE], listCount(3, D.upcoming.length, 'items'))}${widgetRows(D.upcoming.slice(0, 3).map(upRow), D.upcoming.length, 'items')}`, `Upcoming, ${SPACE}: ${exact(D.upTotal)} planned in the next 14 days; Weekly groceries Saturday 26 September ${exact(45)}, Music streaming Monday 28 September ${exact(9.99)}, Rent Thursday 1 October ${exact(702)}`, 'next 14 days'),
-    l: () => W('l', `${wh('Upcoming', SPACE)}${hero(D.upTotal)}${wc(['Next 14 days', 'Planned through 7 Oct'], listCount(D.upcoming.length, D.upcoming.length, 'items'))}${widgetRows(D.upcoming.map(upRow), D.upcoming.length, 'items')}`, `Upcoming, ${SPACE}: ${exact(D.upTotal)} planned through 7 October, 6 items`, 'planned through 7 October'),
+    m: () => W('m', `${wh('Upcoming', `<b>${fmt(D.upTotal)}</b>`)}${wc([T('Next 14 days'), space()], listCount(3, D.upcoming.length, 'items'))}${widgetRows(D.upcoming.slice(0, 3).map(upRow), D.upcoming.length, 'items')}`, M('upM', { name: T('Upcoming'), space: space(), v: exact(D.upTotal), rows: upSaid(D.upcoming.slice(0, 3)) }), T('next 14 days')),
+    l: () => W('l', `${wh('Upcoming', ps())}${hero(D.upTotal)}${wc([T('Next 14 days'), M('through', { date: dayMonth(D.upcoming[5].iso, '7 Oct') })], listCount(D.upcoming.length, D.upcoming.length, 'items'))}${widgetRows(D.upcoming.map(upRow), D.upcoming.length, 'items')}`, M('upL', { name: T('Upcoming'), space: space(), v: exact(D.upTotal), date: longDate(D.upcoming[5].iso), count: count(D.upcoming.length, 'items') }), M('throughPeriod', { date: longDate(D.upcoming[5].iso) })),
   },
   networth: {
     name: 'Net worth', opens: 'Capital', desc: 'Net worth as of today with the change since the last month end. Medium adds the trend line with the tinted current period.',
-    s: () => W('s', `${wh('Net worth', pss())}<div>${hero(D.netWorth, { whole: true })}${sc('Today', S.hidden ? 'Amounts hidden' : `<b>${fmt(D.growth, { sign: true, whole: true })}</b> since Aug · Estimate`)}</div>`, `Net worth, ${SPACE}: ${exact(D.netWorth)} as of today, estimate, ${exact(D.growth, { sign: true })} since August`, 'as of today'),
-    m: () => W('m', `<div class="cols2"><div class="a">${wh('Net worth', SPACE)}${hero(D.netWorth)}${wc(['Today', `<b>${fmt(D.growth, { sign: true })}</b> since Aug`])}<div class="wc">Estimate</div></div><div class="b fixed" style="width:132px">${trend(132, 118)}</div></div>`, `Net worth, ${SPACE}: ${exact(D.netWorth)} as of today, ${exact(D.growth, { sign: true })} since August, estimate; rising since June`, 'as of today'),
+    s: () => W('s', `${wh('Net worth', pss(), true)}<div>${hero(D.netWorth, { whole: true })}${sc(T('Today'), S.hidden ? T('Amounts hidden') : `${M('sinceAug', { v: fmt(D.growth, { sign: true, whole: true }) })} · ${T('Estimate')}`)}</div>`, M('nwS', { name: T('Net worth'), space: space(), v: exact(D.netWorth), g: exact(D.growth, { sign: true }) }), T('as of today')),
+    m: () => W('m', `<div class="cols2"><div class="a">${wh('Net worth', ps())}${hero(D.netWorth)}${wc([T('Today'), M('sinceAug', { v: fmt(D.growth, { sign: true }) })])}<div class="wc">${T('Estimate')}</div></div><div class="b fixed" style="width:132px">${trend(132, 118)}</div></div>`, M('nwM', { name: T('Net worth'), space: space(), v: exact(D.netWorth), g: exact(D.growth, { sign: true }) }), T('as of today')),
   },
   trip: {
     name: 'Trip', opens: 'The trip page', desc: 'A context with its cover: the days until the start or the days left as the figure, the name, the dates, and spent of planned during the trip.',
-    s: () => W('s', `<div class="tophead">${cover(40)}<small>${pss()}</small></div>${daysHero(D.trip.inDays)}<div class="wh" style="margin-top:2px">${esc(D.trip.n)}</div>${wc([D.trip.dates])}`, `Trip, ${SPACE}: Tbilisi trip in 9 days, 3 to 9 October`, '3 to 9 October'),
-    m: () => W('m', `<div class="cols2"><div class="a" style="max-width:none;flex:1">${wh('Trip', SPACE)}<div class="triprow">${cover(44)}<div style="flex:1;min-width:0">${daysHero(D.trip.inDays)}<div class="wc" style="margin-top:0">${esc(D.trip.n)} · ${D.trip.dates}</div></div></div>${wc(['Planned', `<b>${fmt(D.trip.planned)}</b>`])}</div><div class="b fixed" style="width:120px;justify-content:flex-end"><div class="legend">Spent of planned</div>${bar(D.trip.spent / D.trip.planned, {})}<div class="wc">${S.hidden ? `€${HID}` : 'Nothing recorded yet'}</div></div></div>`, `Trip, ${SPACE}: Tbilisi trip in 9 days, 3 to 9 October, ${exact(D.trip.planned)} planned, nothing recorded yet`, '3 to 9 October'),
+    said: () => M('tripS', { name: T('Trip'), space: space(), trip: T(D.trip.n), days: saidDays(D.trip.inDays), range: T('3 to 9 October') }),
+    s: () => W('s', `<div class="tophead">${cover(40)}<small>${pss()}</small></div>${daysHero(D.trip.inDays)}<div class="wh" style="margin-top:2px"><span class="nm">${esc(T(D.trip.n))}</span></div>${wc([tripDates()], '', true)}`, WIDGETS.trip.said(), T('3 to 9 October')),
+    m: () => W('m', `<div class="cols2"><div class="a" style="max-width:none;flex:1">${wh('Trip', ps())}<div class="triprow">${cover(44)}<div style="flex:1;min-width:0">${daysHero(D.trip.inDays)}<div class="wc" style="margin-top:0">${esc(T(D.trip.n))} · ${tripDates()}</div></div></div>${wc([T('Planned'), `<b>${fmt(D.trip.planned)}</b>`])}</div><div class="b fixed" style="width:120px;justify-content:flex-end"><div class="legend">${T('Spent of planned')}</div>${bar(D.trip.spent / D.trip.planned, {})}<div class="wc">${S.hidden ? hidAmt() : T('Nothing recorded yet')}</div></div></div>`, WIDGETS.trip.said() + M('tripPlanned', { v: exact(D.trip.planned) }), T('3 to 9 October')),
   },
 };
 
@@ -585,31 +698,32 @@ function ring(frac, inner) {
 }
 function lockBoard() {
   const amounts = S.lockAmounts && !S.hidden;
-  const upd = S.stale ? `<div class="rs">${sf('clock.arrow.circlepath')} Updated 08:12</div>` : '';
+  const upd = S.stale ? `<div class="rs">${sf('clock.arrow.circlepath')} ${T('Updated')} 08:12</div>` : '';
   /* the inline widget shares the date row; the system shortens the date when the row carries a widget */
-  const inline = amounts ? `${sf('chart.pie')} Budget ${esc(fmt(D.budget.remaining, { whole: true }))} left · ${TODAY.daysLeft} days` : `${sf('chart.pie')} Budget · ${TODAY.daysLeft} days left`;
-  const circ1 = amounts ? ring(D.budget.spent / D.budget.limit, `<div class="cv">${esc(fmt(D.budget.remaining, { whole: true }))}</div>`) : ring(TODAY.d / TODAY.days, `<div class="cv">${TODAY.daysLeft}<small>d</small></div>`);
+  const inline = amounts ? `${sf('chart.pie')} ${M('inlineAmt', { v: esc(fmt(D.budget.remaining, { whole: true })), n: TODAY.daysLeft })}` : `${sf('chart.pie')} ${M('inlineGen', { days: saidDays(TODAY.daysLeft) })}`;
+  const circ1 = amounts ? ring(D.budget.spent / D.budget.limit, `<div class="cv">${esc(fmt(D.budget.remaining, { whole: true }))}</div>`) : ring(TODAY.d / TODAY.days, `<div class="cv">${TODAY.daysLeft}<small>${T('d')}</small></div>`);
   /* Upcoming on the Lock Screen derives from the data: the next item and the count left this week (Monday start, today Thu 24 Sep). */
   const nextUp = D.upcoming[0], after = D.upcoming[1];
   const dayOf = (u) => (/Sep$/.test(u.when) ? Number(u.when.split(' ')[1]) : 99);
   const thisWeek = D.upcoming.filter((u) => dayOf(u) > TODAY.d && dayOf(u) <= TODAY.d + 3).length;
+  const week = M('week', { n: thisWeek, items: count(thisWeek, 'items') });
   const circ2 = `<div class="cv big">${thisWeek}</div><div class="ck">${sf('calendar.badge.clock')}</div>`;
+  const rectTitle = `<div class="rt">${sf('chart.pie')}${T('Budget')} · ${T('Sep')}</div>`;
   const rect = amounts
-    ? `<div class="rt">${sf('chart.pie')}Budget · Sep</div><div class="bar"><i style="width:${(D.budget.spent / D.budget.limit) * 100}%"></i><b style="left:${D.budget.pace * 100}%"></b></div><div class="rs"><b>${esc(fmt(D.budget.remaining, { whole: true }))}</b> left · ${S.stale ? `${sf('clock.arrow.circlepath')} 08:12` : `${TODAY.daysLeft} days`}</div><div class="rs">${sf('exclamationmark.triangle')} Ahead of pace</div>`
-    : `<div class="rt">${sf('chart.pie')}Budget · Sep</div><div class="rs">${TODAY.daysLeft} days left</div>${upd}`;
+    ? `${rectTitle}<div class="bar"><i style="width:${(D.budget.spent / D.budget.limit) * 100}%"></i><b style="left:${D.budget.pace * 100}%"></b></div><div class="rs">${M('rectLeft', { v: esc(fmt(D.budget.remaining, { whole: true })), rest: S.stale ? `${sf('clock.arrow.circlepath')} 08:12` : M('nDays', { n: TODAY.daysLeft }) })}</div><div class="rs">${sf('exclamationmark.triangle')} ${T('Ahead of pace')}</div>`
+    : `${rectTitle}<div class="rs">${M('daysLeftPlain', { days: saidDays(TODAY.daysLeft) })}</div>${upd}`;
   const rect2 = amounts
-    ? `<div class="rt">${sf('calendar.badge.clock')}Upcoming</div><div class="rs"><b>${esc(nextUp.n)}</b> · ${esc(nextUp.when)} · <b>${esc(fmt(nextUp.v, { whole: true }))}</b></div><div class="rs">Next: ${esc(after.n)}, ${esc(after.when)}</div>${upd}`
-    : `<div class="rt">${sf('calendar.badge.clock')}Upcoming</div><div class="rs">${thisWeek} planned this week</div><div class="rs">Next: ${esc(nextUp.when)}</div>${upd}`;
+    ? `<div class="rt">${sf('calendar.badge.clock')}${TS('Upcoming')}</div><div class="rs"><b>${esc(nextUp.n)}</b> · ${esc(shortDay(nextUp))} · <b>${esc(fmt(nextUp.v, { whole: true }))}</b></div><div class="rs">${esc(M('next', { n: after.n, when: shortDay(after) }))}</div>${upd}`
+    : `<div class="rt">${sf('calendar.badge.clock')}${TS('Upcoming')}</div><div class="rs">${week}</div><div class="rs">${esc(M('nextGen', { when: shortDay(nextUp) }))}</div>${upd}`;
   /* Each accessory is one VoiceOver element with the full string (section 16); the drawn parts are hidden from it. The strings follow the same permission projection as the drawing. */
-  const spokenDay = (u) => new Date(`${u.iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  const said = S.stale ? '; Updated 08:12' : '';
-  const budgetSaid = amounts ? `${exact(D.budget.remaining)} remaining in September, ${TODAY.daysLeft} days left` : `September, ${TODAY.daysLeft} days left`;
+  const said = S.stale ? M('staleSaid') : '';
+  const budgetSaid = amounts ? M('budSaidAmt', { v: exact(D.budget.remaining), days: saidDays(TODAY.daysLeft) }) : M('budSaidGen', { days: saidDays(TODAY.daysLeft) });
   const reads = {
-    inline: `Budget, ${budgetSaid}`,
-    circ1: `Budget, ${budgetSaid}`,
-    circ2: `Upcoming, ${thisWeek} planned this week`,
-    rect: amounts ? `Budget, September: ${exact(D.budget.remaining)} left, ${TODAY.daysLeft} days left, ahead of pace${said}` : `Budget, September: ${TODAY.daysLeft} days left${said}`,
-    rect2: amounts ? `Upcoming: ${nextUp.n}, ${spokenDay(nextUp)}, ${exact(nextUp.v)}; next: ${after.n}, ${spokenDay(after)}${said}` : `Upcoming: ${thisWeek} planned this week; next on ${spokenDay(nextUp)}${said}`,
+    inline: `${T('Budget')}, ${budgetSaid}`,
+    circ1: `${T('Budget')}, ${budgetSaid}`,
+    circ2: `${T('Upcoming')}, ${week}`,
+    rect: (amounts ? M('rectAmt', { name: T('Budget'), v: exact(D.budget.remaining), days: saidDays(TODAY.daysLeft) }) : M('rectGen', { name: T('Budget'), days: saidDays(TODAY.daysLeft) })) + said,
+    rect2: (amounts ? M('rect2Amt', { name: T('Upcoming'), n: nextUp.n, day: longDay(nextUp.iso), v: exact(nextUp.v), n2: after.n, day2: longDay(after.iso) }) : M('rect2Gen', { name: T('Upcoming'), week, day: longDay(nextUp.iso) })) + said,
   };
   const acc = (cls, key, inner, tag = 'div') => `<${tag} class="${cls}" role="img" aria-label="${esc(reads[key])}"><span class="axh" aria-hidden="true">${inner}</span></${tag}>`;
   const sbar = `<div class="sbar">
@@ -617,27 +731,29 @@ function lockBoard() {
     <svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.5 9.6a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2zm0-3.3c1.6 0 3 .6 4.1 1.6l-1.4 1.4a3.9 3.9 0 0 0-5.4 0L4.4 7.9a5.8 5.8 0 0 1 4.1-1.6zm0-3.3c2.5 0 4.8 1 6.5 2.6l-1.4 1.4A7.3 7.3 0 0 0 8.5 4.9c-2 0-3.8.8-5.1 2.1L2 5.6A9.2 9.2 0 0 1 8.5 3z" transform="translate(0 -3)"/></svg>
     <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2"/><path d="M25 4.5v4a2 2 0 0 0 0-4z" fill-opacity=".4"/></svg></div>`;
   const device = (screen) => `<div class="device"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span><div class="screen"><div class="island"></div>${screen}</div></div>`;
-  const screen = `<div class="lock lockui" aria-label="Lock Screen">${sbar}<div class="glyph">${sf('lock.fill')}</div>
-    <div class="daterow"><span class="date">Thu 24 Sep</span>${acc('inline', 'inline', inline, 'span')}</div><div class="time">9:41</div>
+  const today = ru() ? day(TODAY.iso).toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' }) : 'Thu 24 Sep';
+  const screen = `<div class="lock lockui" aria-label="${esc(T('Lock Screen'))}">${sbar}<div class="glyph">${sf('lock.fill')}</div>
+    <div class="daterow"><span class="date">${esc(today)}</span>${acc('inline', 'inline', inline, 'span')}</div><div class="time">9:41</div>
     <div class="acc">${acc('circ', 'circ1', circ1)}${acc('circ', 'circ2', circ2)}${acc('rect', 'rect', rect)}</div>
-    <div class="bottom"><span class="ctlbtn" title="Add entry control">${sf('plus')}</span><span>${sf('camera')}</span></div><div class="homeind"></div></div>`;
-  return `<div class="lockboard">${device(screen)}<div class="lockalt lockui"><span>Rectangular alternative for the same slot</span>${acc('rect', 'rect2', rect2)}</div></div>`;
+    <div class="bottom"><span class="ctlbtn" title="${esc(T('Add entry control'))}">${sf('plus')}</span><span>${sf('camera')}</span></div><div class="homeind"></div></div>`;
+  return `<div class="lockboard">${device(screen)}<div class="lockalt lockui"><span class="rv">Rectangular alternative for the same slot</span>${acc('rect', 'rect2', rect2)}</div></div>`;
 }
 /* Control Center: the system draws the platter; the app gives the symbol, the title, and the tint. */
-const ccBoard = () => `<div class="cc"><div class="ctl sq"><span class="sym">${sf('plus')}</span></div><div class="ctl wide"><span class="sym">${sf('plus')}</span><span class="lb">Add entry<small>${SPACE}</small></span></div></div>`;
+const ccBoard = () => `<div class="cc"><div class="ctl sq"><span class="sym">${sf('plus')}</span></div><div class="ctl wide"><span class="sym">${sf('plus')}</span><span class="lb">${T('Add entry')}<small>${esc(space())}</small></span></div></div>`;
 /* StandBy uses Lock Screen permission on both day and night layouts. */
 function standbyBoard() {
+  const date = dayMonth(TODAY.iso, TODAY.label);
   const content = S.lockAmounts && !S.hidden ? WIDGETS.cash.s() + WIDGETS.budget.s()
-    : `<a class="w w-s" href="#" aria-label="Cash flow, data date ${esc(TODAY.label)}, open to view">${wh('Cash flow', '')}<div class="bigdays">${esc(TODAY.label)}</div><div class="wc">Data date · Open to view</div></a>
-       <a class="w w-s" href="#" aria-label="Budget, September, ${TODAY.daysLeft} days left">${wh('Budget', 'Sep')}<div class="bigdays"><b>${TODAY.daysLeft} days</b> left</div><div class="wc">Open to view</div></a>`;
-  return `<div class="standby"><div class="sb"><div class="app-inner">${content}</div><span>StandBy</span></div><div class="sb night"><div class="app-inner">${content}</div><span>Night mode</span></div></div>`;
+    : `<a class="w w-s" href="#" aria-label="${esc(M('sbCash', { name: T('Cash flow'), date }))}">${wh('Cash flow', '', true)}<div class="bigdays">${esc(date)}</div><div class="wc">${T('Data date')} · ${T('Open to view')}</div></a>
+       <a class="w w-s" href="#" aria-label="${esc(M('sbBudget', { name: T('Budget'), days: saidDays(TODAY.daysLeft) }))}">${wh('Budget', T('Sep'))}<div class="bigdays">${M('daysLeft', { days: saidDays(TODAY.daysLeft) })}</div><div class="wc">${T('Open to view')}</div></a>`;
+  return `<div class="standby"><div class="sb"><div class="app-inner">${content}</div><span class="rv">StandBy</span></div><div class="sb night"><div class="app-inner">${content}</div><span class="rv">Night mode</span></div></div>`;
 }
 /* States: placeholder (redacted), locked app, empty, Incomplete total */
 function statesBoard() {
-  const ph = `<a class="w w-s ph" href="#" aria-label="Budget, loading">${wh('Budget', 'Sep')}<div class="hero"><span class="cur">€</span><span class="red">000</span></div><div class="wc"><span class="red">Sep · 00 days left</span></div><div class="bar"></div><div class="status"><span class="red">Placeholder</span></div></a>`;
-  const locked = `<a class="w w-s" href="#" aria-label="Budget, locked">${wh('Budget', 'Sep')}<div class="lockstate">${sf('lock.fill')}<span>Locked</span></div><div class="wc">Open to unlock</div></a>`;
-  const empty = `<a class="w w-s" href="#" aria-label="Upcoming, nothing planned in the next 14 days">${wh('Upcoming', '')}<div class="bigdays">Nothing<br>planned</div><div class="wc">Next 14 days</div></a>`;
-  const inc = `<a class="w w-s" href="#" aria-label="Accounts, incomplete total, one rate missing">${wh('Accounts', 'Today')}${hero(11032.5, { whole: true })}<div class="wc">Today · <b>Incomplete</b></div><div class="status neutral">${sf('exclamationmark.circle')}1 rate missing</div></a>`;
+  const ph = `<a class="w w-s ph" href="#" aria-label="${esc(T('Budget, loading'))}">${wh('Budget', T('Sep'))}<div class="hero">${heroBody('', '<span class="red">000</span>')}</div><div class="wc"><span class="red">${T('Sep · 00 days left')}</span></div><div class="bar"></div><div class="status"><span class="red">${T('Placeholder')}</span></div></a>`;
+  const locked = `<a class="w w-s" href="#" aria-label="${esc(T('Budget, locked'))}">${wh('Budget', T('Sep'))}<div class="lockstate">${sf('lock.fill')}<span>${T('Locked')}</span></div><div class="wc">${T('Open to unlock')}</div></a>`;
+  const empty = `<a class="w w-s" href="#" aria-label="${esc(T('Upcoming, nothing planned in the next 14 days'))}">${wh('Upcoming', '', true)}<div class="bigdays">${T('Nothing<br>planned')}</div><div class="wc">${T('Next 14 days')}</div></a>`;
+  const inc = `<a class="w w-s" href="#" aria-label="${esc(T('Accounts, incomplete total, one rate missing'))}">${wh('Accounts', T('Today'))}${hero(11032.5, { whole: true })}<div class="wc">${T('Today')} · <b>${T('Incomplete')}</b></div><div class="status neutral">${sf('exclamationmark.circle')}${T('1 rate missing')}</div></a>`;
   return `<div class="home"><div class="wrow">${ph}${locked}</div><div class="wrow">${empty}${inc}</div></div>`;
 }
 
@@ -664,7 +780,7 @@ function fitRows() {
     });
     const count = w.querySelector('[data-row-count]');
     if (count) {
-      const summary = `${shown} of ${rows.dataset.total} ${rows.dataset.unit}`;
+      const summary = countText(shown, Number(rows.dataset.total), rows.dataset.unit);
       count.textContent = summary;
       /* the count shows only while rows are left out; a count that appears can wrap the caption, so fit the rows once more */
       const cnt = count.closest('.cnt'), wasHidden = cnt.getAttribute('hidden') !== null;
@@ -672,14 +788,14 @@ function fitRows() {
       if (wasHidden && shown < Number(rows.dataset.total) && !again) return fit(rows, true);
       const base = w.getAttribute('data-count-base-label') || w.getAttribute('aria-label');
       w.setAttribute('data-count-base-label', base);
-      w.setAttribute('aria-label', `${base}; ${summary} shown`);
+      w.setAttribute('aria-label', `${base}; ${M('shown', { count: summary })}`);
     }
   }
 }
 
 /* ===== review shell ===== */
 const PALS = [['harbor', 'Harbor', '#1F6F7F'], ['lagoon', 'Lagoon', '#4358D8'], ['verdant', 'Verdant', '#356B53'], ['twilight', 'Twilight', '#6554C0'], ['copper', 'Copper', '#A45C43']];
-const S = { dark: false, look: 'color', hidden: false, lockAmounts: false, stale: false, pal: 'harbor', size: 'L', stickers: true };
+const S = { dark: false, look: 'color', hidden: false, lockAmounts: false, stale: false, pal: 'harbor', size: 'L', stickers: true, lang: 'en' };
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('frame') === '1') document.body?.classList.add('frame');
@@ -687,8 +803,9 @@ function readHash() {
   if (h.get('look')) S.look = h.get('look');
   S.hidden = h.get('hidden') === '1'; S.lockAmounts = h.get('lock') === 'amounts'; S.stale = h.get('stale') === '1';
   if (PALS.some((p) => p[0] === h.get('pal'))) S.pal = h.get('pal'); if (h.get('size')) S.size = h.get('size'); if (h.get('stickers')) S.stickers = h.get('stickers') === '1';
+  if (['en', 'ru'].includes(h.get('lang'))) S.lang = h.get('lang'); else if (h.has('lang')) S.lang = 'en';
 }
-function writeHash() { history.replaceState(null, '', `#mode=${S.dark ? 'dark' : 'light'}&look=${S.look}&hidden=${S.hidden ? 1 : 0}&lock=${S.lockAmounts ? 'amounts' : 'generic'}&stale=${S.stale ? 1 : 0}&pal=${S.pal}&size=${S.size}&stickers=${S.stickers ? 1 : 0}`); }
+function writeHash() { history.replaceState(null, '', `#mode=${S.dark ? 'dark' : 'light'}&look=${S.look}&hidden=${S.hidden ? 1 : 0}&lock=${S.lockAmounts ? 'amounts' : 'generic'}&stale=${S.stale ? 1 : 0}&pal=${S.pal}&size=${S.size}&lang=${S.lang}&stickers=${S.stickers ? 1 : 0}`); }
 function board(title, sub, inner, cls) { return `<section class="board${cls ? ' ' + cls : ''}"><h3>${esc(title)}<small>${esc(sub)}</small></h3>${inner}</section>`; }
 function render() {
   const w = WIDGETS;
@@ -704,8 +821,8 @@ function render() {
     board('States', 'placeholder · locked · empty · Incomplete', statesBoard()),
     ...syBoards(),
   ];
-  document.getElementById('stage').innerHTML = `<div class="meta">iPhone 18 Pro Max families: small 170 × 170, medium 364 × 170, large 364 × 382, corner 22, content margin 16 · ${PALS.find((p) => p[0] === S.pal)[1]}, ${S.dark ? 'dark' : 'light'}, ${S.look} look, ${S.hidden ? 'hidden mode' : 'amounts shown'}, Lock Screen ${S.lockAmounts ? 'amounts' : 'generic'}, ${S.stale ? 'stale' : 'fresh'}, ${S.size}</div>
-    <div class="app${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.hidden ? ' hid' : ''} look-${S.look}" data-pal="${S.pal}" style="--htint:#8FA3FF;background:transparent"><div class="boards">${boards.join('')}</div></div>`;
+  document.getElementById('stage').innerHTML = `<div class="meta">iPhone 18 Pro Max families: small 170 × 170, medium 364 × 170, large 364 × 382, corner 22, content margin 16 · ${PALS.find((p) => p[0] === S.pal)[1]}, ${S.dark ? 'dark' : 'light'}, ${S.look} look, ${S.hidden ? 'hidden mode' : 'amounts shown'}, Lock Screen ${S.lockAmounts ? 'amounts' : 'generic'}, ${S.stale ? 'stale' : 'fresh'}, ${S.size}, ${S.lang === 'ru' ? 'Russian' : 'English'}</div>
+    <div class="app${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.hidden ? ' hid' : ''} look-${S.look}" lang="${S.lang}" data-pal="${S.pal}" style="--htint:#8FA3FF;background:transparent"><div class="boards">${boards.join('')}</div></div>`;
   fitHeroes(); fitRows();
 }
 function renderPanel() {
@@ -717,6 +834,7 @@ function renderPanel() {
     <div class="opt" style="margin-top:6px">${b(!S.lockAmounts, 'Lock Screen generic (default)', 'lock:generic')}${b(S.lockAmounts, 'Lock Screen names and amounts allowed', 'lock:amounts')}</div>
     <h2>Data</h2><div class="opt">${b(!S.stale, 'Fresh', 'stale:0')}${b(S.stale, 'Stale snapshot', 'stale:1')}</div>
     <h2>Palette</h2><div class="opt">${PALS.map((p) => b(S.pal === p[0], `<span class="swatch" style="background:${p[2]}"></span>${p[1]}`, 'pal:' + p[0], p[3] ? 'prop' : '')).join('')}</div>
+    <h2>Language</h2><div class="opt">${b(S.lang === 'en', 'English', 'lang:en')}${b(S.lang === 'ru', 'Русский', 'lang:ru')}</div>
     <h2>Text size</h2><div class="opt">${b(S.size === 'L', 'L (default)', 'size:L')}${b(S.size === 'xxL', 'xxL', 'size:xxL')}</div>
     <h2>Trip cover</h2><div class="opt">${b(!S.stickers, 'Flat', 'stickers:0')}${b(S.stickers, 'Sticker (default)', 'stickers:1')}</div>
     <h2>Direction</h2><p style="margin:0;color:#555">Each widget is one block of the app: the block name with its symbol and the space, one figure in Geist that scales as one unit to fit, one caption with the period, and one chart or list. The surface is the system widget background. Color marks meaning only; the tinted and clear looks reduce the content to white levels and keep the hero accentable.</p>
@@ -724,7 +842,7 @@ function renderPanel() {
   document.querySelectorAll('#panel [data-act]').forEach((el) => el.addEventListener('click', () => {
     const [k, v] = el.dataset.act.split(':');
     if (k === 'mode') S.dark = v === 'dark'; if (k === 'look') S.look = v; if (k === 'hidden') S.hidden = v === '1'; if (k === 'lock') S.lockAmounts = v === 'amounts';
-    if (k === 'stale') S.stale = v === '1'; if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'stickers') S.stickers = v === '1';
+    if (k === 'stale') S.stale = v === '1'; if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'stickers') S.stickers = v === '1'; if (k === 'lang') S.lang = v;
     update();
   }));
 }
@@ -754,27 +872,45 @@ function update() { writeHash(); render(); renderPanel(); }
 function syIcon(size) { return `<span class="sy-icon" style="--is:${size}px" aria-hidden="true">${lc('vault')}</span>`; }
 /* the mid-trip state of the fixture trip (3–9 Oct is 7 days): day 3, the planned amount of D.trip, spent as on the catalog board la-lock,
    because D.trip records nothing before the start. A Live Activity exists only during the trip. */
-function syTrip() { return { n: D.trip.n, day: 3, days: 7, planned: D.trip.planned, spent: 412 }; }
+function syTrip() { return { n: T(D.trip.n), day: 3, days: 7, planned: D.trip.planned, spent: 412 }; }
 /* Lock Screen amounts need the permission and hidden mode off, as lockBoard() applies (section 16) */
 function syLockAmounts() { return S.lockAmounts && !S.hidden; }
-function syMaskedHero() { return `<div class="hero hid"><span class="cur">€</span><span>${HID}</span></div>`; }
-function syReviewNote(text, cls = '') { return `<span class="sy-note${cls ? ' ' + cls : ''}">${esc(text)}</span>`; }
+function syMaskedHero() { return `<div class="hero hid">${heroBody('', `<span class="m">${HID}</span>`)}</div>`; }
+/* a review note next to a surface (not app output); a quoted Siri question is the person's speech, so it follows the language */
+function syReviewNote(text, cls = '') { return `<span class="sy-note${cls ? ' ' + cls : ' rv'}">${esc(text)}</span>`; }
+const SY = {
+  liveOf: ['of {v} planned', 'из {v} по плану'], liveDay: ['Day {d} of {n}', 'День {d} из {n}'], liveDayShort: ['Day {d}', 'День {d}'],
+  liveSaid: ['{name}, Day {d} of {n}, {fig}', '{name}, день {d} из {n}, {fig}'], liveFig: ['{v} of {p} planned', '{v} из {p} по плану'],
+  hiddenSaid: ['amounts hidden', 'суммы скрыты'], openSaid: ['open to view', 'откройте, чтобы посмотреть'],
+  rentTitle: ['{n} is due tomorrow', 'Завтра платёж: {n}'], rentBody: ['{v} from {acc}.', '{v} со счёта {acc}.'], rentHidden: ['From {acc}. Amounts are hidden.', 'Со счёта {acc}. Суммы скрыты.'],
+  genericTitle: ['Planned payment', 'Плановый платёж'], genericBody: ['A planned payment is due tomorrow.', 'Завтра плановый платёж.'], now: ['now', 'сейчас'],
+  envelope: ['{n} envelope', 'Конверт «{n}»'], banner: ['Veyrandi, {time}, {title}, {body}', 'Veyrandi, {time}, {title}, {body}'],
+  qGroceries: ['How much did I spend on groceries this month?', 'Сколько ушло на продукты в этом месяце?'], qBudget: ['What is my budget left?', 'Сколько осталось в бюджете?'],
+  qSubs: ['How many subscriptions?', 'Сколько у меня подписок?'], qHidden: ['Hidden mode on the Lock Screen', 'Скрытый режим на экране блокировки'],
+  spent: ['You spent <span class="v">{v}</span> on {chip} this month.', 'В этом месяце на {chip} ушло <span class="v">{v}</span>.'],
+  spentSaid: ['You spent {v} on Groceries this month', 'В этом месяце на категорию «Продукты» ушло {v}'], spentHidden: ['Groceries this month, amounts hidden', 'Продукты за этот месяц, суммы скрыты'],
+  remCap: ['<b>Remaining</b> · <span class="cv">{period}</span> · <span class="cv">{days} left</span>', '<b>Остаток</b> · <span class="cv">{period}</span> · <span class="cv">осталось {days}</span>'],
+  remSaid: ['{v}, Remaining, {period}, {days} left', '{v}, остаток, {period}, осталось {days}'], period: ['1–{d} Sep', '1–{d} сент.'],
+  month: ['Sep 2026', 'сент. 2026'], monthSaid: ['September 2026', 'сентябрь 2026'], aMonth: ['{v} a month', '{v} в месяц'],
+  countSaid: ['{count}, {v} a month, {month}', '{count}, {v} в месяц, {month}'], countHidden: ['{count}, {month}, amounts hidden', '{count}, {month}, суммы скрыты'],
+};
+const Y = (key, vars = {}) => SY[key][ru() ? 1 : 0].replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
 
 /* --- Live Activity (a trip): the figure and the caption mask without the permission and in hidden mode; the day count and the cover stay --- */
 function syLiveFigure(t, amounts) {
   const figure = amounts ? hero(t.spent) : syMaskedHero();
-  const capTxt = amounts ? `of ${fmt(t.planned)} planned` : S.hidden ? 'Amounts are hidden' : 'Open to view';
+  const capTxt = amounts ? Y('liveOf', { v: fmt(t.planned) }) : S.hidden ? T('Amounts are hidden') : T('Open to view');
   const mark = amounts ? `<span style="width:${Math.min(100, Math.round((t.spent / t.planned) * 100))}%"></span>` : '';
   return `${figure}<div class="sy-cap">${per(esc(capTxt))}</div><div class="sy-track" aria-hidden="true">${mark}</div>`;
 }
-const syLiveName = (t, amounts) => amounts ? t.n : 'Trip';
+const syLiveName = (t, amounts) => amounts ? t.n : T('Trip');
 function syLiveSpoken(t, amounts) {
-  const fig = amounts ? `${exact(t.spent)} of ${exact(t.planned)} planned` : S.hidden ? 'amounts hidden' : 'open to view';
-  return `${syLiveName(t, amounts)}, Day ${t.day} of ${t.days}, ${fig}${S.stale ? '; Updated 08:12' : ''}`;
+  const fig = amounts ? Y('liveFig', { v: exact(t.spent), p: exact(t.planned) }) : S.hidden ? Y('hiddenSaid') : Y('openSaid');
+  return `${Y('liveSaid', { name: syLiveName(t, amounts), d: t.day, n: t.days, fig })}${S.stale ? M('staleSaid') : ''}`;
 }
 function syLiveBoard() {
   const t = syTrip(), amounts = syLockAmounts(), name = syLiveName(t, amounts);
-  const dayTxt = `Day ${t.day} of ${t.days}`, dayShort = `Day ${t.day}`;
+  const dayTxt = Y('liveDay', { d: t.day, n: t.days }), dayShort = Y('liveDayShort', { d: t.day });
   /* the trip tile carries the context cover color (section 9): the palette deep color with the white plane glyph */
   const cover = `<span class="sy-cov" aria-hidden="true">${lc('plane')}</span>`;
   const fig = syLiveFigure(t, amounts), reads = syLiveSpoken(t, amounts);
@@ -790,16 +926,16 @@ function syLiveBoard() {
 /* --- Notifications: plain strings; generic by default (section 12); the amount and the account only with the permission; hidden mode replaces the amount before delivery --- */
 function syMessages() {
   const rent = D.upcoming.find((u) => u.n === 'Rent'), account = D.accounts[0].n, over = D.envelopes.find((e) => e.spent > e.limit);
-  const hidden = { title: 'Rent is due tomorrow', body: `From ${account}. Amounts are hidden.`, time: 'now' };
+  const hidden = { title: Y('rentTitle', { n: rent.n }), body: Y('rentHidden', { acc: account }), time: Y('now') };
   return {
-    generic: { title: 'Planned payment', body: 'A planned payment is due tomorrow.', time: 'now' },
-    rent: S.hidden ? hidden : { title: 'Rent is due tomorrow', body: `${fmt(rent.v)} from ${account}.`, time: 'now' },
-    next: { title: `${over.n} envelope` },
+    generic: { title: Y('genericTitle'), body: Y('genericBody'), time: Y('now') },
+    rent: S.hidden ? hidden : { title: Y('rentTitle', { n: rent.n }), body: Y('rentBody', { v: fmt(rent.v), acc: account }), time: Y('now') },
+    next: { title: Y('envelope', { n: T(over.n) }) },
     hidden,
   };
 }
 function syBanner(m) {
-  const reads = `Veyrandi, ${m.time}, ${m.title}, ${m.body.replace(/\.$/, '')}`;
+  const reads = Y('banner', { time: m.time, title: m.title, body: m.body.replace(/\.$/, '') });
   return `<div class="sy-nt" role="group" aria-label="${esc(reads)}">${syIcon(38)}<div class="sy-ntt"><div class="sy-nth"><span class="sy-ntti">${esc(m.title)}</span><span class="sy-time">${esc(m.time)}</span></div><div class="sy-ntb">${esc(m.body)}</div></div></div>`;
 }
 function syNotificationBoard() {
@@ -814,22 +950,22 @@ function sySnippet(content, reads, question) {
   return `<div class="sy-item">${question ? syReviewNote(`“${question}”`, 'sy-q') : ''}<div class="sy-snip" role="group" aria-label="${esc(`Veyrandi. ${reads}`)}"><div class="sy-sh">${syIcon(24)}<span class="sy-app">Veyrandi</span></div>${content}</div></div>`;
 }
 /* a flat category chip in a sentence: the glyph in the category color on a light fill of the same color; decorative, the whole snippet opens the app */
-function syChip(id) { return `<span class="sy-chip" style="${cc(id)}">${lc(CAT[id][1])}<span>${esc(CAT[id][0])}</span></span>`; }
+function syChip(id) { return `<span class="sy-chip" style="${cc(id)}">${lc(CAT[id][1])}<span>${esc(T(CAT[id][0]))}</span></span>`; }
 function sySiriBoard() {
   const groceries = D.cats.find((c) => c[0] === 'groceries')[1];
   const subs = D.upcoming.filter((u) => u.kind === 'renews'), subsMonthly = r2(subs.reduce((s, u) => s + u.v, 0));
-  const period = `1–${TODAY.d} Sep`;
-  const sentence = sySnippet(`<p class="sy-sent">You spent <span class="v">${fmt(groceries)}</span> on ${syChip('groceries')} this month.</p>`,
-    S.hidden ? 'Groceries this month, amounts hidden' : `You spent ${exact(groceries)} on Groceries this month`, 'How much did I spend on groceries this month?');
+  const period = Y('period', { d: TODAY.d }), days = saidDays(TODAY.daysLeft), subsCount = count(subs.length, 'subscriptions');
+  const sentence = sySnippet(`<p class="sy-sent">${Y('spent', { v: fmt(groceries), chip: syChip('groceries') })}</p>`,
+    S.hidden ? Y('spentHidden') : Y('spentSaid', { v: exact(groceries) }), Y('qGroceries'));
   const remaining = S.hidden
-    ? sySnippet(`${syMaskedHero()}<div class="sy-cap">Amounts are hidden</div>`, 'Amounts are hidden', 'What is my budget left?')
-    : sySnippet(`${hero(D.budget.remaining)}<div class="sy-cap"><b>Remaining</b> · <span class="cv">${period}</span> · <span class="cv">${TODAY.daysLeft} days left</span></div>`, `${exact(D.budget.remaining)}, Remaining, ${period}, ${TODAY.daysLeft} days left`, 'What is my budget left?');
-  const countHero = `<div class="hero sy-count"><span>${subs.length}</span><span class="unit">subscriptions</span></div>`;
-  const count = S.hidden
-    ? sySnippet(`${countHero}<div class="sy-cap"><span class="cv">Sep 2026</span> · Amounts are hidden</div>`, `${subs.length} subscriptions, September 2026, amounts hidden`, 'How many subscriptions?')
-    : sySnippet(`${countHero}<div class="sy-cap"><span class="cv">${fmt(subsMonthly)} a month</span> · <span class="cv">Sep 2026</span></div>`, `${subs.length} subscriptions, ${exact(subsMonthly)} a month, September 2026`, 'How many subscriptions?');
-  const hidden = sySnippet(`${syMaskedHero()}<div class="sy-cap">Amounts are hidden</div>`, 'Amounts are hidden', 'Hidden mode on the Lock Screen');
-  return `<div class="sy-sys">${sentence}${remaining}${count}</div><div class="sy-sys sy-lock lockui">${hidden}</div>`;
+    ? sySnippet(`${syMaskedHero()}<div class="sy-cap">${T('Amounts are hidden')}</div>`, T('Amounts are hidden'), Y('qBudget'))
+    : sySnippet(`${hero(D.budget.remaining)}<div class="sy-cap">${Y('remCap', { period, days })}</div>`, Y('remSaid', { v: exact(D.budget.remaining), period, days }), Y('qBudget'));
+  const countHero = `<div class="hero sy-count"><span>${subs.length}</span><span class="unit">${plural(subs.length, 'subscriptions')}</span></div>`;
+  const cnt = S.hidden
+    ? sySnippet(`${countHero}<div class="sy-cap"><span class="cv">${Y('month')}</span> · ${T('Amounts are hidden')}</div>`, Y('countHidden', { count: subsCount, month: Y('monthSaid') }), Y('qSubs'))
+    : sySnippet(`${countHero}<div class="sy-cap"><span class="cv">${Y('aMonth', { v: fmt(subsMonthly) })}</span> · <span class="cv">${Y('month')}</span></div>`, Y('countSaid', { count: subsCount, v: exact(subsMonthly), month: Y('monthSaid') }), Y('qSubs'));
+  const hidden = sySnippet(`${syMaskedHero()}<div class="sy-cap">${T('Amounts are hidden')}</div>`, T('Amounts are hidden'), Y('qHidden'));
+  return `<div class="sy-sys">${sentence}${remaining}${cnt}</div><div class="sy-sys sy-lock lockui">${hidden}</div>`;
 }
 
 function syBoards() {

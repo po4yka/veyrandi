@@ -290,7 +290,7 @@ console.log(JSON.stringify(out));""")
         index = (ROOT / 'docs/design/index.html').read_text()
         entry = index[index.index("id: 'calendar'"):]
         self.assertIn('lang: s.lang', entry[:entry.index('\n  },')])
-        self.assertIn('| `lang` | `en`, `ru` | root screens, calendar, card catalogs |', (ROOT / 'docs/design/README.md').read_text())
+        self.assertIn('| `lang` | `en`, `ru` | root screens, calendar, card catalogs, widgets |', (ROOT / 'docs/design/README.md').read_text())
 
 
 if __name__ == '__main__':

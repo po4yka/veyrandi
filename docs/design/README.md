@@ -25,7 +25,7 @@ state to all embeds:
 | `mode` | `light`, `dark` | all current mockups |
 | `pal` | `lagoon`, `harbor`, `verdant`, `twilight`, `copper` | all current mockups |
 | `size` | `L`, `xxL` | root screens, calendar, widgets |
-| `lang` | `en`, `ru` | root screens, calendar, card catalogs |
+| `lang` | `en`, `ru` | root screens, calendar, card catalogs, widgets |
 | `weekStart` | `monday`, `sunday` | root screens, calendar |
 | `motion` | `full`, `reduced` | root screens |
 

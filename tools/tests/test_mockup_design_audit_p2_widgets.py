@@ -1,4 +1,5 @@
 """Regressions for the widget findings (W1 to W6) of the P2 design audit of 2026-10-12."""
+import json
 import pathlib
 import re
 import subprocess
@@ -171,6 +172,95 @@ class LockScreenAccessoryLabelTests(unittest.TestCase):
               for (const l of [rect, rect2]) assert.equal(l.includes('Updated 08:12'), stale, l);
             }
         """)
+
+
+# Typed names stay as typed (docs/design/AGENTS.md): accounts and planned items of the fixture, the app name, and currency codes.
+TYPED = ('Everyday', 'Savings', 'Lari', 'account', 'Cash', 'Weekly', 'groceries', 'Music', 'streaming', 'Rent', 'Internet', 'Mobile', 'plan')
+
+
+def no_english(text, allow_extra=()):
+    allow = {'EUR', 'GEL', 'Veyrandi', *TYPED, *allow_extra}
+    return [w for w in re.findall(r'[A-Za-z]{4,}', text) if w not in allow]
+
+
+class RussianWidgetsTests(unittest.TestCase):
+    """W6 (owner decision 2026-10-12): widgets read the shared lang key and keep EN and RU for every visible string and label."""
+
+    APP_TEXT = r"""
+        const appHTML = () => {
+          const html = app.nodes.stage.innerHTML;
+          const start = html.indexOf('<div class="app');
+          return html.slice(start).replace(/<h3>[\s\S]*?<\/h3>/g, '').replace(/<span class="[^"]*\brv\b[^"]*">[^<]*<\/span>/g, '');
+        };
+        const decode = (s) => s.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+        const visible = (html) => decode(html.replace(/<[^>]*>/g, ' ')).replace(/[ \t\n]+/g, ' ');
+        const attrs = (html) => [...html.matchAll(/(?:aria-label|title)="([^"]*)"/g)].map((m) => decode(m[1])).join(' | ');
+        app.run('fitHeroes = () => {}; fitRows = () => {};');
+    """
+
+    def test_lang_key_round_trips_and_has_a_panel_control(self):
+        run_widgets("""
+            app.location.hash = '#mode=dark&lang=ru&pal=lagoon';
+            app.run('readHash();');
+            assert.equal(app.run('S.lang'), 'ru');
+            app.run('writeHash();');
+            assert.equal(new URLSearchParams(app.location.hash.split('#')[1]).get('lang'), 'ru');
+            app.location.hash = '#lang=fr'; app.run('readHash();');
+            assert.equal(app.run('S.lang'), 'en', 'an unknown language falls back to English');
+            app.run('renderPanel();');
+            const acts = app.nodes.panel.querySelectorAll('[data-act]').map((b) => b.getAttribute('data-act'));
+            assert.ok(acts.includes('lang:en') && acts.includes('lang:ru'), acts.join(','));
+        """)
+
+    def test_no_english_remains_in_the_russian_app_layer(self):
+        out = run_widgets(self.APP_TEXT + """
+            const texts = [];
+            for (const hidden of [false, true]) for (const lock of [false, true]) for (const stale of [false, true]) for (const size of ['L', 'xxL']) for (const look of ['color', 'tinted']) {
+              app.run(`S.lang='ru'; S.hidden=${hidden}; S.lockAmounts=${lock}; S.stale=${stale}; S.size='${size}'; S.look='${look}'; render();`);
+              const html = appHTML();
+              assert.ok(/<div class="app[^>]*lang="ru"/.test(html), 'the app layer declares its language');
+              texts.push({key: `hidden=${hidden} lock=${lock} stale=${stale}`, text: visible(html) + ' | ' + attrs(html)});
+            }
+            console.log(JSON.stringify(texts));
+        """)
+        for item in json.loads(out):
+            with self.subTest(state=item['key']):
+                self.assertEqual(no_english(item['text']), [], item['text'][:400])
+
+    def test_russian_formats_money_dates_plurals_and_caption_order(self):
+        out = run_widgets(self.APP_TEXT + """
+            app.run(`S.lang='ru'; S.hidden=false; S.lockAmounts=true; S.stale=false; S.size='L'; render();`);
+            const shown = visible(appHTML()), labels = attrs(appHTML());
+            app.run(`S.hidden=true; render();`);
+            const hidden = visible(appHTML());
+            const plural = app.run("[1, 2, 5, 11, 21].map((n) => plural(n, 'days')).join(',')");
+            console.log(JSON.stringify({shown, labels, hidden, plural}));
+        """)
+        data = json.loads(out)
+        nb = '\u00a0'
+        shown, labels = data['shown'], data['labels']
+        for fragment in (f'3{nb}410,00{nb}€', f'+2{nb}076{nb}€ с авг.', f'11{nb}855,00{nb}€', f'2{nb}350,00{nb}₾ · Банк'):  # RU money: digits, comma, then the symbol
+            self.assertIn(fragment, shown)
+        self.assertIn(f'разница плюс 2{nb}031,78{nb}€ за сентябрь', labels)
+        # A Russian number keeps its noun on the same line (no-break space); compare the words with plain spaces.
+        shown, labels = shown.replace(nb, ' '), labels.replace(nb, ' ')
+        for fragment in ('сб, 26 сент. · запланировано', 'чт, 24 сент.', '3–9 окт.',  # Intl ru-RU dates
+                         '9 дней до начала', 'Остальные 4 категории', '4 счёта', '3 подписки', 'ещё 6 дн.',  # plural forms
+                         'сент. · Разница', 'Ближайшие 14 дней · Личное · 3 из 6 платежей', 'Курсы на 24 сент. · Личное · 3 из 4 счетов',  # §16: period, then space, then count
+                         'Weekly groceries', 'Everyday', 'Lari account'):  # typed names stay
+            self.assertIn(fragment, shown)
+        for fragment in ('Предстоящие платежи, Личное', 'суббота, 26 сентября', 'Предстоящие платежи, 1 платёж на этой неделе', 'осталось 6 дней'):
+            self.assertIn(fragment, labels)
+        self.assertRegex(data['hidden'], f'••••[ {nb}]€')
+        self.assertNotIn('€••••', data['hidden'])
+        self.assertEqual(data['plural'], 'день,дня,дней,дней,день')
+
+    def test_design_index_passes_the_language_to_widgets(self):
+        script = ("const {loadMockup} = require('./tools/tests/mockup_runtime.cjs'); const index = loadMockup('docs/design/index.html'); "
+                  "index.run(\"S.lang = 'ru'\"); console.log(index.run(\"mockupHash('widgets')\"));")
+        out = subprocess.run(['node', '-e', script],
+                             cwd=ROOT, capture_output=True, text=True, check=True, timeout=30).stdout
+        self.assertEqual(re.search(r'lang=(\w+)', out).group(1), 'ru')
 
 
 if __name__ == '__main__':

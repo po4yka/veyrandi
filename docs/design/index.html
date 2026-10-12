@@ -584,7 +584,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offs
     <tr><td class="k"><span class="status reference">Unrun</span></td><td>A browser or native check that was not run: rendering, clipping, VoiceOver, Dynamic Type on device, native materials, iPad adaptation.</td></tr>
   </table>
   <h3>Shared review state</h3>
-  <p>The bar at the top sets the appearance, the palette, the text size, the application language, and the week start for every specimen on this page and for every embedded mockup that reads the key (the widgets take neither language nor week start). The address of this page keeps the state, so a link opens the same view. Each mockup keeps its own panel for the controls that only it has, such as the screen, the view, the fixture scenario, or the widget look. A mockup opened from here receives the shared state in its address.</p>
+  <p>The bar at the top sets the appearance, the palette, the text size, the application language, and the week start for every specimen on this page and for every embedded mockup that reads the key (the widgets take no week start). The address of this page keeps the state, so a link opens the same view. Each mockup keeps its own panel for the controls that only it has, such as the screen, the view, the fixture scenario, or the widget look. A mockup opened from here receives the shared state in its address.</p>
   <p>Harbor is the accepted default tint. Lagoon, Verdant, Twilight, and Copper remain alternatives. This page applies the shared palette to all mockups.</p>
   <h3>Fixtures</h3>
   <p>The root mockup derives its summaries, budget sources, and record lists from one synthetic ledger for September 2026 in EUR. The calendar, the widgets, and the card catalogs have separate synthetic fixtures. Do not combine their values as one reconciled book. Entry, edit, trash, transfer, plan, account, and import actions write to one in-memory session ledger that a reload restores; budget edits, plans, subscriptions, funding, and imported accounts write to it too; budget moves (Cover) stay unsaved previews; the calendar save is a separate in-memory simulation. Each handoff states its limits.</p>
@@ -983,7 +983,7 @@ const ARTIFACTS = [
     limits: 'Figures match the root mockup by value, not by a shared ledger. Native widget privacy and lock enforcement need platform validation.',
     own: { look: 'color', hidden: '0' },
     controls: [['look', 'Home Screen look', [['color', 'Full color'], ['tinted', 'Tinted'], ['clear', 'Clear']]], ['hidden', 'Privacy', [['0', 'Amounts shown'], ['1', 'Hidden mode']]]],
-    hash: (s, o) => ({ mode: s.mode, look: o.look, hidden: o.hidden, pal: s.pal, size: s.size }),
+    hash: (s, o) => ({ mode: s.mode, look: o.look, hidden: o.hidden, pal: s.pal, size: s.size, lang: s.lang }),
   },
 ];
 const artifact = (id) => ARTIFACTS.find((a) => a.id === id);

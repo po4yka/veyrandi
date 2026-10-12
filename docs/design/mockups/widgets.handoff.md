@@ -237,3 +237,33 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   unit like the currency. Hidden mode keeps the day count; it is not an amount.
   Native: the hero text style with a `Text` unit at the caption size, one
   accessibility value "in 9 days".
+- W6 English and Russian (owner decision 2026-10-12): the artifact reads the
+  shared `lang` key (address, `hashchange`, a Language control in the review
+  panel, and `lang` on the app layer); the index passes it. One table `RU`
+  (English source text as the key) and whole phrases in `MSG` and `SY` with
+  `{placeholders}` hold the Russian copy, so Russian can change the order.
+  Every visible string and accessible label of the Home Screen, Lock Screen,
+  StandBy, Control Center, states, Live Activity, notification, and Siri boards
+  is Russian; review notes and board titles stay English. Money: `1 234,56 €`
+  with no-break spaces, the symbol after the digits (also in the hero and in
+  hidden mode: `•••• €`). Dates: Intl `ru-RU` (`сб, 26 сент.`, `3–9 окт.`,
+  `суббота, 26 сентября`). Plurals: one, few, and many (`день`, `дня`, `дней`;
+  "из N" takes the genitive: `3 из 6 платежей`). Captions keep the §16 order:
+  period, then space, then the count (`Ближайшие 14 дней · Личное · 3 из 6
+  платежей`). Typed names stay as typed (Everyday, Weekly groceries, Rent); the
+  default space Personal and the fixture trip follow the root mockup (`Личное`,
+  `Поездка в Тбилиси`).
+  Fit in Russian: short names where a small widget, the medium Cash flow
+  column, or the rectangular Lock Screen title has no room (`Поток денег`,
+  `Капитал`, `Платежи`; owner review); small and medium Budget say
+  `ещё 6 дн.`; the inline Lock Screen widget says `Бюджет · 28 € · 6 дн.`; the
+  empty state says `Планов нет`. Shared layout changes: the small header gap is
+  4 pt with the token pushed to the trailing edge, the medium Cash flow chart
+  column is 140 pt, a header name ends in an ellipsis at a larger size, the
+  status wraps at xxL instead of cutting the amount, and every widget uses the
+  compact stale form (`⟳ 08:12`) at xxL. At size L no Russian text is cut in
+  any state. At xxL the small Cash flow name and the small trip name end in an
+  ellipsis. With a stale snapshot, Russian captions are longer, so Upcoming
+  medium and large Cash flow show and state one row less.
+  Not changed: at xxL the medium widgets with two columns hide the space in the
+  header (`.app.xl .w-m .cols2 .wh small`), in both languages; §16 asks to keep it.
