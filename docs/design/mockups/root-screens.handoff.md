@@ -1667,6 +1667,12 @@ Sources: the owner request to implement the remaining improvements. The open own
 - Account expiry: the fixture credit card expires on 31 Oct 2026 (`SW_EXPIRES`), so Video streaming has a second decision point, `Credit card expires on 31 Oct. Give the service the new card details.`, decide by 31 Oct; Paid from shows `expires 31 Oct`. The review count is now 7 (2 decisions, 3 payments not found, 2 usage questions). Hidden mode keeps this sentence, because it has no amount.
 - Checked: `test_root_mockup_sub_track.py` (12 tests), the other subscription modules, `./tools/openspec.sh validate define-subscription-tracking --strict`, and the full suite. Unrun: the native implementation, which the change leaves as open tasks.
 
+## Adaptive tile repair (2026-10-12)
+
+Audit finding 9: the iPad dashboard column now decides how many compact tiles fit. Normal text uses a minimum tile width of 180 CSS points, capped to the available width; larger text keeps one tile per row. Phone composition is unchanged. This avoids nesting two 155-point cards inside a 323-point dashboard column.
+
+`OverviewTileGeometryTests.test_ipad_tile_values_fit_their_cards_at_both_text_sizes_and_languages` failed on the previous 13-inch landscape layout (Net worth overflowed by 8 pixels), then passed across nine iPad profile/text/language/appearance combinations. The check measures rendered hero figures, goal rings, remaining amounts, and category legends in Chrome. The full suite and screenshot inspection are recorded in the native-readiness change. Native Dynamic Type, split-view resizing, and VoiceOver remain unrun; use available container width instead of copying this CSS threshold into SwiftUI.
+
 ## Places report: spending map (owner decision, 2026-10-11)
 
 Sources: the owner's request for an expenses map on the root mockup with a reference screen (pins with amounts on a map, a place card with Total spent, Visits, and Last visit), the owner decision that a place keeps its map position, DESIGN.md section 8 (maps have a location/list equivalent; denied location leaves the page usable; conversion basis on a total), section 11 (reading order), and the root ledger fixture.

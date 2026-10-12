@@ -1911,6 +1911,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 /* dashboard columns: the lead stays full width, the blocks flow in columns and stay whole */
 .app.ipd:not([data-cols="1"]) .page{column-count:var(--ipd-cols);column-gap:24px}
 .app.ipd:not([data-cols="1"]) .page>*{break-inside:avoid}
+.app.ipd:not(.xl) .tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))} /* size tiles by their dashboard column, not the whole iPad */
 .app.ipd:not([data-cols="1"]) .page>.notice,.app.ipd:not([data-cols="1"]) .page>.banner,.app.ipd:not([data-cols="1"]) .page>.private-note,.app.ipd:not([data-cols="1"]) .page>.center{column-span:all}
 /* a pushed record page is capped at 720 pt, the Ask AI page at 640 pt, both centred */
 .app.ipd[data-cap="720"] .scroll>.lead,.app.ipd[data-cap="720"] .scroll>.page{padding-left:max(20px,calc(50% - 340px));padding-right:max(20px,calc(50% - 340px))}
