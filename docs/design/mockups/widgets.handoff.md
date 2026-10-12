@@ -214,3 +214,15 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   Tinted, and Clear looks in both appearances, and the status line stays inside.
   The symbol and its time never break apart. Native: `Text(date, style: .time)`
   with the symbol in one caption string; the accessibility label keeps the word.
+- W4 Lock Screen accessories: the inline, circular, and rectangular widgets had
+  no role and no label, so VoiceOver would read fragments such as "6d" or "1".
+  Each accessory is now one element (`role="img"`) with the full string, and its
+  drawn parts are `aria-hidden`. The strings use the same permission projection
+  as the drawing. Generic or hidden: "Budget, September, 6 days left",
+  "Upcoming, 1 planned this week", "Upcoming: 1 planned this week; next on
+  Saturday 26 September". Permitted and visible: "Budget, €28.00 remaining in
+  September, 6 days left", "Budget, September: €28.00 left, 6 days left, ahead of
+  pace", "Upcoming: Weekly groceries, Saturday 26 September, €45.00; next: Music
+  streaming, Monday 28 September". Rectangular strings add "; Updated 08:12" when
+  stale. Native: one `accessibilityElement(children: .ignore)` with an
+  `accessibilityLabel` per accessory family view.

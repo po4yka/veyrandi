@@ -247,6 +247,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .lock .inline .sf{font-size:16px}
 .lock .time{font:600 100px/1 var(--font-content);letter-spacing:-.025em;margin-top:6px;color:#fff;font-variant-numeric:tabular-nums}
 .lock .acc{display:flex;gap:10px;margin-top:18px;align-items:stretch}
+.lockui .axh{display:contents} /* the drawn parts of one accessory; its role="img" label is the VoiceOver element */
 .lockui .circ{width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;color:#fff}
 .lockui .circ svg.ringsvg{position:absolute;inset:0}
 .lockui .circ .cv{font:600 17px var(--font-content);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
@@ -445,9 +446,9 @@ const D = {
   accounts: [{ n: 'Everyday', s: 'Bank · EUR', ic: 'landmark', v: 2180 }, { n: 'Savings', s: 'Bank · EUR', ic: 'piggy-bank', v: 8695 }, { n: 'Lari account', s: 'Bank', original: { amount: '2350.00', currency: 'GEL', symbol: '₾' }, ic: 'landmark', v: 822.50 }, { n: 'Cash', s: 'Cash · EUR + GEL', ic: 'banknote', v: 157.50 }],
   accTotal: 11855,
   upcoming: [
-    { n: 'Weekly groceries', c: 'groceries', v: 45, when: 'Sat 26 Sep', kind: 'planned' }, { n: 'Music streaming', c: 'subs', v: 9.99, when: 'Mon 28 Sep', kind: 'renews' },
-    { n: 'Rent', c: 'housing', v: 702, when: 'Thu 1 Oct', kind: 'planned' }, { n: 'Internet', c: 'subs', v: 24.90, when: 'Fri 2 Oct', kind: 'renews' },
-    { n: 'Gym', c: 'health', v: 35, when: 'Mon 5 Oct', kind: 'planned' }, { n: 'Mobile plan', c: 'subs', v: 12, when: 'Wed 7 Oct', kind: 'renews' },
+    { n: 'Weekly groceries', c: 'groceries', v: 45, when: 'Sat 26 Sep', iso: '2026-09-26', kind: 'planned' }, { n: 'Music streaming', c: 'subs', v: 9.99, when: 'Mon 28 Sep', iso: '2026-09-28', kind: 'renews' },
+    { n: 'Rent', c: 'housing', v: 702, when: 'Thu 1 Oct', iso: '2026-10-01', kind: 'planned' }, { n: 'Internet', c: 'subs', v: 24.90, when: 'Fri 2 Oct', iso: '2026-10-02', kind: 'renews' },
+    { n: 'Gym', c: 'health', v: 35, when: 'Mon 5 Oct', iso: '2026-10-05', kind: 'planned' }, { n: 'Mobile plan', c: 'subs', v: 12, when: 'Wed 7 Oct', iso: '2026-10-07', kind: 'renews' },
   ],
   upTotal: 828.89,
   netWorth: 11059, growth: 2075.78, trend: [['Jun', 8420], ['Jul', 8760], ['Aug', 8983.22]],
@@ -595,16 +596,28 @@ function lockBoard() {
   const rect2 = amounts
     ? `<div class="rt">${sf('calendar.badge.clock')}Upcoming</div><div class="rs"><b>${esc(nextUp.n)}</b> · ${esc(nextUp.when)} · <b>${esc(fmt(nextUp.v, { whole: true }))}</b></div><div class="rs">Next: ${esc(after.n)}, ${esc(after.when)}</div>${upd}`
     : `<div class="rt">${sf('calendar.badge.clock')}Upcoming</div><div class="rs">${thisWeek} planned this week</div><div class="rs">Next: ${esc(nextUp.when)}</div>${upd}`;
+  /* Each accessory is one VoiceOver element with the full string (section 16); the drawn parts are hidden from it. The strings follow the same permission projection as the drawing. */
+  const spokenDay = (u) => new Date(`${u.iso}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const said = S.stale ? '; Updated 08:12' : '';
+  const budgetSaid = amounts ? `${exact(D.budget.remaining)} remaining in September, ${TODAY.daysLeft} days left` : `September, ${TODAY.daysLeft} days left`;
+  const reads = {
+    inline: `Budget, ${budgetSaid}`,
+    circ1: `Budget, ${budgetSaid}`,
+    circ2: `Upcoming, ${thisWeek} planned this week`,
+    rect: amounts ? `Budget, September: ${exact(D.budget.remaining)} left, ${TODAY.daysLeft} days left, ahead of pace${said}` : `Budget, September: ${TODAY.daysLeft} days left${said}`,
+    rect2: amounts ? `Upcoming: ${nextUp.n}, ${spokenDay(nextUp)}, ${exact(nextUp.v)}; next: ${after.n}, ${spokenDay(after)}${said}` : `Upcoming: ${thisWeek} planned this week; next on ${spokenDay(nextUp)}${said}`,
+  };
+  const acc = (cls, key, inner, tag = 'div') => `<${tag} class="${cls}" role="img" aria-label="${esc(reads[key])}"><span class="axh" aria-hidden="true">${inner}</span></${tag}>`;
   const sbar = `<div class="sbar">
     <svg width="19" height="12" viewBox="0 0 19 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
     <svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.5 9.6a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2zm0-3.3c1.6 0 3 .6 4.1 1.6l-1.4 1.4a3.9 3.9 0 0 0-5.4 0L4.4 7.9a5.8 5.8 0 0 1 4.1-1.6zm0-3.3c2.5 0 4.8 1 6.5 2.6l-1.4 1.4A7.3 7.3 0 0 0 8.5 4.9c-2 0-3.8.8-5.1 2.1L2 5.6A9.2 9.2 0 0 1 8.5 3z" transform="translate(0 -3)"/></svg>
     <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2"/><path d="M25 4.5v4a2 2 0 0 0 0-4z" fill-opacity=".4"/></svg></div>`;
   const device = (screen) => `<div class="device"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span><div class="screen"><div class="island"></div>${screen}</div></div>`;
   const screen = `<div class="lock lockui" aria-label="Lock Screen">${sbar}<div class="glyph">${sf('lock.fill')}</div>
-    <div class="daterow"><span class="date">Thu 24 Sep</span><span class="inline">${inline}</span></div><div class="time">9:41</div>
-    <div class="acc"><div class="circ">${circ1}</div><div class="circ">${circ2}</div><div class="rect">${rect}</div></div>
+    <div class="daterow"><span class="date">Thu 24 Sep</span>${acc('inline', 'inline', inline, 'span')}</div><div class="time">9:41</div>
+    <div class="acc">${acc('circ', 'circ1', circ1)}${acc('circ', 'circ2', circ2)}${acc('rect', 'rect', rect)}</div>
     <div class="bottom"><span class="ctlbtn" title="Add entry control">${sf('plus')}</span><span>${sf('camera')}</span></div><div class="homeind"></div></div>`;
-  return `<div class="lockboard">${device(screen)}<div class="lockalt lockui"><span>Rectangular alternative for the same slot</span><div class="rect">${rect2}</div></div></div>`;
+  return `<div class="lockboard">${device(screen)}<div class="lockalt lockui"><span>Rectangular alternative for the same slot</span>${acc('rect', 'rect2', rect2)}</div></div>`;
 }
 /* Control Center: the system draws the platter; the app gives the symbol, the title, and the tint. */
 const ccBoard = () => `<div class="cc"><div class="ctl sq"><span class="sym">${sf('plus')}</span></div><div class="ctl wide"><span class="sym">${sf('plus')}</span><span class="lb">Add entry<small>${SPACE}</small></span></div></div>`;

@@ -1,6 +1,7 @@
 """Regressions for the widget findings (W1 to W6) of the P2 design audit of 2026-10-12."""
 import pathlib
 import re
+import subprocess
 import unittest
 
 from test_mockup_design_audit_p1 import chrome_page
@@ -93,6 +94,50 @@ return {bar: bar.getBoundingClientRect().height, caption: wc.getBoundingClientRe
                         self.assertLessEqual(data['caption'], 2 * data['line'] + 0.5, 'caption within two lines')
                         self.assertTrue(data['statusInside'], 'the status line stays inside the widget')
                         self.assertEqual('Updated 08:12' in data['text'], bool(stale))
+
+
+def run_widgets(script):
+    """Run a check against the real widget script in the minimal DOM; return stdout."""
+    result = subprocess.run(['node', '-e', "const assert = require('node:assert/strict'); const {loadMockup} = require('./tools/tests/mockup_runtime.cjs'); "
+                             "const app = loadMockup(process.argv[1]); " + script, str(WIDGETS)],
+                            cwd=ROOT, capture_output=True, text=True, check=False, timeout=30)
+    assert result.returncode == 0, result.stderr[-1500:]
+    return result.stdout
+
+
+class LockScreenAccessoryLabelTests(unittest.TestCase):
+    """W4: DESIGN.md §16: each widget is one VoiceOver element with a full string; Lock Screen output follows the permission."""
+
+    def test_each_accessory_is_one_element_with_a_full_string(self):
+        run_widgets("""
+            for (const stale of [false, true]) for (const hidden of [false, true]) for (const allowed of [false, true]) {
+              app.run(`S.stale=${stale}; S.hidden=${hidden}; S.lockAmounts=${allowed};`);
+              app.nodes.stage.innerHTML = app.run('lockBoard()');
+              const amounts = allowed && !hidden, where = `stale=${stale} hidden=${hidden} allowed=${allowed}`;
+              const parts = [...app.document.querySelectorAll('.inline'), ...app.document.querySelectorAll('.circ'), ...app.document.querySelectorAll('.rect')];
+              assert.equal(parts.length, 5, where);
+              const labels = parts.map((el) => {
+                assert.equal(el.getAttribute('role'), 'img', `${el.attributes.class} has one accessible element (${where})`);
+                const label = el.getAttribute('aria-label');
+                assert.ok(label && label.length > 12, `${el.attributes.class} label: ${label}`);
+                assert.ok(/^(Budget|Upcoming)\\b/.test(label), label);
+                for (const child of el.children) assert.equal(child.getAttribute('aria-hidden'), 'true', `${el.attributes.class} hides its drawn parts (${where})`);
+                return label;
+              });
+              const [inline, circBudget, circUpcoming, rect, rect2] = labels;
+              assert.ok(circUpcoming.includes('1 planned this week'), circUpcoming);  // the drawn count: Sat 26 Sep is the one item left in the week of Thu 24 Sep
+              for (const l of [inline, circBudget, rect]) assert.ok(l.includes('6 days left'), l);
+              if (amounts) {
+                for (const l of [inline, circBudget, rect]) assert.ok(l.includes('€28.00'), l);
+                assert.ok(/ahead of pace/i.test(rect), rect);
+                assert.ok(rect2.includes('Weekly groceries') && rect2.includes('€45.00') && rect2.includes('Saturday 26 September'), rect2);
+              } else {
+                for (const l of labels) assert.ok(!/€|₾|Weekly groceries|Music streaming|ahead|over|Personal/i.test(l), `generic output exposes: ${l}`);
+                assert.ok(rect2.includes('Saturday 26 September'), rect2);
+              }
+              for (const l of [rect, rect2]) assert.equal(l.includes('Updated 08:12'), stale, l);
+            }
+        """)
 
 
 if __name__ == '__main__':
