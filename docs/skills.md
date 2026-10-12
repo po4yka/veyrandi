@@ -18,6 +18,13 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `swift-concurrency` | Swift 6 isolation, tasks, actors, Sendable, cancellation | [AvdLee/Swift-Concurrency-Agent-Skill](https://github.com/AvdLee/Swift-Concurrency-Agent-Skill/tree/d5770817d2622e1585b1f7eaebc791a9cb0959c8/skills/swift-concurrency), MIT |
 | `swift-testing-expert` | Swift Testing, async tests, isolation, parameterized tests | [AvdLee/Swift-Testing-Agent-Skill 1.2.0](https://github.com/AvdLee/Swift-Testing-Agent-Skill/tree/798e9b1a2bcac164d4f0c781908199e754f0bab6/swift-testing-expert), MIT |
 | `swiftui-pro` | SwiftUI code review: deprecated API, data flow, navigation, accessibility, localization, performance | [twostraws/SwiftUI-Agent-Skill 2.0.0](https://github.com/twostraws/SwiftUI-Agent-Skill/tree/f9800713b24580bc444931949aad4519128605e8/swiftui-pro), MIT |
+| `ux-writing` | Interface text: labels, alerts, empty states, errors, feature names | [Apple platform skills](#apple-platform-skills), MIT |
+| `typography` | Text styles, Dynamic Type, San Francisco and custom font scaling | [Apple platform skills](#apple-platform-skills), MIT |
+| `sf-symbols` | Symbol selection, rendering modes, custom symbols, symbol animation | [Apple platform skills](#apple-platform-skills), MIT |
+| `app-intents` | App Intents, App Shortcuts, Siri, Spotlight entities | [Apple platform skills](#apple-platform-skills), MIT |
+| `foundation-models` | On-device Foundation Models sessions, guided generation, tools, limits | [Apple platform skills](#apple-platform-skills), MIT |
+| `widget-generator` | WidgetKit timelines, families, App Intent configuration | [Apple platform skills](#apple-platform-skills), MIT |
+| `fitness-functions` | Tests that enforce documented architecture rules, such as module boundaries | [Apple platform skills](#apple-platform-skills), MIT |
 | `ios-app-icons` | Identity discovery, icon concepts and comparison, 24 material profiles, flat illustrations, safe export, and Icon Composer 27 | Waterlemon Icon Skills 1.0.30 archive, adapted for this project; the archive states no license (`NOASSERTION`) |
 | `ios-build-test` | Local check, XcodeGen, unsigned builds, dedicated Simulator tests | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-accessibility` | Dynamic Type, VoiceOver, focus, contrast, motion, adaptive layout | Project-authored, PolyForm-Noncommercial-1.0.0 |
@@ -98,7 +105,8 @@ Use these procedures for distinct design and investigation tasks:
 
 The local skills use original project instructions. External research and media
 stay in ignored local output. No external UI library is needed for these skills.
-Imported specialist skills remain pinned and unchanged.
+Imported specialist skills remain pinned. They are unchanged, except for the
+recorded frontmatter change in the [Apple platform skills](#apple-platform-skills).
 
 For native controls, typography, input, materials, or operation feedback, read
 [native UI quality](../.agents/skills/ios-build-test/references/native-ui-quality.md).
@@ -112,6 +120,40 @@ Accessibility checks belong to `ios-accessibility`; data handling belongs to
 Motion and stress skills link to these owners rather than repeat their rules.
 Runtime motion, hardware haptics, and VoiceOver need their own observed evidence;
 a screenshot or a skill integrity check cannot establish those results.
+
+## Apple platform skills
+
+Seven skills come from
+[rshankras/claude-code-apple-skills](https://github.com/rshankras/claude-code-apple-skills/tree/9ffb83138209057875698dd11c1720c657c47a92/skills)
+at revision `9ffb83138209057875698dd11c1720c657c47a92` under MIT. Upstream nests
+each skill under a category folder that routes to it. The project copies only the
+selected skill folders, flat, to `.agents/skills/<name>`, and does not copy the
+category routers. Each folder has a copy of the upstream root license. The lock
+`source.path` gives the upstream folder.
+
+Local change: in six skills, the `allowed-tools` frontmatter line is removed.
+Upstream lets the agent use Write, Edit, or Bash without a prompt while the skill
+is active. Removal keeps tool permissions under the user's control. `app-intents`
+allows only Read, Glob, and Grep, so it is unchanged. All other files are
+byte-identical to upstream. After an update, remove the line again and record it.
+
+The project documents own the decisions. Use each skill for API and technique only:
+
+| Skill | Project route |
+| --- | --- |
+| `ux-writing` | DESIGN.md owns the product wording and states. For permission text, use `ios-privacy` instead of the referenced `generators/permission-priming` |
+| `typography` | DESIGN.md section 2 and [typography](typography.md) own Geist and system font roles. Accessibility checks belong to `ios-accessibility` |
+| `sf-symbols` | [Iconography](iconography.md) owns symbol choice. Motion uses `ios-motion-design`; icon artwork uses `ios-app-icons`; HTML symbol export uses `ios-html-mockup` |
+| `app-intents` | The automation features, for example F-021, F-227, F-229, F-233, and F-237, own intent scope. Intents that expose financial values need an `ios-privacy` review |
+| `foundation-models` | [Foundation Models notes](ai/foundation-models.md) and F-160 own model selection. Private Cloud Compute follows F-188, and third-party models follow [BYOK providers](ai/byok-providers.md); both need F-076 consent. A local failure never moves a request off the device |
+| `widget-generator` | DESIGN.md section 16 and F-084 own widget content, hidden mode, and the Lock Screen and StandBy rules. Do not copy its App Group `UserDefaults` or network templates; shared storage needs an `ios-privacy` review |
+| `fitness-functions` | Take rules from `AGENTS.md`, [module contracts](architecture/module-contracts.md), and OpenSpec specs, not from `CLAUDE.md`, `APP.md`, or `/apple:review`. Add each test through the TDD workflow |
+
+The skills also name upstream skills that are not installed, for example
+`design/animation-patterns` or `foundation/attributed-string`. Use the project
+routes above and `swiftui-expert-skill` instead. Some text states that iOS 27 is
+the default deployment target. For Veyrandi, the target is iOS 26.0: verify each
+API against the installed SDK and gate it with `#available`.
 
 ## Design reference research
 

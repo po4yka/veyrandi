@@ -529,6 +529,114 @@
         "type": "github"
       },
       "tree_sha256": "859f4ac92290c3b9024ddd1686973e875f60eddb2300ba8a97e4cc89547ad859"
+    },
+    "ux-writing": {
+      "files_sha256": {
+        "LICENSE": "7c90586a6b5c334e403c5fd11397926d85b1f063d68f6d1199b005cd61b148b3",
+        "SKILL.md": "b5a9841209c0a0ecb19b2eb3fe070b86f2d29430397a1179b08f51e2e033b9bb"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "skills/design/ux-writing",
+        "repository": "https://github.com/rshankras/claude-code-apple-skills",
+        "revision": "9ffb83138209057875698dd11c1720c657c47a92",
+        "type": "github"
+      },
+      "tree_sha256": "23ee453554c1ff095907b47a137a180031939d91a3d42e59ea516755899b9743"
+    },
+    "typography": {
+      "files_sha256": {
+        "LICENSE": "7c90586a6b5c334e403c5fd11397926d85b1f063d68f6d1199b005cd61b148b3",
+        "SKILL.md": "b57801a00e49d3efb2d429b5a82d2a1db9accca730bb5637f6a476cf35b5771f"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "skills/design/typography",
+        "repository": "https://github.com/rshankras/claude-code-apple-skills",
+        "revision": "9ffb83138209057875698dd11c1720c657c47a92",
+        "type": "github"
+      },
+      "tree_sha256": "02237855c70ac91d06bc35f8c6d00a60c9cfc6fab724d0e4401ba25a86a085a2"
+    },
+    "sf-symbols": {
+      "files_sha256": {
+        "LICENSE": "7c90586a6b5c334e403c5fd11397926d85b1f063d68f6d1199b005cd61b148b3",
+        "SKILL.md": "e05dcd23243275728c4b13f56c90ffb2c585de6d33bf8810cbe0382e9949f9a6"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "skills/design/sf-symbols",
+        "repository": "https://github.com/rshankras/claude-code-apple-skills",
+        "revision": "9ffb83138209057875698dd11c1720c657c47a92",
+        "type": "github"
+      },
+      "tree_sha256": "42a6c98582a413f065aa38fb71dd824f6c8831b3691cceaad294193c64720967"
+    },
+    "app-intents": {
+      "files_sha256": {
+        "LICENSE": "7c90586a6b5c334e403c5fd11397926d85b1f063d68f6d1199b005cd61b148b3",
+        "SKILL.md": "272da71b27937ae3650b63376c453e9ce70c10fd8ebb192866e293e98a758333",
+        "advanced-features.md": "329d518ffc3459a79e8ff0081ca0361461e540e09ef3c558044bc97c48faeb95",
+        "entities-spotlight.md": "0cd4d2a75560451ebebccabb01ea108f27327c6566b0db84c8c0a982e04a085c",
+        "intents-basics.md": "407eeaec80de4fa54c02333fccfe2ba6702341d8863ab2a61a318ffa46439bb2"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "skills/apple-intelligence/app-intents",
+        "repository": "https://github.com/rshankras/claude-code-apple-skills",
+        "revision": "9ffb83138209057875698dd11c1720c657c47a92",
+        "type": "github"
+      },
+      "tree_sha256": "d0b269ee65626d87209a7a6d55cd27508d4c93766ef58fee8bf0339960e44263"
+    },
+    "foundation-models": {
+      "files_sha256": {
+        "LICENSE": "7c90586a6b5c334e403c5fd11397926d85b1f063d68f6d1199b005cd61b148b3",
+        "SKILL.md": "09cc8cf2f179f84502f74a91ab4942d7d22c622e963787cda0aba7717e29d5bc",
+        "models-and-agents.md": "e3baa7a6bab0691ac74ef438bc0cd54beab63a0a4c78e1dba49150170b998860",
+        "safety-and-guardrails.md": "f2f29f5166e60a2c58c93a5a42d5a88dc71ce5ba7a94d5b89ea03ea420cf5ba6",
+        "utilities-package.md": "5da3fedc4010972517b52864c261dc3ae4031bada77ed763ab59ee33dee9ea77"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "skills/apple-intelligence/foundation-models",
+        "repository": "https://github.com/rshankras/claude-code-apple-skills",
+        "revision": "9ffb83138209057875698dd11c1720c657c47a92",
+        "type": "github"
+      },
+      "tree_sha256": "cb3d0d9ecdc87827a94090b3c28b01948e0b0b9c79aa1fcb45a69e6060ba9726"
+    },
+    "widget-generator": {
+      "files_sha256": {
+        "LICENSE": "7c90586a6b5c334e403c5fd11397926d85b1f063d68f6d1199b005cd61b148b3",
+        "SKILL.md": "16f7b0bb3302686d088f38277352f0b52a07231208194c7255a9a493a7f28ae0",
+        "templates.md": "44d249e8eab4cd37f5591153a3ce4d9c75b8406bc5ca71e0ff6fe8af4dfa116a"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "skills/generators/widget-generator",
+        "repository": "https://github.com/rshankras/claude-code-apple-skills",
+        "revision": "9ffb83138209057875698dd11c1720c657c47a92",
+        "type": "github"
+      },
+      "tree_sha256": "8ff70655c026f9b724349c1c4ed04bce8c4d8c40f3fe05cb1ad88216c8144bf1"
+    },
+    "fitness-functions": {
+      "files_sha256": {
+        "LICENSE": "7c90586a6b5c334e403c5fd11397926d85b1f063d68f6d1199b005cd61b148b3",
+        "SKILL.md": "d1c4d5a44bb51c7e97761872510e8e8b12c18b9afe9b150aa9d840c7580f836e",
+        "templates/ContractPinTests.swift": "de22a8ada63d5eb8fcd0b9587d761198a6fdcb79919b9f89ef403057a0ed26fb",
+        "templates/ImportBoundaryTests.swift": "37c52872c53e055719858acd801da5d891d7eebb89bbda2b5d9d03fcd9de40e4",
+        "templates/NetworkSentinelTests.swift": "96b83984a82a8a4c454d1b53c99799e59d365f41f6bd710c2c6e2c95dcc13a5c"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "skills/testing/fitness-functions",
+        "repository": "https://github.com/rshankras/claude-code-apple-skills",
+        "revision": "9ffb83138209057875698dd11c1720c657c47a92",
+        "type": "github"
+      },
+      "tree_sha256": "dd7120eae1c2cb186fb2a22eef164678d68478d2dd6488b4e15e8fe5cbec68d3"
     }
   }
 }
