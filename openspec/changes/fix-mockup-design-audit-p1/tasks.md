@@ -37,5 +37,5 @@
 
 ## 8. Integrated validation
 
-- [ ] 8.1 Run the complete Python suite, strict change validation, and `./tools/check.sh`, and record the actual results.
-- [ ] 8.2 Inspect the affected browser states and record the evidence and the unrun native checks.
+- [x] 8.1 Run the complete Python suite, strict change validation, and `./tools/check.sh`, and record the actual results.
+- [x] 8.2 Inspect the affected browser states and record the evidence and the unrun native checks.
