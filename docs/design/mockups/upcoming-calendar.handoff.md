@@ -228,3 +228,6 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   `--lead-cap`: `rgba(60,60,67,.80)` light, `rgba(235,235,245,.60)` dark).
   Connective words in a summary sentence stay in the secondary label.
   Calendar: the lead caption and hero currency used the secondary label (3.30:1).
+- T2 Fees color: olive, light `#6A7B27` and dark `#BCD155` (owner decision
+  2026-10-12, DESIGN.md §9). The earlier teal was 5 to 7 degrees of hue from the
+  Harbor tint. Increase Contrast values in visual-system.md: `#57651A` / `#CFE56A`.

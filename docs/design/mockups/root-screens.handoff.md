@@ -1936,3 +1936,6 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   Connective words in a summary sentence stay in the secondary label.
   Root: `--label2` was .75 and the dark `--lead-cap` .72; the tile and trip-card
   hero currency and the category share now use `--cap`.
+- T2 Fees color: olive, light `#6A7B27` and dark `#BCD155` (owner decision
+  2026-10-12, DESIGN.md §9). The earlier teal was 5 to 7 degrees of hue from the
+  Harbor tint. Increase Contrast values in visual-system.md: `#57651A` / `#CFE56A`.

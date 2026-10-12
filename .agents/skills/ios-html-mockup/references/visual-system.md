@@ -96,8 +96,11 @@ least 20 degrees of OKLCH hue from each status hue (DESIGN.md §9):
 | Travel | #743DD4 | #B082F7 | #6528C1 | #CAA1FE |
 | Subscriptions | #B02FC2 | #E33EFA | #9B0EAD | #EA8DFF |
 | Health | #C4267A | #FF5FAE | #AD0168 | #FF8AC4 |
-| Fees | #02828F | #02D2E1 | #046D78 | #3BDDEC |
+| Fees | #6A7B27 | #BCD155 | #57651A | #CFE56A |
 | Uncategorized | #6C6C70 | #8E8E93 | #555558 | #AEAEB2 |
+
+Fees is olive since 2026-10-12 (DESIGN.md §9): the earlier teal `#02828F` / `#02D2E1` was 5 to 7 degrees
+from the Harbor tint. Olive keeps at least 25 degrees from every category and status hue.
 
 The icon tile mixes the identity color with the actual surface: 14 % in light, 22 % in dark.
 Text never uses the category color on its own tile. A category always shows its name and

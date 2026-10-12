@@ -7,7 +7,7 @@ evidence file, review the atomic diff, and commit it on main.
 ## 1. Shared tokens (all artifacts)
 
 - [x] T1 One secondary-label value; financial captions and hero currency on the caption token.
-- [ ] T2 Fees in olive in every artifact, the index token table, and the visual-system reference.
+- [x] T2 Fees in olive in every artifact, the index token table, and the visual-system reference.
 
 ## 2. Root screens
 

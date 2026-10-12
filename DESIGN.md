@@ -1040,6 +1040,10 @@ repeat, the icon and the name keep the categories apart.
 **Owner decision (2026-10-05):** a person chooses a category color from the
 validated set only. Veyrandi offers no free color picker.
 
+**Owner decision (2026-10-12):** Fees uses olive (OKLCH hue about 120°). Its earlier
+teal was 5 to 7 degrees of hue from the default Harbor tint, so Fees marks looked
+like controls.
+
 ## 10. Motion and feedback
 
 Motion is soft and spring-like. It explains cause, selection, changed data, and

@@ -23,7 +23,7 @@
   --ink:#1D1D1F; --track:rgba(118,118,128,.16);
   --pos:#00812F; --warn:#B94E00; --neg:#D41329; --neutral:#6C6C70;
   --c-housing:#7D5B43; --c-groceries:#008575; --c-eating:#A16A00; --c-transport:#007EAE; --c-travel:#743DD4;
-  --c-subs:#B02FC2; --c-health:#C4267A; --c-fees:#02828F; --c-uncat:#6C6C70;
+  --c-subs:#B02FC2; --c-health:#C4267A; --c-fees:#6A7B27; --c-uncat:#6C6C70;
   --glass-fill:rgba(250,250,253,.72); --glass-rim:rgba(255,255,255,.95); --glass-edge:rgba(0,0,0,.10); --glass-shadow:rgba(0,0,0,.08);
   --glass-ink:#000;
   --status-ink:#000;
@@ -39,7 +39,7 @@
   --ink:#F2F2F7; --track:rgba(118,118,128,.28);
   --pos:#30D158; --warn:#FF9230; --neg:#FF5B5D; --neutral:#98989D;
   --c-housing:#B78A66; --c-groceries:#00DAC3; --c-eating:#FFD600; --c-transport:#53D1FF; --c-travel:#B082F7;
-  --c-subs:#E33EFA; --c-health:#FF5FAE; --c-fees:#02D2E1; --c-uncat:#8E8E93;
+  --c-subs:#E33EFA; --c-health:#FF5FAE; --c-fees:#BCD155; --c-uncat:#8E8E93;
   --glass-fill:rgba(255,255,255,.13); --glass-rim:rgba(255,255,255,.35); --glass-edge:rgba(0,0,0,.40); --glass-shadow:rgba(0,0,0,.40);
   --glass-ink:#FFF; --status-ink:#FFF;
   --lead:#1C1C1E; --lead-ink:#FFF; --lead-ink2:rgba(235,235,245,.60); --lead-ink3:rgba(235,235,245,.30); --lead-cap:rgba(235,235,245,.60);
@@ -48,8 +48,8 @@
 /* Ink lead (owner proposal, light appearance only): a near-black sheet with white ink. */
 .app.ink:not(.dark){--lead:#131315;--lead-ink:#FFF;--lead-ink2:rgba(235,235,245,.62);--lead-ink3:rgba(235,235,245,.34);--lead-cap:rgba(235,235,245,.74);
   --lead-fill:rgba(255,255,255,.10);--lead-track:rgba(255,255,255,.16);--lead-pos:#30D158;--lead-warn:#FF9230;--lead-neg:#FF5B5D;--lead-mix:22%;
-  --c-housing:#B78A66;--c-groceries:#00DAC3;--c-eating:#FFD600;--c-transport:#53D1FF;--c-subs:#E33EFA;--c-health:#FF5FAE;--c-fees:#02D2E1}
-.app.ink:not(.dark) .page{--c-housing:#7D5B43;--c-groceries:#008575;--c-eating:#A16A00;--c-transport:#007EAE;--c-subs:#B02FC2;--c-health:#C4267A;--c-fees:#02828F}
+  --c-housing:#B78A66;--c-groceries:#00DAC3;--c-eating:#FFD600;--c-transport:#53D1FF;--c-subs:#E33EFA;--c-health:#FF5FAE;--c-fees:#BCD155}
+.app.ink:not(.dark) .page{--c-housing:#7D5B43;--c-groceries:#008575;--c-eating:#A16A00;--c-transport:#007EAE;--c-subs:#B02FC2;--c-health:#C4267A;--c-fees:#6A7B27}
 /* --- palettes: the tint marks controls, the current period, and covers --- */
 .app[data-pal=harbor]{--tint:#1F6F7F;--deep:#1F6F7F;--on-tint:#FFF}
 .app.dark[data-pal=harbor]{--tint:#4FB0BF;--on-tint:#062A30}
@@ -161,7 +161,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .pagebg{background:#F2F2F7;padding:20px 16px;border-radius:26px;box-sizing:border-box;width:var(--w,375px)}
 .dark .pagebg{background:#000}
 /* the page under an Ink sheet keeps the light category colors */
-.app.ink:not(.dark) .pagebg{--c-housing:#7D5B43;--c-groceries:#008575;--c-eating:#A16A00;--c-transport:#007EAE;--c-travel:#743DD4;--c-subs:#B02FC2;--c-health:#C4267A;--c-fees:#02828F}
+.app.ink:not(.dark) .pagebg{--c-housing:#7D5B43;--c-groceries:#008575;--c-eating:#A16A00;--c-transport:#007EAE;--c-travel:#743DD4;--c-subs:#B02FC2;--c-health:#C4267A;--c-fees:#6A7B27}
 .card{--lead:#FFF;--lead-ink:#000;--lead-ink2:rgba(60,60,67,.60);--lead-cap:rgba(60,60,67,.80);--lead-fill:rgba(120,120,128,.12);--lead-mix:14%;--hero:34px;--state:24px;border-radius:26px;padding:16px 16px 16px}
 .dark .card{--lead:#1C1C1E;--lead-ink:#FFF;--lead-ink2:rgba(235,235,245,.60);--lead-cap:rgba(235,235,245,.60);--lead-fill:rgba(255,255,255,.10);--lead-mix:22%}
 .card .bh{display:flex;align-items:center;justify-content:space-between;font:600 17px var(--font-content);color:var(--lead-ink);margin:0}
@@ -350,7 +350,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 /* inkcard: near-black card with white ink in the light page (Ink sheet values) */
 .app:not(.dark) .lead.cs-inkcard{--lead:#131315;--lead-ink:#FFF;--lead-ink2:rgba(235,235,245,.62);--lead-ink3:rgba(235,235,245,.34);--lead-fill:rgba(255,255,255,.10);--lead-mix:22%;
   --lead-track:rgba(255,255,255,.16);--lead-pos:#30D158;--lead-warn:#FF9230;--lead-neg:#FF5B5D;
-  --c-housing:#B78A66;--c-groceries:#00DAC3;--c-eating:#FFD600;--c-transport:#53D1FF;--c-travel:#B082F7;--c-subs:#E33EFA;--c-health:#FF5FAE;--c-fees:#02D2E1;--c-uncat:#8E8E93}
+  --c-housing:#B78A66;--c-groceries:#00DAC3;--c-eating:#FFD600;--c-transport:#53D1FF;--c-travel:#B082F7;--c-subs:#E33EFA;--c-health:#FF5FAE;--c-fees:#BCD155;--c-uncat:#8E8E93}
 .app:not(.dark)[data-pal=harbor] .lead.cs-inkcard{--tint-lead:#5FBFCD}
 .app:not(.dark)[data-pal=lagoon] .lead.cs-inkcard{--tint-lead:#8FA3FF}
 .app:not(.dark)[data-pal=verdant] .lead.cs-inkcard{--tint-lead:#8CC7A8}

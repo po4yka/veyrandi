@@ -44,5 +44,28 @@ return out;"""
         self.assertEqual(root, {'.lead .cap': 'rgba(60, 60, 67, 0.8)', '.lead .hero .cur': 'rgba(60, 60, 67, 0.8)'})
 
 
+
+class FeesOliveTests(unittest.TestCase):
+    """Owner decision 2026-10-12 (DESIGN.md §9 retune rule): Fees moves from teal, 5–7° from the Harbor tint, to olive."""
+
+    def test_every_artifact_and_reference_uses_the_olive_fees_color(self):
+        for name in ARTIFACTS:
+            with self.subTest(name=name):
+                self.assertEqual(token_block(name, '.app')['--c-fees'], '#6A7B27')
+                self.assertEqual(token_block(name, '.app.dark')['--c-fees'], '#BCD155')
+        index = (ROOT / 'docs/design/index.html').read_text()
+        self.assertIn("fees: ['#6A7B27', '#BCD155']", index)
+        reference = (ROOT / '.agents/skills/ios-html-mockup/references/visual-system.md').read_text()
+        self.assertIn('| Fees | #6A7B27 | #BCD155 | #57651A | #CFE56A |', reference)
+        for path in [*(MOCKUPS / f'{n}.html' for n in ARTIFACTS), ROOT / 'docs/design/index.html']:
+            self.assertNotRegex(path.read_text(), r'(?i)#02828F|#02D2E1', path.name)
+
+    def test_token_matrix_reports_no_fees_hue_warning(self):
+        import subprocess
+        result = subprocess.run(['python3', str(ROOT / '.agents/skills/ios-html-mockup/scripts/token-matrix.py'), str(MOCKUPS / 'root-screens.html'), '--fail-only'],
+                                capture_output=True, text=True, timeout=60)
+        self.assertNotIn('--c-fees vs', result.stdout)
+
+
 if __name__ == '__main__':
     unittest.main()
