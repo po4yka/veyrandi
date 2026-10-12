@@ -3779,7 +3779,7 @@ const ro = {btn: !!q('[data-action="rec-account-menu"]'), caps: qa('.cp-lead .ac
 console.log(JSON.stringify({hasBtn, items, caps, ro}));
 """)
         self.assertTrue(data['hasBtn'])
-        self.assertEqual([i[0] for i in data['items']], ['rec-acct-rename', 'rec-acct-opening', 'rec-acct-recon', 'rec-acct-totals', 'rec-acct-unit', 'rec-pdf-account', 'rec-acct-archive'])
+        self.assertEqual([i[0] for i in data['items']], ['rec-acct-rename', 'rec-acct-opening', 'rec-acct-recon', 'rec-acct-totals', 'rec-acct-funding', 'rec-acct-unit', 'rec-pdf-account', 'rec-acct-archive'])
         labels = [i[1] for i in data['items']]
         for word in ['Rename', 'Opening balance', 'Reconcile', 'Include in totals', 'Add currency unit', 'Statement PDF', 'Archive']:
             self.assertTrue(any(word in l for l in labels), word)

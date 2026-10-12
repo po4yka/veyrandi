@@ -11034,6 +11034,8 @@ Object.assign(MESSAGES, {
   recRowActions: ['Actions: {title}', 'Действия: {title}'],
 });
 Object.entries({
+  'Use for plan funding': 'Использовать для финансирования планов',
+  'Funding is incomplete. Check account balances and rates before assigning money.': 'Данные для финансирования неполны. Проверьте остатки и курсы перед назначением денег.',
   'Unknown balance': 'Остаток неизвестен',
   'Source and dates': 'Источник и даты', 'Source': 'Источник', 'Payment state': 'Состояние платежа', 'Paid': 'Оплачено', 'Booking date': 'Дата проводки', 'Value date': 'Дата валютирования', 'Event date': 'Дата события',
   'Manual': 'Вручную', 'Text': 'Текст', 'Voice': 'Голос', 'Receipt photo': 'Фото чека', 'Document': 'Документ', 'Import': 'Импорт', 'Notification': 'Уведомление', 'Recent': 'Недавнее', 'Duplicate': 'Дубликат', 'Template': 'Шаблон',
@@ -11070,9 +11072,22 @@ function recDecorate(list) { /* archived, left out of the totals, the units that
     a.allUnits = recUnitsOf(a.key, a.base); a.unitFrom = mod ? mod.unitFrom : {};
     a.units = a.allUnits.filter((u) => !(mod && mod.archivedUnits.includes(u)));
     a.archived = !!(mod && mod.archived); a.includeInTotals = !(mod && mod.includeInTotals === false);
+    a.liquidFunding = !['credit', 'investment', 'card'].includes(a.kind) && (mod && mod.liquidFunding !== undefined ? mod.liquidFunding : ['bank', 'cash', 'savings'].includes(a.kind));
   });
   const ord = REC.acctOrder; if (!ord) return list;
   return list.map((a, i) => [a, i]).sort(([a, i], [b, j]) => { const x = ord.indexOf(a.key), y = ord.indexOf(b.key); return (x < 0 ? 1e6 + i : x) - (y < 0 ? 1e6 + j : y); }).map(([a]) => a);
+}
+/* Funding inclusion is independent of Capital display totals. Unknown backing stays unknown. */
+function recEligibleCash(sp = stSpace()) {
+  let sum = 0;
+  for (const a of recAccounts(sp).filter((x) => !x.archived && x.liquidFunding)) {
+    for (const b of recAcctBals(sp, a)) {
+      if (b.minor === null) return null;
+      const eur = recToEur(b.minor, b.unit);
+      if (eur === null) { if (b.minor !== 0) return null; } else sum += eur;
+    }
+  }
+  return Math.max(0, sum);
 }
 const recNames = (sp = stSpace()) => recAccounts(sp).map((a) => a.name); /* hook of stNames: every account of the space in its order, archived ones too */
 const recPickNames = (sp = stSpace()) => recAccounts(sp).filter((a) => !a.archived).map((a) => a.name);
@@ -11258,6 +11273,7 @@ REC_ACCOUNT_MENU.push(
   { label: 'Opening balance', icon: 'banknote', action: 'rec-acct-opening', group: 0, show: () => true },
   { label: 'Reconcile', icon: 'equal.circle', action: 'rec-acct-recon', group: 0, show: () => true },
   { label: 'Include in totals', icon: (a) => a.includeInTotals ? 'checkmark' : 'circle', action: 'rec-acct-totals', group: 1, show: () => true, checked: (a) => a.includeInTotals },
+  { label: 'Use for plan funding', icon: (a) => a.liquidFunding ? 'checkmark' : 'circle', action: 'rec-acct-funding', group: 1, show: (a) => ['bank', 'cash', 'savings', 'deposit'].includes(a.kind), checked: (a) => a.liquidFunding },
   { label: 'Add currency unit', icon: 'plus.circle', action: 'rec-acct-unit', group: 1, show: (a) => !a.debt },
   { label: 'Archive', icon: 'tray.full', action: 'rec-acct-archive', group: 2, show: (a) => !a.archived },
   { label: 'Restore', icon: 'arrow.counterclockwise', action: 'rec-acct-restore', group: 2, show: (a) => a.archived },
@@ -11526,6 +11542,7 @@ Object.assign(ACTION_HANDLERS, {
   'rec-acct-archive': () => { const ac = recCur(); if (ac && !isReadOnly() && !ac.archived) recArchiveAsk(ac); },
   'rec-acct-archive-go': () => { const ac = recCur(); REC.pageAsk = null; if (!ac || isReadOnly()) { render(); return; } recAcctRun(() => recArchiveNow(ac), () => { render(); askRestore(); }); },
   'rec-acct-restore': () => { const ac = recCur(); if (!ac || isReadOnly()) return; recAcctRun(() => { recAcctMod(ac.key).archived = false; }, () => { render(); document.querySelector('[data-action="rec-account-menu"]')?.focus({ preventScroll: true }); }); },
+  'rec-acct-funding': () => { const ac = recCur(); if (!ac || isReadOnly() || !['bank', 'cash', 'savings', 'deposit'].includes(ac.kind)) return; recAcctRun(() => { recAcctMod(ac.key).liquidFunding = !ac.liquidFunding; }); },
   'rec-acct-totals': () => { const ac = recCur(); if (!ac || isReadOnly()) return; recAcctRun(() => { recAcctMod(ac.key).includeInTotals = !ac.includeInTotals; }); },
   'rec-acct-ask-cancel': () => { REC.acctFail = null; REC.ua = null; recAcctAskClose(); },
   'rec-acct-retry': () => { const f = REC.acctFail; recAcctAskClose(); if (f) recAcctRun(f.fn, f.after); },
@@ -14146,15 +14163,8 @@ function budMonth() {
   return recSpaceRecords(stSpace()).filter((r) => r.date >= REC_OPEN_DATE && r.date <= REC_TODAY).map((r) => ({ ...r, amountMinor: actualMinor(r.amount) }));
 }
 const budSpent = (month, cat) => recActualSum(month.filter((x) => recIsSpend(x) && x.category === cat), -1);
-function budCash(sp = stSpace()) { /* eligible cash in EUR minor: the included, not archived, non-debt accounts of the space; null when a rate is missing */
-  if (stOwn()) { const t = recAccountsTotal(); return t === null ? null : Math.max(0, Math.round(t * 100)); }
-  let sum = 0;
-  for (const a of recAccounts(sp)) {
-    if (a.debt || a.archived || !a.includeInTotals) continue;
-    for (const b of recAcctBals(sp, a)) { if (b.minor === null) return null; const eur = recToEur(b.minor, b.unit); if (eur === null) { if (b.minor !== 0) return null; } else sum += eur; }
-  }
-  return Math.max(0, sum);
-}
+const budCash = (sp = stSpace()) => recEligibleCash(sp);
+
 const budParse = (text) => recParseAmount(String(text ?? ''), 'EUR');
 const budWhy = (error) => error === 'decimals' ? recDecimalsText('EUR') : error === 'large' ? tr('This amount is too large.') : tr('Enter a limit above zero.');
 const budFree = (d) => Object.keys(CAT).filter((c) => !['income', 'transfer', 'uncat'].includes(c) && !d.envelopes.some((e) => e.cat === c) && !stCatRows().find((r) => r.id === c)?.archived);
@@ -16677,7 +16687,7 @@ function plnEstimateGroup(p) { /* a later lane wraps this to make the cells open
 function plnFundingGroup(p) { /* a later lane wraps this to make the cells open the funding sheet */
   const f = plnFigures(p);
   if (hiddenAmounts) return plSec('Funding', `<div class="shr"><span class="trk" aria-hidden="true"></span></div><p class="secfoot">${esc(tr('Amounts are hidden'))}</p>`);
-  const state = f.unresolved || p.status === 'cancelled' ? '' : f.unpaid === 0 ? stCell('Funded', { icon: 'checkmark.circle.fill' }) : f.shortage > 0 ? stCell('Shortage', { icon: 'exclamationmark.triangle', value: esc(plnMoney(f.shortage, 'EUR')) }) : stCell('Funded', { icon: 'checkmark.circle.fill' });
+  const state = pevEligible(p.key) === null ? stCell('Incomplete') : f.unresolved || p.status === 'cancelled' ? '' : f.unpaid === 0 ? stCell('Funded', { icon: 'checkmark.circle.fill' }) : f.shortage > 0 ? stCell('Shortage', { icon: 'exclamationmark.triangle', value: esc(plnMoney(f.shortage, 'EUR')) }) : stCell('Funded', { icon: 'checkmark.circle.fill' });
   return plSec('Funding', `${stGroup('', [stCell('Assigned', { value: esc(plnMoney(f.reserved, 'EUR')) }), stCell('Still to pay', { value: esc(f.unresolved ? tr('No price yet') : plnMoney(f.unpaid, 'EUR')) }), state])}${shareTrack(f.unpaid ? f.reserved / f.unpaid : 0, '')}`);
 }
 function plnStageStatus(p, s) {
@@ -17175,13 +17185,11 @@ function pevCompCell(p, c, action) { /* a row of a cost: the name, the quantity 
 }
 
 /* ----- the figures of funding (3.3 and 8.5): availability of a source, what a plan still holds after its payments, the shortage ----- */
-function pevEligible(key = plnKey()) { /* EUR minor units: the cash that can be assigned. Personal: the total of the Accounts section; another space: its counted accounts that are not debt */
-  if (key === 'personal') { const t = recAccountsTotal(); return t === null ? 0 : Math.max(0, Math.round(t * 100)); }
-  const sp = stSpace(key === 'personal:fresh' ? 'personal' : key); if (!sp) return 0;
-  let sum = 0;
-  recAccounts(sp).filter((a) => a.includeInTotals && !a.debt && !['credit', 'card'].includes(a.kind)).forEach((a) => recAcctBals(sp, a).forEach((b) => { const eur = recToEur(b.minor, b.unit); if (eur !== null) sum += eur; }));
-  return Math.max(0, sum);
+function pevEligible(key = plnKey()) {
+  const sp = stSpace(key === 'personal:fresh' ? 'personal' : key);
+  return sp ? recEligibleCash(sp) : null;
 }
+
 const pevGoals = (key = plnKey()) => key === 'personal' ? FUND.goals : []; /* the one goal of the fixture belongs to the Personal demo ledger */
 function pevSources(key = plnKey()) { return [{ id: 'pool', name: 'Cash pool', balance: pevEligible(key) }, ...pevGoals(key).map((g) => ({ id: g.id, name: g.name, balance: g.balance }))]; }
 const pevAssignedTo = (planId, source) => FUND.alloc.filter((a) => a.plan === planId && a.source === source).reduce((n, a) => n + a.minor, 0);
@@ -17195,9 +17203,11 @@ function pevHeldOthers(source, planId, key = plnKey()) {
   return ids.reduce((n, id) => n + pevHeld(id, source), 0);
 }
 function pevCashLeft(planId, key = plnKey()) { /* the goal balances are part of the eligible cash, so every hold of every source comes out of the same euros */
-  return Math.max(0, pevEligible(key) - pevSources(key).reduce((n, s) => n + pevHeldOthers(s.id, planId, key), 0));
+  const eligible = pevEligible(key);
+  return eligible === null ? null : Math.max(0, eligible - pevSources(key).reduce((n, s) => n + pevHeldOthers(s.id, planId, key), 0));
 }
-const pevAvailable = (source, planId, key = plnKey()) => Math.min(pevCashLeft(planId, key), Math.max(0, pevSources(key).find((s) => s.id === source).balance - pevHeldOthers(source, planId, key)));
+const pevAvailable = (source, planId, key = plnKey()) => pevCashLeft(planId, key) === null ? null : Math.min(pevCashLeft(planId, key), Math.max(0, pevSources(key).find((s) => s.id === source).balance - pevHeldOthers(source, planId, key)));
+const pevAvailableText = (minor) => minor === null ? tr('Incomplete') : pevMoney(minor, 'EUR');
 function pevFundCalc(o) { /* the pure rule of F-204: a request above the money that is available is cut, and what is left over is the shortage */
   const paid = o.paid || 0, available = Math.max(0, o.eligible - o.held), assigned = Math.min(o.request, available);
   const reserved = Math.min(Math.max(0, assigned - paid), o.need);
@@ -17565,10 +17575,11 @@ function pevFundCheck(d) {
     const a = recParseAmount(text, 'EUR'); if (a.error === 'zero') continue;
     if (a.error) return { field: 'pev-fund-' + s.id, text: plnAmtWhy(a.error, 'EUR') };
     const avail = pevAvailable(s.id, p.id, d.key);
-    if (a.minor > avail) return { field: 'pev-fund-' + s.id, text: msg('pevOverSource', { source: tr(s.name), available: pevMoney(avail, 'EUR') }) };
+    if (avail === null && a.minor > pevAssignedTo(p.id, s.id)) return { field: 'pev-fund-' + s.id, text: tr('Funding is incomplete. Check account balances and rates before assigning money.') };
+    if (avail !== null && a.minor > avail) return { field: 'pev-fund-' + s.id, text: msg('pevOverSource', { source: tr(s.name), available: pevMoney(avail, 'EUR') }) };
   }
   const typed = pevFundValues(d), total = Object.values(typed).reduce((n, v) => n + v, 0), left = pevCashLeft(p.id, d.key);
-  if (total > left) { /* one pool of cash: the sources together cannot pass the eligible cash that other plans leave */
+  if (left !== null && total > left) { /* one pool of cash: the sources together cannot pass the eligible cash that other plans leave */
     const last = [...pevSources(d.key)].reverse().find((s) => typed[s.id] > 0);
     return { field: 'pev-fund-' + last.id, text: msg('pevOverSource', { source: tr(last.name), available: pevMoney(Math.max(0, left - (total - typed[last.id])), 'EUR') }) };
   }
@@ -17578,10 +17589,10 @@ function pevFundCheck(d) {
 function pevFundResult(d) { /* {assigned, reserved, unpaid, shortage, funded, over, unresolved} for the typed values */
   const p = plnFind(d.id), f = plnFigures(p), total = Object.values(pevFundValues(d)).reduce((n, v) => n + v, 0);
   const reserved = Math.min(Math.max(0, total - f.paid), f.unpaid);
-  return { reserved, unpaid: f.unpaid, shortage: Math.max(0, f.unpaid - reserved), funded: f.unpaid === 0 || reserved >= f.unpaid, over: Math.max(0, total - f.paid - f.unpaid), unresolved: f.unresolved };
+  return { incomplete: pevEligible(d.key) === null, reserved, unpaid: f.unpaid, shortage: Math.max(0, f.unpaid - reserved), funded: f.unpaid === 0 || reserved >= f.unpaid, over: Math.max(0, total - f.paid - f.unpaid), unresolved: f.unresolved };
 }
 function pevFundResultHtml(d) {
-  const r = pevFundResult(d), state = r.unresolved ? '' : r.funded ? stCell('Funded', { icon: 'checkmark.circle.fill' }) : stCell('Shortage', { icon: 'exclamationmark.triangle', value: esc(pevMoney(r.shortage, 'EUR')) });
+  const r = pevFundResult(d), state = r.incomplete ? stCell('Incomplete', { sub: esc(tr('Funding is incomplete. Check account balances and rates before assigning money.')) }) : r.unresolved ? '' : r.funded ? stCell('Funded', { icon: 'checkmark.circle.fill' }) : stCell('Shortage', { icon: 'exclamationmark.triangle', value: esc(pevMoney(r.shortage, 'EUR')) });
   const over = !r.unresolved && r.over > 0 ? `<p class="rec-help">${esc(tr('This is more than the plan needs. The extra stays reserved until you release it.'))}</p>` : '';
   return `${stGroup(esc(tr('Result')), [stCell('Assigned', { value: esc(pevMoney(r.reserved, 'EUR')) }), stCell('Still to pay', { value: esc(r.unresolved ? tr('No price yet') : pevMoney(r.unpaid, 'EUR')) }), state])}${over}`;
 }
@@ -17589,8 +17600,8 @@ function pevFundBody() {
   const d = PEV.draft, p = d && d.mode === 'fund' ? plnFind(d.id) : null; if (!p) return '';
   const rw = !isReadOnly(), bad = rw ? pevFundCheck(d) : null, f = plnFigures(p), sources = pevSources(d.key);
   const head = stGroup(esc(plnName(p)), [stCell('Still to pay', { value: esc(f.unresolved ? tr('No price yet') : pevMoney(f.unpaid, 'EUR')) })]); /* a label keeps the first card off the nav bar */
-  const src = rw ? plnHead('Sources') + sources.map((s) => recField('pev-fund-' + s.id, tr(s.name), d.vals[s.id], { invalid: !!bad && bad.field === 'pev-fund-' + s.id && !!d.touched[bad.field], desc: 'rec-why', mode: 'decimal', max: 20 }) + `<p class="rec-help" id="pev-av-${s.id}">${esc(msg('pevAvailable', { amount: pevMoney(pevAvailable(s.id, p.id, d.key), 'EUR') }))}</p>`).join('')
-    : stGroup(esc(tr('Sources')), sources.map((s) => stCell(esc(tr(s.name)), { raw: true, sub: esc(msg('pevAvailable', { amount: pevMoney(pevAvailable(s.id, p.id, d.key), 'EUR') })), value: esc(pevMoney(pevAssignedTo(p.id, s.id), 'EUR')) })));
+  const src = rw ? plnHead('Sources') + sources.map((s) => recField('pev-fund-' + s.id, tr(s.name), d.vals[s.id], { invalid: !!bad && bad.field === 'pev-fund-' + s.id && !!d.touched[bad.field], desc: 'rec-why', mode: 'decimal', max: 20 }) + `<p class="rec-help" id="pev-av-${s.id}">${esc(msg('pevAvailable', { amount: pevAvailableText(pevAvailable(s.id, p.id, d.key)) }))}</p>`).join('')
+    : stGroup(esc(tr('Sources')), sources.map((s) => stCell(esc(tr(s.name)), { raw: true, sub: esc(msg('pevAvailable', { amount: pevAvailableText(pevAvailable(s.id, p.id, d.key)) })), value: esc(pevMoney(pevAssignedTo(p.id, s.id), 'EUR')) })));
   const dock = rw ? recDock(bad ? bad.text : '', tr('Save funding'), 'pev-fund-save', !!bad, 'pev-fund-save') : '';
   return `${rw ? plnBanner('form') : ''}${head}${src}<div id="pev-fund-result">${pevFundResultHtml(d)}</div><p class="rec-help">${esc(tr('Expected income and credit are not counted.'))}</p>${dock}`;
 }
@@ -17641,7 +17652,7 @@ const pevFundingGroupPrev = plnFundingGroup;
 plnFundingGroup = (p) => {
   if (hiddenAmounts) return pevFundingGroupPrev(p);
   const f = plnFigures(p), act = 'pev-fund:' + p.id;
-  const state = f.unresolved || p.status === 'cancelled' ? '' : f.unpaid > 0 && f.shortage > 0 ? stCell('Shortage', { icon: 'exclamationmark.triangle', value: esc(plnMoney(f.shortage, 'EUR')), action: act }) : stCell('Funded', { icon: 'checkmark.circle.fill', action: act });
+  const state = pevEligible(p.key) === null ? stCell('Incomplete', { action: act }) : f.unresolved || p.status === 'cancelled' ? '' : f.unpaid > 0 && f.shortage > 0 ? stCell('Shortage', { icon: 'exclamationmark.triangle', value: esc(plnMoney(f.shortage, 'EUR')), action: act }) : stCell('Funded', { icon: 'checkmark.circle.fill', action: act });
   const foot = p.status === 'cancelled' ? `<p class="secfoot">${esc(tr('Reactivating does not restore assigned money.'))}</p>` : '';
   return plSec('Funding', `${stGroup('', [stCell('Assigned', { value: esc(plnMoney(f.reserved, 'EUR')), action: act }), stCell('Still to pay', { value: esc(f.unresolved ? tr('No price yet') : plnMoney(f.unpaid, 'EUR')), action: act }), state])}${shareTrack(f.unpaid ? f.reserved / f.unpaid : 0, '')}${foot}`);
 };

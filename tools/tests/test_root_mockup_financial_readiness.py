@@ -39,3 +39,52 @@ console.log(JSON.stringify({today:bal('Audit bank'),text:page_(),total:run('recT
         self.assertIsNone(d['today'])
         self.assertIsNone(d['total'])
         self.assertIn('Unknown balance',d['text'])
+
+
+class EligibleFundingTests(unittest.TestCase):
+    def test_investment_credit_and_illiquid_deposit_do_not_fund_plans(self):
+        d = browser(S5_PRELUDE + """
+const before=run('pevEligible()');
+mk({name:'Investment audit',type:'investment',balance:'1000'});
+mk({name:'Credit audit',type:'credit',balance:'500'});
+mk({name:'Deposit audit',type:'deposit',balance:'300'});
+const excluded=run('pevEligible()');
+open('Deposit audit'); menu('rec-acct-funding'); const included=run('pevEligible()');
+console.log(JSON.stringify({before,excluded,included,budget:run('budCash()')}));
+""")
+        self.assertEqual(d['excluded'],d['before'])
+        self.assertEqual(d['included'],d['before']+30000)
+        self.assertEqual(d['budget'],d['included'])
+
+    def test_signed_pool_is_separate_from_capital_display_inclusion(self):
+        d = browser(S5_PRELUDE + """
+const before=run('pevEligible()'); mk({name:'Deficit audit',balance:'-30'});
+const deficit=run('pevEligible()');open('Deficit audit');menu('rec-acct-totals');const hiddenFromCapital=run('pevEligible()');
+console.log(JSON.stringify({before,deficit,hiddenFromCapital}));
+""")
+        self.assertEqual(d['deficit'],d['before']-3000)
+        self.assertEqual(d['hiddenFromCapital'],d['deficit'])
+
+    def test_missing_rate_blocks_new_funding_and_preserves_draft(self):
+        d = browser(S5_PRELUDE + """
+mk({name:'Unknown rate audit',balance:'10',cur:'KWD'});
+run("UI.sheet=null;UI.page=null;S.screen='planning';pevFundOpen('ps-1')");type('pev-fund-pool','10');
+const before=run('JSON.stringify(FUND.alloc)');const text=dialog();click('pev-fund-save');
+console.log(JSON.stringify({eligible:run('pevEligible()'),before,after:run('JSON.stringify(FUND.alloc)'),text,amount:q('#pev-fund-pool')?.value}));
+""")
+        self.assertIsNone(d['eligible'])
+        self.assertEqual(d['before'],d['after'])
+        self.assertEqual(d['amount'],'10')
+        self.assertIn('Funding is incomplete',d['text'])
+
+    def test_liquidity_toggle_failure_preserves_policy(self):
+        d = browser(S5_PRELUDE + """
+mk({name:'Deposit audit',type:'deposit',balance:'300'});const before=run('pevEligible()');
+open('Deposit audit');run('REC.panel.fail=true');menu('rec-acct-funding');const failed=run('pevEligible()');
+run('REC.panel.fail=false');click('rec-acct-retry');const after=run('pevEligible()');
+mk({name:'Investment audit',type:'investment',balance:'1000'});open('Investment audit');click('rec-account-menu');
+console.log(JSON.stringify({before,failed,after,investmentControl:!!q('[data-action="rec-acct-funding"]')}));
+""")
+        self.assertEqual(d['failed'],d['before'])
+        self.assertEqual(d['after'],d['before']+30000)
+        self.assertFalse(d['investmentControl'])

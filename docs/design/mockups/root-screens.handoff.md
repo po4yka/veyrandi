@@ -1217,7 +1217,7 @@ Components (rows open the component editor; `Add a cost`), Totals (Required, Opt
 
 `Still to pay`, Sources (the cash pool, and the Emergency fund goal for the Personal demo ledger only) with a field and `Available {amount}` for each, Result (`Assigned`, `Still to pay`, and `Shortage` or `Funded`), the line `This is more than the plan needs. The extra stays reserved until you release it.` when the assignment exceeds what is left, and `Expected income and credit are not counted.` An empty or zero field releases that source. A field above the availability of its source is refused with `This is more than the money available on {source}: {available}.`; the sum is not capped by the need.
 
-- One identity: `FUND.alloc` feeds the plan page, the Plans summary, the sheet and the goal row. Availability of a source for a plan is its balance minus what the other plans of the space still hold (`pevHeld`: payments consume the allocations of a plan in array order). Eligible cash is the total of the Accounts section for the Personal demo ledger (`recAccountsTotal`, 11,855.00) and the sum of the counted non-debt accounts for another space (`pevEligible`). The pure rule of F-204 is `pevFundCalc` (eligible 500, held 300, a request of 250 leaves a shortage of 50).
+- One identity: `FUND.alloc` feeds the plan page, the Plans summary, the sheet and the goal row. Availability of a source for a plan is its balance minus what the other plans of the space still hold (`pevHeld`: payments consume the allocations of a plan in array order). Eligible cash is the signed sum of active cash, bank, and savings units with funding enabled, plus deposits with explicit funding permission. This policy is separate from Capital display inclusion. Credit, card, and investment value do not fund plans. All spaces use `recEligibleCash`; the initial Personal fixture remains EUR 11,855.00. Missing balances or required rates make the result incomplete and block increased assignments, while releases remain available. The pure rule of F-204 is `pevFundCalc` (eligible 500, held 300, a request of 250 leaves a shortage of 50).
 - The goal row on Planning shows the line `Assigned to plans {x} · Available {y}` under the row once a goal is used.
 - Cancel a plan that holds money: the ask lists `Release {amount} from {source}` and offers `Cancel and release` (one write that cancels and releases) and `Cancel and keep reserved`; Delete releases everything and the ask says so; Reactivate restores nothing (the funding section says so). In hidden amounts mode the ask names no amount.
 - Write: one `recWrite`. Save fails keeps the previous allocations with Retry; Offline marks the allocations pending and the notice reads `Funding saved. Waiting to sync.`; Undo restores them. No account balance changes.
@@ -1718,3 +1718,14 @@ Audit finding 11: phone tabs, Overview destination links, and iPad sidebar items
 Audit finding 6: a completed simulated AI run retains a deep snapshot of its records, rates, budgets, subscriptions, planned sources, coverage, and validation inputs. Evidence and Show records read that snapshot. Data or scope changes mark the answer stale and offer Ask again. Language and hidden-amount presentation read the snapshot without replacing the saved answer. The Model total review selector applies to the next run. A fresh run explicitly captures new data.
 
 The new regressions first failed for missing data-stale detection, then passed with unchanged answers and source figures after ledger, rate, budget, subscription, and planned-payment edits. English/Russian and hidden/visible toggles retain the saved run; Ask again incorporates the edit. These are offline fixture checks, not provider, native persistence, or recovery evidence.
+## Eligible plan funding repair (2026-10-12)
+
+`Use for plan funding` in the account menu controls liquid backing separately
+from `Include in totals`. Cash, bank, and savings default on; deposits default
+off; credit and investment accounts cannot enable the setting. Archived accounts
+do not supply backing. Signed balances are summed before clamping availability
+at zero. Missing balance or rate coverage shows Incomplete and prevents increased
+assignments. A release can still remove an existing allocation. Budget cash
+warnings use this same eligible pool. Runtime tests cover class eligibility,
+negative balances, separate display inclusion, missing rates, failed policy
+changes and retry. Native funding and persistence acceptance remain unrun.
