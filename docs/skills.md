@@ -19,6 +19,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `swift-testing-expert` | Swift Testing, async tests, isolation, parameterized tests | [AvdLee/Swift-Testing-Agent-Skill 1.2.0](https://github.com/AvdLee/Swift-Testing-Agent-Skill/tree/798e9b1a2bcac164d4f0c781908199e754f0bab6/swift-testing-expert), MIT |
 | `swiftui-pro` | SwiftUI code review: deprecated API, data flow, navigation, accessibility, localization, performance | [twostraws/SwiftUI-Agent-Skill 2.0.0](https://github.com/twostraws/SwiftUI-Agent-Skill/tree/f9800713b24580bc444931949aad4519128605e8/swiftui-pro), MIT |
 | `swiftdata-pro` | SwiftData review: autosave, relationships, delete rules, predicates, CloudKit limits, indexes | [twostraws/SwiftData-Agent-Skill 1.0](https://github.com/twostraws/SwiftData-Agent-Skill/tree/922d989473a9914210b41529a1ac5636aff4b8c1/swiftdata-pro), MIT |
+| `core-data-expert` | Core Data stack, contexts, saving and rollback, fetching, persistent history, constraints | [AvdLee/Core-Data-Agent-Skill 1.0.0](https://github.com/AvdLee/Core-Data-Agent-Skill/tree/855ca7d0df50e82b00c12881dd9cd23c19ef5f49/core-data-expert), MIT |
 | `ux-writing` | Interface text: labels, alerts, empty states, errors, feature names | [Apple platform skills](#apple-platform-skills), MIT |
 | `typography` | Text styles, Dynamic Type, San Francisco and custom font scaling | [Apple platform skills](#apple-platform-skills), MIT |
 | `sf-symbols` | Symbol selection, rendering modes, custom symbols, symbol animation | [Apple platform skills](#apple-platform-skills), MIT |
@@ -68,6 +69,16 @@ plaintext financial models, and
 [security and recovery](architecture/security-and-recovery.md) owns the
 encrypted transport. The pre-release policy in `AGENTS.md` applies to every
 schema change.
+
+`core-data-expert` is the upstream folder at the pinned revision, with a copy of
+the upstream root license. SwiftData remains the persistence candidate. Use this
+skill for two tasks: to examine the Core Data behavior under SwiftData during the
+commit evaluation in the storage document, and to build a Core Data adapter if
+that evaluation selects one. Apply its stack, context, and DAO patterns only
+inside the app-specific persistence adapter. Its `migration.md` reference and its
+rule to prefer lightweight or staged migration do not apply before the first App
+Store publication. Do not use its `cloudkit-integration.md` reference: the storage
+document forbids automatic sync of plaintext financial models.
 
 SwiftUI 5.2.1 replaced the setup pin 4.2.0 on user request. It adds guidance
 for resizable layouts, safe areas, display scale, toolbars, and soft deprecation.

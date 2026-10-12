@@ -675,6 +675,35 @@
         "type": "local"
       },
       "tree_sha256": "e068480e4498d86e86308acb8381d314de6aa2a2c61ee1868bcea393e2e5382f"
+    },
+    "core-data-expert": {
+      "files_sha256": {
+        "LICENSE": "8f5fd8e5cddb015b5627e45e68b256356586144288a4a0a3db87e38bcb0c9155",
+        "SKILL.md": "74cac8c2a86868a30d41769529ab45124098d89cebd65c2fa310dd52a5ff1b7e",
+        "references/_index.md": "02c357fe6e02194baa3fc83088f41dea630c3bd6b07ae14f373c4c71601169f4",
+        "references/batch-operations.md": "96ab160c97b15b661de854bd24a2e5e3a9b8ec05a51009f5fe98ad887e52e0e7",
+        "references/cloudkit-integration.md": "550039d328a43519a2fb50ce3d8d8572a2ab8253991aa919ec33b849b60b56a8",
+        "references/concurrency.md": "8e9713ad82219015cb318c328d74dbd023a7d4ac870a2ab998b329ce19e04d7a",
+        "references/fetch-requests.md": "2b379b91bd699b5d7f52ce2a06e010fa6c725cac13c24e135d61d17c435d442c",
+        "references/glossary.md": "0447b399a482f94ac30e361dead1ebaa125872ef408a63e72276c2bb734f7e7e",
+        "references/migration.md": "29d44e4e606e186259fc3119b7724f8f04233a91988b527a4d9efc8ec854fa29",
+        "references/model-configuration.md": "d3fcf2fd3653ecb3f74dd9acf995d2f659186f12404d111e7135d8d1bf1f192b",
+        "references/performance.md": "dfa91b5614dd93f3e6b84726cec60d666d3f2b1e7b22fb018adddbfa49a5d437",
+        "references/persistent-history.md": "19576751ee95cee482b87dbc53b50f0406907b94de6789dc834a28a96e4a9abd",
+        "references/project-audit.md": "8cf020317265adb98a354074b12c741b5c7928a1c7546dae295b75129c1b0083",
+        "references/saving.md": "7fc94a45be412f02a8c3cc25efbbb80e78fa8a6772993152dbf3205a9eb7b1f8",
+        "references/stack-setup.md": "f0d6e5bee9af4608da07bf5894e6f67a65f310648a430668a9371ac3b28ad4e6",
+        "references/testing.md": "7c94557f728a0832dc7f65d97e11f8308d15abe54a3da0b90cdafa8799496bdb",
+        "references/threading.md": "9ff68f4f0a7a9060aab83b9ddded7035212b2fb048eb74ccefd69fc961c839b6"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "core-data-expert",
+        "repository": "https://github.com/AvdLee/Core-Data-Agent-Skill",
+        "revision": "855ca7d0df50e82b00c12881dd9cd23c19ef5f49",
+        "type": "github"
+      },
+      "tree_sha256": "416e19611d5aa64dfca51ee3ca21e4e0a534d832cdd5f09e48106782b8eee2d9"
     }
   }
 }
