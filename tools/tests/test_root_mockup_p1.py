@@ -8161,10 +8161,15 @@ console.log(JSON.stringify({text: screenText()}));
 """)
         self.assertIn('Paid counts payments linked to this plan.', data['text'])
 
-    def test_a_paid_refundable_deposit_is_described_as_still_counted_in_spending(self):
-        source = MOCKUP.read_text()
-        self.assertNotIn('counts as cash out, not as spending', source)
-        self.assertIn('Overview and category totals still count it as spent until you record the refund', source)
+    def test_a_paid_refundable_deposit_is_described_as_exposure_until_retained(self):
+        data = pe("""
+mkEvent('Wedding'); click('pln-pay:ps-3'); type('entry-amount', '300'); click('entry-save'); click('rec-done'); openPlan('ps-3');
+console.log(JSON.stringify({text: screenText(), figures: figs('ps-3')}));
+""")
+        self.assertIn('Only a retained amount becomes spending; a return is not income.', data['text'])
+        self.assertNotIn('still count it as spent', data['text'])
+        self.assertEqual(data['figures']['exposure'], 30000)
+        self.assertEqual(data['figures']['consumed'], 0)
 
     def test_the_budget_editor_has_no_roadmap_sentence_and_a_bad_limit_stays_visible_in_its_row(self):
         data = browser("""
