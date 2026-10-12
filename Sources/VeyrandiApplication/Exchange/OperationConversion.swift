@@ -1,4 +1,4 @@
-import VeyrandiCore
+public import VeyrandiCore
 
 /// Conversion for an operation. Rates are destination units per source unit.
 public enum OperationConversion {

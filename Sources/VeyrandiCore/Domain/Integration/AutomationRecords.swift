@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public struct LocalizedLabel: Hashable, Sendable {
     public let english: String

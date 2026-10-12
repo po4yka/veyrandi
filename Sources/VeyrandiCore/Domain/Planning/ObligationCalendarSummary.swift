@@ -1,3 +1,5 @@
+import Foundation
+
 public struct CalendarCurrencyTotal: Hashable, Sendable {
     public let currency: Currency
     public let payable: Money

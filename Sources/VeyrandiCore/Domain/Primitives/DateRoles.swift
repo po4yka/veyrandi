@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public struct LocalTime: Hashable, Sendable {
     public let hour: Int

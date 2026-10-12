@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 extension ExchangeRateBasis {
     public static func manual(

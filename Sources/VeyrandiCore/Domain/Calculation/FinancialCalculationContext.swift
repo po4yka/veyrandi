@@ -1,3 +1,5 @@
+import Foundation
+
 public struct FinancialCalculationContext: Hashable, Sendable {
     public let basis: CalculationReadBasis
     public let cutoff: FinancialDate

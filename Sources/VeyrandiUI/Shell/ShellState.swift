@@ -1,4 +1,4 @@
-import Observation
+public import Observation
 
 /// A sheet that the shell can present. At most one is open.
 public enum ShellSheet: String, Identifiable, Hashable, Sendable {

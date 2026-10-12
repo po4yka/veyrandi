@@ -1,3 +1,5 @@
+import Foundation
+
 enum ForecastRunCoverage {
     static func native(currency: Currency, read: ForecastRead, gaps: Set<ForecastGap>) -> CalculationCoverage {
         let selected = gaps.filter { gap in

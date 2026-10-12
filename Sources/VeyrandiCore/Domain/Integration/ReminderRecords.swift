@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 /// A local wall-clock time. The instant is computed later from the date, this time and the schedule time zone,
 /// so daylight-saving rules stay in one place.

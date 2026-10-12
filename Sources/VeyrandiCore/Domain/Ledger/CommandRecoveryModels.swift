@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public enum LedgerEntityReference: Hashable, Sendable {
     case account(ScopedReference<Account>)

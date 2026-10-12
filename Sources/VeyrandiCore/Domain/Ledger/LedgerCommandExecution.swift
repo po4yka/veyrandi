@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 extension LedgerBook {
     public func applying(_ command: LedgerCommand, at instant: Date = Date()) throws -> LedgerCommandApplication {

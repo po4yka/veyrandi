@@ -1,5 +1,5 @@
 import Foundation
-import VeyrandiCore
+public import VeyrandiCore
 
 public protocol FXRateCache: Sendable {
     func load(_ query: FXQuery) async throws -> FXTable?

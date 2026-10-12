@@ -1,4 +1,4 @@
-import VeyrandiCore
+public import VeyrandiCore
 
 public struct FXCapabilities: Hashable, Sendable {
     public let source: FXSource

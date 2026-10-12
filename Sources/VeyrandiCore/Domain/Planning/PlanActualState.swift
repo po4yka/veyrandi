@@ -1,3 +1,5 @@
+import Foundation
+
 struct PlanActualState {
     let context: FinancialCalculationContext
     var gross: ExactQuantity

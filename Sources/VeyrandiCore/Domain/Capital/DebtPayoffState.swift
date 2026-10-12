@@ -1,3 +1,5 @@
+import Foundation
+
 struct DebtPayoffState {
     let request: DebtPayoffRequest
     let context: FinancialCalculationContext

@@ -1,3 +1,5 @@
+import Foundation
+
 enum ReportRowSelection {
     static func rows(
         event: LedgerEvent, component: EventComponent, date: FinancialDate, scope: ReportScope

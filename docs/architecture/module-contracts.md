@@ -123,6 +123,10 @@ mutable session, cursor, credential-reference, and request state. Use actors or
 another explicitly justified isolation model for these responsibilities.
 Application is not automatically `MainActor`; UI presentation is. Use structured
 work and cancellation rather than detached tasks to escape isolation checks.
+A nonisolated `async` function runs on the actor of its caller
+(`NonisolatedNonsendingByDefault`). Mark a function `@concurrent` when its work
+must leave that actor, for example network reads and parsing that an actor or
+the main actor calls.
 
 External capture returns evidence or reviewable drafts to Application. Only an
 approved use case can commit accepted records. AI output follows the same review

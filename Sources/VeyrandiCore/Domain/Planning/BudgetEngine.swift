@@ -1,3 +1,5 @@
+import Foundation
+
 public struct BudgetCalculationSelection: Hashable, Sendable {
     public var rules: [BudgetRule] = []
     public var dateBasis: LedgerDateBasis = .financial

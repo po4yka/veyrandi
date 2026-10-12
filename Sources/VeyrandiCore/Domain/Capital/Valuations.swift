@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public enum PriceOrigin: Hashable, Sendable { case manual, provider(identifier: String, vintage: String) }
 

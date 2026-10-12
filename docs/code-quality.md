@@ -13,8 +13,18 @@ images or execute UI tests.
   Its version remains pinned in `.mise.toml`. Install with `mise install`.
 - **swift-format:** the formatter bundled with the selected Xcode 27 toolchain.
   `.swift-format` owns formatting. Do not add another formatter with a second style.
-- **Swift compiler:** Swift 6 strict concurrency, warnings as errors for Xcode
-  first-party targets, and `swift test -Xswiftc -warnings-as-errors` for SwiftPM.
+- **Swift compiler:** Swift tools 6.4, Swift 6 language mode, strict concurrency,
+  warnings as errors for Xcode first-party targets, and
+  `swift test -Xswiftc -warnings-as-errors` for SwiftPM. `Package.swift` and
+  `project.yml` enable the same Swift 6.4 upcoming features: `ExistentialAny`,
+  `MemberImportVisibility`, `InternalImportsByDefault`,
+  `InferIsolatedConformances`, `NonisolatedNonsendingByDefault` (Approachable
+  Concurrency), and `ImmutableWeakCaptures`. Default actor isolation stays
+  `nonisolated`. `tools/tests/test_swift_settings.py` keeps the two manifests
+  equal.
+- **Imports:** import each module whose members a file uses. An import is
+  internal unless a public declaration needs the module; then write
+  `public import`.
 - **SwiftLint analyze:** type-checked `unused_import` checks from a fresh compiler
   log. Syntax lint alone does not execute analyzer rules.
 

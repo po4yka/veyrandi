@@ -1,3 +1,5 @@
+import Foundation
+
 enum ReportSelectionValidation {
     static func validate(_ read: FinancialReportRead) throws -> ReportIndex {
         let space = read.source.context.basis.spaceID

@@ -1,3 +1,5 @@
+import Foundation
+
 extension CashRetentionState {
     mutating func transfer(_ movements: [AccountMovement], event: LedgerEvent) throws {
         let outgoing = movements.filter { $0.amount.isNegative }

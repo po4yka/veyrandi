@@ -1,4 +1,4 @@
-import SwiftUI
+public import SwiftUI
 
 public enum DifferenceCardSurface: Hashable, Sendable {
     /// The lead sheet: a 48 pt hero and a Title 2 sentence. The screen owns the sheet, the title, and the period

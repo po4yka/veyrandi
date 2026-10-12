@@ -1,3 +1,5 @@
+import Foundation
+
 public struct WeightedDistributionValue: Hashable, Sendable {
     public let value: ExactRational
     public let weight: ExactRational

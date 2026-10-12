@@ -1,5 +1,5 @@
-import SwiftUI
-import VeyrandiCore
+public import SwiftUI
+public import VeyrandiCore
 
 /// The role of a run in a hero figure. The view maps roles to fonts and colors.
 public enum HeroRole: Hashable, Sendable {

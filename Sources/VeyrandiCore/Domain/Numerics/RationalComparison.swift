@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 extension ExactRational {
     public func compared(to other: Self) throws -> ComparisonResult {

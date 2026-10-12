@@ -1,5 +1,5 @@
-import SwiftUI
-import VeyrandiCore
+public import SwiftUI
+public import VeyrandiCore
 
 /// The one entity that a summary sentence names inline (DESIGN.md §4). The chip is not a control.
 public struct SummaryChip: Hashable, Sendable {

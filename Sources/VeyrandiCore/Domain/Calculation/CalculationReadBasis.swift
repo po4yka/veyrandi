@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 /// A trusted adapter's read assertion. It grants no access and performs no storage read.
 public struct CalculationReadBasis: Hashable, Sendable {

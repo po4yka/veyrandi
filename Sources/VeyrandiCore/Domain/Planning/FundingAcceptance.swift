@@ -1,3 +1,5 @@
+import Foundation
+
 public struct FundingReassignment: Hashable, Sendable {
     public let use: EntityID<FundingUse>
     public let destination: EntityID<FundingAllocation>

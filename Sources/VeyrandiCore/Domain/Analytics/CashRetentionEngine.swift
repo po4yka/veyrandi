@@ -1,3 +1,5 @@
+import Foundation
+
 public enum CashRetentionEngine {
     public static func evaluate(
         read: CashRetentionRead, current: CalculationReadBasis,

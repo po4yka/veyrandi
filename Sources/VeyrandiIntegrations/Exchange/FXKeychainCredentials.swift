@@ -1,7 +1,7 @@
 import Foundation
 import Security
-import VeyrandiApplication
-import VeyrandiCore
+public import VeyrandiApplication
+public import VeyrandiCore
 
 public actor FXKeychainCredentials: FXCredentialStore {
     private let service: String

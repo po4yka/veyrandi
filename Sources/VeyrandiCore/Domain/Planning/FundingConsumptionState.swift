@@ -1,3 +1,5 @@
+import Foundation
+
 struct FundingConsumptionState {
     var exact: [ScopedReference<EventComponent>: ExactRational] = [:]
     var policies: [ScopedReference<EventComponent>: DecimalQuantization] = [:]

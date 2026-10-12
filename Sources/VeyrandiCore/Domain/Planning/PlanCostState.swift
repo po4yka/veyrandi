@@ -1,3 +1,5 @@
+import Foundation
+
 struct PlanCostState {
     let context: FinancialCalculationContext
     var components: [EntityID<CostComponent>: ExactEstimateRange] = [:]

@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public enum CostKind: String, Hashable, Sendable { case item, tax, fee, delivery, contingency, deposit, runningCost }
 

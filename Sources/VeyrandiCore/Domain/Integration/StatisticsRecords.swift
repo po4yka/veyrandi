@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public enum ComparisonMetric: Hashable, Sendable {
     case income, consumption, netWealth, workTime, savingTime

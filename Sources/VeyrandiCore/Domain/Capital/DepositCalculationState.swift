@@ -1,3 +1,5 @@
+import Foundation
+
 struct DepositCalculationState {
     let input: DepositCalculationInput
     let end: FinancialDate

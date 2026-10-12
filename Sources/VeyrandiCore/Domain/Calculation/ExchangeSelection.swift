@@ -1,3 +1,5 @@
+import Foundation
+
 public struct ExchangeSelectionPolicy: Hashable, Sendable {
     public let maximumAgeDays: Int?
     public let allowedSource: String?

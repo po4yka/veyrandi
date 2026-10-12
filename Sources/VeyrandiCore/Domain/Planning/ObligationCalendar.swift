@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 /// The anchor keeps schedule phase when effective terms or the requested window change.
 public struct AnchoredRecurrenceTerms: Hashable, Sendable {

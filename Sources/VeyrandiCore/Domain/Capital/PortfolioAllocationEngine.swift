@@ -1,3 +1,5 @@
+import Foundation
+
 public struct PortfolioAllocationTarget: Hashable, Sendable {
     public let asset: ScopedReference<Asset>
     public let weight: ExactDecimal

@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public enum RecordFamily: Hashable, Sendable, CaseIterable {
     case ledger, planning, capital, life, access, settings, analysis, attachments, sourceEvidence, audit

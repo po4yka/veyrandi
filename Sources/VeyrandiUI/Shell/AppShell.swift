@@ -1,5 +1,5 @@
 #if os(iOS)
-    import SwiftUI
+    public import SwiftUI
 
     /// The native app shell. One `TabView` hosts the five root destinations: a tab bar on iPhone and a sidebar on
     /// iPad. The shell never swaps the container when the size class changes. The shell state also holds the one open

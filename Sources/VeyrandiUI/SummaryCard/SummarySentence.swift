@@ -1,4 +1,4 @@
-import SwiftUI
+public import SwiftUI
 
 /// A summary sentence with at most one inline chip (DESIGN.md §4).
 ///

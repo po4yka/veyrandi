@@ -1,3 +1,5 @@
+import Foundation
+
 struct CostBasisHistoryState {
     let records: CostBasisRecords
     let cutoff: FinancialDate

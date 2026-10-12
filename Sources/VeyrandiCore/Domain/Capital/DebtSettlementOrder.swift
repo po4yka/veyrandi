@@ -1,3 +1,5 @@
+import Foundation
+
 enum DebtSettlementOrder {
     static func before(_ first: DatedDebtSettlement, _ second: DatedDebtSettlement) -> Bool {
         if first.date != second.date { return first.date < second.date }

@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public struct DraftCandidate: Hashable, Sendable {
     public let purpose: ComponentPurpose?

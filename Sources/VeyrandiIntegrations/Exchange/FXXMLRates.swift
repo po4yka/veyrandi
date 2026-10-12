@@ -1,4 +1,5 @@
 import Foundation
+import VeyrandiApplication
 import VeyrandiCore
 
 final class FXXMLRates: NSObject, XMLParserDelegate {

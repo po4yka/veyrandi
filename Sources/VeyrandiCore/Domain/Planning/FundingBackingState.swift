@@ -1,3 +1,5 @@
+import Foundation
+
 struct FundingBackingState {
     let read: FundingRead
     private let accounts: [EntityID<Account>: Account]

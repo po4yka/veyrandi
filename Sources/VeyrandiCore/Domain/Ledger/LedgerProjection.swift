@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public struct LedgerActivityTotal: Hashable, Sendable {
     public let currency: Currency

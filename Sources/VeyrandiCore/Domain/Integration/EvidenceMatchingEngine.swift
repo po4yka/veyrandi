@@ -1,3 +1,5 @@
+import Foundation
+
 public enum EvidenceMatchingEngine {
     public static func candidates(
         context: FinancialCalculationContext, current: CalculationReadBasis,

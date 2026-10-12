@@ -1,4 +1,4 @@
-import SwiftUI
+public import SwiftUI
 
 /// Readable status for caller-owned work. Removing this row never waits for motion.
 public struct ThinkingOrbStatusRow: View {

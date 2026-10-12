@@ -1,9 +1,10 @@
 import Foundation
-import VeyrandiApplication
-import VeyrandiCore
+public import VeyrandiApplication
+public import VeyrandiCore
 
 extension FXProviderClient {
-    public func fetch(_ query: FXQuery) async throws -> FXTable {
+    /// Network reads and parsing leave the caller's actor, so a rate service actor stays free for other reads.
+    @concurrent public func fetch(_ query: FXQuery) async throws -> FXTable {
         do {
             return try await validatedFetch(query)
         } catch is CancellationError {

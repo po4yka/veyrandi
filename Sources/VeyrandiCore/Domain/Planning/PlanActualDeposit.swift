@@ -1,3 +1,5 @@
+import Foundation
+
 public enum PlanDepositSettlementKind: String, Hashable, Sendable { case returned, retained }
 public struct PlanDepositSettlementBasis: Hashable, Sendable {
     public let exposure: ScopedReference<DepositExposure>

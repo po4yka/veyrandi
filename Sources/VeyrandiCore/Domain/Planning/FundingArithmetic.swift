@@ -1,3 +1,5 @@
+import Foundation
+
 enum FundingArithmetic {
     static func validateRates(_ rates: [ExchangeRateBasis]) throws {
         try PlanningValidation.unique(rates.map(\.id))

@@ -1,5 +1,5 @@
-import CoreText
-import SwiftUI
+public import CoreText
+public import SwiftUI
 
 /// Product fonts that scale with native text styles.
 ///

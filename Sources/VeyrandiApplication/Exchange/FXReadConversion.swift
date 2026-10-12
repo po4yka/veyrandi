@@ -1,4 +1,4 @@
-import VeyrandiCore
+public import VeyrandiCore
 
 extension FXRead {
     public func conversion(pair: CurrencyPair, kind: FXRateKind, allowsStale: Bool = false) throws -> FXConversion {

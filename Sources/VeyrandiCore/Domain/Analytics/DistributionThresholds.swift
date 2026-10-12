@@ -1,3 +1,5 @@
+import Foundation
+
 public struct DistributionThreshold: Hashable, Sendable {
     public let value: ExactRational
     /// Source-approved bounds for strictly below, not an inclusive empirical CDF.

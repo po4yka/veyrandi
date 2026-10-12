@@ -1,3 +1,5 @@
+import Foundation
+
 extension DebtPayoffState {
     /// Interest accrues over the open segment of each loan, not date by date. A non-additive day count such as
     /// 30/360 then gives the same interest whatever zero-effect dates lie inside the segment.

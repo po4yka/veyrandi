@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public enum LedgerCommandOperation: Hashable, Sendable {
     case account(Account)

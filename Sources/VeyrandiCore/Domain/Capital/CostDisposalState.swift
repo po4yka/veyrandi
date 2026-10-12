@@ -1,3 +1,5 @@
+import Foundation
+
 enum CostDisposalState {
     static func allocations(
         trade: Trade, inventory: CostBasisInventory, policy: CostBasisPolicy,

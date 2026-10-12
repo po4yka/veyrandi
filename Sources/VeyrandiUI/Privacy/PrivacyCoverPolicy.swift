@@ -1,4 +1,4 @@
-import SwiftUI
+public import SwiftUI
 
 /// The rules for the privacy cover. The cover view applies the results.
 public enum PrivacyCoverPolicy {

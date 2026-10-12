@@ -1,3 +1,5 @@
+import Foundation
+
 public enum FinancialReportEngine {
     public static func calculate(
         _ read: FinancialReportRead, currentReadBasis: CalculationReadBasis

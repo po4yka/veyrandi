@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public enum EvidenceSourceKind: String, Hashable, Sendable { case manual, file, bank, receipt, document, automation }
 public enum EvidenceStatus: String, Hashable, Sendable { case observed, pending, settled, reversed, removed }

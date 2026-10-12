@@ -1,3 +1,5 @@
+import Foundation
+
 enum CapitalArithmetic {
     static func rational(_ integer: Int) throws -> ExactRational { ExactRational(try ExactDecimal(String(integer))) }
     static func minimum(_ first: ExactRational, _ second: ExactRational) throws -> ExactRational {

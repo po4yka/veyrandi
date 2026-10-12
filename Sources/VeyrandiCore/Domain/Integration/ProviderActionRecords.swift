@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public enum ProviderActionKind: Hashable, Sendable {
     case payment, transfer, exchange, mandate, cardControl, dispute, cancellation

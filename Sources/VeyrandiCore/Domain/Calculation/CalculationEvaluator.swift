@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public struct CalculationTraceStep: Hashable, Sendable {
     public let instruction: CalculationInstruction

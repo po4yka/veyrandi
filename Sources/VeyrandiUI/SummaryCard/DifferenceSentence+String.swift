@@ -1,3 +1,8 @@
+// MemberImportVisibility needs Foundation for the String.LocalizationValue interpolation members;
+// the unused_import analyzer does not see member-only uses.
+// swiftlint:disable:next unused_import
+import Foundation
+
 extension DifferenceSentence {
     /// The sentence as VoiceOver reads it. The view renders the same keys with styled placeholders.
     func string(_ text: Localizer) -> String {

@@ -1,3 +1,5 @@
+import Foundation
+
 /// Lookups built once per validation, so each link resolves its event, use and sibling links without a scan.
 struct CardFundingIndex {
     let components: [EntityID<EventComponent>: ResolvedFinancialComponent]

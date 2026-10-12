@@ -1,3 +1,5 @@
+import Foundation
+
 public enum CardFundingEngine {
     public static func accept(
         _ request: CardFundingRequest, read: CardFundingRead,

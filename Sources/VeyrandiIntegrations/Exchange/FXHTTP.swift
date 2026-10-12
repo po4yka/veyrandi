@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 import VeyrandiCore
 
 /// The URL and headers can hold a provider key, so every textual and reflected form shows only the host.

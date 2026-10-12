@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 /// Marker for actual business records that may appear in heterogeneous input manifests.
 public protocol DomainEntity: Sendable {

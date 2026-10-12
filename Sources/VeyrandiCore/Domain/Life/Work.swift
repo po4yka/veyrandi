@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public enum PayBasis: Hashable, Sendable { case hourly(Money), fixed(Money), piece(Money, unitName: String) }
 

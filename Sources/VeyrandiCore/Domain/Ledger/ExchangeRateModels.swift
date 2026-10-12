@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public struct ExchangeRateBasis: Hashable, DomainEntity {
     public static let stableTag = "ExchangeRateBasis"

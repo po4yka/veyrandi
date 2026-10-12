@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public enum CategoryApplicability: String, Hashable, Sendable {
     case expense, income, both

@@ -1,3 +1,5 @@
+import Foundation
+
 struct ForecastRunPaths {
     let read: ForecastRead
     var gaps: Set<ForecastGap> = []

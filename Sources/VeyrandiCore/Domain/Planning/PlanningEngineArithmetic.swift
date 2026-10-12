@@ -1,3 +1,5 @@
+import Foundation
+
 enum PlanningEngineArithmetic {
     static func zero(_ currency: Currency) -> ExactQuantity {
         ExactQuantity(value: .zero, unit: .money(currency))

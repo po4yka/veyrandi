@@ -1,3 +1,5 @@
+import Foundation
+
 extension DebtPayoffState {
     func hasFutureSettlement(after date: FinancialDate) -> Bool {
         lastEffectDate.map { $0 > date } ?? false

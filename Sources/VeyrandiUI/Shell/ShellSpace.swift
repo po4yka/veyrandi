@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 /// The space that the shell shows. It is a presentation value until spaces persist.
 public struct ShellSpace: Hashable, Sendable {

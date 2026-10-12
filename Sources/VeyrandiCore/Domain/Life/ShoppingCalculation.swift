@@ -1,3 +1,5 @@
+import Foundation
+
 public struct ShoppingCalculationRead: Hashable, Sendable {
     public let context: FinancialCalculationContext
     public let list: ShoppingList

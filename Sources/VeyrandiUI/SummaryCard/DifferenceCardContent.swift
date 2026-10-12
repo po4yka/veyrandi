@@ -1,5 +1,5 @@
-import Foundation
-import VeyrandiCore
+public import Foundation
+public import VeyrandiCore
 
 /// A request that the Difference card returns to its owner. The card does not navigate or change data.
 public enum DifferenceCardIntent: Hashable, Sendable {

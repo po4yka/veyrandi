@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public enum FinancialDomain: Hashable, Sendable, CaseIterable {
     case accounts, activity, budgets, obligations, subscriptions, goals, plans, debt

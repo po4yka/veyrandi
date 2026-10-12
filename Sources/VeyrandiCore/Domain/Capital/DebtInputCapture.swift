@@ -1,3 +1,5 @@
+import Foundation
+
 /// Captures every debt input that changes a result, so two evaluations with different values never share inputs.
 enum DebtInputCapture {
     static func inputs(_ input: DebtCalculationInput) throws -> [CalculationInputRevision] {

@@ -1,3 +1,5 @@
+import Foundation
+
 public enum DebtSettlementPortion: Hashable, Sendable { case principal, interest, fees }
 
 public struct DebtActualPart: Hashable, Sendable {

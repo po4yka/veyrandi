@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 /// Opaque protected bytes and public format identity. No cryptographic verification occurs here.
 public struct ProtectedPayload: Hashable, Sendable {

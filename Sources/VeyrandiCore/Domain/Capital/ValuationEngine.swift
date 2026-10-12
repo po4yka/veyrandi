@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public struct ValuationQuotePolicy: Hashable, Sendable {
     public let asOfInstant: Date

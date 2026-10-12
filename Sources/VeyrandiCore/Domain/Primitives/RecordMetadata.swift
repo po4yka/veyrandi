@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public enum LifecycleState: Hashable, Sendable {
     case active

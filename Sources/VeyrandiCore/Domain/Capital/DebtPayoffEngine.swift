@@ -1,3 +1,5 @@
+import Foundation
+
 public enum DebtPayoffEngine {
     public static func evaluate(
         _ request: DebtPayoffRequest, context: FinancialCalculationContext,

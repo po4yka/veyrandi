@@ -1,3 +1,5 @@
+import Foundation
+
 extension CashRetentionState {
     mutating func result() throws -> FinancialCalculationResult<CashRetentionResult> {
         var remaining: [CashRetentionLot] = []

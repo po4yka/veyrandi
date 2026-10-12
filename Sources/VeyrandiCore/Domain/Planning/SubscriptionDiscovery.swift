@@ -1,3 +1,5 @@
+import Foundation
+
 public enum SubscriptionCadence: Hashable, Sendable {
     case days(Int), months(Int), years(Int)
 }

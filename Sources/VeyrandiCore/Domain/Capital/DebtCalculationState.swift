@@ -1,3 +1,5 @@
+import Foundation
+
 struct DebtCalculationState {
     let input: DebtCalculationInput
 

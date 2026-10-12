@@ -1,5 +1,15 @@
-// swift-tools-version: 6.2
+// swift-tools-version: 6.4
 import PackageDescription
+
+/// Swift 6.4 upcoming features; project.yml enables the same set for the Xcode targets.
+let swiftSettings: [SwiftSetting] = [
+    .enableUpcomingFeature("ExistentialAny"),
+    .enableUpcomingFeature("MemberImportVisibility"),
+    .enableUpcomingFeature("InternalImportsByDefault"),
+    .enableUpcomingFeature("InferIsolatedConformances"),
+    .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+    .enableUpcomingFeature("ImmutableWeakCaptures"),
+]
 
 let package = Package(
     name: "Veyrandi",
@@ -12,21 +22,38 @@ let package = Package(
         .library(name: "VeyrandiIntegrations", targets: ["VeyrandiIntegrations"]),
     ],
     targets: [
-        .target(name: "VeyrandiCore"),
-        .target(name: "VeyrandiApplication", dependencies: ["VeyrandiCore"]),
-        .target(name: "VeyrandiIntegrations", dependencies: ["VeyrandiApplication", "VeyrandiCore"]),
+        .target(name: "VeyrandiCore", swiftSettings: swiftSettings),
+        .target(name: "VeyrandiApplication", dependencies: ["VeyrandiCore"], swiftSettings: swiftSettings),
+        .target(
+            name: "VeyrandiIntegrations",
+            dependencies: ["VeyrandiApplication", "VeyrandiCore"],
+            swiftSettings: swiftSettings
+        ),
         .target(
             name: "VeyrandiUI",
             dependencies: ["VeyrandiCore"],
-            resources: [.process("Resources")]
+            resources: [.process("Resources")],
+            swiftSettings: swiftSettings
         ),
-        .testTarget(name: "VeyrandiCoreTests", dependencies: ["VeyrandiCore"]),
-        .testTarget(name: "VeyrandiMotionTests", dependencies: ["VeyrandiUI"]),
-        .testTarget(name: "VeyrandiTypographyTests", dependencies: ["VeyrandiUI"]),
-        .testTarget(name: "VeyrandiCardTests", dependencies: ["VeyrandiCore", "VeyrandiUI"]),
-        .testTarget(name: "VeyrandiShellTests", dependencies: ["VeyrandiUI"]),
-        .testTarget(name: "VeyrandiApplicationTests", dependencies: ["VeyrandiApplication"]),
-        .testTarget(name: "VeyrandiIntegrationsTests", dependencies: ["VeyrandiIntegrations"]),
+        .testTarget(name: "VeyrandiCoreTests", dependencies: ["VeyrandiCore"], swiftSettings: swiftSettings),
+        .testTarget(name: "VeyrandiMotionTests", dependencies: ["VeyrandiUI"], swiftSettings: swiftSettings),
+        .testTarget(name: "VeyrandiTypographyTests", dependencies: ["VeyrandiUI"], swiftSettings: swiftSettings),
+        .testTarget(
+            name: "VeyrandiCardTests",
+            dependencies: ["VeyrandiCore", "VeyrandiUI"],
+            swiftSettings: swiftSettings
+        ),
+        .testTarget(name: "VeyrandiShellTests", dependencies: ["VeyrandiUI"], swiftSettings: swiftSettings),
+        .testTarget(
+            name: "VeyrandiApplicationTests",
+            dependencies: ["VeyrandiApplication"],
+            swiftSettings: swiftSettings
+        ),
+        .testTarget(
+            name: "VeyrandiIntegrationsTests",
+            dependencies: ["VeyrandiIntegrations"],
+            swiftSettings: swiftSettings
+        ),
     ],
     swiftLanguageModes: [.v6]
 )

@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public enum CalculationKind: String, Hashable, Sendable {
     case balance, cashFlow, forecast, budget, funding, valuation, returnRate, workEquivalent, savingEquivalent,

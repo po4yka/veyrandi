@@ -1,3 +1,5 @@
+import Foundation
+
 enum CardFundingCapture {
     static func context(_ read: CardFundingRead) throws -> FinancialCalculationContext {
         let records = read.funding.records

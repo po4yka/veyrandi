@@ -1,4 +1,4 @@
-import SwiftUI
+public import SwiftUI
 
 /// Decorative processing artwork. Always provide a separate readable status.
 /// Owners must deactivate work covered by another presentation or workflow.

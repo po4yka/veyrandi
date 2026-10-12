@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public enum ServiceAuthentication: Hashable, Sendable {
     case nativeOAuth, userAPIKey, appAttest, localOnly

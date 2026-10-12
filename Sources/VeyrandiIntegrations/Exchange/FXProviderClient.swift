@@ -1,6 +1,6 @@
-import Foundation
-import VeyrandiApplication
-import VeyrandiCore
+public import Foundation
+public import VeyrandiApplication
+public import VeyrandiCore
 
 public struct FXDependencies: Sendable {
     public let transport: any FXHTTPTransport

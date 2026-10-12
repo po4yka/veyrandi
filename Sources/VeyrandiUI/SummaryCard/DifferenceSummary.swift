@@ -1,5 +1,5 @@
-import Foundation
-import VeyrandiCore
+public import Foundation
+public import VeyrandiCore
 
 /// The period of a Difference card. The owner computes the timing from its clock; the card reads no clock.
 public struct DifferencePeriod: Hashable, Sendable {

@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public struct FXContributor: Hashable, Sendable {
     public let provider: String

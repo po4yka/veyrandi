@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 public enum AppLanguage: String, Hashable, Sendable, CaseIterable {
     case english = "en", russian = "ru"

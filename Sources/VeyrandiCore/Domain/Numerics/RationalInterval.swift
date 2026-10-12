@@ -1,3 +1,5 @@
+import Foundation
+
 public struct RationalInterval: Hashable, Sendable {
     public let lower: ExactRational
     public let upper: ExactRational

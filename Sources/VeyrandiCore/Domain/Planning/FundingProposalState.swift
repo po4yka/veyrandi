@@ -1,3 +1,5 @@
+import Foundation
+
 struct FundingProposalState {
     let run: FundingRun
     var available: ExactRational

@@ -1,3 +1,5 @@
+import Foundation
+
 public struct CapitalGrowthPeriod: Hashable, Sendable {
     public let date: FinancialDate
     public let returnRate: ExactRational

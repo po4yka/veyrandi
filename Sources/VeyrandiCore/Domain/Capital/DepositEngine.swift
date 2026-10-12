@@ -1,3 +1,5 @@
+import Foundation
+
 public struct DepositCashFlow: Hashable, Sendable {
     public let date: FinancialDate
     public let money: Money

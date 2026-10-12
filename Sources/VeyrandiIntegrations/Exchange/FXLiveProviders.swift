@@ -1,5 +1,5 @@
-import VeyrandiApplication
-import VeyrandiCore
+public import VeyrandiApplication
+public import VeyrandiCore
 
 public enum FXLiveProviders {
     public static func make(

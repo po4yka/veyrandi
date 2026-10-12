@@ -1,5 +1,5 @@
 import Foundation
-import VeyrandiCore
+public import VeyrandiCore
 
 public enum FXDateText {
     public static func string(_ date: FinancialDate) -> String {

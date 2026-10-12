@@ -1,5 +1,5 @@
 #if DEBUG
-    import SwiftUI
+    public import SwiftUI
 
     /// Explicit synthetic examples, with no provider, persistence, or financial operation.
     /// This development screen uses verbatim English, so the shipped catalog holds no DEBUG strings.

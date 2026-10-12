@@ -29,7 +29,7 @@
         private weak var scene: UIWindowScene?
         private var coverWindow: UIWindow?
         private var phase: ScenePhase = .active
-        private var observers: [NSObjectProtocol] = []
+        private var observers: [any NSObjectProtocol] = []
         private var hiddenWindows: [HiddenWindow] = []
         private var animator: UIViewPropertyAnimator?
         private var generation: UInt = 0

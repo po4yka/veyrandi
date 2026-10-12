@@ -1,3 +1,5 @@
+import Foundation
+
 extension LifeCalculationEngine {
     public static func bill(
         _ read: BillCalculationRead, currentReadBasis: CalculationReadBasis

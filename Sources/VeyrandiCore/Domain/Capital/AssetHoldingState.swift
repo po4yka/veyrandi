@@ -1,3 +1,5 @@
+import Foundation
+
 struct AssetHoldingState {
     let input: AssetPositionInput
     let context: FinancialCalculationContext

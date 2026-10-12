@@ -1,4 +1,4 @@
-import Foundation
+public import Foundation
 
 /// Exact finite decimal. Arithmetic fails when the representation cannot retain the result.
 public struct ExactDecimal: Hashable, Comparable, Sendable {

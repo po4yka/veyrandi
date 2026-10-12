@@ -1,4 +1,4 @@
-import VeyrandiCore
+public import VeyrandiCore
 
 public enum FXPeriod: Hashable, Sendable {
     case latest
