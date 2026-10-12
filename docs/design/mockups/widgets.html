@@ -66,6 +66,8 @@
 .app.ink:not(.dark)[data-pal=verdant]{--tint-lead:#8CC7A8}
 .app.ink:not(.dark)[data-pal=twilight]{--tint-lead:#B3A6FF}
 .app.ink:not(.dark)[data-pal=copper]{--tint-lead:#E09A7E}
+/* text in the tint in the dark appearance: the lighter step of the root mockup; use var(--tint-text, var(--tint)) for tint-colored text */
+.app.dark[data-pal=lagoon]{--tint-text:#8FA3FF}.app.dark[data-pal=harbor]{--tint-text:#5FBFCD}.app.dark[data-pal=verdant]{--tint-text:#8CC7A8}.app.dark[data-pal=twilight]{--tint-text:#B3A6FF}.app.dark[data-pal=copper]{--tint-text:#E09A7E}
 
 
 /* ===== Veyrandi widgets · review mockup, pass 3. 1 CSS px = 1 pt. Color tokens and palettes come from the root-screen mockup (prepended at build). ===== */

@@ -186,3 +186,10 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
 - T2 Fees color: olive, light `#6A7B27` and dark `#BCD155` (owner decision
   2026-10-12, DESIGN.md §9). The earlier teal was 5 to 7 degrees of hue from the
   Harbor tint. Increase Contrast values in visual-system.md: `#57651A` / `#CFE56A`.
+- W1 Tint text: the dark palettes now declare the root `--tint-text` step
+  (Harbor `#5FBFCD`, Lagoon `#8FA3FF`, Verdant `#8CC7A8`, Twilight `#B3A6FF`,
+  Copper `#E09A7E`). No widget text uses the tint now: the tint marks only the
+  trend line, the trip cover, and the Add control (DESIGN.md §16), and the
+  Control Center glyph is white. The tokens are for parity. Text in the tint must
+  use `var(--tint-text, var(--tint))`. Native: the dark variant of the tint color
+  asset is used for tint text.
