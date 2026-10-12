@@ -134,5 +134,33 @@ return out;"""
                 self.assertEqual(seg['hit'], [True, True], seg)
 
 
+
+class ListSectionTests(unittest.TestCase):
+    """R4: visual-system.md list section: radius 26 at margin 20, rows 52 (68 for two lines), separate from the page."""
+
+    MEASURE = """const groups = (root) => [...root.querySelectorAll('.grp')].slice(0, 6).map((g) => {
+  const cs = getComputedStyle(g), host = getComputedStyle(g.closest('.preview-sheet') || g.closest('.screen, .app'));
+  const cells = [...g.querySelectorAll(':scope > .cell')].map((c) => ({h: Math.round(c.getBoundingClientRect().height), two: !!c.querySelector('.k small'),
+    bg: getComputedStyle(c).backgroundColor, radius: getComputedStyle(c).borderTopLeftRadius}));
+  return {radius: cs.borderTopLeftRadius, bg: cs.backgroundColor, host: host.backgroundColor, cells}; });
+const out = {page: groups(document.querySelector('#scroll'))};
+handleAction('entry:Expense', document.body); out.form = groups(document.querySelector('[role="dialog"]'));
+UI.sheet = null; render(); handleAction('st-open', document.body); out.settings = groups(document.querySelector('[role="dialog"]'));
+return out;"""
+
+    def test_sections_use_the_list_metrics_and_cells_keep_the_row_look(self):
+        data = chrome_cases([('screen=planning&mode=light&pal=harbor&size=L', '', self.MEASURE)])[0]
+        self.assertTrue(data['page'] and data['form'] and data['settings'], data)
+        for where, groups in data.items():
+            for g in groups:
+                with self.subTest(where=where):
+                    self.assertEqual(g['radius'], '26px', g)
+                    self.assertNotEqual(g['bg'], g['host'], g)  # a section is visible on its surface
+                    for c in g['cells']:
+                        self.assertGreaterEqual(c['h'], 68 if c['two'] else 52, c)
+                        self.assertEqual(c['radius'], '0px', c)  # a cell is a row, not an action button
+                        self.assertNotEqual(c['bg'], 'rgba(118, 118, 128, 0.12)', c)
+
+
 if __name__ == '__main__':
     unittest.main()

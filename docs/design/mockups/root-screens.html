@@ -579,7 +579,7 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .preview-sheet h3{font:600 17px var(--font-content);margin:18px 0 6px}
 .preview-sheet p{font-size:15px;line-height:1.45;margin:12px 0}
 .preview-sheet .preview-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.preview-sheet button:not(.row-main, .seg > button){min-height:44px;border:0;border-radius:14px;padding:10px 14px;font:600 15px var(--font-content);color:var(--tint);background:var(--fill2);cursor:pointer} /* the action-button look of a sheet; list rows and segments keep their own component style */
+.preview-sheet button:not(.row-main, .cell, .seg > button){min-height:44px;border:0;border-radius:14px;padding:10px 14px;font:600 15px var(--font-content);color:var(--tint);background:var(--fill2);cursor:pointer} /* the action-button look of a sheet; list rows and segments keep their own component style */
 .preview-sheet button.primary{background:var(--tint);color:var(--on-tint)}
 .preview-sheet button.danger{color:var(--neg)}
 .preview-sheet button:disabled{opacity:.5;cursor:default}.preview-sheet label{display:block;font-size:15px;margin:12px 0}
@@ -588,9 +588,11 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .preview-sheet .help{font:400 13px/1.4 var(--font-content);color:var(--label2);margin:8px 0 0}
 .preview-sheet .preview-item p{margin:6px 0}.preview-sheet .preview-item button{font-size:13px;padding:8px 10px}
 /* grouped cells (settings style) for the record detail and the field sheets */
-.grp{background:var(--sheet-cell);border-radius:20px;margin:0 0 18px;overflow:hidden}
-.grp .cell{display:flex;align-items:center;gap:12px;min-height:46px;padding:7px 16px;position:relative;font:400 17px var(--font-content);color:var(--label);border:0;background:none;width:100%;text-align:left;box-sizing:border-box;border-radius:0}
+.grp{background:var(--sheet-cell);border-radius:26px;margin:0 0 18px;overflow:hidden} /* visual-system.md list section: radius 26 at margin 20 */
+.page .grp{background:var(--lead)}.preview-sheet .grp{background:var(--sheet-cell)} /* on a white page a section takes the grouped surface so it stays visible; in a sheet it stays the cell color on the grouped sheet */
+.grp .cell{display:flex;align-items:center;gap:12px;min-height:52px;padding:7px 16px;position:relative;font:400 17px var(--font-content);color:var(--label);border:0;background:none;width:100%;text-align:left;box-sizing:border-box;border-radius:0}
 .grp button.cell{cursor:pointer}
+.grp .cell:has(> .k small){min-height:68px} /* a two-line row */
 .grp .cell+.cell::before{content:"";position:absolute;left:16px;right:0;top:0;height:.5px;background:var(--sep)}
 .grp .cell .k{flex:1 1 55%;min-width:min(55%,12ch);overflow-wrap:break-word;hyphens:auto} /* the label has priority and the value yields, so a label never breaks inside a word */
 .grp .cell .k small{display:block;font-size:13px;color:var(--label2);margin-top:1px}

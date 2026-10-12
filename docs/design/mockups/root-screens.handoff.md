@@ -1953,3 +1953,8 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   selected segment in the tint. Tracks are now 32 pt with a 28 pt thumb
   (visual-system.md); a transparent `::after` keeps the 44 pt hit area. Every
   selected segment uses the label color on the thumb.
+- R4 List sections: `.grp` had radius 20 and 46 pt rows; on a white page it was
+  white on white. Sections now use radius 26 at the 20 pt margin, rows of at least
+  52 pt (68 pt with a second line), the grouped surface (`--lead`) on a page, and
+  the cell color in a sheet. Cell buttons in sheets no longer take the sheet action
+  look (completes R2).
