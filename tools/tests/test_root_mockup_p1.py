@@ -8088,7 +8088,7 @@ console.log(JSON.stringify({on, off}));
     def test_the_processing_example_is_offered_only_on_an_empty_conversation_and_the_composer_is_44_pt(self):
         source = MOCKUP.read_text()
         self.assertIn('.aicomp input{min-height:44px}', source)
-        self.assertIn('.ai-page>button[data-action=orb-start]', source)
+        self.assertNotIn('.ai-page>button[data-action=orb-start]', source)  # P2 R12: the start control is in the review panel, so no app-layer style
         data = browser(AI_PRE + """
 aiGo('device');
 const idle = !q('[data-action="orb-start"]') && !!q('#panel [data-act="orb:start"]');  /* P2 R12: the review panel starts the example */

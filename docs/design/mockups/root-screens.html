@@ -671,7 +671,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .row-main{flex-wrap:wrap;column-gap:14px;row-gap:6px}.row-main .tx{flex:1 1 120px}
 .row .amt{max-width:100%;margin-left:auto}.row .amt .a,.row .amt .b{white-space:nowrap}
 .sec .sh{flex-wrap:wrap}.sec .sh h2{min-width:0;overflow-wrap:anywhere}
-.seg{height:auto;min-height:32px;flex-wrap:wrap;max-width:100%}.seg button{min-height:28px;overflow-wrap:anywhere}
+.seg{height:auto;min-height:32px;flex-wrap:wrap;row-gap:16px;max-width:100%}.seg button{min-height:28px;overflow-wrap:anywhere}
 .seg button::after{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px} /* visual-system.md: a 32 pt track and a 28 pt thumb; the 44 pt hit area is transparent and does not grow the track */
 .status-chip{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
 .link{min-height:44px}.tb{height:auto;min-height:44px}.toolbar{height:auto;min-height:54px}
@@ -1849,12 +1849,9 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .ai-page .ait-ready .help,.ai-page .ait-prior{margin:8px 4px 0;font:400 13px/1.35 var(--font-content);color:var(--label2)}
 .app.xl .ai-page .ait-ready .help,.app.xl .ai-page .ait-prior{font-size:16px}
 .ait-refusal .aitxt b{font-weight:600}
-.ai-page>button[data-action=orb-start],.ai-page>button[data-action="st-page:ai"]{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;box-sizing:border-box;width:100%;min-height:44px;margin:12px 0 0;padding:8px 16px;border:0;border-radius:22px;background:var(--fill2);color:var(--tint);font:600 15px var(--font-content);text-align:left;cursor:pointer}
+.ai-page>button[data-action="st-page:ai"]{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;box-sizing:border-box;width:100%;min-height:44px;margin:12px 0 0;padding:8px 16px;border:0;border-radius:22px;background:var(--fill2);color:var(--tint);font:600 15px var(--font-content);text-align:left;cursor:pointer}
 .app .ai-page>button[data-action="st-page:ai"]{align-items:center;background:var(--tint);color:var(--on-tint);text-align:center} /* the one next action of the off state */
 .ai-off{font:600 17px/1.3 var(--font-content);color:var(--label);margin:14px 0 2px} /* the headline style; not the browser h2 */
-.ai-page>button[data-action=orb-start] small{font:400 13px/1.3 var(--font-content);color:var(--label2)}
-.app:not(.dark):not(.ink) .ai-page>button[data-action=orb-start]{color:color-mix(in srgb,var(--tint) 86%,#000)}
-.dark .ai-page>button[data-action=orb-start]{color:var(--tint-text,var(--tint))}
 .aicomp input{min-height:44px}
 /* /LANE:ai-trust CSS */
 /* LANE:ai-evidence CSS (owned by the ai-evidence lane: the claims, notes, warnings and coverage of the Ask AI answer and the stale banner; keep this block in place) */
@@ -6981,7 +6978,7 @@ function anAiStateBlock() {
   return '';
 }
 ACTION_HANDLERS['orb-start'] = orbStart;
-ACTION_HANDLERS['orb-cancel'] = () => { UI.aiState = 'canceled'; render(); document.querySelector('[data-action="orb-start"]')?.focus({ preventScroll: true }); };
+ACTION_HANDLERS['orb-cancel'] = () => { UI.aiState = 'canceled'; render(); (document.getElementById('ai-query') || document.querySelector('[data-action="ai-back"]'))?.focus({ preventScroll: true }); }; /* the start control lives in the review panel, so focus stays on the page */
 /* review-only shortcuts to the Ask AI states (the review panel); the app layer offers the suggestions and the composer */
 function anReviewAiState(name) {
   S.screen = 'analytics'; UI.page = 'ai'; UI.sheet = null; UI.aiQuery = ''; AN.ai = null; UI.aiAsked = '';

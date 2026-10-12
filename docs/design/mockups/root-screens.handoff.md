@@ -2049,6 +2049,10 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
 - RV3 (review of R11): the planned-payment form uses the date capsule for Due date. A
   failed date check focuses the capsule, not the hidden input. An empty date shows
   "Choose a date" (RU "Выберите дату").
+- RV4 (review of R12 and R3): after Cancel of the processing example, focus moves to
+  the query field (or Back), because the start control is in the review panel. The dead
+  `orb-start` page rules are removed. A wrapped segmented control has a 16 pt row gap, so
+  the 44 pt hit areas of two rows do not overlap.
 
 ## 2026-10-12 taste audit, Overview and shared rows
 

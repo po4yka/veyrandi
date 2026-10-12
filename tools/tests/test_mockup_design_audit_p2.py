@@ -437,6 +437,15 @@ return out;"""
         self.assertEqual(data['chooseText'], 'rgb(255, 255, 255)', data)  # white on the tint
         self.assertEqual(data['orbCancel'], {'text': 'Cancel', 'radius': '22px', 'bg': 'rgba(0, 0, 0, 0)', 'border': 'none'}, data)
 
+    def test_cancel_of_the_processing_example_keeps_focus_on_the_page(self):
+        # review follow-up: orb-cancel focused the removed app-layer start control
+        data = browser("""
+run("ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'; UI.aiState = 'idle'; render()"); panel('orb:start'); click('orb-cancel');
+const a = page.document.activeElement; console.log(JSON.stringify({id: a?.id || '', action: a?.dataset?.action || '', st: run('UI.aiState')}));
+""")
+        self.assertEqual(data['st'], 'canceled')
+        self.assertTrue(data['id'] == 'ai-query' or data['action'] == 'ai-back', data)
+
     def test_run_row_uses_cancel(self):
         data = browser("""
 run("ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'; render()");
