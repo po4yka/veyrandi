@@ -5836,7 +5836,7 @@ function bindActions() {
   if (dialog) {
     document.querySelector('#scroll').setAttribute('inert', ''); document.querySelector('.toolbar').setAttribute('inert', ''); document.querySelector('.tabbar')?.setAttribute('inert', ''); /* LANE:ipad: a regular width has no tab bar */
     dialog.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') { event.preventDefault(); if (!UI.sheet) return; closeSheet(); }
+      if (event.key === 'Escape') { event.preventDefault(); if (!UI.sheet) return; if (UI.sheet.nav?.dismiss) handleAction(UI.sheet.nav.dismiss, null); else closeSheet(); } /* a sheet with a named dismiss (the AI change preview) runs it, as the backdrop does */
       if (event.key === 'Tab') {
         const controls = [...dialog.querySelectorAll('button:not([disabled]), input, select, textarea')]; const i = controls.indexOf(document.activeElement);
         if (event.shiftKey && i <= 0) { event.preventDefault(); controls.at(-1)?.focus(); }
@@ -6718,6 +6718,7 @@ Object.assign(MESSAGES, {
   anPvMissing: ['{name} is no longer available. The preview was refreshed.', '{name} больше недоступна. Предпросмотр обновлён.'],
   anApplyLabel: ['Apply {count}', 'Применить {count}'],
   anApplied: ['{count} applied', 'Применено: {count}'],
+  anNothingSaved: ['Nothing was saved. The records keep their categories.', 'Ничего не сохранено. Операции остаются в своих категориях.'],
   anPvNotSaved: ['Not saved: the change could not be stored. The record keeps its category.', 'Не сохранено: изменение не удалось записать. Операция остаётся в своей категории.'],
   anPrepared: ['The request prepared {count}. Nothing is applied before Apply in the preview.', 'Запрос подготовил {count}. До нажатия «Применить» в предпросмотре ничего не меняется.'],
   anIncludeLabel: ['Include this change: {name}', 'Включить это изменение: {name}'],
@@ -6893,9 +6894,9 @@ function anAiChanges() {
 }
 function anAiPreviewBody() {
   const res = AN.ai.result && !AN.ai.result.canceled ? AN.ai.result : null; /* after Apply: the locked rows with their real results (DESIGN.md §7) */
-  const changes = res ? res.rows : anAiChanges(), first = changes[0];
-  const amount = changes.reduce((sum, c) => sum + (c.r ? Math.abs(c.r.amountMinor) : 0), 0) / 100;
-  const sentence = hiddenAmounts
+  const changes = res ? res.rows : anAiChanges(), counted = res ? changes.filter((c) => c.outcome === 'saved') : changes, first = counted[0]; /* after Apply the sentence names only what was saved (DESIGN.md §7) */
+  const amount = counted.reduce((sum, c) => sum + (c.r ? Math.abs(c.r.amountMinor) : 0), 0) / 100;
+  const sentence = !first ? '' : hiddenAmounts
     ? msg('anPvHidden', { date: vs(esc(first.r ? anDate(first.r.date) : '')), source: vs(esc(categoryName(first.source))), chip: echip(first.target) + pn('.') })
     : msg('anPvSentence', { amount: vs(fmt(amount)), source: vs(esc(categoryName(first.source))), chip: echip(first.target) + pn('.') });
   const bar = (k, html) => `<div class="an-pv-bar"><span class="an-pv-k">${esc(tr(k))}</span><span class="an-pv-v">${html}</span></div>`;
@@ -6915,8 +6916,8 @@ function anAiPreviewBody() {
     + (isReadOnly() ? `<p class="an-pv-note">${sf('exclamationmark.circle')}<span>${esc(msg('anPvReadOnly'))}</span></p>` : '');
   const n = changes.filter((c) => c.included).length;
   const dock = res ? `<div class="st-dock an-pv-dock"><button type="button" class="go" data-action="an-ai-done">${esc(tr('Done'))}</button></div>`
-    : `<div class="st-dock an-pv-dock"><button type="button" class="go sec" data-action="an-ai-cancel">${esc(tr('Cancel'))}</button><button type="button" class="go" data-action="an-ai-apply">${esc(msg('anApplyLabel', { count: anChanges(n) }))}</button></div>`;
-  return `<div class="an-pv"><p class="an-pv-scope">${esc(`${T('space')} · ${anRecords(changes.length)}`)}</p><p class="sent an-pv-sent">${sentence}</p><div class="an-pv-changes">${rows}</div>${notes}</div>${dock}`;
+    : `<div class="st-dock an-pv-dock"><button type="button" class="go sec" data-action="an-ai-cancel">${esc(tr('Cancel'))}</button><button type="button" class="go" data-action="an-ai-apply"${n ? '' : ' disabled aria-disabled="true"'}>${esc(msg('anApplyLabel', { count: anChanges(n) }))}</button></div>`;
+  return `<div class="an-pv"><p class="an-pv-scope">${esc(`${T('space')} · ${anRecords(changes.length)}`)}</p>${sentence ? `<p class="sent an-pv-sent">${sentence}</p>` : ''}<div class="an-pv-changes">${rows}</div>${notes}</div>${dock}`;
 }
 /* a large sheet (DESIGN.md §7): the pinned footer holds Cancel and the prominent "Apply N changes"; after Apply it holds Done, and the backdrop runs the same action */
 function anAiSheet() {
@@ -6944,6 +6945,7 @@ function anAiChangeCard() {
 /* the state block of the Ask AI page: the prepared change, the applied banner with the record rows, or the cancel statement */
 function anAiStateBlock() {
   if (UI.aiState === 'preview' && AN.ai) return anAiChangeCard();
+  if (UI.aiState === 'applied' && AN.ai && AN.ai.result && !AN.ai.result.applied.length) return `<div class="banner an-ai-banner" role="status" tabindex="-1"><b>${esc(msg('anNothingSaved'))}</b></div>`;
   if (UI.aiState === 'applied' && AN.ai && AN.ai.result) return `<div class="banner an-ai-banner" role="status"><b>${esc(msg('anApplied', { count: anChanges(AN.ai.result.applied.length) }))}</b><div class="rows">${AN.ai.result.applied.map((id) => { const r = recordView(id); return r ? anRecordRow(r, { category: true }) : ''; }).join('')}</div></div>`;
   if (UI.aiState === 'canceled') return `<div class="banner" role="status">${tr('Canceled. Nothing changed.')}</div>`;
   return '';
@@ -6968,8 +6970,11 @@ ACTION_HANDLERS['an-ai-toggle'] = (id) => { const c = AN.ai && AN.ai.changes.fin
 ACTION_HANDLERS['an-ai-cancel'] = () => { if (AN.ai) AN.ai.result = { applied: [], canceled: true }; UI.aiState = 'canceled'; UI.sheet = null; render(); document.getElementById('ai-query')?.focus({ preventScroll: true }); };
 ACTION_HANDLERS['an-ai-apply'] = () => {
   if (!AN.ai) return;
-  const included = anAiChanges().filter((c) => c.included);
-  if (!included.length) { ACTION_HANDLERS['an-ai-cancel'](); return; }
+  const now = anAiChanges(), included = now.filter((c) => c.included);
+  /* inputs changed during review: an included change is now a conflict, missing, or read-only; refresh the preview with its reason and write nothing (DESIGN.md §7) */
+  const drifted = AN.ai.changes.filter((x) => x.included && now.find((c) => c.id === x.id)?.state !== 'ok');
+  if (drifted.length) { drifted.forEach((x) => { x.included = false; }); anAiSheet(); document.querySelector('.an-pv-note')?.setAttribute('role', 'alert'); return; }
+  if (!included.length) return;
   /* the preview is validated against the current records when Apply runs (anAiChanges); each row keeps a snapshot of its before value and its real result */
   const rows = anAiChanges().map((c) => {
     const before = c.r ? c.r.category : null;
@@ -7280,7 +7285,8 @@ function stSetSpaces(mode) {
   if (mode === S.spaces) return;
   S.spaces = mode;
   if (mode === 'persisted') { ST.spaces.push(...ST_LATER.splice(0)); return; }
-  if (ST.space !== 'personal') { resetTransient(); ST.space = 'personal'; UI.page = null; }
+  resetTransient(); ST.creating = false; ST.join = null; ST.invite = null; /* an open create, join, or invite flow belongs to the persisted scenario */
+  if (ST.space !== 'personal') { ST.space = 'personal'; UI.page = null; }
   ST_LATER.push(...ST.spaces.filter((x) => x.id !== 'personal')); ST.spaces = ST.spaces.filter((x) => x.id === 'personal');
 }
 const ST_ROLES = ['Administrator', 'Editor', 'Viewer'];

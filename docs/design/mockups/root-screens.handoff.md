@@ -1900,3 +1900,27 @@ Evidence: `StickerGlyphInkTests` in `tools/tests/test_mockup_design_audit_p1.py`
 and `openspec/changes/fix-mockup-design-audit-p1/evidence/f04.md`. The two
 sticker implementations (`.chip.sticker` and `.chip.st-stk`) remain separate;
 their consolidation is a P2 item.
+
+## Review follow-up to the P1 fixes (design audit P1, 2026-10-12)
+
+An independent review of the P1 commits found these gaps; each now has a
+regression in `tools/tests/test_mockup_design_audit_p1.py`.
+
+- AI change preview, inputs changed during review (DESIGN.md §7): when an included
+  change became a conflict, went missing, or became read-only before Apply, Apply
+  now writes nothing. It refreshes the preview with the reason ("… is already in
+  Eating out. The preview was refreshed."), clears the include of that row, and
+  keeps Cancel and Apply. A second Apply saves the rest.
+- AI change preview, partial result: after Apply the summary sentence counts the
+  saved rows only, and it is hidden when nothing was saved. When every write fails,
+  Done leads to the banner "Nothing was saved. The records keep their categories."
+- "Apply N changes" is disabled at zero included changes (for example in a
+  read-only space); Cancel stays available.
+- Escape in a sheet with a named dismiss runs that action, as the backdrop does:
+  Cancel before Apply and Done after it.
+- Spaces gate: closing the gate now always clears transient state, including an
+  open New space, Join, or invite flow, so no created space remains in the
+  one-space layer.
+- Known limit: the Sync conflict review state is a conflict with Anna in the shared
+  Home space, so it names Home even in the one-space default. A conflict with
+  another person needs a shared space; use it with the Persisted spaces scenario.
