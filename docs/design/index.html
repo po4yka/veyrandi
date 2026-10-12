@@ -903,14 +903,15 @@ function lc(name) {
 }
 
 /* ----- shared review state: the keys that the current mockups read from their addresses (motion is read by the root mockup only) ----- */
-/* Palette values of DESIGN.md §9: deep is the light tint, dark is the review value of the dark tint with its ink, middle and pale serve covers and artwork. Harbor defines only a tint, so its middle and pale are the proposal of the root mockup. */
+/* Palette values of DESIGN.md §9: deep is the light tint, dark is the review value of the dark tint with its ink, middle and pale serve covers and artwork. Harbor adds no middle or pale colors (owner decision 2026-10-08), so its cover is the deep tint with white artwork (coverOf). */
 const PALETTES = [
   { id: 'lagoon', name: 'Lagoon', status: 'Alternative', deep: '#4358D8', dark: '#637FFE', darkInk: '#FFFFFF', middle: '#087F8C', pale: '#78DEC7', note: 'Cobalt, deep turquoise, pale aquamarine', proposal: false },
-  { id: 'harbor', name: 'Harbor', status: 'Accepted default', date: '2026-10-08', deep: '#1F6F7F', dark: '#4FB0BF', darkInk: '#062A30', middle: '#26808F', pale: '#8FD3DD', note: 'Deep harbor teal', proposal: true },
+  { id: 'harbor', name: 'Harbor', status: 'Accepted default', date: '2026-10-08', deep: '#1F6F7F', dark: '#4FB0BF', darkInk: '#062A30', middle: null, pale: null, note: 'Deep harbor teal', proposal: false },
   { id: 'verdant', name: 'Verdant', status: 'Alternative', deep: '#356B53', dark: '#639A80', darkInk: '#FFFFFF', middle: '#76B798', pale: '#C1E3B8', note: 'Forest green, muted mint, pale leaf', proposal: false },
   { id: 'twilight', name: 'Twilight', status: 'Alternative', deep: '#6554C0', dark: '#8779E9', darkInk: '#FFFFFF', middle: '#526CCB', pale: '#BDA9E8', note: 'Violet, periwinkle, pale lilac', proposal: false },
   { id: 'copper', name: 'Copper', status: 'Alternative', deep: '#A45C43', dark: '#C1765C', darkInk: '#FFFFFF', middle: '#BD7E60', pale: '#E5BA96', note: 'Copper, warm clay, pale apricot', proposal: false },
 ];
+const coverOf = (p) => ({ bg: p.middle || p.deep, art: p.pale || '#FFFFFF' });
 const REVIEW = {
   mode: [['light', 'Light'], ['dark', 'Dark']],
   pal: PALETTES.map((p) => [p.id, p.name, p.deep]),
@@ -1672,7 +1673,7 @@ function mbGoalPlay({ f, reduced, run, later }) {
 /* Card to detail: the cover zooms between the card and the page lead as one block over the medium duration; the rest of the view fades in over the short duration. */
 const MB_COVER = { card: 120, detail: 224 };
 function mbTripHTML(detail) {
-  const pal = PALETTES.find((p) => p.id === S.pal), cover = `<div class="cv" style="background:${pal.middle};color:${pal.pale}">${lc('luggage')}</div>`;
+  const pal = PALETTES.find((p) => p.id === S.pal), cover = `<div class="cv" style="background:${coverOf(pal).bg};color:${coverOf(pal).art}">${lc('luggage')}</div>`;
   return detail ? `<div class="mo-trip" data-st="detail">${cover}<div class="dt"><b>Tbilisi trip</b>3–9 Oct · 7 days · Planned €900.00</div></div>`
     : `<div class="mo-trip" data-st="card"><div class="box"></div>${cover}<div class="tx"><b>Tbilisi trip</b>3–9 Oct · 7 days</div></div>`;
 }
@@ -1777,12 +1778,12 @@ const SPECIMENS = {
       const tint = dark ? p.dark : p.deep, on = dark ? p.darkInk : '#FFFFFF';
       const sel = p.id === S.pal;
       const prop = (key) => (p.proposal && (key === 'middle' || key === 'pale') ? '<small>Proposal</small>' : '');
-      const band = (key, label) => `<div><b>${label}</b><code>${p[key]}</code>${prop(key)}</div>`;
+      const band = (key, label) => `<div><b>${label}</b><code>${p[key] || '—'}</code>${prop(key)}</div>`;
       const px = (i) => 4 + i * 34, py = [34, 30, 24, 20, 14];
       const earlier = py.map((y, i) => `${i ? 'L' : 'M'}${px(i)} ${y}`).join(' ');
       return `<li class="ptile" data-palette="${p.id}"${sel ? ' aria-current="true"' : ''} style="--tint:${tint};--on-tint:${on}">
         <div class="ph"><div><h4>${esc(p.name)}</h4>${sel ? '<em>Selected</em>' : ''}</div><small>${esc(p.status)}${p.date ? ` · <span class="nb">${esc(p.date)}</span>` : ''}</small><small>${esc(p.note)}</small></div>
-        <div class="bandbar" aria-hidden="true"><i style="background:${p.deep}"></i><i style="background:${p.middle}"></i><i style="background:${p.pale}"></i></div>
+        <div class="bandbar" aria-hidden="true">${[p.deep, p.middle, p.pale].filter(Boolean).map((c) => `<i style="background:${c}"></i>`).join('')}</div>
         <div class="bandtxt">${band('deep', 'Deep')}${band('middle', 'Middle')}${band('pale', 'Pale')}</div>
         <div class="pdark">Dark tint <code>${p.dark}</code></div>
         <div class="proles">
@@ -1791,7 +1792,7 @@ const SPECIMENS = {
           <div class="prole"><div class="k">Link</div><span class="lnk">Show as list</span></div>
           <div class="prole"><div class="k">Current period of a trend line</div>
             <svg class="chart" viewBox="0 0 180 44" role="img" aria-label="${esc(p.name)} trend line: earlier periods neutral, the current period and its end dot in the tint"><path d="${earlier}" fill="none" stroke="var(--label2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M${px(4)} 14 L172 9" fill="none" stroke="var(--tint)" stroke-width="2.5" stroke-linecap="round"/><circle cx="172" cy="9" r="4.5" fill="var(--tint)" stroke="var(--bg)" stroke-width="2"/></svg></div>
-          <div class="prole"><div class="k">Trip cover: middle color, pale artwork</div><div class="pcover" style="background:${p.middle};color:${p.pale}">${lc('luggage')}</div></div>
+          <div class="prole"><div class="k">${p.middle ? 'Trip cover: middle color, pale artwork' : 'Trip cover: deep color, white artwork'}</div><div class="pcover" style="background:${coverOf(p).bg};color:${coverOf(p).art}">${lc('luggage')}</div></div>
         </div>
       </li>`;
     };

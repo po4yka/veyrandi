@@ -329,7 +329,7 @@ class MotionBoardTests(unittest.TestCase):
             assert.deepEqual(run.filter((c) => c !== zoom).map((c) => [c.cls, ms(c)]), [['dt', 200]]);
             assert.equal(frame('trip').querySelector('.mo-trip').getAttribute('data-st'), 'detail');
             const cover = frame('trip').querySelector('.cv');
-            assert.ok(cover.getAttribute('style').includes('background:#26808F'), 'the solid cover uses the palette middle color');
+            assert.ok(cover.getAttribute('style').includes('background:#1F6F7F'), 'the solid Harbor cover uses the deep tint (no middle color)');
             assert.ok(cover.querySelector('svg.lc'), 'a Lucide luggage');
             calls.length = 0;
             later()[0].fn();

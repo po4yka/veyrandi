@@ -98,12 +98,12 @@ class PaletteBoardTests(unittest.TestCase):
                 self.assertEqual(dark["--tint"], palettes[ident]["dark"])
                 self.assertEqual(normal(dark.get("--on-tint", light["--on-tint"])), palettes[ident]["darkInk"], "ink on the dark tint")
         harbor = palettes["harbor"]
-        self.assertTrue(harbor["proposal"], "DESIGN.md defines no Harbor middle or pale, so they are proposals")
+        self.assertFalse(harbor["proposal"])
         self.assertEqual(harbor["status"], "Accepted default")
         self.assertEqual(harbor["date"], "2026-10-08")
-        self.assertEqual((harbor["middle"], harbor["pale"]), ("#26808F", "#8FD3DD"), "the values of the root mockup proposal")
+        self.assertEqual((harbor["middle"], harbor["pale"]), (None, None), "DESIGN.md §9: Harbor adds no middle or pale colors")
         mockup = (ROOT / "docs/design/mockups/root-screens.html").read_text()
-        self.assertIn(".app[data-pal=harbor]{--cv-mid:#26808F;--cv-pale:#8FD3DD", mockup)
+        self.assertIn(".app[data-pal=harbor]{--cv-mid:var(--deep);--cv-pale:#FFF;--cv-ink:#FFF}", mockup)
 
     def test_each_tile_shows_bands_with_hex_and_the_real_roles(self):
         script = """
@@ -120,9 +120,9 @@ class PaletteBoardTests(unittest.TestCase):
               for (const tile of tiles) {
                 const p = palettes.find((x) => x.id === tile.getAttribute('data-palette'));
                 const bands = tile.querySelectorAll('.bandbar i').map((i) => i.getAttribute('style'));
-                assert.equal(JSON.stringify(bands), JSON.stringify([`background:${p.deep}`, `background:${p.middle}`, `background:${p.pale}`]), 'three solid bands');
+                assert.equal(JSON.stringify(bands), JSON.stringify([p.deep, p.middle, p.pale].filter(Boolean).map((c) => `background:${c}`)), 'one solid band per defined color');
                 const text = tile.querySelector('.bandtxt').textContent;
-                for (const hex of [p.deep, p.middle, p.pale]) assert.ok(text.includes(hex), `${p.id} ${hex}`);
+                for (const hex of [p.deep, p.middle, p.pale]) assert.ok(text.includes(hex || '—'), `${p.id} ${hex}`);
                 assert.ok(tile.textContent.includes(p.dark), 'dark tint hex');
                 const tint = mode === 'dark' ? p.dark : p.deep;
                 assert.ok(tile.getAttribute('style').includes(`--tint:${tint}`), `${p.id} ${mode} tint`);
@@ -139,13 +139,14 @@ class PaletteBoardTests(unittest.TestCase):
                 assert.equal(dot.getAttribute('r'), '4.5', 'a 9 pt dot');
                 assert.equal(dot.getAttribute('fill'), 'var(--tint)');
                 const cover = tile.querySelector('.pcover');
-                assert.ok(cover.getAttribute('style').includes(`background:${p.middle}`), 'cover in the solid middle color');
-                assert.ok(cover.getAttribute('style').includes(`color:${p.pale}`), 'artwork in the pale color');
+                assert.ok(cover.getAttribute('style').includes(`background:${p.middle || p.deep}`), 'cover in the solid middle color, or the deep tint for Harbor');
+                assert.ok(cover.getAttribute('style').includes(`color:${p.pale || '#FFFFFF'}`), 'artwork in the pale color, or white for Harbor');
                 assert.ok(cover.innerHTML.includes('<svg'), 'Lucide luggage');
                 assert.ok(tile.querySelectorAll('.prole .k').length === 5, 'every role has its name');
               }
               const harbor = tiles.find((t) => t.getAttribute('data-palette') === 'harbor');
-              assert.equal(harbor.querySelectorAll('.bandtxt small').length, 2, 'Harbor middle and pale are marked Proposal');
+              assert.equal(harbor.querySelectorAll('.bandtxt small').length, 0, 'Harbor has no middle or pale proposal (DESIGN.md §9)');
+              assert.equal(harbor.querySelectorAll('.bandbar i').length, 1, 'Harbor shows its deep band only');
               assert.ok(harbor.querySelector('.ph').textContent.includes('Accepted default'));
               assert.ok(harbor.querySelector('.ph').textContent.includes('2026-10-08'));
               for (const tile of tiles.filter((t) => t !== harbor)) {

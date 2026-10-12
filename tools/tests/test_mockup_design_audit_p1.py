@@ -2,6 +2,7 @@
 import unittest
 
 from test_root_mockup_p1 import browser
+from test_root_mockup_signature import chrome_cases
 
 
 class OneSpaceUntilSpacesPersistTests(unittest.TestCase):
@@ -69,6 +70,23 @@ page.location.hash = '#screen=overview&spaces=persisted'; run('readHash(); rende
 console.log(JSON.stringify(run('ST.spaces.map((x) => x.id)')));
 """)
         self.assertEqual(data, ['personal', 'home'])
+
+
+
+class HarborCoverTests(unittest.TestCase):
+    """DESIGN.md §9 (2026-10-08): Harbor adds no middle or pale colors; covers use the deep tint and neutral faces."""
+
+    MEASURE = """const c = document.querySelector('.cvcover'); if (!c) return null;
+return {bg: getComputedStyle(c).backgroundColor, art: getComputedStyle(c.querySelector('.cvart')).color, ink: getComputedStyle(c.querySelector('.cvname')).color};"""
+
+    def test_harbor_cover_uses_the_deep_tint_with_white_text_and_artwork_in_both_appearances(self):
+        cases = [(f'screen=overview&pal={pal}&mode={mode}', '', self.MEASURE)
+                 for pal in ('harbor', 'lagoon') for mode in ('light', 'dark')]
+        harbor_light, harbor_dark, lagoon_light, lagoon_dark = chrome_cases(cases)
+        for cover in (harbor_light, harbor_dark):
+            self.assertEqual(cover, {'bg': 'rgb(31, 111, 127)', 'art': 'rgb(255, 255, 255)', 'ink': 'rgb(255, 255, 255)'})
+        for cover in (lagoon_light, lagoon_dark):  # the four original palettes keep their accepted middle and pale colors
+            self.assertEqual(cover, {'bg': 'rgb(8, 127, 140)', 'art': 'rgb(120, 222, 199)', 'ink': 'rgb(255, 255, 255)'})
 
 
 if __name__ == '__main__':

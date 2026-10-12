@@ -482,7 +482,7 @@ The Tbilisi trip is one solid card with a flat cover. The same cover leads the t
 | HTML surface | Native candidate | Sizes and color roles | Accessibility and hidden mode |
 | --- | --- | --- | --- |
 | Context card on Overview and Planning (proposal) | A `Button` (route: `NavigationLink`) around a `VStack`: a cover `ZStack` and an info `HStack`, on a `RoundedRectangle` card with `.continuous` corners | Card 26 pt radius, 8 pt inset, surface `fill2` (the lead fill when the card sits in the lead sheet). Cover 132 pt minimum height, 18 pt radius (26 minus 8), 14 pt top and 16 pt side padding, grows with Dynamic Type. Plan line 15 pt: amounts 15 pt medium in the label color, words in the secondary label. Sub line 13 pt secondary | The card is one accessibility element that reads the name, the dates, "9 days to start", the plan line, the trip length, and the linked count, with the trait `isButton`. The artwork and the track are `accessibilityHidden`. Hidden mode keeps the cover, the name, the dates, the days, and the empty track, and the plan line reads "Amounts are hidden" |
-| Cover (also the trip page lead) | A `ZStack(alignment: .topLeading)` with a solid `Color`, a decorative `Image` for the artwork, and text | Solid palette middle color (Lagoon `#087F8C`, Verdant `#76B798`, Twilight `#526CCB`, Copper `#BD7E60`; Harbor `#26808F` is a proposal). Artwork: Lucide luggage drawn about 112 pt (128 pt at the larger text size) in the pale color (`#78DEC7`, `#C1E3B8`, `#BDA9E8`, `#E5BA96`, Harbor `#8FD3DD`), cropped 20 pt at the trailing edge and 24 pt at the bottom, never under text because the text column stops 104 pt before the trailing edge of the cover. Cover ink: white on Lagoon, Twilight, and Harbor (4.75, 4.81, and 4.60 to 1); near black `#1C1C1E` on Verdant and Copper (7.29 and 5.12 to 1). Name 20 pt semibold (24 pt at the larger text size), dates 15 pt, days hero Geist Bold 34 pt (40 pt) with the unit at 20 pt (24 pt). No gradient, no photo, no opacity ramp. The cover keeps its colors in both appearances | The cover is the trip page title: the name is the heading. The days hero is "9 days to start" for VoiceOver. A cover photo or map can replace the artwork later without changing the text layer |
+| Cover (also the trip page lead) | A `ZStack(alignment: .topLeading)` with a solid `Color`, a decorative `Image` for the artwork, and text | Solid palette middle color (Lagoon `#087F8C`, Verdant `#76B798`, Twilight `#526CCB`, Copper `#BD7E60`); Harbor adds no middle color, so its cover is the deep tint `#1F6F7F` (DESIGN.md §9, 2026-10-08). Artwork: Lucide luggage drawn about 112 pt (128 pt at the larger text size) in the pale color (`#78DEC7`, `#C1E3B8`, `#BDA9E8`, `#E5BA96`; Harbor white `#FFFFFF`), cropped 20 pt at the trailing edge and 24 pt at the bottom, never under text because the text column stops 104 pt before the trailing edge of the cover. Cover ink: white on Lagoon, Twilight, and Harbor (4.75, 4.81, and 5.77 to 1); near black `#1C1C1E` on Verdant and Copper (7.29 and 5.12 to 1). Name 20 pt semibold (24 pt at the larger text size), dates 15 pt, days hero Geist Bold 34 pt (40 pt) with the unit at 20 pt (24 pt). No gradient, no photo, no opacity ramp. The cover keeps its colors in both appearances | The cover is the trip page title: the name is the heading. The days hero is "9 days to start" for VoiceOver. A cover photo or map can replace the artwork later without changing the text layer |
 | Sticker tile on the cover (proposal, existing) | An `Image` in a rotated rounded square with a white 2.5 pt keyline | 36 pt, 34% radius, deep palette color, -6 degree tilt, shadow 0 3 6 at 28% black, trailing top corner of the cover, only in the sticker chip style. The flat style (the default) draws the cover alone | `accessibilityHidden`; the name carries the meaning |
 | Plan track | A custom bar `View` | 4 pt high, 2 pt radius, ink fill on the neutral track, fill width is the recorded spend over the planned total, capped at the full width | `accessibilityHidden`; the plan line "EUR 48.03 spent of EUR 900.00 planned" is the equivalent. Hidden mode and a zero plan draw the track only |
 | Card to detail zoom | `.navigationTransition(.zoom(sourceID:in:))` with `matchedTransitionSource(id:in:)` on the cover, or `matchedGeometryEffect` on the cover | Medium duration (0.35 s) on the settle curve, no overshoot; the cover scales as one, so the artwork and the days hero keep their place; the rest of the destination fades in over the short duration (0.2 s) with no stagger. Back reverses the zoom | Reduce Motion uses the native reduced transition (an immediate replacement in the HTML mockup). Focus moves to Back after the push |
@@ -1833,3 +1833,24 @@ Evidence: `tools/tests/test_mockup_design_audit_p1.py`
 `openspec/changes/fix-mockup-design-audit-p1/evidence/f01.md`. Existing tests
 that exercise Home, create, join, or switch flows now enable the persisted
 scenario explicitly. VoiceOver and native menu rendering are unrun.
+
+## Harbor covers without middle and pale colors (design audit P1, 2026-10-12)
+
+Source: DESIGN.md §9, owner decision 2026-10-08: Harbor adds no middle or pale
+tokens and uses neutral faces with the existing semantic colors.
+
+- `.app[data-pal=harbor]` now sets `--cv-mid:var(--deep)` (`#1F6F7F`),
+  `--cv-pale:#FFF`, and `--cv-ink:#FFF`. The trip cover card and the trip page
+  lead use the deep tint with white text (5.77:1) and white artwork in both
+  appearances. The proposal values `#26808F` and `#8FD3DD` are removed.
+- Lagoon, Verdant, Twilight, and Copper keep their accepted middle and pale colors.
+- The design index palette board shows "—" for the Harbor middle and pale colors,
+  one deep band, and a cover in the deep tint with white artwork; it no longer
+  marks Harbor colors as a proposal.
+- The sticker tile on the cover also uses the deep color; its white keyline keeps
+  it separate from the cover.
+
+Evidence: `HarborCoverTests` in `tools/tests/test_mockup_design_audit_p1.py`
+(Chrome computed colors) and the updated index tests. See
+`openspec/changes/fix-mockup-design-audit-p1/evidence/f02.md`. Native color
+assets and Increase Contrast covers are unrun.

@@ -378,7 +378,10 @@ console.log(JSON.stringify({plan: card.querySelector('.cvplan').textContent, sub
         found = {}
         for pal, mid, pale, ink in re.findall(r'\.app\[data-pal=(\w+)\]\{--cv-mid:(#\w+);--cv-pale:(#\w+);--cv-ink:(#\w+)\}', css):
             found[pal] = (mid.upper(), pale.upper(), expanded(ink).upper())
-        self.assertEqual(sorted(found), ['copper', 'harbor', 'lagoon', 'twilight', 'verdant'])
+        self.assertEqual(sorted(found), ['copper', 'lagoon', 'twilight', 'verdant'])
+        # DESIGN.md §9 (2026-10-08): Harbor adds no middle or pale colors; its cover is the deep tint with white faces
+        self.assertIn('.app[data-pal=harbor]{--cv-mid:var(--deep);--cv-pale:#FFF;--cv-ink:#FFF}', css)
+        found['harbor'] = ('#1F6F7F', '#FFFFFF', '#FFFFFF')
         for pal, (_deep, mid, pale) in table.items():
             self.assertEqual(found[pal][:2], (mid.upper(), pale.upper()), pal + ' takes the middle and pale colors of DESIGN.md section 9')
         for pal, (mid, pale, ink) in found.items():

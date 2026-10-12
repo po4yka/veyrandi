@@ -7,8 +7,8 @@
 
 ## 2. Harbor covers without middle and pale colors (root)
 
-- [ ] 2.1 Add a regression at the artifact boundary and observe the audited failure.
-- [ ] 2.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
+- [x] 2.1 Add a regression at the artifact boundary and observe the audited failure.
+- [x] 2.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
 
 ## 3. AI change preview as a large sheet with results (root)
 
