@@ -244,3 +244,8 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   so logo rows align with the other rows (text at 54 pt). A neutral item (the
   repayment) uses `--neutral`, not the label color. Before, the ring was 30 pt
   with an 18 pt glyph, and logo rows started 10 pt to the left.
+- C3 Recorded tile (2026-10-12): a recorded row draws the root `.g.tile`: 40 pt,
+  radius 13, the identity color mixed into the page surface (14 % light, 22 %
+  dark) behind a 22 pt glyph in the identity color. A merchant record shows its
+  logo on the category tile. A neutral record (Uncategorized) uses the label color
+  on the fill. Before, the row showed a bare 22 pt glyph on no tile.

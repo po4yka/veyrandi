@@ -223,7 +223,11 @@ svg.pace .lbl.delta{font-weight:600}
 .row+.row::before{content:"";position:absolute;left:54px;right:0;top:0;height:.5px;background:var(--sep)}
 .row .g{width:40px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--label)}
 .row .g .lc{width:22px;height:22px;stroke-width:1.8}
-.row .g.c{color:var(--cc)}
+/* recorded row (root .g.tile): the identity color mixed into the actual surface, 14 % light and 22 % dark, behind the category-colored glyph; a neutral item uses the fill */
+.app{--tile-mix:14%}.app.dark{--tile-mix:22%}
+.row .g.tile{height:40px;box-sizing:border-box;border-radius:13px;background:color-mix(in srgb,var(--cc) var(--tile-mix),var(--tile-surface,var(--bg)));color:var(--cc)}
+.row .g.tile .lc,.row .g.tile .brand{width:22px;height:22px;stroke-width:2;color:var(--cc)}
+.row .g.tile.neutral{--cc:var(--label);background:var(--fill2)}
 /* planned occurrence (root .g.ring): a solid 1.5 pt ring of the category color, 40 pt, with a 22 pt glyph and no fill; a merchant logo keeps the label color inside the ring */
 .row .g.ring{width:40px;height:40px;box-sizing:border-box;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--cc);color:var(--cc)}
 .row .g.ring .lc{width:22px;height:22px;stroke-width:2;color:var(--cc)}
@@ -618,8 +622,8 @@ const cc = (id) => (neutral(id) ? '' : `--cc:var(--c-${id})`);
 /* Row glyph. ring:true is the planned occurrence (owner decision 2026-10-05): the icon in a solid ring of the category color; a neutral item uses a solid neutral ring. */
 function glyph(id, o = {}) {
   const c = CAT[id] || CAT.uncat;
-  if (o.b) return `<div class="g ${o.ring ? 'ring' : 'c'} logo" style="${cc(id)};--bc:${BRANDS[o.b][1]}">${logo(o.b, 20)}</div>`;
-  return `<div class="g ${o.ring ? 'ring' : 'c'}${neutral(id) ? ' neutral' : ''}" style="${cc(id)}">${lc(c[1])}</div>`;
+  if (o.b) return `<div class="g ${o.ring ? 'ring' : 'tile'} logo" style="${cc(id)};--bc:${BRANDS[o.b][1]}">${logo(o.b, 20)}</div>`;
+  return `<div class="g ${o.ring ? 'ring' : 'tile'}${neutral(id) ? ' neutral' : ''}" style="${cc(id)}">${lc(c[1])}</div>`;
 }
 /* Merchant logo (owner decision 2026-10-07): a subscription with a known merchant shows the logo in the brand color; the ring still marks planned. */
 const logo = (b, size) => `<svg class="brand" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false"><path fill="currentColor" d="${BRANDS[b][2]}"/></svg>`;

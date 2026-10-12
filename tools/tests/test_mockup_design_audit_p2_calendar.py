@@ -1,5 +1,6 @@
 """Regressions for the calendar P2 findings (C1-C6) of the 2026-10-12 mockup design audit."""
 import pathlib
+import re
 import unittest
 
 from test_mockup_design_audit_p1 import chrome_page
@@ -58,6 +59,34 @@ return {
                 self.assertEqual(data['textLeft'], [54], data)
                 self.assertIn('1.5px', data['netflix'])
                 self.assertTrue(data['loan'].startswith(neutral), data['loan'])
+
+
+class RecordedTileTests(unittest.TestCase):
+    """C3. Root `.g.tile`: a recorded row draws a 40 pt tile, radius 13, with the identity color mixed into the surface (14 % light, 22 % dark)."""
+
+    MEASURE = """RECORDED.push({ id: 'record-x', space: 'personal', cur: 'EUR', kind: 'expense', accepted: true, d: 4, n: 'Typed name', c: 'uncat', v: 1, a: 'Everyday' }); render();
+const rows = [...document.querySelectorAll('.dg .row')];
+const mark = (name) => rows.find((r) => r.querySelector('.t').textContent === name).querySelector('.g');
+const info = (el) => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el), svg = el.querySelector('svg').getBoundingClientRect();
+  return { cls: el.className, box: `${r.width}x${r.height}`, radius: cs.borderTopLeftRadius, bg: cs.backgroundColor, glyph: `${svg.width}x${svg.height}`, color: getComputedStyle(el.querySelector('svg')).color }; };
+return { tiles: [...new Set(rows.map((r) => r.querySelector('.g').className))], grocery: info(mark('Supermarket')), netflix: info(mark('Netflix')), uncat: info(mark('Typed name')),
+  fill2: getComputedStyle(document.querySelector('.app')).getPropertyValue('--fill2').trim() };"""
+
+    @staticmethod
+    def rgb(text):
+        return [round(float(x) * (255 if 'srgb' in text else 1)) for x in re.findall(r'[\d.]+', text.split('(', 1)[1])[:3]]
+
+    def test_recorded_rows_draw_the_root_identity_tile(self):
+        for mode, surface, mix, groceries, label in (('light', 255, .14, (0, 133, 117), 'rgb(0, 0, 0)'), ('dark', 0, .22, (0, 218, 195), 'rgb(255, 255, 255)')):
+            with self.subTest(mode=mode):
+                data = chrome_page(NAME, f'mode={mode}&pal=harbor&view=recorded', self.MEASURE)
+                self.assertEqual(sorted(data['tiles']), ['g tile', 'g tile logo', 'g tile neutral'])
+                for key in ('grocery', 'netflix', 'uncat'):
+                    self.assertEqual((data[key]['box'], data[key]['radius'], data[key]['glyph']), ('40x40', '13px', '22x22'), data[key])
+                expected = [round(c * mix + surface * (1 - mix)) for c in groceries]
+                for got, want in zip(self.rgb(data['grocery']['bg']), expected):
+                    self.assertLessEqual(abs(got - want), 1, (data['grocery']['bg'], expected))
+                self.assertEqual(data['uncat']['color'], label)
 
 
 if __name__ == '__main__':
