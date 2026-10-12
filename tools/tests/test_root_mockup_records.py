@@ -667,6 +667,7 @@ console.log(JSON.stringify({names, row: q('[data-action="entry-account"]').textC
     # ----- spaces and read-only -----
     def test_another_space_offers_its_own_accounts_and_lists_its_records_with_its_own_balance(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 const demoBefore = run("JSON.stringify({ledger: D.ledger.length, expense: D.expense})");
 click('st-open'); click('st-switch:home');
 click('add'); click('entry:Expense');
@@ -1234,6 +1235,7 @@ console.log(JSON.stringify({cap, saved, now, text: q('#scroll').textContent, bef
 
     def test_a_transfer_in_another_space_uses_its_accounts_and_never_touches_personal(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-switch:home');
 run("stSpace('home').accounts.push({id: 'a1', name: 'Joint', type: 'bank', balance: 100}, {id: 'a2', name: 'Pot', type: 'savings', balance: 0}); stSpace('home').defaultAccount = 'Joint'; render()");
 click('add'); click('entry:Expense'); click('entry-type:Transfer');
@@ -1669,6 +1671,7 @@ console.log(JSON.stringify({row, level, payee: page.document.getElementById('ent
 
     def test_plans_of_another_space_list_on_its_planning_screen_and_a_read_only_space_shows_no_plan_actions(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-switch:home');
 run("stSpace('home').accounts.push({id: 'a1', name: 'Joint', type: 'bank', balance: 100}); stSpace('home').defaultAccount = 'Joint'; render()");
 click('add'); click('entry:Expense'); click('entry-type-more'); click('entry-type:Planned payment');
@@ -2588,6 +2591,7 @@ console.log(JSON.stringify({html: q('.rec-card').innerHTML, text: q('.rec-card')
     # ----- other spaces and read-only -----
     def test_another_space_uses_its_own_accounts_and_categories_and_no_personal_duplicate(self):
         data = browser(AI_DEVICE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 const ledgerBefore = run('D.ledger.length');
 click('st-open'); click('st-switch:home');
 run("stSpace('home').accounts.push({id: 'a1', name: 'Joint', type: 'bank', balance: 100}); stSpace('home').accounts.push({id: 'a2', name: 'Reserve', type: 'savings', balance: 50}); stSpace('home').defaultAccount = 'Joint'; render()");
@@ -3504,6 +3508,7 @@ console.log(JSON.stringify({menu, start, two, three, none, all, swipe, end: {on:
 
     def test_select_mode_ends_on_a_screen_period_or_space_change(self):
         data = browser(S4_PRELUDE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 tx(); startSel(); click('rec-sel-toggle:supermarket');
 run("S.screen = 'overview'; render()"); run("S.screen = 'transactions'; render()");
 const screen = run('REC.sel.on');
@@ -3701,6 +3706,7 @@ console.log(JSON.stringify({dup, ask1, preview, open, note, changed}));
 
     def test_another_space_offers_no_select_swipe_or_row_menu_and_a_space_switch_ends_select(self):
         data = browser(S4_PRELUDE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 tx(); startSel(); click('rec-sel-toggle:supermarket');
 click('st-open'); click('st-switch:home');
 const ended = run('REC.sel.on');
@@ -3791,6 +3797,7 @@ console.log(JSON.stringify({hasBtn, items, caps, ro}));
 
     def test_a_typed_account_has_a_page_with_its_balance_records_and_menu_in_every_space(self):
         data = browser(S5_PRELUDE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 run("stSpace('personal').accounts.push({id: 'a1', name: 'Wallet <b>', type: 'cash', balance: 40, cur: 'EUR'}); render()");
 cap(); const row = !!q('[data-action="account-page:Wallet <b>"]');
 click('account-page:Wallet <b>');
@@ -3951,6 +3958,7 @@ console.log(JSON.stringify({before, assets, off, checked, capital, on: nw()}));
 
     def test_include_in_totals_works_for_typed_accounts_and_the_other_space_total(self):
         data = browser(S5_PRELUDE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 home(); click('st-open'); click('st-switch:home');
 run("stSpace('home').accounts.push({id: 'a1', name: 'Joint', type: 'bank', balance: 100}, {id: 'a2', name: 'Fund', type: 'savings', balance: 50}); stSpace('home').defaultAccount = 'Joint'; render()");
 cap(); const both = page_();
@@ -4077,6 +4085,7 @@ console.log(JSON.stringify({base, same, earlier}));
 
     def test_add_account_failure_keeps_the_form_and_the_first_account_of_a_space_becomes_the_default(self):
         data = browser(S5_PRELUDE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 home(); click('st-open'); click('st-switch:home'); cap(); click('add-account');
 type('rec-acct-name', 'Joint'); type('rec-acct-balance', '40'); run("REC.panel.fail = true"); click('rec-acct-save');
 const failed = {ask: ask(), form: !!page.document.getElementById('rec-acct-name'), name: page.document.getElementById('rec-acct-name').value, count: run("stSpace('home').accounts.length")};
@@ -4353,6 +4362,7 @@ console.log(JSON.stringify({caps, text, form, hidden, hform, ro}));
 
     def test_cover_with_a_transfer_is_absent_when_no_other_account_exists_and_add_a_record_opens_the_form(self):
         data = browser(S5_PRELUDE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 home(); click('st-open'); click('st-switch:home');
 run("stSpace('home').accounts.push({id: 'a1', name: 'Solo', type: 'bank', balance: -30}); stSpace('home').defaultAccount = 'Solo'; render()");
 cap(); click('account-page:Solo');
@@ -4520,6 +4530,7 @@ console.log(JSON.stringify({toPicker, defaults, page: savPage, menu: (click('rec
 
     def test_archiving_the_only_account_of_a_space_says_the_space_will_have_no_default(self):
         data = browser(S5_PRELUDE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 home(); click('st-open'); click('st-switch:home');
 run("stSpace('home').accounts.push({id: 'a1', name: 'Solo', type: 'bank', balance: 30}); stSpace('home').defaultAccount = 'Solo'; render()");
 cap(); click('account-page:Solo'); menu('rec-acct-archive'); const askText = ask(); click('rec-acct-archive-go');
@@ -4559,6 +4570,7 @@ console.log(JSON.stringify({totals, order, rows: qa('[data-rec-order]').map((x) 
     # ----- another space and read-only -----
     def test_another_space_renames_reorders_reconciles_and_never_shows_personal_values(self):
         data = browser(S5_PRELUDE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 home(); click('st-open'); click('st-switch:home');
 run("stSpace('home').accounts.push({id: 'a1', name: 'Joint', type: 'bank', balance: 100}, {id: 'a2', name: 'Fund', type: 'savings', balance: 50}); stSpace('home').defaultAccount = 'Joint'; render()");
 open('Joint'); menu('rec-acct-rename'); type('rec-an-name', 'Shared'); click('rec-an-save');
@@ -4984,6 +4996,7 @@ console.log(JSON.stringify({failed, saved}));
 
     def test_a_read_only_space_shows_categories_without_edit_controls_and_another_space_has_its_own(self):
         data = browser(S6_PRELUDE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 run("S.detail = 'ro'; render()"); cats(); const ro = {text: dialog(), actions: qa('[role=\\"dialog\\"] [data-action]').map((x) => x.dataset.action).filter((a) => /^(rec-cat|rec-grp|st-add)/.test(a))};
 run("S.detail = 'rw'; resetTransient(); render()");
 run("ST.space = 'home'; resetTransient(); render()"); const id = mkCat({name: 'Joint pot'});
@@ -5279,6 +5292,7 @@ console.log(JSON.stringify({empty, noAction, invalid, rank0, n: run('PAYEE_RULES
 
     def test_a_read_only_space_lists_payees_and_rules_without_controls_and_another_space_has_its_own_rules(self):
         data = browser(S6_PRELUDE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 mkRule({text: 'Lidl', cat: 'Groceries'});
 run("S.detail = 'ro'; render()"); payees(); const ro = {text: dialog(), actions: qa('[role=\\"dialog\\"] [data-action]').map((x) => x.dataset.action).filter((a) => /^rec-/.test(a) && a !== 'rec-payees-all')}; /* reading the whole list is not an edit */
 run("S.detail = 'rw'; resetTransient(); render()");
@@ -5617,6 +5631,7 @@ console.log(JSON.stringify({payee, pick, rule, tpl, tags}));
 
     def test_rules_belong_to_a_space_and_a_template_of_another_space_uses_that_spaces_accounts(self):
         data = browser(S6_PRELUDE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 run("stSpace('home').accounts.push({id: 'a1', name: 'Joint', type: 'bank', balance: 100}); stSpace('home').defaultAccount = 'Joint'; ST.space = 'home'; resetTransient(); render()");
 mkRule({text: 'Lidl', cat: 'Groceries'}); const home_ = run('PAYEE_RULES.map((r) => r.sp)');
 const id = mkTpl({name: 'Rent share', acct: 'Joint', amount: '300'}); const accts = run("JSON.stringify(stSpace().tpls.at(-1))");
@@ -6764,6 +6779,7 @@ console.log(JSON.stringify({menu, first, back, settings, settingsBack, viaFile, 
 
     def test_a_read_only_space_and_a_space_without_an_account_cannot_import(self):
         data = browser(S8_PRELUDE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 panel('detail:ro'); home(); click('more'); const ro = qa('.menu [role="menuitem"]').map((x) => x.textContent); click('menu-close');
 run("ACTION_HANDLERS['rec-import-open']('', null)"); const roSheet = run('String(UI.sheet)');
 panel('detail:rw');
@@ -6777,6 +6793,7 @@ console.log(JSON.stringify({ro, roSheet, menu}));
 
     def test_a_space_with_no_account_asks_for_one_first_and_blocks_the_files(self):
         data = browser(S8_PRELUDE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-new'); page.document.getElementById('st-space-name').value = 'Studio'; click('st-new-create');
 home(); run("ACTION_HANDLERS['rec-import-open']('', null)");
 const text = dialog(), acts = qa('[role="dialog"] [data-action]').map((x) => x.dataset.action);
@@ -7115,6 +7132,7 @@ console.log(JSON.stringify({map, rev, ask: askQ, n0, done, n: run('REC.ledger.le
 
     def test_import_into_another_space_uses_its_accounts_and_its_own_records(self):
         data = browser(S8_PRELUDE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-new'); page.document.getElementById('st-space-name').value = 'Studio'; click('st-new-create');
 mkAcct('Studio cash', '100'); const sp = run('ST.space');
 click('st-open'); click('st-page:data'); click('st-na:Import a statement'); pickAcct('Studio cash'); click('rec-imp-file:bank'); click('rec-imp-next');
@@ -7233,6 +7251,7 @@ console.log(JSON.stringify({fmts, csv, semi, json, links, jsonCover, ofx, xlsx, 
 
     def test_an_empty_scope_blocks_create_file_with_its_reason(self):
         data = browser(S8_PRELUDE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-new'); page.document.getElementById('st-space-name').value = 'Studio'; click('st-new-create');
 click('st-open'); click('st-page:data'); click('st-export');
 const w = {count: q('#rec-exp-count').textContent, why: why(), disabled: q('#rec-exp-create').getAttribute('aria-disabled')};
@@ -7312,6 +7331,7 @@ console.log(JSON.stringify({note, text, ask: askT, phase0, phase1, focus, phase2
 
     def test_a_viewer_gets_no_export_command_and_the_handlers_refuse(self):
         data = browser(S8_PRELUDE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-join'); page.document.getElementById('st-join-link').value = 'veyrandi://join/studio'; click('st-join-preview'); click('st-join-accept');
 run("S.screen = 'transactions'; UI.page = null; UI.sheet = null; render()"); click('more'); const items = qa('.menu [role="menuitem"]').map((x) => x.textContent); click('menu-close');
 run("ACTION_HANDLERS['rec-export-open']('', null)");
@@ -7322,6 +7342,7 @@ console.log(JSON.stringify({items, sheet: run('String(UI.sheet)'), role: run('st
 
     def test_another_space_exports_and_prints_its_own_records_only(self):
         data = browser(S8_PRELUDE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-new'); page.document.getElementById('st-space-name').value = 'Studio'; click('st-new-create');
 mkAcct('Studio cash', '100', '2026-08-31'); home();
 click('add'); click('entry:Expense'); type('entry-amount', '12.00'); type('entry-payee', 'Paper'); click('entry-save'); click('rec-done');
@@ -8098,6 +8119,7 @@ run('hiddenAmounts = false; render()');
 
     def test_the_travel_currency_and_the_trip_name_show_only_in_the_personal_space_with_write_access(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-page:currency'); const personal = dialog(); click('close');
 click('st-open'); click('st-switch:home'); click('st-open'); click('st-page:currency'); const home = dialog(); click('close');
 run("ST.space = 'personal'; S.detail = 'ro'; render()"); click('st-open'); click('st-page:currency'); const ro = dialog();

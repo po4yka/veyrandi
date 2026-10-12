@@ -29,6 +29,7 @@ console.log(JSON.stringify({original,root,restored,back,capital,selected,capital
 
     def test_deleted_selection_and_space_switch_do_not_restore_old_detail(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 run("S.screen = 'transactions'; render()"); click('record:supermarket');
 q('[data-go="overview"]').click();
 run("TRASHED.add('supermarket'); rederive()");

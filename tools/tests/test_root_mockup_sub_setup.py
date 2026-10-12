@@ -125,6 +125,7 @@ console.log(JSON.stringify({left, again, label, back}));
 
     def test_another_space_has_no_candidates(self):
         data = sb("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-switch:home'); planning(); click('more'); click('sub-add'); const cell = q('[data-action="ss-found"]').textContent;
 click('ss-found'); const text = dialog();
 console.log(JSON.stringify({cell, text, dock: !!q('#ss-add-go')}))

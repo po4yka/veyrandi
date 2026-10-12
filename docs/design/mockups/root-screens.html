@@ -4910,7 +4910,7 @@ function percentText(n) { return `${n}${S.lang === 'ru' ? '\u202f%' : '%'}`; } /
 function localizedPercent(value) { return S.lang === 'ru' ? value.toLocaleString('ru-RU', {minimumFractionDigits:2,maximumFractionDigits:2}) : value.toFixed(2); }
 function filterLabel(field, value) { return value && (field === 'Category' || field === 'Type') ? tr(value) : value || tr(field); }
 const PROFILES = { large: {width:440,height:956,label:'iPhone 18 Pro Max · 440 × 956 CSS profile'}, compact: {width:375,height:812,label:'Compact iPhone content · 375 × 812 CSS profile'} };
-const S = { profile: 'large', screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday', motion: 'full' };
+const S = { profile: 'large', screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday', motion: 'full', spaces: 'one' };
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('frame') === '1') document.body?.classList.add('frame');
@@ -4926,6 +4926,7 @@ function readHash() {
   if (['monday', 'sunday'].includes(h.get('weekStart'))) S.weekStart = h.get('weekStart');
   ST.lock.authFails = h.get('auth') === 'fail';
   if (['full', 'reduced'].includes(h.get('motion'))) S.motion = h.get('motion');
+  stSetSpaces(h.get('spaces') === 'persisted' ? 'persisted' : 'one');
 }
 function writeHash() {
   const h = new URLSearchParams({ screen: S.screen, mode: S.dark ? 'dark' : 'light', pal: S.pal, size: S.size, lead: S.lead, lang: S.lang, chips: S.chips, detail: S.detail });
@@ -4933,6 +4934,7 @@ function writeHash() {
   if (S.weekStart !== 'monday') h.set('weekStart', S.weekStart);
   if (ST.lock.authFails) h.set('auth', 'fail');
   if (S.motion !== 'full') h.set('motion', S.motion);
+  if (S.spaces !== 'one') h.set('spaces', S.spaces);
   history.replaceState(null, '', '#' + h.toString());
 }
 function statusBar() {
@@ -5965,6 +5967,7 @@ function renderPanel() {
     if (k !== 'scenario') retainReviewDraft();
     if (k === 'scenario') selectReviewScenario(v);
     if (k === 'aistate') anReviewAiState(v);
+    if (k === 'spaces') stSetSpaces(v);
     if (k === 'screen') S.screen = v; if (k === 'mode') { S.dark = v === 'dark'; ST.theme = v; } if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'motion' && ['full', 'reduced'].includes(v)) S.motion = v; if (k === 'detail') { S.detail = v; UI.menu = null; } if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v; if (k === 'st') stPanel(v); if (k === 'orb') orbReview(v); if (k === 'rec') recPanel(v); if (k === 'p1') p1Panel(v); /* LANE:budget */
     update();
     if (k === 'scenario') document.querySelector(`[data-act="scenario:${reviewScenario}"]`)?.focus();
@@ -6006,7 +6009,7 @@ function renderNotes() {
     <h2>Shown · visual structure</h2>
     <p><b>Lead sheet.</b> The default arrangement uses a solid grouped-background lead surface with nominal 38 pt bottom corners, followed by plain sections with inset hairlines. This CSS surface does not establish native rendering of the summary card.</p>
     <p><b>Title row.</b> The CSS template places the large title, space menu, and period control together. Scroll classes switch to an inline title; native navigation behavior is unrun.</p>
-    <p><b>Settings.</b> The avatar opens one sheet: the spaces with New space and Join, Hide amounts and the lock, the sync status, then rows grouped by the DESIGN.md §12 scopes (this space; you in this space; you on all spaces) and Help. Each row pushes a level with Back. The Flows panel starts first-launch setup, locks the app, and selects the setup save result and the sync state. Nothing is saved and no service is called.</p>
+    <p><b>Settings.</b> The avatar opens one sheet: the active space (with New space and Join only in the Persisted spaces review scenario, DESIGN.md §3), Hide amounts and the lock, the sync status, then rows grouped by the DESIGN.md §12 scopes (this space; you in this space; you on all spaces) and Help. Each row pushes a level with Back. The Flows panel starts first-launch setup, locks the app, and selects the setup save result and the sync state. Nothing is saved and no service is called.</p>
     <p><b>Tracks and strips.</b> Quantities use a neutral ink fill on a neutral rounded track: the Transactions day bar, the Subscriptions and Capital share tracks, and the Capital balance bar. Category and content colors stay on the category strip, the category rows, and the envelope bar. Hidden mode keeps the tracks and hides the fills, the labels, and the percent text. A fill never carries meaning alone: the amount, the share, or the key beside it says the same in words.</p>
     <p><b>Flow diagram.</b> Flow draws a 14 pt Income capsule in the positive color on the left and, on the right, 14 pt capsules for the four largest categories in their category colors, Other in the neutral gray, and Difference in the ink, with heights proportional to the amounts (8 pt at least) and 4 pt gaps. Flat bands in the neutral track color join the pooled Income node to every right node: no gradient, no fade, and no band from an income source to a category. Each label is a 44 pt button in the system font with the name and the amount; a thin leader joins a label to its node. The header states the Income and Expense totals. The group reads as one summary sentence and the nodes follow in order (each category, Other, Difference). Show as list opens the exact list. Hidden mode keeps neutral tracks and hides the bands and the amounts.</p>
     <p><b>Calendar tiles.</b> One square tile draws a day in the Planning week strip, in the month grid sheet, and in the Overview runway: a neutral tile, the item color mixed in at 26 %, one round disc with the category glyph, +N for a busy day, the day number small in the corner, and today as a tint pill. A selected day has a 2 pt keyline. A day before today with no item is a dimmed inactive tile. The strip shows the selected week (the week-start setting still applies) and the month grid marks the same row, so Expand opens the grid from the strip. The tint is a second cue next to the disc and the label, and each tile has a spoken date and count.</p>
@@ -7253,6 +7256,16 @@ const ST = {
   diagnostics: false,
   setup: null, setupFails: false, personalSetup: null, demo: false, creating: false, invite: null, join: null, transfer: null, exp: null,
 };
+/* DESIGN.md §3 (2026-10-08): while spaces do not persist, the app has the active space only, with no switching, New space, or Join. The review panel opens the persisted-space flows of the later change (address key spaces=persisted); other spaces wait here, nothing is deleted. */
+const ST_LATER = ST.spaces.splice(1);
+const stPersist = () => S.spaces === 'persisted';
+function stSetSpaces(mode) {
+  if (mode === S.spaces) return;
+  S.spaces = mode;
+  if (mode === 'persisted') { ST.spaces.push(...ST_LATER.splice(0)); return; }
+  if (ST.space !== 'personal') { resetTransient(); ST.space = 'personal'; UI.page = null; }
+  ST_LATER.push(...ST.spaces.filter((x) => x.id !== 'personal')); ST.spaces = ST.spaces.filter((x) => x.id === 'personal');
+}
 const ST_ROLES = ['Administrator', 'Editor', 'Viewer'];
 const ST_RIGHTS = { Owner: 'Full control, including members and deletion of the space.', Administrator: 'Can add, edit, and delete any record. Can invite and export.', Editor: 'Can add records and edit any record. Cannot invite or export.', Viewer: 'Can read records. Cannot change them.' };
 const stSpace = (id = ST.space) => ST.spaces.find((x) => x.id === id);
@@ -7315,7 +7328,7 @@ const stCount = (...a) => esc(countText(...a).replace(' ', '\u00a0')); /* a row 
 function stRoot() {
   const sp = stSpace(), name = esc(stName(sp));
   const spaces = stGroup('', [...ST.spaces.map((x) => stCell(esc(stName(x)), { raw: true, lead: stAv(x, x.id === ST.space ? ' lg cur' : ' lg'), sub: esc(stSpaceLine(x)), check: x.id === ST.space, action: 'st-switch:' + x.id })),
-], { role: 'radiogroup', roam: true, label: tr('Spaces') }) + stGroup('', [stCell('New space', { icon: 'plus', action: 'st-new' }), stCell('Join with an invitation', { icon: 'link', action: 'st-join' })], { label: tr('Space actions') });
+], { role: 'radiogroup', roam: true, label: tr('Spaces') }) + (stPersist() ? stGroup('', [stCell('New space', { icon: 'plus', action: 'st-new' }), stCell('Join with an invitation', { icon: 'link', action: 'st-join' })], { label: tr('Space actions') }) : '');
   const quick = `<div class="st-quick"><button type="button" role="switch" aria-checked="${hiddenAmounts}" data-action="st-hide">${sf(hiddenAmounts ? 'eye.slash' : 'eye')}<span>${esc(tr('Hide amounts'))}</span><small aria-hidden="true">${esc(stOnOff(hiddenAmounts))}</small></button>`
     + `<button type="button" data-action="${ST.lock.on ? 'st-lock-now' : 'st-page:privacy'}">${sf(ST.lock.on ? 'lock.fill' : 'lock.open')}<span>${esc(tr(ST.lock.on ? 'Lock now' : 'Set up app lock'))}</span><small>${esc(tr(ST.lock.on ? 'Face ID' : 'Off'))}</small></button></div>`;
   const thisSpace = stGroup(msg('stScopeSpace', { space: name }), [
@@ -7542,7 +7555,7 @@ function stAiConsent(route) {
 }
 function stMembersPage() {
   const sp = stSpace(), rw = !isReadOnly(), owner = rw && stRole(sp) === 'Owner', inviter = rw && ['Owner', 'Administrator'].includes(stRole(sp)); /* ST_RIGHTS: an Administrator can invite; only the Owner changes roles */
-  if (!sp.shared) return stGroup('', [stCell('You', { lead: stMark({ id: 'you' }), sub: esc(tr('Owner')) })], { foot: esc(msg('stPrivateFoot', { space: stName(sp) })) }) + stGroup('', [stCell('New shared space', { icon: 'person.badge.plus', cls: 'action', action: 'st-new' })]);
+  if (!sp.shared) return stGroup('', [stCell('You', { lead: stMark({ id: 'you' }), sub: esc(tr('Owner')) })], { foot: esc(msg('stPrivateFoot', { space: stName(sp) })) }) + (stPersist() ? stGroup('', [stCell('New shared space', { icon: 'person.badge.plus', cls: 'action', action: 'st-new' })]) : '');
   const members = sp.members.map((m) => stCell(m.id === 'you' ? tr('You') : esc(m.name), { raw: true, lead: stMark(m), sub: esc(`${tr(m.role)} · ${tr(ST_RIGHTS[m.role])}`), action: owner && m.id !== 'you' ? 'st-role:' + m.id : undefined }));
   const invites = sp.invites.map((x) => stCell('Invitation link', { icon: 'link', sub: esc(msg('stInviteLine', { role: tr(x.role), date: stDate(x.expires), n: x.n })), action: inviter ? 'st-revoke:' + x.id : undefined, chev: false, aria: inviter ? msg('stRevokeLabel', { role: tr(x.role), date: stDate(x.expires), n: x.n }) : undefined }));
   return stGroup(esc(tr('Members')), members) + stGroup(esc(tr('Invitations')), [...invites, inviter && stCell('Invite someone', { icon: 'person.badge.plus', cls: 'action', action: 'st-invite' })], { foot: esc(tr('Members see only this space. Their personal spaces stay private.')) })
@@ -8075,7 +8088,7 @@ Object.assign(ACTION_HANDLERS, {
   'st-invite-role': (r, _el, action) => { if (ST_ROLES.includes(r)) ST.invite.role = r; stRefresh(action); },
   'st-invite-create': () => { const sp = stSpace(), inv = ST.invite; if (inv.created) return; const n = ST.nextInvite++; inv.made = { id: 'inv-' + n, n, role: inv.role, expires: '2026-10-01' }; inv.link = `veyrandi://join/${sp.id}-${n}`; inv.created = true; sp.invites.push(inv.made); stRefresh('st-copy-link'); },
   'st-copy-link': () => { try { navigator.clipboard?.writeText(ST.invite.link)?.catch?.(() => {}); } catch (_e) { /* the preview shows the result either way */ } ST.invite.copied = true; const live = document.getElementById('st-copied'); if (live) live.textContent = tr('Copied'); },
-  'st-new': (_a, el) => { ST.creating = { name: '', shared: true, error: '', done: false }; stOpenSheet(() => tr('New space'), stNewSpacePage, el, 'st-new', { left: { label: 'Cancel', action: UI.sheet ? 'sheet-back' : 'close' }, right: { label: 'Create', action: 'st-new-create', primary: true } }); },
+  'st-new': (_a, el) => { if (!stPersist()) return false; ST.creating = { name: '', shared: true, error: '', done: false }; stOpenSheet(() => tr('New space'), stNewSpacePage, el, 'st-new', { left: { label: 'Cancel', action: UI.sheet ? 'sheet-back' : 'close' }, right: { label: 'Create', action: 'st-new-create', primary: true } }); },
   'st-new-kind': (k, _el, action) => { ST.creating.name = document.getElementById('st-space-name')?.value ?? ST.creating.name; ST.creating.shared = k === 'shared'; stRefresh(action); },
   'st-new-create': () => {
     const d = ST.creating; if (!d || d.done) return; /* Create turns off at the first tap */
@@ -8085,7 +8098,7 @@ Object.assign(ACTION_HANDLERS, {
     if (error) { d.error = error; d.errorName = name; stRefresh('st-new-create'); document.getElementById('st-space-name')?.focus(); return; }
     d.done = true; stCreateSpace(name, d.shared);
   },
-  'st-join': (_a, el) => { ST.join = { link: '', state: 'input' }; stOpenSheet(() => tr('Join with an invitation'), stJoinPage, el, 'st-join'); },
+  'st-join': (_a, el) => { if (!stPersist()) return false; ST.join = { link: '', state: 'input' }; stOpenSheet(() => tr('Join with an invitation'), stJoinPage, el, 'st-join'); },
   'st-join-preview': () => { const link = document.getElementById('st-join-link')?.value || '', j = ST.join; j.link = link; j.state = stJoinCheck(link); j.tail = (ST_JOIN_LINK.exec(link.trim())?.[1] || '').slice(-6); stRefresh(j.state === 'preview' ? 'st-join-accept' : 'st-join-preview'); if (j.state !== 'preview') document.getElementById('st-join-link')?.focus(); },
   'st-join-accept': () => { if (ST.join?.state !== 'preview') return; if (!ST.spaces.some((x) => x.id === 'studio')) ST.spaces.push({ id: 'studio', name: 'Studio', shared: true, members: [{ id: 'lev', name: 'Lev', role: 'Owner' }, { id: 'you', role: 'Viewer' }], invites: [], ...stData() }); ACTION_HANDLERS['st-switch']('studio'); },
   'st-delete-ask': () => {
@@ -8111,9 +8124,9 @@ Object.assign(ACTION_HANDLERS, {
   },
 });
 /* The space subtitle opens the quick switcher; the menu aligns with the leading edge of its control. */
-MENUS.space = () => [ST.spaces.map((x) => ({ label: stName(x), raw: true, icon: x.id === ST.space ? 'checkmark' : x.shared ? 'person.2' : 'person.crop.circle', checked: x.id === ST.space, action: 'st-switch:' + x.id })), [mi('New space', 'plus', 'st-new'), mi('Join with an invitation', 'link', 'st-join')], [mi('Settings', 'gearshape', 'st-open')]];
+MENUS.space = () => [ST.spaces.map((x) => ({ label: stName(x), raw: true, icon: x.id === ST.space ? 'checkmark' : x.shared ? 'person.2' : 'person.crop.circle', checked: x.id === ST.space, action: 'st-switch:' + x.id })), ...(stPersist() ? [[mi('New space', 'plus', 'st-new'), mi('Join with an invitation', 'link', 'st-join')]] : []), [mi('Settings', 'gearshape', 'st-open')]];
 /* Review panel: flows that start outside the normal root screens. */
-const stPanelMarkup = (b) => `<h2>Flows</h2><div class="opt">${b(!!ST.setup, 'First-launch setup', 'st:setup')}${b(ST.lock.locked, 'Lock the app', 'st:lock')}${b(false, 'Leave the app', 'st:leave')}${ST.lock.on && ST.lock.after !== 'immediately' ? b(false, 'Return ' + ST_AFTER[ST.lock.after].toLowerCase(), 'st:return') : ''}${b(false, "What's new after update", 'st:whatsnew')}</div><p class="credits">Leave the app locks it at once when the lock is on and set to Immediately. With a timed setting, Leave keeps the app open and Return shows the lock as if the delay passed. No timers run in this preview.</p><p class="credits">${stWhatsNewSkip() ? 'What\'s new is skipped: ' + stWhatsNewSkip() + '.' : 'What\'s new opens the update sheet with a version title and Done. It is skipped during setup, the lock, and an entry draft.'}</p>
+const stPanelMarkup = (b) => `<h2>Spaces</h2><div class="opt">${b(!stPersist(), 'One space (current rule)', 'spaces:one')}${b(stPersist(), 'Persisted spaces (later change)', 'spaces:persisted', 'prop')}</div><p class="credits">DESIGN.md §3: while spaces do not persist, the space menu lists the active space and Settings, with no switching, New space, or Join. The persisted scenario shows the Home space and the create, join, switch, member, and invitation flows of the later change.</p><h2>Flows</h2><div class="opt">${b(!!ST.setup, 'First-launch setup', 'st:setup')}${b(ST.lock.locked, 'Lock the app', 'st:lock')}${b(false, 'Leave the app', 'st:leave')}${ST.lock.on && ST.lock.after !== 'immediately' ? b(false, 'Return ' + ST_AFTER[ST.lock.after].toLowerCase(), 'st:return') : ''}${b(false, "What's new after update", 'st:whatsnew')}</div><p class="credits">Leave the app locks it at once when the lock is on and set to Immediately. With a timed setting, Leave keeps the app open and Return shows the lock as if the delay passed. No timers run in this preview.</p><p class="credits">${stWhatsNewSkip() ? 'What\'s new is skipped: ' + stWhatsNewSkip() + '.' : 'What\'s new opens the update sheet with a version title and Done. It is skipped during setup, the lock, and an entry draft.'}</p>
   <h2>Authentication</h2><div class="opt">${b(!ST.lock.authFails, 'Face ID works', 'st:auth-ok')}${b(ST.lock.authFails, 'Authentication fails', 'st:auth-fail')}</div><p class="credits">When it fails, Unlock with Face ID shows an error and the cover stays. The passcode still unlocks: ${ST_PASSCODE}.</p><p class="credits">Join links: ${ST_JOIN_SAMPLES} (preview, then each refusal). Any other veyrandi://join/ link finds no invitation.</p>
   <h2>Setup save</h2><div class="opt">${b(!ST.setupFails, 'Succeeds', 'st:save-ok')}${b(ST.setupFails, 'Fails', 'st:save-fail')}</div><div class="opt">${b(!ST.demo, 'Created account', 'st:demo-off')}${b(ST.demo, 'Show demo records', 'st:demo-on')}</div><p class="credits">After a successful save, Personal shows the created account with its opening balance on the empty root screens and on Capital. Show demo records switches to the fixed demo ledger. Setup starts only here in the review panel.</p>
   <h2>Sync state</h2><div class="opt">${b(ST.sync === 'synced', 'Synced', 'st:sync-synced')}${b(ST.sync === 'offline', 'Offline queue', 'st:sync-offline')}${b(ST.sync === 'conflict', 'Conflict', 'st:sync-conflict')}</div>
@@ -8425,7 +8438,7 @@ Object.assign(RU_COPY, { /* restore, recovery kit, sync, and device flows */
 });
 /* the Long names fixture also gives the shared space a 60-character name (the typed field stops at 40; a synced name can be longer), so the switcher, the space menu, and Settings show it; opening that space shows the toolbar and subtitle with it. The fixture stays in Personal because other spaces have no records to review. */
 function stLongSpace(on) {
-  const home = ST.spaces.find((x) => x.id === 'home');
+  const home = [...ST.spaces, ...ST_LATER].find((x) => x.id === 'home');
   if (home && on) home.name = ST_LONG_NAME; else if (home && home.name === ST_LONG_NAME) home.name = 'Home';
 }
 const ST_LONG_NAME = "The Pochaev family's household budget, travel and gifts 2026";

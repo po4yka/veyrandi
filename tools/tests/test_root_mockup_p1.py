@@ -465,6 +465,7 @@ console.log(JSON.stringify({items, stale, empty, capsule: !!q('[data-action="bud
 
     def test_a_shared_space_keeps_its_own_budget_and_never_shows_personal_values(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-switch:home'); gotoPlanning();
 const before = screenText();
 click('more'); const items = qa('[role="menuitem"]').map((x) => x.textContent);
@@ -494,6 +495,7 @@ console.log(JSON.stringify({before, items, title, space, block, blockEdit, perso
 
     def test_a_shared_space_budget_counts_only_its_own_records(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-switch:home');
 run("REC.ledger.push({id: 'h-1', space: 'home', demo: false, date: '2026-09-10', category: 'groceries', title: 'Market', account: 'Cash', amount: '-35.50', kind: 'expense'}); REC.ledger.push({id: 'h-2', space: 'home', demo: false, date: '2026-09-11', category: 'groceries', title: 'Refund', account: 'Cash', amount: '5.00', kind: 'refund'}); REC.ledger.push({id: 'h-3', space: 'home', demo: false, date: '2026-09-12', category: 'eating', title: 'Lunch', account: 'Cash', amount: '-20.00', kind: 'expense'});");
 gotoPlanning(); click('more'); click('bud-open');
@@ -561,6 +563,7 @@ console.log(JSON.stringify({asked: !!q('[role="alertdialog"]'), closed: !q('[rol
 
     def test_a_scenario_change_and_a_space_switch_reset_the_stores_and_drafts(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 openEditor(); click('bud-remove'); click('bud-remove-go');
 const removed = run('BUD.by.personal');
 run("selectReviewScenario('empty')"); run("selectReviewScenario('normal')");
@@ -590,6 +593,7 @@ console.log(JSON.stringify({rows, none, fix, credits: qa('#panel .credits').map(
     # ----- Russian -----
     def test_every_new_surface_is_in_russian(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 const texts = {};
 gotoPlanning(); click('more'); texts.menu = q('.menu').textContent; click('bud-open');
 texts.editor = dialog(); texts.warns = q('#bud-warns').textContent;
@@ -617,6 +621,7 @@ console.log(JSON.stringify(texts));
 
     def test_the_russian_budget_block_of_a_shared_space(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-switch:home'); gotoPlanning(); click('more'); click('bud-open'); click('bud-add'); click('bud-pick:groceries'); type('bud-limit', '20'); click('bud-env-done'); click('bud-save');
 console.log(JSON.stringify({block: screenText()}));
 """, lang='ru')
@@ -652,6 +657,7 @@ console.log(JSON.stringify({normal, empty, hidden}));
 
     def test_space_blocks_menu_items_and_chooser_groups_are_registered_in_place(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 run("P1_SPACE_BLOCKS.push(() => '<p id=\\"reg-s\\">S</p>'); P1_SPACE_HAS.push(() => true); P1_MENU_ITEMS.planning.push(() => mi('Registered item', 'pencil', 'reg-item')); P1_CHOOSER.push(() => '<p id=\\"reg-ch\\">C</p>')");
 click('st-open'); click('st-switch:home'); gotoPlanning();
 const space = !!q('#reg-s');
@@ -668,6 +674,7 @@ console.log(JSON.stringify({space, menu, menuPersonal, chooser, other}));
 
     def test_dirty_resets_apply_and_transient_registries_are_called(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 run("globalThis.__log = []; P1_RESET.push(() => globalThis.__log.push('reset')); P1_RESET_TRANSIENT.push(() => globalThis.__log.push('transient')); P1_APPLY.push(() => globalThis.__log.push('apply'))");
 run('rederive()'); const apply = run('globalThis.__log.slice()');
 run("selectReviewScenario('normal')"); const reset = run('globalThis.__log.includes("reset")');
@@ -1044,6 +1051,7 @@ console.log(JSON.stringify({a, text, state: run('JSON.stringify(OCC.state)'), se
 
     def test_another_space_has_its_own_plans_and_never_shows_the_personal_seeds(self):
         data = occ("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-switch:home'); planning();
 const before = screenText();
 run("REC.planned.push({id: 'pl-9', space: 'home', demo: false, kind: 'expense', name: 'Roof', est: 'Fixed', cur: 'EUR', curMinor: 30000, eur: 30000, cat: 'housing', account: 'Cash', toAccount: '', toCur: '', date: '2026-09-30', repeat: {type: 'monthly', n: 0, unit: 'days', on: 0}, policy: 'ask', note: '', source: 'form'}); rederive()"); planning();
@@ -1104,6 +1112,7 @@ console.log(JSON.stringify({skipped, state: run('JSON.stringify(OCC.state)'), gy
 
     def test_a_space_switch_closes_the_levels_and_clears_the_open_forms(self):
         data = occ("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 planning(); open('seed-gym', '2026-10-05'); click('occ-postpone:seed-gym:2026-10-05'); const open1 = {cur: run('!!OCC.cur'), form: run('!!OCC.form')};
 click('st-open'); click('st-switch:home');
 console.log(JSON.stringify({open1, cur: run('OCC.cur'), form: run('OCC.form'), dialog: !!q('[role="dialog"]')}));
@@ -2464,6 +2473,7 @@ console.log(JSON.stringify({menu, page: pg, plan, planMenu, noForm, noPause, noC
 
     def test_another_space_keeps_its_own_store_with_no_seeds_and_its_own_block(self):
         data = sb("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 run("stSpace('home').accounts.push({id: 'a1', name: 'Joint', type: 'bank', balance: 100}); stSpace('home').defaultAccount = 'Joint'");
 click('st-open'); click('st-switch:home'); planning();
 const empty = screenText(); const emptyAdd = !!q('[data-action="sub-add"]');
@@ -2700,6 +2710,7 @@ console.log(JSON.stringify({cancel, cancelling, kept, asked, ended, archived, re
 
     def test_a_space_without_an_account_asks_for_one_and_keeps_save_grey(self):
         data = sb("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-switch:home'); planning(); click('more'); click('sub-add'); click('sub-custom');
 fillSub({'sub-name': 'Team chat', 'sub-amount': '8', 'sub-next': '2026-10-03'});
 const text = dialog(), why = q('#rec-why').textContent, off = q('#sub-save').getAttribute('aria-disabled'), add = !!q('[data-action="add-account"]');
@@ -3005,6 +3016,7 @@ console.log(JSON.stringify({pageMenu, pg, detail, more}));
 
     def test_another_space_has_its_own_plans_and_never_shows_the_personal_ones(self):
         data = pl("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-switch:home'); planning();
 const block = q('section.sec[aria-label="Plans"]')?.textContent || '';
 click('more'); click('pln-new'); fillPln({'pln-name': 'Sofa', 'pln-price': '400'}); click('pln-save');
@@ -3679,6 +3691,7 @@ console.log(JSON.stringify({sheet, stored, dup}));
 
     def test_templates_are_kept_per_space(self):
         data = pl("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 openNew(); fillPln({'pln-name': 'Kettle', 'pln-price': '30'}); click('pln-tpl'); click('pln-form-cancel'); click('p1-discard');
 click('st-open'); click('st-switch:home'); planning(); go('pln-open'); click('pln-menu'); click('pln-templates'); const home = dialog(); click('close');
 console.log(JSON.stringify({home, keys: Object.keys(JSON.parse(run('JSON.stringify(PS.templates)')))}));
@@ -3843,6 +3856,7 @@ console.log(JSON.stringify({status: planById('ps-4').status, from: planById('ps-
 
     def test_a_space_switch_drops_the_open_form(self):
         data = pl("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 openNew(); type('pln-name', 'Half typed'); click('st-open'); click('st-switch:home');
 console.log(JSON.stringify({draft: run('PS.draft'), dialog: !!q('[role="dialog"]')}));
 """)
@@ -4281,6 +4295,7 @@ console.log(JSON.stringify({sheet: !!q('[role="dialog"]'), draft: run('PEV.draft
 
     def test_a_space_switch_drops_the_open_form_and_a_plan_saved_in_another_space_stays_there(self):
         data = pe("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 evNew(); type('pev-name', 'Half'); click('st-open'); click('st-switch:home');
 const dropped = {draft: run('PEV.draft'), dialog: !!q('[role="dialog"]')};
 planning(); click('more'); click('pev-new'); type('pev-name', 'Shared trip'); type('pev-est', '60'); click('pev-save');
@@ -4792,6 +4807,7 @@ click('pev-fund:ps-1'); console.log(JSON.stringify({capsule, text: dialog(), fie
 
     def test_another_space_has_its_own_pool_no_goals_and_never_sees_the_personal_plans(self):
         data = pe("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-switch:home'); planning(); click('more'); click('pev-new'); type('pev-name', 'Roof'); type('pev-est', '500'); click('pev-save');
 const id = run('UI.page').slice(5); click('pev-fund:' + id);
 console.log(JSON.stringify({text: dialog(), goal: !!page.document.getElementById('pev-fund-emergency'), pool: !!page.document.getElementById('pev-fund-pool'), names: JSON.parse(run("JSON.stringify(plnList().map((p) => p.name))"))}));
@@ -4804,6 +4820,7 @@ console.log(JSON.stringify({text: dialog(), goal: !!page.document.getElementById
 
     def test_the_f_204_example_in_the_ui_eligible_500_assigned_300_a_new_reservation_of_250_leaves_a_shortage_of_50(self):
         data = pe("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-switch:home'); run("stSpace('home').accounts.push({id: 'a1', name: 'Joint', type: 'bank', cur: 'EUR', balance: 500, openDate: '2026-01-01'}); rederive()");
 const mkHome = (name, est) => { planning(); click('more'); click('pev-new'); type('pev-name', name); type('pev-est', est); click('pev-save'); return run('UI.page').slice(5); };
 const roof = mkHome('Roof', '800'); click('pev-fund:' + roof); const avail1 = q('#pev-av-pool').textContent; type('pev-fund-pool', '300'); click('pev-fund-save');
@@ -5106,6 +5123,7 @@ console.log(JSON.stringify({out, notes, tags, files, spaces: run('ST.spaces.leng
 
     def test_the_not_sent_group_counts_come_from_the_scope(self):
         data = browser(AI_PRE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 aiGo('openai'); aiAsk(SPEND);
 const cells = qa('[role="dialog"] .cell').map((x) => x.textContent);
 console.log(JSON.stringify({cells, pure: JSON.parse(run("JSON.stringify(aitExcluded(aitScope()))"))}));
@@ -5834,6 +5852,7 @@ console.log(JSON.stringify({r: res(), text: cardText(), pill: qa('[data-action="
     # ----- the scope sheet -----
     def test_the_capsule_text_follows_the_scope_and_the_sheet_has_every_group(self):
         data = browser(EV_PRE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 aiGo('device');
 const first = q('.aiscope').textContent;
 openScope();
@@ -5920,6 +5939,7 @@ console.log(JSON.stringify({closed: !q('[role="dialog"]'), ask: ask(), focus: fo
 
     def test_at_least_one_space_stays_selected(self):
         data = browser(EV_PRE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 aiGo('device'); openScope(); click('aie-space:personal');
 const alert = q('[role="dialog"] [role="alert"]')?.textContent || '';
 const still = q('[data-action="aie-space:personal"]').getAttribute('aria-checked');
@@ -5938,6 +5958,7 @@ console.log(JSON.stringify({alert, still, keepFocus, cleared, personalOff, space
 
     def test_another_space_adds_its_records_and_the_review_names_it(self):
         data = browser(EV_PRE + HOME_RECORD.join(['run("', '");']) + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 aiGo('openai'); approve();
 openScope(); const counts = qa('[role="dialog"] [data-action^="aie-space:"]').map((x) => x.textContent);
 click('aie-space:home'); const preview = dialog(); scopeDone();
@@ -5960,6 +5981,7 @@ console.log(JSON.stringify({counts, preview, capsule, review, t: claim('total'),
 
     def test_the_other_space_leaves_the_not_sent_list_when_it_is_selected(self):
         data = browser(EV_PRE + HOME_RECORD.join(['run("', '");']) + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 aiGo('openai');
 const before = JSON.parse(run('JSON.stringify(aitExcluded(aitScope()).map((x) => [x.id, x.count, x.reason]))'));
 setScope('aie-space:home');
@@ -6080,6 +6102,7 @@ console.log(JSON.stringify({keyAtStart, during, after: aiSt(), resKey: res().sco
     # ----- omitted data -----
     def test_omitted_data_rows_have_counts_and_reasons_and_follow_the_domains(self):
         data = browser(EV_PRE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 aiGo('openai');
 const read = () => JSON.parse(run('JSON.stringify(aitExcluded(aitScope()).map((x) => [x.id, x.label, x.count ?? null, x.reason]))'));
 const base = read();
@@ -6104,6 +6127,7 @@ console.log(JSON.stringify({base, on}));
 
     def test_the_review_not_sent_group_shows_counts_and_reasons(self):
         data = browser(EV_PRE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 aiGo('openai'); aiAsk(SPEND);
 console.log(JSON.stringify({cells: qa('[role="dialog"] .cell').map((x) => x.textContent)}));
 """)
@@ -6210,6 +6234,7 @@ console.log(JSON.stringify({t: claim('total').value, st: aiSt()}));
 
     def test_the_scope_sheet_lists_every_space_and_the_scope_resets_with_the_scenario(self):
         data = browser(EV_PRE + HOME_RECORD.join(['run("', '");']) + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 aiGo('device'); setScope('aie-period:year', 'aie-space:home', 'aie-cur:GEL', 'aie-domain:subs');
 const changed = JSON.parse(run('JSON.stringify(AIR.scope)'));
 run("selectReviewScenario('normal')");
@@ -6272,6 +6297,7 @@ console.log(JSON.stringify({acts: qa('.ait-refusal [data-action]').map((x) => x.
     # ----- russian -----
     def test_the_whole_surface_is_russian(self):
         data = browser(EV_PRE + HOME_RECORD.join(['run("', '");']) + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 const out = {};
 aiGo('openai'); approve(); out.capsule0 = q('.aiscope').textContent; aiAsk('Сколько я потратил?');
 out.answer = screenText(); click('aie-coverage'); out.coverage = q('.aie-covbody').textContent;
@@ -6840,6 +6866,7 @@ console.log(JSON.stringify({pl, cardsText, notes: J("REC.ledger.map((r) => [r.ti
 
     def test_a_file_with_an_account_column_can_create_accounts_in_a_space_that_has_none(self):
         data = browser(IMP_PRE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-new'); page.document.getElementById('st-space-name').value = 'Studio'; click('st-new-create');
 home(); run("ACTION_HANDLERS['rec-import-open']('', null)");
 const acts = qa('[role="dialog"] [data-action^="rec-imp-file:"]').map((x) => x.dataset.action), banner = dialog().includes('Add an account first');
@@ -6922,6 +6949,7 @@ console.log(JSON.stringify({ro, sheet: run('String(UI.sheet)')}));
 
     def test_import_into_another_space_creates_its_accounts_there_only(self):
         data = browser(IMP_PRE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 const personal0 = J("recAccounts(stSpace('personal')).map((a) => a.name)");
 click('st-open'); click('st-new'); page.document.getElementById('st-space-name').value = 'Studio'; click('st-new-create');
 mkAcct('Studio cash', '100'); const sp = run('ST.space');
@@ -7246,6 +7274,7 @@ console.log(JSON.stringify({open, closed, dflt, landClosed, landOpen, pressed: q
 
     def test_the_sidebar_in_a_read_only_space_hidden_mode_and_another_space(self):
         data = ibrowser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 prof('ipad11l', 'transactions');
 run("S.detail = 'ro'; render()");
 const ro = {links: links().length, settings: !!q('.ipd-sidebar [data-action="st-open"]'), add: !!q('[data-action="add"]'), toggle: !!q('[data-action="ipd-sidebar-toggle"]')};
@@ -7397,6 +7426,7 @@ console.log(JSON.stringify({page: run('UI.page'), detail: !!q('.ipd-detail'), pu
 
     def test_the_detail_pane_in_hidden_mode_read_only_and_another_space(self):
         data = ibrowser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 prof('ipad11l', 'transactions'); click('record:coffee'); click('more'); mclick('privacy');
 const hid = {text: q('.ipd-detail').textContent, list: q('#scroll').textContent, page: run('UI.page'), selected: qa('#scroll [aria-current="true"]').length};
 click('more'); mclick('privacy');
@@ -7761,6 +7791,7 @@ console.log(JSON.stringify({actions: qa('.toolbar [data-action]').map((x) => x.d
 
     def test_the_space_switch_closes_the_overlay_sidebar_and_keeps_the_view_preference(self):
         data = ibrowser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 prof('ipad11p'); click('ipd-sidebar-toggle'); const before = !!sb();
 run("ST.space = 'home'; resetTransient(); render()");
 const after = {sidebar: !!sb(), state: run('UI.ipdSb')};
@@ -7963,6 +7994,7 @@ console.log(JSON.stringify({sent: sentCount(), review: !!q('[role="dialog"]'), a
 
     def test_a_space_switch_gives_ask_ai_the_default_scope_of_the_new_space_and_no_personal_values(self):
         data = browser(AI_PRE + """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 aiGo('device'); aiAsk(SPEND);
 const personal = {scope: run('aieScope().spaces.join()'), text: screenText().includes('1,378.22')};
 run("resetTransient(); ST.space = 'home'; UI.page = 'ai'; UI.sheet = null; S.screen = 'analytics'; render()");
@@ -8006,6 +8038,7 @@ console.log(JSON.stringify({st: aiSt(), card: !!q('.ait-refusal')}));
 
     def test_an_evidence_row_of_another_space_is_not_a_control_and_names_its_space(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 const rec = (space) => ({id: 'x1', category: 'groceries', title: 'Market', date: '2026-09-02', amountMinor: -1000, cur: 'EUR', space});
 console.log(JSON.stringify({own: run('aieRecordRow(' + JSON.stringify(rec('personal')) + ')'), other: run('aieRecordRow(' + JSON.stringify(rec('home')) + ')')}));
 """)

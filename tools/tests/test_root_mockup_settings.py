@@ -28,6 +28,7 @@ def browser(script, lang='en'):
 class RootMockupSettingsTests(unittest.TestCase):
     def test_every_root_has_the_avatar_and_settings_groups_rows_by_scope(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 const roots = {};
 for (const name of ['overview','transactions','planning','capital','analytics']) { page.run(`S.screen = '${name}'; render()`); roots[name] = !!q('.toolbar [data-action="st-open"]'); }
 click('st-open');
@@ -45,6 +46,7 @@ console.log(JSON.stringify({roots, headers, radios, focus: page.document.activeE
 
     def test_space_switch_replaces_the_scope_and_resets_scroll(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 page.run("UI.scroll['overview'] = 400; render()");
 click('space');
 const menu = q('.menu').textContent;
@@ -223,6 +225,7 @@ console.log(JSON.stringify({text: dialog(), key: page.run('UI.sheet.key')}));
 
     def test_new_space_keeps_the_typed_name_and_russian_settings_have_no_english_copy(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('space'); click('st-new');
 page.document.getElementById('st-space-name').value = '  ';
 click('st-new-create');
@@ -244,6 +247,7 @@ console.log(JSON.stringify({error, created, root: dialog()}));
 
     def test_new_space_rejects_duplicate_and_long_names_and_keeps_typed_fields(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 const create = (name) => { page.document.getElementById('st-space-name').value = name; click('st-new-create'); return q('[role="dialog"] [role="alert"]')?.textContent || ''; };
 click('space'); click('st-new');
 const maxlength = page.document.getElementById('st-space-name').getAttribute('maxlength');
@@ -280,6 +284,7 @@ console.log(JSON.stringify({parent: page.run('UI.sheet.parent || null')}));
 
     def test_empty_space_has_one_prominent_action_and_a_useful_more_menu(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 page.run("ST.space = 'home'; S.screen = 'overview'; render()");
 const out = {};
 out.home = {prominent: page.document.querySelectorAll('.capsule.prominent, .act.prominent').length, acts: [...page.document.querySelectorAll('.st-empty .act')].map((a) => a.textContent), tb: q('.toolbar .tb.add').dataset.action};
@@ -302,6 +307,7 @@ console.log(JSON.stringify(out));
 
     def test_space_switch_clears_the_transient_state_of_the_old_space(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 page.run("S.screen = 'transactions'; UI.period = {transactions: -1}; UI.query = 'Supermarket'; UI.filters = {category: 'Food'}; UI.searchDraft = 'Super'; UI.scroll = {transactions: 300}; render()");
 click('space'); click('st-switch:home');
 console.log(JSON.stringify({state: page.run("JSON.stringify([UI.period, UI.query, UI.filters, UI.searchDraft, UI.scroll])"), text: page.document.querySelector('#scroll').textContent}));
@@ -332,6 +338,7 @@ console.log(JSON.stringify({discard, done: dialog(), close: !!q('[role="dialog"]
 
     def test_setup_is_a_personal_flow_even_after_a_space_switch(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('space'); click('st-switch:home');
 page.run("stPanel('setup'); render()");
 const started = page.run('ST.space');
@@ -412,6 +419,7 @@ console.log(JSON.stringify({open: dialog(), done: q('[data-action="close"]').tex
 
     def test_another_space_shows_no_personal_values_and_revoke_asks_first(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 page.run("TRASHED.add('market'); ST.space = 'home'; S.screen = 'transactions'; render()");
 const toolbar = q('.toolbar .tb.group [data-action]').dataset.action;
 click('more'); const menu = q('.menu').textContent; click('menu-close');
@@ -432,6 +440,7 @@ console.log(JSON.stringify({toolbar, menu, trash, ask, invites: page.run("stSpac
 
     def test_invitations_get_unique_ids_distinct_rows_and_a_copyable_link(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 page.run("ST.space = 'home'; render()");
 const create = (role) => { click('st-open'); click('st-page:members'); click('st-invite'); click('st-invite-role:' + role); click('st-invite-create'); };
 create('Viewer');
@@ -460,6 +469,7 @@ console.log(JSON.stringify({created, copied, ids, rows, ask, left: page.run("stS
 
     def test_join_validates_the_link_and_keeps_the_field_in_every_state(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-join');
 const link = (v) => { page.document.getElementById('st-join-link').value = v; click('st-join-preview'); };
 const state = () => ({alert: q('[role="dialog"] [role="alert"]')?.textContent || '', field: !!q('#st-join-link'), button: !!q('[data-action="st-join-preview"]'), focus: page.document.activeElement?.id, text: dialog()});
@@ -528,6 +538,7 @@ console.log(JSON.stringify(out));
 
     def test_lock_panel_focuses_the_unlock_button_and_new_space_names_an_error_only_when_shown(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 page.run("stPanel('lock'); render()");
 const lock = page.document.activeElement.dataset.action + ' ' + page.document.activeElement.getAttribute('class');
 page.run("ST.lock.locked = false; render()");
@@ -544,6 +555,7 @@ console.log(JSON.stringify({lock, before, after}));
 
     def test_alertdialog_traps_focus_escapes_and_returns_focus_to_its_opener(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 const out = {};
 const key = (el, k, shift = false) => el.dispatchEvent({type: 'keydown', key: k, shiftKey: shift, bubbles: true, preventDefault() {}});
 page.run("ST.space = 'home'; render()");
@@ -570,6 +582,7 @@ console.log(JSON.stringify(out));
 
     def test_role_gates_the_write_controls_in_settings_and_on_the_roots(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 const out = {};
 const pages = (names) => { const r = {}; for (const n of names) { page.run(`UI.sheet = null; render()`); click('st-open'); click(`st-page:${n}`); r[n] = dialog(); click('close'); } return r; };
 const probe = (tag) => {
@@ -626,6 +639,7 @@ console.log(JSON.stringify({trashed: page.run("TRASHED.has('market')")}));
 
     def test_another_space_shows_no_personal_account_tag_or_queued_record(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-switch:home');
 const out = {};
 click('add'); click('entry:Expense');
@@ -709,6 +723,7 @@ console.log(JSON.stringify({tag, hiddenRows: !!q('[data-action^="open-record:"]'
 
     def test_delete_space_asks_with_counts_then_removes_it_and_reports(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-switch:home'); click('st-open'); click('st-page:data');
 click('st-delete-ask');
 const ask = q('[role="alertdialog"]').textContent;
@@ -729,6 +744,7 @@ console.log(JSON.stringify({ask, kept, status, space: page.run('ST.space'), has:
 
     def test_personal_and_private_spaces_have_the_right_delete_wording(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-page:data');
 const personal = dialog();
 click('close'); click('st-open'); click('st-new'); click('st-new-kind:private');
@@ -744,6 +760,7 @@ console.log(JSON.stringify({personal, ask: q('[role="alertdialog"]').textContent
 
     def test_non_owner_leave_asks_then_removes_the_space(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-join'); page.document.getElementById('st-join-link').value = 'veyrandi://join/studio'; click('st-join-preview'); click('st-join-accept');
 click('st-open'); click('st-page:members'); click('st-leave');
 const ask = q('[role="alertdialog"]').textContent;
@@ -761,6 +778,7 @@ console.log(JSON.stringify({ask, kept, status: q('[role="status"]')?.textContent
 
     def test_owner_leave_needs_a_new_owner_or_offers_delete(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-switch:home'); click('st-open'); click('st-page:members'); click('st-leave');
 const radios = [...page.document.querySelectorAll('[role="dialog"] [role="radiogroup"] [role="radio"]')].map((x) => x.textContent);
 const before = !q('[data-action="st-leave-ask"]');
@@ -777,6 +795,7 @@ console.log(JSON.stringify({radios, before, ask, status: q('[role="status"]')?.t
 
     def test_owner_alone_in_a_shared_space_is_offered_delete(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-new'); page.document.getElementById('st-space-name').value = 'Trip'; click('st-new-create');
 click('st-open'); click('st-page:members'); click('st-leave');
 console.log(JSON.stringify({text: dialog(), radios: page.document.querySelectorAll('[role="dialog"] [role="radio"]').length, del: !!q('[data-action="st-delete-ask"]')}));
@@ -921,6 +940,7 @@ console.log(JSON.stringify(out));
 
     def test_ai_consent_states_the_route_can_change_and_shared_records(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-page:ai'); click('st-ai:openai'); const own = dialog();
 click('close'); click('st-open'); click('st-switch:home'); click('st-open'); click('st-page:ai'); click('st-ai:openai');
 console.log(JSON.stringify({own, shared: dialog()}));
@@ -931,6 +951,7 @@ console.log(JSON.stringify({own, shared: dialog()}));
 
     def test_destructive_copy_is_translated(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-switch:home'); click('st-open'); click('st-page:data'); click('st-delete-ask');
 console.log(JSON.stringify({ask: q('[role="alertdialog"]').textContent}));
 """, lang='ru')
@@ -939,6 +960,7 @@ console.log(JSON.stringify({ask: q('[role="alertdialog"]').textContent}));
 
     def test_viewer_copy_is_translated_and_names_the_role(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-join'); page.document.getElementById('st-join-link').value = 'veyrandi://join/studio'; click('st-join-preview'); click('st-join-accept');
 console.log(JSON.stringify({text: q('#scroll').textContent}));
 """, lang='ru')
@@ -1147,6 +1169,7 @@ console.log(JSON.stringify({toolbar, avatar: /class="tb glass avatar"/.test(tool
 
     def test_monogram_is_a_whole_grapheme_and_shared_initials_get_distinct_marks(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 const mark = (name) => { page.run(`ST.spaces.push({ id: 't', name: ${JSON.stringify(name)}, shared: false, members: [{ id: 'you', role: 'Owner' }], invites: [] })`); const html = page.run("stAv(ST.spaces[ST.spaces.length - 1])"); page.run('ST.spaces.pop()'); return html.replace(/<[^>]+>/g, ''); };
 const cp = (...c) => String.fromCodePoint(...c), flag = mark(cp(0x1F1EC, 0x1F1EA) + ' Georgia'), zwj = mark(cp(0x1F468, 0x200D, 0x1F469, 0x200D, 0x1F467) + ' Family');
 page.run("ST.spaces.push({ id: 'hol', name: 'Holiday', shared: false, members: [{ id: 'you', role: 'Owner' }], invites: [] })");
@@ -1168,6 +1191,7 @@ console.log(JSON.stringify({flag: [...flag].map((c) => c.codePointAt(0)), zwj: [
         self.assertRegex(css, r'\.menu button \.ml\{[^}]*-webkit-line-clamp:2')
         self.assertRegex(css, r'\.av\{[^}]*background:var\(--fill\);color:var\(--label\)')
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 page.run("selectReviewScenario('long'); ST.space = 'home'"); page.run('render()');
 const name = page.run('stName(stSpace())'), sub = q('.spacebtn').textContent;
 click('space');
@@ -1226,6 +1250,7 @@ console.log(JSON.stringify({before, down, focusDown, wrap, home, end}));
 
     def test_space_menu_exposes_the_current_space_and_the_switch_keeps_text_out_of_its_name(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('space');
 const items = [...q('.menu').querySelectorAll('[role="menuitemradio"]')].map((x) => [x.getAttribute('aria-checked'), x.dataset.action]);
 const plain = q('.menu').querySelectorAll('[role="menuitem"]').length;
@@ -1269,6 +1294,7 @@ console.log(JSON.stringify({missing: keys.filter((k) => !has(k)), titles: titles
 
     def test_one_term_one_row_name_and_whole_phrases_in_en_and_ru(self):
         script = """
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 const text = (sel) => q(sel)?.textContent || '';
 const out = {};
 click('st-open');
@@ -1364,6 +1390,7 @@ console.log(JSON.stringify(parts.map((x) => [x.replace(/<[^>]*>/g, ' ').trim().s
 
     def test_sync_state_shows_on_every_root_and_the_avatar_names_a_conflict(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 const roots = ['overview','transactions','planning','capital','analytics'], out = {};
 for (const state of ['synced','offline','conflict']) {
   page.run(`ST.sync = '${state}'`);
@@ -1395,6 +1422,7 @@ console.log(JSON.stringify({out, opened, locked, home, ru: q('#scroll .st-sync')
 
     def test_banner_titles_are_two_or_three_words_and_the_invitation_preview_is_a_card(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 const titles = () => [...page.document.querySelectorAll('[role="dialog"] .banner')].map((b) => b.querySelector('b')?.textContent || '');
 const out = {join: {}};
 click('st-open'); click('st-join');
@@ -1464,6 +1492,7 @@ console.log(JSON.stringify(out));
 
     def test_add_account_in_an_empty_space_shows_in_capital_and_becomes_the_default(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 const out = {}, type = (id, v) => { const i = page.document.getElementById(id); i.value = v; i.dispatchEvent({type: 'input'}); };
 click('st-open'); click('st-switch:home'); page.document.querySelector('[data-go="capital"]').click();
 out.empty = q('#scroll').textContent; out.tb = q('.toolbar .tb.add').dataset.action;
@@ -1505,6 +1534,7 @@ console.log(JSON.stringify(out));
 
     def test_add_account_is_reachable_from_the_entry_form_and_personal_capital_and_hidden_for_viewers(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 const out = {}, type = (id, v) => { const i = page.document.getElementById(id); i.value = v; i.dispatchEvent({type: 'input'}); };
 click('st-open'); click('st-switch:home'); click('add'); click('entry:Expense');
 click('add-account'); type('rec-acct-name', 'Joint'); type('rec-acct-balance', '40'); click('rec-acct-save');
@@ -1532,6 +1562,7 @@ console.log(JSON.stringify(out));
 
     def test_add_account_keeps_the_typed_name_untranslated_and_translates_the_chrome(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 const type = (id, v) => { const i = page.document.getElementById(id); i.value = v; i.dispatchEvent({type: 'input'}); };
 click('st-open'); click('st-switch:home'); page.document.querySelector('[data-go="capital"]').click();
 click('add-account'); const form = dialog(); type('rec-acct-name', 'Savings'); type('rec-acct-balance', '10'); click('rec-acct-save');
@@ -1665,6 +1696,7 @@ console.log(JSON.stringify({note, ask, before, afterCancel, done: page.run('REC.
 
     def test_export_names_stay_escaped_and_russian_copy_is_complete(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-new'); page.document.getElementById('st-space-name').value = 'A <b>&</b>'; click('st-new-create');
 click('st-open'); click('st-page:data'); click('st-export');
 const html = q('[role="dialog"]').innerHTML, text = dialog(); page.run("REC.sync = true");
@@ -1676,6 +1708,7 @@ console.log(JSON.stringify({html: html.includes('A &lt;b&gt;&amp;&lt;/b&gt;'), t
 
     def test_a_viewer_and_an_editor_have_no_export_row_and_get_the_reason(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-join'); page.document.getElementById('st-join-link').value = 'veyrandi://join/studio'; click('st-join-preview'); click('st-join-accept');
 click('st-open'); click('st-page:data'); const viewer = [dialog(), !!q('[data-action="st-export"]')]; click('close');
 page.run("ST.spaces.find((x) => x.id === 'studio').members.find((m) => m.id === 'you').role = 'Editor'; render()");
@@ -1691,6 +1724,7 @@ console.log(JSON.stringify({viewer, editor, refused, sheet: dialog()}));
 
     def test_no_primary_action_is_left_as_a_generic_stub(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 const out = {text: [], generic: []};
 for (const [page_, action] of [['connections', 'st-na:Add a connection'], ['connections', 'st-na:Apple Pay'], ['guides', 'st-na:Shared spaces'], ['about', 'st-na:Privacy policy']]) {
   click('st-open'); page_.split('/').forEach((x) => click('st-page:' + x)); const el = q(`[data-action="${action}"]`); if (!el) { out.generic.push('missing ' + action); click('close'); continue; }
@@ -1774,6 +1808,7 @@ console.log(JSON.stringify(out));
 
     def test_restore_creates_a_new_space_and_refuses_a_damaged_copy(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-page:sync'); click('st-page:restore');
 const intro = dialog(); click('st-restore-open:bad'); const damaged = q('#st-restore-error')?.textContent, role = q('#st-restore-error')?.getAttribute('role');
 const before = page.run('ST.spaces.length'); click('st-restore-open:2026-09-24'); const preview = dialog(); const replaceRow = !!q('[data-action="st-restore-ask"]');
@@ -1792,6 +1827,7 @@ console.log(JSON.stringify({intro, damaged, role, before, after: page.run('ST.sp
 
     def test_replace_is_an_owner_action_behind_a_preview_and_a_viewer_gets_none(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-page:sync'); click('st-page:restore'); click('st-restore-open:2026-09-23'); click('st-restore-ask');
 const ask = q('.ask')?.textContent || ''; click('st-ask-cancel'); const kept = page.run('ST.spaces.length');
 click('st-restore-ask'); click('st-restore-replace'); const done = dialog();
@@ -1912,6 +1948,7 @@ console.log(JSON.stringify({allowed, denied, still, openText, asked, flipped, ra
 
     def test_an_administrator_can_invite_but_not_change_roles(self):
         data = browser("""
+page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 page.run("ST.space = 'home'; stSpace().members.find((m) => m.id === 'you').role = 'Administrator'; render()");
 click('st-open'); click('st-page:members');
 console.log(JSON.stringify({invite: !!q('[data-action="st-invite"]'), roles: !!q('[data-action^="st-role:"]')}));

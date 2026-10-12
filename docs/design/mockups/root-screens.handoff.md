@@ -308,9 +308,11 @@ on iPad remain unrun.
 
 Every root screen now has a glass avatar with the space monogram at the leading
 toolbar edge. It opens one Settings sheet, the "consistent account or space menu"
-of DESIGN.md §3. The space subtitle under the large title keeps a quick switcher
-menu (spaces, New space, Join with an invitation, Settings) that aligns with its
-leading edge. The avatar placement is a proposal in the notes panel and in the
+of DESIGN.md §3. The space subtitle under the large title opens the space menu
+that aligns with its leading edge. Since 2026-10-12 the default menu lists the
+active space with a checkmark and Settings only (DESIGN.md §3, owner decision
+2026-10-08); the switcher with New space and Join is the Persisted spaces review
+scenario (see the 2026-10-12 section at the end). The avatar placement is a proposal in the notes panel and in the
 open decisions of the design index; DESIGN.md does not fix the control.
 
 The monogram is the first grapheme of the space name, uppercased with the locale, so a flag or a ZWJ emoji stays whole (`Intl.Segmenter`, with `Array.from` as the fallback). Spaces that would share a monogram get two letters (the first letters of the first two words, or the first two graphemes), and then three. The disc uses the neutral fill with a label-color letter. The tint appears only as the ring of the current space in the switcher and as the focus ring (DESIGN.md §9: the tint marks the one prominent action). This avatar style is part of the same proposal. A long space name keeps two lines in the switcher menu and one line with an ellipsis in the inline toolbar title, and wraps left-aligned in the large-title subtitle. Settings shows the full name. The Long names fixture adds a 60-character space name.
@@ -1804,3 +1806,30 @@ retained. A settlement quote with a negative or unavailable accepted remainder
 is refused rather than producing a negative return. Restore rechecks account,
 currency, account unit, date, and all accepted amounts against the current
 deposit. This also covers a deposit edited while its earlier return was in Trash.
+
+## One space until spaces persist (design audit P1, 2026-10-12)
+
+Source: DESIGN.md §3, owner decision 2026-10-08. While spaces do not persist, the
+space menu lists the active space with a checkmark and a Settings command, and the
+app shows no space switching, New space, Join, or disabled placeholder.
+
+- Default app layer: one space, Personal. The space menu has two items: Personal
+  (checked) and Settings. Settings shows the active space without the Space actions
+  group, and the private Members and sharing page has no New shared space row. The
+  `st-new` and `st-join` handlers refuse to open while the gate is closed.
+- Review panel, Spaces: "One space (current rule)" is the default. "Persisted
+  spaces (later change)" restores the Home space and the existing create, join,
+  switch, member, invitation, leave, and backup flows of the later change. The
+  address key `spaces=persisted` opens it; the default writes no key.
+- Closing the gate returns to Personal with the space-switch reset and keeps the
+  other spaces in memory (`ST_LATER`); nothing is deleted. The tables above
+  describe the persisted scenario where they name Home, New space, or Join.
+- Native: the shell change already ships one in-memory space with no switching
+  (`add-app-navigation-shell` D2 and D4). The change that makes spaces persist
+  owns the switcher, its reset policy, and these flows.
+
+Evidence: `tools/tests/test_mockup_design_audit_p1.py`
+(`OneSpaceUntilSpacesPersistTests`) and the browser check in
+`openspec/changes/fix-mockup-design-audit-p1/evidence/f01.md`. Existing tests
+that exercise Home, create, join, or switch flows now enable the persisted
+scenario explicitly. VoiceOver and native menu rendering are unrun.
