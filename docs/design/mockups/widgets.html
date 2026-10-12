@@ -735,21 +735,22 @@ function syLiveFigure(t, amounts) {
   const mark = amounts ? `<span style="width:${Math.min(100, Math.round((t.spent / t.planned) * 100))}%"></span>` : '';
   return `${figure}<div class="sy-cap">${per(esc(capTxt))}</div><div class="sy-track" aria-hidden="true">${mark}</div>`;
 }
+const syLiveName = (t, amounts) => amounts ? t.n : 'Trip';
 function syLiveSpoken(t, amounts) {
   const fig = amounts ? `${exact(t.spent)} of ${exact(t.planned)} planned` : S.hidden ? 'amounts hidden' : 'open to view';
-  return `${t.n}, Day ${t.day} of ${t.days}, ${fig}${S.stale ? '; Updated 08:12' : ''}`;
+  return `${syLiveName(t, amounts)}, Day ${t.day} of ${t.days}, ${fig}${S.stale ? '; Updated 08:12' : ''}`;
 }
 function syLiveBoard() {
-  const t = syTrip(), amounts = syLockAmounts();
+  const t = syTrip(), amounts = syLockAmounts(), name = syLiveName(t, amounts);
   const dayTxt = `Day ${t.day} of ${t.days}`, dayShort = `Day ${t.day}`;
   /* the trip tile carries the context cover color (section 9): the palette deep color with the white plane glyph */
   const cover = `<span class="sy-cov" aria-hidden="true">${lc('plane')}</span>`;
   const fig = syLiveFigure(t, amounts), reads = syLiveSpoken(t, amounts);
-  const banner = `<div class="sy-la" role="group" aria-label="${esc(reads)}"><div class="sy-lah">${cover}<div class="sy-lat"><span class="sy-lan">${esc(t.n)}</span><span class="sy-lad">${esc(dayTxt)}</span></div></div>${fig}</div>`;
-  const minimal = `<div class="sy-isl sy-isl-m" role="group" aria-label="${esc(t.n)}"><span class="sy-isl-l" aria-hidden="true">${lc('plane', { size: 18 })}</span></div>`;
-  const compact = `<div class="sy-isl sy-isl-c" role="group" aria-label="${esc(`${t.n}, ${dayShort}`)}"><span class="sy-isl-l" aria-hidden="true">${lc('plane', { size: 16 })}</span><span class="sy-isl-s" aria-hidden="true"></span><span class="sy-isl-r">${esc(dayShort)}</span></div>`;
+  const banner = `<div class="sy-la" role="group" aria-label="${esc(reads)}"><div class="sy-lah">${cover}<div class="sy-lat"><span class="sy-lan">${esc(name)}</span><span class="sy-lad">${esc(dayTxt)}</span></div></div>${fig}</div>`;
+  const minimal = `<div class="sy-isl sy-isl-m" role="group" aria-label="${esc(name)}"><span class="sy-isl-l" aria-hidden="true">${lc('plane', { size: 18 })}</span></div>`;
+  const compact = `<div class="sy-isl sy-isl-c" role="group" aria-label="${esc(`${name}, ${dayShort}`)}"><span class="sy-isl-l" aria-hidden="true">${lc('plane', { size: 16 })}</span><span class="sy-isl-s" aria-hidden="true"></span><span class="sy-isl-r">${esc(dayShort)}</span></div>`;
   /* the expanded island regions: leading, center, trailing on the first row; bottom spans the width */
-  const expanded = `<div class="sy-isl sy-isl-x" role="group" aria-label="${esc(reads)}"><span class="sy-xl">${cover}</span><span class="sy-xc"><span class="sy-lan">${esc(t.n)}</span></span><span class="sy-xt"><span class="sy-lad">${esc(dayTxt)}</span></span><div class="sy-xb">${fig}</div></div>`;
+  const expanded = `<div class="sy-isl sy-isl-x" role="group" aria-label="${esc(reads)}"><span class="sy-xl">${cover}</span><span class="sy-xc"><span class="sy-lan">${esc(name)}</span></span><span class="sy-xt"><span class="sy-lad">${esc(dayTxt)}</span></span><div class="sy-xb">${fig}</div></div>`;
   return `<div class="sy-sys sy-lock lockui">${banner}${syReviewNote('Lock Screen banner, within 160 pt')}</div>
     <div class="sy-sys sy-di"><div class="sy-dirow">${minimal}${syReviewNote('Minimal: the glyph only')}</div><div class="sy-dirow">${compact}${syReviewNote('Compact: the glyph leading, the day count trailing, a 126 pt sensor gap')}</div><div class="sy-dirow">${expanded}${syReviewNote('Expanded: leading, center, trailing, bottom')}</div></div>`;
 }
@@ -809,7 +810,7 @@ function syBoards() {
 function syNotes() {
   return `<h2>System surfaces (card catalog, integrated 2026-10-07)</h2>
     <table><tr><th>Surface</th><th>Shows</th><th>Opens</th></tr>
-    <tr><th>Live Activity</th><td>The trip tile in the cover color, the name, Day 3 of 7, the spent figure at 36 with "of planned" and a neutral track. The Dynamic Island shows the glyph (minimal), the glyph and the day count (compact), and the four regions (expanded). The Lock Screen permission applies: without it, and in hidden mode, the figure masks and the day count stays. Stale adds the update time to the caption.</td><td>The trip page</td></tr>
+    <tr><th>Live Activity</th><td>The trip tile in the cover color, the name, Day 3 of 7, the spent figure at 36 with "of planned" and a neutral track. The Dynamic Island shows the glyph (minimal), the glyph and the day count (compact), and the four regions (expanded). The Lock Screen permission applies: without it, and in hidden mode, the name becomes Trip, the figure masks, and the day count stays. Stale adds the update time to the caption.</td><td>The trip page</td></tr>
     <tr><th>Notification</th><td>Plain strings: the 38 pt icon, the title with the time at the trailing edge, the body; no app-name line, no sticker, no symbol. Generic by default; the amount and the account only with the permission; hidden mode replaces the amount before delivery and drops the status word.</td><td>The record</td></tr>
     <tr><th>Siri snippet</th><td>The system card at 20 pt with the icon tile and the app name in the footnote style; one sentence at Title 2 with one chip, or a hero at 34 with a caption. Hidden mode masks the figure and gives one caption.</td><td>Veyrandi</td></tr></table>
     <p><b>Figures.</b> Groceries, Remaining, the days left, the subscription count with its monthly total, Rent, and the Everyday account come from the widget fixture. The Live Activity is the mid-trip state of the same trip: day 3 of 7, the planned amount of the fixture, and spent as on the catalog board, because the fixture records nothing before the start.</p>

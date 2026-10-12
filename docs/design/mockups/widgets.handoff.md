@@ -121,3 +121,19 @@ DESIGN.md section 16 asks for the same defined figure as the app block. The widg
 Checks that ran: the root ledger of 23 records (1 to 24 Sep) was read through the root mockup script and each negative amount was summed per Monday week with decimal arithmetic in Python; the result equals the four values above and the hub GAL_FIXTURE.weeks, which already held them. Category totals (Housing 752.50, Groceries 243.10, Eating out 168.40, Transport 96.22, Health 48.03, Subscriptions 43.47, Fees 26.50), Income 3,410.00, and Expense 1,378.22 also equal the widget fixture. `test_widget_mockup_context.py` now repeats the weekly sums with decimal arithmetic and compares them with the widget fixture, and it checks the legend and the accessible label. Rendered capsule heights and VoiceOver speech remain unrun.
 
 Not changed here: the Budget widget fixture (spent 372.00, Eating out 128.90, Transport 0.00) differs from the root ledger (Budget spent 507.72, Eating out 168.40, Transport 96.22). It needs its own change.
+
+## Generic Live Activity privacy (2026-10-12)
+
+DESIGN.md sections 12 and 16 own the output boundary. The Lock Screen banner and
+every Dynamic Island region now use the same permission projection for the trip
+name in visible text and accessible labels. Without names-and-amounts permission,
+or while amounts are hidden, the title is Trip. Day 3 of 7 stays; amounts and the
+spending mark remain concealed. Revoking permission immediately projects generic
+content in this session. This does not accept the Live Activity proposal.
+
+The new `test_widget_mockup_live_privacy_f07.py` first failed on the banner name
+with permission off, then passed all permission/hidden combinations and a
+permit/revoke/permit sequence for the banner and three island regions. Native
+ActivityKit cache replacement, app lock, VoiceOver speech and device output remain
+unrun. The first native slice should test this projection before Activity content
+is submitted, including cached content after permission revocation.
