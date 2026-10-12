@@ -1042,7 +1042,7 @@ One short line each, comment `LANE:budget`: `clearLedgerEdits`, `applyLedgerEdit
 
 ### Limits
 
-Memory only; a reload restores the fixture. No clock. One budget per space and month. A typed category cannot be an envelope. The envelope order is the order of creation. The Undo notice also shows on the Transactions list while it is set, as the other notices do.
+Memory only; a reload restores the fixture. The monthly-only and typed-category limits are closed by Budget workflows below. One budget per space remains; periods and terms are explicit. The envelope order is the order of creation. The Undo notice also shows on the Transactions list while it is set, as the other notices do.
 
 ### Tests changed on purpose
 
@@ -2222,3 +2222,112 @@ permissions, sharing transport and remote authority enforcement remain open.
 
 Regression commands, browser observations and material gaps are recorded in
 [change evidence](../../../openspec/changes/complete-space-record-journeys/evidence.md).
+
+
+## Budget workflows (2026-10-13)
+
+Design read: Planning for configuring periods and allocating received cash;
+mode Preserve; main question how much budget capacity or funded money remains.
+Sources: DESIGN.md sections 2, 4, 5, 6 and 10; F-030, F-032, F-100, F-101,
+F-102; the canonical planning-models budget/funding requirements and
+`BudgetEngineState.swift`. The original P1 monthly-only limitation is closed by
+this section. Native implementation remains excluded.
+
+### Cycles and limits
+
+The editor supports daily, weekly, biweekly, monthly, yearly and custom inclusive
+financial-day periods, repeating or one-cycle. Monthly and yearly boundaries
+clamp to the last valid day, then return to the original anchor day. Periods do
+not overlap. Custom month starts affect budgets; reports retain calendar months.
+The prototype cutoff remains 24 September 2026; it uses date-only UTC arithmetic,
+not a live clock. The budget reporting fixture remains EUR.
+
+Period navigation and paged history use the accepted cycle. Invalid dates retain
+the previous budget. Limit periods support none, positive-only and signed outgoing
+rollover with an optional positive cap. The basis shows stated allocation,
+incoming carry, confirmed limit changes, spending and remaining. Carry from an
+unfinished period is provisional. Terms changed in a historical period apply to
+that period and later; earlier terms stay. Closed snapshots retain spending while
+actual corrections recalculate live spending, divergence and subsequent carry.
+Cycle replacement retains previous closed evidence in configuration history.
+
+Expense-limit Cover has one source picker with no preselection and an amount.
+The review shows both capacities and unchanged total. Confirmation changes only
+the selected period's quota, not cash, spending or received funding. Failure keeps
+input for retry. A later correction or empty period does not erase a confirmed
+quota change from rollover replay. The default September composition and its existing chart remain.
+Custom limit periods use a daily step chart and the existing synthetic evenly
+spread illustration. Cash mode has an actual-spending chart and capacity rule;
+it has no invented even-pace policy.
+
+### Cash and targets
+
+Cash-assignment mode has no period limit or rollover. Envelope input is a desired
+amount; it is not received money. Capacity comes from accepted dated allocations;
+Remaining is their outstanding funding, as in the Core calculation. Funding uses
+are capped by their accepted assignment. Linked returns restore covered uses and remove the returned unfunded cost.
+Restored card claims leave the repayment reserve; outstanding covered card
+purchases retain that reserve. The shared current-space refund lookup supplies
+purchase links, totals and detail for fresh/shared records. New allocation does
+not post a cash movement. Review uses the same spending coverage as confirmation;
+funding an earlier cash payment does not invent another outstanding hold.
+
+The unassigned pool nets signed eligible bank/cash/savings units, then clamps
+available backing at zero. Source details show included and excluded accounts,
+deficit, unknown rates, expected income, goal/plan reservations and all dated
+budget assignments. Credit, asset value and unreceived pay do not create backing.
+Current and future budget holds share the same pool. Existing goal-sourced plan
+holds stay within the goal reservation; pooled plan holds reduce the unassigned
+pool separately. These remain synthetic source snapshots, not a native storage
+or provider proof.
+
+Targets support refill, fixed, recurring and amount-by-date rules; contribution
+amount is separate from a known target balance. Priority orders higher first,
+then explicit envelope order, then stable identity. Budget inclusion rank orders
+lower first; an actual selects the first matching rule and is counted once.
+Native categories and typed categories use the same editor. Minimum and protected
+reserves remain explicit. Local selected-category proposals support partial or
+all-or-nothing funding. Preview alone changes nothing; confirmation writes only
+the selected amounts in one command. A recurring/by-date slot retains its
+request and cannot be paid twice by retry or repeated review.
+
+Assignments retain their period. A target's earlier held funds can reduce its
+refill request; they do not silently become the current period's capacity. Moving
+money between those periods requires separate review. Future shortfalls and
+backing shortages are distinct from desired targets and from cash/card payments
+without accepted funding.
+
+### Moves and recovery
+
+An envelope opens its funding detail. Move and Release live there; Cover is the
+resolving action for an unfunded payment. A move names the source and destination
+periods, before/after values, unchanged cash/spending and any new future target
+shortfall. A protected source requires an explicit alert confirmation. A minimum
+reserve cannot be breached. During backing shortage, new allocation/reassignment
+is refused; a valid release can reduce the shortage without clearing it fully.
+
+Configuration and funding confirmation recheck active space, current write role
+and captured generation. Failure retains input; changed generation requires
+refresh review. Operation IDs retain one result on retry. Foreign confirmation
+renders a neutral access message and changes no funds. Removing a budget releases
+its own assignments and retains operation/configuration evidence. Protected
+removal requires release confirmation. Undo checks current backing and refuses
+to replace a newer configuration or restore unfunded reservations.
+
+### Presentation and acceptance
+
+The budget lead keeps one Remaining hero, compact basis figures and its chart.
+Plain envelope rows open the appropriate actions. Pool/proposal controls belong
+to a separate Funding section. Grouped Form/TextField/Picker/DatePicker/Toggle,
+List/Menu, sheet and confirmationDialog/alert are native candidates. iPad uses
+the existing workspace and centred sheets. Larger text wraps; hidden mode masks
+values, signs, status comparisons and chart marks. EN/RU preserve typed names.
+
+Public regression and browser results, including focus and hit-region checks, are
+in [change evidence](../../../openspec/changes/complete-budget-workflows/evidence.md).
+Escape cancels the discard alert and keeps the edited amount.
+HTML writes reset on reload. Real Liquid Glass, VoiceOver speech, keyboard insets,
+durable atomic storage, CloudKit authority, notifications and provider execution
+are unverified. Native TDD starts with the accepted cycle/rollover and cash
+funding read adapters, then the corresponding editor/review actions. JavaScript
+minor-unit examples do not accept the native exact financial implementation.

@@ -1,0 +1,61 @@
+# Evidence
+
+Scope: the quoted budget mockup gap. Synthetic session-only EUR reporting values; native UI, durable storage and remote execution are excluded.
+
+The public boundary is the existing editor, period/history/detail, funding review and record commands. Expected vectors come from the feature and canonical planning contracts. Each vertical slice records observed red and green below. Browser evidence is separate from template/event evidence.
+
+## Cycles
+
+- `PYTHONPATH=tools/tests python3 -m unittest test_budget_workflows.CycleTests.test_month_end_cycle_is_editable_and_reports_keep_calendar_months`: observed red because the editor had no cycle control.
+- The source registry retained the old Planning function; routing the extended controller through the registry repaired the missing period navigation.
+- `PYTHONPATH=tools/tests python3 -m unittest test_budget_workflows.CycleTests`: 3 tests passed across daily, weekly, biweekly, anchored monthly/yearly, custom repeating and one-cycle subcases. The invalid-range assertion reads the live status element because the minimal DOM does not recompute ancestor text after a child text update; this was a fixture assertion correction.
+- Existing budget/P1 budget modules: 41 tests passed after the first cycle slice. These prove generated content and events, not geometry.
+
+## Rollover and received funding
+
+- Signed-history test supplied red because no rollover control existed. Rollover regressions then passed 2 tests with none/positive/signed/capped and provisional subcases. New backdated budgets needed their initial cap at the anchor, not only at the selected current period; that failure was repaired.
+- Correction from EUR 120.00 to 110.00 changes next signed capacity from 80.00 to 90.00, while the closed basis keeps 120.00 and shows -10.00 divergence. The expense precedes the fresh account opening, so its accepted opening balance remains EUR 1000.00; the test follows the account-anchor contract.
+- Cash test supplied red because no mode control existed. It passed after mode separation and accepted allocation commands: cash 500.00, current allocation 300.00 and future allocation 200.00 leave zero unassigned without moving account cash. Storage failure kept zero allocations and the draft; retry applied once; an extra EUR 1.00 was refused.
+
+## Targets, reallocation and recovery
+
+- Target tests supplied red because no funding-target editor existed. Two target tests passed: refill 100 with 40 held requests 60; fixed contribution requests 100; by-date contributions are 33.34/33.33/33.33. Two additional tests passed priority before minimum reserve, partial/all-or-nothing selection, independent contribution amount and one accepted recurring/by-date slot per cycle.
+- `BudgetEngineState.swift` confirms that cash Remaining is outstanding funding, not capacity minus spending. The mockup now projects accepted assignment uses. Covered card purchases retain a separate repayment reserve. No native code was changed.
+- Reallocation test supplied red because there was no move command. Two tests passed: source available 50 to 20, receiver's unfunded payment covered, unchanged balance/spending; failed write/retry produces one operation. Future-period source previews its new 30 shortfall; protected release requires an alert; minimum reserve blocks a move below its floor.
+- Three source tests passed: 100 plus -30 gives 70; credit and future pay do not supply backing; a nonzero KWD unit without a rate blocks new funds; backing loss 500 to 400 keeps accepted current/future reservations and reports shortage 100; release 50 reduces it to 50. A card purchase keeps 30 repayment reserve, 70 category stock and 400 unassigned from cash 500. Initial Income and account-choice action names were corrected as test setup.
+- Two recovery tests supplied red for held-money cycle changes and stale configuration, then passed after target/mode/cycle and generation checks. Viewer loss keeps the draft; foreign confirmation changes nothing and renders no original-space values.
+- Two history/removal tests supplied red, then passed: cycle replacement retains closed evidence, removal releases only its allocations, and undo rejects restoring 100 against current cash 50. The fresh empty Planning route now retains the Undo notice.
+- Limit Cover supplied red for missing confirmation. Its controller reuses the existing source/amount fields. The same period's limits 300/120/30 become 270/150/30 after retry, while cash 11855 and spending 507.72 stay unchanged. The budget module plus this regression passed 8 tests.
+- Three existing plan-funding expectations changed deliberately: the default 11855 received backing contains an existing 3000 goal reserve, so the unassigned source is 8855. A plan reserves 7300 pooled plus 300 within that goal; the next plan sees 1555 pooled and 2700 within the goal. This removes duplicate availability while preserving exact source-cap assertions. All 21 plan-funding tests then passed.
+
+## Integration and rendered review
+
+- Focused budget/legacy plan-funding modules passed 84 tests. Design-index modules passed 79 tests.
+- The first full run executed 1955 Python tests and found seven failures in five workers. The new budget-period helper had also served subscription monthly checks; subscriptions now have an independent calendar-actual boundary. All four subscription-candidate tests passed after the fix. A cycle regression now asserts that subscription actuals stay on the calendar month.
+- The limit draft moved from UI.cover to BUD.limitMove; the review retainer now preserves its live DOM source/amount across theme, locale, size and hash changes. The review-settings regression passed.
+- Two more plan source-cap expectations were revised to the one-purpose reserve contract: drawing all 11855 backing requires 8855 pooled plus the goal's 3000, and using 1600 within the goal does not charge the pool a second time. The exact cap assertions remain.
+- Date ranges keep their rendered en dash through a Unicode escape, satisfying the existing lane source-hygiene check. The affected candidate/review-settings/FixPlan/hygiene run passed 24 tests.
+- Actual browser flows used loopback port 8765 and the real HTML. Compact EN/light: setup, cash targets, assignment, two expense records, Move review and store failure/retry gave one operation, cash 440 and remaining 20/0. Custom 1-10 day cycles and signed carry were clicked; the next period showed allocation 100, incoming -20 and capacity 80.
+- Landscape iPad RU/dark/larger: shared setup and a future protected 200 reservation were created through controls; moving 30 to the current period required the explicit release alert and showed the future 30 target shortfall. Cash stayed 500 and unassigned 300. Hidden mode exposed no financial values or derived signs. Screenshots were inspected under `.local-output/budget-*`.
+- Initial source/render findings: duplicate category rows and funding command cards in the lead (A3/A4), joined basis labels and values (C4), oversized stretched iPad chart (A9), and an unstyled proposal command (B1/A10). They were repaired with one envelope row, a plain Funding section, block basis labels, native compact chart heights and a grouped action row.
+- Render audit: compact cash root 16 visible targets and no findings; shared iPad hidden 18 targets and no findings. Scope sheet audit reported only its intentionally clipped .vh Close label (2 targets, one scrim). No small hit regions or page overflow were found in those sampled states. Source review covered A1/A6/A7/A8 and B/C; the affected established component language is retained.
+- No new motion, native code or protected-resource access is introduced. 60fps research is unavailable. Native VoiceOver, keyboard insets, real materials, durability and sharing transport remain unverified.
+
+- Final browser keyboard review found that Escape discarded the dirty budget: the shared alert handler selected the last button instead of its explicit cancel action. `KeyboardRecoveryTests` observed red (`None` instead of retained `200.00`). The handler now uses the named cancel action; the public regression and rendered rerun are recorded below. Native VoiceOver is not inferred from DOM behavior.
+
+- Keyboard recovery: `PYTHONPATH=tools/tests python3 -m unittest test_budget_workflows.KeyboardRecoveryTests test_root_mockup_settings.RootMockupSettingsTests` passed 93 tests. The first targeted command used a nonexistent SettingsTests class; the corrected class run passed. Actual browser reload confirmed focus Keep editing → Discard → Keep editing, Escape closes only the alert, and the edited field retains 200.00.
+- Sparse rollover review found that a confirmed quota move could be skipped after its only expense was trashed. The public correction regression observed red (500/500 instead of 470/530). Replay now includes accepted limit-change periods as events. The corrected setup edits the historical initial terms so both envelopes exist in that period.
+- `PYTHONPATH=tools/tests python3 -m unittest test_budget_workflows`: all 24 budget tests passed after both final corrections.
+- The first repaired full gate passed 1955 Python tests, all Swift package tests and 93.13% line coverage. The next run was superseded and stopped after final keyboard/rollover corrections; that gate was later superseded by the refund integration correction. The terminal gate below runs the final behavior.
+- Final compact demo rendering confirms one cash hero and a grouped funding proposal action, reachable by scrolling. Its broad audit also reports pre-existing 42.7pt calendar-day widths and rows crossing fixed toolbar/tab chrome while scrolling; these calendar controls are outside this budget change. Fresh/shared budget states above passed their sampled audits. The inline review note now describes confirmed quota saves.
+
+- Refund integration: the new public refund regression first found a missing fresh-space purchase lookup, then observed financial red after that lookup was scoped: a fully returned 120 expense funded by 50 still showed 70 unfunded. Returns now consume their original claims once, remove returned unfunded cost and reduce restored card repayment claims. Three cash/card full/partial subcases passed; category funding remains 50 and card reserve becomes zero. The shared current-space refund source also powers the existing link, total and detail views.
+- Final targeted integration: `PYTHONPATH=tools/tests python3 -m unittest test_budget_workflows test_root_mockup_records.RecordsTransferPlanRefundTests` passed 71 tests, including all 25 budget regressions.
+- The final-behavior gate ran 1958 Python tests with one errored worker: the existing 30-case Chrome caption geometry test timed out after 270 seconds, with no assertion failure. After the task review page was closed, its exact isolated test passed in 18.780 seconds without a source change. The timeout cause is unconfirmed; the full gate is rerun below. No timeout or assertion was weakened.
+- Spending-first preview regressions observed red: assignment preview subtracted 30 from the pool although accepted coverage consumed it, and proposal preview showed zero rather than 30. Assignment, move and proposal now share an allocation value constructor; read-only trials use the accepted coverage projection for resulting unassigned money. All 27 budget tests passed. The previous full run was stopped because its discovered test set preceded these two tests.
+
+## Terminal validation
+
+- `build-gate -- mise exec -- ./tools/check.sh`: exit 0 on the frozen source. All 1960 Python tests passed in 123 workers with no import errors. All 2150 Swift package tests passed. Production line coverage is 93.13% (21178/22740), above the 93.08% floor. Specification/workflow/secret checks, project/skill/privacy verification and lint passed in that command.
+- `./tools/openspec.sh validate complete-budget-workflows --strict`: passed after final scenarios and completion evidence.
+- The staged diff covers only the requested mockup, handoff/catalog/index/audit follow-up, regression tests and this specification change. `git diff --cached --check` passed. Native source, dependencies, signing and App Store state are unchanged.

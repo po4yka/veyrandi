@@ -4549,7 +4549,7 @@ console.log(JSON.stringify(out));
         self.assertTrue(data['capsule'])
         self.assertEqual(data['next'], 'Assign money')
         self.assertEqual(data['title'], 'Funding')
-        for text in ('Still to pay', '€1,600.00', 'Sources', 'Cash pool', 'Available', '€11,855.00', 'Emergency fund', '€3,000.00', 'Result', 'Assigned', 'Shortage', 'Expected income and credit are not counted.'):
+        for text in ('Still to pay', '€1,600.00', 'Sources', 'Cash pool', 'Available', '€8,855.00', 'Emergency fund', '€3,000.00', 'Result', 'Assigned', 'Shortage', 'Expected income and credit are not counted.'):
             self.assertIn(text, data['text'], text)
         self.assertEqual(data['ids'], [True, True])
         self.assertEqual(data['dock'], {'label': 'Save funding', 'why': 'No changes to save.', 'off': 'true'})
@@ -4576,21 +4576,22 @@ console.log(JSON.stringify({live1, off, a, f, s, page: run('UI.page'), focus: fo
     def test_a_field_above_the_source_availability_is_refused_with_the_available_amount(self):
         data = pe("""
 openFund('ps-1'); const r = [];
-type('pev-fund-pool', '11855.01'); r.push(why()); type('pev-fund-pool', '11855'); r.push(why());
+type('pev-fund-pool', '8855.01'); r.push(why()); type('pev-fund-pool', '8855'); r.push(why());
 type('pev-fund-emergency', '3000.01'); r.push(why()); type('pev-fund-emergency', '3000'); r.push(why());
 type('pev-fund-pool', 'abc'); r.push(why()); type('pev-fund-pool', '12.345'); r.push(why()); type('pev-fund-pool', '0'); r.push(why());
 console.log(JSON.stringify({r, off: fundOff()}));
 """)
-        self.assertEqual(data['r'], ['This is more than the money available on Cash pool: €11,855.00.', '', 'This is more than the money available on Emergency fund: €3,000.00.', 'This is more than the money available on Emergency fund: €0.00.', 'Enter an amount above zero.', 'Use up to 2 decimals for EUR.', ''])  # the goal is part of the cash pool, so 11,855.00 from the pool leaves nothing for the goal
+        self.assertEqual(data['r'], ['This is more than the money available on Cash pool: €8,855.00.', '', 'This is more than the money available on Emergency fund: €3,000.00.', '', 'Enter an amount above zero.', 'Use up to 2 decimals for EUR.', ''])  # 8855 unassigned plus the goal's 3000 reserve share the same 11855 backing.
 
     def test_a_second_plan_sees_the_balance_minus_what_the_first_plan_holds(self):
         data = pe("""
-openFund('ps-1'); type('pev-fund-pool', '10000'); type('pev-fund-emergency', '300'); click('pev-fund-save');
+openFund('ps-1'); type('pev-fund-pool', '7300'); type('pev-fund-emergency', '300'); click('pev-fund-save');
 click('pln-back'); openFund('ps-2'); const text = dialog(); type('pev-fund-pool', '1555.01'); const why1 = why(); type('pev-fund-pool', '1555'); const why2 = why();
 console.log(JSON.stringify({text, why1, why2}));
 """)
         self.assertIn('Cash pool', data['text'])
-        self.assertEqual(data['text'].count('Available €1,555.00'), 2, 'the goal is part of the pool, so both sources show what the cash leaves')
+        self.assertEqual(data['text'].count('Available €1,555.00'), 1, 'the unassigned pool excludes the goal reserve once')
+        self.assertIn('Available €2,700.00', data['text'], 'the goal has its own remaining 3000 minus 300 allocation')
         self.assertIn('This is more than the money available on Cash pool: €1,555.00.', data['why1'])
         self.assertEqual(data['why2'], '')
 
@@ -8125,7 +8126,7 @@ class FixPlanTests(unittest.TestCase):
         data = pe("""
 addPlan({name: 'Car', price: '12000'});
 const car = run("PS.by.personal.find((p) => p.name === 'Car').id");
-openFund(car); type('pev-fund-pool', '11855'); click('pev-fund-save');
+openFund(car); type('pev-fund-pool', '8855'); type('pev-fund-emergency', '3000'); click('pev-fund-save');
 const poolAfter = run("pevAvailable('pool', 'ps-1')"), goalAfter = run("pevAvailable('emergency', 'ps-1')");
 openFund('ps-1'); type('pev-fund-emergency', '1600');
 const bad = why(), off = fundOff();
@@ -8135,7 +8136,7 @@ console.log(JSON.stringify({poolAfter, goalAfter, bad, off, alloc: alloc().map((
         self.assertEqual((data['poolAfter'], data['goalAfter']), (0, 0))
         self.assertEqual(data['off'], 'true')
         self.assertIn('more than the money available', data['bad'])
-        self.assertEqual(data['alloc'], [['car', 'pool', 1185500]])
+        self.assertEqual(data['alloc'], [['car', 'pool', 885500], ['car', 'emergency', 300000]])
         self.assertLessEqual(data['total'], 1185500)
 
     def test_a_goal_assignment_lowers_the_pool_and_the_sources_together_cannot_pass_the_eligible_cash(self):
@@ -8144,18 +8145,18 @@ openFund('ps-1'); type('pev-fund-emergency', '1600'); click('pev-fund-save');
 const poolOther = run("pevAvailable('pool', 'ps-2')");
 addPlan({name: 'Car', price: '12000'});
 const car = run("PS.by.personal.find((p) => p.name === 'Car').id");
-openFund(car); type('pev-fund-pool', '10255'); const ok = why(); type('pev-fund-pool', '10256'); const bad = why();
+openFund(car); type('pev-fund-pool', '8855'); const ok = why(); type('pev-fund-pool', '8856'); const bad = why();
 console.log(JSON.stringify({poolOther, ok, bad, goalRow: screenText().includes('Assigned to plans')}));
 """)
-        self.assertEqual(data['poolOther'], 1185500 - 160000)
+        self.assertEqual(data['poolOther'], 885500, 'the 1600 plan use stays within the existing 3000 goal reserve')
         self.assertNotIn('more than', data['ok'])
-        self.assertIn('€10,255.00', data['bad'])
+        self.assertIn('€8,855.00', data['bad'])
 
     def test_the_goal_row_cannot_show_more_available_than_the_cash_that_is_left(self):
         data = pe("""
 addPlan({name: 'Car', price: '12000'});
 const car = run("PS.by.personal.find((p) => p.name === 'Car').id");
-openFund(car); type('pev-fund-pool', '11855'); click('pev-fund-save');
+openFund(car); type('pev-fund-pool', '8855'); type('pev-fund-emergency', '3000'); click('pev-fund-save');
 planning();
 console.log(JSON.stringify({row: q('section[aria-label="Goals"], .pev-goal')?.textContent || screenText()}));
 """)

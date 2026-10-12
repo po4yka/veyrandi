@@ -1962,6 +1962,8 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .app.ipd .ask button:focus-visible{outline-offset:-3px}
 .app.ipd .preview-sheet:focus-visible,.app.ipd .ipd-sidebar:focus-visible,.app.ipd .scroll:focus-visible{outline:none}
 /* /LANE:ipad CSS */
+
+.bud-period-nav{display:flex;align-items:center;gap:8px;margin:8px 0 16px}.bud-period-nav button{min-height:44px}.bud-period-nav button:first-child,.bud-period-nav button:last-child{min-width:44px;flex:none}.bud-period-nav button:nth-child(2){flex:1;min-width:0;white-space:normal;overflow-wrap:break-word}.bud-pace{display:block;width:100%;height:128px;margin:14px 0 8px}.app.xl .bud-pace{height:170px}.bud-pace path{vector-effect:non-scaling-stroke}
 </style>
 </head>
 <body>
@@ -5216,7 +5218,7 @@ function trashAsk() {
   if (recGroupOf(r.id)) return recGroupAsk(r); /* LANE:records */
   return askMarkup(tr('Move to Trash?'), esc(msg('trashBody', { title: payeeOf(r) })), `<button type="button" class="danger" data-action="trash-confirm">${tr('Move to Trash')}</button><button type="button" data-action="trash-cancel">${tr('Cancel')}</button>`, 'trash-cancel');
 }
-/* One alertdialog for every confirmation: title and body are already escaped, buttons end with the cancel button, dim is the cancel action. bindActions traps Tab and maps Escape to the last button; askRestore returns focus to the control that opened the alert (UI.askFrom). */
+/* One alertdialog for every confirmation: title and body are already escaped, dim names the cancel action; when omitted, the last button cancels. bindActions traps Tab and maps Escape to that cancel action; askRestore returns focus to the control that opened the alert (UI.askFrom). */
 function askMarkup(title, body, buttons, dim = '') {
   return `<div class="ask-dim"${dim ? ` data-action="${dim}"` : ''}></div><div class="ask" role="alertdialog" aria-modal="true" aria-labelledby="ask-title" aria-describedby="ask-body"><div class="box"><div class="t"><b id="ask-title">${title}</b><span id="ask-body">${body}</span></div>${buttons}</div></div>`;
 }
@@ -5522,14 +5524,6 @@ function amountMinor(text) {
   const value = Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0'));
   return Number.isSafeInteger(value) ? value : null;
 }
-function coverForm(category, error = '') {
-  const target = D.envelopes.find((x) => x.c === category);
-  const donors = D.envelopes.filter((x) => x.c !== category && x.limit > x.spent);
-  if (!target) { UI.cover = null; return; } /* LANE:budget: the envelope was removed since the form was offered */
-  if (!error && !donors.length) error = 'Select a source envelope and use a positive amount within the source envelope available limit.'; /* LANE:budget: no other envelope has room */
-  if (!UI.cover || UI.cover.category !== category) UI.cover = { category, source: '', amount: (amountMinor(target.spent.toFixed(2)) - amountMinor(target.limit.toFixed(2))) / 100 + '' };
-  showSheet(() => msg('coverTitle', {name:tr(target.n)}),() => `<p>${msg('coverIntro', {name:esc(tr(target.n))})}</p>${error ? `<p class="error" role="alert">${esc(tr(error))}</p>` : ''}<label>${tr("From envelope")}<select id="cover-source"><option value=""${UI.cover.source ? '' : ' selected'}>${tr("Select a source envelope")}</option>${donors.map((x) => `<option value="${x.c}"${UI.cover.source === x.c ? ' selected' : ''}>${msg('coverAvailable', {name:esc(tr(x.n)),amount:fmt((amountMinor(x.limit.toFixed(2)) - amountMinor(x.spent.toFixed(2)))/100)})}</option>`).join('')}</select></label><label>${tr("Amount · EUR")}<input id="cover-amount" inputmode="decimal" value="${esc(UI.cover.amount)}"></label><div class="preview-actions">${actionButton('Review limits', 'review-cover', donors.length ? '' : 'disabled')}</div>`);
-}
 function analyticsScope() {
   const offset = UI.period.analytics || 0;
   const iso = (date) => date.toISOString().slice(0, 10);
@@ -5796,15 +5790,7 @@ function handleAction(action, el) {
   }
   if (action === 'dashboard-done') { UI.dashboard = [...UI.draftDashboard.order]; UI.hiddenBlocks = [...UI.draftDashboard.hidden]; UI.draftDashboard = null; if (UI.sheet.parent) backToSourceRecords(); else { UI.sheet = null; render(); } return; }
   if (action.startsWith('cover:')) { UI.cover = null; coverForm(action.slice(6)); return; }
-  if (action === 'review-cover') {
-    UI.cover.source = document.getElementById('cover-source').value;
-    UI.cover.amount = document.getElementById('cover-amount').value.trim();
-    const target = D.envelopes.find((x) => x.c === UI.cover.category); if (!target) { UI.cover = null; closeSheet(true); return; } /* LANE:budget */ const donor = D.envelopes.find((x) => x.c === UI.cover.source && x.c !== target.c);
-    const amount = amountMinor(UI.cover.amount), donorLimit = donor ? amountMinor(donor.limit.toFixed(2)) : 0, donorSpent = donor ? amountMinor(donor.spent.toFixed(2)) : 0;
-    if (!donor || amount === null || amount <= 0 || amount > donorLimit - donorSpent) { coverForm(UI.cover.category, 'Select a source envelope and use a positive amount within the source envelope available limit.'); return; }
-    const targetLimit = amountMinor(target.limit.toFixed(2));
-    showSheet(() => 'Budget limit preview',() => `<p>${msg('coverMove', {amount:fmt(amount/100),source:esc(tr(donor.n)),target:esc(tr(target.n))})}</p><p>${msg('coverLimit', {name:esc(tr(donor.n)),before:fmt(donorLimit/100),after:fmt((donorLimit-amount)/100)})}</p><p>${msg('coverLimit', {name:esc(tr(target.n)),before:fmt(targetLimit/100),after:fmt((targetLimit+amount)/100)})}</p><p>${msg('coverTotal', {amount:fmt(D.budget.limit)})}</p><p>${tr("Nothing was saved. This demo shows a proposal only.")}</p>`); return;
-  }
+  if (action === 'review-cover') { budLimitReview(); return; }
   if (action.startsWith('period:')) { const kind = action.slice(7); UI.period[S.screen] = kind === 'current' ? 0 : (UI.period[S.screen] || 0) + (kind === 'previous' ? -1 : 1); UI.sheet = null; moCause('period'); render(); return; }
   if (action.startsWith('cash-')) {
     if (hiddenAmounts) { showSheet(() => 'Cash flow',() => ''); return; }
@@ -5910,7 +5896,7 @@ function bindActions() {
     ['#scroll', '.toolbar', '.tabbar', '[role="dialog"]'].forEach((q) => document.querySelector(q)?.setAttribute('inert', ''));
     const buttons = [...ask.querySelectorAll('button')];
     ask.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') { event.preventDefault(); buttons.at(-1)?.click(); }
+      if (event.key === 'Escape') { event.preventDefault(); (document.querySelector('.ask-dim[data-action]') || buttons.at(-1))?.click(); }
       else if (event.key === 'Tab') { event.preventDefault(); const i = buttons.indexOf(document.activeElement); buttons[(i + (event.shiftKey ? buttons.length - 1 : 1)) % buttons.length]?.focus(); }
     });
   }
@@ -6020,7 +6006,7 @@ function observeChipFit() {
 function retainReviewDraft() {
   const value = (id) => document.getElementById(id)?.value;
   recRetain(); /* LANE:records */
-  if (UI.cover && value('cover-source') !== undefined) { UI.cover.source = value('cover-source'); UI.cover.amount = value('cover-amount'); }
+  if (BUD.limitMove && value('cover-source') !== undefined) { const r=budRead(),source=r.env.find(e=>e.cat===value('cover-source')); BUD.limitMove.source=source?.id||''; BUD.limitMove.amount=value('cover-amount'); }
   if (value('search-query') !== undefined) UI.searchDraft = value('search-query');
   if (value('ai-query') !== undefined) UI.aiQuery = value('ai-query');
   stRetainFields();
@@ -6064,7 +6050,7 @@ function renderPanel() {
 const NOTES = {
   overview: 'In the default arrangement, Cash flow leads with the Difference, a summary sentence, and a column for the recorded expense of each day on one zero-based scale, a dashed daily-average rule, income dots under the income days, a readout above the plot that shows the selected day (the month to date at rest), and exact source and list routes. Flow mode draws a diagram in the same lead: one pooled Income node, the four largest categories and Other as nodes, and a neutral Difference node, joined by flat neutral bands; each node label opens its records and Show as list opens the exact list. The Customize preview can add, hide, and reorder blocks; the first visible block gets the lead sheet. Categories shows a 16 pt share strip with the leading segment named, the four largest categories, and one Other group; its header opens the complete list. Upcoming draws a 14-day runway of calendar tiles above its rows. Trips and events shows the Tbilisi trip as a cover card that opens the trip page. In the Customize preview a menu move shifts the neighboring rows into the gap. Insight is a fact card: the count of work hours, a capsule bar against the paid hours, the share line, the qualifier, and one action that opens the insight page.',
   transactions: 'A row tap pushes the record detail page: the hero amount, the payee under it, in-place fields (Category, Trip or event, Payee, Note, Tags, Attachment), Edit for Amount, Currency, Account, Type, and Date, a conversion group for a foreign-currency record, a toolbar menu with Change category, Duplicate, and Move to Trash, and the payee-rule offer with a batch preview after a category change. Record detail in the panel switches to the read-only space without inline controls. Sheets use one shell with a grabber and a navigation bar; a record opened from a list sheet is a level above it with Back. The normal view contains a visible search route, compact Income / Expense / Difference summary, record count, period stepper, search, filters, day totals with a day-total bar under each header, and source rows. Search and filters change the displayed fixture records; details are read-only previews.',
-  planning: 'Lead: Remaining with an Info button for the budget scope, the summary sentence, the pace chart (step series, even-pace line, dashed limit rule, today marker, one readout: the overshoot from the limit in the negative color when over, the distance from the even pace otherwise), and a legend row with the chip and the line values. Envelopes show the remaining amount, a spent or pace-status secondary line, the limit share and the overshoot in the bar, and one labelled Cover per over row. Upcoming is a week strip of the same calendar tiles as the month grid, with the shown week and a text Expand button that opens the month sheet with Planned and Recorded views. Envelopes rank over, ahead, then on pace, with an 8 pt bar and a gap at the limit on an over row. Subscriptions are a cost list: the 12-month plan with the known price changes, the largest three by that plan with a share bar each, and how many show. Hidden mode keeps the structure with tracks only. Earlier text: The normal view states an all-account September expense limit for Groceries, Eating out, and Transport. The common ledger supplies Remaining, cumulative daily spending, and envelopes. Budget scope lists included source records and other-category exclusions. The normal view contains a summary sentence, a pace chart, envelope bars, upcoming examples, and the planned Tbilisi trip as the same cover card. Cover opens an exact before/after preview; it does not change a budget record.',
+  planning: 'Lead: Remaining with an Info button for the budget scope, the summary sentence, the pace chart (step series, even-pace line, dashed limit rule, today marker, one readout: the overshoot from the limit in the negative color when over, the distance from the even pace otherwise), and a legend row with the chip and the line values. Envelopes show the remaining amount, a spent or pace-status secondary line, the limit share and the overshoot in the bar, and one labelled Cover per over row. Upcoming is a week strip of the same calendar tiles as the month grid, with the shown week and a text Expand button that opens the month sheet with Planned and Recorded views. Envelopes rank over, ahead, then on pace, with an 8 pt bar and a gap at the limit on an over row. Subscriptions are a cost list: the 12-month plan with the known price changes, the largest three by that plan with a share bar each, and how many show. Hidden mode keeps the structure with tracks only. Earlier text: The normal view states an all-account September expense limit for Groceries, Eating out, and Transport. The common ledger supplies Remaining, cumulative daily spending, and envelopes. Budget scope lists included source records and other-category exclusions. The normal view contains a summary sentence, a pace chart, envelope bars, upcoming examples, and the planned Tbilisi trip as the same cover card. Cover opens an exact before/after review; confirmation changes only the selected period quota. Budget workflows also support anchored/custom periods, rollover/history, cash funding, target proposals and multi-period shortages.',
   capital: 'The lead holds the as-of date, the net worth estimate with an Info button to the valuation basis, the estimate sentence (grew, fell, or unchanged, with the cash flow and valuation parts), Assets and Liabilities, and the net worth history: a data-fit line on a date-proportional axis with trailing value labels, the earlier months in the neutral color and the current period in the tint, a tap on a mark that opens the snapshot, 3M and All ranges, and Show as list. An incomplete current snapshot draws no mark. Hidden mode keeps the tracks, the dates, and the three sections with names under their two groups. A balance bar under the sentence shows the net worth, the estimated GEL conversion as stripes, and the liabilities as an outlined end, with a key under it. The sections sit under Assets and Liabilities, and each block carries its share of the assets as a track. Account rows keep native units as the amount and the converted total on the secondary line. Six month-end snapshots carry their composition for the snapshot detail.',
   analytics: 'The normal view contains the period stepper, Week / Month / Year control, Expense report, complete category values, and an explanation of changes between two covered equal-duration September weeks. Report and contribution routes retain their source scope. Period totals use covered September records; missing coverage is labeled. Insights lead with the Laptop plan fact card, then three rows that each carry their exact fact. The September story opens a story page for the incomplete month. Ask AI is a conversation page with a scope capsule, suggestions, a composer, and an evidence-first fixture answer or an unavailable-provider state.',
 };
@@ -9924,7 +9910,8 @@ function recPlanDraftRows() { /* a plan that creates a draft shows one in Transa
 }
 
 /* ----- Refund ----- */
-const recOrigOf = (id) => id ? D.ledger.find((x) => x.id === id) || null : null;
+const recRefundRecords=()=>stOwn()?D.ledger:recSpaceRecords(stSpace()).map(r=>({...r,amountMinor:actualMinor(r.amount)}));
+const recOrigOf = id => id ? recRefundRecords().find(x=>x.id===id) || null : null;
 function recRefundBuild(d) { return recBuildSimple(d); }
 function recRefundLinkMarkup(d) {
   if (d.kind !== 'Refund') return '';
@@ -9955,7 +9942,7 @@ function recRefundCoverage(purchase, value) {
   return { purchase: purchase.id, cur: basis.cur, minor }; /* accepted reporting bases, never a live market rate */
 }
 function recRefundTotals(purchase, draft = null) {
-  const basis = recRefundPurchaseBasis(purchase), refunds = D.ledger.filter((x) => x.kind === 'refund' && x.refundOf === purchase.id && x.id !== draft?.editId);
+  const basis = recRefundPurchaseBasis(purchase), refunds = recRefundRecords().filter((x) => x.kind === 'refund' && x.refundOf === purchase.id && x.id !== draft?.editId);
   const values = refunds.map((x) => recRefundCoverage(purchase, x).minor);
   if (draft) { const quote = recQuote(draft); if (!quote.ok) return null; values.push(recRefundCoverage(purchase, quote).minor); }
   if (values.includes(null)) return null;
@@ -10003,7 +9990,7 @@ REC_RECORD_SECTIONS.push((r) => { /* a purchase lists its refunds with the net; 
     const o = recOrigOf(r.refundOf);
     if (o) out += recGroup('', [`<button type="button" class="cell" data-action="record:${esc(o.id)}"><span class="k">${esc(msg('recRefundOf', { payee: payeeOf(o), date: recordDate(o.date), amount: recFmt(Math.abs(o.amountMinor), 'EUR') }))}</span><span class="chev">${sf('chevron.forward')}</span></button>`]);
   }
-  const refunds = D.ledger.filter((x) => x.kind === 'refund' && x.refundOf === r.id);
+  const refunds = recRefundRecords().filter((x) => x.kind === 'refund' && x.refundOf === r.id);
   if (refunds.length) {
     const gross = Math.abs(r.amountMinor), back = refunds.reduce((s, x) => s + x.amountMinor, 0);
     const warning = recRefundWarning(recRefundTotals(r)); if (warning) out += `<p class="help" role="status">${esc(warning)}</p>`;
@@ -10091,10 +10078,10 @@ function recTrashRows(items) {
   return out.length ? out.join('') : `<p>${tr('Trash is empty.')}</p>`;
 }
 const recSpaceGroups = (sp) => recLiveGroups().filter((g) => !g.demo && g.space === sp.id);
-const recSpaceHas = (sp) => S.screen === 'planning' ? recSpacePlans(sp).length > 0 || p1SpaceHas(sp) /* LANE:budget */ : recSpaceRecords(sp).length > 0 || recSpaceGroups(sp).length > 0;
+const recSpaceHas = (sp) => S.screen === 'planning' ? recSpacePlans(sp).length > 0 || p1SpaceHas(sp) || !!(UI.notice?.p1 && BUD.last?.key===budKey(sp)) /* LANE:budget */ : recSpaceRecords(sp).length > 0 || recSpaceGroups(sp).length > 0;
 function recSpacePlanning(sp) {
   const items = recPlanItems((p) => p.space === sp.id && !p.demo).sort((a, b) => upcomingISO(a).localeCompare(upcomingISO(b)));
-  return `<div class="lead">${trow(T('planning'), '')}</div><div class="page">${p1NoticeMarkup()}${sec({ title: 'Upcoming', chev: false, right: `<small>${tr('· 14 days')}</small>`, body: items.length ? `<div class="rows">${items.map((u) => upRow(u)).join('')}</div>` : `<p class="private-note">${tr('No planned payment on this day.')}</p>` })}${p1SpaceBlocks(sp)}</div>`; /* LANE:budget: the notice and the blocks that P1 lanes register */
+  return `<div class="lead">${trow(T('planning'), '')}${budSpaceLead(sp)}</div><div class="page">${p1NoticeMarkup()}${sec({ title: 'Upcoming', chev: false, right: `<small>${tr('· 14 days')}</small>`, body: items.length ? `<div class="rows">${items.map((u) => upRow(u)).join('')}</div>` : `<p class="private-note">${tr('No planned payment on this day.')}</p>` })}${p1SpaceBlocks(sp)}</div>`; /* LANE:budget: the notice and the blocks that P1 lanes register */
 }
 
 /* ----- copy ----- */
@@ -14398,14 +14385,14 @@ Object.assign(ACTION_HANDLERS, {
   'p1-discard': () => { p1ResetTransient(); p1Leave(); },
 });
 
-/* ===== Budget (F-030 to F-032): limits per category for the month; the spending, the pace and the envelopes follow the records ===== */
+/* ===== Budget (F-030 to F-032, F-100 to F-102): period limits or received category funding follow the records ===== */
 const BUD = { by: {}, draft: null, last: null, seq: 1 };
 const budClone = (x) => JSON.parse(JSON.stringify(x));
-const budSeed = () => ({ id: 'bud-personal', mode: 'limit', period: { kind: 'month', start: '2026-09-01' }, cur: 'EUR', rollover: 'none', pending: false, envelopes: [['groceries', 25000], ['eating', 12000], ['transport', 3000]].map(([cat, minor]) => ({ id: 'env-' + cat, cat, minor })) });
-P1_RESET.push(() => { BUD.by = { personal: budSeed() }; BUD.draft = null; BUD.last = null; BUD.seq = 1; });
+const budSeed = () => ({ id: 'bud-personal', mode: 'limit', period: { kind: 'month', start: '2026-09-01', repeat: true }, cur: 'EUR', rollover: 'none', pending: false, envelopes: [['groceries', 25000], ['eating', 12000], ['transport', 3000]].map(([cat, minor]) => ({ id: 'env-' + cat, cat, minor })) });
+P1_RESET.push(() => { BUD.by = { personal: budSeed() }; BUD.draft = null; BUD.last = null; BUD.seq = 1; BUD.view = {}; });
 P1_RESET_TRANSIENT.push(() => { BUD.draft = null; });
 P1_DIRTY.push(() => budDirty());
-P1_APPLY.push((input) => { const b = BUD.by.personal; input.envelopes = b ? b.envelopes.map((e) => ({ c: e.cat, n: CAT[e.cat][0], limit: e.minor / 100 })) : []; }); /* D is always the Personal demo ledger */
+P1_APPLY.push((input) => { const b = BUD.by.personal; input.envelopes = b ? b.envelopes.map((e) => ({ c: e.cat, n: CAT[e.cat]?.[0] || e.catName || e.cat, limit: e.minor / 100 })) : []; }); /* D is always the Personal demo ledger */
 /* the Personal demo ledger and a fresh Personal space are two spaces with one id; each keeps its own budget */
 const budKey = (sp = stSpace()) => sp.id === 'personal' && stFresh(sp) ? 'personal:fresh' : sp.id;
 const budGet = (key = budKey()) => BUD.by[key] ?? null;
@@ -14419,27 +14406,26 @@ MENUS.more = () => { /* a shared or fresh space keeps no Month calendar, so its 
 };
 
 /* ----- measures: the records of the open space in September up to today ----- */
-function budMonth() {
-  if (stOwn()) return D.monthActual;
-  return recSpaceRecords(stSpace()).filter((r) => r.date >= REC_OPEN_DATE && r.date <= REC_TODAY).map((r) => ({ ...r, amountMinor: actualMinor(r.amount) }));
-}
-const budSpent = (month, cat) => recActualSum(month.filter((x) => recIsSpend(x) && x.category === cat), -1);
+function budMonth() { const b=BUD.draft || budGet(); const p=b && budPeriodAt(b,BUD.draft?BUD.draft.index:budSelected(b)); return budRecords().filter(r=>r.date<=(p?.end || REC_TODAY)&&r.date<=REC_TODAY&&r.date>=(p?.start || REC_OPEN_DATE)); }
+const budMatch=(r,envelopes)=>envelopes.find(e=>r.catId===e.cat||r.category===e.cat);
+const budSpent=(records,cat,envelopes=BUD.draft?.envelopes||budGet()?.envelopes||[])=>recActualSum(records.filter(r=>recIsSpend(r)&&budMatch(r,envelopes)?.cat===cat),-1);
 const budCash = (sp = stSpace()) => recEligibleCash(sp);
 
 const budParse = (text) => recParseAmount(String(text ?? ''), 'EUR');
 const budWhy = (error) => error === 'decimals' ? recDecimalsText('EUR') : error === 'large' ? tr('This amount is too large.') : tr('Enter a limit above zero.');
-const budFree = (d) => Object.keys(CAT).filter((c) => !['income', 'transfer', 'uncat'].includes(c) && !d.envelopes.some((e) => e.cat === c) && !stCatRows().find((r) => r.id === c)?.archived);
-const budSnap = (d) => JSON.stringify(d.envelopes.map((e) => [e.cat, budParse(e.text).minor ?? String(e.text).trim()]));
+const budFree = d => stCatRows().filter(c=>!c.sys&&!c.archived&&!d.envelopes.some(e=>e.cat===c.id)).map(c=>c.id);
+const budSnap = (d) => JSON.stringify({period:d.period,mode:d.mode,rollover:d.rollover,cap:d.capText,envelopes:d.envelopes.map((e) => [e.cat, budParse(e.text).minor ?? String(e.text).trim(),e.target,e.targetDraft])});
 const budDirty = () => !!BUD.draft && !!UI.sheet && !!UI.sheet.p1 && budSnap(BUD.draft) !== BUD.draft.base; /* a draft whose sheet is gone (a tab change) never blocks another close */
 
 /* the warnings never block Save (F-031): a plan that is out of balance is said so, not hidden */
 function budWarnings(d) {
+  if(d.mode==='cash'){const f=budFundingRead(d.key),desired=d.envelopes.reduce((n,e)=>n+(budParse(e.text).minor||0),0);return f.gaps.length?[{id:'incomplete',tone:'info',text:tr('Incomplete backing')}]:[{id:'desired',tone:'info',text:tr('Desired amount')+' '+recFmt(desired)+' · '+tr('Unassigned')+' '+recFmt(f.unassigned)}];}
   const month = budMonth(), limits = d.envelopes.reduce((s, e) => s + (budParse(e.text).minor || 0), 0), income = recActualSum(month, 1), cash = budCash(), out = [];
   if (limits > 0 && income === 0) out.push({ id: 'over-income', tone: 'warn', text: msg('budNoIncome', { limits: recFmt(limits) }) });
   else if (limits > income) out.push({ id: 'over-income', tone: 'warn', text: msg('budOverIncome', { limits: recFmt(limits), income: recFmt(income) }) });
   if (cash !== null && limits > cash) out.push({ id: 'over-cash', tone: 'warn', text: msg('budOverCash', { limits: recFmt(limits), cash: recFmt(cash) }) });
-  d.envelopes.forEach((e) => { const minor = budParse(e.text).minor, spent = budSpent(month, e.cat); if (minor !== null && minor < spent) out.push({ id: 'below-spent:' + e.id, tone: 'warn', env: e.id, text: msg('budBelowSpent', { name: categoryName(e.cat), spent: recFmt(spent), limit: recFmt(minor) }) }); });
-  const outside = [...new Set(month.filter((x) => recIsSpend(x) && !d.envelopes.some((e) => e.cat === x.category)).map((x) => x.category))].map((c) => budSpent(month, c)).filter((v) => v > 0);
+  d.envelopes.forEach((e) => { const minor = budParse(e.text).minor, spent = budSpent(month, e.cat); if (minor !== null && minor < spent) out.push({ id: 'below-spent:' + e.id, tone: 'warn', env: e.id, text: msg('budBelowSpent', { name: budName(e.cat), spent: recFmt(spent), limit: recFmt(minor) }) }); });
+  const outside = [...new Set(month.filter((x) => recIsSpend(x) && !d.envelopes.some((e) => e.cat === x.category)).map((x) => x.category))].map((c) => recActualSum(month.filter(r=>recIsSpend(r)&&r.category===c),-1)).filter((v) => v > 0);
   if (outside.length) out.push({ id: 'unbudgeted', tone: 'info', text: msg('budUnbudgeted', { count: countText(outside.length, 'category', 'categories', 'категория', 'категории', 'категорий'), amount: recFmt(outside.reduce((s, v) => s + v, 0)) }) });
   return out;
 }
@@ -14451,50 +14437,57 @@ function budWarnsMarkup(d) {
 
 /* ----- validation: the reason that Save is grey, and the help under the limit field ----- */
 function budCheck(d) {
-  for (const e of d.envelopes) { const p = budParse(e.text); if (p.error) return { env: e.id, text: msg('budEnvWhy', { name: categoryName(e.cat), why: budWhy(p.error) }) }; }
+  const saved=budGet(d.key),held=budHolds(d.key).filter(a=>a.minor>0);
+  if(saved&&held.length&&JSON.stringify(saved.period)!==JSON.stringify(d.period))return {text:tr('Release assigned money before changing the cycle.')};
+  if(held.some(a=>!d.envelopes.some(e=>e.id===a.target)||d.mode==='limit'&&a.index>=d.index))return {text:tr('Release assigned money before changing its target or mode.')};
+  if(d.mode==='cash'&&(d.rollover!=='none'||d.capText))return {text:tr('Cash assignments cannot use rollover.')};
+  const cycle=budCycleCheck(d)||budCapCheck(d); if(cycle)return {text:cycle};
+  for (const e of d.envelopes) { const p = budParse(e.text); if (p.error && !(d.mode==='cash'&&(p.error==='empty'||p.error==='zero'))) return { env: e.id, text: msg('budEnvWhy', { name: budName(e.cat), why: budWhy(p.error) }) }; }
   if (!d.envelopes.length) return { text: tr('Add at least one envelope.'), add: true };
   if (d.saved && budSnap(d) === d.base) return { text: tr('No changes to save.') };
   return null;
 }
-function budFieldHelp(e) { const p = budParse(e.text); return p.error && e.touched ? { text: budWhy(p.error), bad: true } : { text: '', bad: false }; }
+function budFieldHelp(e) { const p = budParse(e.text); return p.error && e.touched && !(BUD.draft?.mode==='cash'&&(p.error==='empty'||p.error==='zero')) ? { text: budWhy(p.error), bad: true } : { text: '', bad: false }; }
 
 /* ----- the editor: L1 list, L2 envelope, L2b category picker ----- */
 function budOpen(el) {
-  const key = budKey(), cur = budGet(key);
-  BUD.draft = { key, saved: !!cur, base: '', envelopes: cur ? cur.envelopes.map((e) => ({ id: e.id, cat: e.cat, minor: e.minor, text: recAmtPlain(e.minor, 'EUR'), touched: false })) : [], openEnv: null, fail: '' };
+  const key = budKey(), cur = budGet(key), term=cur?budTermAt(cur,budSelected(cur)):null;
+  BUD.draft = { key, saved: !!cur, original:JSON.stringify(cur), base: '', period:budClone((cur || budSeed()).period), index:cur?budSelected(cur):0, mode:term?.mode || 'limit', rollover:term?.rollover || 'none', capText:term?.cap==null?'':recAmtPlain(term.cap,'EUR'), envelopes: cur ? term.envelopes.map((e) => ({ id: e.id, cat: e.cat, minor: e.minor, text: e.minor==null?'':recAmtPlain(e.minor, 'EUR'), target:budClone(e.target||budTargetDefaults()), touched: false })) : [], openEnv: null, fail: '' };
   BUD.draft.base = budSnap(BUD.draft);
   if (!p1Sheet(() => BUD.draft && BUD.draft.saved ? 'Edit budget' : 'Set a budget', budEditBody, el, { key: 'bud:edit', nav: { left: { label: 'Cancel', action: 'bud-cancel' } } })) BUD.draft = null;
 }
 function budEditBody() {
-  const d = BUD.draft; if (!d) return '';
+  const d = BUD.draft; if (!d) return '';if(d.key!==budKey())return budScopeLostMarkup();
   const bad = budCheck(d), sp = stSpace();
-  const banner = d.fail ? recBanner(tr('Could not save'), tr(d.fail === 'remove' ? 'Nothing was changed. Try again.' : 'Your entry is kept. Nothing was added. Try again.'), [{ label: tr('Retry'), action: 'bud-retry', id: 'bud-retry-btn' }]) : '';
-  const scope = `<p class="help st-foot">${esc(msg('budScopeLine', { space: stName(sp), period: tr('Month · September 2026'), cur: 'EUR' }) + ' · ' + tr('Expense limit'))}</p>`; /* the fixed facts of the budget are one caption, not rows that look tappable */
-  const cells = d.envelopes.map((e) => { const p = budParse(e.text); return stCell(esc(categoryName(e.cat)), { raw: true, lead: `<span class="ic">${recGlyphFor({ def: true, id: e.cat })}</span>`, value: p.error ? esc(e.text.trim() ? msg('budNotValid', { text: e.text.trim() }) : tr('No limit')) : esc(recFmt(p.minor)), action: 'bud-env:' + e.id }); /* a typed value that cannot be saved stays visible in its row */ });
+  const banner = d.fail ? recBanner(tr(d.fail==='access'?'Access changed':d.fail==='conflict'?'Review changed':'Could not save'), tr(d.fail === 'remove' ? 'Nothing was changed. Try again.' : 'Your entry is kept. Nothing was added. Try again.'), [{ label: tr(d.fail==='conflict'?'Refresh review':'Retry'), action: d.fail==='conflict'?'bud-refresh':'bud-retry', id: 'bud-retry-btn' }]) : '';
+  const scope = `<p class="help st-foot">${esc(msg('budScopeLine', { space: stName(sp), period: d.period.kind==='month'&&d.period.start==='2026-09-01'?tr('Month · September 2026'):tr(budCycleNames[d.period.kind])+' · '+budDates(budPeriodAt(d,d.index)), cur: 'EUR' }) + ' · ' + tr(budModeNames[d.mode]))}</p>`; /* the fixed facts of the budget are one caption, not rows that look tappable */
+  const cells = d.envelopes.map((e) => { const p = budParse(e.text); return stCell(esc(budName(e.cat)), { raw: true, lead: `<span class="ic">${recCatLead(recCatById(e.cat)||{id:e.cat,def:true})}</span>`, value: p.error ? esc(e.text.trim() ? msg('budNotValid', { text: e.text.trim() }) : tr('No limit')) : esc(recFmt(p.minor)), action: 'bud-env:' + e.id }); /* a typed value that cannot be saved stays visible in its row */ });
   cells.push(stCell('Add an envelope', { icon: 'plus', cls: 'action', action: 'bud-add' }));
   const remove = d.saved ? recGroup('', [stCell('Remove budget', { icon: 'trash', cls: 'danger', action: 'bud-remove' })]) : '';
-  return banner + scope + recGroup(esc(tr('Envelopes')), cells) + `<div id="bud-warns">${budWarnsMarkup(d)}</div>` + remove + recDock(bad ? bad.text : '', tr('Save budget'), 'bud-save', !!bad, 'bud-save');
+  return banner + scope + recGroup('',[stCell('Mode',{value:esc(tr(budModeNames[d.mode])),action:'bud-mode'}),stCell('Cycle',{value:esc(tr(budCycleNames[d.period.kind])),action:'bud-cycle'}),stCell('Rollover',{value:esc(tr(budRollNames[d.rollover])),action:d.mode==='limit'?'bud-rollover':undefined}),stCell('Budget periods',{action:'bud-periods'})]) + recGroup(esc(tr('Envelopes')), cells) + `<div id="bud-warns">${budWarnsMarkup(d)}</div>` + remove + recDock(bad ? bad.text : '', tr('Save budget'), 'bud-save', !!bad, 'bud-save');
 }
 function budOpenEnv(id, el) {
   const d = BUD.draft, e = d && d.envelopes.find((x) => x.id === id); if (!e) return;
   d.openEnv = id;
-  if (p1Sheet(() => categoryName(e.cat), budEnvBody, el, { key: 'bud:env', raw: true, nav: { right: { label: 'Done', action: 'bud-env-done', primary: true } } })) document.getElementById('bud-limit')?.focus();
+  if (p1Sheet(() => budName(e.cat), budEnvBody, el, { key: 'bud:env', raw: true, nav: { right: { label: 'Done', action: 'bud-env-done', primary: true } } })) document.getElementById('bud-limit')?.focus();
 }
 function budEnvBody() {
   const d = BUD.draft, e = d && d.envelopes.find((x) => x.id === d.openEnv); if (!e) return '';
   const h = budFieldHelp(e);
-  return recGroup('', [stCell('Category', { raw: false, value: esc(categoryName(e.cat)), lead: `<span class="ic">${recGlyphFor({ def: true, id: e.cat })}</span>` })])
-    + recField('bud-limit', tr('Limit'), e.text, { mode: 'decimal', max: 20, invalid: h.bad, desc: 'bud-limit-why' })
+  return recGroup('', [stCell('Category', { raw: false, value: esc(budName(e.cat)), lead: `<span class="ic">${recCatLead(recCatById(e.cat)||{id:e.cat,def:true})}</span>` })])
+    + recField('bud-limit', tr(d.mode==='cash'?'Desired amount':'Limit'), e.text, { mode: 'decimal', max: 20, invalid: h.bad, desc: 'bud-limit-why' })
     + `<p class="rec-help${h.bad ? ' bad' : ''}" id="bud-limit-why" role="status">${recHelpMarkup(h)}</p>`
     + recGroup('', [stCell('Spent so far', { value: esc(recFmt(budSpent(budMonth(), e.cat))) })])
+    + (d.mode==='cash'?recGroup('',[stCell('Funding target',{value:esc(tr(budTargetKinds[e.target?.kind||'topup'])),action:'bud-target'})]):'')
     + `<div id="bud-warns">${budWarnsMarkup(d)}</div>`
+    + recGroup('',[stCell('Move up',{action:d.envelopes.indexOf(e)>0?'bud-env-up':undefined}),stCell('Move down',{action:d.envelopes.indexOf(e)<d.envelopes.length-1?'bud-env-down':undefined})])
     + recGroup('', [stCell('Remove envelope', { icon: 'trash', cls: 'danger', action: 'bud-env-remove' })]);
 }
 function budPickBody() {
   const d = BUD.draft; if (!d) return '';
   const free = budFree(d);
   if (!free.length) return `<p>${esc(tr('All categories have an envelope.'))}</p>`;
-  return recGroup('', free.map((c) => stCell(esc(categoryName(c)), { raw: true, lead: `<span class="ic">${recGlyphFor({ def: true, id: c })}</span>`, check: false, action: 'bud-pick:' + c })), { role: 'radiogroup' });
+  return recGroup('', free.map((c) => stCell(esc(budName(c)), { raw: true, lead: `<span class="ic">${recCatLead(recCatById(c))}</span>`, check: false, action: 'bud-pick:' + c })), { role: 'radiogroup' });
 }
 function budSoft() { /* typing changes the help, the warnings and the Save button without a redraw, so the caret stays */
   const d = BUD.draft; if (!d) return;
@@ -14521,27 +14514,35 @@ function budFinish(notice) { /* the form is done: the notice, the sheet, and the
 }
 function budFail(kind) { const d = BUD.draft; if (!d) return; d.fail = kind; if (UI.sheet) UI.sheet.ask = null; recRedraw('bud-retry-btn'); }
 function budSave() {
-  const d = BUD.draft; if (!d || isReadOnly()) return;
+  const d = BUD.draft; if(!d)return;if(d.key!==budKey()||isReadOnly()){budFail('access');return;}if(d.original!==JSON.stringify(budGet(d.key))){budFail('conflict');return;}
   const bad = budCheck(d);
   if (bad) { if (bad.env) { const e = d.envelopes.find((x) => x.id === bad.env); if (e) e.touched = true; focusAction('bud-env:' + bad.env); } else if (bad.add) focusAction('bud-add'); return; }
   const created = !d.saved;
-  const res = recWrite(() => { BUD.last = { key: d.key, budget: budClone(budGet(d.key)) }; BUD.by[d.key] = { id: 'bud-' + d.key, mode: 'limit', period: { kind: 'month', start: '2026-09-01' }, cur: 'EUR', rollover: 'none', pending: recSyncWaits(), envelopes: d.envelopes.map((e) => ({ id: e.id, cat: e.cat, minor: budParse(e.text).minor })) }; rederive(); return {}; });
+  const res = recWrite(() => {
+    const old=budGet(d.key), term={from:d.index,mode:d.mode,rollover:d.rollover,cap:d.capText?amountMinor(d.capText):null,envelopes:d.envelopes.map(e=>({id:e.id,cat:e.cat,minor:budParse(e.text).minor,rank:d.envelopes.indexOf(e)+1,target:budClone(e.target||budTargetDefaults())}))};
+    budCaptureLast(d.key);if(old&&JSON.stringify(old.period)!==JSON.stringify(d.period)){budArchive(d.key,old);BUD.alloc=BUD.alloc.filter(a=>a.key!==d.key);}
+    const same=old&&JSON.stringify(old.period)===JSON.stringify(d.period), next=same?budClone(old):{id:'bud-'+d.key,mode:d.mode,period:budClone(d.period),cur:'EUR',rollover:d.rollover,envelopes:term.envelopes};
+    next.rev=(old?.rev||0)+1;next.pending=recSyncWaits();if(next.limitMoves)for(const [i,moves]of Object.entries(next.limitMoves))if(Number(i)>=d.index)next.limitMoves[i]=moves.filter(m=>term.envelopes.some(e=>e.id===m.from)&&term.envelopes.some(e=>e.id===m.to));
+    if(!same || d.index===0){Object.assign(next,{mode:term.mode,rollover:term.rollover,cap:term.cap,envelopes:term.envelopes});next.terms=(next.terms||[]).filter(t=>t.from>0);}else next.terms=(next.terms||[]).filter(t=>t.from!==d.index).concat([term]).sort((a,b)=>a.from-b.from);
+    BUD.by[d.key]=next;for(const a of BUD.alloc.filter(a=>a.key===d.key)){if(term.envelopes.find(e=>e.id===a.target)?.target?.protected)a.protected=true;}BUD.view[d.key]=d.index;BUD.last.after=budOwnState(d.key);rederive();return {};
+  });
   if (!res.ok) { budFail('save'); return; }
   budFinish(recSyncWaits() ? msg('budSavedPending') : created ? 'Budget created' : 'Budget saved');
 }
-function budRemove() {
-  const d = BUD.draft; if (!d || !d.saved || isReadOnly()) return;
-  const res = recWrite(() => { BUD.last = { key: d.key, budget: budClone(budGet(d.key)) }; BUD.by[d.key] = null; rederive(); return {}; });
-  if (!res.ok) { budFail('remove'); return; }
-  BUD.draft = null; UI.notice = { text: p1Waits('Budget removed'), action: 'bud-undo', label: 'Undo', p1: true };
-  closeSheet(true); document.querySelector('.notice button')?.focus();
+function budRemove(){
+ const d=BUD.draft;if(!d||!d.saved)return;if(d.key!==budKey()||isReadOnly()){budFail('access');return;}if(d.original!==JSON.stringify(budGet(d.key))){budFail('conflict');return;}
+ if(budHolds(d.key).some(a=>a.minor>0&&a.protected)&&!d.removeApproved){recAsk('Release protected money?','Assigned money is released. Your records and categories stay.',`<button type="button" class="danger" data-action="bud-remove-protected">${esc(tr('Release protected money'))}</button><button type="button" data-action="bud-ask-cancel">${esc(tr('Cancel'))}</button>`,'bud-ask-cancel');return;}
+ const res=recWrite(()=>{budCaptureLast(d.key);budArchive(d.key,budGet(d.key));BUD.alloc=BUD.alloc.filter(a=>a.key!==d.key);BUD.by[d.key]=null;BUD.operations.push({id:'remove-'+BUD.fseq++,key:d.key,kind:'remove-budget',at:REC_TODAY});BUD.last.after=budOwnState(d.key);rederive();return {};});
+ if(!res.ok){budFail('remove');return;}BUD.draft=null;UI.notice={text:p1Waits('Budget removed'),action:'bud-undo',label:'Undo',p1:true};closeSheet(true);focusAction('bud-undo');
 }
-function budUndo() {
-  const last = BUD.last;
-  if (!last) { UI.notice = null; render(); return; }
-  const res = recWrite(() => { BUD.by[last.key] = last.budget; BUD.last = null; rederive(); return {}; });
-  if (!res.ok) { UI.notice = { text: 'Could not save', action: 'bud-undo', label: 'Retry', p1: true }; render(); document.querySelector('.notice button')?.focus(); return; }
-  UI.notice = null; render(); focusAction('more');
+function budUndo(){const last=BUD.last;if(!last||last.key!==budKey())return;
+ const notice=text=>{UI.notice={text,action:'bud-undo',label:'Retry',p1:true};render();focusAction('bud-undo');};
+ if(last.after!==budOwnState(last.key)){notice('Review changed');return;}
+ const before=budFundingRead(),current=budGet(),own=budOwnAlloc(last.key);let candidate;
+ try{BUD.by[last.key]=last.budget;BUD.alloc=BUD.alloc.filter(a=>a.key!==last.key).concat(budClone(last.alloc||[]));candidate=budFundingRead();}finally{BUD.by[last.key]=current;BUD.alloc=BUD.alloc.filter(a=>a.key!==last.key).concat(own);}
+ if(candidate.gaps.length>before.gaps.length||(candidate.shortage||0)>(before.shortage||0)){notice('Not enough unassigned cash to restore this budget.');return;}
+ const res=recWrite(()=>{BUD.by[last.key]=last.budget;BUD.alloc=BUD.alloc.filter(a=>a.key!==last.key).concat(budClone(last.alloc||[]));if(last.view===undefined)delete BUD.view[last.key];else BUD.view[last.key]=last.view;BUD.last=null;rederive();return {};});
+ if(!res.ok){notice(res.reason==='access'?'Access changed':'Could not save');return;}UI.notice=null;render();focusAction('more');
 }
 Object.assign(ACTION_HANDLERS, {
   'bud-open': (_a, el) => { if (!isReadOnly()) budOpen(el); },
@@ -14565,6 +14566,7 @@ Object.assign(ACTION_HANDLERS, {
   },
   'bud-ask-cancel': () => { recAskClose(''); },
   'bud-save': () => budSave(),
+  'bud-refresh':()=>{const d=BUD.draft;if(d&&d.key===budKey()){d.original=JSON.stringify(budGet(d.key));d.fail='';render();}},
   'bud-retry': () => { const d = BUD.draft; if (!d) return; const kind = d.fail; d.fail = ''; if (kind === 'remove') budRemove(); else budSave(); },
   'bud-remove': () => { if (!BUD.draft || !BUD.draft.saved || isReadOnly()) return; recAsk('Remove this budget?', 'Envelopes and limits are removed. Your records and categories stay.', `<button type="button" class="danger" data-action="bud-remove-go">${esc(tr('Remove budget'))}</button><button type="button" data-action="bud-ask-cancel">${esc(tr('Cancel'))}</button>`, 'bud-ask-cancel'); },
   'bud-remove-go': () => budRemove(),
@@ -14579,16 +14581,9 @@ function budEmptyPlanning(hidden = false) { /* the Personal demo screen without 
   return `<div class="lead">${trow(T('planning'), stepper('Sep 2026', { last: true }))}${empty}</div><div class="page">${p1PlanningBlocks({ env: '', upcoming: hidden ? plHiddenUpcomingBlock() : plUpcomingBlock(), subs: plSubsBlock(hidden ? { chev: false } : {}), goal: hidden ? '' : plGoalBlock(), hidden })}</div>`;
 }
 const budIncludedText = () => esc(msg('budIncluded', { names: new Intl.ListFormat(S.lang === 'ru' ? 'ru' : 'en-US', { style: 'long', type: 'conjunction' }).format(D.envelopes.map((e) => S.lang === 'ru' ? '«' + tr(e.n) + '»' : tr(e.n))) }));
-const budScopeAction = () => isReadOnly() ? '' : `<div class="preview-actions">${actionButton('Edit budget', 'bud-open')}</div>`;
-function budSpaceBlock(sp) { /* another space, and a fresh Personal space: its envelopes with what the records of this space spent */
-  const b = budGet(budKey(sp)), rw = !isReadOnly();
-  if (!b) return plSec('Budget', `<p class="private-note">${esc(tr(rw ? 'Set a limit for a category. Spending, pace and envelopes follow your records.' : 'This space has no budget.'))}</p>${rw ? stGroup('', [stCell('Set a budget', { icon: 'pencil', cls: 'action', action: 'bud-open' })]) : ''}`);
-  const month = budMonth(), rows = b.envelopes.map((e) => {
-    const spent = budSpent(month, e.cat);
-    return row({ lead: glyph(e.cat), t: esc(categoryName(e.cat)), s: hiddenAmounts ? tr('Amounts are hidden') : msg('envelopeSpent', { spent: recFmt(spent), limit: recFmt(e.minor) }), extra: hiddenAmounts ? '<div class="mini" aria-hidden="true"></div>' : mini(e.minor ? spent / e.minor : 0, { over: spent > e.minor, cc: cc(e.cat) }), chev: false });
-  }).join('');
-  return plSec('Budget', `<div class="rows">${rows}</div><p class="secfoot">${esc(msg('budScopeLine', { space: stName(sp), period: tr('Month · September 2026'), cur: b.cur }))}</p>${rw ? stGroup('', [stCell('Edit budget', { icon: 'pencil', cls: 'action', action: 'bud-open' })]) : ''}`);
-}
+const budScopeAction = () => `<div class="preview-actions">${actionButton('Budget periods','bud-periods')}${isReadOnly()?'':actionButton('Edit budget', 'bud-open')}</div>`;
+function budSpaceLead(sp){return budGet(budKey(sp))?budLeadContents(budRead(budGet(budKey(sp)),budSelected(budGet(budKey(sp)),budKey(sp)),budKey(sp)),hiddenAmounts):'';}
+function budSpaceBlock(sp){const b=budGet(budKey(sp));if(!b)return plSec('Budget',`<p class="private-note">${esc(tr('This space has no budget.'))}</p>${isReadOnly()?'':recGroup('',[stCell('Set a budget',{action:'bud-open'})])}`);const r=budRead(b,budSelected(b,budKey(sp)),budKey(sp));return plSec('Envelopes',budEnvelopeRows(r,hiddenAmounts)+(isReadOnly()?'':recGroup('',[stCell('Edit budget',{action:'bud-open'})])))+budFundingControls(r);}
 P1_SPACE_BLOCKS.push(budSpaceBlock);
 P1_PANEL_ROWS.push({
   h: 'Budget', credits: 'No budget shows the empty state and Set a budget.',
@@ -14620,6 +14615,355 @@ Object.entries({
   'Mode': 'Режим', 'Remove this envelope?': 'Удалить этот конверт?', 'The limit is removed. Your records and categories stay.': 'Лимит удаляется. Операции и категории остаются.', 'No warnings.': 'Предупреждений нет.', 'No limit': 'Без лимита',
   'The changes are not saved. Keep editing or discard them.': 'Изменения не сохранены. Продолжите ввод или отмените их.',
 }).forEach(([k, v]) => { if (!Object.hasOwn(RU_COPY, k)) RU_COPY[k] = v; });
+/* Limit reallocation changes one period's quota, never received funding or account cash. */
+Object.assign(BUD,{limitMove:null});P1_RESET_TRANSIENT.push(()=>{BUD.limitMove=null;});
+const budLimitDelta=(b,index,id)=>(b.limitMoves?.[index]||[]).reduce((n,m)=>n+(m.to===id?m.minor:0)-(m.from===id?m.minor:0),0);
+function coverForm(cat,error=''){const b=budGet(),r=budRead(),target=r?.env.find(e=>e.cat===cat);if(!target||r.mode!=='limit'||isReadOnly())return;const old=BUD.limitMove;BUD.limitMove=old?.target===target.id?old:{key:budKey(),index:r.index,target:target.id,source:'',amount:recAmtPlain(Math.max(0,-target.remaining),'EUR'),token:'bl-'+BUD.fseq++,stamp:'',fail:''};const d=BUD.limitMove,donors=r.env.filter(e=>e.id!==target.id&&e.remaining>0);if(!error&&!donors.length)error='Select a source envelope and use a positive amount within the source envelope available limit.';
+ showSheet(()=>msg('coverTitle',{name:target.name}),()=>`<p>${msg('coverIntro',{name:esc(target.name)})}</p>${error?`<p class="error" role="alert">${esc(tr(error))}</p>`:''}<label>${esc(tr('From envelope'))}<select id="cover-source"><option value="">${esc(tr('Select a source envelope'))}</option>${donors.map(e=>`<option value="${esc(e.cat)}"${d.source===e.id?' selected':''}>${msg('coverAvailable',{name:esc(e.name),amount:recFmt(e.remaining)})}</option>`).join('')}</select></label><label>${esc(tr('Amount · EUR'))}<input id="cover-amount" inputmode="decimal" value="${esc(d.amount)}"></label><div class="preview-actions">${actionButton('Review limits','review-cover',donors.length?'':'disabled')}</div>`,false,null,{key:'bud:limitmove'});
+}
+function budLimitReview(){const d=BUD.limitMove,r=budRead();if(!d||d.key!==budKey()||r?.mode!=='limit')return;const target=r.env.find(e=>e.id===d.target),source=r.env.find(e=>e.cat===document.getElementById('cover-source')?.value),minor=amountMinor(document.getElementById('cover-amount')?.value||'');d.source=source?.id||'';d.amount=document.getElementById('cover-amount')?.value||d.amount;
+ if(!target||!source||source.id===target.id||!minor||minor>source.remaining){coverForm(target?.cat||'', 'Select a source envelope and use a positive amount within the source envelope available limit.');return;}d.minor=minor;d.stamp=budReadStamp(d.key);d.fail='';showSheet(()=> 'Budget limit preview',budLimitPreview,false,null,{key:'bud:limitpreview'});
+}
+function budLimitPreview(){const d=BUD.limitMove;if(!d||d.key!==budKey())return budScopeLostMarkup();const r=budRead(),from=r.env.find(e=>e.id===d.source),to=r.env.find(e=>e.id===d.target);if(!from||!to)return `<p>${esc(tr('Review changed'))}</p>`;
+ return (d.fail?recBanner(tr(d.fail==='conflict'?'Review changed':d.fail==='access'?'Access changed':'Could not save'),tr('Your entry is kept. Nothing was changed.'),[{label:tr('Retry'),action:'bud-limit-retry'}]):'')+`<p>${msg('coverMove',{amount:recFmt(d.minor),source:esc(from.name),target:esc(to.name)})}</p><p>${msg('coverLimit',{name:esc(from.name),before:recFmt(from.capacity),after:recFmt(from.capacity-d.minor)})}</p><p>${msg('coverLimit',{name:esc(to.name),before:recFmt(to.capacity),after:recFmt(to.capacity+d.minor)})}</p><p>${msg('coverTotal',{amount:recFmt(r.capacity)})}</p><p>${esc(tr('Nothing was saved. Confirm to change this period only.'))}</p>${recDock('',tr('Confirm change'),'bud-limit-apply',false,'bud-limit-apply')}`;
+}
+function budLimitApply(){const d=BUD.limitMove;if(!d)return;if(d.key!==budKey()||isReadOnly()){d.fail='access';render();return;}if(BUD.operations.some(o=>o.id===d.token)){BUD.limitMove=null;closeSheet(true);return;}if(d.stamp!==budReadStamp(d.key)){d.fail='conflict';render();return;}const r=budRead(),from=r.env.find(e=>e.id===d.source),to=r.env.find(e=>e.id===d.target);if(r.mode!=='limit'||!from||!to||from.remaining<d.minor){d.fail='conflict';render();return;}
+ const res=recWrite(()=>{const b=budGet();b.limitMoves||={};(b.limitMoves[d.index]||=[]).push({from:d.source,to:d.target,minor:d.minor,id:d.token,at:REC_TODAY});b.rev=(b.rev||0)+1;BUD.operations.push({id:d.token,key:d.key,kind:'limit-move',index:d.index,amount:d.minor,from:d.source,to:d.target,at:REC_TODAY});rederive();return {};});if(!res.ok){d.fail=res.reason;render();return;}BUD.limitMove=null;UI.notice={text:p1Waits('Budget allocation changed'),action:'budget-scope',label:'Review',p1:true};closeSheet(true);}
+Object.assign(ACTION_HANDLERS,{'bud-limit-apply':()=>budLimitApply(),'bud-limit-retry':()=>{if(BUD.limitMove)BUD.limitMove.fail='';budLimitApply();}});
+Object.assign(RU_COPY,{'Nothing was saved. Confirm to change this period only.':'Ничего не сохранено. Подтвердите изменение только этого периода.','Confirm change':'Подтвердить изменение','Budget allocation changed':'Распределение бюджета изменено','Confirmed limit changes':'Подтверждённые изменения лимита'});
+
+/* Closed evidence and operation recovery survive configuration replacement. */
+Object.assign(BUD,{archives:{},hseq:1});P1_RESET.push(()=>{BUD.archives={};BUD.hseq=1;});
+const budOwnAlloc=key=>BUD.alloc.filter(a=>a.key===key);
+const budOwnState=key=>JSON.stringify({budget:budGet(key),alloc:budOwnAlloc(key)});
+function budCaptureLast(key){BUD.last={key,budget:budClone(budGet(key)),alloc:budClone(budOwnAlloc(key)),view:BUD.view[key]};}
+function budArchive(key,budget){if(!budget)return;(BUD.archives[key]||=[]).push({id:'bv-'+BUD.hseq++,at:REC_TODAY,budget:budClone(budget),alloc:budClone(budOwnAlloc(key))});}
+function budVersionBody(id){const snapshot=(BUD.archives[budKey()]||[]).find(v=>v.id===id);if(!snapshot)return '';const b=snapshot.budget;return `<p>${esc(tr('Previous configuration. These retained values do not reserve current cash.'))}</p>`+recGroup('',[stCell('Cycle',{value:esc(tr(budCycleNames[b.period.kind])),chev:false}),stCell('Start date',{value:esc(budDate(b.period.start)),chev:false})])+recGroup(esc(tr('Closed basis')),Object.entries(b.closed||{}).map(([i,c])=>stCell(esc(budDates(budPeriodAt(b,Number(i)))),{raw:true,value:budValue(c.spent),sub:esc(tr('Closed spending')),chev:false})))+recGroup(esc(tr('Retained assignments')),snapshot.alloc.map(a=>stCell(esc(budName(a.cat)),{raw:true,value:budValue(a.minor),sub:esc(budDates(a.period)),chev:false})));}
+Object.assign(ACTION_HANDLERS,{'bud-history-version':(id,el)=>{if((BUD.archives[budKey()]||[]).some(v=>v.id===id))showSheet(()=> 'Previous configuration',()=>budVersionBody(id),true,el,{key:'bud:version'});},'bud-remove-protected':()=>{if(BUD.draft){BUD.draft.removeApproved=true;if(UI.sheet)UI.sheet.ask=null;budRemove();}}});
+Object.assign(RU_COPY,{'Previous configuration':'Предыдущее правило','Previous configuration. These retained values do not reserve current cash.':'Предыдущее правило. Сохранённые значения не резервируют деньги сейчас.','Retained assignments':'Сохранённые распределения','Assigned money is released. Your records and categories stay.':'Распределённые деньги освобождаются. Операции и категории остаются.','Not enough unassigned cash to restore this budget.':'Недостаточно нераспределённых денег, чтобы восстановить этот бюджет.'});
+
+/* Atomic source/destination review. A release may reduce an existing shortage. */
+Object.assign(BUD,{move:null});P1_RESET_TRANSIENT.push(()=>{BUD.move=null;});P1_RESET.push(()=>{BUD.move=null;});P1_DIRTY.push(()=>!!BUD.move&&!!UI.sheet?.p1&&(BUD.move.amount!==''||BUD.move.source!==''));
+const budTrial=fn=>{const alloc=BUD.alloc;BUD.alloc=budClone(alloc);try{return fn();}finally{BUD.alloc=alloc;}};
+function budMoveSources(d){const f=budFundingRead(d.key),groups=new Map();for(const a of f.holds.filter(a=>a.minor>0)){const id=a.index+':'+a.target;if(a.index===d.index&&a.target===d.target&&d.kind!=='release')continue;if(!groups.has(id))groups.set(id,{id,index:a.index,target:a.target,cat:a.cat,period:a.period,minor:0,protected:false});const g=groups.get(id);g.minor+=a.minor;g.protected||=a.protected;}return {f,groups:[...groups.values()]};}
+function budMovePatch(d,minor){
+ let left=minor;if(d.source!=='pool'){const [index,target]=d.source.split(':'),holds=budHolds(d.key).filter(a=>a.index===Number(index)&&a.target===target);for(const h of holds){const used=Math.min(left,h.minor),a=BUD.alloc.find(a=>a.id===h.id);a.released=(a.released||0)+used;left-=used;if(!left)break;}}
+ if(d.kind==='move'){const r=budRead(budGet(d.key),d.index,d.key),e=r.env.find(e=>e.id===d.target);BUD.alloc.push(budAssignment(d.key,d.index,e,r.period,minor,'ba-'+d.token));}
+}
+function budMoveCalc(d){const {f,groups}=budMoveSources(d),b=budGet(d.key),r=b&&budRead(b,d.index,d.key),target=r?.env.find(e=>e.id===d.target),source=groups.find(g=>g.id===d.source),q=recParseAmount(d.amount,'EUR'),minor=q.minor||0;let error='';
+ if(!r||r.mode!=='cash'||d.kind==='move'&&!target)error='This funding target is unavailable.';else if(q.error)error='Enter an amount above zero.';else if(!d.source)error='Choose a funding source.';else if(d.kind==='move'&&(f.gaps.length||f.shortage>0))error='Release assignments or restore backing before adding funding.';else if(d.source==='pool'&&(d.kind==='release'||f.unassigned==null||minor>f.unassigned))error='Not enough unassigned cash.';else if(d.source!=='pool'&&(!source||minor>source.minor))error='Not enough assigned money in this period.';
+ let after=null,sourceAfter=null,targetAfter=null,shortfall=null;
+ if(!error){after=budTrial(()=>{budMovePatch(d,minor);return {funding:budFundingRead(d.key),source:source?budRead(b,source.index,d.key).env.find(e=>e.id===source.target):null,target:d.kind==='move'?budRead(b,d.index,d.key).env.find(e=>e.id===d.target):null};});
+  sourceAfter=after.source?.remaining;targetAfter=after.target?.remaining;
+  if(source){const e=budRead(b,source.index,d.key).env.find(e=>e.id===source.target),held=after.funding.holds.filter(a=>a.target===source.target).reduce((n,a)=>n+a.minor,0),beforeHeld=f.holds.filter(a=>a.target===source.target).reduce((n,a)=>n+a.minor,0);if(held<Math.min(e?.target?.minimum||0,beforeHeld))error='Minimum reserve would be breached.';shortfall=e?.desired==null?null:Math.max(0,e.desired-(after.source?.capacity||0));}
+  if(after.funding.shortage!=null&&f.shortage!=null&&after.funding.shortage>f.shortage)error='The change would increase the funding shortage.';
+ }
+ return {error,minor,f,groups,r,target,source,after,sourceAfter,targetAfter,shortfall};
+}
+function budMoveOpen(target,kind,el){const r=budRead();if(!r||r.mode!=='cash'||!r.env.some(e=>e.id===target)||isReadOnly())return;const coverage=budCoverage().find(g=>g.index===r.index&&g.target===target);BUD.move={key:budKey(),index:r.index,target,kind,source:kind==='release'?r.index+':'+target:'',amount:kind==='release'?'':recAmtPlain((coverage?.unfundedCash||0)+(coverage?.unfundedCard||0),'EUR'),phase:'form',approved:false,stamp:'',token:'bm-'+BUD.fseq++,fail:''};p1Sheet(()=>kind==='release'?'Release assigned money':'Move assigned money',budMoveBody,el,{key:'bud:move'});}
+function budMoveBody(){const d=BUD.move;if(!d)return '';if(d.key!==budKey())return budScopeLostMarkup();const p=budMoveCalc(d),fail=d.fail?recBanner(tr(d.fail==='access'?'Access changed':d.fail==='conflict'?'Review changed':'Could not save'),tr('Your entry is kept. Nothing was changed.'),[{label:tr(d.fail==='conflict'?'Refresh review':'Retry'),action:d.fail==='conflict'?'bud-move-refresh':'bud-move-retry'}]):'';
+ if(d.phase==='review')return fail+recGroup(esc(tr('Before and after')),[stCell('Source available before',{value:budValue(p.source?.minor??p.f.unassigned),chev:false}),stCell('Source available after',{value:budValue(p.source?p.sourceAfter:p.after?.funding.unassigned),chev:false}),d.kind==='move'&&stCell('Destination available before',{value:budValue(p.target?.remaining),chev:false}),d.kind==='move'&&stCell('Destination available after',{value:budValue(p.targetAfter),chev:false}),d.kind==='move'&&stCell('Destination assigned before',{value:budValue(p.target?.capacity),chev:false}),d.kind==='move'&&stCell('Destination assigned after',{value:budValue(p.after?.target?.capacity),chev:false}),stCell('Unassigned before',{value:budValue(p.f.unassigned),chev:false}),stCell('Unassigned after',{value:budValue(p.after?.funding.unassigned),chev:false}),stCell('Account balances',{value:esc(tr('Unchanged')),chev:false}),stCell('Spending',{value:esc(tr('Unchanged')),chev:false})])
+ +(p.source&&p.source.index>d.index&&p.shortfall>0?recBanner(tr('Future target shortfall'),budDates(p.source.period)+' · '+recFmt(p.shortfall)):'' )
+ +(p.source?recGroup('',[stCell('Source period',{value:esc(budDates(p.source.period)),chev:false}),stCell('Destination period',{value:esc(budDates(p.r.period)),chev:false})]):'')
+ +recDock(p.error?tr(p.error):'',tr(d.kind==='release'?'Confirm release':'Confirm move'),'bud-move-apply',!!p.error,'bud-move-apply');
+ return fail+recGroup(esc(tr('Source')),[(d.kind==='move'?stCell('Unassigned pool',{value:budValue(p.f.unassigned),check:d.source==='pool',action:'bud-move-source:pool'}):null),...p.groups.map(g=>stCell(esc(budName(g.cat)),{raw:true,value:budValue(g.minor),sub:esc(budDates(g.period)+(g.protected?' · '+tr('Protected'):'')),check:d.source===g.id,action:'bud-move-source:'+g.id}))])
+ +recField('bud-move-amount',tr('Amount · EUR'),d.amount,{mode:'decimal',max:20})+recDock(p.error?tr(p.error):'',tr('Review'),'bud-move-review',!!p.error,'bud-move-review');}
+REC_FIELD['bud-move-amount']=t=>{if(BUD.move){BUD.move.amount=t.value;BUD.move.approved=false;const p=budMoveCalc(BUD.move);recDockSet('bud-move-review',p.error?{text:tr(p.error)}:null,[],'');}};
+function budMoveReview(){const d=BUD.move;if(!d)return;const p=budMoveCalc(d);if(p.error){recRedraw('bud-move-amount');return;}if(p.source?.protected&&!d.approved){recAsk('Release protected money?','This change uses a protected assignment. Review its source, destination and remaining reserve.',`<button type="button" class="danger" data-action="bud-move-protected">${esc(tr('Release protected money'))}</button><button type="button" data-action="bud-move-keep">${esc(tr('Keep editing'))}</button>`,'bud-move-keep');return;}d.phase='review';d.stamp=budReadStamp(d.key);recRedraw('bud-move-apply');}
+function budMoveApply(){const d=BUD.move;if(!d)return;if(d.key!==budKey()||isReadOnly()){d.fail='access';render();return;}if(BUD.operations.some(o=>o.id===d.token)){BUD.move=null;closeSheet(true);return;}if(d.stamp!==budReadStamp(d.key)){d.fail='conflict';render();return;}const p=budMoveCalc(d);if(p.error||p.source?.protected&&!d.approved){d.fail='conflict';render();return;}
+ const res=recWrite(()=>{budMovePatch(d,p.minor);BUD.operations.push({id:d.token,key:d.key,kind:d.kind==='release'?'release':'move',source:d.source,target:d.kind==='move'?d.target:null,index:d.index,amount:p.minor,at:REC_TODAY,protectedRelease:d.approved});rederive();return {};});if(!res.ok){d.fail=res.reason;render();return;}BUD.move=null;UI.notice={text:p1Waits('Funding updated'),action:'bud-pool',label:'Review',p1:true};closeSheet(true);focusAction('bud-pool');}
+function budHeldOpen(id,el){const a=BUD.alloc.find(a=>a.id===id&&a.key===budKey());if(!a)return;showSheet(()=> 'Assignment',()=>{const hold=budHolds().find(h=>h.id===id);return recGroup('',[stCell(esc(budName(a.cat)),{raw:true,value:budValue(hold?.minor||0),sub:esc(budDates(a.period)),chev:false})])+recGroup('',isReadOnly()?[]:[stCell('Move assigned money',{action:'bud-held-move:'+id}),stCell('Release assigned money',{action:'bud-held-release:'+id})]);},true,el,{key:'bud:held'});}
+Object.assign(ACTION_HANDLERS,{
+ 'bud-move':(id,el)=>budMoveOpen(id,'move',el),'bud-release':(id,el)=>budMoveOpen(id,'release',el),
+ 'bud-move-source':arg=>{if(BUD.move){BUD.move.source=arg;BUD.move.approved=false;recRedraw('bud-move-amount');}},
+ 'bud-move-review':()=>budMoveReview(),'bud-move-protected':()=>{if(BUD.move){BUD.move.approved=true;if(UI.sheet)UI.sheet.ask=null;budMoveReview();}},
+ 'bud-move-keep':()=>recAskClose('bud-move-review'),'bud-move-apply':()=>budMoveApply(),'bud-move-retry':()=>{if(BUD.move)BUD.move.fail='';budMoveApply();},
+ 'bud-move-refresh':()=>{if(BUD.move){BUD.move.fail='';BUD.move.phase='form';BUD.move.approved=false;budMoveReview();}},
+ 'bud-held':(id,el)=>budHeldOpen(id,el),
+ 'bud-held-release':(id,el)=>{const a=BUD.alloc.find(a=>a.id===id&&a.key===budKey());if(a){BUD.view[budKey()]=a.index;budMoveOpen(a.target,'release',el);}},
+ 'bud-held-move':(id,el)=>{const a=BUD.alloc.find(a=>a.id===id&&a.key===budKey());if(a){BUD.view[budKey()]=a.index;budMoveOpen(a.target,'move',el);}},
+});
+const budScopeLostMarkup=()=>recBanner(tr('Access changed'),tr('Your draft is kept. Return to its space to continue.'));
+Object.assign(RU_COPY,{'Move assigned money':'Переместить распределённые деньги','Release assigned money':'Освободить распределённые деньги','Assignment':'Распределение','Source':'Источник','Protected':'Защищено','Before and after':'До и после','Source available before':'В источнике до','Source available after':'В источнике после','Destination available before':'В назначении до','Destination available after':'В назначении после','Destination assigned before':'Распределено в назначении до','Destination assigned after':'Распределено в назначении после','Source period':'Период источника','Destination period':'Период назначения','Future target shortfall':'Недостаток для будущей цели','Confirm release':'Подтвердить освобождение','Confirm move':'Подтвердить перемещение','Spending':'Расходы','Not enough assigned money in this period.':'Недостаточно распределённых денег в этом периоде.','Minimum reserve would be breached.':'Минимальный резерв будет нарушен.','The change would increase the funding shortage.':'Изменение увеличит недостаток обеспечения.','Release protected money?':'Освободить защищённые деньги?','Release protected money':'Освободить защищённые деньги','This change uses a protected assignment. Review its source, destination and remaining reserve.':'Изменение использует защищённое распределение. Проверьте источник, назначение и оставшийся резерв.','Funding updated':'Финансирование изменено','Your draft is kept. Return to its space to continue.':'Черновик сохранён. Вернитесь в его пространство, чтобы продолжить.'});
+
+/* A target owns the desired contribution; allocation periods retain their own capacity. */
+Object.assign(BUD,{proposal:null});P1_RESET_TRANSIENT.push(()=>{BUD.proposal=null;});P1_RESET.push(()=>{BUD.proposal=null;});
+const budTargetKinds={topup:'Refill target',fixed:'Fixed contribution',recurring:'Recurring contribution',bydate:'Amount by date'};
+const budTargetDefaults=()=>({kind:'topup',priority:0,every:1,due:'',minimum:0,protected:false,contribution:null});
+function budTargetDraft(e){return {...budTargetDefaults(),...(e.target||{}),priorityText:String(e.target?.priority||0),everyText:String(e.target?.every||1),minimumText:recAmtPlain(e.target?.minimum||0,'EUR'),contributionText:e.target?.contribution==null?e.text:recAmtPlain(e.target.contribution,'EUR')};}
+function budTargetCheck(t,d=BUD.draft){if(!t)return tr('This funding target is unavailable.');if(!/^\d{1,4}$/.test(t.priorityText)||Number(t.priorityText)>1000)return tr('Enter a priority from 0 to 1000.');if(!/^\d{1,3}$/.test(t.everyText)||Number(t.everyText)<1||Number(t.everyText)>120)return tr('Choose a cadence from 1 to 120 cycles.');if(['fixed','recurring'].includes(t.kind)&&recParseAmount(t.contributionText,'EUR').error)return tr('Enter a contribution above zero.');if(amountMinor(t.minimumText)==null)return tr('Enter a valid nonnegative reserve.');if(t.kind==='bydate'&&(!budValidDate(t.due)||t.due<d.period.start))return tr('Choose a due date on or after the cycle start.');return '';}
+function budMoveEnvelope(delta){const d=BUD.draft,i=d?.envelopes.findIndex(e=>e.id===d.openEnv),j=i+delta;if(d&&i>=0&&j>=0&&j<d.envelopes.length){[d.envelopes[i],d.envelopes[j]]=[d.envelopes[j],d.envelopes[i]];recRedraw();}}
+function budTargetBody(){const d=BUD.draft,e=d?.envelopes.find(e=>e.id===d.openEnv),t=e?.targetDraft;if(!t)return '';const bad=budTargetCheck(t);return recGroup(esc(tr('Contribution rule')),Object.entries(budTargetKinds).map(([kind,name])=>stCell(name,{check:t.kind===kind,action:'bud-target-kind:'+kind})))
+ +(['fixed','recurring'].includes(t.kind)?recField('bud-target-contribution',tr('Contribution · EUR'),t.contributionText,{mode:'decimal',max:20}):'')
+ +(t.kind==='bydate'?`<label for="bud-target-due">${esc(tr('Due date'))}<input id="bud-target-due" type="date" value="${esc(t.due)}"></label>`:'')
+ +(t.kind==='recurring'?recField('bud-target-every',tr('Every number of cycles'),t.everyText,{mode:'numeric',max:3}):'')
+ +recField('bud-target-priority',tr('Funding priority · higher first'),t.priorityText,{mode:'numeric',max:4})
+ +recField('bud-target-minimum',tr('Minimum reserve · EUR'),t.minimumText,{mode:'decimal',max:20})
+ +recGroup('',[stCell('Protect assignments',{toggle:!!t.protected,action:'bud-target-protected'})])
+ +`<p class="help">${esc(tr('Earlier assignments remain in their periods. Moving them requires a separate review.'))}</p>`
+ +recDock(bad,tr('Done'),'bud-target-done',!!bad,'bud-target-done');}
+for(const [field,prop]of [['due','due'],['every','everyText'],['priority','priorityText'],['minimum','minimumText'],['contribution','contributionText']])REC_FIELD['bud-target-'+field]=t=>{const d=BUD.draft,e=d?.envelopes.find(e=>e.id===d.openEnv);if(e?.targetDraft){e.targetDraft[prop]=t.value;const bad=budTargetCheck(e.targetDraft);recDockSet('bud-target-done',bad?{text:bad}:null,[],'');}};
+function budTargetHeld(e,key,index){return budHolds(key).filter(a=>a.target===e.id&&a.index<=index).reduce((n,a)=>n+a.minor,0);}
+function budContribution(e,r,b=budGet(r.key)){
+ const t={...budTargetDefaults(),...(e.target||{})},held=budTargetHeld(e,r.key,r.index),known=e.desired!=null,need=known?Math.max(0,e.desired-held):null;let requested=0,slots=null,reason='';
+ if(known&&need===0)requested=0;else if(t.kind==='topup'){if(!known)reason='Missing target amount';else requested=need;}else if(t.kind==='fixed')requested=t.contribution||0;else if(t.kind==='recurring')requested=r.index%t.every===0?(t.contribution||0):0;else if(!known)reason='Missing target amount';
+ else if(!budValidDate(t.due))reason='Missing due date';else if(t.due<(r.period.start>REC_TODAY?r.period.start:REC_TODAY))reason='Due date has passed';else {const last=budIndex(b,t.due);slots=Math.max(0,Math.floor((last-r.index)/t.every)+1);if(!slots)reason='No contribution slots';else requested=Math.ceil(need/slots);}
+ const basis=JSON.stringify({target:t,desired:e.desired}),slot=BUD.alloc.filter(a=>a.key===r.key&&a.target===e.id&&a.index===r.index&&a.slot?.basis===basis),original=slot[0]?.slot?.requested,received=slot.reduce((n,a)=>n+a.minor,0);if(['bydate','recurring'].includes(t.kind)&&original!=null)requested=Math.max(0,original-received);
+ return {target:e.id,name:e.name,held,need,requested,slots,basis,priority:t.priority,protected:t.protected,minimum:t.minimum,kind:t.kind,reason};
+}
+function budProposalCalc(p){const r=budRead(budGet(p.key),p.index,p.key),f=budFundingRead(p.key);let available=f.unassigned==null||f.shortage>0?0:f.unassigned;
+ const items=r.env.map((e,order)=>({...budContribution(e,r),order,selected:p.selected.includes(e.id)})).sort((a,b)=>b.priority-a.priority||a.order-b.order||a.target.localeCompare(b.target));
+ for(const item of items){const capacity=Math.min(item.requested,available);item.shortage=Math.max(0,item.requested-capacity);item.minor=item.selected&&!item.reason&&(p.partial||item.shortage===0)?capacity:0;available-=item.minor;}
+ const after=budTrial(()=>{for(const i of items.filter(i=>i.minor>0)){const e=r.env.find(e=>e.id===i.target);BUD.alloc.push(budAssignment(p.key,p.index,e,r.period,i.minor,'preview-proposal-'+i.target));}return budFundingRead(p.key).unassigned;});
+ return {...p,r,f,items,total:items.reduce((n,i)=>n+i.minor,0),after};}
+function budProposalBody(){if(!BUD.proposal)return '';if(BUD.proposal.key!==budKey())return budScopeLostMarkup();const p=budProposalCalc(BUD.proposal);BUD.proposal.items=p.items;const fail=p.fail?recBanner(tr(p.fail==='access'?'Access changed':p.fail==='conflict'?'Review changed':'Could not save'),tr('Your selection is kept. Nothing was changed.'),[{label:tr(p.fail==='conflict'?'Refresh review':'Retry'),action:p.fail==='conflict'?'bud-proposal-refresh':'bud-proposal-apply'}]):'';
+ return fail+`<p>${esc(tr('Choose categories. Review before assigning money.'))}</p>`+recGroup(esc(tr('Selected categories')),p.items.map(i=>stCell(esc(i.name),{raw:true,check:i.selected,action:'bud-proposal-toggle:'+i.target,value:budValue(i.minor),sub:hiddenAmounts?undefined:esc(tr(budTargetKinds[i.kind])+' · '+tr('Requested')+' '+recFmt(i.requested)+' · '+tr('Shortfall')+' '+recFmt(i.shortage)+(i.reason?' · '+tr(i.reason):''))})))
+ +recGroup('',[stCell('Allow partial funding',{toggle:p.partial,action:'bud-proposal-partial'}),stCell('Unassigned before',{value:budValue(p.f.unassigned),chev:false}),stCell('Unassigned after',{value:budValue(p.after),chev:false})])
+ +(p.f.gaps.length?recBanner(tr('Incomplete backing'),p.f.gaps.join(' · ')):p.f.shortage>0?recBanner(tr('Funding shortage'),budValue(p.f.shortage)):'' )
+ +recDock('',tr('Assign reviewed amounts'),'bud-proposal-apply',p.total<=0,'bud-proposal-apply');}
+function budProposalOpen(el){const r=budRead();if(!r||r.mode!=='cash'||isReadOnly())return;BUD.proposal={key:budKey(),index:r.index,selected:r.env.map(e=>e.id),partial:true,stamp:budReadStamp(budKey()),token:'bp-'+BUD.fseq++,fail:''};p1Sheet(()=> 'Review category funding',budProposalBody,el,{key:'bud:proposal'});}
+function budProposalApply(){const d=BUD.proposal;if(!d)return;if(d.key!==budKey()||isReadOnly()){d.fail='access';render();return;}if(BUD.operations.some(o=>o.id===d.token)){BUD.proposal=null;closeSheet(true);return;}if(d.stamp!==budReadStamp(d.key)){d.fail='conflict';render();return;}const p=budProposalCalc(d);if(!p.total||p.f.gaps.length||p.f.shortage>0)return;
+ const res=recWrite(()=>{for(const i of p.items.filter(i=>i.minor>0)){const e=p.r.env.find(e=>e.id===i.target);BUD.alloc.push(budAssignment(d.key,d.index,e,p.r.period,i.minor,'ba-'+BUD.fseq++,['bydate','recurring'].includes(i.kind)?{basis:i.basis,requested:i.requested,index:d.index}:null));}BUD.operations.push({id:d.token,key:d.key,kind:'proposal',amount:p.total,period:budClone(p.r.period),targets:p.items.filter(i=>i.minor>0).map(i=>({target:i.target,minor:i.minor})),at:REC_TODAY});rederive();return {};});
+ if(!res.ok){d.fail=res.reason;render();return;}BUD.proposal=null;UI.notice={text:p1Waits('Funding saved'),action:'bud-pool',label:'Review',p1:true};closeSheet(true);focusAction('bud-pool');}
+Object.assign(ACTION_HANDLERS,{
+ 'bud-env-up':()=>budMoveEnvelope(-1), 'bud-env-down':()=>budMoveEnvelope(1),
+ 'bud-target':(_a,el)=>{const d=BUD.draft,e=d?.envelopes.find(e=>e.id===d.openEnv);if(e&&!isReadOnly()){e.targetDraft=budTargetDraft(e);p1Sheet(()=> 'Funding target',budTargetBody,el,{key:'bud:target'});}},
+ 'bud-target-kind':kind=>{const d=BUD.draft,e=d?.envelopes.find(e=>e.id===d.openEnv);if(e?.targetDraft&&Object.hasOwn(budTargetKinds,kind)){e.targetDraft.kind=kind;recRedraw();}},
+ 'bud-target-protected':()=>{const d=BUD.draft,e=d?.envelopes.find(e=>e.id===d.openEnv);if(e?.targetDraft){e.targetDraft.protected=!e.targetDraft.protected;recRedraw();}},
+ 'bud-target-done':()=>{const d=BUD.draft,e=d?.envelopes.find(e=>e.id===d.openEnv),t=e?.targetDraft;if(t&&!budTargetCheck(t)){e.target={kind:t.kind,priority:Number(t.priorityText),every:Number(t.everyText),due:t.due,minimum:amountMinor(t.minimumText),protected:t.protected,contribution:['fixed','recurring'].includes(t.kind)?amountMinor(t.contributionText):null};delete e.targetDraft;backSheet();}},
+ 'bud-propose':(_a,el)=>budProposalOpen(el),
+ 'bud-proposal-toggle':id=>{const p=BUD.proposal;if(p){p.selected=p.selected.includes(id)?p.selected.filter(x=>x!==id):[...p.selected,id];render();}},
+ 'bud-proposal-partial':()=>{if(BUD.proposal){BUD.proposal.partial=!BUD.proposal.partial;render();}},
+ 'bud-proposal-apply':()=>budProposalApply(), 'bud-proposal-refresh':()=>{const p=BUD.proposal;if(p){p.stamp=budReadStamp(p.key);p.fail='';render();}},
+});
+Object.assign(RU_COPY,{'Contribution · EUR':'Взнос · EUR','Enter a contribution above zero.':'Введите взнос больше нуля.','Card repayment reserve':'Резерв на погашение карты','Cumulative spending':'Накопленные расходы','Assigned in this period':'Распределено на этот период','Refill target':'Пополнить до цели','Fixed contribution':'Фиксированный взнос','Recurring contribution':'Повторяющийся взнос','Amount by date':'Сумма к дате','Funding target':'Цель финансирования','Contribution rule':'Правило взноса','Due date':'Срок','Every number of cycles':'Число циклов между взносами','Funding priority · higher first':'Приоритет финансирования · больший первым','Minimum reserve · EUR':'Минимальный резерв · EUR','Protect assignments':'Защитить распределения','Earlier assignments remain in their periods. Moving them requires a separate review.':'Ранние распределения остаются в своих периодах. Для переноса нужна отдельная проверка.','Enter a priority from 0 to 1000.':'Введите приоритет от 0 до 1000.','Choose a cadence from 1 to 120 cycles.':'Выберите интервал от 1 до 120 циклов.','Enter a valid nonnegative reserve.':'Введите допустимый резерв не меньше нуля.','Choose a due date on or after the cycle start.':'Выберите срок не раньше начала цикла.','Missing target amount':'Сумма цели не задана','Missing due date':'Срок не задан','Due date has passed':'Срок прошёл','No contribution slots':'Нет дат для взносов','Choose categories. Review before assigning money.':'Выберите категории. Проверьте суммы перед распределением.','Selected categories':'Выбранные категории','Requested':'Запрошено','Shortfall':'Недостаток','Allow partial funding':'Разрешить частичное финансирование','Assign reviewed amounts':'Распределить проверенные суммы','Review category funding':'Проверка финансирования категорий','Your selection is kept. Nothing was changed.':'Выбор сохранён. Ничего не изменилось.'});
+
+/* Received backing and accepted budget allocations. Targets are desires, never cash. */
+Object.assign(BUD,{alloc:[],fund:null,fseq:1,operations:[]});
+P1_RESET.push(()=>{BUD.alloc=[];BUD.fund=null;BUD.fseq=1;BUD.operations=[];});
+P1_RESET_TRANSIENT.push(()=>{BUD.fund=null;});
+P1_DIRTY.push(()=>!!BUD.fund&&!!UI.sheet&&UI.sheet.p1&&(BUD.fund.amount!==''||BUD.fund.source!==''));
+const budModeNames={limit:'Expense limit',cash:'Cash assignment'};
+const budNetAlloc=a=>Math.max(0,a.minor-(a.released||0));
+function budAssignment(key,index,e,period,minor,id,slot=null){return {id,key,index,target:e.id,cat:e.cat,period:budClone(period),minor,slot,source:'pool',protected:!!e.target?.protected,released:0,at:REC_TODAY,revision:budGet(key).rev||0};}
+const budAllocated=(key,index,target)=>BUD.alloc.filter(a=>a.key===key&&a.index===index&&a.target===target).reduce((n,a)=>n+budNetAlloc(a),0);
+/* Funding uses are bounded by the accepted allocation. Linked returns restore covered uses. */
+function budExpenseRoot(r){if(r.splitId){const s=REC.splits[r.splitId];return s?.orig?.id||s?.orig?.record?.id||r.id;}return r.id;}
+function budPlanClaims(key){const map=new Map();for(const id of [...new Set(FUND.alloc.map(a=>a.plan))]){const p=plnFind(id);if(!p||p.key!==key)continue;let room=FUND.alloc.filter(a=>a.plan===id).reduce((n,a)=>n+a.minor,0);for(const row of plnLinkedRows(p).filter(r=>r.date<=REC_TODAY)){const r=budRecords(key).find(r=>r.id===row.id);if(!r||actualMinor(r.amount)>=0||r.kind==='deposit-retention')continue;const available=Math.max(0,Math.abs(actualMinor(r.amount))-(map.get(r.id)||0)),used=Math.min(room,row.eur,available);map.set(r.id,(map.get(r.id)||0)+used);room-=used;}}return map;}
+function budCoverage(key=budKey()){
+ const b=budGet(key),groups=new Map();if(!b)return [];
+ const records=budRecords(key).filter(r=>r.date<=REC_TODAY).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id)),planClaims=budPlanClaims(key);
+ for(const a of BUD.alloc.filter(a=>a.key===key)){const id=a.index+'|'+a.target;let g=groups.get(id);if(!g){g={key,index:a.index,target:a.target,cat:a.cat,period:a.period,alloc:[],gross:0,used:0,credit:0,unfundedCash:0,unfundedCard:0,claims:[]};groups.set(id,g);}g.alloc.push(a);g.gross+=budNetAlloc(a);}
+ for(const r of records.filter(r=>actualMinor(r.amount)<0&&r.date>=b.period.start)){const index=budIndex(b,r.date),period=budPeriodAt(b,index),term=budTermAt(b,index),e=term.mode==='cash'?budMatch(r,term.envelopes):null;if(!period||r.date>period.end||!e)continue;const id=index+'|'+e.id;if(!groups.has(id))groups.set(id,{key,index,target:e.id,cat:e.cat,period,alloc:[],gross:0,used:0,credit:0,unfundedCash:0,unfundedCard:0,claims:[]});}
+ for(const g of groups.values()){
+  const rules=budTermAt(b,g.index).envelopes,originals=new Set(),available=()=>Math.max(0,g.gross-g.used);
+  for(const r of records){const amount=actualMinor(r.amount);if(r.date<g.period.start||r.date>g.period.end||budMatch(r,rules)?.cat!==g.cat||r.excluded||r.kind==='deposit-retention')continue;
+   if(amount<0&&r.kind!=='refund'){const need=Math.max(0,-amount-(planClaims.get(r.id)||0)),covered=Math.min(need,available()),account=recAcctByName(r.account,stSpace(key==='personal:fresh'?'personal':key)),card=['credit','card'].includes(account?.kind);g.used+=covered;g.credit+=card?covered:0;g[card?'unfundedCard':'unfundedCash']+=need-covered;g.claims.push({id:r.id,root:budExpenseRoot(r),covered,restored:0,unfunded:need-covered,unfundedRestored:0,card,account:r.account});originals.add(r.id);}
+  }
+ }
+ // A linked return is consumed once across its original claims, including split categories.
+ const claims=[...groups.values()].flatMap(g=>g.claims.map(claim=>({g,claim}))).sort((a,b)=>a.claim.id.localeCompare(b.claim.id));
+ for(const r of records.filter(r=>!r.excluded&&(r.kind==='refund'||r.kind==='deposit-return'))){const root=r.refundOf||r.depositOf;if(!root)continue;let returned=Math.max(0,actualMinor(r.amount));
+  for(const {g,claim} of claims.filter(({claim})=>claim.id===root||claim.root===root)){const restored=Math.min(returned,claim.covered-claim.restored);claim.restored+=restored;g.used-=restored;returned-=restored;const uncovered=Math.min(returned,claim.unfunded-claim.unfundedRestored);claim.unfundedRestored+=uncovered;g[claim.card?'unfundedCard':'unfundedCash']-=uncovered;returned-=uncovered;}
+ }
+ for(const g of groups.values()){g.remaining=Math.max(0,g.gross-g.used);g.creditClaims=g.claims.filter(c=>c.card).map(c=>({...c,minor:c.covered-c.restored}));}
+ return [...groups.values()];
+}
+function budHolds(key=budKey()){
+ const out=[];for(const g of budCoverage(key)){let used=g.used;for(const a of g.alloc){const gross=budNetAlloc(a),consumed=Math.min(gross,used);used-=consumed;out.push({id:a.id,key,index:g.index,target:g.target,cat:g.cat,period:g.period,source:a.source,protected:!!a.protected,minor:gross-consumed,gross,consumed});}}return out;
+}
+function budCardReserves(key=budKey()){
+ const grouped=new Map(),sp=stSpace(key==='personal:fresh'?'personal':key);for(const g of budCoverage(key))for(const c of g.creditClaims)grouped.set(c.account,(grouped.get(c.account)||0)+c.minor);
+ return [...grouped].map(([name,minor])=>{const account=recAcctByName(name,sp),balances=account?recAcctBals(sp,account):[],owed=balances.reduce((n,u)=>{const v=u.minor==null?null:recToEur(u.minor,u.unit);return v==null?null:n==null?null:n+Math.max(0,-v);},0);return {name,minor:owed==null?minor:Math.min(minor,owed)};});
+}
+
+function budFundingRead(key=budKey()){
+ const sp=stSpace(key==='personal:fresh'?'personal':key),sources=[],gaps=[];let net=0;
+ for(const a of recAccounts(sp)){
+  let balance=0,known=true;for(const unit of recAcctBals(sp,a)){const v=unit.minor==null?null:recToEur(unit.minor,unit.unit);if(v==null&&unit.minor!==0)known=false;else balance+=v||0;}
+  const eligible=!a.archived&&a.liquidFunding,reason=a.archived?'Archived':!a.liquidFunding?['credit','card'].includes(a.kind)?'Credit is not received funding':a.kind==='investment'?'Asset value is not received funding':'Not eligible for funding':'Eligible signed cash';
+  sources.push({id:a.key,name:a.name,balance:known?balance:null,eligible,reason});if(eligible){if(!known)gaps.push(a.name);else net+=balance;}
+ }
+ const holds=budHolds(key),budget=holds.reduce((n,a)=>n+a.minor,0),planIds=[...new Set(FUND.alloc.map(a=>a.plan))].filter(id=>plnFind(id)?.key===key),planPool=planIds.reduce((n,id)=>n+pevHeld(id,'pool'),0),goals=key==='personal'?FUND.goals:[];
+ const reserves=goals.map(g=>({id:g.id,name:g.name,minor:Math.max(g.balance,planIds.reduce((n,id)=>n+pevHeld(id,g.id),0))}));
+ const cards=budCardReserves(key),cardReserve=cards.reduce((n,c)=>n+c.minor,0);
+ const other=planPool+reserves.reduce((n,g)=>n+g.minor,0)+cardReserve,assigned=budget+other,available=gaps.length?null:Math.max(0,net),shortage=available==null?null:Math.max(0,assigned-available),unassigned=available==null?null:Math.max(0,available-assigned);
+ const accounts=sources.filter(s=>s.eligible).map(s=>({...s,reserved:holds.filter(a=>a.source===s.id).reduce((n,a)=>n+a.minor,0)}));
+ accounts.forEach(s=>{if(s.balance==null){if(s.reserved)gaps.push(s.name);}else if(s.reserved>Math.max(0,s.balance))gaps.push(s.name+' · '+tr('Source shortage'));});
+ const expected=budRecords(key).filter(r=>r.kind==='income'&&r.date>REC_TODAY).reduce((n,r)=>n+Math.max(0,r.amountMinor),0);
+ return {key,net:gaps.length?null:net,available:gaps.length?null:available,deficit:gaps.length?null:Math.max(0,-net),assigned,budget,other,planPool,reserves,cards,cardReserve,holds,sources,accounts,expected,gaps:[...new Set(gaps)],unassigned:gaps.length?null:unassigned,shortage:gaps.length?null:shortage};
+}
+const budValue=n=>hiddenAmounts?esc(tr('Amounts are hidden')):n==null?esc(tr('Incomplete')):esc(recFmt(n));
+function budPoolBody(){const f=budFundingRead();return recGroup(esc(tr('Received cash')),[stCell('Eligible signed cash',{value:budValue(f.net),chev:false}),stCell('Available backing',{value:budValue(f.available),chev:false}),stCell('Assigned across all periods',{value:budValue(f.assigned),chev:false}),stCell('Unassigned',{value:budValue(f.unassigned),chev:false}),stCell('Funding shortage',{value:budValue(f.shortage),chev:false}),stCell('Cash deficit',{value:budValue(f.deficit),chev:false}),stCell('Expected income · not received',{value:budValue(f.expected),chev:false})])
+ +recGroup(esc(tr('Source accounts')),f.sources.map(s=>stCell(esc(s.name),{raw:true,value:budValue(s.balance),sub:esc(tr(s.reason)),chev:false})))
+ +recGroup(esc(tr('Other purposes')),[stCell('Plan reservations',{value:budValue(f.planPool),chev:false}),stCell('Card repayment reserve',{value:budValue(f.cardReserve),chev:false}),...f.reserves.map(g=>stCell(esc(g.name),{raw:true,value:budValue(g.minor),chev:false}))])
+ +recGroup(esc(tr('Current and future assignments')),f.holds.filter(a=>hiddenAmounts||a.minor>0).map(a=>stCell(esc(budName(a.cat)),{raw:true,value:budValue(a.minor),sub:esc(budDates(a.period)),action:'bud-held:'+a.id})))
+ +(!hiddenAmounts&&f.gaps.length?recBanner(tr('Incomplete backing'),f.gaps.join(' · ')):'' );}
+function budModeBody(){const d=BUD.draft;if(!d)return '';return recGroup(esc(tr('Mode')),Object.entries(budModeNames).map(([mode,name])=>stCell(name,{check:d.mode===mode,action:'bud-mode-pick:'+mode})))+`<p>${esc(tr('Cash assignments use received money. Targets do not move cash; limits and rollover apply only in expense-limit mode.'))}</p>`+recDock('',tr('Done'),'bud-mode-done',false,'bud-mode-done');}
+function budFundingControls(r){if(r.mode!=='cash')return '';const f=budFundingRead();return plSec('Cash funding',`<div class="rows">${row({t:esc(tr('Unassigned')),amt:budValue(f.unassigned),route:'bud-pool'})}${row({t:esc(tr('Funding shortage')),amt:budValue(f.shortage),route:'bud-pool'})}</div>${isReadOnly()?'':recGroup('',[stCell('Review category funding',{action:'bud-propose',icon:'checkmark.circle',cls:'action'})])}`);}
+const budReadStamp=key=>JSON.stringify({key,budget:budGet(key),alloc:BUD.alloc.filter(a=>a.key===key),records:budRecords(key),accounts:recAccounts().map(a=>({...a,balances:recAcctBals(stSpace(),a)})),rates:ST.rates,manual:ST.manual,goals:key==='personal'?FUND.goals:[],plans:FUND.alloc});
+function budFundOpen(target,el){const r=budRead();if(!r||r.mode!=='cash'||!r.env.some(e=>e.id===target)||isReadOnly())return;BUD.fund={key:budKey(),index:r.index,target,source:'',amount:'',phase:'form',fail:'',token:'bf-'+BUD.fseq++,stamp:'',protected:false};p1Sheet(()=> 'Assign received cash',budFundBody,el,{key:'bud:fund'});}
+function budFundPlan(d){const f=budFundingRead(d.key),b=budGet(d.key),r=b&&budRead(b,d.index,d.key),e=r?.env.find(e=>e.id===d.target),parse=recParseAmount(d.amount,'EUR'),minor=parse.minor||0;let error='';
+ if(!e||r.mode!=='cash')error='This funding target is unavailable.';else if(parse.error)error='Enter an amount above zero.';else if(d.source!=='pool')error='Choose a funding source.';else if(f.gaps.length)error='Incomplete backing';else if(f.shortage>0)error='Release assignments or restore backing before adding funding.';else if(minor>f.unassigned)error='Not enough unassigned cash.';
+
+ const after=error?f.unassigned==null?null:f.unassigned-minor:budTrial(()=>{BUD.alloc.push(budAssignment(d.key,d.index,e,r.period,minor,'preview-fund'));return budFundingRead(d.key).unassigned;});
+ return {error,minor,f,r,e,after};}
+function budFundBody(){const d=BUD.fund;if(!d)return '';if(d.key!==budKey())return budScopeLostMarkup();const p=budFundPlan(d),r=p.r,e=p.e,f=p.f;
+ const failure=d.fail?recBanner(tr(d.fail==='access'?'Access changed':d.fail==='conflict'?'Review changed':'Could not save'),tr('Your entry is kept. Nothing was changed.'),[{label:tr(d.fail==='conflict'?'Refresh review':'Retry'),action:d.fail==='conflict'?'bud-fund-refresh':'bud-fund-retry'}]):'';
+ if(d.phase==='review')return failure+recGroup(esc(tr('Assign received cash')),[stCell(esc(e?.name||''),{raw:true,value:budValue(p.minor),sub:esc(r?budDates(r.period):''),chev:false}),stCell('Unassigned before',{value:budValue(f.unassigned),chev:false}),stCell('Unassigned after',{value:budValue(p.after),chev:false}),stCell('Account balances',{value:esc(tr('Unchanged')),chev:false})])+recDock(p.error?tr(p.error):'',tr('Confirm assignment'),'bud-fund-apply',!!p.error,'bud-fund-apply');
+ return failure+recGroup('',[stCell(esc(e?.name||''),{raw:true,sub:esc(r?budDates(r.period):''),chev:false})])+recGroup(esc(tr('Funding source')),[stCell('Unassigned pool',{value:budValue(f.unassigned),check:d.source==='pool',action:'bud-fund-source:pool'})])
+ +recField('bud-fund-amount',tr('Amount · EUR'),d.amount,{mode:'decimal',max:20})+recGroup('',[stCell('Move assigned money',{action:'bud-move:'+d.target}),stCell('Release assigned money',{action:'bud-release:'+d.target})])+recDock(p.error?tr(p.error):'',tr('Review'),'bud-fund-review',!!p.error,'bud-fund-review');}
+REC_FIELD['bud-fund-amount']=t=>{if(BUD.fund){BUD.fund.amount=t.value;const p=budFundPlan(BUD.fund);recDockSet('bud-fund-review',p.error?{text:tr(p.error)}:null,[],'');}};
+function budFundReview(){const d=BUD.fund;if(!d)return;const p=budFundPlan(d);if(p.error){recRedraw('bud-fund-amount');return;}d.phase='review';d.stamp=budReadStamp(d.key);recRedraw('bud-fund-apply');}
+function budFundApply(){const d=BUD.fund;if(!d)return;if(d.key!==budKey()||isReadOnly()){d.fail='access';render();return;}if(BUD.operations.some(o=>o.id===d.token)){BUD.fund=null;closeSheet(true);return;}if(d.stamp!==budReadStamp(d.key)){d.fail='conflict';render();return;}
+ const p=budFundPlan(d);if(p.error){d.fail='conflict';render();return;}const res=recWrite(()=>{const a=budAssignment(d.key,d.index,p.e,p.r.period,p.minor,'ba-'+BUD.fseq++);BUD.alloc.push(a);BUD.operations.push({id:d.token,key:d.key,kind:'assign',amount:p.minor,target:d.target,period:a.period,source:d.source,at:REC_TODAY});rederive();return {};});
+ if(!res.ok){d.fail=res.reason;render();return;}BUD.fund=null;UI.notice={text:p1Waits('Funding saved'),action:'bud-pool',label:'Review',p1:true};closeSheet(true);focusAction('bud-pool');}
+Object.assign(ACTION_HANDLERS,{
+ 'bud-mode':(_a,el)=>{if(BUD.draft&&!isReadOnly())p1Sheet(()=> 'Budget mode',budModeBody,el,{key:'bud:mode'});},
+ 'bud-mode-pick':mode=>{if(!BUD.draft||!Object.hasOwn(budModeNames,mode))return;BUD.draft.mode=mode;if(mode==='cash'){BUD.draft.rollover='none';BUD.draft.capText='';}recRedraw();},
+ 'bud-mode-done':()=>{if(BUD.draft)backSheet();},
+ 'bud-pool':(_a,el)=>showSheet(()=> 'Unassigned pool',budPoolBody,true,el,{key:'bud:pool'}),
+ 'bud-fund':(id,el)=>budFundOpen(id,el), 'bud-fund-source':source=>{if(BUD.fund){BUD.fund.source=source;recRedraw('bud-fund-amount');}},
+ 'bud-fund-review':()=>budFundReview(), 'bud-fund-apply':()=>budFundApply(), 'bud-fund-retry':()=>{if(BUD.fund)BUD.fund.fail='';budFundApply();},
+ 'bud-fund-refresh':()=>{if(BUD.fund){BUD.fund.fail='';BUD.fund.phase='form';budFundReview();}},
+});
+Object.assign(RU_COPY,{'Cash assignment':'Распределение денег','Release assigned money before changing the cycle.':'Освободите распределённые деньги перед изменением цикла.','Release assigned money before changing its target or mode.':'Освободите распределённые деньги перед изменением цели или режима.','Budget mode':'Режим бюджета','Cash assignments use received money. Targets do not move cash; limits and rollover apply only in expense-limit mode.':'Распределяются полученные деньги. Цели не перемещают деньги; лимиты и перенос остатка применяются только в режиме лимита расходов.','Received cash':'Полученные деньги','Eligible signed cash':'Деньги с учётом отрицательных остатков','Available backing':'Доступное обеспечение','Assigned across all periods':'Распределено по всем периодам','Unassigned':'Не распределено','Unassigned pool':'Нераспределённые деньги','Funding shortage':'Недостаток обеспечения','Cash deficit':'Дефицит денег','Expected income · not received':'Ожидаемый доход · ещё не получен','Source accounts':'Счета-источники','Other purposes':'Другие назначения','Plan reservations':'Резервы планов','Current and future assignments':'Распределения на текущие и будущие периоды','Cash funding':'Финансирование деньгами','Review category funding':'Проверить финансирование категорий','Category funding':'Финансирование категорий','Target':'Цель','Funding saved':'Финансирование сохранено','Assign received cash':'Распределить полученные деньги','Funding source':'Источник денег','Unassigned before':'Не распределено до','Unassigned after':'Не распределено после','Account balances':'Остатки на счетах','Unchanged':'Без изменений','Confirm assignment':'Подтвердить распределение','Incomplete backing':'Неполное обеспечение','This funding target is unavailable.':'Эта цель финансирования недоступна.','Enter an amount above zero.':'Введите сумму больше нуля.','Choose a funding source.':'Выберите источник денег.','Release assignments or restore backing before adding funding.':'Освободите распределения или восстановите обеспечение перед новым финансированием.','Not enough unassigned cash.':'Недостаточно нераспределённых денег.','Not enough cash in this source.':'Недостаточно денег в этом источнике.','Review changed':'Основание проверки изменилось','Refresh review':'Обновить проверку','Your entry is kept. Nothing was changed.':'Ввод сохранён. Ничего не изменилось.','Credit is not received funding':'Кредит не является полученными деньгами','Asset value is not received funding':'Оценка активов не является полученными деньгами','Not eligible for funding':'Не участвует в финансировании','Source shortage':'Недостаток в источнике','Desired amount':'Желаемая сумма','Cash assignments cannot use rollover.':'Распределение денег не может использовать перенос остатка.'});
+
+/* Versioned period terms and sparse rollover replay. A policy governs outgoing carry. */
+const budTermAt=(b,i)=>{let t=b;for(const v of b.terms||[])if(v.from<=i)t=v;return t;};
+const budRollNames={none:'No rollover',positive:'Positive-only rollover',signed:'Signed rollover'};
+function budRolloverBody(){const d=BUD.draft;if(!d)return '';return recGroup(esc(tr('Rollover')),Object.entries(budRollNames).map(([id,name])=>stCell(name,{check:d.rollover===id,action:'bud-rollover-pick:'+id})))+`<p>${esc(tr('The policy carries this period’s remainder into the next period. Only positive carry is capped.'))}</p>`+recField('bud-cap',tr('Positive carry cap · EUR'),d.capText||'',{mode:'decimal',max:20})+`<p class="help">${esc(tr('Leave the cap empty for no cap.'))}</p>`+recDock(budCapCheck(d),tr('Done'),'bud-rollover-done',!!budCapCheck(d),'bud-rollover-done');}
+const budCapCheck=d=>d.capText&&amountMinor(d.capText)===null?tr('Enter a valid nonnegative cap.') : '';
+REC_FIELD['bud-cap']=t=>{if(BUD.draft){BUD.draft.capText=t.value;recDockSet('bud-rollover-done',budCapCheck(BUD.draft)?{text:budCapCheck(BUD.draft)}:null,[],'');}};
+const budCarry=(v,policy,cap)=>policy==='none'?0:policy==='positive'?Math.min(Math.max(0,v),cap??Number.MAX_SAFE_INTEGER):v>0?Math.min(v,cap??Number.MAX_SAFE_INTEGER):v;
+function budEmptyCarry(carry,t,n){const out={};t.envelopes.forEach(e=>{let v=carry[e.id]||0;if(t.rollover==='none')v=0;else if(t.rollover==='positive'){v=budCarry(e.minor+v,'positive',t.cap);if(n>1)v=budCarry(v+e.minor*(n-1),'positive',t.cap);}else v=budCarry(v+e.minor*n,'signed',t.cap);out[e.id]=v;});return out;}
+function budReplay(b,index,key){
+ const records=budRecords(key).filter(r=>r.date>=b.period.start&&r.date<=REC_TODAY),by=new Map();records.forEach(r=>{const i=budIndex(b,r.date),p=budPeriodAt(b,i);if(p&&r.date<=p.end)(by.get(i)||by.set(i,[]).get(i)).push(r);});
+ const today=budIndex(b),events=new Set([0,index,Math.max(0,index-1)]);for(const i of by.keys())if(i<=index)events.add(i);for(const t of b.terms||[])if(t.from<=index)events.add(t.from);for(const i of Object.keys(b.limitMoves||{}).map(Number))if(i<=index)events.add(i);if(today<=index)events.add(today);if(today+1<=index)events.add(today+1);
+ const order=[...events].filter(i=>i<=index).sort((a,b)=>a-b);let carry={},provisional=false,last=-1,result=null;
+ for(const i of order){const skipped=i-last-1;if(skipped){const t=budTermAt(b,last+1);carry=t.mode==='cash'?{}:budEmptyCarry(carry,t,skipped);if(t.mode==='cash'||t.rollover==='none')provisional=false;else if(budPeriodAt(b,i-1).end>REC_TODAY)provisional=true;}
+  const t=budTermAt(b,i),p=budPeriodAt(b,i),rows=by.get(i)||[],env=t.envelopes.map(e=>({...e,name:budName(e.cat,key),stated:t.mode==='cash'?0:e.minor,desired:e.minor,carry:t.mode==='cash'?0:carry[e.id]||0,adjustment:t.mode==='cash'?0:budLimitDelta(b,i,e.id),capacity:t.mode==='cash'?budAllocated(key,i,e.id):e.minor+(carry[e.id]||0)+budLimitDelta(b,i,e.id),spent:budSpent(rows,e.cat,t.envelopes)}));env.forEach(e=>e.remaining=t.mode==='cash'?budHolds(key).filter(a=>a.index===i&&a.target===e.id).reduce((n,a)=>n+a.minor,0):e.capacity-e.spent);
+  if(i===index)result={term:t,period:p,env,records:rows,provisional,carryFrom:i>0?budPeriodAt(b,i-1):null};
+  carry=t.mode==='cash'?{}:Object.fromEntries(env.map(e=>[e.id,budCarry(e.remaining,t.rollover,t.cap)]));provisional=t.mode!=='cash'&&t.rollover!=='none'&&(provisional||p.end>REC_TODAY);last=i;
+ }
+ return result;
+}
+function budClose(){const b=budGet(),r=budRead();if(!b||!r||r.period.end>REC_TODAY||isReadOnly())return;const res=recWrite(()=>{b.closed||={};b.closed[r.index]={spent:r.spent,capacity:r.capacity,records:r.records.map(x=>({id:x.id,date:x.date,amount:x.amount})),at:REC_TODAY,revision:b.rev||0};b.rev=(b.rev||0)+1;return {};});if(!res.ok){UI.sheet.ask=()=>recFailAsk('bud-close','bud-close-keep','Nothing was changed. Try again.');render();return;}if(UI.sheet)UI.sheet.ask=null;render();focusAction('bud-close');}
+Object.assign(ACTION_HANDLERS,{
+ 'bud-rollover':(_a,el)=>{if(BUD.draft&&!isReadOnly())p1Sheet(()=> 'Rollover',budRolloverBody,el,{key:'bud:rollover'});},
+ 'bud-rollover-pick':id=>{if(BUD.draft&&Object.hasOwn(budRollNames,id)){BUD.draft.rollover=id;recRedraw();}},
+ 'bud-rollover-done':()=>{if(BUD.draft&&!budCapCheck(BUD.draft))backSheet();else recRedraw('bud-cap');},
+ 'bud-close':()=>budClose(), 'bud-close-keep':()=>{if(UI.sheet)UI.sheet.ask=null;render();},
+});
+function budBasis(r){const b=budGet(),hid=hiddenAmounts;return recGroup(esc(tr('Budget basis')),[
+ stCell(r.mode==='cash'?'Assigned in this period':'Starting allocation',{value:hid?esc(tr('Amounts are hidden')):esc(recFmt(r.mode==='cash'?r.capacity:r.env.reduce((n,e)=>n+e.stated,0))),chev:false}),
+ ...(r.mode==='cash'?[]:[stCell('Incoming rollover',{value:hid?esc(tr('Amounts are hidden')):esc(recFmt(r.env.reduce((n,e)=>n+e.carry,0),'EUR',{sign:true})),chev:false})]),
+ stCell('Confirmed limit changes',{value:hid?esc(tr('Amounts are hidden')):esc(recFmt(r.env.reduce((n,e)=>n+(e.adjustment||0),0))),chev:false}),
+ stCell('Rollover',{value:esc(tr(budRollNames[r.term.rollover])),chev:false}),
+ stCell('Positive carry cap',{value:hid?esc(tr('Amounts are hidden')):r.term.cap==null?esc(tr('No cap')):esc(recFmt(r.term.cap)),chev:false}),
+ stCell('Spent so far',{value:hid?esc(tr('Amounts are hidden')):esc(recFmt(r.spent)),chev:false}),
+ stCell('Remaining',{value:hid?esc(tr('Amounts are hidden')):esc(recFmt(r.remaining)),chev:false}),
+ ])+(!hid&&r.provisional?recBanner(tr('Provisional carry'),budDates(r.carryFrom),[],'info.circle'):'')
+ +(r.closed?recGroup(esc(tr('Closed basis')),[stCell('Closed spending',{value:hid?esc(tr('Amounts are hidden')):esc(recFmt(r.closed.spent)),chev:false}),stCell('Correction difference',{value:hid?esc(tr('Amounts are hidden')):esc(recFmt(r.spent-r.closed.spent,'EUR',{sign:true})),chev:false})]):'')
+ +(!isReadOnly()&&r.period.end<=REC_TODAY&&!r.closed?recGroup('',[stCell('Keep a closed snapshot',{action:'bud-close'})]):'');}
+Object.assign(RU_COPY,{'No rollover':'Без переноса остатка','Rollover':'Перенос остатка','Positive-only rollover':'Только положительный остаток','Signed rollover':'Остаток с учётом перерасхода','Positive carry cap · EUR':'Предел положительного остатка · EUR','Positive carry cap':'Предел положительного остатка','The policy carries this period’s remainder into the next period. Only positive carry is capped.':'Правило переносит остаток этого периода в следующий. Ограничивается только положительный остаток.','Leave the cap empty for no cap.':'Оставьте поле пустым, чтобы не ограничивать перенос.','Enter a valid nonnegative cap.':'Введите допустимый предел не меньше нуля.','No cap':'Без предела','Incoming rollover':'Входящий остаток','Budget basis':'Основание бюджета','Closed basis':'Зафиксированное основание','Closed spending':'Зафиксированные расходы','Correction difference':'Разница после исправления','Keep a closed snapshot':'Зафиксировать снимок периода','Provisional carry':'Предварительный перенос','This period and later':'Этот и последующие периоды'});
+
+/* Budget financial-day periods use inclusive ends and the original anchor day. */
+Object.assign(BUD, { view: {}, historyPage: 0 });
+const budDay = (iso) => { const [y,m,d] = String(iso).split('-').map(Number), dt = new Date(0); dt.setUTCHours(0,0,0,0); dt.setUTCFullYear(y,m-1,d); return dt; };
+const budISO = (d) => d.toISOString().slice(0,10);
+const budValidDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && Number(s.slice(0,4)) >= 1 && Number.isFinite(budDay(s).getTime()) && budISO(budDay(s)) === s;
+const budDays = (a,b) => Math.round((budDay(b)-budDay(a))/86400000);
+const budShift = (s,n) => { const d=budDay(s); d.setUTCDate(d.getUTCDate()+n); return d.getUTCFullYear() > 9999 ? null : budISO(d); };
+const budCycleNames = { day:'Daily', week:'Weekly', biweek:'Biweekly', month:'Monthly', year:'Yearly', custom:'Custom cycle' };
+function budBoundary(c,i) {
+  if (i < 0 || !budValidDate(c.start)) return null;
+  if (['day','week','biweek','custom'].includes(c.kind)) return budShift(c.start,i*({day:1,week:7,biweek:14,custom:budDays(c.start,c.end)+1}[c.kind]));
+  const a=budDay(c.start), months=(c.kind==='year'?12:1)*i, year=a.getUTCFullYear()+Math.floor((a.getUTCMonth()+months)/12), month=(a.getUTCMonth()+months)%12;
+  if (year>9999) return null;
+  const end=new Date(0); end.setUTCHours(0,0,0,0); end.setUTCFullYear(year,month+1,0);
+  const d=new Date(0); d.setUTCHours(0,0,0,0); d.setUTCFullYear(year,month,Math.min(a.getUTCDate(),end.getUTCDate())); return budISO(d);
+}
+function budPeriodAt(b,i) {
+  if (!Number.isSafeInteger(i) || i<0 || (!b.period.repeat && i>0)) return null;
+  const start=budBoundary(b.period,i); if (!start) return null;
+  const next=budBoundary(b.period,i+1); return {start,end:next?budShift(next,-1):'9999-12-31'};
+}
+function budIndex(b,date=REC_TODAY) {
+  const c=b.period; if (!c.repeat || date<c.start) return 0;
+  let i=['month','year'].includes(c.kind)?Math.floor(((Number(date.slice(0,4))-Number(c.start.slice(0,4)))*12+Number(date.slice(5,7))-Number(c.start.slice(5,7)))/(c.kind==='year'?12:1)):Math.floor(budDays(c.start,date)/({day:1,week:7,biweek:14,custom:budDays(c.start,c.end)+1}[c.kind]));
+  while(i>0 && budBoundary(c,i)>date)i--; while(budBoundary(c,i+1) && budBoundary(c,i+1)<=date)i++; return i;
+}
+const budSelected = (b=budGet(),key=budKey()) => b ? BUD.view[key] ?? budIndex(b) : 0;
+const budDate = (s) => budDay(s).toLocaleDateString(appLocale(),{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const budDates = (p) => p.start===p.end?budDate(p.start):`${budDate(p.start)} \u2013 ${budDate(p.end)}`;
+const budName = (cat,key=budKey()) => stCatRows(stSpace(key==='personal:fresh'?'personal':key)).find(c=>c.id===cat)?.name || categoryName(cat);
+const budRecords = (key=budKey()) => key==='personal'?D.ledger:recSpaceRecords(stSpace(key==='personal:fresh'?'personal':key)).map(r=>({...r,amountMinor:actualMinor(r.amount)}));
+function budRead(b=budGet(),i=budSelected(b),key=budKey()) {
+  if (!b) return null; const p=budPeriodAt(b,i); if(!p)return null;
+  const replay=budReplay(b,i,key), {records,env,term,provisional,carryFrom}=replay;
+  env.forEach(e=>{if(term.mode!=='cash')e.remaining=e.capacity-e.spent;});
+  const capacity=env.reduce((n,e)=>n+e.capacity,0),spent=env.reduce((n,e)=>n+e.spent,0),days=budDays(p.start,p.end)+1,elapsed=REC_TODAY<p.start?0:Math.min(days,budDays(p.start,REC_TODAY)+1);
+  return {key,index:i,period:p,env,records,term,mode:term.mode,provisional,carryFrom,closed:b.closed?.[i]||null,capacity,spent,remaining:env.reduce((n,e)=>n+e.remaining,0),days,elapsed,daysLeft:Math.max(0,budDays(REC_TODAY<p.start?p.start:REC_TODAY,p.end)+1),pace:elapsed/days};
+}
+function budProject() {
+  const b=budGet(); if(!b || !stOwn())return; const r=budRead(b); if(!r)return;
+  D.envelopes=r.env.map(e=>({c:e.cat,n:e.name,limit:e.capacity/100,spent:e.spent/100}));
+  D.budget={...D.budget,period:r.period,days:r.days,limit:r.capacity/100,spent:r.spent/100,remaining:r.remaining/100,pace:r.pace,paceAmount:Math.round(r.capacity*r.pace)/100,ahead:(r.spent-Math.round(r.capacity*r.pace))/100};
+  D.budgetRecords=r.records.filter(x=>recIsSpend(x)&&r.env.some(e=>e.cat===x.category)); D.budgetExcluded=r.records.filter(x=>recIsSpend(x)&&!r.env.some(e=>e.cat===x.category));
+  D.budgetCum=[...new Set(D.budgetRecords.map(x=>budDays(r.period.start,x.date)+1))].sort((a,b)=>a-b).map(day=>[day,recActualSum(D.budgetRecords.filter(x=>budDays(r.period.start,x.date)<day),-1)/100]); D.over=r.env.filter(e=>e.remaining<0).length;
+}
+const budReDeriveBase=rederive;
+rederive=()=>{budReDeriveBase();budProject();};
+function budCycleCheck(d) {
+  const c=d.period; if(!budValidDate(c.start))return tr('Choose a valid start date.');
+  if(c.kind==='custom'&&(!budValidDate(c.end)||c.end<c.start))return tr('End date must not precede the start date.'); return '';
+}
+function budCycleBody() {
+  const d=BUD.draft;if(!d)return '';const c=d.period,bad=budCycleCheck(d),preview=bad?[]:[0,1,2].map(i=>budPeriodAt(d,i)).filter(Boolean);
+  return recGroup(esc(tr('Cycle')),Object.entries(budCycleNames).map(([kind,name])=>stCell(name,{check:c.kind===kind,action:'bud-cycle-kind:'+kind})))
+    + `<label for="bud-start">${esc(tr('Start date'))}<input id="bud-start" type="date" value="${esc(c.start)}"></label>`
+    + (c.kind==='custom'?`<label for="bud-end">${esc(tr('End date'))}<input id="bud-end" type="date" value="${esc(c.end||c.start)}"></label>`:'')
+    + recGroup('',[stCell('Repeat this cycle',{toggle:!!c.repeat,action:'bud-repeat'})])
+    + (['month','year'].includes(c.kind)?`<p class="help">${esc(tr('Month-end: use the last valid day, then return to the original anchor day.'))}</p>`:'')
+    + `<div id="bud-cycle-preview">${recGroup(esc(tr('Period preview')),preview.map(p=>stCell(esc(budDates(p)),{raw:true,chev:false})))}</div>`
+    + recDock(bad,tr('Done'),'bud-cycle-done',!!bad,'bud-cycle-done');
+}
+function budCycleSoft(){const d=BUD.draft,bad=budCycleCheck(d);if(!bad)d.index=budIndex(d);recDockSet('bud-cycle-done',bad?{text:bad}:null,[],'');recPatch('bud-cycle-preview',recGroup(esc(tr('Period preview')),(bad?[]:[0,1,2].map(i=>budPeriodAt(d,i)).filter(Boolean)).map(p=>stCell(esc(budDates(p)),{raw:true,chev:false}))));}
+REC_FIELD['bud-start']=(t)=>{if(BUD.draft){BUD.draft.period.start=t.value;budCycleSoft();}};
+REC_FIELD['bud-end']=(t)=>{if(BUD.draft){BUD.draft.period.end=t.value;budCycleSoft();}};
+Object.assign(ACTION_HANDLERS,{
+  'bud-cycle':(_a,el)=>{if(BUD.draft&&!isReadOnly())p1Sheet(()=> 'Budget cycle',budCycleBody,el,{key:'bud:cycle'});},
+  'bud-cycle-kind':kind=>{if(!BUD.draft||!Object.hasOwn(budCycleNames,kind))return;BUD.draft.period.kind=kind;BUD.draft.index=0;if(kind==='custom')BUD.draft.period.end ||= budShift(BUD.draft.period.start,29);if(!budCycleCheck(BUD.draft))BUD.draft.index=budIndex(BUD.draft);recRedraw();},
+  'bud-repeat':()=>{if(BUD.draft){BUD.draft.period.repeat=!BUD.draft.period.repeat;recRedraw();}},
+  'bud-cycle-done':()=>{if(BUD.draft&&!budCycleCheck(BUD.draft))backSheet();else recRedraw('bud-start');},
+  'bud-prev':()=>budView(budSelected()-1), 'bud-next':()=>budView(budSelected()+1),
+  'bud-view':i=>{if(budPeriodAt(budGet(),Number(i))){UI.sheet=null;budView(Number(i));}},
+  'bud-periods':(_a,el)=>{BUD.historyPage=0;showSheet(()=> 'Budget periods',budHistoryBody,true,el,{key:'bud:history'});},
+  'bud-history-older':()=>{BUD.historyPage++;render();}, 'bud-history-newer':()=>{BUD.historyPage=Math.max(0,BUD.historyPage-1);render();},
+});
+function budView(i){const b=budGet();if(!b||!budPeriodAt(b,i))return;BUD.view[budKey()]=i;UI.cover=null;rederive();render();focusAction('bud-periods');}
+function budHistoryBody(){const b=budGet();if(!b)return '';const end=Math.max(0,budIndex(b)+2-BUD.historyPage*12),start=Math.max(0,end-11);return recGroup('',Array.from({length:end-start+1},(_,n)=>start+n).filter(i=>budPeriodAt(b,i)).map(i=>stCell(esc(budDates(budPeriodAt(b,i))),{raw:true,check:i===budSelected(b),action:'bud-view:'+i})))+`<div class="preview-actions">${start>0?actionButton('Earlier periods','bud-history-older'):''}${BUD.historyPage?actionButton('Later periods','bud-history-newer'):''}</div>`+recGroup(esc(tr('Previous configuration')),(BUD.archives[budKey()]||[]).map(v=>stCell(esc(budDate(v.at)+' · '+tr(budCycleNames[v.budget.period.kind])),{raw:true,action:'bud-history-version:'+v.id})));}
+const budSimple=()=>{const b=budGet(),r=b&&budRead(b);return !!r&&r.mode==='limit'&&r.term.rollover==='none'&&!r.closed&&r.period.start==='2026-09-01'&&r.period.end==='2026-09-30';};
+function budPeriodNav(r){const b=budGet();return `<div class="bud-period-nav" aria-label="${esc(tr('Budget periods'))}"><button type="button" class="btn-mini" data-action="bud-prev" aria-label="${esc(tr('Previous period'))}"${r.index?'':' aria-disabled="true"'}>${sf('chevron.backward')}</button><button type="button" class="btn-mini" data-action="bud-periods">${esc(budDates(r.period))}</button><button type="button" class="btn-mini" data-action="bud-next" aria-label="${esc(tr('Next period'))}"${budPeriodAt(b,r.index+1)?'':' aria-disabled="true"'}>${sf('chevron.forward')}</button></div>`;}
+function budPace(r){
+ const records=r.records.filter(x=>recIsSpend(x)&&budMatch(x,r.term.envelopes)).sort((a,b)=>a.date.localeCompare(b.date));let total=0;const points=records.map(a=>[budDays(r.period.start,a.date)+1,total+=recActualSum([a],-1)]),low=Math.min(0,r.capacity,...points.map(p=>p[1])),high=Math.max(1,r.capacity,...points.map(p=>p[1])),x=day=>12+day/r.days*296,y=v=>100-(v-low)/(high-low)*84;let path=`M12 ${y(0)}`;for(const [day,value]of points)path+=` H${x(day)} V${y(value)}`;path+=` H${x(r.elapsed)}`;
+ return `<svg class="bud-pace" preserveAspectRatio="none" viewBox="0 0 320 112" role="img" aria-label="${esc(tr(hiddenAmounts?'Amounts are hidden':r.mode==='cash'?'Cumulative spending':'Cumulative spending and even pace'))}">${hiddenAmounts?`<path d="M12 100H308" stroke="var(--track)" fill="none"/>`:`<path d="M12 ${y(r.capacity)}H308" stroke="var(--sep)"/>${r.mode==='limit'&&r.capacity>0?`<path d="M12 ${y(0)}L308 ${y(r.capacity)}" stroke="var(--label2)" stroke-dasharray="3 3" fill="none"/>`:''}<path d="${path}" stroke="var(--ink)" stroke-width="2.5" fill="none"/>`}</svg>`;
+}
+const budCatStyle=cat=>{const c=recCatById(cat);return c?.color?'--cc:var(--c-'+esc(c.color)+')':cc(cat);};
+function budEnvelopeRows(r,hidden=false){const coverage=r.mode==='cash'?budCoverage():[];return `<div class="rows">${r.env.map(e=>{const g=coverage.find(g=>g.index===r.index&&g.target===e.id),unfunded=(g?.unfundedCash||0)+(g?.unfundedCard||0);return row({lead:recLead({category:e.cat,catId:CAT[e.cat]?null:e.cat,space:ST.space}),t:esc(e.name),s:hidden?tr('Amounts are hidden'):msg('envelopeSpent',{spent:recFmt(e.spent),limit:recFmt(e.capacity)}),amt:hidden?m(0):m(e.remaining/100),chev:r.mode==='cash'&&!isReadOnly(),route:r.mode==='cash'&&!isReadOnly()?'bud-fund:'+e.id:undefined,extra:hidden?'<div class="mini"></div>':mini(e.capacity>0?e.spent/e.capacity:0,{over:e.spent>e.capacity,cc:budCatStyle(e.cat)}),action:!hidden&&!isReadOnly()&&(unfunded>0||r.mode==='limit'&&e.remaining<0)?`<button type="button" class="btn-mini" data-action="${r.mode==='cash'?'bud-move:'+e.id:'cover:'+e.cat}">${esc(tr('Cover'))}</button>`:''});}).join('')}</div>`;}
+function budLeadContents(r,hidden=false){return `${budPeriodNav(r)}${hidden?plHiddenHero():hero(r.remaining/100)}<p class="cap">${esc(tr('Remaining'))} · ${esc(tr(budModeNames[r.mode]))}<button type="button" class="info" data-action="budget-scope" aria-label="${esc(tr('Budget scope'))}">${sf('info.circle')}</button></p>${hidden?`<p class="sent-hidden">${esc(tr('Amounts are hidden'))}</p>`:`<div class="figs"><div class="f"><div class="k">${esc(tr(r.mode==='cash'?'Assigned in this period':'Starting allocation'))}</div><div class="v">${recFmt(r.mode==='cash'?r.capacity:r.env.reduce((n,e)=>n+e.stated,0))}</div></div><div class="f"><div class="k">${esc(tr('Spent so far'))}</div><div class="v">${recFmt(r.spent)}</div></div></div>`}${budPace(r)}`;}
+function budPlanningBody(hidden=false){const r=budRead();if(!r)return '';const env=sec({title:'Envelopes',body:budEnvelopeRows(r,hidden)})+budFundingControls(r);return `<div class="lead">${trow(T('planning'),'')}${budLeadContents(r,hidden)}</div><div class="page">${p1PlanningBlocks({env,upcoming:hidden?plHiddenUpcomingBlock():plUpcomingBlock(),subs:plSubsBlock({chev:!hidden}),hidden})}</div>`;}
+const budPlanningBase=screenPlanning,budPrivateBase=privatePlanning;
+screenPlanning=()=>budGet()&&!budSimple()?budPlanningBody():budPlanningBase();
+SCREENS.planning[3]=screenPlanning;
+privatePlanning=()=>budGet()&&!budSimple()?budPlanningBody(true):budPrivateBase();
+const budScopeBase=budgetScopeDetail;
+budgetScopeDetail=()=>{if(budSimple()){budScopeBase();return;}const b=budGet(),r=budRead(b);if(!r)return;showSheet(()=> 'Budget scope',()=>`${recGroup('',[stCell('Cycle',{value:esc(tr(budCycleNames[b.period.kind])),chev:false}),stCell('Period',{value:esc(budDates(r.period)),chev:false}),stCell('Currency',{value:b.cur,chev:false}),stCell('Mode',{value:esc(tr(budModeNames[r.mode])),chev:false})])}${budBasis(r)}${['month','year'].includes(b.period.kind)?`<p>${esc(tr('Month-end: use the last valid day, then return to the original anchor day.'))}</p>`:''}${recGroup(esc(tr('Included actual source records')),r.records.filter(x=>recIsSpend(x)&&r.env.some(e=>e.cat===x.category)).map(x=>stCell(esc(payeeOf(x)),{raw:true,value:hiddenAmounts?undefined:esc(recFmt(x.amountMinor)),action:'record:'+x.id})))}${budScopeAction()}`,true,null,{key:'bud:scope'});};
+const budPlanCashLeftBase=pevCashLeft;
+pevCashLeft=(planId,key=plnKey())=>{const original=budPlanCashLeftBase(planId,key);return original==null?null:Math.max(0,original-budHolds(key).reduce((n,a)=>n+a.minor,0));};
+Object.assign(RU_COPY,{'Daily':'Каждый день','Weekly':'Каждую неделю','Biweekly':'Каждые две недели','Monthly':'Каждый месяц','Yearly':'Каждый год','Custom cycle':'Свой цикл','Budget cycle':'Цикл бюджета','Cycle':'Цикл','Start date':'Дата начала','End date':'Дата окончания','Repeat this cycle':'Повторять цикл','Period preview':'Предпросмотр периодов','Budget periods':'Периоды бюджета','Previous period':'Предыдущий период','Next period':'Следующий период','Earlier periods':'Более ранние периоды','Later periods':'Более поздние периоды','Choose a valid start date.':'Выберите допустимую дату начала.','End date must not precede the start date.':'Дата окончания не может быть раньше даты начала.','Month-end: use the last valid day, then return to the original anchor day.':'Конец месяца: используется последний допустимый день, затем возвращается исходный день начала.','Starting allocation':'Начальное распределение','Cumulative spending and even pace':'Накопленные расходы и равномерный темп'});
+
 p1Reset();
 /* /LANE:budget JS */
 /* LANE:occurrences JS (owned by the occurrences lane: occurrence actions of a planned payment (Approve, Skip, Postpone, Record early, Link a record, one payment for several plans) and the plan lifecycle (edit this or later, pause, resume, end, month-end clamp); it also holds the extension points that the subscription and plan lanes use; keep this block in place) */
@@ -15924,7 +16268,8 @@ function subHero(minor, cur) { /* the charge amount in its own currency, with th
   const dg = recDigits(cur), abs = (minor / 10 ** dg).toLocaleString(appLocale(), { minimumFractionDigits: dg, maximumFractionDigits: dg });
   return `<div class="hero" aria-label="${esc(recFmt(minor, cur))}">${S.lang === 'ru' ? `<span>${abs}</span><span class="cur"> ${SYM[cur] || cur}</span>` : `<span class="cur">${SYM[cur] || cur}</span><span>${abs}</span>`}</div>`;
 }
-function subPayments(s) { return budMonth().filter((r) => payeeOf(r) === s.name && r.amountMinor < 0); }
+const subCalendarActuals=()=>stOwn()?D.monthActual:recSpaceRecords(stSpace()).filter(r=>r.date>=REC_OPEN_DATE&&r.date<=REC_TODAY).map(r=>({...r,amountMinor:actualMinor(r.amount)}));
+function subPayments(s) { return subCalendarActuals().filter((r) => payeeOf(r) === s.name && r.amountMinor < 0); }
 const subIntervalText = (t) => recRepeatText(t.interval, t.anchor);
 function subActionCells(s) { /* the writer actions of a state; the menu and the page share them */
   const id = s.id, st = subState(s), cell = (label, icon, action, cls = 'action') => stCell(label, { icon, cls, action });
@@ -16420,7 +16765,7 @@ const SW_NEAR = 3; /* days an eligible candidate may sit from its planned date *
 const swRecordMoney = (r) => { const original = recParseOriginal(r.originalAmount); return { cur: r.cur || original?.cur || 'EUR', minor: Math.abs(r.curMinor ?? original?.minor ?? r.amountMinor) }; };
 const swLinked = (r) => !!r.planId || OCC.links.some((l) => l.rec === r.id);
 function swCheck(key = subKey()) { /* Matching is a suggestion, never evidence that a slot was paid. */
-  const sp = stSpace(), recs = budMonth().filter((r) => r.amountMinor < 0 && recTypeOf(r) === 'Expense' && !TRASHED.has(r.id)
+  const sp = stSpace(), recs = subCalendarActuals().filter((r) => r.amountMinor < 0 && recTypeOf(r) === 'Expense' && !TRASHED.has(r.id)
     && (!r.space || r.space === sp.id) && (r.demo === undefined || r.demo === stOwn()) && !swLinked(r));
   const used = new Set(), slots = subList(key).filter(swOpen).flatMap((s) => swPastDates(s).map((iso) => ({ s, iso })));
   slots.sort((a, b) => a.iso.localeCompare(b.iso) || a.s.id.localeCompare(b.s.id));
@@ -16653,7 +16998,7 @@ const f2 = (v) => v.toFixed(2);
 /* Fixture history: the recorded subscription spending of the Personal space from October 2025 to August 2026 (Cloud storage from March, an Internet price rise in June).
    September 2026 is the recorded Subscriptions category of the ledger to date. */
 const SV_HISTORY = [5288, 5288, 5288, 5488, 5488, 5787, 5787, 5787, 6287, 6287, 6287];
-function svPast() { return [...SV_HISTORY, budMonth().filter((r) => r.category === 'subs' && r.amountMinor < 0).reduce((s, r) => s - r.amountMinor, 0)]; }
+function svPast() { return [...SV_HISTORY, subCalendarActuals().filter((r) => r.category === 'subs' && r.amountMinor < 0).reduce((s, r) => s - r.amountMinor, 0)]; }
 function svCompare(data) {
   if (subKey() !== 'personal') return ''; /* the history is a fixture of the Personal demo ledger */
   const past = svPast(), next = data.months.map((mo) => mo.eur), cum = (xs) => xs.reduce((out, v) => [...out, (out[out.length - 1] || 0) + v], []), P = cum(past), N = cum(next);
@@ -17510,7 +17855,10 @@ function pevCashLeft(planId, key = plnKey()) { /* the goal balances are part of 
   const eligible = pevEligible(key);
   return eligible === null ? null : Math.max(0, eligible - pevSources(key).reduce((n, s) => n + pevHeldOthers(s.id, planId, key), 0));
 }
-const pevAvailable = (source, planId, key = plnKey()) => pevCashLeft(planId, key) === null ? null : Math.min(pevCashLeft(planId, key), Math.max(0, pevSources(key).find((s) => s.id === source).balance - pevHeldOthers(source, planId, key)));
+const pevAvailable = (source, planId, key = plnKey()) => {
+  if(source==='pool'){const f=budFundingRead(key);return f.unassigned==null?null:f.unassigned+pevHeld(planId,'pool');}
+  return pevCashLeft(planId,key)===null?null:Math.min(pevCashLeft(planId,key),Math.max(0,(pevSources(key).find(s=>s.id===source)?.balance||0)-pevHeldOthers(source,planId,key)));
+};
 function pevBacking(plan) { /* accepted allocation order decides coverage if current cash falls; stored assignments stay intact */
   let cash = pevEligible(plan.key); if (cash === null) return null;
   const goals = new Map(pevGoals(plan.key).map((g) => [g.id, g.balance])), paid = new Map();
