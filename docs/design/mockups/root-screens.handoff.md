@@ -1944,3 +1944,7 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   squashed every category glyph to 22×16 and the Laptop plan insight glyph to
   16×4, and icon tiles in the lead lost their identity mix. The rules now select
   `section.tile` only.
+- R2 Sheet buttons: `.preview-sheet button` gave every button in a sheet the
+  action look (fill 2, radius 14). Filters and Envelopes rows (`.row-main`)
+  became separate grey cards and unselected entry-form segments got their own
+  fill. The rule now excludes `.row-main` and segment buttons.

@@ -12,7 +12,7 @@ evidence file, review the atomic diff, and commit it on main.
 ## 2. Root screens
 
 - [x] R1 Icon tiles no longer inherit the dashboard `.tile` padding and direction.
-- [ ] R2 `.preview-sheet button` styles only action buttons, not rows or segments.
+- [x] R2 `.preview-sheet button` styles only action buttons, not rows or segments.
 - [ ] R3 Segmented controls keep a 32 pt track with a 44 pt hit area and one selected style.
 - [ ] R4 List sections use radius 26 at margin 20 with 52 pt rows.
 - [ ] R5 Category rows use the identity tile everywhere; stickers stay on chips and covers.

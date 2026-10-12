@@ -89,5 +89,27 @@ class IconTileCollisionTests(unittest.TestCase):
                     self.assertNotEqual(t['bg'], 'rgba(120, 120, 128, 0.14)', t)  # not the lead fill of a dashboard tile
 
 
+
+class SheetButtonScopeTests(unittest.TestCase):
+    """R2: the action-button style of a sheet must not turn list rows or segments into grey cards."""
+
+    MEASURE = """const look = (b) => { const cs = getComputedStyle(b); return cs.backgroundColor + ' ' + cs.borderTopLeftRadius; };
+const out = {};
+handleAction('filters', document.body);
+out.rows = [...document.querySelectorAll('[role="dialog"] .row-main')].map(look);
+UI.sheet = null; render(); handleAction('entry:Expense', document.body);
+out.segs = [...document.querySelectorAll('[role="dialog"] .seg button:not([aria-pressed="true"])')].map(look);
+out.actions = [...document.querySelectorAll('[role="dialog"] .preview-actions button:not([class])')].map(look);
+return out;"""
+
+    def test_rows_and_unselected_segments_in_sheets_keep_their_own_look(self):
+        data = chrome_cases([('screen=transactions&mode=light&pal=harbor', '', self.MEASURE)])[0]
+        self.assertTrue(data['rows'] and data['segs'], data)
+        for look in data['rows'] + data['segs']:
+            self.assertFalse(look.startswith('rgba(118, 118, 128, 0.12)'), data)
+        for look in data['rows']:
+            self.assertFalse(look.endswith(' 14px'), data)
+
+
 if __name__ == '__main__':
     unittest.main()
