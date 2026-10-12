@@ -1791,7 +1791,7 @@ const UCS_CMP_CASES = [
     why: 'The difference follows "на" and the word "меньше" gives its direction. The category chip follows a dash and its change follows a colon.' },
 ];
 
-/* ===== 6. Savings goal (proposal for a Plans block; goals are not in the product scope). The goal name is the title. ===== */
+/* ===== 6. Savings goal (proposal for a Plans block; savings goals are planned in F-040; these layouts remain proposals). The goal name is the title. ===== */
 const UCS_GOAL = {
   screen: ['Bike helmet', 'Велошлем'], block: ['Bike helmet', 'Велошлем'], control: false, proposal: true, open: true,
   route: ['Open goal', 'Открыть цель'], openIcon: 'flag', actions: [{ label: ['Edit goal', 'Изменить цель'], icon: 'pencil' }],
@@ -1839,7 +1839,7 @@ const UC_SCREENS_GROUPS = [
   { id: 'trip', title: 'Trip page', why: 'The summary of a trip page (§4, §8) in the Context cover card style; the last board compares the lead style. Reference: Splitwise Winter Trip (Mobbin). The sentence never repeats the spent hero: it gives your share, the largest category, or the booking. Synthetic data: Lisbon, 22–28 Sep, €900.00 planned, three members. The panel card style does not change the cover boards.', cases: ucsCases(UCS_TRIP_CASES, UCS_TRIP.screen) },
   { id: 'insight', title: 'Insight detail', why: 'The detail of one supported personal observation (§4 Insights). Reference: Monzo "Your average monthly spending" (Mobbin). The hero is the fact figure, the caption states the basis, the sentence gives the other facts with one chip, and the one action corrects the input: Categorize, Exclude a record, or Add rate.', cases: ucsCases(UCS_INS_CASES, UCS_INS.screen) },
   { id: 'compare', title: 'Comparison with the previous period', why: 'The Overview Difference card compared with the same span of the previous period. Reference: Lloyds spending insights and Copilot cash flow (Mobbin). The hero stays the signed Difference; the caption names the compared span once; the sentence gives the difference as "€212.40 less than in 1–24 Aug".', cases: ucsCases(UCS_CMP_CASES, UCS_CMP.screen) },
-  { id: 'goal', title: 'Savings goal', proposal: true, why: 'Proposal for a Plans block (§4 lists goal blocks as optional; goals are not in the product scope). Reference: Rocket Money and KOHO (Mobbin). The goal name is the sheet title, the hero is the saved amount, the caption gives the target, and the sentence states the per-day amount with the date as a chip. Synthetic data: €50.00 by 6 Nov, €32.00 saved.', cases: ucsCases(UCS_GOAL_CASES, UCS_GOAL.screen) },
+  { id: 'goal', title: 'Savings goal', proposal: true, why: 'Proposal for a Plans block (§4 lists goal blocks as optional; savings goals are planned in F-040; these layouts remain proposals). Reference: Rocket Money and KOHO (Mobbin). The goal name is the sheet title, the hero is the saved amount, the caption gives the target, and the sentence states the per-day amount with the date as a chip. Synthetic data: €50.00 by 6 Nov, €32.00 saved.', cases: ucsCases(UCS_GOAL_CASES, UCS_GOAL.screen) },
 ];
 
 const UC_SCREENS_NOTES = [
@@ -1891,11 +1891,12 @@ const UC_SCREENS_OPEN = [
   'A percent in a sentence: the category above its usual share (ucs-ins-share) and the comparison as a percent (ucs-cmp-percent). §4 limits a sentence to amounts and counts.',
   'The warning or negative symbol inside a caption (ucs-budget-ahead, ucs-budget-over, ucs-goal-behind): §5 defines the symbol for the chart label and the envelope bar; the caption form with the status unit after the even-pace amount is a proposal.',
   'Read-only as a status word in the caption with the owner after it (ucs-trip-readonly): §8 asks for the reason in one line but does not define the form.',
-  'Savings goals: the whole Goal group is a proposal for an optional Plans block with the goal name as the sheet title; goals are not in the product scope.',
+  'Savings goals: the whole Goal group is a proposal for an optional Plans block with the goal name as the sheet title; savings goals are planned in F-040; these layouts remain proposals.',
   'Percent, count, pace, and day-count hero kinds (ucs-ins-share, ucs-ins-repeat, ucs-ins-recurring, ucs-ins-recurring-two, ucs-goal-percent, ucs-trip-before): §2 defines the amount hero only.',
 ];
 
 const UC_SCREENS_HANDOFF = [
+  ['Planning · Savings goal (2026-10-12)', 'Savings goals are planned in F-040. These catalog layouts remain proposals for the optional dashboard block; they do not implement goal creation, contributions, or withdrawals.', 'Scope wording was corrected after the UI coverage audit. Regression checks render this handoff. Proposed native checks cover goal creation/editing, contribution and withdrawal effects, missing basis, failed save, hidden values, and VoiceOver; native checks remain unrun.'],
   ['Planning · Budget', 'The summary card view with Remaining as the hero and a caption of Text views joined by separators; a status unit is a Label with an SF Symbol in the warning or negative color, with fixedSize so it never breaks; the pace chart follows the card.', 'Remaining after overspend equals limit minus spent; the even-pace amount appears once, in the caption or in the figures row.'],
   ['Capital · Net worth', 'The same view with control: false and an as-of date caption; Incomplete when any asset is unreviewed.', 'The hero equals reviewed assets minus liabilities; the count of unreviewed accounts matches the list.'],
   ['Trip page', 'The cover card style: the cover tile and the trip name in the title row, the dates at the trailing edge; Link existing records as the content button; no editing controls in a read-only space.', 'The share equals the total divided by the member count; a GEL record shows Estimate until a current rate exists.'],

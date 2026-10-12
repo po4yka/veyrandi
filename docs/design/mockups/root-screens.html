@@ -274,6 +274,7 @@ svg.line .lbl{font:400 12px var(--font-content);fill:var(--lead-ink2);font-varia
 svg.line .lbl.cur{fill:var(--lead-ink);font-weight:600}
 svg.line .lbl.delta{font-size:11px;font-weight:500;fill:var(--lead-ink)}.app.xl svg.line .lbl.delta{font-size:14px}
 svg.line .pt{cursor:pointer;outline:none}
+.capital-history .seg button{min-width:44px;box-sizing:border-box}
 svg.line .pt:focus-visible .hit,svg.line .pt[aria-pressed=true] .hit{fill:var(--lead-fill)}
 .lead .ctitle{font:600 15px var(--font-content);color:var(--lead-ink)}
 .lead .rline{font:400 15px/1.35 var(--font-content);color:var(--lead-cap);margin:4px 0 0;font-variant-numeric:tabular-nums}
@@ -3149,7 +3150,7 @@ const L2 = (x) => (Array.isArray(x) ? x[S.lang === 'ru' ? 1 : 0] : x);
 function ruPlural(n, forms) { n = Math.abs(Math.round(n)); const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? forms[0] : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? forms[1] : forms[2]; }
 /* hero kinds beyond an amount: count, days, percent (the unit at 0.58 of the digits, Medium, caption color, on the baseline), pace (an amount with a per-day unit) */
 function heroUnit(kind, value, unit, o = {}) {
-  const n = hiddenAmounts && o.hide ? '••' : Math.abs(Math.round(value)).toLocaleString(appLocale());
+  const n = hiddenAmounts && o.hide ? '••' : Math.abs(o.fractionDigits === undefined ? Math.round(value) : value).toLocaleString(appLocale(), { maximumFractionDigits: o.fractionDigits || 0 });
   const u = (text, cls = '') => `<span class="unit${cls}">${esc(L2(text) || '')}</span>`;
   if (kind === 'percent') return `<div class="hero hero-unit hero-percent" aria-label="${esc(n + ' ' + (S.lang === 'ru' ? ruPlural(value, ['процент', 'процента', 'процентов']) : 'percent'))}"><span>${n}</span>${u('%', S.lang === 'ru' ? ' pct ru' : ' pct')}</div>`;
   if (kind === 'pace') return hero(value, o.cur || 'EUR').replace('class="hero"', 'class="hero hero-pace"').replace(/<\/div>$/, `${u(unit || ['a day', 'в день'])}</div>`);
@@ -3738,7 +3739,7 @@ function screenTransactions() {
     ${trow(T('transactions'), stepper('Sep 2026', { last: true }))}
     ${recordSearchBar()}
     ${recordFilters()}
-    <div class="record-summary" aria-label="${esc(tr("Matching record summary"))}"><p>${msg('recordSummary', {count:filtered ? countText(matching.length, 'matching record', 'matching records', 'найденная операция', 'найденные операции', 'найденных операций') : countText(matching.length + recXferDates().length /* LANE:records: a transfer group counts once */, 'transaction', 'transactions', 'операция', 'операции', 'операций'),date:fixtureDate(TODAY.label)})}</p><div class="figs"><div class="f"><div class="k">${tr("Income")}</div><div class="v pos">${approxM(income, matching.filter((x) => x.amountMinor > 0))}</div></div><div class="f"><div class="k">${tr("Expense")}</div><div class="v">${approxM(expense, matching.filter((x) => x.amountMinor < 0))}</div></div><div class="f"><div class="k">${tr("Difference")}</div><div class="v">${approxM(income - expense, matching, { sign: true })}</div></div></div></div>
+    <div class="record-summary" aria-label="${esc(tr("Matching record summary"))}"><p>${msg(UI.filters.Day || UI.filters.Date && recDateRangeOf(UI.filters.Date) ? 'recordFilteredSummary' : 'recordSummary', {scope:UI.filters.Day ? recordDate(UI.filters.Day) : recFilterValueText('Date', UI.filters.Date),count:filtered ? countText(matching.length, 'matching record', 'matching records', 'найденная операция', 'найденные операции', 'найденных операций') : countText(matching.length + recXferDates().length /* LANE:records: a transfer group counts once */, 'transaction', 'transactions', 'операция', 'операции', 'операций'),date:fixtureDate(TODAY.label)})}</p><div class="figs"><div class="f"><div class="k">${tr("Income")}</div><div class="v pos">${approxM(income, matching.filter((x) => x.amountMinor > 0))}</div></div><div class="f"><div class="k">${tr("Expense")}</div><div class="v">${approxM(expense, matching.filter((x) => x.amountMinor < 0))}</div></div><div class="f"><div class="k">${tr("Difference")}</div><div class="v">${approxM(income - expense, matching, { sign: true })}</div></div></div></div>
   </div>`;
   const dates = [...new Set([...D.monthActual.map((x) => x.date), ...recXferDates()])].sort().reverse(); /* LANE:records */
   const dayExpense = (date) => actualSum(D.monthActual.filter((x) => x.date === date), -1);
@@ -4020,6 +4021,7 @@ function compactMoney(v) {
 /* Net worth history in the Swift Charts idiom: hairline gridlines with trailing compact value labels, a neutral line for the earlier periods meeting a tinted segment for the current period (DESIGN.md §5 trend rule), haloed marks, a date-proportional x axis. An incomplete current snapshot draws no mark and no segment. Hidden mode keeps fixed tracks and dates only. */
 function netWorthChart(o = {}) {
   const xl = S.size === 'xxL', big = typeof ipdRegular === 'function' && ipdRegular(), W = big ? Math.min(ipdChartW(400), 720) : ipdChartW(400) /* LANE:ipad: a readable aspect on iPad, at most 720 pt wide */, H = big ? (xl ? 230 : 200) : xl ? 170 : 140, top = 14, base = H - 24, fs = xl ? 15 : 12, est = (t) => t.length * fs * 0.58;
+  const displayW = big ? W : PROFILES[S.profile].width - 40, hitRadius = 22 * Math.max(1, W / displayW);
   const series = o.hidden ? { points: capitalSnapshots(), ticks: [0, 0.5, 1] } : capitalSeries();
   /* the value gutter fits its widest label (Russian "12 тыс. €" at xxL is wider than the fixed gutter) */
   const gutter = Math.max(xl ? 60 : 46, o.hidden ? 0 : Math.ceil(Math.max(...series.ticks.map((v) => est(compactMoney(v))))) + 8);
@@ -4071,7 +4073,7 @@ function netWorthChart(o = {}) {
     const mark = x.current
       ? `<circle data-snapshot-date="${x.date}" data-snapshot-kind="current" cx="${cx}" cy="${cy}" r="5" fill="var(--tint-lead)" stroke="var(--lead)" stroke-width="2"/>`
       : `<circle data-snapshot-date="${x.date}" data-snapshot-kind="month-end" cx="${cx}" cy="${cy}" r="3" fill="var(--lead-ink2)" stroke="var(--lead)" stroke-width="1.5"/>`;
-    return `<g class="pt" role="button" tabindex="0" data-action="capital-pick:${x.date}" aria-label="${esc(label)}" aria-pressed="${x.date === UI.capitalPick}"><circle class="hit" cx="${cx}" cy="${cy}" r="14" fill="transparent"/>${mark}</g>`;
+    return `<g class="pt" role="button" tabindex="0" data-action="capital-pick:${x.date}" aria-label="${esc(label)}" aria-pressed="${x.date === UI.capitalPick}"><circle class="hit" cx="${cx}" cy="${cy}" r="${hitRadius.toFixed(3)}" fill="transparent"/>${mark}</g>`;
   }).join('');
   const last = valid[valid.length - 1];
   const aria = msg('capitalChartLabel', { first: fixtureDate(series.first.label + ' 2026'), last: fixtureDate(last.label + ' 2026'), from: fmt(series.first.value), to: fmt(last.value), change: fmt(r2(last.value - series.first.value), 'EUR', { sign: true }) });
@@ -4369,7 +4371,6 @@ const RU_COPY = {
   "No complete comparison is available in this scope.": "В выбранном периоде нет данных для полного сравнения.",
   "Category contributions to change": "Вклад категорий в изменение",
   "Second week minus first week": "Вторая неделя минус первая",
-  "About 0.5 of a monthly net pay": "Около 0,5 месячного дохода после налогов",
   "Next 12 months, with known price changes": "Следующие 12 месяцев с известными изменениями цен",
   "September coverage": "Данные за сентябрь",
   "Records through 24 Sep. No August records to compare.": "Операции по 24 сентября. Данных за август для сравнения нет.",
@@ -4653,6 +4654,7 @@ const MESSAGES = {
     "Search: {query}",
     "Поиск: {query}"
   ],
+  "recordFilteredSummary": ["{count} · {scope} · all accounts", "{count} · {scope} · все счета"],
   "recordSummary": [
     "{count} · 1–{date} · all accounts",
     "{count} · 1–{date} · все счета"
@@ -5600,28 +5602,56 @@ ACTION_HANDLERS['filter-remove'] = (field) => {
   document.querySelector('[data-action="filters"]')?.focus({ preventScroll: true });
 };
 function recordField(record, field) {
-  return { Account: record.account, Type: recTypeOf(record), Category: (CAT[record.category] || CAT.uncat)[0], Currency: recCurrencyOf(record) }[field]; /* LANE:records */
+  const r = recSearchView(record);
+  return { Account: r.account, Type: recTypeOf(r), Category: recCatOf(r) ? recCatName(r) : r.catName || (CAT[r.category] || CAT.uncat)[0], Currency: recCurrencyOf(r) }[field]; /* LANE:records */
 }
 
 function queryMoney(text) {
-  let input = String(text).trim().replace(/^[-+−]/, '');
-  const symbol = /^([€₾$])\s*(.+)$/.exec(input) || /^(.+?)\s*([€₾$])$/.exec(input);
+  let input = String(text).trim().replace(/^[-+−]/, '').toUpperCase();
+  const symbol = /^([€₾$₽¥]|[A-Z]{3})\s*(.+)$/.exec(input) || /^(.+?)\s*([€₾$₽¥]|[A-Z]{3})$/.exec(input);
   let currency = null;
   if (symbol) {
-    const first = /^[€₾$]$/.test(symbol[1]);
-    currency = {'€':'EUR','₾':'GEL','$':'USD'}[first ? symbol[1] : symbol[2]];
+    const first = /^([€₾$₽¥]|[A-Z]{3})$/.test(symbol[1]), token = first ? symbol[1] : symbol[2];
+    currency = REC_SYM_CUR[token] || token;
+    if (!recCurList().includes(currency)) return null;
     input = first ? symbol[2] : symbol[1];
   }
-  if (/^\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:,\d{1,2})?$/.test(input)) input = input.replace(/[ \u00a0\u202f]/g, '');
-  else if (/^\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?$/.test(input)) input = input.replace(/,/g, '');
-  const minor = amountMinor(input);
-  return minor === null ? null : {minor,currency};
+  if (/^\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:,\d+)?$/.test(input)) input = input.replace(/[ \u00a0\u202f]/g, '');
+  else if (/^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(input) && !(S.lang === 'ru' && /^\d+,\d+$/.test(input))) input = input.replace(/,/g, '');
+  if (!/^\d+(?:[.,]\d+)?$/.test(input)) return null;
+  return { text: input, currency };
+}
+function recSearchAmounts(record) {
+  const r = recSearchView(record);
+  if (r.kind === 'transfer') return [{ minor: r.group.sent, cur: r.group.fromCur }, { minor: r.group.received, cur: r.group.toCur }];
+  if (r.kind === 'plan' || r.kind === 'draft') return [];
+  const original = recParseOriginal(r.originalAmount), amounts = [{ minor: Math.abs(r.amountMinor), cur: 'EUR' }];
+  if (original) amounts.push({ minor: original.minor, cur: original.cur });
+  else if (r.cur && r.curMinor !== undefined) amounts.push({ minor: Math.abs(r.curMinor), cur: r.cur });
+  return amounts;
+}
+function recMatchMoney(record, query) {
+  return recSearchAmounts(record).some(({ minor, cur }) => {
+    if (query.currency && query.currency !== cur) return false;
+    const parsed = recParseAmount(query.text, cur);
+    return !parsed.error && parsed.minor === minor;
+  });
+}
+function recSearchView(record) {
+  if (record.kind === 'transfer' || record.kind === 'plan' || record.kind === 'draft') return record;
+  return recordView(record.id) || recOutsideRecord(record.id) || record;
+}
+function recSearchText(record) {
+  const r = recSearchView(record), extra = r.kind === 'transfer' ? r.group : r.kind === 'draft' ? r.d : r;
+  const category = recCatName(r), builtIn = (CAT[r.category] || CAT.uncat)[0];
+  return [r.title, r.account, extra?.from, extra?.to, extra?.note, extra?.notes,
+    extra?.payee, extra?.merchant, ...(extra?.tags || []), category, builtIn,
+    RU_COPY[builtIn], r.subcategory, r.subcategoryName].filter(Boolean).join(' ').toLocaleLowerCase(appLocale());
 }
 function filteredRecords() {
-  const query = UI.query.toLowerCase().trim();
-  const parsedQuery = queryMoney(query);
-  const numeric = parsedQuery?.minor;
-  return recFilterSource().filter((record) => recMatchFilters(record) && (!query || (numeric !== undefined ? !hiddenAmounts && ((!parsedQuery.currency || parsedQuery.currency === 'EUR') && Math.abs(record.amountMinor) === numeric || (!parsedQuery.currency || parsedQuery.currency === 'GEL') && recMatchOriginal(record, 'GEL', numeric)) /* LANE:records */ : `${record.title} ${record.account} ${CAT[record.category][0]} ${RU_COPY[CAT[record.category][0]] || ''}`.toLowerCase().includes(query))));
+  const query = UI.query.toLocaleLowerCase(appLocale()).trim(), parsedQuery = queryMoney(query);
+  return recFilterSource().filter((record) => recMatchFilters(record) && (!query ||
+    (parsedQuery ? !hiddenAmounts && recMatchMoney(record, parsedQuery) : recSearchText(record).includes(query))));
 }
 function renderRecordList() { return recResultList(filteredRecords()); /* LANE:records: the result page, with transfers, plans, drafts, and the empty day */ }
 
@@ -6738,7 +6768,9 @@ Object.assign(RU_COPY, {
   'What changed this month?': 'Что изменилось в этом месяце?',
 });
 Object.assign(MESSAGES, {
-  anLaptopSentence: ['The plan of {amount} is half of the net pay of {pay}, recorded as {chip} on {date}.', 'План — {amount}, половина дохода после налогов {pay}. Категория записи от {date} — {chip}.'],
+  anLaptopSentence: ['The plan of {amount} is about {ratio} of the net pay of {pay}, recorded as {chip} on {date}.', 'План — {amount}, около {ratio} дохода после налогов {pay}. Категория записи от {date} — {chip}.'],
+  anLaptopInvalidPay: ['Net pay must be positive to compare the plan of {amount}.', 'Для сравнения плана {amount} доход после налогов должен быть положительным.'],
+  anLaptopRatio: ['About {ratio} of a monthly net pay', 'Около {ratio} месячного дохода после налогов'],
   anLaptopNoPay: ['No net pay record in this scope, so the plan of {amount} has no comparison.', 'В этой выборке нет записи о доходе, поэтому план {amount} не с чем сравнить.'],
   anLaptopHidden: ['The laptop plan compared with the monthly net pay. Amounts are hidden.', 'План покупки ноутбука в сравнении с месячным доходом после налогов. Суммы скрыты.'],
   anLaptopBasis: ['Basis: the planned purchase of {amount} against the net pay of {pay} for 160 paid hours in September. Work hours are a money comparison, not time lost.', 'Основа: планируемая покупка {amount} в сравнении с доходом после налогов {pay} за 160 оплаченных часов в сентябре. Рабочие часы — сравнение денег, а не потерянного времени.'],
@@ -6793,7 +6825,7 @@ Object.assign(MESSAGES, {
 
 /* --- shared helpers of the lane --- */
 const AN = { ai: null, report: { period: true, account: null, category: null }, seen: new Set() };
-const AN_LAPTOP = { amount: 1600, hours: 80 }; /* the planned purchase: 0.5 of the September net pay of 3200.00 for 160 paid hours */
+const AN_LAPTOP = { amount: 1600 }; /* the synthetic purchase cost; equivalents use the current net pay and the stated 160 paid hours */
 const AN_AI_EXAMPLE = [{ id: 'market', source: 'groceries', target: 'travel' }]; /* the Lari market record of 22 Sep: Groceries → Travel */
 const AN_MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const AN_MON_RU = ['янв.','февр.','мар.','апр.','мая','июн.','июл.','авг.','сент.','окт.','нояб.','дек.']; /* the Intl ru-RU short form, as in 1–24 сент. */
@@ -6812,18 +6844,28 @@ const anCatTotal = (id) => actualSum(D.monthActual.filter((x) => x.category === 
 const anAct = (label, action, icon) => `<button type="button" class="act" data-action="${esc(action)}">${icon ? sf(icon) : ''}${esc(tr(L2(label)))}</button>`;
 const anRecordRow = (r, o = {}) => row({ lead: glyph(r.category), t: esc(r.title), s: o.category ? `${esc(categoryName(r.category))} · ${esc(recordDate(r.date))}` : `${esc(recordDate(r.date))} · ${esc(r.account)}`, ...recRowAmounts(r, r.amountMinor, { sign: r.amountMinor > 0 }), amtCls: r.amountMinor > 0 ? 'pos' : '', route: 'record:' + r.id });
 
+/* One current basis for the card, detail, bar, and spoken values. This is a presentation fixture, not a native calculation engine. */
+function anLaptopValues() {
+  const pay = D.monthActual.find((x) => x.id === 'salary'), payValue = pay ? pay.amountMinor / 100 : null;
+  const available = payValue !== null && Number.isFinite(payValue) && payValue > 0;
+  const ratio = available ? AN_LAPTOP.amount / payValue : null;
+  return { pay, payValue, available, ratio, hours: available ? ratio * AN_PAID_HOURS : null };
+}
+const anLaptopUnavailable = (v, styled = true) => msg(v.pay ? 'anLaptopInvalidPay' : 'anLaptopNoPay', { amount: styled ? vs(fmt(AN_LAPTOP.amount)) : fmt(AN_LAPTOP.amount) });
+const anLaptopNumber = (n, digits = 2) => n.toLocaleString(appLocale(), { maximumFractionDigits: digits });
+
 /* ===== 1. Insight detail: the title row, the fact hero, the basis caption, one sentence with one chip, one correcting action, the source rows ===== */
 function anInsight(key) {
   const hid = hiddenAmounts, today = anToday();
   if (key === 'laptop') {
-    const pay = D.monthActual.find((x) => x.id === 'salary'), payValue = pay ? pay.amountMinor / 100 : null;
+    const v = anLaptopValues(), { pay, payValue } = v;
     return {
       title: ['Laptop plan', 'План покупки ноутбука'],
-      hero: payValue === null ? hero(null) : heroUnit('count', AN_LAPTOP.hours, ['work hours', 'рабочих часов'], { hide: true }),
-      visual: anLaptopBar(payValue !== null, true),
+      hero: !v.available ? hero(null) : heroUnit('count', v.hours, ['work hours', 'рабочих часов'], { hide: true, fractionDigits: 2 }),
+      visual: anLaptopBar(v.available, true),
       cap: [{ v: ['monthly net pay', 'месячный доход после налогов'] }, { v: ['160 paid hours', '160 оплаченных часов'] }, ['A money comparison, not time lost', 'Сравнение денег, а не потерянного времени']],
-      sentence: hid ? msg('anLaptopHidden') : payValue === null ? msg('anLaptopNoPay', { amount: vs(fmt(AN_LAPTOP.amount)) }) : msg('anLaptopSentence', { amount: vs(fmt(AN_LAPTOP.amount)), pay: vs(fmt(payValue)), chip: echip('income'), date: vs(esc(anDate(pay.date))) }),
-      basis: msg('anLaptopBasis', { amount: fmt(AN_LAPTOP.amount), pay: payValue === null ? tr('Unavailable') : fmt(payValue) }),
+      sentence: hid ? msg('anLaptopHidden') : !v.available ? anLaptopUnavailable(v) : msg('anLaptopSentence', { ratio: vs(anLaptopNumber(v.ratio, 4)), amount: vs(fmt(AN_LAPTOP.amount)), pay: vs(fmt(payValue)), chip: echip('income'), date: vs(esc(anDate(pay.date))) }),
+      basis: msg('anLaptopBasis', { amount: fmt(AN_LAPTOP.amount), pay: !v.available ? tr('Unavailable') : fmt(payValue) }),
       action: { label: ['Exclude a record', 'Исключить операцию'], icon: 'minus.circle', limit: 'anLimitExclude' },
       sections: [{ title: 'Source records', rows: `${pay ? anRecordRow(pay) : ''}${row({ lead: `<div class="g">${lc('laptop')}</div>`, t: tr('Laptop plan'), s: esc(msg('anLaptopRow')), amt: m(AN_LAPTOP.amount), chev: false })}` }],
     };
@@ -6866,16 +6908,19 @@ function anFactBar(frac, o = {}) {
   return `<div class="fbar">${track}${ends}</div>`;
 }
 /* the hours bar of the work-time fact (DESIGN.md section 7, owner decision 2026-10-04): the hours against the paid hours of the pay period; a missing net pay draws the empty track only */
-const anLaptopBar = (hasPay, period = false) => anFactBar(hasPay ? AN_LAPTOP.hours / AN_PAID_HOURS : 0, hasPay ? { label: msg('anHoursBarLabel', { hours: AN_LAPTOP.hours, paid: AN_PAID_HOURS }), ends: ['0', msg(period ? 'anPaidEndPeriod' : 'anPaidEnd', { paid: AN_PAID_HOURS })] } : {});
+const anLaptopBar = (hasPay, period = false) => {
+  const v = anLaptopValues(), available = hasPay && v.available;
+  return anFactBar(available ? v.ratio : 0, available ? { label: msg('anHoursBarLabel', { hours: anLaptopNumber(v.hours), paid: AN_PAID_HOURS }), ends: ['0', msg(period ? 'anPaidEndPeriod' : 'anPaidEnd', { paid: AN_PAID_HOURS })] } : {});
+};
 /* an insight is new until its page opens; the dot is the label color and the word New is read by VoiceOver */
 const anNew = (key) => (AN.seen.has(key) ? '' : `<span class="nmark">${esc(tr('New'))}</span>`);
 /* the fact card of the Laptop plan: the Lucide laptop on a neutral tile and the title, the count hero, the hours bar, the share line, the qualifier, and one action. Overview and Analytics draw this same card. */
 function anFactCard() {
-  const pay = D.monthActual.find((x) => x.id === 'salary'), hid = hiddenAmounts, title = tr('Laptop plan');
-  const big = hid ? '' : pay ? heroUnit('count', AN_LAPTOP.hours, ['h', 'ч'], { spoken: ['work hours', 'рабочих часов'] }) : hero(null);
-  const line = hid ? tr('Amounts are hidden') : pay ? tr('About 0.5 of a monthly net pay') : msg('anLaptopNoPay', { amount: fmt(AN_LAPTOP.amount) });
-  const note = !hid && pay ? `<p class="fnote">${esc(L2(AN_MONEY_NOTE))}</p>` : '';
-  return `<div class="fcard" role="group" aria-label="${esc(title)}"><div class="fhead"><span class="g tile neutral">${lc('laptop')}</span><b>${esc(title)}${anNew('laptop')}</b></div>${big}${anLaptopBar(!!pay)}<p class="fline">${esc(line)}</p>${note}${actCapsule('Open the insight', 'insight-page:laptop', { extra: `aria-label="${esc(tr('Open the insight') + ': ' + title + (AN.seen.has('laptop') ? '' : ', ' + tr('New')))}"` })}</div>`;
+  const v = anLaptopValues(), hid = hiddenAmounts, title = tr('Laptop plan');
+  const big = hid ? '' : v.available ? heroUnit('count', v.hours, ['h', 'ч'], { spoken: ['work hours', 'рабочих часов'], fractionDigits: 2 }) : hero(null);
+  const line = hid ? tr('Amounts are hidden') : v.available ? msg('anLaptopRatio', { ratio: anLaptopNumber(v.ratio, 4) }) : anLaptopUnavailable(v, false);
+  const note = !hid && v.available ? `<p class="fnote">${esc(L2(AN_MONEY_NOTE))}</p>` : '';
+  return `<div class="fcard" role="group" aria-label="${esc(title)}"><div class="fhead"><span class="g tile neutral">${lc('laptop')}</span><b>${esc(title)}${anNew('laptop')}</b></div>${big}${anLaptopBar(v.available)}<p class="fline">${esc(line)}</p>${note}${actCapsule('Open the insight', 'insight-page:laptop', { extra: `aria-label="${esc(tr('Open the insight') + ': ' + title + (AN.seen.has('laptop') ? '' : ', ' + tr('New')))}"` })}</div>`;
 }
 /* the other insights lead with their fact: a neutral tile or the category tile, the title, and the exact value in the system font */
 const anTile = (icon) => `<div class="g tile neutral">${lc(icon)}</div>`;
@@ -7581,10 +7626,11 @@ function stAiPage() {
     + stGroup(esc(tr('History')), [stCell('Analysis runs', { value: '0', sub: esc(tr('Stored on this iPhone')), action: 'st-runs' })]);
 }
 const stAiKeyBad = (v) => !v.trim() ? tr('Enter your API key to continue.') : /^sk-./.test(v.trim()) ? '' : tr('The key must start with sk-.'); /* a fixture rule of the preview; the full app lets the provider check the key */
-function stAiReason(route, typed = '') { /* why the Use button is grey; '' when the route is eligible */
+const stAiReplacing = (route) => UI.sheet?.keyReplace === route;
+function stAiReason(route, typed = '', replace = false) { /* why the Use button is grey; '' when the route is eligible */
   if (route === 'device') return aitDeviceReason(); /* LANE:ai-trust */
   if (route === 'chatgpt') return { out: tr('Sign in to ChatGPT to continue.'), ineligible: tr('This ChatGPT plan is not eligible. Choose another route.'), eligible: '' }[ST.ai.chatgpt];
-  return ST.ai.keys[route] ? '' : stAiKeyBad(typed);
+  return ST.ai.keys[route] && !replace ? '' : stAiKeyBad(typed);
 }
 function stAiRoute(route) { /* the one row that makes a route eligible */
   if (route === 'device') return aitRouteGroup(); /* LANE:ai-trust: the readiness reason and Check again */
@@ -7592,11 +7638,11 @@ function stAiRoute(route) { /* the one row that makes a route eligible */
     const st = ST.ai.chatgpt;
     return stGroup('', [st === 'out' ? null : stCell('ChatGPT plan', { icon: st === 'eligible' ? 'checkmark.circle.fill' : 'exclamationmark.circle', value: esc(tr(st === 'eligible' ? 'Eligible' : 'Not eligible')) }), st === 'eligible' ? null : stCell('Sign in to ChatGPT', { icon: 'person.circle', cls: 'action', action: 'st-ai-signin' })], { foot: esc(tr('Veyrandi never sees your ChatGPT password. Sign-in happens in a system sheet.')) });
   }
-  if (ST.ai.keys[route]) return stGroup('', [stCell('API key', { icon: 'key', value: esc(hiddenAmounts ? '••••' : '••••' + ST.ai.keys[route]) }), stCell('Replace the key', { cls: 'action', action: 'st-ai-key-clear:' + route })]);
+  if (ST.ai.keys[route] && !stAiReplacing(route)) return stGroup('', [stCell('API key', { icon: 'key', value: esc(hiddenAmounts ? '••••' : '••••' + ST.ai.keys[route]) }), stCell('Replace the key', { cls: 'action', action: 'st-ai-key-replace:' + route })]);
   return `<label class="st-field">${esc(tr('API key'))}<input id="st-ai-key" type="password" data-route="${esc(route)}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="sk-…" aria-required="true" aria-describedby="st-ai-why"></label><p class="help st-foot">${esc(tr('The key stays in the Keychain of this iPhone and does not sync. Veyrandi never shows it again, logs it, or puts it in an export.'))}</p>`;
 }
 function stAiConsent(route) {
-  const sub = ST_AI[route][1], why = stAiReason(route);
+  const sub = ST_AI[route][1], why = stAiReason(route, '', stAiReplacing(route));
   return `<p>${esc(tr(sub))}</p>` + stAiRoute(route)
     + (route === 'device' ? `<p class="help st-foot">${esc(tr('No data leaves this iPhone for analysis.'))}</p>` : stGroup(esc(tr('Sent for each question')), [stCell('Category totals for the period', { icon: 'chart.bar' }), stCell('The records that you select', { icon: 'list.bullet' })], { foot: esc(tr('Not sent: account numbers, the recovery kit, and other spaces.')) })
     + (stSpace().shared ? `<p class="help st-foot">${esc(tr('Records of other members can be among the sent records.'))}</p>` : ''))
@@ -7789,7 +7835,7 @@ function stAfterRender() {
   link?.addEventListener('input', () => { if (ST.join && ST.join.state !== 'input') { ST.join.state = 'input'; document.querySelectorAll('.st-join-result').forEach((e) => e.remove()); link.removeAttribute('aria-invalid'); link.removeAttribute('aria-describedby'); } });
   const aiKey = document.getElementById('st-ai-key'); /* the docked button follows the key field; Enter does what the button does */
   if (aiKey) {
-    aiKey.addEventListener('input', () => { const why = stAiReason(aiKey.dataset.route, aiKey.value), go = document.querySelector('.st-dock .go'); aiKey.removeAttribute('aria-invalid'); if (go) { if (why) go.setAttribute('aria-disabled', 'true'); else go.removeAttribute('aria-disabled'); } const text = document.getElementById('st-ai-why'); if (text) text.textContent = why; });
+    aiKey.addEventListener('input', () => { const why = stAiReason(aiKey.dataset.route, aiKey.value, true), go = document.querySelector('.st-dock .go'); aiKey.removeAttribute('aria-invalid'); if (go) { if (why) go.setAttribute('aria-disabled', 'true'); else go.removeAttribute('aria-disabled'); } const text = document.getElementById('st-ai-why'); if (text) text.textContent = why; });
     aiKey.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); ACTION_HANDLERS['st-ai-allow'](aiKey.dataset.route); } });
   }
   for (const id of ['st-kit-w1', 'st-kit-w2']) { /* the error belongs to the typed words: editing removes it; Enter confirms */
@@ -8102,12 +8148,12 @@ Object.assign(ACTION_HANDLERS, {
   'st-ai-allow': (route) => {
     if (!ST_AI[route] || route === 'off') return;
     const field = document.getElementById('st-ai-key'), typed = field ? field.value : '';
-    if (stAiReason(route, typed)) { if (field) field.setAttribute('aria-invalid', 'true'); (field || document.querySelector('[data-action="st-ai-signin"]'))?.focus(); return; } /* the dock already gave the reason; the tap moves to the row that needs it */
+    if (stAiReason(route, typed, !!field)) { if (field) field.setAttribute('aria-invalid', 'true'); (field || document.querySelector('[data-action="st-ai-signin"]'))?.focus(); return; } /* the dock already gave the reason; the tap moves to the row that needs it */
     if (field) ST.ai.keys[route] = typed.trim().slice(-4); /* only the last four characters are kept; the key itself is never stored */
     ST.ai.route = route; backSheet();
   },
   'st-ai-signin': () => { ST.ai.chatgpt = ST.aiPlanOk ? 'eligible' : 'ineligible'; stRefresh('st-ai-allow:chatgpt'); }, /* the preview has no account; the review panel decides the result */
-  'st-ai-key-clear': (route) => { if (!ST_AI[route]) return; delete ST.ai.keys[route]; if (ST.ai.route === route) ST.ai.route = 'off'; stRefresh('st-ai-allow:' + route); document.getElementById('st-ai-key')?.focus(); },
+  'st-ai-key-replace': (route) => { if (!ST_AI[route] || !UI.sheet) return; UI.sheet.keyReplace = route; stRefresh('st-ai-allow:' + route); document.getElementById('st-ai-key')?.focus(); },
   'st-country-pick': (_a, el) => stOpenSheet(() => tr('Country comparisons'), stCountryPage, el, 'st-country'),
   'st-country': (k, _el, action) => { if (k === 'off') ST.country = null; else if (ST_COUNTRIES[k]) ST.country = k; else return; stRefresh(k === 'off' ? 'st-country:' + Object.keys(ST_COUNTRIES)[0] : action); },
   'st-role': (id, el) => stShow('role', el, id),
@@ -8566,7 +8612,6 @@ function recRowAmounts(r, eurMinor, o = {}) {
 /* A total that includes a converted record shows the approximate sign (DESIGN.md section 6); hidden mode shows none */
 const recApprox = (records) => !hiddenAmounts && records.some((r) => r && r.originalAmount);
 const approxM = (v, records, o) => `${recApprox(records) ? '≈ ' : ''}${m(v, 'EUR', o)}`;
-function recMatchOriginal(record, cur, minor) { const p = recParseOriginal(record.originalAmount); return !!p && p.cur === cur && p.minor === minor; }
 function recCurrencyOf(record) { return recParseOriginal(record.originalAmount)?.cur || 'EUR'; }
 function recTypeOf(r) { if (depIs(r)) return depType(r.kind); return r.kind === 'transfer' ? 'Transfer' : r.kind === 'refund' ? 'Refund' : r.amountMinor > 0 ? 'Income' : 'Expense'; }
 function recActualSum(records, sign) { /* a refund lowers the expense side on its own date and is never income */
@@ -13834,7 +13879,12 @@ const REC_FILTER_KEYS = ['Account', 'Type', 'Category', 'Currency', 'Tag', 'Paye
 const REC_DATE_OPTS = [['today', 'Today'], ['7d', 'Last 7 days'], ['month', 'This month']];
 const REC_STATE_OPTS = [['recorded', 'Recorded'], ['future', 'Dated after today'], ['draft', 'Draft'], ['planned', 'Planned']];
 const recFilterKeys = () => hiddenAmounts ? REC_FILTER_KEYS.filter((k) => k !== 'Amount') : REC_FILTER_KEYS; /* hook of recordFilters: amounts are not a filter while they are hidden */
-const recUiPeriod = () => S.lang === 'ru' ? 'сентябрь 2026' : 'Sep 2026';
+const recUiPeriod = () => {
+  const range = UI.filters.Day ? [UI.filters.Day, UI.filters.Day] : recDateRangeOf(UI.filters.Date);
+  if (!range || range.every((d) => d.startsWith('2026-09'))) return S.lang === 'ru' ? 'сентябрь 2026' : 'Sep 2026';
+  if (range[0].slice(0, 7) === range[1].slice(0, 7)) return new Intl.DateTimeFormat(appLocale(), { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(range[0] + 'T12:00:00Z'));
+  return recFilterValueText('Date', UI.filters.Date);
+};
 const recDateRangeOf = (v) => {
   if (v === 'today') return [REC_TODAY, REC_TODAY];
   if (v === '7d') return [recAddDays(REC_TODAY, -6), REC_TODAY];
@@ -13872,15 +13922,18 @@ function recKeepDraftText() { const inp = document.getElementById('search-query'
 const recPlain = (x) => ({ ...x, amountMinor: x.amountMinor !== undefined ? x.amountMinor : actualMinor(x.amount) });
 function recXferPseudo(g) { return { id: g.ids[0], kind: 'transfer', group: g, title: recXferTitle(g), date: g.date, account: g.from, category: 'transfer', amountMinor: 0, amount: '0.00' }; }
 function recResultXfers() { return recFilterSource().filter((r) => r.kind === 'transfer').filter((r) => recMatchFilters(r)); }
-function recFilterSource() { /* hook of filteredRecords */
-  const st = UI.filters.State, out = [];
-  const xs = recSpaceInView() ? recLiveGroups().filter((g) => g.demo) : [];
-  if (st === 'planned') return D.upcoming.map((u) => ({ id: 'plan:' + (u.planId || u.n) + ':' + upcomingISO(u), kind: 'plan', u, title: u.n, date: upcomingISO(u), account: u.account || '', category: u.c || 'uncat', amountMinor: 0, amount: '0.00' }));
-  if (st === 'draft') return REC.drafts.filter((x) => x.space === stSpace().id).map((x) => ({ id: x.id, kind: 'draft', d: x, title: recDraftTitle(x), date: x.date, account: x.account || '', category: x.cat in CAT ? x.cat : 'uncat', amountMinor: 0, amount: '0.00' }));
-  if (st === 'future') return [...recMonthRecords().filter((x) => x.date > REC_TODAY).map(recPlain), ...xs.filter((g) => g.date > REC_TODAY).map(recXferPseudo)];
-  out.push(...D.monthActual);
-  if (!UI.query && !Object.keys(UI.filters).length) return out; /* with nothing chosen the list stays the ledger of the month */
-  out.push(...xs.filter((g) => g.date >= REC_OPEN_DATE && g.date <= REC_TODAY).map(recXferPseudo));
+function recFilterSource() { /* current-space actuals; explicit dates select retained history before text matching */
+  const st = UI.filters.State, sp = stSpace(), demo = recSpaceInView(), out = [];
+  const ledger = demo ? D.ledger : recSpaceRecords(sp).map(recPlain);
+  const xs = recLiveGroups().filter((g) => demo ? g.demo : !g.demo && g.space === sp.id);
+  const range = UI.filters.Day ? [UI.filters.Day, UI.filters.Day] : recDateRangeOf(UI.filters.Date);
+  const inScope = (date) => date <= REC_TODAY && (range ? date >= range[0] && date <= range[1] : date >= REC_OPEN_DATE);
+  if (st === 'planned') return (demo ? D.upcoming : []).map((u) => ({ id: 'plan:' + (u.planId || u.n) + ':' + upcomingISO(u), kind: 'plan', u, title: u.n, date: upcomingISO(u), account: u.account || '', category: u.c || 'uncat', amountMinor: 0, amount: '0.00' }));
+  if (st === 'draft') return REC.drafts.filter((x) => x.space === sp.id).map((x) => ({ id: x.id, kind: 'draft', d: x, title: recDraftTitle(x), date: x.date, account: x.account || '', category: x.cat in CAT && x.cat ? x.cat : 'uncat', amountMinor: 0, amount: '0.00' }));
+  if (st === 'future') return [...ledger.filter((x) => x.date > REC_TODAY).map(recPlain), ...xs.filter((g) => g.date > REC_TODAY).map(recXferPseudo)];
+  out.push(...ledger.filter((r) => inScope(r.date)).map(recPlain));
+  if (!UI.query && !Object.keys(UI.filters).length) return out;
+  out.push(...xs.filter((g) => inScope(g.date)).map(recXferPseudo));
   return out;
 }
 function recMatchFilters(r) { /* hook of filteredRecords: every chosen filter must hold */
@@ -13888,7 +13941,7 @@ function recMatchFilters(r) { /* hook of filteredRecords: every chosen filter mu
   return Object.entries(UI.filters).every(([key, val]) => {
     if (key === 'Day') return r.date === val;
     if (key === 'Date') { const g = recDateRangeOf(val); return !g || (r.date >= g[0] && r.date <= g[1]); }
-    if (key === 'Amount') { if (hiddenAmounts) return true; if (r.kind === 'transfer' || r.kind === 'plan' || r.kind === 'draft') return false; const [lo, hi] = recAmountBounds(val), a = Math.abs(r.amountMinor !== undefined ? r.amountMinor : actualMinor(r.amount)); return (lo === null || a >= lo) && (hi === null || a <= hi); }
+    if (key === 'Amount') { if (hiddenAmounts) return true; if (r.kind === 'plan' || r.kind === 'draft') return false; const [lo, hi] = recAmountBounds(val); return recSearchAmounts(r).filter((a) => a.cur === 'EUR').some(({ minor }) => (lo === null || minor >= lo) && (hi === null || minor <= hi)); }
     if (key === 'State') { if (val === 'planned') return r.kind === 'plan'; if (val === 'draft') return r.kind === 'draft'; if (val === 'future') return r.date > REC_TODAY; return r.kind !== 'plan' && r.kind !== 'draft' && r.date <= REC_TODAY; }
     if (key === 'Tag') return r.kind !== 'transfer' && r.kind !== 'plan' && (rv().tags || []).includes(val);
     if (key === 'Payee') return r.kind !== 'transfer' && r.kind !== 'plan' && recKey(payeeOf(rv())) === recKey(val);

@@ -2134,3 +2134,40 @@ Observed in headless Chrome (440 pt frame, light, L, EN): the Transactions summa
 with ≈ on Expense and Difference, the renamed payees, and the record detail that
 leads with −₾150.71. Unrun checks: dark appearance, xxL, the Russian layout of the
 two-line converted rows, and VoiceOver reading of the converted hero label.
+
+
+## Confirmed UI coverage audit repairs (2026-10-12)
+
+### A01: current wage-equivalent basis
+
+The Laptop card, insight detail, hours bar, spoken label, and sentence use the current salary record and the fixture's 160 paid hours. EUR 1600.00 against corrected EUR 6400.00 shows 40 hours and 0.25 of pay (25 percent). EUR 3000.00 shows 85.33 hours, with localized decimals. Missing or nonpositive net pay leaves the equivalent unavailable; hidden mode conceals its figures and bar. The purchase cost and paid hours are synthetic fixture inputs, not a native job/pay model.
+
+Public regression: edit the salary through the existing record form, then open the insight. `WageEquivalentTests` also covers invalid/missing basis, fractional RU presentation, and hiding. Native F-144 validation still needs job/hour selection, currency/basis compatibility, refunds, source correction, and VoiceOver on real SwiftUI views. No native integration is performed.
+
+### A02: transactional profile replacement
+
+Replace the key opens a sheet-local input draft. The active profile and selected route remain until valid confirmation; closing or rejecting the draft changes neither. Only a synthetic masked suffix is retained in this HTML session. `st-ai-key-replace` replaces the misleading clear action name at all call sites. Hidden mode masks the suffix; full input is never retained after confirmation.
+
+Public regressions drive create, replace, cancel, reject, confirm, and hidden projection. The preview's prefix rule remains synthetic; no provider or Keychain is contacted. Native F-190 needs bounded validation, secure credentials, replacement failure/cancellation, and a distinct removal contract before implementation.
+
+
+### A03: current fields, original amounts, and historical search
+
+Search reads current notes, tags, payee/merchant, category names, and subcategory labels. Numeric queries support known currency codes or symbols and each currency's precision. Original amounts and both transfer legs are searchable; principal remains excluded from actual income/expense totals. The Amount filter is explicitly in EUR and matches EUR transfer legs; it does not invent a conversion for a non-EUR leg. Hidden mode disables amount lookup and excludes numeric recents.
+
+Date and day filters select retained current-space records before text matching. Ordinary month/cutoff behavior remains; future records still use the future state. Historical result summaries show the requested date range, and the result line shows the selected month or range. Other-space data does not enter the search source. Fresh/shared record-detail and correction flows remain the separate deferred gap from the audit.
+
+Public regressions drive search and filter actions, verify original USD and transfer amounts, unchanged actual totals, saved note/tag/payee/category matches, and retained August history. Native F-013 still needs a durable current-space index, all supported currency boundaries, protected/system search, and real focus/context retention. HTML storage remains session-only.
+
+### A04: displayed Capital hit regions
+
+History hit radii account for the displayed SVG width, so each point has a 44-point region at compact, large-phone, and iPad widths. Range segments have a minimum width of 44 points; their existing vertical hit expansion remains. Browser regressions measure both dimensions at normal EN and larger RU text, and verify that each point center resolves to its own snapshot. The existing exact snapshot list remains available when the chart is dense.
+
+Native acceptance still needs touch scrubbing, keyboard and VoiceOver selection, target spacing, window resize, and the list alternative. Browser geometry and script events do not prove those platform interactions.
+
+
+### Observed repair validation
+
+`test_mockup_confirmed_defects` passes 12 cases, including current-space source isolation and KWD/JPY precision. The shared/fresh search chrome remains unavailable; that source-isolation check does not prove a positive shared search journey. Browser captures under `.local-output/confirmed-*` show settled wage card/detail, profile draft/cancel, historical note search, and Capital in compact EN/light/normal and landscape iPad RU/dark/larger text. Source freshness was checked after full reload. Captures of closing animation ghosts were replaced; settled historical/Capital states contain no dialog or ghost.
+
+The repository gate passed after its machine-wide build slot became available: 1918 Python tests, Swift package tests, project/skill/privacy/lint/security checks, and production coverage 93.13 percent (floor 93.08 percent). Native UI, VoiceOver, provider validation, and durable storage checks remain unrun and out of scope.

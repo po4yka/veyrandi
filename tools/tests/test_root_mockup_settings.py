@@ -841,7 +841,7 @@ click('st-ai-allow:openai');
 out.after = {route: page.run('ST.ai.route'), keys: JSON.stringify(page.run('ST.ai.keys')), state: JSON.stringify(page.run('ST')).includes('secret'), sheet: page.run('UI.sheet.key')};
 click('st-ai:openai'); out.saved = dialog(); out.savedGo = go().getAttribute('aria-disabled');
 page.run('hiddenAmounts = true; render()'); out.hidden = dialog(); page.run('hiddenAmounts = false; render()');
-click('st-ai-key-clear:openai'); out.cleared = {key: !!q('#st-ai-key'), route: page.run('ST.ai.route'), off: go().getAttribute('aria-disabled')};
+click('st-ai-key-replace:openai'); out.cleared = {key: !!q('#st-ai-key'), route: page.run('ST.ai.route'), off: go().getAttribute('aria-disabled')};
 console.log(JSON.stringify(out));
 """)
         self.assertEqual(data['field'], {'type': 'password', 'label': 'API key'})
@@ -862,7 +862,7 @@ console.log(JSON.stringify(out));
         self.assertIsNone(data['savedGo'])
         self.assertIn('••••', data['hidden'])
         self.assertNotIn('9f2a', data['hidden'], 'hidden mode never shows the key suffix')
-        self.assertEqual(data['cleared'], {'key': True, 'route': 'off', 'off': 'true'})
+        self.assertEqual(data['cleared'], {'key': True, 'route': 'openai', 'off': 'true'}, 'replacement input keeps the active profile until confirmation')
 
     def test_chatgpt_plan_needs_sign_in_and_an_eligible_plan_and_the_device_needs_readiness(self):
         data = browser("""
