@@ -321,5 +321,21 @@ console.log(JSON.stringify({ctx: qa('[role="dialog"] .rec-plan-ctx').map((x) => 
                 self.assertIn('Weekly groceries', data['ctx'][0])  # the typed plan name
 
 
+
+class TripsReportRouteTests(unittest.TestCase):
+    """R10c: DESIGN.md §7/§8: a report row leads to its source; the Trips and events row opens the trip page."""
+
+    def test_trips_and_events_report_row_opens_the_trip_page_and_back_returns(self):
+        data = browser("""
+run("S.screen = 'analytics'; render()");
+const row = qa('#scroll .row-main').find((b) => b.dataset.title === 'Trips and events'); row.click();
+const pg = run('UI.page'), sheet = run('UI.sheet && UI.sheet.title || null');
+click('page-close');
+console.log(JSON.stringify({page: pg, sheet, back: run('UI.page'), screen: run('S.screen')}));
+""")
+        self.assertEqual((data['page'], data['sheet']), ('trip', None), data)
+        self.assertEqual((data['back'], data['screen']), (None, 'analytics'))
+
+
 if __name__ == '__main__':
     unittest.main()

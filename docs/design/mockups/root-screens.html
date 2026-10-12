@@ -4223,7 +4223,7 @@ function screenAnalytics() {
       ${row({ lead: `<div class="g">${sf('arrow.up.arrow.down')}</div>`, t: tr("Compare periods"), s: tr("Two covered September weeks · equal duration"), route: 'analysis-comparison' })}
       ${row({ lead: `<div class="g">${sf('doc.text')}</div>`, t: tr("September story"), s: msg('anStoryRow', { date: anToday() }), route: 'story-page' })}
       ${row({ lead: `<div class="g">${sf('map')}</div>`, t: tr('Places'), s: anPlacesLine(), route: 'places-page' })}
-      ${row({ lead: entityMark({ icon: 'luggage', neutral: true, ctx: true }), key: 'report:trips-events', t: tr("Trips and events"), s: tr("Tbilisi trip · planned") })}
+      ${row({ lead: entityMark({ icon: 'luggage', neutral: true, ctx: true }), key: 'context:tbilisi-trip', t: tr("Trips and events"), s: tr("Tbilisi trip · planned") })}
     </div>` });
   return `${lead}<div class="page">${insights}${reports}</div>`;
 }

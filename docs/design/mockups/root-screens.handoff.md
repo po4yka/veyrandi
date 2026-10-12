@@ -2002,3 +2002,6 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   payment: <name>, due <date>." (RU "Закрывает плановый платёж: …, срок …."). It
   used to look like a plain Expense form. The record still links to the occurrence
   through `planId` and `planDate`.
+- R10c Trips report: the Analytics "Trips and events" row opened a read-only stub
+  sheet. It now uses the trip detail key and pushes the trip page; Back returns to
+  Analytics (DESIGN.md §7 and §8: report rows lead to their source).
