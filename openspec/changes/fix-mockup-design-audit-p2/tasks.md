@@ -55,8 +55,8 @@ evidence file, review the atomic diff, and commit it on main.
 
 ## 6. Integrated validation
 
-- [ ] V1 Run the complete Python suite, strict change validation, and `./tools/check.sh`; record the results.
-- [ ] V2 Inspect the affected browser states and record the evidence and the unrun native checks.
+- [x] V1 Run the complete Python suite, strict change validation, and `./tools/check.sh`; record the results.
+- [x] V2 Inspect the affected browser states and record the evidence and the unrun native checks.
 
 ## 7. Review follow-ups
 
