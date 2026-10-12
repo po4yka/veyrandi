@@ -18,7 +18,7 @@ evidence file, review the atomic diff, and commit it on main.
 - [x] R5 Category rows use the identity tile everywhere; stickers stay on chips and covers.
 - [x] R6 Lead blocks show each figure once (Plans; the Planning and Overview elements are accepted, see evidence).
 - [x] R7 Status labels in charts use a symbol in the status color and label-color text.
-- [ ] R8 Tab bar labels keep their size at larger text.
+- [x] R8 Tab bar labels keep their size at larger text.
 - [ ] R9 Line breaks keep words, dates, and separator dots intact in EN and RU.
 - [ ] R10 Block headers push Envelopes, Upcoming, and Subscriptions pages; Record on a planned payment shows what it settles; the Trips report opens the trip page.
 - [ ] R11 Entry form: no errors before input, the app date format, unavailable methods look unavailable.
@@ -39,12 +39,12 @@ evidence file, review the atomic diff, and commit it on main.
 
 ## 4. Widgets
 
-- [ ] W1 `--tint-text` for tint text in dark appearance.
-- [ ] W2 Row counts from DESIGN.md §16 at size L.
-- [ ] W3 The stale small Budget keeps its bar.
-- [ ] W4 Lock Screen accessories have accessible names.
-- [ ] W5 The Trip figure uses the hero style.
-- [ ] W6 EN and RU through the shared `lang` key.
+- [x] W1 `--tint-text` for tint text in dark appearance.
+- [x] W2 Row counts from DESIGN.md §16 at size L.
+- [x] W3 The stale small Budget keeps its bar.
+- [x] W4 Lock Screen accessories have accessible names.
+- [x] W5 The Trip figure uses the hero style.
+- [x] W6 EN and RU through the shared `lang` key.
 
 ## 5. Card catalogs
 

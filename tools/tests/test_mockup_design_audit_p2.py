@@ -219,5 +219,22 @@ return {text: getComputedStyle(text).fill, label: text.textContent, rect: getCom
                 self.assertNotIn('212, 19, 41', data['rect'])
 
 
+
+class TabBarLabelTests(unittest.TestCase):
+    """R8: visual-system.md: bar items keep their size at larger text (the Large Content Viewer shows them); a label stays inside its slot."""
+
+    MEASURE = """return [...document.querySelectorAll('.tabbar .tab-item')].map((t) => { const s = t.querySelector('span'), r = s.getBoundingClientRect(), tr = t.getBoundingClientRect();
+  return {size: getComputedStyle(t).fontSize, inside: r.left >= tr.left - 0.5 && r.right <= tr.right + 0.5, text: s.textContent}; });"""
+
+    def test_labels_keep_10_pt_and_stay_inside_their_slots(self):
+        for fragment in ('screen=overview&size=xxL&lang=ru', 'screen=overview&size=L&lang=ru&profile=compact', 'screen=overview&size=xxL&lang=en&profile=compact'):
+            with self.subTest(fragment=fragment):
+                tabs = chrome_cases([(fragment, '', self.MEASURE)])[0]
+                self.assertEqual(len(tabs), 5)
+                for t in tabs:
+                    self.assertEqual(t['size'], '10px', t)
+                    self.assertTrue(t['inside'], t)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -1979,3 +1979,7 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   `exclamationmark.circle` outline in the negative color, the text in the label
   color, and a neutral capsule (visual-system.md status rule). The design index
   chart gallery uses the same markup.
+- R8 Tab bar labels: `.app.xl .tabbar .tab-item{font-size:12px}` grew the labels at
+  larger text, so "Планирование" left its 77 pt slot at RU xxL. Bar items now keep
+  their 10 pt label at every size (visual-system.md: the Large Content Viewer shows
+  them). Labels still do not end in an ellipsis.
