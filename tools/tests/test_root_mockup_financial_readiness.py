@@ -136,3 +136,115 @@ console.log(JSON.stringify({warning,savedBasis,afterRate:run('recRefundState(UI.
         self.assertEqual(d['savedBasis']['cur'],'GEL')
         self.assertEqual(d['savedBasis']['minor'],5714)
         self.assertEqual(d['afterRate'],d['warning'])
+
+
+class DepositLifecycleTests(unittest.TestCase):
+    def test_cash_exposure_return_and_retention_have_distinct_report_effects(self):
+        from test_root_mockup_p1 import pe
+        d = pe("""
+mkEvent('Wedding');const expense=run('D.expense'),income=run('D.income'),cash=run('pevEligible()');
+click('pln-pay:ps-3');type('entry-amount','300');click('entry-save');click('rec-done');
+const paid={f:figs('ps-3'),e:run('D.expense'),cash:run('pevEligible()'),kind:run('REC.ledger[0].kind')};
+click('dep-open:rec-1');const before=dialog();click('dep-return:rec-1');type('entry-amount','200');click('entry-save');click('rec-done');
+run("depOpen('rec-1')");click('dep-retain:rec-1');type('entry-amount','100');click('entry-save');const saved=dialog();click('rec-done');
+console.log(JSON.stringify({expense,income,cash,paid,before,saved,after:{f:figs('ps-3'),e:run('D.expense'),i:run('D.income'),cash:run('pevEligible()')},ai:run('REC.ledger.map(r=>aieSpend({...r,amountMinor:actualMinor(r.amount)}))')}));
+""")
+        self.assertEqual(d['paid']['kind'], 'deposit-exposure')
+        self.assertEqual(d['paid']['e'], d['expense'])
+        self.assertEqual(d['paid']['cash'], d['cash'] - 30000)
+        self.assertEqual(d['paid']['f']['exposure'], 30000)
+        self.assertIn('Return deposit', d['before'])
+        self.assertEqual(d['after']['f']['exposure'], 0)
+        self.assertEqual(d['after']['f']['consumed'], 10000)
+        self.assertEqual(d['after']['e'], d['expense'] + 100)
+        self.assertEqual(d['after']['i'], d['income'])
+        self.assertEqual(d['after']['cash'], d['cash'] - 10000)
+        self.assertEqual(d['ai'], [0, 0, 10000])
+        self.assertIn('No money moves', d['saved'])
+
+    def test_settlement_bounds_edit_failure_and_trash_restore(self):
+        from test_root_mockup_p1 import pe
+        d = pe("""
+mkEvent('Wedding');click('pln-pay:ps-3');type('entry-amount','300');click('entry-save');click('rec-done');
+run("depStart('rec-1','Deposit return');UI.entry.amount='200';recSave(UI.entry);depStart('rec-1','Retained deposit');UI.entry.amount='101'");const over=run('recSave(UI.entry)');
+run("UI.entry.amount='100';REC.panel.fail=true");const failed=run('recSave(UI.entry)');const count=run('REC.ledger.length');run('REC.panel.fail=false');run('recSave(UI.entry)');
+run("recEditOpen('rec-2');UI.entry.amount='201'");const editOver=run('recSaveEdit(UI.entry)');
+run("UI.entry.amount='150'");const edited=run('recSaveEdit(UI.entry)');const editedF=figs('ps-3');
+run("recTrashGroup('rec-3')");const trashedF=figs('ps-3');run("recRestoreGroup('rec-3')");const restoredF=figs('ps-3');
+run("recTrashGroup('rec-1')");const ids=run('Array.from(TRASHED)');run("recRestoreGroup('rec-1')");
+console.log(JSON.stringify({over,failed,count,editOver,edited,editedF,trashedF,restoredF,ids,final:figs('ps-3')}));
+""")
+        self.assertFalse(d['over']['ok'])
+        self.assertFalse(d['editOver']['ok'])
+        self.assertFalse(d['failed']['ok'])
+        self.assertEqual(d['count'], 2)
+        self.assertTrue(d['edited']['ok'])
+        self.assertEqual(d['editedF']['exposure'], 5000)
+        self.assertEqual(d['trashedF']['exposure'], 15000)
+        self.assertEqual(d['restoredF']['exposure'], 5000)
+        self.assertTrue({'rec-1','rec-2','rec-3'}.issubset(d['ids']))
+        self.assertEqual(d['final']['exposure'], 5000)
+
+    def test_retry_restore_conflict_and_previously_trashed_settlement(self):
+        from test_root_mockup_p1 import pe
+        d = pe("""
+mkEvent('Wedding');click('pln-pay:ps-3');type('entry-amount','300');click('entry-save');click('rec-done');
+run("depStart('rec-1','Deposit return');UI.entry.amount='300'");const first=run('recSave(UI.entry)'),retry=run('recSave(UI.entry)');
+run("recTrashGroup('rec-2');depStart('rec-1','Retained deposit');UI.entry.amount='300';recSave(UI.entry);UI.sheet=null;UI.entry=null");const blocked=run("recRestoreGroup('rec-2')");
+run("recTrashGroup('rec-1');recRestoreGroup('rec-1')");
+console.log(JSON.stringify({first:first.ids,retry:retry.ids,blocked,trashed:run('Array.from(TRASHED)'),count:run('REC.ledger.length'),f:figs('ps-3')}));
+""")
+        self.assertEqual(d['first'], d['retry'])
+        self.assertFalse(d['blocked'])
+        self.assertIn('rec-2', d['trashed'])
+        self.assertNotIn('rec-3', d['trashed'])
+        self.assertEqual(d['count'], 3)
+        self.assertEqual(d['f']['exposure'], 0)
+        self.assertEqual(d['f']['consumed'], 30000)
+
+    def test_hidden_russian_and_deposit_actions_preserve_purpose(self):
+        from test_root_mockup_p1 import pe
+        d = pe("""
+mkEvent('Wedding');click('pln-pay:ps-3');type('entry-amount','300');click('entry-save');click('rec-done');
+run("hiddenAmounts=true;depOpen('rec-1')");const hidden=dialog();run("hiddenAmounts=false;S.lang='ru';depOpen('rec-1')");const russian=dialog();
+run("S.lang='en';depStart('rec-1','Retained deposit')");const kind=run('UI.entry.kind');run("ACTION_HANDLERS['entry-type']('Expense')");const after=run('UI.entry.kind');
+run("UI.entry.date='2026-09-23'");const early=run('recValidate(UI.entry)');run("UI.entry.date='2026-09-24';UI.entry.cur='USD'");const currency=run('recValidate(UI.entry)');
+console.log(JSON.stringify({hidden,russian,kind,after,early,currency,offered:run("REC_MORE.filter(x=>x.show(recordView('rec-1'))).map(x=>x.action)")}));
+""")
+        self.assertNotIn('300',d['hidden'])
+        self.assertIn('Вернуть залог',d['russian'])
+        self.assertIn('Удержать залог',d['russian'])
+        self.assertEqual(d['kind'],d['after'])
+        self.assertIn('precede',d['early']['text'])
+        self.assertIn('original deposit account and currency',d['currency']['text'])
+        self.assertFalse(set(d['offered']) & {'rec-refund','rec-split','rec-tpl-from-record','occ-linkrec'})
+
+    def test_foreign_deposit_settlement_keeps_accepted_reporting_basis_without_live_rate(self):
+        from test_root_mockup_p1 import pe
+        d = pe("""
+mkEvent('Wedding');run("plnFind('ps-3').est.cur='GEL';rederive()");
+const expense=run('D.expense'),cash=run('pevEligible()');
+click('pln-pay:ps-3');type('entry-amount','300');click('entry-save');click('rec-done');
+run("REC_FX.GEL.rate=0.7;D.rateGEL=null;depStart('rec-1','Deposit return');UI.entry.amount='200'");const returned=run('recSave(UI.entry)');
+run("depStart('rec-1','Retained deposit');UI.entry.amount='100'");const retained=run('recSave(UI.entry)');
+console.log(JSON.stringify({expense,cash,returned:returned.record.amount,retained:retained.record.amount,retainedEffect:run("recEffectOf(REC.ledger[2],recAcctByName('Everyday')).minor"),after:run('D.expense'),f:figs('ps-3')}));
+""")
+        self.assertEqual(d['returned'],'70.00')
+        self.assertEqual(d['retained'],'-35.00')
+        self.assertEqual(d['retainedEffect'],0)
+        self.assertEqual(d['after'],d['expense']+35)
+        self.assertEqual(d['f']['exposure'],0)
+        self.assertEqual(d['f']['consumed'],3500)
+
+    def test_final_partial_return_closes_rounding_in_cash_and_exposure(self):
+        from test_root_mockup_p1 import pe
+        d = pe("""
+mkEvent('Wedding');run("plnFind('ps-3').est.cur='GEL';rederive()");const before=run("recBalanceAt(stSpace(),recAcctByName('Everyday'),'EUR')");
+click('pln-pay:ps-3');type('entry-amount','0.03');click('entry-save');click('rec-done');
+for(let i=0;i<3;i++) run("depStart('rec-1','Deposit return');UI.entry.amount='0.01';recSave(UI.entry)");
+console.log(JSON.stringify({before,after:run("recBalanceAt(stSpace(),recAcctByName('Everyday'),'EUR')"),totals:run("depTotals(REC.ledger[0])"),count:run('REC.ledger.length')}));
+""")
+        self.assertEqual(d['before'],d['after'])
+        self.assertEqual(d['totals']['outstanding'],0)
+        self.assertEqual(d['totals']['eurOutstanding'],0)
+        self.assertEqual(d['count'],4)

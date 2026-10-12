@@ -3930,7 +3930,7 @@ def pe(script, lang='en'):
     return pl(PEV_HELPERS + script, lang)
 
 
-PEV_COPY_KEYS = ['New expense or event', 'Expense', 'Event', 'Event date', 'Components', 'Add a component', 'Add a cost', 'Payment stages', 'Add a payment stage', 'Add a deposit', 'Deposit', 'Balance', 'Refundable', 'Booked', 'Booking note', 'Transport', 'Tickets', 'Service fee', 'Delivery', 'Tax', 'Contingency', 'Other', 'Percent of required costs', 'Assumption', 'Remove component', 'Remove stage', 'Required', 'Totals', 'Target', 'Low', 'High', 'Use a range', 'Source', 'Observed on', 'Valid until', 'Why it changed', 'Effect', 'Revisions', 'Save revision', 'Payments you recorded do not change.', 'Sources', 'Cash pool', 'Available', 'Result', 'Assign money', 'Save funding', 'Cancel and release', 'Cancel and keep reserved', 'Expected income and credit are not counted.', 'This is more than the plan needs. The extra stays reserved until you release it.', 'The range must be low, target, high in that order.', 'The target is an assumption. It is not a probability or a supplier guarantee.', 'Enter a booking note.', 'Reactivating does not restore assigned money.', 'A refundable deposit counts as cash out in this plan. Overview and category totals still count it as spent until you record the refund.', 'Add a cost or enter an estimate.', 'Enter a percent from 0.01 to 100.', 'Paid, refundable', 'Component', 'Payment stage', 'Kind', 'Type', 'Due date', 'Amount']
+PEV_COPY_KEYS = ['New expense or event', 'Expense', 'Event', 'Event date', 'Components', 'Add a component', 'Add a cost', 'Payment stages', 'Add a payment stage', 'Add a deposit', 'Deposit', 'Balance', 'Refundable', 'Booked', 'Booking note', 'Transport', 'Tickets', 'Service fee', 'Delivery', 'Tax', 'Contingency', 'Other', 'Percent of required costs', 'Assumption', 'Remove component', 'Remove stage', 'Required', 'Totals', 'Target', 'Low', 'High', 'Use a range', 'Source', 'Observed on', 'Valid until', 'Why it changed', 'Effect', 'Revisions', 'Save revision', 'Payments you recorded do not change.', 'Sources', 'Cash pool', 'Available', 'Result', 'Assign money', 'Save funding', 'Cancel and release', 'Cancel and keep reserved', 'Expected income and credit are not counted.', 'This is more than the plan needs. The extra stays reserved until you release it.', 'The range must be low, target, high in that order.', 'The target is an assumption. It is not a probability or a supplier guarantee.', 'Enter a booking note.', 'Reactivating does not restore assigned money.', 'A refundable deposit moves money into exposure. Only a retained amount becomes spending; a return is not income.', 'Add a cost or enter an estimate.', 'Enter a percent from 0.01 to 100.', 'Paid, refundable', 'Component', 'Payment stage', 'Kind', 'Type', 'Due date', 'Amount']
 PEV_MESSAGE_KEYS = ['pevDeposit', 'pevBalance', 'pevOther', 'pevSpent', 'pevPercent', 'pevEstLine', 'pevStagesLine', 'pevEffect', 'pevStagesOver', 'pevStagesRest', 'pevStagesDiffer', 'pevStageLate', 'pevAvailable', 'pevOverSource', 'pevReleaseLine', 'pevGoalAssigned', 'pevNoRatePartial']
 
 
@@ -4043,7 +4043,7 @@ console.log(JSON.stringify({a, b, c}));
 """)
         self.assertEqual(data['a']['kindOn'], 'true')
         self.assertEqual(data['a']['ref'], 'true')
-        self.assertIn('A refundable deposit counts as cash out in this plan. Overview and category totals still count it as spent until you record the refund.', data['a']['text'])
+        self.assertIn('A refundable deposit moves money into exposure. Only a retained amount becomes spending; a return is not income.', data['a']['text'])
         self.assertEqual(data['b'], 'true', 'switching the kind does not undo a choice that is already made')
         self.assertEqual(data['c'], 'true')
 
@@ -4716,14 +4716,14 @@ click('pln-pay:ps-3'); type('entry-amount', '300'); click('entry-save'); click('
 const f = figs('ps-3'), s = summary(), text = q('section[aria-label="Payments"]').textContent;
 console.log(JSON.stringify({e0, e1: run('D.expense'), n0, n1: run('D.transactionCount'), f, s, text}));
 """)
-        self.assertAlmostEqual(data['e1'] - data['e0'], 300, places=2)
+        self.assertAlmostEqual(data['e1'] - data['e0'], 0, places=2)
         self.assertEqual(data['n1'] - data['n0'], 1, 'the payment is one record')
         self.assertEqual(data['f']['exposure'], 30000)
         self.assertEqual(data['f']['consumed'], 0)
         self.assertEqual(data['s']['exposure'], 30000)
         self.assertEqual(data['f']['unpaid'], 120000)
         self.assertIn('Paid, refundable', data['text'])
-        self.assertIn('A refundable deposit counts as cash out in this plan. Overview and category totals still count it as spent until you record the refund.', data['text'])
+        self.assertIn('A refundable deposit moves money into exposure. Only a retained amount becomes spending; a return is not income.', data['text'])
 
     def test_a_missed_deadline_reads_overdue_and_creates_no_payment_and_no_booking(self):
         data = pe("""

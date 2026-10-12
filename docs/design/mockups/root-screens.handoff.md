@@ -985,7 +985,7 @@ The existing Save fails and Offline toggles of Records and entry govern every ne
 ### Deferred and still partial
 
 - Budget cycle, carry-over, and cash assignment are drawn as static cells with a footnote (P2). A typed category cannot be an envelope.
-- Plans: deposit return and retention, plan hold and archive, filters and search, scenarios and comparison, and denied-access states are P2. There is no goal form or goal page; funding sources are the cash pool and the one fixture goal.
+- Plans: plan hold and archive, filters and search, scenarios and comparison, and denied-access states are P2. There is no goal form or goal page; funding sources are the cash pool and the one fixture goal.
 - Plan edits: a record saved against a later slot of a plan that is then split stays on the old plan. A postponed row of a plan with the Create a draft policy keeps its draft row on the original day. Swipe actions, a context menu on Upcoming rows, a Handled group, attention filters, and catch-up on resume are P2.
 - Subscriptions: the price-change history view, cost views by due and paid, service templates, and discovery are P2. There is no per-subscription reminder; Remind me opens the global Lead time. A date field accepts 2026 only.
 - Ask AI: the model picker, usage and spending limits, run history, and follow-up threads are P2. Save fails does not apply. The fixture model correction rule (one currency unit) is a fixture policy.
@@ -996,7 +996,7 @@ The existing Save fails and Offline toggles of Records and entry govern every ne
 ### Open owner questions and proposals
 
 - Budget envelopes for typed categories need the chart model to know typed categories (open).
-- A refundable deposit counts as spent in Overview until the refund is recorded. Excluding it needs a refund link (open).
+- Refundable deposits use exposure, return, and retention purposes. The F03 section below defines the implemented lifecycle.
 - The Ask AI answer total leaves a GEL record out when the GEL rate is missing, while Analytics keeps the accepted historical EUR value (open).
 - An Ask AI approval is stored on each Send, so with the review switch off a repeat question on the same route, scope, and price date is sent at once (proposal).
 - The example price list for the cost row is a fixture; the real source and update rule are not decided (open).
@@ -1232,7 +1232,7 @@ No hook line outside the lanes. Three lines inside the plans lane carry the mark
 
 ### Limits
 
-Memory only; a reload restores the fixture. No clock. No provider is contacted. A plan keeps one currency for its stages: changing the currency of a plan with stages reads the amounts in the new currency. A cost in another currency keeps its currency and the total converts; with no rate the total is `Partial`. A percentage reads the priced, required, non-included costs (not the other percentages). Funding sources are the cash pool and the one goal of the fixture; there is no goal page. Deposit return and retention, plan hold and archive, scenarios and comparison, and denied-access states stay P2. A cancelled plan with kept money can be released again from its funding sheet (set the fields to zero). Not proved by the Node harness or the Playwright shots: VoiceOver reading order, native materials, real keyboard insets, real hover.
+Memory only; a reload restores the fixture. No clock. No provider is contacted. A plan keeps one currency for its stages: changing the currency of a plan with stages reads the amounts in the new currency. A cost in another currency keeps its currency and the total converts; with no rate the total is `Partial`. A percentage reads the priced, required, non-included costs (not the other percentages). Funding sources are the cash pool and the one goal of the fixture; there is no goal page. Plan hold and archive, scenarios and comparison, and denied-access states stay P2. Deposit return and retention are implemented by F03 below. A cancelled plan with kept money can be released again from its funding sheet (set the fields to zero). Not proved by the Node harness or the Playwright shots: VoiceOver reading order, native materials, real keyboard insets, real hover.
 
 ### Tests changed on purpose
 
@@ -1431,7 +1431,7 @@ This pass closes the findings of the P1 review. Each behaviour change has a test
 - The goal balances are part of the eligible cash, so the Cash pool and a goal draw from the same euros. The cash left for a plan is the eligible cash minus every hold of every other plan, and the sources of one plan together cannot pass it.
 - The totals of the Capital screen include the accounts that were added or imported (`recTypedSum` inside `recAccTotal`). `render()` redraws the derived totals when the sum of added accounts changed.
 - Decision: a draft plan does not count in Estimated, Still to pay, the plan count, or the Assign money next action. It is not a plan until it is finished.
-- Decision: the ledger records a paid refundable deposit as an expense, so Overview and category totals still count it as spent. The plan copy now says so ("counts as cash out in this plan. Overview and category totals still count it as spent until you record the refund") instead of promising it is not spending. Excluding the record would need a refund link and is not in this pass.
+- Decision (corrected by F03): a refundable deposit is cash out and exposure, without spending. A linked return reduces exposure without income. A retained portion reduces exposure and becomes spending without another cash movement.
 
 ### Lifecycle
 
@@ -1760,3 +1760,37 @@ partial refunds, trash/restore, cross-currency bases and failed writes. Native
 command and persistence checks remain unrun.
 
 Funding coverage follow-up: changing account liquidity can reduce backing for an existing allocation. The accepted assignment stays saved; effective coverage uses current cash in accepted allocation order after consumed payments. Plan totals and the funding form show Shortage when cash no longer backs the assignment. Two plans cannot count the same backing twice. This closes the integration-review case where zero eligible cash still showed Funded.
+
+## 2026-10-12 — F03: refundable deposit lifecycle
+
+Sources: `financial-model`, `docs/product-decisions.md`, and the authorized
+`fix-mockup-native-readiness` change. The previous expense-until-refund behavior
+was a mockup defect.
+
+A refundable deposit stage records `deposit-exposure`. Its payment reduces the
+account balance and creates exposure; Overview, categories, budgets, and Ask AI
+exclude it from spending. The Payments section and record details open the
+Refundable deposit sheet. It shows paid, returned, retained, and outstanding
+amounts, with Return deposit and Retain deposit actions. The linked
+`deposit-return` restores cash without income. `deposit-retention` records the
+expense component with a zero cash movement. The plan's consumed total includes
+retention, while exposure subtracts both settlements. Payment allocation is not
+consumed twice.
+
+Settlements use the original account and currency and accepted reporting basis.
+A missing current exchange rate cannot revalue an accepted deposit. A changed
+account or currency, an earlier settlement date, or an amount above outstanding
+exposure blocks Save. Editing excludes the old settlement from the limit.
+Retention and return have a fixed purpose; ordinary refund, split, template,
+duplicate, and plan-link actions cannot turn them into ordinary cash records.
+Trash removes a deposit with its active settlements; restore restores that group
+and preserves settlements that were already in Trash. An independent settlement
+restore that would exceed exposure is refused. Failed writes preserve all amounts;
+retrying a saved draft does not add another record. Hidden amounts and EN/RU
+controls use the shared privacy and localization state.
+
+Cross-currency or different-account settlements are explicitly unsupported in
+this mockup; the form requires the original account and currency. This is an
+in-memory design simulation, not native persistence or financial acceptance.
+The new Node tests exercise real artifact handlers and generated markup. Browser
+layout inspection and the combined repository gates belong to integration.

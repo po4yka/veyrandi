@@ -8496,11 +8496,11 @@ function recOriginalMoney(value) {
 }
 function recMatchOriginal(record, cur, minor) { const p = recParseOriginal(record.originalAmount); return !!p && p.cur === cur && p.minor === minor; }
 function recCurrencyOf(record) { return recParseOriginal(record.originalAmount)?.cur || 'EUR'; }
-function recTypeOf(r) { return r.kind === 'transfer' ? 'Transfer' : r.kind === 'refund' ? 'Refund' : r.amountMinor > 0 ? 'Income' : 'Expense'; }
+function recTypeOf(r) { if (depIs(r)) return depType(r.kind); return r.kind === 'transfer' ? 'Transfer' : r.kind === 'refund' ? 'Refund' : r.amountMinor > 0 ? 'Income' : 'Expense'; }
 function recActualSum(records, sign) { /* a refund lowers the expense side on its own date and is never income */
-  return records.reduce((total, x) => x.excluded ? total : x.kind === 'refund' ? (sign < 0 ? total - x.amountMinor : total) : total + (sign * x.amountMinor > 0 ? sign * x.amountMinor : 0), 0);
+  return records.reduce((total, x) => x.excluded || depIsCashOnly(x) ? total : x.kind === 'refund' ? (sign < 0 ? total - x.amountMinor : total) : total + (sign * x.amountMinor > 0 ? sign * x.amountMinor : 0), 0);
 }
-function recIsSpend(x) { return !x.excluded && (x.amountMinor < 0 || x.kind === 'refund'); }
+function recIsSpend(x) { return !x.excluded && !depIsCashOnly(x) && (x.amountMinor < 0 || x.kind === 'refund'); }
 
 /* ----- rates (a fixed table: EUR per one unit; a source that is off, or a GEL rate that the scenario removes, gives no value) ----- */
 const REC_FX = { GEL: { rate: 0.35, src: 'nbg', date: '2026-09-24' }, USD: { rate: 0.92, src: 'ecb', date: '2026-09-23' }, JPY: { rate: 0.0062, src: 'ecb', date: '2026-09-24' }, RUB: { rate: 0.0105, src: 'cbr', date: '2026-09-15' } };
@@ -8566,6 +8566,7 @@ function recEffectOf(x, a) { /* {unit, minor}: what a record does to an account,
   const own = x.curMinor !== undefined ? x.curMinor : o ? sign * o.minor : eur;
   const all = a.allUnits || a.units, from = a.unitFrom || {}, open = all.filter((u) => !from[u] || (x.date || '') > from[u]); /* a unit that a person added takes records dated after its first day */
   const unit = x.unit && all.includes(x.unit) ? x.unit : open.includes(cur) ? cur : open[0] ?? all[0];
+  if (x.kind === 'deposit-retention') return { unit, minor: 0 };
   if (unit === cur) return { unit, minor: own };
   if (x.unit === unit && x.unitMinor !== undefined) return { unit, minor: x.unitMinor };
   if (unit === 'EUR') return { unit, minor: eur };
@@ -8637,7 +8638,7 @@ function recEditOwned(id, patch) { /* an edit of a session record: the fields ch
 }
 function recTrashGroup(id) { const g = recGroupOf(id); (g ? g.ids : [id]).forEach((x) => TRASHED.add(x)); rederive(); }
 function recRestoreGroup(id) { const g = recGroupOf(id); (g ? g.ids : [id]).forEach((x) => TRASHED.delete(x)); rederive(); }
-ACTION_HANDLERS['untrash'] = (id) => { if (isReadOnly()) return; recRestoreGroup(id); UI.notice = null; render(); (UI.sheet ? document.querySelector('[role="dialog"]') : document.querySelector(`[data-action="record:${cssq(id)}"]`))?.focus({ preventScroll: true }); };
+ACTION_HANDLERS['untrash'] = (id) => { if (isReadOnly()) return; if (recRestoreGroup(id) === false) { render(); return; } UI.notice = null; render(); (UI.sheet ? document.querySelector('[role="dialog"]') : document.querySelector(`[data-action="record:${cssq(id)}"]`))?.focus({ preventScroll: true }); };
 const recMonthRecords = () => D.ledger.filter((x) => !D.monthActual.includes(x)); /* earlier than September, or after today */
 const recTrashSource = (list) => [...list, ...REC.ledger.filter((r) => r.demo).map(recFixtureOf)]; /* the Trash sheet lists session records beside the fixture ones */
 
@@ -8648,6 +8649,15 @@ function recQuote(d) {
   if (out.parse.error || !a) return out;
   const cur = d.cur, unit = recUnitFor(a, cur), curMinor = out.parse.minor; let unitMinor = curMinor;
   Object.assign(out, { cur, unit, curMinor });
+  if (depSettlement(d)) {
+    const r = depSource(d.depositOf);
+    if (r && d.cur === r.cur) {
+      const totals = depTotals(r, d.editId), remaining = curMinor === totals.outstanding;
+      const unitLeft = Math.abs(r.unitMinor) - depChildren(r.id).filter((x) => x.id !== d.editId).reduce((n, x) => n + x.depositUnitCoverage, 0);
+      const coverage = remaining ? unitLeft : Math.min(unitLeft, recRefundRatio(curMinor, Math.abs(r.unitMinor), Math.abs(r.curMinor)));
+      return Object.assign(out, { ok: true, depositUnitCoverage: coverage, unitMinor: d.kind === 'Retained deposit' ? 0 : coverage, eurMinor: remaining ? totals.eurOutstanding : Math.min(totals.eurOutstanding, recRefundRatio(curMinor, Math.abs(actualMinor(r.amount)), Math.abs(r.curMinor))) });
+    }
+  }
   const base = d.edit && d.editBase;
   if (base && base.eurMinor !== undefined && curMinor === base.curMinor && cur === base.cur && d.account === base.account) return Object.assign(out, { ok: true, unitMinor: base.unitMinor, eurMinor: base.eurMinor, rate: base.rate || undefined }); /* S4: an untouched amount keeps what it was saved with, whatever the rates are now */
   if (unit !== cur) {
@@ -8720,6 +8730,7 @@ function recValidate(d) {
   if (q.missing) return { field: 'entry-rate-row', text: msg('recWhyRate', { cur: q.missing }) };
   if (!recValidDate(d.date)) return { field: 'entry-date', text: tr('Enter a valid date in 2026.') };
   if (Array.from(d.payee.trim()).length > 80) return { field: 'entry-payee', text: tr('Use 80 characters or fewer.') };
+  const depositError = depValidate(d); if (depositError) return depositError;
   if (d.edit && !recEditDiff(d).length) return { field: 'entry-amount', text: tr('No changes yet.') }; /* S4: an edit that changes nothing is not saved */
   return null;
 }
@@ -8742,17 +8753,18 @@ function recSave(d) {
   const bad = recValidate(d); if (bad) return { ok: false, reason: 'invalid', check: bad };
   d.saveToken ||= 'tok-' + REC.seq; /* a retry of one draft carries one token and cannot add a second record */
   if (REC.tokens[d.saveToken]) return REC.tokens[d.saveToken];
-  const q = recQuote(d), a = recAcctByName(d.account), sp = stSpace(), refund = d.kind === 'Refund', income = d.kind === 'Income', sign = income || refund ? 1 : -1;
+  const q = recQuote(d), a = recAcctByName(d.account), sp = stSpace(), refund = d.kind === 'Refund', income = d.kind === 'Income', sign = income || refund || d.kind === 'Deposit return' ? 1 : -1;
   const demo = stOwn(), row = stCatRows().find((c) => c.id === d.cat), cs = recCatStore(d.cat, income, demo);
   const category = cs.category;
   const before = recAcctBals(sp, a).find((b) => b.unit === q.unit).minor;
   const res = recWrite(() => {
     const id = 'rec-' + REC.seq++, payee = d.payee.trim();
     const title = payee || (row ? row.name : income ? categoryName('income') : refund ? tr('Refund') : tr('Record'));
-    const rec = { id, space: sp.id, demo, date: d.date, category, title, account: d.account, amount: recDec(sign * q.eurMinor, 'EUR'), kind: refund ? 'refund' : income ? 'income' : 'expense', cur: q.cur, curMinor: sign * q.curMinor, unit: q.unit, unitMinor: sign * q.unitMinor, source: d.method === 'draft' && d.aiSource ? d.aiSource : d.method, pending: recSyncWaits() }; /* S7: a resumed draft keeps the capture that it came from */
+    const rec = { id, space: sp.id, demo, date: d.date, category, title, account: d.account, amount: recDec(sign * q.eurMinor, 'EUR'), kind: depKind(d.kind) || (refund ? 'refund' : income ? 'income' : 'expense'), cur: q.cur, curMinor: sign * q.curMinor, unit: q.unit, unitMinor: sign * q.unitMinor, source: d.method === 'draft' && d.aiSource ? d.aiSource : d.method, pending: recSyncWaits() }; /* S7: a resumed draft keeps the capture that it came from */
     if (q.cur !== 'EUR') rec.originalAmount = recSymbolOf(q.cur) + recDec(q.curMinor, q.cur);
     if (d.attachment) { rec.attachment = d.attachment.name; rec.attachInfo = { ...d.attachment }; } if (d.location) { rec.location = d.location; rec.placeKey = d.placeNew ? recPlaceCommit({ place: d.placeNew }) : d.placeKey; } if (d.evidence) rec.evidence = d.evidence; /* S7 */
     if (payee) rec.payee = payee; if (d.note.trim()) rec.note = d.note.trim(); if (d.tags.length) rec.tags = [...d.tags]; if (d.context) rec.trip = d.context; if (d.excluded) rec.excluded = true;
+    if (depSettlement(d)) { rec.depositOf = d.depositOf; rec.depositUnitCoverage = q.depositUnitCoverage; }
     if (refund && d.refundOf) { rec.refundOf = d.refundOf; const purchase = recOrigOf(d.refundOf); if (purchase) rec.refundCoverage = recRefundCoverage(purchase, q); } if (d.planId) { rec.planId = d.planId; rec.planDate = d.planDate; }
     if (cs.catId) { rec.catName = cs.catName; rec.catSym = cs.catSym; rec.catId = cs.catId; }
     if (q.rate) rec.rate = { from: q.rate.from, to: q.rate.to, value: q.rate.value, date: q.rate.date, source: q.rate.source, manual: q.rate.manual };
@@ -8907,6 +8919,7 @@ function recFixAccount(d) { /* an account that is added while the form is open b
 }
 const REC_TYPE_MAIN = ['Expense', 'Income', 'Transfer']; /* one segmented control holds the three common types; Planned payment and Refund live in a Type picker */
 function recTypeControl(d, types) {
+  if (depKind(d.kind)) return recGroup('', [stCell('Type', { value: esc(tr(d.kind)) })]);
   if (!types.length) return '';
   const seg = (list) => `<div class="seg rec-seg" role="group" aria-label="${esc(tr('Type'))}">${list.map((t) => `<button type="button" data-action="entry-type:${esc(t.id)}" aria-pressed="${t.id === d.kind}">${esc(tr(t.label))}</button>`).join('')}</div>`;
   if (d.edit || types.length <= REC_TYPE_MAIN.length) return seg(types);
@@ -8915,13 +8928,13 @@ function recTypeControl(d, types) {
 }
 function recTypeBody() {
   const d = UI.entry; if (!d) return '';
-  return recGroup('', Object.values(REC_TYPES).map((t) => stCell(t.label, { check: t.id === d.kind, action: 'entry-type:' + t.id })), { role: 'radiogroup', label: tr('Type') });
+  return recGroup('', Object.values(REC_TYPES).filter((t) => !t.internal).map((t) => stCell(t.label, { check: t.id === d.kind, action: 'entry-type:' + t.id })), { role: 'radiogroup', label: tr('Type') });
 }
 function recFormBody() {
   const d = UI.entry; if (!d) return '';
   recFixAccount(d);
   const type = REC_TYPES[d.kind];
-  const types = d.edit || d.planEdit /* LANE:occurrences */ ? (['Expense', 'Income'].includes(d.kind) ? [REC_TYPES.Expense, REC_TYPES.Income] : []) : Object.values(REC_TYPES); /* S4: an edit switches between Expense and Income only; a transfer or a refund keeps its type */
+  const types = d.edit || d.planEdit /* LANE:occurrences */ ? (['Expense', 'Income'].includes(d.kind) ? [REC_TYPES.Expense, REC_TYPES.Income] : []) : Object.values(REC_TYPES).filter((t) => !t.internal); /* S4: an edit switches between Expense and Income only; a transfer or a refund keeps its type */
   const seg = recTypeControl(d, types);
   const choose = ST.entry !== 'chooser' && !d.edit && !d.planEdit /* LANE:occurrences */ && d.reviewIndex == null ? `<button type="button" class="rec-link" id="rec-choose" data-action="rec-choose">${esc(tr('Choose method'))}</button>` : '';
   const tplNote = REC.tplNote && !d.edit ? recBanner(tr('Template saved'), REC.tplNote, [], 'info.circle') : '';
@@ -9028,7 +9041,7 @@ function recSavedLines(res) {
   const lines = [], rec = res.record, hiddenLine = msg('recBalHidden', { account: rec.account });
   if (rec.date > REC_TODAY) lines.push(msg('recSavedFuture', { date: recordDate(rec.date) }));
   else if (res.after !== res.before) lines.push(hiddenAmounts ? hiddenLine : msg('recBalLine', { account: rec.account, before: recFmt(res.before, res.unit), after: recFmt(res.after, res.unit) }));
-  else lines.push(tr('The balance does not change. The date is before the opening balance.'));
+  else lines.push(tr(rec.kind === 'deposit-retention' ? 'No money moves. The retained deposit becomes spending.' : 'The balance does not change. The date is before the opening balance.'));
   if (rec.date < REC_OPEN_DATE || rec.date.slice(0, 7) !== '2026-09') lines.push(msg('recSavedOutside', { date: recordDate(rec.date) }));
   if (rec.pending) lines.push(tr('Waiting to sync.'));
   const plan = recPlanLine(rec.planId, rec.planDate); if (plan) lines.push(plan);
@@ -9050,7 +9063,7 @@ function recSavedOpen() { /* the Saved level of one record or of a batch (S3) */
 function recSavedBody() {
   const s = REC.saved; if (!s) return '';
   const custom = s.summary !== undefined, money = custom ? '' : recFmt(s.curMinor, s.curCode, { sign: true }), conv = !custom && s.curCode !== s.unit ? `<p class="sub">${esc(msg('recAmtConv', { amount: recFmt(Math.abs(s.unitMinor), s.unit), account: s.account }))}</p>` : '';
-  return `<div class="rec-saved"><span class="vh" id="rec-saved-live" role="status" aria-live="polite"></span><span class="rec-check">${recGlyph('check')}</span><h3>${esc(s.heading || tr('Saved'))}</h3>${custom && !s.summary ? '' : `<p class="sum">${custom ? esc(s.summary) : `<span class="rec-who">${esc(s.title)}</span><span class="rec-sep"> · </span><span class="rec-nw">${esc(money)}</span>`}</p>`}${conv}${custom ? '' : `<p class="sub">${esc(recordDate(s.date))} · ${esc(s.account)}</p>`}${s.lines.map((l) => `<p class="sub">${esc(l)}</p>`).join('')}<div class="acts"><button type="button" class="primary" id="rec-done" data-action="rec-done">${esc(tr('Done'))}</button><button type="button" data-action="rec-add-another">${esc(tr('Add another'))}</button></div></div>`;
+  return `<div class="rec-saved"><span class="vh" id="rec-saved-live" role="status" aria-live="polite"></span><span class="rec-check">${recGlyph('check')}</span><h3>${esc(s.heading || tr('Saved'))}</h3>${custom && !s.summary ? '' : `<p class="sum">${custom ? esc(s.summary) : `<span class="rec-who">${esc(s.title)}</span><span class="rec-sep"> · </span><span class="rec-nw">${esc(money)}</span>`}</p>`}${conv}${custom ? '' : `<p class="sub">${esc(recordDate(s.date))} · ${esc(s.account)}</p>`}${s.lines.map((l) => `<p class="sub">${esc(l)}</p>`).join('')}<div class="acts"><button type="button" class="primary" id="rec-done" data-action="rec-done">${esc(tr('Done'))}</button>${depKind(s.kind) ? '' : `<button type="button" data-action="rec-add-another">${esc(tr('Add another'))}</button>`}</div></div>`;
 }
 
 /* asks: failure, duplicate, discard, switch, delete draft */
@@ -9125,7 +9138,7 @@ function recSpaceScreen(sp) { /* a space with records of its own: the summary an
 /* ----- actions ----- */
 
 function recDuplicate(id) { /* a copy of a record, dated today: nothing is saved until the person saves */
-  const r = recordView(id); if (!r || isReadOnly()) return;
+  const r = recordView(id); if (!r || depIs(r) || isReadOnly()) return;
   if (r.kind === 'transfer') { recDuplicateTransfer(r.group); return; }
   const o = recParseOriginal(r.originalAmount), cur = o ? o.cur : 'EUR', minor = o ? o.minor : Math.abs(r.amountMinor);
   UI.entry = null;
@@ -9157,7 +9170,7 @@ Object.assign(ACTION_HANDLERS, {
   'entry-switch': () => { UI.entry = null; UI.entryDismissal = null; recOpenChooser(null); },
   'entry-switch-draft': () => { if (UI.entry) recSaveDraft(UI.entry); UI.entry = null; UI.entryDismissal = null; recOpenChooser(null); },
   'entry-save-draft': () => { if (!UI.entry) return; recSaveDraft(UI.entry); closeSheet(true); },
-  'entry-type': (kind) => { const d = UI.entry; if (!d || !REC_TYPES[kind]) return; recRetain(); recSetKind(d, kind); if (UI.sheet && UI.sheet.key === 'rec:type') { backToSourceRecords(); document.getElementById('entry-type-more')?.focus({ preventScroll: true }); return; } recRedraw(); document.querySelector(`[data-action="entry-type:${cssq(kind)}"]`)?.focus({ preventScroll: true }); },
+  'entry-type': (kind) => { const d = UI.entry; if (!d || !REC_TYPES[kind] || depKind(d.kind) || REC_TYPES[kind].internal) return; recRetain(); recSetKind(d, kind); if (UI.sheet && UI.sheet.key === 'rec:type') { backToSourceRecords(); document.getElementById('entry-type-more')?.focus({ preventScroll: true }); return; } recRedraw(); document.querySelector(`[data-action="entry-type:${cssq(kind)}"]`)?.focus({ preventScroll: true }); },
   'entry-type-more': (_a, el) => { recRetain(); recOpen('type', () => 'Type', recTypeBody, el); },
   'entry-cat': (id) => { const d = UI.entry; if (!d) return; recRetain(); d.catManual = true; d.catFromRule = ''; d.catAuto = ''; d.catBlock = ''; d.cat = d.cat === id ? '' : id; recAutoTags(d); recRedraw(); document.querySelector(`[data-action="entry-cat:${cssq(id)}"]`)?.focus({ preventScroll: true }); },
   'entry-cat-all': (_a, el) => { recRetain(); REC.catQ = ''; REC.catFor = 'cat'; recOpen('cat', () => 'Category', recCatBody, el); },
@@ -9266,7 +9279,7 @@ Object.entries({
 REC_SNAP_FIELDS.push('toAccount', 'toCur', 'amountTo', 'feeOn', 'fee', 'feePaid', 'feeCat', 'ptype', 'est', 'policy', 'repeat', 'repeatN', 'repeatUnit', 'repeatOn', 'refundOf', 'planId', 'planDate');
 REC_RETAIN.push(['entry-amount-to', 'amountTo'], ['entry-fee', 'fee'], ['rec-repeat-n', 'repeatN'], ['rec-repeat-on', 'repeatOn']);
 const recKindOf = (d) => d.kind === 'Planned payment' ? d.ptype : d.kind; /* the kind that decides the categories: a plan has its own type */
-const recIsIncome = (r) => r.amountMinor > 0 && r.kind !== 'refund' && r.kind !== 'transfer';
+const recIsIncome = (r) => r.amountMinor > 0 && !depIsCashOnly(r) && r.kind !== 'refund' && r.kind !== 'transfer';
 function recRateUnit(d) { if (d.kind === 'Transfer') return d.toCur; const a = recAcctByName(d.account); return a ? recUnitFor(a, d.cur) : d.cur; } /* the currency that a rate converts into */
 const recXferTitle = (g) => msg('recXferTitle', { from: g.from, to: g.to });
 const recToEur = (minor, cur) => { if (cur === 'EUR') return minor; const r = recRate(cur, 'EUR'); return r.rate === null ? null : recConvert(minor, cur, 'EUR', r.rate); };
@@ -9598,7 +9611,7 @@ function recPlanValidate(d) {
 }
 function recPlanDraft(p, iso, o = {}) { /* the entry draft that records one occurrence of a plan */
   const left = Math.max(0, p.eur - recPlanPaid(p, iso)), minor = p.eur ? Math.round(p.curMinor * left / p.eur) : p.curMinor;
-  const d = recNewDraft({ kind: p.kind === 'income' ? 'Income' : p.kind === 'transfer' ? 'Transfer' : 'Expense', mode: 'full', method: 'planned', payee: p.name, cur: p.cur, curChosen: true, account: p.account, toAccount: p.toAccount, toCur: p.toCur, cat: p.cat, catManual: true, note: p.note, date: iso, planId: p.id, planDate: iso, attachment: p.attachInfo ? { ...p.attachInfo } : null, evidence: p.evidence || null /* S7 */ });
+  const d = recNewDraft({ kind: p.kind === 'deposit-exposure' ? 'Deposit' : p.kind === 'income' ? 'Income' : p.kind === 'transfer' ? 'Transfer' : 'Expense', mode: 'full', method: 'planned', payee: p.name, cur: p.cur, curChosen: true, account: p.account, toAccount: p.toAccount, toCur: p.toCur, cat: p.cat, catManual: true, note: p.note, date: iso, planId: p.id, planDate: iso, attachment: p.attachInfo ? { ...p.attachInfo } : null, evidence: p.evidence || null /* S7 */ });
   d.amount = o.keepAmount || !hiddenAmounts ? recAmtPlain(minor, p.cur) : '';
   d.base = recSnap(d); return d;
 }
@@ -9771,13 +9784,13 @@ function recRefundState(d) { /* all effective links count; editing replaces its 
 
 REC_TYPES.Refund = { id: 'Refund', label: 'Refund', build: recRefundBuild, validate: recValidate, save: recSave };
 function recOpenRefund(id, el) {
-  const r = recOrigOf(id); if (!r || isReadOnly() || r.amountMinor >= 0 || r.kind === 'refund') return;
+  const r = recOrigOf(id); if (!r || depIs(r) || isReadOnly() || r.amountMinor >= 0 || r.kind === 'refund') return;
   const o = recParseOriginal(r.originalAmount), cur = o ? o.cur : 'EUR', minor = o ? o.minor : Math.abs(r.amountMinor);
   UI.entry = null;
   recOpenEntry({ kind: 'Refund', method: 'refund', mode: 'full', refundOf: r.id, refundFixed: true, payee: payeeOf(r), cat: r.category in CAT && r.category !== 'uncat' && recCats('Refund').some((c) => c.id === r.category) ? r.category : '', catManual: true, account: r.account, cur, curChosen: true, amount: hiddenAmounts ? '' : recAmtPlain(minor, cur), location: (recordView(r.id) || r).location || null, placeKey: (recordView(r.id) || r).placeKey ?? null, fresh: true }, el); /* the refund keeps the place of the purchase, so it lowers that place in the Places report */
 }
 function recLinkBody() {
-  const sp = stSpace(), list = (stOwn() ? D.ledger : recSpaceRecords(sp).map((r) => ({ ...r, amountMinor: actualMinor(r.amount) }))).filter((x) => x.amountMinor < 0 && x.kind !== 'refund' && !x.groupId).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12);
+  const sp = stSpace(), list = (stOwn() ? D.ledger : recSpaceRecords(sp).map((r) => ({ ...r, amountMinor: actualMinor(r.amount) }))).filter((x) => !depIs(x) && x.amountMinor < 0 && x.kind !== 'refund' && !x.groupId).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12);
   if (!list.length) return `<p>${esc(tr('No purchases to link.'))}</p>`;
   return `<p>${esc(tr('Choose the purchase that this refund returns. You can leave it unlinked.'))}</p>` + stGroup('', list.map((x) => stCell(esc(payeeOf(x)), { raw: true, sub: esc(`${recordDate(x.date)} · ${recCatName(x)}`), value: esc(recFmt(Math.abs(x.amountMinor), 'EUR')), action: 'entry-link-pick:' + x.id })));
 }
@@ -9788,12 +9801,12 @@ Object.assign(ACTION_HANDLERS, {
   'entry-unlink': () => { const d = UI.entry; if (!d) return; recRetain(); d.refundOf = ''; recRedraw('entry-amount'); },
   'entry-refund-view': (_a, el) => { const d = UI.entry, r = d && recOrigOf(d.refundOf); if (!r) return; recRetain(); REC.dupView = r; recOpen('dup', () => 'Original', recDupViewBody, el); },
 });
-REC_MORE.push({ label: 'Record a refund', icon: 'arrow.uturn.backward', action: 'rec-refund', show: (r) => r.amountMinor < 0 && r.kind !== 'refund' && r.kind !== 'transfer' && !r.groupId && !isReadOnly() });
+REC_MORE.push({ label: 'Record a refund', icon: 'arrow.uturn.backward', action: 'rec-refund', show: (r) => !depIs(r) && r.amountMinor < 0 && r.kind !== 'refund' && r.kind !== 'transfer' && !r.groupId && !isReadOnly() });
 MENUS['record-menu'] = () => {
   if (!(UI.page && UI.page.startsWith('record:'))) return [];
   const r = recordView(UI.page.slice(7)); if (!r) return [];
   const more = REC_MORE.filter((x) => x.show(r)), item = (x) => mi(x.label, x.icon, x.action, x.danger ? { danger: true } : {});
-  return [[r.kind !== 'transfer' && mi('Change category', 'tag', 'field:category'), mi('Duplicate', 'doc.on.doc', 'record-duplicate'), ...more.filter((x) => !x.danger).map(item)], [mi('Move to Trash', 'trash', 'record-trash', { danger: true }), ...more.filter((x) => x.danger).map(item)]];
+  return [[r.kind !== 'transfer' && mi('Change category', 'tag', 'field:category'), !depIs(r) && mi('Duplicate', 'doc.on.doc', 'record-duplicate'), ...more.filter((x) => !x.danger).map(item)], [mi('Move to Trash', 'trash', 'record-trash', { danger: true }), ...more.filter((x) => x.danger).map(item)]];
 };
 REC_RECORD_SECTIONS.push((r) => { /* a purchase lists its refunds with the net; a refund names its purchase */
   let out = '';
@@ -10656,7 +10669,7 @@ function recEditOpen(id, el) {
   if (g) { if (!hiddenAmounts) recEditTransfer(g, el); return; }
   const o = recParseOriginal(r.originalAmount), cur = r.cur || (o ? o.cur : 'EUR'), minor = r.curMinor !== undefined ? Math.abs(r.curMinor) : o ? o.minor : Math.abs(r.amountMinor), kind = recTypeOf(r);
   const base = recEditBase(r, minor, cur); UI.entry = null;
-  recOpenEntry({ kind, edit: true, editId: id, editBase: base, mode: 'full', method: 'form', refundFixed: kind === 'Refund', refundOf: r.refundOf || '', account: r.account, cur, curChosen: true, amount: recAmtPlain(minor, cur), amountKeep: hiddenAmounts,
+  recOpenEntry({ kind, edit: true, editId: id, editBase: base, mode: 'full', method: 'form', refundFixed: kind === 'Refund', refundOf: r.refundOf || '', depositOf: r.depositOf || '', account: r.account, cur, curChosen: true, amount: recAmtPlain(minor, cur), amountKeep: hiddenAmounts,
     payee: base.payee, cat: base.cat, catManual: true, note: base.note, tags: [...base.tags], date: r.date, context: base.context, excluded: base.excluded, rate: r.rate ? { from: r.rate.from, to: r.rate.to, value: r.rate.value, date: r.rate.date, src: r.rate.source, manual: r.rate.manual } : null, fresh: true }, el);
 }
 function recEditTransfer(g, el) {
@@ -10697,17 +10710,18 @@ function recEditDiff(d) { /* [{ key, label, before, after }] for every field tha
   return out;
 }
 function recApplySimpleEdit(d) { /* one record: a session record changes in place, a fixture record through its edit layer */
-  const id = d.editId, b = d.editBase, q = recQuote(d), income = d.kind === 'Income', refund = d.kind === 'Refund', sign = income || refund ? 1 : -1, demo = stOwn();
+  const id = d.editId, b = d.editBase, q = recQuote(d), income = d.kind === 'Income', refund = d.kind === 'Refund', sign = income || refund || d.kind === 'Deposit return' ? 1 : -1, demo = stOwn();
   const row = stCatRows().find((c) => c.id === d.cat), cs = recCatStore(d.cat, income, demo), payee = d.payee.trim();
   const category = cs.category;
   const title = payee === b.payee ? b.title : payee || (row ? row.name : income ? categoryName('income') : refund ? tr('Refund') : tr('Record'));
   const patch = { amount: recDec(sign * q.eurMinor, 'EUR'), date: d.date, category, account: d.account, title, payee: payee || null, note: d.note.trim() || null, tags: [...d.tags], trip: d.context || null, excluded: !!d.excluded, originalAmount: q.cur === 'EUR' ? null : recSymbolOf(q.cur) + recDec(q.curMinor, q.cur), catName: cs.catName, catSym: cs.catSym, catId: cs.catId };
   const own = REC.ledger.find((x) => x.id === id);
   if (!own) { LEDGER_EDITS[id] = { ...(LEDGER_EDITS[id] || {}), ...patch }; rederive(); return; }
-  Object.assign(own, patch, { cur: q.cur, curMinor: sign * q.curMinor, unit: q.unit, unitMinor: sign * q.unitMinor, kind: refund ? 'refund' : income ? 'income' : 'expense' });
+  Object.assign(own, patch, { cur: q.cur, curMinor: sign * q.curMinor, unit: q.unit, unitMinor: sign * q.unitMinor, kind: depKind(d.kind) || (refund ? 'refund' : income ? 'income' : 'expense') });
   ['originalAmount', 'payee', 'note', 'trip', 'catName', 'catSym', 'catId'].forEach((k) => { if (own[k] === null || own[k] === undefined) delete own[k]; });
   if (!own.tags.length) delete own.tags; if (!own.excluded) delete own.excluded;
   if (q.rate) own.rate = { from: q.rate.from, to: q.rate.to, value: q.rate.value, date: q.rate.date, source: q.rate.source, manual: q.rate.manual }; else delete own.rate;
+  if (depSettlement(d)) own.depositUnitCoverage = q.depositUnitCoverage;
   if (refund) { if (d.refundOf) { own.refundOf = d.refundOf; const purchase = recOrigOf(d.refundOf); if (purchase) own.refundCoverage = recRefundCoverage(purchase, q); } else { delete own.refundOf; delete own.refundCoverage; } }
   rederive();
 }
@@ -12119,12 +12133,12 @@ function recTplFromDraft(el) {
   recTemplateOpen(recTeNew({ name: d.payee.trim(), kind: d.kind === 'Income' ? 'Income' : 'Expense', account: d.account, cat: d.cat, tags, note: d.note.trim(), amt: p && !p.error ? recDec(p.minor, d.cur) : '', cur: d.cur }), el);
 }
 function recTplFromRecord(id, el) {
-  const r = recordView(id); if (!r || isReadOnly()) return;
+  const r = recordView(id); if (!r || depIs(r) || isReadOnly()) return;
   const o = recParseOriginal(r.originalAmount), cur = o ? o.cur : 'EUR', minor = o ? o.minor : Math.abs(r.amountMinor), typed = r.catId && recCatById(r.catId);
   const cat = typed ? typed.id : r.category in CAT && r.category !== 'uncat' && r.category !== 'transfer' ? r.category : '';
   recTemplateOpen(recTeNew({ name: payeeOf(r), kind: recIsIncome(r) ? 'Income' : 'Expense', account: r.account, cat, tags: [...(r.tags || [])], note: r.note || '', amt: hiddenAmounts ? '' : recDec(minor, cur), cur }), el);
 }
-REC_MORE.push({ label: 'Save as template', icon: 'square.on.square', action: 'rec-tpl-from-record', show: (r) => r.kind !== 'transfer' && r.kind !== 'refund' && !r.groupId && !isReadOnly() });
+REC_MORE.push({ label: 'Save as template', icon: 'square.on.square', action: 'rec-tpl-from-record', show: (r) => !depIs(r) && r.kind !== 'transfer' && r.kind !== 'refund' && !r.groupId && !isReadOnly() });
 function recChooserTemplates() { /* the Templates group of the Add chooser: up to three, then All templates */
   const sp = stSpace(); if (isReadOnly() || !sp.tpls.length) return '';
   const row = (t) => stCell(esc(t.name), { raw: true, lead: recTplLead(t), sub: esc(recTplSub(t)), value: recTplAmountText(t), action: 'rec-tpl-use:' + t.id });
@@ -12944,7 +12958,7 @@ function recSplitBody() {
   return `${err}${head}${s.parts.map((p, i) => recSplitPartMarkup(p, i, c)).join('')}${s.parts.length < REC_SPLIT_MAX ? `<button type="button" class="rec-link" id="rec-sp-add" data-action="rec-sp-add">${esc(tr('Add part'))}</button>` : ''}<p class="rec-sp-left" id="rec-sp-left" role="status">${recSplitLeft(c, s)}</p><div id="rec-sp-effect">${recSplitEffectMarkup(c)}</div>${recDock(c.reason, tr('Confirm split'), 'rec-sp-go', !!c.reason, 'rec-sp-go')}`;
 }
 function recSplitOpen(id, el) {
-  if (isReadOnly()) return; const r = recSplitSource(id); if (!r) return;
+  if (isReadOnly()) return; const r = recSplitSource(id); if (!r || depIs(r)) return;
   const t = recSplitTotals(r), c0 = r.catId && stCatRows().some((x) => x.id === r.catId) ? r.catId : r.category in CAT && r.category !== 'uncat' && recCats('Expense').some((x) => x.id === r.category) ? r.category : '';
   REC.split = { id, cur: t.cur, total: t.curMinor, parts: [recSplitPart(c0), recSplitPart('')], err: false };
   recOpen('split', () => 'Split purchase', recSplitBody, el);
@@ -13000,7 +13014,7 @@ function recUndoGo() {
   REC.undoSid = ''; UI.sheet = null; UI.page = null; S.screen = 'transactions'; render();
 }
 REC_MORE.push(
-  { label: 'Split', icon: 'list.bullet', action: 'rec-split', show: (r) => !isReadOnly() && !!r.id && r.kind !== 'transfer' && r.kind !== 'refund' && !r.groupId && !r.splitId && r.amountMinor < 0 },
+  { label: 'Split', icon: 'list.bullet', action: 'rec-split', show: (r) => !depIs(r) && !isReadOnly() && !!r.id && r.kind !== 'transfer' && r.kind !== 'refund' && !r.groupId && !r.splitId && r.amountMinor < 0 },
   { label: 'Undo split', icon: 'arrow.uturn.backward', action: 'rec-undo-split', show: (r) => !isReadOnly() && !!r.id && !!(r.splitId || recSplitOfId(r.id)) });
 REC_RECORD_SECTIONS.push((r) => {
   if (!r.splitId || !REC.splits[r.splitId]) return '';
@@ -14516,7 +14530,7 @@ recUpRow = (u, o = {}) => { /* the row of a planned occurrence: the route is the
 function occLeftOf(p, iso) { const amt = occAmount(p, iso), left = Math.max(0, amt.eur - recPlanPaid(p, iso)); return { eur: left, minor: amt.eur ? Math.round(amt.curMinor * left / amt.eur) : amt.curMinor }; }
 function occDraftFor(p, iso, o = {}) { /* the record date is the payment day (today for a payment that is not due yet), apart from the slot that the record covers */
   const s = occState(p, iso), left = occLeftOf(p, iso), date = o.date || (iso === 'open' || iso > REC_TODAY ? REC_TODAY : iso);
-  const d = recNewDraft({ kind: p.kind === 'income' ? 'Income' : p.kind === 'transfer' ? 'Transfer' : 'Expense', mode: 'full', method: 'planned', payee: p.name, cur: p.cur, curChosen: true, account: p.account, toAccount: p.toAccount, toCur: p.toCur, cat: p.cat, catManual: true, note: (s && s.over && s.over.note) || p.note, date, planId: p.id, planDate: iso, attachment: p.attachInfo ? { ...p.attachInfo } : null, evidence: p.evidence || null });
+  const d = recNewDraft({ kind: p.kind === 'deposit-exposure' ? 'Deposit' : p.kind === 'income' ? 'Income' : p.kind === 'transfer' ? 'Transfer' : 'Expense', mode: 'full', method: 'planned', payee: p.name, cur: p.cur, curChosen: true, account: p.account, toAccount: p.toAccount, toCur: p.toCur, cat: p.cat, catManual: true, note: (s && s.over && s.over.note) || p.note, date, planId: p.id, planDate: iso, attachment: p.attachInfo ? { ...p.attachInfo } : null, evidence: p.evidence || null });
   d.amount = o.keepAmount || !hiddenAmounts ? recAmtPlain(left.minor, p.cur) : '';
   d.base = recSnap(d); return d;
 }
@@ -14696,11 +14710,11 @@ Object.assign(ACTION_HANDLERS, {
 /* ----- Link a record (F-037): a link is a share of an actual record that covers a share of an occurrence; it adds no record and moves no balance ----- */
 const occRecords = () => stOwn() ? D.ledger : recSpaceRecords(stSpace()).map((r) => ({ ...r, amountMinor: actualMinor(r.amount) }));
 function occCandidates(p, iso) {
-  const want = p.kind === 'income' ? 1 : p.kind === 'transfer' ? 0 : -1; if (!want) return [];
+  const want = p.kind === 'income' ? 1 : p.kind === 'transfer' ? 0 : -1; if (!want || p.kind === 'deposit-exposure') return [];
   const ref = iso === 'open' ? REC_TODAY : iso;
   return occRecords().filter((r) => {
     const own = REC.ledger.find((x) => x.id === r.id);
-    if (TRASHED.has(r.id) || r.kind === 'refund' || r.kind === 'transfer' || r.groupId || (own && (own.planId || own.kind === 'refund' || own.groupId))) return false;
+    if (depIs(r) || TRASHED.has(r.id) || r.kind === 'refund' || r.kind === 'transfer' || r.groupId || (own && (own.planId || own.kind === 'refund' || own.groupId))) return false;
     return Math.sign(r.amountMinor) === want && Math.abs(recDaysBetween(r.date, ref)) <= 45 && occFree(r.id) > 0;
   }).sort((a, b) => Math.abs(recDaysBetween(a.date, ref)) - Math.abs(recDaysBetween(b.date, ref)) || a.id.localeCompare(b.id));
 }
@@ -14771,7 +14785,7 @@ const OCC_LINK_SOURCES = []; /* each returns [{ p, iso }] of the open space: the
 function occLinkRows(r) { /* the unpaid occurrences of the open space that this record could cover, by date, up to eight */
   const want = Math.sign(r.amountMinor), out = [];
   [...occPlanList().map((p) => ({ p, dates: recPlanDates(p, REC_WIN[0], REC_WIN[1]) })), ...OCC_LINK_SOURCES.flatMap((f) => f())].forEach(({ p, dates }) => {
-    if (p.kind === 'transfer' || (p.kind === 'income' ? 1 : -1) !== want) return;
+    if (p.kind === 'deposit-exposure' || p.kind === 'transfer' || (p.kind === 'income' ? 1 : -1) !== want) return;
     dates.forEach((iso) => { const st = occStatus(p, iso), left = occAmount(p, iso).eur - recPlanPaid(p, iso); if (occLive(st) && left > 0) out.push({ p, iso, left, shown: (occState(p, iso) || {}).to || iso }); });
   });
   return out.sort((a, b) => a.shown.localeCompare(b.shown) || a.p.id.localeCompare(b.p.id)).slice(0, 8);
@@ -14809,7 +14823,7 @@ function occLinkRecSoft(n, t, type) {
 for (let n = 0; n < 8; n++) REC_FIELD['occ-alloc-' + n] = (t, type) => occLinkRecSoft(n, t, type);
 Object.assign(ACTION_HANDLERS, {
   'occ-linkrec': (arg, el) => {
-    const r = occRec(arg || currentRecordId()); if (!r || isReadOnly()) return;
+    const r = occRec(arg || currentRecordId()); if (!r || depIs(r) || isReadOnly()) return;
     OCC.cur = null; OCC.form = { kind: 'linkrec', rec: r.id, text: [], touched: false };
     showSheet(() => 'Link to plans', occLinkRecBody, false, el, { key: 'occ:linkrec' });
   },
@@ -14822,7 +14836,7 @@ Object.assign(ACTION_HANDLERS, {
     occCommit('linkrec', () => { lines.forEach((x) => { const id = 'ln-' + OCC.seq++; ids.push(id); OCC.links.push({ id, rec: f.rec, planId: x.row.p.id, key: occKey(x.row.p.id, x.row.iso), eur: x.minor, pending: recSyncWaits() }); }); }, () => { OCC.form = null; occSavedNotice('Record linked', 'occ-undo-link:' + ids.join(',')); closeSheet(true); });
   },
 });
-REC_MORE.push({ label: 'Link to plans', icon: 'link', action: 'occ-linkrec', show: (r) => !!r.id && !isReadOnly() && !['transfer', 'refund'].includes(r.kind) && !r.groupId && !(REC.ledger.find((x) => x.id === r.id) || {}).planId && occFree(r.id) > 0 });
+REC_MORE.push({ label: 'Link to plans', icon: 'link', action: 'occ-linkrec', show: (r) => !depIs(r) && !!r.id && !isReadOnly() && !['transfer', 'refund'].includes(r.kind) && !r.groupId && !(REC.ledger.find((x) => x.id === r.id) || {}).planId && occFree(r.id) > 0 });
 REC_RECORD_SECTIONS.push(() => UI.notice && UI.notice.p1 && String(UI.notice.action).startsWith('occ-undo-link') ? p1NoticeMarkup() : ''); /* the notice of a link made from the record page */
 REC_RECORD_SECTIONS.push((r) => { /* the plans that a record pays, with Unlink */
   const links = OCC.links.filter((l) => l.rec === r.id && occPlan(l.planId)); if (!links.length && OCC.fail !== 'unlink') return '';
@@ -16549,7 +16563,7 @@ const plnSimple = (p) => p.type === 'purchase' && p.components.length >= 1 && p.
 const plnStageKey = (s) => s.due || 'open';
 function plnStageLike(p, s) {
   const eur = s.minor > 0 ? recToEur(s.minor, p.est.cur) : null; if (eur === null) return null;
-  return { id: `ps:${p.id}:${s.id}`, ...plnSpaceOf(p.key), kind: 'expense', name: plnName(p), est: 'Estimated', cur: p.est.cur, curMinor: s.minor, eur, cat: p.cat || 'uncat', account: recDefaultAccount(), toAccount: '', toCur: '', date: s.due || REC_TODAY,
+  return { id: `ps:${p.id}:${s.id}`, ...plnSpaceOf(p.key), kind: s.kind === 'deposit' && s.refundable ? 'deposit-exposure' : 'expense', name: plnName(p), est: 'Estimated', cur: p.est.cur, curMinor: s.minor, eur, cat: p.cat || 'uncat', account: recDefaultAccount(), toAccount: '', toCur: '', date: s.due || REC_TODAY,
     repeat: { type: 'none' }, policy: 'ask', note: p.stages.length > 1 ? s.name : '', source: 'plan', plan: p.id };
 }
 OCC_PLAN_SOURCES.push((id) => {
@@ -16570,7 +16584,7 @@ recPlanItems = (match) => { /* a dated stage of an active plan in the next 14 da
   }));
   return out;
 };
-const plnStagePaid = (p, s) => { const l = plnStageLike(p, s); return l ? recPlanPaid(l, plnStageKey(s)) : 0; };
+const plnStagePaid = (p, s) => recPlanPaid({ id: `ps:${p.id}:${s.id}` }, plnStageKey(s)); /* accepted payments need no current quote */
 const plnPaid = (p) => p.stages.reduce((n, s) => n + plnStagePaid(p, s), 0);
 const plnAssigned = (p) => FUND.alloc.filter((a) => a.plan === p.id).reduce((n, a) => n + a.minor, 0);
 
@@ -17129,7 +17143,7 @@ Object.assign(MESSAGES, {
   plnSummary: ['{short} of the amount still to pay has no money assigned.', '{short} из оставшейся суммы без назначенных денег.'],
   plnSummaryPaid: ['Everything planned is paid.', 'Всё запланированное оплачено.'],
   plnSummaryAssigned: ['Money is assigned for everything still to pay.', 'Деньги назначены на всё, что осталось оплатить.'],
-  plnExposureNote: ['Exposure is the refundable deposits you paid. Overview still counts them as spent until you record the refund.', 'Залоги: возвращаемые депозиты, которые вы внесли. В обзоре они остаются в тратах, пока вы не запишете возврат.'],
+  plnExposureNote: ['Exposure is the outstanding refundable deposit. Returns and retained amounts reduce exposure; only retained amounts are spending.', 'Залог — невозвращённый остаток депозита. Возврат и удержание уменьшают залог; только удержание становится расходом.'],
   plnSummaryHidden: ['You have {count}.', 'У вас {count}.'],
   plnPaidOf: ['{paid} of {target} is paid. {need} is still to pay.', 'Оплачено {paid} из {target}. Осталось оплатить {need}.'],
   plnNoPrice: ['{n} without a price', '{n} без цены'],
@@ -17272,7 +17286,70 @@ const pevHeldTotal = (source) => [...new Set(FUND.alloc.filter((a) => a.source =
 
 /* the figures of a plan carry what was consumed: a refundable deposit is cash out and exposure, never spending */
 const pevFiguresPrev = plnFigures;
-plnFigures = (p) => { const f = pevFiguresPrev(p); f.consumed = Math.max(0, f.paid - f.exposure); return f; };
+plnFigures = (p) => { const f = pevFiguresPrev(p); const deposits = depForPlan(p); const gross = deposits.reduce((n, r) => n + Math.abs(actualMinor(r.amount)), 0); f.exposure = deposits.reduce((n, r) => n + depTotals(r).eurOutstanding, 0); f.consumed = Math.max(0, f.paid - gross + deposits.reduce((n, r) => n + depTotals(r).eurRetained, 0)); return f; };
+
+/* Refundable deposits: component purpose is separate from movement. Retention has no cash leg. */
+function depKind(type) { return { Deposit: 'deposit-exposure', 'Deposit return': 'deposit-return', 'Retained deposit': 'deposit-retention' }[type] || ''; }
+function depType(kind) { return { 'deposit-exposure': 'Deposit', 'deposit-return': 'Deposit return', 'deposit-retention': 'Retained deposit' }[kind]; }
+function depIs(r) { return !!r && ['deposit-exposure', 'deposit-return', 'deposit-retention'].includes(r.kind); }
+function depIsCashOnly(r) { return ['deposit-exposure', 'deposit-return'].includes(r.kind); }
+function depSettlement(d) { return ['Deposit return', 'Retained deposit'].includes(d.kind); }
+function depSource(id) { return REC.ledger.find((r) => r.id === id && r.space === stSpace().id && r.kind === 'deposit-exposure' && !TRASHED.has(r.id)); }
+function depChildren(id, all = false) { return REC.ledger.filter((r) => r.depositOf === id && (all || !TRASHED.has(r.id))); }
+function depForPlan(p) { return REC.ledger.filter((r) => r.kind === 'deposit-exposure' && !TRASHED.has(r.id) && p.stages.some((s) => r.planId === `ps:${p.id}:${s.id}`)); }
+function depTotals(r, except = '') {
+  const rows = depChildren(r.id).filter((x) => x.id !== except), sum = (kind, field) => rows.filter((x) => x.kind === kind).reduce((n, x) => n + Math.abs(field === 'amount' ? actualMinor(x.amount) : x[field]), 0);
+  const returned = sum('deposit-return', 'curMinor'), retained = sum('deposit-retention', 'curMinor'), eurReturned = sum('deposit-return', 'amount'), eurRetained = sum('deposit-retention', 'amount');
+  return { returned, retained, outstanding: Math.abs(r.curMinor) - returned - retained, eurReturned, eurRetained, eurOutstanding: Math.abs(actualMinor(r.amount)) - eurReturned - eurRetained };
+}
+function depValidate(d) {
+  if (d.saveToken && REC.tokens[d.saveToken]) return null;
+  const bad = (text, field = 'entry-amount') => ({ field, text: tr(text) });
+  if (d.kind === 'Deposit' && !d.edit && !d.planId) return bad('Record a deposit from its plan.');
+  if (depSettlement(d)) {
+    const r = depSource(d.depositOf); if (!r) return bad('The original deposit is unavailable.');
+    if (d.cur !== r.cur || d.account !== r.account) return bad('Use the original deposit account and currency.', 'entry-account-row');
+    if (d.date < r.date) return bad('A settlement cannot precede the deposit.', 'entry-date');
+    if (recQuote(d).curMinor > depTotals(r, d.editId).outstanding) return bad('The amount exceeds the outstanding deposit.');
+  }
+  if (d.kind === 'Deposit' && d.edit) {
+    const r = depSource(d.editId), rows = r ? depChildren(r.id) : [];
+    if (rows.length && (d.cur !== r.cur || d.account !== r.account || rows.some((x) => x.date < d.date))) return bad('Keep the account, currency and date valid for the deposit settlements.');
+    if (rows.reduce((n, x) => n + Math.abs(x.curMinor), 0) > recQuote(d).curMinor) return bad('The deposit cannot be smaller than its settlements.');
+  }
+  return null;
+}
+REC_SNAP_FIELDS.push('depositOf');
+for (const type of ['Deposit', 'Deposit return', 'Retained deposit']) REC_TYPES[type] = { id: type, label: type, internal: true, build: (d) => `<p class="rec-help">${esc(tr(d.kind === 'Deposit' ? 'This payment creates refundable exposure, not spending.' : d.kind === 'Deposit return' ? 'This return reduces exposure and is not income. Use the original account and currency.' : 'No money moves. The retained deposit becomes spending.'))}</p>${recBuildSimple(d)}`, validate: recValidate, save: recSave };
+function depStart(id, kind, el) {
+  const r = depSource(id); if (!r || isReadOnly() || !['Deposit return', 'Retained deposit'].includes(kind) || depTotals(r).outstanding <= 0) return;
+  UI.entry = null; UI.sheet = null;
+  recOpenEntry({ kind, depositOf: id, account: r.account, cur: r.cur, curChosen: true, amount: hiddenAmounts ? '' : recAmtPlain(depTotals(r).outstanding, r.cur), payee: payeeOf(r), cat: r.catId || r.category, catManual: true, context: r.trip, date: r.date > REC_TODAY ? r.date : REC_TODAY, fresh: true }, el);
+}
+function depBody(id) {
+  const r = depSource(id); if (!r) return `<p>${esc(tr('The original deposit is unavailable.'))}</p>`;
+  const t = depTotals(r), amount = (n) => hiddenAmounts ? esc(tr('Hidden')) : esc(recFmt(n, r.cur));
+  return recGroup('', [stCell('Paid', { value: amount(Math.abs(r.curMinor)) }), stCell('Returned', { value: amount(t.returned) }), stCell('Retained', { value: amount(t.retained) }), stCell('Exposure', { value: amount(t.outstanding) })]) + (!isReadOnly() && t.outstanding > 0 ? recGroup('', [stCell('Return deposit', { action: 'dep-return:' + id, icon: 'arrow.uturn.backward' }), stCell('Retain deposit', { action: 'dep-retain:' + id, icon: 'checkmark' })]) : '') + recGroup('', depChildren(id).map((x) => stCell(depType(x.kind), { value: amount(Math.abs(x.curMinor)), action: 'record:' + x.id })));
+}
+function depOpen(id, el) { if (depSource(id)) recOpen('deposit:' + id, () => 'Refundable deposit', () => depBody(id), el); }
+Object.assign(ACTION_HANDLERS, { 'dep-restore-close': () => { if (UI.sheet) recAskClose(''); else recPageAskClose(); }, 'dep-open': depOpen, 'dep-return': (id, el) => depStart(id, 'Deposit return', el), 'dep-retain': (id, el) => depStart(id, 'Retained deposit', el) });
+REC_RECORD_SECTIONS.push((r) => depIs(r) ? recGroup('', [stCell('Refundable deposit', { action: 'dep-open:' + (r.depositOf || r.id) })]) : '');
+const depTrashPrev = recTrashGroup, depRestorePrev = recRestoreGroup;
+recTrashGroup = (id) => { const children = depChildren(id), r = depSource(id); if (r) r.depositTrashedChildren = children.map((x) => x.id); depTrashPrev(id); children.forEach((x) => depTrashPrev(x.id)); };
+recRestoreGroup = (id) => {
+  const r = REC.ledger.find((x) => x.id === id);
+  if (r?.depositOf) { const source = depSource(r.depositOf); if (!source || Math.abs(r.curMinor) > depTotals(source).outstanding) { const body = () => askMarkup(esc(tr('Could not restore')), esc(tr('The amount exceeds the outstanding deposit.')), `<button type="button" data-action="dep-restore-close">${esc(tr('Close'))}</button>`, 'dep-restore-close'); if (UI.sheet) { UI.sheet.ask = body; render(); } else recPageAsk(body); return false; } }
+  depRestorePrev(id); (r?.depositTrashedChildren || []).forEach((child) => depRestorePrev(child)); if (r) delete r.depositTrashedChildren;
+};
+Object.assign(RU_COPY, {
+  'Deposit return': 'Возврат залога', 'Retained deposit': 'Удержанный залог', 'Refundable deposit': 'Возвращаемый залог', 'Returned': 'Возвращено', 'Retained': 'Удержано', 'Return deposit': 'Вернуть залог', 'Retain deposit': 'Удержать залог',
+  'No money moves. The retained deposit becomes spending.': 'Деньги не перемещаются. Удержанная часть залога становится расходом.',
+  'This payment creates refundable exposure, not spending.': 'Платёж создаёт возвращаемый залог без расхода.',
+  'This return reduces exposure and is not income. Use the original account and currency.': 'Возврат уменьшает залог и не является доходом. Используйте исходный счёт и валюту.',
+  'Record a deposit from its plan.': 'Запишите оплату залога из его плана.', 'The original deposit is unavailable.': 'Исходный залог недоступен.', 'Use the original deposit account and currency.': 'Используйте исходный счёт и валюту залога.',
+  'A settlement cannot precede the deposit.': 'Закрытие залога не может предшествовать его оплате.', 'The amount exceeds the outstanding deposit.': 'Сумма превышает остаток залога.',
+  'Keep the account, currency and date valid for the deposit settlements.': 'Счёт, валюта и дата должны соответствовать возвратам и удержаниям залога.', 'The deposit cannot be smaller than its settlements.': 'Сумма залога не может быть меньше возвратов и удержаний.'
+});
 
 /* ===== The event form ===== */
 function pevSnap(d) {
@@ -17455,7 +17532,7 @@ function pevStageBody() {
   const bad = pevStageCheck(x, d), mark = (id) => !!bad && bad.field === id && !!x.touched[id], field = (id, label, value, o = {}) => recField(id, tr(label), value, { invalid: mark(id), desc: 'rec-why', ...o });
   const kind = stGroup(esc(tr('Kind')), PEV_STAGE_KINDS.map(([k, l]) => stCell(esc(pevWord(k, l)), { raw: true, check: x.kind === k, action: 'pev-stage-kind:' + k })), { role: 'radiogroup', label: tr('Kind') });
   const due = x.paid ? stGroup('', [stCell('Due date', { value: esc(x.due ? recDay(x.due) : tr('No date')) })]) + `<p class="rec-help">${esc(tr('Payments are recorded against this stage.'))}</p>` : field('pev-sdue', 'Due date', x.due, { type: 'date' });
-  const ref = stGroup('', [stCell('Refundable', { toggle: x.refundable, action: 'pev-stage-ref' })]) + `<p class="rec-help">${esc(tr('A refundable deposit counts as cash out in this plan. Overview and category totals still count it as spent until you record the refund.'))}</p>`;
+  const ref = stGroup('', [stCell('Refundable', { toggle: x.refundable, action: 'pev-stage-ref' })]) + `<p class="rec-help">${esc(tr('A refundable deposit moves money into exposure. Only a retained amount becomes spending; a return is not income.'))}</p>`;
   const booked = stGroup('', [stCell('Booked', { toggle: x.booked, action: 'pev-stage-booked' })]) + (x.booked ? field('pev-snote', 'Booking note', x.note, { max: 200 }) : '');
   const del = x.idx >= 0 && !x.paid ? stGroup('', [stCell('Remove stage', { icon: 'trash', cls: 'danger', action: 'pev-stage-del' })]) : '';
   return `${field('pev-sname', 'Name', x.name, { max: 100 })}${kind}${field('pev-samount', 'Amount', x.amount, { mode: 'decimal', max: 20 })}${due}${ref}${booked}${del}${recDock(bad ? bad.text : '', tr('Done'), 'pev-stage-done', !!bad, 'pev-stage-done')}`;
@@ -17719,8 +17796,8 @@ plnStagesGroup = (p) => {
   const sum = p.stages.reduce((n, s) => n + s.minor, 0), differs = !hid && !f.unresolved && f.est.target !== null && !p.stages.some((s) => s.auto) && sum !== f.est.target;
   const parts = [
     differs ? `<p class="secfoot">${esc(msg('pevStagesDiffer', { x: pevMoney(sum, p.est.cur), y: pevMoney(f.est.target, p.est.cur) }))}</p>` : '',
-    !hid && f.exposure > 0 ? stGroup(esc(tr('Refundable deposits paid')), [stCell('Exposure', { value: esc(pevMoney(f.exposure, 'EUR')), sub: esc(tr('Paid, refundable')) }), stCell(esc(msg('pevSpent')), { raw: true, value: esc(pevMoney(f.consumed, 'EUR')) })]) : '',
-    !hid && deposit ? `<p class="secfoot">${esc(tr('A refundable deposit counts as cash out in this plan. Overview and category totals still count it as spent until you record the refund.'))}</p>` : ''].join('');
+    !hid && depForPlan(p).length ? stGroup(esc(tr('Refundable deposits paid')), [stCell('Exposure', { value: esc(pevMoney(f.exposure, 'EUR')), sub: esc(tr('Paid, refundable')) }), ...depForPlan(p).map((r) => stCell(esc(payeeOf(r)), { raw: true, value: esc(recFmt(depTotals(r).outstanding, r.cur)), action: 'dep-open:' + r.id })), stCell(esc(msg('pevSpent')), { raw: true, value: esc(pevMoney(f.consumed, 'EUR')) })]) : '',
+    !hid && deposit ? `<p class="secfoot">${esc(tr('A refundable deposit moves money into exposure. Only a retained amount becomes spending; a return is not income.'))}</p>` : ''].join('');
   return parts ? html.replace(/<\/section>$/, `${parts}</section>`) : html;
 };
 PLN_ACTIONS.push((p, f) => !f.unresolved && f.unpaid > 0 ? actCapsule('Assign money', 'pev-fund:' + p.id, { icon: 'banknote' }) : '');
@@ -17831,7 +17908,7 @@ Object.entries({
   'Sources': 'Источники', 'Cash pool': 'Свободные деньги', 'Available': 'Доступно', 'Result': 'Итог', 'Assign money': 'Назначить деньги', 'Save funding': 'Сохранить финансирование', 'Funding saved': 'Финансирование сохранено', 'Cancel and release': 'Отменить и освободить', 'Cancel and keep reserved': 'Отменить, оставив резерв',
   'Expected income and credit are not counted.': 'Ожидаемый доход и кредит не учитываются.', 'This is more than the plan needs. The extra stays reserved until you release it.': 'Это больше, чем нужно плану. Лишнее остаётся в резерве, пока вы его не освободите.',
   'The range must be low, target, high in that order.': 'Диапазон должен идти по порядку: наименьшая, ориентир, наибольшая.', 'The target is an assumption. It is not a probability or a supplier guarantee.': 'Ориентир это допущение. Это не вероятность и не гарантия поставщика.',
-  'Enter a booking note.': 'Введите заметку о брони.', 'Reactivating does not restore assigned money.': 'Возобновление не возвращает назначенные деньги.', 'A refundable deposit counts as cash out in this plan. Overview and category totals still count it as spent until you record the refund.': 'Возвращаемый залог считается выходом денег в этом плане. В обзоре и итогах по категориям он остаётся в тратах, пока вы не запишете возврат.',
+  'Enter a booking note.': 'Введите заметку о брони.', 'Reactivating does not restore assigned money.': 'Возобновление не возвращает назначенные деньги.', 'A refundable deposit moves money into exposure. Only a retained amount becomes spending; a return is not income.': 'Оплата создаёт остаток возвращаемого залога. Только удержание становится расходом; возврат не является доходом.',
   'Add a cost or enter an estimate.': 'Добавьте расход или введите оценку.', 'Enter a percent from 0.01 to 100.': 'Введите процент от 0,01 до 100.', 'Paid, refundable': 'Оплачено, возвращается', 'Component': 'Составляющая', 'Payment stage': 'Этап оплаты', 'Due date': 'Срок оплаты', 'Amount': 'Сумма',
   'Remove this component?': 'Удалить эту составляющую?', 'The cost is removed from the estimate.': 'Расход убирается из оценки.', 'Remove this stage?': 'Удалить этот этап?', 'The stage is removed from the plan.': 'Этап убирается из плана.', 'Keep': 'Оставить',
   'Leave the price empty if it is not known yet.': 'Оставьте цену пустой, если она пока неизвестна.', 'Payments are recorded against this stage.': 'К этому этапу уже записаны платежи.', 'Follows the estimate': 'Следует за оценкой', 'Release the assigned money': 'Освободить назначенные деньги',
@@ -18319,7 +18396,7 @@ function aieData(sc) {
   return { records, noRate, cur: sc.cur === 'GEL' ? 'GEL' : 'EUR' };
 }
 aitScope = (sc = aieScope()) => { const d = aieData(sc); return { key: sc.key, scope: sc, records: d.records, count: d.records.length, noRate: d.noRate }; };
-const aieSpend = (r) => r.kind === 'refund' ? -r.amountMinor : r.amountMinor < 0 ? -r.amountMinor : 0; /* a refund lowers spending on its own date */
+const aieSpend = (r) => recActualSum([r], -1); /* a refund lowers spending on its own date */
 function aieCats(records) { /* [[category, spend]] with spend above zero, largest first, ties in category order */
   const sums = {}; records.forEach((r) => { sums[r.category] = (sums[r.category] || 0) + aieSpend(r); });
   const order = Object.keys(CAT);
