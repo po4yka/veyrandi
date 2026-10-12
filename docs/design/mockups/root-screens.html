@@ -507,7 +507,8 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .tile-h .sf{font-size:15px;flex:none;color:var(--label)}.tile-h .sf:last-child{font-size:12px;color:var(--label3)}
 .tile-t{margin:0;font:inherit;hyphens:auto;overflow-wrap:break-word} /* a long Russian title hyphenates; it never breaks inside a word without a hyphen */
 .tile-k{margin:0;font:400 13px/1.3 var(--font-content);color:var(--label2)}
-.app .tile .hero{font-size:26px;margin-top:4px;color:var(--label)}.app .tile .hero .cur{font-size:15px;color:var(--cap)}.app .tile .hero .sign{color:var(--label)}
+/* a compact tile figure is not a hero figure: the system font, semibold, tabular figures (DESIGN.md section 2, owner decision of 2026-10-12) */
+.app .tile .hero{font-family:var(--font-content);font-weight:600;font-size:26px;letter-spacing:0;font-variant-numeric:tabular-nums;margin-top:4px;color:var(--label)}.app .tile .hero .cur{font-family:var(--font-content);font-size:15px;color:var(--cap)}.app .tile .hero .sign{color:var(--label)}
 .app.xl .tile .hero{font-size:32px}.app.xl .tile .hero .cur{font-size:19px}.app.xl .tile-h{font-size:19px}.app.xl .tile-k{font-size:17px}
 .tile-c{margin-top:auto;padding-top:12px}
 .tile-note{margin:0;font:400 13px/1.3 var(--font-content);color:var(--label2)}
@@ -534,7 +535,7 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .tile-ring{display:flex;align-items:center;gap:10px}
 .tile-ring .ring{position:relative;width:70px;height:70px;flex:none}
 .tile-ring .ring svg{display:block;width:100%;height:100%}
-.tile-ring .ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 16px var(--font-display);font-variant-numeric:tabular-nums;color:var(--label)}
+.tile-ring .ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 16px var(--font-content);font-variant-numeric:tabular-nums;color:var(--label)}
 .tile-ring{margin-top:10px}.tile-of{margin:2px 0 0;font:400 13px/1.3 var(--font-content);color:var(--label2)}.app.xl .tile-of{font-size:17px}
 .tile-left{margin:0;display:grid;gap:2px;min-width:0}
 .tile-left b{display:flex;align-items:center;gap:4px;font:600 15px/1.2 var(--font-content);font-variant-numeric:tabular-nums;color:var(--label);white-space:nowrap}
@@ -1022,9 +1023,8 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .dark .fcard .act{color:var(--tint-text,var(--tint))}
 .fcard .act:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
 .app.xl .fcard .hero{font-size:40px}.app.xl .fcard .hero .unit{font-size:24px}.app.xl .fhead b{font-size:21px}.app.xl .fline{font-size:18px}.app.xl .fnote{font-size:16px}.app.xl .fcard .act{font-size:18px;min-height:48px}
-.ndot{display:inline-block;flex:none;width:6px;height:6px;margin-left:8px;border-radius:50%;background:var(--label);vertical-align:middle}
-.lead .ndot{background:var(--lead-ink)}
-.sr-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.nmark{margin-left:8px;font:600 13px var(--font-content);color:var(--label2);white-space:nowrap}
+.lead .nmark{color:var(--lead-ink2)}
 .an-fact-rows{margin-top:6px}
 /* Story page (signature move 4): a neutral 188 pt cover in the lead, then paragraphs in the summary sentence style with one neutral proof visual under each. The body re-scopes the lead tokens so the sentence and the chip keep their recipe on the page surface. */
 .scover{box-sizing:border-box;min-height:188px;margin-top:6px;padding:16px;border-radius:26px;background:var(--lead-fill);display:flex;flex-direction:column;justify-content:space-between;gap:16px}
@@ -1155,8 +1155,8 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 /* LANE:settings CSS (owned by the settings lane; keep this block in place) */
 /* the space avatar: a 44 pt glass control at the leading toolbar edge with the space monogram on a neutral disc (the tint stays for the current-space ring and the focus ring, DESIGN.md §9) */
 .tb.avatar{width:44px;padding:0;flex:none;position:relative}
-/* a small dot on the avatar marks a change that needs review (the warn color, ringed so it reads on the glass) */
-.tb.avatar .dot{position:absolute;top:6px;inset-inline-end:6px;width:10px;height:10px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 2px var(--bg)}
+/* a symbol badge on the avatar marks a change that needs review (the warn color on a disc of the background, so it reads on the glass) */
+.tb.avatar .badge{position:absolute;top:1px;inset-inline-end:1px;display:flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--warn)}.tb.avatar .badge .sf{font-size:16px}
 /* the sync status line on a root: icon, one line of text, one button; it sits in the lead under the toolbar */
 .banner.st-sync{display:flex;align-items:center;gap:10px;padding:4px 6px 4px 16px;margin:0 0 16px;font-size:15px}
 .banner.st-sync .sf{flex:none;font-size:18px;color:var(--label2)}
@@ -1394,7 +1394,6 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet #rec-refund-state:empty{display:none}
 .preview-sheet #rec-refund-state .sf{color:var(--label2)}
 .rec-pay{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;padding:0;margin-inline-start:4px}.rec-pay .sf{font-size:22px}
-.row .rec-pay{align-self:center}
 .preview-sheet .payee-line{margin:0 0 10px;font:600 20px/1.3 var(--font-content);overflow-wrap:anywhere}
 .preview-sheet .rec-conv .cell .k{min-width:0}
 .rec-gh .sf{flex:none}
@@ -1498,6 +1497,10 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .rec-swipe-acts button{flex:1;min-width:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;padding:0 4px;background:var(--fill2);color:var(--label);font:600 13px var(--font-content);cursor:pointer}
 .rec-swipe-acts button.danger{background:var(--neg);color:#fff}
 .rec-swipe-acts .sf{font-size:20px}
+/* a planned row: the trailing swipe holds Postpone and Skip (the Transactions swipe buttons); the hidden anchor opens the row menu */
+.row.occ-r{overflow:hidden}
+.row.occ-r .row-main{touch-action:pan-y;transition:transform var(--mo-dur-short) var(--mo-ease)}
+.row.occ-open .row-main{transform:translateX(-168px)}
 .row.rec-selrow .row-main{gap:10px}
 .rec-cbx{display:inline-flex;flex:none;align-items:center;justify-content:center;width:28px;color:var(--label2)}
 .rec-cbx.on{color:var(--tint)}
@@ -1680,7 +1683,6 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 
 .preview-sheet .rec-typecell{margin:2px 0 14px}.preview-sheet .rec-typecell .grp{margin:0}
 .preview-sheet .rec-stackbtns .danger{color:var(--neg)}
-.row .rec-pay{width:auto;min-width:44px;padding:0 14px;border-radius:22px;font:600 14px var(--font-content)}
 .rec-batchbar{flex-wrap:nowrap;gap:8px;padding:6px 8px}
 .rec-batchbar button{flex:1 1 0;flex-direction:row;gap:8px;min-height:48px;padding:4px 10px;font:600 16px/1.2 var(--font-content)}
 .rec-batchbar button .sf{font-size:16px}
@@ -2975,13 +2977,13 @@ function glyph(id, o = {}) {
   const style = tone ? '' : ` style="${cc(id)}"`;
   return `<div class="g ${o.ring ? 'ring' : 'tile'}${tone}${o.lg ? ' lg' : ''}"${style}>${lc(c[1])}</div>`;
 }
-/* Non-category entity mark (proposal): in the sticker chip style a die-cut tile (solid identity color, keyline in the surface color, soft shadow, -6 degree tilt); in the flat style the flat tile of a category row. o.icon is a Lucide name, o.color the identity color, o.neutral the neutral flat tile, o.ctx the context (trip) color, o.lg the 56 pt size. */
+/* Non-category entity mark: the flat tile of a category row in every chip style (DESIGN.md §9). o.icon is a Lucide name, o.color the identity color, o.neutral the neutral flat tile, o.lg the 56 pt size. */
 function entityMark(o) {
   const lg = o.lg ? ' lg' : '', tone = o.neutral ? ' neutral' : '', style = o.color && !o.neutral ? ` style="--cc:${o.color}"` : '';
   /* DESIGN.md §9 (2026-10-08): the sticker treatment is accepted for a sentence chip and a trip cover only, so row and lead marks stay flat tiles in every chip style */
   return `<div class="g tile${tone}${o.pos ? ' pos' : ''}${lg}"${style}>${lc(o.icon)}</div>`;
 }
-/* The mark of a record or category identity at the lead size: the same recipe as the row tile at 56 pt, a die-cut sticker in the sticker chip style. */
+/* The mark of a record or category identity at the lead size: the same recipe as the row tile at 56 pt. */
 function categoryLeadMark(id) {
   const c = CAT[id] || CAT.uncat, income = id === 'income', neutral = !income && (id === 'transfer' || !CAT[id] || id === 'uncat');
   return entityMark({ icon: c[1], color: income || neutral ? '' : `var(--c-${id})`, pos: income, neutral, lg: true });
@@ -3394,7 +3396,7 @@ function valuationBasis() {
   showSheet(() => 'Valuation basis',() => `<p>${tr("Current valuation · as of 24 Sep 2026 · EUR.")}</p>${missingRate ? `<p>${msg('missingCurrentRate', {lari:m(D.accounts.find((x)=>x.gel!==undefined).gel,'GEL'),cash:m(D.accounts.find((x)=>x.gelPart!==undefined).gelPart,'GEL')})}</p><p>${tr("Enter a current GEL rate to complete the balance valuation.")}</p>` : `<p>${tr("Current exchange rate: 1 GEL = 0.35 EUR.")}</p>`}${missingInvestment ? `<p>${tr("Investment price is unavailable. Global equity index fund: 10 units have no current EUR value.")}</p><p>${tr("Enter an investment price to complete the balance valuation.")}</p>` : `<p>${msg('investmentValue', {amount:m(D.invTotal)})}</p>`}<p>${tr(D.netWorth === null ? 'Net worth is incomplete. No current point or line segment is drawn for the unavailable snapshot.' : 'Current net worth is available.')} ${tr('No provider is connected and no change is saved.')}</p>`);
 }
 /* inDay: the row sits under its day header, so the visible line omits the date; the detail keeps it. */
-const upRow = (u, o = {}) => { if (u.planId) return recUpRow(u, o); /* LANE:records */ const full = `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${tr(u.kind === 'planned' ? 'Planned, not paid' : u.kind) /* LANE:records: every planned item reads Planned, not paid */}`; return row({ key: 'occurrence:' + u.mo + ':' + u.d + ':' + u.n, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${categoryName(u.c)} · ${tr(u.kind === 'planned' ? 'Planned, not paid' : u.kind) /* LANE:records: every planned item reads Planned, not paid */}` : full, ds: full, amt: m(u.v) }); };
+const upRow = (u, o = {}) => { if (u.planId) return occRowWrap(recUpRow(u, o), u); /* LANE:records; the row menu and the trailing swipe (Postpone, Skip) of a planned row */ const full = `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${tr(u.kind === 'planned' ? 'Planned, not paid' : u.kind) /* LANE:records: every planned item reads Planned, not paid */}`; return row({ key: 'occurrence:' + u.mo + ':' + u.d + ':' + u.n, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${categoryName(u.c)} · ${tr(u.kind === 'planned' ? 'Planned, not paid' : u.kind) /* LANE:records: every planned item reads Planned, not paid */}` : full, ds: full, amt: m(u.v) }); };
 
 /* ===== Overview ===== */
 /* the weekly totals of the month story (anStoryData) and of the hub's planned chart; Over time reads cashDay */
@@ -3701,7 +3703,7 @@ function overviewBlocks(mode = 'normal') {
     accounts: () => accountsSection(),
     upcoming: () => sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>${tr("· 14 days")}</small>`, body: `${upcomingRunway()}<div class="rows">${D.upcoming.slice(0, 3).map((u) => upRow(u)).join('')}</div>
 ` }),
-    categories: () => sec({ title: 'Categories', right: `${m(D.expense)} <small>${tr("spent")}</small>`, body: categoryBreakdown(D.cats, D.expense, categoryScope('overview'), 'overview') }),
+    categories: () => sec({ title: 'Categories', right: ovSentenceShown() ? '' : `${m(D.expense)} <small>${tr("spent")}</small>`, body: categoryBreakdown(D.cats, D.expense, categoryScope('overview'), 'overview') }),
     context: () => tpContextBlock(),
     insight: () => sec({ title: 'Insight', chev: false, body: anFactCard() }),
     subscriptions: () => sec({ title: 'Subscriptions', right: m(D.subsMonth), body: `<div class="rows">${D.subs.map((x) => row({ key: 'subscription:' + x.n, lead: plMark(plMerchant(x)), t: x.n, s: msg('renews', {date:fixtureDate(x.next)}), amt: m(x.v) })).join('')}</div>` }),
@@ -3717,6 +3719,7 @@ function overviewBlocks(mode = 'normal') {
     ...Object.fromEntries(OV_TILES.map((id) => [id, () => ovHiddenTile(id)])),
   };
 }
+const ovSentenceShown = () => UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow'); /* the summary sentence states the month expense, so the Categories header does not repeat it */
 function screenOverview() { return overviewScreen('normal'); }
 
 /* ===== Transactions ===== */
@@ -3844,7 +3847,8 @@ function agendaCalendar() {
   return `<div class="agenda-controls"><b>${esc(range)}</b><button class="btn-text" type="button" data-action="agenda-expand" aria-haspopup="dialog">${tr('Expand')}${sf('chevron.down')}</button></div><div class="cal weekrow"><div class="wd">${weekdayHeadings(firstWeekday)}</div><div id="planning-calendar" class="grid" role="group" aria-label="${esc(tr('Upcoming calendar'))}">${tiles}</div></div>`;
 }
 /* Overview Upcoming runway (proposal, signature move 6): the next 14 days from today as the same tiles in one row, weekday initials above. The label lists every day with an item, so the three rows below are not the only text equivalent. Hidden mode keeps the schedule and drops the amounts. */
-function upcomingRunway() {
+function upcomingRunway() { /* a proposal: the default Upcoming block is the compact list (DESIGN.md section 4) */
+  if (S.runway !== 'on') return '';
   const days = Array.from({ length: 14 }, (_, i) => agendaISO(new Date(Date.UTC(2026, 8, 24 + i))));
   const heads = days.map((iso) => `<span class="w">${esc(new Date(iso + 'T00:00:00Z').toLocaleDateString(appLocale(), { weekday: 'narrow', timeZone: 'UTC' }))}</span>`).join('');
   const tiles = days.map((iso) => calTile(iso, upcomingOn(iso), { runway: true })).join('');
@@ -4530,7 +4534,7 @@ const RU_COPY = {
 Object.entries({
   "Back": "Назад", "Save": "Сохранить", "Apply": "Применить", "Undo": "Вернуть", "Duplicate": "Дублировать", "Amount": "Сумма", "None": "Нет",
   "Trip or event": "Поездка или событие", "Payee": "Получатель", "Payer": "Плательщик", "Note": "Заметка", "Tags": "Теги", "Attachment": "Вложение",
-  "Add note": "Добавить заметку", "Add tags": "Добавить теги", "Add attachment": "Добавить вложение", "Changes with Edit": "Меняется через «Изменить»",
+  "Add note": "Добавить заметку", "Add tags": "Добавить теги", "Add attachment": "Добавить вложение", "Amount, account, and date": "Сумма, счёт и дата",
   "Conversion": "Пересчёт", "Original amount": "Исходная сумма", "Rate": "Курс", "Reporting amount": "Сумма в валюте отчёта",
   "Move to Trash": "В корзину", "Move to Trash?": "Переместить в корзину?", "Change category": "Изменить категорию", "Moved to Trash": "Перемещено в корзину",
   "Read-only space": "Пространство только для чтения", "Fields open for viewing. Ask the owner for edit access.": "Поля открыты для просмотра. Попросите у владельца доступ на изменение.",
@@ -4588,7 +4592,7 @@ const MESSAGES = {
   "envelopeAhead": ["<span class=\"warn\">{symbol} Ahead of even pace</span> · {spent} of {limit}", "<span class=\"warn\">{symbol} Быстрее равномерного темпа</span> · {spent} из {limit}"],
   "envelopeSpent": ["Spent {spent} of {limit}", "Потрачено {spent} из {limit}"],
   "coverLabel": ["Cover {name} overspend", "Покрыть перерасход: {name}"],
-  "emptyPeriodSentence": ["No records for {period} yet. Add a transaction or import a statement.", "За {period} пока нет операций. Добавьте операцию или импортируйте выписку."],
+  "emptyPeriodSentence": ["No records for {period} yet. Add a record or import a statement.", "За {period} пока нет операций. Добавьте операцию или импортируйте выписку."],
   "hiddenOverviewSummary": ["Cash flow for {period}. Amounts are hidden.", "Движение денег за {period}: суммы скрыты."],
   "goalOf": ["{share} of {target}", "{share} из {target}"],
   "goalRing": ["{share} of the goal", "{share} цели"],
@@ -4931,7 +4935,7 @@ function percentText(n) { return `${n}${S.lang === 'ru' ? '\u202f%' : '%'}`; } /
 function localizedPercent(value) { return S.lang === 'ru' ? value.toLocaleString('ru-RU', {minimumFractionDigits:2,maximumFractionDigits:2}) : value.toFixed(2); }
 function filterLabel(field, value) { return value && (field === 'Category' || field === 'Type') ? tr(value) : value || tr(field); }
 const PROFILES = { large: {width:440,height:956,label:'iPhone 18 Pro Max · 440 × 956 CSS profile'}, compact: {width:375,height:812,label:'Compact iPhone content · 375 × 812 CSS profile'} };
-const S = { profile: 'large', screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday', motion: 'full', spaces: 'one' };
+const S = { profile: 'large', screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday', motion: 'full', spaces: 'one', runway: 'off' };
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('frame') === '1') document.body?.classList.add('frame');
@@ -5043,7 +5047,7 @@ function recordBody(r, o = {}) {
     ${cell('Tags', tags.length ? `<span class="tagline">${tags.map((t) => `<span>${esc(t)}</span>`).join('')}</span>` : tr(ro ? 'None' : 'Add tags'), { action: 'field:tags', ph: !tags.length })}
     ${cell('Attachment', r.attachment ? esc(r.attachment) : tr(ro ? 'None' : 'Add attachment'), { action: 'field:attachment', ph: !r.attachment })}
   </div>`;
-  const locked = `${ro ? '' : `<p class="sh2">${tr('Changes with Edit')}</p>`}<div class="grp" aria-label="${esc(tr('Changes with Edit'))}">
+  const locked = `${ro ? '' : `<p class="sh2">${tr('Amount, account, and date')}</p>`}<div class="grp" aria-label="${esc(tr('Amount, account, and date'))}">
     ${cell('Amount', m(Math.abs(orig ? orig.value : r.amountMinor / 100), orig ? orig.cur : 'EUR'), { locked: true })}
     ${cell('Currency', orig ? orig.cur : 'EUR', { locked: true })}
     ${cell('Account', esc(r.account), { locked: true })}
@@ -5107,7 +5111,7 @@ const MENUS = {
   'record-menu': () => UI.page && UI.page.startsWith('record:') ? [[mi('Change category', 'tag', 'field:category'), mi('Duplicate', 'doc.on.doc', 'record-duplicate')], [mi('Move to Trash', 'trash', 'record-trash', { danger: true })]] : [],
   'trip-more': () => [[privacyItem()], [!isReadOnly() && mi('Link existing records', 'link', 'trip-link'), !isReadOnly() && mi('Close trip', 'flag', 'trip-close')]],
 };
-const isMenuOpener = (action) => Object.hasOwn(MENUS, action.split(':')[0]) && (action === 'more' || action === 'space' || action === 'record-menu' || action === 'trip-more' || action.startsWith('pl-sub-menu:') || action === 'pln-menu' || action.startsWith('pln-menu:') /* LANE:plans */ || action.startsWith('rec-row:') || action === 'rec-account-menu');
+const isMenuOpener = (action) => Object.hasOwn(MENUS, action.split(':')[0]) && (action === 'more' || action === 'space' || action === 'record-menu' || action === 'trip-more' || action.startsWith('pl-sub-menu:') || action === 'pln-menu' || action.startsWith('pln-menu:') /* LANE:plans */ || action.startsWith('rec-row:') || action.startsWith('occ-row:') || action === 'rec-account-menu');
 const menuButton = (action) => `<button class="ib" type="button" data-action="${esc(action)}" aria-label="${esc(tr('More'))}" aria-haspopup="menu" aria-expanded="${UI.menu === action ? 'true' : 'false'}">${sf('ellipsis')}</button>`;
 function menuMarkup() {
   if (!UI.menu) return '';
@@ -5980,6 +5984,7 @@ function renderPanel() {
     <h2>Text size</h2><div class="opt">${b(S.size === 'L', 'L (default)', 'size:L')}${b(S.size === 'xxL', 'xxL', 'size:xxL')}</div>
     <h2>Motion</h2><div class="opt">${b(S.motion === 'full', 'Full (default)', 'motion:full')}${b(S.motion === 'reduced', 'Reduced', 'motion:reduced')}</div><p class="credits">Reduced replaces every change at once, with one 0.1 s crossfade for the tab lens and the chart. The system Reduce Motion setting applies in both states.</p>
     <h2>Chips</h2><div class="opt">${b(S.chips === 'sticker', 'Sticker', 'chips:sticker')}${b(S.chips === 'flat', 'Flat', 'chips:flat')}</div>
+    <h2>Overview Upcoming</h2><div class="opt">${b(S.runway === 'off', 'Compact list (default)', 'runway:off')}${b(S.runway === 'on', '14-day runway', 'runway:on', 'prop')}</div>
     <h2>Record detail</h2><div class="opt">${b(S.detail === 'rw', 'Editable space (default)', 'detail:rw')}${b(S.detail === 'ro', 'Read-only space', 'detail:ro')}</div>
     <h2>Week starts on</h2><div class="opt">${b(S.weekStart === 'monday', 'Monday (demo default)', 'weekStart:monday')}${b(S.weekStart === 'sunday', 'Sunday', 'weekStart:sunday')}</div>
     <h2>Application language</h2><div class="opt">${b(S.lang === 'en', 'EN', 'lang:en')}${b(S.lang === 'ru', 'RU', 'lang:ru')}</div>
@@ -5996,7 +6001,7 @@ function renderPanel() {
     if (k === 'scenario') selectReviewScenario(v);
     if (k === 'aistate') anReviewAiState(v);
     if (k === 'spaces') stSetSpaces(v);
-    if (k === 'screen') S.screen = v; if (k === 'mode') { S.dark = v === 'dark'; ST.theme = v; } if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'motion' && ['full', 'reduced'].includes(v)) S.motion = v; if (k === 'detail') { S.detail = v; UI.menu = null; } if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v; if (k === 'st') stPanel(v); if (k === 'orb') orbReview(v); if (k === 'rec') recPanel(v); if (k === 'p1') p1Panel(v); /* LANE:budget */
+    if (k === 'screen') S.screen = v; if (k === 'mode') { S.dark = v === 'dark'; ST.theme = v; } if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'runway' && ['off', 'on'].includes(v)) S.runway = v; if (k === 'motion' && ['full', 'reduced'].includes(v)) S.motion = v; if (k === 'detail') { S.detail = v; UI.menu = null; } if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v; if (k === 'st') stPanel(v); if (k === 'orb') orbReview(v); if (k === 'rec') recPanel(v); if (k === 'p1') p1Panel(v); /* LANE:budget */
     update();
     if (k === 'scenario') document.querySelector(`[data-act="scenario:${reviewScenario}"]`)?.focus();
   }));
@@ -6025,7 +6030,7 @@ function renderNotes() {
     ['fact-card', 'Count-hero fact card', !!document.querySelector('.fcard'), 'The Insight block on Overview and the lead of the Analytics Insights list are a solid 26 pt card with a count hero (80 h in Geist Bold 34 pt, the unit at 0.6), a 10 pt capsule bar, the share line, and one action. DESIGN.md section 4 gives a block no hero figure and lists the Insights block as fact, visual explanation, and detail action. The three other insight rows carry an exact fact and a label-color dot until opened.'],
     ['story-proof', 'Story proof visuals', !!document.querySelector('.sproof'), 'Each story paragraph carries one neutral proof visual from the product chart language: two capsule tracks, the category share strip, week columns on tracks, and a coverage bar. DESIGN.md section 7 lists a cover, paragraphs, and then rows. Every visual has a text label and its exact values stay in the source rows.'],
     ['flow-shortfall', 'Flow shortfall source and hidden tracks', !!document.querySelector('.flow-chart'), 'When the expense is above the income, the shortfall is a neutral source node under the Income node, the Difference node is absent, and the bands leave the pooled left column, so no band names which source paid which category. In hidden mode Flow keeps neutral equal tracks with one Difference track on the right whatever its sign, and drops the bands, the amounts, the category names, and the colors. DESIGN.md section 5 names a shortfall node and one neutral node in hidden mode but gives neither a place nor a track layout.'],
-    ['upcoming-runway', 'Upcoming runway', !!document.querySelector('.runway'), 'On Overview the Upcoming block draws the next 14 days as one row of the calendar tiles above its three rows: a 26 pt wide tile with the category tint, a disc, a +N count, and the day number, and the weekday initial above it. The runway is not a control and has one text label that lists every day with an item. DESIGN.md section 4 gives Upcoming a compact event list.'],
+    ['upcoming-runway', 'Upcoming runway', !!document.querySelector('.runway'), 'On Overview the Upcoming block draws the next 14 days as one row of the calendar tiles above its three rows: a 26 pt wide tile with the category tint, a disc, a +N count, and the day number, and the weekday initial above it. The runway is not a control and has one text label that lists every day with an item. It shows only under Overview Upcoming · 14-day runway; the default is the compact list of DESIGN.md section 4.'],
     ['motion-timing', 'Motion timings and the selection bounce', !prefersReducedMotion(), 'The durations (0.12, 0.2, 0.35, and 0.45 s), the 250 ms hold before a scrub, and a selection overshoot of about 1 % of the travel are review values. DESIGN.md section 10 names only about 0.2 s for show and a bounce of about 0.1, and it claims no approved timing constants. The native values need a check on a real screen.'],
     ['hero-size', '48 pt lead hero', S.size === 'L' && !hiddenAmounts && !!document.querySelector('.scroll .hero:not(.hero-state)'), 'A nominal 48 pt hero in the normal-size CSS template; larger text changes its size. The card hero uses 34 pt.'],
     ['space-avatar', 'Space avatar', true, 'A glass avatar with the space monogram at the leading toolbar edge of every root screen opens Settings with the space switcher. The monogram is the first grapheme of the name (two or three letters when spaces would share it) on a neutral disc, and the tint appears only as the ring of the current space and the focus ring; this is also a proposal. The space subtitle keeps a quick switcher menu. DESIGN.md §3 asks for one consistent account or space menu and does not fix its control.'],
@@ -6144,7 +6149,7 @@ function ovGoalTile() {
   const pct = ovPct(share);
   const ring = `<div class="ring" role="img" aria-label="${esc(msg('goalRing', { share: pct }))}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--track)" stroke-width="${sw}"/>${arc}</svg><b aria-hidden="true">${pct}</b></div>`;
   const left = reached ? `<p class="tile-left"><b>${sf('checkmark.circle.fill')}${tr('Reached')}</b></p>` : `<p class="tile-left"><b>${m((g.target - g.balance) / 100)}</b><span>${tr('to go')}</span></p>`;
-  const next = !reached && g.next ? `<p class="tile-foot">${sf('calendar')}${msg('ovGoalNext', { amount: fmt(g.next.minor / 100), date: agendaDate(g.next.date, { year: false }) })}</p>` : '';
+  const next = !reached && g.next ? `<p class="tile-foot">${msg('ovGoalNext', { amount: fmt(g.next.minor / 100), date: agendaDate(g.next.date, { year: false }) })}</p>` : '';
   const figure = `${hero(g.balance / 100)}<p class="tile-of">${msg('ovGoalOf', { target: fmt(g.target / 100) })}</p><div class="tile-ring${reached ? ' reached' : ''}">${ring}${left}</div>`;
   return ovTile({ ...OV_META.goal, title: g.name, figure, chart: next });
 }
@@ -6160,7 +6165,7 @@ function ovLiabilitiesTile() {
   const [key, icon] = moved < 0 ? ['ovLiabDown', 'arrow.down.circle'] : moved > 0 ? ['ovLiabUp', 'arrow.up.circle'] : ['ovLiabSame', 'equal.circle'];
   const figure = `${hero(D.liabilities)}<p class="tile-of tile-change">${sf(icon)}<span>${msg(key, { amount: fmt(Math.abs(moved)), date: since.replace(' ', '\u00a0') })}${change !== null && moved ? `\u00a0· ${ovPct(change, { sign: true })}` : ''}</span></p>`;
   const next = D.debts.filter((x) => recInTotals(x) && x.repayment).sort((a, b) => a.repayment.date.localeCompare(b.repayment.date))[0];
-  const foot = next ? `<p class="tile-foot">${sf('calendar')}${msg('ovLiabNext', { amount: fmt(actualMinor(next.repayment.amount) / 100), date: agendaDate(next.repayment.date, { year: false }) })}</p>` : '';
+  const foot = next ? `<p class="tile-foot">${msg('ovLiabNext', { amount: fmt(actualMinor(next.repayment.amount) / 100), date: agendaDate(next.repayment.date, { year: false }) })}</p>` : '';
   const label = msg('ovLiabilitiesLabel', { from: fmt(first), first: since, to: fmt(D.liabilities), date: fixtureDate(TODAY.label) });
   const chart = `<div class="tline" role="img" aria-label="${esc(label)}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="early" d="${d(xy.slice(0, -1))}"/><path class="now" d="${d(xy.slice(-2))}"/></svg><span class="dot start" style="left:${x0.toFixed(1)}%;top:${y0.toFixed(1)}%"></span><span class="dot" style="left:${x1.toFixed(1)}%;top:${y1.toFixed(1)}%"></span></div>${foot}`;
   return ovTile({ ...OV_META.liabilities, figure, chart });
@@ -6233,7 +6238,7 @@ Object.assign(MESSAGES, {
   ovWeekLess: ['{amount} less than at this point last week', 'На {amount} меньше, чем к этому дню прошлой недели'],
   ovWeekMore: ['{amount} more than at this point last week', 'На {amount} больше, чем к этому дню прошлой недели'],
   ovWeekSame: ['The same as at this point last week', 'Столько же, сколько к этому дню прошлой недели'],
-  ovGrowthParts: ['Cash flow {flow} · valuation {valuation}', 'Движение денег {flow} · переоценка {valuation}'],
+  ovGrowthParts: ['Difference {flow} · valuation {valuation}', 'Разница {flow} · переоценка {valuation}'],
   ovSpendingLabel: ['Spending by category: {list}.', 'Траты по категориям: {list}.'],
 });
 /* LANE:planning JS (owned by the planning lane; screens of that lane, their pages, actions, and copy; keep this block in place) */
@@ -6862,7 +6867,7 @@ function anFactBar(frac, o = {}) {
 /* the hours bar of the work-time fact (DESIGN.md section 7, owner decision 2026-10-04): the hours against the paid hours of the pay period; a missing net pay draws the empty track only */
 const anLaptopBar = (hasPay, period = false) => anFactBar(hasPay ? AN_LAPTOP.hours / AN_PAID_HOURS : 0, hasPay ? { label: msg('anHoursBarLabel', { hours: AN_LAPTOP.hours, paid: AN_PAID_HOURS }), ends: ['0', msg(period ? 'anPaidEndPeriod' : 'anPaidEnd', { paid: AN_PAID_HOURS })] } : {});
 /* an insight is new until its page opens; the dot is the label color and the word New is read by VoiceOver */
-const anNew = (key) => (AN.seen.has(key) ? '' : `<i class="ndot" aria-hidden="true"></i><span class="sr-t">${esc(tr('New'))}</span>`);
+const anNew = (key) => (AN.seen.has(key) ? '' : `<span class="nmark">${esc(tr('New'))}</span>`);
 /* the fact card of the Laptop plan: the Lucide laptop on a neutral tile and the title, the count hero, the hours bar, the share line, the qualifier, and one action. Overview and Analytics draw this same card. */
 function anFactCard() {
   const pay = D.monthActual.find((x) => x.id === 'salary'), hid = hiddenAmounts, title = tr('Laptop plan');
@@ -7331,7 +7336,7 @@ const stDate = (iso) => fixtureDate(isoLabel(iso));
 const stMark = (m) => m.id === 'you' ? `<span class="ic st-me">${sf('person.circle')}</span>` : `<span class="tp-mk" aria-hidden="true">${esc(stInitial(m.name))}</span>`;
 const stSpaceLine = (sp) => sp.shared ? msg('stSharedLine', { count: countText(sp.members.length, 'member', 'members', 'участник', 'участника', 'участников') }) : tr('Private · only you');
 const stSyncNow = () => ST.icloud ? ST.sync : 'off'; /* with iCloud sync off, no queue or conflict is shown */
-const stAvatar = () => `<button class="tb glass avatar" type="button" data-action="st-open" aria-label="${esc(msg(stSyncNow() === 'conflict' ? 'stAvatarReview' : 'stAvatarLabel', { space: T('space') }))}">${stAv(stSpace())}${stSyncNow() === 'conflict' ? '<i class="dot" aria-hidden="true"></i>' : ''}</button>`; /* the dot marks a change that needs review; the label names it */
+const stAvatar = () => `<button class="tb glass avatar" type="button" data-action="st-open" aria-label="${esc(msg(stSyncNow() === 'conflict' ? 'stAvatarReview' : 'stAvatarLabel', { space: T('space') }))}">${stAv(stSpace())}${stSyncNow() === 'conflict' ? `<i class="badge" aria-hidden="true">${sf('exclamationmark.circle')}</i>` : ''}</button>`; /* the symbol badge marks a change that needs review; the label names it */
 
 /* Cells of an inset grouped list; a switch row is one button with role switch, a choice row is a radio (DESIGN.md §11: the whole row is the target). */
 function stCell(label, o = {}) {
@@ -9780,10 +9785,44 @@ Object.assign(REC_INPUT, {
 });
 
 /* ----- plan rows, the plan level, and Record payment ----- */
-const recPlanPayButton = (u) => isReadOnly() ? '' : `<button class="btn-mini rec-pay" type="button" data-action="rec-plan-pay:${esc(u.planId)}:${esc(u.planDate)}" aria-label="${esc(msg('recPayLabel', { name: u.n }))}">${esc(msg('recPayShort'))}</button>`; /* a labelled capsule: a check mark is kept for what is paid */
+/* A planned row has no inline button (DESIGN.md section 4 Rows). The row menu lists the actions of the occurrence sheet in its order (Approve, Record payment, Link a record, Postpone, Skip); the trailing swipe gives Postpone and Skip (DESIGN.md section 5). Approve, Link a record, and Postpone open the occurrence sheet and run its own step. */
+const occPayWord = (iso) => iso === 'open' || iso <= REC_TODAY ? 'Record payment' : 'Record early';
+const occRowLive = (key) => { const { id, iso } = occParse(key), p = occPlan(id); return !isReadOnly() && !!p && occLive(occStatus(p, iso)) && !occPaused(p, iso); };
+function occRowWrap(html, u) {
+  const key = occKey(u.planId, u.planDate); if (!occRowLive(key)) return html;
+  const e = esc(key), open = OCC.swipe === key;
+  const acts = open ? `<div class="rec-swipe-acts" role="group" aria-label="${esc(tr('Row actions'))}"><button type="button" data-action="occ-row-sheet:occ-postpone:${e}">${sf('clock')}<span>${esc(tr('Postpone'))}</span></button><button type="button" data-action="occ-skip:${e}">${sf('minus.circle')}<span>${esc(tr('Skip'))}</span></button></div>` : '';
+  return html.replace('<div class="row">', `<div class="row occ-r${open ? ' occ-open' : ''}" data-occ="${e}">`).replace(/<\/div>$/, `<button type="button" class="rec-anchor" tabindex="-1" aria-haspopup="menu" aria-expanded="${UI.menu === 'occ-row:' + key}" aria-label="${esc(msg('recRowActions', { title: u.n }))}" data-action="occ-row:${e}"></button>${acts}</div>`);
+}
+MENUS['occ-row'] = () => {
+  const key = UI.menu.slice(8), { id, iso } = occParse(key); if (!occRowLive(key)) return [];
+  const dated = iso !== 'open', sheet = (act) => 'occ-row-sheet:' + act + ':' + key;
+  return [[occCanApprove(occPlan(id), iso) && mi('Approve', 'checkmark.circle.fill', sheet('occ-approve')), mi(occPayWord(iso), 'checkmark', 'rec-plan-pay:' + key)],
+    [mi('Link a record', 'link', sheet('occ-link')), dated && mi('Postpone', 'clock', sheet('occ-postpone')), dated && mi('Skip this payment', 'minus.circle', 'occ-skip:' + key)]];
+};
+const occCloseSwipe = () => { if (!OCC.swipe) return; OCC.swipe = null; render(); };
+document.addEventListener('pointerdown', (e) => { const row = e.target && e.target.closest ? e.target.closest('.occ-r') : null; OCC.drag = row && (e.button === undefined || e.button === 0) ? { key: row.dataset.occ, x: e.clientX, y: e.clientY } : null; });
+document.addEventListener('pointerup', (e) => { /* a trailing swipe opens Postpone and Skip; a swipe back closes it */
+  const d = OCC.drag; OCC.drag = null; if (!d) return;
+  const dx = e.clientX - d.x, dy = e.clientY - d.y; if (Math.abs(dx) < 24 || Math.abs(dx) < Math.abs(dy)) return;
+  OCC.noClick = true; setTimeout(() => { OCC.noClick = false; }, 300);
+  if (dx < 0 && OCC.swipe !== d.key && d.key.slice(-5) !== ':open') { OCC.swipe = d.key; render(); } else if (dx > 0) occCloseSwipe();
+});
+document.addEventListener('pointercancel', () => { OCC.drag = null; });
+document.addEventListener('contextmenu', (e) => { const row = e.target && e.target.closest ? e.target.closest('.occ-r') : null; if (!row) return; e.preventDefault(); OCC.swipe = null; toggleMenu('occ-row:' + row.dataset.occ); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && OCC.swipe) { occCloseSwipe(); return; }
+  if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) { const row = e.target && e.target.closest ? e.target.closest('.occ-r') : null; if (row) { e.preventDefault(); OCC.swipe = null; toggleMenu('occ-row:' + row.dataset.occ); } }
+});
+document.addEventListener('click', (e) => { /* the click after a swipe opens nothing; a tap outside an open row closes it */
+  const t = e.target, row = t && t.closest ? t.closest('.occ-r') : null;
+  if (OCC.noClick && row) { e.preventDefault(); e.stopPropagation(); return; }
+  if (!OCC.swipe || (t && t.closest && t.closest('.occ-r .rec-swipe-acts'))) return; OCC.swipe = null; setTimeout(() => render(), 0);
+}, true);
+document.addEventListener('scroll', (e) => { if (OCC.swipe && e.target && e.target.id === 'scroll') occCloseSwipe(); }, true);
 function recUpRow(u, o = {}) { /* hook of upRow: the row of a planned occurrence that a person created */
-  const tag = `${sf('calendar.badge.clock')} ${esc(tr('Planned, not paid'))}`, day = `${esc(tr(u.wd))} ${esc(fixtureDate(u.d + ' ' + u.mo))}`;
-  return row({ key: 'occurrence:' + u.planId + ':' + u.planDate, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${esc(categoryName(u.c))} · ${tag}` : `${day} · ${esc(categoryName(u.c))} · ${tag}`, ds: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${tr('Planned, not paid')}`, amt: m(u.v), amt2: u.rest ? esc(tr('Remaining')) : u.est ? esc(tr('Estimated')) : '', route: `rec-plan:${u.planId}:${u.planDate}`, action: recPlanPayButton(u) });
+  const tag = esc(tr('Planned, not paid')), day = `${esc(tr(u.wd))} ${esc(fixtureDate(u.d + ' ' + u.mo))}`;
+  return row({ key: 'occurrence:' + u.planId + ':' + u.planDate, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${esc(categoryName(u.c))} · ${tag}` : `${day} · ${esc(categoryName(u.c))} · ${tag}`, ds: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${tr('Planned, not paid')}`, amt: m(u.v), amt2: u.rest ? esc(tr('Remaining')) : u.est ? esc(tr('Estimated')) : '', route: `rec-plan:${u.planId}:${u.planDate}` });
 }
 /* LANE:occurrences: the plan level (the occurrence sheet and the rule sheet) is built in the occurrences lane */
 function recPlanPay(id, iso, el) {
@@ -9973,7 +10012,7 @@ const recSpaceGroups = (sp) => recLiveGroups().filter((g) => !g.demo && g.space 
 const recSpaceHas = (sp) => S.screen === 'planning' ? recSpacePlans(sp).length > 0 || p1SpaceHas(sp) /* LANE:budget */ : recSpaceRecords(sp).length > 0 || recSpaceGroups(sp).length > 0;
 function recSpacePlanning(sp) {
   const items = recPlanItems((p) => p.space === sp.id && !p.demo).sort((a, b) => upcomingISO(a).localeCompare(upcomingISO(b)));
-  return `<div class="lead">${trow(T('planning'), '')}</div><div class="page">${p1NoticeMarkup()}${sec({ title: 'Upcoming', chev: false, right: `<small>${tr('· 14 days')}</small>`, body: items.length ? `<div class="rows">${items.map((u) => recUpRow(u)).join('')}</div>` : `<p class="private-note">${tr('No planned payment on this day.')}</p>` })}${p1SpaceBlocks(sp)}</div>`; /* LANE:budget: the notice and the blocks that P1 lanes register */
+  return `<div class="lead">${trow(T('planning'), '')}</div><div class="page">${p1NoticeMarkup()}${sec({ title: 'Upcoming', chev: false, right: `<small>${tr('· 14 days')}</small>`, body: items.length ? `<div class="rows">${items.map((u) => upRow(u)).join('')}</div>` : `<p class="private-note">${tr('No planned payment on this day.')}</p>` })}${p1SpaceBlocks(sp)}</div>`; /* LANE:budget: the notice and the blocks that P1 lanes register */
 }
 
 /* ----- copy ----- */
@@ -9996,7 +10035,6 @@ Object.assign(MESSAGES, {
   recRepeatEvery: ['Every {count}', 'Раз в {count}'],
   recMonthlyOn: ['Monthly on day {day}', 'Каждый месяц, {day}-го числа'],
   recQuarterlyOn: ['Every 3 months on day {day}', 'Раз в 3 месяца, {day}-го числа'],
-  recPayLabel: ['Record payment: {name}', 'Провести платёж: {name}'],
   recRefundOf: ['Refund of {payee} · {date} · {amount}', 'Возврат: {payee} · {date} · {amount}'],
   recRefundPaid: ['Paid {gross} · Refunded {refunded} · Net {net}', 'Оплачено {gross} · Возвращено {refunded} · Итого {net}'],
   recDraftDue: ['Draft · due {date}', 'Черновик · срок {date}'],
@@ -10520,7 +10558,7 @@ function recRecents(sp = stSpace()) { /* up to three distinct operations of the 
 function recChooserExtra() {
   const drafts = recSpaceDrafts(), recent = recRecents();
   const dg = drafts.length ? recGroup(esc(tr('Drafts')), [...drafts.slice(0, 3).map(recDraftCell), drafts.length > 3 ? stCell(msg('recAllDrafts', { n: drafts.length }), { raw: true, action: 'rec-drafts-all' }) : '']) : '';
-  const rg = recent.length ? recGroup(esc(tr('Repeat recent')), recent.map((r, i) => { const row = stCatRows().find((c) => c.id === r.cat); return stCell(esc(r.payee), { raw: true, lead: row && row.def ? glyph(row.id) : `<span class="ic">${row ? recGlyphFor(row) : sf('clock.arrow.circlepath')}</span>`, sub: esc(`${r.label} · ${r.account}`), value: esc(recFmt((r.kind === 'Income' ? 1 : -1) * r.minor, r.cur)), action: 'rec-recent:' + i }); }), { foot: esc(tr("Opens an unsaved draft with today's date. Nothing is saved or repeated.")) }) : '';
+  const rg = recent.length ? recGroup(esc(tr('Repeat recent')), recent.map((r, i) => { const row = stCatRows().find((c) => c.id === r.cat); return stCell(esc(r.payee), { raw: true, lead: row && row.def ? glyph(row.id) : `<span class="ic">${row ? recGlyphFor(row) : sf('clock.arrow.circlepath')}</span>`, sub: esc(`${r.label} · ${r.account}`), value: esc(recFmt((r.kind === 'Income' ? 1 : -1) * r.minor, r.cur)), action: 'rec-recent:' + i }); })) : '';
   return dg + rg + recChooserTemplates(); /* S6 */
 }
 function recDraftsBody() { const xs = recSpaceDrafts(); return xs.length ? recGroup('', xs.map(recDraftCell)) : `<p class="rec-ctx">${esc(tr('No drafts.'))}</p>`; }
@@ -10630,7 +10668,6 @@ Object.assign(MESSAGES, {
   recDraftsHead: ['Drafts ({n})', 'Черновики ({n})'],
   recDraftFrom: ['Draft from {source}, {date}', 'Черновик ({source}), {date}'],
   recDraftForm: ['Draft, {date}', 'Черновик, {date}'],
-  recPayShort: ['Record', 'Провести'],
   recAcctGone: ['{name} is archived', 'Счёт «{name}» в архиве'],
   recTrashRefund: ['{title} and {count} linked to it leave the ledger and its totals together.', '{title} и связанное с ней: {count}. Всё уходит из журнала и итогов вместе.'],
   recRemoveLabel: ['Remove {title}', 'Убрать: {title}'],
@@ -10648,7 +10685,7 @@ Object.assign(MESSAGES, {
 });
 Object.entries({
   'Text card': 'Текстовая карточка', 'Voice': 'Голос', 'On this iPhone': 'На этом iPhone', 'Cloud route': 'Облачный маршрут', 'Not ready': 'Не готово', 'Microphone off': 'Микрофон выключен',
-  'Drafts': 'Черновики', 'Repeat recent': 'Повторить недавнее', 'No drafts.': 'Черновиков нет.', "Opens an unsaved draft with today's date. Nothing is saved or repeated.": 'Откроется несохранённый черновик с сегодняшней датой. Ничего не сохраняется и не повторяется.',
+  'Drafts': 'Черновики', 'Repeat recent': 'Повторить недавнее', 'No drafts.': 'Черновиков нет.',
   'AI analysis is off. Choose a route to turn typed or spoken text into drafts.': 'Анализ с ИИ выключен. Выберите маршрут, чтобы превращать набранный или сказанный текст в черновики.',
   'The on-device model is not ready on this iPhone. Choose another route or use the form.': 'Модель на устройстве не готова на этом iPhone. Выберите другой маршрут или используйте форму.',
   'A cloud route needs a connection. Use the form, or switch to the on-device route when it is ready.': 'Облачному маршруту нужна сеть. Используйте форму или перейдите на маршрут на устройстве, когда он будет готов.',
@@ -14490,7 +14527,7 @@ const OCC_SEED_DEFS = [
 ];
 const occSeedPlans = () => OCC_SEED_DEFS.map((d) => ({ id: d.id, space: 'personal', demo: true, kind: 'expense', name: d.name, est: d.est, cur: 'EUR', curMinor: d.minor, eur: d.minor, cat: d.cat, account: 'Everyday', toAccount: '', toCur: '', date: d.date, repeat: { ...d.repeat }, policy: 'ask', note: '', source: 'form', seed: true }));
 /* state[key]: {s: 'skipped' | 'postponed' | 'approved' | 'planned', to, rec, over: {eur, curMinor, note}, pending}; links: {id, rec, planId, key, eur, pending} */
-const OCC = { seeds: [], deletedSeeds: [], state: {}, links: [], seq: 1, cur: null, form: null, fail: '', retry: null, undo: null };
+const OCC = { seeds: [], deletedSeeds: [], state: {}, links: [], seq: 1, cur: null, form: null, fail: '', retry: null, undo: null, swipe: null, drag: null, noClick: false };
 function occReset() { OCC.seeds = occSeedPlans(); OCC.deletedSeeds = []; OCC.state = {}; OCC.links = []; OCC.seq = 1; OCC.undo = null; occResetTransient(); }
 function occResetTransient() { OCC.cur = null; OCC.form = null; OCC.fail = ''; OCC.retry = null; }
 P1_RESET.push(occReset);
@@ -14592,7 +14629,7 @@ const occUpPrev = recUpRow;
 recUpRow = (u, o = {}) => { /* the row of a planned occurrence: the route is the occurrence sheet; a moved row names its old date */
   if (!u.postponedFrom) return occUpPrev(u, o);
   const tag = `${sf('clock')} ${esc(msg('occPostponedFrom', { date: recDay(u.postponedFrom) }))}`, day = `${esc(tr(u.wd))} ${esc(fixtureDate(u.d + ' ' + u.mo))}`;
-  return row({ key: 'occurrence:' + u.planId + ':' + u.planDate, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${esc(categoryName(u.c))} · ${tag}` : `${day} · ${esc(categoryName(u.c))} · ${tag}`, ds: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${msg('occPostponedFrom', { date: recDay(u.postponedFrom) })}`, amt: m(u.v), amt2: u.rest ? esc(tr('Remaining')) : u.est ? esc(tr('Estimated')) : '', route: `rec-plan:${u.planId}:${u.planDate}`, action: recPlanPayButton(u) });
+  return row({ key: 'occurrence:' + u.planId + ':' + u.planDate, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${esc(categoryName(u.c))} · ${tag}` : `${day} · ${esc(categoryName(u.c))} · ${tag}`, ds: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${msg('occPostponedFrom', { date: recDay(u.postponedFrom) })}`, amt: m(u.v), amt2: u.rest ? esc(tr('Remaining')) : u.est ? esc(tr('Estimated')) : '', route: `rec-plan:${u.planId}:${u.planDate}` });
 };
 
 /* ----- the entry draft of one occurrence, Record payment and Record early ----- */
@@ -14681,7 +14718,7 @@ function occActions(p, iso, rule) { /* writers only; the groups keep the order o
   if (!rule) {
     const st = occStatus(p, iso), open = iso === 'open', key = occKey(p.id, iso), s = occState(p, iso), live = occLive(st) && !occPaused(p, iso), approve = live && occCanApprove(p, iso), btns = [];
     if (approve) btns.push(`<button type="button" class="primary" data-action="occ-approve:${esc(key)}">${esc(tr('Approve'))}</button>`);
-    if (live) btns.push(`<button type="button"${approve ? '' : ' class="primary"'} data-action="rec-plan-pay:${esc(key)}">${esc(tr(open || iso <= REC_TODAY ? 'Record payment' : 'Record early'))}</button>`);
+    if (live) btns.push(`<button type="button"${approve ? '' : ' class="primary"'} data-action="rec-plan-pay:${esc(key)}">${esc(tr(occPayWord(iso)))}</button>`);
     if (btns.length) out += `<div class="preview-actions occ-acts">${btns.join('')}</div>`;
     const g2 = [];
     if (live) g2.push(stCell('Link a record', { icon: 'link', cls: 'action', action: 'occ-link:' + key }));
@@ -14701,6 +14738,12 @@ function occSheetBody() {
 Object.assign(ACTION_HANDLERS, {
   'rec-plan': (arg, el) => { const { id, iso } = occParse(arg); if (occPlan(id)) occOpen(id, iso, false, el); },
   'occ-rule': (id, el) => { if (occPlan(id)) occOpen(id, '', true, el); },
+  'occ-swipe': (key) => { if (!occRowLive(key) || occParse(key).iso === 'open') return; OCC.swipe = OCC.swipe === key ? null : key; UI.menu = null; render(); }, /* the trailing swipe of a planned row, also for the keyboard and the tests */
+  'occ-row-sheet': (arg, el) => { /* a row menu or swipe item that needs the occurrence sheet: the sheet opens, then its own step runs */
+    const i = arg.indexOf(':'), act = arg.slice(0, i), key = arg.slice(i + 1), { id, iso } = occParse(key);
+    if (!['occ-approve', 'occ-link', 'occ-postpone'].includes(act) || !occRowLive(key)) return;
+    OCC.swipe = null; occOpen(id, iso, false, el); ACTION_HANDLERS[act](key, el);
+  },
   'occ-ask-cancel': () => { recAskClose(''); },
   'occ-retry': () => { const f = OCC.retry; OCC.fail = ''; if (f) f(); },
 });
@@ -15133,7 +15176,7 @@ Object.assign(MESSAGES, {
   occPauseOpen: ['Payments are not made up when you resume.', 'При возобновлении пропущенные платежи не наверстываются.'],
 });
 Object.entries({
-  'Approve': 'Подтвердить', 'Record early': 'Записать заранее', 'Link a record': 'Привязать операцию', 'Postpone': 'Отложить', 'Skip this payment': 'Пропустить этот платёж', 'Restore this payment': 'Вернуть этот платёж',
+  'Approve': 'Подтвердить', 'Skip': 'Пропустить', 'Record early': 'Записать заранее', 'Link a record': 'Привязать операцию', 'Postpone': 'Отложить', 'Skip this payment': 'Пропустить этот платёж', 'Restore this payment': 'Вернуть этот платёж',
   'Edit plan': 'Изменить план', 'Pause plan': 'Приостановить план', 'Resume plan': 'Возобновить план', 'End plan': 'Завершить план', 'Repeating payments': 'Повторяющиеся платежи', 'Repeating payment': 'Повторяющийся платёж',
   'Skipped': 'Пропущен', 'Approved': 'Подтверждён', 'Overdue': 'Просрочен', 'Paid': 'Оплачен', 'Subscription renewal': 'Продление подписки', 'Tomorrow': 'Завтра', 'Next day': 'На следующий день', 'A week later': 'Неделей позже', 'Change end': 'Изменить окончание', 'On a date': 'В указанную дату', 'Until I resume': 'Пока я не возобновлю', 'Until a date': 'До даты',
   'After this payment': 'После этого платежа', 'Today': 'Сегодня', 'This payment only': 'Только этот платёж', 'This and later payments': 'Этот и следующие платежи', 'Continue': 'Продолжить', 'Change this payment': 'Изменить этот платёж',
@@ -15279,8 +15322,8 @@ const subUpPrev = recUpRow;
 recUpRow = (u, o = {}) => { /* the row of a renewal: the event label (Renews or First charge) and the occurrence sheet */
   if (!u.sub) return subUpPrev(u, o);
   const label = tr(u.evt === 'first' ? 'First charge' : 'Renews'), extra = u.postponedFrom ? ` · ${esc(msg('occPostponedFrom', { date: recDay(u.postponedFrom) }))}` : '';
-  const tag = `${sf('calendar.badge.clock')} ${esc(label)}${extra}`, day = `${esc(tr(u.wd))} ${esc(fixtureDate(u.d + ' ' + u.mo))}`;
-  return row({ key: 'occurrence:' + u.planId + ':' + u.planDate, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${esc(categoryName(u.c))} · ${tag}` : `${day} · ${esc(categoryName(u.c))} · ${tag}`, ds: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${label}`, amt: m(u.v), amt2: u.rest ? esc(tr('Remaining')) : u.est ? esc(tr('Estimated')) : '', route: `rec-plan:${u.planId}:${u.planDate}`, action: recPlanPayButton(u) });
+  const tag = `${esc(label)}${extra}`, day = `${esc(tr(u.wd))} ${esc(fixtureDate(u.d + ' ' + u.mo))}`;
+  return row({ key: 'occurrence:' + u.planId + ':' + u.planDate, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${esc(categoryName(u.c))} · ${tag}` : `${day} · ${esc(categoryName(u.c))} · ${tag}`, ds: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${label}`, amt: m(u.v), amt2: u.rest ? esc(tr('Remaining')) : u.est ? esc(tr('Estimated')) : '', route: `rec-plan:${u.planId}:${u.planDate}` });
 };
 function subDEntry(s) { /* a row of D.subs: the fixture shape plus the state and the cost */
   const st = subState(s), eur = subMonthlyEur(s), next = subNext(s);

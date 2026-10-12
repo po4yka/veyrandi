@@ -664,10 +664,10 @@ const RU = {
   'Today': 'Сегодня', 'today': 'сегодня', 'Upcoming': 'Предстоящие', 'Close': 'Закрыть', 'Personal': 'Личное', 'Month': 'Месяц', 'Previous month': 'Предыдущий месяц', 'Next month': 'Следующий месяц',
   'View': 'Вид', 'Planned': 'Запланировано', 'Recorded': 'Учтено', 'Recorded expense': 'Учтённые расходы', 'Handled': 'Проведено', 'Still to come': 'Ещё впереди',
   'Largest day': 'Самый крупный день', 'Days with records': 'Дни с операциями', 'nothing planned': 'ничего не запланировано', 'nothing recorded': 'операций нет', 'past day': 'прошедший день',
-  'handled': 'проведён', 'Dated after today': 'Дата позже сегодняшней',
+  'Dated after today': 'Дата позже сегодняшней',
   'Housing': 'Жильё', 'Groceries': 'Продукты', 'Eating out': 'Кафе и рестораны', 'Transport': 'Транспорт', 'Subscriptions': 'Подписки', 'Health': 'Здоровье', 'Fees': 'Комиссии',
   'Travel': 'Поездки', 'Uncategorized': 'Без категории', 'Repayment': 'Возврат долга',
-  'Add subscription': 'Добавить подписку', 'Add record': 'Добавить операцию',
+  'Add subscription': 'Добавить подписку', 'Add a record': 'Добавить операцию', 'Renews': 'Продление', 'Planned, not paid': 'Запланировано, не оплачено',
   'Monthly': 'Каждый месяц', 'Yearly': 'Каждый год', 'Weekly': 'Каждую неделю', 'Every 3 months': 'Каждые 3 месяца', 'Every 2 months': 'Каждые 2 месяца',
   'monthly': 'ежемесячно', 'yearly': 'ежегодно', 'a week': 'в неделю', 'a month': 'в месяц', 'every 3 months': 'раз в 3 месяца', 'a year': 'в год', 'every 2 months': 'раз в 2 месяца',
   'all monthly': 'все ежемесячные', 'Share of each subscription': 'Доля каждой подписки', 'Next 12 months': 'Следующие 12 месяцев', 'planned': 'по плану',
@@ -719,7 +719,6 @@ const RU = {
 };
 const tr = (text) => (S.lang === 'ru' ? RU[text] ?? text : text);
 /* the kind of a planned occurrence in a row subtitle */
-const KIND = { planned: ['planned', 'по графику'], renews: ['renews', 'продление'] };
 /* a template with {name} slots: [English, Russian] */
 const MSG = {
   daysOf: ['Days of {month}', 'Дни месяца: {month}'],
@@ -967,7 +966,7 @@ function lead() {
   </div>`;
 }
 
-/* Day groups: the day and its total in the group header; a planned row names the category and the kind, and says Handled before today; a record names the category and the account. */
+/* Day groups: the day and its total in the group header; a planned row names the category and the status line of the root mockup (Planned, not paid or Renews), and Handled before today; a record names the category and the account. */
 function dayList() {
   const items = VIEWS[S.view];
   const map = byDay(items);
@@ -975,7 +974,7 @@ function dayList() {
   const group = (d) => {
     const xs = map[d];
     const rows = xs.map((x) => (S.view === 'planned'
-      ? row({ lead: glyph(x.c, { ring: true, b: x.b }), t: esc(x.n), s: `${catName(x.c)} · ${KIND[x.kind][S.lang === 'ru' ? 1 : 0]}${x.d < TODAY.d ? ` · ${tr('handled')}` : ''}`, amt: m(x.v), sub: x.kind === 'renews' ? subId(x.n) : '' })
+      ? row({ lead: glyph(x.c, { ring: true, b: x.b }), t: esc(x.n), s: `${catName(x.c)} · ${tr(x.d < TODAY.d ? 'Handled' : x.kind === 'renews' ? 'Renews' : 'Planned, not paid')}`, amt: m(x.v), sub: x.kind === 'renews' ? subId(x.n) : '' })
       : row({ lead: glyph(x.c, { b: x.b }), t: esc(x.n), s: `${catName(x.c)} · ${esc(x.a)}${x.d > TODAY.d ? ` · ${tr('Dated after today')}` : ''}`, amt: m(x.v), sub: x.c === 'subs' ? subId(x.n) : '' }))).join('');
     const tod = d === TODAY.d ? `<span class="tod">${tr('Today')}</span>` : '';
     return `<div class="dg${d === S.day ? ' sel' : ''}" id="day-${d}"><div class="gh"><b>${tod}${dayLabel(d)}</b><span class="tab">${fmt(sum(xs))}</span></div><div class="rows">${rows}</div></div>`;
@@ -1498,13 +1497,13 @@ const recordValid = () => recordAmount() !== null && RECORD.name.trim().length >
 function recordSheet() {
   if (!RECORD) return '';
   const d = RECORD;
-  const heading = `<div class="grab" aria-hidden="true"></div><div class="nav"><span class="tb ph"></span><div class="ttl">${tr('Add record')}</div><button class="tb glass" type="button" aria-label="${tr('Close')}" data-record="close">${sf('xmark')}</button></div>`;
+  const heading = `<div class="grab" aria-hidden="true"></div><div class="nav"><span class="tb ph"></span><div class="ttl">${tr('Add a record')}</div><button class="tb glass" type="button" aria-label="${tr('Close')}" data-record="close">${sf('xmark')}</button></div>`;
   const scope = `<div class="sh2">${tr('Expense')}</div><div class="grp"><div class="cell"><span class="k">${tr('Date')}</span><span class="v">${dayLabel(d.day)}</span></div><div class="cell"><span class="k">${tr('Saves to')}</span><span class="v">${esc(tr(d.space))}</span></div><div class="cell"><span class="k">${tr('Pays from')}</span><span class="v">Everyday · EUR</span></div><div class="cell"><span class="k">${tr('Category')}</span><span class="v">${tr('Uncategorized')}</span></div></div>`;
   const body = d.state === 'saved'
     ? `<div class="body"><div class="saved"><div class="ok">${sf('checkmark')}</div><h3>${tr('Saved')}</h3><div class="sum">${esc(d.name.trim())} · ${fmt(recordAmount())}</div><p>${dayLabel(d.day)} · ${esc(tr(d.space))}</p><div class="acts"><button class="btn-primary" type="button" data-record="done">${tr('Done')}</button></div></div></div>`
     : `<div class="body"><div class="grp"><label class="cell"><span class="k">${tr('Amount · EUR')}</span><input class="inl" type="text" inputmode="decimal" aria-label="${tr('Amount in EUR')}" data-record-field="amount" value="${esc(d.amount)}" placeholder="${S.lang === 'ru' ? '0,00' : '0.00'}"></label><label class="cell"><span class="k">${tr('Name')}</span><input class="inl" type="text" aria-label="${tr('Record name')}" data-record-field="name" value="${esc(d.name)}" placeholder="${tr('Expense name')}"></label></div>${scope}</div><div class="savebar"><button class="btn-primary" type="button" data-record="save"${recordValid() ? '' : ' disabled'}>${recordValid() ? msg('saveX', { x: fmt(recordAmount()) }) : tr('Save')}</button></div>`;
   const ask = d.state === 'discard' ? `<div class="ask-dim" data-record="keep"></div><div class="ask" role="dialog" aria-label="${tr('Discard this record?')}"><div class="box"><div class="t">${tr('Discard this record?')}</div><button type="button" class="danger" data-record="discard">${sf('trash')}${tr('Discard')}</button><button type="button" data-record="keep">${tr('Keep editing')}</button></div></div>` : '';
-  return `<div class="dim" data-record="close"></div><div class="sheet${ask ? ' asking' : ''}" role="dialog" aria-modal="true" tabindex="-1" aria-label="${tr('Add record')}">${heading}${body}</div>${ask}`;
+  return `<div class="dim" data-record="close"></div><div class="sheet${ask ? ' asking' : ''}" role="dialog" aria-modal="true" tabindex="-1" aria-label="${tr('Add a record')}">${heading}${body}</div>${ask}`;
 }
 function recordAction(action) {
   if (action === 'open') { S.add = ''; DETAIL = null; RECORD = { day: S.day, space: 'Personal', amount: '', name: '', state: 'form' }; }
@@ -1528,7 +1527,7 @@ function render() {
         <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}" data-pal="${S.pal}" lang="${S.lang}">
           ${statusBar()}<div class="edge"></div>${toolbar()}
           <div class="scroll" id="scroll">${lead()}${dayList()}</div>
-          <div class="addbar"><button class="tb glass" type="button" ${S.view === 'planned' ? 'data-add="pick"' : 'data-record="open"'}>${sf('plus')}<span>${tr(S.view === 'planned' ? 'Add subscription' : 'Add record')}</span></button></div>
+          <div class="addbar"><button class="tb glass" type="button" ${S.view === 'planned' ? 'data-add="pick"' : 'data-record="open"'}>${sf('plus')}<span>${tr(S.view === 'planned' ? 'Add subscription' : 'Add a record')}</span></button></div>
           <div class="home"></div>
           ${addSheet()}
           ${recordSheet()}
@@ -1701,7 +1700,7 @@ function renderNotes() {
     <p><b>Found review.</b> Review all opens one checkbox row per candidate, nothing preselected. Not a subscription hides a series for this session; Show restores it. The button names the count. The save is simulated: the September planned list does not change, and the plural Saved names the October charges.</p>
     <p><b>Search.</b> The picker field filters the services and the candidates as the person types. No match offers the typed name as a custom subscription.</p>
     <p><b>Cost card.</b> Planned only. The month total of the renewals (€82.85) and the yearly rate (€994.20), an ink share strip with alternate opacities (one category, so no category colors), ranked rows with share tracks, and a radial 12-month plan (€1,048.19 with two yearly renewals outside September). By month draws a smooth curve on 12 spokes; By subscription draws one straight-edged spoke per subscription. A spoke label selects it: a thin ink guide, a larger point, and dimmed others, with the value and the largest charge in the readout above the plot; a second tap clears it.</p>
-    <h2>Add record</h2>
+    <h2>Add a record</h2>
     <p>Recorded opens expense input for the selected calendar date and Personal space. The demo uses Everyday in EUR and Uncategorized. A valid Save adds the row and updates totals in this page's memory; reload resets the synthetic data. Saved offers Done. A changed draft requires Discard; Keep editing retains the values.</p>
     <h2>Adapted from the references</h2>
     <p>Kept: the month at a glance, the scheduled total above the grid, marks on the days, Today, a day-grouped list under the grid. Changed: merchant logos stay for subscriptions and category discs cover everything else; the tile tint uses the item color at low strength on the sheet fill; the segmented Monthly / All control becomes Planned / Recorded, because All recurring is the Subscriptions list on Planning; the month moves with the period stepper, not with swipe only.</p>

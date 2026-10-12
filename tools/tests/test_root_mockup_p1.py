@@ -811,12 +811,12 @@ console.log(JSON.stringify({failed, ledger: run('REC.ledger.length'), status: st
     # ----- Record payment and Record early -----
     def test_record_early_dates_the_record_today_keeps_the_slot_and_a_partial_payment_leaves_the_rest(self):
         data = occ("""
-planning(); click('rec-plan-pay:seed-rent:2026-10-01');
+planning(); click('rec-plan:seed-rent:2026-10-01'); click('rec-plan-pay:seed-rent:2026-10-01');
 const form = {title: q('[role="dialog"] h2').textContent, payee: page.document.getElementById('entry-payee').value, amount: page.document.getElementById('entry-amount').value, date: page.document.getElementById('entry-date').value};
 type('entry-amount', '10'); click('entry-save'); click('rec-done');
 const part = upc('Rent');
 const rec = JSON.parse(run("JSON.stringify(REC.ledger.map((r) => [r.planId, r.planDate, r.date, r.amount]))"));
-planning(); click('rec-plan-pay:seed-rent:2026-10-01'); const rest = page.document.getElementById('entry-amount').value;
+planning(); click('rec-plan:seed-rent:2026-10-01'); click('rec-plan-pay:seed-rent:2026-10-01'); const rest = page.document.getElementById('entry-amount').value;
 type('entry-amount', '692'); click('entry-save'); click('rec-done');
 console.log(JSON.stringify({form, part, rec, rest, done: upc('Rent'), total: run('D.upTotal')}));
 """)
@@ -1263,7 +1263,7 @@ console.log(JSON.stringify({scope, one, bad, early, rows: upc('Gym2'), plan: run
     def test_edit_this_and_later_splits_the_plan_and_earlier_records_stay(self):
         data = occ("""
 newPlan('Gym2', '30', '2026-09-26', {repeat: 'weekly'}); planning();
-click('rec-plan-pay:pl-1:2026-09-26'); click('entry-save'); click('rec-done');
+click('rec-plan:pl-1:2026-09-26'); click('rec-plan-pay:pl-1:2026-09-26'); click('entry-save'); click('rec-done');
 planning(); open('pl-1', '2026-10-03'); click('occ-edit:pl-1:2026-10-03'); click('occ-scope:future'); click('occ-scope-go');
 const form = {title: q('[role="dialog"] h2').textContent, amount: page.document.getElementById('entry-amount').value, date: page.document.getElementById('entry-date').value, save: q('#entry-save').textContent, types: qa('[data-action^="entry-type"]').length};
 type('entry-amount', '36'); click('entry-save');
@@ -1342,7 +1342,7 @@ console.log(JSON.stringify({none, shown, picked, gone, text: dialog()}));
     # ----- Delete -----
     def test_delete_plan_asks_removes_a_seed_and_its_rows_and_keeps_saved_records(self):
         data = occ("""
-planning(); click('rec-plan-pay:seed-gym:2026-10-05'); click('entry-save'); click('rec-done');
+planning(); click('rec-plan:seed-gym:2026-10-05'); click('rec-plan-pay:seed-gym:2026-10-05'); click('entry-save'); click('rec-done');
 planning(); go('rec-plan:seed-gym:2026-10-05'); click('occ-delete:seed-gym'); const askText = ask();
 click('occ-delete-keep'); const kept = run('OCC.seeds.length');
 click('occ-delete:seed-gym'); click('occ-delete-go:seed-gym');
@@ -2015,7 +2015,7 @@ console.log(JSON.stringify({after: upc('Weekly box').map((r) => r.slice(0, 4)), 
 
     def test_edit_on_a_date_validates_the_date_and_a_recorded_payment_stays_as_it_was(self):
         data = sb("""
-planning(); click('rec-plan-pay:sub-music-streaming:2026-09-28'); type('entry-amount', '9.99'); click('entry-save'); click('rec-done');
+planning(); click('rec-plan:sub-music-streaming:2026-09-28'); click('rec-plan-pay:sub-music-streaming:2026-09-28'); type('entry-amount', '9.99'); click('entry-save'); click('rec-done');
 const recorded = JSON.parse(run('JSON.stringify(REC.ledger.map((r) => [r.title || r.payee, r.amount, r.planId, r.planDate]))'));
 go('subscription:Music streaming'); click('pl-sub-menu:music-streaming'); click('sub-edit:music-streaming'); type('sub-amount', '11.99'); click('sub-apply:date');
 type('sub-eff-date', '2026-09-01'); const past = q('#rec-why').textContent; type('sub-eff-date', '2026-10-30'); const ok = q('#rec-why').textContent;
@@ -2272,7 +2272,7 @@ console.log(JSON.stringify({acts: acts(), next: run("subNext(subByName('Done pre
     # ----- reactivate, archive, restore, delete -----
     def test_reactivate_adds_a_term_under_the_same_identity_and_keeps_earlier_payments(self):
         data = sb("""
-planning(); click('rec-plan-pay:sub-internet:2026-10-02'); type('entry-amount', '24.90'); click('entry-save'); click('rec-done');
+planning(); click('rec-plan:sub-internet:2026-10-02'); click('rec-plan-pay:sub-internet:2026-10-02'); type('entry-amount', '24.90'); click('entry-save'); click('rec-done');
 openPage('Internet'); click('pl-sub-menu:internet'); click('sub-cancel:internet'); click('sub-cancel-pick:today'); click('sub-cancel-go');
 click('pl-sub-menu:internet'); const menu = menuItems(); click('sub-reactivate:internet');
 const form = {title: q('[role="dialog"] h2').textContent, amount: page.document.getElementById('sub-amount').value, acts: acts(), dock: q('#sub-reactivate-go')?.textContent || q('#sub-save')?.textContent};
@@ -2295,7 +2295,7 @@ console.log(JSON.stringify({menu, form, past, state: run("subState(subByName('In
 
     def test_archive_restore_and_delete_ask_first_and_keep_payment_history(self):
         data = sb("""
-planning(); click('rec-plan-pay:sub-internet:2026-10-02'); type('entry-amount', '24.90'); click('entry-save'); click('rec-done');
+planning(); click('rec-plan:sub-internet:2026-10-02'); click('rec-plan-pay:sub-internet:2026-10-02'); type('entry-amount', '24.90'); click('entry-save'); click('rec-done');
 openPage('Internet'); click('pl-sub-menu:internet'); click('sub-cancel:internet'); click('sub-cancel-pick:today'); click('sub-cancel-go');
 click('pl-sub-menu:internet'); click('sub-archive:internet'); const askA = ask(); click('sub-ask-cancel'); const notArchived = !sub('Internet').archived;
 click('pl-sub-menu:internet'); click('sub-archive:internet'); click('sub-archive-go:internet');
@@ -7330,7 +7330,7 @@ console.log(JSON.stringify(out));
 prof('ipad11l', 'transactions'); const before = qa('#scroll .row-main').length;
 click('record:coffee');
 const list = q('#scroll');
-console.log(JSON.stringify({page: run('UI.page'), detail: q('.ipd-detail').textContent, rows: list.querySelectorAll('.row-main').length, before, current: qa('[aria-current="true"]').map((x) => x.dataset.action), listHasRecordHero: list.textContent.includes('Changes with Edit'), detailLead: !!q('.ipd-detail .lead.detail'), focus: focused(), back: !!q('[data-action="page-back"]'), pageClass: q('.app').classList.contains('page-record'), headerActions: qa('.ipd-detail .toolbar [data-action]').map((x) => x.dataset.action), listToolbarTitle: q('.toolbar:not(.ipd-dtool) .ttl b').textContent}));
+console.log(JSON.stringify({page: run('UI.page'), detail: q('.ipd-detail').textContent, rows: list.querySelectorAll('.row-main').length, before, current: qa('[aria-current="true"]').map((x) => x.dataset.action), listHasRecordHero: list.textContent.includes('Amount, account, and date'), detailLead: !!q('.ipd-detail .lead.detail'), focus: focused(), back: !!q('[data-action="page-back"]'), pageClass: q('.app').classList.contains('page-record'), headerActions: qa('.ipd-detail .toolbar [data-action]').map((x) => x.dataset.action), listToolbarTitle: q('.toolbar:not(.ipd-dtool) .ttl b').textContent}));
 """)
         self.assertEqual(data['page'], 'record:coffee')
         self.assertIn('Coffee', data['detail'])
@@ -7386,7 +7386,7 @@ console.log(JSON.stringify({page: run('UI.page'), detail: q('.ipd-detail').textC
     def test_the_selection_and_a_draft_entry_survive_every_profile_change(self):
         data = ibrowser("""
 prof('ipad11l', 'transactions'); click('record:coffee');
-const grab = () => ({page: run('UI.page'), detail: !!q('.ipd-detail'), detailText: q('.ipd-detail') ? q('.ipd-detail').textContent.includes('Coffee') : null, pushed: !q('.ipd-detail') && q('#scroll').textContent.includes('Changes with Edit'), tabbar: !!q('nav.tabbar'), sidebar: !!sb(), current: qa('#scroll [aria-current="true"]').length});
+const grab = () => ({page: run('UI.page'), detail: !!q('.ipd-detail'), detailText: q('.ipd-detail') ? q('.ipd-detail').textContent.includes('Coffee') : null, pushed: !q('.ipd-detail') && q('#scroll').textContent.includes('Amount, account, and date'), tabbar: !!q('nav.tabbar'), sidebar: !!sb(), current: qa('#scroll [aria-current="true"]').length});
 const out = {l: grab()};
 run("S.profile = 'ipad11p'; render()"); out.p = grab();
 run("S.profile = 'ipadsplit'; render()"); out.split = grab();
@@ -7416,7 +7416,7 @@ console.log(JSON.stringify(out));
     def test_a_record_opened_from_another_screen_is_a_pushed_page_in_one_pane_with_a_width_cap(self):
         data = ibrowser("""
 prof('ipad11l', 'planning'); run("openRecord('coffee')");
-console.log(JSON.stringify({page: run('UI.page'), detail: !!q('.ipd-detail'), pushed: q('#scroll').textContent.includes('Changes with Edit'), back: !!q('[data-action="page-back"]'), cols: q('.app').dataset.cols, cap: q('.app').dataset.cap, panes: q('.app').dataset.panes, toggle: !!q('[data-action="ipd-sidebar-toggle"]'), pageClass: q('.app').classList.contains('page-record')}));
+console.log(JSON.stringify({page: run('UI.page'), detail: !!q('.ipd-detail'), pushed: q('#scroll').textContent.includes('Amount, account, and date'), back: !!q('[data-action="page-back"]'), cols: q('.app').dataset.cols, cap: q('.app').dataset.cap, panes: q('.app').dataset.panes, toggle: !!q('[data-action="ipd-sidebar-toggle"]'), pageClass: q('.app').classList.contains('page-record')}));
 """)
         self.assertEqual(data['page'], 'record:coffee')
         self.assertFalse(data['detail'])

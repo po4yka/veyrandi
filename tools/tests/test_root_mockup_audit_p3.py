@@ -61,7 +61,7 @@ class RootMockupAuditP3Tests(unittest.TestCase):
             const scroll = page.document.getElementById('scroll');
             const text = scroll.textContent;
             assert.ok(scroll.querySelector('.hero.hero-state').textContent.includes('No records'));
-            assert.ok(scroll.querySelector('.sent-state').textContent.includes('No records for September yet. Add a transaction or import a statement.'));
+            assert.ok(scroll.querySelector('.sent-state').textContent.includes('No records for September yet. Add a record or import a statement.'));
             assert.equal(scroll.querySelector('.sent'), null, 'the empty sentence is not a control');
             assert.ok(!/synthetic|illustration/i.test(text), 'no review jargon in app copy');
             for (const title of ['Accounts', 'Upcoming', 'Trips and events']) assert.ok(scroll.querySelector(`section[aria-label="${title}"]`), title + ' stays on an empty period');
@@ -145,7 +145,7 @@ class RootMockupAuditP3Tests(unittest.TestCase):
         self.assert_script(CALENDAR, """
             page.run("S.view='planned'; render()");
             const text = page.document.getElementById('scroll').textContent;
-            assert.ok(text.includes('Repayment · planned · handled'), 'no doubled word on the repayment row');
+            assert.ok(text.includes('Repayment · Handled'), 'no doubled word on the repayment row');
             assert.ok(!text.includes('repayment · repayment'));
             // English keeps the decimal point; Russian (owner decision 2026-10-12, audit P2 C6) uses the comma.
             page.run("S.view='recorded'; recordAction('open')");

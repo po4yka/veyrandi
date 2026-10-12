@@ -12,7 +12,7 @@ navigation; this artifact does not prove that integration.
 
 ## Recorded entry
 
-Recorded opens Add record. Planned retains Add subscription. The record draft
+Recorded opens Add a record. Planned retains Add subscription. The record draft
 captures the selected calendar date and Personal space. This bounded expense
 demo uses Everyday in EUR and Uncategorized; account, type, and category pickers
 are not implemented here. The amount and name are editable. Invalid or empty
@@ -59,7 +59,7 @@ subscriptions. This bounded repair does not implement subscription scheduling.
 ## Evidence and limits
 
 `python3 -m unittest tools.tests.test_upcoming_mockup_audit_p2 -v` observed two
-expected failures: Add subscription opened where Add record was required.
+expected failures: Add subscription opened where Add a record was required.
 After the repair, both generated-content and event tests passed. A further
 boundary test observed a missing future-date label, then passed after the row
 label and displayed date range were corrected. The three record tests pass. They cover
@@ -280,3 +280,17 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   carries `lang`. A long Russian title at xxL moves the period stepper to its own
   line. The index passes `lang` to the calendar, and the key table lists it.
   Native: use the String Catalog with plural variations and locale formatters.
+
+## 2026-10-12 taste audit, Overview and shared rows
+
+Source: the taste review of 2026-10-12 (MA-3 and MA-18) and the change
+`fix-mockup-taste-audit` (task 2).
+
+- A planned row uses the secondary line of the root mockup: "{Category} · Planned,
+  not paid", or "{Category} · Renews" for a renewal, and "{Category} · Handled"
+  before today. The lowercase kind words are removed. The ring marks a planned
+  item, so the line has no symbol.
+- The command is "Add a record" in the add bar, the sheet title, and the sheet
+  name, as in the root mockup and the difference card.
+
+Unrun checks: browser rendering of the changed rows and the sheet title.

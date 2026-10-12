@@ -500,8 +500,8 @@ Every list leads with one 40 pt mark column. A recorded category row shows the t
 | Income and neutral tiles | The same tile with the positive color, or with `Color.secondary.opacity(0.12)` and the label-color glyph | Income: positive color glyph on a 14 % (22 % dark) positive tile. Transfer, Uncategorized, and the Other group: fill 3 tile, label-color glyph | Direction stays in the sign and the Income word, never in the color alone |
 | Planned ring (Upcoming rows, trip plan rows) | A `Circle().strokeBorder(categoryColor, lineWidth: 1.5)` with the glyph | 40 x 40 pt, 1.5 pt solid ring, no fill, glyph 22 pt, stroke 2. An uncategorized planned occurrence uses a solid neutral ring. The ring was 30 pt before; it now has the footprint of the tile, so planned and recorded rows align | The secondary line names the state ("planned", "renews"). The ring is `accessibilityHidden` |
 | Record detail lead identity row | An `HStack(spacing: 14)`: the 56 pt mark, then a `VStack(alignment: .leading)` with the payee and the category name; the hero `Text` follows | Tile 56 x 56 pt, 18 pt corner (the same 0.32 ratio), glyph 28 pt, stroke 2. Payee 22 pt semibold in the system font (Geist stays on the hero and the summary sentence). Category name 13 pt secondary. Tile surface is the lead sheet in the page and the sheet fill in a sheet | `accessibilityElement(children: .combine)` reads the payee, then the category; the mark is hidden. The approximate sign and the original amount stay with the hero and caption |
-| Subscription mark (Planning block, Overview block, section sheet, Analytics source rows, subscription page title) | The tile of the Subscriptions category color with the item Lucide symbol (music, zap, smartphone), or the sticker below | Flat style: the 40 pt tile of the category color with the item glyph. No brand color is invented: the fixtures name no known merchant, so the rule "a known merchant shows its logo on a disc in the brand color" (section 5) is not exercised; a real merchant logo needs a logo source and a brand color that keeps its distance from the category and status colors | The row title names the item. Upcoming shows the ring in the same color, so the hue links both lists |
-| Die-cut sticker (proposal): record detail lead, subscription marks, trip mark on the Analytics report list; sticker chip style only | An `Image` in a `RoundedRectangle` rotated -6 degrees with a 2.5 pt keyline in the surface color and a soft shadow | Tile 34 pt in the 40 pt column (48 pt in the 56 pt lead), 34 % corner, solid identity color, on-identity glyph 20 pt (26 pt), stroke 2.2. Keyline fill is the surface color (white on the Paper lead). Shadow 0 2 5 at 24 % black on the page, 0 3 6 at 28 % on the Paper lead, none in dark and on the Ink lead. The trip mark uses the deep palette color like the cover sticker; in the flat style it is a neutral tile. Category rows stay flat | `accessibilityHidden`; the name carries the meaning. The flat style draws the flat tile at the same footprint, so the layout does not change between styles |
+| Subscription mark (Planning block, Overview block, section sheet, Analytics source rows, subscription page title) | The tile of the Subscriptions category color with the item Lucide symbol (music, zap, smartphone) | Flat style: the 40 pt tile of the category color with the item glyph. No brand color is invented: the fixtures name no known merchant, so the rule "a known merchant shows its logo on a disc in the brand color" (section 5) is not exercised; a real merchant logo needs a logo source and a brand color that keeps its distance from the category and status colors | The row title names the item. Upcoming shows the ring in the same color, so the hue links both lists |
+| Die-cut sticker | Not used: DESIGN.md §9 keeps the sticker for the sentence chip and the trip cover, so every entity mark is the flat tile (taste audit MA-1, 2026-10-12) | — | — |
 
 Open items for the native slice. The glyph contrast was checked by calculation, not in a browser. The mark is fixed at 40 pt in the mockup; the native slice should scale it with Dynamic Type (`@ScaledMetric`) and keep the hairline inset equal to the mark width plus the 14 pt gap. The planned ring and the tile share a footprint but not a shape (circle against rounded square), so the shape is the second cue that tells planned from recorded beside the words. The earlier handoff and the design index described a recorded row as a bare glyph; both now describe the tile. Account, investment, and debt rows keep their bare label-color glyphs because they are not categories; the audit finding CH-29 would extend the sticker to accounts, and that is not built. Hidden Transactions rows still show no mark, as before.
 
@@ -1997,7 +1997,7 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   shows the hidden note only. Correction of R4: pages on the grouped surface
   (record, places, subscription pages) give their sections the cell color through
   `--grp-bg`, because the grouped color made them invisible there.
-- R10b Record on a planned payment: the form opened from Record (the row button,
+- R10b Record on a planned payment: the form opened from Record (the row menu,
   the occurrence sheet, or a plan draft) now starts with "Settles the planned
   payment: <name>, due <date>." (RU "Закрывает плановый платёж: …, срок …."). It
   used to look like a plain Expense form. The record still links to the occurrence
@@ -2031,3 +2031,39 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   "12 тыс. €" and "6 тыс. €" overlapped the date "24 сент.". The value gutter now
   fits its widest label, the axis dates stay inside the plot, and the current delta
   label ends before the gutter.
+
+## 2026-10-12 taste audit, Overview and shared rows
+
+Source: the taste review of 2026-10-12 and the change `fix-mockup-taste-audit`
+(task 2). DESIGN.md decides. Regression module:
+`tools/tests/test_root_mockup_taste_overview.py`.
+
+| Finding | Change |
+| --- | --- |
+| MA-1 | `entityMark` returns the flat tile in every chip style. The design audit P2 of the same day (main) already removed the die-cut branch and the "Sticker entity marks" proposal (DESIGN.md §9), so no review option brings it back. The Chips option still sets the sentence chip and the trip cover sticker. |
+| MA-2 | `upcomingRunway` returns nothing unless the new review option Overview Upcoming · 14-day runway (`S.runway`, default `off`) is on. The default Upcoming block is the compact list of DESIGN.md §4. |
+| MA-3 | Planned rows have no inline Record button (`recPlanPayButton` is removed). `upRow` wraps a live planned row with `occRowWrap`: a hidden menu anchor (`occ-row:{plan}:{date}`, also the context menu, Shift+F10, and the ContextMenu key) and a trailing swipe (`occ-swipe`) with Postpone and Skip (DESIGN.md §5). The row menu lists the actions of the occurrence sheet in the sheet order: Approve (a due fixed payment only), Record payment (Record early before the due date), then Link a record, Postpone, and Skip this payment. Record payment and Skip run directly. Approve, Link a record, and Postpone open the occurrence sheet and run its own step (`occ-row-sheet`), so no new behavior is added. The occurrence sheet keeps Record payment. A read-only space, a paused plan, and a handled occurrence show no menu or swipe; a payment with no date has no swipe, Postpone, or Skip. |
+| MA-3, one line | A planned row reads "{Category} · Planned, not paid" and a renewal "{Category} · Renews", in words only. The ring marks a planned item (DESIGN.md §5, owner decision of 2026-10-05), so the row has no `calendar.badge.clock` symbol. DESIGN.md §5 keeps the word Planned with a planned value; the root wording was already the status line of the occurrence sheet, so `upcoming-calendar.html` now uses it too, and "Handled" for a row before today. A postponed row keeps its clock symbol and "Postponed from {date}". |
+| MA-8 | The Overview Categories header shows no total while the Cash flow block shows the summary sentence (`ovSentenceShown`). When Cash flow is hidden, the header keeps the month expense. Analytics does not change. |
+| MA-10 | The Net worth tile foot reads "Difference {amount} · valuation {amount}" (RU "Разница"). DESIGN.md §4 splits the change into cash flow and valuation; the cash-flow part is the value that the Overview hero names the Difference, so the smaller change keeps the split and uses the hero term. |
+| MA-11 | `anNew` shows the visible word New (`.nmark`, secondary color) after the title. The dot is removed. |
+| MA-12 | The avatar shows an `exclamationmark.circle` badge in the warn color on a background disc for a sync conflict. The accessible name of the avatar still names the conflict. |
+| MA-14 | The Liabilities and goal tile footers have no `calendar` glyph. The direction arrow of the liabilities change stays. |
+| MA-18 | One label, "Add a record": the empty-period sentence ("Add a record or import a statement."), its button, the empty state of `difference-card.html`, and the record sheet, its title, and the add bar of `upcoming-calendar.html`. RU stays "Добавьте операцию" and "Добавить операцию". |
+| PR-1 | `.app .tile .hero` and its currency use the system font, semibold, tabular figures, and no negative tracking. The goal ring percent uses the system font, semibold. The lead hero and the summary sentence keep Geist. |
+| MI-1 | Not changed: the owner decision of 2026-10-04 in DESIGN.md §7 fixes the label form ("About 0.5 of a monthly net pay") and the qualifier on the card ("A money comparison, not time lost"). |
+| MI-3 | Repeat recent in the Add chooser has no footer. The locked group of the record detail is "Amount, account, and date" (RU "Сумма, счёт и дата"). |
+
+New review option (review layer only, not in the address): Overview Upcoming
+(Compact list default, 14-day runway proposal). The proposals list shows the
+runway only when it is on.
+
+Observed in headless Chrome (440 pt frame, light, L, EN): the tile figures in the
+system font, the tile footers without a glyph, the Net worth foot, the conflict
+badge, the New mark, the fact card with its qualifier, the open trailing swipe with
+Postpone and Skip, and the row menu (Record early, Link a record, Postpone, Skip
+this payment). Unrun checks: dark appearance, xxL, Russian layout, the menu position
+on a device, pointer swipe gestures, and VoiceOver for the row menu anchor and the
+swipe. A programmatic scroll followed by `render()` closes an open swipe, as it
+does for the Transactions swipe. The Node harness checks generated text, labels,
+classes, and dispatched actions only.

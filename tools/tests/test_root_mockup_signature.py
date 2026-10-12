@@ -705,10 +705,10 @@ console.log(JSON.stringify({fill: card.querySelectorAll('.ftrk i').length, hero:
 const sec = page.document.querySelector('section[aria-label="Insights"]');
 const rows = sec.querySelectorAll('.an-fact-rows .row');
 console.log(JSON.stringify({card: sec.querySelectorAll('.fcard').length, rows: rows.map(r => [r.querySelector('.t').textContent, r.querySelector('.amt .a').textContent, r.querySelectorAll('.g.tile').length]),
-  header: sec.querySelector('.sh').textContent, dots: sec.querySelectorAll('.ndot').length, lightbulb: sec.innerHTML.includes('lightbulb')}));
+  header: sec.querySelector('.sh').textContent, dots: sec.querySelectorAll('.nmark').length, lightbulb: sec.innerHTML.includes('lightbulb')}));
 page.run("AN.seen.add('laptop'); AN.seen.add('coverage'); render()");
 const after = page.document.querySelector('section[aria-label="Insights"]');
-console.log(JSON.stringify({card: sec.querySelectorAll('.fcard').length, rows: rows.map(r => [r.querySelector('.t').textContent, r.querySelector('.amt .a').textContent, r.querySelectorAll('.g.tile').length]), header: sec.querySelector('.sh').textContent, dots: sec.querySelectorAll('.ndot').length, lightbulb: sec.innerHTML.includes('lightbulb'), after: after.querySelector('.sh').textContent, afterDots: after.querySelectorAll('.ndot').length}));
+console.log(JSON.stringify({card: sec.querySelectorAll('.fcard').length, rows: rows.map(r => [r.querySelector('.t').textContent, r.querySelector('.amt .a').textContent, r.querySelectorAll('.g.tile').length]), header: sec.querySelector('.sh').textContent, dots: sec.querySelectorAll('.nmark').length, lightbulb: sec.innerHTML.includes('lightbulb'), after: after.querySelector('.sh').textContent, afterDots: after.querySelectorAll('.nmark').length}));
 """, "S.screen = 'analytics'")
         self.assertEqual(data['card'], 1)
         self.assertEqual([[r[0].replace('New', ''), r[1]] for r in data['rows']], [['Subscriptions a year', '€754.44'], ['September coverage', '24 days'], ['Housing', '54.60%']])
@@ -1377,7 +1377,7 @@ const tiles = runway.querySelectorAll('.grid .c');
 console.log(JSON.stringify({role: runway.getAttribute('role'), label: runway.getAttribute('aria-label'), count: tiles.length, tint: tiles.filter(t => t.classList.contains('tint')).length,
   discs: runway.querySelectorAll('.disc').length, first: tiles[0].getAttribute('class'), numbers: tiles.map(t => t.textContent.trim()), hiddenKids: runway.children.map(c => c.getAttribute('aria-hidden')),
   controls: runway.querySelectorAll('button').length}));
-""", "S.screen = 'overview'")
+""", "S.screen = 'overview'; S.runway = 'on'")
         self.assertEqual(data['role'], 'img')
         self.assertEqual(data['count'], 14)
         self.assertEqual(data['tint'], 6)
@@ -1392,13 +1392,13 @@ console.log(JSON.stringify({role: runway.getAttribute('role'), label: runway.get
         self.assertEqual(data['label'].count('planned item'), 6)
 
     def test_runway_in_russian_and_in_hidden_mode(self):
-        ru = browser("console.log(JSON.stringify(page.document.querySelector('.runway').getAttribute('aria-label')))", "S.screen = 'overview'; S.lang = 'ru'")
+        ru = browser("console.log(JSON.stringify(page.document.querySelector('.runway').getAttribute('aria-label')))", "S.screen = 'overview'; S.lang = 'ru'; S.runway = 'on'")
         self.assertTrue(ru.startswith('Ближайшие 14 дней, с '), ru)
         self.assertIn('плановый платёж', ru)
         hidden = browser("""
 const runway = page.document.querySelector('.runway');
 console.log(JSON.stringify({label: runway.getAttribute('aria-label'), tint: runway.querySelectorAll('.tint').length, rows: runway.parentElement.querySelectorAll('.row').length}));
-""", "S.screen = 'overview'; hiddenAmounts = true")
+""", "S.screen = 'overview'; hiddenAmounts = true; S.runway = 'on'")
         self.assertIn('Next 14 days', hidden['label'])
         self.assertEqual(hidden['label'].count('planned item'), 6)
         self.assertNotRegex(hidden['label'], r'\d{2,}\.\d{2}|\u20ac|EUR|\u2022')
@@ -1409,7 +1409,7 @@ console.log(JSON.stringify({label: runway.getAttribute('aria-label'), tint: runw
         data = browser("""
 const runway = page.document.querySelector('.runway');
 console.log(JSON.stringify({count: runway.querySelectorAll('.grid .c').length, tint: runway.querySelectorAll('.tint').length, label: runway.getAttribute('aria-label')}));
-""", "S.screen = 'overview'; D.upcoming = []")
+""", "S.screen = 'overview'; D.upcoming = []; S.runway = 'on'")
         self.assertEqual(data['count'], 14)
         self.assertEqual(data['tint'], 0)
         self.assertEqual(data['label'], 'Next 14 days, 24 Sep to 7 Oct: nothing planned')
@@ -1442,7 +1442,7 @@ console.log(JSON.stringify(out));
 const notes = page.document.getElementById('notes');
 const p = notes.querySelector('[data-proposal="upcoming-runway"]');
 console.log(JSON.stringify({status: p.getAttribute('data-status'), shown: p.getAttribute('data-shown'), tiles: notes.textContent.includes('Calendar tiles.')}));
-""", "S.screen = 'overview'")
+""", "S.screen = 'overview'; S.runway = 'on'")
         self.assertEqual(data, {'status': 'proposed', 'shown': 'true', 'tiles': True})
         planning = browser("console.log(JSON.stringify(page.document.getElementById('notes').querySelector('[data-proposal=\"upcoming-runway\"]').getAttribute('data-shown')))", "S.screen = 'planning'")
         self.assertEqual(planning, 'false')
@@ -1474,7 +1474,7 @@ const runway = document.querySelector('.runway'), box = runway.getBoundingClient
 const rows = document.querySelector('.runway ~ .rows').getBoundingClientRect();
 return {n: tiles.length, inside: tiles.every(r => r.left >= box.left - 1 && r.right <= box.right + 1), w: Math.min(...tiles.map(r => r.width)), rowsBelow: rows.top >= box.bottom, scroll: document.documentElement.scrollWidth <= window.innerWidth};
 """
-        results = chrome_cases([(fragment, "", strip) for fragment in planning] + [(fragment, "", runway) for fragment in overview])
+        results = chrome_cases([(fragment, "", strip) for fragment in planning] + [(fragment, "S.runway = 'on'; render();", runway) for fragment in overview])
         for fragment, data in zip(planning, results[:len(planning)], strict=True):
             self.assertEqual(data['n'], 7, fragment)
             self.assertTrue(all(h >= 44 for h in data['h']), (fragment, data['h']))

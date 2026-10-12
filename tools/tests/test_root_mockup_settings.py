@@ -1394,7 +1394,7 @@ page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-s
 const roots = ['overview','transactions','planning','capital','analytics'], out = {};
 for (const state of ['synced','offline','conflict']) {
   page.run(`ST.sync = '${state}'`);
-  out[state] = roots.map((name) => { page.run(`S.screen = '${name}'; render()`); const b = q('#scroll .st-sync'); return [b ? b.textContent.trim() : null, b ? b.getAttribute('role') : null, b ? !!b.querySelector('[data-action="st-page:sync"]') : null, q('[data-action="st-open"]').getAttribute('aria-label'), !!q('.tb.avatar .dot')]; });
+  out[state] = roots.map((name) => { page.run(`S.screen = '${name}'; render()`); const b = q('#scroll .st-sync'); return [b ? b.textContent.trim() : null, b ? b.getAttribute('role') : null, b ? !!b.querySelector('[data-action="st-page:sync"]') : null, q('[data-action="st-open"]').getAttribute('aria-label'), !!q('.tb.avatar .badge svg')]; });
 }
 page.run("ST.sync = 'offline'; S.screen = 'overview'; render()"); click('st-page:sync');
 const opened = q('[role="dialog"]').textContent; click('close');
@@ -1409,7 +1409,7 @@ console.log(JSON.stringify({out, opened, locked, home, ru: q('#scroll .st-sync')
             self.assertIsNone(data['out']['synced'][name][0], 'a synced state shows no banner')
             self.assertEqual(data['out']['synced'][name][3], 'Settings and spaces · Personal')
             self.assertEqual(data['out']['offline'][name][:3], ['Offline · 2 changes wait on this iPhoneDetails', 'status', True])
-            self.assertFalse(data['out']['offline'][name][4], 'the dot marks a conflict only')
+            self.assertFalse(data['out']['offline'][name][4], 'the badge marks a conflict only')
             self.assertEqual(data['out']['conflict'][name][:3], ['1 change needs reviewReview', 'status', True])
             self.assertEqual(data['out']['conflict'][name][3], 'Settings and spaces · Personal, 1 change needs review')
             self.assertTrue(data['out']['conflict'][name][4])

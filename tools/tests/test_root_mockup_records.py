@@ -1562,14 +1562,14 @@ console.log(JSON.stringify({text, title: q('[role="dialog"] h2').textContent, pa
 click('add'); click('entry:Expense'); click('entry-type-more'); click('entry-type:Planned payment');
 type('entry-payee', 'Dentist'); type('entry-amount', '80'); type('entry-date', '2026-09-30'); click('entry-cat:health'); click('entry-save'); click('rec-done');
 run("S.screen = 'planning'; render()");
-click('rec-plan-pay:pl-1:2026-09-30');
+click('rec-plan:pl-1:2026-09-30'); click('rec-plan-pay:pl-1:2026-09-30');
 const form = {title: q('[role="dialog"] h2').textContent, payee: page.document.getElementById('entry-payee').value, amount: page.document.getElementById('entry-amount').value, date: page.document.getElementById('entry-date').value, cat: q('[data-action="entry-cat:health"]').getAttribute('aria-pressed')};
 type('entry-amount', '30'); click('entry-save');
 const saved = dialog();
 click('rec-done');
 const partial = run("JSON.stringify(D.upcoming.filter((u) => u.n === 'Dentist').map((u) => [u.v, u.planDate]))");
 const rec = run("JSON.stringify(REC.ledger.map((r) => [r.id, r.planId, r.planDate, r.date]))");
-click('rec-plan-pay:pl-1:2026-09-30'); const remaining = page.document.getElementById('entry-amount').value;
+click('rec-plan:pl-1:2026-09-30'); click('rec-plan-pay:pl-1:2026-09-30'); const remaining = page.document.getElementById('entry-amount').value;
 type('entry-amount', '50'); click('entry-save'); click('rec-done');
 const done = run("D.upcoming.filter((u) => u.n === 'Dentist').length");
 run("TRASHED.add('rec-3'); rederive()");
@@ -1618,7 +1618,7 @@ const income = {receives: dialog().includes('Receives to'), cats: qa('.rec-chip'
 type('entry-payee', 'Refund of tax'); type('entry-amount', '90'); type('entry-date', '2026-10-02'); click('entry-save'); click('rec-done');
 run("S.screen = 'planning'; render()");
 const text = q('#scroll').textContent;
-click('rec-plan-pay:pl-1:2026-09-28');
+click('rec-plan:pl-1:2026-09-28'); click('rec-plan-pay:pl-1:2026-09-28');
 console.log(JSON.stringify({xfer, income, text, title: q('[role="dialog"] h2').textContent, amount: page.document.getElementById('entry-amount').value, to: q('#entry-to-row').textContent, plans: run('REC.planned.map((p) => p.kind)')}));
 """)
         self.assertEqual(data['xfer']['to'], True)
@@ -1677,10 +1677,10 @@ run("stSpace('home').accounts.push({id: 'a1', name: 'Joint', type: 'bank', balan
 click('add'); click('entry:Expense'); click('entry-type-more'); click('entry-type:Planned payment');
 type('entry-payee', 'Garden'); type('entry-amount', '25'); type('entry-date', '2026-09-29'); click('entry-save'); click('rec-done');
 run("S.screen = 'planning'; render()");
-const home = q('#scroll').textContent, payButton = !!q('[data-action^="rec-plan-pay:"]');
+const home = q('#scroll').textContent, payButton = !!q('[data-action^="occ-row:"]'); /* the row menu holds Record payment (taste audit 2026-10-12, MA-3) */
 const upcoming = run("D.upcoming.filter((u) => u.n === 'Garden').length");
 run("S.detail = 'ro'; render()");
-const ro = {pay: !!q('[data-action^="rec-plan-pay:"]'), text: q('#scroll').textContent.includes('Garden')};
+const ro = {pay: !!q('[data-action^="occ-row:"]') || !!q('[data-action^="rec-plan-pay:"]'), text: q('#scroll').textContent.includes('Garden')};
 click('rec-plan:pl-1:2026-09-29');
 const roLevel = {text: dialog(), actions: qa('[role="dialog"] [data-action]').map((x) => x.dataset.action).filter((a) => a.startsWith('rec-plan'))};
 console.log(JSON.stringify({home, payButton, upcoming, ro, roLevel}));
@@ -1719,7 +1719,7 @@ click('add'); click('entry:Expense'); click('entry-type-more'); click('entry-typ
 type('entry-payee', 'Top up savings'); type('entry-amount', '200'); type('entry-date', '2026-09-28'); click('entry-save'); click('rec-done');
 const before = run("JSON.stringify({up: D.upcoming.filter((u) => u.n === 'Top up savings').length, everyday: D.accounts[0].v})");
 run("S.screen = 'planning'; render()");
-click('rec-plan-pay:pl-1:2026-09-28'); click('entry-save');
+click('rec-plan:pl-1:2026-09-28'); click('rec-plan-pay:pl-1:2026-09-28'); click('entry-save');
 const saved = dialog();
 click('rec-done');
 const after = run("JSON.stringify({up: D.upcoming.filter((u) => u.n === 'Top up savings').length, everyday: D.accounts[0].v, group: Object.values(REC.groups).map((g) => [g.planId, g.planDate, g.date])})");
@@ -1737,7 +1737,7 @@ console.log(JSON.stringify({before, after, saved}));
 click('add'); click('entry:Expense'); click('entry-type-more'); click('entry-type:Planned payment');
 type('entry-payee', 'Dentist'); type('entry-amount', '80'); type('entry-date', '2026-09-30'); click('entry-save'); click('rec-done');
 run("S.screen = 'planning'; render()");
-click('rec-plan-pay:pl-1:2026-09-30'); type('entry-amount', '30'); click('entry-save'); click('rec-done');
+click('rec-plan:pl-1:2026-09-30'); click('rec-plan-pay:pl-1:2026-09-30'); type('entry-amount', '30'); click('entry-save'); click('rec-done');
 console.log(JSON.stringify({row: q('[data-action="rec-plan:pl-1:2026-09-30"]').textContent}));
 """)
         self.assertIn('Remaining', data['row'])
@@ -2759,7 +2759,7 @@ console.log(JSON.stringify({rows, all, title: q('[role="dialog"] h2').textConten
         data = browser("""
 click('add');
 const rows = qa('[data-action^="rec-recent:"]').map((x) => x.textContent);
-const foot = dialog().includes("Opens an unsaved draft with today's date. Nothing is saved or repeated.");
+const foot = dialog().includes("Opens an unsaved draft");
 click('rec-recent:1');
 const form = {title: q('[role="dialog"] h2').textContent, payee: page.document.getElementById('entry-payee').value, amount: page.document.getElementById('entry-amount').value, date: page.document.getElementById('entry-date').value, method: run('UI.entry.method'), back: !!q('[data-action="sheet-back"]')};
 console.log(JSON.stringify({rows, foot, form, ledger: run('REC.ledger.length')}));
@@ -2767,7 +2767,7 @@ console.log(JSON.stringify({rows, foot, form, ledger: run('REC.ledger.length')})
         self.assertEqual(len(data['rows']), 3)
         self.assertIn('Coffee', data['rows'][0]); self.assertIn('Eating out · Cash', data['rows'][0]); self.assertIn('−€3.60', data['rows'][0])
         self.assertIn('Supermarket', data['rows'][1])
-        self.assertTrue(data['foot'])
+        self.assertFalse(data['foot'], 'no reviewer-style footer under Repeat recent (taste audit 2026-10-12, MI-3)')
         self.assertEqual((data['form']['payee'], data['form']['amount'], data['form']['date'], data['form']['method']), ('Supermarket', '38.20', '2026-09-24', 'recent'))
         self.assertTrue(data['form']['back'])
         self.assertEqual(data['ledger'], 0)
@@ -8402,18 +8402,23 @@ console.log(JSON.stringify({ph: f.getAttribute('placeholder'), inline: !!q('.rec
         self.assertTrue(data['exclude'])
         self.assertFalse(data['fixOutside'])
 
-    def test_the_plan_row_pay_control_is_a_labelled_button_not_a_check_mark(self):
+    def test_the_plan_row_pay_control_is_in_the_row_menu_not_an_inline_button(self):
         data = browser("""
 click('add'); click('entry:Expense'); click('entry-type-more'); click('entry-type:Planned payment');
 type('entry-payee', 'Gym fee'); type('entry-amount', '35'); type('entry-date', '2026-09-30'); click('entry-cat:health'); click('entry-save'); click('rec-done');
 run("S.screen = 'planning'; render()");
-const pay = qa('.rec-pay').map((x) => ({t: x.textContent.trim(), a: x.getAttribute('aria-label')}));
-console.log(JSON.stringify({pay}));
+const inline = qa('#scroll .rec-pay').length;
+const pay = qa('[data-action^="occ-row:"]').map((x) => ({a: x.getAttribute('aria-label'), action: x.dataset.action}));
+const gym = pay.find((x) => x.a.includes('Gym fee')); if (gym) click(gym.action);
+const menu = qa('.menu [role="menuitem"]').map((x) => x.textContent);
+console.log(JSON.stringify({inline, pay, menu}));
 """)
-        self.assertTrue(data['pay'])
-        mine = [x for x in data['pay'] if 'Gym fee' in x['a']]  # the seeded plans of the occurrences lane carry the same capsule
+        # taste audit 2026-10-12 (MA-3): Record payment moved from an inline capsule to the row menu and the leading swipe
+        self.assertEqual(data['inline'], 0)
+        mine = [x for x in data['pay'] if 'Gym fee' in x['a']]
         self.assertEqual(len(mine), 1)
-        self.assertEqual(mine[0]['t'], 'Record')
+        self.assertEqual(mine[0]['a'], 'Actions: Gym fee')
+        self.assertEqual(data['menu'][0], 'Record early')
 
     def test_amount_fields_show_their_format_and_the_rate_label_names_both_currencies(self):
         data = browser("""

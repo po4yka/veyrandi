@@ -35,7 +35,7 @@ class UpcomingMockupAuditP2Tests(unittest.TestCase):
             app.run("S.view='recorded'; S.day=9; render();");
             app.document.querySelector('.addbar button').click();
             let sheet = app.document.querySelector('.sheet');
-            assert.equal(sheet.getAttribute('aria-label'), 'Add record');
+            assert.equal(sheet.getAttribute('aria-label'), 'Add a record');
             assert.ok(sheet.textContent.includes('Wed 9 Sep'));
             assert.ok(sheet.textContent.includes('Personal'));
             assert.ok(!sheet.textContent.includes('Repeats'));
@@ -70,7 +70,7 @@ class UpcomingMockupAuditP2Tests(unittest.TestCase):
         self.run_script("""
             app.run("S.view='recorded'; S.day=9; render();");
             app.document.querySelector('.addbar button').click();
-            assert.equal(app.document.querySelector('.sheet').getAttribute('aria-label'), 'Add record');
+            assert.equal(app.document.querySelector('.sheet').getAttribute('aria-label'), 'Add a record');
             const count = app.run('RECORDED.length');
             const field = app.document.querySelector('input[aria-label="Record name"]');
             field.value='Draft lunch'; field.dispatchEvent({type:'input'});

@@ -554,7 +554,7 @@ const STR = {
   'No records': 'Нет операций',
   'Amounts are hidden': 'Суммы скрыты',
   'Cash flow': 'Движение денег',
-  'Add transaction': 'Добавить операцию',
+  'Add a record': 'Добавить операцию',
   'Add rate': 'Добавить курс',
   'Retry': 'Повторить',
   'Conversion basis': 'Основа пересчёта',
@@ -576,7 +576,7 @@ const MSG = {
   expenseOnly: ['You recorded no income and spent {expense}.', 'Доходов не учтено; вы потратили {expense}.'],
   tie: ['{a} and {b} share the largest amount, {amount} each.', '{a} и {b} делят наибольшую сумму: по {amount}.'],
   estimate: ['You earned {income} and spent an estimated {expense}.', 'Вы получили {income} и потратили примерно {expense}.'],
-  empty: ['No records for {period}. Add a transaction or import a statement.', 'За {period} операций нет. Добавьте операцию или импортируйте выписку.'],
+  empty: ['No records for {period}. Add a record or import a statement.', 'За {period} операций нет. Добавьте операцию или импортируйте выписку.'],
   future: ['{month} has no records yet. Planned payments are on Planning.', '{month}: операций пока нет. Плановые платежи находятся в разделе «Планирование».'],
   incomplete: ['You earned {income}. The expense is incomplete: no current rate for {count}.', 'Вы получили {income}. Расход неполный: нет текущего курса для {count}.'],
   error: ['Records for {period} could not be loaded. Your saved records are unchanged.', 'За {period} не удалось загрузить операции. Сохранённые операции не изменились.'],
@@ -616,7 +616,7 @@ function card(c, o = {}) {
   } else if (state === 'empty') {
     figure = heroState('No records', lang);
     sentence = msg('empty', lang, { period: `<span class="n">${period}</span>` });
-    action = `<button type="button" class="act">${sf('plus')}${T('Add transaction', lang)}</button>`;
+    action = `<button type="button" class="act">${sf('plus')}${T('Add a record', lang)}</button>`;
   } else if (state === 'future') {
     figure = heroState('No records', lang);
     sentence = msg('future', lang, { month: `<span class="n">${T('October', lang)}</span>` });
@@ -1189,7 +1189,7 @@ function renderNotes() {
       <tr><td>Expense only</td><td>You recorded no income and spent <b>E</b>. The largest share went to …</td></tr>
       <tr><td>Tie</td><td>… <b>Housing</b> and <b>Groceries</b> share the largest amount, <b>A</b> each.</td></tr>
       <tr><td>Estimate</td><td>You earned <b>I</b> and spent an estimated <b>E</b>. The largest …</td></tr>
-      <tr><td>Empty</td><td>No records for <b>P</b>. Add a transaction or import a statement.</td></tr>
+      <tr><td>Empty</td><td>No records for <b>P</b>. Add a record or import a statement.</td></tr>
       <tr><td>Future</td><td><b>October</b> has no records yet. Planned payments are on Planning.</td></tr>
       <tr><td>Incomplete</td><td>You earned <b>I</b>. The expense is incomplete: no current rate for <b>1 record in GEL</b>.</td></tr>
       <tr><td>Error</td><td>Records for <b>P</b> could not be loaded. Your saved records are unchanged.</td></tr>
@@ -1236,7 +1236,7 @@ function renderNotes() {
       <tr><td>States</td><td>One enum: ok, empty, future, incomplete, estimate, error, loading, hidden</td><td>Swift Testing at the summary boundary: each state produces its sentence; hidden shows no chip and no sign</td></tr>
       <tr><td>Decision state (2026-10-12)</td><td>Sticker chips by default with Flat available, on the Paper lead; one chip of a category, an account, or a trip in a sentence; Ink surfaces remain a proposal that the decision did not accept (DESIGN.md §9, owner decision 2026-10-08). Not accepted boards are rejected forms, not native cases.</td><td>Regression <code>CurrentDecisionStateTests</code> in <code>tools/tests/test_mockup_design_audit_p2_catalogs.py</code>: the notes state the decision; Ink, several chips, and new kinds carry Not accepted in every chip style</td></tr>
       <tr><td>Review keys (2026-10-12)</td><td>Review layer only: the address uses the root keys <code>chips</code> (all eight chip styles) and <code>lead=paper|ink</code>, with <code>mode=light|dark</code>. The old <code>sticker</code> and <code>mode=ink</code> keys have no alias.</td><td>Regression <code>ReviewKeyTests</code> in <code>tools/tests/test_mockup_design_audit_p2_catalogs.py</code>; the index A/B tile opens <code>chips=sticker</code> and <code>chips=tile</code></td></tr>
-      <tr><td>Card</td><td>A tappable region (hero, caption, sentence) with a context menu and custom accessibility actions; the period control and the resolving action are sibling controls</td><td>UI test: the region opens the detail; Retry, Add rate, and Add transaction are reachable as their own VoiceOver stops; each chip route and Conversion basis appear as custom actions</td></tr>
+      <tr><td>Card</td><td>A tappable region (hero, caption, sentence) with a context menu and custom accessibility actions; the period control and the resolving action are sibling controls</td><td>UI test: the region opens the detail; Retry, Add rate, and Add a record are reachable as their own VoiceOver stops; each chip route and Conversion basis appear as custom actions</td></tr>
     </table>
     <p>Unrun: native rendering, VoiceOver output, Dynamic Type on device, and the digit roll. Browser layout of this page is checked in the evidence of the change that adds it.</p>
     <div class="credits">Geist © Vercel, OFL 1.1. Lucide, ISC. SF Symbols are Apple artwork for a mock-up of an app for Apple platforms and are not covered by the repository license.</div>`;

@@ -312,7 +312,7 @@ class RecordPlannedPaymentTests(unittest.TestCase):
             with self.subTest(lang=lang):
                 data = browser("""
 run("S.screen = 'planning'; render()");
-const btn = q('[data-action^="rec-plan-pay:"]'); btn.click();
+q('[data-action^="occ-row:"]').click(); const btn = q('.menu [data-action^="rec-plan-pay:"]'); btn.click(); /* Record payment is in the row menu since the taste audit (MA-3) */
 console.log(JSON.stringify({ctx: qa('[role="dialog"] .rec-plan-ctx').map((x) => x.textContent), plan: run('UI.entry && UI.entry.planId')}));
 """, lang=lang)
                 self.assertTrue(data['plan'], data)
