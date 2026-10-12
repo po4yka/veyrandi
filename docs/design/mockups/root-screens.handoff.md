@@ -2020,3 +2020,10 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   and word (the run row said "Stop"; RU "Отмена"). Kept on purpose: the "Fixture
   response" and "Shortened list in this preview" labels, because simulated content
   must stay visibly simulated (docs/design/AGENTS.md Fixtures).
+- R13 iPad: Capital takes at most two columns (its two page blocks), so the third
+  column of the 13-inch landscape profile is no longer empty. On a regular-width
+  iPad the net worth chart is at most 720 pt wide and 200 pt high (230 at xxL), so
+  it no longer reads flat at about 7:1. A context cover is at most 560 pt wide, so
+  its artwork stays inside the card. Lead lists (the Analytics category values) are
+  at most 720 pt wide, so the amount stays near its name. Sidebar rows are 44 pt
+  (visual-system.md), not 48.

@@ -398,5 +398,26 @@ console.log(JSON.stringify(qa('.aiprog [data-action="ait-stop"]').map((b) => b.t
         self.assertEqual(data, ['Cancel'])
 
 
+
+class IpadLayoutTests(unittest.TestCase):
+    """R13: no empty column, a readable chart aspect, cover art inside a bounded cover, bounded rows, 44 pt sidebar rows."""
+
+    MEASURE = """const app = document.querySelector('.app'), r = (e) => e ? e.getBoundingClientRect() : null;
+const svg = document.querySelector('.lead svg.line'), cover = document.querySelector('.cvcard'), rows = document.querySelector('.lead .category-values');
+return {cols: app.getAttribute('data-cols'), link: document.querySelector('.ipd-link') ? Math.round(r(document.querySelector('.ipd-link')).height) : null,
+  chart: svg ? {w: Math.round(r(svg).width), h: Math.round(r(svg).height)} : null, cover: cover ? Math.round(r(cover).width) : null, rows: rows ? Math.round(r(rows).width) : null,
+  blocks: document.querySelectorAll('#scroll > .page > *').length};"""
+
+    def test_ipad_profiles(self):
+        capital, overview, analytics = chrome_cases([(f'profile={pr}&screen={sc}&mode=light&pal=harbor', '', self.MEASURE)
+                                                    for pr, sc in (('ipad13l', 'capital'), ('ipad13l', 'overview'), ('ipad11p', 'analytics'))])
+        self.assertLessEqual(int(capital['cols']), capital['blocks'], capital)  # no empty column
+        self.assertEqual(capital['link'], 44, capital)
+        self.assertLessEqual(capital['chart']['w'], 720, capital)
+        self.assertLessEqual(capital['chart']['w'] / capital['chart']['h'], 4, capital)
+        self.assertLessEqual(overview['cover'], 560, overview)
+        self.assertLessEqual(analytics['rows'], 720, analytics)
+
+
 if __name__ == '__main__':
     unittest.main()

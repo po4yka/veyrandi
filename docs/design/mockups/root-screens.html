@@ -1900,7 +1900,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .ipd-spname small{font:400 13px var(--font-content);color:var(--label2);overflow-wrap:anywhere}
 .ipd-space .sf{font-size:12px;color:var(--label2);flex:none}
 .ipd-nav{display:flex;flex-direction:column;gap:2px;flex:1;min-height:0;overflow:auto}
-.ipd-link{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;border:0;border-radius:14px;background:none;padding:8px 12px;color:var(--label);font:500 17px var(--font-content);text-align:left;cursor:pointer;box-sizing:border-box}
+.ipd-link{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;border:0;border-radius:14px;background:none;padding:8px 12px;color:var(--label);font:500 17px var(--font-content);text-align:left;cursor:pointer;box-sizing:border-box}
 .ipd-ic{display:flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;font-style:normal;font-size:20px;color:var(--label2)}
 .ipd-link span{min-width:0;overflow-wrap:anywhere}
 .ipd-link[aria-current=page]{background:var(--fill2);color:var(--tint)}
@@ -1926,6 +1926,8 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 /* dashboard columns: the lead stays full width, the blocks flow in columns and stay whole */
 .app.ipd:not([data-cols="1"]) .page{column-count:var(--ipd-cols);column-gap:24px}
 .app.ipd:not([data-cols="1"]) .page>*{break-inside:avoid}
+.app.ipd .cvcard,.app.ipd .lead>.cvcover{max-width:560px} /* a context cover keeps its artwork inside a bounded card */
+.app.ipd .lead .category-values,.app.ipd .lead>.rows{max-width:720px} /* a lead list keeps the amount near its name */
 .app.ipd:not(.xl) .tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))} /* size tiles by their dashboard column, not the whole iPad */
 .app.ipd:not([data-cols="1"]) .page>.notice,.app.ipd:not([data-cols="1"]) .page>.banner,.app.ipd:not([data-cols="1"]) .page>.private-note,.app.ipd:not([data-cols="1"]) .page>.center{column-span:all}
 /* a pushed record page is capped at 720 pt, the Ask AI page at 640 pt, both centred */
@@ -4012,7 +4014,7 @@ function compactMoney(v) {
 }
 /* Net worth history in the Swift Charts idiom: hairline gridlines with trailing compact value labels, a neutral line for the earlier periods meeting a tinted segment for the current period (DESIGN.md §5 trend rule), haloed marks, a date-proportional x axis. An incomplete current snapshot draws no mark and no segment. Hidden mode keeps fixed tracks and dates only. */
 function netWorthChart(o = {}) {
-  const xl = S.size === 'xxL', W = ipdChartW(400) /* LANE:ipad */, H = xl ? 170 : 140, top = 14, base = H - 24, fs = xl ? 15 : 12, gutter = xl ? 60 : 46;
+  const xl = S.size === 'xxL', big = typeof ipdRegular === 'function' && ipdRegular(), W = big ? Math.min(ipdChartW(400), 720) : ipdChartW(400) /* LANE:ipad: a readable aspect on iPad, at most 720 pt wide */, H = big ? (xl ? 230 : 200) : xl ? 170 : 140, top = 14, base = H - 24, fs = xl ? 15 : 12, gutter = xl ? 60 : 46;
   const px0 = 6, px1 = W - gutter, est = (t) => t.length * fs * 0.58;
   const series = o.hidden ? { points: capitalSnapshots(), ticks: [0, 0.5, 1] } : capitalSeries();
   const pts = series.points, n = pts.length;
@@ -4028,7 +4030,7 @@ function netWorthChart(o = {}) {
     const y = Y(v).toFixed(1), zero = !o.hidden && v === 0;
     return `<line x1="${px0}" y1="${y}" x2="${px1}" y2="${y}" stroke="var(--lead-${zero ? 'ink3' : 'track'})" stroke-width="1"/>${o.hidden ? '' : `<text x="${W}" y="${(Number(y) + fs * 0.36).toFixed(1)}" text-anchor="end" class="lbl">${esc(compactMoney(v))}</text>`}`;
   }).join('');
-  if (o.hidden) return `<svg class="line quiet" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(tr("Amounts are hidden; neutral chart tracks only"))}">${grid}${axis}</svg>`;
+  if (o.hidden) return `<svg class="line quiet" viewBox="0 0 ${W} ${H}" style="height:${H}px;max-width:${W}px" role="img" aria-label="${esc(tr("Amounts are hidden; neutral chart tracks only"))}">${grid}${axis}</svg>`;
   const valid = pts.filter((x) => x.value !== null), monthEnds = valid.filter((x) => !x.current);
   const P = (x) => `${X(x.date).toFixed(1)} ${Y(x.value).toFixed(1)}`;
   const earlier = monthEnds.length > 1 ? `<path data-series="net-worth" d="M${monthEnds.map(P).join(' L')}" fill="none" stroke="var(--lead-ink2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : '';
@@ -4066,7 +4068,7 @@ function netWorthChart(o = {}) {
   }).join('');
   const last = valid[valid.length - 1];
   const aria = msg('capitalChartLabel', { first: fixtureDate(series.first.label + ' 2026'), last: fixtureDate(last.label + ' 2026'), from: fmt(series.first.value), to: fmt(last.value), change: fmt(r2(last.value - series.first.value), 'EUR', { sign: true }) });
-  return `<svg class="line" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(aria)}">${grid}${band}${rule}${assetsLine}${assetsLabel}${bandLabel}${earlier}${current}${deltaLabels}${marks}${axis}</svg>`;
+  return `<svg class="line" viewBox="0 0 ${W} ${H}" style="height:${H}px;max-width:${W}px" role="group" aria-label="${esc(aria)}">${grid}${band}${rule}${assetsLine}${assetsLabel}${bandLabel}${earlier}${current}${deltaLabels}${marks}${axis}</svg>`;
 }
 function capitalSnapshotList() {
   showSheet(() => 'Snapshots', () => `<p>${tr("All covered snapshots · EUR.")}</p><div class="rows">${capitalSnapshots().map((x) => row({
@@ -19267,9 +19269,10 @@ const ipdContentW = () => ipdProfile().width - (ipdSbInline() ? IPD_SIDEBAR_W : 
 const ipdListW = () => Math.min(IPD_LIST_MAX, Math.max(IPD_LIST_MIN, Math.round(ipdContentW() * 0.36)));
 const ipdDetailW = () => (ipdTwoPane() ? ipdContentW() - ipdListW() : 0);
 const ipdCap = () => (!ipdRegular() || ipdTwoPane() ? 0 : UI.page === 'ai' ? 640 : UI.page && UI.page.startsWith('record:') ? 720 : 0);
+const IPD_MAX_COLS = { capital: 2 }; /* Capital has two page blocks (Assets, Liabilities): a third column stayed empty */
 function ipdCols() {
   if (!ipdRegular() || ipdTwoPane() || ipdCap() || !['overview', 'planning', 'capital', 'analytics'].includes(S.screen)) return 1;
-  const n = Math.max(1, Math.min(3, Math.floor((ipdContentW() - 40) / IPD_COL_MIN)));
+  const n = Math.min(IPD_MAX_COLS[S.screen] || 3, Math.max(1, Math.min(3, Math.floor((ipdContentW() - 40) / IPD_COL_MIN)))); /* a screen never gets more columns than its page blocks */
   return S.size === 'xxL' ? Math.max(1, n - 1) : n;
 }
 /* The width of a chart: the lead width, or the width of one column when the chart sits in a block. The same value as before on an iPhone. */

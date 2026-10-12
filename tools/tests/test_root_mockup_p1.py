@@ -7464,7 +7464,8 @@ console.log(JSON.stringify(out));
         want = {'ipad11p': '2', 'ipad11l': '2', 'ipad13p': '3', 'ipad13l': '3'}
         for p, n in want.items():
             for s in ('overview', 'planning', 'capital', 'analytics'):
-                self.assertEqual(data[f'{p}/{s}'], [n, int(n)], f'{p}/{s}')
+                m = str(min(int(n), 2)) if s == 'capital' else n  # P2 R13: Capital has two page blocks, so it takes at most two columns
+                self.assertEqual(data[f'{p}/{s}'], [m, int(m)], f'{p}/{s}')
         self.assertEqual({p: data[f'{p}/xxL'] for p in want}, {'ipad11p': '1', 'ipad11l': '1', 'ipad13p': '2', 'ipad13l': '2'})
         self.assertEqual(data['small'], '1')
 
@@ -7520,7 +7521,7 @@ console.log(JSON.stringify(out));
         for p in ('large', 'compact', 'ipadsplit'):
             self.assertEqual(data[p][:2], [400, 400], p)
         for p, width in (('ipad11p', 794), ('ipad11l', 850), ('ipad13l', 1016)):
-            self.assertEqual(data[p], [width, width, width], p)
+            self.assertEqual(data[p], [min(width, 720), width, width], p)  # P2 R13: the net worth chart keeps a readable aspect, at most 720 pt; the pace chart takes the lead width
 
     def test_the_column_flow_uses_css_columns_with_a_spanning_lead_and_unbroken_blocks(self):
         css = lane_block(MOCKUP.read_text(), 'ipad', 'CSS')
