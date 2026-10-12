@@ -89,5 +89,88 @@ return {bg: getComputedStyle(c).backgroundColor, art: getComputedStyle(c.querySe
             self.assertEqual(cover, {'bg': 'rgb(8, 127, 140)', 'art': 'rgb(120, 222, 199)', 'ink': 'rgb(255, 255, 255)'})
 
 
+
+AI_PREVIEW = """
+panel('aistate:recategorize'); click('an-ai-open');
+const sheet = () => q('[role="dialog"]');
+const state = () => ({
+  stack: sheet()?.getAttribute('data-stack') || null,
+  nav: [...sheet().querySelectorAll('.nav [data-action]')].map((x) => x.dataset.action),
+  dock: [...sheet().querySelectorAll('.an-pv-dock [data-action]')].map((x) => [x.dataset.action, x.textContent.trim()]),
+  locked: [...sheet().querySelectorAll('.an-pv-x')].map((x) => x.disabled),
+  status: [...sheet().querySelectorAll('.an-pv-res')].map((x) => x.textContent.trim()),
+  backdrop: q('.preview-backdrop')?.dataset.action || null,
+});
+"""
+
+
+class AiChangePreviewTests(unittest.TestCase):
+    """DESIGN.md §7: a large sheet; pinned footer with Cancel and "Apply N changes"; locked results per row; Done closes."""
+
+    def test_preview_is_a_large_sheet_with_a_pinned_footer_and_no_nav_actions(self):
+        data = browser(AI_PREVIEW + "console.log(JSON.stringify(state()));")
+        self.assertEqual(data['stack'], 'settings')  # the large detent of this artifact
+        self.assertEqual(data['nav'], [])
+        self.assertEqual(data['dock'], [['an-ai-cancel', 'Cancel'], ['an-ai-apply', 'Apply 1 change']])
+        self.assertEqual(data['locked'], [False])
+        self.assertEqual(data['backdrop'], 'an-ai-cancel')
+
+    def test_apply_locks_the_controls_shows_saved_and_done_closes_to_the_banner(self):
+        data = browser(AI_PREVIEW + """
+click('an-ai-apply');
+const result = state(), text = sheet().textContent, category = run("recordView('market').category");
+click('an-ai-done');
+console.log(JSON.stringify({result, text, category, sheet: run('UI.sheet'), banner: q('.an-ai-banner')?.textContent || '', focus: focused()}));
+""")
+        self.assertEqual(data['result']['stack'], 'settings')
+        self.assertEqual(data['result']['dock'], [['an-ai-done', 'Done']])
+        self.assertEqual(data['result']['locked'], [True])
+        self.assertEqual(data['result']['status'], ['Saved'])
+        self.assertEqual(data['result']['backdrop'], 'an-ai-done')
+        self.assertEqual(data['category'], 'travel')
+        self.assertIn('Groceries', data['text'])  # the before value stays visible after the save
+        self.assertIsNone(data['sheet'])
+        self.assertIn('1 change applied', data['banner'])
+
+    def test_failed_storage_shows_not_saved_with_the_reason_and_keeps_the_record(self):
+        data = browser(AI_PREVIEW + """
+run('REC.panel.fail = true'); click('an-ai-apply');
+console.log(JSON.stringify({result: state(), category: run("recordView('market').category")}));
+""")
+        self.assertEqual(data['category'], 'groceries')
+        self.assertEqual(len(data['result']['status']), 1)
+        self.assertTrue(data['result']['status'][0].startswith('Not saved'), data['result']['status'])
+        self.assertIn('keeps its category', data['result']['status'][0])
+        self.assertEqual(data['result']['dock'], [['an-ai-done', 'Done']])
+
+    def test_excluded_change_stays_visible_as_excluded_after_apply(self):
+        data = browser("""
+run("AN.ai = { changes: [{ id: 'market', source: 'groceries', target: 'travel', included: true }, { id: 'supermarket', source: 'groceries', target: 'eating', included: true }], result: null }; S.screen = 'analytics'; UI.page = 'ai'; UI.aiState = 'preview'; render(); anAiSheet()");
+const sheet = () => q('[role="dialog"]');
+const dock = () => [...sheet().querySelectorAll('.an-pv-dock [data-action]')].map((x) => x.textContent.trim());
+const before = dock();
+click('an-ai-toggle:supermarket'); const toggled = dock();
+click('an-ai-apply');
+console.log(JSON.stringify({before, toggled, status: [...sheet().querySelectorAll('.an-pv-res')].map((x) => x.textContent.trim()),
+  categories: run("['market', 'supermarket'].map((id) => recordView(id).category)")}));
+""")
+        self.assertEqual(data['before'][1], 'Apply 2 changes')
+        self.assertEqual(data['toggled'][1], 'Apply 1 change')
+        self.assertEqual(data['status'], ['Saved', 'Excluded by you'])
+        self.assertEqual(data['categories'], ['travel', 'groceries'])
+
+    def test_apply_with_every_change_excluded_cancels_without_changes(self):
+        data = browser(AI_PREVIEW + """
+click('an-ai-toggle:market'); const label = state().dock[1][1]; click('an-ai-apply');
+console.log(JSON.stringify({label, sheet: run('UI.sheet'), st: run('UI.aiState'), category: run("recordView('market').category")}));
+""")
+        self.assertEqual(data, {'label': 'Apply 0 changes', 'sheet': None, 'st': 'canceled', 'category': 'groceries'})
+
+    def test_russian_footer_and_result(self):
+        data = browser(AI_PREVIEW + "click('an-ai-apply'); console.log(JSON.stringify(state()));", lang='ru')
+        self.assertEqual(data['dock'], [['an-ai-done', 'Готово']])
+        self.assertEqual(data['status'], ['Сохранено'])
+
+
 if __name__ == '__main__':
     unittest.main()

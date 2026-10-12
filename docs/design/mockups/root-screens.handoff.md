@@ -129,7 +129,7 @@ change to the dispatcher. A record opened from a pushed page returns to that pag
 | Account page | NavigationLink destination from the account row; the entity chip as the title mark, the hero in the native currency, the caption with the converted total; a List of the account's records | The GEL account keeps the lari in the hero and the euro estimate in the caption; Add rate appears only when the rate is missing; hidden mode masks the hero and the rows with one "Amounts are hidden" statement |
 | Category page | NavigationLink destination from the category rows of Overview and Analytics; the category chip as the title mark, Spent in the scope as the hero, the caption with the envelope remainder or the Over status unit, one sentence naming the largest record, the scope's records | The Analytics scope uses the selected week; the envelope remainder shows only for the month scope |
 | Insight detail page | NavigationStack push with a lead (title, fact hero as count, days, percent, or amount, caption with the basis, one sentence, one capsule) and a List of source rows | At most one chip in the sentence; hidden mode shows the hidden sentence and masks the count or percent hero |
-| AI change preview | A large sheet over the Ask AI page with a toolbar Cancel and "Apply N changes" pair and 44 pt include toggles per change; Apply writes the included changes and shows the applied banner with a route to the record | The Apply label counts the included changes; nothing is written before Apply; a conflict refreshes the preview and locks the toggle |
+| AI change preview | A large sheet over the Ask AI page with a pinned footer (Cancel and "Apply N changes") and 44 pt include toggles per change; Apply locks the toggles and shows each row's result (Saved, Not saved with the reason, or Not changed); Done closes the sheet to the applied banner with a route to the record (since 2026-10-12) | The Apply label counts the included changes; nothing is written before Apply; a conflict refreshes the preview and locks the toggle; an excluded change stays visible as excluded |
 | Report filter bar | A wrapping flow layout of the Filters button, the scope chips, and 44 pt remove buttons on the report sheet | VoiceOver order Filters, chip, Remove; the bar wraps instead of scrolling; removing the period widens the report to the covered ledger |
 
 ## Checked: source and template evidence
@@ -1854,3 +1854,31 @@ Evidence: `HarborCoverTests` in `tools/tests/test_mockup_design_audit_p1.py`
 (Chrome computed colors) and the updated index tests. See
 `openspec/changes/fix-mockup-design-audit-p1/evidence/f02.md`. Native color
 assets and Increase Contrast covers are unrun.
+
+## AI change preview as a large sheet with results (design audit P1, 2026-10-12)
+
+Source: DESIGN.md §7, owner decision 2026-10-04 (the change preview is a large
+sheet over Ask AI) and the design default (pinned footer with Cancel and
+"Apply N changes"; locked per-row results; Done).
+
+- The preview opens at the large detent (`data-stack="settings"`, the large sheet
+  of this artifact). The nav holds the title only. The pinned footer holds Cancel
+  (secondary) and the prominent "Apply N changes" side by side; the two wrap to
+  two rows when larger text does not fit. The backdrop runs Cancel.
+- Apply validates the package against the current records, then locks the
+  include controls and keeps the sheet open. Each row keeps its before value and
+  shows one result: Saved; "Not saved: the change could not be stored. The record
+  keeps its category." when the storage write fails (Records panel, Save fails);
+  or Not changed (Excluded by you, a conflict, or a missing record). A saved row
+  shows the recomputed category totals. The footer then holds Done only, and the
+  backdrop runs Done. Done closes the sheet and focuses the applied banner.
+- Apply with every change excluded still cancels: "Canceled. Nothing changed."
+- The sheet infrastructure gains two options: `large` (the large detent for any
+  sheet) and `nav.bare` with `nav.dismiss` (a title-only nav with a named
+  backdrop action).
+- Native: a `.sheet` at the `.large` detent with a `safeAreaInset(edge: .bottom)`
+  footer; the result state disables the toggles and replaces the footer with Done.
+
+Evidence: `AiChangePreviewTests` in `tools/tests/test_mockup_design_audit_p1.py`
+and `openspec/changes/fix-mockup-design-audit-p1/evidence/f03.md`. VoiceOver
+announcement of the results, native detents, and interactive dismissal are unrun.

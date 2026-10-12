@@ -974,6 +974,9 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .preview-sheet .an-pv-x:disabled{opacity:1;color:var(--label3);cursor:default}
 .an-pv-note{display:flex;gap:6px;align-items:flex-start;margin:12px 0 0;font:400 13px/1.3 var(--font-content);color:var(--label)}
 .an-pv-note .sf{flex:none;font-size:1em;margin-top:.15em;color:var(--label2)}
+/* the pinned footer of the change preview: Cancel and the prominent Apply side by side; they wrap to two rows when the larger text does not fit */
+.preview-sheet .st-dock.an-pv-dock{flex-direction:row;flex-wrap:wrap}.preview-sheet .st-dock.an-pv-dock .go{flex:1 1 140px;min-width:0;padding:0 16px}
+.preview-sheet .st-dock.an-pv-dock .go.sec{background:var(--fill2);color:var(--tint)}
 .ai-page .banner{margin-top:16px}
 .ai-page .banner .rows{margin-top:6px}
 /* report filter bar (g-filters): one control row that wraps; the Filters capsule is 32 pt in a 44 pt line with the count badge in the tint; each scope chip has a 44 pt remove control */
@@ -5596,9 +5599,10 @@ const actionButton = (label, action, extra = '') => `<button type="button" data-
 function sheetMarkup() {
   if (!UI.sheet) return '';
   const sheet = UI.sheet, t = sheetValue(sheet.title), title = sheet.raw ? t : tr(t), nav = sheet.nav || {};
-  const left = nav.left ? `<button type="button" class="tb glass txt" data-action="${esc(nav.left.action)}">${esc(tr(nav.left.label))}</button>` : sheet.parent ? `<button type="button" class="tb glass" data-action="sheet-back">${sf('chevron.backward')}<span class="vh">${esc(tr('Back'))}</span></button>` : '<span class="tb ph" aria-hidden="true"></span>';
-  const right = nav.right ? `<button type="button" class="tb glass txt${nav.right.primary ? ' primary' : ''}" data-action="${esc(nav.right.action)}">${esc(tr(nav.right.label))}</button>` : UI.entryDismissal ? '<span class="tb ph" aria-hidden="true"></span>' : `<button type="button" class="tb glass" data-action="close">${sf('xmark')}<span class="vh">${esc(tr('Close'))}</span></button>`;
-  return `<div class="preview-backdrop${ipdSheetClass(sheet) /* LANE:ipad */}" data-action="${nav.left ? esc(nav.left.action) : 'close'}"><section class="preview-sheet"${stFixed(sheet) || recLarge(sheet) ? ' data-stack="settings"' : ''} role="dialog" aria-modal="true" aria-labelledby="preview-title" tabindex="-1"><div class="grab" aria-hidden="true"></div><div class="nav">${left}<h2 id="preview-title">${esc(title)}</h2>${right}</div><div class="body">${sheetValue(sheet.body)}</div></section></div>${sheet.ask ? sheet.ask() : ''}`;
+  const ph = '<span class="tb ph" aria-hidden="true"></span>'; /* nav.bare: the actions sit in a pinned footer of the body, so the nav holds the title only */
+  const left = nav.bare ? ph : nav.left ? `<button type="button" class="tb glass txt" data-action="${esc(nav.left.action)}">${esc(tr(nav.left.label))}</button>` : sheet.parent ? `<button type="button" class="tb glass" data-action="sheet-back">${sf('chevron.backward')}<span class="vh">${esc(tr('Back'))}</span></button>` : '<span class="tb ph" aria-hidden="true"></span>';
+  const right = nav.bare ? ph : nav.right ? `<button type="button" class="tb glass txt${nav.right.primary ? ' primary' : ''}" data-action="${esc(nav.right.action)}">${esc(tr(nav.right.label))}</button>` : UI.entryDismissal ? '<span class="tb ph" aria-hidden="true"></span>' : `<button type="button" class="tb glass" data-action="close">${sf('xmark')}<span class="vh">${esc(tr('Close'))}</span></button>`;
+  return `<div class="preview-backdrop${ipdSheetClass(sheet) /* LANE:ipad */}" data-action="${nav.dismiss ? esc(nav.dismiss) : nav.left ? esc(nav.left.action) : 'close'}"><section class="preview-sheet"${stFixed(sheet) || recLarge(sheet) || sheet.large ? ' data-stack="settings"' : ''} role="dialog" aria-modal="true" aria-labelledby="preview-title" tabindex="-1"><div class="grab" aria-hidden="true"></div><div class="nav">${left}<h2 id="preview-title">${esc(title)}</h2>${right}</div><div class="body">${sheetValue(sheet.body)}</div></section></div>${sheet.ask ? sheet.ask() : ''}`;
 }
 /* showSheet(title, body, privacySafe, source, o): source is the control that opened a level above the open sheet (Back returns to it); o.key replaces the open level with the same key; o.raw keeps a typed name exactly as entered; o.nav gives text buttons (Cancel / Save). */
 function showSheet(title, body, privacySafe = false, source = null, o = {}) {
@@ -5606,7 +5610,7 @@ function showSheet(title, body, privacySafe = false, source = null, o = {}) {
   let parent = source && UI.sheet && (!hiddenAmounts || (privacySafe && UI.sheet.safe))
     ? { sheet: UI.sheet, scroll: open ? open.scrollTop : 0, action: source.dataset.action, pos: [...document.querySelectorAll('[role="dialog"] [data-action]')].indexOf(source) } : null; /* the scroller is .body; pos tells two controls with one action apart */
   if (same) parent = UI.sheet.parent || null;
-  UI.sheet = hiddenAmounts && !privacySafe ? { title: 'Details', body: () => `<p>${tr("Amounts are hidden. Show amounts with the eye button in the toolbar to inspect financial details.")}</p>` } : { title, body, parent, raw: !!o.raw, key: o.key, nav: o.nav, safe: privacySafe };
+  UI.sheet = hiddenAmounts && !privacySafe ? { title: 'Details', body: () => `<p>${tr("Amounts are hidden. Show amounts with the eye button in the toolbar to inspect financial details.")}</p>` } : { title, body, parent, raw: !!o.raw, key: o.key, nav: o.nav, safe: privacySafe, large: !!o.large };
   render(); document.querySelector('[role="dialog"]').focus();
   if (keep) document.querySelector('[role="dialog"] .body').scrollTop = keep; /* a level that redraws itself keeps its scroll */
 }
@@ -6714,6 +6718,7 @@ Object.assign(MESSAGES, {
   anPvMissing: ['{name} is no longer available. The preview was refreshed.', '{name} больше недоступна. Предпросмотр обновлён.'],
   anApplyLabel: ['Apply {count}', 'Применить {count}'],
   anApplied: ['{count} applied', 'Применено: {count}'],
+  anPvNotSaved: ['Not saved: the change could not be stored. The record keeps its category.', 'Не сохранено: изменение не удалось записать. Операция остаётся в своей категории.'],
   anPrepared: ['The request prepared {count}. Nothing is applied before Apply in the preview.', 'Запрос подготовил {count}. До нажатия «Применить» в предпросмотре ничего не меняется.'],
   anIncludeLabel: ['Include this change: {name}', 'Включить это изменение: {name}'],
   anRemoveLabel: ['Remove: {name}', 'Убрать: {name}'],
@@ -6887,7 +6892,8 @@ function anAiChanges() {
   });
 }
 function anAiPreviewBody() {
-  const changes = anAiChanges(), first = changes[0];
+  const res = AN.ai.result && !AN.ai.result.canceled ? AN.ai.result : null; /* after Apply: the locked rows with their real results (DESIGN.md §7) */
+  const changes = res ? res.rows : anAiChanges(), first = changes[0];
   const amount = changes.reduce((sum, c) => sum + (c.r ? Math.abs(c.r.amountMinor) : 0), 0) / 100;
   const sentence = hiddenAmounts
     ? msg('anPvHidden', { date: vs(esc(first.r ? anDate(first.r.date) : '')), source: vs(esc(categoryName(first.source))), chip: echip(first.target) + pn('.') })
@@ -6898,20 +6904,25 @@ function anAiPreviewBody() {
   const dot = '<span class="an-pv-dot" aria-hidden="true"> · </span>';
   const rows = changes.map((c) => {
     const delta = c.r ? Math.abs(c.r.amountMinor) / 100 : 0;
-    const result = c.state === 'ok' ? bar('Result', [money(categoryName(c.r.category), anCatTotal(c.r.category) - delta), money(categoryName(c.target), anCatTotal(c.target) + delta)].join(dot)) : '';
-    const ctl = `<button type="button" class="an-pv-x" data-action="an-ai-toggle:${esc(c.id)}" aria-pressed="${c.included ? 'true' : 'false'}" aria-label="${esc(msg('anIncludeLabel', { name: c.name }))}"${c.state === 'ok' ? '' : ' disabled'}>${sf(c.included ? 'checkmark.circle.fill' : 'circle')}</button>`;
-    const excluded = c.included ? '' : `<div class="an-pv-exs">${tr(c.state === 'ok' ? 'Excluded by you' : 'Not changed')}</div>`;
-    return `<div class="an-pv-chg${c.included ? '' : ' an-pv-excl'}"><div class="an-pv-body"><div class="an-pv-name">${esc(c.name)}</div>${bar('Before', val('Category', c.r ? categoryName(c.r.category) : tr('Unavailable')))}${bar('After', val('Category', categoryName(c.target)))}${result}${excluded}</div>${ctl}</div>`;
+    const result = res ? (c.outcome === 'saved' ? bar('Result', [money(categoryName(c.before), anCatTotal(c.before)), money(categoryName(c.target), anCatTotal(c.target))].join(dot)) : '') /* derived rows show the recomputed totals only */
+      : c.state === 'ok' ? bar('Result', [money(categoryName(c.r.category), anCatTotal(c.r.category) - delta), money(categoryName(c.target), anCatTotal(c.target) + delta)].join(dot)) : '';
+    const ctl = `<button type="button" class="an-pv-x" data-action="an-ai-toggle:${esc(c.id)}" aria-pressed="${c.included ? 'true' : 'false'}" aria-label="${esc(msg('anIncludeLabel', { name: c.name }))}"${!res && c.state === 'ok' ? '' : ' disabled'}>${sf(c.included ? 'checkmark.circle.fill' : 'circle')}</button>`;
+    const excluded = res ? `<div class="an-pv-exs an-pv-res" role="status">${esc(c.outcome === 'saved' ? tr('Saved') : c.outcome === 'failed' ? msg('anPvNotSaved') : tr(c.reason === 'excluded' ? 'Excluded by you' : 'Not changed'))}</div>`
+      : c.included ? '' : `<div class="an-pv-exs">${tr(c.state === 'ok' ? 'Excluded by you' : 'Not changed')}</div>`;
+    return `<div class="an-pv-chg${c.included ? '' : ' an-pv-excl'}"><div class="an-pv-body"><div class="an-pv-name">${esc(c.name)}</div>${bar('Before', val('Category', res ? (c.before ? categoryName(c.before) : tr('Unavailable')) : c.r ? categoryName(c.r.category) : tr('Unavailable')))}${bar('After', val('Category', categoryName(c.target)))}${result}${excluded}</div>${ctl}</div>`;
   }).join('');
-  const notes = changes.filter((c) => c.state !== 'ok' && c.state !== 'readonly').map((c) => `<p class="an-pv-note">${sf('exclamationmark.circle')}<span>${esc(c.state === 'missing' ? msg('anPvMissing', { name: c.name }) : msg('anPvConflict', { name: c.name, category: categoryName(c.target) }))}</span></p>`).join('')
+  const notes = res ? '' : changes.filter((c) => c.state !== 'ok' && c.state !== 'readonly').map((c) => `<p class="an-pv-note">${sf('exclamationmark.circle')}<span>${esc(c.state === 'missing' ? msg('anPvMissing', { name: c.name }) : msg('anPvConflict', { name: c.name, category: categoryName(c.target) }))}</span></p>`).join('')
     + (isReadOnly() ? `<p class="an-pv-note">${sf('exclamationmark.circle')}<span>${esc(msg('anPvReadOnly'))}</span></p>` : '');
-  return `<div class="an-pv"><p class="an-pv-scope">${esc(`${T('space')} · ${anRecords(changes.length)}`)}</p><p class="sent an-pv-sent">${sentence}</p><div class="an-pv-changes">${rows}</div>${notes}</div>`;
+  const n = changes.filter((c) => c.included).length;
+  const dock = res ? `<div class="st-dock an-pv-dock"><button type="button" class="go" data-action="an-ai-done">${esc(tr('Done'))}</button></div>`
+    : `<div class="st-dock an-pv-dock"><button type="button" class="go sec" data-action="an-ai-cancel">${esc(tr('Cancel'))}</button><button type="button" class="go" data-action="an-ai-apply">${esc(msg('anApplyLabel', { count: anChanges(n) }))}</button></div>`;
+  return `<div class="an-pv"><p class="an-pv-scope">${esc(`${T('space')} · ${anRecords(changes.length)}`)}</p><p class="sent an-pv-sent">${sentence}</p><div class="an-pv-changes">${rows}</div>${notes}</div>${dock}`;
 }
-/* the sheet nav holds the pinned pair: Cancel at the left, the prominent Apply with the count of the included changes at the right */
+/* a large sheet (DESIGN.md §7): the pinned footer holds Cancel and the prominent "Apply N changes"; after Apply it holds Done, and the backdrop runs the same action */
 function anAiSheet() {
   if (!AN.ai) return;
-  const n = anAiChanges().filter((c) => c.included).length;
-  showSheet(() => 'Change preview', anAiPreviewBody, true, null, { key: 'an-ai', nav: { left: { label: 'Cancel', action: 'an-ai-cancel' }, right: { label: msg('anApplyLabel', { count: anChanges(n) }), action: 'an-ai-apply', primary: true } } });
+  const done = AN.ai.result && !AN.ai.result.canceled;
+  showSheet(() => 'Change preview', anAiPreviewBody, true, null, { key: 'an-ai', large: true, nav: { bare: true, dismiss: done ? 'an-ai-done' : 'an-ai-cancel' } });
 }
 function anAiPrepare() { AN.ai = { changes: AN_AI_EXAMPLE.map((c) => ({ ...c, included: true })), result: null }; UI.aiState = 'preview'; render(); anAiSheet(); }
 /* ===== 4. Ask AI conversation page (signature move 4, DESIGN.md section 7): the scope capsule, the question, the answer card that leads with its evidence, and the composer ===== */
@@ -6959,11 +6970,17 @@ ACTION_HANDLERS['an-ai-apply'] = () => {
   if (!AN.ai) return;
   const included = anAiChanges().filter((c) => c.included);
   if (!included.length) { ACTION_HANDLERS['an-ai-cancel'](); return; }
-  included.forEach((c) => editRecord(c.id, { category: c.target }));
-  AN.ai.result = { applied: included.map((c) => c.id), canceled: false };
-  UI.aiState = 'applied'; UI.sheet = null; render();
-  document.querySelector('.an-ai-banner [data-action]')?.focus({ preventScroll: true });
+  /* the preview is validated against the current records when Apply runs (anAiChanges); each row keeps a snapshot of its before value and its real result */
+  const rows = anAiChanges().map((c) => {
+    const before = c.r ? c.r.category : null;
+    if (!c.included) return { ...c, before, outcome: 'unchanged', reason: c.state === 'ok' ? 'excluded' : c.state };
+    return { ...c, before, outcome: editRecord(c.id, { category: c.target }) ? 'saved' : 'failed', reason: 'storage' };
+  });
+  AN.ai.result = { applied: rows.filter((c) => c.outcome === 'saved').map((c) => c.id), rows, canceled: false };
+  UI.aiState = 'applied'; anAiSheet();
+  document.querySelector('[data-action="an-ai-done"]')?.focus({ preventScroll: true });
 };
+ACTION_HANDLERS['an-ai-done'] = () => { UI.sheet = null; render(); (document.querySelector('.an-ai-banner [data-action]') || document.querySelector('.an-ai-banner'))?.focus?.({ preventScroll: true }); };
 
 /* ===== 5. Month review story page (signature move 4, DESIGN.md section 7 Story pages): a neutral cover, then short paragraphs in the summary sentence style, each with one neutral proof visual, then the source rows. The fixture has no completed month, so the story covers September through the demo date and says that it is incomplete (the Partial data rule). ===== */
 function anStoryData() {
