@@ -1,6 +1,9 @@
 """Regressions for the calendar P2 findings (C1-C6) of the 2026-10-12 mockup design audit."""
+import html
+import json
 import pathlib
 import re
+import subprocess
 import unittest
 
 from test_mockup_design_audit_p1 import chrome_page
@@ -166,12 +169,128 @@ return out;"""
         motion = {k: v for k, v in root.items() if k.startswith('--mo-')}
         self.assertTrue(motion)
         self.assertEqual({k: mine.get(k) for k in motion}, motion)
-        css = '\n'.join(re.findall(r'<style[^>]*>(.*?)</style>', (MOCKUPS / NAME).read_text(), re.S))
+        css = '\n'.join(re.findall(r'<style[^>]*>(.*?)</style>', (MOCKUPS / NAME).read_text(), re.DOTALL))
         transitions = re.findall(r'transition(?:-duration)?\s*:\s*([^;}]+)', css)
         self.assertTrue(transitions)
         literal = [t for t in transitions if re.search(r'(?<![\w-])\.?\d+(?:\.\d+)?m?s\b', re.sub(r'var\([^)]*\)', '', t)) and t.strip() not in ('0s!important', 'none')]
         self.assertEqual(literal, [])
         self.assertIn('@media (prefers-reduced-motion:reduce)', css)
+
+
+RUNTIME = ROOT / 'tools/tests/mockup_runtime.cjs'
+# Names that the person typed or that come from a merchant stay as typed in Russian (docs/design/AGENTS.md, Copy).
+TYPED = {'Rent', 'Internet', 'Weekly', 'groceries', 'Mobile', 'plan', 'YouTube', 'Premium', 'Duolingo', 'iCloud', 'Family', 'loan', 'Netflix', 'Spotify',
+         'pass', 'Bank', 'Supermarket', 'Lunch', 'Taxi', 'Dinner', 'Market', 'Coffee', 'lunch', 'Pharmacy', 'Electricity', 'Account', 'Fuel', 'with',
+         'friends', 'Brunch', 'Everyday', 'Cash', 'Antivirus', 'Domain', 'name', 'Typed', 'EUR'}
+
+
+def calendar(script):
+    """Run the calendar script in the Node DOM harness and return the last JSON line it prints."""
+    source = (f"const {{loadMockup}} = require({json.dumps(str(RUNTIME))}); const app = loadMockup({json.dumps(str(MOCKUPS / NAME))}); "
+              "const html = () => app.document.getElementById('stage').innerHTML; "
+              # CSSOM values let the font-fit pass of the amount field run; no geometry is asserted.
+              "Object.defineProperty(Object.getPrototypeOf(app.document), 'style', { get() { return this._style ||= {}; } }); "
+              "app.run(\"globalThis.getComputedStyle = () => ({ fontSize: '48px' });\"); " + script)
+    result = subprocess.run(['node', '-e', source], capture_output=True, text=True, timeout=60, check=False)
+    if result.returncode:
+        raise AssertionError(result.stderr + result.stdout)
+    return json.loads(result.stdout.strip().splitlines()[-1])
+
+
+def visible(markup):
+    """The app-layer text and the accessible names and placeholders of one rendered state."""
+    app = markup[markup.index('<div class="app'):]
+    app = app[:app.rindex('<div class="foot">')] if '<div class="foot">' in app else app
+    attrs = re.findall(r'(?:aria-label|placeholder|title)="([^"]*)"', app)
+    text = re.sub(r'<svg[\s\S]*?</svg>', ' ', app)
+    text = re.sub(r'<[^>]+>', ' ', text)
+    return html.unescape(' '.join([text, *attrs]))
+
+
+def english(text):
+    return sorted({w for w in re.findall(r'[A-Za-z]{4,}', text) if w not in TYPED})
+
+
+class LanguageTests(unittest.TestCase):
+    """C6. Owner decision 2026-10-12: the calendar reads the shared `lang` key and shows EN and RU; Russian dates, plurals, and money; typed names stay."""
+
+    STATES = """
+const out = {};
+const show = (key, setup) => { app.run(setup + '; render();'); out[key] = html(); };
+app.run("S.lang = 'ru'");
+show('planned', "S.view = 'planned'");
+show('recorded', "S.view = 'recorded'");
+for (const step of ['pick', 'found', 'form', 'filled', 'empty', 'invalid', 'trial', 'custom', 'repeat', 'failed', 'saved', 'discard']) show('add-' + step, `S.view = 'planned'; subscriptionPreset('${step}')`);
+show('add-found-saved', "subscriptionPreset('found'); FOUND.on.add('mobile'); FOUND.on.add('internet'); FOUND.saved = ['mobile', 'internet']; S.add = 'saved'");
+show('add-dismissed', "subscriptionPreset('found'); FOUND.off.add('electricity')");
+show('add-search-none', "subscriptionPreset('pick'); PICK_Q = 'Zzz'");
+show('detail-netflix', "subscriptionPreset(''); DETAIL = 'netflix'");
+show('detail-internet', "DETAIL = 'internet'");
+show('review', "DETAIL = null; RV.open = 'review'; RV.use.netflix = { answer: 'no', at: TODAY_ISO }");
+show('costs', "RV.open = 'costs'; RV.per = 'month'; RV.off = ['Netflix']");
+show('forecast-sub', "RV.open = ''; FC.view = 'sub'; FC.sel = fcSubs().findIndex((x) => x.k === 1)");
+show('forecast-month', "FC.view = 'month'; FC.sel = 1");
+show('record', "FC.sel = -1; S.view = 'recorded'; recordAction('open')");
+show('record-discard', "RECORD.amount = '5'; RECORD.state = 'discard'");
+show('record-saved', "RECORD.state = 'form'; RECORD.name = 'Typed name'; recordAction('save')");
+console.log(JSON.stringify(out));"""
+
+    def test_every_russian_state_has_no_english_but_typed_names(self):
+        states = calendar(self.STATES)
+        self.assertEqual(len(states), 26)
+        for key, markup in states.items():
+            with self.subTest(state=key):
+                self.assertEqual(english(visible(markup)), [], key)
+
+    def test_russian_dates_plurals_and_money(self):
+        data = calendar("""
+app.run("S.lang = 'ru'; S.view = 'planned'; render();");
+const q = (s) => app.document.querySelector(s);
+const out = { hero: q('.hero').getAttribute('aria-label'), cap: q('.lead .cap').textContent, figs: app.document.querySelectorAll('.lead .figs .v').map((e) => e.textContent),
+  wd: app.document.querySelectorAll('.cal .wd span').map((e) => e.textContent), day: q('[id="day-22"] .gh').textContent, tile: q('[data-day="22"]').getAttribute('aria-label'),
+  title: q('.toolbar .ttl small').textContent, lang: q('.app').getAttribute('lang'), cost: q('.subcost .cap3').textContent };
+app.run("FC.view = 'sub'; FC.sel = fcSubs().findIndex((x) => x.k === 1); render();"); out.one = q('.fc-read').textContent;
+app.run("S.weekStart = 'sunday'; render();"); out.sunday = app.document.querySelectorAll('.cal .wd span').map((e) => e.textContent);
+out.offset = app.document.querySelectorAll('.cal .grid .c').findIndex((el) => el.dataset.day === '1');
+console.log(JSON.stringify(out));""")
+        self.assertEqual(data['hero'], '1 249,85 €')
+        self.assertEqual(data['wd'], ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'])
+        self.assertEqual(data['sunday'], ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'])
+        self.assertEqual(data['offset'], 2, 'week start still moves 1 September to Tuesday in the Sunday grid')
+        self.assertIn('сентябрь', data['cap'])
+        self.assertIn('14 платежей', data['cap'], 'many')
+        self.assertEqual(data['figs'], ['1 194,86 € · 12 позиций', '54,99 € · 2 позиции'], 'many and few')
+        self.assertIn('1 списание', data['one'], 'one')
+        self.assertIn('7 подписок', data['cost'])
+        self.assertIn('вт, 22 сент.', data['day'])
+        self.assertIn('22 сентября', data['tile'])
+        self.assertIn('12,99 €', data['tile'])
+        self.assertEqual(data['title'], 'сент. 2026')
+        self.assertEqual(data['lang'], 'ru')
+
+    def test_lang_key_round_trips_and_the_panel_switches_language(self):
+        data = calendar("""
+app.location.hash = '#lang=ru&weekStart=sunday'; app.run('readHash(); render();');
+const out = { lang: app.run('S.lang'), hash: app.location.hash, ru: app.document.querySelector('[data-act="lang:ru"]').getAttribute('aria-pressed'),
+  title: app.document.querySelector('.lead h1').textContent };
+app.document.querySelector('[data-act="lang:en"]').click();
+out.after = app.location.hash; out.en = app.document.querySelector('.lead h1').textContent;
+app.location.hash = '#lang=xx'; app.run('readHash(); render();'); out.bad = app.run('S.lang');
+console.log(JSON.stringify(out));""")
+        self.assertEqual(data['lang'], 'ru')
+        self.assertIn('lang=ru', data['hash'])
+        self.assertIn('weekStart=sunday', data['hash'])
+        self.assertEqual(data['ru'], 'true')
+        self.assertEqual(data['title'], 'Предстоящие')
+        self.assertIn('lang=en', data['after'])
+        self.assertEqual(data['en'], 'Upcoming')
+        self.assertEqual(data['bad'], 'en')
+
+    def test_index_and_key_table_pass_lang_to_the_calendar(self):
+        index = (ROOT / 'docs/design/index.html').read_text()
+        entry = index[index.index("id: 'calendar'"):]
+        self.assertIn('lang: s.lang', entry[:entry.index('\n  },')])
+        self.assertIn('| `lang` | `en`, `ru` | root screens, calendar, card catalogs |', (ROOT / 'docs/design/README.md').read_text())
 
 
 if __name__ == '__main__':

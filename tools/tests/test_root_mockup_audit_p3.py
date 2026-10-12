@@ -142,12 +142,17 @@ class RootMockupAuditP3Tests(unittest.TestCase):
     def test_calendar_amount_locale_and_repayment_row(self):
         source = CALENDAR.read_text()
         self.assertIn("d.raw = '0.00';", source)
-        self.assertNotIn("'0,00'", source)
         self.assert_script(CALENDAR, """
             page.run("S.view='planned'; render()");
             const text = page.document.getElementById('scroll').textContent;
             assert.ok(text.includes('Repayment · planned · handled'), 'no doubled word on the repayment row');
             assert.ok(!text.includes('repayment · repayment'));
+            // English keeps the decimal point; Russian (owner decision 2026-10-12, audit P2 C6) uses the comma.
+            page.run("S.view='recorded'; recordAction('open')");
+            const placeholder = () => page.document.querySelector('[data-record-field="amount"]').getAttribute('placeholder');
+            assert.equal(placeholder(), '0.00');
+            page.run("S.lang='ru'; render()");
+            assert.equal(placeholder(), '0,00');
         """)
 
     def test_widgets_keep_a_compact_space_token_and_one_freshness_note(self):

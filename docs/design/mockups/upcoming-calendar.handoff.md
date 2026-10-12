@@ -266,3 +266,17 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   `--mo-*` tokens on `:root` (press `--mo-dur-fast`, fades and the toggle
   `--mo-dur-short`, `--mo-ease`), and Reduce Motion removes transition durations.
   Native: standard controls give the hit area; keep the 32 pt track.
+- C6 English and Russian (owner decision 2026-10-12): the calendar reads the
+  shared `lang` key (`en`, `ru`) in `readHash`, `writeHash`, and the `hashchange`
+  listener, and the review panel has a Language control. English source text is
+  the key: `tr()` reads `RU`, `msg()` reads `[en, ru]` templates, and `count()`
+  uses `Intl.PluralRules('ru-RU')` (one, few, many) with a no-break space after
+  the number. Month and weekday names come from `Intl` ru-RU (`сентябрь`,
+  `сент.`, `чт, 24 сент.`, `четверг, 24 сентября`, weekday headers `пн`…`вс`).
+  Money in Russian is `1 249,85 €` (ru-RU separators, no-break space, currency
+  after the digits; the hero puts the currency after the digits). Percentages
+  are `30 %`. Names that the person typed, merchant names, and account names stay
+  as typed. The week-start key works in both languages. The `.app` element
+  carries `lang`. A long Russian title at xxL moves the period stepper to its own
+  line. The index passes `lang` to the calendar, and the key table lists it.
+  Native: use the String Catalog with plural variations and locale formatters.

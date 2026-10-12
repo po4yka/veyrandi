@@ -149,6 +149,8 @@ aside h2:first-child{margin-top:0}
 /* ===== lead sheet ===== */
 .lead{background:var(--lead);color:var(--lead-ink);padding:116px 20px 22px;border-radius:0 0 38px 38px;position:relative}
 .lead .trow{display:flex;align-items:flex-start;min-height:44px;gap:8px}
+/* a long title (Russian at xxL) moves the stepper to its own line instead of under the title */
+.lead .trow{flex-wrap:wrap}.lead .trow .stepper{margin-left:auto}
 .lead .trow .tt{min-width:0}
 .spacebtn{display:inline-flex;align-items:center;gap:4px;height:32px;margin:-6px 0 0 -2px;padding:0 2px;border:0;background:none;font:600 15px var(--font-content);color:var(--tint-lead);cursor:pointer;position:relative}
 .spacebtn::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px} /* 44 pt hit area */
@@ -163,6 +165,8 @@ aside h2:first-child{margin-top:0}
 .hero{display:flex;align-items:baseline;gap:0;font:700 48px/1.05 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--lead-ink);margin-top:10px}
 /* prefix group: the sign and the currency share one size and weight (0.58 of the digits, Medium); the sign keeps the label color, the currency the caption color */
 .hero .cur{font:500 28px var(--font-display);color:var(--lead-cap);letter-spacing:0;margin-right:3px}
+/* Russian: the currency follows the digits; the flex row drops the space, so a margin keeps it */
+.app[lang=ru] .hero .cur{margin:0 0 0 6px}
 .hero .sign{font:inherit;letter-spacing:0;margin-right:1px}
 .lead .cap{font:400 15px/1.35 var(--font-content);color:var(--lead-cap);margin-top:4px}
 .lead .cap b{color:var(--lead-ink);font-weight:500}
@@ -614,10 +618,18 @@ function lc(name, o = {}) {
 }
 const r2 = (v) => Math.round(v * 100) / 100;
 const sum = (xs) => r2(xs.reduce((s, x) => s + x.v, 0));
-function fmt(v) { return `€${Math.abs(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; }
+function fmt(v) {
+  const n = Math.abs(v).toLocaleString(S.lang === 'ru' ? 'ru-RU' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return S.lang === 'ru' ? `${n} €` : `€${n}`;
+}
+/* a whole amount without zero cents: "€50" / "50 €" */
+const whole = (text) => text.replace(/[.,]00(?=\D*$)/, '');
 const m = (v) => `<span class="tab">${fmt(v)}</span>`;
 /* Hero figure: Geist Bold digits; the currency at 0.58 of the digits in the caption color (DESIGN.md §2). */
-const hero = (v) => `<div class="hero" aria-label="${esc(fmt(v))}"><span class="cur">€</span><span>${Math.abs(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></div>`;
+const hero = (v) => { const n = Math.abs(v).toLocaleString(S.lang === 'ru' ? 'ru-RU' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `<div class="hero" aria-label="${esc(fmt(v))}">${S.lang === 'ru' ? `<span>${n}</span><span class="cur"> €</span>` : `<span class="cur">€</span><span>${n}</span>`}</div>`; };
+/* category names are system names: tr() gives the Russian name */
+const catName = (id) => tr((CAT[id] || CAT.uncat)[0]);
 const CAT = {
   housing: ['Housing', 'house'], groceries: ['Groceries', 'shopping-basket'], eating: ['Eating out', 'utensils'], transport: ['Transport', 'bus'],
   subs: ['Subscriptions', 'calendar-sync'], health: ['Health', 'heart-pulse'], fees: ['Fees', 'receipt-text'], travel: ['Travel', 'plane'],
@@ -643,8 +655,159 @@ function row(o) {
   const inner = `${o.lead || ''}<div class="tx"><div class="t">${o.t}</div>${o.s ? `<div class="s">${o.s}</div>` : ''}${o.extra || ''}</div>${amt}`;
   return o.sub ? `<button type="button" class="row" data-sub="${o.sub}">${inner}</button>` : `<a class="row" href="#">${inner}</a>`;
 }
-const seg = (items, active, label) => `<div class="seg" role="group" aria-label="${esc(label)}">${items.map(([id, t]) => `<button type="button" data-view="${id}" aria-pressed="${id === active}">${esc(t)}</button>`).join('')}</div>`;
-const stepper = (label) => `<div class="stepper" role="group" aria-label="Month"><button type="button" aria-label="Previous month">${sf('chevron.backward')}</button><span>${esc(label)}</span><button type="button" aria-label="Next month">${sf('chevron.forward')}</button></div>`;
+const seg = (items, active, label) => `<div class="seg" role="group" aria-label="${esc(tr(label))}">${items.map(([id, t]) => `<button type="button" data-view="${id}" aria-pressed="${id === active}">${esc(tr(t))}</button>`).join('')}</div>`;
+const stepper = (label) => `<div class="stepper" role="group" aria-label="${tr('Month')}"><button type="button" aria-label="${tr('Previous month')}">${sf('chevron.backward')}</button><span>${esc(label)}</span><button type="button" aria-label="${tr('Next month')}">${sf('chevron.forward')}</button></div>`;
+
+/* ===== language (shared key lang, owner decision 2026-10-12): English source text is the key and RU holds the Russian copy.
+   Intl ru-RU gives the month and weekday names, the plural forms, and the number separators. Names that the person typed stay as typed. ===== */
+const RU = {
+  'Today': 'Сегодня', 'today': 'сегодня', 'Upcoming': 'Предстоящие', 'Close': 'Закрыть', 'Personal': 'Личное', 'Month': 'Месяц', 'Previous month': 'Предыдущий месяц', 'Next month': 'Следующий месяц',
+  'View': 'Вид', 'Planned': 'Запланировано', 'Recorded': 'Учтено', 'Recorded expense': 'Учтённые расходы', 'Handled': 'Проведено', 'Still to come': 'Ещё впереди',
+  'Largest day': 'Самый крупный день', 'Days with records': 'Дни с операциями', 'nothing planned': 'ничего не запланировано', 'nothing recorded': 'операций нет', 'past day': 'прошедший день',
+  'handled': 'проведён', 'Dated after today': 'Дата позже сегодняшней',
+  'Housing': 'Жильё', 'Groceries': 'Продукты', 'Eating out': 'Кафе и рестораны', 'Transport': 'Транспорт', 'Subscriptions': 'Подписки', 'Health': 'Здоровье', 'Fees': 'Комиссии',
+  'Travel': 'Поездки', 'Uncategorized': 'Без категории', 'Repayment': 'Возврат долга',
+  'Add subscription': 'Добавить подписку', 'Add record': 'Добавить операцию',
+  'Monthly': 'Каждый месяц', 'Yearly': 'Каждый год', 'Weekly': 'Каждую неделю', 'Every 3 months': 'Каждые 3 месяца', 'Every 2 months': 'Каждые 2 месяца',
+  'monthly': 'ежемесячно', 'yearly': 'ежегодно', 'a week': 'в неделю', 'a month': 'в месяц', 'every 3 months': 'раз в 3 месяца', 'a year': 'в год', 'every 2 months': 'раз в 2 месяца',
+  'all monthly': 'все ежемесячные', 'Share of each subscription': 'Доля каждой подписки', 'Next 12 months': 'Следующие 12 месяцев', 'planned': 'по плану',
+  'Show the plan': 'Показать план', 'By month': 'По месяцам', 'By subscription': 'По подпискам', 'Planned amount': 'Плановая сумма', 'Average a month': 'В среднем за месяц',
+  'Largest': 'Крупнейшая', 'Planned 12-month cost of each subscription': 'Плановая стоимость каждой подписки за 12 месяцев',
+  'Subscription review': 'Проверка подписок', 'Subscription costs': 'Расходы на подписки', 'Next 60 days': 'Следующие 60 дней', 'All clear': 'Всё в порядке', 'Cost views': 'Обзор расходов',
+  'Calendar, stream, types, and what-if': 'Календарь, поток, типы и сценарий «что если»',
+  'Not checked yet': 'Ещё не проверено', 'Yes, I use it': 'Да, пользуюсь', 'Not really': 'Нет, не пользуюсь', 'Needs a decision': 'Нужно решение',
+  'Nothing needs a decision in the next 60 days.': 'В ближайшие 60 дней решений не требуется.', 'Checked against records': 'Сверка с операциями',
+  'Possible matches are unlinked accepted expenses in the same space and currency, with the same counterparty or payee, within 3 days of the plan. No payment is confirmed. Review and link a record in the app to confirm it.':
+    'Возможные совпадения — непривязанные принятые расходы в том же пространстве и валюте, с тем же контрагентом или получателем, в пределах 3 дней от плана. Оплата не подтверждена. Проверьте и привяжите операцию в приложении, чтобы подтвердить её.',
+  'Matching records found': 'Совпадающие операции найдены', 'Matching record found': 'Совпадающая операция найдена', 'Not in your records yet': 'В операциях пока нет',
+  'No matching record found': 'Совпадающая операция не найдена', 'Still using these?': 'Ещё пользуетесь?', 'Could save': 'Можно сэкономить', 'Overlaps': 'Пересечения',
+  'Subscriptions of one type can do the same job. Check that you need each one.': 'Подписки одного типа могут делать одно и то же. Проверьте, нужна ли каждая.',
+  'Charges in the next 60 days': 'Списания в ближайшие 60 дней', 'Paid from': 'Оплата со счёта',
+  'If a card or an account changes, these subscriptions need the new details.': 'Если карта или счёт изменятся, для этих подписок понадобятся новые данные.',
+  'Video': 'Видео', 'Music': 'Музыка', 'Cloud storage': 'Облачное хранилище', 'Mobile': 'Мобильная связь', 'Internet': 'Интернет', 'Software': 'Программы', 'Learning': 'Обучение', 'Other': 'Другое',
+  'Recorded subtotal': 'Учтённый промежуточный итог', 'Incomplete': 'Неполные данные',
+  'Solid: available recorded subtotal, with gaps for unavailable months. Dashed: planned. Missing history is not zero.': 'Сплошная линия — доступный учтённый итог с разрывами для недоступных месяцев. Пунктир — план. Отсутствующая история не равна нулю.',
+  'Renewal calendar': 'Календарь продлений', 'Charge stream': 'Поток списаний', 'Charges of each subscription over the next 12 months': 'Списания каждой подписки за следующие 12 месяцев',
+  'A bar runs from the first to the last planned charge; a dot is a charge; a triangle is a price change.': 'Полоса идёт от первого до последнего планового списания; точка — списание; треугольник — изменение цены.',
+  'By type': 'По типам', 'Planned cost by month and type.': 'Плановая стоимость по месяцам и типам.', 'Compared with the last 12 months': 'По сравнению с прошлыми 12 месяцами',
+  'Share of the month': 'Доля месяца', 'Show amounts': 'Показать суммы', 'In 12 months': 'За 12 месяцев', 'A month': 'В месяц', 'What if': 'Что если',
+  'Turn on a subscription to see the plan without it.': 'Включите подписку, чтобы увидеть план без неё.', 'Current plan': 'Текущий план', 'Leave out of the plan': 'Исключить из плана',
+  'A what-if only. Nothing is paused or cancelled, and the plan stays the same.': 'Это только сценарий. Ничего не приостановлено и не отменено, план не меняется.',
+  'tomorrow': 'завтра', 'None': 'Нет', '1 day before': 'За 1 день', '2 days before the trial ends': 'За 2 дня до окончания',
+  'Enter an amount above zero': 'Введите сумму больше нуля', 'Enter an amount above zero with up to two decimal places': 'Введите сумму больше нуля, не более двух знаков после запятой',
+  'Service or merchant': 'Сервис или продавец', 'No match.': 'Совпадений нет.', 'Custom service': 'Свой сервис', 'Custom': 'Свой', 'Popular': 'Популярные',
+  'Found in your records': 'Найдено в операциях', 'Candidates come from at least three similar charges in this space. Nothing is created until you save.': 'Кандидаты — это не менее трёх похожих списаний в этом пространстве. Ничего не создаётся, пока вы не сохраните.',
+  'variable price': 'цена меняется', 'Not a subscription': 'Не подписка', 'Show dismissed candidates': 'Показать скрытых кандидатов', 'Show': 'Показать',
+  'Select the charges that repeat. Nothing is created until you add them.': 'Выберите повторяющиеся списания. Ничего не создаётся, пока вы их не добавите.',
+  'No candidates left to review.': 'Кандидатов для проверки не осталось.', 'Add subscriptions': 'Добавить подписки',
+  'Enter the amount': 'Введите сумму', 'Service': 'Сервис', 'Service name': 'Название сервиса', 'Service name, required': 'Название сервиса, обязательно', 'All categories': 'Все категории', 'All': 'Все',
+  'Category': 'Категория', 'From rule': 'По правилу', 'In shorter months the charge moves to the last day.': 'В коротких месяцах списание переносится на последний день.',
+  'Trial ends': 'Конец пробного периода', 'Currency': 'Валюта', 'Subscription amount in EUR': 'Сумма подписки в EUR', 'Schedule': 'Расписание', 'Repeats': 'Повтор', 'Free trial': 'Пробный период',
+  'First charge': 'Первое списание', 'Next charge': 'Следующее списание', 'Remind me': 'Напомнить', 'Payment': 'Оплата', 'Saves to': 'Сохранится в', 'Pays from': 'Платёж со счёта', 'Note': 'Заметка',
+  'Save': 'Сохранить', 'Decimal pad, drawn for review': 'Цифровая клавиатура, нарисована для проверки', 'Custom interval': 'Свой интервал', 'Every': 'Каждые', 'Interval': 'Интервал',
+  'Less': 'Меньше', 'More': 'Больше', 'Unit': 'Единица', 'Days': 'Дни', 'Weeks': 'Недели', 'Months': 'Месяцы', 'On': 'Число', 'The 22nd': '22-е число',
+  'A day the month does not have moves to its last day.': 'Если в месяце нет такого дня, списание переносится на последний день.', 'Use every 2 months': 'Выбрать: каждые 2 месяца',
+  'Done': 'Готово', 'Add another': 'Добавить ещё', 'Saved': 'Сохранено',
+  'They are on the calendar from October and in Subscriptions on Planning.': 'Они в календаре с октября и в разделе «Подписки» на вкладке «Планирование».',
+  'It is on the calendar from October and in Subscriptions on Planning.': 'Она в календаре с октября и в разделе «Подписки» на вкладке «Планирование».',
+  'It is on the calendar and in Subscriptions on Planning.': 'Она в календаре и в разделе «Подписки» на вкладке «Планирование».',
+  'Discard this subscription?': 'Удалить эту подписку?', 'Discard': 'Удалить', 'Keep editing': 'Продолжить ввод', 'Could not save': 'Не удалось сохранить',
+  'Your draft is kept. Check the connection to the space and try again.': 'Черновик сохранён. Проверьте подключение к пространству и повторите попытку.', 'Retry': 'Повторить',
+  'Edit subscription': 'Изменить подписку', 'Back': 'Назад', 'Edit': 'Изменить', 'Active': 'Активна', 'Amount': 'Сумма', 'Paid this year': 'Оплачено в этом году', 'Type': 'Тип',
+  'Expense': 'Расход', 'Date': 'Дата', 'Amount · EUR': 'Сумма · EUR', 'Amount in EUR': 'Сумма в EUR', 'Name': 'Название', 'Record name': 'Название операции', 'Expense name': 'Название расхода',
+  'Discard this record?': 'Удалить эту операцию?',
+};
+const tr = (text) => (S.lang === 'ru' ? RU[text] ?? text : text);
+/* the kind of a planned occurrence in a row subtitle */
+const KIND = { planned: ['planned', 'по графику'], renews: ['renews', 'продление'] };
+/* a template with {name} slots: [English, Russian] */
+const MSG = {
+  daysOf: ['Days of {month}', 'Дни месяца: {month}'],
+  ofDays: ['{n} of {total}', '{n} из {total}'],
+  span: ['{a} to {b}', '{a} – {b}'],
+  subsIn: ['Subscriptions in {month}', 'Подписки за {month}'],
+  largestCharge: ['Largest charge: {name}, {amount}', 'Крупнейшее списание: {name}, {amount}'],
+  largestIn: ['Largest in {month}: {amount}', 'Больше всего — {month}: {amount}'],
+  monthAria: ['{month}, planned {amount}, {charges}', '{month}, по плану {amount}, {charges}'],
+  byMonthName: ['Planned subscriptions by month, {span}', 'Плановые подписки по месяцам, {span}'],
+  ofYear: ['{pct} of the 12-month total', '{pct} от суммы за 12 месяцев'],
+  subAria: ['{name}, planned {amount} in 12 months, {cycle}', '{name}, по плану {amount} за 12 месяцев, {cycle}'],
+  toReview: ['{n} to review', 'На проверку: {n}'],
+  stillUse: ['Do you still use {name}?', 'Вы ещё пользуетесь «{name}»?'],
+  lastConfirmed: ['Last confirmed {date}', 'Подтверждено {date}'],
+  aYear: ['{amount} a year', '{amount} в год'],
+  aMonth: ['{amount} a month', '{amount} в месяц'],
+  decideBy: ['Decide by {date}', 'Решить до {date}'],
+  plannedOn: ['Planned {date}', 'По плану {date}'],
+  possible: ['{n} possible records: {dates}', 'Возможных операций — {n}: {dates}'],
+  possibleMatch: ['Possible match {amount}', 'Возможное совпадение: {amount}'],
+  notUsed: ['Marked as not used on {date}', 'Отмечено как неиспользуемое {date}'],
+  couldSave: ['Cancel what you do not use to save {amount} a year. Nothing changes until you pause or cancel.', 'Отмените то, чем не пользуетесь, чтобы экономить {amount} в год. Ничего не изменится, пока вы не приостановите или не отмените подписку.'],
+  ofType: ['{count} of type {lower}', 'Тип «{type}»: {count}'],
+  rises: ['The price rises from {a} to {b}, {pct} more.', 'Цена вырастет с {a} до {b}, на {pct} больше.'],
+  renewsFor: ['Renews for {amount}. Cancel before then to stop it.', 'Продление за {amount}. Отмените заранее, чтобы его остановить.'],
+  inProgress: ['{month} is in progress; records through {date}', 'Месяц ещё идёт ({month}); операции по {date}'],
+  moreThan: ['{amount} more than the last 12 months{pct}', 'На {amount} больше, чем за прошлые 12 месяцев{pct}'],
+  lessThan: ['{amount} less than the last 12 months{pct}', 'На {amount} меньше, чем за прошлые 12 месяцев{pct}'],
+  monthN: ['Month {n}', 'Месяц {n}'],
+  dotKey: ['A dot is a charge; a large dot is a charge above {amount}. A bold month costs more than the average month.', 'Точка — списание; крупная точка — списание больше {amount}. Жирный месяц дороже среднего месяца.'],
+  ofSpending: ['Of {month} spending', 'От расходов за {month}'],
+  shareKey: ['The planned average month of subscriptions against the recorded expense of {month}.', 'Плановый средний месяц подписок по сравнению с учтёнными расходами за {month}.'],
+  in12: ['{charges} in 12 months', '{charges} за 12 месяцев'],
+  saveIn12: ['Save {amount} in 12 months, about {month} a month', 'Экономия {amount} за 12 месяцев, около {month} в месяц'],
+  whatIfAria: ['Current plan {a}; without the chosen subscriptions {b}; saving {c}', 'Текущий план {a}; без выбранных подписок {b}; экономия {c}'],
+  inDays: ['in {days}', 'через {days}'],
+  nextCharge: ['Next charge {date}', 'Следующее списание {date}'],
+  addCustom: ['Add “{q}” as a custom subscription', 'Добавить «{q}» как свою подписку'],
+  reviewAll: ['Review all ({n})', 'Проверить все ({n})'],
+  candLabel: ['{name}, {price} monthly, {charges}, last charge {date}', '{name}, {price} в месяц, {charges}, последнее списание {date}'],
+  lastOn: ['last {date}', 'последнее {date}'],
+  dismissed: ['{n} dismissed', 'Скрыто: {n}'],
+  addN: ['Add {subs}', 'Добавить {subs}'],
+  freeUntil: ['Free until {date}, then {phrase}', 'Бесплатно до {date}, затем {phrase}'],
+  aboutYear: ['about {amount} a year', 'около {amount} в год'],
+  aboutYearCap: ['About {amount} a year', 'Около {amount} в год'],
+  saveX: ['Save {x}', 'Сохранить: {x}'],
+  freeThenFirst: ['Free until {date}, then the first charge.', 'Бесплатно до {date}, затем первое списание.'],
+  editX: ['Edit {x}', 'Изменить: {x}'],
+  subOf: ['{name} subscription', 'Подписка {name}'],
+  amountAria: ['amount, {amount} a month', 'сумма, {amount} в месяц'],
+  nextAria: ['next charge, {date}, {rel}', 'следующее списание, {date}, {rel}'],
+  since: ['{charges} since {month}', '{charges} с {month}'],
+};
+const msg = (key, vars = {}) => MSG[key][S.lang === 'ru' ? 1 : 0].replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+/* a count with its noun: English one and other; Russian one, few, and many from Intl.PluralRules */
+function count(n, en, ru) {
+  if (S.lang !== 'ru') return `${n} ${n === 1 ? en[0] : en[1]}`;
+  const form = new Intl.PluralRules('ru-RU').select(n);
+  return `${n}\u00A0${form === 'one' ? ru[0] : form === 'few' ? ru[1] : ru[2]}`; /* the number keeps its noun on one line */
+}
+const pc = (n) => (S.lang === 'ru' ? `${n} %` : `${n}%`);
+const CHARGES = [['charge', 'charges'], ['списание', 'списания', 'списаний']];
+const SUBSC = [['subscription', 'subscriptions'], ['подписка', 'подписки', 'подписок']];
+const SIMILAR = [['similar charge', 'similar charges'], ['похожее списание', 'похожих списания', 'похожих списаний']];
+/* a planned amount for VoiceOver: "123.84 euros" in English, the amount in Russian */
+const spoken = (c100) => (S.lang === 'ru' ? fmtc(c100) : `${(c100 / 100).toFixed(2)} euros`);
+/* the day of a monthly charge: "on the 22nd" / "22-го числа" */
+const onDay = (d) => (S.lang === 'ru' ? `${d}-го числа` : `on the ${ord(d)}`);
+const typeName = (k) => tr(RV_TYPES[k] || 'Other');
+const ruDate = (y, mo, d, o) => new Date(Date.UTC(y, mo, d)).toLocaleDateString('ru-RU', { timeZone: 'UTC', ...o });
+const monthName = (mo) => (S.lang === 'ru' ? ruDate(2026, mo, 1, { month: 'long' }) : MONL[mo]);
+const monthShort = (mo) => (S.lang === 'ru' ? ruDate(2026, mo, 1, { month: 'short' }) : MON[mo]);
+const monthInitial = (mo) => (S.lang === 'ru' ? ruDate(2026, mo, 1, { month: 'narrow' }) : MON[mo][0]);
+const wdShort = (i) => (S.lang === 'ru' ? ruDate(2026, 8, 21 + i, { weekday: 'short' }) : WD[i]); /* i: 0 = Monday; 21 Sep 2026 is a Monday */
+const wdOf = (y, mo, d) => (new Date(Date.UTC(y, mo, d)).getUTCDay() + 6) % 7;
+/* a day: short "Thu 24 Sep" / "чт, 24 сент.", day and month "24 Sep" / "24 сент.", long "Thursday 24 September" / "четверг, 24 сентября" */
+const dShort = (y, mo, d) => (S.lang === 'ru' ? ruDate(y, mo, d, { weekday: 'short', day: 'numeric', month: 'short' }) : `${WD[wdOf(y, mo, d)]} ${d} ${MON[mo]}`);
+const dDay = (y, mo, d) => (S.lang === 'ru' ? ruDate(y, mo, d, { day: 'numeric', month: 'short' }) : `${d} ${MON[mo]}`);
+const dLong = (y, mo, d) => (S.lang === 'ru' ? ruDate(y, mo, d, { weekday: 'long', day: 'numeric', month: 'long' }) : `${WDL[wdOf(y, mo, d)]} ${d} ${MONL[mo]}`);
+const isoYMD = (iso) => [Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))];
+const dDayLong = (y, mo, d) => (S.lang === 'ru' ? ruDate(y, mo, d, { day: 'numeric', month: 'long' }) : `${d} ${MONL[mo]}`);
+/* a span of two months: "Oct 2026 to Sep 2027" / "окт. 2026 – сент. 2027"; long: the full month names */
+const span = (a, b) => msg('span', { a: `${monthShort(a.m)} ${a.y}`, b: `${monthShort(b.m)} ${b.y}` });
+const spanLong = (a, b) => msg('span', { a: `${monthName(a.m)} ${a.y}`, b: `${monthName(b.m)} ${b.y}` });
+/* the month after "since" / "с": the genitive in Russian */
+const sinceMonth = (name) => (S.lang === 'ru' ? ruDate(2026, MONL.indexOf(name), 1, { day: 'numeric', month: 'long' }).replace(/^\d+\s/, '') : name);
 
 /* ===== data: September 2026; today is Thursday 24 September ===== */
 const TODAY = { d: 24 };
@@ -652,8 +815,8 @@ const MONTH = { name: 'September', short: 'Sep', year: 2026, m: 8 /* 0 = January
 const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const WDL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const dow = (d) => (MONTH.firstDow + d - 1) % 7;
-const dayLabel = (d) => `${WD[dow(d)]} ${d} ${MONTH.short}`;
-const dayLong = (d) => `${WDL[dow(d)]} ${d} ${MONTH.name}`;
+const dayLabel = (d) => dShort(MONTH.year, MONTH.m, d);
+const dayLong = (d) => dLong(MONTH.year, MONTH.m, d);
 /* planned occurrences of the month: the scheduled items, the subscriptions, the weekly plan, and one repayment */
 const PLANNED = [
   { d: 1, n: 'Rent', c: 'housing', v: 702, kind: 'planned' },
@@ -717,7 +880,7 @@ function nextCharge(day) {
   const today = Date.UTC(MONTH.year, MONTH.m, TODAY.d);
   const at = new Date(Date.UTC(MONTH.year, MONTH.m + (day >= TODAY.d ? 0 : 1), day));
   const n = Math.round((at - today) / 864e5);
-  return { label: `${WD[(at.getUTCDay() + 6) % 7]} ${at.getUTCDate()} ${MON[at.getUTCMonth()]}`, rel: n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days` };
+  return { iso: at.toISOString().slice(0, 10), label: dShort(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()), rel: n === 0 ? tr('today') : n === 1 ? tr('tomorrow') : msg('inDays', { days: count(n, ['day', 'days'], ['день', 'дня', 'дней']) }) };
 }
 const ord = (d) => `${d}${d % 10 === 1 && d !== 11 ? 'st' : d % 10 === 2 && d !== 12 ? 'nd' : d % 10 === 3 && d !== 13 ? 'rd' : 'th'}`;
 /* Money totals of the cost card use integer cents, not Number sums. */
@@ -726,7 +889,7 @@ const fmtc = (c) => fmt(c / 100);
 const byDay = (items) => items.reduce((o, x) => ((o[x.d] = o[x.d] || []).push(x), o), {});
 
 /* ===== state ===== */
-const S = { view: 'planned', dark: false, size: 'L', pal: 'harbor', day: TODAY.d, weekStart: 'monday', add: '', from: 'filled' };
+const S = { view: 'planned', dark: false, size: 'L', pal: 'harbor', day: TODAY.d, weekStart: 'monday', lang: 'en', add: '', from: 'filled' };
 function readHash(o = {}) {
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('frame') === '1') document.body?.classList.add('frame');
@@ -736,9 +899,10 @@ function readHash(o = {}) {
   if (PALS.some((p) => p[0] === h.get('pal'))) S.pal = h.get('pal');
   if (!o.keepDraft && h.get('day')) S.day = +h.get('day');
   if (['monday', 'sunday'].includes(h.get('weekStart'))) S.weekStart = h.get('weekStart');
+  if (['en', 'ru'].includes(h.get('lang'))) S.lang = h.get('lang');
   if (!o.keepDraft && h.has('add') && ADD_STEPS.includes(h.get('add'))) subscriptionPreset(h.get('add'));
 }
-function writeHash() { history.replaceState(null, '', `#view=${S.view}&mode=${S.dark ? 'dark' : 'light'}&size=${S.size}&pal=${S.pal}&day=${S.day}&weekStart=${S.weekStart}${S.add ? '&add=' + S.add : ''}`); }
+function writeHash() { history.replaceState(null, '', `#view=${S.view}&mode=${S.dark ? 'dark' : 'light'}&size=${S.size}&pal=${S.pal}&day=${S.day}&weekStart=${S.weekStart}&lang=${S.lang}${S.add ? '&add=' + S.add : ''}`); }
 
 /* ===== parts ===== */
 function statusBar() {
@@ -749,7 +913,7 @@ function statusBar() {
   </div></div>`;
 }
 /* Sheet toolbar: Today leading, the inline title after the large title scrolls away, Close trailing. */
-const toolbar = () => `<div class="toolbar"><button class="tb glass today" type="button" data-today>Today</button><div class="ttl"><b>Upcoming</b><small>${MONTH.short} ${MONTH.year}</small></div><button class="tb glass close" type="button" aria-label="Close">${sf('xmark')}</button></div>`;
+const toolbar = () => `<div class="toolbar"><button class="tb glass today" type="button" data-today>${tr('Today')}</button><div class="ttl"><b>${tr('Upcoming')}</b><small>${monthShort(MONTH.m)} ${MONTH.year}</small></div><button class="tb glass close" type="button" aria-label="${tr('Close')}">${sf('xmark')}</button></div>`;
 
 /* Week-start changes grid placement, never the financial date or its weekday. */
 function grid(items) {
@@ -758,7 +922,7 @@ function grid(items) {
   const cells = [];
   const start = S.weekStart === 'sunday' ? 6 : 0;
   const offset = (MONTH.firstDow - start + 7) % 7;
-  const weekdays = [...WD.slice(start), ...WD.slice(0, start)];
+  const names = WD.map((_, i) => wdShort(i)), weekdays = [...names.slice(start), ...names.slice(0, start)];
   for (let i = offset; i > 0; i--) cells.push({ d: MONTH.prevDays - i + 1, out: true });
   for (let d = 1; d <= MONTH.days; d++) cells.push({ d, items: map[d] || [] });
   for (let n = 1; cells.length % 7; n++) cells.push({ d: n, out: true });
@@ -768,13 +932,13 @@ function grid(items) {
     const first = c.items[0];
     const marks = k ? `${disc(first)}${k > 1 ? `<span class="cnt">+${k - 1}</span>` : ''}` : '';
     const tint = k ? ` tint" style="--bc:${tileColor(first)}` : '';
-    const what = k ? `, ${k} ${ring ? 'planned' : 'recorded'}, ${fmt(sum(c.items))}` : ring ? ', nothing planned' : ', nothing recorded';
+    const what = k ? `, ${ring ? count(k, ['planned', 'planned'], ['плановый платёж', 'плановых платежа', 'плановых платежей']) : count(k, ['recorded', 'recorded'], ['операция', 'операции', 'операций'])}, ${fmt(sum(c.items))}` : `, ${tr(ring ? 'nothing planned' : 'nothing recorded')}`;
     /* a planned day before today with no item is a dimmed inactive tile (root "Calendar tiles") */
-    if (ring && !k && c.d < TODAY.d) return `<button type="button" class="c past" data-day="${c.d}" disabled aria-label="${esc(dayLong(c.d) + ', past day')}"><span class="n">${c.d}</span></button>`;
+    if (ring && !k && c.d < TODAY.d) return `<button type="button" class="c past" data-day="${c.d}" disabled aria-label="${esc(`${dayLong(c.d)}, ${tr('past day')}`)}"><span class="n">${c.d}</span></button>`;
     const sel = c.d === S.day;
-    return `<button type="button" class="c${c.d === TODAY.d ? ' today' : ''}${tint}" data-day="${c.d}" aria-pressed="${sel}" aria-label="${esc(dayLong(c.d) + (c.d === TODAY.d ? ', today' : '') + what)}">${marks}<span class="n">${c.d}</span></button>`;
+    return `<button type="button" class="c${c.d === TODAY.d ? ' today' : ''}${tint}" data-day="${c.d}" aria-pressed="${sel}" aria-label="${esc(dayLong(c.d) + (c.d === TODAY.d ? `, ${tr('today')}` : '') + what)}">${marks}<span class="n">${c.d}</span></button>`;
   };
-  return `<div class="cal" role="group" aria-label="${MONTH.name} ${MONTH.year}"><div class="wd" aria-hidden="true">${weekdays.map((w) => `<span>${w}</span>`).join('')}</div><div class="grid">${cells.map(cell).join('')}</div></div>`;
+  return `<div class="cal" role="group" aria-label="${monthName(MONTH.m)} ${MONTH.year}"><div class="wd" aria-hidden="true">${weekdays.map((w) => `<span>${w}</span>`).join('')}</div><div class="grid">${cells.map(cell).join('')}</div></div>`;
 }
 
 function lead() {
@@ -783,17 +947,18 @@ function lead() {
   let cap, figs;
   if (S.view === 'planned') {
     const handled = items.filter((x) => x.d < TODAY.d), left = items.filter((x) => x.d >= TODAY.d);
-    cap = `Planned · ${MONTH.name} · <b>${items.length} occurrences</b>`;
-    figs = [['Handled', `${fmt(sum(handled))} · ${handled.length} items`], ['Still to come', `${fmt(sum(left))} · ${left.length} items`]];
+    const n = (k) => count(k, ['item', 'items'], ['позиция', 'позиции', 'позиций']);
+    cap = `${tr('Planned')} · ${monthName(MONTH.m)} · <b>${count(items.length, ['occurrence', 'occurrences'], ['платёж', 'платежа', 'платежей'])}</b>`;
+    figs = [[tr('Handled'), `${fmt(sum(handled))} · ${n(handled.length)}`], [tr('Still to come'), `${fmt(sum(left))} · ${n(left.length)}`]];
   } else {
     const days = Object.entries(byDay(items));
     const top = days.map(([d, xs]) => [d, sum(xs)]).sort((a, b) => b[1] - a[1])[0];
     const through = Math.max(TODAY.d, ...items.map((x) => x.d));
-    cap = `Recorded expense · 1–${through} ${MONTH.short} · <b>${items.length} records</b>`;
-    figs = [['Largest day', `${fmt(top[1])} · ${top[0]} ${MONTH.short}`], ['Days with records', `${days.length} of ${through}`]];
+    cap = `${tr('Recorded expense')} · 1–${through} ${monthShort(MONTH.m)} · <b>${count(items.length, ['record', 'records'], ['операция', 'операции', 'операций'])}</b>`;
+    figs = [[tr('Largest day'), `${fmt(top[1])} · ${dDay(MONTH.year, MONTH.m, +top[0])}`], [tr('Days with records'), msg('ofDays', { n: days.length, total: through })]];
   }
   return `<div class="lead">
-    <div class="trow"><div class="tt"><h1>Upcoming</h1><div class="sub">Personal</div></div><span class="sp"></span>${stepper(`${MONTH.short} ${MONTH.year}`)}</div>
+    <div class="trow"><div class="tt"><h1>${tr('Upcoming')}</h1><div class="sub">${tr('Personal')}</div></div><span class="sp"></span>${stepper(`${monthShort(MONTH.m)} ${MONTH.year}`)}</div>
     <div class="viewseg">${seg([['planned', 'Planned'], ['recorded', 'Recorded']], S.view, 'View')}</div>
     ${hero(total)}
     <div class="cap">${cap}</div>
@@ -810,12 +975,12 @@ function dayList() {
   const group = (d) => {
     const xs = map[d];
     const rows = xs.map((x) => (S.view === 'planned'
-      ? row({ lead: glyph(x.c, { ring: true, b: x.b }), t: esc(x.n), s: `${CAT[x.c][0]} · ${x.kind}${x.d < TODAY.d ? ' · handled' : ''}`, amt: m(x.v), sub: x.kind === 'renews' ? subId(x.n) : '' })
-      : row({ lead: glyph(x.c, { b: x.b }), t: esc(x.n), s: `${CAT[x.c][0]} · ${x.a}${x.d > TODAY.d ? ' · Dated after today' : ''}`, amt: m(x.v), sub: x.c === 'subs' ? subId(x.n) : '' }))).join('');
-    const tod = d === TODAY.d ? '<span class="tod">Today</span>' : '';
+      ? row({ lead: glyph(x.c, { ring: true, b: x.b }), t: esc(x.n), s: `${catName(x.c)} · ${KIND[x.kind][S.lang === 'ru' ? 1 : 0]}${x.d < TODAY.d ? ` · ${tr('handled')}` : ''}`, amt: m(x.v), sub: x.kind === 'renews' ? subId(x.n) : '' })
+      : row({ lead: glyph(x.c, { b: x.b }), t: esc(x.n), s: `${catName(x.c)} · ${esc(x.a)}${x.d > TODAY.d ? ` · ${tr('Dated after today')}` : ''}`, amt: m(x.v), sub: x.c === 'subs' ? subId(x.n) : '' }))).join('');
+    const tod = d === TODAY.d ? `<span class="tod">${tr('Today')}</span>` : '';
     return `<div class="dg${d === S.day ? ' sel' : ''}" id="day-${d}"><div class="gh"><b>${tod}${dayLabel(d)}</b><span class="tab">${fmt(sum(xs))}</span></div><div class="rows">${rows}</div></div>`;
   };
-  return `<div class="page">${S.view === 'planned' ? costCard() : ''}<section class="sec" aria-label="Days of ${MONTH.name}">${days.map(group).join('')}</section></div>`;
+  return `<div class="page">${S.view === 'planned' ? costCard() : ''}<section class="sec" aria-label="${msg('daysOf', { month: monthName(MONTH.m) })}">${days.map(group).join('')}</section></div>`;
 }
 
 /* Subscription cost card (Planned only): the month total of the renewals, a share strip, ranked rows, and the 12-month planned forecast.
@@ -859,7 +1024,7 @@ function rdPath(p, smooth) {
 function radar(items, o) { /* items: [{c100, label (HTML), aria}]; o: {sel, smooth, name} */
   const n = items.length, top = rdTop(Math.max(...items.map((x) => x.c100))), p = items.map((x, i) => rdPt(i, n, x.c100 / top));
   const rings = [1, 2, 3].map((k) => `<circle class="rd-ring" cx="${RD.c}" cy="${RD.c}" r="${(RD.r * k) / 3}"/>`).join('');
-  const ticks = [1, 2, 3].map((k) => `<text class="rd-tick" x="${RD.c + 4}" y="${RD.c - (RD.r * k) / 3 + 11}">${fmtc((top * k) / 3).replace('.00', '')}</text>`).join(''); /* over the area, with a halo */
+  const ticks = [1, 2, 3].map((k) => `<text class="rd-tick" x="${RD.c + 4}" y="${RD.c - (RD.r * k) / 3 + 11}">${whole(fmtc((top * k) / 3))}</text>`).join(''); /* over the area, with a halo */
   const spokes = items.map((_, i) => { const [x, y] = rdPt(i, n, 1); return `<line class="rd-spoke${i === o.sel ? ' on' : ''}" x1="${RD.c}" y1="${RD.c}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; }).join('');
   const d = rdPath(p, o.smooth), dots = p.map(([x, y], i) => `<circle class="rd-dot${i === o.sel ? ' on' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i === o.sel ? 6.5 : 3.5}"/>`).join('');
   const pc = (v) => `${((v / (2 * RD.c)) * 100).toFixed(2)}%`;
@@ -868,7 +1033,7 @@ function radar(items, o) { /* items: [{c100, label (HTML), aria}]; o: {sel, smoo
 }
 function forecast() {
   const months = fcMonths(), subs = fcSubs(), year = months.reduce((t, x) => t + x.c100, 0), sel = FC.sel;
-  const tabs = `<div class="seg rd-seg" role="group" aria-label="Show the plan">${[['month', 'By month'], ['sub', 'By subscription']].map(([id, t]) => `<button type="button" data-rv="${id}" aria-pressed="${id === FC.view}">${t}</button>`).join('')}</div>`;
+  const tabs = `<div class="seg rd-seg" role="group" aria-label="${tr('Show the plan')}">${[['month', 'By month'], ['sub', 'By subscription']].map(([id, t]) => `<button type="button" data-rv="${id}" aria-pressed="${id === FC.view}">${tr(t)}</button>`).join('')}</div>`;
   /* the readout in the Health idiom of Over time: a small label, the large value, a dates line, and a line of parts */
   const read4 = (k, v, dates, parts) => `<p class="fr-k">${k}</p><p class="fr-big">${v}</p><p class="fr-dates">${dates}</p><p class="fr-sub">${parts}</p>`;
   const mk = (x) => `<span class="rd-mk">${x.b ? logo(x.b, 14) : esc(x.n[0])}</span>`; /* a neutral disc: the plot is a neutral measure */
@@ -876,15 +1041,15 @@ function forecast() {
   if (FC.view === 'month') {
     const big = months.reduce((a, b) => (b.c100 > a.c100 ? b : a)), x = months[sel];
     read = x
-      ? read4('Planned amount', fmtc(x.c100), `${MONL[x.m]} ${x.y} · ${x.n} charges`, `<span>${mk(x.top)}Largest charge: ${esc(x.top.n)}, ${fmtc(x.top.c100)}</span>`)
-      : read4('Average a month', fmtc(Math.round(year / 12)), 'Next 12 months', `<span>Largest in ${MONL[big.m]}: ${fmtc(big.c100)}</span>`);
-    chart = radar(months.map((y) => ({ c100: y.c100, label: MON[y.m], aria: `${MONL[y.m]} ${y.y}, planned ${(y.c100 / 100).toFixed(2)} euros, ${y.n} charges` })),
-      { sel, smooth: true, name: `Planned subscriptions by month, ${MONL[months[0].m]} ${months[0].y} to ${MONL[months[11].m]} ${months[11].y}` });
+      ? read4(tr('Planned amount'), fmtc(x.c100), `${monthName(x.m)} ${x.y} · ${count(x.n, ...CHARGES)}`, `<span>${mk(x.top)}${msg('largestCharge', { name: esc(x.top.n), amount: fmtc(x.top.c100) })}</span>`)
+      : read4(tr('Average a month'), fmtc(Math.round(year / 12)), tr('Next 12 months'), `<span>${msg('largestIn', { month: monthName(big.m), amount: fmtc(big.c100) })}</span>`);
+    chart = radar(months.map((y) => ({ c100: y.c100, label: monthShort(y.m), aria: msg('monthAria', { month: `${monthName(y.m)} ${y.y}`, amount: spoken(y.c100), charges: count(y.n, ...CHARGES) }) })),
+      { sel, smooth: true, name: msg('byMonthName', { span: spanLong(months[0], months[11]) }) });
   } else {
     const x = subs[sel] || subs[0];
-    read = read4(subs[sel] ? 'Planned amount' : 'Largest', fmtc(x.c100), `${esc(x.n)} · ${x.cycle} · ${x.k} ${x.k === 1 ? 'charge' : 'charges'}`, `<span>${Math.round((x.c100 * 100) / year)}% of the 12-month total</span>`);
-    chart = radar(subs.map((y) => ({ c100: y.c100, label: mk(y), aria: `${y.n}, planned ${(y.c100 / 100).toFixed(2)} euros in 12 months, ${y.cycle.toLowerCase()}` })),
-      { sel, smooth: false, name: 'Planned 12-month cost of each subscription' });
+    read = read4(tr(subs[sel] ? 'Planned amount' : 'Largest'), fmtc(x.c100), `${esc(x.n)} · ${tr(x.cycle)} · ${count(x.k, ...CHARGES)}`, `<span>${msg('ofYear', { pct: pc(Math.round((x.c100 * 100) / year)) })}</span>`);
+    chart = radar(subs.map((y) => ({ c100: y.c100, label: mk(y), aria: msg('subAria', { name: y.n, amount: spoken(y.c100), cycle: tr(y.cycle === 'Yearly' ? 'yearly' : 'monthly') }) })),
+      { sel, smooth: false, name: tr('Planned 12-month cost of each subscription') });
   }
   return `${tabs}<div class="fc-read" aria-live="polite">${read}</div>${chart}`;
 }
@@ -894,18 +1059,18 @@ function costCard() {
   const pct = (x) => Math.round((x.c100 * 100) / month);
   const strip = xs.map((x) => `<i style="flex:${x.c100};--sc:${tileColor(x)}"></i>`).join('');
   const rows = xs.map((x) => row({
-    lead: `<div class="g">${brandDisc({ b: x.b, cat: x.c }, 'g2', 18)}</div>`, t: esc(x.n), s: `Monthly · on the ${ord(x.d)} · <span class="pc">${pct(x)}%</span>`,
+    lead: `<div class="g">${brandDisc({ b: x.b, cat: x.c }, 'g2', 18)}</div>`, t: esc(x.n), s: `${tr('Monthly')} · ${onDay(x.d)} · <span class="pc">${pc(pct(x))}</span>`,
     amt: m(x.v), sub: x.id,
   })).join('');
   const first = months[0], last = months[11];
   return `<section class="sec subcost" id="subcost" aria-labelledby="subcost-h">
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="fc-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect class="fc-ln" width="1.5" height="5"/></pattern></defs></svg>
-    <div class="sh"><h2 id="subcost-h">Subscriptions in ${MONTH.name}</h2><span class="sp"></span><span class="v">${fmtc(month)}</span></div>
-    <p class="cap3">${xs.length} subscriptions · all monthly</p>
-    <div class="substrip" role="img" aria-label="${esc('Share of each subscription: ' + xs.map((x) => `${x.n} ${pct(x)}%`).join(', '))}">${strip}</div>
+    <div class="sh"><h2 id="subcost-h">${msg('subsIn', { month: monthName(MONTH.m) })}</h2><span class="sp"></span><span class="v">${fmtc(month)}</span></div>
+    <p class="cap3">${count(xs.length, ...SUBSC)} · ${tr('all monthly')}</p>
+    <div class="substrip" role="img" aria-label="${esc(`${tr('Share of each subscription')}: ` + xs.map((x) => `${x.n} ${pc(pct(x))}`).join(', '))}">${strip}</div>
     <div class="rows">${rows}</div>
-    <div class="fc-head"><h3>Next 12 months</h3><span class="v">${fmtc(year)}</span></div>
-    <p class="cap3">${MON[first.m]} ${first.y} to ${MON[last.m]} ${last.y} · planned · ${charges} charges · ${fcSubs().length} subscriptions</p>
+    <div class="fc-head"><h3>${tr('Next 12 months')}</h3><span class="v">${fmtc(year)}</span></div>
+    <p class="cap3">${span(first, last)} · ${tr('planned')} · ${count(charges, ...CHARGES)} · ${count(fcSubs().length, ...SUBSC)}</p>
     <div id="sub-forecast">${forecast()}</div>
     ${rvLinks()}
   </section>`;
@@ -918,8 +1083,8 @@ const RV_DAYS = 60, RV_NEAR = 3;
 const isoOf = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 const TODAY_ISO = isoOf(MONTH.year, MONTH.m, TODAY.d);
 const addDays = (iso, n) => { const t = new Date(iso + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
-const shortDate = (iso) => `${Number(iso.slice(8))} ${MON[Number(iso.slice(5, 7)) - 1]}`;
-const longDate = (iso) => { const t = new Date(iso + 'T00:00:00Z'); return `${WD[(t.getUTCDay() + 6) % 7]} ${t.getUTCDate()} ${MON[t.getUTCMonth()]}`; };
+const shortDate = (iso) => dDay(...isoYMD(iso));
+const longDate = (iso) => dShort(...isoYMD(iso));
 const halfEven = (a, b) => { const q = Math.floor(a / b), r = (a - q * b) * 2; return r < b ? q : r > b ? q + 1 : q % 2 === 0 ? q : q + 1; };
 const RV_TYPES = { video: 'Video', music: 'Music', cloud: 'Cloud storage', mobile: 'Mobile', internet: 'Internet', software: 'Software', learning: 'Learning', other: 'Other' };
 /* every tracked subscription: the September renewals and the yearly ones, with the stored type, the paying account, and the last usage answer */
@@ -936,8 +1101,8 @@ function rvCharges() { /* every charge from today through 60 days, in date order
 }
 function rvDecisions() { /* a price change (decide by the day before) and a yearly renewal (decide by the day before) inside 60 days */
   const end = addDays(TODAY_ISO, RV_DAYS - 1), out = [];
-  Object.entries(RISES).forEach(([n, r]) => { const x = renewals().find((s) => s.n === n), iso = isoOf(r.y, r.m, r.d); if (x && iso > TODAY_ISO && iso <= end) out.push({ x, by: addDays(iso, -1), text: `The price rises from ${fmtc(x.c100)} to ${fmtc(cents(r.v))}, ${Math.round(((cents(r.v) - x.c100) * 100) / x.c100)}% more.` }); });
-  rvCharges().filter((c) => YEARLY.includes(c.x)).forEach((c) => out.push({ x: c.x, by: addDays(c.iso, -1), text: `Renews for ${fmtc(c.c100)}. Cancel before then to stop it.` }));
+  Object.entries(RISES).forEach(([n, r]) => { const x = renewals().find((s) => s.n === n), iso = isoOf(r.y, r.m, r.d); if (x && iso > TODAY_ISO && iso <= end) out.push({ x, by: addDays(iso, -1), text: msg('rises', { a: fmtc(x.c100), b: fmtc(cents(r.v)), pct: pc(Math.round(((cents(r.v) - x.c100) * 100) / x.c100)) }) }); });
+  rvCharges().filter((c) => YEARLY.includes(c.x)).forEach((c) => out.push({ x: c.x, by: addDays(c.iso, -1), text: msg('renewsFor', { amount: fmtc(c.c100) }) }));
   return out.sort((a, b) => a.by.localeCompare(b.by));
 }
 /* Active actual links to any plan; this companion has no link-writing UI. The fixture can supply links for eligibility review. */
@@ -951,7 +1116,7 @@ function rvCheck() { /* The single-space fixture compares eligible candidates, w
       && (sub.counterparty ? r.counterparty === sub.counterparty : r.n.toLocaleLowerCase('en') === x.n.toLocaleLowerCase('en')) && Math.abs(r.d - x.d) <= RV_NEAR);
     candidates.forEach((r) => used.add(r.id));
     const state = candidates.length > 1 ? 'multiple' : candidates.length ? (cents(candidates[0].v) === x.c100 ? 'matched' : 'diff') : x.d >= TODAY.d - RV_NEAR ? 'waiting' : 'missing';
-    const text = { matched: 'Matching record found', multiple: `${candidates.length} possible records: ${candidates.map((r) => `${r.d} ${MONTH.short}`).join(', ')}`, diff: candidates[0] ? `Possible match ${fmt(candidates[0].v)}` : '', waiting: 'Not in your records yet', missing: 'No matching record found' }[state];
+    const text = { matched: tr('Matching record found'), multiple: msg('possible', { n: candidates.length, dates: candidates.map((r) => dDay(MONTH.year, MONTH.m, r.d)).join(', ') }), diff: candidates[0] ? msg('possibleMatch', { amount: fmt(candidates[0].v) }) : '', waiting: tr('Not in your records yet'), missing: tr('No matching record found') }[state];
     return { x, state, text, candidates };
   });
 }
@@ -965,18 +1130,18 @@ const rvCount = () => rvDecisions().length + rvCheck().filter((c) => !['matched'
 function reviewBody() {
   const charges = rvCharges(), total = charges.reduce((t, c) => t + c.c100, 0), dec = rvDecisions(), check = rvCheck(), ask = rvSubs().filter(rvAsk), unused = rvSubs().filter(rvUnused), over = rvOverlaps();
   const accts = Object.entries(rvSubs().reduce((o, x) => { const a = (o[x.acc] ||= { n: 0, c: 0 }); a.n += 1; a.c += x.yearly ? halfEven(x.c100, 12) : x.c100; return o; }, {}));
-  const sec = (title, body, right = '') => `<section class="rv-sec" aria-label="${esc(title)}"><div class="sh2 rv-h"><span>${esc(title)}</span>${right ? `<span>${right}</span>` : ''}</div>${body}</section>`;
+  const sec = (title, body, right = '') => `<section class="rv-sec" aria-label="${esc(tr(title))}"><div class="sh2 rv-h"><span>${esc(tr(title))}</span>${right ? `<span>${right}</span>` : ''}</div>${body}</section>`;
   const r = (x, s, amt) => `<div class="cell rv-row">${rvMark(x)}<span class="k">${esc(x.n)}<small>${s}</small></span>${amt !== undefined ? `<span class="v">${amt}</span>` : ''}</div>`;
-  const asks = ask.map((x) => `<div class="grp rv-ask" role="group" aria-label="${esc(`Do you still use ${x.n}?`)}">${r(x, x.used ? `Last confirmed ${shortDate(x.used)}` : 'Not checked yet', `${fmtc(rvYear(x))} a year`)}<div class="rv-btns"><button type="button" class="btn-secondary" data-rv-use="${x.id}:yes">Yes, I use it</button><button type="button" class="btn-secondary" data-rv-use="${x.id}:no">Not really</button></div></div>`).join('');
+  const asks = ask.map((x) => `<div class="grp rv-ask" role="group" aria-label="${esc(msg('stillUse', { name: x.n }))}">${r(x, x.used ? msg('lastConfirmed', { date: shortDate(x.used) }) : tr('Not checked yet'), msg('aYear', { amount: fmtc(rvYear(x)) }))}<div class="rv-btns"><button type="button" class="btn-secondary" data-rv-use="${x.id}:yes">${tr('Yes, I use it')}</button><button type="button" class="btn-secondary" data-rv-use="${x.id}:no">${tr('Not really')}</button></div></div>`).join('');
   const save = unused.reduce((t, x) => t + rvYear(x), 0);
-  return `<div class="rv-hero"><span class="hero-sm">${fmtc(total)}</span><p class="sub">Next 60 days · ${shortDate(TODAY_ISO)} to ${shortDate(addDays(TODAY_ISO, RV_DAYS - 1))} · ${charges.length} charges</p></div>`
-    + sec('Needs a decision', dec.length ? `<div class="grp">${dec.map((d) => r(d.x, esc(d.text), `Decide by ${shortDate(d.by)}`)).join('')}</div>` : '<p class="sub">Nothing needs a decision in the next 60 days.</p>')
-    + sec('Checked against records', `<div class="grp">${check.map((c) => r(c.x, `Planned ${c.x.d} ${MONTH.short} · ${esc(c.text)}`, fmtc(c.x.c100))).join('')}</div><p class="foot2">Possible matches are unlinked accepted expenses in the same space and currency, with the same counterparty or payee, within 3 days of the plan. No payment is confirmed. Review and link a record in the app to confirm it.</p>`, check.every((c) => c.state === 'matched') ? 'Matching records found' : '')
+  return `<div class="rv-hero"><span class="hero-sm">${fmtc(total)}</span><p class="sub">${tr('Next 60 days')} · ${msg('span', { a: shortDate(TODAY_ISO), b: shortDate(addDays(TODAY_ISO, RV_DAYS - 1)) })} · ${count(charges.length, ...CHARGES)}</p></div>`
+    + sec('Needs a decision', dec.length ? `<div class="grp">${dec.map((d) => r(d.x, esc(d.text), msg('decideBy', { date: shortDate(d.by) }))).join('')}</div>` : `<p class="sub">${tr('Nothing needs a decision in the next 60 days.')}</p>`)
+    + sec('Checked against records', `<div class="grp">${check.map((c) => r(c.x, `${msg('plannedOn', { date: dDay(MONTH.year, MONTH.m, c.x.d) })} · ${esc(c.text)}`, fmtc(c.x.c100))).join('')}</div><p class="foot2">${tr('Possible matches are unlinked accepted expenses in the same space and currency, with the same counterparty or payee, within 3 days of the plan. No payment is confirmed. Review and link a record in the app to confirm it.')}</p>`, check.every((c) => c.state === 'matched') ? tr('Matching records found') : '')
     + (ask.length ? sec('Still using these?', asks) : '')
-    + (unused.length ? sec('Could save', `<div class="grp">${unused.map((x) => r(x, `Marked as not used on ${shortDate(rvUse(x).at)}`, `${fmtc(rvYear(x))} a year`)).join('')}</div><p class="foot2">Cancel what you do not use to save ${fmtc(save)} a year. Nothing changes until you pause or cancel.</p>`, `${fmtc(save)} a year`) : '')
-    + (over.length ? sec('Overlaps', over.map(([k, xs]) => `<div class="sh2">${xs.length} subscriptions of type ${RV_TYPES[k].toLowerCase()}</div><div class="grp">${xs.map((x) => r(x, x.yearly ? 'Yearly' : 'Monthly', `${fmtc(x.yearly ? halfEven(x.c100, 12) : x.c100)} a month`)).join('')}</div>`).join('') + '<p class="foot2">Subscriptions of one type can do the same job. Check that you need each one.</p>') : '')
+    + (unused.length ? sec('Could save', `<div class="grp">${unused.map((x) => r(x, msg('notUsed', { date: shortDate(rvUse(x).at) }), msg('aYear', { amount: fmtc(rvYear(x)) }))).join('')}</div><p class="foot2">${msg('couldSave', { amount: fmtc(save) })}</p>`, msg('aYear', { amount: fmtc(save) })) : '')
+    + (over.length ? sec('Overlaps', over.map(([k, xs]) => `<div class="sh2">${msg('ofType', { count: count(xs.length, ...SUBSC), lower: RV_TYPES[k].toLowerCase(), type: typeName(k) })}</div><div class="grp">${xs.map((x) => r(x, tr(x.yearly ? 'Yearly' : 'Monthly'), msg('aMonth', { amount: fmtc(x.yearly ? halfEven(x.c100, 12) : x.c100) }))).join('')}</div>`).join('') + `<p class="foot2">${tr('Subscriptions of one type can do the same job. Check that you need each one.')}</p>`) : '')
     + sec('Charges in the next 60 days', `<div class="grp">${charges.map((c) => r(c.x, longDate(c.iso), fmtc(c.c100))).join('')}</div>`, fmtc(total))
-    + sec('Paid from', `<div class="grp">${accts.map(([a, v]) => `<div class="cell"><span class="k">${esc(a)}<small>${v.n} subscriptions</small></span><span class="v">${fmtc(v.c)} a month</span></div>`).join('')}</div><p class="foot2">If a card or an account changes, these subscriptions need the new details.</p>`);
+    + sec('Paid from', `<div class="grp">${accts.map(([a, v]) => `<div class="cell"><span class="k">${esc(a)}<small>${count(v.n, ...SUBSC)}</small></span><span class="v">${msg('aMonth', { amount: fmtc(v.c) })}</span></div>`).join('')}</div><p class="foot2">${tr('If a card or an account changes, these subscriptions need the new details.')}</p>`);
 }
 
 /* Recorded monthly subscription-category spending in this companion fixture, not derived from current terms.
@@ -991,24 +1156,24 @@ function rvComparison(months) {
   });
   const total = (xs) => xs.reduce((t, x) => t + (x.c100 ?? 0), 0), known = total(past), planned = total(months);
   const missing = past.filter((x) => x.c100 === null).length, partial = past.some((x) => x.partial), incomplete = missing > 0 || partial;
-  const range = (xs) => `${MON[xs[0].m]} ${xs[0].y} to ${MON[xs.at(-1).m]} ${xs.at(-1).y}`;
-  const nextText = `${range(months)} · Planned: ${fmtc(planned)}`, pastText = `${range(past)} · Recorded subtotal: ${fmtc(known)}`;
-  const coverage = [missing ? `${missing} ${missing === 1 ? 'month unavailable' : 'months unavailable'}` : '', partial ? `${MONTH.name} is in progress; records through ${TODAY.d} ${MONTH.short}` : ''].filter(Boolean).join(' · ');
-  const summary = incomplete ? `Incomplete · ${coverage}` : `${fmtc(Math.abs(planned - known))} ${planned >= known ? 'more' : 'less'} than the last 12 months${known ? `, ${Math.round((Math.abs(planned - known) * 100) / known)}%` : ''}`;
+  const range = (xs) => span(xs[0], xs.at(-1));
+  const nextText = `${range(months)} · ${tr('Planned')}: ${fmtc(planned)}`, pastText = `${range(past)} · ${tr('Recorded subtotal')}: ${fmtc(known)}`;
+  const coverage = [missing ? count(missing, ['month unavailable', 'months unavailable'], ['месяц недоступен', 'месяца недоступны', 'месяцев недоступны']) : '', partial ? msg('inProgress', { month: monthName(MONTH.m), date: dDay(MONTH.year, MONTH.m, TODAY.d) }) : ''].filter(Boolean).join(' · ');
+  const summary = incomplete ? `${tr('Incomplete')} · ${coverage}` : msg(planned >= known ? 'moreThan' : 'lessThan', { amount: fmtc(Math.abs(planned - known)), pct: known ? `, ${pc(Math.round((Math.abs(planned - known) * 100) / known))}` : '' });
   const cumulative = (xs) => { let n = 0; return xs.map((x) => x.c100 === null ? null : (n += x.c100)); }, P = cumulative(past), N = cumulative(months);
   const W = 320, H = 140, x0 = 4, x1 = W - 4, y1 = H - 18, top = Math.max(1, known, planned) * 1.08, X = (i) => x0 + (i / 11) * (x1 - x0), Y = (v) => y1 - (v / top) * (y1 - 10);
   const line = (xs) => xs.map((v, i) => v === null ? '' : `${i && xs[i - 1] !== null ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
   const label = `${nextText}; ${pastText}; ${summary}`;
-  return `<p class="sv-diff">${esc(summary)}</p><svg class="sv-cmp" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><line class="sv-base" x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}"/><path class="sv-past" d="${line(P)}"/><path class="sv-next" d="${line(N)}"/><circle class="sv-end" cx="${X(11).toFixed(1)}" cy="${Y(planned).toFixed(1)}" r="3.5"/><text class="sv-t" x="${x0}" y="${H - 3}">Month 1</text><text class="sv-t" x="${x1}" y="${H - 3}" text-anchor="end">Month 12</text></svg>`
-    + `<p class="sv-legend"><span><i class="next" aria-hidden="true"></i>${esc(nextText)}</span><span><i class="past" aria-hidden="true"></i>${esc(pastText)}</span></p><p class="foot2 sv-key">Solid: available recorded subtotal, with gaps for unavailable months. Dashed: planned. Missing history is not zero.</p>`;
+  return `<p class="sv-diff">${esc(summary)}</p><svg class="sv-cmp" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><line class="sv-base" x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}"/><path class="sv-past" d="${line(P)}"/><path class="sv-next" d="${line(N)}"/><circle class="sv-end" cx="${X(11).toFixed(1)}" cy="${Y(planned).toFixed(1)}" r="3.5"/><text class="sv-t" x="${x0}" y="${H - 3}">${msg('monthN', { n: 1 })}</text><text class="sv-t" x="${x1}" y="${H - 3}" text-anchor="end">${msg('monthN', { n: 12 })}</text></svg>`
+    + `<p class="sv-legend"><span><i class="next" aria-hidden="true"></i>${esc(nextText)}</span><span><i class="past" aria-hidden="true"></i>${esc(pastText)}</span></p><p class="foot2 sv-key">${tr('Solid: available recorded subtotal, with gaps for unavailable months. Dashed: planned. Missing history is not zero.')}</p>`;
 }
 
 function costsBody() {
   const months = fcMonths(), subs = fcSubs(), year = months.reduce((t, x) => t + x.c100, 0), avg = Math.round(year / 12), big = Math.max(...months.flatMap((mo) => mo.charges.map((c) => c.c100)));
-  const sec = (title, body, right = '') => `<section class="rv-sec" aria-label="${esc(title)}"><div class="sh2 rv-h"><span>${esc(title)}</span>${right ? `<span>${right}</span>` : ''}</div>${body}</section>`;
+  const sec = (title, body, right = '') => `<section class="rv-sec" aria-label="${esc(tr(title))}"><div class="sh2 rv-h"><span>${esc(tr(title))}</span>${right ? `<span>${right}</span>` : ''}</div>${body}</section>`;
   const card = (body) => `<div class="grp sv-card">${body}</div>`, f = (v) => v.toFixed(2);
   /* 1. renewal calendar */
-  const tiles = months.map((mo, i) => `<div class="sv-tile${mo.c100 > avg * 1.15 ? ' high' : ''}" role="listitem" aria-label="${esc(`${MONL[mo.m]} ${mo.y}, planned ${(mo.c100 / 100).toFixed(2)} euros, ${mo.n} charges`)}"><span class="m" aria-hidden="true">${MON[mo.m]}</span><span class="v" aria-hidden="true">${fmtc(mo.c100).replace(/\.\d\d$/, '')}</span><span class="d" aria-hidden="true">${mo.charges.map((c) => `<i${c.c100 >= big * 0.6 && c.c100 > 2000 ? ' class="lg"' : ''}></i>`).join('')}</span></div>`).join('');
+  const tiles = months.map((mo, i) => `<div class="sv-tile${mo.c100 > avg * 1.15 ? ' high' : ''}" role="listitem" aria-label="${esc(msg('monthAria', { month: `${monthName(mo.m)} ${mo.y}`, amount: spoken(mo.c100), charges: count(mo.n, ...CHARGES) }))}"><span class="m" aria-hidden="true">${monthShort(mo.m)}</span><span class="v" aria-hidden="true">${fmtc(mo.c100).replace(/[.,]\d\d(?=\D*$)/, '')}</span><span class="d" aria-hidden="true">${mo.charges.map((c) => `<i${c.c100 >= big * 0.6 && c.c100 > 2000 ? ' class="lg"' : ''}></i>`).join('')}</span></div>`).join('');
   /* 2. charge stream: days from 1 Oct to 30 Sep */
   const a = Date.UTC(months[0].y, months[0].m, 1), b = Date.UTC(months[11].y, months[11].m + 1, 1), X = (y, m, d) => ((Date.UTC(y, m, d) - a) / (b - a)) * 100;
   const stream = subs.map((x) => {
@@ -1016,46 +1181,46 @@ function costsBody() {
     const [y0, m0, d0] = dates[0], [y1, m1, d1] = dates[dates.length - 1], rise = RISES[x.n];
     const svg = `<svg viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true" focusable="false">${months.map((mo) => `<line class="sv-gl" x1="${f(X(mo.y, mo.m, 1))}" x2="${f(X(mo.y, mo.m, 1))}" y1="0" y2="16"/>`).join('')}<rect class="sv-span" x="${f(X(y0, m0, d0))}" y="5" width="${f(Math.max(0.8, X(y1, m1, d1 + 1) - X(y0, m0, d0)))}" height="6"/><rect fill="url(#rv-hatch)" x="${f(X(y0, m0, d0))}" y="5" width="${f(Math.max(0.8, X(y1, m1, d1 + 1) - X(y0, m0, d0)))}" height="6"/>${rise ? `<path class="sv-chg" d="M${f(X(rise.y, rise.m, rise.d))} 0l2.2 3.4h-4.4z"/>` : ''}</svg>`;
     const dots = `<svg class="sv-dots" viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true" focusable="false">${dates.map(([y, m, d]) => `<circle class="sv-tick" cx="${f(X(y, m, d))}" cy="8" r="${x.k === 1 ? 3.4 : 2.4}"/>`).join('')}</svg>`;
-    return `<div class="sv-row" role="listitem" aria-label="${esc(`${x.n}: ${dates.length} ${dates.length === 1 ? 'charge' : 'charges'}, ${d0} ${MON[m0]} to ${d1} ${MON[m1]}`)}"><span class="n" aria-hidden="true">${esc(x.n)}</span>${svg}${dots}</div>`;
+    return `<div class="sv-row" role="listitem" aria-label="${esc(`${x.n}: ${count(dates.length, ...CHARGES)}, ${msg('span', { a: dDay(y0, m0, d0), b: dDay(y1, m1, d1) })}`)}"><span class="n" aria-hidden="true">${esc(x.n)}</span>${svg}${dots}</div>`;
   }).join(' ');
-  const axis = months.map((mo, i) => (i % 3 === 0 ? `<span style="left:${f(X(mo.y, mo.m, 1))}%">${MON[mo.m]}</span>` : '')).join('');
+  const axis = months.map((mo, i) => (i % 3 === 0 ? `<span style="left:${f(X(mo.y, mo.m, 1))}%">${monthShort(mo.m)}</span>` : '')).join('');
   /* 3. months by type: ink strengths by rank; the rows are the legend */
   const kindOf = (c) => (SUBS[c.id] ? SUBS[c.id].kind : c.kind) || 'other'; /* a September renewal keeps kind: 'renews' for the agenda; its type is in SUBS */
   const types = Object.entries(subs.reduce((o, x) => { const k = kindOf(x); o[k] = (o[k] || 0) + x.c100; return o; }, {})).sort((p, q) => q[1] - p[1]);
   const INK = [1, 0.7, 0.5, 0.34, 0.22, 0.14], rank = Object.fromEntries(types.map(([k], i) => [k, INK[Math.min(i, INK.length - 1)]]));
   const H = 120, max = Math.max(...months.map((mo) => mo.c100)) * 1.1, W = 100 / 12;
   const cols = months.map((mo, i) => { let y = H; const parts = types.map(([k]) => [k, mo.charges.filter((c) => kindOf(c) === k).reduce((t, c) => t + c.c100, 0)]).filter(([, v]) => v).map(([k, v]) => { const hh = (v / max) * H; y -= hh; return `<rect class="sv-seg" x="${f(i * W + W * 0.18)}" y="${f(y + 0.6)}" width="${f(W * 0.64)}" height="${f(Math.max(0.5, hh - 1.2))}" style="opacity:${rank[k]}"/>`; }).join(''); return `${parts}<rect fill="url(#rv-hatch)" x="${f(i * W + W * 0.18)}" y="${f(y)}" width="${f(W * 0.64)}" height="${f(H - y)}"/>`; }).join('');
-  const legend = `<div class="grp">${types.map(([k, v]) => `<div class="cell"><span class="sv-sw" style="opacity:${rank[k]}" aria-hidden="true"></span><span class="k">${RV_TYPES[k]}</span><span class="v">${fmtc(v)} · ${Math.round((v * 100) / year)}%</span></div>`).join('')}</div>`;
+  const legend = `<div class="grp">${types.map(([k, v]) => `<div class="cell"><span class="sv-sw" style="opacity:${rank[k]}" aria-hidden="true"></span><span class="k">${typeName(k)}</span><span class="v">${fmtc(v)} · ${pc(Math.round((v * 100) / year))}</span></div>`).join('')}</div>`;
   /* 4. Full future and historical twelve-month windows; unavailable history stays incomplete. */
   const cmp = rvComparison(months);
   /* 5. share of September spending */
   const spent = cents(sum(RECORDED)), share = Math.round((avg * 100) / spent);
   /* 6. a month or 12 months for the rows */
-  const per = `<div class="seg sv-per" role="group" aria-label="Show amounts">${[['year', 'In 12 months'], ['month', 'A month']].map(([k, t]) => `<button type="button" data-rv-per="${k}" aria-pressed="${RV.per === k}">${t}</button>`).join('')}</div>`;
-  const rows = `<div class="grp">${subs.map((x) => `<div class="cell rv-row">${rvMark(x)}<span class="k">${esc(x.n)}<small>${RV.per === 'month' ? 'Average a month' : `${x.k} ${x.k === 1 ? 'charge' : 'charges'} in 12 months`}</small></span><span class="v">${fmtc(RV.per === 'month' ? halfEven(x.c100, 12) : x.c100)}</span></div>`).join('')}</div>`;
+  const per = `<div class="seg sv-per" role="group" aria-label="${tr('Show amounts')}">${[['year', 'In 12 months'], ['month', 'A month']].map(([k, t]) => `<button type="button" data-rv-per="${k}" aria-pressed="${RV.per === k}">${tr(t)}</button>`).join('')}</div>`;
+  const rows = `<div class="grp">${subs.map((x) => `<div class="cell rv-row">${rvMark(x)}<span class="k">${esc(x.n)}<small>${RV.per === 'month' ? tr('Average a month') : msg('in12', { charges: count(x.k, ...CHARGES) })}</small></span><span class="v">${fmtc(RV.per === 'month' ? halfEven(x.c100, 12) : x.c100)}</span></div>`).join('')}</div>`;
   /* 7. what if */
   const off = subs.filter((x) => RV.off.includes(x.n)), save = off.reduce((t, x) => t + x.c100, 0), rest = year - save;
-  const what = card(`<p class="sv-diff" aria-live="polite">${off.length ? `Save ${fmtc(save)} in 12 months, about ${fmtc(halfEven(save, 12))} a month` : 'Turn on a subscription to see the plan without it.'}</p><div class="sv-bars" role="img" aria-label="${esc(`Current plan ${fmtc(year)}; without the chosen subscriptions ${fmtc(rest)}; saving ${fmtc(save)}`)}"><div class="sv-bar"><span class="k">Current plan</span><span class="trk"><i style="width:100%"></i></span><span class="v">${fmtc(year)}</span></div><div class="sv-bar what"><span class="k">What if</span><span class="trk"><i style="width:${((rest * 100) / year).toFixed(1)}%"></i></span><span class="v">${fmtc(rest)}</span></div></div>`)
-    + `<div class="grp" role="group" aria-label="Leave out of the plan">${subs.map((x) => `<div class="cell"><span class="k" id="wf-${esc(x.n.replace(/\W+/g, ''))}">${esc(x.n)}<small>${fmtc(x.c100)}</small></span><button type="button" class="tog${RV.off.includes(x.n) ? ' on' : ''}" role="switch" aria-checked="${RV.off.includes(x.n)}" aria-labelledby="wf-${esc(x.n.replace(/\W+/g, ''))}" data-rv-off="${esc(x.n)}"><span></span></button></div>`).join('')}</div><p class="foot2">A what-if only. Nothing is paused or cancelled, and the plan stays the same.</p>`;
-  return `<div class="rv-hero"><span class="hero-sm">${fmtc(year)}</span><p class="sub">Next 12 months · ${MON[months[0].m]} ${months[0].y} to ${MON[months[11].m]} ${months[11].y} · planned</p></div>`
-    + sec('Renewal calendar', card(`<div class="sv-cal" role="list" aria-label="Renewal calendar">${tiles}</div><p class="foot2 sv-key">A dot is a charge; a large dot is a charge above €20. A bold month costs more than the average month.</p>`))
-    + sec('Charge stream', card(`<div class="sv-stream" role="list" aria-label="Charges of each subscription over the next 12 months">${stream}</div><div class="sv-axis" aria-hidden="true"><span></span><div>${axis}</div></div><p class="foot2 sv-key">A bar runs from the first to the last planned charge; a dot is a charge; a triangle is a price change.</p>`))
-    + sec('By type', card(`<svg class="sv-stack" viewBox="0 0 100 ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(`Planned cost by month and type. ${types.map(([k, v]) => `${RV_TYPES[k]} ${fmtc(v)}`).join(', ')}`)}">${cols}</svg><div class="sv-ml" aria-hidden="true">${months.map((mo) => `<span>${MON[mo.m][0]}</span>`).join('')}</div>`) + legend)
+  const what = card(`<p class="sv-diff" aria-live="polite">${off.length ? msg('saveIn12', { amount: fmtc(save), month: fmtc(halfEven(save, 12)) }) : tr('Turn on a subscription to see the plan without it.')}</p><div class="sv-bars" role="img" aria-label="${esc(msg('whatIfAria', { a: fmtc(year), b: fmtc(rest), c: fmtc(save) }))}"><div class="sv-bar"><span class="k">${tr('Current plan')}</span><span class="trk"><i style="width:100%"></i></span><span class="v">${fmtc(year)}</span></div><div class="sv-bar what"><span class="k">${tr('What if')}</span><span class="trk"><i style="width:${((rest * 100) / year).toFixed(1)}%"></i></span><span class="v">${fmtc(rest)}</span></div></div>`)
+    + `<div class="grp" role="group" aria-label="${tr('Leave out of the plan')}">${subs.map((x) => `<div class="cell"><span class="k" id="wf-${esc(x.n.replace(/\W+/g, ''))}">${esc(x.n)}<small>${fmtc(x.c100)}</small></span><button type="button" class="tog${RV.off.includes(x.n) ? ' on' : ''}" role="switch" aria-checked="${RV.off.includes(x.n)}" aria-labelledby="wf-${esc(x.n.replace(/\W+/g, ''))}" data-rv-off="${esc(x.n)}"><span></span></button></div>`).join('')}</div><p class="foot2">${tr('A what-if only. Nothing is paused or cancelled, and the plan stays the same.')}</p>`;
+  return `<div class="rv-hero"><span class="hero-sm">${fmtc(year)}</span><p class="sub">${tr('Next 12 months')} · ${span(months[0], months[11])} · ${tr('planned')}</p></div>`
+    + sec('Renewal calendar', card(`<div class="sv-cal" role="list" aria-label="${tr('Renewal calendar')}">${tiles}</div><p class="foot2 sv-key">${msg('dotKey', { amount: whole(fmt(20)) })}</p>`))
+    + sec('Charge stream', card(`<div class="sv-stream" role="list" aria-label="${tr('Charges of each subscription over the next 12 months')}">${stream}</div><div class="sv-axis" aria-hidden="true"><span></span><div>${axis}</div></div><p class="foot2 sv-key">${tr('A bar runs from the first to the last planned charge; a dot is a charge; a triangle is a price change.')}</p>`))
+    + sec('By type', card(`<svg class="sv-stack" viewBox="0 0 100 ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(`${tr('Planned cost by month and type.')} ${types.map(([k, v]) => `${typeName(k)} ${fmtc(v)}`).join(', ')}`)}">${cols}</svg><div class="sv-ml" aria-hidden="true">${months.map((mo) => `<span>${monthInitial(mo.m)}</span>`).join('')}</div>`) + legend)
     + sec('Compared with the last 12 months', card(cmp))
-    + sec('Share of the month', `<div class="grp"><div class="cell"><span class="k">Of September spending<small>${fmtc(avg)} of ${fmtc(spent)}</small></span><span class="v">${share}%</span></div></div><p class="foot2">The planned average month of subscriptions against the recorded expense of September.</p>`)
+    + sec('Share of the month', `<div class="grp"><div class="cell"><span class="k">${msg('ofSpending', { month: monthName(MONTH.m) })}<small>${msg('ofDays', { n: fmtc(avg), total: fmtc(spent) })}</small></span><span class="v">${pc(share)}</span></div></div><p class="foot2">${msg('shareKey', { month: monthName(MONTH.m) })}</p>`)
     + sec('By subscription', per + rows)
     + sec('What if', what);
 }
 function reviewSheet() {
   if (!RV.open) return '';
-  const title = RV.open === 'review' ? 'Subscription review' : 'Subscription costs';
+  const title = tr(RV.open === 'review' ? 'Subscription review' : 'Subscription costs');
   return `<div class="dim" data-rv-close></div><div class="sheet rv-sheet" role="dialog" aria-modal="true" tabindex="-1" aria-label="${title}">
-    <div class="grab" aria-hidden="true"></div><div class="nav"><span class="tb ph"></span><div class="ttl">${title}</div><button class="tb glass" type="button" aria-label="Close" data-rv-close>${sf('xmark')}</button></div>
+    <div class="grab" aria-hidden="true"></div><div class="nav"><span class="tb ph"></span><div class="ttl">${title}</div><button class="tb glass" type="button" aria-label="${tr('Close')}" data-rv-close>${sf('xmark')}</button></div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="rv-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect class="fc-ln" width="1.5" height="5"/></pattern></defs></svg>
     <div class="body">${RV.open === 'review' ? reviewBody() : costsBody()}</div></div>`;
 }
 /* The links under the plan in the cost card */
-const rvLinks = () => { const n = rvCount(); return `<div class="rv-links"><button type="button" class="row" data-rv-open="review"><div class="g">${lc('calendar-sync')}</div><div class="tx"><div class="t">Subscription review</div><div class="s">Next 60 days</div></div><div class="amt"><div class="a rv-n">${n ? `${n} to review` : 'All clear'}</div></div></button><button type="button" class="row" data-rv-open="costs"><div class="g">${lc('chart-line')}</div><div class="tx"><div class="t">Cost views</div><div class="s">Calendar, stream, types, and what-if</div></div></button></div>`; };
+const rvLinks = () => { const n = rvCount(); return `<div class="rv-links"><button type="button" class="row" data-rv-open="review"><div class="g">${lc('calendar-sync')}</div><div class="tx"><div class="t">${tr('Subscription review')}</div><div class="s">${tr('Next 60 days')}</div></div><div class="amt"><div class="a rv-n">${n ? msg('toReview', { n }) : tr('All clear')}</div></div></button><button type="button" class="row" data-rv-open="costs"><div class="g">${lc('chart-line')}</div><div class="tx"><div class="t">${tr('Cost views')}</div><div class="s">${tr('Calendar, stream, types, and what-if')}</div></div></button></div>`; };
 function bindReview(root) {
   const again = (focus) => { render(); (document.querySelector(focus) || document.querySelector('.sheet'))?.focus(); };
   root.querySelectorAll('[data-rv-open]').forEach((el) => el.addEventListener('click', () => { RV.open = el.dataset.rvOpen; DETAIL = null; S.add = ''; RECORD = null; update(); }));
@@ -1071,10 +1236,13 @@ const CYCLES = { weekly: ['Weekly', 'a week', 52], monthly: ['Monthly', 'a month
 /* Discovery candidates. The last charge of each series is the September record in RECORDED (Mobile plan 12.00 on 7 Sep, Internet 24.90 on 2 Sep,
    Electricity 50.50 on 14 Sep). The earlier charges of each series (2, 3, and 4) are synthetic history before September and are not in this fixture. */
 const CANDIDATES = {
-  mobile: { b: '', name: 'Mobile plan', amount: 12, cat: 'subs', count: 3, day: 7, hint: `${fmt(12)} monthly · 3 similar charges` },
-  internet: { b: '', name: 'Internet', amount: 24.90, cat: 'subs', count: 4, day: 2, hint: `${fmt(24.90)} monthly · 4 similar charges` },
-  electricity: { b: '', name: 'Electricity', amount: 50.50, cat: 'housing', count: 5, day: 14, range: '€38–55', hint: '€38–55 monthly · 5 similar charges · variable price' },
+  mobile: { b: '', name: 'Mobile plan', amount: 12, cat: 'subs', count: 3, day: 7 },
+  internet: { b: '', name: 'Internet', amount: 24.90, cat: 'subs', count: 4, day: 2 },
+  electricity: { b: '', name: 'Electricity', amount: 50.50, cat: 'housing', count: 5, day: 14, range: [38, 55] },
 };
+/* the price of a candidate: the amount, or the range of a variable price ("€38–55" / "38–55 €") */
+const candPrice = (c) => (!c.range ? fmt(c.amount) : S.lang === 'ru' ? `${c.range[0]}–${c.range[1]} €` : `€${c.range[0]}–${c.range[1]}`);
+const candHint = (c) => `${candPrice(c)} ${tr('monthly')} · ${count(c.count, ...SIMILAR)}${c.range ? ` · ${tr('variable price')}` : ''}`;
 /* Session state of the found review: on = selected, off = Not a subscription, added = saved from the review, saved = the last plural save. Reload resets it. */
 const FOUND = { on: new Set(), off: new Set(), added: new Set(), saved: [] };
 const candIds = () => Object.keys(CANDIDATES).filter((id) => !FOUND.off.has(id) && !FOUND.added.has(id));
@@ -1082,15 +1250,15 @@ const candMark = (c) => `<span class="g2" style="background:var(--c-${c.cat})">$
 let PICK_Q = '';
 let DETAIL = null;
 /* the draft of each step; dirty = the person typed something, so Close and swipe ask before discarding */
-const BASE = { b: 'netflix', name: 'Netflix', amount: 12.99, cur: 'EUR', cycle: 'monthly', next: 'Thu 22 Oct', cat: 'subs', fromRule: true, acc: 'Everyday', trial: false, trialEnd: 'Thu 22 Oct', remind: 'None', note: '', dirty: true, typing: false, error: '' };
+const BASE = { b: 'netflix', name: 'Netflix', amount: 12.99, cur: 'EUR', cycle: 'monthly', next: '2026-10-22', cat: 'subs', fromRule: true, acc: 'Everyday', trial: false, trialEnd: '2026-10-22', remind: 'None', note: '', dirty: true, typing: false, error: '' };
 const PICKED = { b: 'netflix', name: 'Netflix', cat: 'subs' };
 function draftFor(step) {
   const d = { ...BASE, ...PICKED };
   if (step === 'form') { d.typing = true; }
   if (step === 'empty') { d.amount = 0; d.dirty = false; d.typing = true; }
   if (step === 'invalid') { d.amount = 0; d.typing = true; d.error = 'Enter an amount above zero'; d.raw = '0.00'; }
-  if (step === 'trial') { d.trial = true; d.next = 'Thu 22 Oct'; d.remind = '2 days before the trial ends'; }
-  if (step === 'custom') { d.b = ''; d.name = ''; d.cycle = 'custom'; d.next = 'Sat 31 Oct'; d.fromRule = false; d.cat = 'subs'; }
+  if (step === 'trial') { d.trial = true; d.next = '2026-10-22'; d.remind = '2 days before the trial ends'; }
+  if (step === 'custom') { d.b = ''; d.name = ''; d.cycle = 'custom'; d.next = '2026-10-31'; d.fromRule = false; d.cat = 'subs'; }
   return d;
 }
 let DRAFT = draftFor('form');
@@ -1102,9 +1270,9 @@ function subscriptionPreset(step) {
   PICK_Q = ''; FOUND.on.clear(); FOUND.saved = []; DETAIL = null;
 }
 const yearly = (v, cycle) => r2(v * CYCLES[cycle][2]);
-const phrase = (d) => `${fmt(d.amount)} ${CYCLES[d.cycle][1]}`;
-const navBtn = (act, icon, label) => `<button class="tb glass" type="button" aria-label="${label}" data-add="${act}">${sf(icon)}</button>`;
-const addTitle = () => (DRAFT.editing ? 'Edit subscription' : 'Add subscription');
+const phrase = (d) => `${fmt(d.amount)} ${tr(CYCLES[d.cycle][1])}`;
+const navBtn = (act, icon, label) => `<button class="tb glass" type="button" aria-label="${tr(label)}" data-add="${act}">${sf(icon)}</button>`;
+const addTitle = () => tr(DRAFT.editing ? 'Edit subscription' : 'Add subscription');
 const nav = (back, closeAct) => `<div class="grab" aria-hidden="true"></div><div class="nav">${back ? navBtn(back, 'chevron.backward', 'Back') : '<span class="tb ph"></span>'}<div class="ttl">${addTitle()}</div>${navBtn(closeAct, 'xmark', 'Close')}</div>`;
 const brandDisc = (d, cls, size) => (d.b
   ? `<span class="${cls}" style="background:${BRANDS[d.b][1]}">${logo(d.b, size)}</span>`
@@ -1117,19 +1285,19 @@ function pickResults() {
   const hit = (t) => !q || t.toLowerCase().includes(q.toLowerCase());
   const brands = Object.entries(BRANDS).filter(([, [title]]) => hit(title));
   const ids = candIds().filter((id) => hit(CANDIDATES[id].name));
-  if (q && !brands.length && !ids.length) return `<p class="nomatch">No match.</p><div class="grp"><button type="button" class="cell act" data-add="custom" data-brand="" data-custom-name="${esc(q)}"><span class="g2 plain">${sf('plus')}</span><span class="k">Add “${esc(q)}” as a custom subscription</span></button></div>`;
+  if (q && !brands.length && !ids.length) return `<p class="nomatch">${tr('No match.')}</p><div class="grp"><button type="button" class="cell act" data-add="custom" data-brand="" data-custom-name="${esc(q)}"><span class="g2 plain">${sf('plus')}</span><span class="k">${msg('addCustom', { q: esc(q) })}</span></button></div>`;
   const popular = brands.map(([id, [title, hex]]) => `<button type="button" data-add="form" data-brand="${id}" aria-label="${esc(title)}"><span class="disc2" style="--bc:${hex}">${logo(id, 28)}</span>${esc(title)}</button>`).join('')
-    + `<button type="button" data-add="custom" data-brand="" aria-label="Custom service"><span class="disc2 plain">${sf('plus')}</span>Custom</button>`;
-  const cands = ids.map((id) => { const c = CANDIDATES[id]; return `<a class="cell lead-g" href="#" data-add="form" data-cand="${id}">${candMark(c)}<span class="k">${esc(c.name)}<small>${esc(c.hint)}</small></span><span class="chev">${sf('chevron.forward')}</span></a>`; }).join('');
-  const review = q ? '' : `<a class="cell act" href="#" data-add="found"><span class="k">Review all (${ids.length})</span><span class="chev">${sf('chevron.forward')}</span></a>`;
-  return `<div class="sh2">Popular</div><div class="grp"><div class="svc">${popular}</div></div>
-      ${ids.length ? `<div class="sh2">Found in your records</div><div class="grp">${cands}${review}</div>
-      <p class="sub">Candidates come from at least three similar charges in this space. Nothing is created until you save.</p>` : ''}`;
+    + `<button type="button" data-add="custom" data-brand="" aria-label="${tr('Custom service')}"><span class="disc2 plain">${sf('plus')}</span>${tr('Custom')}</button>`;
+  const cands = ids.map((id) => { const c = CANDIDATES[id]; return `<a class="cell lead-g" href="#" data-add="form" data-cand="${id}">${candMark(c)}<span class="k">${esc(c.name)}<small>${esc(candHint(c))}</small></span><span class="chev">${sf('chevron.forward')}</span></a>`; }).join('');
+  const review = q ? '' : `<a class="cell act" href="#" data-add="found"><span class="k">${msg('reviewAll', { n: ids.length })}</span><span class="chev">${sf('chevron.forward')}</span></a>`;
+  return `<div class="sh2">${tr('Popular')}</div><div class="grp"><div class="svc">${popular}</div></div>
+      ${ids.length ? `<div class="sh2">${tr('Found in your records')}</div><div class="grp">${cands}${review}</div>
+      <p class="sub">${tr('Candidates come from at least three similar charges in this space. Nothing is created until you save.')}</p>` : ''}`;
 }
 function addPick() {
   return `${nav('', DRAFT.dirty ? 'discard' : '')}
     <div class="body">
-      <div class="search" role="search"><label class="field2">${sf('magnifyingglass')}<input type="search" placeholder="Service or merchant" aria-label="Service or merchant" data-pick-search value="${esc(PICK_Q)}"></label></div>
+      <div class="search" role="search"><label class="field2">${sf('magnifyingglass')}<input type="search" placeholder="${tr('Service or merchant')}" aria-label="${tr('Service or merchant')}" data-pick-search value="${esc(PICK_Q)}"></label></div>
       <div id="pick-results">${pickResults()}</div>
     </div>`;
 }
@@ -1138,116 +1306,117 @@ function addFound() {
   const ids = candIds();
   const n = ids.filter((id) => FOUND.on.has(id)).length;
   const rows = ids.map((id) => {
-    const c = CANDIDATES[id], on = FOUND.on.has(id), price = c.range || fmt(c.amount);
-    const label = `${c.name}, ${price} monthly, ${c.count} similar charges, last charge ${c.day} ${MONTH.name}`;
-    return `<div class="cell fnd"><button type="button" class="fpick" role="checkbox" aria-checked="${on}" data-found="${id}" aria-label="${esc(label)}"><span class="box" aria-hidden="true">${on ? sf('checkmark') : ''}</span>${candMark(c)}<span class="k">${esc(c.name)}<small>${c.count} similar charges · last ${c.day} ${MONTH.short}</small></span><span class="v"><span class="tab">${esc(price)}</span><span class="cyc">Monthly</span></span></button><div class="nsub"><button type="button" class="link" data-found-dismiss="${id}" aria-label="${esc('Not a subscription: ' + c.name)}">Not a subscription</button></div></div>`;
+    const c = CANDIDATES[id], on = FOUND.on.has(id), price = candPrice(c);
+    const label = msg('candLabel', { name: c.name, price, charges: count(c.count, ...SIMILAR), date: dDayLong(MONTH.year, MONTH.m, c.day) });
+    return `<div class="cell fnd"><button type="button" class="fpick" role="checkbox" aria-checked="${on}" data-found="${id}" aria-label="${esc(label)}"><span class="box" aria-hidden="true">${on ? sf('checkmark') : ''}</span>${candMark(c)}<span class="k">${esc(c.name)}<small>${count(c.count, ...SIMILAR)} · ${msg('lastOn', { date: dDay(MONTH.year, MONTH.m, c.day) })}</small></span><span class="v"><span class="tab">${esc(price)}</span><span class="cyc">${tr('Monthly')}</span></span></button><div class="nsub"><button type="button" class="link" data-found-dismiss="${id}" aria-label="${esc(`${tr('Not a subscription')}: ${c.name}`)}">${tr('Not a subscription')}</button></div></div>`;
   }).join('');
-  const off = FOUND.off.size ? `<p class="sub">${FOUND.off.size} dismissed · <button type="button" class="link" data-found-restore aria-label="Show dismissed candidates">Show</button></p>` : '';
+  const off = FOUND.off.size ? `<p class="sub">${msg('dismissed', { n: FOUND.off.size })} · <button type="button" class="link" data-found-restore aria-label="${tr('Show dismissed candidates')}">${tr('Show')}</button></p>` : '';
   return `${nav('pick', DRAFT.dirty ? 'discard' : '')}
     <div class="body">
-      <p class="sub">Select the charges that repeat. Nothing is created until you add them.</p>
-      ${ids.length ? `<div class="sh2">Found in your records</div><div class="grp">${rows}</div>` : '<p class="sub">No candidates left to review.</p>'}
+      <p class="sub">${tr('Select the charges that repeat. Nothing is created until you add them.')}</p>
+      ${ids.length ? `<div class="sh2">${tr('Found in your records')}</div><div class="grp">${rows}</div>` : `<p class="sub">${tr('No candidates left to review.')}</p>`}
       ${off}
     </div>
-    <div class="savebar"><button class="btn-primary" type="button" data-found-add${n ? '' : ' disabled'}>${n ? `Add ${n} subscription${n > 1 ? 's' : ''}` : 'Add subscriptions'}</button></div>`;
+    <div class="savebar"><button class="btn-primary" type="button" data-found-add${n ? '' : ' disabled'}>${n ? msg('addN', { subs: count(n, ['subscription', 'subscriptions'], ['подписку', 'подписки', 'подписок']) }) : tr('Add subscriptions')}</button></div>`;
 }
 
 /* Step 2: the form (Amount first). */
 function addForm(step) {
   const d = DRAFT;
-  const amountText = d.raw ?? (d.amount ? d.amount.toFixed(2) : '');
-  const help = d.error ? `<div class="help err" role="alert">${sf('exclamationmark.circle', { size: 12 })}${esc(d.error)}</div>`
-    : !d.amount ? `<div class="help">Enter the amount</div>`
-    : d.trial ? `<div class="help">Free until <b>${d.trialEnd}</b>, then <b>${esc(phrase(d))}</b> · about <b>${esc(fmt(yearly(d.amount, d.cycle)))}</b> a year</div>`
-    : `<div class="help">About <b>${esc(fmt(yearly(d.amount, d.cycle)))}</b> a year</div>`;
+  const amountText = d.raw ?? (d.amount ? d.amount.toFixed(2).replace('.', S.lang === 'ru' ? ',' : '.') : '');
+  const yearAmount = `<b>${esc(fmt(yearly(d.amount, d.cycle)))}</b>`;
+  const help = d.error ? `<div class="help err" role="alert">${sf('exclamationmark.circle', { size: 12 })}${esc(tr(d.error))}</div>`
+    : !d.amount ? `<div class="help">${tr('Enter the amount')}</div>`
+    : d.trial ? `<div class="help">${msg('freeUntil', { date: `<b>${longDate(d.trialEnd)}</b>`, phrase: `<b>${esc(phrase(d))}</b>` })} · ${msg('aboutYear', { amount: yearAmount })}</div>`
+    : `<div class="help">${msg('aboutYearCap', { amount: yearAmount })}</div>`;
   const payee = d.b
-    ? `<a class="payee" href="#" data-add="pick" aria-label="Service: ${esc(d.name)}">${brandDisc(d, 'g2', 15)}<span class="nm">${esc(d.name)}</span>${sf('chevron.forward', { size: 11 })}</a>`
-    : `<div class="payee"><span class="g2 plain">${lc('calendar-sync', { size: 15 })}</span><input type="text" placeholder="Service name" aria-label="Service name, required" data-sub-field="name" value="${esc(d.name)}"></div>`;
+    ? `<a class="payee" href="#" data-add="pick" aria-label="${esc(`${tr('Service')}: ${d.name}`)}">${brandDisc(d, 'g2', 15)}<span class="nm">${esc(d.name)}</span>${sf('chevron.forward', { size: 11 })}</a>`
+    : `<div class="payee"><span class="g2 plain">${lc('calendar-sync', { size: 15 })}</span><input type="text" placeholder="${tr('Service name')}" aria-label="${tr('Service name, required')}" data-sub-field="name" value="${esc(d.name)}"></div>`;
   const canSave = d.amount > 0 && !d.error && d.name.trim();
   const cats = ['housing', 'groceries', 'eating', 'transport', 'subs', 'health'];
   if (!cats.includes(d.cat)) cats.push(d.cat);
-  const chips = cats.map((id) => `<button type="button" class="chip2" aria-pressed="${id === d.cat}" style="${cc(id)}">${lc(CAT[id][1])}${esc(CAT[id][0])}</button>`).join('') + '<button type="button" class="chip2" aria-label="All categories">All</button>';
+  const chips = cats.map((id) => `<button type="button" class="chip2" aria-pressed="${id === d.cat}" style="${cc(id)}">${lc(CAT[id][1])}${esc(catName(id))}</button>`).join('') + `<button type="button" class="chip2" aria-label="${tr('All categories')}">${tr('All')}</button>`;
   const catBlock = S.size === 'xxL'
-    ? `<div class="grp"><a class="cell" href="#"><span class="k">Category</span><span class="v">${esc(CAT[d.cat][0])}</span><span class="chev">${sf('chevron.forward')}</span></a></div>`
-    : `<div class="chips">${chips}</div>${d.fromRule ? `<div class="foot2">From rule: ${esc(d.name)}</div>` : ''}`;
-  const day = parseInt(d.next.split(' ')[1], 10);
-  const clamp = day >= 29 ? `<div class="foot2">In shorter months the charge moves to the last day.</div>` : '';
-  const trialRows = d.trial ? `<a class="cell" href="#"><span class="k">Trial ends</span><span class="v">${d.trialEnd}</span><span class="chev">${sf('chevron.forward')}</span></a>` : '';
+    ? `<div class="grp"><a class="cell" href="#"><span class="k">${tr('Category')}</span><span class="v">${esc(catName(d.cat))}</span><span class="chev">${sf('chevron.forward')}</span></a></div>`
+    : `<div class="chips">${chips}</div>${d.fromRule ? `<div class="foot2">${tr('From rule')}: ${esc(d.name)}</div>` : ''}`;
+  const day = Number(d.next.slice(8));
+  const clamp = day >= 29 ? `<div class="foot2">${tr('In shorter months the charge moves to the last day.')}</div>` : '';
+  const trialRows = d.trial ? `<a class="cell" href="#"><span class="k">${tr('Trial ends')}</span><span class="v">${longDate(d.trialEnd)}</span><span class="chev">${sf('chevron.forward')}</span></a>` : '';
   const kb = d.typing ? keypad() : '';
   return `${nav(d.editing ? '' : 'pick', d.dirty ? 'discard' : '')}
     <div class="body${d.typing ? ' kb-up' : ''}">
       <div class="amt-entry">
-        <div class="field"><button type="button" class="cur" aria-label="Currency: EUR">€${sf('chevron.down', { size: 9 })}</button><input class="num${amountText ? '' : ' ph'}" type="text" inputmode="decimal" aria-label="Subscription amount in EUR" data-sub-field="amount" value="${esc(amountText)}" placeholder="0.00"></div>
+        <div class="field"><button type="button" class="cur" aria-label="${tr('Currency')}: EUR">€${sf('chevron.down', { size: 9 })}</button><input class="num${amountText ? '' : ' ph'}" type="text" inputmode="decimal" aria-label="${tr('Subscription amount in EUR')}" data-sub-field="amount" value="${esc(amountText)}" placeholder="${S.lang === 'ru' ? '0,00' : '0.00'}"></div>
         ${payee}
         ${help}
       </div>
-      <div class="sh2">Schedule</div><div class="grp">
-        <a class="cell" href="#" data-add="repeat"><span class="k">Repeats</span><span class="v">${CYCLES[d.cycle][0]}</span><span class="chev">${sf('chevron.forward')}</span></a>
-        <div class="cell"><span class="k" id="trial-lbl">Free trial</span><button type="button" class="tog${d.trial ? ' on' : ''}" role="switch" aria-checked="${d.trial}" aria-labelledby="trial-lbl" data-add="${d.trial ? 'filled' : 'trial'}"></button></div>
+      <div class="sh2">${tr('Schedule')}</div><div class="grp">
+        <a class="cell" href="#" data-add="repeat"><span class="k">${tr('Repeats')}</span><span class="v">${tr(CYCLES[d.cycle][0])}</span><span class="chev">${sf('chevron.forward')}</span></a>
+        <div class="cell"><span class="k" id="trial-lbl">${tr('Free trial')}</span><button type="button" class="tog${d.trial ? ' on' : ''}" role="switch" aria-checked="${d.trial}" aria-labelledby="trial-lbl" data-add="${d.trial ? 'filled' : 'trial'}"></button></div>
         ${trialRows}
-        <a class="cell" href="#"><span class="k">${d.trial ? 'First charge' : 'Next charge'}</span><span class="v">${d.next}</span><span class="chev">${sf('chevron.forward')}</span></a>
-        <a class="cell" href="#"><span class="k">Remind me</span><span class="v">${d.remind}</span><span class="chev">${sf('chevron.forward')}</span></a>
+        <a class="cell" href="#"><span class="k">${tr(d.trial ? 'First charge' : 'Next charge')}</span><span class="v">${longDate(d.next)}</span><span class="chev">${sf('chevron.forward')}</span></a>
+        <a class="cell" href="#"><span class="k">${tr('Remind me')}</span><span class="v">${tr(d.remind)}</span><span class="chev">${sf('chevron.forward')}</span></a>
       </div>${clamp}
-      <div class="sh2">Category</div>${catBlock}
-      <div class="sh2">Payment</div><div class="grp">
-        <a class="cell" href="#"><span class="k">Saves to</span><span class="v">Personal</span><span class="chev">${sf('chevron.forward')}</span></a>
-        <a class="cell" href="#"><span class="k">Pays from</span><span class="v">${d.acc} · EUR</span><span class="chev">${sf('chevron.forward')}</span></a>
-        <label class="cell"><span class="k">Note</span><input type="text" class="inl" placeholder="Note" aria-label="Note" data-sub-field="note" value="${esc(d.note)}"></label>
+      <div class="sh2">${tr('Category')}</div>${catBlock}
+      <div class="sh2">${tr('Payment')}</div><div class="grp">
+        <a class="cell" href="#"><span class="k">${tr('Saves to')}</span><span class="v">${tr('Personal')}</span><span class="chev">${sf('chevron.forward')}</span></a>
+        <a class="cell" href="#"><span class="k">${tr('Pays from')}</span><span class="v">${esc(d.acc)} · EUR</span><span class="chev">${sf('chevron.forward')}</span></a>
+        <label class="cell"><span class="k">${tr('Note')}</span><input type="text" class="inl" placeholder="${tr('Note')}" aria-label="${tr('Note')}" data-sub-field="note" value="${esc(d.note)}"></label>
       </div>
     </div>
-    <div class="savebar${d.typing ? ' kb-up' : ''}"><button class="btn-primary" type="button" data-add="${step === 'failed' ? 'failed' : 'saved'}"${canSave ? '' : ' disabled'}>${canSave ? `Save ${esc(phrase(d))}` : 'Save'}</button></div>
+    <div class="savebar${d.typing ? ' kb-up' : ''}"><button class="btn-primary" type="button" data-add="${step === 'failed' ? 'failed' : 'saved'}"${canSave ? '' : ' disabled'}>${canSave ? msg('saveX', { x: esc(phrase(d)) }) : tr('Save')}</button></div>
     ${kb}`;
 }
 /* The decimal pad of the amount field. It has no Return key: the pad closes on scroll or on a tap outside the field; the save bar stays above it. */
 function keypad() {
   const key = (t, cls = '') => `<span class="key${cls ? ' ' + cls : ''}" aria-hidden="true">${t}</span>`;
   const del = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M9 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H9a2 2 0 0 1-1.4-.6L1 12l6.6-7.4A2 2 0 0 1 9 4zm2.3 4.3L10 9.6l2.4 2.4-2.4 2.4 1.3 1.3 2.4-2.4 2.4 2.4 1.3-1.3-2.4-2.4 2.4-2.4-1.3-1.3-2.4 2.4z"/></svg>';
-  return `<div class="kb" aria-label="Decimal pad, drawn for review">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((k) => key(k)).join('')}${key('.', 'alt')}${key('0')}${key(del, 'alt')}</div>`;
+  return `<div class="kb" aria-label="${tr('Decimal pad, drawn for review')}">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((k) => key(k)).join('')}${key(S.lang === 'ru' ? ',' : '.', 'alt')}${key('0')}${key(del, 'alt')}</div>`;
 }
 /* Step 2a: the Repeats editor, pushed from the Repeats row. The schedule kinds of the domain model, then a custom interval. */
 function addRepeat() {
   const d = DRAFT;
-  const opt = (id) => `<a class="cell" href="#" data-add="filled" data-cycle="${id}"><span class="k">${CYCLES[id][0]}</span>${d.cycle === id ? `<span class="v on">${sf('checkmark')}</span>` : ''}</a>`;
+  const opt = (id) => `<a class="cell" href="#" data-add="filled" data-cycle="${id}"><span class="k">${tr(CYCLES[id][0])}</span>${d.cycle === id ? `<span class="v on">${sf('checkmark')}</span>` : ''}</a>`;
   return `${nav('filled', d.dirty ? 'discard' : '')}
     <div class="body">
-      <div class="sh2">Repeats</div><div class="grp">${['weekly', 'monthly', 'quarterly', 'yearly'].map(opt).join('')}</div>
-      <div class="sh2">Custom interval</div><div class="grp">
-        <div class="cell"><span class="k">Every</span><span class="stepper2" role="group" aria-label="Interval"><button type="button" aria-label="Less">${sf('minus.circle')}</button><b>2</b><button type="button" aria-label="More">${sf('plus.circle')}</button></span></div>
-        <div class="cell"><span class="k">Unit</span><div class="seg unit" role="group" aria-label="Unit"><button type="button" aria-pressed="false">Days</button><button type="button" aria-pressed="false">Weeks</button><button type="button" aria-pressed="true">Months</button></div></div>
-        <a class="cell" href="#"><span class="k">On</span><span class="v">The 22nd</span><span class="chev">${sf('chevron.forward')}</span></a>
+      <div class="sh2">${tr('Repeats')}</div><div class="grp">${['weekly', 'monthly', 'quarterly', 'yearly'].map(opt).join('')}</div>
+      <div class="sh2">${tr('Custom interval')}</div><div class="grp">
+        <div class="cell"><span class="k">${tr('Every')}</span><span class="stepper2" role="group" aria-label="${tr('Interval')}"><button type="button" aria-label="${tr('Less')}">${sf('minus.circle')}</button><b>2</b><button type="button" aria-label="${tr('More')}">${sf('plus.circle')}</button></span></div>
+        <div class="cell"><span class="k">${tr('Unit')}</span><div class="seg unit" role="group" aria-label="${tr('Unit')}"><button type="button" aria-pressed="false">${tr('Days')}</button><button type="button" aria-pressed="false">${tr('Weeks')}</button><button type="button" aria-pressed="true">${tr('Months')}</button></div></div>
+        <a class="cell" href="#"><span class="k">${tr('On')}</span><span class="v">${tr('The 22nd')}</span><span class="chev">${sf('chevron.forward')}</span></a>
       </div>
-      <p class="sub">A day the month does not have moves to its last day.</p>
+      <p class="sub">${tr('A day the month does not have moves to its last day.')}</p>
     </div>
-    <div class="savebar"><button class="btn-primary" type="button" data-add="filled" data-cycle="custom">Use every 2 months</button></div>`;
+    <div class="savebar"><button class="btn-primary" type="button" data-add="filled" data-cycle="custom">${tr('Use every 2 months')}</button></div>`;
 }
 /* Step 3: Saved (owner decision 2026-10-04): Done and Add another; the status stays neutral. */
 function addSaved() {
   const d = DRAFT;
-  const acts = `<div class="acts"><button class="btn-primary" type="button" data-add="">Done</button>${d.editing ? '' : '<button class="btn-secondary" type="button" data-add="pick">Add another</button>'}</div>`;
+  const acts = `<div class="acts"><button class="btn-primary" type="button" data-add="">${tr('Done')}</button>${d.editing ? '' : `<button class="btn-secondary" type="button" data-add="pick">${tr('Add another')}</button>`}</div>`;
   /* The plural form after the found review: the series join the calendar from their October charge. The save is simulated; PLANNED (September) does not change. */
   if (FOUND.saved.length) {
     const n = FOUND.saved.length;
-    const list = FOUND.saved.map((id) => { const c = CANDIDATES[id]; return `<div class="cell lead-g">${candMark(c)}<span class="k">${esc(c.name)}<small>Next charge ${nextCharge(c.day).label}</small></span><span class="v">${esc(c.range || fmt(c.amount))} a month</span></div>`; }).join('');
+    const list = FOUND.saved.map((id) => { const c = CANDIDATES[id]; return `<div class="cell lead-g">${candMark(c)}<span class="k">${esc(c.name)}<small>${msg('nextCharge', { date: nextCharge(c.day).label })}</small></span><span class="v">${msg('aMonth', { amount: esc(candPrice(c)) })}</span></div>`; }).join('');
     return `${nav('', '')}
     <div class="body"><div class="saved">
-      <div class="ok">${sf('checkmark')}</div><h3>${n} subscription${n > 1 ? 's' : ''} saved</h3>
+      <div class="ok">${sf('checkmark')}</div><h3>${count(n, ['subscription saved', 'subscriptions saved'], ['подписка сохранена', 'подписки сохранены', 'подписок сохранено'])}</h3>
       <div class="grp">${list}</div>
-      <p>${n > 1 ? 'They are' : 'It is'} on the calendar from October and in Subscriptions on Planning.</p>
+      <p>${tr(n > 1 ? 'They are on the calendar from October and in Subscriptions on Planning.' : 'It is on the calendar from October and in Subscriptions on Planning.')}</p>
       ${acts}
     </div></div>`;
   }
   return `${nav('', '')}
     <div class="body"><div class="saved">
-      <div class="ok">${sf('checkmark')}</div><h3>Saved</h3>
+      <div class="ok">${sf('checkmark')}</div><h3>${tr('Saved')}</h3>
       <div class="sum">${brandDisc(d, 'g2', 17)}${esc(d.name)} · ${esc(phrase(d))}</div>
-      <p>${d.trial ? `Free until ${d.trialEnd}, then the first charge.` : `Next charge ${d.next}`} · about ${esc(fmt(yearly(d.amount, d.cycle)))} a year.${d.editing ? '' : '<br>It is on the calendar and in Subscriptions on Planning.'}</p>
+      <p>${d.trial ? msg('freeThenFirst', { date: longDate(d.trialEnd) }) : msg('nextCharge', { date: longDate(d.next) })} · ${msg('aboutYear', { amount: esc(fmt(yearly(d.amount, d.cycle))) })}.${d.editing ? '' : `<br>${tr('It is on the calendar and in Subscriptions on Planning.')}`}</p>
       ${acts}
     </div></div>`;
 }
 /* The Discard question, anchored to the Close button (iOS 26 confirmation dialog), only when the form has changes. */
-const addAsk = () => `<div class="ask-dim" data-add="back"></div><div class="ask" role="dialog" aria-label="Discard this subscription?"><div class="box"><div class="t">Discard this subscription?</div><button type="button" class="danger" data-add="" data-discard-subscription>${sf('trash')}Discard</button><button type="button" data-add="back">Keep editing</button></div></div>`;
+const addAsk = () => `<div class="ask-dim" data-add="back"></div><div class="ask" role="dialog" aria-label="${tr('Discard this subscription?')}"><div class="box"><div class="t">${tr('Discard this subscription?')}</div><button type="button" class="danger" data-add="" data-discard-subscription>${sf('trash')}${tr('Discard')}</button><button type="button" data-add="back">${tr('Keep editing')}</button></div></div>`;
 /* A failed save keeps the draft and offers Retry (§6). */
-const addFail = () => `<div class="ask-dim" data-add="filled"></div><div class="ask bottom" role="alertdialog" aria-label="Could not save"><div class="box"><div class="t"><b>Could not save</b><br>Your draft is kept. Check the connection to the space and try again.</div><button type="button" data-add="saved">Retry</button><button type="button" data-add="filled">Keep editing</button></div></div>`;
+const addFail = () => `<div class="ask-dim" data-add="filled"></div><div class="ask bottom" role="alertdialog" aria-label="${tr('Could not save')}"><div class="box"><div class="t"><b>${tr('Could not save')}</b><br>${tr('Your draft is kept. Check the connection to the space and try again.')}</div><button type="button" data-add="saved">${tr('Retry')}</button><button type="button" data-add="filled">${tr('Keep editing')}</button></div></div>`;
 function addSheet() {
   if (!S.add) return '';
   const step = S.add;
@@ -1287,22 +1456,22 @@ function detailSheet() {
   const s = subInfo(DETAIL);
   const nx = nextCharge(s.d);
   const amount = `${fmt(s.v)}`;
-  const cell = (k, v, label) => `<a class="cell" href="#" data-detail="edit" aria-label="${esc('Edit ' + label)}"><span class="k">${k}</span><span class="v">${v}</span><span class="chev">${sf('chevron.forward')}</span></a>`;
-  return `<div class="dim" data-detail="close"></div><div class="sheet" role="dialog" aria-modal="true" tabindex="-1" aria-label="${esc(s.n)} subscription">
-    <div class="grab" aria-hidden="true"></div><div class="nav"><button class="tb glass txt" type="button" data-detail="edit">Edit</button><div class="ttl"></div><button class="tb glass" type="button" aria-label="Close" data-detail="close">${sf('xmark')}</button></div>
+  const cell = (k, v, label) => `<a class="cell" href="#" data-detail="edit" aria-label="${esc(msg('editX', { x: label }))}"><span class="k">${tr(k)}</span><span class="v">${v}</span><span class="chev">${sf('chevron.forward')}</span></a>`;
+  return `<div class="dim" data-detail="close"></div><div class="sheet" role="dialog" aria-modal="true" tabindex="-1" aria-label="${esc(msg('subOf', { name: s.n }))}">
+    <div class="grab" aria-hidden="true"></div><div class="nav"><button class="tb glass txt" type="button" data-detail="edit">${tr('Edit')}</button><div class="ttl"></div><button class="tb glass" type="button" aria-label="${tr('Close')}" data-detail="close">${sf('xmark')}</button></div>
     <div class="body">
-      <div class="dhead">${brandDisc({ b: s.b, cat: s.c }, 'g2', 34)}<h3>${esc(s.n)}</h3><div class="cyc-l">Monthly</div><span class="status-chip">Active</span></div>
+      <div class="dhead">${brandDisc({ b: s.b, cat: s.c }, 'g2', 34)}<h3>${esc(s.n)}</h3><div class="cyc-l">${tr('Monthly')}</div><span class="status-chip">${tr('Active')}</span></div>
       <div class="grp">
-        ${cell('Amount', `<span class="tab">${amount}</span>`, `amount, ${amount} a month`)}
-        ${cell('Next charge', `${nx.label} · ${nx.rel}`, `next charge, ${nx.label}, ${nx.rel}`)}
-        <div class="cell"><span class="k">Paid this year<small>${s.charges} charges since ${s.since}</small></span><span class="v tab">${fmt(Number(s.paid))}</span></div>
-        ${cell('Remind me', esc(s.remind), `reminder, ${s.remind}`)}
+        ${cell('Amount', `<span class="tab">${amount}</span>`, msg('amountAria', { amount }))}
+        ${cell('Next charge', `${nx.label} · ${nx.rel}`, msg('nextAria', { date: nx.label, rel: nx.rel }))}
+        <div class="cell"><span class="k">${tr('Paid this year')}<small>${msg('since', { charges: count(s.charges, ...CHARGES), month: sinceMonth(s.since) })}</small></span><span class="v tab">${fmt(Number(s.paid))}</span></div>
+        ${cell('Remind me', esc(tr(s.remind)), `${tr('Remind me')}, ${tr(s.remind)}`)}
       </div>
       <div class="grp">
-        ${cell('Category', esc(CAT[s.c][0]), `category, ${CAT[s.c][0]}`)}
-        <div class="cell"><span class="k">Type</span><span class="v">${RV_TYPES[s.kind] || 'Other'}</span></div>
-        ${cell('Saves to', 'Personal', 'space, Personal')}
-        ${cell('Pays from', `${esc(s.acc)} · EUR`, `account, ${s.acc}, EUR`)}
+        ${cell('Category', esc(catName(s.c)), `${tr('Category')}, ${catName(s.c)}`)}
+        <div class="cell"><span class="k">${tr('Type')}</span><span class="v">${typeName(s.kind)}</span></div>
+        ${cell('Saves to', tr('Personal'), `${tr('Saves to')}, ${tr('Personal')}`)}
+        ${cell('Pays from', `${esc(s.acc)} · EUR`, `${tr('Pays from')}, ${s.acc}, EUR`)}
       </div>
     </div></div>`;
 }
@@ -1310,7 +1479,7 @@ function detailSheet() {
 function detailAction(action) {
   if (action === 'edit' && DETAIL) {
     const s = subInfo(DETAIL);
-    DRAFT = { ...BASE, b: s.b || '', name: s.n, amount: s.v, cat: s.c, cycle: 'monthly', next: nextCharge(s.d).label, acc: s.acc, remind: s.remind, fromRule: false, dirty: false, typing: false, serviceSelected: true, editing: DETAIL };
+    DRAFT = { ...BASE, b: s.b || '', name: s.n, amount: s.v, cat: s.c, cycle: 'monthly', next: nextCharge(s.d).iso, acc: s.acc, remind: s.remind, fromRule: false, dirty: false, typing: false, serviceSelected: true, editing: DETAIL };
     S.add = 'filled'; S.from = 'filled';
   }
   DETAIL = null;
@@ -1329,13 +1498,13 @@ const recordValid = () => recordAmount() !== null && RECORD.name.trim().length >
 function recordSheet() {
   if (!RECORD) return '';
   const d = RECORD;
-  const heading = `<div class="grab" aria-hidden="true"></div><div class="nav"><span class="tb ph"></span><div class="ttl">Add record</div><button class="tb glass" type="button" aria-label="Close" data-record="close">${sf('xmark')}</button></div>`;
-  const scope = `<div class="sh2">Expense</div><div class="grp"><div class="cell"><span class="k">Date</span><span class="v">${dayLabel(d.day)}</span></div><div class="cell"><span class="k">Saves to</span><span class="v">${esc(d.space)}</span></div><div class="cell"><span class="k">Pays from</span><span class="v">Everyday · EUR</span></div><div class="cell"><span class="k">Category</span><span class="v">Uncategorized</span></div></div>`;
+  const heading = `<div class="grab" aria-hidden="true"></div><div class="nav"><span class="tb ph"></span><div class="ttl">${tr('Add record')}</div><button class="tb glass" type="button" aria-label="${tr('Close')}" data-record="close">${sf('xmark')}</button></div>`;
+  const scope = `<div class="sh2">${tr('Expense')}</div><div class="grp"><div class="cell"><span class="k">${tr('Date')}</span><span class="v">${dayLabel(d.day)}</span></div><div class="cell"><span class="k">${tr('Saves to')}</span><span class="v">${esc(tr(d.space))}</span></div><div class="cell"><span class="k">${tr('Pays from')}</span><span class="v">Everyday · EUR</span></div><div class="cell"><span class="k">${tr('Category')}</span><span class="v">${tr('Uncategorized')}</span></div></div>`;
   const body = d.state === 'saved'
-    ? `<div class="body"><div class="saved"><div class="ok">${sf('checkmark')}</div><h3>Saved</h3><div class="sum">${esc(d.name.trim())} · ${fmt(recordAmount())}</div><p>${dayLabel(d.day)} · ${esc(d.space)}</p><div class="acts"><button class="btn-primary" type="button" data-record="done">Done</button></div></div></div>`
-    : `<div class="body"><div class="grp"><label class="cell"><span class="k">Amount · EUR</span><input class="inl" type="text" inputmode="decimal" aria-label="Amount in EUR" data-record-field="amount" value="${esc(d.amount)}" placeholder="0.00"></label><label class="cell"><span class="k">Name</span><input class="inl" type="text" aria-label="Record name" data-record-field="name" value="${esc(d.name)}" placeholder="Expense name"></label></div>${scope}</div><div class="savebar"><button class="btn-primary" type="button" data-record="save"${recordValid() ? '' : ' disabled'}>${recordValid() ? `Save ${fmt(recordAmount())}` : 'Save'}</button></div>`;
-  const ask = d.state === 'discard' ? `<div class="ask-dim" data-record="keep"></div><div class="ask" role="dialog" aria-label="Discard this record?"><div class="box"><div class="t">Discard this record?</div><button type="button" class="danger" data-record="discard">${sf('trash')}Discard</button><button type="button" data-record="keep">Keep editing</button></div></div>` : '';
-  return `<div class="dim" data-record="close"></div><div class="sheet${ask ? ' asking' : ''}" role="dialog" aria-modal="true" tabindex="-1" aria-label="Add record">${heading}${body}</div>${ask}`;
+    ? `<div class="body"><div class="saved"><div class="ok">${sf('checkmark')}</div><h3>${tr('Saved')}</h3><div class="sum">${esc(d.name.trim())} · ${fmt(recordAmount())}</div><p>${dayLabel(d.day)} · ${esc(tr(d.space))}</p><div class="acts"><button class="btn-primary" type="button" data-record="done">${tr('Done')}</button></div></div></div>`
+    : `<div class="body"><div class="grp"><label class="cell"><span class="k">${tr('Amount · EUR')}</span><input class="inl" type="text" inputmode="decimal" aria-label="${tr('Amount in EUR')}" data-record-field="amount" value="${esc(d.amount)}" placeholder="${S.lang === 'ru' ? '0,00' : '0.00'}"></label><label class="cell"><span class="k">${tr('Name')}</span><input class="inl" type="text" aria-label="${tr('Record name')}" data-record-field="name" value="${esc(d.name)}" placeholder="${tr('Expense name')}"></label></div>${scope}</div><div class="savebar"><button class="btn-primary" type="button" data-record="save"${recordValid() ? '' : ' disabled'}>${recordValid() ? msg('saveX', { x: fmt(recordAmount()) }) : tr('Save')}</button></div>`;
+  const ask = d.state === 'discard' ? `<div class="ask-dim" data-record="keep"></div><div class="ask" role="dialog" aria-label="${tr('Discard this record?')}"><div class="box"><div class="t">${tr('Discard this record?')}</div><button type="button" class="danger" data-record="discard">${sf('trash')}${tr('Discard')}</button><button type="button" data-record="keep">${tr('Keep editing')}</button></div></div>` : '';
+  return `<div class="dim" data-record="close"></div><div class="sheet${ask ? ' asking' : ''}" role="dialog" aria-modal="true" tabindex="-1" aria-label="${tr('Add record')}">${heading}${body}</div>${ask}`;
 }
 function recordAction(action) {
   if (action === 'open') { S.add = ''; DETAIL = null; RECORD = { day: S.day, space: 'Personal', amount: '', name: '', state: 'form' }; }
@@ -1353,13 +1522,13 @@ function recordAction(action) {
 const PALS = [['harbor', 'Harbor', '#1F6F7F'], ['lagoon', 'Lagoon', '#4358D8'], ['verdant', 'Verdant', '#356B53'], ['twilight', 'Twilight', '#6554C0'], ['copper', 'Copper', '#A45C43']];
 function render() {
   document.getElementById('stage').innerHTML = `
-    <div class="meta">Upcoming · month grid · iPhone 18 Pro Max · 440 × 956 pt · ${PALS.find((p) => p[0] === S.pal)[1]}, ${S.dark ? 'dark' : 'light'}, ${S.size}, ${S.view} view, day ${S.day}${S.add ? ', Add subscription · ' + S.add : ''}${DETAIL ? ', Subscription detail · ' + SUBS[DETAIL].n : ''}</div>
+    <div class="meta">Upcoming · month grid · iPhone 18 Pro Max · 440 × 956 pt · ${PALS.find((p) => p[0] === S.pal)[1]}, ${S.dark ? 'dark' : 'light'}, ${S.size}, ${S.lang === 'ru' ? 'RU' : 'EN'}, ${S.view} view, day ${S.day}${S.add ? ', Add subscription · ' + S.add : ''}${DETAIL ? ', Subscription detail · ' + SUBS[DETAIL].n : ''}</div>
     <div class="device"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span>
       <div class="screen"><div class="island"></div>
-        <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}" data-pal="${S.pal}">
+        <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}" data-pal="${S.pal}" lang="${S.lang}">
           ${statusBar()}<div class="edge"></div>${toolbar()}
           <div class="scroll" id="scroll">${lead()}${dayList()}</div>
-          <div class="addbar"><button class="tb glass" type="button" ${S.view === 'planned' ? 'data-add="pick"' : 'data-record="open"'}>${sf('plus')}<span>${S.view === 'planned' ? 'Add subscription' : 'Add record'}</span></button></div>
+          <div class="addbar"><button class="tb glass" type="button" ${S.view === 'planned' ? 'data-add="pick"' : 'data-record="open"'}>${sf('plus')}<span>${tr(S.view === 'planned' ? 'Add subscription' : 'Add record')}</span></button></div>
           <div class="home"></div>
           ${addSheet()}
           ${recordSheet()}
@@ -1416,18 +1585,19 @@ function render() {
     const valid = DRAFT.amount > 0 && !DRAFT.error && DRAFT.name.trim();
     const save = app.querySelector('.sheet .savebar button');
     if (valid) save.removeAttribute('disabled'); else save.setAttribute('disabled', '');
-    save.textContent = valid ? `Save ${phrase(DRAFT)}` : 'Save';
+    save.textContent = valid ? msg('saveX', { x: phrase(DRAFT) }) : tr('Save');
     const help = app.querySelector('.amt-entry .help');
     help.setAttribute('class', `help${DRAFT.error ? ' err' : ''}`);
     if (DRAFT.error) help.setAttribute('role', 'alert'); else help.removeAttribute('role');
-    help.textContent = DRAFT.error || (!DRAFT.amount ? 'Enter the amount' : `${DRAFT.trial ? `Free until ${DRAFT.trialEnd}, then ${phrase(DRAFT)} · ` : ''}About ${fmt(yearly(DRAFT.amount, DRAFT.cycle))} a year`);
+    const year = fmt(yearly(DRAFT.amount, DRAFT.cycle));
+    help.textContent = tr(DRAFT.error) || (!DRAFT.amount ? tr('Enter the amount') : DRAFT.trial ? `${msg('freeUntil', { date: longDate(DRAFT.trialEnd), phrase: phrase(DRAFT) })} · ${msg('aboutYear', { amount: year })}` : msg('aboutYearCap', { amount: year }));
   }));
   app.querySelectorAll('[data-record]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); recordAction(el.dataset.record); }));
   app.querySelectorAll('[data-record-field]').forEach((el) => el.addEventListener('input', () => {
     RECORD[el.dataset.recordField] = el.value;
     const save = app.querySelector('[data-record="save"]');
     if (recordValid()) save.removeAttribute('disabled'); else save.setAttribute('disabled', '');
-    save.textContent = recordValid() ? `Save ${fmt(recordAmount())}` : 'Save';
+    save.textContent = recordValid() ? msg('saveX', { x: fmt(recordAmount()) }) : tr('Save');
   }));
   fitAmount();
   app.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
@@ -1497,6 +1667,7 @@ function renderPanel() {
     <h2>Appearance</h2><div class="opt">${b(!S.dark, 'Light', 'mode:light')}${b(S.dark, 'Dark', 'mode:dark')}</div>
     <h2>Palette</h2><div class="opt">${PALS.map((p) => b(S.pal === p[0], `<span class="swatch" style="background:${p[2]}"></span>${p[1]}`, 'pal:' + p[0], p[3] ? 'prop' : '')).join('')}</div>
     <h2>Text size</h2><div class="opt">${b(S.size === 'L', 'L (default)', 'size:L')}${b(S.size === 'xxL', 'xxL', 'size:xxL')}</div>
+    <h2>Language</h2><div class="opt">${b(S.lang === 'en', 'English', 'lang:en')}${b(S.lang === 'ru', 'Русский', 'lang:ru')}</div>
     <h2>Week starts on</h2><div class="opt">${b(S.weekStart === 'monday', 'Monday (demo default)', 'weekStart:monday')}${b(S.weekStart === 'sunday', 'Sunday', 'weekStart:sunday')}</div>
     <h2>Where it lives</h2><p style="margin:0;color:#555">Expand on the Upcoming week strip (Planning) opens this sheet. The Planned view is the agenda of the month: scheduled items, subscriptions, the weekly plan, and repayments. The Recorded view shows the expenses of the month on the same grid.</p>
     <div class="credits">Geist © Vercel, OFL 1.1. Lucide icons, ISC. SF Symbols are Apple artwork used for a mock-up of an app for Apple platforms; they are not covered by the repository license.</div>`;
@@ -1506,6 +1677,7 @@ function renderPanel() {
     if (k === 'detail') { subscriptionPreset(''); RECORD = null; RV.open = ''; DETAIL = v || null; }
     if (k === 'rv') { subscriptionPreset(''); RECORD = null; DETAIL = null; S.view = 'planned'; RV.open = v || ''; }
     if (k === 'weekStart' && ['monday', 'sunday'].includes(v)) S.weekStart = v;
+    if (k === 'lang' && ['en', 'ru'].includes(v)) S.lang = v;
     update();
   }));
 }
