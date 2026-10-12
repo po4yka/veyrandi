@@ -7694,7 +7694,7 @@ function stSetupCover() {
     body = `<p class="intro">${esc(tr('Name the account where your money is now. You can add more accounts later.'))}</p><label class="st-field">${esc(tr('Name'))}<input id="st-name" autocomplete="off" enterkeyhint="next" aria-required="true" value="${esc(s.name)}" placeholder="${esc(tr('For example, Everyday'))}"></label>${stGroup(esc(tr('Type')), Object.entries(ST_TYPES).map(([k, v]) => stCell(v, { check: s.type === k, action: 'st-setup-type:' + k })), { role: 'radiogroup' })}`;
   } else {
     title = tr('Opening balance');
-    body = `<p class="intro">${esc(msg('stBalanceIntro', { name: s.name.trim() }))}</p><label class="st-field">${esc(msg('stBalanceLabel', { cur: s.currency }))}<input id="st-balance" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-required="true" value="${esc(s.balance)}"${s.error ? ' aria-invalid="true"' : ''} aria-describedby="st-balance-help${s.error ? ' st-balance-error' : ''}"${s.saving ? ' disabled' : ''}></label><p class="help" id="st-balance-help">${esc(tr('The balance at the end of 23 Sep 2026. Records from 24 Sep change it. A card debt is a negative number.'))}</p>${s.error ? `<p class="error" id="st-balance-error" role="alert">${esc(tr(s.error))}</p>` : ''}${s.failed ? `<div class="banner" role="alert">${sf('exclamationmark.triangle')}<div><b>${esc(tr('Not saved'))}</b><br>${esc(tr('Your entries are kept. Try again.'))}</div></div>` : ''}`;
+    body = `<p class="intro">${esc(msg('stBalanceIntro', { name: s.name.trim() }))}</p><label class="st-field">${esc(msg('stBalanceLabel', { cur: s.currency }))}<input id="st-balance" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-required="true" value="${esc(s.balance)}"${s.error ? ' aria-invalid="true"' : ''} aria-describedby="st-balance-help${s.error ? ' st-balance-error' : ''}"${s.saving ? ' disabled' : ''}></label><p class="help" id="st-balance-help">${esc(tr('The balance at the start of 24 Sep 2026. Records from 24 Sep change it. A card debt is a negative number.'))}</p>${s.error ? `<p class="error" id="st-balance-error" role="alert">${esc(tr(s.error))}</p>` : ''}${s.failed ? `<div class="banner" role="alert">${sf('exclamationmark.triangle')}<div><b>${esc(tr('Not saved'))}</b><br>${esc(tr('Your entries are kept. Try again.'))}</div></div>` : ''}`;
   }
   const go = s.step < 3 ? tr('Continue') : s.saving ? tr('Saving') : s.failed ? tr('Try again') : tr('Create account');
   return `<div class="st-over st-setup" role="dialog" aria-modal="true" aria-labelledby="st-setup-title"><div class="top">${back}<span class="step" id="st-setup-step">${esc(msg('stStep', { step: s.step }))}</span><span class="tb ph" aria-hidden="true"></span></div>`
@@ -7823,7 +7823,7 @@ function stEntPage() {
   if (k === 'rate') { const [from, to] = d.pair; body = `<p>${esc(msg('stRateIntro', { from, to }))}</p>` + field('st-ent-amount', msg('stRateLabel', { from, to }), d.amount, { mode: 'decimal' }) + `<p class="help">${esc(msg('stRateHelp', { date: stDate('2026-09-24') }))}</p>` + (d.mode === 'edit' ? stGroup('', [stCell('Remove the manual rate', { icon: 'trash', cls: 'action', action: 'st-rate-clear' })]) : ''); }
   else if (k === 'acct') body = `<p>${esc(tr('Name the account and choose its type. Then enter the balance that it holds now.'))}</p>` + field('st-ent-name', tr('Name'), d.name, { max: 1, ph: tr('For example, Everyday') })
     + stGroup(esc(tr('Type')), Object.entries(ST_TYPES).map(([t, v]) => stCell(v, { check: d.type === t, action: 'st-ent-type:' + t })), { role: 'radiogroup' })
-    + field('st-ent-balance', msg('stBalanceLabel', { cur: 'EUR' }), d.balance, { mode: 'decimal' }) + `<p class="help">${esc(tr('The balance at the end of 23 Sep 2026. Records from 24 Sep change it. A card debt is a negative number.'))}</p>`;
+    + field('st-ent-balance', msg('stBalanceLabel', { cur: 'EUR' }), d.balance, { mode: 'decimal' }) + `<p class="help">${esc(tr('The balance at the start of 24 Sep 2026. Records from 24 Sep change it. A card debt is a negative number.'))}</p>`;
   else {
     body = field('st-ent-name', tr('Name'), d.name, { max: 1, ph: tr(k === 'tpl' ? 'For example, Coffee' : k === 'tag' ? 'For example, work' : 'For example, Gifts') });
     if (k === 'tpl') body += field('st-ent-amount', tr('Amount · EUR'), d.amount, { mode: 'decimal' });
@@ -8200,7 +8200,7 @@ Object.entries({
   "Three short steps before your dashboard. Totals and reports use your reporting currency. Every record keeps its own currency.": "Три коротких шага до обзора. Итоги и отчёты считаются в валюте отчётов. Каждая операция сохраняет свою валюту.", "A to Z": "Все по алфавиту", "Shortened list in this preview.": "Сокращённый список в этом примере.",
   "First account": "Первый счёт", "Name the account where your money is now. You can add more accounts later.": "Назовите счёт, где сейчас ваши деньги. Другие счета можно добавить позже.", "For example, Everyday": "Например, Повседневный", "Type": "Тип",
   "Bank account": "Банковский счёт", "Cash": "Наличные", "Card": "Карта", "Savings": "Сбережения", "Opening balance": "Начальный остаток",
-  "The balance at the end of 23 Sep 2026. Records from 24 Sep change it. A card debt is a negative number.": "Остаток на конец 23 сент. 2026 г. Операции с 24 сент. меняют его. Долг по карте — отрицательное число.",
+  "The balance at the start of 24 Sep 2026. Records from 24 Sep change it. A card debt is a negative number.": "Остаток на начало 24 сент. 2026 г. Операции с 24 сент. меняют его. Долг по карте — отрицательное число.",
   "Not saved": "Не сохранено", "Invitation created": "Приглашение создано", "Not an invitation": "Это не приглашение", "No match": "Нет совпадений", "Link expired": "Срок ссылки истёк", "Link revoked": "Ссылка отозвана", "Already a member": "Вы уже участник", "Native control feedback follows the iPhone setting.": "Отклик системных элементов следует настройке iPhone.", "Your entries are kept. Try again.": "Введённые данные сохранены. Попробуйте снова.", "Continue": "Продолжить", "Saving": "Сохранение", "Saving your first account.": "Сохраняем ваш первый счёт.", "Try again": "Повторить", "Create account": "Создать счёт",
   "Choose a currency to continue.": "Выберите валюту, чтобы продолжить.", "Enter an account name to continue.": "Введите название счёта, чтобы продолжить.", "Enter the balance. Use 0 for an empty account.": "Введите остаток. Для пустого счёта — 0.",
   "Use a number with up to two decimals, for example 1250.00 or -80.": "Введите число не более чем с двумя знаками после запятой, например 1250,00 или −80.", "Setup saved": "Настройка сохранена", "Open Overview": "Открыть обзор",
@@ -8460,6 +8460,7 @@ function recParseAmount(text, cur = 'EUR') {
 /* a minor-unit value in the locale of the app with the sign rule of DESIGN.md §6; hidden mode masks it */
 function recFmt(minor, cur = 'EUR', o = {}) {
   if (hiddenAmounts) return `${SYM[cur] || cur + ' '}••••`;
+  if (minor === null) return tr('Unknown balance');
   const dg = recDigits(cur), v = Math.abs(minor) / 10 ** dg, sign = minor < 0 ? '−' : o.sign && minor > 0 ? '+' : '';
   const n = v.toLocaleString(appLocale(), { minimumFractionDigits: dg, maximumFractionDigits: dg });
   if (S.lang !== 'ru') return `${sign}${SYM[cur] || cur + ' '}${n}`;
@@ -8543,8 +8544,8 @@ function recDemoAccounts(src, o = {}) { /* the demo accounts of a derived or sce
 }
 function recDemoBal(a, unit) { /* minor units of a unit of a demo account */
   const r = a.ref;
-  if (a.debt) return -Math.round(r.v * 100);
-  if (a.base.includes(unit)) return Math.round((unit === 'GEL' ? (r.gel !== undefined ? r.gel : r.gelPart) : r.v) * 100);
+  if (a.debt) return r.v === null ? null : -Math.round(r.v * 100);
+  if (a.base.includes(unit)) { const value = unit === 'GEL' ? (r.gel !== undefined ? r.gel : r.gelPart) : r.v; return value === null ? null : Math.round(value * 100); }
   const e = (r.extra || []).find((x) => x.cur === unit); /* a unit that a person added */
   return e ? e.minor : 0;
 }
@@ -8574,13 +8575,13 @@ function recBalances(input) { /* write the balances of the demo accounts into th
     const out = {};
     for (const unit of a.allUnits) {
       const o = recOpenOf(a, unit);
-      out[unit] = o.minor;
-      for (const x of [...input.ledger, ...recLegRecords(), ...adj]) if (x.account === a.name && x.date > o.date && x.date <= REC_TODAY) { const e = recEffectOf(x, a); if (e.unit === unit) out[unit] += e.minor; }
+      out[unit] = o.date > REC_TODAY ? null : o.minor;
+      for (const x of [...input.ledger, ...recLegRecords(), ...adj]) if (out[unit] !== null && x.account === a.name && x.date >= o.date && x.date <= REC_TODAY) { const e = recEffectOf(x, a); if (e.unit === unit) out[unit] += e.minor; }
     }
-    if (a.debt) a.ref.v = r2(-out.EUR / 100);
+    if (a.debt) a.ref.v = out.EUR === null ? null : r2(-out.EUR / 100);
     else {
-      if (a.ref.gel !== undefined) a.ref.gel = r2(out.GEL / 100);
-      else { a.ref.v = r2(out.EUR / 100); if (a.ref.gelPart !== undefined) a.ref.gelPart = r2(out.GEL / 100); }
+      if (a.ref.gel !== undefined) a.ref.gel = out.GEL === null ? null : r2(out.GEL / 100);
+      else { a.ref.v = out.EUR === null ? null : r2(out.EUR / 100); if (a.ref.gelPart !== undefined) a.ref.gelPart = out.GEL === null ? null : r2(out.GEL / 100); }
       const more = a.allUnits.filter((u) => !a.base.includes(u)); if (more.length) a.ref.extra = more.map((cur) => ({ cur, minor: out[cur] })); /* units that a person added keep their own balances */
     }
   }
@@ -8595,7 +8596,7 @@ function recApplyInput(input) { /* hook of applyLedgerEdits: session records joi
   recBalances(input);
   return input;
 }
-function recSpaceBalance(sp, a) { const cur = a.cur ?? 'EUR', m = recAccounts(sp).find((x) => x.ref === a); return (m ? recBalanceAt(sp, m, cur) : 0) / 10 ** recDigits(cur); }
+function recSpaceBalance(sp, a) { const cur = a.cur ?? 'EUR', m = recAccounts(sp).find((x) => x.ref === a); const value = m ? recBalanceAt(sp, m, cur) : null; return value === null ? null : value / 10 ** recDigits(cur); }
 function recAccounts(sp = stSpace()) { /* the accounts of the open space, in display order */
   const demo = sp.id === 'personal' && !stFresh(sp);
   const list = [...(demo ? recDemoAccounts(D) : []).map((a) => ({ name: a.name, key: a.key, kind: a.kind, base: a.base, typed: false, debt: !!a.debt, ref: a })),
@@ -9773,6 +9774,7 @@ function recViewOf(id) { /* hook of recordView: a record outside the month (S4),
 }
 function recHeroMoney(minor, cur, o = {}) {
   if (hiddenAmounts) return `<div class="hero" aria-label="${esc(tr('Amounts are hidden'))}">${hiddenHeroInner()}</div>`;
+  if (minor === null) return `<div class="hero">${esc(tr('Unknown balance'))}</div>`;
   const dg = recDigits(cur), abs = (Math.abs(minor) / 10 ** dg).toLocaleString(appLocale(), { minimumFractionDigits: dg, maximumFractionDigits: dg }), sign = minor < 0 ? '<span class="sign">−</span>' : o.sign && minor > 0 ? '<span class="sign">+</span>' : '';
   return `<div class="hero" aria-label="${esc(recFmt(minor, cur, o))}">${sign}${S.lang === 'ru' ? `<span>${abs}</span><span class="cur"> ${recSymbolOf(cur)}</span>` : `<span class="cur">${recSymbolOf(cur)}</span><span>${abs}</span>`}</div>`;
 }
@@ -11020,6 +11022,7 @@ Object.assign(MESSAGES, {
   recRowActions: ['Actions: {title}', 'Действия: {title}'],
 });
 Object.entries({
+  'Unknown balance': 'Остаток неизвестен',
   'Source and dates': 'Источник и даты', 'Source': 'Источник', 'Payment state': 'Состояние платежа', 'Paid': 'Оплачено', 'Booking date': 'Дата проводки', 'Value date': 'Дата валютирования', 'Event date': 'Дата события',
   'Manual': 'Вручную', 'Text': 'Текст', 'Voice': 'Голос', 'Receipt photo': 'Фото чека', 'Document': 'Документ', 'Import': 'Импорт', 'Notification': 'Уведомление', 'Recent': 'Недавнее', 'Duplicate': 'Дубликат', 'Template': 'Шаблон',
   'Yes': 'Да', 'No': 'Нет', 'None': 'Нет', 'Could not save': 'Не удалось сохранить', 'The old value is kept.': 'Прежнее значение сохранено.', 'Retry': 'Повторить', 'Cancel': 'Отмена',
@@ -11038,8 +11041,8 @@ Object.entries({
 /* /S4 */
 /* S5 */
 /* ===== Accounts: the account page and its menu, rename, archive, include in totals, reorder, Add account with every type, currency units, opening balance, reconciliation, and the deficit actions.
-   An opening balance is the balance at the END of its effective day: records dated after that day count, earlier records stay in history. The Normal scenario seeds each demo account with the end of 31 Aug; an account that a person adds starts at the end of 23 Sep. ===== */
-const REC_OPEN0 = '2026-08-31', REC_ANCHOR = '2026-09-23';
+   An opening balance anchors the START of its financial day. Same-day movements count; earlier history does not. The demo anchors start on 1 Sep; a new account defaults to 24 Sep. ===== */
+const REC_OPEN0 = '2026-09-01', REC_ANCHOR = '2026-09-24';
 const REC_ACCT_TYPES = { bank: 'Bank account', cash: 'Cash', card: 'Card', savings: 'Savings', deposit: 'Deposit', credit: 'Credit', investment: 'Investment' };
 Object.assign(ST_ACCT_ICON, { deposit: 'vault', credit: 'credit-card', investment: 'chart-line' });
 /* REC_ACCOUNT_MENU entries: {label, icon, action, group, show(account), checked(account), danger}; S5 builds the account menu from them, S8 appends Statement PDF */
@@ -11073,8 +11076,8 @@ function recHasRecords(ac, sp = stSpace()) { /* a demo account always has record
   return REC.ledger.some((r) => r.space === sp.id && r.account === ac.name && !TRASHED.has(r.id)) || recLegs().some((l) => l.space === sp.id && l.account === ac.name) || REC.adjustments.some((x) => x.space === sp.id && x.account === ac.name);
 }
 
-/* ----- balances: opening + effects dated after its effective day, up to today (or to a statement date) ----- */
-function recOpenOf(a, unit) { /* {minor, date}: the balance at the end of date */
+/* ----- balances: opening + effects dated on or after its effective day, up to today (or to a statement date) ----- */
+function recOpenOf(a, unit) { /* {minor, date}: the balance at the start of date */
   const mod = REC.openMod[a.key + '|' + unit];
   if (mod) return { minor: mod.amount, date: mod.date };
   if (!a.typed) return { minor: recBase().open[a.key + '|' + unit] ?? 0, date: REC_OPEN0 };
@@ -11084,11 +11087,12 @@ function recOpenOf(a, unit) { /* {minor, date}: the balance at the end of date *
 const recAdjRecords = () => REC.adjustments.map((x) => ({ id: x.id, account: x.account, date: x.date, space: x.space, cur: x.unit, curMinor: x.minor, unit: x.unit, unitMinor: x.minor, amount: '0.00' }));
 function recBalanceAt(sp, a, unit, upTo = REC_TODAY) { /* minor units of one unit of an account on a day */
   const o = recOpenOf(a, unit);
+  if (upTo < o.date) return null; /* no known basis before the opening */
   const recs = a.typed
     ? [...REC.ledger.filter((r) => r.space === sp.id && !TRASHED.has(r.id)), ...recLegs().filter((l) => l.space === sp.id).map((l) => ({ id: l.id, account: l.account, date: l.date, cur: l.unit, curMinor: l.minor, unit: l.unit, unitMinor: l.minor, amount: '0.00' })), ...recAdjRecords().filter((x) => x.space === sp.id)]
     : [...D.ledger, ...recLegRecords(), ...recAdjRecords()];
   let sum = o.minor;
-  for (const x of recs) if (x.account === a.name && x.date > o.date && x.date <= upTo) { const e = recEffectOf(x, a); if (e.unit === unit) sum += e.minor; }
+  for (const x of recs) if (x.account === a.name && x.date >= o.date && x.date <= upTo) { const e = recEffectOf(x, a); if (e.unit === unit) sum += e.minor; }
   return sum;
 }
 function recApplyAccounts(input) { /* hook of recApplyInput: a renamed demo account and an account left out of the totals */
@@ -11116,7 +11120,7 @@ function recAccTotalDemo(Dl) { /* the account total without the accounts that ar
 function recTypedSum() { /* EUR of the accounts added here (Add account, setup, import) that count in totals; null when a held unit has no rate */
   const sp = stSpace('personal'); if (!stAccts(sp).length) return 0;
   let sum = 0;
-  for (const a of recAccounts(sp).filter((x) => x.typed && x.includeInTotals)) for (const b of recAcctBals(sp, a)) { const eur = recToEur(b.minor, b.unit); if (eur === null) { if (b.minor !== 0) return null; continue; } sum += eur / 100; }
+  for (const a of recAccounts(sp).filter((x) => x.typed && x.includeInTotals)) for (const b of recAcctBals(sp, a)) { if (b.minor === null) return null; const eur = recToEur(b.minor, b.unit); if (eur === null) { if (b.minor !== 0) return null; continue; } sum += eur / 100; }
   return r2(sum);
 }
 function recSyncTyped() { if (recTypedReady && recTypedSum() !== D.typedSum) rederive(); } /* a change of an added account moves assets and net worth with it */
@@ -11127,13 +11131,14 @@ function recAccountsTotal() { /* the Accounts section of Personal and the one so
 function recCapitalRight(sp) { /* one total only when every counted account holds one currency */
   const list = recAccounts(sp).filter((a) => a.includeInTotals); if (!list.length) return '';
   const cur = list[0].units[0]; if (list.some((a) => a.units.length !== 1 || a.units[0] !== cur)) return '';
-  return `<span class="tab">${fmt(list.reduce((s, a) => s + recBalanceAt(sp, a, cur), 0) / 10 ** recDigits(cur), cur)}</span>`;
+  const balances = list.map((a) => recBalanceAt(sp, a, cur));
+  return `<span class="tab">${balances.includes(null) ? esc(tr('Unknown balance')) : fmt(balances.reduce((s, v) => s + v, 0) / 10 ** recDigits(cur), cur)}</span>`;
 }
 const recDebtRoute = (x) => recOrigName(x.n) === 'Credit card' ? 'account-page:' + x.n : undefined;
 
 /* ----- the rows of the Accounts lists ----- */
 const recTags = (ac, sp = stSpace(), withDefault = false) => [withDefault && stDefaultAcct(sp) === ac.name ? tr('Default') : '', ac.archived ? tr('Archived') : '', ac.includeInTotals ? '' : tr('Not in totals')].filter(Boolean);
-const recUnitAmt = (minor, cur) => m(minor / 10 ** recDigits(cur), cur);
+const recUnitAmt = (minor, cur) => minor === null ? tr('Unknown balance') : m(minor / 10 ** recDigits(cur), cur);
 function recAccountRow(a) { /* the row of a demo account (hook of accountRow) */
   const foreign = a.gel !== undefined, mixed = a.gelPart !== undefined, total = foreign ? a.v : mixed ? (D.rateGEL === null ? null : r2(a.v + a.gelPart * D.rateGEL)) : a.v;
   const ac = recAccounts().find((x) => !x.typed && x.ref.ref === a), extra = (a.extra || []).filter((e) => !ac || ac.units.includes(e.cur));
@@ -11387,7 +11392,7 @@ const recUnitArchivable = (ac, cur) => !ac.base.includes(cur) && ac.units.includ
 function recAddUnit(ac, cur) {
   const mod = recAcctMod(ac.key);
   if (mod.archivedUnits.includes(cur)) mod.archivedUnits = mod.archivedUnits.filter((c) => c !== cur); /* an archived unit comes back with its history */
-  else { mod.units.push(cur); mod.unitFrom[cur] = REC_TODAY; REC.openMod[ac.key + '|' + cur] = { amount: 0, date: REC_ANCHOR }; } /* its balance starts at 0 at the end of 23 Sep, so a record of today lands in it; an older record without a unit keeps its unit */
+  else { mod.units.push(cur); mod.unitFrom[cur] = REC_TODAY; REC.openMod[ac.key + '|' + cur] = { amount: 0, date: REC_ANCHOR }; } /* its balance starts at 0 at the start of 24 Sep, so a record of today lands in it; an older record without a unit keeps its unit */
 }
 
 /* ----- opening balance ----- */
@@ -11554,7 +11559,7 @@ Object.assign(MESSAGES, {
   recMoveDown: ['Move down: {name}', 'Ниже: {name}'],
   recBalLabel: ['Opening balance · {cur}', 'Начальный остаток · {cur}'],
   recStatementLabel: ['Statement balance · {cur}', 'Остаток по выписке · {cur}'],
-  recOpenHelp: ['The balance at the end of {date}. Records from the next day change it. A card or credit debt is a negative number.', 'Остаток на конец дня {date}. Операции со следующего дня его меняют. Долг по карте или кредиту записывается отрицательным числом.'],
+  recOpenHelp: ['The balance at the start of {date}. Records on that day and later change it. A card or credit debt is a negative number.', 'Остаток на начало дня {date}. Операции в этот день и позже его меняют. Долг по карте или кредиту записывается отрицательным числом.'],
   recOpenPreview: ['Balance now {from} to {to}', 'Остаток сейчас {from}, станет {to}'],
   recBeforeOpening: ['The date is before the opening balance of {date}.', 'Дата раньше начального остатка от {date}.'],
   recAdjustAsk: ['Record an adjustment of {amount}?', 'Записать корректировку на {amount}?'],
@@ -13554,7 +13559,7 @@ function recPdfStatement(p) { /* the figures of an account statement for the cho
   const [from, to] = recPdfPeriod(p);
   if (!recValidDate(from) || !recValidDate(to) || from > to) return { bad: true, from, to };
   const before = recAddDays(from, -1);
-  const end = to < REC_TODAY ? to : REC_TODAY, opening = a.units.map((u) => ({ unit: u, minor: recBalanceAt(sp, a, u, before) })), closing = a.units.map((u) => ({ unit: u, minor: recBalanceAt(sp, a, u, end) }));
+  const end = to < REC_TODAY ? to : REC_TODAY, opening = a.units.map((u) => ({ unit: u, minor: from === recOpenOf(a, u).date ? recOpenOf(a, u).minor : recBalanceAt(sp, a, u, before) })), closing = a.units.map((u) => ({ unit: u, minor: recBalanceAt(sp, a, u, end) }));
   const own = recSpaceInView() ? D.ledger : recSpaceRecords(sp);
   const items = own.filter((x) => x.account === a.name && x.date >= from && x.date <= to && x.date <= REC_TODAY).map((x) => ({ date: x.date, title: x.payee || x.title, cat: x.catId ? x.catName : x.category, minor: actualMinor(x.amount), cur: 'EUR', own: x }));
   const legs = recLiveGroups().filter((g) => g.date >= from && g.date <= to && g.date <= REC_TODAY && (g.from === a.name || g.to === a.name) && (recSpaceInView() ? g.demo : g.space === sp.id)).map((g) => g.from === a.name ? { date: g.date, title: recXferTitle(g), cat: 'transfer', minor: -g.sent, cur: g.fromCur } : { date: g.date, title: recXferTitle(g), cat: 'transfer', minor: g.received, cur: g.toCur });
@@ -14134,7 +14139,7 @@ function budCash(sp = stSpace()) { /* eligible cash in EUR minor: the included, 
   let sum = 0;
   for (const a of recAccounts(sp)) {
     if (a.debt || a.archived || !a.includeInTotals) continue;
-    for (const b of recAcctBals(sp, a)) { const eur = recToEur(b.minor, b.unit); if (eur === null) { if (b.minor !== 0) return null; } else sum += eur; }
+    for (const b of recAcctBals(sp, a)) { if (b.minor === null) return null; const eur = recToEur(b.minor, b.unit); if (eur === null) { if (b.minor !== 0) return null; } else sum += eur; }
   }
   return Math.max(0, sum);
 }
@@ -18722,7 +18727,7 @@ function impfPlanned(imp) { /* [{i, key, value, rows, name, type, known, cur, op
     const saved = (imp.pc || {})[g.key] || {}, ty = impfType(g.types[0] || ''), counts = {}; g.curs.forEach((c) => { counts[c] = (counts[c] || 0) + 1; });
     const cur = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0] || (fallback && fallback[0]) || 'EUR', first = g.dates.slice().sort()[0];
     const choice = saved.choice === 'target' && !imp.acct ? 'create' : saved.choice || 'create';
-    return { i, key: g.key, value: g.value, rows: g.n, name: saved.name ?? Array.from(g.value).slice(0, 40).join(''), type: saved.type || ty.type, known: saved.type ? true : ty.known, cur, open: first ? (recAddDays(first, -1) < '2026-01-01' ? '2026-01-01' : recAddDays(first, -1)) : REC_ANCHOR, choice };
+    return { i, key: g.key, value: g.value, rows: g.n, name: saved.name ?? Array.from(g.value).slice(0, 40).join(''), type: saved.type || ty.type, known: saved.type ? true : ty.known, cur, open: first ? (first < '2026-01-01' ? '2026-01-01' : first) : REC_ANCHOR, choice };
   });
 }
 function impfVirtual(pls) { const sp = stSpace(); return pls.filter((p) => p.choice !== 'target').map((p) => ({ name: p.name.trim() || p.value, key: sp.id + '/impf-' + p.key, kind: p.type, base: [p.cur], typed: true, debt: false, ref: { id: 'impf-' + p.i, name: p.name, type: p.type, cur: p.cur, balance: 0, openDate: p.open } })); }

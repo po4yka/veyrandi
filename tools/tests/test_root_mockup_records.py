@@ -4006,8 +4006,8 @@ console.log(JSON.stringify({form, credit, invest, rows, kinds: run("JSON.stringi
         self.assertEqual(f['types'], ['bank', 'cash', 'card', 'savings', 'deposit', 'credit', 'investment'])
         self.assertEqual(f['why'], 'Enter an account name to continue.')
         self.assertEqual(f['disabled'], 'true')
-        self.assertEqual(f['date'], '2026-09-23')
-        self.assertIn('The balance at the end of 23 Sep 2026', f['text'])
+        self.assertEqual(f['date'], '2026-09-24')
+        self.assertIn('The balance at the start of 24 Sep 2026', f['text'])
         self.assertIn('A card or credit debt is a negative number.', f['text'])
         self.assertIn('The balance is the amount you owe, as a negative number.', data['credit'])
         self.assertIn('Valuation is tracked in Capital, not by records.', data['invest'])
@@ -4073,7 +4073,7 @@ console.log(JSON.stringify({base, same, earlier}));
 """)
         self.assertEqual(data['base'], 10000)
         self.assertEqual(data['same'], 7000, 'a record after the effective day counts')
-        self.assertEqual(data['earlier'], 7000, 'a record before the effective day stays in history and does not count again')
+        self.assertEqual(data['earlier'], 6300, 'a record on the opening day counts from its start')
 
     def test_add_account_failure_keeps_the_form_and_the_first_account_of_a_space_becomes_the_default(self):
         data = browser(S5_PRELUDE + """
@@ -4171,7 +4171,7 @@ console.log(JSON.stringify({before, form, preview, after, income, count}));
         f = data['form']
         self.assertEqual(f['title'], 'Opening balance')
         self.assertEqual(f['amt'], '8695.00')
-        self.assertEqual(f['date'], '2026-08-31')
+        self.assertEqual(f['date'], '2026-09-01')
         self.assertIn('Balance now €8,695.00 to €8,695.00', f['text'])
         self.assertIn('Balance now €8,695.00 to €8,800.00', data['preview'])
         self.assertIn('Records before the new date stay in history and do not count again.', data['preview'])
@@ -4184,7 +4184,7 @@ console.log(JSON.stringify({before, form, preview, after, income, count}));
     def test_opening_balance_with_a_later_effective_date_stops_counting_earlier_records(self):
         data = browser(S5_PRELUDE + """
 open('Everyday');
-const expected = run("D.ledger.filter((x) => x.account === 'Everyday' && x.date > '2026-09-20' && x.date <= '2026-09-24').reduce((s, x) => s + x.amountMinor, 0)");
+const expected = run("D.ledger.filter((x) => x.account === 'Everyday' && x.date >= '2026-09-20' && x.date <= '2026-09-24').reduce((s, x) => s + x.amountMinor, 0)");
 menu('rec-acct-opening'); type('rec-open-amt', '1000'); type('rec-open-date', '2026-09-20');
 const preview = prev(); click('rec-open-save');
 console.log(JSON.stringify({expected, bal: bal('Everyday'), preview}));
@@ -7417,7 +7417,7 @@ console.log(JSON.stringify({fut, hid, ask: askT, phase, after: run('REC.pdf.phas
 run("REC.planned.push({id: 'pl-9', space: 'personal', demo: true, kind: 'expense', name: 'Insurance', est: 'Fixed', cur: 'EUR', curMinor: 4000, eur: 4000, cat: 'health', account: 'Everyday', toAccount: '', toCur: '', date: '2026-09-29', repeat: {type: 'none'}, policy: 'ask'}); rederive()");
 run("UI.page = null; UI.sheet = null; S.screen = 'capital'; render()"); click('account-page:Everyday'); click('rec-account-menu'); click('rec-pdf-account');
 const first = {head: head(), text: dialog(), per: qa('[data-action^="rec-pdf-period:"]').map((x) => [x.dataset.action, x.getAttribute('aria-checked')]), sw: qa('[role="switch"]').map((x) => [x.textContent, x.getAttribute('aria-checked')]), items: qa('.rec-pdf dl')[1].children.length};
-const open = run("recBalanceAt(stSpace(), recAcctByName('Everyday'), 'EUR', '2026-08-31')"), close = run("recBalanceAt(stSpace(), recAcctByName('Everyday'), 'EUR', '2026-09-24')");
+const open = run("recOpenOf(recAcctByName('Everyday'), 'EUR').minor"), close = run("recBalanceAt(stSpace(), recAcctByName('Everyday'), 'EUR', '2026-09-24')");
 click('rec-pdf-sw:cat'); const noCat = !q('.rec-pdf').textContent.includes('Category totals'); click('rec-pdf-sw:charts'); const strip = !!q('.rec-pdf .strip');
 console.log(JSON.stringify({first, open, close, noCat, strip, ok: q('#rec-pdf-save').getAttribute('aria-disabled')}));
 """)

@@ -647,8 +647,8 @@ Rules that hold for every method:
 
 Everything a person saves goes through one write gate (`recWrite`) into the
 session ledger `REC`. Balances follow one formula: opening balance plus the
-effects from its date up to today (24 Sep 2026 for the fixture, 23 Sep 2026 as
-the opening date of an account added in the prototype). Totals, budgets, charts,
+effects on or after its start-of-day date up to today (24 Sep 2026 for the fixture
+and the default opening date of a new account). Totals, budgets, charts,
 rows, and search all read the same ledger, so a saved record changes them at
 once, and Reset or a scenario change restores the fixture.
 
@@ -1000,7 +1000,7 @@ The existing Save fails and Offline toggles of Records and entry govern every ne
 - The Ask AI answer total leaves a GEL record out when the GEL rate is missing, while Analytics keeps the accepted historical EUR value (open).
 - An Ask AI approval is stored on each Send, so with the review switch off a repeat question on the same route, scope, and price date is sent at once (proposal).
 - The example price list for the cost row is a fixture; the real source and update rule are not decided (open).
-- Import: statement import stage S1 or slice 4, the opening balance of an account created from a file (the day before its earliest row), and how XLSX and QFX are parsed natively (open or proposal).
+- Import: statement import stage S1 or slice 4, the opening balance of an account created from a file (the start of its earliest row date), and how XLSX and QFX are parsed natively (open or proposal).
 - A prepaid period that does not renew ends the subscription, and Apply from Next charge means the first charge after today (proposal).
 - Plans: drafts are left out of the summary, and a plan keeps one currency for its stages (proposal).
 - iPad: the 700 and 1100 pt thresholds, the overlay sidebar, and the two-pane Transactions are proposals; the contract is DESIGN.md section 11.
@@ -1697,3 +1697,14 @@ Sources: the owner's request for an expenses map on the root mockup with a refer
 - Checked: `test_root_mockup_places.py` (21 tests: P2, the list row and the shared header, filters by category, account, and period, the two causes of Not on the map, the location button and the person's position, a mixed place, a tap on the selected pin, and the partial status, of which 8 failed against the P1 mockup before the fix; earlier, exact totals, order, keys, and labels with addresses; the card, its records, and focus; the selection after a re-sort; a Location edit; a refund at a place; an excluded record; search with a kept position and two places with one name; a typed place without a position; Escape, a map tap, and Back; the More menu and the row order; hidden amounts, location states, and an empty scope; the privacy text with and without a shared space; Russian copy, search, and privacy text; a saved-place pick, a retyped name, an exact name, a failed save, Cancel, and Retry; a draft place added on save, a discarded draft, and Link purchase; address search, escaping, and no listener growth). Against the committed mockup before the fix, the new tests failed: the refund had no place, the excluded record left Central Market at 2 records, the device-only claim was present, and there was no search. Swift: `LedgerEventPlaceTests`, `FinancialReportPlaceTests`, and `AcceptedAnnotationsTests.theReviewedPlaceReachesTheAcceptedEvent`. Mutation checks: without the retyped-name rule, or with the old global rebinding, the tests fail. In the browser (P2): 576 states (iPhone large and compact, iPad 11 portrait and landscape, iPad 13 landscape, iPad split; L and xxL; EN and RU; location asked, denied, and allowed; the summary and each of the seven places) had no pin or position under the toolbar or the card with the attribution row, no two overlapping pins, one card height for each configuration, and a detent of at most a third of the map. The pin region is 200 pt on a compact phone at xxL and 359 pt on a large phone at L. The iPad place name has no outline with keyboard focus. Renders: iPhone light with a selection and with the summary and location button, compact xxL Russian with a scrolling card, and the filtered map and list.
 - Open: annotation clustering, place edit and merge (see the open decisions of the index), and the search states for no network and for a slow result.
 - Unrun: MapKit rendering, VoiceOver output, map gestures, and performance with many places.
+
+## Opening-day balance repair (2026-10-12)
+
+The ledger contract owns the boundary: an opening anchors the start of its day.
+A EUR 1000 opening and EUR 25 expense on that day leave EUR 975. A query before
+the anchor returns Unknown balance, not zero or the future opening. Statements
+use the anchor itself for a period that starts on that day. Imported accounts
+anchor at the first row date. Opening edits preview same-day effects; failed
+writes keep the accepted opening. Source: ledger-models and domain-model dates
+and balances. Runtime regressions cover these boundaries; native storage,
+reconciliation and Simulator checks remain unrun.
