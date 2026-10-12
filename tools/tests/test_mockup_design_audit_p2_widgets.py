@@ -96,6 +96,39 @@ return {bar: bar.getBoundingClientRect().height, caption: wc.getBoundingClientRe
                         self.assertEqual('Updated 08:12' in data['text'], bool(stale))
 
 
+class TripHeroFigureTests(unittest.TestCase):
+    """W5: DESIGN.md §16: the widget figure is the hero style (Geist Bold, tabular; 34 small, 36 medium) with the unit at about 0.6 in the caption color."""
+
+    MEASURE = """return [...document.querySelectorAll('.home .w')].filter((w) => w.getAttribute('aria-label').startsWith('Trip, ')).map((w) => {
+  const h = w.querySelector('.hero'); if (!h) return {size: w.className, hero: null, bigdays: !!w.querySelector('.bigdays')};
+  const scaled = parseFloat(getComputedStyle(h).fontSize), last = h.lastElementChild.getBoundingClientRect().right;
+  const fits = last <= w.getBoundingClientRect().right - parseFloat(getComputedStyle(w).paddingRight) + 0.5; h.style.fontSize = ''; const cs = getComputedStyle(h), base = parseFloat(cs.fontSize);
+  const unit = h.querySelector('.unit'), us = unit && getComputedStyle(unit);
+  const probe = document.createElement('i'); probe.style.color = 'var(--cap)'; w.appendChild(probe); const cap = getComputedStyle(probe).color; probe.remove();
+  return {size: w.className.match(/w-([sml])/)[1], hero: h.textContent.replace(/\\s+/g, ' ').trim(), family: cs.fontFamily, weight: cs.fontWeight, numeric: cs.fontVariantNumeric,
+    base, scale: scaled / base, fits, unitRatio: us ? parseFloat(us.fontSize) / base : null, unitColor: us ? us.color : null, cap, bigdays: !!w.querySelector('.bigdays')};
+});"""
+
+    def test_trip_figure_uses_the_hero_style_with_a_unit(self):
+        for mode in ('light', 'dark'):
+            with self.subTest(mode=mode):
+                trips = {x['size']: x for x in chrome_page('widgets.html', f'mode={mode}&pal=harbor&size=L', self.MEASURE)}
+                self.assertEqual(set(trips), {'s', 'm'})
+                for size, expected in (('s', 34), ('m', 36)):
+                    t = trips[size]
+                    self.assertIsNotNone(t['hero'], f'{size}: the trip figure is a hero')
+                    self.assertFalse(t['bigdays'], f'{size}: no Title 2 figure')
+                    self.assertEqual(t['hero'], '9 days to start')
+                    self.assertTrue(t['family'].startswith('Geist'), t['family'])
+                    self.assertEqual(t['weight'], '700')
+                    self.assertIn('tabular-nums', t['numeric'])
+                    self.assertEqual(t['base'], expected)
+                    self.assertGreaterEqual(t['scale'], 0.7 - 1e-6, 'scales as one unit to at most 0.7')
+                    self.assertTrue(t['fits'], f'{size}: the unit stays inside the content width')
+                    self.assertAlmostEqual(t['unitRatio'], 0.58, places=2)
+                    self.assertEqual(t['unitColor'], t['cap'])
+
+
 def run_widgets(script):
     """Run a check against the real widget script in the minimal DOM; return stdout."""
     result = subprocess.run(['node', '-e', "const assert = require('node:assert/strict'); const {loadMockup} = require('./tools/tests/mockup_runtime.cjs'); "

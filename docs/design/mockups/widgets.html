@@ -124,6 +124,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 /* hero: Geist Bold; 34 on small, 36 on medium and large; scaled down as one unit by fitHeroes */
 .w .hero{display:flex;align-items:baseline;font:700 34px/1.05 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--label);margin-top:8px;white-space:nowrap;width:max-content;max-width:100%}
 .w-m .hero,.w-l .hero{font-size:36px}
+.w .hero .unit{font:500 .58em var(--font-display);color:var(--cap);letter-spacing:0;margin-left:.2em} /* a count or day figure: the unit after the digits, like the currency (section 2) */
 .w .hero .cur{font:500 .58em var(--font-display);color:var(--cap);letter-spacing:0;margin-right:.09em}
 .w .hero .sign{font:inherit;letter-spacing:0;margin-right:.03em}
 .w .hero.hid span:last-child{font-size:.62em;letter-spacing:.08em}
@@ -190,7 +191,8 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .w svg.chart{display:block;overflow:visible;flex:none}
 .w .cols2>.b svg.chart{margin-top:auto}
 
-/* trip: a solid palette cover (section 9), the day count as the figure in the system Title 2 */
+/* trip: a solid palette cover (section 9), the day count as the hero figure (section 16); .bigdays stays for the StandBy and state boards */
+.w-s .hero.days{margin-top:auto}.w .triprow .hero{margin-top:0}
 .w .cover{width:var(--cs,44px);height:var(--cs,44px);border-radius:calc(var(--cs,44px) * .27);background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
 .w .cover .lc{width:calc(var(--cs,44px) * .5);height:calc(var(--cs,44px) * .5)}
 .w .cover.sticker{border-radius:34%;transform:rotate(-6deg);box-shadow:0 0 0 2.5px #FFF,0 3px 6px rgba(0,0,0,.28);margin:2px}
@@ -212,7 +214,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
   --label:#FFF;--label2:rgba(255,255,255,.62);--label3:rgba(255,255,255,.3);--cap:rgba(255,255,255,.62);--ink:#FFF;--pos:#FFF;--warn:#FFF;--neg:#FFF;--deep:rgba(255,255,255,.22);
   --c-housing:rgba(255,255,255,.85);--c-groceries:rgba(255,255,255,.7);--c-eating:rgba(255,255,255,.55);--c-transport:rgba(255,255,255,.4);--c-subs:rgba(255,255,255,.5);--c-health:rgba(255,255,255,.6);--c-fees:rgba(255,255,255,.35);--c-uncat:rgba(255,255,255,.3);--tint:var(--htint)}
 .look-tinted .w .hero{color:var(--htint)}
-.look-tinted .w .hero .cur{color:var(--htint);opacity:.8}
+.look-tinted .w .hero .cur,.look-tinted .w .hero .unit{color:var(--htint);opacity:.8}
 .look-tinted .w .cols .tr i,.look-tinted .w .bar i:not(.over){background:var(--htint)}
 .look-tinted .w .bar i.over{background:#FFF}
 .look-tinted .w .cols .ev{background:rgba(255,255,255,.7)}
@@ -533,6 +535,8 @@ const accSubtitle = (a) => a.original ? `${a.original.symbol}${S.hidden ? HID : 
 const accRow = (a) => `<div class="row"><div class="g">${lc(a.ic)}</div><div class="tx"><div class="t">${esc(a.n)}</div><div class="s">${esc(accSubtitle(a))}</div></div><div class="a">${fmt(a.v)}</div></div>`;
 const catRow = ([id, v]) => `<div class="row">${glyph(id)}<div class="tx"><div class="t">${esc(CAT[id][0])}</div></div><div class="a">${fmt(v)}</div></div>`;
 const otherRow = () => `<div class="row"><div class="g" style="--cc:var(--label2)">${sf('ellipsis')}</div><div class="tx"><div class="t">Other</div><div class="s">${D.cats.length - 3} categories</div></div><div class="a">${fmt(D.catsOther)}</div></div>`;
+/* The trip figure: the days to the start in the hero style with its unit (sections 2 and 16); a day count is not an amount, so hidden mode keeps it. */
+const daysHero = (n) => `<div class="hero days"><span>${n}</span><span class="unit"> days to start</span></div>`;
 const cover = (size) => `<div class="cover${S.stickers ? ' sticker' : ''}" style="--cs:${size}px">${lc('luggage')}</div>`;
 /* A list that does not show every item states the count (section 16). The count closes the caption line, so it takes no 34 pt row; fitRows updates it and hides it when every row shows. */
 const listCount = (shown, total, unit) => `<span class="cnt"${shown >= total ? ' hidden' : ''}> · <span data-row-count>${shown} of ${total} ${esc(unit)}</span></span>`;
@@ -569,8 +573,8 @@ const WIDGETS = {
   },
   trip: {
     name: 'Trip', opens: 'The trip page', desc: 'A context with its cover: the days until the start or the days left as the figure, the name, the dates, and spent of planned during the trip.',
-    s: () => W('s', `<div class="tophead">${cover(40)}<small>${pss()}</small></div><div class="bigdays">In <b>${D.trip.inDays} days</b></div><div class="wh" style="margin-top:2px">${esc(D.trip.n)}</div>${wc([D.trip.dates])}`, `Trip, ${SPACE}: Tbilisi trip in 9 days, 3 to 9 October`, '3 to 9 October'),
-    m: () => W('m', `<div class="cols2"><div class="a" style="max-width:none;flex:1">${wh('Trip', SPACE)}<div class="triprow">${cover(44)}<div><div class="bigdays" style="margin-top:0">In <b>${D.trip.inDays} days</b></div><div class="wc" style="margin-top:0">${esc(D.trip.n)} · ${D.trip.dates}</div></div></div>${wc(['Planned', `<b>${fmt(D.trip.planned)}</b>`])}</div><div class="b fixed" style="width:120px;justify-content:flex-end"><div class="legend">Spent of planned</div>${bar(D.trip.spent / D.trip.planned, {})}<div class="wc">${S.hidden ? `€${HID}` : 'Nothing recorded yet'}</div></div></div>`, `Trip, ${SPACE}: Tbilisi trip in 9 days, 3 to 9 October, ${exact(D.trip.planned)} planned, nothing recorded yet`, '3 to 9 October'),
+    s: () => W('s', `<div class="tophead">${cover(40)}<small>${pss()}</small></div>${daysHero(D.trip.inDays)}<div class="wh" style="margin-top:2px">${esc(D.trip.n)}</div>${wc([D.trip.dates])}`, `Trip, ${SPACE}: Tbilisi trip in 9 days, 3 to 9 October`, '3 to 9 October'),
+    m: () => W('m', `<div class="cols2"><div class="a" style="max-width:none;flex:1">${wh('Trip', SPACE)}<div class="triprow">${cover(44)}<div style="flex:1;min-width:0">${daysHero(D.trip.inDays)}<div class="wc" style="margin-top:0">${esc(D.trip.n)} · ${D.trip.dates}</div></div></div>${wc(['Planned', `<b>${fmt(D.trip.planned)}</b>`])}</div><div class="b fixed" style="width:120px;justify-content:flex-end"><div class="legend">Spent of planned</div>${bar(D.trip.spent / D.trip.planned, {})}<div class="wc">${S.hidden ? `€${HID}` : 'Nothing recorded yet'}</div></div></div>`, `Trip, ${SPACE}: Tbilisi trip in 9 days, 3 to 9 October, ${exact(D.trip.planned)} planned, nothing recorded yet`, '3 to 9 October'),
   },
 };
 
@@ -641,9 +645,10 @@ function statesBoard() {
 function fitHeroes() {
   document.querySelectorAll('.w .hero').forEach((h) => {
     h.style.fontSize = '';
-    const base = parseFloat(getComputedStyle(h).fontSize), box = h.parentElement;
+    const base = parseFloat(getComputedStyle(h).fontSize), box = h.parentElement, bs = getComputedStyle(box);
+    const room = box.clientWidth - parseFloat(bs.paddingLeft) - parseFloat(bs.paddingRight); /* the content width: a small widget's hero sits in its 16 pt margins */
     let size = base;
-    while (h.scrollWidth > box.clientWidth + 0.5 && size > base * 0.7) { size -= 1; h.style.fontSize = size + 'px'; }
+    while (h.scrollWidth > room + 0.5 && size > base * 0.7) { size -= 1; h.style.fontSize = size + 'px'; }
   });
 }
 function fitRows() {

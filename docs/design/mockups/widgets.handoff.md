@@ -226,3 +226,14 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   streaming, Monday 28 September". Rectangular strings add "; Updated 08:12" when
   stale. Native: one `accessibilityElement(children: .ignore)` with an
   `accessibilityLabel` per accessory family view.
+- W5 Trip figure: the day count used SF 22 semibold in the secondary label
+  ("In 9 days"). It is now the hero figure of DESIGN.md §16: Geist Bold with
+  tabular digits, 34 on small and 36 on medium, and the unit "days to start" at
+  0.58 in the caption color after the digits, as in the card catalog days hero.
+  The figure scales as one unit to fit (small 33, medium 32 at size L). The hero
+  fit now measures the content width inside the 16 pt margins; before, a small
+  widget compared against the full 170 pt and a long figure could pass its
+  margin (at xxL the small heroes now scale to 37). The tinted look accents the
+  unit like the currency. Hidden mode keeps the day count; it is not an amount.
+  Native: the hero text style with a `Text` unit at the caption size, one
+  accessibility value "in 9 days".
