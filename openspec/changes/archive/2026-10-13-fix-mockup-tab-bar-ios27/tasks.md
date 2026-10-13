@@ -13,4 +13,4 @@
 ## 3. Completion
 
 - [x] 3.1 Update the reference and the handoff; compare the bar with the native screenshot.
-- [ ] 3.2 Run the full repository check and strict validation; record outcomes.
+- [x] 3.2 Run the full repository check and strict validation; record outcomes.

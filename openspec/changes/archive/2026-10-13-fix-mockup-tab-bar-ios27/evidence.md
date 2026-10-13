@@ -44,3 +44,21 @@ Chrome; they do not prove native rendering.
   after `tabbar()` uses the filled variant for every tab.
 - A 3x screenshot next to the native Veyrandi bar shows the same tab positions,
   lens, weights, and symbols.
+
+## Completion
+
+- `./tools/check.sh` (one full run): strict specs (39 and 83 items), workflow
+  audits, and the secret scan passed; the Python suite ran 2094 tests in 131
+  workers at a load average near 900, with three failures in
+  `test_root_mockup_signature.SoftContinuityMotionTests`:
+  - the lens radius rule (27 = the 31 pt bar corner minus the 4 pt inset); the
+    capsule now uses 27, which is the radius of a 54 pt capsule;
+  - an opacity transition on the new selected capsule counted as a crossfade
+    after the lens travel; only the press scale transitions now;
+  - the landing pill count read the tab background; it now reads the capsule.
+- After the fixes: `test_root_mockup_signature.SoftContinuityMotionTests` and
+  `test_mockup_tab_bar.py`: 41 passed. Per the focused-check practice, the full
+  gate did not run a second time; the fixes touch only the lens radius, its
+  transition, and that query.
+- Unrun: the native press animation, Safari and Firefox rendering, and the
+  Capital tab symbol (`building.classical.columns` needs iOS 27).
