@@ -1,0 +1,74 @@
+import Foundation
+import VeyrandiApplication
+import VeyrandiCore
+
+struct EntryWirePrepared: Codable {
+    let command: LedgerWireCommand
+    let generation: UInt64
+    let units: [LedgerWireUnit]
+    init(_ value: NativeEntryPrepared) {
+        command = .init(value.command); generation = value.generation.rawValue
+        units = value.units.map(LedgerWireUnit.init)
+    }
+    func value() throws -> NativeEntryPrepared {
+        let values = try units.map { try $0.value() }
+        return try .init(command: command.value(units: unitMap(values)), generation: .init(generation), units: values)
+    }
+}
+
+private func unitMap(_ values: [AccountUnit]) throws -> [UUID: AccountUnit] {
+    guard Set(values.map(\.id)).count == values.count else { throw LedgerPersistenceError.invalidArchive }
+    return Dictionary(uniqueKeysWithValues: values.map { ($0.id.rawValue, $0) })
+}
+
+struct EntryWireDraft: Codable {
+    struct Identity: Codable {
+        let draft: UUID, operation: UUID, event: UUID, component: UUID, fee: UUID
+        let sourceMovement: UUID, destinationMovement: UUID, feeMovement: UUID
+        init(_ value: NativeEntryDraft) {
+            draft = value.id; operation = value.operationID; event = value.eventID.rawValue
+            component = value.componentID.rawValue; fee = value.feeID.rawValue
+            sourceMovement = value.sourceMovementID.rawValue; destinationMovement = value.destinationMovementID.rawValue
+            feeMovement = value.feeMovementID.rawValue
+        }
+    }
+    let format: String
+    let identity: Identity
+    let space: UUID
+    let kind: String
+    let locale: String
+    let amount: String, received: String, fee: String, rate: String, note: String
+    let source: LedgerWireReference?
+    let destination: LedgerWireReference?
+    let date: LedgerWireDay
+    let original: LedgerWireEvent?
+    let originalUnits: [LedgerWireUnit]
+    let prepared: EntryWirePrepared?
+    init(_ value: NativeEntryDraft) {
+        format = "veyrandi-local-entry"; identity = .init(value); space = value.spaceID.rawValue
+        kind = value.kind.rawValue
+        locale = value.inputLocaleIdentifier
+        amount = value.amountText; received = value.receivedText; fee = value.feeText; rate = value.rateText
+        note = value.note
+        source = value.source.map(LedgerWireReference.init)
+        destination = value.destination.map(LedgerWireReference.init)
+        date = .init(value.date); original = value.original.map(LedgerWireEvent.init)
+        originalUnits = value.originalUnits.map(LedgerWireUnit.init)
+        prepared = value.prepared.map(EntryWirePrepared.init)
+    }
+    func value(spaceID: SpaceID) throws -> NativeEntryDraft {
+        guard format == "veyrandi-local-entry", spaceID.rawValue == space, let kind = NativeEntryKind(rawValue: kind)
+        else { throw LedgerPersistenceError.invalidArchive }
+        let units = try originalUnits.map { try $0.value() }
+        return try .init(
+            id: identity.draft, spaceID: spaceID, kind: kind, inputLocaleIdentifier: locale, amountText: amount,
+            receivedText: received,
+            feeText: fee, rateText: rate, source: source?.value(), destination: destination?.value(),
+            date: date.value(),
+            note: note, operationID: identity.operation, eventID: .init(identity.event),
+            componentID: .init(identity.component),
+            feeID: .init(identity.fee), sourceMovementID: .init(identity.sourceMovement),
+            destinationMovementID: .init(identity.destinationMovement), feeMovementID: .init(identity.feeMovement),
+            originalUnits: units, original: original?.value(units: unitMap(units)), prepared: prepared?.value())
+    }
+}

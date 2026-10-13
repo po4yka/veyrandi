@@ -1,0 +1,91 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiPersistence
+
+struct NativeEntryDraftTests {
+    @Test func incompleteInputSurvivesDiskReopen() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let fixture = try NativeLedgerFixture()
+        var draft = NativeEntryDraft(spaceID: fixture.space, date: fixture.day)
+        draft.amountText = "12,"; draft.note = "Retained raw input"; draft.feeText = "incomplete"
+        draft.source = .init(spaceID: fixture.space, id: fixture.sourceUnit.id)
+        let url = directory.appending(path: "drafts.store")
+        let store = try SwiftDataEntryDraftStore(storeURL: url, spaceID: fixture.space)
+        try await store.save(draft)
+        let reopened = try SwiftDataEntryDraftStore(storeURL: url, spaceID: fixture.space)
+        #expect(try await reopened.read(spaceID: fixture.space) == [draft])
+    }
+}
+
+extension NativeEntryDraftTests {
+    @Test func reviewedCommandAndOriginalUnitsSurviveReopen() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let fixture = try NativeLedgerFixture()
+        let start = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
+        let book = try start.applying(fixture.command("transfer", [.event(fixture.transfer())]), at: fixture.instant)
+            .book
+        var draft = try NativeEntryDraft.editing(
+            #require(book.events.first), book: book, inputLocaleIdentifier: "ru_RU")
+        draft.amountText = "50,00"
+        draft.prepared = try NativeEntryPreparation.prepare(
+            draft,
+            amounts: .init(amount: Money("50", currency: .eur), fee: Money("2", currency: .eur)), book: book,
+            deviceID: fixture.device, instant: fixture.instant.addingTimeInterval(1))
+        let url = directory.appending(path: "drafts.store")
+        let store = try SwiftDataEntryDraftStore(storeURL: url, spaceID: fixture.space)
+        try await store.save(draft)
+        let reopened = try SwiftDataEntryDraftStore(storeURL: url, spaceID: fixture.space)
+        #expect(try await reopened.read(spaceID: fixture.space) == [draft])
+        let retained = try #require(try await reopened.read(spaceID: fixture.space).first)
+        let prepared = try #require(retained.prepared)
+        let accepted = try book.applying(prepared.command, at: fixture.instant.addingTimeInterval(1))
+        #expect(accepted.book.events.count == 1)
+        let expected = try Money("50", currency: .eur)
+        #expect(accepted.book.events.first?.components.first?.amount == expected)
+    }
+
+    @Test func realReadOnlyStorageFailureRetainsPriorDraft() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let fixture = try NativeLedgerFixture(), url = directory.appending(path: "drafts.store")
+        let store = try SwiftDataEntryDraftStore(storeURL: url, spaceID: fixture.space)
+        var draft = NativeEntryDraft(spaceID: fixture.space, date: fixture.day)
+        draft.amountText = "12."
+        try await store.save(draft)
+        let readOnly = try SwiftDataEntryDraftStore(storeURL: url, spaceID: fixture.space, storageAllowsSave: false)
+        draft.amountText = "99."
+        await #expect(throws: (any Error).self) { try await readOnly.save(draft) }
+        #expect(try await store.read(spaceID: fixture.space).first?.amountText == "12.")
+        await #expect(throws: (any Error).self) { try await readOnly.remove(id: draft.id, spaceID: fixture.space) }
+        #expect(try await store.read(spaceID: fixture.space).count == 1)
+    }
+
+    @Test func scopeMismatchCannotReadOverwriteOrRemove() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let fixture = try NativeLedgerFixture()
+        let store = try SwiftDataEntryDraftStore(
+            storeURL: directory.appending(path: "drafts.store"), spaceID: fixture.space)
+        let draft = NativeEntryDraft(spaceID: fixture.space, date: fixture.day)
+        try await store.save(draft)
+        let foreign = SpaceID()
+        await #expect(throws: DomainValidationError.scopeMismatch) { try await store.read(spaceID: foreign) }
+        await #expect(throws: DomainValidationError.scopeMismatch) {
+            try await store.save(.init(spaceID: foreign, date: fixture.day))
+        }
+        await #expect(throws: DomainValidationError.scopeMismatch) {
+            try await store.remove(id: draft.id, spaceID: foreign)
+        }
+        #expect(try await store.read(spaceID: fixture.space) == [draft])
+        try await store.remove(id: draft.id, spaceID: fixture.space)
+        #expect(try await store.read(spaceID: fixture.space).isEmpty)
+    }
+}

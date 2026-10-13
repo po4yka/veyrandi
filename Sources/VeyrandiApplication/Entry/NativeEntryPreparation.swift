@@ -1,0 +1,148 @@
+import CryptoKit
+public import Foundation
+public import VeyrandiCore
+
+/// Parsed values come from the locale-aware boundary. Core validates original currencies and conversion evidence.
+public struct NativeEntryAmounts: Hashable, Sendable {
+    public let amount: Money
+    public let received: Money?
+    public let fee: Money?
+    public let rate: ExchangeRateBasis?
+    public init(amount: Money, received: Money? = nil, fee: Money? = nil, rate: ExchangeRateBasis? = nil) {
+        self.amount = amount; self.received = received; self.fee = fee; self.rate = rate
+    }
+}
+
+public enum NativeEntryPreparation {
+    public static func prepare(
+        _ draft: NativeEntryDraft, amounts: NativeEntryAmounts, book: LedgerBook, deviceID: UUID, instant: Date
+    ) throws -> NativeEntryPrepared {
+        guard draft.prepared == nil else { throw DomainValidationError.invalidState("resolve prepared entry first") }
+        guard draft.spaceID == book.spaceID else { throw DomainValidationError.scopeMismatch }
+        let source = try activeUnit(draft.source, book: book)
+        guard source.currency == amounts.amount.currency else { throw DomainValidationError.currencyMismatch }
+        try amounts.amount.requirePositive(); try amounts.amount.requireEntryPrecision()
+        let original = try checkedOriginal(draft.original, book: book)
+        let metadata = try RecordMetadata(
+            spaceID: book.spaceID, createdAt: original?.metadata.createdAt ?? instant,
+            updatedAt: instant)
+        let content = try content(draft, amounts: amounts, source: source, book: book, metadata: metadata)
+        let event = try LedgerEvent(
+            id: draft.eventID, metadata: metadata,
+            dates: .init(
+                financialDate: draft.date, event: original?.dates.event, bank: original?.dates.bank ?? .init(),
+                recordedAt: original?.dates.recordedAt ?? instant), content: content
+        )
+        let expected: [ExpectedLedgerRevision] =
+            original.map {
+                [.init(target: .event(.init(spaceID: book.spaceID, id: $0.id)), revision: $0.metadata.revision)]
+            } ?? []
+        let digest = try payloadDigest(draft, amounts: amounts, deviceID: deviceID, instant: instant)
+        let command = try LedgerCommand(
+            identity: .init(operationID: draft.operationID, payloadDigest: digest, expectedRevisions: expected),
+            operations: [.event(event)], authorDeviceID: deviceID, detailedHistory: true)
+        // Exercise all Core rules before persisting review. The repository repeats them at acceptance.
+        _ = try book.applying(command, at: instant)
+        return .init(command: command, generation: book.generation, units: book.units)
+    }
+
+    private static func activeUnit(_ ref: ScopedReference<AccountUnit>?, book: LedgerBook) throws -> AccountUnit {
+        guard let ref else { throw DomainValidationError.missingReference("entry account") }
+        try ref.require(spaceID: book.spaceID)
+        guard let unit = book.units.first(where: { $0.id == ref.id }), unit.metadata.state.isActive,
+            book.accounts.contains(where: { $0.id == unit.account.id && $0.metadata.state.isActive })
+        else { throw DomainValidationError.invalidState("inactive entry account") }
+        return unit
+    }
+
+    private static func checkedOriginal(_ original: LedgerEvent?, book: LedgerBook) throws -> LedgerEvent? {
+        guard let original else { return nil }
+        guard book.events.contains(original), original.metadata.state.isActive else {
+            throw DomainValidationError.conflict
+        }
+        guard original.content.annotations.transferTopology == .local,
+            original.components.count <= 2, original.content.classifications.count <= 1,
+            original.content.classifications.allSatisfy({ $0.category != nil })
+        else { throw DomainValidationError.invalidState("entry requires detailed review") }
+        return original
+    }
+
+    private static func content(
+        _ draft: NativeEntryDraft, amounts: NativeEntryAmounts, source: AccountUnit,
+        book: LedgerBook, metadata: RecordMetadata
+    ) throws -> LedgerEventContent {
+        let purpose: ComponentPurpose =
+            switch draft.kind {
+            case .expense: .expense
+            case .income: .income
+            case .transfer: .transferPrincipal
+            }
+        let component = try EventComponent(
+            id: draft.componentID, metadata: metadata, purpose: purpose, amount: amounts.amount,
+            counterparty: draft.original?.components.first(where: { $0.purpose != .fee })?.counterparty)
+        let ref = ScopedReference<EventComponent>(spaceID: book.spaceID, id: component.id)
+        var components = [component]
+        var movements = [
+            try AccountMovement(
+                id: draft.sourceMovementID, metadata: metadata, component: ref, unit: source,
+                amount: draft.kind == .income ? amounts.amount : amounts.amount.negated()),
+        ]
+        if draft.kind == .transfer {
+            let destination = try activeUnit(draft.destination, book: book)
+            guard destination.id != source.id else { throw DomainValidationError.invalidValue("same transfer account") }
+            let received = amounts.received ?? amounts.amount
+            try received.requirePositive()
+            movements.append(
+                try AccountMovement(
+                    id: draft.destinationMovementID, metadata: metadata, component: ref, unit: destination,
+                    amount: received))
+            if let fee = amounts.fee, !fee.isZero {
+                let feeComponent = try EventComponent(id: draft.feeID, metadata: metadata, purpose: .fee, amount: fee)
+                components.append(feeComponent)
+                movements.append(
+                    try AccountMovement(
+                        id: draft.feeMovementID, metadata: metadata,
+                        component: .init(spaceID: book.spaceID, id: feeComponent.id), unit: source,
+                        amount: fee.negated()))
+            }
+        } else if amounts.fee != nil || amounts.received != nil || amounts.rate != nil {
+            throw DomainValidationError.invalidValue("nontransfer terms")
+        }
+        let prior = draft.original?.content.annotations
+        let annotations = LedgerEventAnnotations(
+            note: draft.note.isEmpty ? nil : draft.note,
+            conversionRates: amounts.rate.map { [$0] } ?? [], excludedFromReports: prior?.excludedFromReports ?? false,
+            place: prior?.place)
+        let splits = try classifications(draft, components: components, metadata: metadata)
+        return .init(components: components, movements: movements, classifications: splits, annotations: annotations)
+    }
+
+    private static func classifications(
+        _ draft: NativeEntryDraft, components: [EventComponent], metadata: RecordMetadata
+    ) throws -> [ClassificationSplit] {
+        guard let prior = draft.original?.content.classifications.first,
+            let component = components.first(where: { $0.id == prior.component.id })
+        else { return [] }
+        let split = try ClassificationSplit(
+            id: prior.id, metadata: metadata, component: .init(spaceID: draft.spaceID, id: component.id),
+            amount: component.amount, category: prior.category)
+        return [split]
+    }
+
+    private static func payloadDigest(
+        _ draft: NativeEntryDraft, amounts: NativeEntryAmounts, deviceID: UUID, instant: Date
+    ) throws -> String {
+        let values = [
+            draft.spaceID.rawValue.uuidString, draft.eventID.rawValue.uuidString, draft.kind.rawValue,
+            draft.source?.id.rawValue.uuidString ?? "", draft.destination?.id.rawValue.uuidString ?? "",
+            amounts.amount.amount.canonicalString, amounts.amount.currency.code,
+            amounts.received?.amount.canonicalString ?? "", amounts.received?.currency.code ?? "",
+            amounts.fee?.amount.canonicalString ?? "", amounts.fee?.currency.code ?? "",
+            amounts.rate?.rate.canonicalString ?? "", amounts.rate?.provenance.source ?? "",
+            String(draft.date.year), String(draft.date.month), String(draft.date.day), draft.note,
+            String(draft.original?.metadata.revision.rawValue ?? 0),
+            deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
+        ]
+        return SHA256.hash(data: try JSONEncoder().encode(values)).map { String(format: "%02x", $0) }.joined()
+    }
+}
