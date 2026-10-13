@@ -1,0 +1,39 @@
+# Design
+
+## Context
+
+At revision 2681bdda52783378491e6a2129ae178372231c9c, the mockup supplies the reference journeys, while App uses an in-memory ShellState and UI roots are unavailable states. Core LedgerBook applies checked commands but Application and Integrations only implement FX acquisition. Storage, financial commands and analysis execution are absent.
+
+## Goals / Non-Goals
+
+Deliver actual native journeys, not a second in-memory mockup. Preserve exact financial semantics and stable scoped identifiers through storage and navigation. Protect private data at app, capture, analysis and system boundaries. The scope is the eight Native UI inventory rows, including their linked planned behavior. macOS, watchOS, distribution and an application backend remain outside this request.
+
+## Decisions
+
+1. Application owns a bounded LedgerRepository seam: read a scoped LedgerBook and commit a LedgerCommand at an explicit instant. Core performs validation and calculations. A saved acknowledgement follows durable commit. Replayed operation identities return the retained Core result; a changed payload conflicts. UI publishes only the accepted read.
+2. Evaluate local-only SwiftData behind Persistence using isolated command contexts with explicit save/rollback. Observe transfer/fee atomicity, save failure, replay after lost acknowledgement, relaunch and corrupt current-format restore before choosing the adapter. Use current-format typed mappings and validate reconstruction; do not use an untyped feature bag, a compatibility decoder or automatic cloud synchronization.
+3. UI presentation state holds drafts and stable routes; it does not calculate authoritative balances. Scene/task cancellation retains recoverable work and current authority is rechecked. App composes concrete persistence and platform services; UI imports Application and Core only.
+4. Scope categories and default accounts explicitly. Category order is a per-space stored ordered ID list; its initial order is creation order. A person's default account is a stored per-space account-unit reference, checked against current active units. These current-use-case contracts will be recorded in their owner documents.
+5. Use native TabView/NavigationStack/List/Form/sheets/confirmationDialog/Swift Charts. Reuse semantic assets, amount typography, DifferenceCard and ThinkingOrbStatusRow. Translate strings through the package catalog. Keep review fixture controls out of the app.
+6. Device model, speech, document capture, authentication, notification and system adapters use the real Apple APIs with current availability and permission checks. Remote services retain explicit recipients, credentials, consent, authority and unknown outcomes. Tests inject failures and synthetic inputs; they never become app success branches.
+7. The host app remains the financial writer. Widgets read minimal dated snapshots and disclose freshness. App Intents route protected writes to the host's review boundary. App Group access does not create a second ledger writer. Cloud/provider capability configuration and real-service acceptance remain explicit gates rather than fabricated success.
+
+## Native deviations from the mockup
+
+| Reference element | Native choice | Reason |
+| --- | --- | --- |
+| CSS navigation, sheets, glass | System SwiftUI navigation and presentation | Native chrome owns layout and material |
+| In-page fixture ledger | Durable Application commands and Persistence | Real save, replay and restart are required |
+| Review scenario buttons | Injected test failures and fixtures | Not app controls |
+| Custom SVG financial charts | Swift Charts plus exact accessible lists | Native interaction and accessibility |
+| Provider/file simulations | Real platform adapters and capability checks | A simulated response cannot prove execution |
+| JS locale and arithmetic | String Catalogs, exact Core values and engines | EN/RU and financial correctness |
+
+## Risks / Trade-offs
+
+- Missing service credentials or unsupported device models: retain working local routes, expose the exact dependency and keep affected acceptance tasks open.
+- Concurrent checkout edits: workers own explicit files; parent reviews, validates and commits each behavior on main without staging unrelated work.
+- Broad scope: deliver one positive vertical slice at a time, with red/green evidence and a separate behavior commit. Do not close remaining inventory work after a partial slice.
+- Shared sync/security: remote authority and application encryption must be enforced before enabling shared delivery. Native screen availability alone is not enforcement.
+
+No migration or backwards compatibility is added before App Store publication.

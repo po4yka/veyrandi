@@ -1,0 +1,17 @@
+# Evidence
+
+Native work is in progress. No mockup, fixture, plan or refused route proves completed native delivery. Unchecked tasks remain open.
+
+## Exact native amount entry
+
+`build-gate -- mise exec -- swift test --jobs 4 --filter LocalizedMoneyInputTests`: expected runtime red in `amount-red-graph.log` (`Russian decimal separator is exact`, `.invalidValue("decimal")`). The earlier `amount-red.log` linker failure occurred while the dependency graph changed and is not TDD red evidence.
+
+The same public parser now accepts exact EN/RU forms and checked locale grouping. It rejects ambiguous separators, malformed groups, empty/partial input, scientific notation, non-ASCII digits and excessive currency fraction digits. It never uses binary floating point or a lenient system numeric parser. `amount-green-complete.log`: exit 0, four Swift Testing methods, including eight accepted and fourteen rejected table cases plus currency-specific precision checks. The first green attempt was blocked by a concurrent unfinished Persistence mapping; that compilation error is not green evidence.
+
+## First native setup baseline
+
+Dedicated Simulator created for this chat: iPhone 17, iOS 27.0, `35497D69-484F-4D01-8E3F-C74D9218214E`. The original app compiled and launched. `NativeSetupTests/testFirstLaunchRequiresCurrencyAndAccountBeforeDashboard` failed because `native.setup.currency` did not exist (24.292 seconds, xcodebuild exit 65); `setup-red.log` and `setup-red.xcresult` retain the observed runtime red. The test uses an isolated fresh-store UUID; it does not erase personal or unrelated stores. Native setup implementation and its save/relaunch checks are still in progress.
+
+## Platform and privacy references
+
+SwiftData local `ModelConfiguration` URL, `allowsSave`, `.none` CloudKit and explicit save/transaction contracts were retrieved from Apple documentation through Context7. Local UserDefaults use is restricted to app-owned identity and preferences. Its privacy declaration follows [Apple required-reason documentation](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons). Live iCloud and financial provider configuration was requested from the user; those dependent routes are not yet enabled or accepted.

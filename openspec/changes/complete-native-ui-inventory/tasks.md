@@ -1,0 +1,51 @@
+# Tasks
+
+## 1. Durable setup and financial write boundary
+
+- [ ] 1.1 Observe expected red for persistent setup, transfer/fee, failure, replay, restart and invalid restore at the public repository boundary.
+- [ ] 1.2 Implement the checked local adapter and Application commands; prove atomicity, rollback, receipt recovery and relaunch, record evidence and commit the behavior on main.
+
+## 2. Native entry and capture
+
+- [x] 2.0 Implement exact locale-aware native amount entry; observe Russian separator red, run EN/RU ambiguity and currency precision regressions, record evidence and commit the behavior.
+
+- [ ] 2.1 Observe UI red for first account setup and manual Add through durable Saved, failure retention and relaunch.
+- [ ] 2.2 Implement account setup, manual Expense/Income/Transfer, chooser/defaults, scoped draft review and cancellation; run regression and Simulator checks and commit each behavior.
+- [ ] 2.3 Observe red and implement voice, receipt/photo, file mapping/import, uncertainty/duplicate review and attachment protection; verify positive and denied/retry paths and commit each behavior.
+
+## 3. Native transactions investigation
+
+- [ ] 3.1 Observe red and implement results/search/filters with retained context; verify locale-aware amount and hidden search and commit the behavior.
+- [ ] 3.2 Observe red and implement detail/Edit, inline classification/context/note/tags/payee, selection, split, attachments, location and grouped Trash/restore; verify correction/replay/authority and commit each behavior.
+
+## 4. Populated roots and integrated components
+
+- [ ] 4.1 Observe red and implement Overview with accepted accounts/cash flow and Difference card source navigation; verify exact values, incomplete/hidden states, iPhone/iPad and commit.
+- [ ] 4.2 Observe red and implement Planning owner commands for budgets/funding, subscriptions/recurrence, goals and plans; verify positive, held/completed/archive, affordability and recovery and commit each behavior.
+- [ ] 4.3 Observe red and implement Capital account/debt/investment/valuation and linked life-tool commands; verify original values, source correction and sparse history and commit each behavior.
+- [ ] 4.4 Observe red and implement Analytics reports, contexts, comparison inputs, statistical facts and purchase decisions; verify source navigation, unavailable inputs and retained facts and commit each behavior.
+
+## 5. Scoped native Settings
+
+- [ ] 5.1 Observe red and implement durable appearance/palette, entry defaults/default account, language/region, currency/rates and notification commands; verify scope and restart and commit each behavior.
+- [ ] 5.2 Observe red and implement data export/backup/restore/deletion, membership, sync, connections and entitlement routes with actual positive delivery and authority/unknown recovery; verify private scope and protected data and commit each behavior.
+
+## 6. Native analysis and processing components
+
+- [ ] 6.1 Observe red and implement configured model readiness/profile, context/recipient consent and real analysis service status; verify cancelled and unsupported states and commit each behavior.
+- [ ] 6.2 Observe red and implement conversations/evidence/apply, follow-ups, reviews, usage/limits and history; verify durable completed history and separate reviewed financial acceptance and commit each behavior.
+
+## 7. Optional native lock and external privacy
+
+- [ ] 7.1 Observe red and implement system authentication with fallback, retained destination/draft and immediate background cover; verify cancelled/failed unlock and actual native projection and commit.
+- [ ] 7.2 Observe red and implement populated hidden/accessibility and external-surface privacy; inspect both appearances, RU, larger text and spoken values and commit.
+
+## 8. Native system surfaces
+
+- [ ] 8.1 Observe red and implement widgets and configuration with minimal dated protected snapshots; verify native extension rendering/freshness and host-app routes and commit each behavior.
+- [ ] 8.2 Observe red and implement Siri/Shortcuts/App Intents entity selection, protected review, interruption and host write handoff; verify actual system execution and commit each behavior.
+- [ ] 8.3 Observe red and implement Live Activity start/update/end with protected values and safe deep links; verify lifecycle/native surfaces and commit.
+
+## 9. Combined acceptance
+
+- [ ] 9.1 Run repository/analyzer/unsigned build and full dedicated iPhone/iPad Simulator gates, inspect native/mockup comparisons and independent critique; update inventory with exact completed and remaining boundaries.

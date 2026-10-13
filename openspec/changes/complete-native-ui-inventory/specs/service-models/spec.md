@@ -1,0 +1,89 @@
+## ADDED Requirements
+
+### Requirement: Populated native financial roots
+The native app SHALL present all five roots from accepted scoped data, with financial calculations from Core, source-record routes, complete values and missing-input recovery. Plans, capital and reports SHALL expose their planned owner commands rather than a display-only balance.
+
+#### Scenario: Create and revisit
+- **WHEN** the user saves an opening and an expense, then relaunches
+- **THEN** Overview, Transactions, Capital and Analytics show the accepted effects and source detail, while Planning changes only through planned commands
+
+#### Scenario: Incomplete or hidden
+- **WHEN** a report lacks a rate or amounts are hidden
+- **THEN** the UI retains original values or safe placeholders, names the missing basis and offers the permitted recovery without inventing a total
+
+### Requirement: Native transaction investigation
+The native app SHALL provide results, typed filters, search by text and locale-aware amount, retained result context, selection, detail, correction, classification, attachments, location, split and grouped Trash recovery. Read-only or revoked access SHALL not authorize mutation.
+
+#### Scenario: Correct a filtered result
+- **WHEN** the user edits a result opened from a filtered report
+- **THEN** the accepted result updates once and Back returns to the same query, filters and source context
+
+#### Scenario: Hidden amount search
+- **WHEN** the user searches while amounts are hidden
+- **THEN** amount matching is disabled and no accessible result reveals the hidden value
+
+### Requirement: Native reviewed entry and capture
+Native Add SHALL provide the chosen entry default, method chooser, manual forms, voice, receipt/image, file mapping, capture review, current space/account selection and drafts. Save SHALL follow durable acceptance; failed or cancelled work SHALL preserve recoverable input without a false success.
+
+#### Scenario: First create and retry
+- **WHEN** a reviewed entry save fails and the user retries
+- **THEN** the draft remains editable, the prior balance stays accepted, and successful retry changes the ledger once
+
+#### Scenario: Denied capture
+- **WHEN** a capture permission is declined
+- **THEN** the affected route explains the denial and manual or supported file entry remains usable
+
+### Requirement: Scoped native settings
+Native Settings SHALL expose appearance, entry defaults, currencies/rates, language/region, notifications, data/backup, membership, sync, connections and AI settings with their correct person or space ownership. Positive actions SHALL use their actual services, distinguish local from remote outcomes and preserve authority boundaries.
+
+#### Scenario: Persist preferences
+- **WHEN** the user changes appearance, language and the default account and relaunches
+- **THEN** the chosen settings remain within their declared scope, and hidden presentation follows its explicit lifetime policy
+
+#### Scenario: External authority
+- **WHEN** the user reviews a connection or sync action
+- **THEN** the UI identifies scope, capabilities and pending or unknown delivery; source read permission grants no execution authority
+
+### Requirement: Native analysis conversation
+Native Ask AI SHALL expose readiness, model/profile choice, context and recipient consent, conversation, evidence, follow-ups, usage/limits and durable history. Validated proposals SHALL require separate reviewed application through the common command boundary; a completed request SHALL appear in history.
+
+#### Scenario: Complete then reopen
+- **WHEN** a configured analysis route completes a request and the user relaunches
+- **THEN** history opens the same conversation, evidence and usage while no proposed financial change has been applied automatically
+
+#### Scenario: Cancel or unknown
+- **WHEN** the request is cancelled or the delivery outcome is unknown
+- **THEN** the app retains the scoped outcome, does not invent an answer or retry a charged request blindly, and provides the permitted recovery
+
+### Requirement: Native authentication and private presentation
+Native privacy SHALL provide optional system authentication with its declared fallback and retained destination, immediate background cover, and safe populated financial, accessible and external projections. Hidden values SHALL not change saved inputs or disclose signs and sensitive facts.
+
+#### Scenario: Unlock intended route
+- **WHEN** the app locks while a record detail or unsaved form is open
+- **THEN** the cover reveals no private context and successful system authentication restores the intended route and draft
+
+#### Scenario: Authentication cancelled
+- **WHEN** the user cancels or fails system authentication
+- **THEN** the app remains locked without destroying the intended context
+
+### Requirement: Integrated native financial components
+Native roots SHALL integrate the production Difference card and real analysis status presentation. Values and routes SHALL come from accepted calculations; analysis state SHALL follow actual service work and cancellation, not a decorative timer or debug gallery.
+
+#### Scenario: Open source from summary
+- **WHEN** the user opens the Difference summary or a category chip
+- **THEN** the native app opens the scoped source records with the same accepted calculation basis
+
+#### Scenario: Analysis interrupted
+- **WHEN** an analysis operation is interrupted
+- **THEN** the status component reaches the truthful terminal state and Reduce Motion retains the same required controls
+
+### Requirement: Native protected system surfaces
+Widgets, Siri, Shortcuts and Live Activity SHALL provide their planned native UI with minimal dated privacy-safe snapshots, explicit availability and protected execution. The host app SHALL own financial writes; a system action SHALL open a complete reviewed draft or use an explicitly authorized deterministic command.
+
+#### Scenario: System entry
+- **WHEN** the user invokes a configured entry shortcut
+- **THEN** the host app opens a scoped review with the supplied values, and no payment is saved before the required confirmation
+
+#### Scenario: Locked snapshot
+- **WHEN** a widget or Live Activity reads while protection requires hiding
+- **THEN** it exposes no financial name, amount, sign or private accessible value and provides a safe host-app handoff
