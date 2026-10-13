@@ -1,4 +1,5 @@
 """Regressions for the P2 findings of the 2026-10-12 mockup design audit (shared tokens and root screens)."""
+import json
 import pathlib
 import re
 import unittest
@@ -10,53 +11,87 @@ from test_root_mockup_signature import chrome_cases
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MOCKUPS = ROOT / 'docs/design/mockups'
 ARTIFACTS = ['root-screens', 'upcoming-calendar', 'difference-card', 'card-use-cases', 'widgets']
+TOKENS = json.loads((ROOT / 'docs/design/color-tokens.json').read_text())
+TINT = TOKENS['palettes'][TOKENS['defaultPalette']]['tint']
+
+
+def rgb(hex_value):
+    return 'rgb(%d, %d, %d)' % tuple(int(hex_value[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def label_color(key, mode, computed=True):
+    """A system label token of the token source: the base label color at its alpha, as CSS computes it or as the generator writes it."""
+    system = TOKENS['system']
+    r, g, b = (int(system['labelBase'][mode][i:i + 2], 16) for i in (1, 3, 5))
+    alpha = system[key][mode]
+    return f'rgba({r}, {g}, {b}, {alpha:g})' if computed else f'rgba({r},{g},{b},{alpha:g})'.replace(',0.', ',.')
+
+
+def fill_color(mode):
+    base, alpha = TOKENS['system']['fill'][mode]
+    return 'rgba(%d, %d, %d, %g)' % (*(int(base[i:i + 2], 16) for i in (1, 3, 5)), alpha)
+
+
+def migrated(name):
+    """An artifact whose color tokens tools/color_tokens.py generates. rebuild-color-system task 8 migrates the artifacts one at a time; root-screens is migrated."""
+    return '/* color-tokens:begin css' in (MOCKUPS / f'{name}.html').read_text()
 
 
 def token_block(name, selector):
     css = '\n'.join(re.findall(r'<style[^>]*>(.*?)</style>', (MOCKUPS / f'{name}.html').read_text(), re.S))
-    body = re.search(r'(?:^|\n|\})\s*' + re.escape(selector) + r'\s*\{([^}]*)\}', css).group(1)
+    generated = re.search(r'/\* color-tokens:begin css[^*]*\*/(.*?)/\* color-tokens:end css \*/', css, re.S)
+    pattern = r'(?:^|\n|\})\s*' + re.escape(selector) + r'\s*\{([^}]*)\}'
+    # a generated artifact: the generated rule of the selector first, then the whole stylesheet (for example :root)
+    found = (generated and re.search(pattern, generated.group(1))) or re.search(pattern, css)
+    body = found.group(1)
     return {k: ' '.join(v.split()) for k, v in re.findall(r'(--[\w-]+)\s*:\s*([^;]+);?', body)}
 
 
 class SharedTextTokenTests(unittest.TestCase):
-    """visual-system.md and the index token table: secondary label .60; financial captions on the caption token."""
+    """The generated text tokens equal the token source (rebuild-color-system D2); the lead inks alias them; financial captions use the caption token."""
 
-    SPEC = {'.app': {'--label2': 'rgba(60,60,67,.60)', '--lead-ink2': 'rgba(60,60,67,.60)', '--cap': 'rgba(60,60,67,.80)', '--lead-cap': 'rgba(60,60,67,.80)'},
-            '.app.dark': {'--label2': 'rgba(235,235,245,.60)', '--lead-ink2': 'rgba(235,235,245,.60)', '--cap': 'rgba(235,235,245,.60)', '--lead-cap': 'rgba(235,235,245,.60)'}}
-
-    def test_every_artifact_declares_the_same_text_tokens(self):
+    def test_every_migrated_artifact_declares_the_token_source_text_tokens(self):
+        self.assertTrue(migrated('root-screens'))
         for name in ARTIFACTS:
-            for selector, expected in self.SPEC.items():
+            if not migrated(name):
+                continue  # not migrated yet; its own task 8 step checks it
+            for selector, mode in (('.app', 'light'), ('.app.dark', 'dark')):
                 with self.subTest(name=name, selector=selector):
                     block = token_block(name, selector)
-                    self.assertEqual({k: block.get(k) for k in expected}, expected)
+                    self.assertEqual({k: block.get(k) for k in ('--label2', '--cap')},
+                                     {'--label2': label_color('label2Alpha', mode, False), '--cap': label_color('capAlpha', mode, False)})
+        text = (MOCKUPS / 'root-screens.html').read_text()
+        self.assertIn('--lead-ink2:var(--label2)', text)
+        self.assertIn('--lead-cap:var(--cap)', text)
 
     def test_lead_caption_and_hero_currency_use_the_caption_color_in_every_lead_artifact(self):
         measure = """const out = {};
 for (const sel of ['.lead .cap', '.lead .hero .cur']) { const el = document.querySelector(sel); out[sel] = el ? getComputedStyle(el).color : null; }
 return out;"""
-        for name, fragment in (('difference-card.html', 'mode=light&pal=harbor&lang=en'), ('card-use-cases.html', 'mode=light&pal=harbor&lang=en'),
-                               ('upcoming-calendar.html', 'mode=light&pal=harbor')):
+        cap = label_color('capAlpha', 'light')
+        for name, fragment in (('difference-card.html', 'mode=light&pal=slate&lang=en'), ('card-use-cases.html', 'mode=light&pal=slate&lang=en'),
+                               ('upcoming-calendar.html', 'mode=light&pal=slate')):
+            if not migrated(name[:-5]):
+                continue  # not migrated yet
             with self.subTest(name=name):
                 colors = chrome_page(name, fragment, measure)
-                self.assertEqual(colors, {'.lead .cap': 'rgba(60, 60, 67, 0.8)', '.lead .hero .cur': 'rgba(60, 60, 67, 0.8)'})
-        root = chrome_cases([('screen=planning&mode=light&pal=harbor', '', measure)])[0]
-        self.assertEqual(root, {'.lead .cap': 'rgba(60, 60, 67, 0.8)', '.lead .hero .cur': 'rgba(60, 60, 67, 0.8)'})
-
+                self.assertEqual(colors, {'.lead .cap': cap, '.lead .hero .cur': cap})
+        root = chrome_cases([('screen=planning&mode=light&pal=slate', '', measure)])[0]
+        self.assertEqual(root, {'.lead .cap': cap, '.lead .hero .cur': cap})
 
 
 class FeesOliveTests(unittest.TestCase):
-    """Owner decision 2026-10-12 (DESIGN.md §9 retune rule): Fees moves from teal, 5–7° from the Harbor tint, to olive."""
+    """Fees keeps the value of the token source (rebuild-color-system D5) in every generated artifact."""
 
-    def test_every_artifact_and_reference_uses_the_olive_fees_color(self):
+    def test_every_migrated_artifact_uses_the_token_source_fees_color(self):
+        fees = TOKENS['categories']['fees']
+        self.assertTrue(migrated('root-screens'))
         for name in ARTIFACTS:
+            if not migrated(name):
+                continue  # not migrated yet; only the generated artifacts are checked
             with self.subTest(name=name):
-                self.assertEqual(token_block(name, '.app')['--c-fees'], '#6A7B27')
-                self.assertEqual(token_block(name, '.app.dark')['--c-fees'], '#BCD155')
-        index = (ROOT / 'docs/design/index.html').read_text()
-        self.assertIn("fees: ['#6A7B27', '#BCD155']", index)
-        reference = (ROOT / '.agents/skills/ios-html-mockup/references/visual-system.md').read_text()
-        self.assertIn('| Fees | #6A7B27 | #BCD155 | #57651A | #CFE56A |', reference)
+                self.assertEqual(token_block(name, '.app')['--c-fees'], fees['light'])
+                self.assertEqual(token_block(name, '.app.dark')['--c-fees'], fees['dark'])
         for path in [*(MOCKUPS / f'{n}.html' for n in ARTIFACTS), ROOT / 'docs/design/index.html']:
             self.assertNotRegex(path.read_text(), r'(?i)#02828F|#02D2E1', path.name)
 
@@ -82,7 +117,7 @@ class IconTileCollisionTests(unittest.TestCase):
     lead: !!t.closest('.lead'), bg: cs.backgroundColor}; });"""
 
     def test_icon_glyphs_keep_their_square_size_and_identity_tile(self):
-        for fragment in ('screen=overview&mode=light&pal=harbor', 'screen=analytics&mode=light&pal=harbor', 'screen=transactions&mode=dark&pal=harbor'):
+        for fragment in ('screen=overview&mode=light&pal=slate', 'screen=analytics&mode=light&pal=slate', 'screen=transactions&mode=dark&pal=slate'):
             with self.subTest(fragment=fragment):
                 tiles = chrome_cases([(fragment, '', self.MEASURE)])[0]
                 self.assertTrue(tiles, fragment)
@@ -91,7 +126,7 @@ class IconTileCollisionTests(unittest.TestCase):
                     if t['w']:
                         self.assertEqual(t['w'], t['h'], t)
                         self.assertGreaterEqual(t['w'], 16, t)
-                    self.assertNotEqual(t['bg'], 'rgba(120, 120, 128, 0.14)', t)  # not the lead fill of a dashboard tile
+                    self.assertNotEqual(t['bg'], fill_color('dark' if 'mode=dark' in fragment else 'light'), t)  # not the lead fill of a dashboard tile
 
 
 
@@ -115,7 +150,7 @@ const out = {tileH: Math.round(tile.getBoundingClientRect().height), tileR: tcs.
 UI.sheet = null; render(); handleAction('entry:Expense', document.body);
 const link = document.querySelector('[role="dialog"] .rec-link'); out.link = link ? getComputedStyle(link).backgroundColor : null;
 return out;"""
-        data = chrome_cases([('screen=overview&mode=light&pal=harbor', '', measure)])[0]
+        data = chrome_cases([('screen=overview&mode=light&pal=slate', '', measure)])[0]
         self.assertGreaterEqual(data['tileH'], 96, data)
         self.assertEqual(data['tileR'], '20px', data)
         self.assertNotEqual(data['tileBg'], 'rgba(118, 118, 128, 0.12)', data)
@@ -123,7 +158,7 @@ return out;"""
             self.assertEqual(data['link'], 'rgba(0, 0, 0, 0)', data)
 
     def test_rows_and_unselected_segments_in_sheets_keep_their_own_look(self):
-        data = chrome_cases([('screen=transactions&mode=light&pal=harbor', '', self.MEASURE)])[0]
+        data = chrome_cases([('screen=transactions&mode=light&pal=slate', '', self.MEASURE)])[0]
         self.assertTrue(data['rows'] and data['segs'], data)
         for look in data['rows'] + data['segs']:
             self.assertFalse(look.startswith('rgba(118, 118, 128, 0.12)'), data)
@@ -145,7 +180,7 @@ out.form = seg(document.querySelector('[role="dialog"]'));
 return out;"""
 
     def test_tracks_are_32_pt_with_label_text_and_a_44_pt_hit_area(self):
-        data = chrome_cases([('screen=overview&mode=light&pal=harbor&size=L', '', self.MEASURE)])[0]
+        data = chrome_cases([('screen=overview&mode=light&pal=slate&size=L', '', self.MEASURE)])[0]
         for name, seg in data.items():
             with self.subTest(name=name):
                 self.assertEqual(seg['h'], 32, seg)
@@ -169,7 +204,7 @@ UI.sheet = null; render(); handleAction('st-open', document.body); out.settings 
 return out;"""
 
     def test_sections_use_the_list_metrics_and_cells_keep_the_row_look(self):
-        data = chrome_cases([('screen=planning&mode=light&pal=harbor&size=L', '', self.MEASURE)])[0]
+        data = chrome_cases([('screen=planning&mode=light&pal=slate&size=L', '', self.MEASURE)])[0]
         self.assertTrue(data['page'] and data['form'] and data['settings'], data)
         for where, groups in data.items():
             for g in groups:
@@ -229,14 +264,14 @@ return {text: getComputedStyle(text).fill, label: text.textContent, rect: getCom
   overlap: sym ? sym.getBoundingClientRect().right > text.getBoundingClientRect().left + 1 : null};"""
 
     def test_over_limit_readout_has_a_negative_symbol_and_label_color_text(self):
-        for mode, ink, neg in (('light', 'rgb(0, 0, 0)', 'rgb(212, 19, 41)'), ('dark', 'rgb(255, 255, 255)', 'rgb(255, 91, 93)')):
+        for mode, ink, neg in (('light', 'rgb(0, 0, 0)', rgb(TOKENS['status']['neg']['light'])), ('dark', 'rgb(255, 255, 255)', rgb(TOKENS['status']['neg']['dark']))):
             with self.subTest(mode=mode):
-                data = chrome_cases([(f'screen=planning&mode={mode}&pal=harbor', '', self.MEASURE)])[0]
+                data = chrome_cases([(f'screen=planning&mode={mode}&pal=slate', '', self.MEASURE)])[0]
                 self.assertIn('107.72', data['label'])
                 self.assertEqual(data['text'], ink, data)
                 self.assertEqual(data['sym'], neg, data)
                 self.assertFalse(data['overlap'], data)
-                self.assertNotIn('212, 19, 41', data['rect'])
+                self.assertNotIn(rgb(TOKENS['status']['neg'][mode])[4:-1], data['rect'])
 
 
 
@@ -308,7 +343,7 @@ console.log(JSON.stringify(out));
         measure = """handleAction('section:Subscriptions', document.body);
 const bg = (e) => getComputedStyle(e).backgroundColor, scroll = document.getElementById('scroll'), act = scroll.querySelector('.preview-actions .act');
 return {page: UI.page, scroll: bg(scroll), grp: bg(scroll.querySelector('.grp')), input: bg(scroll.querySelector('#sub-list-q')), radius: getComputedStyle(act).borderTopLeftRadius};"""
-        data = chrome_cases([('screen=planning&mode=light&pal=harbor', '', measure)])[0]
+        data = chrome_cases([('screen=planning&mode=light&pal=slate', '', measure)])[0]
         self.assertEqual(data['page'], 'sub-list')
         self.assertNotEqual(data['grp'], data['scroll'], data)
         self.assertNotEqual(data['input'], data['scroll'], data)
@@ -329,7 +364,7 @@ console.log(JSON.stringify({afterReset, afterScenario, focus}));
 
     def test_list_pages_take_one_column_on_ipad(self):
         measure = """handleAction('section:Upcoming', document.body); return {page: UI.page, cols: document.querySelector('.app').getAttribute('data-cols')};"""
-        data = chrome_cases([('profile=ipad13l&screen=overview&mode=light&pal=harbor', '', measure)])[0]
+        data = chrome_cases([('profile=ipad13l&screen=overview&mode=light&pal=slate', '', measure)])[0]
         self.assertEqual(data, {'page': 'section:Upcoming', 'cols': '1'})
 
     def test_a_section_page_in_hidden_mode_shows_no_amounts(self):
@@ -434,11 +469,11 @@ const oc = document.getElementById('scroll').querySelector('.orb-status button')
 return out;"""
 
     def test_ai_page_controls(self):
-        data = chrome_cases([('screen=analytics&mode=light&pal=harbor', '', self.MEASURE)])[0]
+        data = chrome_cases([('screen=analytics&mode=light&pal=slate', '', self.MEASURE)])[0]
         self.assertFalse(data['orbInApp'], data)
         self.assertTrue(data['orbInPanel'], data)
         self.assertEqual(data['h2'], '17px', data)
-        self.assertEqual(data['choose'], 'rgb(31, 111, 127)', data)  # the one prominent action of the off state
+        self.assertEqual(data['choose'], rgb(TINT['light']), data)  # the one prominent action of the off state
         self.assertEqual(data['chooseText'], 'rgb(255, 255, 255)', data)  # white on the tint
         self.assertEqual(data['orbCancel'], {'text': 'Cancel', 'radius': '22px', 'bg': 'rgba(0, 0, 0, 0)', 'border': 'none'}, data)
 
@@ -471,7 +506,7 @@ return {cols: app.getAttribute('data-cols'), link: document.querySelector('.ipd-
   blocks: document.querySelectorAll('#scroll > .page > *').length};"""
 
     def test_ipad_profiles(self):
-        capital, overview, analytics = chrome_cases([(f'profile={pr}&screen={sc}&mode=light&pal=harbor', '', self.MEASURE)
+        capital, overview, analytics = chrome_cases([(f'profile={pr}&screen={sc}&mode=light&pal=slate', '', self.MEASURE)
                                                     for pr, sc in (('ipad13l', 'capital'), ('ipad13l', 'overview'), ('ipad11p', 'analytics'))])
         self.assertLessEqual(int(capital['cols']), capital['blocks'], capital)  # no empty column
         self.assertEqual(capital['link'], 44, capital)
@@ -509,11 +544,11 @@ UI.sheet = null; ST.lock.locked = true; render(); const icon = document.querySel
 return {off, on, icon: icon ? getComputedStyle(icon).backgroundColor : null};"""
 
     def test_lock_glyph_and_cover_icon(self):
-        data = chrome_cases([('screen=overview&mode=light&pal=harbor', '', self.MEASURE)])[0]
-        self.assertEqual(data['off'], 'rgba(60, 60, 67, 0.6)', data)
-        self.assertEqual(data['on'], 'rgb(31, 111, 127)', data)
+        data = chrome_cases([('screen=overview&mode=light&pal=slate', '', self.MEASURE)])[0]
+        self.assertEqual(data['off'], label_color('label2Alpha', 'light'), data)
+        self.assertEqual(data['on'], rgb(TINT['light']), data)
         self.assertIsNotNone(data['icon'], data)
-        self.assertNotEqual(data['icon'], 'rgb(31, 111, 127)', data)
+        self.assertNotEqual(data['icon'], rgb(TINT['light']), data)
 
 
 
@@ -527,9 +562,9 @@ S.screen = 'capital'; render(); const bs = document.querySelector('.bs-head .bs-
 return {wd, bs: bs ? getComputedStyle(bs).textTransform : null, sel};"""
 
     def test_case_and_selection(self):
-        data = chrome_cases([('screen=planning&mode=light&pal=harbor', '', self.MEASURE)])[0]
+        data = chrome_cases([('screen=planning&mode=light&pal=slate', '', self.MEASURE)])[0]
         self.assertEqual((data['wd'], data['bs']), ('none', 'none'), data)
-        self.assertIn('rgb(31, 111, 127)', data['sel'] or '', data)
+        self.assertIn(rgb(TINT['light']), data['sel'] or '', data)
 
 
 if __name__ == '__main__':

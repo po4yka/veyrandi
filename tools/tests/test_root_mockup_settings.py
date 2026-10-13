@@ -1240,10 +1240,11 @@ key('ArrowUp'); key('ArrowUp'); const wrap = state();
 key('Home'); const home = state()[0][1]; key('End'); const end = state().at(-1)[1];
 console.log(JSON.stringify({before, down, focusDown, wrap, home, end}));
 """)
-        self.assertEqual([r[1] for r in data['before']], ['true'] + ['false'] * 4)
-        self.assertEqual([r[2] for r in data['before']], ['0'] + ['-1'] * 4)
-        self.assertEqual([r[1] for r in data['down']], ['false', 'true', 'false', 'false', 'false'])
-        self.assertEqual([r[2] for r in data['down']], ['-1', '0', '-1', '-1', '-1'])
+        self.assertEqual([r[1] for r in data['before']], ['true'] + ['false'] * (len(data['before']) - 1))
+        self.assertEqual(len(data['before']), 4, 'Slate, Sage, Stone, Graphite')
+        self.assertEqual([r[2] for r in data['before']], ['0'] + ['-1'] * 3)
+        self.assertEqual([r[1] for r in data['down']], ['false', 'true', 'false', 'false'])
+        self.assertEqual([r[2] for r in data['down']], ['-1', '0', '-1', '-1'])
         self.assertEqual(data['focusDown'], 'st-pal:' + data['down'][1][0])
         self.assertEqual(data['wrap'][-1][1], 'true', 'ArrowUp from the first radio wraps to the last')
         self.assertEqual(data['home'], 'true')
@@ -1369,7 +1370,7 @@ click('close'); page.run("stShow('privacy', null)"); click('st-country-pick'); c
 texts._data = page.run("[...new Set(D.ledger.map(payeeOf)), ...D.ledger.map((x) => x.title)].join(' ')");
 console.log(JSON.stringify(texts));
 """, lang='ru')
-        allowed = {'Veyrandi', 'iPhone', 'iPad', 'iCloud', 'Face', 'ID', 'Intelligence', 'OpenAI', 'Anthropic', 'OpenRouter', 'ChatGPT', 'CSV', 'OFX', 'PDF', 'EUR', 'GEL', 'RUB', 'USD', 'Siri', 'Apple', 'Pay', 'StandBy', 'API', 'sk', 'Geist', 'Vercel', 'OFL', 'Lucide', 'ISC', 'Home', 'Anna', 'Lev', 'Studio', 'Everyday', 'Credit', 'card', 'Savings', 'Cash', 'Rent', 'Coffee', 'Metro', 'Supermarket', 'Market', 'Wi', 'Fi', 'Lock', 'Screen', 'English', 'JSON', 'Lari', 'account', 'food', 'friends', 'home', 'travel', 'work', 'Harbor', 'Lagoon', 'Verdant', 'Twilight', 'Copper'}
+        allowed = {'Veyrandi', 'iPhone', 'iPad', 'iCloud', 'Face', 'ID', 'Intelligence', 'OpenAI', 'Anthropic', 'OpenRouter', 'ChatGPT', 'CSV', 'OFX', 'PDF', 'EUR', 'GEL', 'RUB', 'USD', 'Siri', 'Apple', 'Pay', 'StandBy', 'API', 'sk', 'Geist', 'Vercel', 'OFL', 'Lucide', 'ISC', 'Home', 'Anna', 'Lev', 'Studio', 'Everyday', 'Credit', 'card', 'Savings', 'Cash', 'Rent', 'Coffee', 'Metro', 'Supermarket', 'Market', 'Wi', 'Fi', 'Lock', 'Screen', 'English', 'JSON', 'Lari', 'account', 'food', 'friends', 'home', 'travel', 'work'} | {p['name'] for p in json.loads((ROOT / 'docs/design/color-tokens.json').read_text())['palettes'].values()}
         allowed |= set(re.findall(r'[A-Za-z]{2,}', data.pop('_data')))  # the payees page lists the payee names of the records, which are data and keep their text
         mixed = {}
         for name, text in data.items():
@@ -1456,7 +1457,9 @@ const group = [...page.document.querySelectorAll('[role="dialog"] [role="radiogr
 const foot = [...page.document.querySelectorAll('[role="dialog"] .st-foot')].map((x) => x.textContent);
 console.log(JSON.stringify({palettes: [...group.querySelectorAll('[role="radio"]')].map((r) => [r.dataset.action.split(':')[1], r.textContent]), foot, html: q('[role="dialog"]').innerHTML, dialog: dialog()}));
 """)
-        self.assertEqual([p[0] for p in data['palettes']], ['harbor', 'lagoon', 'verdant', 'twilight', 'copper'], 'Harbor is the accepted default (DESIGN.md section 9)')
+        tokens = json.loads((ROOT / 'docs/design/color-tokens.json').read_text())
+        self.assertEqual([p[0] for p in data['palettes']], list(tokens['palettes']), 'the palettes of the token source, in order')
+        self.assertEqual(data['palettes'][0][0], tokens['defaultPalette'], 'the default palette is listed first (DESIGN.md section 9)')
         self.assertIn('Default', data['palettes'][0][1])
         self.assertNotIn('Proposal', data['dialog'])
         self.assertIn('Native control feedback follows the iPhone setting.', data['foot'])

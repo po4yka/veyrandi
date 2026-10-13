@@ -10,6 +10,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MOCKUP = pathlib.Path(os.environ.get('MOCKUP_PATH', ROOT / 'docs/design/mockups/root-screens.html'))
 RUNTIME = ROOT / 'tools/tests/mockup_runtime.cjs'
+PALETTE_IDS = list(json.loads((ROOT / 'docs/design/color-tokens.json').read_text())['palettes'])
 
 
 def browser(script, setup=''):
@@ -369,27 +370,26 @@ console.log(JSON.stringify({plan: card.querySelector('.cvplan').textContent, sub
         self.assertGreaterEqual(inner, 4)
         self.assertEqual(inner, outer - inset)
         self.assertIn('min-height:132px', cover)
-        self.assertIn('background:var(--cv-mid)', cover)
+        self.assertIn('background:var(--cv-deep)', cover)
         self.assertIn('color:var(--cv-pale)', css_rule('.cvart'))
         self.assertIn('height:4px', css_rule('.cvtrack'))
 
-    def test_cover_colors_follow_design_md_and_the_cover_ink_holds_4_5_to_1(self):
+    def test_cover_colors_come_from_the_token_source_and_white_text_sits_on_the_deep_color_at_7_to_1(self):
         css = MOCKUP.read_text()
-        design = (ROOT / 'DESIGN.md').read_text()
-        table = {name.lower(): colors for name, *colors in re.findall(r'\|\s*(Lagoon|Verdant|Twilight|Copper)[^|]*\|\s*`(#\w+)`\s*\|\s*`(#\w+)`\s*\|\s*`(#\w+)`', design)}
-        self.assertEqual(sorted(table), ['copper', 'lagoon', 'twilight', 'verdant'])
-        found = {}
-        for pal, mid, pale, ink in re.findall(r'\.app\[data-pal=(\w+)\]\{--cv-mid:(#\w+);--cv-pale:(#\w+);--cv-ink:(#\w+)\}', css):
-            found[pal] = (mid.upper(), pale.upper(), expanded(ink).upper())
-        self.assertEqual(sorted(found), ['copper', 'lagoon', 'twilight', 'verdant'])
-        # DESIGN.md §9 (2026-10-08): Harbor adds no middle or pale colors; its cover is the deep tint with white faces
-        self.assertIn('.app[data-pal=harbor]{--cv-mid:var(--deep);--cv-pale:#FFF;--cv-ink:#FFF}', css)
-        found['harbor'] = ('#1F6F7F', '#FFFFFF', '#FFFFFF')
-        for pal, (_deep, mid, pale) in table.items():
-            self.assertEqual(found[pal][:2], (mid.upper(), pale.upper()), pal + ' takes the middle and pale colors of DESIGN.md section 9')
-        for pal, (mid, pale, ink) in found.items():
-            self.assertGreaterEqual(contrast(mid, ink), 4.5, pal + ' cover text')
-            self.assertNotEqual(mid, pale)
+        tokens = json.loads((ROOT / 'docs/design/color-tokens.json').read_text())
+        found = {pal: (deep, mid, pale) for pal, deep, mid, pale in
+                 re.findall(r'\.app\[data-pal=(\w+)\]\{[^}]*--cv-deep:(#\w+);--cv-mid:(#\w+);--cv-pale:(#\w+)\}', css)}
+        expected = {pal: (p['cover']['deep'], p['cover']['mid'], p['cover']['pale']) for pal, p in tokens['palettes'].items()}
+        self.assertEqual(found, expected, 'the generated cover colors equal the token source and do not change with the appearance')
+        self.assertNotIn('--cv-ink', css)
+        self.assertNotIn('var(--deep)', css)
+        # DESIGN.md section 9: cover text is white and sits only on the deep color
+        self.assertIn('background:var(--cv-deep);color:#FFF', css_rule('.cvcover'))
+        for selector in ('.cvname', '.cvdates', '.cvcover .hero', '.cvcover .hero .unit'):
+            self.assertIn('color:#FFF', css_rule(selector), selector)
+        for pal, (deep, mid, pale) in found.items():
+            self.assertGreaterEqual(contrast(deep, '#FFFFFF'), 7, pal + ' cover text')
+            self.assertNotEqual(deep, pale)
 
     def test_zoom_between_card_and_trip_page_is_soft_and_reduced_motion_replaces_the_view(self):
         data = browser(MOTION_STUBS + """
@@ -463,11 +463,14 @@ class EntityMarkFamilyTests(unittest.TestCase):
 
     def test_tile_recipe_mixes_the_identity_color_into_the_actual_surface(self):
         text = MOCKUP.read_text()
-        self.assertIn('.app{--tile-mix:14%}.app.dark{--tile-mix:22%}', text)
+        mix = json.loads((ROOT / 'docs/design/color-tokens.json').read_text())['tileMix']
+        generated = text[text.index('/* color-tokens:begin css'):text.index('/* color-tokens:end css */')]
+        self.assertRegex(generated, r'(?m)^\.app\{[^}]*--tile-mix:%d%%\}' % round(mix['light'] * 100))  # the generated mode rules
+        self.assertRegex(generated, r'(?m)^\.app\.dark\{[^}]*--tile-mix:%d%%\}' % round(mix['dark'] * 100))
         tile = css_rule('.g.tile')
         self.assertIn('border-radius:13px', tile)
         self.assertIn('color-mix(in srgb,var(--cc) var(--tile-mix),var(--tile-surface,var(--bg)))', tile)
-        for surface in ('.preview-sheet{--tile-surface:var(--sheet)}', '.grp{--tile-surface:var(--sheet-cell)}', '.lead{--tile-surface:var(--lead);--tile-mix:var(--lead-mix)}'):
+        for surface in ('.preview-sheet{--tile-surface:var(--sheet)}', '.grp{--tile-surface:var(--sheet-cell)}', '.lead{--tile-surface:var(--lead)}'):
             self.assertIn(surface, text)
         footprint = css_rule('.g.tile,.g.ring,.g.die')
         self.assertIn('width:40px;height:40px', footprint)
@@ -942,7 +945,7 @@ console.log(JSON.stringify(out));
         self.assertTrue(all('mask' in prop for prop in gradient_props), gradient_props)  # only scroll-edge fade masks on chrome; no painted gradient
 
     def test_cards_hold_in_every_appearance_and_text_size_variant(self):
-        variants = ['S.dark = true', "S.pal = 'copper'", "S.size = 'xxL'", "S.lead = 'ink'", "S.chips = 'flat'", "S.profile = 'compact'", "S.lang = 'ru'"]
+        variants = ['S.dark = true', "S.pal = 'stone'", "S.size = 'xxL'", "S.lead = 'ink'", "S.chips = 'flat'", "S.profile = 'compact'", "S.lang = 'ru'"]
         for variant in variants:
             data = browser("""
 const out = {};
@@ -1055,14 +1058,14 @@ console.log(JSON.stringify({en: page.document.getElementById('scroll').textConte
 const parse=(c)=>{let m=c.match(/color\\(srgb ([\\d.e-]+) ([\\d.e-]+) ([\\d.e-]+)/);if(m)return [+m[1]*255,+m[2]*255,+m[3]*255];m=c.match(/rgba?\\(([^)]+)\\)/);return m[1].split(/[ ,\\/]+/).slice(0,3).map(Number)};
 const lum=([r,g,b])=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
 const out={};
-for(const scr of ['overview','analytics'])for(const dark of [false,true])for(const lead of ['paper','ink'])for(const pal of ['harbor','lagoon','verdant','twilight','copper']){
+for(const scr of ['overview','analytics'])for(const dark of [false,true])for(const lead of ['paper','ink'])for(const pal of PALS.map((p)=>p[0])){
  S.screen=scr;S.dark=dark;S.lead=lead;S.pal=pal;render();
  const a=document.querySelector('.fcard .act'),st=getComputedStyle(a),x=lum(parse(st.color)),y=lum(parse(st.backgroundColor));
  out[[scr,dark,lead,pal].join('/')]=(Math.max(x,y)+.05)/(Math.min(x,y)+.05);
 }
 return out;"""
         data = chrome_probe('screen=overview', '', measure)
-        self.assertEqual(len(data), 40)
+        self.assertEqual(len(data), 8 * len(PALETTE_IDS))
         self.assertEqual({key: value for key, value in data.items() if value < 4.5}, {})
 
     @unittest.skipUnless(CHROME.exists(), 'needs Chrome for layout')
@@ -1072,7 +1075,7 @@ const parse=(c)=>{let m=c.match(/color\\(srgb ([\\d.e-]+) ([\\d.e-]+) ([\\d.e-]+
 const lum=([r,g,b])=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
 const over=(top,base)=>top.slice(0,3).map((v,i)=>v*top[3]+base[i]*(1-top[3]));
 const out={};
-for(const dark of [false,true])for(const lead of ['paper','ink'])for(const pal of ['harbor','lagoon','verdant','twilight','copper']){
+for(const dark of [false,true])for(const lead of ['paper','ink'])for(const pal of PALS.map((p)=>p[0])){
  S.screen='analytics';S.dark=dark;S.lead=lead;S.pal=pal;UI.page='ai';UI.aiState='idle';render();
  const a=document.querySelector('.aiscope'),st=getComputedStyle(a),base=parse(getComputedStyle(document.querySelector('.lead')).backgroundColor);
  const bg=over(parse(st.backgroundColor),base),x=lum(parse(st.color)),y=lum(bg);
@@ -1080,7 +1083,7 @@ for(const dark of [false,true])for(const lead of ['paper','ink'])for(const pal o
 }
 return out;"""
         data = chrome_probe('screen=analytics', '', measure)
-        self.assertEqual(len(data), 20)
+        self.assertEqual(len(data), 4 * len(PALETTE_IDS))
         self.assertEqual({key: value for key, value in data.items() if value['ratio'] < 4.5}, {})
         self.assertEqual({key: value for key, value in data.items() if not value['radius'].startswith(('999', '22'))}, {})  # a capsule, not the 14 pt lead button
         self.assertEqual({key: value for key, value in data.items() if value['height'] < 44}, {})
@@ -1241,7 +1244,7 @@ console.log(JSON.stringify({role: chart.getAttribute('role'), label: chart.getAt
         self.assertEqual(outputs[0], outputs[1])  # the sign of the difference never changes the hidden diagram
 
     def test_flow_holds_in_russian_and_in_every_text_size_and_width(self):
-        for variant in ("S.lang = 'ru'", "S.size = 'xxL'", "S.profile = 'compact'", "S.dark = true", "S.lead = 'ink'", "S.pal = 'copper'"):
+        for variant in ("S.lang = 'ru'", "S.size = 'xxL'", "S.profile = 'compact'", "S.dark = true", "S.lead = 'ink'", "S.pal = 'stone'"):
             data = browser("""
 const scroll = page.document.getElementById('scroll');
 console.log(JSON.stringify({nodes: scroll.querySelectorAll('.flow-n').length, bands: scroll.querySelectorAll('.flow-band').length, names: scroll.querySelectorAll('.flow-node .fn-name').map(x => x.textContent), head: scroll.querySelectorAll('.flow-src').map(x => x.textContent),
@@ -1929,7 +1932,7 @@ window.log.box = (() => { const a = document.querySelector('.cash-scrub').getBou
         self.assertEqual(data, {'scrub': 0, 'cols': 0, 'plot': 1})
 
     def test_the_motion_renders_cleanly_at_the_review_settings(self):
-        fragments = ('screen=overview&mode=dark&size=xxL&lang=ru&profile=compact&chips=flat&lead=ink', 'screen=capital&pal=copper', 'screen=planning&pal=twilight&mode=dark', 'screen=analytics&lang=ru')
+        fragments = ('screen=overview&mode=dark&size=xxL&lang=ru&profile=compact&chips=flat&lead=ink', 'screen=capital&pal=stone', 'screen=planning&pal=graphite&mode=dark', 'screen=analytics&lang=ru')
         results = motion_cases([(fragment, "document.querySelector('[data-go=transactions]').click(); document.querySelector('[data-go=overview]').click(); const f = document.querySelector('[data-action=\"segment:Cash flow view:Flow\"]'); if (f) f.click(); document.querySelector('[data-action=add]').click(); handleAction('close', {}); document.querySelector('[data-action=more]').click(); handleAction('menu-close', {}); document.getAnimations().forEach(a => a.finish());",
                                 "return {errors: window.__errors, scroll: document.documentElement.scrollWidth <= window.innerWidth, ghosts: document.querySelectorAll('.mo-out, .mo-ghost, .tab-lens, .seg-thumb').length}") for fragment in fragments], wait=1500)
         for fragment, data in zip(fragments, results, strict=True):
@@ -2002,18 +2005,25 @@ return out;"""
             self.assertNotEqual(ink[key], data['paper-light'][key], key)
         self.assertIn('235, 235, 245', ink['share'])
         self.assertIn('235, 235, 245', ink['chevron'])
-        self.assertIn('235, 235, 245', ink['sep'])
+        system = json.loads((ROOT / 'docs/design/color-tokens.json').read_text())['system']
+        self.assertIn('84, 84, 88', ink['sep'])  # the dark separator of the token source
         self.assertEqual(data['paper-light']['name'], 'rgb(0, 0, 0)')
-        self.assertEqual(data['paper-light']['share'], 'rgba(60, 60, 67, 0.8)')  # the category share is a financial caption on the caption token (4.5:1)
+        self.assertEqual(data['paper-light']['share'], 'rgba(60, 60, 67, %g)' % system['capAlpha']['light'])  # the category share is a financial caption on the caption token (4.5:1)
         self.assertEqual(data['paper-dark']['name'], 'rgb(255, 255, 255)')
-        self.assertEqual(data['paper-dark']['share'], 'rgba(235, 235, 245, 0.6)')
+        self.assertEqual(data['paper-dark']['share'], 'rgba(235, 235, 245, %g)' % system['capAlpha']['dark'])
 
-    def test_the_ink_lead_scopes_the_page_tokens_to_the_lead_tokens_in_one_rule(self):
-        rule = css_rule('.app.ink:not(.dark) .lead')
-        for token, source in (('--label', '--lead-ink'), ('--label2', '--lead-ink2'), ('--label3', '--lead-ink3'), ('--cap', '--lead-cap'), ('--sep', '--lead-sep'), ('--fill', '--lead-fill'),
-                              ('--track', '--lead-track'), ('--pos', '--lead-pos'), ('--warn', '--lead-warn'), ('--neg', '--lead-neg'), ('--bg', '--lead')):
-            self.assertRegex(rule, re.escape(token + ':var(' + source + ')') + r'(;|$)', token)
-        self.assertIn('--lead-sep:rgba(235,235,245', rule)
+    def test_the_ink_lead_takes_the_dark_page_tokens_and_the_lead_inks_alias_them(self):
+        tokens = json.loads((ROOT / 'docs/design/color-tokens.json').read_text())
+        rule = css_rule('.app.ink:not(.dark) .lead')  # the generated ink-lead rule (rebuild-color-system D3)
+        expected = {'--label': tokens['system']['label']['dark'], '--pos': tokens['status']['pos']['dark'], '--warn': tokens['status']['warn']['dark'],
+                    '--neg': tokens['status']['neg']['dark'], '--c-housing': tokens['categories']['housing']['dark'], '--on-identity': tokens['onIdentity']['dark']}
+        for token, value in expected.items():
+            self.assertRegex(rule, re.escape(token + ':' + value) + r'(;|$)', token)
+        aliases = css_rule('.app,.app.ink:not(.dark) .lead')
+        for token, source in (('--lead-ink', '--label'), ('--lead-ink2', '--label2'), ('--lead-ink3', '--label3'), ('--lead-cap', '--cap'), ('--lead-fill', '--fill'),
+                              ('--lead-track', '--track'), ('--lead-pos', '--pos'), ('--lead-warn', '--warn'), ('--lead-neg', '--neg'), ('--lead-mix', '--tile-mix')):
+            self.assertRegex(aliases, re.escape(token + ':var(' + source + ')') + r'(;|$)', token)
+        self.assertIn('\n.app.ink:not(.dark) .lead{--bg:var(--lead)}', MOCKUP.read_text())
         self.assertNotRegex(MOCKUP.read_text(), r'(?m)^\.app:not\(\.ink\) \.lead\{[^}]*--label')
 
 
@@ -2125,8 +2135,8 @@ console.log(JSON.stringify({control: !!lead.querySelector('.rs-filter'), tokens:
         token = css_rule('.ftoken')
         self.assertIn('min-height:32px', token)
         self.assertIn('border-radius:16px', token)
-        self.assertIn('background:color-mix(in srgb,var(--tint-lead) 14%,transparent)', token)
-        self.assertIn('color:color-mix(in srgb,var(--tint-lead) 70%,var(--lead-ink))', token)
+        self.assertIn('background:color-mix(in srgb,var(--tint) 14%,transparent)', token)
+        self.assertIn('color:color-mix(in srgb,var(--tint) 70%,var(--lead-ink))', token)
         self.assertIn('font:500 15px', token)
         for selector in ('.record-search', '.ftokens', '.ftoken', '.ftoken .ft-x', '.rec-tools'):
             self.assertNotIn('gradient', css_rule(selector), selector)
@@ -2180,7 +2190,7 @@ for (const pal of PALS.map((p) => p[0])) for (const [name, dark, lead] of [['pap
 }
 return out;"""
         data = chrome_probe('screen=transactions', '', measure)
-        self.assertEqual(len(data), 30)
+        self.assertEqual(len(data), 6 * len(PALETTE_IDS))
         self.assertEqual({key: value for key, value in data.items() if value < 4.5}, {})
 
     def test_the_hub_records_the_change_as_applied_and_the_handoff_describes_it(self):

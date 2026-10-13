@@ -27,9 +27,9 @@ class RootMockupAnnotationTests(unittest.TestCase):
     def test_proposal_selection_follows_effective_template_settings(self):
         result = evaluate("""
 const cases=[
-  {pal:'harbor',lead:'ink',dark:false,chips:'sticker'},
-  {pal:'lagoon',lead:'ink',dark:true,chips:'flat'},
-  {pal:'copper',lead:'paper',dark:false,chips:'sticker'},
+  {pal:'slate',lead:'ink',dark:false,chips:'sticker'},
+  {pal:'sage',lead:'ink',dark:true,chips:'flat'},
+  {pal:'graphite',lead:'paper',dark:false,chips:'sticker'},
 ];
 const states=cases.map(settings=>{
   app.run('Object.assign(S,'+JSON.stringify(settings)+'); renderNotes()');
@@ -39,9 +39,9 @@ const states=cases.map(settings=>{
 console.log(JSON.stringify(states));
 """)
         expected = [
-            {"harbor": True, "ink": True, "stickers": True},
-            {"harbor": False, "ink": False, "stickers": False},
-            {"harbor": False, "ink": False, "stickers": True},
+            {"slate": True, "ink": True, "stickers": True},
+            {"slate": False, "ink": False, "stickers": False},
+            {"slate": False, "ink": False, "stickers": True},
         ]
         for state, active in zip(result, expected):
             for proposal, shown in active.items():

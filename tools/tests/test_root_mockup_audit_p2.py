@@ -24,7 +24,7 @@ class RootMockupAuditP2Tests(unittest.TestCase):
             page.run('window.addEventListener = (type, handler) => { window[type] = handler; }');
             const script = page.source.match(/<script>([\\s\\S]*?)<\\/script>/)[1];
             page.run(script.slice(script.lastIndexOf('\\nreadHash();')));
-            const variants = ['mode:dark', 'pal:lagoon', 'size:xxL', 'lead:ink',
+            const variants = ['mode:dark', 'pal:sage', 'size:xxL', 'lead:ink',
                               'chips:flat', 'profile:compact', 'lang:ru', 'hash'];
             const fields = {
               entry: {'entry-payee':'Draft lunch', 'entry-amount':'12.34', 'entry-date':'2026-09-19'},

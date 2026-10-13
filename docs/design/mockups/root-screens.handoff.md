@@ -14,7 +14,8 @@ Russian application copy, distinct record and report tasks, and review scenarios
 The card system integration of 2026-10-07 adds the subscription, account, category,
 trip, and insight pages, the AI change preview sheet, the report filter bar, the entry
 context chip, and the Balance and Request status cards of a shared trip.
-Harbor and restrained sticker chips were accepted on 2026-10-08; the 48 pt lead
+Restrained sticker chips were accepted on 2026-10-08, and the Slate default palette
+with Sage, Stone, and Graphite on 2026-10-13; the 48 pt lead
 hero was accepted on 2026-10-07. Ink remains a proposal in DESIGN.md.
 
 ## Sources
@@ -139,9 +140,9 @@ templates, and dispatched control events. Independent Python Decimal calculation
 check the ledger. The runtime harness has no layout or accessibility engine.
 See the change evidence for exact commands and outcomes.
 The review notes use Shown for HTML content, Proposed for pending owner
-decisions, and Checked for these source and template checks. Harbor, restrained stickers, and the 48 pt hero are accepted design decisions;
+decisions, and Checked for these source and template checks. Slate, restrained stickers, and the 48 pt hero are accepted design decisions;
 selecting Ink does not accept that proposal.
-On the Ink lead in light appearance, everything that renders inside the lead (the Analytics category rows, section headers, tiles, tracks, hairlines, and chevrons) reads the lead ink tokens, so the page label tokens never draw dark text on the near-black sheet. In native code the Ink lead is one surface with a dark `ColorScheme` environment for its subtree (`.environment(\.colorScheme, .dark)`), so rows keep semantic label colors and no row needs a custom ink. The Paper lead is unchanged. Ink remains a proposal.
+On the Ink lead in light appearance, everything that renders inside the lead (the Analytics category rows, section headers, tiles, tracks, hairlines, and chevrons) takes the dark-appearance values that `tools/color_tokens.py` generates for `.app.ink:not(.dark) .lead` (2026-10-13), so the page label tokens never draw dark text on the near-black sheet. In native code the Ink lead is one surface with a dark `ColorScheme` environment for its subtree (`.environment(\.colorScheme, .dark)`), so rows keep semantic label colors and no row needs a custom ink. The Paper lead is unchanged. Ink remains a proposal.
 The first visible Overview block supplies the lead sheet in the temporary
 Customize arrangement; hidden mode removes financial values and marks while
 keeping neutral Over time tracks.
@@ -482,8 +483,8 @@ The Tbilisi trip is one solid card with a flat cover. The same cover leads the t
 | HTML surface | Native candidate | Sizes and color roles | Accessibility and hidden mode |
 | --- | --- | --- | --- |
 | Context card on Overview and Planning (proposal) | A `Button` (route: `NavigationLink`) around a `VStack`: a cover `ZStack` and an info `HStack`, on a `RoundedRectangle` card with `.continuous` corners | Card 26 pt radius, 8 pt inset, surface `fill2` (the lead fill when the card sits in the lead sheet). Cover 132 pt minimum height, 18 pt radius (26 minus 8), 14 pt top and 16 pt side padding, grows with Dynamic Type. Plan line 15 pt: amounts 15 pt medium in the label color, words in the secondary label. Sub line 13 pt secondary | The card is one accessibility element that reads the name, the dates, "9 days to start", the plan line, the trip length, and the linked count, with the trait `isButton`. The artwork and the track are `accessibilityHidden`. Hidden mode keeps the cover, the name, the dates, the days, and the empty track, and the plan line reads "Amounts are hidden" |
-| Cover (also the trip page lead) | A `ZStack(alignment: .topLeading)` with a solid `Color`, a decorative `Image` for the artwork, and text | Solid palette middle color (Lagoon `#087F8C`, Verdant `#76B798`, Twilight `#526CCB`, Copper `#BD7E60`); Harbor adds no middle color, so its cover is the deep tint `#1F6F7F` (DESIGN.md §9, 2026-10-08). Artwork: Lucide luggage drawn about 112 pt (128 pt at the larger text size) in the pale color (`#78DEC7`, `#C1E3B8`, `#BDA9E8`, `#E5BA96`; Harbor white `#FFFFFF`), cropped 20 pt at the trailing edge and 24 pt at the bottom, never under text because the text column stops 104 pt before the trailing edge of the cover. Cover ink: white on Lagoon, Twilight, and Harbor (4.75, 4.81, and 5.77 to 1); near black `#1C1C1E` on Verdant and Copper (7.29 and 5.12 to 1). Name 20 pt semibold (24 pt at the larger text size), dates 15 pt, days hero Geist Bold 34 pt (40 pt) with the unit at 20 pt (24 pt). No gradient, no photo, no opacity ramp. The cover keeps its colors in both appearances | The cover is the trip page title: the name is the heading. The days hero is "9 days to start" for VoiceOver. A cover photo or map can replace the artwork later without changing the text layer |
-| Sticker tile on the cover (proposal, existing) | An `Image` in a rotated rounded square with a white 2.5 pt keyline | 36 pt, 34% radius, deep palette color, -6 degree tilt, shadow 0 3 6 at 28% black, trailing top corner of the cover, only in the sticker chip style. The flat style (the default) draws the cover alone | `accessibilityHidden`; the name carries the meaning |
+| Cover (also the trip page lead) | A `ZStack(alignment: .topLeading)` with a solid `Color`, a decorative `Image` for the artwork, and text | Solid deep cover color of the palette (`--cv-deep`: Slate `#173044`, Sage `#163430`, Stone `#362B21`, Graphite `#2E2E2E`; values in `docs/design/color-tokens.json`). Artwork: Lucide luggage drawn about 112 pt (128 pt at the larger text size) in the pale cover color (`--cv-pale`), cropped 20 pt at the trailing edge and 24 pt at the bottom, never under text because the text column stops 104 pt before the trailing edge of the cover. Cover text is white on the deep color, 7:1 or more in every palette (DESIGN.md section 9, 2026-10-13). Name 20 pt semibold (24 pt at the larger text size), dates 15 pt, days hero Geist Bold 34 pt (40 pt) with the unit at 20 pt (24 pt). No gradient, no photo, no opacity ramp. The cover keeps its colors in both appearances | The cover is the trip page title: the name is the heading. The days hero is "9 days to start" for VoiceOver. A cover photo or map can replace the artwork later without changing the text layer |
+| Sticker tile on the cover (proposal, existing) | An `Image` in a rotated rounded square with a white 2.5 pt keyline | 36 pt, 34% radius, the mid cover color (`--cv-mid`), -6 degree tilt, shadow 0 3 6 at 28% black, trailing top corner of the cover, only in the sticker chip style. The flat style (the default) draws the cover alone | `accessibilityHidden`; the name carries the meaning |
 | Plan track | A custom bar `View` | 4 pt high, 2 pt radius, ink fill on the neutral track, fill width is the recorded spend over the planned total, capped at the full width | `accessibilityHidden`; the plan line "EUR 48.03 spent of EUR 900.00 planned" is the equivalent. Hidden mode and a zero plan draw the track only |
 | Card to detail zoom | `.navigationTransition(.zoom(sourceID:in:))` with `matchedTransitionSource(id:in:)` on the cover, or `matchedGeometryEffect` on the cover | Medium duration (0.35 s) on the settle curve, no overshoot; the cover scales as one, so the artwork and the days hero keep their place; the rest of the destination fades in over the short duration (0.2 s) with no stagger. Back reverses the zoom | Reduce Motion uses the native reduced transition (an immediate replacement in the HTML mockup). Focus moves to Back after the push |
 | Customize menu move | `List` with `.onMove` and the Move up and Move down menu actions | Neighboring rows shift into the gap and settle over the medium duration (0.35 s) on the settle curve; no lift, no shadow, no jiggle | Reduce Motion updates the positions at once; the menu and VoiceOver actions give the same result |
@@ -1836,6 +1837,8 @@ scenario explicitly. VoiceOver and native menu rendering are unrun.
 
 ## Harbor covers without middle and pale colors (design audit P1, 2026-10-12)
 
+Superseded on 2026-10-13: Harbor and the other earlier palettes are removed. See "Color system rebuild (2026-10-13)".
+
 Source: DESIGN.md §9, owner decision 2026-10-08: Harbor adds no middle or pale
 tokens and uses neutral faces with the existing semantic colors.
 
@@ -1926,6 +1929,8 @@ regression in `tools/tests/test_mockup_design_audit_p1.py`.
   another person needs a shared space; use it with the Persisted spaces scenario.
 
 ## Design audit P2 (2026-10-12)
+
+The T1 text-token values and the T2 Fees values below are superseded on 2026-10-13 by the token source; see "Color system rebuild (2026-10-13)".
 
 Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audit-p2/`.
 
@@ -2879,3 +2884,20 @@ and `openspec/changes/fix-mockup-tab-bar-ios27/`.
 - Checked: `test_mockup_tab_bar.py` and a 3x screenshot next to the native bar. Native: the
   system `TabView` draws all of this; do not rebuild it. Unrun: the native press animation,
   which no screenshot captures.
+
+## Color system rebuild (2026-10-13)
+
+Sources: `openspec/changes/rebuild-color-system/` (design D1 to D10, task 8), `docs/design/color-tokens.json`, and DESIGN.md section 9.
+
+- Tokens. `tools/color_tokens.py --write --target docs/design/mockups/root-screens.html` writes the region between the `color-tokens:begin css scope=".app" ink-lead=".app.ink:not(.dark){pal} .lead"` and `color-tokens:end css` markers: the system, status, and identity tokens per mode, the palette tokens per `[data-pal]`, the Increase Contrast values in `@media (prefers-contrast: more)`, and the dark values inside the Ink lead. The `color-tokens:begin js` region holds `COLOR_TOKENS`. Do not edit these regions by hand; `--check` reports drift.
+- Hand tokens are component tokens only, in rules before the region (they share no property with it; the device chrome and tab bar tests read the glass tokens from the first `.app` rule), plus `.app.ink:not(.dark) .lead{--bg:var(--lead)}` after it: the glass emulation, edge lines, the tab lens, the menu separator, the lead surfaces (`--lead` `#F2F2F7`, `#1C1C1E`, Ink `#131315`), and the lead aliases (`--lead-ink:var(--label)`, `--lead-ink2`, `--lead-ink3`, `--lead-cap`, `--lead-fill`, `--lead-track`, `--lead-pos`, `--lead-warn`, `--lead-neg`, `--lead-mix`), which the Ink lead resolves again on its sheet.
+- Palettes. `PALS`, `S.pal`, the review panel, and Settings > Appearance come from `COLOR_TOKENS`: Slate (default, marked Default), Sage, Stone, Graphite. An unknown or removed `pal` (for example `harbor`) selects Slate, and the address is rewritten to `pal=slate`. The review notes list the Slate palette as accepted on 2026-10-13.
+- Removed: `--tint-text`, `--tint-lead` (now `--tint`; the Ink lead gets the dark tint from the generated rules), `--deep` (now `--cv-deep`), `--cv-ink`, every `color-mix(in srgb,var(--tint) 86%,#000)` darkening, the hand `--on-identity` overrides on stickers, strips, dice, and chips, the hand Ink lead category and status values, and the `.page` reset of the Ink lead.
+- Literals replaced: the calendar disc glyph uses `--on-identity`; the calendar day number and count use `--label2` (was `.55` and `.5` alpha); the destructive swipe action text uses `--bg` on `--neg`, because white on the dark negative is about 2.2:1.
+- Covers: the cover is `--cv-deep` with white text, the artwork is `--cv-pale`, and the sticker tile on the cover is `--cv-mid` with a white glyph and keyline. A context disc is `--cv-deep` with a white glyph.
+- Non-color cues (D9): the Liabilities trend line draws earlier periods at 1.5 pt in the neutral and the current period at 2.5 pt in the tint with a 10 pt end dot; the net worth line keeps 2.5 pt and an end dot of radius 5 against 2 pt and radius 3; an entry-sheet text link (`.rec-link`) is underlined, except the one with a button shape; `.link` keeps its chevron.
+- Kept literals: shadows (`rgba(0,0,0,...)`), the glass emulation tokens, the sticker and die keylines (`#FFF` in light), the calendar tile surfaces (`#E4E4E9`, `#2A2A2D`) and disc rim, the white cover text and the white glyph on a context disc, `--sheet` and `--sheet-cell`, merchant brand colors, the review chrome outside `.app`, and the `--review` color.
+- Checked: `tools/tests/test_root_mockup_colors.py` (palette list and default, `pal=harbor` fallback and address, review panel, Settings list, Ink lead dark values per palette in Chrome, and the three D9 cues), the updated template tests, `token-matrix.py --gate` (0 failures), and `color_tokens.py --check` (exit 0).
+- Rendered in headless Chrome with DevTools media emulation (2026-10-13): Overview in Slate and Graphite, light and dark; Overview at xxL; the Ink lead in normal and emulated `prefers-contrast: more`; Overview light and Graphite dark in `prefers-contrast: more`; Settings > Appearance in Slate light and Graphite dark; Capital net worth chart in Slate light, Graphite dark, the Ink lead, and Slate dark with `prefers-contrast: more`; the Overview tiles with the Liabilities trend line; the trip cover in Slate light, Graphite dark, and Stone with `prefers-contrast: more`; the entry sheet link in Slate dark; and Reduce Transparency glass. Observed: the tint controls, the current-period stroke and end dot, the underlined link, and white cover text on the deep color; in Graphite dark the tint and the neutral are close, and the stroke and dot carry the difference.
+- Open: the toolbar Add button sits outside the lead element, so on the Ink lead it keeps the light tint; its fill against the near-black sheet is about 2.9:1 (about 1.7:1 in Increase Contrast). The Ink lead is a proposal; fix it with the Ink lead decision. Borderless text buttons in sheets (for example Cancel and Retake in action rows) keep the native borderless style with the tint as their color; a Button Shapes state is not emulated. Palette names in Russian Settings stay English (design open question).
+- Unrun: Safari and Firefox rendering, the Differentiate Without Color state, VoiceOver, and native rendering.

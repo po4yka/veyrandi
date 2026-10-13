@@ -40,7 +40,7 @@ console.log(JSON.stringify({initialPlanning, transactions, planning:page.documen
         result = navigate("""
 page.document.getElementById('scroll').scrollTop=240;
 const positions=[];
-for(const action of ['mode:dark','pal:lagoon','size:xxL','lead:ink','lang:ru','chips:flat']) {
+for(const action of ['mode:dark','pal:sage','size:xxL','lead:ink','lang:ru','chips:flat']) {
   page.document.querySelector('[data-act="'+action+'"]').click();
   positions.push(page.document.getElementById('scroll').scrollTop);
 }
@@ -84,7 +84,7 @@ page.location.hash='#screen=capital&mode=dark';
 page.run('window.hashchange()');
 const initialCapital=page.document.getElementById('scroll').scrollTop;
 page.document.getElementById('scroll').scrollTop=430;
-page.location.hash='#screen=overview&pal=copper';
+page.location.hash='#screen=overview&pal=stone';
 page.run('window.hashchange()');
 const overview=page.document.getElementById('scroll').scrollTop;
 page.location.hash='#screen=capital&size=xxL';

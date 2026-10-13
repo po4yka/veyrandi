@@ -21,65 +21,61 @@
   --mo-ease-select:cubic-bezier(.3,1.2,.5,1);
   --mo-menu-from:.92;
 }
-/* --- page tokens, light --- */
+/* --- component tokens: glass emulation, edge lines, and the lead-sheet surfaces. They come before the generated region and share no property with it. The lead aliases read the generated tokens, and the Ink lead resolves them again on its dark sheet. --- */
 .app{
-  --bg:#FFFFFF; --label:#000; --label2:rgba(60,60,67,.60); --label3:rgba(60,60,67,.30); --cap:rgba(60,60,67,.80);
-  --sep:rgba(60,60,67,.29); --edge-line:rgba(0,0,0,.10); --tab-lens:rgba(0,0,0,.08); --menu-sep:rgba(0,0,0,.10); --fill:rgba(120,120,128,.16); --fill2:rgba(118,118,128,.12);
-  --ink:#1D1D1F; --track:rgba(118,118,128,.16);
-  --pos:#00812F; --warn:#B94E00; --neg:#D41329; --neutral:#6C6C70;
-  --c-housing:#7D5B43; --c-groceries:#008575; --c-eating:#A16A00; --c-transport:#007EAE; --c-travel:#743DD4;
-  --c-subs:#B02FC2; --c-health:#C4267A; --c-fees:#6A7B27; --c-uncat:#6C6C70;
+  --edge-line:rgba(0,0,0,.10); --tab-lens:rgba(0,0,0,.08); --menu-sep:rgba(0,0,0,.10);
   --glass-fill:rgba(249,249,249,.78); --glass-rim:rgba(255,255,255,.95); --glass-edge:rgba(0,0,0,.10); --glass-side:rgba(0,0,0,.22); --glass-shadow:rgba(0,0,0,.05); --glass-blur:16px; --glass-sat:180%; --glass-edge-w:.33px; --lift-shadow:rgba(0,0,0,.08);
   --glass-ink:#000;
   --status-ink:#000;
   /* lead sheet: the grouped background (Paper) by default */
-  --lead:#F2F2F7; --lead-ink:#000; --lead-ink2:rgba(60,60,67,.60); --lead-ink3:rgba(60,60,67,.30);
-  --lead-fill:rgba(120,120,128,.14); --lead-track:rgba(118,118,128,.18); --lead-pos:#00812F; --lead-warn:#B94E00; --lead-neg:#D41329;
-  --lead-cap:rgba(60,60,67,.80); --lead-mix:14%; --tint-lead:var(--tint);
+  --lead:#F2F2F7;
   color:var(--label); background:var(--bg); font-family:var(--font-content); -webkit-font-smoothing:antialiased;
 }
 .app.dark{
-  --bg:#000; --label:#FFF; --label2:rgba(235,235,245,.60); --label3:rgba(235,235,245,.30); --cap:rgba(235,235,245,.60);
-  --sep:rgba(84,84,88,.65); --edge-line:rgba(255,255,255,.10); --tab-lens:rgba(0,0,0,.68); --menu-sep:rgba(0,0,0,.40); --fill:rgba(120,120,128,.32); --fill2:rgba(118,118,128,.22);
-  --ink:#F2F2F7; --track:rgba(118,118,128,.28);
-  --pos:#30D158; --warn:#FF9230; --neg:#FF5B5D; --neutral:#98989D;
-  --c-housing:#B78A66; --c-groceries:#00DAC3; --c-eating:#FFD600; --c-transport:#53D1FF; --c-travel:#B082F7;
-  --c-subs:#E33EFA; --c-health:#FF5FAE; --c-fees:#BCD155; --c-uncat:#8E8E93;
+  --edge-line:rgba(255,255,255,.10); --tab-lens:rgba(0,0,0,.68); --menu-sep:rgba(0,0,0,.40);
   --glass-fill:rgba(255,255,255,.13); --glass-rim:rgba(255,255,255,.35); --glass-side:transparent; --glass-edge:rgba(0,0,0,.40); --glass-shadow:rgba(0,0,0,.40); --lift-shadow:rgba(0,0,0,.40);
   --glass-ink:#FFF; --status-ink:#FFF;
-  --lead:#1C1C1E; --lead-ink:#FFF; --lead-ink2:rgba(235,235,245,.60); --lead-ink3:rgba(235,235,245,.30);
-  --lead-fill:rgba(255,255,255,.10); --lead-track:rgba(255,255,255,.16); --lead-pos:#30D158; --lead-warn:#FF9230; --lead-neg:#FF5B5D; --lead-mix:22%; --lead-cap:rgba(235,235,245,.60);
+  --lead:#1C1C1E;
 }
-/* Ink lead (owner proposal, light appearance only): a near-black sheet with white ink. */
-.app.ink:not(.dark){--lead:#131315;--lead-ink:#FFF;--lead-ink2:rgba(235,235,245,.62);--lead-ink3:rgba(235,235,245,.34);--lead-cap:rgba(235,235,245,.74);
-  --lead-fill:rgba(255,255,255,.10);--lead-track:rgba(255,255,255,.16);--lead-pos:#30D158;--lead-warn:#FF9230;--lead-neg:#FF5B5D;--lead-mix:22%;
-  --c-housing:#B78A66;--c-groceries:#00DAC3;--c-eating:#FFD600;--c-transport:#53D1FF;--c-subs:#E33EFA;--c-health:#FF5FAE;--c-fees:#BCD155}
-.app.ink:not(.dark) .page{--c-housing:#7D5B43;--c-groceries:#008575;--c-eating:#A16A00;--c-transport:#007EAE;--c-subs:#B02FC2;--c-health:#C4267A;--c-fees:#6A7B27}
-/* Everything that renders inside the Ink lead (rows, section headers, tiles, tracks, separators, chevrons, values) reads the lead ink tokens instead of the light page tokens, so a block placed in the lead stays readable on the near-black sheet. The Paper lead keeps the page tokens, which equal its lead tokens. */
-.app.ink:not(.dark) .lead{--lead-sep:rgba(235,235,245,.22);--label:var(--lead-ink);--label2:var(--lead-ink2);--label3:var(--lead-ink3);--cap:var(--lead-cap);--sep:var(--lead-sep);--fill:var(--lead-fill);--fill2:var(--lead-fill);--track:var(--lead-track);--ink:var(--lead-ink);--bg:var(--lead);--pos:var(--lead-pos);--warn:var(--lead-warn);--neg:var(--lead-neg);--neutral:#98989D;--c-uncat:#8E8E93;--c-travel:#B082F7}
-/* --- palettes: the tint marks controls, the current period, and covers --- */
-.app[data-pal=harbor]{--tint:#1F6F7F;--deep:#1F6F7F;--on-tint:#FFF}
-.app.dark[data-pal=harbor]{--tint:#4FB0BF;--on-tint:#062A30}
-.app[data-pal=lagoon]{--tint:#4358D8;--deep:#4358D8;--on-tint:#FFF}
-.app.dark[data-pal=lagoon]{--tint:#637FFE}
-.app[data-pal=verdant]{--tint:#356B53;--deep:#356B53;--on-tint:#FFF}
-.app.dark[data-pal=verdant]{--tint:#639A80}
-.app[data-pal=twilight]{--tint:#6554C0;--deep:#6554C0;--on-tint:#FFF}
-.app.dark[data-pal=twilight]{--tint:#8779E9}
-.app[data-pal=copper]{--tint:#97553E;--deep:#A45C43;--on-tint:#FFF}
-.app.dark[data-pal=copper]{--tint:#C1765C}
-.app.ink:not(.dark)[data-pal=harbor]{--tint-lead:#5FBFCD}
-.app.ink:not(.dark)[data-pal=lagoon]{--tint-lead:#8FA3FF}
-.app.ink:not(.dark)[data-pal=verdant]{--tint-lead:#8CC7A8}
-.app.ink:not(.dark)[data-pal=twilight]{--tint-lead:#B3A6FF}
-.app.ink:not(.dark)[data-pal=copper]{--tint-lead:#E09A7E}
-/* context cover colors (DESIGN.md §9): the middle color is the solid cover, the pale color is the artwork, and --cv-ink is the text color that holds 4.5:1 on the middle color (white on Lagoon, Twilight, and Harbor; near black on Verdant and Copper). Harbor adds no middle or pale colors (owner decision 2026-10-08): its cover is the deep tint with neutral white text and artwork. The covers keep their colors in both appearances. */
-.app[data-pal=harbor]{--cv-mid:var(--deep);--cv-pale:#FFF;--cv-ink:#FFF}
-.app[data-pal=lagoon]{--cv-mid:#087F8C;--cv-pale:#78DEC7;--cv-ink:#FFF}
-.app[data-pal=verdant]{--cv-mid:#76B798;--cv-pale:#C1E3B8;--cv-ink:#1C1C1E}
-.app[data-pal=twilight]{--cv-mid:#526CCB;--cv-pale:#BDA9E8;--cv-ink:#FFF}
-.app[data-pal=copper]{--cv-mid:#BD7E60;--cv-pale:#E5BA96;--cv-ink:#1C1C1E}
-
+/* Ink lead (owner proposal, light appearance only): a near-black sheet. The generated ink-lead rules give its content the dark values (the tint, status, categories, and labels); the page keeps the light values. */
+.app.ink:not(.dark){--lead:#131315}
+.app,.app.ink:not(.dark) .lead{--lead-ink:var(--label);--lead-ink2:var(--label2);--lead-ink3:var(--label3);--lead-cap:var(--cap);--lead-fill:var(--fill);--lead-track:var(--track);--lead-pos:var(--pos);--lead-warn:var(--warn);--lead-neg:var(--neg);--lead-mix:var(--tile-mix)}
+/* --- color tokens: generated from docs/design/color-tokens.json by tools/color_tokens.py --write; do not edit the region by hand. System, status, and identity tokens per mode, the palette tokens per [data-pal], the Increase Contrast values in @media (prefers-contrast: more), and the dark values inside the Ink lead. --- */
+/* color-tokens:begin css scope=".app" ink-lead=".app.ink:not(.dark){pal} .lead" */
+.app{--bg:#FFFFFF;--label:#000000;--label2:rgba(60,60,67,.77);--label3:rgba(60,60,67,.3);--cap:rgba(60,60,67,.89);--sep:rgba(60,60,67,.29);--fill:rgba(120,120,128,.16);--fill2:rgba(118,118,128,.12);--pos:#057836;--warn:#8E5300;--neg:#B71824;--c-housing:#86323E;--c-eating:#8E7002;--c-fees:#5E7F57;--c-groceries:#07858A;--c-transport:#076E8B;--c-travel:#0E519A;--c-subs:#60437E;--c-health:#733B68;--c-uncat:#6C6C70;--on-identity:#FFFFFF;--tile-mix:14%}
+.app[data-pal=slate]{--tint:#3D5E7A;--on-tint:#FFFFFF;--ink:#1B2025;--neutral:#7A8187;--track:rgba(27,32,37,.08);--cv-deep:#173044;--cv-mid:#537693;--cv-pale:#C8DAEA}
+.app[data-pal=sage]{--tint:#3C635E;--on-tint:#FFFFFF;--ink:#192120;--neutral:#798281;--track:rgba(25,33,32,.08);--cv-deep:#163430;--cv-mid:#537A75;--cv-pale:#C8DDD9}
+.app[data-pal=stone]{--tint:#675849;--on-tint:#FFFFFF;--ink:#221F1C;--neutral:#837F7C;--track:rgba(34,31,28,.08);--cv-deep:#362B21;--cv-mid:#7E6E60;--cv-pale:#DFD6CD}
+.app[data-pal=graphite]{--tint:#5B5B5B;--on-tint:#FFFFFF;--ink:#1F1F1F;--neutral:#808080;--track:rgba(31,31,31,.08);--cv-deep:#2E2E2E;--cv-mid:#717171;--cv-pale:#D7D7D7}
+.app.dark{--bg:#000000;--label:#FFFFFF;--label2:rgba(235,235,245,.65);--label3:rgba(235,235,245,.3);--cap:rgba(235,235,245,.77);--sep:rgba(84,84,88,.65);--fill:rgba(120,120,128,.32);--fill2:rgba(118,118,128,.22);--pos:#64CF80;--warn:#F59E3B;--neg:#FE9088;--c-housing:#D57981;--c-eating:#F0C543;--c-fees:#B3D6AB;--c-groceries:#72DEE4;--c-transport:#68BEDF;--c-travel:#5B9AEA;--c-subs:#A788CA;--c-health:#BF80B1;--c-uncat:#A1A1A6;--on-identity:#1C1C1E;--tile-mix:22%}
+.app.dark[data-pal=slate]{--tint:#92B6D5;--on-tint:#0A1723;--ink:#E8F0F6;--neutral:#80878D;--track:rgba(232,240,246,.14);--cv-deep:#173044;--cv-mid:#537693;--cv-pale:#C8DAEA}
+.app.dark[data-pal=sage]{--tint:#92BBB5;--on-tint:#041A18;--ink:#E7F1EF;--neutral:#7F8887;--track:rgba(231,241,239,.14);--cv-deep:#163430;--cv-mid:#537A75;--cv-pale:#C8DDD9}
+.app.dark[data-pal=stone]{--tint:#BFAE9E;--on-tint:#1F1307;--ink:#F2EDE9;--neutral:#898581;--track:rgba(242,237,233,.14);--cv-deep:#362B21;--cv-mid:#7E6E60;--cv-pale:#DFD6CD}
+.app.dark[data-pal=graphite]{--tint:#B1B1B1;--on-tint:#161616;--ink:#EEEEEE;--neutral:#868686;--track:rgba(238,238,238,.14);--cv-deep:#2E2E2E;--cv-mid:#717171;--cv-pale:#D7D7D7}
+.app.ink:not(.dark) .lead{--label:#FFFFFF;--label2:rgba(235,235,245,.65);--label3:rgba(235,235,245,.3);--cap:rgba(235,235,245,.77);--sep:rgba(84,84,88,.65);--fill:rgba(120,120,128,.32);--fill2:rgba(118,118,128,.22);--pos:#64CF80;--warn:#F59E3B;--neg:#FE9088;--c-housing:#D57981;--c-eating:#F0C543;--c-fees:#B3D6AB;--c-groceries:#72DEE4;--c-transport:#68BEDF;--c-travel:#5B9AEA;--c-subs:#A788CA;--c-health:#BF80B1;--c-uncat:#A1A1A6;--on-identity:#1C1C1E;--tile-mix:22%}
+.app.ink:not(.dark)[data-pal=slate] .lead{--tint:#92B6D5;--on-tint:#0A1723;--ink:#E8F0F6;--neutral:#80878D;--track:rgba(232,240,246,.14);--cv-deep:#173044;--cv-mid:#537693;--cv-pale:#C8DAEA}
+.app.ink:not(.dark)[data-pal=sage] .lead{--tint:#92BBB5;--on-tint:#041A18;--ink:#E7F1EF;--neutral:#7F8887;--track:rgba(231,241,239,.14);--cv-deep:#163430;--cv-mid:#537A75;--cv-pale:#C8DDD9}
+.app.ink:not(.dark)[data-pal=stone] .lead{--tint:#BFAE9E;--on-tint:#1F1307;--ink:#F2EDE9;--neutral:#898581;--track:rgba(242,237,233,.14);--cv-deep:#362B21;--cv-mid:#7E6E60;--cv-pale:#DFD6CD}
+.app.ink:not(.dark)[data-pal=graphite] .lead{--tint:#B1B1B1;--on-tint:#161616;--ink:#EEEEEE;--neutral:#868686;--track:rgba(238,238,238,.14);--cv-deep:#2E2E2E;--cv-mid:#717171;--cv-pale:#D7D7D7}
+@media (prefers-contrast: more){
+.app{--bg:#FFFFFF;--label:#000000;--label2:rgba(60,60,67,.95);--label3:rgba(60,60,67,.3);--cap:rgba(60,60,67,1);--sep:rgba(60,60,67,.29);--fill:rgba(120,120,128,.16);--fill2:rgba(118,118,128,.12);--pos:#035D28;--warn:#6F4000;--neg:#940015;--c-housing:#73202E;--c-eating:#735A00;--c-fees:#486741;--c-groceries:#076B6F;--c-transport:#015871;--c-travel:#004182;--c-subs:#4F326C;--c-health:#612B57;--c-uncat:#48484A;--on-identity:#FFFFFF;--tile-mix:14%}
+.app[data-pal=slate]{--tint:#254560;--on-tint:#FFFFFF;--ink:#0D1217;--neutral:#636A70;--track:rgba(13,18,23,.08);--cv-deep:#173044;--cv-mid:#537693;--cv-pale:#C8DAEA}
+.app[data-pal=sage]{--tint:#244A45;--on-tint:#FFFFFF;--ink:#0C1312;--neutral:#626B6A;--track:rgba(12,19,18,.08);--cv-deep:#163430;--cv-mid:#537A75;--cv-pale:#C8DDD9}
+.app[data-pal=stone]{--tint:#4E3F32;--on-tint:#FFFFFF;--ink:#14110E;--neutral:#6C6864;--track:rgba(20,17,14,.08);--cv-deep:#362B21;--cv-mid:#7E6E60;--cv-pale:#DFD6CD}
+.app[data-pal=graphite]{--tint:#424242;--on-tint:#FFFFFF;--ink:#121212;--neutral:#696969;--track:rgba(18,18,18,.08);--cv-deep:#2E2E2E;--cv-mid:#717171;--cv-pale:#D7D7D7}
+.app.dark{--bg:#000000;--label:#FFFFFF;--label2:rgba(235,235,245,.91);--label3:rgba(235,235,245,.3);--cap:rgba(235,235,245,1);--sep:rgba(84,84,88,.65);--fill:rgba(120,120,128,.32);--fill2:rgba(118,118,128,.22);--pos:#7CE695;--warn:#FFBB77;--neg:#FEB5AE;--c-housing:#F19299;--c-eating:#FED252;--c-fees:#C0E3B8;--c-groceries:#80ECF1;--c-transport:#7CD1F3;--c-travel:#7AB4FE;--c-subs:#C0A1E4;--c-health:#D999CA;--c-uncat:#BCBCC0;--on-identity:#000000;--tile-mix:22%}
+.app.dark[data-pal=slate]{--tint:#C2E2FF;--on-tint:#030E19;--ink:#F3F9FF;--neutral:#989FA6;--track:rgba(243,249,255,.14);--cv-deep:#173044;--cv-mid:#537693;--cv-pale:#C8DAEA}
+.app.dark[data-pal=sage]{--tint:#BEE8E2;--on-tint:#00110F;--ink:#F1FBF9;--neutral:#97A19F;--track:rgba(241,251,249,.14);--cv-deep:#163430;--cv-mid:#537A75;--cv-pale:#C8DDD9}
+.app.dark[data-pal=stone]{--tint:#EDDACA;--on-tint:#160A02;--ink:#FCF7F3;--neutral:#A29D9A;--track:rgba(252,247,243,.14);--cv-deep:#362B21;--cv-mid:#7E6E60;--cv-pale:#DFD6CD}
+.app.dark[data-pal=graphite]{--tint:#DEDEDE;--on-tint:#0D0D0D;--ink:#F8F8F8;--neutral:#9E9E9E;--track:rgba(248,248,248,.14);--cv-deep:#2E2E2E;--cv-mid:#717171;--cv-pale:#D7D7D7}
+.app.ink:not(.dark) .lead{--label:#FFFFFF;--label2:rgba(235,235,245,.91);--label3:rgba(235,235,245,.3);--cap:rgba(235,235,245,1);--sep:rgba(84,84,88,.65);--fill:rgba(120,120,128,.32);--fill2:rgba(118,118,128,.22);--pos:#7CE695;--warn:#FFBB77;--neg:#FEB5AE;--c-housing:#F19299;--c-eating:#FED252;--c-fees:#C0E3B8;--c-groceries:#80ECF1;--c-transport:#7CD1F3;--c-travel:#7AB4FE;--c-subs:#C0A1E4;--c-health:#D999CA;--c-uncat:#BCBCC0;--on-identity:#000000;--tile-mix:22%}
+.app.ink:not(.dark)[data-pal=slate] .lead{--tint:#C2E2FF;--on-tint:#030E19;--ink:#F3F9FF;--neutral:#989FA6;--track:rgba(243,249,255,.14);--cv-deep:#173044;--cv-mid:#537693;--cv-pale:#C8DAEA}
+.app.ink:not(.dark)[data-pal=sage] .lead{--tint:#BEE8E2;--on-tint:#00110F;--ink:#F1FBF9;--neutral:#97A19F;--track:rgba(241,251,249,.14);--cv-deep:#163430;--cv-mid:#537A75;--cv-pale:#C8DDD9}
+.app.ink:not(.dark)[data-pal=stone] .lead{--tint:#EDDACA;--on-tint:#160A02;--ink:#FCF7F3;--neutral:#A29D9A;--track:rgba(252,247,243,.14);--cv-deep:#362B21;--cv-mid:#7E6E60;--cv-pale:#DFD6CD}
+.app.ink:not(.dark)[data-pal=graphite] .lead{--tint:#DEDEDE;--on-tint:#0D0D0D;--ink:#F8F8F8;--neutral:#9E9E9E;--track:rgba(248,248,248,.14);--cv-deep:#2E2E2E;--cv-mid:#717171;--cv-pale:#D7D7D7}
+}
+/* color-tokens:end css */
+.app.ink:not(.dark) .lead{--bg:var(--lead)}
 /* ===== review chrome (outside the app layer) ===== */
 html,body{margin:0;background:#E9E9EE;color:#111;font:14px/1.45 var(--font-content)}
 body{display:grid;grid-template-columns:260px minmax(0,1fr) 330px;grid-template-rows:auto 1fr;min-height:100vh}
@@ -162,13 +158,13 @@ aside h2:first-child{margin-top:0}
 .lead{background:var(--lead);color:var(--lead-ink);padding:116px 20px 22px;border-radius:0 0 38px 38px;position:relative}
 .lead .trow{display:flex;align-items:flex-start;flex-wrap:wrap;min-height:44px;gap:8px}
 .lead .trow .tt{min-width:0;flex:1 1 180px}
-.spacebtn{display:inline-flex;align-items:flex-start;gap:4px;min-height:44px;max-width:100%;text-align:left;margin:0 0 0 -2px;padding:13px 2px;box-sizing:border-box;border:0;background:none;font:600 15px var(--font-content);color:var(--tint-lead);cursor:pointer;position:relative}
+.spacebtn{display:inline-flex;align-items:flex-start;gap:4px;min-height:44px;max-width:100%;text-align:left;margin:0 0 0 -2px;padding:13px 2px;box-sizing:border-box;border:0;background:none;font:600 15px var(--font-content);color:var(--tint);cursor:pointer;position:relative}
 .spacebtn::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px} /* 44 pt hit area */
 .spacebtn .sf{font-size:9px;opacity:.8;flex:none;align-self:flex-start;margin-top:4px} /* a long name wraps left-aligned and the chevron stays on its first line */
 .lead .trow h1{font:700 34px/1.2 var(--font-content);letter-spacing:-.02em;margin:0;color:var(--lead-ink);overflow-wrap:anywhere}
 .lead .trow .sp{display:none}
 .stepper{display:inline-flex;align-items:center;font:600 15px var(--font-content);color:var(--lead-ink);font-variant-numeric:tabular-nums;margin-right:0;white-space:nowrap;max-width:100%;flex:none}
-.stepper button{width:44px;height:44px;border:0;background:none;color:var(--tint-lead);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.stepper button{width:44px;height:44px;border:0;background:none;color:var(--tint);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .stepper button .sf{font-size:14px}
 .stepper button[disabled]{color:var(--lead-ink3);cursor:default}
 .lead .asof{font:400 15px var(--font-content);color:var(--lead-ink2)}
@@ -178,7 +174,7 @@ aside h2:first-child{margin-top:0}
 .hero .sign{font:inherit;letter-spacing:0;margin-right:1px}
 .lead .cap{font:400 15px/1.35 var(--font-content);color:var(--lead-cap);margin-top:4px}
 .hero.hero-state{font-size:34px;letter-spacing:-.02em;gap:0}.app.xl .hero.hero-state{font-size:40px}
-.lead .sh h2 .hlink{border:0;background:none;padding:0;margin:0;color:inherit;font:inherit;text-align:left;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.lead .sh h2 .hlink .sf{font-size:13px;color:var(--lead-ink3)}.lead .sh h2 .hlink:focus-visible{outline:2px solid var(--tint-lead);outline-offset:3px;border-radius:4px}
+.lead .sh h2 .hlink{border:0;background:none;padding:0;margin:0;color:inherit;font:inherit;text-align:left;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.lead .sh h2 .hlink .sf{font-size:13px;color:var(--lead-ink3)}.lead .sh h2 .hlink:focus-visible{outline:2px solid var(--tint);outline-offset:3px;border-radius:4px}
 .lead .cap b{color:var(--lead-ink);font-weight:500}
 .sent,.app button.sent{font:600 22px/1.25 var(--font-display);color:var(--lead-ink2);margin:16px 0 0;letter-spacing:-.012em}
 .app button.sent{display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;cursor:pointer;appearance:none}
@@ -191,7 +187,7 @@ button.sent:focus-visible{outline:2px solid var(--tint);outline-offset:6px;borde
 .chip.sticker{position:relative;padding:.08em .45em .08em 1.16em;margin-left:.5em;background:var(--chip-bg,var(--lead-fill));color:var(--lead-ink);font-weight:500;overflow:visible;line-height:1.2;vertical-align:.04em;--stk-key:var(--lead);--stk-sh:0 0 #0000}
 .app:not(.dark):not(.ink) .chip.sticker{--chip-bg:#FFF;--stk-key:#FFF;--stk-sh:0 .16em .32em rgba(0,0,0,.28)}
 .chip.sticker .stk{position:absolute;left:-.46em;top:50%;width:1.18em;height:1.18em;margin-top:-.59em;border-radius:34%;background:var(--chipc);display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);box-shadow:0 0 0 .115em var(--stk-key),var(--stk-sh);z-index:1}
-.chip.sticker .stk .lc{width:.8em;height:.8em;color:var(--on-identity,#FFF);stroke-width:2.2} /* the mark ink of every sticker tile: white in light, #1C1C1E in dark and on the Ink lead */
+.chip.sticker .stk .lc{width:.8em;height:.8em;color:var(--on-identity);stroke-width:2.2} /* the mark ink of every sticker tile: the generated --on-identity */
 .lead .figs{display:flex;gap:28px;margin-top:14px}
 .lead .figs .f .k{font:400 13px var(--font-content);color:var(--lead-cap)}
 .lead .figs .f .v{font:600 17px var(--font-content);color:var(--lead-ink);font-variant-numeric:tabular-nums;margin-top:1px}
@@ -232,9 +228,9 @@ svg.cash-svg{display:block;width:100%;height:auto;overflow:visible}
 /* the native slider is the scrub, keyboard, and VoiceOver control; it lies invisible over the covered days, so its value maps to the day under the pointer */
 .cash-scrub{position:absolute;top:0;margin:0;padding:0;opacity:0;cursor:pointer;touch-action:pan-y;-webkit-appearance:none;appearance:none;background:none}
 .cash-scrub::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:176px}.cash-scrub::-moz-range-thumb{width:12px;height:176px;border:0}
-.cash-plot:has(.cash-scrub:focus-visible) .cash-svg{outline:2px solid var(--tint-lead);outline-offset:4px;border-radius:8px}
-.cash-chart button:focus-visible{outline:2px solid var(--tint-lead);outline-offset:2px}
-.cash-actions button{min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:var(--cash-band);color:var(--tint-lead);font:500 14px var(--font-content);cursor:pointer}
+.cash-plot:has(.cash-scrub:focus-visible) .cash-svg{outline:2px solid var(--tint);outline-offset:4px;border-radius:8px}
+.cash-chart button:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.cash-actions button{min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:var(--cash-band);color:var(--tint);font:500 14px var(--font-content);cursor:pointer}
 .cash-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .cash-selected{margin-top:12px;font-size:14px;color:var(--cash-secondary)}
 .cash-selected h3{font:600 15px var(--font-content);color:var(--cash-ink);margin:0 0 4px}
@@ -285,7 +281,7 @@ svg.line .pt:focus-visible .hit,svg.line .pt[aria-pressed=true] .hit{fill:var(--
 .lead .rline .v{color:var(--lead-ink);font-weight:500}
 .lead .chart-foot{flex-wrap:wrap;align-items:baseline;margin-top:10px}
 .lead .chart-foot .legend{display:block;flex:1 1 100%;text-align:left;line-height:1.35}
-.lead .foot .link{color:var(--tint-lead);font-size:15px;flex:none;min-height:28px}
+.lead .foot .link{color:var(--tint);font-size:15px;flex:none;min-height:28px}
 .lead .foot .link .sf{font-size:12px}
 .lead .actbtn{display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border:0;border-radius:18px;background:var(--lead-fill);color:var(--lead-ink);font:500 15px var(--font-content);cursor:pointer}
 .sec .secfoot{font:400 13px/1.35 var(--font-content);color:var(--label2);margin:10px 0 0}
@@ -313,8 +309,7 @@ svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{f
 .row .g{width:40px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--label)}
 .row .g .lc{width:22px;height:22px;stroke-width:1.8}
 /* entity mark family (signature move 3): every list keeps one 40 pt mark column. A recorded category row is the tile (the identity color mixed into the actual surface, 14 % light and 22 % dark, behind the category-colored glyph); a planned occurrence is the solid 1.5 pt ring with no fill at the same footprint (DESIGN.md §5, §9). No gradient; text never sits on the tile. */
-.app{--tile-mix:14%}.app.dark{--tile-mix:22%}
-.preview-sheet{--tile-surface:var(--sheet)}.grp{--tile-surface:var(--sheet-cell)}.lead{--tile-surface:var(--lead);--tile-mix:var(--lead-mix)}
+.preview-sheet{--tile-surface:var(--sheet)}.grp{--tile-surface:var(--sheet-cell)}.lead{--tile-surface:var(--lead)}
 .g.tile,.g.ring,.g.die{width:40px;height:40px;flex:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:var(--cc)}
 .g.tile{border-radius:13px;background:color-mix(in srgb,var(--cc) var(--tile-mix),var(--tile-surface,var(--bg)))}
 .g.ring{border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--cc)}
@@ -323,15 +318,14 @@ svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{f
 .g.tile.neutral{--cc:var(--label);background:var(--fill2)}.lead .g.tile.neutral{--cc:var(--lead-ink);background:var(--lead-fill)}
 .g.ring.neutral{--cc:var(--neutral)}
 /* die-cut sticker (proposal, sticker chip style only): a tilted solid tile in the identity color with the on-identity glyph, a 2.5 pt keyline in the surface color, and a soft shadow. Its tile is 34 pt in the 40 pt column, so the keyline fits and the footprint matches the flat tile. The keyline radius (34 % of 34 plus 2.5) is concentric with the tile. */
-.g.die{--on-identity:#FFF;--die-key:var(--bg);--die-sh:0 2px 5px rgba(0,0,0,.24)}
-.app.dark .g.die,.app.ink:not(.dark) .lead .g.die{--on-identity:#1C1C1E;--die-sh:0 0 #0000}
+.g.die{--die-key:var(--bg);--die-sh:0 2px 5px rgba(0,0,0,.24)}
+.app.dark .g.die,.app.ink:not(.dark) .lead .g.die{--die-sh:0 0 #0000}
 .preview-sheet .g.die{--die-key:var(--sheet)}.grp .g.die{--die-key:var(--sheet-cell)}.lead .g.die{--die-key:var(--lead)}
 .app:not(.dark):not(.ink) .lead .g.die{--die-key:#FFF;--die-sh:0 3px 6px rgba(0,0,0,.28)}
-.app.ink:not(.dark) .lead .g.die.neutral{--c-uncat:#8E8E93}
 .g.die.neutral{--cc:var(--c-uncat)}
 .g.die b{width:34px;height:34px;border-radius:34%;background:var(--cc);display:flex;align-items:center;justify-content:center;transform:rotate(-6deg);box-shadow:0 0 0 2.5px var(--die-key),var(--die-sh)}
 .g.die .lc,.row .g.die .lc{width:20px;height:20px;stroke-width:2.2;color:var(--on-identity)}
-.g.die.ctx{--cc:var(--deep)}.g.die.ctx .lc{color:#FFF}
+.g.die.ctx{--cc:var(--cv-deep)}.g.die.ctx .lc{color:#FFF} /* a context disc is cover artwork: white on the deep cover color */
 .g.tile.lg,.g.ring.lg,.g.die.lg{width:56px;height:56px}
 .g.tile.lg{border-radius:18px}.g.tile.lg .lc{width:28px;height:28px}
 .g.die.lg b{width:48px;height:48px}.g.die.lg .lc{width:26px;height:26px}
@@ -400,19 +394,18 @@ svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{f
 .record-search{display:flex;align-items:stretch;min-height:44px;border-radius:22px;background:var(--lead-fill)}
 .record-search button{border:0;background:none;color:var(--lead-ink2);font:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;text-align:left;border-radius:22px}
 .record-search .rs-main{flex:1;min-width:0;padding:0 4px 0 14px;overflow-wrap:anywhere}.record-search .rs-main.has-query{color:var(--lead-ink)}.record-search .sf{font-size:15px;color:var(--lead-ink3);flex:none}
-.record-search .rs-filter{flex:none;justify-content:center;min-width:44px;padding:0 12px;gap:6px}.record-search .rs-filter .sf{font-size:17px;color:var(--lead-ink2)}.record-search .rs-filter.on,.record-search .rs-filter.on .sf{color:color-mix(in srgb,var(--tint-lead) 70%,var(--lead-ink))}.record-search .rs-filter b{font:600 15px var(--font-content)}
+.record-search .rs-filter{flex:none;justify-content:center;min-width:44px;padding:0 12px;gap:6px}.record-search .rs-filter .sf{font-size:17px;color:var(--lead-ink2)}.record-search .rs-filter.on,.record-search .rs-filter.on .sf{color:color-mix(in srgb,var(--tint) 70%,var(--lead-ink))}.record-search .rs-filter b{font:600 15px var(--font-content)}
 .ftokens{display:flex;flex-wrap:wrap;gap:12px 8px;margin:12px 0 0}
-.ftoken{flex:none;display:inline-flex;align-items:center;min-height:32px;box-sizing:border-box;max-width:100%;border-radius:16px;background:color-mix(in srgb,var(--tint-lead) 14%,transparent);color:color-mix(in srgb,var(--tint-lead) 70%,var(--lead-ink));font:500 15px var(--font-content)}
+.ftoken{flex:none;display:inline-flex;align-items:center;min-height:32px;box-sizing:border-box;max-width:100%;border-radius:16px;background:color-mix(in srgb,var(--tint) 14%,transparent);color:color-mix(in srgb,var(--tint) 70%,var(--lead-ink));font:500 15px var(--font-content)}
 .ftoken button{position:relative;border:0;background:none;color:inherit;font:inherit;cursor:pointer;min-height:32px}
 .ftoken .ft-edit{padding:0 2px 0 12px;text-align:left;overflow-wrap:anywhere;border-radius:16px 0 0 16px}
 .ftoken .ft-x{width:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:0 16px 16px 0}.ftoken .ft-x .sf{font-size:11px}
 .ftoken .ft-edit::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}.ftoken .ft-x::after{content:"";position:absolute;inset:-6px -6px -6px 0} /* 44 pt hit areas */
-.ftoken button:focus-visible{outline:2px solid var(--tint-lead);outline-offset:2px}
-.rec-tools{padding:16px 20px 0;--lead-fill:var(--fill2);--lead-ink:var(--label);--lead-ink2:var(--label2);--lead-ink3:var(--label3);--tint-lead:var(--tint)} /* hidden-amounts mode has no lead search: the field and tokens sit on the page */
+.ftoken button:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.rec-tools{padding:16px 20px 0;--lead-fill:var(--fill2);--lead-ink:var(--label);--lead-ink2:var(--label2);--lead-ink3:var(--label3)} /* hidden-amounts mode has no lead search: the field and tokens sit on the page */
 .rec-tools .private-note{padding:12px 0 0;color:var(--label2)}
 .app.xl .ftoken,.app.xl .ftoken button{min-height:44px;font-size:18px}.app.xl .ftoken{border-radius:22px}.app.xl .ftoken .ft-edit{border-radius:22px 0 0 22px;padding-left:16px}.app.xl .ftoken .ft-x{width:44px;border-radius:0 22px 22px 0}.app.xl .ftoken .ft-x .sf{font-size:14px}
-.strip{--on-identity:#FFF;display:flex;gap:2px;height:16px;border-radius:8px;overflow:hidden;margin:10px 0 6px}
-.app.dark .strip,.app.ink:not(.dark) .lead .strip{--on-identity:#1C1C1E}
+.strip{display:flex;gap:2px;height:16px;border-radius:8px;overflow:hidden;margin:10px 0 6px}
 .strip i{display:flex;align-items:center;min-width:0;height:100%;background:var(--cc)}
 .strip .sl{font:600 12px/16px var(--font-content);color:var(--on-identity);padding:0 8px;white-space:nowrap;overflow:hidden;min-width:0}
 .app.xl .strip .sl{font-size:14px}
@@ -433,7 +426,7 @@ svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{f
 .btn-text .sf{font-size:12px}
 .ringrow{position:relative}.ringrow svg{width:40px;height:40px;flex:none}.ringrow .lc{position:absolute;left:11px;top:11px;width:18px;height:18px;color:var(--ink);stroke-width:2}
 /* Planning lead: info button in the caption (44 pt hit area), legend swatches, chart readout */
-.lead .cap .info{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;background:none;color:var(--tint-lead);vertical-align:middle;margin-left:2px;padding:0;position:relative;cursor:pointer}
+.lead .cap .info{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;background:none;color:var(--tint);vertical-align:middle;margin-left:2px;padding:0;position:relative;cursor:pointer}
 .lead .cap .info::after{content:"";position:absolute;left:-10px;right:-10px;top:-10px;bottom:-10px}
 .lead .cap .info .sf{font-size:15px}
 .lead .legend .sw{display:inline-block;width:16px;height:0;border-top:1.5px solid var(--lead-ink2);vertical-align:middle;margin:0 2px}
@@ -443,8 +436,8 @@ svg.pace .ann-sym{color:var(--lead-neg);fill:currentColor}
 .sent-hidden,.sent-state{font:600 22px/1.25 var(--font-display);color:var(--lead-ink2);margin:16px 0 0;letter-spacing:-.012em}.app.xl .sent-hidden,.app.xl .sent-state{font-size:26px}
 .mini i.over{left:auto;right:0}
 /* month grid sheet (DESIGN.md §5): square tinted tiles, category disc, corner day number */
-.cal{margin-top:16px;--tile:#E4E4E9;--tile-ink:rgba(60,60,67,.55);--disc-rim:rgba(255,255,255,.45)}
-.dark .cal{--tile:#2A2A2D;--tile-ink:rgba(235,235,245,.5)}
+.cal{margin-top:16px;--tile:#E4E4E9;--tile-ink:var(--label2);--disc-rim:rgba(255,255,255,.45)}
+.dark .cal{--tile:#2A2A2D}
 .cal .wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font:500 11px/1 var(--font-content);color:var(--label2);padding:0 0 8px}
 .cal .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal .c{height:56px;border-radius:16px;background:var(--tile);border:0;margin:0;padding:0;position:relative;display:flex;align-items:flex-start;justify-content:center;color:var(--label);font-family:var(--font-content);cursor:pointer;box-sizing:border-box}
@@ -454,8 +447,8 @@ svg.pace .ann-sym{color:var(--lead-neg);fill:currentColor}
 .cal .c.out .n,.cal .c.past .n{color:var(--label3)}
 .cal .c.today .n{color:var(--on-tint);background:var(--tint);padding:3px 5px;right:4px;bottom:4px;border-radius:9px;font-weight:600}
 .cal .c[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--tint),inset 0 0 0 3px rgba(255,255,255,.35)} /* selection uses the tint (DESIGN.md §9) */
-.cal .c .disc{width:30px;height:30px;border-radius:50%;margin-top:7px;background:var(--cc);color:#FFF;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 var(--disc-rim),inset 0 -1px 1px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.08),0 3px 8px rgba(0,0,0,.28)}
-.cal .c .disc .lc{width:16px;height:16px;stroke-width:2.2;color:#FFF}
+.cal .c .disc{width:30px;height:30px;border-radius:50%;margin-top:7px;background:var(--cc);color:var(--on-identity);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 var(--disc-rim),inset 0 -1px 1px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.08),0 3px 8px rgba(0,0,0,.28)}
+.cal .c .disc .lc{width:16px;height:16px;stroke-width:2.2;color:var(--on-identity)}
 .cal .c .cnt{position:absolute;left:7px;bottom:5px;font:600 10px/1 var(--font-content);color:var(--tile-ink);font-variant-numeric:tabular-nums}
 /* one calendar tile language (signature move 6): the Planning week strip is the first row of the month grid; the Overview runway is the same tile in a 14-day row */
 .cal.weekrow{margin-top:8px;margin-bottom:8px}
@@ -505,7 +498,7 @@ svg.pace .ann-sym{color:var(--lead-neg);fill:currentColor}
 
 
 .record-summary p{font-size:15px;color:var(--lead-ink2)}.record-summary .figs{flex-wrap:wrap;gap:12px}.record-summary .f{flex:1;min-width:100px}
-.analysis-change{margin:20px 0;padding:16px 0;border-block:1px solid var(--lead-track);font-size:17px;line-height:1.45}.analysis-change h2{font-size:22px;margin:0}.analysis-change p{margin:10px 0}.analysis-change button{min-height:44px;padding:10px 12px;border:0;border-radius:12px;font:inherit;background:var(--lead-fill);color:var(--tint-lead);cursor:pointer}
+.analysis-change{margin:20px 0;padding:16px 0;border-block:1px solid var(--lead-track);font-size:17px;line-height:1.45}.analysis-change h2{font-size:22px;margin:0}.analysis-change p{margin:10px 0}.analysis-change button{min-height:44px;padding:10px 12px;border:0;border-radius:12px;font:inherit;background:var(--lead-fill);color:var(--tint);cursor:pointer}
 /* Offline interaction previews stay inside the app frame. */
 .ai-page{font-size:15px;line-height:1.45}
 .lead>button{min-height:44px;border:0;border-radius:14px;padding:10px 14px;background:var(--fill);color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
@@ -562,7 +555,7 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .tline{position:relative;height:56px;margin:0 5px}
 .tline svg{display:block;width:100%;height:100%;overflow:visible}
 .tline path{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.tline .early{stroke:var(--neutral)}.tline .now{stroke:var(--tint)}
+.tline .early{stroke:var(--neutral);stroke-width:1.5}.tline .now{stroke:var(--tint)} /* D9: the current period keeps a heavier stroke and an end dot, not the tint alone */
 .tline .dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--tint);box-shadow:0 0 0 2px var(--sheet)}.tline .dot.start{width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--neutral)}
 .tile-change{display:flex;align-items:flex-start;gap:4px}.tile-change .sf{flex:none;font-size:13px;margin-top:.1em}
 .tile-foot{display:flex;align-items:center;gap:6px;margin:10px 0 0;font:600 13px/1.2 var(--font-content);color:var(--label)}
@@ -721,8 +714,8 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
    Dark and Ink: dark identity colors, a near-black mark, a keyline in the sheet color, and no shadow.
    Ink does not set a dark neutral color, so the chip sets it for the near-black mark.
    --stk-sh:initial makes each style use its own light shadow. --stk-fill is the sheet fill as a solid color. --- */
-.chip{--on-identity:#FFF;--stk-key:#FFF;--stk-sh:initial;--stk-fill:color-mix(in srgb,rgb(120 120 128) 14%,var(--lead))}
-.app.dark .chip,.app.ink:not(.dark) .chip{--on-identity:#1C1C1E;--stk-key:var(--lead);--stk-sh:0 0 #0000;--stk-fill:color-mix(in srgb,#FFF 10%,var(--lead));--c-uncat:#8E8E93}
+.chip{--stk-key:#FFF;--stk-sh:initial;--stk-fill:color-mix(in srgb,rgb(120 120 128) 14%,var(--lead))}
+.app.dark .chip,.app.ink:not(.dark) .chip{--stk-key:var(--lead);--stk-sh:0 0 #0000;--stk-fill:color-mix(in srgb,#FFF 10%,var(--lead))}
 /* the page under an Ink sheet keeps the light identity colors, so its chips use the light marks */
 /* the Ink card in light appearance uses the dark identity colors, so its chips use the dark marks */
 
@@ -882,13 +875,10 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .sent .chip:not(.plain)+.pn{margin-left:-.3em;position:relative;z-index:2}
 .sent .chip:not(.plain){line-height:1.15}
 /* one resolving action on a card: a capsule (DESIGN.md §4); darker tint text on the fill in light, a lighter tint step in dark, near-black text on a filled capsule in dark and Ink */
-.lead .act{display:inline-flex;align-items:center;gap:.4em;min-height:44px;padding:8px 16px;margin-top:16px;border:0;border-radius:999px;background:var(--lead-fill);color:var(--tint-lead,var(--tint));font:600 15px var(--font-content);cursor:pointer;max-width:100%;white-space:normal;text-align:left}
+.lead .act{display:inline-flex;align-items:center;gap:.4em;min-height:44px;padding:8px 16px;margin-top:16px;border:0;border-radius:999px;background:var(--lead-fill);color:var(--tint);font:600 15px var(--font-content);cursor:pointer;max-width:100%;white-space:normal;text-align:left}
 .lead .act .sf{font-size:.85em}.lead .act .lc{width:1.1em;height:1.1em}
-.page-list .preview-actions .act{display:inline-flex;align-items:center;gap:.4em;min-height:44px;padding:8px 16px;margin:0 0 14px;border:0;border-radius:999px;background:var(--fill2);color:var(--tint);font:600 17px var(--font-content);cursor:pointer}.page-list .preview-actions .act .sf{font-size:.85em}.dark .page-list .preview-actions .act{color:var(--tint-text,var(--tint))} /* the one action of a list page, as on a lead */
-.app:not(.dark):not(.ink) .lead .act{color:color-mix(in srgb,var(--tint-lead,var(--tint)) 86%,#000)}
-.app.dark[data-pal=lagoon]{--tint-text:#8FA3FF}.app.dark[data-pal=harbor]{--tint-text:#5FBFCD}.app.dark[data-pal=verdant]{--tint-text:#8CC7A8}.app.dark[data-pal=twilight]{--tint-text:#B3A6FF}.app.dark[data-pal=copper]{--tint-text:#E09A7E}
-.dark .lead .act{color:var(--tint-text,var(--tint-lead,var(--tint)))}
-.lead .act.prominent{background:var(--tint-lead,var(--tint));color:var(--on-tint,#FFF)}
+.page-list .preview-actions .act{display:inline-flex;align-items:center;gap:.4em;min-height:44px;padding:8px 16px;margin:0 0 14px;border:0;border-radius:999px;background:var(--fill2);color:var(--tint);font:600 17px var(--font-content);cursor:pointer}.page-list .preview-actions .act .sf{font-size:.85em} /* the one action of a list page, as on a lead */
+.lead .act.prominent{background:var(--tint);color:var(--on-tint)}
 .dark .lead .act.prominent,.ink .lead .act.prominent{color:#1C1C1E}
 .app:not(.dark):not(.ink) .lead .act.prominent{color:var(--on-tint,#FFF)} /* the light-appearance capsule tint rule must not recolor the prominent capsule */
 .app.xl .lead .act{font-size:18px;min-height:48px}
@@ -918,21 +908,21 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .app.xl .sec .sh .cp-count{font-size:16px}
 /* /LANE:capital CSS */
 /* LANE:trips CSS (owned by the trips lane; keep this block in place) */
-/* Context cover card (signature move 2): a solid card (26 pt) holding a flat cover (18 pt = 26 minus the 8 pt inset) in the palette middle color. The Lucide artwork is cropped at the bottom trailing corner in the pale color, and the name, the dates, and the days hero stay in the cover ink on the left, clear of the artwork. Under the cover, one plan line over a 4 pt neutral track. No gradient, no photo. The same cover leads the trip page. */
+/* Context cover card (signature move 2): a solid card (26 pt) holding a flat cover (18 pt = 26 minus the 8 pt inset) in the palette deep cover color. The Lucide artwork is cropped at the bottom trailing corner in the pale color, and the name, the dates, and the days hero stay in white on the left, clear of the artwork (DESIGN.md section 9: cover text is white and sits only on the deep color). Under the cover, one plan line over a 4 pt neutral track. No gradient, no photo. The same cover leads the trip page. */
 .cvcard{--cv-t1:var(--label);--cv-t2:var(--label2);--cv-fill:var(--ink);--cv-track:var(--track);display:block;width:100%;box-sizing:border-box;margin:6px 0 4px;padding:8px;border:0;border-radius:26px;background:var(--fill2);color:var(--cv-t1);text-align:left;font:inherit;cursor:pointer;appearance:none}
 .lead .cvcard{--cv-t1:var(--lead-ink);--cv-t2:var(--lead-ink2);--cv-fill:var(--lead-ink);--cv-track:var(--lead-track);background:var(--lead-fill)}
-.cvcard:focus-visible{outline:2px solid var(--tint-lead,var(--tint));outline-offset:2px}
-.cvcover{position:relative;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:132px;padding:14px 16px;border-radius:18px;background:var(--cv-mid);color:var(--cv-ink);overflow:hidden;transform-origin:0 0}
+.cvcard:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.cvcover{position:relative;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:132px;padding:14px 16px;border-radius:18px;background:var(--cv-deep);color:#FFF;overflow:hidden;transform-origin:0 0}
 .cvcover .cvtext,.cvcover .hero{position:relative;z-index:1;max-width:calc(100% - 88px)}
 .cvtext{display:flex;flex-direction:column;gap:2px;min-width:0}
-.cvname{display:block;margin:0;font:600 20px/1.2 var(--font-content);letter-spacing:0;color:var(--cv-ink);overflow-wrap:anywhere}
-.cvdates{display:block;font:400 15px/1.3 var(--font-content);color:var(--cv-ink)}
-.cvcover .hero{flex-wrap:wrap;margin:0;font-size:34px;line-height:1.1;color:var(--cv-ink)}
-.cvcover .hero .unit{font-size:20px;color:var(--cv-ink)}
+.cvname{display:block;margin:0;font:600 20px/1.2 var(--font-content);letter-spacing:0;color:#FFF;overflow-wrap:anywhere}
+.cvdates{display:block;font:400 15px/1.3 var(--font-content);color:#FFF}
+.cvcover .hero{flex-wrap:wrap;margin:0;font-size:34px;line-height:1.1;color:#FFF}
+.cvcover .hero .unit{font-size:20px;color:#FFF}
 .cvart{position:absolute;right:-20px;bottom:-24px;width:112px;height:112px;color:var(--cv-pale);pointer-events:none}
 .cvart .lc{width:100%;height:100%;stroke-width:1.5}
 /* the die-cut sticker tile of the sticker chip style sits on the trailing top corner of the cover; the flat style draws the cover alone */
-.cvstk{position:absolute;top:14px;right:16px;z-index:2;width:36px;height:36px;border-radius:34%;background:var(--deep);color:#FFF;display:flex;align-items:center;justify-content:center;transform:rotate(-6deg);box-shadow:0 0 0 2.5px #FFF,0 3px 6px rgba(0,0,0,.28)}
+.cvstk{position:absolute;top:14px;right:16px;z-index:2;width:36px;height:36px;border-radius:34%;background:var(--cv-mid);color:#FFF;display:flex;align-items:center;justify-content:center;transform:rotate(-6deg);box-shadow:0 0 0 2.5px #FFF,0 3px 6px rgba(0,0,0,.28)}
 .cvstk .lc{width:20px;height:20px;stroke-width:2}
 .lead>.cvcover{margin:12px 0 0}.lead>.cvcover+.cap{margin-top:12px}
 .cvinfo{display:flex;align-items:center;gap:8px;padding:12px 8px 6px}
@@ -1037,10 +1027,6 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .fline{font:400 15px/1.35 var(--font-content);color:var(--fc-t2);margin:10px 0 0}
 .fnote{font:400 13px/1.35 var(--font-content);color:var(--fc-t2);margin:2px 0 0}
 .fcard .act{display:inline-flex;align-items:center;gap:.4em;min-height:44px;padding:8px 16px;margin-top:12px;border:0;border-radius:999px;background:var(--fc-chip);color:var(--tint);font:600 15px var(--font-content);cursor:pointer;max-width:100%;white-space:normal;text-align:left}
-/* the capsule is a light surface in light mode, so the label uses the control tint darkened; only a capsule on the Ink lead surface keeps the light lead tint */
-.app:not(.dark) .fcard .act{color:color-mix(in srgb,var(--tint) 86%,#000)}
-.app.ink:not(.dark) .lead .fcard .act{color:var(--tint-lead)}
-.dark .fcard .act{color:var(--tint-text,var(--tint))}
 .fcard .act:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
 .app.xl .fcard .hero{font-size:40px}.app.xl .fcard .hero .unit{font-size:24px}.app.xl .fhead b{font-size:21px}.app.xl .fline{font-size:18px}.app.xl .fnote{font-size:16px}.app.xl .fcard .act{font-size:18px;min-height:48px}
 .nmark{margin-left:8px;font:600 13px var(--font-content);color:var(--label2);white-space:nowrap}
@@ -1086,11 +1072,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .aians .aichg{display:flex;align-items:center;gap:12px;margin:0 0 12px;color:var(--label2)}
 .aians .aichg .sf{font-size:16px}
 .aians .aipill{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:0 4px;border:0;background:none;color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
-.app:not(.dark):not(.ink) .aians .aipill,.app:not(.dark):not(.ink) .aiprog button{color:color-mix(in srgb,var(--tint) 86%,#000)}
-.dark .aians .aipill,.dark .aiprog button{color:var(--tint-text,var(--tint))}
 .aians .act{display:inline-flex;align-items:center;gap:.4em;min-height:44px;margin-top:12px;padding:8px 16px;border:0;border-radius:999px;background:var(--bg);color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
-.app:not(.dark):not(.ink) .aians .act{color:color-mix(in srgb,var(--tint) 86%,#000)}
-.dark .aians .act{color:var(--tint-text,var(--tint))}
 .aiprog{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:4px 4px 4px 16px;border-radius:26px;background:var(--fill2);font:400 15px var(--font-content);color:var(--label2)}
 .aiprog span{flex:1;min-width:0}
 .aiprog button{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:none;color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
@@ -1168,8 +1150,6 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .spm-ctl{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--tint);cursor:pointer} /* the user location button (MapUserLocationButton) */
 .spm-ctl svg{width:18px;height:18px}
 .spm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
-.app:not(.dark) .spm-act,.app:not(.dark) .spm-offrow{color:color-mix(in srgb,var(--tint) 86%,#000)}
-.dark .spm-act,.dark .spm-offrow{color:var(--tint-text,var(--tint))}
 .app.xl .spm-amt{font-size:15px}.app.xl .spm-tx h2,.app.xl .spm-stats dd,.app.xl .spm-sum{font-size:21px}.app.xl .spm-tx p,.app.xl .spm-note,.app.xl .spm-stats dt,.app.xl .spm-offrow,.app.xl .spm-act{font-size:17px}.app.xl .spm-legal{font-size:13px}
 /* /LANE:analytics CSS */
 /* LANE:settings CSS (owned by the settings lane; keep this block in place) */
@@ -1295,7 +1275,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .orb-status .orb-message span{min-width:0;overflow-wrap:anywhere}
 .orb-status canvas{flex:none;display:block}
 .orb-status button{min-height:44px;flex:none;padding:0 16px;border:0;border-radius:22px;background:none;color:var(--tint);font:600 15px var(--font-content);cursor:pointer} /* the same Cancel control as the run row (DESIGN.md §10: a native Cancel action) */
-.app:not(.dark):not(.ink) .orb-status button{color:color-mix(in srgb,var(--tint) 86%,#000)}.dark .orb-status button{color:var(--tint-text,var(--tint))}
+
 .app.xl .orb-status button{margin-left:0}
 /* ===== Soft continuity motion (signature move 7, DESIGN.md section 10): the tokens are the --mo-* properties on :root ===== */
 .tabbar .tab-item{position:relative}
@@ -1352,7 +1332,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet .rec-field .rec-date-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:6px;padding:0 16px;border:0;border-radius:22px;background:var(--sheet-cell);color:var(--label);font:400 17px var(--font-content);cursor:pointer}.preview-sheet .rec-field .rec-date-btn .sf{font-size:13px;color:var(--label2)}.preview-sheet .rec-field.rec-date > span{display:block} /* the label sits above the control, as in the other fields */.preview-sheet .rec-field .rec-date-btn[aria-invalid=true]{box-shadow:inset 0 0 0 2px var(--neg)}
 .preview-sheet .rec-tile small{font:400 13px/1.3 var(--font-content);color:var(--label2)}
 .preview-sheet .rec-ctx{font:400 15px/1.35 var(--font-content);color:var(--label2);margin:0 0 14px;overflow-wrap:anywhere}
-.preview-sheet button.rec-link{display:inline-flex;align-items:center;min-height:44px;margin:0 0 4px -4px;padding:0 4px;background:none;color:var(--tint);font:400 17px var(--font-content)}
+.preview-sheet button.rec-link{display:inline-flex;align-items:center;min-height:44px;margin:0 0 4px -4px;padding:0 4px;background:none;color:var(--tint);font:400 17px var(--font-content);text-decoration:underline;text-underline-offset:3px} /* D9: an inline link keeps an underline, not the tint alone */
 .preview-sheet .rec-seg{display:flex;width:100%;margin:2px 0 14px}.preview-sheet .rec-seg button{flex:1;font-size:15px}
 .preview-sheet .rec-amt{display:flex;align-items:center;gap:8px;background:var(--sheet-cell);border-radius:20px;padding:6px 10px 6px 6px;margin:0 0 6px}
 .preview-sheet .rec-amt .rec-cur{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;min-width:56px;height:52px;margin:0;padding:0 12px;border-radius:16px;background:var(--fill2);color:var(--label);font:600 22px var(--font-content)}
@@ -1541,7 +1521,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .rec-anchor{position:absolute;right:0;top:0;width:44px;height:100%;padding:0;border:0;background:none;opacity:0;pointer-events:none}
 .rec-swipe-acts{position:absolute;top:0;right:0;bottom:0;width:168px;display:flex}
 .rec-swipe-acts button{flex:1;min-width:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;padding:0 4px;background:var(--fill2);color:var(--label);font:600 13px var(--font-content);cursor:pointer}
-.rec-swipe-acts button.danger{background:var(--neg);color:#fff}
+.rec-swipe-acts button.danger{background:var(--neg);color:var(--bg)} /* the surface color holds 4.5:1 on the negative fill in both appearances */
 .rec-swipe-acts .sf{font-size:20px}
 /* a planned row: the trailing swipe holds Postpone and Skip (the Transactions swipe buttons); the hidden anchor opens the row menu */
 .row.occ-r{overflow:hidden}
@@ -1720,7 +1700,6 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet .rec-cats .rec-chips{gap:6px 8px;margin-bottom:8px}
 .preview-sheet .rec-seg button{color:var(--label)}
 .preview-sheet .rec-seg button[aria-pressed=true]{color:var(--label)} /* the thumb carries the selection; the text stays in the label color as in every segmented control */
-.dark .preview-sheet .rec-seg button[aria-pressed=true]{color:#FFF}
 .preview-sheet .rec-typerow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 14px}
 .preview-sheet .rec-typerow .rec-seg{flex:1 1 220px;width:auto;margin:0}
 .preview-sheet .rec-more{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:44px;padding:0 12px;border-radius:22px;background:var(--fill2);color:var(--tint);font:500 15px var(--font-content)}
@@ -1739,7 +1718,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet .rec-fixrow .rec-fixgo{flex:none;min-width:64px;background:var(--tint);color:var(--on-tint)}
 .preview-sheet .rec-fixacts button{min-width:44px}
 .preview-sheet .rec-sp-left .sf{margin-inline-end:6px;color:var(--tint)}
-.preview-sheet button.rec-link[data-action="rec-text-example"]{padding:0 16px;border-radius:22px;background:var(--fill2)}
+.preview-sheet button.rec-link[data-action="rec-text-example"]{padding:0 16px;border-radius:22px;background:var(--fill2);text-decoration:none} /* a button shape is the cue */
 .preview-sheet .rec-lines{padding:0 16px;border-radius:20px;background:var(--sheet-cell)}
 .preview-sheet .rec-lines .rec-line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0;border-top:.5px solid var(--sep)}
 .preview-sheet .rec-lines .rec-line:first-child{border-top:0}
@@ -1797,7 +1776,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .sc-chart .rd-dot{fill:var(--lead-ink);stroke:var(--lead);stroke-width:1.5}.sc-chart .rd-dot.on{stroke-width:2.5}.sc-chart .rd.has-sel .rd-dot:not(.on){opacity:.35}
 .sc-chart .rd-lbl{position:absolute;transform:translate(-50%,-50%);min-width:32px;min-height:32px;display:flex;align-items:center;justify-content:center;padding:0 2px;border:0;border-radius:16px;background:none;color:var(--lead-ink2);font:400 11px var(--font-content);cursor:pointer}
 .sc-chart .rd-lbl[aria-pressed="true"]{background:var(--lead-fill);color:var(--lead-ink);font-weight:600}
-.sc-chart .rd-lbl:focus-visible{outline:2px solid var(--tint-lead);outline-offset:1px}
+.sc-chart .rd-lbl:focus-visible{outline:2px solid var(--tint);outline-offset:1px}
 .sc-chart .rd-mk{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--lead-fill);color:var(--lead-ink2)}
 .sc-chart .rd-mk svg{width:14px;height:14px}
 .sc-chart .rd-lbl[aria-pressed="true"] .rd-mk{background:var(--lead-ink);color:var(--lead)}
@@ -1909,8 +1888,6 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .ai-page .rec-note b{font-weight:600}
 .ai-page .rec-note .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .ai-page .rec-note .acts button{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--bg);color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
-.app:not(.dark):not(.ink) .ai-page .rec-note .acts button{color:color-mix(in srgb,var(--tint) 86%,#000)}
-.dark .ai-page .rec-note .acts button{color:var(--tint-text,var(--tint))}
 .app.xl .ai-page .rec-note{font-size:18px}
 .ai-page .ait-ready .help,.ai-page .ait-prior{margin:8px 4px 0;font:400 13px/1.35 var(--font-content);color:var(--label2)}
 .app.xl .ai-page .ait-ready .help,.app.xl .ai-page .ait-prior{font-size:16px}
@@ -1927,8 +1904,6 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .aians .aie-warn{display:flex;align-items:flex-start;gap:6px;margin:10px 0 0;font:400 13px/1.35 var(--font-content);color:var(--label)}
 .aians .aie-warn .sf{flex:none;margin-top:1px;font-size:14px;color:var(--warn)}
 .aians .aie-cov{display:flex;align-items:center;gap:6px;min-height:44px;margin-top:6px;padding:0 4px;border:0;background:none;color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
-.app:not(.dark):not(.ink) .aians .aie-cov{color:color-mix(in srgb,var(--tint) 86%,#000)}
-.dark .aians .aie-cov{color:var(--tint-text,var(--tint))}
 .aians .aie-covbody{margin:4px 0 0;padding:12px 0 0;border-top:1px solid var(--sep)}
 .aians .aie-covbody h3{margin:12px 0 4px;font:600 13px/1.35 var(--font-content);color:var(--label2)}
 .aians .aie-covbody h3:first-child{margin-top:0}
@@ -4144,7 +4119,7 @@ function netWorthChart(o = {}) {
   const P = (x) => `${X(x.date).toFixed(1)} ${Y(x.value).toFixed(1)}`;
   const earlier = monthEnds.length > 1 ? `<path data-series="net-worth" d="M${monthEnds.map(P).join(' L')}" fill="none" stroke="var(--lead-ink2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : '';
   const cur = pts[n - 1], prev = monthEnds[monthEnds.length - 1];
-  const current = cur.current && cur.value !== null && prev ? `<path data-series="net-worth" d="M${P(prev)} L${P(cur)}" fill="none" stroke="var(--tint-lead)" stroke-width="2.5" stroke-linecap="round"/>` : '';
+  const current = cur.current && cur.value !== null && prev ? `<path data-series="net-worth" d="M${P(prev)} L${P(cur)}" fill="none" stroke="var(--tint)" stroke-width="2.5" stroke-linecap="round"/>` : '';
   /* context layer: a dotted assets line above the net worth line; the band between them is the liabilities */
   const withAssets = valid.filter((x) => (x.parts?.assets ?? null) !== null);
   const A = (x) => `${X(x.date).toFixed(1)} ${Y(x.parts.assets).toFixed(1)}`;
@@ -4171,7 +4146,7 @@ function netWorthChart(o = {}) {
     const cx = X(x.date).toFixed(1), cy = Y(x.value).toFixed(1);
     const label = `${fixtureDate(x.label + ' 2026')} · ${fmt(x.value)} · ${snapshotStatus(x)}`;
     const mark = x.current
-      ? `<circle data-snapshot-date="${x.date}" data-snapshot-kind="current" cx="${cx}" cy="${cy}" r="5" fill="var(--tint-lead)" stroke="var(--lead)" stroke-width="2"/>`
+      ? `<circle data-snapshot-date="${x.date}" data-snapshot-kind="current" cx="${cx}" cy="${cy}" r="5" fill="var(--tint)" stroke="var(--lead)" stroke-width="2"/>`
       : `<circle data-snapshot-date="${x.date}" data-snapshot-kind="month-end" cx="${cx}" cy="${cy}" r="3" fill="var(--lead-ink2)" stroke="var(--lead)" stroke-width="1.5"/>`;
     return `<g class="pt" role="button" tabindex="0" data-action="capital-pick:${x.date}" aria-label="${esc(label)}" aria-pressed="${x.date === UI.capitalPick}"><circle class="hit" cx="${cx}" cy="${cy}" r="${hitRadius.toFixed(3)}" fill="transparent"/>${mark}</g>`;
   }).join('');
@@ -4355,7 +4330,11 @@ const SCREENS = {
   capital: ['Capital', 'building.classical.columns', 'building.classical.columns.fill', screenCapital],
   analytics: ['Analytics', 'chart.bar.xaxis', 'chart.bar.xaxis', screenAnalytics],
 };
-const PALS = [['harbor', 'Harbor', '#1F6F7F'], ['lagoon', 'Lagoon', '#4358D8'], ['verdant', 'Verdant', '#356B53'], ['twilight', 'Twilight', '#6554C0'], ['copper', 'Copper', '#A45C43']];
+/* color-tokens:begin js */
+const COLOR_TOKENS = {"modes":["light","dark","icl","icd"],"defaultPalette":"slate","palettes":{"slate":{"name":"Slate","tint":{"light":"#3D5E7A","dark":"#92B6D5","icl":"#254560","icd":"#C2E2FF"},"onTint":{"light":"#FFFFFF","dark":"#0A1723","icl":"#FFFFFF","icd":"#030E19"},"ink":{"light":"#1B2025","dark":"#E8F0F6","icl":"#0D1217","icd":"#F3F9FF"},"neutral":{"light":"#7A8187","dark":"#80878D","icl":"#636A70","icd":"#989FA6"},"cover":{"deep":"#173044","mid":"#537693","pale":"#C8DAEA"}},"sage":{"name":"Sage","tint":{"light":"#3C635E","dark":"#92BBB5","icl":"#244A45","icd":"#BEE8E2"},"onTint":{"light":"#FFFFFF","dark":"#041A18","icl":"#FFFFFF","icd":"#00110F"},"ink":{"light":"#192120","dark":"#E7F1EF","icl":"#0C1312","icd":"#F1FBF9"},"neutral":{"light":"#798281","dark":"#7F8887","icl":"#626B6A","icd":"#97A19F"},"cover":{"deep":"#163430","mid":"#537A75","pale":"#C8DDD9"}},"stone":{"name":"Stone","tint":{"light":"#675849","dark":"#BFAE9E","icl":"#4E3F32","icd":"#EDDACA"},"onTint":{"light":"#FFFFFF","dark":"#1F1307","icl":"#FFFFFF","icd":"#160A02"},"ink":{"light":"#221F1C","dark":"#F2EDE9","icl":"#14110E","icd":"#FCF7F3"},"neutral":{"light":"#837F7C","dark":"#898581","icl":"#6C6864","icd":"#A29D9A"},"cover":{"deep":"#362B21","mid":"#7E6E60","pale":"#DFD6CD"}},"graphite":{"name":"Graphite","tint":{"light":"#5B5B5B","dark":"#B1B1B1","icl":"#424242","icd":"#DEDEDE"},"onTint":{"light":"#FFFFFF","dark":"#161616","icl":"#FFFFFF","icd":"#0D0D0D"},"ink":{"light":"#1F1F1F","dark":"#EEEEEE","icl":"#121212","icd":"#F8F8F8"},"neutral":{"light":"#808080","dark":"#868686","icl":"#696969","icd":"#9E9E9E"},"cover":{"deep":"#2E2E2E","mid":"#717171","pale":"#D7D7D7"}}},"status":{"pos":{"light":"#057836","dark":"#64CF80","icl":"#035D28","icd":"#7CE695"},"warn":{"light":"#8E5300","dark":"#F59E3B","icl":"#6F4000","icd":"#FFBB77"},"neg":{"light":"#B71824","dark":"#FE9088","icl":"#940015","icd":"#FEB5AE"}},"categories":{"housing":{"light":"#86323E","dark":"#D57981","icl":"#73202E","icd":"#F19299"},"eating":{"light":"#8E7002","dark":"#F0C543","icl":"#735A00","icd":"#FED252"},"fees":{"light":"#5E7F57","dark":"#B3D6AB","icl":"#486741","icd":"#C0E3B8"},"groceries":{"light":"#07858A","dark":"#72DEE4","icl":"#076B6F","icd":"#80ECF1"},"transport":{"light":"#076E8B","dark":"#68BEDF","icl":"#015871","icd":"#7CD1F3"},"travel":{"light":"#0E519A","dark":"#5B9AEA","icl":"#004182","icd":"#7AB4FE"},"subs":{"light":"#60437E","dark":"#A788CA","icl":"#4F326C","icd":"#C0A1E4"},"health":{"light":"#733B68","dark":"#BF80B1","icl":"#612B57","icd":"#D999CA"},"uncat":{"light":"#6C6C70","dark":"#A1A1A6","icl":"#48484A","icd":"#BCBCC0"}},"onIdentity":{"light":"#FFFFFF","dark":"#1C1C1E","icl":"#FFFFFF","icd":"#000000"}};
+/* color-tokens:end js */
+/* palettes from the token source: [id, name, light tint as the swatch] */
+const PALS = Object.entries(COLOR_TOKENS.palettes).map(([id, p]) => [id, p.name, p.tint.light]);
 const L10N = { en: { overview: 'Overview', transactions: 'Transactions', planning: 'Planning', capital: 'Capital', analytics: 'Analytics', space: 'Personal', add: 'Add' },
   ru: { overview: 'Обзор', transactions: 'Операции', planning: 'Планирование', capital: 'Капитал', analytics: 'Аналитика', space: 'Личное', add: 'Добавить' } };
 const T = (k) => k === 'space' ? stName(stSpace()) : L10N[S.lang][k]; /* the space name follows the selected space (settings lane) */
@@ -5049,7 +5028,7 @@ function percentText(n) { return `${n}${S.lang === 'ru' ? '\u202f%' : '%'}`; } /
 function localizedPercent(value) { return S.lang === 'ru' ? value.toLocaleString('ru-RU', {minimumFractionDigits:2,maximumFractionDigits:2}) : value.toFixed(2); }
 function filterLabel(field, value) { return value && (field === 'Category' || field === 'Type') ? tr(value) : value || tr(field); }
 const PROFILES = { large: {width:440,height:956,label:'iPhone 18 Pro Max · 440 × 956 CSS profile'}, compact: {width:375,height:812,label:'Compact iPhone content · 375 × 812 CSS profile'} };
-const S = { profile: 'large', screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday', motion: 'full', glass: 'regular', glassfx: 'off', spaces: 'one', runway: 'off' };
+const S = { profile: 'large', screen: 'overview', dark: false, pal: COLOR_TOKENS.defaultPalette, size: 'L', lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday', motion: 'full', glass: 'regular', glassfx: 'off', spaces: 'one', runway: 'off' };
 const GLASS_STATES = ['regular', 'clear', 'tinted', 'reduced', 'contrast']; /* the shared review key glass: the iOS 27 glass setting or one accessibility setting; a missing or unknown value is regular */
 const GLASS_LABELS = { regular: 'Regular (default)', clear: 'Clear', tinted: 'Tinted', reduced: 'Reduce Transparency', contrast: 'Increase Contrast (glass only)' };
 function readHash() {
@@ -5057,7 +5036,7 @@ function readHash() {
   if (h.get('frame') === '1') document.body?.classList.add('frame');
   if (Object.hasOwn(SCREENS, h.get('screen'))) S.screen = h.get('screen');
   if (['light', 'dark'].includes(h.get('mode'))) { S.dark = h.get('mode') === 'dark'; ST.theme = h.get('mode'); }
-  if (PALS.some((p) => p[0] === h.get('pal'))) S.pal = h.get('pal');
+  S.pal = Object.hasOwn(COLOR_TOKENS.palettes, h.get('pal') ?? '') ? h.get('pal') : COLOR_TOKENS.defaultPalette; /* an unknown or removed palette selects the default, and writeHash rewrites the address */
   if (['L', 'xxL'].includes(h.get('size'))) S.size = h.get('size');
   if (['paper', 'ink'].includes(h.get('lead'))) S.lead = h.get('lead');
   if (Object.hasOwn(L10N, h.get('lang'))) S.lang = h.get('lang');
@@ -6219,7 +6198,7 @@ function renderPanel() {
     <h2>Ask AI states</h2><div class="opt">${aitStateList().map(([key, label]) => b(aitStateOn(key), label, 'aistate:' + key)).join('') /* LANE:ai-trust */}</div><p class="credits">Review-only shortcuts to Ask AI states. No provider is called; answers use fixture data and nothing is sent. With analysis off, select Fixture answer or Recategorize example here. Enabled routes show the suggestions and composer in the app.</p>
     <h2>Appearance</h2><div class="opt">${b(!S.dark, 'Light', 'mode:light')}${b(S.dark, 'Dark', 'mode:dark')}</div>
     <h2>Lead sheet</h2><div class="opt">${b(S.lead === 'paper', 'Paper (default)', 'lead:paper')}${b(S.lead === 'ink', 'Ink', 'lead:ink', 'prop')}</div>
-    <h2>Palette</h2><div class="opt">${PALS.map((p) => b(S.pal === p[0], `<span class="swatch" style="background:${p[2]}"></span>${p[1]}`, 'pal:' + p[0], p[3] ? 'prop' : '')).join('')}</div>
+    <h2>Palette</h2><div class="opt">${PALS.map((p) => b(S.pal === p[0], `<span class="swatch" style="background:${p[2]}"></span>${p[1]}`, 'pal:' + p[0])).join('')}</div>
     <h2>Content width</h2><div class="opt">${ipdProfileRows(b) /* LANE:ipad */}</div>
     <h2>Text size</h2><div class="opt">${b(S.size === 'L', 'L (default)', 'size:L')}${b(S.size === 'xxL', 'xxL', 'size:xxL')}</div>
     <h2>Motion</h2><div class="opt">${b(S.motion === 'full', 'Full (default)', 'motion:full')}${b(S.motion === 'reduced', 'Reduced', 'motion:reduced')}</div><p class="credits">Reduced replaces every change at once, with one 0.1 s crossfade for the tab lens and the chart. The system Reduce Motion setting applies in both states.</p>
@@ -6259,17 +6238,17 @@ function renderNotes() {
   const visible = UI.dashboard.filter((id) => !UI.hiddenBlocks.includes(id));
   const shownLead = hiddenAmounts ? 'hidden' : visible[0] || 'none';
   const leadNote = hiddenAmounts ? 'Financial values and derived cues are hidden in the app template.' : visible[0] ? `Current Overview lead: ${BLOCK_NAMES[visible[0]]}.` : 'All Overview blocks are hidden; source records remain in their sections.';
-  const acceptedDates = { harbor: '2026-10-08', stickers: '2026-10-08', 'hero-size': '2026-10-07', 'space-avatar': '2026-10-08' };
+  const acceptedDates = { slate: '2026-10-13', stickers: '2026-10-08', 'hero-size': '2026-10-07', 'space-avatar': '2026-10-08' };
   const proposals = [
     ['stickers', 'Sticker chips', S.chips === 'sticker', 'A category tile with a white keyline, shadow, and tilt on the sentence chip and trip cover. Flat remains available.'],
     ['ink', 'Ink lead', S.lead === 'ink' && !S.dark, 'A near-black lead sheet in light appearance only. Paper is the default; dark appearance uses the dark paper surface.'],
-    ['harbor', 'Harbor palette', S.pal === 'harbor', 'Accepted default tint since 2026-10-08; Lagoon remains available.'],
+    ['slate', 'Slate palette', S.pal === COLOR_TOKENS.defaultPalette, 'Accepted default palette since 2026-10-13, with Sage, Stone, and Graphite. The values come from the token source; the five earlier palettes are removed.'],
     ['category-strip', 'Ranked category strip', !!document.querySelector('#category-chart-overview, #category-chart-analytics'), 'A 16 pt share strip with the leading segment named inside it and the share basis stated once. The Overview block shows the four largest categories and one Other group in the strip and the rows; the Categories header opens the complete list.'],
     ['day-bars', 'Day-total bars', !!document.querySelector('.gh-bar'), 'A 3 pt neutral ink bar on a neutral track under each Transactions day header: the day expense over the largest day expense of the month. The bar is hidden from VoiceOver; the total stays the value.'],
     ['cost-list', 'Subscriptions as a cost list', !!document.querySelector('[data-action^="subscription:"] .shr'), 'The 12-month plan with the known price changes in the header, rows by that plan with a 4 pt share bar and the renewal in the secondary line, and a count of the rows shown. The dated charge stays in Upcoming.'],
     ['balance-sheet', 'Balance bar and balance sheet', !!document.querySelector('.bb'), 'An Assets versus Liabilities bar on the Capital lead, and the sections grouped under Assets and Liabilities with a 4 pt share-of-assets track each.'],
     ['over-gap', 'Over-limit envelope gap', !!document.querySelector('.mini i.over'), 'On an over envelope the category fill stops at the limit, a 2 pt gap of track marks the limit, and the negative overflow follows. DESIGN.md names the gap for a bar below its target; the over bar is not named.'],
-    ['cover-card', 'Context cover card', !!document.querySelector('.cvcard'), 'A new catalog form for a context: a card with a 132 pt flat cover in the palette middle color, pale Lucide artwork, the name and dates, a days-to-start hero in Geist Bold on the cover, and a 4 pt plan track. It shows on Overview, and the trip page leads with the cover; on Planning the trip shows once, as its plan in Plans. The catalog defines a 44 pt cover tile, and Harbor has no accepted middle and pale colors.'],
+    ['cover-card', 'Context cover card', !!document.querySelector('.cvcard'), 'A new catalog form for a context: a card with a 132 pt flat cover in the palette deep cover color, pale Lucide artwork, white text, the name and dates, a days-to-start hero in Geist Bold on the cover, and a 4 pt plan track. It shows on Overview, and the trip page leads with the cover; on Planning the trip shows once, as its plan in Plans. The catalog defines a 44 pt cover tile.'],
     ['fact-card', 'Count-hero fact card', !!document.querySelector('.fcard'), 'The Insight block on Overview and the lead of the Analytics Insights list are a solid 26 pt card with a count hero (80 h in Geist Bold 34 pt, the unit at 0.6), a 10 pt capsule bar, the share line, and one action. DESIGN.md section 4 gives a block no hero figure and lists the Insights block as fact, visual explanation, and detail action. The three other insight rows carry an exact fact and a label-color dot until opened.'],
     ['story-proof', 'Story proof visuals', !!document.querySelector('.sproof'), 'Each story paragraph carries one neutral proof visual from the product chart language: two capsule tracks, the category share strip, week columns on tracks, and a coverage bar. DESIGN.md section 7 lists a cover, paragraphs, and then rows. Every visual has a text label and its exact values stay in the source rows.'],
     ['flow-shortfall', 'Flow shortfall source and hidden tracks', !!document.querySelector('.flow-chart'), 'When the expense is above the income, the shortfall is a neutral source node under the Income node, the Difference node is absent, and the bands leave the pooled left column, so no band names which source paid which category. In hidden mode Flow keeps neutral equal tracks with one Difference track on the right whatever its sign, and drops the bands, the amounts, the category names, and the colors. DESIGN.md section 5 names a shortfall node and one neutral node in hidden mode but gives neither a place nor a track layout.'],
@@ -6290,7 +6269,7 @@ function renderNotes() {
     <p><b>Flow diagram.</b> Flow draws a 14 pt Income capsule in the positive color on the left and, on the right, 14 pt capsules for the four largest categories in their category colors, Other in the neutral gray, and Difference in the ink, with heights proportional to the amounts (8 pt at least) and 4 pt gaps. Flat bands in the neutral track color join the pooled Income node to every right node: no gradient, no fade, and no band from an income source to a category. Each label is a 44 pt button in the system font with the name and the amount; a thin leader joins a label to its node. The header states the Income and Expense totals. The group reads as one summary sentence and the nodes follow in order (each category, Other, Difference). Show as list opens the exact list. Hidden mode keeps neutral tracks and hides the bands and the amounts.</p>
     <p><b>Calendar tiles.</b> One square tile draws a day in the Planning week strip, in the month grid sheet, and in the Overview runway: a neutral tile, the item color mixed in at 26 %, one round disc with the category glyph, +N for a busy day, the day number small in the corner, and today as a tint pill. A selected day has a 2 pt keyline. A day before today with no item is a dimmed inactive tile. The strip shows the selected week (the week-start setting still applies) and the month grid marks the same row, so Expand opens the grid from the strip. The tint is a second cue next to the disc and the label, and each tile has a spoken date and count.</p>
     <p><b>Envelope bars.</b> An envelope bar is 8 pt tall in the category color on the neutral track. An over envelope keeps the category fill up to the limit, shows a 2 pt gap at the limit, then the negative overflow, and no pace tick. Rows rank over, ahead, then on pace.</p>
-    <p><b>Context cover card.</b> The Tbilisi trip is a solid card with an 18 pt cover in the palette middle color (the deep tint for Harbor, which has no middle color), the Lucide luggage drawn large in the pale color (white for Harbor) and cropped at the bottom corner, the name, the dates, and the days to start in Geist Bold. Under the cover, one line states the recorded spend of the planned total over a 4 pt neutral track with an ink fill. The text color of the cover is chosen per palette to hold 4.5:1. The trip page leads with the same cover. Hidden mode keeps the cover and the track and drops the amounts and the fill. The cover zooms into the trip page over the medium motion duration (0.35 s), and Reduce Motion replaces the view at once.</p>
+    <p><b>Context cover card.</b> The Tbilisi trip is a solid card with an 18 pt cover in the palette deep cover color, the Lucide luggage drawn large in the pale cover color and cropped at the bottom corner, the name, the dates, and the days to start in Geist Bold. Under the cover, one line states the recorded spend of the planned total over a 4 pt neutral track with an ink fill. The cover text is white on the deep color, at 7:1 or more in every palette. The trip page leads with the same cover. Hidden mode keeps the cover and the track and drops the amounts and the fill. The cover zooms into the trip page over the medium motion duration (0.35 s), and Reduce Motion replaces the view at once.</p>
     <p><b>Entity marks.</b> One 40 pt mark column leads every list. A recorded category row shows the tile: the category color mixed into the surface (14 % in light, 22 % in dark) behind the category-colored Lucide glyph, with a 13 pt corner. A planned occurrence keeps the solid 1.5 pt ring with no fill at the same size. Income uses the positive color; Transfer and Uncategorized use a neutral tile. The record detail leads with the same tile at 56 pt, the payee at 22 pt in the system font, and the category name under it; the hero follows. A subscription shows its item glyph in the Subscriptions category color, so Upcoming (ring) and Subscriptions (tile) share one hue, and no brand color is invented. The glyph on the tile was checked by calculation, not in a browser; native icon output is unrun.</p>
     <p><b>Fact cards.</b> A fact card shows one number, one explaining visual, one sentence, and one action. The Laptop plan card leads with the work hours, draws the hours against the 160 paid hours as a 10 pt neutral capsule bar, states "About 0.5 of a monthly net pay" and "A money comparison, not time lost", and has one capsule that opens the insight page. The page draws the same bar under its caption. No clock imagery and no tint. Hidden mode keeps the track and drops the fill, the figures, and the ends.</p>
     <p><b>Story page.</b> The September story opens a pushed page: a 188 pt neutral cover with the Lucide calendar-range and the month name, four short paragraphs in the summary sentence style, each with one neutral proof visual, then source rows and a route to the Cash flow report. The fixture has no completed month, so the story covers September through the demo date and says it is incomplete. Hidden mode keeps the cover and one sentence.</p>
@@ -7669,7 +7648,7 @@ const stWithSync = (html) => stSyncNow() !== 'offline' && stSyncNow() !== 'confl
 /* ===== Scope pages ===== */
 function stAppearance() {
   return stGroup(esc(tr('Theme')), ['system', 'light', 'dark'].map((t) => stCell(t === 'system' ? 'System' : t === 'dark' ? 'Dark' : 'Light', { check: ST.theme === t, action: 'st-theme:' + t })), { role: 'radiogroup', foot: esc(tr('System follows the iPhone appearance.')) })
-    + stGroup(esc(tr('Palette')), PALS.map((p) => stCell(p[1], { lead: `<span class="st-sw" style="background:${p[2]}" aria-hidden="true"></span>`, sub: p[0] === 'harbor' ? esc(tr('Default')) : '', check: S.pal === p[0], action: 'st-pal:' + p[0] })), { role: 'radiogroup', foot: esc(tr('The palette sets the color of controls and of the current period in a trend. Content stays neutral.')) })
+    + stGroup(esc(tr('Palette')), PALS.map((p) => stCell(p[1], { lead: `<span class="st-sw" style="background:${p[2]}" aria-hidden="true"></span>`, sub: p[0] === COLOR_TOKENS.defaultPalette ? esc(tr('Default')) : '', check: S.pal === p[0], action: 'st-pal:' + p[0] })), { role: 'radiogroup', foot: esc(tr('The palette sets the color of controls and of the current period in a trend. Content stays neutral.')) })
     + stGroup(esc(tr('Feedback')), [stCell('Haptics', { toggle: ST.haptics, action: 'st-toggle:haptics' })], { foot: esc(tr('Native control feedback follows the iPhone setting.')) })
     + stGroup(esc(tr('App icon')), [stCell('Default', { sub: esc(tr('One icon in the first release, for the default, dark, clear, and tinted Home Screen looks.')) })], { foot: esc(tr('Text size, bold text, contrast, and motion follow the iPhone settings.')) });
 }

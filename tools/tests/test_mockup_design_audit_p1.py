@@ -10,7 +10,8 @@ import unittest
 from test_root_mockup_p1 import browser
 from test_root_mockup_signature import CHROME, chrome_cases
 
-MOCKUPS = pathlib.Path(__file__).resolve().parents[2] / 'docs/design/mockups'
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+MOCKUPS = ROOT / 'docs/design/mockups'
 
 
 def chrome_page(name, fragment, measure, wait=400):
@@ -109,21 +110,20 @@ console.log(JSON.stringify({opened, sheet: run('UI.sheet'), creating: run('ST.cr
         self.assertFalse(data['creating'])
         self.assertEqual(data['spaces'], ['personal'])
 
-class HarborCoverTests(unittest.TestCase):
-    """DESIGN.md §9 (2026-10-08): Harbor adds no middle or pale colors; covers use the deep tint and neutral faces."""
+class CoverColorTests(unittest.TestCase):
+    """DESIGN.md section 9 (2026-10-13): a cover is the deep cover color with white text and pale artwork, the same in both appearances. Values come from the token source."""
 
     MEASURE = """const c = document.querySelector('.cvcover'); if (!c) return null;
 return {bg: getComputedStyle(c).backgroundColor, art: getComputedStyle(c.querySelector('.cvart')).color, ink: getComputedStyle(c.querySelector('.cvname')).color};"""
 
-    def test_harbor_cover_uses_the_deep_tint_with_white_text_and_artwork_in_both_appearances(self):
-        cases = [(f'screen=overview&pal={pal}&mode={mode}', '', self.MEASURE)
-                 for pal in ('harbor', 'lagoon') for mode in ('light', 'dark')]
-        harbor_light, harbor_dark, lagoon_light, lagoon_dark = chrome_cases(cases)
-        for cover in (harbor_light, harbor_dark):
-            self.assertEqual(cover, {'bg': 'rgb(31, 111, 127)', 'art': 'rgb(255, 255, 255)', 'ink': 'rgb(255, 255, 255)'})
-        for cover in (lagoon_light, lagoon_dark):  # the four original palettes keep their accepted middle and pale colors
-            self.assertEqual(cover, {'bg': 'rgb(8, 127, 140)', 'art': 'rgb(120, 222, 199)', 'ink': 'rgb(255, 255, 255)'})
-
+    def test_cover_uses_the_deep_color_with_white_text_and_pale_artwork_in_both_appearances(self):
+        tokens = json.loads((ROOT / 'docs/design/color-tokens.json').read_text())
+        rgb = lambda h: 'rgb(%d, %d, %d)' % tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+        palettes = ('slate', 'graphite')
+        cases = [(f'screen=overview&pal={pal}&mode={mode}', '', self.MEASURE) for pal in palettes for mode in ('light', 'dark')]
+        for (fragment, _, _), cover in zip(cases, chrome_cases(cases)):
+            pal = tokens['palettes'][fragment.split('pal=')[1].split('&')[0]]['cover']
+            self.assertEqual(cover, {'bg': rgb(pal['deep']), 'art': rgb(pal['pale']), 'ink': 'rgb(255, 255, 255)'}, fragment)
 
 
 AI_PREVIEW = """
@@ -256,7 +256,7 @@ console.log(JSON.stringify({afterReview}));
 
 
 class StickerGlyphInkTests(unittest.TestCase):
-    """The sentence chip sticker uses the mark ink of the other stickers: white in light, #1C1C1E in dark and on the Ink lead."""
+    """The sentence chip sticker uses the mark ink of the other stickers: --on-identity of the token source, with the dark value on the Ink lead."""
 
     MEASURE = """const g = document.querySelector('.lead .chip.sticker:not(.plain) .stk .lc'); if (!g) return null;
 return {glyph: getComputedStyle(g).color, tile: getComputedStyle(g.parentNode).backgroundColor};"""
@@ -264,10 +264,12 @@ return {glyph: getComputedStyle(g).color, tile: getComputedStyle(g.parentNode).b
     def test_overview_sentence_sticker_glyph_follows_the_mark_ink(self):
         light, dark, ink = chrome_cases([(f'screen=overview&chips=sticker&mode={mode}&lead={lead}', '', self.MEASURE)
                                          for mode, lead in (('light', 'paper'), ('dark', 'paper'), ('light', 'ink'))])
-        self.assertEqual(light['glyph'], 'rgb(255, 255, 255)')
-        self.assertEqual(dark['glyph'], 'rgb(28, 28, 30)')
-        self.assertEqual(ink['glyph'], 'rgb(28, 28, 30)')
-        self.assertEqual(dark['tile'], 'rgb(183, 138, 102)')  # dark Housing identity color under the glyph
+        tokens = json.loads((ROOT / 'docs/design/color-tokens.json').read_text())
+        rgb = lambda h: 'rgb(%d, %d, %d)' % tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+        self.assertEqual(light['glyph'], rgb(tokens['onIdentity']['light']))
+        self.assertEqual(dark['glyph'], rgb(tokens['onIdentity']['dark']))
+        self.assertEqual(ink['glyph'], rgb(tokens['onIdentity']['dark']))
+        self.assertEqual(dark['tile'], rgb(tokens['categories']['housing']['dark']))  # dark Housing identity color under the glyph
 
 
 
@@ -286,7 +288,7 @@ return [...document.querySelectorAll('section.board')].map((b) => {
     def test_every_board_with_an_unaccepted_sentence_chip_is_tagged_not_accepted(self):
         for lang in ('en', 'ru'):
             with self.subTest(lang=lang):
-                boards = chrome_page('card-use-cases.html', f'mode=light&pal=harbor&lang={lang}', self.MEASURE)
+                boards = chrome_page('card-use-cases.html', f'mode=light&pal=slate&lang={lang}', self.MEASURE)
                 offending = [b for b in boards if b['offending']]
                 ids = {b['id'] for b in offending}
                 # independent examples from the audit: merchant, rate, date, and person chips, and two chips in one sentence
@@ -301,7 +303,7 @@ return [...document.querySelectorAll('section.board')].map((b) => {
                         self.assertNotIn('Not accepted', b['tags'], b)
 
     def test_review_tag_legend_explains_not_accepted(self):
-        text = chrome_page('card-use-cases.html', 'mode=light&pal=harbor&lang=en', "return document.getElementById('panel').textContent;")
+        text = chrome_page('card-use-cases.html', 'mode=light&pal=slate&lang=en', "return document.getElementById('panel').textContent;")
         self.assertIn('Not accepted', text)
         self.assertIn('2026-10-08', text)
 
@@ -316,7 +318,7 @@ class TintedWidgetIncomeMarkerTests(unittest.TestCase):
     def test_empty_income_markers_stay_transparent_in_every_look(self):
         for look in ('color', 'tinted', 'clear'):
             with self.subTest(look=look):
-                charts = chrome_page('widgets.html', f'mode=light&pal=harbor&look={look}', self.MEASURE)
+                charts = chrome_page('widgets.html', f'mode=light&pal=slate&look={look}', self.MEASURE)
                 markers = [m for chart in charts for m in chart]
                 self.assertTrue(any(m.startswith('income:') for m in markers), markers)
                 self.assertTrue(any(m.startswith('none:') for m in markers), markers)
@@ -336,7 +338,7 @@ class ControlCenterGlyphTests(unittest.TestCase):
     def test_control_glyphs_are_white_on_the_dark_platter_in_both_appearances(self):
         for mode in ('light', 'dark'):
             with self.subTest(mode=mode):
-                colors = chrome_page('widgets.html', f'mode={mode}&pal=harbor', self.MEASURE)
+                colors = chrome_page('widgets.html', f'mode={mode}&pal=slate', self.MEASURE)
                 self.assertTrue(colors, 'the control surface renders')
                 self.assertEqual(set(colors), {'rgb(255, 255, 255)'})
 

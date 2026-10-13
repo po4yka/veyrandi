@@ -110,7 +110,7 @@ console.log(JSON.stringify({labels, marks, paths, layers, deltas, title:page.doc
         # a data-fit domain: the lowest point sits in the lower part of the plot, the highest near the top
         self.assertGreater(data['marks'][0]['y'], 90)
         self.assertLess(data['marks'][6]['y'], 60)
-        self.assertEqual(data['paths'], ['var(--lead-ink2)', 'var(--tint-lead)'])
+        self.assertEqual(data['paths'], ['var(--lead-ink2)', 'var(--tint)'])
 
     def test_selecting_a_mark_opens_its_snapshot_and_keeps_a_rule(self):
         data = browser("""

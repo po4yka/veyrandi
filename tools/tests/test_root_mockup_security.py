@@ -49,7 +49,7 @@ class RootMockupSecurityTests(unittest.TestCase):
     def test_supported_hash_values_round_trip_and_invalid_mode_keeps_current_view(self):
         self.run_script("""
             const runtime = loadMockup(mockup);
-            const expected = {screen: 'capital', mode: 'dark', pal: 'copper',
+            const expected = {screen: 'capital', mode: 'dark', pal: 'stone',
               size: 'xxL', lead: 'ink', lang: 'ru', chips: 'flat', detail: 'ro'};
             runtime.location.hash = '#' + new URLSearchParams(expected);
             runtime.run('readHash(); render();');
