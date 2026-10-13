@@ -3,13 +3,15 @@ import json
 import pathlib
 import re
 import subprocess
+import sys
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 INDEX = ROOT / "docs/design/index.html"
-DESIGN_MD = ROOT / "DESIGN.md"
-PALETTE_IDS = ["lagoon", "harbor", "verdant", "twilight", "copper"]
+TOKENS = json.loads((ROOT / "docs/design/color-tokens.json").read_text())
+PALETTE_IDS = list(TOKENS["palettes"])
 CATEGORY_IDS = ["housing", "groceries", "eating", "transport", "travel", "subs", "health", "fees", "uncat"]
+MODES = ["light", "dark", "icl", "icd"]
 
 
 def run_node(script, *args):
@@ -32,218 +34,146 @@ def stylesheet():
     return source[source.index("<style>"):source.index("</style>")]
 
 
-def declarations(block):
-    return dict(re.findall(r"(--[\w-]+):([^;}]+)", block))
+class TokenSourceTests(unittest.TestCase):
+    def test_generated_regions_match_the_token_source(self):
+        result = subprocess.run([sys.executable, str(ROOT / "tools/color_tokens.py"), "--check", "--target", str(INDEX)],
+                                capture_output=True, text=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('/* color-tokens:begin css scope=".spec,.stage,.pv" ic-class */', INDEX.read_text())
 
-
-def css_block(selector):
-    match = re.search(re.escape(selector) + r"\{([^}]*)\}", stylesheet())
-    assert match, selector
-    return declarations(match.group(1))
-
-
-def normal(value):
-    """The hub lists a token as hex, with a percent when the CSS value is translucent."""
-    value = value.strip()
-    rgba = re.fullmatch(r"rgba\((\d+),(\d+),(\d+),([\d.]+)\)", value)
-    if rgba:
-        r, g, b = (int(x) for x in rgba.groups()[:3])
-        return f"#{r:02X}{g:02X}{b:02X} {round(float(rgba.group(4)) * 100)}%"
-    short = re.fullmatch(r"#([0-9A-Fa-f])([0-9A-Fa-f])([0-9A-Fa-f])", value)
-    if short:
-        return "#" + "".join(c * 2 for c in short.groups()).upper()
-    return value.upper()
-
-
-class PaletteBoardTests(unittest.TestCase):
-    def data(self):
+    def test_palettes_and_mirrors_derive_from_the_token_data(self):
         out = assert_node(
             self,
             "const index = loadMockup(process.argv[1]);"
-            "console.log(JSON.stringify({palettes: index.run('PALETTES'), tokens: index.run('TOKEN_HEX'), cats: index.run('CAT_HEX')}));",
-            str(INDEX),
-        )
-        return json.loads(out)
-
-    def test_palette_table_is_replaced_by_the_board(self):
-        source = INDEX.read_text()
-        self.assertNotIn('<table id="palettes">', source)
-        self.assertNotIn('aria-label="Palettes">\n      <table', source)
-        self.assertIn('data-stage="palettes"', source)
-        self.assertIn('data-spec="palettes"', source)
-        self.assertIn('id="palettes-h"', source)
-        self.assertRegex(stylesheet(), r"\.stage\[data-stage=palettes\]\{position:static\}", "the board stage does not stick")
-        self.assertNotRegex(stylesheet(), r"(linear|radial|conic)-gradient")
-
-    def test_palette_values_match_design_md_and_the_stylesheet(self):
-        palettes = {p["id"]: p for p in self.data()["palettes"]}
-        self.assertEqual(list(palettes), PALETTE_IDS)
-        rows = {}
-        for line in DESIGN_MD.read_text().splitlines():
-            cells = [c.strip().strip("`") for c in line.strip("|").split("|")]
-            name = cells[0].split(",")[0].lower()
-            if name in PALETTE_IDS and len(cells) >= 4 and cells[1].startswith("#"):
-                rows[name] = cells
-        self.assertEqual(set(rows), set(PALETTE_IDS))
-        for ident in PALETTE_IDS:
-            with self.subTest(palette=ident):
-                self.assertEqual(palettes[ident]["deep"], rows[ident][1], "deep color of DESIGN.md")
-                if ident != "harbor":
-                    self.assertEqual(palettes[ident]["middle"], rows[ident][2])
-                    self.assertEqual(palettes[ident]["pale"], rows[ident][3])
-                    self.assertFalse(palettes[ident]["proposal"])
-                light = css_block(f".spec[data-pal={ident}],.stage[data-pal={ident}]")
-                self.assertEqual(light["--tint"], palettes[ident]["deep"])
-                dark = css_block(f".spec.dark[data-pal={ident}],.stage.dark[data-pal={ident}]")
-                self.assertEqual(dark["--tint"], palettes[ident]["dark"])
-                self.assertEqual(normal(dark.get("--on-tint", light["--on-tint"])), palettes[ident]["darkInk"], "ink on the dark tint")
-        harbor = palettes["harbor"]
-        self.assertFalse(harbor["proposal"])
-        self.assertEqual(harbor["status"], "Accepted default")
-        self.assertEqual(harbor["date"], "2026-10-08")
-        self.assertEqual((harbor["middle"], harbor["pale"]), (None, None), "DESIGN.md §9: Harbor adds no middle or pale colors")
-        mockup = (ROOT / "docs/design/mockups/root-screens.html").read_text()
-        self.assertIn(".app[data-pal=harbor]{--cv-mid:var(--deep);--cv-pale:#FFF;--cv-ink:#FFF}", mockup)
-
-    def test_each_tile_shows_bands_with_hex_and_the_real_roles(self):
-        script = """
-            const index = loadMockup(process.argv[1]);
-            const palettes = index.run('PALETTES');
-            for (const mode of ['light', 'dark']) {
-              index.run(`S.mode = '${mode}'; S.pal = 'harbor';`);
-              const html = index.run('SPECIMENS.palettes()');
-              assert.ok(!/undefined|NaN|\\[object/.test(html), 'no gap');
-              index.document.innerHTML = '<div id="host"></div>';
-              index.nodes.host.innerHTML = html;
-              const tiles = index.document.querySelectorAll('.ptile');
-              assert.equal(JSON.stringify(tiles.map((t) => t.getAttribute('data-palette'))), JSON.stringify(palettes.map((p) => p.id)));
-              for (const tile of tiles) {
-                const p = palettes.find((x) => x.id === tile.getAttribute('data-palette'));
-                const bands = tile.querySelectorAll('.bandbar i').map((i) => i.getAttribute('style'));
-                assert.equal(JSON.stringify(bands), JSON.stringify([p.deep, p.middle, p.pale].filter(Boolean).map((c) => `background:${c}`)), 'one solid band per defined color');
-                const text = tile.querySelector('.bandtxt').textContent;
-                for (const hex of [p.deep, p.middle, p.pale]) assert.ok(text.includes(hex || '—'), `${p.id} ${hex}`);
-                assert.ok(tile.textContent.includes(p.dark), 'dark tint hex');
-                const tint = mode === 'dark' ? p.dark : p.deep;
-                assert.ok(tile.getAttribute('style').includes(`--tint:${tint}`), `${p.id} ${mode} tint`);
-                assert.ok(tile.getAttribute('style').includes(`--on-tint:${mode === 'dark' ? p.darkInk : '#FFFFFF'}`));
-                assert.equal(tile.querySelectorAll('.btn-prom').length, 1, 'Add capsule');
-                assert.ok(tile.querySelector('.btn-prom').textContent.includes('Add'));
-                assert.ok(tile.querySelector('.seg .on').textContent.includes('Over time'), 'selected segment');
-                assert.equal(tile.querySelectorAll('.lnk').length, 1, 'link');
-                const svg = tile.querySelector('svg.chart');
-                assert.ok(svg.getAttribute('aria-label').includes('trend line'), 'text equivalent for the chart');
-                const paths = svg.querySelectorAll('path').map((x) => x.getAttribute('stroke'));
-                assert.equal(JSON.stringify(paths), JSON.stringify(['var(--label2)', 'var(--tint)']), 'earlier period neutral, current period tint');
-                const dot = svg.querySelector('circle');
-                assert.equal(dot.getAttribute('r'), '4.5', 'a 9 pt dot');
-                assert.equal(dot.getAttribute('fill'), 'var(--tint)');
-                const cover = tile.querySelector('.pcover');
-                assert.ok(cover.getAttribute('style').includes(`background:${p.middle || p.deep}`), 'cover in the solid middle color, or the deep tint for Harbor');
-                assert.ok(cover.getAttribute('style').includes(`color:${p.pale || '#FFFFFF'}`), 'artwork in the pale color, or white for Harbor');
-                assert.ok(cover.innerHTML.includes('<svg'), 'Lucide luggage');
-                assert.ok(tile.querySelectorAll('.prole .k').length === 5, 'every role has its name');
-              }
-              const harbor = tiles.find((t) => t.getAttribute('data-palette') === 'harbor');
-              assert.equal(harbor.querySelectorAll('.bandtxt small').length, 0, 'Harbor has no middle or pale proposal (DESIGN.md §9)');
-              assert.equal(harbor.querySelectorAll('.bandbar i').length, 1, 'Harbor shows its deep band only');
-              assert.ok(harbor.querySelector('.ph').textContent.includes('Accepted default'));
-              assert.ok(harbor.querySelector('.ph').textContent.includes('2026-10-08'));
-              for (const tile of tiles.filter((t) => t !== harbor)) {
-                assert.equal(tile.querySelectorAll('.bandtxt small').length, 0, 'no proposal mark on the DESIGN.md palettes');
-                assert.ok(tile.querySelector('.ph').textContent.includes('Alternative'));
-              }
-            }
-        """
-        assert_node(self, script, str(INDEX))
-
-    def test_the_selected_palette_highlights_its_tile(self):
-        script = """
-            const index = loadMockup(process.argv[1]);
-            index.document.innerHTML = '<div class="stage" data-stage="palettes"><div class="spec" data-spec="palettes"></div><p class="stage-state"></p></div>';
-            for (const pal of ['lagoon', 'harbor', 'verdant', 'twilight', 'copper']) {
-              index.run(`S.pal = '${pal}'; renderSpecimens();`);
-              const current = index.document.querySelectorAll('.ptile').filter((t) => t.getAttribute('aria-current') === 'true');
-              assert.equal(JSON.stringify(current.map((t) => t.getAttribute('data-palette'))), JSON.stringify([pal]));
-              assert.ok(current[0].textContent.includes('Selected'), 'the word, not only the ring');
-              assert.equal(index.document.querySelectorAll('.ptile em').length, 1);
-            }
-            // The stage line under the board keeps naming the review state, not the board note.
-            assert.ok(index.document.querySelector('.stage-state').textContent.includes('Live specimen'));
-        """
-        assert_node(self, script, str(INDEX))
-        self.assertRegex(stylesheet(), r"\.ptile\[aria-current=true\]\{outline:2px solid var\(--label\)")
-
-    def test_tile_surfaces_are_neutral_and_concentric(self):
-        sheet = stylesheet()
-        self.assertRegex(sheet, r"\.ptile\{[^}]*background:var\(--bg\)[^}]*border-radius:var\(--r1\)[^}]*padding:var\(--inset\)")
-        self.assertRegex(sheet, r"\.bandbar\{[^}]*border-radius:var\(--r2\)[^}]*overflow:hidden")
-        self.assertRegex(sheet, r"\.pcover\{[^}]*border-radius:var\(--r3\)")
-        self.assertRegex(sheet, r"\.spec\[data-spec=palettes\]\{background:none")
-        self.assertNotRegex(sheet, r"\.ptile\{[^}]*var\(--tint\)", "the tile is neutral; only the roles carry the tint")
-
-
-class TokenBoardTests(unittest.TestCase):
-    def test_token_values_mirror_the_stylesheet(self):
-        out = assert_node(
-            self,
-            "const index = loadMockup(process.argv[1]);"
-            "console.log(JSON.stringify({tokens: index.run('TOKEN_HEX'), cats: index.run('CAT_HEX')}));",
+            "console.log(JSON.stringify({palettes: index.run('PALETTES'), cats: index.run('CAT_HEX'), pal: index.run('S.pal'),"
+            " review: index.run('REVIEW.pal')}));",
             str(INDEX),
         )
         data = json.loads(out)
-        light = css_block(".spec,.stage")
-        dark = css_block(".spec.dark,.stage.dark")
-        for key, pair in data["tokens"].items():
-            with self.subTest(token=key):
-                self.assertEqual(pair[0], normal(light[f"--{key}"]))
-                self.assertEqual(pair[1], normal(dark[f"--{key}"]))
-        self.assertEqual(list(data["cats"]), CATEGORY_IDS)
+        self.assertEqual([p["id"] for p in data["palettes"]], PALETTE_IDS)
+        self.assertEqual(data["pal"], TOKENS["defaultPalette"])
+        self.assertEqual([r[0] for r in data["review"]], PALETTE_IDS)
+        for p in data["palettes"]:
+            with self.subTest(palette=p["id"]):
+                source = TOKENS["palettes"][p["id"]]
+                self.assertEqual(p["name"], source["name"])
+                self.assertEqual((p["deep"], p["dark"], p["darkInk"]), (source["tint"]["light"], source["tint"]["dark"], source["onTint"]["dark"]))
+                self.assertEqual(p["cover"], source["cover"])
+        default = next(p for p in data["palettes"] if p["id"] == TOKENS["defaultPalette"])
+        self.assertEqual((default["status"], default["date"]), ("Accepted default", "2026-10-13"))
+        self.assertTrue(all(p["status"] == "Alternative" for p in data["palettes"] if p is not default))
+        self.assertEqual(list(data["cats"]), list(TOKENS["categories"]))
         for ident, pair in data["cats"].items():
-            with self.subTest(category=ident):
-                self.assertEqual(pair[0], normal(light[f"--c-{ident}"]))
-                self.assertEqual(pair[1], normal(dark[f"--c-{ident}"]))
-        self.assertEqual(light["--mix"].strip(), "14%")
-        self.assertEqual(dark["--mix"].strip(), "22%")
+            self.assertEqual(pair, [TOKENS["categories"][ident]["light"], TOKENS["categories"][ident]["dark"]])
 
-    def test_board_lists_every_token_with_its_tint_answer(self):
+    def test_no_removed_tokens_or_gradients(self):
+        sheet = stylesheet()
+        source = INDEX.read_text()
+        self.assertNotRegex(sheet, r"(linear|radial|conic)-gradient")
+        for removed in ("--tint-text", "--tint-lead", "--cv-ink", "--deep:", "TOKEN_HEX", "data-pal=harbor"):
+            self.assertNotIn(removed, source, removed)
+
+
+class PaletteBoardTests(unittest.TestCase):
+    def test_each_palette_shows_every_contrast_mode_and_the_tint_roles(self):
         script = """
             const index = loadMockup(process.argv[1]);
-            for (const [mode, pal, hex, step] of [['light', 'verdant', '#356B53', '14'], ['dark', 'twilight', '#8779E9', '22']]) {
-              index.run(`S.mode = '${mode}'; S.pal = '${pal}';`);
-              const html = index.run('SPECIMENS.tokens()');
-              assert.ok(!/undefined|NaN|\\[object/.test(html), 'no gap');
-              index.document.innerHTML = '<div id="host"></div>';
-              index.nodes.host.innerHTML = html;
-              const toks = index.document.querySelectorAll('.tok').filter((t) => !t.classList.contains('cat'));
-              assert.equal(toks.length, 12, 'the twelve semantic tokens');
-              const yes = toks.filter((t) => t.textContent.includes('May carry tint: yes'));
-              assert.equal(yes.length, 1, 'only the tint may carry the tint');
-              assert.ok(yes[0].textContent.includes('Tint') && yes[0].textContent.includes(hex), 'the tint shows the palette hex of the mode');
-              assert.equal(toks.filter((t) => t.textContent.includes('May carry tint: no')).length, 11);
-              for (const t of toks) assert.match(t.querySelector('code').textContent, /^#[0-9A-F]{6}( \\d+%)?$/, 'hex of each token');
-              assert.ok(html.includes('May carry the tint: yes') && html.includes('May carry the tint: no'));
-              const cats = index.document.querySelectorAll('.tok.cat');
-              assert.equal(cats.length, 9, 'all nine category colors');
-              assert.ok(cats.at(-1).textContent.includes('Uncategorized'), 'Uncategorized is included');
-              assert.ok(cats.at(-1).innerHTML.includes('<svg'), 'its glyph');
-              for (const c of cats) {
-                assert.equal(c.querySelectorAll('.g').length, 1, 'glyph on the tile step');
-                assert.equal(c.querySelectorAll('i').length, 1, 'the bare color');
-                assert.ok(c.textContent.includes(`Tile step ${step} %`), 'the step of the mode');
-              }
+            const T = index.run('COLOR_TOKENS');
+            index.run(`S.pal = '${T.defaultPalette}';`);
+            const html = index.run('SPECIMENS.palettes()');
+            assert.ok(!/undefined|NaN|\\[object/.test(html), 'no gap');
+            index.document.innerHTML = '<div id="host"></div>';
+            index.nodes.host.innerHTML = html;
+            const rows = index.document.querySelectorAll('.prow');
+            assert.equal(JSON.stringify(rows.map((r) => r.getAttribute('data-palette'))), JSON.stringify(Object.keys(T.palettes)));
+            for (const row of rows) {
+              const id = row.getAttribute('data-palette'), p = T.palettes[id];
+              const panels = row.querySelectorAll('.pv');
+              assert.equal(JSON.stringify(panels.map((v) => v.getAttribute('class'))), JSON.stringify(['pv', 'pv dark', 'pv ic', 'pv ic dark']), 'four contrast modes');
+              panels.forEach((v, i) => {
+                const mode = ['light', 'dark', 'icl', 'icd'][i];
+                assert.equal(v.getAttribute('data-pal'), id);
+                assert.ok(v.querySelector('.pvh code').textContent === p.tint[mode], `${id} ${mode} tint hex`);
+                assert.ok(v.querySelector('.act').textContent.includes('Add'), 'prominent action');
+                const link = v.querySelector('.lnk2');
+                assert.ok(link && link.innerHTML.includes('<svg'), 'link with its chevron (non-color cue)');
+                assert.ok(v.querySelector('.chk').innerHTML.includes('<svg'), 'selected row with its check');
+                assert.equal(v.querySelector('.seg .on').textContent, 'Over time', 'selected segment of the cash flow control');
+                const trend = v.querySelectorAll('svg.chart2')[0];
+                assert.ok(trend.getAttribute('aria-label').includes('heavier stroke'), 'text equivalent for the trend line');
+                const paths = trend.querySelectorAll('path');
+                assert.equal(JSON.stringify(paths.map((x) => x.getAttribute('stroke'))), JSON.stringify(['var(--neutral)', 'var(--tint)']), 'earlier periods neutral, current period tint');
+                assert.ok(Number(paths[1].getAttribute('stroke-width')) > Number(paths[0].getAttribute('stroke-width')), 'heavier current stroke');
+                assert.equal(trend.querySelector('circle').getAttribute('fill'), 'var(--tint)', 'end dot');
+                const cover = v.querySelector('.cvr');
+                assert.ok(cover.textContent.includes('Lisbon trip'), 'cover text');
+              });
             }
+        """
+        assert_node(self, script, str(INDEX))
+
+    def test_the_selected_palette_is_marked_with_a_word(self):
+        script = """
+            const index = loadMockup(process.argv[1]);
+            index.document.innerHTML = '<div class="stage" data-stage="palettes"><div class="spec" data-spec="palettes"></div><p class="stage-state"></p></div>';
+            for (const pal of Object.keys(index.run('COLOR_TOKENS').palettes)) {
+              index.run(`S.pal = '${pal}'; renderSpecimens();`);
+              const current = index.document.querySelectorAll('.prow').filter((r) => r.getAttribute('aria-current') === 'true');
+              assert.equal(JSON.stringify(current.map((r) => r.getAttribute('data-palette'))), JSON.stringify([pal]));
+              assert.ok(current[0].querySelector('.phead').textContent.includes('Selected'), 'the word, not only the ring');
+            }
+            assert.ok(index.document.querySelector('.stage-state').textContent.includes('Live specimen'));
+        """
+        assert_node(self, script, str(INDEX))
+        self.assertRegex(stylesheet(), r"\.prow\[aria-current=true\]\{outline:2px solid var\(--label\)")
+
+    def test_board_surfaces_are_neutral(self):
+        sheet = stylesheet()
+        self.assertRegex(sheet, r"\.pv\{[^}]*background:var\(--bg\)")
+        self.assertNotRegex(sheet, r"\.(prow|pv)\{[^}]*var\(--tint\)", "panels are neutral; only the roles carry the tint")
+        self.assertRegex(sheet, r"\.pv \.cvr\{[^}]*background:var\(--cv-deep\);color:#FFF", "cover text is white on the deep cover color")
+
+
+class TokenBoardTests(unittest.TestCase):
+    def test_board_shows_text_status_and_categories_in_four_modes(self):
+        script = """
+            const index = loadMockup(process.argv[1]);
+            const T = index.run('COLOR_TOKENS');
+            index.run(`S.pal = 'sage';`);
+            const html = index.run('SPECIMENS.tokens()');
+            assert.ok(!/undefined|NaN|\\[object/.test(html), 'no gap');
+            index.document.innerHTML = '<div id="host"></div>';
+            index.nodes.host.innerHTML = html;
+            const panels = index.document.querySelectorAll('.pvs')[0].querySelectorAll('.pv');
+            assert.equal(panels.length, 4, 'light, dark, and both Increase Contrast modes');
+            panels.forEach((v, i) => {
+              const mode = ['light', 'dark', 'icl', 'icd'][i];
+              assert.equal(v.getAttribute('data-pal'), 'sage');
+              for (const word of ['Income', 'Ahead of even pace', 'Over by']) assert.ok(v.textContent.includes(word), `${word}: status keeps its word`);
+              assert.equal(v.querySelectorAll('.st svg').length, 3, 'each status keeps its symbol');
+              const rows = v.querySelectorAll('.crow');
+              assert.equal(rows.length, 9, 'all nine categories');
+              rows.forEach((r, j) => assert.equal(r.querySelector('code').textContent, T.categories[Object.keys(T.categories).find((k) => r.getAttribute('style').includes(`--c-${k})`))][mode]));
+              assert.ok(rows.at(-1).textContent.includes('Uncategorized'));
+            });
+            assert.equal(index.document.querySelectorAll('.cvd .r').length, 8, 'normal vision and three deficiencies, light and dark');
+            assert.equal(index.document.querySelectorAll('.nb2').length, 4, 'the accepted neighbors');
+            assert.ok(html.includes('May carry the tint: yes') && html.includes('May carry the tint: no'));
             const ids = [...index.run('CATS').map((c) => c[0]), 'uncat'];
             assert.equal(JSON.stringify(ids), JSON.stringify(['housing', 'groceries', 'eating', 'transport', 'travel', 'subs', 'health', 'fees', 'uncat']));
         """
         assert_node(self, script, str(INDEX))
 
-    def test_token_swatches_are_64_pt_with_the_role_and_hex_sizes(self):
-        sheet = stylesheet()
-        self.assertRegex(sheet, r"\.spec \.tok i\{width:64px;height:64px;border-radius:var\(--r3\)")
-        self.assertRegex(sheet, r"\.spec \.tok\{[^}]*font-size:1\.07em")
-        self.assertRegex(sheet, r"\.spec \.tok code\{[^}]*font-size:\.79em")
-        self.assertIn(".spec[data-spec=tokens]{padding:var(--inset)}", sheet)
+    def test_color_vision_simulation_matches_the_reference_matrix(self):
+        # Machado 2009 deuteranopia of the stored Health light value, computed independently of the page.
+        def lin(c): return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+        def enc(c): c = min(1, max(0, c)); return 12.92 * c if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+        hexv = TOKENS["categories"]["health"]["light"]
+        v = [lin(int(hexv[i:i + 2], 16) / 255) for i in (1, 3, 5)]
+        m = [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]]
+        want = "#" + "".join(f"{round(enc(sum(a * b for a, b in zip(row, v))) * 255):02X}" for row in m)
+        out = assert_node(self, f"const index = loadMockup(process.argv[1]); console.log(index.run(\"cvdHex('{hexv}', 'deuteranopia')\"));", str(INDEX))
+        self.assertEqual(out.strip(), want)
 
 
 class SpacingScaleTests(unittest.TestCase):

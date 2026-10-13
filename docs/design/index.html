@@ -59,7 +59,7 @@ main th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(-
 main td.k{white-space:nowrap;color:var(--text)}
 .status{display:inline-block;font:600 11px var(--font-content);padding:2px 8px;border-radius:999px;background:#F2F2F7;color:#444;vertical-align:1px;white-space:nowrap}
 .status.decision{background:#E6F4EA;color:#1E6B34}
-.status.accepted{background:#E4F2EE;color:#1F6F7F}
+.status.accepted{background:#E8EEF4;color:#3D5E7A}
 .status.proposal{background:#FDECEF;color:#A3123F}
 .status.default{background:#EEF;color:var(--link)}
 .status.reference{background:#F2F2F7;color:#666}
@@ -69,38 +69,87 @@ main td.k{white-space:nowrap;color:var(--text)}
 code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:#F2F2F7;padding:1px 5px;border-radius:5px}
 
 /* ===== specimens: the same tokens as mockups/root-screens.html. The stage and the specimen card inside it share them, so both follow the review state. ===== */
-.spec,.stage{
-  --bg:#FFFFFF; --label:#000; --label2:rgba(60,60,67,.60); --label3:rgba(60,60,67,.30); --cap:rgba(60,60,67,.80);
-  --sep:rgba(60,60,67,.29); --fill:rgba(120,120,128,.16); --fill2:rgba(118,118,128,.12);
-  --ink:#1D1D1F; --track:rgba(118,118,128,.16);
-  --pos:#00812F; --warn:#B94E00; --neg:#D41329; --neutral:#6C6C70;
-  --c-housing:#7D5B43; --c-groceries:#008575; --c-eating:#A16A00; --c-transport:#007EAE; --c-travel:#743DD4;
-  --c-subs:#B02FC2; --c-health:#C4267A; --c-fees:#6A7B27; --c-uncat:#6C6C70;
-  --lead:#F2F2F7; --lead-ink:#000; --lead-ink2:rgba(60,60,67,.60); --lead-ink3:rgba(60,60,67,.30);
-  --lead-fill:rgba(120,120,128,.14); --lead-track:rgba(118,118,128,.18); --mix:14%;
+/* color-tokens:begin css scope=".spec,.stage,.pv" ic-class */
+.spec,.stage,.pv{--bg:#FFFFFF;--label:#000000;--label2:rgba(60,60,67,.77);--label3:rgba(60,60,67,.3);--cap:rgba(60,60,67,.89);--sep:rgba(60,60,67,.29);--fill:rgba(120,120,128,.16);--fill2:rgba(118,118,128,.12);--pos:#057836;--warn:#8E5300;--neg:#B71824;--c-housing:#86323E;--c-eating:#8E7002;--c-fees:#5E7F57;--c-groceries:#07858A;--c-transport:#076E8B;--c-travel:#0E519A;--c-subs:#60437E;--c-health:#733B68;--c-uncat:#6C6C70;--on-identity:#FFFFFF;--tile-mix:14%}
+.spec[data-pal=slate],.stage[data-pal=slate],.pv[data-pal=slate]{--tint:#3D5E7A;--on-tint:#FFFFFF;--ink:#1B2025;--neutral:#7A8187;--track:rgba(27,32,37,.08);--cv-deep:#173044;--cv-mid:#537693;--cv-pale:#C8DAEA}
+.spec[data-pal=sage],.stage[data-pal=sage],.pv[data-pal=sage]{--tint:#3C635E;--on-tint:#FFFFFF;--ink:#192120;--neutral:#798281;--track:rgba(25,33,32,.08);--cv-deep:#163430;--cv-mid:#537A75;--cv-pale:#C8DDD9}
+.spec[data-pal=stone],.stage[data-pal=stone],.pv[data-pal=stone]{--tint:#675849;--on-tint:#FFFFFF;--ink:#221F1C;--neutral:#837F7C;--track:rgba(34,31,28,.08);--cv-deep:#362B21;--cv-mid:#7E6E60;--cv-pale:#DFD6CD}
+.spec[data-pal=graphite],.stage[data-pal=graphite],.pv[data-pal=graphite]{--tint:#5B5B5B;--on-tint:#FFFFFF;--ink:#1F1F1F;--neutral:#808080;--track:rgba(31,31,31,.08);--cv-deep:#2E2E2E;--cv-mid:#717171;--cv-pale:#D7D7D7}
+.spec.dark,.stage.dark,.pv.dark{--bg:#000000;--label:#FFFFFF;--label2:rgba(235,235,245,.65);--label3:rgba(235,235,245,.3);--cap:rgba(235,235,245,.77);--sep:rgba(84,84,88,.65);--fill:rgba(120,120,128,.32);--fill2:rgba(118,118,128,.22);--pos:#64CF80;--warn:#F59E3B;--neg:#FE9088;--c-housing:#D57981;--c-eating:#F0C543;--c-fees:#B3D6AB;--c-groceries:#72DEE4;--c-transport:#68BEDF;--c-travel:#5B9AEA;--c-subs:#A788CA;--c-health:#BF80B1;--c-uncat:#A1A1A6;--on-identity:#1C1C1E;--tile-mix:22%}
+.spec.dark[data-pal=slate],.stage.dark[data-pal=slate],.pv.dark[data-pal=slate]{--tint:#92B6D5;--on-tint:#0A1723;--ink:#E8F0F6;--neutral:#80878D;--track:rgba(232,240,246,.14);--cv-deep:#173044;--cv-mid:#537693;--cv-pale:#C8DAEA}
+.spec.dark[data-pal=sage],.stage.dark[data-pal=sage],.pv.dark[data-pal=sage]{--tint:#92BBB5;--on-tint:#041A18;--ink:#E7F1EF;--neutral:#7F8887;--track:rgba(231,241,239,.14);--cv-deep:#163430;--cv-mid:#537A75;--cv-pale:#C8DDD9}
+.spec.dark[data-pal=stone],.stage.dark[data-pal=stone],.pv.dark[data-pal=stone]{--tint:#BFAE9E;--on-tint:#1F1307;--ink:#F2EDE9;--neutral:#898581;--track:rgba(242,237,233,.14);--cv-deep:#362B21;--cv-mid:#7E6E60;--cv-pale:#DFD6CD}
+.spec.dark[data-pal=graphite],.stage.dark[data-pal=graphite],.pv.dark[data-pal=graphite]{--tint:#B1B1B1;--on-tint:#161616;--ink:#EEEEEE;--neutral:#868686;--track:rgba(238,238,238,.14);--cv-deep:#2E2E2E;--cv-mid:#717171;--cv-pale:#D7D7D7}
+@media (prefers-contrast: more){
+.spec,.stage,.pv{--bg:#FFFFFF;--label:#000000;--label2:rgba(60,60,67,.95);--label3:rgba(60,60,67,.3);--cap:rgba(60,60,67,1);--sep:rgba(60,60,67,.29);--fill:rgba(120,120,128,.16);--fill2:rgba(118,118,128,.12);--pos:#035D28;--warn:#6F4000;--neg:#940015;--c-housing:#73202E;--c-eating:#735A00;--c-fees:#486741;--c-groceries:#076B6F;--c-transport:#015871;--c-travel:#004182;--c-subs:#4F326C;--c-health:#612B57;--c-uncat:#48484A;--on-identity:#FFFFFF;--tile-mix:14%}
+.spec[data-pal=slate],.stage[data-pal=slate],.pv[data-pal=slate]{--tint:#254560;--on-tint:#FFFFFF;--ink:#0D1217;--neutral:#636A70;--track:rgba(13,18,23,.08);--cv-deep:#173044;--cv-mid:#537693;--cv-pale:#C8DAEA}
+.spec[data-pal=sage],.stage[data-pal=sage],.pv[data-pal=sage]{--tint:#244A45;--on-tint:#FFFFFF;--ink:#0C1312;--neutral:#626B6A;--track:rgba(12,19,18,.08);--cv-deep:#163430;--cv-mid:#537A75;--cv-pale:#C8DDD9}
+.spec[data-pal=stone],.stage[data-pal=stone],.pv[data-pal=stone]{--tint:#4E3F32;--on-tint:#FFFFFF;--ink:#14110E;--neutral:#6C6864;--track:rgba(20,17,14,.08);--cv-deep:#362B21;--cv-mid:#7E6E60;--cv-pale:#DFD6CD}
+.spec[data-pal=graphite],.stage[data-pal=graphite],.pv[data-pal=graphite]{--tint:#424242;--on-tint:#FFFFFF;--ink:#121212;--neutral:#696969;--track:rgba(18,18,18,.08);--cv-deep:#2E2E2E;--cv-mid:#717171;--cv-pale:#D7D7D7}
+.spec.dark,.stage.dark,.pv.dark{--bg:#000000;--label:#FFFFFF;--label2:rgba(235,235,245,.91);--label3:rgba(235,235,245,.3);--cap:rgba(235,235,245,1);--sep:rgba(84,84,88,.65);--fill:rgba(120,120,128,.32);--fill2:rgba(118,118,128,.22);--pos:#7CE695;--warn:#FFBB77;--neg:#FEB5AE;--c-housing:#F19299;--c-eating:#FED252;--c-fees:#C0E3B8;--c-groceries:#80ECF1;--c-transport:#7CD1F3;--c-travel:#7AB4FE;--c-subs:#C0A1E4;--c-health:#D999CA;--c-uncat:#BCBCC0;--on-identity:#000000;--tile-mix:22%}
+.spec.dark[data-pal=slate],.stage.dark[data-pal=slate],.pv.dark[data-pal=slate]{--tint:#C2E2FF;--on-tint:#030E19;--ink:#F3F9FF;--neutral:#989FA6;--track:rgba(243,249,255,.14);--cv-deep:#173044;--cv-mid:#537693;--cv-pale:#C8DAEA}
+.spec.dark[data-pal=sage],.stage.dark[data-pal=sage],.pv.dark[data-pal=sage]{--tint:#BEE8E2;--on-tint:#00110F;--ink:#F1FBF9;--neutral:#97A19F;--track:rgba(241,251,249,.14);--cv-deep:#163430;--cv-mid:#537A75;--cv-pale:#C8DDD9}
+.spec.dark[data-pal=stone],.stage.dark[data-pal=stone],.pv.dark[data-pal=stone]{--tint:#EDDACA;--on-tint:#160A02;--ink:#FCF7F3;--neutral:#A29D9A;--track:rgba(252,247,243,.14);--cv-deep:#362B21;--cv-mid:#7E6E60;--cv-pale:#DFD6CD}
+.spec.dark[data-pal=graphite],.stage.dark[data-pal=graphite],.pv.dark[data-pal=graphite]{--tint:#DEDEDE;--on-tint:#0D0D0D;--ink:#F8F8F8;--neutral:#9E9E9E;--track:rgba(248,248,248,.14);--cv-deep:#2E2E2E;--cv-mid:#717171;--cv-pale:#D7D7D7}
 }
+.spec.ic,.stage.ic,.pv.ic{--bg:#FFFFFF;--label:#000000;--label2:rgba(60,60,67,.95);--label3:rgba(60,60,67,.3);--cap:rgba(60,60,67,1);--sep:rgba(60,60,67,.29);--fill:rgba(120,120,128,.16);--fill2:rgba(118,118,128,.12);--pos:#035D28;--warn:#6F4000;--neg:#940015;--c-housing:#73202E;--c-eating:#735A00;--c-fees:#486741;--c-groceries:#076B6F;--c-transport:#015871;--c-travel:#004182;--c-subs:#4F326C;--c-health:#612B57;--c-uncat:#48484A;--on-identity:#FFFFFF;--tile-mix:14%}
+.spec.ic[data-pal=slate],.stage.ic[data-pal=slate],.pv.ic[data-pal=slate]{--tint:#254560;--on-tint:#FFFFFF;--ink:#0D1217;--neutral:#636A70;--track:rgba(13,18,23,.08);--cv-deep:#173044;--cv-mid:#537693;--cv-pale:#C8DAEA}
+.spec.ic[data-pal=sage],.stage.ic[data-pal=sage],.pv.ic[data-pal=sage]{--tint:#244A45;--on-tint:#FFFFFF;--ink:#0C1312;--neutral:#626B6A;--track:rgba(12,19,18,.08);--cv-deep:#163430;--cv-mid:#537A75;--cv-pale:#C8DDD9}
+.spec.ic[data-pal=stone],.stage.ic[data-pal=stone],.pv.ic[data-pal=stone]{--tint:#4E3F32;--on-tint:#FFFFFF;--ink:#14110E;--neutral:#6C6864;--track:rgba(20,17,14,.08);--cv-deep:#362B21;--cv-mid:#7E6E60;--cv-pale:#DFD6CD}
+.spec.ic[data-pal=graphite],.stage.ic[data-pal=graphite],.pv.ic[data-pal=graphite]{--tint:#424242;--on-tint:#FFFFFF;--ink:#121212;--neutral:#696969;--track:rgba(18,18,18,.08);--cv-deep:#2E2E2E;--cv-mid:#717171;--cv-pale:#D7D7D7}
+.spec.ic.dark,.stage.ic.dark,.pv.ic.dark{--bg:#000000;--label:#FFFFFF;--label2:rgba(235,235,245,.91);--label3:rgba(235,235,245,.3);--cap:rgba(235,235,245,1);--sep:rgba(84,84,88,.65);--fill:rgba(120,120,128,.32);--fill2:rgba(118,118,128,.22);--pos:#7CE695;--warn:#FFBB77;--neg:#FEB5AE;--c-housing:#F19299;--c-eating:#FED252;--c-fees:#C0E3B8;--c-groceries:#80ECF1;--c-transport:#7CD1F3;--c-travel:#7AB4FE;--c-subs:#C0A1E4;--c-health:#D999CA;--c-uncat:#BCBCC0;--on-identity:#000000;--tile-mix:22%}
+.spec.ic.dark[data-pal=slate],.stage.ic.dark[data-pal=slate],.pv.ic.dark[data-pal=slate]{--tint:#C2E2FF;--on-tint:#030E19;--ink:#F3F9FF;--neutral:#989FA6;--track:rgba(243,249,255,.14);--cv-deep:#173044;--cv-mid:#537693;--cv-pale:#C8DAEA}
+.spec.ic.dark[data-pal=sage],.stage.ic.dark[data-pal=sage],.pv.ic.dark[data-pal=sage]{--tint:#BEE8E2;--on-tint:#00110F;--ink:#F1FBF9;--neutral:#97A19F;--track:rgba(241,251,249,.14);--cv-deep:#163430;--cv-mid:#537A75;--cv-pale:#C8DDD9}
+.spec.ic.dark[data-pal=stone],.stage.ic.dark[data-pal=stone],.pv.ic.dark[data-pal=stone]{--tint:#EDDACA;--on-tint:#160A02;--ink:#FCF7F3;--neutral:#A29D9A;--track:rgba(252,247,243,.14);--cv-deep:#362B21;--cv-mid:#7E6E60;--cv-pale:#DFD6CD}
+.spec.ic.dark[data-pal=graphite],.stage.ic.dark[data-pal=graphite],.pv.ic.dark[data-pal=graphite]{--tint:#DEDEDE;--on-tint:#0D0D0D;--ink:#F8F8F8;--neutral:#9E9E9E;--track:rgba(248,248,248,.14);--cv-deep:#2E2E2E;--cv-mid:#717171;--cv-pale:#D7D7D7}
+/* color-tokens:end css */
+.spec,.stage,.pv{--lead:#F2F2F7;--lead-ink:var(--label);--lead-ink2:var(--label2);--lead-ink3:var(--label3);--lead-cap:var(--cap);--lead-fill:var(--fill);--lead-track:var(--track);--lead-pos:var(--pos);--lead-neg:var(--neg);--mix:var(--tile-mix)}
+.spec.dark,.stage.dark,.pv.dark{--lead:#1C1C1E}
 .spec{color:var(--label); background:var(--bg); font-family:var(--font-content); border-radius:var(--r2); padding:18px 20px; margin:0}
-.spec.dark,.stage.dark{
-  --bg:#000; --label:#FFF; --label2:rgba(235,235,245,.60); --label3:rgba(235,235,245,.30); --cap:rgba(235,235,245,.60);
-  --sep:rgba(84,84,88,.65); --fill:rgba(120,120,128,.32); --fill2:rgba(118,118,128,.22);
-  --ink:#F2F2F7; --track:rgba(118,118,128,.28);
-  --pos:#30D158; --warn:#FF9230; --neg:#FF5B5D; --neutral:#98989D;
-  --c-housing:#B78A66; --c-groceries:#00DAC3; --c-eating:#FFD600; --c-transport:#53D1FF; --c-travel:#B082F7;
-  --c-subs:#E33EFA; --c-health:#FF5FAE; --c-fees:#BCD155; --c-uncat:#8E8E93;
-  --lead:#1C1C1E; --lead-ink:#FFF; --lead-ink2:rgba(235,235,245,.60); --lead-ink3:rgba(235,235,245,.30);
-  --lead-fill:rgba(255,255,255,.10); --lead-track:rgba(255,255,255,.16); --mix:22%;
-}
-.spec[data-pal=harbor],.stage[data-pal=harbor]{--tint:#1F6F7F;--deep:#1F6F7F;--on-tint:#FFF}
-.spec.dark[data-pal=harbor],.stage.dark[data-pal=harbor]{--tint:#4FB0BF;--on-tint:#062A30}
-.spec[data-pal=lagoon],.stage[data-pal=lagoon]{--tint:#4358D8;--deep:#4358D8;--on-tint:#FFF}
-.spec.dark[data-pal=lagoon],.stage.dark[data-pal=lagoon]{--tint:#637FFE}
-.spec[data-pal=verdant],.stage[data-pal=verdant]{--tint:#356B53;--deep:#356B53;--on-tint:#FFF}
-.spec.dark[data-pal=verdant],.stage.dark[data-pal=verdant]{--tint:#639A80}
-.spec[data-pal=twilight],.stage[data-pal=twilight]{--tint:#6554C0;--deep:#6554C0;--on-tint:#FFF}
-.spec.dark[data-pal=twilight],.stage.dark[data-pal=twilight]{--tint:#8779E9}
-.spec[data-pal=copper],.stage[data-pal=copper]{--tint:#A45C43;--deep:#A45C43;--on-tint:#FFF}
-.spec.dark[data-pal=copper],.stage.dark[data-pal=copper]{--tint:#C1765C}
 .spec.xl{font-size:17px}
+/* ===== owner review board (rebuild-color-system task 3): fixed-mode panels that do not follow the review state ===== */
+.board{display:grid;gap:var(--inset)}
+.board h4{margin:0;font:600 1.07em/1.25 var(--font-content)}
+.board .bnote{margin:0;font-size:.86em;line-height:1.4;color:var(--label2);max-width:80ch}
+.prow{display:grid;gap:8px;padding:var(--inset);border-radius:var(--r1);background:var(--lead)}
+.prow[aria-current=true]{outline:2px solid var(--label);outline-offset:2px}
+.prow .phead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline}
+.prow .phead em{font:600 .79em var(--font-content);font-style:normal;color:var(--label)}
+.pvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(176px,1fr));gap:8px}
+.pv{background:var(--bg);color:var(--label);border-radius:var(--r2);padding:12px;display:grid;gap:10px;align-content:start;min-width:0;font:400 13px/1.35 var(--font-content)}
+.pv .pvh{display:flex;justify-content:space-between;gap:6px;font-weight:600;color:var(--label)}
+.pv .pvh code,.pv code{background:none;padding:0;font-size:11px;color:var(--cap)}
+.pv .act{display:inline-flex;align-items:center;gap:6px;width:max-content;background:var(--tint);color:var(--on-tint);border-radius:999px;padding:6px 14px;font-weight:600}
+.pv .act .sf,.pv .st .sf,.pv .chk .sf,.pv .lnk2 .sf{fill:currentColor}
+.pv .lnk2{color:var(--tint);text-decoration:underline;text-underline-offset:2px;width:max-content}
+.pv .chk{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;background:var(--fill)}
+.pv .chk .sf{color:var(--tint)}
+.pv svg.chart2{display:block;width:100%;height:auto}
+.pv .cvr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;background:var(--cv-deep);color:#FFF;border-radius:10px;padding:8px 10px;font-weight:600}
+.pv .cvr .cart{display:flex;gap:4px}
+.pv .cvr .cart i{width:14px;height:14px;border-radius:4px;display:block}
+.pv .txt b{display:block;font-weight:600}
+.pv .txt span{display:block;color:var(--label2)}
+.pv .txt small{display:block;font-size:12px;color:var(--cap)}
+.pv .chip{display:inline-flex;align-items:center;gap:4px;width:max-content;padding:3px 8px;border-radius:999px;background:var(--fill);color:var(--label)}
+.pv .st{display:flex;align-items:center;gap:6px}
+.pv .cats{display:grid;gap:6px}
+.pv .crow{display:grid;grid-template-columns:24px 1fr 56px;align-items:center;gap:8px}
+.pv .g{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:color-mix(in srgb,var(--cc) var(--tile-mix),var(--bg));color:var(--cc)}
+.pv .g .lc{width:15px;height:15px}
+.pv .crow .bar{height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.pv .crow .bar i{display:block;height:100%;border-radius:4px;background:var(--cc)}
+.pv .crow code{text-align:right}
+.pv .strip{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;background:var(--track)}
+.pv .strip i{display:block;height:100%}
+.cvd{display:grid;gap:6px}
+.cvd .r{display:grid;grid-template-columns:7.5em 1fr;align-items:center;gap:8px;font-size:12px;color:var(--label2)}
+.cvd .s{display:flex;gap:2px;height:22px;border-radius:6px;overflow:hidden}
+.cvd .s i{flex:1;display:block}
+.nbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.nb2{display:grid;gap:6px}
+.nb2 .sw{display:flex;gap:6px;align-items:center}
+.nb2 .sw i{width:28px;height:28px;border-radius:8px;display:block}
 .spec .cap{font:400 13px var(--font-content);color:var(--label2);margin:0 0 8px}
 .spec[data-spec=tokens]{padding:var(--inset)}
 .spec[data-spec=tokens] .cap{padding:6px 10px 0;margin:0 0 4px}
@@ -170,30 +219,6 @@ svg.chart .lbl{font:400 11px var(--font-content);fill:var(--label2)}
 /* ===== palette board: one tile per palette on the stage surface. A tile is neutral; only its bands, its tint roles, and its cover carry the palette colors. ===== */
 .stage[data-stage=palettes]{position:static}
 .spec[data-spec=palettes]{background:none;border-radius:0;padding:0}
-.pgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:var(--inset)}
-.ptile{background:var(--bg);color:var(--label);border-radius:var(--r1);padding:var(--inset);display:grid;grid-row:span 5;grid-template-rows:subgrid;row-gap:12px;min-width:0;max-width:none;margin:0}
-.ptile[aria-current=true]{outline:2px solid var(--label);outline-offset:2px}
-.ptile .ph{padding:6px 6px 0}
-.ptile .ph div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.ptile h4{margin:0;font:600 1.07em/1.25 var(--font-content)}
-.ptile .ph em{font:600 .79em var(--font-content);font-style:normal;color:var(--label)}
-.ptile .ph .nb{white-space:nowrap}
-.ptile .ph small{display:block;font-size:.79em;line-height:1.3;color:var(--label2)}
-.bandbar{display:flex;height:60px;border-radius:var(--r2);overflow:hidden}
-.bandbar i{display:block;flex:1}
-.bandtxt{display:grid;grid-template-columns:repeat(auto-fit,minmax(4.4em,1fr));gap:4px;padding:0 6px;font-size:.79em;line-height:1.3;color:var(--label2)}
-.bandtxt b{display:block;font-weight:600;color:var(--label)}
-.bandtxt code{display:block;background:none;padding:0;color:var(--label);font-size:1em}
-.ptile .pdark{padding:0 6px;font-size:.79em;color:var(--label2)}
-.ptile .pdark code{background:none;padding:0;font-size:1em;color:var(--label)}
-.proles{display:grid;gap:10px;padding:6px;border-top:1px solid var(--sep)}
-.prole .k{font:400 .79em/1.3 var(--font-content);color:var(--label2);margin-bottom:3px}
-.prole .btn-prom{display:inline-flex;align-items:center;gap:6px;padding:6px 14px 6px 12px;font-size:1.07em}
-.prole .seg span{white-space:nowrap}
-.prole .lnk{font-size:1.07em}
-.prole svg.chart{max-width:180px}
-.pcover{display:flex;align-items:center;width:100%;max-width:180px;height:56px;border-radius:var(--r3);padding:0 8px;box-sizing:border-box}
-.pcover .lc{width:40px;height:40px}
 .board{margin-top:24px}
 .board>h4{margin:0 0 4px;font-size:15px}
 .board>p{margin:0 0 10px}
@@ -207,10 +232,7 @@ svg.chart .lbl{font:400 11px var(--font-content);fill:var(--label2)}
 .gal-bar b{font-weight:600;color:var(--label)}
 .gal{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--inset);align-items:start}
 @container (min-width:760px){.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.ctile{--lead-pos:var(--pos);--lead-warn:var(--warn);--lead-neg:var(--neg);--lead-cap:rgba(60,60,67,.80);--tint-lead:var(--tint);--tile-mix:14%;
-  --bg:var(--lead);--label:var(--lead-ink);--label2:var(--lead-ink2);--label3:var(--lead-ink3);--cap:var(--lead-cap);--fill:var(--lead-fill);--fill2:var(--lead-fill);--track:var(--lead-track);--ink:var(--lead-ink);
-  background:var(--lead);color:var(--lead-ink);border-radius:var(--r3);padding:16px;min-width:0;margin:0}
-.spec.dark .ctile{--lead-cap:rgba(235,235,245,.72);--tile-mix:22%}
+.ctile{--bg:var(--lead);background:var(--lead);color:var(--lead-ink);border-radius:var(--r3);padding:16px;min-width:0;margin:0}
 .ctile h4{margin:0;font:600 15px/1.3 var(--font-content);color:var(--lead-ink)}
 .ctile .rulet{margin:2px 0 0;max-width:none;font:400 13px/1.35 var(--font-content);color:var(--lead-cap)}
 .ctile .cbody{margin-top:12px;min-width:0}
@@ -585,7 +607,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offs
   </table>
   <h3>Shared review state</h3>
   <p>The bar at the top sets the appearance, the palette, the text size, the application language, and the week start for every specimen on this page and for every embedded mockup that reads the key (the widgets take no week start). The address of this page keeps the state, so a link opens the same view. Each mockup keeps its own panel for the controls that only it has, such as the screen, the view, the fixture scenario, or the widget look. A mockup opened from here receives the shared state in its address.</p>
-  <p>Harbor is the accepted default tint. Lagoon, Verdant, Twilight, and Copper remain alternatives. This page applies the shared palette to all mockups.</p>
+  <p>Slate is the default palette (owner decision 2026-10-13). Sage, Stone, and Graphite remain selectable. This page applies the shared palette to all mockups. Values come from docs/design/color-tokens.json.</p>
   <h3>Fixtures</h3>
   <p>The root mockup derives its summaries, budget sources, and record lists from one synthetic ledger for September 2026 in EUR. The calendar, the widgets, and the card catalogs have separate synthetic fixtures. Do not combine their values as one reconciled book. Entry, edit, trash, transfer, plan, account, and import actions write to one in-memory session ledger that a reload restores; budget edits, plans, subscriptions, funding, and imported accounts write to it too; budget moves (Cover) stay unsaved previews; the calendar save is a separate in-memory simulation. Each handoff states its limits.</p>
 </section>
@@ -637,7 +659,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offs
     </div>
     <div class="board" aria-labelledby="palettes-h">
       <h4 id="palettes-h">Palette board</h4>
-      <p class="small">One tile per palette. Each tile shows the deep, middle, and pale colors as solid bands with their hex values, and below them the roles the tint may take: the prominent action, a selected segment, a link, the current period of a trend line, and a trip cover. The tile of the palette chosen in the review bar has a ring and the word Selected. The dark tint is the review value of the root mockup; DESIGN.md names the rule and the exact dark step is tuned during visual review.</p>
+      <p class="small">One row per palette, each in light, dark, Increase Contrast light, and Increase Contrast dark, with the tint hex of the mode. Each panel shows the prominent action (tint background, on-tint symbol), a link with an underline and a chevron, a selected row with a tinted check, a trend line whose current period has a heavier stroke and an end dot, chart ink columns on their tracks, and a trip cover with white text on the deep cover color.</p>
       <div class="stage" data-stage="palettes"><div class="spec" data-spec="palettes"></div><p class="stage-state"></p></div>
     </div>
   </article>
@@ -792,7 +814,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offs
           <li>iPhone: the native five-tab shell. iPad: a sidebar that collapses with the width, adaptive dashboard columns, list and detail panes, keyboard and pointer operation. The iPad is an adaptive workspace, not an enlarged phone canvas.</li>
           <li>Dynamic Type through the accessibility sizes: readable titles, wrapped labels, growing controls, reachable primary actions. Large text can reduce the dashboard columns; compact blocks become full-width rows.</li>
           <li>VoiceOver order: title and scope, result, chart summary, detail, actions. Charts have accessible values, relationships, and a list equivalent. Drag, custom gestures, and color have alternatives.</li>
-          <li><span class="status decision">Decision 2026-10-06</span> Contrast has no numeric gate. Primary text, financial values, and required actions stay readable at their size; secondary labels, tracks, and rings may be softer. Reduce Motion, Reduce Transparency, Increase Contrast, and differentiation without color are respected.</li>
+          <li><span class="status decision">Decision 2026-10-13</span> Contrast floors are a gate: text 4.5:1, large text and graphics 3:1, Increase Contrast text 7:1, and an Increase Contrast value never lower than its normal value. <code>tools/color_tokens.py --gate</code> and <code>token-matrix.py --gate</code> fail below a floor.</li>
         </ul>
         <details class="full">
           <summary>Full rule</summary>
@@ -855,7 +877,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offs
     <tr><td class="k"><code>tools/tests/test_design_index_foundations.py</code></td><td>The Foundations pairs: every subsection is a rule column and a stage, at most four visible rule lines, no rule text lost to the Full rule disclosure, the concentric radius tokens, and the stage following the shared review state.</td></tr>
     <tr><td class="k"><code>tools/tests/test_design_index_charts.py</code></td><td>The chart gallery: eight tiles, each with a title, a rule, a chart, and a text equivalent; the control order, the daily columns and their day labels, the radius of the other marks, the fixture values, the stripe pattern, and the ring gap compared with the root mockup; the amounts control and the hidden variant of every tile; no gradient, no network resource.</td></tr>
     <tr><td class="k"><code>tools/tests/test_design_index_motion.py</code></td><td>The motion board: eight cards, each with a Replay button, its timing, its Reduce Motion behavior, and a text equivalent; the tokens equal those of the root mockup; the animations a Replay starts, with their durations, curves, and targets (only the changed digits, the tracks kept when hidden, the daily columns rising on the stagger token only on the way back to Over time, the selection that animates no column); nothing plays on load; Reduced from the review bar and from the system setting; the latest Replay wins; the Motion review key reaches the root mockup only; and all fourteen rows of the DESIGN.md section 10 table, word for word. Browser timing and feel are unrun.</td></tr>
-    <tr><td class="k"><code>tools/tests/test_design_index_palette.py</code></td><td>The palette board and the token board: each tile's bands, hex values, and tint roles; the Harbor proposal mark; the selected tile; token and category values compared with the stylesheet; the neutral spacing squares.</td></tr>
+    <tr><td class="k"><code>tools/tests/test_design_index_palette.py</code></td><td>The palette board and the token board: generated tokens equal docs/design/color-tokens.json; each palette in four contrast modes with its tint roles and non-color cues; the token board, the color-vision simulation, and the accepted neighbors.</td></tr>
     <tr><td class="k"><code>tools/tests/test_design_index_screens.py</code></td><td>The screens wall: five root frames and one frame per other mockup, each with a link that carries the shared state, a frame mounted only when it scrolls into view and hidden from the pointer and VoiceOver, the wall following the review state, the frame address key in every mockup, and the artifact cards kept to a summary with Limits, Tests, and the address in a Details disclosure.</td></tr>
     <tr><td class="k"><code>tools/tests/test_design_index_decisions.py</code></td><td>The Open decisions cards: one card for each decision with its full text, the header counts derived from the list, the grouping and order by state, the state and area filters that hide and never remove, and the A/B frames, whose option keys are read back by the mockup they open.</td></tr>
     <tr><td class="k"><code>tools/tests/test_design_index.py</code></td><td>This page: every mockup is registered and linked, the shared review state reaches every current mockup through its address, and the page loads no network resource.</td></tr>
@@ -903,15 +925,13 @@ function lc(name) {
 }
 
 /* ----- shared review state: the keys that the current mockups read from their addresses (motion is read by the root mockup only; glass by every mockup that draws Liquid Glass, not the widgets) ----- */
-/* Palette values of DESIGN.md §9: deep is the light tint, dark is the review value of the dark tint with its ink, middle and pale serve covers and artwork. Harbor adds no middle or pale colors (owner decision 2026-10-08), so its cover is the deep tint with white artwork (coverOf). */
-const PALETTES = [
-  { id: 'lagoon', name: 'Lagoon', status: 'Alternative', deep: '#4358D8', dark: '#637FFE', darkInk: '#FFFFFF', middle: '#087F8C', pale: '#78DEC7', note: 'Cobalt, deep turquoise, pale aquamarine', proposal: false },
-  { id: 'harbor', name: 'Harbor', status: 'Accepted default', date: '2026-10-08', deep: '#1F6F7F', dark: '#4FB0BF', darkInk: '#062A30', middle: null, pale: null, note: 'Deep harbor teal', proposal: false },
-  { id: 'verdant', name: 'Verdant', status: 'Alternative', deep: '#356B53', dark: '#639A80', darkInk: '#FFFFFF', middle: '#76B798', pale: '#C1E3B8', note: 'Forest green, muted mint, pale leaf', proposal: false },
-  { id: 'twilight', name: 'Twilight', status: 'Alternative', deep: '#6554C0', dark: '#8779E9', darkInk: '#FFFFFF', middle: '#526CCB', pale: '#BDA9E8', note: 'Violet, periwinkle, pale lilac', proposal: false },
-  { id: 'copper', name: 'Copper', status: 'Alternative', deep: '#A45C43', dark: '#C1765C', darkInk: '#FFFFFF', middle: '#BD7E60', pale: '#E5BA96', note: 'Copper, warm clay, pale apricot', proposal: false },
-];
-const coverOf = (p) => ({ bg: p.middle || p.deep, art: p.pale || '#FFFFFF' });
+/* color-tokens:begin js */
+const COLOR_TOKENS = {"modes":["light","dark","icl","icd"],"defaultPalette":"slate","palettes":{"slate":{"name":"Slate","tint":{"light":"#3D5E7A","dark":"#92B6D5","icl":"#254560","icd":"#C2E2FF"},"onTint":{"light":"#FFFFFF","dark":"#0A1723","icl":"#FFFFFF","icd":"#030E19"},"ink":{"light":"#1B2025","dark":"#E8F0F6","icl":"#0D1217","icd":"#F3F9FF"},"neutral":{"light":"#7A8187","dark":"#80878D","icl":"#636A70","icd":"#989FA6"},"cover":{"deep":"#173044","mid":"#537693","pale":"#C8DAEA"}},"sage":{"name":"Sage","tint":{"light":"#3C635E","dark":"#92BBB5","icl":"#244A45","icd":"#BEE8E2"},"onTint":{"light":"#FFFFFF","dark":"#041A18","icl":"#FFFFFF","icd":"#00110F"},"ink":{"light":"#192120","dark":"#E7F1EF","icl":"#0C1312","icd":"#F1FBF9"},"neutral":{"light":"#798281","dark":"#7F8887","icl":"#626B6A","icd":"#97A19F"},"cover":{"deep":"#163430","mid":"#537A75","pale":"#C8DDD9"}},"stone":{"name":"Stone","tint":{"light":"#675849","dark":"#BFAE9E","icl":"#4E3F32","icd":"#EDDACA"},"onTint":{"light":"#FFFFFF","dark":"#1F1307","icl":"#FFFFFF","icd":"#160A02"},"ink":{"light":"#221F1C","dark":"#F2EDE9","icl":"#14110E","icd":"#FCF7F3"},"neutral":{"light":"#837F7C","dark":"#898581","icl":"#6C6864","icd":"#A29D9A"},"cover":{"deep":"#362B21","mid":"#7E6E60","pale":"#DFD6CD"}},"graphite":{"name":"Graphite","tint":{"light":"#5B5B5B","dark":"#B1B1B1","icl":"#424242","icd":"#DEDEDE"},"onTint":{"light":"#FFFFFF","dark":"#161616","icl":"#FFFFFF","icd":"#0D0D0D"},"ink":{"light":"#1F1F1F","dark":"#EEEEEE","icl":"#121212","icd":"#F8F8F8"},"neutral":{"light":"#808080","dark":"#868686","icl":"#696969","icd":"#9E9E9E"},"cover":{"deep":"#2E2E2E","mid":"#717171","pale":"#D7D7D7"}}},"status":{"pos":{"light":"#057836","dark":"#64CF80","icl":"#035D28","icd":"#7CE695"},"warn":{"light":"#8E5300","dark":"#F59E3B","icl":"#6F4000","icd":"#FFBB77"},"neg":{"light":"#B71824","dark":"#FE9088","icl":"#940015","icd":"#FEB5AE"}},"categories":{"housing":{"light":"#86323E","dark":"#D57981","icl":"#73202E","icd":"#F19299"},"eating":{"light":"#8E7002","dark":"#F0C543","icl":"#735A00","icd":"#FED252"},"fees":{"light":"#5E7F57","dark":"#B3D6AB","icl":"#486741","icd":"#C0E3B8"},"groceries":{"light":"#07858A","dark":"#72DEE4","icl":"#076B6F","icd":"#80ECF1"},"transport":{"light":"#076E8B","dark":"#68BEDF","icl":"#015871","icd":"#7CD1F3"},"travel":{"light":"#0E519A","dark":"#5B9AEA","icl":"#004182","icd":"#7AB4FE"},"subs":{"light":"#60437E","dark":"#A788CA","icl":"#4F326C","icd":"#C0A1E4"},"health":{"light":"#733B68","dark":"#BF80B1","icl":"#612B57","icd":"#D999CA"},"uncat":{"light":"#6C6C70","dark":"#A1A1A6","icl":"#48484A","icd":"#BCBCC0"}},"onIdentity":{"light":"#FFFFFF","dark":"#1C1C1E","icl":"#FFFFFF","icd":"#000000"}};
+/* color-tokens:end js */
+/* Palettes, token mirrors, and the default palette derive from COLOR_TOKENS, which tools/color_tokens.py writes from docs/design/color-tokens.json. */
+const PALETTE_NOTES = { slate: 'Blue slate, from Obsidian Chrome and Ebony Blue', sage: 'Grey-green, from Silver Tree', stone: 'Warm grey, from Alabaster and the cream end of the ramp', graphite: 'Monochrome, from the grey ramp and the glass capsules' };
+const PALETTES = Object.entries(COLOR_TOKENS.palettes).map(([id, p]) => ({ id, name: p.name, status: id === COLOR_TOKENS.defaultPalette ? 'Accepted default' : 'Alternative', date: id === COLOR_TOKENS.defaultPalette ? '2026-10-13' : null, deep: p.tint.light, dark: p.tint.dark, darkInk: p.onTint.dark, cover: p.cover, note: PALETTE_NOTES[id] || '' }));
+const coverOf = (p) => ({ bg: p.cover.deep, art: p.cover.pale });
 const REVIEW = {
   mode: [['light', 'Light'], ['dark', 'Dark']],
   pal: PALETTES.map((p) => [p.id, p.name, p.deep]),
@@ -922,13 +942,14 @@ const REVIEW = {
   glass: [['regular', 'Regular (default)'], ['clear', 'Clear'], ['tinted', 'Tinted'], ['reduced', 'Reduce Transparency'], ['contrast', 'Increase Contrast (glass only)']],
 };
 const REVIEW_LABELS = { mode: 'Appearance', pal: 'Palette', size: 'Text size', lang: 'Application language', weekStart: 'Week starts on', motion: 'Motion', glass: 'Glass' };
-const S = { mode: 'light', pal: 'harbor', size: 'L', lang: 'en', weekStart: 'monday', motion: 'full', glass: 'regular' };
+const S = { mode: 'light', pal: COLOR_TOKENS.defaultPalette, size: 'L', lang: 'en', weekStart: 'monday', motion: 'full', glass: 'regular' };
 const OWN = {};
 const valid = (key, value) => REVIEW[key].some((o) => o[0] === value);
 function readHash() {
   let h;
   try { h = new URLSearchParams(location.hash.slice(1)); } catch (e) { return; }
   for (const key of Object.keys(REVIEW)) if (h.get(key) !== null && valid(key, h.get(key))) S[key] = h.get(key);
+  if (h.get('pal') !== null && !valid('pal', h.get('pal'))) S.pal = COLOR_TOKENS.defaultPalette;
 }
 function writeHash() {
   try { history.replaceState(null, '', '#' + new URLSearchParams(S).toString()); } catch (e) { /* file URLs in some browsers */ }
@@ -1002,7 +1023,7 @@ const mockupURL = (id) => `${artifact(id).file}#${mockupHash(id)}`;
 const DECISIONS = [
   { area: 'Root screens', state: 'accepted', item: 'Accepted 2026-10-08. Sticker chips: a category tile with a white keyline, a shadow, and a tilt on the sentence chip and the trip cover. Flat stays available.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1', title: 'Sticker chips', view: 'overview', ab: 'chips' },
   { area: 'Root screens', state: 'proposal', item: 'Ink lead: a near-black lead sheet in the light appearance. Paper is the default.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1', title: 'Ink lead', view: 'overview', ab: 'ink' },
-  { area: 'Root screens', state: 'accepted', item: 'Harbor palette accepted as the default tint on 2026-10-08; Lagoon remains selectable.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1, §9', title: 'Harbor palette', view: 'overview', ab: 'palette' },
+  { area: 'Root screens', state: 'accepted', item: 'Slate palette accepted as the default on 2026-10-13; Sage, Stone, and Graphite remain selectable.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1, §9', title: 'Slate palette', view: 'overview', ab: 'palette' },
   { area: 'Root screens', state: 'applied', item: 'Daily expense on Over time by the owner decision of 2026-10-11: one ink column per day of recorded expense on a shared zero-based scale, a dashed average rule, and income dots under the baseline, so a salary day no longer flattens the expense. A day above twice the next largest is clipped with a break and its amount. The readout shows the daily average at rest and, on a selection, Spent with the categories of the day; the week chips and the column legend are gone, and a native slider scrubs the days.', source: 'mockups/root-screens.html', note: 'DESIGN.md §5', title: 'Daily expense on Over time', view: 'overview' },
   { area: 'Root screens', state: 'proposal', item: 'Space avatar: a glass avatar with the space monogram at the leading toolbar edge opens Settings with the space switcher on every root screen; the space subtitle keeps a quick switcher menu. Settings rows use the §12 scope headers This space, You in this space, and You on all spaces.', source: 'mockups/root-screens.html', note: 'DESIGN.md §3, §12', title: 'Space avatar', view: 'overview' },
   { area: 'Root screens', state: 'open', item: 'Default account for a person in one space: Settings shows it, but the product decisions and the data model do not define it yet.', source: 'mockups/root-screens.html', note: 'DESIGN.md §12', title: 'Default account in one space', view: 'overview' },
@@ -1034,7 +1055,7 @@ const DECISIONS = [
   { area: 'Root screens', state: 'applied', item: 'Planning envelope bars by the 2026-10-08 audit (signature move 1): an 8 pt bar in the category color on the neutral track, no tick on an over envelope, and rows ranked over, ahead, then on pace. Hidden mode keeps the fixture order and the empty tracks.', source: 'mockups/root-screens.html', note: 'DESIGN.md §5 (envelope bar)', title: 'Planning envelope bars', view: 'planning' },
   { area: 'Root screens', state: 'proposal', item: 'Over-limit envelope bar: the category fill stops at the limit, a 2 pt gap of track marks the limit, then the negative overflow follows, and an overflow below the cap size stays hidden. DESIGN.md names the gap for a bar below its target, not for an over bar.', source: 'mockups/root-screens.html', note: 'DESIGN.md §5 (round-capped bar gap rule, one stroke width of track)', title: 'Over-limit envelope gap', view: 'planning' },
   { area: 'Capital', state: 'proposal', item: 'Capital as a balance sheet: an Assets versus Liabilities balance bar on the lead (ink net worth, hard-edged stripes for the GEL conversion estimate, an outlined Liabilities end) and the sections grouped under Assets and Liabilities, each with a 4 pt share-of-assets track. Hidden mode and an incomplete value keep the tracks only. §9 allows aligned supporting figures and does not name a bar or groups.', source: 'mockups/root-screens.html', note: 'DESIGN.md §4 (Capital), §9', title: 'Capital as a balance sheet', view: 'capital' },
-  { area: 'Root screens', state: 'proposal', item: 'Context cover card (signature move 2): a solid 26 pt card with a 132 pt flat cover (18 pt corners) in the palette middle color, the Lucide artwork in the pale color cropped at the bottom corner, the name, the dates, and a days-to-start hero in Geist Bold on the cover, then one plan line (spent of planned) over a 4 pt neutral ink track. It replaces the compact row on Overview, shows the planned trip on Planning, and its cover leads the trip page. The cover catalog defines a 44 pt cover tile in the title row, §4 gives a block no hero figure, and §3 lists no context block for Planning. Harbor adds no middle or pale color (DESIGN.md §9, 2026-10-08), so its cover is the deep tint with white artwork (2026-10-12).', source: 'mockups/root-screens.html', note: 'DESIGN.md §2, §3, §4 (Context block), §9', title: 'Context cover card', view: 'overview' },
+  { area: 'Root screens', state: 'proposal', item: 'Context cover card (signature move 2): a solid 26 pt card with a 132 pt flat cover (18 pt corners) in the deep cover color, the Lucide artwork in the middle and pale cover colors cropped at the bottom corner, the name, the dates, and a days-to-start hero in Geist Bold on the cover, then one plan line (spent of planned) over a 4 pt neutral ink track. It replaces the compact row on Overview, shows the planned trip on Planning, and its cover leads the trip page. The cover catalog defines a 44 pt cover tile in the title row, §4 gives a block no hero figure, and §3 lists no context block for Planning. Covers use the palette cover colors of DESIGN.md §9 (2026-10-13): white text only on the deep cover color; the middle and pale colors are artwork only.', source: 'mockups/root-screens.html', note: 'DESIGN.md §2, §3, §4 (Context block), §9', title: 'Context cover card', view: 'overview' },
   { area: 'Root screens', state: 'applied', item: 'Context covers by the 2026-10-08 audit (signature move 2): the cover takes the palette middle color and the artwork the pale color, the text on the cover is white or near black per palette to hold 4.5:1 on the middle color, no gradient and no photo, and the card, inset, and cover corners are concentric (26, 8, 18). The sticker tile sits on the cover corner only in the sticker chip style.', source: 'mockups/root-screens.html', note: 'DESIGN.md §9 (covers, concentric corners)', title: 'Context covers', view: 'overview' },
   { area: 'Root screens', state: 'applied', item: 'Context opening by the 2026-10-08 audit (signature move 2): the cover zooms between the card and the trip page lead over the medium motion duration with no overshoot and the rest of the view fades in; Reduce Motion replaces the view at once. A Customize menu move shifts the neighboring rows into the gap over the same duration with no lift or jiggle.', source: 'mockups/root-screens.html', note: 'DESIGN.md §10 (Card to detail, Context opening, Dashboard reorder)', title: 'Context opening', view: 'overview' },
   { area: 'Root screens', state: 'applied', item: 'Entity marks by the 2026-10-08 audit (signature move 3): a recorded category row shows the section 9 tile (the identity color mixed into the surface, 14 % in light and 22 % in dark, behind the category-colored Lucide glyph, a 40 pt column with a 13 pt corner), a planned occurrence keeps the solid 1.5 pt ring with no fill at the same footprint, income uses the positive color, Transfer and Uncategorized a neutral tile, and the record detail leads with the same tile at 56 pt beside the payee and the category name. A subscription item shows its glyph in the Subscriptions category color in both lists, so no brand color is invented for a generic item.', source: 'mockups/root-screens.html', note: 'DESIGN.md §5 (planned ring, decision 2026-10-05; a future-dated actual keeps the filled icon), §9 (tile step), §2 (Lucide identity)', title: 'Entity marks', view: 'transactions' },
@@ -1070,13 +1091,13 @@ const DECISIONS = [
   { area: 'Upcoming calendar', state: 'open', item: 'Whether the Recorded view belongs in Upcoming (one grid, two views) or in Transactions as a month filter.', source: 'mockups/upcoming-calendar.html', title: 'Recorded view placement' },
   { area: 'Upcoming calendar', state: 'open', item: 'Whether handled planned rows collapse into one group here as they do in the agenda.', source: 'mockups/upcoming-calendar.html', title: 'Handled planned rows' },
   { area: 'Design hub', state: 'applied', item: 'Foundations as rule and stage pairs by the 2026-10-08 audit (finding IX-1): each subsection is a rule column of at most four rule lines, with the rest behind a Full rule disclosure, beside a specimen stage at product scale. The stage follows the shared review state and stays in view while the rule scrolls on wide screens; on narrow screens it stacks under the rule. The hub surfaces take one concentric chain of 28, 20, and 12 pt tokens with an 8 pt inset, as section 9 asks, and a part with no separate specimen links to the mockups that prove it.', source: 'index.html', note: 'DESIGN.md §9', title: 'Foundations pairs', view: 'foundations' },
-  { area: 'Design hub', state: 'applied', item: 'Palette board and token board by the 2026-10-08 audit (findings IX-2 and IX-3): the palette table is a board with one tile per palette. Each tile shows hard-edged deep, middle, and pale bands with their hex values and, on a neutral surface below them, the roles that may carry the tint at product size: the prominent Add capsule, a selected segment, a link, a trend line that ends in a tint dot, and a trip cover in the solid middle color with pale artwork. The tile of the chosen palette has a ring and the word Selected. Harbor is the accepted default. Since 2026-10-12 its tile shows no middle or pale color and a cover in the deep tint with white artwork, as DESIGN.md §9 decided on 2026-10-08. The token board shows each token at 64 pt with its hex and whether it may carry the tint (only the tint does), and all nine category identity colors, Uncategorized included, as the glyph on its tile step beside the bare color. The spacing scale squares use a neutral fill with an ink outline instead of the tint.', source: 'index.html', note: 'DESIGN.md §9', title: 'Palette and token boards', view: 'color' },
+  { area: 'Design hub', state: 'applied', item: 'Palette board and token board by the 2026-10-08 audit (findings IX-2 and IX-3): the palette table is a board with one tile per palette. Each tile shows hard-edged deep, middle, and pale bands with their hex values and, on a neutral surface below them, the roles that may carry the tint at product size: the prominent Add capsule, a selected segment, a link, a trend line that ends in a tint dot, and a trip cover in the solid middle color with pale artwork. The tile of the chosen palette has a ring and the word Selected. Since 2026-10-13 the board shows each palette in four contrast modes; Slate is the accepted default.md §9 decided on 2026-10-08. The token board shows each token at 64 pt with its hex and whether it may carry the tint (only the tint does), and all nine category identity colors, Uncategorized included, as the glyph on its tile step beside the bare color. The spacing scale squares use a neutral fill with an ink outline instead of the tint.', source: 'index.html', note: 'DESIGN.md §9', title: 'Palette and token boards', view: 'color' },
   { area: 'Design hub', state: 'applied', item: 'Chart gallery by the 2026-10-08 audit (findings IX-4 and OV-18): the Charts specimen is a gallery of eight tiles on the lead surface, drawn from the root mockup markup and tokens: Over time with the reserved readout slot at rest and selected, Flow as flat bands, planned stripes with the dashed line after today, the share strip with its rows, budget bars with the even-pace tick and the Ahead and Over states, the pace chart, the progress ring with its gap and its reached state, and the trend line. The control order (Over time, then Flow), the day labels at the start of each week, the daily capsule columns that draw without tracks, and the fixture values come from the root mockup, and test_design_index_charts.py compares them with it so the two cannot drift. The Amounts Shown and Hidden control belongs to the gallery only: the review bar has no amounts key because the other specimens do not follow one (finding IX-15).', source: 'index.html', note: 'DESIGN.md \u00a75', title: 'Chart gallery', view: 'charts' },
   { area: 'Design hub', state: 'applied', item: 'Motion board and Motion control by the 2026-10-08 audit (findings IX-5 and OV-19): the Motion part is a board of eight replayable specimens at product size in 240 by 160 pt frames: amount update (only the changed digits roll), Cash flow mode change in a fixed frame (the daily columns rise on the way back to Over time), hide and show, selection (the other days dim, a guide drops, the day splits into categories, and the readout crossfades), the tab lens, the sheet from the Add capsule, goal reached, and card to detail. Each has a Replay button, its timing, its Reduce Motion behavior, and a text equivalent. The specimens read the same --mo-* duration and curve tokens as the root mockup, and nothing plays on load. A Motion control in the review bar (Full and Reduced, address key motion, read by the root mockup only) and the system Reduce Motion setting both play the Reduce Motion column. The full DESIGN.md section 10 table stays below the board as text with all fourteen rows. The timing constants remain the review values of the root mockup (see its motion timing proposal), and the goal-reached specimen has no counterpart in the root mockup yet. test_design_index_motion.py keeps the board, the tokens, and the table in step with DESIGN.md and the root mockup.', source: 'index.html', note: 'DESIGN.md \u00a710', title: 'Motion board', view: 'motion' },
   { area: 'Root screens', state: 'applied', item: 'Chart and Overview audit of 2026-10-11 (owner request in DESIGN.md §4, design defaults in §4 and §5): six Overview tiles follow Cash flow and each answers one question: Week, Top spending, Net worth, Liabilities, Assets, and the first goal. Edge values stay honest: category shares add up to 100 %, a loss draws below a zero line, and a missing value is a dashed mark and not a zero. The normal, hidden, and empty Overview use one arrangement, the categories group one way in the chart, the rows, and the summary, and the Flow labels sit beside their nodes in rows as tall as the label slot.', source: 'mockups/root-screens.html', note: 'DESIGN.md §4, §5', title: 'Overview tiles and chart edge values', view: 'overview' },
   { area: 'Design hub', state: 'open', item: 'The hub has no specimens for the six Overview tiles that the root mockup now draws after Cash flow: Week, Top spending, Net worth, Liabilities, Assets, and the first goal. The Charts gallery has no tile for them, so the tiles and their hidden and empty versions can be reviewed only in the root mockup.', source: 'index.html', note: 'DESIGN.md §4', title: 'Overview tile specimens', view: 'charts' },
   { area: 'Design hub', state: 'applied', item: 'Screens wall by the 2026-10-08 audit (finding IX-7): the Screens and surfaces part opens with a wall of live frames. The five root screens (Overview, Transactions, Planning, Capital, Analytics) are the root mockup itself, scaled to 220 pt wide with the device bezel, and one frame follows for each other mockup. A frame mounts when it scrolls into view, ignores the pointer, is hidden from VoiceOver, and follows the shared review state; its caption is a link that opens the full mockup, with its panel and the shared state, in a new tab. The row scrolls inside its own container. Each mockup reads the address key frame=1 and then shows only its device or its boards. An artifact card is a title row with its Open and Handoff links, one sentence of what it owns, and its own controls with the embed button; the full ownership text, the limits, the DESIGN.md sections, the test path, and the address sit in a native Details disclosure. The frames are local files, so the page still loads no network resource. test_design_index_screens.py keeps the wall, the frame key, and the cards in step.', source: 'index.html', note: 'DESIGN.md \u00a71, \u00a74', title: 'Screens wall', view: 'screens' },
-  { area: 'Design hub', state: 'applied', item: 'Decision cards by the 2026-10-08 audit (finding IX-8): the Open decisions part is a board of cards, one for each entry of this list with its full text, grouped by area under a heading with its count. A header sentence counts the states from the same list. A state control (All, Proposal, Open, Accepted, Applied, Comparison only) and area chips filter the cards. They hide cards and never remove one, and a status line says how many show. Areas and cards go by state first (proposals, open, accepted, applied, comparison only) and then by area. A card shows its state, the item, the DESIGN.md rule it would change or follows, its source, and an Open link. Where an item maps to an address key that a mockup reads, the card shows two live frames of that mockup, one for each option, with the option key set after the shared review state: Ink lead (lead), Sticker chips (chips), the Harbor palette (pal), and the Outline and Tile sticker styles (sticker). The two motion items point to the Motion board, where the Motion control switches Full and Reduced. The other items open the mockup on the screen that shows them.', source: 'index.html', note: 'DESIGN.md §15 (a reference proposes; the owner decides)', title: 'Decision cards', view: 'open' },
+  { area: 'Design hub', state: 'applied', item: 'Decision cards by the 2026-10-08 audit (finding IX-8): the Open decisions part is a board of cards, one for each entry of this list with its full text, grouped by area under a heading with its count. A header sentence counts the states from the same list. A state control (All, Proposal, Open, Accepted, Applied, Comparison only) and area chips filter the cards. They hide cards and never remove one, and a status line says how many show. Areas and cards go by state first (proposals, open, accepted, applied, comparison only) and then by area. A card shows its state, the item, the DESIGN.md rule it would change or follows, its source, and an Open link. Where an item maps to an address key that a mockup reads, the card shows two live frames of that mockup, one for each option, with the option key set after the shared review state: Ink lead (lead), Sticker chips (chips), the Slate palette (pal), and the Outline and Tile sticker styles (sticker). The two motion items point to the Motion board, where the Motion control switches Full and Reduced. The other items open the mockup on the screen that shows them.', source: 'index.html', note: 'DESIGN.md §15 (a reference proposes; the owner decides)', title: 'Decision cards', view: 'open' },
 ];
 const STATE_WORD = { accepted: 'Accepted', proposal: 'Proposal', open: 'Open', applied: 'Applied', reference: 'Comparison only' };
 
@@ -1084,16 +1105,8 @@ const STATE_WORD = { accepted: 'Accepted', proposal: 'Proposal', open: 'Open', a
 const CATS = [['housing', 'Housing', 'house'], ['groceries', 'Groceries', 'shopping-basket'], ['eating', 'Eating out', 'utensils'], ['transport', 'Transport', 'bus'], ['travel', 'Travel', 'plane'], ['subs', 'Subscriptions', 'calendar-sync'], ['health', 'Health', 'heart-pulse'], ['fees', 'Fees', 'receipt-text']];
 const UNCAT = ['uncat', 'Uncategorized', 'circle-dashed'];
 /* Values mirror the tokens of the .spec and .spec.dark rules above; test_design_index_palette.py compares them with the stylesheet. Light first, then dark. */
-const TOKEN_HEX = {
-  label: ['#000000', '#FFFFFF'], label2: ['#3C3C43 60%', '#EBEBF5 60%'], ink: ['#1D1D1F', '#F2F2F7'], track: ['#767680 16%', '#767680 28%'],
-  fill: ['#787880 16%', '#787880 32%'], sep: ['#3C3C43 29%', '#545458 65%'], lead: ['#F2F2F7', '#1C1C1E'], pos: ['#00812F', '#30D158'],
-  warn: ['#B94E00', '#FF9230'], neg: ['#D41329', '#FF5B5D'], neutral: ['#6C6C70', '#98989D'],
-};
-const CAT_HEX = {
-  housing: ['#7D5B43', '#B78A66'], groceries: ['#008575', '#00DAC3'], eating: ['#A16A00', '#FFD600'], transport: ['#007EAE', '#53D1FF'], travel: ['#743DD4', '#B082F7'],
-  subs: ['#B02FC2', '#E33EFA'], health: ['#C4267A', '#FF5FAE'], fees: ['#6A7B27', '#BCD155'], uncat: ['#6C6C70', '#8E8E93'],
-};
-const TINT_YES = ['The one prominent action', 'Links', 'Selection, toggles, and focus', 'The current period of a trend line', 'Context covers and artwork'];
+const CAT_HEX = Object.fromEntries(Object.entries(COLOR_TOKENS.categories).map(([k, v]) => [k, [v.light, v.dark]]));
+const TINT_YES = ['The one prominent action (its background)', 'Links, with an underline or a chevron', 'Selection, toggles, and focus', 'In-content icon buttons and the space monogram', 'The current period of a trend line, with a heavier stroke and an end dot', 'Context covers'];
 const TINT_NO = ['Other chart marks: columns, bars, strips', 'Row icons', 'Category and decorative tiles', 'Emphasis text', 'Spacing and legend marks'];
 /* ----- chart gallery (DESIGN.md §5). The facts below are copied from mockups/root-screens.html; test_design_index_charts.py compares them with the root fixture so the two cannot drift. The gallery draws the same markup and sizes as cashChart, flowChart, paceChart, mini, categoryBreakdown, netWorthChart, and the goal ring, and it does not load the mockup script. ----- */
 const CASH_MODES = ['Over time', 'Flow'];
@@ -1755,51 +1768,68 @@ function motionHTML() {
   return `${bar}<div class="mo-grid">${MB_CARDS.map(card).join('')}</div>`;
 }
 
+/* Color math for the review board: OKLab distance, hue gap, and Machado 2009 color-vision-deficiency simulation. */
+const CVD_M = { protanopia: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]], deuteranopia: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]], tritanopia: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.303900]] };
+const toLin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const toEnc = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+const linRgb = (hex) => [1, 3, 5].map((i) => toLin(parseInt(hex.slice(i, i + 2), 16) / 255));
+const okLab = ([r, g, b]) => { const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), q = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b); return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * q, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * q, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * q]; };
+const deltaE = (a, b) => Math.hypot(...okLab(linRgb(a)).map((x, i) => x - okLab(linRgb(b))[i]));
+const hueGap = (a, b) => { const h = (x) => { const [, A, B] = okLab(linRgb(x)); return (Math.atan2(B, A) * 180 / Math.PI + 360) % 360; }; const d = Math.abs(h(a) - h(b)) % 360; return Math.min(d, 360 - d); };
+const cvdHex = (hex, kind) => { const v = linRgb(hex), M = CVD_M[kind]; return '#' + M.map((row) => Math.round(toEnc(Math.min(1, Math.max(0, row[0] * v[0] + row[1] * v[1] + row[2] * v[2]))) * 255).toString(16).padStart(2, '0')).join('').toUpperCase(); };
+
 const SPECIMENS = {
   tokens() {
-    const dark = S.mode === 'dark' ? 1 : 0, pal = PALETTES.find((p) => p.id === S.pal), step = dark ? 22 : 14;
-    const tok = (name, css, hex, note, tint) => `<div class="tok"><i style="background:${css}"></i><span><b>${esc(name)}</b><code>${esc(hex)}</code><small>${esc(note)}</small><em>May carry tint: ${tint ? 'yes' : 'no'}</em></span></div>`;
-    const t = (name, key, note) => tok(name, `var(--${key})`, TOKEN_HEX[key][dark], note, false);
-    const cat = ([id, name, icon]) => `<div class="tok cat"><span class="pair2"><span class="g" style="--cc:var(--c-${id})">${lc(icon)}</span><i style="background:var(--c-${id})"></i></span><span><b>${esc(name)}</b><code>${esc(CAT_HEX[id][dark])}</code><small>Tile step ${step} %</small></span></div>`;
-    return `<p class="cap">Semantic tokens in the ${S.mode} appearance with the ${esc(pal.name)} tint. Values are those of the root mockup.</p>
+    const T = COLOR_TOKENS, modes = [['light', 'Light', ''], ['dark', 'Dark', ' dark'], ['icl', 'Increase Contrast light', ' ic'], ['icd', 'Increase Contrast dark', ' ic dark']];
+    const all = [...CATS, UNCAT], shares = [30, 18, 14, 11, 9, 7, 5, 4, 2];
+    const panel = ([m, title, cls]) => `<div class="pv${cls}" data-pal="${S.pal}" role="group" aria-label="${esc(title)}">
+        <div class="pvh"><span>${esc(title)}</span></div>
+        <div class="txt"><b>€372.00 spent</b><span>of the €1,200.00 budget</span><small>Caption · September</small></div>
+        <span class="chip">${lc('shopping-basket')}Groceries</span>
+        <div class="st" style="color:var(--pos)">${sf('plus')}<span>Income €1,850.00</span></div>
+        <div class="st" style="color:var(--warn)">${sf('exclamationmark.triangle')}<span>Ahead of even pace</span></div>
+        <div class="st" style="color:var(--neg)">${sf('exclamationmark.circle')}<span>Over by €42.00</span></div>
+        <div class="cats">${all.map(([id, name, icon], i) => `<div class="crow" style="--cc:var(--c-${id})"><span class="g">${lc(icon)}</span><div><div>${esc(name)}</div><div class="bar"><i style="width:${shares[i] * 3}%"></i></div></div><code>${T.categories[id][m]}</code></div>`).join('')}</div>
+        <div class="strip" role="img" aria-label="Category share strip">${all.map(([id], i) => `<i style="flex:${shares[i]};background:var(--c-${id})"></i>`).join('')}</div>
+      </div>`;
+    const sim = (hex, kind) => cvdHex(hex, kind);
+    const cvd = (m) => `<div class="cvd">${[['normal', 'Normal vision'], ['protanopia', 'Protanopia'], ['deuteranopia', 'Deuteranopia'], ['tritanopia', 'Tritanopia']].map(([k, label]) =>
+      `<div class="r"><span>${label}</span><div class="s" role="img" aria-label="${label}: category colors in the ${m} mode">${all.map(([id]) => `<i style="background:${k === 'normal' ? T.categories[id][m] : sim(T.categories[id][m], k)}" title="${id}"></i>`).join('')}</div></div>`).join('')}</div>`;
+    const pal = T.palettes[S.pal] || T.palettes[T.defaultPalette];
+    const neighbor = (title, a, b, la, lb) => `<div class="nb2"><b>${esc(title)}</b>${['light', 'dark'].map((m) => `<div class="sw"><i style="background:${a[m]}"></i><i style="background:${b[m]}"></i><span>${m} · ${hueGap(a[m], b[m]).toFixed(1)}° · ΔE ${deltaE(a[m], b[m]).toFixed(3)}</span></div>`).join('')}<small>${esc(la)} next to ${esc(lb)}</small></div>`;
+    return `<div class="board">
+      <p class="bnote">Semantic tokens in all four contrast modes with the ${esc(pal.name)} palette (owner decision 2026-10-13). Values come from docs/design/color-tokens.json through tools/color_tokens.py.</p>
       <div class="tintuse">
         <div><h4>May carry the tint: yes</h4><ul>${TINT_YES.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
         <div><h4>May carry the tint: no</h4><ul>${TINT_NO.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
       </div>
-      <div class="tokens">
-        ${tok('Tint', 'var(--tint)', dark ? pal.dark : pal.deep, 'controls, current period, covers', true)}${t('Label', 'label', 'text, hero, data spans')}${t('Secondary label', 'label2', 'captions, connective words')}
-        ${t('Chart ink', 'ink', 'neutral columns and lines')}${t('Track', 'track', 'column tracks, bars')}${t('Fill', 'fill', 'chips, segmented controls')}
-        ${t('Separator', 'sep', 'inset hairlines')}${t('Lead sheet', 'lead', 'grouped background surface')}${t('Positive', 'pos', 'income only')}
-        ${t('Warning', 'warn', 'with its symbol and word')}${t('Negative', 'neg', 'with its symbol and word')}${t('Neutral', 'neutral', 'uncategorized, information')}
-      </div>
-      <p class="cap">All nine category identity colors, Uncategorized included. Each shows the glyph on its tile step (14 % in light, 22 % in dark, mixed into the surface) beside the bare color. The name is the text equivalent.</p>
-      <div class="tokens">${[...CATS, UNCAT].map(cat).join('')}</div>`;
+      <div class="pvs">${modes.map(panel).join('')}</div>
+      <h4>Category colors under simulated color-vision deficiency</h4>
+      <p class="bnote">Machado 2009 simulation, light and dark modes. The icon and the name stay the primary cues; the gate floor is 0.035 OKLab between any two categories.</p>
+      <div class="pvs"><div class="pv" data-pal="${S.pal}">${cvd('light')}</div><div class="pv dark" data-pal="${S.pal}">${cvd('dark')}</div></div>
+      <h4>Accepted neighbors (owner decision 2026-10-13)</h4>
+      <div class="nbs">${neighbor('Housing and negative', T.categories.housing, T.status.neg, 'A housing bar', 'an Over row with its symbol')}${neighbor('Fees and positive', T.categories.fees, T.status.pos, 'A fees bar', 'income with its plus sign')}${neighbor('Transport and the Slate tint', T.categories.transport, T.palettes.slate.tint, 'A transport bar', 'an underlined link')}${neighbor('Travel and the Slate tint', T.categories.travel, T.palettes.slate.tint, 'A travel bar', 'an underlined link')}</div>
+    </div>`;
   },
   palettes() {
-    const dark = S.mode === 'dark';
-    const tile = (p) => {
-      const tint = dark ? p.dark : p.deep, on = dark ? p.darkInk : '#FFFFFF';
-      const sel = p.id === S.pal;
-      const prop = (key) => (p.proposal && (key === 'middle' || key === 'pale') ? '<small>Proposal</small>' : '');
-      const band = (key, label) => `<div><b>${label}</b><code>${p[key] || '—'}</code>${prop(key)}</div>`;
-      const px = (i) => 4 + i * 34, py = [34, 30, 24, 20, 14];
-      const earlier = py.map((y, i) => `${i ? 'L' : 'M'}${px(i)} ${y}`).join(' ');
-      return `<li class="ptile" data-palette="${p.id}"${sel ? ' aria-current="true"' : ''} style="--tint:${tint};--on-tint:${on}">
-        <div class="ph"><div><h4>${esc(p.name)}</h4>${sel ? '<em>Selected</em>' : ''}</div><small>${esc(p.status)}${p.date ? ` · <span class="nb">${esc(p.date)}</span>` : ''}</small><small>${esc(p.note)}</small></div>
-        <div class="bandbar" aria-hidden="true">${[p.deep, p.middle, p.pale].filter(Boolean).map((c) => `<i style="background:${c}"></i>`).join('')}</div>
-        <div class="bandtxt">${band('deep', 'Deep')}${band('middle', 'Middle')}${band('pale', 'Pale')}</div>
-        <div class="pdark">Dark tint <code>${p.dark}</code></div>
-        <div class="proles">
-          <div class="prole"><div class="k">Prominent action</div><span class="btn-prom">${sf('plus')}Add</span></div>
-          <div class="prole"><div class="k">Selected segment</div><span class="seg">${CASH_MODES.map((x, i) => `<span${i === 0 ? ' class="on"' : ''}>${x}</span>`).join('')}</span></div>
-          <div class="prole"><div class="k">Link</div><span class="lnk">Show as list</span></div>
-          <div class="prole"><div class="k">Current period of a trend line</div>
-            <svg class="chart" viewBox="0 0 180 44" role="img" aria-label="${esc(p.name)} trend line: earlier periods neutral, the current period and its end dot in the tint"><path d="${earlier}" fill="none" stroke="var(--label2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M${px(4)} 14 L172 9" fill="none" stroke="var(--tint)" stroke-width="2.5" stroke-linecap="round"/><circle cx="172" cy="9" r="4.5" fill="var(--tint)" stroke="var(--bg)" stroke-width="2"/></svg></div>
-          <div class="prole"><div class="k">${p.middle ? 'Trip cover: middle color, pale artwork' : 'Trip cover: deep color, white artwork'}</div><div class="pcover" style="background:${coverOf(p).bg};color:${coverOf(p).art}">${lc('luggage')}</div></div>
-        </div>
+    const T = COLOR_TOKENS, modes = [['light', 'Light', ''], ['dark', 'Dark', ' dark'], ['icl', 'IC light', ' ic'], ['icd', 'IC dark', ' ic dark']];
+    const px = (i) => 4 + i * 34, earlier = [34, 30, 24, 20, 14].map((y, i) => `${i ? 'L' : 'M'}${px(i)} ${y}`).join(' ');
+    const cell = (id, p) => ([m, title, cls]) => `<div class="pv${cls}" data-pal="${id}" role="group" aria-label="${esc(p.name)} ${esc(title)}">
+        <div class="pvh"><span>${esc(title)}</span><code>${p.tint[m]}</code></div>
+        <span class="act">${sf('plus')}Add</span>
+        <span class="lnk2">Show as list ${sf('chevron.forward')}</span>
+        <span class="seg">${CASH_MODES.map((x, i) => `<span${i === 0 ? ' class="on"' : ''}>${x}</span>`).join('')}</span>
+        <div class="chk"><span>September</span>${sf('checkmark')}</div>
+        <svg class="chart2" viewBox="0 0 180 44" role="img" aria-label="Trend line: earlier periods neutral, the current period in the tint with a heavier stroke and an end dot"><path d="${earlier}" fill="none" stroke="var(--neutral)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M${px(4)} 14 L172 9" fill="none" stroke="var(--tint)" stroke-width="3.5" stroke-linecap="round"/><circle cx="172" cy="9" r="4.5" fill="var(--tint)" stroke="var(--bg)" stroke-width="2"/></svg>
+        <svg class="chart2" viewBox="0 0 180 40" role="img" aria-label="Chart ink columns on tracks">${[22, 30, 14, 34, 26, 18].map((h, i) => `<rect x="${4 + i * 30}" y="2" width="18" height="36" rx="5" fill="var(--track)"/><rect x="${4 + i * 30}" y="${38 - h}" width="18" height="${h}" rx="5" fill="var(--ink)"/>`).join('')}</svg>
+        <div class="cvr"><span>Lisbon trip</span><span class="cart"><i style="background:var(--cv-mid)"></i><i style="background:var(--cv-pale)"></i></span></div>
+      </div>`;
+    const row = ([id, p]) => `<li class="prow" data-palette="${id}"${id === S.pal ? ' aria-current="true"' : ''}>
+        <div class="phead"><h4>${esc(p.name)}${id === T.defaultPalette ? ' · default' : ''}</h4>${id === S.pal ? '<em>Selected</em>' : ''}<small>${esc(PALETTE_NOTES[id] || '')}</small></div>
+        <div class="pvs">${modes.map(cell(id, p)).join('')}</div>
       </li>`;
-    };
-    return `<ul class="pgrid" aria-label="Palettes">${PALETTES.map(tile).join('')}</ul>${PALETTES.some((p) => p.proposal) ? '<p class="pnote">Harbor defines only a tint in DESIGN.md. Its middle and pale colors are proposals of the root mockup.</p>' : ''}`;
+    return `<ul class="board" aria-label="Palettes" style="list-style:none;margin:0;padding:0">${Object.entries(T.palettes).map(row).join('')}</ul>
+      <p class="bnote">Each panel uses fixed contrast modes; the token board below follows the selected palette.</p>`;
   },
   type() {
     return `<div class="sheet">
@@ -1929,7 +1959,7 @@ const AB = {
   ink: { what: 'Lead sheet', artifact: 'root', own: { screen: 'overview' }, size: WALL_FRAME.root, note: 'The Ink lead is a light appearance only, so both frames ignore the shared appearance.',
     a: { label: 'Paper, the default', keys: 'lead=paper&mode=light' }, b: { label: 'Ink, the proposal', keys: 'lead=ink&mode=light' } },
   palette: { what: 'Palette', artifact: 'root', own: { screen: 'overview' }, size: WALL_FRAME.root, note: 'Both frames ignore the shared palette.',
-    a: { label: 'Harbor, accepted', keys: 'pal=harbor' }, b: { label: 'Lagoon, still available', keys: 'pal=lagoon' } },
+    a: { label: 'Slate, accepted', keys: 'pal=slate' }, b: { label: 'Graphite, still available', keys: 'pal=graphite' } },
   styles: { what: 'Sticker style', artifact: 'difference', own: {}, size: [420, 400, 20], note: 'Outline is the third style of this proposal. Open the catalog to compare all three.',
     a: { label: 'Sticker, the default', keys: 'chips=sticker' }, b: { label: 'Tile, the proposal', keys: 'chips=tile' } },
 };

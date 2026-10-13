@@ -137,7 +137,7 @@ class MotionBoardTests(unittest.TestCase):
     def test_nothing_plays_on_load_or_when_the_review_state_changes(self):
         script = """
             board();
-            index.run("S.mode = 'dark'; S.pal = 'copper'; renderSpecimens();");
+            index.run("S.mode = 'dark'; S.pal = 'stone'; renderSpecimens();");
             assert.equal(calls.length, 0, 'no animation without a Replay');
             assert.equal(index.run('timers').length, 0, 'no timer without a Replay');
             assert.equal(card('amount').querySelector('.mo-state').textContent, 'Not played. Press Replay.');
@@ -329,7 +329,7 @@ class MotionBoardTests(unittest.TestCase):
             assert.deepEqual(run.filter((c) => c !== zoom).map((c) => [c.cls, ms(c)]), [['dt', 200]]);
             assert.equal(frame('trip').querySelector('.mo-trip').getAttribute('data-st'), 'detail');
             const cover = frame('trip').querySelector('.cv');
-            assert.ok(cover.getAttribute('style').includes('background:#1F6F7F'), 'the solid Harbor cover uses the deep tint (no middle color)');
+            assert.ok(cover.getAttribute('style').includes(`background:${index.run('COLOR_TOKENS.palettes[S.pal].cover.deep')}`), 'the solid cover uses the deep cover color of the palette');
             assert.ok(cover.querySelector('svg.lc'), 'a Lucide luggage');
             calls.length = 0;
             later()[0].fn();

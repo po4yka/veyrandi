@@ -178,27 +178,27 @@ class FoundationsPairTests(unittest.TestCase):
             const stages = ['<div class="stage" data-stage="color"><div class="spec" data-spec="tokens"></div><p class="stage-state"></p></div>',
               '<div class="stage" data-stage="blocks"><div class="spec proof" data-proof="blocks"></div><p class="stage-state"></p></div>'].join('');
             index.document.innerHTML = stages;
-            index.run("Object.assign(S, { mode: 'dark', pal: 'copper', size: 'xxL' }); renderSpecimens();");
+            index.run("Object.assign(S, { mode: 'dark', pal: 'stone', size: 'xxL' }); renderSpecimens();");
             const [color, blocks] = index.document.querySelectorAll('.stage');
             for (const stage of [color, blocks]) {
               assert.equal(stage.className, 'stage dark');
-              assert.equal(stage.getAttribute('data-pal'), 'copper');
+              assert.equal(stage.getAttribute('data-pal'), 'stone');
             }
-            assert.equal(color.querySelector('.stage-state').textContent, 'Live specimen · Dark · Copper · xxL text');
-            assert.equal(blocks.querySelector('.stage-state').textContent, 'Mockups open in · Dark · Copper · xxL text');
+            assert.equal(color.querySelector('.stage-state').textContent, 'Live specimen · Dark · Stone · xxL text');
+            assert.equal(blocks.querySelector('.stage-state').textContent, 'Mockups open in · Dark · Stone · xxL text');
             assert.equal(color.querySelector('.spec').className, 'spec dark xl');
             assert.equal(blocks.querySelector('.spec').className, 'spec proof dark xl');
-            assert.ok(color.querySelector('.spec').innerHTML.includes('Semantic tokens in the dark appearance'));
+            assert.ok(color.querySelector('.spec').innerHTML.includes('Semantic tokens in all four contrast modes with the Stone palette'));
             const links = blocks.querySelectorAll('a');
             assert.equal(links.length, index.run('PROOFS.blocks.length'));
             for (const link of links) {
               assert.match(link.getAttribute('href'), /^mockups\\/[a-z-]+\\.html#/);
-              assert.ok(link.getAttribute('href').includes('mode=dark') && link.getAttribute('href').includes('pal=copper'), link.getAttribute('href'));
+              assert.ok(link.getAttribute('href').includes('mode=dark') && link.getAttribute('href').includes('pal=stone'), link.getAttribute('href'));
               assert.equal(link.getAttribute('target'), '_blank');
             }
-            index.run("Object.assign(S, { mode: 'light', pal: 'harbor', size: 'L' }); renderSpecimens();");
+            index.run("Object.assign(S, { mode: 'light', pal: 'slate', size: 'L' }); renderSpecimens();");
             assert.equal(color.className, 'stage');
-            assert.equal(color.querySelector('.stage-state').textContent, 'Live specimen · Light · Harbor · L text');
+            assert.equal(color.querySelector('.stage-state').textContent, 'Live specimen · Light · Slate · L text');
         """
         result = run_node(script, str(INDEX))
         self.assertEqual(result.returncode, 0, result.stderr)

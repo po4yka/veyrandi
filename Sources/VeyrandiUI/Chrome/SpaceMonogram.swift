@@ -26,7 +26,7 @@
                 .accessibilityHidden(true)
         }
 
-        /// White on the light tint; the dark tint is light, so it needs the dark Harbor ink.
+        /// White on the light tint; the dark tint is light, so it needs the dark on-tint ink.
         private var ink: Color {
             Color(ShellTint.inkAssetName, bundle: VeyrandiTypography.localizationBundle)
         }

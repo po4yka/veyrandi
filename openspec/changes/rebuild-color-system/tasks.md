@@ -60,24 +60,24 @@
 
 ## 5. Design index and native shell tint together (after 4.2; keeps the parity test green)
 
-- [ ] 5.1 Write the failing tests first and observe red:
+- [x] 5.1 Write the failing tests first and observe red:
   - `test_design_index.py`: `pal=bogus` and `pal=harbor` select Slate; the default hash has `pal=slate`; round-trip `pal=stone`
   - `test_design_index_palette.py`: ids and values are read from `color-tokens.json`
   - `test_color_asset_parity.py`: nesting-aware parsing (base values outside at-rules; IC values from media and `.ic` rules); `SOURCES` maps the colorsets to the Slate tokens, including the high-contrast appearances
   - `ShellTintTests`: the Slate values for light, dark, and high-contrast appearances
-- [ ] 5.2 Add the markers to `docs/design/index.html` and run `--write --target docs/design/index.html` and `--write --target colorsets` in the same step. Move the rebuilt specimens from the scratch board. Update these places:
+- [x] 5.2 Add the markers to `docs/design/index.html` and run `--write --target docs/design/index.html` and `--write --target colorsets` in the same step. Move the rebuilt specimens from the scratch board. Update these places:
   - the `REVIEW.pal` options
   - the A/B wall frames (lines 1929-1931)
   - the registry and decision entries at lines 588, 625, 795 (the no-numeric-gate decision), 1004 (the Harbor palette), 1072, and 1078
   - the comments in `ShellTint.swift` and `SpaceMonogram.swift`
   - the reference ratio in `ShellAddInkTests`
-- [ ] 5.3 Update `test_design_index_decisions.py`, `test_design_index_foundations.py`, `test_design_index_motion.py`, `test_design_index_charts.py` (lines 183 and 203), and `test_design_index_screens.py` to read from the token source. Run `-p 'test_design_index*.py'`, `test_color_asset_parity.py`, the gate on the index, and the Swift shell tests. Observe green.
+- [x] 5.3 Update `test_design_index_decisions.py`, `test_design_index_foundations.py`, `test_design_index_motion.py`, `test_design_index_charts.py` (lines 183 and 203), and `test_design_index_screens.py` to read from the token source. Run `-p 'test_design_index*.py'`, `test_color_asset_parity.py`, the gate on the index, and the Swift shell tests. Observe green.
 - [ ] 5.4 Run `./tools/build.sh` and the focused shell UI lane from `docs/testing.md`. In the dark appearance and in IC, inspect the system-drawn tinted controls: the Add action, toggles, sidebar selection, and the monogram. Set `ShellTintInk` explicitly where the contrast is below 4.5:1. If a system control cannot take an explicit on-tint color, record it as an open defect with its measured ratio in `evidence.md`; this does not close the task.
 
 ## 6. DESIGN.md
 
-- [ ] 6.1 Write the DESIGN.md parity test and observe red: the §9 value tables (palettes, status, categories, system label alphas) are compared with `color-tokens.json`.
-- [ ] 6.2 Rewrite §9 "Palette and appearance" from scratch, marked as owner decisions of the acceptance date:
+- [x] 6.1 Write the DESIGN.md parity test and observe red: the §9 value tables (palettes, status, categories, system label alphas) are compared with `color-tokens.json`.
+- [x] 6.2 Rewrite §9 "Palette and appearance" from scratch, marked as owner decisions of the acceptance date:
   - the four layers and the role table
   - the system label alphas and the tertiary-label rule
   - the palette, status, and category tables, so that the category set is in DESIGN.md
@@ -87,26 +87,26 @@
   - the tint roles and the non-color cues (D9)
   - the no-gradient rule, kept as is
   - Observe 6.1 green.
-- [ ] 6.3 Replace the §11 contrast decision of 2026-10-06 with the floors. Update these places:
+- [x] 6.3 Replace the §11 contrast decision of 2026-10-06 with the floors. Update these places:
   - §1 decision rows (Palette, Color use, Theme)
   - §2 identity lines (175-186)
   - §5 line 690 ("no numeric contrast minimum" for rings)
   - §7 line 859 (story cover)
-- [ ] 6.4 Reconcile the color wording in §4, §5, §6, §8, §10, §12, §14, and §16 with the new roles. Remove each Harbor, Lagoon, Verdant, Twilight, Copper, `--tint-text`, `--tint-lead`, and "dark tint" reference.
+- [x] 6.4 Reconcile the color wording in §4, §5, §6, §8, §10, §12, §14, and §16 with the new roles. Remove each Harbor, Lagoon, Verdant, Twilight, Copper, `--tint-text`, `--tint-lead`, and "dark tint" reference.
 
 ## 7. Contracts, skills, and docs (after 4.2)
 
-- [ ] 7.1 `.agents/skills/ios-html-mockup/references/visual-system.md`:
+- [x] 7.1 `.agents/skills/ios-html-mockup/references/visual-system.md`:
   - rewrite the palette, status, category, and chart token tables
   - correct the separator and fill values (D2)
   - Update its SKILL.md (default palette, hash keys, the token source, and the gate).
-- [ ] 7.2 Update the color rules in these places:
+- [x] 7.2 Update the color rules in these places:
   - `ios-accessibility` (floors, required IC values, the tertiary-label rule)
   - `ios-charts` and `references/chart-forms.md` (palette ink and neutral, the current-period cue)
   - `ios-mockup-implementation` (token source mapping)
   - the `ios-app-icons` references (Harbor to Slate in `generation.md` lines 11 and 89, and `art-direction.md` line 59)
   - Run `python3 tools/verify-skills.py`.
-- [ ] 7.3 Update the docs:
+- [x] 7.3 Update the docs:
   - `docs/design/README.md` (the `pal` values)
   - `docs/design/AGENTS.md` (the token contract and markers, and "edit `color-tokens.json`, then run the tool")
   - `docs/design/mockups/README.md`
@@ -124,19 +124,19 @@ Do each step for each artifact in this order:
 | `widgets` | `test_mockup_design_audit_p2_widgets.py` |
 | `card-use-cases` and `difference-card` | `test_mockup_design_audit_p2_catalogs.py` |
 
-- [ ] 8.1 Write the artifact's failing runtime tests first and observe red:
+- [x] 8.1 Write the artifact's failing runtime tests first and observe red:
   - `pal=harbor` selects Slate and rewrites the address
   - the `PALS` ids
   - for `root-screens`: the Settings palette list with Slate as the default, and the Ink-lead tint
-- [ ] 8.2 Add the markers and run `--write --target <artifact>`. Update `S.pal`, the hash read and write, the review panel, and `stAppearance()` in `root-screens`. Observe 8.1 green.
-- [ ] 8.3 Replace the app-layer literal colors that duplicate a token:
+- [x] 8.2 Add the markers and run `--write --target <artifact>`. Update `S.pal`, the hash read and write, the review panel, and `stAppearance()` in `root-screens`. Observe 8.1 green.
+- [x] 8.3 Replace the app-layer literal colors that duplicate a token:
   - `color-mix(var(--tint) 86%,#000)`
   - `--tint-text`, `--tint-lead`, `--deep`, and `--cv-ink`
   - `#FFF` and `#1C1C1E` on identity glyphs; use `--on-identity`
   - Keep merchant brand colors, shadows, glass emulation, and the widget tinted and clear looks. List the kept literals in the handoff.
-- [ ] 8.4 Add the D9 cues where interactive text or the current period relies on the tint alone. Add a runtime test for each cue.
-- [ ] 8.5 Update the artifact's other template tests to read from the token source. Run the artifact's modules and the gate, and observe green.
-- [ ] 8.6 Render the changed states in a browser:
+- [x] 8.4 Add the D9 cues where interactive text or the current period relies on the tint alone. Add a runtime test for each cue.
+- [x] 8.5 Update the artifact's other template tests to read from the token source. Run the artifact's modules and the gate, and observe green.
+- [x] 8.6 Render the changed states in a browser:
   - light, dark, and emulated `prefers-contrast: more`
   - normal and one larger text size
   - Slate and Graphite
@@ -148,7 +148,7 @@ Do each step for each artifact in this order:
 
 ## 9. Integration
 
-- [ ] 9.1 Add `tools/color_tokens.py --check --gate` and `token-matrix.py --gate` for each mockup and the index to `tools/check.sh`.
+- [x] 9.1 Add `tools/color_tokens.py --check --gate` and `token-matrix.py --gate` for each mockup and the index to `tools/check.sh`.
 - [ ] 9.2 Run `python3 tools/run-python-tests.py`, `./tools/check.sh`, and `./tools/openspec.sh validate rebuild-color-system --strict --no-interactive`.
 - [ ] 9.3 Run the stale-reference sweep and confirm that it prints nothing:
   - Pattern: `rg -n -i 'harbor|lagoon|verdant|twilight|copper|#1F6F7F|#4FB0BF|#062A30|--tint-text|--tint-lead|--cv-ink' DESIGN.md docs/design .agents/skills tools Sources Tests UITests docs/features`

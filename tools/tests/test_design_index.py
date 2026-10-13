@@ -10,7 +10,7 @@ DESIGN = ROOT / "docs/design"
 INDEX = DESIGN / "index.html"
 MOCKUPS = sorted((DESIGN / "mockups").glob("*.html"))
 CURRENT = ["card-use-cases", "difference-card", "root-screens", "upcoming-calendar", "widgets"]
-SHARED = {"mode": "dark", "pal": "copper", "size": "xxL", "lang": "ru", "weekStart": "sunday"}
+SHARED = {"mode": "dark", "pal": "stone", "size": "xxL", "lang": "ru", "weekStart": "sunday"}
 
 
 def run_node(script, *args):
@@ -74,7 +74,7 @@ class DesignIndexTests(unittest.TestCase):
             state = json.loads(out[art_id])
             with self.subTest(artifact=art_id):
                 self.assertTrue(state["dark"], "appearance")
-                self.assertEqual(state["pal"], "copper", "palette")
+                self.assertEqual(state["pal"], "stone", "palette")
         self.assertEqual(json.loads(out["root"])["size"], "xxL")
         self.assertEqual(json.loads(out["root"])["lang"], "ru")
         self.assertEqual(json.loads(out["root"])["weekStart"], "sunday")
@@ -92,17 +92,25 @@ class DesignIndexTests(unittest.TestCase):
         script = """
             const index = loadMockup(process.argv[1]);
             index.run("OWN.root = { screen: 'capital' }; OWN.widgets = { hidden: '1', look: 'clear' };");
-            assert.ok(index.run("mockupHash('root')").startsWith('screen=capital&mode=light&pal=harbor'));
-            assert.equal(index.run("mockupHash('widgets')"), 'mode=light&look=clear&hidden=1&pal=harbor&size=L&lang=en');
+            assert.ok(index.run("mockupHash('root')").startsWith('screen=capital&mode=light&pal=slate'));
+            assert.equal(index.run("mockupHash('widgets')"), 'mode=light&look=clear&hidden=1&pal=slate&size=L&lang=en');
             // Keys the index does not own survive a merge with the embed's current address.
             const merged = new URLSearchParams(index.run("mockupHash('root', S, OWN.root, 'screen=planning&chips=flat&lead=ink&mode=dark')"));
             assert.equal(merged.get('chips'), 'flat'); assert.equal(merged.get('lead'), 'ink');
             assert.equal(merged.get('screen'), 'capital'); assert.equal(merged.get('mode'), 'light');
-            // The index address accepts only known values.
-            index.run("S.pal = 'harbor';");
+            // The index address accepts only known values; an unknown or removed palette selects Slate.
+            index.run("S.pal = 'stone';");
             index.location.hash = '#mode=dark&pal=bogus&size=xxL&lang=fr&weekStart=sunday';
             index.run('readHash();');
-            assert.deepEqual(index.run('JSON.stringify(S)'), JSON.stringify({ mode: 'dark', pal: 'harbor', size: 'xxL', lang: 'en', weekStart: 'sunday', motion: 'full', glass: 'regular' }));
+            assert.deepEqual(index.run('JSON.stringify(S)'), JSON.stringify({ mode: 'dark', pal: 'slate', size: 'xxL', lang: 'en', weekStart: 'sunday', motion: 'full', glass: 'regular' }));
+            index.run("S.pal = 'stone';");
+            index.location.hash = '#pal=harbor';
+            index.run('readHash(); writeHash();');
+            assert.equal(index.run('S.pal'), 'slate');
+            assert.ok(index.location.hash.includes('pal=slate'));
+            index.location.hash = '#pal=stone';
+            index.run('readHash();');
+            assert.equal(index.run('S.pal'), 'stone', 'a known palette round-trips');
         """
         self.assert_node(script, str(INDEX))
 
@@ -128,7 +136,7 @@ class DesignIndexTests(unittest.TestCase):
             assert.equal(rows.length, index.run('DECISIONS.length'));
             assert.ok(rows.length >= 15);
             for (const row of rows) assert.ok(['accepted', 'proposal', 'open', 'applied', 'reference'].includes(row.getAttribute('data-decision-state')));
-            assert.ok(index.nodes.decisions.textContent.includes('Harbor palette'));
+            assert.ok(index.nodes.decisions.textContent.includes('Slate palette'));
         """
         self.assert_node(script, str(INDEX))
 
@@ -143,7 +151,7 @@ class DesignIndexTests(unittest.TestCase):
     def test_adopted_artwork_defaults_remain_distinct_from_proposals(self):
         script = """
             const index = loadMockup(process.argv[1]);
-            for (const term of ['Harbor palette', 'Sticker chips', 'trip-cover stickers']) {
+            for (const term of ['Slate palette', 'Sticker chips', 'trip-cover stickers']) {
               const decision = index.run(`DECISIONS.find(d => d.item.includes(${JSON.stringify(term)}))`);
               assert.equal(decision.state, 'accepted', term);
             }
@@ -152,7 +160,7 @@ class DesignIndexTests(unittest.TestCase):
             assert.equal(widgets.run('S.stickers'), true);
             for (const file of process.argv.slice(3)) {
               const app = loadMockup(file);
-              assert.equal(app.run('S.pal'), 'harbor');
+              assert.equal(app.run('S.pal'), 'slate');
               assert.equal(app.run('S.chips'), 'sticker');
               assert.equal(app.run('S.lead'), 'paper');
             }
@@ -164,16 +172,16 @@ class DesignIndexTests(unittest.TestCase):
     def test_card_catalogs_mirror_their_review_state_in_the_address(self):
         script = """
             const app = loadMockup(process.argv[1]);
-            app.location.hash = '#mode=light&lead=ink&chips=flat&card=page&lang=ru&width=440&pal=verdant';
+            app.location.hash = '#mode=light&lead=ink&chips=flat&card=page&lang=ru&width=440&pal=sage';
             app.run('readHash();');
             const s = JSON.parse(app.run('JSON.stringify(S)'));
             assert.equal(s.lead, 'ink'); assert.equal(s.dark, false); assert.equal(s.chips, 'flat'); assert.equal(s.card, 'page');
-            assert.equal(s.lang, 'ru'); assert.equal(s.width, 440); assert.equal(s.pal, 'verdant');
+            assert.equal(s.lang, 'ru'); assert.equal(s.width, 440); assert.equal(s.pal, 'sage');
             app.location.hash = '#mode=ink&lead=none&chips=none&sticker=tile&width=9999&pal=none';
             app.run('readHash();');
-            assert.deepEqual(JSON.parse(app.run('JSON.stringify(S)')), s, 'unknown values are ignored');
+            assert.deepEqual(JSON.parse(app.run('JSON.stringify(S)')), { ...s, pal: 'slate' }, 'unknown values are ignored; an unknown palette selects Slate');
             app.run('writeHash();');
-            assert.equal(app.location.hash, '#mode=light&lead=ink&chips=flat&card=page&lang=ru&width=440&pal=verdant');
+            assert.equal(app.location.hash, '#mode=light&lead=ink&chips=flat&card=page&lang=ru&width=440&pal=slate');
         """
         for name in ["card-use-cases", "difference-card"]:
             with self.subTest(mockup=name):

@@ -180,7 +180,7 @@ class ChartGalleryTests(unittest.TestCase):
             assert.deepEqual(gridY(index.run('galTrend()')), gridY(root.run('netWorthChart()')), 'trend gridlines');
             const paths = (x, stroke) => [...x.matchAll(new RegExp(`<path[^>]*d="([^"]*)"[^>]*stroke="${stroke}"`, 'g'))].map((m) => m[1]);
             assert.equal(paths(index.run('galTrend()'), 'var\\\\(--lead-ink2\\\\)')[0], paths(root.run('netWorthChart()'), 'var\\\\(--lead-ink2\\\\)')[0], 'earlier periods');
-            assert.equal(paths(index.run('galTrend()'), 'var\\\\(--tint\\\\)')[0], paths(root.run('netWorthChart()'), 'var\\\\(--tint-lead\\\\)')[0], 'current period');
+            assert.equal(paths(index.run('galTrend()'), 'var\\\\(--tint\\\\)')[0], paths(root.run('netWorthChart()'), 'var\\\\(--tint\\\\)')[0], 'current period');
         """
         self.assert_node(script)
 
@@ -200,7 +200,7 @@ class ChartGalleryTests(unittest.TestCase):
     def test_gallery_has_eight_tiles_each_with_a_rule_a_chart_and_a_text_equivalent(self):
         script = """
             index.document.innerHTML = '<div class="stage" data-stage="charts"><div class="spec" data-spec="charts"></div></div>';
-            index.run("Object.assign(S, { mode: 'light', pal: 'harbor', size: 'L' }); renderGallery();");
+            index.run("Object.assign(S, { mode: 'light', pal: 'slate', size: 'L' }); renderGallery();");
             const tiles = index.document.querySelectorAll('.ctile');
             assert.deepEqual(tiles.map((t) => t.getAttribute('data-tile')), JSON.parse(process.argv[3]));
             for (const tile of tiles) {

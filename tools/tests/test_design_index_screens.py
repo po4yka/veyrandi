@@ -34,7 +34,7 @@ class ScreensWallTests(unittest.TestCase):
         script = """
             const index = loadMockup(process.argv[1]);
             index.document.innerHTML = '<div id="wall"></div>';
-            index.run("Object.assign(S, { mode: 'dark', pal: 'copper', size: 'xxL', lang: 'ru', weekStart: 'sunday' }); renderWall();");
+            index.run("Object.assign(S, { mode: 'dark', pal: 'stone', size: 'xxL', lang: 'ru', weekStart: 'sunday' }); renderWall();");
             const rows = index.document.querySelectorAll('.wall-row');
             assert.equal(rows.length, 2, 'the root row and the row of the other mockups');
             const keys = (row) => row.querySelectorAll('[data-thumb]').map((t) => t.getAttribute('data-thumb'));
@@ -48,7 +48,7 @@ class ScreensWallTests(unittest.TestCase):
               assert.ok(href.startsWith('mockups/'), href);
               assert.ok(!href.includes('frame=1'), 'the link opens the full mockup, not the frame: ' + href);
               const q = new URLSearchParams(href.split('#')[1]);
-              assert.equal(q.get('mode'), 'dark'); assert.equal(q.get('pal'), 'copper');
+              assert.equal(q.get('mode'), 'dark'); assert.equal(q.get('pal'), 'stone');
               if (key.startsWith('root:')) {
                 assert.equal(q.get('screen'), key.slice(5)); assert.equal(q.get('lang'), 'ru'); assert.equal(q.get('size'), 'xxL');
                 assert.ok(href.startsWith('mockups/root-screens.html#'));
@@ -104,14 +104,14 @@ class ScreensWallTests(unittest.TestCase):
             const root = frames().filter((f) => f.getAttribute('src').startsWith('mockups/root-screens.html#'));
             assert.deepEqual(root.map((f) => new URLSearchParams(f.getAttribute('src').split('#')[1]).get('screen')), ['overview', 'transactions', 'planning', 'capital', 'analytics']);
             // A review change repaints every frame and every link through the address, without a new iframe.
-            index.run("S.pal = 'copper'; S.mode = 'dark'; S.lang = 'ru'; syncFrames();");
+            index.run("S.pal = 'stone'; S.mode = 'dark'; S.lang = 'ru'; syncFrames();");
             assert.equal(frames().length, 9);
             for (const frame of frames()) {
               const q = new URLSearchParams(frame.getAttribute('src').split('#')[1]);
-              assert.equal(q.get('pal'), 'copper'); assert.equal(q.get('mode'), 'dark'); assert.equal(q.get('frame'), '1');
+              assert.equal(q.get('pal'), 'stone'); assert.equal(q.get('mode'), 'dark'); assert.equal(q.get('frame'), '1');
             }
             for (const link of index.document.querySelectorAll('[data-thumb-open]')) {
-              assert.equal(new URLSearchParams(link.getAttribute('href').split('#')[1]).get('pal'), 'copper');
+              assert.equal(new URLSearchParams(link.getAttribute('href').split('#')[1]).get('pal'), 'stone');
             }
             // An artifact's own control reaches its frame too.
             index.run("OWN.widgets = { look: 'clear', hidden: '1' }; syncFrames();");

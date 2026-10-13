@@ -86,3 +86,86 @@
 
 - Red: `test_color_tokens.WriteAndCheckTests.test_ink_lead_selectors_take_the_dark_values` failed: the `ink-lead` marker option wrote no lead rules.
 - Green: `python3 -m unittest discover -s tools/tests -p 'test_color_tokens.py'` ran 18 tests, OK. The `ink-lead="TEMPLATE|..."` option writes the dark values for the Ink lead (without `--bg`), and the IC dark values in the media block. `{pal}` is replaced by `[data-pal=ID]`. This covers `.app.ink:not(.dark) .lead` and the catalogs' `.lead.cs-inkcard`.
+
+## 6. DESIGN.md (worker, reviewed by the parent)
+
+- 6.1 red: `python3 -m unittest discover -s tools/tests -p 'test_design_md_colors.py'` failed 8 of 8 against the old DESIGN.md. Seven tests found no §9 table with the required header, and the removed-terms test failed on line 94 and other lines.
+- 6.2 to 6.4: §9 "Palette and appearance" is rewritten as owner decisions of 2026-10-13: layers, roles, system label alphas, palettes, on-tint rule, covers, Ink lead, status, categories with the D5 gates, accepted neighbors, neutral first, non-color cues, floors and gate, and the no-gradient rule kept. §1, §2, §5, §7, §9 hierarchy, §11, and §16 are reconciled.
+- Green: the same command ran 8 tests, OK. `rg -n -i 'harbor|lagoon|verdant|twilight|copper|--tint-text|--tint-lead|dark tint|no mandatory numeric' DESIGN.md` prints nothing. `git diff --check` is clean. `test_design_index_motion.py` (it reads DESIGN.md) is OK.
+- Open for the owner: §5 (owner decision 2026-10-11) puts a tint mark at a price change in the subscription charge stream. That is a chart mark in the tint, which the D9 role list does not allow. It stays unchanged because it is an owner decision.
+
+## 7. Contracts, skills, and docs (worker, reviewed by the parent)
+
+- Rewritten from the token source:
+  - `visual-system.md` (color tables, separator .29 and fill .16, floors and gate, accepted neighbors) and the ios-html-mockup SKILL.md
+  - ios-accessibility (floors, required IC values, tertiary-label rule)
+  - ios-charts and chart-forms.md (palette ink, neutral, and track; the current-period cue)
+  - ios-mockup-implementation (JSON-to-asset mapping)
+  - the ios-app-icons references (Slate)
+  - `docs/design/README.md`, `docs/design/AGENTS.md`, `docs/design/mockups/README.md`, and f-080
+  - a dated note in `docs/color-palette-research.md`
+- `skills-lock.json` is updated for five skills by targeted hash replacement.
+- Checks: `python3 tools/verify-skills.py` verified 44 skills. `test_skill_integrity.py` ran 10 tests, OK. The stale-name sweep over the changed skill and doc files prints only history lines in `docs/color-palette-research.md`, which task 9.3 excludes.
+
+## 8. Mockups (three workers, reviewed by the parent)
+
+- root-screens:
+  - Red, 8.1: `cd tools/tests && python3 -m unittest test_root_mockup_colors` failed. PALS, the review panel, and Settings listed harbor, lagoon, verdant, twilight, and copper. The fallback raised a runtime error. The Ink-lead tint was `#1F6F7F`.
+  - Red, D9 (`NonColorCueTests`), against the original page: the net-worth stroke used `--tint-lead`, the link had no underline, and the trend strokes were equal (2.5 and 2.5).
+  - Green: all 39 owned and shared modules passed (1,625 tests). One Chrome timeout under parallel load passed on rerun.
+  - `token-matrix.py --gate`: 0 failures, 0 warnings.
+- upcoming-calendar and widgets:
+  - Red: calendar 6 tests with 14 failures, widgets 6 tests with 12 failures (token source, tint, StandBy values, link underline, trend cue).
+  - Green:
+    - `test_mockup_design_audit_p2_calendar`: 15 tests, OK.
+    - `test_upcoming_*`: 27 tests, OK.
+    - `test_mockup_design_audit_p2_widgets`: 14 tests, OK.
+    - `test_widget_mockup_*`: 9 tests, OK.
+  - Gate: 0 failures.
+  - Parent rerun: drift and gate are clean, and the modules pass. One calendar error came from the root worker's shared `token_block` helper. The helper was fixed to fall back to the whole stylesheet, and the test passes.
+- card-use-cases and difference-card:
+  - Red: 27 failures in 18 tests.
+  - Green: `test_mockup_design_audit_p2_catalogs` ran 19 tests, OK. The parent reran it after the `ink-lead-keep` change: 19 tests, OK.
+  - Gate: 0 failures.
+  - The D9 test passed on its first run, because no tint-only text exists in the catalogs (all tint text is in a button shape). It was not observed red.
+- Tool changes made by the parent during task 8, each red then green in `test_color_tokens.py` (19 tests, OK):
+  - the `ink-lead` option
+  - the `ink-lead-keep` option, which replaces the catalogs' hand list of 29 inherited token names (same names, generated)
+- Render checks (workers, headless Chrome, inspected PNGs):
+  - Slate and Graphite in light and dark, xxL, and the Ink lead.
+  - IC: DevTools `Emulation.setEmulatedMedia` for root-screens; a scratch copy with the media query forced on for the other pages.
+  - Reduce Transparency glass in root-screens and the catalogs.
+  - Not done: Differentiate Without Color as a separate state, Safari or Firefox, VoiceOver, and native rendering.
+- Open findings:
+  - On the Ink lead (a proposal), the toolbar Add button sits outside `.lead` and keeps the light tint: about 2.9:1 against `#131315`, and 1.7:1 in IC.
+  - Borderless text buttons in sheet action rows (Cancel, Retake) keep the native style, so the tint is their only cue. D9 asks for a non-color cue; native Button Shapes covers this on device.
+  - DESIGN.md §5 (owner decision 2026-10-11) keeps a tint mark at a price change in the subscription charge stream, which D9 does not list.
+  - Palette names stay English in Russian Settings.
+- 9.1: `tools/check.sh` runs `python3 tools/color_tokens.py --check --gate` and `token-matrix.py --gate --fail-only` for the index and the five mockups. A dry run of these lines passed.
+
+## 5. Design index and native shell tint
+
+- 5.1 red:
+  - `test_design_index_palette.py` was rewritten for the generated board: 8 of 11 failed (no markers, old PALETTES, old board markup). The 3 spacing and record tests passed.
+  - `test_design_index.py` was updated: an unknown or removed `pal` selects Slate and rewrites the address, the shared state uses `stone`, and the decision is named "Slate palette".
+  - `test_color_asset_parity.py` was rewritten to compare the color sets with the token source through `tools/color_tokens.py --check --target colorsets`, and to require four appearances. This is simpler than the planned nesting-aware CSS parse, with the same guarantee, because the index itself is checked against the source. 3 of 3 failed.
+  - `ShellTintTests` now reads its expected values from `docs/design/color-tokens.json` for light, dark, high-contrast light, and high-contrast dark. `swift test --filter ShellTintTests` failed on `entries.count == 4` and on the missing high-contrast entries.
+- 5.2: `docs/design/index.html` has the generated region (`scope=".spec,.stage,.pv" ic-class`) and `COLOR_TOKENS`, ported from the reviewed board by a scratch script:
+  - PALETTES, CAT_HEX, and the default are derived. TOKEN_HEX and the old tile CSS are removed.
+  - `.ctile` keeps only the lead surface.
+  - `readHash` sends an unknown palette to the default.
+  - The decisions, the evidence row, and the A/B palette frames are updated, and the hub "accepted" pill uses the Slate tint.
+  - `--write --target colorsets` wrote `ShellTint` and `ShellTintInk` with four appearances.
+  - Comments in `ShellTint.swift` and `SpaceMonogram.swift` are updated. `ShellAddInkTests` matches the dark on-tint `#0A1723` (it was the Harbor ink) and records white on the Slate light tint as 6.82:1.
+- Green:
+  - `test_design_index_palette`: 11 tests, OK.
+  - `test_color_asset_parity`: 3 tests, OK.
+  - `swift test --filter ShellTintTests`: 3 parameterized tests, 12 cases, passed.
+  - The index gate: 0 failures, 0 warnings, after the unused `--lead-warn` alias was removed.
+- 5.3: decisions, foundations, motion, charts, and screens tests use the new ids. The motion cover test reads the selected palette's `cover.deep`. The charts current-period path compares `var(--tint)` in both files. The foundations test checks the new token-board lead sentence. All pass after the mockup migration.
+- Full suite on the branch (`python3 tools/run-python-tests.py`): 2315 tests, 1 failed worker. The failure was `test_design_index_charts` "palette board selected segment": the new board had dropped the cash-flow segment role. The selected segment is restored in every panel and asserted in the palette test. `test_design_index_palette` (11 tests) and `test_design_index_charts` (17 tests) pass.
+- 5.4 build and lanes:
+  - `./tools/build.sh` passed.
+  - A dedicated Simulator was created: "Veyrandi color rebuild (27.0)", iPhone 18 Pro, iOS 27.0, UDID in `.local-output/color-sim-udid.txt`.
+  - `./tools/test-ios.sh unit`: 2146 of 2146 passed. This includes the compiled-color case with high-contrast traits.
+  - `./tools/test-ios.sh ui` ran while the full Python suite loaded the machine. 5 cases failed on the appearance precondition ("canvas must reach the requested appearance"), before any ink comparison. The 5 cases are rerun on their own (below).

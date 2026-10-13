@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 DESIGN = ROOT / "docs/design"
 INDEX = DESIGN / "index.html"
 ORDER = ["proposal", "open", "accepted", "applied", "reference"]
-AB = {"chips": ("chips", "sticker", "flat"), "ink": ("lead", "paper", "ink"), "palette": ("pal", "harbor", "lagoon"), "styles": ("chips", "sticker", "tile")}
+AB = {"chips": ("chips", "sticker", "flat"), "ink": ("lead", "paper", "ink"), "palette": ("pal", "slate", "graphite"), "styles": ("chips", "sticker", "tile")}
 HEAD = """
     const index = loadMockup(process.argv[1]);
     index.document.innerHTML = '<div id="decisions"></div>';
@@ -177,7 +177,7 @@ class DecisionCardsTests(unittest.TestCase):
     def test_ab_frames_carry_option_keys_that_the_mockup_reads_back(self):
         script = """
             const AB = JSON.parse(process.argv[2]);
-            index.run("Object.assign(S, { mode: 'dark', pal: 'copper', size: 'xxL', lang: 'ru' }); renderDecisions();");
+            index.run("Object.assign(S, { mode: 'dark', pal: 'stone', size: 'xxL', lang: 'ru' }); renderDecisions();");
             const list = index.run('DECISIONS');
             const withAb = list.filter((d) => d.ab);
             assert.equal(JSON.stringify(withAb.map((d) => d.ab).sort()), JSON.stringify(Object.keys(AB).sort()));
@@ -201,7 +201,7 @@ class DecisionCardsTests(unittest.TestCase):
                 values.push(q.get(key));
                 // The shared state reaches the frame, except the key that the option owns.
                 if (d.ab !== 'ink') assert.equal(q.get('mode'), 'dark');
-                if (d.ab !== 'palette') assert.equal(q.get('pal'), 'copper');
+                if (d.ab !== 'palette') assert.equal(q.get('pal'), 'stone');
                 if (d.ab === 'ink') assert.equal(q.get('mode'), 'light', 'the Ink lead is a light appearance');
                 const app = loadMockup('docs/design/mockups/' + file + '.html');
                 app.location.hash = '#' + href.split('#')[1];
