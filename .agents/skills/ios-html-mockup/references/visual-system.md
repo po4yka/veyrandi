@@ -84,8 +84,9 @@ Status (light / dark, text-safe on cards): positive #00812F / #30D158; warning #
 neutral (DESIGN.md §9). On a status chip, the symbol carries the status color and the text
 stays in label color. Positive marks income only; a reached goal is neutral.
 
-Category identity (light / dark / light Increase Contrast / dark Increase Contrast) keeps at
-least 20 degrees of OKLCH hue from each status hue (DESIGN.md §9):
+Category identity (light / dark / light Increase Contrast / dark Increase Contrast). The
+colors stay readable and distinct from status and selection colors where meaning needs it
+(DESIGN.md §9). OKLCH distances help review; no numeric hue distance is an acceptance gate:
 
 | Category | Light | Dark | Light IC | Dark IC |
 | --- | --- | --- | --- | --- |
@@ -100,7 +101,8 @@ least 20 degrees of OKLCH hue from each status hue (DESIGN.md §9):
 | Uncategorized | #6C6C70 | #8E8E93 | #555558 | #AEAEB2 |
 
 Fees is olive since 2026-10-12 (DESIGN.md §9): the earlier teal `#02828F` / `#02D2E1` was 5 to 7 degrees
-from the Harbor tint. Olive keeps at least 25 degrees from every category and status hue.
+from the Harbor tint. In the token report, olive is at least 25 degrees from every category
+and status hue; that value is advisory.
 
 The icon tile mixes the identity color with the actual surface: 14 % in light, 22 % in dark.
 Text never uses the category color on its own tile. A category always shows its name and
@@ -109,7 +111,7 @@ with no tile fill.
 
 Chart tokens: chart ink #1D1D1F / #F2F2F7 (#000 / #FFF with Increase Contrast); track = fill 3;
 income = positive; current-period line = palette tint at 2.5 pt; earlier periods =
-secondary label at 2 pt (at least 3:1 on the card). Hero currency: the caption color for financial text, Medium, about
+secondary label at 2 pt (readable on the card; DESIGN.md sets no mandatory contrast ratio). Hero currency: the caption color for financial text, Medium, about
 0.6 of the digit size, on the digit baseline.
 
 Check the token set with `python3 .agents/skills/ios-html-mockup/scripts/token-matrix.py
