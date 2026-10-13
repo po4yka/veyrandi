@@ -2899,3 +2899,13 @@ Profiles, source eligibility/rights/freshness, compatible results and retained f
 Native retrieval, approved production series, real source rights and offline durable storage remain unrun; statistics never replace local financial data.
 
 Existing statistical behavior was already implemented; production TDD red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_statistics.py -v`: 2 tests passed after correcting the test to select the Saved fact filter and the existing timed-out copy.
+
+## Application state: Offline — 2026-10-13
+
+Design read: the existing owner routes for state recovery; mode Preserve. Sources: DESIGN.md section 13, the application-wide audit matrix and `complete-application-state-matrix`.
+
+Local expense and complete transfer operations queue separately; deferred delivery, original unknown lookup and duplicate device receipts preserve EUR 892.00 source and EUR 100.00 destination. Connector backfill/cursor replay and resume have existing regressions.
+
+Real disk/cloud queues, cryptographic grants, native background delivery and relaunch acceptance remain deferred.
+
+Existing behavior was already implemented; production TDD red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_offline.py -v`: 1 mixed-command integration test passed. Accepted expense and complete transfer group are verified separately; transfers are not stored as duplicate expense rows.
