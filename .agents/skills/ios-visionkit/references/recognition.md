@@ -95,9 +95,10 @@ On synthetic receipts with clean monospaced text (EN: `TOTAL EUR   5.59`; RU:
 1. Find candidate totals: table rows or lines with total words in the receipt
    language, money detections, and the largest amount. Several plausible totals make
    the amount field unresolved (F-015).
-2. Normalize each amount text with the strict locale parser of
-   [ios-amount-display](../../ios-amount-display/SKILL.md#amount-input) to the
-   canonical form, then build `Money(_:currency:)`. It throws on invalid text; show
+2. Normalize each amount text with the strict locale parser that
+   [ios-amount-display](../../ios-amount-display/SKILL.md#amount-input) requires.
+   That parser does not exist yet; build it first, test-first, in the implementing
+   change. Normalize to the canonical form, then build `Money(_:currency:)`. It throws on invalid text; show
    the field as unresolved. For a detected `Decimal`, write its `en_US_POSIX` string
    (`NSDecimalString`) and parse that. Never pass through `Double`.
 3. Currency is certain only when the text has an ISO code, such as `EUR`. Otherwise
@@ -129,8 +130,8 @@ Simulator and the Mac host have no camera. Test with fixture images.
 - **Recognition adapter.** Run Vision on small synthetic fixture images: generated
   text, no real receipts, no personal data. Assert structure and tolerances (a table
   exists, the total is among the candidates), not exact confidence. The macOS host
-  result does not prove iOS output; run the same fixtures on the Simulator lane before
-  you rely on them.
+  result does not prove iOS output; run the same fixtures in an iOS test target with
+  `./tools/test-ios.sh unit` on a dedicated Simulator before you rely on them.
 - **Flow (XCUITest).** Inject a recognition stub through a launch argument. Test the
   review: unresolved fields, editing, Save, Cancel, denial of the camera, unreadable
   input, and the attachment switch.

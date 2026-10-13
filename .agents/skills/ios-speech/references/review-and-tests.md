@@ -81,10 +81,10 @@ Select lanes with `docs/testing.md`.
 
 | Boundary | Test | Lane |
 | --- | --- | --- |
-| Parser | Swift Testing with transcript strings in EN and RU: several items, ambiguous numbers, a currency word, a currency symbol, relative dates, no amount | Package tests (default gate) |
+| Parser | Swift Testing with transcript strings in EN and RU: several items, ambiguous numbers, a currency word, a currency symbol, relative dates, no amount | Package tests (`./tools/check.sh`) |
 | Voice session states | A fake transcription source behind a protocol: denied, unsupported language, model missing, download failure, interruption, cancel saves nothing, Stop keeps the final text | Package tests |
-| Speech fixtures | Synthetic audio files (for example made with the macOS `say` command) through `SpeechAnalyzer.analyzeSequence(from:)`; compare final text loosely, not exactly | Explicit lane; needs an installed model |
-| UI | The Voice screen with an injected fake source: each state, VoiceOver labels, larger text, EN and RU | UI lane on a dedicated Simulator |
+| Speech fixtures | Synthetic audio files (for example made with the macOS `say` command) through `SpeechAnalyzer.analyzeSequence(from:)`; compare final text loosely, not exactly | No lane runs these yet; a new lane needs a change to `tools/test-ios.sh` and `docs/testing.md`. Until then, run them as a manual check with an installed model and record the result in `evidence.md` |
+| UI | The Voice screen with an injected fake source: each state, VoiceOver labels, larger text, EN and RU | `ui` lane on a dedicated Simulator |
 | Capture | Real microphone, real model, interruption by a call or Siri | Physical device, only on explicit request |
 
 On an iOS 27 Simulator, a UI test can turn on VoiceOver with

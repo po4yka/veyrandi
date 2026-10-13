@@ -773,7 +773,7 @@
     "ios-speech": {
       "files_sha256": {
         "SKILL.md": "b333285cf4f367ed4310988b612624c4bea99aec1d4bde4da9e475e4b21625ee",
-        "references/review-and-tests.md": "55172ba9c48d8320b46e9e33f78d037a96259d83c070fb96a2b578d90b5b18f7",
+        "references/review-and-tests.md": "bb98c0c0b840e0e281e42c13d6618f6992141d6a4d7ab0e994b560d08c80826f",
         "references/speech-api.md": "1ebc83165242cf615d2084fd0e65bafc4aeb6f7eb482abdcc8a022d321e5f393"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -781,20 +781,20 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "443e55c6d25ad81add445e77c751e4fbad71e5ce92092a24004a20061bb22ff3"
+      "tree_sha256": "18343bfbccb342636a31210cfff3625f72d16f712eeb88e18ad1e9d15fd2ef23"
     },
     "ios-visionkit": {
       "files_sha256": {
-        "SKILL.md": "45b0ba7943ed9b4a36f86f3ea76c292fd1ba3ffd590f82d18cb9633dcb2b251a",
+        "SKILL.md": "1f9b7ec5d8b8df4f3ab9982a0a4c00c6c6dc11d18a5db1471d4aadfa4090f459",
         "references/capture-ui.md": "c93ff34df78bc33c1affb279ee51f6bfc197292dd402c39a035cc9241a1df98e",
-        "references/recognition.md": "e619a825151080f8d1fe5dfcde2d7ee700ef4d71a70ed36ad340c2c2f3c59eeb"
+        "references/recognition.md": "6436278493cc969b1bed797dbab4652f849dccb8175cd0104148f39d9849894c"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "8015f9608a653c6c02d103613d3ccc7d8e20aea1a73386ddb7b1138a9540d6ad"
+      "tree_sha256": "0d48959fac8839383930e470734f2970dcbc810bc3a7dd195a79780bb4e13eb6"
     }
   }
 }

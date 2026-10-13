@@ -79,9 +79,10 @@ Details and verified code are in [recognition](references/recognition.md) and
 ## Rules
 
 - **Exact values.** Never parse an amount through `Double`. `ExactDecimal(_:)` accepts
-  only the canonical form `-1234.5`. Recognized text such as `329,50 ₽` needs the
-  strict locale parser that [ios-amount-display](../ios-amount-display/SKILL.md#amount-input)
-  requires. A `Decimal` from data detection goes through its `en_US_POSIX` string,
+  plain ASCII digits with an optional leading `-` and at most one `.`, with no group
+  separator. Recognized text such as `329,50 ₽` needs the strict locale parser that
+  [ios-amount-display](../ios-amount-display/SKILL.md#amount-input) requires. That
+  parser does not exist yet: build it first, test-first, in the implementing change. A `Decimal` from data detection goes through its `en_US_POSIX` string,
   never through `Double`. Currency is a separate field; a symbol alone can be
   ambiguous (F-083).
 - **Dates.** A detected date is a `Date` with a time and a zone. Keep only the

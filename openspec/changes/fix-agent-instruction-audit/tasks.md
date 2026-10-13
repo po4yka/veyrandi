@@ -22,7 +22,7 @@
 - [x] 3.4 Separate `swiftui-pro` (review) from `swiftui-expert-skill` (write); fix the legacy wrapper advice.
 - [x] 3.5 Remove the nested `swiftui-pro/skills/swiftui-pro` copy.
 - [x] 3.6 Fix `${SKILL_DIR}` and trace output paths in `swiftui-expert-skill`.
-- [ ] 3.7 Fix lanes in `ios-speech` and `ios-visionkit`, and the missing locale parser prerequisite.
+- [x] 3.7 Fix lanes in `ios-speech` and `ios-visionkit`, and the missing locale parser prerequisite.
 - [ ] 3.8 Make the `ios-app-icons` image step client-neutral.
 - [ ] 3.9 Fix `fitness-functions` references and commit advice.
 - [ ] 3.10 Remove the invented hue numbers from `ios-html-mockup`.
