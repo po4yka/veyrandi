@@ -29,3 +29,7 @@ Existing behavior was already implemented; production TDD red is not applicable.
 ## 10. Hidden/locked
 
 Existing behavior was already implemented; production TDD red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_privacy.py -v`: 2 tests passed, including EN/RU variants. Reviewed against DESIGN.md sections 5 and 12: hiding values does not require hiding every record name. EUR 936.73 and the stored EUR 63.27 expense remain unchanged.
+
+## 7. Uncertain/duplicate capture
+
+Worker TDD observed missing duplicate warning, default source-overlap acceptance, lost correction destination, incorrect positive-source debit and half-pair tombstone; minimal fixes passed. Parent `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_duplicate_capture.py -v`: 10 tests passed. Worker affected legacy suites: 66 transfer/connection tests and final 30 duplicate/connection tests passed. Browser EN L/light and RU xxL/dark show the review and save controls with zero dialog horizontal overflow; screenshot inspections are in `.local-output/state-matrix-renders/`. Palette unchanged; taste A–C review found no new composition/copy issue. Source fingerprint warnings never auto-merge distinct approved payments.

@@ -2949,3 +2949,13 @@ Hidden record/detail, attachment closure, map and accessible labels mask money i
 Browser DOM is bounded privacy evidence only. Native spoken values/focus, map/system surfaces, exports and app-switcher lifecycle still need native acceptance; no complete privacy acceptance claim.
 
 Existing behavior was already implemented; production TDD red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_privacy.py -v`: 2 tests passed, including EN/RU variants. Reviewed against DESIGN.md sections 5 and 12: hiding values does not require hiding every record name. EUR 936.73 and the stored EUR 63.27 expense remain unchanged.
+
+## Application state: Uncertain/duplicate capture — 2026-10-13
+
+Design read: the existing owner routes for state recovery; mode Preserve. Sources: DESIGN.md section 13, the application-wide audit matrix and `complete-application-state-matrix`.
+
+Transfer duplicates review the complete directional pair, currencies, principal, date and fee, with View original and explicit Keep both. Connected overlap waits for a match/separate decision; pending settlement and correction retain group identities. Source removal and Trash restore cover the complete pair.
+
+Incoming source evidence without an owned sending account remains unaccepted with a manual transfer alternative. Real source adapters, durable evidence/protected workbook storage and native capture remain unrun.
+
+Worker TDD observed missing duplicate warning, default source-overlap acceptance, lost correction destination, incorrect positive-source debit and half-pair tombstone; minimal fixes passed. Parent `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_duplicate_capture.py -v`: 10 tests passed. Worker affected legacy suites: 66 transfer/connection tests and final 30 duplicate/connection tests passed. Browser EN L/light and RU xxL/dark show the review and save controls with zero dialog horizontal overflow; screenshot inspections are in `.local-output/state-matrix-renders/`. Palette unchanged; taste A–C review found no new composition/copy issue. Source fingerprint warnings never auto-merge distinct approved payments.
