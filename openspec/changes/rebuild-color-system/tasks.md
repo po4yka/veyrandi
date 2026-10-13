@@ -2,28 +2,28 @@
 
 ## 0. Preconditions and in-flight changes
 
-- [ ] 0.1 Confirm the branch and `git status`. The staged `complete-plan-workflows` mockup edits landed in `740f4d92`; rebase this work on the current `main`.
-- [ ] 0.2 Archive `simplify-change-acceptance` (0 open tasks) before this change with `./tools/openspec.sh archive simplify-change-acceptance --skip-specs --yes`. Its delta ADDs "Scoped accessibility review" and "Advisory contrast reports", which are already in the main spec, so a normal archive would reject the duplicates. Confirm that `openspec/specs/test-validation/spec.md` holds both requirements before this change's delta is applied.
-- [ ] 0.3 Rewrite the Harbor text in the in-flight changes to name the token source instead of hex values:
+- [x] 0.1 Confirm the branch and `git status`. The staged `complete-plan-workflows` mockup edits landed in `740f4d92`; rebase this work on the current `main`.
+- [x] 0.2 Archive `simplify-change-acceptance` (0 open tasks) before this change with `./tools/openspec.sh archive simplify-change-acceptance --skip-specs --yes`. Its delta ADDs "Scoped accessibility review" and "Advisory contrast reports", which are already in the main spec, so a normal archive would reject the duplicates. Confirm that `openspec/specs/test-validation/spec.md` holds both requirements before this change's delta is applied.
+- [x] 0.3 Rewrite the Harbor text in the in-flight changes to name the token source instead of hex values:
   - `add-app-navigation-shell`: `specs/app-shell/spec.md` "Tint and glass" (lines 518-536), `design.md`, and open tasks 17.2, 17.3, 18.4, and 18.13
   - `adopt-waterlemon-icon-workflow`: `specs/development-workflow/spec.md` (lines 8-17)
   - Validate both changes strictly.
 
 ## 1. Token source and tool (TDD)
 
-- [ ] 1.1 Write `tools/tests/test_color_tokens.py` for the `tools/color_tokens.py` CLI and observe red. Cover these cases:
+- [x] 1.1 Write `tools/tests/test_color_tokens.py` for the `tools/color_tokens.py` CLI and observe red. Cover these cases:
   - `--write --target <file>` replaces only the marked region
   - `--target colorsets` writes light, dark, and high-contrast appearances
   - `--check` exits 1 and names the file and token for a drifted region, and exits 0 when clean
   - `--gate` exits 1 and names the pair for a text pair below 4.5:1 on a surface or a fill, a graphic pair below 3:1, an IC value with less contrast than its normal value, `--c-uncat` below 3:1 on a track, two category hues closer than 25 degrees in any mode, a category pair below the 0.035 color-blindness distance, and a category within 0.07 of a status color
   - `--gate` exits 0 on the stored values
   - missing or malformed input exits 2
-- [ ] 1.2 Implement `tools/color_tokens.py` with the smallest code that passes 1.1. Reuse the color math and the pair list of `candidate-generator.py`; the tool reads values and does not derive them. Observe green.
-- [ ] 1.3 Create `docs/design/color-tokens.json` from `candidate-generator.py --json`: values, palette ids, the default, and the D7 floor table. Run `--gate` and record the result, the CVD minimum, and the separation minimums in `evidence.md`. Do not write any target yet.
+- [x] 1.2 Implement `tools/color_tokens.py` with the smallest code that passes 1.1. Reuse the color math and the pair list of `candidate-generator.py`; the tool reads values and does not derive them. Observe green.
+- [x] 1.3 Create `docs/design/color-tokens.json` from `candidate-generator.py --json`: values, palette ids, the default, and the D7 floor table. Run `--gate` and record the result, the CVD minimum, and the separation minimums in `evidence.md`. Do not write any target yet.
 
 ## 2. Contrast gate in token-matrix (TDD)
 
-- [ ] 2.1 Extend `tools/tests/test_token_matrix.py` and observe red. Cover these cases:
+- [x] 2.1 Extend `tools/tests/test_token_matrix.py` and observe red. Cover these cases:
   - `.spec` and `.stage` selectors are accepted
   - rules inside `@media (prefers-contrast: more)` and `.spec.ic` and `.stage.ic` rules are read into IC columns
   - floors are read from the token source
@@ -32,7 +32,7 @@
   - the advisory mode keeps exit 0
   - missing input keeps exit 2
   - Update the pinned output strings at lines 43-57 and 69 to the new check list.
-- [ ] 2.2 Implement the D7 changes in `.agents/skills/ios-html-mockup/scripts/token-matrix.py`:
+- [x] 2.2 Implement the D7 changes in `.agents/skills/ios-html-mockup/scripts/token-matrix.py`:
   - selector support
   - at-rule recursion
   - IC columns
@@ -42,7 +42,7 @@
 
 ## 3. Owner review board (scratch output; the committed index is not changed yet)
 
-- [ ] 3.1 Copy `docs/design/index.html` to `.local-output/color-review/index.html`, add the markers to the copy, and run `--write --target .local-output/color-review/index.html`. Rebuild `SPECIMENS.palettes()` and `SPECIMENS.tokens()` in the copy:
+- [x] 3.1 Copy `docs/design/index.html` to `.local-output/color-review/index.html`, add the markers to the copy, and run `--write --target .local-output/color-review/index.html`. Rebuild `SPECIMENS.palettes()` and `SPECIMENS.tokens()` in the copy:
   - four palettes in light, dark, and IC (`.spec.ic` blocks)
   - the category set with tiles, a share strip on a track, and a color-blindness simulation view
   - the accepted neighbors from D5, side by side

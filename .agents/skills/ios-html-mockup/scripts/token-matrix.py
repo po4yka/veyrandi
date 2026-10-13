@@ -1,34 +1,40 @@
 #!/usr/bin/env python3
-"""Contrast and OKLCH hue matrix for the color tokens of a Veyrandi HTML mockup.
+"""Contrast and separation matrix for the color tokens of a Veyrandi HTML mockup or the design index.
 
-The script reads the CSS custom properties that the mockup declares on its app contexts:
-`.app`, `.app.dark`, `.app.ink:not(.dark)` (the Ink lead), each optionally with `[data-pal=...]`,
-and the same contexts followed by ` .lead` (overrides inside the lead sheet). Other nested selectors
-(for example `.app.dark .chip`) are component overrides and do not count.
-It resolves the tokens for each column (light, dark, light with the Ink lead) and palette. Then it prints:
+The script reads the CSS custom properties declared on the app contexts of a mockup (`.app`) or on the
+specimens of the design index (`.spec`, `.stage`): the plain context, `.dark`, `.ink:not(.dark)` (the Ink
+lead), and `.ic` (Increase Contrast, design index only), each optionally with `[data-pal=...]`, and the same
+contexts followed by ` .lead` (overrides inside the lead sheet). Rules inside
+`@media (prefers-contrast: more)` are Increase Contrast values. Other nested selectors are component
+overrides and do not count. It resolves the tokens for each column (light, dark, light with the Ink lead,
+and light and dark with Increase Contrast) and palette. Then it prints:
 
-1. Contrast ratios against reference targets of 4.5:1 for text and 3:1 for graphics, on the page
-   surface (`--bg`) and on the lead sheet (`--lead`).
-2. OKLCH hue and chroma distances between category identity, status, and palette tint colors.
+1. Contrast ratios against the floors of the color token source (docs/design/color-tokens.json): text and
+   graphics, with the Increase Contrast floors in the IC columns, and IC values that are lower than their
+   normal value.
+2. Category separation: OKLab distance from status colors and chromatic palette tints, the hue gap between
+   categories, and the worst distance under simulated color-vision deficiency.
 3. Flags: equal literal values in different roles and tokens that no source uses.
 
 Usage:
-  token-matrix.py <mockup.html> [--fail-only] [--src FILE ...]
+  token-matrix.py <page.html> [--tokens color-tokens.json] [--gate] [--fail-only] [--src FILE ...]
 
-All color findings are advisory warnings, not acceptance verdicts. Inspect the rendered
-screen for readability.
-Python 3 standard library only. Exit code 0: report produced, including warnings; 2: bad input.
+Without --gate, every finding is an advisory warning and the exit code is 0. With --gate, contrast and
+separation findings fail (exit 1); equal literals and unused tokens stay warnings. Exit 2: bad input.
+Python 3 standard library only.
 """
 import argparse
 import itertools
+import json
 import math
 import pathlib
 import re
 import sys
 
-COLUMNS = (('light', 'paper'), ('dark', 'paper'), ('light', 'ink'))
-TEXT, GLYPH = 4.5, 3.0
-HUE_MIN, LIGHT_MIN = 20.0, 0.05
+COLUMNS = (('light', 'paper', False), ('dark', 'paper', False), ('light', 'ink', False),
+           ('light', 'paper', True), ('dark', 'paper', True))
+TOKENS = pathlib.Path(__file__).resolve().parents[4] / 'docs/design/color-tokens.json'
+ELEVATED = '#2C2C2E'  # dark elevated surface (sheet cells); checked in dark columns only
 
 # ---------------------------------------------------------------------------------------------
 # CSS reading
@@ -62,9 +68,9 @@ def split_top(s, sep):
     return [x.strip() for x in out if x.strip()]
 
 
-def css_rules(css):
-    """Top-level style rules as (selector, body). At-rules (@media, @supports, ...) are skipped,
-    so a rule that applies only under a media query does not count."""
+def css_rules(css, ic=False):
+    """Style rules as (selector, body, ic). Rules inside @media (prefers-contrast: more) are Increase
+    Contrast values; other at-rules (@media, @supports, ...) are skipped."""
     rules, i, n = [], 0, len(css)
     while i < n:
         j = css.find('{', i)
@@ -78,19 +84,22 @@ def css_rules(css):
             elif css[k] == '}':
                 depth -= 1
             k += 1
-        if not head.startswith('@'):
-            rules.append((head, css[j + 1:k - 1]))
+        body = css[j + 1:k - 1]
+        if head.startswith('@media') and re.search(r'prefers-contrast\s*:\s*more', head):
+            rules += css_rules(body, True)
+        elif not head.startswith('@'):
+            rules.append((head, body, ic))
         i = k
     return rules
 
 
-SEL = re.compile(r'^\.app(\.dark|\.ink:not\(\.dark\))?(?:\[data-pal="?([\w-]+)"?\])?(\s+\.lead)?$')
+SEL = re.compile(r'^\.(?:app|spec|stage)(\.ic)?(\.dark|\.ink:not\(\.dark\))?(?:\[data-pal="?([\w-]+)"?\])?(\s+\.lead)?$')
 
 
 def token_rules(css):
     """Custom properties on app contexts: (context, in_lead, specificity, order, name, value)."""
     out, order = [], 0
-    for head, body in css_rules(css):
+    for head, body, ic in css_rules(css):
         decls = []
         for d in split_top(body, ';'):
             if d.startswith('--') and ':' in d:
@@ -103,14 +112,16 @@ def token_rules(css):
             if not m:
                 continue
             ctx, spec = {}, 1
-            if m.group(1) == '.dark':
+            if ic or m.group(1):  # a media query adds no specificity; the .ic class adds one class
+                ctx['contrast'], spec = 'more', spec + (1 if m.group(1) else 0)
+            if m.group(2) == '.dark':
                 ctx['appearance'], spec = 'dark', spec + 1
-            elif m.group(1):
+            elif m.group(2):
                 ctx.update(appearance='light', lead='ink')
                 spec += 2
-            if m.group(2):
-                ctx['palette'], spec = m.group(2), spec + 1
-            in_lead = bool(m.group(3))
+            if m.group(3):
+                ctx['palette'], spec = m.group(3), spec + 1
+            in_lead = bool(m.group(4))
             for name, value in decls:
                 order += 1
                 out.append((ctx, in_lead, spec + in_lead, order, name, value))
@@ -298,15 +309,42 @@ def hue_gap(h1, h2):
     return min(d, 360 - d)
 
 
+CVD = {  # Machado 2009, severity 1.0, linear RGB
+    'protanopia': ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216), (-0.003882, -0.048116, 1.051998)),
+    'deuteranopia': ((0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413), (-0.011820, 0.042940, 0.968881)),
+    'tritanopia': ((1.255528, -0.076749, -0.178779), (-0.078411, 0.930809, 0.147602), (0.004733, 0.691367, 0.303900)),
+}
+
+
+def oklab(c, kind=None):
+    v = [lin(x) for x in c[:3]]
+    if kind:
+        v = [max(0.0, min(1.0, sum(m * x for m, x in zip(row, v)))) for row in CVD[kind]]
+    l_ = 0.4122214708 * v[0] + 0.5363325363 * v[1] + 0.0514459929 * v[2]
+    m_ = 0.2119034982 * v[0] + 0.6806995451 * v[1] + 0.1073969566 * v[2]
+    s_ = 0.0883024619 * v[0] + 0.2817188376 * v[1] + 0.6299787005 * v[2]
+    l_, m_, s_ = (math.copysign(abs(x) ** (1 / 3), x) for x in (l_, m_, s_))
+    return (0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
+            1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
+            0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_)
+
+
+def worst_cvd(a, b):
+    """The smallest OKLab distance over normal vision and the three simulated deficiencies."""
+    return min((math.dist(oklab(a, k), oklab(b, k)), k or 'normal vision') for k in (None, *CVD))
+
+
 # ---------------------------------------------------------------------------------------------
 # Contexts
 # ---------------------------------------------------------------------------------------------
 
 
 class Ctx:
-    def __init__(self, rules, ap, lead, palette):
-        self.ap, self.lead, self.palette = ap, lead, palette
+    def __init__(self, rules, ap, lead, ic, palette):
+        self.ap, self.lead, self.ic, self.palette = ap, lead, ic, palette
         c = {'appearance': ap, 'lead': lead, 'palette': palette}
+        if ic:
+            c['contrast'] = 'more'
         self.raw = declared(rules, c, False)
         self.vars = computed(self.raw, {})
         self.lead_vars = computed(declared(rules, c, True), self.vars)
@@ -318,8 +356,8 @@ class Ctx:
         return parse_color(substitute(expr, {}, self.lead_vars if in_lead else self.vars, set()))
 
 
-def colname(ap, lead):
-    return ('L' if ap == 'light' else 'D') + ('/ink' if lead == 'ink' else '')
+def colname(ap, lead, ic=False):
+    return ('L' if ap == 'light' else 'D') + ('/ink' if lead == 'ink' else '') + ('+IC' if ic else '')
 
 
 def tile(cat, surface):
@@ -328,38 +366,52 @@ def tile(cat, surface):
 
 
 def checks(tokens):
-    """(group, label, fg expression, bg expression, base surface, reference target).
-    bg is composited on the base surface first. Page checks skip the Ink column, which
-    changes only the lead sheet."""
+    """(group, label, fg expression, bg expression, base surface, kind). kind is 'text', 'graphic', or
+    'quiet' (report only). bg is composited on the base surface first. Page checks skip the Ink column,
+    which changes only the lead sheet; elevated-surface checks run in dark columns only."""
     cats = sorted(t for t in tokens if t.startswith('--c-'))
     page, lead = '--bg', '--lead'
+    status = ['--pos', '--warn', '--neg']
     out = []
-    for fg in ['--label', '--label2', '--cap', '--pos', '--warn', '--neg', '--tint', '--tint-text']:
-        out.append(('text 4.5', f'{fg} on --bg', fg, page, page, TEXT))
-    for fg in ['--label', '--tint']:
-        out.append(('text 4.5', f'{fg} on --fill (button, chip)', fg, '--fill', page, TEXT))
-    out += [('text 4.5', '--on-tint on --tint (primary action)', '--on-tint', '--tint', page, TEXT),
-            ('text 4.5', '--cv-ink on --cv-mid (context cover)', '--cv-ink', '--cv-mid', page, TEXT)]
-    for fg in ['--lead-ink', '--lead-ink2', '--lead-cap', '--lead-pos', '--lead-warn', '--lead-neg', '--tint-lead']:
-        out.append(('text 4.5 (lead)', f'{fg} on --lead', fg, lead, lead, TEXT))
-    out += [('glyph 3', '--neutral on --bg', '--neutral', page, page, GLYPH),
-            ('glyph 3', '--neutral on --fill (neutral status chip)', '--neutral', '--fill', page, GLYPH),
-            ('glyph 3', '--tint on --bg (control glyph, current period)', '--tint', page, page, GLYPH),
-            ('glyph 3', '--ink on --bg (chart column)', '--ink', page, page, GLYPH)]
-    out += [('glyph/tile 3', f'{c} on its tile', c, tile(c, page), page, GLYPH) for c in cats]
-    out += [('boundary 3', f'{c} on --bg (ring, strip, bar)', c, page, page, GLYPH) for c in cats]
-    for fg in ['--ink', '--pos', '--neg'] + cats:
-        out.append(('fill/track 3', f'{fg} on --track', fg, '--track', page, GLYPH))
+    for fg in ['--label', '--label2', '--cap', *status, '--tint']:
+        out.append(('text', f'{fg} on --bg', fg, page, page, 'text'))
+        out.append(('text', f'{fg} on the elevated surface', fg, ELEVATED, ELEVATED, 'text'))
+    for fg in ['--label', '--label2', '--cap', '--tint']:
+        out.append(('text', f'{fg} on --fill (button, chip)', fg, '--fill', page, 'text'))
+        out.append(('text', f'{fg} on --fill2', fg, '--fill2', page, 'text'))
+    out += [('text', '--on-tint on --tint (primary action)', '--on-tint', '--tint', page, 'text'),
+            ('text', 'white on --cv-deep (cover text)', '#FFFFFF', '--cv-deep', page, 'text')]
+    for fg in ['--lead-ink', '--lead-ink2', '--lead-cap', '--lead-pos', '--lead-warn', '--lead-neg']:
+        out.append(('text (lead)', f'{fg} on --lead', fg, lead, lead, 'text'))
+    out.append(('text (lead)', '--tint on --lead (Ink lead control)', '--tint', lead, lead, 'text'))
+    out += [('graphic', '--neutral on --bg', '--neutral', page, page, 'graphic'),
+            ('graphic', '--neutral on --fill (neutral status chip)', '--neutral', '--fill', page, 'graphic'),
+            ('graphic', '--ink on --bg (chart column)', '--ink', page, page, 'graphic'),
+            ('graphic', '--ink on --track', '--ink', '--track', page, 'graphic')]
+    for fg in status:
+        out.append(('graphic', f'{fg} glyph on --fill', fg, '--fill', page, 'graphic'))
     for c in cats:
-        out.append(('glyph/tile 3 (lead)', f'{c} on its lead tile', c, tile(c, lead), lead, GLYPH))
-    out += [('glyph 3 (lead)', '--tint-lead on --lead-track', '--tint-lead', '--lead-track', lead, GLYPH),
-            ('quiet (report)', '--track on --bg (track visible)', '--track', page, page, 1.1)]
+        out += [('category', f'{c} on --bg (ring, strip, bar)', c, page, page, 'graphic'),
+                ('category', f'{c} on the elevated surface', c, ELEVATED, ELEVATED, 'graphic'),
+                ('category', f'{c} on its tile', c, tile(c, page), page, 'graphic'),
+                ('category', f'{c} on --track', c, '--track', page, 'graphic'),
+                ('category', f'--on-identity on {c}', '--on-identity', c, page, 'graphic'),
+                ('category (lead)', f'{c} on its lead tile', c, tile(c, lead), lead, 'graphic')]
+    out.append(('quiet', '--track on --bg (track visible)', '--track', page, page, 'quiet'))
     return out
+
+
+def need(kind, floors, ic):
+    if kind == 'quiet':
+        return 1.1
+    return floors[kind][1 if ic else 0]
 
 
 def evaluate(ctx, chk):
     _, _, fg, bg, base, _ = chk
     if base == '--bg' and ctx.lead == 'ink':
+        return None
+    if base == ELEVATED and ctx.ap != 'dark':
         return None
     in_lead = base == '--lead'
     s, b, f = ctx.color(base, in_lead), ctx.color(bg, in_lead), ctx.color(fg, in_lead)
@@ -375,10 +427,23 @@ def evaluate(ctx, chk):
 # ---------------------------------------------------------------------------------------------
 
 
+def load_floors(path):
+    try:
+        floors = json.loads(pathlib.Path(path).read_text())['floors']
+        for key in ('text', 'graphic', 'categoryCvd', 'statusSeparation', 'tintSeparation', 'categoryHueGap',
+                    'achromaticChroma'):
+            floors[key]
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise ValueError(f'token-matrix: cannot read the floors of {path} ({error})')
+    return floors
+
+
 def main():
     ap = argparse.ArgumentParser(description=(__doc__ or '').split('\n')[0])
     ap.add_argument('input', type=pathlib.Path)
-    ap.add_argument('--fail-only', action='store_true', help='show only advisory findings')
+    ap.add_argument('--tokens', type=pathlib.Path, default=TOKENS, help='color token source with the floors')
+    ap.add_argument('--gate', action='store_true', help='fail (exit 1) on contrast and separation findings')
+    ap.add_argument('--fail-only', action='store_true', help='show only findings')
     ap.add_argument('--src', type=pathlib.Path, nargs='*', default=[], help='more files to scan for token uses')
     args = ap.parse_args()
     if not args.input.exists():
@@ -386,119 +451,104 @@ def main():
         return 2
     try:
         css = css_from(args.input)
+        floors = load_floors(args.tokens)
     except (OSError, UnicodeError, ValueError) as error:
         print(str(error), file=sys.stderr)
         return 2
     rules = token_rules(css)
     if not rules:
-        print('token-matrix: no .app custom properties found', file=sys.stderr)
+        print('token-matrix: no .app, .spec, or .stage custom properties found', file=sys.stderr)
         return 2
     palettes = sorted({r[0]['palette'] for r in rules if 'palette' in r[0]})
     if not palettes:
-        print('token-matrix: no .app[data-pal] palette found', file=sys.stderr)
+        print('token-matrix: no [data-pal] palette found', file=sys.stderr)
         return 2
     tokens = sorted({r[4] for r in rules})
-    ctxs = {(a, l, p): Ctx(rules, a, l, p) for (a, l), p in itertools.product(COLUMNS, palettes)}
-    warnings = []
+    ctxs = {(a, l, ic, p): Ctx(rules, a, l, ic, p) for (a, l, ic), p in itertools.product(COLUMNS, palettes)}
+    findings, warnings = [], []
 
     # 1. Contrast matrix -----------------------------------------------------------------------
     print('Veyrandi token matrix:', args.input)
-    print('Columns: L light, D dark, /ink light with the Ink lead (lead checks only). '
-          'Values are contrast ratios; "!" marks an advisory finding; "-" means not applicable.')
-    head = f'{"check":58} {"palette":9} ' + ' '.join(f'{colname(a, l):>10}' for a, l in COLUMNS)
+    print('Columns: L light, D dark, /ink light with the Ink lead (lead checks only), +IC Increase Contrast. '
+          'Values are contrast ratios; "!" marks a finding; "-" means not applicable.')
+    head = f'{"check":58} {"palette":9} ' + ' '.join(f'{colname(*c):>10}' for c in COLUMNS)
+    normal_of = {i: COLUMNS.index((a, l, False)) for i, (a, l, ic) in enumerate(COLUMNS) if ic}
     group_now = None
     for chk in checks(tokens):
-        group, label, need = chk[0], chk[1], chk[5]
-        rows = {p: [evaluate(ctxs[(a, l, p)], chk) for a, l in COLUMNS] for p in palettes}
+        group, label, kind = chk[0], chk[1], chk[5]
+        rows = {p: [evaluate(ctxs[(*c, p)], chk) for c in COLUMNS] for p in palettes}
         same = all(rows[p] == rows[palettes[0]] for p in palettes)
         for p in ([palettes[0]] if same else palettes):
             vals = rows[p]
             if all(v is None for v in vals):
                 continue
-            bad = [i for i, v in enumerate(vals) if v is not None and v < need - 1e-9]
+            where = 'all palettes' if same else p
+            bad = [i for i, v in enumerate(vals) if v is not None and v < need(kind, floors, COLUMNS[i][2]) - 1e-9]
             for i in bad:
-                warnings.append(f'{label} [{"all palettes" if same else p}] {colname(*COLUMNS[i])} {vals[i]:.2f}:1 < {need}')
+                line = f'{label} [{where}] {colname(*COLUMNS[i])} {vals[i]:.2f}:1 < {need(kind, floors, COLUMNS[i][2]):g}'
+                (warnings if kind == 'quiet' else findings).append(line)
+            if kind != 'quiet':
+                for i, j in normal_of.items():
+                    if vals[i] is not None and vals[j] is not None and vals[i] < vals[j] - 1e-9:
+                        bad.append(i)
+                        findings.append(f'{label} [{where}] {colname(*COLUMNS[i])} {vals[i]:.2f}:1 is lower than '
+                                        f'its normal value {vals[j]:.2f}:1')
             if args.fail_only and not bad:
                 continue
             if group != group_now:
                 print(f'\n== {group}')
                 print(head)
                 group_now = group
-            cells = ' '.join(f'{("-" if v is None else f"{v:.2f}" + ("!" if v < need - 1e-9 else " ")):>10}' for v in vals)
+            cells = ' '.join(f'{("-" if v is None else f"{v:.2f}" + ("!" if i in bad else " ")):>10}'
+                             for i, v in enumerate(vals))
             print(f'{label[:58]:58} {"all" if same else p:9} {cells}')
 
-    # 2. OKLCH distances -----------------------------------------------------------------------
-    std = [c for c in COLUMNS if c[1] == 'paper']
+    # 2. Category separation -------------------------------------------------------------------
+    sep_cols = [c for c in COLUMNS if c[1] == 'paper']
     ident = [t for t in tokens if t.startswith('--c-') and t != '--c-uncat']
+    cats = [t for t in tokens if t.startswith('--c-')]
     status = ['--pos', '--warn', '--neg']
+    achromatic = floors['achromaticChroma']
 
-    def lch(ctx, tok):
-        col = ctx.color(tok)
-        return None if col is None else oklch(col)
+    def chroma_hue(col):
+        _, a, b = oklab(col)
+        return math.hypot(a, b), math.degrees(math.atan2(b, a)) % 360
 
-    def pair_ok(x, y):
-        dh = hue_gap(x[2], y[2])
-        low, high = sorted((x, y), key=lambda q: q[1])
-        return dh >= HUE_MIN or (low[1] < 0.5 * high[1] and abs(x[0] - y[0]) >= LIGHT_MIN), dh
-
-    print('\n== OKLCH hue distance: identity vs status (reference: >= 20 deg, or chroma < half the status chroma and |dL| >= 0.05)')
-    print(f'{"identity":18} {"status":8} ' + ' '.join(f'{colname(a, l):>14}' for a, l in std))
-    for idn in ident:
-        for st in status:
-            cells, bad = [], False
-            for a, l in std:
-                x, y = lch(ctxs[(a, l, palettes[0])], idn), lch(ctxs[(a, l, palettes[0])], st)
-                if x is None or y is None:
-                    cells.append('-')
-                    continue
-                ok, dh = pair_ok(x, y)
-                cells.append(f'{dh:5.1f}{"" if ok else "!"} C{x[1]:.2f}/{y[1]:.2f}')
-                if not ok:
-                    bad = True
-                    warnings.append(f'hue {idn} vs {st} {colname(a, l)}: {dh:.1f} deg')
-            if args.fail_only and not bad:
-                continue
-            print(f'{idn[4:]:18} {st[2:]:8} ' + ' '.join(f'{x:>14}' for x in cells))
-
-    print('\n== OKLCH hue distance: identity vs identity (same reference; pairs under 30 deg in any column)')
-    for i1, i2 in itertools.combinations(ident, 2):
-        cells, bad, near = [], False, False
-        for a, l in std:
-            x, y = lch(ctxs[(a, l, palettes[0])], i1), lch(ctxs[(a, l, palettes[0])], i2)
-            if x is None or y is None:
-                cells.append('-')
-                continue
-            ok, dh = pair_ok(x, y)
-            near = near or dh < 30
-            cells.append(f'{dh:5.1f}{"" if ok else "!"} dL{abs(x[0] - y[0]):.2f}')
-            if not ok:
-                bad = True
-                warnings.append(f'hue {i1} vs {i2} {colname(a, l)}: {dh:.1f} deg')
-        if near and (bad or not args.fail_only):
-            print(f'{i1[4:] + " / " + i2[4:]:26} ' + ' '.join(f'{x:>14}' for x in cells))
-
-    print('\n== OKLCH hue distance: identity vs palette tint (report for the owner; "<" marks under 20 deg)')
-    print(f'{"identity":12} {"palette":9} ' + ' '.join(f'{colname(a, l):>16}' for a, l in std))
-    for idn in ident:
+    print('\n== Category separation (OKLab; floors from the token source)')
+    for a, l, ic in sep_cols:
+        col = colname(a, l, ic)
         for p in palettes:
-            cells, near = [], False
-            for a, l in std:
-                x, y = lch(ctxs[(a, l, p)], idn), lch(ctxs[(a, l, p)], '--tint')
-                if x is None or y is None:
-                    cells.append('-')
-                    continue
-                dh = hue_gap(x[2], y[2])
-                near = near or dh < HUE_MIN
-                cells.append(f'{dh:5.1f}{"<" if dh < HUE_MIN else " "} dL{abs(x[0] - y[0]):.2f}')
-            if near:
-                warnings.append(f'tint {idn} vs {p} tint: ' + ', '.join(f'{colname(a, l)} {cl.split()[0]}' for (a, l), cl in zip(std, cells)))
-            if near or not args.fail_only:
-                print(f'{idn[4:]:12} {p:9} ' + ' '.join(f'{x:>16}' for x in cells))
+            ctx = ctxs[(a, l, ic, p)]
+            colors = {t: ctx.color(t) for t in cats + status + ['--tint']}
+            hued = [t for t in ident if colors[t] is not None and chroma_hue(colors[t])[0] > achromatic]
+            if p == palettes[0]:
+                for c in hued:
+                    for st in status:
+                        if colors[st] is None:
+                            continue
+                        dist = math.dist(oklab(colors[c]), oklab(colors[st]))
+                        if dist < floors['statusSeparation']:
+                            findings.append(f'separation {c} vs {st} {col}: {dist:.3f} < {floors["statusSeparation"]:g}')
+                for c1, c2 in itertools.combinations(hued, 2):
+                    gap = hue_gap(chroma_hue(colors[c1])[1], chroma_hue(colors[c2])[1])
+                    if gap < floors['categoryHueGap']:
+                        findings.append(f'hue gap {c1} vs {c2} {col}: {gap:.1f} < {floors["categoryHueGap"]:g} deg')
+                for c1, c2 in itertools.combinations([t for t in cats if colors[t] is not None], 2):
+                    dist, kind = worst_cvd(colors[c1], colors[c2])
+                    if dist < floors['categoryCvd']:
+                        findings.append(f'color-blindness {c1} vs {c2} {col}: {dist:.3f} < {floors["categoryCvd"]:g} ({kind})')
+            tint = colors['--tint']
+            if tint is None or chroma_hue(tint)[0] <= achromatic:
+                continue
+            for c in hued:
+                dist = math.dist(oklab(colors[c]), oklab(tint))
+                if dist < floors['tintSeparation']:
+                    findings.append(f'separation {c} vs {p} tint {col}: {dist:.3f} < {floors["tintSeparation"]:g}')
 
     # 3. Flags ---------------------------------------------------------------------------------
     print('\n== Equal literal values in different roles (review; intended aliases are listed too)')
-    for a, l in std:
-        ctx = ctxs[(a, l, palettes[0])]
+    for a, l, ic in [c for c in COLUMNS if c[1] == 'paper' and not c[2]]:
+        ctx = ctxs[(a, l, ic, palettes[0])]
         by = {}
         for t in tokens:
             raw = ctx.raw.get(t)
@@ -525,9 +575,14 @@ def main():
         warnings.append('unused tokens: ' + ', '.join(unused))
 
     print('\n== Summary')
+    for f in findings:
+        print(('FAIL ' if args.gate else 'WARN ') + f)
     for w in warnings:
         print('WARN', w)
-    print(f'Advisory report: {len(warnings)} warning(s); no acceptance verdict.')
+    if args.gate:
+        print(f'Gate: {len(findings)} failure(s), {len(warnings)} warning(s).')
+        return 1 if findings else 0
+    print(f'Advisory report: {len(findings) + len(warnings)} warning(s); no acceptance verdict.')
     return 0
 
 

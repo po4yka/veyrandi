@@ -60,11 +60,16 @@ class FeesOliveTests(unittest.TestCase):
         for path in [*(MOCKUPS / f'{n}.html' for n in ARTIFACTS), ROOT / 'docs/design/index.html']:
             self.assertNotRegex(path.read_text(), r'(?i)#02828F|#02D2E1', path.name)
 
-    def test_token_matrix_reports_no_fees_hue_warning(self):
+    def test_token_matrix_reports_no_fees_separation_warning(self):
+        # The 2026-10-12 decision moved Fees away from status colors and the palette tint. The OKLab
+        # separation rule (rebuild-color-system) replaces the hue rule for that check. The old category set
+        # also has Eating out and Fees color-blindness and hue-gap findings; rebuild-color-system task 8
+        # replaces that set.
         import subprocess
         result = subprocess.run(['python3', str(ROOT / '.agents/skills/ios-html-mockup/scripts/token-matrix.py'), str(MOCKUPS / 'root-screens.html'), '--fail-only'],
                                 capture_output=True, text=True, timeout=60)
-        self.assertNotIn('--c-fees vs', result.stdout)
+        self.assertIn('Veyrandi token matrix:', result.stdout)
+        self.assertNotIn('separation --c-fees vs', result.stdout)
 
 
 

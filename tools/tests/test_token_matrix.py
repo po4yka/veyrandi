@@ -1,4 +1,5 @@
-"""Color diagnostics are advisory; invalid report input remains an error."""
+"""The token report warns by default; its gate mode fails on contrast floors and category separation."""
+import json
 import pathlib
 import subprocess
 import sys
@@ -8,7 +9,10 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 COMMAND = ROOT / ".agents/skills/ios-html-mockup/scripts/token-matrix.py"
 
-MOCKUP = """<!doctype html><html><head><style>
+FLOORS = {"text": [4.5, 7.0], "graphic": [3.0, 3.0], "boldLabel": 3.0, "categoryCvd": 0.035,
+          "statusSeparation": 0.07, "tintSeparation": 0.04, "categoryHueGap": 25, "achromaticChroma": 0.02}
+
+LOW = """<!doctype html><html><head><style>
 .app {
   --bg: #ffffff; --label: #999999; --label2: #bbbbbb; --cap: #999999;
   --fill: #eeeeee; --track: #eeeeee; --ink: #bbbbbb;
@@ -25,53 +29,151 @@ MOCKUP = """<!doctype html><html><head><style>
 style="color:var(--label);background:var(--bg)">Example amount</div></body></html>
 """
 
+CLEAN_CSS = """
+.app{--bg:#FFFFFF;--label:#000000;--fill:rgba(120,120,128,.16);--c-a:#86323E;--c-b:#07858A;--pos:#057836;--tile-mix:14%}
+.app.dark{--bg:#000000;--label:#FFFFFF;--fill:rgba(120,120,128,.32);--c-a:#D57981;--c-b:#72DEE4;--pos:#64CF80;--tile-mix:22%}
+.app[data-pal=slate]{--tint:#3D5E7A;--on-tint:#FFFFFF}
+.app.dark[data-pal=slate]{--tint:#92B6D5;--on-tint:#0A1723}
+@media (prefers-contrast: more){
+.app{--c-a:#73202E;--c-b:#076B6F;--pos:#035D28}
+.app.dark{--c-a:#F19299;--c-b:#80ECF1;--pos:#7CE695}
+.app[data-pal=slate]{--tint:#254560;--on-tint:#FFFFFF}
+.app.dark[data-pal=slate]{--tint:#C2E2FF;--on-tint:#030E19}
+}
+"""
+USES = '<div class="app" data-pal="slate" style="color:var(--label);background:var(--bg);border-color:var(--fill);outline-color:var(--tint);caret-color:var(--on-tint);fill:var(--pos);--x:var(--tile-mix)"><i style="color:var(--c-${id})"></i></div>'
 
-def run(path, *flags):
-    return subprocess.run(
-        [sys.executable, str(COMMAND), str(path), *flags],
-        capture_output=True, text=True, check=False,
-    )
+
+def page(css, body=USES):
+    return f"<!doctype html><html><head><style>{css}</style></head><body>{body}</body></html>"
+
+
+class Workspace:
+    def __init__(self, markup, floors=None):
+        self._dir = tempfile.TemporaryDirectory()
+        self.path = pathlib.Path(self._dir.name)
+        self.mockup = self.path / "mockup.html"
+        self.mockup.write_text(markup)
+        self.tokens = self.path / "color-tokens.json"
+        self.tokens.write_text(json.dumps({"floors": floors or FLOORS}))
+
+    def run(self, *flags):
+        return subprocess.run([sys.executable, str(COMMAND), str(self.mockup), "--tokens", str(self.tokens), *flags],
+                              capture_output=True, text=True, check=False)
+
+    def close(self):
+        self._dir.cleanup()
 
 
 class TokenMatrixTests(unittest.TestCase):
-    def test_color_metrics_are_warnings_without_acceptance_verdict(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = pathlib.Path(directory) / "mockup.html"
-            path.write_text(MOCKUP)
-            result = run(path, "--fail-only")
+    def workspace(self, markup, floors=None):
+        ws = Workspace(markup, floors)
+        self.addCleanup(ws.close)
+        return ws
+
+    def test_advisory_mode_warns_and_exits_zero(self):
+        result = self.workspace(LOW).run("--fail-only")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("WARN --label on --bg [all palettes] L ", result.stdout)
         self.assertIn("WARN --on-tint on --tint (primary action) [all palettes] D ", result.stdout)
-        self.assertIn("WARN hue --c-food vs --pos", result.stdout)
+        self.assertIn("WARN separation --c-food vs --pos", result.stdout)
         self.assertIn("no acceptance verdict", result.stdout)
         self.assertNotIn("FAIL ", result.stdout)
 
     def test_lead_checks_read_lead_overrides_and_page_checks_skip_ink(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = pathlib.Path(directory) / "mockup.html"
-            path.write_text(MOCKUP)
-            result = run(path)
+        result = self.workspace(LOW).run()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         # The nested .lead rule replaces the dark Ink value #222222 with #FFD600 on the lead sheet.
         self.assertNotIn("--c-food on its lead tile [all palettes] L/ink", result.stdout)
-        self.assertRegex(result.stdout, r"--label on --bg +all +[\d.]+!? +[\d.]+!? +-\n")
+        self.assertRegex(result.stdout, r"--label on --bg +all +[\d.]+!? +[\d.]+!? +- ")
+
+    def test_gate_fails_and_names_the_pair(self):
+        result = self.workspace(LOW).run("--gate")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertRegex(result.stdout, r"FAIL --label on --bg \[all palettes\] L [\d.]+:1 < 4\.5")
+
+    def test_gate_passes_clean_tokens(self):
+        result = self.workspace(page(CLEAN_CSS)).run("--gate")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertNotIn("FAIL ", result.stdout)
+
+    def test_increase_contrast_media_block_is_an_ic_column(self):
+        css = CLEAN_CSS.replace(".app[data-pal=slate]{--tint:#254560", ".app[data-pal=slate]{--tint:#3D5E7A")
+        result = self.workspace(page(css)).run("--gate")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertRegex(result.stdout, r"FAIL --tint on --bg \[all palettes\] L\+IC [\d.]+:1 < 7")
+
+    def test_increase_contrast_value_lower_than_normal_fails(self):
+        css = CLEAN_CSS.replace(".app{--c-a:#73202E", ".app{--c-a:#A84A55")
+        result = self.workspace(page(css)).run("--gate")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("lower than its normal value", result.stdout)
+        self.assertIn("--c-a", result.stdout)
+
+    def test_index_specimen_selectors_and_ic_class(self):
+        css = CLEAN_CSS.replace(".app", ".spec,.stage").replace(".spec,.stage.dark", ".spec.dark,.stage.dark")
+        css = css.replace(".spec,.stage[data-pal=slate]", ".spec[data-pal=slate],.stage[data-pal=slate]")
+        css = css.replace(".spec,.stage.dark[data-pal=slate]", ".spec.dark[data-pal=slate],.stage.dark[data-pal=slate]")
+        css += ".spec.ic[data-pal=slate],.stage.ic[data-pal=slate]{--tint:#777777}\n"
+        result = self.workspace(page(css, USES.replace('class="app"', 'class="spec"'))).run("--gate")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertRegex(result.stdout, r"FAIL --tint on --bg \[all palettes\] L\+IC [\d.]+:1 < 7")
+
+    def test_floors_come_from_the_token_source(self):
+        # 4.48:1 on --bg and 3.71:1 on --fill in light; Increase Contrast keeps black, so the normal text floor decides.
+        css = CLEAN_CSS.replace("--label:#000000", "--label:#777777", 1).replace(
+            "@media (prefers-contrast: more){\n", "@media (prefers-contrast: more){\n.app{--label:#000000}\n")
+        self.assertEqual(self.workspace(page(css)).run("--gate").returncode, 1)
+        loose = dict(FLOORS, text=[3.5, 7.0])
+        self.assertEqual(self.workspace(page(css), loose).run("--gate").returncode, 0)
+
+    def test_category_hue_gap_and_color_blindness(self):
+        css = CLEAN_CSS.replace("--c-b:#07858A", "--c-b:#86323E")
+        result = self.workspace(page(css)).run("--gate")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("FAIL hue gap --c-a vs --c-b", result.stdout)
+        self.assertIn("FAIL color-blindness --c-a vs --c-b", result.stdout)
+
+    def test_category_too_near_a_status_color(self):
+        css = CLEAN_CSS.replace("--c-b:#07858A", "--c-b:#057836")
+        result = self.workspace(page(css)).run("--gate")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("FAIL separation --c-b vs --pos", result.stdout)
+
+    def test_achromatic_tint_has_no_separation_rule(self):
+        css = CLEAN_CSS.replace("--c-b:#07858A", "--c-b:#5C5C5C").replace(".app[data-pal=slate]{--tint:#3D5E7A", ".app[data-pal=slate]{--tint:#5B5B5B")
+        result = self.workspace(page(css)).run("--gate")
+        self.assertNotIn("vs slate tint", result.stdout)
+        self.assertNotIn("hue gap --c-a vs --c-b", result.stdout)
+
+    def test_unused_tokens_stay_warnings_in_gate_mode(self):
+        css = CLEAN_CSS.replace(".app{--bg:#FFFFFF", ".app{--unused:#123456;--bg:#FFFFFF")
+        result = self.workspace(page(css)).run("--gate")
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("WARN unused tokens: --unused", result.stdout)
 
     def test_missing_input_is_an_error(self):
         with tempfile.TemporaryDirectory() as directory:
-            result = run(pathlib.Path(directory) / "missing.html")
+            result = subprocess.run([sys.executable, str(COMMAND), str(pathlib.Path(directory) / "missing.html")],
+                                    capture_output=True, text=True, check=False)
         self.assertEqual(result.returncode, 2)
         self.assertIn("not found", result.stderr)
+
+    def test_missing_token_source_is_an_error(self):
+        ws = self.workspace(page(CLEAN_CSS))
+        ws.tokens.unlink()
+        result = ws.run("--gate")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("color-tokens.json", result.stderr)
 
     def test_unsupported_token_input_is_an_error(self):
         for markup, message in [
             ("<!doctype html><html><body>No tokens</body></html>", "no <style> block"),
-            ("<style>.other { color: #111111; }</style>", "no .app custom properties"),
-            ("<style>.app { --label: #111111; }</style>", "no .app[data-pal] palette"),
+            ("<style>.other { color: #111111; }</style>", "no .app, .spec, or .stage custom properties"),
+            ("<style>.app { --label: #111111; }</style>", "no [data-pal] palette"),
         ]:
-            with self.subTest(message=message), tempfile.TemporaryDirectory() as directory:
-                path = pathlib.Path(directory) / "unsupported.html"
-                path.write_text(markup)
-                result = run(path)
+            with self.subTest(message=message):
+                result = self.workspace(markup).run()
                 self.assertEqual(result.returncode, 2, result.stderr)
                 self.assertIn(message, result.stderr)
 
