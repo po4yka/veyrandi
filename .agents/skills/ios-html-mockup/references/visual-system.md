@@ -11,7 +11,7 @@ device generation changes. DESIGN.md wins over this file.
 | Screen | 440 x 956, radius 62 | 1032 x 1376 / 1376 x 1032, radius 30 |
 | Body | 471 x 987, radius 78; band 7.24, black border 8.21 | 1120 x 1464, radius 74 (estimate), bezel 44 |
 | Status bar | 62 high; time centered at x ≈ 89 | 32 high; time, date, and app name at x = 25 |
-| Dynamic Island | 94.67 x 36.67 at (172.67, 14), radius 18.33 | none |
+| Dynamic Island | 94.67 x 36.67 at (172.67, 14), radius 18.33 (estimate) | none |
 | Safe area | top 62, bottom 34 | top 32, bottom 25 (third-party report) |
 | Home indicator | 144 x 5, 8 above the bottom (offset estimate) | 314 x 5 |
 | Content margin | 20 | 20 |
@@ -19,6 +19,12 @@ device generation changes. DESIGN.md wins over this file.
 Hardware buttons (iPhone, from the body top): Action 186/41.7, volume up 258.6/67.6, volume
 down 344.3/67.6 on the left; side button 281.8/106.9 and a flush Camera Control strip
 623.4/103.2 on the right. Scale the device with `transform: scale()`, not `zoom`.
+
+Apple publishes no Dynamic Island size for the iPhone 18 Pro Max. The iOS 27.0 Simulator
+draws this device with the iPhone 17 Pro Max profile (the same screen mask, sensor bar
+artwork, and device chrome), so it does not show the smaller island. Two unconfirmed
+reports give about 81 pt and about 94 pt. Use the estimate above in every artifact, including
+the Live Activity sensor gap, so that one later measurement changes one value.
 
 ## Chrome components
 

@@ -348,10 +348,10 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .sy-di{gap:12px}
 .sy-dirow{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .sy-isl{background:#000;color:#FFF;--sy-mat:#000;--sy-edge:transparent;--sy-ink:#FFF;--sy-ink2:rgba(235,235,245,.6);--sy-track:rgba(255,255,255,.22)}
-.sy-isl-m{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%}
-.sy-isl-c{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;height:37px;padding:0 14px;border-radius:999px;font:600 14px/1 var(--font-content);box-sizing:border-box}
+.sy-isl-m{display:flex;align-items:center;justify-content:center;width:36.67px;height:36.67px;border-radius:50%}
+.sy-isl-c{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;height:36.67px;padding:0 14px;border-radius:999px;font:600 14px/1 var(--font-content);box-sizing:border-box}
 .sy-isl-l{display:inline-flex;align-items:center}
-.sy-isl-s{flex:none;width:126px;height:37px}
+.sy-isl-s{flex:none;width:94.67px;height:36.67px} /* the island of the device frame; Apple publishes no size, so it is an estimate */
 .sy-isl-r{white-space:nowrap}
 /* expanded: leading, center, and trailing on the first row; bottom spans the width */
 .sy-isl-x{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"l c t" "b b b";column-gap:12px;align-items:center;border-radius:44px;padding:14px 20px 16px;align-self:stretch;max-width:390px;box-sizing:border-box}
@@ -920,7 +920,7 @@ function syLiveBoard() {
   /* the expanded island regions: leading, center, trailing on the first row; bottom spans the width */
   const expanded = `<div class="sy-isl sy-isl-x" role="group" aria-label="${esc(reads)}"><span class="sy-xl">${cover}</span><span class="sy-xc"><span class="sy-lan">${esc(name)}</span></span><span class="sy-xt"><span class="sy-lad">${esc(dayTxt)}</span></span><div class="sy-xb">${fig}</div></div>`;
   return `<div class="sy-sys sy-lock lockui">${banner}${syReviewNote('Lock Screen banner, within 160 pt')}</div>
-    <div class="sy-sys sy-di"><div class="sy-dirow">${minimal}${syReviewNote('Minimal: the glyph only')}</div><div class="sy-dirow">${compact}${syReviewNote('Compact: the glyph leading, the day count trailing, a 126 pt sensor gap')}</div><div class="sy-dirow">${expanded}${syReviewNote('Expanded: leading, center, trailing, bottom')}</div></div>`;
+    <div class="sy-sys sy-di"><div class="sy-dirow">${minimal}${syReviewNote('Minimal: the glyph only')}</div><div class="sy-dirow">${compact}${syReviewNote('Compact: the glyph leading, the day count trailing, a 94.67 pt sensor gap (estimate)')}</div><div class="sy-dirow">${expanded}${syReviewNote('Expanded: leading, center, trailing, bottom')}</div></div>`;
 }
 
 /* --- Notifications: plain strings; generic by default (section 12); the amount and the account only with the permission; hidden mode replaces the amount before delivery --- */

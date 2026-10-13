@@ -267,3 +267,14 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   medium and large Cash flow show and state one row less.
   Not changed: at xxL the medium widgets with two columns hide the space in the
   header (`.app.xl .w-m .cols2 .wh small`), in both languages; §16 asks to keep it.
+
+## Device chrome audit: Dynamic Island (2026-10-13)
+
+The Live Activity board drew a 126 pt sensor gap (the iPhone 14 to 17 Pro island),
+but the Lock Screen device frame draws a 94.67 x 36.67 pt island. The compact
+sensor gap, the compact capsule height, and the minimal circle now use the island
+of the device frame. Apple publishes no island size for the iPhone 18 Pro Max, and
+the iOS 27.0 Simulator draws this device with the iPhone 17 Pro Max profile. The
+size stays an estimate (visual system reference, Devices). Checked:
+`test_mockup_device_chrome.IslandTests`. Unrun: the real island on a device and
+the native Live Activity regions.
