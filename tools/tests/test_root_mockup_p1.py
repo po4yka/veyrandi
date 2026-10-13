@@ -3217,15 +3217,15 @@ openPlan('ps-2'); click('pln-menu:ps-2'); console.log(JSON.stringify({items: men
     # ----- cancel, reactivate, delete -----
     def test_cancel_asks_first_keeps_the_records_and_leaves_the_plan_in_the_list_as_cancelled(self):
         data = pl("""
-openPlan('ps-2'); click('pln-menu:ps-2'); click('pln-cancel:ps-2'); const asked = ask();
-click('pln-cancel-go:ps-2');
+openPlan('ps-2'); click('pln-menu:ps-2'); click('pln-cancel:ps-2'); const asked = dialog();
+type('px-reason','Changed intention'); click('px-review'); click('px-apply');
 const after = {status: planById('ps-2').status, text: pageText(), sum: summary(), links: run('OCC.links.length'), menu: (click('pln-menu:ps-2'), menuItems())};
 click('menu-close'); click('pln-back'); const hiddenFromList = rowNames();
 click('pln-menu'); click('pln-cancelled'); const shown = rowNames();
 console.log(JSON.stringify({asked, after, hiddenFromList, shown}));
 """)
-        self.assertIn('Cancel this plan?', data['asked'])
-        self.assertIn('The plan stays in your list as cancelled. Payments already recorded stay.', data['asked'])
+        self.assertIn('Change plan status', data['asked'])
+        self.assertIn('Unused funding', data['asked'])
         self.assertEqual(data['after']['status'], 'cancelled')
         self.assertIn('Cancelled', data['after']['text'])
         self.assertEqual(data['after']['sum']['count'], 1)
@@ -3236,10 +3236,10 @@ console.log(JSON.stringify({asked, after, hiddenFromList, shown}));
         self.assertEqual(data['hiddenFromList'], ['Laptop'])
         self.assertEqual(data['shown'], ['Laptop', 'Tbilisi trip'])
 
-    def test_reactivate_restores_the_active_status_without_an_ask(self):
+    def test_reactivate_restores_the_active_status_after_review(self):
         data = pl("""
-openPlan('ps-2'); click('pln-menu:ps-2'); click('pln-cancel:ps-2'); click('pln-cancel-go:ps-2');
-click('pln-menu:ps-2'); click('pln-reactivate:ps-2');
+openPlan('ps-2'); click('pln-menu:ps-2'); click('pln-cancel:ps-2'); type('px-reason','Changed intention'); click('px-review'); click('px-apply');
+click('pln-menu:ps-2'); click('pln-reactivate:ps-2'); type('px-reason','Reopen intention'); click('px-review'); click('px-apply');
 console.log(JSON.stringify({status: planById('ps-2').status, asked: ask(), sum: summary()}));
 """)
         self.assertEqual(data['status'], 'active')
@@ -3264,7 +3264,7 @@ console.log(JSON.stringify({asked, page: run('UI.page'), plans: plansJson().map(
     def test_cancel_and_delete_can_be_kept(self):
         data = pl("""
 openPlan('ps-1'); click('pln-menu:ps-1'); click('pln-delete:ps-1'); click('pln-ask-keep'); const a = {plans: plansJson().length, ask: ask()};
-click('pln-menu:ps-1'); click('pln-cancel:ps-1'); click('pln-ask-keep'); const b = {status: planById('ps-1').status, ask: ask()};
+click('pln-menu:ps-1'); click('pln-cancel:ps-1'); click('px-cancel'); const b = {status: planById('ps-1').status, ask: ask()};
 console.log(JSON.stringify({a, b}));
 """)
         self.assertEqual(data['a'], {'plans': 2, 'ask': ''})
@@ -3281,9 +3281,9 @@ console.log(JSON.stringify({text: pageText()}));
     def test_save_fails_keeps_the_state_on_cancel_and_delete_and_retry_repeats_the_write(self):
         data = pl("""
 openPlan('ps-1'); panel('rec:save-fail');
-click('pln-menu:ps-1'); click('pln-cancel:ps-1'); click('pln-cancel-go:ps-1');
-const a = {status: planById('ps-1').status, text: pageText(), retry: !!q('[data-action="pln-retry"]')};
-panel('rec:save-ok'); click('pln-retry'); const b = planById('ps-1').status;
+click('pln-menu:ps-1'); click('pln-cancel:ps-1'); type('px-reason','Changed intention'); click('px-review'); click('px-apply');
+const a = {status: planById('ps-1').status, text: dialog(), retry: !!q('[data-action="px-apply"]')};
+panel('rec:save-ok'); click('px-apply'); const b = planById('ps-1').status;
 panel('rec:save-fail'); click('pln-menu:ps-1'); click('pln-delete:ps-1'); click('pln-delete-go:ps-1');
 const c = {n: plansJson().length, retry: !!q('[data-action="pln-retry"]')};
 panel('rec:save-ok'); click('pln-retry');
@@ -3590,7 +3590,7 @@ console.log(JSON.stringify({text, ids, name: p.name, notes: p.notes, comps: p.co
     def test_a_read_only_space_cannot_open_the_form_or_run_a_stale_action(self):
         data = pl("""
 run("S.detail = 'ro'; render()"); planning();
-go('pln-new'); const a = !!q('[role="dialog"]'); go('pln-edit:ps-1'); go('pln-dup:ps-1'); go('pln-cancel-go:ps-1'); go('pln-delete-go:ps-1'); go('pln-undo');
+go('pln-new'); const a = !!q('[role="dialog"]'); go('pln-edit:ps-1'); go('pln-dup:ps-1'); go('pln-cancel:ps-1'); go('px-review'); go('px-apply'); go('pln-delete-go:ps-1'); go('pln-undo');
 console.log(JSON.stringify({a, plans: plansJson().map((p) => p.status), n: plansJson().length, draft: run('PS.draft')}));
 """)
         self.assertFalse(data['a'])
@@ -3793,7 +3793,7 @@ console.log(JSON.stringify({entry: run('!!UI.entry')}));
     def test_a_cancelled_plan_offers_no_payment_adds_no_upcoming_row_and_leaves_the_summary(self):
         data = pl("""
 const id = mk({name: 'Bike', price: 30000, due: '2026-10-02'}); const before = money();
-openPlans(); click('plan:' + id); click('pln-menu:' + id); click('pln-cancel:' + id); click('pln-cancel-go:' + id);
+openPlans(); click('plan:' + id); click('pln-menu:' + id); click('pln-cancel:' + id); type('px-reason','Changed intention'); click('px-review'); click('px-apply');
 console.log(JSON.stringify({pay: !!q('[data-action^="pln-pay:"]'), after: money(), before, s: summary(), funding: q('section.sec[aria-label="Funding"]').textContent}));
 """)
         self.assertFalse(data['pay'])
@@ -3867,7 +3867,7 @@ console.log(JSON.stringify({draft: run('PS.draft'), dialog: !!q('[role="dialog"]
         data = pl("""
 openNew(); type('pln-name', 'Idea'); click('pln-target:date'); type('pln-date', '2026-02-31'); click('pln-draft');
 const p = plansJson().find((x) => x.name === 'Idea');
-go('pln-tpl-del-go:tp-99'); go('pln-cancel-go:ps-99'); go('pln-delete-go:ps-99'); go('pln-tpl-use:tp-99'); go('plan:ps-99'); go('pln-pay:ps-99');
+go('pln-tpl-del-go:tp-99'); go('px-open:status|ps-99'); go('pln-delete-go:ps-99'); go('pln-tpl-use:tp-99'); go('plan:ps-99'); go('pln-pay:ps-99');
 console.log(JSON.stringify({target: p.target, status: p.status}));
 """)
         self.assertEqual(data['target'], {'kind': 'flexible'})
@@ -4287,7 +4287,7 @@ console.log(JSON.stringify({del: !!q('[data-action="pev-stage-del"]'), due: !!pa
 
     def test_a_stale_action_does_not_throw_and_a_reader_cannot_open_the_form(self):
         data = pe("""
-go('pev-comp-done'); go('pev-stage-done'); go('pev-save'); go('pev-est-save'); go('pev-fund-save'); go('pev-est:ps-99'); go('pev-fund:ps-99'); go('pev-release-go:ps-99'); go('pev-release-keep:ps-99'); go('pev-comp:3'); go('pev-stage:3');
+go('pev-comp-done'); go('pev-stage-done'); go('pev-save'); go('pev-est-save'); go('pev-fund-save'); go('pev-est:ps-99'); go('pev-fund:ps-99'); go('px-open:status|ps-99'); go('px-apply'); go('pev-comp:3'); go('pev-stage:3');
 run("S.detail = 'ro'; render()"); go('pev-new'); go('pev-est-save');
 console.log(JSON.stringify({sheet: !!q('[role="dialog"]'), draft: run('PEV.draft')}));
 """)
@@ -4683,15 +4683,15 @@ console.log(JSON.stringify({notice, a: alloc()}));
     def test_cancel_with_money_held_offers_release_or_keep_and_each_does_what_it_says(self):
         data = pe("""
 openFund('ps-1'); type('pev-fund-pool', '300'); type('pev-fund-emergency', '200'); click('pev-fund-save');
-click('pln-menu:ps-1'); click('pln-cancel:ps-1'); const text = ask(), btns = qa('.ask button').map((x) => x.dataset.action);
-click('pev-release-go:ps-1'); const a = {alloc: alloc(), status: planById('ps-1').status};
-click('pln-menu:ps-1'); click('pln-reactivate:ps-1'); const re = {alloc: alloc(), status: planById('ps-1').status};
-openFund('ps-2'); type('pev-fund-pool', '100'); click('pev-fund-save'); click('pln-menu:ps-2'); click('pln-cancel:ps-2'); click('pev-release-keep:ps-2'); const b = {alloc: alloc().map((x) => x.minor), status: planById('ps-2').status, text: q('section[aria-label="Funding"]').textContent};
+click('pln-menu:ps-1'); click('pln-cancel:ps-1'); const text = dialog(), btns = qa('[data-action="px-review"]').map((x) => x.dataset.action);
+type('px-reason','Changed intention'); type('px-funding','release'); click('px-review'); click('px-apply'); const a = {alloc: alloc(), status: planById('ps-1').status};
+click('pln-menu:ps-1'); click('pln-reactivate:ps-1'); type('px-reason','Reopen intention'); click('px-review'); click('px-apply'); const re = {alloc: alloc(), status: planById('ps-1').status};
+openFund('ps-2'); type('pev-fund-pool', '100'); click('pev-fund-save'); click('pln-menu:ps-2'); click('pln-cancel:ps-2'); type('px-reason','Changed intention'); type('px-funding','keep'); click('px-review'); click('px-apply'); const b = {alloc: alloc().map((x) => x.minor), status: planById('ps-2').status, text: q('section[aria-label="Funding"]').textContent};
 console.log(JSON.stringify({text, btns, a, re, b}));
 """)
-        self.assertIn('Release €300.00 from Cash pool', data['text'])
-        self.assertIn('Release €200.00 from Emergency fund', data['text'])
-        self.assertEqual(data['btns'], ['pev-release-go:ps-1', 'pev-release-keep:ps-1', 'pln-ask-keep'])
+        self.assertIn('Unused funding', data['text'])
+        self.assertIn('Release unused funding', data['text'])
+        self.assertEqual(data['btns'], ['px-review'])
         self.assertEqual(data['a'], {'alloc': [], 'status': 'cancelled'})
         self.assertEqual(data['re'], {'alloc': [], 'status': 'active'}, 'reactivating does not restore assigned money')
         self.assertEqual(data['b']['alloc'], [10000])
@@ -4701,7 +4701,7 @@ console.log(JSON.stringify({text, btns, a, re, b}));
     def test_kept_money_of_a_cancelled_plan_can_be_released_from_its_funding_sheet(self):
         data = pe("""
 openFund('ps-1'); type('pev-fund-pool', '300'); click('pev-fund-save');
-click('pln-menu:ps-1'); click('pln-cancel:ps-1'); click('pev-release-keep:ps-1');
+click('pln-menu:ps-1'); click('pln-cancel:ps-1'); type('px-reason','Changed intention'); type('px-funding','keep'); click('px-review'); click('px-apply');
 click('pev-fund:ps-1'); type('pev-fund-pool', ''); click('pev-fund-save');
 console.log(JSON.stringify({a: alloc(), status: planById('ps-1').status}));
 """)
@@ -4709,12 +4709,12 @@ console.log(JSON.stringify({a: alloc(), status: planById('ps-1').status}));
 
     def test_a_cancel_with_nothing_held_keeps_the_plain_ask_and_a_failed_release_changes_nothing(self):
         data = pe("""
-openPlan('ps-1'); click('pln-menu:ps-1'); click('pln-cancel:ps-1'); const plain = {text: ask(), go: !!q('[data-action="pln-cancel-go:ps-1"]')}; click('pln-ask-keep');
-openFund('ps-1'); type('pev-fund-pool', '300'); click('pev-fund-save'); click('pln-menu:ps-1'); click('pln-cancel:ps-1'); panel('rec:save-fail'); click('pev-release-go:ps-1');
+openPlan('ps-1'); click('pln-menu:ps-1'); click('pln-cancel:ps-1'); const plain = {text: dialog(), go: !!q('#px-review')}; click('px-cancel');
+openFund('ps-1'); type('pev-fund-pool', '300'); click('pev-fund-save'); click('pln-menu:ps-1'); click('pln-cancel:ps-1'); panel('rec:save-fail'); type('px-reason','Changed intention'); type('px-funding','release'); click('px-review'); click('px-apply');
 console.log(JSON.stringify({plain, a: alloc().length, status: planById('ps-1').status}));
 """)
         self.assertTrue(data['plain']['go'])
-        self.assertNotIn('Release', data['plain']['text'])
+        self.assertIn('Unused funding', data['plain']['text'])
         self.assertEqual((data['a'], data['status']), (1, 'active'))
 
     def test_delete_releases_the_allocations_and_the_ask_says_so(self):
@@ -4792,10 +4792,10 @@ console.log(JSON.stringify(out));
         data = pe("""
 openFund('ps-1'); type('pev-fund-pool', '300'); click('pev-fund-save');
 run("hiddenAmounts = true; render()"); openPlan('ps-1'); click('pln-menu:ps-1'); click('pln-cancel:ps-1');
-console.log(JSON.stringify({ask: ask(), btns: qa('.ask button').map((x) => x.dataset.action)}));
+console.log(JSON.stringify({ask: dialog(), btns: qa('[data-action="px-review"]').map((x) => x.dataset.action)}));
 """)
         self.assertNotRegex(data['ask'], MONEY_RE)
-        self.assertIn('pev-release-go:ps-1', data['btns'])
+        self.assertIn('px-review', data['btns'])
 
     def test_a_reader_sees_the_funding_sheet_without_fields_or_a_dock_and_no_capsule(self):
         data = pe("""
@@ -4892,7 +4892,7 @@ console.log(JSON.stringify(missing));
         self.assertNotIn('unavailable(', block)
         self.assertEqual(source.count("PAGES['plan'] ="), 1)
         keys = action_keys(block)
-        for key in ('pev-new', 'pev-est', 'pev-fund', 'pev-save', 'pev-draft', 'pev-est-save', 'pev-fund-save', 'pev-release-go', 'pev-release-keep', 'pev-comp-add', 'pev-comp', 'pev-comp-done', 'pev-stage', 'pev-stage-done', 'pev-deposit-add', 'pev-range', 'pev-source', 'pev-conf', 'pev-cancel'):
+        for key in ('pev-new', 'pev-est', 'pev-fund', 'pev-save', 'pev-draft', 'pev-est-save', 'pev-fund-save', 'pev-comp-add', 'pev-comp', 'pev-comp-done', 'pev-stage', 'pev-stage-done', 'pev-deposit-add', 'pev-range', 'pev-source', 'pev-conf', 'pev-cancel'):
             self.assertIn(key, keys, key)
 
 
@@ -7924,7 +7924,7 @@ class P1HygieneTests(unittest.TestCase):
         self.assertEqual(action_keys(source).count('plan'), 1)
         block = lane_block(source, 'plans')
         lane_keys = action_keys(block)
-        for key in ('plan', 'pln-open', 'pln-close', 'pln-back', 'pln-view', 'pln-new', 'pln-edit', 'pln-dup', 'pln-save', 'pln-draft', 'pln-retry', 'pln-undo', 'pln-cancel', 'pln-cancel-go', 'pln-reactivate', 'pln-delete', 'pln-delete-go', 'pln-ask-keep', 'pln-pay', 'pln-tpl', 'pln-tpl-use', 'pln-tpl-open', 'pln-tpl-del', 'pln-tpl-del-go', 'pln-templates', 'pln-cat', 'pln-cat-set', 'pln-cur', 'pln-cur-set', 'pln-unknown-toggle', 'pln-included-toggle', 'pln-conf', 'pln-target', 'pln-prio', 'pln-cancelled'):
+        for key in ('plan', 'pln-open', 'pln-close', 'pln-back', 'pln-view', 'pln-new', 'pln-edit', 'pln-dup', 'pln-save', 'pln-draft', 'pln-retry', 'pln-undo', 'pln-cancel', 'pln-reactivate', 'pln-delete', 'pln-delete-go', 'pln-ask-keep', 'pln-pay', 'pln-tpl', 'pln-tpl-use', 'pln-tpl-open', 'pln-tpl-del', 'pln-tpl-del-go', 'pln-templates', 'pln-cat', 'pln-cat-set', 'pln-cur', 'pln-cur-set', 'pln-unknown-toggle', 'pln-included-toggle', 'pln-conf', 'pln-target', 'pln-prio', 'pln-cancelled'):
             self.assertIn(key, lane_keys, key)
 
     def test_the_ai_trust_lane_css_has_no_gradients_or_raw_durations_and_the_lane_has_no_placeholder(self):
@@ -8305,11 +8305,11 @@ console.log(JSON.stringify({pause, resumed}));
     def test_a_removed_budget_and_a_cancelled_plan_say_waiting_to_sync_when_offline_and_are_silent_online(self):
         offline = pl("""
 run("REC.panel.net = 'offline'"); planning();
-go('pln-cancel-go:ps-1'); const cancel = q('.notice')?.textContent || '';
+go('pln-cancel:ps-1'); type('px-reason','Changed intention'); click('px-review'); click('px-apply'); const cancel = q('.notice')?.textContent || '';
 console.log(JSON.stringify({cancel}));
 """)
         online = pl("""
-planning(); go('pln-cancel-go:ps-1'); console.log(JSON.stringify({cancel: q('.notice')?.textContent || ''}));
+planning(); go('pln-cancel:ps-1'); type('px-reason','Changed intention'); click('px-review'); click('px-apply'); console.log(JSON.stringify({cancel: q('.notice')?.textContent || ''}));
 """)
         self.assertIn('Waiting to sync.', offline['cancel'])
         self.assertEqual(online['cancel'], '')

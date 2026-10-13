@@ -2452,3 +2452,115 @@ Observed final validation: all 32 capital/life regressions and the gated reposit
 check passed (1992 Python tests, 2150 Swift package tests and 93.13 percent
 production Swift line coverage). Strict OpenSpec and staged whitespace checks
 passed. Browser evidence is limited to the sampled states in the change evidence.
+
+## Complete plan workflows (2026-10-13)
+
+Sources: F-200, F-205, F-206 and F-208; planning-models estimate, forecast,
+completion, selected-variant, payment and funding contracts; DESIGN.md sections
+3–7, 11 and 13. See
+[workflow evidence](../../../openspec/changes/complete-plan-workflows/evidence.md)
+and [regressions](../../../tools/tests/test_plan_workflows.py).
+
+### Discovery
+
+Plans keeps the existing five destinations and the All/Purchases/Expenses views.
+Search matches names, notes and costs without searching money. Filters combine
+plan type, status, target/payment date range, category, current book and archive
+visibility. Books change through the existing space picker; a filter never reads
+another space's plans. Filters and search are per-book view state. A filtered
+empty view offers clearing and both creation paths. Summary figures cover the
+matching active/on-hold intentions; draft, completed and cancelled costs do not
+become new future expenses. Rows retain their status and original currency.
+
+### Lifecycle, fulfilment and milestones
+
+The detail opens one reviewed status command for draft, active, hold, completed
+and cancelled. Cancellation and reopening in More use that same command; the
+old unreviewed confirm/release handlers are removed. Hold/cancel/reopen retain
+reasons and dates. Archive changes list visibility and preserves commitments.
+
+Booking records dated evidence. Delivery or event completion records fulfilment
+by component. Neither fact proves payment. Completion reads required current
+components, settled or reasoned-waived stages, and done or reasoned-waived
+required milestones. An actual correction can invalidate the current completion
+read; the retained completion date stays historical and offers review/reopening.
+Payments and refundable deposit exposure survive cancellation. A reviewed
+release retains consumed allocation and releases only unused funding. Reopening
+recreates no payment, deposit or allocation.
+
+Milestones have a kind (saving/quote/payment/booking/event), date, order, required
+flag, state, evidence and optional reasoned waiver. Removed milestones stay
+inspectable. Reminder requests have in-app/disabled states. Hold/cancel pauses
+requests; notification unavailability leaves milestones readable. There is no
+native scheduler or notification-delivery acceptance.
+
+Non-repeating stage identity stays with the stage when a deadline changes.
+Current paid reads exclude future actuals; the forecast counts an accepted
+future movement and remaining obligation separately. A paid 40 remains paid
+after moving a 100 deadline; current cash is 960 and projected ending cash 900.
+Fresh goal sources bind to the current funding editor and remain one purpose.
+
+### Affordability and timing
+
+A scenario retains its name, 1–24 month horizon, signed EUR floor, selected stage
+and date, component price/priority or candidate variant, explicit receipt inputs,
+current signed liquid cash, original currencies, captured rates and source basis.
+Plan stages, bills/subscriptions and dated debt plans appear once. Undated or
+unpriced receipts, debt commitments and rates qualify coverage. Inactive plans
+qualify excluded uncommitted stages. Funding is not an extra receipt. Monthly
+contribution needs use the compatible remaining purpose and dated slots.
+
+The result shows a dated balance path, known minimum/end, floor shortfall,
+contribution basis and coverage. It is not a guarantee of affordability. Starting
+cash 100, another obligation 30 and purchase 90 reach -20 before receipt 50.
+Moving the scenario payment after that receipt leaves 30. Saving a snapshot
+changes no deadline or money. Rerun retains the original snapshot; changed
+sources are marked. Applying selected date/target/price/priority or candidate
+costs uses another current review and creates no payment or funding allocation.
+
+### Option comparison
+
+Candidate options support buy-now/later and repair/replace, target date,
+1–120 month horizon, optional resale and provenance. Costs use whole quantities
+1–99, original currency, unknown or known-zero price, one-time/monthly/yearly
+frequency, optional/required scope, included-parent relation, source/expiry and
+optional linked running obligation. A linked obligation does not create another
+scheduled running payment on selection. Refundable exposure stays separate from
+consumption. Comparison explicitly aligns differing horizons and uses one
+reporting currency and included-cost scope.
+
+Repair 100 plus monthly 10 over 12 months is 220; replacement 200 plus monthly 2
+is 224. Net hourly 10 gives 22 and 22.4 hours. Monthly net pay, saving amount or
+a selected dated job basis can supply another stated equivalent. Missing/zero
+pay or missing job reference hours leaves that equivalent unavailable. Missing
+price/rate/resale qualifies the affected comparison. The result retains the
+basis, rate/currency/source/date, horizon and costs. Choosing an option revises
+estimates and scheduled intentions after review, retains accepted payments and
+makes no purchase. Manual comparison needs no AI route or provider.
+
+### Recovery, presentation and native handoff
+
+Commands capture source generation and reviewed input. Current role/key and
+idempotent identity are checked at confirmation. Failure, conflict and dirty
+cancel keep input; a late field event cannot change an approved review. State,
+fact and filter sheets are privacy-safe and mask amounts; money-entry sheets
+keep the existing reveal boundary. Typed option/cost names survive EN/RU.
+Search uses a system-font native-style field with a 44 pt target and focus ring.
+The scope caption sits inside the sheet body rather than the footer treatment.
+
+Native candidates: NavigationStack/List/searchable, Form/Pickers/DatePicker,
+sheets and confirmation controls, with NavigationSplitView on iPad. The existing
+iOS 26 minimum and iOS 27 visual reference stay unchanged. First native TDD
+boundaries are discovery scope, completion evidence, lifetime stage payment,
+one funding identity, dated forecast, aligned comparison and reviewed command
+acceptance. Follow with affected UI/e2e and reviewed snapshot checks.
+
+Browser checks and exact commands are recorded in the linked evidence. These
+are synthetic in-memory HTML journeys. Native UI, durable atomic storage,
+VoiceOver, real keyboard insets/materials, sync authority, source services,
+notification permissions/delivery and purchase execution remain unverified.
+
+Observed final checks: all 21 new plan regressions and the gated repository
+check passed (2015 Python tests, 2150 Swift package tests, production Swift
+coverage 93.13 percent). Strict OpenSpec and staged whitespace checks passed.
+Two unrelated browser timeouts passed in isolation; the final full run passed.
