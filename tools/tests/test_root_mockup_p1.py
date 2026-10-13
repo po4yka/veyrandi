@@ -5108,7 +5108,7 @@ console.log(JSON.stringify({out, notes, tags, files, spaces: run('ST.spaces.leng
         for route, (recipient, payer, model, account) in AI_ROUTES.items():
             o = data['out'][route]
             self.assertEqual(o['title'], 'Review request')
-            for text in ('The recipient receives the data below when you choose Send. This approval covers this question only.', 'Where it goes', 'Recipient', recipient, 'Paid by', payer, 'Model', model, 'Model list is not loaded in this preview.', 'Account', account,
+            for text in ('The recipient receives the data below when you choose Send. This approval covers this question only.', 'Where it goes', 'Recipient', recipient, 'Paid by', payer, 'Model', model, 'Synthetic catalog · capability is checked separately from account permission.', 'Grounded review model', 'Account', account,
                          'Question', SPEND, 'Scope', 'September 2026 · Personal · EUR', 'Sent', 'Category totals for the period', '23 records: date, amount, category, payee', 'Your question',
                          'Not sent', 'Account numbers and the recovery kit', 'Notes on records', 'Tags', 'Attachments and receipt images', 'Location', 'Other spaces', 'Drafts', 'Not sent by default',
                          'Cost', 'An estimate, not a quote. Stopping does not undo work the provider already did.', 'Veyrandi never switches to another route or provider by itself.', 'Choose another route'):
