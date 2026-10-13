@@ -338,6 +338,11 @@ binary, which can be an unpinned global installation, and does not cover the
 wrapper. Removal keeps tool permissions under the user's control. After a
 regeneration, remove the line again.
 
+Local change: in `openspec-archive-change` and `/opsx:archive`, step 5 runs the
+archive gate of the development workflow and archives with
+`./tools/openspec.sh archive <change-name> --yes --skip-specs` instead of a plain
+`mv`. After a regeneration, apply this change again.
+
 ## Local SDK 27 corrections
 
 On 2026-10-12 an audit checked every Apple skill against the Xcode 27.0 SDK

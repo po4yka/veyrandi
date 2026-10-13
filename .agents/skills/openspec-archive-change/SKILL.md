@@ -176,10 +176,17 @@ In both branches, never create the root as a side effect: do not run `openspec i
 
    **Check if target already exists:**
    - If yes: Fail with error, suggest renaming existing archive or using different date
-   - If no: Move `changeRoot` to the archive directory
+   - If no: Run the project archive gate, then archive with the project CLI
 
+   Project archive gate (Veyrandi, from `docs/development-workflow.md`). Stop and do not archive if any check fails:
+   - Every task in `tasks.md` is checked, and `evidence.md` records the actual commands and results.
+   - `./tools/openspec.sh validate <change-name> --strict --no-interactive` passes.
+   - `./tools/check.sh` passes, or the summary names each unrun lane with its reason.
+
+   Archive with the pinned wrapper. Step 4 already synced the specs, so skip the spec update:
    ```bash
-   mv "<changeRoot>" "<planningHome.changesDir>/archive/<target-name>"
+   ./tools/openspec.sh archive <change-name> --yes --skip-specs
+   npm run spec:check
    ```
 
 6. **Display summary**

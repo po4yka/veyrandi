@@ -3,7 +3,7 @@
 ## 1. High findings
 
 - [x] 1.1 Remove `allowed-tools: Bash(openspec:*)` from the OpenSpec skills and `/opsx` commands.
-- [ ] 1.2 Make the archive skill and command use the validation gate and `./tools/openspec.sh archive`.
+- [x] 1.2 Make the archive skill and command use the validation gate and `./tools/openspec.sh archive`.
 - [ ] 1.3 Disable agent attribution in `.claude/settings.json`.
 
 ## 2. Medium findings: instructions

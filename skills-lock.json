@@ -245,7 +245,7 @@
     "openspec-archive-change": {
       "files_sha256": {
         "LICENSE": "c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64",
-        "SKILL.md": "5c2d7e7f968a51af1a3f997dca44196202d31b05ac690f60ff260b6dd7cdace8"
+        "SKILL.md": "a43d2e080979b07fad69d7d3c9b0ed141ed07631aced2708c058196c425aa1c8"
       },
       "license": "MIT",
       "source": {
@@ -257,7 +257,7 @@
         "type": "generated",
         "version": "1.14.0"
       },
-      "tree_sha256": "72c5bcc6ea98224ab6934ec560ddb6bf5f2b1cffd7a78ab68ce82a1b32017bd7"
+      "tree_sha256": "0c76d4ec428bda01d84f1a1ab54c6542e5fa71d088c54181adea8e6524bcee1d"
     },
     "openspec-explore": {
       "files_sha256": {
