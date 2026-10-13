@@ -1,0 +1,126 @@
+#if os(iOS)
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    enum NativeRecordReviewAction {
+        case trash([ScopedReference<LedgerEvent>])
+        case restore(ScopedReference<TrashGroup>)
+    }
+
+    /// Retains the exact reviewed operation for retry. No optimistic record effect is published.
+    struct NativeRecordReviewSheet: View {
+        let action: NativeRecordReviewAction
+        let onAccepted: () -> Void
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.dismiss) private var dismiss
+        @State private var pending: Prepared?
+        @State private var preparationFailed = false
+        @State private var submitting = false
+        @State private var failure: NativeLedgerSession.Failure?
+        @State private var operationID = UUID()
+
+        private struct Prepared {
+            let command: LedgerCommand
+            let generation: Revision
+            let instant: Date
+        }
+
+        private var restoring: Bool {
+            if case .restore = action {
+                return true
+            }
+            return false
+        }
+
+        var body: some View {
+            NavigationStack {
+                List {
+                    Section {
+                        Text.shell(
+                            restoring
+                                ? "Restore every record and its linked movements in this group."
+                                : "Move the selected records and all their linked movements to Trash.")
+                    }
+                    if preparationFailed {
+                        Text.shell("The records changed. Close this review and check the current records.")
+                    }
+                    if failure == .conflict {
+                        Text.shell("The records changed. Close this review and check the current records.")
+                    } else if let failure {
+                        Text.shell(
+                            failure == .unknownOutcome
+                                ? "The outcome is unknown. Retry the original operation to check its receipt."
+                                : "The records were not changed. Your review is kept. Retry the original operation.")
+                    }
+                    confirmation
+
+                }
+                .navigationTitle(Text.shell(restoring ? "Restore records" : "Move to Trash"))
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button {
+                            dismiss()
+                        } label: {
+                            Text.shell("Cancel")
+                        }
+                        .disabled(submitting || failure == .unknownOutcome)
+                    }
+                }
+            }
+            .interactiveDismissDisabled(submitting || failure == .unknownOutcome)
+            .task {
+                if pending == nil {
+                    prepare()
+                }
+            }
+        }
+
+        @ViewBuilder private var confirmation: some View {
+            if let pending {
+                Button(role: restoring ? nil : .destructive) {
+                    Task { await accept(pending) }
+                } label: {
+                    Text.shell(restoring ? "Restore records" : "Move to Trash")
+                }
+                .disabled(ledger.isSaving || ledger.isLoading)
+                .accessibilityIdentifier("native.records.confirm")
+            }
+        }
+
+        private func accept(_ prepared: Prepared) async {
+            guard !submitting, !ledger.isSaving, !ledger.isLoading else { return }
+            submitting = true
+            defer { submitting = false }
+            let accepted = await ledger.commit(
+                prepared.command, expectedGeneration: prepared.generation, at: prepared.instant)
+            if accepted {
+                dismiss()
+                onAccepted()
+            } else {
+                failure = ledger.failure
+            }
+        }
+
+        private func prepare() {
+            guard let book = ledger.book else { preparationFailed = true; return }
+            let instant = Date()
+            do {
+                let command: LedgerCommand =
+                    switch action {
+                    case let .trash(records):
+                        try NativeRecordActions.trash(
+                            records, book: book,
+                            deviceID: ledger.deviceID, operationID: operationID,
+                            at: instant)
+                    case let .restore(group):
+                        try NativeRecordActions.restore(
+                            group, book: book,
+                            deviceID: ledger.deviceID, operationID: operationID,
+                            at: instant)
+                    }
+                pending = .init(command: command, generation: book.generation, instant: instant)
+            } catch { preparationFailed = true }
+        }
+    }
+#endif

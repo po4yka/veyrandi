@@ -9,6 +9,8 @@
         let eventID: UUID
         @Environment(NativeLedgerSession.self) private var ledger
         @State private var editing = false
+        @State private var removing = false
+        @Environment(\.dismiss) private var dismiss
 
         private var event: LedgerEvent? {
             guard ledger.spaceID.rawValue == spaceID else { return nil }
@@ -35,6 +37,14 @@
 
         private func content(_ event: LedgerEvent) -> some View {
             List {
+                Section {
+                    Button(role: .destructive) {
+                        removing = true
+                    } label: {
+                        Text.shell("Move to Trash")
+                    }
+                    .accessibilityIdentifier("native.transaction.trash")
+                }
                 Section { NativeTransactionRow(event: event) }
                 Section {
                     ForEach(event.movements, id: \.id) { movement in
@@ -53,6 +63,12 @@
                         Text.shell("Edit")
                     }
                     .accessibilityIdentifier("native.transaction.edit")
+                }
+            }
+            .sheet(isPresented: $removing) {
+                NativeRecordReviewSheet(action: .trash([.init(spaceID: .init(spaceID), id: .init(eventID))])) {
+                    removing = false
+                    dismiss()
                 }
             }
             .sheet(isPresented: $editing) { AddSheet(initialEvent: event) }

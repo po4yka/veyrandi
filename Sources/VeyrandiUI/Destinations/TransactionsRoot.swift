@@ -25,6 +25,12 @@
                         }
                     }
                     .accessibilityIdentifier("native.transactions.filters")
+                    Button {
+                        shell.open(.trash(root: .transactions, spaceID: ledger.spaceID.rawValue))
+                    } label: {
+                        Text.shell("Trash")
+                    }
+                    .accessibilityIdentifier("native.transactions.trash")
                     if query != NativeTransactionQuery() {
                         Button {
                             query = NativeTransactionQuery()
