@@ -54,3 +54,40 @@ final class NativeSetupTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Opening balance"].exists)
     }
 }
+
+@MainActor
+final class NativeAdditionalAccountTests: XCTestCase {
+    func testSecondAccountIsCreatedAndRetainedWithoutReplacingTheFirst() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await createAccount(app, name: "Transfer source", opening: "100")
+        let add = app.buttons["native.accounts.add"]
+        XCTAssertTrue(add.waitForExistence(timeout: shellTimeout))
+        guard add.exists else { return }
+        add.tap()
+        await createAccount(app, name: "Transfer destination", opening: "0")
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+        XCTAssertEqual(rows.count, 2)
+        app.terminate(); app.launch()
+        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(rows.count, 2)
+        let labels = rows.allElementsBoundByIndex.map(\.label)
+        XCTAssertTrue(labels.contains { $0.contains("Transfer source") && $0.contains("€100.00") })
+        XCTAssertTrue(labels.contains { $0.contains("Transfer destination") && $0.contains("€0.00") })
+    }
+
+    private func createAccount(_ app: XCUIApplication, name: String, opening: String) async {
+        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
+        app.buttons["EUR"].firstMatch.tap()
+        app.shellElement("native.setup.continue").tap()
+        let account = app.textFields["native.setup.account"]
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        account.tap(); account.typeText(name)
+        app.textFields["native.setup.opening"].tap()
+        app.textFields["native.setup.opening"].typeText(opening)
+        let save = app.buttons["native.setup.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready)
+        save.tap()
+        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+    }
+}

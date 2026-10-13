@@ -22,7 +22,7 @@
                 if ledger.book == nil {
                     startup
                 } else if ledger.book?.accounts.isEmpty == true {
-                    NativeSetupView()
+                    NativeSetupView(purpose: .firstAccount, onAccepted: {})
                 } else {
                     tabs
                 }

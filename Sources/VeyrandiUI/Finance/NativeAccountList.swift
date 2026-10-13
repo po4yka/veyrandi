@@ -7,6 +7,7 @@
         let root: RootDestination
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
+        @State private var addingAccount = false
 
         var body: some View {
             List {
@@ -28,8 +29,19 @@
                 } header: {
                     Text.shell("Accounts")
                 }
+                Section {
+                    Button {
+                        addingAccount = true
+                    } label: {
+                        Text.shell("Add account")
+                    }
+                    .accessibilityIdentifier("native.accounts.add")
+                }
             }
             .accessibilityIdentifier("native.accounts")
+            .sheet(isPresented: $addingAccount) {
+                NativeSetupView(purpose: .additionalAccount, onAccepted: { addingAccount = false })
+            }
         }
     }
 

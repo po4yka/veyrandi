@@ -6,8 +6,12 @@
 
     /// Short first-run setup. There is no default currency and no optimistic account creation.
     struct NativeSetupView: View {
+        enum Purpose { case firstAccount, additionalAccount }
+        let purpose: Purpose
+        let onAccepted: () -> Void
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
+        @Environment(\.dismiss) private var dismiss
         @Environment(\.nativePalette) private var palette
         @State private var currency: Currency?
         @State private var accountStep = false
@@ -20,16 +24,37 @@
         @State private var saveInstant: Date?
         @State private var pendingGeneration: Revision?
 
+        init(purpose: Purpose, onAccepted: @escaping () -> Void) {
+            self.purpose = purpose
+            self.onAccepted = onAccepted
+        }
+
         var body: some View {
             NavigationStack {
-                if accountStep { accountForm } else { currencies }
+                Group {
+                    if accountStep { accountForm } else { currencies }
+                }
+                .toolbar {
+                    if purpose == .additionalAccount {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button(role: .close) { dismiss() }
+                                .disabled(ledger.isSaving || ledger.failure == .unknownOutcome)
+                                .accessibilityIdentifier("native.accounts.cancel")
+                        }
+                    }
+                }
             }
             .onChange(of: currency) { pending = nil }
+            .interactiveDismissDisabled(ledger.isSaving || ledger.failure == .unknownOutcome)
         }
 
         private var currencies: some View {
             List {
-                Section { Text.shell("Choose the currency for your first account.") }
+                Section {
+                    Text.shell(
+                        purpose == .firstAccount
+                            ? "Choose the currency for your first account." : "Choose the currency for this account.")
+                }
                 Section {
                     currencyRows(["EUR", "GEL", "RUB", "USD"])
                 } header: {
@@ -99,9 +124,10 @@
                 } header: {
                     Text.shell("Personal")
                 }
+                .disabled(ledger.isSaving || ledger.failure == .unknownOutcome)
                 failureRecovery
             }
-            .navigationTitle(Text.shell("First account"))
+            .navigationTitle(Text.shell(purpose == .firstAccount ? "First account" : "New account"))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button {
@@ -180,7 +206,7 @@
                 pendingGeneration = generation
             }
             guard let pending, let saveInstant, let pendingGeneration else { return }
-            _ = await ledger.commit(pending, expectedGeneration: pendingGeneration, at: saveInstant)
+            if await ledger.commit(pending, expectedGeneration: pendingGeneration, at: saveInstant) { onAccepted() }
         }
     }
 #endif
