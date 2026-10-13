@@ -2879,3 +2879,13 @@ and `openspec/changes/fix-mockup-tab-bar-ios27/`.
 - Checked: `test_mockup_tab_bar.py` and a 3x screenshot next to the native bar. Native: the
   system `TabView` draws all of this; do not rebuild it. Unrun: the native press animation,
   which no screenshot captures.
+
+## Application state: No transactions — 2026-10-13
+
+Design read: the existing owner routes for state recovery; mode Preserve. Sources: DESIGN.md section 13, the application-wide audit matrix and `complete-application-state-matrix`.
+
+Fresh/shared empty roots have Add or account setup; first save opens scoped detail and correction. The two cross-root regressions verify cancellation and EUR 1,000.00 minus corrected EUR 9.00 = EUR 991.00.
+
+Native roots, durable first-save/relaunch and OS accessibility remain deferred. Session-only state is not a persistent ledger.
+
+Existing behavior was already implemented; TDD production red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_no_transactions.py -v`: 2 tests passed. The initial broader Add assertion was corrected to the approved Capital Add account route; it was a test-scope error, not a behavior red.
