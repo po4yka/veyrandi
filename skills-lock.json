@@ -512,20 +512,7 @@
         "references/performance.md": "82ee00cc74109dd7e6296dc872d410742a8584ad6d0bc4ae902fad0220392e38",
         "references/resizability.md": "75fe196db46ed492246b93908ab4cee799d32e67c9ae1ebbdb8a7178094efc2f",
         "references/swift.md": "c21c2f906d902444ad41179cf4481fb1484679f8b2c61c87122e35648aee8cd9",
-        "references/views.md": "c5e5f513081877378fec699a3ff99220856640c8679fff55a702adb20cfcce01",
-        "skills/swiftui-pro/SKILL.md": "58ebc828a9dbfc371fd071fe79f18d462b45299f029adb87584789f406a37500",
-        "skills/swiftui-pro/references/accessibility.md": "46f865d3e5cf63f4394e8d55628e06897bf9eec7409d69331931225eac69a198",
-        "skills/swiftui-pro/references/api.md": "1647204ab026fd1d7c5f824a3c92c565073a1346727501a85c724243cffd104b",
-        "skills/swiftui-pro/references/data.md": "291a81fb0fc1befebcafe576d9e35cc8d47bb4d63baef50f6f2292300be797dd",
-        "skills/swiftui-pro/references/design.md": "8f2d05504e4d51dc2a0d91d2b0a580457cd98d0145826e4c0bc35dc67f006793",
-        "skills/swiftui-pro/references/hygiene.md": "18c945717a842912180c218c10e7e76b496c11a87a77c1be65a504c70850877c",
-        "skills/swiftui-pro/references/localization.md": "54f1d15bd8f726409a72622964005d2732148da614dc022bf7729f68ab246571",
-        "skills/swiftui-pro/references/navigation.md": "24b95bbaa01970ff0a6625a7a201d81191ab1746dbe317bd7583d1f3f7ce53a3",
-        "skills/swiftui-pro/references/performance-plus.md": "b7c77ac07548f9f8b6440daab607b0fa22796fc498ca644e3fa9890ee7912068",
-        "skills/swiftui-pro/references/performance.md": "82ee00cc74109dd7e6296dc872d410742a8584ad6d0bc4ae902fad0220392e38",
-        "skills/swiftui-pro/references/resizability.md": "75fe196db46ed492246b93908ab4cee799d32e67c9ae1ebbdb8a7178094efc2f",
-        "skills/swiftui-pro/references/swift.md": "c21c2f906d902444ad41179cf4481fb1484679f8b2c61c87122e35648aee8cd9",
-        "skills/swiftui-pro/references/views.md": "c5e5f513081877378fec699a3ff99220856640c8679fff55a702adb20cfcce01"
+        "references/views.md": "c5e5f513081877378fec699a3ff99220856640c8679fff55a702adb20cfcce01"
       },
       "license": "MIT",
       "source": {
@@ -534,7 +521,7 @@
         "revision": "f9800713b24580bc444931949aad4519128605e8",
         "type": "github"
       },
-      "tree_sha256": "e7a438f49f6d73676e355017c42e04902a331d632ea8c36e7bc12c17b78ce90f"
+      "tree_sha256": "3ed698b59f02a4234f9f8d6bc6e752a6cffa070f4416e42b044df6d4f3e6174c"
     },
     "ux-writing": {
       "files_sha256": {

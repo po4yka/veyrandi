@@ -53,10 +53,10 @@ GitHub helper at full commit revisions. Each upstream folder includes the upstre
 project; they use the repository's [PolyForm Noncommercial 1.0.0 license](../LICENSE).
 
 `swiftui-pro` is the upstream `swiftui-pro` folder at the pinned revision. The
-upstream license is at the repository root, so the folder has a copy of it. Upstream,
-`skills/swiftui-pro/references` is a symbolic link to `../../references` for the
-Claude plugin layout. The verifier rejects symbolic links in a skill, so the folder
-keeps an identical copy of those references. Use `swiftui-pro` to review SwiftUI
+upstream license is at the repository root, so the folder has a copy of it. Upstream
+also has a nested `skills/swiftui-pro` folder for the Claude plugin layout, with a
+second `SKILL.md` and a symbolic link to the references. The project does not copy
+it: one `SKILL.md` and one reference set avoid a duplicate skill name and drift. Use `swiftui-pro` to review SwiftUI
 code against its checklist, and use `swiftui-expert-skill` to write or restructure
 SwiftUI code. The skill states that iOS 27 is the default deployment target. For
 Veyrandi, the deployment target is iOS 26.0, so gate iOS 27 APIs as described below.
@@ -364,7 +364,7 @@ result here.
   `#Preview` only, because SDK 27 deprecates `PreviewProvider` and the preview
   modifiers; the Xcode 27.1 SDK requirement for iPhone Duo APIs; an opt-in
   `--no-prompt` in `scripts/record_trace.py`.
-- `swiftui-pro` (both copies of its references): the statement that Xcode 27.1
+- `swiftui-pro`: the statement that Xcode 27.1
   is available is replaced by the 27.1 SDK requirement; the toolbar `hidden()`
   note covers the 27.0 SDK; the iOS 27 `.bordered` text field style, the TabView
   visible-selection rule, and a guarded reorder helper are added.
@@ -420,7 +420,8 @@ the result here.
 - `design-artifact`: the "After the artifact ships" section no longer offers a
   public `tot.page` publish or a global `npm install -g @plannotator/tot`.
 - `swiftui-pro`: the description limits the skill to checklist review and sends
-  writing to `swiftui-expert-skill`.
+  writing to `swiftui-expert-skill`; the nested plugin-layout copy
+  `skills/swiftui-pro/` is removed.
 - `swiftui-expert-skill`: the description covers writing and refactoring and sends
   checklist review to `swiftui-pro`; the state checklist puts `@Observable` first
   and limits `@StateObject` and `@ObservedObject` to legacy `ObservableObject` code.
