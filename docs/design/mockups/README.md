@@ -62,3 +62,7 @@ adds a bounded browser check for the root Ask AI processing example: all pattern
 and sizes, EN/light and RU/dark larger text, pause, reduced motion, and outcomes.
 The previous audit gaps above remain for other flows. Native integration will
 use VeyrandiUI; Libraries.dev is confined to the offline HTML artifact.
+
+### Purchase decisions (2026-10-13)
+
+The root artifact now owns F-260–F-269: Check, Waiting and outcomes, actual matching and goal funding, Worth it/return reviews, patterns, commitments, challenges, system handoff previews, and exact stated-term financing. See the dated root handoff and `test_purchase_decision_workflows.py`. These are current-book session routes. Native intents, Wallet, notifications, persistence and accessibility acceptance remain unrun.

@@ -1660,12 +1660,13 @@ console.log(JSON.stringify(out));
         self.assertIn('sub-add', data['listActs'])
         self.assertEqual(data['title3'], 'Add subscription')
 
-    def test_the_chooser_group_shows_only_while_planning_is_the_screen(self):
+    def test_other_roots_offer_purchase_check_without_subscription_creation(self):
         data = sb("""
 run("S.screen = 'transactions'; render()"); click('add'); const other = dialog(); click('close');
 console.log(JSON.stringify({other}));
 """)
-        self.assertNotIn('Plan ahead', data['other'])
+        self.assertIn('Check a purchase', data['other'])
+        self.assertNotIn('Subscription', data['other'])
 
     def test_the_form_has_every_field_and_a_grey_save_that_names_the_first_reason(self):
         data = sb("""
