@@ -108,3 +108,19 @@ basis();const previous=run('wbStore().date');type('wb-date','');click('wb-review
   self.assertFalse(d['apply'])
   self.assertIn('Choose a valid date.',d['text'])
   self.assertEqual(d['balance'],100000)
+
+class ComparisonScopeAndNameTests(unittest.TestCase):
+ def test_viewer_setup_explains_access_and_keeps_read_only_source_route(self):
+  d=browser(SETUP+"setupSpace('shared');"+"""
+run("stSpace().members.find(m=>m.id==='you').role='Viewer';S.screen='analytics';render()");click('insight-page:laptop');click('wb-setup');console.log(JSON.stringify({text:dialog(),jobs:!!q('[data-action="lf-list:job"]'),draft:run('WB.draft'),balance:balance(),records:run('REC.ledger.length')}));
+""")
+  self.assertIn('Read-only',d['text'])
+  self.assertTrue(d['jobs'])
+  self.assertIsNone(d['draft'])
+  self.assertEqual((d['balance'],d['records']),(100000,0))
+ def test_cost_picker_keeps_user_name_when_it_matches_a_translation_key(self):
+  d=browser(SET+"""
+home();const id=addExpense('Cash','8.00');run("S.lang='ru';S.screen='analytics';render()");click('insight-page:laptop');click('wb-setup');console.log(JSON.stringify({name:q('#wb-cost option[value="'+id+'"]').textContent,balance:balance()}));
+""")
+  self.assertEqual(d['name'],'Cash')
+  self.assertEqual(d['balance'],99200)
