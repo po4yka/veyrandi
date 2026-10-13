@@ -50,8 +50,40 @@ and a faint shadow; the dark fill and rim below match the iOS 27.0 native probe:
   box-shadow: inset 0 0 0 .5px rgba(255,255,255,.95), inset 0 1px 0 rgba(255,255,255,.95),
     0 0 0 .67px rgba(0,0,0,.20), 0 4px 14px rgba(0,0,0,.05), 0 1px 3px rgba(0,0,0,.06); }
 /* dark: fill rgba(255,255,255,.13), rims .35 / rgba(0,0,0,.40), shadow 0 4px 14px rgba(0,0,0,.40) */
-/* Reduce Transparency: opaque #FFF / #1C1C1E, no blur. Increase Contrast: 1-pt outer border. */
+/* Reduce Transparency: opaque #FFF / #1C1C1E, no blur. Increase Contrast: see the review states below. */
 ```
+
+The mockups write the blur, saturation, and edge width as tokens (`--glass-blur` 16px,
+`--glass-sat` 180%, `--glass-edge-w` .67px), so one review state changes all glass.
+
+Glass review states (shared review key `glass`, on `<html data-glass>`). Each state changes
+only the glass tokens. A device applies one glass setting; an accessibility setting overrides it.
+
+| State | Light | Dark | Source |
+| --- | --- | --- | --- |
+| `regular` | the recipe above | the recipe above | iOS 27.0 native probe |
+| `clear` | fill rgba(250,250,253,.36), blur 6, saturation 160 %, edge .16 | fill rgba(255,255,255,.07), edge .30 | estimate: no tool sets the iOS 27 setting |
+| `tinted` | fill rgba(246,246,248,.92), blur 20, edge .22 | fill rgba(58,58,60,.92), edge .45 | estimate |
+| `reduced` (Reduce Transparency) | fill #FFFFFF, blur 0, saturation 100 % | fill #1C1C1E | reference recipe |
+| `contrast` (Increase Contrast, glass only) | same fill and tab bar; menu edge .26 | fill rgba(255,255,255,.08), rim .27 | native probe |
+
+Increase Contrast on iOS 27 (native probe, gray levels of 255): the light tab bar does not
+change and the light menu rim darkens from 207 to 200. In dark, over the same list, the bar
+fill goes from 71 to 45, the rim from 113 to 89, and the selected lens from 45 to 11. The
+earlier rule "1-pt outer border" is not what iOS 27 draws. Increase Contrast also changes text
+and control colors; the `contrast` state does not show them.
+
+Press feedback (every glass control except the tab bar; a grouped capsule scales as one
+shape): scale 0.96 and brightness 1.06 over the short duration; with Reduce Motion,
+brightness only.
+
+Native glass reference: `tools/native-chrome-probe.sh [device-type] [runtime]` builds a
+SwiftUI probe (`tools/native-chrome-probe/`) in a throwaway Simulator (default iPhone 18 Pro
+Max, iOS 27.0). It saves a large-title list at rest and scrolled, a toolbar menu, medium and
+large sheets, and a tab bar over hard-edged stripes, in light, dark, and both with Increase
+Contrast, to `.local-output/native-chrome-probe/<time>/`. It deletes the Simulator and the
+build folder on exit. Compare a mockup state with these screenshots before you accept a glass
+value. Browser glass stays an approximation.
 
 Do not give an ancestor of a glass element `opacity < 1`, `filter`, `mask`, or `clip-path`;
 each one stops the backdrop blur. The iOS 27 glass slider (clear to tinted) mixes the fill

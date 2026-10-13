@@ -28,6 +28,11 @@ state to all embeds:
 | `lang` | `en`, `ru` | root screens, calendar, card catalogs, widgets |
 | `weekStart` | `monday`, `sunday` | root screens, calendar |
 | `motion` | `full`, `reduced` | root screens |
+| `glass` | `regular`, `clear`, `tinted`, `reduced`, `contrast` | root screens, calendar, card catalogs |
+
+`glass` selects the iOS 27 Liquid Glass setting (`clear` and `tinted` are estimates) or one
+accessibility setting: `reduced` is Reduce Transparency and `contrast` is Increase Contrast for
+the glass only. A missing or unknown value is `regular`. The widgets draw no glass.
 
 Every current mockup also reads `frame=1`, a frame mode for the index: the review
 header, panels, and notes are hidden and the page shows the device or the boards

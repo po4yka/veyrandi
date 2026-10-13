@@ -331,3 +331,20 @@ screen (440 x 956 pt), and the 62 pt screen corners were correct and did not cha
   Source: the iOS 27.0 native probe and the Files tab bar. Checked: `GlassTests`.
 - Review follow-up: the tint buttons keep their earlier shadow through
   `--lift-shadow`; only `.glass` uses the iOS 27 shadow.
+
+## Liquid Glass review (2026-10-13)
+
+Sources: the visual system reference (glass states, effects, native reference), the native
+probe (`tools/native-chrome-probe.sh`, iOS 27.0 Simulator, iPhone 18 Pro Max), and
+`openspec/changes/add-mockup-glass-review/`.
+
+- Glass states: the shared key `glass` (`regular`, `clear`, `tinted`, `reduced`,
+  `contrast`) and the Glass control in the review panel change only the glass tokens.
+  `reduced` is Reduce Transparency (opaque, no blur). `contrast` is Increase Contrast for the
+  glass only, from the probe; it does not show the text and control color changes. Clear
+  and Tinted are estimates. Native: system glass follows the device settings; no app code
+  selects a state.
+- Press feedback: a pressed glass control scales to 0.96 and brightens; with Reduce Motion
+  it only brightens. Native: the system button styles give this.
+- Checked: `test_mockup_glass_review.py` and the press rules. Unrun: Safari and Firefox
+  rendering and real device glass.

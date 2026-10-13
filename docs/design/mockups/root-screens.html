@@ -29,7 +29,7 @@
   --pos:#00812F; --warn:#B94E00; --neg:#D41329; --neutral:#6C6C70;
   --c-housing:#7D5B43; --c-groceries:#008575; --c-eating:#A16A00; --c-transport:#007EAE; --c-travel:#743DD4;
   --c-subs:#B02FC2; --c-health:#C4267A; --c-fees:#6A7B27; --c-uncat:#6C6C70;
-  --glass-fill:rgba(250,250,253,.72); --glass-rim:rgba(255,255,255,.95); --glass-edge:rgba(0,0,0,.20); --glass-shadow:rgba(0,0,0,.05); --lift-shadow:rgba(0,0,0,.08);
+  --glass-fill:rgba(250,250,253,.72); --glass-rim:rgba(255,255,255,.95); --glass-edge:rgba(0,0,0,.20); --glass-shadow:rgba(0,0,0,.05); --glass-blur:16px; --glass-sat:180%; --glass-edge-w:.67px; --lift-shadow:rgba(0,0,0,.08);
   --glass-ink:#000;
   --status-ink:#000;
   /* lead sheet: the grouped background (Paper) by default */
@@ -143,8 +143,8 @@ aside h2:first-child{margin-top:0}
 .in-lead .toolbar .ttl small{color:var(--lead-ink2)}
 .in-lead .toolbar .ttl{color:var(--lead-ink)}
 .past-title .toolbar .ttl{opacity:1}
-.glass{background:var(--glass-fill);backdrop-filter:blur(16px) saturate(180%);-webkit-backdrop-filter:blur(16px) saturate(180%);
-  box-shadow:inset 0 0 0 .5px var(--glass-rim),inset 0 1px 0 var(--glass-rim),0 0 0 .67px var(--glass-edge),0 4px 14px var(--glass-shadow),0 1px 3px rgba(0,0,0,.06)}
+.glass{background:var(--glass-fill);backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));
+  box-shadow:inset 0 0 0 .5px var(--glass-rim),inset 0 1px 0 var(--glass-rim),0 0 0 var(--glass-edge-w) var(--glass-edge),0 4px 14px var(--glass-shadow),0 1px 3px rgba(0,0,0,.06)}
 /* glass over the ink lead (light appearance): the dark variant; the tab bar keeps the page tokens */
 .ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(255,255,255,.13);--glass-rim:rgba(255,255,255,.35);--glass-edge:rgba(0,0,0,.40);--glass-shadow:rgba(0,0,0,.40);--lift-shadow:rgba(0,0,0,.40);--glass-ink:#FFF}
 .tb{height:44px;min-width:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;font:400 17px var(--font-content);color:var(--glass-ink);border:0;cursor:pointer;transition:color var(--mo-dur-short);box-sizing:border-box}
@@ -644,7 +644,7 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .tagline span{padding:2px 9px;border-radius:999px;background:var(--fill2);font-size:13px;color:var(--label)}
 /* toolbar menu (Change category, Duplicate, Move to Trash) */
 .menu-dim{position:absolute;inset:0;z-index:30}
-.menu{position:absolute;right:20px;top:120px;width:max-content;min-width:250px;max-width:calc(100% - 40px);z-index:31;border-radius:31px;padding:10px 0;box-sizing:border-box;overflow:hidden;background:var(--glass-fill);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 0 0 .5px var(--glass-rim),0 12px 32px rgba(0,0,0,.28)}
+.menu{position:absolute;right:20px;top:120px;width:max-content;min-width:250px;max-width:calc(100% - 40px);z-index:31;border-radius:31px;padding:10px 0;box-sizing:border-box;overflow:hidden;background:var(--glass-fill);backdrop-filter:blur(calc(var(--glass-blur) * 1.5)) saturate(var(--glass-sat));-webkit-backdrop-filter:blur(calc(var(--glass-blur) * 1.5)) saturate(var(--glass-sat));box-shadow:inset 0 0 0 .5px var(--glass-rim),0 0 0 var(--glass-edge-w) var(--glass-edge),0 12px 32px rgba(0,0,0,.28)}
 /* iOS 27 menu (native probe): 42 pt rows, the symbol leading in a 24 pt column, no row separators */
 .menu button{display:flex;flex-direction:row-reverse;align-items:center;justify-content:flex-end;gap:14px;width:100%;min-width:0;min-height:42px;border:0;background:none;font:400 17px var(--font-content);color:var(--label);box-shadow:none;cursor:pointer;padding:8px 20px 8px 28px;text-align:left}
 .menu button .sf{font-size:17px;width:24px!important;color:inherit;flex:none} /* a 24 pt column; the viewBox keeps the glyph centered */
@@ -1301,6 +1301,29 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .dg-old{position:absolute;left:0;top:0}
 .app[data-motion=reduced] *,.app[data-motion=reduced] *::before,.app[data-motion=reduced] *::after{transition-duration:0s!important}
 @media (prefers-reduced-motion:reduce){.app *,.app *::before,.app *::after{transition-duration:0s!important}}
+/* Press feedback (iOS 27 glass controls): a pressed glass control scales to 0.96 and brightens, then returns. The tab bar keeps its own lens.
+   With Reduce Motion it only brightens. */
+.app .glass:not(.tabbar){transition:color var(--mo-dur-short),transform var(--mo-dur-short) var(--mo-ease),filter var(--mo-dur-short) var(--mo-ease)} /* the group capsule scales as one shape when one of its items is pressed */
+.app .glass:not(.tabbar):active{transform:scale(.96);filter:brightness(1.06)}
+@media (prefers-reduced-motion:reduce){.app .glass:not(.tabbar):active{transform:none}}
+.app[data-motion=reduced] .glass:not(.tabbar):active{transform:none}
+/* Glass review states (shared key glass; the attribute sits on <html>): the iOS 27 Liquid Glass setting (clear, tinted) or one accessibility setting
+   (reduced = Reduce Transparency, contrast = Increase Contrast). Only the glass tokens change. Clear and tinted are estimates: no tool sets the iOS 27 setting.
+   Reduced follows the visual system reference (opaque, no blur). Contrast follows the native probe (tools/native-chrome-probe.sh): iOS 27 Increase Contrast
+   keeps the light glass fill and the tab bar, and darkens the light menu edge slightly (gray level 207 to 200 of 255). In dark it darkens the fill (71 to 45 over the
+   same list) and dims the rim (113 to 89). It also changes the colors of text and controls, which these states do not cover. */
+html[data-glass=clear] .app{--glass-fill:rgba(250,250,253,.36);--glass-blur:6px;--glass-sat:160%;--glass-edge:rgba(0,0,0,.16)}
+html[data-glass=clear] .app.dark{--glass-fill:rgba(255,255,255,.07);--glass-edge:rgba(0,0,0,.30)}
+html[data-glass=tinted] .app{--glass-fill:rgba(246,246,248,.92);--glass-blur:20px;--glass-edge:rgba(0,0,0,.22)}
+html[data-glass=tinted] .app.dark{--glass-fill:rgba(58,58,60,.92);--glass-edge:rgba(0,0,0,.45)}
+html[data-glass=reduced] .app{--glass-fill:#FFFFFF;--glass-blur:0px;--glass-sat:100%}
+html[data-glass=reduced] .app.dark{--glass-fill:#1C1C1E}
+html[data-glass=contrast] .app:not(.dark) .menu{--glass-edge:rgba(0,0,0,.26)} /* light: only the menu edge darkens; the tab bar does not change */
+html[data-glass=contrast] .app.dark{--glass-fill:rgba(255,255,255,.08);--glass-rim:rgba(255,255,255,.27)}
+html[data-glass=clear] .ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(255,255,255,.07);--glass-blur:6px;--glass-sat:160%}
+html[data-glass=tinted] .ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(58,58,60,.92);--glass-blur:20px}
+html[data-glass=reduced] .ink:not(.dark).in-lead .toolbar .glass{--glass-fill:#1C1C1E;--glass-blur:0px;--glass-sat:100%}
+html[data-glass=contrast] .ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(255,255,255,.08);--glass-rim:rgba(255,255,255,.27)}
 /* frame mode (address key frame=1): the device alone, for the design hub screens wall */
 body.frame{display:block;min-height:0;background:transparent}
 html:has(body.frame){background:transparent}
@@ -4967,7 +4990,9 @@ function percentText(n) { return `${n}${S.lang === 'ru' ? '\u202f%' : '%'}`; } /
 function localizedPercent(value) { return S.lang === 'ru' ? value.toLocaleString('ru-RU', {minimumFractionDigits:2,maximumFractionDigits:2}) : value.toFixed(2); }
 function filterLabel(field, value) { return value && (field === 'Category' || field === 'Type') ? tr(value) : value || tr(field); }
 const PROFILES = { large: {width:440,height:956,label:'iPhone 18 Pro Max · 440 × 956 CSS profile'}, compact: {width:375,height:812,label:'Compact iPhone content · 375 × 812 CSS profile'} };
-const S = { profile: 'large', screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday', motion: 'full', spaces: 'one', runway: 'off' };
+const S = { profile: 'large', screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday', motion: 'full', glass: 'regular', spaces: 'one', runway: 'off' };
+const GLASS_STATES = ['regular', 'clear', 'tinted', 'reduced', 'contrast']; /* the shared review key glass: the iOS 27 glass setting or one accessibility setting; a missing or unknown value is regular */
+const GLASS_LABELS = { regular: 'Regular (default)', clear: 'Clear', tinted: 'Tinted', reduced: 'Reduce Transparency', contrast: 'Increase Contrast (glass only)' };
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('frame') === '1') document.body?.classList.add('frame');
@@ -4983,6 +5008,7 @@ function readHash() {
   if (['monday', 'sunday'].includes(h.get('weekStart'))) S.weekStart = h.get('weekStart');
   ST.lock.authFails = h.get('auth') === 'fail';
   if (['full', 'reduced'].includes(h.get('motion'))) S.motion = h.get('motion');
+  S.glass = GLASS_STATES.includes(h.get('glass')) ? h.get('glass') : 'regular';
   stSetSpaces(h.get('spaces') === 'persisted' ? 'persisted' : 'one');
 }
 function writeHash() {
@@ -4991,6 +5017,7 @@ function writeHash() {
   if (S.weekStart !== 'monday') h.set('weekStart', S.weekStart);
   if (ST.lock.authFails) h.set('auth', 'fail');
   if (S.motion !== 'full') h.set('motion', S.motion);
+  if (S.glass !== 'regular') h.set('glass', S.glass);
   if (S.spaces !== 'one') h.set('spaces', S.spaces);
   history.replaceState(null, '', '#' + h.toString());
 }
@@ -5932,6 +5959,7 @@ function bindActions() {
 }
 
 function render() {
+  if (document.documentElement?.dataset) document.documentElement.dataset.glass = S.glass; /* the glass review state; the minimal test DOM has no root element */
   ORB_REVIEW.player?.dispose(); ORB_REVIEW.player = null;
   stRetainFields();
   moCancel();
@@ -6040,6 +6068,7 @@ function renderPanel() {
     <h2>Content width</h2><div class="opt">${ipdProfileRows(b) /* LANE:ipad */}</div>
     <h2>Text size</h2><div class="opt">${b(S.size === 'L', 'L (default)', 'size:L')}${b(S.size === 'xxL', 'xxL', 'size:xxL')}</div>
     <h2>Motion</h2><div class="opt">${b(S.motion === 'full', 'Full (default)', 'motion:full')}${b(S.motion === 'reduced', 'Reduced', 'motion:reduced')}</div><p class="credits">Reduced replaces every change at once, with one 0.1 s crossfade for the tab lens and the chart. The system Reduce Motion setting applies in both states.</p>
+    <h2>Glass</h2><div class="opt">${GLASS_STATES.map((g) => b(S.glass === g, GLASS_LABELS[g], 'glass:' + g)).join('')}</div><p class="credits">The iOS 27 glass setting (Clear and Tinted are estimates) or one accessibility setting. Only the glass changes.</p>
     <h2>Chips</h2><div class="opt">${b(S.chips === 'sticker', 'Sticker', 'chips:sticker')}${b(S.chips === 'flat', 'Flat', 'chips:flat')}</div>
     <h2>Overview Upcoming</h2><div class="opt">${b(S.runway === 'off', 'Compact list (default)', 'runway:off')}${b(S.runway === 'on', '14-day runway', 'runway:on', 'prop')}</div>
     <h2>Record detail</h2><div class="opt">${b(S.detail === 'rw', 'Editable space (default)', 'detail:rw')}${b(S.detail === 'ro', 'Read-only space', 'detail:ro')}</div>
@@ -6058,7 +6087,7 @@ function renderPanel() {
     if (k === 'scenario') selectReviewScenario(v);
     if (k === 'aistate') anReviewAiState(v);
     if (k === 'spaces') stSetSpaces(v);
-    if (k === 'screen') S.screen = v; if (k === 'mode') { S.dark = v === 'dark'; ST.theme = v; } if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'runway' && ['off', 'on'].includes(v)) S.runway = v; if (k === 'motion' && ['full', 'reduced'].includes(v)) S.motion = v; if (k === 'detail') { S.detail = v; UI.menu = null; } if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v; if (k === 'st') stPanel(v); if (k === 'orb') orbReview(v); if (k === 'rec') recPanel(v); if (k === 'p1') p1Panel(v); /* LANE:budget */
+    if (k === 'screen') S.screen = v; if (k === 'mode') { S.dark = v === 'dark'; ST.theme = v; } if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'runway' && ['off', 'on'].includes(v)) S.runway = v; if (k === 'motion' && ['full', 'reduced'].includes(v)) S.motion = v; if (k === 'glass' && GLASS_STATES.includes(v)) S.glass = v; if (k === 'detail') { S.detail = v; UI.menu = null; } if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v; if (k === 'st') stPanel(v); if (k === 'orb') orbReview(v); if (k === 'rec') recPanel(v); if (k === 'p1') p1Panel(v); /* LANE:budget */
     update();
     if (k === 'scenario') document.querySelector(`[data-act="scenario:${reviewScenario}"]`)?.focus();
   }));
