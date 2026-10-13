@@ -8,7 +8,9 @@ The token source (docs/design/color-tokens.json) stores every value. This tool o
 Exit codes: 0 success, 1 drift or gate failure, 2 invalid input.
 
 Page markers:
-  /* color-tokens:begin css scope=".app" [ic-class] */ ... /* color-tokens:end css */
+  /* color-tokens:begin css scope=".app" [ic-class] [ink-lead="SEL{pal} .lead|..."] */ ... /* color-tokens:end css */
+  ic-class also writes the IC values under SCOPE.ic (the design index board). ink-lead writes the dark values for the
+  Ink lead sheet; {pal} is replaced by [data-pal=ID] in the palette rules.
   /* color-tokens:begin js */ ... /* color-tokens:end js */
 """
 import argparse
@@ -156,6 +158,8 @@ def render_css(d, args):
     if not scope_match:
         raise InputError('color-tokens:begin css needs scope="..."')
     scope, ic_class = scope_match.group(1), 'ic-class' in args.split()
+    lead_match = re.search(r'ink-lead="([^"]+)"', args)
+    lead_templates = lead_match.group(1).split('|') if lead_match else []
 
     def block(m, cls):
         dark = '.dark' if BASE[m] == 'dark' else ''
@@ -163,8 +167,18 @@ def render_css(d, args):
         lines += [rule(selector(scope, cls + dark, p), palette_values(d, p, m)) for p in d['palettes']]
         return lines
 
-    lines = block('light', '') + block('dark', '')
-    lines += ['@media (prefers-contrast: more){'] + block('icl', '') + block('icd', '') + ['}']
+    def ink_lead(m):
+        """The Ink lead is a dark sheet in the light appearance: its content takes the dark-mode values."""
+        if not lead_templates:
+            return []
+        values = {k: v for k, v in mode_values(d, m).items() if k != '--bg'}
+        lines = [rule(','.join(t.replace('{pal}', '') for t in lead_templates), values)]
+        lines += [rule(','.join(t.replace('{pal}', f'[data-pal={p}]') for t in lead_templates), palette_values(d, p, m))
+                  for p in d['palettes']]
+        return lines
+
+    lines = block('light', '') + block('dark', '') + ink_lead('dark')
+    lines += ['@media (prefers-contrast: more){'] + block('icl', '') + block('icd', '') + ink_lead('icd') + ['}']
     if ic_class:
         lines += block('icl', '.ic') + block('icd', '.ic')
     return '\n'.join(lines) + '\n'

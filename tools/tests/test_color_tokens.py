@@ -82,6 +82,19 @@ class WriteAndCheckTests(unittest.TestCase):
         self.assertIn(".spec.ic[data-pal=slate],.stage.ic[data-pal=slate]{--tint:#254560", page)
         self.assertIn(".spec.ic.dark[data-pal=slate],.stage.ic.dark[data-pal=slate]{--tint:#C2E2FF", page)
 
+    def test_ink_lead_selectors_take_the_dark_values(self):
+        lead = 'ink-lead=".app.ink:not(.dark){pal} .lead|.app:not(.dark){pal} .lead.cs-inkcard"'
+        self.ws.page.write_text(PAGE.replace('scope=".app"', 'scope=".app" ' + lead))
+        result = self.ws.run("--write", "--target", self.ws.page)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        page = self.ws.page.read_text()
+        self.assertIn(".app.ink:not(.dark) .lead,.app:not(.dark) .lead.cs-inkcard{--label:#FFFFFF;", page)
+        self.assertIn(".app.ink:not(.dark)[data-pal=slate] .lead,.app:not(.dark)[data-pal=slate] .lead.cs-inkcard{--tint:#92B6D5;--on-tint:#0A1723", page)
+        self.assertIn("--c-housing:#D57981", page.split(".app.ink:not(.dark) .lead,")[1].split("}")[0])
+        self.assertNotIn("--bg:", page.split(".app.ink:not(.dark) .lead,")[1].split("}")[0])
+        media = page.split("@media (prefers-contrast: more){")[1]
+        self.assertIn(".app.ink:not(.dark)[data-pal=slate] .lead,.app:not(.dark)[data-pal=slate] .lead.cs-inkcard{--tint:#C2E2FF", media)
+
     def test_write_colorsets_has_light_dark_and_high_contrast_appearances(self):
         result = self.ws.run("--write", "--target", "colorsets")
         self.assertEqual(result.returncode, 0, result.stderr)

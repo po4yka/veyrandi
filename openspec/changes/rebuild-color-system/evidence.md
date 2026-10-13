@@ -76,3 +76,13 @@
   - `test_design_index*.py`: OK.
   - `test_color_asset_parity.py`: OK.
   - The worktree was removed.
+
+## 4. Owner visual review
+
+- 4.1: the board was served at `http://localhost:8797/` (`.local-output/color-review/index.html`) in the built-in browser. Screenshots of the palette rows and the color-blindness view were inspected (section 3). The owner reviewed the board with the reference images in `.local-output/color-references/`.
+- 4.2 owner decision (2026-10-13): "I accept the palette". The values in `docs/design/color-tokens.json` are accepted with no edits. The board showed the floors that this acceptance covers: the 0.035 category color-blindness floor, and the IC graphics floor of 3:1 with "IC never lower than normal". `python3 tools/color_tokens.py --gate` exits 0 on the accepted values.
+
+## Tool extension for the mockups (before task 8)
+
+- Red: `test_color_tokens.WriteAndCheckTests.test_ink_lead_selectors_take_the_dark_values` failed: the `ink-lead` marker option wrote no lead rules.
+- Green: `python3 -m unittest discover -s tools/tests -p 'test_color_tokens.py'` ran 18 tests, OK. The `ink-lead="TEMPLATE|..."` option writes the dark values for the Ink lead (without `--bg`), and the IC dark values in the media block. `{pal}` is replaced by `[data-pal=ID]`. This covers `.app.ink:not(.dark) .lead` and the catalogs' `.lead.cs-inkcard`.

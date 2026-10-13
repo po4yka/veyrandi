@@ -51,12 +51,12 @@
 
 ## 4. Owner visual review (decision gate for tasks 5-9)
 
-- [ ] 4.1 Render the scratch board in a browser with emulated `prefers-contrast: more` at normal and one larger text size, in light and dark, next to the four images in `.local-output/color-references/`. Check:
+- [x] 4.1 Render the scratch board in a browser with emulated `prefers-contrast: more` at normal and one larger text size, in light and dark, next to the four images in `.local-output/color-references/`. Check:
   - the low-chroma tint affordance and Graphite
   - the blue and purple category pairs
   - the accepted neighbors (Housing and negative, Fees and positive, Transport and Travel with Slate)
   - Save screenshots to `.local-output/`.
-- [ ] 4.2 The owner accepts or edits values in `color-tokens.json`. Pass `--gate`. The owner confirms the proposed thresholds (the 0.035 color-blindness floor and the IC graphics floor). Record the dated decisions in `evidence.md`. **Do not start tasks 5-9 before this is accepted.**
+- [x] 4.2 The owner accepts or edits values in `color-tokens.json`. Pass `--gate`. The owner confirms the proposed thresholds (the 0.035 color-blindness floor and the IC graphics floor). Record the dated decisions in `evidence.md`. **Do not start tasks 5-9 before this is accepted.**
 
 ## 5. Design index and native shell tint together (after 4.2; keeps the parity test green)
 
