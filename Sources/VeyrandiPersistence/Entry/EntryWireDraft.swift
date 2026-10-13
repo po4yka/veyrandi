@@ -41,6 +41,7 @@ struct EntryWireDraft: Codable {
     let source: LedgerWireReference?
     let destination: LedgerWireReference?
     let date: LedgerWireDay
+    let template: LedgerWireEvent?
     let original: LedgerWireEvent?
     let originalUnits: [LedgerWireUnit]
     let prepared: EntryWirePrepared?
@@ -52,7 +53,8 @@ struct EntryWireDraft: Codable {
         note = value.note
         source = value.source.map(LedgerWireReference.init)
         destination = value.destination.map(LedgerWireReference.init)
-        date = .init(value.date); original = value.original.map(LedgerWireEvent.init)
+        date = .init(value.date); template = value.template.map(LedgerWireEvent.init)
+        original = value.original.map(LedgerWireEvent.init)
         originalUnits = value.originalUnits.map(LedgerWireUnit.init)
         prepared = value.prepared.map(EntryWirePrepared.init)
     }
@@ -69,6 +71,7 @@ struct EntryWireDraft: Codable {
             componentID: .init(identity.component),
             feeID: .init(identity.fee), sourceMovementID: .init(identity.sourceMovement),
             destinationMovementID: .init(identity.destinationMovement), feeMovementID: .init(identity.feeMovement),
-            originalUnits: units, original: original?.value(units: unitMap(units)), prepared: prepared?.value())
+            originalUnits: units, template: template?.value(units: unitMap(units)),
+            original: original?.value(units: unitMap(units)), prepared: prepared?.value())
     }
 }

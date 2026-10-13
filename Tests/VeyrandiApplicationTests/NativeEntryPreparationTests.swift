@@ -136,20 +136,24 @@ extension NativeEntryPreparationTests {
         let transfer = try fixture.transfer()
         let fee = try #require(transfer.components.first { $0.purpose == .fee })
         let category = try VeyrandiCore.Category(metadata: transfer.metadata, name: "Fees")
-        let split = try ClassificationSplit(metadata: transfer.metadata,
+        let split = try ClassificationSplit(
+            metadata: transfer.metadata,
             component: .init(spaceID: fixture.space, id: fee.id), amount: fee.amount,
             category: .init(spaceID: fixture.space, id: category.id))
         let bankDate = try FinancialDate(year: 2026, month: 9, day: 23)
-        let original = try LedgerEvent(id: transfer.id, metadata: transfer.metadata,
+        let original = try LedgerEvent(
+            id: transfer.id, metadata: transfer.metadata,
             dates: .init(financialDate: fixture.day, bank: .init(booking: bankDate), recordedAt: fixture.instant),
             content: .init(components: transfer.components, movements: transfer.movements, classifications: [split]))
-        let book = try LedgerBook(spaceID: fixture.space, accounts: [fixture.source, fixture.destination],
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: [fixture.source, fixture.destination],
             units: [fixture.sourceUnit, fixture.destinationUnit],
             openings: [fixture.sourceOpening, fixture.destinationOpening],
             events: [original], catalog: .init(categories: [category]))
         var draft = try NativeEntryDraft.editing(original, book: book)
         draft.date = try FinancialDate(year: 2026, month: 9, day: 25)
-        let prepared = try NativeEntryPreparation.prepare(draft,
+        let prepared = try NativeEntryPreparation.prepare(
+            draft,
             amounts: .init(amount: Money("50", currency: .eur), fee: Money("3", currency: .eur)), book: book,
             deviceID: fixture.device, instant: fixture.instant.addingTimeInterval(1))
         let accepted = try book.applying(prepared.command, at: fixture.instant.addingTimeInterval(1)).book

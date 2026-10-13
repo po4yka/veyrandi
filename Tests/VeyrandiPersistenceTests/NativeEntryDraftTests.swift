@@ -89,3 +89,28 @@ extension NativeEntryDraftTests {
         #expect(try await store.read(spaceID: fixture.space).isEmpty)
     }
 }
+
+extension NativeEntryDraftTests {
+    @Test func repeatedInputKeepsTypedSourceSnapshotAfterReopen() async throws {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let fixture = try NativeLedgerFixture()
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: [fixture.source, fixture.destination],
+            units: [fixture.sourceUnit, fixture.destinationUnit],
+            openings: [fixture.sourceOpening, fixture.destinationOpening],
+            events: [fixture.transfer()])
+        let operation = try NativeEntryRecentOperation(event: #require(book.events.first), book: book)
+        let draft = try NativeEntryDraft.repeating(
+            operation, book: book, date: fixture.day, inputLocaleIdentifier: "ru_RU")
+        let url = directory.appending(path: "drafts.store")
+        let writer = try SwiftDataEntryDraftStore(storeURL: url, spaceID: fixture.space)
+        try await writer.save(draft)
+        let reopened = try SwiftDataEntryDraftStore(storeURL: url, spaceID: fixture.space)
+        #expect(try await reopened.read(spaceID: fixture.space) == [draft])
+        #expect(draft.original == nil)
+        #expect(draft.prepared == nil)
+        #expect(draft.template == book.events.first)
+    }
+}

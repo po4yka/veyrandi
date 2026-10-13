@@ -25,6 +25,7 @@ public struct NativeEntryDraft: Hashable, Sendable {
     public let destinationMovementID: EntityID<AccountMovement>
     public let feeMovementID: EntityID<AccountMovement>
     public var originalUnits: [AccountUnit] = []
+    public var template: LedgerEvent?
     public var original: LedgerEvent?
     public var prepared: NativeEntryPrepared?
 
@@ -32,11 +33,23 @@ public struct NativeEntryDraft: Hashable, Sendable {
         spaceID: SpaceID, date: FinancialDate, kind: NativeEntryKind = .expense,
         inputLocaleIdentifier: String = Locale.current.identifier
     ) {
-        id = UUID(); self.spaceID = spaceID; self.date = date; self.kind = kind
+        id = UUID()
+        self.spaceID = spaceID
+        self.date = date
+        self.kind = kind
         self.inputLocaleIdentifier = inputLocaleIdentifier
-        amountText = ""; receivedText = ""; feeText = ""; rateText = ""; note = ""
-        operationID = UUID(); eventID = .init(); componentID = .init(); feeID = .init()
-        sourceMovementID = .init(); destinationMovementID = .init(); feeMovementID = .init()
+        amountText = ""
+        receivedText = ""
+        feeText = ""
+        rateText = ""
+        note = ""
+        operationID = UUID()
+        eventID = .init()
+        componentID = .init()
+        feeID = .init()
+        sourceMovementID = .init()
+        destinationMovementID = .init()
+        feeMovementID = .init()
     }
 
     public init(
@@ -47,20 +60,38 @@ public struct NativeEntryDraft: Hashable, Sendable {
         operationID: UUID, eventID: EntityID<LedgerEvent>, componentID: EntityID<EventComponent>,
         feeID: EntityID<EventComponent>, sourceMovementID: EntityID<AccountMovement>,
         destinationMovementID: EntityID<AccountMovement>, feeMovementID: EntityID<AccountMovement>,
-        originalUnits: [AccountUnit] = [], original: LedgerEvent? = nil, prepared: NativeEntryPrepared? = nil
+        originalUnits: [AccountUnit] = [], template: LedgerEvent? = nil, original: LedgerEvent? = nil,
+        prepared: NativeEntryPrepared? = nil
     ) throws {
-        try source?.require(spaceID: spaceID); try destination?.require(spaceID: spaceID)
+        try source?.require(spaceID: spaceID)
+        try destination?.require(spaceID: spaceID)
         try original?.metadata.require(spaceID: spaceID)
+        try template?.metadata.require(spaceID: spaceID)
         for unit in originalUnits { try unit.metadata.require(spaceID: spaceID) }
         if let prepared { try prepared.require(spaceID: spaceID, operationID: operationID) }
         guard original == nil || original?.id == eventID else { throw DomainValidationError.conflict }
-        self.id = id; self.spaceID = spaceID; self.kind = kind; self.inputLocaleIdentifier = inputLocaleIdentifier
+        self.id = id
+        self.spaceID = spaceID
+        self.kind = kind
+        self.inputLocaleIdentifier = inputLocaleIdentifier
         self.amountText = amountText
-        self.receivedText = receivedText; self.feeText = feeText; self.rateText = rateText
-        self.source = source; self.destination = destination; self.date = date; self.note = note
-        self.operationID = operationID; self.eventID = eventID; self.componentID = componentID; self.feeID = feeID
-        self.sourceMovementID = sourceMovementID; self.destinationMovementID = destinationMovementID
-        self.feeMovementID = feeMovementID; self.originalUnits = originalUnits; self.original = original
+        self.receivedText = receivedText
+        self.feeText = feeText
+        self.rateText = rateText
+        self.source = source
+        self.destination = destination
+        self.date = date
+        self.note = note
+        self.operationID = operationID
+        self.eventID = eventID
+        self.componentID = componentID
+        self.feeID = feeID
+        self.sourceMovementID = sourceMovementID
+        self.destinationMovementID = destinationMovementID
+        self.feeMovementID = feeMovementID
+        self.originalUnits = originalUnits
+        self.template = template
+        self.original = original
         self.prepared = prepared
     }
 }
@@ -70,7 +101,9 @@ public struct NativeEntryPrepared: Hashable, Sendable {
     public let generation: Revision
     public let units: [AccountUnit]
     public init(command: LedgerCommand, generation: Revision, units: [AccountUnit]) {
-        self.command = command; self.generation = generation; self.units = units
+        self.command = command
+        self.generation = generation
+        self.units = units
     }
     public func require(spaceID: SpaceID, operationID: UUID) throws {
         guard command.identity.operationID == operationID else { throw DomainValidationError.conflict }

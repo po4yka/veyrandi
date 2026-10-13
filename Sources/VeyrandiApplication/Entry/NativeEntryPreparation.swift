@@ -23,6 +23,7 @@ public enum NativeEntryPreparation {
         guard source.currency == amounts.amount.currency else { throw DomainValidationError.currencyMismatch }
         try amounts.amount.requirePositive(); try amounts.amount.requireEntryPrecision()
         let original = try checkedOriginal(draft.original, book: book)
+        _ = try checkedOriginal(draft.template, book: book)
         let metadata = try RecordMetadata(
             spaceID: book.spaceID, createdAt: original?.metadata.createdAt ?? instant,
             updatedAt: instant)
@@ -60,10 +61,7 @@ public enum NativeEntryPreparation {
         guard book.events.contains(original), original.metadata.state.isActive else {
             throw DomainValidationError.conflict
         }
-        guard original.content.annotations.transferTopology == .local,
-            original.components.count <= 2, original.content.classifications.count <= 1,
-            original.content.classifications.allSatisfy({ $0.category != nil })
-        else { throw DomainValidationError.invalidState("entry requires detailed review") }
+        try NativeEntryReviewSupport.requireSimple(original)
         return original
     }
 
@@ -79,14 +77,14 @@ public enum NativeEntryPreparation {
             }
         let component = try EventComponent(
             id: draft.componentID, metadata: metadata, purpose: purpose, amount: amounts.amount,
-            counterparty: draft.original?.components.first(where: { $0.purpose != .fee })?.counterparty)
+            counterparty: (draft.original ?? draft.template)?.components.first(where: { $0.purpose != .fee })?
+                .counterparty)
         let ref = ScopedReference<EventComponent>(spaceID: book.spaceID, id: component.id)
         var components = [component]
-        var movements = [
-            try AccountMovement(
-                id: draft.sourceMovementID, metadata: metadata, component: ref, unit: source,
-                amount: draft.kind == .income ? amounts.amount : amounts.amount.negated()),
-        ]
+        let initialMovement = try AccountMovement(
+            id: draft.sourceMovementID, metadata: metadata, component: ref, unit: source,
+            amount: draft.kind == .income ? amounts.amount : amounts.amount.negated())
+        var movements = [initialMovement]
         if draft.kind == .transfer {
             let destination = try activeUnit(draft.destination, book: book)
             guard destination.id != source.id else { throw DomainValidationError.invalidValue("same transfer account") }
@@ -97,7 +95,10 @@ public enum NativeEntryPreparation {
                     id: draft.destinationMovementID, metadata: metadata, component: ref, unit: destination,
                     amount: received))
             if let fee = amounts.fee, !fee.isZero {
-                let feeComponent = try EventComponent(id: draft.feeID, metadata: metadata, purpose: .fee, amount: fee)
+                let feeComponent = try EventComponent(
+                    id: draft.feeID, metadata: metadata, purpose: .fee, amount: fee,
+                    counterparty: (draft.original ?? draft.template)?.components.first { $0.purpose == .fee }?
+                        .counterparty)
                 components.append(feeComponent)
                 movements.append(
                     try AccountMovement(
@@ -108,7 +109,7 @@ public enum NativeEntryPreparation {
         } else if amounts.fee != nil || amounts.received != nil || amounts.rate != nil {
             throw DomainValidationError.invalidValue("nontransfer terms")
         }
-        let prior = draft.original?.content.annotations
+        let prior = (draft.original ?? draft.template)?.content.annotations
         let annotations = LedgerEventAnnotations(
             note: draft.note.isEmpty ? nil : draft.note,
             conversionRates: amounts.rate.map { [$0] } ?? [], excludedFromReports: prior?.excludedFromReports ?? false,
@@ -120,11 +121,20 @@ public enum NativeEntryPreparation {
     private static func classifications(
         _ draft: NativeEntryDraft, components: [EventComponent], metadata: RecordMetadata
     ) throws -> [ClassificationSplit] {
-        guard let prior = draft.original?.content.classifications.first,
-            let component = components.first(where: { $0.id == prior.component.id })
-        else { return [] }
+        guard let context = draft.original ?? draft.template, let prior = context.content.classifications.first else {
+            return []
+        }
+        let component: EventComponent?
+        if draft.original != nil {
+            component = components.first { $0.id == prior.component.id }
+        } else {
+            let purpose = context.components.first { $0.id == prior.component.id }?.purpose
+            component = components.first { $0.purpose == purpose }
+        }
+        guard let component else { return [] }
         let split = try ClassificationSplit(
-            id: prior.id, metadata: metadata, component: .init(spaceID: draft.spaceID, id: component.id),
+            id: draft.template == nil ? prior.id : .init(), metadata: metadata,
+            component: .init(spaceID: draft.spaceID, id: component.id),
             amount: component.amount, category: prior.category)
         return [split]
     }
