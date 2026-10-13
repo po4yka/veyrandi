@@ -2331,3 +2331,124 @@ durable atomic storage, CloudKit authority, notifications and provider execution
 are unverified. Native TDD starts with the accepted cycle/rollover and cash
 funding read adapters, then the corresponding editor/review actions. JavaScript
 minor-unit examples do not accept the native exact financial implementation.
+
+
+## Capital and life workflows (2026-10-13)
+
+Design read: complete the named capital and life-tool journeys; mode Preserve.
+Use existing grouped Form/TextField/Picker/DatePicker, List, Menu, sheet and alert
+candidates. One current-space command captures a generation, previews effects,
+then writes through the session boundary. Native execution remains excluded.
+
+### Goals
+
+Source F-040 and the shared funding contracts. Planning More/Add > Life tools >
+Goals owns create/edit, target currency/date, starting funds, image metadata,
+linked EUR-unit savings account, protected/minimum reserves, contributions,
+withdrawals and history. Pooled contributions reserve received backing without
+spending; linked contributions move two account units atomically. Recurrence is
+an unpaid suggestion until reviewed; its slot can be accepted once. Reversal
+retains its reason and undoes its own records. Linked plan holds constrain release
+and share the same purpose; goals do not add wealth. Unknown conversion blocks
+dependent commands. Browser/native evidence is recorded in the change below.
+
+[Observed evidence](../../../openspec/changes/complete-capital-life-workflows/evidence.md)
+separates synthetic events and browser renders from native, durable and remote
+acceptance. Native first TDD slice: received goal contribution and failed linked
+transfer through the funding/ledger read and command adapters.
+
+### Debts
+
+Source F-044/F-104 and capital-life-models. Debt creation and dated terms are
+noncash. Settlement separates principal, interest, fees and overpayment credit;
+excess requires confirmation. Waiver needs a reason. History supports reversal
+of its linked actuals. Payoff preserves all active debt minimums before applying
+snowball, avalanche or the entered numeric priority. Dated payment pauses preserve
+accrual and skip payments. Its retained schedule and story stay
+separate from actual repayment and show changed source inputs. No lender terms
+or payment execution is inferred.
+
+### Investments and valuation
+
+Source F-041/F-042/F-043/F-106 and canonical lot/valuation contracts. Investments
+own exact quantity precision, optional unknown opening basis, buy/sell cash
+links, fees, FIFO/average/selected-lot basis, stock splits, quantity corrections
+and distributions. A reversal preserves its reason and linked records. Manual
+quotes retain price/currency/date/source, explicit selection, freshness and
+history. The seeded position uses the same optional price and name as the
+selected review fixture, including missing price and long names. Ownership, inclusion, allocation targets and economic identities are
+separate from cash. Portfolio review compares current and target weights and
+shows adjustment estimates only when prices are known, the total is positive,
+and targets total 100 percent. Noncash assets/liabilities and growth assumptions have their
+own editor; snapshots retain inputs and show source changes. There is no trade
+execution, automatic rebalance or guaranteed return.
+
+### Jobs and shifts
+
+Source F-054 and exact work-pay requirements. A job has ordered, dated hourly,
+fixed or piece terms and user deductions. UTC shifts retain unpaid breaks,
+overtime, pieces/periods and correction history; overlap is refused. Estimates
+are separate from independently confirmed income receipts. Purchase hours retain
+a chosen pay basis; fixed/piece conversion requires stated reference hours. No
+employment-law or automatic payroll calculation is implied.
+
+### Business
+
+Source F-055. Contexts and client roles own explicit source allocations, confirmed
+income/expense entry, unpaid requests, period summaries and user tax labels.
+Claims across businesses cannot exceed one actual. Refunds, invalid source links,
+unknown classification/rates and ineffective tax periods remain visible.
+Client editing preserves allocation references. Excluded allocations stay in
+cash flow and stay outside the user tax base. A local
+CSV uses source/client rows and escapes formula-leading text; no filing or client
+message is sent. Shared scope uses the same active-key and role checks.
+
+### Shopping
+
+Source F-056. Lists have quantity/unit/optional price, line discount, user tax,
+category and basket state. Check and edit change estimates only. Checkout takes
+an explicit actual amount/account, retains the original estimate and links one
+expense. Failure/retry and reversal preserve that boundary. Missing prices stay
+unknown; zero prices remain known. Activity unavailable has an in-app fallback;
+no WidgetKit/ActivityKit permission or execution is accepted by this mockup.
+
+### Habits and weekend windows
+
+Source F-058. Nominal schedules, baseline currency, explicit avoided/consumed/unknown
+results, pause intervals, older-history navigation and corrections drive an explainable streak and avoided
+cost estimate. Explicit occurrence estimates retain their own basis; unspecified
+estimates use the current rule. Weekend budgets read actuals by stated dates and
+category. Nothing creates income or funding automatically; a linked goal opens
+its own reviewed contribution. Activity unavailable preserves the in-app view.
+
+### Owned items and warranties
+
+Source F-059. Wishlist reuses purchase plans and preserves wanted, postponed,
+removed and bought records. Bought requires a confirmed purchase; its original
+proof/amount stays separate from later plan-price edits. Owned items retain image
+and proof references, selected job/goal bases, stated terms, dates and reminder
+requests. Missing terms/proof stay unresolved; last stated day has zero days left,
+expired has none. These are informational dates, not legal coverage or a submitted
+claim. Real file bytes, reminder permissions and notification delivery remain unrun.
+
+### Review and native acceptance
+
+All nine families use PAGES and the common generation/role/space command boundary.
+A stale review needs refresh; a failed save keeps input; retries retain one result.
+Managed principal/trade records are corrected through their source history.
+Hidden views mask values, signs and derived figures. EN/RU keep typed names;
+larger text stacks field values in the existing centred iPad sheet. Observed
+source/browser checks and material gaps are in the linked evidence.
+
+Native first slices: goal funding/transfer and debt principal/credit commands;
+trade quantity/cost/cash reconciliation and dated valuation reads; work estimate
+and actual receipt; business allocation/tax scope; one shopping checkout; nominal
+habit correction; warranty date/actual proof read. Use Core unit checks first,
+then native UI/e2e and reviewed snapshots for the affected adapters and screens.
+There is no native UI, durable storage, remote authority, provider execution, real
+file proof, system activity or notification acceptance in this artifact.
+
+Observed final validation: all 32 capital/life regressions and the gated repository
+check passed (1992 Python tests, 2150 Swift package tests and 93.13 percent
+production Swift line coverage). Strict OpenSpec and staged whitespace checks
+passed. Browser evidence is limited to the sampled states in the change evidence.

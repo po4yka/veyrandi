@@ -45,8 +45,8 @@ console.log(JSON.stringify(out));
 """)
         self.assertEqual(data['overview']['items'], ['Hide amounts', 'Customize Overview'])
         self.assertEqual(data['transactions']['items'], ['Hide amounts', 'Select', 'Import statement', 'Export records', 'Calendar', 'Trash'])
-        self.assertEqual(data['planning']['items'], ['Hide amounts', 'Month calendar', 'Edit budget', 'Add subscription', 'Plans', 'New purchase', 'New expense or event'])
-        self.assertEqual(data['capital']['items'], ['Hide amounts', 'Snapshots', 'Valuation basis', 'Add account', 'Reorder accounts'])
+        self.assertEqual(data['planning']['items'], ['Hide amounts', 'Month calendar', 'Edit budget', 'Add subscription', 'Plans', 'New purchase', 'New expense or event', 'Life tools'])
+        self.assertEqual(data['capital']['items'], ['Hide amounts', 'Snapshots', 'Valuation basis', 'Add account', 'Reorder accounts', 'Capital records'])
         self.assertEqual(data['analytics']['items'], ['Hide amounts', 'Compare periods', 'Categories report', 'Places report', 'Export report'])
         for screen, view in data.items():
             self.assertFalse(view['dialog'], screen)
@@ -134,8 +134,8 @@ console.log(JSON.stringify(out));
 """)
         self.assertEqual(data['overview'], ['Hide amounts', 'Customize Overview'])
         self.assertEqual(data['transactions'], ['Hide amounts', 'Export records', 'Calendar'])
-        self.assertEqual(data['planning'], ['Hide amounts', 'Month calendar', 'Plans'])
-        self.assertEqual(data['capital'], ['Hide amounts', 'Snapshots', 'Valuation basis'])
+        self.assertEqual(data['planning'], ['Hide amounts', 'Month calendar', 'Plans', 'Life tools'])
+        self.assertEqual(data['capital'], ['Hide amounts', 'Snapshots', 'Valuation basis', 'Capital records'])
         self.assertEqual(data['analytics'], ['Hide amounts', 'Compare periods', 'Categories report', 'Places report', 'Export report'])
 
     def test_russian_menu_labels_and_other_more_controls(self):

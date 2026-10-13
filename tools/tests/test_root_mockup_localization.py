@@ -237,8 +237,8 @@ for (const name of ['empty','negative','missing-rate','incomplete','hidden','lon
 }
 page.run("selectReviewScenario('normal'); UI.sheet = null; S.screen = 'capital'; S.lang = 'en'; render()");
 page.document.querySelector('[data-title="Family loan"]').click();
-page.document.querySelector('[data-act="lang:ru"]').click(); const debtRu = page.document.querySelector('[role="dialog"]').textContent;
-page.document.querySelector('[data-act="lang:en"]').click(); const debtEn = page.document.querySelector('[role="dialog"]').textContent;
+page.document.querySelector('[data-act="lang:ru"]').click(); const debtRu = page.document.querySelector('#scroll').textContent;
+page.document.querySelector('[data-act="lang:en"]').click(); const debtEn = page.document.querySelector('#scroll').textContent;
 console.log(JSON.stringify({states,debtRu,debtEn}));
 """)
         for name, text in data['states'].items():
@@ -248,10 +248,10 @@ console.log(JSON.stringify({states,debtRu,debtEn}));
         self.assertIn('курc'.replace('c', 'с'), data['states']['missing-rate'].lower())
         self.assertIn('Цена инвестиции недоступна', data['states']['incomplete'])
         self.assertIn('Family loan', data['debtRu'])
-        self.assertIn('Следующий платёж', data['debtRu'])
+        self.assertIn('Минимальный платёж', data['debtRu'])
         self.assertIn('250,00', data['debtRu'])
-        self.assertNotIn('Next', data['debtRu'])
-        self.assertIn('Next', data['debtEn'])
+        self.assertNotIn('Minimum payment', data['debtRu'])
+        self.assertIn('Minimum payment', data['debtEn'])
 
     def test_account_details_keep_the_selected_account_and_amount(self):
         data = browser("""
@@ -307,11 +307,11 @@ console.log(JSON.stringify(results));
         data = browser("""
 const results = {};
 for (const [name,screen,title,prepare] of [['envelope','planning','Eating out',''],['goal','planning','Emergency fund',''],['difference','overview','Difference',"UI.flow='Flow'"]]) {
- page.run(`UI.sheet=null;S.screen='${screen}';S.lang='en';${prepare};render()`);
+ page.run(`UI.sheet=null;UI.page=null;S.screen='${screen}';S.lang='en';${prepare};render()`);
  page.document.querySelector(`[data-title="${title}"]`).click();
- const before = page.document.querySelector('[role="dialog"]').textContent;
- page.document.querySelector('[data-act="lang:ru"]').click();const ru = page.document.querySelector('[role="dialog"]').textContent;
- page.document.querySelector('[data-act="lang:en"]').click();const en = page.document.querySelector('[role="dialog"]').textContent;
+ const before = (page.document.querySelector('[role="dialog"]') || page.document.querySelector('#scroll')).textContent;
+ page.document.querySelector('[data-act="lang:ru"]').click();const ru = (page.document.querySelector('[role="dialog"]') || page.document.querySelector('#scroll')).textContent;
+ page.document.querySelector('[data-act="lang:en"]').click();const en = (page.document.querySelector('[role="dialog"]') || page.document.querySelector('#scroll')).textContent;
  results[name]={before,ru,en};
 }
 console.log(JSON.stringify(results));

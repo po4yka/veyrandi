@@ -303,7 +303,7 @@ console.log(JSON.stringify(out));
         self.assertEqual(data['capital']['acts'], ['Add account'])
         self.assertEqual(data['capital']['tb'], 'add-account')
         self.assertEqual(data['capital']['label'], 'Add account')
-        self.assertEqual(data['ru'], ['Участники', 'Настройки пространства'])
+        self.assertEqual(data['ru'], ['Участники', 'Настройки пространства', 'Активы и обязательства'])
 
     def test_space_switch_clears_the_transient_state_of_the_old_space(self):
         data = browser("""
