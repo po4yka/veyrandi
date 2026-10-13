@@ -387,7 +387,7 @@
     "swiftui-expert-skill": {
       "files_sha256": {
         "LICENSE": "8f5fd8e5cddb015b5627e45e68b256356586144288a4a0a3db87e38bcb0c9155",
-        "SKILL.md": "ec3799590a587db8be032cb17dd5c5afddfdc164006ae8246919d2491a9216d9",
+        "SKILL.md": "2a6c775e28999a94ea98ffd4e417dcd0d5d64dda2d70e916cd7c81f73910a1c6",
         "agents/openai.yaml": "48dc200e480dac5598a4b7d3e3635fd5431e21d9dfef77e08b724fbb9871ced0",
         "assets/logo-small.png": "befad5069b4c95bbb3612e41e2b7fde601de7e022d8cc0d07570f0c7ec234d11",
         "assets/logo.png": "ab58235e3739a6c83ea8e29f5847ddc65895a6aa3772e17e901dacee101258a6",
@@ -446,7 +446,7 @@
         "revision": "9897311e3e42cc77e87603226e74bea711092fbd",
         "type": "github"
       },
-      "tree_sha256": "fd6dfe81ce4ad713611e3deb96f8b1bd82be9a21cc65ff25f2d8aa618ac490a2"
+      "tree_sha256": "293fd3f914e401cc4b81edd1e4f29bb1dc6440a5b56a52cb317bd10f3850e797"
     },
     "ios-app-icons": {
       "files_sha256": {
@@ -497,7 +497,7 @@
       "files_sha256": {
         ".claude-plugin/plugin.json": "5308d1878ae120f5174153b51de23d0b42a421de7504eee040a6fcb33d676951",
         "LICENSE": "b9b479e6df9f27cbc8e7abe91f771b396f3f0fa114d070c7c0b02c820c6b74dc",
-        "SKILL.md": "c6ee553133f9aecd7b4e36cd9ecd4a2b9399a10ee2c44fa6e03d5c055dab30c1",
+        "SKILL.md": "4f3dc2aa580320bb171a95ee49234bdf4103ebba81d9f53f628f7f95a4620a18",
         "agents/openai.yaml": "429c39b71692d4dc86e2b616f28b7e7f56207361c5b5a0b06df4746af96d5fa3",
         "assets/swiftui-pro-icon.png": "51a28a5834e6d251def3c562712db1e2124e6d67b62be89fe4c1ca628e37a70a",
         "assets/swiftui-pro-icon.svg": "a15c0a3030f08ffcc442aed9b7f2f19840877e43f980ad4dfdef515e9aeb44b3",
@@ -534,7 +534,7 @@
         "revision": "f9800713b24580bc444931949aad4519128605e8",
         "type": "github"
       },
-      "tree_sha256": "5ab4b326ee65e7b493d7084f94c253e90500fece80f69251271eef1c175f46ce"
+      "tree_sha256": "e7a438f49f6d73676e355017c42e04902a331d632ea8c36e7bc12c17b78ce90f"
     },
     "ux-writing": {
       "files_sha256": {

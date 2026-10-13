@@ -1,6 +1,6 @@
 ---
 name: swiftui-pro
-description: Comprehensively reviews SwiftUI code for best practices on modern APIs, maintainability, and performance. Use when reading, writing, or reviewing SwiftUI projects.
+description: Comprehensively reviews existing SwiftUI code for best practices on modern APIs, maintainability, and performance. Use when asked to review or audit SwiftUI code against a checklist. For writing or refactoring SwiftUI code, use swiftui-expert-skill.
 license: MIT
 metadata:
   author: Paul Hudson

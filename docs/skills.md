@@ -419,6 +419,11 @@ the result here.
   in `agents/openai.yaml`, which Claude Code does not read.
 - `design-artifact`: the "After the artifact ships" section no longer offers a
   public `tot.page` publish or a global `npm install -g @plannotator/tot`.
+- `swiftui-pro`: the description limits the skill to checklist review and sends
+  writing to `swiftui-expert-skill`.
+- `swiftui-expert-skill`: the description covers writing and refactoring and sends
+  checklist review to `swiftui-pro`; the state checklist puts `@Observable` first
+  and limits `@StateObject` and `@ObservedObject` to legacy `ObservableObject` code.
 
 ## Integrity and updates
 
