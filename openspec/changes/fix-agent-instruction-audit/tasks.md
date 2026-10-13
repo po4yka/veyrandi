@@ -33,4 +33,4 @@
 ## 4. Verifier and records
 
 - [x] 4.1 Lock and verify the `/opsx` commands (red, then green).
-- [ ] 4.2 Pass `./tools/verify-skills.py`, `git diff --check`, strict OpenSpec validation, and `./tools/check.sh`; record evidence.
+- [x] 4.2 Pass `./tools/verify-skills.py`, `git diff --check`, strict OpenSpec validation, and `./tools/check.sh`; record evidence.
