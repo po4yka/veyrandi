@@ -33,3 +33,7 @@ Existing behavior was already implemented; production TDD red is not applicable.
 ## 7. Uncertain/duplicate capture
 
 Worker TDD observed missing duplicate warning, default source-overlap acceptance, lost correction destination, incorrect positive-source debit and half-pair tombstone; minimal fixes passed. Parent `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_duplicate_capture.py -v`: 10 tests passed. Worker affected legacy suites: 66 transfer/connection tests and final 30 duplicate/connection tests passed. Browser EN L/light and RU xxL/dark show the review and save controls with zero dialog horizontal overflow; screenshot inspections are in `.local-output/state-matrix-renders/`. Palette unchanged; taste A–C review found no new composition/copy issue. Source fingerprint warnings never auto-merge distinct approved payments.
+
+## 11. Empty context
+
+Worker expected reds covered missing catalogue recovery/challenge copy and undersized unstyled recovery controls. Parent `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_empty_context.py -v`: 6 tests passed. Worker legacy connector/purchase/life sweep: 69 tests passed. Browser EN L/light and RU xxL/dark have zero horizontal overflow, >=44pt normal filters and 52pt large filters/recovery rows; screenshot `.local-output/state-matrix-renders/matrix-empty-fixed-ru-xxL.png` inspected. Brokerage/Balances and recovery copy are translated. Taste A–C review found no new clipping/target/copy defect after the layout correction.
