@@ -228,7 +228,7 @@
     "openspec-apply-change": {
       "files_sha256": {
         "LICENSE": "c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64",
-        "SKILL.md": "a3bf9564ae7195a19bb157c637f3d64468ce2cfba8b609c4bcb524325f27cd29"
+        "SKILL.md": "758e70c5395c6b7c99bfb6f413b87c0c90b608f0145f51b4c9105876659396f6"
       },
       "license": "MIT",
       "source": {
@@ -240,12 +240,12 @@
         "type": "generated",
         "version": "1.14.0"
       },
-      "tree_sha256": "102d90da3f3f3a228c605842f6fb44aac0163b9a619ea80fe3c50763e7fe9c73"
+      "tree_sha256": "0e6c72865400c37a176b758577001fac2914930af681d1bc13292085ea621417"
     },
     "openspec-archive-change": {
       "files_sha256": {
         "LICENSE": "c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64",
-        "SKILL.md": "22347db79d2e3abab5175e559e9bc5db24a3296468aac37b68130a68c1766abd"
+        "SKILL.md": "5c2d7e7f968a51af1a3f997dca44196202d31b05ac690f60ff260b6dd7cdace8"
       },
       "license": "MIT",
       "source": {
@@ -257,12 +257,12 @@
         "type": "generated",
         "version": "1.14.0"
       },
-      "tree_sha256": "9fc85c2666c3366c350589896fe2a4d05d871bed7cde6d7814ef76b593607b44"
+      "tree_sha256": "72c5bcc6ea98224ab6934ec560ddb6bf5f2b1cffd7a78ab68ce82a1b32017bd7"
     },
     "openspec-explore": {
       "files_sha256": {
         "LICENSE": "c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64",
-        "SKILL.md": "00d0f146e1f24848bb5b2b29438fcf02b62068ed29c12c436818329b3b0cf240"
+        "SKILL.md": "a9be85fb41a1cac03fdb2928928a555ebc02f44a0849d9938cf20379f6cff8e9"
       },
       "license": "MIT",
       "source": {
@@ -274,12 +274,12 @@
         "type": "generated",
         "version": "1.14.0"
       },
-      "tree_sha256": "97d635fe76ce2983af510e050e1583f3bf06c9aed5253edcf265898554ff1654"
+      "tree_sha256": "b444eb127af1ac87008df1949f1a8c8cf62d134454e1330da8ccf59db481e7e9"
     },
     "openspec-propose": {
       "files_sha256": {
         "LICENSE": "c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64",
-        "SKILL.md": "49187179fd7b77eb07a44eaf232a6a75b03477134e1eada01c40b37d0b86432d"
+        "SKILL.md": "c97384a76d2e3bd63654b771200b841efb2fc2a9cd43fe0fd74bed102d7a11ce"
       },
       "license": "MIT",
       "source": {
@@ -291,12 +291,12 @@
         "type": "generated",
         "version": "1.14.0"
       },
-      "tree_sha256": "51e84828bc76a1dd192e58e5988379a2c8e099b3480409ace4530199c18166c4"
+      "tree_sha256": "ae4ec68b722ed2bbbcc1246c26b31abc7827fdd0ba920eae2c084ba2cb6fcf32"
     },
     "openspec-sync-specs": {
       "files_sha256": {
         "LICENSE": "c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64",
-        "SKILL.md": "28a327331c34bda4d0a26208b3616b1cef8c53a10934a1fcb67a4a649335d4d0"
+        "SKILL.md": "c23b11f55e0f4f8513df5439bf13040c0f2c900e87aa5db8db8b9d640ca4c803"
       },
       "license": "MIT",
       "source": {
@@ -308,12 +308,12 @@
         "type": "generated",
         "version": "1.14.0"
       },
-      "tree_sha256": "c38a443c13aafd1b261bbe71cf0f825fbef5af384714f418105e24b78927030f"
+      "tree_sha256": "1ac2caf89e7e7287254f40ba6fbed818fa2131c511ae699c40343224d148dd07"
     },
     "openspec-update-change": {
       "files_sha256": {
         "LICENSE": "c3c7235bea1214ab62df643473975c2e8b8848f528901a976693f7d069713e64",
-        "SKILL.md": "d55298aff5639f51dbd8094a0a8d23149b81b2ed99b362fcfab17d4e561b984f"
+        "SKILL.md": "5cb512bc1bbe3c82663044132b7ed91dadc8b6da72815e4d3525dc79ddb181f1"
       },
       "license": "MIT",
       "source": {
@@ -325,7 +325,7 @@
         "type": "generated",
         "version": "1.14.0"
       },
-      "tree_sha256": "7bd10ea9b92f196cb191cfc551e5ad7da77d551bdb9209502b7f85fcc1c5f0e3"
+      "tree_sha256": "a1704256bcc1fe372a7763cecafac8f0faa9d868c4f08f5d85e1feb11b99b3c6"
     },
     "swift-concurrency": {
       "files_sha256": {

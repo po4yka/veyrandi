@@ -332,6 +332,12 @@ Keep TDD, authority, and pre-release rules in `AGENTS.md`,
 over generic generated examples. Regeneration must preserve the directory link
 and existing skills; use the upgrade procedure in the development workflow.
 
+Local change: the generated skills and commands omit the `allowed-tools:
+Bash(openspec:*)` frontmatter line. That line pre-approves the bare `openspec`
+binary, which can be an unpinned global installation, and does not cover the
+wrapper. Removal keeps tool permissions under the user's control. After a
+regeneration, remove the line again.
+
 ## Local SDK 27 corrections
 
 On 2026-10-12 an audit checked every Apple skill against the Xcode 27.0 SDK
