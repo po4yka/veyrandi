@@ -37,8 +37,8 @@
 
 ## 8. Save or apply failure
 
-- [ ] 8.1 Verify the current public state boundary; observe expected red for any missing behavior, or record existing compliant regression coverage.
-- [ ] 8.2 Complete the state through existing owner commands, run focused green regressions, update the handoff and matrix, and commit the state on main.
+- [x] 8.1 Verify the current public state boundary; observe expected red for any missing behavior, or record existing compliant regression coverage.
+- [x] 8.2 Complete the state through existing owner commands, run focused green regressions, update the handoff and matrix, and commit the state on main.
 
 ## 9. Shared access changed
 

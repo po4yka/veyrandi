@@ -21,3 +21,7 @@ Existing behavior was already implemented; production TDD red is not applicable.
 ## 9. Shared access changed
 
 Existing behavior was already implemented; production TDD red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_access.py -v`: 1 queued shared-access integration test passed, with zero remote receipts while denied and one after current authority resumes.
+
+## 8. Save/apply failure
+
+Existing behavior was already implemented; production TDD red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_failure.py -v`: 1 cross-owner failure/resume test passed. Failed save leaves EUR 1,000.00; independent EUR 2.00 and resumed EUR 8.00 leave EUR 990.00, two records, one effect per operation.

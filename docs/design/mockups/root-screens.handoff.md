@@ -2929,3 +2929,13 @@ Record, life, connector, automation and recovery commands recheck current scope/
 Real transport enforcement, removed-member encrypted access, durable offline conflict and server authority remain native/security acceptance boundaries.
 
 Existing behavior was already implemented; production TDD red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_access.py -v`: 1 queued shared-access integration test passed, with zero remote receipts while denied and one after current authority resumes.
+
+## Application state: Save/apply failure — 2026-10-13
+
+Design read: the existing owner routes for state recovery; mode Preserve. Sources: DESIGN.md section 13, the application-wide audit matrix and `complete-application-state-matrix`.
+
+Entry/edit/import, life, provider, connector and backup owners expose preserved input and exact failed/partial/unknown results. A failed automation expense can be resumed from history after an unrelated accepted entry; replay saves each operation once.
+
+Durable acceptance/relaunch, real cloud atomicity, live provider results and protected byte writes remain unrun.
+
+Existing behavior was already implemented; production TDD red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_failure.py -v`: 1 cross-owner failure/resume test passed. Failed save leaves EUR 1,000.00; independent EUR 2.00 and resumed EUR 8.00 leave EUR 990.00, two records, one effect per operation.
