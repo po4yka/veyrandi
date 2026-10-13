@@ -2919,3 +2919,13 @@ Denied location keeps a manual alternative and its draft. A Viewer cannot save i
 Native microphone/camera/location/file/service prompts, system execution and secure protected storage remain unrun.
 
 Existing behavior was already implemented; production TDD red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_permissions.py -v`: 1 cross-permission/current-role test passed. EUR 992.00 remains unchanged throughout the location command.
+
+## Application state: Shared access changed — 2026-10-13
+
+Design read: the existing owner routes for state recovery; mode Preserve. Sources: DESIGN.md section 13, the application-wide audit matrix and `complete-application-state-matrix`.
+
+Record, life, connector, automation and recovery commands recheck current scope/role/revisions. A queued shared expense is retained under Viewer access and the original delivery resumes only after current authority is restored, without a second payment.
+
+Real transport enforcement, removed-member encrypted access, durable offline conflict and server authority remain native/security acceptance boundaries.
+
+Existing behavior was already implemented; production TDD red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_access.py -v`: 1 queued shared-access integration test passed, with zero remote receipts while denied and one after current authority resumes.
