@@ -2939,3 +2939,13 @@ Entry/edit/import, life, provider, connector and backup owners expose preserved 
 Durable acceptance/relaunch, real cloud atomicity, live provider results and protected byte writes remain unrun.
 
 Existing behavior was already implemented; production TDD red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_failure.py -v`: 1 cross-owner failure/resume test passed. Failed save leaves EUR 1,000.00; independent EUR 2.00 and resumed EUR 8.00 leave EUR 990.00, two records, one effect per operation.
+
+## Application state: Hidden/locked — 2026-10-13
+
+Design read: the existing owner routes for state recovery; mode Preserve. Sources: DESIGN.md section 13, the application-wide audit matrix and `complete-application-state-matrix`.
+
+Hidden record/detail, attachment closure, map and accessible labels mask money in EN/RU; deliberate reveal restores the same record. The lock cover names no financial context and makes app controls inert. Names remain visible in amount-hidden mode where DESIGN.md permits them.
+
+Browser DOM is bounded privacy evidence only. Native spoken values/focus, map/system surfaces, exports and app-switcher lifecycle still need native acceptance; no complete privacy acceptance claim.
+
+Existing behavior was already implemented; production TDD red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_privacy.py -v`: 2 tests passed, including EN/RU variants. Reviewed against DESIGN.md sections 5 and 12: hiding values does not require hiding every record name. EUR 936.73 and the stored EUR 63.27 expense remain unchanged.
