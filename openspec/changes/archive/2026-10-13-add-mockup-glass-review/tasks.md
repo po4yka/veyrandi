@@ -22,4 +22,4 @@
 ## 5. Completion
 
 - [x] 5.1 Update the reference, the review-state docs, and the handoffs; inspect the states in a browser.
-- [ ] 5.2 Run the full repository check and strict validation; record outcomes and unrun checks.
+- [x] 5.2 Run the full repository check and strict validation; record outcomes and unrun checks.

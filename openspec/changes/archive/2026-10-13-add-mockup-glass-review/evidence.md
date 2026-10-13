@@ -94,3 +94,17 @@ computed values in headless Chrome. They do not prove native Liquid Glass.
   `test_native_chrome_probe.py`. Green: 18 passed.
 - The worktree now has its own `node_modules` from `npm ci --ignore-scripts`,
   because the main checkout no longer has one.
+
+## Completion
+
+- `./tools/check.sh` on the committed slices (`f0809604`, `721a820d`, `e774f75f`): exit 0.
+  Strict specs (82 items), workflow audits, and the secret scan passed; the Python
+  suite ran 2056 tests in 129 workers with no failures; the Swift package tests
+  passed (1702, 181, 92, 73, 54, 41, 7); production line coverage 93.13 % meets
+  the 93.08 % floor.
+- An earlier full run failed in `test_design_index_charts.py`, which pinned the
+  exact shared review keys; both pinned lists now include `glass`. Three root
+  motion tests timed out at a load average near 300 and passed alone.
+- The second probe run after the review fixes ended with exit 0 and 24 screenshots.
+- Unrun: Safari and Firefox rendering, real device glass, the native press
+  animation, and VoiceOver speech.
