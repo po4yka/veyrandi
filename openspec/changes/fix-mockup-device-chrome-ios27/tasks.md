@@ -23,7 +23,7 @@
 
 ## 6. Menu and sheet
 
-- [ ] 6.1 Add a failing test for the menu and medium sheet geometry, then fix and observe green.
+- [x] 6.1 Add a failing test for the menu and medium sheet geometry, then fix and observe green.
 
 ## 7. Completion
 

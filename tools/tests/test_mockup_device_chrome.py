@@ -174,5 +174,52 @@ class GlassTests(unittest.TestCase):
         self.assertEqual(got['dark'], 'rgba(0, 0, 0, 0.68)')
 
 
+MENU_JS = """
+const opener = document.querySelector('[data-action="more"]'); const o = opener.getBoundingClientRect(); opener.click();
+const menu = document.querySelector('.menu'); menu.getAnimations({subtree: true}).forEach((a) => a.finish());
+const m = menu.getBoundingClientRect(), cs = getComputedStyle(menu);
+const rows = [...menu.querySelectorAll('[role^="menuitem"]')].map((b) => { const r = b.getBoundingClientRect(), g = b.querySelector('svg');
+  const label = [...b.childNodes].find((n) => n.nodeType === 3 || n.classList?.contains('ml')); const range = document.createRange(); range.selectNodeContents(label);
+  return {height: r.height, separator: getComputedStyle(b).boxShadow, glyphLeft: g.getBoundingClientRect().left - m.left, labelLeft: range.getBoundingClientRect().left - m.left}; });
+return {topDelta: m.top - o.top, radius: cs.borderTopLeftRadius, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, rows};
+"""
+
+
+class MenuAndSheetTests(unittest.TestCase):
+    """iOS 27.0 native probe: the menu covers its button with 42 pt rows, leading symbols, and no separators;
+    the medium sheet is inset 8 pt with 38/54 pt corners over a 20 percent backdrop."""
+
+    def test_more_menu_matches_the_native_menu(self):
+        got = render('root-screens.html', 'frame=1', MENU_JS)
+        self.assertAlmostEqual(got['topDelta'], 0, delta=1)
+        self.assertEqual((got['radius'], got['paddingTop'], got['paddingBottom']), ('31px', '10px', '10px'))
+        for row in got['rows']:
+            self.assertAlmostEqual(row['height'], 42, delta=0.5)
+            self.assertEqual(row['separator'], 'none')
+            self.assertAlmostEqual(row['glyphLeft'], 28, delta=4)
+            self.assertAlmostEqual(row['labelLeft'], 66, delta=1.5)
+
+    def test_menu_group_separator_keeps_its_own_token(self):
+        self.assertIn('var(--menu-sep)', rule(source('root-screens.html'), '.menu .msep'))
+
+    def test_medium_sheet_matches_the_native_sheet(self):
+        text = source('root-screens.html')
+        backdrop = rule(text, '.preview-backdrop')
+        self.assertIn('background:rgba(0,0,0,.20)', backdrop)
+        self.assertIn('padding:0 8px 8px', backdrop)
+        sheet = re.search(r'\.preview-sheet\{background:var\(--sheet\)[^}]*\}', text).group(0)
+        self.assertIn('border-radius:38px 38px 54px 54px', sheet)
+
+    def test_catalog_menus_match_the_native_menu(self):
+        for name in ('card-use-cases.html', 'difference-card.html'):
+            with self.subTest(name=name):
+                text = source(name)
+                self.assertIn('border-radius:31px', rule(text, '.menu'))
+                row = rule(text, '.menu div')
+                self.assertIn('min-height:42px', row)
+                self.assertNotIn('border-bottom', row)
+                self.assertIn('flex-direction:row-reverse', row)
+
+
 if __name__ == '__main__':
     unittest.main()

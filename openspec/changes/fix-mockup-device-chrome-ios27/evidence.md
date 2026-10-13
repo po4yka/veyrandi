@@ -62,3 +62,26 @@ Chrome. They do not prove native Liquid Glass, refraction, or VoiceOver.
 - Green: 9 tests passed. The card catalogs change only their light glass tokens.
 - Regression: `test_root_mockup_more_menu.py` (7) passed. In `test_mockup_design_audit_p2_catalogs.py`,
   one browser test errored in the module run under load and passed alone (14 s).
+
+## 6. Menu and sheet
+
+- Measured (native probe, light): the menu spans x 169.7 to 420.3 and y 61.3 to
+  250 over the More button; rows are 42 pt apart; symbols center near 40 pt and
+  labels start near 66 pt from its leading edge; there are no row separators; a
+  circular fit of the corner gives about 31 to 33 pt. The medium sheet is inset
+  about 7.5 to 8 pt with top corners about 36 to 38 pt and bottom corners about
+  54 pt. The large sheet starts at y = 62 with 38 pt corners. The backdrop dims
+  the page by about 20 % (242 to 194).
+- These values confirm the visual system reference (menu radius 31 and rows 42;
+  sheet inset 8 and radii 38/54). The mockups were wrong, not the reference.
+- Fix 5 raised `--glass-edge`, which the root menu group band and the catalog
+  menu separators also used. The root band now has its own `--menu-sep` with the
+  earlier values; the catalog menus have no row separators.
+- Red: `MenuAndSheetTests` failed: 5 failures (menu 50 pt below its opener,
+  radius 22, rows 48, catalog radius 14 with separators, sheet inset 12, radius
+  50, backdrop 32 %, and the band token).
+- Green: 13 tests passed after the test finished the opening animation (scale
+  0.92) before it measured. Screenshots of the open menu and a medium sheet
+  match the probe.
+- Regression: `test_root_mockup_more_menu.py` (7), `test_mockup_confirmed_defects.py` (12),
+  and `test_root_mockup_actions.py` (14) passed.

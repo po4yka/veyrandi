@@ -24,7 +24,7 @@
 /* --- page tokens, light --- */
 .app{
   --bg:#FFFFFF; --label:#000; --label2:rgba(60,60,67,.60); --label3:rgba(60,60,67,.30); --cap:rgba(60,60,67,.80);
-  --sep:rgba(60,60,67,.29); --edge-line:rgba(0,0,0,.10); --tab-lens:rgba(118,118,128,.12); --fill:rgba(120,120,128,.16); --fill2:rgba(118,118,128,.12);
+  --sep:rgba(60,60,67,.29); --edge-line:rgba(0,0,0,.10); --tab-lens:rgba(118,118,128,.12); --menu-sep:rgba(0,0,0,.10); --fill:rgba(120,120,128,.16); --fill2:rgba(118,118,128,.12);
   --ink:#1D1D1F; --track:rgba(118,118,128,.16);
   --pos:#00812F; --warn:#B94E00; --neg:#D41329; --neutral:#6C6C70;
   --c-housing:#7D5B43; --c-groceries:#008575; --c-eating:#A16A00; --c-transport:#007EAE; --c-travel:#743DD4;
@@ -40,7 +40,7 @@
 }
 .app.dark{
   --bg:#000; --label:#FFF; --label2:rgba(235,235,245,.60); --label3:rgba(235,235,245,.30); --cap:rgba(235,235,245,.60);
-  --sep:rgba(84,84,88,.65); --edge-line:rgba(255,255,255,.10); --tab-lens:rgba(0,0,0,.68); --fill:rgba(120,120,128,.32); --fill2:rgba(118,118,128,.22);
+  --sep:rgba(84,84,88,.65); --edge-line:rgba(255,255,255,.10); --tab-lens:rgba(0,0,0,.68); --menu-sep:rgba(0,0,0,.40); --fill:rgba(120,120,128,.32); --fill2:rgba(118,118,128,.22);
   --ink:#F2F2F7; --track:rgba(118,118,128,.28);
   --pos:#30D158; --warn:#FF9230; --neg:#FF5B5D; --neutral:#98989D;
   --c-housing:#B78A66; --c-groceries:#00DAC3; --c-eating:#FFD600; --c-transport:#53D1FF; --c-travel:#B082F7;
@@ -566,8 +566,8 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 /* ===== sheets: a floating inset sheet with a grabber and a navigation bar; corners concentric with the screen (62 − 12 = 50, DESIGN.md §9) ===== */
 .app{--sheet:#F2F2F7;--sheet-cell:#FFF}
 .app.dark{--sheet:#1C1C1E;--sheet-cell:#2C2C2E}
-.preview-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.32);z-index:30;display:flex;align-items:flex-end;padding:0 12px 12px;box-sizing:border-box}
-.preview-sheet{background:var(--sheet);color:var(--label);border-radius:50px;width:100%;max-height:calc(100% - 66px);box-sizing:border-box;box-shadow:0 12px 40px rgba(0,0,0,.22),inset 0 0 0 .5px rgba(255,255,255,.18);display:flex;flex-direction:column;overflow:hidden}
+.preview-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.20);z-index:30;display:flex;align-items:flex-end;padding:0 8px 8px;box-sizing:border-box}
+.preview-sheet{background:var(--sheet);color:var(--label);border-radius:38px 38px 54px 54px;width:100%;max-height:calc(100% - 66px);box-sizing:border-box;box-shadow:0 12px 40px rgba(0,0,0,.22),inset 0 0 0 .5px rgba(255,255,255,.18);display:flex;flex-direction:column;overflow:hidden}
 /* a large sheet (visual system: from y = 62, opaque grouped background), attached to the bottom with 38 pt top corners, as in upcoming-calendar.html */
 .preview-backdrop.large{padding:0}
 .preview-backdrop.large .preview-sheet{border-radius:38px 38px 0 0;height:calc(100% - 62px);max-height:none;box-shadow:0 -1px 0 rgba(255,255,255,.12)}
@@ -644,13 +644,14 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .tagline span{padding:2px 9px;border-radius:999px;background:var(--fill2);font-size:13px;color:var(--label)}
 /* toolbar menu (Change category, Duplicate, Move to Trash) */
 .menu-dim{position:absolute;inset:0;z-index:30}
-.menu{position:absolute;right:20px;top:120px;width:max-content;min-width:250px;max-width:calc(100% - 40px);z-index:31;border-radius:22px;overflow:hidden;background:var(--glass-fill);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 0 0 .5px var(--glass-rim),0 12px 32px rgba(0,0,0,.28)}
-.menu button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-width:0;min-height:48px;border:0;background:none;font:400 17px var(--font-content);color:var(--label);box-shadow:0 -.5px 0 var(--sep);cursor:pointer;padding:10px 16px;text-align:left}
+.menu{position:absolute;right:20px;top:120px;width:max-content;min-width:250px;max-width:calc(100% - 40px);z-index:31;border-radius:31px;padding:10px 0;box-sizing:border-box;overflow:hidden;background:var(--glass-fill);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 0 0 .5px var(--glass-rim),0 12px 32px rgba(0,0,0,.28)}
+/* iOS 27 menu (native probe): 42 pt rows, the symbol leading in a 24 pt column, no row separators */
+.menu button{display:flex;flex-direction:row-reverse;align-items:center;justify-content:flex-end;gap:14px;width:100%;min-width:0;min-height:42px;border:0;background:none;font:400 17px var(--font-content);color:var(--label);box-shadow:none;cursor:pointer;padding:8px 20px 8px 28px;text-align:left}
 .menu button:first-child{box-shadow:none}
-.menu button .sf{font-size:15px;color:var(--label2);flex:none}
+.menu button .sf{font-size:17px;width:24px!important;color:inherit;flex:none} /* a 24 pt column; the viewBox keeps the glyph centered */
 .menu button .ml{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow-wrap:anywhere} /* a long typed space name keeps two lines here; Settings shows it in full */
 .menu button.danger,.menu button.danger .sf{color:var(--neg)}
-.menu .msep{height:8px;background:var(--glass-edge)}.menu .msep+button{box-shadow:none}
+.menu .msep{height:8px;background:var(--menu-sep)}.menu .msep+button{box-shadow:none}
 .menu button:focus-visible{outline:none;background:color-mix(in srgb,currentColor 9%,transparent)}
 .tb.group .ib[aria-expanded="true"]{background:color-mix(in srgb,currentColor 14%,transparent)}
 /* confirmation (Discard changes, Move to Trash) */
@@ -5895,7 +5896,7 @@ function bindActions() {
   if (menu) {
     document.querySelector('#scroll').setAttribute('inert', ''); document.querySelector('.tabbar')?.setAttribute('inert', ''); /* LANE:ipad: a regular width has no tab bar */
     const opener = document.querySelector(`[data-action="${cssq(UI.menu)}"]`);
-    if (opener?.getBoundingClientRect && menu.offsetParent) { const o = opener.getBoundingClientRect(), p = menu.offsetParent.getBoundingClientRect(), w = menu.offsetWidth || 0; const left = Math.max(8, Math.min((UI.menu === 'space' ? o.left : o.right - w) - p.left, p.width - w - 8)); menu.setAttribute('style', `left:${Math.round(left)}px;right:auto;top:${Math.round(o.bottom - p.top + 6)}px`); } /* the menu aligns with the leading edge of the space subtitle and the trailing edge of More, as a native Menu does, then stays 8 pt inside the app */
+    if (opener?.getBoundingClientRect && menu.offsetParent) { const o = opener.getBoundingClientRect(), p = menu.offsetParent.getBoundingClientRect(), w = menu.offsetWidth || 0; const left = Math.max(8, Math.min((UI.menu === 'space' ? o.left : o.right - w) - p.left, p.width - w - 8)); menu.setAttribute('style', `left:${Math.round(left)}px;right:auto;top:${Math.round(Math.max(8, Math.min(o.top - p.top, p.height - menu.offsetHeight - 8)))}px`); } /* the menu covers its opener (iOS 27 native probe): it aligns with the leading edge of the space subtitle and the trailing edge of More, starts at the opener top, then stays 8 pt inside the app */
     const items = [...menu.querySelectorAll('[role="menuitem"],[role="menuitemradio"]')]; items[0]?.focus();
     menu.addEventListener('keydown', (event) => {
       const i = items.indexOf(document.activeElement);

@@ -465,10 +465,9 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .lead.pressed::after{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(0,0,0,.06);pointer-events:none}
 .dark .lead.pressed::after,.ink:not(.dark) .lead.pressed::after{background:rgba(255,255,255,.08)}
 /* context menu, iOS 27 glass menu as a static mock on the review layer */
-.menu{margin-top:10px;width:250px;border-radius:14px;background:var(--glass-fill);box-shadow:0 0 0 .5px var(--glass-edge),0 10px 30px var(--glass-shadow);backdrop-filter:blur(18px);color:var(--glass-ink);font:400 17px var(--font-content);overflow:hidden}
-.menu div{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 16px;border-bottom:.5px solid var(--glass-edge)}
-.menu div:last-child{border-bottom:0}
-.menu .sf{font-size:17px;color:var(--glass-ink)}
+.menu{margin-top:10px;width:250px;border-radius:31px;padding:10px 0;background:var(--glass-fill);box-shadow:0 0 0 .5px var(--glass-edge),0 10px 30px var(--glass-shadow);backdrop-filter:blur(18px);color:var(--glass-ink);font:400 17px var(--font-content);overflow:hidden}
+.menu div{display:flex;flex-direction:row-reverse;align-items:center;justify-content:flex-end;gap:14px;min-height:42px;padding:0 20px 0 28px} /* iOS 27 menu: the symbol leading, no row separators */
+.menu .sf{font-size:17px;width:24px!important;flex:none;color:var(--glass-ink)}
 .menu .lc{width:20px;height:20px}
 .menu div.destructive{color:var(--neg)}
 /* lane fragments come last so their rules win over the base card rules */

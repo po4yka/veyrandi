@@ -2636,3 +2636,14 @@ screen (440 x 956 pt), and the 62 pt screen corners were correct and did not cha
   (`--tab-lens`), darker than the bar, as in iOS 27 (10 on a 32 bar). It was a
   lighter fill. Light keeps the quiet `fill-2` lens. Checked: `GlassTests` and a
   dark headless Chrome screenshot next to the probe.
+- Menu: the menu now covers its opener (its top is the opener top), with radius
+  31, 42 pt rows, 10 pt vertical padding, the symbol leading in a 24 pt column
+  in the label color, and no row separators. It was below the opener with
+  radius 22, 48 pt rows, separators, and trailing grey symbols. The group band
+  keeps its earlier color through `--menu-sep`. Source: the iOS 27.0 native probe
+  (a toolbar `Menu`). Checked: `MenuAndSheetTests` and a screenshot of the open
+  More menu next to the probe.
+- Medium sheet: 8 pt inset with 38 pt top and 54 pt bottom corners (concentric
+  with the 62 pt screen) over a 20 % backdrop. It was a 12 pt inset, radius 50,
+  and a 32 % backdrop. The large sheet (y = 62, 38 pt corners) already matched.
+  The iPad form sheets share the backdrop; iPadOS 27 is not measured.
