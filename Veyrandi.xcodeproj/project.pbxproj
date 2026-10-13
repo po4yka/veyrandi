@@ -246,6 +246,7 @@
 		8BDAFB3170E7DFE2ABDE49EE /* PlanActualPurposeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B113A44AB1207CB0E1317F11 /* PlanActualPurposeTests.swift */; };
 		8CA9AE90BEBE8C4064A523A6 /* ShellUITestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCA5C31A7A7661DF0A225964 /* ShellUITestSupport.swift */; };
 		8CF8840F1FE9E85C59EF5F0B /* AppLifecycleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3F9EDC3A09B595E77FE1EC1 /* AppLifecycleTests.swift */; };
+		8D312DD828A1414334B07BDC /* NativeLedgerIdentityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD8353DEDDE602448D160BD9 /* NativeLedgerIdentityTests.swift */; };
 		8D781EFB4B2D4623CC23C478 /* CapitalLifecycleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFFEDC893C109F106CE1777D /* CapitalLifecycleTests.swift */; };
 		8DB015AD7B47AB30F6FB0181 /* NumericContractTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60DF90625E1E769C6A854141 /* NumericContractTests.swift */; };
 		8DC0D75AF8ABDA7A9A308202 /* OrbWorkingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8BE86EC02B2AD36D0DF2090 /* OrbWorkingTests.swift */; };
@@ -374,7 +375,7 @@
 		DA34A028D7BDE8738DA872A2 /* DebtCalculationFeeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEA0720EDAF814511D15B5BC /* DebtCalculationFeeTests.swift */; };
 		DA951A7E09990954D93004CB /* CardFundingBoundaryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54F6E4D311A14C62741EBAC9 /* CardFundingBoundaryTests.swift */; };
 		DAD44DDD97DCB12B5B3A15FC /* VeyrandiUI in Frameworks */ = {isa = PBXBuildFile; productRef = BDC6245866FE650DFAE08505 /* VeyrandiUI */; };
-		DD90C98409C27C5C0927E715 /* VeyrandiPersistence in Frameworks */ = {isa = PBXBuildFile; productRef = 5F9982350E03731FE78B7CDA /* VeyrandiPersistence */; };
+		DD90C98409C27C5C0927E715 /* VeyrandiApplication in Frameworks */ = {isa = PBXBuildFile; productRef = 1F802AF2E9D9D3B488A81BFA /* VeyrandiApplication */; };
 		DD912CE137A1D1F3BAEEADC8 /* ShellTextReadingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82CE1AE3C92ED5EE0F9E31A3 /* ShellTextReadingTests.swift */; };
 		DDEEB6469DCD8E920E9BF242 /* HoldingSideInputTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51674CDEDE107E966494EE16 /* HoldingSideInputTests.swift */; };
 		DE09A7C115A0A44741F15F79 /* ShellUITestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCA5C31A7A7661DF0A225964 /* ShellUITestSupport.swift */; };
@@ -423,6 +424,7 @@
 		FBACD6C70AD70F3170123C79 /* AnalyticsFixture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B5788B1E54C3DC73EF0995A /* AnalyticsFixture.swift */; };
 		FC2F7B7EF0C3FEB19FD8F86A /* ExactDecimalTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 182196F36547A25AA5242C30 /* ExactDecimalTests.swift */; };
 		FC9B1201FF1E2649E881CB25 /* LedgerTransferTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 911841D5DD10C078069F4646 /* LedgerTransferTests.swift */; };
+		FD2D4DE0C06FD74BF8EA657E /* VeyrandiPersistence in Frameworks */ = {isa = PBXBuildFile; productRef = 5F9982350E03731FE78B7CDA /* VeyrandiPersistence */; };
 		FD8FD28C5D430930964C8753 /* FXKeychainTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 146A2BA8C5805E293BAF64FD /* FXKeychainTests.swift */; };
 		FDBF4B2C6CA0E7181A7A4555 /* CardFundingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95D3DF9905197D389126B1A4 /* CardFundingTests.swift */; };
 		FDCF339BD0550FCA884861E7 /* NetWorthCalculationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27278568C39F2A5E2B94C903 /* NetWorthCalculationTests.swift */; };
@@ -725,6 +727,7 @@
 		ACEAF160D34F456B7CD37620 /* VeyrandiIntegrationsTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = VeyrandiIntegrationsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		ACF93E1FC13F55FE8E10347A /* CalculationExecutionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalculationExecutionTests.swift; sourceTree = "<group>"; };
 		AD18419208F3A34DA8C6BABF /* ThinkingOrbSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThinkingOrbSnapshotTests.swift; sourceTree = "<group>"; };
+		AD8353DEDDE602448D160BD9 /* NativeLedgerIdentityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeLedgerIdentityTests.swift; sourceTree = "<group>"; };
 		ADC931AF534E8867BEF059F0 /* FinancialForecastIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinancialForecastIntegrationTests.swift; sourceTree = "<group>"; };
 		ADFCACE117F0D5E15EF60720 /* Fixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Fixtures.swift; sourceTree = "<group>"; };
 		AE1883EB88ADEA932F3F41EF /* VeyrandiCoreTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = VeyrandiCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -914,7 +917,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				002E1FB609443E3FC5F1EE38 /* VeyrandiUI in Frameworks */,
-				DD90C98409C27C5C0927E715 /* VeyrandiPersistence in Frameworks */,
+				DD90C98409C27C5C0927E715 /* VeyrandiApplication in Frameworks */,
+				FD2D4DE0C06FD74BF8EA657E /* VeyrandiPersistence in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1197,6 +1201,7 @@
 				D67CD417201DDCAA99333E0A /* NativeLedgerConcurrencyTests.swift */,
 				A36EEB443905C95BFF640CC8 /* NativeLedgerConflictTests.swift */,
 				1BFBACB6D3F4C6D230002F45 /* NativeLedgerFixture.swift */,
+				AD8353DEDDE602448D160BD9 /* NativeLedgerIdentityTests.swift */,
 				295B5AD78CC1AA6DF5DB9E20 /* NativeLedgerRecoveryTests.swift */,
 				84890F57BDFCAF78D6AC00BE /* NativeLedgerRepositoryTests.swift */,
 			);
@@ -1752,6 +1757,7 @@
 			name = Veyrandi;
 			packageProductDependencies = (
 				4BFFFF52DDF63357649CDCA2 /* VeyrandiUI */,
+				1F802AF2E9D9D3B488A81BFA /* VeyrandiApplication */,
 				5F9982350E03731FE78B7CDA /* VeyrandiPersistence */,
 			);
 			productName = Veyrandi;
@@ -2056,6 +2062,7 @@
 				98B83B920F3FC9961E1B8D1A /* NativeLedgerConcurrencyTests.swift in Sources */,
 				91B5B149A142C748407599A0 /* NativeLedgerConflictTests.swift in Sources */,
 				4DE3F2E17EB27465646BDC19 /* NativeLedgerFixture.swift in Sources */,
+				8D312DD828A1414334B07BDC /* NativeLedgerIdentityTests.swift in Sources */,
 				1FE5C4A77F71C33665E05831 /* NativeLedgerRecoveryTests.swift in Sources */,
 				856201C7E38F13EEA967504B /* NativeLedgerRepositoryTests.swift in Sources */,
 			);
@@ -3224,6 +3231,10 @@
 		1618BF9ADC5E70336E7D7751 /* VeyrandiUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = VeyrandiUI;
+		};
+		1F802AF2E9D9D3B488A81BFA /* VeyrandiApplication */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VeyrandiApplication;
 		};
 		4BFFFF52DDF63357649CDCA2 /* VeyrandiUI */ = {
 			isa = XCSwiftPackageProductDependency;

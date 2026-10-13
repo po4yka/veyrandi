@@ -2,6 +2,7 @@ import Dispatch
 import Foundation
 import Synchronization
 import Testing
+import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 
@@ -22,14 +23,17 @@ struct NativeLedgerConcurrencyTests {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let fixture = try NativeLedgerFixture(), url = directory.appending(path: "ledger.store")
-        let setup = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space)
-        let book = try await setup.commit(fixture.setup(), expectedGeneration: .initial, at: fixture.instant).book
+        let setup = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let book = try await setup.commit(fixture.setup(), expectedGeneration: .initial, at: fixture.instant)
+            .application.book
         let barrier = LedgerSaveBarrier()
         let observe: @Sendable (LedgerCommitStage) throws -> Void = {
             if $0 == .beforeSave { barrier.waitForSecondWriter() }
         }
-        let first = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, commitObserver: observe)
-        let second = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, commitObserver: observe)
+        let first = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, commitObserver: observe)
+        let second = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, commitObserver: observe)
         let commandA = try fixture.command("A", [.event(fixture.transfer())])
         let commandB = try fixture.command("B", [.event(fixture.transfer())])
         async let outcomeA = outcome(first, command: commandA, generation: book.generation, instant: fixture.instant)
@@ -37,14 +41,14 @@ struct NativeLedgerConcurrencyTests {
         let outcomes = await [outcomeA, outcomeB]
         #expect(outcomes.filter { $0 == "accepted" }.count == 1)
         #expect(outcomes.filter { $0 == "conflict" }.count == 1)
-        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space)
-        let final = try await reopened.read(spaceID: fixture.space)
+        let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
+        let final = try await reopened.read(spaceID: fixture.space).ledger
         #expect(final.events.count == 1)
         #expect(final.journal.count == 2)
         let acceptedCommand = try #require(final.journal.last?.command)
         let replay = try await reopened.commit(
             acceptedCommand, expectedGeneration: book.generation, at: fixture.instant)
-        #expect(replay.replayed)
+        #expect(replay.application.replayed)
     }
 
     private func outcome(

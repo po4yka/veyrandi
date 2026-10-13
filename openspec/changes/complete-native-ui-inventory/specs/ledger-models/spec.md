@@ -10,3 +10,8 @@ The application SHALL commit reviewed native financial commands durably and atom
 #### Scenario: Save failure and stale correction
 - **WHEN** storage fails or a correction names a stale expected revision
 - **THEN** the accepted ledger remains unchanged and the entered values remain available for correction or retry
+
+#### Scenario: Trusted local calculation read identity
+- **WHEN** the configured private local owner reads or commits a budget or financial record
+- **THEN** the adapter returns the accepted ledger and its persisted store identity, local principal and access revision from one atomic snapshot
+- **AND** reopening retains that identity independently of the author device, another configured owner cannot read or mutate it, and a headerless current-format payload is rejected without assigning new ownership

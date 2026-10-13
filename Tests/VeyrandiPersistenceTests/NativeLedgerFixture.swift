@@ -7,6 +7,7 @@ struct NativeLedgerFixture {
     let instant = Date(timeIntervalSince1970: 1_790_208_000)
     let day: FinancialDate
     let device = UUID()
+    let owner: LocalIdentity
     let source: Account
     let destination: Account
     let sourceUnit: AccountUnit
@@ -15,6 +16,7 @@ struct NativeLedgerFixture {
     let destinationOpening: AccountOpening
 
     init() throws {
+        owner = try .init(displayName: "Synthetic local owner")
         day = try FinancialDate(year: 2026, month: 9, day: 24)
         let metadata = try RecordMetadata(spaceID: space, createdAt: instant)
         source = try Account(metadata: metadata, name: "Source", type: .bank)

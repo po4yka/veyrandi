@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import VeyrandiApplication
 import VeyrandiCore
 import VeyrandiPersistence
 import VeyrandiUI
@@ -55,6 +56,7 @@ struct NativeAppView: View {
             self.appearance = appearance
             ledger = NativeLedgerSession(
                 repository: repository.ledger, draftStore: repository.drafts,
+                entryDefaultsStore: repository.entryDefaults,
                 spaceID: configuration.spaceID, deviceID: configuration.deviceID)
         } catch {
             failed = true
@@ -62,10 +64,18 @@ struct NativeAppView: View {
     }
 }
 
+private struct NativeLocalServices: Sendable {
+    let ledger: SwiftDataLedgerRepository
+    let drafts: SwiftDataEntryDraftStore
+    let entryDefaults: SwiftDataEntryDefaultsStore
+    let appearance: SwiftDataAppearanceStore
+}
+
 private struct NativeStoreConfiguration: Sendable {
     let url: URL
     let spaceID: SpaceID
     let deviceID: UUID
+    let localOwner: LocalIdentity
 
     static func current() throws -> Self {
         let support = try FileManager.default.url(
@@ -76,14 +86,18 @@ private struct NativeStoreConfiguration: Sendable {
                 guard args.indices.contains(index + 1), let identity = UUID(uuidString: args[index + 1]) else {
                     throw DomainValidationError.invalidValue("test store identity")
                 }
-                return Self(
+                return try Self(
                     url: support.appending(path: "NativeUITests/\(identity.uuidString)/ledger.sqlite"),
-                    spaceID: SpaceID(identity), deviceID: identity)
+                    spaceID: SpaceID(identity), deviceID: identity,
+                    localOwner: LocalIdentity(
+                        id: .init(identifier("native.test-owner.\(identity.uuidString)")),
+                        displayName: "Synthetic local owner"))
             }
         #endif
         return try Self(
-            url: support.appending(path: "Veyrandi/ledger.sqlite"),
-            spaceID: SpaceID(identifier("native.personal-space")), deviceID: identifier("native.device"))
+            url: support.appending(path: "Veyrandi/local-ledger.sqlite"),
+            spaceID: SpaceID(identifier("native.personal-space")), deviceID: identifier("native.device"),
+            localOwner: LocalIdentity(id: .init(identifier("native.local-owner")), displayName: "Personal"))
     }
 
     private static func identifier(_ key: String) throws -> UUID {
@@ -97,22 +111,18 @@ private struct NativeStoreConfiguration: Sendable {
     }
 
     @concurrent
-    func open() async throws -> NativeAppearanceServices {
+    func open() async throws -> NativeLocalServices {
         try FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(), withIntermediateDirectories: true,
             attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
-        return try NativeAppearanceServices(
-            ledger: SwiftDataLedgerRepository(storeURL: url, spaceID: spaceID),
+        return try NativeLocalServices(
+            ledger: SwiftDataLedgerRepository(storeURL: url, spaceID: spaceID, localOwner: localOwner),
             drafts: SwiftDataEntryDraftStore(
                 storeURL: url.deletingLastPathComponent().appending(path: "entry-drafts.sqlite"), spaceID: spaceID),
+            entryDefaults: SwiftDataEntryDefaultsStore(
+                storeURL: url.deletingLastPathComponent().appending(path: "entry-defaults.sqlite")),
             appearance: SwiftDataAppearanceStore(
                 storeURL: url.deletingLastPathComponent().appending(path: "appearance.sqlite"))
         )
     }
-}
-
-private struct NativeAppearanceServices: Sendable {
-    let ledger: SwiftDataLedgerRepository
-    let drafts: SwiftDataEntryDraftStore
-    let appearance: SwiftDataAppearanceStore
 }
