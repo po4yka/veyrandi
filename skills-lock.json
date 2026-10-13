@@ -7,7 +7,7 @@
     "design-artifact": {
       "files_sha256": {
         "LICENSE": "7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d",
-        "SKILL.md": "b026f24b9641a52be26f2d1aa08cfedd9a0a9700a55c3447ec6ae7b0927532a4",
+        "SKILL.md": "b7c57b3ad65afe05dcb082e9610a450ca0f1324888d4a0f6b6e8d3c606d15330",
         "agents/openai.yaml": "376053c38f57e6b6ff24cc5f395c95ad539b400ca296c86034eaf6d71369d056"
       },
       "license": "MIT",
@@ -17,7 +17,7 @@
         "revision": "2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e",
         "type": "github"
       },
-      "tree_sha256": "83284c24d9a005423540c4822ff9db2972df5b6ba11b87f8f5aca9cd2727befc"
+      "tree_sha256": "60e00af29ad60d4df59859b926777f36874d442665e63ba377e1b8a7fa1bc2a7"
     },
     "html": {
       "files_sha256": {

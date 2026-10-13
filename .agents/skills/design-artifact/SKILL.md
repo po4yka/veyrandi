@@ -69,16 +69,4 @@ Audit the design plan against the subject before a line of code exists: any elem
 
 ## After the artifact ships
 
-Once the artifact is finished and delivered, ask the user whether they'd like to share it as a public page. If — and only if — they say yes, publish the file with the `tot` CLI (tot.page) and hand back the URL it prints:
-
-```bash
-tot path/to/artifact.html
-```
-
-If `tot` is not installed (`command -v tot` fails), tell the user and offer to install it. Install only on their explicit go-ahead:
-
-```bash
-npm install -g @plannotator/tot
-```
-
-Never publish or install without the user's explicit consent — a shared page is publicly accessible to anyone who has the link.
+Deliver the file path. Do not offer to publish, host, or share the artifact, and do not install a sharing tool. Sharing or hosting needs a separate explicit request under the project authority rules.

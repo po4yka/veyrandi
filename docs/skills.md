@@ -417,6 +417,8 @@ the result here.
   Claude Code does not select them from a description; `design-artifact` also
   sets `allow_implicit_invocation: false` for Codex. Upstream enforces this only
   in `agents/openai.yaml`, which Claude Code does not read.
+- `design-artifact`: the "After the artifact ships" section no longer offers a
+  public `tot.page` publish or a global `npm install -g @plannotator/tot`.
 
 ## Integrity and updates
 
