@@ -2889,3 +2889,13 @@ Fresh/shared empty roots have Add or account setup; first save opens scoped deta
 Native roots, durable first-save/relaunch and OS accessibility remain deferred. Session-only state is not a persistent ledger.
 
 Existing behavior was already implemented; TDD production red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_no_transactions.py -v`: 2 tests passed. The initial broader Add assertion was corrected to the approved Capital Add account route; it was a test-scope error, not a behavior red.
+
+## Application state: Unsupported/stale statistics — 2026-10-13
+
+Design read: the existing owner routes for state recovery; mode Preserve. Sources: DESIGN.md section 13, the application-wide audit matrix and `complete-application-state-matrix`.
+
+Profiles, source eligibility/rights/freshness, compatible results and retained facts now have positive routes. Cross-route regressions retain an EUR 88.00 historical fact after failed refresh and keep ordinary category reports and record detail usable.
+
+Native retrieval, approved production series, real source rights and offline durable storage remain unrun; statistics never replace local financial data.
+
+Existing statistical behavior was already implemented; production TDD red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_statistics.py -v`: 2 tests passed after correcting the test to select the Saved fact filter and the existing timed-out copy.
