@@ -517,23 +517,23 @@ Empty-root content SHALL use native vertical scrolling when its title, symbol an
 
 ### Requirement: Tint and glass
 
-The app tint SHALL be Harbor, the default palette that DESIGN.md section 9 records (owner decision of 2026-10-08): #1F6F7F in the light appearance and #4FB0BF in the dark appearance. Only controls and selection SHALL use the tint. Glass SHALL appear only on system navigation and controls. The shell SHALL NOT use a gradient. It SHALL NOT add a haptic or custom motion to tabs, Add, or menus. System materials and the tinted Add button SHALL follow Reduce Transparency, Increase Contrast, and Differentiate Without Color.
+The app tint SHALL be the tint of the default palette in the color token source (`docs/design/color-tokens.json`, change rebuild-color-system), with its light, dark, and increased-contrast values. Only controls and selection SHALL use the tint. Glass SHALL appear only on system navigation and controls. The shell SHALL NOT use a gradient. It SHALL NOT add a haptic or custom motion to tabs, Add, or menus. System materials and the tinted Add button SHALL follow Reduce Transparency, Increase Contrast, and Differentiate Without Color.
 
 #### Scenario: Light tint
 
 - **WHEN** the tint is read for the light appearance
-- **THEN** it is #1F6F7F, the Harbor tint of DESIGN.md section 9
+- **THEN** it equals the light tint of the default palette in the color token source
 
 #### Scenario: Dark tint
 
 - **WHEN** the tint is read for the dark appearance
-- **THEN** it is #4FB0BF, the Harbor dark tint of DESIGN.md section 9
+- **THEN** it equals the dark tint of the default palette in the color token source
 
 #### Scenario: Ink on the tint
 
 - **WHEN** the shell draws text or a glyph on a tint fill, such as the avatar monogram
-- **THEN** it uses white in the light appearance and the Harbor dark ink #062A30 in the dark appearance
-- **AND** the contrast of the ink on the tint is at least 4.5 to 1 in both appearances
+- **THEN** it uses the on-tint color of the default palette in the color token source for the current appearance
+- **AND** the contrast of the ink on the tint is at least 4.5 to 1 in both appearances, and at least 7 to 1 with Increase Contrast
 
 #### Scenario: Native feedback only
 

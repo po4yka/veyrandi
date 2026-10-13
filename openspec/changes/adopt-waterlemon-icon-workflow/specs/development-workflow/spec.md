@@ -8,8 +8,9 @@ illustrations and Nimble for app icons SHALL be fallbacks after
 identity discovery. Subject and palette choices SHALL survive style selection.
 In-app illustrations SHALL remain flat; app-icon concepts MAY use purposeful
 material, lighting, texture, and depth. Production source layers SHALL distinguish
-inherent artwork treatment from effects supplied by the native renderer. Harbor
-and sparse sticker presentation SHALL remain application design defaults.
+inherent artwork treatment from effects supplied by the native renderer. The
+default palette of the color token source and sparse sticker presentation SHALL
+remain application design defaults.
 
 #### Scenario: Select a material style
 - **WHEN** a contributor selects a style based on gloss, texture, or glass
