@@ -270,6 +270,8 @@ Material Design:
 
 Compared with `DESIGN.md` sections 1, 9, and 11 (read only; not changed).
 
+**Update, 2026-10-13.** The change `rebuild-color-system` resolves the challenges below, and the comparison that follows stays as the record of the earlier state (Harbor, Lagoon, Verdant, Twilight, and Copper no longer exist). The contrast decision of 2026-10-06 is replaced by failing floors (4.5:1 for text, 3:1 for graphics and large text, 7:1 for text with Increase Contrast, and an Increase Contrast value never lower than the normal value). Every custom color has light, dark, Increase Contrast light, and Increase Contrast dark values, stored in `docs/design/color-tokens.json` and checked by `tools/color_tokens.py --gate` and `token-matrix.py --gate`. The five palettes become four muted palettes (Slate by default, Sage, Stone, and Graphite) with their own light, dark, and Increase Contrast steps. The category set is checked against the status colors, the tints, and color-vision deficiency, and the Fees-to-olive reasoning is replaced by the accepted-neighbors decision of 2026-10-13. The in-app Light/Dark override stays an open owner decision.
+
 Agrees:
 
 - Neutral first, tint on controls only. Apple says sparingly and judiciously, minimize accent on controls, and restraint ([HIG Branding](https://developer.apple.com/design/human-interface-guidelines/branding); [WWDC26 session 251](https://developer.apple.com/videos/play/wwdc2026/251/)). The "one prominent action" tint matches the Liquid Glass rule to color one primary control background.

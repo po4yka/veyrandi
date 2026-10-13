@@ -45,7 +45,19 @@ Read [ios-privacy](../ios-privacy/SKILL.md) when values are hidden, locked, or s
 
 Use `docs/testing.md` to select local lanes. Report the checks performed and any
 material gap briefly. Exhaustive device, palette, text-size, and setting
-combinations are not required. Contrast has no mandatory numeric floor. Judge
-primary text and required actions at their rendered size; softer secondary and
-decorative colors are allowed when meaning stays clear. Separate Increase
-Contrast color overrides are optional. A token report is an advisory aid.
+combinations are not required.
+
+## Color contrast
+
+Contrast has numeric floors (WCAG 2.2; `docs/design/color-tokens.json` `floors`, DESIGN.md §9). A failing gate decides; judgment at the rendered size does not replace it.
+
+| Pair | Floor | Increase Contrast floor |
+| --- | --- | --- |
+| Text (label, secondary label, caption, tint as text, status text, on-tint on tint, white on cover deep) on each surface of its mode | 4.5:1 | 7:1 |
+| Graphics (chart ink and neutral, category colors, on-identity on a category color, a status glyph on a fill) and large or bold text | 3:1 | 3:1 |
+
+- An Increase Contrast value is never lower in contrast than its normal value.
+- Every custom color token has a light, a dark, an Increase Contrast light, and an Increase Contrast dark value. A custom color with no IC value is a defect; the IC values are required, not optional.
+- The tertiary label is allowed only for disabled controls and decorative text, which WCAG exempts. A placeholder, a hint, or any text that carries meaning uses the secondary label.
+- Status text never sits on a fill; on a chip only the status glyph is status-colored. A status and a control always keep a non-color cue (symbol, word, underline, chevron, or heavier stroke).
+- The token report is a gate, not advice. For a mockup, run `python3 .agents/skills/ios-html-mockup/scripts/token-matrix.py <page.html> --gate`; for the stored values, run `python3 tools/color_tokens.py --gate`. Fix the finding or take the exception to the owner; do not loosen a floor.

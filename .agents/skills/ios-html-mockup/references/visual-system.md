@@ -109,73 +109,103 @@ toward the card color.
 
 ## Color tokens
 
-System (light / dark): label #000 / #FFF; secondaryLabel rgba(60,60,67,.60) /
-rgba(235,235,245,.60); separator rgba(60,60,67,.12) / rgba(84,84,88,.50); grouped background
-#F2F2F7 / #000; card #FFF / #1C1C1E; elevated card in dark sheets #2C2C2E on #1C1C1E; fills
-rgba(120,120,128,.20/.16) and rgba(118,118,128,.12) / dark .36/.32/.24.
+The values below are copies of `docs/design/color-tokens.json`, the token source (owner decision of 2026-10-13). The JSON wins over this file. Edit the JSON, then run `python3 tools/color_tokens.py --write --target <file>` for each page; never edit a generated region by hand. Every value has four columns: light, dark, Increase Contrast light (IC light), and Increase Contrast dark (IC dark). A mockup puts the IC values in `@media (prefers-contrast: more)`.
 
-Veyrandi caption text for financial meaning: rgba(60,60,67,.80) / rgba(235,235,245,.60), because
-secondaryLabel is only 3.44:1 on white.
+System (light / dark): label #000 / #FFF; grouped background #F2F2F7 / #000; card #FFF / #1C1C1E; elevated card in dark sheets #2C2C2E on #1C1C1E; Ink lead sheet #131315 in both appearances. The surfaces never change with the palette.
 
-| Palette | Colors (deep, middle, pale) | Light tint | Dark tint (ink on it) |
+| Token | Base | Light | Dark | IC light | IC dark |
+| --- | --- | --- | --- | --- | --- |
+| `--label2` | rgba(60,60,67,a) / rgba(235,235,245,a) | a .77 | a .65 | a .95 | a .91 |
+| `--cap` (caption text for financial meaning) | same | a .89 | a .77 | a 1.00 | a 1.00 |
+| `--label3` (disabled or decorative only) | same | a .30 | a .30 | | |
+| `--sep` | | rgba(60,60,67,.29) | rgba(84,84,88,.65) | | |
+| `--fill` | | rgba(120,120,128,.16) | rgba(120,120,128,.32) | | |
+| `--fill2` | | rgba(118,118,128,.12) | rgba(118,118,128,.22) | | |
+
+Apple's own secondary label alpha (.60) is below 4.5:1. Veyrandi raises the alpha to the smallest value that passes on every surface of the mode (D2). `--label3` is exempt from the text floor and is allowed only for disabled controls and decorative text; a placeholder uses `--label2`. Text on the Ink lead uses the dark column (`--lead-ink2`, `--lead-cap`).
+
+### Palettes
+
+Four palettes from one recipe; Slate is the default. The `pal` review key takes `slate`, `sage`, `stone`, or `graphite`. An unknown value, including a removed id, selects `slate` and writes `pal=slate` to the address; there is no alias.
+
+| Palette | Role | Light | Dark | IC light | IC dark |
+| --- | --- | --- | --- | --- | --- |
+| Slate (default) | `--tint` | #3D5E7A | #92B6D5 | #254560 | #C2E2FF |
+| | `--on-tint` | #FFFFFF | #0A1723 | #FFFFFF | #030E19 |
+| | `--ink` | #1B2025 | #E8F0F6 | #0D1217 | #F3F9FF |
+| | `--neutral` | #7A8187 | #80878D | #636A70 | #989FA6 |
+| Sage | `--tint` | #3C635E | #92BBB5 | #244A45 | #BEE8E2 |
+| | `--on-tint` | #FFFFFF | #041A18 | #FFFFFF | #00110F |
+| | `--ink` | #192120 | #E7F1EF | #0C1312 | #F1FBF9 |
+| | `--neutral` | #798281 | #7F8887 | #626B6A | #97A19F |
+| Stone | `--tint` | #675849 | #BFAE9E | #4E3F32 | #EDDACA |
+| | `--on-tint` | #FFFFFF | #1F1307 | #FFFFFF | #160A02 |
+| | `--ink` | #221F1C | #F2EDE9 | #14110E | #FCF7F3 |
+| | `--neutral` | #837F7C | #898581 | #6C6864 | #A29D9A |
+| Graphite | `--tint` | #5B5B5B | #B1B1B1 | #424242 | #DEDEDE |
+| | `--on-tint` | #FFFFFF | #161616 | #FFFFFF | #0D0D0D |
+| | `--ink` | #1F1F1F | #EEEEEE | #121212 | #F8F8F8 |
+| | `--neutral` | #808080 | #868686 | #696969 | #9E9E9E |
+
+| Palette | `--cv-deep` | `--cv-mid` | `--cv-pale` |
 | --- | --- | --- | --- |
-| Harbor (default) | #1F6F7F; neutral faces | #1F6F7F | #4FB0BF (validate foreground in context) |
-| Lagoon | #4358D8, #087F8C, #78DEC7 | #4358D8 | #637FFE (#FFF) |
-| Verdant | #356B53, #76B798, #C1E3B8 | #356B53 | #639A80 (#FFF) |
-| Twilight | #6554C0, #526CCB, #BDA9E8 | #6554C0 | #8779E9 (#FFF) |
-| Copper | #A45C43, #BD7E60, #E5BA96 | #97553E | #C1765C (#FFF) |
+| Slate | #173044 | #537693 | #C8DAEA |
+| Sage | #163430 | #537A75 | #C8DDD9 |
+| Stone | #362B21 | #7E6E60 | #DFD6CD |
+| Graphite | #2E2E2E | #717171 | #D7D7D7 |
 
-The tint keeps the hue of the deep color in both appearances (owner decision of 2026-10-06,
-DESIGN.md §9). The four original palette dark tints use the deep hue at OKLCH lightness 0.64; white text on them is
-about 3.25 to 3.5:1, near the dark system blue. Increase Contrast dark tints use lightness 0.72 with a
-dark ink: Lagoon #839EFF (#0E153F), Verdant #7BB398 (#002213), Twilight #9E94FF (#19113D),
-Copper #DB8E74 (#360800). The middle and pale colors serve covers and artwork only.
+- **One tint per mode.** The tint passes 4.5:1 (IC 7:1) as text on every surface and fill of its mode, so it serves as text and as a fill. Do not darken it with `color-mix` and do not add a second text tint.
+- **On-tint.** A fill in the dark tint needs dark ink, because white on it is about 2.1:1. Every prominent control sets `--on-tint` explicitly.
+- **Covers.** A cover uses the same values in both appearances. Cover text is white and sits only on `--cv-deep` (7:1 or more). `--cv-mid` and `--cv-pale` are artwork only.
+- **Track.** `--track` is `--ink` at 8 % alpha in light and 14 % in dark (the same in IC).
+- **Ink lead.** The Ink lead is a dark sheet in the light appearance. Inside it the generated `ink-lead` rules set `--tint`, `--on-tint`, the status tokens, the category tokens, and `--on-identity` to their dark-appearance values (IC dark under IC). The lead uses `--tint` directly.
+- **One name per role.** There is no second text tint, no separate lead tint, no cover ink token, and no `--deep` alias (use `--cv-deep`). Never darken the tint with `color-mix`. The middle and pale cover colors never carry text.
 
-Harbor is accepted as the default (2026-10-08). The other exact dark tint steps
-remain review values. Review primary text and actions at their rendered size;
-numeric contrast ratios and separate Increase Contrast color overrides are optional.
+Status (text-safe on every surface of the mode, including the Ink lead and #2C2C2E; 7:1 in IC):
 
-Status (light / dark, text-safe on cards): positive #00812F / #30D158; warning #B94E00 /
-#FF9230; negative #D41329 / #FF5B5D; neutral #6C6C70 / #98989D. Increase Contrast: light
-#046E28, #A14300, #BB0320, #555558; dark #4AD968, #FFA056, #FF7777, #AEAEB2. Information is
-neutral (DESIGN.md §9). On a status chip, the symbol carries the status color and the text
-stays in label color. Positive marks income only; a reached goal is neutral.
-
-Category identity (light / dark / light Increase Contrast / dark Increase Contrast). The
-colors stay readable and distinct from status and selection colors where meaning needs it
-(DESIGN.md §9). OKLCH distances help review; no numeric hue distance is an acceptance gate:
-
-| Category | Light | Dark | Light IC | Dark IC |
+| Token | Light | Dark | IC light | IC dark |
 | --- | --- | --- | --- | --- |
-| Housing | #7D5B43 | #B78A66 | #674C39 | #C89E7C |
-| Groceries | #008575 | #00DAC3 | #037063 | #54DFCB |
-| Eating out | #A16A00 | #FFD600 | #8A5B04 | #FEDF43 |
-| Transport | #007EAE | #53D1FF | #066C95 | #78D7FF |
-| Travel | #743DD4 | #B082F7 | #6528C1 | #CAA1FE |
-| Subscriptions | #B02FC2 | #E33EFA | #9B0EAD | #EA8DFF |
-| Health | #C4267A | #FF5FAE | #AD0168 | #FF8AC4 |
-| Fees | #6A7B27 | #BCD155 | #57651A | #CFE56A |
-| Uncategorized | #6C6C70 | #8E8E93 | #555558 | #AEAEB2 |
+| `--pos` | #057836 | #64CF80 | #035D28 | #7CE695 |
+| `--warn` | #8E5300 | #F59E3B | #6F4000 | #FFBB77 |
+| `--neg` | #B71824 | #FE9088 | #940015 | #FEB5AE |
 
-Fees is olive since 2026-10-12 (DESIGN.md §9): the earlier teal `#02828F` / `#02D2E1` was 5 to 7 degrees
-from the Harbor tint. In the token report, olive is at least 25 degrees from every category
-and status hue; that value is advisory.
+Information is neutral (DESIGN.md §9). Status text never sits on `--fill` or `--fill2`. On a status chip, only the glyph carries the status color (3:1 or more) and the text stays in label color. Positive marks income only; a reached goal is neutral. Each status keeps its symbol and word, because positive and negative are close under deuteranopia. A warning never shows without its symbol, because the Stone tint is near the warning hue.
 
-The icon tile mixes the identity color with the actual surface: 14 % in light, 22 % in dark.
-Text never uses the category color on its own tile. A category always shows its name and
-Lucide icon. A planned occurrence draws the icon in a solid 1.5-pt ring of the category color
-with no tile fill.
+Category identity (light / dark / IC light / IC dark). `--on-identity` is the glyph ink on a category disc: #FFFFFF in light, #1C1C1E in dark, #FFFFFF in IC light, #000000 in IC dark. Use it instead of a literal `#FFF` or `#1C1C1E` on identity glyphs.
 
-Chart tokens: chart ink #1D1D1F / #F2F2F7 (#000 / #FFF with Increase Contrast); track = fill 3;
-income = positive; current-period line = palette tint at 2.5 pt; earlier periods =
-secondary label at 2 pt (readable on the card; DESIGN.md sets no mandatory contrast ratio). Hero currency: the caption color for financial text, Medium, about
-0.6 of the digit size, on the digit baseline.
+| Category | Token | Light | Dark | IC light | IC dark |
+| --- | --- | --- | --- | --- | --- |
+| Housing | `--c-housing` | #86323E | #D57981 | #73202E | #F19299 |
+| Eating out | `--c-eating` | #8E7002 | #F0C543 | #735A00 | #FED252 |
+| Fees | `--c-fees` | #5E7F57 | #B3D6AB | #486741 | #C0E3B8 |
+| Groceries | `--c-groceries` | #07858A | #72DEE4 | #076B6F | #80ECF1 |
+| Transport | `--c-transport` | #076E8B | #68BEDF | #015871 | #7CD1F3 |
+| Travel | `--c-travel` | #0E519A | #5B9AEA | #004182 | #7AB4FE |
+| Subscriptions | `--c-subs` | #60437E | #A788CA | #4F326C | #C0A1E4 |
+| Health | `--c-health` | #733B68 | #BF80B1 | #612B57 | #D999CA |
+| Uncategorized | `--c-uncat` | #6C6C70 | #A1A1A6 | #48484A | #BCBCC0 |
 
-Check the token set with `python3 .agents/skills/ios-html-mockup/scripts/token-matrix.py
-<mockup.html>`. It reports advisory contrast warnings (4.5:1 text, 3:1 graphics) for light, dark,
-and the Ink lead, and OKLCH hue distances between identity, status, and palette colors. It exits 0
-for supported input and 2 for bad input. The mockups do not declare Increase Contrast tokens yet,
-so the script does not check them.
+Each category color has 3:1 or more against every surface of its mode, its own tile, and the track of every palette; an IC value is never lower than its normal value. The gate also checks the separation from the status colors and the chromatic tints, the hue spacing, and the color-blindness distance (minimum 0.035; the set reaches 0.038).
+
+Accepted neighbors (owner decision of 2026-10-13): Housing is about 10 degrees from negative, Fees about 10 degrees from positive, and Transport and Travel are 20 and 10 degrees from the Slate tint. These pairs stay readable because a status color always comes with its symbol and word, a control always has a non-color cue, and a category always shows its icon and name. Category text never uses the category color.
+
+The icon tile mixes the identity color with the actual surface: 14 % in light, 22 % in dark. Text never uses the category color on its own tile. A category always shows its name and Lucide icon. A planned occurrence draws the icon in a solid 1.5-pt ring of the category color with no tile fill.
+
+Chart tokens: `--ink` and `--neutral` are palette-tinted (chroma 0.012 or less); track = `--track`; income = positive; the current-period line is the palette tint at 2.5 pt with an end dot, and earlier periods are `--neutral` at 2 pt (D9). Hero currency: the caption color for financial text, Medium, about 0.6 of the digit size, on the digit baseline.
+
+### Floors and the gate
+
+The floors are stored once, in the `floors` table of the token source. `tools/color_tokens.py` and `token-matrix.py` both read them.
+
+| Pair | Floor | IC floor |
+| --- | --- | --- |
+| Text: `--label`, `--label2`, `--cap`, `--lead-ink*`, and `--tint` on each surface of the mode and on `--fill` and `--fill2` over it; status on each surface; `--on-tint` on `--tint`; white on `--cv-deep` | 4.5:1 | 7:1 |
+| System-drawn bold label (white) on the light tint | 3:1 (large text) | 3:1 |
+| Graphics: `--ink`, `--neutral`, `--c-*` on each surface; `--c-*` on its tile and on `--track`; `--on-identity` on each `--c-*`; a status glyph on `--fill` and `--fill2` | 3:1 | 3:1, and not lower than the normal value |
+
+Exempt: `--label3`, and the track against its surface (advisory only). Surfaces checked: light #FFFFFF and #F2F2F7; dark #000000, #1C1C1E, and #2C2C2E; Ink lead #131315.
+
+Check a page with `python3 .agents/skills/ios-html-mockup/scripts/token-matrix.py <page.html> --gate`. It reads the `.app`, `.spec`, and `.stage` tokens, the `.dark`, Ink lead, `[data-pal]`, and `.ic` contexts, and the rules inside `@media (prefers-contrast: more)`, and it also reads the floors from the token source. With `--gate`, a finding on a floor, a separation, or the color-blindness distance exits 1; unused tokens and equal literals stay warnings. Without `--gate` it exits 0 for supported input; exit 2 means bad input. Run `python3 tools/color_tokens.py --check` to find drift between the source and every registered page.
 
 ## Typography
 
@@ -201,7 +231,7 @@ figures for amounts and keep currency and period visible.
 DESIGN.md §4 owns the rules; these are the HTML values (`sumSent`, `sv`, `sumChip`).
 
 - One per screen. Data spans and amounts in label color; connective words in secondary label
-  (rgba(60,60,67,.60) / rgba(235,235,245,.60)). Income amounts stay in label color here.
+  (`--label2`). Income amounts stay in label color here.
 - Chip: capsule, padding .2em .55em, fill = identity color mixed with the card (14 % / 22 %),
   or fill 3 for a neutral entity; Lucide glyph in the identity color (label color if neutral);
   text in label color. No-break inside the chip and up to the punctuation after it.
@@ -213,7 +243,11 @@ DESIGN.md §4 owns the rules; these are the HTML values (`sumSent`, `sv`, `sumCh
 ## Neutral first and shape
 
 Content color marks a category, income, an error, or a warning. The palette tint marks
-controls, the current period of a trend line, and context covers and artwork. Lead circles,
+the prominent action (its glass background, not its symbol), links, selection, toggles, focus,
+in-content icon buttons, the space monogram disc, the current period of a trend line, and context
+covers. Toolbars and tab bars stay monochrome on system glass. A muted tint is a weak color cue,
+so interactive text keeps a chevron, an underline for an inline link, or a button shape, and the
+current period keeps a heavier stroke and an end dot (D9). Lead circles,
 chart columns, bars, rings, and flow nodes of neutral measures use label colors, fills, and
 the chart ink. Each column has its own neutral track to the top of the plot; a selection is a
 quiet band, and columns do not fade. Nested custom corners are concentric: inner radius =

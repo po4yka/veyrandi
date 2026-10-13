@@ -55,13 +55,18 @@ Swift Charts cannot draw.
   and readout copy follow [ios-localization](../ios-localization/SKILL.md). Percents follow the
   precision decision in DESIGN.md section 4; the projection computes shares that
   add up to 100% with the largest remainder.
-- **Colors are roles.** Ink, track, positive, negative, warning, and category
-  colors are asset colors with values from the design index tokens. Add each color
+- **Colors are roles.** Ink, neutral, track, positive, negative, warning, and category
+  colors are asset colors. Their values come from the token source,
+  `docs/design/color-tokens.json` (light, dark, and both Increase Contrast columns);
+  never copy a hex value from a mockup. Ink and neutral are palette-tinted, and the
+  track is ink at low alpha (8 % light, 14 % dark). Add each color
   set with a `SOURCES` row in `tools/tests/test_color_asset_parity.py`. Do not use
   `.primary`, `.secondary`, or a system fill as a stand-in for a token. The palette
   tint (`.tint`) marks only what DESIGN.md sections 1, 5, and 9 allow in charts: the
   current period of a trend line, the current period of a period comparison, the
-  price-change mark of the charge stream, and the controls.
+  price-change mark of the charge stream, and the controls. Tint alone is a weak cue
+  in a muted palette: the current period of a trend line also gets a heavier stroke
+  (2.5 pt against 2 pt for earlier periods) and an end dot (DESIGN.md section 9, D9).
 - **Hidden amounts.** Read the `amountsHidden` environment value. Tracks stay;
   marks, rules, guides, annotations, readout values, and spoken values hide, as
   DESIGN.md sections 4 and 5 state for each form. Section 12 also hides direction

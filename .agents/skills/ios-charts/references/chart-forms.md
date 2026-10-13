@@ -11,6 +11,8 @@ the change.
 
 ```swift
 /// Asset colors from Colors.xcassets; each has a SOURCES row in the parity test.
+/// Values come from docs/design/color-tokens.json: ink and neutral are palette-tinted,
+/// and the track is ink at 8 % (light) or 14 % (dark) alpha.
 struct ChartPalette: Sendable {
     let ink: Color
     let track: Color
@@ -159,8 +161,18 @@ Chart(points) { point in
     LineMark(x: .value("Date", point.id), y: .value("Net worth", point.value),
              series: .value("Segment", point.segment))
         .foregroundStyle(point.segment == "current" ? AnyShapeStyle(.tint) : AnyShapeStyle(palette.neutral))
+        .lineStyle(StrokeStyle(lineWidth: point.segment == "current" ? 2.5 : 2))
+    if point.id == lastPoint.id {
+        PointMark(x: .value("Date", point.id), y: .value("Net worth", point.value))
+            .foregroundStyle(.tint)
+            .symbolSize(40)
+    }
 }
 ```
+
+The current period keeps a heavier stroke and an end dot, because a muted tint is a
+weak color cue and Graphite has no hue (DESIGN.md section 9, D9). The dot sits on the
+last point of the current series.
 
 An incomplete net worth snapshot breaks the line: start a new series after the
 gap. Below three snapshots, show the two-point comparison instead (DESIGN.md

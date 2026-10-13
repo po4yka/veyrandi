@@ -30,13 +30,19 @@ Report a conflict when a lower source would change a higher decision.
 - **Chrome.** Use the iOS 27 Liquid Glass components: floating tab bar, glass toolbar buttons
   and groups, large title with a scroll edge effect, edge-to-edge iPad sidebar or top tab bar,
   inset glass sheets, glass menus. Content stays on solid surfaces (DESIGN.md §2).
-- **Color.** Use iOS system colors for both appearances and the Veyrandi palettes. Harbor is the
-  default; offer Lagoon, Verdant, Twilight, and Copper. Veyrandi is neutral first (DESIGN.md §9). Content
+- **Color.** Use iOS system colors for both appearances and the Veyrandi palettes. Slate is the
+  default; offer Sage, Stone, and Graphite. The `pal` review key takes `slate`, `sage`, `stone`,
+  or `graphite`; an unknown value selects `slate` and writes `pal=slate`. The token source is
+  `docs/design/color-tokens.json`. Never type a token value by hand: put the
+  `color-tokens:begin` and `color-tokens:end` markers in the page and run
+  `python3 tools/color_tokens.py --write --target <page>`; run `--check` to find drift (see
+  `docs/design/AGENTS.md`). Veyrandi is neutral first (DESIGN.md §9). Content
   color marks a category, income, an error, or a warning. The palette tint marks controls
   (the prominent action, links, selection, toggles, focus), the current period of a trend
   line, and solid context covers and artwork. Every other element uses label, fill, and
   separator colors or the chart ink; an information status is neutral. Each colored element
-  has a text or symbol equivalent. Draw no gradient: no gradient zone, block, cover, or fill
+  has a text or symbol equivalent; an inline link keeps an underline or a chevron, and the current
+  period of a trend line keeps a heavier stroke and an end dot. Draw no gradient: no gradient zone, block, cover, or fill
   (DESIGN.md §1). Hard-edged stripes for planned values are allowed. A grayscale screen is
   still a defect: categories, income, error and warning statuses, controls, and covers keep
   their colors.
@@ -90,12 +96,13 @@ Report a conflict when a lower source would change a higher decision.
      placeholder glyphs, any gradient, glass in content, clipping, and dark-mode contrast.
      Also look for tint on content that is not a control, a current-period line, or a cover;
      corners that are not concentric; and a menu action with no visible path.
-   - For color work, optionally run
-     `python3 .agents/skills/ios-html-mockup/scripts/token-matrix.py <mockup.html>`.
-     It reads the `.app`, `.app.dark`, Ink lead, and `[data-pal]` tokens and reports advisory
-     warnings for low contrast on the page and the lead sheet and for close category, status,
-     and tint hues. It returns success for supported input. Keep primary text and actions
-     readable; softer secondary and decorative colors are allowed. Input errors still fail.
+   - For color work, run
+     `python3 .agents/skills/ios-html-mockup/scripts/token-matrix.py <mockup.html> --gate`.
+     It reads the `.app`, `.spec`, `.stage`, `.dark`, Ink lead, `[data-pal]`, and `.ic` tokens and
+     the `prefers-contrast: more` rules. The gate is a failing gate: a finding on a contrast
+     floor, a category separation, or the color-blindness distance exits 1, and the work is not
+     done until it prints `Gate: 0 failure(s)`. Unused tokens and equal literals stay warnings.
+     Input errors exit 2. Also run `python3 tools/color_tokens.py --check`.
    - Check for unintended horizontal overflow at the smallest layout in scope.
    - Run sections A to C of the [taste review](references/taste-review.md) on the changed
      screens. Record the findings, or "No findings", with the handoff evidence.

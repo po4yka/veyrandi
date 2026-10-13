@@ -6,8 +6,11 @@ review state with the DESIGN.md rules, the open decisions, and the evidence;
 [docs/design/README.md](../README.md) is its map. The files are offline HTML
 prototypes with synthetic data. They do not establish native iOS acceptance.
 [DESIGN.md](../../../DESIGN.md) and the product contracts remain the authority;
-a selected review variant does not accept a proposal. Harbor and restrained
-sticker accents were accepted on 2026-10-08; Paper stays the default surface.
+a selected review variant does not accept a proposal. Restrained sticker accents
+were accepted on 2026-10-08; Paper stays the default surface. Since 2026-10-13 the
+four muted palettes (Slate by default, then Sage, Stone, and Graphite) come from
+the token source [color-tokens.json](../color-tokens.json), and each mockup holds
+generated copies of its values (see [AGENTS.md](../AGENTS.md)).
 
 | Artifact | Current responsibility | Handoff |
 | --- | --- | --- |
@@ -16,7 +19,7 @@ sticker accents were accepted on 2026-10-08; Paper stays the default surface.
 | [Difference card](difference-card.html) | The Overview lead as a catalog: the Difference hero, caption, and summary sentence with one chip in every state, locale, text size, width, and sticker or card style. | Native handoff in its notes panel; the native card is the OpenSpec change `add-summary-card`. |
 | [Card use cases](card-use-cases.html) | The card system on its other surfaces: Planning, Capital, trips, insights, widgets, a Live Activity, and a notification; stickers outside a sentence; the other hero kinds. It has no story page: the month review story page is in [Root screens](root-screens.html) (Analytics). | Native handoff in its notes panel. |
 | [Widgets](widgets.html) | Home Screen, Lock Screen, StandBy, and control surface composition; privacy, context, freshness, and visible row counts. Since 2026-10-07 also the system surfaces: a trip Live Activity, notifications, and the Siri snippet. Since 2026-10-12 in English and Russian (`lang`). | [Widget handoff](widgets.handoff.md) |
-Every current mockup reads the shared review keys (`mode`, `pal`, and where they
+Every current mockup reads the shared review keys (`mode`, `pal` with `slate`, `sage`, `stone`, or `graphite`, and where they
 apply `size`, `lang`, `weekStart`, and `glass`) from its address, follows a changed
 address, and links back to the index from its header. The keys and the
 checklist for a new artifact are in [docs/design/README.md](../README.md).

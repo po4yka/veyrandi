@@ -23,12 +23,14 @@ state to all embeds:
 | Key | Values | Read by |
 | --- | --- | --- |
 | `mode` | `light`, `dark` | all current mockups |
-| `pal` | `lagoon`, `harbor`, `verdant`, `twilight`, `copper` | all current mockups |
+| `pal` | `slate` (default), `sage`, `stone`, `graphite` | all current mockups |
 | `size` | `L`, `xxL` | root screens, calendar, widgets |
 | `lang` | `en`, `ru` | root screens, calendar, card catalogs, widgets |
 | `weekStart` | `monday`, `sunday` | root screens, calendar |
 | `motion` | `full`, `reduced` | root screens |
 | `glass` | `regular`, `clear`, `tinted`, `reduced`, `contrast` | root screens, calendar, card catalogs |
+
+An unknown `pal` value, including a removed palette id, selects `slate` and writes `pal=slate` to the address.
 
 `glass` selects the iOS 27 Liquid Glass setting (`clear` and `tinted` are estimates) or one
 accessibility setting: `reduced` is Reduce Transparency and `contrast` is Increase Contrast for
