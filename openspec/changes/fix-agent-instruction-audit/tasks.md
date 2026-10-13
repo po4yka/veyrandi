@@ -24,7 +24,7 @@
 - [x] 3.6 Fix `${SKILL_DIR}` and trace output paths in `swiftui-expert-skill`.
 - [x] 3.7 Fix lanes in `ios-speech` and `ios-visionkit`, and the missing locale parser prerequisite.
 - [x] 3.8 Make the `ios-app-icons` image step client-neutral.
-- [ ] 3.9 Fix `fitness-functions` references and commit advice.
+- [x] 3.9 Fix `fitness-functions` references and commit advice.
 - [ ] 3.10 Remove the invented hue numbers from `ios-html-mockup`.
 - [ ] 3.11 Fix the `ios-accessibility` skip, chart label, and currency samples.
 - [ ] 3.12 State the DESIGN.md section 10 spring rule in the motion skills.

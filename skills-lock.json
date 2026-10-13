@@ -617,7 +617,7 @@
     "fitness-functions": {
       "files_sha256": {
         "LICENSE": "7c90586a6b5c334e403c5fd11397926d85b1f063d68f6d1199b005cd61b148b3",
-        "SKILL.md": "3ccf1cbfd914d4ac766ac18d835e33ba235dc21c5d085854e90154a7f99f520b",
+        "SKILL.md": "3f43806de01420be93d4340e4758162073bacd221f0061d83cbeaaca35e73065",
         "templates/ContractPinTests.swift": "de22a8ada63d5eb8fcd0b9587d761198a6fdcb79919b9f89ef403057a0ed26fb",
         "templates/ImportBoundaryTests.swift": "37c52872c53e055719858acd801da5d891d7eebb89bbda2b5d9d03fcd9de40e4",
         "templates/NetworkSentinelTests.swift": "f54be4ae7a615d3c43f2f50f48070a8b8bafe3250c295b90873e3aedee5228bd"
@@ -629,7 +629,7 @@
         "revision": "9ffb83138209057875698dd11c1720c657c47a92",
         "type": "github"
       },
-      "tree_sha256": "ada08cebe370ab3c487af6e5f7dc20043863bd4e96abd6461a177797d9f4609c"
+      "tree_sha256": "45b30c9ca39b5e9f68685be96b0d49a255031b18d6a2fb8c954cf2332410f4fe"
     },
     "swiftdata-pro": {
       "files_sha256": {

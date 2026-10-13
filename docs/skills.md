@@ -428,6 +428,10 @@ the result here.
   Script commands use the repository path `.agents/skills/swiftui-expert-skill/scripts/`
   instead of the undefined `${SKILL_DIR}`, and traces and stop files go to
   `.local-output/` instead of `~/Desktop` and `/tmp`.
+- `fitness-functions`: rule sources are `AGENTS.md`, the module contracts, and the
+  OpenSpec specs instead of `CLAUDE.md`, `APP.md`, and `/apple:review`; the
+  red/green pair goes to `evidence.md`; Phase 5 no longer commits; references to
+  uninstalled skills point to the project workflow, lint, and coverage files.
 
 ## Integrity and updates
 

@@ -12,9 +12,9 @@ A fitness function is an ordinary test that enforces an architectural rule inste
 ## When This Skill Activates
 
 Use this skill when:
-- A project hard rule exists only in prose — CLAUDE.md constraints, file-header comments, review checklists ("deck games must run fully offline", "only the sync layer may import CloudKit")
+- A project hard rule exists only in prose — `AGENTS.md` rules, `docs/architecture/module-contracts.md`, OpenSpec specs, file-header comments, review checklists ("deck games must run fully offline", "only the sync layer may import CloudKit")
 - A code review keeps re-checking the same structural rule by hand
-- An `/apple:review` structural finding is being graduated into permanent enforcement
+- A structural review finding is being graduated into permanent enforcement
 - A count, boundary, or content format was broken silently once already
 
 ## Why a Test, Not a Lint Rule
@@ -84,7 +84,7 @@ Template: `templates/ContractPinTests.swift`
 
 ### Phase 1: Identify the Invariant
 
-Read CLAUDE.md / APP.md / file-header comments for hard rules currently enforced by nothing. Good candidates state a *set or bound*: "only", "never", "exactly", "at most", "every".
+Read `AGENTS.md`, `docs/architecture/module-contracts.md`, the OpenSpec specs, and file-header comments for hard rules currently enforced by nothing. Good candidates state a *set or bound*: "only", "never", "exactly", "at most", "every".
 
 ### Phase 2: Pick the Pattern
 
@@ -100,24 +100,24 @@ Copy the matching template into the existing unit-test target and adapt. One sui
 
 ### Phase 4: Prove It Red (Deliberate-Break Drill)
 
-A fitness function that has never failed is unverified. Before committing:
+A fitness function that has never failed is unverified. Before you mark the task done:
 
 1. Introduce the violation for real (add the forbidden import to one file; change a pinned count).
 2. Run the suite — it MUST fail, with a message that names the offender.
 3. Revert. Run again — green.
 
-Record the red/green pair in the commit message or PR. Repeat the drill whenever the suite's scanning logic (not its data) changes.
+Record the red/green pair in the OpenSpec change's `evidence.md`. Repeat the drill whenever the suite's scanning logic (not its data) changes.
 
-### Phase 5: Commit
+### Phase 5: Ship in the Test Target
 
-The suite ships in the normal test target. No special CI wiring — every existing `test` gate now enforces the rule.
+The suite ships in the normal test target. No special CI wiring — every existing `test` gate now enforces the rule. Commit only when the user requests it.
 
 ## Output Format
 
 ```markdown
 ## Fitness Function: [invariant]
 
-- **Rule source**: CLAUDE.md hard rule N / [file header]
+- **Rule source**: AGENTS.md rule / module contract / OpenSpec requirement / [file header]
 - **Pattern**: import-boundary | runtime sentinel | contract pin
 - **Suite**: Tests/[Name]Tests.swift
 - **Deliberate-break drill**: [what was broken] → failed with "[message]" → reverted → green
@@ -131,12 +131,11 @@ The suite ships in the normal test target. No special CI wiring — every existi
 | Hardcoded source paths | Breaks on other checkouts/CI | Derive root from `#filePath` |
 | Pinning counts without history | Updating the pin becomes a mindless chore | Comment trail explaining every number |
 | Import check only | Direct API calls bypass the fence | Add the API-surface companion scan |
-| Never proven red | Scan bug silently passes everything | Deliberate-break drill before commit |
+| Never proven red | Scan bug silently passes everything | Deliberate-break drill before the task is done |
 | Allowlist grows without comment | Fence decays into a headcount | Each entry documents why it's inside the boundary |
 
 ## References
 
-- `testing/tdd-bug-fix/` — prove-red discipline for behavioral bugs
-- `testing/test-contract/` — runtime behavioral invariants across implementations
-- `swift/code-size/` — the complexity/size half of the deterministic gauntlet
-- `testing/coverage-ratchet/` — coverage floor that only rises
+- `docs/development-workflow.md` — the project TDD procedure and evidence rules
+- `docs/code-quality.md` — the lint and size budgets
+- `tools/verify-coverage.py` — the package coverage floor
