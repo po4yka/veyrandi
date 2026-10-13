@@ -78,3 +78,7 @@ The root now routes separate execution grants, provider action confirmation/unkn
 ### Statistical facts (2026-10-13)
 
 The root now owns reviewed statistical profiles, compatible income/wealth bands and weighted ties, matched country/world/cohort reach, CPI/PPP/published-mean context, bounded public-release retrieval/import/recovery, source rights/cadence/freshness and retained fact controls. Search, favorites, hide/revisit, Trash, recalculation, sharing and notification privacy have session routes. The source catalog is synthetic; real series approval, native UI, protected persistence, retrieval and system scheduling remain deferred. See the dated handoff and `test_statistical_fact_workflows.py`.
+
+### Automation (2026-10-13)
+
+The root owns F-220–F-237 through Settings > Connections > Shortcuts and Siri: local installation and explicit bindings, synthetic validation and profile lifecycle, typed ledger/capture/query review, replay/unknown recovery, background/protected execution, rebinding, owner planning/funding/model/context routes, checkpoint/template controls, opaque widget configuration, URL run/edit and pending-return validation, scoped report/fact output and separate recipient delivery/cleanup. See the dated handoff and `test_automation_workflows.py`. All system states and copies are simulated in memory. Native UI, installation, durable command storage, App Intents, background tasks, widget launch, real callbacks and external delivery remain deferred.
