@@ -93,7 +93,7 @@ class PersonalInterfaceTests(unittest.TestCase):
         data=browser(CN_SETUP+"""
 home();addExpense('Market','60.00');connections();click('cn-api');const route=!!q('[data-action="cn-new-grant"]');if(!route)console.log(JSON.stringify({route}));else{
 click('cn-new-grant');type('cn-name','Home tool');type('cn-rights','read');cnSave();const grant=run('cnStore().grants[0].id');click('cn-request');type('cn-grant',grant);type('cn-requestId','read-1');cnSave();const read=screenText();
-click('cn-request');type('cn-grant',grant);type('cn-operation','create');type('cn-name','Tool expense');type('cn-amount','10.00');type('cn-cat','groceries');const denied=q('#rec-why').textContent;click('cn-cancel');click('cn-revoke:'+grant);cnSave();click('cn-request');type('cn-grant',grant);const revoked=q('#rec-why').textContent;console.log(JSON.stringify({route,read,denied,revoked,balance:balance(),count:run('REC.ledger.length')}));}
+click('cn-request');type('cn-grant',grant);type('cn-operation','create');type('cn-name','Tool expense');type('cn-amount','10.00');type('cn-cat','groceries');const denied=q('#rec-why').textContent;click('cn-cancel');click('cn-cancel-discard');click('cn-revoke:'+grant);cnSave();click('cn-request');type('cn-grant',grant);const revoked=q('#rec-why').textContent;console.log(JSON.stringify({route,read,denied,revoked,balance:balance(),count:run('REC.ledger.length')}));}
 """)
         self.assertTrue(data['route'])
         self.assertIn('Market',data['read'])

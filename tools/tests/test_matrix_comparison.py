@@ -97,3 +97,14 @@ basis();type('wb-mode','jobs');type('wb-time','shifts');type('wb-from','2026-09-
 const a=job('Hourly');click('lf-action:shift|'+a);click('lf-review');click('lf-apply');basis();type('wb-mode','jobs');const terms=!!q('#wb-from');type('wb-time','shifts');const shifts=!!q('#wb-from');run("lfShiftEstimate=()=>{throw new Error('Calculation failure');}");let thrown=false;try{click('wb-job:'+a);}catch(e){thrown=true;}console.log(JSON.stringify({terms,shifts,thrown}));
 """)
   self.assertFalse(d['terms']);self.assertTrue(d['shifts']);self.assertTrue(d['thrown'])
+
+class ComparisonStoredShapeTests(unittest.TestCase):
+ def test_missing_required_date_stays_in_draft_instead_of_creating_an_unrestorable_choice(self):
+  d=browser(SET+"""
+basis();const previous=run('wbStore().date');type('wb-date','');click('wb-review');const apply=!!q('[data-action="wb-apply"]');if(apply)click('wb-apply');console.log(JSON.stringify({previous,date:run('wbStore().date'),draft:run('WB.draft?.form.date??null'),text:dialog(),apply,balance:balance()}));
+""")
+  self.assertEqual(d['date'],d['previous'])
+  self.assertEqual(d['draft'],'')
+  self.assertFalse(d['apply'])
+  self.assertIn('Choose a valid date.',d['text'])
+  self.assertEqual(d['balance'],100000)
