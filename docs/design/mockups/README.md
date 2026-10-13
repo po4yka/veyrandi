@@ -70,3 +70,7 @@ The root artifact now owns F-260–F-269: Check, Waiting and outcomes, actual ma
 ### Connections and delivery (2026-10-13)
 
 The root owns capability discovery and authorization, identity-based binding, staged source/history/correction review, health/recovery, revocation/retained history/retirement, scoped foreground personal-interface requests, and reviewed spreadsheet copies with partial/unknown recovery. See the dated handoff and `test_connection_workflows.py`. All providers, handles and delivery outcomes are synthetic session inputs. No native transport, bank access, token, cloud copy or external sharing is created.
+
+### Provider actions (2026-10-13)
+
+The root now routes separate execution grants, provider action confirmation/unknown recovery, mandate/card/dispute lifecycles and evidence-linked ledger reconciliation. See the dated handoff and `test_provider_action_workflows.py`. All provider outcomes are synthetic session inputs; no native UI or live execution is established.
