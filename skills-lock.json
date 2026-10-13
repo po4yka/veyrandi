@@ -165,27 +165,27 @@
     },
     "ios-motion-design": {
       "files_sha256": {
-        "SKILL.md": "5cfea94d4c2f8648e4a9a22446e955c2bb844b4089b4107445710ece17aec603",
-        "references/vocabulary.md": "9e151ad2db2ba8069be033ec29aa2edaed2d55a22e6cf10b73c459fc83547081"
+        "SKILL.md": "79ea70fae7b763e8e7f9ed66aa1b7d3f28e72b121f83d4d55dcc67c8f8f9567d",
+        "references/vocabulary.md": "f5a45cf5e326b9432e5e673138ab829f0e7620d2b9d141068a794147a46b207f"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "22e072fbcd29437849aef01d5ec55c2bae0055733531ddb748e7ed681a72da07"
+      "tree_sha256": "c7d4b943b3f1d7b9bf633b947ac8ad79763ce95b3d28edc377a84cf233b177be"
     },
     "ios-motion-review": {
       "files_sha256": {
         "SKILL.md": "f2570347a43e624270a2975d619021cebf1caec1efa53601f65262b94787ea72",
-        "references/review-method.md": "0004c2950910430c7bbbd884047b6b18605b78532f3ea7c9ed0fcbef54b39df1"
+        "references/review-method.md": "e4ba77d5eba9c3b0703cf2d5460f7b61f4f880b5715f41cd6e7953c54133dcb1"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "346e0ad7a5cdc046c004117fcc05f26bdd91bc1e34ce23811a15b7aaae43f3a8"
+      "tree_sha256": "61782628f6c45c1d36c8ee86de3786ac97b93f400d663d172546cd75817d6580"
     },
     "ios-privacy": {
       "files_sha256": {

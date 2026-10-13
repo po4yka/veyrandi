@@ -38,7 +38,7 @@ For each selected effect, specify:
 - An observable acceptance scenario and the evidence needed to assess it.
 
 Scope animation to the affected state. Use native defaults as the starting
-point. Tune springs, timing, and layout behavior from inspected scenarios;
+point. Follow the DESIGN.md section 10 owner decision (2026-10-04): a soft spring with no overshoot for figures, chart marks, layout, and sheets; only selection indicators and the goal-reached moment use a small bounce of about 0.1. Tune springs, timing, and layout behavior from inspected scenarios;
 durations and curves are proposals until validated. There is no universal timing
 limit or transform-only rule. A fade can be appropriate, including for reduced
 motion. Choose the mechanism for the meaning and measured cost.

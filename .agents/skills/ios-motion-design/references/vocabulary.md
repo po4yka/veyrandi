@@ -12,7 +12,7 @@ for Veyrandi, not timing standards or requirements to use a particular API.
 | Interpolation | Intermediate visual values between endpoints. Which properties should change, and which must remain readable? |
 | Easing | How progress changes over time. Is the response appropriate to entering, leaving, or direct manipulation? |
 | Spring | A response that settles toward a target. Tune perceived pace and overshoot together; settling time can differ from a duration parameter. |
-| Overshoot | Movement beyond the final target before settling. Does it add useful feedback without moving essential content excessively? |
+| Overshoot | Movement beyond the final target before settling. Veyrandi allows it only for selection indicators and the goal-reached moment, at about 0.1 (DESIGN.md section 10). |
 | Retargeting | Changing the target while motion is in progress. Does a rapid second action continue from the current presentation coherently? |
 | Interruption | Another event stops or replaces an effect. Does the latest valid state win without a jump or stale result? |
 | Direct manipulation | Presentation follows the gesture. Does release, reversal, or cancellation preserve the intended state? |

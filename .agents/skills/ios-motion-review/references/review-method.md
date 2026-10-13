@@ -38,9 +38,12 @@ source records, and actions remain correct when animation is suppressed or
 interrupted. Distinguish valid zero, missing data, stale data, and partial failure
 using the affected domain contract.
 
-Use the DESIGN motion table with Reduce Motion enabled. Check the affected
-surface's readability with material and contrast settings. Report any gradient or
-decorative loop as a defect, because Veyrandi uses none; chart marks remain stable.
+Use DESIGN.md section 10 with Reduce Motion enabled: the motion table and the
+owner decision on springs (a soft spring with no overshoot for figures, chart marks, layout, and sheets; only selection indicators and the goal-reached moment use a small bounce of about 0.1). Report other overshoot as a defect. Check
+the affected surface's readability with material and contrast settings. Report any
+gradient or decorative loop on an app surface as a defect, because Veyrandi uses
+none there (launcher material studies have a separate scope); chart marks remain
+stable.
 Focus, spoken values, and keyboard or menu equivalents carry the same meaning as
 touch movement. Read [ios-accessibility](../../ios-accessibility/SKILL.md) for
 those checks rather than treating reduced motion as the whole accessibility audit.
