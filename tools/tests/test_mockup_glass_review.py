@@ -94,6 +94,82 @@ class PressFeedbackTests(unittest.TestCase):
         self.assertIn('transform:none', rule(source('root-screens.html'), '.app[data-motion=reduced] .glass:not(.tabbar):active'))
 
 
+LENS_JS = """
+const app = document.querySelector('.device .app'), bar = app.querySelector('.tabbar');
+const read = () => { const f = (bar.style.backdropFilter.match(/url\\("?#([^")]+)/) || [])[1], el = f && document.getElementById(f);
+  const img = el && el.querySelector('feImage');
+  return {filter: bar.style.backdropFilter, map: img ? [+img.getAttribute('width'), +img.getAttribute('height'), img.getAttribute('href').slice(0, 22)] : null,
+    displace: el ? !!el.querySelector('feDisplacementMap') : false, size: [bar.offsetWidth, bar.offsetHeight],
+    toolbar: [...app.querySelectorAll('.toolbar .glass')].every((g) => /url\\(/.test(g.style.backdropFilter))}; };
+const on = read();
+Object.defineProperty(Navigator.prototype, 'userAgentData', { get: () => undefined, configurable: true });
+render();
+const fallback = { filter: document.querySelector('.device .app .tabbar').style.backdropFilter,
+  computed: getComputedStyle(document.querySelector('.device .app .tabbar')).backdropFilter };
+return {on, fallback};
+"""
+LIGHT_JS = """
+const device = document.querySelector('.device'), d = device.getBoundingClientRect();
+const light = () => { const cs = getComputedStyle(document.querySelector('.device .app .toolbar .glass')); return [cs.getPropertyValue('--glass-lx').trim(), cs.getPropertyValue('--glass-ly').trim()]; };
+const before = light();
+device.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: d.left + 10, clientY: d.top + d.height / 2 }));
+glassLightFrame();
+return {before, after: light(), appLight: getComputedStyle(document.querySelector('.device .app')).getPropertyValue('--glass-lx').trim(), shadow: getComputedStyle(document.querySelector('.device .app .toolbar .glass')).boxShadow};
+"""
+MORPH_JS = """
+document.querySelector('[data-action="more"]').click();
+const menu = document.querySelector('.menu'), open = menu.getAnimations().map((a) => a.effect.getKeyframes()[0]);
+const fades = [...menu.children].filter((c) => c.getAnimations().some((a) => a.effect.getKeyframes()[0].opacity === '0')).length;
+document.querySelector('[data-action="menu-close"]').click();
+const ghost = document.querySelector('.mo-out .menu') || document.querySelector('.mo-out'), close = ghost ? ghost.getAnimations({subtree: true}).map((a) => a.effect.getKeyframes().at(-1)) : [];
+return {fades, children: menu.children.length, open: open.map((k) => ({clip: k.clipPath || null, transform: k.transform || null})), close: close.map((k) => ({clip: k.clipPath || null}))};
+"""
+
+
+class GlassEffectsTests(unittest.TestCase):
+    """Root key glassfx=on: lensing (Chromium only), a pointer highlight, and a menu that morphs from its button."""
+
+    def test_lensing_refracts_the_tab_bar_and_toolbar_and_falls_back_to_blur(self):
+        got = render('root-screens.html', 'frame=1&glassfx=on', LENS_JS)
+        on = got['on']
+        self.assertIn('url(', on['filter'])
+        self.assertIn('blur(', on['filter'])
+        self.assertTrue(on['displace'])
+        self.assertEqual(on['map'][:2], on['size'])
+        self.assertEqual(on['map'][2], 'data:image/png;base64,')
+        self.assertTrue(on['toolbar'])
+        self.assertEqual(got['fallback']['filter'], '')
+        self.assertIn('blur(', got['fallback']['computed'])
+
+    def test_effects_are_off_by_default(self):
+        got = render('root-screens.html', 'frame=1', LENS_JS)
+        self.assertEqual(got['on']['filter'], '')
+
+    def test_rim_highlight_follows_the_pointer_unless_motion_is_reduced(self):
+        full = render('root-screens.html', 'frame=1&glassfx=on', LIGHT_JS)
+        self.assertEqual(full['before'], ['0', '1'])
+        self.assertNotEqual(full['after'], full['before'])
+        self.assertIn('inset', full['shadow'])
+        self.assertEqual(full['appLight'], '0', 'the light is written on the glass elements, not on the whole app')
+        reduced = render('root-screens.html', 'frame=1&glassfx=on&motion=reduced', LIGHT_JS)
+        self.assertEqual(reduced['after'], ['0', '1'])
+
+    def test_button_menu_morphs_from_its_button(self):
+        got = render('root-screens.html', 'frame=1&glassfx=on', MORPH_JS)
+        self.assertTrue(any(k['clip'] and 'round' in k['clip'] for k in got['open']), got)
+        self.assertTrue(any(k['clip'] for k in got['close']), got)
+        self.assertEqual(got['fades'], got['children'], 'the menu content fades in after the shape opens')
+        plain = render('root-screens.html', 'frame=1', MORPH_JS)
+        self.assertTrue(any(k['transform'] and 'scale(0.92)' in k['transform'] for k in plain['open']), plain)
+
+    def test_root_panel_and_index_offer_the_effects(self):
+        got = render('root-screens.html', 'frame=1&glassfx=on', "return {panel: [...document.querySelectorAll('[data-act^=\"glassfx:\"]')].map((b) => b.dataset.act), hash: (writeHash(), location.hash)};")
+        self.assertEqual(got['panel'], ['glassfx:off', 'glassfx:on'])
+        self.assertIn('glassfx=on', got['hash'])
+        index = (ROOT / 'docs/design/index.html').read_text()
+        self.assertIn("['glassfx', 'Glass effects', [['off', 'Off'], ['on', 'On']]]", index)
+
+
 class IndexGlassKeyTests(unittest.TestCase):
     """The index owns the shared `glass` key and passes it to every mockup that draws glass."""
 

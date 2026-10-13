@@ -2673,6 +2673,14 @@ probe (`tools/native-chrome-probe.sh`, iOS 27.0 Simulator, iPhone 18 Pro Max), a
   selects a state.
 - Press feedback: a pressed glass control scales to 0.96 and brightens; with Reduce Motion
   it only brightens. Native: the system button styles give this.
+- Glass effects (`glassfx=on`, Glass effects in the review panel; default off): lensing at
+  the tab bar and toolbar rims in Chromium (other browsers keep the blur), a rim highlight
+  that follows the pointer (once per frame, on the glass elements), and a button menu that
+  morphs from its glass capsule and back while its items fade. A row context menu keeps the
+  scale motion. Reduce Motion returns the light to the top and keeps the plain menu motion.
+  The Ink lead toolbar has its own rule for each glass state. The Ask AI box of the root keeps
+  its own near-opaque sheet surface in every state.
 - Checked: `test_mockup_glass_review.py` (states in light and dark, the address, the panel,
-  the index, and the press rules) and headless Chrome screenshots of every state. Unrun:
-  Safari and Firefox rendering, real device glass, and VoiceOver.
+  the index, press rules, lensing and its fallback, the pointer light, the morph) and
+  headless Chrome screenshots of every state and of the lensing over text. Unrun: Safari
+  and Firefox rendering, real device glass, and VoiceOver.

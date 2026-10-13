@@ -73,6 +73,21 @@ fill goes from 71 to 45, the rim from 113 to 89, and the selected lens from 45 t
 earlier rule "1-pt outer border" is not what iOS 27 draws. Increase Contrast also changes text
 and control colors; the `contrast` state does not show them.
 
+Glass effects (root screens, review key `glassfx=on`; default off):
+
+- Lensing: an inline SVG filter per tab bar and toolbar glass shape. A script draws a
+  displacement map in a canvas: in a band near the rim (at most 14 pt) the backdrop is
+  sampled from nearer the center, strongest at the rim. Only Chromium applies an SVG filter
+  in `backdrop-filter`, so the script needs `navigator.userAgentData`; other browsers keep
+  the regular blur. Chrome applies almost no blur after the SVG filter, so the order is
+  `blur(half the regular radius) url(#lens) saturate(...)`.
+- Highlight: the inner rim highlight follows a light direction (`--glass-lx`, `--glass-ly`; 0 and 1 is
+  light from the top) that a pointer move over the device sets once per frame, on the glass
+  elements only. Reduce Motion returns the light to the top.
+- Morph: a button menu opens from its glass capsule and closes into it (the root `moMorph`
+  helper); the items fade in after the shape opens. A row context menu and Reduce Motion keep
+  the plain menu motion.
+
 Press feedback (every glass control except the tab bar; a grouped capsule scales as one
 shape): scale 0.96 and brightness 1.06 over the short duration; with Reduce Motion,
 brightness only.

@@ -23,7 +23,7 @@ slider.
   an SVG filter there, so the script sets it only when `navigator.userAgentData`
   (a Chromium API) exists; other browsers keep the regular blur.
 - Highlight: the rim highlight is an inset shadow whose offset follows a light
-  direction (`--lx`, `--ly`). A pointer move over the device sets the direction
+  direction (`--glass-lx`, `--glass-ly`). A pointer move over the device sets the direction
   once per animation frame, on the glass elements only. With Reduce Motion the
   light returns to the top.
 - Morph: with full motion, opening a button menu morphs the button into the

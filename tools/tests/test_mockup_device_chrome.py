@@ -268,7 +268,11 @@ class ReviewFollowUpTests(unittest.TestCase):
     def test_only_glass_uses_the_glass_shadow(self):
         for name in ('root-screens.html', 'upcoming-calendar.html'):
             with self.subTest(name=name):
-                self.assertEqual(source(name).count('var(--glass-shadow)'), 1)
+                users = re.findall(r'([^{}]+)\{[^}]*var\(--glass-shadow\)', source(name))
+                self.assertTrue(users)
+                for group in users:
+                    for selector in group.split('*/')[-1].split(','):
+                        self.assertRegex(selector.strip().split()[-1], r'^\.glass(\.|:|\[|$)', selector.strip())
 
 
 if __name__ == '__main__':

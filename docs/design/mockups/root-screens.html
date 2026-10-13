@@ -1307,6 +1307,9 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .app .glass:not(.tabbar):active{transform:scale(.96);filter:brightness(1.06)}
 @media (prefers-reduced-motion:reduce){.app .glass:not(.tabbar):active{transform:none}}
 .app[data-motion=reduced] .glass:not(.tabbar):active{transform:none}
+/* Glass effects: the rim highlight follows a light direction (--glass-lx, --glass-ly; 0 and 1 is light from the top). glassFx() sets the lensing per element. */
+.app{--glass-lx:0;--glass-ly:1}
+.app[data-glassfx=on] .glass{box-shadow:inset 0 0 0 .5px var(--glass-rim),inset calc(var(--glass-lx) * 1.5px) calc(var(--glass-ly) * 1.5px) 0 -.5px var(--glass-rim),0 0 0 var(--glass-edge-w) var(--glass-edge),0 4px 14px var(--glass-shadow),0 1px 3px rgba(0,0,0,.06)}
 /* Glass review states (shared key glass; the attribute sits on <html>): the iOS 27 Liquid Glass setting (clear, tinted) or one accessibility setting
    (reduced = Reduce Transparency, contrast = Increase Contrast). Only the glass tokens change. Clear and tinted are estimates: no tool sets the iOS 27 setting.
    Reduced follows the visual system reference (opaque, no blur). Contrast follows the native probe (tools/native-chrome-probe.sh): iOS 27 Increase Contrast
@@ -4990,7 +4993,7 @@ function percentText(n) { return `${n}${S.lang === 'ru' ? '\u202f%' : '%'}`; } /
 function localizedPercent(value) { return S.lang === 'ru' ? value.toLocaleString('ru-RU', {minimumFractionDigits:2,maximumFractionDigits:2}) : value.toFixed(2); }
 function filterLabel(field, value) { return value && (field === 'Category' || field === 'Type') ? tr(value) : value || tr(field); }
 const PROFILES = { large: {width:440,height:956,label:'iPhone 18 Pro Max · 440 × 956 CSS profile'}, compact: {width:375,height:812,label:'Compact iPhone content · 375 × 812 CSS profile'} };
-const S = { profile: 'large', screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday', motion: 'full', glass: 'regular', spaces: 'one', runway: 'off' };
+const S = { profile: 'large', screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday', motion: 'full', glass: 'regular', glassfx: 'off', spaces: 'one', runway: 'off' };
 const GLASS_STATES = ['regular', 'clear', 'tinted', 'reduced', 'contrast']; /* the shared review key glass: the iOS 27 glass setting or one accessibility setting; a missing or unknown value is regular */
 const GLASS_LABELS = { regular: 'Regular (default)', clear: 'Clear', tinted: 'Tinted', reduced: 'Reduce Transparency', contrast: 'Increase Contrast (glass only)' };
 function readHash() {
@@ -5009,6 +5012,7 @@ function readHash() {
   ST.lock.authFails = h.get('auth') === 'fail';
   if (['full', 'reduced'].includes(h.get('motion'))) S.motion = h.get('motion');
   S.glass = GLASS_STATES.includes(h.get('glass')) ? h.get('glass') : 'regular';
+  S.glassfx = h.get('glassfx') === 'on' ? 'on' : 'off';
   stSetSpaces(h.get('spaces') === 'persisted' ? 'persisted' : 'one');
 }
 function writeHash() {
@@ -5018,6 +5022,7 @@ function writeHash() {
   if (ST.lock.authFails) h.set('auth', 'fail');
   if (S.motion !== 'full') h.set('motion', S.motion);
   if (S.glass !== 'regular') h.set('glass', S.glass);
+  if (S.glassfx === 'on') h.set('glassfx', 'on');
   if (S.spaces !== 'one') h.set('spaces', S.spaces);
   history.replaceState(null, '', '#' + h.toString());
 }
@@ -5190,6 +5195,84 @@ function menuMarkup() {
   return `<div class="menu-dim" data-action="menu-close"></div><div class="menu" role="menu" aria-label="${esc(tr(UI.menu === 'space' ? 'Space' : 'More'))}" data-opener="${esc(UI.menu)}">${groups.map((g) => g.map(item).join('')).join('<div class="msep" role="separator"></div>')}</div>`;
 }
 const focusAction = (action) => document.querySelector(`[data-action="${cssq(action)}"]`)?.focus({ preventScroll: true });
+/* Glass effects (review key glassfx=on, root screens only): lensing at the edges of the tab bar and the toolbar glass, a rim highlight that
+   follows the pointer, and a button menu that morphs from its button (moMenu). Only Chromium applies an SVG filter in backdrop-filter, so the
+   lensing needs navigator.userAgentData (a Chromium API); other browsers keep the regular blur. Chrome applies almost no blur after an SVG
+   filter in backdrop-filter, so the blur comes first, at half the regular radius, and the lens still bends visible content at the rim.
+   Filters are cached by size and stay in the page; a resize without a render keeps the earlier filter until the next render. */
+const GLASS_FX = { light: [0, 1], maps: new Map(), frame: 0 };
+const SVG_NS = 'http://www.w3.org/2000/svg';
+/* Displacement map for one glass shape: in a band near the rim the backdrop is sampled from nearer the center, strongest at the rim
+   (red = x, green = y, 128 = no move). */
+function glassLensMap(w, h, r) {
+  const key = `${w}x${h}x${r}`;
+  if (GLASS_FX.maps.has(key)) return GLASS_FX.maps.get(key);
+  const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d'), img = ctx.createImageData(w, h), band = Math.max(4, Math.min(14, h * 0.3));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const px = x + 0.5 - w / 2, py = y + 0.5 - h / 2, qx = Math.abs(px) - (w / 2 - r), qy = Math.abs(py) - (h / 2 - r);
+    const corner = qx > 0 && qy > 0, out = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)), dist = out + Math.min(Math.max(qx, qy), 0) - r;
+    let dx = 0, dy = 0;
+    if (dist < 0 && -dist < band) {
+      let nx = corner ? qx / (out || 1) : qx > qy ? 1 : 0, ny = corner ? qy / (out || 1) : qx > qy ? 0 : 1;
+      nx *= Math.sign(px) || 1; ny *= Math.sign(py) || 1;
+      const m = (1 + dist / band) ** 2;
+      dx = -nx * m; dy = -ny * m;
+    }
+    const i = (y * w + x) * 4;
+    img.data[i] = Math.round(128 + dx * 127); img.data[i + 1] = Math.round(128 + dy * 127); img.data[i + 2] = 128; img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const url = canvas.toDataURL('image/png');
+  GLASS_FX.maps.set(key, url);
+  return url;
+}
+function glassLensFilter(w, h, r) {
+  const id = `glass-lens-${w}x${h}x${r}`;
+  if (document.getElementById(id)) return id;
+  let defs = document.getElementById('glass-lens-defs');
+  if (!defs) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true'); svg.style.position = 'absolute';
+    defs = document.createElementNS(SVG_NS, 'defs'); defs.id = 'glass-lens-defs'; svg.appendChild(defs); document.body.appendChild(svg);
+  }
+  const filter = document.createElementNS(SVG_NS, 'filter'), image = document.createElementNS(SVG_NS, 'feImage'), move = document.createElementNS(SVG_NS, 'feDisplacementMap');
+  filter.id = id;
+  for (const [k, v] of Object.entries({ x: 0, y: 0, width: w, height: h, filterUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' })) filter.setAttribute(k, v);
+  for (const [k, v] of Object.entries({ href: glassLensMap(w, h, r), x: 0, y: 0, width: w, height: h, preserveAspectRatio: 'none', result: 'map' })) image.setAttribute(k, v);
+  for (const [k, v] of Object.entries({ in: 'SourceGraphic', in2: 'map', scale: Math.round(Math.min(24, h * 0.35)), xChannelSelector: 'R', yChannelSelector: 'G' })) move.setAttribute(k, v);
+  filter.append(image, move); defs.appendChild(filter);
+  return id;
+}
+/* The light direction is written on the glass elements only, so a pointer move restyles a few elements, not the whole app. */
+function glassLight(app) {
+  if (prefersReducedMotion()) GLASS_FX.light = [0, 1];
+  for (const el of app.querySelectorAll('.glass')) { el.style.setProperty('--glass-lx', GLASS_FX.light[0]); el.style.setProperty('--glass-ly', GLASS_FX.light[1]); }
+}
+function glassFx() {
+  const app = document.querySelector('.device .app');
+  if (!app?.style?.setProperty) return; /* the minimal test DOM has no style API; the effects are display only */
+  app.dataset.glassfx = S.glassfx;
+  glassLight(app);
+  const lens = S.glassfx === 'on' && !!navigator.userAgentData;
+  for (const el of app.querySelectorAll('.tabbar.glass, .toolbar .glass')) {
+    const box = el.getBoundingClientRect(), w = Math.ceil(box.width), h = Math.ceil(box.height);
+    const r = Math.round(Math.min(h / 2, parseFloat(window.getComputedStyle(el).borderTopLeftRadius) || 0));
+    const filter = lens && w && h ? `blur(calc(var(--glass-blur) * 0.5)) url(#${glassLensFilter(w, h, r)}) saturate(var(--glass-sat))` : '';
+    el.style.backdropFilter = filter; el.style.webkitBackdropFilter = filter;
+  }
+}
+/* The light comes from the pointer: the highlight sits on the rim side that faces it. Reduce Motion keeps the light at the top. */
+document.addEventListener('pointermove', (event) => {
+  if (S.glassfx !== 'on' || prefersReducedMotion()) return;
+  const device = event.target.closest?.('.device'), app = device?.querySelector('.app');
+  if (!app) return;
+  const d = device.getBoundingClientRect(), x = ((event.clientX - d.left) / d.width) * 2 - 1, y = ((event.clientY - d.top) / d.height) * 2 - 1, len = Math.hypot(x, y) || 1;
+  GLASS_FX.light = [+(-x / len).toFixed(2), +(-y / len).toFixed(2)];
+  if (!GLASS_FX.frame) GLASS_FX.frame = requestAnimationFrame(glassLightFrame);
+});
+/* One light update per frame. */
+function glassLightFrame() { GLASS_FX.frame = 0; const app = document.querySelector('.device .app'); if (app?.style?.setProperty) glassLight(app); }
 function toggleMenu(action) { UI.menu = UI.menu === action ? null : action; render(); if (!UI.menu) focusAction(action); }
 function closeMenu() { const opener = UI.menu; if (!opener) return; UI.menu = null; render(); focusAction(opener); }
 /* Trash (DESIGN.md §1: the 30-day trash stays reachable): the records moved to Trash in this session, each with Restore. Names and dates only, so the sheet is safe in hidden mode. */
@@ -5387,7 +5470,7 @@ function moSnapshot() {
     tab: { index: active, rect: moRect(tabs[active]) },
     segs,
     sheet: backdrop ? { rect: moRect(stage.querySelector('.preview-sheet')), clone: keep(backdrop) } : null,
-    menu: menu ? { clone: keep(menu) } : null,
+    menu: menu ? { clone: keep(menu), opener: menu.dataset.opener } : null,
     frame: chart ? { selector, rect: moRect(chart), clone: keep(chart) } : null,
   };
 }
@@ -5461,16 +5544,30 @@ function moSheet(snap, reduced) {
     if (now && Math.abs(snap.sheet.rect.height - now.height) > 2) moAnimate(panel, [{ height: `${snap.sheet.rect.height}px` }, { height: `${now.height}px` }], { dur: '--mo-dur-medium' });
   }
 }
-/* Menu: scales in from its control's corner and fades; it fades out on a copy. */
+/* Menu: scales in from its control's corner and fades; it fades out on a copy. With glass effects on, a button menu morphs from its button
+   and back on the copy; a row context menu keeps the scale. */
+const menuSource = (opener) => (S.glassfx === 'on' && opener && !/^(rec-row|occ-row):/.test(opener) ? document.querySelector(`[data-action="${cssq(opener)}"]`)?.closest('.glass') || document.querySelector(`[data-action="${cssq(opener)}"]`) : null); /* the glass capsule of a grouped button is the morph shape */
 function moMenu(snap, reduced) {
   if (reduced) return;
   const app = document.querySelector('.app'), menu = document.querySelector('.menu');
   if (menu && !snap.menu) {
+    const source = menuSource(menu.dataset.opener);
+    if (source) {
+      moAnimate(menu, moFramesOf(moMorph(menu, source, moRect(source))), { dur: '--mo-dur-medium' });
+      moList(menu, ':scope > *').forEach((part) => moAnimate(part, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short', delay: '--mo-dur-fast' }));
+      return;
+    }
     const from = `scale(${moVar('--mo-menu-from')})`;
     moAnimate(menu, [{ opacity: 0, transform: from, transformOrigin: 'top right' }, { opacity: 1, transform: 'none', transformOrigin: 'top right' }], { dur: '--mo-dur-short' });
   } else if (!menu && snap.menu && snap.menu.clone && app) {
     const ghost = moGhost(snap.menu.clone);
     ghost.classList.add('mo-out'); app.appendChild(ghost);
+    const source = menuSource(snap.menu.opener);
+    if (source) {
+      moList(ghost, ':scope > *').forEach((part) => moAnimate(part, [{ opacity: 1 }, { opacity: 0 }], { dur: '--mo-dur-fast', fill: 'forwards' }));
+      moAnimate(ghost, moFramesOf(moMorph(ghost, source, moRect(source)), true), { dur: '--mo-dur-medium', fill: 'forwards', then: () => ghost.remove() });
+      return;
+    }
     moAnimate(ghost, [{ opacity: 1 }, { opacity: 0 }], { dur: '--mo-dur-fast', fill: 'forwards', then: () => ghost.remove() });
   }
 }
@@ -5920,6 +6017,7 @@ function bindActions() {
     sentence.addEventListener('contextmenu', openContext);
     sentence.addEventListener('keydown', (event) => { if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) openContext(event); });
   });
+  glassFx();
   cashIntro();
   const menu = document.querySelector('.menu');
   if (menu) {
@@ -6069,6 +6167,7 @@ function renderPanel() {
     <h2>Text size</h2><div class="opt">${b(S.size === 'L', 'L (default)', 'size:L')}${b(S.size === 'xxL', 'xxL', 'size:xxL')}</div>
     <h2>Motion</h2><div class="opt">${b(S.motion === 'full', 'Full (default)', 'motion:full')}${b(S.motion === 'reduced', 'Reduced', 'motion:reduced')}</div><p class="credits">Reduced replaces every change at once, with one 0.1 s crossfade for the tab lens and the chart. The system Reduce Motion setting applies in both states.</p>
     <h2>Glass</h2><div class="opt">${GLASS_STATES.map((g) => b(S.glass === g, GLASS_LABELS[g], 'glass:' + g)).join('')}</div><p class="credits">The iOS 27 glass setting (Clear and Tinted are estimates) or one accessibility setting. Only the glass changes.</p>
+    <h2>Glass effects</h2><div class="opt">${b(S.glassfx === 'off', 'Off (default)', 'glassfx:off')}${b(S.glassfx === 'on', 'On', 'glassfx:on')}</div><p class="credits">Lensing at the tab bar and toolbar edges (Chromium only; other browsers keep the blur), a rim highlight that follows the pointer, and a menu that morphs from its button. Browser glass stays an approximation; compare with tools/native-chrome-probe.sh.</p>
     <h2>Chips</h2><div class="opt">${b(S.chips === 'sticker', 'Sticker', 'chips:sticker')}${b(S.chips === 'flat', 'Flat', 'chips:flat')}</div>
     <h2>Overview Upcoming</h2><div class="opt">${b(S.runway === 'off', 'Compact list (default)', 'runway:off')}${b(S.runway === 'on', '14-day runway', 'runway:on', 'prop')}</div>
     <h2>Record detail</h2><div class="opt">${b(S.detail === 'rw', 'Editable space (default)', 'detail:rw')}${b(S.detail === 'ro', 'Read-only space', 'detail:ro')}</div>
@@ -6087,7 +6186,7 @@ function renderPanel() {
     if (k === 'scenario') selectReviewScenario(v);
     if (k === 'aistate') anReviewAiState(v);
     if (k === 'spaces') stSetSpaces(v);
-    if (k === 'screen') S.screen = v; if (k === 'mode') { S.dark = v === 'dark'; ST.theme = v; } if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'runway' && ['off', 'on'].includes(v)) S.runway = v; if (k === 'motion' && ['full', 'reduced'].includes(v)) S.motion = v; if (k === 'glass' && GLASS_STATES.includes(v)) S.glass = v; if (k === 'detail') { S.detail = v; UI.menu = null; } if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v; if (k === 'st') stPanel(v); if (k === 'orb') orbReview(v); if (k === 'rec') recPanel(v); if (k === 'p1') p1Panel(v); /* LANE:budget */
+    if (k === 'screen') S.screen = v; if (k === 'mode') { S.dark = v === 'dark'; ST.theme = v; } if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'runway' && ['off', 'on'].includes(v)) S.runway = v; if (k === 'motion' && ['full', 'reduced'].includes(v)) S.motion = v; if (k === 'glass' && GLASS_STATES.includes(v)) S.glass = v; if (k === 'glassfx' && ['off', 'on'].includes(v)) S.glassfx = v; if (k === 'detail') { S.detail = v; UI.menu = null; } if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v; if (k === 'st') stPanel(v); if (k === 'orb') orbReview(v); if (k === 'rec') recPanel(v); if (k === 'p1') p1Panel(v); /* LANE:budget */
     update();
     if (k === 'scenario') document.querySelector(`[data-act="scenario:${reviewScenario}"]`)?.focus();
   }));
