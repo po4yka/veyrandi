@@ -2,7 +2,11 @@
 
 Veyrandi has four test layers. Select local checks for the changed
 boundary and risk. Focused validation can complete a bounded change; broad app
-changes, release validation, and normal CI use the complete gate.
+changes, release validation, and normal CI use the full Simulator gate.
+The full Simulator gate is `./tools/test-ios.sh all` (the default lane) on a
+dedicated supported Simulator: all ten test targets with snapshot comparison.
+It does not include `./tools/check.sh`, `./tools/build.sh`, or
+`./tools/analyze.sh`; the selection table below lists those separately.
 Use [the development workflow](development-workflow.md) for OpenSpec scenarios,
 TDD, and observed evidence. See [framework research](testing-research.md) for
 the source-based selection.
@@ -16,7 +20,7 @@ the source-based selection.
 | `ipad` | Selected `VeyrandiUITests` cases | Ten installed-app cases on a dedicated iPad: three adaptive scenarios, two native Add ink checks, four complete rendered-title checks for Add and empty roots at the largest text size, and one canonical Portrait-cleanup check after all four supported iPad poses |
 | `e2e` | `VeyrandiE2ETests` | Launch, background, foreground, termination, and relaunch of the shell with its in-memory state |
 | `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted renders of the app shell (root content and the privacy cover visual), the Vision readability check of the empty-state title, thirteen Difference card, and eleven processing indicator image comparisons |
-| `all` | All ten targets | Complete four-layer Simulator gate; the default |
+| `all` | All ten targets | The full Simulator gate across the four layers; the default |
 
 ## Select local checks
 
@@ -99,7 +103,7 @@ or module. For one module, run
 `test-ios.sh` accepts one optional argument: `all`, `unit`, `ui`, `ipad`, `e2e`, or
 `snapshot`. The `ipad` lane rejects a phone before building and runs the ten adaptive, rendered-text/ink, and Portrait-cleanup cases in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
 or device action. A focused pass proves its tested boundary; full app acceptance
-and normal CI still require the complete gate. `VEYRANDI_DERIVED_DATA` selects
+and normal CI still require the full Simulator gate. `VEYRANDI_DERIVED_DATA` selects
 the build directory; the default is `.local-output/DerivedData`. CI sets it to
 the fresh analysis build, so the gate builds only out-of-date tasks.
 
@@ -247,7 +251,7 @@ references. A normal pull request or push runs comparison mode.
 2. Compare intentional changes with the specification and existing references.
 3. Accept only the reviewed profile images through the normal Git workflow.
 4. Run `./tools/test-ios.sh snapshot` in comparison mode for that profile.
-5. Run the relevant local checks. Use the complete gate for full app validation.
+5. Run the relevant local checks. Use the full Simulator gate for full app validation.
 
 Keep baseline changes separate from unexplained rendering drift. A toolchain
 update needs its own profile review. Do not overwrite another profile's images

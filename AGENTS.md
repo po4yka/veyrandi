@@ -89,8 +89,8 @@ For a feature, bug fix, new screen, or test dependency, read `docs/testing.md`.
 Use bundled Swift Testing for unit rules, XCTest/XCUIAutomation for UI and e2e,
 and test-only SnapshotTesting for reviewed image comparisons. Cover the changed
 boundary and relevant failure paths. Select local checks by risk using
-`docs/testing.md`; focused lanes can complete bounded changes. The default
-Simulator gate and normal CI still run all four layers.
+`docs/testing.md`; focused lanes can complete bounded changes. The full
+Simulator gate (`./tools/test-ios.sh all`) and normal CI run all four layers.
 Keep synthetic data isolated. Fix waits and environment differences at their
 source. Record screenshot candidates explicitly, inspect them, and then verify
 comparison mode. Normal CI must compare without recording or accepting images.
@@ -139,7 +139,7 @@ local check selection.
 - Shared Swift behavior: relevant regression tests; `check.sh` includes package tests.
 - App source or Xcode graph: `./tools/build.sh` for an unsigned Simulator build.
 - App interaction: relevant `./tools/test-ios.sh <lane>` checks on a dedicated
-  Simulator. Use the full gate for broad navigation, persistence, privacy, graph,
+  Simulator. Use the full Simulator gate for broad navigation, persistence, privacy, graph,
   or release changes.
 - UI appearance: run the affected Simulator flow and inspect the result.
 

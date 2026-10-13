@@ -131,7 +131,7 @@
         "agents/openai.yaml": "1621ec276cc227931b17d359e5f6e1a38f44442080f222fbad3be24a514ca664",
         "references/design-research.md": "b07722aa8ec98c05e6bd09ee35e916962bc311c822c2c688801fd690a2e6e556",
         "references/native-component-map.md": "ee536787323e9c7db93de702a472aced531012a1130ace9ae47afa598a7398c1",
-        "references/native-handoff.md": "d620fb7c66c1282021986d1af113954fd6ef513ed59fef052dfcc9356d1417b8",
+        "references/native-handoff.md": "4630515d7df55011e9d782b062f096a544ffd37066e2d59c00333a773376b2df",
         "references/render-check.md": "87fc868e04cb40172a03b4f3f2d259c6f653ac72928a69fe555306e459337dbf",
         "references/sf-symbols-export.md": "dd968ddd97fd0a5e3be837effd758d702ecdb387a8d324c00312883e83ed3bf5",
         "references/taste-review.md": "cff111b64f375959a3085454e0ae9e148d5eb5a63d5fc07e283825efdebd4203",
@@ -147,7 +147,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "b0190c270d093ca57e997030cd406d51e39156fb2e91c42a5792e04e9a34cb7e"
+      "tree_sha256": "05d0abdfd276b22bbf5a3a043a9de8db35d3e074182bc9ee7a7f8bb105afb7b0"
     },
     "ios-mockup-implementation": {
       "files_sha256": {

@@ -78,7 +78,7 @@ technical report without a behavior change, state why TDD is not applicable.
 [docs/testing.md](../../../../docs/testing.md) owns frameworks, commands, local
 lane selection, and baseline review. Use the four layers for the boundaries they
 can establish; select local execution by risk rather than requiring each layer
-for every edit. Broad app changes and normal CI retain the full gate.
+for every edit. Broad app changes and normal CI retain the full Simulator gate.
 
 | Layer | Boundary | Transfer example: proposed check |
 | --- | --- | --- |
