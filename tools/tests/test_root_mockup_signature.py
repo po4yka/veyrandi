@@ -1808,7 +1808,7 @@ document.getAnimations().forEach(a => a.finish());
         self.assertEqual(data['errors'], [])
         alpha = lambda color: float(re.findall(r'[\d.]+', color)[3]) if color.startswith('rgba') else 1.0
         backdrop = [alpha(r['bg']) for r in data['sheet']]
-        self.assertGreater(backdrop[0], 0.2)
+        self.assertAlmostEqual(backdrop[0], 0.20, places=2, msg='the leaving copy starts at the open backdrop (black 20 percent, iOS 27)')
         self.assertTrue(all(a >= b for a, b in zip(backdrop, backdrop[1:])), backdrop)
         self.assertEqual(backdrop[-1], 0, 'the backdrop stays clear until the copy is removed')
         self.assertEqual(data['sheet'][0]['tf'], 'matrix(1, 0, 0, 1, 0, 0)')
