@@ -1697,7 +1697,7 @@ console.log(JSON.stringify({names: calls.map(c => c.cls), digits: page.document.
             self.assertNotIn('gradient', css_rule(selector), selector)
 
     def test_corners_stay_concentric_for_the_moving_objects(self):
-        # the lens is the tab item (27 = 31 bar corner - 4 inset), the thumb is the segment button (14 = 16 - 2)
+        # the lens is the capsule of the tab item (27 = 31 bar corner - 4 inset), the thumb is the segment button (14 = 16 - 2)
         self.assertIn('border-radius:27px', css_rule('.tab-lens'))
         self.assertIn('border-radius:14px', css_rule('.seg-thumb'))
         self.assertIn('border-radius:31px', css_rule('.tabbar'))
@@ -1736,7 +1736,7 @@ console.log(JSON.stringify({status: p.getAttribute('data-status'), shown: p.getA
 
     def test_the_lens_leaves_one_item_with_one_pill_when_it_lands(self):
         data = motion_probe('screen=overview', "document.querySelector('[data-go=capital]').click(); window.running = anims().length; document.getAnimations().forEach(a => a.finish());",
-                            "return {running: window.running, lens: document.querySelectorAll('.tab-lens').length, travel: document.querySelector('.tabbar').classList.contains('lens-travel'), pills: [...document.querySelectorAll('.tab-item')].filter(t => getComputedStyle(t).backgroundColor !== 'rgba(0, 0, 0, 0)').length}", wait=900)
+                            "return {running: window.running, lens: document.querySelectorAll('.tab-lens').length, travel: document.querySelector('.tabbar').classList.contains('lens-travel'), pills: [...document.querySelectorAll('.tab-item')].filter(t => getComputedStyle(t, '::before').opacity === '1').length}", wait=900)
         self.assertEqual(data, {'running': 2, 'lens': 0, 'travel': False, 'pills': 1})
 
     def test_a_tab_change_in_reduced_motion_is_one_short_crossfade(self):
@@ -1808,7 +1808,7 @@ document.getAnimations().forEach(a => a.finish());
         self.assertEqual(data['errors'], [])
         alpha = lambda color: float(re.findall(r'[\d.]+', color)[3]) if color.startswith('rgba') else 1.0
         backdrop = [alpha(r['bg']) for r in data['sheet']]
-        self.assertGreater(backdrop[0], 0.2)
+        self.assertAlmostEqual(backdrop[0], 0.20, places=2, msg='the leaving copy starts at the open backdrop (black 20 percent, iOS 27)')
         self.assertTrue(all(a >= b for a, b in zip(backdrop, backdrop[1:])), backdrop)
         self.assertEqual(backdrop[-1], 0, 'the backdrop stays clear until the copy is removed')
         self.assertEqual(data['sheet'][0]['tf'], 'matrix(1, 0, 0, 1, 0, 0)')

@@ -2705,3 +2705,147 @@ Native TDD first slice: install an explicit foreground reviewed expense profile,
 Browser renders and final validation are recorded in the change evidence. Mobbin and 60fps reference tools are unavailable in this session; the existing approved row/form structure and repository native component mapping guide the design. Taste A–C review checks meaningful controls, one title, neutral content, localized recovery and scrollable large-text forms. Browser geometry evidence does not establish native accessibility or system execution.
 
 Observed validation: 33 focused automation regressions, 10 handler hygiene checks, strict OpenSpec validation and the complete repository gate passed. The gate ran 2,166 Python tests and 2,150 Swift tests with 93.13% production coverage. Browser checks covered EN/RU, light/dark, phone/iPad, large text, hidden/protected review, unknown URL return and independent report delivery recovery; see the change evidence for exact screenshots and simulation limits.
+
+## Five-finding audit repair (2026-10-13)
+
+Sources: DESIGN.md §2 and §3 (accepted hero sizes and avatar),
+`docs/design/AGENTS.md` (app and review layers), and
+`openspec/changes/archive/2026-10-13-fix-five-mockup-audit-findings/`.
+
+- F2: the default AI-off page shows the unavailable provider and Choose a route.
+  Prototype notices and route-off fixture examples stay in the review panel.
+  Enabled routes retain suggested questions and their request-review path.
+  The cloud route caption asks the person to review the selected data; the
+  on-device privacy caption keeps its meaning. Both new phrases have complete
+  EN/RU translations. A stale example action does nothing while the route is off.
+- The existing Fixture answer and Recategorize example review controls still
+  select their synthetic states. Their current scope and evidence checks remain
+  covered; the affected tests now dispatch those review controls. No provider is
+  called, no key is added, and no native or durable command is introduced.
+- F4: the notes mark 48/34 pt heroes as accepted on 2026-10-07 and the leading
+  space-avatar route as accepted on 2026-10-08. Monogram rendering details have a
+  separate proposed row. Ink and other unresolved proposals keep their status.
+- F5: Select-state synchronization runs before Records panel markup is returned.
+  The panel no longer concatenates its undefined return value into visible text.
+- Observed browser checks: the default AI-off page at the compact 375 pt profile
+  in EN/RU, L/light and xxL/dark. Text and the Settings action fit, with no
+  horizontal app overflow or default fixture-question controls. Explicit fixture
+  selection, corrected decision dates, the separate monogram proposal, and the
+  absence of undefined panel text were also observed. Screenshots and geometry
+  files are in ignored `.local-output/mockup-fixes-2026-10-13/`.
+- Regression boundary: generated app/review content and dispatched events in
+  `tools/tests/test_mockup_audit_oct13.py`, plus the retained action, Settings,
+  annotation, and AI-evidence tests. The change evidence records actual checks.
+  First native TDD slice: opening Ask AI with analysis off exposes its Settings
+  route and no fixture example controls. Native rendering, VoiceOver speech,
+  provider access, and durable application remain unrun.
+
+Validation: `./tools/check.sh` passed (2,020 Python tests, 2,150 Swift package
+tests, 93.13 percent production line coverage). Strict OpenSpec validation and
+`git diff --check` passed. Autoreview reported no actionable findings at its
+default P0 scope. The fixture review controls retain their regression coverage.
+
+## Device chrome audit (2026-10-13)
+
+Sources: Apple iPhone 18 Pro Max technical specifications, the iOS 27.0 Simulator,
+a native SwiftUI probe in the ignored `.local-output/ios27-chrome-probe/`, and
+`openspec/changes/fix-mockup-device-chrome-ios27/`. The body (471 x 987 pt), the
+screen (440 x 956 pt), and the 62 pt screen corners were correct and did not change.
+
+- Camera Control: the frame now draws the flush strip on the right side at
+  623.4 pt from the body top, 103.2 pt high, as the visual system lists it.
+  Checked: `HardwareControlTests`. Unrun: a comparison with a device photo.
+- Status bar: the time is SF 19 Semibold (was 17) centered at x = 90.5 with its
+  baseline at 39.3. The signal (22.33 x 15), Wi-Fi (20.67 x 15.33), and battery
+  (32.33 x 15) glyphs run from x = 302 to 394 with 8 pt gaps (were 19 x 12,
+  17 x 12, and 27 x 13, ending at x = 402). Source: an iOS 27.0 Simulator
+  screenshot of Settings. Checked: `StatusBarTests` in headless Chrome.
+  The iPad status bar keeps its earlier values; iPadOS 27 is not measured.
+- Scroll edge: the band behind the toolbar now ends hard at y = 116 with a
+  0.33 pt hairline at 10 % ink (`--edge-line`), and it has no fade. It was a
+  150 pt band with a soft alpha fade (the iOS 26 style). Source: the iOS 27.0
+  native probe (a SwiftUI `List` under a large title, scrolled). The band keeps
+  the page or lead color of the mockup. Checked: `ScrollEdgeTests` and a
+  headless Chrome screenshot of the scrolled Overview.
+  On iPad the band ends at the toolbar row (y = 86); iPadOS 27 is not measured.
+- Glass: the light rim is 20 % black (was 10 %) and the light shadow is
+  `0 4px 14px` at 5 % (was `0 8px 24px` at 8 %). The dark fill and rim already
+  matched the probe (gray levels of 255: the bar is 32 on black and the rim about 90) and did not change.
+  Source: the iOS 27.0 native probe and the Files tab bar. Checked: `GlassTests`.
+- Tab selection: in dark appearance the selected tab lens is black 68 %
+  (`--tab-lens`), darker than the bar, as in iOS 27 (gray level 10 on a 32 bar, of 255). It was a
+  lighter fill. Light keeps the quiet `fill-2` lens. Checked: `GlassTests` and a
+  dark headless Chrome screenshot next to the probe.
+- Menu: the menu now covers its opener (its top is the opener top), with radius
+  31, 42 pt rows, 10 pt vertical padding, the symbol leading in a 24 pt column
+  in the label color, and no row separators. It was below the opener with
+  radius 22, 48 pt rows, separators, and trailing grey symbols. The group band
+  keeps its earlier color through `--menu-sep`. Source: the iOS 27.0 native probe
+  (a toolbar `Menu`). Checked: `MenuAndSheetTests` and a screenshot of the open
+  More menu next to the probe.
+- Medium sheet: 8 pt inset with 38 pt top and 54 pt bottom corners (concentric
+  with the 62 pt screen) over a 20 % backdrop. It was a 12 pt inset, radius 50,
+  and a 32 % backdrop. The large sheet (y = 62, 38 pt corners) already matched.
+  The iPad form sheets share the backdrop; iPadOS 27 is not measured.
+- Review follow-up: a row context menu (`rec-row:`, `occ-row:`) opens below its
+  row, or above it when there is no room, so it does not cover the row; the probe
+  measured only a toolbar menu. Every menu stays below the safe-area top (62 pt;
+  iPad 32 pt). The Places edge now ends at the toolbar bottom (116 pt, was 118).
+  Every iPad profile, Split View too, keeps its earlier status bar; the Split View
+  edge ends at its drawn toolbar (116 pt). Prominent buttons, map pins, and the
+  place card keep their earlier shadow through `--lift-shadow`; only `.glass` uses
+  the iOS 27 shadow. In dark appearance the `.glass` shadow shape also changed
+  (`0 4px 14px` at 40 %); the probe did not measure a dark shadow.
+- Open: the mockup toolbar buttons sit at y = 67 to 111 (centered in the 62 to 116
+  row). The native probe puts 44 pt toolbar buttons at y = 62 to 106. This audit
+  did not change the toolbar row.
+
+## Liquid Glass review (2026-10-13)
+
+Sources: the visual system reference (glass states, effects, native reference), the native
+probe (`tools/native-chrome-probe.sh`, iOS 27.0 Simulator, iPhone 18 Pro Max), and
+`openspec/changes/add-mockup-glass-review/`.
+
+- Glass states: the shared key `glass` (`regular`, `clear`, `tinted`, `reduced`,
+  `contrast`) and the Glass control in the review panel change only the glass tokens.
+  `reduced` is Reduce Transparency (opaque, no blur). `contrast` is Increase Contrast for the
+  glass only, from the probe; it does not show the text and control color changes. Clear
+  and Tinted are estimates. Native: system glass follows the device settings; no app code
+  selects a state.
+- Press feedback: a pressed glass control scales to 0.96 and brightens; with Reduce Motion
+  it only brightens. Native: the system button styles give this.
+- Glass effects (`glassfx=on`, Glass effects in the review panel; default off): lensing at
+  the tab bar and toolbar rims in Chromium (other browsers keep the blur), a rim highlight
+  that follows the pointer (once per frame, on the glass elements), and a button menu that
+  morphs from its glass capsule and back while its items fade. A row context menu keeps the
+  scale motion. Reduce Motion returns the light to the top and keeps the plain menu motion.
+  The Ink lead toolbar has its own rule for each glass state. The Ask AI box of the root keeps
+  its own near-opaque sheet surface in every state.
+- Checked: `test_mockup_glass_review.py` (states in light and dark, the address, the panel,
+  the index, press rules, lensing and its fallback, the pointer light, the morph) and
+  headless Chrome screenshots of every state and of the lensing over text. Unrun: Safari
+  and Firefox rendering, real device glass, and VoiceOver.
+
+## Tab bar audit (2026-10-13)
+
+Sources: the iOS 27.0 native probe with the Veyrandi tab set (`tools/native-chrome-probe.sh`)
+and `openspec/changes/fix-mockup-tab-bar-ios27/`.
+
+- The bar is 62 pt high (was 66). The tabs follow their content with equal gaps of about
+  29 pt (native centers 71.3, 153.5, 233.7, 299.8, 368.5; equal slots put Planning 12.7 pt
+  off), and their 54 pt frames tile the bar, so every tab keeps a wide hit area.
+- The selected lens is a capsule that fills the tab frame and reaches 4.7 pt from the bar
+  edge at the two ends (Overview x 25 to 109.6, black 8 % in light), not the 77 x 65
+  rounded rectangle of the tab button. The
+  lens travel motion moves this capsule. A pressed tab shows the capsule at scale 1.08;
+  Reduce Motion shows it without the scale.
+- Unselected labels are SF 10 Medium; the selected label is SF 10 Semibold. Every tab uses
+  the filled symbol variant, as native does (was: only the selected tab). Symbols are 23.5 pt
+  (were 22), with the label about 7 pt below the symbol.
+- Open: the Capital tab uses `building.classical.columns`, a 2026 symbol that needs iOS 27;
+  the reference asks for a tab symbol that exists on iOS 26.0. Not changed here.
+- All glass: a neutral fill (was slightly blue), hairline rims with a light top and darker
+  sides (`--glass-side`), as on the native bar.
+- Checked: `test_mockup_tab_bar.py` and a 3x screenshot next to the native bar. Native: the
+  system `TabView` draws all of this; do not rebuild it. Unrun: the native press animation,
+  which no screenshot captures.

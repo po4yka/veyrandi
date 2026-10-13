@@ -10,8 +10,8 @@ device generation changes. DESIGN.md wins over this file.
 | --- | --- | --- |
 | Screen | 440 x 956, radius 62 | 1032 x 1376 / 1376 x 1032, radius 30 |
 | Body | 471 x 987, radius 78; band 7.24, black border 8.21 | 1120 x 1464, radius 74 (estimate), bezel 44 |
-| Status bar | 62 high; time centered at x ≈ 89 | 32 high; time, date, and app name at x = 25 |
-| Dynamic Island | 94.67 x 36.67 at (172.67, 14), radius 18.33 | none |
+| Status bar | 62 high; time SF 19 Semibold centered at x = 90.5, baseline 39.3; signal 22.33 x 15, Wi-Fi 20.67 x 15.33, battery 32.33 x 15 from x = 302 to 394 (iOS 27.0 Simulator) | 32 high; time, date, and app name at x = 25 |
+| Dynamic Island | 94.67 x 36.67 at (172.67, 14), radius 18.33 (estimate) | none |
 | Safe area | top 62, bottom 34 | top 32, bottom 25 (third-party report) |
 | Home indicator | 144 x 5, 8 above the bottom (offset estimate) | 314 x 5 |
 | Content margin | 20 | 20 |
@@ -20,31 +20,88 @@ Hardware buttons (iPhone, from the body top): Action 186/41.7, volume up 258.6/6
 down 344.3/67.6 on the left; side button 281.8/106.9 and a flush Camera Control strip
 623.4/103.2 on the right. Scale the device with `transform: scale()`, not `zoom`.
 
+Apple publishes no Dynamic Island size for the iPhone 18 Pro Max. The iOS 27.0 Simulator
+draws this device with the iPhone 17 Pro Max profile (the same screen mask, sensor bar
+artwork, and device chrome), so it does not show the smaller island. Two unconfirmed
+reports give about 81 pt and about 94 pt. Use the estimate above in every artifact, including
+the Live Activity sensor gap, so that one later measurement changes one value.
+
 ## Chrome components
 
 | Component | Values |
 | --- | --- |
-| Tab bar (iPhone) | glass capsule 398 x 62 at 21 from the sides and bottom, radius 31; five tabs, 54-pt buttons; selected: lens + tint icon and label (SF 10 Semibold); filled symbol variant when it exists |
+| Tab bar (iPhone) | glass capsule 398 x 62 at 21 from the sides and bottom, radius 31; five tabs that follow their content with equal gaps of about 29 (bar padding 13.6 plus half a gap at each end); the 54-high tab frames tile the bar; selected: a capsule lens that fills the tab frame and reaches 4.7 from the bar edge at the two ends (Overview x 25 to 109.6), black 8 % in light and black 68 % in dark (darker than the bar), tint symbol and label; labels SF 10 Medium, the selected label SF 10 Semibold; every tab uses the filled symbol variant when it exists, 23.5; symbol ink y 886 to 907, label ink y 914 to 922; a pressed tab shows the lens at scale 1.08 (iOS 27.0 native probe, Veyrandi tab set) |
 | Toolbar row | y 62–116 (iPhone) or 32–86 (iPad); 44-pt glass circles and capsules; groups in one capsule; one prominent (tint) action per view |
 | Large title | SF 34 Bold, row 52, x = 20; inline title SF 17 Semibold after scroll |
-| Scroll edge | top band behind the toolbar appears after scroll: translucent fill, 20-pt blur, hairline |
+| Scroll edge | after scroll, a hard band from the top to the toolbar bottom (y 116; iPad 86): the page color at 96 %, 20-pt blur, no fade, and a 0.33-pt hairline at 10 % ink (black in light, white in dark). iOS 27 removed the soft iOS 26 fade (iOS 27.0 native probe) |
 | iPad sidebar | edge-to-edge glass, 320 wide; header 54 with the space menu and `sidebar.leading`; rows 44, tint icons, selection `fill-4` capsule radius 22 |
 | iPad top tab bar | portrait: glass capsule 44 high at y = 32, items 36 high, selected lens with tint label |
-| Sheet | medium: inset 8, radii 38/54, glass; large: from y = 62, opaque grouped background; iPad: centered form sheet; class `elevated` |
-| Menu | glass, radius 31, rows 42, SF 17 |
+| Sheet | medium: inset 8, radii 38/54, glass; large: from y = 62, opaque grouped background; iPad: centered form sheet; class `elevated`; backdrop black 20 % (iOS 27.0 native probe) |
+| Menu | glass, radius 31, rows 42, 10-pt vertical padding, SF 17; a button menu covers its source button (top at the button top), a row context menu opens below or above its row; symbols leading in a 24-pt column, label at 66 pt; no row separators (iOS 27.0 native probe) |
 | Segmented control | track 32, radius 16, `fill-3`; white thumb radius 14 (dark: 30 % white) |
 | List section | radius 26 at margin 20; rows 52 (68 for two lines); separators inset to the text |
 | Buttons | content: filled tint 34.33 high, radius 17.17; large 50.33, radius 25.17 |
 
-Liquid Glass recipe (approximation; real glass refracts and adapts):
+Liquid Glass recipe (approximation; real glass refracts and adapts). iOS 27 draws a defined rim
+and a faint shadow; the dark fill and rim below match the iOS 27.0 native probe:
 
 ```css
-.glass { background: rgba(250,250,253,.72); backdrop-filter: blur(16px) saturate(180%);
+.glass { background: rgba(249,249,249,.78); backdrop-filter: blur(16px) saturate(180%);
   box-shadow: inset 0 0 0 .5px rgba(255,255,255,.95), inset 0 1px 0 rgba(255,255,255,.95),
-    0 0 0 .67px rgba(0,0,0,.10), 0 8px 24px rgba(0,0,0,.08), 0 1px 3px rgba(0,0,0,.06); }
-/* dark: fill rgba(255,255,255,.13), rims .35 / rgba(0,0,0,.40), shadow 0 8px 24px rgba(0,0,0,.40) */
-/* Reduce Transparency: opaque #FFF / #1C1C1E, no blur. Increase Contrast: 1-pt outer border. */
+    inset .33px 0 0 rgba(0,0,0,.22), inset -.33px 0 0 rgba(0,0,0,.22),
+    0 0 0 .33px rgba(0,0,0,.10), 0 4px 14px rgba(0,0,0,.05), 0 1px 3px rgba(0,0,0,.06); }
+/* dark: fill rgba(255,255,255,.13), rims .35 / rgba(0,0,0,.40), shadow 0 4px 14px rgba(0,0,0,.40) */
+/* Reduce Transparency: opaque #FFF / #1C1C1E, no blur. Increase Contrast: see the review states below. */
 ```
+
+The mockups write the blur, saturation, and edge width as tokens (`--glass-blur` 16px,
+`--glass-sat` 180%, `--glass-edge-w` .33px, `--glass-side` .22 in light and none in dark), so one
+review state changes all glass. Native rims are hairlines (one device pixel): the top edge is light
+(gray 231 of 255) and the sides are darker (175); the fill is neutral (249).
+
+Glass review states (shared review key `glass`, on `<html data-glass>`). Each state changes
+only the glass tokens. A device applies one glass setting; an accessibility setting overrides it.
+
+| State | Light | Dark | Source |
+| --- | --- | --- | --- |
+| `regular` | the recipe above | the recipe above | iOS 27.0 native probe |
+| `clear` | fill rgba(249,249,249,.36), blur 6, saturation 160 %, edge .16 | fill rgba(255,255,255,.07), edge .30 | estimate: no tool sets the iOS 27 setting |
+| `tinted` | fill rgba(246,246,246,.92), blur 20, edge .22 | fill rgba(58,58,60,.92), edge .45 | estimate |
+| `reduced` (Reduce Transparency) | fill #FFFFFF, blur 0, saturation 100 % | fill #1C1C1E | reference recipe |
+| `contrast` (Increase Contrast, glass only) | same fill and tab bar; menu edge .26 | fill rgba(255,255,255,.08), rim .27 | native probe |
+
+Increase Contrast on iOS 27 (native probe, gray levels of 255): the light tab bar does not
+change and the light menu rim darkens from 207 to 200. In dark, over the same list, the bar
+fill goes from 71 to 45, the rim from 113 to 89, and the selected lens from 45 to 11. The
+earlier rule "1-pt outer border" is not what iOS 27 draws. Increase Contrast also changes text
+and control colors; the `contrast` state does not show them.
+
+Glass effects (root screens, review key `glassfx=on`; default off):
+
+- Lensing: an inline SVG filter per tab bar and toolbar glass shape. A script draws a
+  displacement map in a canvas: in a band near the rim (at most 14 pt) the backdrop is
+  sampled from nearer the center, strongest at the rim. Only Chromium applies an SVG filter
+  in `backdrop-filter`, so the script needs `navigator.userAgentData`; other browsers keep
+  the regular blur. Chrome applies almost no blur after the SVG filter, so the order is
+  `blur(half the regular radius) url(#lens) saturate(...)`.
+- Highlight: the inner rim highlight follows a light direction (`--glass-lx`, `--glass-ly`; 0 and 1 is
+  light from the top) that a pointer move over the device sets once per frame, on the glass
+  elements only. Reduce Motion returns the light to the top.
+- Morph: a button menu opens from its glass capsule and closes into it (the root `moMorph`
+  helper); the items fade in after the shape opens. A row context menu and Reduce Motion keep
+  the plain menu motion.
+
+Press feedback (every glass control except the tab bar; a grouped capsule scales as one
+shape): scale 0.96 and brightness 1.06 over the short duration; with Reduce Motion,
+brightness only.
+
+Native glass reference: `tools/native-chrome-probe.sh [device-type] [runtime]` builds a
+SwiftUI probe (`tools/native-chrome-probe/`) in a throwaway Simulator (default iPhone 18 Pro
+Max, iOS 27.0). It saves a large-title list at rest and scrolled, a toolbar menu, medium and
+large sheets, and a tab bar over hard-edged stripes, in light, dark, and both with Increase
+Contrast, to `.local-output/native-chrome-probe/<time>/`. It deletes the Simulator and the
+build folder on exit. Compare a mockup state with these screenshots before you accept a glass
+value. Browser glass stays an approximation.
 
 Do not give an ancestor of a glass element `opacity < 1`, `filter`, `mask`, or `clip-path`;
 each one stops the backdrop blur. The iOS 27 glass slider (clear to tinted) mixes the fill

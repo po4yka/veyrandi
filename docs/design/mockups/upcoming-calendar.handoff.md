@@ -303,3 +303,48 @@ background: `--lead` here and `--sheet` in the root mockup have the same Paper
 values; they differ only under the Ink lead proposal, which the owner did not
 accept. The root mockup opens its month grid with the same shell. Unrun:
 a browser render of the calendar sheets after the move from 54 to 62.
+
+## Device chrome audit (2026-10-13)
+
+Sources: Apple iPhone 18 Pro Max technical specifications, the iOS 27.0 Simulator,
+a native SwiftUI probe in the ignored `.local-output/ios27-chrome-probe/`, and
+`openspec/changes/fix-mockup-device-chrome-ios27/`. The body (471 x 987 pt), the
+screen (440 x 956 pt), and the 62 pt screen corners were correct and did not change.
+
+- Camera Control: the frame now draws the flush strip on the right side at
+  623.4 pt from the body top, 103.2 pt high, as the visual system lists it.
+  Checked: `HardwareControlTests`. Unrun: a comparison with a device photo.
+- Status bar: the time is SF 19 Semibold (was 17) centered at x = 90.5 with its
+  baseline at 39.3. The signal (22.33 x 15), Wi-Fi (20.67 x 15.33), and battery
+  (32.33 x 15) glyphs run from x = 302 to 394 with 8 pt gaps (were 19 x 12,
+  17 x 12, and 27 x 13, ending at x = 402). Source: an iOS 27.0 Simulator
+  screenshot of Settings. Checked: `StatusBarTests` in headless Chrome.
+- Scroll edge: the band behind the toolbar now ends hard at y = 116 with a
+  0.33 pt hairline at 10 % ink (`--edge-line`), and it has no fade. It was a
+  150 pt band with a soft alpha fade (the iOS 26 style). Source: the iOS 27.0
+  native probe (a SwiftUI `List` under a large title, scrolled). The band keeps
+  the page or lead color of the mockup. Checked: `ScrollEdgeTests` and a
+  headless Chrome screenshot of the scrolled Overview.
+- Glass: the light rim is 20 % black (was 10 %) and the light shadow is
+  `0 4px 14px` at 5 % (was `0 8px 24px` at 8 %). The dark fill and rim already
+  matched the probe (gray levels of 255: the bar is 32 on black and the rim about 90) and did not change.
+  Source: the iOS 27.0 native probe and the Files tab bar. Checked: `GlassTests`.
+- Review follow-up: the tint buttons keep their earlier shadow through
+  `--lift-shadow`; only `.glass` uses the iOS 27 shadow.
+
+## Liquid Glass review (2026-10-13)
+
+Sources: the visual system reference (glass states, effects, native reference), the native
+probe (`tools/native-chrome-probe.sh`, iOS 27.0 Simulator, iPhone 18 Pro Max), and
+`openspec/changes/add-mockup-glass-review/`.
+
+- Glass states: the shared key `glass` (`regular`, `clear`, `tinted`, `reduced`,
+  `contrast`) and the Glass control in the review panel change only the glass tokens.
+  `reduced` is Reduce Transparency (opaque, no blur). `contrast` is Increase Contrast for the
+  glass only, from the probe; it does not show the text and control color changes. Clear
+  and Tinted are estimates. Native: system glass follows the device settings; no app code
+  selects a state.
+- Press feedback: a pressed glass control scales to 0.96 and brightens; with Reduce Motion
+  it only brightens. Native: the system button styles give this.
+- Checked: `test_mockup_glass_review.py` and the press rules. Unrun: Safari and Firefox
+  rendering and real device glass.

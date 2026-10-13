@@ -24,12 +24,12 @@
 /* --- page tokens, light --- */
 .app{
   --bg:#FFFFFF; --label:#000; --label2:rgba(60,60,67,.60); --label3:rgba(60,60,67,.30); --cap:rgba(60,60,67,.80);
-  --sep:rgba(60,60,67,.29); --fill:rgba(120,120,128,.16); --fill2:rgba(118,118,128,.12);
+  --sep:rgba(60,60,67,.29); --edge-line:rgba(0,0,0,.10); --tab-lens:rgba(0,0,0,.08); --menu-sep:rgba(0,0,0,.10); --fill:rgba(120,120,128,.16); --fill2:rgba(118,118,128,.12);
   --ink:#1D1D1F; --track:rgba(118,118,128,.16);
   --pos:#00812F; --warn:#B94E00; --neg:#D41329; --neutral:#6C6C70;
   --c-housing:#7D5B43; --c-groceries:#008575; --c-eating:#A16A00; --c-transport:#007EAE; --c-travel:#743DD4;
   --c-subs:#B02FC2; --c-health:#C4267A; --c-fees:#6A7B27; --c-uncat:#6C6C70;
-  --glass-fill:rgba(250,250,253,.72); --glass-rim:rgba(255,255,255,.95); --glass-edge:rgba(0,0,0,.10); --glass-shadow:rgba(0,0,0,.08);
+  --glass-fill:rgba(249,249,249,.78); --glass-rim:rgba(255,255,255,.95); --glass-edge:rgba(0,0,0,.10); --glass-side:rgba(0,0,0,.22); --glass-shadow:rgba(0,0,0,.05); --glass-blur:16px; --glass-sat:180%; --glass-edge-w:.33px; --lift-shadow:rgba(0,0,0,.08);
   --glass-ink:#000;
   --status-ink:#000;
   /* lead sheet: the grouped background (Paper) by default */
@@ -40,12 +40,12 @@
 }
 .app.dark{
   --bg:#000; --label:#FFF; --label2:rgba(235,235,245,.60); --label3:rgba(235,235,245,.30); --cap:rgba(235,235,245,.60);
-  --sep:rgba(84,84,88,.65); --fill:rgba(120,120,128,.32); --fill2:rgba(118,118,128,.22);
+  --sep:rgba(84,84,88,.65); --edge-line:rgba(255,255,255,.10); --tab-lens:rgba(0,0,0,.68); --menu-sep:rgba(0,0,0,.40); --fill:rgba(120,120,128,.32); --fill2:rgba(118,118,128,.22);
   --ink:#F2F2F7; --track:rgba(118,118,128,.28);
   --pos:#30D158; --warn:#FF9230; --neg:#FF5B5D; --neutral:#98989D;
   --c-housing:#B78A66; --c-groceries:#00DAC3; --c-eating:#FFD600; --c-transport:#53D1FF; --c-travel:#B082F7;
   --c-subs:#E33EFA; --c-health:#FF5FAE; --c-fees:#BCD155; --c-uncat:#8E8E93;
-  --glass-fill:rgba(255,255,255,.13); --glass-rim:rgba(255,255,255,.35); --glass-edge:rgba(0,0,0,.40); --glass-shadow:rgba(0,0,0,.40);
+  --glass-fill:rgba(255,255,255,.13); --glass-rim:rgba(255,255,255,.35); --glass-side:transparent; --glass-edge:rgba(0,0,0,.40); --glass-shadow:rgba(0,0,0,.40); --lift-shadow:rgba(0,0,0,.40);
   --glass-ink:#FFF; --status-ink:#FFF;
   --lead:#1C1C1E; --lead-ink:#FFF; --lead-ink2:rgba(235,235,245,.60); --lead-ink3:rgba(235,235,245,.30);
   --lead-fill:rgba(255,255,255,.10); --lead-track:rgba(255,255,255,.16); --lead-pos:#30D158; --lead-warn:#FF9230; --lead-neg:#FF5B5D; --lead-mix:22%; --lead-cap:rgba(235,235,245,.60);
@@ -113,11 +113,14 @@ aside h2:first-child{margin-top:0}
 .device::before{content:"";position:absolute;inset:7.24px;border-radius:70px;border:1px solid rgba(255,255,255,.08);pointer-events:none}
 .device .btn{position:absolute;background:#1a1a1c;border-radius:3px}
 .device .btn.l{left:-2px;width:3px}.device .btn.r{right:-2px;width:3px}
+.device .btn.cc{right:-1px;width:2px;background:#2C2C30} /* Camera Control: a flush sapphire strip, so it does not stand out from the frame */
 .screen{position:absolute;left:15.5px;top:15.5px;width:var(--screen-w);height:var(--screen-h);border-radius:62px;overflow:hidden;background:var(--bg)}
 .island{position:absolute;left:calc(50% - 47.335px);top:14px;width:94.67px;height:36.67px;border-radius:18.33px;background:#000;z-index:30}
 .status{position:absolute;left:0;right:0;top:0;height:62px;z-index:20;pointer-events:none;color:var(--status-ink);transition:color var(--mo-dur-short)}
-.status .time{position:absolute;left:56px;top:23px;width:66px;text-align:center;font:600 17px var(--font-content)}
-.status .right{position:absolute;right:38px;top:25px;display:flex;gap:6px;align-items:center}
+/* iOS 27.0 Simulator, iPhone 18 Pro Max: the time is SF 19 Semibold centered at x = 90.5; the glyphs end at x = 394 */
+.status .time{position:absolute;left:57.5px;top:23px;width:66px;text-align:center;font:600 19px/1 var(--font-content)}
+.status .right{position:absolute;right:46px;top:25px;display:flex;gap:8px;align-items:center}
+.status .right .bat{margin-left:.67px}
 .status svg{display:block;fill:currentColor}
 
 /* ===== app layer ===== */
@@ -125,9 +128,10 @@ aside h2:first-child{margin-top:0}
 .app.in-lead{--status-ink:var(--lead-ink)}
 .scroll{--pad-b:120px;position:absolute;inset:0;overflow:auto;padding:0 0 var(--pad-b);scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
-.edge{position:absolute;left:0;right:0;top:0;height:150px;z-index:10;pointer-events:none;opacity:0;transition:opacity var(--mo-dur-short)}
-.edge::before{content:"";position:absolute;inset:0;background:var(--edge,var(--bg));opacity:.96;-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
-.edge::after{content:"";position:absolute;inset:0;backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);-webkit-mask:linear-gradient(#000 76%,transparent);mask:linear-gradient(#000 76%,transparent)}
+/* iOS 27 scroll edge: a hard band to the toolbar bottom with a hairline, no fade (iOS 27.0 native probe) */
+.edge{position:absolute;left:0;right:0;top:0;height:116px;z-index:10;pointer-events:none;opacity:0;transition:opacity var(--mo-dur-short);box-shadow:0 .33px 0 var(--edge-line)}
+.edge::before{content:"";position:absolute;inset:0;background:var(--edge,var(--bg));opacity:.96}
+.edge::after{content:"";position:absolute;inset:0;backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%)}
 .scrolled .edge{opacity:1}
 .in-lead .edge{--edge:var(--lead)}
 /* toolbar: leading space capsule, centered inline title after the large title scrolls away, trailing group and Add */
@@ -139,17 +143,17 @@ aside h2:first-child{margin-top:0}
 .in-lead .toolbar .ttl small{color:var(--lead-ink2)}
 .in-lead .toolbar .ttl{color:var(--lead-ink)}
 .past-title .toolbar .ttl{opacity:1}
-.glass{background:var(--glass-fill);backdrop-filter:blur(16px) saturate(180%);-webkit-backdrop-filter:blur(16px) saturate(180%);
-  box-shadow:inset 0 0 0 .5px var(--glass-rim),inset 0 1px 0 var(--glass-rim),0 0 0 .67px var(--glass-edge),0 8px 24px var(--glass-shadow),0 1px 3px rgba(0,0,0,.06)}
+.glass{background:var(--glass-fill);backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));
+  box-shadow:inset 0 0 0 .5px var(--glass-rim),inset 0 1px 0 var(--glass-rim),inset .33px 0 0 var(--glass-side),inset -.33px 0 0 var(--glass-side),0 0 0 var(--glass-edge-w) var(--glass-edge),0 4px 14px var(--glass-shadow),0 1px 3px rgba(0,0,0,.06)}
 /* glass over the ink lead (light appearance): the dark variant; the tab bar keeps the page tokens */
-.ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(255,255,255,.13);--glass-rim:rgba(255,255,255,.35);--glass-edge:rgba(0,0,0,.40);--glass-shadow:rgba(0,0,0,.40);--glass-ink:#FFF}
+.ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(255,255,255,.13);--glass-rim:rgba(255,255,255,.35);--glass-edge:rgba(0,0,0,.40);--glass-shadow:rgba(0,0,0,.40);--lift-shadow:rgba(0,0,0,.40);--glass-ink:#FFF}
 .tb{height:44px;min-width:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;font:400 17px var(--font-content);color:var(--glass-ink);border:0;cursor:pointer;transition:color var(--mo-dur-short);box-sizing:border-box}
 .tb.space{padding:0 12px 0 14px;font-weight:600}
 .tb.space .sf{font-size:10px;opacity:.7}
 .tb.group{padding:0;gap:0}
 .tb.group .ib{width:44px;height:44px;border:0;background:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .tb .sf{font-size:17px}
-.tb.add{background:var(--tint);color:var(--on-tint);font-weight:600;padding:0 14px 0 12px;box-shadow:0 0 0 .67px rgba(0,0,0,.06),0 6px 18px var(--glass-shadow)}
+.tb.add{background:var(--tint);color:var(--on-tint);font-weight:600;padding:0 14px 0 12px;box-shadow:0 0 0 .67px rgba(0,0,0,.06),0 6px 18px var(--lift-shadow)}
 .tb.add .sf{font-size:15px}
 .sf{display:inline-block;fill:currentColor}.sf path{fill:currentColor}
 .lc{display:inline-block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
@@ -473,10 +477,21 @@ svg.pace .ann-sym{color:var(--lead-neg);fill:currentColor}
 .center{text-align:center;padding:4px 0 0}
 
 /* ===== tab bar: the native five-tab bar, full width ===== */
-.tabbar{position:absolute;left:21px;right:21px;bottom:21px;min-height:62px;border-radius:31px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;z-index:15;box-sizing:border-box}
-.tabbar .tab-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:1;min-width:0;min-height:54px;padding:6px 2px;border-radius:27px;color:var(--label);font:600 10px var(--font-content);text-decoration:none;border:0;background:none;cursor:pointer;letter-spacing:-.01em}
-.tabbar .tab-item .sf{font-size:22px}
-.tabbar .tab-item[aria-current=page]{background:var(--fill2);color:var(--tint)}
+/* Tab bar (iOS 27 native probe): a 62 pt bar 21 pt above the bottom; the tabs follow their content with equal gaps of about 29 pt
+   (13.6 pt bar padding plus half a gap at each end), and their 54 pt frames tile the bar, so every tab keeps a wide hit area */
+.tabbar{position:absolute;left:21px;right:21px;bottom:21px;height:62px;border-radius:31px;display:flex;align-items:center;justify-content:space-between;padding:0 13.6px;z-index:15;box-sizing:border-box}
+.tabbar .tab-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;flex:1 1 auto;min-width:0;height:54px;padding:0;border-radius:27px;isolation:isolate;color:var(--label);font:500 10px var(--font-content);text-decoration:none;border:0;background:none;cursor:pointer;letter-spacing:-.01em}
+.tabbar .tab-item .sf{font-size:23.5px}
+.tabbar .tab-item[aria-current=page]{color:var(--tint)}
+.tabbar .tab-item[aria-current=page] span{font-weight:600}
+/* The lens: a capsule behind the tab that fills its frame (midway to the next tab); at the two bar ends it reaches 4.7 pt from the bar edge,
+   as the native iOS 27 tab bar draws it. A pressed tab shows it scaled up. */
+.tabbar .tab-item::before{content:"";position:absolute;top:0;bottom:0;left:0;right:0;border-radius:27px;background:var(--tab-lens);z-index:-1;opacity:0;transition:transform var(--mo-dur-short) var(--mo-ease-select)} /* 27 = the 54 pt capsule, concentric with the 31 pt bar at a 4 pt inset; only the press scales, the lens travel moves the selection */
+.tabbar .tab-item:first-child::before{left:-8.9px}.tabbar .tab-item:last-child::before{right:-8.9px}
+.tabbar .tab-item[aria-current=page]::before{opacity:1}
+.tabbar .tab-item:active::before{opacity:1;transform:scale(1.08)}
+@media (prefers-reduced-motion:reduce){.tabbar .tab-item:active::before{transform:none}}
+.app[data-motion=reduced] .tabbar .tab-item:active::before{transform:none} /* iOS 27: the dark lens is darker than the bar (gray level 10 on a 32 bar, of 255), the light lens a quiet fill */
 .tabbar .tab-item span{max-width:100%;white-space:nowrap}.app[lang=ru] .tabbar .tab-item{padding-left:0;padding-right:0;letter-spacing:-.03em}
 .home{position:absolute;left:calc(50% - 72px);bottom:8px;width:144px;height:5px;border-radius:3px;background:var(--label);opacity:.9;z-index:16}
 
@@ -559,11 +574,11 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .tile-donut-ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--cc)}.tile-cats{margin-top:10px;gap:4px}
 .app.xl .tile-donut-w{width:104px;height:104px}
 
-/* ===== sheets: a floating inset sheet with a grabber and a navigation bar; corners concentric with the screen (62 − 12 = 50, DESIGN.md §9) ===== */
+/* ===== sheets: a floating inset sheet with a grabber and a navigation bar; corners concentric with the screen (62 − 8 = 54 at the bottom, 38 at the top; iOS 27 native probe, DESIGN.md §9) ===== */
 .app{--sheet:#F2F2F7;--sheet-cell:#FFF}
 .app.dark{--sheet:#1C1C1E;--sheet-cell:#2C2C2E}
-.preview-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.32);z-index:30;display:flex;align-items:flex-end;padding:0 12px 12px;box-sizing:border-box}
-.preview-sheet{background:var(--sheet);color:var(--label);border-radius:50px;width:100%;max-height:calc(100% - 66px);box-sizing:border-box;box-shadow:0 12px 40px rgba(0,0,0,.22),inset 0 0 0 .5px rgba(255,255,255,.18);display:flex;flex-direction:column;overflow:hidden}
+.preview-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.20);z-index:30;display:flex;align-items:flex-end;padding:0 8px 8px;box-sizing:border-box}
+.preview-sheet{background:var(--sheet);color:var(--label);border-radius:38px 38px 54px 54px;width:100%;max-height:calc(100% - 66px);box-sizing:border-box;box-shadow:0 12px 40px rgba(0,0,0,.22),inset 0 0 0 .5px rgba(255,255,255,.18);display:flex;flex-direction:column;overflow:hidden}
 /* a large sheet (visual system: from y = 62, opaque grouped background), attached to the bottom with 38 pt top corners, as in upcoming-calendar.html */
 .preview-backdrop.large{padding:0}
 .preview-backdrop.large .preview-sheet{border-radius:38px 38px 0 0;height:calc(100% - 62px);max-height:none;box-shadow:0 -1px 0 rgba(255,255,255,.12)}
@@ -640,13 +655,13 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .tagline span{padding:2px 9px;border-radius:999px;background:var(--fill2);font-size:13px;color:var(--label)}
 /* toolbar menu (Change category, Duplicate, Move to Trash) */
 .menu-dim{position:absolute;inset:0;z-index:30}
-.menu{position:absolute;right:20px;top:120px;width:max-content;min-width:250px;max-width:calc(100% - 40px);z-index:31;border-radius:22px;overflow:hidden;background:var(--glass-fill);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 0 0 .5px var(--glass-rim),0 12px 32px rgba(0,0,0,.28)}
-.menu button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-width:0;min-height:48px;border:0;background:none;font:400 17px var(--font-content);color:var(--label);box-shadow:0 -.5px 0 var(--sep);cursor:pointer;padding:10px 16px;text-align:left}
-.menu button:first-child{box-shadow:none}
-.menu button .sf{font-size:15px;color:var(--label2);flex:none}
+.menu{position:absolute;right:20px;top:120px;width:max-content;min-width:250px;max-width:calc(100% - 40px);z-index:31;border-radius:31px;padding:10px 0;box-sizing:border-box;overflow:hidden;background:var(--glass-fill);backdrop-filter:blur(calc(var(--glass-blur) * 1.5)) saturate(var(--glass-sat));-webkit-backdrop-filter:blur(calc(var(--glass-blur) * 1.5)) saturate(var(--glass-sat));box-shadow:inset 0 0 0 .5px var(--glass-rim),0 0 0 var(--glass-edge-w) var(--glass-edge),0 12px 32px rgba(0,0,0,.28)}
+/* iOS 27 menu (native probe): 42 pt rows, the symbol leading in a 24 pt column, no row separators */
+.menu button{display:flex;flex-direction:row-reverse;align-items:center;justify-content:flex-end;gap:14px;width:100%;min-width:0;min-height:42px;border:0;background:none;font:400 17px var(--font-content);color:var(--label);box-shadow:none;cursor:pointer;padding:8px 20px 8px 28px;text-align:left}
+.menu button .sf{font-size:17px;width:24px!important;color:inherit;flex:none} /* a 24 pt column; the viewBox keeps the glyph centered */
 .menu button .ml{min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow-wrap:anywhere} /* a long typed space name keeps two lines here; Settings shows it in full */
 .menu button.danger,.menu button.danger .sf{color:var(--neg)}
-.menu .msep{height:8px;background:var(--glass-edge)}.menu .msep+button{box-shadow:none}
+.menu .msep{height:8px;background:var(--menu-sep)}
 .menu button:focus-visible{outline:none;background:color-mix(in srgb,currentColor 9%,transparent)}
 .tb.group .ib[aria-expanded="true"]{background:color-mix(in srgb,currentColor 14%,transparent)}
 /* confirmation (Discard changes, Move to Trash) */
@@ -1101,7 +1116,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .app.page-places .scroll{overflow:hidden;padding:0;background:var(--sheet)}
 .app.page-places .toolbar .ttl,.app.page-places-list .toolbar .ttl{opacity:1}
 .device[data-profile="compact"] .app.page-places:not(.xl) .toolbar .ttl small,.device[data-profile="compact"] .app.page-places-list:not(.xl) .toolbar .ttl small{display:block} /* the period stays in the title on a compact phone */
-.app.page-places .edge{opacity:1;height:118px;--edge:var(--sheet)} /* the soft scroll edge effect keeps the title readable over a panned map */
+.app.page-places .edge{opacity:1;--edge:var(--sheet)} /* the hard scroll edge keeps the title readable over a panned map; it ends at the toolbar bottom */
 .spm{position:absolute;inset:0;overflow:hidden}
 .spm-map{position:absolute;inset:0}
 .spm-streets{position:absolute;inset:0;width:100%;height:100%}
@@ -1113,19 +1128,19 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .spm-streets path{vector-effect:non-scaling-stroke}
 .spm-pins{position:absolute;top:128px;bottom:285px;left:28px;right:28px} /* fallback; spmFit measures the region between the toolbar and the summary card */
 .spm-pin{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:44px;min-height:44px;padding:0;border:0;background:none;transform:translate(-50%,-40px);cursor:pointer;z-index:1;font:inherit;color:inherit}
-.spm-dot{position:relative;width:34px;height:34px;border-radius:50%;background:var(--cc);color:var(--bg);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg),0 2px 6px var(--glass-shadow)}
+.spm-dot{position:relative;width:34px;height:34px;border-radius:50%;background:var(--cc);color:var(--bg);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg),0 2px 6px var(--lift-shadow)}
 .spm-dot::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;margin-left:-4px;background:var(--cc);transform:rotate(45deg);z-index:-1}
 .spm-pin.sel{z-index:2}
-.spm-pin.sel .spm-dot{transform:scale(1.18);box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--label),0 2px 6px var(--glass-shadow)} /* the label ring stays apart from every category fill */
+.spm-pin.sel .spm-dot{transform:scale(1.18);box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--label),0 2px 6px var(--lift-shadow)} /* the label ring stays apart from every category fill */
 .spm-pin.sel .spm-amt{background:var(--label);color:var(--bg)}
 .spm-pin:focus-visible{outline:2px solid var(--tint);outline-offset:4px;border-radius:14px}
-.spm-amt{margin-top:4px;padding:2px 7px;border-radius:9px;background:var(--sheet-cell);color:var(--label);font:600 12px/1.3 var(--font-content);font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 1px 3px var(--glass-shadow)}
+.spm-amt{margin-top:4px;padding:2px 7px;border-radius:9px;background:var(--sheet-cell);color:var(--label);font:600 12px/1.3 var(--font-content);font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 1px 3px var(--lift-shadow)}
 .spm-me{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--tint);box-shadow:0 0 0 3px var(--bg),0 0 0 14px color-mix(in srgb,var(--tint) 18%,transparent)}
 .spm-bottom{position:absolute;left:16px;right:16px;bottom:95px;z-index:4;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .app.ipd .spm-bottom{left:auto;right:20px;bottom:20px;width:360px}
 .spm-legal{padding:0 6px;font:600 11px/1.3 var(--font-content);color:var(--label2)}
 .spm-legal span{font-weight:400}
-.spm-card{align-self:stretch;box-sizing:border-box;padding:16px;border-radius:26px;background:var(--sheet-cell);box-shadow:0 8px 24px var(--glass-shadow),0 0 0 .5px var(--sep);overflow-y:auto;overscroll-behavior:contain}
+.spm-card{align-self:stretch;box-sizing:border-box;padding:16px;border-radius:26px;background:var(--sheet-cell);box-shadow:0 8px 24px var(--lift-shadow),0 0 0 .5px var(--sep);overflow-y:auto;overscroll-behavior:contain}
 .spm-probe{position:absolute;left:0;right:0;bottom:0;visibility:hidden;pointer-events:none} /* measures each card state for the detent */
 .spm-head{display:flex;align-items:center;gap:12px}
 .spm-tx{flex:1 1 0;min-width:0}
@@ -1285,7 +1300,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 /* ===== Soft continuity motion (signature move 7, DESIGN.md section 10): the tokens are the --mo-* properties on :root ===== */
 .tabbar .tab-item{position:relative}
 .tab-lens{position:absolute;border-radius:27px;pointer-events:none}
-.tabbar.lens-travel .tab-item[aria-current=page]{background:none!important}
+.tabbar.lens-travel .tab-item[aria-current=page]::before{opacity:0}
 .seg,.seg button{position:relative}
 .seg-thumb{position:absolute;border-radius:14px;pointer-events:none}
 .seg.thumb-travel button[aria-pressed=true]{background:none!important;box-shadow:none!important}
@@ -1297,6 +1312,32 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .dg-old{position:absolute;left:0;top:0}
 .app[data-motion=reduced] *,.app[data-motion=reduced] *::before,.app[data-motion=reduced] *::after{transition-duration:0s!important}
 @media (prefers-reduced-motion:reduce){.app *,.app *::before,.app *::after{transition-duration:0s!important}}
+/* Press feedback (iOS 27 glass controls): a pressed glass control scales to 0.96 and brightens, then returns. The tab bar keeps its own lens.
+   With Reduce Motion it only brightens. */
+.app .glass:not(.tabbar){transition:color var(--mo-dur-short),transform var(--mo-dur-short) var(--mo-ease),filter var(--mo-dur-short) var(--mo-ease)} /* the group capsule scales as one shape when one of its items is pressed */
+.app .glass:not(.tabbar):active{transform:scale(.96);filter:brightness(1.06)}
+@media (prefers-reduced-motion:reduce){.app .glass:not(.tabbar):active{transform:none}}
+.app[data-motion=reduced] .glass:not(.tabbar):active{transform:none}
+/* Glass effects: the rim highlight follows a light direction (--glass-lx, --glass-ly; 0 and 1 is light from the top). glassFx() sets the lensing per element. */
+.app{--glass-lx:0;--glass-ly:1}
+.app[data-glassfx=on] .glass{box-shadow:inset 0 0 0 .5px var(--glass-rim),inset calc(var(--glass-lx) * 1.5px) calc(var(--glass-ly) * 1.5px) 0 -.5px var(--glass-rim),inset .33px 0 0 var(--glass-side),inset -.33px 0 0 var(--glass-side),0 0 0 var(--glass-edge-w) var(--glass-edge),0 4px 14px var(--glass-shadow),0 1px 3px rgba(0,0,0,.06)}
+/* Glass review states (shared key glass; the attribute sits on <html>): the iOS 27 Liquid Glass setting (clear, tinted) or one accessibility setting
+   (reduced = Reduce Transparency, contrast = Increase Contrast). Only the glass tokens change. Clear and tinted are estimates: no tool sets the iOS 27 setting.
+   Reduced follows the visual system reference (opaque, no blur). Contrast follows the native probe (tools/native-chrome-probe.sh): iOS 27 Increase Contrast
+   keeps the light glass fill and the tab bar, and darkens the light menu edge slightly (gray level 207 to 200 of 255). In dark it darkens the fill (71 to 45 over the
+   same list) and dims the rim (113 to 89). It also changes the colors of text and controls, which these states do not cover. */
+html[data-glass=clear] .app{--glass-fill:rgba(249,249,249,.36);--glass-blur:6px;--glass-sat:160%;--glass-edge:rgba(0,0,0,.16)}
+html[data-glass=clear] .app.dark{--glass-fill:rgba(255,255,255,.07);--glass-edge:rgba(0,0,0,.30)}
+html[data-glass=tinted] .app{--glass-fill:rgba(246,246,246,.92);--glass-blur:20px;--glass-edge:rgba(0,0,0,.22)}
+html[data-glass=tinted] .app.dark{--glass-fill:rgba(58,58,60,.92);--glass-edge:rgba(0,0,0,.45)}
+html[data-glass=reduced] .app{--glass-fill:#FFFFFF;--glass-blur:0px;--glass-sat:100%}
+html[data-glass=reduced] .app.dark{--glass-fill:#1C1C1E}
+html[data-glass=contrast] .app:not(.dark) .menu{--glass-edge:rgba(0,0,0,.26)} /* light: only the menu edge darkens; the tab bar does not change */
+html[data-glass=contrast] .app.dark{--glass-fill:rgba(255,255,255,.08);--glass-rim:rgba(255,255,255,.27)}
+html[data-glass=clear] .ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(255,255,255,.07);--glass-blur:6px;--glass-sat:160%}
+html[data-glass=tinted] .ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(58,58,60,.92);--glass-blur:20px}
+html[data-glass=reduced] .ink:not(.dark).in-lead .toolbar .glass{--glass-fill:#1C1C1E;--glass-blur:0px;--glass-sat:100%}
+html[data-glass=contrast] .ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(255,255,255,.08);--glass-rim:rgba(255,255,255,.27)}
 /* frame mode (address key frame=1): the device alone, for the design hub screens wall */
 body.frame{display:block;min-height:0;background:transparent}
 html:has(body.frame){background:transparent}
@@ -1915,6 +1956,10 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .device[data-profile^="ipad"] .btn,.device[data-profile^="ipad"] .island{display:none}
 .device[data-profile^="ipad"] .screen{border-radius:21px}
 .app.ipd .status .time{left:28px}.app.ipd .status .right{right:28px}
+/* every iPad profile, Split View too, keeps its earlier status bar; iPadOS 27 is not measured */
+.device[data-profile^="ipad"] .app .status .time{font:600 17px var(--font-content)}.device[data-profile^="ipad"] .app .status .right{gap:6px}
+.device[data-profile^="ipad"] .app:not(.ipd) .status .time{left:56px}.device[data-profile^="ipad"] .app:not(.ipd) .status .right{right:38px}
+.device[data-profile^="ipad"] .app .status .sig{width:19px;height:12px}.device[data-profile^="ipad"] .app .status .wifi{width:17px;height:12px}.device[data-profile^="ipad"] .app .status .bat{width:27px;height:13px;margin-left:0}
 .app.ipd>.scroll,.app.ipd>.edge,.app.ipd>.toolbar{left:var(--ipd-sb);right:var(--ipd-dw)}
 .app.ipd .scroll{--pad-b:48px}
 /* sidebar */
@@ -1941,6 +1986,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 /* detail pane */
 .ipd-detail{position:absolute;top:0;right:0;bottom:0;width:var(--ipd-dw);z-index:11;overflow:hidden;background:var(--bg);box-shadow:inset .5px 0 0 var(--sep)}
 .app.ipd .ipd-detail .scroll,.app.ipd .ipd-detail .edge,.app.ipd .ipd-detail .toolbar{left:0;right:0}
+.app.ipd .edge{height:86px} /* the iPad toolbar row ends at y = 86 */
 .app.ipd .ipd-detail .edge{opacity:0;--edge:var(--bg)}
 .app.ipd .ipd-detail.scrolled .edge{opacity:1}
 .app.ipd .ipd-detail.in-lead .edge{--edge:var(--lead)}
@@ -4430,7 +4476,7 @@ const RU_COPY = {
   "Tbilisi trip · planned": "Tbilisi trip · запланировано",
   "Fixture response": "Ответ на данных примера",
   "Preview only. Your question was not sent.": "Только просмотр. Ваш вопрос не отправлен.",
-  "No AI provider is connected. This is an offline conversation preview in Analytics.": "Поставщик ИИ не подключён. Это локальный пример диалога в аналитике.",
+  "No AI provider is connected.": "Поставщик ИИ не подключён.",
   "What did I spend in September?": "На что я потратил деньги в сентябре?",
   "Question": "Вопрос",
   "Amounts are hidden. Financial details and derived facts are hidden too.": "Суммы скрыты. Финансовые подробности и выводы из них тоже скрыты.",
@@ -4999,7 +5045,9 @@ function percentText(n) { return `${n}${S.lang === 'ru' ? '\u202f%' : '%'}`; } /
 function localizedPercent(value) { return S.lang === 'ru' ? value.toLocaleString('ru-RU', {minimumFractionDigits:2,maximumFractionDigits:2}) : value.toFixed(2); }
 function filterLabel(field, value) { return value && (field === 'Category' || field === 'Type') ? tr(value) : value || tr(field); }
 const PROFILES = { large: {width:440,height:956,label:'iPhone 18 Pro Max · 440 × 956 CSS profile'}, compact: {width:375,height:812,label:'Compact iPhone content · 375 × 812 CSS profile'} };
-const S = { profile: 'large', screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday', motion: 'full', spaces: 'one', runway: 'off' };
+const S = { profile: 'large', screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday', motion: 'full', glass: 'regular', glassfx: 'off', spaces: 'one', runway: 'off' };
+const GLASS_STATES = ['regular', 'clear', 'tinted', 'reduced', 'contrast']; /* the shared review key glass: the iOS 27 glass setting or one accessibility setting; a missing or unknown value is regular */
+const GLASS_LABELS = { regular: 'Regular (default)', clear: 'Clear', tinted: 'Tinted', reduced: 'Reduce Transparency', contrast: 'Increase Contrast (glass only)' };
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('frame') === '1') document.body?.classList.add('frame');
@@ -5015,6 +5063,8 @@ function readHash() {
   if (['monday', 'sunday'].includes(h.get('weekStart'))) S.weekStart = h.get('weekStart');
   ST.lock.authFails = h.get('auth') === 'fail';
   if (['full', 'reduced'].includes(h.get('motion'))) S.motion = h.get('motion');
+  S.glass = GLASS_STATES.includes(h.get('glass')) ? h.get('glass') : 'regular';
+  S.glassfx = h.get('glassfx') === 'on' ? 'on' : 'off';
   stSetSpaces(h.get('spaces') === 'persisted' ? 'persisted' : 'one');
 }
 function writeHash() {
@@ -5023,14 +5073,16 @@ function writeHash() {
   if (S.weekStart !== 'monday') h.set('weekStart', S.weekStart);
   if (ST.lock.authFails) h.set('auth', 'fail');
   if (S.motion !== 'full') h.set('motion', S.motion);
+  if (S.glass !== 'regular') h.set('glass', S.glass);
+  if (S.glassfx === 'on') h.set('glassfx', 'on');
   if (S.spaces !== 'one') h.set('spaces', S.spaces);
   history.replaceState(null, '', '#' + h.toString());
 }
 function statusBar() {
   return `<div class="status"><div class="time">9:41</div><div class="right">
-    <svg width="19" height="12" viewBox="0 0 19 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
-    <svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.5 9.6a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2zm0-3.3c1.6 0 3 .6 4.1 1.6l-1.4 1.4a3.9 3.9 0 0 0-5.4 0L4.4 7.9a5.8 5.8 0 0 1 4.1-1.6zm0-3.3c2.5 0 4.8 1 6.5 2.6l-1.4 1.4A7.3 7.3 0 0 0 8.5 4.9c-2 0-3.8.8-5.1 2.1L2 5.6A9.2 9.2 0 0 1 8.5 3z" transform="translate(0 -3)"/></svg>
-    <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2"/><path d="M25 4.5v4a2 2 0 0 0 0-4z" fill-opacity=".4"/></svg>
+    <svg class="sig" width="22.33" height="15" viewBox="0 0 22.33 15"><rect x="0" y="8" width="4" height="7" rx="1.2"/><rect x="6" y="5.67" width="4" height="9.33" rx="1.2"/><rect x="12.33" y="2.67" width="4" height="12.33" rx="1.2"/><rect x="18.33" y="0" width="4" height="15" rx="1.2"/></svg>
+    <svg class="wifi" width="20.67" height="15.33" viewBox="2 0 13 9.8"><path d="M8.5 9.6a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2zm0-3.3c1.6 0 3 .6 4.1 1.6l-1.4 1.4a3.9 3.9 0 0 0-5.4 0L4.4 7.9a5.8 5.8 0 0 1 4.1-1.6zm0-3.3c2.5 0 4.8 1 6.5 2.6l-1.4 1.4A7.3 7.3 0 0 0 8.5 4.9c-2 0-3.8.8-5.1 2.1L2 5.6A9.2 9.2 0 0 1 8.5 3z" transform="translate(0 -3)"/></svg>
+    <svg class="bat" width="32.33" height="15" viewBox="0 0 32.33 15"><rect x=".5" y=".5" width="28.33" height="14" rx="4.3" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2.17" y="2.17" width="25" height="10.67" rx="2.8"/><path d="M30.33 5.17v4.67a2.33 2.33 0 0 0 0-4.67z" fill-opacity=".4"/></svg>
   </div></div>`;
 }
 /* Toolbar: the inline title with the space as its subtitle (shown after the large title scrolls away), one trailing glass group (context item + More), and the labeled tinted Add (DESIGN.md §3). */
@@ -5049,7 +5101,7 @@ function toolbar() {
 const stAddButton = () => { const acct = !stOwn() && S.screen === 'capital', label = acct ? tr('Add account') : T('add'); return `<button class="tb add" type="button" data-action="${acct ? 'add-account' : 'add'}" aria-label="${esc(label)}">${sf('plus')}<span>${esc(label)}</span></button>`; }; /* a Capital view without accounts adds an account, as the empty state says */
 function tabbar() {
   if (ipdRegular()) return ipdShellExtras(); /* LANE:ipad: no tab bar at a regular width */
-  return `<nav class="tabbar glass" aria-label="${tr('Sections')}">${Object.entries(SCREENS).map(([id, s]) => `<a class="tab-item" href="#" data-go="${id}" ${id === S.screen ? 'aria-current="page"' : ''}>${sf(id === S.screen ? s[2] : s[1])}<span>${T(id)}</span></a>`).join('')}</nav><div class="home"></div>`;
+  return `<nav class="tabbar glass" aria-label="${tr('Sections')}">${Object.entries(SCREENS).map(([id, s]) => `<a class="tab-item" href="#" data-go="${id}" ${id === S.screen ? 'aria-current="page"' : ''}>${sf(s[2])}<span>${T(id)}</span></a>`).join('')}</nav><div class="home"></div>`;
 }
 
 /* All actions below are an offline prototype. They do not save records or call a provider. */
@@ -5195,6 +5247,84 @@ function menuMarkup() {
   return `<div class="menu-dim" data-action="menu-close"></div><div class="menu" role="menu" aria-label="${esc(tr(UI.menu === 'space' ? 'Space' : 'More'))}" data-opener="${esc(UI.menu)}">${groups.map((g) => g.map(item).join('')).join('<div class="msep" role="separator"></div>')}</div>`;
 }
 const focusAction = (action) => document.querySelector(`[data-action="${cssq(action)}"]`)?.focus({ preventScroll: true });
+/* Glass effects (review key glassfx=on, root screens only): lensing at the edges of the tab bar and the toolbar glass, a rim highlight that
+   follows the pointer, and a button menu that morphs from its button (moMenu). Only Chromium applies an SVG filter in backdrop-filter, so the
+   lensing needs navigator.userAgentData (a Chromium API); other browsers keep the regular blur. Chrome applies almost no blur after an SVG
+   filter in backdrop-filter, so the blur comes first, at half the regular radius, and the lens still bends visible content at the rim.
+   Filters are cached by size and stay in the page; a resize without a render keeps the earlier filter until the next render. */
+const GLASS_FX = { light: [0, 1], maps: new Map(), frame: 0 };
+const SVG_NS = 'http://www.w3.org/2000/svg';
+/* Displacement map for one glass shape: in a band near the rim the backdrop is sampled from nearer the center, strongest at the rim
+   (red = x, green = y, 128 = no move). */
+function glassLensMap(w, h, r) {
+  const key = `${w}x${h}x${r}`;
+  if (GLASS_FX.maps.has(key)) return GLASS_FX.maps.get(key);
+  const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext('2d'), img = ctx.createImageData(w, h), band = Math.max(4, Math.min(14, h * 0.3));
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const px = x + 0.5 - w / 2, py = y + 0.5 - h / 2, qx = Math.abs(px) - (w / 2 - r), qy = Math.abs(py) - (h / 2 - r);
+    const corner = qx > 0 && qy > 0, out = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)), dist = out + Math.min(Math.max(qx, qy), 0) - r;
+    let dx = 0, dy = 0;
+    if (dist < 0 && -dist < band) {
+      let nx = corner ? qx / (out || 1) : qx > qy ? 1 : 0, ny = corner ? qy / (out || 1) : qx > qy ? 0 : 1;
+      nx *= Math.sign(px) || 1; ny *= Math.sign(py) || 1;
+      const m = (1 + dist / band) ** 2;
+      dx = -nx * m; dy = -ny * m;
+    }
+    const i = (y * w + x) * 4;
+    img.data[i] = Math.round(128 + dx * 127); img.data[i + 1] = Math.round(128 + dy * 127); img.data[i + 2] = 128; img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const url = canvas.toDataURL('image/png');
+  GLASS_FX.maps.set(key, url);
+  return url;
+}
+function glassLensFilter(w, h, r) {
+  const id = `glass-lens-${w}x${h}x${r}`;
+  if (document.getElementById(id)) return id;
+  let defs = document.getElementById('glass-lens-defs');
+  if (!defs) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('width', '0'); svg.setAttribute('height', '0'); svg.setAttribute('aria-hidden', 'true'); svg.style.position = 'absolute';
+    defs = document.createElementNS(SVG_NS, 'defs'); defs.id = 'glass-lens-defs'; svg.appendChild(defs); document.body.appendChild(svg);
+  }
+  const filter = document.createElementNS(SVG_NS, 'filter'), image = document.createElementNS(SVG_NS, 'feImage'), move = document.createElementNS(SVG_NS, 'feDisplacementMap');
+  filter.id = id;
+  for (const [k, v] of Object.entries({ x: 0, y: 0, width: w, height: h, filterUnits: 'userSpaceOnUse', 'color-interpolation-filters': 'sRGB' })) filter.setAttribute(k, v);
+  for (const [k, v] of Object.entries({ href: glassLensMap(w, h, r), x: 0, y: 0, width: w, height: h, preserveAspectRatio: 'none', result: 'map' })) image.setAttribute(k, v);
+  for (const [k, v] of Object.entries({ in: 'SourceGraphic', in2: 'map', scale: Math.round(Math.min(24, h * 0.35)), xChannelSelector: 'R', yChannelSelector: 'G' })) move.setAttribute(k, v);
+  filter.append(image, move); defs.appendChild(filter);
+  return id;
+}
+/* The light direction is written on the glass elements only, so a pointer move restyles a few elements, not the whole app. */
+function glassLight(app) {
+  if (prefersReducedMotion()) GLASS_FX.light = [0, 1];
+  for (const el of app.querySelectorAll('.glass')) { el.style.setProperty('--glass-lx', GLASS_FX.light[0]); el.style.setProperty('--glass-ly', GLASS_FX.light[1]); }
+}
+function glassFx() {
+  const app = document.querySelector('.device .app');
+  if (!app?.style?.setProperty) return; /* the minimal test DOM has no style API; the effects are display only */
+  app.dataset.glassfx = S.glassfx;
+  glassLight(app);
+  const lens = S.glassfx === 'on' && !!navigator.userAgentData;
+  for (const el of app.querySelectorAll('.tabbar.glass, .toolbar .glass')) {
+    const box = el.getBoundingClientRect(), w = Math.ceil(box.width), h = Math.ceil(box.height);
+    const r = Math.round(Math.min(h / 2, parseFloat(window.getComputedStyle(el).borderTopLeftRadius) || 0));
+    const filter = lens && w && h ? `blur(calc(var(--glass-blur) * 0.5)) url(#${glassLensFilter(w, h, r)}) saturate(var(--glass-sat))` : '';
+    el.style.backdropFilter = filter; el.style.webkitBackdropFilter = filter;
+  }
+}
+/* The light comes from the pointer: the highlight sits on the rim side that faces it. Reduce Motion keeps the light at the top. */
+document.addEventListener('pointermove', (event) => {
+  if (S.glassfx !== 'on' || prefersReducedMotion()) return;
+  const device = event.target.closest?.('.device'), app = device?.querySelector('.app');
+  if (!app) return;
+  const d = device.getBoundingClientRect(), x = ((event.clientX - d.left) / d.width) * 2 - 1, y = ((event.clientY - d.top) / d.height) * 2 - 1, len = Math.hypot(x, y) || 1;
+  GLASS_FX.light = [+(-x / len).toFixed(2), +(-y / len).toFixed(2)];
+  if (!GLASS_FX.frame) GLASS_FX.frame = requestAnimationFrame(glassLightFrame);
+});
+/* One light update per frame. */
+function glassLightFrame() { GLASS_FX.frame = 0; const app = document.querySelector('.device .app'); if (app?.style?.setProperty) glassLight(app); }
 function toggleMenu(action) { UI.menu = UI.menu === action ? null : action; render(); if (!UI.menu) focusAction(action); }
 function closeMenu() { const opener = UI.menu; if (!opener) return; UI.menu = null; render(); focusAction(opener); }
 /* Trash (DESIGN.md §1: the 30-day trash stays reachable): the records moved to Trash in this session, each with Restore. Names and dates only, so the sheet is safe in hidden mode. */
@@ -5392,7 +5522,7 @@ function moSnapshot() {
     tab: { index: active, rect: moRect(tabs[active]) },
     segs,
     sheet: backdrop ? { rect: moRect(stage.querySelector('.preview-sheet')), clone: keep(backdrop) } : null,
-    menu: menu ? { clone: keep(menu) } : null,
+    menu: menu ? { clone: keep(menu), opener: menu.dataset.opener } : null,
     frame: chart ? { selector, rect: moRect(chart), clone: keep(chart) } : null,
   };
 }
@@ -5403,7 +5533,8 @@ function moLens(snap, reduced) {
   if (!nav || index < 0 || snap.tab.index < 0 || snap.tab.index === index || !from || !to || !box) return;
   const lens = document.createElement('span');
   lens.className = 'tab-lens'; lens.setAttribute('aria-hidden', 'true');
-  lens.style.cssText = `left:${to.left - box.left}px;top:${to.top - box.top}px;width:${to.width}px;height:${to.height}px;background:${window.getComputedStyle(items[index]).backgroundColor}`;
+  const cap = window.getComputedStyle(items[index], '::before'), capL = parseFloat(cap.left) || 0, capR = parseFloat(cap.right) || 0;
+  lens.style.cssText = `left:${to.left - box.left + capL}px;top:${to.top - box.top}px;width:${to.width - capL - capR}px;height:${to.height}px;background:${cap.backgroundColor}`; /* the capsule of the tab */
   nav.insertBefore(lens, nav.firstChild); nav.classList.add('lens-travel');
   const finish = () => { lens.remove(); nav.classList.remove('lens-travel'); };
   const run = reduced ? moAnimate(lens, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-reduced', then: finish })
@@ -5466,16 +5597,30 @@ function moSheet(snap, reduced) {
     if (now && Math.abs(snap.sheet.rect.height - now.height) > 2) moAnimate(panel, [{ height: `${snap.sheet.rect.height}px` }, { height: `${now.height}px` }], { dur: '--mo-dur-medium' });
   }
 }
-/* Menu: scales in from its control's corner and fades; it fades out on a copy. */
+/* Menu: scales in from its control's corner and fades; it fades out on a copy. With glass effects on, a button menu morphs from its button
+   and back on the copy; a row context menu keeps the scale. */
+const menuSource = (opener) => (S.glassfx === 'on' && opener && !/^(rec-row|occ-row):/.test(opener) ? document.querySelector(`[data-action="${cssq(opener)}"]`)?.closest('.glass') || document.querySelector(`[data-action="${cssq(opener)}"]`) : null); /* the glass capsule of a grouped button is the morph shape */
 function moMenu(snap, reduced) {
   if (reduced) return;
   const app = document.querySelector('.app'), menu = document.querySelector('.menu');
   if (menu && !snap.menu) {
+    const source = menuSource(menu.dataset.opener);
+    if (source) {
+      moAnimate(menu, moFramesOf(moMorph(menu, source, moRect(source))), { dur: '--mo-dur-medium' });
+      moList(menu, ':scope > *').forEach((part) => moAnimate(part, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short', delay: '--mo-dur-fast' }));
+      return;
+    }
     const from = `scale(${moVar('--mo-menu-from')})`;
     moAnimate(menu, [{ opacity: 0, transform: from, transformOrigin: 'top right' }, { opacity: 1, transform: 'none', transformOrigin: 'top right' }], { dur: '--mo-dur-short' });
   } else if (!menu && snap.menu && snap.menu.clone && app) {
     const ghost = moGhost(snap.menu.clone);
     ghost.classList.add('mo-out'); app.appendChild(ghost);
+    const source = menuSource(snap.menu.opener);
+    if (source) {
+      moList(ghost, ':scope > *').forEach((part) => moAnimate(part, [{ opacity: 1 }, { opacity: 0 }], { dur: '--mo-dur-fast', fill: 'forwards' }));
+      moAnimate(ghost, moFramesOf(moMorph(ghost, source, moRect(source)), true), { dur: '--mo-dur-medium', fill: 'forwards', then: () => ghost.remove() });
+      return;
+    }
     moAnimate(ghost, [{ opacity: 1 }, { opacity: 0 }], { dur: '--mo-dur-fast', fill: 'forwards', then: () => ghost.remove() });
   }
 }
@@ -5925,12 +6070,13 @@ function bindActions() {
     sentence.addEventListener('contextmenu', openContext);
     sentence.addEventListener('keydown', (event) => { if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) openContext(event); });
   });
+  glassFx();
   cashIntro();
   const menu = document.querySelector('.menu');
   if (menu) {
     document.querySelector('#scroll').setAttribute('inert', ''); document.querySelector('.tabbar')?.setAttribute('inert', ''); /* LANE:ipad: a regular width has no tab bar */
     const opener = document.querySelector(`[data-action="${cssq(UI.menu)}"]`);
-    if (opener?.getBoundingClientRect && menu.offsetParent) { const o = opener.getBoundingClientRect(), p = menu.offsetParent.getBoundingClientRect(), w = menu.offsetWidth || 0; const left = Math.max(8, Math.min((UI.menu === 'space' ? o.left : o.right - w) - p.left, p.width - w - 8)); menu.setAttribute('style', `left:${Math.round(left)}px;right:auto;top:${Math.round(o.bottom - p.top + 6)}px`); } /* the menu aligns with the leading edge of the space subtitle and the trailing edge of More, as a native Menu does, then stays 8 pt inside the app */
+    if (opener?.getBoundingClientRect && menu.offsetParent) { const o = opener.getBoundingClientRect(), p = menu.offsetParent.getBoundingClientRect(), w = menu.offsetWidth || 0; const left = Math.max(8, Math.min((UI.menu === 'space' ? o.left : o.right - w) - p.left, p.width - w - 8)); const cover = !/^(rec-row|occ-row):/.test(UI.menu), h = menu.offsetHeight, safe = document.querySelector('.device[data-profile^="ipad"]') ? 32 : 62; let top = cover ? o.top - p.top : o.bottom - p.top + 6; if (!cover && top + h > p.height - 8) top = o.top - p.top - h - 6; menu.setAttribute('style', `left:${Math.round(left)}px;right:auto;top:${Math.round(Math.max(safe, Math.min(top, p.height - h - 8)))}px`); } /* a button menu covers its opener (iOS 27 native probe): it aligns with the leading edge of the space subtitle and the trailing edge of More and starts at the opener top; a row context menu opens below its row, or above it when there is no room, so the row stays visible; every menu stays inside the safe area and 8 pt inside the app */
     const items = [...menu.querySelectorAll('[role="menuitem"],[role="menuitemradio"]')]; items[0]?.focus();
     menu.addEventListener('keydown', (event) => {
       const i = items.indexOf(document.activeElement);
@@ -5964,6 +6110,7 @@ function bindActions() {
 }
 
 function render() {
+  if (document.documentElement?.dataset) document.documentElement.dataset.glass = S.glass; /* the glass review state; the minimal test DOM has no root element */
   ORB_REVIEW.player?.dispose(); ORB_REVIEW.player = null;
   stRetainFields();
   moCancel();
@@ -5975,7 +6122,7 @@ function render() {
   const profile = PROFILES[S.profile];
   document.getElementById('stage').innerHTML = `
     <div class="meta">Shown profile · ${esc(s[0])} · ${esc(profile.label)} · ${esc(PALS.find((p) => p[0] === S.pal)[1])}, ${S.dark ? 'dark' : 'light'}, ${esc(S.size)}, ${esc(S.lead)} lead, ${esc(S.lang.toUpperCase())} application language, ${esc(S.chips)} chips, ${S.detail === 'ro' ? 'read-only space' : 'editable space'} · offline demo, records stay in this session until reload</div>
-    <div class="device" data-profile="${S.profile}" style="--screen-w:${profile.width}px;--screen-h:${profile.height}px"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span>
+    <div class="device" data-profile="${S.profile}" style="--screen-w:${profile.width}px;--screen-h:${profile.height}px"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span><span class="btn r cc" style="top:623.4px;height:103.2px"></span>
       <div class="screen"><div class="island"></div>
         <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.lead === 'ink' ? ' ink' : ''}${UI.page && UI.page.startsWith('record:') && !ipdTwoPane() ? ' page-record' : ''}${pageDef() && pageDef().def.cls ? ' ' + pageDef().def.cls : ''}${ipdAppClass() /* LANE:ipad: the regular-width shell */}" data-pal="${esc(S.pal)}" data-motion="${S.motion}" lang="${S.lang}"${ipdAppAttrs()}>
           ${statusBar()}<div class="edge"></div>${toolbar()}
@@ -6065,13 +6212,15 @@ function renderPanel() {
   document.getElementById('panel').innerHTML = `
     <h2>Screen</h2><div class="list">${Object.entries(SCREENS).map(([id, s]) => `<button type="button" aria-pressed="${id === S.screen}" data-act="screen:${id}">${s[0]}</button>`).join('')}</div>
     <h2>Difficult-data fixtures</h2><div class="opt">${REVIEW_SCENARIOS.map(([key, label]) => b(reviewScenario === key, label, 'scenario:' + key)).join('')}</div><p class="credits">Review-only synthetic inputs. Changes stay in memory. Normal restores the original fixture.</p>
-    <h2>Ask AI states</h2><div class="opt">${aitStateList().map(([key, label]) => b(aitStateOn(key), label, 'aistate:' + key)).join('') /* LANE:ai-trust */}</div><p class="credits">Review-only shortcuts to Ask AI states. The app layer offers the suggestions and the composer.</p>
+    <h2>Ask AI states</h2><div class="opt">${aitStateList().map(([key, label]) => b(aitStateOn(key), label, 'aistate:' + key)).join('') /* LANE:ai-trust */}</div><p class="credits">Review-only shortcuts to Ask AI states. No provider is called; answers use fixture data and nothing is sent. With analysis off, select Fixture answer or Recategorize example here. Enabled routes show the suggestions and composer in the app.</p>
     <h2>Appearance</h2><div class="opt">${b(!S.dark, 'Light', 'mode:light')}${b(S.dark, 'Dark', 'mode:dark')}</div>
     <h2>Lead sheet</h2><div class="opt">${b(S.lead === 'paper', 'Paper (default)', 'lead:paper')}${b(S.lead === 'ink', 'Ink', 'lead:ink', 'prop')}</div>
     <h2>Palette</h2><div class="opt">${PALS.map((p) => b(S.pal === p[0], `<span class="swatch" style="background:${p[2]}"></span>${p[1]}`, 'pal:' + p[0], p[3] ? 'prop' : '')).join('')}</div>
     <h2>Content width</h2><div class="opt">${ipdProfileRows(b) /* LANE:ipad */}</div>
     <h2>Text size</h2><div class="opt">${b(S.size === 'L', 'L (default)', 'size:L')}${b(S.size === 'xxL', 'xxL', 'size:xxL')}</div>
     <h2>Motion</h2><div class="opt">${b(S.motion === 'full', 'Full (default)', 'motion:full')}${b(S.motion === 'reduced', 'Reduced', 'motion:reduced')}</div><p class="credits">Reduced replaces every change at once, with one 0.1 s crossfade for the tab lens and the chart. The system Reduce Motion setting applies in both states.</p>
+    <h2>Glass</h2><div class="opt">${GLASS_STATES.map((g) => b(S.glass === g, GLASS_LABELS[g], 'glass:' + g)).join('')}</div><p class="credits">The iOS 27 glass setting (Clear and Tinted are estimates) or one accessibility setting. Only the glass changes.</p>
+    <h2>Glass effects</h2><div class="opt">${b(S.glassfx === 'off', 'Off (default)', 'glassfx:off')}${b(S.glassfx === 'on', 'On', 'glassfx:on')}</div><p class="credits">Lensing at the tab bar and toolbar edges (Chromium only; other browsers keep the blur), a rim highlight that follows the pointer, and a menu that morphs from its button. Browser glass stays an approximation; compare with tools/native-chrome-probe.sh.</p>
     <h2>Chips</h2><div class="opt">${b(S.chips === 'sticker', 'Sticker', 'chips:sticker')}${b(S.chips === 'flat', 'Flat', 'chips:flat')}</div>
     <h2>Overview Upcoming</h2><div class="opt">${b(S.runway === 'off', 'Compact list (default)', 'runway:off')}${b(S.runway === 'on', '14-day runway', 'runway:on', 'prop')}</div>
     <h2>Record detail</h2><div class="opt">${b(S.detail === 'rw', 'Editable space (default)', 'detail:rw')}${b(S.detail === 'ro', 'Read-only space', 'detail:ro')}</div>
@@ -6090,7 +6239,7 @@ function renderPanel() {
     if (k === 'scenario') selectReviewScenario(v);
     if (k === 'aistate') anReviewAiState(v);
     if (k === 'spaces') stSetSpaces(v);
-    if (k === 'screen') S.screen = v; if (k === 'mode') { S.dark = v === 'dark'; ST.theme = v; } if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'runway' && ['off', 'on'].includes(v)) S.runway = v; if (k === 'motion' && ['full', 'reduced'].includes(v)) S.motion = v; if (k === 'detail') { S.detail = v; UI.menu = null; } if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v; if (k === 'st') stPanel(v); if (k === 'orb') orbReview(v); if (k === 'rec') recPanel(v); if (k === 'p1') p1Panel(v); /* LANE:budget */
+    if (k === 'screen') S.screen = v; if (k === 'mode') { S.dark = v === 'dark'; ST.theme = v; } if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'runway' && ['off', 'on'].includes(v)) S.runway = v; if (k === 'motion' && ['full', 'reduced'].includes(v)) S.motion = v; if (k === 'glass' && GLASS_STATES.includes(v)) S.glass = v; if (k === 'glassfx' && ['off', 'on'].includes(v)) S.glassfx = v; if (k === 'detail') { S.detail = v; UI.menu = null; } if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v; if (k === 'st') stPanel(v); if (k === 'orb') orbReview(v); if (k === 'rec') recPanel(v); if (k === 'p1') p1Panel(v); /* LANE:budget */
     update();
     if (k === 'scenario') document.querySelector(`[data-act="scenario:${reviewScenario}"]`)?.focus();
   }));
@@ -6106,6 +6255,7 @@ function renderNotes() {
   const visible = UI.dashboard.filter((id) => !UI.hiddenBlocks.includes(id));
   const shownLead = hiddenAmounts ? 'hidden' : visible[0] || 'none';
   const leadNote = hiddenAmounts ? 'Financial values and derived cues are hidden in the app template.' : visible[0] ? `Current Overview lead: ${BLOCK_NAMES[visible[0]]}.` : 'All Overview blocks are hidden; source records remain in their sections.';
+  const acceptedDates = { harbor: '2026-10-08', stickers: '2026-10-08', 'hero-size': '2026-10-07', 'space-avatar': '2026-10-08' };
   const proposals = [
     ['stickers', 'Sticker chips', S.chips === 'sticker', 'A category tile with a white keyline, shadow, and tilt on the sentence chip and trip cover. Flat remains available.'],
     ['ink', 'Ink lead', S.lead === 'ink' && !S.dark, 'A near-black lead sheet in light appearance only. Paper is the default; dark appearance uses the dark paper surface.'],
@@ -6121,8 +6271,9 @@ function renderNotes() {
     ['flow-shortfall', 'Flow shortfall source and hidden tracks', !!document.querySelector('.flow-chart'), 'When the expense is above the income, the shortfall is a neutral source node under the Income node, the Difference node is absent, and the bands leave the pooled left column, so no band names which source paid which category. In hidden mode Flow keeps neutral equal tracks with one Difference track on the right whatever its sign, and drops the bands, the amounts, the category names, and the colors. DESIGN.md section 5 names a shortfall node and one neutral node in hidden mode but gives neither a place nor a track layout.'],
     ['upcoming-runway', 'Upcoming runway', !!document.querySelector('.runway'), 'On Overview the Upcoming block draws the next 14 days as one row of the calendar tiles above its three rows: a 26 pt wide tile with the category tint, a disc, a +N count, and the day number, and the weekday initial above it. The runway is not a control and has one text label that lists every day with an item. It shows only under Overview Upcoming · 14-day runway; the default is the compact list of DESIGN.md section 4.'],
     ['motion-timing', 'Motion timings and the selection bounce', !prefersReducedMotion(), 'The durations (0.12, 0.2, 0.35, and 0.45 s), the 250 ms hold before a scrub, and a selection overshoot of about 1 % of the travel are review values. DESIGN.md section 10 names only about 0.2 s for show and a bounce of about 0.1, and it claims no approved timing constants. The native values need a check on a real screen.'],
-    ['hero-size', '48 pt lead hero', S.size === 'L' && !hiddenAmounts && !!document.querySelector('.scroll .hero:not(.hero-state)'), 'A nominal 48 pt hero in the normal-size CSS template; larger text changes its size. The card hero uses 34 pt.'],
-    ['space-avatar', 'Space avatar', true, 'A glass avatar with the space monogram at the leading toolbar edge of every root screen opens Settings with the space switcher. The monogram is the first grapheme of the name (two or three letters when spaces would share it) on a neutral disc, and the tint appears only as the ring of the current space and the focus ring; this is also a proposal. The space subtitle keeps a quick switcher menu. DESIGN.md §3 asks for one consistent account or space menu and does not fix its control.'],
+    ['hero-size', '48 pt lead hero', S.size === 'L' && !hiddenAmounts && !!document.querySelector('.scroll .hero:not(.hero-state)'), 'DESIGN.md §2: a 48 pt hero on a lead sheet and 34 pt on a card in the page; both scale with the Large Title style.'],
+    ['space-avatar', 'Space avatar', true, 'DESIGN.md §3: the leading space avatar opens Settings on every root; the large-title space subtitle opens the quick space menu.'],
+    ['space-monogram', 'Space monogram details', true, 'The neutral disc, first grapheme (two or three letters for duplicate initials), and current-space tint ring are review details. The accepted avatar route does not accept these details.'],
   ];
   document.getElementById('notes').innerHTML = `<h2>Shown · this HTML template</h2><p>${esc(NOTES[S.screen])}</p>
     ${S.screen === 'overview' ? `<p data-shown-lead="${esc(shownLead)}">${esc(leadNote)}</p>` : ''}
@@ -6143,7 +6294,7 @@ function renderNotes() {
     <p><b>Motion.</b> One set of tokens on the page root drives every custom motion: four durations (0.12, 0.2, 0.35, and 0.45 s), one curve with no overshoot, and one selection curve with a peak overshoot of about 1 %. The tab lens and the segment thumb slide to the new item and are the only objects that bounce; the new tab symbol bounces once and the screen body swaps at once. A period step, a save from a sheet, or a change of data rolls only the changed digits of the hero figure, crossfades the sentence values, and moves each Over time column from its old height to its new height, never through zero. A first view, a tab return, and a show after hidden mode stay still. A change of mode or range fades the old chart out and the new one in, inside a frame whose height moves without overshoot, with no growth from zero and no stagger. Add opens its sheet from the capsule and the More menu scales in from its control; both close backward, and the backdrop fades. Hide replaces the values at once; show fades them in over 0.2 s, and a hide stops a running show. Touch and hold on the Over time columns, then drag, to scrub: a quiet band snaps to a covered week, the readout crossfades, the marks keep their color, a week with no covered records is never selected, and release keeps the selection. The Motion control in the panel switches Full and Reduced (address key motion). Reduced and the system Reduce Motion setting replace each change at once, with a 0.1 s crossfade for the tab lens and the chart. The browser timing is a review aid and does not establish native timing.</p>
     ${ipdNotesLine() /* LANE:ipad */}
     <h2>Design decisions and open proposals</h2>
-    ${proposals.map(([id, label, shown, detail]) => `<p data-proposal="${id}" data-status="${['harbor', 'stickers'].includes(id) ? 'accepted' : 'proposed'}" data-shown="${shown}"><b>${label}.</b> ${esc(detail)} <small>${['harbor', 'stickers'].includes(id) ? 'Accepted 2026-10-08' : ((shown ? 'Selected for this review' : 'Not active in this review') + '; owner acceptance is pending.')}</small></p>`).join('')}
+    ${proposals.map(([id, label, shown, detail]) => `<p data-proposal="${id}" data-status="${acceptedDates[id] ? 'accepted' : 'proposed'}" data-shown="${shown}"><b>${label}.</b> ${esc(detail)} <small>${acceptedDates[id] ? 'Accepted ' + acceptedDates[id] : ((shown ? 'Selected for this review' : 'Not active in this review') + '; owner acceptance is pending.')}</small></p>`).join('')}
     <h2>Checked · source and template only</h2>
     <p>Node VM tests cover URL validation, generated templates, and dispatched control events. Independent decimal calculations check the actual ledger. The test harness has no layout or accessibility engine. See <a href="../../../openspec/changes/fix-root-mockup-p1/evidence.md">P1 evidence</a>, <a href="../../../openspec/changes/fix-root-mockup-p2/evidence.md">P2 evidence</a>, <a href="../../../openspec/changes/fix-root-mockup-design-p1/evidence.md">design P1 evidence</a>, and <a href="../../../openspec/changes/fix-root-mockup-design-p2/evidence.md">design P2 evidence</a>, and <a href="root-screens.handoff.md">native handoff</a> for exact checks and limits.</p>
     <p><b>Unrun.</b> Browser rendering, clipping, contrast, touch targets, real-browser focus, responsive layout, VoiceOver, native Liquid Glass, and native actions. Content-width profiles, wrapping CSS, and a text-size selector do not establish browser layout or native Dynamic Type.</p>`;
@@ -8336,7 +8487,7 @@ Object.entries({
   "OpenAI receives the selected data. You pay with your ChatGPT plan.": "Выбранные данные получает OpenAI. Вы платите по своему тарифу ChatGPT.", "OpenAI receives the selected data. You pay with your API account.": "Выбранные данные получает OpenAI. Вы платите через свой аккаунт API.",
   "Anthropic receives the selected data. You pay with your API account.": "Выбранные данные получает Anthropic. Вы платите через свой аккаунт API.", "OpenRouter and its selected model provider receive the selected data. You pay with your API account.": "Выбранные данные получают OpenRouter и выбранный провайдер модели. Вы платите через свой аккаунт API.",
   "Veyrandi never switches to another route or provider by itself.": "Veyrandi никогда не переключается на другой способ или провайдера сам.", "Before each request": "Перед каждым запросом", "Review the data to send": "Проверять отправляемые данные",
-  "AI analysis is off": "Анализ ИИ выключен", "Choose a route": "Выбрать способ", "Preview only, nothing is sent from this prototype.": "Только просмотр: из этого прототипа ничего не отправляется.", "Preview only. Your question was not sent. Try the fixture example to inspect a response state.": "Только просмотр. Ваш вопрос не отправлен. Откройте ответ на данных примера, чтобы увидеть состояние ответа.", "Choose a route in Settings to ask a question. The examples below use fixture data. Nothing is sent or saved.": "Чтобы задать вопрос, выберите способ в настройках. Примеры ниже используют данные примера. Ничего не отправляется и не сохраняется.", "No analysis runs yet": "Запусков анализа пока нет", "A run appears here after you send a question. Runs stay on this iPhone.": "Запуск появится здесь после отправки вопроса. Запуски хранятся на этом iPhone.",
+  "AI analysis is off": "Анализ ИИ выключен", "Choose a route": "Выбрать способ", "Review the selected data before you send a question.": "Проверьте выбранные данные перед отправкой вопроса.", "Preview only. Your question was not sent. Try the fixture example to inspect a response state.": "Только просмотр. Ваш вопрос не отправлен. Откройте ответ на данных примера, чтобы увидеть состояние ответа.", "Choose a route in Settings to ask a question.": "Чтобы задать вопрос, выберите способ в настройках.", "No analysis runs yet": "Запусков анализа пока нет", "A run appears here after you send a question. Runs stay on this iPhone.": "Запуск появится здесь после отправки вопроса. Запуски хранятся на этом iPhone.",
   "History": "История", "Analysis runs": "Запуски анализа", "Stored on this iPhone": "Хранятся на этом iPhone", "Review the data flow": "Проверьте передачу данных", "Sent for each question": "Отправляется с каждым вопросом",
   "Category totals for the period": "Итоги по категориям за период", "The records that you select": "Выбранные вами операции", "Not sent: account numbers, the recovery kit, and other spaces.": "Не отправляется: номера счетов, набор восстановления и другие пространства.",
   "Administrator": "Администратор", "Editor": "Редактор", "Viewer": "Наблюдатель", "Full control, including members and deletion of the space.": "Полный доступ, включая участников и удаление пространства.",
@@ -9407,7 +9558,7 @@ const REC_PANEL_ROWS = [
   { h: 'Save', opts: [['save-ok', 'Succeeds', () => !REC.panel.fail], ['save-fail', 'Save fails', () => REC.panel.fail]], set: (v) => { REC.panel.fail = v === 'save-fail'; }, credits: 'When Save fails, Save changes nothing and shows Could not save with Retry. The draft stays. Retry succeeds once Save is switched back.' },
   { h: 'Connection', opts: [['net-online', 'Online', () => REC.panel.net === 'online'], ['net-offline', 'Offline', () => REC.panel.net === 'offline']], set: (v) => { REC.panel.net = v.slice(4); }, credits: 'Offline shows the cached rate caption and saves records as waiting to sync.' },
 ];
-const recPanelMarkup = (b) => recSelSync() + `<h2>Records and entry</h2><p class="credits">Entries stay in memory. A reload restores the fixture.</p>${REC_PANEL_ROWS.map((r) => `<h2>${r.h}</h2><div class="opt">${r.opts.map(([v, label, on]) => b(on(), label, 'rec:' + v)).join('')}</div><p class="credits">${r.credits}</p>`).join('')}`;
+const recPanelMarkup = (b) => { recSelSync(); return `<h2>Records and entry</h2><p class="credits">Entries stay in memory. A reload restores the fixture.</p>${REC_PANEL_ROWS.map((r) => `<h2>${r.h}</h2><div class="opt">${r.opts.map(([v, label, on]) => b(on(), label, 'rec:' + v)).join('')}</div><p class="credits">${r.credits}</p>`).join('')}`; };
 function recPanel(v) { const row = REC_PANEL_ROWS.find((r) => r.opts.some((o) => o[0] === v)); if (row) row.set(v); }
 
 /* ----- copy ----- */
@@ -18809,12 +18960,12 @@ function aiPage() {
   const scope = aiScopeText();
   const [rLabel, rSub] = ST_AI[route];
   /* the analysis route from Settings: Off shows the off state and a route link instead of the composer; a route shows its cell and where the data goes */
-  const status = off ? `<h2 class="ai-off">${tr("AI analysis is off")}</h2><p class="private-note">${tr("No AI provider is connected. This is an offline conversation preview in Analytics.")}</p>` : `<div class="grp">${stCell(rLabel, { icon: 'sparkles', sub: esc(tr(rSub)), action: 'st-page:ai' })}</div><p class="private-note">${tr(route === 'device' ? 'On this iPhone. Nothing leaves your device.' : 'Preview only, nothing is sent from this prototype.')}</p>`;
+  const status = off ? `<h2 class="ai-off">${tr("AI analysis is off")}</h2><p class="private-note">${tr("No AI provider is connected.")}</p>` : `<div class="grp">${stCell(rLabel, { icon: 'sparkles', sub: esc(tr(rSub)), action: 'st-page:ai' })}</div><p class="private-note">${tr(route === 'device' ? 'On this iPhone. Nothing leaves your device.' : 'Review the selected data before you send a question.')}</p>`;
   const lead = `<div class="lead">${trow(tr('Ask AI'), '')}<button type="button" class="aiscope" data-action="ai-scope" aria-haspopup="dialog" aria-label="${esc(msg('anAiScopeLabel', { scope }))}"><span>${esc(scope)}</span>${sf('chevron.down')}</button>${status}</div>`;
   const bubble = asked && st !== 'idle' ? `<div class="aiq"><p>${esc(hiddenAmounts && /\d/.test(asked) ? tr('Amounts are hidden') : asked)}</p></div>` : ''; /* a typed amount does not stay on screen after the person hides amounts */
   const suggestions = `<div class="aisugs" role="group" aria-label="${esc(tr('Suggested questions'))}"><button type="button" class="aisug" data-action="ai-example">${sf('chart.bar')}<span>${esc(tr(AN_AI_SPEND))}</span></button><button type="button" class="aisug" data-action="ai-example-move">${sf('tag')}<span>${esc(tr(AN_AI_MOVE))}</span></button></div>`;
   const deviceOff = route === 'device' && !aitReady();
-  const body = st === 'idle' ? (deviceOff ? '' : suggestions)
+  const body = st === 'idle' ? (off || deviceOff ? '' : suggestions)
     : st === 'example' ? anAiAnswer()
     : AIT_LIVE.includes(st) ? aitPriorLines() + aitProgress(run) + (st === 'reading' ? '' : aitProvCard())
     : st === 'refused' ? aitRefusalCard(run)
@@ -18824,7 +18975,7 @@ function aiPage() {
     : anAiStateBlock();
   const readyLine = route === 'device' && aitReady() && (AIR.readyNote || st === 'unavailable') ? `<p class="private-note" role="status">${esc(tr('Ready on this iPhone.'))}</p>` : '';
   const composer = `<div class="aicomp"><div><input id="ai-query" type="text" maxlength="200" value="${esc(UI.aiQuery)}" placeholder="${esc(tr('Ask about this scope'))}" aria-label="${esc(tr('Question'))}" enterkeyhint="send" autocomplete="off"><button type="button" class="aisend" data-action="ai-submit" aria-label="${esc(tr('Send'))}"><span>${sf('arrow.up')}</span></button></div></div>`;
-  const choose = `<p>${tr("Choose a route in Settings to ask a question. The examples below use fixture data. Nothing is sent or saved.")}</p>${actionButton('Choose a route', 'st-page:ai')}`;
+  const choose = `<p>${tr("Choose a route in Settings to ask a question.")}</p>${actionButton('Choose a route', 'st-page:ai')}`;
   /* the offline Thinking Orbs processing example is a review aid: the review panel starts it (Processing example › Start example), so the app layer shows no demo control (docs/design/AGENTS.md Layers) */
   return `${lead}<div class="page ai-page">${off ? choose : ''}${bubble}${orbStatus()}${body}${deviceOff ? aitDeviceBlock() : readyLine}${off ? '' : composer}</div>`;
 }
@@ -18839,11 +18990,11 @@ Object.assign(ACTION_HANDLERS, {
     aitStart(query, el, true);
   },
   'ai-example': (_a, el) => {
-    if (ST.ai.route === 'off') { aitClear(); AIR.run = null; UI.aiState = 'example'; UI.aiQuery = ''; UI.aiAsked = tr(AN_AI_SPEND); render(); return; }
+    if (ST.ai.route === 'off') return; /* route-off examples are selected in the review panel */
     aitStart(tr(AN_AI_SPEND), el);
   },
   'ai-example-move': (_a, el) => {
-    if (ST.ai.route === 'off') { aitClear(); AIR.run = null; UI.aiQuery = ''; UI.aiAsked = tr(AN_AI_MOVE); anAiPrepare(); return; }
+    if (ST.ai.route === 'off') return;
     aitStart(tr(AN_AI_MOVE), el);
   },
   'ait-send': () => {

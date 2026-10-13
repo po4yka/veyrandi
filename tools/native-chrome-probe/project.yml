@@ -1,0 +1,36 @@
+# Throwaway SwiftUI probe for native glass chrome; tools/native-chrome-probe.sh builds it in a temporary folder.
+name: ChromeProbe
+options:
+  bundleIdPrefix: dev.po4yka.probe
+  deploymentTarget:
+    iOS: "26.0"
+settings:
+  base:
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    SWIFT_VERSION: "6.0"
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  ChromeProbe:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      base:
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1"
+  ChromeProbeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: ChromeProbe
+schemes:
+  ChromeProbe:
+    build:
+      targets:
+        ChromeProbe: all
+        ChromeProbeUITests: [test]
+    test:
+      targets: [ChromeProbeUITests]

@@ -6252,7 +6252,7 @@ console.log(JSON.stringify({changed, after: JSON.parse(run('JSON.stringify(AIR.s
         data = browser(EV_PRE + """
 const out = {};
 for (const route of ['device', 'chatgpt', 'openai', 'anthropic', 'openrouter']) { answer(route); out[route] = {id: res().model, text: cardText()}; }
-aiGo('off'); click('ai-example'); out.off = {text: cardText(), label: q('.aians').getAttribute('aria-label')};
+aiGo('off'); panel('aistate:example'); out.off = {text: cardText(), label: q('.aians').getAttribute('aria-label')};
 console.log(JSON.stringify(out));
 """)
         for route, identity in EV_ROUTES.items():
@@ -6264,7 +6264,7 @@ console.log(JSON.stringify(out));
 
     def test_the_off_route_example_answer_follows_the_current_scope_and_is_never_stale(self):
         data = browser(EV_PRE + """
-aiGo('off'); setScope('aie-period:week'); click('ai-example');
+aiGo('off'); setScope('aie-period:week'); panel('aistate:example');
 console.log(JSON.stringify({text: cardText(), stale: !!q('.aie-stale')}));
 """)
         self.assertIn('You spent ≈ €137.97 between 21 Sep and 24 Sep.', data['text'])  # the week holds the converted record (taste audit 2026-10-12, BL-1)

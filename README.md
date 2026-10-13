@@ -98,11 +98,17 @@ Claude Code and a locked MCP bridge for Codex. Prepare the unsigned iOS index:
 ./tools/prepare-swift-lsp.sh
 claude plugin marketplace add ./.claude/plugins --scope project
 claude plugin install swift-lsp@veyrandi-agent-tools --scope project
+claude plugin install veyrandi-automation@veyrandi-agent-tools --scope project
 node tools/test-swift-lsp.mjs
 ```
 
 Restart the agent client after setup. See [Swift LSP setup](docs/swift-lsp.md)
-for tool discovery, index refresh, and limitations.
+for tool discovery, index refresh, and limitations. The `veyrandi-automation`
+plugin adds Claude Code hooks and subagents; see
+[Claude Code automation](docs/agent-workflow.md#claude-code-automation).
+Codex reads the same hooks, agents, command rules, and Xcode MCP bridge from
+`.codex/` in a trusted project; review the hooks once with `/hooks`. See
+[Codex automation](docs/agent-workflow.md#codex-automation).
 
 ## Tests
 

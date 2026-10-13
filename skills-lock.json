@@ -143,7 +143,7 @@
         "references/render-check.md": "87fc868e04cb40172a03b4f3f2d259c6f653ac72928a69fe555306e459337dbf",
         "references/sf-symbols-export.md": "dd968ddd97fd0a5e3be837effd758d702ecdb387a8d324c00312883e83ed3bf5",
         "references/taste-review.md": "cff111b64f375959a3085454e0ae9e148d5eb5a63d5fc07e283825efdebd4203",
-        "references/visual-system.md": "f190f47a0d61cc3229bd9cf1e17053877950bf43b1c2ced782d760c8bc3778f4",
+        "references/visual-system.md": "c124296102cfa26cf227153f2db08f44a483ecb69d9e5f858edfe2ae4e13b958",
         "scripts/export-sf-symbols.py": "c12c94c644a6445637064d36ccfb08eec346098a09c03ccd9b1689160644017d",
         "scripts/mockup-map.py": "2d8d0d555b825200d9558cc445dfe16c58e04f8abc7f17b3610b98014a0f2905",
         "scripts/render-audit.js": "345081ea452dca593040bb2020e7be075388ccafd2a1d1d569b4903855ef00ab",
@@ -155,7 +155,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "eb5e9bb68b4f7e370f6025d8f6db8e650464e9770700b993ad7e3145469be5c0"
+      "tree_sha256": "eb4ca9308c0c9cc6486cad054283493d23e9ebb184b4e59d4a12d15952da6038"
     },
     "ios-mockup-implementation": {
       "files_sha256": {

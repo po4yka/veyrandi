@@ -24,12 +24,12 @@
 /* --- page tokens, light --- */
 .app{
   --bg:#FFFFFF; --label:#000; --label2:rgba(60,60,67,.60); --label3:rgba(60,60,67,.30); --cap:rgba(60,60,67,.80);
-  --sep:rgba(60,60,67,.29); --fill:rgba(120,120,128,.16); --fill2:rgba(118,118,128,.12);
+  --sep:rgba(60,60,67,.29); --edge-line:rgba(0,0,0,.10); --fill:rgba(120,120,128,.16); --fill2:rgba(118,118,128,.12);
   --ink:#1D1D1F; --track:rgba(118,118,128,.16);
   --pos:#00812F; --warn:#B94E00; --neg:#D41329; --neutral:#6C6C70;
   --c-housing:#7D5B43; --c-groceries:#008575; --c-eating:#A16A00; --c-transport:#007EAE; --c-travel:#743DD4;
   --c-subs:#B02FC2; --c-health:#C4267A; --c-fees:#6A7B27; --c-uncat:#6C6C70;
-  --glass-fill:rgba(250,250,253,.72); --glass-rim:rgba(255,255,255,.95); --glass-edge:rgba(0,0,0,.10); --glass-shadow:rgba(0,0,0,.08);
+  --glass-fill:rgba(249,249,249,.78); --glass-rim:rgba(255,255,255,.95); --glass-edge:rgba(0,0,0,.10); --glass-side:rgba(0,0,0,.22); --glass-shadow:rgba(0,0,0,.05); --glass-blur:16px; --glass-sat:180%; --glass-edge-w:.33px; --lift-shadow:rgba(0,0,0,.08);
   --glass-ink:#000;
   --status-ink:#000;
   /* lead sheet: the grouped background (Paper) by default */
@@ -40,12 +40,12 @@
 }
 .app.dark{
   --bg:#000; --label:#FFF; --label2:rgba(235,235,245,.60); --label3:rgba(235,235,245,.30); --cap:rgba(235,235,245,.60);
-  --sep:rgba(84,84,88,.65); --fill:rgba(120,120,128,.32); --fill2:rgba(118,118,128,.22);
+  --sep:rgba(84,84,88,.65); --edge-line:rgba(255,255,255,.10); --fill:rgba(120,120,128,.32); --fill2:rgba(118,118,128,.22);
   --ink:#F2F2F7; --track:rgba(118,118,128,.28);
   --pos:#30D158; --warn:#FF9230; --neg:#FF5B5D; --neutral:#98989D;
   --c-housing:#B78A66; --c-groceries:#00DAC3; --c-eating:#FFD600; --c-transport:#53D1FF; --c-travel:#B082F7;
   --c-subs:#E33EFA; --c-health:#FF5FAE; --c-fees:#BCD155; --c-uncat:#8E8E93;
-  --glass-fill:rgba(255,255,255,.13); --glass-rim:rgba(255,255,255,.35); --glass-edge:rgba(0,0,0,.40); --glass-shadow:rgba(0,0,0,.40);
+  --glass-fill:rgba(255,255,255,.13); --glass-rim:rgba(255,255,255,.35); --glass-side:transparent; --glass-edge:rgba(0,0,0,.40); --glass-shadow:rgba(0,0,0,.40); --lift-shadow:rgba(0,0,0,.40);
   --glass-ink:#FFF; --status-ink:#FFF;
   --lead:#1C1C1E; --lead-ink:#FFF; --lead-ink2:rgba(235,235,245,.60); --lead-ink3:rgba(235,235,245,.30); --lead-cap:rgba(235,235,245,.60);
   --lead-fill:rgba(255,255,255,.10); --lead-track:rgba(255,255,255,.16); --lead-pos:#30D158; --lead-warn:#FF9230; --lead-neg:#FF5B5D; --lead-mix:22%;
@@ -105,11 +105,14 @@ aside h2:first-child{margin-top:0}
 .device::before{content:"";position:absolute;inset:7.24px;border-radius:70px;border:1px solid rgba(255,255,255,.08);pointer-events:none}
 .device .btn{position:absolute;background:#1a1a1c;border-radius:3px}
 .device .btn.l{left:-2px;width:3px}.device .btn.r{right:-2px;width:3px}
+.device .btn.cc{right:-1px;width:2px;background:#2C2C30} /* Camera Control: a flush sapphire strip, so it does not stand out from the frame */
 .screen{position:absolute;left:15.5px;top:15.5px;width:440px;height:956px;border-radius:62px;overflow:hidden;background:var(--bg)}
 .island{position:absolute;left:172.67px;top:14px;width:94.67px;height:36.67px;border-radius:18.33px;background:#000;z-index:30}
 .status{position:absolute;left:0;right:0;top:0;height:62px;z-index:20;pointer-events:none;color:var(--status-ink);transition:color var(--mo-dur-short)}
-.status .time{position:absolute;left:56px;top:23px;width:66px;text-align:center;font:600 17px var(--font-content)}
-.status .right{position:absolute;right:38px;top:25px;display:flex;gap:6px;align-items:center}
+/* iOS 27.0 Simulator, iPhone 18 Pro Max: the time is SF 19 Semibold centered at x = 90.5; the glyphs end at x = 394 */
+.status .time{position:absolute;left:57.5px;top:23px;width:66px;text-align:center;font:600 19px/1 var(--font-content)}
+.status .right{position:absolute;right:46px;top:25px;display:flex;gap:8px;align-items:center}
+.status .right .bat{margin-left:.67px}
 .status svg{display:block;fill:currentColor}
 
 /* ===== app layer ===== */
@@ -117,9 +120,10 @@ aside h2:first-child{margin-top:0}
 .app.in-lead{--status-ink:var(--lead-ink)}
 .scroll{position:absolute;inset:0;overflow:auto;padding:0 0 120px;scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
-.edge{position:absolute;left:0;right:0;top:0;height:150px;z-index:10;pointer-events:none;opacity:0;transition:opacity var(--mo-dur-short)}
-.edge::before{content:"";position:absolute;inset:0;background:var(--edge,var(--bg));opacity:.96;-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
-.edge::after{content:"";position:absolute;inset:0;backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);-webkit-mask:linear-gradient(#000 76%,transparent);mask:linear-gradient(#000 76%,transparent)}
+/* iOS 27 scroll edge: a hard band to the toolbar bottom with a hairline, no fade (iOS 27.0 native probe) */
+.edge{position:absolute;left:0;right:0;top:0;height:116px;z-index:10;pointer-events:none;opacity:0;transition:opacity var(--mo-dur-short);box-shadow:0 .33px 0 var(--edge-line)}
+.edge::before{content:"";position:absolute;inset:0;background:var(--edge,var(--bg));opacity:.96}
+.edge::after{content:"";position:absolute;inset:0;backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%)}
 .scrolled .edge{opacity:1}
 .in-lead .edge{--edge:var(--lead)}
 /* toolbar: leading space capsule, centered inline title after the large title scrolls away, trailing group and Add */
@@ -131,17 +135,17 @@ aside h2:first-child{margin-top:0}
 .in-lead .toolbar .ttl small{color:var(--lead-ink2)}
 .in-lead .toolbar .ttl{color:var(--lead-ink)}
 .past-title .toolbar .ttl{opacity:1}
-.glass{background:var(--glass-fill);backdrop-filter:blur(16px) saturate(180%);-webkit-backdrop-filter:blur(16px) saturate(180%);
-  box-shadow:inset 0 0 0 .5px var(--glass-rim),inset 0 1px 0 var(--glass-rim),0 0 0 .67px var(--glass-edge),0 8px 24px var(--glass-shadow),0 1px 3px rgba(0,0,0,.06)}
+.glass{background:var(--glass-fill);backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));
+  box-shadow:inset 0 0 0 .5px var(--glass-rim),inset 0 1px 0 var(--glass-rim),inset .33px 0 0 var(--glass-side),inset -.33px 0 0 var(--glass-side),0 0 0 var(--glass-edge-w) var(--glass-edge),0 4px 14px var(--glass-shadow),0 1px 3px rgba(0,0,0,.06)}
 /* glass over the ink lead (light appearance): the dark variant; the tab bar keeps the page tokens */
-.ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(255,255,255,.13);--glass-rim:rgba(255,255,255,.35);--glass-edge:rgba(0,0,0,.40);--glass-shadow:rgba(0,0,0,.40);--glass-ink:#FFF}
+.ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(255,255,255,.13);--glass-rim:rgba(255,255,255,.35);--glass-edge:rgba(0,0,0,.40);--glass-shadow:rgba(0,0,0,.40);--lift-shadow:rgba(0,0,0,.40);--glass-ink:#FFF}
 .tb{height:44px;min-width:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;font:400 17px var(--font-content);color:var(--glass-ink);border:0;cursor:pointer;transition:color var(--mo-dur-short);box-sizing:border-box}
 .tb.space{padding:0 12px 0 14px;font-weight:600}
 .tb.space .sf{font-size:10px;opacity:.7}
 .tb.group{padding:0;gap:0}
 .tb.group .ib{width:44px;height:44px;border:0;background:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .tb .sf{font-size:17px}
-.tb.add{background:var(--tint);color:var(--on-tint);font-weight:600;padding:0 14px 0 12px;box-shadow:0 0 0 .67px rgba(0,0,0,.06),0 6px 18px var(--glass-shadow)}
+.tb.add{background:var(--tint);color:var(--on-tint);font-weight:600;padding:0 14px 0 12px;box-shadow:0 0 0 .67px rgba(0,0,0,.06),0 6px 18px var(--lift-shadow)}
 .tb.add .sf{font-size:15px}
 .sf{display:inline-block;fill:currentColor}.sf path{fill:currentColor}
 .lc{display:inline-block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
@@ -445,7 +449,7 @@ svg.pace .lbl.delta{font-weight:600}
 /* the save bar: the button names the amount; it stays above the keyboard */
 .savebar{position:absolute;left:0;right:0;bottom:0;padding:10px 16px 30px;background:var(--lead);z-index:2;box-shadow:0 -.5px 0 var(--sep)}
 .savebar.kb-up{bottom:300px;padding-bottom:10px}
-.btn-primary{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border-radius:25px;border:0;background:var(--tint);color:var(--on-tint);font:600 17px var(--font-content);cursor:pointer;box-shadow:0 6px 18px var(--glass-shadow)}
+.btn-primary{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border-radius:25px;border:0;background:var(--tint);color:var(--on-tint);font:600 17px var(--font-content);cursor:pointer;box-shadow:0 6px 18px var(--lift-shadow)}
 .btn-secondary{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border-radius:25px;border:0;background:var(--fill2);color:var(--tint-text,var(--tint));font:600 17px var(--font-content);cursor:pointer;margin-top:10px}
 .btn-primary[disabled]{background:var(--fill);color:var(--label3);box-shadow:none;cursor:default}
 /* decimal pad, drawn for review: no Return key */
@@ -467,7 +471,7 @@ svg.pace .lbl.delta{font-weight:600}
 .ask-dim{position:absolute;inset:0;background:rgba(0,0,0,.25);z-index:55}
 .ask{position:absolute;right:14px;top:120px;width:250px;z-index:60}
 .ask.bottom{left:12px;right:12px;top:auto;bottom:26px;width:auto}
-.ask .box{border-radius:22px;overflow:hidden;background:var(--glass-fill);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 0 0 .5px var(--glass-rim),0 12px 32px rgba(0,0,0,.28)}
+.ask .box{border-radius:22px;overflow:hidden;background:var(--glass-fill);backdrop-filter:blur(calc(var(--glass-blur) * 1.5)) saturate(var(--glass-sat));-webkit-backdrop-filter:blur(calc(var(--glass-blur) * 1.5)) saturate(var(--glass-sat));box-shadow:inset 0 0 0 .5px var(--glass-rim),0 12px 32px rgba(0,0,0,.28)}
 .dark .ask .box{background:rgba(44,44,46,.85)}
 .ask .box .t{font:400 13px/1.4 var(--font-content);color:var(--label2);padding:12px 16px}
 .ask .box .t b{color:var(--label);font-weight:600;font-size:15px}
@@ -581,7 +585,30 @@ button.row{width:100%;border:0;background:none;margin:0;padding:11px 0;font:inhe
 .app.xl .fc-head h3,.app.xl .fc-head .v{font-size:20px}.app.xl .fc-read{min-height:130px}.app.xl .fc-read .fr-big{font-size:38px}.app.xl .fc-read .fr-k,.app.xl .fc-read .fr-dates{font-size:16px}.app.xl .fc-read .fr-sub{font-size:17px}.app.xl .fc-read{font-size:18px}.app.xl .rd-lbl,.app.xl .shr .pc{font-size:15px}.app.xl .subcost .cap3{font-size:18px}.app.xl .dhead h3{font-size:28px}
 
 @media (prefers-reduced-motion:reduce){.app *,.app *::before,.app *::after{transition-duration:0s!important}}
+/* Press feedback (iOS 27 glass controls): a pressed glass control scales to 0.96 and brightens, then returns. The tab bar keeps its own lens.
+   With Reduce Motion it only brightens. */
+.app .glass:not(.tabbar){transition:color var(--mo-dur-short),transform var(--mo-dur-short) var(--mo-ease),filter var(--mo-dur-short) var(--mo-ease)} /* the group capsule scales as one shape when one of its items is pressed */
+.app .glass:not(.tabbar):active{transform:scale(.96);filter:brightness(1.06)}
+@media (prefers-reduced-motion:reduce){.app .glass:not(.tabbar):active{transform:none}}
 
+/* Glass review states (shared key glass; the attribute sits on <html>): the iOS 27 Liquid Glass setting (clear, tinted) or one accessibility setting
+   (reduced = Reduce Transparency, contrast = Increase Contrast). Only the glass tokens change. Clear and tinted are estimates: no tool sets the iOS 27 setting.
+   Reduced follows the visual system reference (opaque, no blur). Contrast follows the native probe (tools/native-chrome-probe.sh): iOS 27 Increase Contrast
+   keeps the light glass fill and the tab bar, and darkens the light menu edge slightly (gray level 207 to 200 of 255). In dark it darkens the fill (71 to 45 over the
+   same list) and dims the rim (113 to 89). It also changes the colors of text and controls, which these states do not cover. */
+html[data-glass=clear] .app{--glass-fill:rgba(249,249,249,.36);--glass-blur:6px;--glass-sat:160%;--glass-edge:rgba(0,0,0,.16)}
+html[data-glass=clear] .app.dark{--glass-fill:rgba(255,255,255,.07);--glass-edge:rgba(0,0,0,.30)}
+html[data-glass=tinted] .app{--glass-fill:rgba(246,246,246,.92);--glass-blur:20px;--glass-edge:rgba(0,0,0,.22)}
+html[data-glass=tinted] .app.dark{--glass-fill:rgba(58,58,60,.92);--glass-edge:rgba(0,0,0,.45)}
+html[data-glass=reduced] .app{--glass-fill:#FFFFFF;--glass-blur:0px;--glass-sat:100%}
+html[data-glass=reduced] .app.dark{--glass-fill:#1C1C1E}
+html[data-glass=contrast] .app:not(.dark) .menu{--glass-edge:rgba(0,0,0,.26)} /* light: only the menu edge darkens; the tab bar does not change */
+html[data-glass=contrast] .app.dark{--glass-fill:rgba(255,255,255,.08);--glass-rim:rgba(255,255,255,.27)}
+html[data-glass=reduced] .dark .ask .box{background:#1C1C1E}
+html[data-glass=clear] .ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(255,255,255,.07);--glass-blur:6px;--glass-sat:160%}
+html[data-glass=tinted] .ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(58,58,60,.92);--glass-blur:20px}
+html[data-glass=reduced] .ink:not(.dark).in-lead .toolbar .glass{--glass-fill:#1C1C1E;--glass-blur:0px;--glass-sat:100%}
+html[data-glass=contrast] .ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(255,255,255,.08);--glass-rim:rgba(255,255,255,.27)}
 /* frame mode (address key frame=1): the boards alone, for the design hub screens wall */
 body.frame{display:block;min-height:0;background:transparent}
 html:has(body.frame){background:transparent}
@@ -888,7 +915,9 @@ const fmtc = (c) => fmt(c / 100);
 const byDay = (items) => items.reduce((o, x) => ((o[x.d] = o[x.d] || []).push(x), o), {});
 
 /* ===== state ===== */
-const S = { view: 'planned', dark: false, size: 'L', pal: 'harbor', day: TODAY.d, weekStart: 'monday', lang: 'en', add: '', from: 'filled' };
+const S = { view: 'planned', dark: false, size: 'L', pal: 'harbor', day: TODAY.d, weekStart: 'monday', lang: 'en', add: '', from: 'filled', glass: 'regular' };
+const GLASS_STATES = ['regular', 'clear', 'tinted', 'reduced', 'contrast']; /* the shared review key glass: the iOS 27 glass setting or one accessibility setting; a missing or unknown value is regular */
+const GLASS_LABELS = { regular: 'Regular (default)', clear: 'Clear', tinted: 'Tinted', reduced: 'Reduce Transparency', contrast: 'Increase Contrast (glass only)' };
 function readHash(o = {}) {
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('frame') === '1') document.body?.classList.add('frame');
@@ -899,16 +928,17 @@ function readHash(o = {}) {
   if (!o.keepDraft && h.get('day')) S.day = +h.get('day');
   if (['monday', 'sunday'].includes(h.get('weekStart'))) S.weekStart = h.get('weekStart');
   if (['en', 'ru'].includes(h.get('lang'))) S.lang = h.get('lang');
+  S.glass = GLASS_STATES.includes(h.get('glass')) ? h.get('glass') : 'regular';
   if (!o.keepDraft && h.has('add') && ADD_STEPS.includes(h.get('add'))) subscriptionPreset(h.get('add'));
 }
-function writeHash() { history.replaceState(null, '', `#view=${S.view}&mode=${S.dark ? 'dark' : 'light'}&size=${S.size}&pal=${S.pal}&day=${S.day}&weekStart=${S.weekStart}&lang=${S.lang}${S.add ? '&add=' + S.add : ''}`); }
+function writeHash() { history.replaceState(null, '', `#view=${S.view}&mode=${S.dark ? 'dark' : 'light'}&size=${S.size}&pal=${S.pal}&day=${S.day}&weekStart=${S.weekStart}&lang=${S.lang}${S.add ? '&add=' + S.add : ''}${S.glass !== 'regular' ? '&glass=' + S.glass : ''}`); }
 
 /* ===== parts ===== */
 function statusBar() {
   return `<div class="status"><div class="time">9:41</div><div class="right">
-    <svg width="19" height="12" viewBox="0 0 19 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
-    <svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.5 9.6a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2zm0-3.3c1.6 0 3 .6 4.1 1.6l-1.4 1.4a3.9 3.9 0 0 0-5.4 0L4.4 7.9a5.8 5.8 0 0 1 4.1-1.6zm0-3.3c2.5 0 4.8 1 6.5 2.6l-1.4 1.4A7.3 7.3 0 0 0 8.5 4.9c-2 0-3.8.8-5.1 2.1L2 5.6A9.2 9.2 0 0 1 8.5 3z" transform="translate(0 -3)"/></svg>
-    <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2"/><path d="M25 4.5v4a2 2 0 0 0 0-4z" fill-opacity=".4"/></svg>
+    <svg class="sig" width="22.33" height="15" viewBox="0 0 22.33 15"><rect x="0" y="8" width="4" height="7" rx="1.2"/><rect x="6" y="5.67" width="4" height="9.33" rx="1.2"/><rect x="12.33" y="2.67" width="4" height="12.33" rx="1.2"/><rect x="18.33" y="0" width="4" height="15" rx="1.2"/></svg>
+    <svg class="wifi" width="20.67" height="15.33" viewBox="2 0 13 9.8"><path d="M8.5 9.6a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2zm0-3.3c1.6 0 3 .6 4.1 1.6l-1.4 1.4a3.9 3.9 0 0 0-5.4 0L4.4 7.9a5.8 5.8 0 0 1 4.1-1.6zm0-3.3c2.5 0 4.8 1 6.5 2.6l-1.4 1.4A7.3 7.3 0 0 0 8.5 4.9c-2 0-3.8.8-5.1 2.1L2 5.6A9.2 9.2 0 0 1 8.5 3z" transform="translate(0 -3)"/></svg>
+    <svg class="bat" width="32.33" height="15" viewBox="0 0 32.33 15"><rect x=".5" y=".5" width="28.33" height="14" rx="4.3" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2.17" y="2.17" width="25" height="10.67" rx="2.8"/><path d="M30.33 5.17v4.67a2.33 2.33 0 0 0 0-4.67z" fill-opacity=".4"/></svg>
   </div></div>`;
 }
 /* Sheet toolbar: Today leading, the inline title after the large title scrolls away, Close trailing. */
@@ -1520,9 +1550,10 @@ function recordAction(action) {
 /* ===== shell ===== */
 const PALS = [['harbor', 'Harbor', '#1F6F7F'], ['lagoon', 'Lagoon', '#4358D8'], ['verdant', 'Verdant', '#356B53'], ['twilight', 'Twilight', '#6554C0'], ['copper', 'Copper', '#A45C43']];
 function render() {
+  if (document.documentElement?.dataset) document.documentElement.dataset.glass = S.glass; /* the glass review state; the minimal test DOM has no root element */
   document.getElementById('stage').innerHTML = `
     <div class="meta">Upcoming · month grid · iPhone 18 Pro Max · 440 × 956 pt · ${PALS.find((p) => p[0] === S.pal)[1]}, ${S.dark ? 'dark' : 'light'}, ${S.size}, ${S.lang === 'ru' ? 'RU' : 'EN'}, ${S.view} view, day ${S.day}${S.add ? ', Add subscription · ' + S.add : ''}${DETAIL ? ', Subscription detail · ' + SUBS[DETAIL].n : ''}</div>
-    <div class="device"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span>
+    <div class="device"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span><span class="btn r cc" style="top:623.4px;height:103.2px"></span>
       <div class="screen"><div class="island"></div>
         <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}" data-pal="${S.pal}" lang="${S.lang}">
           ${statusBar()}<div class="edge"></div>${toolbar()}
@@ -1664,6 +1695,7 @@ function renderPanel() {
     <h2>Subscription detail</h2><div class="opt">${b(!DETAIL, 'Closed', 'detail:')}${b(DETAIL === 'netflix', 'Netflix (merchant)', 'detail:netflix')}${b(DETAIL === 'internet', 'Internet (no merchant)', 'detail:internet')}</div>
     <h2>Subscription review</h2><div class="opt">${b(!RV.open, 'Closed', 'rv:')}${b(RV.open === 'review', 'Review', 'rv:review')}${b(RV.open === 'costs', 'Cost views', 'rv:costs')}</div>
     <h2>Appearance</h2><div class="opt">${b(!S.dark, 'Light', 'mode:light')}${b(S.dark, 'Dark', 'mode:dark')}</div>
+    <h2>Glass</h2><div class="opt">${GLASS_STATES.map((g) => b(S.glass === g, GLASS_LABELS[g], 'glass:' + g)).join('')}</div><p class="credits">The iOS 27 glass setting (Clear and Tinted are estimates) or one accessibility setting. Only the glass changes.</p>
     <h2>Palette</h2><div class="opt">${PALS.map((p) => b(S.pal === p[0], `<span class="swatch" style="background:${p[2]}"></span>${p[1]}`, 'pal:' + p[0], p[3] ? 'prop' : '')).join('')}</div>
     <h2>Text size</h2><div class="opt">${b(S.size === 'L', 'L (default)', 'size:L')}${b(S.size === 'xxL', 'xxL', 'size:xxL')}</div>
     <h2>Language</h2><div class="opt">${b(S.lang === 'en', 'English', 'lang:en')}${b(S.lang === 'ru', 'Русский', 'lang:ru')}</div>
@@ -1677,6 +1709,7 @@ function renderPanel() {
     if (k === 'rv') { subscriptionPreset(''); RECORD = null; DETAIL = null; S.view = 'planned'; RV.open = v || ''; }
     if (k === 'weekStart' && ['monday', 'sunday'].includes(v)) S.weekStart = v;
     if (k === 'lang' && ['en', 'ru'].includes(v)) S.lang = v;
+    if (k === 'glass' && GLASS_STATES.includes(v)) S.glass = v;
     update();
   }));
 }

@@ -1,0 +1,39 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$(git rev-parse --show-toplevel 2>/dev/null)/tools/agent-hooks.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" session-start",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$(git rev-parse --show-toplevel 2>/dev/null)/tools/agent-hooks.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" post-edit",
+            "timeout": 360
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$(git rev-parse --show-toplevel 2>/dev/null)/tools/agent-hooks.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" stop",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

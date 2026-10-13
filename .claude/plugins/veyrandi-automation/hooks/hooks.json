@@ -1,0 +1,40 @@
+{
+  "description": "Report Veyrandi context and check results. No hook denies a tool call.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PROJECT_DIR}/tools/agent-hooks.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" session-start",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PROJECT_DIR}/tools/agent-hooks.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" post-edit",
+            "timeout": 360
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"${CLAUDE_PROJECT_DIR}/tools/agent-hooks.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" stop",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -168,6 +168,26 @@ skills SHALL remain unchanged.
 - **THEN** the artifact preserves the source commitments or documented relationships
 - **AND** proposed work remains distinct from implemented behavior and observed evidence
 
+#### Scenario: Review widget scope at larger text
+
+- **WHEN** a reviewer renders a small or medium widget in English or Russian at L or xxL
+- **THEN** the widget keeps its period and a visible identifier of its configured space
+- **AND** the small Cash flow block name is complete and readable
+
+#### Scenario: Review Ask AI with its route off
+
+- **WHEN** the default Ask AI page opens with AI analysis off
+- **THEN** it states the unavailable route and offers Settings
+- **AND** prototype notices and fixture examples stay in the review layer
+- **AND** explicit review controls can still select a fixture answer or change preview
+
+#### Scenario: Review current decisions and controls
+
+- **WHEN** the review notes and controls render
+- **THEN** accepted hero sizes and the leading space avatar cite their accepted dates
+- **AND** unresolved details keep separate proposal labels
+- **AND** the panel contains no undefined output
+
 ### Requirement: Financial presentation examples remain exact
 
 HTML screen artifacts MUST use synthetic examples selected from current financial
@@ -262,3 +282,229 @@ The repository SHALL generate and verify the tracked Xcode project under one fix
 
 - **WHEN** the project tool receives an argument other than `--write`
 - **THEN** it fails with a usage message and writes nothing
+
+### Requirement: Mockup device chrome follows one measured profile
+
+HTML mockups that draw the iPhone 18 Pro Max SHALL use one device profile and the
+iOS 27 chrome values that the visual system reference records with their sources.
+A value that no source fixes SHALL be marked as an estimate and SHALL be the same
+in every artifact.
+
+#### Scenario: Live Activity island matches the device frame
+
+- **WHEN** a reviewer opens a Live Activity board in the widget or card catalog
+- **THEN** the compact island sensor gap has the width and height of the device-frame island
+- **AND** the notes name the size as an estimate
+
+#### Scenario: Device frame shows the hardware controls
+
+- **WHEN** a mockup renders the iPhone frame
+- **THEN** the frame shows the Action button, both volume buttons, the side button, and the Camera Control
+
+#### Scenario: Status bar matches iOS 27
+
+- **WHEN** a mockup renders the iPhone status bar
+- **THEN** the time and the signal, Wi-Fi, and battery glyphs use the measured iOS 27 positions and sizes
+
+#### Scenario: Scroll edge matches iOS 27
+
+- **WHEN** content scrolls under the toolbar
+- **THEN** the edge band ends at the toolbar bottom with a hairline and no fade
+
+#### Scenario: Glass and tab selection match iOS 27
+
+- **WHEN** a mockup renders glass controls in light or dark appearance
+- **THEN** the glass has a defined rim and a small shadow
+- **AND** in dark appearance the selected tab lens is darker than the tab bar
+
+#### Scenario: Menu and sheet match native geometry
+
+- **WHEN** a reviewer opens the More menu or a medium sheet
+- **THEN** a button menu starts at the top of its button with 42 pt rows and leading symbols
+- **AND** a row context menu opens below or above its row and does not cover it
+- **AND** the medium sheet uses an 8 pt inset with 38 pt top and 54 pt bottom corners over a 20 % backdrop
+
+### Requirement: Mockups review Liquid Glass states and fidelity
+
+HTML mockups that draw Liquid Glass SHALL let a reviewer select the iOS 27 glass
+setting and the Reduce Transparency and Increase Contrast settings from the shared
+review state. The root screens SHALL offer optional glass fidelity effects that
+degrade to the regular glass. The repository SHALL provide a tool that produces
+native glass screenshots for comparison.
+
+#### Scenario: Select a glass state
+
+- **WHEN** a reviewer sets `glass` to `clear`, `tinted`, `reduced`, or `contrast` in the index or an address
+- **THEN** every mockup that draws glass changes only its glass tokens to that state
+- **AND** `reduced` draws opaque glass with no blur
+- **AND** an invalid value keeps `regular`
+
+#### Scenario: Press a glass control
+
+- **WHEN** a reviewer presses a glass control with full motion
+- **THEN** the control scales down slightly and brightens, then returns
+- **AND** with Reduce Motion it only brightens
+
+#### Scenario: Turn on glass fidelity effects
+
+- **WHEN** a reviewer opens the root screens with `glassfx=on` in a Chromium browser
+- **THEN** the tab bar and toolbar glass refract their edges through a displacement filter
+- **AND** the rim highlight follows the pointer unless Reduce Motion is on
+- **AND** a button menu morphs from its button and back when motion is full, and a row context menu keeps its scale motion
+
+#### Scenario: Effects in another browser
+
+- **WHEN** the browser cannot apply an SVG filter in `backdrop-filter`
+- **THEN** the glass keeps the regular blur and no element loses its glass
+
+#### Scenario: Make native glass references
+
+- **WHEN** a contributor runs `tools/native-chrome-probe.sh`
+- **THEN** a throwaway Simulator produces light, dark, and Increase Contrast screenshots of native glass chrome in `.local-output/`
+- **AND** the Simulator and the build folder are deleted when the script ends
+
+### Requirement: Claude Code project automation gives feedback without restriction
+
+The repository SHALL provide Claude Code hooks that report project context and
+validation results to the agent. A hook MUST NOT deny a tool call, and MUST NOT
+stop a session more than one time for the same set of findings. A hook SHALL
+skip a check when its pinned tool is absent and SHALL ignore paths outside the
+checkout.
+
+#### Scenario: A session starts
+
+- **WHEN** a Claude Code session starts in the checkout
+- **THEN** the hook reports each active OpenSpec change with its completed and
+  total task counts, and excludes archived changes
+- **AND** it reports whether `VEYRANDI_SIMULATOR_ID` is set
+
+#### Scenario: The agent edits a Swift file
+
+- **WHEN** the agent writes a Swift file in a linted source directory
+- **THEN** the hook formats the file with the repository swift-format settings
+- **AND** it reports remaining SwiftLint or swift-format violations to the agent
+
+#### Scenario: The agent edits a clean Swift file
+
+- **WHEN** the edited Swift file has no remaining violation
+- **THEN** the hook returns no feedback
+
+#### Scenario: New Swift code adds a migration API
+
+- **WHEN** an edit adds a schema migration API such as `SchemaMigrationPlan`
+- **THEN** the hook adds a reminder of the pre-release data policy
+- **AND** it does not block the edit
+
+#### Scenario: The agent edits the project specification
+
+- **WHEN** the agent edits `project.yml`
+- **THEN** the hook regenerates the Xcode project with `tools/verify-project.py --write`
+
+#### Scenario: The agent edits an active OpenSpec change
+
+- **WHEN** the agent edits a file in an active OpenSpec change
+- **THEN** the hook reports a failed strict validation as context
+
+#### Scenario: The agent writes an invalid property list
+
+- **WHEN** the agent writes an invalid property list
+- **THEN** the hook reports the `plutil` error
+
+#### Scenario: The session stops with review findings
+
+- **WHEN** the files that the session edited add snapshot recording, a skipped
+  test, a `TODO` without an owner, or whitespace errors
+- **THEN** the stop hook asks the agent one time to fix the findings or state
+  why they are intended
+- **AND** the same findings do not stop the session again
+
+#### Scenario: Documentation and view code name the review tokens
+
+- **WHEN** an edited Markdown or evidence file names `TODO`, `XCTSkip`, or
+  `record: .all`, or a SwiftUI view uses the `.disabled(_:)` modifier
+- **THEN** the stop hook reports no finding for those lines
+
+#### Scenario: Parallel subagents edit files in one session
+
+- **WHEN** several edit hooks for the same session run at the same time
+- **THEN** the session state keeps every edited path
+
+#### Scenario: A check tool is absent
+
+- **WHEN** the tool for a check is not on `PATH`
+- **THEN** the hook skips that check and writes no traceback
+
+#### Scenario: The session stops without findings
+
+- **WHEN** the session edited no file, or the edited files have no finding
+- **THEN** the stop hook returns no feedback
+
+#### Scenario: Unknown hook event
+
+- **WHEN** the hook script receives an unknown event name
+- **THEN** it exits with status 2 and prints usage without hook output
+
+### Requirement: Codex project automation shares the agent hooks
+
+The repository SHALL give Codex the same session, edit, and stop feedback as
+Claude Code through one hook script. The script SHALL accept a Claude Code file
+edit and a Codex `apply_patch` edit, and SHALL find the checkout root without
+`CLAUDE_PROJECT_DIR`. Codex command rules MUST NOT forbid a command.
+
+#### Scenario: Codex applies a patch to several files
+
+- **WHEN** an `apply_patch` edit adds one Swift file and updates another
+- **THEN** the hook checks each file in the patch
+- **AND** it reports lint feedback for the file that has a violation
+
+#### Scenario: Codex patches from a subdirectory
+
+- **WHEN** the session directory is a subdirectory and the patch names a path relative to it
+- **THEN** the hook checks the file at that path
+
+#### Scenario: A checkout has no shared hook script
+
+- **WHEN** a registered hook command runs where `tools/agent-hooks.py` is absent
+- **THEN** it exits 0 without output
+
+#### Scenario: Codex moves or deletes a file
+
+- **WHEN** a patch moves a file to a new path or deletes a file
+- **THEN** the hook checks the new path and ignores the deleted file
+
+#### Scenario: A patch adds a migration API
+
+- **WHEN** a patch adds a schema migration API to a Swift file
+- **THEN** the hook adds the pre-release data policy reminder for that file
+
+#### Scenario: The project directory variable is absent
+
+- **WHEN** a hook runs without `CLAUDE_PROJECT_DIR` from a directory inside the checkout
+- **THEN** it uses the Git top-level directory as the checkout root
+
+#### Scenario: Codex runs a repository command
+
+- **WHEN** Codex checks a Git, GitHub CLI, or repository tool command against the project rules
+- **THEN** the rules allow it
+||||||| parent of 7b867d8f (docs(openspec): archive fix-mockup-tab-bar-ios27)
+
+### Requirement: Mockup tab bar follows the native iOS 27 tab bar
+
+The root mockup tab bar SHALL match the native iOS 27 tab bar that the native
+probe records: bar size and position, a capsule selection lens wider than its tab,
+label weights, symbol size, vertical positions, and glass edge and fill.
+
+#### Scenario: Selected tab
+
+- **WHEN** a reviewer opens a root screen on the iPhone frame
+- **THEN** the bar is 62 pt high and 21 pt above the bottom edge
+- **AND** the tabs follow their content with equal gaps, and their frames tile the bar
+- **AND** the selected tab shows a full-height capsule that fills its frame and reaches about 4.7 pt from the bar edge at the two ends
+- **AND** every tab symbol uses its filled variant
+- **AND** unselected labels are SF 10 Medium and the selected label is SF 10 Semibold
+
+#### Scenario: Change and press a tab
+
+- **WHEN** a reviewer presses a tab and then selects it with full motion
+- **THEN** the capsule shows under the pressed tab and scales up slightly, then travels to the new tab
+- **AND** with Reduce Motion the capsule does not scale

@@ -267,3 +267,61 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   medium and large Cash flow show and state one row less.
   Not changed: at xxL the medium widgets with two columns hide the space in the
   header (`.app.xl .w-m .cols2 .wh small`), in both languages; §16 asks to keep it.
+
+## Five-finding audit repair (2026-10-13)
+
+Sources: DESIGN.md §16 (scope and larger text), the current browser audit, and
+`openspec/changes/archive/2026-10-13-fix-five-mockup-audit-findings/`.
+
+- F1: medium Cash flow, Budget, Net worth, and Trip keep the full space name in
+  the trailing header at L and xxL. The old xxL rule hid all four. The header gap
+  is 4 pt; Net worth uses the existing short title (`Капитал` in Russian) in its
+  narrow column. The accessible label retains the full block name and space.
+  The small space initial and other medium caption scopes keep their meanings.
+- F3: the small Cash flow block name wraps at xxL instead of ending in an
+  ellipsis. `Поток денег` stays complete, with the figure, period, and space
+  inside the 170 pt family. The rule applies to block headers with a symbol,
+  not to the separate trip-name row.
+- Observed browser checks: EN/RU, L/light and xxL/dark, shown/fresh and
+  hidden/stale. All four medium spaces remain visible; measured block headers
+  fit. The small Cash flow name and caption fit. The lower Net worth and Trip
+  boards were also inspected. Screenshot and geometry files are in ignored
+  `.local-output/mockup-fixes-2026-10-13/`.
+- Regression boundary: `WidgetScopeTests` and `WidgetTitleTests` in
+  `tools/tests/test_mockup_audit_oct13.py` render the actual artifact. The new
+  checks use a separate temporary Chrome profile. The change evidence records
+  red, green, and the full validation results.
+- Native handoff: retain the full configured space at both text sizes. Use the
+  existing short block title when the column needs it; the accessible value
+  keeps the full name. First native TDD slice: a medium widget fixture at large
+  text must expose the full space in visible content and its accessible label.
+  Native WidgetKit layout, Dynamic Type, and VoiceOver speech remain unrun.
+
+This section replaces the larger-text scope gap and Cash flow title limitation
+recorded under W6. Other fixture limits and unrun native checks remain in force.
+
+Validation: `./tools/check.sh` passed (2,020 Python tests, 2,150 Swift package
+tests, 93.13 percent production line coverage). Strict OpenSpec validation and
+`git diff --check` passed. Autoreview reported no actionable findings at its
+default P0 scope. Browser evidence covers the final full-space-name layout.
+
+## Device chrome audit: Dynamic Island (2026-10-13)
+
+The Live Activity board drew a 126 pt sensor gap (the iPhone 14 to 17 Pro island),
+but the Lock Screen device frame draws a 94.67 x 36.67 pt island. The compact
+sensor gap, the compact capsule height, and the minimal circle now use the island
+of the device frame. Apple publishes no island size for the iPhone 18 Pro Max, and
+the iOS 27.0 Simulator draws this device with the iPhone 17 Pro Max profile. The
+size stays an estimate (visual system reference, Devices). Checked:
+`test_mockup_device_chrome.IslandTests`. Unrun: the real island on a device and
+the native Live Activity regions.
+
+## Device chrome audit: frame and status bar (2026-10-13)
+
+- Camera Control: the Lock Screen frame now draws the flush strip on the right
+  side at 623.4 pt from the body top, 103.2 pt high. Checked: `HardwareControlTests`.
+- Status bar: the Lock Screen glyphs use the iOS 27 boxes of the app status bar:
+  signal 22.33 x 15, Wi-Fi 20.67 x 15.33, and battery 32.33 x 15, from x = 302
+  to 394. Checked: `StatusBarTests`.
+- Glass tokens: the light rim is 20 % black and the light shadow 5 %, as in the
+  app mockups. Checked: `GlassTests`.

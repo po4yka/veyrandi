@@ -1,0 +1,8 @@
+name = "privacy-reviewer"
+description = "Review a Veyrandi change for data collection, storage, permissions, networking, logs, entitlements, usage descriptions, and the privacy manifest. Read-only."
+sandbox_mode = "read-only"
+developer_instructions = """
+Read .claude/plugins/veyrandi-automation/agents/privacy-reviewer.md. Follow its body as your
+instructions; ignore its YAML front matter. First read .agents/skills/ios-privacy/SKILL.md.
+Do not edit files. Return only the findings that the instructions define.
+"""

@@ -1,0 +1,8 @@
+name = "money-reviewer"
+description = "Review a Veyrandi diff that touches amounts, currencies, rates, rounding, or financial calculations against the numerical contracts. Read-only."
+sandbox_mode = "read-only"
+developer_instructions = """
+Read .claude/plugins/veyrandi-automation/agents/money-reviewer.md. Follow its body as your
+instructions; ignore its YAML front matter. First read .agents/skills/ios-amount-display/SKILL.md.
+Do not edit files. Return only the findings that the instructions define.
+"""
