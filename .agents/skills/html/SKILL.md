@@ -1,6 +1,6 @@
 ---
 name: html
-description: Create or redesign self-contained single-file HTML artifacts with a visual direction shaped by the user's brief, project, and subject. Use when HTML is the deliverable for a report, explainer, landing page, presentation, tool, mixed artifact, or broad request. This is the collection's only implicit router. Route clear wireframe, prototype, mockup, plan, or diagram requests to the matching direct-invocation specialist when available. Do not use for ordinary application implementation when a standalone HTML file is not the deliverable.
+description: Create or redesign self-contained single-file HTML artifacts with a visual direction shaped by the user's brief, project, and subject. Use when HTML is the deliverable for a report, explainer, landing page, presentation, tool, mixed artifact, or broad request. This is the collection's only implicit router. For a Veyrandi app screen, use ios-html-mockup instead. Route clear wireframe, prototype, mockup, plan, or diagram requests to the matching direct-invocation specialist when available. Do not use for ordinary application implementation when a standalone HTML file is not the deliverable.
 ---
 
 # HTML
@@ -11,6 +11,10 @@ Build one self-contained HTML file that makes the subject clearer, easier to use
 
 Use the narrowest skill that owns the main review question:
 
+- Veyrandi app screens (a wireframe, mockup, or prototype of an iPhone or iPad
+  screen, sheet, widget, or flow): stop here and follow
+  [`ios-html-mockup`](../ios-html-mockup/SKILL.md). Its project rules replace
+  the generic visual defaults below.
 - Read and compose [`design-artifact`](../design-artifact/SKILL.md) with the
   chosen workflow when palette, type, composition, theming, or overall visual
   register remain open. It provides creative direction; it does not replace the

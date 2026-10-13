@@ -265,7 +265,8 @@ references; production use needs a license review.
 The complete [Effective HTML collection](https://github.com/plannotator/effective-html/tree/2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e/skills)
 is installed at revision `2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e` under MIT.
 Each folder keeps the upstream instructions, agent metadata, and referenced
-files unchanged, with a copy of the upstream copyright and license.
+files, with a copy of the upstream copyright and license. The recorded local
+changes are in [Local audit corrections](#local-audit-corrections).
 
 | Skill | Project route |
 | --- | --- |
@@ -277,7 +278,9 @@ files unchanged, with a copy of the upstream copyright and license.
 | `html-diagram` | Explain documented modules, commands, state, concurrency, and data flows; distinguish proposed relationships from implemented ones |
 
 Use these skills when a standalone HTML artifact is the requested output.
-`html` is the general router; specialists use explicit invocation or routing.
+`html` is the only implicit router; the specialists and `design-artifact` set
+`disable-model-invocation: true` and load through explicit invocation or the
+router's file links.
 For Veyrandi app screens, `ios-html-mockup` takes priority over their visual defaults:
 grayscale, invented device frames, page fonts, and placeholder glyphs are defects there.
 The generic skills still guide structure, review aids, and verification.
@@ -300,7 +303,8 @@ The project adapter has three conditional references:
 
 Keep project rules in this adapter and the owning design, finance, and workflow
 documents. Update local integrity hashes when it changes; keep upstream files,
-licenses, invocation metadata, and pins unchanged. The shared directory link
+licenses, invocation metadata, and pins unchanged except for the recorded local
+changes. The shared directory link
 gives Claude Code and Codex the same adaptation. Technical plans and diagrams
 need source traceability, not a simulated phone frame. Ordinary app implementation
 uses SwiftUI; HTML is used only when a standalone artifact is the deliverable.
@@ -406,6 +410,13 @@ the result here.
 - `swiftdata-pro`: the description does not select SwiftData; the SwiftData
   preference line and the migration schema rule are replaced by the storage,
   pre-release, and no-sync rules.
+- `html`: the description and the first route send Veyrandi app screens to
+  `ios-html-mockup`.
+- `html-diagram`, `html-plan`, `html-prototype`, `html-wireframe`,
+  `design-artifact`: `disable-model-invocation: true` in the frontmatter, so
+  Claude Code does not select them from a description; `design-artifact` also
+  sets `allow_implicit_invocation: false` for Codex. Upstream enforces this only
+  in `agents/openai.yaml`, which Claude Code does not read.
 
 ## Integrity and updates
 

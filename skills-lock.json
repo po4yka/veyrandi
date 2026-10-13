@@ -7,8 +7,8 @@
     "design-artifact": {
       "files_sha256": {
         "LICENSE": "7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d",
-        "SKILL.md": "c8314b66fb907a5acd3aa10efe4b5adb86d352808f5b84824cadfa6e6c9d38bb",
-        "agents/openai.yaml": "c174292aa7485778c04f498ce2a6697b65c66dd0bfe014332053eda43e95ff4a"
+        "SKILL.md": "b026f24b9641a52be26f2d1aa08cfedd9a0a9700a55c3447ec6ae7b0927532a4",
+        "agents/openai.yaml": "376053c38f57e6b6ff24cc5f395c95ad539b400ca296c86034eaf6d71369d056"
       },
       "license": "MIT",
       "source": {
@@ -17,12 +17,12 @@
         "revision": "2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e",
         "type": "github"
       },
-      "tree_sha256": "e331a710c089b23b1636d487e79da38d46429df4921b4404c715e5f5e71609fc"
+      "tree_sha256": "83284c24d9a005423540c4822ff9db2972df5b6ba11b87f8f5aca9cd2727befc"
     },
     "html": {
       "files_sha256": {
         "LICENSE": "7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d",
-        "SKILL.md": "d99612ae158cd9c18574eb4f3cd11b79475311d27bb3d4c79d68088b1e96d875",
+        "SKILL.md": "d8233543e9284492e64ee715994cc96058ee95beb88ed4e4170459c4f96b63ff",
         "agents/openai.yaml": "2ff14167e222e63017342fb000ef73f6e92121f6467dc6432759cf7a84f28238",
         "references/charts-and-data.md": "c9bc9e002d2fc6f2a31b3698e6d828e755b4673fbf2ab0e036eb6c7ffbd5a4f3",
         "references/creative-direction.md": "47b82ae5ccd58ef685bd69143b29ba1ac35e6b133695749a9e31b3454c773d21",
@@ -37,12 +37,12 @@
         "revision": "2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e",
         "type": "github"
       },
-      "tree_sha256": "9eeb074bdd509eb402a9847380fc304b6bf3ba44f7592c8a8e468d9d7c87026f"
+      "tree_sha256": "d918914a26cdf9e53f44ba172bb30cb7c1d110a8615a242bdb65d349d6c7fc02"
     },
     "html-diagram": {
       "files_sha256": {
         "LICENSE": "7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d",
-        "SKILL.md": "a3641a37be2f50df620cda273fe4c97295df93e6c6b3c9ba44f566945ed4f532",
+        "SKILL.md": "254a3a4bc7155a92a1b9043e37578bf5d110bbf5251d0c9e7081dd32a7820db3",
         "agents/openai.yaml": "ff40d59b2ec85ffbd34432672000ad88350e38fe6efc20cf1811be9a1a656ce0"
       },
       "license": "MIT",
@@ -52,12 +52,12 @@
         "revision": "2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e",
         "type": "github"
       },
-      "tree_sha256": "247427fa6b54db97cf700a347e2eb643b37be07f7d1c63ae438f153e3a403e5d"
+      "tree_sha256": "ee0166727ca7deb66b6862616e91047cce3e4e7e2be760e4887b010e7a0fcc32"
     },
     "html-plan": {
       "files_sha256": {
         "LICENSE": "7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d",
-        "SKILL.md": "8e315b5f775d4fe3233cf593b9ba6103845a43c6d6b4b34f56d6bf3535cb9ee2",
+        "SKILL.md": "01179e0b00721a53080817ed218991767d38cdb6a8860c4614ab5e5c45c79930",
         "agents/openai.yaml": "25cff822f6a3c53601914a1b7c2584e7352d4e33f75e5485511b52ccedc82129"
       },
       "license": "MIT",
@@ -67,12 +67,12 @@
         "revision": "2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e",
         "type": "github"
       },
-      "tree_sha256": "7b8ed0345045e657af24a6abacaa1ae22d0e91b31f5fd57378bd644c16b22de1"
+      "tree_sha256": "793f087ea08c23e2680fa2bf82dde3a4d15494d851b1c0d2e238d45936da8adf"
     },
     "html-prototype": {
       "files_sha256": {
         "LICENSE": "7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d",
-        "SKILL.md": "8987dda45224350254af30cafa72e721c6d91e1972e794e8e839406f77814368",
+        "SKILL.md": "9e8a28dc1f31301405b352942c4e9c50cf3e475846aaac3b18847a61d18bcf3f",
         "agents/openai.yaml": "d102a3bddbde9ec6456f543453f9fcdd3db2ca73997457c8de81af18a3328318"
       },
       "license": "MIT",
@@ -82,12 +82,12 @@
         "revision": "2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e",
         "type": "github"
       },
-      "tree_sha256": "e49b958ca5933fbd8d261a388279ce371945b6b7460b142f7d5c8ee5f1b440d2"
+      "tree_sha256": "44c13cd28806138532b780987bbef7c53f2b04b4bc669f1bd8e6a0b97f63c61a"
     },
     "html-wireframe": {
       "files_sha256": {
         "LICENSE": "7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d",
-        "SKILL.md": "b1d649ef9052f2ed8baabaf483ed527208a2e481281ed3925ec8b84ba641d4c1",
+        "SKILL.md": "7436f18a442cfc7e55d2a7e5f4e2e67c512136bdc100705379913aba115a3302",
         "agents/openai.yaml": "37e5a68fe60467559528ea8096b698f8be562c7e497813df02883dcc71dd3629"
       },
       "license": "MIT",
@@ -97,7 +97,7 @@
         "revision": "2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e",
         "type": "github"
       },
-      "tree_sha256": "5a9ca3fe1a07d5799713969730b7a897d30a755a0f9ab21b584f0fa57ba27043"
+      "tree_sha256": "802bd03c84fc122c311cf19de002cb3df503e52dfad677f0e5f1997e07850ad0"
     },
     "ios-accessibility": {
       "files_sha256": {

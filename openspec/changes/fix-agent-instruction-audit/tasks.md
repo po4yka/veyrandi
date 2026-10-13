@@ -17,7 +17,7 @@
 ## 3. Medium findings: skills
 
 - [x] 3.1 Add pre-release and storage overrides to `core-data-expert` and `swiftdata-pro`.
-- [ ] 3.2 Fix HTML routing: router precedence, non-implicit specialists and `design-artifact`.
+- [x] 3.2 Fix HTML routing: router precedence, non-implicit specialists and `design-artifact`.
 - [ ] 3.3 Remove the public publish and global install flow from `design-artifact`.
 - [ ] 3.4 Separate `swiftui-pro` (review) from `swiftui-expert-skill` (write); fix the legacy wrapper advice.
 - [ ] 3.5 Remove the nested `swiftui-pro/skills/swiftui-pro` copy.
