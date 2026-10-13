@@ -149,11 +149,11 @@ Do each step for each artifact in this order:
 ## 9. Integration
 
 - [x] 9.1 Add `tools/color_tokens.py --check --gate` and `token-matrix.py --gate` for each mockup and the index to `tools/check.sh`.
-- [ ] 9.2 Run `python3 tools/run-python-tests.py`, `./tools/check.sh`, and `./tools/openspec.sh validate rebuild-color-system --strict --no-interactive`.
-- [ ] 9.3 Run the stale-reference sweep and confirm that it prints nothing:
+- [x] 9.2 Run `python3 tools/run-python-tests.py`, `./tools/check.sh`, and `./tools/openspec.sh validate rebuild-color-system --strict --no-interactive`.
+- [x] 9.3 Run the stale-reference sweep and confirm that it prints nothing:
   - Pattern: `rg -n -i 'harbor|lagoon|verdant|twilight|copper|#1F6F7F|#4FB0BF|#062A30|--tint-text|--tint-lead|--cv-ink' DESIGN.md docs/design .agents/skills tools Sources Tests UITests docs/features`
   - Exclude `docs/color-palette-research.md`, `openspec/changes/archive/`, this change, and `tools/tests/test_icon_export.py` (an arbitrary input hex).
   - In `root-screens.html`, the recovery-kit word "harbor" is excluded by line.
-- [ ] 9.4 Finish `evidence.md` with the commands, the results, the contrast and CVD minimums, the native audit, and the unrun checks.
+- [x] 9.4 Finish `evidence.md` with the commands, the results, the contrast and CVD minimums, the native audit, and the unrun checks.
 
 TDD applicability: tasks 1, 2, 5.1-5.2, 6.1, 8.1, and 8.4 change tool, mockup runtime, or native behavior; each observes red, then green. Tasks 3, 6.2-6.4, 7, and 8.3 change design contracts, scratch review output, and static styling. These are checked by the template tests, the gate, and browser renders, and production TDD is not applicable to them.

@@ -169,3 +169,45 @@
   - A dedicated Simulator was created: "Veyrandi color rebuild (27.0)", iPhone 18 Pro, iOS 27.0, UDID in `.local-output/color-sim-udid.txt`.
   - `./tools/test-ios.sh unit`: 2146 of 2146 passed. This includes the compiled-color case with high-contrast traits.
   - `./tools/test-ios.sh ui` ran while the full Python suite loaded the machine. 5 cases failed on the appearance precondition ("canvas must reach the requested appearance"), before any ink comparison. The 5 cases are rerun on their own (below).
+- 5.4, isolated rerun with no other load: the five failed appearance cases and the second `ShellAddInkTests` case ran with `xcodebuild ... -only-testing` on the dedicated Simulator. Result: 6 passed, 0 failed. The earlier failures were load-related. `ShellAddInkTests` proves on an installed app that the Add label draws the dark on-tint ink in dark appearance.
+- 5.4, native inspection: `xcrun simctl` screenshots of the shell (`.local-output/color-native/`) in dark, dark with Increase Contrast, light, and light with Increase Contrast.
+  - Every observed system-drawn tinted control uses the explicit on-tint ink: the Add capsule, the space monogram, the selected tab, and the space subtitle text in the tint.
+  - In dark appearance the ink is dark on the light tint (Slate dark, and `#C2E2FF` with IC). In light appearance it is white on the dark tint.
+  - No control draws white on the light dark-mode tint.
+- 5.4 is not complete:
+  - The Settings toggles and the iPad sidebar selection were not inspected, because Simulator interaction access was not granted.
+  - A toggle has no text on the tint, only its knob; this is reasoning, not an observation.
+  - Next step: open Settings on the dedicated Simulator in dark appearance with Increase Contrast, and an iPad Simulator for the sidebar, then record the result.
+- 9.3 stale-reference sweep: `rg -n -i 'harbor|lagoon|verdant|twilight|copper|#1F6F7F|#4FB0BF|#062A30|--tint-text|--tint-lead|--cv-ink' DESIGN.md docs/design .agents/skills tools Sources Tests UITests docs/features`, excluding `docs/color-palette-research.md` and `tools/tests/test_icon_export.py`.
+  - Production files, mockup pages, skills, and docs: nothing remains apart from the root recovery-kit word list (`ST_KIT_WORDS`).
+  - The remaining matches are of three kinds, all intended:
+    - Tests that use old ids as negative inputs or absence patterns, plus the recovery-kit word "harbor".
+    - The synthetic `token-matrix` fixture.
+    - Handoff lines in dated history sections. A script checked the section of each match: every match is under a section dated before 2026-10-13 or under "Color system rebuild (2026-10-13)".
+  - Two stale current-tense items were fixed: the hub "accepted" status pill, now Slate, and the root handoff Appearance row.
+
+## 9. Integration
+
+- 9.1: see section 8.
+- 9.2 `./tools/check.sh`:
+  - Passed before the Python suite: XcodeGen version, `check-specs.sh`, actionlint, zizmor, and gitleaks.
+  - The Python suite ran 2315 tests with 2 failed workers. Both were headless-Chrome timeouts under load (`test_mockup_design_audit_p2_widgets.StaleSmallBudgetBarTests` and `test_mockup_glass_review.GlassEffectsTests.test_button_menu_morphs_from_its_button`); about 32 headless Chrome processes of other sessions were running. On their own, both pass: 2 tests, OK.
+  - The remaining steps were run separately (from `verify-project.py` to `verify-coverage.py`): exit 0.
+    - project and skill verification
+    - `color_tokens.py --check --gate`, and `token-matrix.py --gate` for the index and the five mockups
+    - the privacy-manifest lint and `lint.sh`
+    - `swift test` with `-warnings-as-errors`: every bundle passed
+    - production line coverage 93.13%, against a floor of 93.08%
+  - `./tools/openspec.sh validate rebuild-color-system --strict --no-interactive`: valid.
+- 9.4 summary:
+  - The token source gate exits 0. Its minimums:
+    - category color-blindness distance 0.0377 (floor 0.035)
+    - category to status 0.072 (floor 0.07)
+    - category to tint 0.044 (floor 0.04)
+    - category hue gap 25.0 degrees (floor 25)
+  - Every rendered artifact passes `token-matrix --gate` with 0 failures.
+  - Native: `ShellTint` and `ShellTintInk` have four appearances. The unit lane passed 2146 of 2146. The isolated UI appearance cases passed 6 of 6.
+- Not run or open:
+  - Task 5.4: the toggle and iPad sidebar inspection, because Simulator interaction access was not granted.
+  - Render checks of Differentiate Without Color as a separate state, Safari, VoiceOver, and native rendering of the mockups.
+  - The owner questions in sections 6 and 8: the §5 tint mark at a price change, borderless sheet text buttons, the Ink-lead toolbar Add, and Russian palette names.
