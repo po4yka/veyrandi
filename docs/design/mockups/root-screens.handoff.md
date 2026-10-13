@@ -2909,3 +2909,13 @@ Local expense and complete transfer operations queue separately; deferred delive
 Real disk/cloud queues, cryptographic grants, native background delivery and relaunch acceptance remain deferred.
 
 Existing behavior was already implemented; production TDD red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_offline.py -v`: 1 mixed-command integration test passed. Accepted expense and complete transfer group are verified separately; transfers are not stored as duplicate expense rows.
+
+## Application state: Permission denied — 2026-10-13
+
+Design read: the existing owner routes for state recovery; mode Preserve. Sources: DESIGN.md section 13, the application-wide audit matrix and `complete-application-state-matrix`.
+
+Denied location keeps a manual alternative and its draft. A Viewer cannot save it; restored current write access permits the location correction with no second payment. Protected/background automation and capture alternatives retain existing regressions.
+
+Native microphone/camera/location/file/service prompts, system execution and secure protected storage remain unrun.
+
+Existing behavior was already implemented; production TDD red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_permissions.py -v`: 1 cross-permission/current-role test passed. EUR 992.00 remains unchanged throughout the location command.

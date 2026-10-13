@@ -27,8 +27,8 @@
 
 ## 6. Permission denied
 
-- [ ] 6.1 Verify the current public state boundary; observe expected red for any missing behavior, or record existing compliant regression coverage.
-- [ ] 6.2 Complete the state through existing owner commands, run focused green regressions, update the handoff and matrix, and commit the state on main.
+- [x] 6.1 Verify the current public state boundary; observe expected red for any missing behavior, or record existing compliant regression coverage.
+- [x] 6.2 Complete the state through existing owner commands, run focused green regressions, update the handoff and matrix, and commit the state on main.
 
 ## 7. Uncertain or duplicate capture
 
