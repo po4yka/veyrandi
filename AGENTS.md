@@ -42,6 +42,13 @@ files only after the first App Store publication is confirmed.
   `docs/product-decisions.md`, `docs/domain-model.md`, and `docs/data-model.md`.
   For sync, sharing, or key recovery, also read
   `docs/architecture/security-and-recovery.md`.
+- For amounts, calculations, or Core business types, read
+  `docs/numerical-contracts.md` and `docs/business-models.md`, then the
+  relevant engine document: `docs/calculation-foundation.md`,
+  `docs/financial-engines.md`, `docs/remaining-financial-calculations.md`, or
+  `docs/numerical-analytics.md`.
+- For CI workflows, read `docs/ci.md`. For dependency updates or security
+  checks, read `docs/dependency-security.md`.
 - Use `project.yml` for the Xcode graph and `Package.swift` for shared modules.
 - For agent setup, model selection, or skill changes, read
   `docs/agent-workflow.md` and the skill inventory it links to.

@@ -11,7 +11,7 @@
 - [x] 2.1 State the iOS 26.0 floor and iOS 27 SDK in `AGENTS.md`; gate iOS 26.4 items in `app-intents`.
 - [x] 2.2 Define the full Simulator gate once and use one name.
 - [x] 2.3 Remove the expired setup commit authorization.
-- [ ] 2.4 Complete the finance, CI, and dependency routes in `AGENTS.md`.
+- [x] 2.4 Complete the finance, CI, and dependency routes in `AGENTS.md`.
 - [ ] 2.5 Remove duplication from `CLAUDE.md`.
 
 ## 3. Medium findings: skills
