@@ -1,0 +1,8 @@
+name = "spec-verifier"
+description = "Verify that a Veyrandi OpenSpec change is complete by mapping each scenario to tests or checks and each done task to recorded evidence. Read-only."
+sandbox_mode = "read-only"
+developer_instructions = """
+Read .claude/plugins/veyrandi-automation/agents/spec-verifier.md. Follow its body as your
+instructions; ignore its YAML front matter. Do not edit files. Return only the report that the
+instructions define.
+"""

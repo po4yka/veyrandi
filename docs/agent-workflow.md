@@ -20,8 +20,10 @@ and [Claude Code memory guide](https://code.claude.com/docs/en/memory).
 | Swift language intelligence | `.claude/plugins/`, `.codex/config.toml` | Native Claude LSP and a Codex MCP bridge |
 | Claude automation | `.claude/plugins/veyrandi-automation/` | Hooks that report context and check results, and project subagents |
 | Claude permissions | `.claude/settings.json` | Allow Git, GitHub CLI, and repository tools without prompts |
-| Xcode tools | `.mcp.json` | Xcode MCP bridge (`xcrun mcpbridge`) for Claude Code |
-| PR review | `.github/workflows/claude-review.yml` | Opt-in Claude review of pull requests |
+| Xcode tools | `.mcp.json`, `.codex/config.toml` | Xcode MCP bridge (`xcrun mcpbridge`) for both clients |
+| PR review | `.github/workflows/claude-review.yml`, `.github/workflows/codex-review.yml` | Opt-in Claude and Codex reviews of pull requests |
+| Shared hooks | `tools/agent-hooks.py` | One hook script for Claude Code and Codex |
+| Codex automation | `.codex/hooks.json`, `.codex/agents/`, `.codex/rules/` | Codex hooks, subagents, and command rules |
 
 Codex discovers repository skills in `.agents/skills`. Claude Code discovers
 them in `.claude/skills`; both tools support symlinked skill folders. Keep link
@@ -63,8 +65,8 @@ for investigation and independent verification. See
 The local plugin `veyrandi-automation` gives Claude Code project feedback. Its
 hooks never deny a tool call. Claude Code loads the plugin in place from the
 checkout, so an edit takes effect in the next session or after `/reload-plugins`.
-The hook script is `scripts/hooks.py`; its regression tests are in
-`tools/tests/test_claude_hooks.py`.
+The plugin runs the shared hook script `tools/agent-hooks.py`, which Codex also
+uses; its regression tests are in `tools/tests/test_agent_hooks.py`.
 
 | Event | What the hook does |
 | --- | --- |
@@ -103,6 +105,38 @@ history, or delete work.
 `xcode-select` selects; Xcode must run, and its setting for external agent access
 must be on. Project settings approve the server with `enabledMcpjsonServers`
 after the user trusts the folder.
+
+## Codex automation
+
+Codex reads these files from `.codex/` only when the user trusts the project.
+
+- `hooks.json` runs `tools/agent-hooks.py` at session start, after each
+  `apply_patch` edit, and at stop. The checks are the same as in the Claude Code
+  table above; for a patch, each added, updated, or moved file is checked.
+  Codex runs a project hook only after the user reviews and trusts it with
+  `/hooks`. A changed hook needs a new review, and each worktree is a separate
+  trusted path with its own review. When swift-format changes a file, the hook
+  says so; read the file again before the next patch.
+- `agents/*.toml` defines `simulator-runner`, `ci-triager`, `money-reviewer`,
+  `spec-verifier`, and `privacy-reviewer`. Each agent follows the Claude agent
+  file with the same name in `.claude/plugins/veyrandi-automation/agents/`, so
+  edit the instructions there. The three reviewers run read-only. Codex starts a
+  subagent when the user, this guide, or a skill asks for it.
+- `rules/veyrandi.rules` allows Git, the GitHub CLI, each `tools/` script, and
+  the Swift, Xcode, lint, and npm commands without a prompt. It forbids
+  nothing. `xcrun simctl erase` and `delete` keep the normal prompt. Rules have no globs, so add each new `tools/` script. Check a command
+  with `codex execpolicy check --rules .codex/rules/veyrandi.rules -- <command>`.
+- `config.toml` adds the Xcode MCP bridge next to the Swift LSP bridge.
+
+The repository has no Codex plugin: project files give the same hooks and MCP
+servers without an install step, and a Codex plugin cannot hold agents.
+
+Use the other client for an independent review. For work that Claude Code
+wrote, run `codex review --uncommitted` or `codex review --base main`. For work
+that Codex wrote, ask Claude Code for a review or one of the
+`veyrandi-automation` reviewers. Use Codex goals for a long OpenSpec `apply`
+run, and a separate worktree for each concurrent session, because sessions
+share this checkout.
 
 ## Model snapshot
 

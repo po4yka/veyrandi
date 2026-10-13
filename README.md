@@ -106,6 +106,9 @@ Restart the agent client after setup. See [Swift LSP setup](docs/swift-lsp.md)
 for tool discovery, index refresh, and limitations. The `veyrandi-automation`
 plugin adds Claude Code hooks and subagents; see
 [Claude Code automation](docs/agent-workflow.md#claude-code-automation).
+Codex reads the same hooks, agents, command rules, and Xcode MCP bridge from
+`.codex/` in a trusted project; review the hooks once with `/hooks`. See
+[Codex automation](docs/agent-workflow.md#codex-automation).
 
 ## Tests
 

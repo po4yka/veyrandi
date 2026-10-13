@@ -1,4 +1,4 @@
-"""Test the Claude Code project hooks at their command boundary: hook JSON in, hook JSON out."""
+"""Test the shared Claude Code and Codex hooks at their command boundary: hook JSON in, hook JSON out."""
 
 import concurrent.futures
 import json
@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = ROOT / ".claude/plugins/veyrandi-automation/scripts/hooks.py"
+SCRIPT = ROOT / "tools/agent-hooks.py"
 # A hook can start without the mise environment, so the script must run on the macOS system Python.
 PYTHON = "/usr/bin/python3" if Path("/usr/bin/python3").exists() else sys.executable
 # Fixtures build the owner marker from parts, so marker scanners do not report this file.
@@ -50,13 +50,22 @@ class HookCheckout:
         path = self.write(relative, body)
         path.chmod(0o755)
 
-    def run(self, event, payload, environment=None):
-        env = {key: value for key, value in os.environ.items() if key != "VEYRANDI_SIMULATOR_ID"}
-        env.update({"CLAUDE_PROJECT_DIR": str(self.root), **(environment or {})})
+    def run(self, event, payload, environment=None, project_variable=True, cwd=None):
+        hidden = {"VEYRANDI_SIMULATOR_ID", "CLAUDE_PROJECT_DIR"}
+        env = {key: value for key, value in os.environ.items() if key not in hidden}
+        if project_variable:
+            env["CLAUDE_PROJECT_DIR"] = str(self.root)
+        env.update(environment or {})
         return subprocess.run(
             [PYTHON, str(SCRIPT), event], input=json.dumps(payload), capture_output=True, text=True,
-            cwd=self.root, env=env, timeout=180, check=False,
+            cwd=cwd or self.root, env=env, timeout=180, check=False,
         )
+
+    def patch(self, text, session="s1", cwd=None):
+        """Send a Codex apply_patch edit; the test writes the resulting files first."""
+        payload = {"session_id": session, "hook_event_name": "PostToolUse", "tool_name": "apply_patch",
+                   "tool_input": {"command": text}, "cwd": str(cwd or self.root)}
+        return self.run("post-edit", payload, project_variable=False, cwd=cwd)
 
     def edit(self, relative, text, session="s1"):
         path = self.write(relative, text)
@@ -307,6 +316,125 @@ class VerifyProjectTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("xcodegen generate failed:", result.stderr)
         self.assertNotIn("Traceback", result.stderr)
+
+
+class CodexPatchTests(HookTestCase):
+    def test_patch_checks_each_file(self):
+        self.checkout.write("App/Good.swift", "struct Good {\n    let value = 1\n}\n")
+        self.checkout.write("App/Bad.swift", "struct Bad {\n    let value: Any = 1\n    var number: Int { value as! Int }\n}\n")
+        reason = self.reason(self.checkout.patch(textwrap.dedent("""\
+            *** Begin Patch
+            *** Add File: App/Good.swift
+            +struct Good {
+            +    let value = 1
+            +}
+            *** Update File: App/Bad.swift
+            @@ struct Bad {
+            -    let value = 1
+            +    let value: Any = 1
+            +    var number: Int { value as! Int }
+            *** End Patch
+            """)))
+        self.assertIn("App/Bad.swift", reason)
+        self.assertIn("force_cast", reason)
+        self.assertNotIn("App/Good.swift", reason)
+
+    def test_patch_checks_moved_path_and_skips_deleted_file(self):
+        self.checkout.write("App/New.plist", "not a plist")
+        reason = self.reason(self.checkout.patch(textwrap.dedent("""\
+            *** Begin Patch
+            *** Update File: App/Old.plist
+            *** Move to: App/New.plist
+            @@
+            -<plist/>
+            +not a plist
+            *** Delete File: App/Gone.plist
+            *** End Patch
+            """)))
+        self.assertIn("App/New.plist", reason)
+        self.assertNotIn("Gone", reason)
+
+    def test_patch_with_migration_api_adds_policy_reminder(self):
+        text = "enum StorePlan: SchemaMigrationPlan {\n    static let name = \"plan\"\n}\n"
+        self.checkout.write("Sources/Store/StorePlan.swift", text)
+        patch = "*** Begin Patch\n*** Add File: Sources/Store/StorePlan.swift\n" + "".join(
+            f"+{line}\n" for line in text.splitlines()) + "*** End Patch\n"
+        self.assertIn("pre-release data policy", self.context(self.checkout.patch(patch)))
+
+    def test_patched_paths_reach_the_stop_review(self):
+        self.checkout.write("docs/notes.md", "Notes\n")
+        self.checkout.commit()
+        self.checkout.write("docs/notes.md", "Notes  \n")
+        self.checkout.patch("*** Begin Patch\n*** Update File: docs/notes.md\n@@\n-Notes\n+Notes  \n*** End Patch\n")
+        result = self.checkout.run("stop", {"session_id": "s1", "stop_hook_active": False}, project_variable=False)
+        self.assertIn("docs/notes.md", self.reason(result))
+
+
+class CodexPatchEdgeTests(HookTestCase):
+    BAD_SWIFT = "struct Bad {\n    let value: Any = 1\n    var number: Int { value as! Int }\n}\n"
+
+    def test_patch_paths_resolve_from_session_directory(self):
+        self.checkout.write("Sources/A/Bad.plist", "not a plist")
+        reason = self.reason(self.checkout.patch(
+            "*** Begin Patch\n*** Update File: A/Bad.plist\n@@\n-<plist/>\n+not a plist\n*** End Patch\n",
+            cwd=self.checkout.root / "Sources"))
+        self.assertIn("Sources/A/Bad.plist", reason)
+
+    def test_repeated_path_is_checked_once(self):
+        self.checkout.write("App/Bad.swift", self.BAD_SWIFT)
+        section = "*** Update File: App/Bad.swift\n@@\n-    let value = 1\n+    let value: Any = 1\n"
+        reason = self.reason(self.checkout.patch(f"*** Begin Patch\n{section}{section}*** End Patch\n"))
+        self.assertEqual(reason.count("swiftlint lint --strict App/Bad.swift"), 1)
+
+    def test_indented_patch_header_is_recognized(self):
+        self.checkout.write("App/Bad.plist", "not a plist")
+        patch = "*** Begin Patch\n  *** Update File: App/Bad.plist\n@@\n-<plist/>\n+not a plist\n*** End Patch\n"
+        self.assertIn("App/Bad.plist", self.reason(self.checkout.patch(patch)))
+
+    def test_reformatted_file_adds_a_read_again_note(self):
+        self.checkout.write("App/Loose.swift", "struct Loose {\nlet value = 1\n}\n")
+        context = self.context(self.checkout.patch(
+            "*** Begin Patch\n*** Add File: App/Loose.swift\n+struct Loose {\n+let value = 1\n+}\n*** End Patch\n"))
+        self.assertIn("swift-format reformatted App/Loose.swift", context)
+
+
+class RegisteredCommandTests(unittest.TestCase):
+    """The registered hook commands must stay silent where the shared script is absent."""
+
+    def commands(self, relative):
+        config = json.loads((ROOT / relative).read_text())["hooks"]
+        return [hook["command"] for groups in config.values() for group in groups for hook in group["hooks"]]
+
+    def test_claude_commands_exit_quietly_without_the_script(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for command in self.commands(".claude/plugins/veyrandi-automation/hooks/hooks.json"):
+                result = subprocess.run(["/bin/zsh", "-c", command], input="{}", capture_output=True, text=True,
+                                        env={**os.environ, "CLAUDE_PROJECT_DIR": directory}, timeout=10, check=False)
+                self.assertEqual((result.returncode, result.stdout), (0, ""), command)
+
+    def test_codex_commands_exit_quietly_outside_a_checkout(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for command in self.commands(".codex/hooks.json"):
+                result = subprocess.run(["/bin/zsh", "-lc", command], input="{}", capture_output=True, text=True,
+                                        cwd=directory, timeout=10, check=False)
+                self.assertEqual((result.returncode, result.stdout), (0, ""), command)
+
+
+class RootDetectionTests(HookTestCase):
+    def test_project_variable_for_another_checkout_is_ignored(self):
+        self.checkout.write("openspec/changes/alpha/tasks.md", "- [ ] 1.1 One\n")
+        with tempfile.TemporaryDirectory() as other:
+            result = self.checkout.run("session-start", {"session_id": "s1", "cwd": str(self.checkout.root)},
+                                       {"CLAUDE_PROJECT_DIR": other})
+        self.assertIn("alpha (0/1 tasks)", self.context(result))
+
+    def test_root_comes_from_git_without_project_variable(self):
+        self.checkout.write("openspec/changes/alpha/tasks.md", "- [ ] 1.1 One\n")
+        subdirectory = self.checkout.root / "App"
+        subdirectory.mkdir()
+        result = self.checkout.run("session-start", {"session_id": "s1", "cwd": str(subdirectory)},
+                                   project_variable=False, cwd=subdirectory)
+        self.assertIn("alpha (0/1 tasks)", self.context(result))
 
 
 class UsageTests(unittest.TestCase):

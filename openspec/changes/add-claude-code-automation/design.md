@@ -2,6 +2,10 @@
 
 ## Plugin and loading
 
+Note: `add-openai-cli-automation` later moved `scripts/hooks.py` to the
+shared `tools/agent-hooks.py` and renamed the tests to
+`tools/tests/test_agent_hooks.py`. The plugin hooks call the new path.
+
 The plugin `veyrandi-automation` lives at `.claude/plugins/veyrandi-automation`
 and has a relative source in `.claude/plugins/.claude-plugin/marketplace.json`.
 Claude Code loads relative-path plugins from a local marketplace in place, so an

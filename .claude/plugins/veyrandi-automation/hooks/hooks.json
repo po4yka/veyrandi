@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/hooks.py\" session-start",
+            "command": "f=\"${CLAUDE_PROJECT_DIR}/tools/agent-hooks.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" session-start",
             "timeout": 15
           }
         ]
@@ -19,7 +19,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/hooks.py\" post-edit",
+            "command": "f=\"${CLAUDE_PROJECT_DIR}/tools/agent-hooks.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" post-edit",
             "timeout": 360
           }
         ]
@@ -30,7 +30,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/hooks.py\" stop",
+            "command": "f=\"${CLAUDE_PROJECT_DIR}/tools/agent-hooks.py\"; [ -f \"$f\" ] || exit 0; exec python3 \"$f\" stop",
             "timeout": 60
           }
         ]
