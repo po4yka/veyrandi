@@ -18,6 +18,10 @@ and [Claude Code memory guide](https://code.claude.com/docs/en/memory).
 | Claude skill link | `.claude/skills` | Relative directory link to shared skills |
 | Repository checks | `tools/` | Repeatable validation |
 | Swift language intelligence | `.claude/plugins/`, `.codex/config.toml` | Native Claude LSP and a Codex MCP bridge |
+| Claude automation | `.claude/plugins/veyrandi-automation/` | Hooks that report context and check results, and project subagents |
+| Claude permissions | `.claude/settings.json` | Allow Git, GitHub CLI, and repository tools without prompts |
+| Xcode tools | `.mcp.json` | Xcode MCP bridge (`xcrun mcpbridge`) for Claude Code |
+| PR review | `.github/workflows/claude-review.yml` | Opt-in Claude review of pull requests |
 
 Codex discovers repository skills in `.agents/skills`. Claude Code discovers
 them in `.claude/skills`; both tools support symlinked skill folders. Keep link
@@ -53,6 +57,52 @@ boundary and a completion condition. Collect concise findings with evidence;
 the parent owns combined validation. Anthropic recommends isolated subagents
 for investigation and independent verification. See
 [Claude Code best practices](https://code.claude.com/docs/en/best-practices).
+
+## Claude Code automation
+
+The local plugin `veyrandi-automation` gives Claude Code project feedback. Its
+hooks never deny a tool call. Claude Code loads the plugin in place from the
+checkout, so an edit takes effect in the next session or after `/reload-plugins`.
+The hook script is `scripts/hooks.py`; its regression tests are in
+`tools/tests/test_claude_hooks.py`.
+
+| Event | What the hook does |
+| --- | --- |
+| Session start | Reports active OpenSpec changes with task progress, the `VEYRANDI_SIMULATOR_ID` state, pinned tools that are not on `PATH`, and a missing Swift LSP index |
+| Swift edit in a linted directory | Formats the file with swift-format, then reports SwiftLint and swift-format violations; reminds the agent of the pre-release data policy when new code adds a migration API |
+| `project.yml` edit | Regenerates the Xcode project with `python3 tools/verify-project.py --write` |
+| Active OpenSpec change edit | Reports a failed strict validation |
+| Workflow edit | Reports actionlint and zizmor findings |
+| Property list edit | Reports `plutil -lint` errors |
+| Skill or skill lock edit | Reports a `tools/verify-skills.py` failure |
+| Stop | One time per finding set, asks the agent to fix or explain findings in the files that the session edited: snapshot recording and skipped tests in Swift test sources, `TODO` or `FIXME` without an owner in linted Swift sources, and whitespace errors in any edited file |
+
+The stop hook reads only paths that the session edited, which it records in
+`.local-output/claude-hooks/`. It compares those files with `HEAD`, so changes
+that another session made to the same file before the stop also count. The
+Swift format step rewrites the file after an edit; read the file again before
+the next exact edit. A missing tool skips its check, and a hook error writes one
+line to stderr and does not stop the session.
+
+Plugin subagents have the `veyrandi-automation:` prefix:
+
+| Agent | Use |
+| --- | --- |
+| `simulator-runner` | Run one `./tools/test-ios.sh` lane and return a short summary |
+| `ci-triager` | Find why a GitHub Actions run failed and the local reproduction command |
+| `money-reviewer` | Review amounts and calculations against the numerical contracts |
+| `spec-verifier` | Map OpenSpec scenarios to tests and done tasks to evidence |
+| `privacy-reviewer` | Review data access, entitlements, logs, and the privacy manifest |
+
+Project permissions allow Git, the GitHub CLI, the `tools/` scripts, and the
+Swift, Xcode, and lint commands without a prompt. Runtime permission does not
+change authority: `AGENTS.md` still decides when an agent may push, rewrite
+history, or delete work.
+
+`.mcp.json` adds the Xcode MCP bridge. It connects to the Xcode that
+`xcode-select` selects; Xcode must run, and its setting for external agent access
+must be on. Project settings approve the server with `enabledMcpjsonServers`
+after the user trusts the folder.
 
 ## Model snapshot
 

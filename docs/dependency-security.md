@@ -90,6 +90,14 @@ PR jobs use `pull_request`. No privileged `pull_request_target`, personal access
 token, or signing secret is required. Apple CI retains its full gate on the
 Mac; see [continuous integration](ci.md#runner).
 
+The opt-in `Claude review` workflow is the only job that uses a secret,
+`ANTHROPIC_API_KEY`. It runs only for same-repository pull requests that a person
+opened, so a fork or an update bot does not start it. Its job token has
+`contents: read` and `pull-requests: write`, and checkout keeps no credentials.
+In addition to the action's built-in file tools, Claude can use the inline
+comment tool and the `gh pr diff`, `gh pr view`, and `gh pr comment` commands.
+Remove the secret or the `CLAUDE_REVIEW` variable to stop it.
+
 ## Local checks
 
 ```sh

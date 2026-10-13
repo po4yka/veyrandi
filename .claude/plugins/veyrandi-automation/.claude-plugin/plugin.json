@@ -1,0 +1,6 @@
+{
+  "name": "veyrandi-automation",
+  "version": "1.0.0",
+  "description": "Veyrandi hooks that report project context and check results, and project subagents for tests, CI, money, specs, and privacy.",
+  "author": { "name": "po4yka" }
+}

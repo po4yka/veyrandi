@@ -3,8 +3,31 @@
     "commit": "",
     "pr": ""
   },
+  "permissions": {
+    "allow": [
+      "Bash(git *)",
+      "Bash(gh *)",
+      "Bash(./tools/*)",
+      "Bash(python3 tools/*)",
+      "Bash(swift build *)",
+      "Bash(swift test *)",
+      "Bash(xcodegen *)",
+      "Bash(swiftlint *)",
+      "Bash(xcrun swift-format *)",
+      "Bash(xcrun simctl *)",
+      "Bash(xcrun xcresulttool *)",
+      "Bash(plutil -lint *)",
+      "Bash(actionlint *)",
+      "Bash(zizmor *)",
+      "Bash(mise install *)",
+      "Bash(npm ci *)",
+      "Bash(npm run *)"
+    ]
+  },
+  "enabledMcpjsonServers": ["xcode"],
   "enabledPlugins": {
-    "swift-lsp@veyrandi-agent-tools": true
+    "swift-lsp@veyrandi-agent-tools": true,
+    "veyrandi-automation@veyrandi-agent-tools": true
   },
   "extraKnownMarketplaces": {
     "veyrandi-agent-tools": {
