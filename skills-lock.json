@@ -1,4 +1,12 @@
 {
+  "commands_sha256": {
+    ".claude/commands/opsx/apply.md": "9f3b1fa82c58ef3d975508816539fc35d8bf062a16503a8c152e03e69dfca767",
+    ".claude/commands/opsx/archive.md": "58fbb18942fae92e0b3f636691ab2175798e1b65859e5622101028d7fc509fa4",
+    ".claude/commands/opsx/explore.md": "1803d4b30f177b611bfc73c69ebf7cb56796b9129e753db294d8929efe762343",
+    ".claude/commands/opsx/propose.md": "71909c46de93df3ac9f38c29bd6285c7f29c9f05c5ea4ab5903e0ff84c7ae216",
+    ".claude/commands/opsx/sync.md": "541317de470da97beb252afba5feee82ea2c513d8a7838fbd16d8c3ad2057091",
+    ".claude/commands/opsx/update.md": "a5c675933e03763d5278bb5d71c4e5dd5460edb46f42e329089eace78ab69c87"
+  },
   "metadata_sha256": {
     ".agents/skills/.openspec-target": "243b0dc9b847e66c440dca985e10fe0ce9e29c379b018ddd5747ba8948f84cc8"
   },

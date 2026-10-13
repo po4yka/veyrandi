@@ -32,6 +32,7 @@ class SkillIntegrityTests(unittest.TestCase):
         shutil.copytree(ROOT / ".agents", self.root / ".agents")
         (self.root / ".claude").mkdir()
         (self.root / ".claude/skills").symlink_to("../.agents/skills")
+        shutil.copytree(ROOT / ".claude/commands/opsx", self.root / ".claude/commands/opsx")
         (self.root / "tools").mkdir()
         shutil.copy2(ROOT / "tools/verify-skills.py", self.root / "tools/verify-skills.py")
         for name in (
@@ -67,6 +68,26 @@ class SkillIntegrityTests(unittest.TestCase):
         result = self.run_cli()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Skill content differs from lock", result.stderr)
+
+    def test_changed_opsx_command_fails(self):
+        path = self.root / ".claude/commands/opsx/apply.md"
+        path.write_text(path.read_text() + "\nChanged content\n")
+        result = self.run_cli()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Generated command differs from lock", result.stderr)
+
+    def test_added_or_removed_opsx_command_fails(self):
+        commands = self.root / ".claude/commands/opsx"
+        for change in ("add", "remove"):
+            with self.subTest(change=change):
+                if change == "add":
+                    (commands / "extra.md").write_text("---\nname: extra\n---\n")
+                else:
+                    (commands / "extra.md").unlink()
+                    (commands / "sync.md").unlink()
+                result = self.run_cli()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Generated command inventory differs from lock", result.stderr)
 
     def test_generator_package_mismatch_fails(self):
         path = self.root / "package.json"

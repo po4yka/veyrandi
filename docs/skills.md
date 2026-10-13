@@ -328,6 +328,8 @@ MIT license and generator version. `skills-lock.json` records the npm package
 integrity and the upstream v1.14.0 commit
 `94ca9c1eb15d1b49c06c988419b75c3d95f8b2b5`.
 The `.openspec-target` discovery marker is tracked and hashed separately.
+The six `/opsx` command files are hashed in `commands_sha256`; the verifier
+fails when a command changes, appears, or disappears.
 [Generator source](https://github.com/Fission-AI/OpenSpec/tree/94ca9c1eb15d1b49c06c988419b75c3d95f8b2b5).
 
 Use `./tools/openspec.sh` for every CLI example in these generated files.
