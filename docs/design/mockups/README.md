@@ -66,3 +66,7 @@ use VeyrandiUI; Libraries.dev is confined to the offline HTML artifact.
 ### Purchase decisions (2026-10-13)
 
 The root artifact now owns F-260–F-269: Check, Waiting and outcomes, actual matching and goal funding, Worth it/return reviews, patterns, commitments, challenges, system handoff previews, and exact stated-term financing. See the dated root handoff and `test_purchase_decision_workflows.py`. These are current-book session routes. Native intents, Wallet, notifications, persistence and accessibility acceptance remain unrun.
+
+### Connections and delivery (2026-10-13)
+
+The root owns capability discovery and authorization, identity-based binding, staged source/history/correction review, health/recovery, revocation/retained history/retirement, scoped foreground personal-interface requests, and reviewed spreadsheet copies with partial/unknown recovery. See the dated handoff and `test_connection_workflows.py`. All providers, handles and delivery outcomes are synthetic session inputs. No native transport, bank access, token, cloud copy or external sharing is created.

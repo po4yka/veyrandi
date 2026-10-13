@@ -1727,7 +1727,7 @@ console.log(JSON.stringify({viewer, editor, refused, sheet: dialog()}));
         data = browser("""
 page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 const out = {text: [], generic: []};
-for (const [page_, action] of [['connections', 'st-na:Add a connection'], ['connections', 'st-na:Apple Pay'], ['guides', 'st-na:Shared spaces'], ['about', 'st-na:Privacy policy']]) {
+for (const [page_, action] of [['connections', 'st-na:Bank notifications'], ['guides', 'st-na:Shared spaces'], ['about', 'st-na:Privacy policy']]) {
   click('st-open'); page_.split('/').forEach((x) => click('st-page:' + x)); const el = q(`[data-action="${action}"]`); if (!el) { out.generic.push('missing ' + action); click('close'); continue; }
   el.click(); out.text.push(dialog()); click('close');
 }
