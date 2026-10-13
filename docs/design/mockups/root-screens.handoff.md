@@ -2969,3 +2969,13 @@ Nine life contexts have explicit empty lists and first creation routes. Empty sp
 Native/durable context creation and real connector eligibility remain unrun; resetting filters or opening an alternative grants no source access.
 
 Worker expected reds covered missing catalogue recovery/challenge copy and undersized unstyled recovery controls. Parent `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_empty_context.py -v`: 6 tests passed. Worker legacy connector/purchase/life sweep: 69 tests passed. Browser EN L/light and RU xxL/dark have zero horizontal overflow, >=44pt normal filters and 52pt large filters/recovery rows; screenshot `.local-output/state-matrix-renders/matrix-empty-fixed-ru-xxL.png` inspected. Brokerage/Balances and recovery copy are translated. Taste A–C review found no new clipping/target/copy defect after the layout correction.
+
+## Application state: Missing comparison inputs — 2026-10-13
+
+Design read: the existing owner routes for state recovery; mode Preserve. Sources: DESIGN.md section 13, the application-wide audit matrix and `complete-application-state-matrix`.
+
+Analytics work equivalents now use explicit dated current-book jobs, one/multiple net or gross earnings bases, reference hours or observed shifts, and fixture or accepted purchase cost with linked refunds. Missing hours/terms/FX/cost name the gap and open optional setup; corrections update card, detail, bar and accessible values.
+
+Native calculations, durable comparison choices, live rates and spoken VoiceOver remain unrun. Work equivalents are estimates; the Personal salary example is an explicit fixture choice, not inferred pay.
+
+Worker TDD observed missing basis routes, invalid-hours crash, incomplete dated-currency disclosure and dead observation field. Parent `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_comparison.py -v`: 15 tests passed; 12 existing confirmed-defect tests also passed in the worker. Exact examples: EUR 200 / 10 hours gives EUR 20/hour and 80 hours for EUR 1,600; EUR 160 plus USD 160 at 0.92 gives EUR 307.20 for 16 paid hours. Snapshot restore remaps job/cost/override identities and restores no authority. Parent browser EN L/light and RU xxL/dark setup has zero horizontal overflow and >=52pt review controls; `.local-output/state-matrix-renders/matrix-comparison-ru-xxL.png` inspected. Observation start appears only for shifts; hidden setup conceals values. Mobbin/60fps are unavailable; existing approved form/list components guide Preserve mode. Taste A–C review found no remaining layout/copy defect.
