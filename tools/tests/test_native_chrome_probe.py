@@ -42,8 +42,12 @@ class NativeChromeProbeTests(unittest.TestCase):
         for path in ('project.yml', 'App/App.swift', 'UITests/ProbeTests.swift'):
             self.assertTrue((PROBE / path).is_file(), path)
         app = (PROBE / 'App/App.swift').read_text()
-        for part in ('TabView', 'NavigationStack', 'Menu', '.presentationDetents([.medium])', 'Stripes'):
+        for part in ('TabView', 'NavigationStack', 'Menu', '.presentationDetents([.medium])', 'StripesPage'):
             self.assertIn(part, app)
+        # The tab bar uses the Veyrandi tab set, so the mockup tab bar compares one to one.
+        for label, symbol in (('Overview', 'square.grid.2x2'), ('Transactions', 'list.bullet.rectangle'), ('Planning', 'calendar.badge.clock'),
+                              ('Capital', 'building.columns'), ('Analytics', 'chart.bar.xaxis')):
+            self.assertIn(f'Tab("{label}", systemImage: "{symbol}")', app)
         tests = (PROBE / 'UITests/ProbeTests.swift').read_text()
         for shot in ('01_top', '02_scrolled', '03_menu', '04_medium', '05_large', '06_lens'):
             self.assertIn(shot, tests)

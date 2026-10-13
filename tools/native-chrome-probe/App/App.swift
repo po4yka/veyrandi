@@ -3,6 +3,7 @@ import SwiftUI
 // Native glass chrome for comparison with the HTML mockups: a tab bar, a toolbar menu,
 // a large-title list that scrolls under the toolbar, medium and large sheets, and
 // hard-edged stripes behind the tab bar that show the lensing at the glass edges.
+// The tabs are the Veyrandi tab set, so the mockup tab bar compares one to one.
 @main
 struct ChromeProbeApp: App {
     var body: some Scene { WindowGroup { RootView() } }
@@ -12,7 +13,7 @@ struct RootView: View {
     var body: some View {
         TabView {
             Tab("Overview", systemImage: "square.grid.2x2") { ListPage() }
-            Tab("Stripes", systemImage: "line.3.horizontal") { StripesPage() }
+            Tab("Transactions", systemImage: "list.bullet.rectangle") { StripesPage() }
             Tab("Planning", systemImage: "calendar.badge.clock") { Text("Planning") }
             Tab("Capital", systemImage: "building.columns") { Text("Capital") }
             Tab("Analytics", systemImage: "chart.bar.xaxis") { Text("Analytics") }

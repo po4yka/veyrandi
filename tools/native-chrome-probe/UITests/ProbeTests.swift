@@ -33,8 +33,8 @@ final class ProbeTests: XCTestCase {
         try shot("05_large")
         app.swipeDown(velocity: .fast)
         sleep(1)
-        XCTAssertTrue(app.tabBars.buttons["Stripes"].firstMatch.waitForExistence(timeout: 10))
-        app.tabBars.buttons["Stripes"].firstMatch.tap()
+        XCTAssertTrue(app.tabBars.buttons["Transactions"].firstMatch.waitForExistence(timeout: 10))
+        app.tabBars.buttons["Transactions"].firstMatch.tap()
         try shot("06_lens")
     }
 }
