@@ -16,18 +16,29 @@ concurrency diagnostics, task lifetime, or Swift API advice, read
 For launch, memory, networking, or code speed measurements, use
 [ios-performance](../ios-performance/SKILL.md).
 
-Use `./tools/check.sh` for static checks and portable Swift tests. Use
-`./tools/build.sh` for an unsigned iOS Simulator build. `project.yml` owns the
+| Command | Use |
+| --- | --- |
+| `./tools/check.sh` | Static checks, skill and project verification, and portable Swift package tests |
+| `./tools/lint.sh` | SwiftLint and swift-format only (also part of `check.sh`) |
+| `./tools/analyze.sh` | Fresh unsigned `build-for-testing` with raw compiler diagnostics, for compiler, concurrency, API, module, or build graph changes ([code quality](../../../docs/code-quality.md)) |
+| `./tools/build.sh` | Unsigned iOS Simulator app build |
+| `./tools/test-ios.sh <lane>` | Simulator tests: `all` (the default and the full Simulator gate), `unit`, `ui`, `ipad`, `e2e`, or `snapshot` |
+| `./tools/record-snapshots.sh` | Explicit screenshot recording; creates review candidates, never a test pass |
+
+`project.yml` owns the
 Xcode graph; run `python3 tools/verify-project.py --write` after graph changes
 and review the generated `Veyrandi.xcodeproj` diff. Plain `xcodegen generate`
 names a project folder after the checkout directory, so do not commit its output
 from a worktree.
 
-For all four iOS test layers, list available devices first with
-`xcrun simctl list devices available`. Use a dedicated Simulator and run:
+For iOS tests, list available devices first with
+`xcrun simctl list devices available`. Use a dedicated iPhone 17 Simulator with
+iOS 27.0 (`24A434`) or the registered local iOS 26.5 profile
+([screenshot profiles](../../../docs/testing.md#screenshot-profiles)). The `ipad`
+lane needs a dedicated iPad Simulator and rejects a phone before it builds. Run:
 
 ```sh
-VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>' ./tools/test-ios.sh
+VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>' ./tools/test-ios.sh <lane>
 ```
 
 A chosen Simulator must not contain unrelated work. Keep build and test results

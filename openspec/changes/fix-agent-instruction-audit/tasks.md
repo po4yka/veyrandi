@@ -28,7 +28,7 @@
 - [x] 3.10 Remove the invented hue numbers from `ios-html-mockup`.
 - [x] 3.11 Fix the `ios-accessibility` skip, chart label, and currency samples.
 - [x] 3.12 State the DESIGN.md section 10 spring rule in the motion skills.
-- [ ] 3.13 Complete the commands and lanes in `ios-build-test`.
+- [x] 3.13 Complete the commands and lanes in `ios-build-test`.
 
 ## 4. Verifier and records
 
