@@ -6847,7 +6847,7 @@ console.log(JSON.stringify({pl, rev, first, n1, seen}));
         self.assertEqual(data['rev'], '5 rows · 5 valid · 0 duplicates · 0 failed')
         self.assertEqual(data['first']['names'], ['Checking 1', 'Card 2'])
         self.assertEqual(data['first']['checking'], -1840 - 5270 + 140000)
-        self.assertTrue(all(k.startswith('Statement.qfx#2026') for k in data['first']['keys']), data['first']['keys'])
+        self.assertTrue(all(k.startswith('personal|Statement.qfx#2026') for k in data['first']['keys']), data['first']['keys'])
         self.assertEqual(data['seen']['cards'], [True] * 5)
         self.assertIn('5 already imported', data['seen']['sum'])
         self.assertEqual(data['seen']['n'], data['n1'], 'the second import creates no account')
