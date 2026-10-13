@@ -455,7 +455,7 @@
         "references/art-direction.md": "ad09132413f111eca09dab2338751512cf8509a078345f36af2aad998ed53f1b",
         "references/discovery.md": "5afbfffb8f162e398589ce6eeda2aa9c1c4e1d24fd079b81d1d51e8d079535d3",
         "references/exploration.md": "df805311d7d47cd2143db14e4d3b189d62aeebc2f625fe3b3ec49451a444cf67",
-        "references/generation.md": "e868790ce13a8004acf307480a81d9b708f3ed7ddb2e050345715c9b68b49e71",
+        "references/generation.md": "93a49d2a55b08dee0e289ab01d967a419e6d36c99c1cdf562228b960297528b7",
         "references/icon-composer.md": "4b67548ad44be153dc78d281fd0330c45b387aa771aa2a04e70eff26865ff273",
         "references/styles/candypop.md": "37a579927071582795beeb33d40bbed76dba1101df466925fb773d45ab3671ee",
         "references/styles/cardboard.md": "c59343e2cc3f6e74eb4127c9a9f6ba2c71f374751389e9e815c2aeea20d2e97b",
@@ -491,7 +491,7 @@
         "type": "archive",
         "version": "1.0.30"
       },
-      "tree_sha256": "99d8b544caccfcc0bc0b1b297d98f24fca627666de0f087aba0f7969d9a4833d"
+      "tree_sha256": "4a2cf18b60ce6c67b2faed5c21f4cfe28fda5f145b256626c89016314abc721c"
     },
     "swiftui-pro": {
       "files_sha256": {
