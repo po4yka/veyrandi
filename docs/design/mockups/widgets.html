@@ -308,7 +308,9 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .app.xl .w .bigdays{font-size:26px}
 .app.xl .w-s .figs,.app.xl .w-s .bar,.app.xl .w-s .status{display:none}
 .app.xl .w-s .wc{white-space:normal}
-.app.xl .w-m .cols2 .wh small{display:none}
+.app.xl .w-s .wh .sf + .nm{white-space:normal;text-overflow:clip} /* retain the full block name beside the space mark */
+.w-m .cols2 .wh{gap:4px}
+.w-m .cols2 .wh small{flex:none} /* the full space name stays visible at every text size */
 .sf-missing{display:inline-block;width:1em;height:1em;background:var(--review);border-radius:2px}
 
 /* LANE:widgets CSS */
@@ -683,7 +685,7 @@ const WIDGETS = {
   networth: {
     name: 'Net worth', opens: 'Capital', desc: 'Net worth as of today with the change since the last month end. Medium adds the trend line with the tinted current period.',
     s: () => W('s', `${wh('Net worth', pss(), true)}<div>${hero(D.netWorth, { whole: true })}${sc(T('Today'), S.hidden ? T('Amounts hidden') : `${M('sinceAug', { v: fmt(D.growth, { sign: true, whole: true }) })} · ${T('Estimate')}`)}</div>`, M('nwS', { name: T('Net worth'), space: space(), v: exact(D.netWorth), g: exact(D.growth, { sign: true }) }), T('as of today')),
-    m: () => W('m', `<div class="cols2"><div class="a">${wh('Net worth', ps())}${hero(D.netWorth)}${wc([T('Today'), M('sinceAug', { v: fmt(D.growth, { sign: true }) })])}<div class="wc">${T('Estimate')}</div></div><div class="b fixed" style="width:132px">${trend(132, 118)}</div></div>`, M('nwM', { name: T('Net worth'), space: space(), v: exact(D.netWorth), g: exact(D.growth, { sign: true }) }), T('as of today')),
+    m: () => W('m', `<div class="cols2"><div class="a">${wh('Net worth', ps(), true)}${hero(D.netWorth)}${wc([T('Today'), M('sinceAug', { v: fmt(D.growth, { sign: true }) })])}<div class="wc">${T('Estimate')}</div></div><div class="b fixed" style="width:132px">${trend(132, 118)}</div></div>`, M('nwM', { name: T('Net worth'), space: space(), v: exact(D.netWorth), g: exact(D.growth, { sign: true }) }), T('as of today')),
   },
   trip: {
     name: 'Trip', opens: 'The trip page', desc: 'A context with its cover: the days until the start or the days left as the figure, the name, the dates, and spent of planned during the trip.',

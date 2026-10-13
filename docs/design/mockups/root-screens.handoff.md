@@ -2565,6 +2565,45 @@ check passed (2015 Python tests, 2150 Swift package tests, production Swift
 coverage 93.13 percent). Strict OpenSpec and staged whitespace checks passed.
 Two unrelated browser timeouts passed in isolation; the final full run passed.
 
+## Five-finding audit repair (2026-10-13)
+
+Sources: DESIGN.md §2 and §3 (accepted hero sizes and avatar),
+`docs/design/AGENTS.md` (app and review layers), and
+`openspec/changes/archive/2026-10-13-fix-five-mockup-audit-findings/`.
+
+- F2: the default AI-off page shows the unavailable provider and Choose a route.
+  Prototype notices and route-off fixture examples stay in the review panel.
+  Enabled routes retain suggested questions and their request-review path.
+  The cloud route caption asks the person to review the selected data; the
+  on-device privacy caption keeps its meaning. Both new phrases have complete
+  EN/RU translations. A stale example action does nothing while the route is off.
+- The existing Fixture answer and Recategorize example review controls still
+  select their synthetic states. Their current scope and evidence checks remain
+  covered; the affected tests now dispatch those review controls. No provider is
+  called, no key is added, and no native or durable command is introduced.
+- F4: the notes mark 48/34 pt heroes as accepted on 2026-10-07 and the leading
+  space-avatar route as accepted on 2026-10-08. Monogram rendering details have a
+  separate proposed row. Ink and other unresolved proposals keep their status.
+- F5: Select-state synchronization runs before Records panel markup is returned.
+  The panel no longer concatenates its undefined return value into visible text.
+- Observed browser checks: the default AI-off page at the compact 375 pt profile
+  in EN/RU, L/light and xxL/dark. Text and the Settings action fit, with no
+  horizontal app overflow or default fixture-question controls. Explicit fixture
+  selection, corrected decision dates, the separate monogram proposal, and the
+  absence of undefined panel text were also observed. Screenshots and geometry
+  files are in ignored `.local-output/mockup-fixes-2026-10-13/`.
+- Regression boundary: generated app/review content and dispatched events in
+  `tools/tests/test_mockup_audit_oct13.py`, plus the retained action, Settings,
+  annotation, and AI-evidence tests. The change evidence records actual checks.
+  First native TDD slice: opening Ask AI with analysis off exposes its Settings
+  route and no fixture example controls. Native rendering, VoiceOver speech,
+  provider access, and durable application remain unrun.
+
+Validation: `./tools/check.sh` passed (2,020 Python tests, 2,150 Swift package
+tests, 93.13 percent production line coverage). Strict OpenSpec validation and
+`git diff --check` passed. Autoreview reported no actionable findings at its
+default P0 scope. The fixture review controls retain their regression coverage.
+
 ## Device chrome audit (2026-10-13)
 
 Sources: Apple iPhone 18 Pro Max technical specifications, the iOS 27.0 Simulator,

@@ -268,6 +268,43 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   Not changed: at xxL the medium widgets with two columns hide the space in the
   header (`.app.xl .w-m .cols2 .wh small`), in both languages; §16 asks to keep it.
 
+## Five-finding audit repair (2026-10-13)
+
+Sources: DESIGN.md §16 (scope and larger text), the current browser audit, and
+`openspec/changes/archive/2026-10-13-fix-five-mockup-audit-findings/`.
+
+- F1: medium Cash flow, Budget, Net worth, and Trip keep the full space name in
+  the trailing header at L and xxL. The old xxL rule hid all four. The header gap
+  is 4 pt; Net worth uses the existing short title (`Капитал` in Russian) in its
+  narrow column. The accessible label retains the full block name and space.
+  The small space initial and other medium caption scopes keep their meanings.
+- F3: the small Cash flow block name wraps at xxL instead of ending in an
+  ellipsis. `Поток денег` stays complete, with the figure, period, and space
+  inside the 170 pt family. The rule applies to block headers with a symbol,
+  not to the separate trip-name row.
+- Observed browser checks: EN/RU, L/light and xxL/dark, shown/fresh and
+  hidden/stale. All four medium spaces remain visible; measured block headers
+  fit. The small Cash flow name and caption fit. The lower Net worth and Trip
+  boards were also inspected. Screenshot and geometry files are in ignored
+  `.local-output/mockup-fixes-2026-10-13/`.
+- Regression boundary: `WidgetScopeTests` and `WidgetTitleTests` in
+  `tools/tests/test_mockup_audit_oct13.py` render the actual artifact. The new
+  checks use a separate temporary Chrome profile. The change evidence records
+  red, green, and the full validation results.
+- Native handoff: retain the full configured space at both text sizes. Use the
+  existing short block title when the column needs it; the accessible value
+  keeps the full name. First native TDD slice: a medium widget fixture at large
+  text must expose the full space in visible content and its accessible label.
+  Native WidgetKit layout, Dynamic Type, and VoiceOver speech remain unrun.
+
+This section replaces the larger-text scope gap and Cash flow title limitation
+recorded under W6. Other fixture limits and unrun native checks remain in force.
+
+Validation: `./tools/check.sh` passed (2,020 Python tests, 2,150 Swift package
+tests, 93.13 percent production line coverage). Strict OpenSpec validation and
+`git diff --check` passed. Autoreview reported no actionable findings at its
+default P0 scope. Browser evidence covers the final full-space-name layout.
+
 ## Device chrome audit: Dynamic Island (2026-10-13)
 
 The Live Activity board drew a 126 pt sensor gap (the iPhone 14 to 17 Pro island),

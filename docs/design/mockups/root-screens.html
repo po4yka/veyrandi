@@ -4395,7 +4395,7 @@ const RU_COPY = {
   "Tbilisi trip · planned": "Tbilisi trip · запланировано",
   "Fixture response": "Ответ на данных примера",
   "Preview only. Your question was not sent.": "Только просмотр. Ваш вопрос не отправлен.",
-  "No AI provider is connected. This is an offline conversation preview in Analytics.": "Поставщик ИИ не подключён. Это локальный пример диалога в аналитике.",
+  "No AI provider is connected.": "Поставщик ИИ не подключён.",
   "What did I spend in September?": "На что я потратил деньги в сентябре?",
   "Question": "Вопрос",
   "Amounts are hidden. Financial details and derived facts are hidden too.": "Суммы скрыты. Финансовые подробности и выводы из них тоже скрыты.",
@@ -6030,7 +6030,7 @@ function renderPanel() {
   document.getElementById('panel').innerHTML = `
     <h2>Screen</h2><div class="list">${Object.entries(SCREENS).map(([id, s]) => `<button type="button" aria-pressed="${id === S.screen}" data-act="screen:${id}">${s[0]}</button>`).join('')}</div>
     <h2>Difficult-data fixtures</h2><div class="opt">${REVIEW_SCENARIOS.map(([key, label]) => b(reviewScenario === key, label, 'scenario:' + key)).join('')}</div><p class="credits">Review-only synthetic inputs. Changes stay in memory. Normal restores the original fixture.</p>
-    <h2>Ask AI states</h2><div class="opt">${aitStateList().map(([key, label]) => b(aitStateOn(key), label, 'aistate:' + key)).join('') /* LANE:ai-trust */}</div><p class="credits">Review-only shortcuts to Ask AI states. The app layer offers the suggestions and the composer.</p>
+    <h2>Ask AI states</h2><div class="opt">${aitStateList().map(([key, label]) => b(aitStateOn(key), label, 'aistate:' + key)).join('') /* LANE:ai-trust */}</div><p class="credits">Review-only shortcuts to Ask AI states. No provider is called; answers use fixture data and nothing is sent. With analysis off, select Fixture answer or Recategorize example here. Enabled routes show the suggestions and composer in the app.</p>
     <h2>Appearance</h2><div class="opt">${b(!S.dark, 'Light', 'mode:light')}${b(S.dark, 'Dark', 'mode:dark')}</div>
     <h2>Lead sheet</h2><div class="opt">${b(S.lead === 'paper', 'Paper (default)', 'lead:paper')}${b(S.lead === 'ink', 'Ink', 'lead:ink', 'prop')}</div>
     <h2>Palette</h2><div class="opt">${PALS.map((p) => b(S.pal === p[0], `<span class="swatch" style="background:${p[2]}"></span>${p[1]}`, 'pal:' + p[0], p[3] ? 'prop' : '')).join('')}</div>
@@ -6071,6 +6071,7 @@ function renderNotes() {
   const visible = UI.dashboard.filter((id) => !UI.hiddenBlocks.includes(id));
   const shownLead = hiddenAmounts ? 'hidden' : visible[0] || 'none';
   const leadNote = hiddenAmounts ? 'Financial values and derived cues are hidden in the app template.' : visible[0] ? `Current Overview lead: ${BLOCK_NAMES[visible[0]]}.` : 'All Overview blocks are hidden; source records remain in their sections.';
+  const acceptedDates = { harbor: '2026-10-08', stickers: '2026-10-08', 'hero-size': '2026-10-07', 'space-avatar': '2026-10-08' };
   const proposals = [
     ['stickers', 'Sticker chips', S.chips === 'sticker', 'A category tile with a white keyline, shadow, and tilt on the sentence chip and trip cover. Flat remains available.'],
     ['ink', 'Ink lead', S.lead === 'ink' && !S.dark, 'A near-black lead sheet in light appearance only. Paper is the default; dark appearance uses the dark paper surface.'],
@@ -6086,8 +6087,9 @@ function renderNotes() {
     ['flow-shortfall', 'Flow shortfall source and hidden tracks', !!document.querySelector('.flow-chart'), 'When the expense is above the income, the shortfall is a neutral source node under the Income node, the Difference node is absent, and the bands leave the pooled left column, so no band names which source paid which category. In hidden mode Flow keeps neutral equal tracks with one Difference track on the right whatever its sign, and drops the bands, the amounts, the category names, and the colors. DESIGN.md section 5 names a shortfall node and one neutral node in hidden mode but gives neither a place nor a track layout.'],
     ['upcoming-runway', 'Upcoming runway', !!document.querySelector('.runway'), 'On Overview the Upcoming block draws the next 14 days as one row of the calendar tiles above its three rows: a 26 pt wide tile with the category tint, a disc, a +N count, and the day number, and the weekday initial above it. The runway is not a control and has one text label that lists every day with an item. It shows only under Overview Upcoming · 14-day runway; the default is the compact list of DESIGN.md section 4.'],
     ['motion-timing', 'Motion timings and the selection bounce', !prefersReducedMotion(), 'The durations (0.12, 0.2, 0.35, and 0.45 s), the 250 ms hold before a scrub, and a selection overshoot of about 1 % of the travel are review values. DESIGN.md section 10 names only about 0.2 s for show and a bounce of about 0.1, and it claims no approved timing constants. The native values need a check on a real screen.'],
-    ['hero-size', '48 pt lead hero', S.size === 'L' && !hiddenAmounts && !!document.querySelector('.scroll .hero:not(.hero-state)'), 'A nominal 48 pt hero in the normal-size CSS template; larger text changes its size. The card hero uses 34 pt.'],
-    ['space-avatar', 'Space avatar', true, 'A glass avatar with the space monogram at the leading toolbar edge of every root screen opens Settings with the space switcher. The monogram is the first grapheme of the name (two or three letters when spaces would share it) on a neutral disc, and the tint appears only as the ring of the current space and the focus ring; this is also a proposal. The space subtitle keeps a quick switcher menu. DESIGN.md §3 asks for one consistent account or space menu and does not fix its control.'],
+    ['hero-size', '48 pt lead hero', S.size === 'L' && !hiddenAmounts && !!document.querySelector('.scroll .hero:not(.hero-state)'), 'DESIGN.md §2: a 48 pt hero on a lead sheet and 34 pt on a card in the page; both scale with the Large Title style.'],
+    ['space-avatar', 'Space avatar', true, 'DESIGN.md §3: the leading space avatar opens Settings on every root; the large-title space subtitle opens the quick space menu.'],
+    ['space-monogram', 'Space monogram details', true, 'The neutral disc, first grapheme (two or three letters for duplicate initials), and current-space tint ring are review details. The accepted avatar route does not accept these details.'],
   ];
   document.getElementById('notes').innerHTML = `<h2>Shown · this HTML template</h2><p>${esc(NOTES[S.screen])}</p>
     ${S.screen === 'overview' ? `<p data-shown-lead="${esc(shownLead)}">${esc(leadNote)}</p>` : ''}
@@ -6108,7 +6110,7 @@ function renderNotes() {
     <p><b>Motion.</b> One set of tokens on the page root drives every custom motion: four durations (0.12, 0.2, 0.35, and 0.45 s), one curve with no overshoot, and one selection curve with a peak overshoot of about 1 %. The tab lens and the segment thumb slide to the new item and are the only objects that bounce; the new tab symbol bounces once and the screen body swaps at once. A period step, a save from a sheet, or a change of data rolls only the changed digits of the hero figure, crossfades the sentence values, and moves each Over time column from its old height to its new height, never through zero. A first view, a tab return, and a show after hidden mode stay still. A change of mode or range fades the old chart out and the new one in, inside a frame whose height moves without overshoot, with no growth from zero and no stagger. Add opens its sheet from the capsule and the More menu scales in from its control; both close backward, and the backdrop fades. Hide replaces the values at once; show fades them in over 0.2 s, and a hide stops a running show. Touch and hold on the Over time columns, then drag, to scrub: a quiet band snaps to a covered week, the readout crossfades, the marks keep their color, a week with no covered records is never selected, and release keeps the selection. The Motion control in the panel switches Full and Reduced (address key motion). Reduced and the system Reduce Motion setting replace each change at once, with a 0.1 s crossfade for the tab lens and the chart. The browser timing is a review aid and does not establish native timing.</p>
     ${ipdNotesLine() /* LANE:ipad */}
     <h2>Design decisions and open proposals</h2>
-    ${proposals.map(([id, label, shown, detail]) => `<p data-proposal="${id}" data-status="${['harbor', 'stickers'].includes(id) ? 'accepted' : 'proposed'}" data-shown="${shown}"><b>${label}.</b> ${esc(detail)} <small>${['harbor', 'stickers'].includes(id) ? 'Accepted 2026-10-08' : ((shown ? 'Selected for this review' : 'Not active in this review') + '; owner acceptance is pending.')}</small></p>`).join('')}
+    ${proposals.map(([id, label, shown, detail]) => `<p data-proposal="${id}" data-status="${acceptedDates[id] ? 'accepted' : 'proposed'}" data-shown="${shown}"><b>${label}.</b> ${esc(detail)} <small>${acceptedDates[id] ? 'Accepted ' + acceptedDates[id] : ((shown ? 'Selected for this review' : 'Not active in this review') + '; owner acceptance is pending.')}</small></p>`).join('')}
     <h2>Checked · source and template only</h2>
     <p>Node VM tests cover URL validation, generated templates, and dispatched control events. Independent decimal calculations check the actual ledger. The test harness has no layout or accessibility engine. See <a href="../../../openspec/changes/fix-root-mockup-p1/evidence.md">P1 evidence</a>, <a href="../../../openspec/changes/fix-root-mockup-p2/evidence.md">P2 evidence</a>, <a href="../../../openspec/changes/fix-root-mockup-design-p1/evidence.md">design P1 evidence</a>, and <a href="../../../openspec/changes/fix-root-mockup-design-p2/evidence.md">design P2 evidence</a>, and <a href="root-screens.handoff.md">native handoff</a> for exact checks and limits.</p>
     <p><b>Unrun.</b> Browser rendering, clipping, contrast, touch targets, real-browser focus, responsive layout, VoiceOver, native Liquid Glass, and native actions. Content-width profiles, wrapping CSS, and a text-size selector do not establish browser layout or native Dynamic Type.</p>`;
@@ -8299,7 +8301,7 @@ Object.entries({
   "OpenAI receives the selected data. You pay with your ChatGPT plan.": "Выбранные данные получает OpenAI. Вы платите по своему тарифу ChatGPT.", "OpenAI receives the selected data. You pay with your API account.": "Выбранные данные получает OpenAI. Вы платите через свой аккаунт API.",
   "Anthropic receives the selected data. You pay with your API account.": "Выбранные данные получает Anthropic. Вы платите через свой аккаунт API.", "OpenRouter and its selected model provider receive the selected data. You pay with your API account.": "Выбранные данные получают OpenRouter и выбранный провайдер модели. Вы платите через свой аккаунт API.",
   "Veyrandi never switches to another route or provider by itself.": "Veyrandi никогда не переключается на другой способ или провайдера сам.", "Before each request": "Перед каждым запросом", "Review the data to send": "Проверять отправляемые данные",
-  "AI analysis is off": "Анализ ИИ выключен", "Choose a route": "Выбрать способ", "Preview only, nothing is sent from this prototype.": "Только просмотр: из этого прототипа ничего не отправляется.", "Preview only. Your question was not sent. Try the fixture example to inspect a response state.": "Только просмотр. Ваш вопрос не отправлен. Откройте ответ на данных примера, чтобы увидеть состояние ответа.", "Choose a route in Settings to ask a question. The examples below use fixture data. Nothing is sent or saved.": "Чтобы задать вопрос, выберите способ в настройках. Примеры ниже используют данные примера. Ничего не отправляется и не сохраняется.", "No analysis runs yet": "Запусков анализа пока нет", "A run appears here after you send a question. Runs stay on this iPhone.": "Запуск появится здесь после отправки вопроса. Запуски хранятся на этом iPhone.",
+  "AI analysis is off": "Анализ ИИ выключен", "Choose a route": "Выбрать способ", "Review the selected data before you send a question.": "Проверьте выбранные данные перед отправкой вопроса.", "Preview only. Your question was not sent. Try the fixture example to inspect a response state.": "Только просмотр. Ваш вопрос не отправлен. Откройте ответ на данных примера, чтобы увидеть состояние ответа.", "Choose a route in Settings to ask a question.": "Чтобы задать вопрос, выберите способ в настройках.", "No analysis runs yet": "Запусков анализа пока нет", "A run appears here after you send a question. Runs stay on this iPhone.": "Запуск появится здесь после отправки вопроса. Запуски хранятся на этом iPhone.",
   "History": "История", "Analysis runs": "Запуски анализа", "Stored on this iPhone": "Хранятся на этом iPhone", "Review the data flow": "Проверьте передачу данных", "Sent for each question": "Отправляется с каждым вопросом",
   "Category totals for the period": "Итоги по категориям за период", "The records that you select": "Выбранные вами операции", "Not sent: account numbers, the recovery kit, and other spaces.": "Не отправляется: номера счетов, набор восстановления и другие пространства.",
   "Administrator": "Администратор", "Editor": "Редактор", "Viewer": "Наблюдатель", "Full control, including members and deletion of the space.": "Полный доступ, включая участников и удаление пространства.",
@@ -9370,7 +9372,7 @@ const REC_PANEL_ROWS = [
   { h: 'Save', opts: [['save-ok', 'Succeeds', () => !REC.panel.fail], ['save-fail', 'Save fails', () => REC.panel.fail]], set: (v) => { REC.panel.fail = v === 'save-fail'; }, credits: 'When Save fails, Save changes nothing and shows Could not save with Retry. The draft stays. Retry succeeds once Save is switched back.' },
   { h: 'Connection', opts: [['net-online', 'Online', () => REC.panel.net === 'online'], ['net-offline', 'Offline', () => REC.panel.net === 'offline']], set: (v) => { REC.panel.net = v.slice(4); }, credits: 'Offline shows the cached rate caption and saves records as waiting to sync.' },
 ];
-const recPanelMarkup = (b) => recSelSync() + `<h2>Records and entry</h2><p class="credits">Entries stay in memory. A reload restores the fixture.</p>${REC_PANEL_ROWS.map((r) => `<h2>${r.h}</h2><div class="opt">${r.opts.map(([v, label, on]) => b(on(), label, 'rec:' + v)).join('')}</div><p class="credits">${r.credits}</p>`).join('')}`;
+const recPanelMarkup = (b) => { recSelSync(); return `<h2>Records and entry</h2><p class="credits">Entries stay in memory. A reload restores the fixture.</p>${REC_PANEL_ROWS.map((r) => `<h2>${r.h}</h2><div class="opt">${r.opts.map(([v, label, on]) => b(on(), label, 'rec:' + v)).join('')}</div><p class="credits">${r.credits}</p>`).join('')}`; };
 function recPanel(v) { const row = REC_PANEL_ROWS.find((r) => r.opts.some((o) => o[0] === v)); if (row) row.set(v); }
 
 /* ----- copy ----- */
@@ -18772,12 +18774,12 @@ function aiPage() {
   const scope = aiScopeText();
   const [rLabel, rSub] = ST_AI[route];
   /* the analysis route from Settings: Off shows the off state and a route link instead of the composer; a route shows its cell and where the data goes */
-  const status = off ? `<h2 class="ai-off">${tr("AI analysis is off")}</h2><p class="private-note">${tr("No AI provider is connected. This is an offline conversation preview in Analytics.")}</p>` : `<div class="grp">${stCell(rLabel, { icon: 'sparkles', sub: esc(tr(rSub)), action: 'st-page:ai' })}</div><p class="private-note">${tr(route === 'device' ? 'On this iPhone. Nothing leaves your device.' : 'Preview only, nothing is sent from this prototype.')}</p>`;
+  const status = off ? `<h2 class="ai-off">${tr("AI analysis is off")}</h2><p class="private-note">${tr("No AI provider is connected.")}</p>` : `<div class="grp">${stCell(rLabel, { icon: 'sparkles', sub: esc(tr(rSub)), action: 'st-page:ai' })}</div><p class="private-note">${tr(route === 'device' ? 'On this iPhone. Nothing leaves your device.' : 'Review the selected data before you send a question.')}</p>`;
   const lead = `<div class="lead">${trow(tr('Ask AI'), '')}<button type="button" class="aiscope" data-action="ai-scope" aria-haspopup="dialog" aria-label="${esc(msg('anAiScopeLabel', { scope }))}"><span>${esc(scope)}</span>${sf('chevron.down')}</button>${status}</div>`;
   const bubble = asked && st !== 'idle' ? `<div class="aiq"><p>${esc(hiddenAmounts && /\d/.test(asked) ? tr('Amounts are hidden') : asked)}</p></div>` : ''; /* a typed amount does not stay on screen after the person hides amounts */
   const suggestions = `<div class="aisugs" role="group" aria-label="${esc(tr('Suggested questions'))}"><button type="button" class="aisug" data-action="ai-example">${sf('chart.bar')}<span>${esc(tr(AN_AI_SPEND))}</span></button><button type="button" class="aisug" data-action="ai-example-move">${sf('tag')}<span>${esc(tr(AN_AI_MOVE))}</span></button></div>`;
   const deviceOff = route === 'device' && !aitReady();
-  const body = st === 'idle' ? (deviceOff ? '' : suggestions)
+  const body = st === 'idle' ? (off || deviceOff ? '' : suggestions)
     : st === 'example' ? anAiAnswer()
     : AIT_LIVE.includes(st) ? aitPriorLines() + aitProgress(run) + (st === 'reading' ? '' : aitProvCard())
     : st === 'refused' ? aitRefusalCard(run)
@@ -18787,7 +18789,7 @@ function aiPage() {
     : anAiStateBlock();
   const readyLine = route === 'device' && aitReady() && (AIR.readyNote || st === 'unavailable') ? `<p class="private-note" role="status">${esc(tr('Ready on this iPhone.'))}</p>` : '';
   const composer = `<div class="aicomp"><div><input id="ai-query" type="text" maxlength="200" value="${esc(UI.aiQuery)}" placeholder="${esc(tr('Ask about this scope'))}" aria-label="${esc(tr('Question'))}" enterkeyhint="send" autocomplete="off"><button type="button" class="aisend" data-action="ai-submit" aria-label="${esc(tr('Send'))}"><span>${sf('arrow.up')}</span></button></div></div>`;
-  const choose = `<p>${tr("Choose a route in Settings to ask a question. The examples below use fixture data. Nothing is sent or saved.")}</p>${actionButton('Choose a route', 'st-page:ai')}`;
+  const choose = `<p>${tr("Choose a route in Settings to ask a question.")}</p>${actionButton('Choose a route', 'st-page:ai')}`;
   /* the offline Thinking Orbs processing example is a review aid: the review panel starts it (Processing example › Start example), so the app layer shows no demo control (docs/design/AGENTS.md Layers) */
   return `${lead}<div class="page ai-page">${off ? choose : ''}${bubble}${orbStatus()}${body}${deviceOff ? aitDeviceBlock() : readyLine}${off ? '' : composer}</div>`;
 }
@@ -18802,11 +18804,11 @@ Object.assign(ACTION_HANDLERS, {
     aitStart(query, el, true);
   },
   'ai-example': (_a, el) => {
-    if (ST.ai.route === 'off') { aitClear(); AIR.run = null; UI.aiState = 'example'; UI.aiQuery = ''; UI.aiAsked = tr(AN_AI_SPEND); render(); return; }
+    if (ST.ai.route === 'off') return; /* route-off examples are selected in the review panel */
     aitStart(tr(AN_AI_SPEND), el);
   },
   'ai-example-move': (_a, el) => {
-    if (ST.ai.route === 'off') { aitClear(); AIR.run = null; UI.aiQuery = ''; UI.aiAsked = tr(AN_AI_MOVE); anAiPrepare(); return; }
+    if (ST.ai.route === 'off') return;
     aitStart(tr(AN_AI_MOVE), el);
   },
   'ait-send': () => {

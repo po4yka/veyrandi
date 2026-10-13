@@ -176,7 +176,7 @@ for (const route of ['off', 'openai', 'chatgpt']) {
   click('ai');
   const text = q('#scroll').textContent;
   out[route] = {text, composer: !!q('[data-action="ai-submit"]'), field: !!q('#ai-query'), settings: !!q('#scroll [data-action="st-page:ai"]')};
-  if (route === 'off') { click('ai-example'); out.offExample = q('#scroll').textContent; }
+  if (route === 'off') { q('[data-act="aistate:example"]').click(); out.offExample = q('#scroll').textContent; }
   if (route === 'openai') { q('#ai-query').value = 'What changed?'; click('ai-submit'); out.submitted = dialog(); click('ait-cancel'); click('st-page:ai'); out.aiPage = {key: page.run('UI.sheet.key'), text: dialog()}; click('close'); }
 }
 console.log(JSON.stringify(out));
@@ -189,7 +189,7 @@ console.log(JSON.stringify(out));
         self.assertIn('Fixture response', data['offExample'])
         for route, text in (('openai', 'Your OpenAI key'), ('chatgpt', 'ChatGPT plan')):
             self.assertIn(text, data[route]['text'])
-            self.assertIn('Preview only, nothing is sent from this prototype.', data[route]['text'])
+            self.assertIn('Review the selected data before you send a question.', data[route]['text'])
             self.assertNotIn('No AI provider is connected', data[route]['text'])
             self.assertTrue(data[route]['composer'] and data[route]['field'] and data[route]['settings'])
         self.assertIn('OpenAI receives the selected data. You pay with your API account.', openai['text'])
@@ -210,7 +210,7 @@ console.log(JSON.stringify({off, cloud, runs: dialog(), key: page.run('UI.sheet.
 """, lang='ru')
         self.assertIn('Анализ ИИ выключен', data['off'])
         self.assertIn('Выбрать способ', data['off'])
-        self.assertIn('Только просмотр: из этого прототипа ничего не отправляется.', data['cloud'])
+        self.assertIn('Проверьте выбранные данные перед отправкой вопроса.', data['cloud'])
         self.assertIn('Anthropic', data['cloud'])
         self.assertIn('Запусков анализа пока нет', data['runs'])
         self.assertEqual(data['key'], 'st-runs')

@@ -152,7 +152,7 @@ const week = page.document.getElementById('scroll').textContent;
 require('node:assert').ok(week.includes('€137.97'), 'Week must calculate current week spending');
 page.document.querySelector('[aria-label="Ask AI"]').click();
 const ai = page.document.getElementById('scroll').textContent;
-page.document.querySelector('[data-action="ai-example"]').click();
+page.document.querySelector('[data-act="aistate:example"]').click();
 const answer = page.document.getElementById('scroll').textContent;
 page.run("ST.ai.route = 'device'; AIR.sync = true; render()");
 page.document.getElementById('ai-query').value = 'Invent a prediction';
@@ -209,7 +209,7 @@ const focused = page.document.activeElement.dataset.action;
 page.document.querySelector('[data-action="privacy"]').click();
 page.document.querySelector('[data-go="analytics"]').click();
 page.document.querySelector('[aria-label="Ask AI"]').click();
-page.document.querySelector('[data-action="ai-example"]').click();
+page.document.querySelector('[data-act="aistate:example"]').click();
 console.log(JSON.stringify({focused, html:page.document.getElementById('scroll').innerHTML}));
 """)
         self.assertEqual(result['focused'], 'add')

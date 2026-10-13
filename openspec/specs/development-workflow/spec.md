@@ -168,6 +168,26 @@ skills SHALL remain unchanged.
 - **THEN** the artifact preserves the source commitments or documented relationships
 - **AND** proposed work remains distinct from implemented behavior and observed evidence
 
+#### Scenario: Review widget scope at larger text
+
+- **WHEN** a reviewer renders a small or medium widget in English or Russian at L or xxL
+- **THEN** the widget keeps its period and a visible identifier of its configured space
+- **AND** the small Cash flow block name is complete and readable
+
+#### Scenario: Review Ask AI with its route off
+
+- **WHEN** the default Ask AI page opens with AI analysis off
+- **THEN** it states the unavailable route and offers Settings
+- **AND** prototype notices and fixture examples stay in the review layer
+- **AND** explicit review controls can still select a fixture answer or change preview
+
+#### Scenario: Review current decisions and controls
+
+- **WHEN** the review notes and controls render
+- **THEN** accepted hero sizes and the leading space avatar cite their accepted dates
+- **AND** unresolved details keep separate proposal labels
+- **AND** the panel contains no undefined output
+
 ### Requirement: Financial presentation examples remain exact
 
 HTML screen artifacts MUST use synthetic examples selected from current financial
