@@ -2575,3 +2575,10 @@ screen (440 x 956 pt), and the 62 pt screen corners were correct and did not cha
 - Camera Control: the frame now draws the flush strip on the right side at
   623.4 pt from the body top, 103.2 pt high, as the visual system lists it.
   Checked: `HardwareControlTests`. Unrun: a comparison with a device photo.
+
+- Status bar: the time is SF 19 Semibold (was 17) centered at x = 90.5 with its
+  baseline at 39.3. The signal (22.33 x 15), Wi-Fi (20.67 x 15.33), and battery
+  (32.33 x 15) glyphs run from x = 302 to 394 with 8 pt gaps (were 19 x 12,
+  17 x 12, and 27 x 13, ending at x = 402). Source: an iOS 27.0 Simulator
+  screenshot of Settings. Checked: `StatusBarTests` in headless Chrome.
+  The iPad status bar keeps its earlier values; iPadOS 27 is not measured.

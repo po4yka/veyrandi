@@ -11,7 +11,7 @@
 
 ## 3. Status bar
 
-- [ ] 3.1 Add a failing rendered test for the status bar positions and glyph sizes, then fix and observe green.
+- [x] 3.1 Add a failing rendered test for the status bar positions and glyph sizes, then fix and observe green.
 
 ## 4. Scroll edge
 

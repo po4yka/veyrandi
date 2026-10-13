@@ -283,3 +283,6 @@ the native Live Activity regions.
 
 - Camera Control: the Lock Screen frame now draws the flush strip on the right
   side at 623.4 pt from the body top, 103.2 pt high. Checked: `HardwareControlTests`.
+- Status bar: the Lock Screen glyphs use the iOS 27 boxes of the app status bar:
+  signal 22.33 x 15, Wi-Fi 20.67 x 15.33, and battery 32.33 x 15, from x = 302
+  to 394. Checked: `StatusBarTests`.

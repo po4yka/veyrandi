@@ -1,7 +1,13 @@
 """Regressions for the iPhone 18 Pro Max device chrome audit of 2026-10-13 (iOS 27)."""
+import html
+import json
 import pathlib
 import re
+import subprocess
+import tempfile
 import unittest
+
+from test_root_mockup_signature import CHROME
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MOCKUPS = ROOT / 'docs/design/mockups'
@@ -17,6 +23,22 @@ def rule(text, selector):
     found = re.search(r'(?:^|[}\s])' + re.escape(selector) + r'\{([^}]*)\}', text, re.MULTILINE)
     assert found, selector
     return found.group(1)
+
+
+def render(name, fragment, measure):
+    """Run the artifact in headless Chrome with a temporary profile and return what `measure` returns."""
+    probe = ("<script>addEventListener('load',()=>setTimeout(()=>{let o;try{o=JSON.stringify((function(){" + measure
+             + "})())}catch(e){o=JSON.stringify('ERR '+e)}const pre=document.createElement('pre');pre.id='__out';"
+             "pre.textContent=o;document.body.appendChild(pre)},400));</script></body>")
+    with tempfile.TemporaryDirectory() as folder:
+        page = pathlib.Path(folder) / name
+        page.write_text(source(name).replace('</body>', probe, 1))
+        result = subprocess.run([str(CHROME), '--headless=new', '--disable-gpu', f'--user-data-dir={folder}/profile',
+                                 '--window-size=1600,1100', '--virtual-time-budget=4000', '--dump-dom',
+                                 f'{page.as_uri()}#{fragment}'], capture_output=True, text=True, timeout=120)
+    found = re.search(r'<pre id="__out">(.*?)</pre>', result.stdout, re.S)
+    assert found, result.stderr[-400:]
+    return json.loads(html.unescape(found.group(1)))
 
 
 def px(declarations, prop):
@@ -59,6 +81,44 @@ class HardwareControlTests(unittest.TestCase):
                 self.assertEqual(sorted((s, float(t), float(h)) for s, t, h in drawn), sorted(self.BUTTONS))
                 self.assertIn('right:', rule(text, '.device .btn.cc'))
         self.assertIn('Camera Control', (ROOT / '.agents/skills/ios-html-mockup/references/visual-system.md').read_text())
+
+
+GLYPHS_JS = """
+const screen = document.querySelector('.device .screen'), o = screen.getBoundingClientRect();
+const box = (el) => { const b = el.getBoundingClientRect(); return [b.left - o.left, b.top - o.top, b.width, b.height]; };
+const out = {};
+for (const k of ['sig', 'wifi', 'bat']) { const el = screen.querySelector('svg.' + k); out[k] = el ? box(el) : null; }
+const time = screen.querySelector('.status .time');
+if (time) {
+  const mark = document.createElement('span'); mark.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+  time.appendChild(mark); const t = box(time);
+  out.time = {center: t[0] + t[2] / 2, baseline: mark.getBoundingClientRect().bottom - o.top, size: getComputedStyle(time).fontSize};
+}
+return out;
+"""
+
+
+class StatusBarTests(unittest.TestCase):
+    """iOS 27.0 Simulator, iPhone 18 Pro Max, light Settings: measured glyph boxes in points."""
+    GLYPHS = {'sig': (302, 25.33, 22.33, 15), 'wifi': (332.33, 25, 20.67, 15.33), 'bat': (361.67, 24.67, 32.33, 15)}
+
+    def check_glyphs(self, got):
+        for key, expected in self.GLYPHS.items():
+            self.assertIsNotNone(got[key], key)
+            for value, want in zip(got[key], expected):
+                self.assertAlmostEqual(value, want, delta=0.6, msg=(key, got[key]))
+
+    def test_app_status_bar_matches_ios_27(self):
+        for name in ('root-screens.html', 'upcoming-calendar.html'):
+            with self.subTest(name=name):
+                got = render(name, 'frame=1', GLYPHS_JS)
+                self.check_glyphs(got)
+                self.assertEqual(got['time']['size'], '19px')
+                self.assertAlmostEqual(got['time']['center'], 90.5, delta=0.75)
+                self.assertAlmostEqual(got['time']['baseline'], 39.33, delta=0.75)
+
+    def test_lock_screen_status_bar_matches_ios_27(self):
+        self.check_glyphs(render('widgets.html', 'frame=1', GLYPHS_JS))
 
 
 if __name__ == '__main__':

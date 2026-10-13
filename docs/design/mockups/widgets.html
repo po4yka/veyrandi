@@ -245,7 +245,8 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .lockui{--lockbg:#4A5670;color:#fff;font-family:var(--font-content);-webkit-font-smoothing:antialiased}
 .app.dark .lockui{--lockbg:#1B1F2A}
 .lock{position:absolute;inset:0;background:var(--lockbg);display:flex;flex-direction:column;align-items:center;overflow:hidden}
-.lock .sbar{position:absolute;right:38px;top:25px;display:flex;gap:6px;align-items:center;color:#fff}
+.lock .sbar{position:absolute;right:46px;top:25px;display:flex;gap:8px;align-items:center;color:#fff} /* the iOS 27 glyph boxes of the app status bar */
+.lock .sbar .bat{margin-left:.67px}
 .lock .sbar svg{display:block;fill:currentColor}
 .lock .glyph{margin-top:64px;height:18px;display:flex;align-items:center;color:rgba(255,255,255,.92)}
 .lock .glyph .sf{font-size:15px}
@@ -728,9 +729,9 @@ function lockBoard() {
   };
   const acc = (cls, key, inner, tag = 'div') => `<${tag} class="${cls}" role="img" aria-label="${esc(reads[key])}"><span class="axh" aria-hidden="true">${inner}</span></${tag}>`;
   const sbar = `<div class="sbar">
-    <svg width="19" height="12" viewBox="0 0 19 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
-    <svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.5 9.6a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2zm0-3.3c1.6 0 3 .6 4.1 1.6l-1.4 1.4a3.9 3.9 0 0 0-5.4 0L4.4 7.9a5.8 5.8 0 0 1 4.1-1.6zm0-3.3c2.5 0 4.8 1 6.5 2.6l-1.4 1.4A7.3 7.3 0 0 0 8.5 4.9c-2 0-3.8.8-5.1 2.1L2 5.6A9.2 9.2 0 0 1 8.5 3z" transform="translate(0 -3)"/></svg>
-    <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2"/><path d="M25 4.5v4a2 2 0 0 0 0-4z" fill-opacity=".4"/></svg></div>`;
+    <svg class="sig" width="22.33" height="15" viewBox="0 0 22.33 15"><rect x="0" y="8" width="4" height="7" rx="1.2"/><rect x="6" y="5.67" width="4" height="9.33" rx="1.2"/><rect x="12.33" y="2.67" width="4" height="12.33" rx="1.2"/><rect x="18.33" y="0" width="4" height="15" rx="1.2"/></svg>
+    <svg class="wifi" width="20.67" height="15.33" viewBox="2 0 13 9.8"><path d="M8.5 9.6a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2zm0-3.3c1.6 0 3 .6 4.1 1.6l-1.4 1.4a3.9 3.9 0 0 0-5.4 0L4.4 7.9a5.8 5.8 0 0 1 4.1-1.6zm0-3.3c2.5 0 4.8 1 6.5 2.6l-1.4 1.4A7.3 7.3 0 0 0 8.5 4.9c-2 0-3.8.8-5.1 2.1L2 5.6A9.2 9.2 0 0 1 8.5 3z" transform="translate(0 -3)"/></svg>
+    <svg class="bat" width="32.33" height="15" viewBox="0 0 32.33 15"><rect x=".5" y=".5" width="28.33" height="14" rx="4.3" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2.17" y="2.17" width="25" height="10.67" rx="2.8"/><path d="M30.33 5.17v4.67a2.33 2.33 0 0 0 0-4.67z" fill-opacity=".4"/></svg></div>`;
   const device = (screen) => `<div class="device"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span><span class="btn r cc" style="top:623.4px;height:103.2px"></span><div class="screen"><div class="island"></div>${screen}</div></div>`;
   const today = ru() ? day(TODAY.iso).toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' }) : 'Thu 24 Sep';
   const screen = `<div class="lock lockui" aria-label="${esc(T('Lock Screen'))}">${sbar}<div class="glyph">${sf('lock.fill')}</div>

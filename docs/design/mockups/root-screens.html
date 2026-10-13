@@ -117,8 +117,10 @@ aside h2:first-child{margin-top:0}
 .screen{position:absolute;left:15.5px;top:15.5px;width:var(--screen-w);height:var(--screen-h);border-radius:62px;overflow:hidden;background:var(--bg)}
 .island{position:absolute;left:calc(50% - 47.335px);top:14px;width:94.67px;height:36.67px;border-radius:18.33px;background:#000;z-index:30}
 .status{position:absolute;left:0;right:0;top:0;height:62px;z-index:20;pointer-events:none;color:var(--status-ink);transition:color var(--mo-dur-short)}
-.status .time{position:absolute;left:56px;top:23px;width:66px;text-align:center;font:600 17px var(--font-content)}
-.status .right{position:absolute;right:38px;top:25px;display:flex;gap:6px;align-items:center}
+/* iOS 27.0 Simulator, iPhone 18 Pro Max: the time is SF 19 Semibold centered at x = 90.5; the glyphs end at x = 394 */
+.status .time{position:absolute;left:57.5px;top:23px;width:66px;text-align:center;font:600 19px/1 var(--font-content)}
+.status .right{position:absolute;right:46px;top:25px;display:flex;gap:8px;align-items:center}
+.status .right .bat{margin-left:.67px}
 .status svg{display:block;fill:currentColor}
 
 /* ===== app layer ===== */
@@ -1898,7 +1900,8 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .device[data-profile^="ipad"]::before{border-radius:29px}
 .device[data-profile^="ipad"] .btn,.device[data-profile^="ipad"] .island{display:none}
 .device[data-profile^="ipad"] .screen{border-radius:21px}
-.app.ipd .status .time{left:28px}.app.ipd .status .right{right:28px}
+.app.ipd .status .time{left:28px;font:600 17px var(--font-content)}.app.ipd .status .right{right:28px;gap:6px} /* iPad keeps its earlier status bar; iPadOS 27 is not measured */
+.app.ipd .status .sig{width:19px;height:12px}.app.ipd .status .wifi{width:17px;height:12px}.app.ipd .status .bat{width:27px;height:13px;margin-left:0}
 .app.ipd>.scroll,.app.ipd>.edge,.app.ipd>.toolbar{left:var(--ipd-sb);right:var(--ipd-dw)}
 .app.ipd .scroll{--pad-b:48px}
 /* sidebar */
@@ -4988,9 +4991,9 @@ function writeHash() {
 }
 function statusBar() {
   return `<div class="status"><div class="time">9:41</div><div class="right">
-    <svg width="19" height="12" viewBox="0 0 19 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
-    <svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.5 9.6a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2zm0-3.3c1.6 0 3 .6 4.1 1.6l-1.4 1.4a3.9 3.9 0 0 0-5.4 0L4.4 7.9a5.8 5.8 0 0 1 4.1-1.6zm0-3.3c2.5 0 4.8 1 6.5 2.6l-1.4 1.4A7.3 7.3 0 0 0 8.5 4.9c-2 0-3.8.8-5.1 2.1L2 5.6A9.2 9.2 0 0 1 8.5 3z" transform="translate(0 -3)"/></svg>
-    <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2"/><path d="M25 4.5v4a2 2 0 0 0 0-4z" fill-opacity=".4"/></svg>
+    <svg class="sig" width="22.33" height="15" viewBox="0 0 22.33 15"><rect x="0" y="8" width="4" height="7" rx="1.2"/><rect x="6" y="5.67" width="4" height="9.33" rx="1.2"/><rect x="12.33" y="2.67" width="4" height="12.33" rx="1.2"/><rect x="18.33" y="0" width="4" height="15" rx="1.2"/></svg>
+    <svg class="wifi" width="20.67" height="15.33" viewBox="2 0 13 9.8"><path d="M8.5 9.6a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2zm0-3.3c1.6 0 3 .6 4.1 1.6l-1.4 1.4a3.9 3.9 0 0 0-5.4 0L4.4 7.9a5.8 5.8 0 0 1 4.1-1.6zm0-3.3c2.5 0 4.8 1 6.5 2.6l-1.4 1.4A7.3 7.3 0 0 0 8.5 4.9c-2 0-3.8.8-5.1 2.1L2 5.6A9.2 9.2 0 0 1 8.5 3z" transform="translate(0 -3)"/></svg>
+    <svg class="bat" width="32.33" height="15" viewBox="0 0 32.33 15"><rect x=".5" y=".5" width="28.33" height="14" rx="4.3" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2.17" y="2.17" width="25" height="10.67" rx="2.8"/><path d="M30.33 5.17v4.67a2.33 2.33 0 0 0 0-4.67z" fill-opacity=".4"/></svg>
   </div></div>`;
 }
 /* Toolbar: the inline title with the space as its subtitle (shown after the large title scrolls away), one trailing glass group (context item + More), and the labeled tinted Add (DESIGN.md §3). */

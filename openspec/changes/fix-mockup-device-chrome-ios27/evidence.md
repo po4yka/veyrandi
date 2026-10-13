@@ -29,3 +29,13 @@ Chrome. They do not prove native Liquid Glass, refraction, or VoiceOver.
   and no Camera Control.
 - Green: 3 tests passed. A headless Chrome screenshot of `root-screens.html#frame=1`
   shows the flush strip under the side button.
+
+## 3. Status bar
+
+- Measured in the iOS 27.0 Simulator screenshot (light Settings): time digits
+  14.0 pt high and 47.7 pt wide for `09:41`, centered at x = 90.5; Chrome gives
+  47.9 x 14.0 pt for SF Semibold 19, so the time is 19 pt.
+- Red: `StatusBarTests` failed for the root, calendar, and Lock Screen frames
+  (no glyph boxes at the measured positions).
+- Green: 5 tests passed. A 3x screenshot of the root frame next to the iOS 27
+  screenshot shows the same time and glyph positions.

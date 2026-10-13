@@ -10,7 +10,7 @@ device generation changes. DESIGN.md wins over this file.
 | --- | --- | --- |
 | Screen | 440 x 956, radius 62 | 1032 x 1376 / 1376 x 1032, radius 30 |
 | Body | 471 x 987, radius 78; band 7.24, black border 8.21 | 1120 x 1464, radius 74 (estimate), bezel 44 |
-| Status bar | 62 high; time centered at x ≈ 89 | 32 high; time, date, and app name at x = 25 |
+| Status bar | 62 high; time SF 19 Semibold centered at x = 90.5, baseline 39.3; signal 22.33 x 15, Wi-Fi 20.67 x 15.33, battery 32.33 x 15 from x = 302 to 394 (iOS 27.0 Simulator) | 32 high; time, date, and app name at x = 25 |
 | Dynamic Island | 94.67 x 36.67 at (172.67, 14), radius 18.33 (estimate) | none |
 | Safe area | top 62, bottom 34 | top 32, bottom 25 (third-party report) |
 | Home indicator | 144 x 5, 8 above the bottom (offset estimate) | 314 x 5 |
