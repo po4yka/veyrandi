@@ -387,7 +387,7 @@
     "swiftui-expert-skill": {
       "files_sha256": {
         "LICENSE": "8f5fd8e5cddb015b5627e45e68b256356586144288a4a0a3db87e38bcb0c9155",
-        "SKILL.md": "2a6c775e28999a94ea98ffd4e417dcd0d5d64dda2d70e916cd7c81f73910a1c6",
+        "SKILL.md": "ae474f5d5bdf4516249ffaf58dd006db0101e0c5f5bf0dca76690ed835482232",
         "agents/openai.yaml": "48dc200e480dac5598a4b7d3e3635fd5431e21d9dfef77e08b724fbb9871ced0",
         "assets/logo-small.png": "befad5069b4c95bbb3612e41e2b7fde601de7e022d8cc0d07570f0c7ec234d11",
         "assets/logo.png": "ab58235e3739a6c83ea8e29f5847ddc65895a6aa3772e17e901dacee101258a6",
@@ -421,8 +421,8 @@
         "references/styled-text-editing.md": "f8dc9bb560107ff8f9e286e3876929f0285c2548195e0c7dda0daa6de70e58fd",
         "references/text-patterns.md": "26b960e9c8c7f5e15e9b2e297b6bd36eb872ec4ab8a0a84f61aa9c64d50191b8",
         "references/toolbar-patterns.md": "e05a1be89f419600880643024d5855f6844f01f7e34562d0f6986d6a79c565b5",
-        "references/trace-analysis.md": "7b0aba8e633a079bad03597c51657fc9b744035ea064fe4198b55e41e5ec4bc1",
-        "references/trace-recording.md": "139005de1ac1aba291fdaf46aff1b340f74a2dfd223b6dcccf506b65e6a4dabd",
+        "references/trace-analysis.md": "622a373192be92e528ff1951a2bdd9530b3f7f7cbfc3a51bff0def8346803377",
+        "references/trace-recording.md": "49c9bfd78cdeed5e6940dfc5981e7ba53b6667912350c654d372d790deba61fa",
         "references/view-structure.md": "bf5716d78c7fc460b849d55aa8347716ec7ab8049b95900b10d5d888da10248b",
         "references/webkit-integration.md": "c642e8d3e6b4825d58aed033bff008bd6485db6e6da8c07ee8a8eb86ff198e15",
         "scripts/analyze_trace.py": "f40d49cfd4b5afcea717560787c34dcef1574f831a55a7d846303910df539636",
@@ -446,7 +446,7 @@
         "revision": "9897311e3e42cc77e87603226e74bea711092fbd",
         "type": "github"
       },
-      "tree_sha256": "293fd3f914e401cc4b81edd1e4f29bb1dc6440a5b56a52cb317bd10f3850e797"
+      "tree_sha256": "d19f4e04dfe3bb8e0b2389546f8fad18c90e7f79393196731ad3954481e51543"
     },
     "ios-app-icons": {
       "files_sha256": {

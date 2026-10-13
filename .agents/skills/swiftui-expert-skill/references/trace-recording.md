@@ -32,10 +32,10 @@ local process-inspection tools may still expose process arguments.
 ### A) Attach to a running app on a connected device
 
 ```bash
-python3 "${SKILL_DIR}/scripts/record_trace.py" \
+python3 ".agents/skills/swiftui-expert-skill/scripts/record_trace.py" \
   --device "Pol's iPhone" \
   --attach "Helm" \
-  --output ~/Desktop/helm-session.trace
+  --output .local-output/helm-session.trace
 ```
 
 Leave it running while the user exercises the app. Stop with **Ctrl+C**.
@@ -43,10 +43,10 @@ Leave it running while the user exercises the app. Stop with **Ctrl+C**.
 ### B) Launch an app and record from the first frame
 
 ```bash
-python3 "${SKILL_DIR}/scripts/record_trace.py" \
+python3 ".agents/skills/swiftui-expert-skill/scripts/record_trace.py" \
   --device "<UDID>" \
   --launch "/path/to/App.app" \
-  --output ~/Desktop/launch.trace
+  --output .local-output/launch.trace
 ```
 
 Useful for diagnosing cold-start hitches and view-creation cost.
@@ -59,14 +59,14 @@ recording to end cleanly:
 
 ```bash
 # Start recording (background)
-python3 "${SKILL_DIR}/scripts/record_trace.py" \
-  --attach Helm --stop-file /tmp/stop-trace \
-  --output ~/Desktop/session.trace
+python3 ".agents/skills/swiftui-expert-skill/scripts/record_trace.py" \
+  --attach Helm --stop-file .local-output/stop-trace \
+  --output .local-output/session.trace
 
 # ...user does their thing...
 
 # Stop cleanly (from another shell or tool call)
-touch /tmp/stop-trace
+touch .local-output/stop-trace
 ```
 
 The script polls every 0.5s for the stop-file, sends SIGINT to xctrace
@@ -81,8 +81,8 @@ has approved the recording scope. It does not replace the
 ### D) Time-boxed recording
 
 ```bash
-python3 "${SKILL_DIR}/scripts/record_trace.py" \
-  --attach Helm --time-limit 30s --output ~/Desktop/30s.trace
+python3 ".agents/skills/swiftui-expert-skill/scripts/record_trace.py" \
+  --attach Helm --time-limit 30s --output .local-output/30s.trace
 ```
 
 xctrace stops itself at the limit.
@@ -91,10 +91,10 @@ xctrace stops itself at the limit.
 
 ```bash
 # List every connected device, simulator, and the host — JSON.
-python3 "${SKILL_DIR}/scripts/record_trace.py" --list-devices
+python3 ".agents/skills/swiftui-expert-skill/scripts/record_trace.py" --list-devices
 
 # List all Instruments templates — JSON with a flat list + by-section map.
-python3 "${SKILL_DIR}/scripts/record_trace.py" --list-templates
+python3 ".agents/skills/swiftui-expert-skill/scripts/record_trace.py" --list-templates
 ```
 
 Device entries have `kind` (`devices`, `devices offline`, `simulators`),
@@ -131,9 +131,9 @@ For ad-hoc hang hunting on any target, `Time Profiler` or
 For an explicitly approved system-wide recording:
 
 ```bash
-python3 "${SKILL_DIR}/scripts/record_trace.py" \
+python3 ".agents/skills/swiftui-expert-skill/scripts/record_trace.py" \
   --all-processes --allow-system-wide-recording \
-  --time-limit 30s --output ~/Desktop/system-wide.trace
+  --time-limit 30s --output .local-output/system-wide.trace
 ```
 
 ## Chaining into analysis
@@ -142,10 +142,10 @@ The recording script prints `trace written: <path>` on exit. Feed that
 path straight into `analyze_trace.py`:
 
 ```bash
-TRACE=$(python3 "${SKILL_DIR}/scripts/record_trace.py" \
-    --attach Helm --stop-file /tmp/stop-trace --output ~/Desktop/session.trace \
+TRACE=$(python3 ".agents/skills/swiftui-expert-skill/scripts/record_trace.py" \
+    --attach Helm --stop-file .local-output/stop-trace --output .local-output/session.trace \
     2>&1 | awk '/trace written:/ {print $NF}')
-python3 "${SKILL_DIR}/scripts/analyze_trace.py" --trace "$TRACE" --json-only
+python3 ".agents/skills/swiftui-expert-skill/scripts/analyze_trace.py" --trace "$TRACE" --json-only
 ```
 
 If the user wanted a specific scope, combine with `--list-logs` /

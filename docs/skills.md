@@ -425,6 +425,9 @@ the result here.
 - `swiftui-expert-skill`: the description covers writing and refactoring and sends
   checklist review to `swiftui-pro`; the state checklist puts `@Observable` first
   and limits `@StateObject` and `@ObservedObject` to legacy `ObservableObject` code.
+  Script commands use the repository path `.agents/skills/swiftui-expert-skill/scripts/`
+  instead of the undefined `${SKILL_DIR}`, and traces and stop files go to
+  `.local-output/` instead of `~/Desktop` and `/tmp`.
 
 ## Integrity and updates
 
