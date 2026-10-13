@@ -1,0 +1,314 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiUI
+
+private enum EntryTestFailure: Error { case storage, acknowledgement, read }
+
+private actor EntryTestRepository: LedgerRepository {
+    var book: LedgerBook
+    private let owner: LocalIdentity
+    private let storeID = UUID()
+    var failAcknowledgement = false
+    var failRead = false
+    var commands: [LedgerCommand] = []
+    init(_ book: LedgerBook) throws { self.book = book; owner = try .init(displayName: "Synthetic entry owner") }
+    func setFailures(acknowledgement: Bool, read: Bool) { failAcknowledgement = acknowledgement; failRead = read }
+    func read(spaceID: SpaceID) throws -> FinancialEngineRead {
+        guard !failRead else { throw EntryTestFailure.read }
+        guard spaceID == book.spaceID else { throw DomainValidationError.scopeMismatch }
+        return try engineRead()
+    }
+    func commit(
+        _ command: LedgerCommand, expectedGeneration: Revision, at instant: Date
+    ) throws -> LedgerCommitAcceptance {
+        commands.append(command)
+        if book.journal.contains(where: { $0.command.identity.operationID == command.identity.operationID }) {
+            return try .init(application: book.applying(command, at: instant), read: engineRead())
+        }
+        guard expectedGeneration == book.generation else { throw DomainValidationError.conflict }
+        let result = try book.applying(command, at: instant)
+        book = result.book
+        if failAcknowledgement { throw EntryTestFailure.acknowledgement }
+        return try .init(application: result, read: engineRead())
+    }
+    private func engineRead() throws -> FinancialEngineRead {
+        try .init(
+            ledger: book,
+            basis: .init(
+                spaceID: book.spaceID, principal: owner.id, storeID: storeID, storeGeneration: book.generation,
+                accessRevision: .init(spaceID: book.spaceID, generation: .initial)))
+    }
+}
+
+private actor EntryTestDraftStore: NativeEntryDraftStore {
+    var values: [UUID: NativeEntryDraft] = [:]
+    var failing = false
+    private var blockNext = false
+    private var heldWrite: CheckedContinuation<Void, Never>?
+    private var waitingForWrite: CheckedContinuation<Void, Never>?
+    func setFailure(_ value: Bool) { failing = value }
+    func read(spaceID: SpaceID) -> [NativeEntryDraft] { values.values.filter { $0.spaceID == spaceID } }
+    func holdNextWrite() { blockNext = true }
+    func waitUntilWriteIsHeld() async {
+        if heldWrite != nil { return }
+        await withCheckedContinuation { waitingForWrite = $0 }
+    }
+    func releaseWrite() { heldWrite?.resume(); heldWrite = nil }
+    func save(_ draft: NativeEntryDraft) async throws {
+        guard !failing else { throw EntryTestFailure.storage }
+        if blockNext {
+            blockNext = false
+            await withCheckedContinuation { continuation in
+                heldWrite = continuation
+                waitingForWrite?.resume(); waitingForWrite = nil
+            }
+        }
+        values[draft.id] = draft
+    }
+    func remove(id: UUID, spaceID: SpaceID) throws {
+        guard !failing else { throw EntryTestFailure.storage }
+        guard values[id]?.spaceID == spaceID else { throw DomainValidationError.scopeMismatch }
+        values.removeValue(forKey: id)
+    }
+}
+
+extension NativeEntrySessionTests {
+    @Test func nativeInputPublishesSynchronouslyWhileOlderWriteIsHeld() async throws {
+        let (entry, _, drafts) = try await harness()
+        await entry.change { $0.amountText = "" }
+        await drafts.holdNextWrite()
+        entry.updateInput { $0.amountText = "12." }
+        #expect(entry.draft?.amountText == "12.")
+        await drafts.waitUntilWriteIsHeld()
+        entry.updateInput { $0.amountText += "50" }
+        #expect(entry.draft?.amountText == "12.50")
+        await drafts.releaseWrite()
+        #expect(await entry.pause())
+        let retained = try #require(await drafts.read(spaceID: entry.ledger.spaceID).first)
+        #expect(retained.amountText == "12.50")
+        #expect(entry.draft == nil)
+    }
+
+    @Test func discardWaitsForOlderWriteAndCannotResurrectTheDraft() async throws {
+        let (entry, _, drafts) = try await harness()
+        await drafts.holdNextWrite()
+        entry.updateInput { $0.amountText = "20.00" }
+        await drafts.waitUntilWriteIsHeld()
+        let discard = Task { @MainActor in await entry.discard() }
+        await drafts.releaseWrite()
+        #expect(await discard.value)
+        #expect(await drafts.read(spaceID: entry.ledger.spaceID).isEmpty)
+        #expect(entry.draft == nil)
+    }
+}
+
+private actor EntryTestDefaultsStore: NativeEntryDefaultsStore {
+    var value: NativeEntryDefaults
+    var failing = false
+    func failRead(_ value: Bool) { failing = value }
+    init(_ value: NativeEntryDefaults) { self.value = value }
+    func read() throws -> NativeEntryDefaults {
+        guard !failing else { throw EntryTestFailure.read }
+        return value
+    }
+    func save(_ value: NativeEntryDefaults, expectedRevision: Revision) throws -> NativeEntryDefaults {
+        guard self.value.revision == expectedRevision else { throw DomainValidationError.conflict }
+        self.value = try .init(
+            mode: value.mode, defaultUnits: value.defaultUnits, revision: expectedRevision.advanced())
+        return self.value
+    }
+}
+
+@MainActor
+struct NativeEntrySessionTests {
+    private func harness() async throws -> (NativeEntrySession, EntryTestRepository, EntryTestDraftStore) {
+        let space = SpaceID(), instant = Date(timeIntervalSince1970: 1_790_208_000)
+        let date = try FinancialDate(year: 2026, month: 9, day: 24)
+        let setup = NativeAccountSetup()
+        let command = try setup.command(
+            .init(name: "Source", type: .bank, opening: Money("500", currency: .eur), date: date),
+            spaceID: space, deviceID: UUID(), instant: instant)
+        let book = try LedgerBook(spaceID: space).applying(command, at: instant).book
+        let repository = try EntryTestRepository(book), drafts = EntryTestDraftStore()
+        let defaults = EntryTestDefaultsStore(try .init(defaultUnits: [.init(spaceID: space, id: setup.unitID)]))
+        let ledger = NativeLedgerSession(
+            repository: repository, draftStore: drafts, entryDefaultsStore: defaults,
+            spaceID: space, deviceID: UUID())
+        await ledger.load()
+        let entry = NativeEntrySession(ledger: ledger)
+        await entry.start(date: date, locale: .init(identifier: "en_US"))
+        await entry.change {
+            $0.amountText = "12.50"; $0.note = "Retained"
+        }
+        return (entry, repository, drafts)
+    }
+
+    @Test func draftFailureStopsBeforeFinancialAcceptance() async throws {
+        let (entry, repository, drafts) = try await harness()
+        await drafts.setFailure(true)
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        #expect(await repository.commands.isEmpty)
+        #expect(entry.draft?.amountText == "12.50")
+        #expect(entry.failure == .draftStorage)
+        #expect(!entry.saved)
+    }
+
+    @Test func lostAcknowledgementPublishesOriginalReceipt() async throws {
+        let (entry, repository, _) = try await harness()
+        await repository.setFailures(acknowledgement: true, read: false)
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        #expect(entry.saved)
+        #expect(entry.ledger.book?.events.count == 1)
+        #expect(entry.draft?.prepared != nil)
+    }
+
+    @Test func unknownOutcomeLocksChangedPayloadUntilReceiptLookup() async throws {
+        let (entry, repository, drafts) = try await harness()
+        await repository.setFailures(acknowledgement: true, read: true)
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        let prepared = try #require(entry.draft?.prepared)
+        #expect(entry.failure == .unresolved)
+        await entry.change { $0.amountText = "99" }
+        #expect(entry.draft?.amountText == "12.50")
+        #expect(await entry.discard() == false)
+        let retained = try #require(await drafts.read(spaceID: entry.ledger.spaceID).first)
+        #expect(retained.prepared == prepared)
+        await repository.setFailures(acknowledgement: false, read: false)
+        await entry.reviewAgain()
+        #expect(entry.saved)
+        #expect(await repository.commands.count == 1)
+    }
+
+    @Test func pauseKeepsIncompleteInputAndLocaleScopedToBook() async throws {
+        let (entry, _, drafts) = try await harness()
+        await entry.change { $0.amountText = "12." }
+        #expect(await entry.pause())
+        #expect(entry.draft == nil)
+        let retained = try #require(await drafts.read(spaceID: entry.ledger.spaceID).first)
+        #expect(retained.amountText == "12.")
+        #expect(retained.inputLocaleIdentifier == "en_US")
+        await entry.resume(retained)
+        #expect(entry.draft == retained)
+        let foreign = NativeEntryDraft(spaceID: SpaceID(), date: retained.date)
+        await entry.resume(foreign)
+        #expect(entry.draft == retained)
+    }
+}
+
+extension NativeEntrySessionTests {
+    @Test func unassignedPreferenceDoesNotSelectFirstAccount() async throws {
+        let (entry, _, _) = try await harness()
+        let store = entry.ledger.entryDefaultsStore
+        let current = try await store.read()
+        _ = try await store.save(.init(mode: .fullForm, revision: current.revision), expectedRevision: current.revision)
+        let date = try #require(entry.draft?.date)
+        #expect(await entry.discard())
+        await entry.start(date: date, locale: .init(identifier: "en_US"))
+        #expect(entry.draft?.source == nil)
+    }
+}
+
+extension NativeEntrySessionTests {
+    @Test func defaultsReadFailurePreservesExistingInputAndManualChoice() async throws {
+        let (entry, _, _) = try await harness()
+        let original = try #require(entry.draft)
+        let store = try #require(entry.ledger.entryDefaultsStore as? EntryTestDefaultsStore)
+        await store.failRead(true)
+        #expect(await entry.loadDefaults() == false)
+        #expect(entry.defaultsUnavailable)
+        #expect(entry.draft == original)
+        #expect(await entry.discard())
+        await entry.start(date: original.date, locale: .init(identifier: "en_US"))
+        #expect(entry.draft != nil)
+        #expect(entry.draft?.source == nil)
+        #expect(entry.draft?.amountText.isEmpty == true)
+    }
+
+    @Test func explicitAmountFirstPresentationDoesNotAcceptARecord() async throws {
+        let (entry, repository, _) = try await harness()
+        let date = try #require(entry.draft?.date)
+        #expect(await entry.discard())
+        await entry.start(date: date, locale: .init(identifier: "en_US"), mode: .amountFirst)
+        #expect(entry.inputMode == .amountFirst)
+        #expect(entry.draft?.source != nil)
+        #expect(entry.draft?.amountText.isEmpty == true)
+        #expect(await repository.commands.isEmpty)
+    }
+}
+
+extension NativeEntrySessionTests {
+    @Test(arguments: [Currency.eur, Currency.usd])
+    func repeatRespectsConfiguredUnitWithoutRelabelingOriginalCurrency(currency: Currency) async throws {
+        let (entry, repository, _) = try await harness()
+        let date = try #require(entry.draft?.date)
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        let prior = try #require(entry.ledger.book)
+        let setup = NativeAccountSetup()
+        let command = try setup.command(
+            .init(name: "Configured", type: .cash, opening: Money("0", currency: currency), date: date),
+            spaceID: prior.spaceID, deviceID: entry.ledger.deviceID, instant: Date())
+        _ = try await repository.commit(command, expectedGeneration: prior.generation, at: Date())
+        await entry.ledger.load()
+        let book = try #require(entry.ledger.book)
+        let store = entry.ledger.entryDefaultsStore
+        let preference = try await store.read()
+        let selected = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: setup.unitID)
+        _ = try await store.save(
+            .init(defaultUnits: [selected], revision: preference.revision), expectedRevision: preference.revision)
+        let operation = try #require(NativeEntryRecentOperation.recent(in: book, asOf: date).first)
+        let before = book
+        await entry.repeatRecent(operation, date: date, locale: .init(identifier: "en_US"))
+        #expect(entry.draft?.source == (currency == .eur ? selected : nil))
+        #expect(entry.draft?.amountText == "12.50")
+        #expect(entry.draft?.template?.components.first?.amount.currency == .eur)
+        #expect(entry.draft?.prepared == nil)
+        #expect(entry.ledger.book == before)
+    }
+
+    @Test func repeatDefaultsReadFailureKeepsExplicitOriginalSource() async throws {
+        let (entry, _, _) = try await harness()
+        let date = try #require(entry.draft?.date)
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        let book = try #require(entry.ledger.book)
+        let operation = try #require(NativeEntryRecentOperation.recent(in: book, asOf: date).first)
+        let store = try #require(entry.ledger.entryDefaultsStore as? EntryTestDefaultsStore)
+        await store.failRead(true)
+        await entry.repeatRecent(operation, date: date, locale: .init(identifier: "en_US"))
+        #expect(entry.defaultsUnavailable)
+        #expect(entry.draft?.source?.id == operation.source.id)
+        #expect(entry.draft?.template == operation.event)
+        #expect(entry.draft?.prepared == nil)
+        #expect(entry.ledger.book == book)
+    }
+
+    @Test func repeatCannotDefaultTransferToItsDestination() async throws {
+        let (entry, repository, _) = try await harness()
+        let date = try #require(entry.draft?.date)
+        let initial = try #require(entry.ledger.book)
+        let setup = NativeAccountSetup()
+        let command = try setup.command(
+            .init(name: "Destination", type: .cash, opening: Money("0", currency: .eur), date: date),
+            spaceID: initial.spaceID, deviceID: entry.ledger.deviceID, instant: Date())
+        _ = try await repository.commit(command, expectedGeneration: initial.generation, at: Date())
+        await entry.ledger.load()
+        let destination = ScopedReference<AccountUnit>(spaceID: initial.spaceID, id: setup.unitID)
+        await entry.change {
+            $0.kind = .transfer; $0.destination = destination
+        }
+        await entry.save(amounts: .init(amount: try Money("100", currency: .eur), fee: try Money("2", currency: .eur)))
+        #expect(entry.saved)
+        let book = try #require(entry.ledger.book)
+        let store = entry.ledger.entryDefaultsStore
+        let preference = try await store.read()
+        _ = try await store.save(
+            .init(defaultUnits: [destination], revision: preference.revision), expectedRevision: preference.revision)
+        let operation = try #require(NativeEntryRecentOperation.recent(in: book, asOf: date).first)
+        await entry.repeatRecent(operation, date: date, locale: .init(identifier: "en_US"))
+        #expect(entry.draft?.source == nil)
+        #expect(entry.draft?.destination == destination)
+        #expect(entry.draft?.template == operation.event)
+        #expect(entry.ledger.book == book)
+    }
+}

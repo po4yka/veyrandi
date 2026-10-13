@@ -1,0 +1,228 @@
+import XCTest
+
+/// Real local ledger and draft stores. Each journey owns a fresh store identity across app relaunches.
+@MainActor
+final class NativeEntryTests: XCTestCase {
+    func testManualDraftSurvivesPauseAndRelaunch() async {
+        let identity = UUID().uuidString
+        let args = ShellLaunch.english + ["-native-test-store", identity]
+        let app = launchShell(args)
+        await createFirstAccount(app)
+        app.shellElement("shell.toolbar.add").tap()
+        XCTAssertTrue(app.shellElement("native.entry.chooser").waitForExistence(timeout: shellTimeout))
+        app.shellElement("native.entry.manual").tap()
+        chooseAccount(app)
+        XCTAssertTrue(app.shellElement("native.entry.amount").waitForExistence(timeout: shellTimeout))
+        let amount = app.textFields["native.entry.amount"]
+        amount.tap(); amount.typeText("12.")
+        app.shellElement("native.entry.cancel").tap()
+        app.buttons["Save draft and close"].tap()
+        XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
+        app.terminate()
+        app.launchArguments = args; app.launch()
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        app.shellElement("shell.toolbar.add").tap()
+        let draft = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
+            .firstMatch
+        XCTAssertTrue(draft.waitForExistence(timeout: shellTimeout))
+        guard draft.exists else { return }
+        draft.tap()
+        XCTAssertTrue(app.textFields["native.entry.amount"].waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(app.textFields["native.entry.amount"].value as? String, "12.")
+        XCTAssertFalse(app.shellElement("native.entry.save").isEnabled)
+    }
+
+    func testManualExpenseReachesSavedAndAddAnother() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await createFirstAccount(app)
+        app.shellElement("shell.toolbar.add").tap()
+        XCTAssertTrue(app.shellElement("native.entry.chooser").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["shell.sheet.close"].exists)
+        capture(app, name: "Native Entry chooser EN")
+        app.shellElement("native.entry.manual").tap()
+        chooseAccount(app)
+        let amount = app.textFields["native.entry.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        amount.tap(); amount.typeText("12.50")
+        let save = app.shellElement("native.entry.save")
+        XCTAssertTrue(save.isEnabled)
+        capture(app, name: "Native Entry form EN")
+        save.tap()
+        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["native.entry.done"].exists)
+        XCTAssertFalse(app.buttons["native.entry.cancel"].exists)
+        XCTAssertFalse(app.buttons["Choose method"].exists)
+        capture(app, name: "Native Entry Saved EN")
+        app.shellElement("native.entry.another").tap()
+        XCTAssertTrue(app.textFields["native.entry.amount"].waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.entry.save").isEnabled)
+    }
+
+    func testRepeatRecentRequiresConfirmationBeforeCreatingAnotherRecord() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await createFirstAccount(app)
+        app.shellElement("shell.toolbar.add").tap()
+        XCTAssertTrue(app.shellElement("native.entry.manual").waitForExistence(timeout: shellTimeout))
+        app.shellElement("native.entry.manual").tap()
+        chooseAccount(app)
+        let amount = app.textFields["native.entry.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        amount.tap(); amount.typeText("12.50")
+        app.shellElement("native.entry.save").tap()
+        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.entry.done"].tap()
+        app.shellElement("shell.toolbar.add").tap()
+        let recent = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.recent."))
+            .firstMatch
+        XCTAssertTrue(recent.waitForExistence(timeout: shellTimeout))
+        recent.tap()
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(amount.value as? String, "12.50")
+        XCTAssertTrue(app.shellElement("native.entry.account").label.contains("Entry source"))
+        let currency = app.shellElement("native.entry.originalCurrency")
+        XCTAssertTrue(currency.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(currency.label.contains("EUR"))
+        capture(app, name: "Native Repeat recent original values EN")
+        app.buttons["native.entry.cancel"].tap()
+        app.buttons["Discard draft"].tap()
+        XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
+        let transactions = app.shellRootControl(.transactions)
+        let tabReady = await waitForNativeAction(transactions, in: app)
+        XCTAssertTrue(tabReady)
+        transactions.tap()
+        XCTAssertTrue(app.shellElement("native.transactions.results").waitForExistence(timeout: shellTimeout))
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
+        XCTAssertEqual(rows.count, 1)
+        app.shellElement("shell.toolbar.add").tap()
+        XCTAssertTrue(recent.waitForExistence(timeout: shellTimeout))
+        recent.tap()
+        let save = app.shellElement("native.entry.save")
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready)
+        save.tap()
+        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.entry.done"].tap()
+        XCTAssertTrue(rows.element(boundBy: 1).waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(rows.count, 2)
+    }
+
+    private func chooseAccount(_ app: XCUIApplication) {
+        let account = app.shellElement("native.entry.account")
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        account.tap()
+        app.buttons["Entry source · EUR"].tap()
+    }
+
+    func testFilledTransferKeepsLabelsAndPersistsBothBalancesAndFeeOnce() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await createFirstAccount(app)
+        app.buttons["native.accounts.add"].tap()
+        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
+        app.buttons["EUR"].firstMatch.tap()
+        app.shellElement("native.setup.continue").tap()
+        let name = app.textFields["native.setup.account"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        name.tap(); name.typeText("Transfer destination")
+        app.textFields["native.setup.opening"].tap(); app.textFields["native.setup.opening"].typeText("100")
+        let setupSave = app.buttons["native.setup.save"]
+        let setupReady = await waitForNativeAction(setupSave, in: app)
+        XCTAssertTrue(setupReady); setupSave.tap()
+        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+        app.shellElement("shell.toolbar.add").tap()
+        XCTAssertTrue(app.shellElement("native.entry.manual").waitForExistence(timeout: shellTimeout))
+        app.shellElement("native.entry.manual").tap()
+        app.shellElement("native.entry.kind").tap(); app.buttons["Transfer"].tap()
+        chooseAccount(app)
+        app.shellElement("native.entry.destination").tap(); app.buttons["Transfer destination · EUR"].tap()
+        app.textFields["native.entry.amount"].tap(); app.textFields["native.entry.amount"].typeText("100")
+        app.textFields["native.entry.fee"].tap(); app.textFields["native.entry.fee"].typeText("2")
+        XCTAssertTrue(app.staticTexts["Amount"].exists)
+        XCTAssertTrue(app.staticTexts["Fee"].exists)
+        capture(app, name: "Native filled Transfer amount and fee labels EN")
+        let save = app.shellElement("native.entry.save")
+        if !save.isHittable { app.swipeUp() }
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready); save.tap()
+        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.entry.done"].tap()
+        app.terminate(); app.launch()
+        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+        let labels = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+            .allElementsBoundByIndex.map(\.label)
+        XCTAssertTrue(labels.contains { $0.contains("Entry source") && $0.contains("€398.00") })
+        XCTAssertTrue(labels.contains { $0.contains("Transfer destination") && $0.contains("€200.00") })
+        app.shellRootControl(.transactions).tap()
+        XCTAssertTrue(app.shellElement("native.transactions.results").waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(
+            app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction.")).count, 1)
+    }
+
+    func testFullFormAndChooserPreferencesSurviveRelaunch() async {
+        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        let app = launchShell(args)
+        await createFirstAccount(app)
+        await setEntryMode("Full form", in: app)
+        app.terminate(); app.launchArguments = args; app.launch()
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        app.shellElement("shell.toolbar.add").tap()
+        XCTAssertTrue(app.textFields["native.entry.amount"].waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.entry.chooser").exists)
+        XCTAssertTrue(app.shellElement("native.entry.account").label.contains("Choose account"))
+        XCTAssertFalse(app.shellElement("native.entry.save").isEnabled)
+        capture(app, name: "Native full form unassigned default EN")
+        app.buttons["native.entry.cancel"].tap()
+        app.buttons["Discard draft"].tap()
+        await setEntryMode("Choose method", in: app)
+        app.terminate(); app.launchArguments = args; app.launch()
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        app.shellElement("shell.toolbar.add").tap()
+        XCTAssertTrue(app.shellElement("native.entry.chooser").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["shell.sheet.close"].exists)
+        XCTAssertFalse(app.textFields["native.entry.amount"].exists)
+    }
+
+    private func setEntryMode(_ value: String, in app: XCUIApplication) async {
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let mode = app.shellElement("native.settings.entryMode")
+        for _ in 0..<4 {
+            if mode.exists && mode.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(mode.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(mode.isHittable)
+        mode.tap(); app.buttons[value].tap()
+        let save = app.shellElement("native.settings.saveEntryDefaults")
+        for _ in 0..<4 {
+            if save.exists && save.isHittable { break }
+            app.swipeUp()
+        }
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready)
+        save.tap()
+        XCTAssertTrue(app.shellElement("native.settings.entryDefaultsSaved").waitForExistence(timeout: shellTimeout))
+        app.buttons["shell.sheet.close"].tap()
+    }
+
+    private func capture(_ app: XCUIApplication, name: String) {
+        let image = XCTAttachment(screenshot: app.screenshot())
+        image.name = name
+        image.lifetime = .keepAlways
+        add(image)
+    }
+
+    private func createFirstAccount(_ app: XCUIApplication) async {
+        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
+        app.buttons["EUR"].firstMatch.tap()
+        app.shellElement("native.setup.continue").tap()
+        let name = app.textFields["native.setup.account"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        name.tap(); name.typeText("Entry source")
+        let opening = app.textFields["native.setup.opening"]
+        opening.tap(); opening.typeText("500")
+        let save = app.buttons["native.setup.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready)
+        save.tap()
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+    }
+}

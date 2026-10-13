@@ -80,7 +80,7 @@
             }
             .sheet(item: $state.sheet, onDismiss: state.sheetDidDismiss) { sheet in
                 switch sheet {
-                case .add: SheetScaffold { AddSheet() }
+                case .add: AddSheet()
                 case .settings:
                     SheetScaffold {
                         SettingsSheet()

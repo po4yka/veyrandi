@@ -20,6 +20,8 @@ extension XCTestCase {
         let predicate = NSPredicate { _, _ in
             MainActor.assumeIsolated {
                 guard action.exists, action.isEnabled, action.isHittable else { return false }
+                let frame = action.frame
+                guard !frame.isNull, !frame.isEmpty, frame.minX >= 0, frame.minY >= 0 else { return false }
                 let keyboard = app.keyboards.firstMatch
                 return !keyboard.exists || action.frame.maxY <= keyboard.frame.minY
             }
@@ -29,8 +31,10 @@ extension XCTestCase {
         let keyboard = app.keyboards.firstMatch
         let keyboardFrame = keyboard.exists ? String(describing: keyboard.frame) : "absent"
         let geometry = XCTAttachment(
-            string: "action: \(action.frame); keyboard: \(keyboardFrame); "
-                + "enabled: \(action.isEnabled); hittable: \(action.isHittable)")
+            string: action.exists
+                ? "action: \(action.frame); keyboard: \(keyboardFrame); "
+                    + "enabled: \(action.isEnabled); hittable: \(action.isHittable)"
+                : "action absent; keyboard: \(keyboardFrame)\n" + app.debugDescription)
         geometry.name = "Native action keyboard readiness"
         geometry.lifetime = .keepAlways
         add(geometry)
