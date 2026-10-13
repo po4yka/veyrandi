@@ -2703,6 +2703,8 @@ and `openspec/changes/fix-mockup-tab-bar-ios27/`.
   (were 22), with the label about 7 pt below the symbol.
 - Open: the Capital tab uses `building.classical.columns`, a 2026 symbol that needs iOS 27;
   the reference asks for a tab symbol that exists on iOS 26.0. Not changed here.
+- All glass: a neutral fill (was slightly blue), hairline rims with a light top and darker
+  sides (`--glass-side`), as on the native bar.
 - Checked: `test_mockup_tab_bar.py` and a 3x screenshot next to the native bar. Native: the
   system `TabView` draws all of this; do not rebuild it. Unrun: the native press animation,
   which no screenshot captures.

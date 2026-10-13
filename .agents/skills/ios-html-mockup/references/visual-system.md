@@ -46,15 +46,18 @@ Liquid Glass recipe (approximation; real glass refracts and adapts). iOS 27 draw
 and a faint shadow; the dark fill and rim below match the iOS 27.0 native probe:
 
 ```css
-.glass { background: rgba(250,250,253,.72); backdrop-filter: blur(16px) saturate(180%);
+.glass { background: rgba(249,249,249,.78); backdrop-filter: blur(16px) saturate(180%);
   box-shadow: inset 0 0 0 .5px rgba(255,255,255,.95), inset 0 1px 0 rgba(255,255,255,.95),
-    0 0 0 .67px rgba(0,0,0,.20), 0 4px 14px rgba(0,0,0,.05), 0 1px 3px rgba(0,0,0,.06); }
+    inset .33px 0 0 rgba(0,0,0,.22), inset -.33px 0 0 rgba(0,0,0,.22),
+    0 0 0 .33px rgba(0,0,0,.10), 0 4px 14px rgba(0,0,0,.05), 0 1px 3px rgba(0,0,0,.06); }
 /* dark: fill rgba(255,255,255,.13), rims .35 / rgba(0,0,0,.40), shadow 0 4px 14px rgba(0,0,0,.40) */
 /* Reduce Transparency: opaque #FFF / #1C1C1E, no blur. Increase Contrast: see the review states below. */
 ```
 
 The mockups write the blur, saturation, and edge width as tokens (`--glass-blur` 16px,
-`--glass-sat` 180%, `--glass-edge-w` .67px), so one review state changes all glass.
+`--glass-sat` 180%, `--glass-edge-w` .33px, `--glass-side` .22 in light and none in dark), so one
+review state changes all glass. Native rims are hairlines (one device pixel): the top edge is light
+(gray 231 of 255) and the sides are darker (175); the fill is neutral (249).
 
 Glass review states (shared review key `glass`, on `<html data-glass>`). Each state changes
 only the glass tokens. A device applies one glass setting; an accessibility setting overrides it.
@@ -62,8 +65,8 @@ only the glass tokens. A device applies one glass setting; an accessibility sett
 | State | Light | Dark | Source |
 | --- | --- | --- | --- |
 | `regular` | the recipe above | the recipe above | iOS 27.0 native probe |
-| `clear` | fill rgba(250,250,253,.36), blur 6, saturation 160 %, edge .16 | fill rgba(255,255,255,.07), edge .30 | estimate: no tool sets the iOS 27 setting |
-| `tinted` | fill rgba(246,246,248,.92), blur 20, edge .22 | fill rgba(58,58,60,.92), edge .45 | estimate |
+| `clear` | fill rgba(249,249,249,.36), blur 6, saturation 160 %, edge .16 | fill rgba(255,255,255,.07), edge .30 | estimate: no tool sets the iOS 27 setting |
+| `tinted` | fill rgba(246,246,246,.92), blur 20, edge .22 | fill rgba(58,58,60,.92), edge .45 | estimate |
 | `reduced` (Reduce Transparency) | fill #FFFFFF, blur 0, saturation 100 % | fill #1C1C1E | reference recipe |
 | `contrast` (Increase Contrast, glass only) | same fill and tab bar; menu edge .26 | fill rgba(255,255,255,.08), rim .27 | native probe |
 

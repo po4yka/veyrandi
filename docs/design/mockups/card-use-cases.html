@@ -24,7 +24,7 @@
   --pos:#00812F; --warn:#B94E00; --neg:#D41329; --neutral:#6C6C70;
   --c-housing:#7D5B43; --c-groceries:#008575; --c-eating:#A16A00; --c-transport:#007EAE; --c-travel:#743DD4;
   --c-subs:#B02FC2; --c-health:#C4267A; --c-fees:#6A7B27; --c-uncat:#6C6C70;
-  --glass-fill:rgba(250,250,253,.72); --glass-rim:rgba(255,255,255,.95); --glass-edge:rgba(0,0,0,.20); --glass-shadow:rgba(0,0,0,.05); --glass-blur:16px; --glass-sat:180%; --glass-edge-w:.67px;
+  --glass-fill:rgba(249,249,249,.78); --glass-rim:rgba(255,255,255,.95); --glass-edge:rgba(0,0,0,.10); --glass-side:rgba(0,0,0,.22); --glass-shadow:rgba(0,0,0,.05); --glass-blur:16px; --glass-sat:180%; --glass-edge-w:.33px;
   --glass-ink:#000;
   --status-ink:#000;
   /* lead sheet: the grouped background (Paper) by default */
@@ -40,7 +40,7 @@
   --pos:#30D158; --warn:#FF9230; --neg:#FF5B5D; --neutral:#98989D;
   --c-housing:#B78A66; --c-groceries:#00DAC3; --c-eating:#FFD600; --c-transport:#53D1FF; --c-travel:#B082F7;
   --c-subs:#E33EFA; --c-health:#FF5FAE; --c-fees:#BCD155; --c-uncat:#8E8E93;
-  --glass-fill:rgba(255,255,255,.13); --glass-rim:rgba(255,255,255,.35); --glass-edge:rgba(0,0,0,.40); --glass-shadow:rgba(0,0,0,.40);
+  --glass-fill:rgba(255,255,255,.13); --glass-rim:rgba(255,255,255,.35); --glass-side:transparent; --glass-edge:rgba(0,0,0,.40); --glass-shadow:rgba(0,0,0,.40);
   --glass-ink:#FFF; --status-ink:#FFF;
   --lead:#1C1C1E; --lead-ink:#FFF; --lead-ink2:rgba(235,235,245,.60); --lead-ink3:rgba(235,235,245,.30); --lead-cap:rgba(235,235,245,.60);
   --lead-fill:rgba(255,255,255,.10); --lead-track:rgba(255,255,255,.16); --lead-pos:#30D158; --lead-warn:#FF9230; --lead-neg:#FF5B5D; --lead-mix:22%;
@@ -754,9 +754,9 @@ header.top .family{margin-left:auto;align-self:center;white-space:nowrap;font-si
    Reduced follows the visual system reference (opaque, no blur). Contrast follows the native probe (tools/native-chrome-probe.sh): iOS 27 Increase Contrast
    keeps the light glass fill and the tab bar, and darkens the light menu edge slightly (gray level 207 to 200 of 255). In dark it darkens the fill (71 to 45 over the
    same list) and dims the rim (113 to 89). It also changes the colors of text and controls, which these states do not cover. */
-html[data-glass=clear] .app{--glass-fill:rgba(250,250,253,.36);--glass-blur:6px;--glass-sat:160%;--glass-edge:rgba(0,0,0,.16)}
+html[data-glass=clear] .app{--glass-fill:rgba(249,249,249,.36);--glass-blur:6px;--glass-sat:160%;--glass-edge:rgba(0,0,0,.16)}
 html[data-glass=clear] .app.dark{--glass-fill:rgba(255,255,255,.07);--glass-edge:rgba(0,0,0,.30)}
-html[data-glass=tinted] .app{--glass-fill:rgba(246,246,248,.92);--glass-blur:20px;--glass-edge:rgba(0,0,0,.22)}
+html[data-glass=tinted] .app{--glass-fill:rgba(246,246,246,.92);--glass-blur:20px;--glass-edge:rgba(0,0,0,.22)}
 html[data-glass=tinted] .app.dark{--glass-fill:rgba(58,58,60,.92);--glass-edge:rgba(0,0,0,.45)}
 html[data-glass=reduced] .app{--glass-fill:#FFFFFF;--glass-blur:0px;--glass-sat:100%}
 html[data-glass=reduced] .app.dark{--glass-fill:#1C1C1E}

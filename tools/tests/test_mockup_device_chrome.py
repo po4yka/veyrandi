@@ -162,7 +162,7 @@ class GlassTests(unittest.TestCase):
         for name in GLASS_FILES:
             with self.subTest(name=name):
                 light = rule(source(name), '.app')
-                self.assertIn('--glass-edge:rgba(0,0,0,.20)', light)
+                self.assertIn('--glass-edge:rgba(0,0,0,.10)', light)  # the outer ring; the sides add --glass-side (tab bar audit)
                 self.assertIn('--glass-shadow:rgba(0,0,0,.05)', light)
         for name in ('root-screens.html', 'upcoming-calendar.html'):
             with self.subTest(name=name):

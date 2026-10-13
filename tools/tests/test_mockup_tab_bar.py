@@ -72,6 +72,34 @@ class TabBarGeometryTests(unittest.TestCase):
         self.assertIn('${sf(s[2])}', tabbar)
 
 
+class GlassRimTests(unittest.TestCase):
+    """Native rim (gray levels of 255): top edge 241 and 231, side edge 218 and 175, bottom 227 and 238; fill 249, neutral."""
+    FILES = ('root-screens.html', 'upcoming-calendar.html', 'widgets.html', 'card-use-cases.html', 'difference-card.html')
+
+    def test_light_glass_is_neutral_with_darker_sides(self):
+        for name in self.FILES:
+            with self.subTest(name=name):
+                text = source(name)
+                light, dark = rule(text, '.app'), rule(text, '.app.dark')
+                for token in ('--glass-fill:rgba(249,249,249,.78)', '--glass-edge:rgba(0,0,0,.10)', '--glass-side:rgba(0,0,0,.22)'):
+                    self.assertIn(token, light)
+                if name != 'widgets.html':
+                    self.assertIn('--glass-edge-w:.33px', light)  # native rims are one device pixel wide
+                for token in ():
+                    self.assertIn(token, light)
+                self.assertIn('--glass-side:transparent', dark)
+        for name in ('root-screens.html', 'upcoming-calendar.html'):
+            with self.subTest(name=name):
+                self.assertIn('inset .33px 0 0 var(--glass-side),inset -.33px 0 0 var(--glass-side)', rule(source(name), '.glass'))
+        self.assertIn('inset .33px 0 0 var(--glass-side),inset -.33px 0 0 var(--glass-side)', rule(source('root-screens.html'), '.app[data-glassfx=on] .glass'))
+
+    def test_glass_states_keep_a_neutral_fill(self):
+        for name in ('root-screens.html', 'upcoming-calendar.html', 'card-use-cases.html', 'difference-card.html'):
+            with self.subTest(name=name):
+                text = source(name)
+                self.assertIn('--glass-fill:rgba(249,249,249,.36)', rule(text, 'html[data-glass=clear] .app'))
+                self.assertIn('--glass-fill:rgba(246,246,246,.92)', rule(text, 'html[data-glass=tinted] .app'))
+
 
 class TabBarMotionTests(unittest.TestCase):
     def test_pressed_tab_shows_a_scaled_lens_except_with_reduce_motion(self):
