@@ -1843,7 +1843,7 @@ console.log(JSON.stringify({ask, kept, done, viewerReplace: !!q('[data-action="s
         self.assertIn('Personal now holds the copy from 23 Sep', data['done'])
         self.assertFalse(data['viewerReplace'])
         self.assertIs(data['refused'], False)
-        self.assertEqual(data['still'], 2)
+        self.assertEqual(data['still'], 3, 'replacement retains a separate recovery book')
 
     def test_recovery_kit_needs_the_acknowledgement_and_two_correct_words(self):
         data = browser("""
