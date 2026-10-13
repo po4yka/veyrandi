@@ -1,13 +1,17 @@
-"""Regressions for the P2 card-catalog findings (K1–K4) of the 2026-10-12 mockup design audit."""
+"""Regressions for the P2 card-catalog findings (K1–K4) of the 2026-10-12 mockup design audit, and the generated color
+tokens of the rebuild-color-system change (2026-10-13)."""
+import json
 import pathlib
 import re
+import subprocess
 import unittest
 
 from test_mockup_design_audit_p1 import chrome_page
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CATALOGS = ['difference-card.html', 'card-use-cases.html']
-DEFAULT = 'mode=light&pal=harbor&lang=en'
+TOKENS = json.loads((ROOT / 'docs/design/color-tokens.json').read_text())
+DEFAULT = f"mode=light&pal={TOKENS['defaultPalette']}&lang=en"
 
 TAGS = "const tags = (b) => [...b.querySelectorAll('h3 .tag')].map((t) => t.textContent);"
 _PAGES = {}
@@ -108,7 +112,7 @@ return out;"""
     AMOUNT = re.compile("[€₾$][\\u00a0\\u202f ]?\\d|\\d[\\d.,\\u00a0\\u202f]*[\\u00a0\\u202f ]?[€₾$]")
 
     def boards(self, lang):
-        return page('card-use-cases.html', f'mode=light&pal=harbor&lang={lang}', self.MEASURE)
+        return page('card-use-cases.html', f"mode=light&pal={TOKENS['defaultPalette']}&lang={lang}", self.MEASURE)
 
     def test_live_activity_defaults_to_the_generic_projection(self):
         for lang, title in (('en', 'Trip'), ('ru', 'Поездка')):
@@ -138,8 +142,11 @@ return out;"""
             self.assertNotIn('Permitted', data['nt-default']['tags'])
 
     def test_live_activity_currency_uses_the_dark_caption_token_on_the_dark_material(self):
+        system = TOKENS['system']
+        r, g, b = (int(system['labelBase']['dark'][i:i + 2], 16) for i in (1, 3, 5))
+        dark_cap = f"rgba({r}, {g}, {b}, {system['capAlpha']['dark']:g})"
         cur = self.boards('en')['cur']
-        self.assertEqual(cur, {k: 'rgba(235, 235, 245, 0.6)' for k in ('la-lock', 'la-permitted', 'la-expanded')})
+        self.assertEqual(cur, {k: dark_cap for k in ('la-lock', 'la-permitted', 'la-expanded')})
 
     def test_hidden_count_sentence_shows_no_chip(self):
         for lang, date in (('en', '1 Oct'), ('ru', '1 окт')):
@@ -181,10 +188,10 @@ return { chips: s.chips, lead: s.lead, dark: s.dark, sticker: s.sticker, ink, ha
     def test_new_keys_select_the_chip_style_and_the_ink_lead_and_round_trip(self):
         for name in CATALOGS:
             with self.subTest(name=name):
-                data = page(name, 'mode=light&lead=ink&chips=tile&card=page&lang=ru&width=440&pal=verdant', self.MEASURE)
+                data = page(name, 'mode=light&lead=ink&chips=tile&card=page&lang=ru&width=440&pal=sage', self.MEASURE)
                 self.assertEqual((data['chips'], data['lead'], data['dark'], data['ink']), ('tile', 'ink', False, True))
                 self.assertNotIn('sticker', data)
-                self.assertEqual(data['hash'], '#mode=light&lead=ink&chips=tile&card=page&lang=ru&width=440&pal=verdant')
+                self.assertEqual(data['hash'], '#mode=light&lead=ink&chips=tile&card=page&lang=ru&width=440&pal=sage')
                 self.assertTrue({'mode', 'lead', 'chips'} <= set(data['actions']), data['actions'])
                 self.assertNotIn('sticker', data['actions'])
 
@@ -204,6 +211,116 @@ return { chips: s.chips, lead: s.lead, dark: s.dark, sticker: s.sticker, ink, ha
         self.assertIn("keys: 'chips=sticker' }, b: { label: 'Tile, the proposal', keys: 'chips=tile' }", index)
         self.assertNotIn("keys: 'sticker=", index)
 
+
+def runtime(name, body):
+    """Run the catalog script in tools/tests/mockup_runtime.cjs; the body logs one JSON value."""
+    script = ("const {loadMockup}=require('./tools/tests/mockup_runtime.cjs');"
+              f"const page=loadMockup('docs/design/mockups/{name}');" + body)
+    result = subprocess.run(['node', '-e', script], cwd=ROOT, text=True, capture_output=True, check=True)
+    return json.loads(result.stdout)
+
+
+def values(mode):
+    """The tokens that the Ink checks read, in one mode of the token source, for each palette."""
+    return {pid: {'tint': pal['tint'][mode], 'onTint': pal['onTint'][mode], 'pos': TOKENS['status']['pos'][mode],
+                  'onIdentity': TOKENS['onIdentity'][mode], 'housing': TOKENS['categories']['housing'][mode]}
+            for pid, pal in TOKENS['palettes'].items()}
+
+
+class ColorTokenTests(unittest.TestCase):
+    """rebuild-color-system (design.md D3, D8; tasks 8.1-8.5): the catalogs take their tokens and palettes from the generated
+    region of docs/design/color-tokens.json. A removed or unknown palette selects the default palette and rewrites the address.
+    The Ink card and the Ink lead take the dark values; the cards on the page under an Ink lead keep the light values."""
+
+    INK = """
+const v = (el, name) => getComputedStyle(el).getPropertyValue(name).trim().toUpperCase();
+const pick = (el) => el ? { tint: v(el, '--tint'), onTint: v(el, '--on-tint'), pos: v(el, '--pos'), onIdentity: v(el, '--on-identity'), housing: v(el, '--c-housing') } : null;
+const leads = [...document.querySelectorAll('#stage .app.ink .lead:not(.cs-inkcard)')];
+return {
+  inkcard: pick(document.querySelector('#stage .app .lead.cs-inkcard')),
+  inkLead: pick(leads.find((l) => !l.closest('.pagebg'))),
+  pageCard: pick(leads.find((l) => l.closest('.pagebg'))),
+};"""
+
+    def test_palettes_follow_the_token_source(self):
+        expected = [[pid, pal['name'], pal['tint']['light']] for pid, pal in TOKENS['palettes'].items()]
+        for name in CATALOGS:
+            with self.subTest(name=name):
+                data = runtime(name, "console.log(JSON.stringify({pals: page.run('PALS'), pal: page.run('S.pal')}));")
+                self.assertEqual(data, {'pals': expected, 'pal': TOKENS['defaultPalette']})
+
+    def test_a_removed_or_unknown_palette_selects_the_default_and_rewrites_the_address(self):
+        default = TOKENS['defaultPalette']
+        for name in CATALOGS:
+            for old in ('harbor', 'copper', 'unknown'):
+                with self.subTest(name=name, pal=old):
+                    data = runtime(name, f"page.location.hash = '#mode=dark&pal={old}&lang=ru'; page.run('S.pal = \"graphite\"; readHash()');"
+                                   "console.log(JSON.stringify({pal: page.run('S.pal'), hash: page.location.hash}));")
+                    self.assertEqual(data, {'pal': default, 'hash': f'#mode=dark&pal={default}&lang=ru'})
+
+    def test_a_token_palette_keeps_the_address(self):
+        for name in CATALOGS:
+            for pid in TOKENS['palettes']:
+                with self.subTest(name=name, pal=pid):
+                    data = runtime(name, f"page.location.hash = '#mode=light&pal={pid}'; page.run('readHash()');"
+                                   "console.log(JSON.stringify({pal: page.run('S.pal'), hash: page.location.hash}));")
+                    self.assertEqual(data, {'pal': pid, 'hash': f'#mode=light&pal={pid}'})
+
+    def test_the_generated_region_is_current_and_the_removed_tokens_are_gone(self):
+        removed = re.compile(r'--tint-text|--tint-lead|(?<![\w-])--deep\b|--cv-ink|86%,\s*#000|\b(?:harbor|lagoon|verdant|twilight|copper)\b')
+        for name in CATALOGS:
+            with self.subTest(name=name):
+                path = f'docs/design/mockups/{name}'
+                check = subprocess.run(['python3', 'tools/color_tokens.py', '--check', '--target', path], cwd=ROOT,
+                                       capture_output=True, text=True)
+                self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+                # the dated notes name the removed tokens in code spans; the styles and the script must not use them
+                self.assertEqual(removed.findall(re.sub(r'<code>[^<]*</code>', '', (ROOT / path).read_text())), [])
+
+    def test_the_contrast_gate_passes(self):
+        for name in CATALOGS:
+            with self.subTest(name=name):
+                gate = subprocess.run(['python3', '.agents/skills/ios-html-mockup/scripts/token-matrix.py', f'docs/design/mockups/{name}',
+                                       '--gate', '--fail-only'], cwd=ROOT, capture_output=True, text=True)
+                self.assertEqual(gate.returncode, 0, gate.stdout[-2000:] + gate.stderr)
+                self.assertIn('Gate: 0 failure(s)', gate.stdout)
+
+    def test_ink_card_and_ink_lead_take_the_dark_values_and_page_cards_keep_the_light_values(self):
+        dark, light = values('dark'), values('light')
+        for name in CATALOGS:
+            for pid in ('slate', 'graphite'):
+                with self.subTest(name=name, pal=pid):
+                    data = page(name, f'mode=light&lead=ink&pal={pid}&lang=en', self.INK)
+                    # the use-case boards show the Ink card only when the panel selects it as the card style
+                    inkcard = data['inkcard'] or page(name, f'mode=light&lead=paper&card=inkcard&pal={pid}&lang=en', self.INK)['inkcard']
+                    self.assertEqual(inkcard, dark[pid])
+                    self.assertEqual(data['inkLead'], dark[pid])
+                    self.assertEqual(data['pageCard'], light[pid])
+
+    CUES = """
+const found = [];
+for (const el of document.querySelectorAll('#stage .app *')) {
+  const probe = document.createElement('span'); probe.style.color = 'var(--tint)'; el.appendChild(probe);
+  const tint = getComputedStyle(probe).color; probe.remove();
+  const cs = getComputedStyle(el);
+  const text = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+  if (!text || cs.color !== tint) continue;
+  const shape = (x) => x && !/rgba\\(0, 0, 0, 0\\)|transparent/.test(getComputedStyle(x).backgroundColor);
+  found.push({ text: el.textContent.trim().slice(0, 40), button: !!el.closest('button'), shape: shape(el) || shape(el.closest('button')),
+    underline: cs.textDecorationLine.includes('underline'), chevron: !!el.querySelector('svg') });
+}
+return found;"""
+
+    def test_tint_text_keeps_a_non_color_cue(self):
+        # design.md D9: interactive text in the tint keeps a button shape, an underline for an inline link, or a chevron.
+        for name in CATALOGS:
+            for fragment in ('mode=light&pal=slate', 'mode=dark&pal=graphite', 'mode=light&lead=ink&pal=graphite'):
+                with self.subTest(name=name, fragment=fragment):
+                    found = page(name, fragment + '&lang=en', self.CUES)
+                    self.assertTrue(found)
+                    for item in found:
+                        self.assertTrue(item['button'], item)
+                        self.assertTrue(item['shape'] or item['underline'] or item['chevron'], item)
 
 if __name__ == '__main__':
     unittest.main()
