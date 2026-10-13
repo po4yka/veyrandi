@@ -26,7 +26,9 @@
 - Glass: a 0.67 pt rim at 20 % black in light; shadow `0 4px 14px` at 5 % in
   light. Dark glass keeps its measured fill and rim. A selected tab in dark uses a
   darker lens than the bar.
-- Menu: top at the toolbar row (y = 62), 20 pt from the trailing edge, radius 31,
+- Menu: a button menu covers its source button: its top is the button top (y = 62
+  in the probe, where the button starts at the toolbar row top), and it aligns with
+  the trailing edge of the button. A row context menu opens beside its row. Radius 31,
   rows 42, 10 pt vertical padding, leading symbols, no row separators.
 - Medium sheet: 8 pt inset, top radius 38, bottom radius 54. Backdrop: 20 % black.
 

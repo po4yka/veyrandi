@@ -2614,7 +2614,6 @@ screen (440 x 956 pt), and the 62 pt screen corners were correct and did not cha
 - Camera Control: the frame now draws the flush strip on the right side at
   623.4 pt from the body top, 103.2 pt high, as the visual system lists it.
   Checked: `HardwareControlTests`. Unrun: a comparison with a device photo.
-
 - Status bar: the time is SF 19 Semibold (was 17) centered at x = 90.5 with its
   baseline at 39.3. The signal (22.33 x 15), Wi-Fi (20.67 x 15.33), and battery
   (32.33 x 15) glyphs run from x = 302 to 394 with 8 pt gaps (were 19 x 12,
@@ -2630,10 +2629,10 @@ screen (440 x 956 pt), and the 62 pt screen corners were correct and did not cha
   On iPad the band ends at the toolbar row (y = 86); iPadOS 27 is not measured.
 - Glass: the light rim is 20 % black (was 10 %) and the light shadow is
   `0 4px 14px` at 5 % (was `0 8px 24px` at 8 %). The dark fill and rim already
-  matched the probe (bar 32 on black, rim about 90) and did not change.
+  matched the probe (gray levels of 255: the bar is 32 on black and the rim about 90) and did not change.
   Source: the iOS 27.0 native probe and the Files tab bar. Checked: `GlassTests`.
 - Tab selection: in dark appearance the selected tab lens is black 68 %
-  (`--tab-lens`), darker than the bar, as in iOS 27 (10 on a 32 bar). It was a
+  (`--tab-lens`), darker than the bar, as in iOS 27 (gray level 10 on a 32 bar, of 255). It was a
   lighter fill. Light keeps the quiet `fill-2` lens. Checked: `GlassTests` and a
   dark headless Chrome screenshot next to the probe.
 - Menu: the menu now covers its opener (its top is the opener top), with radius
@@ -2647,3 +2646,15 @@ screen (440 x 956 pt), and the 62 pt screen corners were correct and did not cha
   with the 62 pt screen) over a 20 % backdrop. It was a 12 pt inset, radius 50,
   and a 32 % backdrop. The large sheet (y = 62, 38 pt corners) already matched.
   The iPad form sheets share the backdrop; iPadOS 27 is not measured.
+- Review follow-up: a row context menu (`rec-row:`, `occ-row:`) opens below its
+  row, or above it when there is no room, so it does not cover the row; the probe
+  measured only a toolbar menu. Every menu stays below the safe-area top (62 pt;
+  iPad 32 pt). The Places edge now ends at the toolbar bottom (116 pt, was 118).
+  Every iPad profile, Split View too, keeps its earlier status bar; the Split View
+  edge ends at its drawn toolbar (116 pt). Prominent buttons, map pins, and the
+  place card keep their earlier shadow through `--lift-shadow`; only `.glass` uses
+  the iOS 27 shadow. In dark appearance the `.glass` shadow shape also changed
+  (`0 4px 14px` at 40 %); the probe did not measure a dark shadow.
+- Open: the mockup toolbar buttons sit at y = 67 to 111 (centered in the 62 to 116
+  row). The native probe puts 44 pt toolbar buttons at y = 62 to 106. This audit
+  did not change the toolbar row.

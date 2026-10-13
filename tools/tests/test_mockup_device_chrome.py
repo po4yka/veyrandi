@@ -19,8 +19,8 @@ def source(name):
 
 
 def rule(text, selector):
-    """Return the declarations of the first rule whose selector is exactly `selector`."""
-    found = re.search(r'(?:^|[}\s])' + re.escape(selector) + r'\{([^}]*)\}', text, re.MULTILINE)
+    """Return the declarations of the first rule whose selector is exactly `selector` (at a line start or after `}`)."""
+    found = re.search(r'(?:^|\})' + re.escape(selector) + r'\{([^}]*)\}', text, re.MULTILINE)
     assert found, selector
     return found.group(1)
 
@@ -175,7 +175,7 @@ class GlassTests(unittest.TestCase):
 
 
 MENU_JS = """
-const opener = document.querySelector('[data-action="more"]'); const o = opener.getBoundingClientRect(); opener.click();
+document.querySelector('[data-action="more"]').click(); const o = document.querySelector('[data-action="more"]').getBoundingClientRect();
 const menu = document.querySelector('.menu'); menu.getAnimations({subtree: true}).forEach((a) => a.finish());
 const m = menu.getBoundingClientRect(), cs = getComputedStyle(menu);
 const rows = [...menu.querySelectorAll('[role^="menuitem"]')].map((b) => { const r = b.getBoundingClientRect(), g = b.querySelector('svg');
@@ -219,6 +219,56 @@ class MenuAndSheetTests(unittest.TestCase):
                 self.assertIn('min-height:42px', row)
                 self.assertNotIn('border-bottom', row)
                 self.assertIn('flex-direction:row-reverse', row)
+
+
+ROW_MENU_JS = """
+const action = document.querySelector('[data-action^="rec-row:"]').dataset.action; document.querySelector(`[data-action="${action}"]`).click();
+const menu = document.querySelector('.menu'); menu.getAnimations({subtree: true}).forEach((a) => a.finish());
+const o = document.querySelector(`[data-action="${action}"]`).getBoundingClientRect(), m = menu.getBoundingClientRect(), s = document.querySelector('.device .screen').getBoundingClientRect();
+return {overlap: Math.min(o.bottom, m.bottom) - Math.max(o.top, m.top), menuTop: m.top - s.top};
+"""
+CATALOG_MENU_JS = """
+return [...document.querySelectorAll('.menu')].flatMap((menu) => { const m = menu.getBoundingClientRect();
+  return [...menu.querySelectorAll('[role="menuitem"]')].map((row) => { const text = [...row.childNodes].find((n) => n.nodeType === 3);
+    const range = document.createRange(); range.selectNodeContents(text); return range.getBoundingClientRect().left - m.left; }); });
+"""
+SPLIT_JS = """
+const screen = document.querySelector('.device .screen'), app = screen.querySelector('.app');
+return {time: getComputedStyle(screen.querySelector('.status .time')).fontSize, sig: [screen.querySelector('svg.sig').getBoundingClientRect().width, screen.querySelector('svg.sig').getBoundingClientRect().height],
+  edge: getComputedStyle(app.querySelector(':scope > .edge')).height,
+  toolbarBottom: app.querySelector(':scope > .toolbar').getBoundingClientRect().bottom - screen.getBoundingClientRect().top};
+"""
+
+
+class ReviewFollowUpTests(unittest.TestCase):
+    """Findings of the independent review of the device chrome commits (2026-10-13)."""
+
+    def test_row_context_menu_does_not_cover_its_row(self):
+        got = render('root-screens.html', 'frame=1&screen=transactions', ROW_MENU_JS)
+        self.assertLessEqual(got['overlap'], 0, got)
+        self.assertGreaterEqual(got['menuTop'], 62, got)
+
+    def test_places_edge_ends_at_the_toolbar_bottom(self):
+        self.assertNotIn('height:118px', rule(source('root-screens.html'), '.app.page-places .edge'))
+
+    def test_catalog_menu_labels_share_one_column(self):
+        for name in ('difference-card.html', 'card-use-cases.html'):
+            with self.subTest(name=name):
+                lefts = render(name, 'frame=1', CATALOG_MENU_JS)
+                self.assertTrue(lefts)
+                for left in lefts:
+                    self.assertAlmostEqual(left, 66, delta=1.5, msg=lefts)
+
+    def test_ipad_split_view_keeps_the_earlier_status_bar_and_its_edge_ends_at_its_toolbar(self):
+        got = render('root-screens.html', 'frame=1&profile=ipadsplit', SPLIT_JS)
+        self.assertEqual(got['time'], '17px')
+        self.assertEqual([round(v) for v in got['sig']], [19, 12])
+        self.assertEqual(float(got['edge'][:-2]), got['toolbarBottom'], 'the edge ends at the drawn toolbar')
+
+    def test_only_glass_uses_the_glass_shadow(self):
+        for name in ('root-screens.html', 'upcoming-calendar.html'):
+            with self.subTest(name=name):
+                self.assertEqual(source(name).count('var(--glass-shadow)'), 1)
 
 
 if __name__ == '__main__':

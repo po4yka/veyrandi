@@ -37,7 +37,7 @@ the Live Activity sensor gap, so that one later measurement changes one value.
 | iPad sidebar | edge-to-edge glass, 320 wide; header 54 with the space menu and `sidebar.leading`; rows 44, tint icons, selection `fill-4` capsule radius 22 |
 | iPad top tab bar | portrait: glass capsule 44 high at y = 32, items 36 high, selected lens with tint label |
 | Sheet | medium: inset 8, radii 38/54, glass; large: from y = 62, opaque grouped background; iPad: centered form sheet; class `elevated`; backdrop black 20 % (iOS 27.0 native probe) |
-| Menu | glass, radius 31, rows 42, 10-pt vertical padding, SF 17; it covers its source button (top at the button top); symbols leading in a 24-pt column, label at 66 pt; no row separators (iOS 27.0 native probe) |
+| Menu | glass, radius 31, rows 42, 10-pt vertical padding, SF 17; a button menu covers its source button (top at the button top), a row context menu opens below or above its row; symbols leading in a 24-pt column, label at 66 pt; no row separators (iOS 27.0 native probe) |
 | Segmented control | track 32, radius 16, `fill-3`; white thumb radius 14 (dark: 30 % white) |
 | List section | radius 26 at margin 20; rows 52 (68 for two lines); separators inset to the text |
 | Buttons | content: filled tint 34.33 high, radius 17.17; large 50.33, radius 25.17 |

@@ -25,6 +25,8 @@
 
 - [x] 6.1 Add a failing test for the menu and medium sheet geometry, then fix and observe green.
 
+- [x] 6.2 Resolve the independent review findings with failing tests first.
+
 ## 7. Completion
 
-- [ ] 7.1 Run the full repository check and strict spec validation; record outcomes and unrun checks.
+- [x] 7.1 Run the full repository check and strict spec validation; record outcomes and unrun checks.

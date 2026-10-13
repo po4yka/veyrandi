@@ -37,5 +37,6 @@ in every artifact.
 #### Scenario: Menu and sheet match native geometry
 
 - **WHEN** a reviewer opens the More menu or a medium sheet
-- **THEN** the menu starts at the toolbar row with 42 pt rows and leading symbols
+- **THEN** a button menu starts at the top of its button with 42 pt rows and leading symbols
+- **AND** a row context menu opens below or above its row and does not cover it
 - **AND** the medium sheet uses an 8 pt inset with 38 pt top and 54 pt bottom corners over a 20 % backdrop

@@ -43,8 +43,8 @@ Chrome. They do not prove native Liquid Glass, refraction, or VoiceOver.
 ## 4. Scroll edge
 
 - Measured in the native probe (iOS 27.0, scrolled list): the band is nearly
-  opaque to y = 115.67, a hairline at y = 115.67 (226 on 251 in light, 35 on 10
-  in dark), and the content starts at y = 116. There is no fade.
+  opaque to y = 115.67, a hairline at y = 115.67 (gray levels of 255: 226 on 251
+  in light, 35 on 10 in dark), and the content starts at y = 116. There is no fade.
 - Red: `ScrollEdgeTests` failed: both edges were 150 pt with alpha masks, and the
   iPad had no edge height.
 - Green: 7 tests passed. A headless Chrome screenshot of the scrolled root shows
@@ -85,3 +85,36 @@ Chrome. They do not prove native Liquid Glass, refraction, or VoiceOver.
   match the probe.
 - Regression: `test_root_mockup_more_menu.py` (7), `test_mockup_confirmed_defects.py` (12),
   and `test_root_mockup_actions.py` (14) passed.
+
+## Independent review
+
+- A read-only reviewer checked the six commits: no critical or high findings,
+  two medium and eight low. Accepted and fixed: row context menus covered their
+  row; the menu-top rule differed between design.md, the spec, and the reference;
+  the Places edge ended at 118; catalog rows with Lucide icons put the label 4 pt
+  off; the iPad Split View took the iPhone iOS 27 status bar; the lower glass
+  shadow also changed non-glass shadows; stale comments; dead CSS; a loose test
+  helper; and units in the notes. Recorded, not changed: the toolbar buttons sit
+  5 pt lower than in the probe.
+- `./tools/check.sh` at `d6bc3ca2`: specs, workflow audits, and the secret scan
+  passed. The Python stage failed in three tests: `test_root_mockup_signature`
+  required the closing backdrop to start above 0.2 (the earlier 32 %); it now
+  checks the 20 % open value (commit `eec1f466`). Two `test_root_mockup_p1`
+  Node VM timeouts (3 s) passed alone (26 tests); they came from load.
+- Red: `ReviewFollowUpTests` failed for the row menu (70 pt overlap), the
+  catalog label column ([66, 62, 66, 66]), the Split View status bar (19 px),
+  the non-glass shadows (6 and 3 uses), and the Places edge. The first row-menu
+  run passed by mistake because it read a detached opener; the test now reads the
+  opener again after the render.
+- Green: 18 tests passed.
+
+## Completion
+
+- `./tools/check.sh` on the review fixes: exit 0. Strict specs (81 items),
+  workflow audits, and the secret scan passed; the Python suite ran 2038 tests in
+  128 workers with no failures; Swift package tests passed (1702 + 54 + 92);
+  production line coverage 93.13 % meets the 93.08 % floor.
+- `./tools/openspec.sh validate fix-mockup-device-chrome-ios27 --strict` and
+  `git diff --check` passed.
+- Unrun: the real Dynamic Island size on a device, iPadOS 27 chrome, native
+  Liquid Glass refraction, the dark glass shadow, and VoiceOver speech.

@@ -29,7 +29,7 @@
   --pos:#00812F; --warn:#B94E00; --neg:#D41329; --neutral:#6C6C70;
   --c-housing:#7D5B43; --c-groceries:#008575; --c-eating:#A16A00; --c-transport:#007EAE; --c-travel:#743DD4;
   --c-subs:#B02FC2; --c-health:#C4267A; --c-fees:#6A7B27; --c-uncat:#6C6C70;
-  --glass-fill:rgba(250,250,253,.72); --glass-rim:rgba(255,255,255,.95); --glass-edge:rgba(0,0,0,.20); --glass-shadow:rgba(0,0,0,.05);
+  --glass-fill:rgba(250,250,253,.72); --glass-rim:rgba(255,255,255,.95); --glass-edge:rgba(0,0,0,.20); --glass-shadow:rgba(0,0,0,.05); --lift-shadow:rgba(0,0,0,.08);
   --glass-ink:#000;
   --status-ink:#000;
   /* lead sheet: the grouped background (Paper) by default */
@@ -45,7 +45,7 @@
   --pos:#30D158; --warn:#FF9230; --neg:#FF5B5D; --neutral:#98989D;
   --c-housing:#B78A66; --c-groceries:#00DAC3; --c-eating:#FFD600; --c-transport:#53D1FF; --c-travel:#B082F7;
   --c-subs:#E33EFA; --c-health:#FF5FAE; --c-fees:#BCD155; --c-uncat:#8E8E93;
-  --glass-fill:rgba(255,255,255,.13); --glass-rim:rgba(255,255,255,.35); --glass-edge:rgba(0,0,0,.40); --glass-shadow:rgba(0,0,0,.40);
+  --glass-fill:rgba(255,255,255,.13); --glass-rim:rgba(255,255,255,.35); --glass-edge:rgba(0,0,0,.40); --glass-shadow:rgba(0,0,0,.40); --lift-shadow:rgba(0,0,0,.40);
   --glass-ink:#FFF; --status-ink:#FFF;
   --lead:#1C1C1E; --lead-ink:#FFF; --lead-ink2:rgba(235,235,245,.60); --lead-ink3:rgba(235,235,245,.30); --lead-cap:rgba(235,235,245,.60);
   --lead-fill:rgba(255,255,255,.10); --lead-track:rgba(255,255,255,.16); --lead-pos:#30D158; --lead-warn:#FF9230; --lead-neg:#FF5B5D; --lead-mix:22%;
@@ -138,14 +138,14 @@ aside h2:first-child{margin-top:0}
 .glass{background:var(--glass-fill);backdrop-filter:blur(16px) saturate(180%);-webkit-backdrop-filter:blur(16px) saturate(180%);
   box-shadow:inset 0 0 0 .5px var(--glass-rim),inset 0 1px 0 var(--glass-rim),0 0 0 .67px var(--glass-edge),0 4px 14px var(--glass-shadow),0 1px 3px rgba(0,0,0,.06)}
 /* glass over the ink lead (light appearance): the dark variant; the tab bar keeps the page tokens */
-.ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(255,255,255,.13);--glass-rim:rgba(255,255,255,.35);--glass-edge:rgba(0,0,0,.40);--glass-shadow:rgba(0,0,0,.40);--glass-ink:#FFF}
+.ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(255,255,255,.13);--glass-rim:rgba(255,255,255,.35);--glass-edge:rgba(0,0,0,.40);--glass-shadow:rgba(0,0,0,.40);--lift-shadow:rgba(0,0,0,.40);--glass-ink:#FFF}
 .tb{height:44px;min-width:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;font:400 17px var(--font-content);color:var(--glass-ink);border:0;cursor:pointer;transition:color var(--mo-dur-short);box-sizing:border-box}
 .tb.space{padding:0 12px 0 14px;font-weight:600}
 .tb.space .sf{font-size:10px;opacity:.7}
 .tb.group{padding:0;gap:0}
 .tb.group .ib{width:44px;height:44px;border:0;background:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .tb .sf{font-size:17px}
-.tb.add{background:var(--tint);color:var(--on-tint);font-weight:600;padding:0 14px 0 12px;box-shadow:0 0 0 .67px rgba(0,0,0,.06),0 6px 18px var(--glass-shadow)}
+.tb.add{background:var(--tint);color:var(--on-tint);font-weight:600;padding:0 14px 0 12px;box-shadow:0 0 0 .67px rgba(0,0,0,.06),0 6px 18px var(--lift-shadow)}
 .tb.add .sf{font-size:15px}
 .sf{display:inline-block;fill:currentColor}.sf path{fill:currentColor}
 .lc{display:inline-block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
@@ -449,7 +449,7 @@ svg.pace .lbl.delta{font-weight:600}
 /* the save bar: the button names the amount; it stays above the keyboard */
 .savebar{position:absolute;left:0;right:0;bottom:0;padding:10px 16px 30px;background:var(--lead);z-index:2;box-shadow:0 -.5px 0 var(--sep)}
 .savebar.kb-up{bottom:300px;padding-bottom:10px}
-.btn-primary{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border-radius:25px;border:0;background:var(--tint);color:var(--on-tint);font:600 17px var(--font-content);cursor:pointer;box-shadow:0 6px 18px var(--glass-shadow)}
+.btn-primary{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border-radius:25px;border:0;background:var(--tint);color:var(--on-tint);font:600 17px var(--font-content);cursor:pointer;box-shadow:0 6px 18px var(--lift-shadow)}
 .btn-secondary{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border-radius:25px;border:0;background:var(--fill2);color:var(--tint-text,var(--tint));font:600 17px var(--font-content);cursor:pointer;margin-top:10px}
 .btn-primary[disabled]{background:var(--fill);color:var(--label3);box-shadow:none;cursor:default}
 /* decimal pad, drawn for review: no Return key */
