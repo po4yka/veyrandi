@@ -1,8 +1,10 @@
 ---
 name: core-data-expert
-description: 'Expert Core Data guidance (iOS/macOS): stack setup, fetch requests & NSFetchedResultsController, saving/merge conflicts, threading & Swift Concurrency, batch operations & persistent history, migrations, performance, and NSPersistentCloudKitContainer/CloudKit sync.'
+description: 'Core Data guidance for the Veyrandi storage evaluation and a selected Core Data adapter: stack setup, fetch requests and NSFetchedResultsController, saving and merge conflicts, threading and Swift Concurrency, batch operations, persistent history, and performance. Use only when docs/architecture/storage-and-sync.md needs Core Data behavior or selects a Core Data adapter.'
 ---
 # Core Data Expert
+
+> **Veyrandi overrides.** `docs/architecture/storage-and-sync.md` owns the persistence choice; apply these patterns only inside the app-specific persistence adapter. Before the first App Store publication, change the model directly: no migration plans, model versions for compatibility, or staged migration (`AGENTS.md`). Do not use `references/migration.md` or `references/cloudkit-integration.md`: the storage document forbids automatic sync of plaintext financial models.
 
 Fast, production-oriented guidance for building **correct**, **performant** Core Data stacks and fixing common crashes.
 
@@ -11,9 +13,9 @@ Fast, production-oriented guidance for building **correct**, **performant** Core
 1. Determine OS/deployment target when advice depends on availability (iOS 14+/17+ features, etc.).
 2. Identify the context type before proposing fixes: **view context (UI)** vs **background context (heavy work)**.
 3. Recommend `NSManagedObjectID` for cross-context/cross-task communication; **never pass `NSManagedObject` instances** across contexts.
-4. Prefer lightweight migration when possible; use staged migration (iOS 17+) for complex changes.
+4. Before the first App Store publication, change the model directly and use a fresh development store; do not plan a migration.
 5. When recommending batch operations, verify persistent history tracking is enabled (often required for UI updates).
-6. For CloudKit integration, remind developers that **Production schema is immutable**.
+6. Do not set up CloudKit sync; Veyrandi forbids automatic sync of plaintext financial models.
 7. Reference WWDC/external resources sparingly; prefer this skill’s `references/`.
 
 ## First 60 seconds (triage template)
@@ -39,8 +41,8 @@ Fast, production-oriented guidance for building **correct**, **performant** Core
 - **Batch insert/delete/update** → `references/batch-operations.md`
 - **Persistent history tracking + “batch ops not updating UI”** → `references/persistent-history.md`
 - **Model configuration (constraints, validation, derived/composite, transformables)** → `references/model-configuration.md`
-- **Schema migration (lightweight/staged/deferred)** → `references/migration.md`
-- **CloudKit integration & debugging** → `references/cloudkit-integration.md`
+- **Schema migration (lightweight/staged/deferred)** → `references/migration.md` (not before the first App Store publication)
+- **CloudKit integration & debugging** → `references/cloudkit-integration.md` (not used in Veyrandi)
 - **Performance profiling & memory** → `references/performance.md`
 - **Testing patterns** → `references/testing.md`
 - **Terminology** → `references/glossary.md`

@@ -400,6 +400,12 @@ the result here.
 
 - `app-intents`: the availability rule gates iOS 26.4 APIs for the iOS 26.0
   deployment target.
+- `core-data-expert`: a project override block; the description limits the skill to
+  the storage evaluation and a selected adapter; the migration and CloudKit rules
+  and routes state the pre-release and no-sync policy.
+- `swiftdata-pro`: the description does not select SwiftData; the SwiftData
+  preference line and the migration schema rule are replaced by the storage,
+  pre-release, and no-sync rules.
 
 ## Integrity and updates
 

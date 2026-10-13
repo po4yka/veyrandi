@@ -1,6 +1,6 @@
 ---
 name: swiftdata-pro
-description: Writes, reviews, and improves SwiftData code using modern APIs and best practices. Use when reading, writing, or reviewing projects that use SwiftData.
+description: Writes, reviews, and improves SwiftData code using modern APIs and best practices. Use when reading, writing, or reviewing SwiftData code in the persistence adapter that docs/architecture/storage-and-sync.md defines; it does not select SwiftData.
 license: MIT
 metadata:
   author: Paul Hudson
@@ -23,7 +23,7 @@ If doing partial work, load only the relevant reference files.
 ## Core Instructions
 
 - Target Swift 6.2 or later, using modern Swift concurrency.
-- The user strongly prefers to use SwiftData across the board. Do not suggest Core Data functionality unless it is a feature that cannot be solved with SwiftData.
+- Veyrandi: `docs/architecture/storage-and-sync.md` owns the persistence choice. Keep SwiftData models behind the app-specific persistence adapter. Before the first App Store publication, change `@Model` types directly; do not add `VersionedSchema` or `SchemaMigrationPlan` (`AGENTS.md`). Do not enable automatic CloudKit sync for financial models.
 - Do not introduce third-party frameworks without asking first.
 - Use a consistent project structure, with folder layout determined by app features.
 
