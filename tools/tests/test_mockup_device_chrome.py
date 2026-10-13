@@ -150,7 +150,7 @@ class ScrollEdgeTests(unittest.TestCase):
 GLASS_FILES = ('root-screens.html', 'upcoming-calendar.html', 'widgets.html', 'card-use-cases.html', 'difference-card.html')
 TAB_JS = """
 const app = document.querySelector('.device .app'), tab = app.querySelector('.tabbar .tab-item[aria-current=page]');
-const read = (dark) => { app.classList.toggle('dark', dark); return getComputedStyle(tab).backgroundColor; };
+const read = (dark) => { app.classList.toggle('dark', dark); return getComputedStyle(tab, '::before').backgroundColor; };
 return {light: read(false), dark: read(true)};
 """
 
@@ -170,7 +170,7 @@ class GlassTests(unittest.TestCase):
 
     def test_dark_selected_tab_lens_is_darker_than_the_bar(self):
         got = render('root-screens.html', 'frame=1', TAB_JS)
-        self.assertEqual(got['light'], 'rgba(118, 118, 128, 0.12)')
+        self.assertEqual(got['light'], 'rgba(0, 0, 0, 0.08)')
         self.assertEqual(got['dark'], 'rgba(0, 0, 0, 0.68)')
 
 

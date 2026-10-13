@@ -2684,3 +2684,25 @@ probe (`tools/native-chrome-probe.sh`, iOS 27.0 Simulator, iPhone 18 Pro Max), a
   the index, press rules, lensing and its fallback, the pointer light, the morph) and
   headless Chrome screenshots of every state and of the lensing over text. Unrun: Safari
   and Firefox rendering, real device glass, and VoiceOver.
+
+## Tab bar audit (2026-10-13)
+
+Sources: the iOS 27.0 native probe with the Veyrandi tab set (`tools/native-chrome-probe.sh`)
+and `openspec/changes/fix-mockup-tab-bar-ios27/`.
+
+- The bar is 62 pt high (was 66). The tabs follow their content with equal gaps of about
+  29 pt (native centers 71.3, 153.5, 233.7, 299.8, 368.5; equal slots put Planning 12.7 pt
+  off), and their 54 pt frames tile the bar, so every tab keeps a wide hit area.
+- The selected lens is a capsule that fills the tab frame and reaches 4.7 pt from the bar
+  edge at the two ends (Overview x 25 to 109.6, black 8 % in light), not the 77 x 65
+  rounded rectangle of the tab button. The
+  lens travel motion moves this capsule. A pressed tab shows the capsule at scale 1.08;
+  Reduce Motion shows it without the scale.
+- Unselected labels are SF 10 Medium; the selected label is SF 10 Semibold. Every tab uses
+  the filled symbol variant, as native does (was: only the selected tab). Symbols are 23.5 pt
+  (were 22), with the label about 7 pt below the symbol.
+- Open: the Capital tab uses `building.classical.columns`, a 2026 symbol that needs iOS 27;
+  the reference asks for a tab symbol that exists on iOS 26.0. Not changed here.
+- Checked: `test_mockup_tab_bar.py` and a 3x screenshot next to the native bar. Native: the
+  system `TabView` draws all of this; do not rebuild it. Unrun: the native press animation,
+  which no screenshot captures.

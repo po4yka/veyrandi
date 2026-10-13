@@ -30,7 +30,7 @@ the Live Activity sensor gap, so that one later measurement changes one value.
 
 | Component | Values |
 | --- | --- |
-| Tab bar (iPhone) | glass capsule 398 x 62 at 21 from the sides and bottom, radius 31; five tabs, 54-pt buttons; selected: lens + tint icon and label (SF 10 Semibold); filled symbol variant when it exists; the lens is `fill-2` in light and black 68 % in dark, darker than the bar (iOS 27) |
+| Tab bar (iPhone) | glass capsule 398 x 62 at 21 from the sides and bottom, radius 31; five tabs that follow their content with equal gaps of about 29 (bar padding 13.6 plus half a gap at each end); the 54-high tab frames tile the bar; selected: a capsule lens that fills the tab frame and reaches 4.7 from the bar edge at the two ends (Overview x 25 to 109.6), black 8 % in light and black 68 % in dark (darker than the bar), tint symbol and label; labels SF 10 Medium, the selected label SF 10 Semibold; every tab uses the filled symbol variant when it exists, 23.5; symbol ink y 886 to 907, label ink y 914 to 922; a pressed tab shows the lens at scale 1.08 (iOS 27.0 native probe, Veyrandi tab set) |
 | Toolbar row | y 62–116 (iPhone) or 32–86 (iPad); 44-pt glass circles and capsules; groups in one capsule; one prominent (tint) action per view |
 | Large title | SF 34 Bold, row 52, x = 20; inline title SF 17 Semibold after scroll |
 | Scroll edge | after scroll, a hard band from the top to the toolbar bottom (y 116; iPad 86): the page color at 96 %, 20-pt blur, no fade, and a 0.33-pt hairline at 10 % ink (black in light, white in dark). iOS 27 removed the soft iOS 26 fade (iOS 27.0 native probe) |

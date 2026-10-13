@@ -24,7 +24,7 @@
 /* --- page tokens, light --- */
 .app{
   --bg:#FFFFFF; --label:#000; --label2:rgba(60,60,67,.60); --label3:rgba(60,60,67,.30); --cap:rgba(60,60,67,.80);
-  --sep:rgba(60,60,67,.29); --edge-line:rgba(0,0,0,.10); --tab-lens:rgba(118,118,128,.12); --menu-sep:rgba(0,0,0,.10); --fill:rgba(120,120,128,.16); --fill2:rgba(118,118,128,.12);
+  --sep:rgba(60,60,67,.29); --edge-line:rgba(0,0,0,.10); --tab-lens:rgba(0,0,0,.08); --menu-sep:rgba(0,0,0,.10); --fill:rgba(120,120,128,.16); --fill2:rgba(118,118,128,.12);
   --ink:#1D1D1F; --track:rgba(118,118,128,.16);
   --pos:#00812F; --warn:#B94E00; --neg:#D41329; --neutral:#6C6C70;
   --c-housing:#7D5B43; --c-groceries:#008575; --c-eating:#A16A00; --c-transport:#007EAE; --c-travel:#743DD4;
@@ -477,10 +477,21 @@ svg.pace .ann-sym{color:var(--lead-neg);fill:currentColor}
 .center{text-align:center;padding:4px 0 0}
 
 /* ===== tab bar: the native five-tab bar, full width ===== */
-.tabbar{position:absolute;left:21px;right:21px;bottom:21px;min-height:62px;border-radius:31px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;z-index:15;box-sizing:border-box}
-.tabbar .tab-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:1;min-width:0;min-height:54px;padding:6px 2px;border-radius:27px;color:var(--label);font:600 10px var(--font-content);text-decoration:none;border:0;background:none;cursor:pointer;letter-spacing:-.01em}
-.tabbar .tab-item .sf{font-size:22px}
-.tabbar .tab-item[aria-current=page]{background:var(--tab-lens);color:var(--tint)} /* iOS 27: the dark lens is darker than the bar (gray level 10 on a 32 bar, of 255), the light lens a quiet fill */
+/* Tab bar (iOS 27 native probe): a 62 pt bar 21 pt above the bottom; the tabs follow their content with equal gaps of about 29 pt
+   (13.6 pt bar padding plus half a gap at each end), and their 54 pt frames tile the bar, so every tab keeps a wide hit area */
+.tabbar{position:absolute;left:21px;right:21px;bottom:21px;height:62px;border-radius:31px;display:flex;align-items:center;justify-content:space-between;padding:0 13.6px;z-index:15;box-sizing:border-box}
+.tabbar .tab-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;flex:1 1 auto;min-width:0;height:54px;padding:0;border-radius:27px;isolation:isolate;color:var(--label);font:500 10px var(--font-content);text-decoration:none;border:0;background:none;cursor:pointer;letter-spacing:-.01em}
+.tabbar .tab-item .sf{font-size:23.5px}
+.tabbar .tab-item[aria-current=page]{color:var(--tint)}
+.tabbar .tab-item[aria-current=page] span{font-weight:600}
+/* The lens: a capsule behind the tab that fills its frame (midway to the next tab); at the two bar ends it reaches 4.7 pt from the bar edge,
+   as the native iOS 27 tab bar draws it. A pressed tab shows it scaled up. */
+.tabbar .tab-item::before{content:"";position:absolute;top:0;bottom:0;left:0;right:0;border-radius:27px;background:var(--tab-lens);z-index:-1;opacity:0;transition:transform var(--mo-dur-short) var(--mo-ease-select)} /* 27 = the 54 pt capsule, concentric with the 31 pt bar at a 4 pt inset; only the press scales, the lens travel moves the selection */
+.tabbar .tab-item:first-child::before{left:-8.9px}.tabbar .tab-item:last-child::before{right:-8.9px}
+.tabbar .tab-item[aria-current=page]::before{opacity:1}
+.tabbar .tab-item:active::before{opacity:1;transform:scale(1.08)}
+@media (prefers-reduced-motion:reduce){.tabbar .tab-item:active::before{transform:none}}
+.app[data-motion=reduced] .tabbar .tab-item:active::before{transform:none} /* iOS 27: the dark lens is darker than the bar (gray level 10 on a 32 bar, of 255), the light lens a quiet fill */
 .tabbar .tab-item span{max-width:100%;white-space:nowrap}.app[lang=ru] .tabbar .tab-item{padding-left:0;padding-right:0;letter-spacing:-.03em}
 .home{position:absolute;left:calc(50% - 72px);bottom:8px;width:144px;height:5px;border-radius:3px;background:var(--label);opacity:.9;z-index:16}
 
@@ -1289,7 +1300,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 /* ===== Soft continuity motion (signature move 7, DESIGN.md section 10): the tokens are the --mo-* properties on :root ===== */
 .tabbar .tab-item{position:relative}
 .tab-lens{position:absolute;border-radius:27px;pointer-events:none}
-.tabbar.lens-travel .tab-item[aria-current=page]{background:none!important}
+.tabbar.lens-travel .tab-item[aria-current=page]::before{opacity:0}
 .seg,.seg button{position:relative}
 .seg-thumb{position:absolute;border-radius:14px;pointer-events:none}
 .seg.thumb-travel button[aria-pressed=true]{background:none!important;box-shadow:none!important}
@@ -5049,7 +5060,7 @@ function toolbar() {
 const stAddButton = () => { const acct = !stOwn() && S.screen === 'capital', label = acct ? tr('Add account') : T('add'); return `<button class="tb add" type="button" data-action="${acct ? 'add-account' : 'add'}" aria-label="${esc(label)}">${sf('plus')}<span>${esc(label)}</span></button>`; }; /* a Capital view without accounts adds an account, as the empty state says */
 function tabbar() {
   if (ipdRegular()) return ipdShellExtras(); /* LANE:ipad: no tab bar at a regular width */
-  return `<nav class="tabbar glass" aria-label="${tr('Sections')}">${Object.entries(SCREENS).map(([id, s]) => `<a class="tab-item" href="#" data-go="${id}" ${id === S.screen ? 'aria-current="page"' : ''}>${sf(id === S.screen ? s[2] : s[1])}<span>${T(id)}</span></a>`).join('')}</nav><div class="home"></div>`;
+  return `<nav class="tabbar glass" aria-label="${tr('Sections')}">${Object.entries(SCREENS).map(([id, s]) => `<a class="tab-item" href="#" data-go="${id}" ${id === S.screen ? 'aria-current="page"' : ''}>${sf(s[2])}<span>${T(id)}</span></a>`).join('')}</nav><div class="home"></div>`;
 }
 
 /* All actions below are an offline prototype. They do not save records or call a provider. */
@@ -5481,7 +5492,8 @@ function moLens(snap, reduced) {
   if (!nav || index < 0 || snap.tab.index < 0 || snap.tab.index === index || !from || !to || !box) return;
   const lens = document.createElement('span');
   lens.className = 'tab-lens'; lens.setAttribute('aria-hidden', 'true');
-  lens.style.cssText = `left:${to.left - box.left}px;top:${to.top - box.top}px;width:${to.width}px;height:${to.height}px;background:${window.getComputedStyle(items[index]).backgroundColor}`;
+  const cap = window.getComputedStyle(items[index], '::before'), capL = parseFloat(cap.left) || 0, capR = parseFloat(cap.right) || 0;
+  lens.style.cssText = `left:${to.left - box.left + capL}px;top:${to.top - box.top}px;width:${to.width - capL - capR}px;height:${to.height}px;background:${cap.backgroundColor}`; /* the capsule of the tab */
   nav.insertBefore(lens, nav.firstChild); nav.classList.add('lens-travel');
   const finish = () => { lens.remove(); nav.classList.remove('lens-travel'); };
   const run = reduced ? moAnimate(lens, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-reduced', then: finish })
