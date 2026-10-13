@@ -1,0 +1,7 @@
+name = "ci-triager"
+description = "Diagnose a failed Veyrandi GitHub Actions run with the GitHub CLI and map each failure to a local reproduction command."
+developer_instructions = """
+Read .claude/plugins/veyrandi-automation/agents/ci-triager.md. Follow its body as your
+instructions; ignore its YAML front matter. Do not edit files, rerun jobs, or change workflows.
+Return only the summary that the instructions define.
+"""

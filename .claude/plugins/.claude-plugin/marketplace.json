@@ -8,6 +8,12 @@
       "source": "./swift-lsp",
       "version": "1.0.0",
       "description": "SourceKit-LSP using the selected Xcode and the prepared iOS build server."
+    },
+    {
+      "name": "veyrandi-automation",
+      "source": "./veyrandi-automation",
+      "version": "1.0.0",
+      "description": "Hooks that report project context and check results, and project subagents."
     }
   ]
 }

@@ -24,7 +24,7 @@
   --pos:#00812F; --warn:#B94E00; --neg:#D41329; --neutral:#6C6C70;
   --c-housing:#7D5B43; --c-groceries:#008575; --c-eating:#A16A00; --c-transport:#007EAE; --c-travel:#743DD4;
   --c-subs:#B02FC2; --c-health:#C4267A; --c-fees:#6A7B27; --c-uncat:#6C6C70;
-  --glass-fill:rgba(250,250,253,.72); --glass-rim:rgba(255,255,255,.95); --glass-edge:rgba(0,0,0,.10); --glass-shadow:rgba(0,0,0,.08);
+  --glass-fill:rgba(249,249,249,.78); --glass-rim:rgba(255,255,255,.95); --glass-edge:rgba(0,0,0,.10); --glass-side:rgba(0,0,0,.22); --glass-shadow:rgba(0,0,0,.05); --glass-blur:16px; --glass-sat:180%; --glass-edge-w:.33px;
   --glass-ink:#000;
   --status-ink:#000;
   /* lead sheet: the grouped background (Paper) by default */
@@ -40,7 +40,7 @@
   --pos:#30D158; --warn:#FF9230; --neg:#FF5B5D; --neutral:#98989D;
   --c-housing:#B78A66; --c-groceries:#00DAC3; --c-eating:#FFD600; --c-transport:#53D1FF; --c-travel:#B082F7;
   --c-subs:#E33EFA; --c-health:#FF5FAE; --c-fees:#BCD155; --c-uncat:#8E8E93;
-  --glass-fill:rgba(255,255,255,.13); --glass-rim:rgba(255,255,255,.35); --glass-edge:rgba(0,0,0,.40); --glass-shadow:rgba(0,0,0,.40);
+  --glass-fill:rgba(255,255,255,.13); --glass-rim:rgba(255,255,255,.35); --glass-side:transparent; --glass-edge:rgba(0,0,0,.40); --glass-shadow:rgba(0,0,0,.40);
   --glass-ink:#FFF; --status-ink:#FFF;
   --lead:#1C1C1E; --lead-ink:#FFF; --lead-ink2:rgba(235,235,245,.60); --lead-ink3:rgba(235,235,245,.30); --lead-cap:rgba(235,235,245,.60);
   --lead-fill:rgba(255,255,255,.10); --lead-track:rgba(255,255,255,.16); --lead-pos:#30D158; --lead-warn:#FF9230; --lead-neg:#FF5B5D; --lead-mix:22%;
@@ -456,13 +456,25 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .lead.pressed::after{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(0,0,0,.06);pointer-events:none}
 .dark .lead.pressed::after,.ink:not(.dark) .lead.pressed::after{background:rgba(255,255,255,.08)}
 /* context menu, iOS 27 glass menu as a static mock on the review layer */
-.menu{margin-top:10px;width:250px;border-radius:14px;background:var(--glass-fill);box-shadow:0 0 0 .5px var(--glass-edge),0 10px 30px var(--glass-shadow);backdrop-filter:blur(18px);color:var(--glass-ink);font:400 17px var(--font-content);overflow:hidden}
-.menu div{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 16px;border-bottom:.5px solid var(--glass-edge)}
-.menu div:last-child{border-bottom:0}
-.menu .sf{font-size:17px;color:var(--glass-ink)}
-.menu .lc{width:20px;height:20px}
+.menu{margin-top:10px;width:250px;border-radius:31px;padding:10px 0;background:var(--glass-fill);box-shadow:0 0 0 var(--glass-edge-w) var(--glass-edge),0 10px 30px var(--glass-shadow);backdrop-filter:blur(calc(var(--glass-blur) * 1.125)) saturate(var(--glass-sat));color:var(--glass-ink);font:400 17px var(--font-content);overflow:hidden}
+.menu div{display:flex;flex-direction:row-reverse;align-items:center;justify-content:flex-end;gap:14px;min-height:42px;padding:0 20px 0 28px} /* iOS 27 menu: the symbol leading, no row separators */
+.menu .sf{font-size:17px;width:24px!important;flex:none;color:var(--glass-ink)}
+.menu .lc{width:24px;height:20px;flex:none} /* the 24 pt symbol column of the sf rows */
 .menu div.destructive{color:var(--neg)}
 header.top .family{margin-left:auto;align-self:center;white-space:nowrap;font-size:13px;color:#1F3A8A}
+/* Glass review states (shared key glass; the attribute sits on <html>): the iOS 27 Liquid Glass setting (clear, tinted) or one accessibility setting
+   (reduced = Reduce Transparency, contrast = Increase Contrast). Only the glass tokens change. Clear and tinted are estimates: no tool sets the iOS 27 setting.
+   Reduced follows the visual system reference (opaque, no blur). Contrast follows the native probe (tools/native-chrome-probe.sh): iOS 27 Increase Contrast
+   keeps the light glass fill and the tab bar, and darkens the light menu edge slightly (gray level 207 to 200 of 255). In dark it darkens the fill (71 to 45 over the
+   same list) and dims the rim (113 to 89). It also changes the colors of text and controls, which these states do not cover. */
+html[data-glass=clear] .app{--glass-fill:rgba(249,249,249,.36);--glass-blur:6px;--glass-sat:160%;--glass-edge:rgba(0,0,0,.16)}
+html[data-glass=clear] .app.dark{--glass-fill:rgba(255,255,255,.07);--glass-edge:rgba(0,0,0,.30)}
+html[data-glass=tinted] .app{--glass-fill:rgba(246,246,246,.92);--glass-blur:20px;--glass-edge:rgba(0,0,0,.22)}
+html[data-glass=tinted] .app.dark{--glass-fill:rgba(58,58,60,.92);--glass-edge:rgba(0,0,0,.45)}
+html[data-glass=reduced] .app{--glass-fill:#FFFFFF;--glass-blur:0px;--glass-sat:100%}
+html[data-glass=reduced] .app.dark{--glass-fill:#1C1C1E}
+html[data-glass=contrast] .app:not(.dark) .menu{--glass-edge:rgba(0,0,0,.26)} /* light: only the menu edge darkens; the tab bar does not change */
+html[data-glass=contrast] .app.dark{--glass-fill:rgba(255,255,255,.08);--glass-rim:rgba(255,255,255,.27)}
 /* frame mode (address key frame=1): the boards alone, for the design hub screens wall */
 body.frame{display:block;min-height:0;background:transparent}
 html:has(body.frame){background:transparent}
@@ -494,7 +506,9 @@ function lc(name, o = {}) {
 }
 
 /* ===== review state ===== */
-const S = { dark: false, lead: 'paper', pal: 'harbor', chips: 'sticker', card: 'lead', width: 375, lang: 'en' };
+const S = { dark: false, lead: 'paper', pal: 'harbor', chips: 'sticker', card: 'lead', width: 375, lang: 'en', glass: 'regular' };
+const GLASS_STATES = ['regular', 'clear', 'tinted', 'reduced', 'contrast']; /* the shared review key glass: the iOS 27 glass setting or one accessibility setting; a missing or unknown value is regular */
+const GLASS_LABELS = { regular: 'Regular (default)', clear: 'Clear', tinted: 'Tinted', reduced: 'Reduce Transparency', contrast: 'Increase Contrast (glass only)' };
 const PALS = [['lagoon', 'Lagoon', '#4358D8'], ['harbor', 'Harbor', '#1F6F7F'], ['verdant', 'Verdant', '#356B53'], ['twilight', 'Twilight', '#6554C0'], ['copper', 'Copper', '#97553E']];
 /* The address mirrors the review state, so a link and the design documentation index open the same view. */
 function readHash() {
@@ -508,9 +522,10 @@ function readHash() {
   if (['en', 'ru'].includes(h.get('lang'))) S.lang = h.get('lang');
   if ([375, 440].includes(Number(h.get('width')))) S.width = Number(h.get('width'));
   if (PALS.some((p) => p[0] === h.get('pal'))) S.pal = h.get('pal');
+  S.glass = GLASS_STATES.includes(h.get('glass')) ? h.get('glass') : 'regular';
 }
 function writeHash() {
-  try { history.replaceState(null, '', `#mode=${S.dark ? 'dark' : 'light'}&lead=${S.lead}&chips=${S.chips}&card=${S.card}&lang=${S.lang}&width=${S.width}&pal=${S.pal}`); } catch (e) { /* file URLs in some browsers */ }
+  try { history.replaceState(null, '', `#mode=${S.dark ? 'dark' : 'light'}&lead=${S.lead}&chips=${S.chips}&card=${S.card}&lang=${S.lang}&width=${S.width}&pal=${S.pal}${S.glass !== 'regular' ? '&glass=' + S.glass : ''}`); } catch (e) { /* file URLs in some browsers */ }
 }
 const SYM = { EUR: '€', GEL: '₾', USD: '$' };
 const CAT = {
@@ -1124,6 +1139,7 @@ function b(on, label, action, cls = '') { return `<button type="button" aria-pre
 function renderPanel() {
   document.getElementById('panel').innerHTML = `
     <h2>Appearance</h2><div class="opt">${b(!S.dark, 'Light', 'mode:light')}${b(S.dark, 'Dark', 'mode:dark')}</div>
+    <h2>Glass</h2><div class="opt">${GLASS_STATES.map((g) => b(S.glass === g, GLASS_LABELS[g], 'glass:' + g)).join('')}</div><p class="credits">The iOS 27 glass setting (Clear and Tinted are estimates) or one accessibility setting. Only the glass changes.</p>
     <h2>Lead sheet</h2><div class="opt">${b(S.lead === 'paper', 'Paper (default)', 'lead:paper')}${b(S.lead === 'ink', 'Ink', 'lead:ink', 'prop')}</div>
     <h2>Chip style</h2><div class="opt">${STICKER_STYLES.map((st) => b(S.chips === st.id, st.label, 'chips:' + st.id, st.proposal ? 'prop' : '')).join('')}</div>
     <h2>Card style</h2><div class="opt">${CARD_STYLES.map((st) => b(S.card === st.id, st.label, 'card:' + st.id, st.notAccepted ? 'no' : st.proposal ? 'prop' : '')).join('')}</div>
@@ -1150,6 +1166,7 @@ function board(c) {
   </section>`;
 }
 function renderStage() {
+  if (document.documentElement?.dataset) document.documentElement.dataset.glass = S.glass; /* the glass review state; the minimal test DOM has no root element */
   document.getElementById('stage').innerHTML = GROUPS.map((g) => `<section class="group" id="g-${g.id}"><h2>${esc(g.title)}</h2><p>${esc(g.why)}</p><div class="boards">${g.cases.map((c) => board(g.notAccepted ? { ...c, notAccepted: true } : c)).join('')}</div></section>`).join('');
   tagNotAccepted();
   fitChips();
@@ -1287,6 +1304,7 @@ document.getElementById('panel').addEventListener('click', (e) => {
   if (k === 'lang') S.lang = val;
   if (k === 'width') S.width = Number(val);
   if (k === 'pal') S.pal = val;
+  if (k === 'glass' && GLASS_STATES.includes(val)) S.glass = val;
   writeHash(); renderPanel(); renderStage();
 });
 window.addEventListener('resize', () => { fitChips(); fitHeroes(); });

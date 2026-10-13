@@ -1,0 +1,61 @@
+# Veyrandi Codex command rules. They allow routine commands without a prompt and forbid nothing.
+# AGENTS.md still decides when an agent may push, rewrite history, or delete work.
+# Rules have no globs: add a new tools/ script here. Check with: codex execpolicy check --rules .codex/rules/veyrandi.rules -- <command>
+
+prefix_rule(pattern = ["git"], decision = "allow", justification = "Git work in the checkout")
+prefix_rule(pattern = ["gh"], decision = "allow", justification = "GitHub CLI for PRs, runs, and issues")
+
+prefix_rule(
+    pattern = [[
+        "./tools/analyze.sh",
+        "./tools/build.sh",
+        "./tools/check-specs.sh",
+        "./tools/check.sh",
+        "./tools/lint.sh",
+        "./tools/openspec.sh",
+        "./tools/prepare-swift-lsp.sh",
+        "./tools/record-snapshots.sh",
+        "./tools/run-analysis-groups.sh",
+        "./tools/swift-lsp-mcp.sh",
+        "./tools/test-ios.sh",
+        "./tools/verify-release.sh",
+    ]],
+    decision = "allow",
+    justification = "Repository validation and build scripts",
+)
+
+prefix_rule(
+    pattern = ["python3", [
+        "tools/agent-hooks.py",
+        "tools/analysis_scope.py",
+        "tools/embed-thinking-orbs.py",
+        "tools/export-test-diagnostics.py",
+        "tools/install-xcode-build-server.py",
+        "tools/lucide_symbol.py",
+        "tools/run-python-tests.py",
+        "tools/snapshot_environment.py",
+        "tools/verify-analysis.py",
+        "tools/verify-coverage.py",
+        "tools/verify-project.py",
+        "tools/verify-skills.py",
+        "tools/verify-swift-lsp.py",
+        "tools/verify-test-results.py",
+        "tools/verify_recording.py",
+    ]],
+    decision = "allow",
+    justification = "Repository Python tools",
+)
+
+prefix_rule(pattern = ["python3", "-m", "unittest"], decision = "allow", justification = "Tool regression tests")
+prefix_rule(pattern = ["node", ["tools/test-swift-lsp.mjs", "tools/audit-npm.mjs"]], decision = "allow")
+prefix_rule(pattern = ["swift", ["build", "test"]], decision = "allow", justification = "Swift package build and tests")
+prefix_rule(pattern = [["xcodegen", "swiftlint", "actionlint", "zizmor"]], decision = "allow")
+prefix_rule(pattern = ["xcrun", ["swift-format", "xcresulttool"]], decision = "allow")
+# simctl erase and delete keep the normal prompt: AGENTS.md asks first for device actions that affect other work.
+prefix_rule(
+    pattern = ["xcrun", "simctl", ["list", "boot", "bootstatus", "shutdown", "install", "launch", "terminate", "io", "spawn", "getenv", "openurl"]],
+    decision = "allow",
+)
+prefix_rule(pattern = ["plutil", "-lint"], decision = "allow")
+prefix_rule(pattern = ["mise", "install"], decision = "allow")
+prefix_rule(pattern = ["npm", ["ci", "run"]], decision = "allow")

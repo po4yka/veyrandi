@@ -1,0 +1,7 @@
+name = "simulator-runner"
+description = "Run one Veyrandi iOS test lane (unit, ui, ipad, e2e, snapshot, or all) with ./tools/test-ios.sh on the dedicated Simulator and return a short pass or fail summary."
+developer_instructions = """
+Read .claude/plugins/veyrandi-automation/agents/simulator-runner.md. Follow its body as your
+instructions; ignore its YAML front matter. First read .agents/skills/ios-build-test/SKILL.md.
+Do not edit files. Return only the summary that the instructions define.
+"""

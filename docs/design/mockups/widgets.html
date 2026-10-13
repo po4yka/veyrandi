@@ -24,7 +24,7 @@
   --pos:#00812F; --warn:#B94E00; --neg:#D41329; --neutral:#6C6C70;
   --c-housing:#7D5B43; --c-groceries:#008575; --c-eating:#A16A00; --c-transport:#007EAE; --c-travel:#743DD4;
   --c-subs:#B02FC2; --c-health:#C4267A; --c-fees:#6A7B27; --c-uncat:#6C6C70;
-  --glass-fill:rgba(250,250,253,.72); --glass-rim:rgba(255,255,255,.95); --glass-edge:rgba(0,0,0,.10); --glass-shadow:rgba(0,0,0,.08);
+  --glass-fill:rgba(249,249,249,.78); --glass-rim:rgba(255,255,255,.95); --glass-edge:rgba(0,0,0,.10); --glass-side:rgba(0,0,0,.22); --glass-shadow:rgba(0,0,0,.05);
   --glass-ink:#000;
   --status-ink:#000;
   /* lead sheet: the grouped background (Paper) by default */
@@ -40,7 +40,7 @@
   --pos:#30D158; --warn:#FF9230; --neg:#FF5B5D; --neutral:#98989D;
   --c-housing:#B78A66; --c-groceries:#00DAC3; --c-eating:#FFD600; --c-transport:#53D1FF; --c-travel:#B082F7;
   --c-subs:#E33EFA; --c-health:#FF5FAE; --c-fees:#BCD155; --c-uncat:#8E8E93;
-  --glass-fill:rgba(255,255,255,.13); --glass-rim:rgba(255,255,255,.35); --glass-edge:rgba(0,0,0,.40); --glass-shadow:rgba(0,0,0,.40);
+  --glass-fill:rgba(255,255,255,.13); --glass-rim:rgba(255,255,255,.35); --glass-side:transparent; --glass-edge:rgba(0,0,0,.40); --glass-shadow:rgba(0,0,0,.40);
   --glass-ink:#FFF; --status-ink:#FFF;
   --lead:#1C1C1E; --lead-ink:#FFF; --lead-ink2:rgba(235,235,245,.60); --lead-ink3:rgba(235,235,245,.30); --lead-cap:rgba(235,235,245,.60);
   --lead-fill:rgba(255,255,255,.10); --lead-track:rgba(255,255,255,.16); --lead-pos:#30D158; --lead-warn:#FF9230; --lead-neg:#FF5B5D; --lead-mix:22%;
@@ -239,12 +239,14 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .device::before{content:"";position:absolute;inset:7.24px;border-radius:70px;border:1px solid rgba(255,255,255,.08);pointer-events:none}
 .device .btn{position:absolute;background:#1a1a1c;border-radius:3px}
 .device .btn.l{left:-2px;width:3px}.device .btn.r{right:-2px;width:3px}
+.device .btn.cc{right:-1px;width:2px;background:#2C2C30} /* Camera Control: a flush sapphire strip, so it does not stand out from the frame */
 .screen{position:absolute;left:15.5px;top:15.5px;width:440px;height:956px;border-radius:62px;overflow:hidden;background:var(--lockbg)}
 .island{position:absolute;left:172.67px;top:14px;width:94.67px;height:36.67px;border-radius:18.33px;background:#000;z-index:30}
 .lockui{--lockbg:#4A5670;color:#fff;font-family:var(--font-content);-webkit-font-smoothing:antialiased}
 .app.dark .lockui{--lockbg:#1B1F2A}
 .lock{position:absolute;inset:0;background:var(--lockbg);display:flex;flex-direction:column;align-items:center;overflow:hidden}
-.lock .sbar{position:absolute;right:38px;top:25px;display:flex;gap:6px;align-items:center;color:#fff}
+.lock .sbar{position:absolute;right:46px;top:25px;display:flex;gap:8px;align-items:center;color:#fff} /* the iOS 27 glyph boxes of the app status bar */
+.lock .sbar .bat{margin-left:.67px}
 .lock .sbar svg{display:block;fill:currentColor}
 .lock .glyph{margin-top:64px;height:18px;display:flex;align-items:center;color:rgba(255,255,255,.92)}
 .lock .glyph .sf{font-size:15px}
@@ -306,7 +308,9 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .app.xl .w .bigdays{font-size:26px}
 .app.xl .w-s .figs,.app.xl .w-s .bar,.app.xl .w-s .status{display:none}
 .app.xl .w-s .wc{white-space:normal}
-.app.xl .w-m .cols2 .wh small{display:none}
+.app.xl .w-s .wh .sf + .nm{white-space:normal;text-overflow:clip} /* retain the full block name beside the space mark */
+.w-m .cols2 .wh{gap:4px}
+.w-m .cols2 .wh small{flex:none} /* the full space name stays visible at every text size */
 .sf-missing{display:inline-block;width:1em;height:1em;background:var(--review);border-radius:2px}
 
 /* LANE:widgets CSS */
@@ -348,10 +352,10 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .sy-di{gap:12px}
 .sy-dirow{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .sy-isl{background:#000;color:#FFF;--sy-mat:#000;--sy-edge:transparent;--sy-ink:#FFF;--sy-ink2:rgba(235,235,245,.6);--sy-track:rgba(255,255,255,.22)}
-.sy-isl-m{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%}
-.sy-isl-c{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;height:37px;padding:0 14px;border-radius:999px;font:600 14px/1 var(--font-content);box-sizing:border-box}
+.sy-isl-m{display:flex;align-items:center;justify-content:center;width:36.67px;height:36.67px;border-radius:50%}
+.sy-isl-c{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;height:36.67px;padding:0 14px;border-radius:999px;font:600 14px/1 var(--font-content);box-sizing:border-box}
 .sy-isl-l{display:inline-flex;align-items:center}
-.sy-isl-s{flex:none;width:126px;height:37px}
+.sy-isl-s{flex:none;width:94.67px;height:36.67px} /* the island of the device frame; Apple publishes no size, so it is an estimate */
 .sy-isl-r{white-space:nowrap}
 /* expanded: leading, center, and trailing on the first row; bottom spans the width */
 .sy-isl-x{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"l c t" "b b b";column-gap:12px;align-items:center;border-radius:44px;padding:14px 20px 16px;align-self:stretch;max-width:390px;box-sizing:border-box}
@@ -681,7 +685,7 @@ const WIDGETS = {
   networth: {
     name: 'Net worth', opens: 'Capital', desc: 'Net worth as of today with the change since the last month end. Medium adds the trend line with the tinted current period.',
     s: () => W('s', `${wh('Net worth', pss(), true)}<div>${hero(D.netWorth, { whole: true })}${sc(T('Today'), S.hidden ? T('Amounts hidden') : `${M('sinceAug', { v: fmt(D.growth, { sign: true, whole: true }) })} · ${T('Estimate')}`)}</div>`, M('nwS', { name: T('Net worth'), space: space(), v: exact(D.netWorth), g: exact(D.growth, { sign: true }) }), T('as of today')),
-    m: () => W('m', `<div class="cols2"><div class="a">${wh('Net worth', ps())}${hero(D.netWorth)}${wc([T('Today'), M('sinceAug', { v: fmt(D.growth, { sign: true }) })])}<div class="wc">${T('Estimate')}</div></div><div class="b fixed" style="width:132px">${trend(132, 118)}</div></div>`, M('nwM', { name: T('Net worth'), space: space(), v: exact(D.netWorth), g: exact(D.growth, { sign: true }) }), T('as of today')),
+    m: () => W('m', `<div class="cols2"><div class="a">${wh('Net worth', ps(), true)}${hero(D.netWorth)}${wc([T('Today'), M('sinceAug', { v: fmt(D.growth, { sign: true }) })])}<div class="wc">${T('Estimate')}</div></div><div class="b fixed" style="width:132px">${trend(132, 118)}</div></div>`, M('nwM', { name: T('Net worth'), space: space(), v: exact(D.netWorth), g: exact(D.growth, { sign: true }) }), T('as of today')),
   },
   trip: {
     name: 'Trip', opens: 'The trip page', desc: 'A context with its cover: the days until the start or the days left as the figure, the name, the dates, and spent of planned during the trip.',
@@ -727,10 +731,10 @@ function lockBoard() {
   };
   const acc = (cls, key, inner, tag = 'div') => `<${tag} class="${cls}" role="img" aria-label="${esc(reads[key])}"><span class="axh" aria-hidden="true">${inner}</span></${tag}>`;
   const sbar = `<div class="sbar">
-    <svg width="19" height="12" viewBox="0 0 19 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
-    <svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.5 9.6a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2zm0-3.3c1.6 0 3 .6 4.1 1.6l-1.4 1.4a3.9 3.9 0 0 0-5.4 0L4.4 7.9a5.8 5.8 0 0 1 4.1-1.6zm0-3.3c2.5 0 4.8 1 6.5 2.6l-1.4 1.4A7.3 7.3 0 0 0 8.5 4.9c-2 0-3.8.8-5.1 2.1L2 5.6A9.2 9.2 0 0 1 8.5 3z" transform="translate(0 -3)"/></svg>
-    <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2"/><path d="M25 4.5v4a2 2 0 0 0 0-4z" fill-opacity=".4"/></svg></div>`;
-  const device = (screen) => `<div class="device"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span><div class="screen"><div class="island"></div>${screen}</div></div>`;
+    <svg class="sig" width="22.33" height="15" viewBox="0 0 22.33 15"><rect x="0" y="8" width="4" height="7" rx="1.2"/><rect x="6" y="5.67" width="4" height="9.33" rx="1.2"/><rect x="12.33" y="2.67" width="4" height="12.33" rx="1.2"/><rect x="18.33" y="0" width="4" height="15" rx="1.2"/></svg>
+    <svg class="wifi" width="20.67" height="15.33" viewBox="2 0 13 9.8"><path d="M8.5 9.6a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2zm0-3.3c1.6 0 3 .6 4.1 1.6l-1.4 1.4a3.9 3.9 0 0 0-5.4 0L4.4 7.9a5.8 5.8 0 0 1 4.1-1.6zm0-3.3c2.5 0 4.8 1 6.5 2.6l-1.4 1.4A7.3 7.3 0 0 0 8.5 4.9c-2 0-3.8.8-5.1 2.1L2 5.6A9.2 9.2 0 0 1 8.5 3z" transform="translate(0 -3)"/></svg>
+    <svg class="bat" width="32.33" height="15" viewBox="0 0 32.33 15"><rect x=".5" y=".5" width="28.33" height="14" rx="4.3" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2.17" y="2.17" width="25" height="10.67" rx="2.8"/><path d="M30.33 5.17v4.67a2.33 2.33 0 0 0 0-4.67z" fill-opacity=".4"/></svg></div>`;
+  const device = (screen) => `<div class="device"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span><span class="btn r cc" style="top:623.4px;height:103.2px"></span><div class="screen"><div class="island"></div>${screen}</div></div>`;
   const today = ru() ? day(TODAY.iso).toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' }) : 'Thu 24 Sep';
   const screen = `<div class="lock lockui" aria-label="${esc(T('Lock Screen'))}">${sbar}<div class="glyph">${sf('lock.fill')}</div>
     <div class="daterow"><span class="date">${esc(today)}</span>${acc('inline', 'inline', inline, 'span')}</div><div class="time">9:41</div>
@@ -920,7 +924,7 @@ function syLiveBoard() {
   /* the expanded island regions: leading, center, trailing on the first row; bottom spans the width */
   const expanded = `<div class="sy-isl sy-isl-x" role="group" aria-label="${esc(reads)}"><span class="sy-xl">${cover}</span><span class="sy-xc"><span class="sy-lan">${esc(name)}</span></span><span class="sy-xt"><span class="sy-lad">${esc(dayTxt)}</span></span><div class="sy-xb">${fig}</div></div>`;
   return `<div class="sy-sys sy-lock lockui">${banner}${syReviewNote('Lock Screen banner, within 160 pt')}</div>
-    <div class="sy-sys sy-di"><div class="sy-dirow">${minimal}${syReviewNote('Minimal: the glyph only')}</div><div class="sy-dirow">${compact}${syReviewNote('Compact: the glyph leading, the day count trailing, a 126 pt sensor gap')}</div><div class="sy-dirow">${expanded}${syReviewNote('Expanded: leading, center, trailing, bottom')}</div></div>`;
+    <div class="sy-sys sy-di"><div class="sy-dirow">${minimal}${syReviewNote('Minimal: the glyph only')}</div><div class="sy-dirow">${compact}${syReviewNote('Compact: the glyph leading, the day count trailing, a 94.67 pt sensor gap (estimate)')}</div><div class="sy-dirow">${expanded}${syReviewNote('Expanded: leading, center, trailing, bottom')}</div></div>`;
 }
 
 /* --- Notifications: plain strings; generic by default (section 12); the amount and the account only with the permission; hidden mode replaces the amount before delivery --- */

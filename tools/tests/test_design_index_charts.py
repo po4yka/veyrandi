@@ -262,8 +262,8 @@ class ChartGalleryTests(unittest.TestCase):
             assert.ok(index.document.querySelector('[data-tile="flow"] .flow-svg'));
             index.run('galAct("view:over:Bogus"); galAct("view:nope:Flow"); galAct("day:6"); galAct("unknown")');
             assert.equal(index.run('GAL.view.over'), 'Over time');
-            assert.equal(index.run('Object.keys(S)').join(), 'mode,pal,size,lang,weekStart,motion', 'the shared review state has no amounts key');
-            assert.equal(index.run('Object.keys(REVIEW)').join(), 'mode,pal,size,lang,weekStart,motion');
+            assert.equal(index.run('Object.keys(S)').join(), 'mode,pal,size,lang,weekStart,motion,glass', 'the shared review state has no amounts key');
+            assert.equal(index.run('Object.keys(REVIEW)').join(), 'mode,pal,size,lang,weekStart,motion,glass');
         """
         self.assert_node(script)
 

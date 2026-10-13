@@ -17,7 +17,7 @@ sticker accents were accepted on 2026-10-08; Paper stays the default surface.
 | [Card use cases](card-use-cases.html) | The card system on its other surfaces: Planning, Capital, trips, insights, widgets, a Live Activity, and a notification; stickers outside a sentence; the other hero kinds. It has no story page: the month review story page is in [Root screens](root-screens.html) (Analytics). | Native handoff in its notes panel. |
 | [Widgets](widgets.html) | Home Screen, Lock Screen, StandBy, and control surface composition; privacy, context, freshness, and visible row counts. Since 2026-10-07 also the system surfaces: a trip Live Activity, notifications, and the Siri snippet. Since 2026-10-12 in English and Russian (`lang`). | [Widget handoff](widgets.handoff.md) |
 Every current mockup reads the shared review keys (`mode`, `pal`, and where they
-apply `size`, `lang`, and `weekStart`) from its address, follows a changed
+apply `size`, `lang`, `weekStart`, and `glass`) from its address, follows a changed
 address, and links back to the index from its header. The keys and the
 checklist for a new artifact are in [docs/design/README.md](../README.md).
 

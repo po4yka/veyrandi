@@ -902,7 +902,7 @@ function lc(name) {
   return inner ? `<svg class="lc" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${inner}</svg>` : '';
 }
 
-/* ----- shared review state: the keys that the current mockups read from their addresses (motion is read by the root mockup only) ----- */
+/* ----- shared review state: the keys that the current mockups read from their addresses (motion is read by the root mockup only; glass by every mockup that draws Liquid Glass, not the widgets) ----- */
 /* Palette values of DESIGN.md §9: deep is the light tint, dark is the review value of the dark tint with its ink, middle and pale serve covers and artwork. Harbor adds no middle or pale colors (owner decision 2026-10-08), so its cover is the deep tint with white artwork (coverOf). */
 const PALETTES = [
   { id: 'lagoon', name: 'Lagoon', status: 'Alternative', deep: '#4358D8', dark: '#637FFE', darkInk: '#FFFFFF', middle: '#087F8C', pale: '#78DEC7', note: 'Cobalt, deep turquoise, pale aquamarine', proposal: false },
@@ -919,9 +919,10 @@ const REVIEW = {
   lang: [['en', 'EN'], ['ru', 'RU']],
   weekStart: [['monday', 'Monday'], ['sunday', 'Sunday']],
   motion: [['full', 'Full'], ['reduced', 'Reduced']],
+  glass: [['regular', 'Regular (default)'], ['clear', 'Clear'], ['tinted', 'Tinted'], ['reduced', 'Reduce Transparency'], ['contrast', 'Increase Contrast (glass only)']],
 };
-const REVIEW_LABELS = { mode: 'Appearance', pal: 'Palette', size: 'Text size', lang: 'Application language', weekStart: 'Week starts on', motion: 'Motion' };
-const S = { mode: 'light', pal: 'harbor', size: 'L', lang: 'en', weekStart: 'monday', motion: 'full' };
+const REVIEW_LABELS = { mode: 'Appearance', pal: 'Palette', size: 'Text size', lang: 'Application language', weekStart: 'Week starts on', motion: 'Motion', glass: 'Glass' };
+const S = { mode: 'light', pal: 'harbor', size: 'L', lang: 'en', weekStart: 'monday', motion: 'full', glass: 'regular' };
 const OWN = {};
 const valid = (key, value) => REVIEW[key].some((o) => o[0] === value);
 function readHash() {
@@ -941,9 +942,9 @@ const ARTIFACTS = [
     summary: 'The five root screens on iPhone and iPad, each with one lead sheet, its source records, search, filters, and bounded actions.',
     owns: 'The five root screens on iPhone: Overview, Transactions, Planning, Capital, and Analytics. Each opens with one lead sheet (large title, period control, hero figure, summary sentence where §4 allows one, chart), then plain sections. It owns the bounded root actions, search and filters, source records, the record detail page, summary details, draft review, the Planning agenda with inline calendar expansion, and the net worth history. Ask AI includes an offline Libraries.dev processing example with nine orbs, two sizes, pause, Reduce Motion, and explicit outcomes. Native implementation uses VeyrandiUI. Since 2026-10-08 it also owns Records and entry: the Add chooser (Form, Text card, Voice, Receipt, File), the five entry forms, AI draft review, Edit record, swipe and Select, account and category management, attachments, Split, bank file import, export and PDF, and the converter. Since 2026-10-13 it also owns local/storage/deferred sync recovery and device acknowledgements, complete scoped snapshots and real session restore/recovery copies, independent cloud/provider deletion, user-owned file lifecycle and verified purchase/entitlement restoration. Since 2026-10-13 it also owns automation installation/rebinding, typed review/query/capture/replay/protection/interruption, planning/model/context owner routes, opaque launcher, validated URL returns and scoped output/recipient delivery. Since 2026-10-13 it also owns statistical profiles/distributions/population/context, public source lifecycle and retained fact/privacy workflows. Since 2026-10-13 it also owns provider execution confirmation/unknown recovery, mandate/card/dispute lifecycles, and AI retained history/follow-up/model/profile/usage/periodic review routes. Since 2026-10-13 it also owns connection discovery/auth/binding/history/corrections/recovery/retirement, scoped local-interface grants and requests, and spreadsheet delivery with stable partial/unknown recovery. Since 2026-10-13 it also owns all ten purchase-decision routes, including checks, waits/outcomes, actual matching, reviews/returns, patterns, commitments, challenges, system handoff previews and financing. Since 2026-10-13 it also owns plan search/filters, lifecycle and fulfilment/milestones, affordability scenarios and aligned option comparisons. Since 2026-10-13 it also owns capital and life-tool commands (goals, personal debts/payoff, investments and valuation/growth, work, business, shopping, habits and warranties). Since 2026-10-13 it also owns budget cycles and rollover/history, cash-backed assignments, an unassigned pool, target proposals, protected reallocation and current/future shortfalls. Since 2026-10-12 fresh Personal and shared session records also use the common detail, Edit, Select, attachment, location and supported expense Split/undo flows. Since 2026-10-10 it also owns the P1 gaps: budget create and edit with allocation warnings; occurrence actions and the plan lifecycle; subscription add, edit, and lifecycle; the Plans screen, summary, plan detail, New purchase, New expense or event, estimate revisions, and plan funding; Ask AI with a per-request review, run states, on-device readiness reasons, an evidence-linked answer, and a scope selector; file import adapters with new accounts; and an iPad workspace in five profiles with a sidebar, list and detail panes, dashboard columns, popovers, keyboard, and pointer.',
     limits: 'Summaries, budget sources, and record lists derive from one synthetic ledger. Entry, edit, trash, and import write to one in-memory session ledger that a reload restores; budget moves (Cover) change the selected period only after confirmation. Budget edits, plans, subscriptions, funding, and imported accounts write to the same session, and Ask AI answers are calculated from it with no provider called. Difficult-data fixtures (empty period, negative difference, missing rate, incomplete valuation, hidden amounts, long names) stay in memory.',
-    own: { screen: 'overview' },
-    controls: [['screen', 'Screen', [['overview', 'Overview'], ['transactions', 'Transactions'], ['planning', 'Planning'], ['capital', 'Capital'], ['analytics', 'Analytics']]]],
-    hash: (s, o) => ({ screen: o.screen, mode: s.mode, pal: s.pal, size: s.size, lang: s.lang, weekStart: s.weekStart, motion: s.motion }),
+    own: { screen: 'overview', glassfx: 'off' },
+    controls: [['screen', 'Screen', [['overview', 'Overview'], ['transactions', 'Transactions'], ['planning', 'Planning'], ['capital', 'Capital'], ['analytics', 'Analytics']]], ['glassfx', 'Glass effects', [['off', 'Off'], ['on', 'On']]]],
+    hash: (s, o) => ({ screen: o.screen, mode: s.mode, pal: s.pal, size: s.size, lang: s.lang, weekStart: s.weekStart, motion: s.motion, glass: s.glass, glassfx: o.glassfx }),
   },
   {
     id: 'calendar', title: 'Upcoming calendar', file: 'mockups/upcoming-calendar.html', handoff: 'mockups/upcoming-calendar.handoff.md', status: 'current',
@@ -953,7 +954,7 @@ const ARTIFACTS = [
     limits: 'A separate synthetic fixture. The record save is an in-memory simulation; the stepper is static.',
     own: { view: 'planned' },
     controls: [['view', 'View', [['planned', 'Planned'], ['recorded', 'Recorded']]]],
-    hash: (s, o) => ({ view: o.view, mode: s.mode, size: s.size, pal: s.pal, lang: s.lang, weekStart: s.weekStart }),
+    hash: (s, o) => ({ view: o.view, mode: s.mode, size: s.size, pal: s.pal, lang: s.lang, weekStart: s.weekStart, glass: s.glass }),
   },
   {
     id: 'difference', title: 'Difference card', file: 'mockups/difference-card.html', handoff: null, status: 'current',
@@ -963,7 +964,7 @@ const ARTIFACTS = [
     limits: 'Boards are the same component with other data. Width and the Ink appearance are panel-only controls.',
     own: {},
     controls: [],
-    hash: (s) => ({ mode: s.mode, pal: s.pal, lang: s.lang }),
+    hash: (s) => ({ mode: s.mode, pal: s.pal, lang: s.lang, glass: s.glass }),
   },
   {
     id: 'cards', title: 'Card use cases', file: 'mockups/card-use-cases.html', handoff: null, status: 'current',
@@ -973,7 +974,7 @@ const ARTIFACTS = [
     limits: 'Boards change one thing each. Several items are marked Open because they would change a §4 rule.',
     own: {},
     controls: [],
-    hash: (s) => ({ mode: s.mode, pal: s.pal, lang: s.lang }),
+    hash: (s) => ({ mode: s.mode, pal: s.pal, lang: s.lang, glass: s.glass }),
   },
   {
     id: 'widgets', title: 'Widgets', file: 'mockups/widgets.html', handoff: 'mockups/widgets.handoff.md', status: 'current',

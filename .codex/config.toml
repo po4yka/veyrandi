@@ -14,3 +14,11 @@ enabled_tools = [
   "lsp_diagnostics",
   "lsp_workspace_diagnostics",
 ]
+
+# Hooks: .codex/hooks.json. Agents: .codex/agents/. Command rules: .codex/rules/.
+# Xcode's MCP tools. Xcode must run with external agent access on.
+[mcp_servers.xcode]
+command = "xcrun"
+args = ["mcpbridge"]
+startup_timeout_sec = 30
+tool_timeout_sec = 120
