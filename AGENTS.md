@@ -148,8 +148,8 @@ local check selection.
 - Shared Swift behavior: relevant regression tests; `check.sh` includes package tests.
 - App source or Xcode graph: `./tools/build.sh` for an unsigned Simulator build.
 - App interaction: relevant `./tools/test-ios.sh <lane>` checks on a dedicated
-  Simulator. Use the full Simulator gate for broad navigation, persistence, privacy, graph,
-  or release changes.
+  Simulator. Use the full Simulator gate for broad navigation, persistence,
+  privacy, graph, or release changes.
 - UI appearance: run the affected Simulator flow and inspect the result.
 
 `./tools/check.sh` includes package tests. Do not repeat a passed check unless
