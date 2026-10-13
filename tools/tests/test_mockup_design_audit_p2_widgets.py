@@ -10,36 +10,73 @@ from test_mockup_design_audit_p1 import chrome_page
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MOCKUPS = ROOT / 'docs/design/mockups'
 WIDGETS = MOCKUPS / 'widgets.html'
-PALETTES = ('harbor', 'lagoon', 'verdant', 'twilight', 'copper')
+TOKENS = json.loads((ROOT / 'docs/design/color-tokens.json').read_text())
 
 
-def dark_tint_text(name):
-    """The dark-palette --tint-text values that an artifact declares."""
-    return dict(re.findall(r'\.app\.dark\[data-pal=(\w+)\]\{--tint-text:(#[0-9A-Fa-f]{6})\}', (MOCKUPS / name).read_text()))
+def alpha_color(base, alpha):
+    """A token color at an alpha, in the form tools/color_tokens.py writes."""
+    return 'rgba(%d,%d,%d,%s)' % (*(int(base[i:i + 2], 16) for i in (1, 3, 5)), f'{alpha:g}'.replace('0.', '.', 1) if alpha < 1 else f'{alpha:g}')
 
 
-class TintTextTokenTests(unittest.TestCase):
-    """W1: the root mockup gives text in the tint a lighter dark-appearance step (--tint-text); widgets keep the same tokens."""
+class ColorTokenSourceTests(unittest.TestCase):
+    """rebuild-color-system 8.1-8.2: the widgets take their palettes and tokens from docs/design/color-tokens.json."""
 
-    MEASURE = """const app = document.querySelector('.app'), cs = getComputedStyle(app);
-const tint = cs.getPropertyValue('--tint').trim(), tintText = cs.getPropertyValue('--tint-text').trim();
-const probe = document.createElement('i'); probe.style.color = tint; app.appendChild(probe); const tintRGB = getComputedStyle(probe).color; probe.remove();
-const offenders = [...app.querySelectorAll('*')].filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())
-  && el.closest('.look-color') && getComputedStyle(el).color === tintRGB).map((el) => el.className + ': ' + el.textContent.trim().slice(0, 30));
-return {tintText, offenders};"""
+    def test_removed_palette_selects_the_default_and_rewrites_the_address(self):
+        out = run_widgets("""
+            app.run('fitHeroes = () => {}; fitRows = () => {};');
+            const out = { initial: app.run('S.pal') };
+            app.location.hash = '#mode=light&pal=harbor'; app.run('readHash(); update();');  // the page start and the hashchange listener
+            Object.assign(out, { pal: app.run('S.pal'), hash: app.location.hash, attr: app.document.querySelector('.app').getAttribute('data-pal') });
+            app.location.hash = '#pal=graphite'; app.run('readHash();'); out.graphite = app.run('S.pal');
+            console.log(JSON.stringify(out));
+        """)
+        data = json.loads(out.strip().splitlines()[-1])
+        self.assertEqual(TOKENS['defaultPalette'], 'slate')
+        self.assertEqual(data['initial'], 'slate')
+        self.assertEqual(data['pal'], 'slate')
+        self.assertIn('pal=slate', data['hash'])
+        self.assertNotIn('harbor', data['hash'])
+        self.assertEqual(data['attr'], 'slate')
+        self.assertEqual(data['graphite'], 'graphite')
 
-    def test_widgets_declare_the_root_dark_tint_text_tokens(self):
-        root = dark_tint_text('root-screens.html')
-        self.assertEqual(set(root), set(PALETTES), 'the root mockup defines one value per palette')
-        self.assertEqual(dark_tint_text('widgets.html'), root)
+    def test_palette_list_follows_the_token_source(self):
+        out = run_widgets("""
+            app.run('renderPanel();');
+            console.log(JSON.stringify({ pals: app.run('PALS'), acts: app.nodes.panel.querySelectorAll('[data-act^="pal:"]').map((b) => b.getAttribute('data-act')) }));
+        """)
+        data = json.loads(out.strip().splitlines()[-1])
+        self.assertEqual(data['pals'], [[pid, p['name'], p['tint']['light']] for pid, p in TOKENS['palettes'].items()])
+        self.assertEqual(data['acts'], ['pal:' + pid for pid in TOKENS['palettes']])
 
-    def test_no_widget_text_uses_the_bare_dark_tint(self):
-        root = dark_tint_text('root-screens.html')
-        for pal in PALETTES:
-            with self.subTest(pal=pal):
-                data = chrome_page('widgets.html', f'mode=dark&pal={pal}&look=color&lock=amounts', self.MEASURE)
-                self.assertEqual(data['tintText'].upper(), root[pal].upper())
-                self.assertEqual(data['offenders'], [])
+    def test_generated_region_matches_the_token_source(self):
+        result = subprocess.run(['python3', str(ROOT / 'tools/color_tokens.py'), '--check', '--target', str(WIDGETS)], capture_output=True, text=True, check=False, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_removed_tokens_and_palettes_are_gone(self):
+        text = WIDGETS.read_text()
+        for pattern in (r'--tint-text', r'--tint-lead', r'(?<![\w-])--deep\b', r'--cv-ink', r'86%,\s*#000', r'\b(?:harbor|lagoon|verdant|twilight|copper)\b', r'\.ink\b', r'--lead\b'):
+            with self.subTest(pattern=pattern):
+                self.assertIsNone(re.search(pattern, text, re.I), pattern)
+
+    def test_standby_uses_the_dark_tokens_in_both_appearances(self):
+        measure = """const w = document.querySelector('.sb:not(.night) .w'), cs = getComputedStyle(w);
+return {label2: cs.getPropertyValue('--label2').trim(), pos: cs.getPropertyValue('--pos').trim(), tint: cs.getPropertyValue('--tint').trim()};"""
+        expected = {'label2': alpha_color(TOKENS['system']['labelBase']['dark'], TOKENS['system']['label2Alpha']['dark']),
+                    'pos': TOKENS['status']['pos']['dark'], 'tint': TOKENS['palettes']['graphite']['tint']['dark']}
+        for mode in ('light', 'dark'):
+            with self.subTest(mode=mode):
+                self.assertEqual(chrome_page('widgets.html', f'mode={mode}&pal=graphite', measure), expected)
+
+
+class TrendCueTests(unittest.TestCase):
+    """rebuild-color-system D9 and DESIGN.md section 5: earlier periods in the neutral color; the current period in the tint keeps a heavier stroke and an end dot."""
+
+    def test_current_period_keeps_a_heavier_stroke_and_an_end_dot(self):
+        svg = run_widgets("console.log(app.run('trend(160, 60)'));")
+        strokes = {color: float(width) for color, width in re.findall(r'<path d="M[^"]*" fill="none" stroke="var\((--[\w-]+)\)" stroke-width="([\d.]+)"', svg)}
+        self.assertEqual(set(strokes), {'--neutral', '--tint'}, svg)
+        self.assertGreater(strokes['--tint'], strokes['--neutral'])
+        self.assertRegex(svg, r'<circle [^>]*fill="var\(--tint\)"')
 
 
 class ListRowCountTests(unittest.TestCase):
@@ -59,7 +96,7 @@ class ListRowCountTests(unittest.TestCase):
     def test_documented_rows_fit_at_size_l_in_both_appearances(self):
         for mode in ('light', 'dark'):
             with self.subTest(mode=mode):
-                lists = {(x['name'], x['size']): x for x in chrome_page('widgets.html', f'mode={mode}&pal=harbor&size=L', self.MEASURE)}
+                lists = {(x['name'], x['size']): x for x in chrome_page('widgets.html', f'mode={mode}&pal=slate&size=L', self.MEASURE)}
                 upcoming, accounts, cash = lists[('Upcoming', 'm')], lists[('Accounts', 'm')], lists[('Cash flow', 'l')]
                 self.assertEqual(upcoming['rows'], ['Weekly groceries', 'Music streaming', 'Rent'])
                 self.assertEqual(accounts['rows'], ['Everyday', 'Savings', 'Lari account'])
@@ -90,7 +127,7 @@ return {bar: bar.getBoundingClientRect().height, caption: wc.getBoundingClientRe
             for look in ('color', 'tinted', 'clear'):
                 for stale in (1, 0):
                     with self.subTest(mode=mode, look=look, stale=stale):
-                        data = chrome_page('widgets.html', f'mode={mode}&pal=harbor&look={look}&stale={stale}&size=L', self.MEASURE)
+                        data = chrome_page('widgets.html', f'mode={mode}&pal=slate&look={look}&stale={stale}&size=L', self.MEASURE)
                         self.assertEqual(data['bar'], 8)
                         self.assertLessEqual(data['caption'], 2 * data['line'] + 0.5, 'caption within two lines')
                         self.assertTrue(data['statusInside'], 'the status line stays inside the widget')
@@ -113,7 +150,7 @@ class TripHeroFigureTests(unittest.TestCase):
     def test_trip_figure_uses_the_hero_style_with_a_unit(self):
         for mode in ('light', 'dark'):
             with self.subTest(mode=mode):
-                trips = {x['size']: x for x in chrome_page('widgets.html', f'mode={mode}&pal=harbor&size=L', self.MEASURE)}
+                trips = {x['size']: x for x in chrome_page('widgets.html', f'mode={mode}&pal=slate&size=L', self.MEASURE)}
                 self.assertEqual(set(trips), {'s', 'm'})
                 for size, expected in (('s', 34), ('m', 36)):
                     t = trips[size]
@@ -200,7 +237,7 @@ class RussianWidgetsTests(unittest.TestCase):
 
     def test_lang_key_round_trips_and_has_a_panel_control(self):
         run_widgets("""
-            app.location.hash = '#mode=dark&lang=ru&pal=lagoon';
+            app.location.hash = '#mode=dark&lang=ru&pal=sage';
             app.run('readHash();');
             assert.equal(app.run('S.lang'), 'ru');
             app.run('writeHash();');

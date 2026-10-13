@@ -21,56 +21,48 @@
   --mo-ease-select:cubic-bezier(.3,1.2,.5,1);
   --mo-menu-from:.92;
 }
-/* --- page tokens, light --- */
+/* --- component tokens (hand-written): the edge line, the glass emulation, and the lead sheet. The color tokens follow in the generated block. --- */
 .app{
-  --bg:#FFFFFF; --label:#000; --label2:rgba(60,60,67,.60); --label3:rgba(60,60,67,.30); --cap:rgba(60,60,67,.80);
-  --sep:rgba(60,60,67,.29); --edge-line:rgba(0,0,0,.10); --fill:rgba(120,120,128,.16); --fill2:rgba(118,118,128,.12);
-  --ink:#1D1D1F; --track:rgba(118,118,128,.16);
-  --pos:#00812F; --warn:#B94E00; --neg:#D41329; --neutral:#6C6C70;
-  --c-housing:#7D5B43; --c-groceries:#008575; --c-eating:#A16A00; --c-transport:#007EAE; --c-travel:#743DD4;
-  --c-subs:#B02FC2; --c-health:#C4267A; --c-fees:#6A7B27; --c-uncat:#6C6C70;
+  --edge-line:rgba(0,0,0,.10);
   --glass-fill:rgba(249,249,249,.78); --glass-rim:rgba(255,255,255,.95); --glass-edge:rgba(0,0,0,.10); --glass-side:rgba(0,0,0,.22); --glass-shadow:rgba(0,0,0,.05); --glass-blur:16px; --glass-sat:180%; --glass-edge-w:.33px; --lift-shadow:rgba(0,0,0,.08);
   --glass-ink:#000;
   --status-ink:#000;
-  /* lead sheet: the grouped background (Paper) by default */
-  --lead:#F2F2F7; --lead-ink:#000; --lead-ink2:rgba(60,60,67,.60); --lead-ink3:rgba(60,60,67,.30); --lead-cap:rgba(60,60,67,.80);
-  --lead-fill:rgba(120,120,128,.14); --lead-track:rgba(118,118,128,.18); --lead-pos:#00812F; --lead-warn:#B94E00; --lead-neg:#D41329;
-  --lead-mix:14%; --tint-lead:var(--tint);
+  /* lead sheet: the grouped background (Paper); its ink, fill, and track are the page tokens */
+  --lead:#F2F2F7; --lead-ink:var(--label); --lead-ink2:var(--label2); --lead-ink3:var(--label3); --lead-cap:var(--cap);
+  --lead-fill:var(--fill); --lead-track:var(--track);
   color:var(--label); background:var(--bg); font-family:var(--font-content); -webkit-font-smoothing:antialiased;
 }
 .app.dark{
-  --bg:#000; --label:#FFF; --label2:rgba(235,235,245,.60); --label3:rgba(235,235,245,.30); --cap:rgba(235,235,245,.60);
-  --sep:rgba(84,84,88,.65); --edge-line:rgba(255,255,255,.10); --fill:rgba(120,120,128,.32); --fill2:rgba(118,118,128,.22);
-  --ink:#F2F2F7; --track:rgba(118,118,128,.28);
-  --pos:#30D158; --warn:#FF9230; --neg:#FF5B5D; --neutral:#98989D;
-  --c-housing:#B78A66; --c-groceries:#00DAC3; --c-eating:#FFD600; --c-transport:#53D1FF; --c-travel:#B082F7;
-  --c-subs:#E33EFA; --c-health:#FF5FAE; --c-fees:#BCD155; --c-uncat:#8E8E93;
+  --edge-line:rgba(255,255,255,.10);
   --glass-fill:rgba(255,255,255,.13); --glass-rim:rgba(255,255,255,.35); --glass-side:transparent; --glass-edge:rgba(0,0,0,.40); --glass-shadow:rgba(0,0,0,.40); --lift-shadow:rgba(0,0,0,.40);
   --glass-ink:#FFF; --status-ink:#FFF;
-  --lead:#1C1C1E; --lead-ink:#FFF; --lead-ink2:rgba(235,235,245,.60); --lead-ink3:rgba(235,235,245,.30); --lead-cap:rgba(235,235,245,.60);
-  --lead-fill:rgba(255,255,255,.10); --lead-track:rgba(255,255,255,.16); --lead-pos:#30D158; --lead-warn:#FF9230; --lead-neg:#FF5B5D; --lead-mix:22%;
+  --lead:#1C1C1E;
 }
-/* Ink lead (owner proposal, light appearance only): a near-black sheet with white ink. */
-.app.ink:not(.dark){--lead:#131315;--lead-ink:#FFF;--lead-ink2:rgba(235,235,245,.62);--lead-ink3:rgba(235,235,245,.34);--lead-cap:rgba(235,235,245,.74);
-  --lead-fill:rgba(255,255,255,.10);--lead-track:rgba(255,255,255,.16);--lead-pos:#30D158;--lead-warn:#FF9230;--lead-neg:#FF5B5D;--lead-mix:22%;
-  --c-housing:#B78A66;--c-groceries:#00DAC3;--c-eating:#FFD600;--c-transport:#53D1FF;--c-subs:#E33EFA;--c-health:#FF5FAE;--c-fees:#BCD155}
-.app.ink:not(.dark) .page{--c-housing:#7D5B43;--c-groceries:#008575;--c-eating:#A16A00;--c-transport:#007EAE;--c-subs:#B02FC2;--c-health:#C4267A;--c-fees:#6A7B27}
-/* --- palettes: the tint marks controls, the current period, and covers --- */
-.app[data-pal=harbor]{--tint:#1F6F7F;--deep:#1F6F7F;--on-tint:#FFF}
-.app.dark[data-pal=harbor]{--tint:#4FB0BF;--on-tint:#062A30;--tint-text:#5FBFCD}
-.app[data-pal=lagoon]{--tint:#4358D8;--deep:#4358D8;--on-tint:#FFF}
-.app.dark[data-pal=lagoon]{--tint:#637FFE;--tint-text:#8FA3FF}
-.app[data-pal=verdant]{--tint:#356B53;--deep:#356B53;--on-tint:#FFF}
-.app.dark[data-pal=verdant]{--tint:#639A80;--tint-text:#8CC7A8}
-.app[data-pal=twilight]{--tint:#6554C0;--deep:#6554C0;--on-tint:#FFF}
-.app.dark[data-pal=twilight]{--tint:#8779E9;--tint-text:#B3A6FF}
-.app[data-pal=copper]{--tint:#97553E;--deep:#A45C43;--on-tint:#FFF}
-.app.dark[data-pal=copper]{--tint:#C1765C;--tint-text:#E09A7E}
-.app.ink:not(.dark)[data-pal=harbor]{--tint-lead:#5FBFCD}
-.app.ink:not(.dark)[data-pal=lagoon]{--tint-lead:#8FA3FF}
-.app.ink:not(.dark)[data-pal=verdant]{--tint-lead:#8CC7A8}
-.app.ink:not(.dark)[data-pal=twilight]{--tint-lead:#B3A6FF}
-.app.ink:not(.dark)[data-pal=copper]{--tint-lead:#E09A7E}
+/* --- color tokens: generated from docs/design/color-tokens.json by tools/color_tokens.py --write; do not edit by hand. The tint marks controls, the current period, and covers. --- */
+/* color-tokens:begin css scope=".app" */
+.app{--bg:#FFFFFF;--label:#000000;--label2:rgba(60,60,67,.77);--label3:rgba(60,60,67,.3);--cap:rgba(60,60,67,.89);--sep:rgba(60,60,67,.29);--fill:rgba(120,120,128,.16);--fill2:rgba(118,118,128,.12);--pos:#057836;--warn:#8E5300;--neg:#B71824;--c-housing:#86323E;--c-eating:#8E7002;--c-fees:#5E7F57;--c-groceries:#07858A;--c-transport:#076E8B;--c-travel:#0E519A;--c-subs:#60437E;--c-health:#733B68;--c-uncat:#6C6C70;--on-identity:#FFFFFF;--tile-mix:14%}
+.app[data-pal=slate]{--tint:#3D5E7A;--on-tint:#FFFFFF;--ink:#1B2025;--neutral:#7A8187;--track:rgba(27,32,37,.08);--cv-deep:#173044;--cv-mid:#537693;--cv-pale:#C8DAEA}
+.app[data-pal=sage]{--tint:#3C635E;--on-tint:#FFFFFF;--ink:#192120;--neutral:#798281;--track:rgba(25,33,32,.08);--cv-deep:#163430;--cv-mid:#537A75;--cv-pale:#C8DDD9}
+.app[data-pal=stone]{--tint:#675849;--on-tint:#FFFFFF;--ink:#221F1C;--neutral:#837F7C;--track:rgba(34,31,28,.08);--cv-deep:#362B21;--cv-mid:#7E6E60;--cv-pale:#DFD6CD}
+.app[data-pal=graphite]{--tint:#5B5B5B;--on-tint:#FFFFFF;--ink:#1F1F1F;--neutral:#808080;--track:rgba(31,31,31,.08);--cv-deep:#2E2E2E;--cv-mid:#717171;--cv-pale:#D7D7D7}
+.app.dark{--bg:#000000;--label:#FFFFFF;--label2:rgba(235,235,245,.65);--label3:rgba(235,235,245,.3);--cap:rgba(235,235,245,.77);--sep:rgba(84,84,88,.65);--fill:rgba(120,120,128,.32);--fill2:rgba(118,118,128,.22);--pos:#64CF80;--warn:#F59E3B;--neg:#FE9088;--c-housing:#D57981;--c-eating:#F0C543;--c-fees:#B3D6AB;--c-groceries:#72DEE4;--c-transport:#68BEDF;--c-travel:#5B9AEA;--c-subs:#A788CA;--c-health:#BF80B1;--c-uncat:#A1A1A6;--on-identity:#1C1C1E;--tile-mix:22%}
+.app.dark[data-pal=slate]{--tint:#92B6D5;--on-tint:#0A1723;--ink:#E8F0F6;--neutral:#80878D;--track:rgba(232,240,246,.14);--cv-deep:#173044;--cv-mid:#537693;--cv-pale:#C8DAEA}
+.app.dark[data-pal=sage]{--tint:#92BBB5;--on-tint:#041A18;--ink:#E7F1EF;--neutral:#7F8887;--track:rgba(231,241,239,.14);--cv-deep:#163430;--cv-mid:#537A75;--cv-pale:#C8DDD9}
+.app.dark[data-pal=stone]{--tint:#BFAE9E;--on-tint:#1F1307;--ink:#F2EDE9;--neutral:#898581;--track:rgba(242,237,233,.14);--cv-deep:#362B21;--cv-mid:#7E6E60;--cv-pale:#DFD6CD}
+.app.dark[data-pal=graphite]{--tint:#B1B1B1;--on-tint:#161616;--ink:#EEEEEE;--neutral:#868686;--track:rgba(238,238,238,.14);--cv-deep:#2E2E2E;--cv-mid:#717171;--cv-pale:#D7D7D7}
+@media (prefers-contrast: more){
+.app{--bg:#FFFFFF;--label:#000000;--label2:rgba(60,60,67,.95);--label3:rgba(60,60,67,.3);--cap:rgba(60,60,67,1);--sep:rgba(60,60,67,.29);--fill:rgba(120,120,128,.16);--fill2:rgba(118,118,128,.12);--pos:#035D28;--warn:#6F4000;--neg:#940015;--c-housing:#73202E;--c-eating:#735A00;--c-fees:#486741;--c-groceries:#076B6F;--c-transport:#015871;--c-travel:#004182;--c-subs:#4F326C;--c-health:#612B57;--c-uncat:#48484A;--on-identity:#FFFFFF;--tile-mix:14%}
+.app[data-pal=slate]{--tint:#254560;--on-tint:#FFFFFF;--ink:#0D1217;--neutral:#636A70;--track:rgba(13,18,23,.08);--cv-deep:#173044;--cv-mid:#537693;--cv-pale:#C8DAEA}
+.app[data-pal=sage]{--tint:#244A45;--on-tint:#FFFFFF;--ink:#0C1312;--neutral:#626B6A;--track:rgba(12,19,18,.08);--cv-deep:#163430;--cv-mid:#537A75;--cv-pale:#C8DDD9}
+.app[data-pal=stone]{--tint:#4E3F32;--on-tint:#FFFFFF;--ink:#14110E;--neutral:#6C6864;--track:rgba(20,17,14,.08);--cv-deep:#362B21;--cv-mid:#7E6E60;--cv-pale:#DFD6CD}
+.app[data-pal=graphite]{--tint:#424242;--on-tint:#FFFFFF;--ink:#121212;--neutral:#696969;--track:rgba(18,18,18,.08);--cv-deep:#2E2E2E;--cv-mid:#717171;--cv-pale:#D7D7D7}
+.app.dark{--bg:#000000;--label:#FFFFFF;--label2:rgba(235,235,245,.91);--label3:rgba(235,235,245,.3);--cap:rgba(235,235,245,1);--sep:rgba(84,84,88,.65);--fill:rgba(120,120,128,.32);--fill2:rgba(118,118,128,.22);--pos:#7CE695;--warn:#FFBB77;--neg:#FEB5AE;--c-housing:#F19299;--c-eating:#FED252;--c-fees:#C0E3B8;--c-groceries:#80ECF1;--c-transport:#7CD1F3;--c-travel:#7AB4FE;--c-subs:#C0A1E4;--c-health:#D999CA;--c-uncat:#BCBCC0;--on-identity:#000000;--tile-mix:22%}
+.app.dark[data-pal=slate]{--tint:#C2E2FF;--on-tint:#030E19;--ink:#F3F9FF;--neutral:#989FA6;--track:rgba(243,249,255,.14);--cv-deep:#173044;--cv-mid:#537693;--cv-pale:#C8DAEA}
+.app.dark[data-pal=sage]{--tint:#BEE8E2;--on-tint:#00110F;--ink:#F1FBF9;--neutral:#97A19F;--track:rgba(241,251,249,.14);--cv-deep:#163430;--cv-mid:#537A75;--cv-pale:#C8DDD9}
+.app.dark[data-pal=stone]{--tint:#EDDACA;--on-tint:#160A02;--ink:#FCF7F3;--neutral:#A29D9A;--track:rgba(252,247,243,.14);--cv-deep:#362B21;--cv-mid:#7E6E60;--cv-pale:#DFD6CD}
+.app.dark[data-pal=graphite]{--tint:#DEDEDE;--on-tint:#0D0D0D;--ink:#F8F8F8;--neutral:#9E9E9E;--track:rgba(248,248,248,.14);--cv-deep:#2E2E2E;--cv-mid:#717171;--cv-pale:#D7D7D7}
+}
+/* color-tokens:end css */
 
 /* ===== review chrome (outside the app layer) ===== */
 html,body{margin:0;background:#E9E9EE;color:#111;font:14px/1.45 var(--font-content)}
@@ -137,8 +129,6 @@ aside h2:first-child{margin-top:0}
 .past-title .toolbar .ttl{opacity:1}
 .glass{background:var(--glass-fill);backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));
   box-shadow:inset 0 0 0 .5px var(--glass-rim),inset 0 1px 0 var(--glass-rim),inset .33px 0 0 var(--glass-side),inset -.33px 0 0 var(--glass-side),0 0 0 var(--glass-edge-w) var(--glass-edge),0 4px 14px var(--glass-shadow),0 1px 3px rgba(0,0,0,.06)}
-/* glass over the ink lead (light appearance): the dark variant; the tab bar keeps the page tokens */
-.ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(255,255,255,.13);--glass-rim:rgba(255,255,255,.35);--glass-edge:rgba(0,0,0,.40);--glass-shadow:rgba(0,0,0,.40);--lift-shadow:rgba(0,0,0,.40);--glass-ink:#FFF}
 .tb{height:44px;min-width:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;font:400 17px var(--font-content);color:var(--glass-ink);border:0;cursor:pointer;transition:color var(--mo-dur-short);box-sizing:border-box}
 .tb.space{padding:0 12px 0 14px;font-weight:600}
 .tb.space .sf{font-size:10px;opacity:.7}
@@ -156,13 +146,13 @@ aside h2:first-child{margin-top:0}
 /* a long title (Russian at xxL) moves the stepper to its own line instead of under the title */
 .lead .trow{flex-wrap:wrap}.lead .trow .stepper{margin-left:auto}
 .lead .trow .tt{min-width:0}
-.spacebtn{display:inline-flex;align-items:center;gap:4px;height:32px;margin:-6px 0 0 -2px;padding:0 2px;border:0;background:none;font:600 15px var(--font-content);color:var(--tint-lead);cursor:pointer;position:relative}
+.spacebtn{display:inline-flex;align-items:center;gap:4px;height:32px;margin:-6px 0 0 -2px;padding:0 2px;border:0;background:none;font:600 15px var(--font-content);color:var(--tint);cursor:pointer;position:relative}
 .spacebtn::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px} /* 44 pt hit area */
 .spacebtn .sf{font-size:9px;opacity:.8}
 .lead .trow h1{font:700 34px/1.2 var(--font-content);letter-spacing:-.02em;margin:0;color:var(--lead-ink);white-space:nowrap}
 .lead .trow .sp{flex:1}
 .stepper{display:inline-flex;align-items:center;font:600 15px var(--font-content);color:var(--lead-ink);font-variant-numeric:tabular-nums;margin-right:-14px;white-space:nowrap;flex:none}
-.stepper button{width:44px;height:44px;border:0;background:none;color:var(--tint-lead);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.stepper button{width:44px;height:44px;border:0;background:none;color:var(--tint);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .stepper button .sf{font-size:14px}
 .stepper button[disabled]{color:var(--lead-ink3);cursor:default}
 .lead .asof{font:400 15px var(--font-content);color:var(--lead-ink2)}
@@ -176,13 +166,13 @@ aside h2:first-child{margin-top:0}
 .lead .cap b{color:var(--lead-ink);font-weight:500}
 .sent{font:600 22px/1.25 var(--font-display);color:var(--lead-ink2);margin:16px 0 0;letter-spacing:-.012em}
 .sent .v{color:var(--lead-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
-.chip{display:inline-flex;align-items:center;gap:5px;padding:.1em .5em .1em .38em;border-radius:999px;background:color-mix(in srgb,var(--chipc) var(--lead-mix),var(--lead));color:var(--lead-ink);font:500 .86em var(--font-display);white-space:nowrap;vertical-align:-.06em}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:.1em .5em .1em .38em;border-radius:999px;background:color-mix(in srgb,var(--chipc) var(--tile-mix),var(--lead));color:var(--lead-ink);font:500 .86em var(--font-display);white-space:nowrap;vertical-align:-.06em}
 .chip .lc{width:1em;height:1em;color:var(--chipc)}
 /* sticker chip: pill in the sheet fill, die-cut tile overlapping its leading edge */
 .chip.sticker{position:relative;padding:.14em .6em .14em 1.5em;margin-left:.5em;background:var(--chip-bg,var(--lead-fill));color:var(--lead-ink);font-weight:500;overflow:visible;line-height:1.3}
-.app:not(.dark):not(.ink) .chip.sticker{--chip-bg:#FFF}
+.app:not(.dark) .chip.sticker{--chip-bg:#FFF}
 .chip.sticker .stk{position:absolute;left:-.46em;top:-.32em;width:1.5em;height:1.5em;border-radius:34%;background:var(--chipc);display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);box-shadow:0 0 0 .115em #FFF,0 .16em .32em rgba(0,0,0,.28);z-index:1}
-.chip.sticker .stk .lc{width:.95em;height:.95em;color:#FFF;stroke-width:2.2}
+.chip.sticker .stk .lc{width:.95em;height:.95em;color:var(--on-identity);stroke-width:2.2}
 .dark .chip.sticker .stk{box-shadow:0 0 0 .115em #FFF,0 .16em .32em rgba(0,0,0,.6)}
 .lead .figs{display:flex;gap:28px;margin-top:14px}
 .lead .figs .f .k{font:400 13px var(--font-content);color:var(--lead-ink2)}
@@ -191,14 +181,14 @@ aside h2:first-child{margin-top:0}
 .lead .seg{background:var(--lead-fill)}
 .lead .seg button{color:var(--lead-ink)}
 .lead .seg button[aria-pressed=true]{background:#FFF;color:#000;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.dark .lead .seg button[aria-pressed=true],.ink:not(.dark) .lead .seg button[aria-pressed=true]{background:rgba(255,255,255,.26);color:#FFF;box-shadow:none}
+.dark .lead .seg button[aria-pressed=true]{background:rgba(255,255,255,.26);color:#FFF;box-shadow:none}
 .lead .status-chip{background:var(--lead-fill);color:var(--lead-ink)}
-.lead .status-chip.warn .sf{color:var(--lead-warn)}
+.lead .status-chip.warn .sf{color:var(--warn)}
 /* lead chart: expense columns on tracks, income as a marker, the current week on a neutral band */
 .lead .chead{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
 .lead .legend{font:400 13px var(--font-content);color:var(--lead-ink2);display:inline-flex;align-items:center;gap:5px}
 .lead .cap2{display:flex;justify-content:space-between;font:400 13px var(--font-content);color:var(--lead-ink2);font-variant-numeric:tabular-nums;margin-top:10px}
-.ev{display:inline-block;width:7px;height:7px;border-radius:4px;background:var(--lead-pos)}
+.ev{display:inline-block;width:7px;height:7px;border-radius:4px;background:var(--pos)}
 .cols{display:flex;align-items:flex-end;height:96px;margin-top:12px;position:relative}
 .cols .wk{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%;position:relative;border-radius:10px;padding:4px 0}
 .cols .wk.cur{background:var(--lead-fill)}
@@ -237,7 +227,6 @@ svg.pace .lbl.delta{font-weight:600}
 .row .g{width:40px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--label)}
 .row .g .lc{width:22px;height:22px;stroke-width:1.8}
 /* recorded row (root .g.tile): the identity color mixed into the actual surface, 14 % light and 22 % dark, behind the category-colored glyph; a neutral item uses the fill */
-.app{--tile-mix:14%}.app.dark{--tile-mix:22%}
 .row .g.tile{height:40px;box-sizing:border-box;border-radius:13px;background:color-mix(in srgb,var(--cc) var(--tile-mix),var(--tile-surface,var(--bg)));color:var(--cc)}
 .row .g.tile .lc,.row .g.tile .brand{width:22px;height:22px;stroke-width:2;color:var(--cc)}
 .row .g.tile.neutral{--cc:var(--label);background:var(--fill2)}
@@ -246,7 +235,7 @@ svg.pace .lbl.delta{font-weight:600}
 .row .g.ring .lc{width:22px;height:22px;stroke-width:2;color:var(--cc)}
 .row .g.ring.logo .brand{width:22px;height:22px;color:var(--label)}
 .row .g .sf{font-size:18px}
-.row .cv{width:40px;height:40px;border-radius:10px;background:var(--deep);display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.row .cv{width:40px;height:40px;border-radius:10px;background:var(--cv-deep);display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
 .row .cv .lc{width:20px;height:20px}
 .row .cv.sticker{border-radius:34%;transform:rotate(-6deg);box-shadow:0 0 0 2.5px #FFF,0 3px 6px rgba(0,0,0,.28);width:36px;height:36px;margin:2px}
 .dark .row .cv.sticker{box-shadow:0 0 0 2.5px #FFF,0 3px 6px rgba(0,0,0,.6)}
@@ -258,15 +247,15 @@ svg.pace .lbl.delta{font-weight:600}
 .row .amt .a{font:500 17px/1.25 var(--font-content);font-variant-numeric:tabular-nums;color:var(--label)}
 .row .amt .b{font:400 13px/1.3 var(--font-content);color:var(--cap);margin-top:2px;font-variant-numeric:tabular-nums}
 .row .chev{color:var(--label3);font-size:12px;flex:none;margin-left:-6px}
-.btn-mini{height:30px;padding:0 12px;border-radius:15px;border:0;background:none;box-shadow:inset 0 0 0 1px var(--tint);color:var(--tint-text,var(--tint));font:600 14px var(--font-content);cursor:pointer;flex:none;position:relative}
+.btn-mini{height:30px;padding:0 12px;border-radius:15px;border:0;background:none;box-shadow:inset 0 0 0 1px var(--tint);color:var(--tint);font:600 14px var(--font-content);cursor:pointer;flex:none;position:relative}
 .pos{color:var(--pos)}.neg{color:var(--neg)}.warn{color:var(--warn)}.tab{font-variant-numeric:tabular-nums}
 .gh{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 4px;font:400 13px var(--font-content);color:var(--label2)}
 .gh b{color:var(--label);font-weight:600;font-size:15px}
 .gh+.rows .row:first-child::before{display:none}
 .more{display:flex;justify-content:flex-start;padding:10px 0 2px}
-.link{color:var(--tint-text,var(--tint));font:400 15px var(--font-content);background:none;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:28px;position:relative}
+.link{color:var(--tint);font:400 15px var(--font-content);background:none;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:28px;position:relative;text-decoration:underline;text-underline-offset:2px}
 .link .sf{font-size:11px}
-.btnf{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34.33px;padding:0 14px;border-radius:17.17px;position:relative;background:var(--fill2);color:var(--tint-text,var(--tint));font:600 15px var(--font-content);border:0;cursor:pointer}
+.btnf{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34.33px;padding:0 14px;border-radius:17.17px;position:relative;background:var(--fill2);color:var(--tint);font:600 15px var(--font-content);border:0;cursor:pointer}
 .seg{display:inline-flex;background:var(--fill2);border-radius:16px;padding:2px;height:32px;box-sizing:border-box}
 .seg button{border:0;background:none;border-radius:14px;padding:0 12px;font:500 13px var(--font-content);color:var(--label);cursor:pointer;position:relative}
 /* 44 pt hit area: a transparent box centered on the small control; the visible track and button keep their native metrics */
@@ -322,15 +311,15 @@ svg.pace .lbl.delta{font-weight:600}
 .toolbar .tb.today{font-weight:600;font-size:15px}
 
 /* the grid: weekday header, then 7 square tiles with 16 pt corners; a tile takes a light tint of its item color and holds one round glass disc (the merchant logo or the category glyph) with the day number small in the bottom-right corner */
-.cal{margin-top:16px;--tile:#E4E4E9;--tile-ink:rgba(60,60,67,.55);--disc-rim:rgba(255,255,255,.45)}
-.dark .cal{--tile:#2A2A2D;--tile-ink:rgba(235,235,245,.5)}
+.cal{margin-top:16px;--tile:#E4E4E9;--disc-rim:rgba(255,255,255,.45)}
+.dark .cal{--tile:#2A2A2D}
 .cal .wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font:500 11px/1 var(--font-content);color:var(--label2);text-transform:uppercase;letter-spacing:.04em;padding:0 0 8px}
 .cal .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal .c{height:56px;border-radius:16px;background:var(--tile);border:0;margin:0;padding:0;position:relative;display:flex;align-items:flex-start;justify-content:center;color:var(--label);font-family:var(--font-content);cursor:pointer;box-sizing:border-box;-webkit-font-smoothing:antialiased;transition:transform var(--mo-dur-fast) var(--mo-ease)}
 .cal .c:active{transform:scale(.96)}
 .cal .c.tint{background:color-mix(in srgb,var(--bc) 26%,var(--tile))}
 .cal .c.out,.cal .c.past{background:transparent;cursor:default}
-.cal .c .n{position:absolute;right:7px;bottom:5px;font:500 12px/1 var(--font-content);color:var(--tile-ink);font-variant-numeric:tabular-nums}
+.cal .c .n{position:absolute;right:7px;bottom:5px;font:500 12px/1 var(--font-content);color:var(--label2);font-variant-numeric:tabular-nums}
 .cal .c.out .n,.cal .c.past .n{color:var(--label3)}
 .cal .c.past:disabled{color:var(--label3)}
 .cal .c.today .n{color:var(--on-tint);background:var(--tint);padding:3px 5px;right:4px;bottom:4px;border-radius:9px;font-weight:600}
@@ -338,8 +327,8 @@ svg.pace .lbl.delta{font-weight:600}
 /* the disc: a brand or category color with the white mark, a glass rim and a soft shadow */
 .cal .c .disc{width:30px;height:30px;border-radius:50%;margin-top:7px;background:var(--cc);color:#FFF;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 var(--disc-rim),inset 0 -1px 1px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.08),0 3px 8px rgba(0,0,0,.28)}
 .cal .c .disc .brand{width:16px;height:16px;display:block}
-.cal .c .disc .lc{width:16px;height:16px;stroke-width:2.2;color:#FFF}
-.cal .c .cnt{position:absolute;left:7px;bottom:5px;font:600 10px/1 var(--font-content);color:var(--tile-ink);font-variant-numeric:tabular-nums}
+.cal .c .disc .lc{width:16px;height:16px;stroke-width:2.2;color:var(--on-identity)}
+.cal .c .cnt{position:absolute;left:7px;bottom:5px;font:600 10px/1 var(--font-content);color:var(--label2);font-variant-numeric:tabular-nums}
 /* the bottom glass capsule: the sheet's one action */
 .addbar{position:absolute;left:0;right:0;bottom:36px;display:flex;justify-content:center;z-index:12;pointer-events:none}
 .addbar .tb{pointer-events:auto;font-weight:600;padding:0 20px 0 16px;height:50px;border-radius:25px;gap:8px}
@@ -399,6 +388,7 @@ svg.pace .lbl.delta{font-weight:600}
 .g2{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#FFF;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 1px 3px rgba(0,0,0,.2)}
 .g2 .brand{width:18px;height:18px;display:block}
 .g2 .lc{width:17px;height:17px}
+.g2:not(.plain) .lc{color:var(--on-identity)} /* a category glyph on its disc; a merchant logo keeps its white mark */
 .g2.plain{background:var(--fill2);color:var(--label);box-shadow:none}
 /* toggle: the tint marks the on state */
 .tog{width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;flex:none;border:0;padding:0;cursor:pointer}
@@ -450,7 +440,7 @@ svg.pace .lbl.delta{font-weight:600}
 .savebar{position:absolute;left:0;right:0;bottom:0;padding:10px 16px 30px;background:var(--lead);z-index:2;box-shadow:0 -.5px 0 var(--sep)}
 .savebar.kb-up{bottom:300px;padding-bottom:10px}
 .btn-primary{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border-radius:25px;border:0;background:var(--tint);color:var(--on-tint);font:600 17px var(--font-content);cursor:pointer;box-shadow:0 6px 18px var(--lift-shadow)}
-.btn-secondary{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border-radius:25px;border:0;background:var(--fill2);color:var(--tint-text,var(--tint));font:600 17px var(--font-content);cursor:pointer;margin-top:10px}
+.btn-secondary{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border-radius:25px;border:0;background:var(--fill2);color:var(--tint);font:600 17px var(--font-content);cursor:pointer;margin-top:10px}
 .btn-primary[disabled]{background:var(--fill);color:var(--label3);box-shadow:none;cursor:default}
 /* decimal pad, drawn for review: no Return key */
 .kb{position:absolute;left:0;right:0;bottom:0;height:300px;background:#D1D3D9;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 6px 46px;box-sizing:border-box;z-index:3}
@@ -478,7 +468,7 @@ svg.pace .lbl.delta{font-weight:600}
 .ask .box button{display:flex;align-items:center;gap:10px;width:100%;height:48px;border:0;background:none;font:400 17px var(--font-content);color:var(--label);box-shadow:0 -.5px 0 var(--sep);cursor:pointer;padding:0 16px;text-align:left}
 .ask .box button .sf{font-size:15px}
 .ask .box button.danger{color:var(--neg)}
-.ask.bottom .box button{justify-content:center;font-size:19px;height:54px;color:var(--tint-text,var(--tint))}
+.ask.bottom .box button{justify-content:center;font-size:19px;height:54px;color:var(--tint)}
 .app.xl .grp .cell{font-size:21px;min-height:54px}.app.xl .grp .cell .k small{font-size:16px}.app.xl .amt-entry .help{font-size:16px}.app.xl .amt-entry .payee{font-size:18px}.app.xl .svc button{font-size:14px}.app.xl .sheet .nav .ttl{font-size:20px}.app.xl .btn-primary,.app.xl .btn-secondary{font-size:20px}.app.xl .sheet .sh2,.app.xl .sheet .foot2,.app.xl .sheet .sub{font-size:16px}.app.xl .amt-entry .field{font-size:56px}
 
 /* ===== Subscriptions: detail sheet, found review, picker search, cost card ===== */
@@ -508,7 +498,7 @@ button.row{width:100%;border:0;background:none;margin:0;padding:11px 0;font:inhe
 .fnd .nsub .link,.sheet .sub .link{position:relative;font-size:15px}
 .sheet .sub .link{font-size:13px;min-height:0}
 .grp button.cell{width:100%;border:0;background:none;text-align:left;cursor:pointer}
-.grp .cell.act .k{color:var(--tint-text,var(--tint))}
+.grp .cell.act .k{color:var(--tint)}
 .nomatch{font:400 15px var(--font-content);color:var(--lead-ink2);text-align:center;margin:4px 0 10px}
 .saved .grp{width:100%;text-align:left;margin:18px 0 0}
 /* cost card: a share strip, ranked rows, and the radial 12-month plan with its readout */
@@ -605,10 +595,6 @@ html[data-glass=reduced] .app.dark{--glass-fill:#1C1C1E}
 html[data-glass=contrast] .app:not(.dark) .menu{--glass-edge:rgba(0,0,0,.26)} /* light: only the menu edge darkens; the tab bar does not change */
 html[data-glass=contrast] .app.dark{--glass-fill:rgba(255,255,255,.08);--glass-rim:rgba(255,255,255,.27)}
 html[data-glass=reduced] .dark .ask .box{background:#1C1C1E}
-html[data-glass=clear] .ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(255,255,255,.07);--glass-blur:6px;--glass-sat:160%}
-html[data-glass=tinted] .ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(58,58,60,.92);--glass-blur:20px}
-html[data-glass=reduced] .ink:not(.dark).in-lead .toolbar .glass{--glass-fill:#1C1C1E;--glass-blur:0px;--glass-sat:100%}
-html[data-glass=contrast] .ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(255,255,255,.08);--glass-rim:rgba(255,255,255,.27)}
 /* frame mode (address key frame=1): the boards alone, for the design hub screens wall */
 body.frame{display:block;min-height:0;background:transparent}
 html:has(body.frame){background:transparent}
@@ -674,7 +660,7 @@ function glyph(id, o = {}) {
 const logo = (b, size) => `<svg class="brand" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" focusable="false"><path fill="currentColor" d="${BRANDS[b][2]}"/></svg>`;
 /* Tile color: the brand color of a merchant, else the category color; a neutral item takes the label color. */
 const tileColor = (x) => (x.b ? BRANDS[x.b][1] : neutral(x.c) ? 'var(--lead-ink2)' : `var(--c-${x.c})`);
-/* Grid disc: the merchant logo or the category glyph in white on the item color. */
+/* Grid disc: the merchant logo in white or the category glyph in the on-identity ink (white in light, near black in dark) on the item color. */
 const disc = (x) => `<span class="disc" style="--cc:${tileColor(x)}">${x.b ? logo(x.b, 18) : lc((CAT[x.c] || CAT.uncat)[1], { size: 17 })}</span>`;
 /* A row with o.sub is a button that opens the subscription detail; other rows stay links. */
 function row(o) {
@@ -914,8 +900,13 @@ const cents = (v) => Math.round(v * 100);
 const fmtc = (c) => fmt(c / 100);
 const byDay = (items) => items.reduce((o, x) => ((o[x.d] = o[x.d] || []).push(x), o), {});
 
+/* ===== color tokens: generated from docs/design/color-tokens.json by tools/color_tokens.py --write; do not edit by hand ===== */
+/* color-tokens:begin js */
+const COLOR_TOKENS = {"modes":["light","dark","icl","icd"],"defaultPalette":"slate","palettes":{"slate":{"name":"Slate","tint":{"light":"#3D5E7A","dark":"#92B6D5","icl":"#254560","icd":"#C2E2FF"},"onTint":{"light":"#FFFFFF","dark":"#0A1723","icl":"#FFFFFF","icd":"#030E19"},"ink":{"light":"#1B2025","dark":"#E8F0F6","icl":"#0D1217","icd":"#F3F9FF"},"neutral":{"light":"#7A8187","dark":"#80878D","icl":"#636A70","icd":"#989FA6"},"cover":{"deep":"#173044","mid":"#537693","pale":"#C8DAEA"}},"sage":{"name":"Sage","tint":{"light":"#3C635E","dark":"#92BBB5","icl":"#244A45","icd":"#BEE8E2"},"onTint":{"light":"#FFFFFF","dark":"#041A18","icl":"#FFFFFF","icd":"#00110F"},"ink":{"light":"#192120","dark":"#E7F1EF","icl":"#0C1312","icd":"#F1FBF9"},"neutral":{"light":"#798281","dark":"#7F8887","icl":"#626B6A","icd":"#97A19F"},"cover":{"deep":"#163430","mid":"#537A75","pale":"#C8DDD9"}},"stone":{"name":"Stone","tint":{"light":"#675849","dark":"#BFAE9E","icl":"#4E3F32","icd":"#EDDACA"},"onTint":{"light":"#FFFFFF","dark":"#1F1307","icl":"#FFFFFF","icd":"#160A02"},"ink":{"light":"#221F1C","dark":"#F2EDE9","icl":"#14110E","icd":"#FCF7F3"},"neutral":{"light":"#837F7C","dark":"#898581","icl":"#6C6864","icd":"#A29D9A"},"cover":{"deep":"#362B21","mid":"#7E6E60","pale":"#DFD6CD"}},"graphite":{"name":"Graphite","tint":{"light":"#5B5B5B","dark":"#B1B1B1","icl":"#424242","icd":"#DEDEDE"},"onTint":{"light":"#FFFFFF","dark":"#161616","icl":"#FFFFFF","icd":"#0D0D0D"},"ink":{"light":"#1F1F1F","dark":"#EEEEEE","icl":"#121212","icd":"#F8F8F8"},"neutral":{"light":"#808080","dark":"#868686","icl":"#696969","icd":"#9E9E9E"},"cover":{"deep":"#2E2E2E","mid":"#717171","pale":"#D7D7D7"}}},"status":{"pos":{"light":"#057836","dark":"#64CF80","icl":"#035D28","icd":"#7CE695"},"warn":{"light":"#8E5300","dark":"#F59E3B","icl":"#6F4000","icd":"#FFBB77"},"neg":{"light":"#B71824","dark":"#FE9088","icl":"#940015","icd":"#FEB5AE"}},"categories":{"housing":{"light":"#86323E","dark":"#D57981","icl":"#73202E","icd":"#F19299"},"eating":{"light":"#8E7002","dark":"#F0C543","icl":"#735A00","icd":"#FED252"},"fees":{"light":"#5E7F57","dark":"#B3D6AB","icl":"#486741","icd":"#C0E3B8"},"groceries":{"light":"#07858A","dark":"#72DEE4","icl":"#076B6F","icd":"#80ECF1"},"transport":{"light":"#076E8B","dark":"#68BEDF","icl":"#015871","icd":"#7CD1F3"},"travel":{"light":"#0E519A","dark":"#5B9AEA","icl":"#004182","icd":"#7AB4FE"},"subs":{"light":"#60437E","dark":"#A788CA","icl":"#4F326C","icd":"#C0A1E4"},"health":{"light":"#733B68","dark":"#BF80B1","icl":"#612B57","icd":"#D999CA"},"uncat":{"light":"#6C6C70","dark":"#A1A1A6","icl":"#48484A","icd":"#BCBCC0"}},"onIdentity":{"light":"#FFFFFF","dark":"#1C1C1E","icl":"#FFFFFF","icd":"#000000"}};
+/* color-tokens:end js */
+
 /* ===== state ===== */
-const S = { view: 'planned', dark: false, size: 'L', pal: 'harbor', day: TODAY.d, weekStart: 'monday', lang: 'en', add: '', from: 'filled', glass: 'regular' };
+const S = { view: 'planned', dark: false, size: 'L', pal: COLOR_TOKENS.defaultPalette, day: TODAY.d, weekStart: 'monday', lang: 'en', add: '', from: 'filled', glass: 'regular' };
 const GLASS_STATES = ['regular', 'clear', 'tinted', 'reduced', 'contrast']; /* the shared review key glass: the iOS 27 glass setting or one accessibility setting; a missing or unknown value is regular */
 const GLASS_LABELS = { regular: 'Regular (default)', clear: 'Clear', tinted: 'Tinted', reduced: 'Reduce Transparency', contrast: 'Increase Contrast (glass only)' };
 function readHash(o = {}) {
@@ -924,7 +915,7 @@ function readHash(o = {}) {
   if (VIEWS[h.get('view')]) S.view = h.get('view');
   if (h.get('mode')) S.dark = h.get('mode') === 'dark';
   if (h.get('size')) S.size = h.get('size');
-  if (PALS.some((p) => p[0] === h.get('pal'))) S.pal = h.get('pal');
+  if (h.has('pal')) S.pal = COLOR_TOKENS.palettes[h.get('pal')] ? h.get('pal') : COLOR_TOKENS.defaultPalette; /* an unknown or removed id selects the default; render writes it back */
   if (!o.keepDraft && h.get('day')) S.day = +h.get('day');
   if (['monday', 'sunday'].includes(h.get('weekStart'))) S.weekStart = h.get('weekStart');
   if (['en', 'ru'].includes(h.get('lang'))) S.lang = h.get('lang');
@@ -1548,7 +1539,7 @@ function recordAction(action) {
 }
 
 /* ===== shell ===== */
-const PALS = [['harbor', 'Harbor', '#1F6F7F'], ['lagoon', 'Lagoon', '#4358D8'], ['verdant', 'Verdant', '#356B53'], ['twilight', 'Twilight', '#6554C0'], ['copper', 'Copper', '#A45C43']];
+const PALS = Object.entries(COLOR_TOKENS.palettes).map(([id, p]) => [id, p.name, p.tint.light]); /* id, name, light tint swatch, in the token source order */
 function render() {
   if (document.documentElement?.dataset) document.documentElement.dataset.glass = S.glass; /* the glass review state; the minimal test DOM has no root element */
   document.getElementById('stage').innerHTML = `
@@ -1704,7 +1695,7 @@ function renderPanel() {
     <div class="credits">Geist © Vercel, OFL 1.1. Lucide icons, ISC. SF Symbols are Apple artwork used for a mock-up of an app for Apple platforms; they are not covered by the repository license.</div>`;
   document.querySelectorAll('#panel [data-act]').forEach((el) => el.addEventListener('click', () => {
     const [k, v] = el.dataset.act.split(':');
-    if (k === 'view') S.view = v; if (k === 'mode') S.dark = v === 'dark'; if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'add') subscriptionPreset(v);
+    if (k === 'view') S.view = v; if (k === 'mode') S.dark = v === 'dark'; if (k === 'pal' && COLOR_TOKENS.palettes[v]) S.pal = v; if (k === 'size') S.size = v; if (k === 'add') subscriptionPreset(v);
     if (k === 'detail') { subscriptionPreset(''); RECORD = null; RV.open = ''; DETAIL = v || null; }
     if (k === 'rv') { subscriptionPreset(''); RECORD = null; DETAIL = null; S.view = 'planned'; RV.open = v || ''; }
     if (k === 'weekStart' && ['monday', 'sunday'].includes(v)) S.weekStart = v;
@@ -1717,7 +1708,7 @@ function renderNotes() {
   document.getElementById('notes').innerHTML = `
     <h2>The element</h2>
     <p><b>One sheet.</b> The lead sheet holds the title row with the period stepper, the Planned / Recorded control, the hero (the month total of the current view), one caption, two figures, and the grid; the page below is the day-grouped list. The block content rule holds: three figures, one chart, one list.</p>
-    <p><b>Grid.</b> The week-start preference controls weekday order and placement; Monday is the demo default and Sunday is an alternate review state. Financial dates and the selected day stay unchanged. The grid uses 7 square tiles with 16 pt corners. A tile with an item takes a light tint of the item color and holds one round glass disc: the merchant logo or the category glyph in white on the item color. The day number sits small in the bottom-right corner; a busy day adds a "+N" count at the bottom-left. Today shows the number in the tint pill. Days outside the month are muted and empty. A planned day before today with no item is a dimmed inactive tile. The selected day is a pressed toggle with a glass keyline and scrolls the list to its group. The glass capsule at the bottom is the sheet's one action.</p>
+    <p><b>Grid.</b> The week-start preference controls weekday order and placement; Monday is the demo default and Sunday is an alternate review state. Financial dates and the selected day stay unchanged. The grid uses 7 square tiles with 16 pt corners. A tile with an item takes a light tint of the item color and holds one round glass disc: the merchant logo in white or the category glyph in the on-identity ink (white in light, near black in dark) on the item color. The day number sits small in the bottom-right corner; a busy day adds a "+N" count at the bottom-left. Today shows the number in the tint pill. Days outside the month are muted and empty. A planned day before today with no item is a dimmed inactive tile. The selected day is a pressed toggle with a glass keyline and scrolls the list to its group. The glass capsule at the bottom is the sheet's one action.</p>
     <p><b>Marks.</b> A subscription with a known merchant shows the merchant logo on a disc in the brand color (owner decision 2026-10-07); every other item shows the category glyph on a disc in the category color, so cash, markets, and items without a merchant keep a mark. The ring of a planned occurrence (owner decision 2026-10-05) stays in the list rows, where planned and recorded items can meet.</p>
     <p><b>Totals.</b> The hero is the sum of the rows in the list; the group headers are the day sums. The initial Recorded total equals the Overview expense of September (€1,378.22); adding a demo record changes only this page. The repayment appears in Planned, not in Recorded expense.</p>
     <p><b>Accessibility.</b> Each tile is one button with one label ("Tuesday 1 September, 3 planned, €761.90"). The tiles are 56 pt with a 30 pt disc, as in root; at the larger text size they grow to 68 pt with a 34 pt disc and larger numbers.</p>

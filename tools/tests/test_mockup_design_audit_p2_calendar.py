@@ -12,11 +12,23 @@ from test_mockup_design_audit_p2 import token_block
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MOCKUPS = ROOT / 'docs/design/mockups'
 NAME = 'upcoming-calendar.html'
-TINT_TEXT = {'harbor': '#5FBFCD', 'lagoon': '#8FA3FF', 'verdant': '#8CC7A8', 'twilight': '#B3A6FF', 'copper': '#E09A7E'}
+TOKENS = json.loads((ROOT / 'docs/design/color-tokens.json').read_text())
+SLATE = TOKENS['palettes']['slate']
 
 
-class TintTextTests(unittest.TestCase):
-    """C1. Root: dark palettes define --tint-text, and tint-colored text reads it; the dark tints are 3.1-3.9:1 as text."""
+def rgb(hex_value):
+    """A token hex value as the computed color that Chrome reports."""
+    return 'rgb(%d, %d, %d)' % tuple(int(hex_value[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def label2(mode):
+    """The computed --label2 color of one appearance, from the token source."""
+    base = TOKENS['system']['labelBase'][mode]
+    return 'rgba(%d, %d, %d, %g)' % (*(int(base[i:i + 2], 16) for i in (1, 3, 5)), TOKENS['system']['label2Alpha'][mode])
+
+
+class TintTests(unittest.TestCase):
+    """rebuild-color-system D3: one tint per mode; tint-colored text reads --tint, which passes 4.5:1 as text (no --tint-text)."""
 
     MEASURE = """const color = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).color : null; };
 const out = {};
@@ -26,16 +38,75 @@ subscriptionPreset('saved'); render(); out.another = color('.saved .btn-secondar
 subscriptionPreset(''); RV.open = 'review'; render(); out.use = color('[data-rv-use$=":yes"]'); out.no = color('[data-rv-use$=":no"]');
 return out;"""
 
-    def test_every_dark_palette_declares_the_root_tint_text(self):
-        for pal, value in TINT_TEXT.items():
-            with self.subTest(pal=pal):
-                self.assertEqual(token_block(NAME[:-5], f'.app.dark[data-pal={pal}]').get('--tint-text'), value)
+    def test_tint_text_uses_the_palette_tint_of_the_mode(self):
+        for pal in ('slate', 'graphite'):
+            for mode in ('light', 'dark'):
+                with self.subTest(pal=pal, mode=mode):
+                    data = chrome_page(NAME, f'mode={mode}&pal={pal}', self.MEASURE)
+                    self.assertEqual(set(data.values()), {rgb(TOKENS['palettes'][pal]['tint'][mode])}, data)
 
-    def test_tint_text_uses_the_text_token_in_dark_and_the_tint_in_light(self):
-        dark = chrome_page(NAME, 'mode=dark&pal=twilight', self.MEASURE)
-        self.assertEqual(set(dark.values()), {'rgb(179, 166, 255)'}, dark)
-        light = chrome_page(NAME, 'mode=light&pal=twilight', self.MEASURE)
-        self.assertEqual(set(light.values()), {'rgb(101, 84, 192)'}, light)
+
+def run_check(*args):
+    return subprocess.run(['python3', str(ROOT / 'tools/color_tokens.py'), *args], capture_output=True, text=True, check=False, timeout=60)
+
+
+class ColorTokenSourceTests(unittest.TestCase):
+    """rebuild-color-system 8.1-8.2: the calendar takes its palettes and tokens from docs/design/color-tokens.json."""
+
+    def test_removed_palette_selects_the_default_and_rewrites_the_address(self):
+        data = calendar("""
+const out = { initial: app.run('S.pal') };
+app.location.hash = '#view=planned&pal=harbor'; app.run('readHash(); render();');
+Object.assign(out, { pal: app.run('S.pal'), hash: app.location.hash, attr: app.document.querySelector('.app').getAttribute('data-pal') });
+app.location.hash = '#view=planned&pal=graphite'; app.run('readHash(); render();'); out.graphite = app.run('S.pal');
+console.log(JSON.stringify(out));""")
+        self.assertEqual(TOKENS['defaultPalette'], 'slate')
+        self.assertEqual(data['initial'], 'slate')
+        self.assertEqual(data['pal'], 'slate')
+        self.assertIn('pal=slate', data['hash'])
+        self.assertNotIn('harbor', data['hash'])
+        self.assertEqual(data['attr'], 'slate')
+        self.assertEqual(data['graphite'], 'graphite')
+
+    def test_palette_list_follows_the_token_source(self):
+        data = calendar("""
+app.run('renderPanel();');
+console.log(JSON.stringify({ pals: app.run('PALS'), acts: app.document.querySelectorAll('[data-act^="pal:"]').map((b) => b.getAttribute('data-act')) }));""")
+        expected = [[pid, p['name'], p['tint']['light']] for pid, p in TOKENS['palettes'].items()]
+        self.assertEqual(data['pals'], expected)
+        self.assertEqual(data['acts'], ['pal:' + pid for pid in TOKENS['palettes']])
+
+    def test_generated_region_matches_the_token_source(self):
+        result = run_check('--check', '--target', str(MOCKUPS / NAME))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_removed_tokens_and_palettes_are_gone(self):
+        text = (MOCKUPS / NAME).read_text()
+        for pattern in (r'--tint-text', r'--tint-lead', r'(?<![\w-])--deep\b', r'--cv-ink', r'86%,\s*#000', r'\b(?:harbor|lagoon|verdant|twilight|copper)\b', r'\.ink\b'):
+            with self.subTest(pattern=pattern):
+                self.assertIsNone(re.search(pattern, text, re.I), pattern)
+
+
+class NonColorCueTests(unittest.TestCase):
+    """rebuild-color-system D9: a muted tint is a weak cue, so tint-only interactive text keeps an underline; identity glyphs use --on-identity."""
+
+    MEASURE = """const deco = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).textDecorationLine : null; };
+const color = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).color : null; };
+const out = { disc: color('.cal .c .disc .lc'), brand: color('.cal .c .disc .brand') };
+subscriptionPreset('pick'); render(); out.cand = color('.g2:not(.plain) .lc');
+subscriptionPreset('found'); render(); out.link = deco('.fnd .nsub .link');
+document.querySelector('[data-found-dismiss]').click(); out.inline = deco('.sheet .sub .link');
+return out;"""
+
+    def test_links_keep_an_underline_and_identity_glyphs_use_the_on_identity_ink(self):
+        for mode in ('light', 'dark'):
+            with self.subTest(mode=mode):
+                data = chrome_page(NAME, f'mode={mode}&pal=slate&view=planned', self.MEASURE)
+                self.assertEqual(data['link'], 'underline', data)
+                self.assertEqual(data['inline'], 'underline', data)
+                self.assertEqual(data['disc'], rgb(TOKENS['onIdentity'][mode]), data)
+                self.assertEqual(data['cand'], rgb(TOKENS['onIdentity'][mode]), data)
+                self.assertEqual(data['brand'], 'rgb(255, 255, 255)', 'a merchant logo keeps its white mark')
 
 
 class PlannedRingTests(unittest.TestCase):
@@ -54,9 +125,10 @@ return {
 };"""
 
     def test_planned_rows_draw_the_root_ring_and_align(self):
-        for mode, neutral in (('light', 'rgb(108, 108, 112)'), ('dark', 'rgb(152, 152, 157)')):
+        for mode in ('light', 'dark'):
+            neutral = rgb(SLATE['neutral'][mode])
             with self.subTest(mode=mode):
-                data = chrome_page(NAME, f'mode={mode}&pal=harbor&view=planned', self.MEASURE)
+                data = chrome_page(NAME, f'mode={mode}&pal=slate&view=planned', self.MEASURE)
                 self.assertEqual(data['rings'], ['40x40'], data)
                 self.assertEqual(data['glyphs'], ['22x22'], data)
                 self.assertEqual(data['textLeft'], [54], data)
@@ -80,9 +152,11 @@ return { tiles: [...new Set(rows.map((r) => r.querySelector('.g').className))], 
         return [round(float(x) * (255 if 'srgb' in text else 1)) for x in re.findall(r'[\d.]+', text.split('(', 1)[1])[:3]]
 
     def test_recorded_rows_draw_the_root_identity_tile(self):
-        for mode, surface, mix, groceries, label in (('light', 255, .14, (0, 133, 117), 'rgb(0, 0, 0)'), ('dark', 0, .22, (0, 218, 195), 'rgb(255, 255, 255)')):
+        for mode, surface, label in (('light', 255, 'rgb(0, 0, 0)'), ('dark', 0, 'rgb(255, 255, 255)')):
+            mix, hex_value = TOKENS['tileMix'][mode], TOKENS['categories']['groceries'][mode]
+            groceries = [int(hex_value[i:i + 2], 16) for i in (1, 3, 5)]
             with self.subTest(mode=mode):
-                data = chrome_page(NAME, f'mode={mode}&pal=harbor&view=recorded', self.MEASURE)
+                data = chrome_page(NAME, f'mode={mode}&pal=slate&view=recorded', self.MEASURE)
                 self.assertEqual(sorted(data['tiles']), ['g tile', 'g tile logo', 'g tile neutral'])
                 for key in ('grocery', 'netflix', 'uncat'):
                     self.assertEqual((data[key]['box'], data[key]['radius'], data[key]['glyph']), ('40x40', '13px', '22x22'), data[key])
@@ -112,10 +186,10 @@ S.size = 'xxL'; render(); out.xxL = geo();
 return out;"""
 
     def test_month_grid_follows_the_root_tile_rule(self):
-        data = chrome_page(NAME, 'mode=light&pal=harbor&view=planned&day=24', self.MEASURE)
+        data = chrome_page(NAME, 'mode=light&pal=slate&view=planned&day=24', self.MEASURE)
         self.assertEqual(data['L'], {'tile': 56, 'disc': 30}, data)
         self.assertEqual(data['xxL'], {'tile': 68, 'disc': 34}, data)
-        self.assertEqual(data['wd'], 'rgba(60, 60, 67, 0.6)')
+        self.assertEqual(data['wd'], label2('light'))
         self.assertIn('color:var(--label2)', re.search(r'\n\.cal \.wd\{([^}]*)\}', (MOCKUPS / NAME).read_text()).group(1), 'the root header token')
         self.assertEqual(data['discBg'], 'rgb(229, 9, 20)', 'the Netflix disc keeps the brand color through --cc')
         self.assertEqual(data['past']['cls'], 'c past')
@@ -157,7 +231,7 @@ return out;"""
     def test_small_controls_have_a_44_pt_hit_area_and_native_visible_metrics(self):
         for size in ('L', 'xxL'):
             with self.subTest(size=size):
-                data = chrome_page(NAME, f'mode=light&pal=harbor&view=planned&size={size}', self.PROBE)
+                data = chrome_page(NAME, f'mode=light&pal=slate&view=planned&size={size}', self.PROBE)
                 self.assertEqual(data['fails'], [], data)
                 self.assertEqual(set(data['seen']), {'.btn-mini', '.btnf', '.viewseg .seg button', '.rd-seg button', '.fnd .nsub .link', '.sheet .sub .link', '.seg.unit button', '.sv-per button'})
                 self.assertEqual(set(data['main'] + data['repeat'] + data['costs']), {'32/16px'}, data)

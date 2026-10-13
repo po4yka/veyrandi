@@ -163,7 +163,8 @@ readable; each control needs a readable symbol) and the system Control Center,
 whose platter stays dark in both appearances.
 
 - `.ctl .sym` drew the Add glyph in `--tint`. On the light-appearance platter
-  (about `rgb(99, 110, 132)`), Harbor `#1F6F7F` measured 1.13:1, so the glyph was
+  (about `rgb(99, 110, 132)`), the light tint of that time measured 1.13:1 (each
+  2026-10-13 light tint measures about 1.1:1), so the glyph was
   not visible. Inactive control glyphs now use white in both appearances, as the
   system draws them (5.13:1 on that platter).
 - Native: a `ControlWidgetButton` with an SF Symbol; the system owns the platter
@@ -183,16 +184,18 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   `--lead-cap`: `rgba(60,60,67,.80)` light, `rgba(235,235,245,.60)` dark).
   Connective words in a summary sentence stay in the secondary label.
   Widgets: adds `--lead-cap` for parity; widget captions already used `--cap`.
+  Superseded on 2026-10-13: the alphas are the D2 values of the color system
+  rebuild, and the unused lead tokens are removed (see the section of that date).
 - T2 Fees color: olive, light `#6A7B27` and dark `#BCD155` (owner decision
   2026-10-12, DESIGN.md §9). The earlier teal was 5 to 7 degrees of hue from the
-  Harbor tint. Increase Contrast values in visual-system.md: `#57651A` / `#CFE56A`.
-- W1 Tint text: the dark palettes now declare the root `--tint-text` step
-  (Harbor `#5FBFCD`, Lagoon `#8FA3FF`, Verdant `#8CC7A8`, Twilight `#B3A6FF`,
-  Copper `#E09A7E`). No widget text uses the tint now: the tint marks only the
-  trend line, the trip cover, and the Add control (DESIGN.md §16), and the
-  Control Center glyph is white. The tokens are for parity. Text in the tint must
-  use `var(--tint-text, var(--tint))`. Native: the dark variant of the tint color
-  asset is used for tint text.
+  default tint of that time. Superseded on 2026-10-13: the category values come
+  from `docs/design/color-tokens.json`.
+- W1 Tint text (removed on 2026-10-13): the dark palettes had a separate text
+  step. The color system rebuild gives each palette one tint per mode that
+  passes 4.5:1 as text, so the step is removed. No widget text uses the tint: the
+  tint marks only the current period of the trend line and the Add control
+  (DESIGN.md §16), and the Control Center glyph is white. Native: one tint color
+  asset serves text and fills.
 - W2 Row counts at size L: the "N of M" count was a second caption line and took
   the space of one 34 pt row. Upcoming medium showed 2 of 6 items, Accounts medium
   2 of 4 accounts, and Cash flow large dropped Other. The count now closes the
@@ -325,3 +328,17 @@ the native Live Activity regions.
   to 394. Checked: `StatusBarTests`.
 - Glass tokens: the light rim is 20 % black and the light shadow 5 %, as in the
   app mockups. Checked: `GlassTests`.
+
+## Color system rebuild (2026-10-13)
+
+Sources: `openspec/changes/rebuild-color-system/` (design D1 to D10, task 8) and `docs/design/color-tokens.json`, the single token source.
+
+- Token source: the hand token block and the five old palettes are removed. `tools/color_tokens.py --write --target docs/design/mockups/widgets.html` writes the color tokens between the `color-tokens:begin css` markers (light, dark, and the Increase Contrast values in `@media (prefers-contrast: more)`) and the `COLOR_TOKENS` object between the `color-tokens:begin js` markers. Do not edit those regions by hand; `--check` reports drift.
+- Palettes: Slate (default), Sage, Stone, and Graphite. `PALS` and the review panel come from `COLOR_TOKENS` in the token source order. An unknown or removed `pal` (for example `pal=harbor`) selects Slate and the address is written back as `pal=slate`.
+- Removed tokens: `--tint-text`, `--tint-lead`, `--deep` (the trip cover and the Live Activity cover use `--cv-deep` with white text), the unused lead-sheet tokens, and the unreachable `.app.ink` rules (the widgets have no `lead` key). The glass tokens stay in the first `.app` rule for parity with the app mockups.
+- Widget surface: `--wbg` stays the system widget background (`#FFFFFF` light, `#1C1C1E` dark). `--wfill` is `--fill2` and `--wtrack` is `--track` (the palette ink at 8 % light and 14 % dark).
+- StandBy: the inner layer is a dark app layer (`app dark` with the palette), so StandBy reads the generated dark tokens in both appearances. Night mode keeps its red literals and adds a red `--neutral` and `--tint`.
+- Non-color cues (D9, DESIGN.md section 5): the net worth trend draws the earlier periods in `--neutral` at 1.5 pt and the current period in `--tint` at 2.5 pt with the end dot. Before, both were 2.25 pt and the earlier periods used `--label3`. The tinted and clear looks set `--neutral` to their white level.
+- Kept literal colors: the tinted Home Screen look (including `--htint:#8FA3FF`, set inline on the app layer; it emulates the person's Home Screen tint, not an app color), the clear look, StandBy night red, the wallpapers and boards, the Lock Screen and Control Center platters and their white content, the Live Activity system materials (`--sy-*`), shadows, the glass tokens, sticker rims, and the review chrome outside the app layer.
+- Checked: `test_mockup_design_audit_p2_widgets.py` (14 tests, with the new `ColorTokenSourceTests` and `TrendCueTests`), the `test_widget_mockup_*.py` modules (9 tests), `token-matrix.py --gate` (0 failures), and `color_tokens.py --check` (exit 0). Headless Chrome render: Slate and Graphite, light and dark; Increase Contrast light and dark (the IC media block forced on in a copy); the tinted look; xxL; and the StandBy board in light. Observed: the trend keeps a thin neutral line and a heavier tinted current period with its dot, and StandBy shows the dark values on black in the light appearance.
+- Unrun: real `prefers-contrast` emulation in DevTools, Reduce Transparency (no widget glass changed), Safari, and native WidgetKit rendering.

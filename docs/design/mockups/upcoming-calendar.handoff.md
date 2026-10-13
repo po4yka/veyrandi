@@ -228,16 +228,17 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   `--lead-cap`: `rgba(60,60,67,.80)` light, `rgba(235,235,245,.60)` dark).
   Connective words in a summary sentence stay in the secondary label.
   Calendar: the lead caption and hero currency used the secondary label (3.30:1).
+  Superseded on 2026-10-13: the alphas are now the D2 values of the color system
+  rebuild (see the section of that date).
 - T2 Fees color: olive, light `#6A7B27` and dark `#BCD155` (owner decision
   2026-10-12, DESIGN.md §9). The earlier teal was 5 to 7 degrees of hue from the
-  Harbor tint. Increase Contrast values in visual-system.md: `#57651A` / `#CFE56A`.
-- C1 Tint text (2026-10-12): the dark palettes declare the root `--tint-text`
-  values (Harbor `#5FBFCD`, Lagoon `#8FA3FF`, Verdant `#8CC7A8`, Twilight
-  `#B3A6FF`, Copper `#E09A7E`). Tint-colored text reads
-  `var(--tint-text, var(--tint))`: links, content and secondary buttons, the
-  Review all row, and the alert actions. Light keeps `--tint`. Glyphs, rings,
-  and tint fills keep `--tint`. Dark Twilight text was 3.11 to 3.94:1; now 5.13
-  to 7.95:1. Native: use a separate text color for tint text in dark appearance.
+  default tint of that time. Superseded on 2026-10-13: the category values come
+  from `docs/design/color-tokens.json`.
+- C1 Tint text (2026-10-12, removed on 2026-10-13): the dark palettes had a
+  separate lighter text step for tint-colored text. The color system rebuild
+  removes it: each palette has one tint per mode that passes 4.5:1 as text, and
+  tint-colored text reads `var(--tint)`. Native: one tint color asset serves text
+  and fills.
 - C2 Planned ring (2026-10-12): a planned row draws the root `.g.ring`: a 40 pt
   circle with a solid 1.5 pt ring of the category color and a 22 pt glyph in the
   40 pt mark column. A merchant logo (22 pt, label color) sits in the same ring,
@@ -348,3 +349,17 @@ probe (`tools/native-chrome-probe.sh`, iOS 27.0 Simulator, iPhone 18 Pro Max), a
   it only brightens. Native: the system button styles give this.
 - Checked: `test_mockup_glass_review.py` and the press rules. Unrun: Safari and Firefox
   rendering and real device glass.
+
+## Color system rebuild (2026-10-13)
+
+Sources: `openspec/changes/rebuild-color-system/` (design D1 to D10, task 8) and `docs/design/color-tokens.json`, the single token source.
+
+- Token source: the hand token block and the five old palettes (Harbor, Lagoon, Verdant, Twilight, Copper) are removed. `tools/color_tokens.py --write --target docs/design/mockups/upcoming-calendar.html` writes the color tokens between the `color-tokens:begin css` markers (light, dark, and the Increase Contrast values in `@media (prefers-contrast: more)`) and the `COLOR_TOKENS` object between the `color-tokens:begin js` markers. Do not edit those regions by hand; `--check` reports drift.
+- Palettes: Slate (default), Sage, Stone, and Graphite. `PALS` and the review panel come from `COLOR_TOKENS` in the token source order. An unknown or removed `pal` (for example `pal=harbor`) selects Slate and the address is written back as `pal=slate`.
+- Removed tokens: `--tint-text`, `--tint-lead` (use `--tint`), `--deep` (the subscription cover uses `--cv-deep` with white text), the hand `--lead-pos`, `--lead-warn`, `--lead-neg`, and `--lead-mix` (use `--pos`, `--warn`, and `--tile-mix`), and `--tile-ink` (the day number uses `--label2`: 4.71:1 on the light tile and 5.99:1 on the dark tile; it was 2.78:1 in light).
+- Ink lead: the calendar has no `lead` key, so the `.app.ink` rules were not reachable. They are removed, and the generated block has no Ink-lead rules. The lead sheet keeps `--lead` (`#F2F2F7` light, `#1C1C1E` dark); `--lead-ink`, `--lead-ink2`, `--lead-ink3`, `--lead-cap`, `--lead-fill`, and `--lead-track` are aliases of `--label`, `--label2`, `--label3`, `--cap`, `--fill`, and `--track`.
+- Identity glyphs: a category glyph on its disc (month tiles, candidate marks, sticker chips) uses `--on-identity`: white in light, `#1C1C1E` in dark, black in Increase Contrast dark. A merchant logo keeps its white mark on the brand color.
+- Non-color cues (D9): a text-only link (Not a subscription, Show) has an underline. Review all keeps its chevron; the other tint-colored text sits in a button shape. The forecast line already keeps the heavier dashed stroke and the end dot.
+- Kept literal colors: merchant brand colors (`BRANDS`), shadows, the glass emulation tokens and their glass states, the edge line, `--lead` surfaces, the grouped cell surfaces (`#FFF` and `#2C2C2E`), the month tile (`#E4E4E9` and `#2A2A2D`) and the disc rim, the system keyboard, the toggle knob and the selected segment, the sticker rims, the Dynamic Island, and the review chrome outside the app layer.
+- Checked: `test_mockup_design_audit_p2_calendar.py` (15 tests, with the new `ColorTokenSourceTests`, `TintTests`, and `NonColorCueTests`), the `test_upcoming_*.py` modules (27 tests), `token-matrix.py --gate` (0 failures), and `color_tokens.py --check` (exit 0). Headless Chrome render: the Planned view in Slate and Graphite, light and dark; Increase Contrast light and dark (the IC media block forced on in a copy); Add subscription found (underlined links) and pick in dark Graphite; Recorded at xxL. Observed: category glyphs are dark on the dark-appearance discs, logos stay white, and the Today pill uses the tint with its on-tint ink.
+- Unrun: real `prefers-contrast` emulation in DevTools, Reduce Transparency with the new tokens (the glass tokens did not change), the tinted month tiles (26 % of the item color) against `--label2`, Safari, and native rendering.
