@@ -278,3 +278,8 @@ the iOS 27.0 Simulator draws this device with the iPhone 17 Pro Max profile. The
 size stays an estimate (visual system reference, Devices). Checked:
 `test_mockup_device_chrome.IslandTests`. Unrun: the real island on a device and
 the native Live Activity regions.
+
+## Device chrome audit: frame and status bar (2026-10-13)
+
+- Camera Control: the Lock Screen frame now draws the flush strip on the right
+  side at 623.4 pt from the body top, 103.2 pt high. Checked: `HardwareControlTests`.

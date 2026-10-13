@@ -7,7 +7,7 @@
 
 ## 2. Camera Control
 
-- [ ] 2.1 Add a failing test for the Camera Control on each iPhone frame, then draw it and observe green.
+- [x] 2.1 Add a failing test for the Camera Control on each iPhone frame, then draw it and observe green.
 
 ## 3. Status bar
 

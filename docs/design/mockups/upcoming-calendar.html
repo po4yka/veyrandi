@@ -105,6 +105,7 @@ aside h2:first-child{margin-top:0}
 .device::before{content:"";position:absolute;inset:7.24px;border-radius:70px;border:1px solid rgba(255,255,255,.08);pointer-events:none}
 .device .btn{position:absolute;background:#1a1a1c;border-radius:3px}
 .device .btn.l{left:-2px;width:3px}.device .btn.r{right:-2px;width:3px}
+.device .btn.cc{right:-1px;width:2px;background:#2C2C30} /* Camera Control: a flush sapphire strip, so it does not stand out from the frame */
 .screen{position:absolute;left:15.5px;top:15.5px;width:440px;height:956px;border-radius:62px;overflow:hidden;background:var(--bg)}
 .island{position:absolute;left:172.67px;top:14px;width:94.67px;height:36.67px;border-radius:18.33px;background:#000;z-index:30}
 .status{position:absolute;left:0;right:0;top:0;height:62px;z-index:20;pointer-events:none;color:var(--status-ink);transition:color var(--mo-dur-short)}
@@ -1522,7 +1523,7 @@ const PALS = [['harbor', 'Harbor', '#1F6F7F'], ['lagoon', 'Lagoon', '#4358D8'], 
 function render() {
   document.getElementById('stage').innerHTML = `
     <div class="meta">Upcoming · month grid · iPhone 18 Pro Max · 440 × 956 pt · ${PALS.find((p) => p[0] === S.pal)[1]}, ${S.dark ? 'dark' : 'light'}, ${S.size}, ${S.lang === 'ru' ? 'RU' : 'EN'}, ${S.view} view, day ${S.day}${S.add ? ', Add subscription · ' + S.add : ''}${DETAIL ? ', Subscription detail · ' + SUBS[DETAIL].n : ''}</div>
-    <div class="device"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span>
+    <div class="device"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span><span class="btn r cc" style="top:623.4px;height:103.2px"></span>
       <div class="screen"><div class="island"></div>
         <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}" data-pal="${S.pal}" lang="${S.lang}">
           ${statusBar()}<div class="edge"></div>${toolbar()}

@@ -22,3 +22,10 @@ Chrome. They do not prove native Liquid Glass, refraction, or VoiceOver.
 - Regression: `test_mockup_design_audit_p2_widgets.py` (10), `..._p2_catalogs.py` (12),
   and `test_*widget*.py` (19) passed. `python3 tools/verify-skills.py` passed after
   the lock refresh.
+
+## 2. Camera Control
+
+- Red: `HardwareControlTests` failed for all three frames; each drew four buttons
+  and no Camera Control.
+- Green: 3 tests passed. A headless Chrome screenshot of `root-screens.html#frame=1`
+  shows the flush strip under the side button.

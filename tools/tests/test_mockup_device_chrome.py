@@ -48,5 +48,18 @@ class IslandTests(unittest.TestCase):
         self.assertRegex(reference, r'\| Dynamic Island \| 94\.67 x 36\.67 at \(172\.67, 14\), radius 18\.33 \(estimate\)')
 
 
+class HardwareControlTests(unittest.TestCase):
+    BUTTONS = (('l', 186, 41.7), ('l', 258.6, 67.6), ('l', 344.3, 67.6), ('r', 281.8, 106.9), ('r cc', 623.4, 103.2))
+
+    def test_every_iphone_frame_draws_the_five_hardware_controls(self):
+        for name in FRAMES:
+            with self.subTest(name=name):
+                text = source(name)
+                drawn = re.findall(r'<span class="btn (l|r|r cc)" style="top:([\d.]+)px;height:([\d.]+)px"', text)
+                self.assertEqual(sorted((s, float(t), float(h)) for s, t, h in drawn), sorted(self.BUTTONS))
+                self.assertIn('right:', rule(text, '.device .btn.cc'))
+        self.assertIn('Camera Control', (ROOT / '.agents/skills/ios-html-mockup/references/visual-system.md').read_text())
+
+
 if __name__ == '__main__':
     unittest.main()

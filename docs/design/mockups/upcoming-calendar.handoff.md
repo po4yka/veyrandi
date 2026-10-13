@@ -303,3 +303,14 @@ background: `--lead` here and `--sheet` in the root mockup have the same Paper
 values; they differ only under the Ink lead proposal, which the owner did not
 accept. The root mockup opens its month grid with the same shell. Unrun:
 a browser render of the calendar sheets after the move from 54 to 62.
+
+## Device chrome audit (2026-10-13)
+
+Sources: Apple iPhone 18 Pro Max technical specifications, the iOS 27.0 Simulator,
+a native SwiftUI probe in the ignored `.local-output/ios27-chrome-probe/`, and
+`openspec/changes/fix-mockup-device-chrome-ios27/`. The body (471 x 987 pt), the
+screen (440 x 956 pt), and the 62 pt screen corners were correct and did not change.
+
+- Camera Control: the frame now draws the flush strip on the right side at
+  623.4 pt from the body top, 103.2 pt high, as the visual system lists it.
+  Checked: `HardwareControlTests`. Unrun: a comparison with a device photo.
