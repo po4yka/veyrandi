@@ -157,11 +157,10 @@ it does not prove UI behavior, device signing, or store readiness.
 ## Git and authority
 
 Commit only when the user requests it. Stage intended paths, inspect the staged
-diff, and use Conventional Commits: `type(scope): short summary`. During the
-initial project setup, the user authorizes one commit on `main` for each atomic
-stage. That authorization does not apply to later tasks and does not authorize
-a push. Use purpose-based Git metadata and omit agent attribution. Exclude
-`codex` (case-insensitive) from branch names, commits, tags, and PR/MR text.
+diff, and use Conventional Commits: `type(scope): short summary`. A commit
+request does not authorize a push. Use purpose-based Git metadata and omit
+agent attribution. Exclude `codex` (case-insensitive) from branch names,
+commits, tags, and PR/MR text.
 
 Preserve unrelated staged, unstaged, untracked, and committed work. A destructive
 operation, history rewrite, push, PR, external write, purchase, account change,
