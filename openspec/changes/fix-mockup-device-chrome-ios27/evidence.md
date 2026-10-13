@@ -39,3 +39,13 @@ Chrome. They do not prove native Liquid Glass, refraction, or VoiceOver.
   (no glyph boxes at the measured positions).
 - Green: 5 tests passed. A 3x screenshot of the root frame next to the iOS 27
   screenshot shows the same time and glyph positions.
+
+## 4. Scroll edge
+
+- Measured in the native probe (iOS 27.0, scrolled list): the band is nearly
+  opaque to y = 115.67, a hairline at y = 115.67 (226 on 251 in light, 35 on 10
+  in dark), and the content starts at y = 116. There is no fade.
+- Red: `ScrollEdgeTests` failed: both edges were 150 pt with alpha masks, and the
+  iPad had no edge height.
+- Green: 7 tests passed. A headless Chrome screenshot of the scrolled root shows
+  the hard band and the hairline.

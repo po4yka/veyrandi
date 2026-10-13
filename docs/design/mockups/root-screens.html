@@ -24,7 +24,7 @@
 /* --- page tokens, light --- */
 .app{
   --bg:#FFFFFF; --label:#000; --label2:rgba(60,60,67,.60); --label3:rgba(60,60,67,.30); --cap:rgba(60,60,67,.80);
-  --sep:rgba(60,60,67,.29); --fill:rgba(120,120,128,.16); --fill2:rgba(118,118,128,.12);
+  --sep:rgba(60,60,67,.29); --edge-line:rgba(0,0,0,.10); --fill:rgba(120,120,128,.16); --fill2:rgba(118,118,128,.12);
   --ink:#1D1D1F; --track:rgba(118,118,128,.16);
   --pos:#00812F; --warn:#B94E00; --neg:#D41329; --neutral:#6C6C70;
   --c-housing:#7D5B43; --c-groceries:#008575; --c-eating:#A16A00; --c-transport:#007EAE; --c-travel:#743DD4;
@@ -40,7 +40,7 @@
 }
 .app.dark{
   --bg:#000; --label:#FFF; --label2:rgba(235,235,245,.60); --label3:rgba(235,235,245,.30); --cap:rgba(235,235,245,.60);
-  --sep:rgba(84,84,88,.65); --fill:rgba(120,120,128,.32); --fill2:rgba(118,118,128,.22);
+  --sep:rgba(84,84,88,.65); --edge-line:rgba(255,255,255,.10); --fill:rgba(120,120,128,.32); --fill2:rgba(118,118,128,.22);
   --ink:#F2F2F7; --track:rgba(118,118,128,.28);
   --pos:#30D158; --warn:#FF9230; --neg:#FF5B5D; --neutral:#98989D;
   --c-housing:#B78A66; --c-groceries:#00DAC3; --c-eating:#FFD600; --c-transport:#53D1FF; --c-travel:#B082F7;
@@ -128,9 +128,10 @@ aside h2:first-child{margin-top:0}
 .app.in-lead{--status-ink:var(--lead-ink)}
 .scroll{--pad-b:120px;position:absolute;inset:0;overflow:auto;padding:0 0 var(--pad-b);scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
-.edge{position:absolute;left:0;right:0;top:0;height:150px;z-index:10;pointer-events:none;opacity:0;transition:opacity var(--mo-dur-short)}
-.edge::before{content:"";position:absolute;inset:0;background:var(--edge,var(--bg));opacity:.96;-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
-.edge::after{content:"";position:absolute;inset:0;backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);-webkit-mask:linear-gradient(#000 76%,transparent);mask:linear-gradient(#000 76%,transparent)}
+/* iOS 27 scroll edge: a hard band to the toolbar bottom with a hairline, no fade (iOS 27.0 native probe) */
+.edge{position:absolute;left:0;right:0;top:0;height:116px;z-index:10;pointer-events:none;opacity:0;transition:opacity var(--mo-dur-short);box-shadow:0 .33px 0 var(--edge-line)}
+.edge::before{content:"";position:absolute;inset:0;background:var(--edge,var(--bg));opacity:.96}
+.edge::after{content:"";position:absolute;inset:0;backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%)}
 .scrolled .edge{opacity:1}
 .in-lead .edge{--edge:var(--lead)}
 /* toolbar: leading space capsule, centered inline title after the large title scrolls away, trailing group and Add */
@@ -1928,6 +1929,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 /* detail pane */
 .ipd-detail{position:absolute;top:0;right:0;bottom:0;width:var(--ipd-dw);z-index:11;overflow:hidden;background:var(--bg);box-shadow:inset .5px 0 0 var(--sep)}
 .app.ipd .ipd-detail .scroll,.app.ipd .ipd-detail .edge,.app.ipd .ipd-detail .toolbar{left:0;right:0}
+.app.ipd .edge{height:86px} /* the iPad toolbar row ends at y = 86 */
 .app.ipd .ipd-detail .edge{opacity:0;--edge:var(--bg)}
 .app.ipd .ipd-detail.scrolled .edge{opacity:1}
 .app.ipd .ipd-detail.in-lead .edge{--edge:var(--lead)}

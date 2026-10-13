@@ -121,5 +121,31 @@ class StatusBarTests(unittest.TestCase):
         self.check_glyphs(render('widgets.html', 'frame=1', GLYPHS_JS))
 
 
+EDGE_JS = """
+const app = document.querySelector('.device .app'), edge = app.querySelector(':scope > .edge');
+const read = (dark) => { app.classList.toggle('dark', dark); app.classList.add('scrolled');
+  const e = getComputedStyle(edge), b = getComputedStyle(edge, '::before'), a = getComputedStyle(edge, '::after');
+  return {height: e.height, shadow: e.boxShadow, maskBefore: b.maskImage || b.webkitMaskImage, maskAfter: a.maskImage || a.webkitMaskImage}; };
+return {light: read(false), dark: read(true)};
+"""
+
+
+class ScrollEdgeTests(unittest.TestCase):
+    """iOS 27.0 native probe: an opaque band to the toolbar bottom (y = 116), a 0.33 pt hairline at 10 percent, no fade."""
+
+    def test_scroll_edge_is_a_hard_band_with_a_hairline(self):
+        for name in ('root-screens.html', 'upcoming-calendar.html'):
+            with self.subTest(name=name):
+                got = render(name, 'frame=1', EDGE_JS)
+                for mode, ink in (('light', 'rgba(0, 0, 0, 0.1)'), ('dark', 'rgba(255, 255, 255, 0.1)')):
+                    edge = got[mode]
+                    self.assertEqual(edge['height'], '116px', mode)
+                    self.assertEqual((edge['maskBefore'], edge['maskAfter']), ('none', 'none'), mode)
+                    self.assertEqual(edge['shadow'], f'{ink} 0px 0.33px 0px 0px', mode)
+
+    def test_ipad_edge_ends_at_its_toolbar_row(self):
+        self.assertEqual(px(rule(source('root-screens.html'), '.app.ipd .edge'), 'height'), 86)
+
+
 if __name__ == '__main__':
     unittest.main()

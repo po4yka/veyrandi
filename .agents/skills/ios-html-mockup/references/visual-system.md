@@ -33,7 +33,7 @@ the Live Activity sensor gap, so that one later measurement changes one value.
 | Tab bar (iPhone) | glass capsule 398 x 62 at 21 from the sides and bottom, radius 31; five tabs, 54-pt buttons; selected: lens + tint icon and label (SF 10 Semibold); filled symbol variant when it exists |
 | Toolbar row | y 62–116 (iPhone) or 32–86 (iPad); 44-pt glass circles and capsules; groups in one capsule; one prominent (tint) action per view |
 | Large title | SF 34 Bold, row 52, x = 20; inline title SF 17 Semibold after scroll |
-| Scroll edge | top band behind the toolbar appears after scroll: translucent fill, 20-pt blur, hairline |
+| Scroll edge | after scroll, a hard band from the top to the toolbar bottom (y 116; iPad 86): the page color at 96 %, 20-pt blur, no fade, and a 0.33-pt hairline at 10 % ink (black in light, white in dark). iOS 27 removed the soft iOS 26 fade (iOS 27.0 native probe) |
 | iPad sidebar | edge-to-edge glass, 320 wide; header 54 with the space menu and `sidebar.leading`; rows 44, tint icons, selection `fill-4` capsule radius 22 |
 | iPad top tab bar | portrait: glass capsule 44 high at y = 32, items 36 high, selected lens with tint label |
 | Sheet | medium: inset 8, radii 38/54, glass; large: from y = 62, opaque grouped background; iPad: centered form sheet; class `elevated` |

@@ -15,7 +15,7 @@
 
 ## 4. Scroll edge
 
-- [ ] 4.1 Add a failing test for the hard edge band and its hairline, then fix and observe green.
+- [x] 4.1 Add a failing test for the hard edge band and its hairline, then fix and observe green.
 
 ## 5. Glass and tab selection
 

@@ -320,3 +320,9 @@ screen (440 x 956 pt), and the 62 pt screen corners were correct and did not cha
   (32.33 x 15) glyphs run from x = 302 to 394 with 8 pt gaps (were 19 x 12,
   17 x 12, and 27 x 13, ending at x = 402). Source: an iOS 27.0 Simulator
   screenshot of Settings. Checked: `StatusBarTests` in headless Chrome.
+- Scroll edge: the band behind the toolbar now ends hard at y = 116 with a
+  0.33 pt hairline at 10 % ink (`--edge-line`), and it has no fade. It was a
+  150 pt band with a soft alpha fade (the iOS 26 style). Source: the iOS 27.0
+  native probe (a SwiftUI `List` under a large title, scrolled). The band keeps
+  the page or lead color of the mockup. Checked: `ScrollEdgeTests` and a
+  headless Chrome screenshot of the scrolled Overview.
