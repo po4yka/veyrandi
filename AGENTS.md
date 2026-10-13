@@ -100,7 +100,9 @@ boundary and relevant failure paths. Select local checks by risk using
 Simulator gate (`./tools/test-ios.sh all`) and normal CI run all four layers.
 Keep synthetic data isolated. Fix waits and environment differences at their
 source. Record screenshot candidates explicitly, inspect them, and then verify
-comparison mode. Normal CI must compare without recording or accepting images.
+comparison mode. A recorded baseline is a review candidate, not proof of
+regression acceptance. Normal CI must compare without recording or accepting
+images.
 
 ## Apple boundaries
 

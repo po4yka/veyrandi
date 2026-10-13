@@ -12,7 +12,7 @@
 - [x] 2.2 Define the full Simulator gate once and use one name.
 - [x] 2.3 Remove the expired setup commit authorization.
 - [x] 2.4 Complete the finance, CI, and dependency routes in `AGENTS.md`.
-- [ ] 2.5 Remove duplication from `CLAUDE.md`.
+- [x] 2.5 Remove duplication from `CLAUDE.md`.
 
 ## 3. Medium findings: skills
 
