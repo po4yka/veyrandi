@@ -1,6 +1,6 @@
 ---
 name: fitness-functions
-description: Write architecture fitness functions — deterministic tests that enforce a project's hard rules (module boundaries, offline guarantees, content contracts) from inside its own test target. Use when a constraint lives only in prose (CLAUDE.md, code review) and should become un-arguable.
+description: Write architecture fitness functions — deterministic tests that enforce a project's hard rules (module boundaries, offline guarantees, content contracts) from inside its own test target. Use when a constraint lives only in prose (AGENTS.md, module contracts, OpenSpec specs, code review) and should become un-arguable.
 last_verified: 2026-07-24
 review_by: 2027-07-01
 ---
