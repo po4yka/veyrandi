@@ -3433,7 +3433,7 @@ D.invTotal = D.investments.some((x) => x.v === null) ? null : r2(D.investments.r
 D.assets = D.accTotal === null || D.invTotal === null ? null : r2(D.accTotal + D.invTotal); /* 12,979.00 */
 D.liabilities = r2(D.debts.filter(recInTotals).reduce((s, x) => s + x.v, 0)); /* 1,920.00; LANE:records: a debt left out of the totals does not count */
 D.netWorth = D.assets === null ? null : r2(D.assets - D.liabilities); /* 11,059.00 */
-D.growth = D.netWorth === null ? null : r2(D.netWorth - D.trend[D.trend.length - 1][1]); /* 2,075.78 = diff + valuation */
+D.growth = D.netWorth === null || D.trend.at(-1)?.[1] == null ? null : r2(D.netWorth - D.trend.at(-1)[1]); /* 2,075.78 = diff + valuation */
 D.upTotal = r2(D.upcoming.reduce((s, x) => s + x.v, 0)); /* 828.89 */
 D.subsMonth = r2(D.subs.reduce((s, x) => s + x.v, 0)); /* 62.87 */
 const budgetCategories = new Set(D.envelopes.map((e) => e.c));
@@ -3455,7 +3455,7 @@ D.over = D.envelopes.filter((e) => e.spent > e.limit).length;
 }
 let D = deriveFixture(FIXTURE_INPUT);
 let reviewScenario = 'normal';
-const REVIEW_SCENARIOS = [['normal', 'Normal'], ['empty', 'Empty actual period'], ['negative', 'Negative difference'], ['missing-rate', 'Missing current GEL rate'], ['incomplete', 'Incomplete investment value'], ['hidden', 'Hidden amounts'], ['long', 'Long names'], ['sub-lifecycle', 'Subscription lifecycle']]; /* sub-lifecycle: the ledger stays; the subscriptions add a yearly plan, a trial, a pause, an end date, and a skipped charge (taste audit 2026-10-12, MI-5) */
+const REVIEW_SCENARIOS = [['normal', 'Normal'], ['empty', 'Empty actual period'], ['negative', 'Negative difference'], ['missing-rate', 'Missing current GEL rate'], ['incomplete', 'Incomplete investment value'], ['hidden', 'Hidden amounts'], ['long', 'Long names'], ['capital-zero', 'Capital: no available snapshots'], ['capital-one', 'Capital: one snapshot'], ['capital-two', 'Capital: two snapshots'], ['capital-partial', 'Capital: missing interval'], ['capital-empty-range', 'Capital: empty recent range'], ['sub-lifecycle', 'Subscription lifecycle']]; /* sub-lifecycle: the ledger stays; the subscriptions add a yearly plan, a trial, a pause, an end date, and a skipped charge (taste audit 2026-10-12, MI-5) */
 function scenarioInput(name) {
   const input = JSON.parse(JSON.stringify(FIXTURE_INPUT));
   if (name === 'empty') input.ledger = [];
@@ -3466,6 +3466,13 @@ function scenarioInput(name) {
   }
   if (name === 'missing-rate') input.rateGEL = null;
   if (name === 'incomplete') { input.investments[0].v = null; input.investments[0].gain = null; input.investments[0].s = '10 units · current price unavailable'; }
+  if (name.startsWith('capital-')) {
+    if (name==='capital-zero'||name==='capital-one') input.trend=[];
+    if (name==='capital-zero'||name==='capital-empty-range') input.rateGEL=null;
+    if (name==='capital-two') input.trend=[['2026-08-31',10000,{assets:11920,liabilities:1920,investment:1080}]];
+    if (name==='capital-partial') { input.trend[2]=['2026-05-31',10000,{assets:11920,liabilities:1920,investment:1080}]; input.trend[3]=['2026-06-30',null,{assets:null,liabilities:null,investment:null}]; input.trend[4]=['2026-07-31',12000,{assets:13920,liabilities:1920,investment:1080}];input.trend[5]=['2026-08-31',13000,{assets:14920,liabilities:1920,investment:1080}]; }
+    if (name==='capital-empty-range') input.trend=input.trend.map((p,i)=>i<3?p:[p[0],null,{assets:null,liabilities:null,investment:null}]);
+  }
   if (name === 'long') {
     const accountNames = new Map(input.accounts.map((a) => [a.n, a.n + ' — household emergency fund and travel reserve']));
     input.accounts.forEach((a) => { a.n = accountNames.get(a.n); });
@@ -3657,7 +3664,7 @@ function cashDayList() {
   const { days, len } = cashModel();
   const moves = (t) => [['Expense', t.expMinor], ['Income', t.incMinor]].filter(([, v]) => v > 0).map(([name, v]) => `<span${name === 'Income' ? ' class="cash-income"' : ''}>${tr(name)} ${m(v / 100)}</span>`).join('');
   const rows = days.filter((t) => t.records.length).map((t) => `<button type="button" data-action="cash-day:${t.day}" aria-pressed="${UI.cashSelection === t.day}"><b>${t.dates}</b>${moves(t)}</button>`).join('');
-  return `<p>${msg('cashDayListIntro', {average:m(cashAverageMinor() / 100)})}</p><div class="cash-day-list">${rows}<p>${msg('cashUnavailable', {dates:dateRange(TODAY.d + 1, len)})}</p></div>`;
+  return `${rows?'':`<p>${esc(tr('No records in this period.'))}</p>${isReadOnly()?'':actionButton('Add a record','add')}`}<p>${msg('cashDayListIntro', {average:m(cashAverageMinor() / 100)})}</p><div class="cash-day-list">${rows}<p>${msg('cashUnavailable', {dates:dateRange(TODAY.d + 1, len)})}</p></div>`;
 }
 /* Flow diagram (signature move 5, DESIGN.md section 5). One pooled Income node on the left, the category nodes, Other, and a neutral Difference node on the right, joined by flat neutral bands: no gradient, and no band from an income source to a category. A shortfall (expense above income) is its own neutral source node beside Income, and the Difference node is then absent. Nodes are 14 pt capsules, at least 8 pt high, with 4 pt gaps. The bands leave the pooled left column in the order of the right nodes. Labels are 44 pt buttons in the system font; a thin leader joins a label to its node when the labels had to spread. The list stays the accessible equivalent behind Show as list. */
 const FLOW_NODE = 14, FLOW_GAP = 4, FLOW_MIN = 8, FLOW_LEAD = 12;
@@ -3799,7 +3806,7 @@ function categoryBreakdown(cats, total, scope, origin, lead = false) {
   const valuesId = 'category-values-' + origin;
   const group = categoryGroups(cats, origin);
   /* the strip shows only for a complete positive total with no negative category, and a caption gives the reason otherwise (DESIGN.md §5) */
-  const why = !(total > 0) ? 'The share strip is hidden: the total is incomplete.' : cats.some(([, value]) => value < 0) ? 'The share strip is hidden: a category has a negative net amount.' : '';
+  const why = total == null ? 'The share strip is hidden: the total is incomplete.' : !(total > 0) ? 'No positive recorded expense to compare. Source values remain available.' : cats.some(([, value]) => value < 0) ? 'The share strip is hidden: a category has a negative net amount.' : '';
   if (why) return `<div id="category-chart-${origin}" role="group" aria-label="${esc(tr("Recorded expense by category"))}" aria-describedby="${valuesId}"><p class="strip-cap">${tr(why)}</p></div>${categoryValues(group.shown, total, scope, origin, valuesId, group, false)}`;
   const segments = [...group.shown.map(([id, value]) => [id, value, cc(id)]), ...(group.other.length ? [['other', group.otherTotal, '--cc:var(--neutral)']] : [])];
   const strip = segments.map(([id, value, color], i) => `<i style="flex:${value};${color}">${i === 0 ? categoryStripLabel(id, value, total, segments.length) : ''}</i>`).join('');
@@ -4091,25 +4098,26 @@ function capitalSnapshots() {
   return [...D.trend.map(([date, value, parts]) => ({ date, label: isoLabel(date), value, parts, current: false })),
     { date: TODAY_ISO, label: TODAY.label, value: D.netWorth, parts: { assets: D.assets, liabilities: D.liabilities, investment: D.invTotal }, current: true }];
 }
-const snapshotStatus = (x) => tr(x.current ? x.value === null ? 'Current period · unavailable' : 'Current period · estimate' : 'Completed month end');
+const capitalValid=x=>Number.isFinite(x.value);
+function capitalRuns(points,eligible=capitalValid){const runs=[];let run=[];for(const p of points){if(eligible(p))run.push(p);else{if(run.length)runs.push(run);run=[];}}if(run.length)runs.push(run);return runs;}
+const snapshotStatus = (x) => tr(x.current ? !capitalValid(x) ? 'Current period · unavailable' : 'Current period · estimate' : capitalValid(x) ? 'Completed month end' : 'Completed month end · unavailable');
 /* Ranges offer covered spans only: 3M when at least three snapshots fall inside it and earlier ones exist; All always (DESIGN.md §5). */
 const RECENT_FROM = '2026-06-24';
-function capitalRanges() {
-  const all = capitalSnapshots(), recent = all.filter((x) => x.date >= RECENT_FROM);
+function capitalRanges(all = capitalSnapshots()) {
+  const recent = all.filter((x) => x.date >= RECENT_FROM);
   return recent.length >= 3 && recent.length < all.length ? [['recent', '3M'], ['all', 'All']] : [['all', 'All']];
 }
 /* Data-fit domain on nice steps; a zero rule shows only when the domain crosses zero. */
-function capitalSeries() {
-  const all = capitalSnapshots();
-  const range = capitalRanges().some(([key]) => key === UI.capitalRange) ? UI.capitalRange : 'all';
+function capitalSeries(all = capitalSnapshots()) {
+  const range = capitalRanges(all).some(([key]) => key === UI.capitalRange) ? UI.capitalRange : 'all';
   const points = range === 'recent' ? all.filter((x) => x.date >= RECENT_FROM) : all;
   /* the domain covers the net worth line and the assets line above it */
-  const values = points.flatMap((x) => [x.value, x.parts?.assets ?? null]).filter((v) => v !== null);
+  const values = points.flatMap((x) => [x.value, x.parts?.assets ?? null]).filter(Number.isFinite);if(!values.length)values.push(0,1);
   const min = Math.min(...values), max = Math.max(...values), span = Math.max(max - min, 1);
   const step = [100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 50000].find((s) => s >= span / 3.2) || 50000;
   const lo = Math.floor(min / step) * step, hi = Math.max(Math.ceil(max / step) * step, lo + step);
   const ticks = []; for (let v = lo; v <= hi + 1e-6; v += step) ticks.push(v);
-  return { range, points, lo, hi, ticks, first: points[0], change: D.netWorth === null ? null : r2(D.netWorth - points[0].value) };
+  return { range, points, lo, hi, ticks, first: points[0]??null, change: points.length>1&&points.every(capitalValid) ? r2(points.at(-1).value-points[0].value) : null };
 }
 /* whole euros for the per-month change labels; the sheet keeps the exact values */
 function compactDelta(v) {
@@ -4135,25 +4143,28 @@ function netWorthChart(o = {}) {
   const t0 = dayOf(pts[0].date), t1 = dayOf(TODAY_ISO.slice(0, 8) + String(monthDays));
   const X = (iso) => px0 + ((dayOf(iso) - t0) / (t1 - t0)) * (px1 - px0);
   const Y = o.hidden ? (f) => base - f * (base - top) : (v) => base - ((v - series.lo) / (series.hi - series.lo)) * (base - top);
-  /* axis labels sit under their dates; when neighbours would touch, every other label from the current one back is dropped */
-  const labels = pts.map((x) => { const w = est(fixtureDate(x.label)), cx = X(x.date); const anchor = cx - w / 2 < 0 ? 'start' : cx + w / 2 > px1 ? 'end' : 'middle'; /* the axis dates stay in the plot; the right gutter holds the value labels */ const left = anchor === 'start' ? cx : anchor === 'end' ? cx - w : cx - w / 2; return { x, cx, w, anchor, left, right: left + w }; });
-  const every = labels.some((l, i) => i && l.left < labels[i - 1].right + 6) ? 2 : 1;
-  const axis = labels.map((l, i) => (n - 1 - i) % every ? '' : `<text x="${l.cx.toFixed(1)}" y="${H - 3}" text-anchor="${l.anchor}" class="lbl${l.x.current ? ' cur' : ''}">${esc(fixtureDate(l.x.label))}</text>`).join('');
+  /* Keep the first and current dates; thin only labels whose real date positions cannot fit. */
+  const labels=pts.map(x=>{const text=fixtureDate(x.label),w=text.length*fs*(x.current?.68:.62),cx=X(x.date),anchor=cx-w/2<0?'start':cx+w/2>px1?'end':'middle',left=anchor==='start'?cx:anchor==='end'?cx-w:cx-w/2;return {x,cx,w,anchor,left,right:left+w,text};});
+  const every=labels.some((l,i)=>i&&l.left<labels[i-1].right+8)?2:1,chosen=labels.length>1?[labels[0],labels.at(-1)]:labels.slice();
+  for(let i=1;i<labels.length-1;i++){const l=labels[i];if((n-1-i)%every)continue;if(chosen.every(other=>l.left>=other.right+8||l.right+8<=other.left))chosen.push(l);}
+  const axis=chosen.sort((a,b)=>a.cx-b.cx).map(l=>`<text x="${l.cx.toFixed(1)}" y="${H-3}" text-anchor="${l.anchor}" class="lbl${l.x.current?' cur':''}">${esc(l.text)}</text>`).join('');
   const grid = series.ticks.map((v) => {
     const y = Y(v).toFixed(1), zero = !o.hidden && v === 0;
     return `<line x1="${px0}" y1="${y}" x2="${px1}" y2="${y}" stroke="var(--lead-${zero ? 'ink3' : 'track'})" stroke-width="1"/>${o.hidden ? '' : `<text x="${W}" y="${(Number(y) + fs * 0.36).toFixed(1)}" text-anchor="end" class="lbl">${esc(compactMoney(v))}</text>`}`;
   }).join('');
   if (o.hidden) return `<svg class="line quiet" viewBox="0 0 ${W} ${H}" style="height:${H}px;max-width:${W}px" role="img" aria-label="${esc(tr("Amounts are hidden; neutral chart tracks only"))}">${grid}${axis}</svg>`;
-  const valid = pts.filter((x) => x.value !== null), monthEnds = valid.filter((x) => !x.current);
+  const valid = pts.filter(capitalValid), monthEnds = pts.filter(x=>!x.current);
+  if(!valid.length)return `<p class="private-note">${esc(tr('No available snapshots'))}</p>`;
   const P = (x) => `${X(x.date).toFixed(1)} ${Y(x.value).toFixed(1)}`;
-  const earlier = monthEnds.length > 1 ? `<path data-series="net-worth" d="M${monthEnds.map(P).join(' L')}" fill="none" stroke="var(--lead-ink2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : '';
-  const cur = pts[n - 1], prev = monthEnds[monthEnds.length - 1];
-  const current = cur.current && cur.value !== null && prev ? `<path data-series="net-worth" d="M${P(prev)} L${P(cur)}" fill="none" stroke="var(--tint-lead)" stroke-width="2.5" stroke-linecap="round"/>` : '';
+  const earlier = capitalRuns(monthEnds).filter(run=>run.length>1).map(run=>`<path data-series="net-worth" data-from="${run[0].date}" data-through="${run.at(-1).date}" d="M${run.map(P).join(' L')}" fill="none" stroke="var(--lead-ink2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
+  const cur = pts[n - 1], prev = pts[n - 2];
+  const current = cur.current && capitalValid(cur) && prev && capitalValid(prev) ? `<path data-series="net-worth" data-from="${prev.date}" data-through="${cur.date}" d="M${P(prev)} L${P(cur)}" fill="none" stroke="var(--tint-lead)" stroke-width="2.5" stroke-linecap="round"/>` : '';
   /* context layer: a dotted assets line above the net worth line; the band between them is the liabilities */
-  const withAssets = valid.filter((x) => (x.parts?.assets ?? null) !== null);
+  const assetRuns=capitalRuns(pts,x=>capitalValid(x)&&Number.isFinite(x.parts?.assets));
+  const withAssets=assetRuns.flat();
   const A = (x) => `${X(x.date).toFixed(1)} ${Y(x.parts.assets).toFixed(1)}`;
-  const assetsLine = withAssets.length > 1 ? `<path data-series="assets" d="M${withAssets.map(A).join(' L')}" fill="none" stroke="var(--lead-ink3)" stroke-width="1.5" stroke-dasharray="1 4" stroke-linecap="round"/>` : '';
-  const band = withAssets.length > 1 ? `<path data-series="liabilities" d="M${withAssets.map(P).join(' L')} L${[...withAssets].reverse().map(A).join(' L')} Z" fill="var(--lead-ink)" fill-opacity=".06" stroke="none"/>` : '';
+  const assetsLine=assetRuns.filter(run=>run.length>1).map(run=>`<path data-series="assets" data-from="${run[0].date}" data-through="${run.at(-1).date}" d="M${run.map(A).join(' L')}" fill="none" stroke="var(--lead-ink3)" stroke-width="1.5" stroke-dasharray="1 4" stroke-linecap="round"/>`).join('');
+  const band=assetRuns.filter(run=>run.length>1).map(run=>`<path data-series="liabilities" data-from="${run[0].date}" data-through="${run.at(-1).date}" d="M${run.map(P).join(' L')} L${[...run].reverse().map(A).join(' L')} Z" fill="var(--lead-ink)" fill-opacity=".06" stroke="none"/>`).join('');
   const aEnd = withAssets[withAssets.length - 1];
   const assetsLabel = aEnd ? `<text x="${(X(aEnd.date) - 8).toFixed(1)}" y="${(Y(aEnd.parts.assets) - 5).toFixed(1)}" text-anchor="end" class="lbl">${esc(tr('Assets'))}</text>` : '';
   const mid = withAssets[Math.floor((withAssets.length - 1) / 2)];
@@ -4161,8 +4172,8 @@ function netWorthChart(o = {}) {
   const bandLabel = mid && bandGap >= fs + 4 ? `<text x="${X(mid.date).toFixed(1)}" y="${(Y(mid.parts.assets) + bandGap / 2 + fs * 0.36).toFixed(1)}" text-anchor="middle" class="lbl">${esc(tr('Liabilities'))}</text>` : '';
   /* change since the previous snapshot at every mark; neighbours that would touch thin to every other label from the current one back */
   const deltas = valid.map((x, i) => {
-    if (!i) return null;
-    const d = r2(x.value - valid[i - 1].value), text = `${d < 0 ? '−' : '+'}${compactDelta(Math.abs(d))}`, w = est(text), cx = X(x.date);
+    const prior=pts[pts.indexOf(x)-1];if(!prior||!capitalValid(prior))return null;
+    const d = r2(x.value - prior.value), text = `${d < 0 ? '−' : '+'}${compactDelta(Math.abs(d))}`, w = est(text), cx = X(x.date);
     const anchor = x.current || cx + w / 2 > px1 ? 'end' : 'middle', ax = x.current ? Math.min(cx + 6, px1 - 2) : cx; /* the current delta ends before the value gutter */
     const left = anchor === 'end' ? ax - w : ax - w / 2;
     return { x, text, w, cx: ax, anchor, left, right: left + w, y: Y(x.value) + (x.current ? -9 : fs + 3), neg: d < 0 };
@@ -4180,7 +4191,7 @@ function netWorthChart(o = {}) {
     return `<g class="pt" role="button" tabindex="0" data-action="capital-pick:${x.date}" aria-label="${esc(label)}" aria-pressed="${x.date === UI.capitalPick}"><circle class="hit" cx="${cx}" cy="${cy}" r="${hitRadius.toFixed(3)}" fill="transparent"/>${mark}</g>`;
   }).join('');
   const last = valid[valid.length - 1];
-  const aria = msg('capitalChartLabel', { first: fixtureDate(series.first.label + ' 2026'), last: fixtureDate(last.label + ' 2026'), from: fmt(series.first.value), to: fmt(last.value), change: fmt(r2(last.value - series.first.value), 'EUR', { sign: true }) });
+  const aria = msg('capitalChartLabel', { first: fixtureDate(series.first.label + ' 2026'), last: fixtureDate(last.label + ' 2026'), from: fmt(series.first.value), to: fmt(last.value), change: fmt(series.change, 'EUR', { sign: true }) });
   return `<svg class="line" viewBox="0 0 ${W} ${H}" style="height:${H}px;max-width:${W}px" role="group" aria-label="${esc(aria)}">${grid}${band}${rule}${assetsLine}${assetsLabel}${bandLabel}${earlier}${current}${deltaLabels}${marks}${axis}</svg>`;
 }
 function capitalSnapshotList() {
@@ -4192,37 +4203,26 @@ function capitalSnapshotList() {
 function snapshotSheet(iso, el) {
   const x = capitalSnapshots().find((s) => s.date === iso);
   if (!x) return;
-  if (x.value === null) { valuationBasis(); return; }
+  if (!capitalValid(x)) { if(x.current){valuationBasis();return;}showSheet(()=>fixtureDate(x.label+' 2026'),()=>`<p>${esc(tr('This historical snapshot is unavailable. No change is inferred.'))}</p>${showAsList()}`,false,el);return; }
   const p = x.parts || {};
   showSheet(() => fixtureDate(x.label + ' 2026'), () => `${hero(x.value)}<p class="cap">${tr('Net worth')} · ${snapshotStatus(x)}</p><div class="grp" aria-label="${esc(tr('Composition'))}">${cell('Assets', fmtTotal(p.assets ?? null))}${cell('Liabilities', fmt(p.liabilities ?? null))}${cell('Investments', fmtTotal(p.investment ?? null))}${cell('GEL rate', '1 GEL = 0.35 EUR')}</div>`, false, el);
 }
 const showAsList = () => `<button type="button" class="link" data-action="capital-snapshots" aria-haspopup="dialog">${tr('Show as list')}${sf('chevron.forward')}</button>`;
 /* Below three snapshots the block keeps the two-point comparison (DESIGN.md §5). */
 function capitalComparison(all) {
-  const valid = all.filter((x) => x.value !== null), a = valid[valid.length - 2], b = valid[valid.length - 1];
-  if (!a || !b) return '';
-  return `<div class="capital-history"><div class="figs">${[a, b].map((x) => `<div class="f"><div class="k">${esc(fixtureDate(x.label))}</div><div class="v">${fmt(x.value)}</div></div>`).join('')}</div></div><div class="foot chart-foot"><span class="legend">${tr('Fewer than three snapshots. The chart starts at the third month end.')}</span>${showAsList()}</div>`;
+  const valid=all.filter(capitalValid);
+  return `<div class="capital-history"><h3 class="ctitle">${esc(tr('Net worth history'))}</h3>${valid.length?`<div class="figs">${valid.map(x=>`<div class="f"><div class="k">${esc(fixtureDate(x.label))}</div><div class="v">${fmt(x.value)}</div></div>`).join('')}</div>`:`<p class="private-note">${esc(tr('No available snapshots'))}</p>`}</div><div class="foot chart-foot"><span class="legend">${tr('Fewer than three snapshots. The chart starts at the third month end.')}</span>${showAsList()}</div>`;
 }
 function capitalHistory() {
-  const all = capitalSnapshots();
-  if (all.filter((x) => x.value !== null).length < 3) return capitalComparison(all);
-  const s = capitalSeries(), ranges = capitalRanges();
-  const seg = ranges.length > 1 ? `<div class="seg" role="group" aria-label="${esc(tr("Net worth history range"))}">${ranges.map(([key, label]) => `<button type="button" data-action="capital-range:${key}" aria-pressed="${s.range === key}">${esc(tr(label))}</button>`).join('')}</div>` : '';
-  const changeText = s.change === null ? tr('Unavailable') : fmt(s.change, 'EUR', { sign: true });
-  /* the header line reads the range change, or the selected snapshot with its change since the previous one (Stocks pattern) */
-  const valid = s.points.filter((x) => x.value !== null), pickIndex = valid.findIndex((x) => x.date === UI.capitalPick), pick = valid[pickIndex], before = valid[pickIndex - 1];
-  const rline = pick
-    ? `<span>${esc(fixtureDate(pick.label + ' 2026'))}</span> · <span class="v">${fmt(pick.value)}</span>${before ? ` · <span class="v">${fmt(r2(pick.value - before.value), 'EUR', { sign: true })}</span> ${msg('sinceDate', { date: fixtureDate(before.label) })}` : ''}`
-    : `<span>${esc(fixtureDate(s.first.label))}–${esc(fixtureDate(TODAY.label + ' 2026'))}</span> · <span class="v">${changeText}</span>`;
-  return `<div class="capital-history">
-    <div class="chead"><span class="ctitle">${tr('Net worth history')}</span>${seg}</div>
-    <p class="rline">${rline}</p>
-    ${netWorthChart()}
-  </div>
-  <div class="foot chart-foot"><span class="legend">${D.netWorth === null ? msg('capitalHistoryUnavailable') : msg('capitalLegend', { date: fixtureDate(TODAY.label + ' 2026') })}</span>${showAsList()}</div>`;
+  const s=capitalSeries(),ranges=capitalRanges(),seg=ranges.length>1?`<div class="seg" role="group" aria-label="${esc(tr('Net worth history range'))}">${ranges.map(([key,label])=>`<button type="button" data-action="capital-range:${key}" aria-pressed="${s.range===key}">${esc(tr(label))}</button>`).join('')}</div>`:'';
+  if(s.points.filter(capitalValid).length<3)return seg+capitalComparison(s.points);
+  const changeText=s.change===null?tr('Unavailable'):fmt(s.change,'EUR',{sign:true}),pickIndex=s.points.findIndex(x=>x.date===UI.capitalPick),pick=pickIndex>=0&&capitalValid(s.points[pickIndex])?s.points[pickIndex]:null,prior=s.points[pickIndex-1],before=prior&&capitalValid(prior)?prior:null;
+  const rline=pick?`<span>${esc(fixtureDate(pick.label+' 2026'))}</span> · <span class="v">${fmt(pick.value)}</span>${before?` · <span class="v">${fmt(r2(pick.value-before.value),'EUR',{sign:true})}</span> ${msg('sinceDate',{date:fixtureDate(before.label)})}`:''}`:`<span>${esc(fixtureDate(s.first.label))}–${esc(fixtureDate(TODAY.label+' 2026'))}</span> · <span class="v">${changeText}</span>`;
+  return `<div class="capital-history"><div class="chead"><span class="ctitle">${tr('Net worth history')}</span>${seg}</div><p class="rline">${rline}</p>${netWorthChart()}</div><div class="foot chart-foot"><span class="legend">${s.change===null?tr('Missing snapshots break the trend. No change is inferred across them.'):D.netWorth===null?msg('capitalHistoryUnavailable'):msg('capitalLegend',{date:fixtureDate(TODAY.label+' 2026')})}</span>${showAsList()}</div>`;
 }
 /* The estimate sentence: growth, decrease, or no change, with the cash flow and valuation parts when they reconcile (DESIGN.md §4). */
 function capitalSentence() {
+  if(D.growth===null)return esc(tr('The current estimate has no comparable previous snapshot.'));
   const date = fixtureDate('31 Aug', 'long');
   const explanation = r2(D.diff + D.valuation) === D.growth ? msg('capitalReconciles', { flow: fmt(D.diff, 'EUR', { sign: true }), valuation: fmt(D.valuation, 'EUR', { sign: true }) }) : '.';
   if (D.growth === 0) return msg('capitalFlat', { date });
@@ -6366,7 +6366,7 @@ function ovWeekTile(mode = 'normal') {
 /* the net worth change of each month from the month-end snapshots; the current month runs to today */
 function ovGrowthMonths() {
   const ends = [...D.trend, [TODAY_ISO, D.netWorth]];
-  return ends.slice(1).map(([iso, v], i) => ({ iso, v: v === null ? null : r2(v - ends[i][1]), cur: iso === TODAY_ISO, l: new Date(iso + 'T00:00:00Z').toLocaleDateString(appLocale(), { month: 'narrow', timeZone: 'UTC' }) }));
+  return ends.slice(1).map(([iso, v], i) => ({ iso, v: v === null || ends[i][1] === null ? null : r2(v - ends[i][1]), cur: iso === TODAY_ISO, l: new Date(iso + 'T00:00:00Z').toLocaleDateString(appLocale(), { month: 'narrow', timeZone: 'UTC' }) }));
 }
 function ovGrowthTile() {
   const months = ovGrowthMonths();
@@ -6408,20 +6408,16 @@ function ovGoalTile() {
 }
 /* what is owed (the Liabilities of Capital): the amount is the figure; under it the change since the first snapshot in words and, from a start above zero, its percent (capital-life-models: a previous zero has none); the line from that snapshot to today with a dot at each end; the next payment of a debt at the foot. */
 function ovLiabilitiesTile() {
-  const pts = [...D.trend.map(([iso, , p]) => [iso, p.liabilities]), [TODAY_ISO, D.liabilities]];
-  const t0 = Date.parse(pts[0][0]), span = Date.parse(TODAY_ISO) - t0, lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1]));
-  const xy = pts.map(([iso, v]) => [(Date.parse(iso) - t0) / span * 100, 8 + (hi === lo ? 0.5 : (hi - v) / (hi - lo)) * 84]);
-  const d = (list) => list.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ');
-  const [x0, y0] = xy[0], [x1, y1] = xy[xy.length - 1], first = pts[0][1], moved = r2(D.liabilities - first), change = first > 0 ? moved / first : null;
-  const since = fixtureDate(`${Number(pts[0][0].slice(8))} ${MONTHS_EN[Number(pts[0][0].slice(5, 7)) - 1]}`);
-  /* references (2026-10-11): a debt card leads with the amount owed, says the change in words with its scale, and names the next payment */
-  const [key, icon] = moved < 0 ? ['ovLiabDown', 'arrow.down.circle'] : moved > 0 ? ['ovLiabUp', 'arrow.up.circle'] : ['ovLiabSame', 'equal.circle'];
-  const figure = `${hero(D.liabilities)}<p class="tile-of tile-change">${sf(icon)}<span>${msg(key, { amount: fmt(Math.abs(moved)), date: since.replace(' ', '\u00a0') })}${change !== null && moved ? `\u00a0· ${ovPct(change, { sign: true })}` : ''}</span></p>`;
-  const next = D.debts.filter((x) => recInTotals(x) && x.repayment).sort((a, b) => a.repayment.date.localeCompare(b.repayment.date))[0];
-  const foot = next ? `<p class="tile-foot">${msg('ovLiabNext', { amount: fmt(actualMinor(next.repayment.amount) / 100), date: agendaDate(next.repayment.date, { year: false }) })}</p>` : '';
-  const label = msg('ovLiabilitiesLabel', { from: fmt(first), first: since, to: fmt(D.liabilities), date: fixtureDate(TODAY.label) });
-  const chart = `<div class="tline" role="img" aria-label="${esc(label)}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="early" d="${d(xy.slice(0, -1))}"/><path class="now" d="${d(xy.slice(-2))}"/></svg><span class="dot start" style="left:${x0.toFixed(1)}%;top:${y0.toFixed(1)}%"></span><span class="dot" style="left:${x1.toFixed(1)}%;top:${y1.toFixed(1)}%"></span></div>${foot}`;
-  return ovTile({ ...OV_META.liabilities, figure, chart });
+  const points=[...D.trend.map(([date,,parts])=>({date,value:parts?.liabilities??null})),{date:TODAY_ISO,value:D.liabilities,current:true}],valid=points.filter(capitalValid),complete=points.every(capitalValid),first=points[0],last=points.at(-1);
+  const prior=points.at(-2),moved=complete&&prior?r2(last.value-first.value):null,change=moved!=null&&first.value>0?moved/first.value:null,since=fixtureDate(isoLabel(first.date));
+  const [key,icon]=moved<0?['ovLiabDown','arrow.down.circle']:moved>0?['ovLiabUp','arrow.up.circle']:['ovLiabSame','equal.circle'];
+  const figure=hero(D.liabilities)+(moved==null?`<p class="tile-note">${esc(tr('A previous comparable liability snapshot is unavailable.'))}</p>`:`<p class="tile-of tile-change">${sf(icon)}<span>${msg(key,{amount:fmt(Math.abs(moved)),date:since.replace(' ',' ')})}${change!==null&&moved?' · '+ovPct(change,{sign:true}):''}</span></p>`);
+  const next=D.debts.filter(x=>recInTotals(x)&&x.repayment).sort((a,b)=>a.repayment.date.localeCompare(b.repayment.date))[0],foot=next?`<p class="tile-foot">${msg('ovLiabNext',{amount:fmt(actualMinor(next.repayment.amount)/100),date:agendaDate(next.repayment.date,{year:false})})}</p>`:'';
+  if(valid.length<2)return ovTile({...OV_META.liabilities,figure,chart:foot+showAsList()});
+  const start=dayOf(first.date),span=Math.max(1,dayOf(last.date)-start),lo=Math.min(...valid.map(x=>x.value)),hi=Math.max(...valid.map(x=>x.value)),X=x=>(dayOf(x.date)-start)/span*100,Y=x=>8+(hi===lo?.5:(hi-x.value)/(hi-lo))*84,P=x=>X(x).toFixed(2)+' '+Y(x).toFixed(2);
+  const earlier=capitalRuns(points.filter(x=>!x.current)).filter(run=>run.length>1).map(run=>`<path class="early" data-from="${run[0].date}" data-through="${run.at(-1).date}" d="M${run.map(P).join(' L')}"/>`).join(''),current=capitalValid(last)&&prior&&capitalValid(prior)?`<path class="now" data-from="${prior.date}" data-through="${last.date}" d="M${P(prior)} L${P(last)}"/>`:'';
+  const label=complete?msg('ovLiabilitiesLabel',{from:fmt(first.value),first:since,to:fmt(D.liabilities),date:fixtureDate(TODAY.label)}):points.map(x=>fixtureDate(isoLabel(x.date))+' · '+fmt(x.value)).join('; '),endpoints=[...new Set(capitalRuns(points).flatMap(run=>[run[0],run.at(-1)]))],marks=endpoints.map(x=>`<span class="dot${x===first?' start':''}" style="left:${X(x).toFixed(1)}%;top:${Y(x).toFixed(1)}%"></span>`).join('');
+  return ovTile({...OV_META.liabilities,figure,chart:`<div class="tline" role="img" aria-label="${esc(label)}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${earlier}${current}</svg>${marks}</div>`+foot});
 }
 /* this week's spending by category, from the week start to today, as a ring of category segments with surface gaps, in the grouping of the Categories block and Flow (categoryGroups): the four largest and Other. The month's categories stay in the summary sentence and the Categories block. A segment too short for its round caps draws flat ends, so no part hides. */
 function ovWeekCats() {
@@ -15970,9 +15966,9 @@ function subCaps(s) { /* what applies to every term: no charge before `since`, n
   if (s.endedOn) cap(recAddDays(s.endedOn, -1));
   return { since, until };
 }
-function subProject(s, k = 0) { /* term 0 keeps the id `sub-<id>`, term k the id `sub-<id>~<k>`: ids never change, so a payment stays with its slot */
+function subProject(s, k = 0, includeMissing = false) { /* term 0 keeps the id `sub-<id>`, term k the id `sub-<id>~<k>`: ids never change, so a payment stays with its slot */
   const t = s.terms[k]; if (!t) return null;
-  const eur = recToEur(t.minor, t.cur); if (eur === null) return null;
+  const eur = recToEur(t.minor, t.cur); if (eur === null && !includeMissing) return null;
   const caps = subCaps(s), next = s.terms[k + 1], sp = s.key === 'personal' ? { space: 'personal', demo: true } : s.key === 'personal:fresh' ? { space: 'personal', demo: false } : { space: s.key, demo: false };
   let until = caps.until;
   [t.until, next ? recAddDays(next.from, -1) : ''].forEach((e) => { if (e && (!until || e < until)) until = e; });
@@ -16768,17 +16764,19 @@ const SC_MONTHS = Array.from({ length: 12 }, (_, i) => { const y = 2026 + Math.f
 const scLast = (ym) => { const d = new Date(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5)), 0)); return d.toISOString().slice(0, 10); };
 const scMonth = (ym, o = { month: 'long', year: 'numeric' }) => new Date(`${ym}-15T00:00:00Z`).toLocaleDateString(appLocale(), { ...o, timeZone: 'UTC' });
 const scShort = (ym) => S.lang === 'ru' ? scMonth(ym, { month: 'short' }).replace('.', '').slice(0, 3) : MONTHS_EN[Number(ym.slice(5)) - 1]; /* three letters fit a column at the largest text size */
-function scData(key = subKey()) { /* {months: [{ym, eur, charges: [{s, iso, eur}]}], total, subs: [{s, eur, n}]} in EUR minor units; a skipped occurrence costs nothing */
-  const months = SC_MONTHS.map((ym) => ({ ym, eur: 0, charges: [] })), per = new Map();
-  subList(key).filter((s) => !s.archived).forEach((s) => subProjections(s).forEach((p) => months.forEach((mo) => {
-    recPlanDates(p, `${mo.ym}-01`, scLast(mo.ym)).forEach((iso) => {
-      if (occStatus(p, iso) === 'skipped') return; /* ponytail: a postponed charge stays in its original month; move it when the cost page needs exact postponements */
-      const eur = occAmount(p, iso).eur; mo.eur += eur; mo.charges.push({ s, iso, eur });
-      const x = per.get(s.id) || { s, eur: 0, n: 0 }; x.eur += eur; x.n += 1; per.set(s.id, x);
-    });
-  })));
-  months.forEach((mo) => mo.charges.sort((a, b) => a.iso.localeCompare(b.iso)));
-  return { months, total: months.reduce((sum, mo) => sum + mo.eur, 0), subs: [...per.values()] };
+function scData(key = subKey()) {
+  const months=SC_MONTHS.map(ym=>({ym,eur:0,known:0,charges:[]})),per=new Map();
+  subList(key).filter(s=>!s.archived).forEach(s=>s.terms.map((_,k)=>subProject(s,k,true)).filter(Boolean).forEach(p=>months.forEach(mo=>recPlanDates(p,`${mo.ym}-01`,scLast(mo.ym)).forEach(iso=>{
+    if(occStatus(p,iso)==='skipped')return;const eur=occAmount(p,iso).eur;mo.eur=mo.eur==null||eur==null?null:mo.eur+eur;if(eur!=null)mo.known+=eur;mo.charges.push({s,iso,eur,cur:p.cur,minor:occAmount(p,iso).curMinor});
+    const x=per.get(s.id)||{s,eur:0,known:0,n:0};x.eur=x.eur==null||eur==null?null:x.eur+eur;if(eur!=null)x.known+=eur;x.n++;per.set(s.id,x);
+  }))));
+  months.forEach(mo=>mo.charges.sort((a,b)=>a.iso.localeCompare(b.iso)));return {months,total:months.some(mo=>mo.eur==null)?null:months.reduce((sum,mo)=>sum+mo.eur,0),known:months.reduce((sum,mo)=>sum+mo.known,0),subs:[...per.values()]};
+}
+ACTION_HANDLERS['sc-rates']=(_a,el)=>{ACTION_HANDLERS['st-open']('',el);ACTION_HANDLERS['st-page']('currency',el);};
+function scIncomplete(data,range){
+ const rows=data.subs.map(x=>row({lead:plMark(subMerchant(x.s)),t:esc(x.s.name),s:esc(countText(x.n,'charge in 12 months','charges in 12 months','списание за 12 месяцев','списаний за 12 месяцев','списаний за 12 месяцев')),amt:hiddenAmounts?undefined:x.eur==null?esc(tr('Incomplete')):m(x.eur/100),route:'subscription:'+x.s.name}));
+ const months=data.months.map(mo=>stCell(esc(scMonth(mo.ym)),{raw:true,value:hiddenAmounts?esc(tr('Amounts are hidden')):mo.eur==null?esc(tr('Incomplete'))+' · '+esc(tr('Known subtotal'))+' '+recFmt(mo.known,'EUR'):recFmt(mo.eur,'EUR')}));
+ return `<div class="lead">${trow(tr('Subscription costs'))}${hiddenAmounts?plHiddenHero():hero(null)}${capLine([{b:'Next 12 months'},{html:esc(range)}])}<p class="private-note">${esc(tr('Some planned costs have no reporting rate. Known values remain available in the rows.'))}</p></div><div class="page">${recGroup('',[stCell('Known subtotal',{value:hiddenAmounts?esc(tr('Amounts are hidden')):recFmt(data.known,'EUR')}),stCell('Currency and rates',{action:'sc-rates'})])}${plSec('By subscription',`<div class="rows">${rows.join('')}</div>`)}${recGroup(tr('By month'),months)}</div>`;
 }
 const SC_HATCH = '<pattern id="sc-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect class="hs" width="1.5" height="5"/></pattern>'; /* thin 135 degree stripes over a faint ink base, the same planned mark as the calendar forecast */
 /* Radial plot (owner decision 2026-10-11): one spoke per item, clockwise from 12 o'clock, on a zero-based scale with three neutral rings.
@@ -16837,6 +16835,7 @@ function scPageBody() {
   const data = scData(), hid = hiddenAmounts, range = S.lang === 'ru' /* Russian needs the genitive month, which only a full date gives */
     ? msg('scRange', { from: scMonth(SC_MONTHS[0], { day: 'numeric', month: 'long', year: 'numeric' }).replace('15', '1'), to: scMonth(SC_MONTHS[11], { day: 'numeric', month: 'long', year: 'numeric' }).replace('15', '30') })
     : msg('scRange', { from: scMonth(SC_MONTHS[0]), to: scMonth(SC_MONTHS[11]) });
+  if(data.total===null)return scIncomplete(data,range);
   if (!data.total) return `<div class="lead">${trow(tr('Subscription costs'))}<div class="st-empty"><span class="ei">${sf('chart.bar')}</span><h2>${esc(tr('No planned charges'))}</h2><p>${esc(range)}</p></div></div><div class="page"></div>`;
   const lead = `<div class="lead">${trow(tr('Subscription costs'))}${hid ? plHiddenHero() : hero(data.total / 100)}${capLine([{ b: 'Next 12 months' }, { html: `<span class="nw">${esc(range)}</span>` }])}${hid ? `<p class="cap">${esc(tr('Amounts are hidden'))}</p>` : scChart(data)}</div>`;
   const sel = !hid && data.months.find((mo) => mo.ym === SS.sel);
@@ -16853,7 +16852,7 @@ function scPageBody() {
 PAGES['sub-costs'] = { cls: 'pl-page-sub sc-page', body: scPageBody, toolbar: () => backToolbar('Subscription costs', 'page-close') };
 const scCell = (key = subKey()) => { /* the entry under the Subscriptions block: the 12-month plan */
   const total = scData(key).total;
-  return total ? `<section class="sec" aria-label="${esc(tr('Subscription costs'))}">${stGroup('', [stCell('Next 12 months', { icon: 'chart.bar', action: 'sub-costs' })]) /* the block header states the 12-month total once */}</section>` : '';
+  return total!==0 ? `<section class="sec" aria-label="${esc(tr('Subscription costs'))}">${stGroup('', [stCell('Next 12 months', { icon: 'chart.bar', action: 'sub-costs' })]) /* the block header states the 12-month total once */}</section>` : '';
 };
 P1_PLANNING.push({ after: 'subs', html: () => D.subs.length ? scCell('personal') : '' });
 
@@ -20372,7 +20371,7 @@ const lfResetBase=lfReset;lfReset=()=>{lfResetBase();const store=lfStore('person
 // The lifecycle callback resolves the current reset function after all family registrations.
 P1_RESET[P1_RESET.indexOf(lfResetBase)]=()=>lfReset();
 const lfCapitalChanged=()=>['debt','position','asset'].some(k=>lfRows(k).some(g=>!g.seed||g.rev>0));
-const lfRederiveBase=rederive;rederive=()=>{lfRederiveBase();if(!stOwn()||!lfCapitalChanged())return;const r=lfCapitalRead();D.assets=r.gaps.length?null:r.assets/100;D.liabilities=r.liabilities/100;D.netWorth=r.value==null?null:r.value/100;D.invTotal=lfRows('position').some(g=>lfPositionValue(g).value==null)?null:lfRows('position').reduce((n,g)=>n+(lfPositionValue(g).value||0),0)/100;D.growth=D.netWorth==null?null:r2(D.netWorth-D.trend.at(-1)[1]);};
+const lfRederiveBase=rederive;rederive=()=>{lfRederiveBase();if(!stOwn()||!lfCapitalChanged())return;const r=lfCapitalRead();D.assets=r.gaps.length?null:r.assets/100;D.liabilities=r.liabilities/100;D.netWorth=r.value==null?null:r.value/100;D.invTotal=lfRows('position').some(g=>lfPositionValue(g).value==null)?null:lfRows('position').reduce((n,g)=>n+(lfPositionValue(g).value||0),0)/100;D.growth=D.netWorth==null?null:D.trend.at(-1)?.[1]==null?null:r2(D.netWorth-D.trend.at(-1)[1]);};
 const lfCapitalScreenBase=SCREENS.capital[3];SCREENS.capital[3]=()=>{return lfCapitalChanged()?lfCapitalRoot():lfCapitalScreenBase();};
 const lfCapitalSpaceBase=stCapitalScreen;stCapitalScreen=sp=>lfCapitalChanged()?lfCapitalRoot():lfCapitalSpaceBase(sp);
 Object.assign(RU_COPY,{'Capital basis':'Основа капитала','Open source history':'Открыть историю источника','Recorded fixture price':'Цена из записи примера'});
@@ -21672,6 +21671,7 @@ Object.assign(RU_COPY,{'Comparison inputs':'Основа сравнения','Ch
 Object.assign(RU_COPY,{'Read-only space. Ask the owner for access to edit comparison inputs.':'Книга доступна только для чтения. Попросите владельца предоставить доступ для изменения основы сравнения.','View existing jobs':'Посмотреть записанные работы'});
 /* /LANE:comparison-state JS */
 
+Object.assign(RU_COPY,{'Some planned costs have no reporting rate. Known values remain available in the rows.':'Для части плановых платежей нет курса отчётной валюты. Известные значения доступны в строках.','Known subtotal':'Известная часть суммы','No positive recorded expense to compare. Source values remain available.':'Нет положительных учтённых расходов для сравнения. Исходные значения доступны.','No available snapshots':'Нет доступных снимков','Completed month end · unavailable':'На конец месяца · недоступно','This historical snapshot is unavailable. No change is inferred.':'Этот прошлый снимок недоступен. Изменение не выводится.','Missing snapshots break the trend. No change is inferred across them.':'Отсутствующие снимки прерывают линию. Изменение через них не выводится.','The current estimate has no comparable previous snapshot.':'У текущей оценки нет сопоставимого прошлого снимка.','A previous comparable liability snapshot is unavailable.':'Прошлый сопоставимый снимок обязательств недоступен.'});
 /* a list page (section or subscription list) is the parent of the detail page it opens, so Back returns to the list */
 const listPagePrevClose = ACTION_HANDLERS['page-close'];
 const listPageHandle = handleAction;

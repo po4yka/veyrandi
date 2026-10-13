@@ -1,6 +1,6 @@
 # Evidence
 
-Implementation is in progress. Native UI remains deferred. Actual state checks will be recorded per slice; no planned result is acceptance evidence.
+All twelve state families have mockup behavior and regression coverage. Combined validation is recorded below. Native UI remains deferred; browser fixtures do not prove live service or durable native behavior.
 
 ## 1. No transactions
 
@@ -54,4 +54,18 @@ Worker TDD observed omitted one-point history, bridged missing observations, fab
 
 Public event red (`.local-output/state-matrix-comparison-scope-red.log`) confirmed a silent Viewer setup action and translated user source name. The setup now explains read-only access and opens the existing read-only job list without a draft or mutation. Dynamic accepted-cost labels preserve the user name; fixed option labels remain localized. The two new tests passed; the complete comparison module passed 18 tests before the final literal-name fixture refinement, and that final two-test subset also passed.
 
-The first full gate ran 2,367 Python tests and found three regressions: the old unscoped import receipt assertion, the old nine-scenario count, and an internal unglued caption separator. The caption now supplies hours and period as separate structured parts. Caption suite7, QFX identity1 and scenario/reset8 tests passed. The review scenario reset test covers all five added sparse controls and still requires no app-layer review controls and exact original data restoration. Full-gate rerun follows after this stable followup.
+The first full gate ran 2,367 Python tests and found three regressions: the old unscoped import receipt assertion, the old nine-scenario count, and an internal unglued caption separator. The caption now supplies hours and period as separate structured parts. Caption suite7, QFX identity1 and scenario/reset8 tests passed. The review scenario reset test covers all five added sparse controls and still requires no app-layer review controls and exact original data restoration.
+
+## Browser test isolation
+
+The second full gate ran 2,369 Python tests in 149 batches with no assertion failures, but six methods in five batches timed out in headless Chrome. Controlled concurrent probes confirmed that browser launches shared a user profile. Each launch now uses a unique profile inside its existing temporary directory and disables first-run/default-browser prompts. Deadlines, geometry assertions and worker concurrency remain unchanged. The profile-command regression observed red before the fix and green after it (`.local-output/chrome-profile-red.log`, `.local-output/chrome-profile-green.log`). All six previously timed-out methods passed with four parallel workers in 48.02 seconds (`.local-output/chrome-profile-six.log`). This command test uses a mocked process only to verify launch isolation; the six recovery checks used real Chrome.
+
+The remaining exact repository stages passed separately: project graph, 44 skills/resources, privacy manifest, strict lint, 2,150 Swift tests across 353 suites, and 93.13% production coverage (21,178/22,740; floor 93.08%). See `.local-output/state-matrix-remainder.log`.
+
+## Combined repository gate
+
+`build-gate -- mise exec -- ./tools/check.sh` with isolated profiles finished exit 1 (`.local-output/state-matrix-repository-isolated.log`). Specification validation passed 87 items; workflow checks and GitLeaks passed. Python collected 2,383 tests in 149 batches, with zero assertion failures and zero import errors. Three browser methods timed out: `test_mockup_design_audit_p2.AppLockNeutralTests.test_lock_glyph_and_cover_icon`, `test_mockup_design_audit_p2.ListSectionTests.test_sections_use_the_list_metrics_and_cells_keep_the_row_look`, and `test_mockup_design_audit_p2_calendar.TargetAndMotionTests.test_small_controls_have_a_44_pt_hit_area_and_native_visible_metrics`. The calendar method uses a separate older Chrome helper. Profile isolation resolved the previous six-method recovery run but did not establish a fully reliable aggregate browser gate.
+
+The full gate is not green; task 13.1 remains open. The separately observed remaining stages above do not replace an uninterrupted passing gate. All state-specific regression suites, handler hygiene and representative browser inspections passed. Native UI and real services remain deferred. No timeout, assertion or coverage threshold was weakened.
+
+The three final timeout cases each passed once on unchanged source, with three workers, in 25.51 seconds (`.local-output/chrome-profile-three.log`). Exact direct check: `PYTHONPATH=tools/tests mise exec -- python3 -m unittest -v test_mockup_design_audit_p2.AppLockNeutralTests.test_lock_glyph_and_cover_icon test_mockup_design_audit_p2.ListSectionTests.test_sections_use_the_list_metrics_and_cells_keep_the_row_look test_mockup_design_audit_p2_calendar.TargetAndMotionTests.test_small_controls_have_a_44_pt_hit_area_and_native_visible_metrics`. The next aggregate acceptance command is `build-gate -- mise exec -- ./tools/check.sh`; no fourth full run or retry loop was used to manufacture a passing result.

@@ -3003,3 +3003,15 @@ Worker TDD observed omitted one-point history, bridged missing observations, fab
 ### Comparison input access and literal names — 2026-10-13
 
 Viewer setup explains read-only access and offers the existing job list without creating a draft or write. The accepted-cost picker keeps user-entered names verbatim even when they match interface translation keys. The salary caption supplies hours and period as structured parts, so the shared no-break separator rule also holds in EN/RU. Public expected reds and green checks are recorded in `complete-application-state-matrix/evidence.md`; native permission and spoken output remain unrun.
+
+### Combined state-matrix validation — 2026-10-13
+
+All twelve state families have current mockup routes and dedicated `test_matrix_*` coverage. The five added Capital scenarios stay in the external review panel; resetting them restores the original fixture. The report's application-wide matrix records the current routes and remaining native/live boundaries.
+
+Headless geometry checks use one temporary Chrome profile per launch. This keeps test browsers separate from each other and from the user's profile. Existing deadlines and assertions remain unchanged. The six previously timed-out checks passed with four parallel workers; final repository validation is recorded in `openspec/changes/complete-application-state-matrix/evidence.md`.
+
+The full repository gate remains blocked by three headless-browser timeouts, with no assertion or import failures in its 2,383-test Python run. Strict specifications and security checks passed. The remaining exact stages passed separately, including 2,150 Swift tests and 93.13% production coverage. Task 13.1 remains open; this is not a claim of complete repository acceptance.
+
+All three final timeout cases subsequently passed once in a direct three-worker run on unchanged source. This is recovery evidence, not a passing aggregate gate. The evidence file names the exact direct check and next aggregate command.
+
+Native implementation remains deferred. Browser checks do not establish persistent restart, real provider execution or revocation, cryptographic access enforcement, protected-byte delivery, OS permissions, or spoken VoiceOver behavior. Implement those at their existing service and native view boundaries before claiming native acceptance.

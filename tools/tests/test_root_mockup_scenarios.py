@@ -24,10 +24,10 @@ class RootMockupScenarioTests(unittest.TestCase):
         data = browser("""
 const before = page.run('JSON.stringify(D)');
 const controls = page.document.querySelectorAll('#panel [data-act^="scenario:"]');
-require('node:assert').equal(controls.length, 9, 'Review must offer each difficult-data fixture'); /* with Subscription lifecycle (taste audit 2026-10-12, MI-5) */
+require('node:assert').equal(controls.length, 14, 'Review must offer each difficult-data fixture'); /* with Subscription lifecycle (taste audit 2026-10-12, MI-5) */
 const appControls = page.document.querySelectorAll('.app [data-act^="scenario:"]').length;
 const resets=[];
-for (const name of ['empty','negative','missing-rate','incomplete','hidden','long','sub-issues','sub-lifecycle']) {
+for (const name of ['empty','negative','missing-rate','incomplete','hidden','long','sub-issues','sub-lifecycle','capital-zero','capital-one','capital-two','capital-partial','capital-empty-range']) {
  page.document.querySelector(`[data-act="scenario:${name}"]`).click();
  page.document.querySelector('[data-act="scenario:normal"]').click();
  resets.push(before===page.run('JSON.stringify(D)'));

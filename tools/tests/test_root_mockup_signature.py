@@ -981,7 +981,7 @@ def chrome_cases(cases, wait=300, budget=4000, prelude='', keep_errors=False, fl
             host = pathlib.Path(folder) / 'host.html'
             host.write_text("<!doctype html><body style='margin:0'><script>const out=[];let got=0;addEventListener('message',e=>{const [i,o]=e.data;if(out[i]===undefined){out[i]=o;if(++got===" + str(len(batch))
                             + "){const pre=document.createElement('pre');pre.id='__out';pre.textContent=JSON.stringify(out);document.body.appendChild(pre)}}});</script>" + ''.join(frames) + "</body>")
-            result = subprocess.run([str(CHROME), '--headless=new', '--disable-gpu', '--window-size=1600,1100', f'--virtual-time-budget={budget}', *flags, '--dump-dom', f'file://{host}'],
+            result = subprocess.run([str(CHROME), '--headless=new', '--disable-gpu', '--window-size=1600,1100', f'--virtual-time-budget={budget}', '--no-first-run', '--no-default-browser-check', *flags, f'--user-data-dir={pathlib.Path(folder) / "profile"}', '--dump-dom', f'file://{host}'],
                                     capture_output=True, text=True, timeout=90 + 30 * len(batch))
         found = re.search(r'<pre id="__out">(.*?)</pre>', result.stdout, re.S)
         assert found, result.stderr[-400:]
