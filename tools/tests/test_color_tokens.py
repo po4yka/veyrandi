@@ -95,6 +95,21 @@ class WriteAndCheckTests(unittest.TestCase):
         media = page.split("@media (prefers-contrast: more){")[1]
         self.assertIn(".app.ink:not(.dark)[data-pal=slate] .lead,.app:not(.dark)[data-pal=slate] .lead.cs-inkcard{--tint:#C2E2FF", media)
 
+    def test_ink_lead_keep_resets_every_generated_token(self):
+        opts = 'ink-lead=".app.ink:not(.dark){pal} .lead" ink-lead-keep=".app.ink:not(.dark) .pagebg .lead:not(.cs-inkcard)"'
+        self.ws.page.write_text(PAGE.replace('scope=".app"', 'scope=".app" ' + opts))
+        result = self.ws.run("--write", "--target", self.ws.page)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        region = self.ws.page.read_text().split("/* color-tokens:end css */")[0]
+        keep = region.split(".app.ink:not(.dark) .pagebg .lead:not(.cs-inkcard){")[1].split("}")[0]
+        names = {k for k, v in (d.split(":") for d in keep.split(";"))}
+        self.assertTrue(all(v == "inherit" for _, v in (d.split(":") for d in keep.split(";"))))
+        for token in ("--label", "--label2", "--cap", "--pos", "--c-housing", "--on-identity", "--tint", "--on-tint", "--ink", "--track"):
+            self.assertIn(token, names)
+        self.assertNotIn("--bg", names)
+        self.assertTrue(region.rstrip().endswith("}"), "the keep rule closes the region after the media block")
+        self.assertGreater(region.index(".pagebg .lead:not(.cs-inkcard){"), region.index("@media (prefers-contrast: more){"))
+
     def test_write_colorsets_has_light_dark_and_high_contrast_appearances(self):
         result = self.ws.run("--write", "--target", "colorsets")
         self.assertEqual(result.returncode, 0, result.stderr)

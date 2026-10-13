@@ -8,9 +8,10 @@ The token source (docs/design/color-tokens.json) stores every value. This tool o
 Exit codes: 0 success, 1 drift or gate failure, 2 invalid input.
 
 Page markers:
-  /* color-tokens:begin css scope=".app" [ic-class] [ink-lead="SEL{pal} .lead|..."] */ ... /* color-tokens:end css */
-  ic-class also writes the IC values under SCOPE.ic (the design index board). ink-lead writes the dark values for the
-  Ink lead sheet; {pal} is replaced by [data-pal=ID] in the palette rules.
+  /* color-tokens:begin css scope=".app" [ic-class] [ink-lead="SEL{pal} .lead|..."] [ink-lead-keep="SEL|..."] */ ... /* color-tokens:end css */
+  ic-class also writes the IC values under SCOPE.ic (the design index board). ink-lead writes the dark values for a
+  dark sheet in the light appearance (the Ink lead, the ink card, dark system surfaces); {pal} is replaced by
+  [data-pal=ID] in the palette rules. ink-lead-keep makes every such token inherit inside light content of a dark sheet.
   /* color-tokens:begin js */ ... /* color-tokens:end js */
 """
 import argparse
@@ -160,6 +161,7 @@ def render_css(d, args):
     scope, ic_class = scope_match.group(1), 'ic-class' in args.split()
     lead_match = re.search(r'ink-lead="([^"]+)"', args)
     lead_templates = lead_match.group(1).split('|') if lead_match else []
+    keep_match = re.search(r'ink-lead-keep="([^"]+)"', args)
 
     def block(m, cls):
         dark = '.dark' if BASE[m] == 'dark' else ''
@@ -179,6 +181,10 @@ def render_css(d, args):
 
     lines = block('light', '') + block('dark', '') + ink_lead('dark')
     lines += ['@media (prefers-contrast: more){'] + block('icl', '') + block('icd', '') + ink_lead('icd') + ['}']
+    if keep_match:
+        # Light content inside a dark lead keeps the page values: every token that ink-lead sets inherits.
+        names = [k for k in mode_values(d, 'light') if k != '--bg'] + list(palette_values(d, next(iter(d['palettes'])), 'light'))
+        lines.append(rule(','.join(keep_match.group(1).split('|')), {k: 'inherit' for k in names}))
     if ic_class:
         lines += block('icl', '.ic') + block('icd', '.ic')
     return '\n'.join(lines) + '\n'

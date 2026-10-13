@@ -33,7 +33,7 @@
 /* --- color tokens: generated from docs/design/color-tokens.json by `python3 tools/color_tokens.py --write --target <this file>`.
    Do not edit between the markers. The Ink lead and the Ink card are dark sheets in the light appearance, so the ink-lead rules
    give their content the dark values. --- */
-/* color-tokens:begin css scope=".app" ink-lead=".app.ink:not(.dark){pal} .lead|.app:not(.dark){pal} .lead.cs-inkcard|.app:not(.dark){pal} .pagebg.ucy-lock|.app:not(.dark){pal} .ucy-isl" */
+/* color-tokens:begin css scope=".app" ink-lead=".app.ink:not(.dark){pal} .lead|.app:not(.dark){pal} .lead.cs-inkcard|.app:not(.dark){pal} .pagebg.ucy-lock|.app:not(.dark){pal} .ucy-isl" ink-lead-keep=".app.ink:not(.dark) .pagebg .lead:not(.cs-inkcard)" */
 .app{--bg:#FFFFFF;--label:#000000;--label2:rgba(60,60,67,.77);--label3:rgba(60,60,67,.3);--cap:rgba(60,60,67,.89);--sep:rgba(60,60,67,.29);--fill:rgba(120,120,128,.16);--fill2:rgba(118,118,128,.12);--pos:#057836;--warn:#8E5300;--neg:#B71824;--c-housing:#86323E;--c-eating:#8E7002;--c-fees:#5E7F57;--c-groceries:#07858A;--c-transport:#076E8B;--c-travel:#0E519A;--c-subs:#60437E;--c-health:#733B68;--c-uncat:#6C6C70;--on-identity:#FFFFFF;--tile-mix:14%}
 .app[data-pal=slate]{--tint:#3D5E7A;--on-tint:#FFFFFF;--ink:#1B2025;--neutral:#7A8187;--track:rgba(27,32,37,.08);--cv-deep:#173044;--cv-mid:#537693;--cv-pale:#C8DAEA}
 .app[data-pal=sage]{--tint:#3C635E;--on-tint:#FFFFFF;--ink:#192120;--neutral:#798281;--track:rgba(25,33,32,.08);--cv-deep:#163430;--cv-mid:#537A75;--cv-pale:#C8DDD9}
@@ -66,6 +66,7 @@
 .app.ink:not(.dark)[data-pal=stone] .lead,.app:not(.dark)[data-pal=stone] .lead.cs-inkcard,.app:not(.dark)[data-pal=stone] .pagebg.ucy-lock,.app:not(.dark)[data-pal=stone] .ucy-isl{--tint:#EDDACA;--on-tint:#160A02;--ink:#FCF7F3;--neutral:#A29D9A;--track:rgba(252,247,243,.14);--cv-deep:#362B21;--cv-mid:#7E6E60;--cv-pale:#DFD6CD}
 .app.ink:not(.dark)[data-pal=graphite] .lead,.app:not(.dark)[data-pal=graphite] .lead.cs-inkcard,.app:not(.dark)[data-pal=graphite] .pagebg.ucy-lock,.app:not(.dark)[data-pal=graphite] .ucy-isl{--tint:#DEDEDE;--on-tint:#0D0D0D;--ink:#F8F8F8;--neutral:#9E9E9E;--track:rgba(248,248,248,.14);--cv-deep:#2E2E2E;--cv-mid:#717171;--cv-pale:#D7D7D7}
 }
+.app.ink:not(.dark) .pagebg .lead:not(.cs-inkcard){--label:inherit;--label2:inherit;--label3:inherit;--cap:inherit;--sep:inherit;--fill:inherit;--fill2:inherit;--pos:inherit;--warn:inherit;--neg:inherit;--c-housing:inherit;--c-eating:inherit;--c-fees:inherit;--c-groceries:inherit;--c-transport:inherit;--c-travel:inherit;--c-subs:inherit;--c-health:inherit;--c-uncat:inherit;--on-identity:inherit;--tile-mix:inherit;--tint:inherit;--on-tint:inherit;--ink:inherit;--neutral:inherit;--track:inherit;--cv-deep:inherit;--cv-mid:inherit;--cv-pale:inherit}
 /* color-tokens:end css */
 /* Ink lead (owner proposal, light appearance only): a near-black sheet. The generated ink-lead rules set its ink, status, identity, and tint. */
 .app.ink:not(.dark){--lead:#131315;--lead-fill:rgba(255,255,255,.10)}
@@ -357,7 +358,6 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 
 /* light cards in the page under an Ink sheet: the generated ink-lead rules match every lead sheet, so these cards take back
    the light values of the page (each generated token inherits from the page). The inkcard keeps its own dark values. */
-.app.ink:not(.dark) .pagebg .lead:not(.cs-inkcard){--label:inherit;--label2:inherit;--label3:inherit;--cap:inherit;--sep:inherit;--fill:inherit;--fill2:inherit;--pos:inherit;--warn:inherit;--neg:inherit;--c-housing:inherit;--c-eating:inherit;--c-fees:inherit;--c-groceries:inherit;--c-transport:inherit;--c-travel:inherit;--c-subs:inherit;--c-health:inherit;--c-uncat:inherit;--on-identity:inherit;--tile-mix:inherit;--tint:inherit;--on-tint:inherit;--ink:inherit;--neutral:inherit;--track:inherit;--cv-deep:inherit;--cv-mid:inherit;--cv-pale:inherit}
 .app.ink:not(.dark) .pagebg .lead:not(.cs-inkcard).pressed::after{background:rgba(0,0,0,.06)}
 
 /* poster: hero at 7/6 of the lead size (56 at L), sentence at 0.86 (19 at L), more space */
