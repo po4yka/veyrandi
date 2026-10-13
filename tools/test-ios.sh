@@ -32,7 +32,7 @@ python3 tools/verify-project.py
 mkdir -p .local-output
 selection=(-parallel-testing-enabled NO)
 case "$lane" in
-    unit) selection+=(-only-testing:VeyrandiCoreTests -only-testing:VeyrandiMotionTests -only-testing:VeyrandiTypographyTests -only-testing:VeyrandiCardTests -only-testing:VeyrandiShellTests -only-testing:VeyrandiApplicationTests -only-testing:VeyrandiIntegrationsTests) ;;
+    unit) selection+=(-only-testing:VeyrandiCoreTests -only-testing:VeyrandiMotionTests -only-testing:VeyrandiTypographyTests -only-testing:VeyrandiCardTests -only-testing:VeyrandiShellTests -only-testing:VeyrandiApplicationTests -only-testing:VeyrandiIntegrationsTests -only-testing:VeyrandiPersistenceTests) ;;
     ui) selection+=(-only-testing:VeyrandiUITests) ;;
     ipad) selection+=(
         -only-testing:VeyrandiUITests/ShellIPadTests

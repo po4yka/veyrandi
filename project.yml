@@ -154,6 +154,22 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.integrationstests
         GENERATE_INFOPLIST_FILE: "YES"
+  VeyrandiPersistenceTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests/VeyrandiPersistenceTests
+    dependencies:
+      - package: Veyrandi
+        product: VeyrandiPersistence
+      - package: Veyrandi
+        product: VeyrandiApplication
+      - package: Veyrandi
+        product: VeyrandiCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.persistencetests
+        GENERATE_INFOPLIST_FILE: "YES"
   VeyrandiUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -210,6 +226,7 @@ schemes:
         - VeyrandiShellTests
         - VeyrandiApplicationTests
         - VeyrandiIntegrationsTests
+        - VeyrandiPersistenceTests
         - VeyrandiUITests
         - VeyrandiE2ETests
         - VeyrandiSnapshotTests

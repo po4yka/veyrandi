@@ -20,10 +20,14 @@ let package = Package(
         .library(name: "VeyrandiUI", targets: ["VeyrandiUI"]),
         .library(name: "VeyrandiApplication", targets: ["VeyrandiApplication"]),
         .library(name: "VeyrandiIntegrations", targets: ["VeyrandiIntegrations"]),
+        .library(name: "VeyrandiPersistence", targets: ["VeyrandiPersistence"]),
     ],
     targets: [
         .target(name: "VeyrandiCore", swiftSettings: swiftSettings),
         .target(name: "VeyrandiApplication", dependencies: ["VeyrandiCore"], swiftSettings: swiftSettings),
+        .target(
+            name: "VeyrandiPersistence", dependencies: ["VeyrandiApplication", "VeyrandiCore"],
+            swiftSettings: swiftSettings),
         .target(
             name: "VeyrandiIntegrations",
             dependencies: ["VeyrandiApplication", "VeyrandiCore"],
@@ -54,6 +58,9 @@ let package = Package(
             dependencies: ["VeyrandiIntegrations"],
             swiftSettings: swiftSettings
         ),
+        .testTarget(
+            name: "VeyrandiPersistenceTests",
+            dependencies: ["VeyrandiPersistence", "VeyrandiApplication", "VeyrandiCore"], swiftSettings: swiftSettings),
     ],
     swiftLanguageModes: [.v6]
 )

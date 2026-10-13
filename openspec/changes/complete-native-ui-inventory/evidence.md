@@ -15,3 +15,13 @@ Dedicated Simulator created for this chat: iPhone 17, iOS 27.0, `35497D69-484F-4
 ## Platform and privacy references
 
 SwiftData local `ModelConfiguration` URL, `allowsSave`, `.none` CloudKit and explicit save/transaction contracts were retrieved from Apple documentation through Context7. Local UserDefaults use is restricted to app-owned identity and preferences. Its privacy declaration follows [Apple required-reason documentation](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons). Live iCloud and financial provider configuration was requested from the user; those dependent routes are not yet enabled or accepted.
+
+## Durable local ledger acceptance
+
+The public repository first failed at runtime with `LedgerPersistenceError.unavailable` after a successful build (`a/repository-red.log`). The adapter now stores one typed validated current-format ledger snapshot, including command receipts, revisions and grouped Trash. Every call uses an isolated non-autosaving SwiftData context; local CloudKit synchronization is explicitly disabled.
+
+Real SDK checks cover source EUR 500 minus EUR 100 transfer and EUR 2 fee = EUR 398, destination EUR 100 plus EUR 100 = EUR 200, expense EUR 2; reopening and original-operation replay; real read-only `ModelContext.save()` failure (Cocoa 513); rollback after mutation; lost acknowledgement; stale revisions and changed payload; invalid/scoped archive inputs; full 38-digit exact values and grouped recovery.
+
+A two-instance test confirmed a lost-update race: both actors accepted the same reviewed generation and one event was overwritten (`a-entry/concurrency-red.log`). A per-store synchronous `Synchronization.Mutex` critical section now covers fresh read, original receipt lookup, generation comparison, Core application and explicit save. The unchanged test passes with one acceptance, one conflict, one retained event and successful original replay. This proves same-process serialization; the host app remains the sole financial writer across processes.
+
+`build-gate -- mise exec -- swift test --jobs 4 --filter NativeLedger` ran in an isolated source snapshot containing only the intended foundation change. `foundation-isolated-green.log`: exit 0, 11 tests across five suites. Its Xcode graph was generated from its manifest; the native unit lane includes the new Persistence test target. This validation does not claim any later UI, sharing, capture or live-service behavior.

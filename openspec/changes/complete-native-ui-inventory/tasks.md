@@ -2,8 +2,8 @@
 
 ## 1. Durable setup and financial write boundary
 
-- [ ] 1.1 Observe expected red for persistent setup, transfer/fee, failure, replay, restart and invalid restore at the public repository boundary.
-- [ ] 1.2 Implement the checked local adapter and Application commands; prove atomicity, rollback, receipt recovery and relaunch, record evidence and commit the behavior on main.
+- [x] 1.1 Observe expected red for persistent setup, transfer/fee, failure, replay, restart and invalid restore at the public repository boundary.
+- [x] 1.2 Implement the checked local adapter and Application commands; prove atomicity, rollback, receipt recovery and relaunch, record evidence and commit the behavior on main.
 
 ## 2. Native entry and capture
 
