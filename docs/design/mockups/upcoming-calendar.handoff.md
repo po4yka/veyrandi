@@ -326,3 +326,7 @@ screen (440 x 956 pt), and the 62 pt screen corners were correct and did not cha
   native probe (a SwiftUI `List` under a large title, scrolled). The band keeps
   the page or lead color of the mockup. Checked: `ScrollEdgeTests` and a
   headless Chrome screenshot of the scrolled Overview.
+- Glass: the light rim is 20 % black (was 10 %) and the light shadow is
+  `0 4px 14px` at 5 % (was `0 8px 24px` at 8 %). The dark fill and rim already
+  matched the probe (bar 32 on black, rim about 90) and did not change.
+  Source: the iOS 27.0 native probe and the Files tab bar. Checked: `GlassTests`.

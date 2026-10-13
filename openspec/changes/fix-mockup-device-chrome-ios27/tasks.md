@@ -19,7 +19,7 @@
 
 ## 5. Glass and tab selection
 
-- [ ] 5.1 Add a failing test for the glass rim, shadow, and dark tab lens, then fix and observe green.
+- [x] 5.1 Add a failing test for the glass rim, shadow, and dark tab lens, then fix and observe green.
 
 ## 6. Menu and sheet
 

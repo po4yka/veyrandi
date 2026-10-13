@@ -24,12 +24,12 @@
 /* --- page tokens, light --- */
 .app{
   --bg:#FFFFFF; --label:#000; --label2:rgba(60,60,67,.60); --label3:rgba(60,60,67,.30); --cap:rgba(60,60,67,.80);
-  --sep:rgba(60,60,67,.29); --edge-line:rgba(0,0,0,.10); --fill:rgba(120,120,128,.16); --fill2:rgba(118,118,128,.12);
+  --sep:rgba(60,60,67,.29); --edge-line:rgba(0,0,0,.10); --tab-lens:rgba(118,118,128,.12); --fill:rgba(120,120,128,.16); --fill2:rgba(118,118,128,.12);
   --ink:#1D1D1F; --track:rgba(118,118,128,.16);
   --pos:#00812F; --warn:#B94E00; --neg:#D41329; --neutral:#6C6C70;
   --c-housing:#7D5B43; --c-groceries:#008575; --c-eating:#A16A00; --c-transport:#007EAE; --c-travel:#743DD4;
   --c-subs:#B02FC2; --c-health:#C4267A; --c-fees:#6A7B27; --c-uncat:#6C6C70;
-  --glass-fill:rgba(250,250,253,.72); --glass-rim:rgba(255,255,255,.95); --glass-edge:rgba(0,0,0,.10); --glass-shadow:rgba(0,0,0,.08);
+  --glass-fill:rgba(250,250,253,.72); --glass-rim:rgba(255,255,255,.95); --glass-edge:rgba(0,0,0,.20); --glass-shadow:rgba(0,0,0,.05);
   --glass-ink:#000;
   --status-ink:#000;
   /* lead sheet: the grouped background (Paper) by default */
@@ -40,7 +40,7 @@
 }
 .app.dark{
   --bg:#000; --label:#FFF; --label2:rgba(235,235,245,.60); --label3:rgba(235,235,245,.30); --cap:rgba(235,235,245,.60);
-  --sep:rgba(84,84,88,.65); --edge-line:rgba(255,255,255,.10); --fill:rgba(120,120,128,.32); --fill2:rgba(118,118,128,.22);
+  --sep:rgba(84,84,88,.65); --edge-line:rgba(255,255,255,.10); --tab-lens:rgba(0,0,0,.68); --fill:rgba(120,120,128,.32); --fill2:rgba(118,118,128,.22);
   --ink:#F2F2F7; --track:rgba(118,118,128,.28);
   --pos:#30D158; --warn:#FF9230; --neg:#FF5B5D; --neutral:#98989D;
   --c-housing:#B78A66; --c-groceries:#00DAC3; --c-eating:#FFD600; --c-transport:#53D1FF; --c-travel:#B082F7;
@@ -144,7 +144,7 @@ aside h2:first-child{margin-top:0}
 .in-lead .toolbar .ttl{color:var(--lead-ink)}
 .past-title .toolbar .ttl{opacity:1}
 .glass{background:var(--glass-fill);backdrop-filter:blur(16px) saturate(180%);-webkit-backdrop-filter:blur(16px) saturate(180%);
-  box-shadow:inset 0 0 0 .5px var(--glass-rim),inset 0 1px 0 var(--glass-rim),0 0 0 .67px var(--glass-edge),0 8px 24px var(--glass-shadow),0 1px 3px rgba(0,0,0,.06)}
+  box-shadow:inset 0 0 0 .5px var(--glass-rim),inset 0 1px 0 var(--glass-rim),0 0 0 .67px var(--glass-edge),0 4px 14px var(--glass-shadow),0 1px 3px rgba(0,0,0,.06)}
 /* glass over the ink lead (light appearance): the dark variant; the tab bar keeps the page tokens */
 .ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(255,255,255,.13);--glass-rim:rgba(255,255,255,.35);--glass-edge:rgba(0,0,0,.40);--glass-shadow:rgba(0,0,0,.40);--glass-ink:#FFF}
 .tb{height:44px;min-width:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;font:400 17px var(--font-content);color:var(--glass-ink);border:0;cursor:pointer;transition:color var(--mo-dur-short);box-sizing:border-box}
@@ -480,7 +480,7 @@ svg.pace .ann-sym{color:var(--lead-neg);fill:currentColor}
 .tabbar{position:absolute;left:21px;right:21px;bottom:21px;min-height:62px;border-radius:31px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;z-index:15;box-sizing:border-box}
 .tabbar .tab-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:1;min-width:0;min-height:54px;padding:6px 2px;border-radius:27px;color:var(--label);font:600 10px var(--font-content);text-decoration:none;border:0;background:none;cursor:pointer;letter-spacing:-.01em}
 .tabbar .tab-item .sf{font-size:22px}
-.tabbar .tab-item[aria-current=page]{background:var(--fill2);color:var(--tint)}
+.tabbar .tab-item[aria-current=page]{background:var(--tab-lens);color:var(--tint)} /* iOS 27: the dark lens is darker than the bar (10 on 32), the light lens a quiet fill */
 .tabbar .tab-item span{max-width:100%;white-space:nowrap}.app[lang=ru] .tabbar .tab-item{padding-left:0;padding-right:0;letter-spacing:-.03em}
 .home{position:absolute;left:calc(50% - 72px);bottom:8px;width:144px;height:5px;border-radius:3px;background:var(--label);opacity:.9;z-index:16}
 

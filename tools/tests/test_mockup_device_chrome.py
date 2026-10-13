@@ -147,5 +147,32 @@ class ScrollEdgeTests(unittest.TestCase):
         self.assertEqual(px(rule(source('root-screens.html'), '.app.ipd .edge'), 'height'), 86)
 
 
+GLASS_FILES = ('root-screens.html', 'upcoming-calendar.html', 'widgets.html', 'card-use-cases.html', 'difference-card.html')
+TAB_JS = """
+const app = document.querySelector('.device .app'), tab = app.querySelector('.tabbar .tab-item[aria-current=page]');
+const read = (dark) => { app.classList.toggle('dark', dark); return getComputedStyle(tab).backgroundColor; };
+return {light: read(false), dark: read(true)};
+"""
+
+
+class GlassTests(unittest.TestCase):
+    """iOS 27.0 native probe: a defined light rim, a faint shadow, and a dark selected-tab lens darker than the bar."""
+
+    def test_light_glass_has_a_defined_rim_and_a_small_shadow(self):
+        for name in GLASS_FILES:
+            with self.subTest(name=name):
+                light = rule(source(name), '.app')
+                self.assertIn('--glass-edge:rgba(0,0,0,.20)', light)
+                self.assertIn('--glass-shadow:rgba(0,0,0,.05)', light)
+        for name in ('root-screens.html', 'upcoming-calendar.html'):
+            with self.subTest(name=name):
+                self.assertIn('0 4px 14px var(--glass-shadow)', rule(source(name), '.glass'))
+
+    def test_dark_selected_tab_lens_is_darker_than_the_bar(self):
+        got = render('root-screens.html', 'frame=1', TAB_JS)
+        self.assertEqual(got['light'], 'rgba(118, 118, 128, 0.12)')
+        self.assertEqual(got['dark'], 'rgba(0, 0, 0, 0.68)')
+
+
 if __name__ == '__main__':
     unittest.main()

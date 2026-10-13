@@ -2628,3 +2628,11 @@ screen (440 x 956 pt), and the 62 pt screen corners were correct and did not cha
   the page or lead color of the mockup. Checked: `ScrollEdgeTests` and a
   headless Chrome screenshot of the scrolled Overview.
   On iPad the band ends at the toolbar row (y = 86); iPadOS 27 is not measured.
+- Glass: the light rim is 20 % black (was 10 %) and the light shadow is
+  `0 4px 14px` at 5 % (was `0 8px 24px` at 8 %). The dark fill and rim already
+  matched the probe (bar 32 on black, rim about 90) and did not change.
+  Source: the iOS 27.0 native probe and the Files tab bar. Checked: `GlassTests`.
+- Tab selection: in dark appearance the selected tab lens is black 68 %
+  (`--tab-lens`), darker than the bar, as in iOS 27 (10 on a 32 bar). It was a
+  lighter fill. Light keeps the quiet `fill-2` lens. Checked: `GlassTests` and a
+  dark headless Chrome screenshot next to the probe.

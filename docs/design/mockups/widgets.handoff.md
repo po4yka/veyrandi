@@ -323,3 +323,5 @@ the native Live Activity regions.
 - Status bar: the Lock Screen glyphs use the iOS 27 boxes of the app status bar:
   signal 22.33 x 15, Wi-Fi 20.67 x 15.33, and battery 32.33 x 15, from x = 302
   to 394. Checked: `StatusBarTests`.
+- Glass tokens: the light rim is 20 % black and the light shadow 5 %, as in the
+  app mockups. Checked: `GlassTests`.

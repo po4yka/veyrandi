@@ -30,7 +30,7 @@ the Live Activity sensor gap, so that one later measurement changes one value.
 
 | Component | Values |
 | --- | --- |
-| Tab bar (iPhone) | glass capsule 398 x 62 at 21 from the sides and bottom, radius 31; five tabs, 54-pt buttons; selected: lens + tint icon and label (SF 10 Semibold); filled symbol variant when it exists |
+| Tab bar (iPhone) | glass capsule 398 x 62 at 21 from the sides and bottom, radius 31; five tabs, 54-pt buttons; selected: lens + tint icon and label (SF 10 Semibold); filled symbol variant when it exists; the lens is `fill-2` in light and black 68 % in dark, darker than the bar (iOS 27) |
 | Toolbar row | y 62–116 (iPhone) or 32–86 (iPad); 44-pt glass circles and capsules; groups in one capsule; one prominent (tint) action per view |
 | Large title | SF 34 Bold, row 52, x = 20; inline title SF 17 Semibold after scroll |
 | Scroll edge | after scroll, a hard band from the top to the toolbar bottom (y 116; iPad 86): the page color at 96 %, 20-pt blur, no fade, and a 0.33-pt hairline at 10 % ink (black in light, white in dark). iOS 27 removed the soft iOS 26 fade (iOS 27.0 native probe) |
@@ -42,13 +42,14 @@ the Live Activity sensor gap, so that one later measurement changes one value.
 | List section | radius 26 at margin 20; rows 52 (68 for two lines); separators inset to the text |
 | Buttons | content: filled tint 34.33 high, radius 17.17; large 50.33, radius 25.17 |
 
-Liquid Glass recipe (approximation; real glass refracts and adapts):
+Liquid Glass recipe (approximation; real glass refracts and adapts). iOS 27 draws a defined rim
+and a faint shadow; the dark fill and rim below match the iOS 27.0 native probe:
 
 ```css
 .glass { background: rgba(250,250,253,.72); backdrop-filter: blur(16px) saturate(180%);
   box-shadow: inset 0 0 0 .5px rgba(255,255,255,.95), inset 0 1px 0 rgba(255,255,255,.95),
-    0 0 0 .67px rgba(0,0,0,.10), 0 8px 24px rgba(0,0,0,.08), 0 1px 3px rgba(0,0,0,.06); }
-/* dark: fill rgba(255,255,255,.13), rims .35 / rgba(0,0,0,.40), shadow 0 8px 24px rgba(0,0,0,.40) */
+    0 0 0 .67px rgba(0,0,0,.20), 0 4px 14px rgba(0,0,0,.05), 0 1px 3px rgba(0,0,0,.06); }
+/* dark: fill rgba(255,255,255,.13), rims .35 / rgba(0,0,0,.40), shadow 0 4px 14px rgba(0,0,0,.40) */
 /* Reduce Transparency: opaque #FFF / #1C1C1E, no blur. Increase Contrast: 1-pt outer border. */
 ```
 

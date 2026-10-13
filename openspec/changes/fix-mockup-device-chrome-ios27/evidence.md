@@ -49,3 +49,16 @@ Chrome. They do not prove native Liquid Glass, refraction, or VoiceOver.
   iPad had no edge height.
 - Green: 7 tests passed. A headless Chrome screenshot of the scrolled root shows
   the hard band and the hairline.
+
+## 5. Glass and tab selection
+
+- Measured (iOS 27.0, Files and the probe): the light rim is a defined 0.67 pt
+  line (down to 175 on white); the light shadow is faint (252 to 254 for about
+  12 pt). The dark bar is 32 on black with a rim near 90, and the selected lens is
+  10, darker than the bar. The audit statement that dark glass must be lighter was
+  wrong for the fill: the mockup fill already gives 33.
+- Red: `GlassTests` failed: 8 failures (light tokens in five files, the `.glass`
+  shadow in two files, and the dark lens).
+- Green: 9 tests passed. The card catalogs change only their light glass tokens.
+- Regression: `test_root_mockup_more_menu.py` (7) passed. In `test_mockup_design_audit_p2_catalogs.py`,
+  one browser test errored in the module run under load and passed alone (14 s).
