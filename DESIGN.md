@@ -32,14 +32,14 @@ graphics, and responsive motion work together.
 | Composition | Expressive main blocks with compact supporting blocks |
 | Block size | Determined by content; no manual size presets |
 | Navigation | Overview, Transactions, Planning, Capital, Analytics |
-| Palette | Selectable palettes; unusual blue-to-turquoise shades by default; the tint keeps one hue in light and dark appearance (2026-10-06) |
-| Color use | Neutral first: content color marks categories, income, errors, and warnings; the palette tint marks controls, the current period of a trend line, and context covers (2026-10-05) |
+| Palette | Four muted palettes from one recipe: Slate (default), Sage, Stone, and Graphite; the tint keeps one hue in light and dark appearance and meets the text floor (2026-10-13) |
+| Color use | Neutral first: content color marks categories, income, errors, and warnings; the palette tint marks interactive controls, the current period of a trend line, and context covers; each color cue has a non-color cue (2026-10-05, 2026-10-13) |
 | Typography | Geist for hero figures and summary sentences; the system font for other content (2026-10-06) |
 | Summary sentence | At most one summary sentence card per screen, with optional inline chips (2026-10-06) |
 | Block content | One question per block; scope once per screen; explanations in detail (2026-10-06) |
 | Story pages | Month review, debt payoff, and trip summary as story pages (2026-10-06) |
 | Gradients | None in app surfaces or illustrations; launcher material studies have a separate scope in section 9 (2026-10-08) |
-| Theme | Follow the system; allow manual light or dark appearance |
+| Theme | Follow the system; allow manual light or dark appearance; each custom color has light, dark, and Increase Contrast values that pass the contrast gate (2026-10-13) |
 | Transaction entry | Input-method chooser by default; amount-first and full-form alternatives |
 | Analysis | Insight cards and detailed reports with varied charts and animations |
 | Conversation | AI dialogue is an additional analysis route |
@@ -72,7 +72,14 @@ below mark them **Owner decision (2026-10-06)**. After a native prototype on the
 date, the owner also accepted the chip fit rule and the hidden-mode rule of section
 4. Later the same day, the owner kept the Overview difference as a hero figure,
 accepted the block content rule (section 4), and added story pages to the product
-scope (section 7). Section 11 also records a contrast decision of the same date.
+scope (section 7). The contrast decision of the same date is replaced on 2026-10-13.
+
+On 2026-10-13 the owner accepted a rebuilt color system (section 9): four muted
+palettes with Slate as the default, tuned secondary label colors, a new category
+identity set, Increase Contrast values, and contrast floors with a failing gate
+(sections 9 and 11). It replaces the palettes of 2026-10-06 and 2026-10-08, the
+contrast decision of 2026-10-06, and the hue reasoning of the Fees decision of
+2026-10-12.
 
 The [product decisions](docs/product-decisions.md) record full-scope defaults and
 conditional service gates. Account balances can be negative and multi-currency;
@@ -91,8 +98,8 @@ The [root-screen mockup](docs/design/mockups/root-screens.html) of 2026-10-07 sh
 the five root screens on iPhone: one grouped-background lead sheet with the large title,
 the period control, the hero figure, the summary sentence where section 4 allows one,
 and the chart, then plain sections with inset hairlines. The sheet is the surface of the
-first block in the Customize order. The owner accepted Harbor as the default palette
-and restrained sticker accents on 2026-10-08. Paper remains the default lead surface;
+first block in the Customize order. The owner accepted restrained sticker accents
+on 2026-10-08; Slate is the default palette since 2026-10-13. Paper remains the default lead surface;
 the Ink variant remains a proposal. The daily Over time chart with income dots
 replaced the income marker proposal on 2026-10-11 (section 5). The owner accepted
 the 48 pt hero of the lead sheet on 2026-10-07 (section 2). The mockup is a review aid;
@@ -140,8 +147,8 @@ a compact Overview tile figure is not a hero figure. It uses the system font,
 semibold, with tabular figures, so that the tiles do not compete with the lead hero.
 The currency symbol or code of a hero figure is
 smaller, at about 0.6 of the digit size, in Medium weight. It uses the caption color
-for financial text, selected for readable currency at its actual size. A readable
-system secondary label color is also suitable. It sits on the digit baseline.
+(`--cap`) for financial text. The secondary label color (`--label2`) is also
+suitable; both meet the text floor (section 9). It sits on the digit baseline.
 The locale sets the order, for example
 "€1,234.50" and "1 234,50 €". The sign stays with the digits. The figure becomes
 smaller as one unit, and a currency symbol never stands alone on a line. VoiceOver
@@ -180,7 +187,8 @@ expense categories and trips. Keep one icon family within category and context
 collections. These content icons do not replace the symbols of native controls.
 
 **Owner decision (2026-10-05):** a category uses a Lucide icon; Veyrandi offers no emoji
-category icons. A category color comes from the validated identity set (section 9).
+category icons. A category color comes from the category identity set of section 9,
+and the icon and the name always show with it.
 
 An icon supports a readable name; it does not carry essential meaning through
 shape, color, or movement alone. Match optical size, stroke weight, and alignment
@@ -233,7 +241,8 @@ own the scope. Each surface needs its own specification before implementation.
 
 **Owner decision (2026-10-05):** the first release has one app icon. It is designed
 monochrome-first for the default, dark, clear, and tinted appearances. Alternate
-icons follow in a later release.
+icons follow in a later release. The icon artwork does not use the color tokens of
+section 9, and a palette change does not change the icon.
 
 ## 4. Modular dashboard
 
@@ -560,8 +569,9 @@ of the day, Show operations, and Clear selection. List rows make the same select
 - A budget bar can show an even-pace marker: a thin tick in the label color at the
   share of the period that has passed.
 - A trend line of one measure, such as net worth or a balance, draws the earlier
-  periods in a neutral color and the current period in the palette tint. These are
-  two solid lines that meet at the start of the current period.
+  periods in the neutral color and the current period in the palette tint, with a
+  heavier stroke and an end dot (section 9). These are two solid lines that meet at
+  the start of the current period.
 
 **Design defaults for these charts:**
 
@@ -622,8 +632,8 @@ records and indicate missing or stale valuation/rate inputs.
   or Estimate in its text.
 - A period comparison shows cumulative expense lines on one day-of-month axis.
   The complete earlier period is a thin, solid, neutral line. The current period is
-  a solid line in the palette tint up to today. A label shows the difference at
-  today. Keep the totals table.
+  a heavier solid line in the palette tint up to today, with an end dot at today. A
+  label shows the difference at today. Keep the totals table.
 - Analytics reports use a Week, Month, and Year control and a named period stepper
   with an In progress line. A custom range stays in Filters. A year in progress
   shows a partial-year state. Week follows the person's week-start preference. The
@@ -670,14 +680,15 @@ records and indicate missing or stale valuation/rate inputs.
   caption, two figures, and the grid; the day-grouped list follows, with the day sum
   in each group header. Weeks follow the person's week-start preference; Monday
   is the mockup default. The grid uses square tiles with
-  16 pt corners. A tile with an item takes a light tint of the item color and holds
+  16 pt corners. A tile with an item takes the tile color of the item and holds
   one round disc with a glass rim; a busy day adds a "+N" count; the day number sits
   small in the bottom-right corner. **Owner decision (2026-10-07):** a subscription
   with a known merchant shows the merchant logo in white on a disc in the brand
-  color; every other item shows the category glyph in white on a disc in the
-  category color. The ring of a planned occurrence stays in the list rows. Today
-  shows its number in the tint pill; days outside the month stay muted and empty;
-  the selected day has a keyline in the label color. The sheet's one action is a
+  color; every other item shows the category glyph in the on-identity color on a
+  disc in the category color (section 9). The ring of a planned occurrence stays in
+  the list rows. Today shows its number in the on-tint color on the tint pill; days
+  outside the month stay muted and empty; the selected day has a keyline in the
+  label color. The sheet's one action is a
   glass capsule at the bottom. Each tile is one accessible element with the day,
   the count, and the sum. The [Upcoming calendar mockup](docs/design/mockups/upcoming-calendar.html)
   of 2026-10-07 shows it.
@@ -687,7 +698,7 @@ records and indicate missing or stale valuation/rate inputs.
 - **Owner decision (2026-10-05):** a planned occurrence shows its category icon in
   a solid ring of the category color, with no filled tile. This applies in every
   list, including Overview Upcoming and Transactions. The ring remains visible on
-  its surface; no numeric contrast minimum applies. It is never dashed, so it
+  its surface at the graphics floor of 3:1 (section 9). It is never dashed, so it
   does not look like the
   Uncategorized icon; an uncategorized planned occurrence uses a solid neutral ring.
   The row keeps full opacity, and the amount stays in the label color. A
@@ -857,8 +868,9 @@ plan (F-104), and a trip summary (F-052).
   timed slides.
 - Layout: a cover, then three to five short paragraphs, then the source rows or a
   route to the report. A trip summary uses the context cover in solid palette
-  colors; a month review or a debt payoff uses a neutral cover with a neutral
-  icon, because the palette colors only context covers (section 9). No gradient.
+  cover colors; a month review or a debt payoff uses a neutral cover with a neutral
+  icon, because the palette colors only context covers (section 9). Cover text is
+  white and sits only on the deep cover color. No gradient.
 - Paragraphs: the summary sentence style of section 4. Data spans use the label
   color, connective words use the secondary label color, and one paragraph can hold
   at most three amounts or counts. A chip follows the chip rules of section 4.
@@ -929,52 +941,238 @@ participant's unrelated personal transactions.
 
 ### Palette and appearance
 
+**Owner decision (2026-10-13):** this subsection replaces the palette, tint, and
+contrast rules of 2026-10-06 and 2026-10-08. The owner accepted the values below on
+2026-10-13. The [token source](docs/design/color-tokens.json) stores them, and
+`tools/color_tokens.py` writes every copy from it. This subsection and the token
+source state the same values; `tools/tests/test_design_md_colors.py` compares them.
+To change a value, change the token source and this subsection together.
+
 Use system semantic backgrounds, foregrounds, separators, and native control
-states. System appearance is the default; Settings permits Light or Dark.
-The selected palette adapts to both appearances and the system material settings.
+states. System appearance is the default; Settings permits Light or Dark. Each
+custom color has four values: light, dark, Increase Contrast light (IC light), and
+Increase Contrast dark (IC dark). No surface changes with the palette.
 
-The following are **selected design defaults** for the palette colors. They are
-not pre-approved text/background contrast pairs. Each color is a solid fill; no
-gradient blends them.
+**Color layers.** Four layers supply every color:
 
-| Palette | Deep color | Middle color | Pale color | Character |
+| Layer | Tokens | Source | Changes with palette |
+| --- | --- | --- | --- |
+| System | `--bg`, `--label`, `--label2`, `--label3`, `--cap`, `--sep`, `--fill`, `--fill2`, the glass tokens, the lead surfaces | Apple semantic colors; `--label2` and `--cap` have tuned alphas | No |
+| Palette | `--tint`, `--on-tint`, `--ink`, `--neutral`, `--track`, `--cv-deep`, `--cv-mid`, `--cv-pale` | The palette and cover tables | Yes |
+| Status | `--pos`, `--warn`, `--neg` | The status table | No |
+| Identity | `--c-housing` to `--c-health`, `--c-uncat`, `--on-identity`, `--tile-mix` | The category table | No |
+
+Status and identity colors are the same in every palette, so their meaning stays
+stable. The roles are:
+
+| Role | Token | Use |
+| --- | --- | --- |
+| Label | `--label` | Primary text, financial values, and data spans |
+| Secondary label | `--label2` | Connective words, captions, secondary row lines, and placeholders |
+| Caption | `--cap` | The currency symbol of a hero figure and other small financial text |
+| Tertiary label | `--label3` | Disabled controls and decorative text only |
+| Tint | `--tint` | Interactive controls and the current period of a trend line (list below) |
+| On-tint | `--on-tint` | Text and symbols on a tint fill |
+| Ink | `--ink` | Chart marks without a category, a total budget bar, and progress rings |
+| Neutral | `--neutral` | Earlier periods of a trend line and other quiet chart marks |
+| Track | `--track` | The empty track of a bar, a ring, or a strip |
+| Cover | `--cv-deep`, `--cv-mid`, `--cv-pale` | Context covers and artwork |
+| Status | `--pos`, `--warn`, `--neg` | Income, warnings, errors, and Over |
+| Identity | `--c-*` | Category glyphs, bars, rings, and strip segments |
+| On-identity | `--on-identity` | The glyph on a category disc |
+
+**System label colors.** `--label` is black in light appearance and white in dark
+appearance. `--label2`, `--cap`, and `--label3` use the Apple base label color
+(`#3C3C43` in light, `#EBEBF5` in dark) at the alphas below. The `--label2` and
+`--cap` alphas are the smallest values that meet the text floor on every surface
+of the mode and on `--fill` and `--fill2` over that surface. On the Ink lead,
+`--lead-ink2` and `--lead-cap` use the dark column. The track is `--ink` at the
+track alpha. A category tile mixes the category color into the actual surface at
+the tile mix.
+
+| Alpha | Light | Dark | IC light | IC dark |
 | --- | --- | --- | --- | --- |
-| Harbor, default | `#1F6F7F` | — | — | Deep harbor teal; dark tint `#4FB0BF` |
-| Lagoon | `#4358D8` | `#087F8C` | `#78DEC7` | Cobalt, deep turquoise, pale aquamarine |
-| Verdant | `#356B53` | `#76B798` | `#C1E3B8` | Forest green, muted mint, pale leaf |
-| Twilight | `#6554C0` | `#526CCB` | `#BDA9E8` | Violet, periwinkle, pale lilac |
-| Copper | `#A45C43` | `#BD7E60` | `#E5BA96` | Copper, warm clay, pale apricot |
+| `--label2` | 0.77 | 0.65 | 0.95 | 0.91 |
+| `--cap` | 0.89 | 0.77 | 1.00 | 1.00 |
+| `--label3` | 0.30 | 0.30 | 0.30 | 0.30 |
+| `--track` (of `--ink`) | 0.08 | 0.14 | 0.08 | 0.14 |
+| `--tile-mix` | 0.14 | 0.22 | 0.14 | 0.22 |
 
-**Owner decision (2026-10-06):** the tint keeps the hue of the deep color in both
-appearances. In the dark appearance, the tint is a lighter step of the same hue,
-selected for readable controls on dark surfaces during visual review. The middle
-and pale colors serve context covers and artwork; they are not control tints.
+`--label3` is only for disabled controls and decorative text, which the text floor
+does not cover. A placeholder uses `--label2`. `--sep`, `--fill`, and `--fill2`
+keep the Apple values: the separator is `#3C3C43` at 0.29 in light and `#545458`
+at 0.65 in dark; the fill is `#787880` at 0.16 and 0.32; the secondary fill is
+`#767680` at 0.12 and 0.22.
 
-Settings provides palette previews. Apply the selection consistently to control
-tints, context covers and artwork, and the current period of trend lines. Select
-readable control tints for the changed screen during ordinary visual review. Keep
-chart series identifiable and status meanings stable across palette changes.
+**Palettes.** Settings offers four muted palettes from one recipe, with a preview
+of each. Slate is the default. The owner's reference palettes of 2026-10-13 set
+the direction: low chroma, slate and sage hues, off-black and off-white, and even
+tonal scales. Character comes from material and light, not from hue. Slate is a
+blue slate, Sage a grey-green, Stone a warm grey, and Graphite a monochrome grey
+with no hue. A palette changes only the palette layer: the tint, a slight hue in
+the ink and the neutral, the track, and the cover colors. Earlier palette names
+have no alias; an unknown palette id selects Slate.
 
-**Owner decision (2026-10-05):** Veyrandi is neutral first. Content color marks meaning
-only: category identity, income, errors, and warnings. Other content uses the system
-label, secondary label, fill, and separator colors and a neutral chart ink. The chart
-ink is near the label color: near black in the light appearance and near white in
-the dark appearance. The palette tint marks interactive controls: the one prominent
-action, links, selection, toggles, and focus. It also marks the current period of a
-trend line and context covers and artwork. It does not color other chart marks, row
-icons, decorative tiles, or emphasis text. An information status and a reached goal
-are neutral and keep their symbol and word. Each colored element also has a text or
-symbol equivalent.
+| Palette | Role | Light | Dark | IC light | IC dark |
+| --- | --- | --- | --- | --- | --- |
+| Slate (default) | `--tint` | `#3D5E7A` | `#92B6D5` | `#254560` | `#C2E2FF` |
+|  | `--on-tint` | `#FFFFFF` | `#0A1723` | `#FFFFFF` | `#030E19` |
+|  | `--ink` | `#1B2025` | `#E8F0F6` | `#0D1217` | `#F3F9FF` |
+|  | `--neutral` | `#7A8187` | `#80878D` | `#636A70` | `#989FA6` |
+| Sage | `--tint` | `#3C635E` | `#92BBB5` | `#244A45` | `#BEE8E2` |
+|  | `--on-tint` | `#FFFFFF` | `#041A18` | `#FFFFFF` | `#00110F` |
+|  | `--ink` | `#192120` | `#E7F1EF` | `#0C1312` | `#F1FBF9` |
+|  | `--neutral` | `#798281` | `#7F8887` | `#626B6A` | `#97A19F` |
+| Stone | `--tint` | `#675849` | `#BFAE9E` | `#4E3F32` | `#EDDACA` |
+|  | `--on-tint` | `#FFFFFF` | `#1F1307` | `#FFFFFF` | `#160A02` |
+|  | `--ink` | `#221F1C` | `#F2EDE9` | `#14110E` | `#FCF7F3` |
+|  | `--neutral` | `#837F7C` | `#898581` | `#6C6864` | `#A29D9A` |
+| Graphite | `--tint` | `#5B5B5B` | `#B1B1B1` | `#424242` | `#DEDEDE` |
+|  | `--on-tint` | `#FFFFFF` | `#161616` | `#FFFFFF` | `#0D0D0D` |
+|  | `--ink` | `#1F1F1F` | `#EEEEEE` | `#121212` | `#F8F8F8` |
+|  | `--neutral` | `#808080` | `#868686` | `#696969` | `#9E9E9E` |
 
-**Owner decision (2026-10-08):** the four original palettes remain selectable
-alongside Harbor. A palette tint
-can be near a status hue, so a status always shows its symbol and word. The optional
-token report (section 11) can help assess these hue distances. Retune a category
-color when the rendered screen makes it look like a control or selected element.
+Each palette has one tint per mode, and the tint keeps one hue in both appearances.
+The tint meets 4.5:1 as text on every surface and fill of its mode, and 7:1 in IC.
+The same token therefore serves as text and as fill. There is no separate text
+tint and no darkened tint.
 
-Financial text sits on a surface with reliable contrast. A cover or an
-illustration uses solid palette colors, a context icon, artwork, or a photo. Where
-text shares that region, provide a stable, validated backing.
+**On-tint rule.** A fill in the tint uses `--on-tint` for its text and symbols.
+On-tint is white in light appearance, at 6.6:1 or more on the tint. In dark
+appearance it is a dark ink, because white on the dark-appearance tint is about
+2.1:1. Every prominent control sets its on-tint color explicitly; the native color
+is `ShellTintInk`. Where a system-drawn control draws white on the tint in dark
+appearance or in IC, set the on-tint color explicitly.
+
+**Covers.** A cover is a solid artwork block, like a photo, so it uses the same
+values in both appearances and in IC. Text on a cover is white and sits only on the
+deep color, at 7:1 or more. The mid and pale colors are artwork only and carry no
+text. Financial text sits on a surface with reliable contrast, not on artwork.
+
+| Palette | Deep (`--cv-deep`) | Mid (`--cv-mid`) | Pale (`--cv-pale`) |
+| --- | --- | --- | --- |
+| Slate | `#173044` | `#537693` | `#C8DAEA` |
+| Sage | `#163430` | `#537A75` | `#C8DDD9` |
+| Stone | `#362B21` | `#7E6E60` | `#DFD6CD` |
+| Graphite | `#2E2E2E` | `#717171` | `#D7D7D7` |
+
+**Ink lead.** The Ink lead is a dark sheet (`#131315`) in light appearance; it
+remains a proposal. Inside it, `--tint`, `--on-tint`, the status tokens, the
+category tokens, and `--on-identity` use their dark values, and their IC dark
+values under Increase Contrast. The token tool writes these overrides. The lead
+uses `--tint`; it has no separate lead tint. The lead surface does not change with
+the palette.
+
+**Status colors.**
+
+| Status | Token | Light | Dark | IC light | IC dark |
+| --- | --- | --- | --- | --- | --- |
+| Positive, income | `--pos` | `#057836` | `#64CF80` | `#035D28` | `#7CE695` |
+| Warning | `--warn` | `#8E5300` | `#F59E3B` | `#6F4000` | `#FFBB77` |
+| Negative, error, Over | `--neg` | `#B71824` | `#FE9088` | `#940015` | `#FEB5AE` |
+
+Each status value meets 4.5:1 as text on every surface of its mode, including the
+Ink lead and `#2C2C2E`, and 7:1 in IC. Status text never sits on `--fill` or
+`--fill2`. On a fill, such as a chip, only the status glyph uses the status color,
+at 3:1 or more. Positive and negative are close under deuteranopia, so each status
+keeps its symbol and word everywhere, an income mark keeps its dot, and an over
+mark keeps the Over symbol. The Stone tint is near the warning hue, so a warning
+never shows without its symbol. An information status and a reached goal are
+neutral and keep their symbol and word.
+
+**Category identity set.** This table is the category color set. A person chooses
+a category color from this set only (owner decision of 2026-10-05); Veyrandi
+offers no free color picker. Uncategorized uses Apple system greys.
+
+| Category | Token | Light | Dark | IC light | IC dark |
+| --- | --- | --- | --- | --- | --- |
+| Housing | `--c-housing` | `#86323E` | `#D57981` | `#73202E` | `#F19299` |
+| Eating out | `--c-eating` | `#8E7002` | `#F0C543` | `#735A00` | `#FED252` |
+| Fees | `--c-fees` | `#5E7F57` | `#B3D6AB` | `#486741` | `#C0E3B8` |
+| Groceries | `--c-groceries` | `#07858A` | `#72DEE4` | `#076B6F` | `#80ECF1` |
+| Transport | `--c-transport` | `#076E8B` | `#68BEDF` | `#015871` | `#7CD1F3` |
+| Travel | `--c-travel` | `#0E519A` | `#5B9AEA` | `#004182` | `#7AB4FE` |
+| Subscriptions | `--c-subs` | `#60437E` | `#A788CA` | `#4F326C` | `#C0A1E4` |
+| Health | `--c-health` | `#733B68` | `#BF80B1` | `#612B57` | `#D999CA` |
+| Uncategorized | `--c-uncat` | `#6C6C70` | `#A1A1A6` | `#48484A` | `#BCBCC0` |
+| Glyph on a category disc | `--on-identity` | `#FFFFFF` | `#1C1C1E` | `#FFFFFF` | `#000000` |
+
+A category has two color steps: the identity color for its glyph, bar, ring, and
+strip segment, and a tile color that mixes the identity color into the actual
+surface at the tile mix. Tracks stay neutral. Text never uses a category color;
+category text uses the label color. When colors are near, the icon and the name
+keep the categories apart.
+
+Every category value meets 3:1 on every surface of its mode, on its own tile, and
+on the track of every palette. `--on-identity` meets 3:1 on each category color.
+In every mode, each category is at an OKLab distance of 0.07 or more from every
+status color and 0.04 or more from every chromatic palette tint, and category hues
+are 25° or more apart. For every pair, Uncategorized included, the smallest OKLab
+distance over normal vision and simulated protanopia, deuteranopia, and
+tritanopia (Machado 2009) is 0.035 or more; the set reaches 0.038 (Subscriptions
+and Health).
+
+**Owner decision (2026-10-13), accepted neighbors:** a category may sit near a
+status hue or a tint hue. No hue-distance rule applies between a category and a
+status color or a tint; the distance and color-blindness gates above stay. This
+replaces the hue reasoning of the Fees decision of 2026-10-12. The owner accepted
+these neighbors:
+
+| Category | Near | Hue gap |
+| --- | --- | --- |
+| Housing | Negative | About 10° |
+| Fees | Positive | About 10° |
+| Transport and Travel | The Slate tint | About 20° and 10° |
+
+These pairs stay readable because a status always shows its symbol and word, a
+control always has a non-color cue, and a category always shows its icon and name.
+Retune a category color in the token source when the rendered screen makes it look
+like a control or a selected element.
+
+**Owner decision (2026-10-05, kept on 2026-10-13):** Veyrandi is neutral first.
+Content color marks meaning only: category identity, income, errors, and warnings.
+Other content uses the label, secondary label, fill, and separator colors and the
+neutral chart ink. The ink is near the label color, with a slight palette hue. The
+tint marks only these items:
+
+- the one prominent action, on its glass background and not on its symbol
+- links
+- selection
+- toggles
+- focus
+- in-content icon buttons
+- the space monogram disc
+- the current period of a trend line
+- context covers and artwork, through the cover colors
+
+The tint does not color other chart marks, row icons, decorative tiles, or emphasis
+text. Toolbars and tab bars stay monochrome on system glass, and the glass tokens
+stay neutral. A palette change applies at once to the controls, the covers and
+artwork, and the current period of trend lines.
+
+**Non-color cues.** A muted tint is a weak color cue, so every palette keeps these
+cues. Interactive text keeps a chevron, an underline for an inline link, or a
+button shape. The current period of a trend line keeps a heavier stroke and an end
+dot. The tint and the neutral differ in OKLCH lightness by about 0.12 or more in
+every mode. Graphite has no hue, so it depends fully on these cues. Each colored
+element also has a text or symbol equivalent.
+
+**Contrast floors and the gate.** The token source stores the floors.
+`tools/color_tokens.py --gate` checks the stored values, and
+`.agents/skills/ios-html-mockup/scripts/token-matrix.py --gate` checks the tokens
+of a rendered page. Both read the floors from the token source, and a finding
+fails the check.
+
+| Pair | Floor | IC floor |
+| --- | --- | --- |
+| Text: `--label`, `--label2`, `--cap`, the lead inks, and `--tint` on each surface and fill of the mode; status text on each surface; `--on-tint` on `--tint`; white on `--cv-deep` | 4.5:1 | 7:1 |
+| Large text: the system-drawn bold white label on the light-appearance tint | 3:1 | 3:1 |
+| Graphics: `--ink`, `--neutral`, and `--c-*` on each surface; `--c-*` on its tile and on `--track`; `--on-identity` on each `--c-*`; a status glyph on `--fill` and `--fill2` | 3:1 | 3:1 |
+
+An IC value never has less contrast than its normal value. `--label3` and the
+track against its surface are exempt. The gate checks these surfaces: `#FFFFFF`
+and `#F2F2F7` in light appearance; `#000000`, `#1C1C1E`, and `#2C2C2E` in dark
+appearance; and the Ink lead `#131315`.
 
 **Owner decision (2026-10-04):** Veyrandi's in-app surfaces use no gradients. They have no gradient
 element, gradient zone, gradient block, gradient cover, or animated gradient, and
@@ -989,10 +1187,8 @@ scrolling sheet, is not a content gradient. It adds no color.
 
 ### Hierarchy, shape, and artwork
 
-**Owner decision (2026-10-08):** Harbor is the default palette. Its tint is
-`#1F6F7F` in light appearance and `#4FB0BF` in dark appearance. Harbor adds no
-new middle or pale tokens; use neutral faces and the existing semantic colors.
-Paper remains the default lead surface (`#F2F2F7` light, `#1C1C1E` dark).
+**Owner decision (2026-10-08):** Paper remains the default lead surface (`#F2F2F7`
+light, `#1C1C1E` dark).
 
 Restrained stickers are the default decorative treatment for an existing sentence
 chip or trip cover. Use a small solid tile, a keyline, slight tilt, and restrained
@@ -1001,6 +1197,8 @@ surfaces. Keep the one-chip sentence limit and current category/account/trip
 meanings. This does not accept new chip kinds, multiple chips, or Ink surfaces.
 Sticker presentation must not become chart ink, text decoration, or repeated
 ornament. SF Symbols still own controls; Lucide still owns category/context glyphs.
+Since 2026-10-13, stickers keep this treatment with the ink, cover, and category
+values of the palette subsection above.
 
 Custom artwork follows the repository's `ios-app-icons` skill. In-app illustrations
 use solid flat shapes, readable silhouettes, and sparse color. Their source art
@@ -1038,21 +1236,6 @@ Use original, context-relevant artwork. Category identity combines icon, name,
 and color. Income/expense direction, due/paid status, warnings, and errors retain
 text or symbol equivalents. Artwork and palette never determine access or the
 calculation result.
-
-**Design default:** category colors remain readable in light and dark appearance
-and distinct from status and selection colors where meaning needs that distinction.
-OKLCH distances can help review; no numeric hue distance is an acceptance gate.
-A category has two color steps: the identity color for its glyph,
-bar, ring, and strip segment, and a tile color mixed with the actual surface. Tracks
-stay neutral, and text never uses the category color on its own tile. When colors
-repeat, the icon and the name keep the categories apart.
-
-**Owner decision (2026-10-05):** a person chooses a category color from the
-validated set only. Veyrandi offers no free color picker.
-
-**Owner decision (2026-10-12):** Fees uses olive (OKLCH hue about 120°). Its earlier
-teal was 5 to 7 degrees of hue from the default Harbor tint, so Fees marks looked
-like controls.
 
 ## 10. Motion and feedback
 
@@ -1174,13 +1357,17 @@ Accessibility is part of every screen contract:
 - Localized dates, number separators, currency, plurals, reading direction, and
   calendar conventions. Preserve ISO currency meaning behind localized display.
 
-**Owner decision (2026-10-06):** contrast has no mandatory numeric ratio or token gate.
-Keep primary text, financial values, and required actions readable at their actual
-size. Secondary labels, decorative borders, chart tracks, and category rings may
-use softer contrast when meaning stays clear. Separate colors for Increase
-Contrast are optional; use native behavior where suitable. Token and OKLCH
-reports can help review and do not decide acceptance. Check normal and one larger
-text size for layout changes. Select VoiceOver, contrast settings, input, and motion checks when those
+**Owner decision (2026-10-13):** contrast has numeric floors and a failing gate. This
+replaces the contrast decision of 2026-10-06. Text meets 4.5:1 on its surface;
+large text and graphics, such as chart marks, category rings, and status glyphs,
+meet 3:1. Under Increase Contrast, text meets 7:1, and an Increase Contrast value
+never has less contrast than its normal value. Each custom color has its own
+Increase Contrast values. `--label3` is only for disabled or decorative content and
+is exempt, as is a chart track against its surface. `tools/color_tokens.py --gate`
+gates the stored tokens, and
+`.agents/skills/ios-html-mockup/scripts/token-matrix.py --gate` gates the tokens of
+a mockup page; section 9 lists the pairs and surfaces. A gate finding fails the
+check. Check normal and one larger text size for layout changes. Select VoiceOver, contrast settings, input, and motion checks when those
 behaviors change. Use the [accessibility skill](.agents/skills/ios-accessibility/SKILL.md)
 for the available checks, without an exhaustive combination matrix.
 Menu actions have a reachable visible route; custom actions have meaningful labels.
@@ -1385,13 +1572,13 @@ owns the scope and the platform gates.
   cumulative spending as a smooth curve with the end point and the even-pace line; the
   amount ahead of or behind the pace sits in the status line, not in the plot. The
   share strip has its rows as the legend. The trend line keeps the tinted current
-  period. A list row is 34 points with the glyph on a neutral circle, the name, a
+  period with its heavier stroke and end dot. A list row is 34 points with the glyph on a neutral circle, the name, a
   secondary line, and the amount, with no hairline; a planned item keeps its ring.
 - Surface and color: the system widget background in both appearances, concentric
   corners, no gradient, and no glass drawn by the app. Color marks meaning only:
   category colors on glyphs, bars, and the strip, the positive color on income, the
   warning and negative colors with their symbols. The tint marks the current period
-  of the trend line, the trip cover, and the Add control.
+  of the trend line and the Add control; the trip cover uses the cover colors.
 - Tinted and clear Home Screen looks: the system reduces the content to white levels
   on the person's tint or on glass. The hero figure and the chart ink are accentable;
   category colors become opacity steps, and the icon and the name keep categories
@@ -1443,6 +1630,6 @@ owns the scope and the platform gates.
   no digit roll.
 - Not in the first release: an insight widget, an interactive budget or account
   widget, and widget suggestions from Smart Stack. Each needs its own specification.
-- Harbor and restrained trip-cover stickers follow section 9. The sign of a
+- The palette and restrained trip-cover stickers follow section 9. The sign of a
   difference at the currency size remains a proposal; section 2 keeps the sign
   with the digits.
