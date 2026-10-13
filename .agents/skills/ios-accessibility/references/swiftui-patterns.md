@@ -47,12 +47,14 @@ HStack {
 ## Amounts
 
 The shown amount and the spoken amount are different texts. The spoken text names the currency
-in full and states the sign. Use the formatter of the app for the shown text; DESIGN.md owns
-its rules (sign, separators, hero figures).
+in full and states the sign. Build both texts from the exact `Money` value with the app
+formatter (`Localizer.money(_:signed:)`); DESIGN.md owns its rules (sign, U+2212 minus,
+separators, fraction length, hero figures). The formatter has no spoken form yet: add one beside
+`money(_:signed:)` that applies `.presentation(.fullName)` to the same style.
 
 ```swift
-Text(amount, format: .currency(code: currency))
-    .accessibilityLabel(Text(amount, format: .currency(code: currency).presentation(.fullName)))
+Text(verbatim: text.money(amount))
+    .accessibilityLabel(Text(verbatim: text.spokenMoney(amount)))
 ```
 
 When amounts are hidden, the spoken text is hidden too: speak "Amount hidden", never the value
@@ -91,21 +93,26 @@ Chart(days, id: \.day) { day in
 .accessibilityChartDescriptor(SpendingDescriptor(days: days))
 
 struct SpendingDescriptor: AXChartDescriptorRepresentable {
-    let days: [(day: Int, total: Double)]
+    // `total` drives audio and navigation; `shown` is the app formatter text of the exact amount.
+    let days: [(day: Int, total: Double, shown: String)]
     func makeChartDescriptor() -> AXChartDescriptor {
         let x = AXNumericDataAxisDescriptor(title: "Day", range: 1...31, gridlinePositions: []) { "Day \(Int($0))" }
+        let shownTexts = days
         let y = AXNumericDataAxisDescriptor(title: "Expense", range: 0...(days.map(\.total).max() ?? 0),
-                                            gridlinePositions: []) { "\($0)" }
+                                            gridlinePositions: []) { value in
+            shownTexts.min { abs($0.total - value) < abs($1.total - value) }?.shown ?? ""
+        }
         let series = AXDataSeriesDescriptor(name: "Expense", isContinuous: false,
-                                            dataPoints: days.map { AXDataPoint(x: Double($0.day), y: $0.total) })
+                                            dataPoints: days.map { AXDataPoint(x: Double($0.day), y: $0.total, label: $0.shown) })
         return AXChartDescriptor(title: "Daily expense", summary: nil, xAxis: x, yAxis: y,
                                  additionalAxes: [], series: [series])
     }
 }
 ```
 
-The descriptor uses `Double` for audio and navigation only. The exact values stay in the
-domain types and in the shown text.
+The descriptor uses `Double` for audio and navigation only. Every value that VoiceOver speaks
+comes from the formatter text of the exact amount, never from the `Double`
+([ios-charts](../../ios-charts/SKILL.md)).
 
 ## Navigation in long content
 
@@ -149,15 +156,18 @@ On an iOS 27 Simulator, a UI test can turn on VoiceOver with
 read the spoken text. Use it to check the VoiceOver order and the spoken labels:
 
 ```swift
+@available(iOS 27, *)
 @MainActor
 func spokenOrder(steps: Int) throws -> [String] {
-    guard #available(iOS 27, *) else { throw XCTSkip("The VoiceOver service needs iOS 27.") }
     let voiceOver = XCUIDevice.shared.voiceOverService
     try voiceOver.enable()
     defer { try? voiceOver.disable() }
     return try (0..<steps).map { _ in try voiceOver.moveForward().utterance }
 }
 ```
+
+Call it inside `if #available(iOS 27, *)` and keep an explicit assertion path for iOS 26,
+such as the label checks. Do not use `XCTSkip`: the lanes run without skips.
 
 The service also has `moveBackward()`, `moveIn()`, `moveOut()`, and
 `currentSpeech()`. A person still checks speech quality, gestures, and iOS 26.

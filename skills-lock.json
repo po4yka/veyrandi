@@ -102,14 +102,14 @@
     "ios-accessibility": {
       "files_sha256": {
         "SKILL.md": "5c85886fba222ec0c0df0a926503197cc9fc4d698887a60547ad7ccb7d54ed7b",
-        "references/swiftui-patterns.md": "2280fd561707e5c7f53c778dffe5a570ffbd896803c135f95fdaf29f974af9db"
+        "references/swiftui-patterns.md": "f9d626b8bf0e9c60b3d6949b7569bb074e3f012a2ad119b3a8a214cda97639d6"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "f218260411e355b5305967221dd61fd6eb0fcd603f3cf44658a1a6341b4c9774"
+      "tree_sha256": "bf6fad75af435ecf5d565ff88e3cbbc7fb36019f67c873df3d9fd2db4bf6538c"
     },
     "ios-build-test": {
       "files_sha256": {
