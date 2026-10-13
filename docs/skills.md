@@ -27,7 +27,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `foundation-models` | On-device Foundation Models sessions, guided generation, tools, limits | [Apple platform skills](#apple-platform-skills), MIT |
 | `widget-generator` | WidgetKit timelines, families, App Intent configuration | [Apple platform skills](#apple-platform-skills), MIT |
 | `fitness-functions` | Tests that enforce documented architecture rules, such as module boundaries | [Apple platform skills](#apple-platform-skills), MIT |
-| `ios-app-icons` | Identity discovery, icon concepts and comparison, 24 material profiles, flat illustrations, safe export, and Icon Composer 27 | Waterlemon Icon Skills 1.0.30 archive, adapted for this project; the archive states no license (`NOASSERTION`) |
+| `ios-app-icons` | Identity discovery, icon concepts and comparison, 24 material profiles, flat illustrations, safe export, and Icon Composer 27 | Waterlemon Icon Skills 1.0.30 archive, adapted for this project; purchased by the owner with the right to modify and redistribute (`LicenseRef-Waterlemon-Purchase`) |
 | `ios-build-test` | Local check, XcodeGen, unsigned builds, dedicated Simulator tests | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-accessibility` | Dynamic Type, VoiceOver, focus, contrast, motion, adaptive layout | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-privacy` | Permissions, data flows, SDK declarations, diagnostics | Project-authored, PolyForm-Noncommercial-1.0.0 |

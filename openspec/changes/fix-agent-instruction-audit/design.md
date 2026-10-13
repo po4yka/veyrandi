@@ -16,4 +16,4 @@ The `html` skill stays the only implicit HTML router. The HTML specialists and `
 
 ## Limits
 
-The audit finding about the `ios-app-icons` license (`NOASSERTION`) needs an owner decision and is out of scope. Low findings are out of scope.
+The owner resolved the `ios-app-icons` license finding: the skill was purchased with the right to modify and redistribute it, so the lock records `LicenseRef-Waterlemon-Purchase` instead of `NOASSERTION`. The general rule that an archive with unstated terms records `NOASSERTION` stays. Low findings are out of scope.
