@@ -74,3 +74,7 @@ The root owns capability discovery and authorization, identity-based binding, st
 ### Provider actions and AI sessions (2026-10-13)
 
 The root now routes separate execution grants, provider action confirmation/unknown recovery, mandate/card/dispute lifecycles and evidence-linked ledger reconciliation. AI completed/terminal requests enter current-book history with follow-up threads, model/profile detail, usage/unknown-charge recovery, explicit conditional cloud and bounded periodic review policies. See the dated handoff and `test_provider_action_workflows.py` / `test_ai_session_workflows.py`. All providers, models, credentials and system outcomes are synthetic session inputs; no native UI, live execution/inference or scheduling is established.
+
+### Statistical facts (2026-10-13)
+
+The root now owns reviewed statistical profiles, compatible income/wealth bands and weighted ties, matched country/world/cohort reach, CPI/PPP/published-mean context, bounded public-release retrieval/import/recovery, source rights/cadence/freshness and retained fact controls. Search, favorites, hide/revisit, Trash, recalculation, sharing and notification privacy have session routes. The source catalog is synthetic; real series approval, native UI, protected persistence, retrieval and system scheduling remain deferred. See the dated handoff and `test_statistical_fact_workflows.py`.
