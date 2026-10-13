@@ -39,7 +39,7 @@ and contrast mode automatically.
 
 ### Requirement: Gated contrast reports
 
-The token reporter SHALL offer a gate mode that fails when a token pair is below its floor: 4.5:1 for text, 3:1 for large text and graphics, and 7:1 for text and 4.5:1 for graphics in Increase Contrast. It SHALL read Increase Contrast values from `prefers-contrast: more` blocks and SHALL exclude achromatic colors from hue checks. The repository check SHALL run the gate on every mockup and the design index.
+The token reporter SHALL offer a gate mode that fails on a token pair below its floor or a category separation below its minimum, as stored in the token source. It SHALL read Increase Contrast values from `prefers-contrast: more` blocks and from `.spec.ic` and `.stage.ic` rules on design index specimens. Unused-token and equal-value findings SHALL stay warnings. The repository check SHALL run the gate on every mockup and the design index.
 
 #### Scenario: Pair below its floor
 

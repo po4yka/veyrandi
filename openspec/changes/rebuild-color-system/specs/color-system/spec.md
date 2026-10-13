@@ -6,7 +6,7 @@ Define the Veyrandi color system: the color layers and their roles, the palette 
 
 ### Requirement: Layered color roles
 
-The color system SHALL assign each color token to one of four layers: system surfaces and labels, palette roles, status colors, or category identity colors. Surfaces and labels SHALL use the Apple semantic color values. A palette change SHALL change only the palette layer.
+The color system SHALL assign each color token to one of four layers: system surfaces and labels, palette roles, status colors, or category identity colors. Surfaces SHALL use the Apple semantic color values. A palette change SHALL change only the palette layer, and no surface SHALL change with the palette.
 
 #### Scenario: Change the palette
 
@@ -21,7 +21,7 @@ The color system SHALL assign each color token to one of four layers: system sur
 
 ### Requirement: Palette family
 
-The system SHALL offer four palettes built from one recipe: Slate, Sage, Stone, and Graphite. Slate SHALL be the default. Each palette SHALL define its roles for light, dark, Increase Contrast light, and Increase Contrast dark. The `pal` review key SHALL accept only these ids, and an unknown value SHALL select Slate.
+The system SHALL offer four palettes: Slate, Sage, Stone, and Graphite. Slate SHALL be the default. Each palette SHALL define its roles for light, dark, Increase Contrast light, and Increase Contrast dark. The `pal` review key SHALL accept only these ids, and an unknown value SHALL select Slate.
 
 #### Scenario: Unknown palette id
 
@@ -35,7 +35,7 @@ The system SHALL offer four palettes built from one recipe: Slate, Sage, Stone, 
 
 ### Requirement: Contrast floors
 
-Every text token SHALL have at least 4.5:1 contrast on each surface it can appear on, and large text SHALL have at least 3:1. Graphic tokens SHALL have at least 3:1. In Increase Contrast, text SHALL have at least 7:1 and graphics at least 4.5:1. These floors SHALL be checked for every palette, appearance, and lead.
+Each text token, including secondary and caption labels, SHALL have at least 4.5:1 contrast on every surface and fill of its mode, and at least 7:1 in Increase Contrast. Graphic tokens SHALL have at least 3:1, and an Increase Contrast value SHALL NOT have less contrast than its normal value. Tertiary labels SHALL appear only on disabled or decorative content. The floors SHALL hold for every palette, appearance, and lead.
 
 #### Scenario: Token below a floor
 
@@ -47,14 +47,19 @@ Every text token SHALL have at least 4.5:1 contrast on each surface it can appea
 - **WHEN** a mockup renders with `prefers-contrast: more`
 - **THEN** every custom token uses its Increase Contrast value and the 7:1 text floor holds
 
+#### Scenario: Ink lead in the light appearance
+
+- **WHEN** the Ink lead renders in the light appearance
+- **THEN** the tint, on-tint, status, and category tokens inside the lead use their dark-appearance values and meet the floors on the lead surface
+
 ### Requirement: Category identity separation
 
-Each category SHALL have one identity color per appearance and contrast mode, taken only from the validated set. Category colors SHALL stay at least 20 degrees of hue from status colors and chromatic palette tints, unless chroma and lightness differ enough. Under simulated protanopia, deuteranopia, and tritanopia, any two category colors SHALL differ by at least 0.05 in OKLab. Category text SHALL use the label color.
+Each category SHALL have one identity color per appearance and contrast mode, taken only from the validated set. A category color SHALL differ from each status color by at least 0.07 and from each chromatic palette tint by at least 0.04 in OKLab. Two category hues SHALL differ by at least 25 degrees in every mode. Under normal vision and simulated protanopia, deuteranopia, and tritanopia, any two category colors, Uncategorized included, SHALL differ by at least 0.035. Category text SHALL use the label color.
 
 #### Scenario: Categories that are too similar
 
-- **WHEN** a category color edit reduces the simulated deuteranopia distance of a pair below 0.05
-- **THEN** token generation fails and names both categories and the measured distance
+- **WHEN** a category color edit reduces the simulated deuteranopia distance of a pair below 0.035
+- **THEN** the token gate fails and names both categories and the measured distance
 
 #### Scenario: Category chip text
 
@@ -63,7 +68,7 @@ Each category SHALL have one identity color per appearance and contrast mode, ta
 
 ### Requirement: Single token source
 
-All color values SHALL come from one token source. The design index, every mockup, and the native shell tint colors SHALL match it. A check SHALL report each file and token that differs, and fail. Mockups SHALL stay self-contained and SHALL NOT fetch the source at runtime.
+Every color token value SHALL come from one token source. The design index, every mockup, and the native shell tint colors SHALL match it. A check SHALL report each file and token that differs, and fail. Mockups SHALL stay self-contained and SHALL NOT fetch the source at runtime. Merchant brand colors, shadows, and system-material emulation are not color tokens.
 
 #### Scenario: Hand-edited copy
 
@@ -72,19 +77,24 @@ All color values SHALL come from one token source. The design index, every mocku
 
 #### Scenario: Regenerate after a source edit
 
-- **WHEN** a palette hue changes in the token source and the generator runs in write mode
-- **THEN** every mockup, the design index, and the native colorsets show the new values and the check passes
+- **WHEN** a palette tint value changes in the token source and the generator writes every target
+- **THEN** every mockup, the design index, and the native colorsets show the new value and the check passes
 
-### Requirement: Tint roles and affordance
+### Requirement: Tint roles and non-color cues
 
-The palette tint SHALL mark only the one prominent action, links, selection, toggles, focus, the current period of a trend line, and context covers. On a glass control, the tint SHALL color the background and not the symbol. Toolbars and tab bars SHALL stay monochrome. Interactive text SHALL keep a non-color cue in every palette.
+The palette tint SHALL mark interactive controls: the prominent action, links, selection, toggles, focus, and in-content icon buttons. It SHALL also mark the current period of a trend line and context covers. On a glass control, the tint SHALL color the background, and the symbol SHALL use the on-tint color. Toolbars and tab bars SHALL stay monochrome. Interactive text and the current period SHALL keep a non-color cue in every palette.
 
 #### Scenario: Graphite links
 
 - **WHEN** an inline link renders in the Graphite palette
 - **THEN** it shows an underline or a chevron in addition to the tint
 
-#### Scenario: Prominent glass action
+#### Scenario: Current period of a trend line
 
-- **WHEN** the Add action renders on glass
-- **THEN** its background uses the tint and its symbol uses the on-tint color
+- **WHEN** a trend line renders in any palette
+- **THEN** the current period uses the tint with a heavier stroke and an end dot, and earlier periods use the neutral color
+
+#### Scenario: Prominent action in the dark appearance
+
+- **WHEN** the Add action renders in the dark appearance
+- **THEN** its background uses the dark tint and its symbol uses the dark on-tint color with at least 4.5:1 contrast

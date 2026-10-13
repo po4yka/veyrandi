@@ -2,12 +2,14 @@
 
 ## Context
 
-**Direction.** On 2026-10-13 the owner supplied four reference palettes:
+**Direction.** On 2026-10-13 the owner supplied four reference palettes. Copies are in the ignored `.local-output/color-references/` directory.
 
-- Obsidian Chrome: `#0A0A0A`, `#536878`, `#E5E4E2`.
-- The Silver Tree / Ebony Blue tonal scales.
-- An off-white to off-black grey ramp.
-- A row of chrome glass capsules.
+| Reference | Recorded values |
+| --- | --- |
+| Obsidian Chrome | `#0A0A0A`, `#536878`, `#E5E4E2` |
+| Silver Tree / Ebony Blue tonal scales | `#95A6A5`, `#A8B6B5`, `#BBC6C5`, `#D3D9D9`, `#182B38`, `#2F3F4C`, `#768289`, `#BAC0C4`, `#EAEAEA` |
+| Grey ramp | `#FBFBF3` → `#181818` in 8 even steps |
+| Chrome glass capsules | No values; it shows achromatic glass |
 
 Measured in OKLCH, the references share these properties:
 
@@ -15,16 +17,23 @@ Measured in OKLCH, the references share these properties:
 - Hues are slate (about 240°) and sage (about 192°).
 - Off-black and off-white replace pure black and white.
 - The light values are slightly warm and the middle values are cool.
-- The colors form even tonal scales, not sets of unrelated brand colors.
+- The colors form even tonal scales.
 - Character comes from material and light, not from hue.
-
-For comparison, the current Harbor tint has a chroma of 0.078 and the current palettes are more saturated.
 
 **Owner decisions on 2026-10-13:**
 
-- Four muted palettes from one recipe, with Slate as the default.
-- System colors for surfaces.
-- A failing WCAG AA contrast gate.
+| Decision | Choice |
+| --- | --- |
+| Palettes | Four muted palettes from one recipe, with Slate as the default |
+| Surfaces | System surface colors |
+| Contrast | A failing WCAG AA gate |
+| System text | The secondary and caption label colors are tuned so that they pass the gate |
+| Categories and meaning colors | Categories may sit near the status and tint hues. The category color-blindness gate stays. This replaces the hue-distance reasoning of the 2026-10-12 Fees decision |
+
+**Proposed thresholds for owner confirmation in task 4.2:**
+
+- the category color-blindness floor of 0.035; the best reachable is about 0.038
+- the IC graphics floor of 3:1, plus "an IC value is never lower than its normal value"
 
 **Rules.** `docs/color-palette-research.md` gives the Apple HIG and WCAG 2.2 rules:
 
@@ -32,38 +41,41 @@ For comparison, the current Harbor tint has a chroma of 0.078 and the current pa
 - Light, dark, and increased-contrast values for each custom color.
 - Tint only the one prominent control on Liquid Glass.
 - No meaning by color alone.
-- 4.5:1 for text and 3:1 for UI and graphics.
+- 4.5:1 for text (1.4.3), 7:1 for enhanced contrast (1.4.6), and 3:1 for graphics (1.4.11).
 - OKLCH for ramps.
 
 **Current state (inventory of 2026-10-13):**
 
-- Six hand-made token copies: `root-screens.html` is the source, and widgets, calendar, cards, and difference card copy it at build time. The index holds the sixth copy.
-- Six `PALS` arrays.
-- The index `PALETTES`, `TOKEN_HEX`, and `CAT_HEX` mirrors.
-- The `visual-system.md` tables.
-- Two native colorsets.
-- About 25 test files that pin hex values or palette ids.
-- The copies drift: the Copper tint differs between files, and only Harbor has a dark on-tint value.
-- The category identity set is not in DESIGN.md.
+- **Token copies:** each of the five mockups has a hand-made token block (`root-screens.html` is the source), and the index has a `.spec`/`.stage` copy.
+- **Mirrors:** five `PALS` arrays (one per mockup), plus the index `PALETTES`, `TOKEN_HEX`, and `CAT_HEX` mirrors.
+- **References:** the `visual-system.md` tables, which also hold IC values for status and categories.
+- **Native:** two colorsets, `ShellTint` and `ShellTintInk`.
+- **Tests:** about 22 test files pin hex values, palette ids, or removed token names.
+- **Drift:**
+  - The Copper tint is `#97553E` in the mockup CSS but `#A45C43` in the index CSS and in some `PALS` swatches.
+  - Only Harbor has a dark on-tint value.
+  - Secondary label text (`--label2`) is 3.44:1 on white, which is below 4.5:1.
 
 ## Goals / Non-Goals
 
 **Goals:**
 
-- One color architecture that holds in light, dark, and Increase Contrast.
-- Values derived from a recipe and checked by a gate.
+- One color architecture that holds in light, dark, Increase Contrast light, and Increase Contrast dark, on every surface, including the Ink lead.
+- Stored values that a derivation script produced and that a gate checks.
 - One token source that every copy is generated from.
 - DESIGN.md as the complete human contract.
-- Every mockup on the new tokens with no literal app-layer colors that bypass them.
+- Every mockup on the new tokens.
 
 **Non-Goals:**
 
-- Native SwiftUI color adoption beyond the shell tint colorsets that the parity test requires.
+- Native SwiftUI color adoption beyond the shell tint colorsets.
 - App icon artwork.
-- Merchant brand colors: these are logo identity, not palette.
-- System-drawn widget looks and StandBy night red.
-- Display P3 values: the tokens stay sRGB. P3 is an open question.
-- The in-app Light/Dark setting: see Open Questions.
+- Merchant brand colors: these are logo identity.
+- Shadows and the system-material emulation in the mockups.
+- The widget tinted and clear looks: these are system-drawn; the mockups keep emulating them.
+- StandBy night red.
+- Display P3 values.
+- The in-app Light/Dark setting.
 
 ## Decisions
 
@@ -71,60 +83,105 @@ For comparison, the current Harbor tint has a chroma of 0.078 and the current pa
 
 | Layer | Tokens | Source | Changes with palette |
 | --- | --- | --- | --- |
-| System | `--bg`, `--lead`, `--label`, `--label2`, `--label3`, `--cap`, `--sep`, `--fill`, `--fill2`, glass tokens | Apple semantic colors (system grouped background, secondary grouped background, label, separator, fill) | No |
-| Palette | `--tint`, `--on-tint`, `--ink`, `--neutral`, `--track`, `--cv-deep`, `--cv-mid`, `--cv-pale`, `--cv-ink` | Recipe (D3) | Yes |
-| Status | `--pos`, `--warn`, `--neg` | Recipe (D4) | No |
-| Identity | `--c-housing` … `--c-health`, `--c-uncat`, tile mix | Recipe (D5) | No |
+| System | `--bg`, `--lead`, `--label`, `--label2`, `--label3`, `--cap`, `--sep`, `--fill`, `--fill2`, glass tokens, Ink lead `--lead` (`#131315`) | Apple semantic colors; `--label2` and `--cap` are tuned (D2) | No |
+| Palette | `--tint`, `--on-tint`, `--ink`, `--neutral`, `--track`, `--cv-deep`, `--cv-mid`, `--cv-pale` | Stored values (D3) | Yes |
+| Status | `--pos`, `--warn`, `--neg` | Stored values (D4) | No |
+| Identity | `--c-housing` … `--c-health`, `--c-uncat`, tile mix 14% / 22% | Stored values (D5) | No |
 
-**Why:** the surfaces stay native, so Increase Contrast and future iOS changes come from the system. The references' character enters through a slight palette hue in ink, neutral, and track (chroma 0.012 or less), through the tint, and through the cover scales. Status and identity colors stay fixed so that their meaning is stable across palettes, as DESIGN.md requires.
+The surfaces stay native, and no surface changes with the palette; this includes the Ink lead. The references' character enters through four places:
 
-**Alternative rejected:** custom slate surfaces. Each surface would need hand-made Increase Contrast values, and the app would leave Apple's semantic colors.
+- The tint.
+- A slight palette hue in ink and neutral (chroma 0.012 or less).
+- The track, which is ink at low alpha.
+- The cover scales.
 
-### D2. Palette family
+Status and identity colors stay fixed so that their meaning is stable across palettes.
 
-There are four palettes from one recipe. Each takes a hue and a chroma; the other values come from the lightness steps in D3.
+### D2. System label colors (owner decision 2026-10-13)
 
-| Palette | Hue | Chroma | Character |
+`--label` stays black and white. `--label2` and `--cap` keep Apple's base colors (`rgba(60,60,67,a)` in light, `rgba(235,235,245,a)` in dark). The alpha is raised to the smallest value that meets the text floor on every surface of the mode and on `--fill` and `--fill2` over each surface:
+
+| Token | Light | Dark | IC light | IC dark |
+| --- | --- | --- | --- | --- |
+| `--label2` alpha | 0.77 | 0.65 | 0.95 | 0.91 |
+| `--cap` alpha | 0.89 | 0.77 | 1.00 | 1.00 |
+
+The `--lead-ink2` and `--lead-cap` tokens use the dark column on the Ink lead.
+
+`--label3` (tertiary) is allowed only for disabled controls and decorative text, which WCAG exempts. A placeholder uses `--label2`.
+
+`--sep`, `--fill`, `--fill2`, and the glass tokens keep the Apple values that the mockups already use. `visual-system.md` is corrected to match: separator .29 and fill .16.
+
+### D3. Palette family and roles
+
+| Palette | Tint hue | Tint chroma | Character |
 | --- | --- | --- | --- |
 | Slate (default) | 245° | 0.060 | Blue slate, from Obsidian Chrome and Ebony Blue |
 | Sage | 185° | 0.045 | Grey-green, from Silver Tree |
 | Stone | 65° | 0.030 | Warm grey, from Alabaster and the cream end of the ramp |
-| Graphite | none | 0 | Pure monochrome, from the grey and glass capsules |
+| Graphite | none | 0 | Monochrome, from the grey ramp and the glass capsules |
 
-The old ids are removed with no alias, under the pre-release policy. An unknown `pal` value falls back to `slate`.
+**Chroma.** The Slate tint chroma (0.060) is higher than the references' maximum (0.036). At 0.036, a link or selection at L 0.47 reads as grey secondary text. Task 4 can lower it.
 
-### D3. Palette recipe: OKLCH lightness per role
+**Recipe.** The recipe in `candidate-generator.py` derives the values in OKLCH.
 
-| Role | Light | Dark | IC light | IC dark | Gate |
+| Role | Lightness (light / dark / IC light / IC dark) | Chroma |
+| --- | --- | --- |
+| tint | 0.47 / 0.76 / 0.38 / 0.90 | palette chroma |
+| ink | 0.24 / 0.95 / 0.18 / 0.98 | `min(chroma × 0.25, 0.012)` |
+| neutral | 0.60 / 0.62 / 0.52 / 0.70 | `min(chroma × 0.25, 0.012)` |
+| on-tint | white in light; L 0.20 (0.16 in IC) in dark | `min(chroma, 0.03)` |
+| cover deep / mid / pale | 0.30 / 0.55 / 0.88 | chroma × 0.8 / × 1.0 / × 0.5 |
+
+The track is ink at 8% alpha in light and 14% in dark.
+
+The token source stores the resulting values, not the recipe. The script is provenance only.
+
+| Palette | Role | Light | Dark | IC light | IC dark |
 | --- | --- | --- | --- | --- | --- |
-| tint | 0.47 | 0.76 | 0.40 | 0.84 | 4.5:1 text on every surface (IC: 7:1) |
-| on-tint | `#FFFFFF` | L 0.20, hue of the palette | same | same | 4.5:1 on tint (IC: 7:1) |
-| ink | 0.24 | 0.95 | 0.18 | 0.98 | 7:1 |
-| neutral | 0.53 | 0.70 | 0.45 | 0.78 | 4.5:1 |
-| cover deep / mid / pale | 0.30 / 0.55 / 0.88 | same | | | white on deep 7:1; white on mid 4.5:1; deep on pale 7:1 |
-| track | ink at 16% (light) / 28% (dark) | | | | 1.1:1 visible against surface |
+| Slate | tint | `#3D5E7A` | `#92B6D5` | `#254560` | `#C2E2FF` |
+|  | on-tint | `#FFFFFF` | `#0A1723` | `#FFFFFF` | `#030E19` |
+|  | ink | `#1B2025` | `#E8F0F6` | `#0D1217` | `#F3F9FF` |
+|  | neutral | `#7A8187` | `#80878D` | `#636A70` | `#989FA6` |
+| Sage | tint | `#3C635E` | `#92BBB5` | `#244A45` | `#BEE8E2` |
+|  | on-tint | `#FFFFFF` | `#041A18` | `#FFFFFF` | `#00110F` |
+|  | ink | `#192120` | `#E7F1EF` | `#0C1312` | `#F1FBF9` |
+|  | neutral | `#798281` | `#7F8887` | `#626B6A` | `#97A19F` |
+| Stone | tint | `#675849` | `#BFAE9E` | `#4E3F32` | `#EDDACA` |
+|  | on-tint | `#FFFFFF` | `#1F1307` | `#FFFFFF` | `#160A02` |
+|  | ink | `#221F1C` | `#F2EDE9` | `#14110E` | `#FCF7F3` |
+|  | neutral | `#837F7C` | `#898581` | `#6C6864` | `#A29D9A` |
+| Graphite | tint | `#5B5B5B` | `#B1B1B1` | `#424242` | `#DEDEDE` |
+|  | on-tint | `#FFFFFF` | `#161616` | `#FFFFFF` | `#0D0D0D` |
+|  | ink | `#1F1F1F` | `#EEEEEE` | `#121212` | `#F8F8F8` |
+|  | neutral | `#808080` | `#868686` | `#696969` | `#9E9E9E` |
 
-The tint now passes 4.5:1 as text in both appearances. Because of this, `--tint-text`, `--tint-lead`, and the `color-mix(var(--tint) 86%,#000)` darkening are removed, and every tint use reads `--tint`. `--deep` becomes `--cv-deep`.
+| Palette | Cover deep | Cover mid | Cover pale |
+| --- | --- | --- | --- |
+| Slate | `#173044` | `#537693` | `#C8DAEA` |
+| Sage | `#163430` | `#537A75` | `#C8DDD9` |
+| Stone | `#362B21` | `#7E6E60` | `#DFD6CD` |
+| Graphite | `#2E2E2E` | `#717171` | `#D7D7D7` |
 
-**Candidate values** (sRGB, from `candidate-generator.py`; 0 gate failures; final values come from task 4):
+**One tint per mode.** The tint passes 4.5:1 as text on every surface and fill of its mode, and 7:1 in IC.
 
-| Palette | tint L / D | tint IC L / D | on-tint L / D | ink L / D | neutral L / D | cover deep / mid / pale |
-| --- | --- | --- | --- | --- | --- | --- |
-| Slate | `#3D5E7A` / `#92B6D5` | `#2A4B66` / `#ABCFF0` | `#FFFFFF` / `#0A1723` | `#1B2025` / `#EBEFF3` | `#666D72` / `#989FA6` | `#173044` / `#537693` / `#C8DAEA` |
-| Sage | `#3C635E` / `#92BBB5` | `#29504B` / `#ABD5CE` | `#FFFFFF` / `#041A18` | `#192120` / `#EAF0EF` | `#656E6C` / `#97A19F` | `#163430` / `#537A75` / `#C8DDD9` |
-| Stone | `#675849` / `#BFAE9E` | `#534537` / `#D9C7B7` | `#FFFFFF` / `#1F1307` | `#221F1C` / `#F1EEEB` | `#6F6B67` / `#A29D9A` | `#362B21` / `#7E6E60` / `#DFD6CD` |
-| Graphite | `#5B5B5B` / `#B1B1B1` | `#484848` / `#CACACA` | `#FFFFFF` / `#161616` | `#1F1F1F` / `#EEEEEE` | `#6C6C6C` / `#9E9E9E` | `#2E2E2E` / `#717171` / `#D7D7D7` |
+- The tint serves as both text and fill.
+- These items are removed:
+  - `--tint-text`
+  - the `color-mix(var(--tint) 86%,#000)` darkening
+  - `--deep`, which becomes `--cv-deep`
+- **On-tint rule:** a fill in the dark tint needs dark on-tint ink, because white on the dark tint is about 2.1:1. Every prominent control therefore sets `--on-tint` (native: `ShellTintInk`) explicitly. Task 5.4 audits the system-drawn tinted controls in dark mode and in IC, and sets the on-tint color explicitly where it is low. White on the light tint is 6.6:1 or more.
 
-Measured Slate tint contrast:
+**The Ink lead.** The Ink lead is a dark sheet in the light appearance. Inside `.app.ink:not(.dark) .lead`, and in the catalogs' `.app:not(.dark) .lead.cs-inkcard`, the generated block sets these tokens to their dark-appearance values (IC dark under IC):
 
-| Tint on | Ratio |
-| --- | --- |
-| white | 6.82:1 |
-| `#F2F2F7` | 6.11:1 |
-| `#1C1C1E` | 8.00:1 |
-| `#000000` | 9.87:1 |
+- `--tint` and `--on-tint`
+- the status tokens
+- the category tokens
+- `--on-identity`
 
-On-tint ink on Slate tint is 6.82:1 in light and 8.51:1 in dark.
+`--tint-lead` is removed; the lead uses `--tint`. The Ink lead stays a proposal.
+
+**Covers.** Covers use the same values in both appearances, because a cover is a solid artwork block, like a photo. Cover text sits only on `--cv-deep`, in white, at 7:1 or more. Mid and pale are artwork only. This removes `--cv-ink`.
 
 ### D4. Status colors
 
@@ -134,126 +191,200 @@ On-tint ink on Slate tint is 6.82:1 in light and 8.51:1 in dark.
 | `--warn` | 65° / 0.15 | `#8E5300` | `#F59E3B` | `#6F4000` | `#FFBB77` |
 | `--neg` | 25° / 0.19 | `#B71824` | `#FE9088` | `#940015` | `#FEB5AE` |
 
-- **Contrast:** each value is 5:1 or more as text on every system surface, and 7:1 or more in Increase Contrast.
-- **Chroma:** the status colors have more chroma than any palette tint, so the tint never reads as a status.
-- **Meaning:** a status keeps its symbol and word, as now.
+**Contrast.** Each value meets 4.5:1 as text on every surface of its mode, including the Ink lead and `#2C2C2E`. In IC it meets 7:1. Status text does not sit on `--fill` or `--fill2`; on a fill (for example a chip), only the status glyph uses the status color, at 3:1 or more.
+
+**Color blindness.** Positive and negative are close under deuteranopia. Each status therefore keeps its symbol and word everywhere, and chart marks in `--pos` and `--neg` keep a shape cue:
+
+- an income dot
+- an Over symbol
+
+The warm Stone tint is near the warning hue. A warning never shows without its symbol.
 
 ### D5. Category identity set
 
-There are eight hues for the categories plus a system grey for Uncategorized. One lightness level is used per category. The levels were searched to give the largest worst-case separation under protanopia, deuteranopia, and tritanopia (Machado 2009 simulation, OKLab distance).
+**Search.** The search chose a hue, chroma, and lightness level for each category within these limits:
+
+- hue offsets of ±40° from a semantic start hue
+- chroma steps from −0.03 to +0.045
+- three lightness levels
+
+**Gates.** These hold in all four modes:
+
+1. **Contrast:** 3:1 or more against every surface of the mode, against the category's own tile on each surface, and against the track of every palette. An IC value never has less contrast than its normal value.
+2. **On-identity:** `--on-identity` (white in light, `#1C1C1E` in dark, black in IC dark) has 3:1 or more on each category color.
+3. **Separation:** OKLab ΔE of 0.07 or more from every status color, and 0.04 or more from every chromatic palette tint (normal vision).
+4. **Hue spacing:** 25° or more between any two category hues, measured in every mode.
+5. **Color blindness:** for every pair, including Uncategorized, the worst OKLab distance over normal vision and simulated protanopia, deuteranopia, and tritanopia is 0.035 or more. The simulation is Machado 2009.
+
+There is no hue-distance rule between a category and a status color or tint (owner decision 2026-10-13). **Result:** the achieved minimum is 0.038 (Subscriptions and Health).
 
 | Category | Hue / chroma | Level | Light | Dark | IC light | IC dark |
 | --- | --- | --- | --- | --- | --- | --- |
-| Housing | 45° / 0.07 | middle | `#8E5F49` | `#D4A089` | `#794B36` | `#E8B39C` |
-| Eating out | 85° / 0.12 | light | `#A1790C` | `#F2C86C` | `#856302` | `#FCD176` |
-| Fees | 115° / 0.10 | dark | `#545B04` | `#90994E` | `#474D01` | `#A9B267` |
-| Groceries | 175° / 0.10 | light | `#2B937D` | `#82E3CA` | `#007B66` | `#8CEDD4` |
-| Transport | 225° / 0.11 | middle | `#027797` | `#54BCE2` | `#04617C` | `#68D0F6` |
-| Travel | 280° / 0.12 | light | `#7377C6` | `#C4C9FE` | `#5C5FAC` | `#CFD4FE` |
-| Subscriptions | 320° / 0.13 | dark | `#743981` | `#B576C3` | `#652A72` | `#CF8FDE` |
-| Health | 355° / 0.13 | dark | `#892F59` | `#CF6E96` | `#79204B` | `#EA86AF` |
-| Uncategorized | system grey | | `#6C6C70` | `#8E8E93` | `#48484A` | `#AEAEB2` |
-
-Lightness levels in OKLCH:
+| Housing | 15° / 0.115 | dark | `#86323E` | `#D57981` | `#73202E` | `#F19299` |
+| Eating out | 90° / 0.15 | light | `#8E7002` | `#F0C543` | `#735A00` | `#FED252` |
+| Fees | 140° / 0.07 | light | `#5E7F57` | `#B3D6AB` | `#486741` | `#C0E3B8` |
+| Groceries | 200° / 0.10 | light | `#07858A` | `#72DEE4` | `#076B6F` | `#80ECF1` |
+| Transport | 225° / 0.095 | middle | `#076E8B` | `#68BEDF` | `#015871` | `#7CD1F3` |
+| Travel | 255° / 0.135 | dark | `#0E519A` | `#5B9AEA` | `#004182` | `#7AB4FE` |
+| Subscriptions | 305° / 0.10 | dark | `#60437E` | `#A788CA` | `#4F326C` | `#C0A1E4` |
+| Health | 335° / 0.10 | dark | `#733B68` | `#BF80B1` | `#612B57` | `#D999CA` |
+| Uncategorized | system grey | | `#6C6C70` | `#A1A1A6` | `#48484A` | `#BCBCC0` |
 
 | Level | Light | Dark | IC light | IC dark |
 | --- | --- | --- | --- | --- |
-| dark | 0.45 | 0.66 | 0.40 | 0.74 |
-| middle | 0.53 | 0.75 | 0.46 | 0.81 |
-| light | 0.60 | 0.85 | 0.52 | 0.88 |
+| dark | 0.44 | 0.68 | 0.38 | 0.76 |
+| middle | 0.50 | 0.76 | 0.43 | 0.82 |
+| light | 0.56 | 0.84 | 0.48 | 0.88 |
 
-**Gates:**
+**Uncategorized** uses Apple system greys. The dark steps are lighter than `#8E8E93` because `#8E8E93` is 2.82:1 on the track over `#2C2C2E`.
 
-- 3:1 or more on every system surface and on the category's own tile, which keeps the 14% light and 22% dark tile mix.
-- 4.5:1 or more in Increase Contrast.
-- At least 20° of hue from each status color and palette tint. A pair can pass with less if the chroma ratio is below one half and the lightness difference is 0.05 or more, which is the `token-matrix` rule. Achromatic colors (chroma 0.02 or less) are excluded from the hue rule.
+**Accepted neighbors (owner decision 2026-10-13):**
 
-**Measured worst-case separation:** 0.061 in light and 0.069 in dark across normal vision and the three deficiency types. With equal lightness for all categories, it was 0.005. Category color stays a third cue after the icon and the name; category text never uses the category color.
+| Category | Near | Hue gap |
+| --- | --- | --- |
+| Housing | negative | about 10° |
+| Fees | positive | about 10° |
+| Transport and Travel | the Slate tint | 20° and 10° |
+
+These pairs stay readable because:
+
+- a status color always comes with its symbol and word (D4)
+- a control always has a non-color cue (D9)
+- a category always comes with its icon and name
+
+Category text never uses the category color. Task 4 reviews these neighbors on screen.
+
+**Search limits.** These limits were found while searching:
+
+- With a 20° hue gap from the status colors and the default tint, eight categories do not fit at any color-blindness floor.
+- The orange-to-brown band (10° to 85°) cannot hold a category: it reads as warning.
+- The best reachable color-blindness minimum is about 0.038.
 
 ### D6. Increase Contrast in the mockups
 
-The mockups put the IC values in `@media (prefers-contrast: more)` blocks. This is the web equivalent of iOS Increase Contrast, and Chromium DevTools and Safari can emulate it. This adds no review state key. `token-matrix.py` learns to read these blocks.
+The mockups put IC values in `@media (prefers-contrast: more)` blocks. This is the web equivalent of iOS Increase Contrast; Chromium DevTools can emulate it. For the index only, the generator also writes each IC block under `.spec.ic` and `.stage.ic`, so the board can show IC next to the normal values on one page. `token-matrix.py` reads both forms as IC columns. This adds no shared review key.
 
-**Alternative rejected:** a new shared `hc` hash key. It would add state to every artifact and every hash test.
+### D7. Floors and the gate
 
-### D7. Contrast gate
-
-`token-matrix.py --gate` exits with code 1 when a token pair is below its floor. It prints the token, the context (appearance × IC × palette × lead), and the ratio.
-
-**Floors:**
+The floors are stored once, in the token source. `tools/color_tokens.py` and `token-matrix.py` both read them.
 
 | Pair | Floor | IC floor |
 | --- | --- | --- |
-| Text (`--label`, `--label2`, `--cap`, status, `--tint`) on its surface | 4.5:1 | 7:1 |
-| Large text | 3:1 | |
-| Graphics (`--ink`, `--neutral`, `--c-*` on surface, tile, and track) | 3:1 | 4.5:1 |
+| Text: `--label`, `--label2`, `--cap`, `--lead-ink*`, and `--tint` on each surface of the mode and on `--fill` and `--fill2` over it; status on each surface; `--on-tint` on `--tint`; white on `--cv-deep` | 4.5:1 | 7:1 |
+| System-drawn bold label (white) on the light tint | 3:1 (large text) | 3:1 |
+| Graphics: `--ink`, `--neutral`, `--c-*` (Uncategorized included) on each surface; `--c-*` on its tile and on `--track`; `--on-identity` on each `--c-*`; a status glyph on `--fill` and `--fill2` | 3:1 | 3:1, and not lower than the normal value |
+| Category separation and color-blindness distance | D5 | D5 |
 
-The system label colors are used exactly as given and are measured, not tuned. The default mode (no `--gate`) keeps the current advisory output and exit 0, so other uses keep working. `tools/check.sh` runs the gate on every artifact.
+**Exempt:** `--label3`, which is disabled or decorative only, and the track against its surface, which is advisory only.
+
+**Surfaces checked:**
+
+| Appearance | Surfaces |
+| --- | --- |
+| Light | `#FFFFFF`, `#F2F2F7` |
+| Dark | `#000000`, `#1C1C1E`, `#2C2C2E` |
+| Ink lead | `#131315` |
+
+**`token-matrix.py` changes:**
+
+- Accept `.spec` and `.stage` as well as `.app`.
+- Parse rules inside at-rules.
+- Add IC columns.
+- Replace its check list with the D7 list. Its checks of `--tint-text`, `--tint-lead`, and `--cv-ink` are removed.
+- Replace its hue rule with the D5 ΔE rules.
+
+**Exit codes:**
+
+- `--gate` fails (exit 1) on floor, separation, and color-blindness findings.
+- Unused-token and equal-literal findings stay warnings.
+- Without `--gate`, the tool keeps exit 0.
 
 ### D8. Single token source
 
-| File | Role |
+`docs/design/color-tokens.json` stores:
+
+- the resolved values (four per role, `--on-identity` included)
+- the palette ids and the default
+- the D7 floor and separation table
+
+`candidate-generator.py` in this change is provenance. Owner adjustments edit values in the JSON directly.
+
+**`tools/color_tokens.py`** only distributes, checks, and gates.
+
+| Command | Result |
 | --- | --- |
-| `docs/design/color-tokens.json` | Holds the recipe parameters (hues, chroma, lightness levels, the category level map) and optional per-token overrides from visual review |
-| `tools/color_tokens.py` | Derives every value, runs the D3/D5/D7 gates, and writes the outputs |
+| `--write --target <file>` | Writes the region between `color-tokens:begin` and `color-tokens:end` markers: the token CSS, the IC media and `.ic` blocks, the Ink-lead overrides, and the `PALS`, `PALETTES`, `TOKEN_HEX`, and `CAT_HEX` arrays |
+| `--write --target colorsets` | Writes `ShellTint` and `ShellTintInk` with light, dark, and high-contrast appearances |
+| `--check` (with no target) | Checks every target, names each drifted file and token, and exits 1 |
+| `--gate` | Evaluates the D7 pairs on the stored values |
 
-**What `tools/color_tokens.py --write` writes:**
+**Why stored values and not a recipe:**
 
-- the token CSS between `/* color-tokens:begin */` and `/* color-tokens:end */` markers in the five mockups and the index;
-- the `PALS`, `PALETTES`, `TOKEN_HEX`, and `CAT_HEX` arrays between JavaScript markers;
-- the `ShellTint` and `ShellTintInk` colorsets.
+- Tests compare exact strings.
+- An owner edit stays one value.
+- No floating-point gamut mapping sits inside the contract.
 
-Without `--write`, it checks every output and names each drifted file and token, then exits 1.
+**Why the tool is justified:** the five hand copies have already drifted. The tool follows the precedent of `tools/embed-thinking-orbs.py`. The mockups stay self-contained and work from a `file:` URL.
 
-**Precedent:** `tools/embed-thinking-orbs.py`. The mockups stay self-contained (`file:` URL, no runtime fetch).
+### D9. Tint, glass, and non-color cues
 
-**Tests:** DESIGN.md keeps human tables of the same values, and one test compares them with the JSON. Tests read expected values from the JSON instead of literal hex values.
+**The tint marks:**
 
-**Why:** the six hand copies have already drifted. A generator removes this class of defect and makes a later palette change a one-file edit.
+- the one prominent action, on its glass background and not its symbol
+- links
+- selection
+- toggles
+- focus
+- in-content icon buttons
+- the space monogram disc
+- the current period of a trend line
+- context covers
 
-### D9. Tint, glass, and affordance rules
+This is DESIGN.md's interactive-control role list, with the HIG glass rule stated. Toolbars and tab bars stay monochrome on system glass. The glass emulation tokens stay neutral.
 
-- **The tint marks:** the one prominent action (its glass background, not its symbol), links, selection, toggles, focus, the current period of a trend line, and context covers. This is the same role list as now, with the HIG glass rule stated.
-- **Toolbars and tab bars:** monochrome, using the system glass.
-- **Glass emulation tokens:** stay neutral.
-- **Affordance:** a muted tint is a weaker color cue. In every palette, interactive text keeps a non-color cue: a chevron, an underline for an inline link, or a button shape. Graphite depends on this rule completely.
+**Non-color cues.** A muted tint is a weak color cue, so in every palette:
 
-### D10. Covers, artwork, and leads
+- Interactive text keeps a chevron, an underline for an inline link, or a button shape.
+- The current period of a trend line keeps a heavier stroke and an end dot.
 
-- **Covers:** use the palette's deep, mid, and pale scale as solid fills, with no gradient. Text on a cover uses only the validated pairs in D3.
-- **Stickers:** keep their 2026-10-08 treatment, with ink on the new values.
-- **Ink lead proposal:** stays a proposal. Its lead tokens are regenerated from the recipe: `--lead` at L 0.17 with the palette hue at chroma 0.006 or less, and the leads take the dark-appearance status and category values.
+The tint lightness and the neutral lightness differ by about 0.12 or more in every mode. Graphite depends on these cues completely.
+
+### D10. Stickers
+
+Stickers keep their 2026-10-08 treatment, using the new ink, covers, and category values.
 
 ## Risks / Trade-offs
 
-- **[Low-chroma tints read as grey text]**
-  - Mitigation: the D9 non-color cues.
-  - Mitigation: the task 4 visual review of each palette, which can raise a palette's chroma through a JSON override within the gates.
-- **[Eight category hues cannot be fully safe for every color-vision deficiency]**
-  - Mitigation: lightness levels lift the worst separation to 0.061.
-  - Mitigation: the icon and name stay mandatory.
-- **[Large mechanical edit across files of up to 2.7 MB]**
-  - Mitigation: the generator writes the token regions.
-  - Mitigation: literal colors are replaced one artifact at a time, with `rg -n` and bounded reads per `docs/design/AGENTS.md`.
-- **[About 25 test files change at once]**
-  - Mitigation: the tests read from the JSON.
-  - Mitigation: each test file changes with the artifact it covers, and the full suite runs at the end.
-- **[Conflicts with in-flight work]**
-  - Mitigation: start only after the staged `complete-plan-workflows` work lands.
-  - Mitigation: update the open Harbor tasks of `add-app-navigation-shell` in the same change.
+**Low-chroma tints read as grey text.**
+- Mitigations: the D9 cues, and the task 4 review, which can raise chroma within the gates.
+
+**Eight category hues against seven anchors.**
+- The color-blindness floor is 0.035, not 0.05.
+- There are two blue and two purple neighbors.
+- Mitigations: the icon and name stay mandatory, and task 4 reviews the set and the accepted neighbors. A later owner decision can reduce the number of chromatic anchors, for example by making Stone achromatic.
+
+**System-drawn controls draw white on the dark tint.**
+- Mitigations: the explicit on-tint rule and the native audit in task 5.4.
+
+**Large mechanical edits.**
+- Mitigations: the generator writes the token regions one target at a time, and literal colors are replaced with `rg -n` and bounded reads.
+
+**Conflicts with in-flight work.**
+- Mitigations: the order in task 0.
 
 ## Public test boundaries
 
 | Boundary | Covers |
 | --- | --- |
-| `tools/color_tokens.py` CLI | Exit codes, gate failures, drift report. Tested in `tools/tests/test_color_tokens.py`. |
-| `token-matrix.py --gate` CLI | Exit 1 with named pairs, IC media blocks, achromatic hue exclusion. Tested in `tools/tests/test_token_matrix.py`. |
-| Mockup runtime | `pal` fallback, Settings palette list, and rendered token use. Tested by the template tests through `mockup_runtime.cjs`. |
-| Browser render | Light, dark, and emulated `prefers-contrast: more`, at normal and one larger text size. Recorded in the handoffs and evidence. |
-| `ShellTintTests` | The colorset values and the 4.5:1 on-tint contrast. |
+| `tools/color_tokens.py` CLI | `tools/tests/test_color_tokens.py`: write, check, and gate behavior per target, drift names, and exit codes 0, 1, and 2 |
+| `token-matrix.py --gate` CLI | `tools/tests/test_token_matrix.py`: floors, IC blocks, `.spec` selectors, ΔE rules, and exit codes |
+| Mockup runtime | Template tests through `mockup_runtime.cjs`: the `pal` fallback to `slate`, the Settings palette list, and the Ink-lead tint |
+| DESIGN.md parity | A test that compares the DESIGN.md value tables with the token source |
+| Native | `ShellTintTests`, `ShellAddInkTests`, and the nesting-aware `test_color_asset_parity.py` |
+| Browser render | Light, dark, and emulated `prefers-contrast: more`; normal and one larger text size; Reduce Transparency; Differentiate Without Color states. Recorded in the handoffs and the evidence. |
 
 ## Open Questions
 
-- **In-app Light/Dark override.** The HIG advises against an app-specific appearance setting, but DESIGN.md §9 allows one. This is an owner decision outside this change.
-- **Display P3 tint values.** These stay sRGB for now.
-- **`ios-app-icons` references.** These name Harbor as the icon artwork tint. Task 6 replaces the name with Slate, but the icon art direction itself is out of scope.
+- **In-app Light/Dark override.** The HIG advises against an app-specific appearance setting. This is an owner decision outside this change.
+- **Display P3 tint values.** These stay sRGB.
+- **Palette names in Russian Settings.** These are currently English. Task 8 adds RU names to `RU_COPY` if the owner wants them.
