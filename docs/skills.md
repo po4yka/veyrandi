@@ -390,6 +390,17 @@ result here.
 
 The local skills received the same review; their changes need no record here.
 
+## Local audit corrections
+
+On 2026-10-12 an audit of the agent instructions and skills found conflicts with
+the project rules. The vendored skills below differ from their pinned upstream
+revision by these corrections, in addition to the SDK 27 corrections. After an
+upstream update, keep a correction only when upstream has not fixed it, and record
+the result here.
+
+- `app-intents`: the availability rule gates iOS 26.4 APIs for the iOS 26.0
+  deployment target.
+
 ## Integrity and updates
 
 `skills-lock.json` records full GitHub commit revisions, source paths, licenses,

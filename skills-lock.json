@@ -581,7 +581,7 @@
     "app-intents": {
       "files_sha256": {
         "LICENSE": "7c90586a6b5c334e403c5fd11397926d85b1f063d68f6d1199b005cd61b148b3",
-        "SKILL.md": "f07b04176d3b49d00ea2bf518682e17fbc3dd62cd76c526a038255857be969ac",
+        "SKILL.md": "1c4cea75820a03ee5c17e18bd1718980c6824eac61c506aebbc76064df9d9e7a",
         "advanced-features.md": "e0cf4abce75a60ddf7fae2960e35e6e036c3d70e3f1bc8d92faf4adeb149ea7c",
         "entities-spotlight.md": "20da717e742f61fda3198eb7f2fc9deafa32f554fcbe35156c56b6d08a14097c",
         "intents-basics.md": "12293513d7b341832e3007babfeb9906b5ffa15ae0e721257e5c79d0c30fedb7"
@@ -593,7 +593,7 @@
         "revision": "9ffb83138209057875698dd11c1720c657c47a92",
         "type": "github"
       },
-      "tree_sha256": "680332d67979b4e92cfdc0bb45f66f2f8944e9880840c28d9d9cd2baf6a0d1c4"
+      "tree_sha256": "599c6a88be3f8193d30b7eba15ef789a168917d5fe875ef2d005a8bbb89cf364"
     },
     "foundation-models": {
       "files_sha256": {

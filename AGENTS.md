@@ -106,6 +106,11 @@ Add an interface or shared module when a current use case needs it. Future
 platform support is a reason to preserve a boundary, not to add unused targets
 or abstractions. Use availability checks for platform-specific APIs.
 
+The deployment target is iOS 26.0 and the build uses the iOS 27 SDK (see
+`project.yml`). Gate APIs newer than iOS 26.0 with `#available` or
+`@available`. Do not add fallbacks or gates for APIs at iOS 26.0 or lower, even
+when a skill shows them for an older target.
+
 Use native navigation and controls. For UI work, check the affected layout,
 actions, and values. Select additional accessibility checks from
 `.agents/skills/ios-accessibility/SKILL.md` when labels, colors, input, privacy,

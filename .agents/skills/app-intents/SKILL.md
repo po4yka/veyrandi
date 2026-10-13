@@ -106,7 +106,7 @@ What do you need?
 | Entity identifiers on notifications, Now Playing, AlarmKit | iOS 27 | UserNotifications, NowPlaying, AlarmKit |
 | AppIntentsTesting framework | iOS 27 (Xcode 27); tests need an iOS 27 Simulator runtime | AppIntentsTesting |
 
-With a deployment target below iOS 27, put iOS 27 APIs behind `@available(iOS 27, *)` or `if #available(iOS 27, *)`.
+Gate every API newer than the deployment target. Veyrandi targets iOS 26.0: put iOS 26.4 APIs (`CancellableIntent`, `IntentCancellationReason`) behind `@available(iOS 26.4, *)` and iOS 27 APIs behind `@available(iOS 27, *)` or `if #available`. APIs at iOS 26.0 or lower need no gate.
 
 ## Quick Reference
 
