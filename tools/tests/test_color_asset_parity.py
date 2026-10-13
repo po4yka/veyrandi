@@ -19,6 +19,14 @@ ASSETS = ROOT / "Sources/VeyrandiUI/Resources/Colors.xcassets"
 SOURCES = {
     "ShellTint": ("--tint", "harbor"),
     "ShellTintInk": ("--on-tint", "harbor"),
+    "ShellLagoonTint": ("--tint", "lagoon"),
+    "ShellVerdantTint": ("--tint", "verdant"),
+    "ShellTwilightTint": ("--tint", "twilight"),
+    "ShellCopperTint": ("--tint", "copper"),
+    "ShellLagoonTintInk": ("--on-tint", "lagoon"),
+    "ShellVerdantTintInk": ("--on-tint", "verdant"),
+    "ShellTwilightTintInk": ("--on-tint", "twilight"),
+    "ShellCopperTintInk": ("--on-tint", "copper"),
 }
 
 
@@ -76,7 +84,12 @@ def source_hex(table, token, palette):
     pal = f"[data-pal={palette}]" if palette else ""
     values = []
     for selector in (f".spec{pal}", f".spec.dark{pal}"):
-        declared = table.get(selector, {})
+        # Dark palette rules inherit the light palette's unchanged tokens in the real stylesheet.
+        declared = dict(table.get(".spec", {}))
+        if ".dark" in selector:
+            declared.update(table.get(".spec.dark", {}))
+        declared.update(table.get(f".spec{pal}", {}))
+        declared.update(table.get(selector, {}))
         if token not in declared:
             raise KeyError(f"{selector} declares no {token}")
         values.append(token_hex(declared[token]))

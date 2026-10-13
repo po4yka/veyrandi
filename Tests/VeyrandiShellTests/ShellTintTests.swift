@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import VeyrandiApplication
 
 @testable import VeyrandiUI
 
@@ -53,26 +54,35 @@ private func color(_ assetName: String, dark: Bool) throws -> RGB {
 
 @Suite("Shell tint")
 struct ShellTintTests {
+    @Test(
+        "Every selected palette supports bold primary labels and control glyphs", arguments: NativePalette.allCases,
+        [false, true])
+    func boldControlContrast(palette: NativePalette, dark: Bool) throws {
+        let tint = try color(ShellTint.assetName(for: palette), dark: dark)
+        let ink = try color(ShellTint.inkAssetName(for: palette), dark: dark)
+        #expect(ink.contrast(with: tint) >= 3)
+    }
+
     @Test("The light tint is Harbor, #1F6F7F")
     func lightTint() throws {
-        #expect(try color(ShellTint.assetName, dark: false) == RGB(red: 0x1F, green: 0x6F, blue: 0x7F))
+        #expect(try color(ShellTint.assetName(for: .harbor), dark: false) == RGB(red: 0x1F, green: 0x6F, blue: 0x7F))
     }
 
     @Test("The dark tint is Harbor dark, #4FB0BF")
     func darkTint() throws {
-        #expect(try color(ShellTint.assetName, dark: true) == RGB(red: 0x4F, green: 0xB0, blue: 0xBF))
+        #expect(try color(ShellTint.assetName(for: .harbor), dark: true) == RGB(red: 0x4F, green: 0xB0, blue: 0xBF))
     }
 
     @Test("The ink on the tint is white in light and Harbor ink #062A30 in dark")
     func ink() throws {
-        #expect(try color(ShellTint.inkAssetName, dark: false) == RGB(red: 0xFF, green: 0xFF, blue: 0xFF))
-        #expect(try color(ShellTint.inkAssetName, dark: true) == RGB(red: 0x06, green: 0x2A, blue: 0x30))
+        #expect(try color(ShellTint.inkAssetName(for: .harbor), dark: false) == RGB(red: 0xFF, green: 0xFF, blue: 0xFF))
+        #expect(try color(ShellTint.inkAssetName(for: .harbor), dark: true) == RGB(red: 0x06, green: 0x2A, blue: 0x30))
     }
 
     @Test("The ink on the tint has a contrast of at least 4.5 to 1", arguments: [false, true])
     func inkContrast(dark: Bool) throws {
-        let tint = try color(ShellTint.assetName, dark: dark)
-        let ink = try color(ShellTint.inkAssetName, dark: dark)
+        let tint = try color(ShellTint.assetName(for: .harbor), dark: dark)
+        let ink = try color(ShellTint.inkAssetName(for: .harbor), dark: dark)
         #expect(ink.contrast(with: tint) >= 4.5)
     }
 }
@@ -85,7 +95,10 @@ struct ShellTintTests {
         @MainActor
         @Test(
             "The compiled colors match the color sets",
-            arguments: [ShellTint.assetName, ShellTint.inkAssetName], [false, true])
+            arguments: NativePalette.allCases.flatMap {
+                [ShellTint.assetName(for: $0), ShellTint.inkAssetName(for: $0)]
+            },
+            [false, true])
         func compiledColor(assetName: String, dark: Bool) throws {
             let traits = UITraitCollection(userInterfaceStyle: dark ? .dark : .light)
             let named = try #require(

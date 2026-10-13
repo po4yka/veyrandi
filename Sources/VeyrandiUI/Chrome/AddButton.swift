@@ -12,6 +12,7 @@
     struct AddButton: View {
         let destination: RootDestination
         @Environment(ShellState.self) private var state
+        @Environment(\.nativePalette) private var palette
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
         @Environment(\.colorScheme) private var colorScheme
         @Environment(\.displayScale) private var displayScale
@@ -26,6 +27,7 @@
                     HStack {
                         plus
                         Text.shell("Add")
+                            .font(.headline.weight(.bold))
                             .foregroundStyle(ink)
                     }
                 }
@@ -37,7 +39,7 @@
         }
 
         private var ink: Color {
-            Color(ShellTint.inkAssetName, bundle: VeyrandiTypography.localizationBundle)
+            ShellTint.ink(for: palette)
         }
 
         /// The native toolbar replaces vector symbol colors even for an original image. Resolve the selected ink
@@ -50,7 +52,8 @@
             let configuration = UIImage.SymbolConfiguration(font: font, scale: .large)
             guard
                 let color = UIColor(
-                    named: ShellTint.inkAssetName, in: VeyrandiTypography.localizationBundle, compatibleWith: traits),
+                    named: ShellTint.inkAssetName(for: palette), in: VeyrandiTypography.localizationBundle,
+                    compatibleWith: traits),
                 let symbol = UIImage(systemName: "plus", withConfiguration: configuration)
             else {
                 preconditionFailure("The Add button requires its ink asset and the system plus symbol.")

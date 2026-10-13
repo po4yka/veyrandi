@@ -8,6 +8,7 @@
     struct NativeSetupView: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
+        @Environment(\.nativePalette) private var palette
         @State private var currency: Currency?
         @State private var accountStep = false
         @State private var name = ""
@@ -151,10 +152,14 @@
         private func primary(
             _ key: LocalizedStringKey, identifier: String, enabled: Bool, action: @escaping () -> Void
         ) -> some View {
-            Button(action: action) { Text.shell(key).frame(maxWidth: .infinity).padding(.vertical, 6) }
-                .buttonStyle(.borderedProminent).disabled(!enabled)
-                .accessibilityIdentifier(identifier)
-                .padding().background(.background)
+            Button(action: action) {
+                Text.shell(key).font(.headline.weight(.bold))
+                    .foregroundStyle(ShellTint.ink(for: palette))
+                    .frame(maxWidth: .infinity).padding(.vertical, 6)
+            }
+            .buttonStyle(.borderedProminent).disabled(!enabled)
+            .accessibilityIdentifier(identifier)
+            .padding().background(.background)
         }
 
         private func save() async {

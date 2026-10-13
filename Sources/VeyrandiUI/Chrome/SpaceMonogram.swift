@@ -15,11 +15,12 @@
 
         let space: ShellSpace
         var fill: Fill = .tint
+        @Environment(\.nativePalette) private var palette
         @ScaledMetric(relativeTo: .body) private var diameter: CGFloat = 32
 
         var body: some View {
             Text(verbatim: space.monogram)
-                .font(.subheadline.weight(.semibold))
+                .font(.subheadline.weight(.bold))
                 .foregroundStyle(fill == .tint ? ink : Color.primary)
                 .frame(width: diameter, height: diameter)
                 .background(discStyle, in: Circle())
@@ -28,7 +29,7 @@
 
         /// White on the light tint; the dark tint is light, so it needs the dark Harbor ink.
         private var ink: Color {
-            Color(ShellTint.inkAssetName, bundle: VeyrandiTypography.localizationBundle)
+            ShellTint.ink(for: palette)
         }
 
         private var discStyle: AnyShapeStyle {

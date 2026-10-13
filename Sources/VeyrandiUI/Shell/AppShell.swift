@@ -95,9 +95,18 @@
         /// the sheet, and the snapshot cases apply it to hosted content, so both give the same values.
         @MainActor
         func shellEnvironment(_ state: ShellState) -> some View {
-            environment(state)
+            modifier(ShellEnvironmentModifier(state: state))
+        }
+    }
+
+    private struct ShellEnvironmentModifier: ViewModifier {
+        let state: ShellState
+        @Environment(\.nativePalette) private var palette
+
+        func body(content: Content) -> some View {
+            content.environment(state)
                 .environment(\.amountsHidden, state.amountsHidden)
-                .tint(Color(ShellTint.assetName, bundle: VeyrandiTypography.localizationBundle))
+                .tint(ShellTint.color(for: palette))
         }
     }
 #endif

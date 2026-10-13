@@ -9,6 +9,7 @@ import VeyrandiUI
 struct NativeAppView: View {
     @State private var shell = ShellState(space: .personal(locale: .current))
     @State private var ledger: NativeLedgerSession?
+    @State private var appearance: NativeAppearanceSession?
     @State private var failed = false
     @State private var opening = false
 
@@ -36,6 +37,7 @@ struct NativeAppView: View {
             }
         }
         .privacyCover(state: shell)
+        .nativeAppearance(appearance)
         .task { if ledger == nil { await open() } }
     }
 
@@ -48,6 +50,9 @@ struct NativeAppView: View {
             let configuration = try NativeStoreConfiguration.current()
             let repository = try await configuration.open()
             try Task.checkCancellation()
+            let appearance = NativeAppearanceSession(store: repository.appearance)
+            await appearance.load()
+            self.appearance = appearance
             ledger = NativeLedgerSession(
                 repository: repository.ledger, draftStore: repository.drafts,
                 spaceID: configuration.spaceID, deviceID: configuration.deviceID)
@@ -92,14 +97,22 @@ private struct NativeStoreConfiguration: Sendable {
     }
 
     @concurrent
-    func open() async throws -> (ledger: SwiftDataLedgerRepository, drafts: SwiftDataEntryDraftStore) {
+    func open() async throws -> NativeAppearanceServices {
         try FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(), withIntermediateDirectories: true,
             attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
-        return try (
-            SwiftDataLedgerRepository(storeURL: url, spaceID: spaceID),
-            SwiftDataEntryDraftStore(
-                storeURL: url.deletingLastPathComponent().appending(path: "entry-drafts.sqlite"), spaceID: spaceID)
+        return try NativeAppearanceServices(
+            ledger: SwiftDataLedgerRepository(storeURL: url, spaceID: spaceID),
+            drafts: SwiftDataEntryDraftStore(
+                storeURL: url.deletingLastPathComponent().appending(path: "entry-drafts.sqlite"), spaceID: spaceID),
+            appearance: SwiftDataAppearanceStore(
+                storeURL: url.deletingLastPathComponent().appending(path: "appearance.sqlite"))
         )
     }
+}
+
+private struct NativeAppearanceServices: Sendable {
+    let ledger: SwiftDataLedgerRepository
+    let drafts: SwiftDataEntryDraftStore
+    let appearance: SwiftDataAppearanceStore
 }

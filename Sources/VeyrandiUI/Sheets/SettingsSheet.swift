@@ -9,6 +9,7 @@
 
         var body: some View {
             Form {
+                NativeAppearanceSettings()
                 Section {
                     Toggle(isOn: hidden) {
                         Text.shell("Hide amounts")
