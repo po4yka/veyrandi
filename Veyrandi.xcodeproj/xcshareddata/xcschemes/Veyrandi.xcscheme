@@ -121,6 +121,17 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "0E2F87EB6C89CDE64358AFC7"
+               BuildableName = "VeyrandiPersistenceTests.xctest"
+               BlueprintName = "VeyrandiPersistenceTests"
+               ReferencedContainer = "container:Veyrandi.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "87E3B6914CB932C7C5DB61E0"
                BuildableName = "VeyrandiUITests.xctest"
                BlueprintName = "VeyrandiUITests"

@@ -9,6 +9,8 @@
         var body: some View {
             switch route {
             case .analytics(.askAI): AskAIPage()
+            case .accountUnit(_, let spaceID, let unitID):
+                NativeAccountDetail(spaceID: spaceID, unitID: unitID)
             }
         }
     }

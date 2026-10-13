@@ -1,7 +1,8 @@
 # Storage and sync
 
 Status: local SwiftData ledger acceptance is implemented and tested.
-Synchronization and shared-write behavior remain proposed and unverified. The [product decisions](../product-decisions.md) and
+Synchronization and shared-write behavior remain proposed and unverified.
+The [product decisions](../product-decisions.md) and
 [security and recovery contract](security-and-recovery.md) set the accepted scope.
 
 The [financial model](financial-model.md) owns money and record meaning.
@@ -15,7 +16,8 @@ planned user outcomes. A selected framework must prove those outcomes.
 Use the local-only SwiftData ledger adapter behind `LedgerRepository`. Its
 observed acceptance, replay, rollback and two-instance serialization checks are
 recorded in `openspec/changes/complete-native-ui-inventory/evidence.md`.
-The host app is the only financial writer; this is not an interprocess lock. Domain values, commands, and read projections must not
+The host app is the only financial writer; this is not an interprocess lock.
+Domain values, commands, and read projections must not
 depend on `ModelContext` or persistence model objects. The adapter owns mapping,
 context lifetime, save policy, and error translation. This proposal does not
 approve a generic repository layer, cloud entitlement, or persistence extension.

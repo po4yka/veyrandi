@@ -77,7 +77,7 @@ public enum VeyrandiTypography {
 
     /// The bundle that holds the string catalog: the module resources, or the main bundle when they are absent.
     /// Views use it instead of `Bundle.module`, which stops the process when the bundle is missing.
-    static let localizationBundle: Bundle = localizationBundle(resourceBundle())
+    public static let localizationBundle: Bundle = localizationBundle(resourceBundle())
 
     static func localizationBundle(_ resources: Bundle?) -> Bundle { resources ?? .main }
 

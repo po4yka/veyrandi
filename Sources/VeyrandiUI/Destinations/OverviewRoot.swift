@@ -1,10 +1,10 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The Overview root. It shows the empty state until the Overview feature exists.
+    /// Accepted account balances are available as soon as local setup is committed.
     struct OverviewRoot: View {
         var body: some View {
-            RootEmptyState(destination: .overview)
+            NativeAccountList(root: .overview)
                 .rootChrome(for: .overview)
         }
     }

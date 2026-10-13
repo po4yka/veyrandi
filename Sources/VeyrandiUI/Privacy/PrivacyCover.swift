@@ -1,5 +1,5 @@
 #if os(iOS)
-    import SwiftUI
+    public import SwiftUI
     import UIKit
     import VeyrandiCore
 
@@ -272,7 +272,7 @@
 
     extension View {
         /// Covers the entire anchored scene, including native presentations, while the scene is not active.
-        func privacyCover(state: ShellState) -> some View {
+        public func privacyCover(state: ShellState) -> some View {
             modifier(PrivacyCoverModifier(state: state))
         }
     }

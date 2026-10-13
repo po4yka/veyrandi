@@ -49,6 +49,8 @@ targets:
     dependencies:
       - package: Veyrandi
         product: VeyrandiUI
+      - package: Veyrandi
+        product: VeyrandiPersistence
     configFiles:
       Debug: config/Signing.xcconfig
       Release: config/Signing.xcconfig

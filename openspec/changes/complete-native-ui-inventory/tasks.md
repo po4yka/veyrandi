@@ -5,6 +5,8 @@
 - [x] 1.1 Observe expected red for persistent setup, transfer/fee, failure, replay, restart and invalid restore at the public repository boundary.
 - [x] 1.2 Implement the checked local adapter and Application commands; prove atomicity, rollback, receipt recovery and relaunch, record evidence and commit the behavior on main.
 
+- [x] 1.3 Implement first native private-account setup and scoped account detail; verify no preselected currency, durable opening/relaunch and full row activation, then commit the behavior.
+
 ## 2. Native entry and capture
 
 - [x] 2.0 Implement exact locale-aware native amount entry; observe Russian separator red, run EN/RU ambiguity and currency precision regressions, record evidence and commit the behavior.

@@ -1,4 +1,6 @@
 public struct Currency: Hashable, Sendable {
+    /// The pinned accepted codes, independent of device language or region.
+    public static var supportedCodes: [String] { CurrencyCatalog.supportedCodes }
     public let code: String
     public let minorUnits: Int
 

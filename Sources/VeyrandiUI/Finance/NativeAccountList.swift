@@ -1,0 +1,151 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiCore
+
+    struct NativeAccountList: View {
+        let root: RootDestination
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(ShellState.self) private var shell
+
+        var body: some View {
+            List {
+                Section {
+                    if let book = ledger.book {
+                        ForEach(book.units.filter { $0.metadata.state.isActive }, id: \.id) { unit in
+                            Button {
+                                shell.open(
+                                    .accountUnit(
+                                        root: root, spaceID: ledger.spaceID.rawValue, unitID: unit.id.rawValue))
+                            } label: {
+                                NativeAccountRow(book: book, unit: unit)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("native.account.\(unit.id.rawValue.uuidString)")
+                        }
+                    }
+                } header: {
+                    Text.shell("Accounts")
+                }
+            }
+            .accessibilityIdentifier("native.accounts")
+        }
+    }
+
+    private struct NativeAccountRow: View {
+        let book: LedgerBook
+        let unit: AccountUnit
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.dynamicTypeSize) private var textSize
+
+        private var account: Account? { book.accounts.first { $0.id == unit.account.id } }
+
+        var body: some View {
+            let layout =
+                textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
+            layout {
+                VStack(alignment: .leading) {
+                    Text(verbatim: account?.name ?? unit.currency.code)
+                    Text(verbatim: unit.currency.code).font(.caption).foregroundStyle(.secondary)
+                }
+                if !textSize.isAccessibilitySize { Spacer() }
+                amount
+            }
+            .accessibilityElement(children: .combine)
+        }
+
+        @ViewBuilder private var amount: some View {
+            if hidden {
+                Text(HeroFigure.parts(for: .hidden(unit.currency), locale: locale))
+                    .accessibilityLabel(Text.shell("Amounts are hidden"))
+            } else if let money = balance {
+                Text(verbatim: Localizer(locale: locale).money(money))
+                    .monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
+                    .accessibilityIdentifier("native.account.balance")
+            } else {
+                Text.shell("Unavailable")
+            }
+        }
+
+        private var balance: Money? {
+            guard let day = NativeFinancialDay.current() else { return nil }
+            let reference = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: unit.id)
+            guard let read = try? book.balance(for: reference, asOf: day) else { return nil }
+            if case .anchored(let money) = read.basis { return money }
+            return nil
+        }
+    }
+
+    enum NativeFinancialDay {
+        static func current() -> FinancialDate? {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = .current
+            let parts = calendar.dateComponents([.year, .month, .day], from: Date())
+            guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
+            return try? FinancialDate(year: year, month: month, day: day)
+        }
+
+        static func display(_ day: FinancialDate) -> Date? {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = .current
+            return calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day))
+        }
+    }
+
+    struct NativeAccountDetail: View {
+        let spaceID: UUID
+        let unitID: UUID
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+
+        private var resolved: (LedgerBook, AccountUnit)? {
+            guard spaceID == ledger.spaceID.rawValue, let book = ledger.book else { return nil }
+            guard let unit = book.units.first(where: { $0.id.rawValue == unitID }) else { return nil }
+            return (book, unit)
+        }
+
+        var body: some View {
+            Group {
+                if let (book, unit) = resolved {
+                    List {
+                        Section { NativeAccountRow(book: book, unit: unit) }
+                        if let opening = book.openings.first(where: { $0.accountUnit.id == unit.id }) {
+                            Section {
+                                Text.shell("Opening balance")
+                                if hidden {
+                                    Text(HeroFigure.parts(for: .hidden(unit.currency), locale: locale))
+                                        .accessibilityLabel(Text.shell("Amounts are hidden"))
+                                } else {
+                                    Text(verbatim: Localizer(locale: locale).money(opening.amount))
+                                        .monospacedDigit()
+                                }
+                                if let date = displayDate(opening.date) {
+                                    Text(date, format: .dateTime.year().month().day())
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    ContentUnavailableView {
+                        Label {
+                            Text.shell("This account is no longer available.")
+                        } icon: {
+                            Image(systemName: "exclamationmark.circle")
+                        }
+                    }
+                }
+            }
+            .navigationTitle(Text.shell("Account"))
+            .accessibilityIdentifier("native.account.detail")
+        }
+
+        private func displayDate(_ day: FinancialDate) -> Date? {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = .current
+            return calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day))
+        }
+    }
+#endif
