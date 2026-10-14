@@ -29,7 +29,7 @@
 - [x] 3.7 PC-16 Debts on Capital and the debt list.
 - [x] 3.8 PC-17 Ahead of even pace wording.
 - [x] 3.9 PC-19 Subscriptions list search.
-- [ ] 3.10 PC-21 RU fixtures.
+- [x] 3.10 PC-21 RU fixtures.
 - [ ] 3.11 PC-22 Month grid summary.
 - [ ] 3.12 PC-23 Paid from rows.
 - [ ] 3.13 Critic: Planning copy.

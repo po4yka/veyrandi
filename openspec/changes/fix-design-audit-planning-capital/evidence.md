@@ -128,3 +128,10 @@ Declined findings are listed here with the reason.
 - Red: `test_the_subscription_search_is_the_plans_search_pill`: the list used a plain `rec-field` label with an unstyled input.
 - Fix: the list reuses the Plans search pill (`.px-search`, magnifier, placeholder "Search subscriptions", 44 pt) with the same input id, so typing still filters the groups without a redraw of the field. Render: `.local-output/fix-pc/sublist-pill.png`.
 - Green: the new test passes; `test_root_mockup_sub_*` 37.
+
+## PC-21 Russian fixtures
+
+- Red: `test_russian_fixtures_use_russian_names_and_a_price_quote_is_not_an_offer`: in Russian the Planning screen showed "Weekly groceries", "Rent", "Gym", "Music streaming", "Video streaming", and "Mobile plan", and "Quote" read «Предложение».
+- Fix: a seeded fixture name (a seeded planned payment, a seeded subscription, a seeded plan) shows in the app language through `tr()` in the Upcoming rows, the Repeating payments rows, the subscription rows, the subscription page chip, and the occurrence sheet; a name a person typed shows exactly as typed (DESIGN.md section 2). New RU copy: «Продукты на неделю», «Музыкальный сервис», «Видеосервис», «Мобильный тариф» (Аренда, Спортзал, Интернет, and Облачное хранилище existed). "Quote" is «Предложение продавца».
+- Not changed: account names (Everyday, Credit card, Lari account), which a person names, and the detail line of a subscription row that carries the account.
+- Green: the same module, 23 tests; `test_root_mockup_localization` 13 (two assertions changed with PC-07 and this fix: the envelope row opens the limit sheet that shows the spent amount, and the occurrence sheet shows «Интернет»); `test_root_mockup_audit_oct14_ot` 30; `test_root_mockup_sub_*` 37.

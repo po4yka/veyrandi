@@ -380,6 +380,18 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             assert.ok(/Music streaming/.test(flat('#sub-list-res')) && !/Internet/.test(flat('#sub-list-res')), 'typing still filters: ' + flat('#sub-list-res'));
         """)
 
+    # PC-21
+    def test_russian_fixtures_use_russian_names_and_a_price_quote_is_not_an_offer(self):
+        self.assert_script("""
+            run("S.lang='ru'; S.screen='planning'; render()");
+            const plan = flat('#scroll');
+            for (const en of ['Weekly groceries', 'Music streaming', 'Video streaming', 'Mobile plan', 'Rent', 'Gym']) assert.ok(!plan.includes(en), en + ' is a seeded fixture name and shows in Russian: ' + plan.slice(0, 200));
+            for (const ru of ['Продукты на неделю', 'Аренда', 'Спортзал', 'Мобильный тариф']) assert.ok(plan.includes(ru), ru + ' is shown');
+            assert.equal(run("tr('Quote')"), 'Предложение продавца', 'a price quote is the seller offer, not a bare "Предложение"');
+            run("S.lang='en'; UI.page=null; render()");
+            assert.ok(/Weekly groceries/.test(flat('#scroll')) && /Music streaming/.test(flat('#scroll')), 'English keeps the seed names');
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """
