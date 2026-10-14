@@ -1,6 +1,5 @@
 import Foundation
 import VeyrandiApplication
-import VeyrandiCore
 
 struct NativeCancelledLedgerCommandWire: Codable {
     let kind: String

@@ -1,4 +1,3 @@
-import Foundation
 import VeyrandiCore
 
 /// Every persistent reference discriminator is a compiled domain case, never an arbitrary type name.

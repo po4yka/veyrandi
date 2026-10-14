@@ -1,7 +1,6 @@
 import Foundation
 import Testing
 import VeyrandiApplication
-import VeyrandiCore
 
 struct NativeInterfacePreferencesTests {
     @Test func explicitLanguageAndRegionPreserveCalendarAndTimezone() throws {

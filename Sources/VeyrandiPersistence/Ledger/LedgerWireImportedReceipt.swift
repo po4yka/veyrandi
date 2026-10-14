@@ -1,4 +1,3 @@
-import Foundation
 import VeyrandiCore
 
 struct LedgerWireImportedReceipt: Codable {
