@@ -413,6 +413,36 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.equal(qa('[role="dialog"] .rows .row .g').length, 0, 'the rows carry no lead mark, which is why the separator must be flush');
         """)
 
+    # OT-22
+    def test_select_commands_pair_and_show_only_the_one_that_applies(self):
+        self.assert_script("""
+            /* AI draft review */
+            run("REC.sync = true; ST.ai.route = 'device'");
+            click('add'); click('rec-method:text');
+            const field = q('#rec-text'); field.value = 'coffee 4.50, vela 38.20, dinner'; field.dispatchEvent({ type: 'input', bubbles: true });
+            click('rec-analyze');
+            const bar = () => qa('.rec-selbar button').map((b) => b.textContent.trim());
+            assert.deepEqual(bar(), ['Select none'], 'all drafts are selected, so the one command clears: ' + bar());
+            click('rec-select-none');
+            assert.deepEqual(bar(), ['Select all'], 'none is selected, so the one command selects; it is not called Accept all: ' + bar());
+            click('rec-accept-all');
+            assert.deepEqual(bar(), ['Select none']);
+            assert.ok(!/Accept all/.test(text('[role="dialog"]')));
+            run("S.lang='ru'; render()");
+            assert.deepEqual(bar(), ['Снять выбор'], 'RU: ' + bar());
+            run("S.lang='en'; UI.sheet = null; UI.entry = null; render()");
+            /* Select mode of the Transactions list */
+            run("S.screen='transactions'; render()");
+            click('more'); click('rec-select-start');
+            const tools = () => qa('.rec-tsel .acts button').map((b) => b.textContent.trim());
+            assert.deepEqual(tools(), ['Select all', 'Cancel'], 'nothing selected: select all, and cancel: ' + tools());
+            click('rec-sel-all');
+            assert.deepEqual(tools(), ['Select none', 'Cancel'], 'everything selected: one clearing command, and cancel: ' + tools());
+        """)
+        source = MOCKUP.read_text(encoding="utf-8")
+        rule = re.search(r"\.rec-tsel \.acts button\{([^}]*)\}", source)
+        self.assertTrue(rule and "border-radius:22px" in rule.group(1) and "background:var(--fill)" in rule.group(1), "the Select panel commands are capsules, not plain text")
+
 
 if __name__ == "__main__":
     unittest.main()
