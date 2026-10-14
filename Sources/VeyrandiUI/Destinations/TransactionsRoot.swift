@@ -28,12 +28,14 @@
                             Image(systemName: "line.3.horizontal.decrease")
                         }
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.transactions.filters")
                     Button {
                         shell.open(.trash(root: .transactions, spaceID: ledger.spaceID.rawValue))
                     } label: {
                         Text.shell("Trash")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.transactions.trash")
                     if query != NativeTransactionQuery() {
                         Button {
@@ -41,6 +43,7 @@
                         } label: {
                             Text.shell("Clear search and filters")
                         }
+                        .buttonStyle(.actionCapsule)
                     }
                 }
                 if let book = ledger.book {
@@ -120,6 +123,7 @@
             } label: {
                 Text.shell(selecting ? "Done" : "Select")
             }
+            .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.transactions.select")
             if selecting {
                 Button(role: .destructive) {
@@ -127,6 +131,7 @@
                 } label: {
                     Text.shell("Move selected records to Trash")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(selected.isEmpty)
                 .accessibilityIdentifier("native.transactions.trashSelection")
             }

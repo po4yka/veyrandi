@@ -62,6 +62,7 @@
                     } label: {
                         Text.shell("Restore records")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.trash.restore")
                 } else {
                     Text.shell("This record is no longer available.")

@@ -178,6 +178,7 @@
                     } label: {
                         Text.shell("Retry")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             }
         }
@@ -190,6 +191,7 @@
                     } label: {
                         Text.shell("Retry")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             }
         }
@@ -220,6 +222,7 @@
                 } label: {
                     Text.shell("Add another")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.entry.another")
             }
             .navigationTitle(Text.shell("Saved"))

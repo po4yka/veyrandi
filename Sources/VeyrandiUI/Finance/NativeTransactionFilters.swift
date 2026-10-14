@@ -34,6 +34,7 @@
                     } label: {
                         Text.shell("Clear filters")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
                 .navigationTitle(Text.shell("Filters"))
                 .toolbarTitleDisplayMode(.inline)

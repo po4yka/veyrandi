@@ -157,6 +157,7 @@
                     } label: {
                         Text.shell("Review changes")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             }
             .accessibilityIdentifier("native.goal.failure")

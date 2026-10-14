@@ -144,6 +144,7 @@
                 } label: {
                     Text.shell(failure == nil ? "Save reviewed changes" : "Retry original save")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(busy || failure == .conflict).accessibilityIdentifier("native.recordMetadata.save")
                 if failure != .unknownOutcome {
                     Button {
@@ -151,6 +152,7 @@
                     } label: {
                         Text.shell("Keep editing")
                     }.disabled(busy)
+                    .buttonStyle(.actionCapsule)
                 }
             }
         }
@@ -175,6 +177,7 @@
                 } label: {
                     Text.shell("Done")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.recordMetadata.done")
             }
         }
@@ -191,6 +194,7 @@
                     } label: {
                         Text.shell("Review current record")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(busy)
                 }
             }

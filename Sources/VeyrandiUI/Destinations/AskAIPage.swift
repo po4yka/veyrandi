@@ -57,6 +57,7 @@
                                 } label: {
                                     Text.shell("Change account context")
                                 }
+                                .buttonStyle(.actionCapsule)
                                 .accessibilityIdentifier("native.analysis.changeContext")
                                 primary("Generate summary", id: "native.analysis.generate") {
                                     Task { await session.performReviewed() }
@@ -77,6 +78,7 @@
                             } label: {
                                 Text.shell("Cancel")
                             }
+                            .buttonStyle(.actionCapsule)
                             .disabled(session.stopRequested)
                             .accessibilityIdentifier("native.analysis.cancel")
                         }
@@ -132,7 +134,7 @@
                     session?.failure == .historyUnavailable
                         ? "History could not be opened. Try again."
                         : "Account context could not be reviewed. Check accounts and access.")
-                Button(action: reload) { Text.shell("Check again") }.disabled(busy)
+                Button(action: reload) { Text.shell("Check again") }.disabled(busy).buttonStyle(.actionCapsule)
             }
         }
 

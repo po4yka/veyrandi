@@ -68,6 +68,7 @@
             } label: {
                 Text.shell("Save")
             }
+            .buttonStyle(.actionCapsule)
             .disabled(!initialized || selectedUnavailable || session?.busy == true || ledger.book == nil)
             .accessibilityIdentifier("native.settings.saveEntryDefaults")
             if saved {
@@ -87,6 +88,7 @@
                 } label: {
                     Text.shell("Retry")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session?.busy == true)
             }
         }

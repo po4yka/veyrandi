@@ -46,7 +46,7 @@
                     Text.shell(
                         record.state == .validated
                             ? "Summary completed. History is not saved." : "Analysis outcome is not saved to history.")
-                    if let retry { Button(action: retry) { Text.shell("Retry history save") } }
+                    if let retry { Button(action: retry) { Text.shell("Retry history save") }.buttonStyle(.actionCapsule) }
                 }
             } header: {
                 Text.shell("Account facts").accessibilityIdentifier(

@@ -61,6 +61,7 @@
                         } label: {
                             Text.shell("Lock now")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.settings.lockNow")
                     }
                     Text.shell(

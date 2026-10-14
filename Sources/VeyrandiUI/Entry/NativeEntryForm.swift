@@ -124,6 +124,7 @@
                     } label: {
                         Text.shell("Review changes")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(entry.busy).accessibilityIdentifier("native.entry.reviewAgain")
                 }
             }

@@ -70,6 +70,7 @@
                     } label: {
                         Text.shell("Currency and rates")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             } header: {
                 Text.shell("Cash flow")

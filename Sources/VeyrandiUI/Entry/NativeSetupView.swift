@@ -181,6 +181,7 @@
                     } label: {
                         Text.shell("Check original operation")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.setup.lookup")
                 }
             }

@@ -45,6 +45,7 @@
                         } label: {
                             Text.shell("Retry")
                         }
+                        .buttonStyle(.actionCapsule)
                         .disabled(session.isLoading || session.isSaving)
                     }
                 } header: {

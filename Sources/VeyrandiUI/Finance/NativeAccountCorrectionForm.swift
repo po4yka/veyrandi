@@ -42,6 +42,7 @@
                         } label: {
                             Text.shell("Done")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.accountCorrection.done")
                     } else {
                         fields
@@ -130,6 +131,7 @@
                     } label: {
                         Text.shell("Review changes")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             }
         }

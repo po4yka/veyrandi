@@ -32,6 +32,7 @@
                 }
                 Button(action: recheck) { Text.shell("Check again") }
                     .disabled(session.isLoading || session.isRunning)
+                    .buttonStyle(.actionCapsule)
             } header: {
                 Text.shell("On-device account summary")
             } footer: {

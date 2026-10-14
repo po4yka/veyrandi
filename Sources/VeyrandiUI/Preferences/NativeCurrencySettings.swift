@@ -24,6 +24,7 @@
                         } label: {
                             Text.shell("Add a manual rate")
                         }
+                        .buttonStyle(.actionCapsule)
                         .accessibilityIdentifier("native.settings.addManualRate")
                         .disabled(session.isSaving || session.isLoading)
                         if !value.facts.isEmpty {
@@ -47,6 +48,7 @@
                         } label: {
                             Text.shell("Retry")
                         }
+                        .buttonStyle(.actionCapsule)
                         .disabled(session.isSaving || session.isLoading)
                     }
                 } header: {

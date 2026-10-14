@@ -26,16 +26,19 @@
                     } label: {
                         Text.shell("Allow notifications")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.settings.notificationPermission")
                     Button {
                         Task { await session.reconcile() }
                     } label: {
                         Text.shell("Recheck daily schedule")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.settings.notificationReconcile")
                     if status.authorization == .denied {
                         if let url = URL(string: UIApplication.openSettingsURLString) {
                             Link(destination: url) { Text.shell("Open system settings") }
+                                .buttonStyle(.actionCapsule)
                         }
                     }
                     if session.failed { Text.shell("Notification settings were not saved. Try again.") }
@@ -46,6 +49,7 @@
                     } label: {
                         Text.shell("Check again")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             } header: {
                 Text.shell("Notifications")
@@ -86,6 +90,7 @@
                 } label: {
                     Text.shell("Save daily schedule")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.settings.saveDailyLogging")
             }
             .disabled(!loaded)

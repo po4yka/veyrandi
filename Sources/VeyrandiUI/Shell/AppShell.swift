@@ -47,6 +47,7 @@
                         } label: {
                             Text.shell("Retry")
                         }
+                        .buttonStyle(.actionCapsule)
                     }
                 } else {
                     ProgressView()

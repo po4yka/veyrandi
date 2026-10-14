@@ -21,6 +21,7 @@
                     } label: {
                         Text.shell("New budget")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(ledger.financialRead == nil)
                     .accessibilityIdentifier("native.budget.new")
                     newCashBudgetButton
@@ -63,6 +64,7 @@
             } label: {
                 Text.shell("New cash budget")
             }
+            .buttonStyle(.actionCapsule)
             .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.budget.cash.new")
         }
 
@@ -73,6 +75,7 @@
                 } label: {
                     Text.shell("New goal")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.goal.new")
                 ForEach(ledger.book?.planning.goals ?? [], id: \.id) { goal in
                     NavigationLink {

@@ -32,6 +32,7 @@
                 } label: {
                     Text.shell("Check outcomes")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(ledger.isLoading || ledger.isSaving)
             }
             .navigationTitle(Text.shell("Unfinished changes"))
@@ -71,6 +72,7 @@
                     } label: {
                         Text.shell("Save reviewed changes")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(busy || ledger.isSaving || ledger.isLoading)
                     .accessibilityIdentifier("native.review.confirm")
                 } else {
@@ -91,6 +93,7 @@
                     } label: {
                         Text.shell("Check outcomes")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(busy || ledger.isLoading || ledger.isSaving)
                 }
                 .navigationTitle(Text.shell("Review unfinished changes"))

@@ -118,6 +118,7 @@
                 } label: {
                     Text.shell("Payee and note")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.transaction.metadata")
             }
         }
