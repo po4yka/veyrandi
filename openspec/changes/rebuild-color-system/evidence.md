@@ -246,3 +246,10 @@
   - Finding: in Graphite, the Settings "Save" row draws tint text that matches the label color, with no chevron or button shape. D9 asks for a non-color cue. This is native Settings work for the native owner (`NativeAppearanceSettings` and its forms), not this change's mockups.
 - Not done: the iPad sidebar selection. The Simulator panel access request for the iPad was not granted. Next step: grant access to "Veyrandi color rebuild iPad (27.0)" (UDID in `.local-output/color-ipad-udid.txt`), complete setup in landscape, and inspect the selected sidebar row in dark appearance with IC.
 - Landing note (2026-10-14): `UITests/ShellAddInkTests.swift` is left at main's version, because another session has an uncommitted rewrite of it for the setup flow. The only reachable peer session (veyrandi-90) does not own that rewrite, and the owning session could not be reached. Open item: when that rewrite lands, change its dark-pixel match to the Slate dark on-tint `[10, 23, 35]` (`#0A1723`), in place of the Harbor `[6, 42, 48]`. Until then, `testAddInkInDarkAppearance` checks the earlier ink value.
+
+## 5.4 iPad sidebar (2026-10-14)
+
+- The owner granted Simulator panel access to "Veyrandi color rebuild iPad (27.0)". The app ran in dark appearance with Increase Contrast, with an isolated test store and a synthetic account.
+- The sidebar selection draws a neutral glass highlight behind the selected row ("Overview"). The row icon uses the tint, and the row text uses the label color. No text sits on a tint fill, so the sidebar needs no explicit on-tint color.
+- Setup on the iPad shows the same pattern as on the phone: Create account draws dark ink on the light IC tint.
+- With the phone results recorded above, the system-drawn tinted controls on iPhone and iPad are covered, and task 5.4 is complete.
