@@ -562,6 +562,26 @@ return out;"""
             self.assertGreaterEqual(got['edgeToPill'], 1.2, mode + ': ' + json.dumps(got))
             self.assertGreaterEqual(got['edgeToGround'], 1.4, mode + ': ' + json.dumps(got))
 
+    # CC-18 (hand-off of the catalogs lane)
+    def test_every_lari_sign_is_its_own_span_with_the_system_font_and_a_gap(self):
+        got = render('root-screens.html', 'screen=capital&frame=1', """
+          const bare = [], spans = [];
+          const walk = () => { const w = document.createTreeWalker(document.querySelector('#stage .app'), NodeFilter.SHOW_TEXT); let n;
+            while ((n = w.nextNode())) { if (!n.nodeValue.includes('₾')) continue; const p = n.parentElement; if (p.classList.contains('lari') && n.nodeValue === '₾') spans.push(p); else bare.push(n.nodeValue.slice(0, 20)); } };
+          walk();
+          const first = spans[0], cs = first && getComputedStyle(first);
+          const early = {bare: bare.slice(), n: spans.length, family: cs && cs.fontFamily.split(',')[0].replace(/"/g, ''), gap: cs && parseFloat(cs.marginRight) / parseFloat(cs.fontSize)};
+          UI.page = 'account:Cash'; render();
+          bare.length = 0; spans.length = 0; walk();
+          return {early, later: {bare: bare.slice(), n: spans.length}};
+        """)
+        self.assertEqual(got['early']['bare'], [], json.dumps(got))
+        self.assertGreaterEqual(got['early']['n'], 2, json.dumps(got))
+        self.assertNotEqual(got['early']['family'], 'Geist', json.dumps(got))
+        self.assertGreaterEqual(got['early']['gap'], 0.05, json.dumps(got))
+        self.assertEqual(got['later']['bare'], [], json.dumps(got))
+        self.assertGreaterEqual(got['later']['n'], 1, json.dumps(got))
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """

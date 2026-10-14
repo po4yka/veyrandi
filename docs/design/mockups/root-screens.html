@@ -188,6 +188,7 @@ button.sent:focus-visible{outline:2px solid var(--tint);outline-offset:6px;borde
 .app:not(.dark):not(.ink) .chip.sticker{--chip-bg:#FFF;--stk-key:#FFF;--stk-sh:0 .16em .32em rgba(0,0,0,.28)}
 .chip.sticker .stk{position:absolute;left:-.46em;top:50%;width:1.18em;height:1.18em;margin-top:-.59em;border-radius:34%;background:var(--chipc);display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);box-shadow:0 0 0 .115em var(--stk-key),var(--stk-sh);z-index:1}
 .chip.sticker .stk .lc{width:.8em;height:.8em;color:var(--on-identity);stroke-width:2.2} /* the mark ink of every sticker tile: the generated --on-identity */
+.lari{font-family:var(--font-content);margin-right:.08em} /* the system font (Geist has no glyph for the lari sign) and a gap before the digits */
 .lead .figs{display:flex;gap:28px;margin-top:14px}
 .lead .figs .f .k{font:400 13px var(--font-content);color:var(--lead-cap)}
 .lead .figs .f .v{font:600 17px var(--font-content);color:var(--lead-ink);font-variant-numeric:tabular-nums;margin-top:1px}
@@ -6129,6 +6130,24 @@ function bindActions() {
   }
 }
 
+/* the lari sign is its own span: Geist has no glyph for it, so the browser takes it from a fallback font and it touched the digit (hand-off CC-18). A text node is split once; a sheet or a field patched later is wrapped by the observer below. */
+function lariWrap(root) {
+  if (!root || typeof document.createTreeWalker !== 'function') return; /* the minimal test DOM has no tree walker */
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), hits = []; let node;
+  while ((node = walker.nextNode())) {
+    const p = node.parentElement;
+    if (!node.nodeValue.includes('\u20be') || !p || p.classList.contains('lari') || p.closest('svg, option, textarea, script, style')) continue;
+    hits.push(node);
+  }
+  hits.forEach((n) => { const frag = document.createDocumentFragment(); n.nodeValue.split('\u20be').forEach((part, i) => { if (i) { const span = document.createElement('span'); span.className = 'lari'; span.textContent = '\u20be'; frag.appendChild(span); } if (part) frag.appendChild(document.createTextNode(part)); }); n.parentNode.replaceChild(frag, n); });
+}
+let lariObserver = null;
+function lariWatch() {
+  if (lariObserver || typeof MutationObserver !== 'function') return;
+  const stage = document.getElementById('stage'); if (!stage) return;
+  lariObserver = new MutationObserver(() => { lariObserver.disconnect(); lariWrap(stage); lariObserver.observe(stage, { childList: true, subtree: true, characterData: true }); });
+  lariObserver.observe(stage, { childList: true, subtree: true, characterData: true });
+}
 function render() {
   if (document.documentElement?.dataset) document.documentElement.dataset.glass = S.glass; /* the glass review state; the minimal test DOM has no root element */
   ORB_REVIEW.player?.dispose(); ORB_REVIEW.player = null;
@@ -6150,6 +6169,7 @@ function render() {
           ${tabbar()}${menuMarkup()}${sheetMarkup()}${trashAsk()}${stOverlay()}
         </div></div></div>
     <div class="foot">Shown: synthetic fixtures and offline previews. Actual transaction summaries and budget actuals use one September ledger. Planning commitments and capital balances remain illustration fixtures. The address stores review settings. No records are saved and no service is called. The profiles use actual content widths. CSS material does not prove native rendering. Browser layout and native checks are unrun.</div>`;
+  lariWrap(document.getElementById('stage'));
   const sc = document.getElementById('scroll');
   const app = sc.parentElement;
   const leadH = sc.querySelector('.lead')?.offsetHeight || 0; /* the Places map page has no lead */
@@ -6175,6 +6195,7 @@ function render() {
     });
   }
   observeChipFit();
+  lariWatch();
   moPlay(snap);
   renderPanel();
   renderNotes();

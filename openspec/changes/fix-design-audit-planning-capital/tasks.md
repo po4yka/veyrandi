@@ -46,7 +46,7 @@
 ## 5. Shared components
 
 - [x] 5.1 Sticker chip edge and one baseline (CC-09, CC-19).
-- [ ] 5.2 Lari sign span (CC-18).
+- [x] 5.2 Lari sign span (CC-18).
 - [ ] 5.3 Hidden summary sentence (CC-12).
 
 ## 6. Closing
