@@ -3838,7 +3838,7 @@ function screenTransactions() {
     const label = `${day === TODAY.d ? tr('Today') + ' · ' : day === TODAY.d - 1 ? tr('Yesterday') + ' · ' : ''}${tr(weekday)} ${fixtureDate(day + ' Sep')}`;
     const income = actualSum(records, 1) / 100;
     const expense = actualSum(records, -1) / 100;
-    const total = [income ? `<span class="pos">${fmt(income, 'EUR', { sign: true })}</span>` : '', expense ? fmt(-expense) : ''].filter(Boolean).join(' · ');
+    const total = [income ? `<span class="pos">${fmt(income, 'EUR', { sign: true })}</span>` : '', expense ? (recApprox(records.filter((x) => x.amountMinor < 0)) ? '≈\u00a0' : '') + fmt(-expense) : ''].filter(Boolean).join(' · ');
     return `<div class="gh gh-bar"><b>${label}</b><span class="tab">${total}</span></div><div class="rows">${recRows(records, date)}</div>`; /* LANE:records */
   }).join('');
   const days = `${recNoticeMarkup()}<div class="page">${recSelectBar()}

@@ -83,3 +83,9 @@ Declined findings are listed here with the reason.
 - Fix: the bar, its CSS, its builder, its motion hook, and its review note are removed. Two signature tests that covered the bar were removed with it, and the gradient test no longer lists it.
 - Green: audit module 13 tests; data and design_index_decisions modules pass.
 - Hand-off: `docs/design/index.html` still lists the proposal "Day-total bars" (DECISIONS) and `docs/design/mockups/README.md` may describe it; the index lane should mark it not accepted or remove it.
+
+## Day totals with a converted record (owner decision 4)
+
+- Red: `test_a_day_total_with_a_converted_record_carries_the_estimate_mark`: the 22 Sep header read "−€65.74" although it holds the lari record.
+- Fix: the day total carries the mark when a record of that day is converted ("≈ −€65.74"); other days stay exact.
+- Green: audit module 14 tests.

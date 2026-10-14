@@ -218,6 +218,16 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.ok(!/Day-total bars/.test(page.document.getElementById('notes').textContent), 'the review notes no longer list the bar');
         """)
 
+    # Owner decision 4: a day total that holds a converted record carries the mark
+    def test_a_day_total_with_a_converted_record_carries_the_estimate_mark(self):
+        self.assert_script("""
+            run("S.screen='transactions'; render()");
+            const days = qa('.gh-bar').map((h) => h.textContent.replace(/\\u00a0/g, ' '));
+            const day22 = days.find((d) => /22 Sep/.test(d)), day23 = days.find((d) => /23 Sep/.test(d));
+            assert.ok(/≈ −€65\\.74/.test(day22), 'the day of the lari record: ' + day22);
+            assert.ok(!/≈/.test(day23), 'a day without a converted record has no mark: ' + day23);
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()
