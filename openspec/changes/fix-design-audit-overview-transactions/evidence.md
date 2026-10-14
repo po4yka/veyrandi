@@ -152,3 +152,9 @@ Declined findings are listed here with the reason.
 - Red: `test_transfer_form_names_a_missing_amount_once`: an empty Transfer form printed "Enter an amount above zero." under Sent and again in the docked Save reason.
 - Fix: the Sent field says nothing before input, as the expense form already does ("the docked Save says why it is grey"). A typed zero still shows one reason.
 - Green: audit module 29 tests; 60 transfer tests of the records module pass.
+
+## OT-19 Planned payment form
+
+- Red: `test_planned_payment_form_keeps_its_type_on_one_line_and_asks_for_the_amount_before_the_amount_type`: the Type value "Planned payment" wrapped to two lines (`.grp .cell .v` max-width 45%), and the Amount type control came before the amount.
+- Fix: the form-type value does not wrap (`.rec-typecell .cell .v`), and the order is Type, Type of plan, Name, Amount, then Amount type. Two type controls remain before the amount: the form Type row is the sheet mode switch shared by all entry forms, and Type of plan is the plan kind.
+- Green: audit module 30 tests; records (455), plan and budget workflows pass. Render: `.local-output/fix-ot/planned-after.png`.

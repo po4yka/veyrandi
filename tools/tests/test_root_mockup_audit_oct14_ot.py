@@ -383,6 +383,20 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.equal(times(), 1, 'after an input of zero the reason still shows once: ' + times());
         """)
 
+    # OT-19
+    def test_planned_payment_form_keeps_its_type_on_one_line_and_asks_for_the_amount_before_the_amount_type(self):
+        source = MOCKUP.read_text(encoding="utf-8")
+        rule = re.search(r"\.rec-typecell \.cell \.v\{([^}]*)\}", source)
+        self.assertTrue(rule and "white-space:nowrap" in rule.group(1) and "max-width:none" in rule.group(1), "the Type value does not wrap")
+        self.assert_script("""
+            click('add'); click('entry:Expense'); click('entry-type-more'); click('entry-type:Planned payment');
+            const html = q('[role="dialog"] .body').innerHTML;
+            const at = (needle) => html.indexOf(needle);
+            assert.ok(at('id="rec-ptype-lab"') > 0 && at('id="entry-amount"') > 0 && at('id="rec-est-lab"') > 0, 'the form has the three parts');
+            assert.ok(at('id="entry-amount"') < at('id="rec-est-lab"'), 'the amount comes before the Amount type control');
+            assert.ok(at('id="entry-payee"') < at('id="entry-amount"'), 'the name stays before the amount');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -611,6 +611,7 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .grp .cell .k small{display:block;font-size:13px;color:var(--label2);margin-top:1px}
 .grp .cell .v{color:var(--label2);font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:6px;flex:0 1 auto;max-width:45%;min-width:0;text-align:right;overflow-wrap:break-word}
 .grp .cell .v.ph{color:var(--label2)}
+.rec-typecell .cell .v{max-width:none;white-space:nowrap} /* OT-19: the form type ("Planned payment") stays on one line */
 .grp .cell .v .lc{width:18px;height:18px;color:var(--cc);flex:none}
 .grp .cell .v.wide{flex:1;max-width:none;color:var(--label);justify-content:flex-start;text-align:left}
 .grp .cell .chev{color:var(--label3);font-size:12px;flex:none}
@@ -9989,7 +9990,7 @@ function recPlanBuild(d) {
   const autoOff = d.est === 'Estimated';
   const policy = `<p class="sh2" role="heading" aria-level="3" id="rec-policy-h">${esc(tr('When due'))}</p><div class="grp" role="radiogroup" aria-labelledby="rec-policy-h">${recRadioCell('Ask me', { on: d.policy === 'ask', action: 'entry-policy:ask', sub: 'Only the plan shows.' })}${recRadioCell('Create a draft', { on: d.policy === 'draft', action: 'entry-policy:draft', sub: 'A draft appears in Drafts on the due day.' })}${recRadioCell('Post automatically', { on: d.policy === 'auto', action: 'entry-policy:auto', off: autoOff, sub: autoOff ? 'Needs a fixed amount.' : '' })}</div><p class="help st-foot">${esc(tr('The record is created on the due day. You can undo it.'))}</p>`;
   const remind = recGroup('', [recCell('Remind me', esc(lead), { action: 'st-page:notifLead' })]);
-  return `${ptype}${name}${est}${amount}${cats}${where}${due}${repeat}${policy}${recField('entry-note', tr('Note'), d.note, { area: true })}${remind}${d.draftId ? recGroup('', [stCell('Delete draft', { icon: 'trash', cls: 'danger', action: 'entry-delete-draft' })]) : ''}`;
+  return `${ptype}${name}${amount}${est}${cats}${where}${due}${repeat}${policy}${recField('entry-note', tr('Note'), d.note, { area: true })}${remind}${d.draftId ? recGroup('', [stCell('Delete draft', { icon: 'trash', cls: 'danger', action: 'entry-delete-draft' })]) : ''}`;
 }
 function recPlanSoft(d) {
   const help = recAmtHelp(d), hel = document.getElementById('rec-amt-help');

@@ -30,7 +30,7 @@
 - [x] 4.2 OT-11, OT-12 Add chooser detent, empty space, insets.
 - [x] 4.3 OT-13 Edit record sticker over the Save bar.
 - [x] 4.4 OT-14 Record detail.
-- [ ] 4.5 OT-18 Transfer message (done), OT-19 Planned payment form, OT-20 Filters sheet.
+- [ ] 4.5 OT-18 Transfer message (done), OT-19 Planned payment form (done), OT-20 Filters sheet.
 - [ ] 4.6 OT-22 AI draft review, OT-26 Saved sheet title.
 - [ ] 4.7 OT-16 Search, critic "Show as list" label (the label is done; OT-16 is open).
 
