@@ -1159,9 +1159,10 @@ Other content uses the label, secondary label, fill, and separator colors and th
 neutral chart ink. The ink is near the label color, with a slight palette hue. The
 tint marks only these items:
 
-- the one prominent action, on its glass background and not on its symbol
+- the one prominent action, such as Add, on its glass background and not on its symbol
+- the selected tab item (owner decision of 2026-10-14, below)
 - links
-- selection
+- selection, including the today marker of a calendar
 - toggles
 - focus
 - in-content icon buttons
@@ -1170,9 +1171,10 @@ tint marks only these items:
 - context covers and artwork, through the cover colors
 
 The tint does not color other chart marks, row icons, decorative tiles, or emphasis
-text. Toolbars and tab bars stay monochrome on system glass, and the glass tokens
-stay neutral. A palette change applies at once to the controls, the covers and
-artwork, and the current period of trend lines.
+text. **Owner decision (2026-10-14, tab tint):** the selected tab item uses the
+tint; unselected tab items and toolbar glyphs stay monochrome on system glass, and
+the glass tokens stay neutral. A palette change applies at once to the controls, the
+selected tab item, the covers and artwork, and the current period of trend lines.
 
 **Non-color cues.** A muted tint is a weak color cue, so every palette keeps these
 cues. Interactive text keeps a chevron, an underline for an inline link, or a

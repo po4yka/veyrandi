@@ -4,7 +4,7 @@
 
 - [x] 1.1 Percent rules (DM-01, owner decision 3).
 - [x] 1.2 Overview tile scope and the period control (DM-02, owner decision 2).
-- [ ] 1.3 Selected tab tint and the tint list (DM-03, DM-18, owner decision 1).
+- [x] 1.3 Selected tab tint and the tint list (DM-03, DM-18, owner decision 1).
 - [ ] 1.4 Summary sentence connector (owner decision 5).
 
 ## 2. Missing rules
