@@ -258,7 +258,7 @@
             }.disabled(!source.position.metadata.state.isActive)
         }
         private func openTrade(_ source: InvestmentHoldingPlan, side: TradeSide) {
-            guard let cutoff = NativeFinancialDay.current(), let read = ledger.financialRead else { return }
+            guard let cutoff = NativeFinancialDay.current(), ledger.financialRead != nil else { return }
             let name = shell.space.name
             tradeRoute = .init(
                 input: .init(

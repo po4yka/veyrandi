@@ -569,3 +569,12 @@ The current investment schema opens a fresh development ledger and space identit
 - Fresh no-team ad hoc iOS26.5 source passed original encrypted preparation/relaunch/same ID+code/verified delivery101.786 seconds, actual CSV file exporter/readback46.142 seconds, and local deletion/empty relaunch48.834 seconds. Updated current-format encrypted restore review/accept/Open/relaunch passed127.015 seconds. Earlier27 current-scope hidden restore/empty registry runs are separate bounded evidence.
 - A native Section identifier overwrote per-original-file UUID action identifiers; moving it to its header fixed actual relaunch selection. Observed iOS26 Save label and bounded lazy-row scrolling fixed test navigation without changing any financial/delivery assertion. Root inspected standard-light verified backup/CSV captures; native hidden/RU/largest/iPad/unknown/deferred cleanup views are still open.
 - Fresh development namespace capital-data-native preserves earlier stores and person preferences. No migration/legacy decoder, cloud container, provider credentials, attachment-file backup or remote deletion is added. These remain open inventory boundaries; no broad5.2/inventory closure or live service claim.
+
+
+### Current native compiler and semantic cleanup
+
+- TDD is not applicable: remove one unused local binding while preserving its availability guard, and one unused test import. No financial, storage or interface behavior changes.
+- Fresh unsigned Main test build supplied compiler evidence for all 1242 first-party Swift files. Full semantic analysis reported the unused Foundation import; the owned run was stopped with exit status 130 and is not a passing full-analysis result.
+- Corrected exact two files passed strict lint and format. The absolute-path semantic rerun covered both files with zero diagnostics; verify-analysis.py checked the two-file scope against the complete compiler log. A relative-path invocation covered zero files and earns no analysis credit.
+- The current subscription integration test build also compiles the repaired source and test fixture. Whole repository and feature checks continue independently; this cleanup does not close native inventory acceptance.
+- Clarified that compilation-only Simulator builds are unsigned and installed-app tests use local ad hoc signing.

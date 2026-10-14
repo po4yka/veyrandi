@@ -125,8 +125,9 @@ the fresh analysis build, so the gate builds only out-of-date tasks.
 ```
 
 `swift test` is the fast host lane for shared unit behavior. It does not prove
-iOS app execution. Simulator commands build with code signing disabled; no
-paid Apple Developer membership is needed.
+iOS app execution. Compilation-only Simulator builds remain unsigned. Installed-app
+lanes use the local ad hoc signing settings described above; no paid Apple
+Developer membership is needed.
 
 ### Real on-device analysis capability lane
 
