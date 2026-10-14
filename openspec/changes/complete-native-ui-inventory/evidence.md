@@ -509,3 +509,10 @@ The current investment schema opens a fresh development ledger and space identit
 - Native positive `investment-native-owner-price-positive-2.xcresult` passed154.734 seconds: cash500, quantity10/full basis100/ownership50%, quote20 to owned value100, relaunch and quote25 correction to125, with cash/quantity/basis unchanged.
 - Real first-create sub-cent workflow red62.139 seconds rejected valid0.0001; exact capital parsing and detail now passed78.625/77.862-second native runs while preserving cash500. The ordinary cash parser remains unchanged.
 - Current unsigned SDK/native integration compiled these source paths. Scoped strict lint/format and current graph passed; reviewed standard EN captures are legible. This commit retains only owner/price tests; trade and opening-edit route tests are committed with their own UI. RU/largest/iPad/hidden/failure visual acceptance remains open.
+
+
+### Investment asset metadata correction preparation
+
+- Captures the original asset and full source basis; explicit name/symbol/unit/precision changes keep identity/kind, quotes, selected quote, source freshness, corporate facts, holdings and cash unchanged. Core preflight rejects incompatible retained quantity precision.
+- Agent public unavailable red preceded implementation. Independent gated `investment-metadata-core-commit/.local-output/metadata-independent.log` passed one public method in one suite, including unchanged price/holding/cash, incompatible precision and stale/foreign source checks.
+- Scoped strict lint/format and regenerated graph passed. The real native missing-Edit route red passed setup/detail and failed at the expected absent command in94.342 seconds. Native metadata UI/save/relaunch is the next slice.
