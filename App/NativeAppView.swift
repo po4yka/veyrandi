@@ -120,6 +120,11 @@ private struct NativeStoreConfiguration: Sendable {
     let localOwner: LocalIdentity
     let isolatedNamespace: UUID?
 
+    private var preferenceURL: URL {
+        let directory = url.deletingLastPathComponent()
+        return isolatedNamespace == nil ? directory.deletingLastPathComponent() : directory
+    }
+
     static func current() throws -> Self {
         let support = try FileManager.default.url(
             for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
@@ -138,8 +143,8 @@ private struct NativeStoreConfiguration: Sendable {
             }
         #endif
         return try Self(
-            url: support.appending(path: "Veyrandi/funding-use-ledger.sqlite"),
-            spaceID: SpaceID(identifier("native.personal-space")), deviceID: identifier("native.device"),
+            url: support.appending(path: "Veyrandi/debt-native/ledger.sqlite"),
+            spaceID: SpaceID(identifier("native.debt.personal-space")), deviceID: identifier("native.device"),
             localOwner: LocalIdentity(id: .init(identifier("native.local-owner")), displayName: "Personal"),
             isolatedNamespace: nil)
     }
@@ -178,17 +183,17 @@ private struct NativeStoreConfiguration: Sendable {
                 storeURL: url.deletingLastPathComponent().appending(path: "basis-entry-drafts.sqlite"), spaceID: spaceID
             ),
             entryDefaults: SwiftDataEntryDefaultsStore(
-                storeURL: url.deletingLastPathComponent().appending(path: "entry-defaults.sqlite")),
+                storeURL: preferenceURL.appending(path: "entry-defaults.sqlite")),
             appearance: SwiftDataAppearanceStore(
-                storeURL: url.deletingLastPathComponent().appending(path: "appearance.sqlite")),
+                storeURL: preferenceURL.appending(path: "appearance.sqlite")),
             interface: SwiftDataInterfaceStore(
-                storeURL: url.deletingLastPathComponent().appending(path: "interface.sqlite")),
+                storeURL: preferenceURL.appending(path: "interface.sqlite")),
             currency: SwiftDataCurrencyStore(
-                storeURL: url.deletingLastPathComponent().appending(path: "currency.sqlite")),
+                storeURL: preferenceURL.appending(path: "currency.sqlite")),
             history: SwiftDataAnalysisHistoryStore(
                 storeURL: url.deletingLastPathComponent().appending(path: "analysis-history.sqlite")),
             notifications: SwiftDataNotificationStore(
-                storeURL: url.deletingLastPathComponent().appending(path: "notifications.sqlite")),
+                storeURL: preferenceURL.appending(path: "notifications.sqlite")),
             reviews: reviews,
             planningDrafts: SwiftDataPlanningDraftStore(
                 storeURL: url.deletingLastPathComponent().appending(path: "planning-drafts.sqlite"), spaceID: spaceID),

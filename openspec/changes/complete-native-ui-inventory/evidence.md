@@ -288,3 +288,8 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - Core and real SwiftData public runtime reds compiled and reached unsupported debt commands. `a-defaults/owner-green.log` passed two methods/two suites after56.95s graph build. Noncash owed principal100EUR leaves cash500 unchanged; reopening retains exact trusted basis, original retry returns original receipt, and current-format archive/private restore remap identity without granting imported execution authority.
 - An independent integrated arm64/x86_64 native debt/data SDK build compiled all owner sources. The native debt owner route and repayment remain open; this foundation does not close Capital or claim native acceptance. Fresh development book storage is required; existing earlier files are preserved without compatibility decoding.
 - Parent isolated `debt-owner-tests.log` passed Core1 and real SwiftData1 methods in separate test bundles after86.58s build with no compiler warnings. Only owner creation/replay/restore is verified; repayment and native route acceptance remain open.
+
+## Fresh development debt storage
+
+- The unreleased debt catalog changes the current book format directly. App composition now uses a fresh debt ledger and space identity, preserves earlier development book files and retains the original person-preference stores. Isolated native test namespaces are unchanged. No migration or legacy decoder is added.
+- Parent minimal owner snapshot unsigned arm64/x86_64 `debt-fresh-store-build.log` succeeded; scoped strict lint passed. This verifies compilation, not physical device or whole inventory acceptance.
