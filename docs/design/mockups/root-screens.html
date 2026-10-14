@@ -351,8 +351,6 @@ svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{f
 .gh.gh-bar{flex-wrap:wrap;align-items:center;padding:12px 0 4px}
 .gh.gh-bar>b,.gh.gh-bar>.tab{line-height:32px}
 .gh.gh-bar>.tab{font:500 15px/32px var(--font-content);color:var(--label)}
-.gh .day-track{flex:0 0 100%;height:3px;border-radius:2px;background:var(--track);position:relative;overflow:hidden}
-.gh .day-track i{position:absolute;left:0;top:0;bottom:0;min-width:6px;border-radius:2px;background:var(--ink)}
 /* share track (signature move 1): a 4 pt neutral ink fill on a neutral track with the share as text */
 .shr{display:flex;align-items:center;gap:10px;margin-top:8px}
 .shr .trk{flex:1;min-width:0;height:4px;border-radius:2px;background:var(--track);position:relative;overflow:hidden}
@@ -3820,7 +3818,6 @@ function screenOverview() { return overviewScreen('normal'); }
 
 /* ===== Transactions ===== */
 /* The day-total bar of a day header (signature move 1): a 3 pt neutral ink fill on a neutral track, the day's expense over the month's largest day expense. It is aria-hidden; the total beside the date stays the value. */
-const dayTrack = (expense, largest) => `<span class="day-track" aria-hidden="true">${expense > 0 && largest > 0 ? `<i style="width:${(expense / largest * 100).toFixed(1)}%"></i>` : ''}</span>`;
 function screenTransactions() {
   const r = (c, t, s, v, o = {}) => row({ lead: glyph(c), t, s, amt: m(v, 'EUR', { sign: c === 'income' }), amtCls: c === 'income' ? 'pos' : '', amt2: o.amt2, route: o.route });
   const filtered = !!UI.query || Object.keys(UI.filters).length > 0;
@@ -3834,8 +3831,6 @@ function screenTransactions() {
     <div class="record-summary" aria-label="${esc(tr("Matching record summary"))}"><p>${msg(UI.filters.Day || UI.filters.Date && recDateRangeOf(UI.filters.Date) ? 'recordFilteredSummary' : 'recordSummary', {scope:UI.filters.Day ? recordDate(UI.filters.Day) : recFilterValueText('Date', UI.filters.Date),count:filtered ? countText(matching.length, 'matching record', 'matching records', 'найденная операция', 'найденные операции', 'найденных операций') : countText(matching.length + recXferDates().length /* LANE:records: a transfer group counts once */, 'transaction', 'transactions', 'операция', 'операции', 'операций'),date:fixtureDate(TODAY.label)})}</p><div class="figs"><div class="f main"><div class="k">${tr("Difference")}</div><div class="v">${approxM(income - expense, matching, { sign: true })}</div></div><div class="f"><div class="k">${tr("Income")}</div><div class="v pos">${approxM(income, matching.filter((x) => x.amountMinor > 0))}</div></div><div class="f"><div class="k">${tr("Expense")}</div><div class="v">${approxM(expense, matching.filter((x) => x.amountMinor < 0))}</div></div></div></div>
   </div>`;
   const dates = [...new Set([...D.monthActual.map((x) => x.date), ...recXferDates()])].sort().reverse(); /* LANE:records */
-  const dayExpense = (date) => actualSum(D.monthActual.filter((x) => x.date === date), -1);
-  const largestDay = Math.max(0, ...dates.map(dayExpense));
   const groups = dates.map((date) => {
     const records = D.monthActual.filter((x) => x.date === date);
     const day = Number(date.slice(-2));
@@ -3844,7 +3839,7 @@ function screenTransactions() {
     const income = actualSum(records, 1) / 100;
     const expense = actualSum(records, -1) / 100;
     const total = [income ? `<span class="pos">${fmt(income, 'EUR', { sign: true })}</span>` : '', expense ? fmt(-expense) : ''].filter(Boolean).join(' · ');
-    return `<div class="gh gh-bar"><b>${label}</b><span class="tab">${total}</span>${dayTrack(dayExpense(date), largestDay)}</div><div class="rows">${recRows(records, date)}</div>`; /* LANE:records */
+    return `<div class="gh gh-bar"><b>${label}</b><span class="tab">${total}</span></div><div class="rows">${recRows(records, date)}</div>`; /* LANE:records */
   }).join('');
   const days = `${recNoticeMarkup()}<div class="page">${recSelectBar()}
     ${recDraftBlock() /* LANE:records: a Drafts header and its rows */}
@@ -5456,7 +5451,7 @@ function settleBlocks(before) {
    One set of tokens, the --mo-* custom properties on :root, drives every custom motion below: the durations, the no-overshoot curve, and the selection curve with the small bounce. render() rebuilds the stage, so no node survives a change; the module takes a snapshot of the old stage before the rebuild and plays the change on the new stage after it (the tab lens, the segment thumb, the digits, the column heights, the chart frame, the sheet, and the menu). Only a cause set by the action that changed the state starts a figure motion, so a first view, a tab return, and a show after hidden mode stay still. Motion Reduced, or the system Reduce Motion setting, replaces each change at once, with one short crossfade where DESIGN.md allows it. A browser without element animation, and the Node harness, play nothing. */
 const MO = { cause: new Set(), pending: false, seen: null, running: new Set(), origin: null, source: null };
 const MO_FRAMES = ['.lead .cash-chart', '#category-chart-analytics', '.capital-history .line'];
-const MO_MONEY = '.tab, .hero, .sent .v, .cash-col, .cash-avg, .cash-inc, .cash-values strong, .strip i, .mini i, .shr .trk i, .day-track i, .bb .sol, .flow-node .fn-amt, .flow-svg .flow-n';
+const MO_MONEY = '.tab, .hero, .sent .v, .cash-col, .cash-avg, .cash-inc, .cash-values strong, .strip i, .mini i, .shr .trk i, .bb .sol, .flow-node .fn-amt, .flow-svg .flow-n';
 const MO_SHADOW_REACH = 60; /* pt: the clip of the sheet morph reaches past the panel so its shadow stays */
 const moCause = (name) => { MO.cause.add(name); };
 const moVar = (name) => {
@@ -6248,7 +6243,6 @@ function renderNotes() {
     ['ink', 'Ink lead', S.lead === 'ink' && !S.dark, 'A near-black lead sheet in light appearance only. Paper is the default; dark appearance uses the dark paper surface.'],
     ['slate', 'Slate palette', S.pal === COLOR_TOKENS.defaultPalette, 'Accepted default palette since 2026-10-13, with Sage, Stone, and Graphite. The values come from the token source; the five earlier palettes are removed.'],
     ['category-strip', 'Ranked category strip', !!document.querySelector('#category-chart-overview, #category-chart-analytics'), 'A 16 pt share strip with the leading segment named inside it and the share basis stated once. The Overview block shows the four largest categories and one Other group in the strip and the rows; the Categories header opens the complete list.'],
-    ['day-bars', 'Day-total bars', !!document.querySelector('.gh-bar'), 'A 3 pt neutral ink bar on a neutral track under each Transactions day header: the day expense over the largest day expense of the month. The bar is hidden from VoiceOver; the total stays the value.'],
     ['cost-list', 'Subscriptions as a cost list', !!document.querySelector('[data-action^="subscription:"] .shr'), 'The 12-month plan with the known price changes in the header, rows by that plan with a 4 pt share bar and the renewal in the secondary line, and a count of the rows shown. The dated charge stays in Upcoming.'],
     ['balance-sheet', 'Balance bar and balance sheet', !!document.querySelector('.bb'), 'An Assets versus Liabilities bar on the Capital lead, and the sections grouped under Assets and Liabilities with a 4 pt share-of-assets track each.'],
     ['over-gap', 'Over-limit envelope gap', !!document.querySelector('.mini i.over'), 'On an over envelope the category fill stops at the limit, a 2 pt gap of track marks the limit, and the negative overflow follows. DESIGN.md names the gap for a bar below its target; the over bar is not named.'],

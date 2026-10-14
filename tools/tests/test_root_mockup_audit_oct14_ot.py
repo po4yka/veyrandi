@@ -206,6 +206,18 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.ok(figs[0].classList.contains('main') && !figs[1].classList.contains('main') && !figs[2].classList.contains('main'));
         """)
 
+    # OT-09
+    def test_day_headers_carry_no_unlabeled_total_bar(self):
+        source = MOCKUP.read_text(encoding="utf-8")
+        self.assertNotIn("day-track", source, "the unlabeled bar, its style, and its motion hook are gone")
+        self.assertNotIn("dayTrack", source)
+        self.assert_script("""
+            run("S.screen='transactions'; render()");
+            assert.ok(qa('.gh-bar').length > 5, 'the day headers stay');
+            assert.equal(qa('.day-track').length, 0);
+            assert.ok(!/Day-total bars/.test(page.document.getElementById('notes').textContent), 'the review notes no longer list the bar');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

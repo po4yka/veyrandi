@@ -76,3 +76,10 @@ Declined findings are listed here with the reason.
 - Red: `test_transactions_summary_leads_with_difference_and_never_wraps_two_plus_one`: Income, Expense, and Difference were three equal 17 pt figures in a wrapping row (2 + 1 on the compact profile; overflow in RU xxL).
 - Fix: Difference is first and leads at 28 pt on its own line; Income and Expense follow at 15 pt on one line. The row is 1 + 2 by design, so it cannot wrap 2 + 1.
 - Green: audit module 12 tests; composition, taste, localization pass. Renders: `tx-compact.png` and `tx-xxl-ru2.png` (render audit 0 findings).
+
+## OT-09 Day-total bar
+
+- Red: `test_day_headers_carry_no_unlabeled_total_bar`: every day header drew a 3 pt bar scaled to the €702 rent day, with no label.
+- Fix: the bar, its CSS, its builder, its motion hook, and its review note are removed. Two signature tests that covered the bar were removed with it, and the gradient test no longer lists it.
+- Green: audit module 13 tests; data and design_index_decisions modules pass.
+- Hand-off: `docs/design/index.html` still lists the proposal "Day-total bars" (DECISIONS) and `docs/design/mockups/README.md` may describe it; the index lane should mark it not accepted or remove it.

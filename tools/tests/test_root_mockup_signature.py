@@ -103,34 +103,6 @@ console.log(JSON.stringify(page.run("categoryStripLabel('housing', 20, 100, 5)")
 """)
         self.assertEqual(narrow, '')
 
-    def test_transactions_day_headers_carry_a_day_total_bar(self):
-        data = browser("""
-const headers = page.document.querySelectorAll('.gh-bar');
-console.log(JSON.stringify({ledger: page.run('D.monthActual'), days: headers.map(h => ({text: h.querySelector('b').textContent, hidden: h.querySelector('.day-track').getAttribute('aria-hidden'),
-  width: h.querySelectorAll('.day-track i').map(i => i.getAttribute('style'))}))}));
-""", "S.screen = 'transactions'")
-        spend = {}
-        for record in data['ledger']:
-            amount = decimal.Decimal(record['amount'])
-            if amount < 0:
-                spend[record['date']] = spend.get(record['date'], decimal.Decimal(0)) - amount
-        self.assertEqual(len(data['days']), len({x['date'] for x in data['ledger']}))
-        largest = max(spend.values())
-        fills = [width for day in data['days'] for width in day['width']]
-        self.assertEqual(len(fills), len(spend))
-        self.assertIn('width:100.0%', fills)
-        expected = sorted(f"width:{float(value / largest * 100):.1f}%" for value in spend.values())
-        self.assertEqual(sorted(fills), expected)
-        self.assertTrue(all(day['hidden'] == 'true' for day in data['days']))
-        track = css_rule('.gh .day-track')
-        self.assertIn('height:3px', track)
-        self.assertIn('background:var(--track)', track)
-        self.assertIn('background:var(--ink)', css_rule('.gh .day-track i'))
-
-    def test_hidden_transactions_show_no_day_fill(self):
-        data = browser("console.log(JSON.stringify({fills: page.document.querySelectorAll('.day-track i').length}));", "S.screen = 'transactions'; hiddenAmounts = true")
-        self.assertEqual(data['fills'], 0)
-
     def test_envelopes_rank_by_status_and_show_the_limit_gap(self):
         data = browser("""
 const rows = page.document.querySelectorAll('.row-main').filter(x => x.querySelector('.mini'));
@@ -239,9 +211,9 @@ console.log(JSON.stringify({bar: bar ? bar.innerHTML : null, fills: page.documen
         gradient_props = re.findall(r'([\w-]+)\s*:\s*(?:repeating-)?(?:linear|radial|conic)-gradient\(', text)
         self.assertTrue(gradient_props)
         self.assertTrue(all('mask' in prop for prop in gradient_props), gradient_props)  # only scroll-edge fade masks on chrome; no painted gradient
-        for selector in ('.strip', '.strip i', '.strip .sl', '.mini', '.gh .day-track', '.shr .trk', '.bs-head', '.bb', '.bb .nw-seg', '.bb .li-seg'):
+        for selector in ('.strip', '.strip i', '.strip .sl', '.mini', '.shr .trk', '.bs-head', '.bb', '.bb .nw-seg', '.bb .li-seg'):
             self.assertNotIn('gradient', css_rule(selector), selector)
-        source = browser("console.log(JSON.stringify(page.run('BB_HATCH + balanceBar.toString() + categoryBreakdown.toString() + dayTrack.toString() + shareTrack.toString() + mini.toString()')));")
+        source = browser("console.log(JSON.stringify(page.run('BB_HATCH + balanceBar.toString() + categoryBreakdown.toString() + shareTrack.toString() + mini.toString()')));")
         self.assertNotIn('gradient', source)
         self.assertIn('pattern', source)
 
