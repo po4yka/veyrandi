@@ -57,18 +57,12 @@ extension LedgerBook {
     }
 
     private func explicitTargets(of command: LedgerCommand) -> Set<LedgerEntityReference> {
-        var targets = Set<LedgerEntityReference>()
+        var targets = Set(command.operations.compactMap(\.directTarget))
         for operation in command.operations {
             switch operation {
-            case .account(let value): targets.insert(.account(.init(spaceID: spaceID, id: value.id)))
-            case .unit(let value): targets.insert(.unit(.init(spaceID: spaceID, id: value.id)))
-            case .opening(let value): targets.insert(.opening(.init(spaceID: spaceID, id: value.id)))
-            case .event(let value): targets.insert(.event(.init(spaceID: spaceID, id: value.id)))
-            case .category(let value): targets.insert(.category(.init(spaceID: spaceID, id: value.id)))
-            case .counterparty(let value): targets.insert(.counterparty(.init(spaceID: spaceID, id: value.id)))
             case .trashEvents(let ids):
                 for id in ids { targets.insert(.event(.init(spaceID: spaceID, id: id))) }
-            case .restore: break
+            default: break
             }
         }
         return targets

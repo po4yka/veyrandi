@@ -103,3 +103,12 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - The native save/relaunch journey passed in `b/native-budget-rate-green-4.xcresult`: one Currency method passed in 63.968 seconds, while the separate Budget method failed. Parent inspected both the empty rate editor and accepted USD/1 EUR=1.25 USD render; no normal-size clipping was observed.
 - The rate editor is presented by the stable Settings container, outside the lazy Form section. Its earlier unexpected dismissal was reproduced and corrected without changing the acceptance assertions.
 - The isolated unsigned arm64 Simulator SDK build succeeded. Full Settings, automatic rate providers and full native inventory acceptance remain open.
+
+## Native expense-limit budgets
+
+- Public Core, repository, preparation and outcome ownership reds were observed before implementation. Final isolated `build-gate -- mise exec -- swift test --jobs 4 --filter "NativeBudget|BudgetPlanCommandTests|NativeEntrySessionTests"` passed 24 methods in 6 suites; the unsigned arm64 Simulator SDK build succeeded.
+- Real accepted storage retains custom daily/weekly/monthly/yearly cycles, original anchor, explicit horizon, stable generated period identities, none/positive-only/signed rollover and optional cap. Core calculates accepted spending/carry/remaining; save failure, stale edit, immutable receipt replay and own unknown-outcome retention are covered.
+- The native create EUR150, two-week signed-rollover, correct EUR200 and relaunch method passed in 91.664 seconds in `b/native-budget-report-goal-analysis-lock-green.xcresult`. Parent inspected the retained schedule and EUR200 detail screenshot. That combined run had 10 passed and 2 failed methods; no aggregate green is claimed. Its five invalid-frame runtime warnings remain under investigation.
+- A real keyboard/focus defect was reproduced: Name retained focus after currency selection, and the pinned Save area could overlap the Stepper. Currency selection now releases the owned focus; keyboard Done preserves exact input. The test confirms keyboard absence, decimal entry, disjoint Increment/Save frames and retained two-week schedule.
+- The unreleased format uses a fresh development `financial-ledger.sqlite`; older local files are preserved. No migration or legacy decoder is added.
+- Cash budgets, category funding, broader Planning, iPad/RU/larger-text render comparison and full inventory acceptance remain open.

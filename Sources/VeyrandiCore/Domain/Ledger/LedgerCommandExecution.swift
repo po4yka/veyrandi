@@ -43,6 +43,7 @@ extension LedgerBook {
             spaceID: spaceID, generation: generation.advanced(), accounts: next.accounts,
             units: next.units, openings: next.openings, events: next.events,
             catalog: .init(categories: next.categories, counterparties: next.counterparties),
+            planning: .init(budgets: next.budgets),
             execution: .init(journal: journal + [record], trash: next.trash, revisions: nextRevisions))
         return LedgerCommandApplication(book: book, result: result, replayed: false)
     }
@@ -56,24 +57,6 @@ extension LedgerBook {
     func commandTargets(_ command: LedgerCommand) throws -> [LedgerEntityReference] {
         try command.operations.flatMap { operation -> [LedgerEntityReference] in
             switch operation {
-            case .account(let value):
-                try value.metadata.require(spaceID: spaceID)
-                return [.account(.init(spaceID: spaceID, id: value.id))]
-            case .unit(let value):
-                try value.metadata.require(spaceID: spaceID)
-                return [.unit(.init(spaceID: spaceID, id: value.id))]
-            case .opening(let value):
-                try value.metadata.require(spaceID: spaceID)
-                return [.opening(.init(spaceID: spaceID, id: value.id))]
-            case .event(let value):
-                try value.metadata.require(spaceID: spaceID)
-                return [.event(.init(spaceID: spaceID, id: value.id))]
-            case .category(let value):
-                try value.metadata.require(spaceID: spaceID)
-                return [.category(.init(spaceID: spaceID, id: value.id))]
-            case .counterparty(let value):
-                try value.metadata.require(spaceID: spaceID)
-                return [.counterparty(.init(spaceID: spaceID, id: value.id))]
             case .trashEvents(let ids):
                 guard !ids.isEmpty else { throw DomainValidationError.invalidValue("empty event removal") }
                 return ids.sorted { $0.rawValue.uuidString < $1.rawValue.uuidString }.map {
@@ -84,6 +67,12 @@ extension LedgerBook {
                     throw DomainValidationError.missingReference("trash group")
                 }
                 return entry.priorEvents.map { .event(.init(spaceID: spaceID, id: $0.id)) }
+            default:
+                guard let reference = operation.directTarget else {
+                    throw DomainValidationError.invalidValue("missing command target")
+                }
+                try reference.requireLedgerSpace(spaceID)
+                return [reference]
             }
         }
     }
@@ -114,6 +103,7 @@ extension LedgerBook {
         case .event(let ref): events.first { $0.id == ref.id }?.metadata
         case .category(let ref): catalog.categories.first { $0.id == ref.id }?.metadata
         case .counterparty(let ref): catalog.counterparties.first { $0.id == ref.id }?.metadata
+        case .budget(let ref): planning.budgets.first { $0.budget.id == ref.id }?.budget.metadata
         default: nil
         }
     }
@@ -132,6 +122,9 @@ extension LedgerBook {
         for value in catalog.counterparties {
             add(.counterparty(.init(spaceID: spaceID, id: value.id)), value.metadata)
         }
+        for value in planning.budgets {
+            add(.budget(.init(spaceID: spaceID, id: value.budget.id)), value.budget.metadata)
+        }
         return index
     }
 
@@ -141,6 +134,9 @@ extension LedgerBook {
         let before: LedgerRevisionSnapshot?
         let after: LedgerRevisionSnapshot?
         switch target {
+        case .budget(let ref):
+            before = planning.budgets.first { $0.budget.id == ref.id }.map { .budget($0) }
+            after = next.budgets.first { $0.budget.id == ref.id }.map { .budget($0) }
         case .event(let ref):
             before = events.first { $0.id == ref.id }.map { .event($0.content, $0.dates) }
             after = next.events.first { $0.id == ref.id }.map { .event($0.content, $0.dates) }

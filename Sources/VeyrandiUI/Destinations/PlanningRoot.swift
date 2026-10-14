@@ -1,11 +1,44 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
 
-    /// The Planning root. It shows the empty state until the Planning feature exists.
+    /// Planning reads saved schedules from the same accepted generation as its financial inputs.
     struct PlanningRoot: View {
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.locale) private var locale
+        @State private var editor: BudgetEditorRoute?
+
         var body: some View {
-            RootEmptyState(destination: .planning)
-                .rootChrome(for: .planning)
+            List {
+                Section {
+                    Button {
+                        if let day = NativeFinancialDay.current(), let end = try? day.adding(days: 365) {
+                            editor = .init(input: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end))
+                        }
+                    } label: {
+                        Text.shell("New budget")
+                    }
+                    .disabled(ledger.financialRead == nil)
+                    .accessibilityIdentifier("native.budget.new")
+                    if ledger.book?.planning.budgets.isEmpty == true {
+                        Text.shell("No budget records yet").accessibilityIdentifier("shell.empty.planning")
+                    }
+                    ForEach(ledger.book?.planning.budgets ?? [], id: \.budget.id) { plan in
+                        NavigationLink {
+                            NativeBudgetDetail(budgetID: plan.budget.id)
+                        } label: {
+                            Text(verbatim: plan.budget.definition.name)
+                        }
+                        .accessibilityIdentifier("native.budget.row.\(plan.budget.id.rawValue.uuidString)")
+                    }
+                } header: {
+                    Text.shell("Budgets")
+                }
+            }
+            .accessibilityIdentifier("shell.root.planning")
+            .rootChrome(for: .planning)
+            .sheet(item: $editor) { route in NativeBudgetForm(input: route.input, locale: locale) }
         }
     }
 #endif

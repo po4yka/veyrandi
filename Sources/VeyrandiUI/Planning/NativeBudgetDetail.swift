@@ -1,0 +1,163 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    struct NativeBudgetDetail: View {
+        let budgetID: EntityID<Budget>
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        @State private var editor: BudgetEditorRoute?
+
+        private var plan: BudgetPlan? { ledger.book?.planning.budgets.first { $0.budget.id == budgetID } }
+
+        var body: some View {
+            List {
+                if let plan {
+                    terms(plan)
+                    periodRows(plan)
+                } else {
+                    Text.shell("Unavailable")
+                }
+            }
+            .accessibilityIdentifier("native.budget.detail")
+            .navigationTitle(Text(verbatim: plan?.budget.definition.name ?? ""))
+            .toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                if let plan, plan.budget.metadata.state.isActive {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button {
+                            if let input = try? NativeBudgetInput(editing: plan) { editor = .init(input: input) }
+                        } label: {
+                            Text.shell("Edit")
+                        }
+                        .accessibilityIdentifier("native.budget.edit")
+                    }
+                }
+            }
+            .sheet(item: $editor) { route in NativeBudgetForm(input: route.input, locale: locale) }
+        }
+
+        private func terms(_ plan: BudgetPlan) -> some View {
+            Section {
+                Text.shell("Expense limit").font(.footnote).foregroundStyle(.secondary)
+                LabeledContent {
+                    Text(verbatim: plan.budget.definition.currency.code)
+                } label: {
+                    Text.shell("Currency")
+                }
+                amount("Limit", plan.schedule.limit)
+                let cycle = BudgetCycleUnit.split(plan.schedule.cycle)
+                LabeledContent {
+                    HStack {
+                        Text(cycle.1, format: .number); Text.shell(LocalizedStringKey(cycle.0.rawValue))
+                    }
+                } label: {
+                    Text.shell("Repeat every")
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("native.budget.schedule")
+                date("Anchor date", plan.schedule.anchor)
+                date("Horizon end", plan.schedule.horizon.end)
+                Text.shell(rolloverTitle(plan.schedule.rollover.mode))
+                if plan.schedule.rollover.cap != nil { amount("Rollover cap", plan.schedule.rollover.cap) }
+            }
+        }
+
+        @ViewBuilder private func periodRows(_ plan: BudgetPlan) -> some View {
+            if let results = results(for: plan) {
+                ForEach(plan.periods, id: \.id) { period in
+                    Section {
+                        if let result = results.first(where: { $0.period == period.id }) {
+                            if hidden {
+                                Text.shell("Amounts are hidden")
+                            } else if result.isComplete {
+                                quantity("Spending", result.spending)
+                                quantity("Outgoing carry", result.carry)
+                                quantity("Remaining", result.remaining)
+                            } else {
+                                Text.shell("Budget source inputs are incomplete.").foregroundStyle(.secondary)
+                            }
+                        } else {
+                            Text.shell("Unavailable")
+                        }
+                    } header: {
+                        dateRange(period.definition.dates)
+                    }
+                }
+            } else {
+                Text.shell("Budget source inputs are incomplete.")
+            }
+        }
+
+        private func quantity(_ title: LocalizedStringKey, _ value: ExactQuantity?) -> some View {
+            let projection = value.flatMap { try? NativeBudgetAnalysis.displayAmount($0) }
+            return LabeledContent {
+                if hidden {
+                    Text.shell("Amounts are hidden")
+                } else if let projection {
+                    Text(
+                        verbatim: (projection.quantization.wasRounded ? "≈ " : "")
+                            + Localizer(locale: locale).money(projection.money)
+                    ).monospacedDigit()
+                } else {
+                    Text.shell("Unavailable")
+                }
+            } label: {
+                Text.shell(title)
+            }
+        }
+
+        private func results(for plan: BudgetPlan) -> [BudgetPeriodCalculation]? {
+            guard let read = ledger.financialRead, let day = NativeFinancialDay.current() else { return nil }
+            return (try? NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: day))?.value
+        }
+
+        @ViewBuilder private func dateRange(_ range: FinancialDateRange) -> some View {
+            let start = NativeFinancialDay.display(range.start)
+            let end = NativeFinancialDay.display(range.end)
+            if let start, let end {
+                Text(
+                    verbatim: start.formatted(.dateTime.locale(locale).year().month().day()) + " – "
+                        + end.formatted(.dateTime.locale(locale).year().month().day()))
+            }
+        }
+
+        private func amount(_ title: LocalizedStringKey, _ money: Money?) -> some View {
+            LabeledContent {
+                if hidden {
+                    Text.shell("Amounts are hidden")
+                } else if let money {
+                    Text(verbatim: Localizer(locale: locale).money(money)).monospacedDigit()
+                } else {
+                    Text.shell("Unavailable")
+                }
+            } label: {
+                Text.shell(title)
+            }
+        }
+
+        private func date(_ title: LocalizedStringKey, _ day: FinancialDate) -> some View {
+            LabeledContent {
+                if let date = NativeFinancialDay.display(day) { Text(date, format: .dateTime.year().month().day()) }
+            } label: {
+                Text.shell(title)
+            }
+        }
+
+        private func rolloverTitle(_ mode: RolloverMode) -> LocalizedStringKey {
+            switch mode {
+            case .none: "No rollover"
+            case .positiveOnly: "Positive rollover"
+            case .signed: "Signed rollover"
+            }
+        }
+    }
+
+    struct BudgetEditorRoute: Identifiable {
+        let input: NativeBudgetInput
+        var id: UUID { input.operationID }
+    }
+#endif

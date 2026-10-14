@@ -50,6 +50,7 @@ struct LedgerWireTrash: Codable {
 }
 
 enum LedgerWireRevisionSnapshot: Codable {
+    case budget(LedgerWireBudget)
     case event(LedgerWireContent, LedgerWireDates)
     case opening(LedgerWireMoney, LedgerWireDay)
     case account(String, String, Bool)
@@ -59,6 +60,7 @@ enum LedgerWireRevisionSnapshot: Codable {
     case classification(LedgerWireMoney, LedgerWireReference?)
     init(_ value: LedgerRevisionSnapshot) {
         switch value {
+        case .budget(let value): self = .budget(.init(value))
         case .event(let content, let dates): self = .event(.init(content), .init(dates))
         case .opening(let money, let day): self = .opening(.init(money), .init(day))
         case .account(let name, let type, let inclusion): self = .account(name, type.rawValue, inclusion.liquidFunding)
@@ -73,6 +75,7 @@ enum LedgerWireRevisionSnapshot: Codable {
     }
     func value(units: [UUID: AccountUnit], space: SpaceID) throws -> LedgerRevisionSnapshot {
         switch self {
+        case .budget(let value): return try .budget(value.value())
         case .event(let content, let dates):
             return try .event(content.value(units: units), dates.value())
         case .opening(let money, let day): return try .opening(money.value(), day.value())
@@ -96,13 +99,18 @@ enum LedgerWireRevisionSnapshot: Codable {
         case .counterparty(let name, let roles):
             return try decodedCounterparty(name: name, roles: roles, space: space)
         case .classification(let money, let category):
-            if let category {
-                let reference: ScopedReference<VeyrandiCore.Category> = category.value()
-                try reference.require(spaceID: space)
-            }
-            let amount = try money.value(); try amount.requirePositive(); try amount.requireEntryPrecision()
-            return .classification(amount: amount, category: category?.value())
+            return try decodedClassification(money: money, category: category, space: space)
         }
+    }
+    private func decodedClassification(
+        money: LedgerWireMoney, category: LedgerWireReference?, space: SpaceID
+    ) throws -> LedgerRevisionSnapshot {
+        if let category {
+            let reference: ScopedReference<VeyrandiCore.Category> = category.value()
+            try reference.require(spaceID: space)
+        }
+        let amount = try money.value(); try amount.requirePositive(); try amount.requireEntryPrecision()
+        return .classification(amount: amount, category: category?.value())
     }
     private func decodedCounterparty(name: String, roles: [String], space: SpaceID) throws -> LedgerRevisionSnapshot {
         let kinds = try roles.map { value -> CounterpartyRole in

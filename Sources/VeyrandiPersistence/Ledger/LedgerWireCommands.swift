@@ -23,6 +23,7 @@ struct LedgerWireIdentity: Codable {
 enum LedgerWireOperation: Codable {
     case account(LedgerWireAccount), unit(LedgerWireUnit), opening(LedgerWireOpening), event(LedgerWireEvent)
     case category(LedgerWireCategory), counterparty(LedgerWireCounterparty)
+    case budget(LedgerWireBudget)
     case trashEvents([UUID]), restore(UUID)
     init(_ value: LedgerCommandOperation) {
         switch value {
@@ -32,6 +33,7 @@ enum LedgerWireOperation: Codable {
         case .event(let record): self = .event(.init(record))
         case .category(let record): self = .category(.init(record))
         case .counterparty(let record): self = .counterparty(.init(record))
+        case .budget(let record): self = .budget(.init(record))
         case .trashEvents(let ids): self = .trashEvents(ids.map(\.rawValue).sorted { $0.uuidString < $1.uuidString })
         case .restore(let id): self = .restore(id.rawValue)
         }
@@ -44,6 +46,7 @@ enum LedgerWireOperation: Codable {
         case .event(let record): return try .event(record.value(units: units))
         case .category(let record): return try .category(record.value())
         case .counterparty(let record): return try .counterparty(record.value())
+        case .budget(let record): return try .budget(record.value())
         case .trashEvents(let ids):
             guard Set(ids).count == ids.count else { throw LedgerPersistenceError.invalidArchive }
             return .trashEvents(Set(ids.map { EntityID<LedgerEvent>($0) }))

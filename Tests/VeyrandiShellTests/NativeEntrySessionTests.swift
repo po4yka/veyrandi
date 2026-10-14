@@ -123,6 +123,56 @@ private actor EntryTestDefaultsStore: NativeEntryDefaultsStore {
 
 @MainActor
 struct NativeEntrySessionTests {
+    @Test func budgetReviewDoesNotInheritAnotherPausedCommandUnknownOutcome() async throws {
+        let (entry, repository, _) = try await harness()
+        await repository.setFailures(acknowledgement: true, read: true)
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        #expect(entry.ledger.failure == .unknownOutcome)
+        #expect(await entry.pause())
+        let review = NativeBudgetSubmission(ledger: entry.ledger)
+        let prepared = try budgetReview(entry.ledger)
+        #expect(review.prepare(prepared))
+        #expect(review.failure == nil)
+        #expect(review.canClose)
+        #expect(review.pending == prepared)
+        #expect(!review.saved)
+    }
+
+    @Test func budgetOwnUnknownReceiptSurvivesUnrelatedReadAndReplaysExactCommand() async throws {
+        let (entry, repository, _) = try await harness()
+        let review = NativeBudgetSubmission(ledger: entry.ledger)
+        let prepared = try budgetReview(entry.ledger)
+        #expect(review.prepare(prepared))
+        await repository.setFailures(acknowledgement: true, read: true)
+        await review.submit(at: Date())
+        #expect(review.failure == .unknownOutcome)
+        #expect(!review.canClose)
+        #expect(!review.reviewAgain())
+        #expect(review.pending == prepared)
+        await repository.setFailures(acknowledgement: false, read: false)
+        await entry.ledger.load()
+        #expect(entry.ledger.failure == nil)
+        #expect(review.failure == .unknownOutcome)
+        #expect(!review.canClose)
+        await review.submit(at: Date())
+        #expect(review.saved)
+        #expect(review.failure == nil)
+        #expect(review.canClose)
+        #expect(review.pending == prepared)
+        #expect(entry.ledger.book?.planning.budgets.count == 1)
+        #expect(entry.ledger.book?.journal.count == 2)
+    }
+
+    private func budgetReview(_ ledger: NativeLedgerSession) throws -> NativeBudgetPrepared {
+        let read = try #require(ledger.financialRead)
+        let day = try FinancialDate(year: 2026, month: 9, day: 24)
+        var input = NativeBudgetInput(spaceID: ledger.spaceID, anchor: day, horizonEnd: day)
+        input.name = "Synthetic budget"; input.currency = .eur
+        return try NativeBudgetPreparation.prepare(
+            input, amounts: .init(limit: Money("150", currency: .eur)),
+            read: read, deviceID: ledger.deviceID, at: Date())
+    }
+
     private func harness() async throws -> (NativeEntrySession, EntryTestRepository, EntryTestDraftStore) {
         let space = SpaceID(), instant = Date(timeIntervalSince1970: 1_790_208_000)
         let date = try FinancialDate(year: 2026, month: 9, day: 24)

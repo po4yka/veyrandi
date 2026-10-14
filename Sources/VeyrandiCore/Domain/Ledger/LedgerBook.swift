@@ -7,6 +7,7 @@ public struct LedgerBook: Hashable, Sendable {
     public let openings: [AccountOpening]
     public let events: [LedgerEvent]
     public let catalog: LedgerCatalog
+    public let planning: PlanningCatalog
     public let execution: LedgerExecutionState
     public var journal: [LedgerCommandRecord] { execution.journal }
     public var trash: [LedgerTrashEntry] { execution.trash }
@@ -15,7 +16,7 @@ public struct LedgerBook: Hashable, Sendable {
     public init(
         spaceID: SpaceID, generation: Revision = .initial, accounts: [Account] = [],
         units: [AccountUnit] = [], openings: [AccountOpening] = [], events: [LedgerEvent] = [],
-        catalog: LedgerCatalog = .init(), execution: LedgerExecutionState = .init()
+        catalog: LedgerCatalog = .init(), planning: PlanningCatalog = .init(), execution: LedgerExecutionState = .init()
     ) throws {
         self.spaceID = spaceID
         self.generation = generation
@@ -24,6 +25,7 @@ public struct LedgerBook: Hashable, Sendable {
         self.openings = openings
         self.events = events
         self.catalog = catalog
+        self.planning = planning
         self.execution = execution
         for account in accounts { try account.metadata.require(spaceID: spaceID) }
         let accountIDs = Set(accounts.map(\.id))
