@@ -122,3 +122,9 @@ Declined findings are listed here with the reason.
 - Red: `test_the_envelope_status_uses_the_design_wording`, run against the previous commit's artifact (`MOCKUP_PATH`): the Groceries row read "Ahead · ≈ €243.10 of €250.00", while DESIGN.md section 5 words the state "Ahead of even pace".
 - Fix: the row reads "Ahead of even pace · ≈ €243.10 of €250.00" (RU «Быстрее равномерного темпа»).
 - Green: the new test passes.
+
+## PC-19 Subscriptions list search
+
+- Red: `test_the_subscription_search_is_the_plans_search_pill`: the list used a plain `rec-field` label with an unstyled input.
+- Fix: the list reuses the Plans search pill (`.px-search`, magnifier, placeholder "Search subscriptions", 44 pt) with the same input id, so typing still filters the groups without a redraw of the field. Render: `.local-output/fix-pc/sublist-pill.png`.
+- Green: the new test passes; `test_root_mockup_sub_*` 37.

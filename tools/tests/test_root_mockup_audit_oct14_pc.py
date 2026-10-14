@@ -369,6 +369,17 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             assert.ok(/Быстрее равномерного темпа/.test(flat('[data-detail-key="envelope:groceries"]')), 'RU: ' + flat('[data-detail-key="envelope:groceries"]'));
         """)
 
+    # PC-19
+    def test_the_subscription_search_is_the_plans_search_pill(self):
+        self.assert_script("""
+            run("S.screen='planning'; render(); subOpenList()");
+            const pill = q('.px-search');
+            assert.ok(pill && pill.querySelector('input#sub-list-q') && pill.querySelector('input').getAttribute('placeholder') === 'Search subscriptions', 'the list reuses the Plans search pill');
+            assert.ok(!q('label.rec-cur-q'), 'no unstyled box');
+            type('sub-list-q', 'music');
+            assert.ok(/Music streaming/.test(flat('#sub-list-res')) && !/Internet/.test(flat('#sub-list-res')), 'typing still filters: ' + flat('#sub-list-res'));
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """
