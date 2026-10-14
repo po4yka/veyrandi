@@ -122,3 +122,9 @@ Declined findings are listed here with the reason.
 - Fix: the iPhone keeps the labeled Add at the compact width (padding and size tightened) and at xxL. The label hides only after the large title has scrolled away at the compact width, because the inline title needs the room (the render audit reports a transient `truncated` finding at 0.6 s while the avatar collapses; the steady state measured 84 of 84 px). The iPad xxL rule stays, as a selector that only matches the iPad profiles, for the iPad lane.
 - Green: audit module 23 tests; adaptive, composition, audit_p2, tab_bar pass. Renders: `add-compact-ru.png`, `add-xxl-ru.png`, `add-compact-ru-scrolled.png`.
 - Hand-off (iPad lane): `.device[data-profile^="ipad"] .app.xl .toolbar .tb.add span{display:none}` still hides the label on iPad at xxL (IP-09).
+
+## Critic: "Show as list" label
+
+- Red: `test_the_overview_chart_list_command_says_days`: the command read "Show as list".
+- Fix: the Overview cash chart command reads "Show days as a list" (RU «Показать дни списком»). Other charts keep their own list commands. The same commit corrects the OT-27 test so that it allows the compact label rule that hides the label only after the large title scrolled away.
+- Green: audit module 24 tests.

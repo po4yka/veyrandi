@@ -311,10 +311,19 @@ class AuditOct14OvertimeTests(unittest.TestCase):
         hiding = re.findall(r"([^\n{}]*\.tb\.add span\{display:none\}[^\n]*)", source)
         self.assertTrue(hiding, "the iPad rule that hides the label is still there for the iPad lane to resolve")
         for line in hiding:
-            self.assertNotIn('[data-profile="compact"]', line, "the compact iPhone keeps the label")
             for selector in re.findall(r"([^,{}]*\.tb\.add span)", line):
-                self.assertIn('[data-profile^="ipad"]', selector, "only an iPad selector may hide the label: " + selector)
+                self.assertTrue('[data-profile^="ipad"]' in selector or ('[data-profile="compact"]' in selector and ".past-title" in selector),
+                                "only an iPad selector, or the compact profile once the large title has scrolled away, may hide the label: " + selector)
         self.assertIn(".tb.add", source)
+
+    # Critic: the label of the list equivalent names what the list holds
+    def test_the_overview_chart_list_command_says_days(self):
+        self.assert_script("""
+            const label = () => q('.cash-actions [data-action="cash-list"]').textContent.trim();
+            assert.equal(label(), 'Show days as a list');
+            run("S.lang='ru'; render()");
+            assert.equal(label(), 'Показать дни списком');
+        """)
 
 
 if __name__ == "__main__":

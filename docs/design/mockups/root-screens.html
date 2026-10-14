@@ -3577,7 +3577,7 @@ function cashChart() {
   const { days, g } = cashModel(), selected = cashDay(UI.cashSelection);
   const scrub = `<input type="range" class="cash-scrub" min="1" max="${TODAY.d}" step="1" value="${selected ? selected.day : TODAY.d}" aria-label="${esc(tr('Day'))}" aria-valuetext="${esc(cashDayLabel(selected || days[TODAY.d - 1]))}" style="left:0;width:${(g.X(TODAY.d) / g.W * 100).toFixed(2)}%;height:${((g.base + 14) / g.H * 100).toFixed(2)}%">`;
   /* OT-24: the readout above the plot already names the day, so the selection adds one command, Show operations, in the one action row; tapping the selected column again (or Escape) clears it */
-  return `<div class="cash-chart"><div class="cash-readout">${cashReadout(selected)}</div><div class="cash-plot" role="group" aria-label="${esc(tr("Recorded expense by day, September, shared scale from zero; dots mark the days with recorded income"))}">${cashPlot(g, days, selected)}${scrub}</div><div class="cash-actions">${selected && selected.records.length ? actionButton('Show operations', 'cash-operations') : ''}${actionButton('Show as list', 'cash-list', 'aria-haspopup="dialog"')}</div></div>`;
+  return `<div class="cash-chart"><div class="cash-readout">${cashReadout(selected)}</div><div class="cash-plot" role="group" aria-label="${esc(tr("Recorded expense by day, September, shared scale from zero; dots mark the days with recorded income"))}">${cashPlot(g, days, selected)}${scrub}</div><div class="cash-actions">${selected && selected.records.length ? actionButton('Show operations', 'cash-operations') : ''}${actionButton('Show days as a list', 'cash-list', 'aria-haspopup="dialog"')}</div></div>`;
 }
 function hiddenCashChart() {
   const g = cashGeometry(ipdChartW(), TODAY.d + TODAY.daysLeft, TODAY.d, cashAxisDays(), [], S.size === 'xxL');
@@ -21672,6 +21672,7 @@ ACTION_HANDLERS['page-close'] = (...a) => {
 Object.assign(RU_COPY, {
   'Figures marked ≈ include a converted amount, so they can differ from the exact value.': 'Суммы с ≈ включают пересчитанную сумму, поэтому могут отличаться от точного значения.',
   'Clear': 'Сбросить',
+  'Show days as a list': 'Показать дни списком',
   'Typed': 'Набрано', 'Dictated': 'Надиктовано', 'From a document': 'Из документа', 'From a bank alert': 'Из банковского уведомления',
 });
 readHash();
