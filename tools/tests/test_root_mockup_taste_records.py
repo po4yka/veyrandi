@@ -137,8 +137,8 @@ class RootMockupTasteRecordsTests(unittest.TestCase):
         self.assertEqual(data['env'][1], '≈ €6.90')
         self.assertIn('Difference ≈ +€2,031.78', data['report'])
         self.assertIn('≈ €6.90 left of €250.00', data['cap'])
-        # DESIGN.md section 4: the Capital net worth card is a summary card in its estimate state, so its sentence says "estimated" instead of a sign
-        self.assertIn('Your estimated net worth', data['capital'])
+        # DESIGN.md section 4 and the owner decision of 2026-10-14: the Capital net worth card is in its estimate state, so its figures carry ≈ and the sentence does not say estimated
+        self.assertIn('Your net worth grew by ≈ €2,075.78', data['capital'])
         self.assertNotIn('≈', data['hidden'])
 
     def test_hidden_mode_masks_the_converted_record_detail(self):
@@ -162,11 +162,11 @@ class RootMockupTasteRecordsTests(unittest.TestCase):
             out.hidden = flat(scroll().querySelector('.lead'));
             console.log(JSON.stringify(out));
         """)
-        self.assertEqual(data['hero'], '+€2,031.78', 'DESIGN.md section 4: the card carries the word Estimate, not a sign in the hero')
+        self.assertEqual(data['hero'], '≈+€2,031.78', 'owner decision 2026-10-14: the estimated hero carries ≈ and the caption carries the word Estimate')
         self.assertTrue(data['cap'].endswith('Estimate'), data['cap'])
-        self.assertIn('spent an estimated €1,378.22', data['sent'])
+        self.assertIn('spent ≈ €1,378.22', data['sent'])
         self.assertTrue(data['ru'][0].endswith('Оценка'), data['ru'][0])
-        self.assertIn('потратили примерно', data['ru'][1])
+        self.assertIn('потратили ≈', data['ru'][1])
         self.assertNotIn('≈', data['hidden'])
         self.assertNotIn('estimated', data['hidden'])
 
@@ -179,8 +179,8 @@ class RootMockupTasteRecordsTests(unittest.TestCase):
             console.log(JSON.stringify(out));
         """)
         self.assertTrue(data['cap'].endswith('Estimate'), data['cap'])
-        self.assertIn('You spent an estimated €507.72 of your €400.00 limit', data['sent'])
-        self.assertIn('Вы потратили примерно', data['ru'])
+        self.assertIn('You spent ≈ €507.72 of your €400.00 limit', data['sent'])
+        self.assertIn('Вы потратили ≈', data['ru'])
 
     # MI-2
     def test_russian_copy_uses_one_word_one_date_form_and_one_translation(self):

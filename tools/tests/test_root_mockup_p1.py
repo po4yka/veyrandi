@@ -789,7 +789,7 @@ console.log(JSON.stringify({est, later}));
 """)
         self.assertNotIn('occ-approve:pl-1:2026-09-24', data['est']['acts'])
         self.assertEqual(data['est']['pay'], 'Record payment')
-        self.assertIn('About €60.00', data['est']['text'])
+        self.assertIn('≈ €60.00', data['est']['text'])
         self.assertNotIn('occ-approve:pl-2:2026-09-30', data['later'])
 
     def test_approve_keeps_the_plan_when_the_save_fails_and_retry_saves_once(self):

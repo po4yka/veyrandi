@@ -61,7 +61,7 @@ console.log(JSON.stringify({cols, dots:svg.querySelectorAll('.cash-inc').map(el 
         self.assertEqual(data['breaks'], 1)
         self.assertEqual(data['avg'], round(137822 / 24))
         self.assertEqual(data['future'], 6, 'the six days after today keep a stub')
-        for label in ('Daily average', '€57.43', '1–24 Sep 2026 · EUR', 'Spent €1,378.22', 'Income €3,410.00'):
+        for label in ('Daily average', '≈ €57.43', '1–24 Sep 2026 · EUR', 'Spent ≈ €1,378.22', 'Income €3,410.00'):
             self.assertIn(label, data['readout'])
         self.assertNotIn('gradient', data['html'])
 
@@ -146,7 +146,7 @@ console.log(JSON.stringify({cls: svg.getAttribute('class'), segs: segs.map(x => 
         self.assertAlmostEqual(sum(h for _, h in data['segs']) + 1.5, data['col'], delta=0.15, msg='the parts fill the column with one gap')
         self.assertAlmostEqual((data['segs'][0][1] + 1.5) / data['segs'][1][1], 5275 / 1299, delta=0.05)
         self.assertEqual((data['clip'], data['guide'], data['ring']), (1, 1, 0))
-        self.assertEqual(data['sub'], 'Groceries €52.75Subscriptions €12.99')
+        self.assertEqual(data['sub'], 'Groceries ≈ €52.75Subscriptions €12.99')
         self.assertEqual(data['ringOn19'], 1, 'an income day rings its dot')
 
     def test_hover_previews_without_selecting_and_leaving_restores(self):

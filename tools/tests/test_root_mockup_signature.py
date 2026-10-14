@@ -1764,7 +1764,7 @@ console.log(JSON.stringify({status: p.getAttribute('data-status'), shown: p.getA
         self.assertEqual(fade['delay'], 120, 'the new chart fades in as the old one leaves, with no stagger between marks')
         self.assertEqual(len(data['a']), 4, 'no animation per mark: thumb, ghost, fade, height')
         self.assertTrue(all(a['easing'] != 'cubic-bezier(0.3, 1.2, 0.5, 1)' for a in frame + [ghost]), 'the chart never bounces')
-        self.assertEqual(data['hero'], '+€2,031.78', 'the hero, the sentence, and the scope do not move for a mode change')
+        self.assertEqual(data['hero'], '≈+€2,031.78', 'the hero, the sentence, and the scope do not move for a mode change')
 
     def test_the_frame_is_clean_after_the_crossfade(self):
         data = motion_probe('screen=overview', "document.querySelector('[data-action=\"segment:Cash flow view:Flow\"]').click(); document.getAnimations().forEach(a => a.finish());",

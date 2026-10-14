@@ -3498,7 +3498,8 @@ function cashWeek(index) {
     get dates() { return dateRange(week.start, week.start > TODAY.d ? week.end : coveredEnd); } };
 }
 function cashValues(range) {
-  return `<div class="cash-values"><div><span>${tr("Income")}</span><strong class="cash-income">${m(range.incMinor / 100)}</strong></div><div><span>${tr("Expense")}</span><strong>${m(range.expMinor / 100)}</strong></div><div><span>${tr("Difference")}</span><strong>${m(range.diffMinor / 100, 'EUR', { sign: true })}</strong></div></div>`;
+  const rs = range.records || [], apx = (list) => (recApprox(list) ? '≈ ' : ''); /* a figure that includes a converted record carries ≈ (owner decision 2026-10-14) */
+  return `<div class="cash-values"><div><span>${tr("Income")}</span><strong class="cash-income">${apx(rs.filter((x) => x.amountMinor > 0))}${m(range.incMinor / 100)}</strong></div><div><span>${tr("Expense")}</span><strong>${apx(rs.filter((x) => x.amountMinor < 0))}${m(range.expMinor / 100)}</strong></div><div><span>${tr("Difference")}</span><strong>${apx(rs)}${m(range.diffMinor / 100, 'EUR', { sign: true })}</strong></div></div>`;
 }
 /* Over time (owner decision 2026-10-11, DESIGN.md section 5): one ink column for the recorded expense of each day of the month on one zero-based scale, a dashed rule at the average expense per covered day, and a dot in the positive color under each day with recorded income. The days after today show a track stub only. A selected day shows its values in the readout above the plot; at rest the readout shows the month to date. */
 function cashDay(day) {
@@ -3508,7 +3509,7 @@ function cashDay(day) {
   return { day, records, incMinor, expMinor, diffMinor: incMinor - expMinor, dates: recordDate(iso) };
 }
 const cashAverageMinor = () => Math.round(actualSum(D.monthActual, -1) / TODAY.d);
-const cashDayLabel = (t) => { const parts = cashParts(t).map(([id, v]) => `${categoryName(id)} ${fmt(v / 100)}`).join(', '); return msg('cashDayValue', {date:t.dates, expense:fmt(t.expMinor / 100), parts:parts ? ` (${parts})` : '', income:fmt(t.incMinor / 100), count:t.records.length}); };
+const cashDayLabel = (t) => { const parts = cashParts(t).map(([id, v]) => `${categoryName(id)} ${fmt(v / 100)}`).join(', '); return msg('cashDayValue', {date:t.dates, expense:(recApprox(t.records.filter((x) => x.amountMinor < 0)) ? '≈ ' : '') + fmt(t.expMinor / 100), parts:parts ? ` (${parts})` : '', income:fmt(t.incMinor / 100), count:t.records.length}); };
 /* The expense of a day by category, largest first: [category, minor]. */
 function cashParts(t) {
   const spend = t.records.filter((x) => x.amountMinor < 0), ids = [...new Set(spend.map((x) => x.category))];
@@ -3517,10 +3518,10 @@ function cashParts(t) {
 /* The readout above the plot, in the Health idiom: a small label, the large value, the dates, then a line of parts. At rest it reads the daily average of the month to date; on a day it reads that day's spending and its categories, so the readout also names the colors of the unfolded column. Scrubbing and hover swap this markup in place (signature move 7). */
 function cashReadout(t) {
   const dot = (color) => `<i class="cash-key" style="background:${color}" aria-hidden="true"></i>`;
-  if (!t) return `<p class="cash-k">${tr('Daily average')}</p><p class="cash-big">${m(cashAverageMinor() / 100)}</p><p class="cash-dates">${dateRange(1, TODAY.d)} 2026 · EUR</p><p class="cash-sub"><span>${tr('Spent')} ${m(D.expense)}</span><span class="cash-income">${dot('var(--cash-pos)')}${tr('Income')} ${m(D.income)}</span></p>`;
-  const parts = cashParts(t).map(([id, v]) => `<span>${dot(`var(--c-${id})`)}${esc(categoryName(id))} ${m(v / 100)}</span>`);
+  if (!t) return `<p class="cash-k">${tr('Daily average')}</p><p class="cash-big">${approxM(cashAverageMinor() / 100, D.monthActual.filter((x) => x.amountMinor < 0))}</p><p class="cash-dates">${dateRange(1, TODAY.d)} 2026 · EUR</p><p class="cash-sub"><span>${tr('Spent')} ${approxM(D.expense, D.monthActual.filter((x) => x.amountMinor < 0))}</span><span class="cash-income">${dot('var(--cash-pos)')}${tr('Income')} ${m(D.income)}</span></p>`;
+  const parts = cashParts(t).map(([id, v]) => `<span>${dot(`var(--c-${id})`)}${esc(categoryName(id))} ${approxM(v / 100, t.records.filter((x) => x.category === id && x.amountMinor < 0))}</span>`);
   if (t.incMinor) parts.push(`<span class="cash-income">${dot('var(--cash-pos)')}${tr('Income')} ${m(t.incMinor / 100, 'EUR', { sign: true })}</span>`);
-  return `<p class="cash-k">${tr('Spent')}</p><p class="cash-big">${m(t.expMinor / 100)}</p><p class="cash-dates">${t.dates} 2026 · EUR</p><p class="cash-sub">${parts.join('') || `<span>${tr('No records')}</span>`}</p>`;
+  return `<p class="cash-k">${tr('Spent')}</p><p class="cash-big">${approxM(t.expMinor / 100, t.records.filter((x) => x.amountMinor < 0))}</p><p class="cash-dates">${t.dates} 2026 · EUR</p><p class="cash-sub">${parts.join('') || `<span>${tr('No records')}</span>`}</p>`;
 }
 const cashAxisDays = () => { const first = S.weekStart === 'sunday' ? 0 : 1, starts = Array.from({ length: TODAY.d + TODAY.daysLeft }, (_, i) => i + 1).filter((d) => new Date(Date.UTC(2026, 8, d)).getUTCDay() === first); return [...new Set([1, ...starts, TODAY.d])].sort((a, b) => a - b); };
 /* The plot geometry in the Swift Charts idiom of netWorthChart: hairline gridlines at a 1-2-2.5-5 step with trailing compact labels, one slot per day of the month, axis labels at the week starts and today. Day d fills the slot from X(d - 1) to X(d); the income dots sit in a lane under the baseline. One day above twice the next largest day (rent on 1 Sep) would flatten every other column, so the scale then fits the next largest day and that column is clipped: it reaches the top with a break and prints its amount. */
@@ -3738,11 +3739,11 @@ function hiddenFlowChart() {
 function overviewCash(mode = 'normal') {
   if (mode === 'hidden') return `<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div><div class="cap">${msg('overviewCaption', {date:fixtureDate(TODAY.label)})}</div><p class="sent-hidden">${msg('hiddenOverviewSummary', { period: dateRange(1, 24) })}</p>${UI.flow === 'Flow' ? hiddenFlowChart() : hiddenCashChart()}`;
   if (mode === 'empty') return `<div class="hero hero-state">${tr("No records")}</div><div class="cap">${tr("No actual records · all accounts")}</div><p class="sent-state">${msg('emptyPeriodSentence', { period: tr('September') })}</p>${actionButton('Add a record', 'add')}`;
-  const est = recApprox(D.monthActual); /* a converted record: the estimate state of the summary card, the word Estimate and an estimated amount (DESIGN.md section 4) */
+  const est = recApprox(D.monthActual); /* a converted record: the estimate state of the summary card. Owner decision 2026-10-14: every estimated figure carries ≈, the word Estimate stands once in the caption, and its detail says why. */
   return `
-    ${hero(D.diff, 'EUR', { sign: true })}
+    ${hero(D.diff, 'EUR', { sign: true, approx: est })}
     <div class="cap">${msg('overviewCaption', {date:fixtureDate(TODAY.label)})}${est ? ` · <b>${esc(tr('Estimate'))}</b>` : ''}</div>
-    ${summarySentence(msg(est && recApprox(D.monthActual.filter((x) => x.amountMinor < 0)) ? 'overviewIncomeExpenseEstimate' : 'overviewIncomeExpense', {income:fmt(D.income),expense:fmt(D.expense),detail:D.cats.length ? msg('overviewLargest', {category:chip(D.cats[0][0],categoryName(D.cats[0][0])),amount:fmt(D.cats[0][1])}) : tr('No recorded expense in this scope.')}), 'overview-summary', D.cats[0]?.[0])}
+    ${summarySentence(msg('overviewIncomeExpense', {income:fmt(D.income),expense:(recApprox(D.monthActual.filter((x) => x.amountMinor < 0)) ? '≈ ' : '') + fmt(D.expense),detail:D.cats.length ? msg('overviewLargest', {category:chip(D.cats[0][0],categoryName(D.cats[0][0])),amount:fmt(D.cats[0][1])}) : tr('No recorded expense in this scope.')}), 'overview-summary', D.cats[0]?.[0])}
     <div class="chead">${seg(['Over time', 'Flow'], UI.flow, { label: 'Cash flow view' })}<span class="legend">${tr(UI.flow === 'Flow' ? 'Pooled income · expenses and difference' : 'Daily expense · all accounts')}</span></div>
     ${UI.flow === 'Flow' ? flowChart() : cashChart()}`;
 }
@@ -4199,9 +4200,9 @@ function capitalHistory() {
 function capitalSentence() {
   if(D.growth===null)return esc(tr('The current estimate has no comparable previous snapshot.'));
   const date = fixtureDate('31 Aug', 'long');
-  const explanation = r2(D.diff + D.valuation) === D.growth ? msg('capitalReconciles', { flow: fmt(D.diff, 'EUR', { sign: true }), valuation: fmt(D.valuation, 'EUR', { sign: true }) }) : '.';
+  const explanation = r2(D.diff + D.valuation) === D.growth ? msg('capitalReconciles', { flow: (recApprox(D.monthActual) ? '≈ ' : '') + fmt(D.diff, 'EUR', { sign: true }), valuation: fmt(D.valuation, 'EUR', { sign: true }) }) : '.'; /* owner decision 2026-10-14: the net worth is an estimate, so the figures carry ≈ and the sentence does not say estimated */
   if (D.growth === 0) return msg('capitalFlat', { date });
-  return msg(D.growth > 0 ? 'capitalGrew' : 'capitalFell', { change: fmt(Math.abs(D.growth)), date, explanation }) + cpGrewMost();
+  return msg(D.growth > 0 ? 'capitalGrew' : 'capitalFell', { change: (hiddenAmounts ? '' : '≈ ') + fmt(Math.abs(D.growth)), date, explanation }) + cpGrewMost();
 }
 /* The Accounts block is the same on Overview and Capital: the converted total carries ≈, the footer carries the Deficits line (DESIGN.md §5, §6). On Capital it also carries its share-of-assets track under the header (o.share). */
 function accountsSection(o = {}) {
@@ -4746,10 +4747,6 @@ const MESSAGES = {
     "You spent <span class=\"v\">{spent}</span> of your <span class=\"v\">{limit}</span> limit through {date}, with <span class=\"v\">{days}</span> left.",
     "Вы потратили <span class=\"v\">{spent}</span> из лимита <span class=\"v\">{limit}</span> по {date}. Осталось <span class=\"v\">{days}</span>."
   ],
-  "planningSummaryEstimate": [
-    "You spent an estimated <span class=\"v\">{spent}</span> of your <span class=\"v\">{limit}</span> limit through {date}, with <span class=\"v\">{days}</span> left.",
-    "Вы потратили примерно <span class=\"v\">{spent}</span> из лимита <span class=\"v\">{limit}</span> по {date}. Осталось <span class=\"v\">{days}</span>."
-  ],
   "paceAhead": [
     "{value} ahead of the even pace",
     "{value} сверх равномерного темпа"
@@ -4791,16 +4788,16 @@ const MESSAGES = {
     "Чистый капитал с {first} по {last}: с {from} до {to}, {change}. Оценка."
   ],
   "capitalGrew": [
-    "Your estimated net worth grew by <span class=\"v\">{change}</span> since {date}{explanation}",
-    "Ваш оценочный чистый капитал вырос на <span class=\"v\">{change}</span> с {date}{explanation}"
+    "Your net worth grew by <span class=\"v\">{change}</span> since {date}{explanation}",
+    "Ваш чистый капитал вырос на <span class=\"v\">{change}</span> с {date}{explanation}"
   ],
   "capitalFell": [
-    "Your estimated net worth fell by <span class=\"v\">{change}</span> since {date}{explanation}",
-    "Ваш оценочный чистый капитал снизился на <span class=\"v\">{change}</span> с {date}{explanation}"
+    "Your net worth fell by <span class=\"v\">{change}</span> since {date}{explanation}",
+    "Ваш чистый капитал снизился на <span class=\"v\">{change}</span> с {date}{explanation}"
   ],
   "capitalFlat": [
-    "Your estimated net worth is unchanged since {date}.",
-    "Ваш оценочный чистый капитал не изменился с {date}."
+    "Your net worth is unchanged since {date}.",
+    "Ваш чистый капитал не изменился с {date}."
   ],
   "capitalIncomplete": [
     "Your net worth is incomplete: {reason}.",
@@ -5005,10 +5002,6 @@ const MESSAGES = {
   "overviewIncomeExpense": [
     "You earned <span class=\"v\">{income}</span> and spent <span class=\"v\">{expense}</span>. {detail}",
     "Вы получили <span class=\"v\">{income}</span> и потратили <span class=\"v\">{expense}</span>. {detail}"
-  ],
-  "overviewIncomeExpenseEstimate": [
-    "You earned <span class=\"v\">{income}</span> and spent an estimated <span class=\"v\">{expense}</span>. {detail}",
-    "Вы получили <span class=\"v\">{income}</span> и потратили примерно <span class=\"v\">{expense}</span>. {detail}"
   ],
   "overviewLargest": [
     "The largest share went to {category} <span class=\"v\">{amount}</span>.",
@@ -5922,7 +5915,8 @@ function handleAction(action, el) {
   if (action.startsWith('untrash:')) { if (isReadOnly()) return; TRASHED.delete(action.slice(8)); rederive(); UI.notice = null; render(); (UI.sheet ? document.querySelector('[role="dialog"]') : document.querySelector(`[data-action="record:${cssq(action.slice(8))}"]`))?.focus({ preventScroll: true }); return; }
   if (action === 'overview-summary') {
     const scope = categoryScope('overview');
-    showSheet(() => 'Cash flow', () => `<p>${msg('currentReportScope', {dates:esc(scope.caption),status:esc(tr(scope.status))})}</p>${cashValues({incMinor:actualSum(scope.records, 1),expMinor:actualSum(scope.records, -1),diffMinor:actualSum(scope.records, 1)-actualSum(scope.records, -1)})}<div class="rows">${scope.records.map((record) => row({lead:glyph(record.category),t:esc(record.title),s:`${esc(recordDate(record.date))} · ${esc(record.account)}`,amt:m(record.amountMinor/100,'EUR',{sign:record.amountMinor>0}),amtCls:record.amountMinor>0?'pos':'',route:'record:'+record.id})).join('')}</div>`);
+    const why = recApprox(scope.records) ? `<p class="cap"><b>${tr('Estimate')}</b> · ${tr('Includes amounts converted at the rate of each record.')} ${tr('Figures marked ≈ include a converted amount, so they can differ from the exact value.')}</p>` : ''; /* the detail of the word Estimate in the Overview caption (owner decision 2026-10-14); DESIGN.md keeps the conversion basis out of an Info button on this card */
+    showSheet(() => 'Cash flow', () => `<p>${msg('currentReportScope', {dates:esc(scope.caption),status:esc(tr(scope.status))})}</p>${why}${cashValues({records:scope.records,incMinor:actualSum(scope.records, 1),expMinor:actualSum(scope.records, -1),diffMinor:actualSum(scope.records, 1)-actualSum(scope.records, -1)})}<div class="rows">${scope.records.map((record) => row({lead:glyph(record.category),t:esc(record.title),s:`${esc(recordDate(record.date))} · ${esc(record.account)}`,amt:approxM(record.amountMinor/100,[record],{sign:record.amountMinor>0}),amtCls:record.amountMinor>0?'pos':'',route:'record:'+record.id})).join('')}</div>`);
     return;
   }
   if (action === 'planning-summary') { budgetScopeDetail(); return; }
@@ -6482,7 +6476,6 @@ Object.assign(RU_COPY, {
 Object.assign(MESSAGES, {
   /* the over form of the Planning · Budget sentence: three amounts and one chip, so the days clause gives way to the envelope sentence (card catalog, one envelope over) */
   plSpentThrough: ['You spent {spent} of your {limit} limit through {date}.', 'Вы потратили {spent} из лимита {limit} по {date}.'],
-  plSpentThroughEstimate: ['You spent an estimated {spent} of your {limit} limit through {date}.', 'Вы потратили примерно {spent} из лимита {limit} по {date}.'],
   plEnvelopeOver: ['{chip} is {over} over.', 'Перерасход — {chip}{colon} {over}.'],
   plEnvelopeOverRow: ['{symbol}Over · limit {limit}', '{symbol}Перерасход · лимит {limit}'],
   plEnvelopeAheadRow: ['{symbol}Ahead · {spent} of {limit}', '{symbol}Опережение · {spent} из {limit}'],
@@ -6538,8 +6531,9 @@ function plBudgetFigs(b) {
 /* the budget sentence: spent, limit, and the days left; with an over envelope the second sentence names it with one chip and its over amount, and the days clause gives way (three amounts, one chip) */
 function plBudgetSentence(b, worst) {
   const date = fixtureDate(TODAY.label, 'long');
-  if (!worst) return msg(plEstimate() ? 'planningSummaryEstimate' : 'planningSummary', { spent: fmt(b.spent), limit: fmt(b.limit), date, days: countText(TODAY.daysLeft, 'day', 'days', 'день', 'дня', 'дней') });
-  return `${msg(plEstimate() ? 'plSpentThroughEstimate' : 'plSpentThrough', { spent: vs(fmt(b.spent)), limit: vs(fmt(b.limit)), date })} ${msg('plEnvelopeOver', { chip: echip(worst.c), colon: pn(':'), over: vs(fmt(worst.spent - worst.limit)) })}`;
+  const mark = plEstimate() ? '≈ ' : ''; /* owner decision 2026-10-14: the mark stands on the figure, the sentence does not say estimated */
+  if (!worst) return msg('planningSummary', { spent: mark + fmt(b.spent), limit: fmt(b.limit), date, days: countText(TODAY.daysLeft, 'day', 'days', 'день', 'дня', 'дней') });
+  return `${msg('plSpentThrough', { spent: vs(mark + fmt(b.spent)), limit: vs(fmt(b.limit)), date })} ${msg('plEnvelopeOver', { chip: echip(worst.c), colon: pn(':'), over: vs(fmt(worst.spent - worst.limit)) })}`;
 }
 /* the chart legend: the limit rule and the even-pace line by name; the amounts stay where they are stated once (the sentence, the caption) */
 const plPaceLegend = (b, o = {}) => `<span class="legend"><i class="sw lim" aria-hidden="true"></i>${tr('Limit')}${o.hidden || b.spent > b.limit ? '' : ` · <i class="sw pace" aria-hidden="true"></i>${tr('Even pace')}`}</span>`;
@@ -9952,7 +9946,7 @@ function recSavePlan(d) {
 }
 function recPlanSaved(res, d) {
   const p = res.plan, lines = [], amount = recFmt(p.curMinor, p.cur);
-  lines.push(`${p.name} · ${!res.posted && !hiddenAmounts && p.est === 'Estimated' ? tr('About') + ' ' : ''}${amount}`);
+  lines.push(`${p.name} · ${!res.posted && !hiddenAmounts && p.est === 'Estimated' ? '≈ ' : ''}${amount}`);
   if (p.repeat.type !== 'none') lines.push(`${tr('Repeats')}: ${recRepeatText(p.repeat, p.date)}`);
   if (!res.posted) lines.push(`${tr('When due')}: ${recPolicyName(p.policy)}`);
   const summary = res.posted ? msg('recPlanPosted') : msg('recPlannedFor', { date: recordDate(p.date) });
@@ -10071,7 +10065,7 @@ document.addEventListener('click', (e) => { /* the click after a swipe opens not
 document.addEventListener('scroll', (e) => { if (OCC.swipe && e.target && e.target.id === 'scroll') occCloseSwipe(); }, true);
 function recUpRow(u, o = {}) { /* hook of upRow: the row of a planned occurrence that a person created */
   const tag = esc(tr('Planned, not paid')), day = `${esc(tr(u.wd))} ${esc(fixtureDate(u.d + ' ' + u.mo))}`;
-  return row({ key: 'occurrence:' + u.planId + ':' + u.planDate, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${esc(categoryName(u.c))} · ${tag}` : `${day} · ${esc(categoryName(u.c))} · ${tag}`, ds: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${tr('Planned, not paid')}`, amt: m(u.v), amt2: u.rest ? esc(tr('Remaining')) : u.est ? esc(tr('Estimated')) : '', route: `rec-plan:${u.planId}:${u.planDate}` });
+  return row({ key: 'occurrence:' + u.planId + ':' + u.planDate, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${esc(categoryName(u.c))} · ${tag}` : `${day} · ${esc(categoryName(u.c))} · ${tag}`, ds: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${tr('Planned, not paid')}`, amt: (u.est && !u.rest && !hiddenAmounts ? '≈ ' : '') + m(u.v), amt2: u.rest ? esc(tr('Remaining')) : '', route: `rec-plan:${u.planId}:${u.planDate}` });
 }
 /* LANE:occurrences: the plan level (the occurrence sheet and the rule sheet) is built in the occurrences lane */
 function recPlanPay(id, iso, el) {
@@ -10303,7 +10297,7 @@ Object.entries({
   'When due': 'В срок оплаты', 'Ask me': 'Спросить меня', 'Only the plan shows.': 'Виден только план.', 'Create a draft': 'Создать черновик', 'A draft appears in Drafts on the due day.': 'В день оплаты появится черновик.', 'Post automatically': 'Проводить автоматически', 'Needs a fixed amount.': 'Нужна точная сумма.',
   'The record is created on the due day. You can undo it.': 'Операция создаётся в день оплаты. Её можно отменить.', 'Remind me': 'Напомнить', 'Pays from': 'Платёж со счёта', 'Receives to': 'Зачисление на счёт', 'Save plan': 'Сохранить план',
   'Enter a name.': 'Введите название.', 'Choose today or a later date.': 'Выберите сегодняшнюю или более позднюю дату.', 'Planned, not paid': 'Запланировано, не оплачено', 'Record payment': 'Провести платёж', 'Delete plan': 'Удалить план',
-  'Delete this plan?': 'Удалить этот план?', 'Future payments are removed. Records already saved stay.': 'Будущие платежи исчезнут. Сохранённые операции останутся.', 'This plan is no longer available.': 'Этого плана больше нет.', 'Part of the plan is still planned.': 'Часть плана ещё не оплачена.', 'About': 'Около',
+  'Delete this plan?': 'Удалить этот план?', 'Future payments are removed. Records already saved stay.': 'Будущие платежи исчезнут. Сохранённые операции останутся.', 'This plan is no longer available.': 'Этого плана больше нет.', 'Part of the plan is still planned.': 'Часть плана ещё не оплачена.',
   'Remaining': 'Осталось', 'Link purchase': 'Привязать покупку', 'Unlink purchase': 'Отвязать покупку', 'Optional': 'По желанию', 'Refund is larger than the purchase. It is saved as entered.': 'Возврат больше покупки. Он сохранится как введён.', 'Refunds': 'Возвраты', 'Record a refund': 'Оформить возврат',
   'No purchases to link.': 'Нет покупок для привязки.', 'Choose the purchase that this refund returns. You can leave it unlinked.': 'Выберите покупку, по которой делается возврат. Привязка необязательна.',
 }).forEach(([k, v]) => { if (!Object.hasOwn(RU_COPY, k)) RU_COPY[k] = v; });
@@ -15286,7 +15280,7 @@ const occUpPrev = recUpRow;
 recUpRow = (u, o = {}) => { /* the row of a planned occurrence: the route is the occurrence sheet; a moved row names its old date */
   if (!u.postponedFrom) return occUpPrev(u, o);
   const tag = `${sf('clock')} ${esc(msg('occPostponedFrom', { date: recDay(u.postponedFrom) }))}`, day = `${esc(tr(u.wd))} ${esc(fixtureDate(u.d + ' ' + u.mo))}`;
-  return row({ key: 'occurrence:' + u.planId + ':' + u.planDate, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${esc(categoryName(u.c))} · ${tag}` : `${day} · ${esc(categoryName(u.c))} · ${tag}`, ds: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${msg('occPostponedFrom', { date: recDay(u.postponedFrom) })}`, amt: m(u.v), amt2: u.rest ? esc(tr('Remaining')) : u.est ? esc(tr('Estimated')) : '', route: `rec-plan:${u.planId}:${u.planDate}` });
+  return row({ key: 'occurrence:' + u.planId + ':' + u.planDate, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${esc(categoryName(u.c))} · ${tag}` : `${day} · ${esc(categoryName(u.c))} · ${tag}`, ds: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${msg('occPostponedFrom', { date: recDay(u.postponedFrom) })}`, amt: (u.est && !u.rest && !hiddenAmounts ? '≈ ' : '') + m(u.v), amt2: u.rest ? esc(tr('Remaining')) : '', route: `rec-plan:${u.planId}:${u.planDate}` });
 };
 
 /* ----- the entry draft of one occurrence, Record payment and Record early ----- */
@@ -15346,7 +15340,7 @@ function occCells(p, iso, rule) {
   const isX = p.kind === 'transfer', open = iso === 'open', amt = occAmount(p, iso), s = occState(p, iso), money = recFmt(amt.curMinor, p.cur);
   const note = (s && s.over && s.over.note) || p.note, clamp = rule || open ? '' : occClampLine(p, iso), rep = occRepeats(p) && occMonthly(p.repeat) && occIntended(p) > 28 ? tr((p.repeat.clamp || 'last') === 'skip' ? 'Skip that month' : 'Use the last day of the month') : '';
   const next = rule ? occChainNext(p) : '';
-  return [recCell('Amount', hiddenAmounts ? esc(money) : `${p.est === 'Estimated' ? esc(tr('About')) + ' ' : ''}${esc(money)}`, { chev: false }),
+  return [recCell('Amount', hiddenAmounts ? esc(money) : `${p.est === 'Estimated' ? '≈ ' : ''}${esc(money)}`, { chev: false }),
     rule ? recCell('Next payment', esc(next ? recordDate(next) : tr('No payment is due')), { chev: false }) : recCell('Due date', esc(open ? tr('No date') : recordDate(iso)), { chev: false, sub: clamp ? esc(clamp) : '' }),
     recCell('Repeats', esc(occRepeats(p) ? occRepeatLine(p) : recRepeatText(p.repeat || { type: 'none' }, p.date)), { chev: false, sub: rep ? esc(rep) : '' }),
     !rule && occRepeats(p) && (occActivePause(p) || p.until) ? recCell('Plan status', `${sf(occRuleWord(p).icon)} ${esc(occRuleWord(p).text)}`, { chev: false }) : '',
@@ -15992,7 +15986,7 @@ recUpRow = (u, o = {}) => { /* the row of a renewal: the event label (Renews or 
   if (!u.sub) return subUpPrev(u, o);
   const label = tr(u.evt === 'first' ? 'First charge' : 'Renews'), extra = u.postponedFrom ? ` · ${esc(msg('occPostponedFrom', { date: recDay(u.postponedFrom) }))}` : '';
   const tag = `${esc(label)}${extra}`, day = `${esc(tr(u.wd))} ${esc(fixtureDate(u.d + ' ' + u.mo))}`;
-  return row({ key: 'occurrence:' + u.planId + ':' + u.planDate, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${esc(categoryName(u.c))} · ${tag}` : `${day} · ${esc(categoryName(u.c))} · ${tag}`, ds: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${label}`, amt: m(u.v), amt2: u.rest ? esc(tr('Remaining')) : u.est ? esc(tr('Estimated')) : '', route: `rec-plan:${u.planId}:${u.planDate}` });
+  return row({ key: 'occurrence:' + u.planId + ':' + u.planDate, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${esc(categoryName(u.c))} · ${tag}` : `${day} · ${esc(categoryName(u.c))} · ${tag}`, ds: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${label}`, amt: (u.est && !u.rest && !hiddenAmounts ? '≈ ' : '') + m(u.v), amt2: u.rest ? esc(tr('Remaining')) : '', route: `rec-plan:${u.planId}:${u.planDate}` });
 };
 function subDEntry(s) { /* a row of D.subs: the fixture shape plus the state and the cost */
   const st = subState(s), eur = subMonthlyEur(s), next = subNext(s);
@@ -21666,6 +21660,10 @@ ACTION_HANDLERS['page-close'] = (...a) => {
   if (back && !UI.page) { UI.page = back; render(); (document.querySelector(`#scroll [data-action="${cssq(closed)}"]`) || document.querySelector('[data-action="page-close"]'))?.focus({ preventScroll: true }); } /* focus returns to the row that opened the closed page */
   return out;
 };
+/* ===== design audit of 2026-10-14, lane Overview and Transactions: copy of the fixes (EN source text is the key) ===== */
+Object.assign(RU_COPY, {
+  'Figures marked ≈ include a converted amount, so they can differ from the exact value.': 'Суммы с ≈ включают пересчитанную сумму, поэтому могут отличаться от точного значения.',
+});
 readHash();
 if (ST.theme === 'system') S.dark = stSystemDark();
 window.matchMedia?.('(prefers-color-scheme: dark)')?.addEventListener?.('change', () => { if (ST.theme === 'system') { S.dark = stSystemDark(); render(); } });

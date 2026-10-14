@@ -41,6 +41,31 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.ok(!run("auProfileBody.toString()").includes("auPair('Health'"), 'the profile page does not label the run status Health');
         """)
 
+    # Owner decision 4 (2026-10-14): one mark per estimated figure, one word Estimate with its reason, no "estimated" in sentences
+    def test_overview_estimate_follows_the_one_mark_rule(self):
+        self.assert_script("""
+            const stage = () => text('#stage');
+            assert.ok(q('.hero').querySelector('.approx'), 'the lead hero carries the estimate mark');
+            assert.ok(q('.hero').getAttribute('aria-label').startsWith('≈'), 'the spoken hero carries it too');
+            assert.equal((stage().match(/estimat/gi) || []).length, 1, 'the word Estimate appears once on Overview: ' + (stage().match(/.{20}estimat.{20}/gi) || []));
+            assert.ok(!/an estimated|spent an/i.test(stage()), 'a sentence does not say estimated');
+            assert.ok(/You earned €3,410\\.00 and spent ≈\\s?€1,378\\.22\\./.test(stage()), 'the sentence marks the expense figure');
+            assert.ok(!q('.cap .info'), 'DESIGN.md (2026-10-07): no Info button on the Overview Difference card');
+            click('overview-summary');
+            const detail = text('[role="dialog"]');
+            assert.ok(/Estimate.*converted at the rate of each record/.test(detail), 'the detail says why: a converted amount');
+            assert.ok(/Expense\\s*≈\\s?€1,378\\.22/.test(detail) && /Kalia.*≈\\s?−?€52\\.75/.test(detail), 'the detail figures carry the mark: ' + detail.slice(0, 500));
+            run("UI.sheet=null; render()");
+            assert.ok(/Daily average\\s*≈\\s?€57\\.43/.test(stage()) && /Spent ≈\\s?€1,378\\.22/.test(stage()), 'the readout figures derive from converted records');
+            const upcoming = text('section[aria-label="Upcoming"]');
+            assert.ok(/≈\\s?€45\\.00/.test(upcoming) && !/Estimated/.test(upcoming), 'a planned estimated amount carries the mark, not the word');
+            run("S.lang='ru'; render()");
+            const ru = stage();
+            assert.ok(!/примерно|оценочн/i.test(ru), 'RU sentences do not say estimated');
+            assert.equal((ru.match(/Оценка/g) || []).length, 1, 'RU shows Оценка once');
+            assert.ok(/потратили ≈\\s?1\\s?378,22/.test(ru), 'RU marks the expense figure: ' + ru.slice(0, 600));
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()
