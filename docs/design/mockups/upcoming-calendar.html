@@ -639,7 +639,9 @@ function lc(name, o = {}) {
 }
 const r2 = (v) => Math.round(v * 100) / 100;
 const sum = (xs) => r2(xs.reduce((s, x) => s + x.v, 0));
+const HID = '••••';
 function fmt(v) {
+  if (S.hidden) return S.lang === 'ru' ? `${HID} €` : `€${HID}`; /* the currency symbol stays beside the dots */
   const n = Math.abs(v).toLocaleString(S.lang === 'ru' ? 'ru-RU' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return S.lang === 'ru' ? `${n} €` : `€${n}`;
 }
@@ -648,7 +650,8 @@ const whole = (text) => text.replace(/[.,]00(?=\D*$)/, '');
 const m = (v) => `<span class="tab">${fmt(v)}</span>`;
 /* Hero figure: Geist Bold digits; the currency at 0.58 of the digits in the caption color (DESIGN.md §2). */
 const hero = (v) => { const n = Math.abs(v).toLocaleString(S.lang === 'ru' ? 'ru-RU' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return `<div class="hero" aria-label="${esc(fmt(v))}">${S.lang === 'ru' ? `<span>${n}</span><span class="cur"> €</span>` : `<span class="cur">€</span><span>${n}</span>`}</div>`; };
+  const digits = S.hidden ? HID : n;
+  return `<div class="hero" aria-label="${esc(S.hidden ? tr('Amounts are hidden') : fmt(v))}">${S.lang === 'ru' ? `<span>${digits}</span><span class="cur"> €</span>` : `<span class="cur">€</span><span>${digits}</span>`}</div>`; };
 /* category names are system names: tr() gives the Russian name */
 const catName = (id) => tr((CAT[id] || CAT.uncat)[0]);
 const CAT = {
@@ -694,7 +697,7 @@ const RU = {
   'all monthly': 'все ежемесячные', 'Share of each subscription': 'Доля каждой подписки', 'Next 12 months': 'Следующие 12 месяцев', 'planned': 'по плану',
   'Show the plan': 'Показать план', 'By month': 'По месяцам', 'By subscription': 'По подпискам', 'Planned amount': 'Плановая сумма', 'Average a month': 'В среднем за месяц',
   'Largest': 'Крупнейшая', 'Planned 12-month cost of each subscription': 'Плановая стоимость каждой подписки за 12 месяцев',
-  'Subscription review': 'Проверка подписок', 'Planned cost': 'Плановые расходы', 'Subscription costs': 'Расходы на подписки', 'Added': 'Добавлено', 'Next 60 days': 'Следующие 60 дней', 'All clear': 'Всё в порядке', 'Cost views': 'Обзор расходов',
+  'Subscription review': 'Проверка подписок', 'Planned cost': 'Плановые расходы', 'Subscription costs': 'Расходы на подписки', 'Amounts are hidden': 'Суммы скрыты', 'Added': 'Добавлено', 'Next 60 days': 'Следующие 60 дней', 'All clear': 'Всё в порядке', 'Cost views': 'Обзор расходов',
   'Calendar, stream, types, and what-if': 'Календарь, поток, типы и сценарий «что если»',
   'Not checked yet': 'Ещё не проверено', 'Yes, I use it': 'Да, пользуюсь', 'Not really': 'Нет, не пользуюсь', 'Needs a decision': 'Нужно решение',
   'Nothing needs a decision in the next 60 days.': 'В ближайшие 60 дней решений не требуется.', 'Checked against records': 'Сверка с операциями',
@@ -812,6 +815,7 @@ function shares(values, places = 2) {
   return base;
 }
 const pctText = (n, places = 2) => {
+  if (S.hidden) return S.lang === 'ru' ? `••\u00A0%` : '••%'; /* a share is a derived fact: hidden with the amounts */
   const txt = (n / 10 ** places).toLocaleString(S.lang === 'ru' ? 'ru-RU' : 'en-GB', { minimumFractionDigits: places, maximumFractionDigits: places });
   return S.lang === 'ru' ? `${txt}\u00A0%` : `${txt}%`;
 };
@@ -819,7 +823,7 @@ const CHARGES = [['charge', 'charges'], ['списание', 'списания',
 const SUBSC = [['subscription', 'subscriptions'], ['подписка', 'подписки', 'подписок']];
 const SIMILAR = [['similar charge', 'similar charges'], ['похожее списание', 'похожих списания', 'похожих списаний']];
 /* a planned amount for VoiceOver: "123.84 euros" in English, the amount in Russian */
-const spoken = (c100) => (S.lang === 'ru' ? fmtc(c100) : `${(c100 / 100).toFixed(2)} euros`);
+const spoken = (c100) => (S.hidden ? tr('Amounts are hidden') : S.lang === 'ru' ? fmtc(c100) : `${(c100 / 100).toFixed(2)} euros`);
 /* the day of a monthly charge: "on the 22nd" / "22-го числа" */
 const onDay = (d) => (S.lang === 'ru' ? `${d}-го числа` : `on the ${ord(d)}`);
 const typeName = (k) => tr(RV_TYPES[k] || 'Other');
@@ -926,13 +930,14 @@ const COLOR_TOKENS = {"modes":["light","dark","icl","icd"],"defaultPalette":"sla
 /* color-tokens:end js */
 
 /* ===== state ===== */
-const S = { view: 'planned', dark: false, size: 'L', pal: COLOR_TOKENS.defaultPalette, day: TODAY.d, weekStart: 'monday', lang: 'en', add: '', from: 'filled', glass: 'regular' };
+const S = { view: 'planned', hidden: false, dark: false, size: 'L', pal: COLOR_TOKENS.defaultPalette, day: TODAY.d, weekStart: 'monday', lang: 'en', add: '', from: 'filled', glass: 'regular' };
 const GLASS_STATES = ['regular', 'clear', 'tinted', 'reduced', 'contrast']; /* the shared review key glass: the iOS 27 glass setting or one accessibility setting; a missing or unknown value is regular */
 const GLASS_LABELS = { regular: 'Regular (default)', clear: 'Clear', tinted: 'Tinted', reduced: 'Reduce Transparency', contrast: 'Increase Contrast (glass only)' };
 function readHash(o = {}) {
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('frame') === '1') document.body?.classList.add('frame');
   if (VIEWS[h.get('view')]) S.view = h.get('view');
+  S.hidden = h.get('hidden') === '1'; /* hidden mode (DESIGN.md section 12): amounts and the facts derived from them are masked */
   if (h.get('mode')) S.dark = h.get('mode') === 'dark';
   if (h.get('size')) S.size = h.get('size');
   if (h.has('pal')) S.pal = COLOR_TOKENS.palettes[h.get('pal')] ? h.get('pal') : COLOR_TOKENS.defaultPalette; /* an unknown or removed id selects the default; render writes it back */
@@ -942,7 +947,7 @@ function readHash(o = {}) {
   S.glass = GLASS_STATES.includes(h.get('glass')) ? h.get('glass') : 'regular';
   if (!o.keepDraft && h.has('add') && ADD_STEPS.includes(h.get('add'))) subscriptionPreset(h.get('add'));
 }
-function writeHash() { history.replaceState(null, '', `#view=${S.view}&mode=${S.dark ? 'dark' : 'light'}&size=${S.size}&pal=${S.pal}&day=${S.day}&weekStart=${S.weekStart}&lang=${S.lang}${S.add ? '&add=' + S.add : ''}${S.glass !== 'regular' ? '&glass=' + S.glass : ''}`); }
+function writeHash() { history.replaceState(null, '', `#view=${S.view}${S.hidden ? '&hidden=1' : ''}&mode=${S.dark ? 'dark' : 'light'}&size=${S.size}&pal=${S.pal}&day=${S.day}&weekStart=${S.weekStart}&lang=${S.lang}${S.add ? '&add=' + S.add : ''}${S.glass !== 'regular' ? '&glass=' + S.glass : ''}`); }
 
 /* ===== parts ===== */
 function statusBar() {
@@ -1091,6 +1096,7 @@ function forecast() {
     chart = radar(subs.map((y) => ({ c100: y.c100, label: mk(y), aria: msg('subAria', { name: y.n, amount: spoken(y.c100), cycle: tr(y.cycle === 'Yearly' ? 'yearly' : 'monthly') }) })),
       { sel, smooth: false, name: tr('Planned 12-month cost of each subscription') });
   }
+  if (S.hidden) return `${tabs}<div class="fc-read" aria-live="polite"><p class="fr-k">${tr('Amounts are hidden')}</p></div>`;
   return `${tabs}<div class="fc-read" aria-live="polite">${read}</div>${chart}`;
 }
 function costCard() {
@@ -1191,7 +1197,7 @@ function rvComparison(months) {
   const line = (xs) => xs.map((v, i) => v === null ? '' : `${i && xs[i - 1] !== null ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
   const label = `${nextText}; ${pastText}; ${summary}`;
   /* An incomplete history is two figures with their date ranges: a full planned line above a partial recorded total would read as a saving (WC-04). The lines draw only when all twelve months are recorded. */
-  if (incomplete) {
+  if (incomplete || S.hidden) {
     const fig = (k, v, d) => `<div class="sv-fig"><p class="k">${esc(k)}</p><p class="v">${v}</p><p class="d">${esc(d)}</p></div>`;
     return `<p class="sv-diff">${esc(summary)}</p><div class="sv-two" role="group" aria-label="${esc(label)}">${fig(tr('Planned'), fmtc(planned), range(months))}${fig(tr('Recorded subtotal'), fmtc(known), range(past))}</div><p class="foot2 sv-key">${tr('Missing history is not zero. The two totals compare only when all 12 months are recorded.')}</p>`;
   }
@@ -1209,9 +1215,9 @@ function costsBody() {
   const ranked = xs.map((x) => `<div class="cell rv-row">${rvMark(x)}<span class="k">${esc(x.n)}<small>${tr('Monthly')} · ${onDay(x.d)} · <span class="pc">${pctText(sharesOf[xs.indexOf(x)])}</span></small></span><span class="v">${fmtc(x.c100)}</span></div>`).join('');
   const charges = months.reduce((t, x) => t + x.n, 0);
   const planSec = sec('Planned cost', card(`<p class="cap3 fc-cap">${span(months[0], months[11])} · ${tr('planned')} · ${count(charges, ...CHARGES)} · ${count(subs.length, ...SUBSC)}</p><div id="sub-forecast">${forecast()}</div>`));
-  const septSec = sec(msg('subsIn', { month: monthName(MONTH.m) }), card(`<div class="substrip" role="img" aria-label="${esc(`${tr('Share of each subscription')}: ` + xs.map((x, i) => `${x.n} ${pctText(sharesOf[i])}`).join(', '))}">${strip}</div>`) + `<div class="grp">${ranked}</div>`, fmtc(monthTotal));
+  const septSec = sec(msg('subsIn', { month: monthName(MONTH.m) }), card(S.hidden ? `<p class="sub">${tr('Amounts are hidden')}</p>` : `<div class="substrip" role="img" aria-label="${esc(`${tr('Share of each subscription')}: ` + xs.map((x, i) => `${x.n} ${pctText(sharesOf[i])}`).join(', '))}">${strip}</div>`) + `<div class="grp">${ranked}</div>`, fmtc(monthTotal));
   /* 1. renewal calendar */
-  const tiles = months.map((mo, i) => `<div class="sv-tile${mo.c100 > avg * 1.15 ? ' high' : ''}" role="listitem" aria-label="${esc(msg('monthAria', { month: `${monthName(mo.m)} ${mo.y}`, amount: spoken(mo.c100), charges: count(mo.n, ...CHARGES) }))}"><span class="m" aria-hidden="true">${monthShort(mo.m)}</span><span class="v" aria-hidden="true">${fmtc(mo.c100).replace(/[.,]\d\d(?=\D*$)/, '')}</span><span class="d" aria-hidden="true">${mo.charges.map((c) => `<i${c.c100 >= big * 0.6 && c.c100 > 2000 ? ' class="lg"' : ''}></i>`).join('')}</span></div>`).join('');
+  const tiles = months.map((mo, i) => `<div class="sv-tile${!S.hidden && mo.c100 > avg * 1.15 ? ' high' : ''}" role="listitem" aria-label="${esc(msg('monthAria', { month: `${monthName(mo.m)} ${mo.y}`, amount: spoken(mo.c100), charges: count(mo.n, ...CHARGES) }))}"><span class="m" aria-hidden="true">${monthShort(mo.m)}</span><span class="v" aria-hidden="true">${fmtc(mo.c100).replace(/[.,]\d\d(?=\D*$)/, '')}</span><span class="d" aria-hidden="true">${mo.charges.map((c) => `<i${!S.hidden && c.c100 >= big * 0.6 && c.c100 > 2000 ? ' class="lg"' : ''}></i>`).join('')}</span></div>`).join('');
   /* 2. charge stream: days from 1 Oct to 30 Sep */
   const a = Date.UTC(months[0].y, months[0].m, 1), b = Date.UTC(months[11].y, months[11].m + 1, 1), X = (y, m, d) => ((Date.UTC(y, m, d) - a) / (b - a)) * 100;
   const stream = subs.map((x) => {
@@ -1243,13 +1249,13 @@ function costsBody() {
   const rows = `<div class="grp">${subs.map((x) => `<div class="cell rv-row">${rvMark(x)}<span class="k">${esc(x.n)}<small>${RV.per === 'month' ? tr('Average a month') : msg('in12', { charges: count(x.k, ...CHARGES) })}</small></span><span class="v">${fmtc(RV.per === 'month' ? halfEven(x.c100, 12) : x.c100)}</span></div>`).join('')}</div>`;
   /* 7. what if */
   const off = subs.filter((x) => RV.off.includes(x.n)), save = off.reduce((t, x) => t + x.c100, 0), rest = year - save;
-  const what = card(`<p class="sv-diff" aria-live="polite">${off.length ? msg('saveIn12', { amount: fmtc(save), month: fmtc(halfEven(save, 12)) }) : tr('Choose subscriptions to leave out and see the plan without them.')}</p><div class="sv-bars" role="img" aria-label="${esc(msg('whatIfAria', { a: fmtc(year), b: fmtc(rest), c: fmtc(save) }))}"><div class="sv-bar"><span class="k">${tr('Current plan')}</span><span class="trk"><i style="width:100%"></i></span><span class="v">${fmtc(year)}</span></div><div class="sv-bar what"><span class="k">${tr('What if')}</span><span class="trk"><i style="width:${((rest * 100) / year).toFixed(1)}%"></i></span><span class="v">${fmtc(rest)}</span></div></div>`)
+  const what = card(`<p class="sv-diff" aria-live="polite">${off.length ? msg('saveIn12', { amount: fmtc(save), month: fmtc(halfEven(save, 12)) }) : tr('Choose subscriptions to leave out and see the plan without them.')}</p>${S.hidden ? '' : `<div class="sv-bars" role="img" aria-label="${esc(msg('whatIfAria', { a: fmtc(year), b: fmtc(rest), c: fmtc(save) }))}"><div class="sv-bar"><span class="k">${tr('Current plan')}</span><span class="trk"><i style="width:100%"></i></span><span class="v">${fmtc(year)}</span></div><div class="sv-bar what"><span class="k">${tr('What if')}</span><span class="trk"><i style="width:${((rest * 100) / year).toFixed(1)}%"></i></span><span class="v">${fmtc(rest)}</span></div></div>`}`)
     + `<div class="grp" role="group" aria-label="${tr('Leave out of the plan')}">${subs.map((x) => `<div class="cell"><span class="k" id="wf-${esc(x.n.replace(/\W+/g, ''))}">${esc(x.n)}<small>${fmtc(x.c100)}</small></span><button type="button" class="tog${RV.off.includes(x.n) ? ' on' : ''}" role="switch" aria-checked="${RV.off.includes(x.n)}" aria-labelledby="wf-${esc(x.n.replace(/\W+/g, ''))}" data-rv-off="${esc(x.n)}"><span></span></button></div>`).join('')}</div><p class="foot2">${tr('A what-if only. Nothing is paused or cancelled, and the plan stays the same.')}</p>`;
   return `<div class="rv-hero"><span class="hero-sm">${fmtc(year)}</span><p class="sub">${tr('Next 12 months')} · ${span(months[0], months[11])} · ${tr('planned')}</p></div>`
     + planSec + septSec
     + sec('Renewal calendar', card(`<div class="sv-cal" role="list" aria-label="${tr('Renewal calendar')}">${tiles}</div><p class="foot2 sv-key">${msg('dotKey', { amount: whole(fmt(20)) })}</p>`))
     + sec('Charge stream', card(`<div class="sv-stream" role="list" aria-label="${tr('Charges of each subscription over the next 12 months')}">${stream}</div><div class="sv-axis" aria-hidden="true"><span></span><div>${axis}</div></div><p class="foot2 sv-key">${tr('A bar runs from the first to the last planned charge; a dot is a charge; a triangle is a price change.')}</p>`))
-    + sec('By type', card(`<svg class="sv-stack" viewBox="0 0 100 ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(`${tr('Planned cost by month and type.')} ${types.map(([k, v]) => `${typeName(k)} ${fmtc(v)}`).join(', ')}`)}">${cols}</svg><div class="sv-ml" aria-hidden="true">${months.map((mo) => `<span>${monthInitial(mo.m)}</span>`).join('')}</div>`) + legend)
+    + sec('By type', card(S.hidden ? `<p class="sub">${tr('Amounts are hidden')}</p>` : `<svg class="sv-stack" viewBox="0 0 100 ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(`${tr('Planned cost by month and type.')} ${types.map(([k, v]) => `${typeName(k)} ${fmtc(v)}`).join(', ')}`)}">${cols}</svg><div class="sv-ml" aria-hidden="true">${months.map((mo) => `<span>${monthInitial(mo.m)}</span>`).join('')}</div>`) + legend)
     + sec('Compared with the last 12 months', card(cmp))
     + sec('Share of the month', `<div class="grp"><div class="cell"><span class="k">${msg('ofSpending', { month: monthName(MONTH.m) })}<small>${msg('ofDays', { n: fmtc(avg), total: fmtc(spent) })}</small></span><span class="v">${pctText(share)}</span></div></div><p class="foot2">${msg('shareKey', { month: monthName(MONTH.m) })}</p>`)
     + sec('By subscription', per + rows)
@@ -1285,7 +1291,7 @@ const CANDIDATES = {
   electricity: { b: '', name: 'Electricity', amount: 50.50, cat: 'housing', count: 5, day: 14, range: [38, 55] },
 };
 /* the price of a candidate: the amount, or the range of a variable price ("€38–55" / "38–55 €") */
-const candPrice = (c) => (!c.range ? fmt(c.amount) : S.lang === 'ru' ? `${c.range[0]}–${c.range[1]} €` : `€${c.range[0]}–${c.range[1]}`);
+const candPrice = (c) => (!c.range || S.hidden ? fmt(c.amount) : S.lang === 'ru' ? `${c.range[0]}–${c.range[1]} €` : `€${c.range[0]}–${c.range[1]}`);
 const candHint = (c) => `${candPrice(c)} ${tr('monthly')} · ${count(c.count, ...SIMILAR)}${c.range ? ` · ${tr('variable price')}` : ''}`;
 /* Session state of the found review: on = selected, off = Not a subscription, added = saved from the review, saved = the last plural save. Reload resets it. */
 const FOUND = { on: new Set(), off: new Set(), added: new Set(), saved: [] };
@@ -1370,7 +1376,7 @@ function addFound() {
 /* Step 2: the form (Amount first). */
 function addForm(step) {
   const d = DRAFT;
-  const amountText = d.raw ?? (d.amount ? d.amount.toFixed(2).replace('.', S.lang === 'ru' ? ',' : '.') : '');
+  const amountText = d.raw ?? (d.amount && !S.hidden ? d.amount.toFixed(2).replace('.', S.lang === 'ru' ? ',' : '.') : '');
   const yearAmount = `<b>${esc(fmt(yearly(d.amount, d.cycle)))}</b>`;
   const help = d.error ? `<div class="help err" role="alert">${sf('exclamationmark.circle', { size: 12 })}${esc(tr(d.error))}</div>`
     : !d.amount ? `<div class="help">${tr('Enter the amount')}</div>`
@@ -1393,7 +1399,7 @@ function addForm(step) {
   return `${nav(d.editing ? '' : 'pick', d.dirty ? 'discard' : '')}
     <div class="body${d.typing ? ' kb-up' : ''}">
       <div class="amt-entry">
-        <div class="field"><button type="button" class="cur" aria-label="${tr('Currency')}: EUR">€${sf('chevron.down', { size: 9 })}</button><input class="num${amountText ? '' : ' ph'}" type="text" inputmode="decimal" aria-label="${tr('Subscription amount in EUR')}" data-sub-field="amount" value="${esc(amountText)}" placeholder="${S.lang === 'ru' ? '0,00' : '0.00'}"></div>
+        <div class="field"><button type="button" class="cur" aria-label="${tr('Currency')}: EUR">€${sf('chevron.down', { size: 9 })}</button><input class="num${amountText ? '' : ' ph'}" type="text" inputmode="decimal" aria-label="${tr('Subscription amount in EUR')}" data-sub-field="amount" value="${esc(amountText)}" placeholder="${S.hidden ? HID : S.lang === 'ru' ? '0,00' : '0.00'}"></div>
         ${payee}
         ${help}
       </div>
@@ -1570,7 +1576,7 @@ const PALS = Object.entries(COLOR_TOKENS.palettes).map(([id, p]) => [id, p.name,
 function render() {
   if (document.documentElement?.dataset) document.documentElement.dataset.glass = S.glass; /* the glass review state; the minimal test DOM has no root element */
   document.getElementById('stage').innerHTML = `
-    <div class="meta">Upcoming · month grid · iPhone 18 Pro Max · 440 × 956 pt · ${PALS.find((p) => p[0] === S.pal)[1]}, ${S.dark ? 'dark' : 'light'}, ${S.size}, ${S.lang === 'ru' ? 'RU' : 'EN'}, ${S.view} view, day ${S.day}${S.add ? ', Add subscription · ' + S.add : ''}${DETAIL ? ', Subscription detail · ' + SUBS[DETAIL].n : ''}</div>
+    <div class="meta">Upcoming · month grid · iPhone 18 Pro Max · 440 × 956 pt · ${PALS.find((p) => p[0] === S.pal)[1]}, ${S.dark ? 'dark' : 'light'}, ${S.size}, ${S.lang === 'ru' ? 'RU' : 'EN'}, ${S.view} view, ${S.hidden ? 'hidden mode, ' : ''}day ${S.day}${S.add ? ', Add subscription · ' + S.add : ''}${DETAIL ? ', Subscription detail · ' + SUBS[DETAIL].n : ''}</div>
     <div class="device"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span><span class="btn r cc" style="top:623.4px;height:103.2px"></span>
       <div class="screen"><div class="island"></div>
         <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}" data-pal="${S.pal}" lang="${S.lang}">
@@ -1717,6 +1723,7 @@ function renderPanel() {
     <h2>Add subscription</h2><div class="opt">${[['', 'Closed'], ['pick', 'Pick a service'], ['form', 'Form · typing (opening state)'], ['filled', 'Form · pad closed'], ['empty', 'Empty amount'], ['invalid', 'Invalid amount'], ['trial', 'Free trial on'], ['custom', 'Custom service · custom interval · 31st'], ['repeat', 'Repeats editor'], ['failed', 'Failed save'], ['saved', 'Saved'], ['discard', 'Discard question'], ['found', 'Review found subscriptions']].map(([v, t]) => b(S.add === v, t, 'add:' + v)).join('')}</div>
     <h2>Subscription detail</h2><div class="opt">${b(!DETAIL, 'Closed', 'detail:')}${b(DETAIL === 'netflix', 'Netflix (merchant)', 'detail:netflix')}${b(DETAIL === 'internet', 'Internet (no merchant)', 'detail:internet')}</div>
     <h2>Subscription review</h2><div class="opt">${b(!RV.open, 'Closed', 'rv:')}${b(RV.open === 'review', 'Review', 'rv:review')}${b(RV.open === 'costs', 'Cost views', 'rv:costs')}</div>
+    <h2>Privacy</h2><div class="opt">${b(!S.hidden, 'Amounts shown', 'hidden:0')}${b(S.hidden, 'Hidden mode', 'hidden:1')}</div>
     <h2>Appearance</h2><div class="opt">${b(!S.dark, 'Light', 'mode:light')}${b(S.dark, 'Dark', 'mode:dark')}</div>
     <h2>Glass</h2><div class="opt">${GLASS_STATES.map((g) => b(S.glass === g, GLASS_LABELS[g], 'glass:' + g)).join('')}</div><p class="credits">The iOS 27 glass setting (Clear and Tinted are estimates) or one accessibility setting. Only the glass changes.</p>
     <h2>Palette</h2><div class="opt">${PALS.map((p) => b(S.pal === p[0], `<span class="swatch" style="background:${p[2]}"></span>${p[1]}`, 'pal:' + p[0], p[3] ? 'prop' : '')).join('')}</div>
@@ -1727,7 +1734,7 @@ function renderPanel() {
     <div class="credits">Geist © Vercel, OFL 1.1. Lucide icons, ISC. SF Symbols are Apple artwork used for a mock-up of an app for Apple platforms; they are not covered by the repository license.</div>`;
   document.querySelectorAll('#panel [data-act]').forEach((el) => el.addEventListener('click', () => {
     const [k, v] = el.dataset.act.split(':');
-    if (k === 'view') S.view = v; if (k === 'mode') S.dark = v === 'dark'; if (k === 'pal' && COLOR_TOKENS.palettes[v]) S.pal = v; if (k === 'size') S.size = v; if (k === 'add') subscriptionPreset(v);
+    if (k === 'view') S.view = v; if (k === 'hidden') S.hidden = v === '1'; if (k === 'mode') S.dark = v === 'dark'; if (k === 'pal' && COLOR_TOKENS.palettes[v]) S.pal = v; if (k === 'size') S.size = v; if (k === 'add') subscriptionPreset(v);
     if (k === 'detail') { subscriptionPreset(''); RECORD = null; RV.open = ''; DETAIL = v || null; }
     if (k === 'rv') { subscriptionPreset(''); RECORD = null; DETAIL = null; S.view = 'planned'; RV.open = v || ''; }
     if (k === 'weekStart' && ['monday', 'sunday'].includes(v)) S.weekStart = v;

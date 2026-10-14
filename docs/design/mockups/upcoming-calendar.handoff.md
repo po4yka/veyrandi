@@ -408,3 +408,14 @@ Checks: `test_calendar_audit_oct14.py` (4 tests: two-decimal shares equal to an 
 - Review (WC-25): the "Checked against records" section states "Matching records found" once and lists a subscription only when it has no match (waiting, several, different amount, missing). The "What if" empty text reads "Choose subscriptions to leave out and see the plan without them." The remaining repeats of a subscription in the review are by purpose (decision, usage question, overlap, and one row per planned charge); Netflix is one row fewer than before.
 
 Checks: `test_calendar_audit_oct14.py` (4 tests for these findings). Moved expectations: `test_upcoming_mockup_audit_p2.py` and `test_upcoming_mockup_subscriptions.py` start their flows from candidates and Custom instead of a tracked brand; `test_upcoming_mockup_tracking.py` expects no match rows; the record tests use the form-fit stub (`fitAmount` runs on the amount field now). Renders: `wc09-after.png`, `wc21-after.png`, `wc22-after.png`. Open for the owner: whether a tracked tile should open its subscription (drawn) or be inert.
+
+### Hidden mode (WC-26)
+
+DESIGN.md section 12 hides amounts and the facts derived from them on every surface that shows them, so the calendar has a hidden mode now. The address key is `hidden=1` (the review panel has a Privacy control; the widgets mockup uses the same key). In hidden mode:
+
+- Every amount is "€••••" ("•••• €" in Russian), the symbol stays beside the dots, and the hero and the spoken values say "Amounts are hidden". This covers the lead, the day groups, the tiles' labels, the cost card, both sheets, the detail, the candidates, and the Save labels.
+- Shares are "••%" (a share is a derived fact). Counts, dates, names, and the day grid stay.
+- Marks that encode a magnitude are not drawn: the share strip, the radial plan and its readout (the tabs and the section names stay, with one line "Amounts are hidden"), the By type columns, the comparison lines, the what-if bars, the bold month tile, and the large charge dots. The charge stream shows dates only and stays.
+- Typed digits stay visible in the active amount field; a prefilled amount in the subscription form shows as dots; the saved result follows hiding.
+
+Checks: `test_calendar_audit_oct14.py` (1 test: the key round-trips; no money text and no spoken amount or percent in the Planned and Recorded pages, the cost sheet, the review, the detail, the picker, and the found review; the cost sheet says "Amounts are hidden" and has no readout). The scan was checked against the shown state, where it finds amounts. Renders: `wc26-planned.png`, `wc26-costs.png`. Hand-off: `docs/design/README.md` and `docs/design/mockups/README.md` should list `hidden` as an own key of the calendar. The cover that DESIGN.md section 12 asks for while the scene is inactive is a system behavior and is not drawn.

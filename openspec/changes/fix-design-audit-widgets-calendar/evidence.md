@@ -84,3 +84,9 @@ Render files are in `.local-output/fix-widgets-calendar/` (ignored by git).
 - Red: the four tests of `test_calendar_audit_oct14.py` failed first (tracked tiles and candidates, the amount row, the title, the repeated match). Green: 11 passed in the module.
 - The other modules moved with the new flows and pass: `test_upcoming_*.py` 28 passed; `test_mockup_design_audit_p2_calendar.py` Language tests 4 passed (the whole module is run at the end).
 - Renders: `wc09-after.png` (Added tiles and new candidates), `wc21-after.png` (amount-first record sheet), `wc22-after.png` (Repeats title).
+
+## WC-26 Calendar hidden mode
+
+- DESIGN.md section 12 defines hidden mode for every surface that shows amounts, so the state was added (not declined).
+- Red: `test_wc26_hidden_mode_masks_every_amount_and_share` failed first (no hidden mode). Green: 12 passed in the module. The scan regex was run against the shown state and finds amounts there (the cost sheet shows "€1,194.86" and a spoken "€1,249.85"), and finds none in hidden mode.
+- Renders: `wc26-planned.png`, `wc26-costs.png`.

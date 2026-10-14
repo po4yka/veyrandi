@@ -47,6 +47,7 @@ class CalendarAuditOct14(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return result.stdout
 
+    # WC-03: marks are drawn in a space that does not stretch; a stretched circle is a flat ellipse.
     def test_wc03_charge_stream_marks_are_not_stretched(self):
         self.run_script("""
             openCosts();
@@ -62,6 +63,7 @@ class CalendarAuditOct14(unittest.TestCase):
             assert.equal(q('.sv-chg').tagName, 'SPAN', 'the triangle is not drawn in the stretched space');
         """)
 
+    # WC-12: the count under a day is 11 pt or more and the Today pill leaves it room (layout is checked in a render; this guards the sizes).
     def test_wc12_day_counts_are_readable_and_the_today_pill_is_compact(self):
         css = MOCKUP.read_text(encoding="utf-8")
         count = re.search(r"\.cal \.c \.cnt\{[^}]*font:\d+ (\d+)px", css)
@@ -74,6 +76,7 @@ class CalendarAuditOct14(unittest.TestCase):
         self.assertLessEqual(int(pill.group(2)), 4, "a compact pill: at most 4 pt of horizontal padding")
         self.assertLessEqual(int(pill.group(3)), 3)
 
+    # WC-30: the Recorded list opens at the selected day, not at 1 Sep.
     def test_wc30_recorded_list_opens_at_the_selected_day(self):
         self.run_script("""
             const proto = Object.getPrototypeOf(app.document);
@@ -89,6 +92,7 @@ class CalendarAuditOct14(unittest.TestCase):
             assert.deepEqual(calls, [], 'the Planned page opens on its lead');
         """)
 
+    # WC-09: Add subscription never suggests a service that the space already tracks.
     def test_wc09_add_picker_does_not_suggest_tracked_services(self):
         self.run_script("""
             app.run("S.view = 'planned'; render();");
@@ -108,6 +112,7 @@ class CalendarAuditOct14(unittest.TestCase):
             assert.equal(app.run('DETAIL'), 'spotify');
         """)
 
+    # WC-21: the record sheet has the shape of the subscription form: the amount first, the name in caption style under it, then the grouped rows.
     def test_wc21_record_sheet_is_amount_first(self):
         self.run_script("""
             app.run("S.view = 'recorded'; render();");
@@ -126,6 +131,7 @@ class CalendarAuditOct14(unittest.TestCase):
             assert.ok(/Save €12\\.50/.test(q('[data-record="save"]').textContent), q('[data-record="save"]').textContent);
         """)
 
+    # WC-22: a pushed page has its own title.
     def test_wc22_pushed_pages_have_their_own_titles(self):
         self.run_script("""
             app.run("subscriptionPreset('repeat'); render();");
@@ -138,6 +144,7 @@ class CalendarAuditOct14(unittest.TestCase):
             assert.equal(q('.sheet .ttl').textContent, 'Add subscription');
         """)
 
+    # WC-25: the review says a match once, lists no matched row, and the what-if names what to do.
     def test_wc25_review_does_not_repeat_matches(self):
         self.run_script("""
             openReview();
@@ -151,6 +158,7 @@ class CalendarAuditOct14(unittest.TestCase):
             assert.ok(/Choose subscriptions to leave out and see the plan without them\\./.test(q('.rv-sheet').textContent));
         """)
 
+    # Owner decision 3: full views show two decimals (largest remainder at 0.01, sum 100.00); the spoken value equals the shown value.
     def test_decision3_cost_views_show_two_decimal_shares_that_sum_to_100(self):
         renewals = [Decimal(v) for v in ("24.90", "12.99", "12.99", "12.00", "9.99", "6.99", "2.99")]  # Internet, YouTube, Netflix, Mobile plan, Spotify, Duolingo, iCloud+
         expected = largest_remainder(renewals)
@@ -199,6 +207,7 @@ class CalendarAuditOct14(unittest.TestCase):
         """)
         self.assertTrue(json.loads(output)["pcs"], "Russian shares use a comma and a space before the sign")
 
+    # WC-23: the radial labels are 44 pt targets and the tick text follows larger text. "Largest in November" is declined: November is the unique maximum.
     def test_wc23_radial_targets_and_tick_text(self):
         css = MOCKUP.read_text(encoding="utf-8")
         label = re.search(r"\.rd-lbl\{[^}]*min-width:(\d+)px;min-height:(\d+)px", css)
@@ -215,6 +224,7 @@ class CalendarAuditOct14(unittest.TestCase):
             assert.ok(/Largest in November: €123\\.84/.test(q('#sub-forecast .fc-read').textContent));
         """)
 
+    # WC-24: "By type" groups beyond four types as Other.
     def test_wc24_by_type_has_at_most_five_ink_levels(self):
         output = self.run_script("""
             openCosts();
@@ -227,6 +237,29 @@ class CalendarAuditOct14(unittest.TestCase):
         self.assertEqual(len(data["names"]), 5, data)
         self.assertEqual(data["names"][-1], "Other")
         self.assertLessEqual(len(data["levels"]), 5, data)
+
+    # WC-26 (DESIGN.md section 12 applies hidden mode to every surface that shows amounts): the calendar has a hidden mode.
+    def test_wc26_hidden_mode_masks_every_amount_and_share(self):
+        output = self.run_script("""
+            app.location.hash = '#hidden=1'; app.run('readHash(); render();');
+            assert.equal(app.run('S.hidden'), true);
+            assert.ok(app.location.hash.includes('hidden=1'), 'the key round-trips');
+            const money = /[€₾]\\s?[\\d][\\d.,]*|[\\d][\\d.,]*\\s?€/;
+            const bad = [];
+            const scan = (name) => { const t = q('#stage').innerHTML.replace(/aria-hidden="true"/g, ''); const m = money.exec(t.replace(/<[^>]*>/g, ' ')); const label = /aria-label="[^"]*(?:[€₾]\\s?\\d|\\d\\s?€|\\d+(?:[.,]\\d+)?\\s?(?:euros|%))[^"]*"/.exec(t); if (m || label) bad.push(name + ': ' + (m ? m[0] : label[0])); };
+            for (const view of ['planned', 'recorded']) { app.run(`S.view = '${view}'; DETAIL = null; RV.open = ''; render();`); scan(view); }
+            app.run("S.view = 'planned'; RV.open = 'costs'; render();"); scan('costs');
+            app.run("RV.open = 'review'; render();"); scan('review');
+            app.run("RV.open = ''; DETAIL = 'netflix'; render();"); scan('detail');
+            app.run("DETAIL = null; subscriptionPreset('pick'); render();"); scan('pick');
+            app.run("subscriptionPreset('found'); render();"); scan('found');
+            console.log(JSON.stringify({ bad, cost: (app.run("RV.open = 'costs'; DETAIL = null; subscriptionPreset(''); render();"), q('.rv-sheet').textContent) }));
+        """)
+        data = json.loads(output)
+        self.assertEqual(data["bad"], [])
+        self.assertIn("Amounts are hidden", data["cost"])
+        self.assertIn("€••••", data["cost"])
+        self.assertNotIn("Largest in", data["cost"], "the plan names stay; its marks and readout do not")
 
 
 if __name__ == "__main__":

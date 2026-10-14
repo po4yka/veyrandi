@@ -21,7 +21,7 @@
 - [x] 2.4 WC-09, WC-21, WC-22, WC-25: add subscription suggestions, entry shapes, page titles, review copy.
 - [x] 2.5 WC-23, WC-24: radial plot targets and text, By type columns.
 - [x] 2.6 WC-30: Recorded view opens on the selected day.
-- [ ] 2.7 WC-26: calendar hidden mode (add or decline).
+- [x] 2.7 WC-26: calendar hidden mode (add or decline).
 
 ## 3. Owner decisions and checks
 
