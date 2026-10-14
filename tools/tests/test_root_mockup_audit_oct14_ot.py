@@ -78,6 +78,21 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.ok(flush(), 'the RU colon is the same punctuation span');
         """)
 
+    # Owner decision 2 (2026-10-14): Week, Top spending, and Net worth follow the one period control
+    def test_overview_tiles_follow_the_period_control(self):
+        self.assert_script("""
+            const stage = () => text('#stage');
+            const tile = (name) => text('section.tile[aria-label="' + name + '"]');
+            assert.ok(/Spent this week/.test(tile('Week')) && /This week/.test(tile('Top spending')) && /Change this month/.test(tile('Net worth')), 'the current period: the current week and the month to date');
+            const week = run("JSON.stringify(ovWeekDays().map(x => x.iso))"), top = run("JSON.stringify(ovWeekCats().cats.map(c => c[0]))");
+            assert.equal(week, '["2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-26","2026-09-27"]', 'Week and Top spending read one window');
+            assert.ok(run("ovWeekCats().total") > 0 && run("ovWeekCats().cats.every(([, v]) => v > 0)"), 'Top spending is built from that window: ' + top);
+            run("selectReviewScenario('empty'); render()");
+            assert.ok(/No records this week/.test(tile('Week')) && /No spending this week/.test(tile('Top spending')), 'a period without records: both week tiles are empty together');
+            run("selectReviewScenario('normal'); UI.period.overview = -1; render()");
+            assert.ok(!/this week|this month/i.test(stage()) && /No demo data for Aug 2026/.test(stage()), 'a period with no data claims no tile for the current week or month');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

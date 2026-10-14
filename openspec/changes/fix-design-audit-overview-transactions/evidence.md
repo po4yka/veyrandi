@@ -23,3 +23,9 @@ Declined findings are listed here with the reason.
 - Red: `test_summary_sentence_colon_is_flush_to_the_chip`: EN read "went to Housing €752.50" with no connector.
 - Fix: the EN and RU templates take the punctuation span after the chip (`{colon}`), and the span pulls back by the sticker padding (-.42em), so the colon touches the label. RU had a raw colon inside the nowrap span, which left the gap.
 - Green: `tools.tests.test_root_mockup_audit_oct14_ot` 3 tests; taste (40) and localization (13) modules pass. Render: `.local-output/fix-ot/colon-ru2.png`.
+
+## Overview tiles follow the period control (owner decision 2)
+
+- No code change: the mockup already conforms in every reachable state. Week and Top spending read one window (`ovWeekDays`), Net worth reads the month, an empty period empties both week tiles together, and a period without demo data (the prototype has September only) draws no tile, so no tile can claim "this week" for another month.
+- Test only: `test_overview_tiles_follow_the_period_control` passed on the first run (green, no red phase, because the behavior already held). It now guards the rule.
+- Hand-off: DESIGN.md block table needs the "Follows the period control" column (DM-02), which another lane owns.
