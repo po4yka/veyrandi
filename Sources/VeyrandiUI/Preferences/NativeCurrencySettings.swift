@@ -36,21 +36,7 @@
                         }
                     }
                     if session.isLoading || session.isSaving { ProgressView() }
-                    if session.failed {
-                        Text.shell(
-                            session.hasLoaded
-                                ? "Currency settings could not be saved. Try again."
-                                : "Currency settings could not be opened."
-                        )
-                        .accessibilityIdentifier("native.settings.currencyFailure")
-                        Button {
-                            Task { await session.load() }
-                        } label: {
-                            Text.shell("Retry")
-                        }
-                        .buttonStyle(.actionCapsule)
-                        .disabled(session.isSaving || session.isLoading)
-                    }
+                    if session.failed { failure(session) }
                 } header: {
                     Text.shell("Currency and rates")
                 } footer: {
@@ -59,6 +45,23 @@
                     )
                 }
             }
+        }
+
+        @ViewBuilder
+        private func failure(_ session: NativeCurrencySession) -> some View {
+            Text.shell(
+                session.hasLoaded
+                    ? "Currency settings could not be saved. Try again."
+                    : "Currency settings could not be opened."
+            )
+            .accessibilityIdentifier("native.settings.currencyFailure")
+            Button {
+                Task { await session.load() }
+            } label: {
+                Text.shell("Retry")
+            }
+            .buttonStyle(.actionCapsule)
+            .disabled(session.isSaving || session.isLoading)
         }
 
         private func reportingPicker(_ session: NativeCurrencySession, value: NativeCurrencyPreferences) -> some View {

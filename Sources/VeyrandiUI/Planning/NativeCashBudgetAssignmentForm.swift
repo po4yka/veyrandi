@@ -182,6 +182,7 @@
                     } label: {
                         Text.shell("Review changes")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             }
             .accessibilityIdentifier("native.budget.cash.assignment.failure")

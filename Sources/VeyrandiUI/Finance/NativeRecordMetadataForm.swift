@@ -151,8 +151,9 @@
                         pending = nil; failure = nil
                     } label: {
                         Text.shell("Keep editing")
-                    }.disabled(busy)
+                    }
                     .buttonStyle(.actionCapsule)
+                    .disabled(busy)
                 }
             }
         }

@@ -475,7 +475,8 @@ return out;"""
         self.assertEqual(data['h2'], '17px', data)
         self.assertEqual(data['choose'], rgb(TINT['light']), data)  # the one prominent action of the off state
         self.assertEqual(data['chooseText'], 'rgb(255, 255, 255)', data)  # white on the tint
-        self.assertEqual(data['orbCancel'], {'text': 'Cancel', 'radius': '22px', 'bg': 'rgba(0, 0, 0, 0)', 'border': 'none'}, data)
+        # A standalone text action is a capsule with the neutral fill (DESIGN.md, 2026-10-14).
+        self.assertEqual(data['orbCancel'], {'text': 'Cancel', 'radius': '999px', 'bg': 'rgba(120, 120, 128, 0.16)', 'border': 'none'}, data)
 
     def test_cancel_of_the_processing_example_keeps_focus_on_the_page(self):
         # review follow-up: orb-cancel focused the removed app-layer start control

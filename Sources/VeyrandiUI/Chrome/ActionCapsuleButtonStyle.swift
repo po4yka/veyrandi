@@ -2,9 +2,9 @@
     import SwiftUI
     import UIKit
 
-    /// The shape of a standalone text action (DESIGN.md §9, "Non-color cues"): a text label, with or without an icon, with no
-    /// chevron, no underline and no fill of its own. The label uses the tint on a neutral capsule of the secondary
-    /// system fill. A destructive role keeps the system red label.
+    /// The shape of a standalone text action (DESIGN.md §9, "Non-color cues"): a text label, with or without an icon,
+    /// with no chevron, no underline and no fill of its own. The label uses the tint on a neutral capsule of the
+    /// secondary system fill. A destructive role keeps the system red label.
     ///
     /// With Increase Contrast the system fill is denser and the tint on it falls below 7:1, so the capsule drops
     /// the fill and draws a tint stroke instead. The label then sits on the row background.
