@@ -4282,7 +4282,7 @@ function screenCapital() {
     : summarySentence(capitalSentence(), 'capital-change');
   const lead = `<div class="lead">
     ${trow(T('capital'))}
-    ${hero(D.netWorth)}
+    ${hero(D.netWorth, 'EUR', { approx: approx && !incomplete })}
     ${capLine([{ b: 'Net worth' }, { html: `<b class="nw">${esc(tr(incomplete ? 'Incomplete' : 'Estimate'))}</b> <button type="button" class="info" data-action="valuation-basis" aria-haspopup="dialog" aria-label="${esc(tr('Valuation basis'))}">${sf('info.circle')}</button>` }, { v: `${tr('As of')} ${fixtureDate(TODAY.label)}` }])}
     ${sentence}
     ${incomplete ? actCapsule(D.rateGEL === null ? 'Add rate' : 'Add price', 'valuation-basis').replace('class="act"', 'class="act actbtn"') : ''}

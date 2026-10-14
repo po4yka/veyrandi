@@ -221,3 +221,9 @@ Declined findings are listed here with the reason.
 - Red: `test_the_hidden_summary_sentences_are_full_sentences_in_english_and_russian`: the hidden Overview line read "Cash flow for 1–24 Sep. Amounts are hidden." (a fragment, then a statement), RU «Движение денег за 1–24 сент.: суммы скрыты.»; Capital and Planning had the same shape.
 - Fix: one full sentence each, with a subject and a verb, that names the subject and states that amounts are hidden (DESIGN.md section 4): "Amounts are hidden, so the cash flow for 1–24 Sep is not shown." (RU «Суммы скрыты, поэтому движение денег за 1–24 сент. не показано.»), the same form for the net worth as of 24 Sep, and for Planning "Amounts are hidden, so the spending against the limit through 24 Sep is not shown. 6 days left." The sentences show no amount, sign, direction word, or entity chosen by rank.
 - Green: the new test passes; `test_root_mockup_audit_p3` 7 and `test_root_mockup_capital` 8 (their old strings changed with the sentences).
+
+## Owner decision 4 on the Capital hero (not an audit finding)
+
+- Red: `test_the_capital_hero_carries_the_estimate_mark`: the Capital hero (net worth, an estimate that sums a converted lari balance) had no "≈", while its caption says Estimate once and its sentence and figures carry the mark.
+- Fix: the hero carries the mark when the net worth is an estimate (some account converted) and is not incomplete.
+- Green: the new test passes; `test_root_mockup_capital` 8 and `test_root_mockup_taste_planning` 11.

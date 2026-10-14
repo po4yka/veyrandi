@@ -597,6 +597,15 @@ return out;"""
             assert.equal(flat('.lead .sent-hidden').trim(), 'Суммы скрыты, поэтому чистый капитал на 24 сентября не показан.');
         """)
 
+    # Owner decision 4 of 2026-10-14 on the Capital hero
+    def test_the_capital_hero_carries_the_estimate_mark(self):
+        self.assert_script("""
+            run("S.screen='capital'; render()");
+            const hero = q('.lead .hero');
+            assert.ok(hero.getAttribute('aria-label').startsWith('≈') && hero.querySelector('.approx'), 'net worth is an estimate: ' + hero.getAttribute('aria-label'));
+            assert.equal((flat('.lead .cap').match(/Estimate/g) || []).length, 1, 'the word stays once in the caption');
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """
