@@ -2,7 +2,7 @@
 
 ## 1. Shared decisions
 
-- [ ] 1.1 OT-01 / AS-1: give the Ask AI run status its own source key; keep «Здоровье» for the category.
+- [x] 1.1 OT-01 / AS-1: give the Ask AI run status its own source key; keep «Здоровье» for the category.
 - [ ] 1.2 Estimates across the root mockup: "≈" on every estimated or converted figure, "Estimate" once in the hero caption with its reason, no "estimated" in sentences (owner decision 4; OT-05, OT-08, critic caption).
 - [ ] 1.3 Summary sentence colon in EN and RU (owner decision 5; OT-17, CC-10).
 - [ ] 1.4 Overview tiles follow the period control (owner decision 2; OT-06).
