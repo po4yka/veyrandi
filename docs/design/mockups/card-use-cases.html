@@ -527,6 +527,8 @@ main.stage{padding:22px 24px 60px;overflow:auto}
    and in the plain form. The .sent class gives the chip the fit rule of the template: a long name shows the plain form and wraps. --- */
 .lead .sent.uce-title{margin:0;font-size:calc(var(--sent,22px)*1.163);line-height:1.28;color:var(--lead-ink)}
 .lead .sent.uce-title .chip.plain{font-size:.86em;font-weight:500}
+/* the mark of a page title keeps its sticker tile whatever the length of the name: the capsule wraps the name beside the tile (CC-15) */
+.lead .sent.uce-title .chip:not(.plain){display:inline-block;white-space:normal;max-width:calc(100% - .5em);border-radius:.8em;padding-top:.12em;padding-bottom:.12em;line-height:1.25}
 .uce-head{display:block}
 .uce-head .hero{margin-top:8px}
 .uce-head .hero.hero-unit{margin-top:8px}
@@ -2227,7 +2229,7 @@ const UC_ELEMENTS_GROUPS = [
     { id: 'ent-person', title: 'Person page in a shared space', sub: 'Anna', render: (lang, S) => uceEntity(lang, S, { mark: STK_FIX.anna, hero: { kind: 'amount', value: 158, sign: true }, cap: [['owes you', 'вам должны'], FIXTURE.trip.name] }),
       why: 'The person mark is a neutral circle with a monochrome initial, the same circle as in a row. A signed hero: the plus sign stays with the digits in the label color, and the caption words carry the direction. The hero keeps the label color (neutral first, §9); a debt is not an error. The space name is plain text, so the header keeps one sticker.' },
     { id: 'ent-long', title: 'Long category name', render: (lang, S) => uceEntity(lang, S, uceCategory(STK_FIX.longCat)),
-      why: 'The title mark follows the chip fit rule of §4: a name that does not fit on one line shows the glyph and the words without the capsule, and the name wraps. The glyph stays with the first word. The text keeps the Medium weight with and without the capsule. The hero and the caption do not move.' },
+      why: 'The mark of a page title is the identity of the page, so it keeps its sticker tile whatever the length of the name: the name wraps beside the tile inside the capsule (CC-15). The chip fit rule of §4 applies to a chip in a sentence only. The hero and the caption do not move.' },
     { id: 'ent-category-ru', title: 'Category page, Russian', lang: 'ru', render: (lang, S) => uceEntity(lang, S, uceCategory('housing')),
       why: 'The same header in Russian: space grouping, decimal comma, trailing currency, and the date with the day and the month on one line. The row names are the localized record names.' },
   ] },
@@ -3171,6 +3173,7 @@ function renderNotes() {
       <li>Decided boards (CC-17): the review key <code>show=decided</code> (panel group Boards) hides every board tagged Open, Proposal, or Not accepted and every group left without a board. The default <code>show=all</code> is not written to the address. The key is specific to the card catalogs.</li>
       <li>Copy (owner decision 7): the English and Russian copy of the app layer is in sentence case, with no em dash in English, no exclamation mark, and no emoji; the empty-state action reads Add a record, as on the root. <code>CopyRulesTests</code> checks the drawn text and the VoiceOver text of every board; the counterexample is the one exempt board.</li>
       <li>Counterexample (CC-16): the board with praise and a zero is tagged Not allowed, dimmed, and stamped in the review color, so it cannot be taken for a valid card.</li>
+      <li>Title mark (CC-15): the chip of a page title keeps its sticker tile when the name is long; the name wraps beside the tile inside a rounded capsule. A chip in a sentence still takes the plain form when it does not fit (DESIGN.md section 4).</li>
     </ul>
     <h2>Decided 2026-10-08</h2>
     <ul>
@@ -3200,7 +3203,7 @@ function chipFitsLine(available, capsule, punctuation = 0) {
   return [available, capsule, punctuation].every(Number.isFinite) && available > 0 && capsule > 0 && punctuation >= 0 && capsule + punctuation <= available;
 }
 function fitChips() {
-  document.querySelectorAll('.sent .chip').forEach((chip) => {
+  document.querySelectorAll('.sent:not(.uce-title) .chip').forEach((chip) => { /* a title mark keeps its tile and wraps its name instead */
     const sentence = chip.closest('.sent');
     chip.classList.remove('plain');
     const probe = document.createElement('span');

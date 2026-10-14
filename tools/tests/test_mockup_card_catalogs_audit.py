@@ -607,6 +607,32 @@ class CopyRulesTests(unittest.TestCase):
         self.assertEqual(marked, ['empty-counter'])
 
 
+class TitleMarkTests(unittest.TestCase):
+    """CC-15: the chip of a page title is the identity mark of the page. A long category name wraps next to its sticker tile and keeps the tile;
+    it does not drop to the plain glyph. (A chip in a sentence still takes the plain form when it does not fit, DESIGN.md section 4.)"""
+
+    MEASURE = """
+const out = {};
+for (const id of ['ent-category', 'ent-long']) {
+  const board = document.querySelector(`[data-case="${id}"]`);
+  const lead = board.querySelector('.app .lead').getBoundingClientRect();
+  const chip = board.querySelector('.uce-title .chip');
+  const r = chip.getBoundingClientRect();
+  const line = parseFloat(getComputedStyle(chip).lineHeight) || r.height;
+  out[id] = { plain: chip.classList.contains('plain'), tile: !!chip.querySelector('.stk'), inside: r.right <= lead.right - 8, lines: Math.round(r.height / (parseFloat(getComputedStyle(chip).fontSize) * 1.2)) };
+}
+return out;"""
+
+    def test_the_long_name_keeps_the_tile_and_stays_inside_the_card(self):
+        data = page('card-use-cases.html', EN, self.MEASURE)
+        for case, item in data.items():
+            with self.subTest(case=case):
+                self.assertFalse(item['plain'], item)
+                self.assertTrue(item['tile'], item)
+                self.assertTrue(item['inside'], item)
+        self.assertGreaterEqual(data['ent-long']['lines'], 2, data)
+
+
 class LeadHeaderTests(unittest.TestCase):
     """CC-01, CC-04: the lead header is the header of root-screens.html (a 34 pt large title, the space as its subtitle, and a
     period stepper or an as-of date), and the first board is the root default state (in progress, Estimate). The header wraps,

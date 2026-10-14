@@ -69,6 +69,10 @@ TDD applies at the template boundary (Node VM and headless Chrome tests in `tool
 - Red: `CounterexampleTests` (headless Chrome): the board had no counter class, no tag, and full opacity. Green: class `counter`, tag Not allowed, lead opacity 0.45, the stamp "Not allowed" in the review color.
 - `CopyRulesTests` (Node, every board in EN and RU, drawn and VoiceOver text): no exclamation mark, no emoji, no em dash in English, no Title Case form of the fixed English names, and no "transaction"; the counterexample is exempt. This test is a guard: it passed when added, because the boards were already clean. The stale source text "Add transaction" of card-use-cases (used by no board) now reads "Add a record".
 
+## 2.5 Title mark with a long name (CC-15)
+
+- Red: `TitleMarkTests` (headless Chrome): the long category chip of the page title had the plain form (no tile). Green: the title chip keeps the sticker form for the short and the long name, stays inside the card, and the long name wraps to two lines. Renders: `uc-k1.png` (before), `uc-k2.png` (after).
+
 ## Declined findings
 
 None yet.
