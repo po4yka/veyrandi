@@ -419,3 +419,11 @@ DESIGN.md section 12 hides amounts and the facts derived from them on every surf
 - Typed digits stay visible in the active amount field; a prefilled amount in the subscription form shows as dots; the saved result follows hiding.
 
 Checks: `test_calendar_audit_oct14.py` (1 test: the key round-trips; no money text and no spoken amount or percent in the Planned and Recorded pages, the cost sheet, the review, the detail, the picker, and the found review; the cost sheet says "Amounts are hidden" and has no readout). The scan was checked against the shown state, where it finds amounts. Renders: `wc26-planned.png`, `wc26-costs.png`. Hand-off: `docs/design/README.md` and `docs/design/mockups/README.md` should list `hidden` as an own key of the calendar. The cover that DESIGN.md section 12 asks for while the scene is inactive is a system behavior and is not drawn.
+
+### Estimates and copy (owner decisions 4 and 7, 2026-10-14)
+
+- Estimates (decision 4): the yearly cost of a charge ("≈ €155.88 a year" in the form help and on the saved step) and the monthly average of a what-if saving ("Save €465.68 in 12 months, ≈ €38.81 a month") carry "≈", and no sentence says "about" or "estimated". Planned amounts are exact figures of the plan, not estimates. Hidden mode shows no mark. The calendar holds no converted amount and no summary sentence, so the word "Estimate" and decision 5 do not apply.
+- Copy (decision 7): the English strings have no em dash, no "!", and no emoji (the render audit reports none on the states drawn in this change); the Russian strings keep their dash. Names that a person typed stay as typed.
+- Open (not in the audit findings): the currency control of the amount block (`.cur`) is smaller than 44 pt in the subscription form and in the record sheet; the shared block needs a hit area that the clipped field cannot give with a pseudo element. The name field is 44 pt high now.
+
+Checks: `test_calendar_audit_oct14.py` (1 test for the sign, the missing word, and hidden mode). Render: `wc21-after.png`.

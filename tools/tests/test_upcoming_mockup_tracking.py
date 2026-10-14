@@ -104,7 +104,7 @@ class UpcomingMockupTrackingTests(unittest.TestCase):
             assert.equal(app.document.activeElement.dataset.rvPer, 'month');
             q('[data-rv-off="Internet"]').click(); q('[data-rv-off="Netflix"]').click();
             const what = sec('What if');
-            assert.ok(what.includes('Save €465.68 in 12 months, about €38.81 a month'), what);  // 298.80 + 166.88
+            assert.ok(what.includes('Save €465.68 in 12 months, ≈\u00a0€38.81 a month'), what);  // 298.80 + 166.88
             assert.ok(what.includes('What if€593.51'), what);
             assert.equal(qa('.rv-sheet [role="switch"][aria-checked="true"]').length, 2);
             assert.ok(what.includes('Nothing is paused or cancelled'));

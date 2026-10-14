@@ -261,6 +261,22 @@ class CalendarAuditOct14(unittest.TestCase):
         self.assertIn("€••••", data["cost"])
         self.assertNotIn("Largest in", data["cost"], "the plan names stay; its marks and readout do not")
 
+    # Owner decision 4: a projected figure carries the approximate sign and no sentence says "about" or "estimated"; hidden mode shows no mark.
+    def test_decision4_yearly_projection_carries_the_approx_sign(self):
+        self.run_script("""
+            app.run("subscriptionPreset('filled'); render();");
+            const help = q('.amt-entry .help').textContent;
+            assert.ok(/≈\\s€155\\.88 a year/.test(help), help);
+            assert.ok(!/about|estimat/i.test(q('.sheet').textContent), 'no word repeats the sign');
+            app.run("subscriptionPreset('saved'); render();");
+            assert.ok(/≈\\s€[\\d.]+ a year/.test(q('.saved').textContent), q('.saved').textContent);
+            openCosts();
+            app.run("RV.off = ['Internet']; render();");
+            assert.ok(/Save €298\\.80 in 12 months, ≈\\s€24\\.90 a month/.test(q('.rv-sheet').textContent), q('.rv-sheet').textContent.slice(0, 300));
+            app.run("S.hidden = true; subscriptionPreset('filled'); render();");
+            assert.ok(!/≈/.test(q('.amt-entry .help').textContent), 'hidden mode shows no mark');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

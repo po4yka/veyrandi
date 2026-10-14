@@ -417,7 +417,7 @@ svg.pace .lbl.delta{font-weight:600}
 .amt-entry .payee .g2 .brand{width:15px;height:15px}
 .amt-entry .payee .nm{color:var(--label);font-weight:500;white-space:normal}
 .amt-entry .payee .sf{color:var(--label3)}
-.amt-entry .payee input{flex:1;min-width:0;border:0;background:none;font:500 17px var(--font-content);color:var(--label);outline:none;border-bottom:.5px solid var(--sep);padding:6px 0}
+.amt-entry .payee input{flex:1;min-width:0;min-height:44px;box-sizing:border-box;border:0;background:none;font:500 17px var(--font-content);color:var(--label);outline:none;border-bottom:.5px solid var(--sep);padding:6px 0} /* a 44 pt field, in the record sheet too */
 .amt-entry .payee input::placeholder{color:var(--label3);font-weight:400}
 .amt-entry .help{font:400 13px/1.35 var(--font-content);color:var(--label2);margin-top:4px}
 .amt-entry .help .sf{margin-right:4px;vertical-align:-1px}
@@ -640,6 +640,8 @@ function lc(name, o = {}) {
 const r2 = (v) => Math.round(v * 100) / 100;
 const sum = (xs) => r2(xs.reduce((s, x) => s + x.v, 0));
 const HID = '••••';
+/* a projected figure (the yearly cost of a charge, the monthly average of a saving) carries ≈ (owner decision 2026-10-14); hidden mode shows no mark */
+const est = (text) => (S.hidden ? text : `≈\u00A0${text}`);
 function fmt(v) {
   if (S.hidden) return S.lang === 'ru' ? `${HID} €` : `€${HID}`; /* the currency symbol stays beside the dots */
   const n = Math.abs(v).toLocaleString(S.lang === 'ru' ? 'ru-RU' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -777,7 +779,7 @@ const MSG = {
   ofSpending: ['Of {month} spending', 'От расходов за {month}'],
   shareKey: ['The planned average month of subscriptions against the recorded expense of {month}.', 'Плановый средний месяц подписок по сравнению с учтёнными расходами за {month}.'],
   in12: ['{charges} in 12 months', '{charges} за 12 месяцев'],
-  saveIn12: ['Save {amount} in 12 months, about {month} a month', 'Экономия {amount} за 12 месяцев, около {month} в месяц'],
+  saveIn12: ['Save {amount} in 12 months, {month} a month', 'Экономия {amount} за 12 месяцев, {month} в месяц'],
   whatIfAria: ['Current plan {a}; without the chosen subscriptions {b}; saving {c}', 'Текущий план {a}; без выбранных подписок {b}; экономия {c}'],
   inDays: ['in {days}', 'через {days}'],
   nextCharge: ['Next charge {date}', 'Следующее списание {date}'],
@@ -788,8 +790,8 @@ const MSG = {
   dismissed: ['{n} dismissed', 'Скрыто: {n}'],
   addN: ['Add {subs}', 'Добавить {subs}'],
   freeUntil: ['Free until {date}, then {phrase}', 'Бесплатно до {date}, затем {phrase}'],
-  aboutYear: ['about {amount} a year', 'около {amount} в год'],
-  aboutYearCap: ['About {amount} a year', 'Около {amount} в год'],
+  aboutYear: ['{amount} a year', '{amount} в год'],
+  aboutYearCap: ['{amount} a year', '{amount} в год'],
   saveX: ['Save {x}', 'Сохранить: {x}'],
   freeThenFirst: ['Free until {date}, then the first charge.', 'Бесплатно до {date}, затем первое списание.'],
   editX: ['Edit {x}', 'Изменить: {x}'],
@@ -1249,7 +1251,7 @@ function costsBody() {
   const rows = `<div class="grp">${subs.map((x) => `<div class="cell rv-row">${rvMark(x)}<span class="k">${esc(x.n)}<small>${RV.per === 'month' ? tr('Average a month') : msg('in12', { charges: count(x.k, ...CHARGES) })}</small></span><span class="v">${fmtc(RV.per === 'month' ? halfEven(x.c100, 12) : x.c100)}</span></div>`).join('')}</div>`;
   /* 7. what if */
   const off = subs.filter((x) => RV.off.includes(x.n)), save = off.reduce((t, x) => t + x.c100, 0), rest = year - save;
-  const what = card(`<p class="sv-diff" aria-live="polite">${off.length ? msg('saveIn12', { amount: fmtc(save), month: fmtc(halfEven(save, 12)) }) : tr('Choose subscriptions to leave out and see the plan without them.')}</p>${S.hidden ? '' : `<div class="sv-bars" role="img" aria-label="${esc(msg('whatIfAria', { a: fmtc(year), b: fmtc(rest), c: fmtc(save) }))}"><div class="sv-bar"><span class="k">${tr('Current plan')}</span><span class="trk"><i style="width:100%"></i></span><span class="v">${fmtc(year)}</span></div><div class="sv-bar what"><span class="k">${tr('What if')}</span><span class="trk"><i style="width:${((rest * 100) / year).toFixed(1)}%"></i></span><span class="v">${fmtc(rest)}</span></div></div>`}`)
+  const what = card(`<p class="sv-diff" aria-live="polite">${off.length ? msg('saveIn12', { amount: fmtc(save), month: est(fmtc(halfEven(save, 12))) }) : tr('Choose subscriptions to leave out and see the plan without them.')}</p>${S.hidden ? '' : `<div class="sv-bars" role="img" aria-label="${esc(msg('whatIfAria', { a: fmtc(year), b: fmtc(rest), c: fmtc(save) }))}"><div class="sv-bar"><span class="k">${tr('Current plan')}</span><span class="trk"><i style="width:100%"></i></span><span class="v">${fmtc(year)}</span></div><div class="sv-bar what"><span class="k">${tr('What if')}</span><span class="trk"><i style="width:${((rest * 100) / year).toFixed(1)}%"></i></span><span class="v">${fmtc(rest)}</span></div></div>`}`)
     + `<div class="grp" role="group" aria-label="${tr('Leave out of the plan')}">${subs.map((x) => `<div class="cell"><span class="k" id="wf-${esc(x.n.replace(/\W+/g, ''))}">${esc(x.n)}<small>${fmtc(x.c100)}</small></span><button type="button" class="tog${RV.off.includes(x.n) ? ' on' : ''}" role="switch" aria-checked="${RV.off.includes(x.n)}" aria-labelledby="wf-${esc(x.n.replace(/\W+/g, ''))}" data-rv-off="${esc(x.n)}"><span></span></button></div>`).join('')}</div><p class="foot2">${tr('A what-if only. Nothing is paused or cancelled, and the plan stays the same.')}</p>`;
   return `<div class="rv-hero"><span class="hero-sm">${fmtc(year)}</span><p class="sub">${tr('Next 12 months')} · ${span(months[0], months[11])} · ${tr('planned')}</p></div>`
     + planSec + septSec
@@ -1377,7 +1379,7 @@ function addFound() {
 function addForm(step) {
   const d = DRAFT;
   const amountText = d.raw ?? (d.amount && !S.hidden ? d.amount.toFixed(2).replace('.', S.lang === 'ru' ? ',' : '.') : '');
-  const yearAmount = `<b>${esc(fmt(yearly(d.amount, d.cycle)))}</b>`;
+  const yearAmount = `<b>${est(esc(fmt(yearly(d.amount, d.cycle))))}</b>`;
   const help = d.error ? `<div class="help err" role="alert">${sf('exclamationmark.circle', { size: 12 })}${esc(tr(d.error))}</div>`
     : !d.amount ? `<div class="help">${tr('Enter the amount')}</div>`
     : d.trial ? `<div class="help">${msg('freeUntil', { date: `<b>${longDate(d.trialEnd)}</b>`, phrase: `<b>${esc(phrase(d))}</b>` })} · ${msg('aboutYear', { amount: yearAmount })}</div>`
@@ -1462,7 +1464,7 @@ function addSaved() {
     <div class="body"><div class="saved">
       <div class="ok">${sf('checkmark')}</div><h3>${tr('Saved')}</h3>
       <div class="sum">${brandDisc(d, 'g2', 17)}${esc(d.name)} · ${esc(phrase(d))}</div>
-      <p>${d.trial ? msg('freeThenFirst', { date: longDate(d.trialEnd) }) : msg('nextCharge', { date: longDate(d.next) })} · ${msg('aboutYear', { amount: esc(fmt(yearly(d.amount, d.cycle))) })}.${d.editing ? '' : `<br>${tr('It is on the calendar and in Subscriptions on Planning.')}`}</p>
+      <p>${d.trial ? msg('freeThenFirst', { date: longDate(d.trialEnd) }) : msg('nextCharge', { date: longDate(d.next) })} · ${msg('aboutYear', { amount: est(esc(fmt(yearly(d.amount, d.cycle)))) })}.${d.editing ? '' : `<br>${tr('It is on the calendar and in Subscriptions on Planning.')}`}</p>
       ${acts}
     </div></div>`;
 }
@@ -1643,7 +1645,7 @@ function render() {
     const help = app.querySelector('.amt-entry .help');
     help.setAttribute('class', `help${DRAFT.error ? ' err' : ''}`);
     if (DRAFT.error) help.setAttribute('role', 'alert'); else help.removeAttribute('role');
-    const year = fmt(yearly(DRAFT.amount, DRAFT.cycle));
+    const year = est(fmt(yearly(DRAFT.amount, DRAFT.cycle)));
     help.textContent = tr(DRAFT.error) || (!DRAFT.amount ? tr('Enter the amount') : DRAFT.trial ? `${msg('freeUntil', { date: longDate(DRAFT.trialEnd), phrase: phrase(DRAFT) })} · ${msg('aboutYear', { amount: year })}` : msg('aboutYearCap', { amount: year }));
   }));
   app.querySelectorAll('[data-record]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); recordAction(el.dataset.record); }));

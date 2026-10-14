@@ -90,3 +90,8 @@ Render files are in `.local-output/fix-widgets-calendar/` (ignored by git).
 - DESIGN.md section 12 defines hidden mode for every surface that shows amounts, so the state was added (not declined).
 - Red: `test_wc26_hidden_mode_masks_every_amount_and_share` failed first (no hidden mode). Green: 12 passed in the module. The scan regex was run against the shown state and finds amounts there (the cost sheet shows "€1,194.86" and a spoken "€1,249.85"), and finds none in hidden mode.
 - Renders: `wc26-planned.png`, `wc26-costs.png`.
+
+## Owner decisions 4 and 7 in upcoming-calendar.html
+
+- Red: `test_decision4_yearly_projection_carries_the_approx_sign` failed on the word "about". Green: 13 passed in the module; `test_upcoming_*.py` 28 passed after the one expectation ("≈ €38.81 a month") moved.
+- Copy check: the render audit JSON of `wc03`, `wc04`, `wc05`, `wc09`, `wc12`, `wc21`, `wc23`, `wc24`, `wc26` has no `em-dash`, `exclamation`, or `emoji` finding. The name field is 44 pt (`wc21-after.png`: the only small target left is the shared currency control, noted in the handoff).
