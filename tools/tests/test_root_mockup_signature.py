@@ -135,7 +135,7 @@ console.log(JSON.stringify({head: block.querySelector('.sh').textContent, foot: 
   rows: rows.map(x => ({key: x.dataset.detailKey, text: x.querySelector('.tx').textContent, fill: x.querySelectorAll('.shr .trk i').map(i => i.getAttribute('style')), trackHidden: x.querySelector('.shr .trk').getAttribute('aria-hidden')}))}));
 """, "S.screen = 'planning'")
         # taste audit 2026-10-12 (MA-5, MA-9): one yearly figure, the 12-month plan with the known price change; the rows show the plan, not the monthly charge of Upcoming
-        self.assertIn('€787.44 / year', data['head'])
+        self.assertIn('€787.44 next 12 months', data['head'])
         self.assertNotIn('/ month', data['head'])
         self.assertEqual([row['key'] for row in data['rows']], ['subscription:Internet', 'subscription:Video streaming', 'subscription:Mobile plan'])
         self.assertEqual([row['fill'] for row in data['rows']], [['width:37.9%'], ['width:24.0%'], ['width:18.3%']])  # 298.80, 188.88, and 144.00 of 787.44

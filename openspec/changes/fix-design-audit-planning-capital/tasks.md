@@ -5,7 +5,7 @@
 - [x] 1.1 PC-01 Record payment date clause.
 - [x] 1.2 PC-25 Scrolled Capital sticky header over the status bar.
 - [x] 1.3 PC-02 Renewal calendar cents.
-- [ ] 1.4 PC-03 Subscription yearly figures.
+- [x] 1.4 PC-03 Subscription yearly figures.
 
 ## 2. Major
 

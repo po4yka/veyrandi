@@ -112,7 +112,7 @@ class RootMockupTastePlanningTests(unittest.TestCase):
             const page_ = flat(scroll().querySelector('.lead'));
             console.log(JSON.stringify({rows, head, cell, costs, insight: [flat(insight.querySelector('.amt .a')), flat(insight.querySelector('.s'))], page: page_}));
         """)
-        self.assertIn(money(total) + ' / year', data['head'])
+        self.assertIn(money(total) + ' next 12 months', data['head'])
         self.assertNotIn('754.44', json.dumps(data), 'no flat projection at the current prices')
         self.assertNotIn('155.88', json.dumps(data))
         self.assertNotIn(money(total), data['cell'], 'the cost page entry does not repeat the block total')

@@ -1722,7 +1722,7 @@ const keys = qa('[aria-label="Subscriptions"] [data-action^="subscription:"]').m
 const row = qa('[aria-label="Upcoming"] .row-main').map((x) => x.textContent).find((t) => t.includes('Cinema club')) || '';
 console.log(JSON.stringify({block, keys, row}));
 """)
-        self.assertIn('€1,267.44 / year', data['block'])  # 787.44 + 12 x 40.00: the 12-month plan (taste audit 2026-10-12, MA-5)
+        self.assertIn('€1,267.44 next 12 months', data['block'])  # 787.44 + 12 x 40.00: the 12-month plan (taste audit 2026-10-12, MA-5)
         self.assertEqual(data['keys'][0], 'subscription:Cinema club', 'the largest 12-month cost leads')
         self.assertIn('Renews', data['row'])
 

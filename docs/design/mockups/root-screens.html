@@ -341,6 +341,7 @@ svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{f
 .pos{color:var(--pos)}.neg{color:var(--neg)}.warn{color:var(--warn)}.tab{font-variant-numeric:tabular-nums}
 .gh{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 4px;font:400 13px var(--font-content);color:var(--label2)}
 .gh b{color:var(--label);font-weight:600;font-size:15px}
+.gh small{font-size:inherit}
 .gh+.rows .row:first-child::before{display:none}
 /* day header with the day-total bar (signature move 1): the date and the total on a 32 pt row, then a 3 pt neutral ink bar on a neutral track */
 .gh.gh-bar{flex-wrap:wrap;align-items:center;padding:12px 0 4px}
@@ -6499,7 +6500,7 @@ Object.assign(MESSAGES, {
   plEnvelopeOverRow: ['{symbol}Over · limit {limit}', '{symbol}Перерасход · лимит {limit}'],
   plEnvelopeAheadRow: ['{symbol}Ahead · {spent} of {limit}', '{symbol}Опережение · {spent} из {limit}'],
   /* the Subscriptions block answers what subscriptions cost (signature move 1): the 12-month plan in the header, each row's 12-month plan and renewal, the share of the plan, and how many of them show (taste audit 2026-10-12, MA-5) */
-  plSubsYear: ['{total} / year', '{total} в год'],
+  plSubsYear: ['{total} <small>next 12 months</small>', '{total} <small>за 12 месяцев</small>'], /* one yearly basis: the 12-month plan with its known price changes (audit PC-03) */
   plSubsShown: ['{shown} of {count} · largest first', '{shown} из {count} · сначала крупные'],
   plSubsShownHidden: ['{shown} of {count}', '{shown} из {count}'],
   /* the calendar tile language (signature move 6): the shown week above the strip, and the runway label that lists every day with an item */
@@ -16527,9 +16528,9 @@ function subPageBody(name) {
     + `${plSec('Details', stGroup('', subDetailCells(s)))}${plSec('Terms', swPriceChart(s) + stGroup('', terms))}${hist.length ? plSec('History', stGroup('', hist)) : ''}${acts}</div>`;
 }
 function subDetailCells(s) { /* LANE:sub-setup: what the subscription is filed under and what it costs a year; the form changes them */
-  const yearly = subYearlyEur(s), costed = SUB_COSTED.includes(subState(s)) && yearly !== null;
+  const yearly = subYearlyEur(s), costed = SUB_COSTED.includes(subState(s)) && yearly !== null, plan = subPlanOf(subFind(s.id)?.key || subKey()).year.get(s.id) || 0;
   return [stCell('Category', { lead: `<span class="ic">${recGlyphFor({ def: true, id: s.cat })}</span>`, value: esc(categoryName(s.cat)) }), stCell('Account', { value: esc(recNowName(s.account)) }), swTypeCell(s),
-    stCell('Remind me', { value: esc(tr(ST_NOTIF_LEAD.find(([k]) => k === ST.notifLead)[1])) }), ...(costed && !hiddenAmounts ? [stCell('Cost a year', { value: m(yearly / 100) })] : [])];
+    stCell('Remind me', { value: esc(tr(ST_NOTIF_LEAD.find(([k]) => k === ST.notifLead)[1])) }), ...(costed && !hiddenAmounts && plan > 0 ? [stCell('Next 12 months', { value: m(plan / 100) }), ...(plan !== yearly ? [stCell("At today's price", { value: m(yearly / 100) })] : [])] : [])]; /* the list and the review use the 12-month plan; the flat figure keeps its own label when a price change makes them differ (audit PC-03) */
 }
 PAGES['subscription'] = { cls: 'pl-page-sub', body: subPageBody, toolbar: (name) => { const s = subByName(name); return backToolbar(name, 'page-close', s ? `<div class="tb glass group">${menuButton('pl-sub-menu:' + s.id)}</div>` : ''); } };
 const subCloseBase = ACTION_HANDLERS['page-close'];
@@ -16557,8 +16558,8 @@ function subListBody() { /* LANE:sub-setup: the cost page and the search come be
 }
 function subListGroups() {
   const q = SS.listQ.trim().toLocaleLowerCase(appLocale()), list = subList().filter((s) => !q || s.name.toLocaleLowerCase(appLocale()).includes(q)), by = (states) => list.filter((s) => states.includes(subState(s)));
-  const group = (title, items) => items.length ? `<div class="gh">${esc(title)}</div><div class="rows">${items.map((s) => subRowOf(s, { list: true })).join('')}</div>` : '';
-  const body = group(msg('subGroupActive'), by(['active', 'trial', 'prepaid', 'fixed'])) + group(tr('Paused and ending'), by(['paused', 'cancelling'])) + group(msg('subGroupEnded'), by(['ended'])) + group(tr('Archived'), by(['archived']));
+  const plan = subPlanOf(subKey()), group = (title, items, total = false) => items.length ? `<div class="gh"><span>${esc(title)}</span>${total && !hiddenAmounts ? `<span>${msg('plSubsYear', { total: m(items.reduce((sum, s) => sum + (plan.year.get(s.id) ?? 0), 0) / 100) })}</span>` : ''}</div><div class="rows">${items.map((s) => subRowOf(s, { list: true })).join('')}</div>` : ''; /* the Active rows are the next 12 months: say so once, with their total (audit PC-03) */
+  const body = group(msg('subGroupActive'), by(['active', 'trial', 'prepaid', 'fixed']), true) + group(tr('Paused and ending'), by(['paused', 'cancelling'])) + group(msg('subGroupEnded'), by(['ended'])) + group(tr('Archived'), by(['archived']));
   return body || `<p>${esc(tr(q ? 'No subscription matches.' : 'No subscriptions yet'))}</p>`;
 }
 const subSectionPrev = sectionDetail;
@@ -16903,7 +16904,7 @@ Object.entries({
   'Review dismissed charges': 'Проверить отклонённые платежи', 'Add subscriptions': 'Добавить подписки', 'Choose at least one subscription.': 'Выберите хотя бы одну подписку.',
   'No repeating charges found. A subscription needs at least three similar charges in one currency.': 'Повторяющихся платежей не найдено. Для подписки нужно не меньше трёх похожих платежей в одной валюте.',
   'These charges repeat in this space. Each has at least three similar charges. Nothing is added until you choose it.': 'Эти платежи повторяются в этом пространстве. У каждого не меньше трёх похожих платежей. Ничего не добавится, пока вы не выберете.',
-  'Search subscriptions': 'Поиск подписок', 'No subscription matches.': 'Подписка не найдена.', 'Details': 'Сведения', 'Cost a year': 'Стоимость в год',
+  'Search subscriptions': 'Поиск подписок', 'No subscription matches.': 'Подписка не найдена.', 'Details': 'Сведения', "At today's price": 'По сегодняшней цене',
   'Same each month': 'Одинаково каждый месяц', 'Subscription costs': 'Расходы на подписки', 'Next 12 months': 'Следующие 12 месяцев', 'Average a month': 'В среднем за месяц', 'No planned charges': 'Плановых списаний нет',
   'Planned cost by month': 'Плановые расходы по месяцам',
   'By subscription': 'По подпискам', 'By category': 'По категориям', 'By month': 'По месяцам', 'Planned amount': 'Плановая сумма', 'Show the plan': 'Показать план', 'Largest': 'Больше всего',
@@ -17018,7 +17019,8 @@ const SW_SEEN = { internet: '2026-07-14', 'mobile-plan': '2026-07-14', 'cloud-st
 const swUse = (s) => s.usage || (s.seed && SW_SEEN[s.id] ? { answer: 'yes', at: SW_SEEN[s.id] } : null);
 const swAsk = (s) => ['active', 'trial', 'prepaid', 'fixed'].includes(subState(s)) && (!swUse(s) || (swUse(s).answer === 'yes' && swUse(s).at < recAddDays(REC_TODAY, -90)));
 const swUnused = (s) => swUse(s)?.answer === 'no' && ['active', 'trial', 'prepaid', 'fixed'].includes(subState(s));
-const swSave = (key = subKey()) => subList(key).filter(swUnused).reduce((sum, s) => sum + (subYearlyEur(s) ?? 0), 0);
+const swYear = (s) => subPlanOf(subFind(s.id)?.key || subKey()).year.get(s.id) || 0; /* the 12-month plan of one subscription, as the list shows it (audit PC-03) */
+const swSave = (key = subKey()) => subList(key).filter(swUnused).reduce((sum, s) => sum + swYear(s), 0);
 const swAskButtons = (s) => `<div class="sw-ask" role="group" aria-label="${esc(msg('swAskLabel', { name: s.name }))}">${actionButton('Yes, I use it', 'sw-use-yes:' + s.id)}${actionButton('Not really', 'sw-use-no:' + s.id)}</div>`;
 
 /* ----- 5. overlaps: two or more live subscriptions of one type ----- */
@@ -17049,10 +17051,10 @@ function swPageBody() {
   const issues = check.filter((c) => !['matched', 'waiting'].includes(c.state)).length;
   const checked = check.length ? plSec('Checked against records', `<div class="rows">${check.map((c) => row({ key: `sw-ck:${c.s.id}:${c.iso}`, lead: mk(c.s), t: esc(c.s.name), s: `${esc(msg('swPlannedOn', { date: recDay(c.iso) }))} · ${esc(hid && c.state === 'diff' ? tr('Candidate amount differs') : swCheckText(c))}`, amt: hid ? undefined : esc(recFmt(c.minor, c.cur)), amt2: c.state === 'matched' ? '' : esc(tr(SW_CHECK_WORD[c.state])), route: 'subscription:' + c.s.name })).join('')}</div>`
     + `<p class="help st-foot">${esc(tr('Possible matches are unlinked expenses in the same space and currency, with the same counterparty or payee, within 3 days of the plan. No payment is confirmed. Review and link a record to confirm it.'))}</p>`, issues ? esc(countText(issues, 'to check', 'to check', 'на проверку', 'на проверку', 'на проверку')) : '') : '';
-  const asks = ask.length ? plSec('Still using these?', ask.map((s) => `<div class="sw-ask-row">${row({ key: 'sw-ask:' + s.id, lead: mk(s), t: esc(s.name), s: esc(swUse(s) ? msg('swAskedOn', { date: subDate(swUse(s).at) }) : tr('Not checked yet')), amt: hid || subYearlyEur(s) === null ? undefined : esc(msg('swPerYear', { amount: recFmt(subYearlyEur(s), 'EUR') })), route: 'subscription:' + s.name })}${swAskButtons(s)}</div>`).join('')) : '';
-  const save = unused.length ? plSec('Could save', `<div class="rows">${unused.map((s) => row({ key: 'sw-save:' + s.id, lead: mk(s), t: esc(s.name), s: esc(msg('swNotUsedOn', { date: subDate(swUse(s).at) })), amt: hid || subYearlyEur(s) === null ? undefined : esc(msg('swPerYear', { amount: recFmt(subYearlyEur(s), 'EUR') })), route: 'subscription:' + s.name })).join('')}</div>`
+  const asks = ask.length ? plSec('Still using these?', ask.map((s) => `<div class="sw-ask-row">${row({ key: 'sw-ask:' + s.id, lead: mk(s), t: esc(s.name), s: esc(swUse(s) ? msg('swAskedOn', { date: subDate(swUse(s).at) }) : tr('Not checked yet')), amt: hid || !swYear(s) ? undefined : msg('swPerYear', { amount: recFmt(swYear(s), 'EUR') }), route: 'subscription:' + s.name })}${swAskButtons(s)}</div>`).join('')) : '';
+  const save = unused.length ? plSec('Could save', `<div class="rows">${unused.map((s) => row({ key: 'sw-save:' + s.id, lead: mk(s), t: esc(s.name), s: esc(msg('swNotUsedOn', { date: subDate(swUse(s).at) })), amt: hid || !swYear(s) ? undefined : msg('swPerYear', { amount: recFmt(swYear(s), 'EUR') }), route: 'subscription:' + s.name })).join('')}</div>`
     + (isReadOnly() ? '' : stGroup('', unused.flatMap((s) => [stCell(msg('swPauseName', { name: s.name }), { raw: true, icon: 'clock', action: 'sub-pause:' + s.id, cls: 'action' }), stCell(msg('swCancelName', { name: s.name }), { raw: true, icon: 'xmark.circle', action: 'sub-cancel:' + s.id, cls: 'danger' })])))
-    + `<p class="help st-foot">${esc(hid ? tr('Cancel what you do not use to save its yearly cost.') : msg('swSaveFoot', { amount: recFmt(swSave(key), 'EUR') }))}</p>`, hid ? '' : esc(msg('swPerYear', { amount: recFmt(swSave(key), 'EUR') }))) : '';
+    + `<p class="help st-foot">${esc(hid ? tr('Cancel what you do not use to save its yearly cost.') : msg('swSaveFoot', { amount: recFmt(swSave(key), 'EUR') }))}</p>`, hid ? '' : msg('swPerYear', { amount: recFmt(swSave(key), 'EUR') })) : '';
   const overlaps = over.length ? plSec('Overlaps', over.map(([k, xs]) => stGroup(esc(msg('swOverlap', { count: xs.length, type: swTypeName(k).toLocaleLowerCase(appLocale()) })), xs.map((s) => stCell(esc(s.name), { raw: true, lead: mk(s), value: hid || subMonthlyEur(s) === null ? '' : esc(msg('swPerMonth', { amount: recFmt(subMonthlyEur(s), 'EUR') })), action: 'subscription:' + s.name }))) ).join('')
     + `<p class="help st-foot">${esc(tr('Subscriptions of one type can do the same job. Check that you need each one.'))}</p>`) : '';
   const paidFrom = accts.length ? plSec('Paid from', stGroup('', accts.map((a) => stCell(esc(a.name), { raw: true, icon: 'tag', sub: esc(countText(a.n, 'subscription', 'subscriptions', 'подписка', 'подписки', 'подписок') + (swExpires(a.name) ? ' · ' + msg('swExpiresOn', { date: subDate(swExpires(a.name)) }) : '')), value: hid ? '' : esc(a.norate ? msg('swNoRateN', { count: a.norate }) : msg('swPerMonth', { amount: recFmt(a.eur, 'EUR') })) })))
@@ -17131,9 +17133,9 @@ Object.assign(MESSAGES, {
   swAskLabel: ['Do you still use {name}?', 'Вы ещё пользуетесь «{name}»?'],
   swAskedOn: ['Last confirmed {date}', 'Последнее подтверждение: {date}'],
   swNotUsedOn: ['Marked as not used on {date}', 'Отмечено как неиспользуемое: {date}'],
-  swPerYear: ['{amount} a year', '{amount} в год'],
+  swPerYear: ['{amount} <small>next 12 months</small>', '{amount} <small>за 12 месяцев</small>'],
   swPerMonth: ['{amount} a month', '{amount} в месяц'],
-  swSaveFoot: ['Cancel what you do not use to save {amount} a year. Nothing changes until you pause or cancel.', 'Отмените ненужное, чтобы экономить {amount} в год. Ничего не изменится, пока вы не приостановите или не отмените подписку.'],
+  swSaveFoot: ['Cancel what you do not use to save {amount} over the next 12 months. Nothing changes until you pause or cancel.', 'Отмените ненужное, чтобы сэкономить {amount} за следующие 12 месяцев. Ничего не изменится, пока вы не приостановите или не отмените подписку.'],
   swPauseName: ['Pause {name}', 'Приостановить «{name}»'],
   swCancelName: ['Cancel {name}', 'Отменить «{name}»'],
   swOverlap: ['{count} subscriptions of type {type}', 'Подписок типа «{type}»: {count}'],

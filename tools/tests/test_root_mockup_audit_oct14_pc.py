@@ -67,6 +67,35 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             }
         """)
 
+    # PC-03
+    def test_every_yearly_subscription_figure_names_its_basis(self):
+        self.assert_script("""
+            const flatText = (sel) => (q(sel)?.textContent || '').replace(/\\u00a0/g, ' ').replace(/\\s+/g, ' ');
+            run("S.screen='planning'; render()");
+            const block = flatText('[aria-label="Subscriptions"]');
+            assert.ok(/€787\\.44 next 12 months/.test(block), 'the Planning block names the basis of its total: ' + block.slice(0, 200));
+            assert.ok(!/ \\/ year/.test(block), 'no bare "/ year" over the 12-month plan');
+            run("subOpenList()");
+            const list = flatText('#scroll');
+            assert.ok(/Active\\s*€787\\.44 next 12 months/.test(list), 'the list page totals its rows and names the basis: ' + list.slice(0, 300));
+            run("UI.page = 'subscription:Video streaming'; render()");
+            const details = flatText('[aria-label="Details"]');
+            assert.ok(/Next 12 months\\s*€188\\.88/.test(details), 'the detail shows the 12-month plan as the list does: ' + details);
+            assert.ok(/At today.s price\\s*€155\\.88/.test(details), 'and the flat figure under its own label: ' + details);
+            assert.ok(!/Cost a year/.test(details), 'the unlabeled yearly cell is gone');
+            run("UI.page = 'subscription:Internet'; render()");
+            const same = flatText('[aria-label="Details"]');
+            assert.ok(/Next 12 months\\s*€298\\.80/.test(same) && !/At today.s price/.test(same), 'with no price change the two figures are one: ' + same);
+            run("S.lang = 'ru'; UI.page = 'subscription:Video streaming'; render()");
+            const ru = flatText('[aria-label="Подробности"]');
+            assert.ok(/12 месяцев\\s*188,88/.test(ru) && /По сегодняшней цене\\s*155,88/.test(ru), 'RU: ' + ru);
+            run("UI.page = null; S.lang = 'en'; render(); UI.page = 'sub-review'; render()");
+            click('sw-use-no:video-streaming');
+            const save = flatText('[aria-label="Could save"]');
+            assert.ok(/€188\\.88 next 12 months/.test(save), 'Could save uses the same basis as the list: ' + save);
+            assert.ok(/save €188\\.88 over the next 12 months/.test(save), save);
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """

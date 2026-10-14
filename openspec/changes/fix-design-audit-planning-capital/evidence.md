@@ -21,3 +21,9 @@ Declined findings are listed here with the reason.
 - Red: `test_the_renewal_calendar_rounds_whole_units_half_even_and_does_not_cut_cents`: the tile for €62.87 showed €62 (a regex removed the cents) and €65.87 showed €65.
 - Fix: `svWhole` rounds once to a whole unit, half-even (DESIGN.md section 4: 65.87 shows as 66, a whole-unit figure has no "≈"). The spoken tile label keeps the exact amount. EN and RU.
 - Green: the same module, 3 tests; `test_root_mockup_sub_viz` 10 tests.
+
+## PC-03 Subscription yearly figures
+
+- Red: `test_every_yearly_subscription_figure_names_its_basis`: the Planning block read "€787.44 / year" over the 12-month plan, the list page had no total, the detail showed "Cost a year €155.88" next to the list's €188.88, and the review said "€155.88 a year".
+- Fix: one basis everywhere, the next 12 months with the known price changes. The Planning block and the Active group of the list say "next 12 months" beside their total; the detail shows "Next 12 months" and, only when a price change makes them differ, "At today's price" (RU «По сегодняшней цене»); the review rows and the Could save foot use the same figure ("save €188.88 over the next 12 months"). `swPerYear`, `swSaveFoot`, and `plSubsYear` changed; `.gh small` inherits the header size.
+- Green: the same module, 4 tests; `test_root_mockup_sub_*` 37 tests; `test_root_mockup_taste_planning` 11 tests. Five older tests that asserted "/ year", "Cost a year", and "€155.88 a year" changed with the text (taste_planning, p1, signature, sub_setup, sub_track). Render: `.local-output/fix-pc/sub-list-xxl.png`, `plan-sub-ru.png`.

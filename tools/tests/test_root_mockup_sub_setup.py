@@ -215,7 +215,7 @@ console.log(JSON.stringify({link, hits, miss}));
 openPage('Internet'); const details = q('[aria-label="Details"]').textContent;
 console.log(JSON.stringify({details}));
 """)
-        for part in ('Category', 'Subscriptions', 'Account', 'Everyday', 'Remind me', 'Cost a year', '€298.80'):
+        for part in ('Category', 'Subscriptions', 'Account', 'Everyday', 'Remind me', 'Next 12 months', '€298.80'):
             self.assertIn(part, data['details'])
 
 
