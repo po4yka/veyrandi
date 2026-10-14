@@ -244,3 +244,28 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - Current complete-basis SDK10 native consumption and release methods both create a real EUR100 period assignment before their separate effects; both passed with zero failures in `b/native-cash-focus-green-10.xcresult`.
 - Explicit pool/account source, exact period, currency, cutoff and timezone are reviewed. An assignment reserves received cash and does not create a cash movement. Native UI uses accepted Core funding projections.
 - The assignment path is committed separately. Full appearance, hidden values, RU, accessibility and iPad acceptance remain open. Confirmed pending-command abandonment is the separate next correction.
+
+## Native reviewed actual consumption
+
+- Actual missing consume route red preceded the implementation in `b/native-cash-use-red-2.xcresult`. `NativeCashUseTests` passed in 163.418 seconds in SDK10 with a real EUR500 book, explicit Groceries owner and EUR100 assignment, accepted classified EUR30 actual and exact matched consumption. Pool is EUR400, reservation remainder EUR70 and physical cash EUR470 after restart; no repeated effect.
+- Amount input precedes the large context rows and pinned confirmation action. The test verifies field frame and keyboard readiness before one input. Owner, source, actual event/component, period, cutoff and financial timezone are retained for exact public preparation.
+- SDK11 test build succeeded with kept review/accepted render capture added; the capture-only native rerun is running. Wider visual/localization/iPad acceptance remains open. Full tool check reached valid OpenSpec and secret scan, then the owned Python tool-test process was interrupted after a long run to allow targeted Swift/Simulator work; no complete check.sh pass is claimed.
+
+## Native explicit reservation release
+
+- Corrected missing Release route red: `b/native-cash-release-review-green-8.xcresult`; the earlier Add fixture failure was not feature red. Native release passed in 156.796 seconds in SDK10, then 165.800 seconds in SDK11. The two-method SDK11 bundle exits0: 318.153 seconds, no failures.
+- An explicit future-period EUR30 release reduces multi-period shortage EUR130 to EUR100 after two EUR100 assignments and a real EUR430 unclassified expense. Physical cash remains EUR70 after restart. Release is available from each retained allocation; protected release requires separate confirmation.
+- Parent inspected four kept SDK11 review/accepted PNG renders. Amount30/EUR, pool source, assigned/outstanding100 and shortage130 are readable. The focused captures do not prove full below-fold date/period review. Independent critique found Save and Funding use saved too vague; action/outcome labels now name reservation release and matched recorded spending. Corrected-source Simulator capture remains pending.
+
+- Corrected-copy SDK12 build and native test execution succeeded: Release171.388s and Consumption168.029s, two methods/zero failures. Six kept PNG renders include keyboard-dismissed period/scope review and concrete accepted outcomes. Parent inspected all corrected period/accepted renders: future Oct21–27 vs current Oct14–20, reviewed day Oct14, Asia/Tbilisi and the total-reservation scope are visible. Wider states/reference comparison remain open.
+
+## Atomic native reviewed execution and cancellation
+
+- Original public executor2 runtime red compiled successfully in `review-executor-red.log` before implementation. Actual executor7 methods then passed in `b/review-executor-recovery-raw-books-access-green.log`: distinct actor execute/cancel race, cancellation before-save rollback, cancellation lost acknowledgement, read-only queue removal, saved-ledger replay and cancelled original re-retention rejection.
+- Ledger/review/cancellation paths are locked in normalized order. Cancellation records only original operation/digest/basis/date and is durable before queue removal. A lost cleanup acknowledgement cannot revive execution. Active original journal receipts remain accepted; imported history grants no execution.
+- NativeLedgerSession now requires executor injection for execution and abandonment. The uncommitted unsafe supplied-read reviewStore abandonment API is removed; superseded Root3 storage-only discard tests are preserved in ignored output and replaced by the actual coordinator tests. Previews remain explicit readonly; UI test doubles do not provide disk/race evidence.
+- Root/A combined boundary verification passed39Shell methods4suites plus7real executor methods2suites in `a-defaults/planning-session-guards-executor-green.log`, with no compiler warnings. A minimal independent commit snapshot must still pass its public and SDK checks. Native race/relaunch and wider acceptance remain open.
+
+- Parent minimal snapshot public lane passed29Shell methods2suites and7actual executor methods2suites after successful188.94s whole-graph build. Scoped strict lint passed; unsigned arm64/x86_64 Simulator build succeeded. Latest native cash UI is rebased into the minimal graph; final source check follows.
+
+- Rebased latest cash UI/graph unsigned arm64/x86_64 Simulator build also succeeded in `executor-rebased-sdk-build.log`. The independent snapshot keeps Data UI and native raw-form integration separate; no native executor race/relaunch or combined inventory acceptance is claimed.

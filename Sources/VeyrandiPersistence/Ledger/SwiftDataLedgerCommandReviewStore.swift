@@ -18,15 +18,23 @@ public actor SwiftDataLedgerCommandReviewStore: NativeLedgerCommandReviewStore {
     private let spaceID: SpaceID
     private let container: ModelContainer
     private let gate: LedgerStoreGate
+    nonisolated let storeURL: URL
+    nonisolated var cancellationURL: URL {
+        storeURL.deletingLastPathComponent().appending(path: "discarded-intents.sqlite")
+    }
 
     public init(storeURL: URL, spaceID: SpaceID, storageAllowsSave: Bool = true) throws {
         self.spaceID = spaceID
-        gate = LedgerStoreGate.forStore(storeURL)
+        self.storeURL = storeURL.standardizedFileURL.resolvingSymlinksInPath()
+        let gate = LedgerStoreGate.forStore(storeURL); self.gate = gate
         let schema = Schema([StoredNativeLedgerReview.self])
         let configuration = ModelConfiguration(
             "NativeLedgerCommandReviews", schema: schema, url: storeURL,
             allowsSave: storageAllowsSave, cloudKitDatabase: .none)
-        container = try ModelContainer(for: schema, configurations: [configuration])
+        container = try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
+            return try ModelContainer(for: schema, configurations: [configuration])
+        }
     }
 
     public func read(spaceID: SpaceID) async throws -> [NativeReviewedLedgerCommand] {
@@ -48,8 +56,12 @@ public actor SwiftDataLedgerCommandReviewStore: NativeLedgerCommandReviewStore {
     }
 
     public func retain(_ review: NativeReviewedLedgerCommand) async throws {
-        try gate.criticalSection.withLock { _ in
+        try LedgerStoreGate.withOrderedStores([storeURL, cancellationURL]) {
             try require(review.basis.spaceID)
+            guard
+                try NativeCancelledCommandDisk(url: cancellationURL).lookup(
+                    review.operationID, spaceID: review.basis.spaceID) == nil
+            else { throw DomainValidationError.conflict }
             try Task.checkCancellation()
             let wire = NativeLedgerReviewWire(review)
             guard try wire.value() == review else { throw LedgerPersistenceError.invalidArchive }
@@ -82,11 +94,25 @@ public actor SwiftDataLedgerCommandReviewStore: NativeLedgerCommandReviewStore {
         }
     }
 
-    private func require(_ spaceID: SpaceID) throws {
+    private nonisolated func require(_ spaceID: SpaceID) throws {
         guard spaceID == self.spaceID else { throw DomainValidationError.scopeMismatch }
+        try gate.requireActive(spaceID: spaceID)
     }
 
-    private func decode(_ row: StoredNativeLedgerReview) throws -> NativeReviewedLedgerCommand {
+    nonisolated func lookupLocked(operationID: UUID, spaceID: SpaceID) throws -> NativeReviewedLedgerCommand? {
+        try require(spaceID)
+        return try row(operationID, context: makeContext()).map(decode)
+    }
+
+    nonisolated func removeLocked(_ review: NativeReviewedLedgerCommand) throws {
+        try require(review.basis.spaceID)
+        let context = makeContext()
+        guard let stored = try row(review.operationID, context: context) else { return }
+        guard try decode(stored) == review else { throw DomainValidationError.conflict }
+        context.delete(stored); try save(context)
+    }
+
+    private nonisolated func decode(_ row: StoredNativeLedgerReview) throws -> NativeReviewedLedgerCommand {
         guard row.contents.count <= 16 * 1024 * 1024 else { throw LedgerPersistenceError.invalidArchive }
         let value = try JSONDecoder().decode(NativeLedgerReviewWire.self, from: row.contents).value()
         guard value.operationID == row.operationID, value.basis.spaceID.rawValue == row.spaceID,
@@ -95,7 +121,7 @@ public actor SwiftDataLedgerCommandReviewStore: NativeLedgerCommandReviewStore {
         return value
     }
 
-    private func row(_ id: UUID, context: ModelContext) throws -> StoredNativeLedgerReview? {
+    private nonisolated func row(_ id: UUID, context: ModelContext) throws -> StoredNativeLedgerReview? {
         let rows = try context.fetch(
             FetchDescriptor<StoredNativeLedgerReview>(predicate: #Predicate { $0.operationID == id }))
         guard rows.count <= 1 else { throw LedgerPersistenceError.invalidArchive }
@@ -104,12 +130,12 @@ public actor SwiftDataLedgerCommandReviewStore: NativeLedgerCommandReviewStore {
         return row
     }
 
-    private func makeContext() -> ModelContext {
+    private nonisolated func makeContext() -> ModelContext {
         let context = ModelContext(container); context.autosaveEnabled = false
         return context
     }
 
-    private func save(_ context: ModelContext) throws {
+    private nonisolated func save(_ context: ModelContext) throws {
         do { try context.save() } catch { context.rollback(); throw error }
     }
 }

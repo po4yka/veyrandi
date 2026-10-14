@@ -22,4 +22,10 @@ actor NativeTestReviewStore: NativeLedgerCommandReviewStore {
         guard review.hasAcceptedReceipt(in: accepted) else { throw DomainValidationError.conflict }
         records.removeValue(forKey: review.operationID)
     }
+    func discardForUITest(_ review: NativeReviewedLedgerCommand, current: FinancialEngineRead) async throws {
+        guard records[review.operationID] == review, !review.hasAcceptedReceipt(in: current) else {
+            throw DomainValidationError.conflict
+        }
+        records.removeValue(forKey: review.operationID)
+    }
 }

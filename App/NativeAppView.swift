@@ -91,6 +91,7 @@ struct NativeAppView: View {
             ledger = NativeLedgerSession(
                 repository: repository.ledger, draftStore: repository.drafts,
                 entryDefaultsStore: repository.entryDefaults, reviewStore: repository.reviews,
+                planningDraftStore: repository.planningDrafts, executor: repository.executor,
                 spaceID: configuration.spaceID, deviceID: configuration.deviceID)
         } catch {
             failed = true
@@ -108,6 +109,8 @@ private struct NativeLocalServices: Sendable {
     let history: SwiftDataAnalysisHistoryStore
     let notifications: SwiftDataNotificationStore
     let reviews: SwiftDataLedgerCommandReviewStore
+    let planningDrafts: SwiftDataPlanningDraftStore
+    let executor: any NativeReviewedCommandExecutor
 }
 
 private struct NativeStoreConfiguration: Sendable {
@@ -156,12 +159,17 @@ private struct NativeStoreConfiguration: Sendable {
         try FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(), withIntermediateDirectories: true,
             attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
-        var ledger: any LedgerRepository = try SwiftDataLedgerRepository(
+        let ledger = try SwiftDataLedgerRepository(
             storeURL: url, spaceID: spaceID, localOwner: localOwner)
+        let reviews = try SwiftDataLedgerCommandReviewStore(
+            storeURL: url.deletingLastPathComponent().appending(path: "ledger-reviews.sqlite"), spaceID: spaceID)
+        var executor: any NativeReviewedCommandExecutor = SwiftDataReviewedCommandExecutor(
+            ledger: ledger, reviews: reviews)
         #if DEBUG
-            if let namespace = isolatedNamespace {
-                ledger = Self.reviewTestRepository(
-                    ledger, namespace: namespace, url: url, spaceID: spaceID, owner: localOwner)
+            let failureRequested = ProcessInfo.processInfo.arguments.contains("-native-test-review-save-failure")
+            if isolatedNamespace != nil, failureRequested {
+                executor = NativeReviewTestingExecutor(
+                    writable: ledger, reviews: reviews, url: url, spaceID: spaceID, owner: localOwner)
             }
         #endif
         return try NativeLocalServices(
@@ -181,18 +189,11 @@ private struct NativeStoreConfiguration: Sendable {
                 storeURL: url.deletingLastPathComponent().appending(path: "analysis-history.sqlite")),
             notifications: SwiftDataNotificationStore(
                 storeURL: url.deletingLastPathComponent().appending(path: "notifications.sqlite")),
-            reviews: SwiftDataLedgerCommandReviewStore(
-                storeURL: url.deletingLastPathComponent().appending(path: "ledger-reviews.sqlite"), spaceID: spaceID)
+            reviews: reviews,
+            planningDrafts: SwiftDataPlanningDraftStore(
+                storeURL: url.deletingLastPathComponent().appending(path: "planning-drafts.sqlite"), spaceID: spaceID),
+            executor: executor
         )
     }
-    #if DEBUG
-        private static func reviewTestRepository(
-            _ repository: any LedgerRepository, namespace: UUID, url: URL, spaceID: SpaceID, owner: LocalIdentity
-        ) -> any LedgerRepository {
-            guard ProcessInfo.processInfo.arguments.contains("-native-test-review-save-failure"),
-                let writable = repository as? SwiftDataLedgerRepository else { return repository }
-            return NativeReviewTestingRepository(writable: writable, url: url, spaceID: spaceID, owner: owner)
-        }
-    #endif
 
 }

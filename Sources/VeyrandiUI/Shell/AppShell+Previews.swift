@@ -11,6 +11,7 @@
             ledger: NativeLedgerSession(
                 repository: SetupPreviewRepository(), draftStore: SetupPreviewRepository(),
                 entryDefaultsStore: SetupPreviewRepository(), reviewStore: SetupPreviewReviews(),
+                planningDraftStore: SetupPreviewPlanningDrafts(), executor: SetupPreviewExecutor(),
                 spaceID: spaceID, deviceID: UUID())
         )
         .privacyCover(state: state)
@@ -26,6 +27,7 @@
                 NativeLedgerSession(
                     repository: SetupPreviewRepository(), draftStore: SetupPreviewRepository(),
                     entryDefaultsStore: SetupPreviewRepository(), reviewStore: SetupPreviewReviews(),
+                    planningDraftStore: SetupPreviewPlanningDrafts(), executor: SetupPreviewExecutor(),
                     spaceID: spaceID, deviceID: UUID()))
     }
 
@@ -65,6 +67,15 @@
             throw DomainValidationError.invalidState("read-only preview")
         }
     }
+    private actor SetupPreviewPlanningDrafts: NativePlanningDraftStore {
+        func read(spaceID: SpaceID) async throws -> [NativePlanningDraft] { [] }
+        func save(_ draft: NativePlanningDraft, expectedRevision: Revision) async throws -> NativePlanningDraft {
+            throw DomainValidationError.invalidState("read-only preview")
+        }
+        func discard(_ draft: NativePlanningDraft, expectedRevision: Revision) async throws {
+            throw DomainValidationError.invalidState("read-only preview")
+        }
+    }
     private actor SetupPreviewReviews: NativeLedgerCommandReviewStore {
         func read(spaceID: SpaceID) async throws -> [NativeReviewedLedgerCommand] { [] }
         func lookup(operationID: UUID, spaceID: SpaceID) async throws -> NativeReviewedLedgerCommand? { nil }
@@ -74,6 +85,18 @@
         func acknowledge(_ review: NativeReviewedLedgerCommand, accepted: FinancialEngineRead) async throws {
             throw DomainValidationError.invalidState("read-only preview")
         }
+    }
+#endif
 
+#if os(iOS)
+    private actor SetupPreviewExecutor: NativeReviewedCommandExecutor {
+        func execute(_ review: NativeReviewedLedgerCommand, at instant: Date) async throws -> LedgerCommitAcceptance {
+            throw DomainValidationError.invalidState("read-only preview")
+        }
+        func abandon(
+            operationID: UUID, payloadDigest: String, expectedBasis: CalculationReadBasis, at instant: Date
+        ) async throws -> NativeReviewedCommandAbandonment {
+            throw DomainValidationError.invalidState("read-only preview")
+        }
     }
 #endif

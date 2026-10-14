@@ -21,6 +21,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
     private let commitObserver: (@Sendable (LedgerCommitStage) throws -> Void)?
     private let container: ModelContainer
     private let gate: LedgerStoreGate
+    nonisolated let storeURL: URL
 
     public init(
         storeURL: URL, spaceID: SpaceID, localOwner: LocalIdentity, allowsWrites: Bool = true,
@@ -28,48 +29,52 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         commitObserver: (@Sendable (LedgerCommitStage) throws -> Void)? = nil
     ) throws {
         self.spaceID = spaceID
+        self.storeURL = storeURL.standardizedFileURL.resolvingSymlinksInPath()
         self.localOwner = localOwner
-        gate = LedgerStoreGate.forStore(storeURL)
+        let gate = LedgerStoreGate.forStore(storeURL)
+        self.gate = gate
         self.allowsWrites = allowsWrites
         self.commitObserver = commitObserver
         let schema = Schema([StoredLedgerSnapshot.self, StoredLocalLedgerIdentity.self])
         let configuration = ModelConfiguration(
             "LocalLedger", schema: schema, url: storeURL,
             allowsSave: storageAllowsSave, cloudKitDatabase: .none)
-        container = try ModelContainer(for: schema, configurations: [configuration])
+        container = try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
+            return try ModelContainer(for: schema, configurations: [configuration])
+        }
     }
 
     public func read(spaceID: SpaceID) async throws -> FinancialEngineRead {
+        try gate.criticalSection.withLock { _ in try readLocked(spaceID: spaceID) }
+    }
+
+    nonisolated func readLocked(spaceID: SpaceID) throws -> FinancialEngineRead {
         guard spaceID == self.spaceID else { throw DomainValidationError.scopeMismatch }
-        return try gate.criticalSection.withLock { _ in
-            let context = makeContext()
-            let current = try load(context)
-            let identity = current.identity ?? makeIdentity()
-            if current.identity == nil {
-                context.insert(identity)
-                do {
-                    try Task.checkCancellation()
-                    try context.save()
-                } catch {
-                    context.rollback()
-                    throw error
-                }
-            }
-            return try engineRead(current.book, identity: identity)
+        try gate.requireActive(spaceID: spaceID)
+        let context = makeContext()
+        let current = try load(context)
+        let identity = current.identity ?? makeIdentity()
+        if current.identity == nil {
+            context.insert(identity)
+            do { try Task.checkCancellation(); try context.save() } catch { context.rollback(); throw error }
         }
+        return try engineRead(current.book, identity: identity)
     }
 
     public func commit(
         _ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date
     ) async throws -> LedgerCommitAcceptance {
         try gate.criticalSection.withLock { _ in
-            try apply(command, expectedBasis: expectedBasis, at: instant)
+            try gate.requireActive(spaceID: spaceID)
+            return try applyLocked(command, expectedBasis: expectedBasis, at: instant)
         }
     }
 
-    private func apply(
+    nonisolated func applyLocked(
         _ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date
     ) throws -> LedgerCommitAcceptance {
+        try gate.requireActive(spaceID: spaceID)
         guard allowsWrites else { throw LedgerPersistenceError.readOnly }
         try Task.checkCancellation()
         let context = makeContext()
@@ -111,7 +116,9 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         return try .init(application: application, read: engineRead(application.book, identity: identity))
     }
 
-    private func requireTrustedFundingBasis(_ command: LedgerCommand, currentBasis: CalculationReadBasis) throws {
+    private nonisolated func requireTrustedFundingBasis(
+        _ command: LedgerCommand, currentBasis: CalculationReadBasis
+    ) throws {
         for operation in command.operations {
             switch operation {
             case .receivedCashAssignment(let review):
@@ -123,21 +130,23 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         }
     }
 
-    private func engineRead(_ book: LedgerBook, identity: StoredLocalLedgerIdentity) throws -> FinancialEngineRead {
+    private nonisolated func engineRead(
+        _ book: LedgerBook, identity: StoredLocalLedgerIdentity
+    ) throws -> FinancialEngineRead {
         try .init(ledger: book, basis: identity.basis(generation: book.generation))
     }
 
-    private func makeIdentity() -> StoredLocalLedgerIdentity {
+    private nonisolated func makeIdentity() -> StoredLocalLedgerIdentity {
         .init(spaceID: spaceID, storeID: proposedStoreID, owner: localOwner)
     }
 
-    private func makeContext() -> ModelContext {
+    private nonisolated func makeContext() -> ModelContext {
         let context = ModelContext(container)
         context.autosaveEnabled = false
         return context
     }
 
-    private func load(_ context: ModelContext) throws -> (
+    private nonisolated func load(_ context: ModelContext) throws -> (
         book: LedgerBook, record: StoredLedgerSnapshot?, identity: StoredLocalLedgerIdentity?
     ) {
         let identifier = spaceID.rawValue
