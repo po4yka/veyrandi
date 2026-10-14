@@ -269,3 +269,9 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - Parent minimal snapshot public lane passed29Shell methods2suites and7actual executor methods2suites after successful188.94s whole-graph build. Scoped strict lint passed; unsigned arm64/x86_64 Simulator build succeeded. Latest native cash UI is rebased into the minimal graph; final source check follows.
 
 - Rebased latest cash UI/graph unsigned arm64/x86_64 Simulator build also succeeded in `executor-rebased-sdk-build.log`. The independent snapshot keeps Data UI and native raw-form integration separate; no native executor race/relaunch or combined inventory acceptance is claimed.
+
+## Authenticated local backup artifact
+
+- `b/backup-protection-red-3.log`: successful graph build and actual real-SwiftData archive reached encryption refusal. `b/backup-protection-green.log`: three methods passed with real CryptoKit AES.GCM, fresh key/nonce, disk roundtrip, wrong-code/tamper and bounds rejection. No OS delivery or complete backup scope is claimed.
+- The recovery code is separate from the artifact and redacted in reflection. Current authenticated envelope records format/purpose/artifact identity. Native review, file delivery and restore remain separate open behaviors.
+- Independent parent snapshot updated the regression setup to the current trusted `expectedBasis` contract; compile-only stale label failure received no behavioral credit. `backup-protection-tests-2.log` passed all three methods in 0.051s after a successful5.16s incremental build. Scoped strict lint/format and strict OpenSpec validation passed.
