@@ -115,3 +115,8 @@ Widgets, Siri, Shortcuts and Live Activity SHALL provide their planned native UI
 - **WHEN** a person selects a current compatible category, saves a raw expense draft, relaunches and corrects the accepted expense
 - **THEN** the same scoped category and classification identity survive, the classification equals the exact corrected component amount and the real account has one corrected effect
 - **AND** wrong scope, inactive or incompatible category rejects without silently replacing the choice with no category
+
+#### Scenario: Review native record payee and context without changing money
+- **WHEN** a person reviews a selected component payee, record note and report exclusion
+- **THEN** one revision-checked original command accepts the explicit current-space payee choice and retains all financial component and movement identities, values, dates, classifications, place and funding references
+- **AND** a stale source requires new review, a failed save retains input, and an unknown acknowledgement resolves the original command without duplicate money

@@ -10,6 +10,8 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @State private var editing = false
         @State private var removing = false
+        @State private var metadataEditing = false
+        @Environment(\.amountsHidden) private var hidden
         @Environment(\.dismiss) private var dismiss
 
         private var event: LedgerEvent? {
@@ -45,7 +47,10 @@
                     }
                     .accessibilityIdentifier("native.transaction.trash")
                 }
-                Section { NativeTransactionRow(event: event) }
+                Section {
+                    NativeTransactionRow(event: event).accessibilityIdentifier("native.transaction.summary")
+                }
+                recordContext(event)
                 Section {
                     ForEach(event.movements, id: \.id) { movement in
                         NativeTransactionMovement(movement: movement)
@@ -72,6 +77,49 @@
                 }
             }
             .sheet(isPresented: $editing) { AddSheet(initialEvent: event) }
+            .sheet(isPresented: $metadataEditing) {
+                if let read = ledger.financialRead, let component = event.components.first {
+                    NativeRecordMetadataForm(event: event, read: read, component: component)
+                }
+            }
+        }
+
+        private func counterparty(_ component: EventComponent) -> Counterparty? {
+            guard let ref = component.counterparty else { return nil }
+            return ledger.book?.catalog.counterparties.first { $0.id == ref.id }
+        }
+
+        private func recordContext(_ event: LedgerEvent) -> some View {
+            Section {
+                if !hidden {
+                    ForEach(event.components, id: \.id) { component in
+                        if let payee = counterparty(component) {
+                            LabeledContent {
+                                Text(verbatim: payee.name)
+                            } label: {
+                                Text.shell("Payee")
+                            }
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier("native.transaction.counterparty")
+                        }
+                    }
+                    LabeledContent {
+                        Text.shell(
+                            event.content.annotations.excludedFromReports
+                                ? "Excluded from reports" : "Included in reports")
+                    } label: {
+                        Text.shell("Reports")
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityIdentifier("native.transaction.reportInclusion")
+                }
+                Button {
+                    metadataEditing = true
+                } label: {
+                    Text.shell("Payee and note")
+                }
+                .accessibilityIdentifier("native.transaction.metadata")
+            }
         }
 
     }
