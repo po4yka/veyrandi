@@ -439,3 +439,11 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 ### Current investment development namespace
 
 The current investment schema opens a fresh development ledger and space identity under Veyrandi/investment-native. Earlier debt/other development folders are retained. The person preference parent remains Veyrandi; no migration, old decoder, data deletion or preference reset is added. The isolated native test namespace is unchanged. This is a source configuration correction; fresh-store native investment creation was observed separately.
+
+
+### Canonical Planning review clocks
+
+- Public red: four legitimate UTC goal/cash assignment and consumed/released reviews were rejected after preparation retained Foundation's GMT identifier (`a-planning-draft-review-boundaries.log`).
+- Matching now normalizes through the same TimeZone initializer used by preparation. Invalid or genuinely different zones still reject; source identity and financial effects do not change.
+- Independent gated green `planning-clock-commit/.local-output/planning-clock-independent.log`: five methods, three methods in two suites and four Application methods; exit 0. Agent isolated clock capture covers24 cases.
+- Scoped strict lint/format and regenerated graph passed. Named cash-budget operation cardinality remains a separate confirmed fix.

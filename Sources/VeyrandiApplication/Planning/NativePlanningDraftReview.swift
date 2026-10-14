@@ -1,3 +1,4 @@
+import Foundation
 public import VeyrandiCore
 
 extension NativePlanningDraftContent {
@@ -17,7 +18,8 @@ extension NativePlanningDraftContent {
                         return value.allocation.id == input.allocationID
                             && value.allocation.target == input.goal.goal.target
                             && value.allocation.period == nil && value.allocation.assignment.source == input.source
-                            && value.cutoff == input.cutoff && value.timeZoneIdentifier == input.timeZoneIdentifier
+                            && value.cutoff == input.cutoff
+                            && clocksMatch(value.timeZoneIdentifier, input.timeZoneIdentifier)
                     }
                     return false
                 }
@@ -30,13 +32,19 @@ extension NativePlanningDraftContent {
                             && value.allocation.target.id == input.budget.target.id
                             && value.allocation.period == input.period.definition.dates
                             && value.allocation.assignment.source == input.source
-                            && value.cutoff == input.cutoff && value.timeZoneIdentifier == input.timeZoneIdentifier
+                            && value.cutoff == input.cutoff
+                            && clocksMatch(value.timeZoneIdentifier, input.timeZoneIdentifier)
                     }
                     return false
                 }
         case .cashUse(let input, _): matches = useMatches(input, command: command)
         }
         guard matches else { throw DomainValidationError.conflict }
+    }
+
+    private func clocksMatch(_ reviewed: String, _ raw: String) -> Bool {
+        guard let accepted = TimeZone(identifier: reviewed), let input = TimeZone(identifier: raw) else { return false }
+        return accepted.identifier == input.identifier
     }
 
     private func expenseBudgetMatches(_ input: NativeBudgetInput, command: LedgerCommand) -> Bool {
@@ -84,7 +92,7 @@ extension NativePlanningDraftContent {
         guard command.operations.count == 1, case .reviewedFundingUse(let value) = command.operations[0],
             value.use.id == input.useID, value.use.allocation.id == input.allocation.id,
             value.budget.id == input.budget.plan.budget.id, value.period.id == input.period.id,
-            value.cutoff == input.cutoff, value.timeZoneIdentifier == input.timeZoneIdentifier
+            value.cutoff == input.cutoff, clocksMatch(value.timeZoneIdentifier, input.timeZoneIdentifier)
         else { return false }
         switch (input.choice, value.use.kind) {
         case (.consumed(_, let component), .consumed(let reference)): return component == reference.id
