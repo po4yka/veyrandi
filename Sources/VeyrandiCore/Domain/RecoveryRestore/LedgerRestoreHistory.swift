@@ -36,7 +36,7 @@ extension LedgerRestoreMapper {
         switch value {
         case .budget(let value): try .budget(plan(value))
         case .fundingTarget(let value): try .fundingTarget(target(value))
-        case .debt(let value): try .debt(debtPlan(value))
+        case .investmentAsset, .investmentHolding, .debt: try capitalSnapshot(value)
         case .goal(let value): try .goal(goal(value))
         case .fundingAllocation(let value): try .fundingAllocation(allocation(value))
         case .event(let value, let dates): try .event(content(value), dates)

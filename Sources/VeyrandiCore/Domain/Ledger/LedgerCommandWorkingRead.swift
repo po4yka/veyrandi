@@ -11,6 +11,8 @@ struct LedgerCommandWorkingRead {
     var categories: [Category]
     var counterparties: [Counterparty]
     var debts: [DebtPlan]
+    var assets: [InvestmentAsset]
+    var holdings: [InvestmentHoldingPlan]
     var budgets: [BudgetPlan]
     var targets: [FundingTarget]
     var goals: [SavingsGoal]
@@ -29,7 +31,7 @@ struct LedgerCommandWorkingRead {
         trash = book.trash
         categories = book.catalog.categories
         counterparties = book.catalog.counterparties
-        debts = book.capital.debts
+        debts = book.capital.debts; assets = book.capital.assets; holdings = book.capital.holdings
         budgets = book.planning.budgets
         targets = book.planning.targets; goals = book.planning.goals
         allocations = book.planning.allocations; uses = book.planning.uses; sourceBook = book
@@ -37,7 +39,7 @@ struct LedgerCommandWorkingRead {
 
     func metadata(for target: LedgerEntityReference) -> RecordMetadata? {
         switch target {
-        case .debt(let ref): debts.first { $0.debt.id == ref.id }?.debt.metadata
+        case .asset, .assetPosition, .debt: capitalMetadata(for: target)
         case .account(let ref): accounts.first { $0.id == ref.id }?.metadata
         case .unit(let ref): units.first { $0.id == ref.id }?.metadata
         case .opening(let ref): openings.first { $0.id == ref.id }?.metadata
@@ -73,13 +75,10 @@ struct LedgerCommandWorkingRead {
         _ operation: LedgerCommandOperation, command: ScopedReference<CommandResult>, at instant: Date
     ) throws {
         switch operation {
+        case .investmentAsset, .investmentHolding: try updateInvestmentOwner(operation, at: instant)
         case .debt, .reviewedDebtSettlement: try updateCapitalOwner(operation, at: instant)
-        case .account(let value): try updateAccount(value, at: instant)
-        case .unit(let value): try updateUnit(value, at: instant)
-        case .opening(let value): try updateOpening(value, at: instant)
-        case .event(let value): try updateEvent(value, at: instant)
-        case .category(let value): try updateCategory(value, at: instant)
-        case .counterparty(let value): try updateCounterparty(value, at: instant)
+        case .account, .unit, .opening, .event, .category, .counterparty:
+            try updateLedgerOwner(operation, at: instant)
         case .budget, .fundingTarget, .goal, .receivedCashAssignment, .reviewedFundingUse:
             try updatePlanningOwner(operation, at: instant)
         case .trashEvents(let ids):

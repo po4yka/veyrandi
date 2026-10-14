@@ -51,6 +51,7 @@ struct LedgerWireTrash: Codable {
 
 enum LedgerWireRevisionSnapshot: Codable {
     case debt(LedgerWireDebtPlan)
+    case investmentAsset(LedgerWireInvestmentAsset), investmentHolding(LedgerWireInvestmentHolding)
     case budget(LedgerWireBudget)
     case fundingAllocation(LedgerWireFundingAllocation)
     case fundingTarget(LedgerWireFundingTarget), goal(LedgerWireGoal)
@@ -67,6 +68,8 @@ enum LedgerWireRevisionSnapshot: Codable {
         switch value {
         case .budget(let value): self = .budget(.init(value))
         case .fundingTarget(let value): self = .fundingTarget(.init(value))
+        case .investmentAsset(let value): self = .investmentAsset(.init(value))
+        case .investmentHolding(let value): self = .investmentHolding(.init(value))
         case .debt(let value): self = .debt(.init(value))
         case .goal(let value): self = .goal(.init(value))
         case .fundingAllocation(let value): self = .fundingAllocation(.init(value))
@@ -88,6 +91,8 @@ enum LedgerWireRevisionSnapshot: Codable {
         switch self {
         case .budget(let value): return try .budget(value.value())
         case .fundingTarget(let value): return try .fundingTarget(value.value())
+        case .investmentAsset(let value): return try .investmentAsset(value.value())
+        case .investmentHolding(let value): return try .investmentHolding(value.value())
         case .debt(let value): return try .debt(value.value())
         case .goal(let value): return try .goal(value.value())
         case .fundingAllocation(let value): return try .fundingAllocation(value.value())

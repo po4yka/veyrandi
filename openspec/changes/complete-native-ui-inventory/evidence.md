@@ -426,3 +426,11 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - Generalizes exact unit-price formatting as `capitalAmount(Money)` and updates every current caller. Cash display still uses minor-unit precision. Monetary quantities show an unrounded finite decimal when supported by Core, otherwise their exact reduced fraction and ISO currency.
 - Gated green `capital-format-commit/.local-output/capital-format-green-4.log`: eight methods in three suites, sub-cent full cost, EN/RU/JPY, original128-scale prices, exact100/3 EUR and non-money rejection. The prior runtime run exposed an unsupported128 quantization policy; Core's supported127 policy now preserves exact fractions outside that finite conversion.
 - Native workflow red confirms valid0.0001 Save remains disabled; parser/detail integration follows. Scoped strict lint/format and regenerated graph passed.
+
+
+### Durable investment owners and manual quote preparation
+
+- Durable asset/holding owners preserve full quantity, ownership, original basis, opening lot identity and selected quote history. Creation is noncash; private restore retains original facts without execution authority.
+- Expected public red `a-investment-owner-red.log` had two owner/rational issues. Independent gated green `investment-owner-commit-current/.local-output/owner-independent.log`: eleven Persistence methods in five suites, four Core methods in four suites, three Card methods and nine Application methods including debt regressions, exit 0. Agent broader owner suite passed67 Core methods.
+- Actual-store tests cover restart/archive/private restore, unknown basis, before-save/read-only failure, lost acknowledgement and original replay. Manual quote preparation changes valuation and retained price facts only. Percent conversion uses the tested exact exponent shift.
+- Closed operation consumers include scope checks and common native review rendering. Six EN/RU labels are retained. Scoped format and strict lint with repository nested test budgets passed; graph regenerated from current HEAD. Native owner/quote routes, trades and opening correction remain separate commits.

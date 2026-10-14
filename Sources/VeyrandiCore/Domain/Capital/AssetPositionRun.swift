@@ -64,19 +64,33 @@ public enum AssetPositionRun {
         currentBasis: CalculationReadBasis
     ) throws -> FinancialCalculationResult<AssetHolding> {
         try context.requireCurrent(currentBasis)
-        try input.position.metadata.require(spaceID: context.basis.spaceID)
-        try input.asset.metadata.require(spaceID: context.basis.spaceID)
+        try validateInput(input, space: context.basis.spaceID, cutoff: context.cutoff)
+        let captured = try context.capturing(input.capturedRecords())
+        guard input.position.metadata.state.hasFinancialEffect else {
+            return try FinancialCalculationResult(
+                context: captured, formula: "asset-holding", value: nil,
+                gaps: ["inactive position"])
+        }
+        var state = AssetHoldingState(input: input)
+        try state.reduce(to: context.cutoff)
+        return try FinancialCalculationResult(
+            context: captured, formula: "asset-holding", value: state.value(context: captured),
+            gaps: state.gaps)
+    }
+
+    static func validateInput(_ input: AssetPositionInput, space: SpaceID, cutoff: FinancialDate) throws {
+        try input.position.metadata.require(spaceID: space)
+        try input.asset.metadata.require(spaceID: space)
         guard input.asset.id == input.position.asset.id else {
             throw DomainValidationError.invalidValue("holding asset")
         }
-        try CapitalArithmetic.scoped(input.movements, space: context.basis.spaceID)
-        try CapitalArithmetic.scoped(input.actions, space: context.basis.spaceID)
-        try CapitalArithmetic.scoped(input.events, space: context.basis.spaceID)
-        try CapitalArithmetic.scoped(input.accountUnits, space: context.basis.spaceID)
+        try CapitalArithmetic.scoped(input.movements, space: space)
+        try CapitalArithmetic.scoped(input.actions, space: space)
+        try CapitalArithmetic.scoped(input.events, space: space)
+        try CapitalArithmetic.scoped(input.accountUnits, space: space)
         try input.requireSideInputKeys()
         try requireSuppliedCosts(input)
-        let captured = try context.capturing(input.capturedRecords())
-        guard input.position.basis.asOf <= context.cutoff else {
+        guard input.position.basis.asOf <= cutoff else {
             throw DomainValidationError.outOfRange("holding opening date")
         }
         for movement in input.movements where movement.metadata.state.hasFinancialEffect {
@@ -86,16 +100,6 @@ public enum AssetPositionRun {
         }
         try CapitalCashLink.validate(input)
         try input.asset.definition.requireQuantity(input.position.basis.quantity)
-        guard input.position.metadata.state.hasFinancialEffect else {
-            return try FinancialCalculationResult(
-                context: captured, formula: "asset-holding", value: nil,
-                gaps: ["inactive position"])
-        }
-        var state = AssetHoldingState(input: input, context: captured)
-        try state.reduce(to: context.cutoff)
-        return try FinancialCalculationResult(
-            context: captured, formula: "asset-holding", value: state.value,
-            gaps: state.gaps)
     }
 
     /// Supplied movement and adjustment costs are non-negative money in the one cost currency of the position.

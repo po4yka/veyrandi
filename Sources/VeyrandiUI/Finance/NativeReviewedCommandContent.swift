@@ -39,6 +39,8 @@
         // swiftlint:disable:next cyclomatic_complexity
         @ViewBuilder private func content(_ operation: LedgerCommandOperation) -> some View {
             switch operation {
+            case .investmentAsset(let value): investmentAsset(value)
+            case .investmentHolding(let value): investmentHolding(value)
             case .reviewedDebtSettlement(let value): repayment(value)
             case .debt(let value): debt(value)
             case .account(let value): Text(verbatim: value.name)
@@ -79,6 +81,50 @@
                     NativeTransactionRow(event: event)
                 }
             }
+        }
+
+        @ViewBuilder private func investmentAsset(_ value: InvestmentAsset) -> some View {
+            Text.shell("Investment holding")
+            if !hidden { Text(verbatim: value.asset.definition.name) }
+            if let quote = value.quotes.first(where: { $0.id == value.selectedQuote?.id }) {
+                LabeledContent {
+                    if hidden {
+                        Text.shell("Amounts are hidden")
+                    } else {
+                        Text(verbatim: Localizer(locale: locale).capitalAmount(quote.basis.unitPrice)).monospacedDigit()
+                    }
+                } label: {
+                    Text.shell("Selected unit price")
+                }
+                Text(verbatim: quote.basis.unitPrice.currency.code)
+                date(quote.basis.financialDate)
+            }
+        }
+
+        @ViewBuilder private func investmentHolding(_ value: InvestmentHoldingPlan) -> some View {
+            LabeledContent {
+                if hidden {
+                    Text.shell("Amounts are hidden")
+                } else {
+                    Text(
+                        verbatim: value.position.basis.quantity.decimalValue.formatted(
+                            .number.locale(locale).precision(.fractionLength(0...38))))
+                }
+            } label: {
+                Text.shell("Position quantity")
+            }
+            LabeledContent {
+                if hidden {
+                    Text.shell("Amounts are hidden")
+                } else {
+                    Text(verbatim: Localizer(locale: locale).ownershipPercent(value.position.basis.ownership))
+                }
+            } label: {
+                Text.shell("Ownership")
+            }
+            if let cost = value.position.basis.cost { money(cost) } else { Text.shell("Unknown cost basis") }
+            Text(verbatim: value.costCurrency.code)
+            date(value.position.basis.asOf)
         }
 
         @ViewBuilder private func fundingUse(_ value: ReviewedFundingUse) -> some View {

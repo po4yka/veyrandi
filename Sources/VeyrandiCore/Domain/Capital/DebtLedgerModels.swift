@@ -41,5 +41,9 @@ public struct DebtPlan: Hashable, Sendable {
 
 public struct LedgerCapitalCatalog: Hashable, Sendable {
     public let debts: [DebtPlan]
-    public init(debts: [DebtPlan] = []) { self.debts = debts }
+    public let assets: [InvestmentAsset]
+    public let holdings: [InvestmentHoldingPlan]
+    public init(debts: [DebtPlan] = [], assets: [InvestmentAsset] = [], holdings: [InvestmentHoldingPlan] = []) {
+        self.debts = debts; self.assets = assets; self.holdings = holdings
+    }
 }

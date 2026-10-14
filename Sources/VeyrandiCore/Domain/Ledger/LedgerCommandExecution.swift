@@ -36,7 +36,7 @@ extension LedgerBook {
             planning: .init(
                 budgets: next.budgets, targets: next.targets, goals: next.goals, allocations: next.allocations,
                 uses: next.uses),
-            capital: .init(debts: next.debts),
+            capital: .init(debts: next.debts, assets: next.assets, holdings: next.holdings),
             execution: .init(
                 journal: journal + [record], trash: next.trash, revisions: nextRevisions,
                 importedReceipts: execution.importedReceipts))
@@ -118,7 +118,7 @@ extension LedgerBook {
 
     func metadata(for target: LedgerEntityReference) -> RecordMetadata? {
         switch target {
-        case .debt(let ref): capital.debts.first { $0.debt.id == ref.id }?.debt.metadata
+        case .asset, .assetPosition, .debt: capitalMetadata(for: target)
         case .account(let ref): accounts.first { $0.id == ref.id }?.metadata
         case .unit(let ref): units.first { $0.id == ref.id }?.metadata
         case .opening(let ref): openings.first { $0.id == ref.id }?.metadata
@@ -130,22 +130,15 @@ extension LedgerBook {
         }
     }
 
-    private func planningMetadata(for target: LedgerEntityReference) -> RecordMetadata? {
-        switch target {
-        case .budget(let ref): planning.budgets.first { $0.budget.id == ref.id }?.budget.metadata
-        case .fundingTarget(let ref): planning.targets.first { $0.id == ref.id }?.metadata
-        case .goal(let ref): planning.goals.first { $0.id == ref.id }?.metadata
-        case .fundingAllocation(let ref): planning.allocations.first { $0.id == ref.id }?.metadata
-        case .fundingUse(let ref): planning.uses.first { $0.id == ref.id }?.metadata
-        default: nil
-        }
-    }
-
     /// Metadata of every entity by reference, built once per read. The first record wins on a duplicate ID.
     func metadataIndex() -> [LedgerEntityReference: RecordMetadata] {
         var index: [LedgerEntityReference: RecordMetadata] = [:]
         func add(_ reference: LedgerEntityReference, _ metadata: RecordMetadata) {
             if index[reference] == nil { index[reference] = metadata }
+        }
+        for value in capital.assets { add(.asset(.init(spaceID: spaceID, id: value.asset.id)), value.asset.metadata) }
+        for value in capital.holdings {
+            add(.assetPosition(.init(spaceID: spaceID, id: value.position.id)), value.position.metadata)
         }
         for value in capital.debts { add(.debt(.init(spaceID: spaceID, id: value.debt.id)), value.debt.metadata) }
         for value in accounts { add(.account(.init(spaceID: spaceID, id: value.id)), value.metadata) }
@@ -174,9 +167,8 @@ extension LedgerBook {
         let before: LedgerRevisionSnapshot?
         let after: LedgerRevisionSnapshot?
         switch target {
-        case .debt(let ref):
-            before = capital.debts.first { $0.debt.id == ref.id }.map { .debt($0) }
-            after = next.debts.first { $0.debt.id == ref.id }.map { .debt($0) }
+        case .asset, .assetPosition, .debt:
+            return capitalOwnerChange(target, next: next, reason: reason)
         case .budget, .fundingTarget, .goal, .fundingAllocation:
             return planningOwnerChange(target, next: next, reason: reason)
         case .event(let ref):

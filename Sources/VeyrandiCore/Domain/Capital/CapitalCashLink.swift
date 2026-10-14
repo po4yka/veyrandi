@@ -48,7 +48,10 @@ public enum CapitalReconciliation {
         guard holding.position == history.inventory.position, holding.asOf == history.asOf else {
             throw DomainValidationError.conflict
         }
-        let quantity = try history.inventory.lots.reduce(ExactDecimal.zero) { try $0.adding($1.quantity) }
-        guard quantity == holding.quantity else { throw DomainValidationError.conflict }
+        try requireMatching(quantity: holding.quantity, inventory: history.inventory)
+    }
+    static func requireMatching(quantity: ExactDecimal, inventory: CostBasisInventory) throws {
+        let total = try inventory.lots.reduce(ExactDecimal.zero) { try $0.adding($1.quantity) }
+        guard quantity == total else { throw DomainValidationError.conflict }
     }
 }

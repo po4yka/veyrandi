@@ -2,7 +2,6 @@ import Foundation
 
 struct AssetHoldingState {
     let input: AssetPositionInput
-    let context: FinancialCalculationContext
     var asset: ScopedReference<Asset>
     var quantity: ExactDecimal
     var basis: ExactQuantity?
@@ -10,9 +9,8 @@ struct AssetHoldingState {
     var gaps: [String] = []
     var asOf: FinancialDate
 
-    init(input: AssetPositionInput, context: FinancialCalculationContext) {
+    init(input: AssetPositionInput) {
         self.input = input
-        self.context = context
         asOf = input.position.basis.asOf
         if input.position.basis.cost == nil && input.position.basis.quantity.isPositive {
             gaps.append("unknown opening basis")
@@ -21,7 +19,7 @@ struct AssetHoldingState {
         quantity = input.position.basis.quantity
         basis = input.position.basis.cost.map(MoneyCalculations.quantity)
     }
-    var value: AssetHolding {
+    func value(context: FinancialCalculationContext) -> AssetHolding {
         AssetHolding(
             context: context, input: input, asOf: asOf, asset: asset, quantity: quantity,
             ownership: input.position.basis.ownership,

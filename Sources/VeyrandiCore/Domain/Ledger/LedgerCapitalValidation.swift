@@ -1,5 +1,6 @@
 extension LedgerBook {
     func validateCapital() throws {
+        try validateInvestments()
         guard capital.debts.count <= 4096 else { throw DomainValidationError.outOfRange("debt portfolio") }
         try PlanningValidation.unique(capital.debts.map { $0.debt.id })
         try PlanningValidation.unique(capital.debts.flatMap { $0.terms.map(\.id) })
@@ -26,7 +27,11 @@ extension LedgerBook {
 
 extension LedgerCommandOperation {
     func requireFinancialOwnerSpace(_ spaceID: SpaceID) throws {
-        if case .debt(let value) = self {
+        if case .investmentAsset(let value) = self {
+            try value.asset.metadata.require(spaceID: spaceID)
+        } else if case .investmentHolding(let value) = self {
+            try value.position.metadata.require(spaceID: spaceID)
+        } else if case .debt(let value) = self {
             try value.debt.metadata.require(spaceID: spaceID)
         } else if case .reviewedDebtSettlement(let value) = self {
             try value.source.debt.metadata.require(spaceID: spaceID)

@@ -4,7 +4,7 @@ extension CostBasisEngine {
         currentBasis: CalculationReadBasis
     ) throws -> FinancialCalculationResult<CostBasisHistory> {
         try context.requireCurrent(currentBasis)
-        try CostBasisHistoryValidation.validate(records, context: context)
+        try CostBasisHistoryValidation.validate(records, space: context.basis.spaceID, cutoff: context.cutoff)
         let captured = try context.capturing(
             CapitalArithmetic.inputs([records.position])
                 + CapitalArithmetic.inputs(records.lots) + CapitalArithmetic.inputs(records.trades)

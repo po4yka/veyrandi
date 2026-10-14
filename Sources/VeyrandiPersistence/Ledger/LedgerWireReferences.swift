@@ -5,7 +5,7 @@ struct LedgerWireEntityReference: Codable {
     enum Kind: String, Codable {
         case account, unit, opening, event, component, classification, draft, importBatch, attachment, evidence,
             movement, category, tag, counterparty, template, rule, importRow, reconciliation, refund, budget,
-            fundingTarget, goal, fundingAllocation, fundingUse, debt
+            fundingTarget, goal, fundingAllocation, fundingUse, debt, asset, assetPosition
     }
     let kind: Kind
     let reference: LedgerWireReference
@@ -34,6 +34,8 @@ struct LedgerWireEntityReference: Codable {
         case .refund(let ref): kind = .refund; reference = .init(ref)
         case .budget(let ref): kind = .budget; reference = .init(ref)
         case .fundingTarget(let ref): kind = .fundingTarget; reference = .init(ref)
+        case .asset(let ref): kind = .asset; reference = .init(ref)
+        case .assetPosition(let ref): kind = .assetPosition; reference = .init(ref)
         case .debt(let ref): kind = .debt; reference = .init(ref)
         case .goal(let ref): kind = .goal; reference = .init(ref)
         case .fundingAllocation(let ref): kind = .fundingAllocation; reference = .init(ref)
@@ -65,6 +67,8 @@ struct LedgerWireEntityReference: Codable {
         case .refund: .refund(reference.value())
         case .budget: .budget(reference.value())
         case .fundingTarget: .fundingTarget(reference.value())
+        case .asset: .asset(reference.value())
+        case .assetPosition: .assetPosition(reference.value())
         case .debt: .debt(reference.value())
         case .goal: .goal(reference.value())
         case .fundingAllocation: .fundingAllocation(reference.value())
