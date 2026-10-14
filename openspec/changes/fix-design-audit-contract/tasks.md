@@ -15,7 +15,7 @@
 - [x] 2.4 Motion tokens (DM-06).
 - [x] 2.5 Category colors beyond eight (DM-08).
 - [x] 2.6 State and recovery rows (DM-09).
-- [ ] 2.7 iPad contract (DM-11).
+- [x] 2.7 iPad contract (DM-11).
 - [ ] 2.8 Accessibility baseline (DM-12).
 - [ ] 2.9 Open decisions and unaccepted mockup proposals (DM-05, DM-10).
 - [ ] 2.10 Fixed English names (DM-27).

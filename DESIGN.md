@@ -1438,6 +1438,22 @@ The iPad is an adaptive workspace, not a fixed enlarged phone canvas. Preserve
 selection and drafts on resizing, rotation, keyboard appearance, and sidebar
 collapse. Large text can reduce the number of dashboard columns.
 
+**Design defaults for iPad:** the thresholds are prototype values until a Simulator
+check confirms them.
+
+- Width classes: a window of about 700 pt or more is regular width, and a narrower
+  window uses the iPhone layout. The sidebar is visible from about 1100 pt, an overlay
+  between 700 and 1100 pt, and absent in compact width.
+- Dashboard columns: no fixed count. The number of columns follows the window width,
+  and a compact tile is at least 180 pt wide. When a column is so narrow that an
+  amount wraps, the layout uses fewer columns. At accessibility text sizes the tiles
+  use one column.
+- Records: Transactions shows a list and a detail pane in regular width. Other
+  root screens keep one content column that grows to the readable width.
+- Sheets: a small sheet is a popover; entry and review use the large or form sheet size.
+- Keyboard: the menu bar offers Add (⌘N), Search (⌘F), Settings (⌘,), and the five
+  destinations (⌘1 to ⌘5). Every command also has a visible route.
+
 Accessibility is part of every screen contract:
 
 - Dynamic Type through accessibility sizes; readable titles, wrapped labels,
