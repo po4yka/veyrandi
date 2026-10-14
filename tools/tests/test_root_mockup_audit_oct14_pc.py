@@ -519,6 +519,49 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             run("S.lang='en'; render()");
         """)
 
+    # CC-09, CC-19 (hand-off of the catalogs lane): the sticker pill has an edge, and every chip style sits on one baseline
+    EDGE_HELPERS = """const rgba = (c) => { if (c.startsWith('color(')) { const m = c.match(/color\\(srgb ([^)]+)\\)/)[1].split(/[ \\/]+/).map(Number); return { r: m[0] * 255, g: m[1] * 255, b: m[2] * 255, a: m.length > 3 ? m[3] : 1 }; } const m = c.match(/rgba?\\(([^)]+)\\)/)[1].split(/[ ,\\/]+/).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
+const over = (top, under) => ({ r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1 });
+const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+"""
+    BASE_JS = r"""
+const ctx = document.createElement('canvas').getContext('2d');
+const base = (node, last) => { const cs = getComputedStyle(node.parentElement); ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const r = document.createRange(); r.selectNodeContents(node); const rects = r.getClientRects(); return (last ? rects[rects.length - 1] : rects[0]).top + ctx.measureText('Hx').fontBoundingBoxAscent; };
+const firstText = (el) => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (n.textContent.trim()) return n; } return null; };
+const host = document.querySelector('.lead'); const out = {};
+for (const chips of ['sticker', 'flat']) {
+  S.chips = chips;
+  for (const [k, id] of [['category', 'housing'], ['account', {kind:'account', name:'Everyday', icon:'landmark'}], ['trip', {kind:'trip', name:'Tbilisi trip', icon:'luggage'}]]) {
+    const p = document.createElement('p'); p.className = 'sent'; p.style.width = '420px';
+    p.innerHTML = 'Spent on ' + echip(id) + ' today';
+    host.appendChild(p);
+    const chip = p.querySelector('.chip:not(.plain)');
+    out[chips + ':' + k] = chip.previousSibling ? +(base(firstText(chip.querySelector('.cx-nm') || chip), false) - base(chip.previousSibling, true)).toFixed(2) : null;
+  }
+}
+return out;"""
+
+    def test_every_root_chip_style_sits_on_the_baseline_of_its_sentence(self):
+        got = render('root-screens.html', 'screen=overview&frame=1', self.BASE_JS)
+        self.assertEqual(len(got), 6, got)
+        for case, offset in got.items():
+            self.assertLessEqual(abs(offset), 0.6, 'the chip text sits on the sentence baseline: ' + json.dumps(got))
+
+    def test_the_white_sticker_pill_on_paper_has_a_drawn_edge_in_light_and_dark(self):
+        for mode in ('light', 'dark'):
+            got = render('root-screens.html', 'screen=overview&frame=1&mode=' + mode, self.EDGE_HELPERS + """
+              const lead = document.querySelector('.lead'), chip = lead.querySelector('.sent .chip:not(.plain)');
+              const cs = getComputedStyle(chip), ground = rgba(getComputedStyle(lead).backgroundColor);
+              const line = cs.boxShadow.match(/(rgba?|color)\\([^)]*\\)/);
+              const pill = over(rgba(cs.backgroundColor), ground), edge = over(rgba(line ? line[0] : 'rgba(0, 0, 0, 0)'), ground);
+              return {shadow: cs.boxShadow, cls: chip.className, edgeToPill: +ratio(edge, pill).toFixed(2), edgeToGround: +ratio(edge, ground).toFixed(2)};
+            """)
+            self.assertIn('inset', got['shadow'], mode + ': ' + json.dumps(got))
+            self.assertGreaterEqual(got['edgeToPill'], 1.2, mode + ': ' + json.dumps(got))
+            self.assertGreaterEqual(got['edgeToGround'], 1.4, mode + ': ' + json.dumps(got))
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """

@@ -181,10 +181,10 @@ aside h2:first-child{margin-top:0}
 button.sent:focus-visible{outline:2px solid var(--tint);outline-offset:6px;border-radius:4px}
 .sent .v{color:var(--lead-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sent .nb{white-space:nowrap}
-.chip{display:inline-flex;align-items:center;gap:5px;padding:.1em .5em .1em .38em;border-radius:999px;background:color-mix(in srgb,var(--chipc) var(--lead-mix),var(--lead));color:var(--lead-ink);font:500 .86em var(--font-display);white-space:nowrap;vertical-align:-.06em}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:.1em .5em .1em .38em;border-radius:999px;background:color-mix(in srgb,var(--chipc) var(--lead-mix),var(--lead));color:var(--lead-ink);font:500 .86em var(--font-display);white-space:nowrap;vertical-align:-.176em}
 .chip .lc{width:1em;height:1em;color:var(--chipc)}
 /* sticker chip: pill in the sheet fill, die-cut tile overlapping its leading edge */
-.chip.sticker{position:relative;padding:.08em .45em .08em 1.16em;margin-left:.5em;background:var(--chip-bg,var(--lead-fill));color:var(--lead-ink);font-weight:500;overflow:visible;line-height:1.2;vertical-align:.04em;--stk-key:var(--lead);--stk-sh:0 0 #0000}
+.chip.sticker{position:relative;padding:.08em .45em .08em 1.16em;margin-left:.5em;background:var(--chip-bg,var(--lead-fill));color:var(--lead-ink);font-weight:500;overflow:visible;line-height:1.2;vertical-align:0;--stk-key:var(--lead);--stk-sh:0 0 #0000;box-shadow:inset 0 0 0 .5px var(--chip-edge,var(--sep))}
 .app:not(.dark):not(.ink) .chip.sticker{--chip-bg:#FFF;--stk-key:#FFF;--stk-sh:0 .16em .32em rgba(0,0,0,.28)}
 .chip.sticker .stk{position:absolute;left:-.46em;top:50%;width:1.18em;height:1.18em;margin-top:-.59em;border-radius:34%;background:var(--chipc);display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);box-shadow:0 0 0 .115em var(--stk-key),var(--stk-sh);z-index:1}
 .chip.sticker .stk .lc{width:.8em;height:.8em;color:var(--on-identity);stroke-width:2.2} /* the mark ink of every sticker tile: the generated --on-identity */
@@ -705,7 +705,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 
 /* ===== chips (stickers fragment). Solid colors only: no gradient and no glass material. ===== */
 /* --- flat (alternative): the original rules, unchanged --- */
-.chip{display:inline-flex;align-items:center;gap:5px;padding:.1em .5em .1em .38em;border-radius:999px;background:color-mix(in srgb,var(--chipc) var(--lead-mix),var(--lead));color:var(--lead-ink);font:500 .86em var(--font-display);white-space:nowrap;vertical-align:-.06em}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:.1em .5em .1em .38em;border-radius:999px;background:color-mix(in srgb,var(--chipc) var(--lead-mix),var(--lead));color:var(--lead-ink);font:500 .86em var(--font-display);white-space:nowrap;vertical-align:-.176em}
 .chip .lc{width:1em;height:1em;color:var(--chipc);flex:none}
 .chip.neutral{background:var(--lead-fill)}
 .chip.neutral .lc{color:var(--lead-ink)}
@@ -738,7 +738,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .chip.cx:not(.plain){align-items:baseline}
 .chip.cx .cx-lw>i{align-self:center}
 /* the original flat chip takes its baseline from the bottom of its glyph; a new flat chip moves up by the same amount to align with it */
-.chip.cx-ent:not(.sticker):not([class*=" st-"]):not(.plain){vertical-align:.083em}
+.chip.cx-ent:not(.sticker):not([class*=" st-"]):not(.plain){vertical-align:0} /* every chip style sits on the baseline of its sentence, measured from the font ascent (hand-off CC-19) */
 /* a glyph in the text run */
 .chip .cx-gl{display:inline-flex;align-items:center;flex:none;color:var(--gc)}
 .chip .cx-gl .lc{color:var(--gc)}
@@ -767,7 +767,8 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 /* --- capsules with a tile (sticker, tile, stack, disc): not taller than the sentence line.
    The capsule is 1.36 em of the chip font, and a tile is at most 1.18 em. A short trailing pad keeps punctuation close.
    The .04 em lift centers the capsule in the line box, so the line does not grow. --- */
-.chip.st-stk:not(.plain),.chip.st-tile:not(.plain),.chip.st-stack:not(.plain),.chip.st-disc:not(.plain){line-height:1.2;padding-top:.08em;padding-bottom:.08em;padding-right:.45em;vertical-align:.04em}
+.chip.st-stk:not(.plain),.chip.st-tile:not(.plain),.chip.st-stack:not(.plain),.chip.st-disc:not(.plain){line-height:1.2;padding-top:.08em;padding-bottom:.08em;padding-right:.45em;vertical-align:0;box-shadow:inset 0 0 0 .5px var(--chip-edge,var(--sep))} /* the pill has an edge: the white pill on Paper is 1.1:1 against the ground (hand-off CC-09) */
+.app.dark .chip.sticker:not(.plain),.app.dark .chip.st-stk:not(.plain),.app.dark .chip.st-tile:not(.plain),.app.dark .chip.st-stack:not(.plain),.app.dark .chip.st-disc:not(.plain){--chip-edge:color-mix(in srgb,var(--label) 30%,transparent)} /* the separator is too close to the dark pill: 1.1:1 */
 
 /* --- sticker: a tilted solid tile over the leading edge of a neutral pill. The pill is white on Paper. --- */
 .chip.st-stk:not(.plain){position:relative;padding-left:1.16em;margin-left:.5em;background:var(--chip-bg,var(--lead-fill));overflow:visible}

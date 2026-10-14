@@ -203,3 +203,9 @@ Declined findings are listed here with the reason.
 - Red: `test_an_empty_capital_list_names_the_next_step_and_hides_the_archive_toggle`: an empty Jobs list showed an "Include archived" toggle over "No records yet." and nothing about what to do.
 - Fix: the toggle shows only when the list holds an archived record. The empty state keeps "No records yet." and adds one sentence for each of the nine kinds (for jobs: "Add a job to estimate pay from shifts."; RU «Добавьте работу, чтобы оценивать оплату по сменам.»).
 - Green: the new test passes; `test_matrix_empty_context` 6 (the nine empty contexts still read "No records yet"); `test_capital_life_workflows` 32.
+
+## Sticker chip edge and one baseline (hand-off of the catalogs lane: CC-09, CC-19)
+
+- Root has both defects. Red: `test_every_root_chip_style_sits_on_the_baseline_of_its_sentence` (headless Chrome, text baseline measured from the font ascent, the method of the catalogs test): the sticker chip text sat 0.75 px above the sentence baseline, the flat category chip 2.2 px, and the flat entity chips 1.56 px (tolerance 0.6). `test_the_white_sticker_pill_on_paper_has_a_drawn_edge_in_light_and_dark`: the white pill on the Paper lead (255 over 242, 247) had `box-shadow: none`.
+- Fix: every chip style uses the offsets that measure 0.00 (sticker and capsule styles 0, flat entity chip 0, the original flat chip -0.176em); the sticker pill and the capsule styles draw a 0.5 pt inset edge from `--sep` (`--chip-edge`), and in dark mode from 30 percent of the label color, because the dark separator is 1.1:1 against the pill. Edge against pill 1.87 and against ground 1.67 in light; at least 1.2 and 1.4 in dark (the thresholds of the catalogs test).
+- Green: both new tests pass. Render: `.local-output/fix-pc/chip-after.png`.
