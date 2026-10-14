@@ -16,3 +16,9 @@ Render files are in `.local-output/fix-widgets-calendar/` (ignored by git).
 - Red: `python3 -m unittest tools.tests.test_widgets_audit_oct14`: 2 expected failures (a fourth line when stale, no amount cell, the days replaced by the time).
 - Green: the module, 6 passed; `test_widget*.py`: 15 passed.
 - Render: `wc01-after.png` (stale, amounts allowed): the Upcoming rectangle shows the date, "Weekly groceries" with a fixed "€45", and one status line with the time; the Budget rectangle keeps "€108 over · 6 days". An over gauge shows no stray dot.
+
+## WC-07, WC-29 Hidden mode captions and Budget charts
+
+- Red: `test_widgets_audit_oct14`: 2 expected failures (hidden Budget medium and large drew a chart; captions printed "Amounts hidden").
+- Green: the module, 8 passed; `test_widget*.py` passed.
+- Render: `wc07-after.png` (hidden Budget small, large: no stray line, the days left, the rows at the bottom edge).

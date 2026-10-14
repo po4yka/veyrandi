@@ -113,6 +113,31 @@ class WidgetsAuditOct14(unittest.TestCase):
             }
         """)
 
+    # WC-07: hidden Budget medium and large draw no pace chart, keep the track and the days left.
+    def test_wc07_hidden_budget_has_no_chart_and_keeps_the_days_left(self):
+        self.run_script("""
+            app.run('S.hidden = true;');
+            for (const size of ['m', 'l']) {
+              const d = html(`WIDGETS.budget.${size}()`);
+              assert.equal(d.querySelector('svg.chart'), null, size + ': no pace chart or even-pace line');
+              assert.ok(d.querySelector('.bar'), size + ': the track stays');
+              assert.ok(/6 days left/.test(d.textContent), size + ': the days left stay: ' + d.textContent);
+            }
+        """)
+
+    # WC-29: the dots say it; the visible captions keep their facts and drop the words. The spoken label keeps them.
+    def test_wc29_hidden_captions_do_not_repeat_amounts_hidden(self):
+        self.run_script("""
+            app.run('S.hidden = true;');
+            const all = [['cash', 'sml'], ['budget', 'sml'], ['accounts', 'sm'], ['upcoming', 'ml'], ['networth', 'sm'], ['trip', 'sm']];
+            for (const [name, sizes] of all) for (const size of sizes) {
+              const d = html(`WIDGETS.${name}.${size}()`);
+              assert.ok(!/Amounts hidden/i.test(d.textContent), `${name}.${size}: ${d.textContent}`);
+              assert.ok(/amounts hidden/.test(d.querySelector('.w').getAttribute('aria-label')), `${name}.${size} keeps the spoken words`);
+            }
+            assert.ok(/Sep · Difference/.test(text('WIDGETS.cash.s()')), 'the caption still names the figure');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()
