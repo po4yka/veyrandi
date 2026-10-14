@@ -63,7 +63,7 @@ xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme Veyrandi \
     -configuration Debug -destination "platform=iOS Simulator,id=$VEYRANDI_SIMULATOR_ID" \
     -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
     -derivedDataPath "$derived_data" \
-    -resultBundlePath "$result_path" CODE_SIGNING_ALLOWED=NO \
+    -resultBundlePath "$result_path" CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
     "${selection[@]}" \
     test > .local-output/test-ios.log 2>&1 || test_status=$?
 if [ "$test_status" -ne 0 ]; then tail -100 .local-output/test-ios.log; fi
