@@ -23,18 +23,25 @@ final class StoredAnalysisRun {
 public actor SwiftDataAnalysisHistoryStore: NativeAnalysisHistoryStore {
     private let container: ModelContainer
     private let gate: LedgerStoreGate
-    public init(storeURL: URL, storageAllowsSave: Bool = true) throws {
-        gate = LedgerStoreGate.forStore(storeURL)
+    private let spaceID: SpaceID
+    public init(storeURL: URL, spaceID: SpaceID, storageAllowsSave: Bool = true) throws {
+        let gate = LedgerStoreGate.forStore(storeURL)
+        self.gate = gate; self.spaceID = spaceID
         let schema = Schema([StoredAnalysisRun.self])
         let configuration = ModelConfiguration(
             "AnalysisHistory", schema: schema, url: storeURL, allowsSave: storageAllowsSave,
             cloudKitDatabase: .none)
-        container = try ModelContainer(for: schema, configurations: [configuration])
+        container = try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
+            return try ModelContainer(for: schema, configurations: [configuration])
+        }
     }
     public func records(
         spaceID: SpaceID, principal: EntityID<LocalIdentity>, storeID: UUID
     ) throws -> [NativeAnalysisRecord] {
         try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: self.spaceID)
+            guard spaceID == self.spaceID else { throw DomainValidationError.scopeMismatch }
             try Task.checkCancellation()
             let space = spaceID.rawValue, owner = principal.rawValue
             let descriptor = FetchDescriptor<StoredAnalysisRun>(
@@ -48,6 +55,8 @@ public actor SwiftDataAnalysisHistoryStore: NativeAnalysisHistoryStore {
     }
     public func save(_ record: NativeAnalysisRecord, expectedRevision: Revision?) throws -> NativeAnalysisRecord {
         try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
+            guard record.prepared.source.spaceID == spaceID else { throw DomainValidationError.scopeMismatch }
             try Task.checkCancellation(); try record.validate()
             let context = context(), id = record.prepared.request.run.id.rawValue
             let rows = try context.fetch(FetchDescriptor<StoredAnalysisRun>(predicate: #Predicate { $0.id == id }))

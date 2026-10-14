@@ -363,3 +363,10 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - Green: `data-foundation-current/.local-output/data-independent.log`, gated Swift package filtered Data/Restore/Local tests, exit 0. The real reader covers exact 150,000-byte data, mismatch past the 64 KiB boundary, truncation, missing/directory/oversized input and cancellation.
 - Native integration already observed with the same reader: `complete-data-native-positive-2.xcresult`, actual protected backup, selected Files destination and verified original bytes; restore/Open/relaunch passed in 109.941 seconds. Hidden adversarial review passed in 122.940 seconds on the dedicated iPhone 17.
 - Scoped SwiftLint and swift-format passed. This commit adds selected-file verification only; native presentation and durable delivery remain separate work.
+
+
+### Retired local analysis stores
+
+- The analysis-history adapter requires its selected space identity and rejects initialization, reads and saves after that book is retired. The app and actual-store callers supply the identity.
+- Public actual-store red/green was observed in `b/analysis-retirement-*.log`; independent gated Data/Restore/Local regression passed in `data-foundation-current/.local-output/data-independent.log` (27 Persistence methods in 13 suites, 29 Integration methods in 10 suites; exit 0).
+- All affected files pass scoped format and strict lint. The broader lint command found two pre-existing formatting failures in NativeRecordActions and NativeRecordRecoveryTests; no affected Data/Analysis file failed. This slice does not implement live cloud or provider deletion.

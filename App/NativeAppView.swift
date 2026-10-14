@@ -191,7 +191,7 @@ private struct NativeStoreConfiguration: Sendable {
             currency: SwiftDataCurrencyStore(
                 storeURL: preferenceURL.appending(path: "currency.sqlite")),
             history: SwiftDataAnalysisHistoryStore(
-                storeURL: url.deletingLastPathComponent().appending(path: "analysis-history.sqlite")),
+                storeURL: url.deletingLastPathComponent().appending(path: "analysis-history.sqlite"), spaceID: spaceID),
             notifications: SwiftDataNotificationStore(
                 storeURL: preferenceURL.appending(path: "notifications.sqlite")),
             reviews: reviews,
