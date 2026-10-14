@@ -392,6 +392,16 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             assert.ok(/Weekly groceries/.test(flat('#scroll')) && /Music streaming/.test(flat('#scroll')), 'English keeps the seed names');
         """)
 
+    # PC-22
+    def test_the_month_grid_total_names_the_days_it_covers(self):
+        self.assert_script("""
+            run("S.screen='planning'; render()"); click('agenda-expand');
+            const cap = flat('#sheet .cap, [role="dialog"] .cap');
+            assert.ok(/Planned · 24–30 Sep · 2 items/.test(cap), 'the total under September covers 24 to 30 Sep, and says so: ' + cap);
+            run("closeSheet(true); S.lang='ru'; render()"); click('agenda-expand');
+            assert.ok(/Запланировано · 24–30 сент\\. · 2 платежа/.test(flat('[role="dialog"] .cap')), 'RU: ' + flat('[role="dialog"] .cap'));
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """

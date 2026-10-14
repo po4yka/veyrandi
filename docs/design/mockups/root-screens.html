@@ -3992,7 +3992,8 @@ function monthBody() {
   const items = monthItems(view, month), total = items.reduce((sum, x) => sum + actualMinor(x.v.toFixed(2)), 0) / 100;
   const days = new Set(items.map((x) => x.iso)).size;
   const seg = `<div class="seg viewseg" role="group" aria-label="${esc(tr('View'))}">${[['planned', 'Planned'], ['recorded', 'Recorded']].map(([key, label]) => `<button type="button" data-action="month-view:${key}" aria-pressed="${view === key}">${tr(label)}</button>`).join('')}</div>`;
-  const cap = view === 'planned' ? msg('monthPlannedCap', { count: countText(items.length, 'item', 'items', 'платёж', 'платежа', 'платежей') }) : msg('monthRecordedCap', { count: countText(items.length, 'record', 'records', 'операция', 'операции', 'операций'), date: fixtureDate(TODAY.label) });
+  const monthEnd = new Date(Date.UTC(2026, month + 1, 0)).getUTCDate(), from = Math.max(1, month === 8 ? Number(REC_WIN[0].slice(8)) : 1), to = Math.min(monthEnd, month === 9 ? Number(REC_WIN[1].slice(8)) : monthEnd); /* planned items cover only the next 14 days: the total says which days (audit PC-22) */
+  const cap = view === 'planned' ? msg('monthPlannedCap', { dates: dateRange(from, to, month === 8 ? 'Sep' : 'Oct'), count: countText(items.length, 'item', 'items', 'платёж', 'платежа', 'платежей') }) : msg('monthRecordedCap', { count: countText(items.length, 'record', 'records', 'операция', 'операции', 'операций'), date: fixtureDate(TODAY.label) });
   const figs = `<div class="figs"><div class="f"><div class="k">${tr('Days with items')}</div><div class="v">${days}</div></div><div class="f"><div class="k">${tr(view === 'planned' ? 'Largest planned' : 'Largest day')}</div><div class="v">${items.length ? fmt(view === 'planned' ? Math.max(...items.map((x) => x.v)) : Math.max(...[...new Set(items.map((x) => x.iso))].map((iso) => items.filter((x) => x.iso === iso).reduce((sum, x) => sum + x.v, 0)))) : '—'}</div></div></div>`;
   const dates = [...new Set(items.map((x) => x.iso))].sort((a, b) => view === 'planned' ? a.localeCompare(b) : b.localeCompare(a));
   const list = dates.map((iso) => { const day = items.filter((x) => x.iso === iso), sum = day.reduce((acc, x) => acc + actualMinor(x.v.toFixed(2)), 0) / 100;
@@ -4713,7 +4714,7 @@ const MESSAGES = {
   "hiddenOverviewSummary": ["Cash flow for {period}. Amounts are hidden.", "Движение денег за {period}: суммы скрыты."],
   "goalOf": ["{share} of {target}", "{share} из {target}"],
   "goalRing": ["{share} of the goal", "{share} цели"],
-  "monthPlannedCap": ["Planned · {count}", "Запланировано · {count}"],
+  "monthPlannedCap": ["Planned · {dates} · {count}", "Запланировано · {dates} · {count}"],
   "monthRecordedCap": ["Recorded · {count} through {date}", "Учтено · {count} по {date}"],
   "convertedLabel": ["{original}, approximately {amount}", "{original}, приблизительно {amount}"],
   "rateLine": ["1 {from} = {rate} {to} · {date}", "1 {from} = {rate} {to} · {date}"],
