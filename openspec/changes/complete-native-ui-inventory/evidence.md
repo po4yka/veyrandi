@@ -237,3 +237,10 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - Final worker lane B83469 passed21Shell methods and7Persistence methods in3suites with0 compilerwarnings (28.13s graph); only the separate Data deletion unavailable test failed. Raw inputs remain independent of committed financial data. Native pause/resume and interruption still require their actual UI route/positive checks; no whole Planning or inventory acceptance is claimed.
 
 - Parent isolated exact foundation passed seven methods in three suites in `raw-planning-isolated-green.log`; scoped strict lint passed. The unsigned arm64/x86_64 Simulator SDK build succeeded in `raw-planning-commit/.local-output/build.log`. Native six-form pause/resume remains open.
+
+## Native cash assignment route
+
+- Missing native assignment route was observed in `b/native-entry-cash-record-green-assignment-red-test.log`. `NativeCashAssignmentTests` then passed in 84.907 seconds; the enclosing bundle also had separate missing consume/release routes and is not an aggregate pass.
+- Current complete-basis SDK10 native consumption and release methods both create a real EUR100 period assignment before their separate effects; both passed with zero failures in `b/native-cash-focus-green-10.xcresult`.
+- Explicit pool/account source, exact period, currency, cutoff and timezone are reviewed. An assignment reserves received cash and does not create a cash movement. Native UI uses accepted Core funding projections.
+- The assignment path is committed separately. Full appearance, hidden values, RU, accessibility and iPad acceptance remain open. Confirmed pending-command abandonment is the separate next correction.

@@ -10,6 +10,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @State private var editor: CashBudgetEditorRoute?
+        @State private var assignment: CashBudgetAssignmentRoute?
         private var source: NativeCashBudgetSource? {
             guard let book = ledger.book, let plan = book.planning.budgets.first(where: { $0.budget.id == budgetID }),
                 let reference = plan.fundingTarget,
@@ -53,6 +54,7 @@
                 }
             }
             .sheet(item: $editor) { route in NativeCashBudgetForm(input: route.input, locale: locale) }
+            .sheet(item: $assignment) { route in NativeCashBudgetAssignmentForm(input: route.input, locale: locale) }
         }
         private func terms(_ source: NativeCashBudgetSource) -> some View {
             Section {
@@ -88,15 +90,28 @@
             }
         }
         private func periods(_ plan: BudgetPlan, results: [BudgetPeriodCalculation]?) -> some View {
-            ForEach(plan.periods, id: \.id) { period in
+            ForEach(Array(plan.periods.enumerated()), id: \.element.id) { index, period in
                 let result = results?.first { $0.period == period.id }
                 Section {
                     if let result, result.isComplete {
-                        quantity("Assigned", result.capacity)
+                        quantity("Assigned", result.capacity, identifier: "native.budget.cash.period.assigned.\(index)")
                         quantity("Spending", result.spending)
-                        quantity("Outstanding", result.remaining)
+                        quantity(
+                            "Outstanding", result.remaining, identifier: "native.budget.cash.period.remaining.\(index)")
                     } else {
                         Text.shell("Budget source inputs are incomplete.")
+                    }
+                    if let source, let day = NativeFinancialDay.current() {
+                        Button {
+                            assignment = .init(
+                                input: .init(
+                                    budget: source, period: period, cutoff: day,
+                                    timeZoneIdentifier: TimeZone.current.identifier))
+                        } label: {
+                            Text.shell("Assign cash")
+                        }
+                        .disabled(!period.metadata.state.isActive || ledger.isSaving || ledger.isLoading)
+                        .accessibilityIdentifier("native.budget.cash.assign." + period.id.rawValue.uuidString)
                     }
                 } header: {
                     if let title = periodTitle(period.definition.dates) {
@@ -124,9 +139,12 @@
                 Text.shell(title)
             }
         }
-        private func quantity(_ title: LocalizedStringKey, _ value: ExactQuantity?) -> some View {
+        private func quantity(
+            _ title: LocalizedStringKey, _ value: ExactQuantity?, identifier: String = ""
+        ) -> some View {
             let projection = value.flatMap { try? NativeBudgetAnalysis.displayAmount($0) }
-            return money(title, projection?.money, rounded: projection?.quantization.wasRounded == true)
+            return money(
+                title, projection?.money, rounded: projection?.quantization.wasRounded == true, identifier: identifier)
         }
         private func money(
             _ title: LocalizedStringKey, _ value: Money?, rounded: Bool = false, identifier: String = ""
