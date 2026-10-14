@@ -29,6 +29,7 @@ extension LedgerEntityReference {
         case .debt: 24
         case .asset: 25
         case .assetPosition: 26
+        case .subscription: 27
         }
     }
 }

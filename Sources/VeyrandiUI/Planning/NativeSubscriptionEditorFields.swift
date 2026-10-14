@@ -1,0 +1,165 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiCore
+
+    struct NativeSubscriptionEditorFields: View {
+        @Binding var fields: NativeSubscriptionFields
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        let focus: FocusState<String?>.Binding
+        @State private var typed: Set<String> = []
+
+        var body: some View {
+            Group { content }
+                .onChange(of: focus.wrappedValue) { _, _ in typed.removeAll() }
+        }
+
+        @ViewBuilder private var content: some View {
+            Section {
+                field("Name", text: $fields.name, id: "native.subscription.name")
+                Picker(
+                    selection: Binding<String?>(
+                        get: { fields.currency?.code },
+                        set: { fields.currency = $0.flatMap { try? Currency(code: $0) } })
+                ) {
+                    Text.shell("Choose currency").tag(Optional<String>.none)
+                    NativeCurrencyOptions(identifier: "native.subscription.currency")
+                } label: {
+                    Text.shell("Charge currency")
+                }
+                .accessibilityIdentifier("native.subscription.currency")
+                Toggle(isOn: $fields.unknownCharge) { Text.shell("Charge amount is unknown") }
+                    .accessibilityIdentifier("native.subscription.unknown")
+                if !fields.unknownCharge {
+                    field("Charge amount", text: $fields.amount, id: "native.subscription.amount", money: true)
+                }
+                Text.shell("Forecasts and declared access do not record a payment.").font(.footnote).foregroundStyle(
+                    .secondary)
+            }
+            Section {
+                date("Apply from", path: \.start, id: "native.subscription.start")
+                date("Terms end", path: \.end, id: "native.subscription.end")
+                date("Anchor date", path: \.anchor, id: "native.subscription.anchor")
+                if fields.original == nil { date("Horizon end", path: \.horizonEnd, id: "native.subscription.horizon") }
+                Picker(selection: $fields.cycle) {
+                    ForEach(SubscriptionCycle.allCases, id: \.self) {
+                        Text.shell(LocalizedStringKey($0.rawValue)).tag($0)
+                    }
+                } label: {
+                    Text.shell("Cycle unit")
+                }
+                .accessibilityIdentifier("native.subscription.cycle")
+                Stepper(value: $fields.interval, in: 1...1000) {
+                    LabeledContent {
+                        Text(fields.interval, format: .number)
+                    } label: {
+                        Text.shell("Interval")
+                    }
+                }
+                .accessibilityIdentifier("native.subscription.interval")
+                scheduleDays
+                Picker(selection: $fields.missingDay) {
+                    Text.shell("Last valid day").tag(MissingDayPolicy.lastValidDay)
+                    Text.shell("Skip missing day").tag(MissingDayPolicy.skip)
+                } label: {
+                    Text.shell("Missing day")
+                }
+                TextField(text: $fields.timeZoneIdentifier) { Text.shell("Time zone") }
+                    .autocorrectionDisabled().textInputAutocapitalization(.never)
+                    .focused(focus, equals: "native.subscription.timezone")
+                if fields.original != nil {
+                    Text.shell("Earlier dated terms remain in history.").font(.footnote).foregroundStyle(.secondary)
+                }
+            } header: {
+                Text.shell("Renewal schedule")
+            }
+            if fields.original == nil { access }
+        }
+        private var scheduleDays: some View {
+            Group {
+                if fields.cycle == .monthly || fields.cycle == .yearly {
+                    Stepper(value: $fields.scheduleDay, in: 1...31) {
+                        LabeledContent {
+                            Text(fields.scheduleDay, format: .number)
+                        } label: {
+                            Text.shell("Day of month")
+                        }
+                    }
+                }
+                if fields.cycle == .yearly {
+                    Stepper(value: $fields.scheduleMonth, in: 1...12) {
+                        LabeledContent {
+                            Text(fields.scheduleMonth, format: .number)
+                        } label: {
+                            Text.shell("Month")
+                        }
+                    }
+                }
+                if fields.cycle == .weekly {
+                    ForEach(1...7, id: \.self) { day in
+                        Toggle(
+                            isOn: Binding(
+                                get: { fields.weekdays.contains(day) },
+                                set: { selected in
+                                    if selected { fields.weekdays.insert(day) } else { fields.weekdays.remove(day) }
+                                })
+                        ) { Text(verbatim: weekday(day)) }
+                    }
+                }
+            }
+        }
+        private var access: some View {
+            Section {
+                Picker(selection: $fields.accessKind) {
+                    Text.shell("No declared access interval").tag(Optional<ServiceIntervalKind>.none)
+                    Text.shell("Trial").tag(Optional(ServiceIntervalKind.trial))
+                    Text.shell("Prepaid").tag(Optional(ServiceIntervalKind.prepaid))
+                    Text.shell("Active").tag(Optional(ServiceIntervalKind.active))
+                    Text.shell("Grace").tag(Optional(ServiceIntervalKind.grace))
+                } label: {
+                    Text.shell("Declared access")
+                }
+                if fields.accessKind != nil {
+                    date("Access starts", path: \.accessStart, id: "native.subscription.access.start")
+                    date("Access ends", path: \.accessEnd, id: "native.subscription.access.end")
+                }
+                Text.shell("Declared access is a service fact, not proof of payment.").font(.footnote).foregroundStyle(
+                    .secondary)
+            }
+        }
+        private func date(
+            _ label: LocalizedStringKey, path: WritableKeyPath<NativeSubscriptionFields, FinancialDate>, id: String
+        ) -> some View {
+            DatePicker(
+                selection: Binding(
+                    get: { NativeFinancialDay.display(fields[keyPath: path]) ?? Date() },
+                    set: {
+                        if let day = NativeFinancialDay.from($0) { fields[keyPath: path] = day }
+                    }), displayedComponents: .date
+            ) { Text.shell(label) }.accessibilityIdentifier(id)
+        }
+        private func field(
+            _ label: LocalizedStringKey, text: Binding<String>, id: String, money: Bool = false
+        ) -> some View {
+            LabeledContent {
+                TextField(
+                    text: Binding(
+                        get: { hidden && !(focus.wrappedValue == id && typed.contains(id)) ? "" : text.wrappedValue },
+                        set: {
+                            text.wrappedValue = $0; typed.insert(id)
+                        })
+                ) { Text.shell(hidden ? "Hidden value; enter a replacement" : "Enter value") }
+                .keyboardType(money ? .decimalPad : .default).focused(focus, equals: id)
+                .accessibilityIdentifier(id)
+            } label: {
+                Text.shell(label).fixedSize(horizontal: false, vertical: true)
+            }
+
+        }
+        private func weekday(_ day: Int) -> String {
+            var calendar = Calendar(identifier: .gregorian); calendar.locale = locale
+            return calendar.weekdaySymbols[day % 7]
+        }
+    }
+#endif

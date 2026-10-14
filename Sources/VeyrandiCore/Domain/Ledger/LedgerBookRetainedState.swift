@@ -115,7 +115,7 @@ extension LedgerBook {
             case .counterparty(let value): try value.metadata.require(spaceID: spaceID)
             case .reviewedInvestmentOpening, .reviewedInvestmentTrade, .investmentAsset, .investmentHolding,
                 .reviewedDebtSettlement, .debt,
-                .budget, .fundingTarget, .goal,
+                .reviewedSubscription, .budget, .fundingTarget, .goal,
                 .receivedCashAssignment,
                 .reviewedFundingUse:
                 try operation.requireFinancialOwnerSpace(spaceID)

@@ -8,6 +8,7 @@ public enum LedgerCommandOperation: Hashable, Sendable {
     case category(Category)
     case counterparty(Counterparty)
     case budget(BudgetPlan)
+    case reviewedSubscription(ReviewedSubscriptionOwner)
     case fundingTarget(FundingTarget)
     case goal(SavingsGoal)
     case debt(DebtPlan)
@@ -29,6 +30,8 @@ public enum LedgerCommandOperation: Hashable, Sendable {
         case .event(let value): .event(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .category(let value): .category(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .counterparty(let value): .counterparty(.init(spaceID: value.metadata.spaceID, id: value.id))
+        case .reviewedSubscription(let value):
+            .subscription(.init(spaceID: value.basis.spaceID, id: value.plan.subscription.id))
         case .budget(let value): .budget(.init(spaceID: value.budget.metadata.spaceID, id: value.budget.id))
         case .fundingTarget(let value): .fundingTarget(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .reviewedDebtSettlement(let value): .debt(.init(spaceID: value.basis.spaceID, id: value.source.debt.id))

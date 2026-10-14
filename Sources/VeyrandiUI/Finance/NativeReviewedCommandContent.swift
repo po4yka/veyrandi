@@ -55,6 +55,8 @@
             case .event(let value): event(value)
             case .category(let value): name(value.name)
             case .counterparty(let value): name(value.name)
+            case .reviewedSubscription(let value):
+                subscription(value)
             case .budget(let value):
                 name(value.budget.definition.name)
                 Text(verbatim: value.budget.definition.currency.code)
@@ -257,6 +259,26 @@
                 NativeInvestmentTradeFacts(value: value, locale: locale, spaceName: shell.space.name)
             } else {
                 Text.shell("Unavailable")
+            }
+        }
+    }
+
+    extension NativeReviewedCommandContent {
+        @ViewBuilder private func subscription(_ value: ReviewedSubscriptionOwner) -> some View {
+            if let read = ledger.financialRead, read.basis == value.basis {
+                if let original = value.original {
+                    Text.shell("Original subscription")
+                    NativeSubscriptionFacts(
+                        plan: original, scope: "native.subscription.original",
+                        calculation: try? NativeSubscriptionPreparation.evaluate(
+                            original, read: read, cutoff: value.cutoff))
+                }
+                NativeSubscriptionReviewClock(review: value)
+                Text.shell("Proposed subscription")
+                NativeSubscriptionFacts(
+                    plan: value.plan, scope: "native.subscription.proposed",
+                    calculation: try? NativeSubscriptionPreparation.evaluate(
+                        value.plan, read: read, cutoff: value.cutoff))
             }
         }
     }

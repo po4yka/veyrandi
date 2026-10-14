@@ -6,6 +6,7 @@ extension LedgerBook {
             guard prior.command == command else { throw DomainValidationError.conflict }
             return LedgerCommandApplication(book: self, result: prior.result, replayed: true)
         }
+        try requireSubscriptionReview(command, at: instant)
         try requireSingleRemoval(command)
         try requireInvestmentOpeningAlone(command)
         try requireInvestmentTradeAlone(command)
@@ -37,7 +38,7 @@ extension LedgerBook {
             catalog: .init(categories: next.categories, counterparties: next.counterparties),
             planning: .init(
                 budgets: next.budgets, targets: next.targets, goals: next.goals, allocations: next.allocations,
-                uses: next.uses),
+                uses: next.uses, subscriptions: next.subscriptions),
             capital: .init(debts: next.debts, assets: next.assets, holdings: next.holdings),
             execution: .init(
                 journal: journal + [record], trash: next.trash, revisions: nextRevisions,
@@ -66,25 +67,18 @@ extension LedgerBook {
         return nextRevisions
     }
 
-    /// A trash group takes the ID of the command result, so a command can hold only one removal.
-    private func requireSingleRemoval(_ command: LedgerCommand) throws {
-        let removals = command.operations.filter { if case .trashEvents = $0 { true } else { false } }
-        guard removals.count <= 1 else { throw DomainValidationError.invalidValue("multiple event removals") }
-    }
-
     func commandTargets(_ command: LedgerCommand) throws -> [LedgerEntityReference] {
         try command.operations.flatMap { operation -> [LedgerEntityReference] in
             switch operation {
             case .reviewedInvestmentTrade(let review):
-                return [
-                    .assetPosition(.init(spaceID: spaceID, id: review.source.position.id)),
-                    .event(.init(spaceID: spaceID, id: review.event.id)),
-                ]
+                let position = LedgerEntityReference.assetPosition(
+                    .init(spaceID: spaceID, id: review.source.position.id))
+                let event = LedgerEntityReference.event(.init(spaceID: spaceID, id: review.event.id))
+                return [position, event]
             case .reviewedDebtSettlement(let review):
-                return [
-                    .debt(.init(spaceID: spaceID, id: review.source.debt.id)),
-                    .event(.init(spaceID: spaceID, id: review.event.id)),
-                ]
+                let debt = LedgerEntityReference.debt(.init(spaceID: spaceID, id: review.source.debt.id))
+                let event = LedgerEntityReference.event(.init(spaceID: spaceID, id: review.event.id))
+                return [debt, event]
             case .trashEvents(let ids):
                 guard !ids.isEmpty else { throw DomainValidationError.invalidValue("empty event removal") }
                 return ids.sorted { $0.rawValue.uuidString < $1.rawValue.uuidString }.map {
@@ -132,7 +126,8 @@ extension LedgerBook {
         case .event(let ref): events.first { $0.id == ref.id }?.metadata
         case .category(let ref): catalog.categories.first { $0.id == ref.id }?.metadata
         case .counterparty(let ref): catalog.counterparties.first { $0.id == ref.id }?.metadata
-        case .budget, .fundingTarget, .goal, .fundingAllocation, .fundingUse: planningMetadata(for: target)
+        case .subscription, .budget, .fundingTarget, .goal, .fundingAllocation, .fundingUse:
+            planningMetadata(for: target)
         default: nil
         }
     }
@@ -161,7 +156,10 @@ extension LedgerBook {
     }
 
     private func planningMetadataEntries() -> [(LedgerEntityReference, RecordMetadata)] {
-        planning.budgets.map { (.budget(.init(spaceID: spaceID, id: $0.budget.id)), $0.budget.metadata) }
+        planning.subscriptions.map {
+            (.subscription(.init(spaceID: spaceID, id: $0.subscription.id)), $0.subscription.metadata)
+        }
+            + planning.budgets.map { (.budget(.init(spaceID: spaceID, id: $0.budget.id)), $0.budget.metadata) }
             + planning.targets.map { (.fundingTarget(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
             + planning.goals.map { (.goal(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
             + planning.allocations.map { (.fundingAllocation(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
@@ -176,7 +174,7 @@ extension LedgerBook {
         switch target {
         case .asset, .assetPosition, .debt:
             return capitalOwnerChange(target, next: next, reason: reason)
-        case .budget, .fundingTarget, .goal, .fundingAllocation:
+        case .subscription, .budget, .fundingTarget, .goal, .fundingAllocation:
             return planningOwnerChange(target, next: next, reason: reason)
         case .event(let ref):
             before = events.first { $0.id == ref.id }.map { .event($0.content, $0.dates) }
@@ -216,5 +214,13 @@ extension LedgerBook {
 extension LedgerEntityReference {
     func requireLedgerSpace(_ expected: SpaceID) throws {
         guard spaceID == expected else { throw DomainValidationError.scopeMismatch }
+    }
+}
+
+extension LedgerBook {
+    /// A trash group takes the ID of the command result, so a command can hold only one removal.
+    private func requireSingleRemoval(_ command: LedgerCommand) throws {
+        let removals = command.operations.filter { if case .trashEvents = $0 { true } else { false } }
+        guard removals.count <= 1 else { throw DomainValidationError.invalidValue("multiple event removals") }
     }
 }

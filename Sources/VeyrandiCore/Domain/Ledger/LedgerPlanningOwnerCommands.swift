@@ -3,6 +3,8 @@ import Foundation
 extension LedgerCommandWorkingRead {
     mutating func updatePlanningOwner(_ operation: LedgerCommandOperation, at instant: Date) throws {
         switch operation {
+        case .reviewedSubscription(let value):
+            try updateSubscription(value.plan, reviewedAt: value.preparedAt, at: instant)
         case .budget(let value): try updateBudget(value, at: instant)
         case .fundingTarget(let value): try updateFundingTarget(value, at: instant)
         case .goal(let value): try updateGoal(value, at: instant)
@@ -16,6 +18,7 @@ extension LedgerCommandWorkingRead {
 extension LedgerCommandOperation {
     func requirePlanningOwnerSpace(_ spaceID: SpaceID) throws {
         switch self {
+        case .reviewedSubscription(let value): try value.plan.subscription.metadata.require(spaceID: spaceID)
         case .budget(let value): try value.budget.metadata.require(spaceID: spaceID)
         case .fundingTarget(let value): try value.metadata.require(spaceID: spaceID)
         case .goal(let value): try value.metadata.require(spaceID: spaceID)
@@ -33,6 +36,9 @@ extension LedgerBook {
         let before: LedgerRevisionSnapshot?
         let after: LedgerRevisionSnapshot?
         switch target {
+        case .subscription(let ref):
+            before = planning.subscriptions.first { $0.subscription.id == ref.id }.map { .subscription($0) }
+            after = next.subscriptions.first { $0.subscription.id == ref.id }.map { .subscription($0) }
         case .budget(let ref):
             before = planning.budgets.first { $0.budget.id == ref.id }.map { .budget($0) }
             after = next.budgets.first { $0.budget.id == ref.id }.map { .budget($0) }

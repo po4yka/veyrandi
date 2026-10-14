@@ -21,6 +21,7 @@ public enum LedgerEntityReference: Hashable, Sendable {
     case reconciliation(ScopedReference<Reconciliation>)
     case refund(ScopedReference<RefundLink>)
     case budget(ScopedReference<Budget>)
+    case subscription(ScopedReference<Subscription>)
     case fundingTarget(ScopedReference<FundingTarget>)
     case debt(ScopedReference<Debt>)
     case asset(ScopedReference<Asset>)
@@ -51,6 +52,7 @@ public enum LedgerEntityReference: Hashable, Sendable {
         case .reconciliation(let reference): reference.spaceID
         case .refund(let reference): reference.spaceID
         case .budget(let reference): reference.spaceID
+        case .subscription(let reference): reference.spaceID
         case .fundingTarget(let reference): reference.spaceID
         case .asset(let reference): reference.spaceID
         case .assetPosition(let reference): reference.spaceID
@@ -180,6 +182,7 @@ public struct TrashGroup: Hashable, DomainEntity {
 
 public enum LedgerRevisionSnapshot: Hashable, Sendable {
     case budget(BudgetPlan)
+    case subscription(SubscriptionPlan)
     case fundingTarget(FundingTarget)
     case debt(DebtPlan)
     case investmentAsset(InvestmentAsset)

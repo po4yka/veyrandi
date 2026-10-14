@@ -1,0 +1,171 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    struct NativeSubscriptionForm: View {
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(ShellState.self) private var shell
+        @Environment(\.dismiss) private var dismiss
+        @Environment(\.nativePalette) private var palette
+        @State private var fields: NativeSubscriptionFields
+        @State private var submission: NativeSubscriptionSubmission?
+        @State private var invalid = false
+        @State private var discard = false
+        @FocusState private var focus: String?
+        @State private var operationID = UUID()
+        private let inputLocale: Locale
+
+        init(original: SubscriptionPlan?, spaceID: SpaceID, day: FinancialDate, locale: Locale) {
+            _fields = State(initialValue: .init(original: original, spaceID: spaceID, day: day, locale: locale))
+            inputLocale = locale
+        }
+        var body: some View {
+            NavigationStack {
+                Form { formContents }
+                    .id(submission?.saved == true ? "saved" : submission?.pending == nil ? "editor" : "review")
+                    .accessibilityIdentifier("native.subscription.form")
+                    .safeAreaInset(edge: .bottom) { footer }
+                    .navigationTitle(Text.shell(fields.original == nil ? "New subscription" : "Edit subscription"))
+                    .toolbarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItemGroup(placement: .keyboard) {
+                            Spacer()
+                            Button {
+                                focus = nil
+                            } label: {
+                                Text.shell("Done")
+                            }
+                            .accessibilityIdentifier("native.subscription.inputDone")
+                        }
+                        if submission?.saved != true {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button {
+                                    discard = true
+                                } label: {
+                                    Text.shell("Cancel")
+                                }.disabled(submission?.canClose == false)
+                            }
+                        }
+                    }
+            }
+            .onChange(of: fields.currency) { old, new in if old != new { fields.amount = "" } }
+            .interactiveDismissDisabled(submission?.saved != true)
+            .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $discard) {
+                Button(role: .destructive) {
+                    Task { if await submission?.reviewAgain() != false { dismiss() } }
+                } label: {
+                    Text.shell("Discard changes")
+                }
+                Button(role: .cancel) {
+                } label: {
+                    Text.shell("Keep editing")
+                }
+            }
+        }
+        @ViewBuilder private var failure: some View {
+            if let failure = submission?.failure {
+                Section {
+                    Text.shell(
+                        failure == .unknownOutcome
+                            ? "The save outcome is unknown. Retry the original command or check its outcome."
+                            : "Check the subscription fields and current source. Your entries remain available.")
+                }.accessibilityIdentifier("native.subscription.failure")
+            }
+        }
+        @ViewBuilder private var formContents: some View {
+            if submission?.saved == true, let accepted = submission?.accepted {
+                Section { Text.shell("Saved").accessibilityIdentifier("native.subscription.saved") }
+                NativeSubscriptionFacts(
+                    plan: accepted, scope: "native.subscription", calculation: calculation(accepted))
+                Button {
+                    dismiss()
+                } label: {
+                    Text.shell("Done")
+                }.accessibilityIdentifier("native.subscription.done")
+            } else if let prepared = submission?.pending {
+                Section {
+                    Text(verbatim: shell.space.name)
+                    Text.shell(
+                        "Changes affect local tracking only."
+                    )
+                    Text.shell(
+                        "Merchant cancellation and automatic payments are separate."
+                    )
+                }
+                if let original = prepared.review.original {
+                    Section { Text.shell("Original subscription") }
+                    NativeSubscriptionFacts(
+                        plan: original, scope: "native.subscription.original", calculation: prepared.originalCalculation
+                    )
+                }
+                NativeSubscriptionReviewClock(review: prepared.review)
+                Section { Text.shell("Proposed subscription") }
+                NativeSubscriptionFacts(
+                    plan: prepared.plan, scope: "native.subscription.proposed", calculation: prepared.calculation)
+                if submission?.canClose == true {
+                    Button {
+                        Task { if await submission?.reviewAgain() == true { operationID = UUID() } }
+                    } label: {
+                        Text.shell("Change review")
+                    }
+                }
+            } else {
+                NativeSubscriptionEditorFields(fields: $fields, focus: $focus)
+                if invalid {
+                    Text.shell(
+                        "Check the subscription fields and current source. Your entries remain available.")
+                }
+            }
+        }
+        @ViewBuilder private var footer: some View {
+            if submission?.saved != true {
+                VStack(spacing: 8) {
+                    failure
+                    if invalid {
+                        Text.shell("Check the subscription fields and current source. Your entries remain available.")
+                            .font(.footnote)
+                    }
+                    Button {
+                        act()
+                    } label: {
+                        Text.shell(
+                            submission?.pending == nil
+                                ? "Review changes"
+                                : submission?.failure == nil ? "Save subscription" : "Retry original save"
+                        )
+                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                    }.buttonStyle(.borderedProminent).disabled(
+                        ledger.isLoading || ledger.isSaving || submission?.isSubmitting == true
+                    )
+                    .accessibilityIdentifier("native.subscription.save")
+                }.padding().background(.background)
+            }
+        }
+        private func act() {
+            if let submission, submission.pending != nil { Task { await submission.submit(at: Date()) }; return }
+            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current() else {
+                invalid = true; return
+            }
+            do {
+                focus = nil
+                let instant = Date()
+                let plan = try fields.plan(locale: inputLocale, at: instant)
+                let review = try NativeSubscriptionPreparation.prepare(
+                    .init(
+                        proposed: plan, original: fields.original, operationID: operationID, cutoff: cutoff,
+                        timeZoneIdentifier: TimeZone.current.identifier),
+                    read: read, deviceID: ledger.deviceID, at: instant)
+                let model = NativeSubscriptionSubmission(ledger: ledger)
+                guard model.prepare(review) else { invalid = true; return }
+                submission = model; invalid = false
+            } catch { invalid = true }
+        }
+        private func calculation(_ plan: SubscriptionPlan) -> FinancialCalculationResult<SubscriptionCostCalculation>? {
+            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current() else { return nil }
+            return try? NativeSubscriptionPreparation.evaluate(plan, read: read, cutoff: cutoff)
+        }
+    }
+#endif

@@ -1,0 +1,143 @@
+import XCTest
+
+@MainActor
+final class NativeSubscriptionTests: XCTestCase {
+    func testSubscriptionOwnerCreationIsReachableFromAcceptedPlanningSpace() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
+        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
+        let name = app.textFields["native.setup.account"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Subscription cash")
+        app.textFields["native.setup.opening"].tap(); app.textFields["native.setup.opening"].typeText("500")
+        let save = app.buttons["native.setup.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready); guard ready else { return }; save.tap()
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        shellTabButton(.planning, in: app).tap()
+        let create = app.buttons["native.subscription.new"]
+        for _ in 0..<4 where !create.exists || !create.isHittable { app.swipeUp() }
+        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
+        let hierarchy = XCTAttachment(string: app.debugDescription)
+        hierarchy.name = "Subscription owner route after accepted original cash500"
+        hierarchy.lifetime = .keepAlways; add(hierarchy)
+        guard create.exists else { return }; create.tap()
+        XCTAssertTrue(app.textFields["native.subscription.name"].waitForExistence(timeout: shellTimeout))
+    }
+    func testAnnualOwnerDatedEditAndLocalRenewalPausePreserveCashAcrossRelaunch() async {
+        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        let app = launchShell(args)
+        await setup(app)
+        shellTabButton(.planning, in: app).tap()
+        let create = app.buttons["native.subscription.new"]
+        for _ in 0..<4 where !create.exists || !create.isHittable { app.swipeUp() }
+        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }; create.tap()
+        let name = app.textFields["native.subscription.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Annual service")
+        app.shellElement("native.subscription.currency").tap(); app.buttons["EUR"].firstMatch.tap()
+        let amount = app.textFields["native.subscription.amount"]
+        amount.tap(); amount.typeText("120")
+        let doneInput = app.buttons["native.subscription.inputDone"]
+        XCTAssertTrue(doneInput.waitForExistence(timeout: shellTimeout)); doneInput.tap()
+        let cycle = app.shellElement("native.subscription.cycle")
+        let form = app.collectionViews["native.subscription.form"]
+        let footer = app.buttons["native.subscription.save"]
+        for _ in 0..<12 where !cycle.exists || !cycle.isHittable || cycle.frame.maxY >= footer.frame.minY {
+            form.swipeUp()
+        }
+        XCTAssertTrue(cycle.exists && cycle.isHittable)
+        XCTAssertLessThan(cycle.frame.maxY, footer.frame.minY)
+        guard cycle.exists && cycle.isHittable && cycle.frame.maxY < footer.frame.minY else { return }
+        cycle.tap()
+        app.buttons["Years"].firstMatch.tap()
+        capture(app, name: "Annual subscription original120 editor")
+        await reviewAndSave(app, normalized: "10", button: "native.subscription.save")
+        await finish(app)
+        app.terminate(); app.launchArguments = args; app.launch(); openOwner(app)
+        expectCost(app, normalized: "10")
+        app.buttons["native.subscription.edit"].tap()
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout)); amount.tap(); amount.press(forDuration: 1)
+        let selectAll = app.menuItems["Select All"]
+        XCTAssertTrue(selectAll.waitForExistence(timeout: shellTimeout)); guard selectAll.exists else { return }
+        selectAll.tap(); amount.typeText("180")
+        XCTAssertTrue(doneInput.waitForExistence(timeout: shellTimeout)); doneInput.tap()
+        await reviewAndSave(app, normalized: "15", button: "native.subscription.save")
+        await finish(app)
+        app.terminate(); app.launchArguments = args; app.launch(); openOwner(app)
+        expectCost(app, normalized: "15")
+        let pause = app.buttons["native.subscription.lifecycle.pause"]
+        for _ in 0..<10 where !pause.exists || !pause.isHittable { app.swipeUp() }
+        XCTAssertTrue(pause.exists); guard pause.exists else { return }; pause.tap()
+        await reviewAndSave(app, normalized: "15", button: "native.subscription.lifecycle.save")
+        await finish(app)
+        app.terminate(); app.launchArguments = args; app.launch(); openOwner(app)
+        expectCost(app, normalized: "15")
+        XCTAssertTrue(hasAmount(app.shellElement("native.subscription.scheduled").label, value: "0"))
+        capture(app, name: "Retained local paused renewals; normalized15; recorded0")
+        shellTabButton(.overview, in: app).tap()
+        let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+            .firstMatch
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(account.label.contains("500.00"))
+    }
+    private func setup(_ app: XCUIApplication) async {
+        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
+        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
+        let name = app.textFields["native.setup.account"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Subscription cash")
+        app.textFields["native.setup.opening"].tap(); app.textFields["native.setup.opening"].typeText("500")
+        let save = app.buttons["native.setup.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready); guard ready else { return }; save.tap()
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+    }
+    private func openOwner(_ app: XCUIApplication) {
+        shellTabButton(.planning, in: app).tap()
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.subscription.row."))
+        for _ in 0..<5 where !rows.firstMatch.exists || !rows.firstMatch.isHittable { app.swipeUp() }
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout)); XCTAssertEqual(rows.count, 1)
+        guard rows.firstMatch.exists else { return }; rows.firstMatch.tap()
+        XCTAssertTrue(app.shellElement("native.subscription.detail").waitForExistence(timeout: shellTimeout))
+    }
+    private func reviewAndSave(_ app: XCUIApplication, normalized: String, button: String) async {
+        let save = app.buttons[button]
+        let reviewReady = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(reviewReady); guard reviewReady else { return }; save.tap()
+        let values = app.descendants(matching: .any).matching(identifier: "native.subscription.proposed.normalized")
+        for _ in 0..<12 where !values.firstMatch.exists {
+            app.collectionViews[
+                button == "native.subscription.lifecycle.save"
+                    ? "native.subscription.lifecycle.form" : "native.subscription.form"
+            ].swipeUp()
+        }
+        XCTAssertTrue(values.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(values.allElementsBoundByIndex.contains { hasAmount($0.label, value: normalized) })
+        capture(app, name: "Subscription proposed review normalized" + normalized)
+        let saveReady = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(saveReady); guard saveReady else { return }; save.tap()
+        XCTAssertTrue(app.shellElement("native.subscription.saved").waitForExistence(timeout: shellTimeout))
+        capture(app, name: "Accepted noncash subscription")
+    }
+    private func expectCost(_ app: XCUIApplication, normalized: String) {
+        let value = app.shellElement("native.subscription.normalized")
+        for _ in 0..<12 where !value.exists { app.swipeUp() }
+        XCTAssertTrue(value.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(hasAmount(value.label, value: normalized))
+        let actual = app.shellElement("native.subscription.actual")
+        for _ in 0..<12 where !actual.exists { app.swipeDown() }
+        XCTAssertTrue(actual.exists)
+        XCTAssertTrue(hasAmount(actual.label, value: "0"))
+    }
+    private func finish(_ app: XCUIApplication) async {
+        let done = app.buttons["native.subscription.done"]
+        for _ in 0..<12 where !done.exists || !done.isHittable { app.swipeUp() }
+        let ready = await waitForNativeAction(done, in: app)
+        XCTAssertTrue(ready); guard ready else { return }; done.tap()
+    }
+    private func hasAmount(_ label: String, value: String) -> Bool {
+        label.range(of: "(?<![0-9])" + value + "(?:\\.00)?(?![0-9])", options: .regularExpression) != nil
+    }
+    private func capture(_ app: XCUIApplication, name: String) {
+        let screenshot = XCTAttachment(screenshot: app.screenshot()); screenshot.name = name
+        screenshot.lifetime = .keepAlways; add(screenshot)
+    }
+
+}

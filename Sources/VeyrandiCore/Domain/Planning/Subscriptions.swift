@@ -27,17 +27,22 @@ public struct SubscriptionTerms: DomainEntity, Hashable, Sendable {
     public let metadata: RecordMetadata
     public let subscription: ScopedReference<Subscription>
     public let effective: FinancialDateRange
+    public let currency: Currency
     public let charge: EstimateRange
 
     public init(
         id: EntityID<Self> = EntityID(), metadata: RecordMetadata, subscription: ScopedReference<Subscription>,
-        effective: FinancialDateRange, charge: EstimateRange
+        effective: FinancialDateRange, currency: Currency, charge: EstimateRange
     ) throws {
         try subscription.require(spaceID: metadata.spaceID)
+        for money in [charge.low, charge.target, charge.high].compactMap({ $0 }) {
+            try money.require(currency: currency)
+        }
         self.id = id
         self.metadata = metadata
         self.subscription = subscription
         self.effective = effective
+        self.currency = currency
         self.charge = charge
     }
 }

@@ -52,6 +52,7 @@ struct LedgerWireTrash: Codable {
 enum LedgerWireRevisionSnapshot: Codable {
     case debt(LedgerWireDebtPlan)
     case investmentAsset(LedgerWireInvestmentAsset), investmentHolding(LedgerWireInvestmentHolding)
+    case subscription(LedgerWireSubscription)
     case budget(LedgerWireBudget)
     case fundingAllocation(LedgerWireFundingAllocation)
     case fundingTarget(LedgerWireFundingTarget), goal(LedgerWireGoal)
@@ -66,6 +67,7 @@ enum LedgerWireRevisionSnapshot: Codable {
     // swiftlint:disable:next cyclomatic_complexity
     init(_ value: LedgerRevisionSnapshot) {
         switch value {
+        case .subscription(let value): self = .subscription(.init(value))
         case .budget(let value): self = .budget(.init(value))
         case .fundingTarget(let value): self = .fundingTarget(.init(value))
         case .investmentAsset(let value): self = .investmentAsset(.init(value))
@@ -89,6 +91,7 @@ enum LedgerWireRevisionSnapshot: Codable {
     // swiftlint:disable:next cyclomatic_complexity
     func value(units: [UUID: AccountUnit], space: SpaceID) throws -> LedgerRevisionSnapshot {
         switch self {
+        case .subscription(let value): return try .subscription(value.value())
         case .budget(let value): return try .budget(value.value())
         case .fundingTarget(let value): return try .fundingTarget(value.value())
         case .investmentAsset(let value): return try .investmentAsset(value.value())

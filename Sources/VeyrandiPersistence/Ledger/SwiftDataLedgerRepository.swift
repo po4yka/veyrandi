@@ -122,6 +122,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         for operation in command.operations {
             let reviewedBasis: CalculationReadBasis? =
                 switch operation {
+                case .reviewedSubscription(let review): review.basis
                 case .reviewedInvestmentOpening(let review): review.basis
                 case .reviewedInvestmentTrade(let review): review.basis
                 case .reviewedDebtSettlement(let review): review.basis

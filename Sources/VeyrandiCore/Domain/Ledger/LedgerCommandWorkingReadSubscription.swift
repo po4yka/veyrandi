@@ -1,0 +1,71 @@
+import Foundation
+
+extension LedgerCommandWorkingRead {
+    private func subscriptionChildMetadata(
+        _ value: RecordMetadata, previous: RecordMetadata?, reviewedAt: Date, at instant: Date
+    ) throws -> RecordMetadata {
+        if let previous, !previous.state.hasFinancialEffect, previous.state != value.state {
+            throw DomainValidationError.invalidState("retired subscription child state")
+        }
+        guard !value.state.hasFinancialEffect else {
+            return try rebasedMetadata(value, previous: previous, at: instant)
+        }
+        guard let previous else { throw DomainValidationError.invalidState("direct removed record") }
+        if value.state != previous.state {
+            guard previous.state.hasFinancialEffect, case .trashed(let removedAt) = value.state,
+                removedAt == reviewedAt
+            else { throw DomainValidationError.invalidState("subscription child retirement instant") }
+        }
+        return try rebasedMetadata(value, previous: previous, at: instant, state: value.state)
+    }
+    mutating func updateSubscription(_ value: SubscriptionPlan, reviewedAt: Date, at instant: Date) throws {
+        let old = subscriptions.first { $0.subscription.id == value.subscription.id }
+        if let old {
+            guard value.rule.id == old.rule.id, value.subscription.recurrence == old.subscription.recurrence,
+                Set(old.recurrences.map { $0.terms.id }).isSubset(of: Set(value.recurrences.map { $0.terms.id })),
+                Set(old.terms.map(\.id)).isSubset(of: Set(value.terms.map(\.id))),
+                Set(old.access.map(\.id)).isSubset(of: Set(value.access.map(\.id)))
+            else { throw DomainValidationError.invalidState("retained subscription identities") }
+        }
+        let subscription = try Subscription(
+            id: value.subscription.id,
+            metadata: rebasedMetadata(value.subscription.metadata, previous: old?.subscription.metadata, at: instant),
+            name: value.subscription.name, recurrence: value.subscription.recurrence,
+            counterparty: value.subscription.counterparty)
+        let rule = try RecurrenceRule(
+            id: value.rule.id,
+            metadata: rebasedMetadata(value.rule.metadata, previous: old?.rule.metadata, at: instant),
+            name: value.rule.name, terms: value.rule.terms)
+        let recurrences = try value.recurrences.map { entry in
+            let previous = old?.recurrences.first { $0.terms.id == entry.terms.id }?.terms.metadata
+            return AnchoredRecurrenceTerms(
+                terms: try RecurrenceTerms(
+                    id: entry.terms.id,
+                    metadata: subscriptionChildMetadata(
+                        entry.terms.metadata,
+                        previous: previous, reviewedAt: reviewedAt, at: instant),
+                    effective: entry.terms.effective, settings: entry.terms.settings, pauses: entry.terms.pauses),
+                anchor: entry.anchor)
+        }
+        let terms = try value.terms.map { term in
+            try SubscriptionTerms(
+                id: term.id,
+                metadata: subscriptionChildMetadata(
+                    term.metadata, previous: old?.terms.first { $0.id == term.id }?.metadata,
+                    reviewedAt: reviewedAt, at: instant),
+                subscription: term.subscription, effective: term.effective, currency: term.currency, charge: term.charge
+            )
+        }
+        let access = try value.access.map { interval in
+            try ServiceInterval(
+                id: interval.id,
+                metadata: rebasedMetadata(
+                    interval.metadata, previous: old?.access.first { $0.id == interval.id }?.metadata, at: instant),
+                subscription: interval.subscription, dates: interval.dates, kind: interval.kind)
+        }
+        let accepted = try SubscriptionPlan(
+            subscription: subscription, rule: rule, recurrences: recurrences,
+            terms: terms, access: access, reportingCurrency: value.reportingCurrency, horizon: value.horizon)
+        subscriptions.upsert(accepted, id: \.subscription.id)
+    }
+}
