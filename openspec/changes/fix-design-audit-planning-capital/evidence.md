@@ -167,3 +167,10 @@ Declined findings are listed here with the reason.
 - Declined: "Planned, not paid" on every planned row. The line "{Category} · Planned, not paid" is the recorded decision MA-3 of the taste audit (root handoff, 2026-10-12), and `test_root_mockup_taste_overview` and `test_root_mockup_audit_p3` hold the root and the calendar mockup to the same line. Dropping it in the root alone would split the contract; it needs a decision that covers both mockups.
 - Declined: "Next: Assign money". DESIGN.md section 4 lists "optional progress and next action" for a plan row, so the next action is a designed part of the row.
 - Declined: "Even pace" as a bare label. DESIGN.md section 5 says the block states the even-pace amount once, outside the sentence, which is what the label and figure do.
+
+## PC-26 Planning Add
+
+- Red: `test_planning_add_offers_the_plan_entries_before_the_record_extras`: the Add chooser of Planning listed Drafts, Repeat recent, and Templates first and put "Plan ahead" (New purchase, Subscription, Check a purchase) below the fold at character 418 against 140 for Drafts.
+- Fix: on Planning the Plan ahead group comes right after Other sources, before the record extras. The group already held the plan, subscription, and purchase-check entries; no entry was added.
+- Not added: a budget entry. A budget is created from the empty Planning state and edited from the More menu; the audit names it, but the Add chooser has no budget route today and a new route is a product decision.
+- Green: the new test passes; `test_plan_workflows` 21; the chooser tests of `test_root_mockup_p1` (4).

@@ -14608,7 +14608,7 @@ const p1PanelMarkup = (b) => P1_PANEL_ROWS.map((r) => `<h2>${r.h}</h2><div class
 function p1Panel(v) { const row = P1_PANEL_ROWS.find((r) => r.opts.some((o) => o[0] === v)); if (row) row.set(v); }
 /* the Add chooser gets the groups of the lanes while Planning is the screen */
 const p1ChooserPrev = recChooserExtra;
-recChooserExtra = () => p1ChooserPrev() + (S.screen === 'planning' && !isReadOnly() ? P1_CHOOSER.map((f) => f()).join('') : '');
+recChooserExtra = () => (S.screen === 'planning' && !isReadOnly() ? P1_CHOOSER.map((f) => f()).join('') : '') + p1ChooserPrev(); /* on Planning the plan entries come first: a plan, a subscription, and a purchase check are what Add means here (audit PC-26) */
 P1_CHOOSER.push(() => { const cells = P1_PLAN_AHEAD.flatMap((f) => [f()].flat()).filter(Boolean); return cells.length ? recGroup(esc(tr('Plan ahead')), cells) : ''; }); /* LANE:plans: every lane adds its tile to this one group */
 /* a form of a P1 lane is larger than a plain sheet, and leaving it with unsaved changes asks first */
 const p1LargePrev = recLarge;

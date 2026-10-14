@@ -462,6 +462,15 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
         """)
         self.assertGreater(got['group'], got['section'], 'the group label leads the section titles: ' + json.dumps(got))
 
+    # PC-26
+    def test_planning_add_offers_the_plan_entries_before_the_record_extras(self):
+        self.assert_script("""
+            run("S.screen='planning'; render()"); click('add');
+            const d = dialog();
+            assert.ok(/Plan ahead/.test(d) && /New purchase/.test(d) && /Subscription/.test(d), 'the Add chooser of Planning offers a plan and a subscription: ' + d.slice(0, 400));
+            assert.ok(d.indexOf('Plan ahead') < d.indexOf('Drafts') && d.indexOf('Plan ahead') < d.indexOf('Repeat recent'), 'before the record extras, not below the fold: ' + d.indexOf('Plan ahead') + ' ' + d.indexOf('Drafts'));
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """
