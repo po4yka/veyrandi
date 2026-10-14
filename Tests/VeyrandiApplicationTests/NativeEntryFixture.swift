@@ -7,6 +7,8 @@ struct NativeEntryFixture {
     let instant = Date(timeIntervalSince1970: 1_790_208_000)
     let day: FinancialDate
     let device = UUID()
+    let storeID = UUID()
+    let principal = EntityID<LocalIdentity>()
     let source: Account
     let destination: Account
     let sourceUnit: AccountUnit
@@ -26,6 +28,15 @@ struct NativeEntryFixture {
             metadata: metadata, unit: sourceUnit, amount: Money("500", currency: .eur), date: day)
         destinationOpening = try AccountOpening(
             metadata: metadata, unit: destinationUnit, amount: Money("100", currency: .eur), date: day)
+    }
+
+    func read(_ book: LedgerBook) throws -> FinancialEngineRead {
+        try .init(
+            ledger: book,
+            basis: .init(
+                spaceID: book.spaceID, principal: principal, storeID: storeID,
+                storeGeneration: book.generation,
+                accessRevision: .init(spaceID: book.spaceID, generation: .initial)))
     }
 
     func setup() throws -> LedgerCommand {

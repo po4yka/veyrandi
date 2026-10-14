@@ -35,7 +35,8 @@ extension NativeEntryDraftTests {
         draft.amountText = "50,00"
         draft.prepared = try NativeEntryPreparation.prepare(
             draft,
-            amounts: .init(amount: Money("50", currency: .eur), fee: Money("2", currency: .eur)), book: book,
+            amounts: .init(amount: Money("50", currency: .eur), fee: Money("2", currency: .eur)),
+            read: fixture.read(book),
             deviceID: fixture.device, instant: fixture.instant.addingTimeInterval(1))
         let url = directory.appending(path: "drafts.store")
         let store = try SwiftDataEntryDraftStore(storeURL: url, spaceID: fixture.space)

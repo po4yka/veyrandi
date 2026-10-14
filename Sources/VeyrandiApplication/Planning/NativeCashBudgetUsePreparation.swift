@@ -30,7 +30,7 @@ public struct NativeCashBudgetUseInput: Hashable, Sendable {
 
 public struct NativeCashBudgetUsePrepared: Hashable, Sendable {
     public let command: LedgerCommand
-    public let expectedGeneration: Revision
+    public let expectedBasis: CalculationReadBasis
     public let review: ReviewedFundingUse
 }
 
@@ -69,7 +69,7 @@ public enum NativeCashBudgetUsePreparation {
             identity: .init(operationID: input.operationID, payloadDigest: digest(review, deviceID: deviceID)),
             operations: [.reviewedFundingUse(review)], authorDeviceID: deviceID, detailedHistory: true)
         _ = try read.ledger.applying(command, at: instant)
-        return .init(command: command, expectedGeneration: read.ledger.generation, review: review)
+        return .init(command: command, expectedBasis: read.basis, review: review)
     }
     private static func digest(_ review: ReviewedFundingUse, deviceID: UUID) throws -> String {
         let kind: String

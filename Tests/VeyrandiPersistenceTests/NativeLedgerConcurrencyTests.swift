@@ -24,8 +24,9 @@ struct NativeLedgerConcurrencyTests {
         defer { try? FileManager.default.removeItem(at: directory) }
         let fixture = try NativeLedgerFixture(), url = directory.appending(path: "ledger.store")
         let setup = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
-        let book = try await setup.commit(fixture.setup(), expectedGeneration: .initial, at: fixture.instant)
-            .application.book
+        let initialBasis = try await setup.read(spaceID: fixture.space).basis
+        let book = try await setup.commit(fixture.setup(), expectedBasis: initialBasis, at: fixture.instant)
+            .read
         let barrier = LedgerSaveBarrier()
         let observe: @Sendable (LedgerCommitStage) throws -> Void = {
             if $0 == .beforeSave { barrier.waitForSecondWriter() }
@@ -36,8 +37,8 @@ struct NativeLedgerConcurrencyTests {
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, commitObserver: observe)
         let commandA = try fixture.command("A", [.event(fixture.transfer())])
         let commandB = try fixture.command("B", [.event(fixture.transfer())])
-        async let outcomeA = outcome(first, command: commandA, generation: book.generation, instant: fixture.instant)
-        async let outcomeB = outcome(second, command: commandB, generation: book.generation, instant: fixture.instant)
+        async let outcomeA = outcome(first, command: commandA, basis: book.basis, instant: fixture.instant)
+        async let outcomeB = outcome(second, command: commandB, basis: book.basis, instant: fixture.instant)
         let outcomes = await [outcomeA, outcomeB]
         #expect(outcomes.filter { $0 == "accepted" }.count == 1)
         #expect(outcomes.filter { $0 == "conflict" }.count == 1)
@@ -47,15 +48,15 @@ struct NativeLedgerConcurrencyTests {
         #expect(final.journal.count == 2)
         let acceptedCommand = try #require(final.journal.last?.command)
         let replay = try await reopened.commit(
-            acceptedCommand, expectedGeneration: book.generation, at: fixture.instant)
+            acceptedCommand, expectedBasis: book.basis, at: fixture.instant)
         #expect(replay.application.replayed)
     }
 
     private func outcome(
-        _ repository: SwiftDataLedgerRepository, command: LedgerCommand, generation: Revision, instant: Date
+        _ repository: SwiftDataLedgerRepository, command: LedgerCommand, basis: CalculationReadBasis, instant: Date
     ) async -> String {
         do {
-            _ = try await repository.commit(command, expectedGeneration: generation, at: instant); return "accepted"
+            _ = try await repository.commit(command, expectedBasis: basis, at: instant); return "accepted"
         } catch DomainValidationError.conflict { return "conflict" } catch { return String(describing: error) }
     }
 }

@@ -4,15 +4,15 @@ import VeyrandiCore
 
 struct EntryWirePrepared: Codable {
     let command: LedgerWireCommand
-    let generation: UInt64
+    let basis: LedgerWireCalculationBasis
     let units: [LedgerWireUnit]
     init(_ value: NativeEntryPrepared) {
-        command = .init(value.command); generation = value.generation.rawValue
+        command = .init(value.command); basis = .init(value.basis)
         units = value.units.map(LedgerWireUnit.init)
     }
     func value() throws -> NativeEntryPrepared {
         let values = try units.map { try $0.value() }
-        return try .init(command: command.value(units: unitMap(values)), generation: .init(generation), units: values)
+        return try .init(command: command.value(units: unitMap(values)), basis: basis.value(), units: values)
     }
 }
 

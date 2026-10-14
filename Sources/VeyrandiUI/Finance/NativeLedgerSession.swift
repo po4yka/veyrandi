@@ -19,15 +19,20 @@ public final class NativeLedgerSession {
     public private(set) var isLoading = false
     public private(set) var isSaving = false
     public private(set) var failure: Failure?
+    public private(set) var pendingReviews: [NativeReviewedLedgerCommand] = []
+    public private(set) var reviewStorageUnavailable = false
     private let repository: any LedgerRepository
+    private let reviewStore: any NativeLedgerCommandReviewStore
 
     public init(
         repository: any LedgerRepository, draftStore: any NativeEntryDraftStore,
-        entryDefaultsStore: any NativeEntryDefaultsStore, spaceID: SpaceID, deviceID: UUID
+        entryDefaultsStore: any NativeEntryDefaultsStore, reviewStore: any NativeLedgerCommandReviewStore,
+        spaceID: SpaceID, deviceID: UUID
     ) {
         self.repository = repository
         self.draftStore = draftStore
         self.entryDefaultsStore = entryDefaultsStore
+        self.reviewStore = reviewStore
         self.spaceID = spaceID
         self.deviceID = deviceID
     }
@@ -41,29 +46,84 @@ public final class NativeLedgerSession {
             try Task.checkCancellation()
             financialRead = accepted
             failure = nil
+            await reconcileReviews(accepted)
         } catch {
             if failure != .unknownOutcome { failure = .open }
         }
     }
 
     /// `command` is retained by the draft owner, including its identity, across any retry.
-    public func commit(_ command: LedgerCommand, expectedGeneration: Revision, at instant: Date) async -> Bool {
+    public func commit(_ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date) async -> Bool {
         guard !isSaving, !isLoading else { return false }
         isSaving = true
         defer { isSaving = false }
+        guard financialRead != nil else { failure = .open; return false }
         do {
-            let accepted = try await repository.commit(command, expectedGeneration: expectedGeneration, at: instant)
+            let source = try await repository.read(spaceID: spaceID)
+            guard source.basis.spaceID == expectedBasis.spaceID, source.basis.storeID == expectedBasis.storeID,
+                source.basis.principal == expectedBasis.principal,
+                source.basis.accessRevision == expectedBasis.accessRevision
+            else { throw DomainValidationError.conflict }
+            financialRead = source
+            if source.ledger.journal.contains(where: { $0.command == command }) {
+                await reconcileReviews(source)
+                failure = nil
+                return true
+            }
+            let review = try await retain(command, expectedBasis: expectedBasis, source: source, at: instant)
+            try Task.checkCancellation()
+            return await execute(review, at: instant)
+        } catch {
+            reviewStorageUnavailable = (error as? DomainValidationError) != .conflict
+            if (error as? DomainValidationError) == .conflict {
+                failure = .conflict
+            } else if failure != .unknownOutcome {
+                failure = .save
+            }
+            return false
+        }
+    }
+
+    private func retain(
+        _ command: LedgerCommand, expectedBasis: CalculationReadBasis, source: FinancialEngineRead, at instant: Date
+    ) async throws -> NativeReviewedLedgerCommand {
+        if let retained = try await reviewStore.lookup(operationID: command.identity.operationID, spaceID: spaceID) {
+            guard retained.command == command, retained.basis == expectedBasis,
+                retained.basis == source.basis
+            else { throw DomainValidationError.conflict }
+            return retained
+        }
+        guard source.basis == expectedBasis else { throw DomainValidationError.conflict }
+        let review = try NativeReviewedLedgerCommand(command: command, source: source, preparedAt: instant)
+        do { try await reviewStore.retain(review) } catch {
+            guard try await reviewStore.lookup(operationID: review.operationID, spaceID: spaceID) == review else {
+                throw error
+            }
+        }
+        guard try await reviewStore.lookup(operationID: review.operationID, spaceID: spaceID) == review else {
+            throw DomainValidationError.conflict
+        }
+        pendingReviews.append(review)
+        reviewStorageUnavailable = false
+        return review
+    }
+
+    private func execute(_ review: NativeReviewedLedgerCommand, at instant: Date) async -> Bool {
+        do {
+            let accepted = try await repository.commit(
+                review.command, expectedBasis: review.basis, at: instant)
             financialRead = accepted.read
             failure = nil
+            await reconcileReviews(accepted.read)
             return true
         } catch {
             // A failed acknowledgement is not proof of a failed save. Resolve the original receipt first.
             do {
                 let accepted = try await repository.read(spaceID: spaceID)
                 financialRead = accepted
-                if accepted.ledger.journal.contains(where: { $0.command == command }) {
-                    financialRead = accepted
+                if review.hasAcceptedReceipt(in: accepted) {
                     failure = nil
+                    await reconcileReviews(accepted)
                     return true
                 }
                 failure = (error as? DomainValidationError) == .conflict ? .conflict : .save
@@ -72,5 +132,26 @@ public final class NativeLedgerSession {
             }
             return false
         }
+    }
+
+    private func reconcileReviews(_ read: FinancialEngineRead) async {
+        do {
+            let retained = try await reviewStore.read(spaceID: spaceID)
+            var unresolved: [NativeReviewedLedgerCommand] = []
+            reviewStorageUnavailable = false
+            let owned = retained.filter {
+                $0.basis.storeID == read.basis.storeID && $0.basis.principal == read.basis.principal
+            }
+            for review in owned {
+                if review.hasAcceptedReceipt(in: read) {
+                    do { try await reviewStore.acknowledge(review, accepted: read) } catch {
+                        reviewStorageUnavailable = true; unresolved.append(review)
+                    }
+                } else {
+                    unresolved.append(review)
+                }
+            }
+            pendingReviews = unresolved
+        } catch { reviewStorageUnavailable = true }
     }
 }

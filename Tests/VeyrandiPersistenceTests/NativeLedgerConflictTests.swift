@@ -15,15 +15,16 @@ struct NativeLedgerConflictTests {
         let url = folder.appendingPathComponent("ledger.store")
         let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         let command = try fixture.setup()
+        let originalBasis = try await writer.read(spaceID: fixture.space).basis
         _ = try await writer.commit(
-            command, expectedGeneration: try await writer.read(spaceID: fixture.space).ledger.generation,
+            command, expectedBasis: originalBasis,
             at: fixture.instant)
         let restarted = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         let before = try await restarted.read(spaceID: fixture.space).ledger
         let changed = try fixture.command("same", [.event(fixture.transfer())], identity: command.identity)
         await #expect(throws: DomainValidationError.conflict) {
             try await restarted.commit(
-                changed, expectedGeneration: try await restarted.read(spaceID: fixture.space).ledger.generation,
+                changed, expectedBasis: originalBasis,
                 at: fixture.instant)
         }
         #expect(try await restarted.read(spaceID: fixture.space).ledger == before)
@@ -38,7 +39,7 @@ struct NativeLedgerConflictTests {
         let repository = try SwiftDataLedgerRepository(
             storeURL: folder.appendingPathComponent("ledger.store"), spaceID: fixture.space, localOwner: fixture.owner)
         _ = try await repository.commit(
-            fixture.setup(), expectedGeneration: try await repository.read(spaceID: fixture.space).ledger.generation,
+            fixture.setup(), expectedBasis: try await repository.read(spaceID: fixture.space).basis,
             at: fixture.instant)
         let opening = try AccountOpening(
             id: fixture.sourceOpening.id, metadata: fixture.sourceOpening.metadata,
@@ -49,7 +50,7 @@ struct NativeLedgerConflictTests {
             identity: CommandIdentity(
                 payloadDigest: "correct", expectedRevisions: [.init(target: target, revision: .initial)]))
         _ = try await repository.commit(
-            correction, expectedGeneration: try await repository.read(spaceID: fixture.space).ledger.generation,
+            correction, expectedBasis: try await repository.read(spaceID: fixture.space).basis,
             at: fixture.instant)
         let before = try await repository.read(spaceID: fixture.space).ledger
         let stale = try fixture.command(
@@ -58,14 +59,14 @@ struct NativeLedgerConflictTests {
                 payloadDigest: "stale", expectedRevisions: [.init(target: target, revision: .initial)]))
         await #expect(throws: DomainValidationError.conflict) {
             try await repository.commit(
-                stale, expectedGeneration: try await repository.read(spaceID: fixture.space).ledger.generation,
+                stale, expectedBasis: try await repository.read(spaceID: fixture.space).basis,
                 at: fixture.instant)
         }
         let foreign = try NativeLedgerFixture()
         await #expect(throws: DomainValidationError.scopeMismatch) {
             try await repository.commit(
                 foreign.setup(),
-                expectedGeneration: try await repository.read(spaceID: fixture.space).ledger.generation,
+                expectedBasis: try await repository.read(spaceID: fixture.space).basis,
                 at: fixture.instant)
         }
         #expect(try await repository.read(spaceID: fixture.space).ledger == before)

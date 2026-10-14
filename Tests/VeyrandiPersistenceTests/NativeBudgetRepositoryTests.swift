@@ -14,7 +14,8 @@ struct NativeBudgetRepositoryTests {
         let fixture = try NativeLedgerFixture()
         let url = folder.appendingPathComponent("ledger.store")
         let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
-        let setup = try await repository.commit(fixture.setup(), expectedGeneration: .initial, at: fixture.instant)
+        let initialBasis = try await repository.read(spaceID: fixture.space).basis
+        let setup = try await repository.commit(fixture.setup(), expectedBasis: initialBasis, at: fixture.instant)
         let activity = try fixture.command(
             "spending",
             [
@@ -22,7 +23,7 @@ struct NativeBudgetRepositoryTests {
                 .event(event(fixture, .refund, "20", outgoing: false)),
             ])
         let accepted = try await repository.commit(
-            activity, expectedGeneration: setup.read.ledger.generation,
+            activity, expectedBasis: setup.read.basis,
             at: fixture.instant)
         let budget = try Budget(
             metadata: .init(spaceID: fixture.space, createdAt: fixture.instant),
@@ -34,7 +35,7 @@ struct NativeBudgetRepositoryTests {
         let plan = try BudgetPlan.make(budget: budget, schedule: schedule)
         let command = try fixture.command("budget-create", [.budget(plan)], detailed: true)
         let saved = try await repository.commit(
-            command, expectedGeneration: accepted.read.ledger.generation,
+            command, expectedBasis: accepted.read.basis,
             at: fixture.instant)
         let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         let read = try await reopened.read(spaceID: fixture.space)
@@ -65,7 +66,7 @@ struct NativeBudgetRepositoryTests {
                 payloadDigest: "budget-edit",
                 expectedRevisions: [.init(target: target, revision: .initial)]), detailed: true)
         let edited = try await reopened.commit(
-            edit, expectedGeneration: read.ledger.generation,
+            edit, expectedBasis: read.basis,
             at: fixture.instant.addingTimeInterval(1))
         let final = try await repository.read(spaceID: fixture.space)
         let actual = try #require(final.ledger.planning.budgets.first)
@@ -75,7 +76,7 @@ struct NativeBudgetRepositoryTests {
         #expect(actual.periods.allSatisfy { $0.metadata.revision == Revision(1) })
         #expect(final == edited.read)
         let replay = try await reopened.commit(
-            edit, expectedGeneration: read.ledger.generation,
+            edit, expectedBasis: read.basis,
             at: fixture.instant.addingTimeInterval(2))
         #expect(replay.application.replayed)
         #expect(replay.read == edited.read)

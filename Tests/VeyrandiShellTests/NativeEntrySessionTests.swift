@@ -12,25 +12,39 @@ private actor EntryTestRepository: LedgerRepository {
     private let storeID = UUID()
     var failAcknowledgement = false
     var failRead = false
+    private var failReadAfterCommit = false
     var commands: [LedgerCommand] = []
     init(_ book: LedgerBook) throws { self.book = book; owner = try .init(displayName: "Synthetic entry owner") }
-    func setFailures(acknowledgement: Bool, read: Bool) { failAcknowledgement = acknowledgement; failRead = read }
+    func setFailures(acknowledgement: Bool, read: Bool) {
+        failAcknowledgement = acknowledgement
+        // Inject loss at the actual post-save phase; the trusted pre-dispatch read must still succeed.
+        failReadAfterCommit = acknowledgement && read
+        failRead = read && !acknowledgement
+    }
     func read(spaceID: SpaceID) throws -> FinancialEngineRead {
         guard !failRead else { throw EntryTestFailure.read }
         guard spaceID == book.spaceID else { throw DomainValidationError.scopeMismatch }
         return try engineRead()
     }
     func commit(
-        _ command: LedgerCommand, expectedGeneration: Revision, at instant: Date
+        _ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date
     ) throws -> LedgerCommitAcceptance {
         commands.append(command)
+        let current = try engineRead().basis
+        guard expectedBasis.spaceID == current.spaceID,
+            expectedBasis.principal == current.principal, expectedBasis.storeID == current.storeID,
+            expectedBasis.accessRevision == current.accessRevision
+        else { throw DomainValidationError.conflict }
         if book.journal.contains(where: { $0.command.identity.operationID == command.identity.operationID }) {
             return try .init(application: book.applying(command, at: instant), read: engineRead())
         }
-        guard expectedGeneration == book.generation else { throw DomainValidationError.conflict }
+        guard expectedBasis == (try engineRead()).basis else { throw DomainValidationError.conflict }
         let result = try book.applying(command, at: instant)
         book = result.book
-        if failAcknowledgement { throw EntryTestFailure.acknowledgement }
+        if failAcknowledgement {
+            failRead = failReadAfterCommit
+            throw EntryTestFailure.acknowledgement
+        }
         return try .init(application: result, read: engineRead())
     }
     private func engineRead() throws -> FinancialEngineRead {
@@ -216,7 +230,7 @@ struct NativeEntrySessionTests {
     @Test func assignmentOwnUnknownReceiptSurvivesReloadAndReplaysAfterMidnight() async throws {
         let (entry, repository, _) = try await harness()
         let owner = try goalReview(entry.ledger)
-        #expect(await entry.ledger.commit(owner.command, expectedGeneration: owner.expectedGeneration, at: Date()))
+        #expect(await entry.ledger.commit(owner.command, expectedBasis: owner.expectedBasis, at: Date()))
         let review = NativeGoalAssignmentSubmission(ledger: entry.ledger)
         let prepared = try assignmentReview(entry.ledger)
         #expect(review.prepare(prepared))
@@ -242,7 +256,7 @@ struct NativeEntrySessionTests {
     @Test func assignmentDoesNotInheritAnotherCommandFailure() async throws {
         let (entry, repository, _) = try await harness()
         let owner = try goalReview(entry.ledger)
-        #expect(await entry.ledger.commit(owner.command, expectedGeneration: owner.expectedGeneration, at: Date()))
+        #expect(await entry.ledger.commit(owner.command, expectedBasis: owner.expectedBasis, at: Date()))
         let prepared = try assignmentReview(entry.ledger)
         await repository.setFailures(acknowledgement: true, read: true)
         await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
@@ -290,6 +304,7 @@ struct NativeEntrySessionTests {
         let defaults = EntryTestDefaultsStore(try .init(defaultUnits: [.init(spaceID: space, id: setup.unitID)]))
         let ledger = NativeLedgerSession(
             repository: repository, draftStore: drafts, entryDefaultsStore: defaults,
+            reviewStore: NativeTestReviewStore(),
             spaceID: space, deviceID: UUID())
         await ledger.load()
         let entry = NativeEntrySession(ledger: ledger)
@@ -404,7 +419,8 @@ extension NativeEntrySessionTests {
         let command = try setup.command(
             .init(name: "Configured", type: .cash, opening: Money("0", currency: currency), date: date),
             spaceID: prior.spaceID, deviceID: entry.ledger.deviceID, instant: Date())
-        _ = try await repository.commit(command, expectedGeneration: prior.generation, at: Date())
+        _ = try await repository.commit(
+            command, expectedBasis: try #require(entry.ledger.financialRead).basis, at: Date())
         await entry.ledger.load()
         let book = try #require(entry.ledger.book)
         let store = entry.ledger.entryDefaultsStore
@@ -446,7 +462,8 @@ extension NativeEntrySessionTests {
         let command = try setup.command(
             .init(name: "Destination", type: .cash, opening: Money("0", currency: .eur), date: date),
             spaceID: initial.spaceID, deviceID: entry.ledger.deviceID, instant: Date())
-        _ = try await repository.commit(command, expectedGeneration: initial.generation, at: Date())
+        _ = try await repository.commit(
+            command, expectedBasis: try #require(entry.ledger.financialRead).basis, at: Date())
         await entry.ledger.load()
         let destination = ScopedReference<AccountUnit>(spaceID: initial.spaceID, id: setup.unitID)
         await entry.change {

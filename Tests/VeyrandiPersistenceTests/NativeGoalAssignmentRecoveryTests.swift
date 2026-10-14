@@ -21,13 +21,13 @@ struct NativeGoalAssignmentRecoveryTests {
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner,
             commitObserver: { stage in if stage == .beforeSave { throw AssignmentStorageFailure.save } })
         await #expect(throws: AssignmentStorageFailure.save) {
-            try await failing.commit(command, expectedGeneration: before.ledger.generation, at: fixture.instant)
+            try await failing.commit(command, expectedBasis: before.basis, at: fixture.instant)
         }
         #expect(try await writer.read(spaceID: fixture.space) == before)
         let readonly = try SwiftDataLedgerRepository(
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, storageAllowsSave: false)
         await #expect(throws: (any Error).self) {
-            try await readonly.commit(command, expectedGeneration: before.ledger.generation, at: fixture.instant)
+            try await readonly.commit(command, expectedBasis: before.basis, at: fixture.instant)
         }
         #expect(try await writer.read(spaceID: fixture.space) == before)
         let interrupted = try SwiftDataLedgerRepository(
@@ -36,11 +36,11 @@ struct NativeGoalAssignmentRecoveryTests {
                 if stage == .afterSaveBeforeAcknowledgement { throw AssignmentStorageFailure.acknowledgement }
             })
         await #expect(throws: AssignmentStorageFailure.acknowledgement) {
-            try await interrupted.commit(command, expectedGeneration: before.ledger.generation, at: fixture.instant)
+            try await interrupted.commit(command, expectedBasis: before.basis, at: fixture.instant)
         }
         let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         let recovered = try await reopened.commit(
-            command, expectedGeneration: before.ledger.generation, at: fixture.instant.addingTimeInterval(86_400))
+            command, expectedBasis: before.basis, at: fixture.instant.addingTimeInterval(86_400))
         #expect(recovered.application.replayed)
         #expect(recovered.read.ledger.planning.allocations.count == 1)
         #expect(recovered.read.ledger.openings == before.ledger.openings)
@@ -48,7 +48,7 @@ struct NativeGoalAssignmentRecoveryTests {
         let changed = try assignment(fixture, read: before, goal: goal, amount: "90", identity: command.identity)
         await #expect(throws: DomainValidationError.conflict) {
             try await reopened.commit(
-                changed, expectedGeneration: recovered.read.ledger.generation, at: fixture.instant)
+                changed, expectedBasis: recovered.read.basis, at: fixture.instant)
         }
         #expect(try await reopened.read(spaceID: fixture.space) == recovered.read)
     }
@@ -65,14 +65,14 @@ struct NativeGoalAssignmentRecoveryTests {
         let goal = try #require(before.ledger.planning.goals.first)
         let over = try assignment(fixture, read: before, goal: goal, amount: "501")
         await #expect(throws: DomainValidationError.outOfRange("funding shortage")) {
-            try await writer.commit(over, expectedGeneration: before.ledger.generation, at: fixture.instant)
+            try await writer.commit(over, expectedBasis: before.basis, at: fixture.instant)
         }
         #expect(try await writer.read(spaceID: fixture.space) == before)
         let one = try assignment(fixture, read: before, goal: goal, amount: "100")
-        let accepted = try await writer.commit(one, expectedGeneration: before.ledger.generation, at: fixture.instant)
+        let accepted = try await writer.commit(one, expectedBasis: before.basis, at: fixture.instant)
         let stale = try assignment(fixture, read: before, goal: goal, amount: "100")
         await #expect(throws: DomainValidationError.conflict) {
-            try await writer.commit(stale, expectedGeneration: before.ledger.generation, at: fixture.instant)
+            try await writer.commit(stale, expectedBasis: before.basis, at: fixture.instant)
         }
         #expect(try await writer.read(spaceID: fixture.space) == accepted.read)
     }
@@ -82,14 +82,15 @@ struct NativeGoalAssignmentRecoveryTests {
     ) async throws -> FinancialEngineRead {
         let cash = try fixture.command(
             "cash", [.account(fixture.source), .unit(fixture.sourceUnit), .opening(fixture.sourceOpening)])
-        let accepted = try await writer.commit(cash, expectedGeneration: .initial, at: fixture.instant)
+        let initialBasis = try await writer.read(spaceID: fixture.space).basis
+        let accepted = try await writer.commit(cash, expectedBasis: initialBasis, at: fixture.instant)
         let target = try FundingTarget(
             metadata: fixture.source.metadata, name: "Trip",
             definition: .init(purpose: .goal, target: Money("300", currency: .eur)))
         let goal = try SavingsGoal(metadata: target.metadata, target: .init(spaceID: fixture.space, id: target.id))
         return try await writer.commit(
             fixture.command("goal", [.fundingTarget(target), .goal(goal)]),
-            expectedGeneration: accepted.read.ledger.generation, at: fixture.instant
+            expectedBasis: accepted.read.basis, at: fixture.instant
         ).read
     }
 

@@ -57,7 +57,8 @@ struct OnDeviceDiskFixture {
         let command = try LedgerCommand(
             identity: .init(payloadDigest: "analysis-synthetic-setup"),
             operations: [.account(account), .unit(unit), .opening(opening)], authorDeviceID: UUID())
-        _ = try await repository.commit(command, expectedGeneration: .initial, at: now)
+        let initial = try await repository.read(spaceID: space)
+        _ = try await repository.commit(command, expectedBasis: initial.basis, at: now)
         let scope = try AnalysisScope(spaces: [space], domains: [.accounts])
         let consent = ConsentScope(
             owner: owner.id,

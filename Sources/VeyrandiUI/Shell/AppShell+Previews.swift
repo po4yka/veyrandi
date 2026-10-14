@@ -10,7 +10,7 @@
             state: state,
             ledger: NativeLedgerSession(
                 repository: SetupPreviewRepository(), draftStore: SetupPreviewRepository(),
-                entryDefaultsStore: SetupPreviewRepository(),
+                entryDefaultsStore: SetupPreviewRepository(), reviewStore: SetupPreviewReviews(),
                 spaceID: spaceID, deviceID: UUID())
         )
         .privacyCover(state: state)
@@ -22,9 +22,11 @@
         state.setAmountsHidden(true)
         return SheetScaffold { SettingsSheet() }
             .shellEnvironment(state)
-            .environment(NativeLedgerSession(
-                repository: SetupPreviewRepository(), draftStore: SetupPreviewRepository(),
-                entryDefaultsStore: SetupPreviewRepository(), spaceID: spaceID, deviceID: UUID()))
+            .environment(
+                NativeLedgerSession(
+                    repository: SetupPreviewRepository(), draftStore: SetupPreviewRepository(),
+                    entryDefaultsStore: SetupPreviewRepository(), reviewStore: SetupPreviewReviews(),
+                    spaceID: spaceID, deviceID: UUID()))
     }
 
     #Preview("Privacy cover") {
@@ -36,13 +38,15 @@
         private let storeID = UUID()
         private let ownerID = EntityID<LocalIdentity>()
         func read(spaceID: SpaceID) async throws -> FinancialEngineRead {
-            try .init(ledger: LedgerBook(spaceID: spaceID), basis: .init(
-                spaceID: spaceID, principal: ownerID, storeID: storeID, storeGeneration: .initial,
-                accessRevision: .init(spaceID: spaceID, generation: .initial)))
+            try .init(
+                ledger: LedgerBook(spaceID: spaceID),
+                basis: .init(
+                    spaceID: spaceID, principal: ownerID, storeID: storeID, storeGeneration: .initial,
+                    accessRevision: .init(spaceID: spaceID, generation: .initial)))
         }
 
         func commit(
-            _ command: LedgerCommand, expectedGeneration: Revision, at instant: Date
+            _ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date
         ) async throws -> LedgerCommitAcceptance {
             throw DomainValidationError.invalidState("read-only preview")
         }
@@ -60,5 +64,16 @@
         func save(_ value: NativeEntryDefaults, expectedRevision: Revision) async throws -> NativeEntryDefaults {
             throw DomainValidationError.invalidState("read-only preview")
         }
+    }
+    private actor SetupPreviewReviews: NativeLedgerCommandReviewStore {
+        func read(spaceID: SpaceID) async throws -> [NativeReviewedLedgerCommand] { [] }
+        func lookup(operationID: UUID, spaceID: SpaceID) async throws -> NativeReviewedLedgerCommand? { nil }
+        func retain(_ review: NativeReviewedLedgerCommand) async throws {
+            throw DomainValidationError.invalidState("read-only preview")
+        }
+        func acknowledge(_ review: NativeReviewedLedgerCommand, accepted: FinancialEngineRead) async throws {
+            throw DomainValidationError.invalidState("read-only preview")
+        }
+
     }
 #endif

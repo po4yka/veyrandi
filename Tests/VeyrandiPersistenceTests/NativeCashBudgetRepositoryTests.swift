@@ -14,7 +14,8 @@ struct NativeCashBudgetRepositoryTests {
         let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         let setup = try fixture.command(
             "cash", [.account(fixture.source), .unit(fixture.sourceUnit), .opening(fixture.sourceOpening)])
-        let cash = try await writer.commit(setup, expectedGeneration: .initial, at: fixture.instant)
+        let initialBasis = try await writer.read(spaceID: fixture.space).basis
+        let cash = try await writer.commit(setup, expectedBasis: initialBasis, at: fixture.instant)
         var input = NativeCashBudgetInput(
             spaceID: fixture.space, anchor: fixture.day, horizonEnd: try fixture.day.adding(days: 13))
         input.name = "Food envelope"
@@ -24,7 +25,7 @@ struct NativeCashBudgetRepositoryTests {
         let prepared = try NativeCashBudgetPreparation.prepare(
             input, read: cash.read, deviceID: fixture.device, at: fixture.instant)
         let saved = try await writer.commit(
-            prepared.command, expectedGeneration: prepared.expectedGeneration, at: fixture.instant)
+            prepared.command, expectedBasis: prepared.expectedBasis, at: fixture.instant)
         let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         let retained = try await reopened.read(spaceID: fixture.space)
         #expect(retained == saved.read)
@@ -39,7 +40,7 @@ struct NativeCashBudgetRepositoryTests {
         let correction = try NativeCashBudgetPreparation.prepare(
             corrected, read: retained, deviceID: fixture.device, at: fixture.instant)
         let changed = try await reopened.commit(
-            correction.command, expectedGeneration: correction.expectedGeneration, at: fixture.instant)
+            correction.command, expectedBasis: correction.expectedBasis, at: fixture.instant)
         #expect(changed.read.ledger.planning.budgets.count == 1)
         #expect(changed.read.ledger.planning.targets.count == 1)
         #expect(changed.read.ledger.catalog.categories == retained.ledger.catalog.categories)
@@ -47,7 +48,7 @@ struct NativeCashBudgetRepositoryTests {
         #expect(correction.source.plan.fundingTarget == prepared.source.plan.fundingTarget)
         #expect(correction.source.plan.rules.map(\.id) == prepared.source.plan.rules.map(\.id))
         let once = try await reopened.commit(
-            correction.command, expectedGeneration: correction.expectedGeneration, at: fixture.instant)
+            correction.command, expectedBasis: correction.expectedBasis, at: fixture.instant)
         #expect(once.application.replayed)
         #expect(once.read == changed.read)
         #expect(throws: DomainValidationError.conflict) {
@@ -60,7 +61,7 @@ struct NativeCashBudgetRepositoryTests {
         let categoryReview = try NativeCashBudgetPreparation.prepare(
             recategorized, read: changed.read, deviceID: fixture.device, at: nextInstant)
         let categorySaved = try await reopened.commit(
-            categoryReview.command, expectedGeneration: categoryReview.expectedGeneration, at: nextInstant)
+            categoryReview.command, expectedBasis: categoryReview.expectedBasis, at: nextInstant)
         #expect(categorySaved.read.ledger.catalog.categories.count == 2)
         #expect(categorySaved.read.ledger.catalog.categories.contains(prepared.source.category))
         #expect(categoryReview.source.category.id != prepared.source.category.id)

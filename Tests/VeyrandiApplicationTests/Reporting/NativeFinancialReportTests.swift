@@ -11,7 +11,7 @@ struct NativeFinancialReportTests {
             var draft = NativeEntryDraft(spaceID: fixture.space, date: fixture.day, kind: kind)
             draft.source = .init(spaceID: fixture.space, id: fixture.sourceUnit.id)
             let prepared = try NativeEntryPreparation.prepare(
-                draft, amounts: .init(amount: Money(amount, currency: .eur)), book: book,
+                draft, amounts: .init(amount: Money(amount, currency: .eur)), read: fixture.read(book),
                 deviceID: fixture.device, instant: fixture.instant)
             book = try book.applying(prepared.command, at: fixture.instant).book
         }
@@ -62,7 +62,7 @@ struct NativeFinancialReportTests {
         var draft = NativeEntryDraft(spaceID: fixture.space, date: fixture.day)
         draft.source = .init(spaceID: fixture.space, id: fixture.sourceUnit.id)
         let prepared = try NativeEntryPreparation.prepare(
-            draft, amounts: .init(amount: Money("100.25", currency: .eur)), book: book,
+            draft, amounts: .init(amount: Money("100.25", currency: .eur)), read: fixture.read(book),
             deviceID: fixture.device, instant: fixture.instant)
         book = try book.applying(prepared.command, at: fixture.instant).book
         let rate = try ExchangeRateBasis(

@@ -29,7 +29,7 @@ struct NativeCashBudgetUseTests {
         draft.source = .init(spaceID: fixture.space, id: fixture.sourceUnit.id)
         draft.category = .init(spaceID: fixture.space, id: saved.source.category.id)
         let entry = try NativeEntryPreparation.prepare(
-            draft, amounts: .init(amount: Money("30", currency: .eur)), book: current.ledger,
+            draft, amounts: .init(amount: Money("30", currency: .eur)), read: current,
             deviceID: fixture.device, instant: fixture.instant)
         current = try captured(current.ledger.applying(entry.command, at: fixture.instant).book, basis: basis)
         let actual = try #require(current.ledger.events.last)

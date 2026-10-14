@@ -13,10 +13,11 @@ struct NativeCashBudgetFundingTests {
         let writer = try SwiftDataLedgerRepository(
             storeURL: folder.appendingPathComponent("cash-budget.store"),
             spaceID: fixture.space, localOwner: fixture.owner)
+        let initialBasis = try await writer.read(spaceID: fixture.space).basis
         let cash = try await writer.commit(
             fixture.command(
                 "cash", [.account(fixture.source), .unit(fixture.sourceUnit), .opening(fixture.sourceOpening)]),
-            expectedGeneration: .initial, at: fixture.instant)
+            expectedBasis: initialBasis, at: fixture.instant)
         var input = NativeCashBudgetInput(
             spaceID: fixture.space, anchor: fixture.day, horizonEnd: try fixture.day.adding(days: 13))
         input.name = "Food envelope"
@@ -26,7 +27,7 @@ struct NativeCashBudgetFundingTests {
         let owner = try NativeCashBudgetPreparation.prepare(
             input, read: cash.read, deviceID: fixture.device, at: fixture.instant)
         var accepted = try await writer.commit(
-            owner.command, expectedGeneration: owner.expectedGeneration, at: fixture.instant
+            owner.command, expectedBasis: owner.expectedBasis, at: fixture.instant
         ).read
         for period in owner.source.plan.periods {
             let allocation = try FundingAllocation(
@@ -38,7 +39,7 @@ struct NativeCashBudgetFundingTests {
                 allocation: allocation, timeZoneIdentifier: "UTC")
             accepted = try await writer.commit(
                 fixture.command(period.id.rawValue.uuidString, [.receivedCashAssignment(review)]),
-                expectedGeneration: accepted.ledger.generation, at: fixture.instant
+                expectedBasis: accepted.basis, at: fixture.instant
             ).read
         }
         let result = try NativeBudgetAnalysis.evaluate(owner.source.plan, read: accepted, cutoff: fixture.day)

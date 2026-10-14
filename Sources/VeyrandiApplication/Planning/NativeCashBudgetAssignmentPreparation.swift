@@ -22,7 +22,7 @@ public struct NativeCashBudgetAssignmentInput: Hashable, Sendable {
 
 public struct NativeCashBudgetAssignmentPrepared: Hashable, Sendable {
     public let command: LedgerCommand
-    public let expectedGeneration: Revision
+    public let expectedBasis: CalculationReadBasis
     public let review: ReceivedCashAssignment
 }
 
@@ -56,7 +56,7 @@ public enum NativeCashBudgetAssignmentPreparation {
                 operationID: input.operationID, payloadDigest: digest(input, review: review, deviceID: deviceID)),
             operations: [.receivedCashAssignment(review)], authorDeviceID: deviceID, detailedHistory: true)
         _ = try read.ledger.applying(command, at: instant)
-        return .init(command: command, expectedGeneration: read.ledger.generation, review: review)
+        return .init(command: command, expectedBasis: read.basis, review: review)
     }
 
     private static func requireSource(_ source: FundingSource, currency: Currency, book: LedgerBook) throws {

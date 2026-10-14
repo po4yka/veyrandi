@@ -15,7 +15,7 @@ struct NativeFundingUseTests {
             money: Money("30", currency: .eur), kind: .consumed(.init(spaceID: fixture.base.space, id: actual.id)))
         let command = try fixture.command(use, read: spent)
         let receipt = try await fixture.store.commit(
-            command, expectedGeneration: spent.ledger.generation, at: fixture.base.instant)
+            command, expectedBasis: spent.basis, at: fixture.base.instant)
         let reopened = try SwiftDataLedgerRepository(
             storeURL: fixture.url, spaceID: fixture.base.space, localOwner: fixture.base.owner)
         let current = try await reopened.read(spaceID: fixture.base.space)
@@ -33,7 +33,7 @@ struct NativeFundingUseTests {
         #expect(periods[1].remaining?.value == hundred)
         #expect(result.funding?.unassigned == pool)
         let replay = try await reopened.commit(
-            command, expectedGeneration: spent.ledger.generation, at: fixture.base.instant.addingTimeInterval(86_400))
+            command, expectedBasis: spent.basis, at: fixture.base.instant.addingTimeInterval(86_400))
         #expect(replay.application.replayed)
         #expect(replay.read == current)
         let restored = try LedgerRestore.rebuild(current.ledger, destination: .init())
@@ -87,7 +87,7 @@ struct NativeFundingUseTests {
         let categoryCommand = try fixture.command(wrongCategory, read: unclassified)
         await #expect(throws: DomainValidationError.outOfRange("budget funding category coverage")) {
             try await fixture.store.commit(
-                categoryCommand, expectedGeneration: unclassified.ledger.generation, at: fixture.base.instant)
+                categoryCommand, expectedBasis: unclassified.basis, at: fixture.base.instant)
         }
         let spent = try await fixture.expense("30", category: fixture.owner.category, from: unclassified)
         let actual = try #require(spent.ledger.events.last?.components.first)
@@ -96,7 +96,7 @@ struct NativeFundingUseTests {
         let outsideCommand = try fixture.command(outside, read: spent)
         await #expect(throws: DomainValidationError.invalidState("budget funding actual outside period")) {
             try await fixture.store.commit(
-                outsideCommand, expectedGeneration: spent.ledger.generation, at: fixture.base.instant)
+                outsideCommand, expectedBasis: spent.basis, at: fixture.base.instant)
         }
         let consumed = try fixture.use("30", allocation: 0, kind: .consumed(actualReference))
         let linked = try await fixture.accept(consumed, from: spent)
@@ -104,13 +104,13 @@ struct NativeFundingUseTests {
         let duplicateCommand = try fixture.command(duplicate, read: linked)
         await #expect(throws: DomainValidationError.self) {
             try await fixture.store.commit(
-                duplicateCommand, expectedGeneration: linked.ledger.generation, at: fixture.base.instant)
+                duplicateCommand, expectedBasis: linked.basis, at: fixture.base.instant)
         }
         let release = try fixture.use("10", allocation: 0, kind: .released(confirmedProtectedRelease: true))
         let staleCommand = try fixture.command(release, read: spent)
         await #expect(throws: DomainValidationError.conflict) {
             try await fixture.store.commit(
-                staleCommand, expectedGeneration: linked.ledger.generation, at: fixture.base.instant)
+                staleCommand, expectedBasis: linked.basis, at: fixture.base.instant)
         }
         let retained = try await fixture.store.read(spaceID: fixture.base.space)
         #expect(retained == linked)
@@ -137,7 +137,7 @@ private struct NativeFundingUseFixture {
         let initialBasis = try await store.read(spaceID: base.space).basis
         let cash = try await store.commit(
             base.command("cash", [.account(base.source), .unit(base.sourceUnit), .opening(base.sourceOpening)]),
-            expectedGeneration: initialBasis.storeGeneration, at: base.instant)
+            expectedBasis: initialBasis, at: base.instant)
         var input = NativeCashBudgetInput(
             spaceID: base.space, anchor: base.day, horizonEnd: try base.day.adding(days: 13))
         input.name = "Food"; input.category = .named("Groceries"); input.currency = .eur; input.cycle = .weeks(1)
@@ -145,7 +145,7 @@ private struct NativeFundingUseFixture {
             input, read: cash.read, deviceID: base.device, at: base.instant)
         owner = prepared.source
         var current = try await store.commit(
-            prepared.command, expectedGeneration: prepared.expectedGeneration, at: base.instant
+            prepared.command, expectedBasis: prepared.expectedBasis, at: base.instant
         ).read
         var saved: [FundingAllocation] = []
         for period in owner.plan.periods {
@@ -156,7 +156,7 @@ private struct NativeFundingUseFixture {
                 assignment, amount: Money("100", currency: .eur), read: current, deviceID: base.device, at: base.instant
             )
             current = try await store.commit(
-                command.command, expectedGeneration: command.expectedGeneration, at: base.instant
+                command.command, expectedBasis: command.expectedBasis, at: base.instant
             ).read
             saved.append(command.review.allocation)
         }
@@ -172,10 +172,10 @@ private struct NativeFundingUseFixture {
         draft.source = .init(spaceID: base.space, id: base.sourceUnit.id); draft.amountText = amount
         draft.category = category.map { .init(spaceID: base.space, id: $0.id) }
         let prepared = try NativeEntryPreparation.prepare(
-            draft, amounts: .init(amount: Money(amount, currency: .eur)), book: current.ledger,
+            draft, amounts: .init(amount: Money(amount, currency: .eur)), read: current,
             deviceID: base.device, instant: base.instant)
         return try await store.commit(
-            prepared.command, expectedGeneration: prepared.generation, at: base.instant
+            prepared.command, expectedBasis: prepared.basis, at: base.instant
         ).read
     }
     private func allocationIndex(_ use: FundingUse) throws -> Int {
@@ -192,7 +192,7 @@ private struct NativeFundingUseFixture {
     func accept(_ use: FundingUse, from current: FinancialEngineRead) async throws -> FinancialEngineRead {
         let command = try command(use, read: current)
         return try await store.commit(
-            command, expectedGeneration: current.ledger.generation, at: base.instant
+            command, expectedBasis: current.basis, at: base.instant
         ).read
     }
     func command(_ use: FundingUse, read: FinancialEngineRead) throws -> LedgerCommand {

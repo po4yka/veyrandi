@@ -62,10 +62,10 @@ public struct NativeCashBudgetSource: Hashable, Sendable {
 
 public struct NativeCashBudgetPrepared: Hashable, Sendable {
     public let command: LedgerCommand
-    public let expectedGeneration: Revision
+    public let expectedBasis: CalculationReadBasis
     public let source: NativeCashBudgetSource
-    public init(command: LedgerCommand, expectedGeneration: Revision, source: NativeCashBudgetSource) {
-        self.command = command; self.expectedGeneration = expectedGeneration; self.source = source
+    public init(command: LedgerCommand, expectedBasis: CalculationReadBasis, source: NativeCashBudgetSource) {
+        self.command = command; self.expectedBasis = expectedBasis; self.source = source
     }
 }
 
@@ -118,7 +118,7 @@ public enum NativeCashBudgetPreparation {
             let acceptedTarget = accepted.planning.targets.first(where: { $0.id == target.id })
         else { throw DomainValidationError.missingReference("prepared cash budget") }
         return try .init(
-            command: command, expectedGeneration: read.ledger.generation,
+            command: command, expectedBasis: read.basis,
             source: .init(plan: acceptedPlan, target: acceptedTarget, category: category))
     }
     private static func category(

@@ -13,7 +13,8 @@ struct NativeEntryRecentTests {
             let amount = index < 2 ? "12" : (index == 4 ? "3" : String(index))
             let prepared = try NativeEntryPreparation.prepare(
                 draft, amounts: .init(amount: Money(amount, currency: .eur)),
-                book: book, deviceID: fixture.device, instant: fixture.instant.addingTimeInterval(Double(index + 1)))
+                read: fixture.read(book), deviceID: fixture.device,
+                instant: fixture.instant.addingTimeInterval(Double(index + 1)))
             book = try book.applying(prepared.command, at: fixture.instant.addingTimeInterval(Double(index + 1))).book
         }
         let before = book
@@ -59,7 +60,7 @@ extension NativeEntryRecentTests {
         #expect(book.events.count == 1)
         let prepared = try NativeEntryPreparation.prepare(
             draft,
-            amounts: .init(amount: operation.amount, fee: operation.fee), book: book,
+            amounts: .init(amount: operation.amount, fee: operation.fee), read: fixture.read(book),
             deviceID: fixture.device, instant: fixture.instant.addingTimeInterval(1))
         let accepted = try book.applying(prepared.command, at: fixture.instant.addingTimeInterval(1)).book
         let event = try #require(accepted.events.first { $0.id == draft.eventID })
@@ -97,7 +98,8 @@ extension NativeEntryRecentTests {
                 classifications: multipleSplits ? splits : []))
         let initial = try LedgerBook(spaceID: fixture.space).applying(fixture.setup(), at: fixture.instant).book
         let accepted = try initial.applying(
-            fixture.command("complex transfer", [.category(category), .event(event)]), at: fixture.instant).book
+            fixture.command("complex transfer", [.category(category), .event(event)]), at: fixture.instant
+        ).book
         #expect(accepted.events.contains(event))
         #expect(try NativeEntryRecentOperation.recent(in: accepted, asOf: fixture.day).isEmpty)
         #expect(throws: DomainValidationError.invalidState("entry requires detailed review")) {
@@ -110,7 +112,7 @@ extension NativeEntryRecentTests {
         #expect(throws: DomainValidationError.invalidState("entry requires detailed review")) {
             try NativeEntryPreparation.prepare(
                 draft, amounts: .init(amount: Money("100", currency: .eur), fee: oldFee.amount),
-                book: accepted, deviceID: fixture.device, instant: fixture.instant)
+                read: fixture.read(accepted), deviceID: fixture.device, instant: fixture.instant)
         }
         #expect(accepted.events.count == 1)
     }

@@ -90,7 +90,7 @@ struct NativeAppView: View {
                 ))
             ledger = NativeLedgerSession(
                 repository: repository.ledger, draftStore: repository.drafts,
-                entryDefaultsStore: repository.entryDefaults,
+                entryDefaultsStore: repository.entryDefaults, reviewStore: repository.reviews,
                 spaceID: configuration.spaceID, deviceID: configuration.deviceID)
         } catch {
             failed = true
@@ -99,7 +99,7 @@ struct NativeAppView: View {
 }
 
 private struct NativeLocalServices: Sendable {
-    let ledger: SwiftDataLedgerRepository
+    let ledger: any LedgerRepository
     let drafts: SwiftDataEntryDraftStore
     let entryDefaults: SwiftDataEntryDefaultsStore
     let appearance: SwiftDataAppearanceStore
@@ -107,6 +107,7 @@ private struct NativeLocalServices: Sendable {
     let currency: SwiftDataCurrencyStore
     let history: SwiftDataAnalysisHistoryStore
     let notifications: SwiftDataNotificationStore
+    let reviews: SwiftDataLedgerCommandReviewStore
 }
 
 private struct NativeStoreConfiguration: Sendable {
@@ -155,11 +156,19 @@ private struct NativeStoreConfiguration: Sendable {
         try FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(), withIntermediateDirectories: true,
             attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
+        var ledger: any LedgerRepository = try SwiftDataLedgerRepository(
+            storeURL: url, spaceID: spaceID, localOwner: localOwner)
+        #if DEBUG
+            if let namespace = isolatedNamespace {
+                ledger = Self.reviewTestRepository(
+                    ledger, namespace: namespace, url: url, spaceID: spaceID, owner: localOwner)
+            }
+        #endif
         return try NativeLocalServices(
-            ledger: SwiftDataLedgerRepository(storeURL: url, spaceID: spaceID, localOwner: localOwner),
+            ledger: ledger,
             drafts: SwiftDataEntryDraftStore(
-                storeURL: url.deletingLastPathComponent().appending(path: "category-entry-drafts.sqlite"),
-                spaceID: spaceID),
+                storeURL: url.deletingLastPathComponent().appending(path: "basis-entry-drafts.sqlite"), spaceID: spaceID
+            ),
             entryDefaults: SwiftDataEntryDefaultsStore(
                 storeURL: url.deletingLastPathComponent().appending(path: "entry-defaults.sqlite")),
             appearance: SwiftDataAppearanceStore(
@@ -171,7 +180,19 @@ private struct NativeStoreConfiguration: Sendable {
             history: SwiftDataAnalysisHistoryStore(
                 storeURL: url.deletingLastPathComponent().appending(path: "analysis-history.sqlite")),
             notifications: SwiftDataNotificationStore(
-                storeURL: url.deletingLastPathComponent().appending(path: "notifications.sqlite"))
+                storeURL: url.deletingLastPathComponent().appending(path: "notifications.sqlite")),
+            reviews: SwiftDataLedgerCommandReviewStore(
+                storeURL: url.deletingLastPathComponent().appending(path: "ledger-reviews.sqlite"), spaceID: spaceID)
         )
     }
+    #if DEBUG
+        private static func reviewTestRepository(
+            _ repository: any LedgerRepository, namespace: UUID, url: URL, spaceID: SpaceID, owner: LocalIdentity
+        ) -> any LedgerRepository {
+            guard ProcessInfo.processInfo.arguments.contains("-native-test-review-save-failure"),
+                let writable = repository as? SwiftDataLedgerRepository else { return repository }
+            return NativeReviewTestingRepository(writable: writable, url: url, spaceID: spaceID, owner: owner)
+        }
+    #endif
+
 }

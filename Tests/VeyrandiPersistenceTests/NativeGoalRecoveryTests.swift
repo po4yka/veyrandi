@@ -26,12 +26,13 @@ struct NativeGoalRecoveryTests {
             commitObserver: { stage in
                 if stage == .afterSaveBeforeAcknowledgement { throw GoalAcknowledgement.lost }
             })
+        let initialBasis = try await interrupted.read(spaceID: fixture.space).basis
         await #expect(throws: GoalAcknowledgement.self) {
-            try await interrupted.commit(command, expectedGeneration: .initial, at: fixture.instant)
+            try await interrupted.commit(command, expectedBasis: initialBasis, at: fixture.instant)
         }
         let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         let accepted = try await reopened.commit(
-            command, expectedGeneration: .initial, at: fixture.instant.addingTimeInterval(1))
+            command, expectedBasis: initialBasis, at: fixture.instant.addingTimeInterval(1))
         #expect(accepted.application.replayed)
         #expect(accepted.read.ledger.planning.targets == [target])
         #expect(accepted.read.ledger.planning.goals == [first, second])
@@ -40,7 +41,7 @@ struct NativeGoalRecoveryTests {
         #expect(accepted.read.ledger.events.isEmpty)
         let changed = try fixture.command("changed", [.goal(first)], identity: command.identity)
         await #expect(throws: DomainValidationError.conflict) {
-            try await reopened.commit(changed, expectedGeneration: accepted.read.ledger.generation, at: fixture.instant)
+            try await reopened.commit(changed, expectedBasis: accepted.read.basis, at: fixture.instant)
         }
         #expect(try await reopened.read(spaceID: fixture.space) == accepted.read)
     }
@@ -61,10 +62,10 @@ struct NativeGoalRecoveryTests {
         let blocked = try SwiftDataLedgerRepository(
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, storageAllowsSave: false)
         await #expect(throws: (any Error).self) {
-            try await blocked.commit(create, expectedGeneration: .initial, at: fixture.instant)
+            try await blocked.commit(create, expectedBasis: before.basis, at: fixture.instant)
         }
         #expect(try await writer.read(spaceID: fixture.space) == before)
-        let saved = try await writer.commit(create, expectedGeneration: .initial, at: fixture.instant)
+        let saved = try await writer.commit(create, expectedBasis: before.basis, at: fixture.instant)
         let wrongRevision = try fixture.command(
             "stale-target", [.fundingTarget(target)],
             identity: .init(
@@ -74,12 +75,12 @@ struct NativeGoalRecoveryTests {
                 ]))
         await #expect(throws: DomainValidationError.conflict) {
             try await writer.commit(
-                wrongRevision, expectedGeneration: saved.read.ledger.generation, at: fixture.instant)
+                wrongRevision, expectedBasis: saved.read.basis, at: fixture.instant)
         }
         let noTarget = try SavingsGoal(metadata: metadata, target: .init(spaceID: fixture.space, id: .init()))
         let invalid = try fixture.command("dangling-goal", [.goal(noTarget)])
         await #expect(throws: DomainValidationError.missingReference("goal funding target")) {
-            try await writer.commit(invalid, expectedGeneration: saved.read.ledger.generation, at: fixture.instant)
+            try await writer.commit(invalid, expectedBasis: saved.read.basis, at: fixture.instant)
         }
         #expect(try await writer.read(spaceID: fixture.space) == saved.read)
     }

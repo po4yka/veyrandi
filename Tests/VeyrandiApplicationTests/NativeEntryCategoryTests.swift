@@ -15,7 +15,8 @@ struct NativeEntryCategoryTests {
         draft.amountText = "30"
         let amount = try Money("30", currency: .eur)
         let prepared = try NativeEntryPreparation.prepare(
-            draft, amounts: .init(amount: amount), book: book, deviceID: fixture.device, instant: fixture.instant)
+            draft, amounts: .init(amount: amount), read: fixture.read(book), deviceID: fixture.device,
+            instant: fixture.instant)
         guard case .event(let event) = prepared.command.operations[0] else {
             Issue.record("Expected reviewed expense"); return
         }
@@ -28,7 +29,7 @@ struct NativeEntryCategoryTests {
         #expect(editing.category == draft.category)
         let corrected = try NativeEntryPreparation.prepare(
             editing, amounts: .init(amount: Money("40", currency: .eur)),
-            book: accepted, deviceID: fixture.device, instant: fixture.instant)
+            read: fixture.read(accepted), deviceID: fixture.device, instant: fixture.instant)
         guard case .event(let changed) = corrected.command.operations[0] else {
             Issue.record("Expected corrected expense"); return
         }

@@ -60,27 +60,31 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
     }
 
     public func commit(
-        _ command: LedgerCommand, expectedGeneration: Revision, at instant: Date
+        _ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date
     ) async throws -> LedgerCommitAcceptance {
         try gate.criticalSection.withLock { _ in
-            try apply(command, expectedGeneration: expectedGeneration, at: instant)
+            try apply(command, expectedBasis: expectedBasis, at: instant)
         }
     }
 
     private func apply(
-        _ command: LedgerCommand, expectedGeneration: Revision, at instant: Date
+        _ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date
     ) throws -> LedgerCommitAcceptance {
         guard allowsWrites else { throw LedgerPersistenceError.readOnly }
         try Task.checkCancellation()
         let context = makeContext()
         let current = try load(context)
         let identity = current.identity ?? makeIdentity()
+        let currentBasis = try identity.basis(generation: current.book.generation)
+        guard expectedBasis.spaceID == currentBasis.spaceID,
+            expectedBasis.storeID == currentBasis.storeID, expectedBasis.principal == currentBasis.principal,
+            expectedBasis.accessRevision == currentBasis.accessRevision
+        else { throw DomainValidationError.conflict }
         if current.book.journal.contains(where: { $0.command.identity.operationID == command.identity.operationID }) {
             let application = try current.book.applying(command, at: instant)
             return try .init(application: application, read: engineRead(application.book, identity: identity))
         }
-        guard current.book.generation == expectedGeneration else { throw DomainValidationError.conflict }
-        let currentBasis = try identity.basis(generation: current.book.generation)
+        guard currentBasis == expectedBasis else { throw DomainValidationError.conflict }
         try requireTrustedFundingBasis(command, currentBasis: currentBasis)
         let application = try current.book.applying(command, at: instant)
         let encoded = try LedgerArchive.encode(application.book)
