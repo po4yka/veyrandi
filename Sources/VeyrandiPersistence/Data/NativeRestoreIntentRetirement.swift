@@ -5,6 +5,7 @@ import VeyrandiCore
 
 extension SwiftDataLocalDataRegistry {
     func retireRestoreInputs(book: NativeLocalBook, registry: NativeLocalRegistryContents) throws {
+        try retireStagingForSource(book, current: registry)
         guard FileManager.default.fileExists(atPath: restoreIntentsURL.path) else { return }
         try cleanupObserver?(restoreIntentsURL)
         let context = try NativeRestoreIntentDisk.context(url: restoreIntentsURL, allowsSave: storageAllowsSave)

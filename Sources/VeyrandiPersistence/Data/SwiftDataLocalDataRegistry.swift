@@ -36,7 +36,7 @@ public actor SwiftDataLocalDataRegistry: NativeLocalDataRegistry {
         registryURL = root.appending(path: "local-registry.sqlite"); observer = commitObserver
         self.cleanupObserver = cleanupObserver
         self.storageAllowsSave = storageAllowsSave
-        let schema = Schema([StoredNativeLocalRegistry.self])
+        let schema = Schema([StoredNativeLocalRegistry.self, StoredNativeRestoreStaging.self])
         let configuration = ModelConfiguration(
             "NativeLocalRegistry", schema: schema, url: registryURL, allowsSave: storageAllowsSave,
             cloudKitDatabase: .none)
@@ -86,11 +86,11 @@ public actor SwiftDataLocalDataRegistry: NativeLocalDataRegistry {
                 throw DomainValidationError.scopeMismatch
             }
             let sourceURL = source.ledgerURL(in: root)
-            return try LedgerStoreGate.withOrderedStores([sourceURL, registryURL]) {
+            return try LedgerStoreGate.withOrderedStores([sourceURL, registryURL, restoreIntentsURL]) {
                 try accept(review, sourceURL: sourceURL, at: instant)
             }
         case .emptyRegistry:
-            return try LedgerStoreGate.withOrderedStores([registryURL]) {
+            return try LedgerStoreGate.withOrderedStores([registryURL, restoreIntentsURL]) {
                 try accept(review, sourceURL: nil, at: instant)
             }
         }

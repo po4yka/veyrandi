@@ -88,6 +88,7 @@ extension SwiftDataLocalDataRegistry: NativeLocalRestoreRecoveryStore {
             do { try observer?(.beforeSave); try Task.checkCancellation(); try context.save() } catch {
                 context.rollback(); throw error
             }
+            try retireStaging(operationID: operationID, digest: record.canonicalDigest, current: current)
             try observer?(.afterSaveBeforeAcknowledgement)
             return nil
         }

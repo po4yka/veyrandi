@@ -404,3 +404,11 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - Cleanup uses the durable original deletion receipt and current registry basis; pending cleanup can be listed and retried after process restart. Other local books and separately saved backups remain intact.
 - Independent gated green: `restore-retirement-commit/.local-output/restore-retirement-independent.log`, five Persistence methods in three suites plus three Integration methods in two suites, exit 0. The tests use actual files/registry reopen, retirement rejection and deferred original cleanup.
 - Scoped strict lint/format and regenerated graph passed. The same native accepted deletion and retained external backup journey passed separately; unknown/deferred native visual paths remain open.
+
+
+### Crash-safe original restore staging
+
+- Actual process-death red: `b/restore-process-interruption-red-3.log`, a child exits 73 after destination files are installed but before registry acceptance; retry incorrectly conflicted. Cleanup red: `b/restore-stage-retirement-red-2.log`, cancellation/deletion left the original private staging directories.
+- Independent gated green: `restore-crash-commit/.local-output/restore-crash-independent.log`, one Persistence method plus eleven Integration methods in four suites, exit 0. The process terminates without rollback; retry produces only the original receipt.
+- Durable opaque reservation and per-directory proof bind staging to the original digest, registry identity and destination IDs. Foreign files, changed proof, unreserved paths and symlinks are preserved and refused. Cancellation saves its original tombstone before owned cleanup; direct registry restore cannot bypass it.
+- Scoped strict lint/format and regenerated graph passed. The current-schema native backup/restore and last-book deletion/restore journeys passed separately. Restart listing for failed cancellation cleanup remains open.

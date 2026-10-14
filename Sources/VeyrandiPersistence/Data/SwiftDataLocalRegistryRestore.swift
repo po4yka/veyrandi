@@ -15,6 +15,7 @@ extension SwiftDataLocalDataRegistry {
         guard !retained.value.retiredRestores.contains(where: { $0.operationID == review.operationID }) else {
             throw DomainValidationError.conflict
         }
+        try requireNotCancelledRestore(review.operationID, basis: retained.value)
         let digest = try NativeLocalRestoreReviewWire(review).digest()
         let currentAuthority = try requireRestoreAuthority(
             review, current: retained.value.read, sourceURL: sourceURL)
@@ -28,9 +29,10 @@ extension SwiftDataLocalDataRegistry {
         }
         try retained.value.requireFreshDestinations(review)
         _ = try NativeDataArchiveCodec.encode(review.archive)
+        let staging = try reserveStaging(review, digest: digest, context: context)
         var owned: [URL] = []; var saved = false
         do {
-            try install(review, owned: &owned)
+            try install(review, binding: staging.binding, owned: &owned)
             let receipt = try NativeLocalRestoreReceipt(
                 operationID: review.operationID, canonicalDigest: digest, acceptedAt: instant,
                 destinations: review.destinations)
@@ -40,6 +42,7 @@ extension SwiftDataLocalDataRegistry {
                 retiredRestores: retained.value.retiredRestores, deletions: retained.value.deletions,
                 creations: retained.value.creations, retiredCreations: retained.value.retiredCreations)
             retained.record.contents = try encode(value)
+            context.delete(staging)
             try observer?(.beforeSave); try Task.checkCancellation(); try context.save()
             saved = true
             try observer?(.afterSaveBeforeAcknowledgement)
@@ -47,7 +50,9 @@ extension SwiftDataLocalDataRegistry {
         } catch {
             if !saved {
                 context.rollback()
-                try removeStaging(owned)
+                for directory in owned {
+                    try NativeRestoreStagingDisk.remove(directory: directory, binding: staging.binding)
+                }
             }
             throw error
         }
@@ -80,10 +85,6 @@ extension SwiftDataLocalDataRegistry {
         else { throw DomainValidationError.conflict }
     }
 
-    private func removeStaging(_ directories: [URL]) throws {
-        for directory in directories { try FileManager.default.removeItem(at: directory) }
-    }
-
     private func restoredRegistry(
         _ previous: NativeLocalRegistryRead, destinations: [NativeLocalRestoreDestination]
     ) throws -> NativeLocalRegistryRead {
@@ -93,16 +94,14 @@ extension SwiftDataLocalDataRegistry {
             books: previous.books + destinations.map(\.book), selectedSpaceID: destinations[0].book.spaceID)
     }
 
-    private func install(_ review: NativeReviewedLocalRestore, owned: inout [URL]) throws {
+    private func install(_ review: NativeReviewedLocalRestore, binding: Data, owned: inout [URL]) throws {
         let parent = root.appending(path: "books", directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
         for (original, destination) in zip(review.archive.books, review.destinations) {
             let directory = destination.book.directoryURL(in: root)
-            guard !FileManager.default.fileExists(atPath: directory.path),
-                directory.deletingLastPathComponent().resolvingSymlinksInPath() == parent
+            guard directory.deletingLastPathComponent().resolvingSymlinksInPath() == parent
             else { throw DomainValidationError.conflict }
-            try FileManager.default.createDirectory(
-                at: directory, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+            try NativeRestoreStagingDisk.prepare(directory: directory, binding: binding)
             owned.append(directory)
             let book = try LedgerRestore.rebuild(original.source.ledger, destination: destination.book.spaceID).book
             _ = try NativeLocalDataDisk.install(

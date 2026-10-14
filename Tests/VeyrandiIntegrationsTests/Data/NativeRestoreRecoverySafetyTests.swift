@@ -103,6 +103,10 @@ struct NativeRestoreRecoverySafetyTests {
             try await reopened.executeRetained(fixture.review, intent: original, at: Date())
         }
         #expect(try await reopened.read() == fixture.review.registry)
+        await #expect(throws: DomainValidationError.conflict) {
+            try await reopened.restore(fixture.review, at: Date())
+        }
+        #expect(try await reopened.read() == fixture.review.registry)
     }
 
     @Test("Concurrent restore and cancellation serialize to one accepted copy or one retired intent")
