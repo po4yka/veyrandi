@@ -163,9 +163,7 @@ digits; a negative sign is U+2212. A hero is 48 points on a lead sheet and 34 po
 on a card in the page. **Design default:** both sizes scale with the Large Title
 text style.
 
-**Owner decision (2026-10-05):** Veyrandi has no global setting that hides minor units.
-Lists and details show exact values. A compact surface, such as a widget or a chart
-axis, can show whole units; its accessible value stays exact.
+Number formats follow the rules in Number display below.
 
 **Design default for copy:** a status banner has a title of two or three words and
 one action, for example "Moved to Trash · Undo". It stays until the next action or a
@@ -185,6 +183,42 @@ This rule is for app text; a label that the system supplies keeps its own case.
 The technical identity is `Veyrandi`, with bundle identifier
 `dev.po4yka.veyrandi`. SDK availability and the deployment floor remain manifest
 concerns. An iOS 27 visual reference does not itself change supported OS versions.
+
+### Number display
+
+The [numerical contracts](docs/numerical-contracts.md) own arithmetic, conversion,
+and the one rounding step. The `ios-amount-display` skill turns these rules into
+SwiftUI. Percent rules are in section 4. This subsection owns how a figure looks.
+
+**Owner decision (2026-10-05):** Veyrandi has no global setting that hides minor units.
+Lists and details show exact values. A compact surface, such as a widget or a chart
+axis, can show whole units; its accessible value stays exact.
+
+**Design defaults:**
+
+- Minor units: the currency sets them, not the locale. EUR has 2, JPY has 0, and KWD
+  has 3. An exact figure shows every minor unit of its currency.
+- Whole units: the domain rounds once to a whole unit, half-even, and the view never
+  rounds. A value of 65.87 shows as 66 on a compact surface. A whole-unit figure is
+  not an estimate and has no "≈". Its accessible value is exact.
+- Zero: zero is a value and has no sign. A value that rounds to zero at the shown
+  precision shows as 0.00 or 0, never as "−0.00".
+- Large values: no abbreviation such as "1.2M". A figure shows every digit that the
+  domain accepts, with the group separators of the locale.
+- Shrink floor: a hero figure shrinks as one unit to 0.7 of its size. Below that, a
+  compact surface shows whole units, and a lead sheet or a detail keeps shrinking to
+  the Body size. A figure never truncates or wraps.
+- Symbol or code: the locale sets the symbol and its position. Use the ISO code when
+  one screen shows two currencies that share a symbol, or when the symbol is
+  ambiguous in the locale.
+
+**Owner decision (2026-10-14, estimates):** every estimated or converted figure
+carries "≈" before the whole figure, including a leading sign or currency symbol,
+with a no-break space after it, for example "≈ €66.00" and "≈ 66,00 €". The word
+Estimate appears once, as the state word in the hero caption of a screen or card. The
+detail of that caption says why the figure is an estimate. A sentence, a row, a tile,
+and a chart label use "≈" and do not repeat "estimated" or "Estimate". The accessible
+value says "about" before the amount. Planned keeps its own word (section 5).
 
 ### Icon roles
 
@@ -441,8 +475,8 @@ sentence; system surfaces; and proposals for count, percent, days, and pace hero
   that names the subject and states that amounts are hidden. It removes amounts,
   signs, and direction words. It does not name a category or another entity by
   rank, so it shows no chip.
-- States: empty, partial (Incomplete), estimate (the word Estimate), and error each
-  have their own sentence. A period without records shows the state word No records
+- States: empty, partial (Incomplete), estimate (the hero caption Estimate, and "≈"
+  on the figures, as in Number display), and error each have their own sentence. A period without records shows the state word No records
   in place of the hero. **Owner decision (2026-10-07):** a future month without
   records does the same.
 - Motion: when a value changes, only the changed digits roll, as in Amount update
@@ -656,8 +690,8 @@ records and indicate missing or stale valuation/rate inputs.
 - Planned and estimated parts of bars and areas use one striped pattern at 135
   degrees in the series color. A line becomes dashed after a today divider. Where
   recorded and planned values show together, the legend reads "Solid: recorded.
-  Striped or dashed: planned or estimate." Each such value keeps the word Planned
-  or Estimate in its text.
+  Striped or dashed: planned or estimate." A planned value keeps the word Planned in
+  its text. An estimated value carries "≈" (Number display, section 2).
 - A period comparison shows cumulative expense lines on one day-of-month axis.
   The complete earlier period is a thin, solid, neutral line. The current period is
   a heavier solid line in the palette tint up to today, with an end dot at today. A
@@ -802,7 +836,7 @@ with Done and Add another. After Done, the new row enters the list at its place.
 **Design defaults for records:** the Transactions list shows one summary row with
 Income, Expense, and Difference under the result line. It follows period, filters,
 and search, and it uses the labels and inclusion rules of the Cash flow block. A
-converted total shows an approximate sign. A total with a missing rate shows
+converted total shows "≈" (Number display, section 2). A total with a missing rate shows
 Incomplete in place of a value. Select mode shows the selected total next to the
 count with the same rules. The trailing swipe shows Trash outermost and Duplicate
 next; a full swipe moves the record to Trash. Change category is in the row menu.
@@ -902,8 +936,9 @@ plan (F-104), and a trip summary (F-052).
 - Paragraphs: the summary sentence style of section 4. Data spans use the label
   color, connective words use the secondary label color, and one paragraph can hold
   at most three amounts or counts. A chip follows the chip rules of section 4.
-  Every paragraph states a fact from saved inputs and keeps the words Planned,
-  Estimate, or Incomplete where they apply. A story does not judge the person.
+  Every paragraph states a fact from saved inputs. It keeps the word Planned or
+  Incomplete where it applies, and "≈" on an estimated figure. A story does not judge
+  the person.
 - Each value in a story has its exact equivalent in the source rows or the report.
 - Hidden mode: the cover stays, and one sentence states that the story shows amounts
   and that amounts are hidden. Paragraphs with amounts, signs, direction words, or
