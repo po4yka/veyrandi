@@ -30,8 +30,10 @@
  *
  * The mockups use 1 CSS px = 1 pt. The review stage scales the device frame with a transform,
  * so the audit divides measured sizes by the scale of the app layer. A hit region includes an
- * absolutely positioned ::before or ::after box with explicit offsets, the pattern that
- * enlarges a small glyph. Other hit-region tricks are not measured: inspect them by hand.
+ * absolutely positioned ::before or ::after box, the pattern that enlarges a small glyph. The
+ * box is placed against the padding box of the nearest positioned ancestor, with the computed
+ * offsets (an inset, or a left and top with a width) and the translation of a transform. Other
+ * hit-region tricks are not measured: inspect them by hand.
  * A scrim (a dim or backdrop target that covers at least 90 % of the frame in both axes) is not
  * a target: the audit counts it apart, measures the controls inside it, and finds no overlap
  * with it.
@@ -82,21 +84,40 @@ function veyrandiRenderAudit(options = {}) {
     }
     return null;
   };
-  /* The element box plus an absolutely positioned pseudo-element box with explicit offsets. */
+  /* The padding box that an absolutely positioned pseudo-element is placed against: the box of
+     the nearest positioned ancestor (the element itself when it is positioned), or the root. */
+  const containingBlock = (el) => {
+    let block = el;
+    while (block !== root && block.parentElement && win.getComputedStyle(block).position === 'static') block = block.parentElement;
+    const r = block.getBoundingClientRect(), s = win.getComputedStyle(block);
+    const border = (side) => (parseFloat(s[`border${side}Width`]) || 0) * scale;
+    return { left: r.left + border('Left'), top: r.top + border('Top'), right: r.right - border('Right'), bottom: r.bottom - border('Bottom') };
+  };
+  /* The x and y of a translate in a computed transform matrix, in layout px. */
+  const translation = (transform) => {
+    const match = /^matrix(3d)?\(([^)]+)\)$/.exec(transform || '');
+    if (!match) return [0, 0];
+    const v = match[2].split(',').map(parseFloat);
+    return (match[1] ? [v[12], v[13]] : [v[4], v[5]]).map((n) => n || 0);
+  };
+  /* The element box plus an absolutely positioned pseudo-element box. Its box comes from the four
+     computed offsets (an inset, or a left and top with a width) and a translate transform. */
   const hitRegion = (el) => {
     const r = el.getBoundingClientRect();
     const region = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
-    if (win.getComputedStyle(el).position === 'static') return region;
+    let block = null;
     for (const pseudo of ['::before', '::after']) {
       const s = win.getComputedStyle(el, pseudo);
       if (!s || s.content === 'none' || s.content === 'normal' || s.position !== 'absolute' || s.pointerEvents === 'none') continue;
       const offsets = ['top', 'right', 'bottom', 'left'].map((side) => parseFloat(s[side]));
       if (offsets.some(Number.isNaN)) continue;
+      block = block || containingBlock(el);
       const [top, right, bottom, left] = offsets.map((v) => v * scale);
-      region.left = Math.min(region.left, r.left + left);
-      region.top = Math.min(region.top, r.top + top);
-      region.right = Math.max(region.right, r.right - right);
-      region.bottom = Math.max(region.bottom, r.bottom - bottom);
+      const [dx, dy] = translation(s.transform).map((v) => v * scale);
+      region.left = Math.min(region.left, block.left + left + dx);
+      region.top = Math.min(region.top, block.top + top + dy);
+      region.right = Math.max(region.right, block.right - right + dx);
+      region.bottom = Math.max(region.bottom, block.bottom - bottom + dy);
     }
     return region;
   };

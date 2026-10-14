@@ -134,8 +134,39 @@ class RenderAuditTests(unittest.TestCase):
                        pseudo={"::after": {"content": '""', "position": "absolute", "pointerEvents": "auto",
                                            "top": "-6px", "right": "-6px", "bottom": "-6px", "left": "-6px"}})
         self.assertEqual(checks(run_audit(app(glyph)), "small-target"), [])
-        static = dict(glyph, style={"position": "static"})
-        self.assertEqual(len(checks(run_audit(app(static)), "small-target")), 1)
+        plain = button(10, 10, 32, 32)
+        self.assertEqual(len(checks(run_audit(app(plain)), "small-target")), 1)
+        flat = dict(glyph, pseudo={"::after": dict(glyph["pseudo"]["::after"], pointerEvents="none")})
+        self.assertEqual(len(checks(run_audit(app(flat)), "small-target")), 1)
+
+    def test_pseudo_box_of_a_static_control_is_placed_against_the_positioned_ancestor(self):
+        pseudo = {"::after": {"content": '""', "position": "absolute", "pointerEvents": "auto",
+                              "top": "0px", "right": "0px", "bottom": "0px", "left": "0px"}}
+        tile = {"attrs": {"class": "tile"}, "rect": [0, 10, 400, 64], "style": {"position": "relative"},
+                "children": [button(10, 20, 166, 32, "Top spending", pseudo=pseudo)]}
+        self.assertEqual(checks(run_audit(app(tile)), "small-target"), [])
+        bare = dict(tile, style={"position": "relative"}, children=[button(10, 20, 166, 32, "Top spending")])
+        small = checks(run_audit(app(bare)), "small-target")
+        self.assertEqual([(f["width"], f["height"]) for f in small], [(166, 32)])
+
+    def test_pseudo_box_starts_inside_the_border_of_its_containing_block(self):
+        pseudo = {"::after": {"content": '""', "position": "absolute", "pointerEvents": "auto",
+                              "top": "0px", "right": "0px", "bottom": "0px", "left": "0px"}}
+        border = {"position": "relative", "borderLeftWidth": "2px", "borderRightWidth": "2px",
+                  "borderTopWidth": "2px", "borderBottomWidth": "2px"}
+        tile = {"rect": [0, 0, 104, 104], "style": border, "children": [button(10, 10, 20, 20, "Glyph", pseudo=pseudo)]}
+        report = run_audit(app(tile, button(100, 0, 44, 44, "Next")))
+        self.assertEqual(checks(report, "small-target"), [])
+        self.assertEqual([(f["width"], f["height"]) for f in checks(report, "overlap")], [(2, 42)])
+
+    def test_pseudo_box_follows_its_translate_transform(self):
+        pseudo = {"::after": {"content": '""', "position": "absolute", "pointerEvents": "auto",
+                              "top": "10px", "right": "-34px", "bottom": "-34px", "left": "10px",
+                              "transform": "matrix(1, 0, 0, 1, -22, -22)"}}
+        glyph = button(100, 100, 20, 20, "Glyph", style={"position": "relative"}, pseudo=pseudo)
+        report = run_audit(app(glyph, button(60, 90, 44, 44, "Neighbor")))
+        self.assertEqual(checks(report, "small-target"), [])
+        self.assertEqual([(f["width"], f["height"]) for f in checks(report, "overlap")], [(16, 42)])
 
     def test_nested_action_uses_the_outer_target(self):
         inner = {"tag": "span", "attrs": {"data-action": "edit"}, "rect": [12, 12, 10, 10]}

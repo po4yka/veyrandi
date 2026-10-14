@@ -69,9 +69,12 @@ it and finds no overlap with it.
 The slop list is a floor: text can pass it and still say nothing. Run taste review section C
 on the strings.
 
-The script measures the element box and an absolutely positioned `::before` or `::after` box
-with explicit offsets, the pattern that enlarges a small glyph. It does not see other ways to
-enlarge a hit region. It checks visible targets in the current state only. Its findings are
+The script measures the element box and an absolutely positioned `::before` or `::after` box,
+the pattern that enlarges a small glyph. It places the box against the padding box of the
+nearest positioned ancestor, so `inset: 0` on a static button measures the positioned card
+around it, and it reads a `translate` transform, so `left: 50%; top: 50%; transform:
+translate(-50%, -50%)` measures a centered box. It does not see other ways to enlarge a hit
+region. It checks visible targets in the current state only. Its findings are
 evidence for the review, not a verdict.
 
 Record each render finding in the taste review report as a render finding, with the address
