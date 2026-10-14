@@ -25,6 +25,8 @@
  *                 drawn: its font size in user units times the screen scale of the text.
  *   text-overlap  The line boxes of two texts overlap by at least a quarter of the lower box,
  *                 in the same positioned or clipping container.
+ *   word-break    A word, or a run of digits, that wraps mid-word onto two lines (a hyphenated
+ *                 word counts too). Only text that spans lines is examined.
  *   slop-phrase   A marketing, filler, or placeholder phrase (taste review C1, C2, C5).
  *   emoji         Emoji in the text (taste review C6). User content can hold emoji: judge it.
  *   exclamation   An exclamation mark (taste review C6).
@@ -236,6 +238,24 @@ function veyrandiRenderAudit(options = {}) {
     if (el.closest(chrome)) continue;
     const size = fontSize(el);
     if (size < 11) findings.push({ check: 'small-text', element: describe(el), size });
+  }
+  /* A word that wraps mid-word (AS-7: "categorie" and "s"): a text of two or more lines whose run
+     of letters or digits has line boxes on two lines. Only a text that spans lines is walked. */
+  const lineOf = (r) => (r.top + r.bottom) / 2, lineHeight = (r) => r.bottom - r.top;
+  const spansLines = (rects) => rects.some((p) => rects.some((q) => Math.abs(lineOf(p) - lineOf(q)) > 0.5 * Math.min(lineHeight(p), lineHeight(q))));
+  for (const el of seen) {
+    for (const node of el.childNodes) {
+      if (node.nodeType !== 3) continue;
+      const whole = doc.createRange();
+      whole.selectNodeContents(node);
+      if (!spansLines([...whole.getClientRects()])) continue;
+      for (const match of node.nodeValue.matchAll(/[\p{L}\p{N}]{2,}/gu)) {
+        const word = doc.createRange();
+        word.setStart(node, match.index);
+        word.setEnd(node, match.index + match[0].length);
+        if (spansLines([...word.getClientRects()])) findings.push({ check: 'word-break', element: describe(el), word: match[0] });
+      }
+    }
   }
   /* Only text in the same positioned or clipping container is compared: content that scrolls
      under floating chrome is in another container. */

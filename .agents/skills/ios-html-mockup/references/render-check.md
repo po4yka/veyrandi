@@ -67,6 +67,7 @@ run the audit again.
 | `truncated` | Text ends with an ellipsis | DESIGN.md decides if the element can truncate. An amount never truncates. |
 | `small-text` | Text under 11 pt. SVG text is measured as drawn (font size in user units times the screen scale of the text), so a chart label in a scaled `viewBox` counts at its drawn size | A finding unless DESIGN.md or the visual system sets the size. The tab bar labels (SF 10) are not checked; pass `{ chrome: '<selector>' }` for other measured chrome. |
 | `text-overlap` | The line boxes of two texts overlap by at least a quarter of the lower box, in one container | Inspect the screenshot. Collided text is a finding. Text in floating chrome is in another container and is not compared. Visually hidden text is not compared. |
+| `word-break` | A word, or a run of digits, wraps mid-word onto two lines ("categorie" and "s"). A word that `hyphens: auto` breaks with a hyphen is reported too | A finding when the break comes from `overflow-wrap: anywhere` or `break-word` on a short value or label: widen the column or let the label wrap between words. Judge a hyphenated long word by DESIGN.md. Only text that spans lines is examined. |
 | `slop-phrase` | A marketing, filler, or placeholder phrase | C1, C2, or C5 finding. The list is English; read RU strings yourself (C4). |
 | `emoji` | Emoji in the text | C6 finding, unless it is synthetic user content such as a payee name. |
 | `exclamation` | An exclamation mark | C6 finding in system text. |

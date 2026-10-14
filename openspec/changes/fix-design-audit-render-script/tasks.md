@@ -10,7 +10,7 @@
 
 - [x] 2.1 Open sheet or dialog: count only the controls inside a modal; report `animating`.
 - [x] 2.2 SVG text: measure the rendered size for small-text.
-- [ ] 2.3 Add the `word-break` check (AS-7).
+- [x] 2.3 Add the `word-break` check (AS-7).
 - [ ] 2.4 Add the `bad-value` check for "undefined" and "NaN" (PC-01).
 
 ## 3. Real renders

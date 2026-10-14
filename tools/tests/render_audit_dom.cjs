@@ -42,8 +42,11 @@ function build(spec, parent = null) {
   el.nodeType = 1;
   el.kids = (spec.children || []).map((child) => build(child, el));
   /* A text node states its line boxes; by default one box, the element box. */
-  const lines = (spec.textRects || [[left, top, width, height]]).map(([l, t, w, h]) => ({ left: l, top: t, width: w, height: h, right: l + w, bottom: t + h }));
-  el.childNodes = [...(spec.text ? [{ nodeType: 3, nodeValue: spec.text, rects: lines }] : []), ...el.kids];
+  const toRect = ([l, t, w, h]) => ({ left: l, top: t, width: w, height: h, right: l + w, bottom: t + h });
+  const lines = (spec.textRects || [[left, top, width, height]]).map(toRect);
+  /* wordRects states the line boxes of a word; any other word has the first line box of the text. */
+  const wordRects = Object.fromEntries(Object.entries(spec.wordRects || {}).map(([word, rects]) => [word, rects.map(toRect)]));
+  el.childNodes = [...(spec.text ? [{ nodeType: 3, nodeValue: spec.text, rects: lines, wordRects }] : []), ...el.kids];
   el.querySelectorAll = (selector) => {
     const out = [];
     const walk = (n) => n.kids.forEach((k) => { if (matches(k, selector)) out.push(k); walk(k); });
@@ -58,7 +61,15 @@ function run(spec, options = {}) {
   const body = build({ tag: 'body', rect: [0, 0, 1000, 1000], children: [spec] });
   const doc = {
     body, querySelector: (selector) => body.querySelector(selector),
-    createRange: () => { let node = null; return { selectNodeContents: (n) => { node = n; }, getClientRects: () => node.rects }; },
+    createRange: () => {
+      let node = null, start = 0, end = 0, whole = true;
+      return {
+        selectNodeContents: (n) => { node = n; whole = true; },
+        setStart: (n, offset) => { node = n; start = offset; whole = false; },
+        setEnd: (n, offset) => { end = offset; },
+        getClientRects: () => (whole ? node.rects : node.wordRects[node.nodeValue.slice(start, end)] || [node.rects[0]]),
+      };
+    },
     getAnimations: () => (options.animations || []).map((a) => ({ playState: a.playState || 'running', effect: { target: a.outside ? { parentElement: null } : undefined, getComputedTiming: () => ({ iterations: a.iterations === 'Infinity' ? Infinity : a.iterations ?? 1 }) } })),
   };
   const win = { getComputedStyle: (el, pseudo) => (pseudo ? el.pseudo[pseudo] || { content: 'none' } : el.style) };

@@ -447,6 +447,25 @@ class RenderAuditTextTests(unittest.TestCase):
         html = text(0, 0, 40, 12, "Mon", style={"fontSize": "12px"})
         self.assertEqual(checks(run_audit(app(html)), "small-text"), [])
 
+    def test_a_word_broken_across_lines_is_reported(self):
+        broken = text(0, 0, 60, 42, "10 categories", textRects=[[0, 0, 60, 20], [0, 22, 30, 20]],
+                      wordRects={"categories": [[20, 0, 40, 20], [0, 22, 30, 20]]})
+        report = run_audit(app(broken))
+        self.assertEqual([(f["check"], f["word"]) for f in report["findings"]], [("word-break", "categories")])
+        wrapped = text(0, 100, 300, 42, "You earned a lot", textRects=[[0, 100, 300, 20], [0, 122, 80, 20]])
+        self.assertEqual(checks(run_audit(app(wrapped)), "word-break"), [])
+        single = text(0, 200, 60, 20, "10 categories", wordRects={"categories": [[20, 200, 40, 20], [0, 222, 30, 20]]})
+        self.assertEqual(checks(run_audit(app(single)), "word-break"), [])
+
+    def test_a_number_broken_across_lines_is_reported_and_visually_hidden_text_is_not(self):
+        number = text(0, 0, 60, 42, "Total 3 410,00", textRects=[[0, 0, 60, 20], [0, 22, 30, 20]],
+                      wordRects={"410": [[30, 0, 30, 20], [0, 22, 10, 20]]})
+        self.assertEqual([f["word"] for f in checks(run_audit(app(number)), "word-break")], ["410"])
+        hide = {"position": "absolute", "overflowX": "hidden", "overflowY": "hidden"}
+        hidden = text(0, 0, 1, 1, "categories", textRects=[[0, 0, 40, 20], [0, 22, 30, 20]],
+                      wordRects={"categories": [[0, 0, 40, 20], [0, 22, 30, 20]]}, style=hide)
+        self.assertEqual(checks(run_audit(app(hidden)), "word-break"), [])
+
     def test_a_tiny_box_that_does_not_clip_shows_its_text(self):
         label = text(0, 100, 1, 1, "Overflowing", textRects=[[0, 100, 60, 20]], style={"position": "absolute", "fontSize": "10px"})
         report = run_audit(app(label, text(10, 105, 100, 20, "Groceries")))
