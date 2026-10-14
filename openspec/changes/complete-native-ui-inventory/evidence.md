@@ -485,3 +485,11 @@ The current investment schema opens a fresh development ledger and space identit
 - Independent gated green `investment-opening-core-commit/.local-output/opening-core-independent.log`: sixteen actual-store methods in eight suites and fourteen Application methods in six suites. After trusted-basis guard refactoring, `investment-opening-core-final-commit/.local-output/opening-basis-green.log` passed eighteen methods in ten suites and thirteen Application methods in seven suites, exit 0.
 - Exact0.0001 and128-scale ownership, foreign/stale/wrong-lot/currency/date, compound operations, actual before-save/read-only/lost-ack/replay/reopen/private restore are covered. Common review and trusted-basis consumers are exhaustive; no lint suppression was added.
 - Higher native10→12/cost100→0.0001 review/save/Done/relaunch/single-owner/cash500 journey passed in869.258 seconds. Scoped strict lint/format and graph passed. Native UI/parser are separate commits; hidden/RU/iPad/native fault branches remain unverified.
+
+
+### Actual Difference card renderer regressions
+
+- Ten existing fixture variants render through SwiftUI ImageRenderer and native Vision: positive/negative exact values, hidden disclosure, incomplete one/multiple currencies, Russian, long names, dark estimated page, empty and error. A same-content narrow/wide case checks complete text and vertical adaptation.
+- Agent gated `a-difference-render-line-pixels.log` passed two parameterized methods/ten variants in74.170 seconds; frozen import-only build passed separately. Root reviewed the hidden render and all three test files, with scoped strict lint/format and current graph passing.
+- Vision locates text lines and reads their original pixels; no currency/digit substitution, expected-word dictionary or expectation-based retry. Initial full-image OCR failures were retained as diagnostics, not product defects or passing evidence.
+- Test-only existing behavior needs no feature red. These macOS render tests do not prove iOS Dynamic Type, VoiceOver, menu actions or installed-app integration. The actual frames remain inspection artifacts; no snapshot baseline is recorded or accepted.
