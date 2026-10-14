@@ -18,8 +18,9 @@
         @State private var failed = false
         @State private var unknown = false
         @State private var askDiscard = false
+        @State private var nameDisplay = NativeRetainedNameInput()
         @State private var typed = false
-        @FocusState private var focused: Bool
+        @FocusState private var focused: String?
 
         init(input: NativeDebtInput, locale: Locale) {
             _input = State(initialValue: input); self.locale = locale
@@ -48,18 +49,21 @@
                         ToolbarItemGroup(placement: .keyboard) {
                             Spacer()
                             Button {
-                                focused = false
+                                focused = nil
                             } label: {
                                 Text.shell("Done")
                             }
+                            .accessibilityIdentifier("native.debt.inputDone")
                         }
                     }
                 }
             }
             .interactiveDismissDisabled(!saved)
-            .onChange(of: focused) { _, _ in typed = false }
+            .onChange(of: focused) { _, _ in
+                typed = false; nameDisplay.reset()
+            }
             .onChange(of: hidden) { _, _ in
-                focused = false; typed = false
+                focused = nil; typed = false; nameDisplay.reset()
             }
             .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $askDiscard) {
                 Button(role: .destructive) {
@@ -77,7 +81,8 @@
         private var editor: some View {
             Form {
                 Section {
-                    TextField(text: $input.name) { Text.shell("Name") }.accessibilityIdentifier("native.debt.name")
+                    TextField(text: nameText) { Text.shell("Name") }
+                        .focused($focused, equals: "native.debt.name").accessibilityIdentifier("native.debt.name")
                     Picker(selection: direction) {
                         Text.shell("Choose direction").tag(Optional<DebtDirection>.none)
                         Text.shell("Money I owe").tag(Optional(DebtDirection.owed))
@@ -131,17 +136,32 @@
             }
         }
 
+        private var nameText: Binding<String> {
+            Binding(
+                get: { nameDisplay.text(input.name, hidden: hidden, focused: focused == "native.debt.name") },
+                set: { value in
+                    guard
+                        let replacement = nameDisplay.replace(
+                            value, hidden: hidden, focused: focused == "native.debt.name")
+                    else { return }
+                    input.name = replacement
+                })
+        }
+
         private var principalField: some View {
             LabeledContent {
                 TextField(
                     text: Binding(
-                        get: { !hidden || (focused && typed) ? principalText : "" },
+                        get: { !hidden || (focused == "native.debt.principal" && typed) ? principalText : "" },
                         set: { value in
-                            guard !hidden || focused else { return }; principalText = value; typed = true
+                            guard !hidden || focused == "native.debt.principal" else { return }
+                            principalText = value
+                            typed = true
                         }
                     )
                 ) { Text.shell(hidden ? "Amounts are hidden" : "Principal") }
-                .keyboardType(.decimalPad).focused($focused).accessibilityIdentifier("native.debt.principal")
+                .keyboardType(.decimalPad).focused($focused, equals: "native.debt.principal").accessibilityIdentifier(
+                    "native.debt.principal")
             } label: {
                 Text.shell("Principal")
             }
@@ -183,6 +203,7 @@
     extension NativeDebtForm {
         private func save() async {
             guard !busy, !ledger.isSaving, !ledger.isLoading, let read = ledger.financialRead else { return }
+            focused = nil; nameDisplay.reset()
             busy = true; defer { busy = false }
             do {
                 if pending == nil {

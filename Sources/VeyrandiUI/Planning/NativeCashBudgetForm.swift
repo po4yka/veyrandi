@@ -9,6 +9,7 @@
         @Environment(ShellState.self) private var shell
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativePalette) private var palette
+        @Environment(\.amountsHidden) private var hidden
         @State private var input: NativeCashBudgetInput
         @State private var categoryKey: String?
         @State private var categoryName = ""
@@ -19,6 +20,7 @@
         @State private var submission: NativeCashBudgetSubmission?
         @State private var invalid = false
         @State private var askDiscard = false
+        @State private var nameDisplay = NativeRetainedNameInput()
         @FocusState private var focused: String?
         @State private var recovery: NativePlanningDraftSession?
         private let restoring: NativePlanningDraft?
@@ -82,6 +84,10 @@
                 recovery: $recovery, restoring: restoring, input: rawContent, locale: inputLocale
             )
             .interactiveDismissDisabled(!saved)
+            .onChange(of: focused) { _, _ in nameDisplay.reset() }
+            .onChange(of: hidden) { _, _ in
+                focused = nil; nameDisplay.reset()
+            }
             .onChange(of: input.currency) { _, _ in focused = nil }
             .onChange(of: categoryKey) { _, _ in focused = nil }
             .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $askDiscard) {
@@ -105,7 +111,7 @@
             Form {
                 Section {
                     Text(verbatim: shell.space.name)
-                    TextField(text: $input.name) { Text.shell("Name") }
+                    TextField(text: nameText) { Text.shell("Name") }
                         .focused($focused, equals: "name").accessibilityIdentifier("native.budget.cash.name")
                     Picker(selection: currency) {
                         Text.shell("Choose currency").tag(Optional<String>.none)
@@ -207,6 +213,18 @@
     }
 
     extension NativeCashBudgetForm {
+        private var nameText: Binding<String> {
+            Binding(
+                get: { nameDisplay.text(input.name, hidden: hidden, focused: focused == "name") },
+                set: { value in
+                    guard
+                        let replacement = nameDisplay.replace(
+                            value, hidden: hidden, focused: focused == "name")
+                    else { return }
+                    input.name = replacement
+                })
+        }
+
         private var currency: Binding<String?> {
             Binding(get: { input.currency?.code }, set: { input.currency = $0.flatMap { try? Currency(code: $0) } })
         }
@@ -249,6 +267,7 @@
         }
         private func save() {
             guard !busy else { return }
+            focused = nil; nameDisplay.reset()
             do {
                 let model = submission ?? NativeCashBudgetSubmission(ledger: ledger)
                 guard model.ledger === ledger else { invalid = true; return }
