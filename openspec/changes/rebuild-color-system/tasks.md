@@ -74,6 +74,8 @@
 - [x] 5.3 Update `test_design_index_decisions.py`, `test_design_index_foundations.py`, `test_design_index_motion.py`, `test_design_index_charts.py` (lines 183 and 203), and `test_design_index_screens.py` to read from the token source. Run `-p 'test_design_index*.py'`, `test_color_asset_parity.py`, the gate on the index, and the Swift shell tests. Observe green.
 - [ ] 5.4 Run `./tools/build.sh` and the focused shell UI lane from `docs/testing.md`. In the dark appearance and in IC, inspect the system-drawn tinted controls: the Add action, toggles, sidebar selection, and the monogram. Set `ShellTintInk` explicitly where the contrast is below 4.5:1. If a system control cannot take an explicit on-tint color, record it as an open defect with its measured ratio in `evidence.md`; this does not close the task.
 
+- [ ] 5.5 Native palette selection (added by `main` while this change was in progress) follows the token source. Write a failing `ShellTintTests` case first: `NativePalette.allCases` and the default equal the token source palette ids and default, and every palette has generated tint and ink sets with four appearances. Then change `NativePalette` to `slate`, `sage`, `stone`, and `graphite` (default `slate`). Generate one tint and ink set pair per palette with `tools/color_tokens.py --write --target colorsets`, which removes the old palette sets. Update the persistence, session, and lock tests. Under the pre-release policy, a stored old palette id is not migrated.
+
 ## 6. DESIGN.md
 
 - [x] 6.1 Write the DESIGN.md parity test and observe red: the §9 value tables (palettes, status, categories, system label alphas) are compared with `color-tokens.json`.

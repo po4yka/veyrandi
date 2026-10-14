@@ -1,0 +1,119 @@
+public import Observation
+public import VeyrandiApplication
+public import VeyrandiCore
+
+public enum NativeAnalysisSessionFailure: Equatable, Sendable {
+    case sourceUnavailable, historyUnavailable, request(NativeAnalysisFailure)
+}
+
+@MainActor
+@Observable
+public final class NativeAnalysisSession {
+    public private(set) var readiness: NativeAnalysisReadiness?
+    public private(set) var history: [NativeAnalysisRecord] = []
+    public private(set) var prepared: NativeAnalysisPrepared?
+    public private(set) var delivery: NativeAnalysisDelivery?
+    public private(set) var failure: NativeAnalysisSessionFailure?
+    public private(set) var isLoading = false
+    public private(set) var isRunning = false
+    public private(set) var stopRequested = false
+    private let service: NativeAnalysisService
+    private var active: Task<NativeAnalysisDelivery, any Error>?
+    private var scope: SpaceID?
+    private var language: NativeAnalysisLanguage?
+
+    public init(service: NativeAnalysisService) { self.service = service }
+
+    @discardableResult
+    public func load(spaceID: SpaceID, language: NativeAnalysisLanguage) async -> Bool {
+        guard !isLoading, !isRunning else { return false }
+        isLoading = true
+        defer { isLoading = false }
+        if scope != spaceID || self.language != language {
+            prepared = nil; delivery = nil; failure = nil
+            if scope != spaceID { history = [] }
+            scope = spaceID; self.language = language
+        }
+        readiness = await service.readiness(language: language)
+        do { history = try await service.records(spaceID: spaceID); failure = nil; return true } catch {
+            history = []; failure = .historyUnavailable; return false
+        }
+    }
+
+    @discardableResult
+    public func review(_ request: NativeAccountAnalysisRequest) async -> Bool {
+        guard !isLoading, !isRunning, request.run.metadata.spaceID == scope else { return false }
+        isLoading = true
+        defer { isLoading = false }
+        prepared = nil; delivery = nil
+        do { prepared = try await service.prepare(request); failure = nil; return true } catch {
+            failure = .request(error as? NativeAnalysisFailure ?? .accessChanged); return false
+        }
+    }
+
+    @discardableResult
+    public func performReviewed() async -> Bool {
+        guard let prepared, !isLoading, !isRunning else { return false }
+        isRunning = true; stopRequested = false; failure = nil; delivery = nil
+        defer { isRunning = false; stopRequested = false; active = nil }
+        let task = Task { try await service.perform(prepared) }
+        active = task
+        do {
+            delivery = try await task.value
+            if case .withheld = delivery { self.prepared = nil; history = [] }
+            if case .saved = delivery {
+                await refreshHistory(spaceID: prepared.source.spaceID, runID: prepared.request.run.id)
+            }
+            return true
+        } catch {
+            failure = .request(
+                error is CancellationError ? .cancelled : (error as? NativeAnalysisFailure ?? .generationFailed))
+            await refreshHistory(spaceID: prepared.source.spaceID, runID: prepared.request.run.id)
+            return false
+        }
+    }
+
+    public func historyRecord(runID: EntityID<AnalysisRun>) async -> NativeAnalysisDelivery {
+        guard let scope else { return .withheld(runID, .accessChanged) }
+        do { return try await service.openRecord(runID: runID, spaceID: scope) } catch {
+            return .withheld(runID, .accessChanged)
+        }
+    }
+
+    public func cancel() {
+        guard isRunning else { return }
+        stopRequested = true; active?.cancel()
+        if let id = prepared?.request.run.id { Task { await service.cancel(runID: id) } }
+    }
+
+    public func clearReview() {
+        guard !isRunning, !isLoading else { return }
+        prepared = nil; delivery = nil; failure = nil
+    }
+
+    @discardableResult
+    public func retryHistory() async -> Bool {
+        guard case .historyUnsaved(let record, _) = delivery, !isLoading, !isRunning else { return false }
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            delivery = try await service.retainHistory(record)
+            failure = nil
+            await refreshHistory(spaceID: record.prepared.source.spaceID, runID: record.prepared.request.run.id)
+            return true
+        } catch { failure = .historyUnavailable; return false }
+    }
+
+    private func refreshHistory(spaceID: SpaceID, runID: EntityID<AnalysisRun>) async {
+        do {
+            history = try await service.records(spaceID: spaceID)
+            if case .saved = delivery {
+                delivery = try await service.openRecord(runID: runID, spaceID: spaceID)
+                if case .withheld = delivery { prepared = nil }
+            }
+        } catch {
+            history = []
+            if case .saved = delivery { delivery = .withheld(runID, .accessChanged); prepared = nil }
+        }
+    }
+}

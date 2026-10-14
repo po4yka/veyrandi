@@ -13,6 +13,35 @@ enum ShellLaunch {
     static let largestText = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
 }
 
+@MainActor
+extension XCTestCase {
+    /// Keyboard reflow must update the native action's activation frame before the one standard tap.
+    func waitForNativeAction(_ action: XCUIElement, in app: XCUIApplication) async -> Bool {
+        let predicate = NSPredicate { _, _ in
+            MainActor.assumeIsolated {
+                guard action.exists, action.isEnabled, action.isHittable else { return false }
+                let frame = action.frame
+                guard !frame.isNull, !frame.isEmpty, frame.minX >= 0, frame.minY >= 0 else { return false }
+                let keyboard = app.keyboards.firstMatch
+                return !keyboard.exists || action.frame.maxY <= keyboard.frame.minY
+            }
+        }
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
+        let result = await XCTWaiter.fulfillment(of: [expectation], timeout: shellTimeout)
+        let keyboard = app.keyboards.firstMatch
+        let keyboardFrame = keyboard.exists ? String(describing: keyboard.frame) : "absent"
+        let geometry = XCTAttachment(
+            string: action.exists
+                ? "action: \(action.frame); keyboard: \(keyboardFrame); "
+                    + "enabled: \(action.isEnabled); hittable: \(action.isHittable)"
+                : "action absent; keyboard: \(keyboardFrame)\n" + app.debugDescription)
+        geometry.name = "Native action keyboard readiness"
+        geometry.lifetime = .keepAlways
+        add(geometry)
+        return result == .completed
+    }
+}
+
 /// The five roots in the order of the tab bar. The raw value is the position of the tab.
 enum ShellRoot: Int, CaseIterable {
     case overview

@@ -18,6 +18,23 @@
           }
         }
       }
+    },
+    "NSFaceIDUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlock your protected Veyrandi data."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разблокируйте защищённые данные Veyrandi."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

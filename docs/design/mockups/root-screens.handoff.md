@@ -2901,3 +2901,139 @@ Sources: `openspec/changes/rebuild-color-system/` (design D1 to D10, task 8), `d
 - Rendered in headless Chrome with DevTools media emulation (2026-10-13): Overview in Slate and Graphite, light and dark; Overview at xxL; the Ink lead in normal and emulated `prefers-contrast: more`; Overview light and Graphite dark in `prefers-contrast: more`; Settings > Appearance in Slate light and Graphite dark; Capital net worth chart in Slate light, Graphite dark, the Ink lead, and Slate dark with `prefers-contrast: more`; the Overview tiles with the Liabilities trend line; the trip cover in Slate light, Graphite dark, and Stone with `prefers-contrast: more`; the entry sheet link in Slate dark; and Reduce Transparency glass. Observed: the tint controls, the current-period stroke and end dot, the underlined link, and white cover text on the deep color; in Graphite dark the tint and the neutral are close, and the stroke and dot carry the difference.
 - Open: the toolbar Add button sits outside the lead element, so on the Ink lead it keeps the light tint; its fill against the near-black sheet is about 2.9:1 (about 1.7:1 in Increase Contrast). The Ink lead is a proposal; fix it with the Ink lead decision. Borderless text buttons in sheets (for example Cancel and Retake in action rows) keep the native borderless style with the tint as their color; a Button Shapes state is not emulated. Palette names in Russian Settings stay English (design open question).
 - Unrun: Safari and Firefox rendering, the Differentiate Without Color state, VoiceOver, and native rendering.
+
+## Application state: No transactions — 2026-10-13
+
+Design read: the existing owner routes for state recovery; mode Preserve. Sources: DESIGN.md section 13, the application-wide audit matrix and `complete-application-state-matrix`.
+
+Fresh/shared empty roots have Add or account setup; first save opens scoped detail and correction. The two cross-root regressions verify cancellation and EUR 1,000.00 minus corrected EUR 9.00 = EUR 991.00.
+
+Native roots, durable first-save/relaunch and OS accessibility remain deferred. Session-only state is not a persistent ledger.
+
+Existing behavior was already implemented; TDD production red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_no_transactions.py -v`: 2 tests passed. The initial broader Add assertion was corrected to the approved Capital Add account route; it was a test-scope error, not a behavior red.
+
+## Application state: Unsupported/stale statistics — 2026-10-13
+
+Design read: the existing owner routes for state recovery; mode Preserve. Sources: DESIGN.md section 13, the application-wide audit matrix and `complete-application-state-matrix`.
+
+Profiles, source eligibility/rights/freshness, compatible results and retained facts now have positive routes. Cross-route regressions retain an EUR 88.00 historical fact after failed refresh and keep ordinary category reports and record detail usable.
+
+Native retrieval, approved production series, real source rights and offline durable storage remain unrun; statistics never replace local financial data.
+
+Existing statistical behavior was already implemented; production TDD red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_statistics.py -v`: 2 tests passed after correcting the test to select the Saved fact filter and the existing timed-out copy.
+
+## Application state: Offline — 2026-10-13
+
+Design read: the existing owner routes for state recovery; mode Preserve. Sources: DESIGN.md section 13, the application-wide audit matrix and `complete-application-state-matrix`.
+
+Local expense and complete transfer operations queue separately; deferred delivery, original unknown lookup and duplicate device receipts preserve EUR 892.00 source and EUR 100.00 destination. Connector backfill/cursor replay and resume have existing regressions.
+
+Real disk/cloud queues, cryptographic grants, native background delivery and relaunch acceptance remain deferred.
+
+Existing behavior was already implemented; production TDD red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_offline.py -v`: 1 mixed-command integration test passed. Accepted expense and complete transfer group are verified separately; transfers are not stored as duplicate expense rows.
+
+## Application state: Permission denied — 2026-10-13
+
+Design read: the existing owner routes for state recovery; mode Preserve. Sources: DESIGN.md section 13, the application-wide audit matrix and `complete-application-state-matrix`.
+
+Denied location keeps a manual alternative and its draft. A Viewer cannot save it; restored current write access permits the location correction with no second payment. Protected/background automation and capture alternatives retain existing regressions.
+
+Native microphone/camera/location/file/service prompts, system execution and secure protected storage remain unrun.
+
+Existing behavior was already implemented; production TDD red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_permissions.py -v`: 1 cross-permission/current-role test passed. EUR 992.00 remains unchanged throughout the location command.
+
+## Application state: Shared access changed — 2026-10-13
+
+Design read: the existing owner routes for state recovery; mode Preserve. Sources: DESIGN.md section 13, the application-wide audit matrix and `complete-application-state-matrix`.
+
+Record, life, connector, automation and recovery commands recheck current scope/role/revisions. A queued shared expense is retained under Viewer access and the original delivery resumes only after current authority is restored, without a second payment.
+
+Real transport enforcement, removed-member encrypted access, durable offline conflict and server authority remain native/security acceptance boundaries.
+
+Existing behavior was already implemented; production TDD red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_access.py -v`: 1 queued shared-access integration test passed, with zero remote receipts while denied and one after current authority resumes.
+
+## Application state: Save/apply failure — 2026-10-13
+
+Design read: the existing owner routes for state recovery; mode Preserve. Sources: DESIGN.md section 13, the application-wide audit matrix and `complete-application-state-matrix`.
+
+Entry/edit/import, life, provider, connector and backup owners expose preserved input and exact failed/partial/unknown results. A failed automation expense can be resumed from history after an unrelated accepted entry; replay saves each operation once.
+
+Durable acceptance/relaunch, real cloud atomicity, live provider results and protected byte writes remain unrun.
+
+Existing behavior was already implemented; production TDD red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_failure.py -v`: 1 cross-owner failure/resume test passed. Failed save leaves EUR 1,000.00; independent EUR 2.00 and resumed EUR 8.00 leave EUR 990.00, two records, one effect per operation.
+
+## Application state: Hidden/locked — 2026-10-13
+
+Design read: the existing owner routes for state recovery; mode Preserve. Sources: DESIGN.md section 13, the application-wide audit matrix and `complete-application-state-matrix`.
+
+Hidden record/detail, attachment closure, map and accessible labels mask money in EN/RU; deliberate reveal restores the same record. The lock cover names no financial context and makes app controls inert. Names remain visible in amount-hidden mode where DESIGN.md permits them.
+
+Browser DOM is bounded privacy evidence only. Native spoken values/focus, map/system surfaces, exports and app-switcher lifecycle still need native acceptance; no complete privacy acceptance claim.
+
+Existing behavior was already implemented; production TDD red is not applicable. `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_privacy.py -v`: 2 tests passed, including EN/RU variants. Reviewed against DESIGN.md sections 5 and 12: hiding values does not require hiding every record name. EUR 936.73 and the stored EUR 63.27 expense remain unchanged.
+
+## Application state: Uncertain/duplicate capture — 2026-10-13
+
+Design read: the existing owner routes for state recovery; mode Preserve. Sources: DESIGN.md section 13, the application-wide audit matrix and `complete-application-state-matrix`.
+
+Transfer duplicates review the complete directional pair, currencies, principal, date and fee, with View original and explicit Keep both. Connected overlap waits for a match/separate decision; pending settlement and correction retain group identities. Source removal and Trash restore cover the complete pair.
+
+Incoming source evidence without an owned sending account remains unaccepted with a manual transfer alternative. Real source adapters, durable evidence/protected workbook storage and native capture remain unrun.
+
+Worker TDD observed missing duplicate warning, default source-overlap acceptance, lost correction destination, incorrect positive-source debit and half-pair tombstone; minimal fixes passed. Parent `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_duplicate_capture.py -v`: 10 tests passed. Worker affected legacy suites: 66 transfer/connection tests and final 30 duplicate/connection tests passed. Browser EN L/light and RU xxL/dark show the review and save controls with zero dialog horizontal overflow; screenshot inspections are in `.local-output/state-matrix-renders/`. Palette unchanged; taste A–C review found no new composition/copy issue. Source fingerprint warnings never auto-merge distinct approved payments.
+
+## Application state: Empty context — 2026-10-13
+
+Design read: the existing owner routes for state recovery; mode Preserve. Sources: DESIGN.md section 13, the application-wide audit matrix and `complete-application-state-matrix`.
+
+Nine life contexts have explicit empty lists and first creation routes. Empty spending challenges now name the absence. Filtered connector catalogues explain no supported match and provide filter reset, manual entry and bank-file import under current write access.
+
+Native/durable context creation and real connector eligibility remain unrun; resetting filters or opening an alternative grants no source access.
+
+Worker expected reds covered missing catalogue recovery/challenge copy and undersized unstyled recovery controls. Parent `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_empty_context.py -v`: 6 tests passed. Worker legacy connector/purchase/life sweep: 69 tests passed. Browser EN L/light and RU xxL/dark have zero horizontal overflow, >=44pt normal filters and 52pt large filters/recovery rows; screenshot `.local-output/state-matrix-renders/matrix-empty-fixed-ru-xxL.png` inspected. Brokerage/Balances and recovery copy are translated. Taste A–C review found no new clipping/target/copy defect after the layout correction.
+
+## Application state: Missing comparison inputs — 2026-10-13
+
+Design read: the existing owner routes for state recovery; mode Preserve. Sources: DESIGN.md section 13, the application-wide audit matrix and `complete-application-state-matrix`.
+
+Analytics work equivalents now use explicit dated current-book jobs, one/multiple net or gross earnings bases, reference hours or observed shifts, and fixture or accepted purchase cost with linked refunds. Missing hours/terms/FX/cost name the gap and open optional setup; corrections update card, detail, bar and accessible values.
+
+Native calculations, durable comparison choices, live rates and spoken VoiceOver remain unrun. Work equivalents are estimates; the Personal salary example is an explicit fixture choice, not inferred pay.
+
+Worker TDD observed missing basis routes, invalid-hours crash, incomplete dated-currency disclosure and dead observation field. Parent `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_comparison.py -v`: 15 tests passed; 12 existing confirmed-defect tests also passed in the worker. Exact examples: EUR 200 / 10 hours gives EUR 20/hour and 80 hours for EUR 1,600; EUR 160 plus USD 160 at 0.92 gives EUR 307.20 for 16 paid hours. Snapshot restore remaps job/cost/override identities and restores no authority. Parent browser EN L/light and RU xxL/dark setup has zero horizontal overflow and >=52pt review controls; `.local-output/state-matrix-renders/matrix-comparison-ru-xxL.png` inspected. Observation start appears only for shifts; hidden setup conceals values. Mobbin/60fps are unavailable; existing approved form/list components guide Preserve mode. Taste A–C review found no remaining layout/copy defect.
+
+## Application state: Cancelled task — 2026-10-13
+
+Design read: the existing owner routes for state recovery; mode Preserve. Sources: DESIGN.md section 13, the application-wide audit matrix and `complete-application-state-matrix`.
+
+Entry/AI/automation cancellation and transactional API key replacement are already represented. Connector Cancel/Close/Back now preserve scoped dirty input until explicit discard, invalidate late returns and retain external-access uncertainty. Import review and accepted chunks support discard/pause/resume through actual lock/book changes, with original identity and current-account/access checks.
+
+Runtime notices and credentials do not restore authority. Native cancellation, real remote revocation/delivery, protected bytes and durable restart remain unrun. Discarding remaining rows never recalls accepted financial effects or unknown external delivery.
+
+Worker public reds covered lost dirty connector/import input, half-retained paused review, actual lock loss, hidden owner cleanup, rollback/shape failures and new-store deletion leaks. Parent final runs: 23 cancellation tests, 16 comparison tests and 20 chart tests passed. Worker affected sweep passed 115 collected cases plus its separately added precommit-account case. Complete snapshots include pending import review and acceptance markers; restore remaps scoped identities and rolls back imports and comparison choices together. Local deletion clears only its book and retains other books/backups. Parent observed a blank required comparison date accepted into an unrestorable choice; `.local-output/state-matrix-comparison-date-red.log` records the expected red, and the current 16-test comparison run verifies retained draft instead. EN L/light and RU xxL/dark discard review has zero horizontal overflow and 54pt large-text actions; screenshot `.local-output/state-matrix-renders/matrix-cancel-ru-xxL.png` inspected. Native component mapping remains Form/List/sheet/confirmationDialog; first native TDD is partial10/remaining14 import, actual lock, restart and original receipt recovery. No composition/copy finding after scoped recovery review.
+
+## Application state: Too little chart data — 2026-10-13
+
+Design read: the existing owner routes for state recovery; mode Preserve. Sources: DESIGN.md section 13, the application-wide audit matrix and `complete-application-state-matrix`.
+
+All current root report chart owners now have zero/one/partial event coverage: cash/day/flow/category/story, budget pace, Capital/Overview, subscription forecast/price and delivered spreadsheet charts. Sparse Capital keeps exact values and list/detail routes; missing intervals break lines/bands/deltas. Unknown forecast totals retain scheduled terms and known subtotals with direct rate recovery; known-zero refunded expense is not incomplete data.
+
+Native chart rendering, VoiceOver, device layout, real source/rate delivery and durable history remain unrun. Browser evidence covers named representatives, not every device/setting combination or planned native chart.
+
+Worker TDD observed omitted one-point history, bridged missing observations, fabricated Overview changes, false complete subscription totals, known-zero share wording and date-label collision. Parent `mise exec -- python3 -m unittest discover -s tools/tests -p test_matrix_sparse_charts.py -v`: 20 tests passed. Worker existing targeted42 and final Capital8 tests passed, plus handler hygiene10. Headless geometry covers EN L/RU xxL in All/3M, exact endpoint dates retained and no axis collisions. Parent partial RU xxL browser inspection confirms split segments, zero horizontal overflow, no NaN/Infinity and no axis overlap; `.local-output/state-matrix-renders/matrix-capital-fixed-ru-xxL.png` inspected. Native mapping is the existing Swift Charts/List boundary; first native slice is zero/one/two/missing-middle snapshots and original-currency forecast recovery. The worker handoff owner/case mapping is mirrored by named test classes; examples EUR 12 plus EUR 12 refund = zero net expense, EUR 120 known plus USD 240 at 0.92 = EUR 340.80 complete only after conversion. Full repository gate is pending below.
+
+### Comparison input access and literal names — 2026-10-13
+
+Viewer setup explains read-only access and offers the existing job list without creating a draft or write. The accepted-cost picker keeps user-entered names verbatim even when they match interface translation keys. The salary caption supplies hours and period as structured parts, so the shared no-break separator rule also holds in EN/RU. Public expected reds and green checks are recorded in `complete-application-state-matrix/evidence.md`; native permission and spoken output remain unrun.
+
+### Combined state-matrix validation — 2026-10-13
+
+All twelve state families have current mockup routes and dedicated `test_matrix_*` coverage. The five added Capital scenarios stay in the external review panel; resetting them restores the original fixture. The report's application-wide matrix records the current routes and remaining native/live boundaries.
+
+Headless geometry checks use one temporary Chrome profile per launch. This keeps test browsers separate from each other and from the user's profile. Existing deadlines and assertions remain unchanged. The six previously timed-out checks passed with four parallel workers; final repository validation is recorded in `openspec/changes/complete-application-state-matrix/evidence.md`.
+
+The full repository gate remains blocked by three headless-browser timeouts, with no assertion or import failures in its 2,383-test Python run. Strict specifications and security checks passed. The remaining exact stages passed separately, including 2,150 Swift tests and 93.13% production coverage. Task 13.1 remains open; this is not a claim of complete repository acceptance.
+
+All three final timeout cases subsequently passed once in a direct three-worker run on unchanged source. This is recovery evidence, not a passing aggregate gate. The evidence file names the exact direct check and next aggregate command.
+
+Native implementation remains deferred. Browser checks do not establish persistent restart, real provider execution or revocation, cryptographic access enforcement, protected-byte delivery, OS permissions, or spoken VoiceOver behavior. Implement those at their existing service and native view boundaries before claiming native acceptance.

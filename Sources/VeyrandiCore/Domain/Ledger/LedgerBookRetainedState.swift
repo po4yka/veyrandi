@@ -45,7 +45,8 @@ extension LedgerBook {
 
     func validateExecution() throws {
         try validateReplayState()
-        let resultIDs = Set(journal.map(\.result.id))
+        try validateImportedReceipts()
+        let resultIDs = Set(journal.map(\.result.id) + execution.importedReceipts.map(\.destinationResult.id))
         let eventsByID = Dictionary(events.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         for entry in trash {
             try entry.group.metadata.require(spaceID: spaceID)
@@ -73,6 +74,20 @@ extension LedgerBook {
         try validateRevisionRecords()
     }
 
+    private func validateImportedReceipts() throws {
+        let imported = execution.importedReceipts
+        let resultIDs = journal.map(\.result.id) + imported.map(\.destinationResult.id)
+        guard Set(resultIDs).count == resultIDs.count,
+            Set(
+                imported.map {
+                    ImportedReceiptOrigin(spaceID: $0.source.result.metadata.spaceID, resultID: $0.source.result.id)
+                }
+            ).count
+                == imported.count
+        else { throw DomainValidationError.duplicateIdentity }
+        for receipt in imported { try receipt.destinationResult.require(spaceID: spaceID) }
+    }
+
     private func validateReplayState() throws {
         guard generation.rawValue >= UInt64(journal.count) else {
             throw DomainValidationError.invalidState("rewound ledger generation")
@@ -88,7 +103,7 @@ extension LedgerBook {
         }
     }
 
-    private func validateCommandScope(_ command: LedgerCommand) throws {
+    func validateCommandScope(_ command: LedgerCommand) throws {
         for expected in command.identity.expectedRevisions { try expected.target.requireLedgerSpace(spaceID) }
         for operation in command.operations {
             switch operation {
@@ -98,8 +113,15 @@ extension LedgerBook {
             case .event(let value): try value.metadata.require(spaceID: spaceID)
             case .category(let value): try value.metadata.require(spaceID: spaceID)
             case .counterparty(let value): try value.metadata.require(spaceID: spaceID)
+            case .budget, .fundingTarget, .goal, .receivedCashAssignment:
+                try operation.requirePlanningOwnerSpace(spaceID)
             case .trashEvents, .restore: break
             }
         }
     }
+}
+
+private struct ImportedReceiptOrigin: Hashable {
+    let spaceID: SpaceID
+    let resultID: EntityID<CommandResult>
 }

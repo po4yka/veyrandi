@@ -1,0 +1,49 @@
+public import Observation
+public import VeyrandiApplication
+public import VeyrandiCore
+
+@MainActor
+@Observable
+public final class NativeNotificationSession {
+    public private(set) var status: NativeNotificationStatus?
+    public private(set) var busy = false
+    public private(set) var failed = false
+    private let service: NativeNotificationService
+    public init(service: NativeNotificationService) { self.service = service }
+
+    public func load() async {
+        guard !busy else { return }
+        busy = true
+        defer { busy = false }
+        do { status = try await service.read(); failed = false } catch { failed = true }
+    }
+
+    @discardableResult
+    public func apply(enabled: Bool, time: ReminderTimeOfDay, zone: String, language: AppLanguage) async -> Bool {
+        guard let status, !busy else { return false }
+        busy = true
+        defer { busy = false }
+        do {
+            let value = try NativeNotificationPreferences(
+                dailyLoggingEnabled: enabled, time: time, timeZoneID: zone, language: language,
+                revision: status.preferences.revision)
+            self.status = try await service.apply(value)
+            failed = false
+            return true
+        } catch { failed = true; return false }
+    }
+
+    public func requestPermission() async {
+        guard status != nil, !busy else { return }
+        busy = true
+        defer { busy = false }
+        do { status = try await service.requestPermission(); failed = false } catch { failed = true }
+    }
+
+    public func reconcile() async {
+        guard status != nil, !busy else { return }
+        busy = true
+        defer { busy = false }
+        do { status = try await service.reconcile(); failed = false } catch { failed = true }
+    }
+}

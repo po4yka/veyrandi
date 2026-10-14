@@ -1,0 +1,79 @@
+public import Foundation
+public import VeyrandiCore
+
+/// A typed current-format ledger snapshot. It excludes credentials, platform authorization and other feature stores.
+public enum LedgerArchive {
+    public static func encode(_ book: LedgerBook) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return try encoder.encode(LedgerWireBook(book))
+    }
+
+    public static func decode(_ data: Data, spaceID: SpaceID) throws -> LedgerBook {
+        do {
+            let wire = try JSONDecoder().decode(LedgerWireBook.self, from: data)
+            guard wire.format == "veyrandi-local-ledger", wire.space == spaceID.rawValue else {
+                throw LedgerPersistenceError.invalidArchive
+            }
+            return try wire.value()
+        } catch let error as DomainValidationError {
+            throw error
+        } catch {
+            throw LedgerPersistenceError.invalidArchive
+        }
+    }
+}
+
+struct LedgerWireBook: Codable {
+    let format: String
+    let space: UUID
+    let generation: UInt64
+    let accounts: [LedgerWireAccount]
+    let units: [LedgerWireUnit]
+    let openings: [LedgerWireOpening]
+    let events: [LedgerWireEvent]
+    let categories: [LedgerWireCategory]
+    let counterparties: [LedgerWireCounterparty]
+    let budgets: [LedgerWireBudget]
+    let targets: [LedgerWireFundingTarget]
+    let goals: [LedgerWireGoal]
+    let allocations: [LedgerWireFundingAllocation]
+    let importedReceipts: [LedgerWireImportedReceipt]
+    let journal: [LedgerWireJournal]
+    let trash: [LedgerWireTrash]
+    let revisions: [LedgerWireRevision]
+    init(_ value: LedgerBook) throws {
+        format = "veyrandi-local-ledger"; space = value.spaceID.rawValue; generation = value.generation.rawValue
+        accounts = value.accounts.map(LedgerWireAccount.init); units = value.units.map(LedgerWireUnit.init)
+        openings = value.openings.map(LedgerWireOpening.init); events = value.events.map(LedgerWireEvent.init)
+        categories = value.catalog.categories.map(LedgerWireCategory.init)
+        counterparties = value.catalog.counterparties.map(LedgerWireCounterparty.init)
+        budgets = value.planning.budgets.map(LedgerWireBudget.init)
+        targets = value.planning.targets.map(LedgerWireFundingTarget.init)
+        goals = value.planning.goals.map(LedgerWireGoal.init)
+        allocations = value.planning.allocations.map(LedgerWireFundingAllocation.init)
+        importedReceipts = try value.execution.importedReceipts.map(LedgerWireImportedReceipt.init)
+        journal = try value.journal.map(LedgerWireJournal.init); trash = value.trash.map(LedgerWireTrash.init)
+        revisions = value.revisions.map(LedgerWireRevision.init)
+    }
+    func value() throws -> LedgerBook {
+        let decodedUnits = try units.map { try $0.value() }
+        guard Set(decodedUnits.map(\.id)).count == decodedUnits.count else {
+            throw LedgerPersistenceError.invalidArchive
+        }
+        let lookup = Dictionary(uniqueKeysWithValues: decodedUnits.map { ($0.id.rawValue, $0) })
+        return try .init(
+            spaceID: .init(space), generation: .init(generation), accounts: accounts.map { try $0.value() },
+            units: decodedUnits, openings: openings.map { try $0.value(units: lookup) },
+            events: events.map { try $0.value(units: lookup) },
+            catalog: .init(
+                categories: categories.map { try $0.value() }, counterparties: counterparties.map { try $0.value() }),
+            planning: .init(
+                budgets: budgets.map { try $0.value() }, targets: targets.map { try $0.value() },
+                goals: goals.map { try $0.value() }, allocations: allocations.map { try $0.value() }),
+            execution: .init(
+                journal: journal.map { try $0.value(units: lookup) }, trash: trash.map { try $0.value(units: lookup) },
+                revisions: revisions.map { try $0.value(units: lookup) },
+                importedReceipts: importedReceipts.map { try $0.value() }))
+    }
+}

@@ -1,0 +1,43 @@
+/// A validated new-space value and the exact identity correspondence used during its review.
+public struct LedgerRestoredBook: Hashable, Sendable {
+    public let book: LedgerBook
+    public let identityBindings: [EntityPointer: EntityPointer]
+
+    public func reference<Entity: DomainEntity>(for source: ScopedReference<Entity>) throws -> ScopedReference<Entity> {
+        guard let target = identityBindings[EntityPointer(source)], target.isTarget(Entity.self) else {
+            throw DomainValidationError.missingReference("restored identity")
+        }
+        return .init(spaceID: target.spaceID, id: .init(target.rawValue))
+    }
+}
+
+public enum LedgerRestore {
+    /// Reconstructs a separate book. Original command provenance never grants destination execution authority.
+    public static func rebuild(_ source: LedgerBook, destination: SpaceID) throws -> LedgerRestoredBook {
+        guard source.spaceID != destination,
+            !source.execution.importedReceipts.contains(where: { $0.source.result.metadata.spaceID == destination })
+        else { throw DomainValidationError.scopeMismatch }
+        let mapper = LedgerRestoreMapper(source: source.spaceID, destination: destination)
+        let accounts = try source.accounts.map(mapper.account)
+        let units = try source.units.map(mapper.unit)
+        let openings = try source.openings.map(mapper.opening)
+        let events = try source.events.map(mapper.event)
+        let catalog = try LedgerCatalog(
+            categories: source.catalog.categories.map(mapper.category),
+            counterparties: source.catalog.counterparties.map(mapper.counterparty))
+        let planning = try PlanningCatalog(
+            budgets: source.planning.budgets.map(mapper.plan), targets: source.planning.targets.map(mapper.target),
+            goals: source.planning.goals.map(mapper.goal),
+            allocations: source.planning.allocations.map(mapper.allocation))
+        let receipts =
+            try source.execution.importedReceipts.map(mapper.importedReceipt)
+            + source.journal.map { try mapper.receipt($0, sourceUnits: source.units) }
+        let execution = try LedgerExecutionState(
+            trash: source.trash.map(mapper.trash), revisions: source.revisions.map(mapper.revision),
+            importedReceipts: receipts)
+        let book = try LedgerBook(
+            spaceID: destination, accounts: accounts, units: units, openings: openings, events: events,
+            catalog: catalog, planning: planning, execution: execution)
+        return .init(book: book, identityBindings: mapper.bindings)
+    }
+}

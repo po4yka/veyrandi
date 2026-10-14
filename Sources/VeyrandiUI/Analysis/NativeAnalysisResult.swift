@@ -1,0 +1,97 @@
+#if os(iOS)
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    struct NativeAnalysisFactRow: View {
+        let fact: NativeAnalysisFact
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+        var body: some View {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(verbatim: fact.accountName)
+                Text(verbatim: fact.unit.currency.code).font(.caption).foregroundStyle(.secondary)
+                if hidden {
+                    Text(HeroFigure.parts(for: .hidden(fact.unit.currency), locale: locale))
+                        .accessibilityLabel(Text.shell("Amounts are hidden"))
+                } else {
+                    switch fact.balance {
+                    case .anchored(let amount):
+                        Text(verbatim: Localizer(locale: locale).money(amount)).monospacedDigit()
+                    case .unknownBeforeOpening: Text.shell("Balance is unavailable before the opening date.")
+                    case .unavailableOpening: Text.shell("An opening balance is missing.")
+                    }
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    struct NativeAnalysisDeliverySection: View {
+        let delivery: NativeAnalysisDelivery
+        var retry: (() -> Void)?
+        var body: some View {
+            Section {
+                switch delivery {
+                case .withheld(_, let reason):
+                    Text.shell(
+                        reason == .unknownOutcome
+                            ? "Interrupted. The original outcome is unknown."
+                            : "Your access changed. This result is hidden.")
+                case .saved(let record, let freshness):
+                    result(record, freshness: freshness)
+                    Text.shell(LocalizedStringKey(record.statusKey))
+                case .historyUnsaved(let record, let freshness):
+                    result(record, freshness: freshness)
+                    Text.shell(
+                        record.state == .validated
+                            ? "Summary completed. History is not saved." : "Analysis outcome is not saved to history.")
+                    if let retry { Button(action: retry) { Text.shell("Retry history save") } }
+                }
+            } header: {
+                Text.shell("Account facts").accessibilityIdentifier(
+                    completed ? "native.analysis.completed" : "native.analysis.outcome")
+            }
+        }
+        private var completed: Bool {
+            switch delivery {
+            case .saved(let record, _), .historyUnsaved(let record, _): record.state == .validated
+            case .withheld: false
+            }
+        }
+        @ViewBuilder
+        private func result(_ record: NativeAnalysisRecord, freshness: NativeAnalysisFreshness) -> some View {
+            if record.state == .validated, let selection = record.selection {
+                if let date = NativeFinancialDay.display(record.prepared.request.cutoff) {
+                    LabeledContent {
+                        Text(date, format: .dateTime.year().month().day())
+                    } label: {
+                        Text.shell("Balance date")
+                    }
+                }
+                ForEach(selection.blocks, id: \.section) { block in
+                    ForEach(block.factIDs, id: \.self) { id in
+                        if let fact = record.prepared.facts.first(where: { $0.id == id }) {
+                            NativeAnalysisFactRow(fact: fact)
+                        }
+                    }
+                }
+                if selection.blocks.isEmpty { Text.shell("No facts match this question.") }
+                if case .changedSource = freshness {
+                    Text.shell("Records changed after this request. This summary keeps its original facts.")
+                }
+            }
+        }
+    }
+
+    extension NativeAnalysisRecord {
+        var statusKey: String {
+            switch state {
+            case .validated: "Saved in analysis history"
+            case .cancelled: "Canceled. Nothing changed."
+            case .unknown, .generating: "Interrupted. The original outcome is unknown."
+            default: "Analysis failed. No records changed."
+            }
+        }
+    }
+#endif

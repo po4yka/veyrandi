@@ -120,6 +120,28 @@ the fresh analysis build, so the gate builds only out-of-date tasks.
 iOS app execution. Simulator commands build with code signing disabled; no
 paid Apple Developer membership is needed.
 
+### Real on-device analysis capability lane
+
+The account-analysis model test uses the actual FoundationModels adapter, a fresh
+SwiftData ledger, and a fresh durable analysis history store. It uses synthetic
+account facts and performs no financial write, external provider call, or Private
+Cloud Compute request. Run it only on a host with an available on-device English
+model. This lane does not enable Apple Intelligence, install model assets, or
+change host settings.
+
+```sh
+VEYRANDI_RUN_ON_DEVICE_ANALYSIS=1 build-gate -- mise exec -- swift test --jobs 4 --filter NativeOnDeviceAnalysisTests
+```
+
+The environment variable enables actual generation. An unavailable model fails
+this selected test; it does not turn that failure into a skipped positive result.
+Normal package and hosted CI checks omit this hardware-dependent test unless the
+lane is explicitly enabled. Mandatory account-analysis tests cover unavailable
+and unsupported model states, consent, access, source freshness, cancellation,
+invalid output, and history transaction failure with controlled service seams.
+A disabled capability test proves no model generation. Record a non-skipped real
+run separately from host rules, Simulator UI, and physical-device acceptance.
+
 Use separate synthetic state for each test. Use Swift Testing assertions for
 unit tests and XCTest assertions for app and screenshot tests. Keep test APIs
 out of production sources. Use accessibility identifiers and bounded condition

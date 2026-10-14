@@ -1,0 +1,85 @@
+import Foundation
+import VeyrandiCore
+
+struct LedgerWireIdentity: Codable {
+    struct Expected: Codable {
+        let target: LedgerWireEntityReference
+        let revision: UInt64
+        init(_ value: ExpectedLedgerRevision) { target = .init(value.target); revision = value.revision.rawValue }
+        func value() -> ExpectedLedgerRevision { .init(target: target.value(), revision: .init(revision)) }
+    }
+    let operation: UUID
+    let digest: String
+    let expected: [Expected]
+    init(_ value: CommandIdentity) {
+        operation = value.operationID; digest = value.payloadDigest
+        expected = value.expectedRevisions.map(Expected.init)
+    }
+    func value() throws -> CommandIdentity {
+        try .init(operationID: operation, payloadDigest: digest, expectedRevisions: expected.map { $0.value() })
+    }
+}
+
+enum LedgerWireOperation: Codable {
+    case account(LedgerWireAccount), unit(LedgerWireUnit), opening(LedgerWireOpening), event(LedgerWireEvent)
+    case category(LedgerWireCategory), counterparty(LedgerWireCounterparty)
+    case budget(LedgerWireBudget)
+    case receivedCashAssignment(LedgerWireReceivedAssignment)
+    case fundingTarget(LedgerWireFundingTarget), goal(LedgerWireGoal)
+    case trashEvents([UUID]), restore(UUID)
+    // The closed Codable representation must map every typed Core case exhaustively.
+    // swiftlint:disable:next cyclomatic_complexity
+    init(_ value: LedgerCommandOperation) {
+        switch value {
+        case .account(let record): self = .account(.init(record))
+        case .unit(let record): self = .unit(.init(record))
+        case .opening(let record): self = .opening(.init(record))
+        case .event(let record): self = .event(.init(record))
+        case .category(let record): self = .category(.init(record))
+        case .counterparty(let record): self = .counterparty(.init(record))
+        case .budget(let record): self = .budget(.init(record))
+        case .fundingTarget(let record): self = .fundingTarget(.init(record))
+        case .goal(let record): self = .goal(.init(record))
+        case .receivedCashAssignment(let record): self = .receivedCashAssignment(.init(record))
+        case .trashEvents(let ids): self = .trashEvents(ids.map(\.rawValue).sorted { $0.uuidString < $1.uuidString })
+        case .restore(let id): self = .restore(id.rawValue)
+        }
+    }
+    // The closed Codable representation must map every typed Core case exhaustively.
+    // swiftlint:disable:next cyclomatic_complexity
+    func value(units: [UUID: AccountUnit]) throws -> LedgerCommandOperation {
+        switch self {
+        case .account(let record): return try .account(record.value())
+        case .unit(let record): return try .unit(record.value())
+        case .opening(let record): return try .opening(record.value(units: units))
+        case .event(let record): return try .event(record.value(units: units))
+        case .category(let record): return try .category(record.value())
+        case .counterparty(let record): return try .counterparty(record.value())
+        case .budget(let record): return try .budget(record.value())
+        case .fundingTarget(let record): return try .fundingTarget(record.value())
+        case .goal(let record): return try .goal(record.value())
+        case .receivedCashAssignment(let record): return try .receivedCashAssignment(record.value())
+        case .trashEvents(let ids):
+            guard Set(ids).count == ids.count else { throw LedgerPersistenceError.invalidArchive }
+            return .trashEvents(Set(ids.map { EntityID<LedgerEvent>($0) }))
+        case .restore(let id): return .restore(.init(id))
+        }
+    }
+}
+
+struct LedgerWireCommand: Codable {
+    let identity: LedgerWireIdentity
+    let operations: [LedgerWireOperation]
+    let device: UUID
+    let detailed: Bool
+    let reason: String?
+    init(_ value: LedgerCommand) {
+        identity = .init(value.identity); operations = value.operations.map(LedgerWireOperation.init)
+        device = value.authorDeviceID; detailed = value.detailedHistory; reason = value.reason
+    }
+    func value(units: [UUID: AccountUnit]) throws -> LedgerCommand {
+        try .init(
+            identity: identity.value(), operations: operations.map { try $0.value(units: units) },
+            authorDeviceID: device, detailedHistory: detailed, reason: reason)
+    }
+}

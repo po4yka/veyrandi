@@ -1,18 +1,64 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
 
     #Preview("Shell") {
-        AppShell(state: ShellState(space: ShellSpace(name: "Personal")))
+        let spaceID = SpaceID()
+        let state = ShellState(space: ShellSpace(name: "Personal"))
+        AppShell(
+            state: state,
+            ledger: NativeLedgerSession(
+                repository: SetupPreviewRepository(), draftStore: SetupPreviewRepository(),
+                entryDefaultsStore: SetupPreviewRepository(),
+                spaceID: spaceID, deviceID: UUID())
+        )
+        .privacyCover(state: state)
     }
 
     #Preview("Settings with amounts hidden") {
+        let spaceID = SpaceID()
         let state = ShellState(space: ShellSpace(name: "Personal"))
         state.setAmountsHidden(true)
         return SheetScaffold { SettingsSheet() }
             .shellEnvironment(state)
+            .environment(NativeLedgerSession(
+                repository: SetupPreviewRepository(), draftStore: SetupPreviewRepository(),
+                entryDefaultsStore: SetupPreviewRepository(), spaceID: spaceID, deviceID: UUID()))
     }
 
     #Preview("Privacy cover") {
         PrivacyCover()
+    }
+
+    /// A read-only fresh preview. It is never composed into the application.
+    private actor SetupPreviewRepository: LedgerRepository, NativeEntryDraftStore, NativeEntryDefaultsStore {
+        private let storeID = UUID()
+        private let ownerID = EntityID<LocalIdentity>()
+        func read(spaceID: SpaceID) async throws -> FinancialEngineRead {
+            try .init(ledger: LedgerBook(spaceID: spaceID), basis: .init(
+                spaceID: spaceID, principal: ownerID, storeID: storeID, storeGeneration: .initial,
+                accessRevision: .init(spaceID: spaceID, generation: .initial)))
+        }
+
+        func commit(
+            _ command: LedgerCommand, expectedGeneration: Revision, at instant: Date
+        ) async throws -> LedgerCommitAcceptance {
+            throw DomainValidationError.invalidState("read-only preview")
+        }
+
+        func read(spaceID: SpaceID) async throws -> [NativeEntryDraft] { [] }
+        func save(_ draft: NativeEntryDraft) async throws {
+            throw DomainValidationError.invalidState("read-only preview")
+        }
+        func remove(id: UUID, spaceID: SpaceID) async throws {
+            throw DomainValidationError.invalidState("read-only preview")
+        }
+
+        func read() async throws -> NativeEntryDefaults { try .init() }
+
+        func save(_ value: NativeEntryDefaults, expectedRevision: Revision) async throws -> NativeEntryDefaults {
+            throw DomainValidationError.invalidState("read-only preview")
+        }
     }
 #endif

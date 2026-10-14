@@ -132,6 +132,23 @@ class WriteAndCheckTests(unittest.TestCase):
         self.assertIn("page.html", result.stdout)
         self.assertIn("--tint", result.stdout)
 
+    def test_colorsets_cover_every_palette_and_remove_stale_palette_sets(self):
+        stale = self.ws.colorsets / "ShellLagoonTint.colorset"
+        stale.mkdir(parents=True)
+        (stale / "Contents.json").write_text("{}")
+        (self.ws.colorsets / "AccentOther.colorset").mkdir(parents=True)
+        self.assertEqual(self.ws.run("--check", "--target", "colorsets").returncode, 1)
+        result = self.ws.run("--write", "--target", "colorsets")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        names = sorted(p.name for p in self.ws.colorsets.glob("*.colorset"))
+        self.assertEqual(names, sorted(["AccentOther.colorset", "ShellTint.colorset", "ShellTintInk.colorset",
+                                        "ShellSageTint.colorset", "ShellSageTintInk.colorset", "ShellStoneTint.colorset",
+                                        "ShellStoneTintInk.colorset", "ShellGraphiteTint.colorset", "ShellGraphiteTintInk.colorset"]),
+                         "every palette has a tint and an ink set; old palette sets are removed; other sets stay")
+        sage = json.loads((self.ws.colorsets / "ShellSageTint.colorset/Contents.json").read_text())
+        self.assertEqual(sage["colors"][0]["color"]["components"]["red"], "0x" + tokens()["palettes"]["sage"]["tint"]["light"][1:3])
+        self.assertEqual(self.ws.run("--check", "--target", "colorsets").returncode, 0)
+
     def test_check_names_drifted_colorsets(self):
         self.ws.run("--write", "--target", "colorsets")
         path = self.ws.colorsets / "ShellTint.colorset/Contents.json"

@@ -1,0 +1,109 @@
+import Foundation
+import VeyrandiCore
+
+struct LedgerWireComponent: Codable {
+    let id: UUID
+    let metadata: LedgerWireMetadata
+    let purpose: String
+    let amount: LedgerWireMoney
+    let counterparty: LedgerWireReference?
+    init(_ value: EventComponent) {
+        id = value.id.rawValue; metadata = .init(value.metadata); purpose = value.purpose.rawValue
+        amount = .init(value.amount); counterparty = value.counterparty.map(LedgerWireReference.init)
+    }
+    func value() throws -> EventComponent {
+        guard let kind = ComponentPurpose(rawValue: purpose) else { throw LedgerPersistenceError.invalidArchive }
+        return try .init(
+            id: .init(id), metadata: metadata.value(), purpose: kind,
+            amount: amount.value(), counterparty: counterparty?.value())
+    }
+}
+
+struct LedgerWireMovement: Codable {
+    let id: UUID
+    let metadata: LedgerWireMetadata
+    let component: LedgerWireReference
+    let unit: LedgerWireReference
+    let amount: LedgerWireMoney
+    init(_ value: AccountMovement) {
+        id = value.id.rawValue; metadata = .init(value.metadata); component = .init(value.component)
+        unit = .init(value.accountUnit); amount = .init(value.amount)
+    }
+    func value(units: [UUID: AccountUnit]) throws -> AccountMovement {
+        guard let target = units[unit.id], target.metadata.spaceID.rawValue == unit.space else {
+            throw LedgerPersistenceError.invalidArchive
+        }
+        return try .init(
+            id: .init(id), metadata: metadata.value(), component: component.value(), unit: target,
+            amount: amount.value())
+    }
+}
+
+struct LedgerWireClassification: Codable {
+    let id: UUID
+    let metadata: LedgerWireMetadata
+    let component: LedgerWireReference
+    let amount: LedgerWireMoney
+    let category: LedgerWireReference?
+    init(_ value: ClassificationSplit) {
+        id = value.id.rawValue; metadata = .init(value.metadata); component = .init(value.component)
+        amount = .init(value.amount); category = value.category.map(LedgerWireReference.init)
+    }
+    func value() throws -> ClassificationSplit {
+        try .init(
+            id: .init(id), metadata: metadata.value(), component: component.value(),
+            amount: amount.value(), category: category?.value())
+    }
+}
+
+struct LedgerWireContent: Codable {
+    enum Topology: Codable { case local, outgoing(UUID), incoming(UUID) }
+    let components: [LedgerWireComponent]
+    let movements: [LedgerWireMovement]
+    let classifications: [LedgerWireClassification]
+    let note: String?
+    let rates: [LedgerWireRate]
+    let topology: Topology
+    let excluded: Bool
+    let place: LedgerWireReference?
+    init(_ value: LedgerEventContent) {
+        components = value.components.map(LedgerWireComponent.init)
+        movements = value.movements.map(LedgerWireMovement.init)
+        classifications = value.classifications.map(LedgerWireClassification.init)
+        note = value.annotations.note; rates = value.annotations.conversionRates.map(LedgerWireRate.init)
+        excluded = value.annotations.excludedFromReports; place = value.annotations.place.map(LedgerWireReference.init)
+        switch value.annotations.transferTopology {
+        case .local: topology = .local
+        case .bilateralSide(let correlation, let direction):
+            topology = direction == .outgoing ? .outgoing(correlation.rawValue) : .incoming(correlation.rawValue)
+        }
+    }
+    func value(units: [UUID: AccountUnit]) throws -> LedgerEventContent {
+        let transfer: TransferTopology
+        switch topology {
+        case .local: transfer = .local
+        case .outgoing(let id): transfer = .bilateralSide(correlation: .init(id), direction: .outgoing)
+        case .incoming(let id): transfer = .bilateralSide(correlation: .init(id), direction: .incoming)
+        }
+        return try .init(
+            components: components.map { try $0.value() }, movements: movements.map { try $0.value(units: units) },
+            classifications: classifications.map { try $0.value() },
+            annotations: .init(
+                note: note, conversionRates: rates.map { try $0.value() },
+                transferTopology: transfer, excludedFromReports: excluded, place: place?.value()))
+    }
+}
+
+struct LedgerWireEvent: Codable {
+    let id: UUID
+    let metadata: LedgerWireMetadata
+    let dates: LedgerWireDates
+    let content: LedgerWireContent
+    init(_ value: LedgerEvent) {
+        id = value.id.rawValue; metadata = .init(value.metadata); dates = .init(value.dates)
+        content = .init(value.content)
+    }
+    func value(units: [UUID: AccountUnit]) throws -> LedgerEvent {
+        try .init(id: .init(id), metadata: metadata.value(), dates: dates.value(), content: content.value(units: units))
+    }
+}

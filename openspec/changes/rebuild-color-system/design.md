@@ -68,7 +68,7 @@ Measured in OKLCH, the references share these properties:
 
 **Non-Goals:**
 
-- Native SwiftUI color adoption beyond the shell tint colorsets.
+- Native SwiftUI color adoption beyond the shell tint colorsets and the native palette selection. Native palette selection arrived on `main` during this change; its `NativePalette` ids follow the token source (task 5.5).
 - App icon artwork.
 - Merchant brand colors: these are logo identity.
 - Shadows and the system-material emulation in the mockups.
@@ -314,7 +314,7 @@ The floors are stored once, in the token source. `tools/color_tokens.py` and `to
 | Command | Result |
 | --- | --- |
 | `--write --target <file>` | Writes the region between `color-tokens:begin` and `color-tokens:end` markers: the token CSS, the IC media and `.ic` blocks, the Ink-lead overrides, and the `PALS`, `PALETTES`, `TOKEN_HEX`, and `CAT_HEX` arrays |
-| `--write --target colorsets` | Writes `ShellTint` and `ShellTintInk` with light, dark, and high-contrast appearances |
+| `--write --target colorsets` | Writes a tint and an ink set for every palette with light, dark, and high-contrast appearances: `ShellTint` and `ShellTintInk` for the default palette, `Shell<Name>Tint` and `Shell<Name>TintInk` for the others. It removes shell tint sets that have no palette. |
 | `--check` (with no target) | Checks every target, names each drifted file and token, and exits 1 |
 | `--gate` | Evaluates the D7 pairs on the stored values |
 

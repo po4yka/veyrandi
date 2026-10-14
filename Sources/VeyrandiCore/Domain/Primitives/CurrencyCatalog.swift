@@ -7,6 +7,7 @@
 /// XML lists were not fetched while writing this file; replace this snapshot with them when they are available.
 enum CurrencyCatalog {
     static func minorUnits(for code: String) -> Int? { exponents[code] }
+    static var supportedCodes: [String] { exponents.keys.sorted() }
 
     private static let zeroExponent = """
         ADP BEF BIF BYB BYR CLP DJF ESP GNF GRD ISK ITL JPY KMF KRW LUF MGF PTE PYG RWF TPE TRL UGX VND VUV

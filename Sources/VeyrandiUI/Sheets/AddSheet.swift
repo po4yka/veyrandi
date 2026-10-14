@@ -1,31 +1,228 @@
 #if os(iOS)
+    import Foundation
     import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
 
-    /// The body of the Add sheet. It states that adding records is not available yet. It offers no Save and
-    /// creates no record, so it is `refusal-only`.
-    ///
-    /// The sheet has no entry, so it shows no space. The entry feature must show the target space before Save.
-    ///
-    /// At accessibility text sizes the message does not fit the medium detent. Then the sheet opens at the large
-    /// detent only, so the person reads the whole message without a scroll.
+    /// Add owns its navigation and close policy so the shared sheet chrome cannot discard raw input.
     struct AddSheet: View {
+        var initialEvent: LedgerEvent?
+        init(initialEvent: LedgerEvent? = nil) { self.initialEvent = initialEvent }
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(ShellState.self) private var shell
+        @Environment(\.locale) private var locale
+        @Environment(\.dismiss) private var dismiss
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+        @Environment(\.amountsHidden) private var hidden
+        @State private var entry: NativeEntrySession?
+        @State private var form = false
+        @State private var askClose = false
+        @State private var returningToChooser = false
+        @State private var appliedOpeningDefault = false
+        @State private var detent: PresentationDetent = .medium
 
         var body: some View {
-            ContentUnavailableView {
-                Label {
-                    Text.shell("Adding records is not available yet")
-                        .lineLimit(nil)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("shell.add.unavailable")
-                } icon: {
-                    Image(systemName: "plus.circle")
+            NavigationStack {
+                if let entry {
+                    chooser(entry)
+                        .navigationDestination(isPresented: $form) {
+                            Group {
+                                if entry.saved { saved(entry) } else { NativeEntryForm(entry: entry) }
+                            }
+                            .navigationBarBackButtonHidden()
+                            .toolbarTitleDisplayMode(.inline)
+                            .toolbar { entryToolbar(entry) }
+                        }
+                } else {
+                    ProgressView()
                 }
-            } description: {
-                Text.shell("Nothing is stored or shown here yet.")
+            }
+            .presentationDetents(
+                dynamicTypeSize.isAccessibilitySize || form ? [.large] : [.medium, .large], selection: $detent
+            )
+            .interactiveDismissDisabled(form && entry?.saved != true)
+            .confirmationDialog(Text.shell("Keep this draft?"), isPresented: $askClose, titleVisibility: .visible) {
+                Button {
+                } label: {
+                    Text.shell("Keep editing")
+                }
+                Button {
+                    Task { if await entry?.pause() == true { await finishClose() } }
+                } label: {
+                    Text.shell("Save draft and close")
+                }
+                Button(role: .destructive) {
+                    Task { if await entry?.discard() == true { await finishClose() } }
+                } label: {
+                    Text.shell("Discard draft")
+                }
+                .disabled(entry?.draft?.prepared != nil && entry?.saved != true)
+            }
+            .task {
+                if entry == nil { entry = NativeEntrySession(ledger: ledger) }
+                await entry?.loadDrafts()
+                if let initialEvent, entry?.draft == nil {
+                    await entry?.beginEdit(initialEvent, locale: locale)
+                    if entry?.draft != nil { openForm() }
+                } else if !appliedOpeningDefault {
+                    appliedOpeningDefault = true
+                    let loaded = await entry?.loadDefaults() == true
+                    if loaded, let mode = entry?.defaults?.mode, mode != .chooseMethod, let date = today {
+                        await entry?.start(date: date, locale: locale, mode: mode)
+                        openForm()
+                    }
+                }
+            }
+        }
+
+        private func chooser(_ entry: NativeEntrySession) -> some View {
+            List {
+                Section { Text(verbatim: shell.space.name) }
+                Section {
+                    Button {
+                        Task {
+                            guard let date = today else { return }
+                            await entry.start(date: date, locale: locale)
+                            openForm()
+                        }
+                    } label: {
+                        Label {
+                            Text.shell("Manual")
+                        } icon: {
+                            Image(systemName: "keyboard")
+                        }
+                    }
+                    .accessibilityIdentifier("native.entry.manual")
+                    .disabled(entry.failure == .draftStorage)
+                }
+                retainedDrafts(entry)
+                if let date = today { NativeEntryRecentList(entry: entry, date: date, open: openForm) }
+                draftFailure(entry)
+                defaultsRecovery(entry)
             }
             .navigationTitle(Text.shell("Add"))
-            .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large])
+            .toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                if !form {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) { dismiss() }.accessibilityIdentifier("shell.sheet.close")
+                    }
+                }
+            }
+            .accessibilityIdentifier("native.entry.chooser")
+        }
+        @ToolbarContentBuilder private func entryToolbar(_ entry: NativeEntrySession) -> some ToolbarContent {
+            if entry.saved {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text.shell("Done")
+                    }
+                    .accessibilityIdentifier("native.entry.done")
+                }
+            } else {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        returningToChooser = false; askClose = true
+                    } label: {
+                        Text.shell("Cancel")
+                    }
+                    .disabled(entry.busy).accessibilityIdentifier("native.entry.cancel")
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button {
+                        returningToChooser = true; askClose = true
+                    } label: {
+                        Text.shell("Choose method")
+                    }
+                    .disabled(entry.busy)
+                }
+            }
+        }
+
+    }
+
+    extension AddSheet {
+        @ViewBuilder private func retainedDrafts(_ entry: NativeEntrySession) -> some View {
+            if !entry.retained.isEmpty {
+                Section {
+                    ForEach(entry.retained, id: \.id) { draft in
+                        Button {
+                            Task {
+                                await entry.resume(draft); openForm()
+                            }
+                        } label: {
+                            VStack(alignment: .leading) {
+                                if hidden {
+                                    Text.shell("Record")
+                                } else {
+                                    Text.shell(LocalizedStringKey(draft.kind.rawValue.capitalized))
+                                    Text(verbatim: draft.note).lineLimit(2).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                        .accessibilityIdentifier("native.entry.draft.\(draft.id.uuidString)")
+                    }
+                } header: {
+                    Text.shell("Drafts")
+                }
+            }
+        }
+        @ViewBuilder private func draftFailure(_ entry: NativeEntrySession) -> some View {
+            if entry.failure == .draftStorage {
+                Section {
+                    Text.shell("Your drafts could not be opened. Retry before starting another record.")
+                    Button {
+                        Task { await entry.loadDrafts() }
+                    } label: {
+                        Text.shell("Retry")
+                    }
+                }
+            }
+        }
+        @ViewBuilder private func defaultsRecovery(_ entry: NativeEntrySession) -> some View {
+            if entry.defaultsUnavailable {
+                Section {
+                    Text.shell("Entry defaults could not be opened. Manual entry remains available.")
+                    Button {
+                        Task { await entry.loadDefaults() }
+                    } label: {
+                        Text.shell("Retry")
+                    }
+                }
+            }
+        }
+        private func finishClose() async {
+            if returningToChooser { form = false; detent = .medium; await entry?.loadDrafts() } else { dismiss() }
+        }
+        private var today: FinancialDate? {
+            let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: Date())
+            guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
+            return try? FinancialDate(year: year, month: month, day: day)
+        }
+        private func openForm() { detent = .large; form = true }
+        private func saved(_ entry: NativeEntrySession) -> some View {
+            ContentUnavailableView {
+                Label {
+                    Text.shell("Saved")
+                } icon: {
+                    Image(systemName: "checkmark.circle")
+                }
+                .accessibilityIdentifier("native.entry.saved")
+            } description: {
+                Text.shell("Your record is stored in this space.")
+            } actions: {
+                Button {
+                    Task {
+                        if let date = today { await entry.start(date: date, locale: locale, mode: entry.inputMode) }
+                    }
+                } label: {
+                    Text.shell("Add another")
+                }
+                .accessibilityIdentifier("native.entry.another")
+            }
+            .navigationTitle(Text.shell("Saved"))
         }
     }
 #endif

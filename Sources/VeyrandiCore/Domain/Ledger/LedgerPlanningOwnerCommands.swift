@@ -1,0 +1,51 @@
+import Foundation
+
+extension LedgerCommandWorkingRead {
+    mutating func updatePlanningOwner(_ operation: LedgerCommandOperation, at instant: Date) throws {
+        switch operation {
+        case .budget(let value): try updateBudget(value, at: instant)
+        case .fundingTarget(let value): try updateFundingTarget(value, at: instant)
+        case .goal(let value): try updateGoal(value, at: instant)
+        case .receivedCashAssignment(let value): try acceptReceivedCash(value, at: instant)
+        default: throw DomainValidationError.invalidValue("planning owner operation")
+        }
+    }
+}
+
+extension LedgerCommandOperation {
+    func requirePlanningOwnerSpace(_ spaceID: SpaceID) throws {
+        switch self {
+        case .budget(let value): try value.budget.metadata.require(spaceID: spaceID)
+        case .fundingTarget(let value): try value.metadata.require(spaceID: spaceID)
+        case .goal(let value): try value.metadata.require(spaceID: spaceID)
+        case .receivedCashAssignment(let value): try value.allocation.metadata.require(spaceID: spaceID)
+        default: throw DomainValidationError.invalidValue("planning owner operation")
+        }
+    }
+}
+
+extension LedgerBook {
+    func planningOwnerChange(
+        _ target: LedgerEntityReference, next: LedgerCommandWorkingRead, reason: String?
+    ) -> DetailedRevisionChange? {
+        let before: LedgerRevisionSnapshot?
+        let after: LedgerRevisionSnapshot?
+        switch target {
+        case .budget(let ref):
+            before = planning.budgets.first { $0.budget.id == ref.id }.map { .budget($0) }
+            after = next.budgets.first { $0.budget.id == ref.id }.map { .budget($0) }
+        case .fundingTarget(let ref):
+            before = planning.targets.first { $0.id == ref.id }.map { .fundingTarget($0) }
+            after = next.targets.first { $0.id == ref.id }.map { .fundingTarget($0) }
+        case .goal(let ref):
+            before = planning.goals.first { $0.id == ref.id }.map { .goal($0) }
+            after = next.goals.first { $0.id == ref.id }.map { .goal($0) }
+        case .fundingAllocation(let ref):
+            before = planning.allocations.first { $0.id == ref.id }.map { .fundingAllocation($0) }
+            after = next.allocations.first { $0.id == ref.id }.map { .fundingAllocation($0) }
+        default: return nil
+        }
+        guard let before, let after, before != after else { return nil }
+        return .init(before: before, after: after, reason: reason)
+    }
+}

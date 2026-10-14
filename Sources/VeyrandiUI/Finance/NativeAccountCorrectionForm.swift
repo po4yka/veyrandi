@@ -1,0 +1,183 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    struct NativeAccountCorrectionForm: View {
+        @State private var source: NativeAccountCorrectionSource
+        let inputLocale: Locale
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.dismiss) private var dismiss
+        @Environment(\.amountsHidden) private var hidden
+        @State private var name: String
+        @State private var amount: String
+        @State private var date: Date
+        @State private var action = NativeAccountCorrection()
+        @State private var command: LedgerCommand?
+        @State private var saved = false
+        @State private var busy = false
+        @State private var failure: NativeLedgerSession.Failure?
+        @State private var invalid = false
+        @State private var discard = false
+        @State private var newlyTyped = false
+        @FocusState private var focused: String?
+
+        init(source: NativeAccountCorrectionSource, locale: Locale) {
+            _source = State(initialValue: source); inputLocale = locale
+            _name = State(initialValue: source.account.name)
+            _amount = State(
+                initialValue: source.opening.amount.amount.decimalValue.formatted(
+                    .number.locale(locale).precision(.fractionLength(source.opening.amount.currency.minorUnits))))
+            _date = State(initialValue: NativeFinancialDay.display(source.opening.date) ?? Date())
+        }
+
+        var body: some View {
+            NavigationStack {
+                Form {
+                    if saved {
+                        Text.shell("Account saved").accessibilityIdentifier("native.accountCorrection.saved")
+                        Button {
+                            dismiss()
+                        } label: {
+                            Text.shell("Done")
+                        }
+                        .accessibilityIdentifier("native.accountCorrection.done")
+                    } else {
+                        fields
+                        if invalid || failure != nil { recovery }
+                        Button {
+                            submit()
+                        } label: {
+                            Text.shell(command == nil ? "Save" : "Retry original save")
+                        }
+                        .disabled(busy || (command == nil && parsed == nil))
+                        .accessibilityIdentifier("native.accountCorrection.save")
+                    }
+                }
+                .navigationTitle(Text.shell("Edit account"))
+                .toolbar { controls }
+            }
+            .interactiveDismissDisabled(!saved)
+            .onChange(of: focused) { _, _ in newlyTyped = false }
+            .confirmationDialog(Text.shell("Discard account changes?"), isPresented: $discard) {
+                Button(role: .destructive) {
+                    dismiss()
+                } label: {
+                    Text.shell("Discard changes")
+                }
+                Button(role: .cancel) {
+                } label: {
+                    Text.shell("Keep editing")
+                }
+            }
+        }
+
+        private var fields: some View {
+            Section {
+                TextField(text: $name) { Text.shell("Account name") }
+                    .focused($focused, equals: "name")
+                LabeledContent {
+                    Text.shell(LocalizedStringKey(source.account.type.rawValue.capitalized))
+                } label: {
+                    Text.shell("Account type")
+                }
+                Text.shell("An account with financial history keeps its type.").font(.footnote)
+                LabeledContent {
+                    Text(verbatim: source.opening.amount.currency.code)
+                } label: {
+                    Text.shell("Currency")
+                }
+                TextField(text: amountBinding) { Text.shell("Opening balance") }
+                    .keyboardType(.numbersAndPunctuation).focused($focused, equals: "amount")
+                    .accessibilityIdentifier("native.accountCorrection.opening")
+                DatePicker(selection: $date, displayedComponents: .date) { Text.shell("Balance date") }
+            }
+            .disabled(busy || command != nil)
+        }
+
+        @ToolbarContentBuilder private var controls: some ToolbarContent {
+            if !saved {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button {
+                        discard = true
+                    } label: {
+                        Text.shell("Cancel")
+                    }
+                    .disabled(busy || failure == .unknownOutcome)
+                }
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button {
+                        focused = nil
+                    } label: {
+                        Text.shell("Done")
+                    }
+                    .accessibilityIdentifier("native.accountCorrection.inputDone")
+                }
+            }
+        }
+
+        private var recovery: some View {
+            Section {
+                Text.shell(
+                    failure == .unknownOutcome
+                        ? "The save outcome is unknown. Retry the original command or check its outcome."
+                        : "Check the account fields and current source. Your entries remain available.")
+                if command != nil, failure != .unknownOutcome {
+                    Button {
+                        Task { await reviewSource() }
+                    } label: {
+                        Text.shell("Review changes")
+                    }
+                }
+            }
+        }
+
+        private func reviewSource() async {
+            guard !busy, failure != .unknownOutcome else { return }
+            await ledger.load()
+            guard let read = ledger.financialRead, read.basis.principal == source.read.basis.principal,
+                read.basis.storeID == source.read.basis.storeID,
+                let account = read.ledger.accounts.first(where: { $0.id == source.account.id }),
+                let opening = read.ledger.openings.first(where: { $0.id == source.opening.id }),
+                opening.amount.currency == source.opening.amount.currency
+            else { invalid = true; return }
+            source = .init(account: account, opening: opening, read: read)
+            command = nil; failure = nil; invalid = false
+        }
+
+        private var amountBinding: Binding<String> {
+            .init(
+                get: { hidden && !(focused == "amount" && newlyTyped) ? "••••" : amount },
+                set: { value in
+                    if hidden && !newlyTyped { amount = ""; newlyTyped = true }
+                    amount = value.replacingOccurrences(of: "•", with: "")
+                })
+        }
+
+        private var parsed: Money? {
+            try? LocalizedMoneyInput.parse(amount, currency: source.opening.amount.currency, locale: inputLocale)
+        }
+
+        private func submit() {
+            guard !busy, !ledger.isSaving, !ledger.isLoading else { return }
+            do {
+                if command == nil {
+                    guard let opening = parsed, let day = NativeFinancialDay.from(date) else { invalid = true; return }
+                    command = try action.prepare(
+                        source: source,
+                        terms: .init(name: name, type: source.account.type, opening: opening, date: day),
+                        deviceID: ledger.deviceID, at: Date())
+                }
+                guard let command else { return }
+                busy = true; invalid = false
+                Task {
+                    saved = await ledger.commit(command, expectedGeneration: source.read.ledger.generation, at: Date())
+                    failure = saved ? nil : ledger.failure
+                    busy = false
+                }
+            } catch { invalid = true }
+        }
+    }
+#endif

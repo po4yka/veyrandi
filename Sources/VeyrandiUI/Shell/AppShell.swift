@@ -1,5 +1,6 @@
 #if os(iOS)
     public import SwiftUI
+    import VeyrandiCore
 
     /// The native app shell. One `TabView` hosts the five root destinations: a tab bar on iPhone and a sidebar on
     /// iPad. The shell never swaps the container when the size class changes. The shell state also holds the one open
@@ -9,14 +10,53 @@
     @MainActor
     public struct AppShell: View {
         private let state: ShellState
+        private let ledger: NativeLedgerSession
 
-        public init(state: ShellState) {
+        public init(state: ShellState, ledger: NativeLedgerSession) {
             self.state = state
+            self.ledger = ledger
         }
 
         public var body: some View {
+            Group {
+                if ledger.book == nil {
+                    startup
+                } else if ledger.book?.accounts.isEmpty == true {
+                    NativeSetupView(purpose: .firstAccount, onAccepted: {})
+                } else {
+                    tabs
+                }
+            }
+            .environment(ledger)
+            .shellEnvironment(state)
+            .task { if ledger.book == nil { await ledger.load() } }
+        }
+
+        private var startup: some View {
+            Group {
+                if ledger.failure != nil {
+                    ContentUnavailableView {
+                        Label {
+                            Text.shell("Your records could not be opened.")
+                        } icon: {
+                            Image(systemName: "exclamationmark.circle")
+                        }
+                    } actions: {
+                        Button {
+                            Task { await ledger.load() }
+                        } label: {
+                            Text.shell("Retry")
+                        }
+                    }
+                } else {
+                    ProgressView()
+                }
+            }
+        }
+
+        private var tabs: some View {
             @Bindable var state = state
-            TabView(selection: $state.selection) {
+            return TabView(selection: $state.selection) {
                 ForEach(RootDestination.allCases, id: \.self) { destination in
                     Tab(value: destination) {
                         DestinationStack(destination: destination)
@@ -39,15 +79,14 @@
                 }
             }
             .sheet(item: $state.sheet, onDismiss: state.sheetDidDismiss) { sheet in
-                SheetScaffold {
-                    switch sheet {
-                    case .add: AddSheet()
-                    case .settings: SettingsSheet()
+                switch sheet {
+                case .add: AddSheet()
+                case .settings:
+                    SheetScaffold {
+                        SettingsSheet()
                     }
                 }
             }
-            .privacyCover(state: state)
-            .shellEnvironment(state)
         }
     }
 
@@ -56,9 +95,18 @@
         /// the sheet, and the snapshot cases apply it to hosted content, so both give the same values.
         @MainActor
         func shellEnvironment(_ state: ShellState) -> some View {
-            environment(state)
+            modifier(ShellEnvironmentModifier(state: state))
+        }
+    }
+
+    private struct ShellEnvironmentModifier: ViewModifier {
+        let state: ShellState
+        @Environment(\.nativePalette) private var palette
+
+        func body(content: Content) -> some View {
+            content.environment(state)
                 .environment(\.amountsHidden, state.amountsHidden)
-                .tint(Color(ShellTint.assetName, bundle: VeyrandiTypography.localizationBundle))
+                .tint(ShellTint.color(for: palette))
         }
     }
 #endif

@@ -126,6 +126,10 @@ tests use exact comparison and never record references. `./tools/record-snapshot
 manual review. See [testing commands and baseline review](docs/testing.md) and
 [framework research](docs/testing-research.md).
 
+The [real on-device analysis capability lane](docs/testing.md#real-on-device-analysis-capability-lane)
+uses `VEYRANDI_RUN_ON_DEVICE_ANALYSIS=1` on a capable host. Normal CI retains the
+mandatory service boundary tests; an omitted capability test proves no generation.
+
 Unit tests cover business models; UI, e2e and screenshot tests cover the current
 shell. Financial workflows, storage and external services need their own observed
 acceptance through OpenSpec and TDD. Tablet renders do not prove tablet interaction; native macOS and watchOS targets still need adaptation.

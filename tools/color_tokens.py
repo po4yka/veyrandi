@@ -2,7 +2,8 @@
 """Write, check, and gate the Veyrandi color tokens.
 
 The token source (docs/design/color-tokens.json) stores every value. This tool only distributes it:
-  --write --target FILE|colorsets   replace the marked regions of a page, or write the shell tint color sets
+  --write --target FILE|colorsets   replace the marked regions of a page, or write the shell tint color sets of every
+                                    palette (ShellTint/ShellTintInk for the default, Shell<Name>Tint/Ink for the others)
   --check [--target ...]            report each drifted file and token (default: every registered target)
   --gate                            check the contrast floors and the category separation of the stored values
 Exit codes: 0 success, 1 drift or gate failure, 2 invalid input.
@@ -33,7 +34,8 @@ BASE = {'light': 'light', 'dark': 'dark', 'icl': 'light', 'icd': 'dark'}  # appe
 IC_OF = {'icl': 'light', 'icd': 'dark'}
 REQUIRED = ('modes', 'defaultPalette', 'palettes', 'status', 'categories', 'onIdentity', 'system',
             'trackAlpha', 'tileMix', 'surfaces', 'floors')
-COLORSET_SOURCES = {'ShellTint': 'tint', 'ShellTintInk': 'onTint'}
+COLORSET_ROLES = {'Tint': 'tint', 'TintInk': 'onTint'}
+SHELL_SET = re.compile(r'^Shell[A-Za-z]*Tint(Ink)?\.colorset$')  # the tool owns every shell tint set
 CSS = re.compile(r'(/\* color-tokens:begin css (?P<args>[^*]*)\*/\n)(?P<body>.*?)(/\* color-tokens:end css \*/)', re.S)
 JS = re.compile(r'(/\* color-tokens:begin js \*/\n)(?P<body>.*?)(/\* color-tokens:end js \*/)', re.S)
 
@@ -216,10 +218,20 @@ def colorset(values):
     return json.dumps({'colors': colors, 'info': {'author': 'xcode', 'version': 1}}, indent=2, separators=(',', ' : ')) + '\n'
 
 
+def colorset_name(d, palette, suffix):
+    """The default palette keeps the plain shell names; another palette adds its name: ShellSageTint."""
+    return 'Shell' + ('' if palette == d['defaultPalette'] else d['palettes'][palette]['name']) + suffix
+
+
 def colorset_files(d, directory):
-    pal = d['palettes'][d['defaultPalette']]
-    return {Path(directory) / f'{name}.colorset/Contents.json': colorset(pal[role])
-            for name, role in COLORSET_SOURCES.items()}
+    return {Path(directory) / f'{colorset_name(d, p, suffix)}.colorset/Contents.json': colorset(pal[role])
+            for p, pal in d['palettes'].items() for suffix, role in COLORSET_ROLES.items()}
+
+
+def stale_colorsets(d, directory):
+    wanted = {path.parent.name for path in colorset_files(d, directory)}
+    folder = Path(directory)
+    return sorted(p for p in folder.glob('*.colorset') if SHELL_SET.match(p.name) and p.name not in wanted) if folder.exists() else []
 
 
 # ---------- drift ----------
@@ -252,7 +264,7 @@ def page_drift(d, path):
 
 
 def colorset_drift(d, directory):
-    out = []
+    out = [f'{p.name}: color set has no palette in the token source' for p in stale_colorsets(d, directory)]
     for path, content in colorset_files(d, directory).items():
         if not path.exists() or path.read_text() != content:
             out.append(f'{path.parent.name}: color set differs from the token source')
@@ -353,6 +365,10 @@ def main(argv=None):
                 raise InputError('--write needs --target')
             for target in args.target:
                 if target == 'colorsets':
+                    for stale in stale_colorsets(data, args.colorsets_dir):
+                        for item in stale.iterdir():
+                            item.unlink()
+                        stale.rmdir()
                     for path, content in colorset_files(data, args.colorsets_dir).items():
                         path.parent.mkdir(parents=True, exist_ok=True)
                         path.write_text(content)

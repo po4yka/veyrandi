@@ -1,7 +1,39 @@
-/// The app tint: the default palette tint of docs/design/color-tokens.json, written by tools/color_tokens.py.
-/// Each color set holds light, dark, and high-contrast light and dark values.
+import VeyrandiApplication
+#if os(iOS)
+    import SwiftUI
+#endif
+
+/// Palette tint colors from docs/design/color-tokens.json, written by tools/color_tokens.py. The default
+/// palette uses ShellTint and ShellTintInk; another palette adds its name. Each set has light, dark, and
+/// high-contrast light and dark values.
 enum ShellTint {
-    static let assetName = "ShellTint"
-    /// The ink for text and glyphs on a tint fill (DESIGN.md section 9, the on-tint color of the default palette).
-    static let inkAssetName = "ShellTintInk"
+    static func assetName(for palette: NativePalette) -> String {
+        switch palette {
+        case .slate: "ShellTint"
+        case .sage: "ShellSageTint"
+        case .stone: "ShellStoneTint"
+        case .graphite: "ShellGraphiteTint"
+        }
+    }
+
+    static func inkAssetName(for palette: NativePalette) -> String {
+        switch palette {
+        case .slate: "ShellTintInk"
+        case .sage: "ShellSageTintInk"
+        case .stone: "ShellStoneTintInk"
+        case .graphite: "ShellGraphiteTintInk"
+        }
+    }
+
+    #if os(iOS)
+        @MainActor
+        static func color(for palette: NativePalette) -> Color {
+            Color(assetName(for: palette), bundle: VeyrandiTypography.localizationBundle)
+        }
+
+        @MainActor
+        static func ink(for palette: NativePalette) -> Color {
+            Color(inkAssetName(for: palette), bundle: VeyrandiTypography.localizationBundle)
+        }
+    #endif
 }

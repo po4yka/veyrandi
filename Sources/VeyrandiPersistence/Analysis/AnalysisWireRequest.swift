@@ -1,0 +1,141 @@
+import Foundation
+import VeyrandiApplication
+import VeyrandiCore
+
+struct AnalysisWireScope: Codable {
+    private static let domainNames: [String: FinancialDomain] = [
+        "accounts": .accounts, "activity": .activity, "budgets": .budgets,
+        "obligations": .obligations, "subscriptions": .subscriptions, "goals": .goals,
+        "plans": .plans, "debt": .debt, "investments": .investments,
+        "lifeTools": .lifeTools, "statistics": .statistics, "attachments": .attachments,
+    ]
+    let spaces: [UUID]
+    let domains: [String]
+    let start: LedgerWireDay?
+    let end: LedgerWireDay?
+    let documents: Bool
+    init(_ value: AnalysisScope) {
+        spaces = value.spaces.map(\.rawValue).sorted { $0.uuidString < $1.uuidString }
+        domains = Self.domainNames.filter { value.domains.contains($0.value) }.map(\.key).sorted()
+        start = value.period.map { .init($0.start) }; end = value.period.map { .init($0.end) }
+        documents = value.includesPrivateDocuments
+    }
+    func value() throws -> AnalysisScope {
+        guard Set(spaces).count == spaces.count, Set(domains).count == domains.count else {
+            throw LedgerPersistenceError.invalidArchive
+        }
+        let known = Self.domainNames
+        let resolved = try domains.map {
+            guard let value = known[$0] else { throw LedgerPersistenceError.invalidArchive }
+            return value
+        }
+        let period: FinancialDateRange?
+        if let start, let end {
+            period = try .init(start: start.value(), end: end.value())
+        } else {
+            guard start == nil, end == nil else { throw LedgerPersistenceError.invalidArchive }
+            period = nil
+        }
+        return try .init(
+            spaces: Set(spaces.map { SpaceID($0) }), domains: Set(resolved), period: period,
+            includesPrivateDocuments: documents)
+    }
+}
+
+struct AnalysisWireRequest: Codable {
+    let runID: UUID
+    let runMetadata: LedgerWireMetadata
+    let runState: String
+    let runScope: AnalysisWireScope
+    let conversationID: UUID
+    let conversationMetadata: LedgerWireMetadata
+    let consentID: UUID
+    let consentOwner: UUID
+    let consentScope: AnalysisWireScope
+    let consentIssued: Date
+    let consentExpires: Date?
+    let consentRevoked: Bool
+    let providerID: UUID
+    let providerService: String
+    let providerLabel: String
+    let profileID: UUID
+    let modelID: String
+    let units: [UUID]
+    let cutoff: LedgerWireDay
+    let language: String
+    let question: String
+
+    init(_ value: NativeAccountAnalysisRequest) {
+        let auth = value.authorization
+        runID = value.run.id.rawValue; runMetadata = .init(value.run.metadata)
+        runState = AnalysisWireState.name(value.run.runState); runScope = .init(value.run.request.scope)
+        conversationID = auth.conversation.id.rawValue; conversationMetadata = .init(auth.conversation.metadata)
+        consentID = auth.consent.id.rawValue; consentOwner = auth.consent.owner.rawValue
+        consentScope = .init(auth.consent.terms.scope); consentIssued = auth.consent.terms.validity.issuedAt
+        consentExpires = auth.consent.terms.validity.expiresAt; consentRevoked = auth.consent.revoked
+        providerID = auth.provider.id.rawValue; providerService = auth.provider.serviceID
+        providerLabel = auth.provider.label
+        profileID = auth.profile.id.rawValue; modelID = auth.profile.modelID
+        units = value.selectedUnits.map(\.rawValue).sorted { $0.uuidString < $1.uuidString }
+        cutoff = .init(value.cutoff); language = value.language.rawValue; question = value.question.rawValue
+    }
+
+    func value() throws -> NativeAccountAnalysisRequest {
+        guard let language = NativeAnalysisLanguage(rawValue: language),
+            let question = NativeAnalysisQuestion(rawValue: question),
+            Set(units).count == units.count
+        else { throw LedgerPersistenceError.invalidArchive }
+        let provider = try ProviderProfile(
+            id: .init(providerID), serviceID: providerService, label: providerLabel, route: .local)
+        let profile = try AIProfile(
+            id: .init(profileID), provider: provider.id, modelID: modelID, funding: .application)
+        let consent = ConsentScope(
+            id: .init(consentID), owner: .init(consentOwner),
+            terms: try .init(
+                scope: consentScope.value(), recipients: [], funding: .application,
+                validity: GrantValidity(issuedAt: consentIssued, expiresAt: consentExpires)), revoked: consentRevoked)
+        let conversation = AIConversation(
+            id: .init(conversationID), metadata: try conversationMetadata.value(), profile: profile.id,
+            consent: consent.id)
+        let metadata = try runMetadata.value()
+        let run = try AnalysisRun(
+            id: .init(runID), metadata: metadata,
+            conversation: .init(spaceID: metadata.spaceID, id: conversation.id),
+            request: .init(scope: runScope.value(), recipients: [], funding: .application),
+            runState: AnalysisWireState.value(runState))
+        return try .init(
+            run: run,
+            authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
+            selectedUnits: Set(units.map { .init($0) }), cutoff: cutoff.value(), language: language, question: question)
+    }
+}
+
+enum AnalysisWireState {
+    static func name(_ value: AnalysisRunState) -> String {
+        switch value {
+        case .preparing: "preparing"
+        case .authorized: "authorized"
+        case .generating: "generating"
+        case .provisional: "provisional"
+        case .validated: "validated"
+        case .refused: "refused"
+        case .failed: "failed"
+        case .cancelled: "cancelled"
+        case .unknown: "unknown"
+        }
+    }
+    static func value(_ name: String) throws -> AnalysisRunState {
+        switch name {
+        case "preparing": .preparing
+        case "authorized": .authorized
+        case "generating": .generating
+        case "provisional": .provisional
+        case "validated": .validated
+        case "refused": .refused
+        case "failed": .failed
+        case "cancelled": .cancelled
+        case "unknown": .unknown
+        default: throw LedgerPersistenceError.invalidArchive
+        }
+    }
+}

@@ -20,6 +20,10 @@ public enum LedgerEntityReference: Hashable, Sendable {
     case importRow(ScopedReference<ImportRow>)
     case reconciliation(ScopedReference<Reconciliation>)
     case refund(ScopedReference<RefundLink>)
+    case budget(ScopedReference<Budget>)
+    case fundingTarget(ScopedReference<FundingTarget>)
+    case goal(ScopedReference<SavingsGoal>)
+    case fundingAllocation(ScopedReference<FundingAllocation>)
 
     public var spaceID: SpaceID {
         switch self {
@@ -42,6 +46,10 @@ public enum LedgerEntityReference: Hashable, Sendable {
         case .importRow(let reference): reference.spaceID
         case .reconciliation(let reference): reference.spaceID
         case .refund(let reference): reference.spaceID
+        case .budget(let reference): reference.spaceID
+        case .fundingTarget(let reference): reference.spaceID
+        case .goal(let reference): reference.spaceID
+        case .fundingAllocation(let reference): reference.spaceID
         }
     }
 }
@@ -163,6 +171,10 @@ public struct TrashGroup: Hashable, DomainEntity {
 }
 
 public enum LedgerRevisionSnapshot: Hashable, Sendable {
+    case budget(BudgetPlan)
+    case fundingTarget(FundingTarget)
+    case goal(SavingsGoal)
+    case fundingAllocation(FundingAllocation)
     case event(LedgerEventContent, DateRoles)
     case opening(Money, FinancialDate)
     case account(name: String, type: AccountType, inclusion: AccountInclusionPolicy)

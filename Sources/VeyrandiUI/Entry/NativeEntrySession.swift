@@ -1,0 +1,240 @@
+public import Foundation
+public import Observation
+public import VeyrandiApplication
+public import VeyrandiCore
+
+/// One recoverable form. Financial state is published only by the shared accepted-ledger session.
+@MainActor @Observable
+public final class NativeEntrySession {
+    public enum Failure: Hashable, Sendable { case draftStorage, invalidInput, unresolved, changedSource }
+    public private(set) var defaults: NativeEntryDefaults?
+    public private(set) var defaultsUnavailable = false
+    public private(set) var inputMode: NativeEntryMode = .fullForm
+    public private(set) var defaultSelection: NativeEntryDefaultSelection = .unassigned
+    public private(set) var draft: NativeEntryDraft?
+    public private(set) var retained: [NativeEntryDraft] = []
+    public private(set) var saved = false
+    public private(set) var busy = false
+    public private(set) var failure: Failure?
+    @ObservationIgnored private var pendingInput: NativeEntryDraft?
+    @ObservationIgnored private var inputWriter: Task<Void, Never>?
+    public let ledger: NativeLedgerSession
+    public init(ledger: NativeLedgerSession) { self.ledger = ledger }
+
+    public func loadDrafts() async {
+        do { retained = try await ledger.draftStore.read(spaceID: ledger.spaceID); failure = nil } catch {
+            failure = .draftStorage
+        }
+    }
+
+    @discardableResult
+    public func loadDefaults() async -> Bool {
+        do {
+            defaults = try await ledger.entryDefaultsStore.read()
+            defaultsUnavailable = false
+            return true
+        } catch {
+            defaultsUnavailable = true
+            return false
+        }
+    }
+
+    public func start(
+        date: FinancialDate, kind: NativeEntryKind = .expense, locale: Locale = .current,
+        mode: NativeEntryMode = .fullForm
+    ) async {
+        guard !busy, draft == nil || saved else { return }
+        busy = true
+        defer { busy = false }
+        let loaded = await loadDefaults()
+        var value = NativeEntryDraft(
+            spaceID: ledger.spaceID, date: date, kind: kind, inputLocaleIdentifier: locale.identifier)
+        inputMode = mode
+        if loaded, let book = ledger.book, let defaults {
+            defaultSelection = defaults.selection(in: book)
+        } else {
+            defaultSelection = .unassigned
+        }
+        if case .available(let unit) = defaultSelection { value.source = .init(spaceID: ledger.spaceID, id: unit.id) }
+        draft = value; saved = false
+        await persist(value)
+    }
+
+    public func repeatRecent(_ operation: NativeEntryRecentOperation, date: FinancialDate, locale: Locale) async {
+        guard !busy, draft == nil || saved, let book = ledger.book else { return }
+        busy = true
+        defer { busy = false }
+        do {
+            var value = try NativeEntryDraft.repeating(
+                operation, book: book, date: date, inputLocaleIdentifier: locale.identifier)
+            func amountText(_ money: Money) -> String {
+                money.amount.decimalValue.formatted(
+                    .number.locale(locale).precision(.fractionLength(money.currency.minorUnits)))
+            }
+            value.amountText = amountText(operation.amount)
+            value.receivedText = operation.received.map(amountText) ?? ""
+            value.feeText = operation.fee.map(amountText) ?? ""
+            value.rateText = value.rateText.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
+            inputMode = .fullForm
+            defaultSelection = .unassigned
+            if await loadDefaults(), let defaults {
+                defaultSelection = defaults.selection(in: book)
+                switch defaultSelection {
+                case .available(let unit):
+                    value.source =
+                        unit.currency == operation.amount.currency && unit.id != value.destination?.id
+                        ? .init(spaceID: book.spaceID, id: unit.id) : nil
+                case .unavailable: value.source = nil
+                case .unassigned: break
+                }
+            }
+            draft = value; saved = false
+            await persist(value)
+        } catch { failure = .changedSource }
+    }
+
+    public func beginEdit(_ event: LedgerEvent, locale: Locale) async {
+        guard !busy, let book = ledger.book, draft == nil || saved else { return }
+        do {
+            var value = try NativeEntryDraft.editing(event, book: book, inputLocaleIdentifier: locale.identifier)
+            func amountText(_ money: Money) -> String {
+                money.amount.decimalValue.formatted(
+                    .number.locale(locale).precision(.fractionLength(money.currency.minorUnits)))
+            }
+            if let principal = event.components.first(where: { $0.purpose != .fee }) {
+                value.amountText = amountText(principal.amount)
+            }
+            if let received = event.movements.first(where: {
+                $0.component.id == value.componentID && $0.amount.isPositive
+            }) {
+                value.receivedText = amountText(received.amount)
+            }
+            if let fee = event.components.first(where: { $0.purpose == .fee }) {
+                value.feeText = amountText(fee.amount)
+            }
+            value.rateText = value.rateText.replacingOccurrences(of: ".", with: locale.decimalSeparator ?? ".")
+            draft = value; saved = false; inputMode = .fullForm
+            await persist(value)
+        } catch { failure = .changedSource }
+    }
+
+    public func resume(_ value: NativeEntryDraft) async {
+        guard !busy, value.spaceID == ledger.spaceID else { return }
+        draft = value; saved = false; inputMode = .fullForm
+        if let prepared = value.prepared {
+            await ledger.load()
+            if ledger.failure == nil, ledger.book?.journal.contains(where: { $0.command == prepared.command }) == true {
+                saved = true
+            }
+        }
+    }
+
+    /// A native Binding must publish each edit synchronously before its next getter is evaluated.
+    public func updateInput(_ edit: (inout NativeEntryDraft) -> Void) {
+        guard !busy, !saved, var value = draft, value.prepared == nil else { return }
+        edit(&value)
+        draft = value
+        pendingInput = value
+        if inputWriter == nil { inputWriter = Task { await writePendingInput() } }
+    }
+
+    /// Awaited callers also receive the durable draft boundary, rather than only visible input.
+    public func change(_ edit: (inout NativeEntryDraft) -> Void) async {
+        updateInput(edit)
+        await flushInput()
+    }
+
+    public func save(amounts: NativeEntryAmounts?) async {
+        guard !busy, !saved, var value = draft, let book = ledger.book else { return }
+        busy = true
+        defer { busy = false }
+        await flushInput()
+        do {
+            if value.prepared == nil {
+                guard let amounts else { failure = .invalidInput; return }
+                value.prepared = try NativeEntryPreparation.prepare(
+                    value, amounts: amounts, book: book, deviceID: ledger.deviceID, instant: Date())
+                // Store the identity and reviewed command before crossing the financial acceptance boundary.
+                try await ledger.draftStore.save(value)
+                draft = value
+            }
+            guard let prepared = value.prepared else { return }
+            let accepted = await ledger.commit(prepared.command, expectedGeneration: prepared.generation, at: Date())
+            if accepted {
+                saved = true; failure = nil
+                // If cleanup fails, the durable command receipt still makes this retained draft idempotent.
+                do { try await ledger.draftStore.remove(id: value.id, spaceID: value.spaceID) } catch {
+                    failure = .draftStorage
+                }
+            } else {
+                failure = ledger.failure == .unknownOutcome ? .unresolved : .changedSource
+            }
+        } catch {
+            failure = error is DomainValidationError ? .invalidInput : .draftStorage
+        }
+    }
+
+    /// A changed payload is enabled only after a fresh lookup proves the original command was not accepted.
+    public func reviewAgain() async {
+        guard !busy, var value = draft, let prepared = value.prepared else { return }
+        busy = true
+        defer { busy = false }
+        await ledger.load()
+        guard ledger.failure == nil, let book = ledger.book else { failure = .unresolved; return }
+        if book.journal.contains(where: { $0.command == prepared.command }) { saved = true; failure = nil; return }
+        let operationID = prepared.command.identity.operationID
+        let collision = book.journal.contains { $0.command.identity.operationID == operationID }
+        guard !collision else { failure = .unresolved; return }
+        value.prepared = nil
+        draft = value
+        await persist(value)
+    }
+
+    /// Pause retains the exact current input. Only explicit discard removes a nonaccepted draft.
+    public func pause() async -> Bool {
+        guard !busy, let value = draft else { return true }
+        busy = true
+        defer { busy = false }
+        await flushInput()
+        do { try await ledger.draftStore.save(value); draft = nil; return true } catch {
+            failure = .draftStorage; return false
+        }
+    }
+
+    public func discard() async -> Bool {
+        guard !busy, let value = draft else { return true }
+        busy = true
+        defer { busy = false }
+        await flushInput()
+        guard value.prepared == nil || saved else { failure = .unresolved; return false }
+        do {
+            try await ledger.draftStore.remove(id: value.id, spaceID: value.spaceID)
+            draft = nil
+            return true
+        } catch { failure = .draftStorage; return false }
+    }
+
+}
+
+extension NativeEntrySession {
+    private func persist(_ value: NativeEntryDraft) async {
+        do { try await ledger.draftStore.save(value); failure = nil } catch { failure = .draftStorage }
+    }
+
+    private func writePendingInput() async {
+        while let value = pendingInput {
+            pendingInput = nil
+            do {
+                try await ledger.draftStore.save(value)
+                if draft?.id == value.id { failure = nil }
+            } catch {
+                if draft?.id == value.id { failure = .draftStorage }
+            }
+        }
+        inputWriter = nil
+    }
+
+    private func flushInput() async {
+        while let writer = inputWriter { await writer.value }
+    }
+}

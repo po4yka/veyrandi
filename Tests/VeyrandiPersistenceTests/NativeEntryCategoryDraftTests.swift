@@ -1,0 +1,37 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiPersistence
+
+struct NativeEntryCategoryDraftTests {
+    @Test func pausedCategoryAndClassificationIdentitySurviveRealDraftStoreReopen() async throws {
+        let fixture = try NativeLedgerFixture()
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let url = folder.appendingPathComponent("category-drafts.store")
+        let store = try SwiftDataEntryDraftStore(storeURL: url, spaceID: fixture.space)
+        let category = try VeyrandiCore.Category(metadata: fixture.source.metadata, name: "Groceries")
+        let ledger = try SwiftDataLedgerRepository(
+            storeURL: folder.appendingPathComponent("ledger.store"),
+            spaceID: fixture.space, localOwner: fixture.owner)
+        _ = try await ledger.commit(
+            fixture.command(
+                "category-owner",
+                [
+                    .account(fixture.source), .unit(fixture.sourceUnit),
+                    .opening(fixture.sourceOpening), .category(category),
+                ]), expectedGeneration: .initial, at: fixture.instant)
+        var draft = NativeEntryDraft(spaceID: fixture.space, date: fixture.day)
+        draft.source = .init(spaceID: fixture.space, id: fixture.sourceUnit.id)
+        draft.category = .init(spaceID: fixture.space, id: category.id)
+        draft.amountText = "30"
+        try await store.save(draft)
+        let reopened = try SwiftDataEntryDraftStore(storeURL: url, spaceID: fixture.space)
+        let retained = try await reopened.read(spaceID: fixture.space)
+        #expect(retained == [draft])
+        #expect(retained.first?.classificationID == draft.classificationID)
+        #expect(retained.first?.category == draft.category)
+    }
+}

@@ -1,0 +1,76 @@
+#if os(iOS)
+    public import SwiftUI
+    import VeyrandiApplication
+
+    /// The native person-owned appearance commands publish only a successfully saved selection.
+    public struct NativeAppearanceSettings: View {
+        @Environment(\.nativeAppearanceSession) private var session
+
+        public init() {}
+
+        public var body: some View {
+            if let session {
+                Section {
+                    Picker(selection: mode(session)) {
+                        Text.shell("System setting").tag(NativeAppearanceMode.system)
+                        Text.shell("Light").tag(NativeAppearanceMode.light)
+                        Text.shell("Dark").tag(NativeAppearanceMode.dark)
+                    } label: {
+                        Text.shell("Appearance")
+                    }
+                    .pickerStyle(.menu)
+                    .disabled(!session.hasLoaded || session.isLoading || session.isSaving)
+                    .accessibilityIdentifier("native.settings.appearanceMode")
+                    .accessibilityValue(modeText(session.value.mode))
+                    Picker(selection: palette(session)) {
+                        ForEach(NativePalette.allCases, id: \.self) { palette in
+                            Text(verbatim: palette.rawValue.capitalized).tag(palette)
+                        }
+                    } label: {
+                        Text.shell("Color palette")
+                    }
+                    .pickerStyle(.menu)
+                    .disabled(!session.hasLoaded || session.isLoading || session.isSaving)
+                    .accessibilityIdentifier("native.settings.palette")
+                    .accessibilityValue(Text(verbatim: session.value.palette.rawValue.capitalized))
+                    if session.isSaving { ProgressView() }
+                    if session.failed {
+                        Text.shell(
+                            session.hasLoaded
+                                ? "Appearance could not be saved. Try again." : "Appearance could not be opened."
+                        )
+                        .accessibilityIdentifier("native.settings.appearanceFailure")
+                        Button {
+                            Task { await session.load() }
+                        } label: {
+                            Text.shell("Retry")
+                        }
+                        .disabled(session.isLoading || session.isSaving)
+                    }
+                } header: {
+                    Text.shell("Appearance")
+                }
+            }
+        }
+
+        private func modeText(_ mode: NativeAppearanceMode) -> Text {
+            switch mode {
+            case .system: Text.shell("System setting")
+            case .light: Text.shell("Light")
+            case .dark: Text.shell("Dark")
+            }
+        }
+
+        private func mode(_ session: NativeAppearanceSession) -> Binding<NativeAppearanceMode> {
+            Binding(
+                get: { session.value.mode },
+                set: { value in Task { await session.apply(mode: value, palette: session.value.palette) } })
+        }
+
+        private func palette(_ session: NativeAppearanceSession) -> Binding<NativePalette> {
+            Binding(
+                get: { session.value.palette },
+                set: { value in Task { await session.apply(mode: session.value.mode, palette: value) } })
+        }
+    }
+#endif

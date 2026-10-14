@@ -1,9 +1,10 @@
-"""Each app color set equals its value in the color token source, in all four appearances.
+"""Each app color set equals its value in the color token source, for every palette and all four appearances.
 
-docs/design/color-tokens.json stores the values; tools/color_tokens.py writes the color sets
-(`--write --target colorsets`) and checks them (`--check --target colorsets`). This test closes the chain
-to Colors.xcassets, so a native color cannot drift from the design. A new color set needs a source in
-COLORSET_SOURCES of tools/color_tokens.py; a value with no token is an owner question.
+docs/design/color-tokens.json stores the values; tools/color_tokens.py writes the shell tint color sets
+(`--write --target colorsets`) and checks them (`--check --target colorsets`). The default palette uses
+ShellTint and ShellTintInk; another palette adds its name (ShellSageTint, ShellSageTintInk). This test
+closes the chain to Colors.xcassets, so a native color cannot drift from the design. A color set with no
+token is an owner question.
 """
 import json
 import pathlib
@@ -40,14 +41,17 @@ class ColorAssetParityTests(unittest.TestCase):
         result = check(ASSETS)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_every_color_set_has_a_source_and_four_appearances(self):
+    def test_every_palette_has_a_tint_and_an_ink_set_with_four_appearances(self):
         names = sorted(p.name.removesuffix(".colorset") for p in ASSETS.glob("*.colorset"))
-        self.assertEqual(names, sorted(color_tokens.COLORSET_SOURCES), "a color set without a token source")
-        palette = TOKENS["palettes"][TOKENS["defaultPalette"]]
-        for name, role in color_tokens.COLORSET_SOURCES.items():
+        expected = {}
+        for ident, palette in TOKENS["palettes"].items():
+            for suffix, role in color_tokens.COLORSET_ROLES.items():
+                expected[color_tokens.colorset_name(TOKENS, ident, suffix)] = palette[role]
+        self.assertEqual(names, sorted(expected), "a color set without a palette, or a palette without its sets")
+        self.assertIn("ShellTint", expected, "the default palette keeps the plain shell names")
+        for name, want in expected.items():
             with self.subTest(colorset=name):
                 found = appearances(ASSETS / f"{name}.colorset/Contents.json")
-                want = palette[role]
                 self.assertEqual(found, {(False, False): want["light"], (True, False): want["dark"],
                                          (False, True): want["icl"], (True, True): want["icd"]})
 

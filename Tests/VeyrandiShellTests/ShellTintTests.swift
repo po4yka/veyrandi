@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import VeyrandiApplication
 
 @testable import VeyrandiUI
 
@@ -62,13 +63,24 @@ private func color(_ assetName: String, _ appearance: Appearance) throws -> RGB 
     return RGB(red: try channel("red"), green: try channel("green"), blue: try channel("blue"))
 }
 
-/// The expected value from the color token source (docs/design/color-tokens.json), default palette.
-private func token(_ role: String, _ appearance: Appearance) throws -> RGB {
+/// The color token source (docs/design/color-tokens.json).
+private func tokenSource() throws -> [String: Any] {
     let url = repository.appending(path: "docs/design/color-tokens.json")
-    let source = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
-    let id = try #require(source["defaultPalette"] as? String)
-    let palettes = try #require(source["palettes"] as? [String: [String: Any]])
-    let values = try #require(palettes[id]?[role] as? [String: String])
+    return try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+}
+
+/// The palette ids of the token source in file order (a parsed dictionary has no order).
+private func tokenPaletteIDs() throws -> [String] {
+    let text = try String(contentsOf: repository.appending(path: "docs/design/color-tokens.json"), encoding: .utf8)
+    let palettes = try #require(try tokenSource()["palettes"] as? [String: Any])
+    return try palettes.keys.map { id in (id, try #require(text.range(of: "\n    \"\(id)\": {")).lowerBound) }
+        .sorted { $0.1 < $1.1 }.map(\.0)
+}
+
+/// The expected value of a palette role from the token source.
+private func token(_ palette: NativePalette, _ role: String, _ appearance: Appearance) throws -> RGB {
+    let palettes = try #require(try tokenSource()["palettes"] as? [String: [String: Any]])
+    let values = try #require(palettes[palette.rawValue]?[role] as? [String: String])
     let hex = try #require(values[appearance.mode])
     let number = try #require(Int(hex.dropFirst(), radix: 16))
     return RGB(red: Double(number >> 16 & 0xFF), green: Double(number >> 8 & 0xFF), blue: Double(number & 0xFF))
@@ -76,20 +88,33 @@ private func token(_ role: String, _ appearance: Appearance) throws -> RGB {
 
 @Suite("Shell tint")
 struct ShellTintTests {
-    @Test("The tint equals the default palette tint of the token source", arguments: Appearance.all)
-    fileprivate func tint(appearance: Appearance) throws {
-        #expect(try color(ShellTint.assetName, appearance) == token("tint", appearance))
+    @Test("The native palettes and their default are the palettes of the token source")
+    func palettesFollowTheTokenSource() throws {
+        #expect(NativePalette.allCases.map(\.rawValue) == (try tokenPaletteIDs()))
+        #expect(NativeAppearancePreferences().palette.rawValue == (try tokenSource()["defaultPalette"] as? String))
     }
 
-    @Test("The ink on the tint equals the default palette on-tint of the token source", arguments: Appearance.all)
-    fileprivate func ink(appearance: Appearance) throws {
-        #expect(try color(ShellTint.inkAssetName, appearance) == token("onTint", appearance))
+    @Test("The default palette keeps the plain shell color set names")
+    func defaultNames() throws {
+        let id = try #require(try tokenSource()["defaultPalette"] as? String)
+        let palette = try #require(NativePalette(rawValue: id))
+        #expect(ShellTint.assetName(for: palette) == "ShellTint")
+        #expect(ShellTint.inkAssetName(for: palette) == "ShellTintInk")
     }
 
-    @Test("The ink on the tint has 4.5 to 1, and 7 to 1 with Increase Contrast", arguments: Appearance.all)
-    fileprivate func inkContrast(appearance: Appearance) throws {
-        let tint = try color(ShellTint.assetName, appearance)
-        let ink = try color(ShellTint.inkAssetName, appearance)
+    @Test(
+        "Each palette tint and ink equal the token source", arguments: NativePalette.allCases, Appearance.all)
+    fileprivate func valuesFollowTheTokenSource(palette: NativePalette, appearance: Appearance) throws {
+        #expect(try color(ShellTint.assetName(for: palette), appearance) == token(palette, "tint", appearance))
+        #expect(try color(ShellTint.inkAssetName(for: palette), appearance) == token(palette, "onTint", appearance))
+    }
+
+    @Test(
+        "The ink on the tint has 4.5 to 1, and 7 to 1 with Increase Contrast", arguments: NativePalette.allCases,
+        Appearance.all)
+    fileprivate func inkContrast(palette: NativePalette, appearance: Appearance) throws {
+        let tint = try color(ShellTint.assetName(for: palette), appearance)
+        let ink = try color(ShellTint.inkAssetName(for: palette), appearance)
         #expect(ink.contrast(with: tint) >= (appearance.highContrast ? 7 : 4.5))
     }
 }
@@ -102,7 +127,9 @@ struct ShellTintTests {
         @MainActor
         @Test(
             "The compiled colors match the color sets",
-            arguments: [ShellTint.assetName, ShellTint.inkAssetName], Appearance.all)
+            arguments: NativePalette.allCases.flatMap {
+                [ShellTint.assetName(for: $0), ShellTint.inkAssetName(for: $0)]
+            }, Appearance.all)
         fileprivate func compiledColor(assetName: String, appearance: Appearance) throws {
             let traits = UITraitCollection { traits in
                 traits.userInterfaceStyle = appearance.dark ? .dark : .light

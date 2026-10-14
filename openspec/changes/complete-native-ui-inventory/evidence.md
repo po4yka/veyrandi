@@ -1,0 +1,212 @@
+# Evidence
+
+Native work is in progress. No mockup, fixture, plan or refused route proves completed native delivery. Unchecked tasks remain open.
+
+## Exact native amount entry
+
+`build-gate -- mise exec -- swift test --jobs 4 --filter LocalizedMoneyInputTests`: expected runtime red in `amount-red-graph.log` (`Russian decimal separator is exact`, `.invalidValue("decimal")`). The earlier `amount-red.log` linker failure occurred while the dependency graph changed and is not TDD red evidence.
+
+The same public parser now accepts exact EN/RU forms and checked locale grouping. It rejects ambiguous separators, malformed groups, empty/partial input, scientific notation, non-ASCII digits and excessive currency fraction digits. It never uses binary floating point or a lenient system numeric parser. `amount-green-complete.log`: exit 0, four Swift Testing methods, including eight accepted and fourteen rejected table cases plus currency-specific precision checks. The first green attempt was blocked by a concurrent unfinished Persistence mapping; that compilation error is not green evidence.
+
+## First native setup baseline
+
+Dedicated Simulator created for this chat: iPhone 17, iOS 27.0, `35497D69-484F-4D01-8E3F-C74D9218214E`. The original app compiled and launched. `NativeSetupTests/testFirstLaunchRequiresCurrencyAndAccountBeforeDashboard` failed because `native.setup.currency` did not exist (24.292 seconds, xcodebuild exit 65); `setup-red.log` and `setup-red.xcresult` retain the observed runtime red. The test uses an isolated fresh-store UUID; it does not erase personal or unrelated stores. Native setup implementation and its save/relaunch checks are still in progress.
+
+## Platform and privacy references
+
+SwiftData local `ModelConfiguration` URL, `allowsSave`, `.none` CloudKit and explicit save/transaction contracts were retrieved from Apple documentation through Context7. Local UserDefaults use is restricted to app-owned identity and preferences. Its privacy declaration follows [Apple required-reason documentation](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons). Live iCloud and financial provider configuration was requested from the user; those dependent routes are not yet enabled or accepted.
+
+## Durable local ledger acceptance
+
+The public repository first failed at runtime with `LedgerPersistenceError.unavailable` after a successful build (`a/repository-red.log`). The adapter now stores one typed validated current-format ledger snapshot, including command receipts, revisions and grouped Trash. Every call uses an isolated non-autosaving SwiftData context; local CloudKit synchronization is explicitly disabled.
+
+Real SDK checks cover source EUR 500 minus EUR 100 transfer and EUR 2 fee = EUR 398, destination EUR 100 plus EUR 100 = EUR 200, expense EUR 2; reopening and original-operation replay; real read-only `ModelContext.save()` failure (Cocoa 513); rollback after mutation; lost acknowledgement; stale revisions and changed payload; invalid/scoped archive inputs; full 38-digit exact values and grouped recovery.
+
+A two-instance test confirmed a lost-update race: both actors accepted the same reviewed generation and one event was overwritten (`a-entry/concurrency-red.log`). A per-store synchronous `Synchronization.Mutex` critical section now covers fresh read, original receipt lookup, generation comparison, Core application and explicit save. The unchanged test passes with one acceptance, one conflict, one retained event and successful original replay. This proves same-process serialization; the host app remains the sole financial writer across processes.
+
+`build-gate -- mise exec -- swift test --jobs 4 --filter NativeLedger` ran in an isolated source snapshot containing only the intended foundation change. `foundation-isolated-green.log`: exit 0, 11 tests across five suites. Its Xcode graph was generated from its manifest; the native unit lane includes the new Persistence test target. This validation does not claim any later UI, sharing, capture or live-service behavior.
+
+## Durable manual command and raw draft boundary
+
+Application preparation first failed after compilation (`a-entry/preparation-red.log`); raw draft reopen separately failed at runtime (`a-entry/draft-red.log`). Typed command preparation now supports Expense, Income and Transfer with a separately retained fee, original currencies and dated conversion evidence. A correction retains its original event identity, recorded/bank dates and supported source annotations. The classified-fee correction regression failed with Core category applicability (`a-entry/edit-fee-red.log`) and passed after matching the original fee component instead of retargeting it to the principal.
+
+The independent SwiftData draft store preserves incomplete raw text, original input locale, operation identities, scoped original units and the reviewed command across reopen. It validates reconstruction before save, uses explicit rollback, and retains the prior draft after actual read-only SDK save/remove failures (Cocoa 513). These are local adapter tests, not live shared delivery or capture evidence. Native defaults, capture, extended record tools and full UI acceptance remain open.
+
+`build-gate -- mise exec -- swift test --jobs 4 --filter NativeEntry` ran in an isolated source snapshot containing only this command and draft change (`draft-isolated-green.log`): exit 0, 11 methods across three suites. No later native composition, defaults or lock code was included.
+
+## Native first account and scoped account detail
+
+The original first-run app failed because currency selection did not exist (`setup-red.log`). Native setup now requires an explicit supported currency, account name, original opening amount and balance date. A command keeps its identity, reviewed generation and save instant for retry. The dashboard changes only after durable acceptance; startup/save/conflict/unknown states retain entered values and offer original receipt lookup.
+
+The accepted account reopen test confirmed a visible row whose center did not activate navigation (`b/lock-ocr-red.xcresult`). The plain row label contained an empty spacer; its full-width rectangular content shape now includes that visible row center. The unchanged `NativeSetupTests/testAcceptedOpeningSurvivesRelaunchAndOpensScopedDetail` passed in the valid nine-method run: a fresh EUR 1,000 opening survives relaunch, the current scoped row opens detail and the opening balance remains available. `b/native-nine-green.xcresult`: terminal 0, Passed, nine methods, no failed/skipped methods or runtime warnings. This one method proves setup/account navigation; the other eight methods are later entry, lock and transaction evidence.
+
+An isolated setup source snapshot excludes the later Add, Transactions and lock implementation. `build-gate -- mise exec -- xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme Veyrandi -configuration Debug -destination 'generic/platform=iOS Simulator' -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile -derivedDataPath ../setup-DerivedData CODE_SIGNING_ALLOWED=NO build-for-testing`: terminal 0, TEST BUILD SUCCEEDED (`setup-isolated-build.log`). The manifest generated its project. Private local configuration uses a separate explicitly named synthetic store for UI tests and preserves other stores.
+
+## Durable scoped entry preferences
+
+A public disk-reopen test first returned chooser/unassigned and revision zero instead of the saved Amount-first/scoped unit and revision one (`a-defaults/store-red.log`). The dedicated local SwiftData preference store now validates its current-format typed value, compares the expected and stored revisions, saves under the per-file gate, and rolls back actual failed saves. `a-defaults/store-first-green.log`: terminal 0, eight methods in two suites, including a real read-only failure (Cocoa 513), stale snapshots, two-instance serialization, archived/unassigned selection, no inferred account or currency, and preservation of other-space choices.
+
+An isolated source snapshot ran `build-gate -- mise exec -- swift test --jobs 4 --filter NativeEntry` (`defaults-isolated-green.log`): terminal 0, 22 methods across six suites. Eight methods cover this preference contract; the remaining draft/repeat methods are separate later behavior evidence. The native Settings and mode/default-entry routes remain in progress, not accepted by these adapter tests.
+
+## Reviewed recent-operation inputs
+
+Recent accepted simple entries now produce distinct reviewed repeat inputs with new operation/event identities and today’s date. Repeats retain original currencies, fee payee/category, note, exclusion and place context; they create no financial effect before acceptance. Complex multi-fee or multi-split sources require detailed review and cannot be silently reduced by the simple form. The public complex-source regression failed with six issues and passed after representability checks. `build-gate -- mise exec -- swift test --jobs 4 --filter NativeEntry` in the isolated repeat source snapshot (`repeat-isolated-green.log`): exit 0, 13 methods in three suites. Native repeat presentation remains in progress.
+
+## Reviewed grouped record removal and restore commands
+
+The public transfer-removal test first failed at runtime (`record-actions-red.log`). The independent restore test failed at runtime after compilation (`record-restore-red.log`). Reviewed commands now validate scoped unique current records, retain all source revisions and one operation identity, and use Core grouped Trash/restore rules. Native presentation is separate unfinished work. `build-gate -- mise exec -- swift test --jobs 4 --filter NativeRecordActionTests` in the isolated snapshot passed removal first; the combined `NativeRecordActionTests|NativeInterfaceShellTests` run (`record-interface-shell-green.log`) passed all four record methods, including transfer/fee restoration, exact replay, foreign/empty/duplicate/missing selection and stale correction rejection. Exact owned SwiftLint passed. The earlier shared-tree green attempt failed to compile while another agent was extending exhaustive planning mappings; it provides no acceptance evidence.
+
+## Durable native appearance and palette
+
+Appearance and palette choices use a separate checked SwiftData preference store. CAS/save failures retain the last accepted choice; native commands are disabled until loading succeeds. Five focused store/session methods passed (`b/appearance-combined-green.log`, handoff exact commands in `b/appearance-handoff.md`). The valid `appearance-lock-green-entry-settings-red.xcresult` includes the positive Appearance method (54.335s); its aggregate remained Failed because three other selected methods failed. Parent inspected the actual Copper dark and Harbor dark-ink captures. Lock integration is a later behavior, not acceptance credited to this commit.
+
+The bounded source snapshot excludes Interface, native Entry and Lock. Its manifest-generated unsigned Simulator `build-for-testing` passed (`appearance-isolated-build-2.log`, terminal0, TEST BUILD SUCCEEDED). The first isolated build omitted an owned wire file and failed compilation; it provides no behavioral-red evidence. Exact owned SwiftLint and three canonical color-asset parity tests passed. All five palette pairs use existing design-index values; larger text, iPad, full visual comparison and corrected legacy Add-ink UI checks remain open.
+
+## Additional native accounts
+
+The accepted account list now opens an explicit-currency additional-account sheet. Cancel preserves the ledger; save invokes dismissal only after durable acceptance. While save or original-outcome lookup is unresolved, fields, Back and dismissal cannot change the reviewed command. The missing account command failed in `additional-account-red-test.log`; `NativeAdditionalAccountTests/testSecondAccountIsCreatedAndRetainedWithoutReplacingTheFirst` then reported Passed36.743s in `b/account-entry-green-interface-red-test.log`. That run’s aggregate result remained incomplete after a stalled finalizer and is not credited as combined acceptance. The earlier first-account reopen remains covered separately.
+
+The isolated bounded account source, excluding later Entry/Transactions/Lock/Interface changes, completed its manifest-generated unsigned Simulator build-for-testing (`account-isolated-build.log`, terminal0, TEST BUILD SUCCEEDED). Further combined native and iPad checks remain required.
+
+## Trusted local calculation identity and accepted generation
+
+The read API now returns Core FinancialEngineRead. Commit returns LedgerCommitAcceptance with the financial application and matching trusted read from one persisted snapshot; presentation does not invent or advance a calculation basis. The private adapter retains a store identity and a separately configured LocalIdentity, rejects another owner, and rejects headerless financial payload without changing its bytes or assigning ownership. The required read/commit contracts and all callers changed directly; no compatibility aliases or migration decoder were added. The app uses Veyrandi/local-ledger.sqlite for fresh development storage and preserves Veyrandi/ledger.sqlite.
+
+Public identity tests first failed after compilation with five issues (`a-defaults/identity-red.log`). Four final identity methods passed, including real headerless-payload retention. The isolated header snapshot excludes Budget, new Entry UI, Lock and Interface. `build-gate -- mise exec -- swift test --jobs 4 --filter NativeLedger|NativeEntry` (`header-isolated-green.log`): terminal0,41methods13suites, including actual read-only rollback, two-instance CAS, original receipt/replay and UI accepted-snapshot failure boundaries. Manifest-generated unsigned Simulator build-for-testing passed (`header-isolated-build.log`, terminal0, TEST BUILD SUCCEEDED). This is a private local read assertion and grants no provider execution authority.
+
+## Native first-create and correction journey
+
+Manual Expense, Income and Transfer now use exact original-locale input, explicit scoped account choices, retained raw drafts and reviewed durable commands. Entry mode/default-account choices publish only accepted preferences. Rapid input first retained12. after12.50; synchronous publication and serialized/coalesced draft writes fixed that actual runtime loss. Pause/save flush the latest input, discard cannot resurrect an older queued draft, and unsupported complex edits cannot drop original parts. The native footer now stays above the keyboard; its identifier belongs to the footer instead of the form ancestor.
+
+Transactions now show accepted results with intersecting typed filters, localized original-value search, scoped detail and correction; result context remains after Back. Hidden projections suppress original notes/direction and prefilled amounts; only active newly typed input is visible, blur masks without clearing input. This bounded journey excludes native grouped Trash, split, attachments, location, extended classification and shared-space operations.
+
+The isolated records source snapshot passed `build-gate -- mise exec -- swift test --jobs 4 --filter NativeEntry|NativeTransaction` (`records-isolated-green.log`): terminal0,44methods10suites. Exact owned strict SwiftLint passed, and its manifest-generated unsigned Simulator build-for-testing passed (`records-isolated-build.log`, terminal0,TEST BUILD SUCCEEDED). Native observed methods: Expense31.266s and search/detail/Edit with actual Select All52.524s in the valid2passed/6failed `interface-entry-green-record-privacy-red-3.xcresult`; modes/defaults66.680s/40.169s in the earlier incomplete aggregate are bounded individual evidence only. The current native log reports Transfer60.367s, hidden Edit54.489s and Repeat51.208s passed; its final aggregate and full iPad/appearance acceptance remain pending. No compiler error or missing precondition was credited as behavioral red.
+
+## Native reviewed grouped Trash and restore
+
+Scoped record detail now opens a removal review; Transactions opens grouped Trash with original records and a separate restore review. Both retain one command, generation and acceptance time for original retry. Cancel/swipe is blocked only while this review submits or its own outcome is unknown. An independent source review found that shared Session errors initially locked a new unsubmitted review; per-review submission/failure ownership fixed that confirmed defect. No optimistic effect or provider execution authority is introduced.
+
+The native missing Trash command failed after a real saved Expense (`footer-context-green-budget-currency-record-privacy-red-test.log`, NativeRecordRecoveryTests16,43.325s). The first confirmation selector matched both underlying detail and review labels; the test now selects the owned review identifier. `NativeRecordRecoveryTests/testReviewedTrashAndRestoreSurviveRelaunch` reported Passed63.389s (`native-budget-rate-trash-green-2-test.log`): remove, reopen grouped Trash, explicitly confirm restore, reopen one restored record. Its aggregate result is still finalizing and provides no combined acceptance credit. Existing public command tests cover all transfer sides/fee, replay, scope and stale source. The bounded isolated native recovery source passed exact owned strict SwiftLint and manifest-generated unsigned Simulator build-for-testing (`recovery-ui-isolated-build.log`, terminal0,TEST BUILD SUCCEEDED). Selection, attachments, location and extended source correction remain separate open native behavior.
+
+## Native interface language and region
+
+- Durable person preferences use typed language/region values and a checked compare-and-swap store. Display locale preserves calendar and time zone; draft parsing retains its original locale.
+- Public red and green were observed in `b/interface-red.log` and `b/interface-green-2.log`. The isolated final `build-gate -- mise exec -- swift test --jobs 4 --filter NativeInterface` passed 10 methods in 4 suites, including scoped shell retention.
+- The native Russian-language, Russia-region and retained paused-English-draft journey passed individually in `native-budget-currency-record-privacy-green-test.log` (75.860 seconds). That combined run did not finalize; no aggregate pass is claimed.
+- `build-gate -- xcodebuild ... CODE_SIGNING_ALLOWED=NO build` in the isolated interface snapshot succeeded for the unsigned Simulator SDK. Settings uses stable language/region anchors after localization reflow.
+- Full Settings, full iPad acceptance and the full inventory remain open.
+
+## Native reporting currency and manual rate facts
+
+- Runtime public red was observed for absent retained currency facts and session saving (`b/currency-store-red.log`, `b/currency-session-red.log`). The isolated final `build-gate -- mise exec -- swift test --jobs 4 --filter NativeCurrency` passed 8 methods in 2 suites.
+- Real SwiftData storage retains explicit reporting choice, provenance, dated manual rates, corrections and immutable history; failed writes, duplicate replay and stale compare-and-swap are covered. First private-account setup explicitly chooses its account and reporting currency. Original ledger money remains unchanged.
+- The native save/relaunch journey passed in `b/native-budget-rate-green-4.xcresult`: one Currency method passed in 63.968 seconds, while the separate Budget method failed. Parent inspected both the empty rate editor and accepted USD/1 EUR=1.25 USD render; no normal-size clipping was observed.
+- The rate editor is presented by the stable Settings container, outside the lazy Form section. Its earlier unexpected dismissal was reproduced and corrected without changing the acceptance assertions.
+- The isolated unsigned arm64 Simulator SDK build succeeded. Full Settings, automatic rate providers and full native inventory acceptance remain open.
+
+## Native expense-limit budgets
+
+- Public Core, repository, preparation and outcome ownership reds were observed before implementation. Final isolated `build-gate -- mise exec -- swift test --jobs 4 --filter "NativeBudget|BudgetPlanCommandTests|NativeEntrySessionTests"` passed 24 methods in 6 suites; the unsigned arm64 Simulator SDK build succeeded.
+- Real accepted storage retains custom daily/weekly/monthly/yearly cycles, original anchor, explicit horizon, stable generated period identities, none/positive-only/signed rollover and optional cap. Core calculates accepted spending/carry/remaining; save failure, stale edit, immutable receipt replay and own unknown-outcome retention are covered.
+- The native create EUR150, two-week signed-rollover, correct EUR200 and relaunch method passed in 91.664 seconds in `b/native-budget-report-goal-analysis-lock-green.xcresult`. Parent inspected the retained schedule and EUR200 detail screenshot. That combined run had 10 passed and 2 failed methods; no aggregate green is claimed. Its five invalid-frame runtime warnings remain under investigation.
+- A real keyboard/focus defect was reproduced: Name retained focus after currency selection, and the pinned Save area could overlap the Stepper. Currency selection now releases the owned focus; keyboard Done preserves exact input. The test confirms keyboard absence, decimal entry, disjoint Increment/Save frames and retained two-week schedule.
+- The unreleased format uses a fresh development `financial-ledger.sqlite`; older local files are preserved. No migration or legacy decoder is added.
+- Cash budgets, category funding, broader Planning, iPad/RU/larger-text render comparison and full inventory acceptance remain open.
+
+## Native savings goal owners and progress
+
+- Public owner, preparation, progress and owned-outcome runtime reds were observed before their implementations (`a-defaults/goal-owner-*`, `goal-analysis-red.log`, `goal-own-outcome-red.log`). Final isolated Goal/Budget/entry regression lane passed 31 methods in 10 suites; the isolated unsigned arm64 Simulator SDK build succeeded.
+- The native EUR300 target, correct EUR400, exact identity/relaunch and unchanged EUR500 account journey passed in 72.065 seconds in `b/native-budget-report-goal-analysis-lock-green.xcresult`. Parent inspected the retained EUR400, funded EUR0, needed EUR400 and overfunded EUR0 render; no normal-size clipping was observed. The combined run had 10 passed/2 failed and five unresolved invalid-frame warnings.
+- Owner commands persist typed shared FundingTarget/SavingsGoal records and full revision/history/receipt mappings. Core supplies progress from one accepted read; stale source, lost acknowledgement, failed storage and own unknown outcome are covered. Saving or correcting a goal never assigns cash.
+- The unreleased format uses a fresh development `planning-ledger.sqlite`; previous development files are preserved. No migration or legacy decoder is added.
+- Explicit cash assignment is the next separate behavior. Broader goal lifecycle, native shared-target selection, iPad/RU/larger-text comparison and full Planning/inventory acceptance remain open.
+
+## Native optional application lock and populated privacy
+
+- NativeLockSessionTests public runtime reds and final isolated green cover authenticated/cancelled/failed/unavailable results, cancellation, stale callbacks, background interruption and retained scope. Final isolated green passed 12 methods in 2 suites. The rebased unsigned arm64 Simulator SDK build succeeded.
+- Shipping authentication uses LocalAuthentication device-owner policy and passcode fallback; no production fake or financial authority is added. The opaque scene-local window covers source UI/AX before inactive snapshots, retains route/draft and forwards accepted appearance, palette and locale. Face ID purpose copy is localized.
+- The valid 12-method native bundle `b/native-budget-report-goal-analysis-lock-green.xcresult` passed six lock methods, including populated hidden text/direction, both locales/appearances/largest type, canonical Harbor Ink and retained draft. The seventh background route failed on its obsolete AI selector. After that selector was corrected, the current native AI route lock/unlock method passed in 33.293 seconds in `b/native-ai-lock-green-capital-notification-funding-red.xcresult`.
+- Hidden editing passed in 54.628 seconds: retained input is masked even at focus, only newly typed replacement shows while active, blur masks it and explicit Save retains its exact value. These Simulator authentication results use an explicitly isolated DEBUG test boundary, not real authentication proof.
+- Actual hardware biometric/passcode success/cancel was not observed; no personal device, enrollment, private API or OS security setting was changed. Five invalid-frame runtime warnings in the broader bundle remain under investigation. Full native/iPad/external-surface privacy acceptance remains open.
+
+## Native cash flow and Difference source navigation
+
+- Public report red: two executed methods failed with unavailable before implementation. Final `build-gate -- mise exec -- swift test --jobs 4 --filter "NativeFinancialReportTests|FinancialReport.*Tests"` passed 63 methods in 16 suites, including exact income/expense/difference, original component sources, retained conversion evidence and missing conversion.
+- Overview and Analytics compute dated reports with Core from one trusted accepted read and explicit saved reporting currency/rates. A cancellable background calculation never publishes a cancelled or mismatched source result. Difference maps Core totals through its currency quantization policy; missing conversion produces Incomplete, never a claimed complete zero.
+- The native saved expense, Difference, source-detail, Back and hidden projection journey passed in 41.562 seconds in `b/native-budget-report-goal-analysis-lock-green.xcresult`. Parent inspected the correct EUR12.50 source detail and masked Difference/record/account render. The source-row transparent-gap hit defect was reproduced and fixed by matching the existing full rectangular transaction-row hit region.
+- The isolated unsigned arm64 Simulator SDK build succeeded after rebasing the exact report slice onto the committed main snapshot. The combined native bundle had 10 passed/2 failed methods and five invalid-frame warnings whose source is not yet established.
+- Category chips, advanced Analytics, charts, all larger-text/RU/iPad comparisons and complete inventory acceptance remain open.
+
+## Native explicit goal cash assignment
+
+- Actual assignment, authority, clock and preparation runtime reds preceded implementation. Combined worker regressions passed 56 methods in 21 suites; additional shared-target correction passed one method. The final isolated Goal/Budget/entry lane passed 38 methods in 14 suites and its unsigned arm64 Simulator SDK build succeeded.
+- Received-cash review binds the exact persisted store/principal/access/generation, explicit cutoff/canonical timezone, original currency and selected pool/account source. Core funding acceptance advances the basis once; one grouped ledger acceptance adds one allocation without a cash movement. New-command backing checks include timezone/day freshness; original receipt replay precedes freshness and succeeds after midnight.
+- The real native explicit EUR100 assignment to a EUR300 goal passed in 63.965 seconds in `b/native-capital-funding-ai-notification-green.xcresult`: restart retains funded EUR100, needed EUR200, unassigned EUR400 and unchanged EUR500 cash. Parent inspected the accepted progress/pool render. This bundle contains 3 passed/1 failed methods and two unresolved invalid-frame warnings.
+- Scope/authority mismatch, missing choice, credit/investment/ineligible source, account/pool shortage, read-only/before-save failure, lost acknowledgement, changed payload and own unknown-outcome recovery are covered. Two goals sharing one target deduct its single allocation once; target correction retains its funding.
+- The current bounded financial clock is explicitly captured local Gregorian TimeZone.current. No persisted book-clock model is claimed. The unreleased format uses fresh `funding-ledger.sqlite`, preserving previous development files without migration.
+- Category cash budgets, consumed/released funding uses, native shared-target selection and full Planning/native acceptance remain open.
+
+## Native grounded on-device account analysis
+
+- Preparation, real SwiftData history and execution runtime reds were observed before behavior. Mandatory controlled service regressions cover readiness/locale, selected scope/consent, begin failure, cancel/late reply, no double dispatch, lost final acknowledgement/save-only retry, historical generation change and withheld changed principal/store/access. Strict final host lane passed 13 Application methods and 4 real-history methods. Session review/dispatch ownership passed one public method.
+- `VEYRANDI_RUN_ON_DEVICE_ANALYSIS=1 build-gate -- mise exec -- swift test --jobs 4 --filter NativeOnDeviceAnalysisTests` executed one actual non-skipped Mac on-device model generation in 2.430 seconds, real SQLite history/reopen, unchanged ledger and original-result replay. Mac English model availability was observed; Russian was unsupported. No OS model provisioning, paid request, PCC or real user financial data was used.
+- Native account selection and this-device recipient/context consent start empty. Explicit Review shows immutable exact Core facts before Generate; the earlier inaccessible lazy-list review was reproduced and corrected by a separate review state with Change context. Model input contains closed fact kinds/IDs only, no names, money, notes or ledger writer.
+- The dedicated Simulator exact EUR100.25 review, generation, durable history and relaunch method passed in 48.090 seconds in `b/native-capital-funding-ai-notification-green.xcresult`. This native test uses a restricted isolated DEBUG controlled model and real ledger/history; actual model proof is the separate Mac lane. Parent inspected review/completed-history renders. The bundle had 3 passed/1 failed methods and two unresolved invalid-frame warnings.
+- Shipping composition uses the real FoundationModels adapter; model readiness/locale/context budget and Core authorization are checked before dispatch, with receipt/history protection before and after asynchronous work. Current AI call sites include the new context marker in lock restoration. The rebased isolated unsigned arm64 Simulator SDK build succeeded.
+- This is bounded read-only account analysis. Freeform conversation, multiple profiles/models, paid usage, proposals/apply, broader domains, follow-ups, periodic reviews and full native/iPad/visual acceptance remain open.
+
+## Native Capital account correction
+
+- Missing Capital account route executed red before implementation. Final public correction lane passed three Application methods and one real SwiftData repository method, including replay, stale revision, historical type, exact currency and before-save rollback/reopen.
+- Capital now opens accepted account detail and a checked opening/name/date editor. Account type and currency remain read-only; hidden input preserves the original raw value and only reveals active replacement typing. Unknown outcome retries the original command.
+- NativeCapitalTests passed in 46.326 seconds in `b/native-capital-green-cash-selection-red.xcresult`, retaining EUR450.25 after relaunch. The bundle also contains two expected missing-route failures. Parent inspected the accepted Capital render without clipping.
+- The isolated unsigned arm64 Simulator SDK build passed before rebasing; the rebased unsigned arm64/x86_64 Simulator SDK build also succeeded. Debt, investments, valuation and broader Capital/native inventory remain open.
+
+## Native daily logging notifications
+
+- Actual runtime red preceded the native route. Four service and three real SwiftData preference methods passed, including denied permission, stale CAS, rollback and original unknown acknowledgement readback without replacing twice.
+- Explicit Allow uses UserNotifications; Settings read does not prompt or schedule. Person preference is persisted before reconciling one owned daily request. Readback validates trigger/time/zone/content and reports pending, blocked, off or unknown without claiming delivery. Generic EN/RU content contains no financial names or values.
+- The real Simulator OS Allow, opt-in, owned pending request, relaunch and disable method passed in 59.314 seconds in `b/native-capital-funding-ai-notification-green.xcresult`. Parent inspected pending time/zone render. This bundle contains three passed/one failed methods and two unresolved invalid-frame warnings. Actual OS Deny interaction and delivered notification were not observed.
+- The isolated rebased unsigned arm64/x86_64 Simulator SDK build succeeded. Complete notification/domain rules, iPad and whole native acceptance remain open.
+
+## Native selection and retained grouped review
+
+- The real two-expense journey executed missing-Select red in 55.892 seconds. Selection now retains current scoped IDs, clears them when filters/search change, intersects them with accepted active records and opens one immutable source review with every selected record.
+- The first positive attempt reached review but used an obsolete test confirmation identifier; the test was corrected to the existing common confirmation control. Selection passed in 53.253 seconds in `b/native-selection-green-category-metadata-red.xcresult` and in 53.680 seconds with an explicit kept review render in `b/native-record-metadata-capital-selection-green.xcresult`. The latter bundle also has a record-metadata assertion failure and runtime frame warnings; no aggregate pass is claimed.
+- The real native review contains two selected rows, accepts one command, shows no matching active records and retains one Trash group. Existing public grouped action regressions cover mixed transfer/fee removal, replay, stale revision and invalid selection. The Source review also applies to grouped Restore and keeps hidden projection through NativeTransactionRow.
+- Parent inspected the kept two-row EUR12.50/EUR20.00 review render; the rebased isolated unsigned arm64/x86_64 Simulator SDK build succeeded. Full selection accessibility/RU/iPad/motion and whole inventory acceptance remain open.
+
+## Native cash-backed category-budget owner
+
+- Application owner runtime red preceded implementation; real category correction red rejected accidental reuse of the old category identity and was fixed with a fresh identity and creation instant. Accepted funding analysis runtime red was fixed by passing one accepted Core FundingRun to all exact budget periods. Final worker lane passed 12 methods in eight suites.
+- An explicit category/currency/custom cycle/horizon creates one category/envelope/budget owner atomically without assigning cash. Checked edits preserve period identities and funded-target constraints. NativeBudgetEvaluation exposes calculation and optional accepted funding; all four consumers use the changed contract.
+- NativeCashBudgetTests passed in 82.939 seconds in `b/native-cash-owner-selection-green.xcresult`: explicit Groceries owner, restart, edit name, second restart, exact unassigned EUR500 and unchanged EUR500 cash. The bundle also has one selector failure in Selection and two unresolved invalid-frame warnings. Parent inspected the accepted category, periods, pool and shortage render. Its count/unit grammar defect was corrected with catalog plural agreement; the corrected native copy check follows.
+- The unreleased required funding wire case uses fresh `cash-budget-ledger.sqlite`; previous files are preserved without migration. Native period assignment, Entry classification, consumed/released uses and shortage recovery remain separate open behaviors.
+
+- Corrected localized cycle copy/create/edit/relaunch native method passed in 81.713 seconds in `b/native-entry-cash-record-green-assignment-red.xcresult`, including explicit `1 week` agreement. The rebased isolated unsigned arm64/x86_64 Simulator SDK build succeeded.
+
+## Native explicit category entry and retained classification
+
+- Actual public accepted-expense red preceded implementation. Final worker lane passed 58 methods in 18 suites with 0 warnings, including real raw-draft store/reopen, classification identity, edit/repeat/context/transfer and unknown outcome regressions. The earlier draft-fixture compile error received no runtime-red credit.
+- Missing native category route executed red in 58.073 seconds. NativeEntryCategoryTests then passed in 101.569 seconds in `b/native-entry-cash-record-green-assignment-red.xcresult`: explicit Groceries choice, retained raw30/category after draft/relaunch, accepted Save, exact40 correction/category retention, second relaunch and unchanged single-effect account460.
+- The closed current-format draft contains explicit category choice and stable classification identity. Fresh `category-entry-drafts.sqlite` preserves earlier development files without a legacy decoder. Unavailable/stale/foreign/incompatible choices cannot become an implicit no-category save.
+- The rebased isolated unsigned arm64/x86_64 Simulator SDK build succeeded; parent inspected the retained single-effect account460 native render. Full capture/import/split/context and whole native inventory acceptance remain open.
+
+## Native record payee, note and report review
+
+- Runtime public preparation red preceded implementation; two Application methods and one real SwiftData repository method passed for preserved identities/amounts/dates/classification, exact payee/context, stale scope/source, changed replay, rollback and reopen. Native missing route executed red in 42.475 seconds.
+- A separate native review freezes one command before Save, names current component/payee choices, retains own failure/unknown recovery and masks private note projection. Accepted detail exposes stable summary, payee and explicit report-inclusion state.
+- The native real EUR12.50 expense→newReviewedshop/note/exclusion→review/Save→relaunch method passed in 67.753 seconds in `b/native-record-metadata-inner-switch-green.xcresult`, retaining excluded status/note and unchanged EUR487.50 cash. Earlier failures established the test tapped the 370 pt accessible label row rather than its nested 63 pt native switch; the selector now targets the actual switch, with unchanged off/on/persisted assertions. Keyboard absence/AX/render were captured before interaction.
+- The isolated rebased unsigned arm64/x86_64 Simulator SDK build succeeded. The single native method had one unresolved invalid-frame runtime warning. Raw metadata draft/process-death recovery, complete context/tag/location/split flows and full native acceptance remain open.
+
+## Native account disclosure and captured balance date
+
+- Independent Capital critique round1 identified undiscoverable account navigation and an undated balance. The account list now shows native disclosure and one captured cutoff used by both each row calculation and the balance-date footer; detail retains the same date/value meaning. Existing full-row activation is preserved.
+- NativeCapitalTests passed again in 48.068 seconds in `b/native-record-metadata-capital-selection-green.xcresult`, retaining one EUR450.25 correction after relaunch. Parent inspected the revised account/date render. Independent round2 confirmed both asks landed, no blocking visible defect for this bounded EN/dark/default account slice; craft/financial clarity scores improved 3 to 4. Full Capital and other appearance/RU larger text/hidden/iPad/motion remain unreviewed/open.
+- This copy/disclosure change retains financial behavior; the rebased isolated unsigned arm64/x86_64 Simulator SDK build succeeded.
+
+## Typed retained-ledger restoration foundation
+
+- Core constructor runtime red: two methods/four issues after 50.22s successful build. Typed restore runtime red: one method/five issues after successful build. Final worker lane passed 21 methods in four suites with 0 compiler warnings, including real disk archive/reopen, exact EUR498/200 untrashed balances, corrected history, transfer Trash, repeated restore and rejected ancestor destination.
+- LedgerRestore.rebuild reconstructs active identities through typed constructors, starts a fresh active journal/generation and retains original source commands/results/unit currency as immutable imported receipts with explicit same-kind destination bindings. UUID-looking note text is preserved as text. Imported receipts never enter active replay or financial dispatch.
+- The required current-format importedReceipts field uses fresh `restored-ledger.sqlite` without migration; previous files remain preserved. This foundation supports the forthcoming complete native backup/registry/restore flows; it does not close Data or full inventory. Parent isolated current-source checks passed six methods in three suites, including the new restore and immutable receipt cases; unsigned arm64/x86_64 Simulator SDK build succeeded and after rebasing onto the independent disclosure commit.

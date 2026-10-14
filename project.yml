@@ -49,6 +49,12 @@ targets:
     dependencies:
       - package: Veyrandi
         product: VeyrandiUI
+      - package: Veyrandi
+        product: VeyrandiApplication
+      - package: Veyrandi
+        product: VeyrandiPersistence
+      - package: Veyrandi
+        product: VeyrandiIntegrations
     configFiles:
       Debug: config/Signing.xcconfig
       Release: config/Signing.xcconfig
@@ -61,6 +67,7 @@ targets:
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "NO"
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_KEY_CFBundleDisplayName: Veyrandi
+        INFOPLIST_KEY_NSFaceIDUsageDescription: Unlock your protected Veyrandi data.
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.finance
         # The scene manifest comes from App/Info.plist: the generated manifest always allows several scenes, and
         # INFOPLIST_KEY_UIApplicationSupportsMultipleScenes is not read, so one window needs the file.
@@ -150,9 +157,29 @@ targets:
     dependencies:
       - package: Veyrandi
         product: VeyrandiIntegrations
+      - package: Veyrandi
+        product: VeyrandiApplication
+      - package: Veyrandi
+        product: VeyrandiPersistence
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.integrationstests
+        GENERATE_INFOPLIST_FILE: "YES"
+  VeyrandiPersistenceTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests/VeyrandiPersistenceTests
+    dependencies:
+      - package: Veyrandi
+        product: VeyrandiPersistence
+      - package: Veyrandi
+        product: VeyrandiApplication
+      - package: Veyrandi
+        product: VeyrandiCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.persistencetests
         GENERATE_INFOPLIST_FILE: "YES"
   VeyrandiUITests:
     type: bundle.ui-testing
@@ -210,6 +237,7 @@ schemes:
         - VeyrandiShellTests
         - VeyrandiApplicationTests
         - VeyrandiIntegrationsTests
+        - VeyrandiPersistenceTests
         - VeyrandiUITests
         - VeyrandiE2ETests
         - VeyrandiSnapshotTests

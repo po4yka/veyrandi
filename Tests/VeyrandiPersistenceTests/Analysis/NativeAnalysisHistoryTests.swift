@@ -1,0 +1,141 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiPersistence
+
+struct NativeAnalysisHistoryTests {
+    @Test func realHistoryReopenRetainsOriginalFactsAndInterruptedAttempt() async throws {
+        let fixture = try await NativeAnalysisDiskFixture.make()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let url = fixture.directory.appending(path: "analysis.sqlite")
+        let history = try SwiftDataAnalysisHistoryStore(storeURL: url)
+        let service = NativeAnalysisService(
+            repository: fixture.repository, model: HistoryReadinessModel(), history: history)
+        let prepared = try await service.prepare(fixture.request)
+        let original = NativeAnalysisRecord(prepared: prepared, state: .generating)
+        _ = try await history.save(original, expectedRevision: nil)
+        let reopened = try SwiftDataAnalysisHistoryStore(storeURL: url)
+        let rows = try await reopened.records(
+            spaceID: prepared.source.spaceID, principal: prepared.source.principal, storeID: prepared.source.storeID)
+        #expect(rows.count == 1)
+        #expect(rows.first?.prepared == prepared)
+        #expect(rows.first?.state == .unknown)
+        #expect(try rows.first?.prepared.validatedContext() == prepared.validatedContext())
+    }
+
+    @Test func historyRejectsChangedOriginalBasisAndPreservesAcceptedTerminalReceipt() async throws {
+        let fixture = try await NativeAnalysisDiskFixture.make()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let history = try SwiftDataAnalysisHistoryStore(storeURL: fixture.directory.appending(path: "analysis.sqlite"))
+        let service = NativeAnalysisService(
+            repository: fixture.repository, model: HistoryReadinessModel(), history: history)
+        let prepared = try await service.prepare(fixture.request)
+        let started = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
+        let selection = NativeAnalysisSelection(blocks: [.init(section: .balances, factIDs: prepared.facts.map(\.id))])
+        let completed = try await history.save(
+            .init(prepared: prepared, state: .validated, selection: selection), expectedRevision: started.revision)
+        #expect(completed.revision == Revision(1))
+        #expect(try await history.save(completed, expectedRevision: .initial) == completed)
+        await #expect(throws: DomainValidationError.conflict) {
+            try await history.save(
+                .init(prepared: prepared, state: .cancelled, failure: .cancelled), expectedRevision: Revision(1))
+        }
+        let rows = try await history.records(
+            spaceID: prepared.source.spaceID, principal: prepared.source.principal, storeID: prepared.source.storeID)
+        #expect(rows == [completed])
+        #expect(
+            try await history.records(
+                spaceID: prepared.source.spaceID, principal: .init(), storeID: prepared.source.storeID
+            ).isEmpty)
+    }
+
+    @Test func interruptedOriginalRunIsUnknownAndNeverAutomaticallyRedispatched() async throws {
+        let fixture = try await NativeAnalysisDiskFixture.make()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let url = fixture.directory.appending(path: "analysis.sqlite")
+        let history = try SwiftDataAnalysisHistoryStore(storeURL: url), model = HistoryReadinessModel()
+        let first = NativeAnalysisService(repository: fixture.repository, model: model, history: history)
+        let prepared = try await first.prepare(fixture.request)
+        _ = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
+        let reopened = try SwiftDataAnalysisHistoryStore(storeURL: url)
+        let resumed = NativeAnalysisService(repository: fixture.repository, model: model, history: reopened)
+        #expect(try await resumed.perform(prepared) == .withheld(prepared.request.run.id, .unknownOutcome))
+        #expect(await model.calls == 0)
+        #expect(try await resumed.records(spaceID: prepared.source.spaceID).first?.state == .unknown)
+    }
+
+    @Test func deniedHistorySaveDoesNotReplaceOriginalPendingAttempt() async throws {
+        let fixture = try await NativeAnalysisDiskFixture.make()
+        defer { try? FileManager.default.removeItem(at: fixture.directory) }
+        let url = fixture.directory.appending(path: "analysis.sqlite")
+        let history = try SwiftDataAnalysisHistoryStore(storeURL: url)
+        let service = NativeAnalysisService(
+            repository: fixture.repository, model: HistoryReadinessModel(), history: history)
+        let prepared = try await service.prepare(fixture.request)
+        _ = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
+        let denied = try SwiftDataAnalysisHistoryStore(storeURL: url, storageAllowsSave: false)
+        await #expect(throws: (any Error).self) {
+            try await denied.save(
+                .init(prepared: prepared, state: .cancelled, failure: .cancelled), expectedRevision: .initial)
+        }
+        let rows = try await history.records(
+            spaceID: prepared.source.spaceID, principal: prepared.source.principal, storeID: prepared.source.storeID)
+        #expect(rows.first?.state == .unknown)
+        #expect(rows.first?.revision == .initial)
+    }
+}
+
+struct NativeAnalysisDiskFixture {
+    let directory: URL
+    let repository: SwiftDataLedgerRepository
+    let request: NativeAccountAnalysisRequest
+
+    static func make() async throws -> Self {
+        let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let space = SpaceID(), owner = try LocalIdentity(displayName: "Synthetic analysis owner")
+        let repository = try SwiftDataLedgerRepository(
+            storeURL: directory.appending(path: "ledger.sqlite"), spaceID: space, localOwner: owner)
+        let now = Date(), day = try FinancialDate(year: 2026, month: 9, day: 24)
+        let metadata = try RecordMetadata(spaceID: space, createdAt: now)
+        let account = try Account(metadata: metadata, name: "Synthetic analysis account", type: .bank)
+        let unit = try AccountUnit(metadata: metadata, account: .init(spaceID: space, id: account.id), currency: .eur)
+        let opening = try AccountOpening(
+            metadata: metadata, unit: unit, amount: Money("100.25", currency: .eur), date: day)
+        let command = try LedgerCommand(
+            identity: .init(payloadDigest: "analysis-synthetic-setup"),
+            operations: [.account(account), .unit(unit), .opening(opening)], authorDeviceID: UUID())
+        _ = try await repository.commit(command, expectedGeneration: .initial, at: now)
+        let scope = try AnalysisScope(spaces: [space], domains: [.accounts])
+        let consent = ConsentScope(
+            owner: owner.id,
+            terms: try .init(
+                scope: scope, recipients: [], funding: .application,
+                validity: GrantValidity(issuedAt: now.addingTimeInterval(-60), expiresAt: now.addingTimeInterval(3600)))
+        )
+        let provider = try ProviderProfile(serviceID: "apple.on-device", label: "On device", route: .local)
+        let profile = try AIProfile(
+            provider: provider.id, modelID: NativeAnalysisModelInfo.onDeviceModelID, funding: .application)
+        let conversation = AIConversation(metadata: metadata, profile: profile.id, consent: consent.id)
+        let run = try AnalysisRun(
+            metadata: metadata, conversation: .init(spaceID: space, id: conversation.id),
+            request: .init(scope: scope, recipients: [], funding: .application))
+        let request = NativeAccountAnalysisRequest(
+            run: run,
+            authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
+            selectedUnits: [unit.id], cutoff: day)
+        return .init(directory: directory, repository: repository, request: request)
+    }
+}
+
+private actor HistoryReadinessModel: NativeAnalysisModel {
+    private(set) var calls = 0
+    func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
+        .available(.init(contextSize: 4096, runtime: "Controlled readiness boundary"))
+    }
+    func generate(_ input: NativeAnalysisModelInput) throws -> NativeAnalysisSelection {
+        calls += 1
+        throw NativeAnalysisFailure.generationFailed
+    }
+}
