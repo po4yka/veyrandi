@@ -552,9 +552,13 @@ button.row{width:100%;border:0;background:none;margin:0;padding:11px 0;font:inhe
 .sv-stream{display:flex;flex-direction:column;gap:6px}
 .sv-row{display:grid;grid-template-columns:96px 1fr;align-items:center;column-gap:8px}
 .sv-row .n{font:400 13px/1.25 var(--font-content);color:var(--label);overflow-wrap:anywhere}
-.sv-row svg{grid-column:2;grid-row:1;width:100%;height:16px;display:block}.sv-dots{overflow:visible}
+.sv-row svg{grid-column:2;grid-row:1;width:100%;height:16px;display:block}
+/* the marks sit in a plain box and keep their shape: a circle in a stretched svg is a flat ellipse (WC-03) */
+.sv-dots{grid-column:2;grid-row:1;position:relative;height:16px}
+.sv-dot{position:absolute;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:var(--ink)}.sv-dot.big{width:7px;height:7px;margin:-3.5px 0 0 -3.5px}
+.sv-chg{position:absolute;top:1px;width:0;height:0;margin-left:-4px;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:7px solid var(--tint)}
 .sv-gl{stroke:var(--sep);stroke-width:.3;vector-effect:non-scaling-stroke}
-.sv-span{fill:var(--ink);opacity:.12}.sv-tick{fill:var(--ink)}.sv-chg{fill:var(--tint)}
+.sv-span{fill:var(--ink);opacity:.12}
 .sv-axis{display:grid;grid-template-columns:96px 1fr;column-gap:8px;margin-top:4px}.sv-axis div{position:relative;height:14px}
 .sv-axis div span{position:absolute;font:400 11px var(--font-content);color:var(--label2)}
 .sv-stack{display:block;width:100%;height:120px}.sv-seg{fill:var(--ink)}
@@ -1199,8 +1203,8 @@ function costsBody() {
   const stream = subs.map((x) => {
     const dates = x.k === 1 ? [[x.y, x.m, x.d]] : months.map((mo) => [mo.y, mo.m, x.d]);
     const [y0, m0, d0] = dates[0], [y1, m1, d1] = dates[dates.length - 1], rise = RISES[x.n];
-    const svg = `<svg viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true" focusable="false">${months.map((mo) => `<line class="sv-gl" x1="${f(X(mo.y, mo.m, 1))}" x2="${f(X(mo.y, mo.m, 1))}" y1="0" y2="16"/>`).join('')}<rect class="sv-span" x="${f(X(y0, m0, d0))}" y="5" width="${f(Math.max(0.8, X(y1, m1, d1 + 1) - X(y0, m0, d0)))}" height="6"/><rect fill="url(#rv-hatch)" x="${f(X(y0, m0, d0))}" y="5" width="${f(Math.max(0.8, X(y1, m1, d1 + 1) - X(y0, m0, d0)))}" height="6"/>${rise ? `<path class="sv-chg" d="M${f(X(rise.y, rise.m, rise.d))} 0l2.2 3.4h-4.4z"/>` : ''}</svg>`;
-    const dots = `<svg class="sv-dots" viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true" focusable="false">${dates.map(([y, m, d]) => `<circle class="sv-tick" cx="${f(X(y, m, d))}" cy="8" r="${x.k === 1 ? 3.4 : 2.4}"/>`).join('')}</svg>`;
+    const svg = `<svg viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true" focusable="false">${months.map((mo) => `<line class="sv-gl" x1="${f(X(mo.y, mo.m, 1))}" x2="${f(X(mo.y, mo.m, 1))}" y1="0" y2="16"/>`).join('')}<rect class="sv-span" x="${f(X(y0, m0, d0))}" y="5" width="${f(Math.max(0.8, X(y1, m1, d1 + 1) - X(y0, m0, d0)))}" height="6"/><rect fill="url(#rv-hatch)" x="${f(X(y0, m0, d0))}" y="5" width="${f(Math.max(0.8, X(y1, m1, d1 + 1) - X(y0, m0, d0)))}" height="6"/></svg>`;
+    const dots = `<span class="sv-dots" aria-hidden="true">${dates.map(([y, m, d]) => `<i class="sv-dot${x.k === 1 ? ' big' : ''}" style="left:${f(X(y, m, d))}%"></i>`).join('')}${rise ? `<span class="sv-chg" style="left:${f(X(rise.y, rise.m, rise.d))}%"></span>` : ''}</span>`;
     return `<div class="sv-row" role="listitem" aria-label="${esc(`${x.n}: ${count(dates.length, ...CHARGES)}, ${msg('span', { a: dDay(y0, m0, d0), b: dDay(y1, m1, d1) })}`)}"><span class="n" aria-hidden="true">${esc(x.n)}</span>${svg}${dots}</div>`;
   }).join(' ');
   const axis = months.map((mo, i) => (i % 3 === 0 ? `<span style="left:${f(X(mo.y, mo.m, 1))}%">${monthShort(mo.m)}</span>` : '')).join('');

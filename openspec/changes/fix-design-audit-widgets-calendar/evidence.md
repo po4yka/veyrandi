@@ -47,3 +47,8 @@ Render files are in `.local-output/fix-widgets-calendar/` (ignored by git).
 - Red: `test_widgets_audit_oct14`: 2 expected failures (no "≈" on the converted figures, no "about" in the labels).
 - Green: 21 passed; `test_widget*.py`: 30 passed. Existing expectations moved to the new text ("Lari account about €822.50", "Over ≈ €108", "over by about €107.72").
 - Render: `dec4-cash.png`, `dec4-lock.png`. Decisions 3 and 5 do not apply to the widgets (no percent, no summary sentence). Em dash check: `grep` finds an em dash only in Russian strings.
+
+## WC-03 Charge stream marks
+
+- Red: `python3 -m unittest tools.tests.test_calendar_audit_oct14`: 1 expected failure (a circle and a path inside the stretched svg).
+- Green: 1 passed. Render: `wc03-after.png` (round dots, the Netflix triangle at 22 Nov).
