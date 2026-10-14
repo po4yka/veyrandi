@@ -8086,6 +8086,40 @@
           }
         }
       }
+    },
+    "Archived category · %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archived category · %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Архивная категория · %@"
+          }
+        }
+      }
+    },
+    "The original category is archived. Keep it for this record or choose an active category." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The original category is archived. Keep it for this record or choose an active category."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исходная категория в архиве. Сохраните её для этой записи или выберите активную категорию."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
