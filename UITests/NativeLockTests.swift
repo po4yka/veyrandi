@@ -73,7 +73,8 @@ final class NativeLockTests: XCTestCase {
         let image = try XCTUnwrap(screenshot.image.cgImage)
         let counts = try inkCounts(in: image)
         XCTAssertGreaterThanOrEqual(
-            counts.dark, 12, "Unlock must use the dark on-tint ink of docs/design/color-tokens.json (8.51:1), not white (2.13:1).")
+            counts.dark, 12,
+            "Unlock must use the dark on-tint ink of docs/design/color-tokens.json (8.51:1), not white (2.13:1).")
         XCTAssertEqual(counts.white, 0)
     }
 
