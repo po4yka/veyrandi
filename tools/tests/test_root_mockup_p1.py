@@ -7520,8 +7520,10 @@ const out = {};
 for (const p of ['large', 'compact', 'ipadsplit', 'ipad11p', 'ipad11l', 'ipad13l']) { prof(p, 'capital'); const nw = w('svg.line'); prof(p, 'planning'); out[p] = [nw, w('svg.pace'), run('ipdW()')]; }
 console.log(JSON.stringify(out));
 """)
-        for p in ('large', 'compact', 'ipadsplit'):
-            self.assertEqual(data[p][:2], [400, 400], p)
+        for p in ('large', 'compact', 'ipadsplit'):  # render audit 2026-10-14: the viewBox is the content width of the profile, so a 12 px label is not scaled down (large keeps 400)
+            self.assertEqual(data[p][:2], [data[p][2], data[p][2]], p)
+        self.assertEqual(data['large'][:2], [400, 400])
+        self.assertEqual(data['compact'][:2], [335, 335])
         for p, width in (('ipad11p', 794), ('ipad11l', 850), ('ipad13l', 1016)):
             self.assertEqual(data[p], [min(width, 720), width, width], p)  # P2 R13: the net worth chart keeps a readable aspect, at most 720 pt; the pace chart takes the lead width
 

@@ -128,3 +128,9 @@ Declined findings are listed here with the reason.
 - Red: `test_the_overview_chart_list_command_says_days`: the command read "Show as list".
 - Fix: the Overview cash chart command reads "Show days as a list" (RU «Показать дни списком»). Other charts keep their own list commands. The same commit corrects the OT-27 test so that it allows the compact label rule that hides the label only after the large title scrolled away.
 - Green: audit module 24 tests.
+
+## OT-11, OT-12 Add chooser detent, short pickers, template inset
+
+- Red: `test_the_add_chooser_is_a_medium_sheet_short_pickers_are_not_large_and_template_rows_align`: the chooser sheet filled the screen (882 pt, DESIGN.md section 6 says medium), the Type list and attachment sources were large sheets, and a template row lead sat at 9 pt against 16 pt in Repeat recent (the `.ic` wrapper of `recTplLead`).
+- Fix: the chooser carries `data-detent="medium"` (iPhone max height 60%, the body scrolls; the form still selects the large detent in the same update); `rec:type` and `rec:attach-src` are sized to their content; a template row uses the same tile lead as a repeat-recent row.
+- Green: audit module 26 tests; records (455), taste_records, p1 pass; the p1 test for chart widths now expects the content width (400 large, 335 compact), a consequence of the earlier chart viewBox commit. Renders: `add-before.png`, `add-after.png`.

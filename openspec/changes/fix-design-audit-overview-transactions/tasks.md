@@ -27,7 +27,7 @@
 ## 4. Sheets and forms
 
 - [x] 4.1 OT-10 Daily records sheet and OT-24 Selected day.
-- [ ] 4.2 OT-11, OT-12 Add chooser detent, empty space, insets.
+- [x] 4.2 OT-11, OT-12 Add chooser detent, empty space, insets.
 - [ ] 4.3 OT-13 Edit record sticker over the Save bar.
 - [ ] 4.4 OT-14 Record detail.
 - [ ] 4.5 OT-18 Transfer message, OT-19 Planned payment form, OT-20 Filters sheet.

@@ -325,6 +325,27 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.equal(label(), 'Показать дни списком');
         """)
 
+    # OT-11, OT-12
+    def test_the_add_chooser_is_a_medium_sheet_short_pickers_are_not_large_and_template_rows_align(self):
+        source = MOCKUP.read_text(encoding="utf-8")
+        rule = re.search(r"\.preview-sheet\[data-detent=medium\]\{([^}]*)\}", source)
+        self.assertTrue(rule, "a medium detent rule")
+        self.assertLessEqual(int(re.search(r"max-height:(\d+)%", rule.group(1)).group(1)), 62)
+        self.assert_script("""
+            click('add');
+            const sheet = () => q('[role="dialog"]');
+            assert.equal(sheet().getAttribute('data-detent'), 'medium', 'DESIGN.md section 6: the chooser uses the medium detent');
+            assert.equal(sheet().getAttribute('data-stack'), null, 'and is not the large settings stack');
+            for (const key of ['rec:type', 'rec:attach-src']) assert.equal(run("recLarge({key:'" + key + "'})"), false, key + ' is a short list: it does not take the large detent');
+            assert.equal(run("recLarge({key:'rec:entry'})"), true, 'the form keeps the large detent');
+            const lead = (action) => { const cell = sheet().querySelector('[data-action^="' + action + '"]'); return cell.querySelector('.ic') ? 'ic' : cell.querySelector('.g') ? 'g' : 'none'; };
+            assert.equal(lead('rec-tpl-use:'), lead('rec-recent:'), 'a template row and a repeat-recent row use the same lead mark and inset');
+            assert.equal(lead('rec-tpl-use:'), 'g');
+            click('entry:Expense');
+            assert.equal(sheet().getAttribute('data-detent'), null, 'the form leaves the medium detent');
+            assert.ok(sheet().getAttribute('data-stack'), 'and selects the large detent in the same update');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()
