@@ -183,6 +183,18 @@ period, a colon, a comma, or a separator dot (·). For a range of dates, use the
 of the date interval formatter. Russian text keeps the dash that its grammar needs.
 This rule is for app text; a label that the system supplies keeps its own case.
 
+**Fixed English names.** These names keep their capital letter in running English
+text, so a test can check the rule. The list is the test source; add a name here when
+a screen, block, or place gets one.
+
+- Product and system: Veyrandi, Face ID, Settings, Trash, Customize, Ask AI.
+- Destinations: Overview, Transactions, Planning, Capital, Analytics.
+- Blocks: Cash flow, Accounts, Upcoming, Categories, Context, Insights, Plans, Week,
+  Top spending, Net worth, Liabilities, Assets, Goal.
+- Chart modes and views: Flow, Over time, Planned, Recorded.
+- Status words: Estimate, Incomplete, Planned, Deficit, Over, Reached.
+- Palettes: Slate, Sage, Stone, Graphite.
+
 The technical identity is `Veyrandi`, with bundle identifier
 `dev.po4yka.veyrandi`. SDK availability and the deployment floor remain manifest
 concerns. An iOS 27 visual reference does not itself change supported OS versions.

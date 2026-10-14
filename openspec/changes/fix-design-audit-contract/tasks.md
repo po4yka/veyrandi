@@ -18,7 +18,7 @@
 - [x] 2.7 iPad contract (DM-11).
 - [x] 2.8 Accessibility baseline (DM-12).
 - [x] 2.9 Open decisions and unaccepted mockup proposals (DM-05, DM-10).
-- [ ] 2.10 Fixed English names (DM-27).
+- [x] 2.10 Fixed English names (DM-27).
 
 ## 3. Consistency and testability
 
