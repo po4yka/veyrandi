@@ -40,6 +40,12 @@ TDD applies at the template boundary (Node VM and headless Chrome tests in `tool
 
 - Red: `RussianMonthTests` on the catalogs of e7c1c352: 125 failing subtests. Green: 2 tests (the stepper of the first board, the Aug and Oct boards of difference-card, and no capitalized abbreviation in any Russian board). The expected strings come from `toLocaleDateString('ru-RU')` in Node.
 
+## 2.3 Entity row targets (CC-08)
+
+- Red: `EntityRowTargetTests` (headless Chrome, 26 rows): minimum height 34. Green: minimum 44. Render: `uc-f1.png`.
+- The 34 pt row of DESIGN.md is the widget row; an app row is a control and keeps a 44 pt target.
+- Not changed: the 24 pt `info` glyph buttons of the Planning and Capital captions keep a 44 pt hit region with `::after`, as the root does; the render audit does not read that region (see the audit false positives).
+
 ## Declined findings
 
 None yet.

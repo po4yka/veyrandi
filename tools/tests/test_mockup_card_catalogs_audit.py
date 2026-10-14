@@ -414,6 +414,19 @@ class RussianMonthTests(unittest.TestCase):
                     self.assertNotRegex(board['text'], r'\b(Сен|Окт|Авг|Янв) 20\d\d')
 
 
+class EntityRowTargetTests(unittest.TestCase):
+    """CC-08: an entity row (a category record, a subscription, a settle-up or request member) is a control, so it is a 44 pt target.
+    The 34 pt row is the row of a widget (DESIGN.md, widgets); in the app a row keeps 34 pt of content and a 44 pt target."""
+
+    ROWS = """
+return [...document.querySelectorAll('#stage .app .uce-row')].map((r) => +r.getBoundingClientRect().height.toFixed(1));"""
+
+    def test_every_entity_row_is_at_least_44_pt_high(self):
+        heights = page('card-use-cases.html', EN, self.ROWS)
+        self.assertGreater(len(heights), 20)
+        self.assertGreaterEqual(min(heights), 44, sorted(set(heights)))
+
+
 class LeadHeaderTests(unittest.TestCase):
     """CC-01, CC-04: the lead header is the header of root-screens.html (a 34 pt large title, the space as its subtitle, and a
     period stepper or an as-of date), and the first board is the root default state (in progress, Estimate). The header wraps,

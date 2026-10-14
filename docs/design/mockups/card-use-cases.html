@@ -537,8 +537,9 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .lead .uce-body .hero{margin-top:8px}
 
 /* --- rows (DESIGN.md §16): 34 pt, a mark on a 28 pt circle, the name, one secondary line, the amount, no hairline --- */
-.uce-rows{display:flex;flex-direction:column;gap:4px;margin-top:12px}
-.uce-row{display:flex;align-items:center;gap:8px;min-height:34px;font-size:var(--cap-s,15px);color:var(--lead-ink);cursor:pointer}
+.uce-rows{display:flex;flex-direction:column;gap:0;margin-top:12px}
+/* a row is a control: 34 pt of content in a 44 pt target (the 34 pt row is the widget row) */
+.uce-row{display:flex;align-items:center;gap:8px;min-height:44px;font-size:var(--cap-s,15px);color:var(--lead-ink);cursor:pointer}
 /* the neutral circle: a glyph or an initial in --mc (a category color for a category glyph, else the label color) */
 .uce-mk{flex:none;width:1.87em;height:1.87em;border-radius:50%;background:var(--lead-fill);display:inline-flex;align-items:center;justify-content:center;color:var(--mc,var(--lead-ink))}
 .uce-mk .lc{width:1.07em;height:1.07em;color:var(--mc,var(--lead-ink))}
@@ -2208,7 +2209,7 @@ const UC_ELEMENTS_GROUPS = [
   { id: 'entity', title: 'Entity detail heroes', proposal: true,
     why: 'Reference: Copilot category page (Mobbin). The page of a category, a merchant, an account, or a person opens with its sticker as the title mark, a hero figure (DESIGN.md §2), and a caption. No sentence: §4 keeps the sentence for the summary surfaces. The title mark, the hero, and the caption are one accessible element. The rows under them are separate elements that open a record. Values in the caption keep the label color (§11).', cases: [
     { id: 'ent-category', title: 'Category page', sub: 'Housing', open: true, render: (lang, S) => uceEntity(lang, S, uceCategory('housing')),
-      why: 'The Housing sticker is the title. The hero is the spent amount (the rent of €702.00 and the utilities of €50.50), and the caption gives the period. Two rows show the largest records of the period: 34 pt, the category glyph in the category color on a neutral circle, the name, the date, and the amount, with no hairline. The title mark size is an open decision.' },
+      why: 'The Housing sticker is the title. The hero is the spent amount (the rent of €702.00 and the utilities of €50.50), and the caption gives the period. Two rows show the largest records of the period: 44 pt targets, the category glyph in the category color on a neutral circle, the name, the date, and the amount, with no hairline. The title mark size is an open decision.' },
     { id: 'ent-merchant', title: 'Merchant page', sub: 'Video streaming', render: (lang, S) => uceEntity(lang, S, { mark: STK_FIX.video, hero: { kind: 'amount', value: fxN(FIXTURE.subscriptions[1].amount) }, cap: [{ tpl: ['{n} record', '{n} операция'], vars: { n: { v: '1' } } }, { tpl: ['since {d}', 'с {d}'], vars: { d: { v: ['22 Sep', '22 сен'] } } }] }),
       why: 'The merchant mark is the merchant logo on a disc in the brand color (DESIGN.md §5). The mockup draws the logo as a white glyph; the real logo artwork replaces it. The hero is the total of the records and the caption counts them. The sticker style of the panel changes the title mark the same way as a sentence chip.' },
     { id: 'ent-account', title: 'Account page', sub: 'Everyday', render: (lang, S) => uceEntity(lang, S, { mark: STK_FIX.everyday, hero: { kind: 'amount', value: fxN(FIXTURE.balances.everyday) }, cap: [{ tpl: ['as of {d}', 'на {d}'], vars: { d: { v: ['24 Sep', '24 сен'] } } }, 'EUR'] }),
@@ -2226,7 +2227,7 @@ const UC_ELEMENTS_GROUPS = [
       why: 'A figure and a caption, not a sentence. The hero is the price per period; the caption gives the period word, the next renewal date, and the paying account as plain text, so the header keeps one sticker. The title mark size is an open decision.' },
     { id: 'sub-block', title: 'Subscriptions block in the page', render: (lang, S) => uceBlock(lang, S, { page: true, title: UCE_W.Subscriptions, hero: { kind: 'count', value: FIXTURE.subscriptions.length, unit: ['subscriptions', 'подписки'] }, cap: [{ tpl: ['{a} a month', '{a} в месяц'], vars: { a: 62.87 } }, { tpl: ['next {d}', 'ближайшее {d}'], vars: { d: { v: [FIXTURE.subscriptions[0].next, '28 сен'] } } }], rows: UCE_SUB_ROWS,
       actions: (lang) => [{ t: lang === 'ru' ? 'Открыть «Подписки»' : 'Open Subscriptions', icon: sf('calendar.badge.clock') }, uceOpen(STK_FIX.video, lang), { t: T('Show as list', lang), icon: sf('list.bullet') }, uceHide(lang)] }),
-      why: 'A card in the page in every card style, because the block sits lower on the page. The count hero uses the unit style of the currency. The block header opens the detail. Each row is 34 pt with the merchant logo on a brand disc, the name, the renewal line, and the monthly amount.' },
+      why: 'A card in the page in every card style, because the block sits lower on the page. The count hero uses the unit style of the currency. The block header opens the detail. Each row is a 44 pt target with the merchant logo on a brand disc, the name, the renewal line, and the monthly amount.' },
     { id: 'sub-trial', title: 'Free trial ending', render: (lang, S) => uceEntity(lang, S, uceSubDetail([['a month after the trial', 'в месяц после пробного периода'], { b: ['ends in 2 days', 'закончится через 2 дня'], st: UCE_ST.trial }])),
       why: 'The hero is the price after the trial, because that is the amount to expect. The status "ends in 2 days" is caption text in the label color with the warning symbol in the warning color before it. No status chip: the header holds one sticker.' },
     { id: 'sub-paused', title: 'Paused subscription', render: (lang, S) => uceEntity(lang, S, uceSubDetail([['a month', 'в месяц'], { b: ['paused', 'приостановлена'], st: UCE_ST.paused }, { tpl: ['since {d}', 'с {d}'], vars: { d: { v: ['1 Sep', '1 сен'] } } }])),
@@ -3140,6 +3141,7 @@ function renderNotes() {
       <li>Boards against the fixture (CC-03): every board names the entities of the root fixture: the Personal space, the accounts Everyday and Credit card, the subscriptions of the root (Music streaming, Video streaming, Mobile plan, Internet, Cloud storage), the Tbilisi trip (3–9 Oct, €900.00), the Emergency fund goal, the planned Rent of €702.00, and the net worth of €11,059.00. A board that shows another state of one of them (the trip on day 3, a budget on pace, a goal that is behind) is a scenario and says so in its sub title. <code>BoardsMatchTheFixtureTests</code> draws every board in English and Russian and checks that no board restates an entity with another name, date, or amount.</li>
       <li>Ranges (CC-05): the text of every board is joined after its en dash with a word joiner (U+2060), so "1–24 Sep" never breaks after the dash at AX3.</li>
       <li>Russian months (CC-06, CC-07): the period stepper and every month label use the platform format of the root, "сент. 2026 г." (computed with <code>toLocaleDateString('ru-RU')</code>), and a month that is not September is localized too ("авг. 2026 г.", "окт. 2026 г."). The capitalized abbreviation "Сен 2026" is gone.</li>
+      <li>Entity rows (CC-08): a category record row, a subscription row, and a settle-up or request member row are 44 pt targets (the 34 pt row is the widget row of DESIGN.md).</li>
     </ul>
     <h2>Decided 2026-10-08</h2>
     <ul>
