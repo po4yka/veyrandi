@@ -4,6 +4,8 @@
     /// Privacy controls and accepted person preferences.
     struct SettingsSheet: View {
         @Environment(ShellState.self) private var state
+        @Environment(\.nativeCurrencySession) private var currencySession
+        @State private var rateEditor: NativeManualRateEditorSelection?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var amountsHidden
 
@@ -13,6 +15,7 @@
                     NativeAppearanceSettings()
                     NativeEntrySettings()
                     NativeInterfaceSettings()
+                    NativeCurrencySettings(onEdit: { rateEditor = $0 })
                     Section {
                         Toggle(isOn: hidden) {
                             Text.shell("Hide amounts")
@@ -27,6 +30,11 @@
                 .onChange(of: locale.identifier) { proxy.scrollTo("native.settings.language", anchor: .center) }
             }
             .navigationTitle(Text.shell("Settings"))
+            .sheet(item: $rateEditor) { selection in
+                if let currencySession {
+                    NativeCurrencyRateEditor(session: currencySession, selection: selection, inputLocale: locale)
+                }
+            }
         }
 
         /// A setter that toggled would flip the state when SwiftUI sets the current value again.

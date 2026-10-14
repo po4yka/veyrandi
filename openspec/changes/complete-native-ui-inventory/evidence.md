@@ -95,3 +95,11 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - The native Russian-language, Russia-region and retained paused-English-draft journey passed individually in `native-budget-currency-record-privacy-green-test.log` (75.860 seconds). That combined run did not finalize; no aggregate pass is claimed.
 - `build-gate -- xcodebuild ... CODE_SIGNING_ALLOWED=NO build` in the isolated interface snapshot succeeded for the unsigned Simulator SDK. Settings uses stable language/region anchors after localization reflow.
 - Full Settings, full iPad acceptance and the full inventory remain open.
+
+## Native reporting currency and manual rate facts
+
+- Runtime public red was observed for absent retained currency facts and session saving (`b/currency-store-red.log`, `b/currency-session-red.log`). The isolated final `build-gate -- mise exec -- swift test --jobs 4 --filter NativeCurrency` passed 8 methods in 2 suites.
+- Real SwiftData storage retains explicit reporting choice, provenance, dated manual rates, corrections and immutable history; failed writes, duplicate replay and stale compare-and-swap are covered. First private-account setup explicitly chooses its account and reporting currency. Original ledger money remains unchanged.
+- The native save/relaunch journey passed in `b/native-budget-rate-green-4.xcresult`: one Currency method passed in 63.968 seconds, while the separate Budget method failed. Parent inspected both the empty rate editor and accepted USD/1 EUR=1.25 USD render; no normal-size clipping was observed.
+- The rate editor is presented by the stable Settings container, outside the lazy Form section. Its earlier unexpected dismissal was reproduced and corrected without changing the acceptance assertions.
+- The isolated unsigned arm64 Simulator SDK build succeeded. Full Settings, automatic rate providers and full native inventory acceptance remain open.

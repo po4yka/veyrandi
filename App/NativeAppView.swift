@@ -12,6 +12,7 @@ struct NativeAppView: View {
     @State private var ledger: NativeLedgerSession?
     @State private var appearance: NativeAppearanceSession?
     @State private var interface: NativeInterfaceSession?
+    @State private var currencySettings: NativeCurrencySession?
     @Environment(\.locale) private var systemLocale
     @State private var failed = false
     @State private var opening = false
@@ -42,6 +43,7 @@ struct NativeAppView: View {
         .privacyCover(state: shell)
         .nativeAppearance(appearance)
         .nativeInterface(interface)
+        .nativeCurrency(currencySettings)
         .onChange(of: interface?.value) {
             shell.refreshPersonalSpace(
                 locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale)
@@ -64,6 +66,9 @@ struct NativeAppView: View {
             let interface = NativeInterfaceSession(store: repository.interface)
             await interface.load()
             self.interface = interface
+            let currencySettings = NativeCurrencySession(store: repository.currency)
+            await currencySettings.load()
+            self.currencySettings = currencySettings
             ledger = NativeLedgerSession(
                 repository: repository.ledger, draftStore: repository.drafts,
                 entryDefaultsStore: repository.entryDefaults,
@@ -80,6 +85,7 @@ private struct NativeLocalServices: Sendable {
     let entryDefaults: SwiftDataEntryDefaultsStore
     let appearance: SwiftDataAppearanceStore
     let interface: SwiftDataInterfaceStore
+    let currency: SwiftDataCurrencyStore
 }
 
 private struct NativeStoreConfiguration: Sendable {
@@ -135,7 +141,9 @@ private struct NativeStoreConfiguration: Sendable {
             appearance: SwiftDataAppearanceStore(
                 storeURL: url.deletingLastPathComponent().appending(path: "appearance.sqlite")),
             interface: SwiftDataInterfaceStore(
-                storeURL: url.deletingLastPathComponent().appending(path: "interface.sqlite"))
+                storeURL: url.deletingLastPathComponent().appending(path: "interface.sqlite")),
+            currency: SwiftDataCurrencyStore(
+                storeURL: url.deletingLastPathComponent().appending(path: "currency.sqlite"))
         )
     }
 }

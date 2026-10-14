@@ -13,6 +13,9 @@
         @Environment(\.locale) private var locale
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativePalette) private var palette
+        @Environment(\.nativeCurrencySession) private var currencySettings
+        @State private var savingCurrency = false
+        @State private var currencyFailed = false
         @State private var currency: Currency?
         @State private var accountStep = false
         @State private var name = ""
@@ -32,7 +35,11 @@
         var body: some View {
             NavigationStack {
                 Group {
-                    if accountStep { accountForm } else { currencies }
+                    if accountStep {
+                        accountForm
+                    } else {
+                        currencies
+                    }
                 }
                 .toolbar {
                     if purpose == .additionalAccount {
@@ -50,10 +57,15 @@
 
         private var currencies: some View {
             List {
+                if currencyFailed {
+                    Text.shell("The reporting currency could not be saved. Your choice is kept. Try again.")
+                }
                 Section {
                     Text.shell(
                         purpose == .firstAccount
-                            ? "Choose the currency for your first account." : "Choose the currency for this account.")
+                            ? "Choose the currency for your first account and reports."
+                            : "Choose the currency for this account.",
+                    )
                 }
                 Section {
                     currencyRows(["EUR", "GEL", "RUB", "USD"])
@@ -66,11 +78,12 @@
                     Text.shell("A to Z")
                 }
             }
+            .disabled(savingCurrency)
             .accessibilityIdentifier("native.setup.currency")
             .navigationTitle(Text.shell("Currency"))
             .safeAreaInset(edge: .bottom) {
-                primary("Continue", identifier: "native.setup.continue", enabled: currency != nil) {
-                    accountStep = true
+                primary("Continue", identifier: "native.setup.continue", enabled: currency != nil && !savingCurrency) {
+                    Task { await acceptCurrency() }
                 }
             }
         }
@@ -83,9 +96,12 @@
                     HStack {
                         Text(verbatim: code)
                         Text(verbatim: locale.localizedString(forCurrencyCode: code) ?? code).foregroundStyle(
-                            .secondary)
+                            .secondary,
+                        )
                         Spacer()
-                        if currency?.code == code { Image(systemName: "checkmark") }
+                        if currency?.code == code {
+                            Image(systemName: "checkmark")
+                        }
                     }
                 }
                 .accessibilityLabel(Text(verbatim: code))
@@ -176,7 +192,7 @@
         }
 
         private func primary(
-            _ key: LocalizedStringKey, identifier: String, enabled: Bool, action: @escaping () -> Void
+            _ key: LocalizedStringKey, identifier: String, enabled: Bool, action: @escaping () -> Void,
         ) -> some View {
             Button(action: action) {
                 Text.shell(key).font(.headline.weight(.bold))
@@ -186,6 +202,25 @@
             .buttonStyle(.borderedProminent).disabled(!enabled)
             .accessibilityIdentifier(identifier)
             .padding().background(.background)
+        }
+
+    }
+
+    extension NativeSetupView {
+        private func acceptCurrency() async {
+            guard let currency, !savingCurrency else { return }
+            if purpose == .additionalAccount {
+                accountStep = true; return
+            }
+            savingCurrency = true
+            defer { savingCurrency = false }
+            guard let currencySettings else { currencyFailed = true; return }
+            if !currencySettings.hasLoaded {
+                await currencySettings.load()
+            }
+            guard await currencySettings.chooseReportingCurrency(currency) else { currencyFailed = true; return }
+            currencyFailed = false
+            accountStep = true
         }
 
         private func save() async {
@@ -201,12 +236,15 @@
                 else { return }
                 pending = try? identity.command(
                     .init(name: name, type: accountType, opening: opening, date: financialDate),
-                    spaceID: ledger.spaceID, deviceID: ledger.deviceID, instant: instant)
+                    spaceID: ledger.spaceID, deviceID: ledger.deviceID, instant: instant,
+                )
                 saveInstant = instant
                 pendingGeneration = generation
             }
             guard let pending, let saveInstant, let pendingGeneration else { return }
-            if await ledger.commit(pending, expectedGeneration: pendingGeneration, at: saveInstant) { onAccepted() }
+            if await ledger.commit(pending, expectedGeneration: pendingGeneration, at: saveInstant) {
+                onAccepted()
+            }
         }
     }
 #endif
