@@ -265,22 +265,22 @@ insights. Show a useful empty state where input is missing. Optional investment,
 subscription, and other blocks are available through customization. Their lack of
 data must not become a fabricated financial result.
 
-| Block | Main result | Presentation |
-| --- | --- | --- |
-| Cash flow | Income, expense, difference for a selected period | Summary sentence and two chart modes |
-| Accounts | Named balances with currencies | Compact readable rows |
-| Upcoming payments | What is due, when, and why | Compact event list |
-| Categories | Where spending is concentrated | Share strip, ranked rows, and exact values |
-| Context | Cost, budget, and progress of a trip or event | Expressive cover and summary |
-| Insights | One supported personal observation | Fact, visual explanation, detail action |
-| Capital | Reviewed assets, liabilities, and net worth | Optional summary and trend |
-| Plans | Budget or goal position | Optional progress and next action |
-| Week | This week's recorded expense and the change from the same days of last week | Compact tile: daily columns on tracks |
-| Top spending | Where this week's money went | Compact tile: a ring of category segments with the top category's symbol inside and a short legend |
-| Net worth | This month's change, split into cash flow and valuation | Compact tile: monthly change columns |
-| Liabilities | What is owed, its change since the first snapshot, and the next payment | Compact tile: the amount owed, the change in words, and a trend line |
-| Assets | The asset mix as shares that add up to 100% | Compact tile: a neutral share strip and rows |
-| Goal | The progress of the first goal and its next step | Compact tile: the saved amount of its target, a progress ring with what is left, and the next contribution |
+| Block | Main result | Presentation | Follows the period control |
+| --- | --- | --- | --- |
+| Cash flow | Income, expense, difference for a selected period | Summary sentence and two chart modes | Yes: the selected period |
+| Accounts | Named balances with currencies | Compact readable rows | No: balances as of today |
+| Upcoming payments | What is due, when, and why | Compact event list | No: its own scope line, for example the next 14 days |
+| Categories | Where spending is concentrated | Share strip, ranked rows, and exact values | Yes: the selected period |
+| Context | Cost, budget, and progress of a trip or event | Expressive cover and summary | No: the dates of the context |
+| Insights | One supported personal observation | Fact, visual explanation, detail action | No: each insight names its own basis |
+| Capital | Reviewed assets, liabilities, and net worth | Optional summary and trend | No: as of today |
+| Plans | Budget or goal position | Optional progress and next action | No: the period of the budget or goal |
+| Week | This week's recorded expense and the change from the same days of last week | Compact tile: daily columns on tracks | Yes: the last week of the selected period |
+| Top spending | Where this week's money went | Compact tile: a ring of category segments with the top category's symbol inside and a short legend | Yes: the same week as Week |
+| Net worth | This month's change, split into cash flow and valuation | Compact tile: monthly change columns | Yes: the change in the selected month |
+| Liabilities | What is owed, its change since the first snapshot, and the next payment | Compact tile: the amount owed, the change in words, and a trend line | No: as of today |
+| Assets | The asset mix as shares that add up to 100% | Compact tile: a neutral share strip and rows | No: as of today |
+| Goal | The progress of the first goal and its next step | Compact tile: the saved amount of its target, a progress ring with what is left, and the next contribution | No: the goal has its own dates |
 
 **Owner request (2026-10-11):** compact tiles follow Cash flow in the initial
 arrangement, two in a row, and each answers its own question (audit 2026-10-11).
@@ -295,6 +295,13 @@ header with a symbol, the title, and a chevron opens the detail. At larger text
 sizes the tiles use one column. Customize treats each tile as a block. The Top
 spending ring is an exception to the chart defaults of section 5, and the
 accessible label lists every category.
+
+**Owner decision (2026-10-14, tile scope):** the Overview follows its one period
+control, and the last column of the block table states which blocks follow it. Week
+shows the last week of the selected period, which is the current week when the
+period is current. Top spending shows the same week. Net worth shows the change in
+the selected month. The words "this week" and "this month" in this section mean
+these scopes. The other blocks keep their own scope and say so in their scope line.
 
 **Design default:** a tile title is a heading, like a section title, and its one
 button opens the detail: Week the daily records, Top spending the week's
@@ -330,7 +337,8 @@ show. Cash flow leads when it is first in the order and is a section otherwise, 
 every mode. In hidden mode the tiles keep their column and ring tracks and show no
 figure, share, direction, or category name. An empty period keeps the blocks whose
 values do not come from its records: Accounts, Upcoming, the context, Net worth,
-Assets, the goal, and Debts. Week and Top spending show their empty states.
+Assets, the goal, and Liabilities. Week and Top spending show their empty states
+when their week has no records, also on a past period.
 
 Expose a visible Customize action. In edit mode, offer Add, Hide, and Reorder.
 Drag has a clear handle and soft settling feedback. Menu-based movement and
