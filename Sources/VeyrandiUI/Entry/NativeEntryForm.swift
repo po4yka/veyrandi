@@ -109,6 +109,7 @@
                     }
                 } else {
                     TextField(text: binding(\.note, fallback: ""), axis: .vertical) { Text.shell("Note") }
+                        .focused($focusedField, equals: "native.entry.note")
                         .accessibilityIdentifier("native.entry.note")
                 }
             }
