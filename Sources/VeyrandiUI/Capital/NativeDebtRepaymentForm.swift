@@ -287,7 +287,7 @@
                 debtOwner(prepared)
                 if let unit = availableUnits.first(where: { $0.id == input.unit?.id }) {
                     LabeledContent {
-                        Text(verbatim: accountName(unit))
+                        Text(verbatim: accountName(unit)).foregroundStyle(Color.primary)
                     } label: {
                         Text.shell("Account")
                     }
@@ -304,17 +304,17 @@
                 if let cash = projectedCash(prepared) {
                     original("Account balance after repayment", cash, id: "native.debt.payment.review.cash")
                 } else {
-                    Text.shell("Unavailable")
+                    Text.shell("Unavailable").foregroundStyle(Color.primary)
                 }
                 if let day = NativeFinancialDay.display(input.date) {
                     LabeledContent {
-                        Text(day, style: .date)
+                        Text(day, style: .date).foregroundStyle(Color.primary)
                     } label: {
                         Text.shell("Date")
                     }
                 }
             } header: {
-                Text.shell("Review repayment")
+                Text.shell("Review repayment").foregroundStyle(Color.primary)
             }
         }
         private func debtOwner(_ prepared: NativeDebtRepaymentPrepared) -> some View {
@@ -323,17 +323,19 @@
                     Text(
                         verbatim: hidden
                             ? String(localized: "Debt", bundle: .module)
-                            : prepared.review.source.debt.definition.name)
+                            : prepared.review.source.debt.definition.name
+                    ).foregroundStyle(Color.primary)
                 } label: {
                     Text.shell("Debt")
                 }
                 LabeledContent {
                     if hidden {
-                        Text.shell("Amounts are hidden")
+                        Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                     } else {
                         Text.shell(
                             prepared.review.source.debt.definition.direction == .owed
-                                ? "Money I owe" : "Money owed to me")
+                                ? "Money I owe" : "Money owed to me"
+                        ).foregroundStyle(Color.primary)
                     }
                 } label: {
                     Text.shell("Direction")
@@ -343,9 +345,10 @@
         private func original(_ title: LocalizedStringKey, _ value: Money, id: String = "") -> some View {
             LabeledContent {
                 if hidden {
-                    Text.shell("Amounts are hidden")
+                    Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                 } else {
-                    Text(verbatim: Localizer(locale: locale).money(value)).monospacedDigit()
+                    Text(verbatim: Localizer(locale: locale).money(value)).monospacedDigit().foregroundStyle(
+                        Color.primary)
                 }
             } label: {
                 Text.shell(title)
@@ -361,13 +364,14 @@
             }
             return LabeledContent {
                 if hidden {
-                    Text.shell("Amounts are hidden")
+                    Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                 } else if let money {
                     Text(
                         verbatim: (money.quantization.wasRounded ? "≈ " : "")
-                            + Localizer(locale: locale).money(money.money))
+                            + Localizer(locale: locale).money(money.money)
+                    ).foregroundStyle(Color.primary)
                 } else {
-                    Text.shell("Unavailable")
+                    Text.shell("Unavailable").foregroundStyle(Color.primary)
                 }
             } label: {
                 Text.shell(title)
