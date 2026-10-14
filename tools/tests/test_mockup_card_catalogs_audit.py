@@ -633,6 +633,59 @@ return out;"""
         self.assertGreaterEqual(data['ent-long']['lines'], 2, data)
 
 
+class NotificationAndSiriTests(unittest.TestCase):
+    """CC-13, CC-14: a notification title is not repeated in its body ("Planned payment" / "A planned payment is due tomorrow"); the app icon
+    placeholder is an app tile (the palette cover color with a building glyph), not a black box with a cross that reads as a broken image;
+    and the stack of two notifications names only what is visible (VoiceOver reads "1 more notification", not the title behind)."""
+
+    def test_the_default_notification_does_not_repeat_its_title_in_its_body(self):
+        for lang, title, body in (('en', 'Planned payment', 'Due tomorrow.'), ('ru', 'Запланированный платёж', 'Срок оплаты — завтра.')):
+            board = boards('card-use-cases.html', lang)['nt-default']
+            with self.subTest(lang=lang):
+                self.assertIn(title, board['text'])
+                self.assertIn(body, board['text'])
+                self.assertNotIn('planned payment is' if lang == 'en' else 'запланированного платежа', board['text'].lower())
+
+    def test_no_notification_body_repeats_its_title(self):
+        for lang in ('en', 'ru'):
+            for case, board in boards('card-use-cases.html', lang).items():
+                if not case.startswith('nt-') or case == 'nt-inbox':
+                    continue
+                m = re.search(r'class="ucy-ntti">([^<]*)</span>.*?class="ucy-ntb">([^<]*)<', board['html'])
+                with self.subTest(lang=lang, case=case):
+                    self.assertTrue(m, board['html'][:200])
+                    self.assertNotIn(m.group(1).lower().rstrip('.'), m.group(2).lower())
+
+    def test_the_app_icon_placeholder_is_a_tile_with_a_building_glyph(self):
+        glyphs = runtime('card-use-cases.html', "console.log(JSON.stringify({ landmark: page.run('LUCIDE.landmark'), vault: page.run('LUCIDE.vault') }));")
+        for lang in ('en', 'ru'):
+            for case in ('nt-default', 'nt-rent', 'si-groceries', 'si-remaining'):
+                html = boards('card-use-cases.html', lang)[case]['html']
+                with self.subTest(lang=lang, case=case):
+                    self.assertIn(glyphs['landmark'], html)
+                    self.assertNotIn(glyphs['vault'], html)
+
+    def test_the_stack_names_only_what_is_visible(self):
+        for lang, tail in (('en', '1 more notification'), ('ru', '1 ещё уведомление')):
+            board = boards('card-use-cases.html', lang)['nt-stack']
+            reads = ' '.join(board['reads'])
+            with self.subTest(lang=lang):
+                self.assertNotIn('Transport', reads)
+                self.assertNotIn('Транспорт', reads)
+                self.assertIn(tail, reads)
+
+    ICON = """
+const el = document.querySelector('[data-case="nt-rent"] .ucy-icon');
+const cs = getComputedStyle(el), probe = document.createElement('i'); probe.style.color = 'var(--cv-deep)'; el.appendChild(probe);
+const deep = getComputedStyle(probe).color; probe.remove();
+return { bg: cs.backgroundColor, deep, color: cs.color };"""
+
+    def test_the_icon_tile_uses_the_palette_cover_color(self):
+        data = page('card-use-cases.html', EN, self.ICON)
+        self.assertEqual(data['bg'], data['deep'], data)
+        self.assertEqual(data['color'], 'rgb(255, 255, 255)')
+
+
 class LeadHeaderTests(unittest.TestCase):
     """CC-01, CC-04: the lead header is the header of root-screens.html (a 34 pt large title, the space as its subtitle, and a
     period stepper or an as-of date), and the first board is the root default state (in progress, Estimate). The header wraps,

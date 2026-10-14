@@ -696,7 +696,8 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 /* the Lock Screen: a solid dark wallpaper placeholder in every appearance; the material is the dark one */
 .app .pagebg.ucy-lock{background:#1C1C1E;--ucy-mat:rgba(255,255,255,.14);--ucy-edge:rgba(255,255,255,.10);--lead:#3A3A3C;--lead-fill:rgba(255,255,255,.12);--ucy-track:rgba(255,255,255,.22);color:var(--lead-ink)}
 /* the app icon placeholder: a rounded tile (22 % corners) in the label color with the vault glyph in the surface color */
-.ucy-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border-radius:22%;background:var(--lead-ink);color:var(--lead)}
+/* the placeholder of the app icon: a solid tile in the palette cover color with a white building glyph (a black box with a cross read as a broken image) */
+.ucy-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border-radius:22%;background:var(--cv-deep);color:#FFF}
 .ucy-icon .lc{width:62%;height:62%;stroke-width:2}
 .ucy-app{font-weight:600}
 
@@ -2375,7 +2376,7 @@ function ucyRu(n, forms) {
 const ucyDue = (n, lang) => (lang === 'ru' ? `${n} ${ucyRu(n, ['платёж', 'платежа', 'платежей'])}` : `${n} due`);
 const ucyChanges = (n, lang) => (lang === 'ru' ? `${n} ${ucyRu(n, ['изменение', 'изменения', 'изменений'])}` : `${n} change${n === 1 ? '' : 's'}`);
 /* the app icon placeholder: a neutral rounded tile with the vault glyph; the real icon artwork replaces it */
-const ucyIconTile = (cls = '') => `<span class="ucy-icon${cls ? ' ' + cls : ''}" aria-hidden="true">${lc('vault')}</span>`;
+const ucyIconTile = (cls = '') => `<span class="ucy-icon${cls ? ' ' + cls : ''}" aria-hidden="true">${lc('landmark')}</span>`;
 /* a hidden amount in running text: the currency symbol stays next to the placeholder */
 const ucyHid = (cur, lang) => (lang === 'ru' ? `•••• ${SYM[cur] || cur}` : `${SYM[cur] || cur}••••`);
 /* a caption from parts: a plain part is secondary, { b } is the label color at Medium, { v } a value in the label color; the separator sticks to the next part */
@@ -2586,11 +2587,11 @@ function ucyNotif(lang, S, c) {
   const msgs = c.messages;
   const stack = msgs.length > 1;
   const html = `<div class="pagebg ucy-root ucy-sys"><div class="ucy-stack">${ucyBanner(msgs[0], lang)}${stack ? '<div class="ucy-peek" aria-hidden="true"></div>' : ''}</div></div>`;
-  const reads = ucyNtSpoken(msgs[0], lang) + (stack ? `. ${msgs.length - 1} ${lang === 'ru' ? 'ещё' : 'more'}: ${ucyL(msgs[1].title, lang)}` : '');
+  const reads = ucyNtSpoken(msgs[0], lang) + (stack ? `. ${msgs.length - 1} ${lang === 'ru' ? 'ещё уведомление' : 'more notification' + (msgs.length > 2 ? 's' : '')}` : '');
   return { html, reads, actions: [{ t: T(c.route || 'Open the record', lang), icon: sf('chevron.forward') }] };
 }
 const UCY_MSG = {
-  generic: { title: ['Planned payment', 'Запланированный платёж'], body: ['A planned payment is due tomorrow.', 'Завтра срок запланированного платежа.'] },
+  generic: { title: ['Planned payment', 'Запланированный платёж'], body: ['Due tomorrow.', 'Срок оплаты — завтра.'] },
   rent: { title: ['Rent is due tomorrow', 'Завтра срок оплаты аренды'], body: ['€702.00 from Everyday.', '702,00 € со счёта Everyday.'] },
   rentHidden: { title: ['Rent is due tomorrow', 'Завтра срок оплаты аренды'], body: ['From Everyday. Amounts are hidden.', 'Со счёта Everyday. Суммы скрыты.'] },
   budget: { title: ['Transport envelope', 'Конверт «Транспорт»'], body: ['Over by €66.22 this month.', 'Перерасход 66,22 € в этом месяце.'] },
@@ -3174,6 +3175,7 @@ function renderNotes() {
       <li>Copy (owner decision 7): the English and Russian copy of the app layer is in sentence case, with no em dash in English, no exclamation mark, and no emoji; the empty-state action reads Add a record, as on the root. <code>CopyRulesTests</code> checks the drawn text and the VoiceOver text of every board; the counterexample is the one exempt board.</li>
       <li>Counterexample (CC-16): the board with praise and a zero is tagged Not allowed, dimmed, and stamped in the review color, so it cannot be taken for a valid card.</li>
       <li>Title mark (CC-15): the chip of a page title keeps its sticker tile when the name is long; the name wraps beside the tile inside a rounded capsule. A chip in a sentence still takes the plain form when it does not fit (DESIGN.md section 4).</li>
+      <li>Notifications and Siri (CC-13, CC-14): the default notification keeps its generic title and a short body (Planned payment, Due tomorrow), so the title is not repeated in the body. The app icon placeholder of the notification and the Siri snippet is a tile in the palette cover color with a building glyph, not a black box with a cross that reads as a broken image. VoiceOver reads a stack as "1 more notification", not the title of the notification behind.</li>
     </ul>
     <h2>Decided 2026-10-08</h2>
     <ul>

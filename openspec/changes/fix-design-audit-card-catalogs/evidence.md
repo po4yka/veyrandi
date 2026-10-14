@@ -73,6 +73,10 @@ TDD applies at the template boundary (Node VM and headless Chrome tests in `tool
 
 - Red: `TitleMarkTests` (headless Chrome): the long category chip of the page title had the plain form (no tile). Green: the title chip keeps the sticker form for the short and the long name, stays inside the card, and the long name wraps to two lines. Renders: `uc-k1.png` (before), `uc-k2.png` (after).
 
+## 3.2 Notifications and Siri (CC-13, CC-14)
+
+- Red: `NotificationAndSiriTests` on the previous commit: 14 failing subtests (title repeated in the body, the vault glyph on a black tile, the stack reading the title behind). Green: 5 tests. Render: `uc-l1.png` (before), `uc-l2.png` (after).
+
 ## Declined findings
 
 None yet.
