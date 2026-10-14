@@ -19,7 +19,7 @@
 
 ## 3. Copy and review layer
 
-- [ ] 3.1 CC-12 and owner decision 7: hidden and empty sentences, EN copy rules.
+- [x] 3.1 CC-12 and owner decision 7: hidden and empty sentences, EN copy rules.
 - [x] 3.2 CC-13, CC-14: notification and Siri boards.
 - [x] 3.3 CC-16: the counterexample board is marked as a counterexample.
 - [x] 3.4 CC-17: a `show=decided` key hides the Not accepted and Proposal boards.

@@ -77,10 +77,16 @@ TDD applies at the template boundary (Node VM and headless Chrome tests in `tool
 
 - Red: `NotificationAndSiriTests` on the previous commit: 14 failing subtests (title repeated in the body, the vault glyph on a black tile, the stack reading the title behind). Green: 5 tests. Render: `uc-l1.png` (before), `uc-l2.png` (after).
 
+## 3.1 Hidden and empty sentences (CC-12)
+
+- Red: `HiddenAndEmptySentenceTests`: 22 failing subtests (fragments before "Amounts are hidden.", state words repeated, a second No budget board, the target twice). Green: 4 tests.
+- Partly declined: the Incomplete sentence "The expense is incomplete: no current rate for 1 record in GEL." repeats the hero word Incomplete, but DESIGN.md section 4 and the summary-card spec fix its text, so it is unchanged and the repetition test skips the Incomplete hero. The root Capital sentence ("Your net worth is incomplete: ...") is the root text.
+
 ## Declined findings
 
-None yet.
+- CC-20 (the card height changes by about 50 pt when amounts are hidden): declined. The hidden sentence is a different, shorter sentence by the owner decision of 2026-10-06 (DESIGN.md section 4), so the card is shorter by the missing lines (28 pt on the Overview lead, 115 pt on Planning, which also drops the figures row and the action). Reserving the height would add blank space that carries no content, and the catalogs have no chart whose tracks would keep the height, as the root screens do. Whether the native card animates the change or keeps its height is a motion decision (DESIGN.md section 10). Hand-off below.
 
 ## Hand-offs
 
+- `DESIGN.md` section 10 (motion) and section 4 (hidden variant): state whether a card keeps its height or animates the change when amounts are hidden (CC-20); the catalogs show the final states only.
 - `docs/design/README.md` (shared review state) and `docs/design/index.html`: the card catalogs have a new review key `show` (`all` default, `decided`). Add it to the key table of the README next to `chips`, `lead`, `card`, and `width` on the card catalogs.

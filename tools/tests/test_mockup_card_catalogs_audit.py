@@ -686,6 +686,51 @@ return { bg: cs.backgroundColor, deep, color: cs.color };"""
         self.assertEqual(data['color'], 'rgb(255, 255, 255)')
 
 
+class HiddenAndEmptySentenceTests(unittest.TestCase):
+    """CC-12: a hidden sentence is one whole sentence (subject, colon, what is hidden), not a fragment followed by "Amounts are hidden."; an empty
+    card does not say its state word three times (hero, caption, sentence)."""
+
+    HIDDEN = {'difference-card.html': ('hidden', 'hidden-incomplete', 'card-dark', 'stk-many-hidden', 'ru-hidden'),
+              'card-use-cases.html': ('ucs-budget-hidden', 'ucs-nw-hidden', 'ucs-trip-hidden', 'ucs-ins-hidden', 'ucs-goal-hidden', 'cur-hidden-code')}
+
+    @staticmethod
+    def sentence(board):
+        found = re.search(r'<p class="sent[^"]*">(.*?)</p>', board['html'])
+        return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', found.group(1))).replace(' ', ' ').replace(' ', ' ').replace('⁠', '') if found else ''
+
+    def test_every_hidden_sentence_is_one_whole_sentence(self):
+        for name, ids in self.HIDDEN.items():
+            for lang in ('en', 'ru'):
+                data = boards(name, lang)
+                for case in ids:
+                    text = self.sentence(data[case])
+                    with self.subTest(name=name, lang=lang, case=case):
+                        self.assertRegex(text, r'^[^.!?]+: (?:amounts|суммы)[^.!?]*(?:are hidden|скрыты)[^.!?]*\.$', text)
+
+    def test_an_empty_card_does_not_repeat_its_state_word_in_its_sentence(self):
+        found = 0
+        for name in CATALOGS:
+            for lang in ('en', 'ru'):
+                for case, board in boards(name, lang).items():
+                    hero = re.search(r'class="hero hero-state">([^<]*)<', board['html'])
+                    if not hero or hero.group(1) in ('Incomplete', 'Неполные данные'):
+                        continue  # the Incomplete sentence is fixed by DESIGN.md section 4 and the summary-card spec ("The expense is incomplete: ...")
+                    found += 1
+                    with self.subTest(name=name, lang=lang, case=case):
+                        self.assertNotIn(hero.group(1).lower(), self.sentence(board).lower(), board['text'])
+        self.assertGreaterEqual(found, 15)
+
+    def test_the_budget_group_has_no_second_empty_budget_board(self):
+        for lang in ('en', 'ru'):
+            ids = list(boards('card-use-cases.html', lang))
+            self.assertNotIn('ucs-budget-none', ids)
+            self.assertIn('empty-budget', ids)
+
+    def test_the_goal_with_no_deposit_does_not_repeat_the_target_in_its_caption(self):
+        board = boards('card-use-cases.html', 'en')['ucs-goal-none']
+        self.assertEqual(len(re.findall(r'5,000\.00', board['text'])), 1, board['text'])
+
+
 class LeadHeaderTests(unittest.TestCase):
     """CC-01, CC-04: the lead header is the header of root-screens.html (a 34 pt large title, the space as its subtitle, and a
     period stepper or an as-of date), and the first board is the root default state (in progress, Estimate). The header wraps,

@@ -910,11 +910,11 @@ const MSG = {
   incomeOnly: ['You earned {income} and recorded no expense.', 'Вы получили {income}; расходов не учтено.'],
   expenseOnly: ['You recorded no income and spent {expense}.', 'Доходов не учтено; вы потратили {expense}.'],
   tie: ['{a} and {b} share the largest amount, {amount} each.', '{a} и {b} делят наибольшую сумму: по {amount}.'],
-  empty: ['No records for {period}. Add a record or import a statement.', 'За {period} операций нет. Добавьте операцию или импортируйте выписку.'],
-  future: ['{month} has no records yet. Planned payments are on Planning.', '{month}: операций пока нет. Плановые платежи находятся в разделе «Планирование».'],
+  empty: ['Nothing is recorded for {period} yet. Add a record or import a statement.', 'За {period} ничего не записано. Добавьте операцию или импортируйте выписку.'],
+  future: ['Nothing is recorded for {month} yet. Planned payments are on Planning.', 'За {month} ничего не записано. Плановые платежи находятся в разделе «Планирование».'],
   incomplete: ['You earned {income}. The expense is incomplete: no current rate for {count}.', 'Вы получили {income}. Расход неполный: нет текущего курса для {count}.'],
   error: ['Records for {period} could not be loaded. Your saved records are unchanged.', 'За {period} не удалось загрузить операции. Сохранённые операции не изменились.'],
-  hidden: ['Cash flow for {period}. Amounts are hidden.', 'Движение денег за {period}: суммы скрыты.'],
+  hidden: ['Cash flow: amounts for {period} are hidden.', 'Движение денег: суммы за {period} скрыты.'],
   recordGel: ['1 record in GEL', '1 операции в GEL'],
 };
 function msg(key, lang, vars) { return MSG[key][lang === 'ru' ? 1 : 0].replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? ''); }
@@ -1148,7 +1148,7 @@ function ucCard(c, o = {}) {
     caption = '';
   } else if (state === 'hidden') {
     figure = ucHero({ kind: 'hidden', cur: c.hero && c.hero.cur }, cur, lang);
-    sentence = tplSentence(c.hiddenSentence || ['{subject} for {period}. Amounts are hidden.', '{subject} за {period}. Суммы скрыты.'], { subject: { plain: c.block || c.title }, period: { text: c.period || '' }, ...(c.vars || {}) }, lang, cur, c.sticker);
+    sentence = tplSentence(c.hiddenSentence || ['{subject}: amounts for {period} are hidden.', '{subject}: суммы за {period} скрыты.'], { subject: { plain: c.block || c.title }, period: { text: c.period || '' }, ...(c.vars || {}) }, lang, cur, c.sticker);
   } else {
     figure = ucHero(c.hero, cur, lang);
     sentence = tplSentence(c.sentence, c.vars, lang, cur, c.sticker);
@@ -1680,7 +1680,7 @@ const UCS_BUDGET = {
   screen: ['Planning', 'Планирование'], block: ['Budget', 'Бюджет'], month: ['Sep 2026', 'сент. 2026 г.'],
   route: ['Open Budget', 'Открыть «Бюджет»'], openIcon: 'chart.bar',
   actions: [{ label: ['Budget scope', 'Состав бюджета'], icon: 'info.circle' }, { label: ['Edit budget', 'Изменить бюджет'], icon: 'pencil' }],
-  hiddenSentence: ['Amounts are hidden. Spending against the limit through {date}, with {days} left.', 'Суммы скрыты. Расход относительно лимита по {date}. Осталось {days}.'],
+  hiddenSentence: ['Budget: amounts through {date} are hidden, with {days} left.', 'Бюджет: суммы по {date} скрыты; осталось {days}.'],
 };
 const UCS_CONVERSION = { label: ['Conversion basis', 'Основа пересчёта'], icon: 'info.circle' };
 /* the caption: no period (the stepper and the sentence name it) and no overspend (the hero is the overspend); Estimate only for a converted record */
@@ -1713,11 +1713,6 @@ const UCS_BUDGET_CASES = [
     hero: { kind: 'amount', value: 280.00 }, caption: [{ b: ['Remaining', 'Остаток'] }, '{period}', { i: ['Expense limit', 'Лимит расходов'], info: ['Budget scope', 'Состав бюджета'] }], figs: [ucsEven(133.33)], figsAt: 'caption',
     sentence: ['You spent {spent} of your {limit} limit through 24 Sep, with {days} left.', 'Вы потратили {spent} из лимита {limit} по 24 сен. Осталось {days}.'], vars: { ...ucsBudgetVars(120.00), days: { count: ['20 days', '20 дней'] } },
     why: 'A scenario: a budget period that starts on the 15th keeps its period phrase in the caption, because it differs from the month of the stepper (§4 Block content). Today is day 10 of 30: the even-pace amount is €133.33, and the sentence states the 20 days left once.' },
-  { id: 'ucs-budget-none', title: 'No budget', ...UCS_BUDGET, period: ['1–30 Sep', '1–30 сен'], actions: [],
-    hero: { kind: 'state', text: 'No budget' }, caption: [{ b: ['Budget', 'Бюджет'] }, ['no limit set', 'лимит не задан']],
-    sentence: ['A budget sets a limit for each category and shows what remains.', 'Бюджет задаёт лимит для каждой категории и показывает остаток.'],
-    action: { label: ['Set a budget', 'Задать бюджет'], icon: 'plus', prominent: true }, list: false,
-    why: 'An empty state with no fabricated figure (§13). The hero is a state word, the sentence states what a budget does in one fact, and Set a budget is the one action. It is prominent because the screen has nothing else to do.' },
   { id: 'ucs-budget-hidden', title: 'Hidden mode', ...UCS_BUDGET, state: 'hidden',
     hero: { kind: 'amount', value: fxN(UCS_B.remaining) }, caption: ucsBudgetCap(false), figs: [ucsEven(fxN(UCS_B.evenPace))], figsAt: 'caption',
     sentence: UCS_BUDGET_SENT, vars: ucsBudgetVars(fxN(UCS_B.spent)),
@@ -1736,7 +1731,7 @@ const UCS_NW = {
   screen: ['Capital', 'Капитал'], block: ['Net worth', 'Чистый капитал'], control: false, asof: ['As of 24 Sep', 'На дату 24 сен'],
   route: ['Open Net worth', 'Открыть «Чистый капитал»'], openIcon: 'chart.line.uptrend.xyaxis',
   actions: [{ label: ['Valuation basis', 'Основа оценки'], icon: 'info.circle' }, UCS_CONVERSION, { label: ['Snapshots', 'Снимки'], icon: 'rectangle.stack' }],
-  hiddenSentence: ['Net worth as of 24 Sep. Amounts are hidden.', 'Чистый капитал на 24 сен. Суммы скрыты.'],
+  hiddenSentence: ['Net worth: amounts as of 24 Sep are hidden.', 'Чистый капитал: суммы на 24 сен скрыты.'],
 };
 const ucsNwCap = (word) => [{ b: ['Net worth', 'Чистый капитал'] }, { b: word, info: ['Valuation basis', 'Основа оценки'] }];
 const UCS_NW_EST = ['Estimate', 'Оценка'];
@@ -1779,7 +1774,7 @@ const UCS_T = FIXTURE.trip;
 const UCS_TRIP = {
   screen: UCS_T.name, block: ['Trip', 'Поездка'], control: false, card: 'cover', cover: UCS_FIX.trip,
   route: ['Open trip', 'Открыть поездку'], openIcon: 'luggage', actions: [{ label: ['Trip summary', 'Итоги поездки'], icon: 'doc.text' }],
-  hiddenSentence: [`${UCS_T.name[0]}, day 3 of 7. Amounts are hidden.`, `${UCS_T.name[1]}, день 3 из 7. Суммы скрыты.`],
+  hiddenSentence: [`${UCS_T.name[0]}: amounts for day 3 of 7 are hidden.`, `${UCS_T.name[1]}: суммы за день 3 из 7 скрыты.`],
 };
 const UCS_TRIP_DAY = (d = 3) => ({ v: [`day ${d} of 7`, `день ${d} из 7`] });
 const UCS_TRIP_CAP = [{ b: ['Spent', 'Потрачено'] }, { v: ucsPair('of {} planned', 'из {} по плану', fxN(UCS_T.planned)) }, UCS_TRIP_DAY()];
@@ -1835,7 +1830,7 @@ const UCS_TRIP_CASES = [
 const UCS_INS = {
   screen: ['Insight', 'Наблюдение'], block: ['Average a month', 'В среднем за месяц'], control: false,
   route: ['Open the records', 'Открыть операции'], openIcon: 'list.bullet.rectangle',
-  hiddenSentence: ['Average spending a month, last 12 months. Amounts are hidden.', 'Средний расход в месяц за последние 12 месяцев. Суммы скрыты.'],
+  hiddenSentence: ['Average spending: amounts for the last 12 months are hidden.', 'Средний расход: суммы за последние 12 месяцев скрыты.'],
 };
 const UCS_INS_CAP = [{ b: ['Average a month', 'В среднем за месяц'] }, { v: ['last 12 months', 'последние 12 месяцев'] }];
 /* a recurring payment that the app detected: the Gym of the root Upcoming list, 35.00 on the 5th of each month */
@@ -1930,7 +1925,7 @@ const UCS_G = FIXTURE.goal;
 const UCS_GOAL = {
   screen: UCS_G.name, block: UCS_G.name, control: false, proposal: true, open: true,
   route: ['Open goal', 'Открыть цель'], openIcon: 'flag', actions: [{ label: ['Edit goal', 'Изменить цель'], icon: 'pencil' }],
-  hiddenSentence: ['The goal Emergency fund. Amounts are hidden.', 'Цель «Резервный фонд». Суммы скрыты.'],
+  hiddenSentence: ['Emergency fund: amounts are hidden.', 'Резервный фонд: суммы скрыты.'],
 };
 /* the target in the caption; the next deposit date is the chip of the sentence, so the caption does not repeat it */
 const UCS_GOAL_CAP = [{ b: ['Saved', 'Отложено'] }, { v: ucsPair('of {}', 'из {}', fxN(UCS_G.target)) }];
@@ -1957,8 +1952,8 @@ const UCS_GOAL_CASES = [
     vars: { target: { amount: fxN(UCS_G.target) }, date: { text: ['20 Sep', '20 сен'] } },
     why: 'A complete goal. No status word and no button: Close goal is a menu item, shown here with the context menu open. The sentence does not repeat the hero: it states the target and the date reached.' },
   { id: 'ucs-goal-none', title: 'Not started', sub: 'scenario', ...UCS_GOAL,
-    hero: { kind: 'state', text: 'No deposits' }, caption: UCS_GOAL_CAP,
-    sentence: ['No money is set aside for this goal yet.', 'На эту цель пока ничего не отложено.'],
+    hero: { kind: 'state', text: 'No deposits' }, caption: [{ b: ['Saved', 'Отложено'] }],
+    sentence: ['The target is {target}. Add money to start.', 'Цель — {target}. Добавьте деньги, чтобы начать.'], vars: { target: { amount: fxN(UCS_G.target) } },
     action: { ...UCS_GOAL_ADD, prominent: true },
     why: 'An empty goal shows a state hero and no fabricated progress. The sentence has no chip. Add money is the one action.' },
   { id: 'ucs-goal-hidden', title: 'Hidden mode', ...UCS_GOAL, state: 'hidden',
@@ -2593,7 +2588,7 @@ function ucyNotif(lang, S, c) {
 const UCY_MSG = {
   generic: { title: ['Planned payment', 'Запланированный платёж'], body: ['Due tomorrow.', 'Срок оплаты — завтра.'] },
   rent: { title: ['Rent is due tomorrow', 'Завтра срок оплаты аренды'], body: ['€702.00 from Everyday.', '702,00 € со счёта Everyday.'] },
-  rentHidden: { title: ['Rent is due tomorrow', 'Завтра срок оплаты аренды'], body: ['From Everyday. Amounts are hidden.', 'Со счёта Everyday. Суммы скрыты.'] },
+  rentHidden: { title: ['Rent is due tomorrow', 'Завтра срок оплаты аренды'], body: ['Due from Everyday. Amounts are hidden.', 'Спишется со счёта Everyday. Суммы скрыты.'] },
   budget: { title: ['Transport envelope', 'Конверт «Транспорт»'], body: ['Over by €66.22 this month.', 'Перерасход 66,22 € в этом месяце.'] },
   space: { title: FIXTURE.trip.name, body: ['Anna added €42.00.', 'Анна добавила 42,00 €.'] },
 };
@@ -2960,7 +2955,7 @@ const UC_CASES_GROUPS = [
       { ...UCC_EMPTY_BUDGET, id: 'empty-budget', title: 'No budget', why: 'Planning without a limit. The state word replaces the hero, the caption names the month, and Set a budget is the one action. The sentence names what the limit gives in words, not by block labels.' },
       { id: 'empty-trip', title: 'No records in a trip', screen: FIXTURE.trip.name, control: false, period: FIXTURE.trip.dates,
         hero: { kind: 'state', text: 'No records' }, caption: ['{period}'],
-        sentence: ['No records for {period} yet. Link records you already have.', 'За {period} операций пока нет. Привяжите существующие операции.'],
+        sentence: ['Nothing is recorded for {period} yet. Link records you already have.', 'За {period} ничего не записано. Привяжите существующие операции.'],
         vars: { period: { text: FIXTURE.trip.dates } },
         action: { label: ['Link existing records', 'Привязать операции'], icon: 'link' }, list: false, hide: false,
         why: 'An empty context names the context once, in the title, and gives the period in the caption. Link existing records is the content button, as §8 asks; Add stays in the toolbar, so the card keeps one action.' },
@@ -3176,6 +3171,7 @@ function renderNotes() {
       <li>Counterexample (CC-16): the board with praise and a zero is tagged Not allowed, dimmed, and stamped in the review color, so it cannot be taken for a valid card.</li>
       <li>Title mark (CC-15): the chip of a page title keeps its sticker tile when the name is long; the name wraps beside the tile inside a rounded capsule. A chip in a sentence still takes the plain form when it does not fit (DESIGN.md section 4).</li>
       <li>Notifications and Siri (CC-13, CC-14): the default notification keeps its generic title and a short body (Planned payment, Due tomorrow), so the title is not repeated in the body. The app icon placeholder of the notification and the Siri snippet is a tile in the palette cover color with a building glyph, not a black box with a cross that reads as a broken image. VoiceOver reads a stack as "1 more notification", not the title of the notification behind.</li>
+      <li>Hidden and empty sentences (CC-12): a hidden sentence is one whole sentence ("Cash flow: amounts for 1–24 Sep are hidden."), not a fragment followed by "Amounts are hidden.". An empty card does not repeat its state word: "No records" is followed by "Nothing is recorded for 1–24 Sep yet", and the goal without deposits names its target once. The second "No budget" board of the budget group is removed; the empty-state group has it.</li>
     </ul>
     <h2>Decided 2026-10-08</h2>
     <ul>
