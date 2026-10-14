@@ -191,3 +191,9 @@ Declined findings are listed here with the reason.
 - Red: `test_the_plans_page_puts_search_and_filters_in_one_row`: the page stacked the search pill, a Filters cell, and the segmented control above two plans.
 - Fix: the Filters control is a 44 pt button at the end of the search row (it keeps the `px-filters` action, a label, and a tint when a filter is active); the separate Filters cell is gone and Clear filters shows only while a filter is active. The segmented control stays: the page has Purchases and Expenses.
 - Green: the new test passes; `test_plan_workflows` 21 (the search, filter, and clear journeys). Render: `.local-output/fix-pc/plans-after.png`.
+
+## PC-29 Price history step
+
+- Red: `test_every_price_step_names_its_date`: the price chart of a subscription labeled its steps "€12.99" and "€15.99", with no day for the change.
+- Fix: a step after the first reads "€15.99 · 22 Nov" (RU «22 нояб.»). The first step starts at the subscription start, which the Terms rows below the chart already name.
+- Green: the new test passes; `test_root_mockup_sub_*` 37. Render: `.local-output/fix-pc/price-after.png`.

@@ -495,6 +495,17 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             assert.equal(row.querySelector('[data-action="px-filters"]').getAttribute('aria-label'), 'Filters');
         """)
 
+    # PC-29
+    def test_every_price_step_names_its_date(self):
+        self.assert_script("""
+            run("S.screen='planning'; render(); UI.page='subscription:Video streaming'; render()");
+            const labels = qa('.sw-price text.sw-pl').map((t) => t.textContent.replace(/\\u00a0/g, ' '));
+            assert.equal(labels.length, 2, 'two steps: ' + labels.join('|'));
+            assert.ok(/22 Nov/.test(labels[1]) && /15\\.99/.test(labels[1]), 'the price change names its date: ' + labels.join('|'));
+            run("S.lang='ru'; render()");
+            assert.ok(/22 нояб/.test(qa('.sw-price text.sw-pl')[1].textContent), 'RU');
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """
