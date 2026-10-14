@@ -20,14 +20,16 @@
         @State private var askDiscard = false
         @FocusState private var focused: String?
         @State private var typedFields: Set<String> = []
+        @State private var recovery: NativePlanningDraftSession?
+        private let restoring: NativePlanningDraft?
         private let inputLocale: Locale
         private var prepared: NativeBudgetPrepared? { submission?.pending }
-        private var saved: Bool { submission?.saved == true }
-        private var busy: Bool { submission?.isSubmitting == true }
+        private var saved: Bool { submission?.saved == true || recovery?.saved == true }
+        private var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
         private var failure: NativeLedgerSession.Failure? { submission?.failure }
 
-        init(input: NativeBudgetInput, locale: Locale) {
-            _input = State(initialValue: input); inputLocale = locale
+        init(input: NativeBudgetInput, locale: Locale, draft: NativePlanningDraft?) {
+            _input = State(initialValue: input); inputLocale = locale; restoring = draft
             func text(_ money: Money?) -> String {
                 money?.amount.decimalValue.formatted(
                     .number.locale(locale)
@@ -37,17 +39,27 @@
             _capText = State(initialValue: text(input.original?.schedule.rollover.cap))
             let cycle = BudgetCycleUnit.split(input.cycle)
             _interval = State(initialValue: cycle.1); _cycleUnit = State(initialValue: cycle.0)
+            if case .budget(_, let limit, let cap) = draft?.content {
+                _limitText = State(initialValue: limit); _capText = State(initialValue: cap)
+            }
         }
 
         var body: some View {
             NavigationStack {
                 Group {
-                    if saved { completion } else { editor }
+                    if saved {
+                        completion
+                    } else if recovery == nil || (recovery?.busy == true && submission == nil) {
+                        ProgressView()
+                    } else {
+                        editor
+                    }
                 }
                 .navigationTitle(Text.shell(input.original == nil ? "New budget" : "Edit budget"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     if !saved {
+                        NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }
                         ToolbarItemGroup(placement: .keyboard) {
                             Spacer()
                             Button {
@@ -68,12 +80,19 @@
                     }
                 }
             }
+            .nativePlanningDraftLifecycle(
+                recovery: $recovery, restoring: restoring, input: rawContent, locale: inputLocale
+            )
             .interactiveDismissDisabled(!saved)
             .onChange(of: focused) { _, _ in typedFields.removeAll() }
             .onChange(of: input.currency) { _, _ in focused = nil }
             .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $askDiscard) {
                 Button(role: .destructive) {
-                    dismiss()
+                    Task {
+                        if let submission, !(await submission.reviewAgain()) { return }
+                        guard await recovery?.discard() == true else { return }
+                        dismiss()
+                    }
                 } label: {
                     Text.shell("Discard changes")
                 }
@@ -88,6 +107,7 @@
             Form {
                 identitySection
                 scheduleSection
+                NativePlanningDraftFailure(recovery: recovery)
                 if invalid || failure != nil {
                     Section {
                         Text.shell(
@@ -96,7 +116,7 @@
                                 : "Check the budget fields and current source. Your entries remain available.")
                         if prepared != nil, failure != .unknownOutcome {
                             Button {
-                                submission?.reviewAgain()
+                                Task { await reviewAgain() }
                             } label: {
                                 Text.shell("Review changes")
                             }
@@ -128,14 +148,14 @@
                         Text.shell(LocalizedStringKey(unit.rawValue)).tag(unit)
                     }
                 } label: {
-                    Text.shell("Repeat every")
+                    Text.shell("Cycle unit")
                 }
                 .accessibilityIdentifier("native.budget.cycle")
                 Stepper(value: $interval, in: 1...1000) {
                     LabeledContent {
                         Text(interval, format: .number)
                     } label: {
-                        Text.shell("Repeat every")
+                        Text.shell("Interval")
                     }
                 }
                 .accessibilityIdentifier("native.budget.interval")
@@ -189,9 +209,57 @@
             .disabled(busy || prepared != nil)
         }
 
+    }
+
+    extension NativeBudgetForm {
+        private var acceptedPlan: BudgetPlan? {
+            guard saved, let book = ledger.book,
+                let receipt = book.journal.first(where: { $0.command.identity.operationID == input.operationID }),
+                let operation = receipt.command.operations.first(where: {
+                    if case .budget(let value) = $0 { value.budget.id == input.budgetID } else { false }
+                }), case .budget(let recorded) = operation
+            else { return nil }
+            let target = LedgerEntityReference.budget(.init(spaceID: book.spaceID, id: input.budgetID))
+            let revision = book.revisions.first { $0.command.id == receipt.result.id && $0.target == target }?.revision
+            return book.planning.budgets.first {
+                $0.budget.id == input.budgetID && $0.budget.metadata.revision == revision
+            }
+                ?? recorded
+        }
+        private func acceptedSummary(_ plan: BudgetPlan) -> some View {
+            Group {
+                LabeledContent {
+                    Text(verbatim: plan.budget.definition.name)
+                } label: {
+                    Text.shell("Name")
+                }
+                .accessibilityElement(children: .combine).accessibilityIdentifier("native.budget.saved.name")
+                LabeledContent {
+                    Text(verbatim: plan.budget.definition.currency.code)
+                } label: {
+                    Text.shell("Currency")
+                }
+                .accessibilityElement(children: .combine).accessibilityIdentifier("native.budget.saved.currency")
+                if let limit = plan.schedule.limit {
+                    LabeledContent {
+                        if hidden {
+                            Text.shell("Amounts are hidden")
+                        } else {
+                            Text(verbatim: Localizer(locale: inputLocale).money(limit)).monospacedDigit()
+                        }
+                    } label: {
+                        Text.shell("Limit")
+                    }
+                    .accessibilityElement(children: .combine).accessibilityIdentifier("native.budget.saved.limit")
+                }
+            }
+        }
         private var completion: some View {
             Form {
-                Section { Text.shell("Budget saved").accessibilityIdentifier("native.budget.saved") }
+                Section {
+                    Text.shell("Budget saved").accessibilityIdentifier("native.budget.saved")
+                    if let plan = acceptedPlan { acceptedSummary(plan) }
+                }
                 Section {
                     Button {
                         dismiss()
@@ -220,6 +288,22 @@
             } catch { return nil }
         }
 
+        private var rawContent: NativePlanningDraftContent? {
+            var value = input; value.cycle = cycleUnit.cycle(interval)
+            return .budget(value, limitText: limitText, capText: capText)
+        }
+
+        private func reviewAgain() async {
+            guard let fresh = try? input.startingFreshReview() else { invalid = true; return }
+            if let submission, !(await submission.reviewAgain()) { return }
+            guard await recovery?.discard() == true else { return }
+            input = fresh; invalid = false
+            if let rawContent {
+                let model = NativePlanningDraftSession(ledger: ledger)
+                recovery = model
+                await model.start(content: rawContent, locale: inputLocale)
+            }
+        }
         private func save() {
             guard !busy else { return }
             do {
@@ -236,7 +320,13 @@
                 }
                 focused = nil; invalid = false
                 Task {
+                    guard let recovery, let review = model.pending else { invalid = true; return }
+                    if let rawContent { recovery.updateInput(rawContent) }
+                    guard await recovery.stage(review.command, expectedBasis: review.expectedBasis, at: Date()) else {
+                        invalid = true; return
+                    }
                     await model.submit(at: Date())
+                    if model.saved { await recovery.finishAccepted() }
                 }
             } catch { invalid = true }
         }

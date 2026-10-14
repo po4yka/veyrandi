@@ -37,7 +37,7 @@
                     }
                 }
             }
-            .sheet(item: $editor) { route in NativeBudgetForm(input: route.input, locale: locale) }
+            .sheet(item: $editor) { route in NativeBudgetForm(input: route.input, locale: locale, draft: nil) }
         }
 
         private func terms(_ plan: BudgetPlan) -> some View {

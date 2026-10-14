@@ -1,6 +1,7 @@
 public import Foundation
 public import Observation
 public import VeyrandiApplication
+import VeyrandiCore
 
 /// One cash-assignment review owns its submitted command and outcome independently of another financial action.
 @MainActor @Observable
@@ -30,10 +31,18 @@ public final class NativeCashBudgetAssignmentSubmission {
     }
 
     @discardableResult
-    public func reviewAgain() -> Bool {
-        guard !isSubmitting, !saved, failure != .unknownOutcome else { return false }
-        pending = nil
-        failure = nil
-        return true
+    public func reviewAgain() async -> Bool {
+        guard !isSubmitting, !saved, !ledger.isSaving, !ledger.isLoading else { return false }
+        guard let review = pending else { failure = nil; return true }
+        isSubmitting = true
+        defer { isSubmitting = false }
+        let outcome = await ledger.abandonReviewedCommand(
+            operationID: review.command.identity.operationID, payloadDigest: review.command.identity.payloadDigest,
+            expectedBasis: review.expectedBasis)
+        switch outcome {
+        case .discarded: pending = nil; failure = nil; return true
+        case .saved: saved = true; failure = nil; return false
+        case .blocked: failure = ledger.failure ?? .unknownOutcome; return false
+        }
     }
 }

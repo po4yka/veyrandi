@@ -18,46 +18,64 @@
         @State private var askDiscard = false
         @State private var typedAmount = false
         @FocusState private var focused: Bool
+        @State private var recovery: NativePlanningDraftSession?
+        private let restoring: NativePlanningDraft?
         private let inputLocale: Locale
         private let isRelease: Bool
-        private var saved: Bool { submission?.saved == true }
-        private var busy: Bool { submission?.isSubmitting == true }
+        private var saved: Bool { submission?.saved == true || recovery?.saved == true }
+        private var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
         private var prepared: NativeCashBudgetUsePrepared? { submission?.pending }
         private var failure: NativeLedgerSession.Failure? { submission?.failure }
         private var currency: Currency? { input.budget.plan.budget.definition.currency }
 
-        init(input: NativeCashBudgetUseInput, locale: Locale) {
-            _input = State(initialValue: input); inputLocale = locale
+        init(input: NativeCashBudgetUseInput, locale: Locale, draft: NativePlanningDraft?) {
+            _input = State(initialValue: input); inputLocale = locale; restoring = draft
             if case .released = input.choice { isRelease = true } else { isRelease = false }
+            if case .cashUse(_, let text) = draft?.content { _amountText = State(initialValue: text) }
+            if case .consumed(_, let component) = input.choice {
+                _actualKey = State(initialValue: component.rawValue.uuidString)
+            }
         }
 
         var body: some View {
             NavigationStack {
-                Group { if saved { completion } else { editor } }
-                    .navigationTitle(Text.shell(isRelease ? "Release reserved cash" : "Use reserved cash"))
-                    .toolbarTitleDisplayMode(.inline)
-                    .toolbar {
-                        if !saved {
-                            ToolbarItem(placement: .cancellationAction) {
-                                Button {
-                                    askDiscard = true
-                                } label: {
-                                    Text.shell("Cancel")
-                                }
-                                .disabled(busy || failure == .unknownOutcome)
+                Group {
+                    if saved {
+                        completion
+                    } else if recovery == nil || (recovery?.busy == true && submission == nil) {
+                        ProgressView()
+                    } else {
+                        editor
+                    }
+                }
+                .navigationTitle(Text.shell(isRelease ? "Release reserved cash" : "Use reserved cash"))
+                .toolbarTitleDisplayMode(.inline)
+                .toolbar {
+                    if !saved {
+                        NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button {
+                                askDiscard = true
+                            } label: {
+                                Text.shell("Cancel")
                             }
-                            ToolbarItemGroup(placement: .keyboard) {
-                                Spacer()
-                                Button {
-                                    focused = false
-                                } label: {
-                                    Text.shell("Done")
-                                }
-                                .accessibilityIdentifier("native.budget.cash.use.inputDone")
+                            .disabled(busy || failure == .unknownOutcome)
+                        }
+                        ToolbarItemGroup(placement: .keyboard) {
+                            Spacer()
+                            Button {
+                                focused = false
+                            } label: {
+                                Text.shell("Done")
                             }
+                            .accessibilityIdentifier("native.budget.cash.use.inputDone")
                         }
                     }
+                }
             }
+            .nativePlanningDraftLifecycle(
+                recovery: $recovery, restoring: restoring, input: rawContent, locale: inputLocale
+            )
             .interactiveDismissDisabled(!saved)
             .onChange(of: focused) { _, _ in typedAmount = false }
             .onChange(of: hidden) { _, _ in
@@ -74,7 +92,11 @@
             }
             .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $askDiscard) {
                 Button(role: .destructive) {
-                    dismiss()
+                    Task {
+                        if let submission, !(await submission.reviewAgain()) { return }
+                        guard await recovery?.discard() == true else { return }
+                        dismiss()
+                    }
                 } label: {
                     Text.shell("Discard changes")
                 }
@@ -123,6 +145,7 @@
                     Text.shell(isRelease ? "Released funding" : "Consumed funding")
                         .font(.footnote).foregroundStyle(.secondary)
                 }.disabled(busy || prepared != nil)
+                NativePlanningDraftFailure(recovery: recovery)
                 if invalid || failure != nil { failureSection }
             }
             .accessibilityIdentifier("native.budget.cash.use.form")
@@ -161,6 +184,9 @@
             }
         }
 
+    }
+
+    extension NativeCashBudgetUseForm {
         private var failureSection: some View {
             Section {
                 Text.shell(
@@ -169,7 +195,7 @@
                         : "Check the funding use and current backing. Your entries remain available.")
                 if prepared != nil || invalid, failure != .unknownOutcome {
                     Button {
-                        reviewAgain()
+                        Task { await reviewAgain() }
                     } label: {
                         Text.shell("Review changes")
                     }
@@ -273,20 +299,9 @@
                 } label: {
                     Text.shell("Category")
                 }
-                periodDate("Start date", input.period.definition.dates.start)
-                periodDate("End date", input.period.definition.dates.end)
-            }
-        }
-
-        private func periodDate(_ title: LocalizedStringKey, _ day: FinancialDate) -> some View {
-            LabeledContent {
-                if let date = NativeFinancialDay.display(day) {
-                    Text(verbatim: date.formatted(.dateTime.locale(inputLocale).year().month().day()))
-                } else {
-                    Text.shell("Unavailable")
-                }
-            } label: {
-                Text.shell(title)
+                NativePlanningPeriodDate(
+                    title: "Start date", day: input.period.definition.dates.start, locale: inputLocale)
+                NativePlanningPeriodDate(title: "End date", day: input.period.definition.dates.end, locale: inputLocale)
             }
         }
 
@@ -332,10 +347,10 @@
             guard let currency, input.choice != nil else { return nil }
             return try? LocalizedMoneyInput.parse(amountText, currency: currency, locale: inputLocale)
         }
-        private func reviewAgain() {
-            guard submission == nil || submission?.reviewAgain() == true,
-                let day = NativeFinancialDay.current()
-            else { return }
+        private var rawContent: NativePlanningDraftContent? { .cashUse(input, amountText: amountText) }
+
+        private func reviewAgain() async {
+            guard let day = NativeFinancialDay.current() else { invalid = true; return }
             guard let book = ledger.book,
                 let plan = book.planning.budgets.first(where: { $0.budget.id == input.budget.plan.budget.id }),
                 let targetRef = plan.fundingTarget,
@@ -346,6 +361,8 @@
                 let period = plan.periods.first(where: { $0.id == input.period.id }),
                 let allocation = book.planning.allocations.first(where: { $0.id == input.allocation.id })
             else { invalid = true; return }
+            if let submission, !(await submission.reviewAgain()) { return }
+            guard await recovery?.discard() == true else { return }
             if plan.budget.definition.currency != currency { amountText = "" }
             actualKey = nil
             input = .init(
@@ -353,6 +370,11 @@
                 timeZoneIdentifier: TimeZone.current.identifier)
             if isRelease { input.choice = .released(confirmedProtectedRelease: false) }
             invalid = false
+            if let rawContent {
+                let model = NativePlanningDraftSession(ledger: ledger)
+                recovery = model
+                await model.start(content: rawContent, locale: inputLocale)
+            }
         }
         private func save() {
             guard !busy else { return }
@@ -367,13 +389,17 @@
                     guard model.prepare(review) else { invalid = true; return }
                 }
                 focused = false; invalid = false
-                Task { await model.submit(at: Date()) }
+                Task {
+                    guard let recovery, let review = model.pending else { invalid = true; return }
+                    if let rawContent { recovery.updateInput(rawContent) }
+                    guard await recovery.stage(review.command, expectedBasis: review.expectedBasis, at: Date()) else {
+                        invalid = true; return
+                    }
+                    await model.submit(at: Date())
+                    if model.saved { await recovery.finishAccepted() }
+                }
             } catch { invalid = true }
         }
     }
 
-    struct CashBudgetUseRoute: Identifiable {
-        let input: NativeCashBudgetUseInput
-        var id: UUID { input.operationID }
-    }
 #endif
