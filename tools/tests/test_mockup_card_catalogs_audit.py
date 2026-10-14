@@ -529,6 +529,36 @@ return out;"""
                     self.assertGreaterEqual(item['gap'], 0.06, item)
 
 
+class ShowDecidedTests(unittest.TestCase):
+    """CC-17: 18 Not accepted and 17 Proposal boards mix with the decided ones. The review key show=decided hides every board that carries
+    the tag Open, Proposal, or Not accepted, and every group left empty; the default (show=all) is unchanged and not written to the address."""
+
+    MEASURE = """
+writeHash();
+const tags = [...document.querySelectorAll('#stage section.board h3 .tag')].map((t) => t.textContent.trim());
+return { boards: document.querySelectorAll('#stage section.board').length, groups: [...document.querySelectorAll('#stage section.group')].map((g) => g.id),
+  decisionTags: tags.filter((x) => /^(Open|Proposal|Not accepted)$/.test(x)).length, hash: location.hash,
+  pressed: [...document.querySelectorAll('#panel button[aria-pressed=true]')].map((b) => b.textContent),
+  emptyGroups: [...document.querySelectorAll('#stage section.group')].filter((g) => !g.querySelector('section.board')).length };"""
+
+    def test_show_decided_hides_the_undecided_boards_and_the_empty_groups(self):
+        for name, hidden_group in (('difference-card.html', 'g-sticker-several'), ('card-use-cases.html', 'g-goal')):
+            all_boards = page(name, EN, self.MEASURE)
+            decided = page(name, EN + '&show=decided', self.MEASURE)
+            with self.subTest(name=name):
+                self.assertGreater(all_boards['decisionTags'], 10)
+                self.assertIn(hidden_group, all_boards['groups'])
+                self.assertNotIn('show=', all_boards['hash'])
+                self.assertIn('All boards', all_boards['pressed'])
+                self.assertEqual(decided['decisionTags'], 0)
+                self.assertNotIn(hidden_group, decided['groups'])
+                self.assertEqual(decided['emptyGroups'], 0)
+                self.assertGreater(decided['boards'], 15)
+                self.assertLess(decided['boards'], all_boards['boards'])
+                self.assertTrue(decided['hash'].endswith('&show=decided'), decided['hash'])
+                self.assertIn('Decided only', decided['pressed'])
+
+
 class LeadHeaderTests(unittest.TestCase):
     """CC-01, CC-04: the lead header is the header of root-screens.html (a 34 pt large title, the space as its subtitle, and a
     period stepper or an as-of date), and the first board is the root default state (in progress, Estimate). The header wraps,

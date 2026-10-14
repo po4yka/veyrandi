@@ -60,10 +60,14 @@ TDD applies at the template boundary (Node VM and headless Chrome tests in `tool
 
 - Red: `LariSignTests`: bare lari signs in the GEL and rate boards. Green: 2 tests (every sign is a `.lari` span; the span uses the system font and a gap of at least 0.06 em). Render: `dc-i1.png`.
 
+## 3.4 Decided boards only (CC-17)
+
+- Red: `ShowDecidedTests` (headless Chrome): no Boards group in the panel. Green: with `show=decided` no board carries Open, Proposal, or Not accepted, no group is empty, the boards drop from the full count, the address ends with `&show=decided`; the default address has no `show` key. Both catalogs.
+
 ## Declined findings
 
 None yet.
 
 ## Hand-offs
 
-None yet.
+- `docs/design/README.md` (shared review state) and `docs/design/index.html`: the card catalogs have a new review key `show` (`all` default, `decided`). Add it to the key table of the README next to `chips`, `lead`, `card`, and `width` on the card catalogs.

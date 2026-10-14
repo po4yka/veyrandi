@@ -22,7 +22,7 @@
 - [ ] 3.1 CC-12 and owner decision 7: hidden and empty sentences, EN copy rules.
 - [ ] 3.2 CC-13, CC-14: notification and Siri boards.
 - [ ] 3.3 CC-16: the counterexample board is marked as a counterexample.
-- [ ] 3.4 CC-17: a `show=decided` key hides the Not accepted and Proposal boards.
+- [x] 3.4 CC-17: a `show=decided` key hides the Not accepted and Proposal boards.
 - [ ] 3.5 Owner decision 3: percents on the percent boards.
 
 ## 4. Close
