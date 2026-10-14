@@ -109,3 +109,9 @@ Declined findings are listed here with the reason.
 - Fix OT-24: one action row: Show operations (when the day has records) and Show as list. The readout already names the day, so the card, its explainer, and the Clear pill are gone. A second tap on the selected column clears it (the press records the earlier selection, so the selecting tap never counts as the second one), and Escape clears it for the keyboard. Hand-off for native: a custom VoiceOver action "Clear selection" replaces the pill.
 - Older tests changed with the behavior: cashflow (list, drag, tap, empty day, operations) and signature (scrub). The dead `cash-clear` action is removed.
 - Green: audit module 21 tests; cashflow, audit_p2, signature pass. Renders: `sheet-daily-after.png`, `ov-selected-day.png` (0 audit findings).
+
+## OT-21 / PC-24 / AS-24 Shared menu row
+
+- Red: `test_the_shared_menu_row_is_one_44_pt_target`: `.menu button` had min-height 42px.
+- Fix: one 44 pt row in the shared menu component (it serves the More, Space, record, and trip menus, so PC-24 and AS-24 follow without a change in those screens).
+- Green: audit module 22 tests; more_menu and settings modules pass.

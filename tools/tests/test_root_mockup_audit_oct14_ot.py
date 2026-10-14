@@ -297,6 +297,14 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.equal(run("UI.cashSelection"), null, 'Escape clears it for the keyboard');
         """)
 
+    # OT-21, PC-24, AS-24
+    def test_the_shared_menu_row_is_one_44_pt_target(self):
+        source = MOCKUP.read_text(encoding="utf-8")
+        rule = re.search(r"\n\.menu button\{([^}]*)\}", source)
+        self.assertTrue(rule)
+        self.assertEqual(re.search(r"min-height:(\d+)px", rule.group(1)).group(1), "44", "every menu row of the shared component is 44 pt")
+        self.assertNotRegex(source, r"\.menu[^{}]*\{[^}]*min-height:4[0-3]px", "no menu variant is shorter")
+
 
 if __name__ == "__main__":
     unittest.main()
