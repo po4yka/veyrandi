@@ -164,7 +164,8 @@ repeat it.
 **Owner decision (2026-10-07):** the sign uses the size, weight, and color of the
 digits; a negative sign is U+2212. A hero is 48 points on a lead sheet and 34 points
 on a card in the page. **Design default:** both sizes scale with the Large Title
-text style.
+text style. **Exception:** a widget hero is 34 points on a small widget and 36 points
+on a medium or large widget (section 16).
 
 Number formats follow the rules in Number display below.
 
@@ -564,7 +565,8 @@ In hidden mode, the Difference node and the shortfall node show as one neutral n
 tall as its label or its node, and both are centered in that row; the plot can
 grow by a quarter before the nodes shrink. Flow, its list, the Categories strip,
 and the Top spending ring use one grouping: the four largest categories and Other,
-and a single leftover category stays its own part.
+and a single leftover category stays its own part. **Exception:** the large Cash flow
+widget shows the three largest categories and Other (section 16).
 
 **Owner decision (2026-10-11):** Over time shows the recorded expense of each day
 of the period as one ink column on a shared zero-based scale, in the idiom of a
@@ -1715,7 +1717,7 @@ owns the scope and the platform gates.
 
 | Widget | Families | Shows | Opens |
 | --- | --- | --- | --- |
-| Cash flow | small, medium, large | The Difference of the period. Medium adds Income and Expense with the weekly expense columns. Large adds the week labels and the share strip with its rows as one list: the three largest categories and Other. | Overview, the space and the period |
+| Cash flow | small, medium, large | The Difference of the period. Medium adds Income and Expense with the weekly expense columns. Large adds the week labels and the share strip with its rows as one list: the three largest categories and Other (the exception to the grouping of section 5). | Overview, the space and the period |
 | Budget | small, medium, large; inline, circular, rectangular | Remaining of the main budget, the days left, the bar with the even-pace tick, and the pace status. Medium adds the pace chart. Large adds the envelopes with their status. | Planning |
 | Accounts | small, medium, large | The total of the selected accounts as of today. Small shows two accounts. Medium lists three of four with the total at the trailing edge. Large lists up to six. | Capital, Accounts, or one account |
 | Upcoming | medium, large; circular, rectangular | The next planned occurrences with the ring icon of a planned item. Medium shows three with the 14-day total. Large shows six. | Planning, Upcoming |
@@ -1730,7 +1732,8 @@ owns the scope and the platform gates.
   keeps a compact space identifier in its header and the period or as-of date in
   its caption. These fields remain visible at larger text sizes.
 - Figure: the hero figure style of section 2, in Geist Bold at 34 points on a small
-  widget and 36 points on a medium or large widget, with the currency at about 0.6
+  widget and 36 points on a medium or large widget (the exception to the sizes of
+  section 2), with the currency at about 0.6
   in the caption color on the baseline. A small widget and a Lock Screen widget show
   whole units (owner decision 2026-10-05). A medium or large widget shows the exact
   amount. The accessible value is exact. The figure scales down as one unit, to 0.7

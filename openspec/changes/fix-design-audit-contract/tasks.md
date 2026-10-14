@@ -24,7 +24,7 @@
 
 - [x] 3.1 Contrast floors stated once (DM-14, DM-15).
 - [x] 3.2 Header status and block names (DM-16, DM-17).
-- [ ] 3.3 Marked exceptions (DM-19, DM-20).
+- [x] 3.3 Marked exceptions (DM-19, DM-20).
 - [ ] 3.4 Rules that cannot be checked and approximate values (DM-22, DM-23).
 
 ## 4. Length
