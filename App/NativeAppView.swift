@@ -179,25 +179,6 @@ struct NativeAppView: View {
             })
     }
 
-    private func configure(_ preferences: NativePersonServices, namespace: UUID?) async {
-        let appearance = NativeAppearanceSession(store: preferences.appearance)
-        await appearance.load()
-        self.appearance = appearance
-        let interface = NativeInterfaceSession(store: preferences.interface)
-        await interface.load()
-        self.interface = interface
-        let currencySettings = NativeCurrencySession(store: preferences.currency)
-        await currencySettings.load()
-        self.currencySettings = currencySettings
-        let notifications = NativeNotificationSession(
-            service: NativeNotificationService(
-                store: preferences.notifications,
-                center: UserNotificationsDailyLoggingCenter(isolatedTestNamespace: namespace))
-        )
-        await notifications.load()
-        self.notifications = notifications
-    }
-
     private func select(
         _ value: NativeLocalRegistryRead, registry: SwiftDataLocalDataRegistry,
         configuration: NativeStoreConfiguration
@@ -291,5 +272,31 @@ extension NativeAppView {
                     && UIApplication.shared.isProtectedDataAvailable
             },
             onAccepted: { await select($0, registry: registry, configuration: configuration) })
+    }
+}
+
+private extension NativeAppView {
+
+    func configure(_ preferences: NativePersonServices, namespace: UUID?) async {
+        let appearance = NativeAppearanceSession(store: preferences.appearance)
+        await appearance.load()
+        self.appearance = appearance
+        let interface = NativeInterfaceSession(store: preferences.interface)
+        await interface.load()
+        self.interface = interface
+        let currencySettings = NativeCurrencySession(store: preferences.currency)
+        await currencySettings.load()
+        self.currencySettings = currencySettings
+        var notificationStore: any NativeNotificationStore = preferences.notifications
+        #if DEBUG
+            notificationStore = NativeNotificationTestComposition.store(notificationStore, namespace: namespace)
+        #endif
+        let notifications = NativeNotificationSession(
+            service: NativeNotificationService(
+                store: notificationStore,
+                center: UserNotificationsDailyLoggingCenter(isolatedTestNamespace: namespace))
+        )
+        await notifications.load()
+        self.notifications = notifications
     }
 }
