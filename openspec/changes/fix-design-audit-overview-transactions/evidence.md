@@ -170,3 +170,9 @@ Declined findings are listed here with the reason.
 - Red: `test_select_commands_pair_and_show_only_the_one_that_applies`: the draft review bar offered "Accept all" beside "Select none" (always both), and the Select panel commands were plain text.
 - Fix: the review bar says "Select all" (action name unchanged) and shows only the command that applies (none selected: Select all; all selected: Select none; partial: both). The Select panel of the Transactions list uses tinted capsules like the other sheet actions. Review and select tests kept their action names.
 - Green: audit module 32 tests; records (455), p1, taste_records, localization pass (the records select-mode test passed after the list keeps its three commands in the partial state). Render: `.local-output/fix-ot/select-after.png`.
+
+## OT-26 Saved sheet title
+
+- Red: `test_a_saved_record_without_a_payee_or_category_is_titled_by_its_category_state`: a saved expense with no payee and no category read "Record · −€5.00".
+- Fix: the fallback title is the category state, "Uncategorized" (RU already translates it), in the Saved sheet and in the ledger row.
+- Green: audit module 33 tests; 35 records tests on saved, title, and payee.

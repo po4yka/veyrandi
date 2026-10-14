@@ -31,7 +31,7 @@
 - [x] 4.3 OT-13 Edit record sticker over the Save bar.
 - [x] 4.4 OT-14 Record detail.
 - [x] 4.5 OT-18 Transfer message, OT-19 Planned payment form, OT-20 Filters sheet.
-- [ ] 4.6 OT-22 AI draft review (done), OT-26 Saved sheet title.
+- [x] 4.6 OT-22 AI draft review, OT-26 Saved sheet title.
 - [ ] 4.7 OT-16 Search, critic "Show as list" label (the label is done; OT-16 is open).
 
 ## 5. Shared items

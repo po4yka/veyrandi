@@ -9055,7 +9055,7 @@ function recSave(d) {
   const before = recAcctBals(sp, a).find((b) => b.unit === q.unit).minor;
   const res = recWrite(() => {
     const id = 'rec-' + REC.seq++, payee = d.payee.trim();
-    const title = payee || (row ? row.name : income ? categoryName('income') : refund ? tr('Refund') : tr('Record'));
+    const title = payee || (row ? row.name : income ? categoryName('income') : refund ? tr('Refund') : categoryName('uncat'));
     const rec = { id, space: sp.id, demo, date: d.date, category, title, account: d.account, amount: recDec(sign * q.eurMinor, 'EUR'), kind: depKind(d.kind) || (refund ? 'refund' : income ? 'income' : 'expense'), cur: q.cur, curMinor: sign * q.curMinor, unit: q.unit, unitMinor: sign * q.unitMinor, source: d.method === 'draft' && d.aiSource ? d.aiSource : d.method, pending: recSyncWaits() }; /* S7: a resumed draft keeps the capture that it came from */
     if (q.cur !== 'EUR') rec.originalAmount = recSymbolOf(q.cur) + recDec(q.curMinor, q.cur);
     if (d.attachment) { rec.attachment = d.attachment.name; rec.attachInfo = { ...d.attachment }; } if (d.location) { rec.location = d.location; rec.placeKey = d.placeNew ? recPlaceCommit({ place: d.placeNew }) : d.placeKey; } if (d.evidence) rec.evidence = d.evidence; /* S7 */
@@ -11074,7 +11074,7 @@ function recApplySimpleEdit(d) { /* one record: a session record changes in plac
   const id = d.editId, b = d.editBase, q = recQuote(d), income = d.kind === 'Income', refund = d.kind === 'Refund', sign = income || refund || d.kind === 'Deposit return' ? 1 : -1, demo = stOwn();
   const row = stCatRows().find((c) => c.id === d.cat), cs = recCatStore(d.cat, income, demo), payee = d.payee.trim();
   const category = cs.category;
-  const title = payee === b.payee ? b.title : payee || (row ? row.name : income ? categoryName('income') : refund ? tr('Refund') : tr('Record'));
+  const title = payee === b.payee ? b.title : payee || (row ? row.name : income ? categoryName('income') : refund ? tr('Refund') : categoryName('uncat'));
   const patch = { amount: recDec(sign * q.eurMinor, 'EUR'), date: d.date, category, account: d.account, title, payee: payee || null, note: d.note.trim() || null, tags: [...d.tags], trip: d.context || null, excluded: !!d.excluded, originalAmount: q.cur === 'EUR' ? null : recSymbolOf(q.cur) + recDec(q.curMinor, q.cur), catName: cs.catName, catSym: cs.catSym, catId: cs.catId };
   const own = REC.ledger.find((x) => x.id === id);
   if (!own) { LEDGER_EDITS[id] = { ...(LEDGER_EDITS[id] || {}), ...patch }; rederive(); return; }

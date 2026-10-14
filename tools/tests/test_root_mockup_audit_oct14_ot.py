@@ -443,6 +443,20 @@ class AuditOct14OvertimeTests(unittest.TestCase):
         rule = re.search(r"\.rec-tsel \.acts button\{([^}]*)\}", source)
         self.assertTrue(rule and "border-radius:22px" in rule.group(1) and "background:var(--fill)" in rule.group(1), "the Select panel commands are capsules, not plain text")
 
+    # OT-26
+    def test_a_saved_record_without_a_payee_or_category_is_titled_by_its_category_state(self):
+        self.assert_script("""
+            run("REC.sync = true");
+            click('add'); click('entry:Expense');
+            const field = q('#entry-amount'); field.value = '5'; field.dispatchEvent({ type: 'input', bubbles: true });
+            click('entry-save');
+            const saved = text('[role="dialog"]').replace(/\\u00a0/g, ' ');
+            assert.ok(!/Record · /.test(saved), 'the sheet does not title the record "Record": ' + saved);
+            assert.ok(/Uncategorized · −€5\\.00/.test(saved), 'it names the missing category instead: ' + saved);
+            const title = run("REC.ledger[REC.ledger.length - 1].title");
+            assert.equal(title, 'Uncategorized', 'the same title in the ledger row');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()
