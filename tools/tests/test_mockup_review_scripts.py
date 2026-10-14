@@ -436,6 +436,17 @@ class RenderAuditTextTests(unittest.TestCase):
         self.assertEqual(checks(report, "text-overlap"), [])
         self.assertEqual(checks(report, "small-text"), [])
 
+    def test_svg_text_is_measured_in_rendered_points(self):
+        label = text(0, 0, 40, 12, "Mon", tag="text", style={"fontSize": "12px"}, svg={"scale": 0.875})
+        small = checks(run_audit(app(label)), "small-text")
+        self.assertEqual([(f["element"], f["size"]) for f in small], [('text "Mon"', 10.5)])
+        at_review_scale = text(0, 0, 40, 12, "Mon", tag="text", style={"fontSize": "12px"}, svg={"scale": 0.4375})
+        self.assertEqual(checks(run_audit(app(at_review_scale, scale=0.5)), "small-text"), small)
+        plain = text(0, 0, 40, 12, "Mon", tag="text", style={"fontSize": "12px"}, svg={"scale": 1})
+        self.assertEqual(checks(run_audit(app(plain)), "small-text"), [])
+        html = text(0, 0, 40, 12, "Mon", style={"fontSize": "12px"})
+        self.assertEqual(checks(run_audit(app(html)), "small-text"), [])
+
     def test_a_tiny_box_that_does_not_clip_shows_its_text(self):
         label = text(0, 100, 1, 1, "Overflowing", textRects=[[0, 100, 60, 20]], style={"position": "absolute", "fontSize": "10px"})
         report = run_audit(app(label, text(10, 105, 100, 20, "Groceries")))

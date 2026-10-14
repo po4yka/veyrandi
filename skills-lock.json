@@ -141,14 +141,14 @@
         "references/design-research.md": "b07722aa8ec98c05e6bd09ee35e916962bc311c822c2c688801fd690a2e6e556",
         "references/native-component-map.md": "ee536787323e9c7db93de702a472aced531012a1130ace9ae47afa598a7398c1",
         "references/native-handoff.md": "4630515d7df55011e9d782b062f096a544ffd37066e2d59c00333a773376b2df",
-        "references/render-check.md": "1492a72fc0a276396c84e3ec31474345026dc61f7ac527a7f7d4a9997ccbb125",
+        "references/render-check.md": "eacec8bd78dad40a2dc81253613d0d2f47e695fc0bf7dcf1ebeae52b857c448e",
         "references/selling-screens.md": "58042e68ae6f7ed66bf116f9d7b4f60117b9e603e5110c810a49a33ded79f00d",
         "references/sf-symbols-export.md": "dd968ddd97fd0a5e3be837effd758d702ecdb387a8d324c00312883e83ed3bf5",
         "references/taste-review.md": "8276eca3396bea13631eca6c98eed18526197599d320ddc600eeb8a340b7883b",
         "references/visual-system.md": "2af39c65b2b36a9d374233e807b72a9a71bb190a2bcc32c3f1974a278659a8bd",
         "scripts/export-sf-symbols.py": "c12c94c644a6445637064d36ccfb08eec346098a09c03ccd9b1689160644017d",
         "scripts/mockup-map.py": "2d8d0d555b825200d9558cc445dfe16c58e04f8abc7f17b3610b98014a0f2905",
-        "scripts/render-audit.js": "685e403db4f6374c7a68c777745f839fe65849062d34374e6589dee001296767",
+        "scripts/render-audit.js": "e209068165484d1802bfd7027b5082e64150ec36f0c10f36bc9697eef31f9fb6",
         "scripts/render-symbol-keys.swift": "dc5da0f239d88c8e9877ab8ee983b73a41a1ca03fb4a9aed6b9a07ca68a68d8a",
         "scripts/token-matrix.py": "9b81a337af7f2a940865abfcadccc0d7ce60d46a9cd55ea29f3925242c4d98d2"
       },
@@ -157,7 +157,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "9613c04f20ef4624c40521d716ceea8bfc5a92b00bcf29ef021f5d448160568c"
+      "tree_sha256": "d2fb8fb537a9363caa9828977ad69269ade0197b65ace1e2b65188e6159485df"
     },
     "ios-mockup-implementation": {
       "files_sha256": {

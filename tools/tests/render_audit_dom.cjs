@@ -33,6 +33,8 @@ function build(spec, parent = null) {
     textContent: spec.text || '', id: spec.attrs?.id || '',
   };
   el.tagName = el.tag.toUpperCase();
+  /* spec.svg marks an SVG text; its screen transform scales user units to screen px. */
+  if (spec.svg) el.getScreenCTM = () => ({ a: spec.svg.scale, b: 0, c: 0, d: spec.svg.scale, e: 0, f: 0 });
   el.getAttribute = (name) => (name in el.attrs ? el.attrs[name] : null);
   el.getBoundingClientRect = () => ({ left, top, width, height, right: left + width, bottom: top + height });
   el.getClientRects = () => (el.style.display === 'none' || !spec.rect ? [] : [el.getBoundingClientRect()]);

@@ -21,7 +21,8 @@
  *                 text-overlap, and in small-text; its copy is still read.
  *   truncated     The same with text-overflow: ellipsis. DESIGN.md decides if it is allowed.
  *   small-text    Text under 11 pt, the iOS caption 2 floor. Text in the tab bar and in the
- *                 chrome that the option chrome adds is not checked.
+ *                 chrome that the option chrome adds is not checked. SVG text is measured as
+ *                 drawn: its font size in user units times the screen scale of the text.
  *   text-overlap  The line boxes of two texts overlap by at least a quarter of the lower box,
  *                 in the same positioned or clipping container.
  *   slop-phrase   A marketing, filler, or placeholder phrase (taste review C1, C2, C5).
@@ -224,9 +225,16 @@ function veyrandiRenderAudit(options = {}) {
   /* Chrome that the visual system measures under 11 pt: the tab bar labels are SF 10. The
      option adds selectors to the tab bar. */
   const chrome = ['.tabbar', options.chrome].filter(Boolean).join(',');
+  /* An SVG text states its font size in user units. The screen transform of the text (the
+     viewBox scale and the review scale) gives the size that is drawn. */
+  const fontSize = (el) => {
+    const size = parseFloat(win.getComputedStyle(el).fontSize);
+    const matrix = el.getScreenCTM && el.getScreenCTM();
+    return matrix ? Math.round(size * Math.hypot(matrix.a, matrix.b) / scale * 10) / 10 : size;
+  };
   for (const el of seen) {
     if (el.closest(chrome)) continue;
-    const size = parseFloat(win.getComputedStyle(el).fontSize);
+    const size = fontSize(el);
     if (size < 11) findings.push({ check: 'small-text', element: describe(el), size });
   }
   /* Only text in the same positioned or clipping container is compared: content that scrolls
