@@ -249,6 +249,22 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             assert.ok(/не хватает/.test(flat('.lead')), 'RU lead: ' + flat('.lead'));
         """)
 
+    # PC-12
+    def test_no_page_prints_a_heading_over_nothing_and_manage_commands_sit_in_the_more_menu(self):
+        self.assert_script("""
+            run("S.screen='capital'; render()"); click('lf-open:debt|lf-family');
+            let body = flat('#scroll');
+            assert.ok(!/Settlement history/.test(body), 'no settlements, no heading: ' + body);
+            assert.ok(!qa('.cell').some((c) => /^(Edit|Archive)$/.test(c.querySelector('.k')?.textContent || '')), 'Edit and Archive are not cells of the page');
+            click('lf-menu:debt|lf-family');
+            assert.ok(q('[data-action="lf-edit:debt|lf-family"]') && q('[data-action="lf-archive:debt|lf-family"]'), 'the More menu holds Edit and Archive');
+            click('lf-edit:debt|lf-family');
+            assert.ok(/Edit debt/.test(dialog()), 'Edit opens the form: ' + dialog().slice(0, 80));
+            run("closeSheet(true); UI.menu=null; UI.page='pd-hub'; render()");
+            body = flat('#scroll');
+            assert.ok(!/Outcomes/.test(body), 'a hub with no outcomes has no Outcomes heading: ' + body);
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """

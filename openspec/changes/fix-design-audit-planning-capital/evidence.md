@@ -78,3 +78,10 @@ Declined findings are listed here with the reason.
 - Red: `test_the_affordability_scenario_leads_with_the_answer_and_plain_words`: the scenario page led with the hero state "Incomplete", named rows "Known projection minimum", "Balance floor", "Largest floor shortfall", and "Coverage gap", and listed "Debt commitment dates are missing · Family loan" while Capital shows the next Family loan payment on 15 Oct.
 - Fix: the lead states the answer in a sentence ("The result needs more input: 1 input missing.", or whether the balance stays at or above the balance to keep, or by how much it falls below, or that the data changed). Plain names: Lowest balance, Balance to keep (also the form field), Largest shortfall, Monthly amount needed, Scenario inputs, Missing input (RU copy added). A debt with a minimum payment and no saved plan now contributes its planned payments (the debt timeline of PC-05) to the forecast, so it is no longer a gap; the Laptop payment date stays a real gap.
 - Green: the same module, 12 tests; `test_plan_workflows` 21.
+
+## PC-12 Empty and duplicate headings
+
+- Red: `test_no_page_prints_a_heading_over_nothing_and_manage_commands_sit_in_the_more_menu`: the Family loan page printed "Settlement history" over the Edit and Archive cells, and the Purchase decisions hub printed "Outcomes" over nothing.
+- Fix: `stGroup` returns nothing for a group with no cell (one cause: a heading over nothing, or an empty box). Record management moved out of the page: the lf detail pages (goal, debt, investment, asset valuation, job, business, list, habit, item) have a More menu with Edit and Archive or Restore (DESIGN.md section 4), and the two cells under the page are gone.
+- Not reproduced: the audit names "Waiting over a Waiting row". On the Waiting page (`pd-waiting`, empty and with a plan) the title, the toolbar, and the rows show "Waiting" once each, so no change was made for that part.
+- Green: the same module, 13 tests; `test_capital_life_workflows` 32 (three journeys now open the menu before Edit).

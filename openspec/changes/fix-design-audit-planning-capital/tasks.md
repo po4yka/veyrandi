@@ -22,7 +22,7 @@
 
 - [x] 3.1 PC-10 Affordability scenario.
 - [ ] 3.2 PC-11 Detail pages as answers.
-- [ ] 3.3 PC-12 Empty and duplicate headings.
+- [x] 3.3 PC-12 Empty and duplicate headings.
 - [ ] 3.4 PC-13 Charge stream dots.
 - [ ] 3.5 PC-14 Radial plot.
 - [ ] 3.6 PC-15 Capital records page converted amounts.
