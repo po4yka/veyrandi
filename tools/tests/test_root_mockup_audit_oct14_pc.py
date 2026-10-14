@@ -471,6 +471,20 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             assert.ok(d.indexOf('Plan ahead') < d.indexOf('Drafts') && d.indexOf('Plan ahead') < d.indexOf('Repeat recent'), 'before the record extras, not below the fold: ' + d.indexOf('Plan ahead') + ' ' + d.indexOf('Drafts'));
         """)
 
+    # PC-27
+    def test_upcoming_opens_on_the_next_day_with_payments(self):
+        self.assert_script("""
+            run("S.screen='planning'; render()");
+            const agenda = flat('#planning-agenda');
+            assert.ok(!/^\\s*Thu 24 Sep\\s*No planned payment on this day/.test(agenda), 'the first content is not an empty day: ' + agenda.slice(0, 160));
+            assert.equal(q('[data-day="2026-09-26"]').getAttribute('aria-pressed'), 'true', 'the next day with items is selected');
+            assert.equal(q('[data-day="2026-09-24"]').getAttribute('aria-pressed'), 'false', 'today stays marked but is not the selection');
+            click('agenda-day:2026-09-24');
+            assert.ok(/Thu 24 Sep\\s*No planned payment on this day/.test(flat('#planning-agenda')), 'a person can still pick an empty day');
+            run("resetTransient(); render()");
+            assert.equal(q('[data-day="2026-09-26"]').getAttribute('aria-pressed'), 'true', 'a reset returns to the automatic selection');
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """

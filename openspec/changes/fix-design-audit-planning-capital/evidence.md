@@ -179,3 +179,9 @@ Declined findings are listed here with the reason.
 
 - `test_root_mockup_taste_planning.test_capital_shows_each_total_and_the_as_of_date_once` (a decision of the taste audit of 2026-10-12, and the first priority of this audit: each figure once per screen) requires that the only section of Liabilities does not repeat the group total that the lead shows. The audit asks for a total on the Capital Debts header; that conflicts, so the header total of the PC-16 commit is removed and the rest of PC-16 stays (the same icon and next-payment line on Capital and on the debt list).
 - The adapted test in this lane asserts the header carries no amount.
+
+## PC-27 Upcoming selection
+
+- Red: `test_upcoming_opens_on_the_next_day_with_payments`: Upcoming opened with Thu 24 Sep selected (today, no payment), so the first content was "No planned payment on this day".
+- Fix: the selected day is a person's pick, or by default the next day that holds a planned payment (Sat 26 Sep). Today keeps its marker; picking Thu 24 Sep still shows the empty-day message; a reset returns to the automatic selection. The seeded Weekly groceries on 26 Sep is the first content, so the fixture needed no extra row.
+- Green: the new test passes; `test_root_mockup_audit_p3` 7; `test_root_mockup_taste_overview` 18. Render: `.local-output/fix-pc/agenda-after.png`.

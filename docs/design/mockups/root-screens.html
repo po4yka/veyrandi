@@ -3935,11 +3935,11 @@ function calTile(iso, day, o = {}) {
   const name = `${agendaDate(iso, { weekday: 'long' })}${today ? ' · ' + tr('Today') : ''}`;
   if (past) return `<button type="button" class="${cls}" data-day="${iso}" disabled aria-label="${esc(`${name} · ${tr('past day')}`)}"><span class="n">${num}</span></button>`;
   const action = view === 'planned' ? `agenda-day:${iso}` : `month-record-day:${iso}`;
-  return `<button type="button" class="${cls}"${style} data-day="${iso}" data-action="${action}" aria-pressed="${iso === UI.agendaDay}" aria-label="${esc(`${name} · ${what}`)}">${marks}<span class="n">${num}</span></button>`;
+  return `<button type="button" class="${cls}"${style} data-day="${iso}" data-action="${action}" aria-pressed="${iso === agendaSel()}" aria-label="${esc(`${name} · ${what}`)}">${marks}<span class="n">${num}</span></button>`;
 }
 /* the seven days of the selected week, from the person's week-start setting; the strip shows them and the month grid marks the same row */
 function agendaWeek() {
-  const selected = new Date(UI.agendaDay + 'T00:00:00Z'), firstWeekday = S.weekStart === 'sunday' ? 0 : 1;
+  const selected = new Date(agendaSel() + 'T00:00:00Z'), firstWeekday = S.weekStart === 'sunday' ? 0 : 1;
   const start = new Date(selected); start.setUTCDate(start.getUTCDate() - (selected.getUTCDay() - firstWeekday + 7) % 7);
   return { firstWeekday, days: Array.from({ length: 7 }, (_, i) => { const date = new Date(start); date.setUTCDate(date.getUTCDate() + i); return agendaISO(date); }) };
 }
@@ -3989,7 +3989,7 @@ function monthGrid(view, month, items) {
   return `<div class="cal"><div class="wd">${weekdayHeadings(firstWeekday)}</div><div id="month-grid" class="grid" role="group" aria-label="${esc(tr('Month grid'))}">${tiles}</div></div>`;
 }
 function monthBody() {
-  const month = new Date(UI.agendaDay + 'T00:00:00Z').getUTCMonth(), view = UI.monthView;
+  const month = new Date(agendaSel() + 'T00:00:00Z').getUTCMonth(), view = UI.monthView;
   const items = monthItems(view, month), total = items.reduce((sum, x) => sum + actualMinor(x.v.toFixed(2)), 0) / 100;
   const days = new Set(items.map((x) => x.iso)).size;
   const seg = `<div class="seg viewseg" role="group" aria-label="${esc(tr('View'))}">${[['planned', 'Planned'], ['recorded', 'Recorded']].map(([key, label]) => `<button type="button" data-action="month-view:${key}" aria-pressed="${view === key}">${tr(label)}</button>`).join('')}</div>`;
@@ -4004,7 +4004,7 @@ function monthBody() {
 function monthSheet() {
   UI.monthView ||= 'planned';
   const strip = document.getElementById('planning-calendar'), from = strip && strip.getBoundingClientRect ? strip.getBoundingClientRect().top : null;
-  showSheet(() => new Date(UI.agendaDay + 'T00:00:00Z').toLocaleDateString(appLocale(), { month: 'long', year: 'numeric', timeZone: 'UTC' }), monthBody, false, null, { key: 'month', raw: true });
+  showSheet(() => new Date(agendaSel() + 'T00:00:00Z').toLocaleDateString(appLocale(), { month: 'long', year: 'numeric', timeZone: 'UTC' }), monthBody, false, null, { key: 'month', raw: true });
   if (from !== null) landWeek(from);
 }
 /* The month grid grows from the week strip (signature move 6): the seven tiles of the selected week travel from the strip to their row over the medium motion duration on the settle curve with no overshoot, and the other weeks and the list fade in over the short duration (the --mo-* tokens). Reduce Motion shows the sheet at once. */
@@ -4016,8 +4016,10 @@ function landWeek(from) {
   if (delta) row.forEach((el) => moAnimate(el, [{ transform: `translateY(${delta}px)` }, { transform: 'none' }], { dur: '--mo-dur-medium' }));
   document.querySelectorAll('#month-grid .c:not(.wk), [role="dialog"] .body > :not(.cal)').forEach((el) => moAnimate(el, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short' }));
 }
+/* the selected day of the agenda: a person's pick, or by default the next day that holds a planned payment, so the list does not open on an empty day (audit PC-27) */
+const agendaSel = () => UI.agendaDay || [...D.upcoming.map(upcomingISO)].filter((iso) => iso >= REC_TODAY).sort()[0] || REC_TODAY;
 function planningAgenda() {
-  const dates = [...new Set([...D.upcoming.map(upcomingISO), UI.agendaDay])].sort();
+  const dates = [...new Set([...D.upcoming.map(upcomingISO), agendaSel()])].sort();
   const groups = dates.map((date) => {
     const items = D.upcoming.filter((item) => upcomingISO(item) === date);
     const total = items.reduce((sum, item) => sum + actualMinor(item.v.toFixed(2)), 0) / 100;
@@ -5411,7 +5413,7 @@ function askMarkup(title, body, buttons, dim = '') {
   return `<div class="ask-dim"${dim ? ` data-action="${dim}"` : ''}></div><div class="ask" role="alertdialog" aria-modal="true" aria-labelledby="ask-title" aria-describedby="ask-body"><div class="box"><div class="t"><b id="ask-title">${title}</b><span id="ask-body">${body}</span></div>${buttons}</div></div>`;
 }
 const askRestore = (fallbackId = '') => { const el = UI.askFrom && document.querySelector(`[data-action="${cssq(UI.askFrom)}"]`); (el || document.getElementById(fallbackId) || document.querySelector('[role="dialog"]'))?.focus({ preventScroll: true }); };
-const UI = { scroll: {}, sheet: null, entryDismissal: null, agendaDay: '2026-09-24', monthView: 'planned', returnAction: 'add', entry: null, query: '', searchDraft: null, filters: {}, period: {}, cashSelection: null, capitalRange: 'all', capitalPick: null, flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','week','spending','growth','liabilities','assets','goal','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '', aiAsked: '', menu: null, rule: null, notice: null, editDraft: null, trashAsk: null, attachError: null, fieldRecord: null };
+const UI = { scroll: {}, sheet: null, entryDismissal: null, agendaDay: '', monthView: 'planned', returnAction: 'add', entry: null, query: '', searchDraft: null, filters: {}, period: {}, cashSelection: null, capitalRange: 'all', capitalPick: null, flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','week','spending','growth','liabilities','assets','goal','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '', aiAsked: '', menu: null, rule: null, notice: null, editDraft: null, trashAsk: null, attachError: null, fieldRecord: null };
 
 /* Each destination owns its pushed page and return route. Transient sheets never travel between destinations. */
 UI.paths = {};
@@ -7616,7 +7618,7 @@ function resetTransient() { UI.listReturn = null; /* a space switch, the app loc
   recResetTransient(); /* LANE:records */
   p1ResetTransient(); /* LANE:budget */
   UI.entry = null; UI.entryDismissal = null; UI.draftDashboard = null; UI.notice = null; UI.trashAsk = null; UI.menu = null; UI.sheet = null; UI.rule = null; UI.cover = null;
-  UI.query = ''; UI.searchDraft = null; UI.filters = {}; UI.period = {}; UI.cashSelection = null; UI.agendaDay = '2026-09-24';
+  UI.query = ''; UI.searchDraft = null; UI.filters = {}; UI.period = {}; UI.cashSelection = null; UI.agendaDay = '';
   UI.range = 'Month'; UI.capitalRange = 'all'; UI.capitalPick = null; UI.aiQuery = ''; UI.aiState = 'idle';
 }
 const stFresh = (sp = stSpace()) => sp.id === 'personal' && !!ST.personalSetup && !ST.demo; /* after setup, Personal holds the created account only, until the review panel turns the demo records on */
