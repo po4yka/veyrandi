@@ -163,6 +163,16 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.ok(picked && !q('.cash-readout .cash-big.rest'), 'a selected day keeps the large readout');
         """)
 
+    # Render audit (coordinator note): SVG chart labels were drawn at 9.2 to 10.9 pt on the compact profile
+    def test_the_overview_chart_viewbox_is_the_content_width_so_labels_keep_their_size(self):
+        self.assert_script("""
+            for (const [profile, width] of [['large', 400], ['compact', 335]]) {
+              run("S.profile='" + profile + "'; S.screen='overview'; render()");
+              const box = q('.cash-svg').getAttribute('viewBox').split(' ').map(Number);
+              assert.equal(box[2], width, profile + ': the viewBox is the content width, so a 12 px label is not scaled down');
+            }
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

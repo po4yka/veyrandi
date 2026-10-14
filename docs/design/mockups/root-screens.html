@@ -3539,7 +3539,7 @@ function cashGeometry(W, len, covered, days, values, xl) {
 }
 function cashModel() {
   const len = TODAY.d + TODAY.daysLeft, days = Array.from({ length: TODAY.d }, (_, i) => cashDay(i + 1));
-  return { len, days, g: cashGeometry(ipdChartW(400), len, TODAY.d, cashAxisDays(), days.map((t) => t.expMinor), S.size === 'xxL') };
+  return { len, days, g: cashGeometry(ipdChartW(), len, TODAY.d, cashAxisDays(), days.map((t) => t.expMinor), S.size === 'xxL') };
 }
 /* One capsule column: the bar is CASH_COL of a day slot wide, and the future stubs use the same width; a short column keeps a round end. */
 const CASH_COL = 0.62;
@@ -3584,7 +3584,7 @@ function cashChart() {
   return `<div class="cash-chart"><div class="cash-readout">${cashReadout(selected)}</div><div class="cash-plot" role="group" aria-label="${esc(tr("Recorded expense by day, September, shared scale from zero; dots mark the days with recorded income"))}">${cashPlot(g, days, selected)}${scrub}</div>${card}<div class="cash-actions">${actionButton('Show as list', 'cash-list', 'aria-haspopup="dialog"')}</div></div>`;
 }
 function hiddenCashChart() {
-  const g = cashGeometry(ipdChartW(400), TODAY.d + TODAY.daysLeft, TODAY.d, cashAxisDays(), [], S.size === 'xxL');
+  const g = cashGeometry(ipdChartW(), TODAY.d + TODAY.daysLeft, TODAY.d, cashAxisDays(), [], S.size === 'xxL');
   return `<div class="cash-chart"><div class="cash-plot" role="img" aria-label="${esc(tr("Amounts are hidden; neutral chart tracks only"))}">${cashPlot(g, [], null)}</div></div>`;
 }
 /* In place: the readout, the guide and the unfolded column, the dimming, and the slider value text, without a render, so a drag or a hover keeps its control. The readout crossfades on the fast duration. */
@@ -3854,7 +3854,7 @@ function screenTransactions() {
 /* Compact pace chart (DESIGN.md §5): cumulative actual spending as daily steps, the Even pace line, the limit as a rule, a today marker, and the amount ahead of or behind the even pace at today. No forecast. */
 /* Pace chart (DESIGN.md §5 Planning defaults): a daily step line of cumulative actual spending, the Even pace line, the limit as a rule, a today marker, and one readout at today. Over the limit the readout measures the overshoot from the limit rule and uses the negative color (proposal for the owner: the spec leaves the over state open); under the limit it measures the distance from the even pace. Line and limit labels live in the legend row, not in the plot. No area fill: DESIGN.md section 5 names none for the app chart; the soft fill under a line is the widget idiom of section 16. */
 function paceChart(b, o = {}) {
-  const xl = S.size === 'xxL', W = ipdChartW(400) /* LANE:ipad */, H = xl ? 170 : 140, top = 12, base = H - 20, days = b.days, fs = xl ? 15 : 12;
+  const xl = S.size === 'xxL', W = ipdChartW() /* LANE:ipad */, H = xl ? 170 : 140, top = 12, base = H - 20, days = b.days, fs = xl ? 15 : 12;
   const over = b.spent > b.limit;
   const domain = Math.max(b.limit, b.spent) * 1.46; /* headroom for the annotation capsule above the series */
   const X = (d) => (d / days) * W, Y = (v) => base - (v / domain) * (base - top);
@@ -4110,7 +4110,7 @@ function compactMoney(v) {
 }
 /* Net worth history in the Swift Charts idiom: hairline gridlines with trailing compact value labels, a neutral line for the earlier periods meeting a tinted segment for the current period (DESIGN.md §5 trend rule), haloed marks, a date-proportional x axis. An incomplete current snapshot draws no mark and no segment. Hidden mode keeps fixed tracks and dates only. */
 function netWorthChart(o = {}) {
-  const xl = S.size === 'xxL', big = typeof ipdRegular === 'function' && ipdRegular(), W = big ? Math.min(ipdChartW(400), 720) : ipdChartW(400) /* LANE:ipad: a readable aspect on iPad, at most 720 pt wide */, H = big ? (xl ? 230 : 200) : xl ? 170 : 140, top = 14, base = H - 24, fs = xl ? 15 : 12, est = (t) => t.length * fs * 0.58;
+  const xl = S.size === 'xxL', big = typeof ipdRegular === 'function' && ipdRegular(), W = big ? Math.min(ipdChartW(), 720) : ipdChartW() /* LANE:ipad: a readable aspect on iPad, at most 720 pt wide */, H = big ? (xl ? 230 : 200) : xl ? 170 : 140, top = 14, base = H - 24, fs = xl ? 15 : 12, est = (t) => t.length * fs * 0.58;
   const displayW = big ? W : PROFILES[S.profile].width - 40, hitRadius = 22 * Math.max(1, W / displayW);
   const series = o.hidden ? { points: capitalSnapshots(), ticks: [0, 0.5, 1] } : capitalSeries();
   /* the value gutter fits its widest label (Russian "12 тыс. €" at xxL is wider than the fixed gutter) */
@@ -20001,7 +20001,7 @@ function ipdW(col = IPD.col) {
   const cap = ipdCap(), room = Math.min(ipdTwoPane() ? ipdListW() : ipdContentW(), cap || Infinity) - 40, n = ipdCols();
   return col && n > 1 ? Math.floor((room - (n - 1) * IPD_COL_GAP) / n) : room;
 }
-const ipdChartW = (phone) => (ipdRegular() ? ipdW() : phone); /* the viewBox width of a lead chart: the lead width at a regular width, the fixed iPhone width otherwise */
+const ipdChartW = () => ipdW(); /* the viewBox width of a lead chart: the lead width at a regular width, the content width of the iPhone profile otherwise, so chart text keeps its size (render audit, 2026-10-14) */
 const ipdCategoryBreakdownPrev = categoryBreakdown;
 categoryBreakdown = function (cats, total, scope, origin, lead = false) { const was = IPD.col; IPD.col = !lead; try { return ipdCategoryBreakdownPrev(cats, total, scope, origin, lead); } finally { IPD.col = was; } };
 

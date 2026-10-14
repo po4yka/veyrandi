@@ -58,3 +58,9 @@ Declined findings are listed here with the reason.
 - Red: `test_the_resting_daily_average_is_body_size_and_a_selected_day_keeps_the_large_readout`: no body-size rule; the resting figure was 30 pt (38 pt at xxL) under the chart, a second hero.
 - Fix: the resting figure uses `.cash-big.rest` (17 pt, 21 pt at the larger size). A selected day keeps the large readout. `approxM` now puts the mark inside the figure span, so the inline-flex readout line cannot split "≈" from its amount (render showed a gap).
 - Green: audit module 9 tests; root suite of 1694 tests ran with only Chrome timeouts under parallel load (7 Chrome-based tests, rerun at the end). Render: `.local-output/fix-ot/ov-readout.png`.
+
+## Render audit: chart text on the compact profile (coordinator note)
+
+- Red: `test_the_overview_chart_viewbox_is_the_content_width_so_labels_keep_their_size`: the Overview cash chart viewBox was a fixed 400 on the 335 pt compact content, so its 12 px labels drew at 10 pt and the avg pill at 9.2 pt (11 small-text findings in `.local-output/fix-ot/ov-compact.json`).
+- Fix: `ipdChartW()` returns the content width of the profile (400 large, 335 compact; unchanged on iPad). The Planning and Capital charts share the helper and follow.
+- Green: audit module 10 tests; adaptive, cashflow, capital, budget modules pass. Render audit on `ov-compact2`: 0 findings.
