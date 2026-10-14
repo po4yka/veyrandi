@@ -15,6 +15,15 @@ public struct NativeGoalAssignmentInput: Hashable, Sendable {
         self.goal = goal; self.cutoff = cutoff; self.timeZoneIdentifier = timeZoneIdentifier
         allocationID = .init(); operationID = UUID(); source = nil
     }
+    public init(
+        restoringAllocationID: EntityID<FundingAllocation>, operationID: UUID, goal: NativeGoalSource,
+        cutoff: FinancialDate, timeZoneIdentifier: String, source: FundingSource?
+    ) throws {
+        if case .accountUnit(let reference) = source { try reference.require(spaceID: goal.goal.metadata.spaceID) }
+        self.goal = goal; allocationID = restoringAllocationID; self.operationID = operationID
+        self.cutoff = cutoff; self.timeZoneIdentifier = timeZoneIdentifier; self.source = source
+    }
+
 }
 
 public struct NativeGoalAssignmentPrepared: Hashable, Sendable {

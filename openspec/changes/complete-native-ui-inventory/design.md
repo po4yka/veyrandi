@@ -37,3 +37,24 @@ Deliver actual native journeys, not a second in-memory mockup. Preserve exact fi
 - Shared sync/security: remote authority and application encryption must be enforced before enabling shared delivery. Native screen availability alone is not enforcement.
 
 No migration or backwards compatibility is added before App Store publication.
+
+## Cash category budget boundary
+
+A cash-assignment BudgetPlan retains its envelope FundingTarget reference; an expense-limit plan has none. The Budget remains the revision owner of its anchored schedule, periods and category inclusion rules. Category creation, target creation and budget creation are one explicit owner command. Received cash is assigned separately to an exact retained period. Typed FundingUse records remain in the same financial snapshot; a reviewed use command accepts explicit actual consumption or confirmed release through FundingEngine. The command captures the trusted financial basis and validated local day/timezone and rechecks the accepted source before committing. BudgetEngine receives the accepted run for every retained period. UI does not subtract spending from cash funding or infer consumption: its remaining amount is the Core outstanding reservation. The entry draft retains a current explicit expense-category reference and its exact prior classification; an unavailable category requires review rather than silently losing context. Multi-period reservations share current backing and the unassigned pool once. A loss of backing exposes shortage and permits a reviewed partial release without blocking legitimate accounting correction. These current-format changes use fresh development/test stores, without migration, legacy decoding or deletion of earlier stores.
+
+## Durable native reviewed command seam
+
+NativeLedgerSession will require an injected protected review store. The common write boundary retains one exact command with original trusted basis and unit decoding context before dispatch; raw planning and entry drafts keep their domain-specific input stores. This removes the process-death gap without a second planning success journal. Only the ledger's active accepted journal proves financial acceptance. Relaunch reconciles receipts without automatic execution; stale or changed authority requires a new explicit review. Backup restores keep old reviews as read-only provenance.
+
+
+## Durable native Planning inputs
+
+Planning drafts use a separate local lifecycle from accepted ledger snapshots. A closed payload retains the currently implemented budget, cash-budget, goal, assignment and funding-use inputs, raw amount and category text, original input locale, civil dates, typed owner references and original operation identities. Draft writes require comparison against the accepted draft revision. A captured source basis is input provenance; it does not grant execution authority. A changed store, principal, access revision or scope requires explicit new review.
+
+Prepared commands remain in the common reviewed-command store. The host first retains and reads back the original review without dispatch, then stores only its operation identity and payload digest in the Planning draft, then dispatches through the financial session. A raw draft storage failure cannot recall an accepted ledger effect. Discard of a prepared intent requires the exact common review and an authoritative receipt check; an unresolved outcome must remain recoverable.
+
+## Owner configuration decisions
+
+The owner confirmed on 2026-10-14 that no iCloud container exists. No container is provisioned or invented by this change. Live cloud/shared transport remains a configuration-dependent capability.
+
+The owner requested abstract financial-provider support for future specific options. Native integration contracts remain provider-neutral. Concrete financial adapters are explicitly deferred; configured adapter execution must still have positive tests and separate execution authority. An unconfigured route is not live provider evidence.

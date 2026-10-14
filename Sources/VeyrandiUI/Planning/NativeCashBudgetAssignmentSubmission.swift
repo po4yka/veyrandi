@@ -1,0 +1,39 @@
+public import Foundation
+public import Observation
+public import VeyrandiApplication
+
+/// One cash-assignment review owns its submitted command and outcome independently of another financial action.
+@MainActor @Observable
+public final class NativeCashBudgetAssignmentSubmission {
+    public let ledger: NativeLedgerSession
+    public private(set) var pending: NativeCashBudgetAssignmentPrepared?
+    public private(set) var isSubmitting = false
+    public private(set) var saved = false
+    public private(set) var failure: NativeLedgerSession.Failure?
+    public var canClose: Bool { !isSubmitting && failure != .unknownOutcome }
+
+    public init(ledger: NativeLedgerSession) { self.ledger = ledger }
+
+    @discardableResult
+    public func prepare(_ review: NativeCashBudgetAssignmentPrepared) -> Bool {
+        guard !isSubmitting, !saved, pending == nil || pending == review else { return false }
+        pending = review
+        return true
+    }
+
+    public func submit(at instant: Date) async {
+        guard !isSubmitting, !saved, !ledger.isSaving, !ledger.isLoading, let pending else { return }
+        isSubmitting = true
+        defer { isSubmitting = false }
+        saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: instant)
+        failure = saved ? nil : ledger.failure
+    }
+
+    @discardableResult
+    public func reviewAgain() -> Bool {
+        guard !isSubmitting, !saved, failure != .unknownOutcome else { return false }
+        pending = nil
+        failure = nil
+        return true
+    }
+}

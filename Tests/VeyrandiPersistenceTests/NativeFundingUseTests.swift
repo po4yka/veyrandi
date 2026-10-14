@@ -204,3 +204,51 @@ private struct NativeFundingUseFixture {
         return try base.command(use.id.rawValue.uuidString, [.reviewedFundingUse(review)])
     }
 }
+
+extension NativeFundingUseTests {
+    @Test func fundingDraftFamiliesRetainExactAcceptedReferencesAndRawTextAfterReopen() async throws {
+        let fixture = try await NativeFundingUseFixture()
+        defer { try? FileManager.default.removeItem(at: fixture.folder) }
+        let spent = try await fixture.expense("30", category: fixture.owner.category, from: fixture.read)
+        var goal = NativeGoalInput(spaceID: fixture.base.space)
+        goal.name = "Saved target"; goal.currency = .eur
+        let goalReview = try NativeGoalPreparation.prepare(
+            goal, amount: Money("300", currency: .eur), read: spent,
+            deviceID: fixture.base.device, at: fixture.base.instant)
+        let source = try await fixture.store.commit(
+            goalReview.command, expectedBasis: spent.basis, at: fixture.base.instant
+        ).read
+        var goalInput = NativeGoalAssignmentInput(
+            goal: goalReview.source, cutoff: fixture.base.day, timeZoneIdentifier: "UTC")
+        goalInput.source = .accountUnit(.init(spaceID: fixture.base.space, id: fixture.base.sourceUnit.id))
+        var assignment = NativeCashBudgetAssignmentInput(
+            budget: fixture.owner, period: fixture.owner.plan.periods[1], cutoff: fixture.base.day,
+            timeZoneIdentifier: "UTC")
+        assignment.source = .pool
+        var consumed = NativeCashBudgetUseInput(
+            budget: fixture.owner, period: fixture.owner.plan.periods[0], allocation: fixture.allocations[0],
+            cutoff: fixture.base.day, timeZoneIdentifier: "UTC")
+        let event = try #require(source.ledger.events.last)
+        consumed.choice = .consumed(event: event, component: try #require(event.components.first).id)
+        var released = NativeCashBudgetUseInput(
+            budget: fixture.owner, period: fixture.owner.plan.periods[1], allocation: fixture.allocations[1],
+            cutoff: fixture.base.day, timeZoneIdentifier: "UTC")
+        released.choice = .released(confirmedProtectedRelease: false)
+        let contents: [NativePlanningDraftContent] = [
+            .cashBudget(try .init(editing: fixture.owner), categoryKey: "existing", categoryName: "Unfinished name"),
+            .goalAssignment(goalInput, amountText: "9,"), .cashAssignment(assignment, amountText: "12,"),
+            .cashUse(consumed, amountText: "3,"), .cashUse(released, amountText: "2,"),
+        ]
+        let url = fixture.folder.appending(path: "raw-planning.store")
+        let store = try SwiftDataPlanningDraftStore(storeURL: url, spaceID: fixture.base.space)
+        var accepted: Set<NativePlanningDraft> = []
+        for content in contents {
+            let raw = try NativePlanningDraft(content: content, source: source, inputLocaleIdentifier: "ru_RU")
+            accepted.insert(try await store.save(raw, expectedRevision: .initial))
+        }
+        let reopened = try SwiftDataPlanningDraftStore(storeURL: url, spaceID: fixture.base.space)
+        #expect(Set(try await reopened.read(spaceID: fixture.base.space)) == accepted)
+        #expect(try await fixture.store.read(spaceID: fixture.base.space) == source)
+        #expect(source.ledger.planning.uses.isEmpty)
+    }
+}

@@ -79,3 +79,34 @@ The native application SHALL create and correct a cash-assignment category budge
 - **THEN** a new command rejects without an accepted subset and retains the review for correction
 - **AND** an already accepted unchanged command replays before freshness checks
 - **AND** hidden presentation conceals retained money and financial ratios while permitting newly typed digits only in the active amount field
+
+### Requirement: Native planning inputs and reviewed-command references survive interruption
+The native application SHALL retain scoped typed planning drafts in a local draft repository. Budget, cash-budget, goal, assignment and funding-use drafts SHALL preserve incomplete raw text, explicit currencies and entity choices, civil dates, cycle and rollover choices, input locale, original owner snapshots, and original operation identities. Draft persistence SHALL use a required revision comparison. Drafts SHALL not grant execution authority or contain a second accepted-command journal.
+
+#### Scenario: Incomplete planning inputs can be paused and reopened
+- **WHEN** a user pauses an incomplete planning form with an unselected currency and raw amount text such as `12,`
+- **THEN** reopening the local store restores the exact input text, original input locale, owner and operation identities, and explicit unselected choice
+- **AND** no accepted financial record, allocation or funding use is created by draft persistence
+
+#### Scenario: A prepared pointer refers to one immutable common review
+- **WHEN** a planning form prepares an exact command
+- **THEN** the application first retains and reads back that command through the common reviewed-command boundary without dispatch
+- **AND** only after that result does it retain the matching operation identity and payload digest in the raw draft
+- **AND** retry or relaunch resolves that exact common review or an exact active accepted receipt, instead of rebuilding a changed payload under the retained identity
+
+#### Scenario: Draft write failure and stale editors retain the accepted prior draft
+- **WHEN** draft storage denies saving or a second editor writes from a stale draft revision
+- **THEN** the previously accepted complete draft remains unchanged and the current editor keeps its unsaved inputs
+- **AND** a future draft revision or foreign scope is rejected without an accepted subset or financial dispatch
+
+#### Scenario: Discard does not erase an unresolved financial outcome
+- **WHEN** a user discards an unprepared raw draft
+- **THEN** the local draft is removed without a financial command
+- **WHEN** the draft refers to a retained common review
+- **THEN** abandonment requires the exact review and a current authoritative receipt check
+- **AND** a known accepted receipt remains accepted, and an unresolved outcome cannot silently become a discarded or changed command
+
+#### Scenario: Old review context cannot authorize a new owner scope
+- **WHEN** the store, principal, access revision or book scope changes after a planning draft is retained
+- **THEN** the draft remains input provenance and cannot execute in the new context
+- **AND** explicit fresh review uses the current trusted read and a new operation identity

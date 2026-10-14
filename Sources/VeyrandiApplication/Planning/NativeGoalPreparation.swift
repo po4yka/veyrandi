@@ -45,6 +45,30 @@ public struct NativeGoalInput: Hashable, Sendable {
         original = source; operationID = UUID(); name = source.target.name
         currency = source.target.definition.target?.currency
     }
+    public init(
+        restoringGoalID: EntityID<SavingsGoal>, targetID: EntityID<FundingTarget>, operationID: UUID,
+        spaceID: SpaceID, original: NativeGoalSource?, name: String, currency: Currency?, deadline: FinancialDate?
+    ) throws {
+        if let original {
+            try original.goal.metadata.require(spaceID: spaceID)
+            guard original.goal.id == restoringGoalID, original.target.id == targetID,
+                original.goal.account == nil, original.goal.image == nil,
+                original.target.definition.minimumReserve == nil, original.target.definition.priority == 0,
+                original.target.definition.purpose == .goal
+            else {
+                throw DomainValidationError.conflict
+            }
+        }
+        if let original {
+            switch original.target.definition.policy {
+            case .manual, .amountByDate: break
+            default: throw DomainValidationError.invalidState("unsupported goal contribution policy")
+            }
+        }
+        self.spaceID = spaceID; goalID = restoringGoalID; self.targetID = targetID; self.operationID = operationID
+        self.original = original; self.name = name; self.currency = currency; self.deadline = deadline
+    }
+
 }
 
 public struct NativeGoalPrepared: Hashable, Sendable {

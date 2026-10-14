@@ -30,6 +30,23 @@ public struct NativeBudgetInput: Hashable, Sendable {
         anchor = original.schedule.anchor; horizonEnd = original.schedule.horizon.end
         cycle = original.schedule.cycle; rollover = original.schedule.rollover.mode
     }
+    /// Reconstructs the exact current draft format without minting new owner or operation identities.
+    public init(
+        restoringBudgetID: EntityID<Budget>, operationID: UUID, spaceID: SpaceID, original: BudgetPlan?,
+        name: String, currency: Currency?, anchor: FinancialDate, horizonEnd: FinancialDate,
+        cycle: BudgetCycle, rollover: RolloverMode
+    ) throws {
+        if let original {
+            try original.budget.metadata.require(spaceID: spaceID)
+            guard original.budget.id == restoringBudgetID, original.budget.definition.mode == .expenseLimit else {
+                throw DomainValidationError.conflict
+            }
+        }
+        self.spaceID = spaceID; budgetID = restoringBudgetID; self.operationID = operationID
+        self.original = original; self.name = name; self.currency = currency
+        self.anchor = anchor; self.horizonEnd = horizonEnd; self.cycle = cycle; self.rollover = rollover
+    }
+
 }
 
 public struct NativeBudgetPrepared: Hashable, Sendable {

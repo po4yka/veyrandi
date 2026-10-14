@@ -40,6 +40,28 @@ public struct NativeCashBudgetInput: Hashable, Sendable {
         horizonEnd = source.plan.schedule.horizon.end; cycle = source.plan.schedule.cycle
     }
 
+    public init(
+        restoringBudgetID: EntityID<Budget>, targetID: EntityID<FundingTarget>,
+        categoryID: EntityID<VeyrandiCore.Category>,
+        ruleID: EntityID<BudgetRule>, operationID: UUID, spaceID: SpaceID, original: NativeCashBudgetSource?,
+        name: String, currency: Currency?, category: NativeCashBudgetCategory?, anchor: FinancialDate,
+        horizonEnd: FinancialDate, cycle: BudgetCycle
+    ) throws {
+        if let original {
+            try original.plan.budget.metadata.require(spaceID: spaceID)
+            guard original.plan.budget.id == restoringBudgetID, original.target.id == targetID,
+                original.plan.rules.first?.id == ruleID, original.target.definition.policy == .manual,
+                original.target.definition.target == nil, original.target.definition.minimumReserve == nil,
+                original.target.definition.priority == 0
+            else { throw DomainValidationError.conflict }
+        }
+        if case .existing(let category) = category { try category.metadata.require(spaceID: spaceID) }
+        self.spaceID = spaceID; budgetID = restoringBudgetID; self.targetID = targetID
+        self.categoryID = categoryID; self.ruleID = ruleID; self.operationID = operationID
+        self.original = original; self.name = name; self.currency = currency; self.category = category
+        self.anchor = anchor; self.horizonEnd = horizonEnd; self.cycle = cycle
+    }
+
 }
 
 public struct NativeCashBudgetSource: Hashable, Sendable {

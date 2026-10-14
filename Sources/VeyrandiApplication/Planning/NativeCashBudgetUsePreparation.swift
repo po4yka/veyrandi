@@ -26,6 +26,25 @@ public struct NativeCashBudgetUseInput: Hashable, Sendable {
         self.cutoff = cutoff; self.timeZoneIdentifier = timeZoneIdentifier
         useID = .init(); operationID = UUID(); choice = nil
     }
+    public init(
+        restoringUseID: EntityID<FundingUse>, operationID: UUID, budget: NativeCashBudgetSource,
+        period: BudgetPeriod, allocation: FundingAllocation, cutoff: FinancialDate,
+        timeZoneIdentifier: String, choice: NativeCashBudgetUseChoice?
+    ) throws {
+        let space = budget.plan.budget.metadata.spaceID
+        try period.metadata.require(spaceID: space); try allocation.metadata.require(spaceID: space)
+        guard budget.plan.periods.contains(period), allocation.target.id == budget.target.id,
+            allocation.period == period.definition.dates
+        else { throw DomainValidationError.conflict }
+        if case .consumed(let event, let component) = choice {
+            try event.metadata.require(spaceID: space)
+            guard event.components.contains(where: { $0.id == component }) else { throw DomainValidationError.conflict }
+        }
+        self.budget = budget; self.period = period; self.allocation = allocation
+        self.cutoff = cutoff; self.timeZoneIdentifier = timeZoneIdentifier
+        useID = restoringUseID; self.operationID = operationID; self.choice = choice
+    }
+
 }
 
 public struct NativeCashBudgetUsePrepared: Hashable, Sendable {

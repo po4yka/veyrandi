@@ -229,3 +229,18 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - NativePendingReviewTests passed in 74.773s in b/native-durable-review-green-backup-red-7.xcresult: actual read-only SQLite Save failure, termination, retained exact goal review, explicit Save, Saved, second relaunch, one goal and unchanged EUR500 cash. Earlier native failure exposed selection invalidation after accepted acknowledgement; the sheet now retains the reviewed value. One later rerun used the old binary and was interrupted after assertions while Xcode stalled; it receives no corrected-source credit. The final bundle exits65 due a separate valid missing Data route red54.135s, not an aggregate pass. Native runtime invalid-frame warnings and full privacy/RU/iPad/visual acceptance remain open; explicit kept recovery renders are the next bounded check.
 
 - Parent minimal commit snapshot was independently rebuilt after excluding unfinished cash UI: successful whole-graph portable build174.07s,43 methods in10suites terminal0; strict lint and isolated OpenSpec strict validation passed. Confirmed Discard needs exact pending-intent abandonment and raw Planning/metadata interruption remain required next states; no whole cancellation/inventory acceptance is claimed.
+
+## Durable closed raw Planning inputs
+
+- Actual NativePlanningDraftTests runtime red followed a successful28.91s graph build and real trusted ledger/header preconditions. SwiftData planning persistence then retained exact incomplete RU12,/9, original owner/operation/unit identities and original complete source basis without financial effects.
+- Required CAS, readonly rollback, prepared-reference immutability and same-operation owner identity replacement were verified through real SwiftData reopen. Six closed owner/assignment/use input cases roundtrip through required current-format constructors without minted replacement identities or legacy decoding. Prepared operationID/digest references remain separate from execution authority and accepted financial receipts.
+- Final worker lane B83469 passed21Shell methods and7Persistence methods in3suites with0 compilerwarnings (28.13s graph); only the separate Data deletion unavailable test failed. Raw inputs remain independent of committed financial data. Native pause/resume and interruption still require their actual UI route/positive checks; no whole Planning or inventory acceptance is claimed.
+
+- Parent isolated exact foundation passed seven methods in three suites in `raw-planning-isolated-green.log`; scoped strict lint passed. The unsigned arm64/x86_64 Simulator SDK build succeeded in `raw-planning-commit/.local-output/build.log`. Native six-form pause/resume remains open.
+
+## Native cash assignment route
+
+- Missing native assignment route was observed in `b/native-entry-cash-record-green-assignment-red-test.log`. `NativeCashAssignmentTests` then passed in 84.907 seconds; the enclosing bundle also had separate missing consume/release routes and is not an aggregate pass.
+- Current complete-basis SDK10 native consumption and release methods both create a real EUR100 period assignment before their separate effects; both passed with zero failures in `b/native-cash-focus-green-10.xcresult`.
+- Explicit pool/account source, exact period, currency, cutoff and timezone are reviewed. An assignment reserves received cash and does not create a cash movement. Native UI uses accepted Core funding projections.
+- The assignment path is committed separately. Full appearance, hidden values, RU, accessibility and iPad acceptance remain open. Confirmed pending-command abandonment is the separate next correction.

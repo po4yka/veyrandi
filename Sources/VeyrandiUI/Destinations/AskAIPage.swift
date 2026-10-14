@@ -69,20 +69,7 @@
                             context
                         }
                     }
-                    if session.isRunning {
-                        Section {
-                            ProgressView()
-                            Text.shell(session.stopRequested ? "Stopping…" : "Generating on this device")
-                            Button {
-                                session.cancel()
-                            } label: {
-                                Text.shell("Cancel")
-                            }
-                            .buttonStyle(.actionCapsule)
-                            .disabled(session.stopRequested)
-                            .accessibilityIdentifier("native.analysis.cancel")
-                        }
-                    }
+                    if session.isRunning { running(session) }
                     if let delivery = session.delivery {
                         NativeAnalysisDeliverySection(delivery: delivery, retry: retryHistory)
                     }
@@ -91,6 +78,21 @@
                 } else {
                     Text.shell("Analysis could not be opened.")
                 }
+            }
+        }
+
+        private func running(_ session: NativeAnalysisSession) -> some View {
+            Section {
+                ProgressView()
+                Text.shell(session.stopRequested ? "Stopping…" : "Generating on this device")
+                Button {
+                    session.cancel()
+                } label: {
+                    Text.shell("Cancel")
+                }
+                .buttonStyle(.actionCapsule)
+                .disabled(session.stopRequested)
+                .accessibilityIdentifier("native.analysis.cancel")
             }
         }
 
