@@ -10,7 +10,7 @@
 ## 2. Major
 
 - [x] 2.1 PC-04 Plan detail requirements.
-- [ ] 2.2 PC-05 Debt detail repayment timeline.
+- [x] 2.2 PC-05 Debt detail repayment timeline.
 - [ ] 2.3 PC-06 Debt payoff story.
 - [ ] 2.4 PC-07 Envelope row target.
 - [ ] 2.5 PC-08 Cash account hero.

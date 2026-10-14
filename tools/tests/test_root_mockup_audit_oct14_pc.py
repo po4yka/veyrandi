@@ -114,6 +114,24 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             }
         """)
 
+    # PC-05
+    def test_debt_detail_shows_the_next_planned_payments_and_no_zero_parameter_rows(self):
+        self.assert_script("""
+            run("S.screen='capital'; render()"); click('lf-open:debt|lf-family');
+            const body = flat('#scroll');
+            const head = body.slice(0, body.indexOf('Record repayment'));
+            assert.ok(/Next payments/.test(head), 'a timeline of planned payments sits under the hero: ' + head);
+            const steps = qa('.grp')[0].querySelectorAll('.cell');
+            assert.equal(steps.length, 6, 'the 1,500.00 loan at 250.00 a month has six planned payments: ' + head);
+            assert.ok(/15 Oct/.test(head) && /15 Mar/.test(head), 'dates are monthly from the planned date: ' + head);
+            assert.ok(/Planned payments do not change the remaining amount/.test(body), 'a planned step never changes the remaining amount');
+            for (const label of ['Repayment priority', 'Payment pause', 'Overpayment credit', 'Direction']) assert.ok(!body.includes(label), label + ' is not shown while it holds a default: ' + head);
+            assert.ok(!/Fees\s*€0\\.00|Interest\s*€0\\.00/.test(body), 'zero interest and fees are not rows');
+            assert.equal((body.match(/€1,500\\.00/g) || []).length <= 2, true, 'the outstanding amount is not repeated as Principal');
+            run("S.lang='ru'; render()");
+            assert.ok(/Ближайшие платежи/.test(flat('#scroll')), 'RU timeline title');
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """

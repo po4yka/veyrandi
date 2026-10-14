@@ -33,3 +33,9 @@ Declined findings are listed here with the reason.
 - Red: `test_plan_requirements_are_a_count_with_a_list_not_one_long_value`: the Tbilisi trip plan showed one value of seven requirements joined with semicolons; no cell opened a list.
 - Fix: the Completion requirements cell shows "7 open requirements" (RU plural forms) and opens a sheet with one row for each requirement (`px-gaps`). A plan with no open requirement keeps "Requirements met".
 - Green: the same module, 5 tests.
+
+## PC-05 Debt detail repayment timeline
+
+- Red: `test_debt_detail_shows_the_next_planned_payments_and_no_zero_parameter_rows`: the Family loan page led with a parameter table (Direction, Principal, Interest €0.00, Fees €0.00, Overpayment credit €0.00, Repayment priority 1000, Payment pause None) and had no timeline (DESIGN.md section 5 requires one).
+- Fix: a "Next payments" group under the hero lists the planned payments at the minimum payment, monthly from the planned date (six rows of €250.00, 15 Oct to 15 Mar; a seventh and later steps fold into "N more"), with the line "Planned payments do not change the remaining amount." The Debt basis group keeps only figures that differ from a default (the minimum payment, a pause, a non-zero interest, fees, or credit, Direction for a receivable). Priority stays a term of the edit form. In hidden mode only the minimum payment row remains.
+- Green: the same module, 6 tests; `test_capital_life_workflows` 32 tests. Render: `.local-output/fix-pc/debt-after.png`.
