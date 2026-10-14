@@ -29,3 +29,8 @@ Declined findings are listed here with the reason.
 - No code change: the mockup already conforms in every reachable state. Week and Top spending read one window (`ovWeekDays`), Net worth reads the month, an empty period empties both week tiles together, and a period without demo data (the prototype has September only) draws no tile, so no tile can claim "this week" for another month.
 - Test only: `test_overview_tiles_follow_the_period_control` passed on the first run (green, no red phase, because the behavior already held). It now guards the rule.
 - Hand-off: DESIGN.md block table needs the "Follows the period control" column (DM-02), which another lane owns.
+
+## OT-04 Upcoming total and rows
+
+- Red: `test_upcoming_total_names_the_payment_count_that_the_rows_do_not_show`: the header read "€828.89 · 14 days" above three rows of six payments.
+- Fix: the Overview header reads "€828.89 · 6 payments · 14 days" (RU «6 платежей»). Green: the same module, 5 tests. The Planning Upcoming block lists every day, so it keeps its header.

@@ -93,6 +93,17 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.ok(!/this week|this month/i.test(stage()) && /No demo data for Aug 2026/.test(stage()), 'a period with no data claims no tile for the current week or month');
         """)
 
+    # OT-04
+    def test_upcoming_total_names_the_payment_count_that_the_rows_do_not_show(self):
+        self.assert_script("""
+            const head = () => text('section[aria-label="' + run("tr('Upcoming')") + '"] .sh');
+            assert.equal(run("D.upcoming.length"), 6);
+            assert.equal(qa('section[aria-label="Upcoming"] .rows .row').length, 3, 'the block still shows three rows');
+            assert.ok(/€828\\.89\\s*·\\s*6 payments\\s*·\\s*14 days/.test(head()), 'the total names its six payments: ' + head());
+            run("S.lang='ru'; render()");
+            assert.ok(/828,89\\s€\\s*·\\s*6 платежей\\s*·\\s*14 дней/.test(head()), 'RU: ' + head());
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

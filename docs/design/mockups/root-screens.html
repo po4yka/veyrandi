@@ -3792,7 +3792,7 @@ function categoryBreakdown(cats, total, scope, origin, lead = false) {
 function overviewBlocks(mode = 'normal') {
   const normal = {
     accounts: () => accountsSection(),
-    upcoming: () => sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>${tr("· 14 days")}</small>`, body: `${upcomingRunway()}<div class="rows">${D.upcoming.slice(0, 3).map((u) => upRow(u)).join('')}</div>
+    upcoming: () => sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>· ${countText(D.upcoming.length, 'payment', 'payments', 'платёж', 'платежа', 'платежей')} ${tr("· 14 days")}</small>`, body: `${upcomingRunway()}<div class="rows">${D.upcoming.slice(0, 3).map((u) => upRow(u)).join('')}</div>
 ` }),
     categories: () => sec({ title: 'Categories', right: ovSentenceShown() ? '' : `${m(D.expense)} <small>${tr("spent")}</small>`, body: categoryBreakdown(D.cats, D.expense, categoryScope('overview'), 'overview') }),
     context: () => tpContextBlock(),
