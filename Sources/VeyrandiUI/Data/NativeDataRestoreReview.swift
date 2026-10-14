@@ -12,6 +12,13 @@
         var body: some View {
             Section {
                 Text.shell("Review private copies").accessibilityIdentifier("native.data.restore.scope")
+                LabeledContent {
+                    Text(review.archive.capturedAt, format: .dateTime.year().month().day().hour().minute().second())
+                        .foregroundStyle(Color.primary)
+                } label: {
+                    Text.shell("Backup captured")
+                }
+                .accessibilityIdentifier("native.data.restore.capturedAt")
                 copiedFacts
                 safeguards
                 if session.unknown {
@@ -40,12 +47,16 @@
             .disabled(session.isBusy || !session.canDisclose)
         }
         private var copiedFacts: some View {
-            ForEach(review.destinations, id: \.book.spaceID) { destination in
-                Text(verbatim: hidden ? String(localized: "Local space", bundle: .module) : destination.book.name).font(
-                    .headline)
+            ForEach(Array(review.destinations.enumerated()), id: \.element.book.spaceID) { index, destination in
+                if hidden {
+                    Text("Local space \(index + 1)", bundle: .module).font(.headline)
+                } else {
+                    Text(verbatim: destination.book.name).font(.headline)
+                }
                 if let snapshot = review.archive.books.first(where: {
                     $0.source.basis.spaceID == destination.sourceSpaceID
                 }) {
+                    NativeDataRestoreRetainedFacts(snapshot: snapshot)
                     ForEach(snapshot.source.ledger.openings, id: \.id) { opening in
                         openingFacts(opening, book: snapshot.source.ledger)
                     }
@@ -61,22 +72,23 @@
                             ? String(localized: "Account", bundle: .module)
                             : account?.name ?? String(localized: "Unavailable", bundle: .module))
                     LabeledContent {
-                        Text(verbatim: unit.currency.code)
+                        Text(verbatim: unit.currency.code).foregroundStyle(Color.primary)
                     } label: {
                         Text.shell("Currency")
                     }
                     if let date = NativeFinancialDay.display(opening.date) {
                         LabeledContent {
-                            Text(date, style: .date)
+                            Text(date, style: .date).foregroundStyle(Color.primary)
                         } label: {
                             Text.shell("Date")
                         }
                     }
                     LabeledContent {
                         if hidden {
-                            Text.shell("Amounts are hidden")
+                            Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                         } else {
                             Text(verbatim: Localizer(locale: locale).money(opening.amount)).monospacedDigit()
+                                .foregroundStyle(Color.primary)
                         }
                     } label: {
                         Text.shell("Opening balance")

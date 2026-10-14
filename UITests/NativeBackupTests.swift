@@ -25,8 +25,17 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertTrue(app.buttons["native.data.restore.file"].waitForExistence(timeout: shellTimeout))
         guard await prepareOriginalRestore(in: app, name: "Recovered backup") else { return }
         XCTAssertTrue(app.shellElement("native.data.restore.scope").waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.staticTexts["€500.00"].exists)
         XCTAssertTrue(app.staticTexts["Recovered backup"].exists)
+        XCTAssertTrue(app.shellElement("native.data.restore.capturedAt").exists)
+        for family in ["accepted", "current", "trash", "drafts", "pending", "analysis"] {
+            let count = app.shellElement("native.data.restore.count." + family)
+            for _ in 0..<8 where !count.exists { app.swipeUp() }
+            XCTAssertTrue(count.exists)
+            XCTAssertTrue(count.label.contains("0"))
+        }
+        let originalOpening = app.staticTexts["€500.00"]
+        for _ in 0..<8 where !originalOpening.exists { app.swipeUp() }
+        XCTAssertTrue(originalOpening.exists)
         let scope = XCTAttachment(screenshot: app.screenshot())
         scope.name = "Reviewed synthetic private restore scope"; scope.lifetime = .keepAlways; add(scope)
         let confirm = app.buttons["native.data.restore.confirm"]
