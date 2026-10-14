@@ -9,6 +9,7 @@ import re
 import subprocess
 import unittest
 from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from test_mockup_design_audit_p1 import chrome_page
 
@@ -729,6 +730,44 @@ class HiddenAndEmptySentenceTests(unittest.TestCase):
     def test_the_goal_with_no_deposit_does_not_repeat_the_target_in_its_caption(self):
         board = boards('card-use-cases.html', 'en')['ucs-goal-none']
         self.assertEqual(len(re.findall(r'5,000\.00', board['text'])), 1, board['text'])
+
+
+class PercentRuleTests(unittest.TestCase):
+    """Owner decision 3 of 2026-10-14: a compact surface (a card) shows whole percents; the detail shows the exact ratio with two decimals; the
+    spoken value equals the shown value. A single share needs no largest-remainder step (the shares of a set would sum to 100). Each percent
+    below is derived again from its exact ratio with Decimal."""
+
+    # board, numerator, denominator
+    CASES = (('ucs-ins-share', '752.50', '1378.22'), ('ucs-goal-percent', '3000.00', '5000.00'), ('ucs-cmp-percent', '212.40', '1590.62'),
+             ('hk-percent', '486.19', '868.20'), ('pd-you-chip', '486.19', '868.20'), ('pd-you-plain', '486.19', '868.20'))
+
+    @staticmethod
+    def whole(num, den):
+        return int((Decimal(num) * 100 / Decimal(den)).quantize(Decimal('1'), rounding=ROUND_HALF_UP))
+
+    @staticmethod
+    def two(num, den):
+        return str((Decimal(num) * 100 / Decimal(den)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
+
+    def test_each_shown_percent_is_the_whole_percent_of_its_exact_ratio(self):
+        en, ru = boards('card-use-cases.html', 'en'), boards('card-use-cases.html', 'ru')
+        for case, num, den in self.CASES:
+            whole = self.whole(num, den)
+            with self.subTest(case=case):
+                self.assertIn(f'{whole}%', en[case]['text'].replace(' ', ''), en[case]['text'])
+                self.assertRegex(ru[case]['text'], rf'{whole} ?%')
+                spoken = ' '.join(en[case]['reads'])
+                self.assertTrue(f'{whole} percent' in spoken or f'{whole}%' in spoken, spoken)
+
+    def test_the_detail_states_the_exact_ratio_with_two_decimals(self):
+        en = boards('card-use-cases.html', 'en')
+        for case, num, den in self.CASES:
+            with self.subTest(case=case):
+                self.assertIn(f'{self.two(num, den)}%', en[case]['why'], en[case]['why'])
+
+    def test_the_request_track_says_the_whole_percent_of_its_ratio(self):
+        board = boards('card-use-cases.html', 'en')['req-part']
+        self.assertIn(f'{self.whole("17.33", "26")} percent received', ' '.join(board['reads']))
 
 
 class LeadHeaderTests(unittest.TestCase):

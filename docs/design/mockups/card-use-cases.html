@@ -1645,6 +1645,12 @@ const ucsAmt = (v, lang, o) => fmt(v, 'EUR', lang, o).replace(/ /g, ' ');
 const ucsPair = (en, ru, v, o) => [en.replace('{}', ucsAmt(v, 'en', o)), ru.replace('{}', ucsAmt(v, 'ru', o))];
 /* a percent by locale: "18%" in English, "18 %" with U+202F in Russian (hero, caption, and sentence alike) */
 const ucsPct = (n) => [`${n}%`, `${n} %`];
+/* a percent from an exact ratio, in integer cents and half up (owner decision 3 of 2026-10-14): a whole percent on a compact surface such as a card, two decimals in the
+   detail. The spoken value equals the shown value. A single share needs no largest-remainder step; the shares of a set would be rounded with it so that they sum to 100. */
+const ucsCents = (x) => Math.round(Number(x) * 100);
+const ucsPctWhole = (num, den) => Math.floor((ucsCents(num) * 100 + Math.floor(ucsCents(den) / 2)) / ucsCents(den));
+const ucsPct2 = (num, den) => { const n = Math.floor((ucsCents(num) * 10000 + Math.floor(ucsCents(den) / 2)) / ucsCents(den)); return `${Math.floor(n / 100)}.${String(n % 100).padStart(2, '0')}`; };
+const UCC_RATIO = [486.19, 868.20]; /* what you paid of the closed Tbilisi trip */
 
 /* --- shared fixtures of this lane (one trip, one goal, one set of budget figures) --- */
 const UCS_FIX = {
@@ -1848,9 +1854,9 @@ const UCS_INS_CASES = [
     vars: { chip: { chip: 'housing' }, part: { amount: fxN(FIXTURE.month.largest[1]) }, month: { text: ['Dec 2025', 'декабрь 2025'] }, max: { amount: 1742.10 } },
     action: { label: ['Exclude a record', 'Исключить операцию'], icon: 'minus.circle' },
     why: 'Reference: Monzo "Your average monthly spending" (Mobbin). The hero is the fact figure, and the caption states the basis once. The sentence does not repeat the average: it gives the largest part with one category chip (Housing, €752.50: the rent of €702.00 and the utilities of €50.50) and the highest month. The one action corrects the input: Exclude a record removes a one-off from the average. No "Doesn\'t look right?" copy.' },
-  { id: 'ucs-ins-share', title: 'Category above its usual share', open: true, proposal: true, ...UCS_INS, block: ['Share of expense', 'Доля расходов'],
+  { id: 'ucs-ins-share', ratio: [fxN(FIXTURE.month.largest[1]), fxN(FIXTURE.month.expense)], title: 'Category above its usual share', open: true, proposal: true, ...UCS_INS, block: ['Share of expense', 'Доля расходов'],
     hiddenSentence: ['Share of Housing in September. Amounts are hidden.', 'Доля категории «Жильё» за сентябрь. Суммы скрыты.'],
-    hero: { kind: 'percent', value: 55 }, caption: [{ b: ['Housing', 'Жильё'] }, { v: ['September', 'сентябрь'] }],
+    hero: { kind: 'percent', value: ucsPctWhole(fxN(FIXTURE.month.largest[1]), fxN(FIXTURE.month.expense)) }, caption: [{ b: ['Housing', 'Жильё'] }, { v: ['September', 'сентябрь'] }],
     sentence: ['{chip} took {amount} of {expense} in September, more than its usual share of {pct}.', 'Категория — {chip}: {amount} из {expense} за сентябрь, больше обычной доли {pct}.'],
     vars: { chip: { chip: 'housing' }, amount: { amount: fxN(FIXTURE.month.largest[1]) }, expense: { amount: fxN(FIXTURE.month.expense), approx: true }, pct: { text: ucsPct(48) } },
     action: { label: ['Exclude a record', 'Исключить операцию'], icon: 'minus.circle' },
@@ -1912,9 +1918,9 @@ const UCS_CMP_CASES = [
     sentence: ['You earned {income} and spent {expense}. Records start on {date}, with no earlier period to compare.', 'Вы получили {income} и потратили {expense}. Операции начинаются с {date} — более раннего периода нет.'],
     vars: { income: { amount: 3410.00 }, expense: { amount: 1378.22, approx: true }, date: { text: ['1 Sep', '1 сен'] } },
     why: 'The first month of records. Two sentences: the first states the amounts, the second states the start date and that no comparison exists; the caption drops the compared span.' },
-  { id: 'ucs-cmp-percent', title: 'Compared as a percent', open: true, proposal: true, ...UCS_CMP, caption: UCS_CMP_CAP,
+  { id: 'ucs-cmp-percent', ratio: [212.40, 1590.62], title: 'Compared as a percent', open: true, proposal: true, ...UCS_CMP, caption: UCS_CMP_CAP,
     sentence: ['You spent {spent} through 24 Sep, {pct} less than in {prev}.', 'Вы потратили {spent} до 24 сен — на {pct} меньше, чем за {prev}.'],
-    vars: { spent: { amount: 1378.22, approx: true }, pct: { text: ucsPct(13) }, prev: UCS_CMP_PREV },
+    vars: { spent: { amount: 1378.22, approx: true }, pct: { text: ucsPct(ucsPctWhole(212.40, 1590.62)) }, prev: UCS_CMP_PREV },
     why: 'The difference as a percent in text: "13%" in English, "13 %" with a narrow space in Russian. §4 limits the sentence to amounts and counts, so this form needs an owner decision. 1,378.22 against 1,590.62 is 13% less.' },
   { id: 'ucs-cmp-ru', title: 'Comparison, Russian', lang: 'ru', ...UCS_CMP, caption: UCS_CMP_CAP, ...UCS_CMP_LESS,
     why: 'The difference follows "на" and the word "меньше" gives its direction. The category chip follows a dash and its change follows a colon.' },
@@ -1936,8 +1942,8 @@ const UCS_GOAL_CASES = [
   { id: 'ucs-goal-ref', title: 'Saved of target, with next deposit', sub: 'root default', ...UCS_GOAL,
     hero: { kind: 'amount', value: fxN(UCS_G.saved) }, caption: UCS_GOAL_CAP, sentence: UCS_GOAL_SENT, vars: ucsGoalVars(2000.00), action: UCS_GOAL_ADD,
     why: 'Reference: Rocket Money and KOHO (Mobbin). The goal name is the title of the sheet. The hero is the saved amount; the caption gives the target as a value. The sentence states the next deposit with its date as a date chip, stated once, and what is left to the target (€5,000.00 less €3,000.00). Add money is the one action.' },
-  { id: 'ucs-goal-percent', title: 'Percent hero', ...UCS_GOAL,
-    hero: { kind: 'percent', value: UCS_G.share }, caption: [{ b: ['Saved', 'Отложено'] }, { v: [`${ucsAmt(fxN(UCS_G.saved), 'en')} of ${ucsAmt(fxN(UCS_G.target), 'en')}`, `${ucsAmt(fxN(UCS_G.saved), 'ru')} из ${ucsAmt(fxN(UCS_G.target), 'ru')}`] }],
+  { id: 'ucs-goal-percent', ratio: [fxN(UCS_G.saved), fxN(UCS_G.target)], title: 'Percent hero', ...UCS_GOAL,
+    hero: { kind: 'percent', value: ucsPctWhole(fxN(UCS_G.saved), fxN(UCS_G.target)) }, caption: [{ b: ['Saved', 'Отложено'] }, { v: [`${ucsAmt(fxN(UCS_G.saved), 'en')} of ${ucsAmt(fxN(UCS_G.target), 'en')}`, `${ucsAmt(fxN(UCS_G.saved), 'ru')} из ${ucsAmt(fxN(UCS_G.target), 'ru')}`] }],
     sentence: UCS_GOAL_SENT, vars: ucsGoalVars(2000.00), action: UCS_GOAL_ADD,
     why: 'The same goal with a percent hero (a proposed hero kind): 3,000.00 of 5,000.00 is exactly 60%, as the root goal row says. The caption then carries the saved and target amounts as one value, so the exact values stay on the card. The date stays in the sentence as the chip.' },
   { id: 'ucs-goal-behind', title: 'Behind schedule', sub: 'scenario', ...UCS_GOAL, cls: 'ucs-warn',
@@ -2265,7 +2271,7 @@ const UC_ELEMENTS_GROUPS = [
   ] },
   { id: 'request', title: 'Request status', proposal: true,
     why: 'Reference: Wise bill split (Mobbin). The block header with the chevron opens the request. The hero is the received amount, the caption states the requested total and the people count, and a 4 pt progress track shows the share received: a neutral track with a fill in the label color, no tint. A row per person shows the person circle, the name, one secondary line with the status and its symbol ("Paid 22 Sep", "Not paid · requested 20 Sep"), and the share. Remind is the one action while a share is open.', cases: [
-    { id: 'req-part', title: 'Partly received', render: (lang, S) => uceBlock(lang, S, uceRequest({ hero: { kind: 'amount', value: 17.33 }, cap: uceReqCap(2), track: 66.7, trackText: ['67 percent received', '67 процентов получено'], rows: UCE_REQ_PART, action: ['Remind', 'bell'] })),
+    { id: 'req-part', title: 'Partly received', render: (lang, S) => uceBlock(lang, S, uceRequest({ hero: { kind: 'amount', value: 17.33 }, cap: uceReqCap(2), track: 66.7, trackText: [`${ucsPctWhole(17.33, 26)} percent received`, `${ucsPctWhole(17.33, 26)} процентов получено`], rows: UCE_REQ_PART, action: ['Remind', 'bell'] })),
       why: 'Two of three shares are in. The track fill is two thirds. A paid row shows the checkmark in the positive color before "Paid" and the date; an open row shows a clock in the secondary color before "Not paid" and the request date. The words carry the status; a row carries one mark.' },
     { id: 'req-done', title: 'All received', render: (lang, S) => uceBlock(lang, S, uceRequest({ hero: { kind: 'amount', value: 26 }, cap: [{ tpl: ['{n} people', '{n} участников'], vars: { n: { v: ['3 of 3', '3 из 3'] } } }, { tpl: ['last share {d}', 'последняя доля {d}'], vars: { d: { v: ['24 Sep', '24 сен'] } } }], track: 100, trackText: ['100 percent received', '100 процентов получено'], rows: UCE_REQ_DONE })),
       why: 'Complete: the track is full, every row is paid, and there is no action. The caption gives the people count and the date of the last share, not the requested total, because the hero already shows it. The track keeps the label color; a reached state is neutral (§9).' },
@@ -2273,7 +2279,7 @@ const UC_ELEMENTS_GROUPS = [
       why: 'A zero hero is a true value, not a placeholder. The empty track stays visible. Remind is the one resolving action.' },
     { id: 'req-expired', title: 'Expired request', render: (lang, S) => uceBlock(lang, S, uceRequest({ hero: { kind: 'amount', value: 8.67 }, cap: [...uceReqCap(1), { b: ['Expired', 'Истёк'] }], track: 33.3, trackText: ['33 percent received', '33 процента получено'], rows: UCE_REQ_EXP, again: true })),
       why: 'The status word Expired stays in the caption in the label color, as Incomplete and Estimate do, and VoiceOver reads it once. The received share stays as the hero. No Remind: Send again is a menu item, because it creates a new request.' },
-    { id: 'req-ru', title: 'Partly received, Russian', lang: 'ru', render: (lang, S) => uceBlock(lang, S, uceRequest({ hero: { kind: 'amount', value: 17.33 }, cap: uceReqCap(2), track: 66.7, trackText: ['67 percent received', '67 процентов получено'], rows: UCE_REQ_PART, action: ['Remind', 'bell'] })),
+    { id: 'req-ru', title: 'Partly received, Russian', lang: 'ru', render: (lang, S) => uceBlock(lang, S, uceRequest({ hero: { kind: 'amount', value: 17.33 }, cap: uceReqCap(2), track: 66.7, trackText: [`${ucsPctWhole(17.33, 26)} percent received`, `${ucsPctWhole(17.33, 26)} процентов получено`], rows: UCE_REQ_PART, action: ['Remind', 'bell'] })),
       why: 'Russian: "из 26,00 € запрошенных · 2 из 3 участников". The secondary lines use the Russian status words; the dates keep the day and the month together.' },
   ] },
   { id: 'entry-chip', title: 'Entry context chip',
@@ -2767,7 +2773,7 @@ const UCC_SUBS = {
 /* the closed Tbilisi trip (a scenario): €868.20 spent, of which you paid €486.19, which is 55.9999% and shows as 56% on a compact surface */
 const UCC_SHARE = {
   screen: FIXTURE.trip.name, control: false, period: FIXTURE.trip.dates,
-  hero: { kind: 'percent', value: 56 },
+  hero: { kind: 'percent', value: ucsPctWhole(...UCC_RATIO) },
   caption: [{ b: ['Your share', 'Ваша доля'] }, '{period}'],
   sentence: ['You paid {yours} of the {total} trip total, split with {person}.', 'Вы оплатили {yours} из {total} за поездку; второй участник — {person}.'],
   vars: { yours: { amount: 486.19 }, total: { amount: 868.20 }, person: { chip: STK_FIX.anna } },
@@ -2828,7 +2834,7 @@ const UC_CASES_GROUPS = [
     why: 'DESIGN.md §2 defines the amount hero only. These boards propose four more kinds on the same anatomy: the digits keep Geist Bold tabular, and the unit takes the currency style, 0.58 of the digits, Medium, caption color, on the baseline. The amount that the hero no longer shows moves to the caption. Reference: Monzo and Revolut budgets show a per-day figure (Mobbin). The Open tag is on the first board of each kind; the plural and AX3 boards follow that decision. Each kind appears once at AX3, where only the pace figure is wider than the content and shrinks as one unit.',
     cases: [
       { ...UCC_SUBS, id: 'hk-count', title: 'Count', sub: '5 subscriptions', open: true, why: 'A count hero. The unit word takes the currency style. The monthly amount is in the caption, not in the hero. The sentence names the next renewal with one date chip, and the merchant is plain text in the label color.' },
-      { ...UCC_SHARE, id: 'hk-percent', title: 'Percent', sub: 'your share of a trip', open: true, why: 'A percent hero. English puts the sign directly after the digits. Russian puts a narrow no-break space before the sign, as in GOST typography and the ICU percent format for ru. VoiceOver reads "56 percent".' },
+      { ...UCC_SHARE, id: 'hk-percent', ratio: UCC_RATIO, title: 'Percent', sub: 'your share of a trip', open: true, why: 'A percent hero. English puts the sign directly after the digits. Russian puts a narrow no-break space before the sign, as in GOST typography and the ICU percent format for ru. VoiceOver reads "56 percent".' },
       { ...uccDays(FIXTURE.trip.daysToStart, ['days', 'дней'], FIXTURE.trip.start), id: 'hk-days', title: 'Days', sub: 'to the trip start', open: true, why: 'A day count to the trip start. The unit is a word, so the locale gives its plural form. The caption gives the start date. The sentence states the plan and the paid part, two amounts and one count.' },
       { ...uccDays(1, ['day', 'день'], FIXTURE.trip.start), id: 'hk-days-one', title: 'Days, singular', sub: '1 day', why: 'The singular form of the unit. The unit pair carries one form for each board; native code takes the form from the plural rules of the locale.' },
       { ...uccDays(1, ['day', 'день'], FIXTURE.trip.start), id: 'hk-days-ru-1', title: 'Days, Russian, one', lang: 'ru', why: 'Russian form one: 1 день. The same form returns at 21, 31, and 101.' },
@@ -2836,7 +2842,7 @@ const UC_CASES_GROUPS = [
       { ...uccDays(5, ['days', 'дней'], FIXTURE.trip.start), id: 'hk-days-ru-5', title: 'Days, Russian, many', lang: 'ru', why: 'Russian form many: 5 дней, also for 0, 5 to 20, 25 to 30, and 11 to 14 in every decade.' },
       { ...UCC_PACE, id: 'hk-pace', title: 'Pace', sub: '€14.67 a day', open: true, why: 'The amount the person can spend each day until the period ends: the Remaining of €88.00 over 6 days. DESIGN.md §5 asks the block to state the even-pace amount once, outside the sentence, so the caption gives it as a value. The sentence names the remaining amount, the limit, and the days left; it does not repeat the hero.' },
       { ...UCC_SUBS, id: 'hk-count-ax3', title: 'Count, AX3', size: 'ax3', why: 'The count hero at the AX3 size, 281 px wide on 335 px of content, so it does not shrink. The unit scales with the digits and stays on the baseline. The sentence takes four lines; the date chip keeps its capsule.' },
-      { ...UCC_SHARE, id: 'hk-percent-ax3', title: 'Percent, AX3', size: 'ax3', why: 'The percent hero at AX3. The sign scales with the digits. The person chip fits on a line of its own with its full stop, so it keeps the capsule form and moves to the last line; the plain form is for a chip that does not fit on one line.' },
+      { ...UCC_SHARE, id: 'hk-percent-ax3', ratio: UCC_RATIO, title: 'Percent, AX3', size: 'ax3', why: 'The percent hero at AX3. The sign scales with the digits. The person chip fits on a line of its own with its full stop, so it keeps the capsule form and moves to the last line; the plain form is for a chip that does not fit on one line.' },
       { ...uccDays(FIXTURE.trip.daysToStart, ['days', 'дней'], FIXTURE.trip.start), id: 'hk-days-ax3', title: 'Days, AX3', size: 'ax3', why: 'The day count at AX3, 167 px wide, so it does not shrink. The sentence wraps to four lines; the two amounts and the count do not break inside.' },
       { ...UCC_PACE, id: 'hk-pace-ax3', title: 'Pace, AX3', size: 'ax3', why: 'The pace hero at AX3 is 337 px wide on 335 px of content, so the whole figure shrinks as one unit to 0.994, as §2 asks. The digits, the currency, and the unit keep their proportions, and the unit never stands alone on a line.' },
       { ...UCC_SUBS, id: 'hk-count-hidden', title: 'Count, hidden mode', open: true,
@@ -2848,13 +2854,13 @@ const UC_CASES_GROUPS = [
   { id: 'people-dates', title: 'People and dates',
     why: 'A person chip and a date chip inside the sentence. A date chip has no visible control; Open in Calendar is a context menu item and a custom action of the card. Dates keep the day and the month together with a no-break space. A relative date always shows its absolute date, so the sentence stays true when it is read later. The sentence never repeats the hero: it gives the share, the due date, the members, or the source.',
     cases: [
-      { ...UCC_SHARE, id: 'pd-you-chip', title: 'The current person as a chip', open: true, hero: { kind: 'amount', value: 486.19 },
+      { ...UCC_SHARE, id: 'pd-you-chip', ratio: UCC_RATIO, title: 'The current person as a chip', open: true, hero: { kind: 'amount', value: 486.19 },
         sentence: ['{you} paid {share} of the {total} trip total, split with {name}.', '{you}: {share} из {total} за поездку; второй участник — {name}.'],
-        vars: { you: { chip: UCC_YOU }, share: { count: ['56%', '56 %'] }, total: { amount: 868.20 }, name: { text: ['Anna', 'Анна'] } },
+        vars: { you: { chip: UCC_YOU }, share: { count: ucsPct(ucsPctWhole(...UCC_RATIO)) }, total: { amount: 868.20 }, name: { text: ['Anna', 'Анна'] } },
         why: 'The account owner as a person chip with the person glyph on the neutral circle; the owner has no initial, because the owner needs no identity mark. The hero is the amount you paid, so the sentence gives the share, the trip total, and the other member as plain text. The chip route reads "Open You", and Russian has no natural place for a chip named Вы, so this form competes with the next board.' },
-      { ...UCC_SHARE, id: 'pd-you-plain', title: 'The current person as plain text', open: true, hero: { kind: 'amount', value: 486.19 },
+      { ...UCC_SHARE, id: 'pd-you-plain', ratio: UCC_RATIO, title: 'The current person as plain text', open: true, hero: { kind: 'amount', value: 486.19 },
         sentence: ['You paid {share} of the {total} trip total, split with {name}.', 'Вы оплатили {share} из {total} за поездку; второй участник — {name}.'],
-        vars: { share: { count: ['56%', '56 %'] }, total: { amount: 868.20 }, name: { text: ['Anna', 'Анна'] } },
+        vars: { share: { count: ucsPct(ucsPctWhole(...UCC_RATIO)) }, total: { amount: 868.20 }, name: { text: ['Anna', 'Анна'] } },
         why: 'The same statement with "you" as a plain word. The sentence then has no chip and no route to the owner. This is the recommended form: the owner needs no mark to identify themselves.' },
       { ...UCC_UPCOMING, id: 'pd-date-relative', title: 'Relative and absolute date', hero: { kind: 'amount', value: fxN(FIXTURE.rent.amount) },
         caption: [{ b: ['Next payment', 'Следующий платёж'] }, ['rent', 'аренда']],
@@ -3093,7 +3099,7 @@ function board(c) {
   html = finishHTML(html);
   return `<section class="board${c.counter ? ' counter' : ''}" data-case="${esc(c.id)}"><h3>${esc(c.heading || (Array.isArray(c.title) ? c.title[0] : c.title))}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}${c.counter ? '<span class="tag no">Not allowed</span>' : ''}${c.open === true ? '<span class="tag">Open</span>' : ''}${c.lang && c.lang !== S.lang ? `<small>${c.lang === 'ru' ? 'ru' : 'en'}</small>` : ''}${c.proposal ? '<span class="tag ok">Proposal</span>' : ''}${c.permitted ? '<span class="tag pm">Permitted</span>' : ''}</h3>
     <div class="${cls}" data-pal="${S.pal}" style="--w:${width}px">${html}${c.menu ? menuHTML(acts, lang, c) : ''}</div>
-    <p class="why" style="max-width:${width}px">${esc(c.why || '')}</p>
+    <p class="why" style="max-width:${width}px">${esc(c.why || '')}${c.ratio ? esc(` The detail shows the exact ratio, ${fmt(c.ratio[0], 'EUR', 'en')} of ${fmt(c.ratio[1], 'EUR', 'en')}, which is ${ucsPct2(c.ratio[0], c.ratio[1])}% (two decimals in a full view).`) : ''}</p>
     ${reads ? `<p class="reads" style="max-width:${width}px"><b>VoiceOver</b> ${esc(reads)}</p>` : ''}
     ${acts.length ? `<p class="reads" style="max-width:${width}px"><b>${T('Actions', lang)}</b> ${esc(acts.map((i) => i.t).join(' · '))}</p>` : ''}
   </section>`;
@@ -3172,6 +3178,7 @@ function renderNotes() {
       <li>Title mark (CC-15): the chip of a page title keeps its sticker tile when the name is long; the name wraps beside the tile inside a rounded capsule. A chip in a sentence still takes the plain form when it does not fit (DESIGN.md section 4).</li>
       <li>Notifications and Siri (CC-13, CC-14): the default notification keeps its generic title and a short body (Planned payment, Due tomorrow), so the title is not repeated in the body. The app icon placeholder of the notification and the Siri snippet is a tile in the palette cover color with a building glyph, not a black box with a cross that reads as a broken image. VoiceOver reads a stack as "1 more notification", not the title of the notification behind.</li>
       <li>Hidden and empty sentences (CC-12): a hidden sentence is one whole sentence ("Cash flow: amounts for 1–24 Sep are hidden."), not a fragment followed by "Amounts are hidden.". An empty card does not repeat its state word: "No records" is followed by "Nothing is recorded for 1–24 Sep yet", and the goal without deposits names its target once. The second "No budget" board of the budget group is removed; the empty-state group has it.</li>
+      <li>Percents (owner decision 3): a card shows whole percents (the share of Housing is 55 %, the goal 60 %, your share of the trip 56 %), each derived from its exact ratio in integer cents, half up; the spoken value equals the shown value; the detail of the board states the exact ratio with two decimals (752.50 of 1,378.22 is 54.60 %). A single share needs no largest-remainder step; a set of shares is rounded with it so that the whole percents sum to 100.</li>
     </ul>
     <h2>Decided 2026-10-08</h2>
     <ul>

@@ -82,6 +82,10 @@ TDD applies at the template boundary (Node VM and headless Chrome tests in `tool
 - Red: `HiddenAndEmptySentenceTests`: 22 failing subtests (fragments before "Amounts are hidden.", state words repeated, a second No budget board, the target twice). Green: 4 tests.
 - Partly declined: the Incomplete sentence "The expense is incomplete: no current rate for 1 record in GEL." repeats the hero word Incomplete, but DESIGN.md section 4 and the summary-card spec fix its text, so it is unchanged and the repetition test skips the Incomplete hero. The root Capital sentence ("Your net worth is incomplete: ...") is the root text.
 
+## 3.5 Percents (owner decision 3)
+
+- Red: `PercentRuleTests` (the detail of each percent board lacked the exact ratio with two decimals). Green: 3 tests. Each whole percent (55, 60, 13, 56, 67) and each two-decimal ratio (54.60, 60.00, 13.35, 56.00, 66.65) is derived again with Decimal and compared with the drawn text, the VoiceOver text, and the review text of the board. The boards take their percent from the ratio in code (integer cents, half up), so a literal cannot drift.
+
 ## Declined findings
 
 - CC-20 (the card height changes by about 50 pt when amounts are hidden): declined. The hidden sentence is a different, shorter sentence by the owner decision of 2026-10-06 (DESIGN.md section 4), so the card is shorter by the missing lines (28 pt on the Overview lead, 115 pt on Planning, which also drops the figures row and the action). Reserving the height would add blank space that carries no content, and the catalogs have no chart whose tracks would keep the height, as the root screens do. Whether the native card animates the change or keeps its height is a motion decision (DESIGN.md section 10). Hand-off below.
