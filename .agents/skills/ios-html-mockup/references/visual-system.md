@@ -158,7 +158,7 @@ Four palettes from one recipe; Slate is the default. The `pal` review key takes 
 - **On-tint.** A fill in the dark tint needs dark ink, because white on it is about 2.1:1. Every prominent control sets `--on-tint` explicitly.
 - **Covers.** A cover uses the same values in both appearances. Cover text is white and sits only on `--cv-deep` (7:1 or more). `--cv-mid` and `--cv-pale` are artwork only.
 - **Track.** `--track` is `--ink` at 8 % alpha in light and 14 % in dark (the same in IC).
-- **Ink lead.** The Ink lead is a dark sheet in the light appearance. Inside it the generated `ink-lead` rules set `--tint`, `--on-tint`, the status tokens, the category tokens, and `--on-identity` to their dark-appearance values (IC dark under IC). The lead uses `--tint` directly.
+- **Ink lead.** The Ink lead is a dark sheet in the light appearance. Inside it the generated `ink-lead` rules set `--tint`, `--on-tint`, the status tokens, the category tokens, and `--on-identity` to their dark-appearance values (IC dark under IC). The lead uses `--tint` directly. The toolbar Add over the Ink lead takes the same dark values through the ink-lead templates (owner decision 2026-10-14).
 - **One name per role.** There is no second text tint, no separate lead tint, no cover ink token, and no `--deep` alias (use `--cv-deep`). Never darken the tint with `color-mix`. The middle and pale cover colors never carry text.
 
 Status (text-safe on every surface of the mode, including the Ink lead and #2C2C2E; 7:1 in IC):
@@ -247,7 +247,10 @@ the prominent action (its glass background, not its symbol), links, selection, t
 in-content icon buttons, the space monogram disc, the current period of a trend line, and context
 covers. Toolbars and tab bars stay monochrome on system glass. A muted tint is a weak color cue,
 so interactive text keeps a chevron, an underline for an inline link, or a button shape, and the
-current period keeps a heavier stroke and an end dot (D9). Lead circles,
+current period keeps a heavier stroke and an end dot (D9). A standalone text action (no chevron,
+no underline, no fill of its own) uses the `.act-shape` capsule: `--fill` background and `--tint`
+label (owner decision 2026-10-14); toolbar and navigation-bar glass buttons, menu items, chevron
+rows, dialog buttons, and buttons with their own fill keep their form. Lead circles,
 chart columns, bars, rings, and flow nodes of neutral measures use label colors, fills, and
 the chart ink. Each column has its own neutral track to the top of the plot; a selection is a
 quiet band, and columns do not fade. Nested custom corners are concentric: inner radius =

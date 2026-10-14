@@ -63,8 +63,9 @@ Swift Charts cannot draw.
   set with a `SOURCES` row in `tools/tests/test_color_asset_parity.py`. Do not use
   `.primary`, `.secondary`, or a system fill as a stand-in for a token. The palette
   tint (`.tint`) marks only what DESIGN.md sections 1, 5, and 9 allow in charts: the
-  current period of a trend line, the current period of a period comparison, the
-  price-change mark of the charge stream, and the controls. Tint alone is a weak cue
+  current period of a trend line, the current period of a period comparison, and the
+  controls. The price-change mark of the charge stream is chart ink with an arrow
+  symbol and the new price as text, not the tint (owner decision 2026-10-14). Tint alone is a weak cue
   in a muted palette: the current period of a trend line also gets a heavier stroke
   (2.5 pt against 2 pt for earlier periods) and an end dot (DESIGN.md section 9, D9).
 - **Hidden amounts.** Read the `amountsHidden` environment value. Tracks stay;

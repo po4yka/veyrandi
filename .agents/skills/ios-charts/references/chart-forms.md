@@ -289,7 +289,9 @@ views):
 
 - **Charge stream**: one row per subscription. Use
   `BarMark(xStart:xEnd:y:)` for the striped span and `PointMark` for the charges,
-  with the subscription name on the y axis.
+  with the subscription name on the y axis. A price change is a `PointMark` in the
+  chart ink with an `arrow.up` or `arrow.down` symbol and the new price as an
+  annotation, not a tint mark (DESIGN.md section 5, owner decision 2026-10-14).
 - **Months by type**: stacked `BarMark`s with ink strengths by rank; the rows are
   the legend.
 - **Renewal calendar**: 12 month tiles in a SwiftUI `Grid`, not a chart.

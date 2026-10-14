@@ -540,12 +540,17 @@ overlaps, the charges of the next 60 days, and the paying accounts. Its states a
 words, never colors. The cost page adds, under the plan, a renewal calendar (12 month
 tiles with a dot per charge; a larger dot for a large charge; a bold month above the
 average), a charge stream (one row per subscription with a striped span, charge dots,
-and a tint mark at a price change), months by type (stacked planned columns in ink
+and a price-change mark), months by type (stacked planned columns in ink
 strengths by rank, because types have no identity colors; the rows are the legend), a
 period comparison of the next 12 months with the last 12, the share of the month, a
 month or 12-month switch for the rows, and a what-if whose result bar is outlined
 because it is not a plan. A price history is a step line, dashed after the today rule.
 Hidden mode hides these views and keeps the names.
+
+**Owner decision (2026-10-14):** the price-change mark in the charge stream is drawn
+in chart ink, not in the tint. It shows an arrow symbol (up for an increase, down
+for a decrease) and the new price as text. This replaces the tint mark of the
+2026-10-11 decision and keeps the chart neutral first.
 
 **Design default (audit 2026-10-11):** the day slider says the day's categories
 with their amounts, the split that a selection shows. The axis labels the first
@@ -1016,7 +1021,9 @@ of each. Slate is the default. The owner's reference palettes of 2026-10-13 set
 the direction: low chroma, slate and sage hues, off-black and off-white, and even
 tonal scales. Character comes from material and light, not from hue. Slate is a
 blue slate, Sage a grey-green, Stone a warm grey, and Graphite a monochrome grey
-with no hue. A palette changes only the palette layer: the tint, a slight hue in
+with no hue. **Owner decision (2026-10-14):** the palette names are product
+names and stay in English in every interface language. A palette changes only the
+palette layer: the tint, a slight hue in
 the ink and the neutral, the track, and the cover colors. Earlier palette names
 have no alias; an unknown palette id selects Slate.
 
@@ -1068,7 +1075,9 @@ remains a proposal. Inside it, `--tint`, `--on-tint`, the status tokens, the
 category tokens, and `--on-identity` use their dark values, and their IC dark
 values under Increase Contrast. The token tool writes these overrides. The lead
 uses `--tint`; it has no separate lead tint. The lead surface does not change with
-the palette.
+the palette. **Owner decision (2026-10-14):** when the Ink lead is on, the toolbar
+Add uses the dark-appearance tint and on-tint ink too, because it sits over the
+dark sheet.
 
 **Status colors.**
 
@@ -1159,7 +1168,12 @@ artwork, and the current period of trend lines.
 
 **Non-color cues.** A muted tint is a weak color cue, so every palette keeps these
 cues. Interactive text keeps a chevron, an underline for an inline link, or a
-button shape. The current period of a trend line keeps a heavier stroke and an end
+button shape. **Owner decision (2026-10-14):** a standalone text action (a text
+label with an optional icon, and no chevron, no underline, and no fill of its own)
+uses a capsule button shape in every palette: the neutral `--fill` with the label
+in `--tint`. Toolbar and navigation-bar buttons, menu items, rows with a chevron,
+buttons in system dialogs, and buttons that already have their own fill keep their
+form. The current period of a trend line keeps a heavier stroke and an end
 dot. The tint and the neutral differ in OKLCH lightness by about 0.12 or more in
 every mode. Graphite has no hue, so it depends fully on these cues. Each colored
 element also has a text or symbol equivalent.
