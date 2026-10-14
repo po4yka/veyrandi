@@ -70,6 +70,7 @@ run the audit again.
 | `word-break` | A word, or a run of digits, wraps mid-word onto two lines ("categorie" and "s"). A word that `hyphens: auto` breaks with a hyphen is reported too | A finding when the break comes from `overflow-wrap: anywhere` or `break-word` on a short value or label: widen the column or let the label wrap between words. Judge a hyphenated long word by DESIGN.md. Only text that spans lines is examined. |
 | `slop-phrase` | A marketing, filler, or placeholder phrase | C1, C2, or C5 finding. The list is English; read RU strings yourself (C4). |
 | `emoji` | Emoji in the text | C6 finding, unless it is synthetic user content such as a payee name. |
+| `bad-value` | The text "undefined" or "NaN" as a whole word (case-sensitive), also in visually hidden text | A finding in any state: a value leaked from the code (PC-01: "due 0 undefined"). Find the source of the value. |
 | `exclamation` | An exclamation mark | C6 finding in system text. |
 | `em-dash` | An em dash in text with no Cyrillic letters | C6 finding in English system text. Russian text keeps its dash. |
 

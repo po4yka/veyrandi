@@ -29,6 +29,8 @@
  *                 word counts too). Only text that spans lines is examined.
  *   slop-phrase   A marketing, filler, or placeholder phrase (taste review C1, C2, C5).
  *   emoji         Emoji in the text (taste review C6). User content can hold emoji: judge it.
+ *   bad-value     The literal text "undefined" or "NaN" (a value that leaked from the code).
+ *                 It is read in visually hidden text too.
  *   exclamation   An exclamation mark (taste review C6).
  *   em-dash       An em dash in English text (taste review C6). The check skips an element
  *                 whose own text has Cyrillic letters, so Russian text keeps its dash and
@@ -312,11 +314,15 @@ function veyrandiRenderAudit(options = {}) {
     ? `${escape(s.slice(0, -1))}(?:e|es|ed|ing)` : `${escape(s)}(?:s|ed|ing)?`)).join('|');
   const slop = new RegExp(`(?<![\\p{L}\\p{N}])((?:${words}))(?![\\p{L}\\p{N}])`, 'giu');
   const emoji = /\p{Emoji_Presentation}|\p{Extended_Pictographic}️/u;
+  /* A value that leaked into the text from the code (PC-01: "due 0 undefined"). Case matters: a word
+     such as Nan or Banana is text. */
+  const leaked = /(?<![\p{L}\p{N}])(?:undefined|NaN)(?![\p{L}\p{N}])/gu;
   for (const el of texts) {
     const value = ownText(el);
     for (const match of value.matchAll(slop)) {
       findings.push({ check: 'slop-phrase', element: describe(el), phrase: match[1].toLowerCase() });
     }
+    for (const match of value.matchAll(leaked)) findings.push({ check: 'bad-value', element: describe(el), value: match[0] });
     if (emoji.test(value)) findings.push({ check: 'emoji', element: describe(el) });
     if (/[!！¡]/.test(value)) findings.push({ check: 'exclamation', element: describe(el) });
     if (value.includes('\u2014') && !/\p{Script=Cyrillic}/u.test(value)) findings.push({ check: 'em-dash', element: describe(el) });

@@ -466,6 +466,17 @@ class RenderAuditTextTests(unittest.TestCase):
                       wordRects={"categories": [[0, 0, 40, 20], [0, 22, 30, 20]]}, style=hide)
         self.assertEqual(checks(run_audit(app(hidden)), "word-break"), [])
 
+    def test_the_literal_text_undefined_or_nan_is_reported(self):
+        report = run_audit(app(text(0, 0, 300, 20, "Settles the planned payment: due 0 undefined."),
+                               text(0, 40, 300, 20, "NaN%"), text(0, 80, 300, 20, "Banana and Nanny"),
+                               text(0, 120, 300, 20, "Undefined behavior"), text(0, 160, 300, 20, "€12.00"),
+                               text(0, 200, 300, 20, "XNaN and undefinedly")))
+        self.assertEqual([(f["check"], f["value"]) for f in report["findings"]],
+                         [("bad-value", "undefined"), ("bad-value", "NaN")])
+        hide = {"position": "absolute", "overflowX": "hidden", "overflowY": "hidden"}
+        spoken = run_audit(app(text(0, 0, 1, 1, "Balance NaN", style=hide)))
+        self.assertEqual([f["value"] for f in checks(spoken, "bad-value")], ["NaN"])
+
     def test_a_tiny_box_that_does_not_clip_shows_its_text(self):
         label = text(0, 100, 1, 1, "Overflowing", textRects=[[0, 100, 60, 20]], style={"position": "absolute", "fontSize": "10px"})
         report = run_audit(app(label, text(10, 105, 100, 20, "Groceries")))
