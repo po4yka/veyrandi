@@ -92,3 +92,9 @@ Declined findings are listed here with the reason.
 - Red: `test_goal_and_job_pages_answer_before_they_list_parameters` and `test_the_value_of_a_capital_record_row_is_content_not_a_secondary_note`: the Emergency fund page showed Target, Remaining, Overfunding €0.00, Linked savings account None, and Image filename None with no progress (Planning shows 60 %); an empty job showed Gross estimate, Recorded receipts, and Difference as three zeros; the row values used the secondary label color.
 - Fix: the goal page opens with "60% of €5,000.00 is funded. €2,000.00 to go." and a track; it keeps Overfunding and Linked savings account only when they hold a value, and the image filename stays in the edit form. An empty job says "No shifts or receipts yet. Record a shift to see the estimate." instead of three zeros. On the capital record pages the row value uses the label color (`.lf-page`).
 - Green: the same module, 15 tests; `test_capital_life_workflows` 32. Render: `.local-output/fix-pc/goal-after.png`.
+
+## PC-13 Charge stream dots (and the same defect for the price-change mark)
+
+- Red: `test_charge_stream_marks_are_round_and_not_stretched` (headless Chrome): a charge dot measured 18 × 6.8 px (a circle in a `preserveAspectRatio="none"` viewBox).
+- Fix: the dots and the price-change triangle are HTML marks positioned by percent over the row (`.sv-dots`, `.sv-tick`, `.sv-chg`), at 5 or 7 px and a 6 px triangle; the stretched svg keeps only the gridlines and the span bar, which are rectangles and lines. In the root mockup the other `preserveAspectRatio="none"` svgs hold rectangles (estimate stripes, By type columns), a pace line, and a line with HTML end marks, so they draw no ellipse. The three calendar-mockup uses (WC-03) belong to the widgets lane.
+- Green: the same module, 16 tests; `test_root_mockup_sub_viz` 10. Render: `.local-output/fix-pc/stream-after.png`.

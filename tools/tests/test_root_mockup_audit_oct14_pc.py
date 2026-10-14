@@ -293,6 +293,20 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
         """)
         self.assertEqual(got['v'], got['k'], 'the amount of a record row uses the label color: ' + json.dumps(got))
 
+    # PC-13
+    def test_charge_stream_marks_are_round_and_not_stretched(self):
+        got = render('root-screens.html', 'screen=planning&frame=1', """
+          document.querySelector('[data-action="sub-costs"]').click();
+          const box = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10]; };
+          return {ticks: [...document.querySelectorAll('.sv-tick')].map(box), marks: [...document.querySelectorAll('.sv-chg')].map(box), stretched: document.querySelectorAll('.sv-row svg[preserveAspectRatio="none"] circle, .sv-row svg[preserveAspectRatio="none"] path.sv-chg').length};
+        """)
+        self.assertGreater(len(got['ticks']), 50, json.dumps(got)[:300])
+        for w, h in got['ticks']:
+            self.assertAlmostEqual(w, h, delta=0.6, msg='a charge dot is round: ' + json.dumps([w, h]))
+        self.assertEqual(got['stretched'], 0, 'no mark is drawn inside a stretched viewBox')
+        for w, h in got['marks']:
+            self.assertLessEqual(w, 2 * h + 0.5, 'the price-change mark keeps its proportions: ' + json.dumps([w, h]))
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """

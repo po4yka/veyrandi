@@ -1819,8 +1819,9 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .sv-row svg{grid-column:2;grid-row:1;width:100%;height:16px;display:block}
 .sv-gl{stroke:var(--sep);stroke-width:.3;vector-effect:non-scaling-stroke}
 .sv-span{fill:var(--ink);opacity:.12}.sv-hs{fill:var(--ink);opacity:.4}
-.sv-tick{fill:var(--ink)}.sv-chg{fill:var(--tint)}
-.sv-dots{overflow:visible}
+.sv-dots{grid-column:2;grid-row:1;position:relative;height:16px;display:block}
+.sv-tick{position:absolute;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:var(--ink)}.sv-tick.lg{width:7px;height:7px;margin:-3.5px 0 0 -3.5px}
+.sv-chg{position:absolute;top:0;width:0;height:0;margin-left:-3px;border:3px solid transparent;border-top:5px solid var(--tint);border-bottom:0}
 .sv-axis{display:grid;grid-template-columns:96px 1fr;column-gap:8px;margin-top:4px}.sv-axis div{position:relative;height:14px}
 .sv-axis div span{position:absolute;font:400 11px var(--font-content);color:var(--label2)}
 .sv-stack{display:block;width:100%;height:120px}
@@ -17234,10 +17235,10 @@ function svStream(data) {
     const mine = data.months.flatMap((mo) => mo.charges.filter((c) => c.s.id === x.s.id)), first = mine[0], last = mine[mine.length - 1];
     const sx = first ? f(X(first.iso)) : 0, sw = first ? f(Math.max(0.8, X(recAddDays(last.iso, 1)) - X(first.iso))) : 0;
     const span = first ? `<rect class="sv-span" x="${sx}" y="5" width="${sw}" height="6"/><rect fill="url(#sv-hatch-s)" x="${sx}" y="5" width="${sw}" height="6"/>` : ''; /* planned, so striped */
-    const ticks = mine.map((c) => `<circle class="sv-tick" cx="${f(X(c.iso))}" cy="8" r="${c.eur >= 2000 ? 3.4 : 2.4}"/>`).join('');
-    const change = x.s.terms.slice(1).filter((t) => t.from >= `${SC_MONTHS[0]}-01` && t.from <= scLast(SC_MONTHS[11])).map((t) => `<path class="sv-chg" d="M${f(X(t.from))} 0l2.2 3.4h-4.4z"/>`).join('');
+    const ticks = mine.map((c) => `<i class="sv-tick${c.eur >= 2000 ? ' lg' : ''}" style="left:${f(X(c.iso))}%"></i>`).join(''); /* a dot is an HTML disc: a stretched viewBox draws an ellipse (audit PC-13) */
+    const change = x.s.terms.slice(1).filter((t) => t.from >= `${SC_MONTHS[0]}-01` && t.from <= scLast(SC_MONTHS[11])).map((t) => `<i class="sv-chg" style="left:${f(X(t.from))}%"></i>`).join('');
     const label = msg('svStreamLabel', { name: x.s.name, count: countText(x.n, 'charge', 'charges', 'списание', 'списания', 'списаний'), first: first ? recDay(first.iso) : '', last: last ? recDay(last.iso) : '' });
-    return `<div class="sv-row" role="listitem" aria-label="${esc(label)}"><span class="n" aria-hidden="true">${esc(x.s.name)}</span><svg viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true" focusable="false">${grid}${span}${change}</svg><svg class="sv-dots" viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true" focusable="false">${ticks}</svg></div>`;
+    return `<div class="sv-row" role="listitem" aria-label="${esc(label)}"><span class="n" aria-hidden="true">${esc(x.s.name)}</span><svg viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true" focusable="false">${grid}${span}</svg><span class="sv-dots" aria-hidden="true">${change}${ticks}</span></div>`;
   }).join(' '); /* a space keeps the names apart in the page text */
   const axis = SC_MONTHS.map((ym, i) => (i % 3 === 0 ? `<span style="left:${f(X(`${ym}-01`))}%">${esc(scShort(ym))}</span>` : '')).join('');
   return plSec('Charge stream', svCard(`<svg class="sv-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>${svHatch('sv-hatch-s', 'sv-hs')}</defs></svg><div class="sv-stream" role="list" aria-label="${esc(tr('Charges of each subscription over the next 12 months'))}">${rows}</div><div class="sv-axis" aria-hidden="true"><span class="sp"></span><div>${axis}</div></div><p class="help sv-key">${esc(tr('A bar runs from the first to the last planned charge; a dot is a charge; a triangle is a price change.'))}</p>`));
