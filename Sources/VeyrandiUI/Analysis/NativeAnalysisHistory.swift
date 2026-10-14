@@ -14,8 +14,13 @@
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             Text.shell(LocalizedStringKey(record.statusKey))
-                            Text(record.prepared.capturedAt, format: .dateTime.year().month().day().hour().minute())
-                                .font(.caption).foregroundStyle(.secondary)
+                            Text(
+                                record.prepared.capturedAt,
+                                format: .dateTime.year().month().day().hour().minute().second()
+                            )
+                            .font(.caption).foregroundStyle(.secondary)
+                            .accessibilityIdentifier(
+                                "native.analysis.history.capturedAt.\(record.prepared.request.run.id.rawValue)")
                         }
                     }
                     .accessibilityIdentifier("native.analysis.history.run.\(record.prepared.request.run.id.rawValue)")
