@@ -32,9 +32,9 @@
                         quantity("Overpayment credit", position?.overpayment, id: "native.debt.credit")
                         if let day = NativeFinancialDay.display(source.opened) {
                             LabeledContent {
-                                Text(day, style: .date)
+                                Text(day, style: .date).foregroundStyle(Color.primary)
                             } label: {
-                                Text.shell("Opened on")
+                                Text.shell("Opened on").foregroundStyle(Color.primary)
                             }
                         }
                         Button {
@@ -53,7 +53,7 @@
                     }
                     settlements(source)
                 } else {
-                    Text.shell("Unavailable")
+                    Text.shell("Unavailable").foregroundStyle(Color.primary)
                 }
             }
             .navigationTitle(Text.shell("Personal debts")).toolbarTitleDisplayMode(.inline)
@@ -69,7 +69,7 @@
                             source: source, cutoff: cutoff,
                             timeZoneIdentifier: TimeZone.current.identifier), locale: locale)
                 } else {
-                    Text.shell("Unavailable")
+                    Text.shell("Unavailable").foregroundStyle(Color.primary)
                 }
             }
         }
@@ -78,19 +78,22 @@
                 ForEach(source.settlements, id: \.settlement.id) { value in
                     LabeledContent {
                         if hidden {
-                            Text.shell("Amounts are hidden")
+                            Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                         } else {
                             Text(verbatim: Localizer(locale: locale).money(value.settlement.amounts.principal))
+                                .foregroundStyle(Color.primary)
                         }
                     } label: {
-                        if let day = NativeFinancialDay.display(value.date) { Text(day, style: .date) }
+                        if let day = NativeFinancialDay.display(value.date) {
+                            Text(day, style: .date).foregroundStyle(Color.primary)
+                        }
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier(
                         "native.debt.settlement.\(value.settlement.id.rawValue.uuidString)")
                 }
             } header: {
-                Text.shell("Repayments")
+                Text.shell("Repayments").foregroundStyle(Color.primary)
             }
         }
 
@@ -101,18 +104,18 @@
             }
             return LabeledContent {
                 if hidden {
-                    Text.shell("Amounts are hidden")
+                    Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                 } else if let projected {
                     Text(
                         verbatim: (projected.quantization.wasRounded ? "≈ " : "")
                             + Localizer(locale: locale).money(projected.money)
                     )
-                    .monospacedDigit()
+                    .monospacedDigit().foregroundStyle(Color.primary)
                 } else {
-                    Text.shell("Unavailable")
+                    Text.shell("Unavailable").foregroundStyle(Color.primary)
                 }
             } label: {
-                Text.shell(title)
+                Text.shell(title).foregroundStyle(Color.primary)
             }
             .accessibilityElement(children: .combine).accessibilityIdentifier(id)
         }
