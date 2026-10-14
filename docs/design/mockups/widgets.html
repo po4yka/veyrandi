@@ -113,6 +113,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .w .hero .unit{font:500 .58em var(--font-display);color:var(--cap);letter-spacing:0;margin-left:.2em} /* a count or day figure: the unit after the digits, like the currency (section 2) */
 .w .hero .cur{font:500 .58em var(--font-display);color:var(--cap);letter-spacing:0;margin-right:.09em}
 .w .hero .sign{font:inherit;letter-spacing:0;margin-right:.03em}
+.w .hero .approx{font:500 .58em var(--font-display);color:var(--cap);letter-spacing:0;margin-right:.2em} /* the estimate mark: the size and color of the currency */
 .w .hero.hid .m{font-size:.62em;letter-spacing:.08em}
 .w .hero .cur.after,.sy-sys .hero .cur.after{margin-right:0;margin-left:.15em} /* Russian order: the symbol after the digits (section 2) */
 .w .wc{font:400 12px/1.3 var(--font-content);color:var(--label2);margin-top:3px;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.w.w-s .wc{-webkit-line-clamp:3}
@@ -424,7 +425,7 @@ const RU = {
   Sep: 'сент.', Today: 'Сегодня', 'Next 14 days': 'Ближайшие 14 дней', Planned: 'Запланировано', planned: 'запланировано', renews: 'продление',
   September: 'сентябрь', 'as of today': 'на сегодня', 'next 14 days': 'ближайшие 14 дней', '3 to 9 October': 'с 3 по 9 октября',
   'Bank · EUR': 'Банк · EUR', Bank: 'Банк', 'Cash · EUR + GEL': 'Наличные · EUR + GEL',
-  'Ahead of pace': 'Быстрее темпа', 'Over budget': 'Перерасход', 'Weekly expense totals': 'Расходы по неделям', income: 'доход', Updated: 'Обновлено в',
+  'Ahead of pace': 'Быстрее темпа', 'Over budget': 'Перерасход', 'about ': 'около ', 'Weekly expense totals': 'Расходы по неделям', income: 'доход', Updated: 'Обновлено в',
   'Spent of planned': 'Потрачено из плана', 'Nothing recorded yet': 'Пока ничего не учтено',
   'Open to view': 'Откройте, чтобы посмотреть', Locked: 'Заблокировано', 'Open to unlock': 'Откройте, чтобы разблокировать',
   'Nothing<br>planned': 'Планов<br>нет', Incomplete: 'Неполный итог', '1 rate missing': 'Нет 1 курса', Placeholder: 'Заполнитель', 'Sep · 00 days left': 'сент. · осталось 00 дней',
@@ -522,15 +523,15 @@ const hidAmt = () => money('', HID);
 function fmt(v, o = {}) {
   if (S.hidden && !o.force) return hidAmt();
   const sign = v < 0 ? '−' : o.sign && v > 0 ? '+' : '';
-  return money(sign, num(v, o.whole));
+  return (o.approx ? `≈${NB}` : '') + money(sign, num(v, o.whole)); /* a converted or estimated figure carries ≈ (owner decision 2026-10-14); hidden mode shows no mark */
 }
-const exact = (v, o = {}) => `${v < 0 ? T('minus ') : o.sign && v > 0 ? T('plus ') : ''}${money('', num(v))}`;
+const exact = (v, o = {}) => `${v < 0 ? T('minus ') : o.sign && v > 0 ? T('plus ') : ''}${o.approx ? T('about ') : ''}${money('', num(v))}`; /* spoken: about, for a figure that carries ≈ */
 /* Hero figure of a widget: Geist Bold digits, the currency at 0.58 in the caption color on the baseline, the sign at the digit size (section 2, owner decision 2026-10-07). The figure scales down as one unit, to 0.7, to fit its width (fitHeroes). */
 const heroBody = (sign, digits) => (ru() ? `${sign}${digits}<span class="cur after">€</span>` : `${sign}<span class="cur">€</span>${digits}`);
 function hero(v, o = {}) {
   if (S.hidden) return `<div class="hero hid">${heroBody('', `<span class="m">${HID}</span>`)}</div>`;
   const sign = v < 0 ? '<span class="sign">−</span>' : o.sign && v > 0 ? '<span class="sign">+</span>' : '';
-  return `<div class="hero">${heroBody(sign, `<span>${num(v, o.whole)}</span>`)}</div>`;
+  return `<div class="hero">${o.approx ? '<span class="approx" aria-hidden="true">≈</span>' : ''}${heroBody(sign, `<span>${num(v, o.whole)}</span>`)}</div>`;
 }
 const CAT = {
   housing: ['Housing', 'house'], groceries: ['Groceries', 'shopping-basket'], eating: ['Eating out', 'utensils'], transport: ['Transport', 'bus'],
@@ -560,6 +561,10 @@ const D = {
   netWorth: 11059, growth: 2075.78, trend: [['Jun', 8420], ['Jul', 8760], ['Aug', 8983.22]],
   trip: { n: 'Tbilisi trip', dates: '3–9 Oct', from: '2026-10-03', to: '2026-10-09', inDays: 9, planned: 900, spent: 0 },
 };
+/* Which figures include a converted record (the Kalia purchase of GEL 150.71 at 0.35, in Groceries) or a converted balance. Each of them carries ≈. */
+D.conv = { diff: true, expense: true, groceries: true, budget: true, accounts: true, networth: true };
+D.accounts.forEach((a) => { a.approx = !!a.original || a.n === 'Cash'; }); /* the Lari account is converted; Cash holds EUR and GEL */
+D.envelopes.forEach((e) => { e.approx = e.c === 'groceries' && D.conv.groceries; });
 D.catsTop = D.cats.slice(0, 3);
 D.catsOther = r2(D.cats.slice(3).reduce((s, c) => s + c[1], 0)); /* 214.22 */
 const SPACE = 'Personal';
@@ -591,15 +596,15 @@ const bar = (frac, o = {}) => `<div class="bar" style="${o.cc || ''}"><i class="
 const budgetOver = () => D.budget.remaining < 0;
 const budgetAhead = () => r2(D.budget.spent - D.budget.paceAmount);
 /* The spoken label of the Budget widget: the over state names the amount over the limit, never an even-pace claim. */
-const envOverSaid = () => D.envelopes.filter((e) => e.spent > e.limit).map((e) => M('budOver', { env: T(e.n), v: exact(r2(e.spent - e.limit)) })).join('');
+const envOverSaid = () => D.envelopes.filter((e) => e.spent > e.limit).map((e) => M('budOver', { env: T(e.n), v: exact(r2(e.spent - e.limit), { approx: e.approx }) })).join('');
 const budLabel = (size) => {
-  const vars = { name: T('Budget'), space: space(), v: exact(D.budget.remaining), days: saidDays(TODAY.daysLeft), ahead: exact(budgetAhead()) };
-  if (budgetOver()) return M('budOverS', { ...vars, v: exact(-D.budget.remaining) }) + (size === 'l' ? envOverSaid() : '');
+  const vars = { name: T('Budget'), space: space(), v: exact(D.budget.remaining, { approx: D.conv.budget }), days: saidDays(TODAY.daysLeft), ahead: exact(budgetAhead(), { approx: D.conv.budget }) };
+  if (budgetOver()) return M('budOverS', { ...vars, v: exact(-D.budget.remaining, { approx: D.conv.budget }) }) + (size === 'l' ? envOverSaid() : '');
   return M(size === 's' ? 'budS' : 'budM', vars) + (size === 'l' ? envOverSaid() : '');
 };
 const status = (o = {}) => (S.hidden ? '' : budgetOver()
-  ? `<div class="status over">${sf('exclamationmark.circle')}<span>${M('over', { v: fmt(-D.budget.remaining, { whole: o.short }) })}</span></div>`
-  : `<div class="status">${sf('exclamationmark.triangle')}<span>${o.short ? T('Ahead of pace') : M('aheadBy', { even: o.mid ? '' : M('even'), v: fmt(budgetAhead()) })}</span></div>`);
+  ? `<div class="status over">${sf('exclamationmark.circle')}<span>${M('over', { v: fmt(-D.budget.remaining, { whole: o.short, approx: D.conv.budget }) })}</span></div>`
+  : `<div class="status">${sf('exclamationmark.triangle')}<span>${o.short ? T('Ahead of pace') : M('aheadBy', { even: o.mid ? '' : M('even'), v: fmt(budgetAhead(), { approx: D.conv.budget }) })}</span></div>`);
 /* Weekly totals of recorded expense (Monday weeks of September; not the Over time chart, which draws one column per day): capsules on light tracks, income as a marker, the current week on a neutral band; week labels on the large family only */
 function overTime(o = {}) {
   const max = Math.max(...D.weeks.map((w) => w.exp));
@@ -646,12 +651,12 @@ function trend(W_, H) {
 }
 /* Envelope row: the bar in the category color with the even-pace tick; the trailing column is the status: left, or the negative symbol with Over (section 5). */
 const envRow = (e) => { const over = e.spent > e.limit;
-  const st = S.hidden ? hidAmt() : over ? `<span class="neg">${sf('exclamationmark.circle')}${M('over', { v: fmt(e.spent - e.limit) })}</span>` : M('left', { v: fmt(e.limit - e.spent) });
+  const st = S.hidden ? hidAmt() : over ? `<span class="neg">${sf('exclamationmark.circle')}${M('over', { v: fmt(e.spent - e.limit, { approx: e.approx }) })}</span>` : M('left', { v: fmt(e.limit - e.spent, { approx: e.approx }) });
   return `<div class="row">${glyph(e.c)}<div class="tx"><div class="t">${esc(T(e.n))}</div>${bar(e.spent / e.limit, { over, pace: D.budget.pace, cc: cc(e.c) })}</div><div class="a st">${st}</div></div>`; };
 const upRow = (u) => `<div class="row">${glyph(u.c, { ring: true })}<div class="tx"><div class="t">${esc(u.n)}</div><div class="s">${esc(shortDay(u))} · ${T(u.kind)}</div></div><div class="a">${fmt(u.v)}</div></div>`;
 const accSubtitle = (a) => a.original ? `${money('', S.hidden ? HID : new Intl.NumberFormat(LOC(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(a.original.amount), a.original.symbol)} · ${T(a.s)}` : T(a.s);
-const accRow = (a) => `<div class="row"><div class="g">${lc(a.ic)}</div><div class="tx"><div class="t">${esc(a.n)}</div><div class="s">${esc(accSubtitle(a))}</div></div><div class="a">${fmt(a.v)}</div></div>`;
-const catRow = ([id, v]) => `<div class="row">${glyph(id)}<div class="tx"><div class="t">${esc(T(CAT[id][0]))}</div></div><div class="a">${fmt(v)}</div></div>`;
+const accRow = (a) => `<div class="row"><div class="g">${lc(a.ic)}</div><div class="tx"><div class="t">${esc(a.n)}</div><div class="s">${esc(accSubtitle(a))}</div></div><div class="a">${fmt(a.v, { approx: a.approx })}</div></div>`;
+const catRow = ([id, v]) => `<div class="row">${glyph(id)}<div class="tx"><div class="t">${esc(T(CAT[id][0]))}</div></div><div class="a">${fmt(v, { approx: id === 'groceries' && D.conv.groceries })}</div></div>`;
 const otherRow = () => `<div class="row"><div class="g" style="--cc:var(--label2)">${sf('ellipsis')}</div><div class="tx"><div class="t">${T('Other')}</div><div class="s">${count(D.cats.length - 3, 'categories')}</div></div><div class="a">${fmt(D.catsOther)}</div></div>`;
 /* The trip figure: the days to the start in the hero style with its unit (sections 2 and 16); a day count is not an amount, so hidden mode keeps it. */
 const daysHero = (n) => `<div class="hero days"><span>${n}</span><span class="unit"> ${plural(n, 'toStart')}</span></div>`;
@@ -668,23 +673,23 @@ const upSaid = (list) => list.map((u) => M('upRowSaid', { n: u.n, day: longDay(u
 const WIDGETS = {
   cash: {
     name: 'Cash flow', opens: 'Overview', desc: 'The Difference of the period. Medium adds Income and Expense with the weekly totals of recorded expense, which are not the Over time chart of the app. Large adds the week labels, the share strip, and its rows.',
-    said: () => M('cashS', { name: T('Cash flow'), space: space(), diff: exact(D.diff, { sign: true }), inc: exact(D.income), exp: exact(D.expense) }),
-    s: () => W('s', `${wh('Cash flow', pss())}${hero(D.diff, { sign: true, whole: true })}${sc(T('Sep'), T('Difference'))}${figs([['Income', fmt(D.income, { whole: true })], ['Expense', fmt(D.expense, { whole: true })]])}`, WIDGETS.cash.said(), T('September')),
-    m: () => W('m', `${wh('Cash flow', ps())}<div class="cols2"><div class="a">${hero(D.diff, { sign: true })}${wc([T('Sep'), T('Difference')])}${figs([['Income', fmt(D.income)], ['Expense', fmt(D.expense)]])}</div><div class="b fixed" style="width:140px">${overTime()}</div></div>`, WIDGETS.cash.said() + M('cashWeeks'), T('September')),
-    l: () => W('l', `${wh('Cash flow', ps())}${hero(D.diff, { sign: true })}${wc([T('Sep'), T('Difference')], listCount(D.catsTop.length + 1, D.catsTop.length + 1, 'category groups'))}${figs([['Income', fmt(D.income)], ['Expense', fmt(D.expense)]])}<div class="chartbox">${overTime({ labels: true })}</div>${strip()}${widgetRows([...D.catsTop.map(catRow), otherRow()], D.catsTop.length + 1, 'category groups')}`, M('cashL', { name: T('Cash flow'), space: space(), diff: exact(D.diff, { sign: true }), cat: T('Housing'), v: exact(752.5) }), T('September')),
+    said: () => M('cashS', { name: T('Cash flow'), space: space(), diff: exact(D.diff, { sign: true, approx: D.conv.diff }), inc: exact(D.income), exp: exact(D.expense, { approx: D.conv.expense }) }),
+    s: () => W('s', `${wh('Cash flow', pss())}${hero(D.diff, { sign: true, whole: true, approx: D.conv.diff })}${sc(T('Sep'), T('Difference'))}${figs([['Income', fmt(D.income, { whole: true })], ['Expense', fmt(D.expense, { whole: true, approx: D.conv.expense })]])}`, WIDGETS.cash.said(), T('September')),
+    m: () => W('m', `${wh('Cash flow', ps())}<div class="cols2"><div class="a">${hero(D.diff, { sign: true, approx: D.conv.diff })}${wc([T('Sep'), T('Difference')])}${figs([['Income', fmt(D.income)], ['Expense', fmt(D.expense, { approx: D.conv.expense })]])}</div><div class="b fixed" style="width:140px">${overTime()}</div></div>`, WIDGETS.cash.said() + M('cashWeeks'), T('September')),
+    l: () => W('l', `${wh('Cash flow', ps())}${hero(D.diff, { sign: true, approx: D.conv.diff })}${wc([T('Sep'), T('Difference')], listCount(D.catsTop.length + 1, D.catsTop.length + 1, 'category groups'))}${figs([['Income', fmt(D.income)], ['Expense', fmt(D.expense, { approx: D.conv.expense })]])}<div class="chartbox">${overTime({ labels: true })}</div>${strip()}${widgetRows([...D.catsTop.map(catRow), otherRow()], D.catsTop.length + 1, 'category groups')}`, M('cashL', { name: T('Cash flow'), space: space(), diff: exact(D.diff, { sign: true, approx: D.conv.diff }), cat: T('Housing'), v: exact(752.5) }), T('September')),
   },
   budget: {
     name: 'Budget', opens: 'Planning', desc: 'Remaining of the main budget, the days left, the bar with the even-pace tick, and the pace status. Medium adds the pace chart. Large adds the envelopes with their status.',
-    s: () => W('s', `${wh('Budget', pss())}${hero(D.budget.remaining, { whole: true })}${sc(T('Sep'), M('remainingDaysSmall', { days: saidDays(TODAY.daysLeft), n: TODAY.daysLeft }))}${bar(D.budget.spent / D.budget.limit, { pace: D.budget.pace, over: budgetOver() })}${status({ short: true })}`, budLabel('s'), T('September')),
-    m: () => W('m', `${wh('Budget', ps())}<div class="cols2"><div class="a">${hero(D.budget.remaining)}${wc([T('Sep'), M('remainingDaysSmall', { days: saidDays(TODAY.daysLeft), n: TODAY.daysLeft })])}${S.hidden ? bar(0, { cc: 'margin-top:auto' }) : ''}${status({ mid: true })}</div>${S.hidden ? '' : `<div class="b fixed" style="width:132px">${pace(132, 118)}</div>`}</div>`, budLabel('m'), T('September')),
-    l: () => W('l', `${wh('Budget', ps())}${hero(D.budget.remaining)}${wc([T('Sep'), M('remainingDays', { days: saidDays(TODAY.daysLeft) })], listCount(D.envelopes.length, D.envelopes.length, 'envelopes'))}${S.hidden ? bar(0) : `<div class="chartbox">${pace(332, 96)}</div>`}${status()}${widgetRows(D.envelopes.map(envRow), D.envelopes.length, 'envelopes')}`, budLabel('l'), T('September')),
+    s: () => W('s', `${wh('Budget', pss())}${hero(D.budget.remaining, { whole: true, approx: D.conv.budget })}${sc(T('Sep'), M('remainingDaysSmall', { days: saidDays(TODAY.daysLeft), n: TODAY.daysLeft }))}${bar(D.budget.spent / D.budget.limit, { pace: D.budget.pace, over: budgetOver() })}${status({ short: true })}`, budLabel('s'), T('September')),
+    m: () => W('m', `${wh('Budget', ps())}<div class="cols2"><div class="a">${hero(D.budget.remaining, { approx: D.conv.budget })}${wc([T('Sep'), M('remainingDaysSmall', { days: saidDays(TODAY.daysLeft), n: TODAY.daysLeft })])}${S.hidden ? bar(0, { cc: 'margin-top:auto' }) : ''}${status({ mid: true })}</div>${S.hidden ? '' : `<div class="b fixed" style="width:132px">${pace(132, 118)}</div>`}</div>`, budLabel('m'), T('September')),
+    l: () => W('l', `${wh('Budget', ps())}${hero(D.budget.remaining, { approx: D.conv.budget })}${wc([T('Sep'), M('remainingDays', { days: saidDays(TODAY.daysLeft) })], listCount(D.envelopes.length, D.envelopes.length, 'envelopes'))}${S.hidden ? bar(0) : `<div class="chartbox">${pace(332, 96)}</div>`}${status()}${widgetRows(D.envelopes.map(envRow), D.envelopes.length, 'envelopes')}`, budLabel('l'), T('September')),
   },
   accounts: {
     name: 'Accounts', opens: 'Capital · Accounts', desc: 'The total of the selected accounts as of today. Small shows two accounts. Medium lists three of four with the total at the trailing edge. Large lists up to six.',
-    s: () => W('s', `${wh('Accounts', pss())}${hero(D.accTotal, { whole: true })}${sc(T('Today'), count(D.accounts.length, 'accounts'))}${figs([['Everyday', fmt(2180, { whole: true })], ['Savings', fmt(8695, { whole: true })]])}`, M('accS', { name: T('Accounts'), space: space(), v: exact(D.accTotal), count: count(D.accounts.length, 'accountsIn') }), T('as of today')),
-    m: () => W('m', `${wh('Accounts', `<b>${fmt(D.accTotal)}</b>`)}${wc([M('ratesOf', { date: dayMonth(TODAY.iso, TODAY.label) }), space()], listCount(3, D.accounts.length, 'accounts'))}${widgetRows(D.accounts.slice(0, 3).map(accRow), D.accounts.length, 'accounts')}`, M('accM', { name: T('Accounts'), space: space(), v: exact(D.accTotal), count: count(D.accounts.length, 'accountsIn'), date: longDate(TODAY.iso), rows: D.accounts.slice(0, 3).map((a) => `${a.n} ${exact(a.v)}`).join(', ') }), M('ratesPeriod', { date: longDate(TODAY.iso) })),
+    s: () => W('s', `${wh('Accounts', pss())}${hero(D.accTotal, { whole: true, approx: D.conv.accounts })}${sc(T('Today'), count(D.accounts.length, 'accounts'))}${figs([['Everyday', fmt(2180, { whole: true })], ['Savings', fmt(8695, { whole: true })]])}`, M('accS', { name: T('Accounts'), space: space(), v: exact(D.accTotal, { approx: D.conv.accounts }), count: count(D.accounts.length, 'accountsIn') }), T('as of today')),
+    m: () => W('m', `${wh('Accounts', `<b>${fmt(D.accTotal, { approx: D.conv.accounts })}</b>`)}${wc([M('ratesOf', { date: dayMonth(TODAY.iso, TODAY.label) }), space()], listCount(3, D.accounts.length, 'accounts'))}${widgetRows(D.accounts.slice(0, 3).map(accRow), D.accounts.length, 'accounts')}`, M('accM', { name: T('Accounts'), space: space(), v: exact(D.accTotal, { approx: D.conv.accounts }), count: count(D.accounts.length, 'accountsIn'), date: longDate(TODAY.iso), rows: D.accounts.slice(0, 3).map((a) => `${a.n} ${exact(a.v, { approx: a.approx })}`).join(', ') }), M('ratesPeriod', { date: longDate(TODAY.iso) })),
     /* large: the exact total as the figure, then every account (the set has four; the family lists up to six) */
-    l: () => W('l', `${wh('Accounts', ps())}${hero(D.accTotal)}${wc([M('ratesOf', { date: dayMonth(TODAY.iso, TODAY.label) })], listCount(D.accounts.length, D.accounts.length, 'accounts'))}${widgetRows(D.accounts.map(accRow), D.accounts.length, 'accounts', 'end')}`, M('accM', { name: T('Accounts'), space: space(), v: exact(D.accTotal), count: count(D.accounts.length, 'accountsIn'), date: longDate(TODAY.iso), rows: D.accounts.map((a) => `${a.n} ${exact(a.v)}`).join(', ') }), M('ratesPeriod', { date: longDate(TODAY.iso) })),
+    l: () => W('l', `${wh('Accounts', ps())}${hero(D.accTotal, { approx: D.conv.accounts })}${wc([M('ratesOf', { date: dayMonth(TODAY.iso, TODAY.label) })], listCount(D.accounts.length, D.accounts.length, 'accounts'))}${widgetRows(D.accounts.map(accRow), D.accounts.length, 'accounts', 'end')}`, M('accM', { name: T('Accounts'), space: space(), v: exact(D.accTotal, { approx: D.conv.accounts }), count: count(D.accounts.length, 'accountsIn'), date: longDate(TODAY.iso), rows: D.accounts.map((a) => `${a.n} ${exact(a.v, { approx: a.approx })}`).join(', ') }), M('ratesPeriod', { date: longDate(TODAY.iso) })),
   },
   upcoming: {
     name: 'Upcoming', opens: 'Planning · Upcoming', desc: 'The next planned occurrences with the ring icon of a planned item (owner decision 2026-10-05). Medium shows three with the 14-day total. Large shows six.',
@@ -693,8 +698,8 @@ const WIDGETS = {
   },
   networth: {
     name: 'Net worth', opens: 'Capital', desc: 'Net worth as of today with the change since the last month end. Medium adds the trend line with the tinted current period.',
-    s: () => W('s', `${wh('Net worth', pss())}<div>${hero(D.netWorth, { whole: true })}${sc(T('Today'), S.hidden ? T('Estimate') : `${M('sinceAug', { v: fmt(D.growth, { sign: true, whole: true }) })} · ${T('Estimate')}`)}</div>`, M('nwS', { name: T('Net worth'), space: space(), v: exact(D.netWorth), g: exact(D.growth, { sign: true }) }), T('as of today')),
-    m: () => W('m', `${wh('Net worth', ps())}<div class="cols2"><div class="a">${hero(D.netWorth)}${wc([T('Today'), S.hidden ? '' : M('sinceAug', { v: fmt(D.growth, { sign: true }) })])}<div class="wc">${T('Estimate')}</div></div><div class="b fixed" style="width:132px">${trend(132, 118)}</div></div>`, M('nwM', { name: T('Net worth'), space: space(), v: exact(D.netWorth), g: exact(D.growth, { sign: true }) }), T('as of today')),
+    s: () => W('s', `${wh('Net worth', pss())}<div>${hero(D.netWorth, { whole: true, approx: D.conv.networth })}${sc(T('Today'), S.hidden ? T('Estimate') : `${M('sinceAug', { v: fmt(D.growth, { sign: true, whole: true, approx: D.conv.networth }) })} · ${T('Estimate')}`)}</div>`, M('nwS', { name: T('Net worth'), space: space(), v: exact(D.netWorth, { approx: D.conv.networth }), g: exact(D.growth, { sign: true, approx: D.conv.networth }) }), T('as of today')),
+    m: () => W('m', `${wh('Net worth', ps())}<div class="cols2"><div class="a">${hero(D.netWorth, { approx: D.conv.networth })}${wc([T('Today'), S.hidden ? '' : M('sinceAug', { v: fmt(D.growth, { sign: true, approx: D.conv.networth }) })])}<div class="wc">${T('Estimate')}</div></div><div class="b fixed" style="width:132px">${trend(132, 118)}</div></div>`, M('nwM', { name: T('Net worth'), space: space(), v: exact(D.netWorth, { approx: D.conv.networth }), g: exact(D.growth, { sign: true, approx: D.conv.networth }) }), T('as of today')),
   },
   trip: {
     name: 'Trip', opens: 'The trip page', desc: 'A context with its cover: the days until the start or the days left as the figure, the name, the dates, and spent of planned during the trip.',
@@ -715,9 +720,9 @@ function lockBoard() {
   const stamp = S.stale ? `<span class="t">${sf('clock.arrow.circlepath')} 08:12</span>` : '';
   const last = (text) => `<div class="rs two"><span class="n">${text}</span>${stamp}</div>`;
   /* the inline widget shares the date row; the system shortens the date when the row carries a widget */
-  const inline = amounts ? `${sf('chart.pie')} ${budgetOver() ? M('inlineOver', { v: esc(fmt(-D.budget.remaining, { whole: true })), n: TODAY.daysLeft }) : M('inlineAmt', { v: esc(fmt(D.budget.remaining, { whole: true })), n: TODAY.daysLeft })}` : `${sf('chart.pie')} ${M('inlineGen', { days: saidDays(TODAY.daysLeft) })}`;
+  const inline = amounts ? `${sf('chart.pie')} ${budgetOver() ? M('inlineOver', { v: esc(fmt(-D.budget.remaining, { whole: true, approx: D.conv.budget })), n: TODAY.daysLeft }) : M('inlineAmt', { v: esc(fmt(D.budget.remaining, { whole: true, approx: D.conv.budget })), n: TODAY.daysLeft })}` : `${sf('chart.pie')} ${M('inlineGen', { days: saidDays(TODAY.daysLeft) })}`;
   /* the gauge fills with the share that remains, the quantity of its value; an over budget has nothing left to fill (WC-06) */
-  const circ1 = amounts ? ring(Math.max(0, D.budget.remaining) / D.budget.limit, `<div class="cv">${esc(fmt(D.budget.remaining, { whole: true }))}</div>`) : ring(TODAY.d / TODAY.days, `<div class="cv">${TODAY.daysLeft}<small>${T('d')}</small></div>`);
+  const circ1 = amounts ? ring(Math.max(0, D.budget.remaining) / D.budget.limit, `<div class="cv">${esc(fmt(D.budget.remaining, { whole: true, approx: D.conv.budget }))}</div>`) : ring(TODAY.d / TODAY.days, `<div class="cv">${TODAY.daysLeft}<small>${T('d')}</small></div>`);
   /* Upcoming on the Lock Screen derives from the data: the next item and the count left this week (Monday start, today Thu 24 Sep). */
   const nextUp = D.upcoming[0], after = D.upcoming[1];
   const dayOf = (u) => (/Sep$/.test(u.when) ? Number(u.when.split(' ')[1]) : 99);
@@ -726,19 +731,19 @@ function lockBoard() {
   const circ2 = `<div class="cv big">${thisWeek}</div><div class="ck">${sf('calendar.badge.clock')}</div>`;
   const rectTitle = `<div class="rt">${sf('chart.pie')}<span class="tn">${T('Budget')} · ${T('Sep')}</span></div>`;
   const rect = amounts
-    ? `${rectTitle}<div class="bar"><i style="width:${Math.min(1, D.budget.spent / D.budget.limit) * 100}%"></i>${budgetOver() ? '' : `<b style="left:${D.budget.pace * 100}%"></b>`}</div><div class="rs">${budgetOver() ? M('rectOver', { v: esc(fmt(-D.budget.remaining, { whole: true })), rest: M('nDays', { n: TODAY.daysLeft }) }) : M('rectLeft', { v: esc(fmt(D.budget.remaining, { whole: true })), rest: M('nDays', { n: TODAY.daysLeft }) })}</div>${last(budgetOver() ? `${sf('exclamationmark.circle')} ${T('Over budget')}` : `${sf('exclamationmark.triangle')} ${T('Ahead of pace')}`)}`
+    ? `${rectTitle}<div class="bar"><i style="width:${Math.min(1, D.budget.spent / D.budget.limit) * 100}%"></i>${budgetOver() ? '' : `<b style="left:${D.budget.pace * 100}%"></b>`}</div><div class="rs">${budgetOver() ? M('rectOver', { v: esc(fmt(-D.budget.remaining, { whole: true, approx: D.conv.budget })), rest: M('nDays', { n: TODAY.daysLeft }) }) : M('rectLeft', { v: esc(fmt(D.budget.remaining, { whole: true, approx: D.conv.budget })), rest: M('nDays', { n: TODAY.daysLeft }) })}</div>${last(budgetOver() ? `${sf('exclamationmark.circle')} ${T('Over budget')}` : `${sf('exclamationmark.triangle')} ${T('Ahead of pace')}`)}`
     : `${rectTitle}${last(M('daysLeftPlain', { days: saidDays(TODAY.daysLeft) }))}`;
   const rect2 = amounts
     ? `<div class="rt">${sf('calendar.badge.clock')}<span class="tn">${T('Upcoming')}</span></div><div class="rs two"><span class="n"><b>${esc(nextUp.n)}</b></span><span class="t"><b>${esc(fmt(nextUp.v, { whole: true }))}</b></span></div>${last(esc(shortDay(nextUp)))}`
     : `<div class="rt">${sf('calendar.badge.clock')}<span class="tn">${T('Upcoming')}</span></div><div class="rs">${week}</div>${last(esc(M('nextGen', { when: shortDay(nextUp) })))}`;
   /* Each accessory is one VoiceOver element with the full string (section 16); the drawn parts are hidden from it. The strings follow the same permission projection as the drawing. */
   const said = S.stale ? M('staleSaid') : '';
-  const budgetSaid = amounts ? (budgetOver() ? M('budSaidOver', { v: exact(-D.budget.remaining), days: saidDays(TODAY.daysLeft) }) : M('budSaidAmt', { v: exact(D.budget.remaining), days: saidDays(TODAY.daysLeft) })) : M('budSaidGen', { days: saidDays(TODAY.daysLeft) });
+  const budgetSaid = amounts ? (budgetOver() ? M('budSaidOver', { v: exact(-D.budget.remaining, { approx: D.conv.budget }), days: saidDays(TODAY.daysLeft) }) : M('budSaidAmt', { v: exact(D.budget.remaining, { approx: D.conv.budget }), days: saidDays(TODAY.daysLeft) })) : M('budSaidGen', { days: saidDays(TODAY.daysLeft) });
   const reads = {
     inline: `${T('Budget')}, ${budgetSaid}`,
     circ1: `${T('Budget')}, ${budgetSaid}`,
     circ2: `${T('Upcoming')}, ${week}`,
-    rect: (amounts ? (budgetOver() ? M('rectOverSaid', { name: T('Budget'), v: exact(-D.budget.remaining), days: saidDays(TODAY.daysLeft) }) : M('rectAmt', { name: T('Budget'), v: exact(D.budget.remaining), days: saidDays(TODAY.daysLeft) })) : M('rectGen', { name: T('Budget'), days: saidDays(TODAY.daysLeft) })) + said,
+    rect: (amounts ? (budgetOver() ? M('rectOverSaid', { name: T('Budget'), v: exact(-D.budget.remaining, { approx: D.conv.budget }), days: saidDays(TODAY.daysLeft) }) : M('rectAmt', { name: T('Budget'), v: exact(D.budget.remaining, { approx: D.conv.budget }), days: saidDays(TODAY.daysLeft) })) : M('rectGen', { name: T('Budget'), days: saidDays(TODAY.daysLeft) })) + said,
     rect2: (amounts ? M('rect2Amt', { name: T('Upcoming'), n: nextUp.n, day: longDay(nextUp.iso), v: exact(nextUp.v) }) : M('rect2Gen', { name: T('Upcoming'), week, day: longDay(nextUp.iso) })) + said,
   };
   const acc = (cls, key, inner, tag = 'div') => `<${tag} class="${cls}" role="img" aria-label="${esc(reads[key])}"><span class="axh" aria-hidden="true">${inner}</span></${tag}>`;
@@ -985,11 +990,11 @@ function sySiriBoard() {
   const groceries = D.cats.find((c) => c[0] === 'groceries')[1];
   const subs = D.upcoming.filter((u) => u.kind === 'renews'), subsMonthly = r2(subs.reduce((s, u) => s + u.v, 0));
   const period = Y('period', { d: TODAY.d }), days = saidDays(TODAY.daysLeft), subsCount = count(subs.length, 'subscriptions');
-  const sentence = sySnippet(`<p class="sy-sent">${Y('spent', { v: fmt(groceries), chip: syChip('groceries') })}</p>`,
-    S.hidden ? Y('spentHidden') : Y('spentSaid', { v: exact(groceries) }), Y('qGroceries'));
+  const sentence = sySnippet(`<p class="sy-sent">${Y('spent', { v: fmt(groceries, { approx: D.conv.groceries }), chip: syChip('groceries') })}</p>`,
+    S.hidden ? Y('spentHidden') : Y('spentSaid', { v: exact(groceries, { approx: D.conv.groceries }) }), Y('qGroceries'));
   const remaining = S.hidden
     ? sySnippet(`${syMaskedHero()}<div class="sy-cap">${T('Amounts are hidden')}</div>`, T('Amounts are hidden'), Y('qBudget'))
-    : sySnippet(`${hero(D.budget.remaining)}<div class="sy-cap">${Y('remCap', { period, days })}</div>`, Y('remSaid', { v: exact(D.budget.remaining), period, days }), Y('qBudget'));
+    : sySnippet(`${hero(D.budget.remaining, { approx: D.conv.budget })}<div class="sy-cap">${Y('remCap', { period, days })}</div>`, Y('remSaid', { v: exact(D.budget.remaining, { approx: D.conv.budget }), period, days }), Y('qBudget'));
   const countHero = `<div class="hero sy-count"><span>${subs.length}</span><span class="unit">${plural(subs.length, 'subscriptions')}</span></div>`;
   const cnt = S.hidden
     ? sySnippet(`${countHero}<div class="sy-cap"><span class="cv">${Y('month')}</span> · ${T('Amounts are hidden')}</div>`, Y('countHidden', { count: subsCount, month: Y('monthSaid') }), Y('qSubs'))

@@ -25,5 +25,5 @@
 
 ## 3. Owner decisions and checks
 
-- [ ] 3.1 Decisions 3, 4, 5, and 7 applied to both files.
+- [ ] 3.1 Decisions 3, 4, 5, and 7 applied to both files (widgets: 4 and 7 done; 3 and 5 not applicable).
 - [ ] 3.2 Whole test suite, color gates, and strict change validation.

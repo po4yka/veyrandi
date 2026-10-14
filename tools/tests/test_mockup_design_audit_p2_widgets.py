@@ -200,7 +200,7 @@ class LockScreenAccessoryLabelTests(unittest.TestCase):
               for (const l of [inline, circBudget, rect]) assert.ok(l.includes('6 days left'), l);
               if (amounts) {
                 for (const l of [inline, circBudget, rect]) assert.ok(l.includes('€107.72'), l);
-                assert.ok(/over by €107\\.72/i.test(rect), rect);
+                assert.ok(/over by about €107\\.72/i.test(rect), rect);
                 assert.ok(rect2.includes('Weekly groceries') && rect2.includes('€45.00') && rect2.includes('Saturday 26 September'), rect2);
               } else {
                 for (const l of labels) assert.ok(!/€|₾|Weekly groceries|Music streaming|ahead|over|Personal/i.test(l), `generic output exposes: ${l}`);

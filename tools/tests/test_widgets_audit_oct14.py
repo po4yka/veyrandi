@@ -48,7 +48,7 @@ class WidgetsAuditOct14(unittest.TestCase):
             assert.ok(d.querySelector('.bar i.over'), 'the bar is in the over color');
             assert.ok(!d.querySelector('.bar b'), 'an over bar has no even-pace tick');
             const label = d.querySelector('.w').getAttribute('aria-label');
-            assert.ok(/over by €107\\.72/.test(label), label);
+            assert.ok(/over by about €107\\.72/.test(label), label);
             assert.ok(!/ahead of/i.test(label), label);
         """)
 
@@ -57,13 +57,13 @@ class WidgetsAuditOct14(unittest.TestCase):
             for (const size of ['m', 'l']) {
               const t = text(`WIDGETS.budget.${size}()`);
               assert.ok(t.includes('107.72'), size);
-              assert.ok(/Over €107\\.72/.test(t), size + ' status: ' + t);
+              assert.ok(/Over ≈\\s€107\\.72/.test(t), size + ' status: ' + t);
               assert.ok(!/Ahead of/.test(t), size);
             }
             const rows = html('WIDGETS.budget.l()').querySelectorAll('.row');
             assert.equal(rows.length, 3);
             const joined = rows.map((r) => r.textContent).join('|');
-            assert.ok(/Groceries.*€6\\.90 left/.test(joined), joined);
+            assert.ok(/Groceries.*≈\\s€6\\.90 left/.test(joined), joined);
             assert.ok(/Eating out.*Over €48\\.40/.test(joined), joined);
             assert.ok(/Transport.*Over €66\\.22/.test(joined), joined);
         """)
@@ -277,6 +277,43 @@ class WidgetsAuditOct14(unittest.TestCase):
             }
             app.run('S.hidden = false; S.stale = false;');
             assert.ok(app.run('render.toString()').includes('w.accounts.l()'), 'the Accounts board draws the large widget');
+        """)
+
+    # Owner decision 4: an estimated or converted figure carries "≈"; the word Estimate appears once; hidden mode shows no mark.
+    def test_decision4_converted_figures_carry_the_approx_mark(self):
+        self.run_script("""
+            const approx = (el) => !!el.querySelector('.hero .approx');
+            for (const size of ['s', 'm', 'l']) {
+              assert.ok(approx(html(`WIDGETS.cash.${size}()`)), `cash.${size} hero: the month holds a converted record`);
+              assert.ok(approx(html(`WIDGETS.budget.${size}()`)), `budget.${size} hero`);
+            }
+            for (const [name, size] of [['accounts', 's'], ['accounts', 'l'], ['networth', 's'], ['networth', 'm']]) assert.ok(approx(html(`WIDGETS.${name}.${size}()`)), `${name}.${size} hero`);
+            const cashM = html('WIDGETS.cash.m()').querySelectorAll('.f').map((f) => f.textContent);
+            assert.ok(cashM[0].includes('Income') && !cashM[0].includes('≈'), 'Income has no converted record: ' + cashM[0]);
+            assert.ok(cashM[1].includes('≈ €1,378.22'.replace(' ', '\u00a0')) || /≈.1,378\.22/.test(cashM[1]), 'Expense includes the converted record: ' + cashM[1]);
+            const rows = html('WIDGETS.cash.l()').querySelectorAll('.row').map((r) => r.textContent);
+            assert.ok(/Housing[^≈]*€752\.50$/.test(rows[0]) && /Groceries.*≈.*243\.10/.test(rows[1]), rows.join('|'));
+            const acc = html('WIDGETS.accounts.l()').querySelectorAll('.row').map((r) => r.textContent);
+            assert.ok(!acc[0].includes('≈') && !acc[1].includes('≈'), 'Everyday and Savings are EUR: ' + acc.join('|'));
+            assert.ok(/≈.*822\.50/.test(acc[2]) && /≈.*157\.50/.test(acc[3]), acc.join('|'));
+            for (const code of ['WIDGETS.networth.s()', 'WIDGETS.networth.m()', 'WIDGETS.accounts.m()']) {
+              const t = text(code);
+              assert.ok((t.match(/Estimate/g) || []).length <= 1, code + ' repeats the word: ' + t);
+              const label = html(code).querySelector('.w').getAttribute('aria-label');
+              assert.ok(/about/.test(label) && !/estimate.*estimate/i.test(label), label);
+            }
+            app.run('S.hidden = true;');
+            for (const code of ['WIDGETS.cash.m()', 'WIDGETS.budget.l()', 'WIDGETS.accounts.l()', 'WIDGETS.networth.s()']) {
+              assert.ok(!/≈/.test(html(code).querySelector('.w').innerHTML.replace(/aria-label="[^"]*"/, '')), code + ' hidden mode shows no mark');
+              assert.ok(!/about/.test(html(code).querySelector('.w').getAttribute('aria-label')));
+            }
+        """)
+
+    def test_decision4_siri_groceries_sentence_carries_the_mark(self):
+        self.run_script("""
+            app.run('S.hidden = false;');
+            const sentence = html('sySiriBoard()').querySelector('.sy-sent');
+            assert.ok(/≈\\s?€243\\.10/.test(sentence.textContent), sentence.textContent);
         """)
 
 

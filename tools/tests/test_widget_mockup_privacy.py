@@ -35,8 +35,8 @@ class WidgetMockupPrivacyTests(unittest.TestCase):
                 assert.ok(accessible.includes('amounts hidden'));
               } else {
                 assert.ok(text.includes('₾2,350.00 · Bank'));
-                assert.ok(text.includes('€822.50'));
-                assert.ok(accessible.includes('Lari account €822.50'));
+                assert.ok(text.includes('€822.50') && text.includes('≈'));
+                assert.ok(accessible.includes('Lari account about €822.50'));
               }
             }
         """)
@@ -84,7 +84,7 @@ class WidgetMockupPrivacyTests(unittest.TestCase):
                 const text = variant.textContent;
                 if (allowed && !hidden) {
                   assert.ok(text.includes('2,032'));
-                  assert.ok(text.includes('Over €108'));
+                  assert.ok(/Over ≈\\s€108/.test(text));
                   assert.ok(variant.querySelector('.bar'));
                   assert.ok(variant.querySelector('.w').getAttribute('aria-label').includes('2,031.78'));
                 } else {

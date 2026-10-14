@@ -41,3 +41,9 @@ Render files are in `.local-output/fix-widgets-calendar/` (ignored by git).
 
 - Red: `test_widgets_audit_oct14` failed (no Accounts large widget). Green: 19 passed. Render: `wc27-after.png` (xxL: four rows, exact total, space at the trailing edge).
 - WC-27 AX sizes declined: DESIGN.md section 16 has one larger-text rule for all sizes and no accessibility-size widget layout; the mockup draws the xxL step. A separate AX board would be a proposal, not a defect fix.
+
+## Owner decisions 4 and 7 in widgets.html
+
+- Red: `test_widgets_audit_oct14`: 2 expected failures (no "≈" on the converted figures, no "about" in the labels).
+- Green: 21 passed; `test_widget*.py`: 30 passed. Existing expectations moved to the new text ("Lari account about €822.50", "Over ≈ €108", "over by about €107.72").
+- Render: `dec4-cash.png`, `dec4-lock.png`. Decisions 3 and 5 do not apply to the widgets (no percent, no summary sentence). Em dash check: `grep` finds an em dash only in Russian strings.
