@@ -21,16 +21,22 @@ public actor SwiftDataPlanningDraftStore: NativePlanningDraftStore {
     private let container: ModelContainer
     private let gate: LedgerStoreGate
     public init(storeURL: URL, spaceID: SpaceID, storageAllowsSave: Bool = true) throws {
-        self.spaceID = spaceID; gate = LedgerStoreGate.forStore(storeURL)
+        self.spaceID = spaceID
+        let gate = LedgerStoreGate.forStore(storeURL)
+        self.gate = gate
         let schema = Schema([StoredPlanningDraft.self])
         let configuration = ModelConfiguration(
             "NativePlanningDrafts", schema: schema, url: storeURL,
             allowsSave: storageAllowsSave, cloudKitDatabase: .none)
-        container = try ModelContainer(for: schema, configurations: [configuration])
+        container = try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
+            return try ModelContainer(for: schema, configurations: [configuration])
+        }
     }
     public func read(spaceID: SpaceID) async throws -> [NativePlanningDraft] {
         guard spaceID == self.spaceID else { throw DomainValidationError.scopeMismatch }
         return try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
             let scope = spaceID.rawValue
             let query = FetchDescriptor<StoredPlanningDraft>(predicate: #Predicate { $0.spaceID == scope })
             return try context().fetch(query).map { try decode($0) }.sorted { $0.id.uuidString < $1.id.uuidString }
@@ -40,6 +46,7 @@ public actor SwiftDataPlanningDraftStore: NativePlanningDraftStore {
         guard draft.spaceID == spaceID else { throw DomainValidationError.scopeMismatch }
         guard draft.revision == expectedRevision else { throw DomainValidationError.conflict }
         return try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
             let context = context()
             let row = try record(draft.id, context: context)
             if let row {
@@ -72,6 +79,7 @@ public actor SwiftDataPlanningDraftStore: NativePlanningDraftStore {
     public func discard(_ draft: NativePlanningDraft, expectedRevision: Revision) async throws {
         guard draft.spaceID == spaceID else { throw DomainValidationError.scopeMismatch }
         try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
             let context = context()
             guard let row = try record(draft.id, context: context), try decode(row) == draft,
                 draft.revision == expectedRevision

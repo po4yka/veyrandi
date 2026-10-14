@@ -1,5 +1,6 @@
 public import Foundation
 import SwiftData
+import Synchronization
 public import VeyrandiApplication
 public import VeyrandiCore
 
@@ -15,45 +16,60 @@ final class StoredEntryDraft {
 public actor SwiftDataEntryDraftStore: NativeEntryDraftStore {
     private let spaceID: SpaceID
     private let container: ModelContainer
+    private let gate: LedgerStoreGate
     public init(storeURL: URL, spaceID: SpaceID, storageAllowsSave: Bool = true) throws {
         self.spaceID = spaceID
+        let gate = LedgerStoreGate.forStore(storeURL)
+        self.gate = gate
         let schema = Schema([StoredEntryDraft.self])
         let configuration = ModelConfiguration(
             "LocalEntryDrafts", schema: schema, url: storeURL,
             allowsSave: storageAllowsSave, cloudKitDatabase: .none)
-        container = try ModelContainer(for: schema, configurations: [configuration])
+        container = try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
+            return try ModelContainer(for: schema, configurations: [configuration])
+        }
     }
     public func read(spaceID: SpaceID) async throws -> [NativeEntryDraft] {
         try require(spaceID)
-        let context = makeContext(), scope = spaceID.rawValue
-        let descriptor = FetchDescriptor<StoredEntryDraft>(predicate: #Predicate { $0.spaceID == scope })
-        return try context.fetch(descriptor).sorted { $0.id.uuidString < $1.id.uuidString }.map {
-            let draft = try JSONDecoder().decode(EntryWireDraft.self, from: $0.contents).value(spaceID: spaceID)
-            guard draft.id == $0.id else { throw LedgerPersistenceError.invalidArchive }
-            return draft
+        return try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
+            let context = makeContext(), scope = spaceID.rawValue
+            let descriptor = FetchDescriptor<StoredEntryDraft>(predicate: #Predicate { $0.spaceID == scope })
+            return try context.fetch(descriptor).sorted { $0.id.uuidString < $1.id.uuidString }.map {
+                let draft = try JSONDecoder().decode(EntryWireDraft.self, from: $0.contents).value(spaceID: spaceID)
+                guard draft.id == $0.id else { throw LedgerPersistenceError.invalidArchive }
+                return draft
+            }
         }
     }
     public func save(_ draft: NativeEntryDraft) async throws {
         try require(draft.spaceID)
-        try Task.checkCancellation()
-        let wire = EntryWireDraft(draft)
-        guard try wire.value(spaceID: spaceID) == draft else { throw LedgerPersistenceError.invalidArchive }
-        let bytes = try JSONEncoder().encode(wire)
-        let context = makeContext()
-        if let row = try record(draft.id, context: context) {
-            row.contents = bytes
-        } else {
-            context.insert(StoredEntryDraft(id: draft.id, spaceID: spaceID.rawValue, contents: bytes))
+        try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
+            try Task.checkCancellation()
+            let wire = EntryWireDraft(draft)
+            guard try wire.value(spaceID: spaceID) == draft else { throw LedgerPersistenceError.invalidArchive }
+            let bytes = try JSONEncoder().encode(wire)
+            let context = makeContext()
+            if let row = try record(draft.id, context: context) {
+                row.contents = bytes
+            } else {
+                context.insert(StoredEntryDraft(id: draft.id, spaceID: spaceID.rawValue, contents: bytes))
+            }
+            try save(context)
         }
-        try save(context)
     }
     public func remove(id: UUID, spaceID: SpaceID) async throws {
         try require(spaceID)
-        try Task.checkCancellation()
-        let context = makeContext()
-        guard let row = try record(id, context: context) else { return }
-        context.delete(row)
-        try save(context)
+        try gate.criticalSection.withLock { _ in
+            try gate.requireActive(spaceID: spaceID)
+            try Task.checkCancellation()
+            let context = makeContext()
+            guard let row = try record(id, context: context) else { return }
+            context.delete(row)
+            try save(context)
+        }
     }
     private func require(_ spaceID: SpaceID) throws {
         guard spaceID == self.spaceID else { throw DomainValidationError.scopeMismatch }
