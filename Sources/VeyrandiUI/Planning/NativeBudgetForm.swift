@@ -10,6 +10,7 @@
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativePalette) private var palette
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var displayLocale
         @State private var input: NativeBudgetInput
         @State private var limitText: String
         @State private var capText: String
@@ -229,7 +230,9 @@
         private func acceptedSummary(_ plan: BudgetPlan) -> some View {
             Group {
                 LabeledContent {
-                    Text(verbatim: plan.budget.definition.name)
+                    Text(
+                        verbatim: NativePlanningOwnerLabel.text(
+                            plan.budget.definition.name, kind: .budget, hidden: hidden, locale: displayLocale))
                 } label: {
                     Text.shell("Name")
                 }

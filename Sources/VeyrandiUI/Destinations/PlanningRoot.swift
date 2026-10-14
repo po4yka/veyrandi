@@ -8,6 +8,7 @@
     struct PlanningRoot: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
         @State private var draftRecovery: NativePlanningDraftSession?
         @State private var selectedDraft: PlanningDraftRoute?
         @State private var editor: BudgetEditorRoute?
@@ -38,7 +39,9 @@
                                 NativeBudgetDetail(budgetID: plan.budget.id)
                             }
                         } label: {
-                            Text(verbatim: plan.budget.definition.name)
+                            Text(
+                                verbatim: NativePlanningOwnerLabel.text(
+                                    plan.budget.definition.name, kind: .budget, hidden: hidden, locale: locale))
                         }
                         .accessibilityIdentifier(
                             (plan.budget.definition.mode == .cashAssignment
@@ -106,7 +109,10 @@
                     NavigationLink {
                         NativeGoalDetail(goalID: goal.id)
                     } label: {
-                        Text(verbatim: ledger.book?.planning.targets.first { $0.id == goal.target.id }?.name ?? "")
+                        Text(
+                            verbatim: NativePlanningOwnerLabel.text(
+                                ledger.book?.planning.targets.first { $0.id == goal.target.id }?.name ?? "",
+                                kind: .goal, hidden: hidden, locale: locale))
                     }
                     .accessibilityIdentifier("native.goal.row.\(goal.id.rawValue.uuidString)")
                 }

@@ -40,7 +40,7 @@
                 }
             }
             .accessibilityIdentifier("native.budget.cash.detail")
-            .navigationTitle(Text(verbatim: source?.plan.budget.definition.name ?? ""))
+            .navigationTitle(Text(verbatim: ownerName))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
                 if let source, let input = try? NativeCashBudgetInput(editing: source) {
@@ -205,6 +205,11 @@
         }
     }
     extension NativeCashBudgetDetail {
+        private var ownerName: String {
+            NativePlanningOwnerLabel.text(
+                source?.plan.budget.definition.name ?? "", kind: .budget, hidden: hidden, locale: locale)
+        }
+
         private func allocationLabel(_ allocation: FundingAllocation, release: Bool = false) -> some View {
             VStack(alignment: .leading) {
                 Text.shell(release ? "Release reserved cash" : "Use reserved cash")

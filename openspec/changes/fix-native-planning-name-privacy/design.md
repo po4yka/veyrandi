@@ -1,0 +1,2 @@
+## Hidden planning owner labels
+Native Planning uses one localized label projection for user-entered budget and goal names on root rows, detail navigation titles and funding review headers. Hidden mode selects the generic Budget or Goal before both visible and accessibility text; it does not alter stored names or financial models. The native rows and review chrome remain unchanged. Category, account and other owner-family disclosures are separate findings.

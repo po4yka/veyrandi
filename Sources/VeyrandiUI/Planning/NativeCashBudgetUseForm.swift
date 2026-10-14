@@ -10,6 +10,7 @@
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativePalette) private var palette
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var displayLocale
         @State private var input: NativeCashBudgetUseInput
         @State private var amountText = ""
         @State private var actualKey: String?
@@ -111,7 +112,9 @@
             Form {
                 Section {
                     Text(verbatim: shell.space.name)
-                    Text(verbatim: input.budget.target.name)
+                    Text(
+                        verbatim: NativePlanningOwnerLabel.text(
+                            input.budget.target.name, kind: .budget, hidden: hidden, locale: displayLocale))
                     LabeledContent {
                         Text(verbatim: currency?.code ?? "")
                     } label: {
