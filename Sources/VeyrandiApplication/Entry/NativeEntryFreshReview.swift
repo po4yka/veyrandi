@@ -1,0 +1,14 @@
+import Foundation
+
+extension NativeEntryDraft {
+    /// Use only after the original review is abandoned through the authoritative receipt boundary.
+    public func startingFreshReview() throws -> Self {
+        try .init(
+            id: id, spaceID: spaceID, kind: kind, inputLocaleIdentifier: inputLocaleIdentifier,
+            amountText: amountText, receivedText: receivedText, feeText: feeText, rateText: rateText,
+            source: source, destination: destination, category: category, date: date, note: note,
+            operationID: UUID(), eventID: eventID, componentID: componentID, classificationID: classificationID,
+            feeID: feeID, sourceMovementID: sourceMovementID, destinationMovementID: destinationMovementID,
+            feeMovementID: feeMovementID, originalUnits: originalUnits, template: template, original: original)
+    }
+}

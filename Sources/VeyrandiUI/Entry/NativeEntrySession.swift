@@ -179,15 +179,19 @@ public final class NativeEntrySession {
         guard !busy, var value = draft, let prepared = value.prepared else { return }
         busy = true
         defer { busy = false }
-        await ledger.load()
-        guard ledger.failure == nil, let book = ledger.book else { failure = .unresolved; return }
-        if book.journal.contains(where: { $0.command == prepared.command }) { saved = true; failure = nil; return }
-        let operationID = prepared.command.identity.operationID
-        let collision = book.journal.contains { $0.command.identity.operationID == operationID }
-        guard !collision else { failure = .unresolved; return }
-        value.prepared = nil
-        draft = value
-        await persist(value)
+        let result = await ledger.abandonReviewedCommand(
+            operationID: prepared.command.identity.operationID,
+            payloadDigest: prepared.command.identity.payloadDigest, expectedBasis: prepared.basis)
+        switch result {
+        case .saved: saved = true; failure = nil
+        case .blocked: failure = .unresolved
+        case .discarded:
+            do {
+                value = try value.startingFreshReview()
+                try await ledger.draftStore.save(value)
+                draft = value; failure = nil
+            } catch { failure = .draftStorage }
+        }
     }
 
     /// Pause retains the exact current input. Only explicit discard removes a nonaccepted draft.
@@ -206,7 +210,13 @@ public final class NativeEntrySession {
         busy = true
         defer { busy = false }
         await flushInput()
-        guard value.prepared == nil || saved else { failure = .unresolved; return false }
+        if let prepared = value.prepared {
+            let result = await ledger.abandonReviewedCommand(
+                operationID: prepared.command.identity.operationID,
+                payloadDigest: prepared.command.identity.payloadDigest, expectedBasis: prepared.basis)
+            guard result != .blocked else { failure = .unresolved; return false }
+            if result == .saved { saved = true }
+        }
         do {
             try await ledger.draftStore.remove(id: value.id, spaceID: value.spaceID)
             draft = nil
