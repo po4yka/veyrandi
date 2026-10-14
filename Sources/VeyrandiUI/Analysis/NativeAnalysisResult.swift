@@ -30,6 +30,7 @@
     struct NativeAnalysisDeliverySection: View {
         let delivery: NativeAnalysisDelivery
         var retry: (() -> Void)?
+        var headerIdentifier: String?
         var body: some View {
             Section {
                 switch delivery {
@@ -50,7 +51,7 @@
                 }
             } header: {
                 Text.shell("Account facts").accessibilityIdentifier(
-                    completed ? "native.analysis.completed" : "native.analysis.outcome")
+                    headerIdentifier ?? (completed ? "native.analysis.completed" : "native.analysis.outcome"))
             }
         }
         private var completed: Bool {

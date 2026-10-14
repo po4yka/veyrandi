@@ -33,8 +33,8 @@
         var body: some View {
             List {
                 if let delivery {
-                    Text.shell("Account facts").accessibilityIdentifier("native.analysis.history.detail")
-                    NativeAnalysisDeliverySection(delivery: delivery)
+                    NativeAnalysisDeliverySection(
+                        delivery: delivery, headerIdentifier: "native.analysis.history.detail")
                 } else {
                     ProgressView()
                 }
