@@ -11,6 +11,14 @@ Use [the development workflow](development-workflow.md) for OpenSpec scenarios,
 TDD, and observed evidence. See [framework research](testing-research.md) for
 the source-based selection.
 
+## Simulator signing
+
+Installed-app test lanes use local ad hoc signing (`CODE_SIGN_IDENTITY=-`) and
+clear `DEVELOPMENT_TEAM`. The Simulator host needs its application identifier
+for device-only Keychain storage. This does not require an Apple account,
+certificate or provisioning profile. The unsigned build remains a compilation
+check; it cannot verify Keychain access or retained encrypted delivery.
+
 ## Layers and coverage
 
 | Lane | Target | Current boundary |

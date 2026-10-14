@@ -101,3 +101,9 @@ The local registry SHALL accept book selection only from a review that fixes the
 #### Scenario: Selection becomes stale or its acknowledgement is lost
 - **WHEN** the reviewed registry, source or target changes before acceptance or a selection acknowledgement is lost after saving
 - **THEN** stale selection makes no partial change, and original receipt lookup resolves a saved selection without replaying financial commands or creating a replacement context
+
+#### Scenario: Native delivery uses the real entitled Simulator Keychain
+- **WHEN** a dedicated Simulator exercises retained encrypted file delivery
+- **THEN** the validation app uses local ad hoc signing with its own application identifier, without a signing team or paid account
+- **AND** the same device-only, nonsynchronizing Keychain implementation protects the original preparation across relaunch
+- **AND** an unsigned compiler build remains a separate compilation check and cannot prove Keychain operation
