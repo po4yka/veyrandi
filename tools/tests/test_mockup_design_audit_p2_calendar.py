@@ -255,7 +255,7 @@ RUNTIME = ROOT / 'tools/tests/mockup_runtime.cjs'
 # Names that the person typed or that come from a merchant stay as typed in Russian (docs/design/AGENTS.md, Copy).
 TYPED = {'Rent', 'Internet', 'Weekly', 'groceries', 'Mobile', 'plan', 'YouTube', 'Premium', 'Duolingo', 'iCloud', 'Family', 'loan', 'Netflix', 'Spotify',
          'pass', 'Bank', 'Supermarket', 'Lunch', 'Taxi', 'Dinner', 'Market', 'Coffee', 'lunch', 'Pharmacy', 'Electricity', 'Account', 'Fuel', 'with',
-         'friends', 'Brunch', 'Everyday', 'Cash', 'Antivirus', 'Domain', 'name', 'Typed', 'EUR'}
+         'friends', 'Brunch', 'Everyday', 'Cash', 'Antivirus', 'Domain', 'name', 'Typed', 'EUR', 'Cloud', 'backup', 'Parking'}
 
 
 def calendar(script):
@@ -296,16 +296,16 @@ app.run("S.lang = 'ru'");
 show('planned', "S.view = 'planned'");
 show('recorded', "S.view = 'recorded'");
 for (const step of ['pick', 'found', 'form', 'filled', 'empty', 'invalid', 'trial', 'custom', 'repeat', 'failed', 'saved', 'discard']) show('add-' + step, `S.view = 'planned'; subscriptionPreset('${step}')`);
-show('add-found-saved', "subscriptionPreset('found'); FOUND.on.add('mobile'); FOUND.on.add('internet'); FOUND.saved = ['mobile', 'internet']; S.add = 'saved'");
+show('add-found-saved', "subscriptionPreset('found'); FOUND.on.add('backup'); FOUND.on.add('parking'); FOUND.saved = ['backup', 'parking']; S.add = 'saved'");
 show('add-dismissed', "subscriptionPreset('found'); FOUND.off.add('electricity')");
 show('add-search-none', "subscriptionPreset('pick'); PICK_Q = 'Zzz'");
 show('detail-netflix', "subscriptionPreset(''); DETAIL = 'netflix'");
 show('detail-internet', "DETAIL = 'internet'");
 show('review', "DETAIL = null; RV.open = 'review'; RV.use.netflix = { answer: 'no', at: TODAY_ISO }");
 show('costs', "RV.open = 'costs'; RV.per = 'month'; RV.off = ['Netflix']");
-show('forecast-sub', "RV.open = ''; FC.view = 'sub'; FC.sel = fcSubs().findIndex((x) => x.k === 1)");
+show('forecast-sub', "RV.open = 'costs'; FC.view = 'sub'; FC.sel = fcSubs().findIndex((x) => x.k === 1)");
 show('forecast-month', "FC.view = 'month'; FC.sel = 1");
-show('record', "FC.sel = -1; S.view = 'recorded'; recordAction('open')");
+show('record', "RV.open = ''; FC.sel = -1; S.view = 'recorded'; recordAction('open')");
 show('record-discard', "RECORD.amount = '5'; RECORD.state = 'discard'");
 show('record-saved', "RECORD.state = 'form'; RECORD.name = 'Typed name'; recordAction('save')");
 console.log(JSON.stringify(out));"""

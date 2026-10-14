@@ -402,6 +402,7 @@ svg.pace .lbl.delta{font-weight:600}
 .svc .disc2 .brand{width:28px;height:28px;display:block}
 .svc .disc2.plain{background:var(--fill2);color:var(--label);box-shadow:none}
 .svc .disc2.plain .sf{font-size:22px}
+.svc .added{margin-top:-4px;font:500 11px var(--font-content);color:var(--label2)} /* a service that the space already tracks: it opens that subscription and says Added */
 /* amount first: the amount at the top, the currency as a control, the service under it in caption style, the helper line */
 .amt-entry{padding:14px 16px 18px}
 .amt-entry .field{display:flex;align-items:baseline;gap:0;font:700 48px/1.05 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--label);white-space:nowrap;overflow:hidden}
@@ -693,7 +694,7 @@ const RU = {
   'all monthly': 'все ежемесячные', 'Share of each subscription': 'Доля каждой подписки', 'Next 12 months': 'Следующие 12 месяцев', 'planned': 'по плану',
   'Show the plan': 'Показать план', 'By month': 'По месяцам', 'By subscription': 'По подпискам', 'Planned amount': 'Плановая сумма', 'Average a month': 'В среднем за месяц',
   'Largest': 'Крупнейшая', 'Planned 12-month cost of each subscription': 'Плановая стоимость каждой подписки за 12 месяцев',
-  'Subscription review': 'Проверка подписок', 'Planned cost': 'Плановые расходы', 'Subscription costs': 'Расходы на подписки', 'Next 60 days': 'Следующие 60 дней', 'All clear': 'Всё в порядке', 'Cost views': 'Обзор расходов',
+  'Subscription review': 'Проверка подписок', 'Planned cost': 'Плановые расходы', 'Subscription costs': 'Расходы на подписки', 'Added': 'Добавлено', 'Next 60 days': 'Следующие 60 дней', 'All clear': 'Всё в порядке', 'Cost views': 'Обзор расходов',
   'Calendar, stream, types, and what-if': 'Календарь, поток, типы и сценарий «что если»',
   'Not checked yet': 'Ещё не проверено', 'Yes, I use it': 'Да, пользуюсь', 'Not really': 'Нет, не пользуюсь', 'Needs a decision': 'Нужно решение',
   'Nothing needs a decision in the next 60 days.': 'В ближайшие 60 дней решений не требуется.', 'Checked against records': 'Сверка с операциями',
@@ -712,7 +713,7 @@ const RU = {
   'A bar runs from the first to the last planned charge; a dot is a charge; a triangle is a price change.': 'Полоса идёт от первого до последнего планового списания; точка — списание; треугольник — изменение цены.',
   'By type': 'По типам', 'Planned cost by month and type.': 'Плановая стоимость по месяцам и типам.', 'Compared with the last 12 months': 'По сравнению с прошлыми 12 месяцами',
   'Share of the month': 'Доля месяца', 'Show amounts': 'Показать суммы', 'In 12 months': 'За 12 месяцев', 'A month': 'В месяц', 'What if': 'Что если',
-  'Turn on a subscription to see the plan without it.': 'Включите подписку, чтобы увидеть план без неё.', 'Current plan': 'Текущий план', 'Leave out of the plan': 'Исключить из плана',
+  'Choose subscriptions to leave out and see the plan without them.': 'Выберите подписки, которые нужно исключить, и посмотрите план без них.', 'Current plan': 'Текущий план', 'Leave out of the plan': 'Исключить из плана',
   'A what-if only. Nothing is paused or cancelled, and the plan stays the same.': 'Это только сценарий. Ничего не приостановлено и не отменено, план не меняется.',
   'tomorrow': 'завтра', 'None': 'Нет', '1 day before': 'За 1 день', '2 days before the trial ends': 'За 2 дня до окончания',
   'Enter an amount above zero': 'Введите сумму больше нуля', 'Enter an amount above zero with up to two decimal places': 'Введите сумму больше нуля, не более двух знаков после запятой',
@@ -1161,7 +1162,7 @@ function reviewBody() {
   const save = unused.reduce((t, x) => t + rvYear(x), 0);
   return `<div class="rv-hero"><span class="hero-sm">${fmtc(total)}</span><p class="sub">${tr('Next 60 days')} · ${msg('span', { a: shortDate(TODAY_ISO), b: shortDate(addDays(TODAY_ISO, RV_DAYS - 1)) })} · ${count(charges.length, ...CHARGES)}</p></div>`
     + sec('Needs a decision', dec.length ? `<div class="grp">${dec.map((d) => r(d.x, esc(d.text), msg('decideBy', { date: shortDate(d.by) }))).join('')}</div>` : `<p class="sub">${tr('Nothing needs a decision in the next 60 days.')}</p>`)
-    + sec('Checked against records', `<div class="grp">${check.map((c) => r(c.x, `${msg('plannedOn', { date: dDay(MONTH.year, MONTH.m, c.x.d) })} · ${esc(c.text)}`, fmtc(c.x.c100))).join('')}</div><p class="foot2">${tr('Possible matches are unlinked accepted expenses in the same space and currency, with the same counterparty or payee, within 3 days of the plan. No payment is confirmed. Review and link a record in the app to confirm it.')}</p>`, check.every((c) => c.state === 'matched') ? tr('Matching records found') : '')
+    + sec('Checked against records', `${check.some((c) => c.state !== 'matched') ? `<div class="grp">${check.filter((c) => c.state !== 'matched').map((c) => r(c.x, `${msg('plannedOn', { date: dDay(MONTH.year, MONTH.m, c.x.d) })} · ${esc(c.text)}`, fmtc(c.x.c100))).join('')}</div>` : ''}<p class="foot2">${tr('Possible matches are unlinked accepted expenses in the same space and currency, with the same counterparty or payee, within 3 days of the plan. No payment is confirmed. Review and link a record in the app to confirm it.')}</p>`, check.every((c) => c.state === 'matched') ? tr('Matching records found') : '')
     + (ask.length ? sec('Still using these?', asks) : '')
     + (unused.length ? sec('Could save', `<div class="grp">${unused.map((x) => r(x, msg('notUsed', { date: shortDate(rvUse(x).at) }), msg('aYear', { amount: fmtc(rvYear(x)) }))).join('')}</div><p class="foot2">${msg('couldSave', { amount: fmtc(save) })}</p>`, msg('aYear', { amount: fmtc(save) })) : '')
     + (over.length ? sec('Overlaps', over.map(([k, xs]) => `<div class="sh2">${msg('ofType', { count: count(xs.length, ...SUBSC), lower: RV_TYPES[k].toLowerCase(), type: typeName(k) })}</div><div class="grp">${xs.map((x) => r(x, tr(x.yearly ? 'Yearly' : 'Monthly'), msg('aMonth', { amount: fmtc(x.yearly ? halfEven(x.c100, 12) : x.c100) }))).join('')}</div>`).join('') + `<p class="foot2">${tr('Subscriptions of one type can do the same job. Check that you need each one.')}</p>`) : '')
@@ -1242,7 +1243,7 @@ function costsBody() {
   const rows = `<div class="grp">${subs.map((x) => `<div class="cell rv-row">${rvMark(x)}<span class="k">${esc(x.n)}<small>${RV.per === 'month' ? tr('Average a month') : msg('in12', { charges: count(x.k, ...CHARGES) })}</small></span><span class="v">${fmtc(RV.per === 'month' ? halfEven(x.c100, 12) : x.c100)}</span></div>`).join('')}</div>`;
   /* 7. what if */
   const off = subs.filter((x) => RV.off.includes(x.n)), save = off.reduce((t, x) => t + x.c100, 0), rest = year - save;
-  const what = card(`<p class="sv-diff" aria-live="polite">${off.length ? msg('saveIn12', { amount: fmtc(save), month: fmtc(halfEven(save, 12)) }) : tr('Turn on a subscription to see the plan without it.')}</p><div class="sv-bars" role="img" aria-label="${esc(msg('whatIfAria', { a: fmtc(year), b: fmtc(rest), c: fmtc(save) }))}"><div class="sv-bar"><span class="k">${tr('Current plan')}</span><span class="trk"><i style="width:100%"></i></span><span class="v">${fmtc(year)}</span></div><div class="sv-bar what"><span class="k">${tr('What if')}</span><span class="trk"><i style="width:${((rest * 100) / year).toFixed(1)}%"></i></span><span class="v">${fmtc(rest)}</span></div></div>`)
+  const what = card(`<p class="sv-diff" aria-live="polite">${off.length ? msg('saveIn12', { amount: fmtc(save), month: fmtc(halfEven(save, 12)) }) : tr('Choose subscriptions to leave out and see the plan without them.')}</p><div class="sv-bars" role="img" aria-label="${esc(msg('whatIfAria', { a: fmtc(year), b: fmtc(rest), c: fmtc(save) }))}"><div class="sv-bar"><span class="k">${tr('Current plan')}</span><span class="trk"><i style="width:100%"></i></span><span class="v">${fmtc(year)}</span></div><div class="sv-bar what"><span class="k">${tr('What if')}</span><span class="trk"><i style="width:${((rest * 100) / year).toFixed(1)}%"></i></span><span class="v">${fmtc(rest)}</span></div></div>`)
     + `<div class="grp" role="group" aria-label="${tr('Leave out of the plan')}">${subs.map((x) => `<div class="cell"><span class="k" id="wf-${esc(x.n.replace(/\W+/g, ''))}">${esc(x.n)}<small>${fmtc(x.c100)}</small></span><button type="button" class="tog${RV.off.includes(x.n) ? ' on' : ''}" role="switch" aria-checked="${RV.off.includes(x.n)}" aria-labelledby="wf-${esc(x.n.replace(/\W+/g, ''))}" data-rv-off="${esc(x.n)}"><span></span></button></div>`).join('')}</div><p class="foot2">${tr('A what-if only. Nothing is paused or cancelled, and the plan stays the same.')}</p>`;
   return `<div class="rv-hero"><span class="hero-sm">${fmtc(year)}</span><p class="sub">${tr('Next 12 months')} · ${span(months[0], months[11])} · ${tr('planned')}</p></div>`
     + planSec + septSec
@@ -1279,8 +1280,8 @@ const CYCLES = { weekly: ['Weekly', 'a week', 52], monthly: ['Monthly', 'a month
 /* Discovery candidates. The last charge of each series is the September record in RECORDED (Mobile plan 12.00 on 7 Sep, Internet 24.90 on 2 Sep,
    Electricity 50.50 on 14 Sep). The earlier charges of each series (2, 3, and 4) are synthetic history before September and are not in this fixture. */
 const CANDIDATES = {
-  mobile: { b: '', name: 'Mobile plan', amount: 12, cat: 'subs', count: 3, day: 7 },
-  internet: { b: '', name: 'Internet', amount: 24.90, cat: 'subs', count: 4, day: 2 },
+  backup: { b: '', name: 'Cloud backup', amount: 4.99, cat: 'subs', count: 3, day: 7 },
+  parking: { b: '', name: 'Parking', amount: 24.90, cat: 'transport', count: 4, day: 2 },
   electricity: { b: '', name: 'Electricity', amount: 50.50, cat: 'housing', count: 5, day: 14, range: [38, 55] },
 };
 /* the price of a candidate: the amount, or the range of a variable price ("€38–55" / "38–55 €") */
@@ -1289,6 +1290,7 @@ const candHint = (c) => `${candPrice(c)} ${tr('monthly')} · ${count(c.count, ..
 /* Session state of the found review: on = selected, off = Not a subscription, added = saved from the review, saved = the last plural save. Reload resets it. */
 const FOUND = { on: new Set(), off: new Set(), added: new Set(), saved: [] };
 const candIds = () => Object.keys(CANDIDATES).filter((id) => !FOUND.off.has(id) && !FOUND.added.has(id));
+const trackedBrand = (id) => PLANNED.some((x) => x.kind === 'renews' && x.b === id); /* a service that already has a renewal in the space */
 const candMark = (c) => `<span class="g2" style="background:var(--c-${c.cat})">${lc(CAT[c.cat][1])}</span>`;
 let PICK_Q = '';
 let DETAIL = null;
@@ -1316,7 +1318,7 @@ const yearly = (v, cycle) => r2(v * CYCLES[cycle][2]);
 const phrase = (d) => `${fmt(d.amount)} ${tr(CYCLES[d.cycle][1])}`;
 const navBtn = (act, icon, label) => `<button class="tb glass" type="button" aria-label="${tr(label)}" data-add="${act}">${sf(icon)}</button>`;
 const addTitle = () => tr(DRAFT.editing ? 'Edit subscription' : 'Add subscription');
-const nav = (back, closeAct) => `<div class="grab" aria-hidden="true"></div><div class="nav">${back ? navBtn(back, 'chevron.backward', 'Back') : '<span class="tb ph"></span>'}<div class="ttl">${addTitle()}</div>${navBtn(closeAct, 'xmark', 'Close')}</div>`;
+const nav = (back, closeAct, title = addTitle()) => `<div class="grab" aria-hidden="true"></div><div class="nav">${back ? navBtn(back, 'chevron.backward', 'Back') : '<span class="tb ph"></span>'}<div class="ttl">${title}</div>${navBtn(closeAct, 'xmark', 'Close')}</div>`; /* a pushed page of the stack carries its own title (WC-22) */
 const brandDisc = (d, cls, size) => (d.b
   ? `<span class="${cls}" style="background:${BRANDS[d.b][1]}">${logo(d.b, size)}</span>`
   : `<span class="${cls}" style="background:var(--c-${d.cat})">${lc(CAT[d.cat][1], { size: size - 1 })}</span>`);
@@ -1329,7 +1331,9 @@ function pickResults() {
   const brands = Object.entries(BRANDS).filter(([, [title]]) => hit(title));
   const ids = candIds().filter((id) => hit(CANDIDATES[id].name));
   if (q && !brands.length && !ids.length) return `<p class="nomatch">${tr('No match.')}</p><div class="grp"><button type="button" class="cell act" data-add="custom" data-brand="" data-custom-name="${esc(q)}"><span class="g2 plain">${sf('plus')}</span><span class="k">${msg('addCustom', { q: esc(q) })}</span></button></div>`;
-  const popular = brands.map(([id, [title, hex]]) => `<button type="button" data-add="form" data-brand="${id}" aria-label="${esc(title)}"><span class="disc2" style="--bc:${hex}">${logo(id, 28)}</span>${esc(title)}</button>`).join('')
+  const popular = brands.map(([id, [title, hex]]) => (trackedBrand(id)
+    ? `<button type="button" data-sub="${subId(PLANNED.find((x) => x.b === id).n)}" data-brand="${id}" aria-label="${esc(`${title}, ${tr('Added')}`)}"><span class="disc2" style="--bc:${hex}">${logo(id, 28)}</span>${esc(title)}<small class="added">${tr('Added')}</small></button>`
+    : `<button type="button" data-add="form" data-brand="${id}" aria-label="${esc(title)}"><span class="disc2" style="--bc:${hex}">${logo(id, 28)}</span>${esc(title)}</button>`)).join('')
     + `<button type="button" data-add="custom" data-brand="" aria-label="${tr('Custom service')}"><span class="disc2 plain">${sf('plus')}</span>${tr('Custom')}</button>`;
   const cands = ids.map((id) => { const c = CANDIDATES[id]; return `<a class="cell lead-g" href="#" data-add="form" data-cand="${id}">${candMark(c)}<span class="k">${esc(c.name)}<small>${esc(candHint(c))}</small></span><span class="chev">${sf('chevron.forward')}</span></a>`; }).join('');
   const review = q ? '' : `<a class="cell act" href="#" data-add="found"><span class="k">${msg('reviewAll', { n: ids.length })}</span><span class="chev">${sf('chevron.forward')}</span></a>`;
@@ -1354,7 +1358,7 @@ function addFound() {
     return `<div class="cell fnd"><button type="button" class="fpick" role="checkbox" aria-checked="${on}" data-found="${id}" aria-label="${esc(label)}"><span class="box" aria-hidden="true">${on ? sf('checkmark') : ''}</span>${candMark(c)}<span class="k">${esc(c.name)}<small>${count(c.count, ...SIMILAR)} · ${msg('lastOn', { date: dDay(MONTH.year, MONTH.m, c.day) })}</small></span><span class="v"><span class="tab">${esc(price)}</span><span class="cyc">${tr('Monthly')}</span></span></button><div class="nsub"><button type="button" class="link" data-found-dismiss="${id}" aria-label="${esc(`${tr('Not a subscription')}: ${c.name}`)}">${tr('Not a subscription')}</button></div></div>`;
   }).join('');
   const off = FOUND.off.size ? `<p class="sub">${msg('dismissed', { n: FOUND.off.size })} · <button type="button" class="link" data-found-restore aria-label="${tr('Show dismissed candidates')}">${tr('Show')}</button></p>` : '';
-  return `${nav('pick', DRAFT.dirty ? 'discard' : '')}
+  return `${nav('pick', DRAFT.dirty ? 'discard' : '', tr('Found in your records'))}
     <div class="body">
       <p class="sub">${tr('Select the charges that repeat. Nothing is created until you add them.')}</p>
       ${ids.length ? `<div class="sh2">${tr('Found in your records')}</div><div class="grp">${rows}</div>` : `<p class="sub">${tr('No candidates left to review.')}</p>`}
@@ -1420,9 +1424,9 @@ function keypad() {
 function addRepeat() {
   const d = DRAFT;
   const opt = (id) => `<a class="cell" href="#" data-add="filled" data-cycle="${id}"><span class="k">${tr(CYCLES[id][0])}</span>${d.cycle === id ? `<span class="v on">${sf('checkmark')}</span>` : ''}</a>`;
-  return `${nav('filled', d.dirty ? 'discard' : '')}
+  return `${nav('filled', d.dirty ? 'discard' : '', tr('Repeats'))}
     <div class="body">
-      <div class="sh2">${tr('Repeats')}</div><div class="grp">${['weekly', 'monthly', 'quarterly', 'yearly'].map(opt).join('')}</div>
+      <div class="grp">${['weekly', 'monthly', 'quarterly', 'yearly'].map(opt).join('')}</div>
       <div class="sh2">${tr('Custom interval')}</div><div class="grp">
         <div class="cell"><span class="k">${tr('Every')}</span><span class="stepper2" role="group" aria-label="${tr('Interval')}"><button type="button" aria-label="${tr('Less')}">${sf('minus.circle')}</button><b>2</b><button type="button" aria-label="${tr('More')}">${sf('plus.circle')}</button></span></div>
         <div class="cell"><span class="k">${tr('Unit')}</span><div class="seg unit" role="group" aria-label="${tr('Unit')}"><button type="button" aria-pressed="false">${tr('Days')}</button><button type="button" aria-pressed="false">${tr('Weeks')}</button><button type="button" aria-pressed="true">${tr('Months')}</button></div></div>
@@ -1545,7 +1549,7 @@ function recordSheet() {
   const scope = `<div class="sh2">${tr('Expense')}</div><div class="grp"><div class="cell"><span class="k">${tr('Date')}</span><span class="v">${dayLabel(d.day)}</span></div><div class="cell"><span class="k">${tr('Saves to')}</span><span class="v">${esc(tr(d.space))}</span></div><div class="cell"><span class="k">${tr('Pays from')}</span><span class="v">Everyday · EUR</span></div><div class="cell"><span class="k">${tr('Category')}</span><span class="v">${tr('Uncategorized')}</span></div></div>`;
   const body = d.state === 'saved'
     ? `<div class="body"><div class="saved"><div class="ok">${sf('checkmark')}</div><h3>${tr('Saved')}</h3><div class="sum">${esc(d.name.trim())} · ${fmt(recordAmount())}</div><p>${dayLabel(d.day)} · ${esc(tr(d.space))}</p><div class="acts"><button class="btn-primary" type="button" data-record="done">${tr('Done')}</button></div></div></div>`
-    : `<div class="body"><div class="grp"><label class="cell"><span class="k">${tr('Amount · EUR')}</span><input class="inl" type="text" inputmode="decimal" aria-label="${tr('Amount in EUR')}" data-record-field="amount" value="${esc(d.amount)}" placeholder="${S.lang === 'ru' ? '0,00' : '0.00'}"></label><label class="cell"><span class="k">${tr('Name')}</span><input class="inl" type="text" aria-label="${tr('Record name')}" data-record-field="name" value="${esc(d.name)}" placeholder="${tr('Expense name')}"></label></div>${scope}</div><div class="savebar"><button class="btn-primary" type="button" data-record="save"${recordValid() ? '' : ' disabled'}>${recordValid() ? msg('saveX', { x: fmt(recordAmount()) }) : tr('Save')}</button></div>`;
+    : `<div class="body"><div class="amt-entry"><div class="field"><button type="button" class="cur" aria-label="${tr('Currency')}: EUR">€${sf('chevron.down', { size: 9 })}</button><input class="num${d.amount ? '' : ' ph'}" type="text" inputmode="decimal" aria-label="${tr('Amount in EUR')}" data-record-field="amount" value="${esc(d.amount)}" placeholder="${S.lang === 'ru' ? '0,00' : '0.00'}"></div><div class="payee"><span class="g2 plain">${lc('circle-dashed', { size: 15 })}</span><input type="text" placeholder="${tr('Expense name')}" aria-label="${tr('Record name')}" data-record-field="name" value="${esc(d.name)}"></div></div>${scope}</div><div class="savebar"><button class="btn-primary" type="button" data-record="save"${recordValid() ? '' : ' disabled'}>${recordValid() ? msg('saveX', { x: fmt(recordAmount()) }) : tr('Save')}</button></div>`;
   const ask = d.state === 'discard' ? `<div class="ask-dim" data-record="keep"></div><div class="ask" role="dialog" aria-label="${tr('Discard this record?')}"><div class="box"><div class="t">${tr('Discard this record?')}</div><button type="button" class="danger" data-record="discard">${sf('trash')}${tr('Discard')}</button><button type="button" data-record="keep">${tr('Keep editing')}</button></div></div>` : '';
   return `<div class="dim" data-record="close"></div><div class="sheet${ask ? ' asking' : ''}" role="dialog" aria-modal="true" tabindex="-1" aria-label="${tr('Add a record')}">${heading}${body}</div>${ask}`;
 }

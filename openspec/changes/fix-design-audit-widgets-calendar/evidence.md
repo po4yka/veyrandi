@@ -78,3 +78,9 @@ Render files are in `.local-output/fix-widgets-calendar/` (ignored by git).
 - Red: four tests of `test_calendar_audit_oct14.py` failed on the whole percents, 32 pt labels, 10 pt ticks, and eight type levels. Green: 7 passed.
 - Independent expectation: `largest_remainder()` in the test computes the shares with `Decimal`; the September rows, the legend (30.47, 28.21, 13.60, 11.32, 16.40, sum 100.00), the radial readout, the share of the month (6.40), and the price rise (7.70) match it. `test_upcoming_*.py`: 28 passed after their expectations moved.
 - WC-23 "Largest in November" declined: November is the unique maximum (checked in the test). Renders: `wc24-after.png`, `wc23-after.png`.
+
+## WC-09, WC-21, WC-22, WC-25 Add subscription, record entry, review
+
+- Red: the four tests of `test_calendar_audit_oct14.py` failed first (tracked tiles and candidates, the amount row, the title, the repeated match). Green: 11 passed in the module.
+- The other modules moved with the new flows and pass: `test_upcoming_*.py` 28 passed; `test_mockup_design_audit_p2_calendar.py` Language tests 4 passed (the whole module is run at the end).
+- Renders: `wc09-after.png` (Added tiles and new candidates), `wc21-after.png` (amount-first record sheet), `wc22-after.png` (Repeats title).

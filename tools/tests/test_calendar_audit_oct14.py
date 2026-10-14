@@ -89,6 +89,68 @@ class CalendarAuditOct14(unittest.TestCase):
             assert.deepEqual(calls, [], 'the Planned page opens on its lead');
         """)
 
+    def test_wc09_add_picker_does_not_suggest_tracked_services(self):
+        self.run_script("""
+            app.run("S.view = 'planned'; render();");
+            q('.addbar button').click();
+            const tracked = app.run("rvSubs().map((x) => x.n.toLowerCase())");
+            for (const c of Object.values(app.run('CANDIDATES'))) assert.ok(!tracked.includes(c.name.toLowerCase()), c.name + ' is already tracked');
+            const tiles = qa('#pick-results .svc button');
+            const brands = tiles.filter((t) => t.dataset.brand);
+            assert.equal(brands.length, 5);
+            for (const t of brands) {
+              assert.ok(t.dataset.sub, t.dataset.brand + ' opens the tracked subscription');
+              assert.equal(t.dataset.add, undefined, t.dataset.brand + ' starts no new draft');
+              assert.ok(/Added/.test(t.textContent), t.textContent);
+            }
+            assert.ok(tiles.some((t) => t.dataset.brand === '' && t.dataset.add === 'custom'), 'Custom stays');
+            brands.find((t) => t.dataset.brand === 'spotify').click();
+            assert.equal(app.run('DETAIL'), 'spotify');
+        """)
+
+    def test_wc21_record_sheet_is_amount_first(self):
+        self.run_script("""
+            app.run("S.view = 'recorded'; render();");
+            q('.addbar button').click();
+            const sheet = q('.sheet');
+            assert.equal(sheet.getAttribute('aria-label'), 'Add a record');
+            const entry = sheet.querySelector('.amt-entry');
+            assert.ok(entry, 'the amount-first block');
+            const fields = entry.querySelectorAll('[data-record-field]');
+            assert.deepEqual(fields.map((f) => f.dataset.recordField), ['amount', 'name'], 'the amount first, the name under it');
+            assert.ok(entry.querySelector('.cur'), 'the currency is a control');
+            assert.ok(!/Amount · EUR/.test(sheet.textContent), 'no amount row');
+            assert.deepEqual(sheet.querySelectorAll('.grp .cell .k').map((k) => k.textContent), ['Date', 'Saves to', 'Pays from', 'Category']);
+            const type = (el, v) => { el.value = v; el.dispatchEvent({ type: 'input' }); };
+            type(fields[0], '12.50'); type(fields[1], 'Lunch');
+            assert.ok(/Save €12\\.50/.test(q('[data-record="save"]').textContent), q('[data-record="save"]').textContent);
+        """)
+
+    def test_wc22_pushed_pages_have_their_own_titles(self):
+        self.run_script("""
+            app.run("subscriptionPreset('repeat'); render();");
+            assert.equal(q('.sheet .ttl').textContent, 'Repeats');
+            app.run("subscriptionPreset('found'); render();");
+            assert.equal(q('.sheet .ttl').textContent, 'Found in your records');
+            app.run("subscriptionPreset('filled'); render();");
+            assert.equal(q('.sheet .ttl').textContent, 'Add subscription');
+            app.run("subscriptionPreset('pick'); render();");
+            assert.equal(q('.sheet .ttl').textContent, 'Add subscription');
+        """)
+
+    def test_wc25_review_does_not_repeat_matches(self):
+        self.run_script("""
+            openReview();
+            const sheetText = q('.rv-sheet').textContent;
+            assert.equal((sheetText.match(/Matching record found/g) || []).length, 0, 'no row repeats the match');
+            const check = q('.rv-sheet [aria-label="Checked against records"]');
+            assert.ok(/Matching records found/.test(check.textContent), 'one statement for the section');
+            assert.equal(check.querySelectorAll('.rv-row').length, 0, 'a matched subscription has no row');
+            openCosts();
+            assert.ok(!/Turn on a subscription to see the plan without it/.test(q('.rv-sheet').textContent));
+            assert.ok(/Choose subscriptions to leave out and see the plan without them\\./.test(q('.rv-sheet').textContent));
+        """)
+
     def test_decision3_cost_views_show_two_decimal_shares_that_sum_to_100(self):
         renewals = [Decimal(v) for v in ("24.90", "12.99", "12.99", "12.00", "9.99", "6.99", "2.99")]  # Internet, YouTube, Netflix, Mobile plan, Spotify, Duolingo, iCloud+
         expected = largest_remainder(renewals)

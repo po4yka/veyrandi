@@ -140,42 +140,42 @@ class UpcomingMockupSubscriptionTests(unittest.TestCase):
             const box = (id) => q(`.fpick[data-found="${id}"]`);
             assert.ok(box('electricity').textContent.includes('€38–55'));
             assert.ok(box('electricity').textContent.includes('5 similar charges · last 14 Sep'));
-            assert.ok(box('mobile').textContent.includes('3 similar charges · last 7 Sep'));
-            assert.ok(box('internet').textContent.includes('Monthly'));
-            box('internet').click();
-            assert.equal(box('internet').getAttribute('aria-checked'), 'true');
+            assert.ok(box('backup').textContent.includes('3 similar charges · last 7 Sep'));
+            assert.ok(box('parking').textContent.includes('Monthly'));
+            box('parking').click();
+            assert.equal(box('parking').getAttribute('aria-checked'), 'true');
             assert.equal(dock().textContent, 'Add 1 subscription');
             assert.ok(!dock().disabled);
             box('electricity').click();
             assert.equal(dock().textContent, 'Add 2 subscriptions');
-            box('internet').click();
+            box('parking').click();
             assert.equal(dock().textContent, 'Add 1 subscription');
-            box('internet').click();
+            box('parking').click();
             assert.equal(dock().textContent, 'Add 2 subscriptions');
             // Not a subscription removes the row for the session; Show restores it.
-            q('[data-found-dismiss="mobile"]').click();
+            q('[data-found-dismiss="backup"]').click();
             assert.equal(boxes().length, 2);
-            assert.equal(box('mobile'), null);
+            assert.equal(box('backup'), null);
             assert.ok(sheet().textContent.includes('1 dismissed · Show'));
             assert.equal(dock().textContent, 'Add 2 subscriptions');
             q('.sheet .nav [aria-label="Back"]').click();
             assert.equal(q('[data-add="found"]').textContent.trim(), 'Review all (2)');
-            assert.equal(q('[data-cand="mobile"]'), null);
+            assert.equal(q('[data-cand="backup"]'), null);
             q('[data-add="found"]').click();
             q('[data-found-restore]').click();
             assert.equal(boxes().length, 3);
-            assert.equal(box('mobile').getAttribute('aria-checked'), 'false');
+            assert.equal(box('backup').getAttribute('aria-checked'), 'false');
             assert.ok(!sheet().textContent.includes('dismissed'));
             dock().click();
             const saved = q('.saved').textContent;
             assert.ok(saved.includes('2 subscriptions saved'), saved);
-            for (const part of ['Internet', 'Next charge Fri 2 Oct', 'Electricity', 'Next charge Wed 14 Oct'])
+            for (const part of ['Parking', 'Next charge Fri 2 Oct', 'Electricity', 'Next charge Wed 14 Oct'])
               assert.ok(saved.includes(part), part);
-            assert.ok(!saved.includes('Mobile plan'));
+            assert.ok(!saved.includes('Cloud backup'));
             assert.equal(app.run('JSON.stringify(PLANNED)'), planned, 'the save is simulated');
             q('.saved [data-add="pick"]').click();
             assert.equal(q('[data-add="found"]').textContent.trim(), 'Review all (1)');
-            assert.equal(q('[data-cand="internet"]'), null, 'added candidates leave the list');
+            assert.equal(q('[data-cand="parking"]'), null, 'added candidates leave the list');
         """)
 
     def test_picker_search_filters_live_and_offers_a_custom_service(self):
@@ -189,8 +189,8 @@ class UpcomingMockupSubscriptionTests(unittest.TestCase):
             const results = () => q('#pick-results');
             assert.ok(results().querySelector('[data-brand="netflix"]'));
             assert.equal(results().querySelector('[data-brand="spotify"]'), null);
-            assert.ok(results().querySelector('[data-cand="internet"]'));
-            assert.equal(results().querySelector('[data-cand="mobile"]'), null);
+            assert.equal(results().querySelector('[data-cand]'), null, 'no candidate matches NET');
+            assert.ok(results().querySelector('[data-brand="netflix"]').dataset.sub, 'a tracked service opens its subscription');
             assert.equal(results().querySelector('[data-add="found"]'), null);
             type(field, '');
             assert.equal(results().querySelectorAll('[data-brand]').length, 6, 'five services and Custom');
