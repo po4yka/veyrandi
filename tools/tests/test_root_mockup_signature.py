@@ -1297,7 +1297,8 @@ console.log(JSON.stringify({info, inCal: strip.parentElement.matches('.cal'), ol
         self.assertEqual(by_day['2026-09-26']['cls'], data['gridCls'].replace(' wk', ''), 'the strip and the grid draw a day with the same classes')
         self.assertIn('tint', by_day['2026-09-26']['cls'])
         self.assertEqual(by_day['2026-09-26']['disc'], 1)
-        self.assertEqual(by_day['2026-09-24']['pressed'], 'true')
+        self.assertEqual(by_day['2026-09-26']['pressed'], 'true', 'the next day with a planned payment is selected by default (audit PC-27)')
+        self.assertEqual(by_day['2026-09-24']['pressed'], 'false')
         self.assertIn('today', by_day['2026-09-24']['cls'])
         self.assertIn('Saturday, 26 Sep', by_day['2026-09-26']['label'])
         self.assertIn('1 planned item', by_day['2026-09-26']['label'])
@@ -1309,13 +1310,13 @@ const tiles = page.document.querySelector('#planning-calendar').children;
 const out = {disabled: tiles.filter(t => t.disabled).map(t => t.dataset.day), actions: tiles.filter(t => t.disabled && t.dataset.action).length,
   labels: tiles.filter(t => t.disabled).map(t => t.getAttribute('aria-label')), first: page.document.querySelector('.cal .wd .w').dataset.weekday};
 page.run("handleAction('agenda-day:2026-09-21', {dataset: {}})");
-out.selected = page.run('UI.agendaDay');
+out.selected = page.run('agendaSel()');
 console.log(JSON.stringify(out));
 """, f"S.screen = 'planning'; S.weekStart = '{start}'")
             self.assertEqual(data['disabled'], past)
             self.assertEqual(data['actions'], 0)
             self.assertTrue(all('past day' in label for label in data['labels']))
-            self.assertEqual(data['selected'], '2026-09-24')
+            self.assertEqual(data['selected'], '2026-09-26', 'a past day does not change the selection, which stays on the next day with a payment (audit PC-27)')
             self.assertEqual(data['first'], '1' if start == 'monday' else '0')
 
     def test_a_week_in_october_keeps_every_day_selectable_and_marks_the_same_row_in_the_grid(self):

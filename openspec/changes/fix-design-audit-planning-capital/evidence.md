@@ -227,3 +227,12 @@ Declined findings are listed here with the reason.
 - Red: `test_the_capital_hero_carries_the_estimate_mark`: the Capital hero (net worth, an estimate that sums a converted lari balance) had no "≈", while its caption says Estimate once and its sentence and figures carry the mark.
 - Fix: the hero carries the mark when the net worth is an estimate (some account converted) and is not incomplete.
 - Green: the new test passes; `test_root_mockup_capital` 8 and `test_root_mockup_taste_planning` 11.
+
+## Closing checks (6.1)
+
+- Whole suite: `python3 tools/run-python-tests.py` on a scratch snapshot of the worktree (the worktree has no Swift tree in the snapshot, so six Swift-source modules fail there for that reason: `test_app_identity`, `test_code_quality`, `test_color_asset_parity`, `test_component_crosswalk`, `test_verify_project`, `test_verify_coverage`; each was rerun alone in the worktree and passes). The first snapshot run (after PC-12) found three real failures that were fixed (the localization envelope and occurrence assertions, the records and status label assertions); the final run (2,588 tests) found two real failures: the two calendar tile tests of `test_root_mockup_signature`, which expected today as the default selection (fixed with PC-27; the 12 tests of the class pass), and `test_design_index_charts.test_root_drawings_and_gallery_drawings_are_the_same_markup`.
+- Hand-off that leaves that last test red: `docs/design/index.html` `galPace()` is a gallery copy of the root pace chart. For the over-limit state it must read the label `${galFmt(b.spent - paceAmount)} ahead` (the root shows "€187.72 ahead") in place of `Over ${galFmt(delta)}`, and its `aria-label` must end ", €187.72 ahead of even pace" after "over the limit by €107.72". The root drawing and the gallery drawing are then equal again.
+- `test_root_mockup_audit_oct14_pc` (this lane): 39 tests pass. `test_root_mockup_audit_oct14_ot` (the Overview and Transactions lane): 30 pass.
+- `python3 tools/color_tokens.py --check --gate`: no output, exit 0. `token-matrix.py docs/design/mockups/root-screens.html --gate --fail-only`: Gate: 0 failure(s), 0 warning(s).
+- `git diff --check` clean; `./tools/openspec.sh validate fix-design-audit-planning-capital --strict`: valid.
+- Unrun: native Simulator, VoiceOver, device layout. A test run under load had Chrome timeouts only when the machine ran other lanes; none remained in the final run.

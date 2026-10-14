@@ -51,4 +51,4 @@
 
 ## 6. Closing
 
-- [ ] 6.1 Handoff section, full test run, token gates, strict validation.
+- [x] 6.1 Handoff section, full test run, token gates, strict validation.
