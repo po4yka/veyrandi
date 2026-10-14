@@ -229,6 +229,26 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             assert.ok(/≈\\s?€1,600\\.00/.test(row) && !/Estimated/.test(row), 'a plan row marks the figure and does not say Estimated: ' + row);
         """)
 
+    # PC-10
+    def test_the_affordability_scenario_leads_with_the_answer_and_plain_words(self):
+        self.assert_script("""
+            const open = () => {
+              run("UI.page=null; UI.sheet=null; S.screen='planning'; render(); UI.page='plan:ps-2'; render()");
+              click('px-open:scenario|ps-2'); type('px-name', 'Pay flights in October'); click('px-review'); click('px-apply');
+              click('px-scenario:ps-2|' + run("pxGet('ps-2').scenarios.at(-1).id"));
+            };
+            open();
+            const lead = flat('.lead'), body = flat('#scroll');
+            assert.ok(/needs more input: 1 input missing/.test(lead), 'with a gap the lead says what is missing, not just Incomplete: ' + lead);
+            assert.ok(!/^Pay flights in October\\s*Personal\\s*Incomplete/.test(lead), lead);
+            for (const jargon of ['Known projection minimum', 'Balance floor', 'Largest floor shortfall', 'Coverage gap', 'Complete stated inputs']) assert.ok(!body.includes(jargon), jargon + ' is jargon: ' + body.slice(0, 400));
+            assert.ok(/Lowest balance/.test(body) && /Balance to keep/.test(body), 'plain names: ' + body.slice(0, 400));
+            assert.ok(!/Debt commitment dates are missing/.test(body), 'the Family loan has a planned payment on Capital, so it is not a gap');
+            assert.ok(/Missing input\\s*Payment date is missing/.test(body), 'the real gap stays: ' + body.slice(0, 500));
+            run("S.lang='ru'; render()");
+            assert.ok(/не хватает/.test(flat('.lead')), 'RU lead: ' + flat('.lead'));
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """

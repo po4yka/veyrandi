@@ -20,7 +20,7 @@
 
 ## 3. Minor
 
-- [ ] 3.1 PC-10 Affordability scenario.
+- [x] 3.1 PC-10 Affordability scenario.
 - [ ] 3.2 PC-11 Detail pages as answers.
 - [ ] 3.3 PC-12 Empty and duplicate headings.
 - [ ] 3.4 PC-13 Charge stream dots.
