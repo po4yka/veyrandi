@@ -112,3 +112,11 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - A real keyboard/focus defect was reproduced: Name retained focus after currency selection, and the pinned Save area could overlap the Stepper. Currency selection now releases the owned focus; keyboard Done preserves exact input. The test confirms keyboard absence, decimal entry, disjoint Increment/Save frames and retained two-week schedule.
 - The unreleased format uses a fresh development `financial-ledger.sqlite`; older local files are preserved. No migration or legacy decoder is added.
 - Cash budgets, category funding, broader Planning, iPad/RU/larger-text render comparison and full inventory acceptance remain open.
+
+## Native savings goal owners and progress
+
+- Public owner, preparation, progress and owned-outcome runtime reds were observed before their implementations (`a-defaults/goal-owner-*`, `goal-analysis-red.log`, `goal-own-outcome-red.log`). Final isolated Goal/Budget/entry regression lane passed 31 methods in 10 suites; the isolated unsigned arm64 Simulator SDK build succeeded.
+- The native EUR300 target, correct EUR400, exact identity/relaunch and unchanged EUR500 account journey passed in 72.065 seconds in `b/native-budget-report-goal-analysis-lock-green.xcresult`. Parent inspected the retained EUR400, funded EUR0, needed EUR400 and overfunded EUR0 render; no normal-size clipping was observed. The combined run had 10 passed/2 failed and five unresolved invalid-frame warnings.
+- Owner commands persist typed shared FundingTarget/SavingsGoal records and full revision/history/receipt mappings. Core supplies progress from one accepted read; stale source, lost acknowledgement, failed storage and own unknown outcome are covered. Saving or correcting a goal never assigns cash.
+- The unreleased format uses a fresh development `planning-ledger.sqlite`; previous development files are preserved. No migration or legacy decoder is added.
+- Explicit cash assignment is the next separate behavior. Broader goal lifecycle, native shared-target selection, iPad/RU/larger-text comparison and full Planning/inventory acceptance remain open.

@@ -35,6 +35,8 @@ struct LedgerWireBook: Codable {
     let categories: [LedgerWireCategory]
     let counterparties: [LedgerWireCounterparty]
     let budgets: [LedgerWireBudget]
+    let targets: [LedgerWireFundingTarget]
+    let goals: [LedgerWireGoal]
     let journal: [LedgerWireJournal]
     let trash: [LedgerWireTrash]
     let revisions: [LedgerWireRevision]
@@ -45,6 +47,8 @@ struct LedgerWireBook: Codable {
         categories = value.catalog.categories.map(LedgerWireCategory.init)
         counterparties = value.catalog.counterparties.map(LedgerWireCounterparty.init)
         budgets = value.planning.budgets.map(LedgerWireBudget.init)
+        targets = value.planning.targets.map(LedgerWireFundingTarget.init)
+        goals = value.planning.goals.map(LedgerWireGoal.init)
         journal = try value.journal.map(LedgerWireJournal.init); trash = value.trash.map(LedgerWireTrash.init)
         revisions = value.revisions.map(LedgerWireRevision.init)
     }
@@ -60,7 +64,9 @@ struct LedgerWireBook: Codable {
             events: events.map { try $0.value(units: lookup) },
             catalog: .init(
                 categories: categories.map { try $0.value() }, counterparties: counterparties.map { try $0.value() }),
-            planning: .init(budgets: budgets.map { try $0.value() }),
+            planning: .init(
+                budgets: budgets.map { try $0.value() }, targets: targets.map { try $0.value() },
+                goals: goals.map { try $0.value() }),
             execution: .init(
                 journal: journal.map { try $0.value(units: lookup) }, trash: trash.map { try $0.value(units: lookup) },
                 revisions: revisions.map { try $0.value(units: lookup) }))

@@ -8,6 +8,8 @@ public enum LedgerCommandOperation: Hashable, Sendable {
     case category(Category)
     case counterparty(Counterparty)
     case budget(BudgetPlan)
+    case fundingTarget(FundingTarget)
+    case goal(SavingsGoal)
     case trashEvents(Set<EntityID<LedgerEvent>>)
     case restore(EntityID<TrashGroup>)
 
@@ -20,6 +22,8 @@ public enum LedgerCommandOperation: Hashable, Sendable {
         case .category(let value): .category(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .counterparty(let value): .counterparty(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .budget(let value): .budget(.init(spaceID: value.budget.metadata.spaceID, id: value.budget.id))
+        case .fundingTarget(let value): .fundingTarget(.init(spaceID: value.metadata.spaceID, id: value.id))
+        case .goal(let value): .goal(.init(spaceID: value.metadata.spaceID, id: value.id))
         case .trashEvents, .restore: nil
         }
     }

@@ -1,0 +1,119 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    struct NativeGoalDetail: View {
+        let goalID: EntityID<SavingsGoal>
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        @State private var editor: GoalEditorRoute?
+        private var source: NativeGoalSource? {
+            guard let goal = ledger.book?.planning.goals.first(where: { $0.id == goalID }),
+                let target = ledger.book?.planning.targets.first(where: { $0.id == goal.target.id })
+            else { return nil }
+            return try? .init(goal: goal, target: target)
+        }
+
+        var body: some View {
+            List {
+                if let source {
+                    terms(source)
+                    progress
+                } else {
+                    Text.shell("Unavailable")
+                }
+            }
+            .accessibilityIdentifier("native.goal.detail")
+            .navigationTitle(Text(verbatim: source?.target.name ?? ""))
+            .toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                if let source, let input = try? NativeGoalInput(editing: source) {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button {
+                            editor = .init(input: input)
+                        } label: {
+                            Text.shell("Edit")
+                        }
+                        .accessibilityIdentifier("native.goal.edit")
+                    }
+                }
+            }
+            .sheet(item: $editor) { route in NativeGoalForm(input: route.input, locale: locale) }
+        }
+
+        private func terms(_ source: NativeGoalSource) -> some View {
+            Section {
+                LabeledContent {
+                    Text(verbatim: source.target.definition.target?.currency.code ?? "")
+                } label: {
+                    Text.shell("Currency")
+                }
+                money("Target amount", source.target.definition.target, identifier: "native.goal.target")
+                if let date = deadlineDate(source) {
+                    LabeledContent {
+                        Text(verbatim: date.formatted(.dateTime.locale(locale).year().month().day()))
+                    } label: {
+                        Text.shell("Goal deadline")
+                    }
+                }
+                Text.shell("Saving a goal does not assign cash.").font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+
+        @ViewBuilder private var progress: some View {
+            if let value = completeProgress?.value {
+                Section {
+                    quantity("Funded", value.funded, identifier: "native.goal.funded")
+                    quantity("Still needed", value.needed, identifier: "native.goal.needed")
+                    quantity("Overfunded", value.overfunded, identifier: "native.goal.overfunded")
+                }
+            } else {
+                Text.shell("Goal source inputs are incomplete.").foregroundStyle(.secondary)
+            }
+        }
+
+        private var completeProgress: GoalProgress.Result? {
+            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(),
+                let result = try? NativeGoalAnalysis.evaluate(goalID: goalID, read: read, cutoff: cutoff).progress,
+                result.coverage == .complete
+            else { return nil }
+            return result
+        }
+
+        private func deadlineDate(_ source: NativeGoalSource) -> Date? {
+            guard case .amountByDate(let day) = source.target.definition.policy else { return nil }
+            return NativeFinancialDay.display(day)
+        }
+
+        private func projection(_ value: ExactQuantity) -> QuantizedMoney? {
+            guard case .money(let currency) = value.unit else { return nil }
+            return try? MoneyCalculations.quantize(value, using: DecimalQuantization(scale: currency.minorUnits))
+        }
+
+        private func quantity(_ title: LocalizedStringKey, _ value: ExactQuantity?, identifier: String) -> some View {
+            let projected = value.flatMap(projection)
+            return money(
+                title, projected?.money, identifier: identifier, rounded: projected?.quantization.wasRounded == true)
+        }
+
+        private func money(
+            _ title: LocalizedStringKey, _ value: Money?, identifier: String, rounded: Bool = false
+        ) -> some View {
+            LabeledContent {
+                if hidden {
+                    Text.shell("Amounts are hidden")
+                } else if let value {
+                    Text(verbatim: (rounded ? "≈ " : "") + Localizer(locale: locale).money(value)).monospacedDigit()
+                } else {
+                    Text.shell("Unavailable")
+                }
+            } label: {
+                Text.shell(title)
+            }
+            .accessibilityElement(children: .combine).accessibilityIdentifier(identifier)
+        }
+    }
+#endif

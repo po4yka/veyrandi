@@ -43,7 +43,7 @@ extension LedgerBook {
             spaceID: spaceID, generation: generation.advanced(), accounts: next.accounts,
             units: next.units, openings: next.openings, events: next.events,
             catalog: .init(categories: next.categories, counterparties: next.counterparties),
-            planning: .init(budgets: next.budgets),
+            planning: .init(budgets: next.budgets, targets: next.targets, goals: next.goals),
             execution: .init(journal: journal + [record], trash: next.trash, revisions: nextRevisions))
         return LedgerCommandApplication(book: book, result: result, replayed: false)
     }
@@ -104,6 +104,8 @@ extension LedgerBook {
         case .category(let ref): catalog.categories.first { $0.id == ref.id }?.metadata
         case .counterparty(let ref): catalog.counterparties.first { $0.id == ref.id }?.metadata
         case .budget(let ref): planning.budgets.first { $0.budget.id == ref.id }?.budget.metadata
+        case .fundingTarget(let ref): planning.targets.first { $0.id == ref.id }?.metadata
+        case .goal(let ref): planning.goals.first { $0.id == ref.id }?.metadata
         default: nil
         }
     }
@@ -125,6 +127,10 @@ extension LedgerBook {
         for value in planning.budgets {
             add(.budget(.init(spaceID: spaceID, id: value.budget.id)), value.budget.metadata)
         }
+        for value in planning.targets {
+            add(.fundingTarget(.init(spaceID: spaceID, id: value.id)), value.metadata)
+        }
+        for value in planning.goals { add(.goal(.init(spaceID: spaceID, id: value.id)), value.metadata) }
         return index
     }
 
@@ -134,9 +140,8 @@ extension LedgerBook {
         let before: LedgerRevisionSnapshot?
         let after: LedgerRevisionSnapshot?
         switch target {
-        case .budget(let ref):
-            before = planning.budgets.first { $0.budget.id == ref.id }.map { .budget($0) }
-            after = next.budgets.first { $0.budget.id == ref.id }.map { .budget($0) }
+        case .budget, .fundingTarget, .goal:
+            return planningOwnerChange(target, next: next, reason: reason)
         case .event(let ref):
             before = events.first { $0.id == ref.id }.map { .event($0.content, $0.dates) }
             after = next.events.first { $0.id == ref.id }.map { .event($0.content, $0.dates) }

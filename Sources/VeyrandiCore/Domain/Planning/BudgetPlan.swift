@@ -88,9 +88,14 @@ public struct BudgetPlan: Hashable, Sendable {
 /// Typed planning records share the ledger's accepted generation and atomic save.
 public struct PlanningCatalog: Hashable, Sendable {
     public let budgets: [BudgetPlan]
-    public init(budgets: [BudgetPlan] = []) { self.budgets = budgets }
+    public let targets: [FundingTarget]
+    public let goals: [SavingsGoal]
+    public init(budgets: [BudgetPlan] = [], targets: [FundingTarget] = [], goals: [SavingsGoal] = []) {
+        self.budgets = budgets; self.targets = targets; self.goals = goals
+    }
 
-    func validate(spaceID: SpaceID, accounts: [Account], categories: [Category]) throws {
+    func validate(spaceID: SpaceID, accounts: [Account], units: [AccountUnit], categories: [Category]) throws {
+        try validateGoals(spaceID: spaceID, units: units)
         let accountIDs = Set(accounts.map(\.id))
         let categoryIDs = Set(categories.map(\.id))
         try PlanningValidation.unique(budgets.map { $0.budget.id })

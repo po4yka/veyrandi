@@ -11,6 +11,8 @@ struct LedgerCommandWorkingRead {
     var categories: [Category]
     var counterparties: [Counterparty]
     var budgets: [BudgetPlan]
+    var targets: [FundingTarget]
+    var goals: [SavingsGoal]
 
     init(book: LedgerBook) {
         spaceID = book.spaceID
@@ -24,6 +26,7 @@ struct LedgerCommandWorkingRead {
         categories = book.catalog.categories
         counterparties = book.catalog.counterparties
         budgets = book.planning.budgets
+        targets = book.planning.targets; goals = book.planning.goals
     }
 
     func metadata(for target: LedgerEntityReference) -> RecordMetadata? {
@@ -35,6 +38,8 @@ struct LedgerCommandWorkingRead {
         case .category(let ref): categories.first { $0.id == ref.id }?.metadata
         case .counterparty(let ref): counterparties.first { $0.id == ref.id }?.metadata
         case .budget(let ref): budgets.first { $0.budget.id == ref.id }?.budget.metadata
+        case .fundingTarget(let ref): targets.first { $0.id == ref.id }?.metadata
+        case .goal(let ref): goals.first { $0.id == ref.id }?.metadata
         default: nil
         }
     }
@@ -58,7 +63,7 @@ struct LedgerCommandWorkingRead {
         case .event(let value): try updateEvent(value, at: instant)
         case .category(let value): try updateCategory(value, at: instant)
         case .counterparty(let value): try updateCounterparty(value, at: instant)
-        case .budget(let value): try updateBudget(value, at: instant)
+        case .budget, .fundingTarget, .goal: try updatePlanningOwner(operation, at: instant)
         case .trashEvents(let ids):
             try removeEvents(ids, command: command, at: instant)
         case .restore(let id):

@@ -5,7 +5,8 @@ import VeyrandiCore
 struct LedgerWireEntityReference: Codable {
     enum Kind: String, Codable {
         case account, unit, opening, event, component, classification, draft, importBatch, attachment, evidence,
-            movement, category, tag, counterparty, template, rule, importRow, reconciliation, refund, budget
+            movement, category, tag, counterparty, template, rule, importRow, reconciliation, refund, budget,
+            fundingTarget, goal
     }
     let kind: Kind
     let reference: LedgerWireReference
@@ -33,6 +34,8 @@ struct LedgerWireEntityReference: Codable {
         case .reconciliation(let ref): kind = .reconciliation; reference = .init(ref)
         case .refund(let ref): kind = .refund; reference = .init(ref)
         case .budget(let ref): kind = .budget; reference = .init(ref)
+        case .fundingTarget(let ref): kind = .fundingTarget; reference = .init(ref)
+        case .goal(let ref): kind = .goal; reference = .init(ref)
         }
     }
     // Exhaustive reconstruction prevents untyped or silently substituted reference targets.
@@ -59,6 +62,8 @@ struct LedgerWireEntityReference: Codable {
         case .reconciliation: .reconciliation(reference.value())
         case .refund: .refund(reference.value())
         case .budget: .budget(reference.value())
+        case .fundingTarget: .fundingTarget(reference.value())
+        case .goal: .goal(reference.value())
         }
     }
 }

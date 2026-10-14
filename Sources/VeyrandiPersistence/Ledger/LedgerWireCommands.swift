@@ -24,7 +24,10 @@ enum LedgerWireOperation: Codable {
     case account(LedgerWireAccount), unit(LedgerWireUnit), opening(LedgerWireOpening), event(LedgerWireEvent)
     case category(LedgerWireCategory), counterparty(LedgerWireCounterparty)
     case budget(LedgerWireBudget)
+    case fundingTarget(LedgerWireFundingTarget), goal(LedgerWireGoal)
     case trashEvents([UUID]), restore(UUID)
+    // The closed Codable representation must map every typed Core case exhaustively.
+    // swiftlint:disable:next cyclomatic_complexity
     init(_ value: LedgerCommandOperation) {
         switch value {
         case .account(let record): self = .account(.init(record))
@@ -34,10 +37,14 @@ enum LedgerWireOperation: Codable {
         case .category(let record): self = .category(.init(record))
         case .counterparty(let record): self = .counterparty(.init(record))
         case .budget(let record): self = .budget(.init(record))
+        case .fundingTarget(let record): self = .fundingTarget(.init(record))
+        case .goal(let record): self = .goal(.init(record))
         case .trashEvents(let ids): self = .trashEvents(ids.map(\.rawValue).sorted { $0.uuidString < $1.uuidString })
         case .restore(let id): self = .restore(id.rawValue)
         }
     }
+    // The closed Codable representation must map every typed Core case exhaustively.
+    // swiftlint:disable:next cyclomatic_complexity
     func value(units: [UUID: AccountUnit]) throws -> LedgerCommandOperation {
         switch self {
         case .account(let record): return try .account(record.value())
@@ -47,6 +54,8 @@ enum LedgerWireOperation: Codable {
         case .category(let record): return try .category(record.value())
         case .counterparty(let record): return try .counterparty(record.value())
         case .budget(let record): return try .budget(record.value())
+        case .fundingTarget(let record): return try .fundingTarget(record.value())
+        case .goal(let record): return try .goal(record.value())
         case .trashEvents(let ids):
             guard Set(ids).count == ids.count else { throw LedgerPersistenceError.invalidArchive }
             return .trashEvents(Set(ids.map { EntityID<LedgerEvent>($0) }))

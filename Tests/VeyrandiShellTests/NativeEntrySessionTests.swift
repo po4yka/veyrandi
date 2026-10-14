@@ -173,6 +173,55 @@ struct NativeEntrySessionTests {
             read: read, deviceID: ledger.deviceID, at: Date())
     }
 
+    @Test func goalReviewDoesNotInheritAnotherPausedCommandUnknownOutcome() async throws {
+        let (entry, repository, _) = try await harness()
+        await repository.setFailures(acknowledgement: true, read: true)
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        #expect(entry.ledger.failure == .unknownOutcome)
+        #expect(await entry.pause())
+        let review = NativeGoalSubmission(ledger: entry.ledger)
+        let prepared = try goalReview(entry.ledger)
+        #expect(review.prepare(prepared))
+        #expect(review.failure == nil)
+        #expect(review.canClose)
+        #expect(review.pending == prepared)
+        #expect(!review.saved)
+    }
+
+    @Test func goalOwnUnknownReceiptSurvivesUnrelatedReadAndReplaysExactCommand() async throws {
+        let (entry, repository, _) = try await harness()
+        let review = NativeGoalSubmission(ledger: entry.ledger)
+        let prepared = try goalReview(entry.ledger)
+        #expect(review.prepare(prepared))
+        await repository.setFailures(acknowledgement: true, read: true)
+        await review.submit(at: Date())
+        #expect(review.failure == .unknownOutcome)
+        #expect(!review.canClose)
+        #expect(!review.reviewAgain())
+        #expect(review.pending == prepared)
+        await repository.setFailures(acknowledgement: false, read: false)
+        await entry.ledger.load()
+        #expect(entry.ledger.failure == nil)
+        #expect(review.failure == .unknownOutcome)
+        #expect(!review.canClose)
+        await review.submit(at: Date())
+        #expect(review.saved)
+        #expect(review.failure == nil)
+        #expect(review.canClose)
+        #expect(review.pending == prepared)
+        #expect(entry.ledger.book?.planning.goals.count == 1)
+        #expect(entry.ledger.book?.journal.count == 2)
+    }
+
+    private func goalReview(_ ledger: NativeLedgerSession) throws -> NativeGoalPrepared {
+        let read = try #require(ledger.financialRead)
+        var input = NativeGoalInput(spaceID: ledger.spaceID)
+        input.name = "Synthetic goal"; input.currency = .eur
+        return try NativeGoalPreparation.prepare(
+            input, amount: Money("300", currency: .eur),
+            read: read, deviceID: ledger.deviceID, at: Date())
+    }
+
     private func harness() async throws -> (NativeEntrySession, EntryTestRepository, EntryTestDraftStore) {
         let space = SpaceID(), instant = Date(timeIntervalSince1970: 1_790_208_000)
         let date = try FinancialDate(year: 2026, month: 9, day: 24)

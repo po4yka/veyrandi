@@ -8,6 +8,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @State private var editor: BudgetEditorRoute?
+        @State private var goalEditor: GoalEditorRoute?
 
         var body: some View {
             List {
@@ -35,10 +36,33 @@
                 } header: {
                     Text.shell("Budgets")
                 }
+                goalsSection
             }
             .accessibilityIdentifier("shell.root.planning")
             .rootChrome(for: .planning)
             .sheet(item: $editor) { route in NativeBudgetForm(input: route.input, locale: locale) }
+            .sheet(item: $goalEditor) { route in NativeGoalForm(input: route.input, locale: locale) }
         }
+        private var goalsSection: some View {
+            Section {
+                Button {
+                    goalEditor = .init(input: .init(spaceID: ledger.spaceID))
+                } label: {
+                    Text.shell("New goal")
+                }
+                .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.goal.new")
+                ForEach(ledger.book?.planning.goals ?? [], id: \.id) { goal in
+                    NavigationLink {
+                        NativeGoalDetail(goalID: goal.id)
+                    } label: {
+                        Text(verbatim: ledger.book?.planning.targets.first { $0.id == goal.target.id }?.name ?? "")
+                    }
+                    .accessibilityIdentifier("native.goal.row.\(goal.id.rawValue.uuidString)")
+                }
+            } header: {
+                Text.shell("Goals")
+            }
+        }
+
     }
 #endif

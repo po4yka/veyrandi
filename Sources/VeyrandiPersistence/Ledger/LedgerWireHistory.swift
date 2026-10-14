@@ -51,6 +51,7 @@ struct LedgerWireTrash: Codable {
 
 enum LedgerWireRevisionSnapshot: Codable {
     case budget(LedgerWireBudget)
+    case fundingTarget(LedgerWireFundingTarget), goal(LedgerWireGoal)
     case event(LedgerWireContent, LedgerWireDates)
     case opening(LedgerWireMoney, LedgerWireDay)
     case account(String, String, Bool)
@@ -61,6 +62,8 @@ enum LedgerWireRevisionSnapshot: Codable {
     init(_ value: LedgerRevisionSnapshot) {
         switch value {
         case .budget(let value): self = .budget(.init(value))
+        case .fundingTarget(let value): self = .fundingTarget(.init(value))
+        case .goal(let value): self = .goal(.init(value))
         case .event(let content, let dates): self = .event(.init(content), .init(dates))
         case .opening(let money, let day): self = .opening(.init(money), .init(day))
         case .account(let name, let type, let inclusion): self = .account(name, type.rawValue, inclusion.liquidFunding)
@@ -73,9 +76,13 @@ enum LedgerWireRevisionSnapshot: Codable {
             self = .classification(.init(money), category.map(LedgerWireReference.init))
         }
     }
+    // The closed Codable representation must map every typed Core case exhaustively.
+    // swiftlint:disable:next cyclomatic_complexity
     func value(units: [UUID: AccountUnit], space: SpaceID) throws -> LedgerRevisionSnapshot {
         switch self {
         case .budget(let value): return try .budget(value.value())
+        case .fundingTarget(let value): return try .fundingTarget(value.value())
+        case .goal(let value): return try .goal(value.value())
         case .event(let content, let dates):
             return try .event(content.value(units: units), dates.value())
         case .opening(let money, let day): return try .opening(money.value(), day.value())
