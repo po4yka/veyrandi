@@ -95,3 +95,9 @@ Declined findings are listed here with the reason.
 - Red: `test_row_meta_uses_spoken_words_for_the_capture_origin`: rows ended in "· Text", "· Voice", "· Notification", "· Document".
 - Fix: the row says "Typed", "Dictated", "From a bank alert", "From a document" (RU «Набрано», «Надиктовано», «Из банковского уведомления», «Из документа»). The record detail keeps the Source noun. Receipt photo, Import, and Split keep their words, because the critic named four. The older records test changed from "· Text" to "· Typed".
 - Green: audit module 15 tests; localization and the records source test pass.
+
+## OT-15 Hidden Transactions
+
+- Red: `test_hidden_transactions_say_amounts_are_hidden_once_and_keep_dates_and_context`: the masked hero had no label and every row repeated "Amounts are hidden".
+- Fix: the hero gets the caption "Difference · 1–24 Sep"; rows (and the Dated after today and Before September groups) show date · category · account; the note is said once in the lead. Select mode keeps its checkboxes.
+- Green: audit module 16 tests; audit_p3, security, data, state, cashflow pass. Render: `.local-output/fix-ot/tx-hidden.png` (0 audit findings).

@@ -22,7 +22,7 @@
 - [x] 3.3 OT-09 Day-total bar removed.
 - [x] 3.4 OT-23 Compact summary wrap.
 - [x] 3.5 Critic copy: record source meta.
-- [ ] 3.6 OT-15 Hidden Transactions rows.
+- [x] 3.6 OT-15 Hidden Transactions rows.
 
 ## 4. Sheets and forms
 

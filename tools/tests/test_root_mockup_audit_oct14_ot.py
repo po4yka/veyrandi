@@ -243,6 +243,20 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.ok(/SourceVoice/.test(text('#scroll')), 'the record detail keeps the source value');
         """)
 
+    # OT-15
+    def test_hidden_transactions_say_amounts_are_hidden_once_and_keep_dates_and_context(self):
+        self.assert_script("""
+            run("S.screen='transactions'; hiddenAmounts=true; render()");
+            const shown = text('#scroll');
+            assert.equal((shown.match(/Amounts are hidden/g) || []).length, 1, 'said once: ' + (shown.match(/Amounts are hidden/g) || []).length);
+            assert.ok(/Wed 2 Sep · Groceries · Everyday/.test(shown), 'a row keeps its date and category · account');
+            assert.ok(!/[€₾$]\\s?\\d/.test(shown), 'no amount appears');
+            assert.ok(/Difference · 1–24 Sep/.test(text('.lead')), 'the masked hero has a label');
+            assert.equal(qa('.row').length > 20, true);
+            run("S.lang='ru'; render()");
+            assert.ok(((text('#scroll').match(/Суммы скрыты/g)) || []).length === 1, 'RU says it once');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()
