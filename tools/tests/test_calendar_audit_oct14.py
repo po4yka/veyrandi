@@ -1,5 +1,6 @@
 """Design audit of 2026-10-14, upcoming calendar (WC-03 to WC-30): generated content and labels, not layout."""
 import pathlib
+import re
 import subprocess
 import unittest
 
@@ -46,6 +47,19 @@ class CalendarAuditOct14(unittest.TestCase):
             assert.equal(qa('.sv-chg').length, 1, 'one price change (Netflix)');
             assert.equal(q('.sv-chg').tagName, 'SPAN', 'the triangle is not drawn in the stretched space');
         """)
+
+    # WC-12: the count under a day is 11 pt or more and the Today pill leaves it room (layout is checked in a render; this guards the sizes).
+    def test_wc12_day_counts_are_readable_and_the_today_pill_is_compact(self):
+        css = MOCKUP.read_text(encoding="utf-8")
+        count = re.search(r"\.cal \.c \.cnt\{[^}]*font:\d+ (\d+)px", css)
+        self.assertIsNotNone(count)
+        self.assertGreaterEqual(int(count.group(1)), 11, "the count is not under 11 pt")
+        xl = re.search(r"\.app\.xl \.cal \.c \.cnt\{font-size:(\d+)px", css)
+        self.assertGreaterEqual(int(xl.group(1)), 13)
+        pill = re.search(r"\.cal \.c\.today \.n\{[^}]*padding:(\d+)px (\d+)px;right:(\d+)px", css)
+        self.assertIsNotNone(pill)
+        self.assertLessEqual(int(pill.group(2)), 4, "a compact pill: at most 4 pt of horizontal padding")
+        self.assertLessEqual(int(pill.group(3)), 3)
 
 
 if __name__ == "__main__":

@@ -62,3 +62,8 @@ Render files are in `.local-output/fix-widgets-calendar/` (ignored by git).
 
 - WC-05: the card test was rewritten first and failed (the card still held the strip, the rows, and the plan); the code then moved them to the Cost views sheet. Green: `test_upcoming_*.py` 28 passed; the two P2 calendar checks that read the old location (`test_russian_dates_plurals_and_money`, `test_small_controls_have_a_44_pt_hit_area_and_native_visible_metrics`) were pointed at the sheet and pass when run alone. Renders: `wc05-after.png`, `wc05-sheet.png`.
 - WC-12 is recorded in its own commit.
+
+## WC-12 Day counts and the Today pill
+
+- Red: `test_calendar_audit_oct14` failed on the 10 pt count. Green: 2 passed with the 11 pt count (13 pt at xxL) as a badge on the disc and the compact pill.
+- Renders: `wc12-after.png` (Recorded, xxL, light) and `wc12-dark.png`. The harness measures no layout; the renders show no count touching a number or the Today pill.
