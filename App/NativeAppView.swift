@@ -15,6 +15,7 @@ struct NativeAppView: View {
     @State private var interface: NativeInterfaceSession?
     @State private var currencySettings: NativeCurrencySession?
     @State private var analysis: NativeAnalysisSession?
+    @State private var notifications: NativeNotificationSession?
     @Environment(\.locale) private var systemLocale
     @State private var failed = false
     @State private var opening = false
@@ -49,6 +50,7 @@ struct NativeAppView: View {
         .nativeInterface(interface)
         .nativeCurrency(currencySettings)
         .nativeAnalysis(analysis)
+        .nativeNotifications(notifications)
         .onChange(of: interface?.value) {
             shell.refreshPersonalSpace(
                 locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale)
@@ -75,6 +77,13 @@ struct NativeAppView: View {
             let currencySettings = NativeCurrencySession(store: repository.currency)
             await currencySettings.load()
             self.currencySettings = currencySettings
+            let notifications = NativeNotificationSession(
+                service: NativeNotificationService(
+                    store: repository.notifications,
+                    center: UserNotificationsDailyLoggingCenter(isolatedTestNamespace: configuration.isolatedNamespace))
+            )
+            await notifications.load()
+            self.notifications = notifications
             analysis = NativeAnalysisSession(
                 service: NativeAnalysisService(
                     repository: repository.ledger, model: NativeAnalysisComposition.model(), history: repository.history
@@ -97,6 +106,7 @@ private struct NativeLocalServices: Sendable {
     let interface: SwiftDataInterfaceStore
     let currency: SwiftDataCurrencyStore
     let history: SwiftDataAnalysisHistoryStore
+    let notifications: SwiftDataNotificationStore
 }
 
 private struct NativeStoreConfiguration: Sendable {
@@ -104,6 +114,7 @@ private struct NativeStoreConfiguration: Sendable {
     let spaceID: SpaceID
     let deviceID: UUID
     let localOwner: LocalIdentity
+    let isolatedNamespace: UUID?
 
     static func current() throws -> Self {
         let support = try FileManager.default.url(
@@ -119,13 +130,14 @@ private struct NativeStoreConfiguration: Sendable {
                     spaceID: SpaceID(identity), deviceID: identity,
                     localOwner: LocalIdentity(
                         id: .init(identifier("native.test-owner.\(identity.uuidString)")),
-                        displayName: "Synthetic local owner"))
+                        displayName: "Synthetic local owner"), isolatedNamespace: identity)
             }
         #endif
         return try Self(
             url: support.appending(path: "Veyrandi/funding-ledger.sqlite"),
             spaceID: SpaceID(identifier("native.personal-space")), deviceID: identifier("native.device"),
-            localOwner: LocalIdentity(id: .init(identifier("native.local-owner")), displayName: "Personal"))
+            localOwner: LocalIdentity(id: .init(identifier("native.local-owner")), displayName: "Personal"),
+            isolatedNamespace: nil)
     }
 
     private static func identifier(_ key: String) throws -> UUID {
@@ -156,7 +168,9 @@ private struct NativeStoreConfiguration: Sendable {
             currency: SwiftDataCurrencyStore(
                 storeURL: url.deletingLastPathComponent().appending(path: "currency.sqlite")),
             history: SwiftDataAnalysisHistoryStore(
-                storeURL: url.deletingLastPathComponent().appending(path: "analysis-history.sqlite"))
+                storeURL: url.deletingLastPathComponent().appending(path: "analysis-history.sqlite")),
+            notifications: SwiftDataNotificationStore(
+                storeURL: url.deletingLastPathComponent().appending(path: "notifications.sqlite"))
         )
     }
 }

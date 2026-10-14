@@ -47,6 +47,7 @@
                     NativeEntrySettings()
                     NativeInterfaceSettings()
                     NativeCurrencySettings(onEdit: { rateEditor = $0 })
+                    NativeNotificationSettings()
                 }
                 .onChange(of: locale.identifier) {
                     proxy.scrollTo("native.settings.language", anchor: .center)

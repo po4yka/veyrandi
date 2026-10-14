@@ -161,3 +161,10 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - Capital now opens accepted account detail and a checked opening/name/date editor. Account type and currency remain read-only; hidden input preserves the original raw value and only reveals active replacement typing. Unknown outcome retries the original command.
 - NativeCapitalTests passed in 46.326 seconds in `b/native-capital-green-cash-selection-red.xcresult`, retaining EUR450.25 after relaunch. The bundle also contains two expected missing-route failures. Parent inspected the accepted Capital render without clipping.
 - The isolated unsigned arm64 Simulator SDK build passed before rebasing; the rebased unsigned arm64/x86_64 Simulator SDK build also succeeded. Debt, investments, valuation and broader Capital/native inventory remain open.
+
+## Native daily logging notifications
+
+- Actual runtime red preceded the native route. Four service and three real SwiftData preference methods passed, including denied permission, stale CAS, rollback and original unknown acknowledgement readback without replacing twice.
+- Explicit Allow uses UserNotifications; Settings read does not prompt or schedule. Person preference is persisted before reconciling one owned daily request. Readback validates trigger/time/zone/content and reports pending, blocked, off or unknown without claiming delivery. Generic EN/RU content contains no financial names or values.
+- The real Simulator OS Allow, opt-in, owned pending request, relaunch and disable method passed in 59.314 seconds in `b/native-capital-funding-ai-notification-green.xcresult`. Parent inspected pending time/zone render. This bundle contains three passed/one failed methods and two unresolved invalid-frame warnings. Actual OS Deny interaction and delivered notification were not observed.
+- The isolated rebased unsigned arm64/x86_64 Simulator SDK build succeeded. Complete notification/domain rules, iPad and whole native acceptance remain open.
