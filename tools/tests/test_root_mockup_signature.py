@@ -1871,9 +1871,9 @@ return {visible, hidden, errors: window.__errors};""")
         data = motion_probe('screen=overview', """
 const s = document.querySelector('.cash-scrub'), fills = () => [...document.querySelectorAll('.cash-col')].map(c => getComputedStyle(c).fill + c.getAttribute('height')).join('|');
 const before = fills(), move = (v, type) => { s.value = String(v); s.dispatchEvent(new Event(type, {bubbles: true})); };
-move(17, 'input'); window.log = {drag: [UI.cashSelection, document.querySelector('.cash-dates').textContent, document.querySelectorAll('.cash-guide').length, fills() === before, !!document.querySelector('.cash-selected'), window.anims().map(a => a.cls + ':' + a.duration)]};
+move(17, 'input'); window.log = {drag: [UI.cashSelection, document.querySelector('.cash-dates').textContent, document.querySelectorAll('.cash-guide').length, fills() === before, !!document.querySelector('[data-action="cash-operations"]'), window.anims().map(a => a.cls + ':' + a.duration)]};
 move(30, 'input'); window.log.over = [UI.cashSelection, Number(s.value)];
-move(19, 'change'); window.log.up = [UI.cashSelection, !!document.querySelector('.cash-selected'), document.activeElement.className, fills() === before];
+move(19, 'change'); window.log.up = [UI.cashSelection, !!document.querySelector('[data-action="cash-operations"]'), document.activeElement.className, fills() === before];
 window.log.box = (() => { const a = document.querySelector('.cash-scrub').getBoundingClientRect(), p = document.querySelector('.cash-svg').getBoundingClientRect(); return [Math.round(a.left - p.left), Math.round(a.width / p.width * 400)]; })();
 """, "return {log: window.log, errors: window.__errors, touch: getComputedStyle(document.querySelector('.cash-scrub')).touchAction}", wait=600)
         log = data['log']
@@ -1881,7 +1881,7 @@ window.log.box = (() => { const a = document.querySelector('.cash-scrub').getBou
         self.assertEqual(log['drag'][:5], [17, 'Thu 17 Sep 2026 \u00b7 EUR', 1, True, False], 'a drag moves the guide and the readout in place; the columns keep their fill')
         self.assertIn('cash-readout:120', log['drag'][5])
         self.assertEqual(log['over'], [24, 24], 'the slider stops at today')
-        self.assertEqual(log['up'], [19, True, 'cash-scrub', True], 'release keeps the selection and shows the Selected card')
+        self.assertEqual(log['up'], [19, True, 'cash-scrub', True], 'release keeps the selection and shows Show operations')
         self.assertEqual(log['box'][0], 0)
         self.assertAlmostEqual(log['box'][1], 283, delta=2, msg='the slider covers the covered days only')
         self.assertEqual(data['touch'], 'pan-y')

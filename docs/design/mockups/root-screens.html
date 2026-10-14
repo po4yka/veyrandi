@@ -233,12 +233,6 @@ svg.cash-svg{display:block;width:100%;height:auto;overflow:visible}
 .cash-chart button:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
 .cash-actions button{min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:var(--cash-band);color:var(--tint);font:500 14px var(--font-content);cursor:pointer}
 .cash-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.cash-selected{margin-top:12px;font-size:14px;color:var(--cash-secondary)}
-.cash-selected h3{font:600 15px var(--font-content);color:var(--cash-ink);margin:0 0 4px}
-.cash-selected p{margin:0}
-.cash-day-list button{display:block;width:100%;text-align:left;margin:8px 0}
-.cash-day-list button span{display:block;font:400 14px/1.5 var(--font-content)}.cash-day-list p{font-size:14px}
-.cash-day-list .cash-income{color:var(--lead-pos)}
 /* Flow diagram (signature move 5): flat neutral bands, 14 pt capsule nodes, 44 pt label buttons, one solid fill per shape, no gradient. */
 .flow-chart{--flow-rule:var(--lead-ink3)}.cashflow .flow-chart{--flow-rule:var(--label3)}
 .flow-head{position:relative;height:var(--fh);margin:14px 0 10px;font-size:13px;line-height:17px}
@@ -260,7 +254,7 @@ button.flow-node{cursor:pointer}
 .app.xl .cash-readout .cash-big.rest{font-size:21px}
 .app.xl .cash-values span{font-size:16px}.app.xl .cash-values strong{font-size:20px}
 .app.xl .cash-actions button{font-size:18px}
-.app.xl .cash-selected{font-size:17px}
+
 .ax{display:flex;margin-top:8px}
 .ax span{flex:1;text-align:center;font:400 12px var(--font-content);color:var(--lead-ink2);font-variant-numeric:tabular-nums}
 .ax span.cur{color:var(--lead-ink);font-weight:600}
@@ -3581,8 +3575,8 @@ function cashPlot(g, days, t) {
 function cashChart() {
   const { days, g } = cashModel(), selected = cashDay(UI.cashSelection);
   const scrub = `<input type="range" class="cash-scrub" min="1" max="${TODAY.d}" step="1" value="${selected ? selected.day : TODAY.d}" aria-label="${esc(tr('Day'))}" aria-valuetext="${esc(cashDayLabel(selected || days[TODAY.d - 1]))}" style="left:0;width:${(g.X(TODAY.d) / g.W * 100).toFixed(2)}%;height:${((g.base + 14) / g.H * 100).toFixed(2)}%">`;
-  const card = selected ? `<section class="cash-selected" aria-label="${esc(tr("Selected day"))}"><h3>${msg('cashSelected', {dates:selected.dates})}</h3><p>${msg('cashSources', {count:selected.records.length})}</p><div class="cash-actions">${selected.records.length ? actionButton('Show operations', 'cash-operations') : ''}${actionButton('Clear selection', 'cash-clear')}</div></section>` : '';
-  return `<div class="cash-chart"><div class="cash-readout">${cashReadout(selected)}</div><div class="cash-plot" role="group" aria-label="${esc(tr("Recorded expense by day, September, shared scale from zero; dots mark the days with recorded income"))}">${cashPlot(g, days, selected)}${scrub}</div>${card}<div class="cash-actions">${actionButton('Show as list', 'cash-list', 'aria-haspopup="dialog"')}</div></div>`;
+  /* OT-24: the readout above the plot already names the day, so the selection adds one command, Show operations, in the one action row; tapping the selected column again (or Escape) clears it */
+  return `<div class="cash-chart"><div class="cash-readout">${cashReadout(selected)}</div><div class="cash-plot" role="group" aria-label="${esc(tr("Recorded expense by day, September, shared scale from zero; dots mark the days with recorded income"))}">${cashPlot(g, days, selected)}${scrub}</div><div class="cash-actions">${selected && selected.records.length ? actionButton('Show operations', 'cash-operations') : ''}${actionButton('Show as list', 'cash-list', 'aria-haspopup="dialog"')}</div></div>`;
 }
 function hiddenCashChart() {
   const g = cashGeometry(ipdChartW(), TODAY.d + TODAY.daysLeft, TODAY.d, cashAxisDays(), [], S.size === 'xxL');
@@ -3604,14 +3598,22 @@ function cashScrub(input, settle) {
   if (!t || hiddenAmounts) return;
   UI.cashSelection = t.day;
   if (settle) { render(); document.querySelector('.cash-scrub')?.focus({ preventScroll: true }); return; }
-  document.querySelector('.cash-selected')?.setAttribute('hidden', ''); /* the card of the previous day returns with the release */
   cashPreview(t);
 }
 document.addEventListener('input', (e) => { if (e.target?.classList?.contains('cash-scrub')) cashScrub(e.target, false); });
 document.addEventListener('change', (e) => { if (e.target?.classList?.contains('cash-scrub')) cashScrub(e.target, true); });
 /* At rest the slider already holds today, so a tap on today or Enter changes no value: select it here. */
 document.addEventListener('click', (e) => { if (e.target?.classList?.contains('cash-scrub') && UI.cashSelection === null) cashScrub(e.target, true); });
+/* A second tap on the selected column clears the selection (OT-24). The press records what was selected before the slider moved, so the tap that selects a day is never read as the second tap. */
+const CASH_TAP = { was: null };
+document.addEventListener('pointerdown', (e) => { if (e.target?.classList?.contains('cash-scrub')) CASH_TAP.was = UI.cashSelection; });
+document.addEventListener('click', (e) => {
+  const input = e.target?.classList?.contains('cash-scrub') ? e.target : null;
+  if (!input || UI.cashSelection === null || CASH_TAP.was !== UI.cashSelection || cashHoverDay(input, e.clientX) !== UI.cashSelection) return;
+  CASH_TAP.was = null; UI.cashSelection = null; render(); document.querySelector('.cash-scrub')?.focus({ preventScroll: true });
+});
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target?.classList?.contains('cash-scrub')) cashScrub(e.target, true); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && e.target?.classList?.contains('cash-scrub') && UI.cashSelection !== null) { UI.cashSelection = null; render(); document.querySelector('.cash-scrub')?.focus({ preventScroll: true }); } });
 /* Hover (a pointer that is not pressed, as on iPad with a trackpad or in the browser): the day under the pointer previews without a selection; leaving the plot restores the selection or the rest state. */
 const cashHoverDay = (input, x) => { const r = input.getBoundingClientRect(); return Math.min(TODAY.d, Math.max(1, Math.ceil((x - r.left) / r.width * TODAY.d))); };
 document.addEventListener('pointermove', (e) => {
@@ -3641,9 +3643,13 @@ function cashIntro() {
 }
 function cashDayList() {
   const { days, len } = cashModel();
-  const moves = (t) => [['Expense', t.expMinor], ['Income', t.incMinor]].filter(([, v]) => v > 0).map(([name, v]) => `<span${name === 'Income' ? ' class="cash-income"' : ''}>${tr(name)} ${m(v / 100)}</span>`).join('');
-  const rows = days.filter((t) => t.records.length).map((t) => `<button type="button" data-action="cash-day:${t.day}" aria-pressed="${UI.cashSelection === t.day}"><b>${t.dates}</b>${moves(t)}</button>`).join('');
-  return `${rows?'':`<p>${esc(tr('No records in this period.'))}</p>${isReadOnly()?'':actionButton('Add a record','add')}`}<p>${msg('cashDayListIntro', {average:m(cashAverageMinor() / 100)})}</p><div class="cash-day-list">${rows}<p>${msg('cashUnavailable', {dates:dateRange(TODAY.d + 1, len)})}</p></div>`;
+  /* OT-10: ledger rows (day, record count, expense, income) under one scope line; the explainer paragraph is gone, because each row says what it is */
+  const rows = days.filter((t) => t.records.length).map((t) => {
+    const spend = t.records.filter((x) => x.amountMinor < 0);
+    const html = row({ t: t.dates, s: countText(t.records.length, 'record', 'records', 'операция', 'операции', 'операций'), amt: t.expMinor > 0 ? approxM(-t.expMinor / 100, spend) : '', amt2: t.incMinor > 0 ? `<span class="pos">${m(t.incMinor / 100, 'EUR', { sign: true })}</span>` : '', route: 'cash-day:' + t.day });
+    return html.replace('class="row-main"', `class="row-main" aria-pressed="${UI.cashSelection === t.day}"`);
+  }).join('');
+  return `${rows ? '' : `<p>${esc(tr('No records in this period.'))}</p>${isReadOnly() ? '' : actionButton('Add a record', 'add')}`}<p class="cap">${msg('cashListScope')}</p><div class="rows">${rows}</div><p class="private-note">${msg('cashListAverage', { average: approxM(cashAverageMinor() / 100, D.monthActual.filter((x) => x.amountMinor < 0)) })}</p><p class="private-note">${msg('cashUnavailable', { dates: dateRange(TODAY.d + 1, len) })}</p>`;
 }
 /* Flow diagram (signature move 5, DESIGN.md section 5). One pooled Income node on the left, the category nodes, Other, and a neutral Difference node on the right, joined by flat neutral bands: no gradient, and no band from an income source to a category. A shortfall (expense above income) is its own neutral source node beside Income, and the Difference node is then absent. Nodes are 14 pt capsules, at least 8 pt high, with 4 pt gaps. The bands leave the pooled left column in the order of the right nodes. Labels are 44 pt buttons in the system font; a thin leader joins a label to its node when the labels had to spread. The list stays the accessible equivalent behind Show as list. */
 const FLOW_NODE = 14, FLOW_GAP = 4, FLOW_MIN = 8, FLOW_LEAD = 12;
@@ -4710,17 +4716,13 @@ const MESSAGES = {
     "{date}: Expense {expense}{parts}, Income {income}, records: {count}",
     "{date}: расход {expense}{parts}, доход {income}, операций: {count}"
   ],
-  "cashDayListIntro": [
-    "September 2026 · EUR · all accounts · actual records through 24 Sep. Each row is a day with records. The average expense per day is {average}. Choose a day to select it in the chart.",
-    "Сентябрь 2026 · EUR · все счета · учтённые операции по 24 сентября. Каждая строка — день с операциями. Средний расход за день — {average}. Выберите день, чтобы выделить его на графике."
+  "cashListScope": [
+    "September 2026 · all accounts · through 24 Sep",
+    "Сентябрь 2026 · все счета · по 24 сентября"
   ],
-  "cashSelected": [
-    "Selected · {dates}",
-    "Выбрано · {dates}"
-  ],
-  "cashSources": [
-    "Source records: {count} · all accounts · actual entries only.",
-    "Исходные операции: {count} · все счета · только учтённые операции."
+  "cashListAverage": [
+    "Average expense per day {average}",
+    "Средний расход за день {average}"
   ],
   "categorySummary": [
     "{dates} · {status} · All accounts · recorded expense · EUR. Total {total}. Shares are rounded to two decimals.",
@@ -5975,7 +5977,6 @@ function handleAction(action, el) {
       UI.cashSelection = t.day; UI.sheet = null; render();
       document.querySelector('.cash-scrub')?.focus({ preventScroll: true }); return;
     }
-    if (action === 'cash-clear') { UI.cashSelection = null; render(); document.querySelector('.cash-scrub')?.focus({ preventScroll: true }); return; }
     if (action === 'cash-list') { showSheet(() => 'Cash flow · Daily records',() => cashDayList()); return; }
     if (action === 'cash-operations') {
       const range = cashDay(UI.cashSelection);

@@ -101,3 +101,11 @@ Declined findings are listed here with the reason.
 - Red: `test_hidden_transactions_say_amounts_are_hidden_once_and_keep_dates_and_context`: the masked hero had no label and every row repeated "Amounts are hidden".
 - Fix: the hero gets the caption "Difference · 1–24 Sep"; rows (and the Dated after today and Before September groups) show date · category · account; the note is said once in the lead. Select mode keeps its checkboxes.
 - Green: audit module 16 tests; audit_p3, security, data, state, cashflow pass. Render: `.local-output/fix-ot/tx-hidden.png` (0 audit findings).
+
+## OT-10 Daily records sheet and OT-24 Selected day (one commit: both live in the cash chart component)
+
+- Red: `test_daily_records_sheet_is_a_ledger_not_a_stack_of_cards` (tinted four-line card buttons under a four-line explainer) and `test_a_selected_day_offers_one_operations_command_and_a_second_tap_clears` (a card with a heading and an explainer plus Show operations and Clear selection pills, on top of Show as list).
+- Fix OT-10: the sheet is a ledger: one scope line, ledger rows (day, record count, expense, income; the row selects its day), then the average and the unavailable range. The explainer is gone.
+- Fix OT-24: one action row: Show operations (when the day has records) and Show as list. The readout already names the day, so the card, its explainer, and the Clear pill are gone. A second tap on the selected column clears it (the press records the earlier selection, so the selecting tap never counts as the second one), and Escape clears it for the keyboard. Hand-off for native: a custom VoiceOver action "Clear selection" replaces the pill.
+- Older tests changed with the behavior: cashflow (list, drag, tap, empty day, operations) and signature (scrub). The dead `cash-clear` action is removed.
+- Green: audit module 21 tests; cashflow, audit_p2, signature pass. Renders: `sheet-daily-after.png`, `ov-selected-day.png` (0 audit findings).

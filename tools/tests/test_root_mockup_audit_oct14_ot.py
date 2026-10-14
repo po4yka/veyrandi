@@ -257,6 +257,46 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.ok(((text('#scroll').match(/Суммы скрыты/g)) || []).length === 1, 'RU says it once');
         """)
 
+    # OT-10
+    def test_daily_records_sheet_is_a_ledger_not_a_stack_of_cards(self):
+        self.assert_script("""
+            click('cash-list');
+            const dialog = () => q('[role="dialog"]');
+            const rows = dialog().querySelectorAll('.rows .row');
+            assert.equal(rows.length, 18, 'one ledger row for each day with records');
+            assert.equal(dialog().querySelectorAll('.cash-day-list button').length, 0, 'no tinted card buttons');
+            const first = rows[0].textContent.replace(/\\u00a0/g, ' ');
+            assert.ok(/Tue 1 Sep/.test(first) && /−€702\\.00/.test(first) && /\\+€3,200\\.00/.test(first), 'a row names the day, the expense, and the income: ' + first);
+            assert.ok(/2 records/.test(first), 'and the record count');
+            const body = dialog().querySelector('.body').textContent.replace(/\\u00a0/g, ' ');
+            assert.ok(body.startsWith('September 2026 · all accounts · through 24 Sep'), 'one scope line: ' + body.slice(0, 120));
+            assert.ok(!/Choose a day|Each row is a day/.test(body), 'no explainer paragraph');
+            assert.ok(/Average expense per day ≈ €57\\.43/.test(body), 'the average stays, with its mark');
+            assert.ok(/25–30 Sep: unavailable/.test(body), 'the unavailable range stays');
+            dialog().querySelector('[data-action="cash-day:19"]').click();
+            assert.ok(/Sat 19 Sep 2026/.test(text('.cash-readout')), 'a row still selects its day in the chart');
+        """)
+
+    # OT-24
+    def test_a_selected_day_offers_one_operations_command_and_a_second_tap_clears(self):
+        self.assert_script("""
+            run("UI.cashSelection = 19; render()");
+            assert.ok(!q('.cash-selected'), 'no card with a heading and an explainer: the readout already names the day');
+            assert.ok(!q('[data-action="cash-clear"]'), 'no Clear selection pill');
+            assert.equal(qa('.cash-actions [data-action="cash-operations"]').length, 1, 'one Show operations');
+            assert.equal(qa('.cash-actions').length, 1, 'one action row');
+            assert.ok(q('.cash-actions [data-action="cash-list"]'), 'the list equivalent stays');
+            const tap = (x) => { const input = q('.cash-scrub'); input.getBoundingClientRect = () => ({ left: 0, width: 240 }); input.dispatchEvent({ type: 'pointerdown', clientX: x, bubbles: true }); input.dispatchEvent({ type: 'click', clientX: x, pointerType: 'touch', bubbles: true }); };
+            tap(185); /* the 19th of 24 slots */
+            assert.equal(run("UI.cashSelection"), null, 'tapping the selected column again clears the selection');
+            assert.ok(!q('[data-action="cash-operations"]'), 'and the command goes with it');
+            run("UI.cashSelection = 19; render()");
+            tap(35); /* another day is a change of the slider, not a second tap on the selected column */
+            assert.equal(run("UI.cashSelection"), 19, 'a tap on another column does not clear');
+            q('.cash-scrub').dispatchEvent({ type: 'keydown', key: 'Escape', bubbles: true });
+            assert.equal(run("UI.cashSelection"), null, 'Escape clears it for the keyboard');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()
