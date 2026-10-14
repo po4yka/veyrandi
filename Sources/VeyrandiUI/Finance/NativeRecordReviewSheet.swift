@@ -24,6 +24,7 @@
             let command: LedgerCommand
             let generation: Revision
             let instant: Date
+            let records: [LedgerEvent]
         }
 
         private var restoring: Bool {
@@ -42,6 +43,7 @@
                                 ? "Restore every record and its linked movements in this group."
                                 : "Move the selected records and all their linked movements to Trash.")
                     }
+                    reviewedRecords
                     if preparationFailed {
                         Text.shell("The records changed. Close this review and check the current records.")
                     }
@@ -72,6 +74,19 @@
             .task {
                 if pending == nil {
                     prepare()
+                }
+            }
+        }
+
+        @ViewBuilder private var reviewedRecords: some View {
+            if let pending {
+                Section {
+                    ForEach(pending.records, id: \.id) { record in
+                        NativeTransactionRow(event: record)
+                            .accessibilityIdentifier("native.records.review.\(record.id.rawValue.uuidString)")
+                    }
+                } header: {
+                    Text.shell("Selected records")
                 }
             }
         }
@@ -119,7 +134,15 @@
                             deviceID: ledger.deviceID, operationID: operationID,
                             at: instant)
                     }
-                pending = .init(command: command, generation: book.generation, instant: instant)
+                let records: [LedgerEvent]
+                switch action {
+                case .trash(let selected):
+                    let ids = Set(selected.map(\.id))
+                    records = book.events.filter { ids.contains($0.id) }
+                case .restore(let group):
+                    records = book.trash.first { $0.group.id == group.id }?.priorEvents ?? []
+                }
+                pending = .init(command: command, generation: book.generation, instant: instant, records: records)
             } catch { preparationFailed = true }
         }
     }

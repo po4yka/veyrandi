@@ -104,3 +104,9 @@ Widgets, Siri, Shortcuts and Live Activity SHALL provide their planned native UI
 - **WHEN** a person edits the name, opening amount or opening date of a current account
 - **THEN** one checked original command retains account and opening identities, rejects stale revisions and preserves the historical account type and currency
 - **AND** relaunch shows the accepted correction, while unknown outcomes resolve the original command without duplicate money
+
+#### Scenario: Select and review several native records as one removal
+- **WHEN** a person selects current filtered records and reviews removal
+- **THEN** the review retains each selected record and its linked financial parts from one accepted source
+- **AND** one checked original command removes the selection into one Trash group, while a stale or unknown outcome retains its scoped review for recovery
+- **AND** changing the query clears selection and a removed record cannot remain selected

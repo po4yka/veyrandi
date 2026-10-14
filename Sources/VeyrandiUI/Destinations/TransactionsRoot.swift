@@ -11,10 +11,14 @@
         @State private var query = NativeTransactionQuery()
         @State private var isSearchPresented = false
         @State private var filtersPresented = false
+        @State private var selecting = false
+        @State private var selected: Set<EntityID<LedgerEvent>> = []
+        @State private var reviewingSelection = false
 
         var body: some View {
             List {
                 Section {
+                    selectionActions
                     Button {
                         filtersPresented = true
                     } label: {
@@ -51,6 +55,16 @@
             )
             .searchPresentationToolbarBehavior(.avoidHidingContent)
             .sheet(isPresented: $filtersPresented) { NativeTransactionFilters(query: $query) }
+            .sheet(isPresented: $reviewingSelection) {
+                NativeRecordReviewSheet(action: .trash(selected.map { .init(spaceID: ledger.spaceID, id: $0) })) {
+                    selected.removeAll(); selecting = false; reviewingSelection = false
+                }
+            }
+            .onChange(of: query) { _, _ in selected.removeAll() }
+            .onChange(of: ledger.book?.generation) { _, _ in
+                let current = Set(ledger.book?.events.filter { $0.metadata.state.isActive }.map(\.id) ?? [])
+                selected.formIntersection(current)
+            }
             .onChange(of: hidden) { _, value in
                 if value, query.isAmountLookup {
                     query.text = ""
@@ -71,21 +85,50 @@
                 } else {
                     ForEach(records, id: \.id) { event in
                         Button {
-                            shell.open(
-                                .transactionEvent(
-                                    root: .transactions, spaceID: book.spaceID.rawValue,
-                                    eventID: event.id.rawValue,
-                                ),
-                            )
+                            if selecting {
+                                if !selected.insert(event.id).inserted { selected.remove(event.id) }
+                            } else {
+                                shell.open(
+                                    .transactionEvent(
+                                        root: .transactions, spaceID: book.spaceID.rawValue, eventID: event.id.rawValue)
+                                )
+                            }
                         } label: {
-                            NativeTransactionRow(event: event).contentShape(Rectangle())
+                            HStack {
+                                if selecting {
+                                    Image(systemName: selected.contains(event.id) ? "checkmark.circle.fill" : "circle")
+                                        .accessibilityHidden(true)
+                                }
+                                NativeTransactionRow(event: event)
+                            }
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityValue(Text.shell(selected.contains(event.id) ? "Selected" : "Not selected"))
                         .accessibilityIdentifier("native.transaction.\(event.id.rawValue.uuidString)")
                     }
                 }
             } else {
                 Text.shell("Choose a valid date range and current-space filters.")
+            }
+        }
+
+        @ViewBuilder private var selectionActions: some View {
+            Button {
+                selecting.toggle()
+                if !selecting { selected.removeAll() }
+            } label: {
+                Text.shell(selecting ? "Done" : "Select")
+            }
+            .accessibilityIdentifier("native.transactions.select")
+            if selecting {
+                Button(role: .destructive) {
+                    reviewingSelection = true
+                } label: {
+                    Text.shell("Move selected records to Trash")
+                }
+                .disabled(selected.isEmpty)
+                .accessibilityIdentifier("native.transactions.trashSelection")
             }
         }
     }
