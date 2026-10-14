@@ -19,14 +19,18 @@ public enum NativeRecordActions {
             return current
         }.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
         let expected = events.map {
-            ExpectedLedgerRevision(target: .event(.init(spaceID: book.spaceID, id: $0.id)),
-                                   revision: $0.metadata.revision)
+            ExpectedLedgerRevision(
+                target: .event(.init(spaceID: book.spaceID, id: $0.id)),
+                revision: $0.metadata.revision)
         }
-        let values = ["restore", book.spaceID.rawValue.uuidString, selected.id.rawValue.uuidString,
-                      deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
-        ] + events.flatMap {
-            [$0.id.rawValue.uuidString, String($0.metadata.revision.rawValue)]
-        }
+        let values =
+            [
+                "restore", book.spaceID.rawValue.uuidString, selected.id.rawValue.uuidString,
+                deviceID.uuidString, String(instant.timeIntervalSinceReferenceDate),
+            ]
+            + events.flatMap {
+                [$0.id.rawValue.uuidString, String($0.metadata.revision.rawValue)]
+            }
         let digest = SHA256.hash(data: try JSONEncoder().encode(values))
             .map { String(format: "%02x", $0) }.joined()
         let command = try LedgerCommand(
@@ -50,14 +54,18 @@ public enum NativeRecordActions {
             return event
         }.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
         let expected = events.map {
-            ExpectedLedgerRevision(target: .event(.init(spaceID: book.spaceID, id: $0.id)),
-                                   revision: $0.metadata.revision)
+            ExpectedLedgerRevision(
+                target: .event(.init(spaceID: book.spaceID, id: $0.id)),
+                revision: $0.metadata.revision)
         }
-        let values = ["trash", book.spaceID.rawValue.uuidString, deviceID.uuidString,
-                      String(instant.timeIntervalSinceReferenceDate),
-        ] + events.flatMap {
-            [$0.id.rawValue.uuidString, String($0.metadata.revision.rawValue)]
-        }
+        let values =
+            [
+                "trash", book.spaceID.rawValue.uuidString, deviceID.uuidString,
+                String(instant.timeIntervalSinceReferenceDate),
+            ]
+            + events.flatMap {
+                [$0.id.rawValue.uuidString, String($0.metadata.revision.rawValue)]
+            }
         let digest = SHA256.hash(data: try JSONEncoder().encode(values))
             .map { String(format: "%02x", $0) }.joined()
         let command = try LedgerCommand(
