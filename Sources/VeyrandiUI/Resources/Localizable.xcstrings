@@ -11739,6 +11739,23 @@
           }
         }
       }
+    },
+    "Retry review" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retry review"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить проверку"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
