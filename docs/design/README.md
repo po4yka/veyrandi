@@ -9,6 +9,8 @@ establish native iOS acceptance.
 | --- | --- |
 | [Design documentation index](index.html) | The one page that unifies the design: the DESIGN.md rules by section with live specimens from the shared tokens, every mockup under one shared review state, the decisions that are open for the owner, the evidence, and the file map. Open it in a browser from the repository checkout. |
 | [Mockup catalog](mockups/README.md) | The responsibility, fixture limits, and handoff of each HTML mockup. |
+| [Decision log](decision-log.md) | The dated history of the owner decisions that DESIGN.md records. |
+| [Chart recipes](chart-recipes.md) | Detailed chart recipes moved out of DESIGN.md section 5, with their dates. |
 | [Font resources](../typography.md), [Iconography](../iconography.md) | The Geist license and integrity, the icon roles, and the Lucide resource boundary. |
 | [ios-html-mockup skill](../../.agents/skills/ios-html-mockup/SKILL.md) | How an HTML screen is designed, verified, handed off, and registered. |
 | [Agent guide](AGENTS.md) | The web stack rules of this directory, safe edits of the large files, and the verification commands. |
@@ -42,8 +44,8 @@ alone. The Screens wall of the index loads each mockup this way, scaled, and
 mounts a frame only when it scrolls into view.
 
 Each mockup adds its own keys, for example `screen` on the root screens, `view`
-on the calendar, `look` and `hidden` on the widgets, and `chips`, `lead`, `card`, and
-`width` on the card catalogs. The catalogs use the root keys for the chip style
+and `hidden` on the calendar, `look` and `hidden` on the widgets, and `chips`,
+`lead`, `card`, `width`, and `show` (`all` or `decided`) on the card catalogs. The catalogs use the root keys for the chip style
 (`chips`) and the lead sheet (`lead=paper|ink`; Ink applies in the light
 appearance only). The index keeps an embed's own keys when it can read them (the
 same origin over `http`); from a `file:` URL it sets only the keys it owns.
