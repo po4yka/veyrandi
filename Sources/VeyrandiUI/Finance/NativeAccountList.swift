@@ -11,6 +11,7 @@
 
         var body: some View {
             List {
+                if root == .overview { NativeCashFlowPanel(root: root) }
                 Section {
                     if let book = ledger.book {
                         ForEach(book.units.filter { $0.metadata.state.isActive }, id: \.id) { unit in
@@ -91,10 +92,12 @@
     }
 
     enum NativeFinancialDay {
-        static func current() -> FinancialDate? {
+        static func current() -> FinancialDate? { from(Date()) }
+
+        static func from(_ date: Date) -> FinancialDate? {
             var calendar = Calendar(identifier: .gregorian)
             calendar.timeZone = .current
-            let parts = calendar.dateComponents([.year, .month, .day], from: Date())
+            let parts = calendar.dateComponents([.year, .month, .day], from: date)
             guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
             return try? FinancialDate(year: year, month: month, day: day)
         }

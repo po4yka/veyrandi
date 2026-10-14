@@ -93,3 +93,9 @@ Widgets, Siri, Shortcuts and Live Activity SHALL provide their planned native UI
 - **WHEN** a person changes the interface language in the open native Settings form
 - **THEN** the accepted language and region controls remain reachable for review after localization reflow, with their exact saved selections
 - **AND** the current financial scope, route, hidden state and original input locale of any paused draft remain unchanged
+
+
+#### Scenario: Native cash flow retains its accepted source
+- **WHEN** a person opens a dated cash flow report in Overview or Analytics
+- **THEN** Core calculates income, net spending and difference from one accepted ledger read, the explicit reporting currency and retained rate facts
+- **AND** the report retains the period and original component sources for detail navigation, and missing conversion suppresses a complete total

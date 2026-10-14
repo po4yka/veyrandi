@@ -1,10 +1,10 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The Analytics root. It shows the empty state until the Analytics feature exists.
+    /// Dated reports resolve their exact totals and source records from the accepted local ledger.
     struct AnalyticsRoot: View {
         var body: some View {
-            RootEmptyState(destination: .analytics)
+            List { NativeCashFlowPanel(root: .analytics) }
                 .rootChrome(for: .analytics)
         }
     }
