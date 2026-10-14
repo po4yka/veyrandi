@@ -408,9 +408,11 @@ def need(kind, floors, ic):
 
 
 def evaluate(ctx, chk):
-    _, _, fg, bg, base, _ = chk
+    _, _, fg, bg, base, kind = chk
     if base == '--bg' and ctx.lead == 'ink':
         return None
+    if ctx.ic and kind == 'text' and bg in ('--fill', '--fill2') and fg != '--label':
+        return None  # under Increase Contrast only the label sits on a fill (DESIGN.md D11.2)
     if base == ELEVATED and ctx.ap != 'dark':
         return None
     in_lead = base == '--lead'
@@ -487,7 +489,7 @@ def main():
             for i in bad:
                 line = f'{label} [{where}] {colname(*COLUMNS[i])} {vals[i]:.2f}:1 < {need(kind, floors, COLUMNS[i][2]):g}'
                 (warnings if kind == 'quiet' else findings).append(line)
-            if kind != 'quiet':
+            if kind == 'graphic':  # custom graphic values only, as in tools/color_tokens.py
                 for i, j in normal_of.items():
                     if vals[i] is not None and vals[j] is not None and vals[i] < vals[j] - 1e-9:
                         bad.append(i)

@@ -117,6 +117,11 @@ def load(path):
     return data
 
 
+def by_mode(table, m):
+    """A system value for a mode: the IC entry when the source has one, else the value of the appearance."""
+    return table[m] if m in table else table[BASE[m]]
+
+
 def alpha_color(base, alpha):
     r, g, b = (round(c * 255) for c in rgb(base))
     return f'rgba({r},{g},{b},{alpha:g})'.replace(',0.', ',.')
@@ -130,8 +135,8 @@ def mode_values(d, m):
            '--label2': alpha_color(s['labelBase'][base], s['label2Alpha'][m]),
            '--label3': alpha_color(s['labelBase'][base], s['label3Alpha'][base]),
            '--cap': alpha_color(s['labelBase'][base], s['capAlpha'][m]),
-           '--sep': alpha_color(*s['sep'][base]), '--fill': alpha_color(*s['fill'][base]),
-           '--fill2': alpha_color(*s['fill2'][base])}
+           '--sep': alpha_color(*s['sep'][base]), '--fill': alpha_color(*by_mode(s['fill'], m)),
+           '--fill2': alpha_color(*by_mode(s['fill2'], m))}
     out.update({f'--{k}': v[m] for k, v in d['status'].items()})
     out.update({f'--c-{k}': v[m] for k, v in d['categories'].items()})
     out['--on-identity'] = d['onIdentity'][m]
@@ -277,11 +282,11 @@ def gate(d):
     floors = d['floors']
     text = lambda m: floors['text'][1 if m in IC_OF else 0]
     graphic = lambda m: floors['graphic'][1 if m in IC_OF else 0]
-    surfaces = lambda m: d['surfaces'][BASE[m]]
+    surfaces = lambda m: by_mode(d['surfaces'], m)
     sysd = d['system']
 
     def fills(m):
-        return [over(sysd[f][BASE[m]][0], s, sysd[f][BASE[m]][1]) for s in surfaces(m) for f in ('fill', 'fill2')]
+        return [over(by_mode(sysd[f], m)[0], s, by_mode(sysd[f], m)[1]) for s in surfaces(m) for f in ('fill', 'fill2')]
 
     def check(name, fg, bg, floor, m):
         value = contrast(fg, bg)
@@ -290,12 +295,15 @@ def gate(d):
 
     for m in MODES:
         base = BASE[m]
-        for ground in surfaces(m) + fills(m):
+        # Under Increase Contrast only the label sits on a fill; secondary and tint text sit on surfaces (D11.2).
+        text_fills = [] if m in IC_OF else fills(m)
+        for ground in surfaces(m) + text_fills:
             for token, key in (('--label2', 'label2Alpha'), ('--cap', 'capAlpha')):
                 check(token, over(sysd['labelBase'][base], ground, sysd[key][m]), ground, text(m), m)
+        for ground in surfaces(m) + fills(m):
             check('--label', sysd['label'][base], ground, text(m), m)
         for p, pal in d['palettes'].items():
-            for ground in surfaces(m) + fills(m):
+            for ground in surfaces(m) + text_fills:
                 check(f'{p} --tint', pal['tint'][m], ground, text(m), m)
             for s in surfaces(m):
                 check(f'{p} --ink', pal['ink'][m], s, graphic(m), m)

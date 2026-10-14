@@ -146,6 +146,13 @@ class TokenMatrixTests(unittest.TestCase):
         self.assertNotIn("vs slate tint", result.stdout)
         self.assertNotIn("hue gap --c-a vs --c-b", result.stdout)
 
+    def test_increase_contrast_keeps_secondary_and_tint_text_off_fills(self):
+        # A dark IC fill drops tint text below 7:1; under IC only the label is checked on fills (D11.2).
+        css = CLEAN_CSS.replace(".app.dark{--c-a:#F19299", ".app.dark{--fill:rgba(120,120,128,.40);--c-a:#F19299")
+        result = self.workspace(page(css)).run("--gate")
+        self.assertNotRegex(result.stdout, r"FAIL --tint on --fill .*D\+IC")
+        self.assertEqual(result.returncode, 0, result.stdout)
+
     def test_unused_tokens_stay_warnings_in_gate_mode(self):
         css = CLEAN_CSS.replace(".app{--bg:#FFFFFF", ".app{--unused:#123456;--bg:#FFFFFF")
         result = self.workspace(page(css)).run("--gate")

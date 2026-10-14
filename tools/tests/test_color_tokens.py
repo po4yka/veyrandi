@@ -176,6 +176,33 @@ class GateTests(unittest.TestCase):
         result = run("--source", SOURCE, "--gate")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_increase_contrast_fill_is_written_and_only_the_label_is_gated_on_it(self):
+        # Under Increase Contrast, secondary and tint text never sit on a fill (DESIGN.md D11.2); the label does.
+        data = tokens()
+        data["system"]["fill"]["icd"] = ["#787880", 0.40]
+        ws = Workspace(data)
+        self.addCleanup(ws.close)
+        self.assertEqual(ws.run("--write", "--target", ws.page).returncode, 0)
+        media = ws.page.read_text().split("@media (prefers-contrast: more){")[1]
+        self.assertIn("--fill:rgba(120,120,128,.4)", media.split(".app.dark{")[1].split("}")[0])
+        self.assertEqual(ws.run("--gate").returncode, 0)
+        data["system"]["fill"]["icd"] = ["#787880", 0.95]
+        dark = Workspace(data)
+        self.addCleanup(dark.close)
+        result = dark.run("--gate")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("--label [icd]", result.stdout)
+        self.assertNotIn("--tint [icd]", result.stdout)
+
+    def test_increase_contrast_surfaces_are_gated(self):
+        data = tokens()
+        data["surfaces"]["icd"] = data["surfaces"]["dark"] + ["#8A8A8E"]
+        ws = Workspace(data)
+        self.addCleanup(ws.close)
+        result = ws.run("--gate")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("on #8A8A8E", result.stdout)
+
     def test_secondary_text_below_floor_on_a_fill(self):
         def mutate(d): d["system"]["label2Alpha"]["light"] = 0.70
         self.assert_fails(mutate, "--label2", "[light]")
