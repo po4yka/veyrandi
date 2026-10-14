@@ -15,4 +15,4 @@
 
 ## 3. Real renders
 
-- [ ] 3.1 Render the baseline states with the edited script; false positives gone, real findings kept; record the file names.
+- [x] 3.1 Render the baseline states with the edited script; false positives gone, real findings kept; record the file names.

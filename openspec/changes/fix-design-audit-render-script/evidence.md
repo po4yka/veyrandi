@@ -44,10 +44,33 @@ Harness note: the harness runs under virtual time, so a sheet that animates in s
 - Red: `test_a_word_broken_across_lines_is_reported` and `test_a_number_broken_across_lines_is_reported_and_visually_hidden_text_is_not` failed. Green: `python3 -m unittest tools.tests.test_mockup_review_scripts`: 50 passed. The tests cover a broken word, a normally wrapped text (no finding), a single-line text (not examined), a broken number, and visually hidden text (skipped).
 - Mutants killed: the two-line pre-check removed, visually hidden text included, per-word test always true, line threshold never or always met, the word range start ignored, the text node type test removed. Two mutants are equivalent and survive by design: the minimum word length (a one-letter word cannot break) and `Math.min` against `Math.max` of the two line heights (the stub gives equal heights).
 - Real Chrome: a synthetic node injected into the Overview page (`wbsynth.json`: a 55 px wide `overflow-wrap: anywhere` block with "10 categories here, 3 410,00 total") reports `word-break` "categories"; a 200 px wide wrapped sentence on the same page reports nothing. The Range line boxes of a wrapped word are therefore two boxes on two lines in Chrome.
-- The AS-7 state itself did not reproduce at rest: Settings root (`as-v-set-en-light-xxL`, `as-setru-dark-xxL`, both with `motion=reduced`; compact profile `wb-set-en-compact`, `wb-set-ru-compact`; scrolled `wb-set-ru-low`) has no `word-break` finding, and the screenshots show "10 categories" and «0 операций» on one line. The audit reviewers saw the break in a frame of a sheet that was still sliding in. No mockup change is made here.
+- AS-7 itself is caught: the Settings root (`screen=analytics&mode=light&lang=en&frame=1&motion=reduced` with `stShow('root')`, `as-st-root-top.json`) reports `word-break` on `span.v "10 categories"` (word "categories"), and the screenshot shows "10 categorie" and "s" on two lines. The Settings sheet at xxL, at the compact profile, and in RU (`as-v-set-en-light-xxL`, `as-setru-dark-xxL`, `wb-set-en-compact`, `wb-set-ru-compact`) does not break the word and reports nothing.
 
 ## 2.4 The text "undefined" or "NaN" (PC-01)
 
 - Red: `test_the_literal_text_undefined_or_nan_is_reported` failed. Green: `python3 -m unittest tools.tests.test_mockup_review_scripts`: 51 passed. The test covers "undefined" and "NaN" as whole words, no match in "Banana and Nanny", "Undefined behavior", "XNaN and undefinedly", and a visually hidden "Balance NaN" that is still read.
 - Mutants killed: `undefined` removed, `NaN` removed, the leading and trailing word boundary removed, the case flag added, the copy loop reading only the seen text.
 - Render: Planning, Plan detail of the Tbilisi trip, Record payment (`ACTION_HANDLERS['pln-pay']('ps-2')`, `motion=reduced`, `pc-recpay.json`): `bad-value` "undefined" on `p.rec-ctx.rec-plan-ctx` ("Settles the planned payment: Tbilisi trip, due 0 undefined."). The baseline `pc-recpay.json` had 20 targets, one overlap, one clipped, and one page-overflow; now 20 targets, the page-overflow (kept) and the new `bad-value`. The overlap (content under the toolbar) and the clipped (a `.vh` node) are gone.
+
+## 3.1 Real renders of the baseline states
+
+Command shape: `render-mine.sh <worktree root-screens.html> '<fragment>' <name> '<js>' <W,H> '' <worktree>/.local-output/fix-audit` (the harness `render.sh` with the audit script of this worktree injected and all findings kept). Sheet states use `motion=reduced`, because the harness runs under virtual time and a sheet that slides in stays at its first frame. Old counts are the baseline JSON of `.local-output/design-audit/`; new counts are from this change.
+
+| State | Old | New |
+| --- | --- | --- |
+| `base-overview-light-top` | small-target 2, overlap 5 | none |
+| `base-overview-light-mid` | overlap 5 | none |
+| `base-capital-light-mid` | overlap 4, clipped 3 | none |
+| `base-capital-dark-top` | overlap 7, clipped 1 | none |
+| `base-planning-light-mid` | overlap 13 | none |
+| `base-transactions-light-top`, `base-transactions-dark-top`, `ot-tx-d-sel` | overlap 6, 6, 13 | overlap 1 each: `spacebtn` "Space: Personal" against `rs-main` "Search records", 74.1 x 6 pt (real) |
+| `as-an-light-top` | overlap 10, clipped 1 | none |
+| `as-setup1` (docked Continue bar) | overlap 2, clipped 1 | none |
+| `ot-ov-xxl-tiles` | small-target 3, overlap 4 | none |
+| `as-catreport2`, `ot-tx-filters`, `ot-ov-cust`, `as-st-data2`, `as-st-root-top` (sheets) | targets 0 | targets 10, 10, 22, 3, 13 with `motion=reduced`; without it `targets: 0` and `animating: 5` |
+| `pc-recpay` (PC-01) | overlap 1, clipped 1, page-overflow 1 | page-overflow 1 (kept), `bad-value` "undefined" (new) |
+| `as-st-root-top` (AS-7) | targets 0 | `word-break` "categories" (new) |
+| `ot-ov-compact`, `ot-pl-compact` | no small-text | small-text 11 and 4 on SVG chart labels drawn at 9.2 to 10.9 pt (new, real) |
+| `as-an-more` | small-target 5, overlap 2, clipped 1 | small-target 5 (menu items 250 x 42 pt, real), overlap 2 (the open menu over the toolbar buttons "Ask AI" and "More"; a popover is not covered by the modal rule), clipped 0 |
+
+Real findings that stay: the 42 pt menu items, the 6 pt space button overlap, the page overflow of Record payment, and the menu over the toolbar.
