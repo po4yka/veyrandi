@@ -357,9 +357,10 @@ svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{f
 .app.xl .sec .sh .v .v2{font-size:16px}
 /* balance sheet groups on Capital: a name and a total over their sections */
 .bs-head{display:flex;align-items:baseline;gap:8px;padding:20px 0 2px;border-bottom:.5px solid var(--sep)}
-.bs-head .bs-name{font:600 13px var(--font-content);color:var(--label2)} /* the string keeps its case (no case change in code) */
+.bs-head .bs-name{font:700 22px/1.2 var(--font-content);color:var(--label);letter-spacing:-.01em} /* the group leads the section titles under it (critic, Capital labels); the string keeps its case (no case change in code) */
+.bs-head ~ .sec .sh h2{font-size:17px}
 .bs-head .sp{flex:1}
-.app.xl .bs-head .bs-name{font-size:15px}
+.app.xl .bs-head .bs-name{font-size:26px}.app.xl .bs-head ~ .sec .sh h2{font-size:20px}
 .sec>.shr{margin:2px 0 4px}
 /* Assets versus Liabilities balance bar on the Capital lead (signature move 1): the whole bar is the Assets; ink is the net worth, the outlined end is the Liabilities, the hard-edged stripes are the converted part (an estimate). No gradient. */
 .bb{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden;background:var(--lead-track);margin-top:16px}
@@ -4264,7 +4265,7 @@ function balanceBar() {
   return `<div class="bb" aria-hidden="true">${net}${liability}</div>${key}`;
 }
 /* a debt and an investment row of Capital; the Overview tile details use the same rows */
-const capDebtRow = (x) => row({ key: 'debt:' + x.n, route: recDebtRoute(x), lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: x.repayment ? msg('debtNext', {amount:m(actualMinor(x.repayment.amount)/100),date:new Date(x.repayment.date + 'T00:00:00Z').toLocaleDateString(appLocale(), {day:'numeric',month:'short',timeZone:'UTC'}),count:x.repayment.remaining}) : tr(x.s), amt: m(x.v) });
+const capDebtRow = (x) => row({ key: 'debt:' + x.n, route: recDebtRoute(x), lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: x.repayment ? msg('debtNext', {amount:m(actualMinor(x.repayment.amount)/100),date:new Date(x.repayment.date + 'T00:00:00Z').toLocaleDateString(appLocale(), {day:'numeric',month:'short',timeZone:'UTC'}),count:countText(x.repayment.remaining,'payment','payments','платёж','платежа','платежей')}) : tr(x.s), amt: m(x.v) });
 const capInvestmentRow = (x) => row({ key: 'investment:' + x.n, lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: esc(tr(x.s)), amt: m(x.v), amt2: x.gain === null ? tr('Current price unavailable') : msg('gainSince', {amount:fmt(x.gain,'EUR',{sign:true})}), route: lfRows('position').find(g=>g.seed&&g.name===x.n)?'lf-open:position|'+lfRows('position').find(g=>g.seed&&g.name===x.n).id:x.gain===null?'valuation-basis':'detail' });
 function screenCapital() {
   const approx = D.accounts.some((a) => a.gel !== undefined || a.gelPart !== undefined);
@@ -4274,9 +4275,9 @@ function screenCapital() {
     ? summarySentence(msg('capitalIncomplete', { reason: reasons.join(tr(' and ')) }), 'valuation-basis')
     : summarySentence(capitalSentence(), 'capital-change');
   const lead = `<div class="lead">
-    ${trow(T('capital'), asof(`${tr('As of')} ${fixtureDate(TODAY.label)}`))}
+    ${trow(T('capital'))}
     ${hero(D.netWorth)}
-    ${capLine([{ b: 'Net worth' }, { html: `<b class="nw">${esc(tr(incomplete ? 'Incomplete' : 'Estimate'))}</b> <button type="button" class="info" data-action="valuation-basis" aria-haspopup="dialog" aria-label="${esc(tr('Valuation basis'))}">${sf('info.circle')}</button>` }])}
+    ${capLine([{ b: 'Net worth' }, { html: `<b class="nw">${esc(tr(incomplete ? 'Incomplete' : 'Estimate'))}</b> <button type="button" class="info" data-action="valuation-basis" aria-haspopup="dialog" aria-label="${esc(tr('Valuation basis'))}">${sf('info.circle')}</button>` }, { v: `${tr('As of')} ${fixtureDate(TODAY.label)}` }])}
     ${sentence}
     ${incomplete ? actCapsule(D.rateGEL === null ? 'Add rate' : 'Add price', 'valuation-basis').replace('class="act"', 'class="act actbtn"') : ''}
     ${balanceBar()}
@@ -4294,7 +4295,7 @@ function screenCapital() {
 }
 /* Hidden mode keeps the Capital structure: the as-of date, the subject, fixed tracks and dates, and the three sections with names (DESIGN.md §5, §12). */
 function privateCapital() {
-  const lead = `<div class="lead">${trow(T('capital'), asof(`${tr('As of')} ${fixtureDate(TODAY.label)}`))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div>${capLine([{ b: 'Net worth' }])}<p class="sent-hidden">${msg('hiddenCapitalSummary', { date: fixtureDate(TODAY.label, 'long') })}</p>${balanceBar()}<div class="figs"><div class="f"><div class="k">${tr("Assets")}</div><div class="v">€••••</div></div><div class="f"><div class="k">${tr("Liabilities")}</div><div class="v">€••••</div></div></div>${netWorthChart({ hidden: true })}<p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
+  const lead = `<div class="lead">${trow(T('capital'))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div>${capLine([{ b: 'Net worth' }, { v: `${tr('As of')} ${fixtureDate(TODAY.label)}` }])}<p class="sent-hidden">${msg('hiddenCapitalSummary', { date: fixtureDate(TODAY.label, 'long') })}</p>${balanceBar()}<div class="figs"><div class="f"><div class="k">${tr("Assets")}</div><div class="v">€••••</div></div><div class="f"><div class="k">${tr("Liabilities")}</div><div class="v">€••••</div></div></div>${netWorthChart({ hidden: true })}<p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
   const hiddenRows = (items) => `<div class="rows">${items.map((x) => row({ lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
   const hiddenSec = (title, items) => sec({ title, chev: false, body: capShareTrack(null) + hiddenRows(items) });
   return `${lead}<div class="page">${capGroup('Assets', hiddenSec('Accounts', [...D.accounts, ...stSpace('personal').accounts.map((a) => ({ n: a.name, ic: ST_ACCT_ICON[a.type] }))]) + hiddenSec('Investments', D.investments))}${capGroup('Liabilities', hiddenSec('Debts', D.debts))}</div>`;
@@ -4970,7 +4971,7 @@ const MESSAGES = {
   ],
   "debtNext": [
     "Next {amount} on {date} · {count} left",
-    "Следующий платёж {amount} {date} · осталось платежей: {count}"
+    "Следующий платёж {amount} {date} · осталось: {count}"
   ],
   "categorySourceTitle": [
     "{category} · Source records",
@@ -20289,7 +20290,7 @@ function lfFormBody(){const d=LF.draft;if(!d)return '';if(d.key!==lfKey()||stRol
 function lfReview(){const d=LF.draft;if(!d||d.key!==lfKey()||isReadOnly())return;const p=lfPlan(d);if(p.error){recRedraw();return;}if(p.protected&&!d.approved){recAsk('Confirm protected release?','Review the source and the remaining reserve.',`<button type="button" data-action="lf-protected">${esc(tr('Confirm release'))}</button><button type="button" data-action="lf-keep">${esc(tr('Keep editing'))}</button>`,'lf-keep');return;}if(p.credit&&!d.approved){recAsk('Confirm overpayment?','The excess is a credit balance, not negative debt.',`<button type="button" data-action="lf-protected">${esc(tr('Confirm overpayment'))}</button><button type="button" data-action="lf-keep">${esc(tr('Keep editing'))}</button>`,'lf-keep');return;}d.phase='review';d.stamp=lfStamp(d.key);d.fail='';recRedraw('lf-apply');}
 function lfApply(){const d=LF.draft;if(!d)return;if(d.key!==lfKey()||isReadOnly()){d.fail='access';render();return;}if(LF.ops.includes(d.token)){LF.draft=null;closeSheet(true);return;}if(d.phase!=='review'||d.stamp!==lfStamp(d.key)){d.fail='conflict';render();return;}const p=lfPlan(d);if(p.error||((p.protected||p.credit)&&!d.approved)){d.fail='conflict';render();return;}const result=recWrite(()=>{p.apply();LF.ops.push(d.token);rederive();return {};});if(!result.ok){d.fail=result.reason;render();return;}const id=p.id||d.id,kind=d.kind;LF.draft=null;closeSheet(true);UI.page=id?'lf-detail:'+kind+'|'+id:'lf-list:'+kind;UI.notice=null;render();}
 function lfDebtLine(g){ /* the line of a debt row on Capital, on the debt list, and nowhere else different (audit PC-16) */
- const steps=lfDebtSteps(g,lfDebtRead(g));return steps.length?msg('debtNext',{amount:lfAmount(steps[0].amount,g.cur),date:new Date(steps[0].date+'T00:00:00Z').toLocaleDateString(appLocale(),{day:'numeric',month:'short',timeZone:'UTC'}),count:steps.length}):'';}
+ const steps=lfDebtSteps(g,lfDebtRead(g));return steps.length?msg('debtNext',{amount:lfAmount(steps[0].amount,g.cur),date:new Date(steps[0].date+'T00:00:00Z').toLocaleDateString(appLocale(),{day:'numeric',month:'short',timeZone:'UTC'}),count:countText(steps.length,'payment','payments','платёж','платежа','платежей')}):'';}
 function lfListPage(kind){const def=LF.defs[kind];if(!def)return '';const rows=lfRows(kind).filter(x=>LF.filter==='all'||!x.archived);if(kind==='job')rows.sort((a,b)=>a.order-b.order||a.id.localeCompare(b.id));return `<div class="lead">${trow(tr(LF_TITLES[kind]),'')}</div><div class="page">${recGroup('',[stCell('Include archived',{toggle:LF.filter==='all',action:'lf-filter'})])}${rows.length?`<div class="rows">${rows.map(x=>row({...(kind==='debt'?{lead:`<div class="g">${lc((D.debts.find(d=>d.n===x.name)||{}).ic||'handshake')}</div>`}:{}),t:esc(x.seed?tr(x.name):x.name),s:kind==='debt'&&!x.archived&&lfDebtLine(x)||esc(tr(x.archived?'Archived':def.status?.(x)||'')),amt:def.amount?.(x)||'',route:'lf-open:'+kind+'|'+x.id})).join('')}</div>`:`<p class="private-note">${esc(tr('No records yet.'))}</p>`}${isReadOnly()?'':recGroup('',[stCell(LF_FORM_TITLES[kind][0],{icon:'plus',action:'lf-new:'+kind})])}</div>`;}
 function lfDetailPage(arg){const [kind,id]=arg.split('|'),x=lfGet(kind,id),def=LF.defs[kind];if(!x||!def)return `<div class="page">${esc(tr('This record is unavailable.'))}</div>`;return `<div class="lead">${trow(x.seed?tr(x.name):x.name,'')}${def.hero?.(x)||''}${def.hero?`<p class="cap">${esc(tr(def.caption||'Estimate'))}</p>`:''}</div><div class="page">${def.detail(x)}</div>`;}
 PAGES['lf-hub']={body:()=>`<div class="lead">${trow(tr('Life tools'),'')}</div><div class="page">${recGroup('',Object.keys(LF.defs).map(kind=>stCell(LF_TITLES[kind],{action:'lf-list:'+kind})))}</div>`,toolbar:()=>backToolbar('Life tools')};

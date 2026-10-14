@@ -355,7 +355,7 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             const row = q('[data-action="lf-open:debt|lf-family"]');
             const listText = row.textContent.replace(/\\u00a0/g, ' ');
             assert.ok(row.querySelector('.g'), 'the list row has the debt icon');
-            assert.ok(/Next €250\\.00 on 15 Oct · 6 left/.test(listText) && /Next €250\\.00 on 15 Oct · 6 left/.test(capText), 'the same line on both: ' + listText + ' | ' + capText);
+            assert.ok(/Next €250\\.00 on 15 Oct · 6 payments left/.test(listText) && /Next €250\\.00 on 15 Oct · 6 payments left/.test(capText), 'the same line on both: ' + listText + ' | ' + capText);
             assert.ok(/€1,500\\.00/.test(listText) && /€1,500\\.00/.test(capText));
         """)
 
@@ -440,6 +440,27 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             run("S.lang='ru'; render()");
             assert.ok(/пока/.test(qa('.capital-history svg.line text.delta').at(-1).textContent), 'RU open month');
         """)
+
+    # Critic, Capital labels
+    def test_capital_labels_name_their_noun_keep_the_hierarchy_and_put_the_date_in_the_caption(self):
+        self.assert_script("""
+            run("S.screen='capital'; render()");
+            const debt = flat('[data-detail-key="debt:Family loan"]');
+            assert.ok(/Next €250\\.00 on 15 Oct · 6 payments left/.test(debt), 'a count has its noun: ' + debt);
+            const lead = q('.lead');
+            assert.ok(!lead.querySelector('.trow .asof') && !lead.querySelector('.asof'), 'the date does not float under the Add capsule');
+            assert.ok(/Net worth.*As of 24 Sep/.test(flat('.lead .cap')), 'it sits in the caption: ' + flat('.lead .cap'));
+            run("S.lang='ru'; render()");
+            assert.ok(/осталось: 6 платежей/.test(flat('[data-detail-key="debt:Family loan"]')), 'RU: ' + flat('[data-detail-key="debt:Family loan"]'));
+        """)
+
+    def test_a_group_label_is_not_smaller_than_the_section_titles_under_it(self):
+        got = render('root-screens.html', 'screen=capital&frame=1', """
+          const size = (e) => parseFloat(getComputedStyle(e).fontSize);
+          const group = document.querySelector('.bs-head .bs-name'), section = document.querySelector('.bs-head ~ .sec .sh h2');
+          return {group: size(group), section: size(section), gw: getComputedStyle(group).fontWeight};
+        """)
+        self.assertGreater(got['group'], got['section'], 'the group label leads the section titles: ' + json.dumps(got))
 
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):

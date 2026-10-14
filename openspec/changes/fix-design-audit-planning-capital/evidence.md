@@ -154,3 +154,9 @@ Declined findings are listed here with the reason.
 - Fix: the label of the open month reads "+€2,076 so far" (RU «+2 076 € пока»); the unit "change per month" stays named once in the legend under the chart ("labels give the change per month"); the band label is dropped, because the legend already names the band and a figure in the band would be one point of a changing series (the critic allowed "Owed €1,920 or drop it").
 - Green: the new test passes; `test_root_mockup_capital` 8 (two expectations changed with the labels).
 - Hand-off: `docs/design/index.html` holds its own gallery copy of the pace chart (`galPace`); `test_design_index_charts.test_root_drawings_and_gallery_drawings_are_the_same_markup` fails on the over-limit label of PC-18 until that copy gets the same label and aria text.
+
+## Critic: Capital labels
+
+- Red: `test_capital_labels_name_their_noun_keep_the_hierarchy_and_put_the_date_in_the_caption` and `test_a_group_label_is_not_smaller_than_the_section_titles_under_it` (headless Chrome): the debt line read "Next €250.00 on 15 Oct · 6 left", the group label "Assets" was 13 pt above 20 pt section titles, and "As of 24 Sep" sat on the title row under the Add capsule.
+- Fix: the line reads "· 6 payments left" (RU «осталось: 6 платежей») on Capital and on the debt list; the group label is 22 pt bold (26 pt at xxL) and the section titles under a group are 17 pt (20 pt at xxL); the as-of date moved into the caption ("Net worth · Estimate · As of 24 Sep"), in the normal and the hidden lead.
+- Green: the three new tests pass; `test_root_mockup_capital` 8. Render: `.local-output/fix-pc/cap-labels.png`.

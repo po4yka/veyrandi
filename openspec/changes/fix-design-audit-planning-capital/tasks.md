@@ -33,7 +33,7 @@
 - [x] 3.11 PC-22 Month grid summary.
 - [x] 3.12 PC-23 Paid from rows.
 - [ ] 3.13 Critic: Planning copy.
-- [ ] 3.14 Critic: Capital labels.
+- [x] 3.14 Critic: Capital labels.
 
 ## 4. Improvements
 
