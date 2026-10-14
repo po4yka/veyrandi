@@ -1467,6 +1467,15 @@ Accessibility is part of every screen contract:
   Increase Contrast, and differentiation without color.
 - Keyboard and pointer operation on iPad, visible focus, and standard editing
   behavior. No essential action depends on a touch-only gesture.
+- Touch targets are at least 44 by 44 pt, also when the visible mark is smaller.
+- A chart that shows a series offers an Audio Graph and a list or table equivalent.
+- Voice Control: every control has a visible label or a name that matches it, so a
+  person can say what they see.
+- Bold Text and Button Shapes: no text or control loses meaning, size, or contrast
+  when either is on, and an interactive text keeps a shape or an underline then.
+- Dynamic Type limit: the 48 pt hero scales with the Large Title style to the largest
+  accessibility size. The shrink floor of Number display (section 2) keeps it on one
+  line, and a figure that still does not fit moves to its own line.
 - Localized dates, number separators, currency, plurals, reading direction, and
   calendar conventions. Preserve ISO currency meaning behind localized display.
   **Design default:** the app language sets the text. The region of the Language and
