@@ -7,6 +7,7 @@ extension LedgerBook {
             return LedgerCommandApplication(book: self, result: prior.result, replayed: true)
         }
         try requireSingleRemoval(command)
+        try requireDebtRepaymentAlone(command)
         try requireReviewedFundingAlone(command)
         let targets = try commandTargets(command)
         guard Set(targets).count == targets.count else { throw DomainValidationError.duplicateIdentity }
@@ -26,20 +27,8 @@ extension LedgerBook {
         let result = try CommandResult(
             id: resultID, metadata: metadata, identity: command.identity, outcome: .committed(targets))
         let record = try LedgerCommandRecord(command: command, result: result)
-        var nextRevisions = revisions
-        let lifecycleTargets = lifecycleTargets(of: command)
-        for target in targets {
-            guard let updated = next.metadata(for: target) else {
-                throw DomainValidationError.missingReference("command target")
-            }
-            let change =
-                command.detailedHistory && !lifecycleTargets.contains(target)
-                ? detailedChange(target, next: next, reason: command.reason) : nil
-            nextRevisions.append(
-                try RevisionRecord(
-                    target: target, revision: updated.revision,
-                    command: resultReference, authorDeviceID: command.authorDeviceID, detailedChange: change))
-        }
+        let nextRevisions = try commandRevisions(
+            command, targets: targets, next: next, resultReference: resultReference)
         let book = try LedgerBook(
             spaceID: spaceID, generation: generation.advanced(), accounts: next.accounts,
             units: next.units, openings: next.openings, events: next.events,
@@ -54,6 +43,27 @@ extension LedgerBook {
         return LedgerCommandApplication(book: book, result: result, replayed: false)
     }
 
+    private func commandRevisions(
+        _ command: LedgerCommand, targets: [LedgerEntityReference], next: LedgerCommandWorkingRead,
+        resultReference: ScopedReference<CommandResult>
+    ) throws -> [RevisionRecord] {
+        var nextRevisions = revisions
+        let lifecycleTargets = lifecycleTargets(of: command)
+        for target in targets {
+            guard let updated = next.metadata(for: target) else {
+                throw DomainValidationError.missingReference("command target")
+            }
+            let change =
+                command.detailedHistory && !lifecycleTargets.contains(target)
+                ? detailedChange(target, next: next, reason: command.reason) : nil
+            nextRevisions.append(
+                try RevisionRecord(
+                    target: target, revision: updated.revision,
+                    command: resultReference, authorDeviceID: command.authorDeviceID, detailedChange: change))
+        }
+        return nextRevisions
+    }
+
     /// A trash group takes the ID of the command result, so a command can hold only one removal.
     private func requireSingleRemoval(_ command: LedgerCommand) throws {
         let removals = command.operations.filter { if case .trashEvents = $0 { true } else { false } }
@@ -63,6 +73,11 @@ extension LedgerBook {
     func commandTargets(_ command: LedgerCommand) throws -> [LedgerEntityReference] {
         try command.operations.flatMap { operation -> [LedgerEntityReference] in
             switch operation {
+            case .reviewedDebtSettlement(let review):
+                return [
+                    .debt(.init(spaceID: spaceID, id: review.source.debt.id)),
+                    .event(.init(spaceID: spaceID, id: review.event.id)),
+                ]
             case .trashEvents(let ids):
                 guard !ids.isEmpty else { throw DomainValidationError.invalidValue("empty event removal") }
                 return ids.sorted { $0.rawValue.uuidString < $1.rawValue.uuidString }.map {

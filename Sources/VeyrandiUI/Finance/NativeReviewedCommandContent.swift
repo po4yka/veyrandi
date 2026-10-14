@@ -25,10 +25,21 @@
             }
         }
 
+        @ViewBuilder private func repayment(_ value: ReviewedDebtSettlement) -> some View {
+            Text.shell("Record repayment")
+            if !hidden { Text(verbatim: value.source.debt.definition.name) }
+            money(value.settlement.settlement.amounts.principal)
+            money(value.settlement.settlement.amounts.interest)
+            money(value.settlement.settlement.amounts.fees)
+            date(value.settlement.date)
+            event(value.event)
+        }
+
         // The public command is a closed enum; display every retained kind exhaustively.
         // swiftlint:disable:next cyclomatic_complexity
         @ViewBuilder private func content(_ operation: LedgerCommandOperation) -> some View {
             switch operation {
+            case .reviewedDebtSettlement(let value): repayment(value)
             case .debt(let value): debt(value)
             case .account(let value): Text(verbatim: value.name)
             case .unit(let value): Text(verbatim: value.currency.code)

@@ -28,8 +28,21 @@ extension LedgerCommandOperation {
     func requireFinancialOwnerSpace(_ spaceID: SpaceID) throws {
         if case .debt(let value) = self {
             try value.debt.metadata.require(spaceID: spaceID)
+        } else if case .reviewedDebtSettlement(let value) = self {
+            try value.source.debt.metadata.require(spaceID: spaceID)
+            try value.event.metadata.require(spaceID: spaceID)
         } else {
             try requirePlanningOwnerSpace(spaceID)
+        }
+    }
+}
+
+extension LedgerBook {
+    func requireDebtRepaymentAlone(_ command: LedgerCommand) throws {
+        if command.operations.contains(where: { if case .reviewedDebtSettlement = $0 { true } else { false } }) {
+            guard command.operations.count == 1 else {
+                throw DomainValidationError.invalidValue("debt repayment requires separate review")
+            }
         }
     }
 }

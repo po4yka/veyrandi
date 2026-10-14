@@ -121,6 +121,8 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
     ) throws {
         for operation in command.operations {
             switch operation {
+            case .reviewedDebtSettlement(let review):
+                guard review.basis == currentBasis else { throw DomainValidationError.conflict }
             case .receivedCashAssignment(let review):
                 guard review.basis == currentBasis else { throw DomainValidationError.conflict }
             case .reviewedFundingUse(let review):
