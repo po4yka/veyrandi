@@ -24,6 +24,13 @@ TDD applies at the template boundary (Node VM and headless Chrome tests in `tool
 - Deviation from the brief: the brief says Rent is EUR 752.50. The root ledger has Rent 702.00 (1 Sep and the planned 1 Oct) and Utilities 50.50; the Housing category is 752.50. The fixture follows the root: Rent 702.00, Housing 752.50.
 - Gates: `token-matrix.py --gate` for both catalogs: 0 failures; `color_tokens.py --check --gate` passes.
 
+## 1.4 One fixture behind every board (CC-03, part 2)
+
+- Red: `BoardsMatchTheFixtureTests` on the catalogs of e7c1c352 (copied to `.local-output/fix-catalogs/orig/`).
+- Green: `-k BoardsMatchTheFixtureTests`: 8 tests. They draw every board of both catalogs in English and Russian (Node VM, real `board()`), and check that no board or note restates a stale value (Lisbon, Streamly, Main card, Home, 620.00, 15.99, 24,318.50, 48,210.55, 22–28 Sep, 6–12 Oct, and so on), that every Rent amount is 702.00, every subscription amount is the root amount, every trip board has the dates 3–9 Oct and the plan 900.00, every board header names the Personal space, every net worth board shows the root net worth with its assets and liabilities, every limit is 400.00 (except the sync conflict), and the goal is the Emergency fund.
+- Scenario boards keep their own values (the trip on day 3 of 7, a budget on pace, a goal that is behind) and carry "scenario" in their sub title.
+- Also changed with this fixture: the AI change preview uses records of the root ledger (Vela 9 Sep and 13 Sep, Kalia 22 Sep, Bank fees 12 Sep) and the root category totals; the agenda uses the root Upcoming items; the entity pages use the root rent, utilities, and subscriptions.
+
 ## Declined findings
 
 None yet.

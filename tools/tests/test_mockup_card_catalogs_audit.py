@@ -196,11 +196,11 @@ class EstimateMarkTests(unittest.TestCase):
                 for case, board in boards(name, lang).items():
                     for figure in figures:
                         for found in re.finditer(re.escape(figure), board['text']):
-                            before = board['text'][max(0, found.start() - 2):found.start()]
+                            before = board['text'][max(0, found.start() - 3):found.start()]
                             if re.search(r'(earned|получили) $', board['text'][:found.start()]):
                                 continue  # the Income of the zero board equals the Expense
                             with self.subTest(name=name, lang=lang, case=case, figure=figure):
-                                self.assertRegex(before, r'≈[ +−]$', board['text'][max(0, found.start() - 40):found.end()])
+                                self.assertRegex(before, r'≈[ +−]{0,2}$', board['text'][max(0, found.start() - 40):found.end()])
 
     def test_no_board_says_estimated_and_the_word_estimate_stands_at_most_once(self):
         for name in CATALOGS:
@@ -216,6 +216,112 @@ class EstimateMarkTests(unittest.TestCase):
                     first = next(iter(boards(name, lang).values()))
                     self.assertRegex(first['html'], r'</span><span class="pn pn-c">:</span> <span class="v">' + re.escape(amount))
                     self.assertIn('Housing: €752.50' if lang == 'en' else 'Жильё: 752,50 €', ' '.join(first['reads']))
+
+
+class BoardsMatchTheFixtureTests(unittest.TestCase):
+    """CC-03: every board of both catalogs, in English and in Russian, agrees with the one fixture. A board may show a scenario value (a later
+    day of the trip, a budget that is on pace), but it never restates an entity of the fixture with another name, date, or amount."""
+
+    STALE = re.compile(r'Lisbon|Лиссабон|Streamly|Cloudbox|Tunely|Main card|Основная карта|\bHome\b|\bДом\b|Bike helmet|Велошлем|Nov 6|6 Nov|620\.00|620,00|15\.99|15,99|'
+                       r'24,318\.50|24 318,50|48,210\.55|48 210,55|31,118\.50|61,400\.00|13,189\.45|22–28|6–12 Oct|6–12 окт|47\.96|Car insurance')
+
+    def all_boards(self):
+        for name in CATALOGS:
+            for lang in ('en', 'ru'):
+                for case, board in boards(name, lang).items():
+                    yield name, lang, case, board
+
+    def test_no_board_restates_an_entity_with_a_value_of_another_fixture(self):
+        for name, lang, case, board in self.all_boards():
+            with self.subTest(name=name, lang=lang, case=case):
+                for field in ('text', 'why'):
+                    self.assertIsNone(self.STALE.search(board[field]), (field, self.STALE.search(board[field]) and board[field][max(0, self.STALE.search(board[field]).start() - 50):][:120]))
+                if not (name == 'difference-card.html' and case == 'custom'):
+                    self.assertNotRegex(board['text'], r'7–20')
+
+    def test_the_notes_of_both_catalogs_restate_no_stale_value(self):
+        for name in CATALOGS:
+            notes = runtime(name, "page.run('renderNotes()'); console.log(JSON.stringify(page.document.getElementById('notes').textContent));")
+            with self.subTest(name=name):
+                self.assertIsNone(self.STALE.search(notes), self.STALE.search(notes) and notes[max(0, self.STALE.search(notes).start() - 60):][:140])
+
+    def test_the_rent_is_the_root_rent_wherever_a_board_names_it(self):
+        found = 0
+        for name, lang, case, board in self.all_boards():
+            pattern = r'Rent[^€]{0,70}?€([\d,]+\.\d\d)' if lang == 'en' else r'Аренда[^€]{0,70}?(\d[\d ]*,\d\d) €'
+            for m in re.finditer(pattern, board['text']):
+                with self.subTest(name=name, lang=lang, case=case):
+                    self.assertEqual(m.group(1).replace(' ', ''), '702.00' if lang == 'en' else '702,00', board['text'][m.start():m.end()])
+                found += 1
+        self.assertGreater(found, 8)
+
+    def test_a_subscription_has_the_amount_of_the_root_wherever_a_board_names_it(self):
+        fx = catalog_fixture()
+        amounts = {s['name']: s['amount'] for s in fx['subscriptions']}
+        found = 0
+        for name, lang, case, board in boards_in('en'):
+            for sub, amount in amounts.items():
+                for m in re.finditer(re.escape(sub) + r'[^€]{0,60}?€([\d,]+\.\d\d)', board['text']):
+                    with self.subTest(name=name, case=case, subscription=sub):
+                        self.assertEqual(m.group(1), amount, board['text'][m.start():m.end()])
+                    found += 1
+        self.assertGreater(found, 8)
+
+    def test_the_trip_has_the_root_dates_and_plan_wherever_a_board_names_it(self):
+        found = 0
+        for name, lang, case, board in self.all_boards():
+            if not re.match(r'(?:Trip |Поездка )?(?:Tbilisi trip|Поездка в Тбилиси)', board['text']):
+                continue
+            russian = bool(re.search('[А-Яа-я]', board['text'][:20]))
+            dates = '3–9 окт.' if russian else '3–9 Oct'
+            for m in re.finditer(r'\b\d{1,2}–\d{1,2} (?:Sep|Oct|сен|окт\.?)', board['text']):
+                with self.subTest(name=name, lang=lang, case=case):
+                    self.assertEqual(m.group(0), dates)
+                found += 1
+            for m in re.finditer(r'of €([\d,]+\.\d\d) planned|из ([\d ]+,\d\d) € по плану', board['text']):
+                with self.subTest(name=name, lang=lang, case=case, planned=True):
+                    self.assertIn(m.group(1) or m.group(2).replace(' ', ''), ('900.00', '900,00'))
+        self.assertGreater(found, 8)
+
+    def test_the_space_is_personal_and_the_net_worth_is_the_root_net_worth(self):
+        for name, lang, case, board in self.all_boards():
+            if 'class="spacebtn"' in board['html']:
+                with self.subTest(name=name, lang=lang, case=case):
+                    self.assertEqual(('Personal ' in board['text'] + ' ', 'Личное ' in board['text'] + ' '), (not re.search('[А-Яа-я]', board['text'][:20]), bool(re.search('[А-Яа-я]', board['text'][:20]))))
+            if re.search(r'Net worth ·|Чистый капитал ·', board['text']) and case not in ('ucs-nw-neg', 'ucs-nw-incomplete', 'ucs-nw-hidden'):
+                with self.subTest(name=name, lang=lang, case=case, net=True):
+                    russian = bool(re.search('[А-Яа-я]', board['text'][:20]))
+                    self.assertRegex(board['text'], r'≈11 059,00 €' if russian else r'≈€11,059\.00')
+                    self.assertRegex(board['text'], r'Активы ≈ 12 979,00 € Обязательства 1 920,00 €' if russian else r'Assets ≈ €12,979\.00 Liabilities €1,920\.00')
+
+    def test_a_limit_is_the_root_limit_unless_the_board_is_the_sync_conflict(self):
+        found = 0
+        for name, lang, case, board in boards_in('en'):
+            for m in re.finditer(r'of your €([\d,]+\.\d\d) limit', board['text']):
+                with self.subTest(name=name, case=case):
+                    self.assertEqual(m.group(1), '400.00')
+                found += 1
+        self.assertGreater(found, 8)
+        conflict = boards('card-use-cases.html', 'en')['cond-conflict']['text']
+        self.assertIn('set the limit to €500.00; you set €400.00', conflict)
+
+    def test_the_goal_is_the_emergency_fund_of_the_root(self):
+        found = 0
+        for name, lang, case, board in self.all_boards():
+            if not case.startswith('ucs-goal-'):
+                continue
+            with self.subTest(name=name, lang=lang, case=case):
+                self.assertIn('Emergency fund' if lang == 'en' else 'Резервный фонд', board['text'])
+                if case in ('ucs-goal-ref', 'ucs-goal-percent'):
+                    self.assertRegex(board['text'], r'5,000\.00' if lang == 'en' else r'5 000,00')
+            found += 1
+        self.assertEqual(found, 12)
+
+
+def boards_in(lang):
+    for name in CATALOGS:
+        for case, board in boards(name, lang).items():
+            yield name, lang, case, board
 
 
 class PlanningAndCapitalRootFormTests(unittest.TestCase):

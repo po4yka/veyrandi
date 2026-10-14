@@ -588,7 +588,7 @@ const STR = {
   'Conversion basis': 'Основа пересчёта',
   'Open Cash flow': 'Открыть движение денег', 'Show as list': 'Показать списком', 'Hide amounts': 'Скрыть суммы', 'Show amounts': 'Показать суммы', 'Open': 'Открыть', 'Open in Calendar': 'Открыть в Календаре', 'Actions': 'Действия',
   'Sep 2026': 'Сен 2026',
-  '1–24 Sep': '1–24 сен', '1–31 Aug': '1–31 авг', '1 Sep': '1 сен', '7–20 Sep': '7–20 сен', '1 Jan – 24 Sep': '1 янв – 24 сен', 'Oct 2026': 'Окт 2026', '2026': '2026 год',
+  '1–24 Sep': '1–24 сен', '1–31 Aug': '1–31 авг', '1 Sep': '1 сен', '7–20 Sep': '7–20 сен', '3–9 Oct': '3–9 окт.', '1 Jan – 24 Sep': '1 янв – 24 сен', 'Oct 2026': 'Окт 2026', '2026': '2026 год',
   'October': 'Октябрь',
 };
 /* a day never separates from its month: U+00A0 between a digit and a month word */
@@ -767,6 +767,7 @@ const FIXTURE = {
   space: ['Personal', 'Личное'],
   month: { income: '3410.00', expense: '1378.22', diff: '2031.78', records: 23, largest: ['housing', '752.50'] },
   converted: { gel: '150.71', eur: '52.75', date: '22 Sep', title: 'Kalia', category: 'groceries' },
+  rent: { name: 'Rent', due: '1 Oct', weekday: 'Thu', amount: '702.00', account: 'Everyday' },
   categories: { housing: '752.50', groceries: '243.10', eating: '168.40', transport: '96.22', subs: '43.47', health: '48.03', fees: '26.50' },
   expenseByAccount: { everyday: '1277.43', cash: '35.05', credit: '12.99', lari: '52.75' },
   records: {
@@ -793,9 +794,10 @@ const FIXTURE = {
     { name: 'Internet', amount: '24.90', next: '2 Oct', icon: 'zap', account: 'Everyday' },
     { name: 'Cloud storage', amount: '2.99', next: '12 Oct', icon: 'cloud', account: 'Everyday' },
   ],
-  trip: { name: ['Tbilisi trip', 'Поездка в Тбилиси'], dates: ['3–9\u00A0Oct', '3–9\u00A0окт.'], days: 7, planned: '900.00', daysToStart: 9, start: ['3 Oct', '3 окт.'], member: 'Anna' },
+  trip: { name: ['Tbilisi trip', 'Поездка в Тбилиси'], dates: ['3–9\u00A0Oct', '3–9\u00A0окт.'], days: 7, planned: '900.00', daysToStart: 9, start: ['3 Oct', '3 окт.'], member: 'Anna', linked: '48.03' },
   goal: { name: ['Emergency fund', 'Резервный фонд'], saved: '3000.00', target: '5000.00', share: 60, next: '250.00', nextDate: '1 Oct' },
   accounts: { everyday: 'Everyday', savings: 'Savings', cash: 'Cash', lari: 'Lari account', credit: 'Credit card' },
+  balances: { everyday: '2180.00', savings: '8695.00' },
   netWorth: { value: '11059.00', assets: '12979.00', liabilities: '1920.00', since: '31 Aug', growth: '2075.78', flow: '2031.78', valuation: '44.00' },
 };
 /* fixture:end */
@@ -964,19 +966,22 @@ const stkRef = (id, title, why, more = {}) => ({ id: 'stk-style-' + id, title, .
 
 /* chip fixtures, synthetic and consistent with the catalog (September 2026, EUR) */
 const STK_FIX = {
-  card: { kind: 'account', name: ['Main card', 'Основная карта'], icon: 'credit-card' },
-  streamly: { kind: 'merchant', name: 'Streamly', icon: 'tv-minimal-play', color: '#6E2C70' },
+  everyday: { kind: 'account', name: FIXTURE.accounts.everyday, icon: 'landmark' },
+  credit: { kind: 'account', name: FIXTURE.accounts.credit, icon: 'credit-card' },
+  video: { kind: 'merchant', name: FIXTURE.subscriptions[1].name, icon: FIXTURE.subscriptions[1].icon, color: 'var(--c-subs)' },
+  internet: { kind: 'merchant', name: FIXTURE.subscriptions[3].name, icon: FIXTURE.subscriptions[3].icon, color: 'var(--c-subs)' },
+  music: { kind: 'merchant', name: FIXTURE.subscriptions[0].name, icon: FIXTURE.subscriptions[0].icon, color: 'var(--c-subs)' },
   anna: { kind: 'person', name: ['Anna', 'Анна'], initials: 'A' },
-  lisbon: { kind: 'trip', name: ['Lisbon', 'Лиссабон'], icon: 'plane' },
+  trip: { kind: 'trip', name: FIXTURE.trip.name, icon: 'luggage' },
   oct1: { kind: 'date', text: ['1 Oct', '1 окт'], link: 'calendar' },
-  oct3: { kind: 'date', text: ['3 Oct', '3 окт'] },
+  sep28: { kind: 'date', text: ['28 Sep', '28 сен'] },
   sep1: { kind: 'date', text: ['1 Sep', '1 сен'] },
   records: { kind: 'count', text: ['23 records', '23 операции'], icon: 'receipt-text' },
   three: { kind: 'count', text: ['3 categories', '3 категории'], items: ['housing', 'groceries', 'eating'] },
   near: { kind: 'status', text: ['near the limit', 'близок к лимиту'], tone: 'warn', icon: 'exclamationmark.triangle' },
   rate: { kind: 'rate', text: ['0.35 €/₾', '0,35 €/₾'], spoken: ['0.35 euros per lari', '0,35 евро за лари'] },
   calendar: { kind: 'app', name: ['Calendar', 'Календарь'], icon: 'calendar.badge.plus', link: true },
-  home: { kind: 'space', name: ['Home', 'Дом'] },
+  personal: { kind: 'space', name: FIXTURE.space },
   longCat: { kind: 'category', id: 'housing', name: 'Household, utilities and home insurance', icon: 'house' },
 };
 
@@ -992,49 +997,49 @@ const STICKER_GROUPS = [
     stkRef('mono', 'Mono', 'Label-color marks on the sheet fill, for the same kinds as Tag. A category, merchant, or trip keeps its identity color, so this board shows the category as Flat. See Chip kinds for Mono on the other kinds.'),
   ] },
   { id: 'sticker-kinds', title: 'Chip kinds', why: 'One board for each entity kind that a chip can name. The panel chip style applies to all boards here. DESIGN.md §4 names category, account, and trip; the owner did not accept the other kinds (DESIGN.md §9, 2026-10-08), so their boards are Not accepted. The chip text is always the label color, and the chip is never a separate control. A route, such as Open in Calendar, is in the context menu and the custom actions of the card, not on the chip.', cases: [
-    { id: 'stk-kind-category', title: 'Category', ...BASE, sentence: ['Groceries took {amount} through 24 Sep, the second largest share after {chip}.', 'Продукты: {amount} до 24 сен, второе место. На первом — {chip}.'], vars: { amount: { amount: 243.10 }, chip: { chip: 'housing' } },
+    { id: 'stk-kind-category', title: 'Category', ...BASE, sentence: ['Groceries took {amount} through 24 Sep, the second largest share after {chip}.', 'Продукты: {amount} до 24 сен, второе место. На первом — {chip}.'], vars: { amount: { amount: fxN(FIXTURE.categories.groceries), approx: true }, chip: { chip: 'housing' } },
       why: 'The identity color marks the glyph and the tile. The name uses the label color. The plain name "Groceries" in the sentence is not a chip, because one chip is the rule.' },
-    { id: 'stk-kind-account', title: 'Account', ...BASE, sentence: ['You paid {amount} of the expense from {chip}.', 'Счёт — {chip}: оплачено {amount} расходов.'], vars: { amount: { amount: 1102.58 }, chip: { chip: STK_FIX.card } },
+    { id: 'stk-kind-account', title: 'Account', ...BASE, sentence: ['You paid {amount} of the expense from {chip}.', 'Счёт — {chip}: оплачено {amount} расходов.'], vars: { amount: { amount: fxN(FIXTURE.expenseByAccount.everyday) }, chip: { chip: STK_FIX.everyday } },
       why: 'An account is a neutral entity: the glyph uses the label color and the capsule uses the sheet fill. The Lucide glyph shows the account type.' },
-    { id: 'stk-kind-merchant', title: 'Merchant', ...BASE, proposal: true, sentence: ['Your largest subscription is {chip}, {amount} a month.', 'Самая крупная подписка — {chip}: {amount} в месяц.'], vars: { amount: { amount: 15.99 }, chip: { chip: STK_FIX.streamly } },
+    { id: 'stk-kind-merchant', title: 'Merchant', ...BASE, proposal: true, sentence: ['Your largest subscription is {chip}, {amount} a month.', 'Самая крупная подписка — {chip}: {amount} в месяц.'], vars: { amount: { amount: fxN(FIXTURE.subscriptions[3].amount) }, chip: { chip: STK_FIX.internet } },
       why: 'A synthetic merchant mark: a letter on a solid disc in a brand-like color (DESIGN.md §5). No real logo. The letter is white in light appearance and near black in Dark and Ink. The capsule stays neutral; only the disc has color.' },
     { id: 'stk-kind-person', title: 'Person', ...BASE, proposal: true, sentence: ['Records by {chip} come to {amount} of {expense}.', 'Участник — {chip}: {amount} из {expense}.'], vars: { amount: { amount: 412.30 }, expense: { amount: 1378.22, approx: true }, chip: { chip: STK_FIX.anna } },
       why: 'A member of a shared space. The avatar is a circle with the initial on a solid neutral color: white in light appearance, near black in Dark and Ink. The initial is a decorative copy of the name.' },
-    { id: 'stk-kind-trip', title: 'Trip', ...BASE, sentence: ['The trip {chip} has {amount} of the September expense.', 'Поездка — {chip}: {amount} из расходов сентября.'], vars: { amount: { amount: 212.60 }, chip: { chip: STK_FIX.lisbon } },
+    { id: 'stk-kind-trip', title: 'Trip', ...BASE, sentence: ['{chip} has {amount} of the September expense.', '{chip}: {amount} из расходов сентября.'], vars: { amount: { amount: fxN(FIXTURE.trip.linked) }, chip: { chip: STK_FIX.trip } },
       why: 'A trip is a context, so its mark is neutral: a label-color glyph, or a tile in the sheet fill in the tile styles. The capsule and the name stay neutral, so the chip does not look like a control. A trip cover belongs to the card styles, not to the chip.' },
-    { id: 'stk-kind-date', title: 'Date', ...BASE, proposal: true, sentence: ['Rent of {amount} is due on {chip}.', 'Аренда: {amount}, срок оплаты — {chip}.'], vars: { amount: { amount: 620.00 }, chip: { chip: STK_FIX.oct1 } },
+    { id: 'stk-kind-date', title: 'Date', ...BASE, proposal: true, sentence: ['Rent of {amount} is due on {chip}.', 'Аренда: {amount}, срок оплаты — {chip}.'], vars: { amount: { amount: fxN(FIXTURE.rent.amount) }, chip: { chip: STK_FIX.oct1 } },
       why: 'The SF calendar glyph in the label color, or a label-color tile in the tile styles. No month band and no app-icon shape, so the chip does not look like the Calendar app. The glyph is hidden from VoiceOver. Open in Calendar is a context menu item and a custom action of the card.' },
     { id: 'stk-kind-count', title: 'Count', ...BASE, proposal: true, sentence: ['You have {chip} through 24 Sep, with {amount} of expense.', 'До 24 сен учтено: {chip}, расход — {amount}.'], vars: { amount: { amount: 1378.22, approx: true }, chip: { chip: STK_FIX.records } },
       why: 'A count is neutral: a label-color glyph and the sheet fill in every appearance. The count text carries the plural form of the locale.' },
     { id: 'stk-kind-count-group', title: 'Count of a group', ...BASE, proposal: true, sentence: ['Most of the expense, {amount} of {expense}, is in {chip}.', 'Большая часть расхода — {chip}: {amount} из {expense}.'], vars: { amount: { amount: 1164.00 }, expense: { amount: 1378.22, approx: true }, chip: { chip: STK_FIX.three } },
       why: 'One chip names a group: Housing, Groceries, and Eating out. Stack fans three discs; inline styles show three glyphs in a row. The count text names the group, so the marks are decorative.' },
-    { id: 'stk-kind-status', title: 'Status', ...BASE, proposal: true, sentence: ['{label} is {chip}: {amount} of {limit}.', '{label}: {chip}, {amount} из {limit}.'], vars: { label: { text: ['Eating out', 'Кафе и рестораны'] }, chip: { chip: STK_FIX.near }, amount: { amount: 168.40 }, limit: { amount: 200.00 } },
+    { id: 'stk-kind-status', title: 'Status', ...BASE, proposal: true, sentence: ['{label} is {chip}: {amount} of {limit}.', '{label}: {chip}, {amount} из {limit}.'], vars: { label: { text: ['Groceries', 'Продукты'] }, chip: { chip: STK_FIX.near }, amount: { amount: fxN(FIXTURE.categories.groceries), approx: true }, limit: { amount: fxN(FIXTURE.budget.envelopes[0][1]) } },
       why: 'A status word with its SF glyph. The glyph can use the warning color; a warning tile carries a near-black mark in Dark and Ink. The words stay in the label color, so the status does not depend on color.' },
-    { id: 'stk-kind-rate', title: 'Conversion rate', ...BASE, proposal: true, sentence: ['The record of {gel} converts at {chip} to {amount}.', 'Операция на {gel} пересчитана в {amount}, курс — {chip}.'], vars: { gel: { amount: 150.71, cur: 'GEL' }, chip: { chip: STK_FIX.rate }, amount: { amount: 52.75 } },
+    { id: 'stk-kind-rate', title: 'Conversion rate', ...BASE, proposal: true, sentence: ['The record of {gel} converts at {chip} to {amount}.', 'Операция на {gel} пересчитана в {amount}, курс — {chip}.'], vars: { gel: { amount: 150.71, cur: 'GEL' }, chip: { chip: STK_FIX.rate }, amount: { amount: fxN(FIXTURE.converted.eur), approx: true } },
       why: 'A rate is neutral, with the Lucide two-arrow glyph. 150.71 GEL at 0.35 EUR per GEL gives 52.75 EUR. The rate digits are text in the chip, not an amount span. VoiceOver reads "0.35 euros per lari", not the symbols.' },
-    { id: 'stk-kind-app', title: 'System app', ...BASE, proposal: true, sentence: ['The rent payment of {amount} on {date} is also in {chip}.', 'Платёж за аренду {date}, {amount}, также есть в приложении — {chip}.'], vars: { amount: { amount: 620.00 }, date: { text: ['1 Oct', '1 окт'] }, chip: { chip: STK_FIX.calendar } },
+    { id: 'stk-kind-app', title: 'System app', ...BASE, proposal: true, sentence: ['The rent payment of {amount} on {date} is also in {chip}.', 'Платёж за аренду {date}, {amount}, также есть в приложении — {chip}.'], vars: { amount: { amount: fxN(FIXTURE.rent.amount) }, date: { text: ['1 Oct', '1 окт'] }, chip: { chip: STK_FIX.calendar } },
       why: 'A system app: an SF glyph on a solid tile in the label color. No real app icon and no external mark. The route is a context menu item and a custom VoiceOver action of the card.' },
-    { id: 'stk-kind-space', title: 'Shared space', ...BASE, proposal: true, sentence: ['The shared space {chip} has {amount} of expense through 24 Sep.', 'Общее пространство — {chip}: {amount} расходов до 24 сен.'], vars: { amount: { amount: 1378.22, approx: true }, chip: { chip: STK_FIX.home } },
-      why: 'A shared space is neutral, with the Lucide handshake glyph. The space name is the name that the members gave it.' },
+    { id: 'stk-kind-space', title: 'Space', ...BASE, proposal: true, sentence: ['The space {chip} has {amount} of expense through 24 Sep.', 'Пространство — {chip}: {amount} расходов до 24 сен.'], vars: { amount: { amount: 1378.22, approx: true }, chip: { chip: STK_FIX.personal } },
+      why: 'A space is neutral, with the Lucide handshake glyph. The space name is the name that the person gave it; the root has one space, Personal.' },
   ] },
   { id: 'sticker-several', title: 'Several chips', notAccepted: true, why: 'Not accepted. DESIGN.md §4 allows one chip in a sentence, and the owner decision of 2026-10-08 (§9) does not accept several chips. The boards stay as rejected forms. The boards test the fit rule, the comma after a chip, a chip at the start of a sentence, Russian order, AX3, hidden mode, and 440 pt.', cases: [
-    { id: 'stk-many-two-cats', title: 'Two categories', ...BASE, proposal: true, sentence: ['The largest shares went to {a}: {x} and {b}: {y}.', 'Больше всего — {a}: {x}; на втором месте — {b}: {y}.'], vars: { a: { chip: 'housing' }, x: { amount: 752.50 }, b: { chip: 'groceries' }, y: { amount: 243.10 } },
+    { id: 'stk-many-two-cats', title: 'Two categories', ...BASE, proposal: true, sentence: ['The largest shares went to {a}: {x} and {b}: {y}.', 'Больше всего — {a}: {x}; на втором месте — {b}: {y}.'], vars: { a: { chip: 'housing' }, x: { amount: 752.50 }, b: { chip: 'groceries' }, y: { amount: fxN(FIXTURE.categories.groceries), approx: true } },
       why: 'Two chips and two amounts. Each chip is one unit with its punctuation. The second color competes with the first, which is the main risk of this proposal.' },
-    { id: 'stk-many-cat-account', title: 'Category and account', ...BASE, proposal: true, sentence: ['The largest share went to {chip}: {amount}, paid from {acct}.', 'Больше всего — {chip}: {amount}; счёт оплаты — {acct}.'], vars: { chip: { chip: 'housing' }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card } },
+    { id: 'stk-many-cat-account', title: 'Category and account', ...BASE, proposal: true, sentence: ['The largest share went to {chip}: {amount}, paid from {acct}.', 'Больше всего — {chip}: {amount}; счёт оплаты — {acct}.'], vars: { chip: { chip: 'housing' }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.everyday } },
       why: 'A colored category chip and a neutral account chip. The neutral chip keeps the category as the main mark.' },
-    { id: 'stk-many-three', title: 'Category, merchant, and date', ...BASE, proposal: true, sentence: ['The next payment in {cat} is {merchant} {amount} on {date}.', 'Категория — {cat}: следующий платёж — {merchant}, {amount}, дата — {date}.'], vars: { cat: { chip: 'subs' }, merchant: { chip: STK_FIX.streamly }, amount: { amount: 15.99 }, date: { chip: STK_FIX.oct3 } },
+    { id: 'stk-many-three', title: 'Category, merchant, and date', ...BASE, proposal: true, sentence: ['The next payment in {cat} is {merchant} {amount} on {date}.', 'Категория — {cat}: следующий платёж — {merchant}, {amount}, дата — {date}.'], vars: { cat: { chip: 'subs' }, merchant: { chip: STK_FIX.music }, amount: { amount: fxN(FIXTURE.subscriptions[0].amount) }, date: { chip: STK_FIX.sep28 } },
       why: 'Three chips of three kinds in one sentence. The line breaks between chips, never inside one.' },
-    { id: 'stk-many-four', title: 'Four chips at 440 pt', ...BASE, proposal: true, width: 440, sentence: ['{space} spent {amount}: the largest share went to {cat}, mostly by {person} from {acct}.', 'Пространство — {space}: {amount}; больше всего — {cat}; платил в основном участник — {person}, счёт — {acct}.'], vars: { space: { chip: STK_FIX.home }, amount: { amount: 1378.22, approx: true }, cat: { chip: 'housing' }, person: { chip: STK_FIX.anna }, acct: { chip: STK_FIX.card } },
+    { id: 'stk-many-four', title: 'Four chips at 440 pt', ...BASE, proposal: true, width: 440, sentence: ['{space} spent {amount}: the largest share went to {cat}, mostly by {person} from {acct}.', 'Пространство — {space}: {amount}; больше всего — {cat}; платил в основном участник — {person}, счёт — {acct}.'], vars: { space: { chip: STK_FIX.personal }, amount: { amount: 1378.22, approx: true }, cat: { chip: 'housing' }, person: { chip: STK_FIX.anna }, acct: { chip: STK_FIX.everyday } },
       why: 'Four chips on 440 pt content. The sentence becomes a row of marks and is harder to read than the one-chip form. This board shows the limit, not a recommendation.' },
     { id: 'stk-many-start', title: 'Chip first, comma between chips', ...BASE, proposal: true, sentence: ['{a}, {b}, and {c} make up {amount} of {expense}.', 'Три категории: {a}, {b} и {c} — {amount} из {expense}.'], vars: { a: { chip: 'housing' }, b: { chip: 'groceries' }, c: { chip: 'eating' }, amount: { amount: 1164.00 }, expense: { amount: 1378.22, approx: true } },
       why: 'A chip starts the English sentence, and two chips have only a comma between them. The comma stays with the chip before it, so a line never starts with a comma. Russian puts the list after a colon, so each name keeps its typed form.' },
-    { id: 'stk-many-two-cats-ru', title: 'Two categories, Russian', ...BASE, proposal: true, lang: 'ru', sentence: ['The largest shares went to {a}: {x} and {b}: {y}.', 'Больше всего — {a}: {x}; на втором месте — {b}: {y}.'], vars: { a: { chip: 'housing' }, x: { amount: 752.50 }, b: { chip: 'groceries' }, y: { amount: 243.10 } },
+    { id: 'stk-many-two-cats-ru', title: 'Two categories, Russian', ...BASE, proposal: true, lang: 'ru', sentence: ['The largest shares went to {a}: {x} and {b}: {y}.', 'Больше всего — {a}: {x}; на втором месте — {b}: {y}.'], vars: { a: { chip: 'housing' }, x: { amount: 752.50 }, b: { chip: 'groceries' }, y: { amount: fxN(FIXTURE.categories.groceries), approx: true } },
       why: 'Russian puts each chip after a dash and its amount after a colon, so a name keeps its typed form.' },
-    { id: 'stk-many-three-ru', title: 'Category, merchant, and date, Russian', ...BASE, proposal: true, lang: 'ru', sentence: ['The next payment in {cat} is {merchant} {amount} on {date}.', 'Категория — {cat}: следующий платёж — {merchant}, {amount}, дата — {date}.'], vars: { cat: { chip: 'subs' }, merchant: { chip: STK_FIX.streamly }, amount: { amount: 15.99 }, date: { chip: STK_FIX.oct3 } },
+    { id: 'stk-many-three-ru', title: 'Category, merchant, and date, Russian', ...BASE, proposal: true, lang: 'ru', sentence: ['The next payment in {cat} is {merchant} {amount} on {date}.', 'Категория — {cat}: следующий платёж — {merchant}, {amount}, дата — {date}.'], vars: { cat: { chip: 'subs' }, merchant: { chip: STK_FIX.music }, amount: { amount: fxN(FIXTURE.subscriptions[0].amount) }, date: { chip: STK_FIX.sep28 } },
       why: 'Each chip follows a dash, so the category, the merchant, and the date keep their typed forms. The date keeps the day and the month together.' },
-    { id: 'stk-many-ax3', title: 'Three chips at AX3', ...BASE, proposal: true, size: 'ax3', sentence: ['The largest share went to {cat}: {amount}, paid from {acct} on {date}.', 'Больше всего — {cat}: {amount}; счёт оплаты — {acct}, дата — {date}.'], vars: { cat: { chip: STK_FIX.longCat }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card }, date: { chip: STK_FIX.sep1 } },
+    { id: 'stk-many-ax3', title: 'Three chips at AX3', ...BASE, proposal: true, size: 'ax3', sentence: ['The largest share went to {cat}: {amount}, paid from {acct} on {date}.', 'Больше всего — {cat}: {amount}; счёт оплаты — {acct}, дата — {date}.'], vars: { cat: { chip: STK_FIX.longCat }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.everyday }, date: { chip: STK_FIX.sep1 } },
       why: 'At AX3 the long category chip does not fit on one line, so it shows the plain form and its name wraps. The glyph stays with the first word. The short chips still fit and keep their capsules.' },
-    { id: 'stk-many-hidden', title: 'Hidden mode with chips', ...BASE, proposal: true, state: 'hidden', sentence: ['The largest share went to {cat}: {amount}, paid from {acct}.', 'Больше всего — {cat}: {amount}; счёт оплаты — {acct}.'], vars: { cat: { chip: 'housing' }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card } },
+    { id: 'stk-many-hidden', title: 'Hidden mode with chips', ...BASE, proposal: true, state: 'hidden', sentence: ['The largest share went to {cat}: {amount}, paid from {acct}.', 'Больше всего — {cat}: {amount}; счёт оплаты — {acct}.'], vars: { cat: { chip: 'housing' }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.everyday } },
       why: 'The case has chips in its sentence, but hidden mode ignores that sentence. The hidden sentence names the subject and shows no chip, no amount, and no sign.' },
   ] },
 ];
@@ -1121,10 +1126,10 @@ const CARD_STYLES = [
 /* Cases are built on read: this fragment runs before BASE is declared, so a spread of BASE here would fail. */
 function csCases() {
   const trip = {
-    period: '7–20 Sep', diff: -412.30, income: 0, expense: 412.30, cat: ['travel', 412.30],
-    cover: { name: ['Lisbon', 'Лиссабон'], icon: 'plane', dates: ['22–28 Sep', '22–28 сен'] },
-    sentence: ['You spent {spent} on {trip} so far.', 'Вы потратили {spent} в поездке {trip}.'],
-    vars: { trip: { chip: { kind: 'trip', name: ['Lisbon', 'Лиссабон'], icon: 'plane' } }, spent: { amount: 412.30 } },
+    period: '3–9 Oct', diff: -412.30, income: 0, expense: 412.30, cat: ['travel', 412.30], estimate: false,
+    cover: { name: FIXTURE.trip.name, icon: 'luggage', dates: FIXTURE.trip.dates },
+    sentence: ['You spent {spent} on the {trip} so far.', '{trip}: вы потратили {spent}.'],
+    vars: { trip: { chip: STK_FIX.trip }, spent: { amount: 412.30 } },
   };
   const share = 'In native use the sentence drops these two amounts and keeps only the largest share, as shown here.';
   return [
@@ -1296,6 +1301,7 @@ function renderNotes() {
       <li>Summary sentence connector (owner decision 5, CC-10): "The largest share went to Housing: €752.50", with the colon flush to the chip in English and in Russian.</li>
       <li>Lead header (CC-01, CC-04): the title row is the control row of the root screens: a 34 pt large title, the space as its subtitle (a 44 pt control), and the period stepper, or an as-of date on Capital. The row wraps, so at AX3 the control moves under the title. The first board is the root default state: in progress, with Estimate.</li>
       <li>Shared fixture (CC-03): both catalogs carry one <code>FIXTURE</code> block (between <code>fixture:begin</code> and <code>fixture:end</code>) that is the September 2026 fixture of <code>root-screens.html</code>: the Personal space, the ledger totals, the three envelopes (limit €400.00, spent €507.72), the five subscriptions, the Tbilisi trip (3–9 Oct, €900.00 planned), the Emergency fund goal, and the net worth (€11,059.00). A money value is an exact decimal string. <code>SharedFixtureTests</code> in <code>tools/tests/test_mockup_card_catalogs_audit.py</code> derives each value again from the root ledger with Decimal. Rent is €702.00 and Housing is €752.50 (rent plus utilities), as in the root ledger.</li>
+      <li>Boards against the fixture (CC-03): every board names the entities of the root fixture: the Personal space, the accounts Everyday and Credit card, the subscriptions of the root (Music streaming, Video streaming, Mobile plan, Internet, Cloud storage), the Tbilisi trip (3–9 Oct, €900.00), the Emergency fund goal, the planned Rent of €702.00, and the net worth of €11,059.00. A board that shows another state of one of them (the trip on day 3, a budget on pace, a goal that is behind) is a scenario and says so in its sub title. <code>BoardsMatchTheFixtureTests</code> draws every board in English and Russian and checks that no board restates an entity with another name, date, or amount.</li>
     </ul>
     <h2>Audit of 2026-10-07, applied</h2>
     <ul>
