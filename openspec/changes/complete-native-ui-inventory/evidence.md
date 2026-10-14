@@ -501,3 +501,11 @@ The current investment schema opens a fresh development ledger and space identit
 - Nineteen stable columns retain canonical exact amounts beyond binary64 integer precision, ISO currencies/dates, IDs and lifecycle state. Each row is an original opening or account movement; repeated component facts are not independent expenses.
 - Every nonempty freeform account/counterparty/note receives a permanent literal [text] marker before RFC quoting. Original stored text is unchanged. Output has an incremental64MiB bound. It omits draft/preferences/revision history and is not a restore archive.
 - Scoped strict lint/format and regenerated graph passed. The first Root attempt targeted a later archive initializer; current-schema callers were corrected without changing record assertions. Native format choice/file delivery and spreadsheet coercion remain unverified.
+
+
+### Native investment owner and manual valuation routes
+
+- Capital opens real noncash holding creation/detail and manual price review/correction. Original quantities, ownership, full basis, ISO currency and observed date remain visible; exact capital amounts use the shared formatter. Input labels wrap vertically.
+- Native positive `investment-native-owner-price-positive-2.xcresult` passed154.734 seconds: cash500, quantity10/full basis100/ownership50%, quote20 to owned value100, relaunch and quote25 correction to125, with cash/quantity/basis unchanged.
+- Real first-create sub-cent workflow red62.139 seconds rejected valid0.0001; exact capital parsing and detail now passed78.625/77.862-second native runs while preserving cash500. The ordinary cash parser remains unchanged.
+- Current unsigned SDK/native integration compiled these source paths. Scoped strict lint/format and current graph passed; reviewed standard EN captures are legible. This commit retains only owner/price tests; trade and opening-edit route tests are committed with their own UI. RU/largest/iPad/hidden/failure visual acceptance remains open.

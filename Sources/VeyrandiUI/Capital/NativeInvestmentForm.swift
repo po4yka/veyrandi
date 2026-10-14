@@ -1,0 +1,293 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    struct NativeInvestmentForm: View {
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.dismiss) private var dismiss
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.nativePalette) private var palette
+        private let locale: Locale
+        @State var input: NativeInvestmentInput
+        @State private var quantityText = ""
+        @State private var ownershipText = ""
+        @State private var costText = ""
+        @State private var knownCost = false
+        @State private var pending: NativeInvestmentPrepared?
+        @State private var saved = false
+        @State private var busy = false
+        @State private var failed = false
+        @State private var unknown = false
+        @State private var askDiscard = false
+        @State private var typed: Field?
+        @FocusState private var focused: Field?
+        private enum Field: Hashable { case name, symbol, unitName, quantity, ownership, cost }
+
+        init(input: NativeInvestmentInput, locale: Locale) {
+            _input = State(initialValue: input); self.locale = locale
+        }
+        var body: some View {
+            NavigationStack {
+                Group { if saved { completion } else { editor } }
+                    .navigationTitle(Text.shell("New investment holding"))
+                    .toolbarTitleDisplayMode(.inline)
+                    .toolbar {
+                        if !saved {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button {
+                                    askDiscard = true
+                                } label: {
+                                    Text.shell("Cancel")
+                                }.disabled(busy || unknown)
+                            }
+                            ToolbarItemGroup(placement: .keyboard) {
+                                Spacer()
+                                Button {
+                                    focused = nil
+                                } label: {
+                                    Text.shell("Done")
+                                }
+                                .accessibilityIdentifier("native.investment.inputDone")
+                            }
+                        }
+                    }
+            }
+            .interactiveDismissDisabled(!saved)
+            .onChange(of: focused) { _, _ in typed = nil }
+            .onChange(of: hidden) { _, _ in
+                focused = nil; typed = nil
+            }
+            .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $askDiscard) {
+                Button(role: .destructive) {
+                    Task { await discard(close: true) }
+                } label: {
+                    Text.shell("Discard changes")
+                }
+                Button(role: .cancel) {
+                } label: {
+                    Text.shell("Keep editing")
+                }
+            }
+        }
+        private var editor: some View {
+            Form {
+                identitySection
+                Section {
+                    Picker(selection: currency) {
+                        Text.shell("Choose currency").tag(Optional<String>.none)
+                        NativeCurrencyOptions(identifier: "native.investment.currency")
+                    } label: {
+                        Text.shell("Cost currency")
+                    }
+                    .accessibilityIdentifier("native.investment.currency")
+                    field("Position quantity", text: $quantityText, field: .quantity, id: "native.investment.quantity")
+                    field(
+                        "Ownership percent", text: $ownershipText, field: .ownership, id: "native.investment.ownership")
+                    Toggle(isOn: $knownCost) { Text.shell("Cost basis is known") }.accessibilityIdentifier(
+                        "native.investment.knownCost")
+                    if knownCost {
+                        field("Full position cost basis", text: $costText, field: .cost, id: "native.investment.cost")
+                    }
+                    DatePicker(selection: anchored, displayedComponents: .date) { Text.shell("Position date") }
+                        .accessibilityIdentifier("native.investment.date")
+                    Text.shell("Saving a holding does not change account cash.").font(.footnote)
+                }
+                .disabled(busy || pending != nil)
+                failureState
+            }
+            .disabled(busy)
+            .accessibilityIdentifier("native.investment.form")
+            .safeAreaInset(edge: .bottom) {
+                Button {
+                    Task { await save() }
+                } label: {
+                    Text.shell(unknown ? "Check save status" : "Save holding")
+                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                }
+                .buttonStyle(.borderedProminent).controlSize(.large).frame(maxWidth: .infinity).padding()
+                .disabled(busy || ledger.isSaving || ledger.isLoading || (pending == nil && opening == nil))
+                .accessibilityIdentifier("native.investment.save")
+            }
+        }
+        private var identitySection: some View {
+            Section {
+                TextField(text: $input.name) { Text.shell("Name") }.focused($focused, equals: .name)
+                    .accessibilityIdentifier("native.investment.name")
+                TextField(text: $input.symbol) { Text.shell("Symbol (optional)") }.focused(
+                    $focused, equals: .symbol)
+                TextField(text: $input.unitName) { Text.shell("Quantity unit") }.focused(
+                    $focused, equals: .unitName
+                ).accessibilityIdentifier("native.investment.unitName")
+                Picker(selection: $input.kind) {
+                    Text.shell("Shares").tag(AssetKind.share)
+                    Text.shell("Fund").tag(AssetKind.fund)
+                    Text.shell("Bond").tag(AssetKind.bond)
+                    Text.shell("Crypto asset").tag(AssetKind.crypto)
+                    Text.shell("Property").tag(AssetKind.property)
+                    Text.shell("Vehicle").tag(AssetKind.vehicle)
+                    Text.shell("Other asset").tag(AssetKind.other)
+                } label: {
+                    Text.shell("Asset kind")
+                }
+                .accessibilityIdentifier("native.investment.kind")
+                Stepper(value: $input.quantityPrecision, in: 0...38) {
+                    LabeledContent {
+                        Text(verbatim: String(input.quantityPrecision))
+                    } label: {
+                        Text.shell("Quantity precision")
+                    }
+                }
+                .accessibilityIdentifier("native.investment.precision")
+            }
+            .disabled(busy || pending != nil)
+        }
+        @ViewBuilder private var failureState: some View {
+            if failed {
+                Text.shell(unknown ? "Save status is unknown" : "Changes were not saved")
+                if !unknown {
+                    Button {
+                        Task { await discard(close: false) }
+                    } label: {
+                        Text.shell("Review again")
+                    }
+                }
+            }
+        }
+        private var opening: NativeInvestmentOpening? {
+            guard let currency = input.currency,
+                let quantity = try? NativeLocalizedDecimalInput.parse(
+                    quantityText, maximumFractionDigits: input.quantityPrecision, localeIdentifier: locale.identifier),
+                let ownership = try? NativeLocalizedDecimalInput.parse(
+                    ownershipText, maximumFractionDigits: 126, localeIdentifier: locale.identifier)
+            else { return nil }
+            let cost: Money?
+            if knownCost {
+                guard
+                    let amount = try? NativeLocalizedDecimalInput.parse(
+                        costText, maximumFractionDigits: 128, localeIdentifier: locale.identifier)
+                else { return nil }
+                cost = Money(amount, currency: currency)
+            } else {
+                cost = nil
+            }
+            return try? .init(quantity: quantity, ownershipPercent: ownership, cost: cost)
+        }
+        private var currency: Binding<String?> {
+            .init(get: { input.currency?.code }, set: { input.currency = $0.flatMap { try? Currency(code: $0) } })
+        }
+        private var anchored: Binding<Date> {
+            .init(
+                get: { NativeFinancialDay.display(input.date) ?? Date() },
+                set: { if let date = NativeFinancialDay.from($0) { input.date = date } })
+        }
+        private func field(_ title: LocalizedStringKey, text: Binding<String>, field: Field, id: String) -> some View {
+            let binding = Binding<String>(
+                get: { hidden && !(focused == field && typed == field) ? "" : text.wrappedValue },
+                set: {
+                    text.wrappedValue = $0; typed = field
+                })
+            return VStack(alignment: .leading, spacing: 8) {
+                Text.shell(title).fixedSize(horizontal: false, vertical: true)
+                TextField(text: binding) { Text.shell(hidden ? "Amounts are hidden" : "Value") }
+                    .keyboardType(.decimalPad).focused($focused, equals: field).accessibilityIdentifier(id)
+                    .accessibilityLabel(Text.shell(title))
+            }
+        }
+    }
+    extension NativeInvestmentForm {
+        private var completion: some View {
+            Form {
+                Text.shell("Holding saved").accessibilityIdentifier("native.investment.saved")
+                if let pending, ledger.book?.journal.contains(where: { $0.command == pending.command }) == true {
+                    acceptedSummary(pending)
+                }
+                Button {
+                    dismiss()
+                } label: {
+                    Text.shell("Done")
+                }.accessibilityIdentifier("native.investment.done")
+            }
+        }
+        private func acceptedSummary(_ pending: NativeInvestmentPrepared) -> some View {
+            Group {
+                Text(
+                    verbatim: hidden
+                        ? String(localized: "Investment holding", bundle: .module)
+                        : pending.asset.asset.definition.name)
+                LabeledContent {
+                    Text(verbatim: pending.holding.costCurrency.code)
+                } label: {
+                    Text.shell("Cost currency")
+                }
+                LabeledContent {
+                    Text(
+                        verbatim: hidden
+                            ? String(localized: "Amounts are hidden", bundle: .module)
+                            : pending.holding.position.basis.quantity.decimalValue.formatted(
+                                .number.locale(locale).precision(.fractionLength(0...38))))
+                } label: {
+                    Text.shell("Position quantity")
+                }
+                LabeledContent {
+                    Text(
+                        verbatim: hidden
+                            ? String(localized: "Amounts are hidden", bundle: .module)
+                            : Localizer(locale: locale).ownershipPercent(pending.holding.position.basis.ownership))
+                } label: {
+                    Text.shell("Ownership")
+                }
+                LabeledContent {
+                    if hidden {
+                        Text.shell("Amounts are hidden")
+                    } else if let cost = pending.holding.position.basis.cost {
+                        Text(verbatim: Localizer(locale: locale).capitalAmount(cost))
+                    } else {
+                        Text.shell("Unknown cost basis")
+                    }
+                } label: {
+                    Text.shell("Full position cost basis")
+                }
+            }
+        }
+        private func save() async {
+            guard !busy, !ledger.isSaving, !ledger.isLoading, let read = ledger.financialRead else { return }
+            busy = true; defer { busy = false }
+            do {
+                if pending == nil {
+                    guard let opening else { return }
+                    pending = try NativeInvestmentPreparation.prepare(
+                        input, opening: opening, read: read, deviceID: ledger.deviceID, at: Date())
+                }
+                guard let pending else { return }
+                saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: Date())
+                failed = !saved; unknown = !saved && ledger.failure == .unknownOutcome
+                focused = nil
+            } catch { failed = true }
+        }
+        private func discard(close: Bool) async {
+            guard !busy else { return }
+            if let pending {
+                let outcome = await ledger.abandonReviewedCommand(
+                    operationID: pending.command.identity.operationID,
+                    payloadDigest: pending.command.identity.payloadDigest, expectedBasis: pending.expectedBasis)
+                switch outcome {
+                case .saved: saved = true; return
+                case .blocked: failed = true; unknown = true; return
+                case .discarded: self.pending = nil
+                }
+            }
+            failed = false; unknown = false
+            if close {
+                dismiss()
+            } else {
+                let old = input
+                input = .init(spaceID: old.spaceID, cutoff: old.cutoff)
+                input.name = old.name; input.symbol = old.symbol; input.unitName = old.unitName
+                input.kind = old.kind; input.quantityPrecision = old.quantityPrecision; input.currency = old.currency
+                input.account = old.account; input.date = old.date
+            }
+        }
+    }
+#endif

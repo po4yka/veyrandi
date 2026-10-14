@@ -1,0 +1,254 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    struct NativeInvestmentDetail: View {
+        let positionID: EntityID<AssetPosition>
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        @State private var priceRoute: PriceRoute?
+        private struct PriceRoute: Identifiable {
+            let id = UUID()
+            let input: NativeInvestmentPriceInput
+            let original: PriceObservation?
+        }
+        private var source: InvestmentHoldingPlan? {
+            ledger.book?.capital.holdings.first { $0.position.id == positionID }
+        }
+        private var asset: InvestmentAsset? {
+            guard let source else { return nil }
+            return ledger.book?.capital.assets.first { $0.asset.id == source.position.asset.id }
+        }
+        private var selected: PriceObservation? {
+            guard let asset else { return nil }
+            return asset.quotes.first { $0.id == asset.selectedQuote?.id }
+        }
+        private var calculation: InvestmentEvaluation? {
+            guard let source, let read = ledger.financialRead, let cutoff = NativeFinancialDay.current() else {
+                return nil
+            }
+            return try? InvestmentEngine.evaluate(source, read: read, cutoff: cutoff, at: Date())
+        }
+        var body: some View {
+            let evaluated = calculation
+            return List {
+                if let source, let asset {
+                    ownerSection(source, asset: asset, evaluation: evaluated)
+                    priceSection(asset, needsPrice: evaluated?.valuation?.value == nil)
+                } else {
+                    Text.shell("Unavailable")
+                }
+            }
+            .navigationTitle(Text.shell("Investment holding")).toolbarTitleDisplayMode(.inline)
+            .sheet(item: $priceRoute) { route in
+                NativeInvestmentPriceForm(input: route.input, original: route.original, locale: locale)
+            }
+        }
+        private func ownerSection(
+            _ source: InvestmentHoldingPlan, asset: InvestmentAsset, evaluation: InvestmentEvaluation?
+        ) -> some View {
+            Section {
+                identityFacts(source, asset: asset)
+                number(
+                    "Position quantity", evaluation?.holding.value?.quantity,
+                    id: "native.investment.currentQuantity")
+                LabeledContent {
+                    if hidden {
+                        Text.shell("Amounts are hidden")
+                    } else {
+                        Text(
+                            verbatim: Localizer(locale: locale).ownershipPercent(source.position.basis.ownership))
+                    }
+                } label: {
+                    Text.shell("Ownership")
+                }
+                .accessibilityElement(children: .combine).accessibilityIdentifier(
+                    "native.investment.currentOwnership")
+                capitalAmount(
+                    "Full position cost basis", evaluation?.holding.value?.currentBasis,
+                    id: "native.investment.currentCost",
+                    missing: evaluation?.holding.value == nil ? "Unavailable" : "Unknown cost basis")
+                money(
+                    "Owned market value", evaluation?.valuation?.value?.originalValue,
+                    id: "native.investment.currentValue")
+                if let date = NativeFinancialDay.display(source.position.basis.asOf) {
+                    LabeledContent {
+                        Text(date, style: .date)
+                    } label: {
+                        Text.shell("Position date")
+                    }
+                }
+            }
+        }
+        private func identityFacts(_ source: InvestmentHoldingPlan, asset: InvestmentAsset) -> some View {
+            Group {
+                Text(
+                    verbatim: hidden
+                        ? String(localized: "Investment holding", bundle: .module) : asset.asset.definition.name
+                )
+                LabeledContent {
+                    Text(
+                        verbatim: hidden
+                            ? String(localized: "Amounts are hidden", bundle: .module) : asset.asset.definition.unitName
+                    )
+                } label: {
+                    Text.shell("Quantity unit")
+                }
+                LabeledContent {
+                    Text(verbatim: source.costCurrency.code)
+                } label: {
+                    Text.shell("Cost currency")
+                }
+            }
+        }
+        private func priceSection(_ asset: InvestmentAsset, needsPrice: Bool) -> some View {
+            Section {
+                if let selected {
+                    priceFacts(selected, asset: asset)
+                } else {
+                    Text.shell("No selected price")
+                }
+                if needsPrice {
+                    Text.shell("A current price is needed for valuation.").font(.footnote)
+                }
+                Button {
+                    openPrice(asset, editing: nil)
+                } label: {
+                    Text.shell("Add unit price")
+                }
+                .disabled(!asset.asset.metadata.state.isActive).accessibilityIdentifier(
+                    "native.investment.price.new")
+                Text.shell("Valuation uses ownership. Cost basis describes the full position.").font(.footnote)
+            }
+        }
+        private func priceFacts(_ selected: PriceObservation, asset: InvestmentAsset) -> some View {
+            Group {
+                LabeledContent {
+                    if hidden {
+                        Text.shell("Amounts are hidden")
+                    } else {
+                        Text(verbatim: Localizer(locale: locale).capitalAmount(selected.basis.unitPrice))
+                    }
+                } label: {
+                    Text.shell("Selected unit price")
+                }
+                .accessibilityElement(children: .combine).accessibilityIdentifier(
+                    "native.investment.selectedPrice")
+                LabeledContent {
+                    Text(verbatim: selected.basis.unitPrice.currency.code)
+                } label: {
+                    Text.shell("Price currency")
+                }
+                priceOriginFacts(selected)
+                if case .manual = selected.basis.origin {
+                    Button {
+                        openPrice(asset, editing: selected)
+                    } label: {
+                        Text.shell("Edit unit price")
+                    }
+                    .accessibilityIdentifier("native.investment.price.edit")
+                }
+            }
+        }
+        private func priceOriginFacts(_ selected: PriceObservation) -> some View {
+            Group {
+                if let date = NativeFinancialDay.display(selected.basis.financialDate) {
+                    LabeledContent {
+                        Text(date, style: .date)
+                    } label: {
+                        Text.shell("Price date")
+                    }
+                }
+                LabeledContent {
+                    VStack(alignment: .trailing) {
+                        Text(selected.basis.observedAt, style: .date)
+                        Text(selected.basis.observedAt, style: .time)
+                    }
+                } label: {
+                    Text.shell("Price observed")
+                }
+                LabeledContent {
+                    switch selected.basis.origin {
+                    case .manual: Text.shell("Manual price")
+                    case .provider(let name, _): Text(verbatim: name)
+                    }
+                } label: {
+                    Text.shell("Price source")
+                }
+            }
+        }
+    }
+    extension NativeInvestmentDetail {
+        private func openPrice(_ asset: InvestmentAsset, editing: PriceObservation?) {
+            guard let cutoff = NativeFinancialDay.current(),
+                let input = try? NativeInvestmentPriceInput(source: asset, cutoff: cutoff, editing: editing)
+            else { return }
+            priceRoute = .init(input: input, original: editing)
+        }
+        private func number(_ title: LocalizedStringKey, _ value: ExactDecimal?, id: String) -> some View {
+            LabeledContent {
+                if hidden {
+                    Text.shell("Amounts are hidden")
+                } else if let value {
+                    Text(
+                        verbatim: value.decimalValue.formatted(
+                            .number.locale(locale).precision(.fractionLength(0...38)))
+                    ).monospacedDigit()
+                } else {
+                    Text.shell("Unavailable")
+                }
+            } label: {
+                Text.shell(title)
+            }
+            .accessibilityElement(children: .combine).accessibilityIdentifier(id)
+        }
+        private func money(
+            _ title: LocalizedStringKey, _ value: ExactQuantity?, id: String,
+            missing: LocalizedStringKey = "Unavailable"
+        ) -> some View {
+            let projected = value.flatMap { quantity -> QuantizedMoney? in
+                guard case .money(let currency) = quantity.unit else { return nil }
+                return try? MoneyCalculations.quantize(quantity, using: .init(scale: currency.minorUnits))
+            }
+            return LabeledContent {
+                if hidden {
+                    Text.shell("Amounts are hidden")
+                } else if let projected {
+                    Text(
+                        verbatim: (projected.quantization.wasRounded ? "≈ " : "")
+                            + Localizer(locale: locale).money(projected.money)
+                    ).monospacedDigit()
+                } else {
+                    Text.shell(missing)
+                }
+            } label: {
+                Text.shell(title)
+            }
+            .accessibilityElement(children: .combine).accessibilityIdentifier(id)
+        }
+    }
+
+    extension NativeInvestmentDetail {
+        private func capitalAmount(
+            _ title: LocalizedStringKey, _ quantity: ExactQuantity?, id: String,
+            missing: LocalizedStringKey = "Unavailable"
+        ) -> some View {
+            let formatted = quantity.flatMap { Localizer(locale: locale).capitalAmount($0) }
+            return LabeledContent {
+                if hidden {
+                    Text.shell("Amounts are hidden")
+                } else if let formatted {
+                    Text(verbatim: formatted).monospacedDigit()
+                } else {
+                    Text.shell(missing)
+                }
+            } label: {
+                Text.shell(title)
+            }
+            .accessibilityElement(children: .combine).accessibilityIdentifier(id)
+        }
+    }
+#endif
