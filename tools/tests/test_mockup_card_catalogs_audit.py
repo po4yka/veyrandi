@@ -102,5 +102,68 @@ class EstimateMarkTests(unittest.TestCase):
                     self.assertIn('Housing: €752.50' if lang == 'en' else 'Жильё: 752,50 €', ' '.join(first['reads']))
 
 
+class LeadHeaderTests(unittest.TestCase):
+    """CC-01, CC-04: the lead header is the header of root-screens.html (a 34 pt large title, the space as its subtitle, and a
+    period stepper or an as-of date), and the first board is the root default state (in progress, Estimate). The header wraps,
+    so a larger text size moves the control under the title."""
+
+    FIRST = """
+const board = document.querySelector('#stage section.board');
+const app = board.querySelector('.app');
+const trow = app.querySelector('.lead .trow');
+const stepper = trow.querySelector('.stepper');
+const buttons = [...stepper.querySelectorAll('button')];
+return {
+  title: trow.querySelector('h1').textContent,
+  size: parseFloat(getComputedStyle(trow.querySelector('h1')).fontSize),
+  space: trow.querySelector('.spacebtn').textContent.trim(),
+  spaceHeight: trow.querySelector('.spacebtn').getBoundingClientRect().height,
+  stepper: stepper.querySelector('span').textContent,
+  labels: buttons.map((x) => x.getAttribute('aria-label')),
+  disabled: buttons.map((x) => x.disabled),
+  caption: app.querySelector('.cap').textContent.replace(/\\u00A0/g, ' '),
+};"""
+
+    def test_the_first_board_is_the_root_default_state_with_the_root_header(self):
+        for name in CATALOGS:
+            with self.subTest(name=name):
+                data = page(name, EN, self.FIRST)
+                self.assertEqual(data['title'], 'Overview')
+                self.assertEqual(data['size'], 34)
+                self.assertEqual(data['space'], 'Personal')
+                self.assertGreaterEqual(data['spaceHeight'], 44)
+                self.assertEqual(data['stepper'], 'Sep 2026')
+                self.assertEqual(data['labels'], ['Previous period', 'Next period'])
+                self.assertEqual(data['disabled'], [False, True])
+                self.assertEqual(data['caption'], 'Difference · 1–24 Sep · in progress · Estimate')
+
+    def test_russian_header_uses_the_root_labels(self):
+        for name in CATALOGS:
+            with self.subTest(name=name):
+                data = page(name, 'mode=light&pal=slate&lang=ru', self.FIRST)
+                self.assertEqual((data['title'], data['space']), ('Обзор', 'Личное'))
+                self.assertEqual(data['labels'], ['Предыдущий период', 'Следующий период'])
+
+    WRAP = """
+const found = [];
+for (const app of document.querySelectorAll('#stage .app.ax3')) {
+  const trow = app.querySelector('.lead .trow');
+  const stepper = trow && trow.querySelector('.stepper, .asof');
+  if (!stepper) continue;
+  const tt = trow.querySelector('.tt').getBoundingClientRect(), s = stepper.getBoundingClientRect();
+  found.push({ case: app.closest('section.board').dataset.case, below: s.top >= tt.bottom - 1, beside: s.left >= tt.right });
+}
+return found;"""
+
+    def test_the_header_control_moves_under_the_title_at_ax3(self):
+        for name in CATALOGS:
+            with self.subTest(name=name):
+                found = page(name, EN, self.WRAP)
+                self.assertTrue(found)
+                for item in found:
+                    self.assertTrue(item['below'] or item['beside'], item)
+                    self.assertTrue(item['below'], item)
+
+
 if __name__ == '__main__':
     unittest.main()
