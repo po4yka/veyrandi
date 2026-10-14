@@ -493,3 +493,11 @@ The current investment schema opens a fresh development ledger and space identit
 - Agent gated `a-difference-render-line-pixels.log` passed two parameterized methods/ten variants in74.170 seconds; frozen import-only build passed separately. Root reviewed the hidden render and all three test files, with scoped strict lint/format and current graph passing.
 - Vision locates text lines and reads their original pixels; no currency/digit substitution, expected-word dictionary or expectation-based retry. Initial full-image OCR failures were retained as diagnostics, not product defects or passing evidence.
 - Test-only existing behavior needs no feature red. These macOS render tests do not prove iOS Dynamic Type, VoiceOver, menu actions or installed-app integration. The actual frames remain inspection artifacts; no snapshot baseline is recorded or accepted.
+
+
+### Exact readable record CSV projection
+
+- Public red followed actual accepted opening/expense/counterparty records. Independent gated green `record-csv-commit/.local-output/csv-independent-2.log`: two methods, exit 0, including an independent quoted CSV reader and empty accepted book.
+- Nineteen stable columns retain canonical exact amounts beyond binary64 integer precision, ISO currencies/dates, IDs and lifecycle state. Each row is an original opening or account movement; repeated component facts are not independent expenses.
+- Every nonempty freeform account/counterparty/note receives a permanent literal [text] marker before RFC quoting. Original stored text is unchanged. Output has an incremental64MiB bound. It omits draft/preferences/revision history and is not a restore archive.
+- Scoped strict lint/format and regenerated graph passed. The first Root attempt targeted a later archive initializer; current-schema callers were corrected without changing record assertions. Native format choice/file delivery and spreadsheet coercion remain unverified.
