@@ -111,6 +111,7 @@
                     } label: {
                         Text.shell("Review again")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             }
             .accessibilityIdentifier("native.investment.opening.form")

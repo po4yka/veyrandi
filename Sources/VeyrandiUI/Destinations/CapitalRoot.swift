@@ -23,6 +23,7 @@
                     } label: {
                         Text.shell("New debt")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.debt.new")
                     ForEach(ledger.book?.capital.debts ?? [], id: \.debt.id) { plan in
                         NavigationLink {
@@ -58,6 +59,7 @@
                 } label: {
                     Text.shell("New investment holding")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.investment.new")
                 ForEach(ledger.book?.capital.holdings ?? [], id: \.position.id) { holding in
                     NavigationLink {

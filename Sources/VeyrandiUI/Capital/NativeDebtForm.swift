@@ -113,6 +113,7 @@
                         } label: {
                             Text.shell("Review again")
                         }
+                        .buttonStyle(.actionCapsule)
                     }
                 }
             }
@@ -175,7 +176,9 @@
                     dismiss()
                 } label: {
                     Text.shell("Done")
-                }.accessibilityIdentifier("native.debt.done")
+                }
+                .buttonStyle(.actionCapsule)
+                .accessibilityIdentifier("native.debt.done")
             }
         }
     }

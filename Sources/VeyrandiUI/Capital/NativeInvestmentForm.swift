@@ -152,6 +152,7 @@
                     } label: {
                         Text.shell("Review again")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             }
         }
@@ -207,7 +208,9 @@
                     dismiss()
                 } label: {
                     Text.shell("Done")
-                }.accessibilityIdentifier("native.investment.done")
+                }
+                .buttonStyle(.actionCapsule)
+                .accessibilityIdentifier("native.investment.done")
             }
         }
         private func acceptedSummary(_ pending: NativeInvestmentPrepared) -> some View {

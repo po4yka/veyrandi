@@ -141,6 +141,7 @@
                 } label: {
                     Text.shell("Add unit price")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(!asset.asset.metadata.state.isActive).accessibilityIdentifier(
                     "native.investment.price.new")
                 Text.shell("Valuation uses ownership. Cost basis describes the full position.").font(.footnote)
@@ -171,6 +172,7 @@
                     } label: {
                         Text.shell("Edit unit price")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.investment.price.edit")
                 }
             }
@@ -215,12 +217,14 @@
                 } label: {
                     Text.shell("Record buy")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.investment.trade.buy")
                 Button {
                     openTrade(source, side: .sell)
                 } label: {
                     Text.shell("Record sell")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.investment.trade.sell")
             }.disabled(!source.position.metadata.state.isActive)
         }

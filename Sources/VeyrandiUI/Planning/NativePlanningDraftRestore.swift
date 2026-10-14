@@ -80,6 +80,7 @@
                     } label: {
                         Text.shell("Save reviewed changes")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(model.busy || ledger.isSaving || ledger.isLoading)
                     .accessibilityIdentifier("native.planning.review.confirm")
                 } else {
@@ -94,6 +95,7 @@
             } label: {
                 Text.shell("Check save status")
             }
+            .buttonStyle(.actionCapsule)
             .disabled(model.busy || ledger.isSaving || ledger.isLoading)
             if !model.saved {
                 Button(role: .destructive) {
@@ -101,6 +103,7 @@
                 } label: {
                     Text.shell("Discard changes")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(model.busy || ledger.isSaving || ledger.isLoading)
             }
         }

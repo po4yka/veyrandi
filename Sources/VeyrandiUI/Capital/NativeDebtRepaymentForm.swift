@@ -40,6 +40,7 @@
                             } label: {
                                 Text.shell("Done")
                             }
+                            .buttonStyle(.actionCapsule)
                             .accessibilityIdentifier("native.debt.payment.done")
                         }
                     } else {
@@ -103,6 +104,7 @@
                         } label: {
                             Text.shell("Review again")
                         }
+                        .buttonStyle(.actionCapsule)
                     }
                 }
             }

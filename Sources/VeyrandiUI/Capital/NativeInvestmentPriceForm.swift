@@ -145,7 +145,7 @@
                         Task { await discard(close: false) }
                     } label: {
                         Text.shell("Review again")
-                    }.disabled(busy)
+                    }.buttonStyle(.actionCapsule).disabled(busy)
                 }
             }
             .safeAreaInset(edge: .bottom) {
@@ -189,7 +189,9 @@
                     dismiss()
                 } label: {
                     Text.shell("Done")
-                }.accessibilityIdentifier("native.investment.price.done")
+                }
+                .buttonStyle(.actionCapsule)
+                .accessibilityIdentifier("native.investment.price.done")
             }
         }
     }

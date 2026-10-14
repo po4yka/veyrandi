@@ -42,12 +42,14 @@
                         } label: {
                             Text.shell("Edit")
                         }
+                        .buttonStyle(.actionCapsule)
                         .disabled(!source.debt.metadata.state.isActive).accessibilityIdentifier("native.debt.edit")
                         Button {
                             repaying = true
                         } label: {
                             Text.shell("Record repayment")
                         }
+                        .buttonStyle(.actionCapsule)
                         .disabled(!source.debt.metadata.state.isActive || position == nil)
                         .accessibilityIdentifier("native.debt.repay")
                     }

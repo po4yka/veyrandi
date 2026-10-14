@@ -83,6 +83,7 @@
                         } label: {
                             Text.shell("Review again")
                         }
+                        .buttonStyle(.actionCapsule)
                     }
                 }
             }
