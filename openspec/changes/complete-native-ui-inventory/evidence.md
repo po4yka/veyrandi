@@ -419,3 +419,10 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - A valid ownership fraction at scale 128 failed a percent round trip through Foundation division. The exact coefficient representation now shifts decimal powers without rounding, floating-point conversion or changing general division and cash quantization.
 - Public expected red: two scaling methods with eleven issues. Agent final green `investment-exact-scaling/handoff.md` records 45 methods across Core/Persistence/Card/Application, including seven shift cases, unsupported shifts/results and fraction10^-128 to percent10^-126 to original.
 - Root reviewed all three files; scoped strict lint/format and regenerated graph passed. Application percent-conversion callers are committed with their owner/opening foundations; this slice supplies the exact Core primitive only.
+
+
+### Exact original capital amount display
+
+- Generalizes exact unit-price formatting as `capitalAmount(Money)` and updates every current caller. Cash display still uses minor-unit precision. Monetary quantities show an unrounded finite decimal when supported by Core, otherwise their exact reduced fraction and ISO currency.
+- Gated green `capital-format-commit/.local-output/capital-format-green-4.log`: eight methods in three suites, sub-cent full cost, EN/RU/JPY, original128-scale prices, exact100/3 EUR and non-money rejection. The prior runtime run exposed an unsupported128 quantization policy; Core's supported127 policy now preserves exact fractions outside that finite conversion.
+- Native workflow red confirms valid0.0001 Save remains disabled; parser/detail integration follows. Scoped strict lint/format and regenerated graph passed.

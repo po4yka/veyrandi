@@ -31,13 +31,24 @@ struct Localizer {
             .replacingOccurrences(of: "\u{00A0}%", with: "\u{202F}%")
     }
 
-    /// A unit price retains its exact original scale, independent of cash entry precision.
-    func unitPrice(_ money: Money) -> String {
+    /// Original capital amounts retain their exact scale, independent of cash entry precision.
+    func capitalAmount(_ money: Money) -> String {
         let parts = money.amount.canonicalString.split(separator: ".", omittingEmptySubsequences: false)
         let scale = max(money.currency.minorUnits, parts.count == 2 ? parts[1].count : 0)
         let style = Decimal.FormatStyle.Currency(code: money.currency.code, locale: locale)
             .precision(.fractionLength(scale))
         return money.amount.decimalValue.formatted(style).replacingOccurrences(of: "-", with: "\u{2212}")
+    }
+
+    /// A non-terminating remaining basis stays an exact reduced fraction with its currency.
+    func capitalAmount(_ quantity: ExactQuantity) -> String? {
+        guard case .money(let currency) = quantity.unit else { return nil }
+        let finite = try? MoneyCalculations.quantize(quantity, using: .init(scale: 127))
+        if let finite, !finite.quantization.wasRounded {
+            return capitalAmount(finite.money)
+        }
+        let value = quantity.value
+        return value.canonicalNumerator + "/" + value.canonicalDenominator + " " + currency.code
     }
 
     /// An exact amount in the system currency format; a sign appears only when `signed` is true.
