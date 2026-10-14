@@ -32,7 +32,9 @@ struct DecimalCoefficient: Sendable {
     /// The value as a decimal, or the error that `ExactDecimal.init(_:)` reports for a result that does not fit.
     func decimal() throws -> ExactDecimal {
         var digits = coefficient.magnitude.decimalString
-        if scale > 0 {
+        if scale < 0 {
+            digits += String(repeating: "0", count: -scale)
+        } else if scale > 0 {
             if digits.count <= scale { digits = String(repeating: "0", count: scale - digits.count + 1) + digits }
             digits.insert(".", at: digits.index(digits.endIndex, offsetBy: -scale))
         }

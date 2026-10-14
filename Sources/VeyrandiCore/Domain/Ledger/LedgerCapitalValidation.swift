@@ -1,0 +1,78 @@
+extension LedgerBook {
+    func validateCapital() throws {
+        try validateInvestments()
+        guard capital.debts.count <= 4096 else { throw DomainValidationError.outOfRange("debt portfolio") }
+        try PlanningValidation.unique(capital.debts.map { $0.debt.id })
+        try PlanningValidation.unique(capital.debts.flatMap { $0.terms.map(\.id) })
+        let inputs = try capital.debts.map { plan in
+            try plan.debt.metadata.require(spaceID: spaceID)
+            if let unit = plan.debt.definition.liabilityAccount {
+                guard units.contains(where: { $0.id == unit.id }) else {
+                    throw DomainValidationError.missingReference("debt liability unit")
+                }
+            }
+            if let target = plan.debt.definition.repaymentTarget {
+                guard planning.targets.contains(where: { $0.id == target.id }) else {
+                    throw DomainValidationError.missingReference("debt repayment target")
+                }
+            }
+            let input = try plan.calculation(events: events)
+            try DebtCalculationValidation.validateScope(input, space: spaceID)
+            if plan.debt.metadata.state.hasFinancialEffect { try DebtCalculationValidation.validateRecords(input) }
+            return input
+        }
+        try DebtPortfolioValidation.validateActualCaps(inputs)
+    }
+}
+
+extension LedgerCommandOperation {
+    func requireFinancialOwnerSpace(_ spaceID: SpaceID) throws {
+        if case .reviewedInvestmentOpening(let value) = self {
+            try value.source.position.metadata.require(spaceID: spaceID)
+        } else if case .reviewedInvestmentTrade(let value) = self {
+            try value.source.position.metadata.require(spaceID: spaceID)
+            try value.event.metadata.require(spaceID: spaceID)
+        } else if case .investmentAsset(let value) = self {
+            try value.asset.metadata.require(spaceID: spaceID)
+        } else if case .investmentHolding(let value) = self {
+            try value.position.metadata.require(spaceID: spaceID)
+        } else if case .debt(let value) = self {
+            try value.debt.metadata.require(spaceID: spaceID)
+        } else if case .reviewedDebtSettlement(let value) = self {
+            try value.source.debt.metadata.require(spaceID: spaceID)
+            try value.event.metadata.require(spaceID: spaceID)
+        } else {
+            try requirePlanningOwnerSpace(spaceID)
+        }
+    }
+}
+
+extension LedgerBook {
+    func requireDebtRepaymentAlone(_ command: LedgerCommand) throws {
+        if command.operations.contains(where: { if case .reviewedDebtSettlement = $0 { true } else { false } }) {
+            guard command.operations.count == 1 else {
+                throw DomainValidationError.invalidValue("debt repayment requires separate review")
+            }
+        }
+    }
+}
+
+extension LedgerBook {
+    func requireInvestmentTradeAlone(_ command: LedgerCommand) throws {
+        if command.operations.contains(where: { if case .reviewedInvestmentTrade = $0 { true } else { false } }) {
+            guard command.operations.count == 1 else {
+                throw DomainValidationError.invalidValue("investment trade requires separate review")
+            }
+        }
+    }
+}
+
+extension LedgerBook {
+    func requireInvestmentOpeningAlone(_ command: LedgerCommand) throws {
+        if command.operations.contains(where: { if case .reviewedInvestmentOpening = $0 { true } else { false } }) {
+            guard command.operations.count == 1 else {
+                throw DomainValidationError.invalidValue("investment opening requires separate review")
+            }
+        }
+    }
+}

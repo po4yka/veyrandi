@@ -4,11 +4,16 @@
     import VeyrandiApplication
     import VeyrandiCore
 
-    struct NativeAccountList: View {
+    struct NativeAccountList<Supplementary: View>: View {
         let root: RootDestination
+        private let supplementary: Supplementary
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @State private var addingAccount = false
+
+        init(root: RootDestination, @ViewBuilder supplementary: () -> Supplementary) {
+            self.root = root; self.supplementary = supplementary()
+        }
 
         var body: some View {
             let cutoff = NativeFinancialDay.current()
@@ -38,6 +43,7 @@
                 } footer: {
                     NativeBalanceDate(cutoff: cutoff)
                 }
+                supplementary
                 Section {
                     Button {
                         addingAccount = true

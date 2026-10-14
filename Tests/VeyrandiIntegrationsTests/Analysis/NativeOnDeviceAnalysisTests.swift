@@ -16,7 +16,7 @@ struct NativeOnDeviceAnalysisTests {
             Issue.record("Real on-device English model unavailable: \(readiness)"); return
         }
         let url = fixture.directory.appending(path: "analysis.sqlite")
-        let history = try SwiftDataAnalysisHistoryStore(storeURL: url)
+        let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: fixture.request.run.metadata.spaceID)
         let service = NativeAnalysisService(repository: fixture.repository, model: model, history: history)
         let before = try await fixture.repository.read(spaceID: fixture.request.run.metadata.spaceID)
         let prepared = try await service.prepare(fixture.request)
@@ -27,7 +27,7 @@ struct NativeOnDeviceAnalysisTests {
         #expect(completed.state == .validated)
         #expect(completed.failure == nil)
         #expect(completed.selection == .init(blocks: [.init(section: .balances, factIDs: prepared.facts.map(\.id))]))
-        let reopened = try SwiftDataAnalysisHistoryStore(storeURL: url)
+        let reopened = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: fixture.request.run.metadata.spaceID)
         #expect(
             try await reopened.records(
                 spaceID: prepared.source.spaceID, principal: prepared.source.principal, storeID: prepared.source.storeID

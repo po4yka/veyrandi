@@ -1,4 +1,5 @@
 #if os(iOS)
+    import Foundation
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
@@ -7,6 +8,8 @@
     struct PlanningRoot: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
+        @State private var draftRecovery: NativePlanningDraftSession?
+        @State private var selectedDraft: PlanningDraftRoute?
         @State private var editor: BudgetEditorRoute?
         @State private var goalEditor: GoalEditorRoute?
         @State private var cashEditor: CashBudgetEditorRoute?
@@ -47,13 +50,38 @@
                     Text.shell("Budgets")
                 }
                 goalsSection
+                NativePlanningDraftList(recovery: draftRecovery) { selectedDraft = PlanningDraftRoute(value: $0) }
             }
             .accessibilityIdentifier("shell.root.planning")
             .rootChrome(for: .planning)
-            .sheet(item: $editor) { route in NativeBudgetForm(input: route.input, locale: locale) }
-            .sheet(item: $goalEditor) { route in NativeGoalForm(input: route.input, locale: locale) }
-            .sheet(item: $cashEditor) { route in NativeCashBudgetForm(input: route.input, locale: locale) }
+            .task(id: ledger.spaceID) { await reloadDrafts() }
+            .onChange(of: ledger.financialRead?.basis) { _, _ in Task { await reloadDrafts() } }
+            .sheet(item: $selectedDraft, onDismiss: refreshDrafts) { draft in
+                NativePlanningDraftRestore(draft: draft.value)
+            }
+            .sheet(item: $editor, onDismiss: refreshDrafts) { route in
+                NativeBudgetForm(input: route.input, locale: locale, draft: nil)
+            }
+            .sheet(item: $goalEditor, onDismiss: refreshDrafts) { route in
+                NativeGoalForm(input: route.input, locale: locale, draft: nil)
+            }
+            .sheet(item: $cashEditor, onDismiss: refreshDrafts) { route in
+                NativeCashBudgetForm(input: route.input, locale: locale, draft: nil)
+            }
         }
+        private func refreshDrafts() { Task { await reloadDrafts() } }
+
+        private func reloadDrafts() async {
+            let model: NativePlanningDraftSession
+            if let draftRecovery, draftRecovery.ledger === ledger {
+                model = draftRecovery
+            } else {
+                model = NativePlanningDraftSession(ledger: ledger)
+            }
+            draftRecovery = model
+            await model.loadDrafts()
+        }
+
         private var newCashBudgetButton: some View {
             Button {
                 if let day = NativeFinancialDay.current(), let end = try? day.adding(days: 13) {
@@ -90,5 +118,10 @@
             }
         }
 
+    }
+
+    private struct PlanningDraftRoute: Identifiable {
+        let value: NativePlanningDraft
+        var id: UUID { value.id }
     }
 #endif

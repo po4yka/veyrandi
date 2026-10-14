@@ -19,49 +19,67 @@
         @State private var askDiscard = false
         @State private var typedAmount = false
         @FocusState private var focused: String?
+        @State private var recovery: NativePlanningDraftSession?
+        private let restoring: NativePlanningDraft?
         private let inputLocale: Locale
-        private var saved: Bool { submission?.saved == true }
-        private var busy: Bool { submission?.isSubmitting == true }
+        private var saved: Bool { submission?.saved == true || recovery?.saved == true }
+        private var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
         private var prepared: NativeGoalPrepared? { submission?.pending }
         private var failure: NativeLedgerSession.Failure? { submission?.failure }
 
-        init(input: NativeGoalInput, locale: Locale) {
-            _input = State(initialValue: input); inputLocale = locale
+        init(input: NativeGoalInput, locale: Locale, draft: NativePlanningDraft?) {
+            _input = State(initialValue: input); inputLocale = locale; restoring = draft
             let amount = input.original?.target.definition.target
             _amountText = State(
                 initialValue: amount?.amount.decimalValue.formatted(
                     .number.locale(locale).precision(.fractionLength(amount?.currency.minorUnits ?? 2))) ?? "")
             _showDeadline = State(initialValue: input.deadline != nil)
             _deadlineDate = State(initialValue: input.deadline.flatMap(NativeFinancialDay.display) ?? Date())
+            if case .goal(_, let text, let enabled, let day) = draft?.content {
+                _amountText = State(initialValue: text); _showDeadline = State(initialValue: enabled)
+                _deadlineDate = State(initialValue: NativeFinancialDay.display(day) ?? Date())
+            }
         }
 
         var body: some View {
             NavigationStack {
-                Group { if saved { completion } else { editor } }
-                    .navigationTitle(Text.shell(input.original == nil ? "New goal" : "Edit goal"))
-                    .toolbarTitleDisplayMode(.inline)
-                    .toolbar {
-                        if !saved {
-                            ToolbarItem(placement: .cancellationAction) {
-                                Button {
-                                    askDiscard = true
-                                } label: {
-                                    Text.shell("Cancel")
-                                }
-                                .disabled(busy || failure == .unknownOutcome)
+                Group {
+                    if saved {
+                        completion
+                    } else if recovery == nil || (recovery?.busy == true && submission == nil) {
+                        ProgressView()
+                    } else {
+                        editor
+                    }
+                }
+                .navigationTitle(Text.shell(input.original == nil ? "New goal" : "Edit goal"))
+                .toolbarTitleDisplayMode(.inline)
+                .toolbar {
+                    if !saved {
+                        NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button {
+                                askDiscard = true
+                            } label: {
+                                Text.shell("Cancel")
                             }
-                            ToolbarItemGroup(placement: .keyboard) {
-                                Spacer()
-                                Button {
-                                    focused = nil
-                                } label: {
-                                    Text.shell("Done")
-                                }
-                                .accessibilityIdentifier("native.goal.inputDone")
+                            .disabled(busy || failure == .unknownOutcome)
+                        }
+                        ToolbarItemGroup(placement: .keyboard) {
+                            Spacer()
+                            Button {
+                                focused = nil
+                            } label: {
+                                Text.shell("Done")
                             }
+                            .accessibilityIdentifier("native.goal.inputDone")
                         }
                     }
+                }
             }
+            .nativePlanningDraftLifecycle(
+                recovery: $recovery, restoring: restoring, input: rawContent, locale: inputLocale
+            )
             .interactiveDismissDisabled(!saved)
             .onChange(of: focused) { _, _ in typedAmount = false }
             .onChange(of: hidden) { _, _ in
@@ -72,7 +90,11 @@
             .onChange(of: deadlineDate) { _, value in if showDeadline { input.deadline = day(value) } }
             .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $askDiscard) {
                 Button(role: .destructive) {
-                    dismiss()
+                    Task {
+                        if let submission, !(await submission.reviewAgain()) { return }
+                        guard await recovery?.discard() == true else { return }
+                        dismiss()
+                    }
                 } label: {
                     Text.shell("Discard changes")
                 }
@@ -111,6 +133,7 @@
                     Text.shell("Saving a goal does not assign cash.").font(.footnote).foregroundStyle(.secondary)
                 }
                 .disabled(busy || prepared != nil)
+                NativePlanningDraftFailure(recovery: recovery)
                 if invalid || failure != nil { failureSection }
             }
             .accessibilityIdentifier("native.goal.form")
@@ -153,7 +176,7 @@
                         : "Check the goal fields and current source. Your entries remain available.")
                 if prepared != nil, failure != .unknownOutcome {
                     Button {
-                        submission?.reviewAgain()
+                        Task { await reviewAgain() }
                     } label: {
                         Text.shell("Review changes")
                     }
@@ -192,6 +215,23 @@
             guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
             return try? .init(year: year, month: month, day: day)
         }
+        private var rawContent: NativePlanningDraftContent? {
+            guard let date = day(deadlineDate) else { return nil }
+            var value = input; value.deadline = showDeadline ? date : nil
+            return .goal(value, amountText: amountText, deadlineEnabled: showDeadline, deadlineDate: date)
+        }
+
+        private func reviewAgain() async {
+            guard let fresh = try? input.startingFreshReview() else { invalid = true; return }
+            if let submission, !(await submission.reviewAgain()) { return }
+            guard await recovery?.discard() == true else { return }
+            input = fresh; invalid = false
+            if let rawContent {
+                let model = NativePlanningDraftSession(ledger: ledger)
+                recovery = model
+                await model.start(content: rawContent, locale: inputLocale)
+            }
+        }
         private func save() {
             guard !busy else { return }
             do {
@@ -205,7 +245,15 @@
                     guard model.prepare(review) else { invalid = true; return }
                 }
                 focused = nil; invalid = false
-                Task { await model.submit(at: Date()) }
+                Task {
+                    guard let recovery, let review = model.pending else { invalid = true; return }
+                    if let rawContent { recovery.updateInput(rawContent) }
+                    guard await recovery.stage(review.command, expectedBasis: review.expectedBasis, at: Date()) else {
+                        invalid = true; return
+                    }
+                    await model.submit(at: Date())
+                    if model.saved { await recovery.finishAccepted() }
+                }
             } catch { invalid = true }
         }
     }

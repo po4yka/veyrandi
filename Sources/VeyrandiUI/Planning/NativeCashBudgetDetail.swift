@@ -54,9 +54,11 @@
                     }
                 }
             }
-            .sheet(item: $editor) { route in NativeCashBudgetForm(input: route.input, locale: locale) }
-            .sheet(item: $assignment) { route in NativeCashBudgetAssignmentForm(input: route.input, locale: locale) }
-            .sheet(item: $use) { route in NativeCashBudgetUseForm(input: route.input, locale: locale) }
+            .sheet(item: $editor) { route in NativeCashBudgetForm(input: route.input, locale: locale, draft: nil) }
+            .sheet(item: $assignment) { route in
+                NativeCashBudgetAssignmentForm(input: route.input, locale: locale, draft: nil)
+            }
+            .sheet(item: $use) { route in NativeCashBudgetUseForm(input: route.input, locale: locale, draft: nil) }
         }
         private func terms(_ source: NativeCashBudgetSource) -> some View {
             Section {

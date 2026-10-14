@@ -269,3 +269,266 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - Parent minimal snapshot public lane passed29Shell methods2suites and7actual executor methods2suites after successful188.94s whole-graph build. Scoped strict lint passed; unsigned arm64/x86_64 Simulator build succeeded. Latest native cash UI is rebased into the minimal graph; final source check follows.
 
 - Rebased latest cash UI/graph unsigned arm64/x86_64 Simulator build also succeeded in `executor-rebased-sdk-build.log`. The independent snapshot keeps Data UI and native raw-form integration separate; no native executor race/relaunch or combined inventory acceptance is claimed.
+
+## Authenticated local backup artifact
+
+- `b/backup-protection-red-3.log`: successful graph build and actual real-SwiftData archive reached encryption refusal. `b/backup-protection-green.log`: three methods passed with real CryptoKit AES.GCM, fresh key/nonce, disk roundtrip, wrong-code/tamper and bounds rejection. No OS delivery or complete backup scope is claimed.
+- The recovery code is separate from the artifact and redacted in reflection. Current authenticated envelope records format/purpose/artifact identity. Native review, file delivery and restore remain separate open behaviors.
+- Independent parent snapshot updated the regression setup to the current trusted `expectedBasis` contract; compile-only stale label failure received no behavioral credit. `backup-protection-tests-2.log` passed all three methods in 0.051s after a successful5.16s incremental build. Scoped strict lint/format and strict OpenSpec validation passed.
+
+## Scoped raw Planning draft session
+
+- A public session runtime red first rejected three unavailable actions; strengthened identity cases then produced five actual failures before the guard fix. Combined `a-defaults/planning-session-guards-executor-green.log` passed39Shell methods/4suites and7real executor methods/2suites.
+- Typed incomplete fields publish immediately and retain exact scoped input with CAS on pause. Exact common reviews retain original operation, digest and full basis before dispatch. Unresolved pointers cannot authorize changed payloads; owner/kind/source/date/period identities are checked. Accepted receipts permit cleanup, while abandonment uses the required durable executor.
+- The first integrated native attempt compiled but failed before setup because fresh registry bootstrap had no ledger header. This receives no UI acceptance credit. Native pause/relaunch and broader Planning remain open.
+- Independent parent current-contract snapshot `raw-session-tests.log` passed5methods in0.008s. Scoped strict lint/format and OpenSpec validation passed; the integrated arm64/x86_64 Simulator build compiled these paths. Native acceptance remains blocked on separate registry bootstrap correction.
+
+## Accepted personal debt owner foundation
+
+- Core and real SwiftData public runtime reds compiled and reached unsupported debt commands. `a-defaults/owner-green.log` passed two methods/two suites after56.95s graph build. Noncash owed principal100EUR leaves cash500 unchanged; reopening retains exact trusted basis, original retry returns original receipt, and current-format archive/private restore remap identity without granting imported execution authority.
+- An independent integrated arm64/x86_64 native debt/data SDK build compiled all owner sources. The native debt owner route and repayment remain open; this foundation does not close Capital or claim native acceptance. Fresh development book storage is required; existing earlier files are preserved without compatibility decoding.
+- Parent isolated `debt-owner-tests.log` passed Core1 and real SwiftData1 methods in separate test bundles after86.58s build with no compiler warnings. Only owner creation/replay/restore is verified; repayment and native route acceptance remain open.
+
+## Fresh development debt storage
+
+- The unreleased debt catalog changes the current book format directly. App composition now uses a fresh debt ledger and space identity, preserves earlier development book files and retains the original person-preference stores. Isolated native test namespaces are unchanged. No migration or legacy decoder is added.
+- Parent minimal owner snapshot unsigned arm64/x86_64 `debt-fresh-store-build.log` succeeded; scoped strict lint passed. This verifies compilation, not physical device or whole inventory acceptance.
+
+## Durable local book registry
+
+- Real SwiftData public tests exercise validated archive roundtrip, private restore, original receipt replay, source scope, selection, fresh creation, guarded retirement, before-save/read-only failure, unknown acknowledgement and deferred cleanup. Earlier lifecycle batches passed; the original fresh-creation path mismatch was fixed without loosening its contract.
+- Registry-first startup had a runtime `invalidArchive` red for a never-created ledger. Bootstrap now installs a trusted empty header/book only when the registry has never been initialized and no ledger/WAL/SHM exists. An existing registry row, including no selected book after deletion, never bootstraps the old namespace. Existing invalid or wrong-scope ledgers are not overwritten.
+- Parent isolated `registry-lifecycle-tests.log` passed15methods/8suites in0.229s with current debt format and full-basis contracts. Strict owned lint/format, OpenSpec validation and diff-check passed. This is storage/registry evidence; native chooser, restore, deletion and cleanup-retry UI remain open.
+
+## Retired draft store isolation
+
+- Original real-store retirement tests failed with six actual issues before guards. Entry and Planning draft constructors and read/write/remove/CAS operations now check the exact space retirement inside the keyed storage gate before opening or saving. Accepted retirement cannot let a previously mounted draft actor recreate a deleted book before cleanup finishes.
+- Parent isolated `draft-retirement-tests.log` passed2methods in0.096s; strict scoped lint/format and OpenSpec validation passed. Source-level storage isolation is verified; broader native deletion/cleanup routes remain open.
+
+## Native incomplete Planning pause and recovery
+
+- Native missing Pause runtime red preceded the form routes. All six native Planning forms now retain typed incomplete inputs and exact common-review pointers before dispatch. Root-owned loading and item presentation fix two observed lazy-section failures; no empty lazy section owns required loading or sheet state.
+- Actual iPhone relaunch journey passed76.347s: raw12. andEUR/name/cycle remain unchanged, correction20 saves once, another relaunch has one budget and cash500. Combined final lazy-source run passed5methods: encryptedfile delivery71.164s, explicit future release157.381s, matched actual consumption150.877s, goal funding66.521s and pausedbudget76.347s. Exact actions and financial results remain checked.
+- Parent public minimal snapshot passed5draft +11durable review methods (16total) and18Entry/Planning submission methods. Three caller assertions were updated for the required async guarded-abandonment contract; the preceding compile-only failures have no behavior credit. Strict scoped lint/format, OpenSpec and diff checks passed; integrated arm64/x86_64 builds succeeded.
+- Independent critique found indistinct cycle rows and empty Saved context. Cycle unit/Interval labels are distinct; Saved name/currency/limit come from accepted journal facts and matching current revision. Final create150/correct200/two-week relaunch native test passed106.715s. The old expectation for uppercase Weeks was corrected to exact localized2 weeks after readonly SQLite proved the accepted weeks2 schedule; kept AX confirms Repeat every,2 weeks. Parent inspected retained incomplete and accepted200 renders.
+- Broader pause/unknown/storage/hidden/RU/light/iPad and full native inventory acceptance remain open. Native runtime invalid-frame warnings are retained for diagnosis, not suppressed.
+
+## Reviewed local personal debt repayment
+
+- Actual public unsupported repayment red preceded the typed compound operation. Core now accepts one immutable reviewed settlement with its linked actual event under current full basis, original debt owner, financial day/timezone, exact original currency and explicit overpayment confirmation. Parts remain separate principal/interest/fee facts; direct linked-actual changes cannot leave dangling effective debt settlement. This is local accounting and grants no provider execution authority.
+- A real SwiftData/public suite passed10methods/4suites:70 from500 produces cash430/principal30; next40 rejects without explicit credit confirmation and then yields cash390/principal0/credit10. Before-save/read-only failure leaves accepted state unchanged; lost acknowledgement and next-day original replay resolve once. Stale/midnight/linked-actual Trash, current archive/private restore and separate portions are checked. An additional receivable70 public regression yields cash570/principal30.
+- Parent isolated `debt-repayment-tests.log` passed4real repository +22Core/legacy +4Application methods after100.22s build. Scoped strict lint/format, OpenSpec and diff checks passed. The integrated unsigned arm64/x86_64 builds succeeded; installed native owner100/repayment70/relaunch passed original99.569s aggregate and corrected91.406s method.
+- Parent and independent critique inspected debt review/detail; final review names owner/direction/account, original portions, date, cash430/principal30 and explicit Save repayment with canonical onTint ink. No native incoming/FX/dated terms/payoff/raw-draft or full Capital acceptance is claimed.
+
+## Native personal debt owner and repayment commands
+
+- Native missing New debt runtime red reached after accepted cash500. Capital now has typed noncash debt creation/correction, explicit currency/direction/opened date/accrual choice, saved detail/history and reviewed local repayment using existing Core calculation and required durable executor. The account-list supplementary section preserves Overview callers explicitly.
+- Actual installed iPhone creation100 then repayment70/relaunch passed: cash500 remains unchanged on debt creation, review shows cash430/principal30, and restart retains one settlement. Original method passed99.569s aggregate; corrected owner/direction/Account/Save repayment/selected onTint ink method passed91.406s. Parent viewed final exact values/date/name/direction, readable contrast and retained settlement; independent critique drove those corrections.
+- Parent minimal owner preparation/recovery snapshot passed real persistence2methods and Application1method after88.04s build. Strict scoped lint/format/OpenSpec/diff and integrated unsigned arm64/x86_64 builds passed. EN/RU catalog entries are included; actual RU/light/larger text/iPad/incoming and broader debt FX/dated terms/payoff/raw-draft recovery remain open. Capital/inventory is not closed.
+
+## Full native semantic analysis and import cleanup
+
+- Full corrected snapshot `current-native-reviewed-corrections` passed `build-gate -- mise exec -- ./tools/analyze.sh`, terminal0. The fresh unsigned test build covers all1086 first-party Swift files; four semantic groups cover1086/1086 with zero violations. Required imports are retained; no rule or compiler diagnostic was suppressed. The prior full run exposed13 unused imports. This bounded commit removes the11 imports in existing main files; the other two belong to app/Data work that remains separate.
+- TDD is not applicable to this import-only refactor. It changes no financial or interface behavior. The compiler and semantic checks above supply validation; broader repository and native inventory acceptance remain open.
+
+## Exact native quantity and unit-price entry
+
+- Public parser runtime red passed compilation and reported5 expected issues. The final128-scale follow-up observed a valid tiny price being refused before the bound was corrected. Application now parses exact localized input with the caller's declared scale0...128 and Core significant-digit/exponent bounds. Quantity callers keep their declared precision; money entry still uses currency minor units and requires original cash precision. Ambiguous separators, incomplete text and malformed grouping are rejected without changing magnitude.
+- Parent isolated `investment-number-commit` passed `build-gate -- mise exec -- swift test --jobs 4 --filter 'NativeLocalizedDecimalInputTests|NativeInvestmentUnitPriceTests|LocalizedMoneyInputTests' -Xswiftc -warnings-as-errors`, terminal0. Final128 source passed5Application +7Card methods in3suites after8.02s incremental build; existing22cash table cases remain green. Initial cold graph passed after124.63s. Scoped strict lint/format and generated project checks passed. Unit-price display is committed separately; native investment and full inventory acceptance remain open.
+
+## Exact native unit-price display
+
+- The unit-price formatter preserves the original exact fractional scale, including128 places, in the person's locale and original currency. Cash formatting remains unchanged. Actual public red preceded the formatter; sub-cent EN/RU, zero/negative, JPY and maximum decimal shape regressions pass.
+- Parent combined exact-value regression passed7Card methods/2suites and5Application methods/1suite, terminal0. The22 existing cash-entry table cases remain green. Scoped strict lint/format and generated project checks passed. This is formatting evidence; native investment route, RU layout and full Capital acceptance remain open.
+
+## Exact native ownership percent display
+
+- Actual public runtime red reported4 issues across3 methods: tiny valid ownership rounded to zero and Russian percent spacing differed. The shared formatter preserves Core-supported original ratio precision through128 fractional places and Russian narrow nonbreaking space. New owner input limits percent scale to126 so division by100 remains within Core bounds; that native input change remains in its separate owner route slice.
+- Parent `ownership-format-independent.log` passed10Card methods/3suites plus5Application methods/1suite after9.56s build, terminal0. Tests cover tiny EN/RU percentages, smallest supported ratio, zero/full/half ownership, unit prices and existing cash-entry regression. Strict scoped lint/format and project generation passed. This is exact formatting evidence, not native layout or full Capital acceptance.
+
+## Confirmed Entry discard and fresh review
+
+- Actual earlier session red reported10 issues across the confirmed-discard/fresh-review boundary. Discard and correction now resolve or abandon the exact original operation/digest at the authoritative command receipt boundary before removing raw input or assigning a fresh operation. Accepted original receipts remain Saved; unresolved outcomes remain recoverable. Retained entered amounts, original event/component identities and source input remain unchanged.
+- Parent isolated `entry-recovery-independent.log` passed21Entry session methods and3 archived-category characterization methods after94.29s build, terminal0. Existing actual underlying executor/store isolation and original receipt regressions remain green. Scoped strict lint/format and project generation passed. The category advisory is committed separately; native unknown/discard/failure and broader Entry acceptance remain open.
+
+## Retained archived classification in native correction
+
+- Native correction now names an exact original archived category and explains that it can be kept on that accepted record. Missing, stale or newly selected archived categories remain unavailable; fresh and repeated entries cannot acquire archived classification. This is an advisory/label correction of the existing financial contract, so production TDD is not applicable.
+- Three public characterization methods passed independently in0.017s within the parent Entry regression after94.29s graph: original retained category and classification identity, fresh/repeated rejection, and another archived-category rejection. Scoped strict lint/format, EN/RU catalog and project generation checks passed. Native archive-owner route and adverse-category visual acceptance remain open.
+
+
+### Actual local delivery readback
+
+- Public red: `b/data-readback-red-bootstrap-boundary-green.log`, two verifier methods with five expected issues; the real selected-file readback was absent.
+- Green: `data-foundation-current/.local-output/data-independent.log`, gated Swift package filtered Data/Restore/Local tests, exit 0. The real reader covers exact 150,000-byte data, mismatch past the 64 KiB boundary, truncation, missing/directory/oversized input and cancellation.
+- Native integration already observed with the same reader: `complete-data-native-positive-2.xcresult`, actual protected backup, selected Files destination and verified original bytes; restore/Open/relaunch passed in 109.941 seconds. Hidden adversarial review passed in 122.940 seconds on the dedicated iPhone 17.
+- Scoped SwiftLint and swift-format passed. This commit adds selected-file verification only; native presentation and durable delivery remain separate work.
+
+
+### Retired local analysis stores
+
+- The analysis-history adapter requires its selected space identity and rejects initialization, reads and saves after that book is retired. The app and actual-store callers supply the identity.
+- Public actual-store red/green was observed in `b/analysis-retirement-*.log`; independent gated Data/Restore/Local regression passed in `data-foundation-current/.local-output/data-independent.log` (27 Persistence methods in 13 suites, 29 Integration methods in 10 suites; exit 0).
+- All affected files pass scoped format and strict lint. The broader lint command found two pre-existing formatting failures in NativeRecordActions and NativeRecordRecoveryTests; no affected Data/Analysis file failed. This slice does not implement live cloud or provider deletion.
+
+
+### Complete selected-book capture
+
+- Public expected red: `b/data-capture-red-2.log`, two missing-capture/future-basis issues; `b/data-capture-boundaries-red-3.log`, an actual ledger commit during a second draft read incorrectly published a ready snapshot.
+- Independent green: `data-capture-current/.local-output/capture-independent-4.log`, gated Swift package filtered archive/capture/registry/recovery tests, ten methods in four suites, exit 0. This includes actual ledger, raw Entry and Planning drafts, pending and cancelled commands, retained analysis, five person stores and isolated authentication preference.
+- Capture compares repeated source-family, person and registry reads; failed or changed data cannot publish a complete archive. Imported pending inputs remain read-only provenance. This is stable read verification, not a cross-file transaction.
+- The current format directly requires raw Planning drafts and cancelled-command history. No prior-format decoder or migration is supplied. Protected pending restores are a separate next slice.
+- All affected source/tests pass scoped strict lint and format. The first independent attempt failed only on an updated required analysis-space caller; no runtime-red credit was assigned to that compile failure.
+
+
+### Reviewed immutable local delivery
+
+- Expected public red: `b/data-delivery-red.log` (two missing preparation failures) and `b/data-delivery-job-red.log` (three methods, twelve missing approval/acknowledgement issues).
+- Independent gated green: `data-delivery-commit/.local-output/delivery-independent.log`, six methods in two suites, exit 0. Real current archive encoding and CryptoKit protection are exercised; readable disclosure and separately reviewed recovery code are mandatory.
+- Failed, unknown and cancelled delivery retain the same original artifact bytes and recovery code. Each attempt has a distinct identity; wrong artifact and prior-attempt callbacks reject. Preparation and ready status are not proof of delivery.
+- Scoped strict lint/format and regenerated project passed. These job states are in memory; durable relaunch retention remains open.
+
+
+### Original authenticated restore recovery
+
+- Adds authenticated artifact identity, explicit selected-book or empty-registry restore authority, protected retained original restore intents and original receipt lookup. Code re-entry rebuilds the same digest and destination identities; imported history grants no execution authority.
+- Expected public red and adapter green were observed in the bounded restart/encrypted-restore work recorded under `b/`. Root independent gated green: `restore-original-commit/.local-output/restore-original-independent-3.log`, ten Persistence methods in four suites and fourteen Integration methods in five suites, exit 0.
+- The tests use real CryptoKit and actual SwiftData/files for authentication, separate purpose keys, restart/re-entry, changed scope/code/artifact, cancellation and original receipt replay. Source construction opens only the reviewed registered book.
+- Higher-layer native integration observed with these APIs: encrypted backup/selected-file verification/restore/Open/relaunch passed; the last-book deletion followed by empty-registry relaunch and original backup restoration passed in 131.191 seconds (`empty-restore-native-positive-2.xcresult`).
+- Scoped33-file strict lint/format and regenerated project passed. Two integration attempts had required-authority fixture compile errors only; they were corrected without weakening runtime assertions. Crash staging, protected-input capture and native presentation are separate subsequent commits.
+
+
+### Restore retirement and deferred owned-file cleanup
+
+- Accepted deletion retires affected protected restore inputs and original destination identities. A later restore cannot reuse a retired source, destination or prior operation to recreate deleted data.
+- Cleanup uses the durable original deletion receipt and current registry basis; pending cleanup can be listed and retried after process restart. Other local books and separately saved backups remain intact.
+- Independent gated green: `restore-retirement-commit/.local-output/restore-retirement-independent.log`, five Persistence methods in three suites plus three Integration methods in two suites, exit 0. The tests use actual files/registry reopen, retirement rejection and deferred original cleanup.
+- Scoped strict lint/format and regenerated graph passed. The same native accepted deletion and retained external backup journey passed separately; unknown/deferred native visual paths remain open.
+
+
+### Crash-safe original restore staging
+
+- Actual process-death red: `b/restore-process-interruption-red-3.log`, a child exits 73 after destination files are installed but before registry acceptance; retry incorrectly conflicted. Cleanup red: `b/restore-stage-retirement-red-2.log`, cancellation/deletion left the original private staging directories.
+- Independent gated green: `restore-crash-commit/.local-output/restore-crash-independent.log`, one Persistence method plus eleven Integration methods in four suites, exit 0. The process terminates without rollback; retry produces only the original receipt.
+- Durable opaque reservation and per-directory proof bind staging to the original digest, registry identity and destination IDs. Foreign files, changed proof, unreserved paths and symlinks are preserved and refused. Cancellation saves its original tombstone before owned cleanup; direct registry restore cannot bypass it.
+- Scoped strict lint/format and regenerated graph passed. The current-schema native backup/restore and last-book deletion/restore journeys passed separately. Restart listing for failed cancellation cleanup remains open.
+
+
+### Exact decimal exponent shifts
+
+- A valid ownership fraction at scale 128 failed a percent round trip through Foundation division. The exact coefficient representation now shifts decimal powers without rounding, floating-point conversion or changing general division and cash quantization.
+- Public expected red: two scaling methods with eleven issues. Agent final green `investment-exact-scaling/handoff.md` records 45 methods across Core/Persistence/Card/Application, including seven shift cases, unsupported shifts/results and fraction10^-128 to percent10^-126 to original.
+- Root reviewed all three files; scoped strict lint/format and regenerated graph passed. Application percent-conversion callers are committed with their owner/opening foundations; this slice supplies the exact Core primitive only.
+
+
+### Exact original capital amount display
+
+- Generalizes exact unit-price formatting as `capitalAmount(Money)` and updates every current caller. Cash display still uses minor-unit precision. Monetary quantities show an unrounded finite decimal when supported by Core, otherwise their exact reduced fraction and ISO currency.
+- Gated green `capital-format-commit/.local-output/capital-format-green-4.log`: eight methods in three suites, sub-cent full cost, EN/RU/JPY, original128-scale prices, exact100/3 EUR and non-money rejection. The prior runtime run exposed an unsupported128 quantization policy; Core's supported127 policy now preserves exact fractions outside that finite conversion.
+- Native workflow red confirms valid0.0001 Save remains disabled; parser/detail integration follows. Scoped strict lint/format and regenerated graph passed.
+
+
+### Durable investment owners and manual quote preparation
+
+- Durable asset/holding owners preserve full quantity, ownership, original basis, opening lot identity and selected quote history. Creation is noncash; private restore retains original facts without execution authority.
+- Expected public red `a-investment-owner-red.log` had two owner/rational issues. Independent gated green `investment-owner-commit-current/.local-output/owner-independent.log`: eleven Persistence methods in five suites, four Core methods in four suites, three Card methods and nine Application methods including debt regressions, exit 0. Agent broader owner suite passed67 Core methods.
+- Actual-store tests cover restart/archive/private restore, unknown basis, before-save/read-only failure, lost acknowledgement and original replay. Manual quote preparation changes valuation and retained price facts only. Percent conversion uses the tested exact exponent shift.
+- Closed operation consumers include scope checks and common native review rendering. Six EN/RU labels are retained. Scoped format and strict lint with repository nested test budgets passed; graph regenerated from current HEAD. Native owner/quote routes, trades and opening correction remain separate commits.
+
+
+### Current investment development namespace
+
+The current investment schema opens a fresh development ledger and space identity under Veyrandi/investment-native. Earlier debt/other development folders are retained. The person preference parent remains Veyrandi; no migration, old decoder, data deletion or preference reset is added. The isolated native test namespace is unchanged. This is a source configuration correction; fresh-store native investment creation was observed separately.
+
+
+### Canonical Planning review clocks
+
+- Public red: four legitimate UTC goal/cash assignment and consumed/released reviews were rejected after preparation retained Foundation's GMT identifier (`a-planning-draft-review-boundaries.log`).
+- Matching now normalizes through the same TimeZone initializer used by preparation. Invalid or genuinely different zones still reject; source identity and financial effects do not change.
+- Independent gated green `planning-clock-commit/.local-output/planning-clock-independent.log`: five methods, three methods in two suites and four Application methods; exit 0. Agent isolated clock capture covers24 cases.
+- Scoped strict lint/format and regenerated graph passed. Named cash-budget operation cardinality remains a separate confirmed fix.
+
+
+### Atomic local investment trades
+
+- Reviewed buys/sells bind full source/store/principal/access/generation, original owner, cash unit, stable event/movement/trade/lot identities and financial day. Local accounting records grant no broker execution authority.
+- Independent gated green `investment-trade-commit/.local-output/trade-independent.log`: ten actual-store/Core methods in five suites and seven Application methods including debt regressions, exit 0. Agent broader trade suite passed142 methods.
+- Worked records verify buy5/gross60/fee2 changes cash500 to438 and quantity10 to15/full basis100 to162; sale3/gross45/fee1 changes cash to482, quantity to12/FIFO basis to132/realized gain14. Failure, read-only, original replay and same-generation cash ownership guards are covered.
+- Closed wire/scope/trusted-basis/native review consumers are updated. Scoped strict lint/format and regenerated graph passed. Native trade forms and actual positive buy/sell journeys remain separate work.
+
+
+### Exact named cash-budget review composition
+
+- Public expected red: a duplicated funding-target operation could replace the required new category while the raw cash-budget matcher accepted the intent. Core rejected duplicate identity later; no cash loss was observed.
+- The boundary now requires exactly one expected target and budget, plus exactly one matching category only when category creation was requested.
+- Independent gated green `planning-cardinality-commit/.local-output/planning-cardinality-independent.log`: five methods in two suites, including24 clock/scope cases and the composition regression, exit 0. Scoped strict lint/format and current-HEAD graph passed.
+
+
+### Actual-store cash Planning submission regressions
+
+- Adds public UI-controller tests backed by actual SwiftData ledger/review/draft/default stores and the real reviewed executor. The test target now reuses the existing UI module; no production or external dependency is added.
+- Budget before-save failure preserves accepted cash and original review until checked abandonment. Assignment and release failures retry exactly one allocation/use, preserve openings/events, and do not resubmit after acceptance. Competing candidates cannot replace an existing pending review.
+- Gated green `planning-submission-tests/.local-output/submission-boundary-green-3.log`: three actual-store methods, exit 0. The observer injects a real pre-save failure; no fake accepted financial result is supplied. Earlier compile failed only on the test's defining-module import.
+- Test-only expansion needs no behavior red; fixtures retain independent expected journal/allocation/use and cash facts. Scoped strict lint/format and regenerated current graph passed. Overall coverage floor is checked separately.
+
+
+### Planning raw continuation and fresh-review boundaries
+
+- Test-only public regressions cover all six closed families, accepted owner commands, raw corrections, exact reviewed pointers and owner substitution under the same operation ID. Foreign principal/store/access, generation, locale, units and revision reject; accepted-generation raw recovery retains exact current facts.
+- Independent gated green `planning-continuation-commit/.local-output/planning-continuation-independent.log`: twelve Application methods in four suites plus existing Shell/disk cases; exit 0. Fresh unaccepted periods are checked by independent financial definitions because they mint new identities. Accepted original commands are compared exactly.
+- Agent targeted merged coverage: Continuation50/50, FreshReview16/16, Review194/196 lines; this is not an aggregate floor claim. No continuation/fresh production behavior changed, so a behavior-red cycle is not applicable. Scoped strict lint/format and current graph passed.
+
+
+### Reviewed noncash investment opening correction
+
+- Corrects initial quantity/ownership/full cost/date/account/policy through a separate full-basis reviewed operation. Stable opening lot identity survives zero/reactivation. Retained trades/movements/disposals/corporate history or multiple lots require another route. Cash/events remain unchanged.
+- Independent gated green `investment-opening-core-commit/.local-output/opening-core-independent.log`: sixteen actual-store methods in eight suites and fourteen Application methods in six suites. After trusted-basis guard refactoring, `investment-opening-core-final-commit/.local-output/opening-basis-green.log` passed eighteen methods in ten suites and thirteen Application methods in seven suites, exit 0.
+- Exact0.0001 and128-scale ownership, foreign/stale/wrong-lot/currency/date, compound operations, actual before-save/read-only/lost-ack/replay/reopen/private restore are covered. Common review and trusted-basis consumers are exhaustive; no lint suppression was added.
+- Higher native10→12/cost100→0.0001 review/save/Done/relaunch/single-owner/cash500 journey passed in869.258 seconds. Scoped strict lint/format and graph passed. Native UI/parser are separate commits; hidden/RU/iPad/native fault branches remain unverified.
+
+
+### Actual Difference card renderer regressions
+
+- Ten existing fixture variants render through SwiftUI ImageRenderer and native Vision: positive/negative exact values, hidden disclosure, incomplete one/multiple currencies, Russian, long names, dark estimated page, empty and error. A same-content narrow/wide case checks complete text and vertical adaptation.
+- Agent gated `a-difference-render-line-pixels.log` passed two parameterized methods/ten variants in74.170 seconds; frozen import-only build passed separately. Root reviewed the hidden render and all three test files, with scoped strict lint/format and current graph passing.
+- Vision locates text lines and reads their original pixels; no currency/digit substitution, expected-word dictionary or expectation-based retry. Initial full-image OCR failures were retained as diagnostics, not product defects or passing evidence.
+- Test-only existing behavior needs no feature red. These macOS render tests do not prove iOS Dynamic Type, VoiceOver, menu actions or installed-app integration. The actual frames remain inspection artifacts; no snapshot baseline is recorded or accepted.
+
+
+### Exact readable record CSV projection
+
+- Public red followed actual accepted opening/expense/counterparty records. Independent gated green `record-csv-commit/.local-output/csv-independent-2.log`: two methods, exit 0, including an independent quoted CSV reader and empty accepted book.
+- Nineteen stable columns retain canonical exact amounts beyond binary64 integer precision, ISO currencies/dates, IDs and lifecycle state. Each row is an original opening or account movement; repeated component facts are not independent expenses.
+- Every nonempty freeform account/counterparty/note receives a permanent literal [text] marker before RFC quoting. Original stored text is unchanged. Output has an incremental64MiB bound. It omits draft/preferences/revision history and is not a restore archive.
+- Scoped strict lint/format and regenerated graph passed. The first Root attempt targeted a later archive initializer; current-schema callers were corrected without changing record assertions. Native format choice/file delivery and spreadsheet coercion remain unverified.
+
+
+### Native investment owner and manual valuation routes
+
+- Capital opens real noncash holding creation/detail and manual price review/correction. Original quantities, ownership, full basis, ISO currency and observed date remain visible; exact capital amounts use the shared formatter. Input labels wrap vertically.
+- Native positive `investment-native-owner-price-positive-2.xcresult` passed154.734 seconds: cash500, quantity10/full basis100/ownership50%, quote20 to owned value100, relaunch and quote25 correction to125, with cash/quantity/basis unchanged.
+- Real first-create sub-cent workflow red62.139 seconds rejected valid0.0001; exact capital parsing and detail now passed78.625/77.862-second native runs while preserving cash500. The ordinary cash parser remains unchanged.
+- Current unsigned SDK/native integration compiled these source paths. Scoped strict lint/format and current graph passed; reviewed standard EN captures are legible. This commit retains only owner/price tests; trade and opening-edit route tests are committed with their own UI. RU/largest/iPad/hidden/failure visual acceptance remains open.
+
+
+### Investment asset metadata correction preparation
+
+- Captures the original asset and full source basis; explicit name/symbol/unit/precision changes keep identity/kind, quotes, selected quote, source freshness, corporate facts, holdings and cash unchanged. Core preflight rejects incompatible retained quantity precision.
+- Agent public unavailable red preceded implementation. Independent gated `investment-metadata-core-commit/.local-output/metadata-independent.log` passed one public method in one suite, including unchanged price/holding/cash, incompatible precision and stale/foreign source checks.
+- Scoped strict lint/format and regenerated graph passed. The real native missing-Edit route red passed setup/detail and failed at the expected absent command in94.342 seconds. Native metadata UI/save/relaunch is the next slice.
+
+
+### Native original investment opening Edit
+
+- Detail opens exact original fields, separately shows original/corrected quantity, ownership, basis/date/currency/account/policy, and retains the same reviewed candidate before Save. Original unknown outcomes use checked retry/discard; accepted facts remain inspectable. Display-only space name comes from existing ShellState; financial authority remains the captured full basis.
+- Missing-route native red88.796 seconds followed real noncash owner creation. Native route82.157 seconds and first-create sub-cent77.862 seconds passed. Full correction `investment-opening-correction-native-green-4.xcresult` passed869.258 seconds:10→12,100→0.0001,50% unchanged, original facts, checked Save/Done, cash500, relaunch, one owner, reopened exact cost.
+- A fixture initially tapped the lazy Done row before scrolling; bounded scrolling corrected it without changing any financial assertion. Several iOS27 animation-idle waits made the final run slow. Standard EN/dark editor/review/Saved captures received independent review; Root inspected reopened0.0001 detail.
+- Main-only unsigned both-architecture build-for-testing passed (`opening-main-sdk.log`), avoiding a dependency on unfinished Data UI. Scoped strict lint/format and current graph passed. Native hidden/RU/largest/iPad/date/account/policy/fault cases remain open.
+
+
+### Native reviewed investment Buy and Sell
+
+- Capital detail opens explicit side, original scoped cash account, exact quantity/gross/fee/date and cost-policy review. The same candidate is retained before Save; failure/check/discard uses its original operation and digest. Actual ledger acceptance preserves one linked cash event and lot history.
+- Missing Buy native route red preceded implementation. Real native DatePicker selected yesterday; investment-buy-sell-native-positive-1.xcresult passed173.924 seconds: cash500→438→482, quantity10→15→12, FIFO basis100→162→132 and realized gain14, followed by relaunch and original-owner detail. Bounded scrolling finds lazy Done without weakening financial assertions.
+- Root inspected buy/sell review and accepted detail captures: visible standard EN/dark values and actions are readable. Lower review rows require normal scrolling. Unsigned main-only both-architecture build-for-testing passed trade-main-sdk-retry.log after a disk-full lipo failure; only completed generated caches were removed. Scoped strict lint/format and regenerated graph passed.
+- Retained common-review projection/selection completeness, other cost policies, hidden/RU/largest/iPad and native fault acceptance remain open. This bounded route does not close all Capital or inventory work.

@@ -14,6 +14,8 @@ private actor EntryTestRepository: LedgerRepository {
     var failRead = false
     private var failReadAfterCommit = false
     var commands: [LedgerCommand] = []
+    private var rejectBeforeAcceptance = false
+    func rejectOriginalSave(_ value: Bool) { rejectBeforeAcceptance = value }
     init(_ book: LedgerBook) throws { self.book = book; owner = try .init(displayName: "Synthetic entry owner") }
     func setFailures(acknowledgement: Bool, read: Bool) {
         failAcknowledgement = acknowledgement
@@ -39,6 +41,7 @@ private actor EntryTestRepository: LedgerRepository {
             return try .init(application: book.applying(command, at: instant), read: engineRead())
         }
         guard expectedBasis == (try engineRead()).basis else { throw DomainValidationError.conflict }
+        guard !rejectBeforeAcceptance else { throw EntryTestFailure.storage }
         let result = try book.applying(command, at: instant)
         book = result.book
         if failAcknowledgement {
@@ -161,7 +164,7 @@ struct NativeEntrySessionTests {
         await review.submit(at: Date())
         #expect(review.failure == .unknownOutcome)
         #expect(!review.canClose)
-        #expect(!review.reviewAgain())
+        #expect(!(await review.reviewAgain()))
         #expect(review.pending == prepared)
         await repository.setFailures(acknowledgement: false, read: false)
         await entry.ledger.load()
@@ -211,7 +214,7 @@ struct NativeEntrySessionTests {
         await review.submit(at: Date())
         #expect(review.failure == .unknownOutcome)
         #expect(!review.canClose)
-        #expect(!review.reviewAgain())
+        #expect(!(await review.reviewAgain()))
         #expect(review.pending == prepared)
         await repository.setFailures(acknowledgement: false, read: false)
         await entry.ledger.load()
@@ -238,7 +241,7 @@ struct NativeEntrySessionTests {
         await review.submit(at: Date())
         #expect(review.failure == .unknownOutcome)
         #expect(!review.canClose)
-        #expect(!review.reviewAgain())
+        #expect(!(await review.reviewAgain()))
         #expect(review.pending == prepared)
         await repository.setFailures(acknowledgement: false, read: false)
         await entry.ledger.load()
@@ -305,8 +308,7 @@ struct NativeEntrySessionTests {
         let reviews = NativeTestReviewStore()
         let ledger = NativeLedgerSession(
             repository: repository, draftStore: drafts, entryDefaultsStore: defaults,
-            reviewStore: reviews,
-            planningDraftStore: NativeTestPlanningDraftStore(),
+            reviewStore: reviews, planningDraftStore: EntryReadonlyPlanningStore(),
             executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews),
             spaceID: space, deviceID: UUID())
         await ledger.load()
@@ -485,5 +487,76 @@ extension NativeEntrySessionTests {
         #expect(entry.draft?.destination == destination)
         #expect(entry.draft?.template == operation.event)
         #expect(entry.ledger.book == book)
+    }
+}
+
+extension NativeEntrySessionTests {
+    @Test func confirmedDiscardRemovesExactUnacceptedReviewAndRawDraft() async throws {
+        let (entry, repository, drafts) = try await harness()
+        await repository.rejectOriginalSave(true)
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        let prepared = try #require(entry.draft?.prepared)
+        #expect(!entry.saved)
+        #expect(entry.ledger.pendingReviews.map(\.command) == [prepared.command])
+        #expect(entry.ledger.book?.events.isEmpty == true)
+        #expect(await entry.discard())
+        #expect(entry.draft == nil)
+        #expect(entry.ledger.pendingReviews.isEmpty)
+        #expect(await drafts.read(spaceID: entry.ledger.spaceID).isEmpty)
+        await entry.ledger.load()
+        #expect(entry.ledger.pendingReviews.isEmpty)
+        #expect(entry.ledger.book?.events.isEmpty == true)
+        #expect(await repository.commands.count == 1)
+    }
+
+    @Test func freshReviewAbandonsPreviousCommandBeforeChangingItsIdentity() async throws {
+        let (entry, repository, drafts) = try await harness()
+        await repository.rejectOriginalSave(true)
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        let prepared = try #require(entry.draft?.prepared)
+        #expect(entry.ledger.pendingReviews.map(\.command) == [prepared.command])
+        await entry.reviewAgain()
+        #expect(entry.draft?.prepared == nil)
+        #expect(entry.draft?.operationID != prepared.command.identity.operationID)
+        #expect(entry.draft?.amountText == "12.50")
+        #expect(entry.ledger.pendingReviews.isEmpty)
+        let raw = try #require(await drafts.read(spaceID: entry.ledger.spaceID).first)
+        #expect(raw == entry.draft)
+        await repository.rejectOriginalSave(false)
+        await entry.change { $0.amountText = "20" }
+        await entry.save(amounts: .init(amount: try Money("20", currency: .eur)))
+        #expect(entry.saved)
+        #expect(entry.ledger.book?.events.count == 1)
+        #expect(entry.ledger.pendingReviews.isEmpty)
+    }
+}
+
+extension NativeEntrySessionTests {
+    @Test func planningFreshReviewAbandonsItsExactUnacceptedQueueItem() async throws {
+        let (entry, repository, _) = try await harness()
+        let review = NativeBudgetSubmission(ledger: entry.ledger)
+        let prepared = try budgetReview(entry.ledger)
+        #expect(review.prepare(prepared))
+        await repository.rejectOriginalSave(true)
+        await review.submit(at: Date())
+        #expect(!review.saved)
+        #expect(entry.ledger.pendingReviews.map(\.command) == [prepared.command])
+        #expect(await review.reviewAgain())
+        #expect(review.pending == nil)
+        #expect(entry.ledger.pendingReviews.isEmpty)
+        await entry.ledger.load()
+        #expect(entry.ledger.pendingReviews.isEmpty)
+        #expect(entry.ledger.book?.planning.budgets.isEmpty == true)
+    }
+}
+
+/// Entry rules do not claim Planning durability; its real SwiftData boundary has separate tests.
+private actor EntryReadonlyPlanningStore: NativePlanningDraftStore {
+    func read(spaceID: SpaceID) async throws -> [NativePlanningDraft] { [] }
+    func save(_ draft: NativePlanningDraft, expectedRevision: Revision) async throws -> NativePlanningDraft {
+        throw DomainValidationError.invalidState("planning writes unavailable in this entry fixture")
+    }
+    func discard(_ draft: NativePlanningDraft, expectedRevision: Revision) async throws {
+        throw DomainValidationError.invalidState("planning writes unavailable in this entry fixture")
     }
 }

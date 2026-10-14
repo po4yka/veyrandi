@@ -25,11 +25,10 @@ struct CostBasisRecordIndex {
 }
 
 enum CostBasisHistoryValidation {
-    static func validate(_ records: CostBasisRecords, context: FinancialCalculationContext) throws {
-        let space = context.basis.spaceID
+    static func validate(_ records: CostBasisRecords, space: SpaceID, cutoff: FinancialDate) throws {
         try records.position.metadata.require(spaceID: space)
         try records.initialAsset.require(spaceID: space)
-        guard records.position.basis.asOf <= context.cutoff else {
+        guard records.position.basis.asOf <= cutoff else {
             throw DomainValidationError.outOfRange("history opening date")
         }
         try CapitalArithmetic.scoped(records.lots, space: space)
@@ -58,10 +57,10 @@ enum CostBasisHistoryValidation {
                 throw DomainValidationError.missingReference("history trade owner")
             }
         }
-        try validateActions(records, cutoff: context.cutoff)
-        try validateDisposals(records, index: index, cutoff: context.cutoff)
-        try validateAcquisitions(records, index: index, cutoff: context.cutoff)
-        try CostTradeActualValidation.validate(records, index: index, cutoff: context.cutoff)
+        try validateActions(records, cutoff: cutoff)
+        try validateDisposals(records, index: index, cutoff: cutoff)
+        try validateAcquisitions(records, index: index, cutoff: cutoff)
+        try CostTradeActualValidation.validate(records, index: index, cutoff: cutoff)
     }
 
     private static func validateCorporateLots(

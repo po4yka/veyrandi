@@ -1,0 +1,77 @@
+extension LedgerRestoreMapper {
+    func investmentAsset(_ value: InvestmentAsset) throws -> InvestmentAsset {
+        let asset = try Asset(
+            id: id(value.asset.id), metadata: metadata(value.asset.metadata), definition: value.asset.definition)
+        let quotes = try value.quotes.map { quote in
+            try PriceObservation(
+                id: id(quote.id), metadata: metadata(quote.metadata), asset: reference(quote.asset), basis: quote.basis)
+        }
+        return try .init(
+            asset: asset, quotes: quotes, selectedQuote: value.selectedQuote.map(reference),
+            maximumAgeBySource: value.maximumAgeBySource, actions: value.actions.map(investmentAction))
+    }
+    func investmentHolding(_ value: InvestmentHoldingPlan) throws -> InvestmentHoldingPlan {
+        let position = try AssetPosition(
+            id: id(value.position.id), metadata: metadata(value.position.metadata),
+            asset: reference(value.position.asset), account: value.position.account.map(reference),
+            basis: value.position.basis)
+        let records = value.records
+        let acquisitions = try Dictionary(
+            uniqueKeysWithValues: records.acquisitionTrades.map { (id($0.key), try reference($0.value)) })
+        let costs = Dictionary(uniqueKeysWithValues: records.movementCosts.map { (id($0.key), $0.value) })
+        let treatments = Dictionary(uniqueKeysWithValues: records.basisTreatments.map { (id($0.key), $0.value) })
+        let adjustments = Dictionary(uniqueKeysWithValues: records.adjustmentCosts.map { (id($0.key), $0.value) })
+        let selections = try records.cashSelections.map { value in
+            try TradeCashSelection(trade: reference(value.trade), components: value.components.map(reference))
+        }
+        return try .init(
+            position: position, costCurrency: value.costCurrency,
+            records: .init(
+                movements: records.movements.map(investmentMovement), lots: records.lots.map(investmentLot),
+                trades: records.trades.map(investmentTrade), disposals: records.disposals.map(investmentDisposal),
+                acquisitionTrades: acquisitions, cashSelections: selections,
+                corporateLots: records.corporateLots.map(investmentCorporateLots), movementCosts: costs,
+                basisTreatments: treatments, adjustmentCosts: adjustments))
+    }
+    private func investmentMovement(_ value: AssetMovement) throws -> AssetMovement {
+        try .init(
+            id: id(value.id), metadata: metadata(value.metadata), position: reference(value.position),
+            definition: .init(
+                kind: value.definition.kind, quantity: value.definition.quantity, date: value.definition.date,
+                cashEvent: value.definition.cashEvent.map(reference)))
+    }
+    private func investmentLot(_ value: CostLot) throws -> CostLot {
+        try .init(
+            id: id(value.id), metadata: metadata(value.metadata), position: reference(value.position),
+            basis: value.basis)
+    }
+    private func investmentTrade(_ value: Trade) throws -> Trade {
+        try .init(
+            id: id(value.id), metadata: metadata(value.metadata), position: reference(value.position),
+            cashEvent: reference(value.cashEvent), terms: value.terms)
+    }
+    private func investmentDisposal(_ value: LotDisposal) throws -> LotDisposal {
+        try .init(
+            id: id(value.id), metadata: metadata(value.metadata), lot: reference(value.lot),
+            trade: reference(value.trade), quantity: value.quantity)
+    }
+    private func investmentAction(_ value: CorporateAction) throws -> CorporateAction {
+        let kind: CorporateActionKind
+        switch value.kind {
+        case .split, .distribution: kind = value.kind
+        case .conversion(let target, let ratio): kind = try .conversion(target: reference(target), ratio: ratio)
+        case .quantityAdjustment(let position, let increase, let quantity):
+            kind = try .quantityAdjustment(position: reference(position), increase: increase, quantity: quantity)
+        }
+        return try .init(
+            id: id(value.id), metadata: metadata(value.metadata), asset: reference(value.asset), date: value.date,
+            kind: kind)
+    }
+    private func investmentCorporateLots(_ value: CorporateLotAdjustment) throws -> CorporateLotAdjustment {
+        let lots = try value.lots.map { lot in
+            try CostInventoryLot(
+                lot: reference(lot.lot), acquired: lot.acquired, quantity: lot.quantity, cost: lot.cost)
+        }
+        return try .init(action: reference(value.action), lots: lots, basis: value.basis)
+    }
+}

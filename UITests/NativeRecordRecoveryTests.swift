@@ -40,8 +40,9 @@ final class NativeRecordRecoveryTests: XCTestCase {
         _ = launchShell(args)
         app.shellRootControl(.transactions).tap()
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
-            .count, 1)
+        XCTAssertEqual(
+            app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
+                .count, 1)
     }
 
     private func createExpense(_ app: XCUIApplication) async {

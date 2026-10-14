@@ -7,6 +7,9 @@ extension LedgerBook {
             return LedgerCommandApplication(book: self, result: prior.result, replayed: true)
         }
         try requireSingleRemoval(command)
+        try requireInvestmentOpeningAlone(command)
+        try requireInvestmentTradeAlone(command)
+        try requireDebtRepaymentAlone(command)
         try requireReviewedFundingAlone(command)
         let targets = try commandTargets(command)
         guard Set(targets).count == targets.count else { throw DomainValidationError.duplicateIdentity }
@@ -26,6 +29,26 @@ extension LedgerBook {
         let result = try CommandResult(
             id: resultID, metadata: metadata, identity: command.identity, outcome: .committed(targets))
         let record = try LedgerCommandRecord(command: command, result: result)
+        let nextRevisions = try commandRevisions(
+            command, targets: targets, next: next, resultReference: resultReference)
+        let book = try LedgerBook(
+            spaceID: spaceID, generation: generation.advanced(), accounts: next.accounts,
+            units: next.units, openings: next.openings, events: next.events,
+            catalog: .init(categories: next.categories, counterparties: next.counterparties),
+            planning: .init(
+                budgets: next.budgets, targets: next.targets, goals: next.goals, allocations: next.allocations,
+                uses: next.uses),
+            capital: .init(debts: next.debts, assets: next.assets, holdings: next.holdings),
+            execution: .init(
+                journal: journal + [record], trash: next.trash, revisions: nextRevisions,
+                importedReceipts: execution.importedReceipts))
+        return LedgerCommandApplication(book: book, result: result, replayed: false)
+    }
+
+    private func commandRevisions(
+        _ command: LedgerCommand, targets: [LedgerEntityReference], next: LedgerCommandWorkingRead,
+        resultReference: ScopedReference<CommandResult>
+    ) throws -> [RevisionRecord] {
         var nextRevisions = revisions
         let lifecycleTargets = lifecycleTargets(of: command)
         for target in targets {
@@ -40,17 +63,7 @@ extension LedgerBook {
                     target: target, revision: updated.revision,
                     command: resultReference, authorDeviceID: command.authorDeviceID, detailedChange: change))
         }
-        let book = try LedgerBook(
-            spaceID: spaceID, generation: generation.advanced(), accounts: next.accounts,
-            units: next.units, openings: next.openings, events: next.events,
-            catalog: .init(categories: next.categories, counterparties: next.counterparties),
-            planning: .init(
-                budgets: next.budgets, targets: next.targets, goals: next.goals, allocations: next.allocations,
-                uses: next.uses),
-            execution: .init(
-                journal: journal + [record], trash: next.trash, revisions: nextRevisions,
-                importedReceipts: execution.importedReceipts))
-        return LedgerCommandApplication(book: book, result: result, replayed: false)
+        return nextRevisions
     }
 
     /// A trash group takes the ID of the command result, so a command can hold only one removal.
@@ -62,6 +75,16 @@ extension LedgerBook {
     func commandTargets(_ command: LedgerCommand) throws -> [LedgerEntityReference] {
         try command.operations.flatMap { operation -> [LedgerEntityReference] in
             switch operation {
+            case .reviewedInvestmentTrade(let review):
+                return [
+                    .assetPosition(.init(spaceID: spaceID, id: review.source.position.id)),
+                    .event(.init(spaceID: spaceID, id: review.event.id)),
+                ]
+            case .reviewedDebtSettlement(let review):
+                return [
+                    .debt(.init(spaceID: spaceID, id: review.source.debt.id)),
+                    .event(.init(spaceID: spaceID, id: review.event.id)),
+                ]
             case .trashEvents(let ids):
                 guard !ids.isEmpty else { throw DomainValidationError.invalidValue("empty event removal") }
                 return ids.sorted { $0.rawValue.uuidString < $1.rawValue.uuidString }.map {
@@ -102,6 +125,7 @@ extension LedgerBook {
 
     func metadata(for target: LedgerEntityReference) -> RecordMetadata? {
         switch target {
+        case .asset, .assetPosition, .debt: capitalMetadata(for: target)
         case .account(let ref): accounts.first { $0.id == ref.id }?.metadata
         case .unit(let ref): units.first { $0.id == ref.id }?.metadata
         case .opening(let ref): openings.first { $0.id == ref.id }?.metadata
@@ -113,23 +137,17 @@ extension LedgerBook {
         }
     }
 
-    private func planningMetadata(for target: LedgerEntityReference) -> RecordMetadata? {
-        switch target {
-        case .budget(let ref): planning.budgets.first { $0.budget.id == ref.id }?.budget.metadata
-        case .fundingTarget(let ref): planning.targets.first { $0.id == ref.id }?.metadata
-        case .goal(let ref): planning.goals.first { $0.id == ref.id }?.metadata
-        case .fundingAllocation(let ref): planning.allocations.first { $0.id == ref.id }?.metadata
-        case .fundingUse(let ref): planning.uses.first { $0.id == ref.id }?.metadata
-        default: nil
-        }
-    }
-
     /// Metadata of every entity by reference, built once per read. The first record wins on a duplicate ID.
     func metadataIndex() -> [LedgerEntityReference: RecordMetadata] {
         var index: [LedgerEntityReference: RecordMetadata] = [:]
         func add(_ reference: LedgerEntityReference, _ metadata: RecordMetadata) {
             if index[reference] == nil { index[reference] = metadata }
         }
+        for value in capital.assets { add(.asset(.init(spaceID: spaceID, id: value.asset.id)), value.asset.metadata) }
+        for value in capital.holdings {
+            add(.assetPosition(.init(spaceID: spaceID, id: value.position.id)), value.position.metadata)
+        }
+        for value in capital.debts { add(.debt(.init(spaceID: spaceID, id: value.debt.id)), value.debt.metadata) }
         for value in accounts { add(.account(.init(spaceID: spaceID, id: value.id)), value.metadata) }
         for value in units { add(.unit(.init(spaceID: spaceID, id: value.id)), value.metadata) }
         for value in openings { add(.opening(.init(spaceID: spaceID, id: value.id)), value.metadata) }
@@ -156,6 +174,8 @@ extension LedgerBook {
         let before: LedgerRevisionSnapshot?
         let after: LedgerRevisionSnapshot?
         switch target {
+        case .asset, .assetPosition, .debt:
+            return capitalOwnerChange(target, next: next, reason: reason)
         case .budget, .fundingTarget, .goal, .fundingAllocation:
             return planningOwnerChange(target, next: next, reason: reason)
         case .event(let ref):

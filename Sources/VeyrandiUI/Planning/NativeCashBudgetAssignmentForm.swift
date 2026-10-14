@@ -18,44 +18,64 @@
         @State private var askDiscard = false
         @State private var typedAmount = false
         @FocusState private var focused: Bool
+        @State private var recovery: NativePlanningDraftSession?
+        private let restoring: NativePlanningDraft?
         private let inputLocale: Locale
-        private var saved: Bool { submission?.saved == true }
-        private var busy: Bool { submission?.isSubmitting == true }
+        private var saved: Bool { submission?.saved == true || recovery?.saved == true }
+        private var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
         private var prepared: NativeCashBudgetAssignmentPrepared? { submission?.pending }
         private var failure: NativeLedgerSession.Failure? { submission?.failure }
         private var currency: Currency? { input.budget.plan.budget.definition.currency }
 
-        init(input: NativeCashBudgetAssignmentInput, locale: Locale) {
-            _input = State(initialValue: input); inputLocale = locale
+        init(input: NativeCashBudgetAssignmentInput, locale: Locale, draft: NativePlanningDraft?) {
+            _input = State(initialValue: input); inputLocale = locale; restoring = draft
+            if case .cashAssignment(_, let text) = draft?.content { _amountText = State(initialValue: text) }
+            switch input.source {
+            case .pool: _sourceKey = State(initialValue: "pool")
+            case .accountUnit(let unit): _sourceKey = State(initialValue: unit.id.rawValue.uuidString)
+            case .none: break
+            }
         }
 
         var body: some View {
             NavigationStack {
-                Group { if saved { completion } else { editor } }
-                    .navigationTitle(Text.shell("Assign cash"))
-                    .toolbarTitleDisplayMode(.inline)
-                    .toolbar {
-                        if !saved {
-                            ToolbarItem(placement: .cancellationAction) {
-                                Button {
-                                    askDiscard = true
-                                } label: {
-                                    Text.shell("Cancel")
-                                }
-                                .disabled(busy || failure == .unknownOutcome)
+                Group {
+                    if saved {
+                        completion
+                    } else if recovery == nil || (recovery?.busy == true && submission == nil) {
+                        ProgressView()
+                    } else {
+                        editor
+                    }
+                }
+                .navigationTitle(Text.shell("Assign cash"))
+                .toolbarTitleDisplayMode(.inline)
+                .toolbar {
+                    if !saved {
+                        NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button {
+                                askDiscard = true
+                            } label: {
+                                Text.shell("Cancel")
                             }
-                            ToolbarItemGroup(placement: .keyboard) {
-                                Spacer()
-                                Button {
-                                    focused = false
-                                } label: {
-                                    Text.shell("Done")
-                                }
-                                .accessibilityIdentifier("native.budget.cash.assignment.inputDone")
+                            .disabled(busy || failure == .unknownOutcome)
+                        }
+                        ToolbarItemGroup(placement: .keyboard) {
+                            Spacer()
+                            Button {
+                                focused = false
+                            } label: {
+                                Text.shell("Done")
                             }
+                            .accessibilityIdentifier("native.budget.cash.assignment.inputDone")
                         }
                     }
+                }
             }
+            .nativePlanningDraftLifecycle(
+                recovery: $recovery, restoring: restoring, input: rawContent, locale: inputLocale
+            )
             .interactiveDismissDisabled(!saved)
             .onChange(of: focused) { _, _ in typedAmount = false }
             .onChange(of: hidden) { _, _ in
@@ -74,7 +94,11 @@
             }
             .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $askDiscard) {
                 Button(role: .destructive) {
-                    dismiss()
+                    Task {
+                        if let submission, !(await submission.reviewAgain()) { return }
+                        guard await recovery?.discard() == true else { return }
+                        dismiss()
+                    }
                 } label: {
                     Text.shell("Discard changes")
                 }
@@ -120,6 +144,7 @@
                     Text.shell("Assignments reserve received cash without moving it.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }.disabled(busy || prepared != nil)
+                NativePlanningDraftFailure(recovery: recovery)
                 if invalid || failure != nil { failureSection }
             }
             .accessibilityIdentifier("native.budget.cash.assignment.form")
@@ -170,6 +195,9 @@
             }
         }
 
+    }
+
+    extension NativeCashBudgetAssignmentForm {
         private var failureSection: some View {
             Section {
                 Text.shell(
@@ -178,7 +206,7 @@
                         : "Check the cash assignment and current backing. Your entries remain available.")
                 if prepared != nil || invalid, failure != .unknownOutcome {
                     Button {
-                        reviewAgain()
+                        Task { await reviewAgain() }
                     } label: {
                         Text.shell("Review changes")
                     }
@@ -245,10 +273,10 @@
             guard let currency, input.source != nil else { return nil }
             return try? LocalizedMoneyInput.parse(amountText, currency: currency, locale: inputLocale)
         }
-        private func reviewAgain() {
-            guard submission == nil || submission?.reviewAgain() == true,
-                let day = NativeFinancialDay.current()
-            else { return }
+        private var rawContent: NativePlanningDraftContent? { .cashAssignment(input, amountText: amountText) }
+
+        private func reviewAgain() async {
+            guard let day = NativeFinancialDay.current() else { invalid = true; return }
             let source = input.source
             guard let book = ledger.book,
                 let plan = book.planning.budgets.first(where: { $0.budget.id == input.budget.plan.budget.id }),
@@ -259,9 +287,16 @@
                 let owner = try? NativeCashBudgetSource(plan: plan, target: target, category: category),
                 let period = plan.periods.first(where: { $0.id == input.period.id })
             else { invalid = true; return }
+            if let submission, !(await submission.reviewAgain()) { return }
+            guard await recovery?.discard() == true else { return }
             if plan.budget.definition.currency != currency { amountText = ""; sourceKey = nil }
             input = .init(budget: owner, period: period, cutoff: day, timeZoneIdentifier: TimeZone.current.identifier)
             input.source = sourceKey == nil ? nil : source; invalid = false
+            if let rawContent {
+                let model = NativePlanningDraftSession(ledger: ledger)
+                recovery = model
+                await model.start(content: rawContent, locale: inputLocale)
+            }
         }
         private func save() {
             guard !busy else { return }
@@ -276,7 +311,15 @@
                     guard model.prepare(review) else { invalid = true; return }
                 }
                 focused = false; invalid = false
-                Task { await model.submit(at: Date()) }
+                Task {
+                    guard let recovery, let review = model.pending else { invalid = true; return }
+                    if let rawContent { recovery.updateInput(rawContent) }
+                    guard await recovery.stage(review.command, expectedBasis: review.expectedBasis, at: Date()) else {
+                        invalid = true; return
+                    }
+                    await model.submit(at: Date())
+                    if model.saved { await recovery.finishAccepted() }
+                }
             } catch { invalid = true }
         }
     }

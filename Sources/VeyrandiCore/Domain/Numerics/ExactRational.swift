@@ -27,3 +27,28 @@ public struct ExactRational: Hashable, Sendable {
     public var isNegative: Bool { representation.numerator.isNegative }
     public var isPositive: Bool { !isZero && !isNegative }
 }
+
+extension ExactRational {
+    /// Reconstructs the exact bounded current representation without a decimal or binary conversion.
+    public init(canonicalNumerator: String, canonicalDenominator: String) throws {
+        let negative = canonicalNumerator.hasPrefix("-")
+        let digits = negative ? String(canonicalNumerator.dropFirst()) : canonicalNumerator
+        for value in [digits, canonicalDenominator] {
+            guard !value.isEmpty, value.count <= UnsignedMagnitude.maximumDigits,
+                value.utf8.allSatisfy({ (48...57).contains($0) }),
+                value == "0" || !value.hasPrefix("0")
+            else { throw DomainValidationError.invalidValue("canonical rational grammar") }
+        }
+        guard canonicalDenominator != "0", canonicalNumerator != "-0" else {
+            throw DomainValidationError.invalidValue("canonical rational grammar")
+        }
+        let source = RationalRepresentation(
+            numerator: SignedMagnitude(magnitude: UnsignedMagnitude(finiteDecimalDigits: digits), isNegative: negative),
+            denominator: UnsignedMagnitude(finiteDecimalDigits: canonicalDenominator))
+        let reduced = try source.reduced()
+        guard reduced.numerator.decimalString == canonicalNumerator,
+            reduced.denominator.decimalString == canonicalDenominator
+        else { throw DomainValidationError.invalidValue("noncanonical rational") }
+        representation = reduced
+    }
+}

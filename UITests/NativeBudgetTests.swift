@@ -68,6 +68,7 @@ final class NativeBudgetTests: XCTestCase {
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready); save.tap()
         XCTAssertTrue(app.shellElement("native.budget.saved").waitForExistence(timeout: shellTimeout))
+        assertSavedBudget(app, limit: "€150.00")
         app.buttons["native.budget.done"].tap()
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.planning, in: app).tap()
@@ -89,6 +90,7 @@ final class NativeBudgetTests: XCTestCase {
         let correctionReady = await waitForNativeAction(app.buttons["native.budget.save"], in: app)
         XCTAssertTrue(correctionReady); app.buttons["native.budget.save"].tap()
         XCTAssertTrue(app.shellElement("native.budget.saved").waitForExistence(timeout: shellTimeout))
+        assertSavedBudget(app, limit: "€200.00")
         app.buttons["native.budget.done"].tap()
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.planning, in: app).tap()
@@ -98,6 +100,18 @@ final class NativeBudgetTests: XCTestCase {
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Native anchored budget after correction and relaunch EN"
         screenshot.lifetime = .keepAlways; add(screenshot)
+    }
+
+    private func assertSavedBudget(_ app: XCUIApplication, limit: String) {
+        let name = app.shellElement("native.budget.saved.name")
+        let currency = app.shellElement("native.budget.saved.currency")
+        let amount = app.shellElement("native.budget.saved.limit")
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(name.label.contains("Fortnight"))
+        XCTAssertTrue(currency.exists); XCTAssertTrue(currency.label.contains("EUR"))
+        XCTAssertTrue(amount.exists); XCTAssertTrue(amount.label.contains(limit))
+        let screen = XCTAttachment(screenshot: app.screenshot())
+        screen.name = "Acknowledged budget Saved original name currency limit " + limit
+        screen.lifetime = .keepAlways; add(screen)
     }
 
     private func attachRolloverState(_ app: XCUIApplication, name: String) {
@@ -117,7 +131,9 @@ final class NativeBudgetTests: XCTestCase {
         let schedule = app.shellElement("native.budget.schedule")
         XCTAssertTrue(schedule.waitForExistence(timeout: shellTimeout))
         let description = schedule.label + " " + (schedule.value as? String ?? "")
-        XCTAssertTrue(description.contains("2"))
-        XCTAssertTrue(description.contains("Weeks"))
+        XCTAssertTrue(description.contains("2 weeks"), "Accepted schedule readout: \(description)")
+        let readout = XCTAttachment(string: description)
+        readout.name = "Accepted native two-week schedule AX"
+        readout.lifetime = .keepAlways; add(readout)
     }
 }

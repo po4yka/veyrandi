@@ -1,5 +1,3 @@
-import Foundation
-
 /// A typed destination binding for immutable imported command provenance.
 public struct LedgerImportedTargetBinding: Hashable, Sendable {
     public let source: LedgerEntityReference

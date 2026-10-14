@@ -9,13 +9,13 @@ struct NativeAnalysisHistoryTests {
         let fixture = try await NativeAnalysisDiskFixture.make()
         defer { try? FileManager.default.removeItem(at: fixture.directory) }
         let url = fixture.directory.appending(path: "analysis.sqlite")
-        let history = try SwiftDataAnalysisHistoryStore(storeURL: url)
+        let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: fixture.request.run.metadata.spaceID)
         let service = NativeAnalysisService(
             repository: fixture.repository, model: HistoryReadinessModel(), history: history)
         let prepared = try await service.prepare(fixture.request)
         let original = NativeAnalysisRecord(prepared: prepared, state: .generating)
         _ = try await history.save(original, expectedRevision: nil)
-        let reopened = try SwiftDataAnalysisHistoryStore(storeURL: url)
+        let reopened = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: fixture.request.run.metadata.spaceID)
         let rows = try await reopened.records(
             spaceID: prepared.source.spaceID, principal: prepared.source.principal, storeID: prepared.source.storeID)
         #expect(rows.count == 1)
@@ -27,7 +27,9 @@ struct NativeAnalysisHistoryTests {
     @Test func historyRejectsChangedOriginalBasisAndPreservesAcceptedTerminalReceipt() async throws {
         let fixture = try await NativeAnalysisDiskFixture.make()
         defer { try? FileManager.default.removeItem(at: fixture.directory) }
-        let history = try SwiftDataAnalysisHistoryStore(storeURL: fixture.directory.appending(path: "analysis.sqlite"))
+        let history = try SwiftDataAnalysisHistoryStore(
+            storeURL: fixture.directory.appending(path: "analysis.sqlite"),
+            spaceID: fixture.request.run.metadata.spaceID)
         let service = NativeAnalysisService(
             repository: fixture.repository, model: HistoryReadinessModel(), history: history)
         let prepared = try await service.prepare(fixture.request)
@@ -54,11 +56,12 @@ struct NativeAnalysisHistoryTests {
         let fixture = try await NativeAnalysisDiskFixture.make()
         defer { try? FileManager.default.removeItem(at: fixture.directory) }
         let url = fixture.directory.appending(path: "analysis.sqlite")
-        let history = try SwiftDataAnalysisHistoryStore(storeURL: url), model = HistoryReadinessModel()
+        let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: fixture.request.run.metadata.spaceID),
+            model = HistoryReadinessModel()
         let first = NativeAnalysisService(repository: fixture.repository, model: model, history: history)
         let prepared = try await first.prepare(fixture.request)
         _ = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
-        let reopened = try SwiftDataAnalysisHistoryStore(storeURL: url)
+        let reopened = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: fixture.request.run.metadata.spaceID)
         let resumed = NativeAnalysisService(repository: fixture.repository, model: model, history: reopened)
         #expect(try await resumed.perform(prepared) == .withheld(prepared.request.run.id, .unknownOutcome))
         #expect(await model.calls == 0)
@@ -69,12 +72,13 @@ struct NativeAnalysisHistoryTests {
         let fixture = try await NativeAnalysisDiskFixture.make()
         defer { try? FileManager.default.removeItem(at: fixture.directory) }
         let url = fixture.directory.appending(path: "analysis.sqlite")
-        let history = try SwiftDataAnalysisHistoryStore(storeURL: url)
+        let history = try SwiftDataAnalysisHistoryStore(storeURL: url, spaceID: fixture.request.run.metadata.spaceID)
         let service = NativeAnalysisService(
             repository: fixture.repository, model: HistoryReadinessModel(), history: history)
         let prepared = try await service.prepare(fixture.request)
         _ = try await history.save(.init(prepared: prepared, state: .generating), expectedRevision: nil)
-        let denied = try SwiftDataAnalysisHistoryStore(storeURL: url, storageAllowsSave: false)
+        let denied = try SwiftDataAnalysisHistoryStore(
+            storeURL: url, spaceID: fixture.request.run.metadata.spaceID, storageAllowsSave: false)
         await #expect(throws: (any Error).self) {
             try await denied.save(
                 .init(prepared: prepared, state: .cancelled, failure: .cancelled), expectedRevision: .initial)

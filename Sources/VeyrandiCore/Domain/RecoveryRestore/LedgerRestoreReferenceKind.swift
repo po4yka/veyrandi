@@ -26,6 +26,9 @@ extension LedgerEntityReference {
         case .goal: 21
         case .fundingAllocation: 22
         case .fundingUse: 23
+        case .debt: 24
+        case .asset: 25
+        case .assetPosition: 26
         }
     }
 }

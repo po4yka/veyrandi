@@ -55,8 +55,10 @@
                     }
                 }
             }
-            .sheet(item: $editor) { route in NativeGoalForm(input: route.input, locale: locale) }
-            .sheet(item: $assignment) { route in NativeGoalAssignmentForm(input: route.input, locale: locale) }
+            .sheet(item: $editor) { route in NativeGoalForm(input: route.input, locale: locale, draft: nil) }
+            .sheet(item: $assignment) { route in
+                NativeGoalAssignmentForm(input: route.input, locale: locale, draft: nil)
+            }
         }
 
         private func terms(_ source: NativeGoalSource) -> some View {

@@ -18,10 +18,33 @@
             }
         }
 
+        private func debt(_ value: DebtPlan) -> some View {
+            Group {
+                Text(verbatim: hidden ? String(localized: "Debt", bundle: .module) : value.debt.definition.name)
+                money(value.debt.definition.principal)
+            }
+        }
+
+        @ViewBuilder private func repayment(_ value: ReviewedDebtSettlement) -> some View {
+            Text.shell("Record repayment")
+            if !hidden { Text(verbatim: value.source.debt.definition.name) }
+            money(value.settlement.settlement.amounts.principal)
+            money(value.settlement.settlement.amounts.interest)
+            money(value.settlement.settlement.amounts.fees)
+            date(value.settlement.date)
+            event(value.event)
+        }
+
         // The public command is a closed enum; display every retained kind exhaustively.
         // swiftlint:disable:next cyclomatic_complexity
         @ViewBuilder private func content(_ operation: LedgerCommandOperation) -> some View {
             switch operation {
+            case .investmentAsset(let value): investmentAsset(value)
+            case .investmentHolding(let value): investmentHolding(value)
+            case .reviewedInvestmentOpening(let value): opening(value)
+            case .reviewedInvestmentTrade(let value): trade(value)
+            case .reviewedDebtSettlement(let value): repayment(value)
+            case .debt(let value): debt(value)
             case .account(let value): Text(verbatim: value.name)
             case .unit(let value): Text(verbatim: value.currency.code)
             case .opening(let value):
@@ -60,6 +83,50 @@
                     NativeTransactionRow(event: event)
                 }
             }
+        }
+
+        @ViewBuilder private func investmentAsset(_ value: InvestmentAsset) -> some View {
+            Text.shell("Investment holding")
+            if !hidden { Text(verbatim: value.asset.definition.name) }
+            if let quote = value.quotes.first(where: { $0.id == value.selectedQuote?.id }) {
+                LabeledContent {
+                    if hidden {
+                        Text.shell("Amounts are hidden")
+                    } else {
+                        Text(verbatim: Localizer(locale: locale).capitalAmount(quote.basis.unitPrice)).monospacedDigit()
+                    }
+                } label: {
+                    Text.shell("Selected unit price")
+                }
+                Text(verbatim: quote.basis.unitPrice.currency.code)
+                date(quote.basis.financialDate)
+            }
+        }
+
+        @ViewBuilder private func investmentHolding(_ value: InvestmentHoldingPlan) -> some View {
+            LabeledContent {
+                if hidden {
+                    Text.shell("Amounts are hidden")
+                } else {
+                    Text(
+                        verbatim: value.position.basis.quantity.decimalValue.formatted(
+                            .number.locale(locale).precision(.fractionLength(0...38))))
+                }
+            } label: {
+                Text.shell("Position quantity")
+            }
+            LabeledContent {
+                if hidden {
+                    Text.shell("Amounts are hidden")
+                } else {
+                    Text(verbatim: Localizer(locale: locale).ownershipPercent(value.position.basis.ownership))
+                }
+            } label: {
+                Text.shell("Ownership")
+            }
+            if let cost = value.position.basis.cost { money(cost) } else { Text.shell("Unknown cost basis") }
+            Text(verbatim: value.costCurrency.code)
+            date(value.position.basis.asOf)
         }
 
         @ViewBuilder private func fundingUse(_ value: ReviewedFundingUse) -> some View {
@@ -121,5 +188,48 @@
                 }
             }
         }
+    }
+
+    extension NativeReviewedCommandContent {
+        @ViewBuilder private func opening(_ value: ReviewedInvestmentOpening) -> some View {
+            Text.shell("Edit investment opening")
+            if hidden {
+                Text.shell("Amounts are hidden")
+            } else {
+                Text(verbatim: value.opening.quantity.canonicalString)
+                Text(verbatim: Localizer(locale: locale).ownershipPercent(value.opening.ownership))
+                if let cost = value.opening.cost {
+                    Text(verbatim: Localizer(locale: locale).capitalAmount(cost))
+                } else {
+                    Text.shell("Unknown cost basis")
+                }
+            }
+            Text(verbatim: value.costCurrency.code)
+            date(value.opening.asOf)
+            Text.shell("This changes opening facts. It does not record a trade.")
+        }
+
+        @ViewBuilder private func trade(_ value: ReviewedInvestmentTrade) -> some View {
+            Text.shell(value.trade.terms.side == .buy ? "Buy" : "Sell")
+            let asset = ledger.financialRead?.ledger.capital.assets.first {
+                $0.asset.id == value.source.position.asset.id
+            }
+            if let asset {
+                if !hidden { Text(verbatim: asset.asset.definition.name) }
+                LabeledContent {
+                    if hidden {
+                        Text.shell("Amounts are hidden")
+                    } else {
+                        Text(verbatim: value.trade.terms.quantity.canonicalString)
+                    }
+                } label: {
+                    Text.shell("Trade quantity")
+                }
+                money(value.trade.terms.gross); money(value.trade.terms.fees)
+                date(value.trade.terms.date)
+                event(value.event)
+            }
+        }
+
     }
 #endif
