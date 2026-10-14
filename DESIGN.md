@@ -54,34 +54,9 @@ the copy rules of section 2.
 | Protection | Normal opening; optional lock and quick sensitive-data hiding |
 | Cash flow block | Income, expense, and difference summary with Flow / Over time views; Over time first on Overview (2026-10-06) |
 
-On 2026-10-04 the owner accepted refinements from the design reference research.
-The owner also removed gradients from in-app surfaces (the Gradients row above); this
-removal replaces the gradient refinement. The sections below mark these decisions
-**Owner decision (2026-10-04)**.
-
-On 2026-10-05 the owner accepted decisions from a reference study. They cover
-neutral-first color, concentric corners, the chart language of section 5, the
-system surfaces of section 3, and answers to twelve open questions. The sections
-below mark them **Owner decision (2026-10-05)**. Neutral first changes where the
-palette shows. The palette colors controls, the current period of a trend line, and
-context covers. It colors no other chart marks or content blocks.
-
-On 2026-10-06 the owner accepted four decisions from a reference study of calm,
-native tracker apps: the summary sentence card (section 4), Over time as the first
-Cash flow mode on Overview (section 5), one tint hue in both appearances (section 9),
-and Geist only for hero figures and summary sentences (section 2). The sections
-below mark them **Owner decision (2026-10-06)**. After a native prototype on the same
-date, the owner also accepted the chip fit rule and the hidden-mode rule of section
-4. Later the same day, the owner kept the Overview difference as a hero figure,
-accepted the block content rule (section 4), and added story pages to the product
-scope (section 7). The contrast decision of the same date is replaced on 2026-10-13.
-
-On 2026-10-13 the owner accepted a rebuilt color system (section 9): four muted
-palettes with Slate as the default, tuned secondary label colors, a new category
-identity set, Increase Contrast values, and contrast floors with a failing gate
-(sections 9 and 11). It replaces the palettes of 2026-10-06 and 2026-10-08, the
-contrast decision of 2026-10-06, and the hue reasoning of the Fees decision of
-2026-10-12.
+Each section marks its owner decisions as **Owner decision (date)** and keeps them in
+force. The [decision log](docs/design/decision-log.md) lists by date what each round of
+decisions covered, from 2026-10-03 to 2026-10-14.
 
 The [product decisions](docs/product-decisions.md) record full-scope defaults and
 conditional service gates. Account balances can be negative and multi-currency;

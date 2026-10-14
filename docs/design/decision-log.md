@@ -1,0 +1,34 @@
+# Design decision log
+
+This log lists, by date, which rounds of owner decisions shaped [DESIGN.md](../../DESIGN.md). It moved here from section 1 of DESIGN.md on 2026-10-14. DESIGN.md owns every rule. Each section there marks its owner decisions as **Owner decision (date)**, and that text stays in force. This log only tells you when a round happened and what it covered.
+
+## 2026-10-03
+
+The owner's interview set the design baseline.
+
+## 2026-10-04
+
+The owner accepted refinements from the design reference research. The owner also removed gradients from in-app surfaces (the Gradients row of the table in section 1); this removal replaces the gradient refinement. The sections of DESIGN.md mark these decisions **Owner decision (2026-10-04)**.
+
+## 2026-10-05
+
+The owner accepted decisions from a reference study. They cover neutral-first color, concentric corners, the chart language of section 5, the system surfaces of section 3, and answers to twelve open questions. The sections mark them **Owner decision (2026-10-05)**. Neutral first changes where the palette shows. The palette colors controls, the current period of a trend line, and context covers. It colors no other chart marks or content blocks.
+
+## 2026-10-06
+
+The owner accepted four decisions from a reference study of calm, native tracker apps: the summary sentence card (section 4), Over time as the first Cash flow mode on Overview (section 5), one tint hue in both appearances (section 9), and Geist only for hero figures and summary sentences (section 2). The sections mark them **Owner decision (2026-10-06)**. After a native prototype on the same date, the owner also accepted the chip fit rule and the hidden-mode rule of section 4. Later the same day, the owner kept the Overview difference as a hero figure, accepted the block content rule (section 4), and added story pages to the product scope (section 7). The contrast decision of the same date was replaced on 2026-10-13.
+
+## 2026-10-13
+
+The owner accepted a rebuilt color system (section 9): four muted palettes with Slate as the default, tuned secondary label colors, a new category identity set, Increase Contrast values, and contrast floors with a failing gate (sections 9 and 11). It replaces the palettes of 2026-10-06 and 2026-10-08, the contrast decision of 2026-10-06, and the hue reasoning of the Fees decision of 2026-10-12.
+
+## 2026-10-14
+
+The owner answered the questions of the design audit of 2026-10-14. The decisions are marked **Owner decision (2026-10-14)** in these places:
+
+- The selected tab item uses the tint (section 9).
+- The Overview follows its one period control, with the scope of Week, Top spending, and Net worth (section 4).
+- Percent precision: whole percents on compact surfaces, two decimals in full views, and a spoken value equal to the shown value (section 4).
+- Estimates: every estimated or converted figure carries "≈", and the word Estimate appears once, in the hero caption (Number display, section 2).
+- The connector between a summary chip and its amount is a colon (section 4).
+- English text uses sentence case and no em dash (section 2, decided earlier on the same date).
