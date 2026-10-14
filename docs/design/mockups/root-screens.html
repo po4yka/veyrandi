@@ -404,6 +404,7 @@ svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{f
 .ftoken .ft-x{width:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:0 16px 16px 0}.ftoken .ft-x .sf{font-size:11px}
 .ftoken .ft-edit::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}.ftoken .ft-x::after{content:"";position:absolute;inset:-6px -6px -6px 0} /* 44 pt hit areas */
 .ftoken button:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.ftokens .ft-clear{min-height:44px;margin:-6px 0;padding:0 8px;border:0;background:none;color:var(--tint);font:500 15px var(--font-content);cursor:pointer}.app.xl .ftokens .ft-clear{font-size:18px}.ftokens .ft-clear:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
 .rec-tools{padding:16px 20px 0;--lead-fill:var(--fill2);--lead-ink:var(--label);--lead-ink2:var(--label2);--lead-ink3:var(--label3)} /* hidden-amounts mode has no lead search: the field and tokens sit on the page */
 .rec-tools .private-note{padding:12px 0 0;color:var(--label2)}
 .app.xl .ftoken,.app.xl .ftoken button{min-height:44px;font-size:18px}.app.xl .ftoken{border-radius:22px}.app.xl .ftoken .ft-edit{border-radius:22px 0 0 22px;padding-left:16px}.app.xl .ftoken .ft-x{width:44px;border-radius:0 22px 22px 0}.app.xl .ftoken .ft-x .sf{font-size:14px}
@@ -5765,8 +5766,9 @@ function recordSearchBar() {
 /* Applied filters are removable tint tokens in one row (selection treatment, DESIGN.md section 9). With no filter applied the row is absent. The label part reopens that field's choices; the xmark removes the filter. */
 function recordFilters() {
   const applied = [...recFilterKeys(), 'Day'].filter((f) => UI.filters[f]); /* LANE:records */
-  const tokens = applied.length ? `<div class="ftokens" role="group" aria-label="${esc(tr('Applied filters'))}">${applied.map((f) => `<span class="ftoken"><button type="button" class="ft-edit" data-action="${f === 'Day' ? 'rec-calendar' : 'filter:' + f}" aria-label="${esc(tr(f) + ': ' + filterLabel(f, UI.filters[f]))}">${esc(filterLabel(f, UI.filters[f]))}</button><button type="button" class="ft-x" data-action="filter-remove:${f}" aria-label="${esc(msg('filterRemove', {name:tr(f) + ': ' + filterLabel(f, UI.filters[f])}))}">${sf('xmark')}</button></span>`).join('')}</div>` : '';
-  return `${tokens}${UI.query || applied.length ? `<div class="private-note">${tr('Filtered records')}${UI.query && !hiddenAmounts ? ` · ${esc(UI.query)}` : ''} ${actionButton('Clear search and filters', 'clear-search')}</div>` : ''}`;
+  const clear = UI.query || applied.length ? `<button type="button" class="ft-clear" data-action="clear-search" aria-label="${esc(tr('Clear search and filters'))}">${esc(tr('Clear'))}</button>` : ''; /* OT-07: the scope is named once, by the field and the tokens; Clear is the last item of the token row */
+  const tokens = applied.length || UI.query ? `<div class="ftokens" role="group" aria-label="${esc(tr('Applied filters'))}">${applied.map((f) => `<span class="ftoken"><button type="button" class="ft-edit" data-action="${f === 'Day' ? 'rec-calendar' : 'filter:' + f}" aria-label="${esc(tr(f) + ': ' + filterLabel(f, UI.filters[f]))}">${esc(filterLabel(f, UI.filters[f]))}</button><button type="button" class="ft-x" data-action="filter-remove:${f}" aria-label="${esc(msg('filterRemove', {name:tr(f) + ': ' + filterLabel(f, UI.filters[f])}))}">${sf('xmark')}</button></span>`).join('')}${clear}</div>` : '';
+  return tokens;
 }
 ACTION_HANDLERS['filters'] = (arg, el) => {
   const n = Object.keys(UI.filters).length;
@@ -14272,7 +14274,7 @@ function recResultRows(records) {
 function recResultList(records) {
   const day = UI.filters.Day, empty = !records.length;
   const none = empty ? (day && !UI.query && Object.keys(UI.filters).length === 1 ? `<p class="private-note" id="rec-noday">${esc(tr('No records on this day.'))}</p>${isReadOnly() ? '' : `<div class="center"><button type="button" class="btnf" data-action="rec-day-add">${sf('plus')} ${esc(tr('Add a record'))}</button></div>`}` : `<p class="private-note">${tr('No matching records. Clear the search or select another filter.')}</p>`) : '';
-  return `<div class="page">${recSelectBar()}<p class="private-note" id="rec-res-line" role="status">${esc(recResultLine(records.length))}</p>${empty ? none : `<div class="rows">${recResultRows(records)}</div>`}${recBatchBar()}</div>`;
+  return `<div class="page">${recSelectBar()}<p class="private-note vh" id="rec-res-line" role="status">${esc(recResultLine(records.length))}</p>${empty ? none : `<div class="rows">${recResultRows(records)}</div>`}${recBatchBar()}</div>`;
 }
 Object.assign(ACTION_HANDLERS, {
   'rec-day-add': (_a, el) => { const day = UI.filters.Day; if (!day || isReadOnly()) return; recOpenEntry({ kind: 'Expense', date: day, fresh: true }, el); },
@@ -21668,6 +21670,7 @@ ACTION_HANDLERS['page-close'] = (...a) => {
 /* ===== design audit of 2026-10-14, lane Overview and Transactions: copy of the fixes (EN source text is the key) ===== */
 Object.assign(RU_COPY, {
   'Figures marked ≈ include a converted amount, so they can differ from the exact value.': 'Суммы с ≈ включают пересчитанную сумму, поэтому могут отличаться от точного значения.',
+  'Clear': 'Сбросить',
 });
 readHash();
 if (ST.theme === 'system') S.dark = stSystemDark();

@@ -173,6 +173,23 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             }
         """)
 
+    # OT-07
+    def test_the_filtered_state_names_its_scope_once_in_tokens_and_has_one_result_line(self):
+        self.assert_script("""
+            run("S.screen='transactions'; UI.filters={Category:'Groceries'}; UI.query='Vela'; render()");
+            const visible = () => qa('#scroll *').filter((el) => !el.classList.contains('vh') && !el.closest('.vh') && !el.closest('.record-search'));
+            assert.ok(!/Filtered records/.test(text('#scroll')), 'no separate Filtered records line');
+            assert.ok(q('.ftokens [data-action="clear-search"]'), 'Clear sits in the token row');
+            assert.equal(qa('[data-action="clear-search"]').length, 1);
+            const line = q('#rec-res-line');
+            assert.ok(line && line.classList.contains('vh'), 'the live result line stays for assistive technology, not as a second visible line');
+            const shown = text('.record-summary p');
+            assert.ok(/^4 matching records/.test(shown), 'the one visible result line: ' + shown);
+            assert.ok(!/Category: Groceries|Search: Vela/.test(visible().map((el) => el.children.length ? '' : el.textContent).join(' ')), 'the scope is not repeated in a visible line');
+            run("UI.filters={}; UI.query='Vela'; render()");
+            assert.ok(q('.ftokens [data-action="clear-search"]'), 'a search alone also gets the Clear control');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

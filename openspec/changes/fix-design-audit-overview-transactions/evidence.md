@@ -64,3 +64,9 @@ Declined findings are listed here with the reason.
 - Red: `test_the_overview_chart_viewbox_is_the_content_width_so_labels_keep_their_size`: the Overview cash chart viewBox was a fixed 400 on the 335 pt compact content, so its 12 px labels drew at 10 pt and the avg pill at 9.2 pt (11 small-text findings in `.local-output/fix-ot/ov-compact.json`).
 - Fix: `ipdChartW()` returns the content width of the profile (400 large, 335 compact; unchanged on iPad). The Planning and Capital charts share the helper and follow.
 - Green: audit module 10 tests; adaptive, cashflow, capital, budget modules pass. Render audit on `ov-compact2`: 0 findings.
+
+## OT-07 Filtered Transactions scope
+
+- Red: `test_the_filtered_state_names_its_scope_once_in_tokens_and_has_one_result_line`: the scope appeared in the search field, the token, "Filtered records · Vela", "4 matching records · …", and "4 records · Sep 2026 · Category: Groceries · Search: Vela".
+- Fix: Clear (`clear-search`) is the last item of the token row, "Filtered records" is gone, and the list caption `#rec-res-line` stays as a visually hidden live status. The visible result line is the summary line. RU «Сбросить».
+- Green: audit module 11 tests; records (455), localization, actions, confirmed_defects modules pass. Render: `.local-output/fix-ot/tx-filtered.png`.

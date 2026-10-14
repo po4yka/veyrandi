@@ -17,7 +17,7 @@
 
 ## 3. Transactions
 
-- [ ] 3.1 OT-07 Filtered state scope.
+- [x] 3.1 OT-07 Filtered state scope.
 - [ ] 3.2 Critic: Transactions hierarchy (Difference leads).
 - [ ] 3.3 OT-09 Day-total bar removed.
 - [ ] 3.4 OT-23 Compact summary wrap.
