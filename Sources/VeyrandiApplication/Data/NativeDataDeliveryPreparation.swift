@@ -22,6 +22,12 @@ public struct NativePreparedDataDelivery: Hashable, Sendable {
     public let id: UUID
     public let archive: NativeDataArchive
     public let payload: NativeDataDeliveryPayload
+    public var suggestedFilename: String {
+        switch payload {
+        case .json: "veyrandi-\(id.uuidString).json"
+        case .protectedBackup: "veyrandi-\(id.uuidString).backup"
+        }
+    }
 }
 
 extension NativePreparedDataDelivery: CustomDebugStringConvertible, CustomReflectable {
@@ -47,7 +53,8 @@ public struct NativeDataDeliveryPreparation: Sendable {
             return .init(id: UUID(), archive: archive, payload: .json(bytes))
         case .protectedBackup:
             let protected = try protection.seal(bytes)
-            guard try protection.open(protected.bytes, recoveryCode: protected.recoveryCode) == bytes else {
+            let authenticated = try protection.open(protected.bytes, recoveryCode: protected.recoveryCode)
+            guard authenticated.artifactID == protected.artifactID, authenticated.plaintext == bytes else {
                 throw NativeBackupProtectionError.failedAuthentication
             }
             try Task.checkCancellation()

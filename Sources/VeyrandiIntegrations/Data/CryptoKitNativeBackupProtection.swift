@@ -21,7 +21,7 @@ public struct CryptoKitNativeBackupProtection: NativeBackupProtection {
         return .init(artifactID: header.artifactID, bytes: envelope, recoveryCode: recovery)
     }
 
-    public func open(_ artifact: Data, recoveryCode: NativeBackupRecoveryCode) throws -> Data {
+    public func open(_ artifact: Data, recoveryCode: NativeBackupRecoveryCode) throws -> NativeAuthenticatedBackup {
         guard artifact.count <= Self.maximumEnvelopeBytes else { throw NativeBackupProtectionError.tooLarge }
         let envelope: BackupEncryptedEnvelope
         let header: BackupAuthenticatedHeader
@@ -41,7 +41,7 @@ public struct CryptoKitNativeBackupProtection: NativeBackupProtection {
             let plaintext = try AES.GCM.open(
                 box, using: SymmetricKey(data: recoveryCode.keyMaterial), authenticating: envelope.header)
             guard plaintext.count <= Self.maximumPlaintextBytes else { throw NativeBackupProtectionError.tooLarge }
-            return plaintext
+            return .init(artifactID: header.artifactID, plaintext: plaintext)
         } catch let error as NativeBackupProtectionError { throw error } catch {
             throw NativeBackupProtectionError.failedAuthentication
         }

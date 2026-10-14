@@ -23,7 +23,7 @@ struct NativeDataDeliveryTests {
         guard case .protectedBackup(let backup) = prepared.payload else { Issue.record("Backup changed kind"); return }
         #expect(prepared.id == backup.artifactID)
         let plaintext = try CryptoKitNativeBackupProtection().open(backup.bytes, recoveryCode: backup.recoveryCode)
-        #expect(try NativeDataArchiveCodec.decode(plaintext) == fixture.archive)
+        #expect(try NativeDataArchiveCodec.decode(plaintext.plaintext) == fixture.archive)
         #expect(backup.bytes.range(of: Data("Synthetic delivery account".utf8)) == nil)
         #expect(backup.bytes.range(of: Data(backup.recoveryCode.displayText.utf8)) == nil)
         #expect(!String(reflecting: prepared).contains(backup.recoveryCode.displayText))
@@ -39,6 +39,26 @@ struct NativeDataDeliveryTests {
         case .success: Issue.record("Cancelled preparation returned a ready artifact")
         case .failure(let error): #expect(error is CancellationError)
         }
+    }
+
+    @Test(arguments: [NativeDataDeliveryFormat.json, .protectedBackup])
+    func suggestedFilenameIdentifiesTheOriginalPreparedArtifact(format: NativeDataDeliveryFormat) async throws {
+        let fixture = try await DataDeliveryFixture.make()
+        defer { fixture.dispose() }
+        let prepared = try fixture.preparation.prepare(fixture.archive, format: format)
+        #expect(prepared.suggestedFilename.contains(prepared.id.uuidString))
+        #expect(prepared.suggestedFilename.hasSuffix(format == .json ? ".json" : ".backup"))
+        let job = NativeDataDeliveryJob(prepared: prepared)
+        if case .protectedBackup(let backup) = prepared.payload {
+            try await job.confirmRecoveryCode(backup.recoveryCode, operationID: prepared.id)
+        } else {
+            try await job.approveReadableDisclosure(operationID: prepared.id)
+        }
+        let first = try await job.begin(operationID: prepared.id)
+        try await job.record(.cancelled, operationID: prepared.id, attemptID: first.id)
+        try await job.retry(operationID: prepared.id)
+        _ = try await job.begin(operationID: prepared.id)
+        #expect(await job.snapshot().prepared.suggestedFilename == prepared.suggestedFilename)
     }
 
 }

@@ -387,3 +387,12 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - Independent gated green: `data-delivery-commit/.local-output/delivery-independent.log`, six methods in two suites, exit 0. Real current archive encoding and CryptoKit protection are exercised; readable disclosure and separately reviewed recovery code are mandatory.
 - Failed, unknown and cancelled delivery retain the same original artifact bytes and recovery code. Each attempt has a distinct identity; wrong artifact and prior-attempt callbacks reject. Preparation and ready status are not proof of delivery.
 - Scoped strict lint/format and regenerated project passed. These job states are in memory; durable relaunch retention remains open.
+
+
+### Original authenticated restore recovery
+
+- Adds authenticated artifact identity, explicit selected-book or empty-registry restore authority, protected retained original restore intents and original receipt lookup. Code re-entry rebuilds the same digest and destination identities; imported history grants no execution authority.
+- Expected public red and adapter green were observed in the bounded restart/encrypted-restore work recorded under `b/`. Root independent gated green: `restore-original-commit/.local-output/restore-original-independent-3.log`, ten Persistence methods in four suites and fourteen Integration methods in five suites, exit 0.
+- The tests use real CryptoKit and actual SwiftData/files for authentication, separate purpose keys, restart/re-entry, changed scope/code/artifact, cancellation and original receipt replay. Source construction opens only the reviewed registered book.
+- Higher-layer native integration observed with these APIs: encrypted backup/selected-file verification/restore/Open/relaunch passed; the last-book deletion followed by empty-registry relaunch and original backup restoration passed in 131.191 seconds (`empty-restore-native-positive-2.xcresult`).
+- Scoped33-file strict lint/format and regenerated project passed. Two integration attempts had required-authority fixture compile errors only; they were corrected without weakening runtime assertions. Crash staging, protected-input capture and native presentation are separate subsequent commits.

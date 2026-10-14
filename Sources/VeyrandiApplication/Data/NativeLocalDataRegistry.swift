@@ -82,17 +82,16 @@ public struct NativeReviewedLocalRestore: Hashable, Sendable {
     public let operationID: UUID
     public let archive: NativeDataArchive
     public let registry: NativeLocalRegistryRead
-    public let source: CalculationReadBasis
+    public let authority: NativeLocalRestoreAuthority
     public let destinations: [NativeLocalRestoreDestination]
 
     public init(
         operationID: UUID, archive: NativeDataArchive, registry: NativeLocalRegistryRead,
-        source: CalculationReadBasis, destinations: [NativeLocalRestoreDestination]
+        authority: NativeLocalRestoreAuthority, destinations: [NativeLocalRestoreDestination]
     ) throws {
         let archiveSpaces = archive.books.map { $0.source.basis.spaceID }
-        guard registry.basis.principal == source.principal,
-            registry.books.contains(where: { $0.spaceID == source.spaceID && $0.storeID == source.storeID }),
-            destinations.map(\.sourceSpaceID) == archiveSpaces,
+        try authority.require(registry: registry)
+        guard destinations.map(\.sourceSpaceID) == archiveSpaces,
             Set(destinations.map { $0.book.spaceID }).count == destinations.count,
             Set(destinations.map { $0.book.storeID }).count == destinations.count
         else { throw DomainValidationError.scopeMismatch }
@@ -112,12 +111,12 @@ public struct NativeReviewedLocalRestore: Hashable, Sendable {
         self.operationID = operationID
         self.archive = archive
         self.registry = registry
-        self.source = source
+        self.authority = authority
         self.destinations = destinations
     }
 
     public static func prepare(
-        archive: NativeDataArchive, registry: NativeLocalRegistryRead, source: CalculationReadBasis,
+        archive: NativeDataArchive, registry: NativeLocalRegistryRead, authority: NativeLocalRestoreAuthority,
         names: [String], operationID: UUID = UUID()
     ) throws -> Self {
         guard names.count == archive.books.count else { throw DomainValidationError.invalidValue("restore names") }
@@ -128,7 +127,8 @@ public struct NativeReviewedLocalRestore: Hashable, Sendable {
                     spaceID: SpaceID(), storeID: UUID(), name: name, location: .restored(directoryID: UUID())))
         }
         return try .init(
-            operationID: operationID, archive: archive, registry: registry, source: source, destinations: destinations)
+            operationID: operationID, archive: archive, registry: registry, authority: authority,
+            destinations: destinations)
     }
 }
 

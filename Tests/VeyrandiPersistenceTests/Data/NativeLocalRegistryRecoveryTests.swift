@@ -54,7 +54,7 @@ struct NativeLocalRegistryRecoveryTests {
         #expect(retry.registry.selectedSpaceID == fixture.review.destinations.first?.book.spaceID)
         #expect(try await fixture.disk.repository.read(spaceID: fixture.source.basis.spaceID) == fixture.source)
         let duplicate = try NativeReviewedLocalRestore.prepare(
-            archive: fixture.review.archive, registry: fixture.before, source: fixture.source.basis,
+            archive: fixture.review.archive, registry: fixture.before, authority: .selectedBook(fixture.source.basis),
             names: ["Different unaccepted destination"], operationID: fixture.review.operationID)
         await #expect(throws: DomainValidationError.conflict) { try await reopened.restore(duplicate, at: Date()) }
         #expect(try await reopened.read() == retry.registry)
@@ -108,7 +108,9 @@ struct RegistryRecoveryFixture {
         let archive = try NativeDataArchive(capturedAt: Date(), books: [snapshot], preferences: preferences)
         return try .init(
             disk: disk, source: source, owner: owner, before: before,
-            review: .prepare(archive: archive, registry: before, source: source.basis, names: ["Recovered local book"]))
+            review: .prepare(
+                archive: archive, registry: before, authority: .selectedBook(source.basis),
+                names: ["Recovered local book"]))
     }
 
     func registry(

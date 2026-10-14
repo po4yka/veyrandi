@@ -48,8 +48,19 @@ public struct NativeProtectedBackup: Hashable, Sendable {
     }
 }
 
+public struct NativeAuthenticatedBackup: Hashable, Sendable {
+    public let artifactID: UUID
+    public let plaintext: Data
+    public init(artifactID: UUID, plaintext: Data) { self.artifactID = artifactID; self.plaintext = plaintext }
+}
+
+extension NativeAuthenticatedBackup: CustomDebugStringConvertible, CustomReflectable {
+    public var debugDescription: String { "<authenticated local backup>" }
+    public var customMirror: Mirror { Mirror(self, children: ["artifact": "<redacted>"]) }
+}
+
 /// Pure bounded cryptography. Source authority and local delivery are checked by the Data service.
 public protocol NativeBackupProtection: Sendable {
     func seal(_ plaintext: Data) throws -> NativeProtectedBackup
-    func open(_ artifact: Data, recoveryCode: NativeBackupRecoveryCode) throws -> Data
+    func open(_ artifact: Data, recoveryCode: NativeBackupRecoveryCode) throws -> NativeAuthenticatedBackup
 }

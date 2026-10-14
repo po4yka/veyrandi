@@ -56,18 +56,18 @@ public struct NativeDataSnapshotPreferenceSources: Sendable {
 /// Capture requires stable accepted reads; it does not promise a cross-file database transaction.
 public struct NativeDataSnapshotService: Sendable {
     let registry: any NativeLocalDataRegistry
-    let sources: [NativeDataSnapshotBookSource]
+    let resolveSource: @Sendable (SpaceID) async throws -> NativeDataSnapshotBookSource
     let preferences: NativeDataSnapshotPreferenceSources
     public init(
-        registry: any NativeLocalDataRegistry, sources: [NativeDataSnapshotBookSource],
+        registry: any NativeLocalDataRegistry,
+        source: @escaping @Sendable (SpaceID) async throws -> NativeDataSnapshotBookSource,
         preferences: NativeDataSnapshotPreferenceSources
     ) {
-        self.registry = registry; self.sources = sources; self.preferences = preferences
+        self.registry = registry; resolveSource = source; self.preferences = preferences
     }
     public func capture(spaceIDs: [SpaceID], at instant: Date) async throws -> NativeDataArchive {
         try Task.checkCancellation()
         guard !spaceIDs.isEmpty, Set(spaceIDs).count == spaceIDs.count,
-            Set(sources.map(\.spaceID)).count == sources.count,
             instant.timeIntervalSinceReferenceDate.isFinite
         else { throw DomainValidationError.invalidValue("snapshot scope or time") }
         let current = try await registry.read()

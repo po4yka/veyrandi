@@ -26,7 +26,8 @@ struct NativeLocalDataRegistryTests {
         )
         let before = try await registry.read()
         let review = try NativeReviewedLocalRestore.prepare(
-            archive: archive, registry: before, source: source.basis, names: ["Restored synthetic book"])
+            archive: archive, registry: before, authority: .selectedBook(source.basis),
+            names: ["Restored synthetic book"])
         let accepted = try await registry.restore(review, at: Date())
         let reopenedRegistry = try SwiftDataLocalDataRegistry(
             rootURL: fixture.directory, currentLedgerURL: currentURL, currentSpaceID: source.basis.spaceID, owner: owner

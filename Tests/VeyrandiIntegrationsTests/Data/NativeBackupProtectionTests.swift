@@ -49,7 +49,8 @@ struct NativeBackupProtectionTests {
         try first.bytes.write(to: path, options: .atomic)
         let recoveredCode = try NativeBackupRecoveryCode(displayText: first.recoveryCode.displayText)
         let decrypted = try protection.open(Data(contentsOf: path), recoveryCode: recoveredCode)
-        #expect(try LedgerArchive.decode(decrypted, spaceID: space) == book)
+        #expect(decrypted.artifactID == first.artifactID)
+        #expect(try LedgerArchive.decode(decrypted.plaintext, spaceID: space) == book)
         #expect(throws: NativeBackupProtectionError.failedAuthentication) {
             try protection.open(first.bytes, recoveryCode: second.recoveryCode)
         }
@@ -80,7 +81,7 @@ extension NativeBackupProtectionTests {
         #expect(throws: NativeBackupProtectionError.unsupportedFormat) {
             try protection.open(Self.encode(envelope), recoveryCode: original.recoveryCode)
         }
-        #expect(try protection.open(original.bytes, recoveryCode: original.recoveryCode) == plaintext)
+        #expect(try protection.open(original.bytes, recoveryCode: original.recoveryCode).plaintext == plaintext)
     }
 
     @Test("Recovery input, malformed envelopes and declared size bounds fail before delivery")

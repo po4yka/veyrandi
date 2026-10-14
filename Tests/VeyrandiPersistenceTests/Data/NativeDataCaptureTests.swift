@@ -88,13 +88,13 @@ struct NativeDataCaptureTests {
         let archive = try await fixture.service.capture(spaceIDs: [fixture.space], at: fixture.instant)
         let source = try #require(archive.books.first?.source)
         let review = try NativeReviewedLocalRestore.prepare(
-            archive: archive, registry: fixture.registryRead, source: source.basis,
+            archive: archive, registry: fixture.registryRead, authority: .selectedBook(source.basis),
             names: ["Synthetic restored capture"])
         _ = try await fixture.registry.restore(review, at: fixture.instant)
         let descriptor = try #require(review.destinations.first?.book)
         let restored = try fixture.restoredSource(descriptor)
         let service = NativeDataSnapshotService(
-            registry: fixture.registry, sources: [restored], preferences: fixture.preferenceSources)
+            registry: fixture.registry, source: { _ in restored }, preferences: fixture.preferenceSources)
         let captured = try await service.capture(spaceIDs: [descriptor.spaceID], at: fixture.instant)
         let book = try #require(captured.books.first)
         #expect(book.source.ledger.journal.isEmpty)

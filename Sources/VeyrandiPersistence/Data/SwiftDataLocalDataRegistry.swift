@@ -17,6 +17,7 @@ public actor SwiftDataLocalDataRegistry: NativeLocalDataRegistry {
     let initialSpace: SpaceID
     let owner: LocalIdentity
     let registryURL: URL
+    let storageAllowsSave: Bool
     let container: ModelContainer
     let observer: (@Sendable (LedgerCommitStage) throws -> Void)?
     let cleanupObserver: (@Sendable (URL) throws -> Void)?
@@ -34,6 +35,7 @@ public actor SwiftDataLocalDataRegistry: NativeLocalDataRegistry {
         self.root = root; initialURL = current; initialSpace = currentSpaceID; self.owner = owner
         registryURL = root.appending(path: "local-registry.sqlite"); observer = commitObserver
         self.cleanupObserver = cleanupObserver
+        self.storageAllowsSave = storageAllowsSave
         let schema = Schema([StoredNativeLocalRegistry.self])
         let configuration = ModelConfiguration(
             "NativeLocalRegistry", schema: schema, url: registryURL, allowsSave: storageAllowsSave,
@@ -78,12 +80,19 @@ public actor SwiftDataLocalDataRegistry: NativeLocalDataRegistry {
     public func restore(
         _ review: NativeReviewedLocalRestore, at instant: Date
     ) async throws -> NativeLocalRestoreAcceptance {
-        guard let source = review.registry.books.first(where: { $0.spaceID == review.source.spaceID }) else {
-            throw DomainValidationError.scopeMismatch
-        }
-        let sourceURL = source.ledgerURL(in: root)
-        return try LedgerStoreGate.withOrderedStores([sourceURL, registryURL]) {
-            try accept(review, sourceURL: sourceURL, at: instant)
+        switch review.authority {
+        case .selectedBook(let basis):
+            guard let source = review.registry.books.first(where: { $0.spaceID == basis.spaceID }) else {
+                throw DomainValidationError.scopeMismatch
+            }
+            let sourceURL = source.ledgerURL(in: root)
+            return try LedgerStoreGate.withOrderedStores([sourceURL, registryURL]) {
+                try accept(review, sourceURL: sourceURL, at: instant)
+            }
+        case .emptyRegistry:
+            return try LedgerStoreGate.withOrderedStores([registryURL]) {
+                try accept(review, sourceURL: nil, at: instant)
+            }
         }
     }
     public func lookup(operationID: UUID) async throws -> NativeLocalRestoreLookup? {

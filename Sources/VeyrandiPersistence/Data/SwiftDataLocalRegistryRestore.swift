@@ -5,28 +5,25 @@ import VeyrandiCore
 
 extension SwiftDataLocalDataRegistry {
     func accept(
-        _ review: NativeReviewedLocalRestore, sourceURL: URL, at instant: Date
+        _ review: NativeReviewedLocalRestore, sourceURL: URL?, at instant: Date
     ) throws -> NativeLocalRestoreAcceptance {
         let context = makeContext()
         try Task.checkCancellation()
         guard let retained = try load(context), retained.value.read.basis.storeID == review.registry.basis.storeID,
-            retained.value.read.basis.principal == review.source.principal,
-            retained.value.read.books.contains(where: {
-                $0.spaceID == review.source.spaceID && $0.ledgerURL(in: root) == sourceURL
-            })
+            retained.value.read.basis.principal == review.registry.basis.principal
         else { throw DomainValidationError.conflict }
         guard !retained.value.retiredRestores.contains(where: { $0.operationID == review.operationID }) else {
             throw DomainValidationError.conflict
         }
         let digest = try NativeLocalRestoreReviewWire(review).digest()
-        let source = try NativeLocalDataDisk.read(url: sourceURL, spaceID: review.source.spaceID, owner: owner)
-        try requireRestoreIdentity(source.basis, expected: review.source)
+        let currentAuthority = try requireRestoreAuthority(
+            review, current: retained.value.read, sourceURL: sourceURL)
         if let prior = retained.value.receipts.first(where: { $0.operationID == review.operationID }) {
             guard prior.canonicalDigest == digest else { throw DomainValidationError.conflict }
             return .init(receipt: prior, registry: retained.value.read)
         }
         try retained.value.requireUnusedOperation(review.operationID)
-        guard source.basis == review.source, retained.value.read == review.registry else {
+        guard currentAuthority, retained.value.read == review.registry else {
             throw DomainValidationError.conflict
         }
         _ = try NativeDataArchiveCodec.encode(review.archive)
@@ -52,6 +49,27 @@ extension SwiftDataLocalDataRegistry {
                 try removeStaging(owned)
             }
             throw error
+        }
+    }
+
+    func requireRestoreAuthority(
+        _ review: NativeReviewedLocalRestore, current: NativeLocalRegistryRead, sourceURL: URL?
+    ) throws -> Bool {
+        switch review.authority {
+        case .selectedBook(let expected):
+            guard let sourceURL,
+                current.books.contains(where: {
+                    $0.spaceID == expected.spaceID && $0.ledgerURL(in: root) == sourceURL
+                })
+            else { throw DomainValidationError.conflict }
+            let source = try NativeLocalDataDisk.read(url: sourceURL, spaceID: expected.spaceID, owner: owner)
+            try requireRestoreIdentity(source.basis, expected: expected)
+            return source.basis == expected
+        case .emptyRegistry(let expected):
+            guard sourceURL == nil, current.basis.storeID == expected.storeID,
+                current.basis.principal == expected.principal
+            else { throw DomainValidationError.conflict }
+            return current.basis == expected && current.books.isEmpty && current.selectedSpaceID == nil
         }
     }
 

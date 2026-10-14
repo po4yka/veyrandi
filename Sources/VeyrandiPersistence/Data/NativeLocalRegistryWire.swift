@@ -61,11 +61,11 @@ struct NativeLocalRestoreReviewWire: Codable {
     let operationID: UUID
     let archive: NativeDataWireArchive
     let registry: NativeLocalRegistryReadWire
-    let source: LedgerWireCalculationBasis
+    let authority: NativeLocalRestoreAuthorityWire
     let destinations: [NativeLocalDestinationWire]
     init(_ value: NativeReviewedLocalRestore) throws {
         operationID = value.operationID; archive = try .init(value.archive)
-        registry = .init(value.registry); source = .init(value.source)
+        registry = .init(value.registry); authority = .init(value.authority)
         destinations = value.destinations.map(NativeLocalDestinationWire.init)
     }
     func digest() throws -> Data {
@@ -74,7 +74,8 @@ struct NativeLocalRestoreReviewWire: Codable {
     }
     func value() throws -> NativeReviewedLocalRestore {
         try .init(
-            operationID: operationID, archive: archive.value(), registry: registry.value(), source: source.value(),
+            operationID: operationID, archive: archive.value(), registry: registry.value(),
+            authority: authority.value(),
             destinations: destinations.map { try $0.value() })
     }
 }

@@ -8,9 +8,11 @@ extension NativeDataSnapshotService {
         var books: [NativeDataBookSnapshot] = []
         for space in selected {
             try Task.checkCancellation()
-            guard let source = sources.first(where: { $0.spaceID == space }),
-                let descriptor = current.books.first(where: { $0.spaceID == space })
-            else { throw DomainValidationError.scopeMismatch }
+            guard let descriptor = current.books.first(where: { $0.spaceID == space }) else {
+                throw DomainValidationError.scopeMismatch
+            }
+            let source = try await resolveSource(space)
+            guard source.spaceID == space else { throw DomainValidationError.scopeMismatch }
             let read = try await source.repository.read(spaceID: space)
             guard read.basis.spaceID == space, read.basis.storeID == descriptor.storeID,
                 read.basis.principal == current.basis.principal

@@ -26,10 +26,10 @@ struct NativeCaptureFixture {
             currentSpaceID: source.basis.spaceID, owner: owner)
         let stores = try await makeBookStores(disk: disk, source: source, instant: instant)
         let (preferences, preferenceSources, auth) = try await makePreferences(disk: disk, source: source)
+        let snapshotSource = NativeDataSnapshotBookSource(
+            spaceID: source.basis.spaceID, repository: disk.repository, inputs: stores)
         let service = NativeDataSnapshotService(
-            registry: registry,
-            sources: [.init(spaceID: source.basis.spaceID, repository: disk.repository, inputs: stores)],
-            preferences: preferenceSources)
+            registry: registry, source: { _ in snapshotSource }, preferences: preferenceSources)
         let inputs = try await NativeDataRetainedInputs(
             drafts: stores.entry.read(spaceID: source.basis.spaceID),
             analysis: stores.analysis.records(
@@ -59,7 +59,7 @@ struct NativeCaptureFixture {
                 entry: entry, planning: stores.planning, analysis: stores.analysis,
                 reviews: stores.reviews, cancellations: stores.cancellations))
         return .init(
-            registry: registry, sources: [source],
+            registry: registry, source: { _ in source },
             preferences: .init(
                 entry: preferenceSources.entry, currency: preferenceSources.currency,
                 notifications: preferenceSources.notifications,
