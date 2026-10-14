@@ -25,6 +25,12 @@ struct Localizer {
         head.hasSuffix("..") ? String(head.dropLast()) : head
     }
 
+    /// Ownership is an exact ratio; its percent representation retains the original supported scale.
+    func ownershipPercent(_ value: ExactDecimal) -> String {
+        value.decimalValue.formatted(.percent.locale(locale).precision(.fractionLength(0...128)))
+            .replacingOccurrences(of: "\u{00A0}%", with: "\u{202F}%")
+    }
+
     /// A unit price retains its exact original scale, independent of cash entry precision.
     func unitPrice(_ money: Money) -> String {
         let parts = money.amount.canonicalString.split(separator: ".", omittingEmptySubsequences: false)

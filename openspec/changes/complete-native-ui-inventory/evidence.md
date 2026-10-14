@@ -340,3 +340,8 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 
 - The unit-price formatter preserves the original exact fractional scale, including128 places, in the person's locale and original currency. Cash formatting remains unchanged. Actual public red preceded the formatter; sub-cent EN/RU, zero/negative, JPY and maximum decimal shape regressions pass.
 - Parent combined exact-value regression passed7Card methods/2suites and5Application methods/1suite, terminal0. The22 existing cash-entry table cases remain green. Scoped strict lint/format and generated project checks passed. This is formatting evidence; native investment route, RU layout and full Capital acceptance remain open.
+
+## Exact native ownership percent display
+
+- Actual public runtime red reported4 issues across3 methods: tiny valid ownership rounded to zero and Russian percent spacing differed. The shared formatter preserves Core-supported original ratio precision through128 fractional places and Russian narrow nonbreaking space. New owner input limits percent scale to126 so division by100 remains within Core bounds; that native input change remains in its separate owner route slice.
+- Parent `ownership-format-independent.log` passed10Card methods/3suites plus5Application methods/1suite after9.56s build, terminal0. Tests cover tiny EN/RU percentages, smallest supported ratio, zero/full/half ownership, unit prices and existing cash-entry regression. Strict scoped lint/format and project generation passed. This is exact formatting evidence, not native layout or full Capital acceptance.
