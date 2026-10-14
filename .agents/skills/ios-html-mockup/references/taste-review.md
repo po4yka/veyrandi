@@ -11,6 +11,10 @@ The sources are `taste-skill`, `redesign-skill`, `imagegen-frontend-mobile`, and
 Upstream targets web landing pages. Its `taste-skill` section 13 excludes dense product UI and
 native mobile. Thus most of its visual rules do not apply. Section D lists them.
 
+Checks A11 to A15 and C5 to C8, the quick tests, and the keep list adapt ideas from App Designer
+Pro, a commercial app design skill. No text is copied. Its rules that conflict with DESIGN.md are
+in section D.
+
 ## Before you build
 
 1. **Design read.** Write one line in the handoff or the review notes:
@@ -20,6 +24,10 @@ native mobile. Thus most of its visual rules do not apply. Section D lists them.
    element and keeps all other structure. Overhaul needs an owner request and a list of the
    owner decisions that stay fixed. Audit is a review with no change; it runs sections A to C
    on every state in scope.
+   - **Keep list for an Overhaul.** Before the change, list each feature, figure, state, route,
+     and useful string of the current screen. Mark each one keep, drop, or owner question. The
+     keep list is a contract: the new screen keeps each "keep" item, and each "drop" item needs
+     an owner answer. Put the current and the new screen side by side in the handoff evidence.
 3. **Audit first.** Before you change an existing artifact, run sections A to C on the
    affected screens and record the findings. Fix in this order: broken meaning, composition,
    consistency, copy, polish.
@@ -47,6 +55,11 @@ symbol that is not a button.
 | A8 Invented precision | A figure has no fixture source, or a percent does not follow the precision decision in DESIGN.md section 4. Report a percent that no rule covers as an owner question. |
 | A9 Empty fill | A card or zone is taller than its content plus its padding, or a block has a fixed height. Content sets block height (DESIGN.md section 4). |
 | A10 Small target | A custom control in the artifact has a hit region smaller than 44 × 44 pt without a stated reason, or adjacent hit regions overlap. A smaller glyph keeps the 44 pt region. The rule and Apple's 28 × 28 pt minimum are in [ios-accessibility](../../ios-accessibility/SKILL.md). |
+| A11 Greeting | A header greets the person ("Good morning", a first name) instead of naming the screen, the period, the space, or the fact. |
+| A12 Dashboard reflex | A screen that DESIGN.md section 4 does not define as the modular dashboard uses the dashboard pattern: a hero figure card, a grid of stat tiles, then a Recent list. Or a row of three equal value-over-label columns sits under a hero only to fill space. The person's main task on that screen does not get the first viewport. |
+| A13 Chip on every row | Each row in a list has a tinted icon chip that adds no meaning: the same chip on every row, or a glyph that repeats the row label. Category and context icons that DESIGN.md section 2 assigns are not findings. |
+| A14 Even rhythm | All gaps inside and between groups are equal, so nothing groups; or the space above a heading is not larger than the space below it. Use the DESIGN.md section 9 spacing steps: small inside a group, larger between groups. |
+| A15 Stranger test | A person who did not read the design notes cannot say what an element is for: a mark, letter, symbol, or shape with no label, no data, and no standard meaning. Remove it or give it data. |
 
 ## B. Consistency across the set
 
@@ -69,7 +82,9 @@ other artifacts that show the same component.
 
 - **C1 Realistic data.** Synthetic names are varied and plausible. Do not use Lorem ipsum,
   Acme, John Doe, Test, or Foo. Amounts come from the fixture as exact decimal strings. Not all
-  amounts are round values.
+  amounts are round values. When a list shows item states, its default state mixes them:
+  some done, one new, and one late when that state exists. Failure states keep their own
+  address state.
 - **C2 Plain words.** Do not use marketing words: elevate, seamless, unleash, next-gen,
   game-changer, smarter, effortless, supercharge, delve. Do not use "Oops". A command word such
   as "Unlock with Face ID" is correct.
@@ -77,6 +92,48 @@ other artifacts that show the same component.
 - **C4 Read the strings.** In an Audit, read every string. Otherwise, read each changed visible
   string in EN, and in RU when copy or locale behavior matters. Look for broken grammar, joined
   translations, and review text in the app layer.
+- **C5 Generated sentence shapes.** Find these shapes in EN and RU: "Not just X, it's Y" or "more
+  than X"; a slogan of three short parts ("Plan. Track. Save."); a rhetorical question in a
+  heading or an empty state; praise such as "Great job" or "You've got this"; a welcome line
+  in place of the first action; a category noun ("Wellness", "Experience") where a specific
+  fact fits ("You spent most on Fridays"). A name that DESIGN.md assigns, such as the Insights
+  block, is not a finding.
+- **C6 System text.** App text has no exclamation marks and no emoji (DESIGN.md section 2). A
+  name that a person typed is user content and keeps its form.
+- **C7 Word budget.** Short surfaces state one thing. Except for the status banner, these
+  limits are proposed by this review, not DESIGN.md rules: report a breach as Minor, and
+  DESIGN.md wins when it decides otherwise.
+  - An empty state has one sentence and its action in place, about 15 words.
+  - A setup step has a title of up to 7 words, one support line of up to 15 words, and a button
+    of 1 to 4 words.
+  - A status banner has a title of two or three words and one action (DESIGN.md section 2).
+  - A button names the result with a verb: "Save record", not "Continue", when it changes data.
+  - On a setup step, an empty state, a banner, or a control surface, a paragraph of more than
+    three lines at the default text size means the UI is unclear. AI dialogue, stories, and
+    explanation pages are not limited.
+  RU text can be about 30 % longer; the budget counts the meaning, not the characters.
+- **C8 Three sentence tests.** For each new or changed sentence: (1) Friend: would a person
+  say it aloud to a friend? (2) Swap: put the name of another finance app in place of
+  Veyrandi. If the sentence stays true, it says nothing about this screen. (3) Proof: point at
+  the element that makes the sentence true. A sentence that fails a test is a finding.
+
+## Quick tests
+
+Run these on each changed screen after sections A to C. Record each result in one line.
+
+- **Squint.** Blur the screenshot. One element draws the eye first, and it is the element
+  that answers the main question of the design read.
+- **Category.** Cover the app name. Name the default look of finance apps: a near-black ground
+  with one neon accent, a greeting, a balance hero, one highlighted bar, equal category tiles,
+  and a Recent list. Write which parts the screen refuses. Structure that DESIGN.md decides,
+  such as the account hero figure (section 2) and the Overview tiles (section 4), is not a
+  finding. Report other category-average parts as section A findings with the severity rules
+  in the report.
+- **Specificity.** Point at a color, size, gap, or word. Name the DESIGN.md rule or the
+  content reason for it. A value with no reason is a default: check it.
+- **Subtraction.** Remove one element in your head. If the screen is not worse, propose to
+  remove it.
+- **Stranger.** Check A15 on the full screen.
 
 ## D. Upstream rules that do not apply
 
@@ -91,9 +148,16 @@ other artifacts that show the same component.
 | Placeholder photos, CDN scripts, GSAP, Tailwind, React | `docs/design/AGENTS.md` | Each artifact is self-contained and works from a `file:` URL. |
 | Web Liquid Glass snippet | [Visual system](visual-system.md) | Use the measured chrome values. |
 | Dials, hero rules, bento, logo walls, marquees, footers, 404, cookie banner | Upstream scope | These are landing-page rules. |
-| No em dash | DESIGN.md section 4, summary sentence localization | Russian sentences use a dash. DESIGN.md has no EN rule. Ask the owner before you add one. |
-| Title Case or sentence case rules for EN | DESIGN.md section 2, copy | DESIGN.md sets sentence case for RU only. Ask the owner before you add an EN rule. |
+| No em dash | DESIGN.md section 4, summary sentence localization | Russian sentences use a dash. DESIGN.md has no EN rule. The owner kept this question open on 2026-10-13. Ask before you add one. |
+| Title Case or sentence case rules for EN | DESIGN.md section 2, copy | DESIGN.md sets sentence case for RU only. The owner kept this question open on 2026-10-13. Ask before you add an EN rule. |
 | Generated reference images | [Design research](design-research.md) | References come from the Mobbin and 60fps research. |
+| Lit gradients, "aura" cards, soft pillow shadows on cards, glossy badges | DESIGN.md sections 1 and 9 | No gradient. The only extra depth is the restrained sticker tile. |
+| A photo, character, or illustration on each core screen | DESIGN.md section 9 | Veyrandi is neutral first. Color marks categories, statuses, controls, and covers. |
+| Three directions that differ in ground, type family, and accent hue | DESIGN.md sections 2 and 9; skill procedure step 5 | The visual system is decided. Directions differ in structure only, where DESIGN.md leaves it open. |
+| Android, Material, and cross-platform pairs | `AGENTS.md` | The first release is iPhone and iPad. |
+| A history of looks used by earlier apps | Scope | Veyrandi is one product with one visual system. |
+| Contrast as a failing gate | DESIGN.md section 11, owner decision 2026-10-06 | `token-matrix.py` gives advisory warnings only. |
+| Recorded MP4 reels and launch stages | [Motion design](../../ios-motion-design/SKILL.md) | Mockups show frozen frames. Recording tools need a new dependency that is not approved. |
 
 ## Report
 
@@ -114,3 +178,6 @@ text from `tools/tests/mockup_runtime.cjs`, without layout), and render findings
 observed render).
 Write "No findings" for a section that you ran and that found nothing. Name a section that you
 did not run.
+
+For a new screen or flow, an Overhaul, or a change to a root screen, the author does not grade the result alone.
+Use the independent critic in [critique](critique.md).

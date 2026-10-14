@@ -69,6 +69,9 @@ Report a conflict when a lower source would change a higher decision.
    and the mode (New, Preserve, or Overhaul) from [taste review](references/taste-review.md);
    for an existing artifact, audit the affected screens before you change them. To find code in
    a large artifact, use the source map in [render check](references/render-check.md#read-a-large-mockup).
+   Before any layout, write the exact content of each screen in scope from the fixtures: labels,
+   values, names, dates, and buttons, with a realistic mix of states. Content sets the layout.
+   Name the category default that the screen refuses (taste review quick tests).
 2. Research references with the Mobbin and 60fps MCP servers before you choose a layout or a
    unique element. Follow [design reference research](references/design-research.md); keep
    product names, links, and images out of the tracked artifact.
@@ -78,12 +81,16 @@ Report a conflict when a lower source would change a higher decision.
 4. Show the states needed to judge the requested flow. Include empty, error, or hidden
    states when affected. Check EN/RU when copy or locale behavior matters; keep user names.
 5. Offer two or three structurally different directions only where DESIGN.md leaves the
-   structure open. Do not vary decided structure.
+   structure open. Do not vary decided structure. Render each direction with real content, not
+   as a wireframe. Record the selected direction and one line on why each other one lost; for a
+   merge, say which part came from which direction. A signature moment (see
+   [ios-motion-design](../ios-motion-design/SKILL.md)) shows as two or three full frozen frames
+   of its beats, not as a scaled storyboard.
 6. Verify before handoff:
    - Render the changed screens and representative states. Fix runtime errors, `undefined`,
      `NaN`, broken markup, and unreachable actions. A script can help a large mockup.
      [Render check](references/render-check.md) gives the procedure and an audit script for hit
-     regions, overlaps, overflow, and clipping.
+     regions, overlaps, overflow, clipping, small or overlapping text, and copy tells.
    - Check overflow at the affected layout with normal and one larger text size. Add iPad
      when its layout changes.
    - Inspect representative renders. Check both appearances when colors change. Look for leftover
@@ -97,8 +104,11 @@ Report a conflict when a lower source would change a higher decision.
      and tint hues. It returns success for supported input. Keep primary text and actions
      readable; softer secondary and decorative colors are allowed. Input errors still fail.
    - Check for unintended horizontal overflow at the smallest layout in scope.
-   - Run sections A to C of the [taste review](references/taste-review.md) on the changed
-     screens. Record the findings, or "No findings", with the handoff evidence.
+   - Run sections A to C and the quick tests of the [taste review](references/taste-review.md)
+     on the changed screens. Record the findings, or "No findings", with the handoff evidence.
+   - For a new screen or flow, an Overhaul, or a change to a root screen, run the
+     [independent critique](references/critique.md): one critic agent, at least two rounds, and
+     its stop rule. Record the scores with the handoff evidence.
 7. Deliver the companion [native handoff](references/native-handoff.md): connect sources,
    states, expected data, components, decisions, and browser evidence to the selected native
    checks and the first proposed TDD slice. Name unrun checks. A mockup does not prove native
@@ -124,6 +134,11 @@ Report a conflict when a lower source would change a higher decision.
   their Apple features.
 - Keep exported symbol files, research media, and screenshots in ignored local output. A
   tracked artifact carries only the outlines it uses, inside the page.
+
+## Setup, purchase, and store screens
+
+For setup or first-run screens, a purchase screen, or App Store screenshots, read
+[selling screens](references/selling-screens.md). It does not authorize a purchase or a price.
 
 ## Fidelity
 

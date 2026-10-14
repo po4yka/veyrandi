@@ -43,6 +43,26 @@ durations and curves are proposals until validated. There is no universal timing
 limit or transform-only rule. A fade can be appropriate, including for reduced
 motion. Choose the mechanism for the meaning and measured cost.
 
+## Signature moment
+
+A signature moment is the one custom interaction that a person would describe to
+a friend. It comes from the product meaning. A flow has at most one. DESIGN.md
+section 10 already decides the goal-reached moment; follow it, and do not
+restage it. Plan a new signature moment as a storyboard:
+
+- The trigger and the state change that it shows.
+- Two or three beats. Each beat has one main moving element and a timing
+  proposal.
+- The haptic, if any: DESIGN.md section 10 plays one haptic for each result,
+  not one for each beat.
+- The final state, which the person can read without the motion.
+- The Reduce Motion equivalent and the meaning without haptics.
+
+In an HTML mockup, show the beats as two or three full frozen frames. To review
+recorded motion, read it as a strip of frames in order: one main moving element
+per beat, motion only where the state changes, and no jump when a live state
+repeats. Recording tools for video are not approved; do not add them.
+
 ## Preserve product meaning
 
 Financial rules compute exact results independently of the visual transition.

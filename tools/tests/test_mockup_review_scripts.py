@@ -201,5 +201,90 @@ class RenderAuditTests(unittest.TestCase):
         self.assertEqual(checks(report, "small-target"), [])
 
 
+def text(left, top, width, height, value, **extra):
+    return {"tag": "span", "rect": [left, top, width, height], "text": value, **extra}
+
+
+class RenderAuditTextTests(unittest.TestCase):
+    def test_text_under_11_pt_is_reported(self):
+        report = run_audit(app(text(0, 0, 100, 12, "Mon", style={"fontSize": "10px"}),
+                               text(0, 20, 100, 14, "Tue", style={"fontSize": "11px"}),
+                               {"rect": [0, 40, 100, 12], "style": {"fontSize": "9px"}}))
+        small = checks(report, "small-text")
+        self.assertEqual([(f["element"], f["size"]) for f in small], [('span "Mon"', 10)])
+
+    def test_overlapping_text_in_one_container_is_reported(self):
+        report = run_audit(app(text(0, 0, 100, 20, "Rent"), text(80, 5, 100, 20, "1 200,00"), text(0, 40, 100, 20, "Food")))
+        overlap = checks(report, "text-overlap")
+        self.assertEqual(len(overlap), 1)
+        self.assertIn('"Rent"', overlap[0]["element"])
+        self.assertIn('"1 200,00"', overlap[0]["other"])
+
+    def test_adjacent_lines_whose_boxes_touch_are_no_overlap(self):
+        report = run_audit(app(text(176, 415, 126, 34, "€3,410.00"), text(200, 447, 126, 34, "€1,378.22")))
+        self.assertEqual(checks(report, "text-overlap"), [])
+
+    def test_text_in_measured_chrome_is_not_small_text(self):
+        bar = {"attrs": {"class": "tabbar"}, "rect": [0, 800, 402, 74], "style": {"position": "absolute"},
+               "children": [text(20, 820, 60, 12, "Overview", style={"fontSize": "10px"})]}
+        toolbar = {"attrs": {"class": "toolbar"}, "rect": [0, 60, 402, 44], "style": {"position": "absolute"},
+                   "children": [text(20, 70, 60, 12, "Edit", style={"fontSize": "10px"})]}
+        self.assertEqual(checks(run_audit(app(bar)), "small-text"), [])
+        self.assertEqual(len(checks(run_audit(app(bar, toolbar)), "small-text")), 1)
+        self.assertEqual(checks(run_audit(app(bar, toolbar), {"chrome": ".toolbar"}), "small-text"), [])
+
+    def test_text_inside_text_is_no_overlap(self):
+        sentence = text(0, 0, 300, 20, "You spent", tag="p", children=[text(80, 0, 40, 20, "12,40")])
+        self.assertEqual(checks(run_audit(app(sentence)), "text-overlap"), [])
+
+    def test_text_in_floating_chrome_is_not_compared_with_content(self):
+        bar = {"attrs": {"class": "tabbar"}, "rect": [0, 800, 402, 74], "style": {"position": "absolute"},
+               "children": [text(20, 820, 60, 14, "Overview")]}
+        report = run_audit(app(text(20, 815, 200, 20, "Groceries"), bar))
+        self.assertEqual(checks(report, "text-overlap"), [])
+
+    def test_marketing_phrases_are_reported_as_whole_words(self):
+        report = run_audit(app(text(0, 0, 300, 20, "Effortless budgeting for you"),
+                               text(0, 40, 300, 20, "Streamlined budgets"),
+                               text(0, 80, 300, 20, "Power of attorney"),
+                               text(0, 200, 300, 20, "Supercharger, Oslo"),
+                               text(0, 240, 300, 20, "Elevating your plan"),
+                               text(0, 120, 300, 20, "You\u2019ve got this"),
+                               text(0, 160, 300, 20, "Oops, that failed")))
+        self.assertEqual([f["phrase"] for f in checks(report, "slop-phrase")],
+                         ["effortless", "streamlined", "elevating", "you\u2019ve got this", "oops"])
+
+    def test_russian_exclamation_mark_is_reported(self):
+        report = run_audit(app(text(0, 0, 300, 20, "\u0413\u043e\u0442\u043e\u0432\u043e!")))
+        self.assertEqual(len(checks(report, "exclamation")), 1)
+
+    def test_text_is_measured_by_its_lines_not_its_block(self):
+        header = {"attrs": {"class": "head"}, "rect": [0, 0, 402, 30], "style": {"position": "relative"}, "children": [
+            text(0, 0, 402, 30, "Upcoming", tag="h2", textRects=[[0, 0, 120, 30]]),
+            text(340, 5, 50, 20, "See all", style={"position": "absolute"})]}
+        self.assertEqual(checks(run_audit(app(header)), "text-overlap"), [])
+
+    def test_a_wrapped_span_is_compared_line_by_line(self):
+        wrapped = text(0, 0, 300, 42, "You earned a lot", textRects=[[0, 0, 300, 20], [0, 22, 80, 20]])
+        clear = run_audit(app(wrapped, text(100, 24, 100, 20, "Clear")))
+        self.assertEqual(checks(clear, "text-overlap"), [])
+        hit = run_audit(app(wrapped, text(60, 24, 100, 20, "Hit")))
+        self.assertEqual(len(checks(hit, "text-overlap")), 1)
+
+    def test_text_in_a_scroller_is_not_compared_with_text_outside(self):
+        scroller = {"rect": [0, 0, 402, 400], "style": {"overflowY": "auto"}, "children": [text(0, 0, 100, 20, "Inside")]}
+        self.assertEqual(checks(run_audit(app(scroller, text(10, 5, 100, 20, "Outside"))), "text-overlap"), [])
+
+    def test_emoji_and_exclamation_marks_are_reported(self):
+        report = run_audit(app(text(0, 0, 300, 20, "Coffee \U0001F525"), text(0, 40, 300, 20, "Brand™ ↗"),
+                               text(0, 80, 300, 20, "Saved!"), text(0, 120, 300, 20, "Saved.")))
+        self.assertEqual([f["element"] for f in checks(report, "emoji")], ['span "Coffee \U0001F525"'])
+        self.assertEqual([f["element"] for f in checks(report, "exclamation")], ['span "Saved!"'])
+
+    def test_hidden_text_is_not_read(self):
+        report = run_audit(app(text(0, 0, 300, 20, "Seamless!", style={"visibility": "hidden"})))
+        self.assertEqual(report["findings"], [])
+
+
 if __name__ == "__main__":
     unittest.main()
