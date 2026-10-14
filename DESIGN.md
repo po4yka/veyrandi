@@ -573,33 +573,15 @@ visit, shown amounts, a selection, a scrub, or a hover replays nothing. Reduce M
 shows the chart at once.
 
 **Owner decision (2026-10-11, subscription plan):** the 12-month subscription plan is a
-radial plot with a By month and By subscription control. By month has 12 spokes,
-clockwise from the first month at 12 o'clock, and a smooth closed curve, because the
-year wraps. By subscription has one spoke per subscription, largest first, with a
-neutral mark as its label, and straight edges, because the items are separate. The
-scale is zero based with three hairline rings at round amounts. The values are planned,
-so the area uses the planned stripes in the ink over a faint ink base, with an ink
-outline and ink points. A spoke label is a button. The readout above the plot follows
-Over time: a small label, the large value, a dates line, and a line of parts. At rest
-it shows the average month and the largest month, or the largest subscription. A
-selection draws a thin ink guide on its spoke, enlarges its point, dims the other
-points, and shows the amount, the charge count, and the largest charge in the readout.
-A second tap clears it. The rows below stay the list equivalent. Hidden mode hides the
-plot.
+radial plot with a By month and By subscription control, a readout like Over time, and a
+list equivalent in the rows below. The full recipe is in
+[chart recipes](docs/design/chart-recipes.md#subscription-plan-owner-decision-2026-10-11).
 
 **Owner decision (2026-10-11, subscription review and cost views):** a Subscription
-review page lists, in order, the decisions of the next 60 days with a decide-by date,
-the check of this month's charges against records, the usage questions, Could save,
-overlaps, the charges of the next 60 days, and the paying accounts. Its states are
-words, never colors. The cost page adds, under the plan, a renewal calendar (12 month
-tiles with a dot per charge; a larger dot for a large charge; a bold month above the
-average), a charge stream (one row per subscription with a striped span, charge dots,
-and a tint mark at a price change), months by type (stacked planned columns in ink
-strengths by rank, because types have no identity colors; the rows are the legend), a
-period comparison of the next 12 months with the last 12, the share of the month, a
-month or 12-month switch for the rows, and a what-if whose result bar is outlined
-because it is not a plan. A price history is a step line, dashed after the today rule.
-Hidden mode hides these views and keeps the names.
+review page and a cost page extend the plan with decisions, checks, a renewal calendar,
+a charge stream, and a what-if. Their states are words, never colors, and hidden mode
+hides the views and keeps the names. The full recipe is in
+[chart recipes](docs/design/chart-recipes.md#subscription-review-and-cost-views-owner-decision-2026-10-11).
 
 **Design default (audit 2026-10-11):** the day slider says the day's categories
 with their amounts, the split that a selection shows. The axis labels the first
