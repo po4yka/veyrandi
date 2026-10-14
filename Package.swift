@@ -57,7 +57,7 @@ let package = Package(
         ),
         .testTarget(
             name: "VeyrandiIntegrationsTests",
-            dependencies: ["VeyrandiIntegrations", "VeyrandiApplication", "VeyrandiPersistence"],
+            dependencies: ["VeyrandiIntegrations", "VeyrandiApplication", "VeyrandiPersistence", "VeyrandiUI"],
             swiftSettings: swiftSettings
         ),
         .testTarget(

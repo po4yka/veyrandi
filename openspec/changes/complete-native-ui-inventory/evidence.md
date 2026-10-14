@@ -462,3 +462,11 @@ The current investment schema opens a fresh development ledger and space identit
 - Public expected red: a duplicated funding-target operation could replace the required new category while the raw cash-budget matcher accepted the intent. Core rejected duplicate identity later; no cash loss was observed.
 - The boundary now requires exactly one expected target and budget, plus exactly one matching category only when category creation was requested.
 - Independent gated green `planning-cardinality-commit/.local-output/planning-cardinality-independent.log`: five methods in two suites, including24 clock/scope cases and the composition regression, exit 0. Scoped strict lint/format and current-HEAD graph passed.
+
+
+### Actual-store cash Planning submission regressions
+
+- Adds public UI-controller tests backed by actual SwiftData ledger/review/draft/default stores and the real reviewed executor. The test target now reuses the existing UI module; no production or external dependency is added.
+- Budget before-save failure preserves accepted cash and original review until checked abandonment. Assignment and release failures retry exactly one allocation/use, preserve openings/events, and do not resubmit after acceptance. Competing candidates cannot replace an existing pending review.
+- Gated green `planning-submission-tests/.local-output/submission-boundary-green-3.log`: three actual-store methods, exit 0. The observer injects a real pre-save failure; no fake accepted financial result is supplied. Earlier compile failed only on the test's defining-module import.
+- Test-only expansion needs no behavior red; fixtures retain independent expected journal/allocation/use and cash facts. Scoped strict lint/format and regenerated current graph passed. Overall coverage floor is checked separately.

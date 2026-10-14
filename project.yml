@@ -161,6 +161,8 @@ targets:
         product: VeyrandiApplication
       - package: Veyrandi
         product: VeyrandiPersistence
+      - package: Veyrandi
+        product: VeyrandiUI
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.integrationstests
