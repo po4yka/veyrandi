@@ -40,7 +40,7 @@ BOARDS_JS = """
 Object.getPrototypeOf(page.document).remove = function () { if (this.parentNode) this.parentNode.children = this.parentNode.children.filter((c) => c !== this); };
 page.run("S.lang = '%s'");
 const dec = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-const strip = (s) => dec(s.replace(/<svg[\\s\\S]*?<\\/svg>/g, '').replace(/<\\/?(?:span|b|i|strong|small|em)\\b[^>]*>/g, '').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim()).replace(/[\\u00A0\\u202F]/g, ' ');
+const strip = (s) => dec(s.replace(/<svg[\\s\\S]*?<\\/svg>/g, '').replace(/<\\/?(?:span|b|i|strong|small|em)\\b[^>]*>/g, '').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim()).replace(/[\\u00A0\\u202F]/g, ' ').replace(/\\u2060/g, '');
 const out = {};
 for (const html of page.run("GROUPS.flatMap((g) => g.cases.map((c) => board(g.notAccepted ? { ...c, notAccepted: true } : c)))")) {
   const id = html.match(/data-case="([^"]+)"/)[1];
@@ -364,7 +364,7 @@ class PlanningAndCapitalRootFormTests(unittest.TestCase):
         self.assertIn('Чистый капитал · Оценка', capital)
         self.assertIn('Ваш чистый капитал вырос на ≈ 2 075,78 € с 31 авг: ≈ +2 031,78 € от движения денег и +44,00 € от переоценки. Наибольший рост — Everyday.', capital)
         planning = boards_ru['ucs-budget-ref']['text']
-        self.assertIn('Планирование Личное Сен 2026', planning)
+        self.assertIn('Планирование Личное сент. 2026 г.', planning)
         self.assertIn('Остаток · Лимит расходов · Оценка Равномерный темп 320,00 €', planning)
         self.assertIn('Перерасход — Транспорт: 66,22 €.', planning)
 
