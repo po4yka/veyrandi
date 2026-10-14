@@ -98,3 +98,9 @@ Declined findings are listed here with the reason.
 - Red: `test_charge_stream_marks_are_round_and_not_stretched` (headless Chrome): a charge dot measured 18 × 6.8 px (a circle in a `preserveAspectRatio="none"` viewBox).
 - Fix: the dots and the price-change triangle are HTML marks positioned by percent over the row (`.sv-dots`, `.sv-tick`, `.sv-chg`), at 5 or 7 px and a 6 px triangle; the stretched svg keeps only the gridlines and the span bar, which are rectangles and lines. In the root mockup the other `preserveAspectRatio="none"` svgs hold rectangles (estimate stripes, By type columns), a pace line, and a line with HTML end marks, so they draw no ellipse. The three calendar-mockup uses (WC-03) belong to the widgets lane.
 - Green: the same module, 16 tests; `test_root_mockup_sub_viz` 10. Render: `.local-output/fix-pc/stream-after.png`.
+
+## PC-14 Radial plot
+
+- Red: `test_radial_plot_labels_are_44_pt_targets_and_its_ticks_scale_with_the_text` (headless Chrome, normal and xxL) and `test_the_radial_readout_does_not_name_one_of_several_equal_months_as_the_largest`: the spoke labels were 32 × 32 pt, the ring ticks were svg text at 10 px that did not follow the text size, and the readout said "Largest in November: €65.87" although 11 of 12 months cost €65.87.
+- Fix: the labels are 44 × 44 pt targets; the ring ticks are HTML text (12 pt, 15 pt at xxL, with a halo) positioned over the plot; the readout says "11 months share the largest amount: €65.87" (RU «Наибольшая сумма в 11 месяцах») when months tie, and names a month only when one month is the largest. The calendar mockup fixed WC-23 in its own file by font size and declined the sentence because its maximum is unique; the root fixture has a tie, so the sentence changes here.
+- Green: the same module, 18 tests; `test_root_mockup_sub_*` 37 (one expected readout changed with the sentence). Render: `.local-output/fix-pc/radial-after.png`.

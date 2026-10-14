@@ -1776,10 +1776,11 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .sc-chart .rd svg{display:block;width:100%;height:100%;overflow:visible}
 .sc-chart .rd-ring,.sc-chart .rd-spoke{fill:none;stroke:var(--lead-ink3);stroke-width:.75}
 .sc-chart .rd-spoke.on{stroke:var(--lead-ink);stroke-width:1;opacity:.55}
-.sc-chart .rd-tick{font:400 10px var(--font-content);fill:var(--lead-ink2);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--lead);stroke-width:3px;stroke-linejoin:round}
+.sc-chart .rd-tick{position:absolute;font:400 12px/1 var(--font-content);color:var(--lead-ink2);font-variant-numeric:tabular-nums;text-shadow:0 0 3px var(--lead),0 0 3px var(--lead),0 0 3px var(--lead);pointer-events:none;transform:translate(4px,-100%)} /* HTML text: it follows the text size and keeps 12 pt at the least (audit PC-14) */
+.app.xl .sc-chart .rd-tick{font-size:15px}
 .sc-chart .rd-base{fill:var(--lead-ink);opacity:.08}.sc-chart .rd-edge{fill:none;stroke:var(--lead-ink);stroke-width:1.5;stroke-linejoin:round;opacity:.8}
 .sc-chart .rd-dot{fill:var(--lead-ink);stroke:var(--lead);stroke-width:1.5}.sc-chart .rd-dot.on{stroke-width:2.5}.sc-chart .rd.has-sel .rd-dot:not(.on){opacity:.35}
-.sc-chart .rd-lbl{position:absolute;transform:translate(-50%,-50%);min-width:32px;min-height:32px;display:flex;align-items:center;justify-content:center;padding:0 2px;border:0;border-radius:16px;background:none;color:var(--lead-ink2);font:400 11px var(--font-content);cursor:pointer}
+.sc-chart .rd-lbl{position:absolute;transform:translate(-50%,-50%);min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 2px;border:0;border-radius:22px;background:none;color:var(--lead-ink2);font:400 12px var(--font-content);cursor:pointer}
 .sc-chart .rd-lbl[aria-pressed="true"]{background:var(--lead-fill);color:var(--lead-ink);font-weight:600}
 .sc-chart .rd-lbl:focus-visible{outline:2px solid var(--tint);outline-offset:1px}
 .sc-chart .rd-mk{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--lead-fill);color:var(--lead-ink2)}
@@ -16818,11 +16819,11 @@ function scRadar(items, o) { /* items: [{eur, key, action, label (HTML), aria}];
   const { c, r, lr } = SC_RD, n = items.length, top = scTop(Math.max(...items.map((x) => x.eur))), p = items.map((x, i) => scPt(i, n, x.eur / top)), at = items.findIndex((x) => x.key === o.sel);
   const pc = (v) => `${((v / (2 * c)) * 100).toFixed(2)}%`, d = scPath(p, o.smooth);
   const rings = [1, 2, 3].map((k) => `<circle class="rd-ring" cx="${c}" cy="${c}" r="${(r * k) / 3}"/>`).join('');
-  const ticks = [1, 2, 3].map((k) => `<text class="rd-tick" x="${c + 4}" y="${c - (r * k) / 3 + 11}">${esc(recFmt((top * k) / 3, 'EUR').replace(/[.,]00(?=\D*$)/, ''))}</text>`).join(''); /* over the area, with a halo */
+  const ticks = [1, 2, 3].map((k) => `<span class="rd-tick" aria-hidden="true" style="left:${pc(c)};top:${pc(c - (r * k) / 3)}">${esc(recFmt((top * k) / 3, 'EUR').replace(/[.,]00(?=\D*$)/, ''))}</span>`).join(''); /* over the area, with a halo */
   const spokes = items.map((_, i) => { const [x, y] = scPt(i, n, 1); return `<line class="rd-spoke${i === at ? ' on' : ''}" x1="${c}" y1="${c}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; }).join('');
   const dots = p.map(([x, y], i) => `<circle class="rd-dot${i === at ? ' on' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i === at ? 6.5 : 3.5}"/>`).join('');
   const labels = items.map((x, i) => { const a = (i / n) * 2 * Math.PI - Math.PI / 2; return `<button type="button" class="rd-lbl" data-action="${x.action}" aria-pressed="${i === at}" aria-label="${esc(x.aria)}" style="left:${pc(c + Math.cos(a) * lr)};top:${pc(c + Math.sin(a) * lr)}">${x.label}</button>`; }).join('');
-  return `<div class="rd${at >= 0 ? ' has-sel' : ''}" role="group" aria-label="${esc(o.name)}"><svg viewBox="0 0 ${2 * c} ${2 * c}" aria-hidden="true" focusable="false">${rings}${spokes}<path class="rd-base" d="${d}"/><path fill="url(#sc-hatch)" d="${d}"/><path class="rd-edge" d="${d}"/>${ticks}${dots}</svg>${labels}</div>`;
+  return `<div class="rd${at >= 0 ? ' has-sel' : ''}" role="group" aria-label="${esc(o.name)}"><svg viewBox="0 0 ${2 * c} ${2 * c}" aria-hidden="true" focusable="false">${rings}${spokes}<path class="rd-base" d="${d}"/><path fill="url(#sc-hatch)" d="${d}"/><path class="rd-edge" d="${d}"/>${dots}</svg>${ticks}${labels}</div>`;
 }
 const scMk = (s) => `<span class="rd-mk">${lc(s.icon || 'calendar-sync')}</span>`; /* a neutral disc: the plot is a neutral measure */
 /* The readout above the plot in the Health idiom of Over time: a small label, the large value, a dates line, and a line of parts */
@@ -16832,11 +16833,11 @@ function scChart(data) { /* the 12-month plan as a radial plot, by month or by s
   const tabs = `<div class="seg sc-seg" role="group" aria-label="${esc(tr('Show the plan'))}">${[['month', 'By month'], ['sub', 'By subscription']].map(([k, t]) => `<button type="button" data-action="sc-view:${k}" aria-pressed="${(k === 'sub') !== byMonth}">${esc(tr(t))}</button>`).join('')}</div>`;
   let read, chart;
   if (byMonth) {
-    const big = data.months.reduce((a, b) => (b.eur > a.eur ? b : a)), flat = data.months.every((mo) => mo.eur === big.eur), mo = data.months.find((x) => x.ym === SS.sel);
+    const big = data.months.reduce((a, b) => (b.eur > a.eur ? b : a)), flat = data.months.every((mo) => mo.eur === big.eur), tied = data.months.filter((x) => x.eur === big.eur).length, mo = data.months.find((x) => x.ym === SS.sel);
     if (mo) {
       const topc = mo.charges.reduce((a, b) => (!a || b.eur > a.eur ? b : a), null);
       read = scRead(tr('Planned amount'), recFmt(mo.eur, 'EUR'), `${scMonth(mo.ym)} · ${charges(mo.charges.length)}`, topc ? `<span>${scMk(topc.s)}${esc(msg('scTopCharge', { name: topc.s.name, amount: recFmt(topc.eur, 'EUR') }))}</span>` : '');
-    } else read = scRead(tr('Average a month'), recFmt(subDiv(data.total, 12), 'EUR'), tr('Next 12 months'), `<span>${esc(flat ? tr('Same each month') : msg('scLargestIn', { month: scMonth(big.ym, { month: 'long' }), amount: recFmt(big.eur, 'EUR') }))}</span>`);
+    } else read = scRead(tr('Average a month'), recFmt(subDiv(data.total, 12), 'EUR'), tr('Next 12 months'), `<span>${esc(flat ? tr('Same each month') : tied > 1 ? msg('scLargestTied', { count: countText(tied, 'month', 'months', 'месяце', 'месяцах', 'месяцах'), amount: recFmt(big.eur, 'EUR') }) : msg('scLargestIn', { month: scMonth(big.ym, { month: 'long' }), amount: recFmt(big.eur, 'EUR') }))}</span>`); /* equal months have no single largest one (audit PC-14) */
     chart = scRadar(data.months.map((x) => ({ eur: x.eur, key: x.ym, action: 'sc-pick:' + x.ym, label: esc(scShort(x.ym)), aria: msg('scColLabel', { month: scMonth(x.ym), amount: recFmt(x.eur, 'EUR'), count: charges(x.charges.length) }) })),
       { sel: SS.sel, smooth: true, name: tr('Planned cost by month') });
   } else {
@@ -16915,6 +16916,7 @@ Object.assign(MESSAGES, {
   scColLabel: ['{month}, planned {amount}, {count}', '{month}, план {amount}, {count}'],
   scSubLabel: ['{name}, planned {amount} in 12 months, {count}', '{name}, план {amount} за 12 месяцев, {count}'],
   scTopCharge: ['Largest charge: {name}, {amount}', 'Крупнейшее списание: {name}, {amount}'],
+  scLargestTied: ['{count} share the largest amount: {amount}', 'Наибольшая сумма в {count}: {amount}'],
   scLargestIn: ['Largest in {month}: {amount}', 'Больше всего: {month}, {amount}'],
   scRange: ['{from} to {to}', 'с {from} по {to}'],
   scChargesIn: ['Charges in {month}', 'Списания: {month}'],

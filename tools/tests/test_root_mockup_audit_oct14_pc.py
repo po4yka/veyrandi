@@ -307,6 +307,32 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
         for w, h in got['marks']:
             self.assertLessEqual(w, 2 * h + 0.5, 'the price-change mark keeps its proportions: ' + json.dumps([w, h]))
 
+    # PC-14
+    def test_radial_plot_labels_are_44_pt_targets_and_its_ticks_scale_with_the_text(self):
+        for size, want in (('L', 12), ('xxL', 15)):
+            got = render('root-screens.html', 'screen=planning&frame=1&size=' + size, """
+              document.querySelector('[data-action="sub-costs"]').click();
+              const lbl = [...document.querySelectorAll('.rd-lbl')].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
+              const tick = [...document.querySelectorAll('.rd-tick')].map((e) => ({t: e.textContent, px: parseFloat(getComputedStyle(e).fontSize)}));
+              return {lbl, tick, svgText: document.querySelectorAll('.sc-chart svg text').length};
+            """)
+            self.assertEqual(len(got['lbl']), 12, json.dumps(got)[:200])
+            for w, h in got['lbl']:
+                self.assertGreaterEqual(min(w, h), 44, size + ': a spoke label is a 44 pt target: ' + json.dumps([w, h]))
+            self.assertEqual((len(got['tick']), got['svgText']), (3, 0), size + ': three HTML ticks, none in the svg: ' + json.dumps(got))
+            for tick in got['tick']:
+                self.assertGreaterEqual(tick['px'], want, size + ': the tick text follows the text size: ' + json.dumps(tick))
+
+    def test_the_radial_readout_does_not_name_one_of_several_equal_months_as_the_largest(self):
+        self.assert_script("""
+            for (const lang of ['en', 'ru']) {
+              run("UI.page=null; UI.sheet=null; S.lang='" + lang + "'; S.screen='planning'; render()"); click('sub-costs');
+              const read = flat('#sc-readout');
+              assert.ok(!/Largest in|Больше всего: /.test(read), lang + ': no arbitrary month: ' + read);
+              assert.ok(/11 (months share|месяц)/.test(read) && /65[.,]87/.test(read), lang + ': it says that 11 months share the largest amount: ' + read);
+            }
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """

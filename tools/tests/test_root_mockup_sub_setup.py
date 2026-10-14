@@ -160,7 +160,7 @@ console.log(JSON.stringify({cell, text, cols, ticks, curve, rows, readout, rest,
         self.assertEqual(data['rows'], [['Internet', '€298.80'], ['Video streaming', '€188.88'], ['Mobile plan', '€144.00'], ['Music streaming', '€119.88'], ['Cloud storage', '€35.88']])
         self.assertEqual(data['ticks'], ['€30', '€60', '€90'])  # three round rings above the largest month
         self.assertTrue(data['curve'])
-        self.assertEqual(data['rest'], 'Average a month€65.62Next 12 monthsLargest in November: €65.87')
+        self.assertEqual(data['rest'], 'Average a month€65.62Next 12 months11 months share the largest amount: €65.87')  # equal months have no single largest one (audit PC-14)
         self.assertEqual(data['readout'], 'Planned amount€62.87October 2026 · 5 chargesLargest charge: Internet, €24.90')
         self.assertEqual(data['pressed'], 1)
         self.assertEqual(data['dot'], 1)
