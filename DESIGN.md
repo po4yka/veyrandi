@@ -1643,6 +1643,7 @@ Open decisions that sections above mention in passing:
 | Default account for a person in one space | 12 | Product decisions and the data model do not define it |
 | Ink lead surface | 9 | Proposal; Paper stays the default |
 | Sign of a difference at the currency size | 16 | Proposal; section 2 keeps the sign with the digits |
+| Card height when amounts are hidden | 4, 10 | The hidden sentence is shorter, so the card is shorter; decide whether it keeps its height or animates the change |
 
 Mockups show these surfaces, but the owner has not accepted them. Each is a proposal,
 and a native build needs an owner decision first. The registry in the
@@ -1692,7 +1693,8 @@ owns the scope and the platform gates.
 - Figure: the hero figure style of section 2, in Geist Bold, at 34 points on a small
   widget and 36 points on a medium or large widget (the exception to the sizes of
   section 2). The currency is 0.58 of the digit size, in the caption color, on the
-  baseline. A small widget and a Lock Screen widget show
+  baseline. An estimated or converted figure carries "≈" (section 2, number
+  display). A small widget and a Lock Screen widget show
   whole units (owner decision 2026-10-05). A medium or large widget shows the exact
   amount. The accessible value is exact. The figure scales down as one unit, to 0.7
   of its size, when it does not fit its width; the currency scales with it. A row or
@@ -1712,7 +1714,8 @@ owns the scope and the platform gates.
   share strip with its rows counts as one list. An over envelope row shows the
   negative symbol and Over with the amount in its trailing column and no tick; the
   other rows show the amount left. The tinted and clear looks keep the symbol and
-  the word.
+  the word. A widget row is 34 points tall. This height is for widgets only: an
+  in-app row is a 44-point target (section 11).
   A chart in a widget keeps the meaning of section 5 in the widget idiom. It has no axis,
   no rule, and no label inside the plot. Lines have round caps, and a soft fill under
   a line is 8 percent of the ink. The weekly columns show the recorded expense of each
