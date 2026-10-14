@@ -429,6 +429,10 @@ sentence; system surfaces; and proposals for count, percent, days, and pace hero
   its month. A count is its own plural phrase. **Owner decision (2026-10-07):** the
   Incomplete sentence names the records with a count phrase that no verb depends on:
   "The expense is incomplete: no current rate for 1 record in GEL."
+  **Owner decision (2026-10-14):** when an amount follows a chip, the connector is a
+  colon flush to the chip, in English and in Russian: "The largest share went to
+  Housing: €752.50." The chip is Housing. No dash and no comma take the place of the
+  colon.
 - Accessibility: VoiceOver reads the sentence as one element with exact values,
   without icon names. The sentence wraps at all Dynamic Type sizes. Names and
   amounts in a sentence do not truncate. At accessibility sizes a chip can move to
