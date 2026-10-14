@@ -220,11 +220,11 @@ const tracks = () => [...document.querySelectorAll('.seg')].map((s) => `${s.getB
 const out = {};
 document.querySelector('.page').insertAdjacentHTML('afterbegin', '<p id="probe"><button type="button" class="btn-mini">Mini</button> <button type="button" class="btnf">Filled</button></p>');
 all('.btn-mini'); all('.btnf'); out.btnf = `${Math.round(document.querySelector('.btnf').getBoundingClientRect().height * 100) / 100}/${getComputedStyle(document.querySelector('.btnf')).borderTopLeftRadius}`;
-all('.viewseg .seg button'); all('.rd-seg button'); out.main = tracks();
+all('.viewseg .seg button'); out.main = tracks();
 subscriptionPreset('found'); render(); all('.fnd .nsub .link');
 document.querySelector('[data-found-dismiss]').click(); all('.sheet .sub .link');
 subscriptionPreset('repeat'); render(); all('.seg.unit button'); out.repeat = tracks();
-subscriptionPreset(''); RV.open = 'costs'; render(); all('.sv-per button'); out.costs = tracks();
+subscriptionPreset(''); RV.open = 'costs'; render(); all('.sv-per button'); all('.rd-seg button'); out.costs = tracks(); /* the radial plan moved from the page card into the Cost views sheet (WC-05) */
 out.fails = fails; out.seen = seen;
 return out;"""
 
@@ -323,7 +323,7 @@ const q = (s) => app.document.querySelector(s);
 const out = { hero: q('.hero').getAttribute('aria-label'), cap: q('.lead .cap').textContent, figs: app.document.querySelectorAll('.lead .figs .v').map((e) => e.textContent),
   wd: app.document.querySelectorAll('.cal .wd span').map((e) => e.textContent), day: q('[id="day-22"] .gh').textContent, tile: q('[data-day="22"]').getAttribute('aria-label'),
   title: q('.toolbar .ttl small').textContent, lang: q('.app').getAttribute('lang'), cost: q('.subcost .cap3').textContent };
-app.run("FC.view = 'sub'; FC.sel = fcSubs().findIndex((x) => x.k === 1); render();"); out.one = q('.fc-read').textContent;
+app.run("RV.open = 'costs'; FC.view = 'sub'; FC.sel = fcSubs().findIndex((x) => x.k === 1); render();"); out.one = q('.fc-read').textContent;
 app.run("S.weekStart = 'sunday'; render();"); out.sunday = app.document.querySelectorAll('.cal .wd span').map((e) => e.textContent);
 out.offset = app.document.querySelectorAll('.cal .grid .c').findIndex((el) => el.dataset.day === '1');
 console.log(JSON.stringify(out));""")

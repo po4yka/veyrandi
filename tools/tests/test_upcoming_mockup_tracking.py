@@ -72,7 +72,7 @@ class UpcomingMockupTrackingTests(unittest.TestCase):
             q('[data-rv-use="duolingo:yes"]').click();
             assert.equal(q('.rv-sheet [aria-label="Still using these?"]'), null);
             q('.rv-sheet [data-rv-close]').click();
-            assert.ok(q('#subcost').textContent.includes('Netflix'), 'the subscription stays');
+            assert.ok(q('#day-22').textContent.includes('Netflix'), 'the subscription stays');
         """)
 
     def test_the_cost_views(self):
@@ -111,7 +111,7 @@ class UpcomingMockupTrackingTests(unittest.TestCase):
 
     def test_the_detail_sheet_shows_the_stored_type(self):
         self.run_script("""
-            q('#subcost [data-sub="netflix"]').click();
+            q('#day-22 [data-sub="netflix"]').click();
             assert.ok(sheet().textContent.includes('TypeVideo'));
         """)
 

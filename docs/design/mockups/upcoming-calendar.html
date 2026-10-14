@@ -505,7 +505,8 @@ button.row{width:100%;border:0;background:none;margin:0;padding:11px 0;font:inhe
 .subcost .cap3{font:400 15px/1.35 var(--font-content);color:var(--label2);margin:0}
 .substrip{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden;margin:12px 0 4px}
 .substrip i{display:block;height:100%;min-width:3px;background:var(--sc)}
-.subcost .rows .pc{font-variant-numeric:tabular-nums}
+.subcost .rows .pc,.rv-row .pc{font-variant-numeric:tabular-nums}
+.fc-cap{margin:0 0 4px}
 .fc-head{display:flex;align-items:baseline;gap:8px;padding:22px 0 0}
 .fc-head h3{margin:0;font:600 17px var(--font-content);color:var(--label)}
 .fc-head .v{margin-left:auto;font:600 17px var(--font-content);color:var(--label);font-variant-numeric:tabular-nums}
@@ -691,7 +692,7 @@ const RU = {
   'all monthly': 'все ежемесячные', 'Share of each subscription': 'Доля каждой подписки', 'Next 12 months': 'Следующие 12 месяцев', 'planned': 'по плану',
   'Show the plan': 'Показать план', 'By month': 'По месяцам', 'By subscription': 'По подпискам', 'Planned amount': 'Плановая сумма', 'Average a month': 'В среднем за месяц',
   'Largest': 'Крупнейшая', 'Planned 12-month cost of each subscription': 'Плановая стоимость каждой подписки за 12 месяцев',
-  'Subscription review': 'Проверка подписок', 'Subscription costs': 'Расходы на подписки', 'Next 60 days': 'Следующие 60 дней', 'All clear': 'Всё в порядке', 'Cost views': 'Обзор расходов',
+  'Subscription review': 'Проверка подписок', 'Planned cost': 'Плановые расходы', 'Subscription costs': 'Расходы на подписки', 'Next 60 days': 'Следующие 60 дней', 'All clear': 'Всё в порядке', 'Cost views': 'Обзор расходов',
   'Calendar, stream, types, and what-if': 'Календарь, поток, типы и сценарий «что если»',
   'Not checked yet': 'Ещё не проверено', 'Yes, I use it': 'Да, пользуюсь', 'Not really': 'Нет, не пользуюсь', 'Needs a decision': 'Нужно решение',
   'Nothing needs a decision in the next 60 days.': 'В ближайшие 60 дней решений не требуется.', 'Checked against records': 'Сверка с операциями',
@@ -1079,24 +1080,10 @@ function forecast() {
   return `${tabs}<div class="fc-read" aria-live="polite">${read}</div>${chart}`;
 }
 function costCard() {
-  const xs = renewals(), months = fcMonths();
-  const month = xs.reduce((t, x) => t + x.c100, 0), year = months.reduce((t, x) => t + x.c100, 0), charges = months.reduce((t, x) => t + x.n, 0);
-  const pct = (x) => Math.round((x.c100 * 100) / month);
-  const strip = xs.map((x) => `<i style="flex:${x.c100};--sc:${tileColor(x)}"></i>`).join('');
-  const rows = xs.map((x) => row({
-    lead: `<div class="g">${brandDisc({ b: x.b, cat: x.c }, 'g2', 18)}</div>`, t: esc(x.n), s: `${tr('Monthly')} · ${onDay(x.d)} · <span class="pc">${pc(pct(x))}</span>`,
-    amt: m(x.v), sub: x.id,
-  })).join('');
-  const first = months[0], last = months[11];
+  const xs = renewals(), month = xs.reduce((t, x) => t + x.c100, 0);
   return `<section class="sec subcost" id="subcost" aria-labelledby="subcost-h">
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="fc-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect class="fc-ln" width="1.5" height="5"/></pattern></defs></svg>
     <div class="sh"><h2 id="subcost-h">${msg('subsIn', { month: monthName(MONTH.m) })}</h2><span class="sp"></span><span class="v">${fmtc(month)}</span></div>
     <p class="cap3">${count(xs.length, ...SUBSC)} · ${tr('all monthly')}</p>
-    <div class="substrip" role="img" aria-label="${esc(`${tr('Share of each subscription')}: ` + xs.map((x) => `${x.n} ${pc(pct(x))}`).join(', '))}">${strip}</div>
-    <div class="rows">${rows}</div>
-    <div class="fc-head"><h3>${tr('Next 12 months')}</h3><span class="v">${fmtc(year)}</span></div>
-    <p class="cap3">${span(first, last)} · ${tr('planned')} · ${count(charges, ...CHARGES)} · ${count(fcSubs().length, ...SUBSC)}</p>
-    <div id="sub-forecast">${forecast()}</div>
     ${rvLinks()}
   </section>`;
 }
@@ -1202,6 +1189,13 @@ function costsBody() {
   const months = fcMonths(), subs = fcSubs(), year = months.reduce((t, x) => t + x.c100, 0), avg = Math.round(year / 12), big = Math.max(...months.flatMap((mo) => mo.charges.map((c) => c.c100)));
   const sec = (title, body, right = '') => `<section class="rv-sec" aria-label="${esc(tr(title))}"><div class="sh2 rv-h"><span>${esc(tr(title))}</span>${right ? `<span>${right}</span>` : ''}</div>${body}</section>`;
   const card = (body) => `<div class="grp sv-card">${body}</div>`, f = (v) => v.toFixed(2);
+  /* 0. the radial plan and the September ranked rows (they sat in the page card and pushed the day list about 1,500 pt down) */
+  const xs = renewals(), monthTotal = xs.reduce((t, x) => t + x.c100, 0), shareOf = (x) => Math.round((x.c100 * 100) / monthTotal);
+  const strip = xs.map((x) => `<i style="flex:${x.c100};--sc:${tileColor(x)}"></i>`).join('');
+  const ranked = xs.map((x) => `<div class="cell rv-row">${rvMark(x)}<span class="k">${esc(x.n)}<small>${tr('Monthly')} · ${onDay(x.d)} · <span class="pc">${pc(shareOf(x))}</span></small></span><span class="v">${fmtc(x.c100)}</span></div>`).join('');
+  const charges = months.reduce((t, x) => t + x.n, 0);
+  const planSec = sec('Planned cost', card(`<p class="cap3 fc-cap">${span(months[0], months[11])} · ${tr('planned')} · ${count(charges, ...CHARGES)} · ${count(subs.length, ...SUBSC)}</p><div id="sub-forecast">${forecast()}</div>`));
+  const septSec = sec(msg('subsIn', { month: monthName(MONTH.m) }), card(`<div class="substrip" role="img" aria-label="${esc(`${tr('Share of each subscription')}: ` + xs.map((x) => `${x.n} ${pc(shareOf(x))}`).join(', '))}">${strip}</div>`) + `<div class="grp">${ranked}</div>`, fmtc(monthTotal));
   /* 1. renewal calendar */
   const tiles = months.map((mo, i) => `<div class="sv-tile${mo.c100 > avg * 1.15 ? ' high' : ''}" role="listitem" aria-label="${esc(msg('monthAria', { month: `${monthName(mo.m)} ${mo.y}`, amount: spoken(mo.c100), charges: count(mo.n, ...CHARGES) }))}"><span class="m" aria-hidden="true">${monthShort(mo.m)}</span><span class="v" aria-hidden="true">${fmtc(mo.c100).replace(/[.,]\d\d(?=\D*$)/, '')}</span><span class="d" aria-hidden="true">${mo.charges.map((c) => `<i${c.c100 >= big * 0.6 && c.c100 > 2000 ? ' class="lg"' : ''}></i>`).join('')}</span></div>`).join('');
   /* 2. charge stream: days from 1 Oct to 30 Sep */
@@ -1233,6 +1227,7 @@ function costsBody() {
   const what = card(`<p class="sv-diff" aria-live="polite">${off.length ? msg('saveIn12', { amount: fmtc(save), month: fmtc(halfEven(save, 12)) }) : tr('Turn on a subscription to see the plan without it.')}</p><div class="sv-bars" role="img" aria-label="${esc(msg('whatIfAria', { a: fmtc(year), b: fmtc(rest), c: fmtc(save) }))}"><div class="sv-bar"><span class="k">${tr('Current plan')}</span><span class="trk"><i style="width:100%"></i></span><span class="v">${fmtc(year)}</span></div><div class="sv-bar what"><span class="k">${tr('What if')}</span><span class="trk"><i style="width:${((rest * 100) / year).toFixed(1)}%"></i></span><span class="v">${fmtc(rest)}</span></div></div>`)
     + `<div class="grp" role="group" aria-label="${tr('Leave out of the plan')}">${subs.map((x) => `<div class="cell"><span class="k" id="wf-${esc(x.n.replace(/\W+/g, ''))}">${esc(x.n)}<small>${fmtc(x.c100)}</small></span><button type="button" class="tog${RV.off.includes(x.n) ? ' on' : ''}" role="switch" aria-checked="${RV.off.includes(x.n)}" aria-labelledby="wf-${esc(x.n.replace(/\W+/g, ''))}" data-rv-off="${esc(x.n)}"><span></span></button></div>`).join('')}</div><p class="foot2">${tr('A what-if only. Nothing is paused or cancelled, and the plan stays the same.')}</p>`;
   return `<div class="rv-hero"><span class="hero-sm">${fmtc(year)}</span><p class="sub">${tr('Next 12 months')} · ${span(months[0], months[11])} · ${tr('planned')}</p></div>`
+    + planSec + septSec
     + sec('Renewal calendar', card(`<div class="sv-cal" role="list" aria-label="${tr('Renewal calendar')}">${tiles}</div><p class="foot2 sv-key">${msg('dotKey', { amount: whole(fmt(20)) })}</p>`))
     + sec('Charge stream', card(`<div class="sv-stream" role="list" aria-label="${tr('Charges of each subscription over the next 12 months')}">${stream}</div><div class="sv-axis" aria-hidden="true"><span></span><div>${axis}</div></div><p class="foot2 sv-key">${tr('A bar runs from the first to the last planned charge; a dot is a charge; a triangle is a price change.')}</p>`))
     + sec('By type', card(`<svg class="sv-stack" viewBox="0 0 100 ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(`${tr('Planned cost by month and type.')} ${types.map(([k, v]) => `${typeName(k)} ${fmtc(v)}`).join(', ')}`)}">${cols}</svg><div class="sv-ml" aria-hidden="true">${months.map((mo) => `<span>${monthInitial(mo.m)}</span>`).join('')}</div>`) + legend)
@@ -1246,7 +1241,7 @@ function reviewSheet() {
   const title = tr(RV.open === 'review' ? 'Subscription review' : 'Subscription costs');
   return `<div class="dim" data-rv-close></div><div class="sheet rv-sheet" role="dialog" aria-modal="true" tabindex="-1" aria-label="${title}">
     <div class="grab" aria-hidden="true"></div><div class="nav"><span class="tb ph"></span><div class="ttl">${title}</div><button class="tb glass" type="button" aria-label="${tr('Close')}" data-rv-close>${sf('xmark')}</button></div>
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="rv-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect class="fc-ln" width="1.5" height="5"/></pattern></defs></svg>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="rv-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect class="fc-ln" width="1.5" height="5"/></pattern><pattern id="fc-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect class="fc-ln" width="1.5" height="5"/></pattern></defs></svg>
     <div class="body">${RV.open === 'review' ? reviewBody() : costsBody()}</div></div>`;
 }
 /* The links under the plan in the cost card */
