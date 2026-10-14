@@ -1,0 +1,226 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    struct NativeDebtForm: View {
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.dismiss) private var dismiss
+        private let locale: Locale
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.nativePalette) private var palette
+        @State var input: NativeDebtInput
+        @State private var principalText = ""
+        @State private var pending: NativeDebtPrepared?
+        @State private var saved = false
+        @State private var busy = false
+        @State private var failed = false
+        @State private var unknown = false
+        @State private var askDiscard = false
+        @State private var typed = false
+        @FocusState private var focused: Bool
+
+        init(input: NativeDebtInput, locale: Locale) {
+            _input = State(initialValue: input); self.locale = locale
+            _principalText = State(
+                initialValue: input.original?.debt.definition.principal.amount.decimalValue.formatted(
+                    .number.locale(locale).precision(.fractionLength(input.currency?.minorUnits ?? 2))) ?? "")
+        }
+
+        var body: some View {
+            NavigationStack {
+                Group {
+                    if saved { completion } else { editor }
+                }
+                .navigationTitle(Text.shell(input.original == nil ? "New debt" : "Edit debt"))
+                .toolbarTitleDisplayMode(.inline)
+                .toolbar {
+                    if !saved {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button {
+                                askDiscard = true
+                            } label: {
+                                Text.shell("Cancel")
+                            }
+                            .disabled(busy || unknown)
+                        }
+                        ToolbarItemGroup(placement: .keyboard) {
+                            Spacer()
+                            Button {
+                                focused = false
+                            } label: {
+                                Text.shell("Done")
+                            }
+                        }
+                    }
+                }
+            }
+            .interactiveDismissDisabled(!saved)
+            .onChange(of: focused) { _, _ in typed = false }
+            .onChange(of: hidden) { _, _ in
+                focused = false; typed = false
+            }
+            .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $askDiscard) {
+                Button(role: .destructive) {
+                    Task { await discard() }
+                } label: {
+                    Text.shell("Discard changes")
+                }
+                Button(role: .cancel) {
+                } label: {
+                    Text.shell("Keep editing")
+                }
+            }
+        }
+
+        private var editor: some View {
+            Form {
+                Section {
+                    TextField(text: $input.name) { Text.shell("Name") }.accessibilityIdentifier("native.debt.name")
+                    Picker(selection: direction) {
+                        Text.shell("Choose direction").tag(Optional<DebtDirection>.none)
+                        Text.shell("Money I owe").tag(Optional(DebtDirection.owed))
+                        Text.shell("Money owed to me").tag(Optional(DebtDirection.receivable))
+                    } label: {
+                        Text.shell("Direction")
+                    }
+                    .accessibilityIdentifier("native.debt.direction")
+                    Picker(selection: currency) {
+                        Text.shell("Choose currency").tag(Optional<String>.none)
+                        NativeCurrencyOptions(identifier: "native.debt.currency")
+                    } label: {
+                        Text.shell("Currency")
+                    }
+                    .disabled(input.original != nil).accessibilityIdentifier("native.debt.currency")
+                    Picker(selection: interestFree) {
+                        Text.shell("Choose accrual policy").tag(false)
+                        Text.shell("Interest-free").tag(true)
+                    } label: {
+                        Text.shell("Accrual policy")
+                    }
+                    .accessibilityIdentifier("native.debt.accrual")
+                    principalField
+                    DatePicker(selection: opened, displayedComponents: .date) { Text.shell("Opened on") }
+                    Text.shell("Saving a debt does not change account cash.").font(.footnote)
+                }
+                .disabled(busy || pending != nil)
+                if failed {
+                    Text.shell(unknown ? "Save status is unknown" : "Changes were not saved")
+                    if !unknown {
+                        Button {
+                            Task { await discard(close: false) }
+                        } label: {
+                            Text.shell("Review again")
+                        }
+                    }
+                }
+            }
+            .accessibilityIdentifier("native.debt.form")
+            .safeAreaInset(edge: .bottom) {
+                Button {
+                    Task { await save() }
+                } label: {
+                    Text.shell(unknown ? "Check save status" : pending == nil ? "Save" : "Retry original save")
+                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(busy || ledger.isLoading || ledger.isSaving || (pending == nil && principal == nil))
+                .accessibilityIdentifier("native.debt.save").padding().background(.background)
+            }
+        }
+
+        private var principalField: some View {
+            LabeledContent {
+                TextField(
+                    text: Binding(
+                        get: { !hidden || (focused && typed) ? principalText : "" },
+                        set: { value in
+                            guard !hidden || focused else { return }; principalText = value; typed = true
+                        }
+                    )
+                ) { Text.shell(hidden ? "Amounts are hidden" : "Principal") }
+                .keyboardType(.decimalPad).focused($focused).accessibilityIdentifier("native.debt.principal")
+            } label: {
+                Text.shell("Principal")
+            }
+        }
+        private var principal: Money? {
+            guard let currency = input.currency else { return nil }
+            return try? LocalizedMoneyInput.parse(principalText, currency: currency, locale: locale)
+        }
+        private var direction: Binding<DebtDirection?> {
+            .init(get: { hidden ? nil : input.direction }, set: { input.direction = $0 })
+        }
+        private var currency: Binding<String?> {
+            .init(get: { input.currency?.code }, set: { input.currency = $0.flatMap { try? Currency(code: $0) } })
+        }
+        private var interestFree: Binding<Bool> {
+            .init(
+                get: { input.policy?.accrual == .interestFree },
+                set: { input.policy = $0 ? .init(accrual: .interestFree) : nil })
+        }
+        private var opened: Binding<Date> {
+            .init(
+                get: { NativeFinancialDay.display(input.opened) ?? Date() },
+                set: {
+                    if let day = NativeFinancialDay.from($0) { input.opened = day }
+                })
+        }
+        private var completion: some View {
+            Form {
+                Text.shell("Debt saved").accessibilityIdentifier("native.debt.saved")
+                Button {
+                    dismiss()
+                } label: {
+                    Text.shell("Done")
+                }.accessibilityIdentifier("native.debt.done")
+            }
+        }
+    }
+
+    extension NativeDebtForm {
+        private func save() async {
+            guard !busy, !ledger.isSaving, !ledger.isLoading, let read = ledger.financialRead else { return }
+            busy = true; defer { busy = false }
+            do {
+                if pending == nil {
+                    guard let principal else { return }
+                    pending = try NativeDebtPreparation.prepare(
+                        input, principal: principal, read: read, deviceID: ledger.deviceID, at: Date())
+                }
+                guard let pending else { return }
+                saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: Date())
+                failed = !saved; unknown = ledger.failure == .unknownOutcome && !saved
+            } catch { failed = true }
+        }
+        private func discard(close: Bool = true) async {
+            guard !busy else { return }
+            if let pending {
+                let outcome = await ledger.abandonReviewedCommand(
+                    operationID: pending.command.identity.operationID,
+                    payloadDigest: pending.command.identity.payloadDigest, expectedBasis: pending.expectedBasis)
+                switch outcome {
+                case .saved: saved = true; return
+                case .blocked: failed = true; unknown = true; return
+                case .discarded: self.pending = nil
+                }
+            }
+            failed = false; unknown = false
+            if close {
+                dismiss()
+            } else {
+                let old = input
+                if let original = old.original, var fresh = try? NativeDebtInput(editing: original) {
+                    fresh.name = old.name; fresh.direction = old.direction; fresh.currency = old.currency
+                    fresh.opened = old.opened; fresh.policy = old.policy; input = fresh
+                } else if old.original == nil {
+                    var fresh = NativeDebtInput(spaceID: old.spaceID, opened: old.opened)
+                    fresh.name = old.name; fresh.direction = old.direction; fresh.currency = old.currency
+                    fresh.policy = old.policy; input = fresh
+                }
+            }
+        }
+    }
+#endif
