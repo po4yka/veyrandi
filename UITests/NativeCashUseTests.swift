@@ -78,6 +78,10 @@ final class NativeCashUseTests: XCTestCase {
         XCTAssertTrue(app.keyboards.keys["3"].waitForExistence(timeout: shellTimeout))
         usedAmount.typeText("30")
         keepRender("Consumption reviewed amount", app: app)
+        let inputDone = app.buttons["native.budget.cash.use.inputDone"]
+        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
+        inputDone.tap(); app.swipeUp()
+        keepRender("Consumption retained period and scope", app: app)
         let useConfirm = app.buttons["native.budget.cash.use.confirm"]
         let useReady = await waitForNativeAction(useConfirm, in: app)
         XCTAssertTrue(useReady); guard useReady else { return }

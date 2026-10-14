@@ -146,7 +146,19 @@
                 .accessibilityIdentifier(
                     "native.budget.cash.consume." + period.id.rawValue.uuidString + "."
                         + allocation.id.rawValue.uuidString)
-
+                Button {
+                    var input = NativeCashBudgetUseInput(
+                        budget: source, period: period, allocation: allocation, cutoff: day,
+                        timeZoneIdentifier: TimeZone.current.identifier)
+                    input.choice = .released(confirmedProtectedRelease: false)
+                    use = .init(input: input)
+                } label: {
+                    allocationLabel(allocation, release: true)
+                }
+                .disabled(ledger.isSaving || ledger.isLoading || !period.metadata.state.isActive)
+                .accessibilityIdentifier(
+                    "native.budget.cash.release." + period.id.rawValue.uuidString + "."
+                        + allocation.id.rawValue.uuidString)
             }
         }
         private func periodTitle(_ range: FinancialDateRange) -> String? {

@@ -130,9 +130,13 @@
                 Button {
                     save()
                 } label: {
-                    Text.shell(prepared == nil ? "Save" : "Retry original save")
-                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                    Text.shell(
+                        prepared == nil
+                            ? (isRelease ? "Release reserved cash" : "Match recorded spending")
+                            : "Retry original save"
+                    )
+                    .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
+                    .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(busy || ledger.isSaving || ledger.isLoading || (prepared == nil && amount == nil))
@@ -176,7 +180,10 @@
 
         private var completion: some View {
             Form {
-                Section { Text.shell("Funding use saved").accessibilityIdentifier("native.budget.cash.use.saved") }
+                Section {
+                    Text.shell(isRelease ? "Reservation released" : "Recorded spending matched")
+                        .accessibilityIdentifier("native.budget.cash.use.saved")
+                }
                 Section {
                     Button {
                         dismiss()
@@ -237,7 +244,11 @@
             let captured = evaluation
             return Group {
                 money("Outstanding", captured?.funding?.outstanding[input.allocation.id])
-                money("Funding shortage", captured?.funding?.shortage, identifier: "native.budget.cash.use.shortage")
+                money(
+                    "Total funding shortage", captured?.funding?.shortage, identifier: "native.budget.cash.use.shortage"
+                )
+                Text.shell("Includes all cash reservations in this space.")
+                    .font(.footnote).foregroundStyle(.secondary)
             }
         }
         private func money(_ title: LocalizedStringKey, _ value: Money?, identifier: String = "") -> some View {
