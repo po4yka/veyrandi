@@ -1,10 +1,10 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The Capital root. It shows the empty state until the Capital feature exists.
+    /// Accepted accounts expose their source opening and checked correction commands.
     struct CapitalRoot: View {
         var body: some View {
-            RootEmptyState(destination: .capital)
+            NativeAccountList(root: .capital)
                 .rootChrome(for: .capital)
         }
     }

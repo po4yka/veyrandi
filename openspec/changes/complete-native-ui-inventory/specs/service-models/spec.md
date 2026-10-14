@@ -99,3 +99,8 @@ Widgets, Siri, Shortcuts and Live Activity SHALL provide their planned native UI
 - **WHEN** a person opens a dated cash flow report in Overview or Analytics
 - **THEN** Core calculates income, net spending and difference from one accepted ledger read, the explicit reporting currency and retained rate facts
 - **AND** the report retains the period and original component sources for detail navigation, and missing conversion suppresses a complete total
+
+#### Scenario: Correct an accepted native account opening
+- **WHEN** a person edits the name, opening amount or opening date of a current account
+- **THEN** one checked original command retains account and opening identities, rejects stale revisions and preserves the historical account type and currency
+- **AND** relaunch shows the accepted correction, while unknown outcomes resolve the original command without duplicate money

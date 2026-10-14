@@ -1,6 +1,7 @@
 #if os(iOS)
     import Foundation
     import SwiftUI
+    import VeyrandiApplication
     import VeyrandiCore
 
     struct NativeAccountList: View {
@@ -92,7 +93,9 @@
     }
 
     enum NativeFinancialDay {
-        static func current() -> FinancialDate? { from(Date()) }
+        static func current() -> FinancialDate? {
+            from(Date())
+        }
 
         static func from(_ date: Date) -> FinancialDate? {
             var calendar = Calendar(identifier: .gregorian)
@@ -115,11 +118,20 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @State private var editing = false
 
         private var resolved: (LedgerBook, AccountUnit)? {
             guard spaceID == ledger.spaceID.rawValue, let book = ledger.book else { return nil }
             guard let unit = book.units.first(where: { $0.id.rawValue == unitID }) else { return nil }
             return (book, unit)
+        }
+
+        private var correctionSource: NativeAccountCorrectionSource? {
+            guard let read = ledger.financialRead, let (book, unit) = resolved,
+                let account = book.accounts.first(where: { $0.id == unit.account.id }),
+                let opening = book.openings.first(where: { $0.accountUnit.id == unit.id })
+            else { return nil }
+            return .init(account: account, opening: opening, read: read)
         }
 
         var body: some View {
@@ -155,6 +167,21 @@
             }
             .navigationTitle(Text.shell("Account"))
             .accessibilityIdentifier("native.account.detail")
+            .toolbar {
+                if correctionSource != nil {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button {
+                            editing = true
+                        } label: {
+                            Text.shell("Edit")
+                        }
+                        .accessibilityIdentifier("native.account.edit")
+                    }
+                }
+            }
+            .sheet(isPresented: $editing) {
+                if let source = correctionSource { NativeAccountCorrectionForm(source: source, locale: locale) }
+            }
         }
 
         private func displayDate(_ day: FinancialDate) -> Date? {
