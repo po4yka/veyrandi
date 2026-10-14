@@ -53,6 +53,8 @@ targets:
         product: VeyrandiApplication
       - package: Veyrandi
         product: VeyrandiPersistence
+      - package: Veyrandi
+        product: VeyrandiIntegrations
     configFiles:
       Debug: config/Signing.xcconfig
       Release: config/Signing.xcconfig
@@ -65,6 +67,7 @@ targets:
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "NO"
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_KEY_CFBundleDisplayName: Veyrandi
+        INFOPLIST_KEY_NSFaceIDUsageDescription: Unlock your protected Veyrandi data.
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.finance
         # The scene manifest comes from App/Info.plist: the generated manifest always allows several scenes, and
         # INFOPLIST_KEY_UIApplicationSupportsMultipleScenes is not read, so one window needs the file.

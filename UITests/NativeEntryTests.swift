@@ -113,6 +113,54 @@ final class NativeEntryTests: XCTestCase {
         app.buttons["Entry source · EUR"].tap()
     }
 
+    func testHiddenEditDoesNotExposePrefilledAmountOrOriginalDirection() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await createFirstAccount(app)
+        app.shellElement("shell.toolbar.add").tap()
+        XCTAssertTrue(app.shellElement("native.entry.manual").waitForExistence(timeout: shellTimeout))
+        app.shellElement("native.entry.manual").tap()
+        chooseAccount(app)
+        let amount = app.textFields["native.entry.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        amount.tap(); amount.typeText("12.50")
+        let save = app.shellElement("native.entry.save")
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready); save.tap()
+        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.entry.done"].tap()
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let hidden = app.switches["shell.settings.amounts"]
+        XCTAssertTrue(hidden.waitForExistence(timeout: shellTimeout))
+        setShellSwitch(hidden, to: "1")
+        XCTAssertEqual(hidden.value as? String, "1")
+        app.buttons["shell.sheet.close"].tap()
+        app.shellRootControl(.transactions).tap()
+        XCTAssertTrue(app.shellElement("native.transactions.results").waitForExistence(timeout: shellTimeout))
+        app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction.")).firstMatch.tap()
+        XCTAssertTrue(app.buttons["native.transaction.edit"].waitForExistence(timeout: shellTimeout))
+        app.buttons["native.transaction.edit"].tap()
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        capture(app, name: "Hidden Edit masked retained amount and kind EN")
+        XCTAssertFalse((amount.value as? String ?? "").contains("12.50"))
+        XCTAssertFalse(app.shellElement("native.entry.kind").label.contains("Expense"))
+        amount.tap()
+        XCTAssertFalse((amount.value as? String ?? "").contains("12.50"))
+        XCTAssertTrue(save.isEnabled, "Masking retained input must not erase its exact raw amount.")
+        amount.typeText("20.00")
+        XCTAssertEqual(amount.value as? String, "20.00", "Only the active newly typed replacement is visible.")
+        let inputDone = app.buttons["native.entry.inputDone"]
+        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
+        guard inputDone.exists else { return }
+        inputDone.tap()
+        XCTAssertFalse((amount.value as? String ?? "").contains("20.00"))
+        XCTAssertTrue(save.isEnabled, "Remasking must retain the replacement for explicit Save.")
+        let correctedReady = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(correctedReady); save.tap()
+        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.staticTexts["€20.00"].exists)
+        capture(app, name: "Hidden Edit explicit replacement Saved EN")
+    }
+
     func testFilledTransferKeepsLabelsAndPersistsBothBalancesAndFeeOnce() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createFirstAccount(app)

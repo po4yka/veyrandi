@@ -2,6 +2,7 @@ import Foundation
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiIntegrations
 import VeyrandiPersistence
 import VeyrandiUI
 
@@ -16,6 +17,7 @@ struct NativeAppView: View {
     @Environment(\.locale) private var systemLocale
     @State private var failed = false
     @State private var opening = false
+    @State private var lock = NativeLockComposition.session()
 
     var body: some View {
         Group {
@@ -41,6 +43,7 @@ struct NativeAppView: View {
             }
         }
         .privacyCover(state: shell)
+        .applicationLock(lock)
         .nativeAppearance(appearance)
         .nativeInterface(interface)
         .nativeCurrency(currencySettings)
@@ -48,6 +51,7 @@ struct NativeAppView: View {
             shell.refreshPersonalSpace(
                 locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale)
         }
+        .onChange(of: lock.preference) { NativeLockComposition.persist(lock.preference) }
         .task { if ledger == nil { await open() } }
     }
 

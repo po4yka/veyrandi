@@ -1,33 +1,56 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiApplication
 
-    /// Privacy controls and accepted person preferences.
+    /// Native privacy preferences. Authentication changes require a fresh device-owner check.
     struct SettingsSheet: View {
         @Environment(ShellState.self) private var state
-        @Environment(\.nativeCurrencySession) private var currencySession
-        @State private var rateEditor: NativeManualRateEditorSelection?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var amountsHidden
+        @Environment(\.applicationLockSession) private var lockSession
+        @Environment(\.nativeCurrencySession) private var currencySession
+        @State private var rateEditor: NativeManualRateEditorSelection?
 
         var body: some View {
             ScrollViewReader { proxy in
                 Form {
-                    NativeAppearanceSettings()
-                    NativeEntrySettings()
-                    NativeInterfaceSettings()
-                    NativeCurrencySettings(onEdit: { rateEditor = $0 })
                     Section {
                         Toggle(isOn: hidden) {
                             Text.shell("Hide amounts")
                         }
                         .accessibilityIdentifier("shell.settings.amounts")
+                        if let lockSession {
+                            Toggle(isOn: authentication(lockSession)) { Text.shell("Require authentication") }
+                                .disabled(lockSession.isAuthenticating)
+                                .accessibilityIdentifier("native.settings.lock")
+                            if lockSession.preference == .immediate {
+                                Button {
+                                    lockSession.lockNow()
+                                } label: {
+                                    Text.shell("Lock now")
+                                }
+                                .accessibilityIdentifier("native.settings.lockNow")
+                            }
+                            Text.shell(
+                                "Locks when you leave the app. System authentication restores your page and draft.",
+                            )
+                            .font(.footnote).foregroundStyle(.secondary)
+                            NativeAuthenticationStatus(status: lockSession.status)
+                                .accessibilityIdentifier("native.settings.authenticationStatus")
+                        }
                     } header: {
                         Text.shell("Privacy")
                     } footer: {
                         Text.shell("Hides amounts across the app. The setting resets when the app restarts.")
                     }
+                    NativeAppearanceSettings()
+                    NativeEntrySettings()
+                    NativeInterfaceSettings()
+                    NativeCurrencySettings(onEdit: { rateEditor = $0 })
                 }
-                .onChange(of: locale.identifier) { proxy.scrollTo("native.settings.language", anchor: .center) }
+                .onChange(of: locale.identifier) {
+                    proxy.scrollTo("native.settings.language", anchor: .center)
+                }
             }
             .navigationTitle(Text.shell("Settings"))
             .sheet(item: $rateEditor) { selection in
@@ -41,7 +64,21 @@
         private var hidden: Binding<Bool> {
             Binding(
                 get: { amountsHidden },
-                set: { state.setAmountsHidden($0) }
+                set: { state.setAmountsHidden($0) },
+            )
+        }
+
+        private func authentication(_ session: AppLockSession) -> Binding<Bool> {
+            Binding(
+                get: { session.preference == .immediate },
+                set: { enabled in
+                    Task {
+                        _ = await session.setPreference(
+                            enabled ? .immediate : .disabled,
+                            reason: Localizer(locale: locale)("Unlock Veyrandi"),
+                        )
+                    }
+                },
             )
         }
     }

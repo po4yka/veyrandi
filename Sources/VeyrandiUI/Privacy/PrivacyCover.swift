@@ -1,7 +1,25 @@
 #if os(iOS)
     public import SwiftUI
     import UIKit
+    import VeyrandiApplication
     import VeyrandiCore
+
+    private struct NativePrivacyPresentation {
+        var appearance: NativeAppearanceMode = .system
+        var palette: NativePalette = .harbor
+        var locale: Locale = .current
+    }
+
+    private struct ApplicationLockSessionKey: EnvironmentKey {
+        static let defaultValue: AppLockSession? = nil
+    }
+
+    extension EnvironmentValues {
+        var applicationLockSession: AppLockSession? {
+            get { self[ApplicationLockSessionKey.self] }
+            set { self[ApplicationLockSessionKey.self] = newValue }
+        }
+    }
 
     /// The opaque cover that hides the app while the scene is not active and amounts are hidden. It shows the app name
     /// only: no space, destination, amount, or chrome.
@@ -25,25 +43,35 @@
         }
 
         private var state: ShellState
+        private var lockSession: AppLockSession?
         private weak var sourceWindow: UIWindow?
         private weak var scene: UIWindowScene?
         private var coverWindow: UIWindow?
         private var phase: ScenePhase = .active
+        private var presentation = NativePrivacyPresentation()
+        private var initialReconciliation: Task<Void, Never>?
+        private var initialLockRequired = false
         private var observers: [any NSObjectProtocol] = []
         private var hiddenWindows: [HiddenWindow] = []
         private var animator: UIViewPropertyAnimator?
         private var generation: UInt = 0
 
-        init(state: ShellState) {
+        init(state: ShellState, lockSession: AppLockSession?) {
             self.state = state
+            self.lockSession = lockSession
         }
 
         isolated deinit {
             detach()
         }
 
-        func update(state: ShellState, amountsHidden: Bool) {
+        func update(
+            state: ShellState, amountsHidden: Bool, lockSession: AppLockSession?,
+            presentation: NativePrivacyPresentation
+        ) {
             self.state = state
+            self.lockSession = lockSession
+            self.presentation = presentation
             reconcile(amountsHidden: amountsHidden)
         }
 
@@ -63,7 +91,25 @@
             default: phase = .inactive
             }
 
-            let host = UIHostingController(rootView: PrivacyCover())
+            // The representable can attach during SwiftUI rendering. Protect the native window now,
+            // then reconcile observable lock state outside that update; scene notifications remain synchronous.
+            let initialPhase = phase
+            initialLockRequired =
+                phase != .active && lockSession?.preference == .immediate
+                && lockSession?.isLocked == false && lockSession?.isAuthenticating == false
+            initialReconciliation = Task { @MainActor [weak self] in
+                await Task.yield()
+                guard !Task.isCancelled, let self, self.sourceWindow != nil else { return }
+                if self.initialLockRequired { self.updateLock(phase: initialPhase) }
+                self.initialLockRequired = false
+                self.updateLock(phase: self.phase)
+                self.reconcile(amountsHidden: self.state.amountsHidden)
+            }
+
+            let host = UIHostingController(
+                rootView: NativePrivacyGate(
+                    lockSession: lockSession, isActive: phase == .active,
+                    presentation: presentation))
             host.view.backgroundColor = .systemBackground
             host.view.isOpaque = true
             host.view.accessibilityViewIsModal = true
@@ -78,43 +124,10 @@
             reconcile(amountsHidden: state.amountsHidden)
         }
 
-        private func observeChanges(in scene: UIWindowScene) {
-            observe(UIScene.willDeactivateNotification, in: scene, phase: .inactive)
-            observe(UIScene.didEnterBackgroundNotification, in: scene, phase: .background)
-            observe(UIScene.willEnterForegroundNotification, in: scene, phase: .inactive)
-            observe(UIScene.didActivateNotification, in: scene, phase: .active)
-            observers.append(
-                NotificationCenter.default.addObserver(
-                    forName: UIScene.didDisconnectNotification, object: scene, queue: .main
-                ) { [weak self] _ in
-                    MainActor.assumeIsolated { self?.detach() }
-                })
-            observers.append(
-                NotificationCenter.default.addObserver(
-                    forName: UIWindow.didBecomeVisibleNotification, object: nil, queue: .main
-                ) { [weak self] notification in
-                    let window = notification.object as? UIWindow
-                    MainActor.assumeIsolated {
-                        guard let self, let window,
-                            window.windowScene === self.scene, window !== self.coverWindow,
-                            self.coverWindow?.isHidden == false
-                        else { return }
-                        self.updateGeometry()
-                        self.hideOtherWindowsFromAccessibility()
-                    }
-                })
-            observers.append(
-                NotificationCenter.default.addObserver(
-                    forName: UIAccessibility.reduceMotionStatusDidChangeNotification, object: nil, queue: .main
-                ) { [weak self] _ in
-                    MainActor.assumeIsolated {
-                        guard let self else { return }
-                        self.reconcile(amountsHidden: self.state.amountsHidden)
-                    }
-                })
-        }
-
         func detach() {
+            initialReconciliation?.cancel()
+            initialReconciliation = nil
+            initialLockRequired = false
             cancelRemoval()
             for observer in observers { NotificationCenter.default.removeObserver(observer) }
             observers.removeAll()
@@ -133,6 +146,7 @@
                     MainActor.assumeIsolated {
                         guard let self else { return }
                         self.phase = phase
+                        self.updateLock(phase: phase)
                         // Read the model now: the SwiftUI update for a last-moment toggle may still be pending.
                         self.reconcile(amountsHidden: self.state.amountsHidden)
                     }
@@ -141,7 +155,18 @@
 
         private func reconcile(amountsHidden: Bool) {
             guard let coverWindow else { return }
-            if PrivacyCoverPolicy.isCovered(phase: phase, amountsHidden: amountsHidden) {
+            let covered =
+                PrivacyCoverPolicy.isCovered(phase: phase, amountsHidden: amountsHidden)
+                || lockSession?.shouldCover == true
+                || initialLockRequired
+                || (phase != .active && lockSession?.preference == .immediate)
+            if let host = coverWindow.rootViewController as? UIHostingController<NativePrivacyGate> {
+                host.rootView = NativePrivacyGate(
+                    lockSession: lockSession, isActive: phase == .active,
+                    presentation: presentation)
+            }
+            if covered {
+                if lockSession?.preference == .immediate { sourceWindow?.endEditing(true) }
                 cancelRemoval()
                 updateGeometry()
                 hideOtherWindowsFromAccessibility()
@@ -167,7 +192,9 @@
                             guard let self, self.generation == expectedGeneration,
                                 self.coverWindow === coverWindow,
                                 !PrivacyCoverPolicy.isCovered(
-                                    phase: self.phase, amountsHidden: self.state.amountsHidden)
+                                    phase: self.phase, amountsHidden: self.state.amountsHidden),
+                                self.lockSession?.shouldCover != true, !self.initialLockRequired,
+                                !(self.phase != .active && self.lockSession?.preference == .immediate)
                             else { return }
                             self.animator = nil
                             self.finishRemoval()
@@ -195,7 +222,11 @@
         private func updateGeometry() {
             guard let sourceWindow, let scene, let coverWindow else { return }
             if coverWindow.frame != sourceWindow.frame { coverWindow.frame = sourceWindow.frame }
-            coverWindow.overrideUserInterfaceStyle = sourceWindow.traitCollection.userInterfaceStyle
+            switch presentation.appearance {
+            case .system: coverWindow.overrideUserInterfaceStyle = sourceWindow.traitCollection.userInterfaceStyle
+            case .light: coverWindow.overrideUserInterfaceStyle = .light
+            case .dark: coverWindow.overrideUserInterfaceStyle = .dark
+            }
             let highestLevel =
                 scene.windows.filter { $0 !== coverWindow && !$0.isHidden }
                 .map(\.windowLevel.rawValue).max() ?? sourceWindow.windowLevel.rawValue
@@ -219,12 +250,68 @@
         }
     }
 
+    private extension PrivacyWindowCoordinator {
+        func observeChanges(in scene: UIWindowScene) {
+            observe(UIScene.willDeactivateNotification, in: scene, phase: .inactive)
+            observe(UIScene.didEnterBackgroundNotification, in: scene, phase: .background)
+            observe(UIScene.willEnterForegroundNotification, in: scene, phase: .inactive)
+            observe(UIScene.didActivateNotification, in: scene, phase: .active)
+            observers.append(
+                NotificationCenter.default.addObserver(
+                    forName: UIScene.didDisconnectNotification, object: scene, queue: .main
+                ) { [weak self] _ in
+                    MainActor.assumeIsolated {
+                        self?.lockSession?.invalidateAccess()
+                        self?.detach()
+                    }
+                })
+            observers.append(
+                NotificationCenter.default.addObserver(
+                    forName: UIWindow.didBecomeVisibleNotification, object: nil, queue: .main
+                ) { [weak self] notification in
+                    let window = notification.object as? UIWindow
+                    MainActor.assumeIsolated {
+                        guard let self, let window,
+                            window.windowScene === self.scene, window !== self.coverWindow,
+                            self.coverWindow?.isHidden == false
+                        else { return }
+                        self.updateGeometry()
+                        self.hideOtherWindowsFromAccessibility()
+                    }
+                })
+            observers.append(
+                NotificationCenter.default.addObserver(
+                    forName: UIAccessibility.reduceMotionStatusDidChangeNotification, object: nil, queue: .main
+                ) { [weak self] _ in
+                    MainActor.assumeIsolated {
+                        guard let self else { return }
+                        self.reconcile(amountsHidden: self.state.amountsHidden)
+                    }
+                })
+        }
+
+        func updateLock(phase: ScenePhase) {
+            switch phase {
+            case .active: lockSession?.sceneDidActivate()
+            case .background: lockSession?.sceneDidEnterBackground()
+            default: lockSession?.sceneWillDeactivate()
+            }
+        }
+    }
+
     /// Discovers only the window that contains AppShell, including a later move to another scene or size.
     private final class PrivacyWindowAnchorView: UIView {
         var windowChanged: ((UIWindow?) -> Void)?
+        private var observesAppearance = false
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
+            if !observesAppearance {
+                observesAppearance = true
+                registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: PrivacyWindowAnchorView, _) in
+                    view.windowChanged?(view.window)
+                }
+            }
             windowChanged?(window)
         }
 
@@ -238,8 +325,11 @@
         let state: ShellState
         // This value invalidates the representable on model changes; native notifications read the model directly.
         let amountsHidden: Bool
+        let lockSession: AppLockSession?
+        let lockCovered: Bool
+        let presentation: NativePrivacyPresentation
         func makeCoordinator() -> PrivacyWindowCoordinator {
-            PrivacyWindowCoordinator(state: state)
+            PrivacyWindowCoordinator(state: state, lockSession: lockSession)
         }
 
         func makeUIView(context: UIViewRepresentableContext<Self>) -> PrivacyWindowAnchorView {
@@ -250,7 +340,9 @@
         }
 
         func updateUIView(_ view: PrivacyWindowAnchorView, context: UIViewRepresentableContext<Self>) {
-            context.coordinator.update(state: state, amountsHidden: amountsHidden)
+            context.coordinator.update(
+                state: state, amountsHidden: amountsHidden, lockSession: lockSession,
+                presentation: presentation)
             context.coordinator.attach(to: view.window)
         }
 
@@ -260,17 +352,50 @@
         }
     }
 
+    private struct NativePrivacyGate: View {
+        let lockSession: AppLockSession?
+        let isActive: Bool
+        let presentation: NativePrivacyPresentation
+
+        var body: some View {
+            Group {
+                if isActive, let lockSession, lockSession.isLocked {
+                    NativeLockView(session: lockSession)
+                } else {
+                    PrivacyCover()
+                }
+            }
+            .environment(\.nativePalette, presentation.palette)
+            .environment(\.locale, presentation.locale)
+            .preferredColorScheme(presentation.appearance.colorScheme)
+            .tint(ShellTint.color(for: presentation.palette))
+        }
+    }
+
     private struct PrivacyCoverModifier: ViewModifier {
         let state: ShellState
+        @Environment(\.applicationLockSession) private var lockSession
+        @Environment(\.nativeAppearanceMode) private var appearance
+        @Environment(\.nativePalette) private var palette
+        @Environment(\.locale) private var locale
         func body(content: Content) -> some View {
             content.background {
-                PrivacyWindowAnchor(state: state, amountsHidden: state.amountsHidden)
-                    .accessibilityHidden(true)
+                PrivacyWindowAnchor(
+                    state: state, amountsHidden: state.amountsHidden, lockSession: lockSession,
+                    lockCovered: lockSession?.shouldCover == true,
+                    presentation: NativePrivacyPresentation(appearance: appearance, palette: palette, locale: locale)
+                )
+                .accessibilityHidden(true)
             }
         }
     }
 
     extension View {
+        /// Supplies the optional authentication gate to the shell's single scene-local privacy window.
+        public func applicationLock(_ session: AppLockSession) -> some View {
+            environment(\.applicationLockSession, session)
+        }
+
         /// Covers the entire anchored scene, including native presentations, while the scene is not active.
         public func privacyCover(state: ShellState) -> some View {
             modifier(PrivacyCoverModifier(state: state))
