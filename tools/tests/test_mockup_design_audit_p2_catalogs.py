@@ -108,7 +108,7 @@ const hk = document.querySelector('[data-case="hk-count-hidden"]');
 out.cur = Object.fromEntries(['la-lock', 'la-permitted', 'la-expanded'].map((id) => [id, getComputedStyle(document.querySelector(`[data-case="${id}"] .hero .cur`)).color]));
 out['hk-count-hidden'] = { chips: hk.querySelectorAll('.app p.sent .chip').length, sentence: hk.querySelector('.app p.sent').textContent };
 return out;"""
-    NAMES = re.compile(r'Lisbon|Лиссабон|Anna|Анна|Main card|Основная карта|Groceries|Продукты|Rent|аренды')
+    NAMES = re.compile(r'Tbilisi|Тбилиси|Anna|Анна|Everyday|Groceries|Продукты|Rent|аренды|Transport|Транспорт')
     AMOUNT = re.compile("[€₾$][\\u00a0\\u202f ]?\\d|\\d[\\d.,\\u00a0\\u202f]*[\\u00a0\\u202f ]?[€₾$]")
 
     def boards(self, lang):
@@ -149,7 +149,7 @@ return out;"""
         self.assertEqual(cur, {k: dark_cap for k in ('la-lock', 'la-permitted', 'la-expanded')})
 
     def test_hidden_count_sentence_shows_no_chip(self):
-        for lang, date in (('en', '1 Oct'), ('ru', '1 окт')):
+        for lang, date in (('en', '28\u00a0Sep'), ('ru', '28\u00a0сен')):
             with self.subTest(lang=lang):
                 board = self.boards(lang)['hk-count-hidden']
                 self.assertEqual(board['chips'], 0)
