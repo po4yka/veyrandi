@@ -11,6 +11,8 @@ struct NativeAppView: View {
     @State private var shell = ShellState(space: .personal(locale: .current))
     @State private var ledger: NativeLedgerSession?
     @State private var appearance: NativeAppearanceSession?
+    @State private var interface: NativeInterfaceSession?
+    @Environment(\.locale) private var systemLocale
     @State private var failed = false
     @State private var opening = false
 
@@ -39,6 +41,11 @@ struct NativeAppView: View {
         }
         .privacyCover(state: shell)
         .nativeAppearance(appearance)
+        .nativeInterface(interface)
+        .onChange(of: interface?.value) {
+            shell.refreshPersonalSpace(
+                locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale)
+        }
         .task { if ledger == nil { await open() } }
     }
 
@@ -54,6 +61,9 @@ struct NativeAppView: View {
             let appearance = NativeAppearanceSession(store: repository.appearance)
             await appearance.load()
             self.appearance = appearance
+            let interface = NativeInterfaceSession(store: repository.interface)
+            await interface.load()
+            self.interface = interface
             ledger = NativeLedgerSession(
                 repository: repository.ledger, draftStore: repository.drafts,
                 entryDefaultsStore: repository.entryDefaults,
@@ -69,6 +79,7 @@ private struct NativeLocalServices: Sendable {
     let drafts: SwiftDataEntryDraftStore
     let entryDefaults: SwiftDataEntryDefaultsStore
     let appearance: SwiftDataAppearanceStore
+    let interface: SwiftDataInterfaceStore
 }
 
 private struct NativeStoreConfiguration: Sendable {
@@ -122,7 +133,9 @@ private struct NativeStoreConfiguration: Sendable {
             entryDefaults: SwiftDataEntryDefaultsStore(
                 storeURL: url.deletingLastPathComponent().appending(path: "entry-defaults.sqlite")),
             appearance: SwiftDataAppearanceStore(
-                storeURL: url.deletingLastPathComponent().appending(path: "appearance.sqlite"))
+                storeURL: url.deletingLastPathComponent().appending(path: "appearance.sqlite")),
+            interface: SwiftDataInterfaceStore(
+                storeURL: url.deletingLastPathComponent().appending(path: "interface.sqlite"))
         )
     }
 }

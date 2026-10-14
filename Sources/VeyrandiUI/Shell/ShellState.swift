@@ -1,3 +1,4 @@
+public import Foundation
 public import Observation
 
 /// A sheet that the shell can present. At most one is open.
@@ -23,7 +24,7 @@ public final class ShellState {
         }
     }
     public private(set) var amountsHidden: Bool
-    public let space: ShellSpace
+    public private(set) var space: ShellSpace
     private(set) var sheetFocusReturn: ShellSheetFocusReturn?
     private var pendingSheetFocusReturn: ShellSheetFocusReturn?
 
@@ -42,6 +43,11 @@ public final class ShellState {
         self.sheet = nil
         self.amountsHidden = false
         self.space = space
+    }
+
+    /// Refreshes the built-in private-space label without replacing navigation or draft state.
+    public func refreshPersonalSpace(locale: Locale) {
+        space = .personal(locale: locale)
     }
 
     /// The stack of one destination.

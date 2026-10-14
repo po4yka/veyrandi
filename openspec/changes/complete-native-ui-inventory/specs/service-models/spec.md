@@ -87,3 +87,9 @@ Widgets, Siri, Shortcuts and Live Activity SHALL provide their planned native UI
 #### Scenario: Locked snapshot
 - **WHEN** a widget or Live Activity reads while protection requires hiding
 - **THEN** it exposes no financial name, amount, sign or private accessible value and provides a safe host-app handoff
+
+
+#### Scenario: Accepted interface language retains its native command context
+- **WHEN** a person changes the interface language in the open native Settings form
+- **THEN** the accepted language and region controls remain reachable for review after localization reflow, with their exact saved selections
+- **AND** the current financial scope, route, hidden state and original input locale of any paused draft remain unchanged

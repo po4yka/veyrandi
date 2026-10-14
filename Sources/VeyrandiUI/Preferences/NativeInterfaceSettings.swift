@@ -1,0 +1,111 @@
+#if os(iOS)
+    public import SwiftUI
+    import VeyrandiApplication
+
+    /// Display language and region are person preferences, separate from financial currency and source rights.
+    public struct NativeInterfaceSettings: View {
+        @Environment(\.nativeInterfaceSession) private var session
+        @Environment(\.locale) private var locale
+        private let commonRegions = ["US", "DE", "RU", "GE"]
+
+        public init() {}
+
+        public var body: some View {
+            if let session {
+                Section {
+                    if let value = session.value {
+                        languagePicker(session, value: value)
+                        regionPicker(session, value: value)
+                    }
+                    if session.isLoading || session.isSaving { ProgressView() }
+                    if session.failed {
+                        Text.shell(
+                            session.hasLoaded
+                                ? "Interface settings could not be saved. Try again."
+                                : "Interface settings could not be opened."
+                        )
+                        .accessibilityIdentifier("native.settings.interfaceFailure")
+                        Button {
+                            Task { await session.load() }
+                        } label: {
+                            Text.shell("Retry")
+                        }
+                        .disabled(session.isLoading || session.isSaving)
+                    }
+                } header: {
+                    Text.shell("Language and region")
+                }
+            }
+        }
+
+        private func languagePicker(_ session: NativeInterfaceSession, value: NativeInterfacePreferences) -> some View {
+            Picker(
+                selection: Binding(
+                    get: { session.value?.language ?? value.language },
+                    set: { language in
+                        Task { await session.apply(language: language, regionCode: session.value?.regionCode) }
+                    }
+                )
+            ) {
+                Text.shell("System setting").tag(NativeInterfaceLanguage.system)
+                Text(verbatim: "English").tag(NativeInterfaceLanguage.english)
+                Text(verbatim: "Русский").tag(NativeInterfaceLanguage.russian)
+            } label: {
+                Text.shell("Interface language")
+            }
+            .pickerStyle(.menu)
+            .disabled(session.isLoading || session.isSaving)
+            .accessibilityIdentifier("native.settings.language")
+            .accessibilityValue(languageName(value.language))
+            .id("native.settings.language")
+        }
+
+        private func regionPicker(_ session: NativeInterfaceSession, value: NativeInterfacePreferences) -> some View {
+            Picker(
+                selection: Binding<String?>(
+                    get: { session.value?.regionCode },
+                    set: { region in Task { await session.apply(language: value.language, regionCode: region) } }
+                )
+            ) {
+                Text.shell("System setting").tag(Optional<String>.none)
+                Section {
+                    regionRows(commonRegions)
+                } header: {
+                    Text.shell("Common regions")
+                }
+                Section {
+                    regionRows(
+                        NativeInterfacePreferences.supportedRegionCodes.filter { !commonRegions.contains($0) }.sorted {
+                            regionName($0).localizedStandardCompare(regionName($1)) == .orderedAscending
+                        })
+                } header: {
+                    Text.shell("All regions")
+                }
+            } label: {
+                Text.shell("Region")
+            }
+            .pickerStyle(.menu)
+            .disabled(session.isLoading || session.isSaving)
+            .accessibilityIdentifier("native.settings.region")
+            .accessibilityValue(value.regionCode.map { Text(verbatim: regionName($0)) } ?? Text.shell("System setting"))
+            .id("native.settings.region")
+        }
+
+        private func regionRows(_ codes: [String]) -> some View {
+            ForEach(codes, id: \.self) { code in
+                Text(verbatim: regionName(code)).tag(Optional(code))
+                    .accessibilityIdentifier("native.settings.region.\(code)")
+            }
+        }
+
+        private func regionName(_ code: String) -> String { locale.localizedString(forRegionCode: code) ?? code }
+
+        private func languageName(_ value: NativeInterfaceLanguage) -> Text {
+            switch value {
+            case .system: Text.shell("System setting")
+            case .english: Text(verbatim: "English")
+            case .russian: Text(verbatim: "Русский")
+            }
+        }
+    }
+#endif
