@@ -25,6 +25,15 @@ struct Localizer {
         head.hasSuffix("..") ? String(head.dropLast()) : head
     }
 
+    /// A unit price retains its exact original scale, independent of cash entry precision.
+    func unitPrice(_ money: Money) -> String {
+        let parts = money.amount.canonicalString.split(separator: ".", omittingEmptySubsequences: false)
+        let scale = max(money.currency.minorUnits, parts.count == 2 ? parts[1].count : 0)
+        let style = Decimal.FormatStyle.Currency(code: money.currency.code, locale: locale)
+            .precision(.fractionLength(scale))
+        return money.amount.decimalValue.formatted(style).replacingOccurrences(of: "-", with: "\u{2212}")
+    }
+
     /// An exact amount in the system currency format; a sign appears only when `signed` is true.
     func money(_ money: Money, signed: Bool = false) -> String {
         var style = Decimal.FormatStyle.Currency(code: money.currency.code, locale: locale)
