@@ -470,3 +470,10 @@ The current investment schema opens a fresh development ledger and space identit
 - Budget before-save failure preserves accepted cash and original review until checked abandonment. Assignment and release failures retry exactly one allocation/use, preserve openings/events, and do not resubmit after acceptance. Competing candidates cannot replace an existing pending review.
 - Gated green `planning-submission-tests/.local-output/submission-boundary-green-3.log`: three actual-store methods, exit 0. The observer injects a real pre-save failure; no fake accepted financial result is supplied. Earlier compile failed only on the test's defining-module import.
 - Test-only expansion needs no behavior red; fixtures retain independent expected journal/allocation/use and cash facts. Scoped strict lint/format and regenerated current graph passed. Overall coverage floor is checked separately.
+
+
+### Planning raw continuation and fresh-review boundaries
+
+- Test-only public regressions cover all six closed families, accepted owner commands, raw corrections, exact reviewed pointers and owner substitution under the same operation ID. Foreign principal/store/access, generation, locale, units and revision reject; accepted-generation raw recovery retains exact current facts.
+- Independent gated green `planning-continuation-commit/.local-output/planning-continuation-independent.log`: twelve Application methods in four suites plus existing Shell/disk cases; exit 0. Fresh unaccepted periods are checked by independent financial definitions because they mint new identities. Accepted original commands are compared exactly.
+- Agent targeted merged coverage: Continuation50/50, FreshReview16/16, Review194/196 lines; this is not an aggregate floor claim. No continuation/fresh production behavior changed, so a behavior-red cycle is not applicable. Scoped strict lint/format and current graph passed.
