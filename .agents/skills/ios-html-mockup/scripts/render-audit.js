@@ -8,7 +8,9 @@
  * (references/render-check.md). It reports:
  *
  *   small-target  A control whose hit region is smaller than 44 x 44 pt (taste review A10).
- *   overlap       Two hit regions that overlap (A10).
+ *   overlap       Two hit regions that overlap (A10). Content that scrolls under chrome is not an
+ *                 overlap: the chrome is outside every scroll container (a tab bar, a toolbar,
+ *                 a docked bar) or is a sticky or fixed box inside the same one.
  *   page-overflow The app layer is wider than its frame: horizontal page scroll.
  *   h-scroll      An element with overflow-x auto or scroll has wider content. A page scroller
  *                 that scrolls sideways is a finding; a carousel can be intended.
@@ -62,6 +64,7 @@ function veyrandiRenderAudit(options = {}) {
     return `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${cls ? '.' + cls : ''}`
       + `${action ? `[data-action="${action}"]` : ''}${label ? ` "${label}"` : ''}`;
   };
+  const inside = (el, other) => { for (let n = el; n; n = n.parentElement) if (n === other) return true; return false; };
   /* Drawn in the frame: the clip scan uses this. */
   const rendered = (el) => {
     if (!el.getClientRects().length) return false;
@@ -137,8 +140,29 @@ function veyrandiRenderAudit(options = {}) {
       findings.push({ check: 'small-target', element: describe(el), width, height });
     }
   }
+  /* Content scrolls under chrome by design: a tab bar, a glass toolbar, a docked bar, a sticky
+     composer or header. The content is in a scroll container (overflow-y auto or scroll). The
+     chrome is outside every scroll container, or it is a sticky or fixed box inside that one. */
+  const scrollerOf = (el) => {
+    for (let n = el.parentElement; n && n !== root; n = n.parentElement) {
+      const overflow = win.getComputedStyle(n).overflowY;
+      if (overflow === 'auto' || overflow === 'scroll') return n;
+    }
+    return null;
+  };
+  const scrollsUnder = (content, chrome) => {
+    const scroller = scrollerOf(content);
+    if (!scroller) return false;
+    if (!inside(chrome, scroller)) return !scrollerOf(chrome);
+    for (let n = chrome; n !== scroller; n = n.parentElement) {
+      const position = win.getComputedStyle(n).position;
+      if (position === 'sticky' || position === 'fixed') return true;
+    }
+    return false;
+  };
   for (let i = 0; i < targets.length; i += 1) {
     for (let j = i + 1; j < targets.length; j += 1) {
+      if (scrollsUnder(targets[i].el, targets[j].el) || scrollsUnder(targets[j].el, targets[i].el)) continue;
       const a = targets[i].region, b = targets[j].region;
       const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
       const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
@@ -206,7 +230,6 @@ function veyrandiRenderAudit(options = {}) {
     }
     return root;
   };
-  const inside = (el, other) => { for (let n = el; n; n = n.parentElement) if (n === other) return true; return false; };
   const groups = new Map();
   for (const el of seen) {
     const key = containerOf(el);

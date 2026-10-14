@@ -54,7 +54,7 @@ it and finds no overlap with it.
 | Finding | Meaning | Action |
 | --- | --- | --- |
 | `small-target` | A hit region under 44 × 44 pt | A10 finding, unless the handoff states a reason. The rule is in [ios-accessibility](../../ios-accessibility/SKILL.md). |
-| `overlap` | Two hit regions overlap | A10 finding. |
+| `overlap` | Two hit regions overlap | A10 finding. Content in a scroll container (`overflow-y` auto or scroll) that passes under chrome is not reported: the chrome is outside every scroll container (a tab bar, a glass toolbar, a docked bar, a sticky composer) or is a sticky or fixed box inside the same one. Check at scroll top that the first row clears the chrome: the audit does not. |
 | `page-overflow` | The app layer scrolls sideways | A finding at the smallest layout in scope. |
 | `h-scroll` | A scroller has wider content than its frame | A finding when the page scroller scrolls sideways. A carousel can be intended: check DESIGN.md. |
 | `clipped` | Content is cut off by `overflow: hidden` or `clip` | Inspect the screenshot. A clipped amount or label is a finding; a decorative clip is not. Visually hidden text (a box that clips to about 1 pt, or to an empty `clip` rectangle: the `.vh` and `.sr` pattern) is not reported. |

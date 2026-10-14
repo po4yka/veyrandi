@@ -180,6 +180,47 @@ class RenderAuditTests(unittest.TestCase):
         self.assertEqual(len(overlap), 1)
         self.assertEqual(overlap[0]["width"], 14)
 
+    def test_content_that_scrolls_under_floating_chrome_is_no_overlap(self):
+        bar = {"attrs": {"class": "tabbar"}, "rect": [21, 790, 360, 62], "style": {"position": "absolute"},
+               "children": [button(30, 795, 80, 54, "Overview")]}
+        dock = {"attrs": {"class": "dock"}, "rect": [0, 800, 402, 74], "style": {"position": "fixed"},
+                "children": [button(20, 810, 360, 54, "Continue")]}
+        for overflow in ("auto", "scroll"):
+            scroller = {"attrs": {"class": "scroll"}, "rect": [0, 0, 402, 874], "style": {"position": "absolute", "overflowY": overflow},
+                        "children": [button(20, 780, 360, 44, "Row")]}
+            with self.subTest(overflow=overflow):
+                self.assertEqual(checks(run_audit(app(scroller, bar)), "overlap"), [])
+                self.assertEqual(checks(run_audit(app(bar, scroller)), "overlap"), [])
+                self.assertEqual(checks(run_audit(app(scroller, dock)), "overlap"), [])
+        docked = {"attrs": {"class": "dock"}, "rect": [0, 800, 402, 74], "children": [button(20, 810, 360, 54, "Continue")]}
+        self.assertEqual(checks(run_audit(app(scroller, docked)), "overlap"), [])
+        other = {"attrs": {"class": "other"}, "rect": [0, 790, 402, 84], "style": {"overflowY": "auto"},
+                 "children": [button(30, 795, 80, 54, "Other")]}
+        self.assertEqual(len(checks(run_audit(app(scroller, other)), "overlap")), 1)
+
+    def test_content_that_scrolls_under_a_sticky_header_is_no_overlap(self):
+        for position in ("sticky", "fixed"):
+            with self.subTest(position=position):
+                header = {"attrs": {"class": "head"}, "rect": [0, 100, 402, 44], "style": {"position": position},
+                          "children": [button(20, 100, 120, 44, "Accounts")]}
+                scroller = {"attrs": {"class": "scroll"}, "rect": [0, 0, 402, 874], "style": {"position": "absolute", "overflowY": "auto"},
+                            "children": [header, button(20, 120, 360, 44, "Row")]}
+                self.assertEqual(checks(run_audit(app(scroller)), "overlap"), [])
+        badge = {"attrs": {"class": "badge"}, "rect": [0, 100, 402, 44], "style": {"position": "absolute"},
+                 "children": [button(20, 100, 120, 44, "Badge")]}
+        scroller["children"][0] = badge
+        self.assertEqual(len(checks(run_audit(app(scroller)), "overlap")), 1)
+
+    def test_targets_in_one_chrome_in_one_scroller_or_in_two_scrollers_still_overlap(self):
+        bar = {"attrs": {"class": "toolbar"}, "rect": [0, 60, 402, 54], "style": {"position": "absolute"},
+               "children": [button(10, 60, 60, 44, "Back"), button(50, 60, 60, 44, "Add")]}
+        self.assertEqual(len(checks(run_audit(app(bar)), "overlap")), 1)
+        for position in ("absolute", "fixed"):
+            scroller = {"rect": [0, 0, 402, 874], "style": {"position": position, "overflowY": "auto"},
+                        "children": [button(20, 120, 360, 44, "One"), button(20, 140, 360, 44, "Two")]}
+            with self.subTest(position=position):
+                self.assertEqual(len(checks(run_audit(app(scroller)), "overlap")), 1)
+
     def test_hidden_and_off_frame_targets_are_ignored(self):
         report = run_audit(app(
             button(10, 10, 20, 20, attrs={"aria-hidden": "true"}),
