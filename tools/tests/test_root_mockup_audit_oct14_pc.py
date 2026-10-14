@@ -582,6 +582,21 @@ return out;"""
         self.assertEqual(got['later']['bare'], [], json.dumps(got))
         self.assertGreaterEqual(got['later']['n'], 1, json.dumps(got))
 
+    # CC-12 (hand-off of the catalogs lane): the hidden summary sentences are full sentences
+    def test_the_hidden_summary_sentences_are_full_sentences_in_english_and_russian(self):
+        self.assert_script("""
+            run("hiddenAmounts = true; S.screen='overview'; render()");
+            assert.equal(flat('.lead .sent-hidden').trim(), 'Amounts are hidden, so the cash flow for 1–24 Sep is not shown.');
+            run("S.screen='capital'; render()");
+            assert.equal(flat('.lead .sent-hidden').trim(), 'Amounts are hidden, so the net worth as of 24 Sep is not shown.');
+            run("S.screen='planning'; render()");
+            assert.ok(/^Amounts are hidden, so the spending against the limit through 24 Sep is not shown\\. \\d+ days? left\\.$/.test(flat('.lead .sent-hidden').trim()), flat('.lead .sent-hidden'));
+            run("S.lang='ru'; S.screen='overview'; render()");
+            assert.equal(flat('.lead .sent-hidden').trim(), 'Суммы скрыты, поэтому движение денег за 1–24 сент. не показано.');
+            run("S.screen='capital'; render()");
+            assert.equal(flat('.lead .sent-hidden').trim(), 'Суммы скрыты, поэтому чистый капитал на 24 сентября не показан.');
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """

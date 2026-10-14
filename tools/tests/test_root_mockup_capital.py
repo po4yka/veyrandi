@@ -142,7 +142,7 @@ console.log(JSON.stringify({html:root.innerHTML, text:root.textContent, sections
         self.assertIn('class="line quiet"', data['html'])
         self.assertNotIn('class="line"', data['html'])
         self.assertNotIn('<path', data['html'].split('class="line quiet"')[1].split('</svg>')[0])
-        for text in ('As of 24 Sep', 'Net worth as of 24 Sep. Amounts are hidden.', '31 Mar', '24 Sep'):
+        for text in ('As of 24 Sep', 'Amounts are hidden, so the net worth as of 24 Sep is not shown.', '31 Mar', '24 Sep'):
             self.assertIn(text, data['text'])
         self.assertEqual(data['sections'], ['Accounts', 'Investments', 'Debts'])
         self.assertNotIn('6 left', data['text'])

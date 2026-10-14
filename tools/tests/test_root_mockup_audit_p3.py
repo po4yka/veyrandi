@@ -32,7 +32,7 @@ class RootMockupAuditP3Tests(unittest.TestCase):
             const scroll = page.document.getElementById('scroll');
             const text = scroll.textContent;
             assert.ok(text.includes('Difference · 1–24 Sep · in progress'), 'the hero keeps its caption');
-            assert.ok(scroll.querySelector('.sent-hidden').textContent.includes('Cash flow for 1–24 Sep. Amounts are hidden.'));
+            assert.ok(scroll.querySelector('.sent-hidden').textContent.includes('Amounts are hidden, so the cash flow for 1–24 Sep is not shown.'));
             assert.equal(scroll.querySelector('.sent'), null, 'no summary control in hidden mode');
             for (const title of ['Accounts', 'Upcoming', 'Trips and events']) assert.ok(scroll.querySelector(`section[aria-label="${title}"]`), title + ' keeps its header');
             assert.ok(text.includes('Sat 26 Sep · Groceries'), 'planned names and dates stay');
@@ -44,7 +44,7 @@ class RootMockupAuditP3Tests(unittest.TestCase):
             assert.ok(scroll.querySelector('[data-action="customize"]'), 'Customize stays in hidden mode');
             page.run("S.lang='ru'; render()");
             const ru = page.document.getElementById('scroll').textContent;
-            assert.ok(ru.includes('Движение денег за 1–24 сент.: суммы скрыты.'), ru.slice(0, 200));
+            assert.ok(ru.includes('Суммы скрыты, поэтому движение денег за 1–24 сент. не показано.'), ru.slice(0, 200));
             assert.ok(!ru.includes('..'), 'no double period in Russian');
             page.run("S.lang='en'; UI.hiddenBlocks=['cashflow']; UI.dashboard=['context','upcoming','cashflow','accounts']; render()");
             const arranged = page.document.getElementById('scroll');
