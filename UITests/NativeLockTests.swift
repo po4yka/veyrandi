@@ -182,13 +182,13 @@ final class NativeLockTests: XCTestCase {
         await createAccount(app)
         selectShellRoot(.analytics, in: app)
         app.shellElement("shell.toolbar.askAI").tap()
-        XCTAssertTrue(app.shellElement("shell.askAI.unavailable").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.analysis.context").waitForExistence(timeout: shellTimeout))
         XCUIDevice.shared.press(.home)
         app.activate()
         XCTAssertTrue(app.shellElement("native.lock.title").waitForExistence(timeout: shellTimeout))
-        XCTAssertFalse(app.shellElement("shell.askAI.unavailable").exists)
+        XCTAssertFalse(app.shellElement("native.analysis.context").exists)
         unlock(app)
-        XCTAssertTrue(app.shellElement("shell.askAI.unavailable").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.analysis.context").waitForExistence(timeout: shellTimeout))
     }
 
     func testAuthenticatedPreferencePersistsAndLockCoversTheSettingsSheet() async {

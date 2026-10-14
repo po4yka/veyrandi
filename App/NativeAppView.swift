@@ -14,6 +14,7 @@ struct NativeAppView: View {
     @State private var appearance: NativeAppearanceSession?
     @State private var interface: NativeInterfaceSession?
     @State private var currencySettings: NativeCurrencySession?
+    @State private var analysis: NativeAnalysisSession?
     @Environment(\.locale) private var systemLocale
     @State private var failed = false
     @State private var opening = false
@@ -47,6 +48,7 @@ struct NativeAppView: View {
         .nativeAppearance(appearance)
         .nativeInterface(interface)
         .nativeCurrency(currencySettings)
+        .nativeAnalysis(analysis)
         .onChange(of: interface?.value) {
             shell.refreshPersonalSpace(
                 locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale)
@@ -73,6 +75,10 @@ struct NativeAppView: View {
             let currencySettings = NativeCurrencySession(store: repository.currency)
             await currencySettings.load()
             self.currencySettings = currencySettings
+            analysis = NativeAnalysisSession(
+                service: NativeAnalysisService(
+                    repository: repository.ledger, model: NativeAnalysisComposition.model(), history: repository.history
+                ))
             ledger = NativeLedgerSession(
                 repository: repository.ledger, draftStore: repository.drafts,
                 entryDefaultsStore: repository.entryDefaults,
@@ -90,6 +96,7 @@ private struct NativeLocalServices: Sendable {
     let appearance: SwiftDataAppearanceStore
     let interface: SwiftDataInterfaceStore
     let currency: SwiftDataCurrencyStore
+    let history: SwiftDataAnalysisHistoryStore
 }
 
 private struct NativeStoreConfiguration: Sendable {
@@ -147,7 +154,9 @@ private struct NativeStoreConfiguration: Sendable {
             interface: SwiftDataInterfaceStore(
                 storeURL: url.deletingLastPathComponent().appending(path: "interface.sqlite")),
             currency: SwiftDataCurrencyStore(
-                storeURL: url.deletingLastPathComponent().appending(path: "currency.sqlite"))
+                storeURL: url.deletingLastPathComponent().appending(path: "currency.sqlite")),
+            history: SwiftDataAnalysisHistoryStore(
+                storeURL: url.deletingLastPathComponent().appending(path: "analysis-history.sqlite"))
         )
     }
 }

@@ -1,22 +1,165 @@
 #if os(iOS)
+    import Foundation
     import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
 
-    /// The Ask AI page of the Analytics stack. It states that analysis is not available yet. It asks for no consent,
-    /// requests no permission, and uses no network, so it is `refusal-only`.
-    ///
-    /// The page has no root toolbar, so the system back control shows.
+    /// The bounded account-summary route. Model output cannot apply a financial command.
     struct AskAIPage: View {
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeAnalysisSession) private var session
+        @Environment(\.scenePhase) private var scenePhase
+        @Environment(\.nativePalette) private var palette
+        @State private var language = NativeAnalysisLanguage.english
+        @State private var question = NativeAnalysisQuestion.overview
+        @State private var units: Set<EntityID<AccountUnit>> = []
+        @State private var date = Date()
+        @State private var consent = false
+        @State private var invalid = false
+
+        private var busy: Bool { session?.isLoading == true || session?.isRunning == true }
+        private var ready: Bool { if case .available = session?.readiness { true } else { false } }
+
         var body: some View {
-            ContentUnavailableView {
-                Label {
-                    Text.shell("Analysis is not available yet")
-                        .accessibilityIdentifier("shell.askAI.unavailable")
-                } icon: {
-                    Image(systemName: "sparkles")
-                }
+            ScrollViewReader { proxy in
+                content
+                    .onChange(of: session?.prepared?.manifestID) {
+                        if let fact = session?.prepared?.facts.first {
+                            proxy.scrollTo(fact.id, anchor: .top)
+                        }
+                    }
             }
             .navigationTitle(Text.shell("Ask AI"))
             .toolbarTitleDisplayMode(.inline)
+            .task { await session?.load(spaceID: ledger.spaceID, language: language) }
+            .onChange(of: language) {
+                invalidate(); reload()
+            }
+            .onChange(of: units) { invalidate() }
+            .onChange(of: date) { invalidate() }
+            .onChange(of: question) { invalidate() }
+            .onChange(of: scenePhase) { _, phase in if phase != .active { session?.cancel() } }
+            .onDisappear { session?.cancel() }
+        }
+
+        private var content: some View {
+            List {
+                if let session {
+                    NativeAnalysisReadinessSection(session: session, language: $language, recheck: reload)
+                    if session.delivery == nil && !session.isRunning {
+                        if let prepared = session.prepared {
+                            Section {
+                                ForEach(prepared.facts, id: \.id) { fact in
+                                    NativeAnalysisFactRow(fact: fact)
+                                }
+                                Button {
+                                    invalidate()
+                                } label: {
+                                    Text.shell("Change account context")
+                                }
+                                .accessibilityIdentifier("native.analysis.changeContext")
+                                primary("Generate summary", id: "native.analysis.generate") {
+                                    Task { await session.performReviewed() }
+                                }
+                            } header: {
+                                Text.shell("Reviewed account facts").accessibilityIdentifier("native.analysis.prepared")
+                            }
+                        } else {
+                            context
+                        }
+                    }
+                    if session.isRunning {
+                        Section {
+                            ProgressView()
+                            Text.shell(session.stopRequested ? "Stopping…" : "Generating on this device")
+                            Button {
+                                session.cancel()
+                            } label: {
+                                Text.shell("Cancel")
+                            }
+                            .disabled(session.stopRequested)
+                            .accessibilityIdentifier("native.analysis.cancel")
+                        }
+                    }
+                    if let delivery = session.delivery {
+                        NativeAnalysisDeliverySection(delivery: delivery, retry: retryHistory)
+                    }
+                    if session.failure != nil || invalid { failure }
+                    NativeAnalysisHistorySection(session: session)
+                } else {
+                    Text.shell("Analysis could not be opened.")
+                }
+            }
+        }
+
+        private var context: some View {
+            Section {
+                if let read = ledger.financialRead {
+                    ForEach(read.ledger.units.filter { $0.metadata.state.isActive }, id: \.id) { unit in
+                        Toggle(isOn: selection(unit.id)) {
+                            VStack(alignment: .leading) {
+                                Text(
+                                    verbatim: read.ledger.accounts.first(where: { $0.id == unit.account.id })?.name
+                                        ?? "")
+                                Text(verbatim: unit.currency.code).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                        .accessibilityIdentifier("native.analysis.unit.\(unit.id.rawValue)")
+                    }
+                }
+                DatePicker(selection: $date, in: ...Date(), displayedComponents: .date) { Text.shell("Balance date") }
+                NativeAnalysisQuestionMenu(question: $question)
+                Toggle(isOn: $consent) { Text.shell("I approve this account-only context.") }
+                    .accessibilityIdentifier("native.analysis.consent")
+                primary(
+                    "Review account context", id: "native.analysis.review", enabled: consent && !units.isEmpty && ready,
+                    action: review)
+            } header: {
+                Text.shell("Choose account context").accessibilityIdentifier("native.analysis.context")
+            } footer: {
+                VStack(alignment: .leading, spacing: 4) {
+                    if units.isEmpty { Text.shell("Choose at least one account.") }
+                    Text.shell(
+                        "Selected accounts and date only. Notes, attachments, locations and other spaces are excluded.")
+                }
+            }
+            .disabled(busy)
+        }
+
+        private var failure: some View {
+            Section {
+                Text.shell(
+                    session?.failure == .historyUnavailable
+                        ? "History could not be opened. Try again."
+                        : "Account context could not be reviewed. Check accounts and access.")
+                Button(action: reload) { Text.shell("Check again") }.disabled(busy)
+            }
+        }
+
+        private func selection(_ id: EntityID<AccountUnit>) -> Binding<Bool> {
+            .init(
+                get: { units.contains(id) },
+                set: { selected in if selected { units.insert(id) } else { units.remove(id) } })
+        }
+        private func invalidate() { consent = false; invalid = false; session?.clearReview() }
+        private func reload() { Task { await session?.load(spaceID: ledger.spaceID, language: language) } }
+        private func retryHistory() { Task { await session?.retryHistory() } }
+        private func review() {
+            guard consent, let read = ledger.financialRead, let cutoff = NativeAnalysisConsent.day(date) else { return }
+            do {
+                let request = try NativeAnalysisConsent.request(
+                    read: read, units: units, cutoff: cutoff, language: language, question: question)
+                Task { await session?.review(request) }
+            } catch { invalid = true }
+        }
+        private func primary(
+            _ key: String, id: String, enabled: Bool = true, action: @escaping () -> Void
+        ) -> some View {
+            Button(action: action) {
+                Text.shell(LocalizedStringKey(key)).font(.headline.weight(.bold)).foregroundStyle(
+                    ShellTint.ink(for: palette))
+            }
+            .buttonStyle(.borderedProminent).disabled(!enabled || busy).accessibilityIdentifier(id)
         }
     }
 #endif

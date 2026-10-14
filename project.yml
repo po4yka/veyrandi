@@ -157,6 +157,10 @@ targets:
     dependencies:
       - package: Veyrandi
         product: VeyrandiIntegrations
+      - package: Veyrandi
+        product: VeyrandiApplication
+      - package: Veyrandi
+        product: VeyrandiPersistence
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.integrationstests

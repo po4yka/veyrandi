@@ -1,0 +1,39 @@
+import Foundation
+import VeyrandiCore
+
+public actor NativeAnalysisService {
+    let repository: any LedgerRepository
+    let model: any NativeAnalysisModel
+    let history: any NativeAnalysisHistoryStore
+    var pending: Set<EntityID<AnalysisRun>> = []
+    var cancelled: Set<EntityID<AnalysisRun>> = []
+    var tasks: [EntityID<AnalysisRun>: Task<NativeAnalysisSelection, any Error>] = [:]
+
+    public init(
+        repository: any LedgerRepository, model: any NativeAnalysisModel, history: any NativeAnalysisHistoryStore
+    ) {
+        self.repository = repository; self.model = model; self.history = history
+    }
+
+    public func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness {
+        await model.readiness(language: language)
+    }
+
+    public func prepare(_ request: NativeAccountAnalysisRequest) async throws -> NativeAnalysisPrepared {
+        let read = try await repository.read(spaceID: request.run.metadata.spaceID)
+        try NativeAnalysisValidation.authorize(request, source: read.basis, at: Date())
+        let info: NativeAnalysisModelInfo
+        switch await model.readiness(language: request.language) {
+        case .available(let value): info = value
+        case .unavailable(let reason): throw reason
+        }
+        guard info.modelID == request.authorization.profile.modelID, info.contextSize > 0 else {
+            throw NativeAnalysisFailure.invalidScope
+        }
+        let facts = try NativeAnalysisValidation.facts(request, read: read)
+        let prepared = NativeAnalysisPrepared(
+            request: request, source: read.basis, facts: facts, capturedAt: Date(), model: info)
+        _ = try prepared.validatedContext()
+        return prepared
+    }
+}

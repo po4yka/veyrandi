@@ -1,0 +1,117 @@
+import Foundation
+import VeyrandiApplication
+import VeyrandiCore
+
+struct AnalysisWireBasis: Codable {
+    let space: UUID
+    let principal: UUID
+    let store: UUID
+    let generation: UInt64
+    let access: UInt64
+    init(_ value: CalculationReadBasis) {
+        space = value.spaceID.rawValue; principal = value.principal.rawValue; store = value.storeID
+        generation = value.storeGeneration.rawValue; access = value.accessRevision.generation.rawValue
+    }
+    func value() throws -> CalculationReadBasis {
+        try .init(
+            spaceID: .init(space), principal: .init(principal), storeID: store,
+            storeGeneration: .init(generation), accessRevision: .init(spaceID: .init(space), generation: .init(access)))
+    }
+}
+
+struct AnalysisWireFact: Codable {
+    let unit: LedgerWireUnit
+    let name: String
+    let kind: String
+    let money: LedgerWireMoney?
+    let deficit: LedgerWireMoney?
+    let snapshot: UUID
+    init(_ value: NativeAnalysisFact) {
+        unit = .init(value.unit); name = value.accountName; deficit = value.deficit.map(LedgerWireMoney.init)
+        snapshot = value.snapshotID.rawValue
+        switch value.balance {
+        case .anchored(let amount): kind = "anchored"; money = .init(amount)
+        case .unknownBeforeOpening: kind = "beforeOpening"; money = nil
+        case .unavailableOpening: kind = "missingOpening"; money = nil
+        }
+    }
+    func value() throws -> NativeAnalysisFact {
+        let balance: BalanceBasis
+        switch kind {
+        case "anchored":
+            guard let money else { throw LedgerPersistenceError.invalidArchive }
+            balance = .anchored(try money.value())
+        case "beforeOpening":
+            guard money == nil else { throw LedgerPersistenceError.invalidArchive }
+            balance = .unknownBeforeOpening
+        case "missingOpening":
+            guard money == nil else { throw LedgerPersistenceError.invalidArchive }
+            balance = .unavailableOpening
+        default: throw LedgerPersistenceError.invalidArchive
+        }
+        return try .init(
+            unit: unit.value(), accountName: name, balance: balance, deficit: deficit?.value(),
+            snapshotID: .init(snapshot))
+    }
+}
+
+struct AnalysisWireBlock: Codable {
+    let section: String
+    let facts: [String]
+    init(_ value: NativeAnalysisBlock) { section = value.section.rawValue; facts = value.factIDs }
+    func value() throws -> NativeAnalysisBlock {
+        guard let section = NativeAnalysisSection(rawValue: section) else {
+            throw LedgerPersistenceError.invalidArchive
+        }
+        return .init(section: section, factIDs: facts)
+    }
+}
+
+struct AnalysisWireRecord: Codable {
+    let format: Int
+    let request: AnalysisWireRequest
+    let source: AnalysisWireBasis
+    let facts: [AnalysisWireFact]
+    let captured: Date
+    let manifest: UUID
+    let model: String
+    let contextSize: Int
+    let runtime: String
+    let state: String
+    let blocks: [AnalysisWireBlock]?
+    let failure: String?
+    let revision: UInt64
+    init(_ value: NativeAnalysisRecord) {
+        let prepared = value.prepared
+        format = 1; request = .init(prepared.request); source = .init(prepared.source)
+        facts = prepared.facts.map(AnalysisWireFact.init); captured = prepared.capturedAt
+        manifest = prepared.manifestID.rawValue; model = prepared.model.modelID
+        contextSize = prepared.model.contextSize; runtime = prepared.model.runtime
+        state = AnalysisWireState.name(value.state); blocks = value.selection?.blocks.map(AnalysisWireBlock.init)
+        failure = value.failure?.rawValue; revision = value.revision.rawValue
+    }
+    func value() throws -> NativeAnalysisRecord {
+        guard format == 1, contextSize > 0, model == NativeAnalysisModelInfo.onDeviceModelID,
+            !runtime.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        else { throw LedgerPersistenceError.invalidArchive }
+        let decodedFailure: NativeAnalysisFailure?
+        if let failure {
+            guard let known = NativeAnalysisFailure(rawValue: failure) else {
+                throw LedgerPersistenceError.invalidArchive
+            }
+            decodedFailure = known
+        } else {
+            decodedFailure = nil
+        }
+        let prepared = try NativeAnalysisPrepared(
+            request: request.value(), source: source.value(), facts: facts.map { try $0.value() },
+            capturedAt: captured, manifestID: .init(manifest),
+            model: .init(modelID: model, contextSize: contextSize, runtime: runtime))
+        let record = try NativeAnalysisRecord(
+            prepared: prepared, state: AnalysisWireState.value(state),
+            selection: blocks.map { try .init(blocks: $0.map { try $0.value() }) },
+            failure: decodedFailure, revision: .init(revision))
+        try record.validate()
+        return record
+    }
+}
