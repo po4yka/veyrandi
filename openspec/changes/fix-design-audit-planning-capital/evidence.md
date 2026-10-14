@@ -160,3 +160,10 @@ Declined findings are listed here with the reason.
 - Red: `test_capital_labels_name_their_noun_keep_the_hierarchy_and_put_the_date_in_the_caption` and `test_a_group_label_is_not_smaller_than_the_section_titles_under_it` (headless Chrome): the debt line read "Next €250.00 on 15 Oct · 6 left", the group label "Assets" was 13 pt above 20 pt section titles, and "As of 24 Sep" sat on the title row under the Add capsule.
 - Fix: the line reads "· 6 payments left" (RU «осталось: 6 платежей») on Capital and on the debt list; the group label is 22 pt bold (26 pt at xxL) and the section titles under a group are 17 pt (20 pt at xxL); the as-of date moved into the caption ("Net worth · Estimate · As of 24 Sep"), in the normal and the hidden lead.
 - Green: the three new tests pass; `test_root_mockup_capital` 8. Render: `.local-output/fix-pc/cap-labels.png`.
+
+## Critic: Planning copy (partly declined)
+
+- Done: "2 of 2" under the Plans block. A count shows only when it cuts the list ("3 of 5 · largest first" stays on Subscriptions). Red: `test_a_plan_count_shows_only_when_it_cuts_the_list`; green: the same module and `test_root_mockup_p1 -k PlansScreenTests` (26). This change landed in the commit of the Capital chart (`8c8ee607`) by a staging mistake; the code and the test are in that commit.
+- Declined: "Planned, not paid" on every planned row. The line "{Category} · Planned, not paid" is the recorded decision MA-3 of the taste audit (root handoff, 2026-10-12), and `test_root_mockup_taste_overview` and `test_root_mockup_audit_p3` hold the root and the calendar mockup to the same line. Dropping it in the root alone would split the contract; it needs a decision that covers both mockups.
+- Declined: "Next: Assign money". DESIGN.md section 4 lists "optional progress and next action" for a plan row, so the next action is a designed part of the row.
+- Declined: "Even pace" as a bare label. DESIGN.md section 5 says the block states the even-pace amount once, outside the sentence, which is what the label and figure do.
