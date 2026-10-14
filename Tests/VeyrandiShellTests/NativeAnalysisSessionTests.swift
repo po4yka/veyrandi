@@ -30,6 +30,87 @@ struct NativeAnalysisSessionTests {
     }
 }
 
+@MainActor
+struct NativeAnalysisNextRequestTests {
+    @Test func explicitNewRequestClearsTransientResultAndKeepsOriginalHistory() async throws {
+        let fixture = try NativeAnalysisSessionFixture(), model = AnalysisSessionModel()
+        let session = NativeAnalysisSession(
+            service: NativeAnalysisService(
+                repository: AnalysisSessionRepository(fixture.read), model: model, history: AnalysisSessionHistory()))
+        #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
+        #expect(await session.review(fixture.request))
+        #expect(await session.performReviewed())
+        let original = session.history
+        #expect(original.count == 1)
+        #expect(session.beginNewRequest())
+        #expect(session.prepared == nil)
+        #expect(session.delivery == nil)
+        #expect(session.failure == nil)
+        #expect(session.history == original)
+        #expect(await model.calls == 1)
+    }
+
+    @Test func generatingRequestCannotBeReplacedOrCleared() async throws {
+        let fixture = try NativeAnalysisSessionFixture(), model = AnalysisSessionModel(pause: true)
+        let session = NativeAnalysisSession(
+            service: NativeAnalysisService(
+                repository: AnalysisSessionRepository(fixture.read), model: model, history: AnalysisSessionHistory()))
+        #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
+        #expect(await session.review(fixture.request))
+        let prepared = session.prepared
+        let run = Task { await session.performReviewed() }
+        while await model.calls == 0 { await Task.yield() }
+        #expect(session.isRunning)
+        #expect(!session.beginNewRequest())
+        #expect(session.prepared == prepared)
+        await model.release()
+        #expect(await run.value)
+        #expect(await model.calls == 1)
+    }
+
+    @Test func loadingCurrentHistoryCannotClearThePreviousDelivery() async throws {
+        let fixture = try NativeAnalysisSessionFixture(), model = AnalysisSessionModel()
+        let session = NativeAnalysisSession(
+            service: NativeAnalysisService(
+                repository: AnalysisSessionRepository(fixture.read), model: model, history: AnalysisSessionHistory()))
+        #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
+        #expect(await session.review(fixture.request))
+        #expect(await session.performReviewed())
+        let delivery = session.delivery, prepared = session.prepared, history = session.history
+        let readinessCalls = await model.readinessCalls
+        await model.pauseNextReadiness()
+        let load = Task { await session.load(spaceID: fixture.read.basis.spaceID, language: .english) }
+        while await model.readinessCalls == readinessCalls { await Task.yield() }
+        #expect(session.isLoading)
+        #expect(!session.beginNewRequest())
+        #expect(session.delivery == delivery)
+        #expect(session.prepared == prepared)
+        #expect(session.history == history)
+        await model.release()
+        #expect(await load.value)
+        #expect(await model.calls == 1)
+    }
+
+    @Test func unfinishedHistoryCannotBeDiscardedByNewRequest() async throws {
+        let fixture = try NativeAnalysisSessionFixture(), model = AnalysisSessionModel()
+        let session = NativeAnalysisSession(
+            service: NativeAnalysisService(
+                repository: AnalysisSessionRepository(fixture.read), model: model,
+                history: AnalysisSessionHistory(rejectValidated: true)))
+        #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
+        #expect(await session.review(fixture.request))
+        #expect(await session.performReviewed())
+        guard case .historyUnsaved = session.delivery else { Issue.record("Missing actual final-save failure"); return }
+        let prepared = session.prepared
+        #expect(!session.beginNewRequest())
+        #expect(session.prepared == prepared)
+        guard case .historyUnsaved = session.delivery else {
+            Issue.record("Original unsaved result was cleared"); return
+        }
+        #expect(await model.calls == 1)
+    }
+}
+
 struct NativeAnalysisSessionFixture {
     let read: FinancialEngineRead
     let request: NativeAccountAnalysisRequest
@@ -80,20 +161,36 @@ private actor AnalysisSessionRepository: LedgerRepository {
 }
 private actor AnalysisSessionModel: NativeAnalysisModel {
     private(set) var calls = 0
-    func readiness(language: NativeAnalysisLanguage) -> NativeAnalysisReadiness {
-        .available(.init(contextSize: 4096, runtime: "Controlled session model"))
+    let pause: Bool
+    private var pauseReadiness = false
+    private(set) var readinessCalls = 0
+    func pauseNextReadiness() { pauseReadiness = true }
+    private var continuation: CheckedContinuation<Void, Never>?
+    init(pause: Bool = false) { self.pause = pause }
+    func release() { continuation?.resume(); continuation = nil }
+    func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness {
+        readinessCalls += 1
+        if pauseReadiness {
+            pauseReadiness = false
+            await withCheckedContinuation { continuation = $0 }
+        }
+        return .available(.init(contextSize: 4096, runtime: "Controlled session model"))
     }
-    func generate(_ input: NativeAnalysisModelInput) -> NativeAnalysisSelection {
+    func generate(_ input: NativeAnalysisModelInput) async -> NativeAnalysisSelection {
         calls += 1
+        if pause { await withCheckedContinuation { continuation = $0 } }
         return .init(blocks: [.init(section: .balances, factIDs: input.facts.map(\.id))])
     }
 }
 private actor AnalysisSessionHistory: NativeAnalysisHistoryStore {
+    let rejectValidated: Bool
+    init(rejectValidated: Bool = false) { self.rejectValidated = rejectValidated }
     var records: [NativeAnalysisRecord] = []
     func records(spaceID: SpaceID, principal: EntityID<LocalIdentity>, storeID: UUID) -> [NativeAnalysisRecord] {
         records
     }
     func save(_ record: NativeAnalysisRecord, expectedRevision: Revision?) throws -> NativeAnalysisRecord {
+        if rejectValidated && record.state == .validated { throw DomainValidationError.conflict }
         if let index = records.firstIndex(where: { $0.prepared.request.run.id == record.prepared.request.run.id }) {
             guard records[index].revision == expectedRevision else { throw DomainValidationError.conflict }
             let accepted = NativeAnalysisRecord(

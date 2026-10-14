@@ -25,6 +25,11 @@
         var body: some View {
             ScrollViewReader { proxy in
                 content
+                    .onChange(of: session?.delivery == nil) {
+                        if session?.delivery == nil, session?.prepared == nil, session?.isRunning == false {
+                            proxy.scrollTo("native.analysis.context", anchor: .top)
+                        }
+                    }
                     .onChange(of: session?.prepared?.manifestID) {
                         if let fact = session?.prepared?.facts.first {
                             proxy.scrollTo(fact.id, anchor: .top)
@@ -73,12 +78,24 @@
                     if session.isRunning { running(session) }
                     if let delivery = session.delivery {
                         NativeAnalysisDeliverySection(delivery: delivery, retry: retryHistory)
+                        if session.canBeginNewRequest { newRequest(session) }
                     }
                     if session.failure != nil || invalid { failure }
                     NativeAnalysisHistorySection(session: session)
                 } else {
                     Text.shell("Analysis could not be opened.")
                 }
+            }
+        }
+
+        private func newRequest(_ session: NativeAnalysisSession) -> some View {
+            Section {
+                Button {
+                    if session.beginNewRequest() { consent = false; invalid = false }
+                } label: {
+                    Text.shell("New account summary")
+                }
+                .accessibilityIdentifier("native.analysis.newRequest")
             }
         }
 
@@ -121,6 +138,7 @@
                     action: review)
             } header: {
                 Text.shell("Choose account context").accessibilityIdentifier("native.analysis.context")
+                    .id("native.analysis.context")
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
                     if units.isEmpty { Text.shell("Choose at least one account.") }

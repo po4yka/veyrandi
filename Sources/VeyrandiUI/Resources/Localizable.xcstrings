@@ -11569,6 +11569,23 @@
           }
         }
       }
+    },
+    "New account summary" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New account summary"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новая сводка по счетам"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

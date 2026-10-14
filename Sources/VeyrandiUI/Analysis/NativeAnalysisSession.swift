@@ -86,6 +86,19 @@ public final class NativeAnalysisSession {
         if let id = prepared?.request.run.id { Task { await service.cancel(runID: id) } }
     }
 
+    /// Explicitly starts another review without replaying a retained request.
+    @discardableResult
+    public func beginNewRequest() -> Bool {
+        guard canBeginNewRequest else { return false }
+        clearReview()
+        return true
+    }
+
+    public var canBeginNewRequest: Bool {
+        guard !isLoading, !isRunning, case .saved = delivery else { return false }
+        return true
+    }
+
     public func clearReview() {
         guard !isRunning, !isLoading else { return }
         prepared = nil; delivery = nil; failure = nil
