@@ -14,7 +14,7 @@
 - [x] 2.3 CC-08: entity rows are 44 pt targets.
 - [x] 2.4 CC-09: the sticker capsule on Paper has a visible boundary.
 - [ ] 2.5 CC-15: a long category name keeps its sticker tile in a page title.
-- [ ] 2.6 CC-18, CC-19: the lari sign and the chip baselines.
+- [x] 2.6 CC-18, CC-19: the lari sign and the chip baselines.
 - [ ] 2.7 CC-20: the card height does not jump when amounts are hidden.
 
 ## 3. Copy and review layer

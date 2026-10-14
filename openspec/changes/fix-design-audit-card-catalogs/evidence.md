@@ -56,6 +56,10 @@ TDD applies at the template boundary (Node VM and headless Chrome tests in `tool
 - Red: `ChipBaselineTests` (headless Chrome): offsets flat -2.2, sticker, tile, stack, and disc -0.75, outline +1.13 pt. Green: all eight style boards and the kind boards are within 0.6 pt of the sentence baseline (the style boards read 0).
 - Render: `dc-h1.png` (flat, sticker, outline, tag).
 
+## 2.6a Lari sign (CC-18)
+
+- Red: `LariSignTests`: bare lari signs in the GEL and rate boards. Green: 2 tests (every sign is a `.lari` span; the span uses the system font and a gap of at least 0.06 em). Render: `dc-i1.png`.
+
 ## Declined findings
 
 None yet.

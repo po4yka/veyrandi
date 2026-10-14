@@ -137,6 +137,8 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .hero .cur{font:500 .58em var(--font-display);color:var(--lead-cap);letter-spacing:0;margin-right:.07em}
 .hero .sign{font:inherit;letter-spacing:0;margin-right:.02em}
 /* the approximation mark of an estimated figure: the currency size, the caption color (owner decision 2026-10-14) */
+/* the lari sign: the system font (Geist has no glyph for it) and a gap before the digits */
+.lari{font-family:var(--font-content);margin-right:.08em}
 .hero .approx{font:500 .58em var(--font-display);color:var(--lead-cap);letter-spacing:0;margin-right:.12em}
 .hero.code .cur{font-size:.5em;margin-right:.14em}
 .hero.hid span:last-child{letter-spacing:.06em}
@@ -1225,9 +1227,10 @@ const GROUPS = [
   ...(typeof CARD_GROUPS !== 'undefined' ? CARD_GROUPS : []),
 ];
 
-/* the text of a board after it is drawn: a range never breaks after its en dash (a word joiner, U+2060) */
+/* the text of a board after it is drawn: a range never breaks after its en dash (a word joiner, U+2060), and the lari sign is its own span,
+   because Geist has no glyph for it and the fallback glyph touched the digit */
 function finishHTML(html) {
-  return html.replace(/>([^<]*)</g, (m, t) => '>' + t.replace(/(\d)–(?=\d)/g, '$1–\u2060') + '<');
+  return html.replace(/>([^<]*)</g, (m, t) => '>' + t.replace(/(\d)–(?=\d)/g, '$1–\u2060').replace(/₾/g, '<span class="lari">₾</span>') + '<');
 }
 
 /* ===== render ===== */
@@ -1321,6 +1324,7 @@ function renderNotes() {
       <li>Russian months (CC-06, CC-07): the period stepper and every month label use the platform format of the root, "сент. 2026 г." (computed with <code>toLocaleDateString('ru-RU')</code>), and a month that is not September is localized too ("авг. 2026 г.", "окт. 2026 г."). The capitalized abbreviation "Сен 2026" is gone.</li>
       <li>Sticker capsule (CC-09): the neutral pill of the sticker, tile, stack, and disc chip styles has a hairline edge in the separator color, so the white pill on Paper (about 1.1:1) reads as a capsule and not as text with a gap. The edge is 1.4:1 or more against the ground in light and dark.</li>
       <li>Chip baselines (CC-19): the text of a chip sits on the baseline of its sentence in every chip style (before: flat 2.2 pt above, outline 1.1 pt below, sticker 0.8 pt above). The test measures the offset from the font ascent of each text run, for the eight style boards and the chip kinds.</li>
+      <li>Lari sign (CC-18): Geist has no glyph for ₾, so the browser took it from a fallback font and it touched the digit. Every lari sign of a board is its own span with the system font and a gap of 0.08 em before the digits. The native text keeps the system fallback of the platform.</li>
     </ul>
     <h2>Audit of 2026-10-07, applied</h2>
     <ul>

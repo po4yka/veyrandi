@@ -496,6 +496,39 @@ return out;"""
                 self.assertLessEqual(abs(offset), 0.6, data)
 
 
+class LariSignTests(unittest.TestCase):
+    """CC-18: Geist has no lari sign, so the glyph came from a fallback font and touched the digit. Every lari sign of a board is its own
+    span with the system font and a gap before the digits."""
+
+    def test_every_lari_sign_of_a_board_is_a_span(self):
+        found = 0
+        for name in CATALOGS:
+            for lang in ('en', 'ru'):
+                for case, board in boards(name, lang).items():
+                    bare = re.findall(r'>[^<]*₾[^<]*<', re.sub(r'<span class="lari">₾</span>', '', board['html']))
+                    with self.subTest(name=name, lang=lang, case=case):
+                        self.assertEqual(bare, [])
+                    found += board['html'].count('<span class="lari">₾</span>')
+        self.assertGreater(found, 30)
+
+    MEASURE = """
+const out = [];
+for (const el of document.querySelectorAll('#stage .app .lari')) {
+  const cs = getComputedStyle(el);
+  out.push({ family: cs.fontFamily.split(',')[0].replace(/"/g, ''), gap: parseFloat(cs.marginRight) / parseFloat(cs.fontSize) });
+}
+return out;"""
+
+    def test_the_lari_sign_uses_the_system_font_and_keeps_a_gap(self):
+        for name in CATALOGS:
+            data = page(name, EN, self.MEASURE)
+            with self.subTest(name=name):
+                self.assertTrue(data)
+                for item in data:
+                    self.assertNotEqual(item['family'], 'Geist')
+                    self.assertGreaterEqual(item['gap'], 0.06, item)
+
+
 class LeadHeaderTests(unittest.TestCase):
     """CC-01, CC-04: the lead header is the header of root-screens.html (a 34 pt large title, the space as its subtitle, and a
     period stepper or an as-of date), and the first board is the root default state (in progress, Estimate). The header wraps,
