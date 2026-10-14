@@ -95,3 +95,8 @@ Render files are in `.local-output/fix-widgets-calendar/` (ignored by git).
 
 - Red: `test_decision4_yearly_projection_carries_the_approx_sign` failed on the word "about". Green: 13 passed in the module; `test_upcoming_*.py` 28 passed after the one expectation ("≈ €38.81 a month") moved.
 - Copy check: the render audit JSON of `wc03`, `wc04`, `wc05`, `wc09`, `wc12`, `wc21`, `wc23`, `wc24`, `wc26` has no `em-dash`, `exclamation`, or `emoji` finding. The name field is 44 pt (`wc21-after.png`: the only small target left is the shared currency control, noted in the handoff).
+
+## Whole-suite run and follow-ups
+
+- `python3 tools/run-python-tests.py` (2454 tests, 154 workers): 8 workers failed. Real failures that this change caused, fixed in the same change: the widget scope and title tests (the header spans the widget; one Russian name per block), the Lock Screen label test and the Russian widget test (a no-break space in "6 days", the "≈" and "около" marks), the calendar candidate tests (the review lists no matched row), and three root tests that render the calendar record sheet (the amount-fit pass needs CSSOM values; the Recorded scroll uses `scrollTop`).
+- Load timeouts (Chrome `TimeoutExpired` under the parallel run), rerun alone and passed: `test_overview_sentence_sticker_glyph_follows_the_mark_ink`, `test_over_limit_readout_has_a_negative_symbol_and_label_color_text`, `test_ink_card_and_ink_lead_take_the_dark_values_and_page_cards_keep_the_light_values`, and `test_the_flat_chip_style_does_not_change_which_boards_are_not_accepted`.

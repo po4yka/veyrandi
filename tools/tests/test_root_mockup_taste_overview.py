@@ -273,6 +273,9 @@ class RootMockupTasteOverviewTests(unittest.TestCase):
             self.assertNotRegex(source, r"Add a transaction|Add transaction|'Add record'|>Add record<|\"Add record\"", path.name)
         self.assertIn("'Add a record': 'Добавить операцию'", DIFFERENCE.read_text())
         self.assert_script("""
+            // the record sheet is Amount first (WC-21): the amount-fit pass reads CSSOM values
+            Object.defineProperty(Object.getPrototypeOf(page.document), 'style', { get() { return this._style ||= {}; } });
+            run("globalThis.getComputedStyle = () => ({ fontSize: '48px' });");
             run("S.view='recorded'; render()");
             const add = q('.addbar [data-record="open"]');
             assert.equal(add.textContent, 'Add a record');

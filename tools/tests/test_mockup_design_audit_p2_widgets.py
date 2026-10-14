@@ -193,7 +193,7 @@ class LockScreenAccessoryLabelTests(unittest.TestCase):
                 assert.ok(label && label.length > 12, `${el.attributes.class} label: ${label}`);
                 assert.ok(/^(Budget|Upcoming)\\b/.test(label), label);
                 for (const child of el.children) assert.equal(child.getAttribute('aria-hidden'), 'true', `${el.attributes.class} hides its drawn parts (${where})`);
-                return label;
+                return label.replace(/\\u00a0/g, ' ');  // a number keeps its noun on one line (WC-15)
               });
               const [inline, circBudget, circUpcoming, rect, rect2] = labels;
               assert.ok(circUpcoming.includes('1 planned this week'), circUpcoming);  // the drawn count: Sat 26 Sep is the one item left in the week of Thu 24 Sep
@@ -276,9 +276,9 @@ class RussianWidgetsTests(unittest.TestCase):
         data = json.loads(out)
         nb = '\u00a0'
         shown, labels = data['shown'], data['labels']
-        for fragment in (f'3{nb}410,00{nb}€', f'+2{nb}076{nb}€ с авг.', f'11{nb}855,00{nb}€', f'2{nb}350,00{nb}₾ · Банк'):  # RU money: digits, comma, then the symbol
+        for fragment in (f'3{nb}410,00{nb}€', f'≈{nb}+2{nb}076{nb}€ с{nb}авг.', f'11{nb}855,00{nb}€', f'2{nb}350,00{nb}₾ · Банк'):  # RU money: digits, comma, then the symbol
             self.assertIn(fragment, shown)
-        self.assertIn(f'разница плюс 2{nb}031,78{nb}€ за сентябрь', labels)
+        self.assertIn(f'разница плюс около 2{nb}031,78{nb}€ за сентябрь', labels)
         # A Russian number keeps its noun on the same line (no-break space); compare the words with plain spaces.
         shown, labels = shown.replace(nb, ' '), labels.replace(nb, ' ')
         for fragment in ('сб, 26 сент. · запланировано', 'чт, 24 сент.', '3–9 окт.',  # Intl ru-RU dates

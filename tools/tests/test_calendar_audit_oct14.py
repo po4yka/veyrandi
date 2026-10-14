@@ -80,16 +80,13 @@ class CalendarAuditOct14(unittest.TestCase):
     def test_wc30_recorded_list_opens_at_the_selected_day(self):
         self.run_script("""
             const proto = Object.getPrototypeOf(app.document);
-            const calls = [];
             Object.defineProperty(proto, 'offsetTop', { get() { const m = /^day-(\\d+)$/.exec(this.id || ''); return m ? Number(m[1]) * 100 : 0; } });
-            proto.scrollTo = (o) => calls.push(o.top);
             app.run("S.view = 'recorded'; S.day = 24; render();");
-            assert.deepEqual(calls, [24 * 100 - 118], 'the Recorded list scrolls to the selected day group: ' + calls);
-            calls.length = 0;
+            assert.equal(q('#scroll').scrollTop, 24 * 100 - 118, 'the Recorded list scrolls to the selected day group');
             app.run("S.day = 1; render();");
-            assert.deepEqual(calls, [], 'the first group needs no scroll');
+            assert.equal(q('#scroll').scrollTop, 0, 'the first group needs no scroll');
             app.run("S.view = 'planned'; S.day = 24; render();");
-            assert.deepEqual(calls, [], 'the Planned page opens on its lead');
+            assert.equal(q('#scroll').scrollTop, 0, 'the Planned page opens on its lead');
         """)
 
     # WC-09: Add subscription never suggests a service that the space already tracks.

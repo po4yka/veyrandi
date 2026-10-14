@@ -148,6 +148,9 @@ class RootMockupAuditP3Tests(unittest.TestCase):
             assert.ok(text.includes('Repayment · Handled'), 'no doubled word on the repayment row');
             assert.ok(!text.includes('repayment · repayment'));
             // English keeps the decimal point; Russian (owner decision 2026-10-12, audit P2 C6) uses the comma.
+            // the record sheet is Amount first now (WC-21): the amount-fit pass reads CSSOM values
+            Object.defineProperty(Object.getPrototypeOf(page.document), 'style', { get() { return this._style ||= {}; } });
+            page.run("globalThis.getComputedStyle = () => ({ fontSize: '48px' });");
             page.run("S.view='recorded'; recordAction('open')");
             const placeholder = () => page.document.querySelector('[data-record-field="amount"]').getAttribute('placeholder');
             assert.equal(placeholder(), '0.00');
