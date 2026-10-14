@@ -379,3 +379,11 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - Capture compares repeated source-family, person and registry reads; failed or changed data cannot publish a complete archive. Imported pending inputs remain read-only provenance. This is stable read verification, not a cross-file transaction.
 - The current format directly requires raw Planning drafts and cancelled-command history. No prior-format decoder or migration is supplied. Protected pending restores are a separate next slice.
 - All affected source/tests pass scoped strict lint and format. The first independent attempt failed only on an updated required analysis-space caller; no runtime-red credit was assigned to that compile failure.
+
+
+### Reviewed immutable local delivery
+
+- Expected public red: `b/data-delivery-red.log` (two missing preparation failures) and `b/data-delivery-job-red.log` (three methods, twelve missing approval/acknowledgement issues).
+- Independent gated green: `data-delivery-commit/.local-output/delivery-independent.log`, six methods in two suites, exit 0. Real current archive encoding and CryptoKit protection are exercised; readable disclosure and separately reviewed recovery code are mandatory.
+- Failed, unknown and cancelled delivery retain the same original artifact bytes and recovery code. Each attempt has a distinct identity; wrong artifact and prior-attempt callbacks reject. Preparation and ready status are not proof of delivery.
+- Scoped strict lint/format and regenerated project passed. These job states are in memory; durable relaunch retention remains open.
