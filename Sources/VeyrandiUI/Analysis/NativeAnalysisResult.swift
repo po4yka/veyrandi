@@ -9,7 +9,7 @@
         @Environment(\.locale) private var locale
         var body: some View {
             VStack(alignment: .leading, spacing: 6) {
-                Text(verbatim: fact.accountName)
+                Text(verbatim: NativeAnalysisAccountPresentation.name(fact.accountName, hidden: hidden, locale: locale))
                 Text(verbatim: fact.unit.currency.code).font(.caption).foregroundStyle(.secondary)
                 if hidden {
                     Text(HeroFigure.parts(for: .hidden(fact.unit.currency), locale: locale))

@@ -10,6 +10,8 @@
         @Environment(\.nativeAnalysisSession) private var session
         @Environment(\.scenePhase) private var scenePhase
         @Environment(\.nativePalette) private var palette
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
         @State private var language = NativeAnalysisLanguage.english
         @State private var question = NativeAnalysisQuestion.overview
         @State private var units: Set<EntityID<AccountUnit>> = []
@@ -101,8 +103,9 @@
                         Toggle(isOn: selection(unit.id)) {
                             VStack(alignment: .leading) {
                                 Text(
-                                    verbatim: read.ledger.accounts.first(where: { $0.id == unit.account.id })?.name
-                                        ?? "")
+                                    verbatim: NativeAnalysisAccountPresentation.name(
+                                        read.ledger.accounts.first(where: { $0.id == unit.account.id })?.name ?? "",
+                                        hidden: hidden, locale: locale))
                                 Text(verbatim: unit.currency.code).font(.caption).foregroundStyle(.secondary)
                             }
                         }
