@@ -293,3 +293,9 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 
 - The unreleased debt catalog changes the current book format directly. App composition now uses a fresh debt ledger and space identity, preserves earlier development book files and retains the original person-preference stores. Isolated native test namespaces are unchanged. No migration or legacy decoder is added.
 - Parent minimal owner snapshot unsigned arm64/x86_64 `debt-fresh-store-build.log` succeeded; scoped strict lint passed. This verifies compilation, not physical device or whole inventory acceptance.
+
+## Durable local book registry
+
+- Real SwiftData public tests exercise validated archive roundtrip, private restore, original receipt replay, source scope, selection, fresh creation, guarded retirement, before-save/read-only failure, unknown acknowledgement and deferred cleanup. Earlier lifecycle batches passed; the original fresh-creation path mismatch was fixed without loosening its contract.
+- Registry-first startup had a runtime `invalidArchive` red for a never-created ledger. Bootstrap now installs a trusted empty header/book only when the registry has never been initialized and no ledger/WAL/SHM exists. An existing registry row, including no selected book after deletion, never bootstraps the old namespace. Existing invalid or wrong-scope ledgers are not overwritten.
+- Parent isolated `registry-lifecycle-tests.log` passed15methods/8suites in0.229s with current debt format and full-basis contracts. Strict owned lint/format, OpenSpec validation and diff-check passed. This is storage/registry evidence; native chooser, restore, deletion and cleanup-retry UI remain open.
