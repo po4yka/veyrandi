@@ -41,7 +41,7 @@
 - [x] 4.2 PC-27 Upcoming selection.
 - [x] 4.3 PC-28 Plans page.
 - [x] 4.4 PC-29 Price history date.
-- [ ] 4.5 PC-30 Empty Jobs.
+- [x] 4.5 PC-30 Empty Jobs.
 
 ## 5. Shared components
 

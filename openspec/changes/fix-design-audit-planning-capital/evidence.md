@@ -197,3 +197,9 @@ Declined findings are listed here with the reason.
 - Red: `test_every_price_step_names_its_date`: the price chart of a subscription labeled its steps "€12.99" and "€15.99", with no day for the change.
 - Fix: a step after the first reads "€15.99 · 22 Nov" (RU «22 нояб.»). The first step starts at the subscription start, which the Terms rows below the chart already name.
 - Green: the new test passes; `test_root_mockup_sub_*` 37. Render: `.local-output/fix-pc/price-after.png`.
+
+## PC-30 Empty capital lists
+
+- Red: `test_an_empty_capital_list_names_the_next_step_and_hides_the_archive_toggle`: an empty Jobs list showed an "Include archived" toggle over "No records yet." and nothing about what to do.
+- Fix: the toggle shows only when the list holds an archived record. The empty state keeps "No records yet." and adds one sentence for each of the nine kinds (for jobs: "Add a job to estimate pay from shifts."; RU «Добавьте работу, чтобы оценивать оплату по сменам.»).
+- Green: the new test passes; `test_matrix_empty_context` 6 (the nine empty contexts still read "No records yet"); `test_capital_life_workflows` 32.

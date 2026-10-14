@@ -506,6 +506,19 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             assert.ok(/22 нояб/.test(qa('.sw-price text.sw-pl')[1].textContent), 'RU');
         """)
 
+    # PC-30
+    def test_an_empty_capital_list_names_the_next_step_and_hides_the_archive_toggle(self):
+        self.assert_script("""
+            run("S.screen='capital'; render()"); click('more'); click('lf-hub'); click('lf-list:job');
+            let body = flat('#scroll');
+            assert.ok(/No records yet\\. Add a job to estimate pay from shifts\\./.test(body), 'the empty state says what to do: ' + body);
+            assert.ok(!/Include archived/.test(body), 'a toggle that filters nothing is not shown: ' + body);
+            assert.ok(q('[data-action="lf-new:job"]'), 'and the add command is there');
+            run("S.lang='ru'; render()");
+            assert.ok(/Записей пока нет\\. Добавьте работу/.test(flat('#scroll')), 'RU: ' + flat('#scroll'));
+            run("S.lang='en'; render()");
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """
