@@ -1394,7 +1394,26 @@ progress, own work, or delay outcomes. Difference card loading retains its stati
 placeholders. Development galleries are available only in DEBUG builds. Respect
 Reduce Transparency and Increase Contrast with readable surfaces. Exact spring
 tuning and timing require real-screen inspection; this baseline does not claim
-measured frame rates or approved timing constants.
+measured frame rates. The motion tokens below are review values that the
+inspection can tune.
+
+### Motion tokens
+
+**Design defaults:** every custom transition reads these tokens and no other
+duration or curve. The root mockup holds the same values as `--mo-*` properties. A
+native build names them once and tunes them on the device.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| Fast | 0.12 s | A readout or a content crossfade |
+| Short | 0.2 s | A fade, a menu, a show after hidden mode, the app lock cover |
+| Medium | 0.35 s | A travel or a frame change |
+| Long | 0.45 s | A sheet |
+| Reduced | 0.1 s | The one crossfade left when Reduce Motion is on |
+| Stagger | 0.018 s per item | The delay between the Over time columns when they rise (section 5) |
+| Settle curve | cubic-bezier(0.22, 0.61, 0.36, 1) | Every move without overshoot |
+| Select curve | cubic-bezier(0.3, 1.2, 0.5, 1) | A selection indicator only; a peak overshoot of about 1% of the travel (the small bounce above) |
+| Menu start scale | 0.92 | The scale a menu grows from |
 
 ## 11. iPhone, iPad, accessibility, and localization
 
