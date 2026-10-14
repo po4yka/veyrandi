@@ -16,7 +16,7 @@ struct NativeBudgetAnalysisTests {
         let accepted = try LedgerBook(spaceID: space).applying(prepared.command, at: instant).book
         let original = try #require(accepted.planning.budgets.first)
         let result = try NativeBudgetAnalysis.evaluate(original, read: read(accepted), cutoff: day)
-        let first = try #require(result.value?.first)
+        let first = try #require(result.calculation.value?.first)
         let expected = try ExactRational(ExactDecimal("150"))
         #expect(first.spending.value == .zero)
         #expect(first.remaining?.value == expected)

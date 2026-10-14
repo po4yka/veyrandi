@@ -8,6 +8,23 @@ extension LedgerCommandWorkingRead {
                 throw DomainValidationError.invalidState("closed budget period requires review")
             }
         }
+        if let old, let target = old.fundingTarget {
+            guard value.fundingTarget == target else {
+                throw DomainValidationError.invalidState("cash budget target requires review")
+            }
+            for period in old.periods
+            where allocations.contains(where: {
+                $0.target == target && $0.period == period.definition.dates && $0.metadata.state.hasFinancialEffect
+            }) {
+                guard
+                    value.periods.contains(where: {
+                        $0.id == period.id && $0.definition.dates == period.definition.dates
+                    })
+                else {
+                    throw DomainValidationError.invalidState("funded budget period requires review")
+                }
+            }
+        }
         let owner = Budget(
             id: value.budget.id,
             metadata: try rebasedMetadata(value.budget.metadata, previous: old?.budget.metadata, at: instant),
@@ -28,7 +45,9 @@ extension LedgerCommandWorkingRead {
                     previous: old?.rules.first { $0.id == rule.id }?.metadata, at: instant),
                 budget: rule.budget, rank: rule.rank, selection: rule.selection)
         }
-        let updated = try BudgetPlan(budget: owner, schedule: value.schedule, periods: periods, rules: rules)
+        let updated = try BudgetPlan(
+            budget: owner, schedule: value.schedule, periods: periods, rules: rules,
+            fundingTarget: value.fundingTarget)
         budgets.upsert(updated, id: \.budget.id)
     }
 }

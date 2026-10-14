@@ -25,8 +25,12 @@ public struct BudgetPlan: Hashable, Sendable {
     public let schedule: BudgetSchedule
     public let periods: [BudgetPeriod]
     public let rules: [BudgetRule]
+    public let fundingTarget: ScopedReference<FundingTarget>?
 
-    public init(budget: Budget, schedule: BudgetSchedule, periods: [BudgetPeriod], rules: [BudgetRule] = []) throws {
+    public init(
+        budget: Budget, schedule: BudgetSchedule, periods: [BudgetPeriod], rules: [BudgetRule] = [],
+        fundingTarget: ScopedReference<FundingTarget>? = nil
+    ) throws {
         let dates = try BudgetPeriodEngine.periods(
             anchor: schedule.anchor, cycle: schedule.cycle, within: schedule.horizon)
         guard periods.map({ $0.definition.dates }) == dates else {
@@ -48,17 +52,24 @@ public struct BudgetPlan: Hashable, Sendable {
         for money in [schedule.limit, schedule.rollover.cap].compactMap({ $0 }) {
             try money.require(currency: budget.definition.currency)
         }
+        try fundingTarget?.require(spaceID: budget.metadata.spaceID)
         if budget.definition.mode == .cashAssignment {
+            guard fundingTarget != nil else { throw DomainValidationError.missingReference("budget funding target") }
             guard schedule.limit == nil, schedule.rollover.mode == .none, schedule.rollover.cap == nil else {
                 throw DomainValidationError.invalidValue("cash assignment period limit or rollover")
             }
         }
+        if budget.definition.mode == .expenseLimit, fundingTarget != nil {
+            throw DomainValidationError.invalidValue("expense limit funding target")
+        }
         self.budget = budget; self.schedule = schedule; self.periods = periods; self.rules = rules
+        self.fundingTarget = fundingTarget
     }
 
     /// Reuses exact unchanged date ranges. A closed period cannot be silently removed or repriced.
     public static func make(
-        budget: Budget, schedule: BudgetSchedule, retaining previous: BudgetPlan? = nil
+        budget: Budget, schedule: BudgetSchedule, retaining previous: BudgetPlan? = nil,
+        fundingTarget: ScopedReference<FundingTarget>? = nil
     ) throws -> Self {
         if let previous {
             guard previous.budget.id == budget.id, previous.budget.metadata.spaceID == budget.metadata.spaceID else {
@@ -81,7 +92,9 @@ public struct BudgetPlan: Hashable, Sendable {
                 throw DomainValidationError.invalidState("closed budget period requires review")
             }
         }
-        return try .init(budget: budget, schedule: schedule, periods: periods, rules: previous?.rules ?? [])
+        return try .init(
+            budget: budget, schedule: schedule, periods: periods,
+            rules: previous?.rules ?? [], fundingTarget: fundingTarget)
     }
 }
 
@@ -107,6 +120,13 @@ public struct PlanningCatalog: Hashable, Sendable {
         try PlanningValidation.unique(budgets.flatMap { $0.rules.map(\.id) })
         for plan in budgets {
             try plan.budget.metadata.require(spaceID: spaceID)
+            if let reference = plan.fundingTarget {
+                guard let target = targets.first(where: { $0.id == reference.id }),
+                    target.definition.purpose == .envelope
+                else {
+                    throw DomainValidationError.missingReference("budget envelope target")
+                }
+            }
             for rule in plan.rules {
                 for reference in rule.selection.accounts where !accountIDs.contains(reference.id) {
                     throw DomainValidationError.missingReference("budget account")

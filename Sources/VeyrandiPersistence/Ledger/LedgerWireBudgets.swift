@@ -106,6 +106,21 @@ struct LedgerWireBudgetRule: Codable {
     }
 }
 
+enum LedgerWireBudgetFunding: Codable {
+    case expenseLimit
+    case cash(LedgerWireReference)
+    init(_ value: BudgetPlan) {
+        if let target = value.fundingTarget { self = .cash(.init(target)) } else { self = .expenseLimit }
+    }
+    var reference: ScopedReference<FundingTarget>? {
+        switch self {
+        case .expenseLimit: nil
+
+        case .cash(let value): value.value()
+        }
+    }
+}
+
 struct LedgerWireBudget: Codable {
     let id: String
     let metadata: LedgerWireMetadata
@@ -115,11 +130,13 @@ struct LedgerWireBudget: Codable {
     let schedule: LedgerWireBudgetSchedule
     let periods: [LedgerWireBudgetPeriod]
     let rules: [LedgerWireBudgetRule]
+    let funding: LedgerWireBudgetFunding
     init(_ value: BudgetPlan) {
         id = value.budget.id.rawValue.uuidString; metadata = .init(value.budget.metadata)
         name = value.budget.definition.name; mode = value.budget.definition.mode.rawValue
         currency = value.budget.definition.currency.code; schedule = .init(value.schedule)
         periods = value.periods.map(LedgerWireBudgetPeriod.init); rules = value.rules.map(LedgerWireBudgetRule.init)
+        funding = .init(value)
     }
     func value() throws -> BudgetPlan {
         guard let identity = UUID(uuidString: id), let mode = BudgetMode(rawValue: mode) else {
@@ -131,6 +148,6 @@ struct LedgerWireBudget: Codable {
             definition: .init(name: name, mode: mode, currency: Currency(code: currency)))
         return try .init(
             budget: budget, schedule: schedule, periods: periods.map { try $0.value(schedule: schedule) },
-            rules: rules.map { try $0.value() })
+            rules: rules.map { try $0.value() }, fundingTarget: funding.reference)
     }
 }

@@ -9,6 +9,7 @@
         @Environment(\.locale) private var locale
         @State private var editor: BudgetEditorRoute?
         @State private var goalEditor: GoalEditorRoute?
+        @State private var cashEditor: CashBudgetEditorRoute?
 
         var body: some View {
             List {
@@ -22,16 +23,24 @@
                     }
                     .disabled(ledger.financialRead == nil)
                     .accessibilityIdentifier("native.budget.new")
+                    newCashBudgetButton
                     if ledger.book?.planning.budgets.isEmpty == true {
                         Text.shell("No budget records yet").accessibilityIdentifier("shell.empty.planning")
                     }
                     ForEach(ledger.book?.planning.budgets ?? [], id: \.budget.id) { plan in
                         NavigationLink {
-                            NativeBudgetDetail(budgetID: plan.budget.id)
+                            if plan.budget.definition.mode == .cashAssignment {
+                                NativeCashBudgetDetail(budgetID: plan.budget.id)
+                            } else {
+                                NativeBudgetDetail(budgetID: plan.budget.id)
+                            }
                         } label: {
                             Text(verbatim: plan.budget.definition.name)
                         }
-                        .accessibilityIdentifier("native.budget.row.\(plan.budget.id.rawValue.uuidString)")
+                        .accessibilityIdentifier(
+                            (plan.budget.definition.mode == .cashAssignment
+                                ? "native.budget.cash.row." : "native.budget.row.") + plan.budget.id.rawValue.uuidString
+                        )
                     }
                 } header: {
                     Text.shell("Budgets")
@@ -42,7 +51,21 @@
             .rootChrome(for: .planning)
             .sheet(item: $editor) { route in NativeBudgetForm(input: route.input, locale: locale) }
             .sheet(item: $goalEditor) { route in NativeGoalForm(input: route.input, locale: locale) }
+            .sheet(item: $cashEditor) { route in NativeCashBudgetForm(input: route.input, locale: locale) }
         }
+        private var newCashBudgetButton: some View {
+            Button {
+                if let day = NativeFinancialDay.current(), let end = try? day.adding(days: 13) {
+                    var input = NativeCashBudgetInput(spaceID: ledger.spaceID, anchor: day, horizonEnd: end)
+                    input.cycle = .weeks(1)
+                    cashEditor = .init(input: input)
+                }
+            } label: {
+                Text.shell("New cash budget")
+            }
+            .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.budget.cash.new")
+        }
+
         private var goalsSection: some View {
             Section {
                 Button {

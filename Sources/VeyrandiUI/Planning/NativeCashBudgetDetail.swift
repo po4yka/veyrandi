@@ -1,0 +1,148 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    struct NativeCashBudgetDetail: View {
+        let budgetID: EntityID<Budget>
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        @State private var editor: CashBudgetEditorRoute?
+        private var source: NativeCashBudgetSource? {
+            guard let book = ledger.book, let plan = book.planning.budgets.first(where: { $0.budget.id == budgetID }),
+                let reference = plan.fundingTarget,
+                let target = book.planning.targets.first(where: { $0.id == reference.id }),
+                let categoryReference = plan.rules.first?.selection.categories.first,
+                let category = book.catalog.categories.first(where: { $0.id == categoryReference.id })
+            else { return nil }
+            return try? .init(plan: plan, target: target, category: category)
+        }
+        private var evaluation: NativeBudgetEvaluation? {
+            guard let source, let read = ledger.financialRead, let day = NativeFinancialDay.current() else {
+                return nil
+            }
+            return try? NativeBudgetAnalysis.evaluate(source.plan, read: read, cutoff: day)
+        }
+
+        var body: some View {
+            let captured = evaluation
+            List {
+                if let source {
+                    terms(source)
+                    fundingSummary(captured?.funding)
+                    periods(source.plan, results: captured?.calculation.value)
+                } else {
+                    Text.shell("Unavailable")
+                }
+            }
+            .accessibilityIdentifier("native.budget.cash.detail")
+            .navigationTitle(Text(verbatim: source?.plan.budget.definition.name ?? ""))
+            .toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                if let source, let input = try? NativeCashBudgetInput(editing: source) {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button {
+                            editor = .init(input: input)
+                        } label: {
+                            Text.shell("Edit")
+                        }
+                        .accessibilityIdentifier("native.budget.cash.edit")
+                    }
+                }
+            }
+            .sheet(item: $editor) { route in NativeCashBudgetForm(input: route.input, locale: locale) }
+        }
+        private func terms(_ source: NativeCashBudgetSource) -> some View {
+            Section {
+                LabeledContent {
+                    Text(verbatim: source.category.name)
+                } label: {
+                    Text.shell("Category")
+                }
+                .accessibilityElement(children: .combine).accessibilityIdentifier("native.budget.cash.categoryValue")
+                LabeledContent {
+                    Text(verbatim: source.plan.budget.definition.currency.code)
+                } label: {
+                    Text.shell("Currency")
+                }
+                LabeledContent {
+                    NativeBudgetCycleLabel(cycle: source.plan.schedule.cycle)
+                } label: {
+                    Text.shell("Repeat every")
+                }
+                .accessibilityElement(children: .combine).accessibilityIdentifier("native.budget.cash.cycle")
+                date("Anchor date", source.plan.schedule.anchor)
+                date("Horizon end", source.plan.schedule.horizon.end)
+            }
+        }
+        @ViewBuilder private func fundingSummary(_ funding: FundingRun?) -> some View {
+            Section {
+                if let funding, funding.isComplete {
+                    money("Unassigned pool", funding.unassigned, identifier: "native.budget.cash.pool")
+                    money("Funding shortage", funding.shortage, identifier: "native.budget.cash.shortage")
+                } else {
+                    Text.shell("Budget source inputs are incomplete.")
+                }
+            }
+        }
+        private func periods(_ plan: BudgetPlan, results: [BudgetPeriodCalculation]?) -> some View {
+            ForEach(plan.periods, id: \.id) { period in
+                let result = results?.first { $0.period == period.id }
+                Section {
+                    if let result, result.isComplete {
+                        quantity("Assigned", result.capacity)
+                        quantity("Spending", result.spending)
+                        quantity("Outstanding", result.remaining)
+                    } else {
+                        Text.shell("Budget source inputs are incomplete.")
+                    }
+                } header: {
+                    if let title = periodTitle(period.definition.dates) {
+                        Text(verbatim: title)
+                    } else {
+                        Text.shell("Unavailable")
+                    }
+                }
+            }
+        }
+        private func periodTitle(_ range: FinancialDateRange) -> String? {
+            guard let start = NativeFinancialDay.display(range.start), let end = NativeFinancialDay.display(range.end)
+            else { return nil }
+            return start.formatted(.dateTime.locale(locale).year().month().day()) + " – "
+                + end.formatted(.dateTime.locale(locale).year().month().day())
+        }
+        private func date(_ title: LocalizedStringKey, _ value: FinancialDate) -> some View {
+            LabeledContent {
+                if let date = NativeFinancialDay.display(value) {
+                    Text(verbatim: date.formatted(.dateTime.locale(locale).year().month().day()))
+                } else {
+                    Text.shell("Unavailable")
+                }
+            } label: {
+                Text.shell(title)
+            }
+        }
+        private func quantity(_ title: LocalizedStringKey, _ value: ExactQuantity?) -> some View {
+            let projection = value.flatMap { try? NativeBudgetAnalysis.displayAmount($0) }
+            return money(title, projection?.money, rounded: projection?.quantization.wasRounded == true)
+        }
+        private func money(
+            _ title: LocalizedStringKey, _ value: Money?, rounded: Bool = false, identifier: String = ""
+        ) -> some View {
+            LabeledContent {
+                if hidden {
+                    Text.shell("Amounts are hidden")
+                } else if let value {
+                    Text(verbatim: (rounded ? "≈ " : "") + Localizer(locale: locale).money(value)).monospacedDigit()
+                } else {
+                    Text.shell("Unavailable")
+                }
+            } label: {
+                Text.shell(title)
+            }
+            .accessibilityElement(children: .combine).accessibilityIdentifier(identifier)
+        }
+    }
+#endif

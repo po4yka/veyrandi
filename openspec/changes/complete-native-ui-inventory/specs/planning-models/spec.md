@@ -51,3 +51,31 @@ The native application SHALL save and correct savings goals and shared funding t
 - **THEN** a new command requires fresh review instead of assigning against an old day's backing
 - **AND** a retained accepted receipt still replays before date or authority freshness checks
 - **AND** this bounded native flow uses the validated local timezone captured at review; it does not imply a persisted book financial-clock preference
+
+### Requirement: Native category budgets reserve accepted cash across explicit periods
+The native application SHALL create and correct a cash-assignment category budget through the accepted ledger command boundary. The budget SHALL retain an explicit original currency, anchored cycle and horizon, one current category inclusion rule and one envelope funding target. A user SHALL choose an existing active expense-compatible category or explicitly create a named category in the same owner command. Creation SHALL NOT seed category records, assign cash, infer expected income, or create a cash movement. Cash-assignment periods SHALL have no expense limit or rollover. Each reviewed assignment SHALL name one exact retained period. Core BudgetEngine SHALL receive the same accepted FundingRun for that target and calculate per-period assigned capacity, actual spending and outstanding remaining funding. Native presentation SHALL distinguish known amounts, incomplete inputs, exhausted capacity, global backing shortage and zero.
+
+#### Scenario: Explicit category budget and period funding survive restart
+- **WHEN** accepted eligible cash is EUR 500, the user creates a named expense category and a cash budget with two anchored weekly periods, then assigns EUR 100 to each exact period
+- **THEN** relaunch restores the category, target, budget, period and allocation identities in one scoped accepted snapshot
+- **AND** each period has EUR 100 capacity and the unassigned pool is EUR 300
+- **AND** cash movements and balances are unchanged by owner creation or assignment
+
+#### Scenario: A classified actual is linked to reserved funding once
+- **WHEN** the user saves an EUR 30 expense with the current accepted category and explicitly reviews its accepted component against the first period's allocation
+- **THEN** a separate reviewed consumed use reduces that allocation's outstanding money once, and the first period reports EUR 30 spending and EUR 70 remaining through Core
+- **AND** the second period retains EUR 100 and the original EUR currency is unchanged
+- **AND** replay, duplicate coverage, wrong category, wrong period, an inactive component and changed original payload cannot consume the actual twice
+
+#### Scenario: Multi-period shortage has a real recovery command
+- **WHEN** accepted accounting correction lowers current eligible cash below the outstanding reservations across the two periods
+- **THEN** the accounting correction remains accepted and the current funding view shows the exact backing shortage and period reservations instead of inventing credit or available income
+- **WHEN** the user explicitly reviews and releases unused money from a retained allocation
+- **THEN** Core funding acceptance permits the release only when it does not worsen shortage or account-source capacity, and a partial release may leave a visible remaining shortage
+- **AND** no allocation is silently moved, repriced or removed, and relaunch retains the release and one receipt
+
+#### Scenario: Cash-budget reviews retain current authority and exact inputs
+- **WHEN** the accepted generation, store, principal, access revision, category, period, source, original component, financial day or timezone is stale, or storage fails
+- **THEN** a new command rejects without an accepted subset and retains the review for correction
+- **AND** an already accepted unchanged command replays before freshness checks
+- **AND** hidden presentation conceals retained money and financial ratios while permitting newly typed digits only in the active amount field

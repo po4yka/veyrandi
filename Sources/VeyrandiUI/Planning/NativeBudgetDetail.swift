@@ -49,11 +49,8 @@
                     Text.shell("Currency")
                 }
                 amount("Limit", plan.schedule.limit)
-                let cycle = BudgetCycleUnit.split(plan.schedule.cycle)
                 LabeledContent {
-                    HStack {
-                        Text(cycle.1, format: .number); Text.shell(LocalizedStringKey(cycle.0.rawValue))
-                    }
+                    NativeBudgetCycleLabel(cycle: plan.schedule.cycle)
                 } label: {
                     Text.shell("Repeat every")
                 }
@@ -112,7 +109,7 @@
 
         private func results(for plan: BudgetPlan) -> [BudgetPeriodCalculation]? {
             guard let read = ledger.financialRead, let day = NativeFinancialDay.current() else { return nil }
-            return (try? NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: day))?.value
+            return (try? NativeBudgetAnalysis.evaluate(plan, read: read, cutoff: day))?.calculation.value
         }
 
         @ViewBuilder private func dateRange(_ range: FinancialDateRange) -> some View {
