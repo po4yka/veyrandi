@@ -342,3 +342,15 @@ Sources: `openspec/changes/rebuild-color-system/` (design D1 to D10, task 8) and
 - Kept literal colors: the tinted Home Screen look (including `--htint:#8FA3FF`, set inline on the app layer; it emulates the person's Home Screen tint, not an app color), the clear look, StandBy night red, the wallpapers and boards, the Lock Screen and Control Center platters and their white content, the Live Activity system materials (`--sy-*`), shadows, the glass tokens, sticker rims, and the review chrome outside the app layer.
 - Checked: `test_mockup_design_audit_p2_widgets.py` (14 tests, with the new `ColorTokenSourceTests` and `TrendCueTests`), the `test_widget_mockup_*.py` modules (9 tests), `token-matrix.py --gate` (0 failures), and `color_tokens.py --check` (exit 0). Headless Chrome render: Slate and Graphite, light and dark; Increase Contrast light and dark (the IC media block forced on in a copy); the tinted look; xxL; and the StandBy board in light. Observed: the trend keeps a thin neutral line and a heavier tinted current period with its dot, and StandBy shows the dark values on black in the light appearance.
 - Unrun: real `prefers-contrast` emulation in DevTools, Reduce Transparency (no widget glass changed), Safari, and native WidgetKit rendering.
+
+## Design audit of 2026-10-14 (WC-01 to WC-30)
+
+Change: [fix-design-audit-widgets-calendar](../../../openspec/changes/fix-design-audit-widgets-calendar/proposal.md). Each subsection names its findings. The tests are in `tools/tests/test_widgets_audit_oct14.py`; they read generated content and labels, not layout.
+
+### Budget fixture and gauge (WC-02, WC-06)
+
+The Budget widget now uses the root ledger: Groceries 243.10 of 250.00, Eating out 168.40 of 120.00, and Transport 96.22 of 30.00, the same category values as the Cash flow widget. The main budget is 507.72 of 400.00, so Remaining is -107.72 and every Budget surface shows the over state of DESIGN.md section 16: the negative figure, the negative symbol with "Over" and the amount, a full bar in the negative color, and no even-pace tick. Small and Lock Screen surfaces show whole units (-€108); medium, large, and the spoken labels are exact (over by €107.72). The cumulative series of the pace chart is the running sum of the 14 ledger records through 24 Sep, and the chart domain reaches the overspend.
+
+The circular Lock Screen gauge fills with the share that remains (Remaining divided by the limit), the same quantity as its value. An over budget leaves the ring empty and the value negative. The non-over states (the pace tick, "Ahead of even pace") stay in the code for a budget that is not over; the test sets a 372.00 budget to check the fill rule.
+
+Checks: `test_widgets_audit_oct14.py` (4 tests), the `test_widget_mockup_*.py` modules, and `test_mockup_design_audit_p2_widgets.py`, with their old "€28" and "Ahead of pace" expectations replaced by the independently computed over values. Render: `wc02-after.png` (small, medium, large Budget). The native Lock Screen gauge and VoiceOver remain unrun.

@@ -130,6 +130,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .w .status .sf{font-size:11px;color:var(--warn);flex:none}
 .w .status .by{font-weight:400;color:var(--label2);font-variant-numeric:tabular-nums}
 .w .status.neutral .sf{color:var(--label2)}
+.w .status.over .sf{color:var(--neg)}
 .w .cols2{display:flex;gap:16px;flex:1;min-height:0}
 .w .cols2>.a{flex:1;min-width:0;display:flex;flex-direction:column}
 .w .cols2>.b{flex:1;min-width:112px;display:flex;flex-direction:column}
@@ -416,7 +417,7 @@ const RU = {
   Sep: 'сент.', 'Sep · in progress': 'сент. · период продолжается', Today: 'Сегодня', 'Next 14 days': 'Ближайшие 14 дней', Planned: 'Запланировано', planned: 'запланировано', renews: 'продление',
   September: 'сентябрь', 'as of today': 'на сегодня', 'next 14 days': 'ближайшие 14 дней', '3 to 9 October': 'с 3 по 9 октября',
   'Bank · EUR': 'Банк · EUR', Bank: 'Банк', 'Cash · EUR + GEL': 'Наличные · EUR + GEL',
-  'Ahead of pace': 'Быстрее темпа', 'Weekly expense totals': 'Расходы по неделям', income: 'доход', Updated: 'Обновлено в',
+  'Ahead of pace': 'Быстрее темпа', 'Over budget': 'Бюджет превышен', 'Weekly expense totals': 'Расходы по неделям', income: 'доход', Updated: 'Обновлено в',
   'Spent of planned': 'Потрачено из плана', 'Nothing recorded yet': 'Пока ничего не учтено',
   'Open to view': 'Откройте, чтобы посмотреть', 'Data date': 'Дата данных', Locked: 'Заблокировано', 'Open to unlock': 'Откройте, чтобы разблокировать',
   'Nothing<br>planned': 'Планов<br>нет', Incomplete: 'Неполный итог', '1 rate missing': 'Нет 1 курса', Placeholder: 'Заполнитель', 'Sep · 00 days left': 'сент. · осталось 00 дней',
@@ -448,6 +449,11 @@ const MSG = {
   budS: ['{name}, {space}: {v} remaining in September, {days} left, ahead of even pace', '{name}, {space}: остаток {v} за сентябрь, осталось {days}, быстрее равномерного темпа'],
   budM: ['{name}, {space}: {v} remaining in September, {days} left, ahead of even pace by {ahead}', '{name}, {space}: остаток {v} за сентябрь, осталось {days}, быстрее равномерного темпа на {ahead}'],
   budOver: ['; {env} is over by {v}', '; перерасход в категории «{env}» — {v}'],
+  budOverS: ['{name}, {space}: over by {v} in September, {days} left', '{name}, {space}: перерасход {v} за сентябрь, осталось {days}'],
+  budSaidOver: ['over by {v} in September, {days} left', 'перерасход {v} за сентябрь, осталось {days}'],
+  rectOverSaid: ['{name}, September: over by {v}, {days} left', '{name}, сентябрь: перерасход {v}, осталось {days}'],
+  inlineOver: ['Budget {v} over · {n} days', 'Бюджет · перерасход {v} · {n}\u00a0дн.'],
+  rectOver: ['<b>{v}</b> over · {rest}', 'перерасход <b>{v}</b> · {rest}'],
   accS: ['{name}, {space}: {v} in {count} as of today', '{name}, {space}: {v} на {count} на сегодня'],
   accM: ['{name}, {space}: {v} in {count} at the rates of {date}; {rows}', '{name}, {space}: {v} на {count} по курсам на {date}; {rows}'],
   ratesPeriod: ['rates of {date}', 'курсы на {date}'],
@@ -535,9 +541,10 @@ const D = {
   income: 3410, expense: 1378.22, diff: 2031.78,
   weeks: [{ l: '1–6', inc: 3200, exp: 826.65 }, { l: '7–13', inc: 0, exp: 185.62 }, { l: '14–20', inc: 210, exp: 227.98 }, { l: '21–27', inc: 0, exp: 137.97, cur: true }, { l: '28–30', inc: 0, exp: 0, future: true }],
   cats: [['housing', 752.50], ['groceries', 243.10], ['eating', 168.40], ['transport', 96.22], ['health', 48.03], ['subs', 43.47], ['fees', 26.50]],
-  budget: { limit: 400, spent: 372, remaining: 28, paceAmount: 320, ahead: 52, pace: 0.8,
-    cum: [[2, 48.3], [3, 66.8], [5, 93.2], [6, 124.65], [9, 152.45], [10, 166.65], [12, 189.45], [13, 234.05], [17, 243.65], [20, 265.05], [22, 317.8], [23, 330.2], [24, 372]] },
-  envelopes: [{ c: 'groceries', n: 'Groceries', limit: 250, spent: 243.10 }, { c: 'eating', n: 'Eating out', limit: 120, spent: 128.90 }, { c: 'transport', n: 'Transport', limit: 30, spent: 0 }],
+  /* the main budget of the root ledger: Groceries, Eating out, and Transport through 24 Sep (243.10 + 168.40 + 96.22 = 507.72 of 400.00); the cumulative series is the running sum of those records */
+  budget: { limit: 400, spent: 507.72, remaining: -107.72, paceAmount: 320, pace: 0.8,
+    cum: [[2, 48.3], [3, 66.8], [5, 93.2], [6, 124.65], [7, 160.87], [9, 188.67], [13, 233.27], [14, 263.27], [17, 370.77], [19, 400.77], [22, 453.52], [23, 465.92], [24, 507.72]] },
+  envelopes: [{ c: 'groceries', n: 'Groceries', limit: 250, spent: 243.10 }, { c: 'eating', n: 'Eating out', limit: 120, spent: 168.40 }, { c: 'transport', n: 'Transport', limit: 30, spent: 96.22 }],
   accounts: [{ n: 'Everyday', s: 'Bank · EUR', ic: 'landmark', v: 2180 }, { n: 'Savings', s: 'Bank · EUR', ic: 'piggy-bank', v: 8695 }, { n: 'Lari account', s: 'Bank', original: { amount: '2350.00', currency: 'GEL', symbol: '₾' }, ic: 'landmark', v: 822.50 }, { n: 'Cash', s: 'Cash · EUR + GEL', ic: 'banknote', v: 157.50 }],
   accTotal: 11855,
   upcoming: [
@@ -575,7 +582,19 @@ const sc = (period, facts) => `<div class="wc">${per(period)} · ${facts}${fresh
 const wc = (parts, cnt = '', short = false) => `<div class="wc">${S.hidden ? [per(parts[0]), ...(parts.includes(space()) ? [space()] : []), T('Amounts hidden')].join(' · ') : parts.map((p, i) => (i === 0 ? per(p) : p)).join(' · ')}${cnt}${fresh(short)}</div>`;
 const figs = (list) => `<div class="figs">${list.map(([k, v]) => `<div class="f"><div class="k">${esc(T(k))}</div><div class="v">${v}</div></div>`).join('')}</div>`;
 const bar = (frac, o = {}) => `<div class="bar" style="${o.cc || ''}"><i class="${o.over ? 'over' : ''}" style="width:${Math.min(1, frac) * 100}%"></i>${o.pace !== undefined && !o.over ? `<b style="left:${o.pace * 100}%"></b>` : ''}</div>`;
-const status = (o = {}) => (S.hidden ? '' : `<div class="status">${sf('exclamationmark.triangle')}<span>${o.short ? T('Ahead of pace') : M('aheadBy', { even: o.mid ? '' : M('even'), v: fmt(D.budget.ahead) })}</span></div>`);
+/* Budget state: Over shows the negative symbol and the amount over the limit; Ahead of even pace shows the warning symbol with the amount (section 5 and 16). */
+const budgetOver = () => D.budget.remaining < 0;
+const budgetAhead = () => r2(D.budget.spent - D.budget.paceAmount);
+/* The spoken label of the Budget widget: the over state names the amount over the limit, never an even-pace claim. */
+const envOverSaid = () => D.envelopes.filter((e) => e.spent > e.limit).map((e) => M('budOver', { env: T(e.n), v: exact(r2(e.spent - e.limit)) })).join('');
+const budLabel = (size) => {
+  const vars = { name: T('Budget'), space: space(), v: exact(D.budget.remaining), days: saidDays(TODAY.daysLeft), ahead: exact(budgetAhead()) };
+  if (budgetOver()) return M('budOverS', { ...vars, v: exact(-D.budget.remaining) }) + (size === 'l' ? envOverSaid() : '');
+  return M(size === 's' ? 'budS' : 'budM', vars) + (size === 'l' ? envOverSaid() : '');
+};
+const status = (o = {}) => (S.hidden ? '' : budgetOver()
+  ? `<div class="status over">${sf('exclamationmark.circle')}<span>${M('over', { v: fmt(-D.budget.remaining, { whole: o.short }) })}</span></div>`
+  : `<div class="status">${sf('exclamationmark.triangle')}<span>${o.short ? T('Ahead of pace') : M('aheadBy', { even: o.mid ? '' : M('even'), v: fmt(budgetAhead()) })}</span></div>`);
 /* Weekly totals of recorded expense (Monday weeks of September; not the Over time chart, which draws one column per day): capsules on light tracks, income as a marker, the current week on a neutral band; week labels on the large family only */
 function overTime(o = {}) {
   const max = Math.max(...D.weeks.map((w) => w.exp));
@@ -599,7 +618,7 @@ function smooth(pts) {
 /* compact pace chart in the widget idiom: a smooth cumulative curve with a soft fill, the even-pace line, and the end point; no axis, no label (section 16). Drawn 1:1 at the given size. */
 function pace(W_, H) {
   const b = D.budget, top = 8, base = H - 4, days = TODAY.days;
-  const X = (d) => (d / days) * W_, Y = (v) => base - (v / b.limit) * (base - top);
+  const hi = Math.max(b.limit, b.spent), X = (d) => (d / days) * W_, Y = (v) => base - (v / hi) * (base - top); /* the domain reaches the overspend */
   const anchors = b.cum.filter((p, i) => i % 3 === 0 || i === b.cum.length - 1);
   const pts = [[X(0), Y(0)], ...anchors.map(([d, v]) => [X(d), Y(v)])];
   const curve = smooth(pts), tx = X(TODAY.d), yS = Y(b.spent);
@@ -651,9 +670,9 @@ const WIDGETS = {
   },
   budget: {
     name: 'Budget', opens: 'Planning', desc: 'Remaining of the main budget, the days left, the bar with the even-pace tick, and the pace status. Medium adds the pace chart. Large adds the envelopes with their status.',
-    s: () => W('s', `${wh('Budget', pss())}${hero(D.budget.remaining, { whole: true })}${sc(T('Sep'), M(S.hidden ? 'hiddenDays' : 'remainingDaysSmall', { days: saidDays(TODAY.daysLeft), n: TODAY.daysLeft }))}${bar(D.budget.spent / D.budget.limit, { pace: D.budget.pace })}${status({ short: true })}`, M('budS', { name: T('Budget'), space: space(), v: exact(D.budget.remaining), days: saidDays(TODAY.daysLeft) }), T('September')),
-    m: () => W('m', `<div class="cols2"><div class="a">${wh('Budget', ps())}${hero(D.budget.remaining)}${wc([T('Sep'), M('remainingDaysSmall', { days: saidDays(TODAY.daysLeft), n: TODAY.daysLeft })])}${status({ mid: true })}</div><div class="b fixed" style="width:132px">${pace(132, 118)}</div></div>`, M('budM', { name: T('Budget'), space: space(), v: exact(D.budget.remaining), days: saidDays(TODAY.daysLeft), ahead: exact(D.budget.ahead) }), T('September')),
-    l: () => W('l', `${wh('Budget', ps())}${hero(D.budget.remaining)}${wc([T('Sep · in progress'), M('remainingDays', { days: saidDays(TODAY.daysLeft) })], listCount(D.envelopes.length, D.envelopes.length, 'envelopes'))}<div class="chartbox">${pace(332, 96)}</div>${status()}${widgetRows(D.envelopes.map(envRow), D.envelopes.length, 'envelopes')}`, M('budM', { name: T('Budget'), space: space(), v: exact(D.budget.remaining), days: saidDays(TODAY.daysLeft), ahead: exact(D.budget.ahead) }) + M('budOver', { env: T('Eating out'), v: exact(8.9) }), T('September')),
+    s: () => W('s', `${wh('Budget', pss())}${hero(D.budget.remaining, { whole: true })}${sc(T('Sep'), M(S.hidden ? 'hiddenDays' : 'remainingDaysSmall', { days: saidDays(TODAY.daysLeft), n: TODAY.daysLeft }))}${bar(D.budget.spent / D.budget.limit, { pace: D.budget.pace, over: budgetOver() })}${status({ short: true })}`, budLabel('s'), T('September')),
+    m: () => W('m', `<div class="cols2"><div class="a">${wh('Budget', ps())}${hero(D.budget.remaining)}${wc([T('Sep'), M('remainingDaysSmall', { days: saidDays(TODAY.daysLeft), n: TODAY.daysLeft })])}${status({ mid: true })}</div><div class="b fixed" style="width:132px">${pace(132, 118)}</div></div>`, budLabel('m'), T('September')),
+    l: () => W('l', `${wh('Budget', ps())}${hero(D.budget.remaining)}${wc([T('Sep · in progress'), M('remainingDays', { days: saidDays(TODAY.daysLeft) })], listCount(D.envelopes.length, D.envelopes.length, 'envelopes'))}<div class="chartbox">${pace(332, 96)}</div>${status()}${widgetRows(D.envelopes.map(envRow), D.envelopes.length, 'envelopes')}`, budLabel('l'), T('September')),
   },
   accounts: {
     name: 'Accounts', opens: 'Capital · Accounts', desc: 'The total of the selected accounts as of today. Small shows two accounts. Medium lists three of four with the total at the trailing edge. Large lists up to six.',
@@ -687,8 +706,9 @@ function lockBoard() {
   const amounts = S.lockAmounts && !S.hidden;
   const upd = S.stale ? `<div class="rs">${sf('clock.arrow.circlepath')} ${T('Updated')} 08:12</div>` : '';
   /* the inline widget shares the date row; the system shortens the date when the row carries a widget */
-  const inline = amounts ? `${sf('chart.pie')} ${M('inlineAmt', { v: esc(fmt(D.budget.remaining, { whole: true })), n: TODAY.daysLeft })}` : `${sf('chart.pie')} ${M('inlineGen', { days: saidDays(TODAY.daysLeft) })}`;
-  const circ1 = amounts ? ring(D.budget.spent / D.budget.limit, `<div class="cv">${esc(fmt(D.budget.remaining, { whole: true }))}</div>`) : ring(TODAY.d / TODAY.days, `<div class="cv">${TODAY.daysLeft}<small>${T('d')}</small></div>`);
+  const inline = amounts ? `${sf('chart.pie')} ${budgetOver() ? M('inlineOver', { v: esc(fmt(-D.budget.remaining, { whole: true })), n: TODAY.daysLeft }) : M('inlineAmt', { v: esc(fmt(D.budget.remaining, { whole: true })), n: TODAY.daysLeft })}` : `${sf('chart.pie')} ${M('inlineGen', { days: saidDays(TODAY.daysLeft) })}`;
+  /* the gauge fills with the share that remains, the quantity of its value; an over budget has nothing left to fill (WC-06) */
+  const circ1 = amounts ? ring(Math.max(0, D.budget.remaining) / D.budget.limit, `<div class="cv">${esc(fmt(D.budget.remaining, { whole: true }))}</div>`) : ring(TODAY.d / TODAY.days, `<div class="cv">${TODAY.daysLeft}<small>${T('d')}</small></div>`);
   /* Upcoming on the Lock Screen derives from the data: the next item and the count left this week (Monday start, today Thu 24 Sep). */
   const nextUp = D.upcoming[0], after = D.upcoming[1];
   const dayOf = (u) => (/Sep$/.test(u.when) ? Number(u.when.split(' ')[1]) : 99);
@@ -697,19 +717,19 @@ function lockBoard() {
   const circ2 = `<div class="cv big">${thisWeek}</div><div class="ck">${sf('calendar.badge.clock')}</div>`;
   const rectTitle = `<div class="rt">${sf('chart.pie')}${T('Budget')} · ${T('Sep')}</div>`;
   const rect = amounts
-    ? `${rectTitle}<div class="bar"><i style="width:${(D.budget.spent / D.budget.limit) * 100}%"></i><b style="left:${D.budget.pace * 100}%"></b></div><div class="rs">${M('rectLeft', { v: esc(fmt(D.budget.remaining, { whole: true })), rest: S.stale ? `${sf('clock.arrow.circlepath')} 08:12` : M('nDays', { n: TODAY.daysLeft }) })}</div><div class="rs">${sf('exclamationmark.triangle')} ${T('Ahead of pace')}</div>`
+    ? `${rectTitle}<div class="bar"><i style="width:${Math.min(1, D.budget.spent / D.budget.limit) * 100}%"></i>${budgetOver() ? '' : `<b style="left:${D.budget.pace * 100}%"></b>`}</div><div class="rs">${budgetOver() ? M('rectOver', { v: esc(fmt(-D.budget.remaining, { whole: true })), rest: S.stale ? `${sf('clock.arrow.circlepath')} 08:12` : M('nDays', { n: TODAY.daysLeft }) }) : M('rectLeft', { v: esc(fmt(D.budget.remaining, { whole: true })), rest: S.stale ? `${sf('clock.arrow.circlepath')} 08:12` : M('nDays', { n: TODAY.daysLeft }) })}</div><div class="rs">${budgetOver() ? `${sf('exclamationmark.circle')} ${T('Over budget')}` : `${sf('exclamationmark.triangle')} ${T('Ahead of pace')}`}</div>`
     : `${rectTitle}<div class="rs">${M('daysLeftPlain', { days: saidDays(TODAY.daysLeft) })}</div>${upd}`;
   const rect2 = amounts
     ? `<div class="rt">${sf('calendar.badge.clock')}${TS('Upcoming')}</div><div class="rs"><b>${esc(nextUp.n)}</b> · ${esc(shortDay(nextUp))} · <b>${esc(fmt(nextUp.v, { whole: true }))}</b></div><div class="rs">${esc(M('next', { n: after.n, when: shortDay(after) }))}</div>${upd}`
     : `<div class="rt">${sf('calendar.badge.clock')}${TS('Upcoming')}</div><div class="rs">${week}</div><div class="rs">${esc(M('nextGen', { when: shortDay(nextUp) }))}</div>${upd}`;
   /* Each accessory is one VoiceOver element with the full string (section 16); the drawn parts are hidden from it. The strings follow the same permission projection as the drawing. */
   const said = S.stale ? M('staleSaid') : '';
-  const budgetSaid = amounts ? M('budSaidAmt', { v: exact(D.budget.remaining), days: saidDays(TODAY.daysLeft) }) : M('budSaidGen', { days: saidDays(TODAY.daysLeft) });
+  const budgetSaid = amounts ? (budgetOver() ? M('budSaidOver', { v: exact(-D.budget.remaining), days: saidDays(TODAY.daysLeft) }) : M('budSaidAmt', { v: exact(D.budget.remaining), days: saidDays(TODAY.daysLeft) })) : M('budSaidGen', { days: saidDays(TODAY.daysLeft) });
   const reads = {
     inline: `${T('Budget')}, ${budgetSaid}`,
     circ1: `${T('Budget')}, ${budgetSaid}`,
     circ2: `${T('Upcoming')}, ${week}`,
-    rect: (amounts ? M('rectAmt', { name: T('Budget'), v: exact(D.budget.remaining), days: saidDays(TODAY.daysLeft) }) : M('rectGen', { name: T('Budget'), days: saidDays(TODAY.daysLeft) })) + said,
+    rect: (amounts ? (budgetOver() ? M('rectOverSaid', { name: T('Budget'), v: exact(-D.budget.remaining), days: saidDays(TODAY.daysLeft) }) : M('rectAmt', { name: T('Budget'), v: exact(D.budget.remaining), days: saidDays(TODAY.daysLeft) })) : M('rectGen', { name: T('Budget'), days: saidDays(TODAY.daysLeft) })) + said,
     rect2: (amounts ? M('rect2Amt', { name: T('Upcoming'), n: nextUp.n, day: longDay(nextUp.iso), v: exact(nextUp.v), n2: after.n, day2: longDay(after.iso) }) : M('rect2Gen', { name: T('Upcoming'), week, day: longDay(nextUp.iso) })) + said,
   };
   const acc = (cls, key, inner, tag = 'div') => `<${tag} class="${cls}" role="img" aria-label="${esc(reads[key])}"><span class="axh" aria-hidden="true">${inner}</span></${tag}>`;
@@ -844,7 +864,7 @@ function renderNotes() {
   document.getElementById('notes').innerHTML = `
     <h2>The set</h2><table><tr><th>Widget</th><th>Shows</th><th>Opens</th></tr>${rows}<tr><th>Lock Screen</th><td>Budget as inline text, a circular gauge, and a rectangular bar; Upcoming as a circular count and a rectangular item. Generic by default: days, counts, and dates; names and amounts need the permission.</td><td>Planning</td></tr><tr><th>Add entry</th><td>Control Center, Lock Screen control, and the Action button; opens entry with the current space prefilled.</td><td>Entry</td></tr></table>
     <h2>Audit of 2026-10-07, applied</h2>
-    <p><b>Over state.</b> An over envelope shows the negative symbol and "Over €8.90" in its trailing column, no tick, and keeps the symbol and the word in the tinted and clear looks.</p>
+    <p><b>Over state.</b> An over envelope shows the negative symbol and "Over €48.40" in its trailing column, no tick, and keeps the symbol and the word in the tinted and clear looks.</p>
     <p><b>Lock Screen privacy.</b> The generic output has no payee name: "2 planned this week · Next: Thu 1 Oct". Names and amounts appear only with the permission.</p>
     <p><b>Whole units</b> on every small and Lock Screen surface. <b>No text under 11 pt</b>; the circular gauges show the value only.</p>
     <p><b>Hero fit.</b> The figure scales down as one unit, to 0.7, when it does not fit (small at xxL, a six-figure total).</p>

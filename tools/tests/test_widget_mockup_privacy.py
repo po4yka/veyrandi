@@ -51,12 +51,12 @@ class WidgetMockupPrivacyTests(unittest.TestCase):
               const text = board.textContent;
               assert.ok(text.includes('Thu 24 Sep'));
               if (allowed && !hidden) {
-                assert.ok(text.includes('Ahead of pace'));
-                assert.ok(text.includes('€28'));
+                assert.ok(text.includes('Over budget'));
+                assert.ok(text.includes('€108'));
                 assert.ok(text.includes('Weekly groceries'));
                 assert.ok(board.querySelector('.bar'));
               } else {
-                for (const sensitive of ['Ahead of pace', '€28', '€45', 'Weekly groceries', 'Music streaming']) {
+                for (const sensitive of ['Over budget', 'Ahead of pace', '€108', '€28', '€45', 'Weekly groceries', 'Music streaming']) {
                   assert.ok(!markup.includes(sensitive), `Generic Lock Screen exposes ${sensitive}`);
                 }
                 assert.ok(text.includes('6 days left'));
@@ -84,11 +84,11 @@ class WidgetMockupPrivacyTests(unittest.TestCase):
                 const text = variant.textContent;
                 if (allowed && !hidden) {
                   assert.ok(text.includes('2,032'));
-                  assert.ok(text.includes('Ahead of pace'));
+                  assert.ok(text.includes('Over €108'));
                   assert.ok(variant.querySelector('.bar'));
                   assert.ok(variant.querySelector('.w').getAttribute('aria-label').includes('2,031.78'));
                 } else {
-                  for (const sensitive of ['€', '2,032', '2,031.78', 'Ahead of pace',
+                  for (const sensitive of ['€', '2,032', '2,031.78', 'Ahead of pace', 'Over €108',
                                             'Personal', 'Income', 'Expense', 'Difference']) {
                     assert.ok(!variant.innerHTML.includes(sensitive), `Generic StandBy exposes ${sensitive}`);
                   }
