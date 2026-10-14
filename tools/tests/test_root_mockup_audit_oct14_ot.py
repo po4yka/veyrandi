@@ -1,6 +1,7 @@
 """Design audit of 2026-10-14, lane Overview and Transactions: template checks of the fixes; this does not render a browser."""
 import json
 import os
+import re
 import pathlib
 import subprocess
 import unittest
@@ -143,6 +144,23 @@ class AuditOct14OvertimeTests(unittest.TestCase):
               assert.ok(!/≈$/.test(t.trim()), 'no mark ends the text');
             }
             assert.ok(seen > 20, 'the screens show the mark: ' + seen);
+        """)
+
+    # Critic, Overview hierarchy
+    def test_the_resting_daily_average_is_body_size_and_a_selected_day_keeps_the_large_readout(self):
+        source = MOCKUP.read_text(encoding="utf-8")
+        rule = re.search(r"\.cash-readout \.cash-big\.rest\{([^}]*)\}", source)
+        self.assertTrue(rule, "a body-size rule for the resting readout")
+        size = re.search(r"font-size:(\d+)px", rule.group(1))
+        self.assertTrue(size and int(size.group(1)) <= 17, "the resting figure is not a second hero")
+        xl = re.search(r"\.app\.xl \.cash-readout \.cash-big\.rest\{([^}]*)\}", source)
+        self.assertTrue(xl and int(re.search(r"font-size:(\d+)px", xl.group(1)).group(1)) <= 22, "the larger text size scales it with the body")
+        self.assert_script("""
+            assert.ok(q('.cash-readout .cash-big.rest'), 'the resting readout uses the body-size figure');
+            assert.ok(/Daily average/.test(text('.cash-readout')), 'it keeps its label');
+            run("UI.cashSelection = 3; render()");
+            const picked = q('.cash-readout .cash-big');
+            assert.ok(picked && !q('.cash-readout .cash-big.rest'), 'a selected day keeps the large readout');
         """)
 
 

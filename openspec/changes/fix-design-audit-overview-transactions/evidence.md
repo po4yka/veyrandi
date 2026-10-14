@@ -52,3 +52,9 @@ Declined findings are listed here with the reason.
 - Red: `test_the_estimate_mark_is_bound_to_its_amount_with_a_no_break_space` on the previous commit: the sentence text held "≈ €1,378.22" with a breaking space (run against `HEAD:root-screens.html` through `MOCKUP_PATH`). In the audit render the RU xxL Transactions summary printed "≈" alone above the amount.
 - Fix: every "≈ " prefix is "≈" plus U+00A0. The test reads Overview, Transactions, Planning, Capital, and Analytics in EN and RU and finds no "≈" followed by a breaking space.
 - Green: audit module 8 tests. Tests that assert the old plain space now expect U+00A0 (capital, cashflow, p1, records, tiles, taste_overview, taste_records). Render: `.local-output/fix-ot/tx-xxl-ru.png` shows the mark on the amount line (the summary row still overflows by about 16 pt; it belongs to the Transactions summary task, 3.2 and 3.4).
+
+## Critic: Overview daily average
+
+- Red: `test_the_resting_daily_average_is_body_size_and_a_selected_day_keeps_the_large_readout`: no body-size rule; the resting figure was 30 pt (38 pt at xxL) under the chart, a second hero.
+- Fix: the resting figure uses `.cash-big.rest` (17 pt, 21 pt at the larger size). A selected day keeps the large readout. `approxM` now puts the mark inside the figure span, so the inline-flex readout line cannot split "≈" from its amount (render showed a gap).
+- Green: audit module 9 tests; root suite of 1694 tests ran with only Chrome timeouts under parallel load (7 Chrome-based tests, rerun at the end). Render: `.local-output/fix-ot/ov-readout.png`.

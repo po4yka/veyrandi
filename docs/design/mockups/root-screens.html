@@ -208,6 +208,7 @@ button.sent:focus-visible{outline:2px solid var(--tint);outline-offset:6px;borde
 .cash-readout p{margin:0;color:var(--cash-secondary)}
 .cash-readout .cash-k{font-size:13px;font-weight:600;color:var(--cash-secondary)}
 .cash-readout .cash-big{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.01em;color:var(--cash-ink);font-variant-numeric:tabular-nums}
+.cash-readout .cash-big.rest{font-size:17px;line-height:1.3;font-weight:600;letter-spacing:0} /* at rest the daily average is a body line, so the lead keeps one hero (critic, Overview hierarchy) */
 .cash-readout .cash-dates{font-size:13px}
 .cash-readout .cash-sub{display:flex;flex-wrap:wrap;column-gap:14px;row-gap:2px;margin-top:6px;font-size:14px;color:var(--cash-ink);font-variant-numeric:tabular-nums}
 .cash-readout .cash-sub span{display:inline-flex;align-items:center;gap:5px}.cash-readout .cash-sub .cash-income{color:var(--cash-pos)}
@@ -256,6 +257,7 @@ svg.cash-svg{display:block;width:100%;height:auto;overflow:visible}
 button.flow-node{cursor:pointer}
 .app.xl .flow-head,.app.xl .flow-node{font-size:17px;line-height:22px}
 .app.xl .cash-readout{font-size:18px}.app.xl .cash-readout .cash-big{font-size:38px}.app.xl .cash-readout .cash-k,.app.xl .cash-readout .cash-dates{font-size:16px}.app.xl .cash-readout .cash-sub{font-size:17px}
+.app.xl .cash-readout .cash-big.rest{font-size:21px}
 .app.xl .cash-values span{font-size:16px}.app.xl .cash-values strong{font-size:20px}
 .app.xl .cash-actions button{font-size:18px}
 .app.xl .cash-selected{font-size:17px}
@@ -3518,7 +3520,7 @@ function cashParts(t) {
 /* The readout above the plot, in the Health idiom: a small label, the large value, the dates, then a line of parts. At rest it reads the daily average of the month to date; on a day it reads that day's spending and its categories, so the readout also names the colors of the unfolded column. Scrubbing and hover swap this markup in place (signature move 7). */
 function cashReadout(t) {
   const dot = (color) => `<i class="cash-key" style="background:${color}" aria-hidden="true"></i>`;
-  if (!t) return `<p class="cash-k">${tr('Daily average')}</p><p class="cash-big">${approxM(cashAverageMinor() / 100, D.monthActual.filter((x) => x.amountMinor < 0))}</p><p class="cash-dates">${dateRange(1, TODAY.d)} 2026 · EUR</p><p class="cash-sub"><span>${tr('Spent')} ${approxM(D.expense, D.monthActual.filter((x) => x.amountMinor < 0))}</span><span class="cash-income">${dot('var(--cash-pos)')}${tr('Income')} ${m(D.income)}</span></p>`;
+  if (!t) return `<p class="cash-k">${tr('Daily average')}</p><p class="cash-big rest">${approxM(cashAverageMinor() / 100, D.monthActual.filter((x) => x.amountMinor < 0))}</p><p class="cash-dates">${dateRange(1, TODAY.d)} 2026 · EUR</p><p class="cash-sub"><span>${tr('Spent')} ${approxM(D.expense, D.monthActual.filter((x) => x.amountMinor < 0))}</span><span class="cash-income">${dot('var(--cash-pos)')}${tr('Income')} ${m(D.income)}</span></p>`;
   const parts = cashParts(t).map(([id, v]) => `<span>${dot(`var(--c-${id})`)}${esc(categoryName(id))} ${approxM(v / 100, t.records.filter((x) => x.category === id && x.amountMinor < 0))}</span>`);
   if (t.incMinor) parts.push(`<span class="cash-income">${dot('var(--cash-pos)')}${tr('Income')} ${m(t.incMinor / 100, 'EUR', { sign: true })}</span>`);
   return `<p class="cash-k">${tr('Spent')}</p><p class="cash-big">${approxM(t.expMinor / 100, t.records.filter((x) => x.amountMinor < 0))}</p><p class="cash-dates">${t.dates} 2026 · EUR</p><p class="cash-sub">${parts.join('') || `<span>${tr('No records')}</span>`}</p>`;
@@ -8770,7 +8772,7 @@ function recRowAmounts(r, eurMinor, o = {}) {
 }
 /* A total that includes a converted record shows the approximate sign (DESIGN.md section 6); hidden mode shows none */
 const recApprox = (records) => !hiddenAmounts && records.some((r) => r && r.originalAmount);
-const approxM = (v, records, o) => `${recApprox(records) ? '≈\u00a0' : ''}${m(v, 'EUR', o)}`;
+const approxM = (v, records, o) => (recApprox(records) ? `<span class="tab">≈\u00a0${fmt(v, 'EUR', o)}</span>` : m(v, 'EUR', o)); /* the mark sits inside the figure span, so a flex parent cannot split it from its amount */
 function recCurrencyOf(record) { return recParseOriginal(record.originalAmount)?.cur || 'EUR'; }
 function recTypeOf(r) { if (depIs(r)) return depType(r.kind); return r.kind === 'transfer' ? 'Transfer' : r.kind === 'refund' ? 'Refund' : r.amountMinor > 0 ? 'Income' : 'Expense'; }
 function recActualSum(records, sign) { /* a refund lowers the expense side on its own date and is never income */
