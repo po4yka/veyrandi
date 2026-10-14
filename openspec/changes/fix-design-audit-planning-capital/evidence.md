@@ -52,3 +52,9 @@ Declined findings are listed here with the reason.
 - Red: `test_an_envelope_row_opens_the_limit_not_a_placeholder`: an envelope row had no route, so it opened the sheet "Read-only demo detail. Changes to this item are not included in this preview."
 - Fix: a writer's row opens Edit budget on that envelope (`env-edit`, the same sheet as the budget editor, with the Limit field); a viewer's row opens a sheet with Limit, Spent so far, and Over the limit or Left in the envelope (`env-view`). The hidden-mode rows keep their private route.
 - Green: the same module, 8 tests; `test_root_mockup_taste_records` 11 and `test_root_mockup_budget` 7.
+
+## PC-08 Cash account hero
+
+- Red: `test_a_mixed_currency_account_leads_with_its_converted_total`: the Cash hero read "€140.00" (the EUR unit only) although the account holds €140.00 and ₾50.00.
+- Fix: for an account with two units, the hero is their converted total with the estimate mark ("≈ €157.50"), the caption says Estimate once with an Info button to the valuation basis, and the units stay as rows under Currency units. A single-currency account keeps its own unit as the hero.
+- Green: the same module, 9 tests; `test_root_mockup_capital` 8 tests.

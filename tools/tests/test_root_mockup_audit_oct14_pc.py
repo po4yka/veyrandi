@@ -177,6 +177,23 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             assert.ok(/Сверх лимита/.test(dialog()) && !/Over the limit/.test(dialog()), 'RU: ' + dialog());
         """)
 
+    # PC-08
+    def test_a_mixed_currency_account_leads_with_its_converted_total(self):
+        self.assert_script("""
+            run("S.screen='capital'; render()"); click('account-page:Cash');
+            const hero = q('.hero');
+            assert.ok(hero.getAttribute('aria-label').startsWith('≈') && /157\\.50/.test(hero.getAttribute('aria-label')), 'the hero is the total of both units, marked: ' + hero.getAttribute('aria-label'));
+            assert.ok(hero.querySelector('.approx'), 'the hero carries the estimate mark');
+            const cap = flat('.cap');
+            assert.equal((cap.match(/Estimate/g) || []).length, 1, 'the word Estimate appears once, in the hero caption: ' + cap);
+            assert.ok(q('.cap [data-action="valuation-basis"]'), 'its detail says why');
+            assert.ok(!/≈/.test(cap), 'the caption does not repeat the figure: ' + cap);
+            const units = flat('[aria-label="Currency units"]') || flat('#scroll');
+            assert.ok(/€140\\.00/.test(units) && /₾50\\.00/.test(units), 'the units stay below: ' + units);
+            click('page-close'); click('account-page:Lari account');
+            assert.ok(/2,350/.test(q('.hero').getAttribute('aria-label')) && !q('.hero .approx'), 'a single-currency account keeps its own unit');
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """

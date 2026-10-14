@@ -11678,9 +11678,11 @@ function recAcctPageBody(name) {
   if (!ac.typed && !ac.debt) { /* a demo account keeps the native currency as the hero and the converted total in the caption */
     const a = ac.ref.ref, foreign = a.gel !== undefined, mixed = a.gelPart !== undefined, total = foreign ? a.v : mixed ? (D.rateGEL === null ? null : r2(a.v + a.gelPart * D.rateGEL)) : a.v;
     needsRate = (foreign || mixed) && D.rateGEL === null; icon = a.ic;
-    heroHtml = hiddenAmounts ? cpHiddenHero(foreign ? 'GEL' : 'EUR') : foreign ? hero(a.gel, 'GEL') : hero(a.v);
+    const together = mixed && !hiddenAmounts && total !== null; /* two units: the hero is their converted total, an estimate; the units are rows below (audit PC-08) */
+    heroHtml = hiddenAmounts ? cpHiddenHero(foreign ? 'GEL' : 'EUR') : together ? hero(total, 'EUR', { approx: true }) : foreign ? hero(a.gel, 'GEL') : hero(a.v);
     const extra = (a.extra || []).filter((e) => ac.units.includes(e.cur) && !hiddenAmounts).map((e) => ({ v: (e.minor >= 0 ? '+ ' : '') + recFmt(e.minor, e.cur) }));
-    cap = capLine([{ v: cpAsOf() }, foreign ? 'GEL' : 'EUR', mixed && !hiddenAmounts ? { v: `+ ${fmt(a.gelPart, 'GEL')}` } : '', ...extra, (foreign || mixed) && !hiddenAmounts && total !== null ? { v: `≈\u00a0${fmt(total)}` } : '', needsRate && !hiddenAmounts ? { b: 'Incomplete' } : '', deficit && !hiddenAmounts ? { su: ['neg', 'Deficit'] } : '', ...flags]);
+    if (together) cap = capLine([{ v: cpAsOf() }, { html: `<b class="nw">${esc(tr('Estimate'))}</b> <button type="button" class="info" data-action="valuation-basis" aria-haspopup="dialog" aria-label="${esc(tr('Valuation basis'))}">${sf('info.circle')}</button>` }, deficit ? { su: ['neg', 'Deficit'] } : '', ...flags]);
+    else cap = capLine([{ v: cpAsOf() }, foreign ? 'GEL' : 'EUR', mixed && !hiddenAmounts ? { v: `+ ${fmt(a.gelPart, 'GEL')}` } : '', ...extra, (foreign || mixed) && !hiddenAmounts && total !== null ? { v: `≈\u00a0${fmt(total)}` } : '', needsRate && !hiddenAmounts ? { b: 'Incomplete' } : '', deficit && !hiddenAmounts ? { su: ['neg', 'Deficit'] } : '', ...flags]);
   } else {
     icon = ac.debt ? 'credit-card' : ST_ACCT_ICON[ac.kind] || 'landmark';
     heroHtml = hiddenAmounts ? cpHiddenHero(first.unit) : recHeroMoney(first.minor, first.unit);
