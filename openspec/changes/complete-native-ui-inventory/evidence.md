@@ -412,3 +412,10 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - Independent gated green: `restore-crash-commit/.local-output/restore-crash-independent.log`, one Persistence method plus eleven Integration methods in four suites, exit 0. The process terminates without rollback; retry produces only the original receipt.
 - Durable opaque reservation and per-directory proof bind staging to the original digest, registry identity and destination IDs. Foreign files, changed proof, unreserved paths and symlinks are preserved and refused. Cancellation saves its original tombstone before owned cleanup; direct registry restore cannot bypass it.
 - Scoped strict lint/format and regenerated graph passed. The current-schema native backup/restore and last-book deletion/restore journeys passed separately. Restart listing for failed cancellation cleanup remains open.
+
+
+### Exact decimal exponent shifts
+
+- A valid ownership fraction at scale 128 failed a percent round trip through Foundation division. The exact coefficient representation now shifts decimal powers without rounding, floating-point conversion or changing general division and cash quantization.
+- Public expected red: two scaling methods with eleven issues. Agent final green `investment-exact-scaling/handoff.md` records 45 methods across Core/Persistence/Card/Application, including seven shift cases, unsupported shifts/results and fraction10^-128 to percent10^-126 to original.
+- Root reviewed all three files; scoped strict lint/format and regenerated graph passed. Application percent-conversion callers are committed with their owner/opening foundations; this slice supplies the exact Core primitive only.
