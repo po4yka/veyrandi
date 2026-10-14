@@ -396,3 +396,11 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - The tests use real CryptoKit and actual SwiftData/files for authentication, separate purpose keys, restart/re-entry, changed scope/code/artifact, cancellation and original receipt replay. Source construction opens only the reviewed registered book.
 - Higher-layer native integration observed with these APIs: encrypted backup/selected-file verification/restore/Open/relaunch passed; the last-book deletion followed by empty-registry relaunch and original backup restoration passed in 131.191 seconds (`empty-restore-native-positive-2.xcresult`).
 - Scoped33-file strict lint/format and regenerated project passed. Two integration attempts had required-authority fixture compile errors only; they were corrected without weakening runtime assertions. Crash staging, protected-input capture and native presentation are separate subsequent commits.
+
+
+### Restore retirement and deferred owned-file cleanup
+
+- Accepted deletion retires affected protected restore inputs and original destination identities. A later restore cannot reuse a retired source, destination or prior operation to recreate deleted data.
+- Cleanup uses the durable original deletion receipt and current registry basis; pending cleanup can be listed and retried after process restart. Other local books and separately saved backups remain intact.
+- Independent gated green: `restore-retirement-commit/.local-output/restore-retirement-independent.log`, five Persistence methods in three suites plus three Integration methods in two suites, exit 0. The tests use actual files/registry reopen, retirement rejection and deferred original cleanup.
+- Scoped strict lint/format and regenerated graph passed. The same native accepted deletion and retained external backup journey passed separately; unknown/deferred native visual paths remain open.

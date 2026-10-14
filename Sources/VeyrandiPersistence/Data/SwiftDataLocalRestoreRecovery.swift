@@ -26,6 +26,7 @@ extension SwiftDataLocalDataRegistry: NativeLocalRestoreRecoveryStore {
                 return
             }
             try current.requireUnusedOperation(review.operationID)
+            try current.requireFreshDestinations(review)
             context.insert(StoredNativeRestoreIntent(intent, bytes: try NativeRestoreIntentDisk.encode(intent)))
             do { try observer?(.beforeSave); try Task.checkCancellation(); try context.save() } catch {
                 context.rollback(); throw error

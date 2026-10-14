@@ -33,7 +33,7 @@ extension SwiftDataLocalDataRegistry {
         }
         let replacement = review.registry.books.first { $0.spaceID == review.replacement?.spaceID }
         let paths =
-            [registryURL] + book.ownedFiles(in: root)
+            [registryURL, restoreIntentsURL] + book.ownedFiles(in: root)
             + (replacement.map { [$0.ledgerURL(in: root)] } ?? [])
         return try LedgerStoreGate.withOrderedStores(paths) {
             try acceptDeletion(review, book: book, replacement: replacement, at: instant)
@@ -121,7 +121,7 @@ extension SwiftDataLocalDataRegistry {
         for url in book.ownedFiles(in: root) { LedgerStoreGate.forStore(url).retire(spaceID: book.spaceID) }
     }
 
-    private func finishCleanup(
+    func finishCleanup(
         _ state: NativeLocalDeletionState,
         retained: (record: StoredNativeLocalRegistry, value: NativeLocalRegistryContents), context: ModelContext
     ) throws -> NativeLocalBookDeletionAcceptance {
@@ -130,6 +130,7 @@ extension SwiftDataLocalDataRegistry {
         }
         retireMountedStores(book)
         do {
+            try retireRestoreInputs(book: book, registry: retained.value)
             try NativeLocalBookDiskCleanup.remove(book, root: root, observer: cleanupObserver)
             var next = retained.value
             guard let index = next.deletions.firstIndex(where: { $0.receipt.operationID == state.receipt.operationID })

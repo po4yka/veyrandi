@@ -26,6 +26,7 @@ extension SwiftDataLocalDataRegistry {
         guard currentAuthority, retained.value.read == review.registry else {
             throw DomainValidationError.conflict
         }
+        try retained.value.requireFreshDestinations(review)
         _ = try NativeDataArchiveCodec.encode(review.archive)
         var owned: [URL] = []; var saved = false
         do {
