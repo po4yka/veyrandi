@@ -39,3 +39,11 @@ Capital SHALL expose New debt, saved debt detail, chronological settlement histo
 #### Scenario: Hidden retained repayment
 - **WHEN** a retained repayment form or debt detail is opened while amounts are hidden
 - **THEN** raw stored monetary values, principal/interest/fee totals and direction facts are masked in visible and accessible content, while its explicit available commands remain usable
+
+#### Scenario: Correct asset details through its native owner
+- **GIVEN** a locally accepted investment holding and current asset owner
+- **WHEN** the user opens Edit asset details and reviews the original and proposed name, optional symbol, unit name and quantity precision
+- **THEN** the form captures the full current basis, asset revision and original owner, explains that the asset is shared by its holdings, and requires a separate Save asset details action
+- **AND** accepted correction and relaunch retain quantity, ownership, full cost, prices and cash without creating another asset
+- **AND** incompatible precision preserves input with an explanation; save failure and unknown acknowledgement retain the exact original command, and confirmed discard first abandons its retained review
+- **AND** hidden mode masks retained names and symbols; only actively typed replacement text appears in its focused field

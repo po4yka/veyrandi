@@ -14,6 +14,8 @@
         @State private var priceRoute: PriceRoute?
         @State private var openingRoute: NativeInvestmentOpeningRoute?
         @State private var openingUnavailable = false
+        @State private var metadataRoute: NativeInvestmentMetadataRoute?
+        @State private var metadataUnavailable = false
         private struct TradeRoute: Identifiable {
             let id = UUID()
             let input: NativeInvestmentTradeInput
@@ -52,6 +54,16 @@
                         .accessibilityIdentifier("native.investment.opening.edit")
                         if openingUnavailable { Text.shell("Opening changes are unavailable.") }
                     }
+                    Section {
+                        Button {
+                            openMetadata(asset)
+                        } label: {
+                            Text.shell("Edit asset details")
+                        }
+                        .disabled(!asset.asset.metadata.state.isActive || ledger.isSaving || ledger.isLoading)
+                        .accessibilityIdentifier("native.investment.asset.edit")
+                        if metadataUnavailable { Text.shell("Asset details are unavailable.") }
+                    }
                     tradeSection(source)
                     priceSection(asset, needsPrice: evaluated?.valuation?.value == nil)
                 } else {
@@ -59,6 +71,9 @@
                 }
             }
             .navigationTitle(Text.shell("Investment holding")).toolbarTitleDisplayMode(.inline)
+            .sheet(item: $metadataRoute) { route in
+                NativeInvestmentMetadataForm(route: route, locale: locale)
+            }
             .sheet(item: $openingRoute) { route in
                 NativeInvestmentOpeningForm(route: route, locale: locale)
             }
@@ -175,6 +190,9 @@
                 }
             }
         }
+
+    }
+    extension NativeInvestmentDetail {
         private func priceOriginFacts(_ selected: PriceObservation) -> some View {
             Group {
                 if let date = NativeFinancialDay.display(selected.basis.financialDate) {
@@ -202,8 +220,23 @@
                 }
             }
         }
-    }
-    extension NativeInvestmentDetail {
+        private func openOpening(_ source: InvestmentHoldingPlan, asset: InvestmentAsset) {
+            guard let cutoff = NativeFinancialDay.current(), let read = ledger.financialRead,
+                let original = try? NativeInvestmentOpeningPreparation.originalValues(source)
+            else { openingUnavailable = true; return }
+            let name = shell.space.name
+            openingUnavailable = false
+            openingRoute = .init(
+                input: .init(source: source, cutoff: cutoff, timeZoneIdentifier: TimeZone.current.identifier),
+                original: original, asset: asset, basis: read.basis, spaceName: name)
+        }
+        private func openMetadata(_ asset: InvestmentAsset) {
+            guard let read = ledger.financialRead, read.ledger.capital.assets.contains(asset),
+                asset.asset.metadata.state.isActive
+            else { metadataUnavailable = true; return }
+            metadataUnavailable = false
+            metadataRoute = .init(input: .init(source: asset), basis: read.basis, spaceName: shell.space.name)
+        }
         private var selected: PriceObservation? {
             guard let asset else { return nil }
             return asset.quotes.first { $0.id == asset.selectedQuote?.id }
@@ -231,16 +264,6 @@
                 input: .init(
                     source: source, side: side, cutoff: cutoff, timeZoneIdentifier: TimeZone.current.identifier),
                 spaceName: name)
-        }
-        private func openOpening(_ source: InvestmentHoldingPlan, asset: InvestmentAsset) {
-            guard let cutoff = NativeFinancialDay.current(), let read = ledger.financialRead,
-                let original = try? NativeInvestmentOpeningPreparation.originalValues(source)
-            else { openingUnavailable = true; return }
-            let name = shell.space.name
-            openingUnavailable = false
-            openingRoute = .init(
-                input: .init(source: source, cutoff: cutoff, timeZoneIdentifier: TimeZone.current.identifier),
-                original: original, asset: asset, basis: read.basis, spaceName: name)
         }
         private func openPrice(_ asset: InvestmentAsset, editing: PriceObservation?) {
             guard let cutoff = NativeFinancialDay.current(),

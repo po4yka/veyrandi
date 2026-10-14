@@ -58,3 +58,7 @@ Prepared commands remain in the common reviewed-command store. The host first re
 The owner confirmed on 2026-10-14 that no iCloud container exists. No container is provisioned or invented by this change. Live cloud/shared transport remains a configuration-dependent capability.
 
 The owner requested abstract financial-provider support for future specific options. Native integration contracts remain provider-neutral. Concrete financial adapters are explicitly deferred; configured adapter execution must still have positive tests and separate execution authority. An unconfigured route is not live provider evidence.
+
+## Native investment asset details
+
+Asset metadata correction is a separate owner route from opening, trade and valuation changes. The native form captures the current asset and full read basis, retains a reviewed command before dispatch, and shows original and proposed names, symbol, quantity unit and precision. Precision is checked by Core against every affected holding. The source space name is display-only ShellState context; it does not grant authority. Failed and unknown outcomes keep one immutable command, while Review again and confirmed discard first use guarded common-review abandonment. Retained names are masked in hidden mode; focused replacement typing does not reveal original input. Broader Capital and unreviewed investment raw-draft persistence remain open.
