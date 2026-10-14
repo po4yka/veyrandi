@@ -1,0 +1,41 @@
+## ADDED Requirements
+
+### Requirement: Durable native personal debt owners
+The local financial ledger SHALL retain typed personal debt owners with exact original principal and currency, owed or receivable direction, explicit opened date, effective terms and accrual policy. Creating or correcting a debt is noncash and SHALL NOT manufacture account movements. The ledger SHALL persist debt and settlement records in the same atomic financial snapshot, active command journal and revision history as their linked actuals. Current-format archive and private restore SHALL preserve these records and remap their typed references without activating original execution authority.
+
+#### Scenario: Noncash personal debt creation and restart
+- **WHEN** a person with cash EUR 500 saves an interest-free owed debt with principal EUR 100 and an explicit opened date
+- **THEN** restart shows that original principal, direction and date, the Core debt position is EUR 100, and cash remains EUR 500
+- **AND** an identical original command retry returns the original receipt without another owner
+
+#### Scenario: Source correction and changed authority
+- **WHEN** a debt correction or repayment review names a stale owner revision or a changed store, principal, access revision or space
+- **THEN** acceptance rejects that review without changing debt or cash, and the original entered values remain available for explicit correction
+
+### Requirement: Reviewed native personal debt repayments
+A personal debt repayment SHALL retain an explicit financial date, current active account unit, original principal, interest and fee portions and any accepted conversion evidence. Acceptance SHALL atomically save the linked actual cash event and dated settlement under one immutable operation identity and captured full calculation basis. Core DebtEngine SHALL derive the remaining principal and overpayment credit; native UI SHALL NOT calculate authoritative financial effects. Principal payments SHALL NOT become consumed expense. User-entered debt terms SHALL NOT imply lender payment authority.
+
+#### Scenario: Principal repayment and original receipt recovery
+- **WHEN** an owed debt with principal EUR 100 is reviewed for a EUR 70 principal repayment from cash EUR 500, and acknowledgement is lost after acceptance
+- **THEN** restart shows cash EUR 430, remaining principal EUR 30 and one linked EUR 70 dated settlement, and retry of the original review returns its original receipt
+- **AND** a changed payload under that original operation identity is rejected
+
+#### Scenario: Explicit overpayment credit
+- **WHEN** that debt is next reviewed for a EUR 40 principal payment
+- **THEN** the review shows remaining principal EUR 0 and credit EUR 10 from the Core calculation and requires explicit overpayment confirmation before acceptance
+- **AND** accepted restart shows cash EUR 390 and exactly two linked settlements, while missing confirmation changes neither cash nor debt
+
+#### Scenario: Save failure and linked actual correction
+- **WHEN** storage fails before saving, or a linked repayment actual is edited or removed without a reviewed matching settlement replacement
+- **THEN** the accepted debt and cash remain unchanged, entered repayment fields remain available, and no dangling effective settlement is retained
+
+### Requirement: Native personal debt routes and private review
+Capital SHALL expose New debt, saved debt detail, chronological settlement history and reviewed repayment commands. Amount fields SHALL use the strict localized money boundary with explicit original currency. Hidden presentation SHALL mask retained money and direction facts; active replacement typing may show only that field's typed digits. Cancellation of a prepared repayment SHALL use the common guarded reviewed-command abandonment boundary. Relaunch SHALL reconcile the original accepted receipt without automatically dispatching a retained review.
+
+#### Scenario: Native debt create repay and relaunch
+- **WHEN** a person creates EUR 100 owed debt through Capital, opens its detail and confirms a EUR 70 principal repayment from a real EUR 500 account
+- **THEN** the installed application shows exact source account, date and portions before Save, an acknowledged Saved outcome, and after relaunch cash EUR 430, principal EUR 30 and one settlement
+
+#### Scenario: Hidden retained repayment
+- **WHEN** a retained repayment form or debt detail is opened while amounts are hidden
+- **THEN** raw stored monetary values, principal/interest/fee totals and direction facts are masked in visible and accessible content, while its explicit available commands remain usable

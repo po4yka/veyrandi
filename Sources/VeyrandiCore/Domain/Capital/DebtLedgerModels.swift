@@ -1,0 +1,45 @@
+/// A debt is the revision owner of its effective terms and dated settlements.
+/// Accepted actuals are always read from the ledger, never copied into this aggregate.
+public struct DebtPlan: Hashable, Sendable {
+    public let debt: Debt
+    public let opened: FinancialDate
+    public let terms: [DebtTerms]
+    public let settlements: [DatedDebtSettlement]
+    public let fees: [DatedDebtFee]
+    public let policy: DebtCalculationPolicy
+
+    public init(
+        debt: Debt, opened: FinancialDate, terms: [DebtTerms] = [],
+        settlements: [DatedDebtSettlement] = [], fees: [DatedDebtFee] = [], policy: DebtCalculationPolicy
+    ) throws {
+        guard terms.count <= 4096, settlements.count <= 100000, fees.count <= 4096 else {
+            throw DomainValidationError.outOfRange("debt records")
+        }
+        try PlanningValidation.unique(terms.map(\.id))
+        try PlanningValidation.unique(settlements.map { $0.settlement.id })
+        for term in terms {
+            try term.metadata.require(spaceID: debt.metadata.spaceID)
+            guard term.debt.id == debt.id else { throw DomainValidationError.missingReference("debt terms owner") }
+        }
+        for dated in settlements {
+            try dated.settlement.metadata.require(spaceID: debt.metadata.spaceID)
+            guard dated.settlement.debt.id == debt.id else {
+                throw DomainValidationError.missingReference("debt settlement owner")
+            }
+        }
+        self.debt = debt; self.opened = opened; self.terms = terms
+        self.settlements = settlements; self.fees = fees; self.policy = policy
+        _ = try calculation(events: [])
+    }
+
+    public func calculation(events: [LedgerEvent]) throws -> DebtCalculationInput {
+        try .init(
+            debt: debt, opened: opened,
+            records: .init(terms: terms, settlements: settlements, events: events, fees: fees), policy: policy)
+    }
+}
+
+public struct LedgerCapitalCatalog: Hashable, Sendable {
+    public let debts: [DebtPlan]
+    public init(debts: [DebtPlan] = []) { self.debts = debts }
+}

@@ -1,6 +1,7 @@
 extension LedgerBook {
     func validateRead() throws {
         try validateCatalog()
+        try validateCapital()
         try planning.validate(spaceID: spaceID, accounts: accounts, units: units, categories: catalog.categories)
         try planning.validateUses(spaceID: spaceID, events: events)
         try validateExecution()

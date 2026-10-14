@@ -23,6 +23,7 @@ struct LedgerWireIdentity: Codable {
 enum LedgerWireOperation: Codable {
     case account(LedgerWireAccount), unit(LedgerWireUnit), opening(LedgerWireOpening), event(LedgerWireEvent)
     case category(LedgerWireCategory), counterparty(LedgerWireCounterparty)
+    case debt(LedgerWireDebtPlan)
     case budget(LedgerWireBudget)
     case receivedCashAssignment(LedgerWireReceivedAssignment)
     case reviewedFundingUse(LedgerWireReviewedUse)
@@ -38,6 +39,7 @@ enum LedgerWireOperation: Codable {
         case .event(let record): self = .event(.init(record))
         case .category(let record): self = .category(.init(record))
         case .counterparty(let record): self = .counterparty(.init(record))
+        case .debt(let record): self = .debt(.init(record))
         case .budget(let record): self = .budget(.init(record))
         case .fundingTarget(let record): self = .fundingTarget(.init(record))
         case .goal(let record): self = .goal(.init(record))
@@ -57,6 +59,7 @@ enum LedgerWireOperation: Codable {
         case .event(let record): return try .event(record.value(units: units))
         case .category(let record): return try .category(record.value())
         case .counterparty(let record): return try .counterparty(record.value())
+        case .debt(let record): return try .debt(record.value())
         case .budget(let record): return try .budget(record.value())
         case .fundingTarget(let record): return try .fundingTarget(record.value())
         case .goal(let record): return try .goal(record.value())

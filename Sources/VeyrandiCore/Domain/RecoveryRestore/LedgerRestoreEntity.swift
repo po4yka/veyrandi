@@ -24,6 +24,7 @@ extension LedgerRestoreMapper {
         case .refund(let value): try .refund(reference(value))
         case .budget(let value): try .budget(reference(value))
         case .fundingTarget(let value): try .fundingTarget(reference(value))
+        case .debt(let value): try .debt(reference(value))
         case .goal(let value): try .goal(reference(value))
         case .fundingAllocation(let value): try .fundingAllocation(reference(value))
         case .fundingUse(let value): try .fundingUse(reference(value))

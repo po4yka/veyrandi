@@ -47,6 +47,7 @@ extension LedgerBook {
             planning: .init(
                 budgets: next.budgets, targets: next.targets, goals: next.goals, allocations: next.allocations,
                 uses: next.uses),
+            capital: .init(debts: next.debts),
             execution: .init(
                 journal: journal + [record], trash: next.trash, revisions: nextRevisions,
                 importedReceipts: execution.importedReceipts))
@@ -102,6 +103,7 @@ extension LedgerBook {
 
     func metadata(for target: LedgerEntityReference) -> RecordMetadata? {
         switch target {
+        case .debt(let ref): capital.debts.first { $0.debt.id == ref.id }?.debt.metadata
         case .account(let ref): accounts.first { $0.id == ref.id }?.metadata
         case .unit(let ref): units.first { $0.id == ref.id }?.metadata
         case .opening(let ref): openings.first { $0.id == ref.id }?.metadata
@@ -130,6 +132,7 @@ extension LedgerBook {
         func add(_ reference: LedgerEntityReference, _ metadata: RecordMetadata) {
             if index[reference] == nil { index[reference] = metadata }
         }
+        for value in capital.debts { add(.debt(.init(spaceID: spaceID, id: value.debt.id)), value.debt.metadata) }
         for value in accounts { add(.account(.init(spaceID: spaceID, id: value.id)), value.metadata) }
         for value in units { add(.unit(.init(spaceID: spaceID, id: value.id)), value.metadata) }
         for value in openings { add(.opening(.init(spaceID: spaceID, id: value.id)), value.metadata) }
@@ -156,6 +159,9 @@ extension LedgerBook {
         let before: LedgerRevisionSnapshot?
         let after: LedgerRevisionSnapshot?
         switch target {
+        case .debt(let ref):
+            before = capital.debts.first { $0.debt.id == ref.id }.map { .debt($0) }
+            after = next.debts.first { $0.debt.id == ref.id }.map { .debt($0) }
         case .budget, .fundingTarget, .goal, .fundingAllocation:
             return planningOwnerChange(target, next: next, reason: reason)
         case .event(let ref):

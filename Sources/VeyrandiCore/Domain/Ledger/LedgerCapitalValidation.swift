@@ -1,0 +1,35 @@
+extension LedgerBook {
+    func validateCapital() throws {
+        guard capital.debts.count <= 4096 else { throw DomainValidationError.outOfRange("debt portfolio") }
+        try PlanningValidation.unique(capital.debts.map { $0.debt.id })
+        try PlanningValidation.unique(capital.debts.flatMap { $0.terms.map(\.id) })
+        let inputs = try capital.debts.map { plan in
+            try plan.debt.metadata.require(spaceID: spaceID)
+            if let unit = plan.debt.definition.liabilityAccount {
+                guard units.contains(where: { $0.id == unit.id }) else {
+                    throw DomainValidationError.missingReference("debt liability unit")
+                }
+            }
+            if let target = plan.debt.definition.repaymentTarget {
+                guard planning.targets.contains(where: { $0.id == target.id }) else {
+                    throw DomainValidationError.missingReference("debt repayment target")
+                }
+            }
+            let input = try plan.calculation(events: events)
+            try DebtCalculationValidation.validateScope(input, space: spaceID)
+            if plan.debt.metadata.state.hasFinancialEffect { try DebtCalculationValidation.validateRecords(input) }
+            return input
+        }
+        try DebtPortfolioValidation.validateActualCaps(inputs)
+    }
+}
+
+extension LedgerCommandOperation {
+    func requireFinancialOwnerSpace(_ spaceID: SpaceID) throws {
+        if case .debt(let value) = self {
+            try value.debt.metadata.require(spaceID: spaceID)
+        } else {
+            try requirePlanningOwnerSpace(spaceID)
+        }
+    }
+}

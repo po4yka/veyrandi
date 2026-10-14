@@ -18,10 +18,18 @@
             }
         }
 
+        private func debt(_ value: DebtPlan) -> some View {
+            Group {
+                Text(verbatim: hidden ? String(localized: "Debt", bundle: .module) : value.debt.definition.name)
+                money(value.debt.definition.principal)
+            }
+        }
+
         // The public command is a closed enum; display every retained kind exhaustively.
         // swiftlint:disable:next cyclomatic_complexity
         @ViewBuilder private func content(_ operation: LedgerCommandOperation) -> some View {
             switch operation {
+            case .debt(let value): debt(value)
             case .account(let value): Text(verbatim: value.name)
             case .unit(let value): Text(verbatim: value.currency.code)
             case .opening(let value):

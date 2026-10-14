@@ -10,6 +10,7 @@ struct LedgerCommandWorkingRead {
     var trash: [LedgerTrashEntry]
     var categories: [Category]
     var counterparties: [Counterparty]
+    var debts: [DebtPlan]
     var budgets: [BudgetPlan]
     var targets: [FundingTarget]
     var goals: [SavingsGoal]
@@ -28,6 +29,7 @@ struct LedgerCommandWorkingRead {
         trash = book.trash
         categories = book.catalog.categories
         counterparties = book.catalog.counterparties
+        debts = book.capital.debts
         budgets = book.planning.budgets
         targets = book.planning.targets; goals = book.planning.goals
         allocations = book.planning.allocations; uses = book.planning.uses; sourceBook = book
@@ -35,6 +37,7 @@ struct LedgerCommandWorkingRead {
 
     func metadata(for target: LedgerEntityReference) -> RecordMetadata? {
         switch target {
+        case .debt(let ref): debts.first { $0.debt.id == ref.id }?.debt.metadata
         case .account(let ref): accounts.first { $0.id == ref.id }?.metadata
         case .unit(let ref): units.first { $0.id == ref.id }?.metadata
         case .opening(let ref): openings.first { $0.id == ref.id }?.metadata
@@ -70,6 +73,7 @@ struct LedgerCommandWorkingRead {
         _ operation: LedgerCommandOperation, command: ScopedReference<CommandResult>, at instant: Date
     ) throws {
         switch operation {
+        case .debt(let value): try updateDebt(value, at: instant)
         case .account(let value): try updateAccount(value, at: instant)
         case .unit(let value): try updateUnit(value, at: instant)
         case .opening(let value): try updateOpening(value, at: instant)
