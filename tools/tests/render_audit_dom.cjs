@@ -57,6 +57,7 @@ function run(spec, options = {}) {
   const doc = {
     body, querySelector: (selector) => body.querySelector(selector),
     createRange: () => { let node = null; return { selectNodeContents: (n) => { node = n; }, getClientRects: () => node.rects }; },
+    getAnimations: () => (options.animations || []).map((a) => ({ playState: a.playState || 'running', effect: { target: a.outside ? { parentElement: null } : undefined, getComputedTiming: () => ({ iterations: a.iterations === 'Infinity' ? Infinity : a.iterations ?? 1 }) } })),
   };
   const win = { getComputedStyle: (el, pseudo) => (pseudo ? el.pseudo[pseudo] || { content: 'none' } : el.style) };
   return audit({ document: doc, window: win, ...options });

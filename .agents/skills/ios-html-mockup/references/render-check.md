@@ -46,10 +46,16 @@ available, report the layout checks as "pending render", as the taste review sta
 
 ## Read the audit
 
-The result has the review scale, the number of visible targets and scrims, and the findings.
-Sizes are in points (1 CSS px = 1 pt in the mockups). A scrim is a dim or backdrop target that
-covers at least 90 % of the frame. It is not a target: the audit measures the controls inside
-it and finds no overlap with it.
+The result has the review scale, the number of visible targets and scrims, the number of
+animations that still run (`animating`), and the findings. Sizes are in points (1 CSS px = 1 pt
+in the mockups). A scrim is a dim or backdrop target that covers at least 90 % of the frame. It
+is not a target: the audit measures the controls inside it and finds no overlap with it.
+
+While a modal is in the frame (`aria-modal="true"` or an open `dialog`, which every sheet is),
+the audit counts only the controls inside it: the page behind the sheet is covered. A sheet that
+still slides in is not in the frame, so a state with `targets: 0` and `animating` above 0 was
+measured mid-motion. Wait until the animation ends, or open the state with `motion=reduced`, and
+run the audit again.
 
 | Finding | Meaning | Action |
 | --- | --- | --- |

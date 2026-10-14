@@ -257,6 +257,48 @@ class RenderAuditTests(unittest.TestCase):
         self.assertEqual((report["targets"], report["scrims"]), (1, 1))
         self.assertIn('"Close"', checks(report, "small-target")[0]["element"])
 
+    def sheet(self, *children, rect=(0, 400, 402, 474), modal=True):
+        attrs = {"class": "preview-sheet", "role": "dialog"}
+        if modal:
+            attrs["aria-modal"] = "true"
+        dialog = {"attrs": attrs, "rect": list(rect), "children": list(children)}
+        return {"attrs": {"class": "preview-backdrop", "data-action": "close"}, "rect": [0, 0, 402, 874], "children": [dialog]}
+
+    def test_targets_behind_an_open_sheet_are_not_visible(self):
+        behind = button(20, 420, 120, 44, "Row")
+        close = button(300, 410, 44, 44, "Close")
+        report = run_audit(app(behind, self.sheet(close)))
+        self.assertEqual((report["targets"], report["scrims"]), (1, 1))
+        self.assertEqual(checks(report, "overlap"), [])
+        closed = run_audit(app(behind, close))
+        self.assertEqual(closed["targets"], 2)
+        plain = run_audit(app(behind, self.sheet(close, modal=False)))
+        self.assertEqual(plain["targets"], 2)
+
+    def test_an_open_dialog_element_also_covers_the_page(self):
+        dialog = {"tag": "dialog", "attrs": {"open": ""}, "rect": [20, 300, 360, 200], "children": [button(30, 310, 44, 44, "OK")]}
+        report = run_audit(app(button(20, 320, 120, 44, "Row"), dialog))
+        self.assertEqual(report["targets"], 1)
+
+    def test_a_sheet_outside_the_frame_does_not_cover_the_page(self):
+        sliding = self.sheet(button(300, 1300, 44, 44, "Close"), rect=(0, 1290, 402, 474))
+        report = run_audit(app(button(20, 420, 120, 44, "Row"), sliding))
+        self.assertEqual(report["targets"], 1)
+
+    def test_the_topmost_sheet_covers_the_sheet_below(self):
+        lower = self.sheet(button(20, 420, 120, 44, "Lower"))
+        upper = self.sheet(button(20, 440, 30, 30, "Upper"))
+        report = run_audit(app(lower, upper))
+        self.assertEqual((report["targets"], report["scrims"]), (1, 1))
+        self.assertEqual([f["element"] for f in checks(report, "small-target")], ['button "Upper"'])
+
+    def test_animations_that_still_run_are_counted(self):
+        report = run_audit(app(button(10, 10, 44, 44)), {"animations": [
+            {"playState": "running"}, {"playState": "running", "iterations": 3}, {"playState": "finished"},
+            {"playState": "running", "iterations": "Infinity"}, {"playState": "running", "outside": True}]})
+        self.assertEqual(report["animating"], 2)
+        self.assertEqual(run_audit(app(button(10, 10, 44, 44)))["animating"], 0)
+
     def test_a_dim_beside_a_menu_is_no_overlap(self):
         dim = {"attrs": {"class": "menu-dim", "data-action": "menu-close"}, "rect": [0, 0, 402, 874]}
         report = run_audit(app(dim, button(200, 100, 180, 44, "Hide amounts")))

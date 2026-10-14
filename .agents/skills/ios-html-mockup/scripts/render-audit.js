@@ -5,7 +5,9 @@
  *   () => { <this file>; return veyrandiRenderAudit(); }
  *
  * It measures the current state only. Open each address state that the review needs first
- * (references/render-check.md). It reports:
+ * (references/render-check.md). The result has the review scale, the number of targets, the
+ * number of scrims, the number of animations that still run (a sheet that still slides in has no
+ * controls in the frame: wait, or open the state with motion=reduced), and the findings:
  *
  *   small-target  A control whose hit region is smaller than 44 x 44 pt (taste review A10).
  *   overlap       Two hit regions that overlap (A10). Content that scrolls under chrome is not an
@@ -41,6 +43,8 @@
  * A scrim (a dim or backdrop target that covers at least 90 % of the frame in both axes) is not
  * a target: the audit counts it apart, measures the controls inside it, and finds no overlap
  * with it.
+ * While a modal (aria-modal="true" or an open dialog) is in the frame, only the controls inside it
+ * are targets: the page behind it is covered.
  * The findings are evidence for a person to judge, not an acceptance verdict.
  */
 function veyrandiRenderAudit(options = {}) {
@@ -73,9 +77,13 @@ function veyrandiRenderAudit(options = {}) {
     if (r.width === 0 || r.height === 0) return false;
     return r.right > frame.left && r.left < frame.right && r.bottom > frame.top && r.top < frame.bottom;
   };
+  /* An open modal, a sheet or a dialog, covers the page: only its controls (and the scrim around
+     it) are reachable. In a stack, the last one in the document is on top. */
+  const modal = [...root.querySelectorAll('[aria-modal="true"], dialog[open]')].filter(rendered).pop();
   /* Drawn and reachable: the target scan uses this. */
   const visible = (el) => {
     if (el.closest('[aria-hidden="true"], [inert], [hidden]')) return false;
+    if (modal && !inside(el, modal) && !inside(modal, el)) return false;
     return rendered(el) && win.getComputedStyle(el).pointerEvents !== 'none';
   };
   const isScrim = (el) => {
@@ -285,7 +293,13 @@ function veyrandiRenderAudit(options = {}) {
     if (/[!！¡]/.test(value)) findings.push({ check: 'exclamation', element: describe(el) });
     if (value.includes('\u2014') && !/\p{Script=Cyrillic}/u.test(value)) findings.push({ check: 'em-dash', element: describe(el) });
   }
-  return { scale: Math.round(scale * 1000) / 1000, targets: targets.length, scrims: scrims.length, findings };
+  /* A sheet that still slides in is not in the frame yet, and its controls are not counted: the
+     number of finite animations that still run tells that the sizes can be mid-motion. */
+  const animating = doc.getAnimations ? doc.getAnimations().filter((a) => {
+    const target = a.effect && a.effect.target;
+    return a.playState === 'running' && Number.isFinite(a.effect.getComputedTiming().iterations) && (!target || inside(target, root));
+  }).length : 0;
+  return { scale: Math.round(scale * 1000) / 1000, targets: targets.length, scrims: scrims.length, animating, findings };
 }
 
 if (typeof module !== 'undefined') module.exports = veyrandiRenderAudit;
