@@ -11,6 +11,7 @@
         @State private var addingAccount = false
 
         var body: some View {
+            let cutoff = NativeFinancialDay.current()
             List {
                 if root == .overview { NativeCashFlowPanel(root: root) }
                 Section {
@@ -21,8 +22,12 @@
                                     .accountUnit(
                                         root: root, spaceID: ledger.spaceID.rawValue, unitID: unit.id.rawValue))
                             } label: {
-                                NativeAccountRow(book: book, unit: unit)
-                                    .contentShape(Rectangle())
+                                HStack {
+                                    NativeAccountRow(book: book, unit: unit, cutoff: cutoff)
+                                    Image(systemName: "chevron.forward")
+                                        .font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
+                                }
+                                .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("native.account.\(unit.id.rawValue.uuidString)")
@@ -30,6 +35,8 @@
                     }
                 } header: {
                     Text.shell("Accounts")
+                } footer: {
+                    NativeBalanceDate(cutoff: cutoff)
                 }
                 Section {
                     Button {
@@ -50,6 +57,7 @@
     private struct NativeAccountRow: View {
         let book: LedgerBook
         let unit: AccountUnit
+        let cutoff: FinancialDate?
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.dynamicTypeSize) private var textSize
@@ -84,11 +92,24 @@
         }
 
         private var balance: Money? {
-            guard let day = NativeFinancialDay.current() else { return nil }
+            guard let day = cutoff else { return nil }
             let reference = ScopedReference<AccountUnit>(spaceID: book.spaceID, id: unit.id)
             guard let read = try? book.balance(for: reference, asOf: day) else { return nil }
             if case .anchored(let money) = read.basis { return money }
             return nil
+        }
+    }
+
+    private struct NativeBalanceDate: View {
+        let cutoff: FinancialDate?
+        var body: some View {
+            if let cutoff, let date = NativeFinancialDay.display(cutoff) {
+                HStack {
+                    Text.shell("Balance as of")
+                    Text(date, format: .dateTime.year().month().day())
+                }
+                .accessibilityElement(children: .combine)
+            }
         }
     }
 
@@ -137,8 +158,13 @@
         var body: some View {
             Group {
                 if let (book, unit) = resolved {
+                    let cutoff = NativeFinancialDay.current()
                     List {
-                        Section { NativeAccountRow(book: book, unit: unit) }
+                        Section {
+                            NativeAccountRow(book: book, unit: unit, cutoff: cutoff)
+                        } footer: {
+                            NativeBalanceDate(cutoff: cutoff)
+                        }
                         if let opening = book.openings.first(where: { $0.accountUnit.id == unit.id }) {
                             Section {
                                 Text.shell("Opening balance")

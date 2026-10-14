@@ -7062,6 +7062,23 @@
           }
         }
       }
+    },
+    "Balance as of" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balance as of"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остаток на дату"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
