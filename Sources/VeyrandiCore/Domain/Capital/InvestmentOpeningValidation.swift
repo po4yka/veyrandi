@@ -1,0 +1,34 @@
+enum InvestmentOpeningValidation {
+    static func requireCurrent(_ review: ReviewedInvestmentOpening, read: FinancialEngineRead) throws {
+        guard read.basis == review.basis, read.ledger.capital.holdings.contains(review.source),
+            review.source.position.metadata.state.isActive,
+            let asset = read.ledger.capital.assets.first(where: { $0.asset.id == review.source.position.asset.id }),
+            asset.asset.metadata.state.isActive
+        else { throw DomainValidationError.conflict }
+        if let account = review.account {
+            guard read.ledger.accounts.contains(where: { $0.id == account.id && $0.metadata.state.isActive }) else {
+                throw DomainValidationError.invalidState("investment account unavailable")
+            }
+        }
+        try asset.asset.definition.requireQuantity(review.opening.quantity)
+        try requireOpeningOnly(review.source.records)
+        guard
+            !asset.actions.contains(where: {
+                $0.applies(to: .init(spaceID: review.basis.spaceID, id: review.source.position.id))
+            })
+        else {
+            throw DomainValidationError.invalidState("investment opening has corporate history")
+        }
+        if let lot = review.source.records.lots.first {
+            guard lot.id == review.openingLotID else {
+                throw DomainValidationError.invalidValue("investment opening lot identity")
+            }
+        }
+    }
+    private static func requireOpeningOnly(_ history: InvestmentHoldingRecords) throws {
+        guard history.lots.count <= 1, history.movements.isEmpty, history.trades.isEmpty, history.disposals.isEmpty,
+            history.acquisitionTrades.isEmpty, history.cashSelections.isEmpty, history.corporateLots.isEmpty,
+            history.movementCosts.isEmpty, history.basisTreatments.isEmpty, history.adjustmentCosts.isEmpty
+        else { throw DomainValidationError.invalidState("investment opening has retained history") }
+    }
+}

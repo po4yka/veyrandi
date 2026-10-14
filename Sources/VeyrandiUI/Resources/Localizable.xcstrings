@@ -8270,6 +8270,55 @@
           }
         }
       }
+    },
+    "Edit investment opening" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit investment opening"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить начальные данные инвестиции"
+          }
+        }
+      }
+    },
+    "This changes opening facts. It does not record a trade." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This changes opening facts. It does not record a trade."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это изменяет начальные данные. Сделка не создаётся."
+          }
+        }
+      }
+    },
+    "Unknown cost basis" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown cost basis"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стоимость приобретения неизвестна"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

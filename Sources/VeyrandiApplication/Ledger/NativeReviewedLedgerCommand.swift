@@ -47,6 +47,8 @@ public struct NativeReviewedLedgerCommand: Hashable, Sendable {
     // swiftlint:disable:next cyclomatic_complexity
     private static func requireScope(_ operation: LedgerCommandOperation, basis: CalculationReadBasis) throws {
         switch operation {
+        case .reviewedInvestmentOpening(let value):
+            guard value.basis == basis else { throw DomainValidationError.conflict }
         case .reviewedInvestmentTrade(let value):
             guard value.basis == basis else { throw DomainValidationError.conflict }
         case .reviewedDebtSettlement(let value):

@@ -41,6 +41,7 @@
             switch operation {
             case .investmentAsset(let value): investmentAsset(value)
             case .investmentHolding(let value): investmentHolding(value)
+            case .reviewedInvestmentOpening(let value): opening(value)
             case .reviewedInvestmentTrade(let value): trade(value)
             case .reviewedDebtSettlement(let value): repayment(value)
             case .debt(let value): debt(value)
@@ -190,6 +191,24 @@
     }
 
     extension NativeReviewedCommandContent {
+        @ViewBuilder private func opening(_ value: ReviewedInvestmentOpening) -> some View {
+            Text.shell("Edit investment opening")
+            if hidden {
+                Text.shell("Amounts are hidden")
+            } else {
+                Text(verbatim: value.opening.quantity.canonicalString)
+                Text(verbatim: Localizer(locale: locale).ownershipPercent(value.opening.ownership))
+                if let cost = value.opening.cost {
+                    Text(verbatim: Localizer(locale: locale).capitalAmount(cost))
+                } else {
+                    Text.shell("Unknown cost basis")
+                }
+            }
+            Text(verbatim: value.costCurrency.code)
+            date(value.opening.asOf)
+            Text.shell("This changes opening facts. It does not record a trade.")
+        }
+
         @ViewBuilder private func trade(_ value: ReviewedInvestmentTrade) -> some View {
             Text.shell(value.trade.terms.side == .buy ? "Buy" : "Sell")
             let asset = ledger.financialRead?.ledger.capital.assets.first {

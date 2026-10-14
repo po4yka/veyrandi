@@ -7,6 +7,7 @@ extension LedgerBook {
             return LedgerCommandApplication(book: self, result: prior.result, replayed: true)
         }
         try requireSingleRemoval(command)
+        try requireInvestmentOpeningAlone(command)
         try requireInvestmentTradeAlone(command)
         try requireDebtRepaymentAlone(command)
         try requireReviewedFundingAlone(command)

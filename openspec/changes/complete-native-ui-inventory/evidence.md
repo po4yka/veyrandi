@@ -477,3 +477,11 @@ The current investment schema opens a fresh development ledger and space identit
 - Test-only public regressions cover all six closed families, accepted owner commands, raw corrections, exact reviewed pointers and owner substitution under the same operation ID. Foreign principal/store/access, generation, locale, units and revision reject; accepted-generation raw recovery retains exact current facts.
 - Independent gated green `planning-continuation-commit/.local-output/planning-continuation-independent.log`: twelve Application methods in four suites plus existing Shell/disk cases; exit 0. Fresh unaccepted periods are checked by independent financial definitions because they mint new identities. Accepted original commands are compared exactly.
 - Agent targeted merged coverage: Continuation50/50, FreshReview16/16, Review194/196 lines; this is not an aggregate floor claim. No continuation/fresh production behavior changed, so a behavior-red cycle is not applicable. Scoped strict lint/format and current graph passed.
+
+
+### Reviewed noncash investment opening correction
+
+- Corrects initial quantity/ownership/full cost/date/account/policy through a separate full-basis reviewed operation. Stable opening lot identity survives zero/reactivation. Retained trades/movements/disposals/corporate history or multiple lots require another route. Cash/events remain unchanged.
+- Independent gated green `investment-opening-core-commit/.local-output/opening-core-independent.log`: sixteen actual-store methods in eight suites and fourteen Application methods in six suites. After trusted-basis guard refactoring, `investment-opening-core-final-commit/.local-output/opening-basis-green.log` passed eighteen methods in ten suites and thirteen Application methods in seven suites, exit 0.
+- Exact0.0001 and128-scale ownership, foreign/stale/wrong-lot/currency/date, compound operations, actual before-save/read-only/lost-ack/replay/reopen/private restore are covered. Common review and trusted-basis consumers are exhaustive; no lint suppression was added.
+- Higher native10→12/cost100→0.0001 review/save/Done/relaunch/single-owner/cash500 journey passed in869.258 seconds. Scoped strict lint/format and graph passed. Native UI/parser are separate commits; hidden/RU/iPad/native fault branches remain unverified.

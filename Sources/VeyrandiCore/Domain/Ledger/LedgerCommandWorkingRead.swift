@@ -75,7 +75,7 @@ struct LedgerCommandWorkingRead {
         _ operation: LedgerCommandOperation, command: ScopedReference<CommandResult>, at instant: Date
     ) throws {
         switch operation {
-        case .investmentAsset, .investmentHolding, .reviewedInvestmentTrade:
+        case .investmentAsset, .investmentHolding, .reviewedInvestmentTrade, .reviewedInvestmentOpening:
             try updateInvestmentOwner(operation, at: instant)
         case .debt, .reviewedDebtSettlement: try updateCapitalOwner(operation, at: instant)
         case .account, .unit, .opening, .event, .category, .counterparty:
