@@ -116,20 +116,23 @@
                     Text.shell("Create encrypted backup")
                 }
                 .accessibilityIdentifier("native.data.backup.new")
+                .disabled(selectedSpaces.isEmpty)
                 Button {
                     prepare(.json)
                 } label: {
                     Text.shell("Export readable JSON")
                 }
                 .accessibilityIdentifier("native.data.json.new")
+                .disabled(selectedSpaces.isEmpty)
                 Button {
                     prepare(.recordCSV)
                 } label: {
                     Text.shell("Export record CSV")
                 }
                 .accessibilityIdentifier("native.data.csv.new")
+                .disabled(selectedSpaces.isEmpty)
             }
-            .disabled(session.isBusy || selectedSpaces.isEmpty || !session.canDisclose)
+            .disabled(session.isBusy || !session.canDisclose)
         }
 
         private var pendingOriginals: some View {
