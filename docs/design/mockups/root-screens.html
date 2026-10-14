@@ -3883,14 +3883,14 @@ function paceChart(b, o = {}) {
   const path = `M0 ${Y(0).toFixed(1)} ` + D.budgetCum.map(([d, v]) => `H${X(d - 1).toFixed(1)} V${Y(v).toFixed(1)}`).join(' ') + ` H${X(TODAY.d).toFixed(1)}`;
   const yS = Y(b.spent);
   const delta = over ? b.spent - b.limit : Math.abs(b.ahead);
-  const label = over ? msg('paceOverLabel', { value: fmt(delta) }) : b.ahead === 0 ? tr('On pace') : msg(b.ahead > 0 ? 'paceAheadShort' : 'paceBehindShort', { value: fmt(delta) });
+  const label = over ? msg('paceAheadShort', { value: fmt(Math.abs(b.ahead)) }) /* the hero and the sentence state the overshoot; the callout labels the amount ahead of even pace (DESIGN.md section 5, audit PC-18) */ : b.ahead === 0 ? tr('On pace') : msg(b.ahead > 0 ? 'paceAheadShort' : 'paceBehindShort', { value: fmt(delta) });
   /* annotation capsule above the today point (Swift Charts annotation idiom) */
   /* over the limit: the SF exclamation symbol carries the negative color and the text stays in the label color (visual-system.md status rule) */
   const sw = over ? fs + 4 : 0, cw = est(label) + 22 + sw, ch = fs + 12, cx = Math.min(W - cw / 2, Math.max(cw / 2, tx)), cy = top;
   const sym = over ? sf('exclamationmark.circle').replace(/ style="[^"]*"/, '').replace('<svg class="sf"', `<svg class="sf ann-sym" x="${(cx - cw / 2 + 11).toFixed(1)}" y="${(cy + (ch - fs) / 2).toFixed(1)}" width="${fs}" height="${fs}"`) : '';
   const capsule = `<rect x="${(cx - cw / 2).toFixed(1)}" y="${cy}" width="${cw.toFixed(1)}" height="${ch}" rx="${ch / 2}" class="ann"/>${sym}<text x="${(cx + sw / 2).toFixed(1)}" y="${(cy + ch / 2 + fs * 0.36).toFixed(1)}" text-anchor="middle" class="lbl delta">${esc(label)}</text>`;
   const aheadText = b.ahead === 0 ? msg('paceAt') : msg(b.ahead > 0 ? 'paceAhead' : 'paceBehind', { value: fmt(Math.abs(b.ahead)) });
-  const aria = over ? msg('paceAccessibilityOver', { spent: fmt(b.spent), limit: fmt(b.limit), date: fixtureDate(TODAY.label), value: fmt(delta) }) : msg('paceAccessibility', { spent: fmt(b.spent), limit: fmt(b.limit), date: fixtureDate(TODAY.label), ahead: aheadText, pace: fmt(b.paceAmount) });
+  const aria = over ? msg('paceAccessibilityOver', { spent: fmt(b.spent), limit: fmt(b.limit), date: fixtureDate(TODAY.label), value: fmt(delta), ahead: fmt(Math.abs(b.ahead)) }) : msg('paceAccessibility', { spent: fmt(b.spent), limit: fmt(b.limit), date: fixtureDate(TODAY.label), ahead: aheadText, pace: fmt(b.paceAmount) });
   return `<svg class="pace" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">
       <defs><clipPath id="pace-over-clip"><rect x="0" y="0" width="${W}" height="${yL}"/></clipPath></defs>
       ${baseline}
@@ -4066,7 +4066,9 @@ function screenPlanning() {
     ${paceChart(b)}
     <div class="foot">${plPaceLegend(b)}</div>
   </div>`;
-  const env = sec({ title: 'Envelopes', right: D.over ? msg('envelopesSummary', { over: D.over, amount: fmt(toCover) }) : tr('All within limit'), body: `<div class="rows">${envelopesByStatus(b).map((e) => envelopeRow(e, b)).join('')}</div>` });
+  const left = D.envelopes.filter((e) => e.spent <= e.limit).reduce((sum, e) => sum + actualMinor(e.limit.toFixed(2)) - actualMinor(e.spent.toFixed(2)), 0) / 100, net = b.spent - b.limit;
+  const bridge = D.over && left > 0 && Math.abs(toCover - left - net) < 0.005 ? `<p class="secfoot">${msg('plEnvBridge', { over: fmt(toCover), left: fmt(left), net: fmt(net) })}</p>` : ''; /* the envelopes over their limits are more than the budget is over: say what the others hold (audit PC-18) */
+  const env = sec({ title: 'Envelopes', right: D.over ? msg('envelopesSummary', { over: D.over, amount: fmt(toCover) }) : tr('All within limit'), body: `<div class="rows">${envelopesByStatus(b).map((e) => envelopeRow(e, b)).join('')}</div>${bridge}` });
   const upcoming = plUpcomingBlock();
   const subs = plSubsBlock();
   const goal = plGoalBlock();
@@ -4697,7 +4699,7 @@ const MESSAGES = {
   "paceOverLabel": ["Over {value}", "Перерасход {value}"],
   "paceAheadShort": ["{value} ahead", "{value} быстрее"],
   "paceBehindShort": ["{value} behind", "{value} медленнее"],
-  "paceAccessibilityOver": ["Spent {spent} of the {limit} limit through {date}, over the limit by {value}", "Расход {spent} из лимита {limit} по {date}; лимит превышен на {value}"],
+  "paceAccessibilityOver": ["Spent {spent} of the {limit} limit through {date}, over the limit by {value}, {ahead} ahead of even pace", "Расход {spent} из лимита {limit} по {date}; лимит превышен на {value}, быстрее равномерного темпа на {ahead}"],
   "hiddenPlanningSummary": ["Amounts are hidden. Spending against the limit through {date}, with {days} left.", "Суммы скрыты. Расход относительно лимита по {date}. Осталось {days}."],
   "envelopeAhead": ["<span class=\"warn\">{symbol} Ahead of even pace</span> · {spent} of {limit}", "<span class=\"warn\">{symbol} Быстрее равномерного темпа</span> · {spent} из {limit}"],
   "envelopeSpent": ["Spent {spent} of {limit}", "Потрачено {spent} из {limit}"],
@@ -6505,6 +6507,7 @@ Object.assign(RU_COPY, {
 Object.assign(MESSAGES, {
   /* the over form of the Planning · Budget sentence: three amounts and one chip, so the days clause gives way to the envelope sentence (card catalog, one envelope over) */
   plSpentThrough: ['You spent {spent} of your {limit} limit through {date}.', 'Вы потратили {spent} из лимита {limit} по {date}.'],
+  plEnvBridge: ['The envelopes over their limits add up to {over}. The others have {left} left, so the budget is {net} over.', 'Перерасход в конвертах: {over}. В остальных осталось {left}, поэтому бюджет превышен на {net}.'],
   plEnvelopeOver: ['{chip} is {over} over.', 'Перерасход — {chip}{colon} {over}.'],
   plEnvelopeOverRow: ['{symbol}Over · limit {limit}', '{symbol}Перерасход · лимит {limit}'],
   plEnvelopeAheadRow: ['{symbol}Ahead · {spent} of {limit}', '{symbol}Опережение · {spent} из {limit}'],

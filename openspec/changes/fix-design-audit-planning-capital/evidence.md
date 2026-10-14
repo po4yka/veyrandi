@@ -58,3 +58,10 @@ Declined findings are listed here with the reason.
 - Red: `test_a_mixed_currency_account_leads_with_its_converted_total`: the Cash hero read "€140.00" (the EUR unit only) although the account holds €140.00 and ₾50.00.
 - Fix: for an account with two units, the hero is their converted total with the estimate mark ("≈ €157.50"), the caption says Estimate once with an Info button to the valuation basis, and the units stay as rows under Currency units. A single-currency account keeps its own unit as the hero.
 - Green: the same module, 9 tests; `test_root_mockup_capital` 8 tests.
+
+## PC-18 Planning lead repeats its figure
+
+- Red: `test_the_planning_lead_states_the_overshoot_once_and_the_pace_in_the_chart`: the lead stated the overshoot twice (hero −€107.72 and the chart callout "Over €107.72"), the callout did not label the amount ahead of even pace that DESIGN.md section 5 asks for, and nothing connected "€114.62 above envelope limits" to the hero.
+- Fix: over the limit the callout reads "€187.72 ahead" (RU «187,72 € быстрее»), with the warning symbol kept; its accessible label adds the ahead amount. The Envelopes block adds one line under its rows: "The envelopes over their limits add up to €114.62. The others have €6.90 left, so the budget is €107.72 over." It shows only when the three figures reconcile.
+- The earlier taste test (MA-4) required the callout to state the overshoot; DESIGN.md section 5 wins, so `test_root_mockup_taste_planning` and the signature test now expect the ahead amount, with the same strength.
+- Green: the same module, 10 tests; `test_root_mockup_taste_planning` 11; the signature caption test. Render: `.local-output/fix-pc/plan-lead.png`.

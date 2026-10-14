@@ -81,7 +81,8 @@ class RootMockupTastePlanningTests(unittest.TestCase):
         """)
         self.assertNotIn('Status', data['figs'])
         self.assertNotIn('107.72', data['figs'], 'the figures row does not repeat the overshoot')
-        self.assertEqual(data['lead'].count('Over €107.72'), 1, 'the pace chart readout states the overshoot (DESIGN.md section 5)')
+        self.assertEqual(data['lead'].count('107.72'), 1, 'the hero states the overshoot once')
+        self.assertIn('€187.72 ahead', data['lead'], 'the pace chart labels the amount ahead of even pace (DESIGN.md section 5, audit PC-18)')
         self.assertEqual(data['figs'], 'Even pace€320.00')
         # 66.22 + 48.40 over two envelope limits; the budget total nets the 6.90 left in Groceries: 114.62 - 6.90 = 107.72
         self.assertEqual(Decimal('66.22') + Decimal('48.40'), Decimal('114.62'))

@@ -194,6 +194,21 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             assert.ok(/2,350/.test(q('.hero').getAttribute('aria-label')) && !q('.hero .approx'), 'a single-currency account keeps its own unit');
         """)
 
+    # PC-18
+    def test_the_planning_lead_states_the_overshoot_once_and_the_pace_in_the_chart(self):
+        self.assert_script("""
+            run("S.screen='planning'; render()");
+            const lead = q('.lead');
+            const lt = lead.textContent.replace(/\\u00a0/g, ' ');
+            assert.equal((lt.match(/107\\.72/g) || []).length, 1, 'the overshoot is the hero only: ' + lt);
+            const ann = lead.querySelector('.pace .delta').textContent;
+            assert.ok(/187\\.72/.test(ann) && /ahead/.test(ann), 'the chart labels the amount ahead of even pace (DESIGN.md section 5): ' + ann);
+            const env = flat('[aria-label="Envelopes"]');
+            assert.ok(/114\\.62/.test(env) && /6\\.90/.test(env) && /107\\.72/.test(env), 'the envelope total is bridged to the hero: ' + env);
+            run("S.lang='ru'; render()");
+            assert.ok(/быстрее/.test(q('.lead .pace .delta').textContent), 'RU label');
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """
