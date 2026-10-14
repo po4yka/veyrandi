@@ -114,6 +114,49 @@ final class NativeInvestmentOpeningTests: XCTestCase {
         reach(reopenedCost, in: app)
         XCTAssertEqual(reopenedCost.value as? String, "0.0001")
     }
+    func testRetainedOpeningReviewReopensOriginalFactsAfterRealSaveFailure() async {
+        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        let app = launchShell(args)
+        await createCash(in: app)
+        guard await createHolding(in: app) else { return }
+        app.terminate(); app.launchArguments = args + ["-native-test-review-save-failure"]; app.launch()
+        openHolding(in: app)
+        let edit = app.buttons["native.investment.opening.edit"]
+        reach(edit, in: app); edit.tap()
+        await replace("12", field: "native.investment.opening.quantity", in: app)
+        await replace("0.0001", field: "native.investment.opening.cost", in: app)
+        let review = app.buttons["native.investment.opening.review"]
+        let ready = await waitForNativeAction(review, in: app)
+        XCTAssertTrue(ready); guard ready else { return }; review.tap()
+        let failedSave = app.buttons["native.investment.opening.save"]
+        reach(failedSave, in: app); failedSave.tap()
+        XCTAssertTrue(app.staticTexts["Changes were not saved"].waitForExistence(timeout: shellTimeout))
+        app.terminate(); app.launchArguments = args; app.launch()
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let unfinished = app.buttons["native.settings.reviews"]
+        reach(unfinished, in: app); unfinished.tap()
+        let originals = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.review."))
+        XCTAssertTrue(originals.firstMatch.waitForExistence(timeout: shellTimeout)); XCTAssertEqual(originals.count, 1)
+        originals.firstMatch.tap()
+        assertValue("native.investment.opening.original.quantity", includes: "10", in: app)
+        assertValue("native.investment.opening.original.cost", includes: "€100.00", in: app)
+        assertValue("native.investment.opening.corrected.quantity", includes: "12", in: app)
+        assertValue("native.investment.opening.corrected.cost", includes: "0.0001", in: app)
+        attach(app, named: "Recovered original and corrected investment opening from real retained review")
+        let save = app.buttons["native.review.confirm"]
+        reach(save, in: app); save.tap()
+        XCTAssertTrue(app.shellElement("native.review.saved").waitForExistence(timeout: shellTimeout))
+        app.terminate(); app.launchArguments = args; app.launch()
+        shellTabButton(.overview, in: app).tap(); assertCash(in: app)
+        openHolding(in: app)
+        assertValue("native.investment.currentQuantity", includes: "12", in: app)
+        assertValue("native.investment.currentCost", includes: "0.0001", in: app)
+        assertValue("native.investment.currentOwnership", includes: "50%", in: app)
+    }
+
+}
+
+extension NativeInvestmentOpeningTests {
     private func createHolding(in app: XCUIApplication) async -> Bool {
         shellTabButton(.capital, in: app).tap()
         let create = app.buttons["native.investment.new"]

@@ -1,4 +1,5 @@
 #if os(iOS)
+    import Foundation
     import SwiftUI
     import VeyrandiApplication
     import VeyrandiCore
@@ -9,6 +10,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(ShellState.self) private var shell
 
         var body: some View {
             if ledger.financialRead?.basis == review.basis {
@@ -41,28 +43,25 @@
             switch operation {
             case .investmentAsset(let value): investmentAsset(value)
             case .investmentHolding(let value): investmentHolding(value)
-            case .reviewedInvestmentOpening(let value): opening(value)
-            case .reviewedInvestmentTrade(let value): trade(value)
+            case .reviewedInvestmentOpening: opening()
+            case .reviewedInvestmentTrade: trade()
             case .reviewedDebtSettlement(let value): repayment(value)
             case .debt(let value): debt(value)
-            case .account(let value): Text(verbatim: value.name)
+            case .account(let value): name(value.name)
             case .unit(let value): Text(verbatim: value.currency.code)
             case .opening(let value):
                 money(value.amount)
                 date(value.date)
             case .event(let value): event(value)
-            case .category(let value): Text(verbatim: value.name)
-            case .counterparty(let value):
-                if !hidden { Text(verbatim: value.name) }
+            case .category(let value): name(value.name)
+            case .counterparty(let value): name(value.name)
             case .budget(let value):
-                Text(verbatim: value.budget.definition.name)
+                name(value.budget.definition.name)
                 Text(verbatim: value.budget.definition.currency.code)
                 NativeBudgetCycleLabel(cycle: value.schedule.cycle)
                 date(value.schedule.anchor); date(value.schedule.horizon.end)
                 if let limit = value.schedule.limit { money(limit) }
-            case .fundingTarget(let value):
-                Text(verbatim: value.name)
-                if let target = value.definition.target { money(target) }
+            case .fundingTarget(let value): fundingTarget(value)
             case .goal(let value):
                 Text.shell("Goal")
                 if let unit = value.account { source(.accountUnit(unit)) }
@@ -85,7 +84,39 @@
             }
         }
 
+        @ViewBuilder private func fundingTarget(_ value: FundingTarget) -> some View {
+            LabeledContent {
+                name(value.name)
+            } label: {
+                Text.shell("Name")
+            }
+            if let target = value.definition.target {
+                LabeledContent {
+                    money(target)
+                } label: {
+                    Text.shell("Target amount")
+                }
+            }
+        }
+
         @ViewBuilder private func investmentAsset(_ value: InvestmentAsset) -> some View {
+            switch metadataContext {
+            case .success(let prepared):
+                if let prepared {
+                    NativeInvestmentMetadataFacts(
+                        value: prepared, locale: locale, spaceName: shell.space.name, accepted: false)
+                } else {
+                    assetQuoteFacts(value)
+                }
+            case .failure: Text.shell("Unavailable")
+            }
+        }
+        private var metadataContext: Result<NativeInvestmentMetadataPrepared?, any Error> {
+            guard let read = ledger.financialRead else { return .failure(DomainValidationError.conflict) }
+            return Result { try NativeInvestmentRetainedPreparation.metadata(review, read: read) }
+        }
+
+        @ViewBuilder private func assetQuoteFacts(_ value: InvestmentAsset) -> some View {
             Text.shell("Investment holding")
             if !hidden { Text(verbatim: value.asset.definition.name) }
             if let quote = value.quotes.first(where: { $0.id == value.selectedQuote?.id }) {
@@ -124,7 +155,7 @@
             } label: {
                 Text.shell("Ownership")
             }
-            if let cost = value.position.basis.cost { money(cost) } else { Text.shell("Unknown cost basis") }
+            if let cost = value.position.basis.cost { capitalMoney(cost) } else { Text.shell("Unknown cost basis") }
             Text(verbatim: value.costCurrency.code)
             date(value.position.basis.asOf)
         }
@@ -182,7 +213,7 @@
             switch value {
             case .pool: Text.shell("Unassigned pool")
             case .accountUnit(let reference):
-                if let account = account(reference) { Text(verbatim: account.name) }
+                if let account = account(reference) { name(account.name) }
                 if let unit = ledger.book?.units.first(where: { $0.id == reference.id }) {
                     Text(verbatim: unit.currency.code)
                 }
@@ -191,45 +222,42 @@
     }
 
     extension NativeReviewedCommandContent {
-        @ViewBuilder private func opening(_ value: ReviewedInvestmentOpening) -> some View {
-            Text.shell("Edit investment opening")
+        @ViewBuilder private func name(_ value: String) -> some View {
+            if hidden { Text.shell("Amounts are hidden") } else { Text(verbatim: value) }
+        }
+        @ViewBuilder private func capitalMoney(_ value: Money) -> some View {
             if hidden {
                 Text.shell("Amounts are hidden")
             } else {
-                Text(verbatim: value.opening.quantity.canonicalString)
-                Text(verbatim: Localizer(locale: locale).ownershipPercent(value.opening.ownership))
-                if let cost = value.opening.cost {
-                    Text(verbatim: Localizer(locale: locale).capitalAmount(cost))
-                } else {
-                    Text.shell("Unknown cost basis")
-                }
-            }
-            Text(verbatim: value.costCurrency.code)
-            date(value.opening.asOf)
-            Text.shell("This changes opening facts. It does not record a trade.")
-        }
-
-        @ViewBuilder private func trade(_ value: ReviewedInvestmentTrade) -> some View {
-            Text.shell(value.trade.terms.side == .buy ? "Buy" : "Sell")
-            let asset = ledger.financialRead?.ledger.capital.assets.first {
-                $0.asset.id == value.source.position.asset.id
-            }
-            if let asset {
-                if !hidden { Text(verbatim: asset.asset.definition.name) }
-                LabeledContent {
-                    if hidden {
-                        Text.shell("Amounts are hidden")
-                    } else {
-                        Text(verbatim: value.trade.terms.quantity.canonicalString)
-                    }
-                } label: {
-                    Text.shell("Trade quantity")
-                }
-                money(value.trade.terms.gross); money(value.trade.terms.fees)
-                date(value.trade.terms.date)
-                event(value.event)
+                Text(verbatim: Localizer(locale: locale).capitalAmount(value)).monospacedDigit()
             }
         }
 
+        private var recoveredOpening: NativeInvestmentOpeningPrepared? {
+            guard let read = ledger.financialRead else { return nil }
+            return try? NativeInvestmentRetainedPreparation.opening(review, read: read)
+        }
+        private var recoveredTrade: NativeInvestmentTradePrepared? {
+            guard let read = ledger.financialRead else { return nil }
+            return try? NativeInvestmentRetainedPreparation.trade(review, read: read)
+        }
+        @ViewBuilder private func opening() -> some View {
+            if let value = recoveredOpening {
+                NativeInvestmentOpeningFacts(
+                    value: value,
+                    originalAccount: value.review.source.position.account.flatMap { reference in
+                        ledger.book?.accounts.first { $0.id == reference.id }
+                    }, locale: locale, spaceName: shell.space.name)
+            } else {
+                Text.shell("Unavailable")
+            }
+        }
+        @ViewBuilder private func trade() -> some View {
+            if let value = recoveredTrade {
+                NativeInvestmentTradeFacts(value: value, locale: locale, spaceName: shell.space.name)
+            } else {
+                Text.shell("Unavailable")
+            }
+        }
     }
 #endif

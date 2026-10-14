@@ -38,8 +38,29 @@
                     Text.shell("Quantity precision")
                 }
                 .accessibilityElement(children: .combine).accessibilityIdentifier(prefix + ".precision")
+                selectedPrice(asset, prefix: prefix)
             } header: {
                 Text.shell(title)
+            }
+        }
+        @ViewBuilder private func selectedPrice(_ asset: InvestmentAsset, prefix: String) -> some View {
+            if let quote = asset.quotes.first(where: { $0.id == asset.selectedQuote?.id }) {
+                LabeledContent {
+                    if hidden {
+                        Text.shell("Amounts are hidden")
+                    } else {
+                        Text(verbatim: Localizer(locale: locale).capitalAmount(quote.basis.unitPrice))
+                            .monospacedDigit().fixedSize(horizontal: false, vertical: true)
+                    }
+                } label: {
+                    Text.shell("Selected unit price").fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine).accessibilityIdentifier(prefix + ".selectedPrice")
+                LabeledContent {
+                    Text(verbatim: quote.basis.unitPrice.currency.code)
+                } label: {
+                    Text.shell("Price currency")
+                }
             }
         }
         private func row(_ title: LocalizedStringKey, _ value: String?, id: String) -> some View {

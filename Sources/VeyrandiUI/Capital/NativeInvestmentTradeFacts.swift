@@ -29,6 +29,7 @@
                 } label: {
                     Text.shell("Cost policy")
                 }
+                selectedLotFacts
                 Text.shell("This records a local trade. It does not instruct a broker.").font(.footnote)
             }
         }
@@ -67,6 +68,22 @@
             case .fifo: Text.shell("FIFO")
             case .average: Text.shell("Average cost")
             case .selectedLots: Text.shell("Selected lots")
+            }
+        }
+        @ViewBuilder private var selectedLotFacts: some View {
+            ForEach(value.review.selectedLots, id: \.lot.id) { selection in
+                if let lot = value.review.source.records.lots.first(where: { $0.id == selection.lot.id }) {
+                    if let date = NativeFinancialDay.display(lot.basis.acquired) {
+                        LabeledContent {
+                            Text(date, style: .date)
+                        } label: {
+                            Text.shell("Lot acquired")
+                        }
+                    }
+                }
+                number(
+                    "Selected lot quantity", selection.quantity,
+                    id: "native.investment.trade.review.lot." + selection.lot.id.rawValue.uuidString)
             }
         }
         private var projectedFacts: some View {
@@ -113,23 +130,29 @@
         private func quantityMoney(
             _ title: LocalizedStringKey, _ quantity: ExactQuantity?, id: String, missing: LocalizedStringKey
         ) -> some View {
-            let projected = quantity.flatMap { quantity -> QuantizedMoney? in
-                guard case .money(let currency) = quantity.unit else { return nil }
-                return try? MoneyCalculations.quantize(quantity, using: .init(scale: currency.minorUnits))
+            let formatted = quantity.flatMap { Localizer(locale: locale).capitalAmount($0) }
+            return LabeledContent {
+                if hidden {
+                    Text.shell("Amounts are hidden")
+                } else if let formatted {
+                    Text(verbatim: formatted).monospacedDigit().fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text.shell(missing)
+                }
+            } label: {
+                Text.shell(title).fixedSize(horizontal: false, vertical: true)
             }
-            return money(
-                title, projected?.money, id: id, approximate: projected?.quantization.wasRounded == true,
-                missing: missing)
+            .accessibilityElement(children: .combine).accessibilityIdentifier(id)
         }
         private func money(
-            _ title: LocalizedStringKey, _ money: Money?, id: String, approximate: Bool = false,
+            _ title: LocalizedStringKey, _ money: Money?, id: String,
             missing: LocalizedStringKey = "Unavailable"
         ) -> some View {
             LabeledContent {
                 if hidden {
                     Text.shell("Amounts are hidden")
                 } else if let money {
-                    Text(verbatim: (approximate ? "≈ " : "") + Localizer(locale: locale).money(money)).monospacedDigit()
+                    Text(verbatim: Localizer(locale: locale).money(money)).monospacedDigit()
                 } else {
                     Text.shell(missing)
                 }

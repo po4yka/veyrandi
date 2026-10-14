@@ -9748,6 +9748,23 @@
           }
         }
       }
+    },
+    "Lot acquired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lot acquired"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата приобретения лота"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
