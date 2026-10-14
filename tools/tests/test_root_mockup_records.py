@@ -1523,7 +1523,8 @@ console.log(JSON.stringify({fixed, picked, est, still, u, text: q('#scroll').tex
         self.assertTrue(data['est']['text'])
         self.assertEqual(data['still'], 'false', 'a disabled choice does nothing')
         self.assertTrue(data['u']['est'])
-        self.assertIn('Estimated', data['text'])
+        self.assertIn('≈\u00a0€', data['text'])  # an estimated amount carries the mark; no row says Estimated (owner decision 4, audit PC-09)
+        self.assertNotIn('Estimated', data['text'])
 
     def test_a_plan_due_today_that_posts_automatically_creates_one_actual_record_you_can_undo(self):
         data = browser("""
