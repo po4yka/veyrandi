@@ -526,10 +526,10 @@ button.row{width:100%;border:0;background:none;margin:0;padding:11px 0;font:inhe
 .rd svg{display:block;width:100%;height:100%;overflow:visible}
 .rd-ring,.rd-spoke{fill:none;stroke:var(--sep);stroke-width:.75}
 .rd-spoke.on{stroke:var(--ink);stroke-width:1;opacity:.55}
-.rd-tick{font:400 10px var(--font-content);fill:var(--label2);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+.rd-tick{font:400 11px var(--font-content);fill:var(--label2);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
 .rd-base{fill:var(--ink);opacity:.08}.rd-edge{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round;opacity:.8}
 .rd-dot{fill:var(--ink);stroke:var(--bg);stroke-width:1.5}.rd-dot.on{stroke-width:2.5}.rd.has-sel .rd-dot:not(.on){opacity:.35}
-.rd-lbl{position:absolute;transform:translate(-50%,-50%);min-width:32px;min-height:32px;display:flex;align-items:center;justify-content:center;padding:0 2px;border:0;border-radius:16px;background:none;color:var(--label2);font:400 11px var(--font-content);cursor:pointer}
+.rd-lbl{position:absolute;transform:translate(-50%,-50%);min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0 2px;border:0;border-radius:16px;background:none;color:var(--label2);font:400 11px var(--font-content);cursor:pointer}
 .rd-lbl[aria-pressed=true]{background:var(--fill2);color:var(--label);font-weight:600}
 .rd-lbl:focus-visible{outline:2px solid var(--tint);outline-offset:1px}
 .rd-mk{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--fill2);color:var(--label2);font:600 12px var(--font-content)}
@@ -579,7 +579,7 @@ button.row{width:100%;border:0;background:none;margin:0;padding:11px 0;font:inhe
 .sv-bar.what .trk i{background:none;box-shadow:inset 0 0 0 1.5px var(--ink)}.sv-bar .v{color:var(--label);font-variant-numeric:tabular-nums}
 .sv-per{margin:0 0 10px}
 .app.xl .sv-cal{grid-template-columns:repeat(3,1fr)}.app.xl .sv-tile,.app.xl .sv-row .n,.app.xl .sv-legend,.app.xl .sv-bar{font-size:16px}.app.xl .sv-row,.app.xl .sv-axis{grid-template-columns:120px 1fr}
-.app.xl .fc-head h3,.app.xl .fc-head .v{font-size:20px}.app.xl .fc-read{min-height:130px}.app.xl .fc-read .fr-big{font-size:38px}.app.xl .fc-read .fr-k,.app.xl .fc-read .fr-dates{font-size:16px}.app.xl .fc-read .fr-sub{font-size:17px}.app.xl .fc-read{font-size:18px}.app.xl .rd-lbl,.app.xl .shr .pc{font-size:15px}.app.xl .subcost .cap3{font-size:18px}.app.xl .dhead h3{font-size:28px}
+.app.xl .fc-head h3,.app.xl .fc-head .v{font-size:20px}.app.xl .fc-read{min-height:130px}.app.xl .fc-read .fr-big{font-size:38px}.app.xl .fc-read .fr-k,.app.xl .fc-read .fr-dates{font-size:16px}.app.xl .fc-read .fr-sub{font-size:17px}.app.xl .fc-read{font-size:18px}.app.xl .rd-lbl,.app.xl .shr .pc{font-size:15px}.app.xl .rd-tick{font-size:14px}.app.xl .subcost .cap3{font-size:18px}.app.xl .dhead h3{font-size:28px}
 
 @media (prefers-reduced-motion:reduce){.app *,.app *::before,.app *::after{transition-duration:0s!important}}
 /* Press feedback (iOS 27 glass controls): a pressed glass control scales to 0.96 and brightens, then returns. The tab bar keeps its own lens.
@@ -801,7 +801,19 @@ function count(n, en, ru) {
   const form = new Intl.PluralRules('ru-RU').select(n);
   return `${n}\u00A0${form === 'one' ? ru[0] : form === 'few' ? ru[1] : ru[2]}`; /* the number keeps its noun on one line */
 }
-const pc = (n) => (S.lang === 'ru' ? `${n} %` : `${n}%`);
+/* Shares in percent with the largest remainder, so that the shown values add up to 100 (owner decision 2026-10-14). The result is an integer in units of 10^-places percent. The calendar has full views only (the sheets): two decimals; a compact surface would pass places = 0. The spoken value equals the shown value. */
+function shares(values, places = 2) {
+  const total = values.reduce((t, v) => t + v, 0), unit = 10 ** places;
+  if (!total) return values.map(() => 0);
+  const raw = values.map((v) => (v * 100 * unit) / total), base = raw.map((r) => Math.floor(r + 1e-9));
+  const missing = 100 * unit - base.reduce((t, v) => t + v, 0);
+  raw.map((r, i) => [r - base[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, Math.max(0, missing)).forEach(([, i]) => { base[i] += 1; });
+  return base;
+}
+const pctText = (n, places = 2) => {
+  const txt = (n / 10 ** places).toLocaleString(S.lang === 'ru' ? 'ru-RU' : 'en-GB', { minimumFractionDigits: places, maximumFractionDigits: places });
+  return S.lang === 'ru' ? `${txt}\u00A0%` : `${txt}%`;
+};
 const CHARGES = [['charge', 'charges'], ['списание', 'списания', 'списаний']];
 const SUBSC = [['subscription', 'subscriptions'], ['подписка', 'подписки', 'подписок']];
 const SIMILAR = [['similar charge', 'similar charges'], ['похожее списание', 'похожих списания', 'похожих списаний']];
@@ -1074,7 +1086,7 @@ function forecast() {
       { sel, smooth: true, name: msg('byMonthName', { span: spanLong(months[0], months[11]) }) });
   } else {
     const x = subs[sel] || subs[0];
-    read = read4(tr(subs[sel] ? 'Planned amount' : 'Largest'), fmtc(x.c100), `${esc(x.n)} · ${tr(x.cycle)} · ${count(x.k, ...CHARGES)}`, `<span>${msg('ofYear', { pct: pc(Math.round((x.c100 * 100) / year)) })}</span>`);
+    read = read4(tr(subs[sel] ? 'Planned amount' : 'Largest'), fmtc(x.c100), `${esc(x.n)} · ${tr(x.cycle)} · ${count(x.k, ...CHARGES)}`, `<span>${msg('ofYear', { pct: pctText(shares(subs.map((y) => y.c100))[subs.indexOf(x)]) })}</span>`);
     chart = radar(subs.map((y) => ({ c100: y.c100, label: mk(y), aria: msg('subAria', { name: y.n, amount: spoken(y.c100), cycle: tr(y.cycle === 'Yearly' ? 'yearly' : 'monthly') }) })),
       { sel, smooth: false, name: tr('Planned 12-month cost of each subscription') });
   }
@@ -1114,7 +1126,7 @@ function rvCharges() { /* every charge from today through 60 days, in date order
 }
 function rvDecisions() { /* a price change (decide by the day before) and a yearly renewal (decide by the day before) inside 60 days */
   const end = addDays(TODAY_ISO, RV_DAYS - 1), out = [];
-  Object.entries(RISES).forEach(([n, r]) => { const x = renewals().find((s) => s.n === n), iso = isoOf(r.y, r.m, r.d); if (x && iso > TODAY_ISO && iso <= end) out.push({ x, by: addDays(iso, -1), text: msg('rises', { a: fmtc(x.c100), b: fmtc(cents(r.v)), pct: pc(Math.round(((cents(r.v) - x.c100) * 100) / x.c100)) }) }); });
+  Object.entries(RISES).forEach(([n, r]) => { const x = renewals().find((s) => s.n === n), iso = isoOf(r.y, r.m, r.d); if (x && iso > TODAY_ISO && iso <= end) out.push({ x, by: addDays(iso, -1), text: msg('rises', { a: fmtc(x.c100), b: fmtc(cents(r.v)), pct: pctText(Math.round(((cents(r.v) - x.c100) * 10000) / x.c100)) }) }); });
   rvCharges().filter((c) => YEARLY.includes(c.x)).forEach((c) => out.push({ x: c.x, by: addDays(c.iso, -1), text: msg('renewsFor', { amount: fmtc(c.c100) }) }));
   return out.sort((a, b) => a.by.localeCompare(b.by));
 }
@@ -1172,7 +1184,7 @@ function rvComparison(months) {
   const range = (xs) => span(xs[0], xs.at(-1));
   const nextText = `${range(months)} · ${tr('Planned')}: ${fmtc(planned)}`, pastText = `${range(past)} · ${tr('Recorded subtotal')}: ${fmtc(known)}`;
   const coverage = [missing ? count(missing, ['month unavailable', 'months unavailable'], ['месяц недоступен', 'месяца недоступны', 'месяцев недоступны']) : '', partial ? msg('inProgress', { month: monthName(MONTH.m), date: dDay(MONTH.year, MONTH.m, TODAY.d) }) : ''].filter(Boolean).join(' · ');
-  const summary = incomplete ? `${tr('Incomplete')} · ${coverage}` : msg(planned >= known ? 'moreThan' : 'lessThan', { amount: fmtc(Math.abs(planned - known)), pct: known ? `, ${pc(Math.round((Math.abs(planned - known) * 100) / known))}` : '' });
+  const summary = incomplete ? `${tr('Incomplete')} · ${coverage}` : msg(planned >= known ? 'moreThan' : 'lessThan', { amount: fmtc(Math.abs(planned - known)), pct: known ? `, ${pctText(Math.round((Math.abs(planned - known) * 10000) / known))}` : '' });
   const cumulative = (xs) => { let n = 0; return xs.map((x) => x.c100 === null ? null : (n += x.c100)); }, P = cumulative(past), N = cumulative(months);
   const W = 320, H = 140, x0 = 4, x1 = W - 4, y1 = H - 18, top = Math.max(1, known, planned) * 1.08, X = (i) => x0 + (i / 11) * (x1 - x0), Y = (v) => y1 - (v / top) * (y1 - 10);
   const line = (xs) => xs.map((v, i) => v === null ? '' : `${i && xs[i - 1] !== null ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
@@ -1191,12 +1203,12 @@ function costsBody() {
   const sec = (title, body, right = '') => `<section class="rv-sec" aria-label="${esc(tr(title))}"><div class="sh2 rv-h"><span>${esc(tr(title))}</span>${right ? `<span>${right}</span>` : ''}</div>${body}</section>`;
   const card = (body) => `<div class="grp sv-card">${body}</div>`, f = (v) => v.toFixed(2);
   /* 0. the radial plan and the September ranked rows (they sat in the page card and pushed the day list about 1,500 pt down) */
-  const xs = renewals(), monthTotal = xs.reduce((t, x) => t + x.c100, 0), shareOf = (x) => Math.round((x.c100 * 100) / monthTotal);
+  const xs = renewals(), monthTotal = xs.reduce((t, x) => t + x.c100, 0), sharesOf = shares(xs.map((x) => x.c100));
   const strip = xs.map((x) => `<i style="flex:${x.c100};--sc:${tileColor(x)}"></i>`).join('');
-  const ranked = xs.map((x) => `<div class="cell rv-row">${rvMark(x)}<span class="k">${esc(x.n)}<small>${tr('Monthly')} · ${onDay(x.d)} · <span class="pc">${pc(shareOf(x))}</span></small></span><span class="v">${fmtc(x.c100)}</span></div>`).join('');
+  const ranked = xs.map((x) => `<div class="cell rv-row">${rvMark(x)}<span class="k">${esc(x.n)}<small>${tr('Monthly')} · ${onDay(x.d)} · <span class="pc">${pctText(sharesOf[xs.indexOf(x)])}</span></small></span><span class="v">${fmtc(x.c100)}</span></div>`).join('');
   const charges = months.reduce((t, x) => t + x.n, 0);
   const planSec = sec('Planned cost', card(`<p class="cap3 fc-cap">${span(months[0], months[11])} · ${tr('planned')} · ${count(charges, ...CHARGES)} · ${count(subs.length, ...SUBSC)}</p><div id="sub-forecast">${forecast()}</div>`));
-  const septSec = sec(msg('subsIn', { month: monthName(MONTH.m) }), card(`<div class="substrip" role="img" aria-label="${esc(`${tr('Share of each subscription')}: ` + xs.map((x) => `${x.n} ${pc(shareOf(x))}`).join(', '))}">${strip}</div>`) + `<div class="grp">${ranked}</div>`, fmtc(monthTotal));
+  const septSec = sec(msg('subsIn', { month: monthName(MONTH.m) }), card(`<div class="substrip" role="img" aria-label="${esc(`${tr('Share of each subscription')}: ` + xs.map((x, i) => `${x.n} ${pctText(sharesOf[i])}`).join(', '))}">${strip}</div>`) + `<div class="grp">${ranked}</div>`, fmtc(monthTotal));
   /* 1. renewal calendar */
   const tiles = months.map((mo, i) => `<div class="sv-tile${mo.c100 > avg * 1.15 ? ' high' : ''}" role="listitem" aria-label="${esc(msg('monthAria', { month: `${monthName(mo.m)} ${mo.y}`, amount: spoken(mo.c100), charges: count(mo.n, ...CHARGES) }))}"><span class="m" aria-hidden="true">${monthShort(mo.m)}</span><span class="v" aria-hidden="true">${fmtc(mo.c100).replace(/[.,]\d\d(?=\D*$)/, '')}</span><span class="d" aria-hidden="true">${mo.charges.map((c) => `<i${c.c100 >= big * 0.6 && c.c100 > 2000 ? ' class="lg"' : ''}></i>`).join('')}</span></div>`).join('');
   /* 2. charge stream: days from 1 Oct to 30 Sep */
@@ -1211,15 +1223,20 @@ function costsBody() {
   const axis = months.map((mo, i) => (i % 3 === 0 ? `<span style="left:${f(X(mo.y, mo.m, 1))}%">${monthShort(mo.m)}</span>` : '')).join('');
   /* 3. months by type: ink strengths by rank; the rows are the legend */
   const kindOf = (c) => (SUBS[c.id] ? SUBS[c.id].kind : c.kind) || 'other'; /* a September renewal keeps kind: 'renews' for the agenda; its type is in SUBS */
-  const types = Object.entries(subs.reduce((o, x) => { const k = kindOf(x); o[k] = (o[k] || 0) + x.c100; return o; }, {})).sort((p, q) => q[1] - p[1]);
-  const INK = [1, 0.7, 0.5, 0.34, 0.22, 0.14], rank = Object.fromEntries(types.map(([k], i) => [k, INK[Math.min(i, INK.length - 1)]]));
+  const allTypes = Object.entries(subs.reduce((o, x) => { const k = kindOf(x); o[k] = (o[k] || 0) + x.c100; return o; }, {})).sort((p, q) => q[1] - p[1]);
+  const top = allTypes.filter(([k]) => k !== 'other').slice(0, 4).map(([k]) => k); /* four types and Other: eight ink levels cannot be told apart (WC-24) */
+  const groupOf = (c) => (top.includes(kindOf(c)) ? kindOf(c) : 'other');
+  const otherSum = allTypes.filter(([k]) => !top.includes(k)).reduce((t, [, v]) => t + v, 0);
+  const types = [...allTypes.filter(([k]) => top.includes(k)), ...(otherSum ? [['other', otherSum]] : [])];
+  const INK = [1, 0.7, 0.5, 0.34, 0.22], rank = Object.fromEntries(types.map(([k], i) => [k, INK[Math.min(i, INK.length - 1)]]));
   const H = 120, max = Math.max(...months.map((mo) => mo.c100)) * 1.1, W = 100 / 12;
-  const cols = months.map((mo, i) => { let y = H; const parts = types.map(([k]) => [k, mo.charges.filter((c) => kindOf(c) === k).reduce((t, c) => t + c.c100, 0)]).filter(([, v]) => v).map(([k, v]) => { const hh = (v / max) * H; y -= hh; return `<rect class="sv-seg" x="${f(i * W + W * 0.18)}" y="${f(y + 0.6)}" width="${f(W * 0.64)}" height="${f(Math.max(0.5, hh - 1.2))}" style="opacity:${rank[k]}"/>`; }).join(''); return `${parts}<rect fill="url(#rv-hatch)" x="${f(i * W + W * 0.18)}" y="${f(y)}" width="${f(W * 0.64)}" height="${f(H - y)}"/>`; }).join('');
-  const legend = `<div class="grp">${types.map(([k, v]) => `<div class="cell"><span class="sv-sw" style="opacity:${rank[k]}" aria-hidden="true"></span><span class="k">${typeName(k)}</span><span class="v">${fmtc(v)} · ${pc(Math.round((v * 100) / year))}</span></div>`).join('')}</div>`;
+  const cols = months.map((mo, i) => { let y = H; const parts = types.map(([k]) => [k, mo.charges.filter((c) => groupOf(c) === k).reduce((t, c) => t + c.c100, 0)]).filter(([, v]) => v).map(([k, v]) => { const hh = (v / max) * H; y -= hh; return `<rect class="sv-seg" x="${f(i * W + W * 0.18)}" y="${f(y + 0.6)}" width="${f(W * 0.64)}" height="${f(Math.max(0.5, hh - 1.2))}" style="opacity:${rank[k]}"/>`; }).join(''); return `${parts}<rect fill="url(#rv-hatch)" x="${f(i * W + W * 0.18)}" y="${f(y)}" width="${f(W * 0.64)}" height="${f(H - y)}"/>`; }).join('');
+  const typeShares = shares(types.map(([, v]) => v));
+  const legend = `<div class="grp">${types.map(([k, v], i) => `<div class="cell"><span class="sv-sw" style="opacity:${rank[k]}" aria-hidden="true"></span><span class="k">${typeName(k)}</span><span class="v">${fmtc(v)} · ${pctText(typeShares[i])}</span></div>`).join('')}</div>`;
   /* 4. Full future and historical twelve-month windows; unavailable history stays incomplete. */
   const cmp = rvComparison(months);
   /* 5. share of September spending */
-  const spent = cents(sum(RECORDED)), share = Math.round((avg * 100) / spent);
+  const spent = cents(sum(RECORDED)), share = Math.round((avg * 10000) / spent); /* units of 0.01 percent */
   /* 6. a month or 12 months for the rows */
   const per = `<div class="seg sv-per" role="group" aria-label="${tr('Show amounts')}">${[['year', 'In 12 months'], ['month', 'A month']].map(([k, t]) => `<button type="button" data-rv-per="${k}" aria-pressed="${RV.per === k}">${tr(t)}</button>`).join('')}</div>`;
   const rows = `<div class="grp">${subs.map((x) => `<div class="cell rv-row">${rvMark(x)}<span class="k">${esc(x.n)}<small>${RV.per === 'month' ? tr('Average a month') : msg('in12', { charges: count(x.k, ...CHARGES) })}</small></span><span class="v">${fmtc(RV.per === 'month' ? halfEven(x.c100, 12) : x.c100)}</span></div>`).join('')}</div>`;
@@ -1233,7 +1250,7 @@ function costsBody() {
     + sec('Charge stream', card(`<div class="sv-stream" role="list" aria-label="${tr('Charges of each subscription over the next 12 months')}">${stream}</div><div class="sv-axis" aria-hidden="true"><span></span><div>${axis}</div></div><p class="foot2 sv-key">${tr('A bar runs from the first to the last planned charge; a dot is a charge; a triangle is a price change.')}</p>`))
     + sec('By type', card(`<svg class="sv-stack" viewBox="0 0 100 ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(`${tr('Planned cost by month and type.')} ${types.map(([k, v]) => `${typeName(k)} ${fmtc(v)}`).join(', ')}`)}">${cols}</svg><div class="sv-ml" aria-hidden="true">${months.map((mo) => `<span>${monthInitial(mo.m)}</span>`).join('')}</div>`) + legend)
     + sec('Compared with the last 12 months', card(cmp))
-    + sec('Share of the month', `<div class="grp"><div class="cell"><span class="k">${msg('ofSpending', { month: monthName(MONTH.m) })}<small>${msg('ofDays', { n: fmtc(avg), total: fmtc(spent) })}</small></span><span class="v">${pc(share)}</span></div></div><p class="foot2">${msg('shareKey', { month: monthName(MONTH.m) })}</p>`)
+    + sec('Share of the month', `<div class="grp"><div class="cell"><span class="k">${msg('ofSpending', { month: monthName(MONTH.m) })}<small>${msg('ofDays', { n: fmtc(avg), total: fmtc(spent) })}</small></span><span class="v">${pctText(share)}</span></div></div><p class="foot2">${msg('shareKey', { month: monthName(MONTH.m) })}</p>`)
     + sec('By subscription', per + rows)
     + sec('What if', what);
 }

@@ -226,7 +226,7 @@ class UpcomingMockupSubscriptionTests(unittest.TestCase):
             const order = sept.querySelectorAll('.rv-row').map((r) => r.querySelector('.k').textContent.replace(/Monthly.*$/, ''));
             assert.deepEqual(order, ['Internet', 'YouTube Premium', 'Netflix', 'Mobile plan', 'Spotify', 'Duolingo', 'iCloud+']);
             const pcs = sept.querySelectorAll('.pc').map((p) => p.textContent);
-            assert.deepEqual(pcs, ['30%', '16%', '16%', '14%', '12%', '8%', '4%']);
+            assert.deepEqual(pcs, ['30.05%', '15.68%', '15.68%', '14.48%', '12.06%', '8.44%', '3.61%'], 'two decimals, largest remainder, 100.00 in all');
             assert.ok(sept.querySelectorAll('.rv-row')[0].textContent.includes('Monthly · on the 2nd'));
             assert.equal(sept.querySelectorAll('.substrip i').length, 7);
             const spokes = () => qa('#sub-forecast .rd-lbl');
@@ -262,11 +262,11 @@ class UpcomingMockupSubscriptionTests(unittest.TestCase):
             assert.equal(q('[data-rv="sub"]').getAttribute('aria-pressed'), 'true');
             assert.equal(spokes().length, 9, 'one spoke per subscription, the yearly ones included');
             assert.deepEqual(spokes().map((x) => x.getAttribute('aria-label').split(',')[0]), ['Internet', 'Netflix', 'YouTube Premium', 'Mobile plan', 'Spotify', 'Duolingo', 'Antivirus', 'iCloud+', 'Domain name']);
-            assert.equal(readout(), 'Largest€298.80Internet · Monthly · 12 charges28% of the 12-month total');
+            assert.equal(readout(), 'Largest€298.80Internet · Monthly · 12 charges28.21% of the 12-month total');
             assert.equal(ticks(), '€100|€200|€300');
             assert.ok(!q('#sub-forecast .rd svg path.rd-edge').getAttribute('d').includes('C'), 'separate subscriptions draw straight edges');
             spokes()[6].click();
-            assert.equal(readout(), 'Planned amount€39.99Antivirus · Yearly · 1 charge4% of the 12-month total');
+            assert.equal(readout(), 'Planned amount€39.99Antivirus · Yearly · 1 charge3.78% of the 12-month total');
             q('[data-rv="month"]').click();
             assert.equal(spokes().length, 12);
             assert.equal(q('#sub-forecast .rd.has-sel'), null, 'changing the view clears the selection');

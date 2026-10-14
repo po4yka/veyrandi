@@ -47,7 +47,6 @@ class CalendarAuditOct14(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return result.stdout
 
-    # WC-03: marks are drawn in a space that does not stretch; a stretched circle is a flat ellipse.
     def test_wc03_charge_stream_marks_are_not_stretched(self):
         self.run_script("""
             openCosts();
@@ -63,7 +62,6 @@ class CalendarAuditOct14(unittest.TestCase):
             assert.equal(q('.sv-chg').tagName, 'SPAN', 'the triangle is not drawn in the stretched space');
         """)
 
-    # WC-12: the count under a day is 11 pt or more and the Today pill leaves it room (layout is checked in a render; this guards the sizes).
     def test_wc12_day_counts_are_readable_and_the_today_pill_is_compact(self):
         css = MOCKUP.read_text(encoding="utf-8")
         count = re.search(r"\.cal \.c \.cnt\{[^}]*font:\d+ (\d+)px", css)
@@ -76,7 +74,6 @@ class CalendarAuditOct14(unittest.TestCase):
         self.assertLessEqual(int(pill.group(2)), 4, "a compact pill: at most 4 pt of horizontal padding")
         self.assertLessEqual(int(pill.group(3)), 3)
 
-    # WC-30: the Recorded list opens at the selected day, not at 1 Sep.
     def test_wc30_recorded_list_opens_at_the_selected_day(self):
         self.run_script("""
             const proto = Object.getPrototypeOf(app.document);
@@ -91,6 +88,83 @@ class CalendarAuditOct14(unittest.TestCase):
             app.run("S.view = 'planned'; S.day = 24; render();");
             assert.deepEqual(calls, [], 'the Planned page opens on its lead');
         """)
+
+    def test_decision3_cost_views_show_two_decimal_shares_that_sum_to_100(self):
+        renewals = [Decimal(v) for v in ("24.90", "12.99", "12.99", "12.00", "9.99", "6.99", "2.99")]  # Internet, YouTube, Netflix, Mobile plan, Spotify, Duolingo, iCloud+
+        expected = largest_remainder(renewals)
+        self.assertEqual(sum(expected), Decimal("100.00"))
+        shown = ["%s%%" % v for v in expected]
+        output = self.run_script("""
+            openCosts();
+            const sept = q('.rv-sheet [aria-label="Subscriptions in September"]');
+            console.log(JSON.stringify({ pcs: sept.querySelectorAll('.pc').map((p) => p.textContent), strip: sept.querySelector('.substrip').getAttribute('aria-label') }));
+        """)
+        data = json.loads(output)
+        self.assertEqual(data["pcs"], shown)
+        for text in shown:
+            self.assertIn(text, data["strip"], "the spoken value equals the shown value")
+        # By type: the legend shares sum to 100.00 and the month share is one two-decimal ratio
+        output = self.run_script("""
+            openCosts();
+            const legend = q('.rv-sheet [aria-label="By type"]').querySelectorAll('.cell .v').map((v) => v.textContent);
+            const share = q('.rv-sheet [aria-label="Share of the month"]').textContent;
+            console.log(JSON.stringify({ legend, share }));
+        """)
+        data = json.loads(output)
+        total = sum(Decimal(re.search(r"([\d.]+)%$", v).group(1)) for v in data["legend"])
+        self.assertEqual(total, Decimal("100.00"), data["legend"])
+        for v in data["legend"]:
+            self.assertRegex(v, r"\d\.\d\d%$")
+        month_ratio = (Decimal(8827) / Decimal(137822) * 100).quantize(Decimal("0.01"))
+        self.assertIn("%s%%" % month_ratio, data["share"])
+        self.assertIn("€88.27 of €1,378.22", data["share"], "the detail shows the exact ratio")
+
+    def test_decision3_radial_readout_and_russian_format(self):
+        years = [Decimal(v) for v in ("298.80", "166.88", "155.88", "144.00", "119.88", "83.88", "39.99", "35.88", "14.00")]  # the nine subscriptions over 12 months, largest first
+        expected = largest_remainder(years)
+        self.assertEqual(sum(expected), Decimal("100.00"))
+        output = self.run_script("""
+            openCosts();
+            q('[data-rv="sub"]').click();
+            const first = q('#sub-forecast .fc-read').textContent;
+            console.log(JSON.stringify({ first }));
+        """)
+        self.assertIn("%s%% of the 12-month total" % expected[0], json.loads(output)["first"])
+        output = self.run_script("""
+            app.run("S.lang = 'ru'; render();");
+            openCosts();
+            console.log(JSON.stringify({ pcs: q('.rv-sheet [aria-label="Сентябрь"], .rv-sheet').textContent.match(/\\d+,\\d\\d\\s%/g) }));
+        """)
+        self.assertTrue(json.loads(output)["pcs"], "Russian shares use a comma and a space before the sign")
+
+    def test_wc23_radial_targets_and_tick_text(self):
+        css = MOCKUP.read_text(encoding="utf-8")
+        label = re.search(r"\.rd-lbl\{[^}]*min-width:(\d+)px;min-height:(\d+)px", css)
+        self.assertGreaterEqual(int(label.group(1)), 44)
+        self.assertGreaterEqual(int(label.group(2)), 44)
+        tick = re.search(r"\.rd-tick\{font:\d+ (\d+)px", css)
+        self.assertGreaterEqual(int(tick.group(1)), 11)
+        self.assertRegex(css, r"\.app\.xl \.rd-tick\{font-size:1[3-9]px")
+        self.run_script("""
+            openCosts();
+            const months = app.run('fcMonths()').map((m) => m.c100);
+            const max = Math.max(...months);
+            assert.equal(months.filter((c) => c === max).length, 1, 'one largest month: the claim is true');
+            assert.ok(/Largest in November: €123\\.84/.test(q('#sub-forecast .fc-read').textContent));
+        """)
+
+    def test_wc24_by_type_has_at_most_five_ink_levels(self):
+        output = self.run_script("""
+            openCosts();
+            const sec = q('.rv-sheet [aria-label="By type"]');
+            const names = sec.querySelectorAll('.cell .k').map((k) => k.textContent);
+            const levels = new Set(sec.querySelectorAll('.sv-seg').map((r) => r.getAttribute('style')));
+            console.log(JSON.stringify({ names, levels: [...levels] }));
+        """)
+        data = json.loads(output)
+        self.assertEqual(len(data["names"]), 5, data)
+        self.assertEqual(data["names"][-1], "Other")
+        self.assertLessEqual(len(data["levels"]), 5, data)
 
 
 if __name__ == "__main__":

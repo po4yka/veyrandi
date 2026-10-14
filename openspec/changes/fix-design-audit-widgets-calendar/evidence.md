@@ -72,3 +72,9 @@ Render files are in `.local-output/fix-widgets-calendar/` (ignored by git).
 
 - Red: `test_calendar_audit_oct14.py::test_wc30_recorded_list_opens_at_the_selected_day` failed (no scroll to the selected day). Green: 3 passed.
 - The other calendar template modules stub `scrollTo` now: `test_upcoming_*.py` 28 passed; `test_mockup_design_audit_p2_calendar.py` 15 passed (539 s under load).
+
+## Owner decision 3, WC-23, WC-24
+
+- Red: four tests of `test_calendar_audit_oct14.py` failed on the whole percents, 32 pt labels, 10 pt ticks, and eight type levels. Green: 7 passed.
+- Independent expectation: `largest_remainder()` in the test computes the shares with `Decimal`; the September rows, the legend (30.47, 28.21, 13.60, 11.32, 16.40, sum 100.00), the radial readout, the share of the month (6.40), and the price rise (7.70) match it. `test_upcoming_*.py`: 28 passed after their expectations moved.
+- WC-23 "Largest in November" declined: November is the unique maximum (checked in the test). Renders: `wc24-after.png`, `wc23-after.png`.

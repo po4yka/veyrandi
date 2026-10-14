@@ -19,7 +19,7 @@
 - [x] 2.2 WC-04: 12-month comparison with two figures and date ranges.
 - [x] 2.3 WC-05, WC-12: Planned view order, collapsed cost card, today pill and counts.
 - [ ] 2.4 WC-09, WC-21, WC-22, WC-25: add subscription suggestions, entry shapes, page titles, review copy.
-- [ ] 2.5 WC-23, WC-24: radial plot targets and text, By type columns.
+- [x] 2.5 WC-23, WC-24: radial plot targets and text, By type columns.
 - [x] 2.6 WC-30: Recorded view opens on the selected day.
 - [ ] 2.7 WC-26: calendar hidden mode (add or decline).
 
