@@ -12980,6 +12980,23 @@
           }
         }
       }
+    },
+    "Account %lld · %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account %lld · %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Счёт %lld · %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

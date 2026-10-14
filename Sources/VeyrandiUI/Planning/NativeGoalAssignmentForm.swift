@@ -169,7 +169,7 @@
                 Text.shell("Unassigned pool").tag(Optional("pool"))
                     .accessibilityIdentifier("native.goal.assignment.source.pool")
                 ForEach(eligibleUnits, id: \.id) { unit in
-                    Text(verbatim: accountName(unit) + " · " + unit.currency.code)
+                    Text(verbatim: accountName(unit))
                         .tag(Optional(unit.id.rawValue.uuidString))
                         .accessibilityIdentifier("native.goal.assignment.source." + unit.id.rawValue.uuidString)
                 }
@@ -243,7 +243,12 @@
             }
         }
         private func accountName(_ unit: AccountUnit) -> String {
-            ledger.book?.accounts.first(where: { $0.id == unit.account.id })?.name ?? ""
+            guard let book = ledger.book else { return Localizer(locale: displayLocale)("Unavailable") }
+            return
+                (try? NativeAccountUnitLabel.text(
+                    for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden,
+                    locale: displayLocale))
+                ?? Localizer(locale: displayLocale)("Unavailable")
         }
         private var amount: Money? {
             guard let currency, input.source != nil else { return nil }

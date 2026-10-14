@@ -5,6 +5,8 @@
     struct NativeFundingSourceLabel: View {
         let source: FundingSource
         let book: LedgerBook?
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
         var body: some View {
             switch source {
             case .pool: Text.shell("Unassigned pool")
@@ -13,11 +15,8 @@
             }
         }
         private func accountName(_ reference: ScopedReference<AccountUnit>) -> String? {
-            guard let book, reference.spaceID == book.spaceID,
-                let unit = book.units.first(where: { $0.id == reference.id }),
-                let account = book.accounts.first(where: { $0.id == unit.account.id })
-            else { return nil }
-            return account.name + " · " + unit.currency.code
+            guard let book else { return nil }
+            return try? NativeAccountUnitLabel.text(for: reference, in: book, hidden: hidden, locale: locale)
         }
     }
 #endif

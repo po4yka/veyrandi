@@ -33,10 +33,14 @@
                                     Text.shell(LocalizedStringKey(operation.kind.rawValue.capitalized))
                                     Text(verbatim: Localizer(locale: locale).money(operation.amount)).monospacedDigit()
                                 }
-                                if let account = entry.ledger.book?.accounts.first(where: {
-                                    $0.id == operation.source.account.id
-                                }) {
-                                    Text(verbatim: account.name).foregroundStyle(.secondary)
+                                if let book = entry.ledger.book {
+                                    Text(
+                                        verbatim: (try? NativeAccountUnitLabel.text(
+                                            for: .init(
+                                                spaceID: operation.source.metadata.spaceID, id: operation.source.id),
+                                            in: book, hidden: hidden, locale: locale))
+                                            ?? Localizer(locale: locale)("Unavailable")
+                                    ).foregroundStyle(.secondary)
                                 }
                             }
                         }

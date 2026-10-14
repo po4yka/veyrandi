@@ -131,8 +131,11 @@
         @Environment(\.amountsHidden) private var hidden
 
         private var accountName: String {
-            let unit = ledger.book?.units.first { $0.id == movement.accountUnit.id }
-            return ledger.book?.accounts.first { $0.id == unit?.account.id }?.name ?? movement.amount.currency.code
+            guard let book = ledger.book else { return Localizer(locale: locale)("Unavailable") }
+            return
+                (try? NativeAccountUnitLabel.text(
+                    for: movement.accountUnit, in: book, hidden: hidden, locale: locale))
+                ?? Localizer(locale: locale)("Unavailable")
         }
 
         var body: some View {

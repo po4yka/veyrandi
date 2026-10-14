@@ -306,14 +306,20 @@
             Picker(selection: binding(selection, fallback: nil)) {
                 Text.shell("Choose account").tag(Optional<ScopedReference<AccountUnit>>.none)
                 ForEach(units, id: \.id) { unit in
-                    let account = entry.ledger.book?.accounts.first { $0.id == unit.account.id }
-                    Text(verbatim: "\(account?.name ?? "") · \(unit.currency.code)")
+                    Text(verbatim: accountUnitLabel(unit))
                         .tag(Optional(ScopedReference<AccountUnit>(spaceID: entry.ledger.spaceID, id: unit.id)))
                 }
             } label: {
                 Text.shell(title)
             }
             .accessibilityIdentifier(identifier)
+        }
+        private func accountUnitLabel(_ unit: AccountUnit) -> String {
+            guard let book = entry.ledger.book else { return Localizer(locale: locale)("Unavailable") }
+            return
+                (try? NativeAccountUnitLabel.text(
+                    for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale))
+                ?? Localizer(locale: locale)("Unavailable")
         }
         private func amountField(
             _ title: LocalizedStringKey, keyPath: WritableKeyPath<NativeEntryDraft, String>, identifier: String
