@@ -27,7 +27,10 @@ extension LedgerBook {
 
 extension LedgerCommandOperation {
     func requireFinancialOwnerSpace(_ spaceID: SpaceID) throws {
-        if case .investmentAsset(let value) = self {
+        if case .reviewedInvestmentTrade(let value) = self {
+            try value.source.position.metadata.require(spaceID: spaceID)
+            try value.event.metadata.require(spaceID: spaceID)
+        } else if case .investmentAsset(let value) = self {
             try value.asset.metadata.require(spaceID: spaceID)
         } else if case .investmentHolding(let value) = self {
             try value.position.metadata.require(spaceID: spaceID)
@@ -47,6 +50,16 @@ extension LedgerBook {
         if command.operations.contains(where: { if case .reviewedDebtSettlement = $0 { true } else { false } }) {
             guard command.operations.count == 1 else {
                 throw DomainValidationError.invalidValue("debt repayment requires separate review")
+            }
+        }
+    }
+}
+
+extension LedgerBook {
+    func requireInvestmentTradeAlone(_ command: LedgerCommand) throws {
+        if command.operations.contains(where: { if case .reviewedInvestmentTrade = $0 { true } else { false } }) {
+            guard command.operations.count == 1 else {
+                throw DomainValidationError.invalidValue("investment trade requires separate review")
             }
         }
     }

@@ -7,6 +7,7 @@ extension LedgerBook {
             return LedgerCommandApplication(book: self, result: prior.result, replayed: true)
         }
         try requireSingleRemoval(command)
+        try requireInvestmentTradeAlone(command)
         try requireDebtRepaymentAlone(command)
         try requireReviewedFundingAlone(command)
         let targets = try commandTargets(command)
@@ -73,6 +74,11 @@ extension LedgerBook {
     func commandTargets(_ command: LedgerCommand) throws -> [LedgerEntityReference] {
         try command.operations.flatMap { operation -> [LedgerEntityReference] in
             switch operation {
+            case .reviewedInvestmentTrade(let review):
+                return [
+                    .assetPosition(.init(spaceID: spaceID, id: review.source.position.id)),
+                    .event(.init(spaceID: spaceID, id: review.event.id)),
+                ]
             case .reviewedDebtSettlement(let review):
                 return [
                     .debt(.init(spaceID: spaceID, id: review.source.debt.id)),

@@ -3,6 +3,7 @@ import Foundation
 extension LedgerCommandWorkingRead {
     mutating func updateInvestmentOwner(_ operation: LedgerCommandOperation, at instant: Date) throws {
         switch operation {
+        case .reviewedInvestmentTrade(let value): try acceptInvestmentTrade(value, at: instant)
         case .investmentAsset(let value): try updateInvestmentAsset(value, at: instant)
         case .investmentHolding(let value): try updateInvestmentHolding(value, at: instant)
         default: throw DomainValidationError.invalidValue("investment owner command")

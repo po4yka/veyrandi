@@ -41,6 +41,7 @@
             switch operation {
             case .investmentAsset(let value): investmentAsset(value)
             case .investmentHolding(let value): investmentHolding(value)
+            case .reviewedInvestmentTrade(let value): trade(value)
             case .reviewedDebtSettlement(let value): repayment(value)
             case .debt(let value): debt(value)
             case .account(let value): Text(verbatim: value.name)
@@ -186,5 +187,30 @@
                 }
             }
         }
+    }
+
+    extension NativeReviewedCommandContent {
+        @ViewBuilder private func trade(_ value: ReviewedInvestmentTrade) -> some View {
+            Text.shell(value.trade.terms.side == .buy ? "Buy" : "Sell")
+            let asset = ledger.financialRead?.ledger.capital.assets.first {
+                $0.asset.id == value.source.position.asset.id
+            }
+            if let asset {
+                if !hidden { Text(verbatim: asset.asset.definition.name) }
+                LabeledContent {
+                    if hidden {
+                        Text.shell("Amounts are hidden")
+                    } else {
+                        Text(verbatim: value.trade.terms.quantity.canonicalString)
+                    }
+                } label: {
+                    Text.shell("Trade quantity")
+                }
+                money(value.trade.terms.gross); money(value.trade.terms.fees)
+                date(value.trade.terms.date)
+                event(value.event)
+            }
+        }
+
     }
 #endif

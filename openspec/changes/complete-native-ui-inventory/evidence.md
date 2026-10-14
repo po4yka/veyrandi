@@ -447,3 +447,11 @@ The current investment schema opens a fresh development ledger and space identit
 - Matching now normalizes through the same TimeZone initializer used by preparation. Invalid or genuinely different zones still reject; source identity and financial effects do not change.
 - Independent gated green `planning-clock-commit/.local-output/planning-clock-independent.log`: five methods, three methods in two suites and four Application methods; exit 0. Agent isolated clock capture covers24 cases.
 - Scoped strict lint/format and regenerated graph passed. Named cash-budget operation cardinality remains a separate confirmed fix.
+
+
+### Atomic local investment trades
+
+- Reviewed buys/sells bind full source/store/principal/access/generation, original owner, cash unit, stable event/movement/trade/lot identities and financial day. Local accounting records grant no broker execution authority.
+- Independent gated green `investment-trade-commit/.local-output/trade-independent.log`: ten actual-store/Core methods in five suites and seven Application methods including debt regressions, exit 0. Agent broader trade suite passed142 methods.
+- Worked records verify buy5/gross60/fee2 changes cash500 to438 and quantity10 to15/full basis100 to162; sale3/gross45/fee1 changes cash to482, quantity to12/FIFO basis to132/realized gain14. Failure, read-only, original replay and same-generation cash ownership guards are covered.
+- Closed wire/scope/trusted-basis/native review consumers are updated. Scoped strict lint/format and regenerated graph passed. Native trade forms and actual positive buy/sell journeys remain separate work.
