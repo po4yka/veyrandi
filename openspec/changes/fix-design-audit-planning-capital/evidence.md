@@ -104,3 +104,9 @@ Declined findings are listed here with the reason.
 - Red: `test_radial_plot_labels_are_44_pt_targets_and_its_ticks_scale_with_the_text` (headless Chrome, normal and xxL) and `test_the_radial_readout_does_not_name_one_of_several_equal_months_as_the_largest`: the spoke labels were 32 × 32 pt, the ring ticks were svg text at 10 px that did not follow the text size, and the readout said "Largest in November: €65.87" although 11 of 12 months cost €65.87.
 - Fix: the labels are 44 × 44 pt targets; the ring ticks are HTML text (12 pt, 15 pt at xxL, with a halo) positioned over the plot; the readout says "11 months share the largest amount: €65.87" (RU «Наибольшая сумма в 11 месяцах») when months tie, and names a month only when one month is the largest. The calendar mockup fixed WC-23 in its own file by font size and declined the sentence because its maximum is unique; the root fixture has a tie, so the sentence changes here.
 - Green: the same module, 18 tests; `test_root_mockup_sub_*` 37 (one expected readout changed with the sentence). Render: `.local-output/fix-pc/radial-after.png`.
+
+## PC-15 Capital records page converted amounts
+
+- Red: `test_converted_positions_on_the_capital_records_page_carry_the_estimate_mark`: Cash showed €157.50 and Lari account €822.50 (both converted from lari) with no mark, and the net worth hero that sums them had none.
+- Fix: a position built from a non-EUR balance or a non-EUR debt carries "≈" before its figure, and the net worth hero carries the mark when any position is converted (owner decision 4). A euro account has none.
+- Green: the new test passes; the module of this lane passes.

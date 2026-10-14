@@ -25,7 +25,7 @@
 - [x] 3.3 PC-12 Empty and duplicate headings.
 - [x] 3.4 PC-13 Charge stream dots.
 - [x] 3.5 PC-14 Radial plot.
-- [ ] 3.6 PC-15 Capital records page converted amounts.
+- [x] 3.6 PC-15 Capital records page converted amounts.
 - [ ] 3.7 PC-16 Debts on Capital and the debt list.
 - [ ] 3.8 PC-17 Ahead of even pace wording.
 - [ ] 3.9 PC-19 Subscriptions list search.

@@ -333,6 +333,16 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             }
         """)
 
+    # PC-15
+    def test_converted_positions_on_the_capital_records_page_carry_the_estimate_mark(self):
+        self.assert_script("""
+            run("S.screen='capital'; render()"); run("UI.page='lf-capital'; render()");
+            const body = flat('#scroll');
+            assert.ok(/Cash\\s*≈\\s?€157\\.50/.test(body) && /Lari account\\s*≈\\s?€822\\.50/.test(body), 'converted accounts carry the mark: ' + body.slice(0, 300));
+            assert.ok(/Everyday\\s*€2,180\\.00/.test(body) && !/≈\\s?€2,180/.test(body), 'a euro account does not');
+            assert.ok(q('.hero .approx'), 'the net worth that sums them carries it too');
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """
