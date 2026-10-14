@@ -146,3 +146,9 @@ Declined findings are listed here with the reason.
 - Red: `test_record_detail_does_not_repeat_the_hero_or_show_empty_rows`: an €18-class purchase page repeated the hero in an Amount row and showed "Existing disputes 0" and "Return by None".
 - Fix: the Amount row is gone (Currency, Account, Type, Date stay; a converted record keeps its Conversion group); "Existing disputes" shows only when a dispute exists; the Return by row is an "Add return date" action until a date exists (RU «Добавить дату возврата»), so the action stays reachable.
 - Green: audit module 28 tests; purchase_decision, connection workflows, taste_records pass.
+
+## OT-18 Transfer message
+
+- Red: `test_transfer_form_names_a_missing_amount_once`: an empty Transfer form printed "Enter an amount above zero." under Sent and again in the docked Save reason.
+- Fix: the Sent field says nothing before input, as the expense form already does ("the docked Save says why it is grey"). A typed zero still shows one reason.
+- Green: audit module 29 tests; 60 transfer tests of the records module pass.

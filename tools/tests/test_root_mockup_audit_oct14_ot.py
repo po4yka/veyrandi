@@ -372,6 +372,17 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.ok(/Add return date/.test(detail), 'as an action, not as an empty value');
         """)
 
+    # OT-18
+    def test_transfer_form_names_a_missing_amount_once(self):
+        self.assert_script("""
+            click('add'); click('entry:Expense'); click('entry-type:Transfer');
+            const times = () => (text('[role="dialog"]').match(/Enter an amount above zero\\./g) || []).length;
+            assert.equal(times(), 1, 'an empty amount: the docked Save says why it is grey, and the field says nothing before input');
+            assert.ok(q('.rec-dock .why').textContent.includes('Enter an amount above zero.'));
+            const input = q('#entry-amount'); input.value = '0'; input.dispatchEvent({ type: 'input', bubbles: true });
+            assert.equal(times(), 1, 'after an input of zero the reason still shows once: ' + times());
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

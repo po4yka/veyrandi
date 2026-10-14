@@ -9780,7 +9780,7 @@ function recXferAmountBlock(d, side) {
   return `<p class="rec-lab" id="${id}-lab">${esc(tr(from ? 'Sent' : 'Received'))}</p><div class="rec-amt${hiddenAmounts ? ' hid' : ''}">${btn}<input id="${id}" inputmode="decimal" autocomplete="off" aria-labelledby="${id}-lab" aria-describedby="${from ? 'rec-amt-help' : 'rec-amt-to-help'}" placeholder="${esc(recAmtZero(cur))}" value="${esc(value)}" style="font-size:${recAmtSize(value.length)}px"${readonly ? ' readonly' : ''}${bad ? ' aria-invalid="true"' : ''}></div>`;
 }
 function recXferHelps(d, q) { /* [Sent help, Received help] as {text, bad} */
-  const e = q.sentParse.error, sent = e === 'decimals' ? { text: recDecimalsText(d.cur), bad: true } : e === 'large' ? { text: tr('This amount is too large.'), bad: true } : (e === 'zero' || e === 'invalid') && d.amount.trim() ? { text: tr('Enter an amount above zero.'), bad: true } : { text: e ? tr('Enter an amount above zero.') : '', bad: false };
+  const e = q.sentParse.error, sent = e === 'decimals' ? { text: recDecimalsText(d.cur), bad: true } : e === 'large' ? { text: tr('This amount is too large.'), bad: true } : (e === 'zero' || e === 'invalid') && d.amount.trim() ? { text: tr('Enter an amount above zero.'), bad: true } : { text: '', bad: false }; /* OT-18: no message before input, as in the expense form; the docked Save says why it is grey */
   let recv = { text: '', bad: false };
   if (!q.cross) recv = { text: tr('Same currency. Both sides match.'), bad: false };
   else if (q.toError) recv = { text: q.toError === 'decimals' ? recDecimalsText(d.toCur) : tr('Enter an amount above zero.'), bad: true };
