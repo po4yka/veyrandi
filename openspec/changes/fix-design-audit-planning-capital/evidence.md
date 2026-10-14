@@ -46,3 +46,9 @@ Declined findings are listed here with the reason.
 - Fix: the page follows the story rules of DESIGN.md section 7: a neutral cover titled "Debt-free in January 2027" (RU «Долг погашен: январь 2027»; "Debt remains after the plan" when the horizon ends with a balance), four short paragraphs (what the plan pays and over how many months, interest or none with "≈", the payment order, what remains), a stale-source paragraph when the debts changed, then the Payment schedule as source rows. Hidden mode keeps the cover and one sentence. With no saved plan the page says so and offers "Run a repayment scenario".
 - Green: the same module, 7 tests; `test_capital_life_workflows` 32 tests. Render: `.local-output/fix-pc/payoff-after.png`.
 - Hand-off: AS-22 lists the same page for the Analytics lane; this commit covers the story page itself.
+
+## PC-07 Envelope row target
+
+- Red: `test_an_envelope_row_opens_the_limit_not_a_placeholder`: an envelope row had no route, so it opened the sheet "Read-only demo detail. Changes to this item are not included in this preview."
+- Fix: a writer's row opens Edit budget on that envelope (`env-edit`, the same sheet as the budget editor, with the Limit field); a viewer's row opens a sheet with Limit, Spent so far, and Over the limit or Left in the envelope (`env-view`). The hidden-mode rows keep their private route.
+- Green: the same module, 8 tests; `test_root_mockup_taste_records` 11 and `test_root_mockup_budget` 7.

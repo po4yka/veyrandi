@@ -158,6 +158,25 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             assert.ok(q('.scover') && /Amounts are hidden/.test(body) && !/€/.test(body), 'hidden mode keeps the cover and shows one sentence: ' + body);
         """)
 
+    # PC-07
+    def test_an_envelope_row_opens_the_limit_not_a_placeholder(self):
+        self.assert_script("""
+            run("S.screen='planning'; render()");
+            const rows = qa('[data-action^="env-"]');
+            assert.ok(rows.length >= 3, 'every envelope row has its own route, not the placeholder detail');
+            assert.ok(!qa('.row-main').some((r) => /^envelope:/.test(r.dataset.detailKey || '') && r.dataset.action === 'detail'), 'no envelope row opens the placeholder');
+            click('env-edit:transport');
+            let d = dialog();
+            assert.ok(/Transport/.test(d) && q('#bud-limit'), 'the writer lands on the limit of that envelope: ' + d.slice(0, 200));
+            assert.ok(!/Read-only demo detail/.test(d));
+            run("closeSheet(true); S.detail='ro'; render()");
+            click('env-view:transport');
+            d = dialog();
+            assert.ok(/Transport/.test(d) && /€30\\.00/.test(d) && /€66\\.22/.test(d) && !/Read-only demo detail/.test(d), 'a viewer sees the figures of the envelope: ' + d);
+            run("S.lang='ru'; render()"); click('env-view:transport');
+            assert.ok(/Сверх лимита/.test(dialog()) && !/Over the limit/.test(dialog()), 'RU: ' + dialog());
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """

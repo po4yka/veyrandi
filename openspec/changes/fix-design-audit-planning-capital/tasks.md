@@ -12,7 +12,7 @@
 - [x] 2.1 PC-04 Plan detail requirements.
 - [x] 2.2 PC-05 Debt detail repayment timeline.
 - [x] 2.3 PC-06 Debt payoff story.
-- [ ] 2.4 PC-07 Envelope row target.
+- [x] 2.4 PC-07 Envelope row target.
 - [ ] 2.5 PC-08 Cash account hero.
 - [ ] 2.6 PC-09 Plan detail repeats and estimate caption.
 - [ ] 2.7 PC-18 Planning lead repeats its figure.
