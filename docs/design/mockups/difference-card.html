@@ -245,6 +245,8 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 
 /* --- sticker: a tilted solid tile over the leading edge of a neutral pill. The pill is white on Paper. --- */
 .chip.sticker:not(.plain){position:relative;padding-left:1.16em;margin-left:.5em;background:var(--chip-bg,var(--lead-fill));overflow:visible}
+/* the edge of a neutral pill: a hairline in the separator color, so the capsule is not text with a gap (the white pill is about 1.1:1 against Paper) */
+.chip.sticker:not(.plain),.chip.st-tile:not(.plain),.chip.st-stack:not(.plain),.chip.st-disc:not(.plain){box-shadow:inset 0 0 0 .5px var(--sep)}
 .app:not(.dark):not(.ink) .chip.sticker{--chip-bg:#FFF}
 .card .chip.sticker{--chip-bg:var(--lead-fill)}
 .chip.sticker .stk{position:absolute;left:-.46em;top:50%;width:1.18em;height:1.18em;margin-top:-.59em;border-radius:34%;display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);box-shadow:0 0 0 .115em var(--stk-key),var(--stk-sh,0 .16em .32em rgba(0,0,0,.28));z-index:1}
@@ -1316,6 +1318,7 @@ function renderNotes() {
       <li>Boards against the fixture (CC-03): every board names the entities of the root fixture: the Personal space, the accounts Everyday and Credit card, the subscriptions of the root (Music streaming, Video streaming, Mobile plan, Internet, Cloud storage), the Tbilisi trip (3–9 Oct, €900.00), the Emergency fund goal, the planned Rent of €702.00, and the net worth of €11,059.00. A board that shows another state of one of them (the trip on day 3, a budget on pace, a goal that is behind) is a scenario and says so in its sub title. <code>BoardsMatchTheFixtureTests</code> draws every board in English and Russian and checks that no board restates an entity with another name, date, or amount.</li>
       <li>Ranges (CC-05): the text of every board is joined after its en dash with a word joiner (U+2060), so "1–24 Sep" never breaks after the dash at AX3.</li>
       <li>Russian months (CC-06, CC-07): the period stepper and every month label use the platform format of the root, "сент. 2026 г." (computed with <code>toLocaleDateString('ru-RU')</code>), and a month that is not September is localized too ("авг. 2026 г.", "окт. 2026 г."). The capitalized abbreviation "Сен 2026" is gone.</li>
+      <li>Sticker capsule (CC-09): the neutral pill of the sticker, tile, stack, and disc chip styles has a hairline edge in the separator color, so the white pill on Paper (about 1.1:1) reads as a capsule and not as text with a gap. The edge is 1.4:1 or more against the ground in light and dark.</li>
     </ul>
     <h2>Audit of 2026-10-07, applied</h2>
     <ul>

@@ -46,6 +46,11 @@ TDD applies at the template boundary (Node VM and headless Chrome tests in `tool
 - The 34 pt row of DESIGN.md is the widget row; an app row is a control and keeps a 44 pt target.
 - Not changed: the 24 pt `info` glyph buttons of the Planning and Capital captions keep a 44 pt hit region with `::after`, as the root does; the render audit does not read that region (see the audit false positives).
 
+## 2.4 Sticker capsule edge (CC-09)
+
+- Red: `StickerPillEdgeTests` (headless Chrome, light and dark): no box shadow on the four capsule styles. Green: an inset 0.5 pt hairline in `--sep`; edge against the ground 1.67 (light) and 1.66 (dark), against the pill 1.43 and 1.23 or more.
+- Render: `dc-g1.png` (RU light) and `dc-g2.png` (dark).
+
 ## Declined findings
 
 None yet.

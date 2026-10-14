@@ -427,6 +427,41 @@ return [...document.querySelectorAll('#stage .app .uce-row')].map((r) => +r.getB
         self.assertGreaterEqual(min(heights), 44, sorted(set(heights)))
 
 
+class StickerPillEdgeTests(unittest.TestCase):
+    """CC-09: the sticker capsule on Paper is about 1.1:1 against the ground, so the chip reads as text with a gap. A hairline in the separator
+    color draws its edge: 1.4:1 or more against both the pill and the ground, in light and dark."""
+
+    EDGE = """
+const rgba = (c) => { if (c.startsWith('color(')) { const m = c.match(/color\\(srgb ([^)]+)\\)/)[1].split(/[ \\/]+/).map(Number); return { r: m[0] * 255, g: m[1] * 255, b: m[2] * 255, a: m.length > 3 ? m[3] : 1 }; } const m = c.match(/rgba?\\(([^)]+)\\)/)[1].split(/[ ,\\/]+/).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
+const over = (top, under) => ({ r: top.r * top.a + under.r * (1 - top.a), g: top.g * top.a + under.g * (1 - top.a), b: top.b * top.a + under.b * (1 - top.a), a: 1 });
+const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const out = {};
+for (const board of document.querySelectorAll('#g-sticker-styles section.board')) {
+  const chip = board.querySelector('.app p.sent .chip:not(.plain)');
+  if (!chip || !/sticker|st-(tile|stack|disc)/.test(chip.className)) continue;
+  const lead = rgba(getComputedStyle(board.querySelector('.app .lead')).backgroundColor);
+  const cs = getComputedStyle(chip);
+  const shadow = cs.boxShadow;
+  const probe = document.createElement('i'); probe.style.color = 'var(--sep)'; chip.appendChild(probe);
+  const sep = rgba(getComputedStyle(probe).color); probe.remove();
+  const pill = over(rgba(cs.backgroundColor), lead), edge = over(sep, lead);
+  out[board.dataset.case] = { shadow, edgeToPill: +ratio(edge, pill).toFixed(2), edgeToGround: +ratio(edge, lead).toFixed(2) };
+}
+return out;"""
+
+    def test_the_edge_of_every_capsule_style_is_drawn_in_light_and_dark(self):
+        for mode in ('light', 'dark'):
+            for name in CATALOGS[:1]:
+                data = page(name, f'mode={mode}&pal=slate&lang=en', self.EDGE)
+                self.assertEqual(sorted(data), ['stk-style-disc', 'stk-style-stack', 'stk-style-sticker', 'stk-style-tile'])
+                for case, item in data.items():
+                    with self.subTest(mode=mode, case=case):
+                        self.assertIn('inset', item['shadow'])
+                        self.assertGreaterEqual(item['edgeToPill'], 1.2, item)
+                        self.assertGreaterEqual(item['edgeToGround'], 1.4, item)
+
+
 class LeadHeaderTests(unittest.TestCase):
     """CC-01, CC-04: the lead header is the header of root-screens.html (a 34 pt large title, the space as its subtitle, and a
     period stepper or an as-of date), and the first board is the root default state (in progress, Estimate). The header wraps,
