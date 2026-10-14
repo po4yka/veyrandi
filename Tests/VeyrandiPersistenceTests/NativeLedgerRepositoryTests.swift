@@ -16,11 +16,12 @@ struct NativeLedgerRepositoryTests {
         let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         #expect(try await repository.read(spaceID: fixture.space).ledger.accounts.isEmpty)
         _ = try await repository.commit(
-            fixture.setup(), expectedGeneration: try await repository.read(spaceID: fixture.space).ledger.generation,
+            fixture.setup(), expectedBasis: try await repository.read(spaceID: fixture.space).basis,
             at: fixture.instant)
         let transfer = try fixture.command("transfer", [.event(fixture.transfer())])
+        let transferBasis = try await repository.read(spaceID: fixture.space).basis
         _ = try await repository.commit(
-            transfer, expectedGeneration: try await repository.read(spaceID: fixture.space).ledger.generation,
+            transfer, expectedBasis: transferBasis,
             at: fixture.instant)
         let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         let book = try await reopened.read(spaceID: fixture.space).ledger
@@ -34,7 +35,7 @@ struct NativeLedgerRepositoryTests {
             try book.activity(in: .init(start: fixture.day, end: fixture.day)).totals.first?.netSpending
                 == Money("2", currency: .eur))
         let repeated = try await reopened.commit(
-            transfer, expectedGeneration: try await reopened.read(spaceID: fixture.space).ledger.generation,
+            transfer, expectedBasis: transferBasis,
             at: fixture.instant.addingTimeInterval(10))
         #expect(repeated.application.replayed)
         #expect(repeated.application.book == book)

@@ -34,10 +34,10 @@ public struct NativeBudgetInput: Hashable, Sendable {
 
 public struct NativeBudgetPrepared: Hashable, Sendable {
     public let command: LedgerCommand
-    public let expectedGeneration: Revision
+    public let expectedBasis: CalculationReadBasis
     public let plan: BudgetPlan
-    public init(command: LedgerCommand, expectedGeneration: Revision, plan: BudgetPlan) {
-        self.command = command; self.expectedGeneration = expectedGeneration; self.plan = plan
+    public init(command: LedgerCommand, expectedBasis: CalculationReadBasis, plan: BudgetPlan) {
+        self.command = command; self.expectedBasis = expectedBasis; self.plan = plan
     }
 }
 
@@ -88,7 +88,7 @@ public enum NativeBudgetPreparation {
         guard let accepted = trial.book.planning.budgets.first(where: { $0.budget.id == input.budgetID }) else {
             throw DomainValidationError.missingReference("prepared budget")
         }
-        return .init(command: command, expectedGeneration: read.ledger.generation, plan: accepted)
+        return .init(command: command, expectedBasis: read.basis, plan: accepted)
     }
 
     private static func rolloverRevision(_ input: NativeBudgetInput, amounts: NativeBudgetAmounts) throws -> Revision {

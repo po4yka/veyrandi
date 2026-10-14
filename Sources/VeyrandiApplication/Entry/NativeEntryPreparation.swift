@@ -15,8 +15,9 @@ public struct NativeEntryAmounts: Hashable, Sendable {
 
 public enum NativeEntryPreparation {
     public static func prepare(
-        _ draft: NativeEntryDraft, amounts: NativeEntryAmounts, book: LedgerBook, deviceID: UUID, instant: Date
+        _ draft: NativeEntryDraft, amounts: NativeEntryAmounts, read: FinancialEngineRead, deviceID: UUID, instant: Date
     ) throws -> NativeEntryPrepared {
+        let book = read.ledger
         guard draft.prepared == nil else { throw DomainValidationError.invalidState("resolve prepared entry first") }
         guard draft.spaceID == book.spaceID else { throw DomainValidationError.scopeMismatch }
         let source = try activeUnit(draft.source, book: book)
@@ -44,7 +45,7 @@ public enum NativeEntryPreparation {
             operations: [.event(event)], authorDeviceID: deviceID, detailedHistory: true)
         // Exercise all Core rules before persisting review. The repository repeats them at acceptance.
         _ = try book.applying(command, at: instant)
-        return .init(command: command, generation: book.generation, units: book.units)
+        return .init(command: command, basis: read.basis, units: book.units)
     }
 
     private static func activeUnit(_ ref: ScopedReference<AccountUnit>?, book: LedgerBook) throws -> AccountUnit {

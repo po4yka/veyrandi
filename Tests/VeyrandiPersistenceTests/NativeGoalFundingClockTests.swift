@@ -28,14 +28,15 @@ struct NativeGoalFundingClockTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let writer = try SwiftDataLedgerRepository(
             storeURL: folder.appendingPathComponent("funding.store"), spaceID: fixture.space, localOwner: fixture.owner)
-        let cash = try await writer.commit(fixture.setup(), expectedGeneration: .initial, at: fixture.instant)
+        let initialBasis = try await writer.read(spaceID: fixture.space).basis
+        let cash = try await writer.commit(fixture.setup(), expectedBasis: initialBasis, at: fixture.instant)
         let target = try FundingTarget(
             metadata: .init(spaceID: fixture.space, createdAt: fixture.instant), name: "Trip",
             definition: .init(purpose: .goal, target: Money("300", currency: .eur)))
         let goal = try SavingsGoal(metadata: target.metadata, target: .init(spaceID: fixture.space, id: target.id))
         let intent = try fixture.command("goal", [.fundingTarget(target), .goal(goal)])
         let saved = try await writer.commit(
-            intent, expectedGeneration: cash.read.ledger.generation, at: fixture.instant)
+            intent, expectedBasis: cash.read.basis, at: fixture.instant)
         let allocation = try FundingAllocation(
             metadata: target.metadata, target: goal.target, assignment: .init(money: Money("100", currency: .eur)))
         let review = try ReceivedCashAssignment(
@@ -44,7 +45,7 @@ struct NativeGoalFundingClockTests {
         let command = try fixture.command("assign", [.receivedCashAssignment(review)])
         await #expect(throws: DomainValidationError.invalidState("funding assignment review date changed")) {
             try await writer.commit(
-                command, expectedGeneration: saved.read.ledger.generation,
+                command, expectedBasis: saved.read.basis,
                 at: fixture.instant.addingTimeInterval(86_400))
         }
         #expect(try await writer.read(spaceID: fixture.space) == saved.read)

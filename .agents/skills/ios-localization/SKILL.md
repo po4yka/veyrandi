@@ -11,7 +11,7 @@ does not own the copy rules. These sources do:
 
 | Rule | Owner |
 | --- | --- |
-| Russian copy: sentence case, native words, lowercase «вы»; whole phrases with case and plural forms; no joined parts; no case change in code; names stay as typed | [DESIGN.md](../../../DESIGN.md) section 2, design default for copy |
+| Copy: EN and RU sentence case; no EN em dash, RU keeps its dash; RU native words, lowercase «вы»; whole phrases with case and plural forms; no joined parts; no case change in code; names stay as typed | [DESIGN.md](../../../DESIGN.md) section 2, design default for copy |
 | Summary sentence: one string with typed placeholders, span order can change, a count is its own plural phrase | DESIGN.md section 4, summary sentence card |
 | Localized dates, separators, currency, plurals, reading direction | DESIGN.md section 11 |
 | Languages, markets, user-defined names, ISO currency identity | [F-083](../../../docs/features/experience/f-083-locale-calendar-currency.md) |

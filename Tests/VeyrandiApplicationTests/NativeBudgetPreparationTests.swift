@@ -23,7 +23,7 @@ struct NativeBudgetPreparationTests {
             input, amounts: .init(limit: Money("150", currency: .eur)),
             read: read, deviceID: fixture.device, at: fixture.instant)
         #expect(prepared.command.identity.operationID == input.operationID)
-        #expect(prepared.expectedGeneration == read.ledger.generation)
+        #expect(prepared.expectedBasis == read.basis)
         #expect(prepared.plan.periods.count == 2)
         #expect(prepared.plan.schedule.cycle == .weeks(2))
         let accepted = try read.ledger.applying(prepared.command, at: fixture.instant).book

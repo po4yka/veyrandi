@@ -4,7 +4,7 @@ public import VeyrandiCore
 /// The host app's scoped durable write seam. A returned application has already been saved.
 public protocol LedgerRepository: Sendable {
     func read(spaceID: SpaceID) async throws -> FinancialEngineRead
-    func commit(_ command: LedgerCommand, expectedGeneration: Revision, at instant: Date) async throws
+    func commit(_ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date) async throws
         -> LedgerCommitAcceptance
 }
 

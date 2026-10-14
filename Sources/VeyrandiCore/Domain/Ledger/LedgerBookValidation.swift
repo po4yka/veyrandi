@@ -2,6 +2,7 @@ extension LedgerBook {
     func validateRead() throws {
         try validateCatalog()
         try planning.validate(spaceID: spaceID, accounts: accounts, units: units, categories: catalog.categories)
+        try planning.validateUses(spaceID: spaceID, events: events)
         try validateExecution()
         try requireUnique(accounts.map(\.id))
         try AccountUnit.validateUnique(units)

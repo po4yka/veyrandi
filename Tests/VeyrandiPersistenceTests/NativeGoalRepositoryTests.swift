@@ -14,14 +14,15 @@ struct NativeGoalRepositoryTests {
         let fixture = try NativeLedgerFixture()
         let url = folder.appendingPathComponent("goal.store")
         let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
-        let setup = try await repository.commit(fixture.setup(), expectedGeneration: .initial, at: fixture.instant)
+        let initialBasis = try await repository.read(spaceID: fixture.space).basis
+        let setup = try await repository.commit(fixture.setup(), expectedBasis: initialBasis, at: fixture.instant)
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
         let target = try FundingTarget(
             metadata: metadata, name: "Trip", definition: .init(purpose: .goal, target: Money("300", currency: .eur)))
         let goal = try SavingsGoal(metadata: metadata, target: .init(spaceID: fixture.space, id: target.id))
         let create = try fixture.command("goal-create", [.fundingTarget(target), .goal(goal)], detailed: true)
         let saved = try await repository.commit(
-            create, expectedGeneration: setup.read.ledger.generation, at: fixture.instant)
+            create, expectedBasis: setup.read.basis, at: fixture.instant)
         let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         let read = try await reopened.read(spaceID: fixture.space)
         #expect(read == saved.read)
@@ -40,7 +41,7 @@ struct NativeGoalRepositoryTests {
                     .init(target: .fundingTarget(.init(spaceID: fixture.space, id: target.id)), revision: .initial)
                 ]), detailed: true)
         let accepted = try await reopened.commit(
-            edit, expectedGeneration: read.ledger.generation, at: fixture.instant.addingTimeInterval(1))
+            edit, expectedBasis: read.basis, at: fixture.instant.addingTimeInterval(1))
         let final = try await repository.read(spaceID: fixture.space)
         #expect(final == accepted.read)
         #expect(final.ledger.planning.goals == [goal])
@@ -50,7 +51,7 @@ struct NativeGoalRepositoryTests {
         #expect(actual.metadata.revision == Revision(1))
         #expect(final.ledger.revisions.last?.detailedChange != nil)
         let replay = try await reopened.commit(
-            edit, expectedGeneration: read.ledger.generation, at: fixture.instant.addingTimeInterval(2))
+            edit, expectedBasis: read.basis, at: fixture.instant.addingTimeInterval(2))
         #expect(replay.application.replayed)
         #expect(replay.read == final)
     }

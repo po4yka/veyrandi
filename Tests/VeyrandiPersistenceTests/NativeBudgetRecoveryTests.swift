@@ -21,7 +21,7 @@ struct NativeBudgetRecoveryTests {
             localOwner: fixture.owner, storageAllowsSave: false)
         let command = try fixture.command("budget", [.budget(plan(fixture))], detailed: true)
         await #expect(throws: (any Error).self) {
-            try await readonlyStorage.commit(command, expectedGeneration: before.ledger.generation, at: fixture.instant)
+            try await readonlyStorage.commit(command, expectedBasis: before.basis, at: fixture.instant)
         }
         #expect(try await writer.read(spaceID: fixture.space) == before)
         #expect(try await readonlyStorage.read(spaceID: fixture.space) == before)
@@ -44,11 +44,11 @@ struct NativeBudgetRecoveryTests {
                 if stage == .afterSaveBeforeAcknowledgement { throw BudgetSaveInterruption.acknowledgement }
             })
         await #expect(throws: BudgetSaveInterruption.self) {
-            try await interrupted.commit(command, expectedGeneration: before.ledger.generation, at: fixture.instant)
+            try await interrupted.commit(command, expectedBasis: before.basis, at: fixture.instant)
         }
         let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         let receipt = try await reopened.commit(
-            command, expectedGeneration: before.ledger.generation,
+            command, expectedBasis: before.basis,
             at: fixture.instant.addingTimeInterval(1))
         #expect(receipt.application.replayed)
         #expect(receipt.read.ledger.planning.budgets == [budget])
@@ -57,7 +57,7 @@ struct NativeBudgetRecoveryTests {
         #expect(receipt.read.ledger.events.isEmpty)
         let changed = try fixture.command("changed", [.budget(plan(fixture))], identity: command.identity)
         await #expect(throws: DomainValidationError.conflict) {
-            try await reopened.commit(changed, expectedGeneration: receipt.read.ledger.generation, at: fixture.instant)
+            try await reopened.commit(changed, expectedBasis: receipt.read.basis, at: fixture.instant)
         }
         #expect(try await reopened.read(spaceID: fixture.space) == receipt.read)
     }
@@ -72,18 +72,19 @@ struct NativeBudgetRecoveryTests {
             spaceID: fixture.space, localOwner: fixture.owner)
         let budget = try plan(fixture)
         let command = try fixture.command("budget", [.budget(budget)])
-        let saved = try await writer.commit(command, expectedGeneration: .initial, at: fixture.instant)
+        let initialBasis = try await writer.read(spaceID: fixture.space).basis
+        let saved = try await writer.commit(command, expectedBasis: initialBasis, at: fixture.instant)
         let stale = try fixture.command("stale", [.budget(budget)])
         await #expect(throws: DomainValidationError.conflict) {
-            try await writer.commit(stale, expectedGeneration: .initial, at: fixture.instant)
+            try await writer.commit(stale, expectedBasis: initialBasis, at: fixture.instant)
         }
         await #expect(throws: DomainValidationError.conflict) {
-            try await writer.commit(stale, expectedGeneration: saved.read.ledger.generation, at: fixture.instant)
+            try await writer.commit(stale, expectedBasis: saved.read.basis, at: fixture.instant)
         }
         let foreign = try NativeLedgerFixture()
         let wrongSpace = try foreign.command("foreign", [.budget(plan(foreign))])
         await #expect(throws: DomainValidationError.scopeMismatch) {
-            try await writer.commit(wrongSpace, expectedGeneration: saved.read.ledger.generation, at: fixture.instant)
+            try await writer.commit(wrongSpace, expectedBasis: saved.read.basis, at: fixture.instant)
         }
         #expect(try await writer.read(spaceID: fixture.space) == saved.read)
     }

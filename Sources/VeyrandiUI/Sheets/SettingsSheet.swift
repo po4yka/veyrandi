@@ -10,44 +10,25 @@
         @Environment(\.applicationLockSession) private var lockSession
         @Environment(\.nativeCurrencySession) private var currencySession
         @State private var rateEditor: NativeManualRateEditorSelection?
+        @State private var pendingReviews = false
 
         var body: some View {
             ScrollViewReader { proxy in
                 Form {
-                    Section {
-                        Toggle(isOn: hidden) {
-                            Text.shell("Hide amounts")
-                        }
-                        .accessibilityIdentifier("shell.settings.amounts")
-                        if let lockSession {
-                            Toggle(isOn: authentication(lockSession)) { Text.shell("Require authentication") }
-                                .disabled(lockSession.isAuthenticating)
-                                .accessibilityIdentifier("native.settings.lock")
-                            if lockSession.preference == .immediate {
-                                Button {
-                                    lockSession.lockNow()
-                                } label: {
-                                    Text.shell("Lock now")
-                                }
-                                .accessibilityIdentifier("native.settings.lockNow")
-                            }
-                            Text.shell(
-                                "Locks when you leave the app. System authentication restores your page and draft.",
-                            )
-                            .font(.footnote).foregroundStyle(.secondary)
-                            NativeAuthenticationStatus(status: lockSession.status)
-                                .accessibilityIdentifier("native.settings.authenticationStatus")
-                        }
-                    } header: {
-                        Text.shell("Privacy")
-                    } footer: {
-                        Text.shell("Hides amounts across the app. The setting resets when the app restarts.")
-                    }
+                    privacySettings
                     NativeAppearanceSettings()
                     NativeEntrySettings()
                     NativeInterfaceSettings()
                     NativeCurrencySettings(onEdit: { rateEditor = $0 })
                     NativeNotificationSettings()
+                    Section {
+                        Button {
+                            pendingReviews = true
+                        } label: {
+                            Text.shell("Unfinished changes")
+                        }
+                        .accessibilityIdentifier("native.settings.reviews")
+                    }
                 }
                 .onChange(of: locale.identifier) {
                     proxy.scrollTo("native.settings.language", anchor: .center)
@@ -58,6 +39,41 @@
                 if let currencySession {
                     NativeCurrencyRateEditor(session: currencySession, selection: selection, inputLocale: locale)
                 }
+            }
+            .sheet(isPresented: $pendingReviews) {
+                NavigationStack { NativePendingReviews() }
+            }
+        }
+
+        private var privacySettings: some View {
+            Section {
+                Toggle(isOn: hidden) {
+                    Text.shell("Hide amounts")
+                }
+                .accessibilityIdentifier("shell.settings.amounts")
+                if let lockSession {
+                    Toggle(isOn: authentication(lockSession)) { Text.shell("Require authentication") }
+                        .disabled(lockSession.isAuthenticating)
+                        .accessibilityIdentifier("native.settings.lock")
+                    if lockSession.preference == .immediate {
+                        Button {
+                            lockSession.lockNow()
+                        } label: {
+                            Text.shell("Lock now")
+                        }
+                        .accessibilityIdentifier("native.settings.lockNow")
+                    }
+                    Text.shell(
+                        "Locks when you leave the app. System authentication restores your page and draft.",
+                    )
+                    .font(.footnote).foregroundStyle(.secondary)
+                    NativeAuthenticationStatus(status: lockSession.status)
+                        .accessibilityIdentifier("native.settings.authenticationStatus")
+                }
+            } header: {
+                Text.shell("Privacy")
+            } footer: {
+                Text.shell("Hides amounts across the app. The setting resets when the app restarts.")
             }
         }
 

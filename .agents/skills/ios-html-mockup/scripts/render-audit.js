@@ -14,6 +14,19 @@
  *                 that scrolls sideways is a finding; a carousel can be intended.
  *   clipped       An element that hides overflowing content (overflow hidden or clip).
  *   truncated     The same with text-overflow: ellipsis. DESIGN.md decides if it is allowed.
+ *   small-text    Text under 11 pt, the iOS caption 2 floor. Text in the tab bar and in the
+ *                 chrome that the option chrome adds is not checked.
+ *   text-overlap  The line boxes of two texts overlap by at least a quarter of the lower box,
+ *                 in the same positioned or clipping container.
+ *   slop-phrase   A marketing, filler, or placeholder phrase (taste review C1, C2, C5).
+ *   emoji         Emoji in the text (taste review C6). User content can hold emoji: judge it.
+ *   exclamation   An exclamation mark (taste review C6).
+ *   em-dash       An em dash in English text (taste review C6). The check skips an element
+ *                 whose own text has Cyrillic letters, so Russian text keeps its dash and
+ *                 an EN string that holds a Russian name is not checked.
+ *
+ * Text checks read the text that an element holds itself, in the visible frame. They read the
+ * current language only: open the RU state for Russian text.
  *
  * The mockups use 1 CSS px = 1 pt. The review stage scales the device frame with a transform,
  * so the audit divides measured sizes by the scale of the app layer. A hit region includes an
@@ -131,6 +144,84 @@ function veyrandiRenderAudit(options = {}) {
       element: describe(el),
       axis: wide && tall ? 'both' : wide ? 'horizontal' : 'vertical',
     });
+  }
+
+  /* Text checks read the text that an element holds itself, not the text of its children. */
+  const ownText = (el) => [...el.childNodes].filter((n) => n.nodeType === 3)
+    .map((n) => n.nodeValue).join('').replace(/\s+/g, ' ').trim();
+  const texts = [...root.querySelectorAll('*')].filter((el) => rendered(el) && ownText(el));
+  /* Chrome that the visual system measures under 11 pt: the tab bar labels are SF 10. The
+     option adds selectors to the tab bar. */
+  const chrome = ['.tabbar', options.chrome].filter(Boolean).join(',');
+  for (const el of texts) {
+    if (el.closest(chrome)) continue;
+    const size = parseFloat(win.getComputedStyle(el).fontSize);
+    if (size < 11) findings.push({ check: 'small-text', element: describe(el), size });
+  }
+  /* Only text in the same positioned or clipping container is compared: content that scrolls
+     under floating chrome is in another container. */
+  const containerOf = (el) => {
+    for (let n = el.parentElement; n && n !== root; n = n.parentElement) {
+      const s = win.getComputedStyle(n);
+      if (s.position !== 'static' || s.overflowX !== 'visible' || s.overflowY !== 'visible') return n;
+    }
+    return root;
+  };
+  const inside = (el, other) => { for (let n = el; n; n = n.parentElement) if (n === other) return true; return false; };
+  const groups = new Map();
+  for (const el of texts) {
+    const key = containerOf(el);
+    if (!groups.has(key)) groups.set(key, []);
+    /* The line boxes of the text itself, not the element box: a block heading is as wide as
+       its container, but its text is not. */
+    const boxes = [];
+    for (const node of el.childNodes) {
+      if (node.nodeType !== 3 || !node.nodeValue.trim()) continue;
+      const range = doc.createRange();
+      range.selectNodeContents(node);
+      boxes.push(...range.getClientRects());
+    }
+    groups.get(key).push({ el, boxes });
+  }
+  for (const group of groups.values()) {
+    for (let i = 0; i < group.length; i += 1) {
+      for (let j = i + 1; j < group.length; j += 1) {
+        const a = group[i], b = group[j];
+        if (inside(a.el, b.el) || inside(b.el, a.el)) continue;
+        /* Line boxes of adjacent lines can touch by a few points; the ink cannot. A collision
+           covers at least a quarter of the lower box. */
+        const hit = a.boxes.some((p) => b.boxes.some((q) => (
+          pt(Math.min(p.right, q.right) - Math.max(p.left, q.left)) > 1
+          && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top)
+            > 0.25 * Math.min(p.bottom - p.top, q.bottom - q.top))));
+        if (hit) findings.push({ check: 'text-overlap', element: describe(a.el), other: describe(b.el) });
+      }
+    }
+  }
+  /* Copy: taste review C1, C2, C5, and C6. Whole words; an -s, -ed, or -ing ending also
+     matches, and a final e can drop ("streamlined", "elevating"). */
+  const SLOP = [
+    'effortless', 'effortlessly', 'seamless', 'seamlessly', 'elevate', 'supercharge', 'empower', 'unleash',
+    'next-gen', 'next-level', 'game-changer', 'game changer', 'cutting-edge', 'state-of-the-art', 'revolutionize',
+    'revolutionise', 'revolutionary', 'reimagine', 'smarter', 'delve', 'oops', 'welcome back', "let's get started",
+    'let’s get started', 'your journey', 'lorem ipsum', 'john doe', 'jane doe', 'ai-powered', 'all-in-one',
+    'at your fingertips', 'take control', 'level up', 'like never before', 'transform your', 'skyrocket',
+    'streamline', 'say goodbye to', 'look no further', 'designed to help', 'tailored to you', 'made simple',
+    'made easy', "you've got this", 'you’ve got this', 'great job',
+  ];
+  const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const words = SLOP.map((s) => (s.endsWith('e')
+    ? `${escape(s.slice(0, -1))}(?:e|es|ed|ing)` : `${escape(s)}(?:s|ed|ing)?`)).join('|');
+  const slop = new RegExp(`(?<![\\p{L}\\p{N}])((?:${words}))(?![\\p{L}\\p{N}])`, 'giu');
+  const emoji = /\p{Emoji_Presentation}|\p{Extended_Pictographic}️/u;
+  for (const el of texts) {
+    const value = ownText(el);
+    for (const match of value.matchAll(slop)) {
+      findings.push({ check: 'slop-phrase', element: describe(el), phrase: match[1].toLowerCase() });
+    }
+    if (emoji.test(value)) findings.push({ check: 'emoji', element: describe(el) });
+    if (/[!！¡]/.test(value)) findings.push({ check: 'exclamation', element: describe(el) });
+    if (value.includes('\u2014') && !/\p{Script=Cyrillic}/u.test(value)) findings.push({ check: 'em-dash', element: describe(el) });
   }
   return { scale: Math.round(scale * 1000) / 1000, targets: targets.length, scrims: scrims.length, findings };
 }

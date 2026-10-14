@@ -106,14 +106,15 @@ public struct NativeEntryDraft: Hashable, Sendable {
 
 public struct NativeEntryPrepared: Hashable, Sendable {
     public let command: LedgerCommand
-    public let generation: Revision
+    public let basis: CalculationReadBasis
     public let units: [AccountUnit]
-    public init(command: LedgerCommand, generation: Revision, units: [AccountUnit]) {
+    public init(command: LedgerCommand, basis: CalculationReadBasis, units: [AccountUnit]) {
         self.command = command
-        self.generation = generation
+        self.basis = basis
         self.units = units
     }
     public func require(spaceID: SpaceID, operationID: UUID) throws {
+        guard basis.spaceID == spaceID else { throw DomainValidationError.scopeMismatch }
         guard command.identity.operationID == operationID else { throw DomainValidationError.conflict }
         for unit in units { try unit.metadata.require(spaceID: spaceID) }
         for operation in command.operations {

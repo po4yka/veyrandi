@@ -12,9 +12,10 @@ struct NativeRecordMetadataRepositoryTests {
         let fixture = try NativeLedgerFixture()
         let url = folder.appendingPathComponent("metadata.store")
         let repository = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
-        let setup = try await repository.commit(fixture.setup(), expectedGeneration: .initial, at: fixture.instant)
+        let initialBasis = try await repository.read(spaceID: fixture.space).basis
+        let setup = try await repository.commit(fixture.setup(), expectedBasis: initialBasis, at: fixture.instant)
         let entry = try await repository.commit(
-            fixture.command("transfer", [.event(fixture.transfer())]), expectedGeneration: setup.read.ledger.generation,
+            fixture.command("transfer", [.event(fixture.transfer())]), expectedBasis: setup.read.basis,
             at: fixture.instant)
         let event = try #require(entry.read.ledger.events.first)
         let component = try #require(event.components.first)
@@ -29,11 +30,11 @@ struct NativeRecordMetadataRepositoryTests {
         let denied = try SwiftDataLedgerRepository(
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, storageAllowsSave: false)
         await #expect(throws: (any Error).self) {
-            try await denied.commit(command, expectedGeneration: entry.read.ledger.generation, at: instant)
+            try await denied.commit(command, expectedBasis: entry.read.basis, at: instant)
         }
         #expect(try await repository.read(spaceID: fixture.space) == entry.read)
         let accepted = try await repository.commit(
-            command, expectedGeneration: entry.read.ledger.generation, at: instant)
+            command, expectedBasis: entry.read.basis, at: instant)
         let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         let actual = try await reopened.read(spaceID: fixture.space)
         #expect(actual == accepted.read)
@@ -41,7 +42,7 @@ struct NativeRecordMetadataRepositoryTests {
         #expect(actual.ledger.events.first?.content.note == "Reviewed context")
         #expect(actual.ledger.events.first?.content.annotations.excludedFromReports == true)
         #expect(try actual.ledger.balances(asOf: fixture.day) == entry.read.ledger.balances(asOf: fixture.day))
-        let replay = try await reopened.commit(command, expectedGeneration: entry.read.ledger.generation, at: instant)
+        let replay = try await reopened.commit(command, expectedBasis: entry.read.basis, at: instant)
         #expect(replay.read == actual)
     }
 }

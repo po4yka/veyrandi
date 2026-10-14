@@ -24,7 +24,7 @@
 
         private struct Review {
             let command: LedgerCommand
-            let generation: Revision
+            let basis: CalculationReadBasis
             let instant: Date
         }
 
@@ -235,7 +235,7 @@
                 let instant = Date()
                 let command = try NativeRecordMetadataPreparation.prepare(
                     input, book: read.ledger, deviceID: ledger.deviceID, at: instant)
-                pending = .init(command: command, generation: read.ledger.generation, instant: instant)
+                pending = .init(command: command, basis: read.basis, instant: instant)
                 invalid = false; failure = nil; focused = nil
             } catch { invalid = true }
         }
@@ -245,7 +245,7 @@
             busy = true
             Task {
                 saved = await ledger.commit(
-                    pending.command, expectedGeneration: pending.generation, at: pending.instant)
+                    pending.command, expectedBasis: pending.basis, at: pending.instant)
                 failure = saved ? nil : ledger.failure
                 busy = false
             }

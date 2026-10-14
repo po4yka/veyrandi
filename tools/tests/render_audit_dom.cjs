@@ -25,7 +25,7 @@ function build(spec, parent = null) {
   const [left, top, width, height] = spec.rect || [0, 0, 0, 0];
   const el = {
     tag: spec.tag || 'div', attrs: spec.attrs || {}, parentElement: parent, kids: [],
-    style: { position: 'static', visibility: 'visible', pointerEvents: 'auto', overflowX: 'visible', overflowY: 'visible', textOverflow: 'clip', ...spec.style },
+    style: { position: 'static', visibility: 'visible', pointerEvents: 'auto', overflowX: 'visible', overflowY: 'visible', textOverflow: 'clip', fontSize: '17px', ...spec.style },
     pseudo: spec.pseudo || {},
     offsetWidth: spec.offsetWidth ?? width,
     scrollWidth: spec.scroll?.[0] ?? width, clientWidth: spec.scroll?.[1] ?? width,
@@ -37,7 +37,11 @@ function build(spec, parent = null) {
   el.getBoundingClientRect = () => ({ left, top, width, height, right: left + width, bottom: top + height });
   el.getClientRects = () => (el.style.display === 'none' || !spec.rect ? [] : [el.getBoundingClientRect()]);
   el.closest = (selector) => { for (let n = el; n; n = n.parentElement) if (matches(n, selector)) return n; return null; };
+  el.nodeType = 1;
   el.kids = (spec.children || []).map((child) => build(child, el));
+  /* A text node states its line boxes; by default one box, the element box. */
+  const lines = (spec.textRects || [[left, top, width, height]]).map(([l, t, w, h]) => ({ left: l, top: t, width: w, height: h, right: l + w, bottom: t + h }));
+  el.childNodes = [...(spec.text ? [{ nodeType: 3, nodeValue: spec.text, rects: lines }] : []), ...el.kids];
   el.querySelectorAll = (selector) => {
     const out = [];
     const walk = (n) => n.kids.forEach((k) => { if (matches(k, selector)) out.push(k); walk(k); });
@@ -50,7 +54,10 @@ function build(spec, parent = null) {
 
 function run(spec, options = {}) {
   const body = build({ tag: 'body', rect: [0, 0, 1000, 1000], children: [spec] });
-  const doc = { body, querySelector: (selector) => body.querySelector(selector) };
+  const doc = {
+    body, querySelector: (selector) => body.querySelector(selector),
+    createRange: () => { let node = null; return { selectNodeContents: (n) => { node = n; }, getClientRects: () => node.rects }; },
+  };
   const win = { getComputedStyle: (el, pseudo) => (pseudo ? el.pseudo[pseudo] || { content: 'none' } : el.style) };
   return audit({ document: doc, window: win, ...options });
 }

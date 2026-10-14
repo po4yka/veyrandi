@@ -52,7 +52,8 @@ struct NativeLedgerIdentityTests {
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appending(path: "ledger.store")
         let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
-        let accepted = try await writer.commit(fixture.setup(), expectedGeneration: .initial, at: fixture.instant)
+        let initialBasis = try await writer.read(spaceID: fixture.space).basis
+        let accepted = try await writer.commit(fixture.setup(), expectedBasis: initialBasis, at: fixture.instant)
         let other = try LocalIdentity(displayName: "Another synthetic owner")
         let denied = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: other)
         await #expect(throws: DomainValidationError.invalidState("local ledger owner mismatch")) {
@@ -61,7 +62,7 @@ struct NativeLedgerIdentityTests {
         await #expect(throws: DomainValidationError.invalidState("local ledger owner mismatch")) {
             try await denied.commit(
                 fixture.command("transfer", [.event(fixture.transfer())]),
-                expectedGeneration: accepted.read.ledger.generation, at: fixture.instant)
+                expectedBasis: accepted.read.basis, at: fixture.instant)
         }
         #expect(try await writer.read(spaceID: fixture.space) == accepted.read)
     }
@@ -73,11 +74,12 @@ struct NativeLedgerIdentityTests {
         let url = folder.appending(path: "ledger.store")
         let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         let command = try fixture.setup()
-        let accepted = try await writer.commit(command, expectedGeneration: .initial, at: fixture.instant)
+        let initialBasis = try await writer.read(spaceID: fixture.space).basis
+        let accepted = try await writer.commit(command, expectedBasis: initialBasis, at: fixture.instant)
         #expect(accepted.read.ledger == accepted.application.book)
         #expect(accepted.read.basis.storeGeneration == accepted.application.book.generation)
         let reopened = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
-        let replay = try await reopened.commit(command, expectedGeneration: .initial, at: fixture.instant)
+        let replay = try await reopened.commit(command, expectedBasis: initialBasis, at: fixture.instant)
         #expect(replay.application.replayed)
         #expect(replay.application.result == accepted.application.result)
         #expect(replay.read == accepted.read)

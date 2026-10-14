@@ -22,7 +22,7 @@
 
         private struct Prepared {
             let command: LedgerCommand
-            let generation: Revision
+            let basis: CalculationReadBasis
             let instant: Date
             let records: [LedgerEvent]
         }
@@ -108,7 +108,7 @@
             submitting = true
             defer { submitting = false }
             let accepted = await ledger.commit(
-                prepared.command, expectedGeneration: prepared.generation, at: prepared.instant)
+                prepared.command, expectedBasis: prepared.basis, at: prepared.instant)
             if accepted {
                 dismiss()
                 onAccepted()
@@ -118,7 +118,8 @@
         }
 
         private func prepare() {
-            guard let book = ledger.book else { preparationFailed = true; return }
+            guard let read = ledger.financialRead else { preparationFailed = true; return }
+            let book = read.ledger
             let instant = Date()
             do {
                 let command: LedgerCommand =
@@ -142,7 +143,7 @@
                 case .restore(let group):
                     records = book.trash.first { $0.group.id == group.id }?.priorEvents ?? []
                 }
-                pending = .init(command: command, generation: book.generation, instant: instant, records: records)
+                pending = .init(command: command, basis: read.basis, instant: instant, records: records)
             } catch { preparationFailed = true }
         }
     }

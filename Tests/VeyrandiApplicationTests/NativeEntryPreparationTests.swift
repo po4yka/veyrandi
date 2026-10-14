@@ -12,7 +12,7 @@ struct NativeEntryPreparationTests {
         draft.destination = .init(spaceID: fixture.space, id: fixture.destinationUnit.id)
         let prepared = try NativeEntryPreparation.prepare(
             draft, amounts: .init(amount: Money("100", currency: .eur), fee: Money("2", currency: .eur)),
-            book: book, deviceID: fixture.device, instant: fixture.instant)
+            read: fixture.read(book), deviceID: fixture.device, instant: fixture.instant)
         let accepted = try book.applying(prepared.command, at: fixture.instant).book
         #expect(
             try accepted.balance(for: #require(draft.source), asOf: fixture.day).basis
@@ -20,7 +20,8 @@ struct NativeEntryPreparationTests {
         #expect(
             try accepted.balance(for: #require(draft.destination), asOf: fixture.day).basis
                 == .anchored(Money("200", currency: .eur)))
-        #expect(prepared.generation == book.generation)
+        let sourceRead = try fixture.read(book)
+        #expect(prepared.basis == sourceRead.basis)
     }
 }
 
@@ -32,7 +33,7 @@ extension NativeEntryPreparationTests {
         var draft = NativeEntryDraft(spaceID: fixture.space, date: fixture.day, kind: kind)
         draft.source = .init(spaceID: fixture.space, id: fixture.sourceUnit.id)
         let command = try NativeEntryPreparation.prepare(
-            draft, amounts: .init(amount: Money("12.50", currency: .eur)), book: book,
+            draft, amounts: .init(amount: Money("12.50", currency: .eur)), read: fixture.read(book),
             deviceID: fixture.device, instant: fixture.instant
         ).command
         let accepted = try book.applying(command, at: fixture.instant).book
@@ -53,7 +54,8 @@ extension NativeEntryPreparationTests {
         var draft = try NativeEntryDraft.editing(original, book: book)
         draft.note = "Corrected"; draft.date = try FinancialDate(year: 2026, month: 9, day: 25)
         let prepared = try NativeEntryPreparation.prepare(
-            draft, amounts: .init(amount: Money("50", currency: .eur), fee: Money("2", currency: .eur)), book: book,
+            draft, amounts: .init(amount: Money("50", currency: .eur), fee: Money("2", currency: .eur)),
+            read: fixture.read(book),
             deviceID: fixture.device, instant: fixture.instant.addingTimeInterval(1))
         let corrected = try book.applying(prepared.command, at: fixture.instant.addingTimeInterval(1)).book
         #expect(corrected.events.count == 1)
@@ -64,7 +66,7 @@ extension NativeEntryPreparationTests {
                 == .anchored(Money("448", currency: .eur)))
         #expect(throws: DomainValidationError.conflict) {
             try NativeEntryPreparation.prepare(
-                draft, amounts: .init(amount: Money("40", currency: .eur)), book: corrected,
+                draft, amounts: .init(amount: Money("40", currency: .eur)), read: fixture.read(corrected),
                 deviceID: fixture.device, instant: fixture.instant.addingTimeInterval(2))
         }
     }
@@ -76,7 +78,7 @@ extension NativeEntryPreparationTests {
         draft.source = .init(spaceID: SpaceID(), id: fixture.sourceUnit.id)
         #expect(throws: DomainValidationError.scopeMismatch) {
             try NativeEntryPreparation.prepare(
-                draft, amounts: .init(amount: Money("1", currency: .eur)), book: book,
+                draft, amounts: .init(amount: Money("1", currency: .eur)), read: fixture.read(book),
                 deviceID: fixture.device, instant: fixture.instant)
         }
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant, state: .archived)
@@ -87,7 +89,7 @@ extension NativeEntryPreparationTests {
         draft.source = .init(spaceID: fixture.space, id: fixture.sourceUnit.id)
         #expect(throws: DomainValidationError.invalidState("inactive entry account")) {
             try NativeEntryPreparation.prepare(
-                draft, amounts: .init(amount: Money("1", currency: .eur)), book: read,
+                draft, amounts: .init(amount: Money("1", currency: .eur)), read: fixture.read(read),
                 deviceID: fixture.device, instant: fixture.instant)
         }
     }
@@ -112,7 +114,8 @@ extension NativeEntryPreparationTests {
             draft,
             amounts: .init(
                 amount: Money("100", currency: .eur),
-                received: Money("200", currency: .usd), fee: Money("2", currency: .eur), rate: rate), book: book,
+                received: Money("200", currency: .usd), fee: Money("2", currency: .eur), rate: rate),
+            read: fixture.read(book),
             deviceID: fixture.device, instant: fixture.instant)
         let accepted = try book.applying(prepared.command, at: fixture.instant).book
         #expect(accepted.events.first?.content.conversionRates == [rate])
@@ -124,7 +127,8 @@ extension NativeEntryPreparationTests {
                 draft,
                 amounts: .init(
                     amount: Money("100", currency: .eur),
-                    received: Money("201", currency: .usd), rate: rate), book: book, deviceID: fixture.device,
+                    received: Money("201", currency: .usd), rate: rate), read: fixture.read(book),
+                deviceID: fixture.device,
                 instant: fixture.instant)
         }
     }
@@ -154,7 +158,8 @@ extension NativeEntryPreparationTests {
         draft.date = try FinancialDate(year: 2026, month: 9, day: 25)
         let prepared = try NativeEntryPreparation.prepare(
             draft,
-            amounts: .init(amount: Money("50", currency: .eur), fee: Money("3", currency: .eur)), book: book,
+            amounts: .init(amount: Money("50", currency: .eur), fee: Money("3", currency: .eur)),
+            read: fixture.read(book),
             deviceID: fixture.device, instant: fixture.instant.addingTimeInterval(1))
         let accepted = try book.applying(prepared.command, at: fixture.instant.addingTimeInterval(1)).book
         let event = try #require(accepted.events.first)

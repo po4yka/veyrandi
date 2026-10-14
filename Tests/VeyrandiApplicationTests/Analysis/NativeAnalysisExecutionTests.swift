@@ -28,7 +28,7 @@ actor ExecutionRepository: LedgerRepository {
     func read(spaceID: SpaceID) -> FinancialEngineRead { value }
     func replace(_ value: FinancialEngineRead) { self.value = value }
     func commit(
-        _ command: LedgerCommand, expectedGeneration: Revision, at instant: Date
+        _ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date
     ) throws -> LedgerCommitAcceptance {
         throw DomainValidationError.invalidState("Controlled read-only repository")
     }

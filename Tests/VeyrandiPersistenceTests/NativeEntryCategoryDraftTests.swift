@@ -16,13 +16,14 @@ struct NativeEntryCategoryDraftTests {
         let ledger = try SwiftDataLedgerRepository(
             storeURL: folder.appendingPathComponent("ledger.store"),
             spaceID: fixture.space, localOwner: fixture.owner)
+        let initialBasis = try await ledger.read(spaceID: fixture.space).basis
         _ = try await ledger.commit(
             fixture.command(
                 "category-owner",
                 [
                     .account(fixture.source), .unit(fixture.sourceUnit),
                     .opening(fixture.sourceOpening), .category(category),
-                ]), expectedGeneration: .initial, at: fixture.instant)
+                ]), expectedBasis: initialBasis, at: fixture.instant)
         var draft = NativeEntryDraft(spaceID: fixture.space, date: fixture.day)
         draft.source = .init(spaceID: fixture.space, id: fixture.sourceUnit.id)
         draft.category = .init(spaceID: fixture.space, id: category.id)

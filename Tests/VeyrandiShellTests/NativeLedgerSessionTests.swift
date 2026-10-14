@@ -14,7 +14,10 @@ struct NativeLedgerSessionTests {
         let session = fixture.session(repository)
         await session.load()
         let initial = session.book
-        #expect(await session.commit(fixture.command, expectedGeneration: .initial, at: fixture.instant) == false)
+        #expect(
+            await session.commit(
+                fixture.command, expectedBasis: try #require(session.financialRead).basis, at: fixture.instant) == false
+        )
         #expect(session.book == initial)
         #expect(session.failure == .save)
     }
@@ -25,11 +28,15 @@ struct NativeLedgerSessionTests {
         let repository = try SessionRepository(space: fixture.space, mode: .afterSave)
         let session = fixture.session(repository)
         await session.load()
-        #expect(await session.commit(fixture.command, expectedGeneration: .initial, at: fixture.instant))
+        #expect(
+            await session.commit(
+                fixture.command, expectedBasis: try #require(session.financialRead).basis, at: fixture.instant))
         #expect(session.book?.accounts.count == 1)
         #expect(session.book?.journal.count == 1)
         #expect(session.failure == nil)
-        #expect(await session.commit(fixture.command, expectedGeneration: .initial, at: fixture.instant))
+        #expect(
+            await session.commit(
+                fixture.command, expectedBasis: try #require(session.financialRead).basis, at: fixture.instant))
         #expect(session.book?.journal.count == 1)
     }
 
@@ -40,7 +47,10 @@ struct NativeLedgerSessionTests {
         let session = fixture.session(repository)
         await session.load()
         let prior = session.book
-        #expect(await session.commit(fixture.command, expectedGeneration: .initial, at: fixture.instant) == false)
+        #expect(
+            await session.commit(
+                fixture.command, expectedBasis: try #require(session.financialRead).basis, at: fixture.instant) == false
+        )
         #expect(session.failure == .unknownOutcome)
         #expect(session.book == prior)
         await session.load()
@@ -62,9 +72,10 @@ private struct SessionFixture {
     }
 
     @MainActor
-    func session(_ repository: SessionRepository) -> NativeLedgerSession {
+    func session(_ repository: SessionRepository, reviews: NativeTestReviewStore = .init()) -> NativeLedgerSession {
         NativeLedgerSession(
             repository: repository, draftStore: SessionDrafts(), entryDefaultsStore: SessionDefaults(),
+            reviewStore: reviews,
             spaceID: space, deviceID: device)
     }
 }
@@ -82,15 +93,20 @@ private actor SessionDefaults: NativeEntryDefaultsStore {
 private actor SessionRepository: LedgerRepository {
     enum Mode: Hashable, Sendable { case beforeSave, afterSave, afterSaveLookupFailure }
     private var book: LedgerBook
-    private let storeID = UUID()
+    private var storeID = UUID()
     private let ownerID = EntityID<LocalIdentity>()
-    private let mode: Mode
+    private var mode: Mode
     private var wrote = false
+    private var attempts = 0
+    func attemptCount() -> Int { attempts }
 
     init(space: SpaceID, mode: Mode) throws {
         book = try LedgerBook(spaceID: space)
         self.mode = mode
     }
+
+    func makeReadable() { mode = .afterSave }
+    func replaceStoreIdentity() { storeID = UUID() }
 
     func read(spaceID: SpaceID) async throws -> FinancialEngineRead {
         guard spaceID == book.spaceID else { throw DomainValidationError.scopeMismatch }
@@ -99,14 +115,21 @@ private actor SessionRepository: LedgerRepository {
     }
 
     private func engineRead(_ book: LedgerBook) throws -> FinancialEngineRead {
-        try .init(ledger: book, basis: .init(
-            spaceID: book.spaceID, principal: ownerID, storeID: storeID, storeGeneration: book.generation,
-            accessRevision: .init(spaceID: book.spaceID, generation: .initial)))
+        try .init(
+            ledger: book,
+            basis: .init(
+                spaceID: book.spaceID, principal: ownerID, storeID: storeID, storeGeneration: book.generation,
+                accessRevision: .init(spaceID: book.spaceID, generation: .initial)))
     }
 
     func commit(
-        _ command: LedgerCommand, expectedGeneration: Revision, at instant: Date
+        _ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date
     ) async throws -> LedgerCommitAcceptance {
+        attempts += 1
+        let actual = try engineRead(book).basis
+        guard expectedBasis.spaceID == actual.spaceID, expectedBasis.storeID == actual.storeID,
+            expectedBasis.principal == actual.principal, expectedBasis.accessRevision == actual.accessRevision
+        else { throw DomainValidationError.conflict }
         if mode == .beforeSave { throw SessionFailure.unavailable }
         let result = try book.applying(command, at: instant)
         book = result.book
@@ -120,4 +143,95 @@ private actor SessionDrafts: NativeEntryDraftStore {
     func read(spaceID: SpaceID) async throws -> [NativeEntryDraft] { [] }
     func save(_ draft: NativeEntryDraft) async throws { throw SessionFailure.unavailable }
     func remove(id: UUID, spaceID: SpaceID) async throws { throw SessionFailure.unavailable }
+}
+
+extension NativeLedgerSessionTests {
+    @Test func unknownReviewSurvivesSessionReplacementAndResolvesWithoutDispatch() async throws {
+        let fixture = try SessionFixture()
+        let repository = try SessionRepository(space: fixture.space, mode: .afterSaveLookupFailure)
+        let reviews = NativeTestReviewStore()
+        let first = fixture.session(repository, reviews: reviews)
+        await first.load()
+        #expect(
+            await first.commit(
+                fixture.command, expectedBasis: try #require(first.financialRead).basis, at: fixture.instant) == false)
+        #expect(try await reviews.read(spaceID: fixture.space).count == 1)
+        await repository.makeReadable()
+        let replacement = fixture.session(repository, reviews: reviews)
+        await replacement.load()
+        #expect(replacement.book?.journal.count == 1)
+        #expect(await repository.attemptCount() == 1)
+        #expect(replacement.pendingReviews.isEmpty)
+        #expect(try await reviews.read(spaceID: fixture.space).isEmpty)
+    }
+
+    @Test func failedReviewRetentionPreventsFinancialAcceptance() async throws {
+        let fixture = try SessionFixture()
+        let repository = try SessionRepository(space: fixture.space, mode: .afterSave)
+        let reviews = NativeTestReviewStore()
+        await reviews.failRetention()
+        let session = fixture.session(repository, reviews: reviews)
+        await session.load()
+        #expect(
+            await session.commit(
+                fixture.command, expectedBasis: try #require(session.financialRead).basis, at: fixture.instant) == false
+        )
+        #expect(session.book?.journal.isEmpty == true)
+        #expect(try await repository.read(spaceID: fixture.space).ledger.journal.isEmpty)
+        #expect(await repository.attemptCount() == 0)
+    }
+}
+
+extension NativeLedgerSessionTests {
+    @Test func unresolvedReviewNeedsExplicitCurrentScopeAndNeverDispatchesDuringLoad() async throws {
+        let fixture = try SessionFixture()
+        let repository = try SessionRepository(space: fixture.space, mode: .beforeSave)
+        let reviews = NativeTestReviewStore()
+        let first = fixture.session(repository, reviews: reviews)
+        await first.load()
+        #expect(
+            await first.commit(
+                fixture.command, expectedBasis: try #require(first.financialRead).basis, at: fixture.instant) == false)
+        let replacement = fixture.session(repository, reviews: reviews)
+        await replacement.load()
+        #expect(replacement.pendingReviews.count == 1)
+        #expect(await repository.attemptCount() == 1)
+        await repository.replaceStoreIdentity()
+        let other = fixture.session(repository, reviews: reviews)
+        await other.load()
+        #expect(other.pendingReviews.isEmpty)
+        #expect(
+            await other.commit(
+                fixture.command, expectedBasis: try #require(other.financialRead).basis, at: fixture.instant) == false)
+        #expect(other.failure == .conflict)
+        #expect(await repository.attemptCount() == 1)
+        #expect(try await reviews.read(spaceID: fixture.space).count == 1)
+    }
+}
+
+extension NativeLedgerSessionTests {
+    @Test func hotSessionRebindingCannotDispatchOrClaimCachedReceipt() async throws {
+        let fixture = try SessionFixture()
+        let repository = try SessionRepository(space: fixture.space, mode: .afterSave)
+        let session = fixture.session(repository)
+        await session.load()
+        await repository.replaceStoreIdentity()
+        #expect(
+            await session.commit(
+                fixture.command, expectedBasis: try #require(session.financialRead).basis, at: fixture.instant) == false
+        )
+        #expect(await repository.attemptCount() == 0)
+        let other = try SessionRepository(space: fixture.space, mode: .afterSave)
+        let accepted = fixture.session(other)
+        await accepted.load()
+        #expect(
+            await accepted.commit(
+                fixture.command, expectedBasis: try #require(accepted.financialRead).basis, at: fixture.instant))
+        await other.replaceStoreIdentity()
+        #expect(
+            await accepted.commit(
+                fixture.command, expectedBasis: try #require(accepted.financialRead).basis, at: fixture.instant)
+                == false)
+        #expect(accepted.failure == .conflict)
+    }
 }

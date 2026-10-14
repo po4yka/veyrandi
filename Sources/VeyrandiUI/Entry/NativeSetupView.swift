@@ -25,7 +25,7 @@
         @State private var identity = NativeAccountSetup()
         @State private var pending: LedgerCommand?
         @State private var saveInstant: Date?
-        @State private var pendingGeneration: Revision?
+        @State private var pendingBasis: CalculationReadBasis?
 
         init(purpose: Purpose, onAccepted: @escaping () -> Void) {
             self.purpose = purpose
@@ -226,7 +226,7 @@
         private func save() async {
             guard canSave, let opening = parsedOpening else { return }
             if pending == nil {
-                guard let generation = ledger.book?.generation else { return }
+                guard let basis = ledger.financialRead?.basis else { return }
                 let instant = Date()
                 var calendar = Calendar(identifier: .gregorian)
                 calendar.timeZone = .current
@@ -239,10 +239,10 @@
                     spaceID: ledger.spaceID, deviceID: ledger.deviceID, instant: instant,
                 )
                 saveInstant = instant
-                pendingGeneration = generation
+                pendingBasis = basis
             }
-            guard let pending, let saveInstant, let pendingGeneration else { return }
-            if await ledger.commit(pending, expectedGeneration: pendingGeneration, at: saveInstant) {
+            guard let pending, let saveInstant, let pendingBasis else { return }
+            if await ledger.commit(pending, expectedBasis: pendingBasis, at: saveInstant) {
                 onAccepted()
             }
         }

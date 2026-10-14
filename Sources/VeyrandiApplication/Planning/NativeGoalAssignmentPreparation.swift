@@ -19,10 +19,10 @@ public struct NativeGoalAssignmentInput: Hashable, Sendable {
 
 public struct NativeGoalAssignmentPrepared: Hashable, Sendable {
     public let command: LedgerCommand
-    public let expectedGeneration: Revision
+    public let expectedBasis: CalculationReadBasis
     public let review: ReceivedCashAssignment
-    public init(command: LedgerCommand, expectedGeneration: Revision, review: ReceivedCashAssignment) {
-        self.command = command; self.expectedGeneration = expectedGeneration; self.review = review
+    public init(command: LedgerCommand, expectedBasis: CalculationReadBasis, review: ReceivedCashAssignment) {
+        self.command = command; self.expectedBasis = expectedBasis; self.review = review
     }
 }
 
@@ -53,7 +53,7 @@ public enum NativeGoalAssignmentPreparation {
             identity: .init(operationID: input.operationID, payloadDigest: digest(review, deviceID: deviceID)),
             operations: [.receivedCashAssignment(review)], authorDeviceID: deviceID, detailedHistory: true)
         _ = try read.ledger.applying(command, at: instant)
-        return .init(command: command, expectedGeneration: read.ledger.generation, review: review)
+        return .init(command: command, expectedBasis: read.basis, review: review)
     }
 
     private static func requireSource(_ source: FundingSource, currency: Currency, book: LedgerBook) throws {

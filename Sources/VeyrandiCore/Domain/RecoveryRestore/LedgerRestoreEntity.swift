@@ -26,6 +26,7 @@ extension LedgerRestoreMapper {
         case .fundingTarget(let value): try .fundingTarget(reference(value))
         case .goal(let value): try .goal(reference(value))
         case .fundingAllocation(let value): try .fundingAllocation(reference(value))
+        case .fundingUse(let value): try .fundingUse(reference(value))
         }
     }
 }

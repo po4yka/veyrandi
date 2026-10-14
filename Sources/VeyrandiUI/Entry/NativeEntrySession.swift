@@ -145,7 +145,7 @@ public final class NativeEntrySession {
     }
 
     public func save(amounts: NativeEntryAmounts?) async {
-        guard !busy, !saved, var value = draft, let book = ledger.book else { return }
+        guard !busy, !saved, var value = draft, let read = ledger.financialRead else { return }
         busy = true
         defer { busy = false }
         await flushInput()
@@ -153,13 +153,13 @@ public final class NativeEntrySession {
             if value.prepared == nil {
                 guard let amounts else { failure = .invalidInput; return }
                 value.prepared = try NativeEntryPreparation.prepare(
-                    value, amounts: amounts, book: book, deviceID: ledger.deviceID, instant: Date())
+                    value, amounts: amounts, read: read, deviceID: ledger.deviceID, instant: Date())
                 // Store the identity and reviewed command before crossing the financial acceptance boundary.
                 try await ledger.draftStore.save(value)
                 draft = value
             }
             guard let prepared = value.prepared else { return }
-            let accepted = await ledger.commit(prepared.command, expectedGeneration: prepared.generation, at: Date())
+            let accepted = await ledger.commit(prepared.command, expectedBasis: prepared.basis, at: Date())
             if accepted {
                 saved = true; failure = nil
                 // If cleanup fails, the durable command receipt still makes this retained draft idempotent.

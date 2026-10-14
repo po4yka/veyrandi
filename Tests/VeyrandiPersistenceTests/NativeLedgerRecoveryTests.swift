@@ -16,15 +16,16 @@ struct NativeLedgerRecoveryTests {
         let url = folder.appendingPathComponent("ledger.store")
         let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         _ = try await writer.commit(
-            fixture.setup(), expectedGeneration: try await writer.read(spaceID: fixture.space).ledger.generation,
+            fixture.setup(), expectedBasis: try await writer.read(spaceID: fixture.space).basis,
             at: fixture.instant)
         let before = try await writer.read(spaceID: fixture.space).ledger
         let failing = try SwiftDataLedgerRepository(
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner, storageAllowsSave: false)
         let command = try fixture.command("transfer", [.event(fixture.transfer())])
+        let reviewedBasis = try await writer.read(spaceID: fixture.space).basis
         await #expect(throws: (any Error).self) {
             try await failing.commit(
-                command, expectedGeneration: try await failing.read(spaceID: fixture.space).ledger.generation,
+                command, expectedBasis: reviewedBasis,
                 at: fixture.instant)
         }
         #expect(try await writer.read(spaceID: fixture.space).ledger == before)
@@ -39,7 +40,7 @@ struct NativeLedgerRecoveryTests {
         let url = folder.appendingPathComponent("ledger.store")
         let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         _ = try await writer.commit(
-            fixture.setup(), expectedGeneration: try await writer.read(spaceID: fixture.space).ledger.generation,
+            fixture.setup(), expectedBasis: try await writer.read(spaceID: fixture.space).basis,
             at: fixture.instant)
         let before = try await writer.read(spaceID: fixture.space).ledger
         let failing = try SwiftDataLedgerRepository(
@@ -48,14 +49,15 @@ struct NativeLedgerRecoveryTests {
                 if stage == .beforeSave { throw InjectedLedgerFailure.beforeSave }
             })
         let command = try fixture.command("transfer", [.event(fixture.transfer())])
+        let reviewedBasis = try await writer.read(spaceID: fixture.space).basis
         await #expect(throws: InjectedLedgerFailure.self) {
             try await failing.commit(
-                command, expectedGeneration: try await failing.read(spaceID: fixture.space).ledger.generation,
+                command, expectedBasis: reviewedBasis,
                 at: fixture.instant)
         }
         #expect(try await failing.read(spaceID: fixture.space).ledger == before)
         _ = try await writer.commit(
-            command, expectedGeneration: try await writer.read(spaceID: fixture.space).ledger.generation,
+            command, expectedBasis: reviewedBasis,
             at: fixture.instant)
         #expect(try await writer.read(spaceID: fixture.space).ledger.events.count == 1)
     }
@@ -68,7 +70,7 @@ struct NativeLedgerRecoveryTests {
         let url = folder.appendingPathComponent("ledger.store")
         let writer = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         _ = try await writer.commit(
-            fixture.setup(), expectedGeneration: try await writer.read(spaceID: fixture.space).ledger.generation,
+            fixture.setup(), expectedBasis: try await writer.read(spaceID: fixture.space).basis,
             at: fixture.instant)
         let interrupted = try SwiftDataLedgerRepository(
             storeURL: url, spaceID: fixture.space, localOwner: fixture.owner,
@@ -76,14 +78,15 @@ struct NativeLedgerRecoveryTests {
                 if stage == .afterSaveBeforeAcknowledgement { throw InjectedLedgerFailure.acknowledgement }
             })
         let command = try fixture.command("transfer", [.event(fixture.transfer())])
+        let reviewedBasis = try await writer.read(spaceID: fixture.space).basis
         await #expect(throws: InjectedLedgerFailure.self) {
             try await interrupted.commit(
-                command, expectedGeneration: try await interrupted.read(spaceID: fixture.space).ledger.generation,
+                command, expectedBasis: reviewedBasis,
                 at: fixture.instant)
         }
         let restarted = try SwiftDataLedgerRepository(storeURL: url, spaceID: fixture.space, localOwner: fixture.owner)
         let result = try await restarted.commit(
-            command, expectedGeneration: try await restarted.read(spaceID: fixture.space).ledger.generation,
+            command, expectedBasis: reviewedBasis,
             at: fixture.instant.addingTimeInterval(1))
         #expect(result.application.replayed)
         #expect(result.application.book.events.count == 1)
@@ -104,7 +107,7 @@ struct NativeLedgerRecoveryTests {
         await #expect(throws: LedgerPersistenceError.readOnly) {
             try await repository.commit(
                 fixture.setup(),
-                expectedGeneration: try await repository.read(spaceID: fixture.space).ledger.generation,
+                expectedBasis: try await repository.read(spaceID: fixture.space).basis,
                 at: fixture.instant)
         }
         await #expect(throws: DomainValidationError.scopeMismatch) { try await repository.read(spaceID: SpaceID()) }

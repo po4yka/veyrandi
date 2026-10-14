@@ -171,9 +171,16 @@ axis, can show whole units; its accessible value stays exact.
 one action, for example "Moved to Trash · Undo". It stays until the next action or a
 dismiss and has no timer. An empty state puts its action in place. App text uses no
 exclamation marks and no emoji. Russian text uses sentence case, native words, and a
-lowercase «вы». Localize whole phrases with their case and plural forms. Do not join
-translated parts or change the case of localized text in code. Show a name that a
-person entered exactly as typed.
+lowercase «вы». Localize whole phrases with their case and plural forms. Do not
+join translated parts or change the case of localized text in code. Show a name that
+a person entered exactly as typed.
+
+**Owner decision (2026-10-14):** English text also uses sentence case. Capitalize the
+first word and names, such as Veyrandi, Face ID, or the name of a screen, block, or
+place, such as Planning, Cash flow, or Trash. English text uses no em dash. Use a
+period, a colon, a comma, or a separator dot (·). For a range of dates, use the text
+of the date interval formatter. Russian text keeps the dash that its grammar needs.
+This rule is for app text; a label that the system supplies keeps its own case.
 
 The technical identity is `Veyrandi`, with bundle identifier
 `dev.po4yka.veyrandi`. SDK availability and the deployment floor remain manifest
@@ -398,7 +405,7 @@ sentence; system surfaces; and proposals for count, percent, days, and pace hero
   links on the card.
 - Localization: each sentence is one localized string with typed placeholders and
   plural forms. Russian can change the order of the spans. Do not join parts. Put a
-  chip where a name keeps its typed form, for example after a dash or a colon,
+  chip where a name keeps its typed form, for example after a colon or a Russian dash,
   because the app does not decline a name that a person entered. A dash and a
   separator dot do not start a line, and a date does not break between its day and
   its month. A count is its own plural phrase. **Owner decision (2026-10-07):** the

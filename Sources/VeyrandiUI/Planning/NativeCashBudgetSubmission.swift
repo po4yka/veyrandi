@@ -25,7 +25,7 @@ public final class NativeCashBudgetSubmission {
         guard !isSubmitting, !saved, !ledger.isSaving, !ledger.isLoading, let pending else { return }
         isSubmitting = true
         defer { isSubmitting = false }
-        saved = await ledger.commit(pending.command, expectedGeneration: pending.expectedGeneration, at: instant)
+        saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: instant)
         failure = saved ? nil : ledger.failure
     }
 

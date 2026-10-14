@@ -173,7 +173,7 @@
                 guard let command else { return }
                 busy = true; invalid = false
                 Task {
-                    saved = await ledger.commit(command, expectedGeneration: source.read.ledger.generation, at: Date())
+                    saved = await ledger.commit(command, expectedBasis: source.read.basis, at: Date())
                     failure = saved ? nil : ledger.failure
                     busy = false
                 }

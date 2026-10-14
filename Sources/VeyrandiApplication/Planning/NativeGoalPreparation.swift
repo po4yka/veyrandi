@@ -49,10 +49,10 @@ public struct NativeGoalInput: Hashable, Sendable {
 
 public struct NativeGoalPrepared: Hashable, Sendable {
     public let command: LedgerCommand
-    public let expectedGeneration: Revision
+    public let expectedBasis: CalculationReadBasis
     public let source: NativeGoalSource
-    public init(command: LedgerCommand, expectedGeneration: Revision, source: NativeGoalSource) {
-        self.command = command; self.expectedGeneration = expectedGeneration; self.source = source
+    public init(command: LedgerCommand, expectedBasis: CalculationReadBasis, source: NativeGoalSource) {
+        self.command = command; self.expectedBasis = expectedBasis; self.source = source
     }
 }
 
@@ -104,7 +104,7 @@ public enum NativeGoalPreparation {
             let acceptedTarget = trial.book.planning.targets.first(where: { $0.id == target.id })
         else { throw DomainValidationError.missingReference("prepared goal") }
         return try .init(
-            command: command, expectedGeneration: read.ledger.generation,
+            command: command, expectedBasis: read.basis,
             source: .init(goal: acceptedGoal, target: acceptedTarget))
     }
     private static func payloadDigest(

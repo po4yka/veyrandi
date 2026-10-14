@@ -7,7 +7,7 @@ extension LedgerBook {
             return LedgerCommandApplication(book: self, result: prior.result, replayed: true)
         }
         try requireSingleRemoval(command)
-        try requireReceivedCashAssignmentAlone(command)
+        try requireReviewedFundingAlone(command)
         let targets = try commandTargets(command)
         guard Set(targets).count == targets.count else { throw DomainValidationError.duplicateIdentity }
         let existingTargets = Set(targets.filter { metadata(for: $0) != nil })
@@ -45,7 +45,8 @@ extension LedgerBook {
             units: next.units, openings: next.openings, events: next.events,
             catalog: .init(categories: next.categories, counterparties: next.counterparties),
             planning: .init(
-                budgets: next.budgets, targets: next.targets, goals: next.goals, allocations: next.allocations),
+                budgets: next.budgets, targets: next.targets, goals: next.goals, allocations: next.allocations,
+                uses: next.uses),
             execution: .init(
                 journal: journal + [record], trash: next.trash, revisions: nextRevisions,
                 importedReceipts: execution.importedReceipts))
@@ -107,7 +108,7 @@ extension LedgerBook {
         case .event(let ref): events.first { $0.id == ref.id }?.metadata
         case .category(let ref): catalog.categories.first { $0.id == ref.id }?.metadata
         case .counterparty(let ref): catalog.counterparties.first { $0.id == ref.id }?.metadata
-        case .budget, .fundingTarget, .goal, .fundingAllocation: planningMetadata(for: target)
+        case .budget, .fundingTarget, .goal, .fundingAllocation, .fundingUse: planningMetadata(for: target)
         default: nil
         }
     }
@@ -118,6 +119,7 @@ extension LedgerBook {
         case .fundingTarget(let ref): planning.targets.first { $0.id == ref.id }?.metadata
         case .goal(let ref): planning.goals.first { $0.id == ref.id }?.metadata
         case .fundingAllocation(let ref): planning.allocations.first { $0.id == ref.id }?.metadata
+        case .fundingUse(let ref): planning.uses.first { $0.id == ref.id }?.metadata
         default: nil
         }
     }
@@ -136,17 +138,16 @@ extension LedgerBook {
         for value in catalog.counterparties {
             add(.counterparty(.init(spaceID: spaceID, id: value.id)), value.metadata)
         }
-        for value in planning.budgets {
-            add(.budget(.init(spaceID: spaceID, id: value.budget.id)), value.budget.metadata)
-        }
-        for value in planning.targets {
-            add(.fundingTarget(.init(spaceID: spaceID, id: value.id)), value.metadata)
-        }
-        for value in planning.goals { add(.goal(.init(spaceID: spaceID, id: value.id)), value.metadata) }
-        for value in planning.allocations {
-            add(.fundingAllocation(.init(spaceID: spaceID, id: value.id)), value.metadata)
-        }
+        for (reference, metadata) in planningMetadataEntries() { add(reference, metadata) }
         return index
+    }
+
+    private func planningMetadataEntries() -> [(LedgerEntityReference, RecordMetadata)] {
+        planning.budgets.map { (.budget(.init(spaceID: spaceID, id: $0.budget.id)), $0.budget.metadata) }
+            + planning.targets.map { (.fundingTarget(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
+            + planning.goals.map { (.goal(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
+            + planning.allocations.map { (.fundingAllocation(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
+            + planning.uses.map { (.fundingUse(.init(spaceID: spaceID, id: $0.id)), $0.metadata) }
     }
 
     private func detailedChange(

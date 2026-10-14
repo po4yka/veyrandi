@@ -17,14 +17,15 @@ struct NativeGoalFundingAuthorityTests {
             storeURL: folder.appendingPathComponent("funding.store"), spaceID: fixture.space, localOwner: fixture.owner)
         let setup = try fixture.command(
             "cash", [.account(fixture.source), .unit(fixture.sourceUnit), .opening(fixture.sourceOpening)])
-        let cash = try await writer.commit(setup, expectedGeneration: .initial, at: fixture.instant)
+        let initialBasis = try await writer.read(spaceID: fixture.space).basis
+        let cash = try await writer.commit(setup, expectedBasis: initialBasis, at: fixture.instant)
         let metadata = try RecordMetadata(spaceID: fixture.space, createdAt: fixture.instant)
         let target = try FundingTarget(
             metadata: metadata, name: "Trip", definition: .init(purpose: .goal, target: Money("300", currency: .eur)))
         let goal = try SavingsGoal(metadata: metadata, target: .init(spaceID: fixture.space, id: target.id))
         let intent = try fixture.command("goal", [.fundingTarget(target), .goal(goal)])
         let saved = try await writer.commit(
-            intent, expectedGeneration: cash.read.ledger.generation, at: fixture.instant)
+            intent, expectedBasis: cash.read.basis, at: fixture.instant)
         let actual = saved.read.basis
         let forged = try CalculationReadBasis(
             spaceID: actual.spaceID, principal: kind == .principal ? .init() : actual.principal,
@@ -38,7 +39,7 @@ struct NativeGoalFundingAuthorityTests {
             basis: forged, cutoff: fixture.day, currency: .eur, allocation: allocation, timeZoneIdentifier: "UTC")
         let command = try fixture.command("forged assignment", [.receivedCashAssignment(review)])
         await #expect(throws: DomainValidationError.conflict) {
-            try await writer.commit(command, expectedGeneration: saved.read.ledger.generation, at: fixture.instant)
+            try await writer.commit(command, expectedBasis: saved.read.basis, at: fixture.instant)
         }
         #expect(try await writer.read(spaceID: fixture.space) == saved.read)
     }

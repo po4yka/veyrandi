@@ -120,3 +120,14 @@ Widgets, Siri, Shortcuts and Live Activity SHALL provide their planned native UI
 - **WHEN** a person reviews a selected component payee, record note and report exclusion
 - **THEN** one revision-checked original command accepts the explicit current-space payee choice and retains all financial component and movement identities, values, dates, classifications, place and funding references
 - **AND** a stale source requires new review, a failed save retains input, and an unknown acknowledgement resolves the original command without duplicate money
+
+### Requirement: Native reviewed commands survive interruption without automatic dispatch
+Every native financial Save SHALL retain its exact reviewed command identity, original scoped trusted read basis, original unit decoding context and review instant in protected local storage before execution. A storage failure SHALL prevent a new financial dispatch. Relaunch SHALL resolve accepted active-journal receipts without executing another command, retain unresolved reviews, and require explicit current authorized review before a new execution. Imported backup reviews SHALL remain source-scoped provenance and SHALL NOT grant execution authority.
+
+#### Scenario: Save acknowledgement is lost and the app terminates
+- **WHEN** a checked native Save commits but its acknowledgement cannot be read and the process ends
+- **THEN** relaunch retains the same original operation and resolves its accepted receipt without duplicate money or automatic dispatch
+
+#### Scenario: Review storage fails or source authority changes
+- **WHEN** review storage cannot confirm retention, or the current store, principal, scope, generation or access revision differs
+- **THEN** a new financial dispatch is blocked, the recoverable intent remains available for permitted review, and no imported history or source read permission authorizes a write

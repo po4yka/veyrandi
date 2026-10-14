@@ -61,7 +61,7 @@ private actor PreparationRepository: LedgerRepository {
     init(_ value: FinancialEngineRead) { self.value = value }
     func read(spaceID: SpaceID) -> FinancialEngineRead { value }
     func commit(
-        _ command: LedgerCommand, expectedGeneration: Revision, at instant: Date
+        _ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date
     ) throws -> LedgerCommitAcceptance {
         throw DomainValidationError.invalidState("read-only test repository")
     }
