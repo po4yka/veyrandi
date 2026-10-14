@@ -18,6 +18,7 @@ const panel = (a) => { const el = q('[data-act="' + a + '"]'); assert.ok(el, 'no
 const text = (s) => { const el = q(s); assert.ok(el, 'no element for ' + s); return el.textContent; };
 const flat = (s) => text(s).replace(/\\u00a0/g, ' ');
 const dialog = () => flat('[role="dialog"]');
+const type = (id, v) => { const i = page.document.getElementById(id); if (!i) throw new Error('missing field ' + id); i.value = v; i.dispatchEvent({type: 'input'}); };
 """
 
 
@@ -162,18 +163,18 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
     def test_an_envelope_row_opens_the_limit_not_a_placeholder(self):
         self.assert_script("""
             run("S.screen='planning'; render()");
-            const rows = qa('[data-action^="env-"]');
+            const rows = qa('[data-action^="bud-open-env:"]');
             assert.ok(rows.length >= 3, 'every envelope row has its own route, not the placeholder detail');
             assert.ok(!qa('.row-main').some((r) => /^envelope:/.test(r.dataset.detailKey || '') && r.dataset.action === 'detail'), 'no envelope row opens the placeholder');
-            click('env-edit:transport');
+            click('bud-open-env:transport');
             let d = dialog();
             assert.ok(/Transport/.test(d) && q('#bud-limit'), 'the writer lands on the limit of that envelope: ' + d.slice(0, 200));
             assert.ok(!/Read-only demo detail/.test(d));
             run("closeSheet(true); S.detail='ro'; render()");
-            click('env-view:transport');
+            click('bud-view-env:transport');
             d = dialog();
             assert.ok(/Transport/.test(d) && /€30\\.00/.test(d) && /€66\\.22/.test(d) && !/Read-only demo detail/.test(d), 'a viewer sees the figures of the envelope: ' + d);
-            run("S.lang='ru'; render()"); click('env-view:transport');
+            run("S.lang='ru'; render()"); click('bud-view-env:transport');
             assert.ok(/Сверх лимита/.test(dialog()) && !/Over the limit/.test(dialog()), 'RU: ' + dialog());
         """)
 
@@ -207,6 +208,25 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             assert.ok(/114\\.62/.test(env) && /6\\.90/.test(env) && /107\\.72/.test(env), 'the envelope total is bridged to the hero: ' + env);
             run("S.lang='ru'; render()");
             assert.ok(/быстрее/.test(q('.lead .pace .delta').textContent), 'RU label');
+        """)
+
+    # PC-09
+    def test_plan_detail_marks_the_estimate_once_and_does_not_repeat_the_price(self):
+        self.assert_script("""
+            run("S.screen='planning'; render(); UI.page='plan:ps-1'; render()");
+            const hero = q('.hero');
+            assert.ok(hero.getAttribute('aria-label').startsWith('≈') && hero.querySelector('.approx'), 'the price of an estimated plan carries the mark: ' + hero.getAttribute('aria-label'));
+            const cap = flat('.pl-head .cap');
+            assert.ok(/Estimate/.test(cap), 'the hero caption names the state word: ' + cap);
+            const body = flat('#scroll');
+            assert.equal((body.match(/1,600\\.00/g) || []).length <= 5, true, 'the price does not appear six times: ' + (body.match(/1,600\\.00/g) || []).length);
+            const est = flat('[aria-label="Estimate"]');
+            assert.ok(!/1,600\\.00/.test(est) && /Own estimate/.test(est) && !/Quote/.test(est), 'the Estimate group holds the source, not the amount again: ' + est);
+            const funding = flat('[aria-label="Funding"]');
+            assert.ok(/Shortage/.test(funding) && !/Shortage\\s*€1,600\\.00/.test(funding), 'a shortage equal to Still to pay shows no second figure: ' + funding);
+            run("UI.page=null; render()");
+            const row = flat('[aria-label="Plans"]');
+            assert.ok(/≈\\s?€1,600\\.00/.test(row) && !/Estimated/.test(row), 'a plan row marks the figure and does not say Estimated: ' + row);
         """)
 
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled

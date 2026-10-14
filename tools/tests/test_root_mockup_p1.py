@@ -2834,8 +2834,9 @@ const rows = qa('[data-action^="plan:"]').map((x) => x.closest('.row').textConte
 console.log(JSON.stringify(rows));
 """)
         trip, laptop = data
-        for text in ('Laptop', 'Purchase', 'Flexible', 'Next: Assign money', '€1,600.00', 'Estimated'):
+        for text in ('Laptop', 'Purchase', 'Flexible', 'Next: Assign money', '≈\u00a0€1,600.00'):  # an estimated price carries the mark and the row does not say Estimated (audit PC-09)
             self.assertIn(text, laptop, text)
+        self.assertNotIn('Estimated', laptop)
         for text in ('Tbilisi trip', 'Event', '3 Oct to 9 Oct', 'Next: Assign money', '€900.00'):
             self.assertIn(text, trip, text)
 
@@ -3113,7 +3114,7 @@ openPlan('ps-2');
 console.log(JSON.stringify({page: run('UI.page'), text: q('#scroll').textContent, hero: q('.lead .hero')?.getAttribute('aria-label'), labels: qa('#scroll section.sec').map((s) => s.getAttribute('aria-label')), rows: qa('#scroll [data-action^="rec-plan:"]').map((x) => x.dataset.action)}));
 """)
         self.assertEqual(data['page'], 'plan:ps-2')
-        self.assertEqual(data['hero'], '€900.00')
+        self.assertEqual(data['hero'], '≈\u00a0€900.00')  # an estimated plan price carries the mark (audit PC-09)
         self.assertEqual(data['labels'], ['Estimate', 'Funding', 'Payments', 'Components', 'Details', 'History'])
         for text in ('Tbilisi trip', 'Event', 'Active', '€30.00 of €900.00 is paid. €870.00 is still to pay.', 'Flights', 'Part paid', 'Daily spending', 'Open', 'No date', 'Linked records', 'Train ticket', 'Travel', 'Eating out', 'Created'):
             self.assertIn(text, data['text'], text)
@@ -3388,7 +3389,7 @@ console.log(JSON.stringify({a, hero: q('.lead .hero').getAttribute('aria-label')
         self.assertEqual(a['est']['target'], 22000)
         self.assertEqual([(c['name'], c['qty'], c['unit'], bool(c.get('included'))) for c in a['components']], [('Item', 2, 10000, False), ('Delivery or fees', 1, 2000, False)])
         self.assertEqual([(s['name'], s['minor'], s['auto']) for s in a['stages']], [('Payment', 22000, True)])
-        self.assertEqual(data['hero'], '€220.00')
+        self.assertEqual(data['hero'], '≈\u00a0€220.00')
         self.assertIn('Quantity 2', data['text'])
         data = pl("""
 addPlan({name: 'Monitors', qty: '2', price: '100', extra: '20', more: () => click('pln-included-toggle')});
@@ -4523,7 +4524,7 @@ evNew(); type('pev-name', 'Empty'); click('pev-draft'); const empty = {text: q('
 console.log(JSON.stringify({rows, est, empty}));
 """)
         self.assertEqual(data['rows'], 5)
-        self.assertEqual(data['est'], 2)
+        self.assertEqual(data['est'], 1)  # one cell: the amount is the hero (audit PC-09)
         self.assertIn('No costs yet', data['empty']['text'])
         self.assertTrue(data['empty']['add'])
 

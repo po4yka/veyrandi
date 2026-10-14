@@ -4039,7 +4039,7 @@ function envelopeRow(e, b) {
     : ahead ? msg('plEnvelopeAheadRow', { symbol: plStatusSymbol('warn'), spent: ap + m(e.spent), limit: m(e.limit) })
     : msg('envelopeSpent', { spent: ap + m(e.spent), limit: m(e.limit) });
   return row({
-    key: 'envelope:' + e.c, route: (isReadOnly() ? 'env-view:' : 'env-edit:') + e.c /* the limit of this envelope, never the placeholder detail (audit PC-07) */, lead: glyph(e.c), t: esc(tr(e.n)), s,
+    key: 'envelope:' + e.c, route: (isReadOnly() ? 'bud-view-env:' : 'bud-open-env:') + e.c /* the limit of this envelope, never the placeholder detail (audit PC-07) */, lead: glyph(e.c), t: esc(tr(e.n)), s,
     amt: ap + m(Math.abs(e.limit - e.spent)), amt2: tr(over ? 'over' : 'left'),
     extra: mini(e.spent / e.limit, { over, limitShare: over ? e.limit / e.spent : undefined, pace: over ? undefined : b.pace, cc: cc(e.c) }),
     action: over ? `<button class="btn-mini" type="button" data-action="cover:${e.c}" aria-label="${esc(msg('coverLabel', { name: tr(e.n) }))}">${tr("Cover")}</button>` : '',
@@ -14785,8 +14785,8 @@ function budUndo(){const last=BUD.last;if(!last||last.key!==budKey())return;
 }
 Object.assign(ACTION_HANDLERS, {
   'bud-open': (_a, el) => { if (!isReadOnly()) budOpen(el); },
-  'env-edit': (c, el) => envelopeEdit(c, el),
-  'env-view': (c, el) => envelopeView(c, el),
+  'bud-open-env': (c, el) => envelopeEdit(c, el),
+  'bud-view-env': (c, el) => envelopeView(c, el),
   'bud-cancel': () => { if (!BUD.draft) { closeSheet(true); return; } if (budDirty()) { p1AskDiscard(); return; } BUD.draft = null; p1Leave(); },
   'bud-env': (id, el) => { if (!isReadOnly()) budOpenEnv(id, el); },
   'bud-warn': (id, el) => { if (!isReadOnly()) budOpenEnv(id, el); },
@@ -17492,6 +17492,7 @@ const plnMoney = (minor, cur) => recFmt(minor, cur);
 /* ----- the row of a plan: the mark, the type and the timing, the funding track, the next action, the target and the word for it ----- */
 const plnIconOf = (p) => p.trip ? 'luggage' : PLN_TYPES[p.type][1];
 const plnLead = (p) => p.cat && p.cat !== 'uncat' ? glyph(p.cat) : entityMark({ icon: plnIconOf(p), neutral: true });
+const plnEstWord = (p) => p.est.source === 'quote' ? 'Quoted' : p.est.low != null && p.est.high != null ? 'Range' : 'Estimated'; /* the state word of a plan price (audit PC-09) */
 function plnRow(p) {
   const f = plnFigures(p), hid = hiddenAmounts, next = plnNext(p);
   const status = p.status === 'draft' ? ` · <span class="pl-st">${sf('square.and.pencil', { size: 11 })}</span> ${esc(tr('Draft'))}` : p.status === 'cancelled' ? ` · <span class="pl-st neg">${sf('xmark.circle', { size: 11 })}</span> ${esc(tr('Cancelled'))}` : '';
@@ -17499,9 +17500,9 @@ function plnRow(p) {
   const archiveWord = p.archived ? ' · '+esc(tr('Archived')) : '';
   const track = p.status === 'cancelled' ? '' : hid ? '<div class="shr"><span class="trk" aria-hidden="true"></span></div>' : shareTrack(f.unpaid ? f.reserved / f.unpaid : 0, f.unpaid && f.reserved > 0 ? esc(msg('plnAssignedOf', { x: plnMoney(f.reserved, 'EUR'), y: plnMoney(f.unpaid, 'EUR') })) : '');
   const nextLine = next ? `<div class="s pln-next">${esc(msg('plnNext', { text: next }))}</div>` : '';
-  const word = p.est.source === 'quote' ? 'Quoted' : p.est.low != null && p.est.high != null ? 'Range' : 'Estimated';
+  const word = plnEstWord(p);
   return row({ key: 'plan:' + p.id, route: 'plan:' + p.id, lead: plnLead(p), t: esc(plnName(p)), s: `${esc(plnTypeWord(p))} · ${esc(plnDateText(p))}${status}${extraStatus}${archiveWord}`, extra: track + nextLine,
-    amt: f.unresolved ? esc(tr('No price')) : hid ? undefined : f.target === null ? esc(tr('Unavailable')) : esc(plnMoney(f.est.target, f.est.cur)), amt2: f.unresolved || hid || f.target === null ? '' : esc(tr(word)) });
+    amt: f.unresolved ? esc(tr('No price')) : hid ? undefined : f.target === null ? esc(tr('Unavailable')) : esc((word === 'Estimated' ? '≈\u00a0' : '') + plnMoney(f.est.target, f.est.cur)), amt2: f.unresolved || hid || f.target === null || word === 'Estimated' ? '' : esc(tr(word)) }); /* an estimated price carries the mark and not the word (DESIGN.md section 4, owner decision of 2026-10-14) */
 }
 
 /* ----- creation entries: every surface that offers creation renders this registry ----- */
@@ -17643,11 +17644,11 @@ function plnDetailBody(id) {
   if (!p || p.key !== plnKey()) return plnGone();
   const f = plnFigures(p), e = f.est, first = p.stages.find((s) => s.minor > 0 && plnStagePaid(p, s) < (plnStageLike(p, s) || { eur: 0 }).eur);
   const spec = { kind: 'trip', name: plnName(p), icon: plnIconOf(p) };
-  const hero1 = hid ? plHiddenHero() : f.unresolved ? `<div class="hero hero-state">${esc(tr('No price yet'))}</div>` : e.target === null ? `<div class="hero hero-state">${esc(tr('Unavailable'))}</div>` : hero(e.target / 100, e.cur);
-  const sentence = hid ? `<p class="cap">${esc(tr('Amounts are hidden'))}</p>` : f.unresolved || f.target === null ? '' : `<p class="sent">${msg('plnPaidOf', { paid: vs(fmt(f.paid / 100)), target: vs(fmt(f.target / 100)), need: vs(fmt(f.unpaid / 100)) })}</p>`;
+  const hero1 = hid ? plHiddenHero() : f.unresolved ? `<div class="hero hero-state">${esc(tr('No price yet'))}</div>` : e.target === null ? `<div class="hero hero-state">${esc(tr('Unavailable'))}</div>` : hero(e.target / 100, e.cur, { approx: plnEstWord(p) === 'Estimated' });
+  const sentence = hid ? `<p class="cap">${esc(tr('Amounts are hidden'))}</p>` : f.unresolved || f.target === null ? '' : `<p class="sent">${msg(f.paid ? 'plnPaidOf' : 'plnPaidNone', { paid: vs(fmt(f.paid / 100)), target: vs(fmt(f.target / 100)), need: vs(fmt(f.unpaid / 100)) })}</p>`;
   const caps = rw && p.status === 'active' ? [first && actCapsule('Record payment', 'pln-pay:' + p.id, { icon: 'plus', prominent: true }), ...PLN_ACTIONS.map((fn) => fn(p, f))].filter(Boolean).join('') : ''; /* LANE:plan-estimates: capsules of a later lane */
   const pay = caps ? `<div class="acts">${caps}</div>` : '';
-  const lead = `<div class="lead"><div class="pl-head"><p class="sent pl-title">${echip(spec)}</p>${hero1}${capLine([plnTypeWord(p), plnCatName(p), p.type === 'purchase' ? msg('plnQty', { n: p.qty }) : ''])}<p class="pln-state">${plnStatusChip(p)}</p>${sentence}${pay}</div></div>`;
+  const lead = `<div class="lead"><div class="pl-head"><p class="sent pl-title">${echip(spec)}</p>${hero1}${capLine([hid || f.unresolved ? '' : { b: plnEstWord(p) === 'Estimated' ? 'Estimate' : plnEstWord(p) }, plnTypeWord(p), plnCatName(p), p.type === 'purchase' ? msg('plnQty', { n: p.qty }) : ''])}<p class="pln-state">${plnStatusChip(p)}</p>${sentence}${pay}</div></div>`;
   const notice = UI.notice && UI.notice.p1 && String(UI.notice.action).startsWith('pln-') ? p1NoticeMarkup() : '';
   return `${lead}<div class="page">${notice}${UI.sheet ? '' : plnBanner('state')}${plnEstimateGroup(p)}${plnFundingGroup(p)}${plnStagesGroup(p)}${plnComponentsGroup(p)}${plnDetailsGroup(p)}${plnHistoryGroup(p)}</div>`;
 }
@@ -17996,6 +17997,7 @@ Object.assign(MESSAGES, {
   plnSummaryAssigned: ['Money is assigned for everything still to pay.', 'Деньги назначены на всё, что осталось оплатить.'],
   plnExposureNote: ['Exposure is the outstanding refundable deposit. Returns and retained amounts reduce exposure; only retained amounts are spending.', 'Залог: невозвращённый остаток депозита. Возврат и удержание уменьшают залог; только удержание становится расходом.'],
   plnSummaryHidden: ['You have {count}.', 'У вас {count}.'],
+  plnPaidNone: ['Nothing is paid yet. {need} is still to pay.', 'Пока ничего не оплачено. Осталось оплатить {need}.'],
   plnPaidOf: ['{paid} of {target} is paid. {need} is still to pay.', 'Оплачено {paid} из {target}. Осталось оплатить {need}.'],
   plnNoPrice: ['{n} without a price', '{n} без цены'],
   plnExpiredCount: ['{n} with an expired quote', '{n} с просроченной ценой'],
@@ -18084,7 +18086,7 @@ function pevTotals(p) {
 function pevCompCell(p, c, action) { /* a row of a cost: the name, the quantity and the price, the line, the flags */
   const hid = hiddenAmounts, base = pevBase(p), ln = pevLine(p, c, base), cur = c.cur || p.est.cur;
   const flags = [c.included && tr('Included in price'), c.optional && tr('Optional')].filter(Boolean).join(' · ');
-  const sub = [hid ? '' : c.bp ? msg('pevPercent', { pct: pevPctText(c.bp) }) : c.unit == null ? '' : `${c.qty} × ${pevMoney(c.unit, cur)}`, flags].filter(Boolean).join(' · ');
+  const sub = [hid ? '' : c.bp ? msg('pevPercent', { pct: pevPctText(c.bp) }) : c.unit == null || c.qty === 1 ? '' : `${c.qty} × ${pevMoney(c.unit, cur)}`, flags].filter(Boolean).join(' · ');
   const value = hid ? undefined : ln ? esc(pevMoney(ln.minor, ln.cur)) : esc(tr('Price not set'));
   return stCell(esc(pevCompName(c)), { raw: true, sub: esc(sub), value, action });
 }
@@ -18635,9 +18637,8 @@ plnEstimateGroup = (p) => {
   const quote = [p.est.observed && msg('plnObserved', { date: recDay(p.est.observed) }), p.est.validUntil && msg(e.expired ? 'plnExpired' : 'plnValid', { date: recDay(p.est.validUntil) }), `${tr('Confidence')}: ${tr({ low: 'Low', medium: 'Medium', high: 'High' }[p.est.confidence])}`].filter(Boolean).join(' · ');
   const partial = e.partial.length && !hid ? msg('pevNoRatePartial', { cur: e.partial.join(', ') }) : '';
   const revs = p.revisions.length ? plSec('Revisions', stGroup('', p.revisions.slice().reverse().map((r, i, all) => { const prev = all[i + 1], delta = prev && prev.target != null && r.target != null ? recFmt(r.target - prev.target, p.est.cur, { sign: true }) : ''; return stCell(esc(recDay(r.at)), { raw: true, sub: hid ? '' : esc([delta, r.reason].filter(Boolean).join(' · ')), value: hid ? undefined : r.target === null ? esc(tr('Price not set')) : esc(pevMoney(r.target, r.cur)), action: act + ':history' }); }))) : '';
-  return plSec('Estimate', stGroup('', [
-    stCell('Estimate', { value: hid ? undefined : f.unresolved ? esc(tr('No price yet')) : e.target === null ? esc(tr('Unavailable')) : esc(plnMoney(e.target, e.cur)), sub: hid || f.unresolved ? '' : esc([plnRangeText(e, p), partial].filter(Boolean).join(' · ')), action: act }),
-    stCell('Quote', { value: esc(tr(source)), sub: esc(quote), action: act })])) + revs;
+  return plSec('Estimate', stGroup('', [ /* one cell: the amount is the hero; the cell holds where it comes from and how sure it is (audit PC-09) */
+    stCell('Estimate', { value: f.unresolved ? esc(tr('No price yet')) : !hid && e.target === null ? esc(tr('Unavailable')) : esc(tr(source)), sub: esc([hid || f.unresolved ? '' : plnRangeText(e, p), hid ? '' : partial, quote].filter(Boolean).join(' · ')), action: act })])) + revs;
 };
 plnComponentsGroup = (p) => {
   if (!p.components.length) return plSec('Components', `<p class="private-note">${esc(tr('No costs yet'))}</p>${isReadOnly() ? '' : stGroup('', [stCell('Add a cost', { icon: 'plus', cls: 'action', action: 'pev-est:' + p.id })])}`);
@@ -18647,7 +18648,7 @@ const pevFundingGroupPrev = plnFundingGroup;
 plnFundingGroup = (p) => {
   if (hiddenAmounts) return pevFundingGroupPrev(p);
   const f = plnFigures(p), act = 'pev-fund:' + p.id;
-  const state = pevEligible(p.key) === null ? stCell('Incomplete', { action: act }) : f.unresolved || p.status === 'cancelled' ? '' : f.unpaid > 0 && f.shortage > 0 ? stCell('Shortage', { icon: 'exclamationmark.triangle', value: esc(plnMoney(f.shortage, 'EUR')), action: act }) : stCell('Funded', { icon: 'checkmark.circle.fill', action: act });
+  const state = pevEligible(p.key) === null ? stCell('Incomplete', { action: act }) : f.unresolved || p.status === 'cancelled' ? '' : f.unpaid > 0 && f.shortage > 0 ? stCell('Shortage', { icon: 'exclamationmark.triangle', value: f.shortage === f.unpaid ? undefined : esc(plnMoney(f.shortage, 'EUR')), action: act }) /* with nothing assigned it equals Still to pay: the row keeps the warning and not the figure (audit PC-09) */ : stCell('Funded', { icon: 'checkmark.circle.fill', action: act });
   const foot = p.status === 'cancelled' ? `<p class="secfoot">${esc(tr('Reactivating does not restore assigned money.'))}</p>` : '';
   return plSec('Funding', `${stGroup('', [stCell('Assigned', { value: esc(plnMoney(f.reserved, 'EUR')), action: act }), stCell('Still to pay', { value: esc(f.unresolved ? tr('No price yet') : plnMoney(f.unpaid, 'EUR')), action: act }), state])}${shareTrack(f.unpaid ? f.reserved / f.unpaid : 0, '')}${foot}`);
 };
