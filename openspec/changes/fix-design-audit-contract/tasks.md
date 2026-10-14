@@ -11,7 +11,7 @@
 
 - [x] 2.1 Number display rules and the estimate convention (DM-07, owner decision 4).
 - [x] 2.2 Locale rules, Russian percent space, and Geist coverage (DM-13, DM-21).
-- [ ] 2.3 Hidden mode in one table (DM-04).
+- [x] 2.3 Hidden mode in one table (DM-04).
 - [ ] 2.4 Motion tokens (DM-06).
 - [ ] 2.5 Category colors beyond eight (DM-08).
 - [ ] 2.6 State and recovery rows (DM-09).

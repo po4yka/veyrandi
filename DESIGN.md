@@ -1494,10 +1494,27 @@ shows for only one sign, such as a Difference node that shows only when positive
 Typed digits stay visible only in the active amount field while the person types;
 the saved result follows hiding.
 
-**Design default:** status words and labels that reveal a sign, such as Deficit,
-Over, the Deficits line, Cover overspend, and Cover with a transfer, show as a
-neutral status or stay hidden in hidden mode. Hide changes the hidden state in the model, the
-app snapshot, widgets, and previews before the screen changes.
+**Design default:** Hide changes the hidden state in the model, the app snapshot,
+widgets, and previews before the screen changes. The table below is the one list of
+what hidden mode does to each component; other sections name a component and agree
+with it.
+
+| Component | Outcome in hidden mode |
+| --- | --- |
+| Hero figure and amount text | The currency symbol stays in locale order next to the hidden value; no sign and no color |
+| Summary sentence | The hidden variant names the subject and says that amounts are hidden; no amount, sign, direction word, or entity chosen by rank, so no chip (section 4) |
+| Overview tiles | The column and ring tracks stay; no figure, share, direction, or category name (section 4) |
+| Charts | The tracks stay and the marks hide; the share strip, the income dots, the pace tick, and the words about pace hide; a part that shows for only one sign hides; the Difference and shortfall nodes of Flow show as one neutral node (section 5) |
+| Ledger rows and totals | No amount sign and no color (section 6) |
+| Status words that reveal a sign: Deficit, Over, the Deficits line, Cover overspend, Cover with a transfer | Hidden |
+| Search | Amount matching is off, and a caption says so (section 6) |
+| Story page | The cover stays; one sentence says that amounts are hidden; paragraphs with amounts, signs, direction words, or a ranked entity hide (section 7) |
+| Ask AI | Amounts are structured values and are masked before they show (section 7) |
+| Amount field | Typed digits show only in the active field while the person types; the saved result follows hiding |
+| Accessibility values and detail popovers | They say that amounts are hidden and give no value |
+| Widgets, previews, and snapshots | Hidden before the snapshot leaves the app (section 16) |
+| Inactive scene | An opaque cover shows the app name only (decision of 2026-10-08, below) |
+| Motion | Hide replaces values at once; show fades them in (section 10) |
 
 **Owner decision (2026-10-08):** while amounts are hidden and the scene is not
 active, an opaque cover shows the app name only. The hidden flag lives in memory
