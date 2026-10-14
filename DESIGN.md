@@ -1,13 +1,13 @@
 # Veyrandi design
 
-Status: design baseline from the owner's interview on 2026-10-03, with owner
-decisions of 2026-10-04, 2026-10-05, and 2026-10-06.
+Status: design baseline from the owner's interview on 2026-10-03, with dated owner
+decisions through 2026-10-14.
 First release: iPhone and iPad. Visual direction: current native Apple design,
 with iOS 27 and iPadOS 27 as the design reference.
 
-This document defines the planned experience. The current app is a shell;
-the screens below are not implemented or runtime-validated. The owner decisions
-are explicit. Details marked **Design default** are selected to make the baseline
+This document defines the planned experience. The app implements part of it with
+native flows; a screen counts as validated only when its own check says so. The
+owner decisions are explicit. Details marked **Design default** are selected to make the baseline
 concrete and can be refined without replacing the owner decisions.
 
 ## 1. Product purpose and confirmed decisions
@@ -190,7 +190,9 @@ a screen, block, or place gets one.
 - Product and system: Veyrandi, Face ID, Settings, Trash, Customize, Ask AI.
 - Destinations: Overview, Transactions, Planning, Capital, Analytics.
 - Blocks: Cash flow, Accounts, Upcoming, Categories, Context, Insights, Plans, Week,
-  Top spending, Net worth, Liabilities, Assets, Goal.
+  Top spending, Net worth, Liabilities, Assets, Goal. Use these names everywhere. The
+  block and its tile are Liabilities, never Debts. The tile of the first goal is Goal.
+  A single item is a debt or a goal in lower case.
 - Chart modes and views: Flow, Over time, Planned, Recorded.
 - Status words: Estimate, Incomplete, Planned, Deficit, Over, Reached.
 - Palettes: Slate, Sage, Stone, Graphite.
