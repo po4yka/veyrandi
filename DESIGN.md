@@ -16,7 +16,9 @@ Veyrandi helps a person understand their overall financial position and cash flo
 where money goes, and what spending means in a personal context. It includes
 expenses, income, investments, subscriptions, planning, and AI-supported analysis.
 The tone is curious and lively. Clear data, interesting comparisons, expressive
-graphics, and responsive motion work together.
+graphics, and responsive motion work together. Test for the tone of copy: an insight
+names one specific fact with its period and basis, uses no judging word, and follows
+the copy rules of section 2.
 
 | Area | Owner decision |
 | --- | --- |
@@ -149,7 +151,7 @@ shows its digits in Geist Bold with tabular figures. **Owner decision (2026-10-1
 a compact Overview tile figure is not a hero figure. It uses the system font,
 semibold, with tabular figures, so that the tiles do not compete with the lead hero.
 The currency symbol or code of a hero figure is
-smaller, at about 0.6 of the digit size, in Medium weight. It uses the caption color
+smaller, at 0.58 of the digit size, in Medium weight. It uses the caption color
 (`--cap`) for financial text. The secondary label color (`--label2`) is also
 suitable; both meet the text floor (section 9). It sits on the digit baseline.
 The locale sets the order, for example
@@ -320,7 +322,7 @@ data must not become a fabricated financial result.
 | Block | Main result | Presentation | Follows the period control |
 | --- | --- | --- | --- |
 | Cash flow | Income, expense, difference for a selected period | Summary sentence and two chart modes | Yes: the selected period |
-| Accounts | Named balances with currencies | Compact readable rows | No: balances as of today |
+| Accounts | Named balances with currencies | Compact rows: name, balance, currency | No: balances as of today |
 | Upcoming payments | What is due, when, and why | Compact event list | No: its own scope line, for example the next 14 days |
 | Categories | Where spending is concentrated | Share strip, ranked rows, and exact values | Yes: the selected period |
 | Context | Cost, budget, and progress of a trip or event | Expressive cover and summary | No: the dates of the context |
@@ -451,11 +453,11 @@ sentence; system surfaces; and proposals for count, percent, days, and pace hero
   **Owner decision (2026-10-07):** when two categories share the largest amount, the
   sentence names both in the label color and shows no chip.
 - Type: Geist SemiBold in the Title 2 text style (22 points at the default size),
-  with a line height of about 1.2. An amount in a sentence uses the sentence size
+  with a line height of 1.2. An amount in a sentence uses the sentence size
   and weight, with its currency at the same size; the hero figure style applies
   to a standalone figure only. All data spans use the label color, income
   included. The chart and the rows below the sentence carry the positive color. A
-  chip uses Geist Medium at about 0.86 of the sentence size. **Owner decision
+  chip uses Geist Medium at 0.86 of the sentence size. **Owner decision
   (2026-10-07):** on a card in the page, the sentence uses the Title 3 text style
   (20 points).
 - Chip: a capsule around an icon and short text, with its height set by the line.
@@ -1247,7 +1249,7 @@ selected tab item, the covers and artwork, and the current period of trend lines
 **Non-color cues.** A muted tint is a weak color cue, so every palette keeps these
 cues. Interactive text keeps a chevron, an underline for an inline link, or a
 button shape. The current period of a trend line keeps a heavier stroke and an end
-dot. The tint and the neutral differ in OKLCH lightness by about 0.12 or more in
+dot. The tint and the neutral differ in OKLCH lightness by 0.12 or more in
 every mode. Graphite has no hue, so it depends fully on these cues. Each colored
 element also has a text or symbol equivalent.
 
@@ -1288,8 +1290,8 @@ scrolling sheet, is not a content gradient. It adds no color.
 light, `#1C1C1E` dark).
 
 Restrained stickers are the default decorative treatment for an existing sentence
-chip or trip cover. Use a small solid tile, a keyline, slight tilt, and restrained
-shadow in the UI; keep the flat treatment available. Adapt the keyline to dark
+chip or trip cover. Use a small solid tile, a keyline, a tilt of 6 degrees, and a
+shadow of 3 pt offset, 6 pt blur, and 28% black in the UI (prototype values); keep the flat treatment available. Adapt the keyline to dark
 surfaces. Keep the one-chip sentence limit and current category/account/trip
 meanings. This does not accept new chip kinds, multiple chips, or Ink surfaces.
 Sticker presentation must not become chart ink, text decoration, or repeated
@@ -1343,7 +1345,7 @@ is local, interruptible, and tied to a state transition. Follow
 
 **Owner decision (2026-10-04):** "soft and spring-like" means a soft spring with no
 overshoot for figures, chart marks, layout, and sheets. Only selection indicators
-and the goal-reached moment use a small bounce of about 0.1. Inspect new custom
+and the goal-reached moment use a small bounce (SwiftUI bounce 0.1). Inspect new custom
 effects when their behavior or timing changes; routine edits need no device tuning.
 
 **Design defaults:** the table applies the owner decision on motion.
@@ -1447,10 +1449,10 @@ native build names them once and tunes them on the device.
 | Surface | iPhone | iPad |
 | --- | --- | --- |
 | Navigation | Native five-tab shell | Sidebar, collapsing with available width |
-| Dashboard | Primary blocks full width; compact grouping where readable | Adaptive columns based on content and window width |
+| Dashboard | Primary blocks full width; compact tiles two in a row | Adaptive columns based on content and window width |
 | Records | List and native detail navigation | Related list/detail panes when space permits |
 | Entry/review | Native sheet or task destination | Native sheet or contained task surface with keyboard support |
-| Reports | Progressive detail with readable summaries | More simultaneous chart and source context |
+| Reports | Progressive detail with a summary of the main figure and its caption | More simultaneous chart and source context |
 | Customization | Visible edit controls and optional drag | Same commands, with pointer and keyboard equivalents |
 
 The iPad is an adaptive workspace, not a fixed enlarged phone canvas. Preserve
@@ -1481,7 +1483,7 @@ Accessibility is part of every screen contract:
   Focus enters tasks predictably and returns to the initiating control.
 - Accessible chart values and relationships, a list/table equivalent, and a map
   equivalent. Drag, custom gestures, and color have usable alternatives.
-- Readable contrast in the affected themes, colors, and materials.
+- Contrast that meets the floors of section 9 in the affected themes, colors, and materials.
   Respect Reduce Motion, Reduce Transparency,
   Increase Contrast, and differentiation without color.
 - Keyboard and pointer operation on iPad, visible focus, and standard editing
@@ -1587,7 +1589,7 @@ with it.
 **Owner decision (2026-10-08):** while amounts are hidden and the scene is not
 active, an opaque cover shows the app name only. The hidden flag lives in memory
 and resets at relaunch. The cover uses the timing of the App lock row in
-section 10: it appears at once and fades out over about 0.2 s. The first stage
+section 10: it appears at once and fades out over 0.2 s. The first stage
 covers only while amounts are hidden. The lock stage widens the trigger.
 
 Follow [display privacy](docs/features/experience/f-077-private-display-lock.md)
@@ -1733,7 +1735,7 @@ owns the scope and the platform gates.
   its caption. These fields remain visible at larger text sizes.
 - Figure: the hero figure style of section 2, in Geist Bold at 34 points on a small
   widget and 36 points on a medium or large widget (the exception to the sizes of
-  section 2), with the currency at about 0.6
+  section 2), with the currency at 0.58
   in the caption color on the baseline. A small widget and a Lock Screen widget show
   whole units (owner decision 2026-10-05). A medium or large widget shows the exact
   amount. The accessible value is exact. The figure scales down as one unit, to 0.7
@@ -1757,7 +1759,7 @@ owns the scope and the platform gates.
   the word.
   A chart in a widget keeps the meaning of section 5 in the widget idiom: no axis, no
   rule, no label inside the plot, round line caps, and a soft fill under a line at
-  about 8 percent of the ink. The weekly columns show the recorded expense of each
+  8 percent of the ink. The weekly columns show the recorded expense of each
   week, not the daily Over time chart of the app: capsules on light tracks with the
   income marker and, on a large widget only, the week labels. The pace chart shows the
   cumulative spending as a smooth curve with the end point and the even-pace line; the
