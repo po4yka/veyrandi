@@ -16,6 +16,14 @@ TDD applies at the template boundary (Node VM and headless Chrome tests in `tool
 - Render: `dc-b1.png` (light, L) and `dc-b2.png` (dark, xxL and AX3).
 - Also green: ColorTokenTests `test_tint_text_keeps_a_non_color_cue`, `test_the_contrast_gate_passes`, `test_the_generated_region_is_current_and_the_removed_tokens_are_gone`.
 
+## 1.2 Planning and Capital like the root (CC-02, CC-11) and the fixture block (CC-03, part 1)
+
+- Red: `PlanningAndCapitalRootFormTests` on the catalogs of e7c1c352: 17 failing subtests; `SharedFixtureTests`: 4 errors (no fixture block).
+- Green: `-k PlanningAndCapitalRootFormTests` (4 tests) and `-k SharedFixtureTests` (4 tests). `SharedFixtureTests` evaluates `FIXTURE_INPUT`, `TP`, and `PL_MERCHANTS` of root-screens.html in Node and derives income, expense, categories, expense by account, rent plus utilities, the converted record, the budget (limit, spent, remaining, even pace, the envelope most over), the upcoming items, the subscriptions, the net worth, the growth, the trip, and the goal with Decimal.
+- Render: `uc-c1.png` (Planning over the limit, Planning ahead of pace, Capital default, Capital Incomplete).
+- Deviation from the brief: the brief says Rent is EUR 752.50. The root ledger has Rent 702.00 (1 Sep and the planned 1 Oct) and Utilities 50.50; the Housing category is 752.50. The fixture follows the root: Rent 702.00, Housing 752.50.
+- Gates: `token-matrix.py --gate` for both catalogs: 0 failures; `color_tokens.py --check --gate` passes.
+
 ## Declined findings
 
 None yet.

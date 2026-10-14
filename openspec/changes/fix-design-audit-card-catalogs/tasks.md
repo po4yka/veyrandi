@@ -3,7 +3,7 @@
 ## 1. Lead and cards
 
 - [x] 1.1 CC-01, CC-04: draw the lead header like the root and make the first board the root default state; the header wraps at AX3.
-- [ ] 1.2 CC-02, CC-11: draw the Planning and Capital cards like the root (fixture, caption, sentence); state the overshoot once.
+- [x] 1.2 CC-02, CC-11: draw the Planning and Capital cards like the root (fixture, caption, sentence); state the overshoot once.
 - [x] 1.3 CC-10 and owner decisions 4 and 5: one "≈" per estimated figure, the word Estimate once, and the colon connector flush to the chip in English and Russian.
 - [ ] 1.4 CC-03: one shared fixture in both catalogs and a test that checks the boards against it.
 

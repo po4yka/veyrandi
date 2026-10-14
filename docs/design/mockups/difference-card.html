@@ -625,10 +625,10 @@ function plainName(cat, lang) { const name = typeof cat === 'string' ? CAT[cat][
 /* ===== lead header: the control row of the root screens (root-screens.html trow and stepper) =====
    The large title, the space as its subtitle, and the period stepper or an as-of date. The row wraps, so at AX3 the control
    moves under the title. */
-const LEAD_L10N = { space: ['Personal', 'Личное'], spaceLabel: ['Space', 'Пространство'], period: ['Period', 'Период'], prev: ['Previous period', 'Предыдущий период'], next: ['Next period', 'Следующий период'] };
+const LEAD_L10N = { spaceLabel: ['Space', 'Пространство'], period: ['Period', 'Период'], prev: ['Previous period', 'Предыдущий период'], next: ['Next period', 'Следующий период'] };
 const leadL = (k, lang) => LEAD_L10N[k][lang === 'ru' ? 1 : 0];
 function leadHeader(title, right, lang) {
-  const space = leadL('space', lang);
+  const space = FIXTURE.space[lang === 'ru' ? 1 : 0];
   return `<div class="trow"><div class="tt"><h1>${esc(title)}</h1><button type="button" class="spacebtn" aria-haspopup="menu" aria-label="${esc(leadL('spaceLabel', lang) + ': ' + space)}">${esc(space)}${sf('chevron.up.chevron.down')}</button></div>${right || ''}</div>`;
 }
 /* the last period has no next period, so the forward button is disabled, as on the root screens */
@@ -757,9 +757,54 @@ function cardActions(c, lang) {
   return items;
 }
 
+/* fixture:begin
+   One fixture for both card catalogs. It is the September 2026 fixture of root-screens.html: today is 24 Sep, the reporting currency is EUR, and 1 GEL is 0.35 EUR.
+   A money value is an exact decimal string. The block is the same in difference-card.html and card-use-cases.html, and
+   tools/tests/test_mockup_card_catalogs_audit.py derives each value again from the root ledger and checks the boards against it. A board that shows
+   an entity of this block (the space, the trip, an account, a subscription, a goal, the net worth, a ledger record) takes its name, date, and amount from here. */
+const FIXTURE = {
+  today: '24 Sep', daysLeft: 6, rate: '0.35',
+  space: ['Personal', 'Личное'],
+  month: { income: '3410.00', expense: '1378.22', diff: '2031.78', records: 23, largest: ['housing', '752.50'] },
+  converted: { gel: '150.71', eur: '52.75', date: '22 Sep', title: 'Kalia', category: 'groceries' },
+  categories: { housing: '752.50', groceries: '243.10', eating: '168.40', transport: '96.22', subs: '43.47', health: '48.03', fees: '26.50' },
+  expenseByAccount: { everyday: '1277.43', cash: '35.05', credit: '12.99', lari: '52.75' },
+  records: {
+    rent: { title: 'Rent', date: '1 Sep', amount: '702.00', category: 'housing' },
+    utilities: { title: 'Utilities', date: '10 Sep', amount: '50.50', category: 'housing' },
+    vela9: { title: 'Vela', date: '9 Sep', amount: '27.80', category: 'groceries' },
+    vela13: { title: 'Vela', date: '13 Sep', amount: '44.60', category: 'groceries' },
+    fees: { title: 'Bank fees', date: '12 Sep', amount: '26.50', category: 'fees' },
+  },
+  budget: { limit: '400.00', spent: '507.72', remaining: '-107.72', evenPace: '320.00', worst: ['transport', '66.22'],
+    envelopes: [['groceries', '250.00', '243.10'], ['eating', '120.00', '168.40'], ['transport', '30.00', '96.22']] },
+  upcoming: [
+    { name: 'Weekly groceries', category: 'groceries', amount: '45.00', day: '26 Sep', weekday: 'Sat', kind: 'planned' },
+    { name: 'Music streaming', category: 'subs', amount: '9.99', day: '28 Sep', weekday: 'Mon', kind: 'renews' },
+    { name: 'Rent', category: 'housing', amount: '702.00', day: '1 Oct', weekday: 'Thu', kind: 'planned' },
+    { name: 'Internet', category: 'subs', amount: '24.90', day: '2 Oct', weekday: 'Fri', kind: 'renews' },
+    { name: 'Gym', category: 'health', amount: '35.00', day: '5 Oct', weekday: 'Mon', kind: 'planned' },
+    { name: 'Mobile plan', category: 'subs', amount: '12.00', day: '7 Oct', weekday: 'Wed', kind: 'renews' },
+  ],
+  subscriptions: [
+    { name: 'Music streaming', amount: '9.99', next: '28 Sep', icon: 'music', account: 'Everyday' },
+    { name: 'Video streaming', amount: '12.99', next: '22 Oct', icon: 'tv-minimal-play', account: 'Credit card' },
+    { name: 'Mobile plan', amount: '12.00', next: '7 Oct', icon: 'smartphone', account: 'Everyday' },
+    { name: 'Internet', amount: '24.90', next: '2 Oct', icon: 'zap', account: 'Everyday' },
+    { name: 'Cloud storage', amount: '2.99', next: '12 Oct', icon: 'cloud', account: 'Everyday' },
+  ],
+  trip: { name: ['Tbilisi trip', 'Поездка в Тбилиси'], dates: ['3–9\u00A0Oct', '3–9\u00A0окт.'], days: 7, planned: '900.00', daysToStart: 9, start: ['3 Oct', '3 окт.'], member: 'Anna' },
+  goal: { name: ['Emergency fund', 'Резервный фонд'], saved: '3000.00', target: '5000.00', share: 60, next: '250.00', nextDate: '1 Oct' },
+  accounts: { everyday: 'Everyday', savings: 'Savings', cash: 'Cash', lari: 'Lari account', credit: 'Credit card' },
+  netWorth: { value: '11059.00', assets: '12979.00', liabilities: '1920.00', since: '31 Aug', growth: '2075.78', flow: '2031.78', valuation: '44.00' },
+};
+/* fixture:end */
+/* a display number from an exact decimal string of the fixture */
+const fxN = (s) => Number(s);
+
 /* ===== cases ===== */
 /* the root Overview lead in its default state: the September expense holds one record converted from GEL, so the Difference and the Expense are estimates */
-const BASE = { diff: 2031.78, income: 3410.00, expense: 1378.22, cat: ['housing', 752.50], period: '1–24 Sep', status: 'progress', estimate: true };
+const BASE = { diff: fxN(FIXTURE.month.diff), income: fxN(FIXTURE.month.income), expense: fxN(FIXTURE.month.expense), cat: [FIXTURE.month.largest[0], fxN(FIXTURE.month.largest[1])], period: '1–24 Sep', status: 'progress', estimate: true };
 /* a hypothetical figure that no root record backs is not an estimate */
 const EXACT = { estimate: false };
 /* fragments: sticker styles, kinds, and groups; card styles and groups. Inserted after BASE so case data can spread it. */
@@ -1250,6 +1295,7 @@ function renderNotes() {
       <li>Estimates (owner decision 4): the figures of the September Overview hold one record converted from GEL, so the Difference and the Expense carry <b>≈</b> on every board that shows them. The word Estimate stands once, in the hero caption; its detail (Conversion basis, a menu item and a custom action) says why. No sentence says "estimated". A hypothetical figure that no root record backs carries no mark.</li>
       <li>Summary sentence connector (owner decision 5, CC-10): "The largest share went to Housing: €752.50", with the colon flush to the chip in English and in Russian.</li>
       <li>Lead header (CC-01, CC-04): the title row is the control row of the root screens: a 34 pt large title, the space as its subtitle (a 44 pt control), and the period stepper, or an as-of date on Capital. The row wraps, so at AX3 the control moves under the title. The first board is the root default state: in progress, with Estimate.</li>
+      <li>Shared fixture (CC-03): both catalogs carry one <code>FIXTURE</code> block (between <code>fixture:begin</code> and <code>fixture:end</code>) that is the September 2026 fixture of <code>root-screens.html</code>: the Personal space, the ledger totals, the three envelopes (limit €400.00, spent €507.72), the five subscriptions, the Tbilisi trip (3–9 Oct, €900.00 planned), the Emergency fund goal, and the net worth (€11,059.00). A money value is an exact decimal string. <code>SharedFixtureTests</code> in <code>tools/tests/test_mockup_card_catalogs_audit.py</code> derives each value again from the root ledger with Decimal. Rent is €702.00 and Housing is €752.50 (rent plus utilities), as in the root ledger.</li>
     </ul>
     <h2>Audit of 2026-10-07, applied</h2>
     <ul>

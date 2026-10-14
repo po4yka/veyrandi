@@ -8,6 +8,7 @@ import pathlib
 import re
 import subprocess
 import unittest
+from decimal import Decimal
 
 from test_mockup_design_audit_p1 import chrome_page
 
@@ -59,6 +60,121 @@ def boards(name, lang='en'):
     return _BOARDS[key]
 
 
+def between(text, start, end):
+    i = text.index(start)
+    return text[i:text.index(end, i) + len(end)]
+
+
+def node_json(source):
+    result = subprocess.run(['node', '-e', source], cwd=ROOT, text=True, capture_output=True, check=True)
+    return json.loads(result.stdout)
+
+
+def money(value):
+    return str(Decimal(value).quantize(Decimal('0.01')))
+
+
+ROOT_SOURCE = (ROOT / 'docs/design/mockups/root-screens.html').read_text()
+ROOT_INPUT = node_json(between(ROOT_SOURCE, 'const FIXTURE_INPUT = {', '\n};\n') + '\nconsole.log(JSON.stringify(FIXTURE_INPUT));')
+
+
+def fixture_blocks():
+    out = {}
+    for name in CATALOGS:
+        text = (ROOT / 'docs/design/mockups' / name).read_text()
+        out[name] = between(text, '/* fixture:begin', '/* fixture:end */')
+    return out
+
+
+def catalog_fixture():
+    return node_json(next(iter(fixture_blocks().values())) + '\nconsole.log(JSON.stringify(FIXTURE));')
+
+
+class SharedFixtureTests(unittest.TestCase):
+    """CC-03: both catalogs carry one fixture block, and it is the September fixture of root-screens.html. Each value is derived
+    again from the root ledger with Decimal, never with floats."""
+
+    def test_the_block_is_the_same_in_both_catalogs(self):
+        self.assertEqual(len(set(fixture_blocks().values())), 1)
+
+    def test_the_month_the_categories_and_the_accounts_come_from_the_root_ledger(self):
+        ledger = [r for r in ROOT_INPUT['ledger'] if '2026-09-01' <= r['date'] <= '2026-09-24']
+        amounts = [Decimal(r['amount']) for r in ledger]
+        income = sum(a for a in amounts if a > 0)
+        expense = -sum(a for a in amounts if a < 0)
+        categories, by_account = {}, {}
+        for r in ledger:
+            a = Decimal(r['amount'])
+            if a < 0:
+                categories[r['category']] = categories.get(r['category'], Decimal(0)) - a
+                by_account[r['account']] = by_account.get(r['account'], Decimal(0)) - a
+        fx = catalog_fixture()
+        self.assertEqual((fx['month']['income'], fx['month']['expense'], fx['month']['diff']), (money(income), money(expense), money(income - expense)))
+        self.assertEqual(fx['month']['records'], len(ledger))
+        self.assertEqual(fx['categories'], {k: money(v) for k, v in categories.items()})
+        self.assertEqual(fx['month']['largest'], ['housing', money(categories['housing'])])
+        self.assertEqual(fx['expenseByAccount'], {'everyday': money(by_account['Everyday']), 'cash': money(by_account['Cash']),
+                                                  'credit': money(by_account['Credit card']), 'lari': money(by_account['Lari account'])})
+        rent = next(r for r in ledger if r['id'] == 'rent')
+        utilities = next(r for r in ledger if r['id'] == 'utilities')
+        self.assertEqual((fx['records']['rent']['amount'], fx['records']['utilities']['amount']), (money(-Decimal(rent['amount'])), money(-Decimal(utilities['amount']))))
+        self.assertEqual(Decimal(fx['records']['rent']['amount']) + Decimal(fx['records']['utilities']['amount']), categories['housing'])
+        for key, rid in (('vela9', 'groceries-9'), ('vela13', 'groceries-13'), ('fees', 'fees')):
+            self.assertEqual(fx['records'][key]['amount'], money(-Decimal(next(r for r in ledger if r['id'] == rid)['amount'])))
+        converted = next(r for r in ledger if r.get('originalAmount'))
+        self.assertEqual((fx['converted']['eur'], '₾' + fx['converted']['gel']), (money(-Decimal(converted['amount'])), converted['originalAmount']))
+        self.assertEqual((Decimal(fx['converted']['gel']) * Decimal(str(ROOT_INPUT['rateGEL']))).quantize(Decimal('0.01')), Decimal(fx['converted']['eur']))
+
+    def test_the_budget_the_upcoming_items_and_the_subscriptions_come_from_the_root(self):
+        ledger = [r for r in ROOT_INPUT['ledger'] if '2026-09-01' <= r['date'] <= '2026-09-24']
+        spent = {}
+        for r in ledger:
+            if Decimal(r['amount']) < 0:
+                spent[r['category']] = spent.get(r['category'], Decimal(0)) - Decimal(r['amount'])
+        envelopes = ROOT_INPUT['envelopes']
+        limit = sum(Decimal(str(e['limit'])) for e in envelopes)
+        used = sum(spent[e['c']] for e in envelopes)
+        full = catalog_fixture()
+        fx = full['budget']
+        self.assertEqual((fx['limit'], fx['spent'], fx['remaining']), (money(limit), money(used), money(limit - used)))
+        self.assertEqual(fx['evenPace'], money(limit * 24 / ROOT_INPUT['budget']['days']))
+        self.assertEqual(fx['envelopes'], [[e['c'], money(e['limit']), money(spent[e['c']])] for e in envelopes])
+        worst = max(envelopes, key=lambda e: spent[e['c']] - Decimal(str(e['limit'])))
+        self.assertEqual(fx['worst'], [worst['c'], money(spent[worst['c']] - Decimal(str(worst['limit'])))])
+        self.assertEqual([[u['name'], u['category'], u['amount'], u['day'], u['weekday'], u['kind']] for u in full['upcoming']],
+                         [[u['n'], u['c'], money(u['v']), f"{u['d']} {u['mo']}", u['wd'], u['kind']] for u in ROOT_INPUT['upcoming']])
+        merchants = node_json(between(ROOT_SOURCE, 'const PL_MERCHANTS = {', '\n};\n') + '\nconsole.log(JSON.stringify(PL_MERCHANTS));')
+        self.assertEqual([[s['name'], s['amount'], s['next'], s['icon'], s['account']] for s in full['subscriptions']],
+                         [[s['n'], money(s['v']), s['next'], merchants[s['n']]['icon'], merchants[s['n']]['account']] for s in ROOT_INPUT['subs']])
+
+    def test_the_net_worth_the_trip_the_goal_and_the_space_come_from_the_root(self):
+        rate = Decimal(str(ROOT_INPUT['rateGEL']))
+        assets = Decimal(0)
+        for a in ROOT_INPUT['accounts']:
+            assets += Decimal(str(a.get('v', 0)))
+            if 'gelPart' in a:
+                assets += Decimal(str(a['gelPart'])) * rate
+            if 'gel' in a:
+                assets += Decimal(str(a['gel'])) * rate
+        assets += sum(Decimal(str(i['v'])) for i in ROOT_INPUT['investments'])
+        liabilities = sum(Decimal(str(d['v'])) for d in ROOT_INPUT['debts'])
+        previous = Decimal(str(ROOT_INPUT['trend'][-1][1]))
+        fx = catalog_fixture()
+        self.assertEqual((fx['netWorth']['assets'], fx['netWorth']['liabilities'], fx['netWorth']['value']), (money(assets), money(liabilities), money(assets - liabilities)))
+        self.assertEqual(fx['netWorth']['growth'], money(assets - liabilities - previous))
+        self.assertEqual((fx['netWorth']['flow'], fx['netWorth']['valuation']), (fx['month']['diff'], money(ROOT_INPUT['valuation'])))
+        self.assertEqual(Decimal(fx['netWorth']['flow']) + Decimal(fx['netWorth']['valuation']), Decimal(fx['netWorth']['growth']))
+        trip = node_json(between(ROOT_SOURCE, 'const TP = {', '\n};\n') + '\nconsole.log(JSON.stringify(TP));')
+        self.assertEqual((fx['trip']['name'], fx['trip']['dates'], fx['trip']['days'], fx['trip']['planned'], fx['trip']['daysToStart']),
+                         (trip['name'], trip['dates'], trip['days'], trip['planned'], trip['daysToStart']))
+        for text in ("amt: m(3000)", "msg('goalSummary', {next:m(250),date:fixtureDate('1 Oct')})", "share:'60%',target:fmt(5000)",
+                     "space: 'Personal'", "space: 'Личное'", '"Emergency fund": "Резервный фонд"'):
+            self.assertIn(text, ROOT_SOURCE)
+        self.assertEqual((fx['goal']['saved'], fx['goal']['target'], fx['goal']['next'], fx['goal']['nextDate'], fx['goal']['share']), ('3000.00', '5000.00', '250.00', '1 Oct', 60))
+        self.assertEqual((fx['space'], fx['goal']['name']), (['Personal', 'Личное'], ['Emergency fund', 'Резервный фонд']))
+        self.assertEqual(fx['accounts'], {'everyday': 'Everyday', 'savings': 'Savings', 'cash': 'Cash', 'lari': 'Lari account', 'credit': 'Credit card'})
+
+
 class EstimateMarkTests(unittest.TestCase):
     """Owner decisions 4 and 5 of 2026-10-14 and CC-10: every estimated figure carries ≈; the word Estimate stands once, in the
     hero caption, and no sentence says "estimated". The summary sentence connector is a colon flush to the chip in English
@@ -100,6 +216,50 @@ class EstimateMarkTests(unittest.TestCase):
                     first = next(iter(boards(name, lang).values()))
                     self.assertRegex(first['html'], r'</span><span class="pn pn-c">:</span> <span class="v">' + re.escape(amount))
                     self.assertIn('Housing: €752.50' if lang == 'en' else 'Жильё: 752,50 €', ' '.join(first['reads']))
+
+
+class PlanningAndCapitalRootFormTests(unittest.TestCase):
+    """CC-02, CC-11: the Planning and Capital cards of card-use-cases.html have the form and the values of the root screens
+    (root-screens.html, screenPlanning and screenCapital), with the owner decisions of 2026-10-14 for estimates."""
+
+    def test_the_planning_reference_board_is_the_root_lead(self):
+        board = boards('card-use-cases.html', 'en')['ucs-budget-ref']
+        self.assertIn('Planning Personal Sep 2026', board['text'])
+        self.assertIn('<span class="approx" aria-hidden="true">≈</span><span class="sign">−</span>', board['html'])
+        self.assertRegex(board['text'], r'≈−€107\.72 Remaining · Expense limit · Estimate Even pace €320\.00 ')
+        self.assertIn('You spent ≈ €507.72 of your €400.00 limit through 24 Sep. Transport is €66.22 over.', board['text'])
+        self.assertIn('Cover overspend', board['text'])
+        self.assertNotIn('1–24 Sep', board['text'])
+        self.assertNotIn('estimated', board['text'])
+        self.assertEqual(board['text'].count('Estimate'), 1)
+
+    def test_the_planning_caption_repeats_neither_the_period_nor_the_overspend(self):
+        for lang in ('en', 'ru'):
+            for case, board in boards('card-use-cases.html', lang).items():
+                if not case.startswith('ucs-budget-') or case in ('ucs-budget-custom', 'ucs-budget-none'):
+                    continue
+                with self.subTest(lang=lang, case=case):
+                    self.assertNotIn('1–24', board['text'])
+                    self.assertNotRegex(board['text'], r'(Over|Перерасход) [≈€\d]', 'a status unit repeats the hero')
+
+    def test_the_capital_reference_board_is_the_root_lead(self):
+        board = boards('card-use-cases.html', 'en')['ucs-nw-ref']
+        self.assertRegex(board['html'], r'class="asof">As of 24.Sep</span>')
+        self.assertNotIn('class="stepper"', board['html'])
+        self.assertIn('≈€11,059.00 Net worth · Estimate Your net worth grew by ≈ €2,075.78 since 31 Aug: ≈ +€2,031.78 from cash flow and +€44.00 from valuation. Everyday grew the most. Assets ≈ €12,979.00 Liabilities €1,920.00', board['text'])
+        self.assertNotIn('estimated', board['text'])
+        self.assertEqual(board['text'].count('Estimate'), 1)
+
+    def test_the_russian_capital_and_planning_boards_use_the_root_words(self):
+        boards_ru = boards('card-use-cases.html', 'ru')
+        capital = boards_ru['ucs-nw-ref']['text']
+        self.assertIn('Капитал Личное На дату 24 сен', capital)
+        self.assertIn('Чистый капитал · Оценка', capital)
+        self.assertIn('Ваш чистый капитал вырос на ≈ 2 075,78 € с 31 авг: ≈ +2 031,78 € от движения денег и +44,00 € от переоценки. Наибольший рост — Everyday.', capital)
+        planning = boards_ru['ucs-budget-ref']['text']
+        self.assertIn('Планирование Личное Сен 2026', planning)
+        self.assertIn('Остаток · Лимит расходов · Оценка Равномерный темп 320,00 €', planning)
+        self.assertIn('Перерасход — Транспорт: 66,22 €.', planning)
 
 
 class LeadHeaderTests(unittest.TestCase):

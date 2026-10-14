@@ -494,6 +494,18 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .lead.ucs-warn .cap b:last-of-type::before,.lead.ucs-over .cap b:last-of-type::before{content:"\00A0";display:inline;font-size:1px;line-height:0;margin-right:calc(var(--cap-s,15px)*.3);background:currentColor;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 .lead.ucs-warn .cap b:last-of-type::before{padding:calc(var(--cap-s,15px)*.4639) 0 calc(var(--cap-s,15px)*.4639) calc(var(--cap-s,15px)*1.0234);vertical-align:calc(var(--cap-s,15px)*.355);color:var(--lead-warn);-webkit-mask-image:var(--ucs-warn-mask);mask-image:var(--ucs-warn-mask)}
 .lead.ucs-over .cap b:last-of-type::before{padding:calc(var(--cap-s,15px)*.498) 0 calc(var(--cap-s,15px)*.498) calc(var(--cap-s,15px)*.9961);vertical-align:calc(var(--cap-s,15px)*.3525);color:var(--lead-neg);-webkit-mask-image:var(--ucs-over-mask);mask-image:var(--ucs-over-mask)}
+/* the root form of Planning and Capital: the figures row under the caption or after the sentence, with no rule above it */
+.lead .figs.rf{margin-top:12px;padding-top:0;border-top:0;gap:12px 28px}
+.lead .figs.rf .k{color:var(--lead-cap)}
+.lead .figs .fst{display:inline-flex;align-items:center;gap:.25em;white-space:nowrap}
+.lead .figs .fst i{display:inline-flex;font-style:normal}
+.lead .figs .fst .sf{font-size:1em}
+.lead .figs .fst.warn i{color:var(--lead-warn)}
+.lead .figs .fst.neg i{color:var(--lead-neg)}
+/* the route to a budget scope or a valuation basis, after a caption part: a 24 pt glyph button with a 44 pt hit region */
+.lead .cap .info{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;background:none;color:var(--tint);vertical-align:middle;margin-left:2px;padding:0;position:relative;cursor:pointer}
+.lead .cap .info::after{content:"";position:absolute;left:-10px;right:-10px;top:-10px;bottom:-10px}
+.lead .cap .info .sf{font-size:15px}
 /* Russian percent hero: a narrow no-break space (U+202F, about 0.3 em of the unit size) between the digits and the sign */
 .lead.ucs-ru .hero .unit.pct{margin-left:.3em}
 /* a caption phrase of several words wraps between its words at AX3; an amount or a date inside it is joined with U+00A0, so it never breaks */
@@ -906,10 +918,10 @@ function plainName(cat, lang) { const name = typeof cat === 'string' ? CAT[cat][
 /* ===== lead header: the control row of the root screens (root-screens.html trow and stepper) =====
    The large title, the space as its subtitle, and the period stepper or an as-of date. The row wraps, so at AX3 the control
    moves under the title. */
-const LEAD_L10N = { space: ['Personal', 'Личное'], spaceLabel: ['Space', 'Пространство'], period: ['Period', 'Период'], prev: ['Previous period', 'Предыдущий период'], next: ['Next period', 'Следующий период'] };
+const LEAD_L10N = { spaceLabel: ['Space', 'Пространство'], period: ['Period', 'Период'], prev: ['Previous period', 'Предыдущий период'], next: ['Next period', 'Следующий период'] };
 const leadL = (k, lang) => LEAD_L10N[k][lang === 'ru' ? 1 : 0];
 function leadHeader(title, right, lang) {
-  const space = leadL('space', lang);
+  const space = FIXTURE.space[lang === 'ru' ? 1 : 0];
   return `<div class="trow"><div class="tt"><h1>${esc(title)}</h1><button type="button" class="spacebtn" aria-haspopup="menu" aria-label="${esc(leadL('spaceLabel', lang) + ': ' + space)}">${esc(space)}${sf('chevron.up.chevron.down')}</button></div>${right || ''}</div>`;
 }
 /* the last period has no next period, so the forward button is disabled, as on the root screens */
@@ -1105,7 +1117,8 @@ function ucCard(c, o = {}) {
   const state = c.state || 'ok';
   const period = c.period ? `<span class="nw">${esc(T(L(c.period, lang), lang))}</span>` : '';
   /* parts: text (secondary), { b } (label color, medium), { v } (a value in the label color), '{period}'; the separator sticks to the next part */
-  const capPart = (p) => (p === '{period}' ? period : p && p.b !== undefined ? `<b>${esc(nb(T(L(p.b, lang), lang)))}</b>` : p && p.v !== undefined ? `<span class="cv nw">${esc(nb(T(L(p.v, lang), lang)))}</span>` : `<span class="nw">${esc(nb(T(L(p, lang), lang)))}</span>`);
+  const infoBtn = (label) => `<button type="button" class="info" aria-label="${esc(L(label, lang))}">${sf('info.circle')}</button>`;
+  const capPart = (p) => (p === '{period}' ? period : p && p.i !== undefined ? `<span class="nw">${esc(nb(T(L(p.i, lang), lang)))} ${infoBtn(p.info)}</span>` : p && p.b !== undefined ? `<b>${esc(nb(T(L(p.b, lang), lang)))}</b>${p.info ? ' ' + infoBtn(p.info) : ''}` : p && p.v !== undefined ? `<span class="cv nw">${esc(nb(T(L(p.v, lang), lang)))}</span>` : `<span class="nw">${esc(nb(T(L(p, lang), lang)))}</span>`);
   let caption = (c.caption || []).map(capPart).filter(Boolean).join('\u00A0· ');
   let figure, sentence, action = '';
   if (state === 'loading') {
@@ -1126,7 +1139,8 @@ function ucCard(c, o = {}) {
   const titleText = T(L(screen, lang), lang);
   const block = esc(T(L(c.block || screen, lang), lang));
   const control = c.control === false ? (c.asof ? `<span class="asof">${esc(T(L(c.asof, lang), lang))}</span>` : '') : leadStepper(T(L(c.month || 'Sep 2026', lang), lang), lang);
-  const figs = c.figs && (state === 'ok') ? `<div class="figs">${c.figs.map((f) => `<div class="f"><div class="k">${esc(L(f.k, lang))}</div><div class="v">${typeof f.v === 'number' ? fmt(f.v, f.cur || cur, lang, { ...(f.sign ? { sign: true } : {}), ...(f.approx ? { approx: true } : {}) }) : esc(nb(L(f.v, lang)))}</div></div>`).join('')}</div>` : '';
+  const figStatus = (s) => `<span class="fst ${s.tone}"><i aria-hidden="true">${sf(s.tone === 'neg' ? 'exclamationmark.circle' : 'exclamationmark.triangle')}</i>${esc(L(s.word, lang))}\u00A0${fmt(s.amount, cur, lang)}</span>`;
+  const figs = c.figs && (state === 'ok') ? `<div class="figs${c.figsAt ? ' rf' : ''}">${c.figs.map((f) => `<div class="f"><div class="k">${esc(L(f.k, lang))}</div><div class="v">${f.status ? figStatus(f.status) : typeof f.v === 'number' ? fmt(f.v, f.cur || cur, lang, { ...(f.sign ? { sign: true } : {}), ...(f.approx ? { approx: true } : {}) }) : esc(nb(L(f.v, lang)))}</div></div>`).join('')}</div>` : '';
   const parts = {
     titleLead: leadHeader(titleText, control, lang),
     titleBlock: `<p class="bh">${block}${sf('chevron.forward')}</p>`,
@@ -1134,7 +1148,7 @@ function ucCard(c, o = {}) {
   };
   parts.title = cs.header === 'block' ? parts.titleBlock : parts.titleLead;
   const composed = cs.compose ? cs.compose(parts, c, lang) : null;
-  const slots = composed && typeof composed === 'object' ? composed : { head: parts.title, body: `${figure}${parts.caption}${parts.sentence}`, foot: action };
+  const slots = composed && typeof composed === 'object' ? composed : { head: parts.title, body: `${figure}${parts.caption}${c.figsAt === 'caption' ? figs : ''}${parts.sentence}${c.figsAt === 'end' ? figs : ''}`, foot: action };
   const cls = `lead${cs.cls ? ' ' + cs.cls : ''}${c.cls ? ' ' + c.cls : ''}${o.pressed ? ' pressed' : ''}`;
   const body = `<div class="body" role="button"${o.noLabel ? '' : ` aria-label="${esc(ucReadout(c, lang, cur))}"`}>${slots.body || ''}</div>`;
   const sheet = `<div class="${cls}">${slots.head || ''}${body}${slots.foot || ''}</div>`;
@@ -1150,6 +1164,7 @@ function ucReadout(c, lang, cur) {
   probe.innerHTML = ucCard({ ...c, lang, sticker: 'flat' }, { noLabel: true });
   S.chips = keep;
   probe.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+  const clean2 = (el) => strip((el.querySelector('.k')?.textContent || '') + ' ' + (el.querySelector('.v')?.textContent || '')).replace(/[\u00A0\u202F]/g, ' ');
   const clean = (sel) => strip(probe.querySelector(sel)?.textContent || '').replace(/[  ]/g, ' ');
   const title = T(L(c.block || c.screen || c.title, lang), lang);
   /* hidden mode: the hidden sentence already states that amounts are hidden, so the figure adds nothing */
@@ -1158,7 +1173,8 @@ function ucReadout(c, lang, cur) {
   /* the block name is read once: a caption that starts with it drops that word */
   if (cap.toLowerCase().startsWith(String(title).toLowerCase())) cap = cap.slice(String(title).length).replace(/^[,\s]+/, '');
   const sent = clean('.sent');
-  return [title, spoken, cap].filter(Boolean).join(', ') + (sent ? '. ' + sent : '');
+  const figs = [...probe.querySelectorAll('.figs .f')].map((f) => clean2(f)).join(', ');
+  return [title, spoken, cap, figs].filter(Boolean).join(', ') + (sent ? '. ' + sent : '');
 }
 /* custom VoiceOver actions and context-menu items of a generic card: the main route, every chip route, the extra actions, the list, and hidden mode */
 function ucActions(c, lang) {
@@ -1183,9 +1199,54 @@ function ucActions(c, lang) {
   return items;
 }
 
+/* fixture:begin
+   One fixture for both card catalogs. It is the September 2026 fixture of root-screens.html: today is 24 Sep, the reporting currency is EUR, and 1 GEL is 0.35 EUR.
+   A money value is an exact decimal string. The block is the same in difference-card.html and card-use-cases.html, and
+   tools/tests/test_mockup_card_catalogs_audit.py derives each value again from the root ledger and checks the boards against it. A board that shows
+   an entity of this block (the space, the trip, an account, a subscription, a goal, the net worth, a ledger record) takes its name, date, and amount from here. */
+const FIXTURE = {
+  today: '24 Sep', daysLeft: 6, rate: '0.35',
+  space: ['Personal', 'Личное'],
+  month: { income: '3410.00', expense: '1378.22', diff: '2031.78', records: 23, largest: ['housing', '752.50'] },
+  converted: { gel: '150.71', eur: '52.75', date: '22 Sep', title: 'Kalia', category: 'groceries' },
+  categories: { housing: '752.50', groceries: '243.10', eating: '168.40', transport: '96.22', subs: '43.47', health: '48.03', fees: '26.50' },
+  expenseByAccount: { everyday: '1277.43', cash: '35.05', credit: '12.99', lari: '52.75' },
+  records: {
+    rent: { title: 'Rent', date: '1 Sep', amount: '702.00', category: 'housing' },
+    utilities: { title: 'Utilities', date: '10 Sep', amount: '50.50', category: 'housing' },
+    vela9: { title: 'Vela', date: '9 Sep', amount: '27.80', category: 'groceries' },
+    vela13: { title: 'Vela', date: '13 Sep', amount: '44.60', category: 'groceries' },
+    fees: { title: 'Bank fees', date: '12 Sep', amount: '26.50', category: 'fees' },
+  },
+  budget: { limit: '400.00', spent: '507.72', remaining: '-107.72', evenPace: '320.00', worst: ['transport', '66.22'],
+    envelopes: [['groceries', '250.00', '243.10'], ['eating', '120.00', '168.40'], ['transport', '30.00', '96.22']] },
+  upcoming: [
+    { name: 'Weekly groceries', category: 'groceries', amount: '45.00', day: '26 Sep', weekday: 'Sat', kind: 'planned' },
+    { name: 'Music streaming', category: 'subs', amount: '9.99', day: '28 Sep', weekday: 'Mon', kind: 'renews' },
+    { name: 'Rent', category: 'housing', amount: '702.00', day: '1 Oct', weekday: 'Thu', kind: 'planned' },
+    { name: 'Internet', category: 'subs', amount: '24.90', day: '2 Oct', weekday: 'Fri', kind: 'renews' },
+    { name: 'Gym', category: 'health', amount: '35.00', day: '5 Oct', weekday: 'Mon', kind: 'planned' },
+    { name: 'Mobile plan', category: 'subs', amount: '12.00', day: '7 Oct', weekday: 'Wed', kind: 'renews' },
+  ],
+  subscriptions: [
+    { name: 'Music streaming', amount: '9.99', next: '28 Sep', icon: 'music', account: 'Everyday' },
+    { name: 'Video streaming', amount: '12.99', next: '22 Oct', icon: 'tv-minimal-play', account: 'Credit card' },
+    { name: 'Mobile plan', amount: '12.00', next: '7 Oct', icon: 'smartphone', account: 'Everyday' },
+    { name: 'Internet', amount: '24.90', next: '2 Oct', icon: 'zap', account: 'Everyday' },
+    { name: 'Cloud storage', amount: '2.99', next: '12 Oct', icon: 'cloud', account: 'Everyday' },
+  ],
+  trip: { name: ['Tbilisi trip', 'Поездка в Тбилиси'], dates: ['3–9\u00A0Oct', '3–9\u00A0окт.'], days: 7, planned: '900.00', daysToStart: 9, start: ['3 Oct', '3 окт.'], member: 'Anna' },
+  goal: { name: ['Emergency fund', 'Резервный фонд'], saved: '3000.00', target: '5000.00', share: 60, next: '250.00', nextDate: '1 Oct' },
+  accounts: { everyday: 'Everyday', savings: 'Savings', cash: 'Cash', lari: 'Lari account', credit: 'Credit card' },
+  netWorth: { value: '11059.00', assets: '12979.00', liabilities: '1920.00', since: '31 Aug', growth: '2075.78', flow: '2031.78', valuation: '44.00' },
+};
+/* fixture:end */
+/* a display number from an exact decimal string of the fixture */
+const fxN = (s) => Number(s);
+
 /* ===== cases ===== */
 /* the root Overview lead in its default state: the September expense holds one record converted from GEL, so the Difference and the Expense are estimates */
-const BASE = { diff: 2031.78, income: 3410.00, expense: 1378.22, cat: ['housing', 752.50], period: '1–24 Sep', status: 'progress', estimate: true };
+const BASE = { diff: fxN(FIXTURE.month.diff), income: fxN(FIXTURE.month.income), expense: fxN(FIXTURE.month.expense), cat: [FIXTURE.month.largest[0], fxN(FIXTURE.month.largest[1])], period: '1–24 Sep', status: 'progress', estimate: true };
 /* a hypothetical figure that no root record backs is not an estimate */
 const EXACT = { estimate: false };
 /* fragments: sticker styles, kinds, and groups; card styles and groups. Inserted after BASE so case data can spread it. */
@@ -1543,7 +1604,7 @@ const CARD_GROUPS = [
 Object.assign(STR, {
   'No budget': 'Нет бюджета',
   'No deposits': 'Нет взносов',
-  'Planning': 'Планы', 'Budget': 'Бюджет', 'Capital': 'Капитал', 'Net worth': 'Капитал', 'Insight': 'Наблюдение', 'Plans': 'Планы', 'Goal': 'Цель',
+  'Planning': 'Планирование', 'Budget': 'Бюджет', 'Capital': 'Капитал', 'Net worth': 'Чистый капитал', 'Insight': 'Наблюдение', 'Plans': 'Планы', 'Goal': 'Цель',
   'Remaining': 'Остаток', 'Spent': 'Потрачено', 'Limit': 'Лимит', 'Even pace': 'Равномерный темп', 'Over': 'Перерасход',
   'Assets': 'Активы', 'Liabilities': 'Обязательства', 'Saved': 'Отложено',
   '15 Sep – 14 Oct': '15 сен – 14 окт', '22–28 Sep': '22–28 сен', '6–12 Oct': '6–12 окт', '1–30 Sep': '1–30 сен',
@@ -1557,11 +1618,11 @@ const ucsAmt = (v, lang, o) => fmt(v, 'EUR', lang, o).replace(/ /g, ' ');
 const ucsPair = (en, ru, v, o) => [en.replace('{}', ucsAmt(v, 'en', o)), ru.replace('{}', ucsAmt(v, 'ru', o))];
 /* a percent by locale: "18%" in English, "18 %" with U+202F in Russian (hero, caption, and sentence alike) */
 const ucsPct = (n) => [`${n}%`, `${n} %`];
-const UCS_EVEN = (v = 1120) => ({ v: ucsPair('Even pace {}', 'Равномерный темп {}', v) });
 
 /* --- shared fixtures of this lane (one trip, one goal, one set of budget figures) --- */
 const UCS_FIX = {
-  savings: { kind: 'account', name: ['Savings', 'Копилка'], icon: 'piggy-bank' },
+  everyday: { kind: 'account', name: FIXTURE.accounts.everyday, icon: 'landmark' },
+  savings: { kind: 'account', name: FIXTURE.accounts.savings, icon: 'piggy-bank' },
   anna: { kind: 'person', name: ['Anna', 'Анна'], initials: 'A' },
   max: { kind: 'person', name: ['Max', 'Макс'], initials: 'M' },
   two: { kind: 'count', text: ['2 people', '2 человека'], icon: 'person.2' },
@@ -1587,98 +1648,105 @@ const ucsCases = (list, screen) => list.map((c0) => {
   return c;
 });
 
-/* ===== 1. Planning · Budget. Remaining after overspend is the hero (DESIGN.md §5). ===== */
+/* ===== 1. Planning · Budget. The root form (root-screens.html, screenPlanning): Remaining is the hero. The caption is Remaining and Expense limit (with the route to the budget scope),
+   plus Estimate when the spent amount holds a converted record. The even-pace amount is a figure under the caption, and the sentence gives the spent amount, the limit, and the date
+   (DESIGN.md §5). The values are the root budget: three envelopes with a limit of €400.00 in total, the September actual expenses through 24 Sep. ===== */
+const UCS_B = FIXTURE.budget;
 const UCS_BUDGET = {
-  screen: ['Planning', 'Планы'], block: ['Budget', 'Бюджет'], month: ['Sep 2026', 'Сен 2026'], period: ['1–24 Sep', '1–24 сен'],
-  route: ['Open Budget', 'Открыть «Бюджет»'], openIcon: 'chart.bar', actions: [{ label: ['Edit budget', 'Изменить бюджет'], icon: 'pencil' }],
+  screen: ['Planning', 'Планирование'], block: ['Budget', 'Бюджет'], month: ['Sep 2026', 'Сен 2026'],
+  route: ['Open Budget', 'Открыть «Бюджет»'], openIcon: 'chart.bar',
+  actions: [{ label: ['Budget scope', 'Состав бюджета'], icon: 'info.circle' }, { label: ['Edit budget', 'Изменить бюджет'], icon: 'pencil' }],
+  hiddenSentence: ['Amounts are hidden. Spending against the limit through {date}, with {days} left.', 'Суммы скрыты. Расход относительно лимита по {date}. Осталось {days}.'],
 };
-/* one caption shape for every ok board: Remaining · period · Even pace amount; a status unit follows the even-pace amount */
-const UCS_BUDGET_CAP = [{ b: ['Remaining', 'Остаток'] }, '{period}', UCS_EVEN()];
-const UCS_BUDGET_SENT = ['You spent {spent} of your {limit} limit, with {days} left.', 'Вы потратили {spent} из лимита {limit}, осталось {days}.'];
-const ucsBudgetVars = (spent, days = ['6 days', '6 дней']) => ({ spent: { amount: spent }, limit: { amount: 1400.00 }, days: { count: days } });
+const UCS_CONVERSION = { label: ['Conversion basis', 'Основа пересчёта'], icon: 'info.circle' };
+/* the caption: no period (the stepper and the sentence name it) and no overspend (the hero is the overspend); Estimate only for a converted record */
+const ucsBudgetCap = (estimate) => [{ b: ['Remaining', 'Остаток'] }, { i: ['Expense limit', 'Лимит расходов'], info: ['Budget scope', 'Состав бюджета'] }, ...(estimate ? [{ b: ['Estimate', 'Оценка'] }] : [])];
+const ucsEven = (v) => ({ k: ['Even pace', 'Равномерный темп'], v });
+const UCS_BUDGET_SENT = ['You spent {spent} of your {limit} limit through {date}, with {days} left.', 'Вы потратили {spent} из лимита {limit} по {date}. Осталось {days}.'];
+const UCS_BUDGET_OVER = ['You spent {spent} of your {limit} limit through {date}. {chip} is {over} over.', 'Вы потратили {spent} из лимита {limit} по {date}. Перерасход — {chip}: {over}.'];
+const ucsBudgetVars = (spent, approx = false) => ({ spent: { amount: spent, approx }, limit: { amount: fxN(UCS_B.limit) }, date: { plain: ['24 Sep', '24 сен'] }, days: { count: ['6 days', '6 дней'] } });
 const UCS_BUDGET_CASES = [
-  { id: 'ucs-budget-ref', title: 'Budget · on pace', sub: 'reference', ...UCS_BUDGET,
-    hero: { kind: 'amount', value: 281.40 }, caption: UCS_BUDGET_CAP,
-    sentence: UCS_BUDGET_SENT, vars: ucsBudgetVars(1118.60),
-    why: 'Reference: Revolut Budget and Rocket Money (Mobbin). Remaining after overspend is the main figure. The caption states the even-pace amount once as a value, outside the sentence (DESIGN.md §5). The sentence gives the spent amount, the limit, and the days left: three values, no chip.' },
-  { id: 'ucs-budget-ahead', title: 'Ahead of even pace', open: true, ...UCS_BUDGET, cls: 'ucs-warn',
-    hero: { kind: 'amount', value: 238.00 }, caption: [...UCS_BUDGET_CAP, { b: ucsPair('Ahead {}', 'Опережение {}', 42) }],
-    sentence: UCS_BUDGET_SENT, vars: ucsBudgetVars(1162.00),
-    why: 'Spending is €42.00 above the even-pace amount at today. The status unit "Ahead €42.00" follows the even-pace amount in the caption, with the warning symbol, the word, and the amount as one unit. The symbol never leaves the word; at AX3 on a narrow sheet the amount may wrap under the word. The words keep the label color; only the symbol uses the warning color (§5, §9). The sentence keeps the same three values.' },
-  { id: 'ucs-budget-envelope', title: 'One envelope over', ...UCS_BUDGET,
-    hero: { kind: 'amount', value: 281.40 }, caption: UCS_BUDGET_CAP,
-    sentence: ['You spent {spent} of your {limit} limit. {chip} is {over} over.', 'Вы потратили {spent} из лимита {limit}. Перерасход — {chip}: {over}.'],
-    vars: { spent: { amount: 1118.60 }, limit: { amount: 1400.00 }, chip: { chip: 'groceries' }, over: { amount: 18.00 } },
+  { id: 'ucs-budget-ref', title: 'Budget, over the limit', sub: 'root default', ...UCS_BUDGET, actions: [...UCS_BUDGET.actions, UCS_CONVERSION],
+    hero: { kind: 'amount', value: fxN(UCS_B.remaining), approx: true }, caption: ucsBudgetCap(true), figs: [ucsEven(fxN(UCS_B.evenPace))], figsAt: 'caption',
+    sentence: UCS_BUDGET_OVER, vars: { ...ucsBudgetVars(fxN(UCS_B.spent), true), chip: { chip: UCS_B.worst[0] }, over: { amount: fxN(UCS_B.worst[1]) } },
     action: { label: ['Cover overspend', 'Покрыть перерасход'], icon: 'arrow.left.arrow.right' },
-    why: 'Groceries is €18.00 over its envelope, so Remaining is already after the overspend. The caption keeps the shared shape. The sentence names the envelope with one chip and the over amount. Cover overspend is the one resolving action (§5); it opens the reallocation preview.' },
-  { id: 'ucs-budget-over', title: 'Total budget over', open: true, ...UCS_BUDGET, cls: 'ucs-over',
-    hero: { kind: 'amount', value: -48.00 }, caption: [...UCS_BUDGET_CAP, { b: ucsPair('Over {}', 'Перерасход {}', 48) }],
-    sentence: UCS_BUDGET_SENT, vars: ucsBudgetVars(1448.00),
-    why: 'The whole budget is over. The hero shows the negative remainder with its sign in the label color (§9 neutral first). The status unit "Over €48.00" follows the even-pace amount, with the negative symbol in the negative color, as one unit. No button: Cover overspend moves money between envelopes and cannot resolve a total over; Edit budget stays a menu item.' },
-  { id: 'ucs-budget-custom', title: 'Custom month start', ...UCS_BUDGET, period: ['15 Sep – 14 Oct', '15 сен – 14 окт'],
-    hero: { kind: 'amount', value: 988.00 }, caption: [{ b: ['Remaining', 'Остаток'] }, '{period}', UCS_EVEN(466.67)],
-    sentence: UCS_BUDGET_SENT, vars: ucsBudgetVars(412.00, ['20 days', '20 дней']),
-    why: 'A budget period that starts on the 15th keeps its period phrase in the caption (§4 Block content), while the screen control still names the budget month. Today is day 10 of 30: the even-pace amount is €466.67, and the sentence states the 20 days left once.' },
-  { id: 'ucs-budget-figs', title: 'With figures row', ...UCS_BUDGET, card: 'figures', proposal: true,
-    hero: { kind: 'amount', value: 281.40 }, caption: [{ b: ['Remaining', 'Остаток'] }, '{period}'],
-    sentence: ['With {days} left, the largest remainder is in {chip}, {left}.', 'Осталось {days}. Наибольший остаток — {chip}: {left}.'],
-    vars: { days: { count: ['6 days', '6 дней'] }, chip: { chip: 'eating' }, left: { amount: 96.00 } },
-    figs: [{ k: ['Spent', 'Потрачено'], v: 1118.60 }, { k: ['Limit', 'Лимит'], v: 1400.00 }, { k: ['Even pace', 'Равномерный темп'], v: 1120.00 }],
-    why: 'The figures row (card style Lead with figures) holds Spent, Limit, and Even pace, so the caption and the sentence do not repeat them: the even-pace amount is stated once, in the row. The sentence names the envelope with the largest remainder with one chip and the days left.' },
+    why: 'The root Planning lead in its default state: the three envelopes hold €507.72 against the €400.00 limit, so Remaining is negative. The spent amount holds one record converted from GEL, so Remaining and the spent amount carry ≈ and the caption carries the word Estimate once; Conversion basis is a menu item and a custom action. The caption does not repeat the period (the stepper and the sentence name it) or the overspend (the hero is the overspend). The even-pace amount is a figure under the caption. The sentence names the envelope that is most over with one chip. Cover overspend is the one resolving action (§5).' },
+  { id: 'ucs-budget-pace', title: 'Budget, on pace', sub: 'scenario', ...UCS_BUDGET,
+    hero: { kind: 'amount', value: 88.00 }, caption: ucsBudgetCap(false), figs: [ucsEven(fxN(UCS_B.evenPace))], figsAt: 'caption',
+    sentence: UCS_BUDGET_SENT, vars: ucsBudgetVars(312.00),
+    why: 'A scenario on the same budget: €312.00 spent through 24 Sep against the €400.00 limit and the even pace of €320.00. The sentence gives the spent amount, the limit, the date, and the days left: three values, no chip. The caption has the same shape on every board.' },
+  { id: 'ucs-budget-ahead', title: 'Ahead of even pace', sub: 'scenario', open: true, ...UCS_BUDGET,
+    hero: { kind: 'amount', value: 48.00 }, caption: ucsBudgetCap(false),
+    figs: [ucsEven(fxN(UCS_B.evenPace)), { k: ['Status', 'Статус'], status: { tone: 'warn', word: ['Ahead', 'Опережение'], amount: 32.00 } }], figsAt: 'caption',
+    sentence: UCS_BUDGET_SENT, vars: ucsBudgetVars(352.00),
+    why: 'A scenario: €352.00 spent, €32.00 above the even-pace amount of €320.00. The status unit is its own labelled figure next to Even pace, as on the root: the warning symbol, the word, and the amount, with the symbol in the warning color and the words in the label color (§5, §9). The symbol never leaves the word.' },
+  { id: 'ucs-budget-envelope', title: 'One envelope over', sub: 'scenario', ...UCS_BUDGET,
+    hero: { kind: 'amount', value: 123.78 }, caption: ucsBudgetCap(false), figs: [ucsEven(fxN(UCS_B.evenPace))], figsAt: 'caption',
+    sentence: UCS_BUDGET_OVER, vars: { ...ucsBudgetVars(276.22), chip: { chip: UCS_B.worst[0] }, over: { amount: fxN(UCS_B.worst[1]) } },
+    action: { label: ['Cover overspend', 'Покрыть перерасход'], icon: 'arrow.left.arrow.right' },
+    why: 'A scenario in which the other envelopes stay low (Groceries €120.00, Eating out €60.00, Transport €96.22): the total is under the limit, but Transport is €66.22 over its €30.00 envelope. Remaining is after the overspend. The sentence names the envelope with one chip and the over amount. Cover overspend is the one resolving action (§5); it opens the reallocation preview.' },
+  { id: 'ucs-budget-custom', title: 'Custom month start', sub: 'scenario', ...UCS_BUDGET, period: ['15 Sep – 14 Oct', '15 сен – 14 окт'],
+    hero: { kind: 'amount', value: 280.00 }, caption: [{ b: ['Remaining', 'Остаток'] }, '{period}', { i: ['Expense limit', 'Лимит расходов'], info: ['Budget scope', 'Состав бюджета'] }], figs: [ucsEven(133.33)], figsAt: 'caption',
+    sentence: ['You spent {spent} of your {limit} limit through 24 Sep, with {days} left.', 'Вы потратили {spent} из лимита {limit} по 24 сен. Осталось {days}.'], vars: { ...ucsBudgetVars(120.00), days: { count: ['20 days', '20 дней'] } },
+    why: 'A scenario: a budget period that starts on the 15th keeps its period phrase in the caption, because it differs from the month of the stepper (§4 Block content). Today is day 10 of 30: the even-pace amount is €133.33, and the sentence states the 20 days left once.' },
   { id: 'ucs-budget-none', title: 'No budget', ...UCS_BUDGET, period: ['1–30 Sep', '1–30 сен'], actions: [],
     hero: { kind: 'state', text: 'No budget' }, caption: [{ b: ['Budget', 'Бюджет'] }, ['no limit set', 'лимит не задан']],
     sentence: ['A budget sets a limit for each category and shows what remains.', 'Бюджет задаёт лимит для каждой категории и показывает остаток.'],
     action: { label: ['Set a budget', 'Задать бюджет'], icon: 'plus', prominent: true }, list: false,
     why: 'An empty state with no fabricated figure (§13). The hero is a state word, the sentence states what a budget does in one fact, and Set a budget is the one action. It is prominent because the screen has nothing else to do.' },
   { id: 'ucs-budget-hidden', title: 'Hidden mode', ...UCS_BUDGET, state: 'hidden',
-    hero: { kind: 'amount', value: 281.40 }, caption: [{ b: ['Remaining', 'Остаток'] }, '{period}'],
-    sentence: UCS_BUDGET_SENT, vars: ucsBudgetVars(1118.60),
-    why: 'Hidden mode names the subject and the period and shows no amount: the caption drops the even-pace amount, because it reveals the pace.' },
-  { id: 'ucs-budget-ru', title: 'Budget, Russian', lang: 'ru', ...UCS_BUDGET,
-    hero: { kind: 'amount', value: 281.40 }, caption: UCS_BUDGET_CAP,
-    sentence: UCS_BUDGET_SENT, vars: ucsBudgetVars(1118.60),
-    why: 'The reference in Russian: no-break space grouping, decimal comma, trailing currency, and the plural form of the day count.' },
+    hero: { kind: 'amount', value: fxN(UCS_B.remaining) }, caption: ucsBudgetCap(false), figs: [ucsEven(fxN(UCS_B.evenPace))], figsAt: 'caption',
+    sentence: UCS_BUDGET_SENT, vars: ucsBudgetVars(fxN(UCS_B.spent)),
+    why: 'Hidden mode names the subject and the date and shows no amount: the figures row, the estimate mark, and the word Estimate drop, because they reveal the pace and the sign.' },
+  { id: 'ucs-budget-ru', title: 'Budget, Russian', lang: 'ru', ...UCS_BUDGET, actions: [...UCS_BUDGET.actions, UCS_CONVERSION],
+    hero: { kind: 'amount', value: fxN(UCS_B.remaining), approx: true }, caption: ucsBudgetCap(true), figs: [ucsEven(fxN(UCS_B.evenPace))], figsAt: 'caption',
+    sentence: UCS_BUDGET_OVER, vars: { ...ucsBudgetVars(fxN(UCS_B.spent), true), chip: { chip: UCS_B.worst[0] }, over: { amount: fxN(UCS_B.worst[1]) } },
+    action: { label: ['Cover overspend', 'Покрыть перерасход'], icon: 'arrow.left.arrow.right' },
+    why: 'The reference in Russian: no-break space grouping, decimal comma, trailing currency, and the envelope chip after a dash with its over amount after a colon.' },
 ];
 
-/* ===== 2. Capital · Net worth as of today. ===== */
+/* ===== 2. Capital · Net worth as of today. The root form (screenCapital): the hero is the net worth; the caption is Net worth and Estimate with the route to the valuation basis;
+   the sentence gives the change since the last month-end snapshot with its two parts and the account that grew the most; the figures row holds Assets and Liabilities. ===== */
+const UCS_N = FIXTURE.netWorth;
 const UCS_NW = {
-  screen: ['Capital', 'Капитал'], block: ['Net worth', 'Капитал'], control: false,
-  route: ['Open Net worth', 'Открыть «Капитал»'], openIcon: 'chart.line.uptrend.xyaxis', actions: [{ label: ['Snapshots', 'Снимки'], icon: 'rectangle.stack' }],
-  hiddenSentence: ['Net worth as of 24 Sep. Amounts are hidden.', 'Капитал на 24 сен. Суммы скрыты.'],
+  screen: ['Capital', 'Капитал'], block: ['Net worth', 'Чистый капитал'], control: false, asof: ['As of 24 Sep', 'На дату 24 сен'],
+  route: ['Open Net worth', 'Открыть «Чистый капитал»'], openIcon: 'chart.line.uptrend.xyaxis',
+  actions: [{ label: ['Valuation basis', 'Основа оценки'], icon: 'info.circle' }, UCS_CONVERSION, { label: ['Snapshots', 'Снимки'], icon: 'rectangle.stack' }],
+  hiddenSentence: ['Net worth as of 24 Sep. Amounts are hidden.', 'Чистый капитал на 24 сен. Суммы скрыты.'],
 };
-const UCS_NW_CAP = [{ b: ['Net worth', 'Капитал'] }, { v: ['as of 24 Sep', 'на 24 сен'] }];
-const UCS_NW_SENT = ['Assets {assets} and liabilities {liab}. {chip} grew the most, {delta}.', 'Активы {assets}, обязательства {liab}. Больше всего вырос счёт — {chip}: {delta}.'];
-const ucsNwVars = (assets, liab, delta = 412.00) => ({ assets: { amount: assets }, liab: { amount: liab }, chip: { chip: UCS_FIX.savings }, delta: { amount: delta, sign: true } });
+const ucsNwCap = (word) => [{ b: ['Net worth', 'Чистый капитал'] }, { b: word, info: ['Valuation basis', 'Основа оценки'] }];
+const UCS_NW_EST = ['Estimate', 'Оценка'];
+const ucsNwFigs = (assets, liabilities) => [{ k: ['Assets', 'Активы'], v: assets, approx: true }, { k: ['Liabilities', 'Обязательства'], v: liabilities }];
+const UCS_NW_SENT = ['Your net worth grew by {growth} since {since}: {flow} from cash flow and {val} from valuation. {chip} grew the most.',
+  'Ваш чистый капитал вырос на {growth} с {since}: {flow} от движения денег и {val} от переоценки. Наибольший рост — {chip}.'];
+const UCS_NW_NONE = ['The current estimate has no comparable previous snapshot.', 'У текущей оценки нет сопоставимого прошлого снимка.'];
+const ucsNwVars = () => ({ growth: { amount: fxN(UCS_N.growth), approx: true }, since: { text: [UCS_N.since, '31 авг'] }, flow: { amount: fxN(UCS_N.flow), sign: true, approx: true },
+  val: { amount: fxN(UCS_N.valuation), sign: true }, chip: { chip: UCS_FIX.everyday } });
 const UCS_NW_CASES = [
-  { id: 'ucs-nw-ref', title: 'Net worth', sub: 'reference', ...UCS_NW,
-    hero: { kind: 'amount', value: 24318.50 }, caption: UCS_NW_CAP, sentence: UCS_NW_SENT, vars: ucsNwVars(31118.50, 6800.00),
-    why: 'Reference: YNAB Reflect (Mobbin). The hero is net worth as of today. The caption states the date once as a value. The sentence gives assets, liabilities, and the account that grew the most since the last snapshot, with one account chip: three amounts and one chip.' },
-  { id: 'ucs-nw-neg', title: 'Negative net worth', ...UCS_NW,
-    hero: { kind: 'amount', value: -3481.50 }, caption: UCS_NW_CAP, sentence: UCS_NW_SENT, vars: ucsNwVars(9318.50, 12800.00, 120.00),
-    why: 'Liabilities exceed assets. The hero keeps the label color and shows the sign with the digits (§2, §9). The sentence states the same facts; no judging word.' },
-  { id: 'ucs-nw-change', title: 'Change since last month end', ...UCS_NW,
-    hero: { kind: 'amount', value: 24318.50 }, caption: UCS_NW_CAP,
-    sentence: ['Since {since}, net worth changed by {delta}. {chip} grew the most, {acc}.', 'С {since} капитал изменился на {delta}. Больше всего вырос счёт — {chip}: {acc}.'],
-    vars: { since: { text: ['31 Aug', '31 авг'] }, delta: { amount: 612.40, sign: true }, chip: { chip: UCS_FIX.savings }, acc: { amount: 412.00, sign: true } },
-    why: 'The sentence compares with the snapshot of 31 Aug. The signed amount keeps its sign with the digits in the label color. Assets and liabilities move to the detail, so the sentence stays at two amounts and one chip.' },
-  { id: 'ucs-nw-incomplete', title: 'Unreviewed assets', ...UCS_NW,
-    hero: { kind: 'amount', value: 22100.00 }, caption: [...UCS_NW_CAP, { b: ['Incomplete', 'Неполные данные'] }],
-    sentence: ['{n} are not reviewed since {since}. Reviewed assets {assets} and liabilities {liab}.', '{n} не проверены с {since}. Проверенные активы {assets}, обязательства {liab}.'],
-    vars: { n: { count: ['2 accounts', '2 счёта'] }, since: { text: ['31 Aug', '31 авг'] }, assets: { amount: 28900.00 }, liab: { amount: 6800.00 } },
-    action: { label: ['Review', 'Проверить'], icon: 'checkmark.circle.fill' },
-    why: 'Capital shows reviewed assets only (§4). The hero is the reviewed total, a real figure, and the caption carries the status word Incomplete once. The sentence names the count of unreviewed accounts. Review is the one resolving action.' },
-  { id: 'ucs-nw-figs', title: 'With figures row', ...UCS_NW, card: 'figures', proposal: true,
-    hero: { kind: 'amount', value: 24318.50 }, caption: UCS_NW_CAP,
-    sentence: ['{chip} grew the most since {since}, {delta}.', 'С {since} больше всего вырос счёт — {chip}: {delta}.'],
-    vars: { chip: { chip: UCS_FIX.savings }, since: { text: ['31 Aug', '31 авг'] }, delta: { amount: 412.00, sign: true } },
-    figs: [{ k: ['Assets', 'Активы'], v: 31118.50 }, { k: ['Liabilities', 'Обязательства'], v: 6800.00 }],
-    why: 'Assets and Liabilities in the figures row; the sentence keeps only the account that grew the most. This is the Lead with figures card style on Capital.' },
+  { id: 'ucs-nw-ref', title: 'Net worth', sub: 'root default', ...UCS_NW,
+    hero: { kind: 'amount', value: fxN(UCS_N.value), approx: true }, caption: ucsNwCap(UCS_NW_EST), sentence: UCS_NW_SENT, vars: ucsNwVars(),
+    figs: ucsNwFigs(fxN(UCS_N.assets), fxN(UCS_N.liabilities)), figsAt: 'end',
+    why: 'The root Capital lead in its default state. The Accounts hold a GEL balance converted at 0.35, so the net worth and the Assets carry ≈ and the caption carries the word Estimate once, with the route to the valuation basis. The sentence says how the change since 31 Aug splits into cash flow and valuation (€2,031.78 and €44.00 make €2,075.78) and names the account that grew the most with one chip. The figures row holds Assets and Liabilities. The sentence does not repeat the hero.' },
+  { id: 'ucs-nw-none', title: 'No comparable snapshot', sub: 'scenario', ...UCS_NW,
+    hero: { kind: 'amount', value: fxN(UCS_N.value), approx: true }, caption: ucsNwCap(UCS_NW_EST), sentence: UCS_NW_NONE, vars: {},
+    figs: ucsNwFigs(fxN(UCS_N.assets), fxN(UCS_N.liabilities)), figsAt: 'end',
+    why: 'The root sentence for a net worth with no month-end snapshot to compare with. No change figure is invented.' },
+  { id: 'ucs-nw-neg', title: 'Negative net worth', sub: 'scenario', ...UCS_NW,
+    hero: { kind: 'amount', value: -720.00, approx: true }, caption: ucsNwCap(UCS_NW_EST), sentence: UCS_NW_NONE, vars: {},
+    figs: ucsNwFigs(1200.00, fxN(UCS_N.liabilities)), figsAt: 'end',
+    why: 'A scenario in which the Assets (€1,200.00) are below the Liabilities (€1,920.00). The hero keeps the label color and shows the sign with the digits (§2, §9); a debt is not an error. No judging word.' },
+  { id: 'ucs-nw-incomplete', title: 'Missing rate', sub: 'scenario', ...UCS_NW,
+    hero: { kind: 'state', text: 'Incomplete' }, caption: ucsNwCap(['Incomplete', 'Неполные данные']),
+    sentence: ['Your net worth is incomplete: a current GEL rate is unavailable.', 'Ваш чистый капитал неполный: нет текущего курса GEL.'], vars: {},
+    action: { label: ['Add rate', 'Добавить курс'], icon: 'plus' },
+    why: 'The root state with no current GEL rate: the hero is the state word, the caption carries the status word Incomplete once with the route to the valuation basis, and the sentence names the missing basis. Add rate is the one resolving action; no figure is invented.' },
   { id: 'ucs-nw-hidden', title: 'Hidden mode', ...UCS_NW, state: 'hidden',
-    hero: { kind: 'amount', value: 24318.50 }, caption: UCS_NW_CAP, sentence: UCS_NW_SENT, vars: ucsNwVars(31118.50, 6800.00),
-    why: 'The hidden sentence names the subject and the date. No amount, no sign, and no account by rank.' },
+    hero: { kind: 'amount', value: fxN(UCS_N.value) }, caption: ucsNwCap(UCS_NW_EST), sentence: UCS_NW_SENT, vars: ucsNwVars(),
+    why: 'The hidden sentence names the subject and the date. No amount, no estimate mark, no sign, and no account by rank.' },
   { id: 'ucs-nw-ru', title: 'Net worth, Russian', lang: 'ru', ...UCS_NW,
-    hero: { kind: 'amount', value: 24318.50 }, caption: UCS_NW_CAP, sentence: UCS_NW_SENT, vars: ucsNwVars(31118.50, 6800.00),
-    why: 'The account chip follows a dash, so its typed name keeps its form. The signed amount follows a colon.' },
+    hero: { kind: 'amount', value: fxN(UCS_N.value), approx: true }, caption: ucsNwCap(UCS_NW_EST), sentence: UCS_NW_SENT, vars: ucsNwVars(),
+    figs: ucsNwFigs(fxN(UCS_N.assets), fxN(UCS_N.liabilities)), figsAt: 'end',
+    why: 'The account chip follows a dash, so its typed name keeps its form. Each signed amount follows a colon or the word "от".' },
 ];
 
 /* ===== 3. Trip page. The Context cover card style by default; one board compares the lead style. ===== */
@@ -1874,8 +1942,8 @@ const UCS_GOAL_CASES = [
 ];
 
 const UC_SCREENS_GROUPS = [
-  { id: 'budget', title: 'Planning · Budget', why: 'The main budget block of Planning (DESIGN.md §4, §5). Reference: Revolut Budget and Rocket Money (Mobbin). Remaining after overspend is the hero, the caption has one shape (Remaining, the period, the even-pace amount, then a status unit when one applies), and the days left stay in the sentence. Synthetic data: a €1,400.00 budget for September, €1,118.60 spent through 24 Sep, even pace €1,120.00.', cases: ucsCases(UCS_BUDGET_CASES, UCS_BUDGET.screen) },
-  { id: 'networth', title: 'Capital · Net worth', why: 'The net worth block of Capital (§4). Reference: YNAB Reflect (Mobbin). The hero is net worth as of today; the sentence gives assets, liabilities, and the account that grew the most since the snapshot of 31 Aug. Synthetic data: assets €31,118.50, liabilities €6,800.00.', cases: ucsCases(UCS_NW_CASES, UCS_NW.screen) },
+  { id: 'budget', title: 'Planning · Budget', why: 'The main budget block of Planning (DESIGN.md §4, §5). Reference: Revolut Budget and Rocket Money (Mobbin). Remaining after overspend is the hero, the caption has one shape (Remaining and Expense limit, plus Estimate when the spent amount holds a converted record), the even-pace amount is a figure under it, and the sentence gives the spent amount, the limit, and the date. Data of the root budget: €400.00 in three envelopes, €507.72 spent through 24 Sep, even pace €320.00. The boards marked scenario change the spent amount only.', cases: ucsCases(UCS_BUDGET_CASES, UCS_BUDGET.screen) },
+  { id: 'networth', title: 'Capital · Net worth', why: 'The net worth block of Capital (§4). Reference: YNAB Reflect (Mobbin). The hero is net worth as of today, with the as-of date in the title row; the sentence gives the change since the snapshot of 31 Aug in its two parts and the account that grew the most; the figures row holds the assets and the liabilities. Data of the root: net worth €11,059.00, assets €12,979.00, liabilities €1,920.00.', cases: ucsCases(UCS_NW_CASES, UCS_NW.screen) },
   { id: 'trip', title: 'Trip page', why: 'The summary of a trip page (§4, §8) in the Context cover card style; the last board compares the lead style. Reference: Splitwise Winter Trip (Mobbin). The sentence never repeats the spent hero: it gives your share, the largest category, or the booking. Synthetic data: Lisbon, 22–28 Sep, €900.00 planned, three members. The panel card style does not change the cover boards.', cases: ucsCases(UCS_TRIP_CASES, UCS_TRIP.screen) },
   { id: 'insight', title: 'Insight detail', why: 'The detail of one supported personal observation (§4 Insights). Reference: Monzo "Your average monthly spending" (Mobbin). The hero is the fact figure, the caption states the basis, the sentence gives the other facts with one chip, and the one action corrects the input: Categorize, Exclude a record, or Add rate.', cases: ucsCases(UCS_INS_CASES, UCS_INS.screen) },
   { id: 'compare', title: 'Comparison with the previous period', why: 'The Overview Difference card compared with the same span of the previous period. Reference: Lloyds spending insights and Copilot cash flow (Mobbin). The hero stays the signed Difference; the caption names the compared span once; the sentence gives the difference as "€212.40 less than in 1–24 Aug".', cases: ucsCases(UCS_CMP_CASES, UCS_CMP.screen) },
@@ -1885,13 +1953,12 @@ const UC_SCREENS_GROUPS = [
 const UC_SCREENS_NOTES = [
   { h: 'Sentence forms by screen', table: [
     ['Screen', 'English sentence'],
-    ['Planning · Budget', 'You spent <b>€1,118.60</b> of your <b>€1,400.00</b> limit, with <b>6 days</b> left.'],
-    ['Budget, one envelope over', 'You spent <b>€1,118.60</b> of your <b>€1,400.00</b> limit. <b>Groceries</b> is <b>€18.00</b> over.'],
-    ['Budget, with figures', 'With <b>6 days</b> left, the largest remainder is in <b>Eating out</b>, <b>€96.00</b>.'],
+    ['Planning · Budget', 'You spent <b>€312.00</b> of your <b>€400.00</b> limit through <b>24 Sep</b>, with <b>6 days</b> left.'],
+    ['Budget, an envelope over (root)', 'You spent <b>≈ €507.72</b> of your <b>€400.00</b> limit through <b>24 Sep</b>. <b>Transport</b> is <b>€66.22</b> over.'],
     ['Budget, none', 'A budget sets a limit for each category and shows what remains.'],
-    ['Capital · Net worth', 'Assets <b>€31,118.50</b> and liabilities <b>€6,800.00</b>. <b>Savings</b> grew the most, <b>+€412.00</b>.'],
-    ['Net worth, change', 'Since <b>31 Aug</b>, net worth changed by <b>+€612.40</b>. <b>Savings</b> grew the most, <b>+€412.00</b>.'],
-    ['Net worth, unreviewed', '<b>2 accounts</b> are not reviewed since <b>31 Aug</b>. Reviewed assets <b>€28,900.00</b> and liabilities <b>€6,800.00</b>.'],
+    ['Capital · Net worth', 'Your net worth grew by <b>≈ €2,075.78</b> since <b>31 Aug</b>: <b>≈ +€2,031.78</b> from cash flow and <b>+€44.00</b> from valuation. <b>Everyday</b> grew the most.'],
+    ['Net worth, no snapshot', 'The current estimate has no comparable previous snapshot.'],
+    ['Net worth, Incomplete', 'Your net worth is incomplete: a current GEL rate is unavailable.'],
     ['Trip, during', 'Your share is <b>€137.43</b>, split with <b>2 people</b>.'],
     ['Trip, before', 'The first booked item is <b>Nordlight Air</b>, <b>€218.00</b> on <b>6 Oct</b>.'],
     ['Trip, last day', 'You have <b>€57.30</b> of the plan left. The largest share went to <b>Eating out</b>: <b>€312.40</b>.'],
@@ -1912,8 +1979,8 @@ const UC_SCREENS_NOTES = [
     'Every screen keeps the composition of the Overview reference: a hero, one caption, one sentence of at most three amounts or counts and one chip, and at most one resolving action as a button (§4). Other routes are menu items and custom VoiceOver actions.',
     'The sentence does not repeat the hero (owner decision 2026-10-06). It gives the other facts: a share, a largest part, a booking, a remainder, or a date.',
     'Captions: the lead word and a status word are in the label color at Medium; every amount, date, or count is a value in the label color at Regular; the rest is secondary. A status word (Incomplete, Estimate, Behind, Over, Ahead, Read-only, Uncategorized) appears once per card, in the caption only.',
-    'Budget: Remaining after overspend is the hero. The caption has one shape, "Remaining · period · Even pace €1,120.00", and the days left stay in the sentence. Ahead and Over follow the even-pace amount as one unit of symbol, word, and amount; the symbol never leaves the word, and only at AX3 on a narrow sheet may the amount wrap under the word; the symbol alone carries the warning or negative color (§5, §9). The figures-row board states the even-pace amount in the row instead.',
-    'Net worth: the hero is net worth as of today, the date is a value in the caption, and an unreviewed account gives the status word Incomplete with the reviewed total as the hero, not a fabricated full figure.',
+    'Budget: Remaining after overspend is the hero. The caption has one shape, "Remaining · Expense limit", plus Estimate when the spent amount holds a converted record; it does not repeat the period (the stepper and the sentence name it) or the overspend (the hero is the overspend). The even-pace amount is a figure under the caption. Ahead is its own labelled figure next to it: the symbol, the word, and the amount as one unit that never breaks, with the symbol alone in the warning color (§5, §9). Over the limit, no status figure repeats the hero.',
+    'Net worth: the hero is net worth as of today, and the date is the as-of control of the title row. A converted balance makes the hero and the Assets estimates (≈) and puts the word Estimate in the caption once, with the route to the valuation basis. A missing rate gives the state word Incomplete, not a fabricated figure.',
     'Trip: the Context cover card style with the 44 pt cover tile in the title row, the planned amount with the word Planned, Estimate in the label color for records at an accepted rate, and Read-only as a status word with the owner after it (§8). The boards fix card: cover, so the panel card style does not change them.',
     'Insight: the action corrects the input (Categorize, Exclude a record, Add rate) and never asks "Doesn\'t look right?". Percent, count, and pace heroes are proposed hero kinds. A merchant mark is a placeholder logo glyph on a brand disc; a person is a neutral circle with a monochrome initial.',
     'Comparison: the difference is an unsigned amount next to the word that gives its direction ("€212.40 less than in 1–24 Aug"); a small difference shows exact amounts; the first month states that no earlier period exists.',
@@ -3053,6 +3120,8 @@ function renderNotes() {
       <li>Estimates (owner decision 4): the figures of the September Overview hold one record converted from GEL, so the Difference and the Expense carry <b>≈</b> on every board that shows them. The word Estimate stands once, in the hero caption; its detail (Conversion basis, a menu item and a custom action) says why. No sentence says "estimated". A hypothetical figure that no root record backs carries no mark.</li>
       <li>Summary sentence connector (owner decision 5, CC-10): "The largest share went to Housing: €752.50", with the colon flush to the chip in English and in Russian.</li>
       <li>Lead header (CC-01, CC-04): the title row is the control row of the root screens: a 34 pt large title, the space as its subtitle (a 44 pt control), and the period stepper, or an as-of date on Capital. The row wraps, so at AX3 the control moves under the title. The first board is the root default state: in progress, with Estimate.</li>
+      <li>Shared fixture (CC-03): both catalogs carry one <code>FIXTURE</code> block (between <code>fixture:begin</code> and <code>fixture:end</code>) that is the September 2026 fixture of <code>root-screens.html</code>: the Personal space, the ledger totals, the three envelopes (limit €400.00, spent €507.72), the five subscriptions, the Tbilisi trip (3–9 Oct, €900.00 planned), the Emergency fund goal, and the net worth (€11,059.00). A money value is an exact decimal string. <code>SharedFixtureTests</code> in <code>tools/tests/test_mockup_card_catalogs_audit.py</code> derives each value again from the root ledger with Decimal. Rent is €702.00 and Housing is €752.50 (rent plus utilities), as in the root ledger.</li>
+      <li>Planning and Capital (CC-02, CC-11): the Planning and Capital boards of Planning · Budget and Capital · Net worth have the form and the values of the root. Planning: Remaining is the hero; the caption is Remaining and Expense limit with the route to the budget scope, plus Estimate; the even-pace amount is a figure under the caption; the sentence gives the spent amount, the limit, and the date. The caption repeats neither the period nor the overspend. Capital: the as-of date sits in the title row; the caption is Net worth and Estimate with the route to the valuation basis; the sentence splits the change since 31 Aug into cash flow and valuation; the figures row holds Assets and Liabilities. The boards With figures row, Total budget over, and Change since last month end are removed: the root form already shows a figures row, and the root default is over the limit.</li>
     </ul>
     <h2>Decided 2026-10-08</h2>
     <ul>
