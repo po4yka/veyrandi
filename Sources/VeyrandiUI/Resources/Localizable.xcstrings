@@ -12997,6 +12997,40 @@
           }
         }
       }
+    },
+    "Show account details" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show account details"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать данные счетов"
+          }
+        }
+      }
+    },
+    "Shows amounts across the app." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows amounts across the app."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает суммы во всём приложении."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

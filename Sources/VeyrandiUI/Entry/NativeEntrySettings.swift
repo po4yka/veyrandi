@@ -6,6 +6,9 @@
     /// Entry preferences change only after an explicit, durable Save.
     struct NativeEntrySettings: View {
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(ShellState.self) private var shell
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
         @State private var session: NativeEntrySettingsSession?
         @State private var mode = NativeEntryMode.chooseMethod
         @State private var selected: ScopedReference<AccountUnit>?
@@ -16,6 +19,7 @@
             Section {
                 modePicker
                 accountPicker
+                if hidden { revealAccountDetails }
                 saveControls
             } header: {
                 Text.shell("Entry defaults")
@@ -51,7 +55,7 @@
                 Text.shell("Default account")
             }
             .pickerStyle(.menu)
-            .disabled(!initialized)
+            .disabled(!initialized || hidden)
             .accessibilityIdentifier("native.settings.defaultAccount")
         }
 
@@ -121,9 +125,22 @@
                 })
         }
 
+        private var revealAccountDetails: some View {
+            VStack(alignment: .leading) {
+                Button {
+                    shell.setAmountsHidden(false)
+                } label: {
+                    Text.shell("Show account details")
+                }
+                .accessibilityIdentifier("native.settings.showAccountDetails")
+                Text.shell("Shows amounts across the app.").font(.footnote).foregroundStyle(Color.primary)
+            }
+        }
+
         private func accountLabel(_ unit: AccountUnit) -> String {
-            let name = ledger.book?.accounts.first { $0.id == unit.account.id }?.name ?? ""
-            return "\(name) · \(unit.currency.code)"
+            NativeEntryAccountPresentation.label(
+                name: ledger.book?.accounts.first { $0.id == unit.account.id }?.name ?? "",
+                currency: unit.currency, hidden: hidden, locale: locale)
         }
 
         private func load() async {
