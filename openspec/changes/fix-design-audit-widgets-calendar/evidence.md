@@ -36,3 +36,8 @@ Render files are in `.local-output/fix-widgets-calendar/` (ignored by git).
 - Red: WC-15 (no-break spaces, separator span, `fitCaptions`) failed first. WC-16 is layout only: `wc16-before.png` shows «Кафе и рестор…» at xxL; `wc16-after2.png` shows the status wrapped and the full name. Green: 18 passed; `test_widget*.py` 27 passed.
 - Red: WC-17 failed on Поток денег, Капитал, and Платежи. Green: one name per block on every size and on the Lock Screen; the names equal the root screen names (`root-screens.html` lines 4363, 4373, 4402). Render: `wc17-lock2.png`.
 - Red: WC-20 failed on the repeated title in the body, the vault glyph, and the stack caption. Green: passed. Render: `wc20-after.png`.
+
+## WC-27 Accounts large widget and AX sizes
+
+- Red: `test_widgets_audit_oct14` failed (no Accounts large widget). Green: 19 passed. Render: `wc27-after.png` (xxL: four rows, exact total, space at the trailing edge).
+- WC-27 AX sizes declined: DESIGN.md section 16 has one larger-text rule for all sizes and no accessibility-size widget layout; the mockup draws the xxL step. A separate AX board would be a proposal, not a defect fix.

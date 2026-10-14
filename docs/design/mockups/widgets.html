@@ -683,6 +683,8 @@ const WIDGETS = {
     name: 'Accounts', opens: 'Capital · Accounts', desc: 'The total of the selected accounts as of today. Small shows two accounts. Medium lists three of four with the total at the trailing edge. Large lists up to six.',
     s: () => W('s', `${wh('Accounts', pss())}${hero(D.accTotal, { whole: true })}${sc(T('Today'), count(D.accounts.length, 'accounts'))}${figs([['Everyday', fmt(2180, { whole: true })], ['Savings', fmt(8695, { whole: true })]])}`, M('accS', { name: T('Accounts'), space: space(), v: exact(D.accTotal), count: count(D.accounts.length, 'accountsIn') }), T('as of today')),
     m: () => W('m', `${wh('Accounts', `<b>${fmt(D.accTotal)}</b>`)}${wc([M('ratesOf', { date: dayMonth(TODAY.iso, TODAY.label) }), space()], listCount(3, D.accounts.length, 'accounts'))}${widgetRows(D.accounts.slice(0, 3).map(accRow), D.accounts.length, 'accounts')}`, M('accM', { name: T('Accounts'), space: space(), v: exact(D.accTotal), count: count(D.accounts.length, 'accountsIn'), date: longDate(TODAY.iso), rows: D.accounts.slice(0, 3).map((a) => `${a.n} ${exact(a.v)}`).join(', ') }), M('ratesPeriod', { date: longDate(TODAY.iso) })),
+    /* large: the exact total as the figure, then every account (the set has four; the family lists up to six) */
+    l: () => W('l', `${wh('Accounts', ps())}${hero(D.accTotal)}${wc([M('ratesOf', { date: dayMonth(TODAY.iso, TODAY.label) })], listCount(D.accounts.length, D.accounts.length, 'accounts'))}${widgetRows(D.accounts.map(accRow), D.accounts.length, 'accounts', 'end')}`, M('accM', { name: T('Accounts'), space: space(), v: exact(D.accTotal), count: count(D.accounts.length, 'accountsIn'), date: longDate(TODAY.iso), rows: D.accounts.map((a) => `${a.n} ${exact(a.v)}`).join(', ') }), M('ratesPeriod', { date: longDate(TODAY.iso) })),
   },
   upcoming: {
     name: 'Upcoming', opens: 'Planning · Upcoming', desc: 'The next planned occurrences with the ring icon of a planned item (owner decision 2026-10-05). Medium shows three with the 14-day total. Large shows six.',
@@ -842,7 +844,7 @@ function render() {
   const boards = [
     board('Cash flow', 'small · medium · large', home(`<div class="wrow">${w.cash.s()}${w.budget.s()}</div>${w.cash.m()}${w.cash.l()}`)),
     board('Budget', 'small above · medium · large', home(`${w.budget.m()}${w.budget.l()}`)),
-    board('Accounts and Net worth', 'small · medium', home(`<div class="wrow">${w.accounts.s()}${w.networth.s()}</div>${w.accounts.m()}${w.networth.m()}`)),
+    board('Accounts and Net worth', 'small · medium · large', home(`<div class="wrow">${w.accounts.s()}${w.networth.s()}</div>${w.accounts.m()}${w.networth.m()}${w.accounts.l()}`)),
     board('Upcoming and Trip', 'small · medium · large', home(`<div class="wrow">${w.trip.s()}<div style="flex:1"></div></div>${w.upcoming.m()}${w.trip.m()}${w.upcoming.l()}`)),
     board('Lock Screen', 'iPhone 18 Pro Max · inline · circular 76 · rectangular 172 × 76 (vibrant); the Add control in the bottom-left slot', lockBoard(), 'wide'),
     board('Control Center', 'Add entry control, 1×1 and 2×1', ccBoard()),

@@ -11,7 +11,7 @@
 - [x] 1.7 WC-15, WC-16: line breaks and truncation.
 - [x] 1.8 WC-17: one RU name per block.
 - [x] 1.9 WC-20: notification title, body, icon placeholder, and stack caption.
-- [ ] 1.10 WC-27: Accounts large widget and AX sizes (add or decline).
+- [x] 1.10 WC-27: Accounts large widget and AX sizes (add or decline).
 
 ## 2. Upcoming calendar
 

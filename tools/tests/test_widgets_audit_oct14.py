@@ -260,6 +260,25 @@ class WidgetsAuditOct14(unittest.TestCase):
             assert.ok(!/Eating out|envelope/.test(notes), notes);
         """)
 
+    # WC-27: DESIGN.md section 16 defines the Accounts large widget (up to six accounts); the board draws it.
+    def test_wc27_accounts_large_widget(self):
+        self.run_script("""
+            for (const hidden of [false, true]) for (const stale of [false, true]) {
+              app.run(`S.hidden = ${hidden}; S.stale = ${stale};`);
+              const d = html('WIDGETS.accounts.l()');
+              const w = d.querySelector('.w');
+              assert.ok(w.classList.contains('w-l'));
+              assert.equal(d.querySelectorAll('.row').length, 4, 'every account of the set');
+              const label = w.getAttribute('aria-label');
+              assert.ok(label.includes('Personal'));
+              assert.equal(label.includes('Updated 08:12'), stale);
+              if (hidden) assert.ok(!/€|₾|822/.test(label), label);
+              else { assert.ok(w.textContent.includes('€11,855.00')); assert.ok(label.includes('Lari account')); }
+            }
+            app.run('S.hidden = false; S.stale = false;');
+            assert.ok(app.run('render.toString()').includes('w.accounts.l()'), 'the Accounts board draws the large widget');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

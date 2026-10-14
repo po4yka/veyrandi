@@ -385,3 +385,11 @@ The generic StandBy Cash flow widget showed a bare date, "Data date", and "Open 
 - Upcoming rectangle (follows WC-01 and WC-17): the title holds the block name, the date moves to the status line, and the "then" item is dropped from the drawing and from the spoken label, so what is drawn equals what is spoken.
 
 Checks: `test_widgets_audit_oct14.py` (18 tests) and `test_widget*.py` (27 tests). The tests for WC-11 and WC-13 were written after the edit and pass on it; they were not observed red. Render files: `wc14-after.png`, `wc11-after.png`, `wc15-after.png`, `wc16-after2.png` (Russian, xxL, stale), `wc17-lock2.png`, `wc20-after.png`.
+
+### Accounts large widget (WC-27)
+
+DESIGN.md section 16 defines the Accounts large family (the total of the selected accounts, up to six accounts), so the Accounts board now draws it: the space at the trailing edge, the exact total as the figure, the caption "Rates of 24 Sep" with the list count when rows are left out, and the four accounts of the fixture (the list ends at the bottom edge). Hidden mode, the stale state, and larger text (xxL, all four rows fit) use the same rules as the other large widgets. The spoken label names the total, the rates date, and every account.
+
+Declined: the accessibility sizes (AX1 to AX5). Section 16 defines one rule for every larger size ("the figure and the caption stay; a small widget drops its bar, its secondary figures, and its status; a list shortens to the rows that fit") and the mockup draws the xxL step of that rule. DESIGN.md has no separate accessibility-size layout for widgets, so a board for AX sizes would be a proposal. The native check must run the real widget at AX1 and AX5 and inspect the figure, the caption, and the shortened lists.
+
+Check: `test_widgets_audit_oct14.py` (1 test: four rows, the space, the exact total, freshness, hidden labels, and the board call). Render: `wc27-after.png` (xxL).
