@@ -76,6 +76,8 @@ private struct SessionFixture {
         NativeLedgerSession(
             repository: repository, draftStore: SessionDrafts(), entryDefaultsStore: SessionDefaults(),
             reviewStore: reviews,
+            planningDraftStore: NativeTestPlanningDraftStore(),
+            executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews),
             spaceID: space, deviceID: device)
     }
 }
@@ -94,6 +96,7 @@ private actor SessionRepository: LedgerRepository {
     enum Mode: Hashable, Sendable { case beforeSave, afterSave, afterSaveLookupFailure }
     private var book: LedgerBook
     private var storeID = UUID()
+    private var accessGeneration = Revision.initial
     private let ownerID = EntityID<LocalIdentity>()
     private var mode: Mode
     private var wrote = false
@@ -107,6 +110,7 @@ private actor SessionRepository: LedgerRepository {
 
     func makeReadable() { mode = .afterSave }
     func replaceStoreIdentity() { storeID = UUID() }
+    func changeAccess() throws { accessGeneration = try accessGeneration.advanced() }
 
     func read(spaceID: SpaceID) async throws -> FinancialEngineRead {
         guard spaceID == book.spaceID else { throw DomainValidationError.scopeMismatch }
@@ -119,7 +123,7 @@ private actor SessionRepository: LedgerRepository {
             ledger: book,
             basis: .init(
                 spaceID: book.spaceID, principal: ownerID, storeID: storeID, storeGeneration: book.generation,
-                accessRevision: .init(spaceID: book.spaceID, generation: .initial)))
+                accessRevision: .init(spaceID: book.spaceID, generation: accessGeneration)))
     }
 
     func commit(
@@ -146,6 +150,62 @@ private actor SessionDrafts: NativeEntryDraftStore {
 }
 
 extension NativeLedgerSessionTests {
+    @Test func retainingReviewAndExactDiscardNeverDispatchFinancialMoney() async throws {
+        let fixture = try SessionFixture()
+        let repository = try SessionRepository(space: fixture.space, mode: .beforeSave)
+        let reviews = NativeTestReviewStore()
+        let first = fixture.session(repository, reviews: reviews)
+        await first.load()
+        let source = try #require(first.financialRead)
+        let retained = try #require(
+            await first.retainReviewedCommand(
+                fixture.command, expectedBasis: source.basis, at: fixture.instant))
+        #expect(first.pendingReviews == [retained])
+        #expect(first.financialRead == source)
+        #expect(await repository.attemptCount() == 0)
+        let second = fixture.session(repository, reviews: reviews)
+        await second.load()
+        #expect(second.pendingReviews == [retained])
+        let changed = await second.abandonReviewedCommand(
+            operationID: retained.operationID, payloadDigest: retained.command.identity.payloadDigest + " changed",
+            expectedBasis: source.basis)
+        #expect(changed == .blocked)
+        #expect(second.pendingReviews == [retained])
+        let discarded = await second.abandonReviewedCommand(
+            operationID: retained.operationID, payloadDigest: retained.command.identity.payloadDigest,
+            expectedBasis: source.basis)
+        #expect(discarded == .discarded)
+        #expect(second.pendingReviews.isEmpty)
+        #expect(try await reviews.read(spaceID: fixture.space).isEmpty)
+        #expect(second.financialRead == source)
+        #expect(await repository.attemptCount() == 0)
+    }
+
+    @Test func discardingUnknownOutcomeChecksOriginalReceiptAndDoesNotRecallSavedMoney() async throws {
+        let fixture = try SessionFixture()
+        let repository = try SessionRepository(space: fixture.space, mode: .afterSaveLookupFailure)
+        let session = fixture.session(repository)
+        await session.load()
+        let source = try #require(session.financialRead)
+        #expect(await session.commit(fixture.command, expectedBasis: source.basis, at: fixture.instant) == false)
+        #expect(session.failure == .unknownOutcome)
+        let blocked = await session.abandonReviewedCommand(
+            operationID: fixture.command.identity.operationID, payloadDigest: fixture.command.identity.payloadDigest,
+            expectedBasis: source.basis)
+        #expect(blocked == .blocked)
+        #expect(session.failure == .unknownOutcome)
+        #expect(session.pendingReviews.count == 1)
+        await repository.makeReadable()
+        let saved = await session.abandonReviewedCommand(
+            operationID: fixture.command.identity.operationID, payloadDigest: fixture.command.identity.payloadDigest,
+            expectedBasis: source.basis)
+        #expect(saved == .saved)
+        #expect(session.pendingReviews.isEmpty)
+        #expect(session.book?.accounts.count == 1)
+        #expect(session.book?.journal.count == 1)
+        #expect(await repository.attemptCount() == 1)
+    }
+
     @Test func unknownReviewSurvivesSessionReplacementAndResolvesWithoutDispatch() async throws {
         let fixture = try SessionFixture()
         let repository = try SessionRepository(space: fixture.space, mode: .afterSaveLookupFailure)
@@ -233,5 +293,39 @@ extension NativeLedgerSessionTests {
                 fixture.command, expectedBasis: try #require(accepted.financialRead).basis, at: fixture.instant)
                 == false)
         #expect(accepted.failure == .conflict)
+    }
+}
+
+extension NativeLedgerSessionTests {
+    @Test func changedAccessCannotConfirmDiscardOfAnAbsentOriginalReview() async throws {
+        let fixture = try SessionFixture()
+        let repository = try SessionRepository(space: fixture.space, mode: .beforeSave)
+        let session = fixture.session(repository)
+        await session.load()
+        let basis = try #require(session.financialRead).basis
+        try await repository.changeAccess()
+        let outcome = await session.abandonReviewedCommand(
+            operationID: fixture.command.identity.operationID, payloadDigest: fixture.command.identity.payloadDigest,
+            expectedBasis: basis)
+        #expect(outcome == .blocked)
+        #expect(session.failure == .conflict)
+        #expect(await repository.attemptCount() == 0)
+    }
+
+    @Test func changedAccessCannotConfirmAnAcceptedOriginalReview() async throws {
+        let fixture = try SessionFixture()
+        let repository = try SessionRepository(space: fixture.space, mode: .afterSave)
+        let session = fixture.session(repository)
+        await session.load()
+        let basis = try #require(session.financialRead).basis
+        #expect(await session.commit(fixture.command, expectedBasis: basis, at: fixture.instant))
+        try await repository.changeAccess()
+        let outcome = await session.abandonReviewedCommand(
+            operationID: fixture.command.identity.operationID, payloadDigest: fixture.command.identity.payloadDigest,
+            expectedBasis: basis)
+        #expect(outcome == .blocked)
+        #expect(session.failure == .conflict)
+        #expect(session.book?.journal.count == 1)
+        #expect(await repository.attemptCount() == 1)
     }
 }

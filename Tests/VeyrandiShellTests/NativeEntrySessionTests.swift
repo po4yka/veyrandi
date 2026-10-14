@@ -302,9 +302,12 @@ struct NativeEntrySessionTests {
         let book = try LedgerBook(spaceID: space).applying(command, at: instant).book
         let repository = try EntryTestRepository(book), drafts = EntryTestDraftStore()
         let defaults = EntryTestDefaultsStore(try .init(defaultUnits: [.init(spaceID: space, id: setup.unitID)]))
+        let reviews = NativeTestReviewStore()
         let ledger = NativeLedgerSession(
             repository: repository, draftStore: drafts, entryDefaultsStore: defaults,
-            reviewStore: NativeTestReviewStore(),
+            reviewStore: reviews,
+            planningDraftStore: NativeTestPlanningDraftStore(),
+            executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews),
             spaceID: space, deviceID: UUID())
         await ledger.load()
         let entry = NativeEntrySession(ledger: ledger)

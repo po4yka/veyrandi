@@ -9,10 +9,12 @@ public final class NativeLedgerSession {
     public enum Failure: Hashable, Sendable {
         case open, save, conflict, unknownOutcome
     }
+    public enum ReviewAbandonment: Hashable, Sendable { case discarded, saved, blocked }
 
     public let spaceID: SpaceID
     public let deviceID: UUID
     public let draftStore: any NativeEntryDraftStore
+    public let planningDraftStore: any NativePlanningDraftStore
     public let entryDefaultsStore: any NativeEntryDefaultsStore
     public private(set) var financialRead: FinancialEngineRead?
     public var book: LedgerBook? { financialRead?.ledger }
@@ -22,15 +24,19 @@ public final class NativeLedgerSession {
     public private(set) var pendingReviews: [NativeReviewedLedgerCommand] = []
     public private(set) var reviewStorageUnavailable = false
     private let repository: any LedgerRepository
+    private let executor: any NativeReviewedCommandExecutor
     private let reviewStore: any NativeLedgerCommandReviewStore
 
     public init(
         repository: any LedgerRepository, draftStore: any NativeEntryDraftStore,
         entryDefaultsStore: any NativeEntryDefaultsStore, reviewStore: any NativeLedgerCommandReviewStore,
+        planningDraftStore: any NativePlanningDraftStore, executor: any NativeReviewedCommandExecutor,
         spaceID: SpaceID, deviceID: UUID
     ) {
         self.repository = repository
+        self.executor = executor
         self.draftStore = draftStore
+        self.planningDraftStore = planningDraftStore
         self.entryDefaultsStore = entryDefaultsStore
         self.reviewStore = reviewStore
         self.spaceID = spaceID
@@ -91,6 +97,10 @@ public final class NativeLedgerSession {
             guard retained.command == command, retained.basis == expectedBasis,
                 retained.basis == source.basis
             else { throw DomainValidationError.conflict }
+            if !pendingReviews.contains(where: { $0.operationID == retained.operationID }) {
+                pendingReviews.append(retained)
+            }
+            reviewStorageUnavailable = false
             return retained
         }
         guard source.basis == expectedBasis else { throw DomainValidationError.conflict }
@@ -110,8 +120,7 @@ public final class NativeLedgerSession {
 
     private func execute(_ review: NativeReviewedLedgerCommand, at instant: Date) async -> Bool {
         do {
-            let accepted = try await repository.commit(
-                review.command, expectedBasis: review.basis, at: instant)
+            let accepted = try await executor.execute(review, at: instant)
             financialRead = accepted.read
             failure = nil
             await reconcileReviews(accepted.read)
@@ -154,4 +163,49 @@ public final class NativeLedgerSession {
             pendingReviews = unresolved
         } catch { reviewStorageUnavailable = true }
     }
+}
+
+extension NativeLedgerSession {
+    public func retainReviewedCommand(
+        _ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date
+    ) async -> NativeReviewedLedgerCommand? {
+        guard !isSaving, !isLoading else { return nil }
+        isSaving = true
+        defer { isSaving = false }
+        do {
+            let source = try await repository.read(spaceID: spaceID)
+            guard source.basis == expectedBasis else { throw DomainValidationError.conflict }
+            let review = try await retain(command, expectedBasis: expectedBasis, source: source, at: instant)
+            try Task.checkCancellation()
+            financialRead = source
+            failure = nil
+            return review
+        } catch {
+            reviewStorageUnavailable = (error as? DomainValidationError) != .conflict
+            if failure != .unknownOutcome {
+                failure = (error as? DomainValidationError) == .conflict ? .conflict : .save
+            }
+            return nil
+        }
+    }
+
+    public func abandonReviewedCommand(
+        operationID: UUID, payloadDigest: String, expectedBasis: CalculationReadBasis
+    ) async -> ReviewAbandonment {
+        guard !isSaving, !isLoading else { return .blocked }
+        isSaving = true
+        defer { isSaving = false }
+        do {
+            let accepted = try await executor.abandon(
+                operationID: operationID, payloadDigest: payloadDigest, expectedBasis: expectedBasis, at: Date())
+            financialRead = accepted.read
+            await reconcileReviews(accepted.read)
+            failure = nil
+            return accepted.disposition == .saved ? .saved : .discarded
+        } catch {
+            failure = (error as? DomainValidationError) == .conflict ? .conflict : .unknownOutcome
+            return .blocked
+        }
+    }
+
 }
