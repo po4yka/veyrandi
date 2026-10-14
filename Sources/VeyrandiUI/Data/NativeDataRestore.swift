@@ -1,0 +1,173 @@
+#if os(iOS)
+    import Foundation
+    public import SwiftUI
+    import UniformTypeIdentifiers
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    private struct NativeDataRestoreKey: EnvironmentKey {
+        static let defaultValue: NativeDataRestoreSession? = nil
+    }
+    extension EnvironmentValues {
+        var nativeDataRestoreSession: NativeDataRestoreSession? {
+            get { self[NativeDataRestoreKey.self] }
+            set { self[NativeDataRestoreKey.self] = newValue }
+        }
+    }
+    public extension View {
+        func nativeDataRestore(_ session: NativeDataRestoreSession?) -> some View {
+            environment(\.nativeDataRestoreSession, session)
+        }
+    }
+    struct NativeDataRestoreLink: View {
+        @Environment(\.nativeDataRestoreSession) private var session
+        var body: some View {
+            if let session {
+                NavigationLink {
+                    NativeDataRestore(session: session)
+                } label: {
+                    Text.shell("Restore local backup")
+                }
+                .accessibilityIdentifier("native.data.restore.open")
+            }
+        }
+    }
+    struct NativeDataRestore: View {
+        let session: NativeDataRestoreSession
+        @Environment(\.amountsHidden) private var hidden
+        @State private var file: URL?
+        @State private var code = ""
+        @State private var name = ""
+        @State private var pendingID: UUID?
+        @State private var importing = false
+        @State private var fileFailed = false
+        @State private var askDiscard = false
+        @FocusState private var editingCode: Bool
+        var body: some View {
+            List {
+                if session.canDisclose {
+                    if let accepted = session.accepted {
+                        NativeDataRestoreResult(session: session, accepted: accepted)
+                    } else if let review = session.review {
+                        NativeDataRestoreReview(session: session, review: review, askDiscard: $askDiscard)
+                    } else {
+                        input
+                        pending
+                        NativeDataRestoreHistory(results: session.results)
+                    }
+                }
+                if session.isBusy { ProgressView().accessibilityLabel(Text.shell("Preparing restore")) }
+                if session.failed || fileFailed {
+                    Text.shell("Restore could not be confirmed. Your original records and pending review are kept.")
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .navigationTitle(Text.shell("Restore local backup")).toolbarTitleDisplayMode(.inline)
+            .task { await session.load() }
+            .fileImporter(
+                isPresented: $importing, allowedContentTypes: [.data], allowsMultipleSelection: false,
+                onCompletion: { result in
+                    switch result {
+                    case .success(let urls): file = urls.first; fileFailed = file == nil; pendingID = nil
+                    case .failure: fileFailed = true
+                    }
+                }, onCancellation: { importing = false }
+            )
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button {
+                        editingCode = false
+                    } label: {
+                        Text.shell("Done")
+                    }
+                    .accessibilityIdentifier("native.data.restore.inputDone")
+                }
+            }
+            .onChange(of: session.canDisclose) { _, permitted in
+                if !permitted { importing = false; code = ""; editingCode = false }
+            }
+            .onDisappear {
+                code = ""; editingCode = false
+            }
+            .confirmationDialog(Text.shell("Discard restore review?"), isPresented: $askDiscard) {
+                Button(role: .destructive) {
+                    Task { _ = await session.discard() }
+                } label: {
+                    Text.shell("Discard review")
+                }
+                Button(role: .cancel) {
+                } label: {
+                    Text.shell("Keep review")
+                }
+            } message: {
+                Text.shell("Only this pending restore is removed. Saved records and separate backup files are kept.")
+            }
+        }
+        private var nameBinding: Binding<String> {
+            .init(get: { hidden ? "" : name }, set: { if !hidden { name = $0 } })
+        }
+
+        private var input: some View {
+            Section {
+                Text.shell("Choose an encrypted local backup and enter the recovery code you kept separately.")
+                    .fixedSize(horizontal: false, vertical: true)
+                if pendingID == nil {
+                    Button {
+                        importing = true
+                    } label: {
+                        Text.shell("Choose backup file")
+                    }
+                    .disabled(session.hasOriginalPreparation)
+                    .accessibilityIdentifier("native.data.restore.file")
+                    if let file {
+                        Text(
+                            verbatim: hidden
+                                ? String(localized: "Backup file", bundle: .module) : file.lastPathComponent
+                        ).font(.footnote)
+                    }
+                    TextField(text: nameBinding) { Text.shell("New local space name") }
+                        .disabled(session.hasOriginalPreparation || hidden)
+                        .accessibilityIdentifier("native.data.restore.name")
+                }
+                SecureField(text: $code) { Text.shell("Recovery code") }
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .keyboardType(.asciiCapable).focused($editingCode)
+                    .accessibilityIdentifier("native.data.restore.code")
+                Button {
+                    editingCode = false
+                    Task {
+                        if let pendingID {
+                            await session.resume(operationID: pendingID, recoveryText: code)
+                        } else if let file {
+                            await session.prepare(atURL: file, recoveryText: code, name: name)
+                        }
+                        if session.review != nil { code = "" }
+                    }
+                } label: {
+                    Text.shell("Review restore")
+                }
+                .disabled(code.isEmpty || (pendingID == nil && (file == nil || name.isEmpty)))
+                .accessibilityIdentifier("native.data.restore.review")
+            }
+            .disabled(session.isBusy || !session.canDisclose)
+        }
+        private var pending: some View {
+            Section {
+                ForEach(session.pending, id: \.identity.operationID) { intent in
+                    Button {
+                        pendingID = intent.identity.operationID; code = ""; file = nil
+                    } label: {
+                        VStack(alignment: .leading) {
+                            Text.shell("Resume original restore")
+                            Text(verbatim: intent.identity.operationID.uuidString).font(.caption)
+                        }
+                    }
+                    .accessibilityIdentifier("native.data.restore.resume.\(intent.identity.operationID.uuidString)")
+                }
+            } header: {
+                Text.shell("Pending restores")
+            }
+        }
+    }
+#endif

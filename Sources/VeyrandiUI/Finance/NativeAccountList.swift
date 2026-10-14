@@ -75,7 +75,9 @@
                 textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
             layout {
                 VStack(alignment: .leading) {
-                    Text(verbatim: account?.name ?? unit.currency.code)
+                    Text(
+                        verbatim: hidden
+                            ? String(localized: "Account", bundle: .module) : account?.name ?? unit.currency.code)
                     Text(verbatim: unit.currency.code).font(.caption).foregroundStyle(.secondary)
                 }
                 if !textSize.isAccessibilitySize { Spacer() }

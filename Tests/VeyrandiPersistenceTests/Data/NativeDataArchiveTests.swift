@@ -30,7 +30,8 @@ struct NativeDataArchiveTests {
         let reopenedDrafts = try SwiftDataEntryDraftStore(storeURL: draftURL, spaceID: read.basis.spaceID)
         let drafts = try await reopenedDrafts.read(spaceID: read.basis.spaceID)
         let history = try SwiftDataAnalysisHistoryStore(
-            storeURL: fixture.directory.appending(path: "analysis.sqlite"), spaceID: read.basis.spaceID)
+            storeURL: fixture.directory.appending(path: "analysis.sqlite"),
+            spaceID: fixture.request.run.metadata.spaceID)
         let service = NativeAnalysisService(
             repository: fixture.repository, model: ArchiveBoundaryModel(), history: history)
         let facts = try await service.prepare(fixture.request)
@@ -45,7 +46,9 @@ struct NativeDataArchiveTests {
             source: read,
             inputs: .init(
                 drafts: drafts, analysis: rows, commandReviews: [review], planningDrafts: [], cancelledCommands: []))
-        let archive = try NativeDataArchive(capturedAt: now, books: [snapshot], preferences: preferences)
+        let archive = try NativeDataArchive(
+            capturedAt: now, books: [snapshot], preferences: preferences,
+            evidence: .init(protectedRestores: [], deliveryHistory: []))
         let encoded = try NativeDataArchiveCodec.encode(archive)
         let decoded = try NativeDataArchiveCodec.decode(encoded)
         #expect(decoded == archive)
@@ -57,13 +60,6 @@ struct NativeDataArchiveTests {
         #expect(decoded.books.first?.inputs.drafts.first?.prepared?.command == prepared.command)
         #expect(decoded.preferences.currency.facts == preferences.currency.facts)
         #expect(decoded.preferences.presentation.deviceAuthenticationEnabled)
-        try verifyReadOnlyProvenance(decoded, read: read, preferences: preferences, now: now, review: review)
-    }
-
-    private func verifyReadOnlyProvenance(
-        _ decoded: NativeDataArchive, read: FinancialEngineRead,
-        preferences: NativeDataPersonalPreferences, now: Date, review: NativeReviewedLedgerCommand
-    ) throws {
         let restored = try LedgerRestore.rebuild(read.ledger, destination: SpaceID())
         let basis = try CalculationReadBasis(
             spaceID: restored.book.spaceID, principal: read.basis.principal, storeID: UUID(), storeGeneration: .initial,
@@ -73,7 +69,9 @@ struct NativeDataArchiveTests {
             source: .init(ledger: restored.book, basis: basis),
             inputs: .init(drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []),
             importedSources: [archivedOrigin])
-        let next = try NativeDataArchive(capturedAt: now, books: [nextBook], preferences: preferences)
+        let next = try NativeDataArchive(
+            capturedAt: now, books: [nextBook], preferences: preferences,
+            evidence: .init(protectedRestores: [], deliveryHistory: []))
         #expect(try NativeDataArchiveCodec.decode(NativeDataArchiveCodec.encode(next)) == next)
         #expect(next.books.first?.inputs.commandReviews.isEmpty == true)
         #expect(next.books.first?.importedSources.first?.inputs.commandReviews == [review])

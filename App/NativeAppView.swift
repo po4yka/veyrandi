@@ -16,15 +16,26 @@ struct NativeAppView: View {
     @State private var currencySettings: NativeCurrencySession?
     @State private var analysis: NativeAnalysisSession?
     @State private var notifications: NativeNotificationSession?
+    @State private var localBooks: NativeLocalBooksSession?
+    @State private var dataExport: NativeDataExportSession?
+    @State private var dataRestore: NativeDataRestoreSession?
+    @State private var dataDeletion: NativeDataDeletionSession?
+    @State private var emptyLocalRegistry = false
+    @State private var usesPersonalSpaceLabel = true
     @Environment(\.locale) private var systemLocale
     @State private var failed = false
     @State private var opening = false
     @State private var lock = NativeLockComposition.session()
+    @State private var protectedDataAvailable = UIApplication.shared.isProtectedDataAvailable
 
     var body: some View {
         Group {
-            if let ledger {
-                AppShell(state: shell, ledger: ledger)
+            if let dataDeletion, dataDeletion.unknown || dataDeletion.hasUnacknowledgedResult {
+                NativeDataDeletionResult(session: dataDeletion)
+            } else if let ledger {
+                AppShell(state: shell, ledger: ledger).id(ledger.spaceID)
+            } else if emptyLocalRegistry, let localBooks {
+                NativeEmptyLocalBooks(session: localBooks)
             } else if failed {
                 ContentUnavailableView {
                     Label {
@@ -51,14 +62,160 @@ struct NativeAppView: View {
         .nativeCurrency(currencySettings)
         .nativeAnalysis(analysis)
         .nativeNotifications(notifications)
+        .nativeLocalBooks(localBooks)
+        .nativeDataExport(dataExport)
+        .nativeDataRestore(dataRestore)
+        .nativeDataDeletion(dataDeletion)
+        .onChange(of: dataDeletion?.unknown) { _, unknown in
+            if unknown == true { invalidateFinancialMount() }
+        }
         .onChange(of: interface?.value) {
-            shell.refreshPersonalSpace(
-                locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale)
+            if usesPersonalSpaceLabel {
+                shell.refreshPersonalSpace(
+                    locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale)
+            }
+        }
+        .onChange(of: shell.sheet) { previous, current in
+            if previous == .settings, current == nil, let dataRestore, dataRestore.accepted != nil {
+                Task { await dataRestore.openAccepted() }
+            }
+        }
+        .onChange(of: lock.shouldCover) { _, covered in
+            if !covered, shell.sheet == nil, let dataRestore, dataRestore.accepted != nil {
+                Task { await dataRestore.openAccepted() }
+            }
         }
         .onChange(of: lock.preference) { NativeLockComposition.persist(lock.preference) }
-        .task { if ledger == nil { await open() } }
+        .onReceive(protectionUnavailable) { _ in protectedDataAvailable = false }
+        .onReceive(protectionAvailable) { _ in
+            protectedDataAvailable = UIApplication.shared.isProtectedDataAvailable
+        }
+        .task {
+            if ledger == nil, dataDeletion?.unknown != true, dataDeletion?.hasUnacknowledgedResult != true {
+                await open()
+            }
+        }
     }
 
+    private var protectionUnavailable: NotificationCenter.Publisher {
+        NotificationCenter.default.publisher(for: UIApplication.protectedDataWillBecomeUnavailableNotification)
+    }
+    private var protectionAvailable: NotificationCenter.Publisher {
+        NotificationCenter.default.publisher(for: UIApplication.protectedDataDidBecomeAvailableNotification)
+    }
+
+    private func mount(
+        _ value: NativeLocalRegistryRead, registry: SwiftDataLocalDataRegistry,
+        configuration: NativeStoreConfiguration
+    ) async throws {
+        let preferences = try await configuration.personServices()
+        await configure(preferences, namespace: configuration.isolatedNamespace)
+        dataExport = nil
+        configureRestore(registry: registry, configuration: configuration)
+        let deliveries = try configuration.deliveryStore()
+        configureDeletion(registry: registry, configuration: configuration, deliveries: deliveries)
+        guard let book = value.books.first(where: { $0.spaceID == value.selectedSpaceID }) else {
+            guard value.books.isEmpty, value.selectedSpaceID == nil else { throw DomainValidationError.conflict }
+            emptyLocalRegistry = true
+            localBooks = NativeLocalBooksSession(registry: registry, ledger: nil) {
+                await select($0, registry: registry, configuration: configuration)
+            }
+            await localBooks?.load()
+            return
+        }
+        var selected = configuration
+        selected.selectedBook = book
+        let repository = try await selected.open()
+        try await configureData(
+            value, registry: registry, configuration: configuration, preferences: preferences, deliveries: deliveries)
+        try Task.checkCancellation()
+        analysis = NativeAnalysisSession(
+            service: NativeAnalysisService(
+                repository: repository.ledger, model: NativeAnalysisComposition.model(), history: repository.history
+            ))
+        ledger = NativeLedgerSession(
+            repository: repository.ledger, draftStore: repository.drafts,
+            entryDefaultsStore: preferences.entryDefaults, reviewStore: repository.reviews,
+            planningDraftStore: repository.planningDrafts, executor: repository.executor,
+            spaceID: selected.activeSpaceID, deviceID: selected.deviceID)
+        let hidden = shell.amountsHidden
+        if case .current = book.location {
+            usesPersonalSpaceLabel = true
+            shell = ShellState(
+                space: .personal(
+                    locale: interface?.value?.displayLocale(overriding: systemLocale)
+                        ?? systemLocale))
+        } else {
+            usesPersonalSpaceLabel = false
+            shell = ShellState(space: .init(name: book.name))
+        }
+        shell.setAmountsHidden(hidden)
+        emptyLocalRegistry = false
+        localBooks = NativeLocalBooksSession(registry: registry, ledger: ledger) {
+            await select($0, registry: registry, configuration: configuration)
+        }
+        await localBooks?.load()
+    }
+
+    private func configureData(
+        _ value: NativeLocalRegistryRead, registry: SwiftDataLocalDataRegistry,
+        configuration: NativeStoreConfiguration, preferences: NativePersonServices,
+        deliveries: SwiftDataDeferredDeliveryStore
+    ) async throws {
+        let capture = try await configuration.dataCapture(
+            registry: registry, books: value.books, preferences: preferences, deliveries: deliveries)
+        dataExport = NativeDataExportSession(
+            registry: registry, source: { try await capture.resolver.source(spaceID: $0) },
+            services: .init(
+                preparation: NativeDataDeliveryPreparation(
+                    encoder: NativeDataArchiveEncoder(), protection: CryptoKitNativeBackupProtection(),
+                    recordCSV: NativeRecordCSVEncoder()),
+                verification: NativeLocalDataDeliveryVerifier(), deliveryStore: deliveries),
+            capture: { try await capture.service.capture(spaceIDs: $0, at: $1) },
+            mayDisclose: {
+                lock.isSceneActive && protectedDataAvailable
+                    && UIApplication.shared.applicationState == .active && !lock.shouldCover
+                    && UIApplication.shared.isProtectedDataAvailable
+            })
+    }
+
+    private func configure(_ preferences: NativePersonServices, namespace: UUID?) async {
+        let appearance = NativeAppearanceSession(store: preferences.appearance)
+        await appearance.load()
+        self.appearance = appearance
+        let interface = NativeInterfaceSession(store: preferences.interface)
+        await interface.load()
+        self.interface = interface
+        let currencySettings = NativeCurrencySession(store: preferences.currency)
+        await currencySettings.load()
+        self.currencySettings = currencySettings
+        let notifications = NativeNotificationSession(
+            service: NativeNotificationService(
+                store: preferences.notifications,
+                center: UserNotificationsDailyLoggingCenter(isolatedTestNamespace: namespace))
+        )
+        await notifications.load()
+        self.notifications = notifications
+    }
+
+    private func select(
+        _ value: NativeLocalRegistryRead, registry: SwiftDataLocalDataRegistry,
+        configuration: NativeStoreConfiguration
+    ) async {
+        guard !opening else { return }
+        opening = true
+        defer { opening = false }
+        ledger = nil; analysis = nil; localBooks = nil; dataExport = nil; dataRestore = nil; emptyLocalRegistry = false
+        failed = false
+        do {
+            guard try await registry.read() == value else { throw DomainValidationError.conflict }
+            try await mount(value, registry: registry, configuration: configuration)
+        } catch { failed = true }
+    }
+
+}
+
+extension NativeAppView {
     private func open() async {
         guard !opening, ledger == nil else { return }
         opening = true
@@ -66,139 +223,73 @@ struct NativeAppView: View {
         failed = false
         do {
             let configuration = try NativeStoreConfiguration.current()
-            let repository = try await configuration.open()
-            try Task.checkCancellation()
-            let appearance = NativeAppearanceSession(store: repository.appearance)
-            await appearance.load()
-            self.appearance = appearance
-            let interface = NativeInterfaceSession(store: repository.interface)
-            await interface.load()
-            self.interface = interface
-            let currencySettings = NativeCurrencySession(store: repository.currency)
-            await currencySettings.load()
-            self.currencySettings = currencySettings
-            let notifications = NativeNotificationSession(
-                service: NativeNotificationService(
-                    store: repository.notifications,
-                    center: UserNotificationsDailyLoggingCenter(isolatedTestNamespace: configuration.isolatedNamespace))
-            )
-            await notifications.load()
-            self.notifications = notifications
-            analysis = NativeAnalysisSession(
-                service: NativeAnalysisService(
-                    repository: repository.ledger, model: NativeAnalysisComposition.model(), history: repository.history
-                ))
-            ledger = NativeLedgerSession(
-                repository: repository.ledger, draftStore: repository.drafts,
-                entryDefaultsStore: repository.entryDefaults, reviewStore: repository.reviews,
-                planningDraftStore: repository.planningDrafts, executor: repository.executor,
-                spaceID: configuration.spaceID, deviceID: configuration.deviceID)
+            let registry = try await configuration.registry()
+            let accepted = try await registry.read()
+            try await mount(accepted, registry: registry, configuration: configuration)
         } catch {
             failed = true
         }
     }
-}
 
-private struct NativeLocalServices: Sendable {
-    let ledger: any LedgerRepository
-    let drafts: SwiftDataEntryDraftStore
-    let entryDefaults: SwiftDataEntryDefaultsStore
-    let appearance: SwiftDataAppearanceStore
-    let interface: SwiftDataInterfaceStore
-    let currency: SwiftDataCurrencyStore
-    let history: SwiftDataAnalysisHistoryStore
-    let notifications: SwiftDataNotificationStore
-    let reviews: SwiftDataLedgerCommandReviewStore
-    let planningDrafts: SwiftDataPlanningDraftStore
-    let executor: any NativeReviewedCommandExecutor
-}
-
-private struct NativeStoreConfiguration: Sendable {
-    let url: URL
-    let spaceID: SpaceID
-    let deviceID: UUID
-    let localOwner: LocalIdentity
-    let isolatedNamespace: UUID?
-
-    private var preferenceURL: URL {
-        let directory = url.deletingLastPathComponent()
-        return isolatedNamespace == nil ? directory.deletingLastPathComponent() : directory
+    private func invalidateFinancialMount() {
+        ledger = nil; analysis = nil; localBooks = nil; dataExport = nil; dataRestore = nil
+        emptyLocalRegistry = false; shell.sheet = nil
     }
 
-    static func current() throws -> Self {
-        let support = try FileManager.default.url(
-            for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-        #if DEBUG
-            let args = ProcessInfo.processInfo.arguments
-            if let index = args.firstIndex(of: "-native-test-store") {
-                guard args.indices.contains(index + 1), let identity = UUID(uuidString: args[index + 1]) else {
-                    throw DomainValidationError.invalidValue("test store identity")
-                }
-                return try Self(
-                    url: support.appending(path: "NativeUITests/\(identity.uuidString)/ledger.sqlite"),
-                    spaceID: SpaceID(identity), deviceID: identity,
-                    localOwner: LocalIdentity(
-                        id: .init(identifier("native.test-owner.\(identity.uuidString)")),
-                        displayName: "Synthetic local owner"), isolatedNamespace: identity)
-            }
-        #endif
-        return try Self(
-            url: support.appending(path: "Veyrandi/investment-native/ledger.sqlite"),
-            spaceID: SpaceID(identifier("native.investment.personal-space")), deviceID: identifier("native.device"),
-            localOwner: LocalIdentity(id: .init(identifier("native.local-owner")), displayName: "Personal"),
-            isolatedNamespace: nil)
+    private func configureDeletion(
+        registry: SwiftDataLocalDataRegistry, configuration: NativeStoreConfiguration,
+        deliveries: SwiftDataDeferredDeliveryStore
+    ) {
+        dataDeletion = NativeDataDeletionSession(
+            services: .init(
+                registry: registry,
+                cleanup: NativeDataAggregateDeletionRecovery(
+                    registry: registry, files: registry, deliveries: deliveries),
+                source: { spaceID in
+                    let current = try await registry.read()
+                    guard let descriptor = current.books.first(where: { $0.spaceID == spaceID }) else {
+                        throw DomainValidationError.scopeMismatch
+                    }
+                    var selected = configuration
+                    selected.selectedBook = descriptor
+                    return try await selected.open().ledger.read(spaceID: spaceID)
+                }),
+            mayDisclose: {
+                lock.isSceneActive && protectedDataAvailable
+                    && UIApplication.shared.applicationState == .active && !lock.shouldCover
+                    && UIApplication.shared.isProtectedDataAvailable
+            },
+            onRetired: { _ in invalidateFinancialMount() },
+            onContinue: { await select($0, registry: registry, configuration: configuration) })
     }
 
-    private static func identifier(_ key: String) throws -> UUID {
-        if let stored = UserDefaults.standard.string(forKey: key) {
-            guard let id = UUID(uuidString: stored) else { throw DomainValidationError.invalidValue("local identity") }
-            return id
-        }
-        let id = UUID()
-        UserDefaults.standard.set(id.uuidString, forKey: key)
-        return id
+    private func configureRestore(
+        registry: SwiftDataLocalDataRegistry, configuration: NativeStoreConfiguration
+    ) {
+        let archives = NativeDataArchiveEncoder()
+        let backup = CryptoKitNativeBackupProtection()
+        dataRestore = NativeDataRestoreSession(
+            services: .init(
+                registry: registry, store: registry,
+                preparation: .init(files: NativeLocalBackupFileReader(), encoder: archives, protection: backup),
+                recovery: .init(
+                    store: registry, encoding: NativeLocalRestoreIntentCodec(), archives: archives,
+                    backup: backup, protection: CryptoKitRestoreIntentProtection()),
+                source: { spaceID in
+                    let current = try await registry.read()
+                    guard let descriptor = current.books.first(where: { $0.spaceID == spaceID }) else {
+                        throw DomainValidationError.scopeMismatch
+                    }
+                    var selected = configuration
+                    selected.selectedBook = descriptor
+                    let services = try await selected.open()
+                    return try await services.ledger.read(spaceID: spaceID)
+                }),
+            mayDisclose: {
+                lock.isSceneActive && protectedDataAvailable
+                    && UIApplication.shared.applicationState == .active && !lock.shouldCover
+                    && UIApplication.shared.isProtectedDataAvailable
+            },
+            onAccepted: { await select($0, registry: registry, configuration: configuration) })
     }
-
-    @concurrent
-    func open() async throws -> NativeLocalServices {
-        try FileManager.default.createDirectory(
-            at: url.deletingLastPathComponent(), withIntermediateDirectories: true,
-            attributes: [.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication])
-        let ledger = try SwiftDataLedgerRepository(
-            storeURL: url, spaceID: spaceID, localOwner: localOwner)
-        let reviews = try SwiftDataLedgerCommandReviewStore(
-            storeURL: url.deletingLastPathComponent().appending(path: "ledger-reviews.sqlite"), spaceID: spaceID)
-        var executor: any NativeReviewedCommandExecutor = SwiftDataReviewedCommandExecutor(
-            ledger: ledger, reviews: reviews)
-        #if DEBUG
-            let failureRequested = ProcessInfo.processInfo.arguments.contains("-native-test-review-save-failure")
-            if isolatedNamespace != nil, failureRequested {
-                executor = NativeReviewTestingExecutor(
-                    writable: ledger, reviews: reviews, url: url, spaceID: spaceID, owner: localOwner)
-            }
-        #endif
-        return try NativeLocalServices(
-            ledger: ledger,
-            drafts: SwiftDataEntryDraftStore(
-                storeURL: url.deletingLastPathComponent().appending(path: "basis-entry-drafts.sqlite"), spaceID: spaceID
-            ),
-            entryDefaults: SwiftDataEntryDefaultsStore(
-                storeURL: preferenceURL.appending(path: "entry-defaults.sqlite")),
-            appearance: SwiftDataAppearanceStore(
-                storeURL: preferenceURL.appending(path: "appearance.sqlite")),
-            interface: SwiftDataInterfaceStore(
-                storeURL: preferenceURL.appending(path: "interface.sqlite")),
-            currency: SwiftDataCurrencyStore(
-                storeURL: preferenceURL.appending(path: "currency.sqlite")),
-            history: SwiftDataAnalysisHistoryStore(
-                storeURL: url.deletingLastPathComponent().appending(path: "analysis-history.sqlite"), spaceID: spaceID),
-            notifications: SwiftDataNotificationStore(
-                storeURL: preferenceURL.appending(path: "notifications.sqlite")),
-            reviews: reviews,
-            planningDrafts: SwiftDataPlanningDraftStore(
-                storeURL: url.deletingLastPathComponent().appending(path: "planning-drafts.sqlite"), spaceID: spaceID),
-            executor: executor
-        )
-    }
-
 }

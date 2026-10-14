@@ -1,0 +1,151 @@
+#if os(iOS)
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    struct NativeDataRestoreReview: View {
+        let session: NativeDataRestoreSession
+        let review: NativeReviewedLocalRestore
+        @Binding var askDiscard: Bool
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        var body: some View {
+            Section {
+                Text.shell("Review private copies").accessibilityIdentifier("native.data.restore.scope")
+                copiedFacts
+                safeguards
+                if session.unknown {
+                    Text.shell(
+                        "The restore outcome is unknown. Check the original result before starting another restore."
+                    )
+                    Button {
+                        Task { await session.checkOriginalResult() }
+                    } label: {
+                        Text.shell("Check original result")
+                    }
+                    .accessibilityIdentifier("native.data.restore.check")
+                }
+                Button {
+                    Task { _ = await session.accept() }
+                } label: {
+                    Text.shell(session.failed ? "Retry original restore" : "Restore private copies")
+                }
+                .accessibilityIdentifier("native.data.restore.confirm")
+                Button {
+                    askDiscard = true
+                } label: {
+                    Text.shell("Discard review")
+                }
+            }
+            .disabled(session.isBusy || !session.canDisclose)
+        }
+        private var copiedFacts: some View {
+            ForEach(review.destinations, id: \.book.spaceID) { destination in
+                Text(verbatim: hidden ? String(localized: "Local space", bundle: .module) : destination.book.name).font(
+                    .headline)
+                if let snapshot = review.archive.books.first(where: {
+                    $0.source.basis.spaceID == destination.sourceSpaceID
+                }) {
+                    ForEach(snapshot.source.ledger.openings, id: \.id) { opening in
+                        openingFacts(opening, book: snapshot.source.ledger)
+                    }
+                }
+            }
+        }
+        @ViewBuilder private func openingFacts(_ opening: AccountOpening, book: LedgerBook) -> some View {
+            if let unit = book.units.first(where: { $0.id == opening.accountUnit.id }) {
+                let account = book.accounts.first(where: { $0.id == unit.account.id })
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(
+                        verbatim: hidden
+                            ? String(localized: "Account", bundle: .module)
+                            : account?.name ?? String(localized: "Unavailable", bundle: .module))
+                    LabeledContent {
+                        Text(verbatim: unit.currency.code)
+                    } label: {
+                        Text.shell("Currency")
+                    }
+                    if let date = NativeFinancialDay.display(opening.date) {
+                        LabeledContent {
+                            Text(date, style: .date)
+                        } label: {
+                            Text.shell("Date")
+                        }
+                    }
+                    LabeledContent {
+                        if hidden {
+                            Text.shell("Amounts are hidden")
+                        } else {
+                            Text(verbatim: Localizer(locale: locale).money(opening.amount)).monospacedDigit()
+                        }
+                    } label: {
+                        Text.shell("Opening balance")
+                    }
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("native.data.restore.opening.\(opening.id.rawValue.uuidString)")
+            }
+        }
+
+        private var safeguards: some View {
+            Group {
+                Text.shell("This creates private local spaces. Existing records and backup files are kept.")
+                Text.shell(
+                    "Original drafts, analysis, pending changes and personal settings are retained as source history.")
+                Text.shell("Imported pending actions stay inactive.")
+                Text.shell("Authentication, permissions and provider connections are not restored.")
+                Text.shell("Attachment files are excluded.")
+            }
+        }
+
+    }
+    struct NativeDataRestoreResult: View {
+        let session: NativeDataRestoreSession
+        let accepted: NativeLocalRestoreAcceptance
+        @Environment(\.amountsHidden) private var hidden
+        var body: some View {
+            Section {
+                Text.shell("Restore saved").accessibilityIdentifier("native.data.restore.saved")
+                ForEach(accepted.receipt.destinations, id: \.book.spaceID) { destination in
+                    Text(verbatim: hidden ? String(localized: "Local space", bundle: .module) : destination.book.name)
+                }
+                Text.shell("The original backup and existing local spaces are kept.")
+                Button {
+                    Task { await session.openAccepted() }
+                } label: {
+                    Text.shell("Open restored space")
+                }
+                .disabled(session.isBusy || !session.canDisclose)
+                .accessibilityIdentifier("native.data.restore.openAccepted")
+            }
+        }
+    }
+    struct NativeDataRestoreHistory: View {
+        let results: [NativeLocalRestoreLookup]
+        @Environment(\.amountsHidden) private var hidden
+        var body: some View {
+            Section {
+                ForEach(Array(results.enumerated()), id: \.offset) { _, result in
+                    switch result {
+                    case .accepted(let receipt):
+                        VStack(alignment: .leading) {
+                            Text.shell("Restore saved")
+                            Text(verbatim: receipt.operationID.uuidString).font(.caption)
+                            ForEach(receipt.destinations, id: \.book.spaceID) {
+                                Text(
+                                    verbatim: hidden ? String(localized: "Local space", bundle: .module) : $0.book.name)
+                            }
+                        }
+                    case .deleted(let receipt):
+                        VStack(alignment: .leading) {
+                            Text.shell("Restored space removed")
+                            Text(verbatim: receipt.operationID.uuidString).font(.caption)
+                        }
+                    }
+                }
+            } header: {
+                Text.shell("Previous restore results")
+            }
+        }
+    }
+#endif

@@ -19,7 +19,9 @@ struct NativeLocalDataRegistryTests {
             source: source,
             inputs: .init(
                 drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []))
-        let archive = try NativeDataArchive(capturedAt: Date(), books: [snapshot], preferences: preferences)
+        let archive = try NativeDataArchive(
+            capturedAt: Date(), books: [snapshot], preferences: preferences,
+            evidence: .init(protectedRestores: [], deliveryHistory: []))
         let currentURL = fixture.directory.appending(path: "ledger.sqlite")
         let registry = try SwiftDataLocalDataRegistry(
             rootURL: fixture.directory, currentLedgerURL: currentURL, currentSpaceID: source.basis.spaceID, owner: owner

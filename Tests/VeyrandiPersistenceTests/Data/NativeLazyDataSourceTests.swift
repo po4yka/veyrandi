@@ -35,7 +35,8 @@ struct NativeLazyDataSourceTests {
         }
         let service = NativeDataSnapshotService(
             registry: fixture.registry, source: { try await resolver.source(spaceID: $0) },
-            preferences: fixture.preferenceSources)
+            preferences: fixture.preferenceSources, restoreIntents: fixture.registry,
+            deliveryHistory: fixture.deliveryHistory)
         let captured = try await service.capture(spaceIDs: [fixture.space], at: fixture.instant)
         #expect(captured.books.map { $0.source } == [before])
         #expect(captured.books.first?.inputs == fixture.inputs)

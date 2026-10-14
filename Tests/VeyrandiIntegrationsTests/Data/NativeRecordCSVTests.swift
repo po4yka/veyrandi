@@ -45,7 +45,7 @@ struct NativeRecordCSVTests {
             inputs: .init(drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []))
         let archive = try NativeDataArchive(
             capturedAt: metadata.createdAt, books: [snapshot],
-            preferences: fixture.archive.preferences)
+            preferences: fixture.archive.preferences, evidence: .init(protectedRestores: [], deliveryHistory: []))
         let text = try #require(String(data: NativeRecordCSVEncoder().encode(archive), encoding: .utf8))
         let rows = try CSVProjectionRows.read(text)
         #expect(rows.count == 4 && rows.allSatisfy { $0.count == 19 })
@@ -73,7 +73,7 @@ struct NativeRecordCSVTests {
             inputs: .init(drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []))
         let archive = try NativeDataArchive(
             capturedAt: Date(timeIntervalSince1970: 400), books: [book],
-            preferences: fixture.archive.preferences)
+            preferences: fixture.archive.preferences, evidence: .init(protectedRestores: [], deliveryHistory: []))
         let text = try #require(String(data: NativeRecordCSVEncoder().encode(archive), encoding: .utf8))
         let rows = try CSVProjectionRows.read(text)
         #expect(rows.count == 1 && rows[0].count == 19)

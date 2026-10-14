@@ -1,0 +1,87 @@
+import Foundation
+public import Observation
+public import VeyrandiApplication
+public import VeyrandiCore
+
+/// Publishes accepted local selection. A review cannot grant financial execution rights.
+@MainActor @Observable
+public final class NativeLocalBooksSession {
+    public private(set) var value: NativeLocalRegistryRead?
+    public private(set) var review: NativeReviewedLocalBookSelection?
+    public private(set) var creationReview: NativeReviewedLocalBookCreation?
+    public private(set) var isBusy = false
+    public private(set) var failed = false
+    private let registry: any NativeLocalDataRegistry
+    private let ledger: NativeLedgerSession?
+    private let onSelected: @MainActor (NativeLocalRegistryRead) async -> Void
+
+    public init(
+        registry: any NativeLocalDataRegistry, ledger: NativeLedgerSession?,
+        onSelected: @escaping @MainActor (NativeLocalRegistryRead) async -> Void
+    ) {
+        self.registry = registry; self.ledger = ledger; self.onSelected = onSelected
+    }
+
+    public func load() async {
+        guard !isBusy else { return }
+        isBusy = true
+        defer { isBusy = false }
+        do { value = try await registry.read(); failed = false } catch { failed = true }
+    }
+
+    public func prepare(spaceID: SpaceID) async {
+        guard let ledger, !isBusy, !ledger.isSaving, !ledger.isLoading, let source = ledger.financialRead else {
+            return
+        }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            review = try await registry.prepareSelection(spaceID: spaceID, source: source.basis)
+            failed = false
+        } catch { failed = true }
+    }
+
+    public func acceptSelection() async -> Bool {
+        guard let ledger, let review, !isBusy, !ledger.isSaving, !ledger.isLoading else { return false }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            let accepted = try await registry.select(review, at: Date())
+            value = accepted.registry
+            self.review = nil
+            failed = false
+            await onSelected(accepted.registry)
+            return true
+        } catch {
+            // The original review and operation ID remain available for receipt-safe retry.
+            failed = true
+            return false
+        }
+    }
+
+    public func prepareCreation(name: String) async {
+        guard !isBusy, creationReview == nil else { return }
+        isBusy = true
+        defer { isBusy = false }
+        do { creationReview = try await registry.prepareCreation(name: name); failed = false } catch { failed = true }
+    }
+
+    public func acceptCreation() async -> Bool {
+        guard !isBusy, let creationReview else { return false }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            let accepted = try await registry.create(creationReview, at: Date())
+            value = accepted.registry
+            self.creationReview = nil
+            failed = false
+            await onSelected(accepted.registry)
+            return true
+        } catch {
+            failed = true
+            return false
+        }
+    }
+
+    public func pauseReview() { guard !isBusy else { return }; review = nil }
+}

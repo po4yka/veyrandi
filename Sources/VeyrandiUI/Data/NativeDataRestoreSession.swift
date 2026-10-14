@@ -1,0 +1,199 @@
+public import Foundation
+public import Observation
+public import VeyrandiApplication
+public import VeyrandiCore
+
+public struct NativeDataRestoreServices: Sendable {
+    let registry: any NativeLocalDataRegistry
+    let store: any NativeLocalRestoreRecoveryStore
+    let preparation: NativeDataRestorePreparation
+    let recovery: NativeLocalRestoreRecovery
+    let source: @Sendable (SpaceID) async throws -> FinancialEngineRead
+    public init(
+        registry: any NativeLocalDataRegistry, store: any NativeLocalRestoreRecoveryStore,
+        preparation: NativeDataRestorePreparation, recovery: NativeLocalRestoreRecovery,
+        source: @escaping @Sendable (SpaceID) async throws -> FinancialEngineRead
+    ) {
+        self.registry = registry; self.store = store; self.preparation = preparation
+        self.recovery = recovery; self.source = source
+    }
+}
+
+@MainActor @Observable
+public final class NativeDataRestoreSession {
+    public private(set) var review: NativeReviewedLocalRestore?
+    public private(set) var intent: NativeProtectedLocalRestore?
+    public private(set) var pending: [NativeProtectedLocalRestore] = []
+    public private(set) var results: [NativeLocalRestoreLookup] = []
+    public private(set) var accepted: NativeLocalRestoreAcceptance?
+    public private(set) var isBusy = false
+    public private(set) var failed = false
+    public private(set) var unknown = false
+    private var candidate: NativeRestoreCandidate?
+    private let services: NativeDataRestoreServices
+    private let mayDisclose: @MainActor () -> Bool
+    private let onAccepted: @MainActor (NativeLocalRegistryRead) async -> Void
+    public init(
+        services: NativeDataRestoreServices, mayDisclose: @escaping @MainActor () -> Bool,
+        onAccepted: @escaping @MainActor (NativeLocalRegistryRead) async -> Void
+    ) {
+        self.services = services; self.mayDisclose = mayDisclose; self.onAccepted = onAccepted
+    }
+    public var canDisclose: Bool { mayDisclose() }
+    public var hasOriginalPreparation: Bool { candidate != nil }
+    public func load() async {
+        guard !isBusy, mayDisclose() else { return }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            let pending = try await services.store.pendingRestores()
+            let results = try await services.store.restoreResults()
+            guard mayDisclose() else { throw CancellationError() }
+            self.pending = pending; self.results = results; failed = false
+        } catch { failed = true }
+    }
+    public func prepare(atURL url: URL, recoveryText: String, name: String) async {
+        guard !isBusy, review == nil, mayDisclose() else { return }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            let code = try NativeBackupRecoveryCode(displayText: recoveryText)
+            if candidate == nil { candidate = try await prepareCandidate(url: url, name: name, code: code) }
+            guard let candidate, mayDisclose() else { throw CancellationError() }
+            let recovery = services.recovery
+            let task = Task { @concurrent in
+                try await recovery.retain(opened: candidate.opened, review: candidate.review, recoveryCode: code)
+            }
+            let intent = try await withTaskCancellationHandler {
+                try await task.value
+            } onCancel: {
+                task.cancel()
+            }
+            guard mayDisclose() else { throw CancellationError() }
+            self.intent = intent; review = candidate.review; failed = false; unknown = false
+        } catch { failed = true }
+    }
+    public func resume(operationID: UUID, recoveryText: String) async {
+        guard !isBusy, mayDisclose() else { return }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            let recovery = services.recovery, code = try NativeBackupRecoveryCode(displayText: recoveryText)
+            let task = Task { @concurrent in try await recovery.recover(operationID: operationID, recoveryCode: code) }
+            let recovered = try await withTaskCancellationHandler {
+                try await task.value
+            } onCancel: {
+                task.cancel()
+            }
+            try await requireOriginalAccess(recovered.review)
+            guard mayDisclose() else { throw CancellationError() }
+            review = recovered.review; intent = recovered.intent; candidate = nil; failed = false; unknown = false
+        } catch { failed = true }
+    }
+    public func accept() async -> Bool {
+        guard !isBusy, accepted == nil, let review, let intent, mayDisclose() else { return false }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            try await requireOriginalAccess(review)
+            guard mayDisclose() else { throw CancellationError() }
+            let value = try await services.recovery.execute(review: review, intent: intent, at: Date())
+            guard mayDisclose() else { unknown = true; failed = true; return false }
+            accepted = value; unknown = false; failed = false
+            return true
+        } catch {
+            failed = true; unknown = !(error is DomainValidationError); return false
+        }
+    }
+    public func openAccepted() async {
+        guard let accepted, !isBusy, mayDisclose() else { return }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            let current = try await services.registry.read()
+            guard current == accepted.registry, mayDisclose() else { throw DomainValidationError.conflict }
+            await onAccepted(current)
+            failed = false
+        } catch { failed = true }
+    }
+    public func checkOriginalResult() async {
+        guard !isBusy, let review, mayDisclose() else { return }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            let result = try await services.registry.lookup(operationID: review.operationID)
+            let current = try await services.registry.read()
+            guard mayDisclose() else { throw CancellationError() }
+            if case .accepted(let receipt) = result {
+                accepted = .init(receipt: receipt, registry: current); unknown = false; failed = false
+            } else {
+                results = try await services.store.restoreResults()
+                failed = true
+            }
+        } catch { failed = true }
+    }
+    public func discard() async -> Bool {
+        guard !isBusy, let review, mayDisclose() else { return false }
+        isBusy = true
+        defer { isBusy = false }
+        do {
+            let current = try await services.registry.read()
+            guard mayDisclose() else { throw CancellationError() }
+            let outcome = try await services.store.abandonRestore(
+                operationID: review.operationID, expected: current.basis)
+            guard mayDisclose() else { throw CancellationError() }
+            if case .accepted(let receipt) = outcome {
+                accepted = .init(receipt: receipt, registry: current); unknown = false
+                return false
+            }
+            self.review = nil; intent = nil; candidate = nil; failed = false; unknown = false
+            return true
+        } catch { failed = true; return false }
+    }
+
+    private func prepareCandidate(
+        url: URL, name: String, code: NativeBackupRecoveryCode
+    ) async throws -> NativeRestoreCandidate {
+        let registry = try await services.registry.read()
+        let authority: NativeLocalRestoreAuthority
+        if let selected = registry.selectedSpaceID {
+            let source = try await services.source(selected)
+            authority = .selectedBook(source.basis)
+        } else {
+            authority = .emptyRegistry(registry.basis)
+        }
+        guard mayDisclose() else { throw CancellationError() }
+        let preparation = services.preparation
+        let task = Task { @concurrent in try preparation.open(atURL: url, recoveryCode: code) }
+        let opened = try await withTaskCancellationHandler {
+            try await task.value
+        } onCancel: {
+            task.cancel()
+        }
+        guard mayDisclose() else { throw CancellationError() }
+        let names = opened.archive.books.indices.map { index in
+            opened.archive.books.count == 1 ? name : "\(name) \(index + 1)"
+        }
+        return try .init(
+            opened: opened,
+            review: .prepare(archive: opened.archive, registry: registry, authority: authority, names: names))
+    }
+    private func requireOriginalAccess(_ review: NativeReviewedLocalRestore) async throws {
+        let current = try await services.registry.read()
+        guard current.basis.storeID == review.registry.basis.storeID,
+            current.basis.principal == review.registry.basis.principal
+        else { throw DomainValidationError.conflict }
+        if case .selectedBook(let expected) = review.authority {
+            let source = try await services.source(expected.spaceID)
+            guard source.basis.spaceID == expected.spaceID, source.basis.storeID == expected.storeID,
+                source.basis.principal == expected.principal, source.basis.accessRevision == expected.accessRevision
+            else { throw DomainValidationError.conflict }
+        }
+        guard mayDisclose() else { throw CancellationError() }
+    }
+}
+
+private struct NativeRestoreCandidate: Sendable {
+    let opened: NativeOpenedDataRestore
+    let review: NativeReviewedLocalRestore
+}

@@ -9,6 +9,8 @@
         @Environment(\.amountsHidden) private var amountsHidden
         @Environment(\.applicationLockSession) private var lockSession
         @Environment(\.nativeCurrencySession) private var currencySession
+        @Environment(\.nativeLocalBooksSession) private var localBooks
+        @Environment(\.nativeDataExportSession) private var dataExport
         @State private var rateEditor: NativeManualRateEditorSelection?
         @State private var pendingReviews = false
 
@@ -21,6 +23,8 @@
                     NativeInterfaceSettings()
                     NativeCurrencySettings(onEdit: { rateEditor = $0 })
                     NativeNotificationSettings()
+                    dataSettings
+                    Section { NativeDataDeletionLink() }
                     Section {
                         Button {
                             pendingReviews = true
@@ -42,6 +46,34 @@
             }
             .sheet(isPresented: $pendingReviews) {
                 NavigationStack { NativePendingReviews() }
+            }
+        }
+
+        @ViewBuilder
+        private var dataSettings: some View {
+            if let dataExport {
+                Section {
+                    NavigationLink {
+                        NativeDataExport(session: dataExport)
+                    } label: {
+                        Text.shell("Local data")
+                    }
+                    .accessibilityIdentifier("native.settings.data")
+                } header: {
+                    Text.shell("Data")
+                }
+            }
+            if let localBooks {
+                Section {
+                    NavigationLink {
+                        NativeLocalBooks(session: localBooks)
+                    } label: {
+                        Text.shell("On this device")
+                    }
+                    .accessibilityIdentifier("native.settings.localBooks")
+                } header: {
+                    Text.shell("Data")
+                }
             }
         }
 

@@ -1,8 +1,10 @@
 # Security, encryption, and recovery
 
-Status: accepted product requirements with a proposed implementation boundary.
-No encryption protocol, CloudKit container, sharing route, key store, or recovery
-flow has been implemented or verified. The [product decisions](../product-decisions.md)
+Status: accepted product requirements. Cloud synchronization, sharing, device
+authorization and shared-key recovery remain proposed and unverified. Native
+local delivery uses authenticated encrypted storage and device-only Keychain
+keys. Portable encrypted backups use a separate user-held recovery code. These
+local services do not grant cloud access or authorize a financial operation. The [product decisions](../product-decisions.md)
 own the infrastructure decision; [storage and sync](storage-and-sync.md) owns
 financial commitment and transport consistency.
 

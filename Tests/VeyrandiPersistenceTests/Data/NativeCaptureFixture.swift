@@ -9,6 +9,7 @@ struct NativeCaptureFixture {
     let service: NativeDataSnapshotService
     let registry: SwiftDataLocalDataRegistry
     let registryRead: NativeLocalRegistryRead
+    let deliveryHistory: SwiftDataDeferredDeliveryStore
     let inputStores: NativeDataBookInputStores
     let preferenceSources: NativeDataSnapshotPreferenceSources
     let inputs: NativeDataRetainedInputs
@@ -28,8 +29,12 @@ struct NativeCaptureFixture {
         let (preferences, preferenceSources, auth) = try await makePreferences(disk: disk, source: source)
         let snapshotSource = NativeDataSnapshotBookSource(
             spaceID: source.basis.spaceID, repository: disk.repository, inputs: stores)
+        let deliveryHistory = SwiftDataDeferredDeliveryStore(
+            rootURL: disk.directory, owner: owner,
+            protection: CaptureUnavailableProtection())
         let service = NativeDataSnapshotService(
-            registry: registry, source: { _ in snapshotSource }, preferences: preferenceSources)
+            registry: registry, source: { _ in snapshotSource }, preferences: preferenceSources,
+            restoreIntents: registry, deliveryHistory: deliveryHistory)
         let inputs = try await NativeDataRetainedInputs(
             drafts: stores.entry.read(spaceID: source.basis.spaceID),
             analysis: stores.analysis.records(
@@ -39,6 +44,7 @@ struct NativeCaptureFixture {
             cancelledCommands: stores.cancellations.cancelledCommands(spaceID: source.basis.spaceID))
         return try await .init(
             disk: disk, instant: instant, service: service, registry: registry, registryRead: registry.read(),
+            deliveryHistory: deliveryHistory,
             inputStores: stores, preferenceSources: preferenceSources, inputs: inputs, preferences: preferences,
             auth: auth)
     }
@@ -65,7 +71,8 @@ struct NativeCaptureFixture {
                 notifications: preferenceSources.notifications,
                 presentation: .init(
                     appearance: presentation.appearance, interface: presentation.interface,
-                    authenticationPreference: authentication)))
+                    authenticationPreference: authentication)), restoreIntents: registry,
+            deliveryHistory: deliveryHistory)
     }
 
     func restoredSource(_ descriptor: NativeLocalBook) throws -> NativeDataSnapshotBookSource {
@@ -107,7 +114,7 @@ struct NativeCaptureFixture {
             inputLocaleIdentifier: "ru_RU")
         _ = try await planning.save(raw, expectedRevision: .initial)
         let history = try SwiftDataAnalysisHistoryStore(
-            storeURL: disk.directory.appending(path: "analysis-history.sqlite"), spaceID: source.basis.spaceID)
+            storeURL: disk.directory.appending(path: "analysis-history.sqlite"), spaceID: space)
         let service = NativeAnalysisService(
             repository: disk.repository, model: CaptureBoundaryModel(), history: history)
         let prepared = try await service.prepare(disk.request)

@@ -17,64 +17,112 @@ public struct NativeDataDeliverySnapshot: Hashable, Sendable {
     public let attemptID: UUID?
 }
 
-/// One local artifact's reviewed delivery lifecycle. Platform acknowledgement is supplied separately.
+/// Explicit retained local delivery; loading it never starts platform presentation or background execution.
 public actor NativeDataDeliveryJob {
-    private let prepared: NativePreparedDataDelivery
-    private var state: NativeDataDeliveryState = .awaitingReview
-    private var attemptID: UUID?
-    public init(prepared: NativePreparedDataDelivery) { self.prepared = prepared }
-    public func snapshot() -> NativeDataDeliverySnapshot {
-        .init(prepared: prepared, state: state, attemptID: attemptID)
+    let store: any NativeDeferredDataDeliveryStore
+    var value: NativeDeferredDataDelivery
+    private init(store: any NativeDeferredDataDeliveryStore, value: NativeDeferredDataDelivery) {
+        self.store = store; self.value = value
     }
-    public func approveReadableDisclosure(operationID: UUID) throws {
-        try requireReview(operationID)
-        guard case .json = prepared.payload else { throw DomainValidationError.scopeMismatch }
-        state = .ready
+    public static func retain(
+        prepared: NativePreparedDataDelivery, registry: NativeLocalRegistryBasis,
+        store: any NativeDeferredDataDeliveryStore
+    ) async throws -> NativeDataDeliveryJob {
+        let value = try await store.save(.init(prepared: prepared, registry: registry), expectedRevision: nil)
+        return .init(store: store, value: value)
     }
-    public func confirmRecoveryCode(_ code: NativeBackupRecoveryCode, operationID: UUID) throws {
-        try requireReview(operationID)
-        guard case .protectedBackup(let backup) = prepared.payload else { throw DomainValidationError.scopeMismatch }
-        guard code == backup.recoveryCode else { throw NativeBackupProtectionError.invalidRecoveryCode }
-        state = .ready
-    }
-    public func begin(operationID: UUID) throws -> NativeDataDeliveryAttempt {
-        try requireOperation(operationID)
-        guard state == .ready else { throw DomainValidationError.invalidState("unreviewed local artifact") }
-        let identity = UUID()
-        attemptID = identity; state = .delivering
-        return .init(id: identity, artifactID: prepared.id, bytes: prepared.payload.bytes)
-    }
-    public func record(_ outcome: NativeDataDeliveryOutcome, operationID: UUID, attemptID: UUID) throws {
-        try requireOperation(operationID)
-        guard state == .delivering else {
-            throw DomainValidationError.invalidState("delivery callback no longer pending")
+    public static func resume(
+        artifactID: UUID, store: any NativeDeferredDataDeliveryStore
+    ) async throws -> NativeDataDeliveryJob {
+        guard let original = try await store.read(artifactID: artifactID) else { throw DomainValidationError.conflict }
+        var recovered = original
+        if original.state == .delivering {
+            recovered = try await store.save(
+                .init(
+                    prepared: original.prepared, registry: original.registry,
+                    revision: original.revision, state: .unknown, unknownAttemptID: original.attemptID),
+                expectedRevision: original.revision)
         }
-        guard self.attemptID == attemptID else { throw DomainValidationError.conflict }
+        return .init(store: store, value: recovered)
+    }
+    public func snapshot() async throws -> NativeDataDeliverySnapshot {
+        let read = try await original(value.prepared.id)
+        value = read
+        return .init(prepared: read.prepared, state: read.state, attemptID: read.attemptID)
+    }
+    public func approveReadableDisclosure(operationID: UUID) async throws {
+        let current = try await original(operationID)
+        guard current.state == .awaitingReview || current.state == .ready,
+            current.prepared.payload.requiresReadableReview
+        else {
+            throw DomainValidationError.invalidState("readable delivery review unavailable")
+        }
+        try await change(current, state: .ready)
+    }
+    public func confirmRecoveryCode(_ code: NativeBackupRecoveryCode, operationID: UUID) async throws {
+        let current = try await original(operationID)
+        guard current.state == .awaitingReview || current.state == .ready,
+            case .protectedBackup(let backup) = current.prepared.payload
+        else { throw DomainValidationError.scopeMismatch }
+        guard backup.recoveryCode == code else { throw NativeBackupProtectionError.invalidRecoveryCode }
+        try await change(current, state: .ready)
+    }
+    public func begin(operationID: UUID) async throws -> NativeDataDeliveryAttempt {
+        let current = try await original(operationID)
+        guard current.state == .ready else { throw DomainValidationError.invalidState("unreviewed local artifact") }
+        let identity = UUID()
+        try await change(current, state: .delivering, attemptID: identity)
+        return .init(id: identity, artifactID: operationID, bytes: current.prepared.payload.bytes)
+    }
+    public func record(_ outcome: NativeDataDeliveryOutcome, operationID: UUID, attemptID: UUID) async throws {
+        let current = try await original(operationID)
+        if current.state == .unknown || current.state == .ready {
+            guard outcome == .complete, current.unknownAttemptID == attemptID else {
+                throw DomainValidationError.conflict
+            }
+            try await change(current, state: .completed)
+            return
+        }
+        guard current.state == .delivering, current.attemptID == attemptID else { throw DomainValidationError.conflict }
+        let state: NativeDataDeliveryState
         switch outcome {
         case .complete: state = .completed
         case .failed: state = .failed
         case .unknown: state = .unknown
         case .cancelled: state = .cancelled
         }
-        self.attemptID = nil
+        try await change(current, state: state, unknownAttemptID: outcome == .unknown ? attemptID : nil)
     }
-    public func retry(operationID: UUID) throws {
-        try requireOperation(operationID)
-        guard state == .failed || state == .unknown || state == .cancelled else {
+    public func retry(operationID: UUID) async throws {
+        let current = try await original(operationID)
+        guard current.state == .failed || current.state == .unknown || current.state == .cancelled else {
             throw DomainValidationError.invalidState("delivery retry unavailable")
         }
-        state = .ready
+        try await change(current, state: .ready, unknownAttemptID: current.unknownAttemptID)
     }
-    private func requireOperation(_ operationID: UUID) throws {
-        guard operationID == prepared.id else { throw DomainValidationError.conflict }
-    }
-    private func requireReview(_ operationID: UUID) throws {
-        try requireOperation(operationID)
-        guard state == .awaitingReview || state == .ready else {
-            throw DomainValidationError.invalidState("review no longer pending")
+    public func unknownAttempt() async throws -> NativeDataDeliveryAttempt? {
+        let current = try await original(value.prepared.id)
+        guard let identity = current.unknownAttemptID, current.state == .unknown || current.state == .ready else {
+            return nil
         }
+        return .init(id: identity, artifactID: current.prepared.id, bytes: current.prepared.payload.bytes)
     }
-
+    private func original(_ operationID: UUID) async throws -> NativeDeferredDataDelivery {
+        guard operationID == value.prepared.id, let current = try await store.read(artifactID: operationID),
+            current.prepared == value.prepared, current.registry == value.registry
+        else { throw DomainValidationError.conflict }
+        return current
+    }
+    private func change(
+        _ current: NativeDeferredDataDelivery, state: NativeDataDeliveryState,
+        attemptID: UUID? = nil, unknownAttemptID: UUID? = nil
+    ) async throws {
+        value = try await store.save(
+            .init(
+                prepared: current.prepared, registry: current.registry,
+                revision: current.revision, state: state, attemptID: attemptID, unknownAttemptID: unknownAttemptID),
+            expectedRevision: current.revision)
+    }
 }
 
 extension NativeDataDeliveryAttempt: CustomDebugStringConvertible, CustomReflectable {
