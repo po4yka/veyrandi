@@ -27,4 +27,4 @@
 
 ## 4. Close
 
-- [ ] 4.1 Update both notes panels with a dated 2026-10-14 section, run the area and full test suites, the color gates, and strict validation.
+- [x] 4.1 Update both notes panels with a dated 2026-10-14 section, run the area and full test suites, the color gates, and strict validation.

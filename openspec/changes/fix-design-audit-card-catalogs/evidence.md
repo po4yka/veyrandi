@@ -86,6 +86,13 @@ TDD applies at the template boundary (Node VM and headless Chrome tests in `tool
 
 - Red: `PercentRuleTests` (the detail of each percent board lacked the exact ratio with two decimals). Green: 3 tests. Each whole percent (55, 60, 13, 56, 67) and each two-decimal ratio (54.60, 60.00, 13.35, 56.00, 66.65) is derived again with Decimal and compared with the drawn text, the VoiceOver text, and the review text of the board. The boards take their percent from the ratio in code (integer cents, half up), so a literal cannot drift.
 
+## 4.1 Close
+
+- `python3 -m unittest discover -s tools/tests -p 'test_mockup_card_catalogs_audit.py'` (48 tests, on a snapshot of the commit before the last two test commits): 46 passed; the two failures were the word joiner in the header caption check, fixed in 2662faa0 and rerun alone: passed.
+- Render audit with the updated `render-audit.js` of main (the new bad-value and word-break checks), one board per render, 42 renders (both catalogs, EN and RU, light and dark, L and AX3, Slate and Graphite): no bad-value, no word-break, no overlap, no clipped text. Two findings remain: `small-text` for the 10.9 pt initial of a person chip in the Seven filters board (a decorative, aria-hidden mark, the same chip as the root; not part of CC-01 to CC-20) and `exclamation` in the counterexample board (intended). The catalogs have no sheet or dialog state, so `motion=reduced` is not needed. The summary is in `.local-output/fix-catalogs/audit-summary.txt`.
+- `python3 tools/color_tokens.py --check --gate`: exit 0. `token-matrix.py --gate --fail-only` for both catalogs: 0 failures. `./tools/openspec.sh validate fix-design-audit-card-catalogs --strict`: valid. `git diff --check` over the change: clean.
+- Not run: VoiceOver, native rendering, device checks, Simulator lanes (no native code changed).
+
 ## Declined findings
 
 - CC-20 (the card height changes by about 50 pt when amounts are hidden): declined. The hidden sentence is a different, shorter sentence by the owner decision of 2026-10-06 (DESIGN.md section 4), so the card is shorter by the missing lines (28 pt on the Overview lead, 115 pt on Planning, which also drops the figures row and the action). Reserving the height would add blank space that carries no content, and the catalogs have no chart whose tracks would keep the height, as the root screens do. Whether the native card animates the change or keeps its height is a motion decision (DESIGN.md section 10). Hand-off below.
