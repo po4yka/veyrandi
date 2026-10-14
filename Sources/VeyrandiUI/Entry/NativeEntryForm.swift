@@ -186,6 +186,8 @@
                     }
                 } label: {
                     Text.shell("Record type")
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityIdentifier("native.entry.kind")
             } else {
