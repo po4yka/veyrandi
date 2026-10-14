@@ -1215,6 +1215,11 @@ const GROUPS = [
   ...(typeof CARD_GROUPS !== 'undefined' ? CARD_GROUPS : []),
 ];
 
+/* the text of a board after it is drawn: a range never breaks after its en dash (a word joiner, U+2060) */
+function finishHTML(html) {
+  return html.replace(/>([^<]*)</g, (m, t) => '>' + t.replace(/(\d)–(?=\d)/g, '$1–\u2060') + '<');
+}
+
 /* ===== render ===== */
 function b(on, label, action, cls = '') { return `<button type="button" aria-pressed="${on}" data-action="${action}" class="${cls}">${label}</button>`; }
 function renderPanel() {
@@ -1237,7 +1242,7 @@ function board(c) {
   const lang = c.lang || S.lang;
   const width = c.width || S.width;
   const cls = ['app', S.dark ? 'dark' : '', S.lead === 'ink' && !S.dark ? 'ink' : '', c.size || ''].filter(Boolean).join(' ');
-  const html = card(c, { pressed: c.pressed });
+  const html = finishHTML(card(c, { pressed: c.pressed }));
   const reads = readout(c, lang, c.cur || 'EUR');
   return `<section class="board" data-case="${c.id}"><h3>${esc(c.title)}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}${c.open ? '<span class="tag">Open</span>' : ''}${c.lang && c.lang !== S.lang ? `<small>${c.lang === 'ru' ? 'ru' : 'en'}</small>` : ''}${c.notAccepted ? '<span class="tag no">Not accepted</span>' : c.proposal ? '<span class="tag ok">Proposal</span>' : ''}</h3>
     <div class="${cls}" data-pal="${S.pal}" style="--w:${width}px">${html}${c.menu ? menuHTML(c, lang) : ''}</div>
@@ -1302,6 +1307,7 @@ function renderNotes() {
       <li>Lead header (CC-01, CC-04): the title row is the control row of the root screens: a 34 pt large title, the space as its subtitle (a 44 pt control), and the period stepper, or an as-of date on Capital. The row wraps, so at AX3 the control moves under the title. The first board is the root default state: in progress, with Estimate.</li>
       <li>Shared fixture (CC-03): both catalogs carry one <code>FIXTURE</code> block (between <code>fixture:begin</code> and <code>fixture:end</code>) that is the September 2026 fixture of <code>root-screens.html</code>: the Personal space, the ledger totals, the three envelopes (limit €400.00, spent €507.72), the five subscriptions, the Tbilisi trip (3–9 Oct, €900.00 planned), the Emergency fund goal, and the net worth (€11,059.00). A money value is an exact decimal string. <code>SharedFixtureTests</code> in <code>tools/tests/test_mockup_card_catalogs_audit.py</code> derives each value again from the root ledger with Decimal. Rent is €702.00 and Housing is €752.50 (rent plus utilities), as in the root ledger.</li>
       <li>Boards against the fixture (CC-03): every board names the entities of the root fixture: the Personal space, the accounts Everyday and Credit card, the subscriptions of the root (Music streaming, Video streaming, Mobile plan, Internet, Cloud storage), the Tbilisi trip (3–9 Oct, €900.00), the Emergency fund goal, the planned Rent of €702.00, and the net worth of €11,059.00. A board that shows another state of one of them (the trip on day 3, a budget on pace, a goal that is behind) is a scenario and says so in its sub title. <code>BoardsMatchTheFixtureTests</code> draws every board in English and Russian and checks that no board restates an entity with another name, date, or amount.</li>
+      <li>Ranges (CC-05): the text of every board is joined after its en dash with a word joiner (U+2060), so "1–24 Sep" never breaks after the dash at AX3.</li>
     </ul>
     <h2>Audit of 2026-10-07, applied</h2>
     <ul>

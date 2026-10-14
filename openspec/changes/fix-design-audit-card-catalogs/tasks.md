@@ -9,7 +9,7 @@
 
 ## 2. Layout and localization
 
-- [ ] 2.1 CC-05: ranges never break after the en dash.
+- [x] 2.1 CC-05: ranges never break after the en dash.
 - [ ] 2.2 CC-06, CC-07: Russian month and year labels follow the root.
 - [ ] 2.3 CC-08: entity rows are 44 pt targets.
 - [ ] 2.4 CC-09: the sticker capsule on Paper has a visible boundary.

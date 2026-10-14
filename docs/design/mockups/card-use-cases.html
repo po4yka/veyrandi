@@ -3031,6 +3031,11 @@ const GROUPS = [
   ...(typeof UC_CASES_GROUPS !== 'undefined' ? UC_CASES_GROUPS : []),
 ];
 
+/* the text of a board after it is drawn: a range never breaks after its en dash (a word joiner, U+2060) */
+function finishHTML(html) {
+  return html.replace(/>([^<]*)</g, (m, t) => '>' + t.replace(/(\d)–(?=\d)/g, '$1–\u2060') + '<');
+}
+
 /* ===== render ===== */
 function b(on, label, action, cls = '') { return `<button type="button" aria-pressed="${on}" data-action="${action}" class="${cls}">${label}</button>`; }
 function renderPanel() {
@@ -3067,6 +3072,7 @@ function board(c) {
   } else {
     html = ucCard(c, { pressed: c.pressed }); reads = ucReadout(c, lang, cur); acts = ucActions(c, lang);
   }
+  html = finishHTML(html);
   return `<section class="board" data-case="${esc(c.id)}"><h3>${esc(c.heading || (Array.isArray(c.title) ? c.title[0] : c.title))}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}${c.open === true ? '<span class="tag">Open</span>' : ''}${c.lang && c.lang !== S.lang ? `<small>${c.lang === 'ru' ? 'ru' : 'en'}</small>` : ''}${c.proposal ? '<span class="tag ok">Proposal</span>' : ''}${c.permitted ? '<span class="tag pm">Permitted</span>' : ''}</h3>
     <div class="${cls}" data-pal="${S.pal}" style="--w:${width}px">${html}${c.menu ? menuHTML(acts, lang, c) : ''}</div>
     <p class="why" style="max-width:${width}px">${esc(c.why || '')}</p>
@@ -3125,6 +3131,7 @@ function renderNotes() {
       <li>Shared fixture (CC-03): both catalogs carry one <code>FIXTURE</code> block (between <code>fixture:begin</code> and <code>fixture:end</code>) that is the September 2026 fixture of <code>root-screens.html</code>: the Personal space, the ledger totals, the three envelopes (limit €400.00, spent €507.72), the five subscriptions, the Tbilisi trip (3–9 Oct, €900.00 planned), the Emergency fund goal, and the net worth (€11,059.00). A money value is an exact decimal string. <code>SharedFixtureTests</code> in <code>tools/tests/test_mockup_card_catalogs_audit.py</code> derives each value again from the root ledger with Decimal. Rent is €702.00 and Housing is €752.50 (rent plus utilities), as in the root ledger.</li>
       <li>Planning and Capital (CC-02, CC-11): the Planning and Capital boards of Planning · Budget and Capital · Net worth have the form and the values of the root. Planning: Remaining is the hero; the caption is Remaining and Expense limit with the route to the budget scope, plus Estimate; the even-pace amount is a figure under the caption; the sentence gives the spent amount, the limit, and the date. The caption repeats neither the period nor the overspend. Capital: the as-of date sits in the title row; the caption is Net worth and Estimate with the route to the valuation basis; the sentence splits the change since 31 Aug into cash flow and valuation; the figures row holds Assets and Liabilities. The boards With figures row, Total budget over, and Change since last month end are removed: the root form already shows a figures row, and the root default is over the limit.</li>
       <li>Boards against the fixture (CC-03): every board names the entities of the root fixture: the Personal space, the accounts Everyday and Credit card, the subscriptions of the root (Music streaming, Video streaming, Mobile plan, Internet, Cloud storage), the Tbilisi trip (3–9 Oct, €900.00), the Emergency fund goal, the planned Rent of €702.00, and the net worth of €11,059.00. A board that shows another state of one of them (the trip on day 3, a budget on pace, a goal that is behind) is a scenario and says so in its sub title. <code>BoardsMatchTheFixtureTests</code> draws every board in English and Russian and checks that no board restates an entity with another name, date, or amount.</li>
+      <li>Ranges (CC-05): the text of every board is joined after its en dash with a word joiner (U+2060), so "1–24 Sep" never breaks after the dash at AX3.</li>
     </ul>
     <h2>Decided 2026-10-08</h2>
     <ul>

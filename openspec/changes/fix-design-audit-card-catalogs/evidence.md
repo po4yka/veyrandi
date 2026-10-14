@@ -31,6 +31,11 @@ TDD applies at the template boundary (Node VM and headless Chrome tests in `tool
 - Scenario boards keep their own values (the trip on day 3 of 7, a budget on pace, a goal that is behind) and carry "scenario" in their sub title.
 - Also changed with this fixture: the AI change preview uses records of the root ledger (Vela 9 Sep and 13 Sep, Kalia 22 Sep, Bank fees 12 Sep) and the root category totals; the agenda uses the root Upcoming items; the entity pages use the root rent, utilities, and subscriptions.
 
+## 2.1 Ranges (CC-05)
+
+- Red: `RangeBreakTests` on the catalogs of e7c1c352: 92 boards with a breakable range. Green: 1 test; every digit-dash-digit of every board in EN and RU has U+2060 after the dash.
+- Render: `dc-e1.png` (AX3): "1–24 Sep" stays on one line.
+
 ## Declined findings
 
 None yet.

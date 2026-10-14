@@ -368,6 +368,22 @@ class PlanningAndCapitalRootFormTests(unittest.TestCase):
         self.assertIn('Перерасход — Транспорт: 66,22 €.', planning)
 
 
+class RangeBreakTests(unittest.TestCase):
+    """CC-05: a range never breaks after its en dash ("1-" and "24 Sep" on two lines at AX3): every digit-dash-digit in the text of a board
+    carries a word joiner (U+2060) after the dash."""
+
+    def test_no_range_of_a_board_can_break_after_its_dash(self):
+        for name in CATALOGS:
+            for lang in ('en', 'ru'):
+                found = 0
+                for case, board in boards(name, lang).items():
+                    for m in re.finditer(r'>([^<]*\d–\d[^<]*)<', board['html']):
+                        with self.subTest(name=name, lang=lang, case=case):
+                            self.fail(m.group(1))
+                    found += len(re.findall(r'\d–\u2060\d', board['html']))
+                self.assertGreater(found, 20, (name, lang))
+
+
 class LeadHeaderTests(unittest.TestCase):
     """CC-01, CC-04: the lead header is the header of root-screens.html (a 34 pt large title, the space as its subtitle, and a
     period stepper or an as-of date), and the first board is the root default state (in progress, Estimate). The header wraps,
