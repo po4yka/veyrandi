@@ -872,7 +872,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .nw{white-space:nowrap}
 /* a caption part stays whole while it fits a line; one wider than the line (a long Russian phrase at xxL) wraps inside itself instead of running past the edge */
 .cap>.nw{display:inline-block;max-width:100%;white-space:normal;vertical-align:baseline}
-.sent .chip:not(.plain)+.pn{margin-left:-.3em;position:relative;z-index:2}
+.sent .chip:not(.plain)+.pn{margin-left:-.42em;position:relative;z-index:2} /* the sticker keeps .45em of right padding; the colon takes it back, so the colon touches the label (CC-09, CC-10) */
 .sent .chip:not(.plain){line-height:1.15}
 /* one resolving action on a card: a capsule (DESIGN.md §4); darker tint text on the fill in light, a lighter tint step in dark, near-black text on a filled capsule in dark and Ink */
 .lead .act{display:inline-flex;align-items:center;gap:.4em;min-height:44px;padding:8px 16px;margin-top:16px;border:0;border-radius:999px;background:var(--lead-fill);color:var(--tint);font:600 15px var(--font-content);cursor:pointer;max-width:100%;white-space:normal;text-align:left}
@@ -3743,7 +3743,7 @@ function overviewCash(mode = 'normal') {
   return `
     ${hero(D.diff, 'EUR', { sign: true, approx: est })}
     <div class="cap">${msg('overviewCaption', {date:fixtureDate(TODAY.label)})}${est ? ` · <b>${esc(tr('Estimate'))}</b>` : ''}</div>
-    ${summarySentence(msg('overviewIncomeExpense', {income:fmt(D.income),expense:(recApprox(D.monthActual.filter((x) => x.amountMinor < 0)) ? '≈ ' : '') + fmt(D.expense),detail:D.cats.length ? msg('overviewLargest', {category:chip(D.cats[0][0],categoryName(D.cats[0][0])),amount:fmt(D.cats[0][1])}) : tr('No recorded expense in this scope.')}), 'overview-summary', D.cats[0]?.[0])}
+    ${summarySentence(msg('overviewIncomeExpense', {income:fmt(D.income),expense:(recApprox(D.monthActual.filter((x) => x.amountMinor < 0)) ? '≈ ' : '') + fmt(D.expense),detail:D.cats.length ? msg('overviewLargest', {category:chip(D.cats[0][0],categoryName(D.cats[0][0])),colon:pn(':'),amount:fmt(D.cats[0][1])}) : tr('No recorded expense in this scope.')}), 'overview-summary', D.cats[0]?.[0])}
     <div class="chead">${seg(['Over time', 'Flow'], UI.flow, { label: 'Cash flow view' })}<span class="legend">${tr(UI.flow === 'Flow' ? 'Pooled income · expenses and difference' : 'Daily expense · all accounts')}</span></div>
     ${UI.flow === 'Flow' ? flowChart() : cashChart()}`;
 }
@@ -5004,8 +5004,8 @@ const MESSAGES = {
     "Вы получили <span class=\"v\">{income}</span> и потратили <span class=\"v\">{expense}</span>. {detail}"
   ],
   "overviewLargest": [
-    "The largest share went to {category} <span class=\"v\">{amount}</span>.",
-    "Больше всего — <span class=\"nb\">{category}:</span> <span class=\"v\">{amount}</span>."
+    "The largest share went to {category}{colon} <span class=\"v\">{amount}</span>.",
+    "Больше всего — <span class=\"nb\">{category}{colon}</span> <span class=\"v\">{amount}</span>."
   ],
   "AIExpense": [
     "September actual spending is {expense}. {detail}",

@@ -17,3 +17,9 @@ Declined findings are listed here with the reason.
 - Green: the same module, 2 tests. Existing tests that asserted the old wording changed with it (capital, cashflow, p1 occurrence, signature, taste_records); the assertions keep their strength.
 - Root suite (all 44 modules that read root-screens.html, 1687 tests): all passed; one Chrome timeout under parallel load (`test_mockup_glass_review`) passed alone, 12 tests.
 - Render: `.local-output/fix-ot/est-overview.png` (before: `base-overview.png`).
+
+## Summary sentence colon (owner decision 5; OT-17, CC-10)
+
+- Red: `test_summary_sentence_colon_is_flush_to_the_chip`: EN read "went to Housing €752.50" with no connector.
+- Fix: the EN and RU templates take the punctuation span after the chip (`{colon}`), and the span pulls back by the sticker padding (-.42em), so the colon touches the label. RU had a raw colon inside the nowrap span, which left the gap.
+- Green: `tools.tests.test_root_mockup_audit_oct14_ot` 3 tests; taste (40) and localization (13) modules pass. Render: `.local-output/fix-ot/colon-ru2.png`.

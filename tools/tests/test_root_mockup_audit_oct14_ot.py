@@ -66,6 +66,18 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.ok(/потратили ≈\\s?1\\s?378,22/.test(ru), 'RU marks the expense figure: ' + ru.slice(0, 600));
         """)
 
+    # Owner decision 5 (2026-10-14), OT-17, CC-10: a colon flush to the chip, in EN and RU
+    def test_summary_sentence_colon_is_flush_to_the_chip(self):
+        self.assert_script("""
+            const sent = () => q('.lead .sent').textContent.replace(/\\s+/g, ' ');
+            assert.ok(/went to Housing: €752\\.50\\./.test(sent()), 'EN: ' + sent());
+            const flush = () => /<\/span><span class="pn">:<\/span>/.test(q('.lead .sent').innerHTML);
+            assert.ok(flush(), 'the colon is the punctuation span that follows the chip, so the sentence style pulls it flush');
+            run("S.lang='ru'; render()");
+            assert.ok(/Жильё: 752,50/.test(sent()), 'RU: ' + sent());
+            assert.ok(flush(), 'the RU colon is the same punctuation span');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()
