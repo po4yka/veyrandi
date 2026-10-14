@@ -94,6 +94,16 @@ The palette tint SHALL mark interactive controls: the prominent action, links, s
 - **WHEN** a trend line renders in any palette
 - **THEN** the current period uses the tint with a heavier stroke and an end dot, and earlier periods use the neutral color
 
+#### Scenario: Standalone text action
+
+- **WHEN** a standalone text action such as Save renders in any palette
+- **THEN** it has a capsule shape with the neutral fill and a tint label
+
+#### Scenario: Subscription price change
+
+- **WHEN** the subscription charge stream shows a price change
+- **THEN** the mark uses the chart ink with an arrow symbol and the new price as text, and does not use the tint
+
 #### Scenario: Prominent action in the dark appearance
 
 - **WHEN** the Add action renders in the dark appearance

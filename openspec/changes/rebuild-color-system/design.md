@@ -353,6 +353,16 @@ The tint lightness and the neutral lightness differ by about 0.12 or more in eve
 
 Stickers keep their 2026-10-08 treatment, using the new ink, covers, and category values.
 
+### D11. Follow-up owner decisions (2026-10-14)
+
+1. **Price change in the subscription charge stream.** The mark is drawn in chart ink, not the tint. It has an arrow symbol (`arrow.up` for an increase, `arrow.down` for a decrease) and the new price as text. The tint role list does not change.
+2. **Standalone text actions.** A button whose label is text, with or without an icon, and which has no chevron, no inline underline, and no fill of its own, uses a capsule button shape in every palette. The capsule fill is the neutral `--fill` (native: the secondary system fill), and the label uses `--tint`. The gate already checks tint text on `--fill` in every mode (D7).
+   - Exempt: toolbar and navigation-bar buttons (system glass gives them a shape), menu items, rows with a disclosure chevron, buttons in system dialogs and confirmation dialogs, and buttons that already have their own fill (a prominent capsule, or a row alone in its own rounded container).
+   - Mockups: the `.act-shape` class.
+   - Native: the shared `ActionCapsuleButtonStyle` in VeyrandiUI.
+3. **Toolbar Add on the Ink lead.** When the Ink lead is on, the toolbar Add uses the dark-appearance tint and on-tint ink (IC dark under IC). The generated ink-lead rules write these values.
+4. **Palette names.** Slate, Sage, Stone, and Graphite are product names. They stay in English in every interface language.
+
 ## Risks / Trade-offs
 
 **Low-chroma tints read as grey text.**
@@ -387,4 +397,4 @@ Stickers keep their 2026-10-08 treatment, using the new ink, covers, and categor
 
 - **In-app Light/Dark override.** The HIG advises against an app-specific appearance setting. This is an owner decision outside this change.
 - **Display P3 tint values.** These stay sRGB.
-- **Palette names in Russian Settings.** These are currently English. Task 8 adds RU names to `RU_COPY` if the owner wants them.
+- **Palette names in Russian Settings.** Resolved on 2026-10-14 (D11.4): the names stay in English.
