@@ -2,7 +2,10 @@ import XCTest
 
 @MainActor
 final class NativePendingReviewTests: XCTestCase {
-    func testRealFailedGoalSaveCanResumeReviewedCommandAfterRelaunch() async {
+    func testRealFailedGoalSaveCanResumeReviewedCommandAfterRelaunch() async throws {
+        let priorAppearance = XCUIDevice.shared.appearance
+        addTeardownBlock { XCUIDevice.shared.appearance = priorAppearance }
+        XCUIDevice.shared.appearance = .light
         let base = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(base + ["-native-test-review-save-failure"])
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
@@ -34,6 +37,7 @@ final class NativePendingReviewTests: XCTestCase {
             .firstMatch
         XCTAssertTrue(retained.waitForExistence(timeout: shellTimeout)); retained.tap()
         XCTAssertTrue(app.shellElement("Retained review").exists)
+        try await assertNativeRetainedReviewTitle(in: app, appearance: .light)
         let reviewRender = XCTAttachment(screenshot: app.screenshot())
         reviewRender.name = "Retained goal review after relaunch"
         reviewRender.lifetime = .keepAlways
@@ -53,5 +57,27 @@ final class NativePendingReviewTests: XCTestCase {
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(account.label.contains("500.00"))
+    }
+}
+
+/// Requires the complete native navigation-title pixels, rather than its potentially untruncated AX label.
+@MainActor
+extension XCTestCase {
+    func assertNativeRetainedReviewTitle(in app: XCUIApplication, appearance: XCUIDevice.Appearance) async throws {
+        let expected = "Review unfinished changes"
+        let titles = app.navigationBars.staticTexts.matching(NSPredicate(format: "label == %@", expected))
+        XCTAssertTrue(titles.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(titles.count, 1, "The retained detail must expose one exact native title.")
+        let title = titles.firstMatch
+        let bars = app.navigationBars.containing(.staticText, identifier: expected)
+        XCTAssertEqual(bars.count, 1, "The exact title must belong to one native navigation bar.")
+        XCTAssertFalse(title.frame.isEmpty)
+        XCTAssertTrue(bars.firstMatch.frame.contains(title.frame), "The entire title must fit inside its bar.")
+        XCTAssertTrue(app.windows.firstMatch.frame.contains(title.frame), "The entire title must be on screen.")
+        let ready = try await waitForShellCanvas(in: title, appearance: appearance)
+        XCTAssertTrue(ready, "The actual title canvas must reach the requested appearance.")
+        try assertRenderedShellText(
+            title, iconFrame: nil, equals: expected, language: "en-US", appearance: appearance,
+            viewport: bars.firstMatch.frame.intersection(app.windows.firstMatch.frame))
     }
 }

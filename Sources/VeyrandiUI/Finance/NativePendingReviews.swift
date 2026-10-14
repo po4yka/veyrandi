@@ -94,6 +94,7 @@
                     .disabled(busy || ledger.isLoading || ledger.isSaving)
                 }
                 .navigationTitle(Text.shell("Review unfinished changes"))
+                .toolbarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button {
