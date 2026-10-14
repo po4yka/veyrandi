@@ -134,7 +134,10 @@ the card caption and state word styles, and the Geist display styles `heroLead`,
 `summaryCardChip`.
 Native navigation, system-owned controls, and SF Symbols retain system typography
 and behavior. Keep native glyph fallback enabled for scripts outside the bundled
-font coverage.
+font coverage. **Design default:** Geist has no glyph for the narrow no-break space
+(U+202F) and none for the lari sign (₾). A test renders a hero figure and a
+percent in Russian and in GEL and checks that the fallback font supplies both
+glyphs without a change of line height or a visible gap.
 **Design default:** emphasize a main amount with size and weight,
 use aligned digits where figures are compared, and keep currency and period
 visible. Use short, useful copy. A lively insight explains something specific;
@@ -363,7 +366,9 @@ exact accessible value of the decision of 2026-10-12.
   by the largest remainder method at 0.01.
 - The spoken value equals the shown value. The detail shows the exact ratio.
 - One percent sign rule serves every view: in Russian, a narrow no-break space
-  (U+202F) sits between the number and the sign, and in English no space does.
+  (U+202F) sits between the number and the sign, and in English no space does. A
+  test records the string that the platform formatter gives for Russian. Where the
+  formatter gives another space, one shared function sets U+202F.
 
 **Design default:** the normal, hidden, and empty Overview use one arrangement.
 Each block has a version for each mode, or none when the mode has nothing true to
@@ -1421,6 +1426,10 @@ Accessibility is part of every screen contract:
   behavior. No essential action depends on a touch-only gesture.
 - Localized dates, number separators, currency, plurals, reading direction, and
   calendar conventions. Preserve ISO currency meaning behind localized display.
+  **Design default:** the app language sets the text. The region of the Language and
+  region setting sets number formats, dates, and the calendar. The currency comes
+  from the amount and never from the locale. Layouts allow Russian text up to 30%
+  longer than the English text.
 
 **Owner decision (2026-10-13):** contrast has numeric floors and a failing gate. This
 replaces the contrast decision of 2026-10-06. Text meets 4.5:1 on its surface;
