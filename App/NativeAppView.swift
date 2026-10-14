@@ -143,8 +143,8 @@ private struct NativeStoreConfiguration: Sendable {
             }
         #endif
         return try Self(
-            url: support.appending(path: "Veyrandi/debt-native/ledger.sqlite"),
-            spaceID: SpaceID(identifier("native.debt.personal-space")), deviceID: identifier("native.device"),
+            url: support.appending(path: "Veyrandi/investment-native/ledger.sqlite"),
+            spaceID: SpaceID(identifier("native.investment.personal-space")), deviceID: identifier("native.device"),
             localOwner: LocalIdentity(id: .init(identifier("native.local-owner")), displayName: "Personal"),
             isolatedNamespace: nil)
     }

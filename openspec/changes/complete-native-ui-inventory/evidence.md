@@ -434,3 +434,8 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - Expected public red `a-investment-owner-red.log` had two owner/rational issues. Independent gated green `investment-owner-commit-current/.local-output/owner-independent.log`: eleven Persistence methods in five suites, four Core methods in four suites, three Card methods and nine Application methods including debt regressions, exit 0. Agent broader owner suite passed67 Core methods.
 - Actual-store tests cover restart/archive/private restore, unknown basis, before-save/read-only failure, lost acknowledgement and original replay. Manual quote preparation changes valuation and retained price facts only. Percent conversion uses the tested exact exponent shift.
 - Closed operation consumers include scope checks and common native review rendering. Six EN/RU labels are retained. Scoped format and strict lint with repository nested test budgets passed; graph regenerated from current HEAD. Native owner/quote routes, trades and opening correction remain separate commits.
+
+
+### Current investment development namespace
+
+The current investment schema opens a fresh development ledger and space identity under Veyrandi/investment-native. Earlier debt/other development folders are retained. The person preference parent remains Veyrandi; no migration, old decoder, data deletion or preference reset is added. The isolated native test namespace is unchanged. This is a source configuration correction; fresh-store native investment creation was observed separately.
