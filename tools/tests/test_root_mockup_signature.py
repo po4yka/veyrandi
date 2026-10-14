@@ -396,15 +396,16 @@ console.log(JSON.stringify(out));
     def test_customize_move_settles_neighbors_without_overshoot_or_lift(self):
         data = browser(MOTION_STUBS + """
 E.prototype.animate = function (frames, options) { calls.push({block: this.getAttribute('data-block'), frames, options}); return {cancel() {}, finished: new Promise(() => {})}; };
-E.prototype.getBoundingClientRect = function () { const all = page.document.querySelectorAll('[role="dialog"] .preview-item[data-block]'); return {left: 0, width: 300, height: 50, top: all.indexOf(this) * 50}; };
+E.prototype.getBoundingClientRect = function () { const all = page.document.querySelectorAll('[role="dialog"] .dash-row[data-block]'); return {left: 0, width: 300, height: 50, top: all.indexOf(this) * 50}; };
 page.run("window.matchMedia = (query) => ({ matches: false, media: query })");
 page.document.querySelector('[data-action="customize"]').click();
-const order = page.document.querySelectorAll('[role="dialog"] .preview-item[data-block]').map(x => x.getAttribute('data-block'));
+const order = page.document.querySelectorAll('[role="dialog"] .dash-row[data-block]').map(x => x.getAttribute('data-block'));
+page.document.querySelector('[data-action="dash-row:week"]').click(); /* a move is a row menu item (audit OT-02) */
 calls.length = 0;
 page.document.querySelector('[data-action="dashboard:up:week"]').click();
 const moved = calls.map(c => ({block: c.block, from: c.frames[0].transform, to: c.frames[1].transform, duration: c.options.duration, easing: c.options.easing}));
 page.run("window.matchMedia = (query) => ({ matches: query.includes('reduce'), media: query })");
-calls.length = 0; page.document.querySelector('[data-action="dashboard:up:upcoming"]').click();
+page.document.querySelector('[data-action="dash-row:upcoming"]').click(); calls.length = 0; page.document.querySelector('[data-action="dashboard:up:upcoming"]').click();
 console.log(JSON.stringify({order, moved, reduced: calls.length}));
 """)
         self.assertEqual(data['order'][:2], ['cashflow', 'week'])
@@ -2140,7 +2141,7 @@ return out;"""
             self.assertTrue(all(h >= (44 if 'xxl' in name else 32) for h in one['tokenH']), name)
         self.assertEqual(data['440']['tokenH'], [32, 32, 32, 32])
         self.assertEqual(data['440']['fieldH'], 44)
-        self.assertEqual(data['440']['xW'], [32, 32, 32, 32])
+        self.assertEqual(data['440']['xW'], [38, 38, 38, 38], 'the remove control is 38 pt wide with a 6 pt reach: a 44 pt target (audit OT-20)')
         self.assertGreaterEqual(data['375-xxl']['rows'], 2, 'tokens wrap at xxL instead of scrolling or clipping')
 
     @unittest.skipUnless(CHROME.exists(), 'needs Chrome for computed colors')

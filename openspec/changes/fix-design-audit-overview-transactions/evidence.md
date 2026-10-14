@@ -176,3 +176,11 @@ Declined findings are listed here with the reason.
 - Red: `test_a_saved_record_without_a_payee_or_category_is_titled_by_its_category_state`: a saved expense with no payee and no category read "Record · −€5.00".
 - Fix: the fallback title is the category state, "Uncategorized" (RU already translates it), in the Saved sheet and in the ledger row.
 - Green: audit module 33 tests; 35 records tests on saved, title, and payee.
+
+## OT-02 Customize Overview
+
+- Red: `test_customize_overview_is_an_ordered_list_with_row_menus_and_bar_buttons`: each row was a card with three grey pills (Move up, Move down, Hide), and Done and Cancel were at the end of the scroll.
+- Fix: an ordered list (`.grp` of `.dash-row` cells, 58 pt rows) with a drag handle, the name, and one row menu per row (Move up, Move down, Move to top, Move to bottom, Hide; only the moves that apply); a hidden block offers Show; Cancel and Done sit in the navigation bar (Cancel goes back when the sheet was pushed from Settings). The intro paragraph is unchanged: it holds prototype text that the Analytics and system lane owns (AS-5). The handle is the drag affordance only: this prototype moves rows through the menu (the move still settles the neighbors with the existing motion).
+- Tests that clicked the old pills now open the row menu first (actions, signature, p1, settings); the Add label test (OT-27) and the filter token width (OT-20) were updated in the same run.
+- Green: audit module 34 tests; actions, localization, audit_p3, tiles, cashflow, settings pass; the signature, p1 customize tests pass. Renders: `cust-after.png`, `cust-menu.png`.
+- Hand-off: the native symbols for Move to top and Move to bottom are `arrow.up.to.line` and `arrow.down.to.line`; the mockup symbol table has no outline for them, so it uses `arrow.up.circle` and `arrow.down.circle`.

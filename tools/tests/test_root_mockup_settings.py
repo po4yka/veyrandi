@@ -1133,7 +1133,7 @@ console.log(JSON.stringify({level, stack: q('[role="dialog"]').getAttribute('dat
         data = browser("""
 click('st-open'); click('st-customize');
 const out = {back: !!q('[data-action="sheet-back"]'), parent: !!page.run('UI.sheet.parent'), cancel: !!q('[data-action="dashboard-done"]') && [...page.document.querySelectorAll('[role="dialog"] button')].some((b) => b.textContent === 'Cancel')};
-click('dashboard:hide:' + page.run('UI.draftDashboard.order[0]'));
+const first = page.run('UI.draftDashboard.order[0]'); click('dash-row:' + first); click('dashboard:hide:' + first); /* Hide is an item of the row menu (audit OT-02) */
 out.kept = !!q('[data-action="sheet-back"]');
 click('dashboard-done');
 out.afterDone = dialog().includes('Customize Overview') && !!q('[data-action="st-customize"]');
@@ -1159,7 +1159,10 @@ console.log(JSON.stringify(out));
         avatar = next(line for line in css.splitlines() if line.startswith('.past-title .toolbar .tb.avatar{'))
         for rule in ('opacity:0', 'pointer-events:none', 'visibility:hidden', 'width:0'):
             self.assertIn(rule, avatar, 'the avatar fades out with the large title and gives its width to the title')
-        self.assertIn('.toolbar .tb.add span,.app.xl .toolbar .tb.add span{display:none}', css)
+        # audit OT-27 (2026-10-14): the iPhone keeps the Add label at the compact width and at xxL; the label hides only on iPad at xxL (iPad lane) and, at the compact width, after the large title has scrolled away
+        self.assertNotIn('.device[data-profile="compact"] .toolbar .tb.add span,.app.xl .toolbar .tb.add span{display:none}', css)
+        self.assertIn('.device[data-profile="compact"] .past-title .toolbar .tb.add span{display:none}', css)
+        self.assertIn('.device[data-profile^="ipad"] .app.xl .toolbar .tb.add span{display:none}', css)
         self.assertIn('.toolbar .ttl small,.app.xl .toolbar .ttl small{display:none}', css)
         data = browser("""
 const toolbar = page.run('toolbar()');

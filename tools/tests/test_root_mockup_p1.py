@@ -7477,7 +7477,7 @@ const labels = () => qa('#scroll .sec').map((x) => x.getAttribute('aria-label'))
 prof('large'); const phone = labels();
 prof('ipad13l'); const wide = labels();
 prof('ipad11p'); const portrait = labels();
-click('more'); mclick('customize'); click('dashboard:up:week'); click('dashboard:hide:upcoming'); click('dashboard-done');
+click('more'); mclick('customize'); click('dash-row:week'); click('dashboard:up:week'); click('dash-row:upcoming'); click('dashboard:hide:upcoming'); click('dashboard-done'); /* a move or Hide is a row menu item (audit OT-02) */
 const order = run('UI.dashboard.join()'), after = labels(), lead = q('#scroll .lead').textContent.slice(0, 40), cols = q('.app').dataset.cols;
 prof('large'); const phoneAfter = labels();
 console.log(JSON.stringify({phone, wide, portrait, order, after, phoneAfter, lead, cols}));

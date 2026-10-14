@@ -457,6 +457,41 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.equal(title, 'Uncategorized', 'the same title in the ledger row');
         """)
 
+    # OT-02
+    def test_customize_overview_is_an_ordered_list_with_row_menus_and_bar_buttons(self):
+        self.assert_script("""
+            click('customize');
+            const dialog = () => q('[role="dialog"]');
+            const navButtons = () => dialog().querySelectorAll('.nav button').map((b) => b.textContent.trim()).filter(Boolean);
+            assert.deepEqual(navButtons(), ['Cancel', 'Done'], 'Cancel and Done sit in the navigation bar');
+            assert.ok(!dialog().querySelector('.body [data-action="dashboard-done"]'), 'not at the end of the scroll');
+            const order = () => run("JSON.stringify(UI.draftDashboard.order.filter((id) => !UI.draftDashboard.hidden.includes(id)))");
+            const ids = JSON.parse(order());
+            const rows = dialog().querySelectorAll('.dash-row');
+            assert.equal(rows.length, ids.length, 'one row per block on the dashboard');
+            assert.ok(rows.every((r) => r.querySelector('.grip') && r.querySelector('[data-action^="dash-row:"]')), 'a drag handle and one row menu on every row');
+            assert.equal(dialog().querySelectorAll('.preview-item').length, 0, 'no stacked cards');
+            for (const label of ['Move up', 'Move down', 'Hide']) assert.ok(!rows.some((r) => r.textContent.includes(label)), label + ' is a menu item, not a pill on the row');
+            const menuItems = () => qa('.menu [role="menuitem"]').map((b) => b.textContent.trim());
+            click('dash-row:' + ids[0]);
+            assert.deepEqual(menuItems(), ['Move down', 'Move to bottom', 'Hide'], 'the first row cannot move up: ' + menuItems());
+            click('dashboard:bottom:' + ids[0]);
+            assert.deepEqual(JSON.parse(order()), [...ids.slice(1), ids[0]], 'Move to bottom');
+            const mid = JSON.parse(order())[2];
+            click('dash-row:' + mid);
+            assert.deepEqual(menuItems(), ['Move up', 'Move down', 'Move to top', 'Move to bottom', 'Hide']);
+            click('dashboard:top:' + mid);
+            assert.equal(JSON.parse(order())[0], mid, 'Move to top');
+            click('dash-row:' + mid); click('dashboard:hide:' + mid);
+            assert.ok(!JSON.parse(order()).includes(mid), 'Hide');
+            assert.ok(dialog().querySelector('[data-action="dashboard:show:' + mid + '"]'), 'a hidden block offers Show');
+            click('dashboard-done');
+            assert.equal(run("UI.dashboard.indexOf('" + mid + "') >= 0 && UI.hiddenBlocks.includes('" + mid + "')"), true, 'Done applies the arrangement');
+        """)
+        source = MOCKUP.read_text(encoding="utf-8")
+        rule = re.search(r"\.preview-sheet \.dash-row\{([^}]*)\}", source)
+        self.assertTrue(rule and re.search(r"min-height:44px", rule.group(1)), "a row is one 44 pt line, not a 107 pt card")
+
 
 if __name__ == "__main__":
     unittest.main()

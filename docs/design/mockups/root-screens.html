@@ -1563,6 +1563,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet .rec-ordrow .k{flex:1;min-width:0}
 .preview-sheet .rec-ordrow .ib{flex:none;width:44px;height:44px;border:0;background:transparent;color:var(--tint);display:inline-flex;align-items:center;justify-content:center;border-radius:22px}
 .preview-sheet .rec-ordrow .ib[aria-disabled=true]{color:var(--label3)}
+.preview-sheet .dash-row{min-height:44px}.preview-sheet .dash-row .grip{flex:none;display:inline-flex;width:24px;justify-content:center;color:var(--label3)}.preview-sheet .dash-row .grip .sf{font-size:17px}.preview-sheet .dash-row .actbtn,.preview-sheet .dash-row .preview-actions button{flex:none}
 .cp-page .rec-note{display:flex;align-items:flex-start;gap:8px;margin:0 0 14px;padding:10px 14px;border-radius:16px;background:var(--sheet-cell,var(--fill));border-inline-start:3px solid var(--label3);font:400 15px/1.4 var(--font-content);color:var(--label)}
 .cp-page .rec-note .sf{flex:none;margin-top:2px;font-size:17px;color:var(--label2)}
 .cp-page .rec-note b{font-weight:600}
@@ -5220,9 +5221,14 @@ function rootMenuGroups() {
 const MENUS = {
   more: rootMenuGroups,
   'record-menu': () => UI.page && UI.page.startsWith('record:') ? [[mi('Change category', 'tag', 'field:category'), mi('Duplicate', 'doc.on.doc', 'record-duplicate')], [mi('Move to Trash', 'trash', 'record-trash', { danger: true })]] : [],
+  'dash-row': () => { /* the row menu of the Customize Overview list (audit OT-02): only the moves that apply to the row */
+    const id = UI.menu.split(':')[1], draft = UI.draftDashboard; if (!draft) return [];
+    const visible = draft.order.filter((x) => !draft.hidden.includes(x)), at = visible.indexOf(id), first = at === 0, last = at === visible.length - 1;
+    return [[!first && mi('Move up', 'arrow.up', 'dashboard:up:' + id), !last && mi('Move down', 'arrow.down', 'dashboard:down:' + id), !first && mi('Move to top', 'arrow.up.circle', 'dashboard:top:' + id), !last && mi('Move to bottom', 'arrow.down.circle', 'dashboard:bottom:' + id)], [mi('Hide', 'eye.slash', 'dashboard:hide:' + id)]];
+  },
   'trip-more': () => [[privacyItem()], [!isReadOnly() && mi('Link existing records', 'link', 'trip-link'), !isReadOnly() && mi('Close trip', 'flag', 'trip-close')]],
 };
-const isMenuOpener = (action) => Object.hasOwn(MENUS, action.split(':')[0]) && (action === 'more' || action === 'space' || action === 'record-menu' || action === 'trip-more' || action.startsWith('pl-sub-menu:') || action === 'pln-menu' || action.startsWith('pln-menu:') /* LANE:plans */ || action.startsWith('rec-row:') || action.startsWith('occ-row:') || action === 'rec-account-menu');
+const isMenuOpener = (action) => Object.hasOwn(MENUS, action.split(':')[0]) && (action === 'more' || action.startsWith('dash-row:') || action === 'space' || action === 'record-menu' || action === 'trip-more' || action.startsWith('pl-sub-menu:') || action === 'pln-menu' || action.startsWith('pln-menu:') /* LANE:plans */ || action.startsWith('rec-row:') || action.startsWith('occ-row:') || action === 'rec-account-menu');
 const menuButton = (action) => `<button class="ib" type="button" data-action="${esc(action)}" aria-label="${esc(tr('More'))}" aria-haspopup="menu" aria-expanded="${UI.menu === action ? 'true' : 'false'}">${sf('ellipsis')}</button>`;
 function menuMarkup() {
   if (!UI.menu) return '';
@@ -5442,10 +5448,10 @@ const BLOCK_NAMES = { cashflow: 'Cash flow', week: 'Week', spending: 'Top spendi
 /* Motion helpers (DESIGN.md §10). Reduce Motion, the Motion review control set to Reduced or the system setting, replaces the state at once. The Node harness and old browsers have no element animation, so each helper then does nothing. */
 const prefersReducedMotion = () => S.motion === 'reduced' || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 /* Dashboard reorder: a menu move shifts the neighboring rows into the gap and settles them over the medium motion duration on the settle curve (the --mo-* tokens), no overshoot, no lift, no shadow, no jiggle. */
-const blockTops = () => new Map([...document.querySelectorAll('[role="dialog"] .preview-item[data-block]')].filter((el) => el.getBoundingClientRect).map((el) => [el.dataset.block, el.getBoundingClientRect().top]));
+const blockTops = () => new Map([...document.querySelectorAll('[role="dialog"] .dash-row[data-block]')].filter((el) => el.getBoundingClientRect).map((el) => [el.dataset.block, el.getBoundingClientRect().top]));
 function settleBlocks(before) {
   if (prefersReducedMotion()) return;
-  document.querySelectorAll('[role="dialog"] .preview-item[data-block]').forEach((el) => {
+  document.querySelectorAll('[role="dialog"] .dash-row[data-block]').forEach((el) => {
     const was = before.get(el.dataset.block);
     if (was === undefined || typeof el.animate !== 'function' || !el.getBoundingClientRect) return;
     const delta = was - el.getBoundingClientRect().top;
@@ -5687,11 +5693,14 @@ function moPlay(snap) {
   MO.origin = null;
 }
 function customizeSheet(source = null) {
+  /* OT-02 (audit 2026-10-14): the ordered list of DESIGN.md section 4: a drag handle, the name, and one row menu (Move up, Move down, Move to top, Move to bottom, Hide); Cancel and Done sit in the navigation bar. The handle is the drag affordance of the native list; this prototype moves rows by the menu only. */
   const draft = UI.draftDashboard, visible = draft.order.filter((id) => !draft.hidden.includes(id));
-  const rows = () => visible.map((id, index) => `<div class="preview-item" data-block="${esc(id)}"><b>${esc(tr(BLOCK_NAMES[id]))}</b><div class="preview-actions">${actionButton('Move up', 'dashboard:up:' + id, index ? '' : 'disabled')}${actionButton('Move down', 'dashboard:down:' + id, index < visible.length - 1 ? '' : 'disabled')}${actionButton('Hide', 'dashboard:hide:' + id)}</div></div>`).join('');
-  const hidden = () => draft.hidden.map((id) => `<div class="preview-item"><b>${esc(tr(BLOCK_NAMES[id]))}</b>${actionButton('Show', 'dashboard:show:' + id)}</div>`).join('');
+  const nm = (id) => esc(tr(BLOCK_NAMES[id]));
+  const rows = () => visible.map((id) => `<div class="cell rec-ordrow dash-row" role="listitem" data-block="${esc(id)}"><span class="grip" aria-hidden="true">${sf('line.3.horizontal')}</span><span class="k">${nm(id)}</span><button type="button" class="ib" data-action="dash-row:${esc(id)}" aria-label="${esc(msg('dashMore', { name: tr(BLOCK_NAMES[id]) }))}" aria-haspopup="menu" aria-expanded="${UI.menu === 'dash-row:' + id ? 'true' : 'false'}">${sf('ellipsis')}</button></div>`).join('');
+  const hidden = () => draft.hidden.map((id) => `<div class="cell rec-ordrow dash-row" role="listitem"><span class="k">${nm(id)}</span>${actionButton('Show', 'dashboard:show:' + id)}</div>`).join('');
   const add = () => Object.keys(BLOCK_NAMES).filter((id) => !draft.order.includes(id)).map((id) => actionButton(BLOCK_NAMES[id], 'dashboard:add:' + id)).join('');
-  showSheet(() => 'Customize Overview',() => `<p>${tr("Changes apply to this browser demo only. Hide retains source records in the related sections. Cancel discards the arrangement.")}</p><h3>${tr("On the dashboard")}</h3>${rows() || `<p>${tr("All blocks are hidden.")}</p>`}<h3>${tr("Hidden")}</h3>${hidden() || `<p>${tr("No hidden blocks.")}</p>`}<h3>${tr("Add blocks")}</h3><div class="preview-actions">${add() || `<p>${tr("All demo blocks are already added.")}</p>`}</div><div class="preview-actions">${actionButton('Done', 'dashboard-done')}${actionButton('Cancel', UI.sheet && UI.sheet.parent ? 'sheet-back' : 'close')}</div>`, true, source, { key: 'customize' });
+  const cancel = (UI.sheet && UI.sheet.key === 'customize' ? !!UI.sheet.parent : !!source && !!UI.sheet) ? 'sheet-back' : 'close'; /* opened from Settings it is a pushed level, so Cancel goes back; a redraw keeps that */
+  showSheet(() => 'Customize Overview',() => `<p>${tr("Changes apply to this browser demo only. Hide retains source records in the related sections. Cancel discards the arrangement.")}</p><h3>${tr("On the dashboard")}</h3>${visible.length ? `<div class="grp" role="list">${rows()}</div>` : `<p>${tr("All blocks are hidden.")}</p>`}<h3>${tr("Hidden")}</h3>${draft.hidden.length ? `<div class="grp" role="list">${hidden()}</div>` : `<p>${tr("No hidden blocks.")}</p>`}<h3>${tr("Add blocks")}</h3><div class="preview-actions">${add() || `<p>${tr("All demo blocks are already added.")}</p>`}</div>`, true, source, { key: 'customize', nav: { left: { label: 'Cancel', action: cancel }, right: { label: 'Done', action: 'dashboard-done', primary: true } } });
 }
 
 function amountMinor(text) {
@@ -5965,6 +5974,7 @@ function handleAction(action, el) {
     if (kind === 'hide') draft.hidden.push(id);
     if (kind === 'show') draft.hidden = draft.hidden.filter((x) => x !== id);
     if (kind === 'add') draft.order.push(id);
+    if (kind === 'top' || kind === 'bottom') { const visible = draft.order.filter((x) => !draft.hidden.includes(x)), next = kind === 'top' ? [id, ...visible.filter((x) => x !== id)] : [...visible.filter((x) => x !== id), id]; let at = 0; draft.order = draft.order.map((x) => (draft.hidden.includes(x) ? x : next[at++])); }
     if (kind === 'up' || kind === 'down') { const visible = draft.order.filter((x) => !draft.hidden.includes(x)), current = visible.indexOf(id), peer = visible[current + (kind === 'up' ? -1 : 1)]; if (peer) { const a = draft.order.indexOf(id), b = draft.order.indexOf(peer); [draft.order[a], draft.order[b]] = [draft.order[b], draft.order[a]]; } }
     customizeSheet(); settleBlocks(before); return;
   }
@@ -6467,6 +6477,7 @@ Object.assign(MESSAGES, {
   ovWeekMore: ['{amount} more than at this point last week', 'На {amount} больше, чем к этому дню прошлой недели'],
   ovWeekSame: ['The same as at this point last week', 'Столько же, сколько к этому дню прошлой недели'],
   ovGrowthParts: ['Cash flow {flow} · valuation {valuation}', 'Движение денег {flow} · переоценка {valuation}'],
+  dashMore: ['More: {name}', 'Ещё: {name}'],
   ovTopScope: ['{category} this week', '{category} на этой неделе'],
   ovTopShare: ['{share} of this week', '{share} недели'],
   ovSpendingLabel: ['Spending by category: {list}.', 'Траты по категориям: {list}.'],
@@ -21674,6 +21685,7 @@ ACTION_HANDLERS['page-close'] = (...a) => {
 Object.assign(RU_COPY, {
   'Figures marked ≈ include a converted amount, so they can differ from the exact value.': 'Суммы с ≈ включают пересчитанную сумму, поэтому могут отличаться от точного значения.',
   'Clear': 'Сбросить',
+  'Move to top': 'В начало', 'Move to bottom': 'В конец',
   'Show days as a list': 'Показать дни списком',
   'Typed': 'Набрано', 'Dictated': 'Надиктовано', 'From a document': 'Из документа', 'From a bank alert': 'Из банковского уведомления',
 });
