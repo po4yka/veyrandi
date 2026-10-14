@@ -1,0 +1,2 @@
+## Hidden repayment confirmation
+The repayment review projects one confirmation policy before its control label, visibility and Save eligibility. Hidden mode always shows a neutral reviewed-repayment affirmation, regardless of overpayment. Visible mode retains the explicit credit confirmation for excess principal only. The native handler applies the same policy before dispatch; Core remains the accepted overpayment authority. No debt calculation or stored command is weakened.

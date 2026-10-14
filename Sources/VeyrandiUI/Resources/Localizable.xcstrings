@@ -13031,6 +13031,23 @@
           }
         }
       }
+    },
+    "Confirm reviewed repayment" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm reviewed repayment"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подтвердить проверенное погашение"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

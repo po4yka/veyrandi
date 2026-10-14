@@ -89,9 +89,7 @@
             Form {
                 if let prepared {
                     review(prepared)
-                    if prepared.projection.requiresOverpaymentConfirmation {
-                        Toggle(isOn: $confirmed) { Text.shell("Confirm overpayment credit") }.disabled(busy || unknown)
-                    }
+                    confirmation(prepared)
                 } else {
                     fields
                 }
@@ -119,7 +117,7 @@
                 .disabled(
                     busy || ledger.isSaving || ledger.isLoading
                         || (prepared == nil && (input.unit == nil || parsed == nil))
-                        || (prepared?.projection.requiresOverpaymentConfirmation == true && !confirmed)
+                        || !confirmationPermitsSave
                 )
                 .accessibilityIdentifier(prepared == nil ? "native.debt.payment.review" : "native.debt.payment.save")
                 .padding().background(.background)
@@ -176,7 +174,13 @@
             } ?? []
         }
         private func accountName(_ unit: AccountUnit) -> String {
-            (ledger.book?.accounts.first { $0.id == unit.account.id }?.name ?? "") + " · " + unit.currency.code
+            guard let book = capturedRead?.ledger ?? ledger.book else {
+                return Localizer(locale: locale)("Unavailable")
+            }
+            return
+                (try? NativeAccountUnitLabel.text(
+                    for: .init(spaceID: unit.metadata.spaceID, id: unit.id), in: book, hidden: hidden, locale: locale))
+                ?? Localizer(locale: locale)("Unavailable")
         }
         private var date: Binding<Date> {
             .init(
@@ -195,6 +199,26 @@
         }
     }
     extension NativeDebtRepaymentForm {
+        private var confirmationPermitsSave: Bool {
+            prepared == nil
+                || NativeDebtRepaymentConfirmation.permitsSave(
+                    hidden: hidden, requiresCredit: prepared?.projection.requiresOverpaymentConfirmation == true,
+                    affirmed: confirmed)
+        }
+        @ViewBuilder private func confirmation(_ prepared: NativeDebtRepaymentPrepared) -> some View {
+            let choice = NativeDebtRepaymentConfirmation.required(
+                hidden: hidden, requiresCredit: prepared.projection.requiresOverpaymentConfirmation)
+            if choice != .none {
+                Toggle(isOn: $confirmed) {
+                    Text.shell(
+                        choice == .reviewedRepayment
+                            ? "Confirm reviewed repayment" : "Confirm overpayment credit")
+                }
+                .disabled(busy || unknown)
+                .accessibilityIdentifier("native.debt.payment.confirmation")
+            }
+        }
+
         private func advance() async {
             guard !busy, !ledger.isSaving, !ledger.isLoading, let read = ledger.financialRead else { return }
             busy = true; defer { busy = false }
@@ -207,7 +231,11 @@
                         read: read, deviceID: ledger.deviceID, at: instant)
                     capturedAt = instant; capturedRead = read; focused = nil; failed = false; return
                 }
-                guard var review = prepared else { return }
+                guard var review = prepared,
+                    NativeDebtRepaymentConfirmation.permitsSave(
+                        hidden: hidden, requiresCredit: review.projection.requiresOverpaymentConfirmation,
+                        affirmed: confirmed)
+                else { return }
                 if review.projection.requiresOverpaymentConfirmation && !review.review.confirmedOverpayment {
                     guard confirmed, let instant = capturedAt, let parsed, let capturedRead else { return }
                     var confirmedInput = input; confirmedInput.confirmedOverpayment = true
