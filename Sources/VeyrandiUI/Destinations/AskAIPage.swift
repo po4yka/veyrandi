@@ -123,7 +123,7 @@
                                     verbatim: NativeAnalysisAccountPresentation.name(
                                         read.ledger.accounts.first(where: { $0.id == unit.account.id })?.name ?? "",
                                         hidden: hidden, locale: locale))
-                                Text(verbatim: unit.currency.code).font(.caption).foregroundStyle(.secondary)
+                                Text(verbatim: unit.currency.code).font(.caption).foregroundStyle(Color.primary)
                             }
                         }
                         .accessibilityIdentifier("native.analysis.unit.\(unit.id.rawValue)")

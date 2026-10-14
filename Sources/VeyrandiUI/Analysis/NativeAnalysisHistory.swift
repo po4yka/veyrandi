@@ -18,7 +18,7 @@
                                 record.prepared.capturedAt,
                                 format: .dateTime.year().month().day().hour().minute().second()
                             )
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(Color.primary)
                             .accessibilityIdentifier(
                                 "native.analysis.history.capturedAt.\(record.prepared.request.run.id.rawValue)")
                         }

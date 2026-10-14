@@ -10,7 +10,8 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(verbatim: NativeAnalysisAccountPresentation.name(fact.accountName, hidden: hidden, locale: locale))
-                Text(verbatim: fact.unit.currency.code).font(.caption).foregroundStyle(.secondary)
+                Text(verbatim: fact.unit.currency.code).font(.caption).foregroundStyle(Color.primary)
+                    .accessibilityIdentifier("native.analysis.currency")
                 if hidden {
                     Text(HeroFigure.parts(for: .hidden(fact.unit.currency), locale: locale))
                         .accessibilityLabel(Text.shell("Amounts are hidden"))
@@ -50,7 +51,7 @@
                     if let retry { Button(action: retry) { Text.shell("Retry history save") } }
                 }
             } header: {
-                Text.shell("Account facts").accessibilityIdentifier(
+                Text.shell("Account facts").foregroundStyle(Color.primary).accessibilityIdentifier(
                     headerIdentifier ?? (completed ? "native.analysis.completed" : "native.analysis.outcome"))
             }
         }
@@ -66,6 +67,8 @@
                 if let date = NativeFinancialDay.display(record.prepared.request.cutoff) {
                     LabeledContent {
                         Text(date, format: .dateTime.year().month().day())
+                            .foregroundStyle(Color.primary)
+                            .accessibilityIdentifier("native.analysis.balanceDate")
                     } label: {
                         Text.shell("Balance date")
                     }
