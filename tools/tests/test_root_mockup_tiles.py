@@ -47,7 +47,7 @@ console.log(JSON.stringify({a, b, ledger: page.run('D.ledger')}));""")
         def spent(first, last):
             return sum((-D(r['amount']) for r in data['ledger'] if D(r['amount']) < 0 and first <= int(r['date'][-2:]) <= last), D(0))
         for tile, first in ((data['a'], 21), (data['b'], 20)):
-            self.assertEqual(tile['hero'], f"≈ €{spent(first, 24):,.2f}", 'the week runs from the week start to today; it holds the converted record of 22 Sep (taste audit 2026-10-12, BL-1)')
+            self.assertEqual(tile['hero'], f"≈\u00a0€{spent(first, 24):,.2f}", 'the week runs from the week start to today; it holds the converted record of 22 Sep (taste audit 2026-10-12, BL-1)')
             classes = [c['cls'] for c in tile['cols']]
             self.assertEqual(len(classes), 7)
             self.assertEqual(classes.index('tcol cur'), 24 - first, 'today is the current column')
@@ -107,20 +107,20 @@ console.log(JSON.stringify({cols: page.document.querySelector('.app').getAttribu
         for tile, first in ((data['a'], 21), (data['b'], 20)):
             diff = spent(first, 24) - spent(first - 7, 17)
             word = 'less' if diff < 0 else 'more'
-            self.assertEqual(tile['foot'], f"≈ €{abs(diff):,.2f} {word} than at this point last week", f'week from {first} Sep')  # BL-1: the week holds the converted record
-        self.assertEqual(data['a']['foot'], '≈ €60.01 less than at this point last week', '137.97 this week against 197.98 for 14–17 Sep')
+            self.assertEqual(tile['foot'], f"≈\u00a0€{abs(diff):,.2f} {word} than at this point last week", f'week from {first} Sep')  # BL-1: the week holds the converted record
+        self.assertEqual(data['a']['foot'], '≈\u00a0€60.01 less than at this point last week', '137.97 this week against 197.98 for 14–17 Sep')
 
     def test_net_worth_splits_the_change_into_cash_flow_and_valuation(self):
         data = browser("console.log(JSON.stringify({t: tile('Net worth'), diff: page.run('D.diff'), valuation: page.run('D.valuation'), growth: page.run('D.growth')}));")
         self.assertEqual(D(str(data['diff'])) + D(str(data['valuation'])), D(str(data['growth'])))
-        self.assertEqual(data['t']['foot'], f"Cash flow ≈ +€{D(str(data['diff'])):,.2f} · valuation +€{D(str(data['valuation'])):,.2f}")  # BL-1: the Difference holds the converted record
+        self.assertEqual(data['t']['foot'], f"Cash flow ≈\u00a0+€{D(str(data['diff'])):,.2f} · valuation +€{D(str(data['valuation'])):,.2f}")  # BL-1: the Difference holds the converted record
 
     def test_net_worth_columns_are_the_monthly_change_of_the_snapshots(self):
         data = browser("console.log(JSON.stringify({t: tile('Net worth'), trend: page.run('D.trend'), now: page.run('D.netWorth')}));")
         ends = [D(str(v)) for _, v, _ in data['trend']] + [D(str(data['now']))]
         changes = [b - a for a, b in zip(ends, ends[1:])]
-        self.assertEqual(data['t']['hero'], f"≈ +€{changes[-1]:,.2f}")  # the month holds the converted record (taste audit 2026-10-12, BL-1)
-        self.assertEqual(data['t']['hero'], '≈ +€2,075.78')
+        self.assertEqual(data['t']['hero'], f"≈\u00a0+€{changes[-1]:,.2f}")  # the month holds the converted record (taste audit 2026-10-12, BL-1)
+        self.assertEqual(data['t']['hero'], '≈\u00a0+€2,075.78')
         self.assertEqual(len(data['t']['cols']), 6, 'April to September')
         self.assertEqual(data['t']['cols'][-1]['cls'], 'tcol cur')
         top = max(changes)
@@ -179,7 +179,7 @@ console.log(JSON.stringify({cols: page.document.querySelector('.app').getAttribu
         total, top = sum(cats.values()), max(cats.items(), key=lambda x: x[1])
         self.assertEqual(total, D('137.97'), 'the same records as the Week tile')
         self.assertEqual(top, ('groceries', D('90.95')))
-        self.assertEqual((data['t']['scope'], data['t']['hero']), ('Groceries this week', f"≈ €{top[1]:,.2f}"))  # Groceries holds the converted record (taste audit 2026-10-12, BL-1)
+        self.assertEqual((data['t']['scope'], data['t']['hero']), ('Groceries this week', f"≈\u00a0€{top[1]:,.2f}"))  # Groceries holds the converted record (taste audit 2026-10-12, BL-1)
         self.assertEqual(data['t']['foot'], f"{round(top[1] / total * 100)}% of this week")
         self.assertEqual(len(data['t']['arcs']), len(cats), 'up to five categories show as their own segments')
         self.assertTrue(all(float(a.split()[0]) > 0 for a in data['t']['arcs']))

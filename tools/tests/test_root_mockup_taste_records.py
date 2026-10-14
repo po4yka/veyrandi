@@ -103,7 +103,7 @@ class RootMockupTasteRecordsTests(unittest.TestCase):
         self.assertEqual(data['page'], f'≈€{groceries:,.2f}')
         self.assertEqual(data['analytics'], f'≈€{expense:,.2f}')
         self.assertTrue(data['week'].startswith('≈') and data['top'].startswith('≈'), (data['week'], data['top']))
-        self.assertEqual(data['ai'], [f'You spent ≈ €{expense:,.2f} between 1 Sep and 24 Sep.', 'Housing is the largest category: €752.50.'], 'the Ask AI total follows the same rule')
+        self.assertEqual(data['ai'], [f'You spent ≈\u00a0€{expense:,.2f} between 1 Sep and 24 Sep.', 'Housing is the largest category: €752.50.'], 'the Ask AI total follows the same rule')
 
     def test_the_ask_ai_correction_line_follows_the_same_rule(self):
         data = self.js("""

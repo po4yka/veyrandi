@@ -160,9 +160,9 @@ page.document.querySelector('[data-act="scenario:missing-rate"]').click();
 const missing = page.document.querySelector('.sent');
 console.log(JSON.stringify({amount:cash.dataset.value, route:cash.dataset.action, total, normal, negative, missing:missing.textContent, missingAction:missing.dataset.action, resolve:page.document.querySelector('.lead .actbtn').textContent}));
 """)
-        self.assertEqual(data['amount'], '€140.00 + ₾50.00 · ≈ €157.50')
+        self.assertEqual(data['amount'], '€140.00 + ₾50.00 · ≈\u00a0€157.50')
         self.assertEqual(data['route'], 'account-page:Cash')
-        self.assertEqual(data['total'], 'Accounts≈ €11,855.00')
+        self.assertEqual(data['total'], 'Accounts≈\u00a0€11,855.00')
         self.assertEqual(data['normal'], 'Your net worth grew by ≈ €2,075.78 since 31 Aug: ≈ +€2,031.78 from cash flow and +€44.00 from valuation. Everyday grew the most.')
         self.assertEqual(data['negative'], 'Your net worth fell by ≈ €1,334.22 since 31 Aug: ≈ −€1,378.22 from cash flow and +€44.00 from valuation. Global equity index fund grew the most.')
         self.assertEqual(data['missing'], 'Your net worth is incomplete: a current GEL rate is unavailable.')

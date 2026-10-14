@@ -1,11 +1,12 @@
 """Design audit of 2026-10-14, lane Overview and Transactions: template checks of the fixes; this does not render a browser."""
 import json
+import os
 import pathlib
 import subprocess
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-MOCKUP = ROOT / "docs/design/mockups/root-screens.html"
+MOCKUP = pathlib.Path(os.environ.get("MOCKUP_PATH", ROOT / "docs/design/mockups/root-screens.html"))
 RUNTIME = ROOT / "tools/tests/mockup_runtime.cjs"
 PRELUDE = """
 const q = (s) => page.document.querySelector(s), qa = (s) => page.document.querySelectorAll(s);
@@ -13,6 +14,7 @@ const run = (s) => page.run(s), act = (a) => page.run('handleAction(' + JSON.str
 const click = (a) => { const el = q('[data-action="' + a + '"]'); assert.ok(el, 'no control for ' + a); el.click(); };
 const panel = (a) => { const el = q('[data-act="' + a + '"]'); assert.ok(el, 'no review option ' + a); el.click(); };
 const text = (s) => { const el = q(s); assert.ok(el, 'no element for ' + s); return el.textContent; };
+const flat = (s) => text(s).replace(/\\u00a0/g, ' ');
 """
 
 
@@ -108,7 +110,7 @@ class AuditOct14OvertimeTests(unittest.TestCase):
     def test_net_worth_tile_does_not_rename_the_lead_difference(self):
         self.assert_script("""
             const foot = () => text('section.tile[aria-label="' + run("tr('Net worth')") + '"] .tile-parts');
-            assert.equal(foot(), 'Cash flow ≈ +€2,031.78 · valuation +€44.00');
+            assert.equal(foot().replace(/\\u00a0/g, ' '), 'Cash flow ≈ +€2,031.78 · valuation +€44.00');
             assert.ok(!/Difference/.test(text('section.tile[aria-label="Net worth"]')), 'the lead keeps the name Difference alone');
             run("S.lang='ru'; render()");
             assert.ok(/^Движение денег ≈\\s?\\+2\\s?031,78\\s€/.test(foot()), 'RU: ' + foot());
@@ -127,6 +129,20 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.ok(/^66\\s%\\sнедели$/.test(foot()), foot());
             run("S.lang='en'; selectReviewScenario('empty'); render()");
             assert.equal(scope(), 'This week', 'with no spending the scope line names the week');
+        """)
+
+    # OT-08
+    def test_the_estimate_mark_is_bound_to_its_amount_with_a_no_break_space(self):
+        self.assert_script("""
+            let seen = 0;
+            for (const lang of ['en', 'ru']) for (const screen of ['overview', 'transactions', 'planning', 'capital', 'analytics']) {
+              run("S.lang='" + lang + "'; S.screen='" + screen + "'; render()");
+              const t = text('#stage');
+              seen += (t.match(/≈/g) || []).length;
+              assert.ok(!/≈ /.test(t), lang + ' ' + screen + ': a breaking space follows ≈: ' + (t.match(/.{12}≈ .{12}/) || ''));
+              assert.ok(!/≈$/.test(t.trim()), 'no mark ends the text');
+            }
+            assert.ok(seen > 20, 'the screens show the mark: ' + seen);
         """)
 
 

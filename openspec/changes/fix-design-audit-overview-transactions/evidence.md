@@ -46,3 +46,9 @@ Declined findings are listed here with the reason.
 - Red: `test_top_spending_figure_names_its_category_not_the_week`: the line above the figure read "This week" over ≈ €90.95, which is only Groceries (the Week tile shows €137.97).
 - Fix: the line reads "Groceries this week" (RU «Продукты на этой неделе») and the foot reads "66% of this week". The empty state keeps "This week". Older tiles tests changed with the text.
 - Green: audit module 7 tests, tiles 30, taste 40, localization 13. Render: `.local-output/fix-ot/tiles-after.png`.
+
+## OT-08 Estimate mark bound to its amount
+
+- Red: `test_the_estimate_mark_is_bound_to_its_amount_with_a_no_break_space` on the previous commit: the sentence text held "≈ €1,378.22" with a breaking space (run against `HEAD:root-screens.html` through `MOCKUP_PATH`). In the audit render the RU xxL Transactions summary printed "≈" alone above the amount.
+- Fix: every "≈ " prefix is "≈" plus U+00A0. The test reads Overview, Transactions, Planning, Capital, and Analytics in EN and RU and finds no "≈" followed by a breaking space.
+- Green: audit module 8 tests. Tests that assert the old plain space now expect U+00A0 (capital, cashflow, p1, records, tiles, taste_overview, taste_records). Render: `.local-output/fix-ot/tx-xxl-ru.png` shows the mark on the amount line (the summary row still overflows by about 16 pt; it belongs to the Transactions summary task, 3.2 and 3.4).

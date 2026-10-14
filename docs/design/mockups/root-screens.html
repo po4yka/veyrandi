@@ -3043,7 +3043,7 @@ function hero(v, cur = 'EUR', o = {}) {
   if (v === null) return `<div class="hero hero-state" aria-label="${tr('Current value is incomplete')}">${tr('Incomplete')}</div>`;
   const dg = o.dg ?? 2, abs = Math.abs(v).toLocaleString(appLocale(), { minimumFractionDigits: dg, maximumFractionDigits: dg });
   const sign = v < 0 ? '<span class="sign">−</span>' : o.sign && v > 0 ? '<span class="sign">+</span>' : '';
-  return `<div class="hero" aria-label="${esc((o.approx ? '≈ ' : '') + fmt(v, cur, o))}">${o.approx ? '<span class="approx" aria-hidden="true">≈</span>' : ''}${sign}${S.lang === 'ru' ? `<span>${abs}</span><span class="cur"> ${SYM[cur] || cur}</span>` : `<span class="cur">${SYM[cur] || cur}</span><span>${abs}</span>`}</div>`;
+  return `<div class="hero" aria-label="${esc((o.approx ? '≈\u00a0' : '') + fmt(v, cur, o))}">${o.approx ? '<span class="approx" aria-hidden="true">≈</span>' : ''}${sign}${S.lang === 'ru' ? `<span>${abs}</span><span class="cur"> ${SYM[cur] || cur}</span>` : `<span class="cur">${SYM[cur] || cur}</span><span>${abs}</span>`}</div>`;
 }
 const CAT = {
   housing: ['Housing', 'house'], groceries: ['Groceries', 'shopping-basket'], eating: ['Eating out', 'utensils'], transport: ['Transport', 'bus'],
@@ -3498,7 +3498,7 @@ function cashWeek(index) {
     get dates() { return dateRange(week.start, week.start > TODAY.d ? week.end : coveredEnd); } };
 }
 function cashValues(range) {
-  const rs = range.records || [], apx = (list) => (recApprox(list) ? '≈ ' : ''); /* a figure that includes a converted record carries ≈ (owner decision 2026-10-14) */
+  const rs = range.records || [], apx = (list) => (recApprox(list) ? '≈\u00a0' : ''); /* a figure that includes a converted record carries ≈ (owner decision 2026-10-14) */
   return `<div class="cash-values"><div><span>${tr("Income")}</span><strong class="cash-income">${apx(rs.filter((x) => x.amountMinor > 0))}${m(range.incMinor / 100)}</strong></div><div><span>${tr("Expense")}</span><strong>${apx(rs.filter((x) => x.amountMinor < 0))}${m(range.expMinor / 100)}</strong></div><div><span>${tr("Difference")}</span><strong>${apx(rs)}${m(range.diffMinor / 100, 'EUR', { sign: true })}</strong></div></div>`;
 }
 /* Over time (owner decision 2026-10-11, DESIGN.md section 5): one ink column for the recorded expense of each day of the month on one zero-based scale, a dashed rule at the average expense per covered day, and a dot in the positive color under each day with recorded income. The days after today show a track stub only. A selected day shows its values in the readout above the plot; at rest the readout shows the month to date. */
@@ -3509,7 +3509,7 @@ function cashDay(day) {
   return { day, records, incMinor, expMinor, diffMinor: incMinor - expMinor, dates: recordDate(iso) };
 }
 const cashAverageMinor = () => Math.round(actualSum(D.monthActual, -1) / TODAY.d);
-const cashDayLabel = (t) => { const parts = cashParts(t).map(([id, v]) => `${categoryName(id)} ${fmt(v / 100)}`).join(', '); return msg('cashDayValue', {date:t.dates, expense:(recApprox(t.records.filter((x) => x.amountMinor < 0)) ? '≈ ' : '') + fmt(t.expMinor / 100), parts:parts ? ` (${parts})` : '', income:fmt(t.incMinor / 100), count:t.records.length}); };
+const cashDayLabel = (t) => { const parts = cashParts(t).map(([id, v]) => `${categoryName(id)} ${fmt(v / 100)}`).join(', '); return msg('cashDayValue', {date:t.dates, expense:(recApprox(t.records.filter((x) => x.amountMinor < 0)) ? '≈\u00a0' : '') + fmt(t.expMinor / 100), parts:parts ? ` (${parts})` : '', income:fmt(t.incMinor / 100), count:t.records.length}); };
 /* The expense of a day by category, largest first: [category, minor]. */
 function cashParts(t) {
   const spend = t.records.filter((x) => x.amountMinor < 0), ids = [...new Set(spend.map((x) => x.category))];
@@ -3743,14 +3743,14 @@ function overviewCash(mode = 'normal') {
   return `
     ${hero(D.diff, 'EUR', { sign: true, approx: est })}
     <div class="cap">${msg('overviewCaption', {date:fixtureDate(TODAY.label)})}${est ? ` · <b>${esc(tr('Estimate'))}</b>` : ''}</div>
-    ${summarySentence(msg('overviewIncomeExpense', {income:fmt(D.income),expense:(recApprox(D.monthActual.filter((x) => x.amountMinor < 0)) ? '≈ ' : '') + fmt(D.expense),detail:D.cats.length ? msg('overviewLargest', {category:chip(D.cats[0][0],categoryName(D.cats[0][0])),colon:pn(':'),amount:fmt(D.cats[0][1])}) : tr('No recorded expense in this scope.')}), 'overview-summary', D.cats[0]?.[0])}
+    ${summarySentence(msg('overviewIncomeExpense', {income:fmt(D.income),expense:(recApprox(D.monthActual.filter((x) => x.amountMinor < 0)) ? '≈\u00a0' : '') + fmt(D.expense),detail:D.cats.length ? msg('overviewLargest', {category:chip(D.cats[0][0],categoryName(D.cats[0][0])),colon:pn(':'),amount:fmt(D.cats[0][1])}) : tr('No recorded expense in this scope.')}), 'overview-summary', D.cats[0]?.[0])}
     <div class="chead">${seg(['Over time', 'Flow'], UI.flow, { label: 'Cash flow view' })}<span class="legend">${tr(UI.flow === 'Flow' ? 'Pooled income · expenses and difference' : 'Daily expense · all accounts')}</span></div>
     ${UI.flow === 'Flow' ? flowChart() : cashChart()}`;
 }
 /* Account row: native units stay the primary amount; a converted total goes to the secondary line (DESIGN.md §4). */
 const accountDeficit = (a) => (a.gel !== undefined ? a.gel < 0 : a.v !== null && a.v < 0);
 const accountRow = (a) => recAccountRow(a); /* LANE:records: the account row (route, units, Archived, Not in totals) */
-const approxTotal = (value, approx) => `<span class="tab">${approx && value !== null && !hiddenAmounts ? '≈ ' : ''}${fmtTotal(value)}</span>`;
+const approxTotal = (value, approx) => `<span class="tab">${approx && value !== null && !hiddenAmounts ? '≈\u00a0' : ''}${fmtTotal(value)}</span>`;
 /* Complete category equivalent: the strip and list use the same ordered ledger totals. */
 function categoryScope(origin) {
   return origin === 'analytics' ? analyticsScope() : { records: D.monthActual, get caption() { return dateRange(1, 24, 'Sep', 2026); }, status: 'in progress' };
@@ -4012,7 +4012,7 @@ const envelopeRank = (e, b) => (e.spent > e.limit ? 0 : e.limit > 0 && e.spent /
 const envelopesByStatus = (b) => [...D.envelopes].sort((x, y) => envelopeRank(x, b) - envelopeRank(y, b) || (envelopeRank(x, b) === 0 ? (y.spent - y.limit) - (x.spent - x.limit) : 0));
 function envelopeRow(e, b) {
   const over = e.spent > e.limit, ahead = !over && e.limit > 0 && e.spent / e.limit > b.pace;
-  const ap = recApprox((D.budgetRecords || []).filter((x) => x.category === e.c)) ? '≈ ' : ''; /* an envelope that holds a converted record shows ≈ (DESIGN.md section 6) */
+  const ap = recApprox((D.budgetRecords || []).filter((x) => x.category === e.c)) ? '≈\u00a0' : ''; /* an envelope that holds a converted record shows ≈ (DESIGN.md section 6) */
   /* the status word with its symbol as the secondary line; the tone color sits on the symbol only (card catalog, rows) */
   const s = over ? msg('plEnvelopeOverRow', { symbol: plStatusSymbol('neg'), limit: m(e.limit) })
     : ahead ? msg('plEnvelopeAheadRow', { symbol: plStatusSymbol('warn'), spent: ap + m(e.spent), limit: m(e.limit) })
@@ -4200,9 +4200,9 @@ function capitalHistory() {
 function capitalSentence() {
   if(D.growth===null)return esc(tr('The current estimate has no comparable previous snapshot.'));
   const date = fixtureDate('31 Aug', 'long');
-  const explanation = r2(D.diff + D.valuation) === D.growth ? msg('capitalReconciles', { flow: (recApprox(D.monthActual) ? '≈ ' : '') + fmt(D.diff, 'EUR', { sign: true }), valuation: fmt(D.valuation, 'EUR', { sign: true }) }) : '.'; /* owner decision 2026-10-14: the net worth is an estimate, so the figures carry ≈ and the sentence does not say estimated */
+  const explanation = r2(D.diff + D.valuation) === D.growth ? msg('capitalReconciles', { flow: (recApprox(D.monthActual) ? '≈\u00a0' : '') + fmt(D.diff, 'EUR', { sign: true }), valuation: fmt(D.valuation, 'EUR', { sign: true }) }) : '.'; /* owner decision 2026-10-14: the net worth is an estimate, so the figures carry ≈ and the sentence does not say estimated */
   if (D.growth === 0) return msg('capitalFlat', { date });
-  return msg(D.growth > 0 ? 'capitalGrew' : 'capitalFell', { change: (hiddenAmounts ? '' : '≈ ') + fmt(Math.abs(D.growth)), date, explanation }) + cpGrewMost();
+  return msg(D.growth > 0 ? 'capitalGrew' : 'capitalFell', { change: (hiddenAmounts ? '' : '≈\u00a0') + fmt(Math.abs(D.growth)), date, explanation }) + cpGrewMost();
 }
 /* The Accounts block is the same on Overview and Capital: the converted total carries ≈, the footer carries the Deficits line (DESIGN.md §5, §6). On Capital it also carries its share-of-assets track under the header (o.share). */
 function accountsSection(o = {}) {
@@ -4251,7 +4251,7 @@ function screenCapital() {
     ${sentence}
     ${incomplete ? actCapsule(D.rateGEL === null ? 'Add rate' : 'Add price', 'valuation-basis').replace('class="act"', 'class="act actbtn"') : ''}
     ${balanceBar()}
-    <div class="figs"><div class="f"><div class="k">${tr("Assets")}</div><div class="v">${approx && D.assets !== null ? '≈ ' : ''}${fmtTotal(D.assets)}</div></div><div class="f"><div class="k">${tr("Liabilities")}</div><div class="v">${fmt(D.liabilities)}</div></div></div>
+    <div class="figs"><div class="f"><div class="k">${tr("Assets")}</div><div class="v">${approx && D.assets !== null ? '≈\u00a0' : ''}${fmtTotal(D.assets)}</div></div><div class="f"><div class="k">${tr("Liabilities")}</div><div class="v">${fmt(D.liabilities)}</div></div></div>
     ${capitalHistory()}
   </div>`;
   const accounts = accountsSection({ share: true });
@@ -4317,7 +4317,7 @@ function screenAnalytics() {
   </div>`;
   const insights = anInsightsSection(); /* LANE:analytics: the lead fact card and the fact rows route to their insight pages */
   const reports = sec({ title: 'Reports', chev: false, body: `<div class="rows">
-      ${row({ lead: `<div class="g">${sf('chart.bar')}</div>`, t: tr("Cash flow"), s: `${esc(scope.caption)} · ${msg('differenceValue', {amount:(recApprox(records) ? '≈ ' : '') + fmt((actualSum(records,1)-actualSum(records,-1))/100,'EUR',{sign:true})})}`, route: 'analytics-flow' })}
+      ${row({ lead: `<div class="g">${sf('chart.bar')}</div>`, t: tr("Cash flow"), s: `${esc(scope.caption)} · ${msg('differenceValue', {amount:(recApprox(records) ? '≈\u00a0' : '') + fmt((actualSum(records,1)-actualSum(records,-1))/100,'EUR',{sign:true})})}`, route: 'analytics-flow' })}
       ${row({ lead: `<div class="g">${sf('chart.pie')}</div>`, t: tr("Categories"), s: `${esc(scope.caption)} · ${cats.length ? msg('categoryLeads', {category:esc(categoryName(cats[0][0])),amount:fmt(cats[0][1])}) : tr('No recorded expense in this scope.')}`, route: 'analytics-categories' })}
       ${row({ lead: `<div class="g">${sf('arrow.up.arrow.down')}</div>`, t: tr("Compare periods"), s: tr("Two covered September weeks · equal duration"), route: 'analysis-comparison' })}
       ${row({ lead: `<div class="g">${sf('doc.text')}</div>`, t: tr("September story"), s: msg('anStoryRow', { date: anToday() }), route: 'story-page' })}
@@ -5163,7 +5163,7 @@ function recordBody(r, o = {}) {
   </div>`;
   const conversion = orig ? `<p class="sh2">${tr('Conversion')}</p><div class="grp" aria-label="${esc(tr('Conversion'))}">
     ${cell('Rate', esc(recRateLine(r, orig)), { locked: true })}
-    ${cell('Reporting amount', `${hiddenAmounts ? '' : '≈ '}${m(r.amountMinor / 100)}`, { locked: true })}
+    ${cell('Reporting amount', `${hiddenAmounts ? '' : '≈\u00a0'}${m(r.amountMinor / 100)}`, { locked: true })}
   </div>` : '';
   const actions = ro ? '' : `<div class="grp">
     <button type="button" class="cell action" data-action="record-duplicate">${tr('Duplicate')}</button>
@@ -6331,7 +6331,7 @@ function ovWeekTile(mode = 'normal') {
   if (before.every(Boolean)) {
     const diff = spent - before.reduce((s, t) => s + t.expMinor, 0);
     const [key, icon] = diff < 0 ? ['ovWeekLess', 'arrow.down.circle'] : diff > 0 ? ['ovWeekMore', 'arrow.up.circle'] : ['ovWeekSame', 'equal.circle'];
-    foot = `<p class="tile-foot">${sf(icon)}${msg(key, { amount: (recApprox(D.monthActual.filter((x) => x.date >= days[0].iso && x.date <= TODAY_ISO && x.amountMinor < 0)) ? '≈ ' : '') + fmt(Math.abs(diff) / 100) })}</p>`; /* the change of a week that holds a converted record: ≈ */
+    foot = `<p class="tile-foot">${sf(icon)}${msg(key, { amount: (recApprox(D.monthActual.filter((x) => x.date >= days[0].iso && x.date <= TODAY_ISO && x.amountMinor < 0)) ? '≈\u00a0' : '') + fmt(Math.abs(diff) / 100) })}</p>`; /* the change of a week that holds a converted record: ≈ */
   }
   const weekRecs = D.monthActual.filter((x) => x.date >= days[0].iso && x.date <= TODAY_ISO && x.amountMinor < 0); /* a total with a converted record shows ≈ (DESIGN.md section 6) */
   return ovTile({ ...OV_META.week, scope: tr('Spent this week'), figure: hero(spent / 100, 'EUR', { approx: recApprox(weekRecs) }), chart: ovColumns(days, label) + foot });
@@ -6345,7 +6345,7 @@ function ovGrowthTile() {
   const months = ovGrowthMonths();
   const label = msg('ovGrowthLabel', { months: months.map((x) => `${new Date(x.iso + 'T00:00:00Z').toLocaleDateString(appLocale(), { month: 'long', timeZone: 'UTC' })} ${x.v === null ? tr('Incomplete') : fmt(x.v, 'EUR', { sign: true })}`).join('; ') });
   /* the change holds two bases (DESIGN.md §5: keep calculation bases distinct): the recorded cash flow and the valuation change; they show only when they add up to the change */
-  const parts = D.growth !== null && r2(D.diff + D.valuation) === D.growth ? `<p class="tile-foot tile-parts">${msg('ovGrowthParts', { flow: (recApprox(D.monthActual) ? '≈ ' : '') + fmt(D.diff, 'EUR', { sign: true }), valuation: fmt(D.valuation, 'EUR', { sign: true }) })}</p>` : '';
+  const parts = D.growth !== null && r2(D.diff + D.valuation) === D.growth ? `<p class="tile-foot tile-parts">${msg('ovGrowthParts', { flow: (recApprox(D.monthActual) ? '≈\u00a0' : '') + fmt(D.diff, 'EUR', { sign: true }), valuation: fmt(D.valuation, 'EUR', { sign: true }) })}</p>` : '';
   return ovTile({ ...OV_META.growth, scope: tr('Change this month'), figure: hero(D.growth, 'EUR', { sign: true, approx: recApprox(D.monthActual) }), chart: ovColumns(months, label) + parts }); /* the change holds the converted record of the month: ≈ (DESIGN.md section 6) */
 }
 /* the asset mix: the three largest parts and Other, as a neutral strip with its rows as the legend. A negative part (an overdraft) or parts that do not make up the total show the reason instead of shares (DESIGN.md §5 share strip). */
@@ -6534,7 +6534,7 @@ function plBudgetFigs(b) {
 /* the budget sentence: spent, limit, and the days left; with an over envelope the second sentence names it with one chip and its over amount, and the days clause gives way (three amounts, one chip) */
 function plBudgetSentence(b, worst) {
   const date = fixtureDate(TODAY.label, 'long');
-  const mark = plEstimate() ? '≈ ' : ''; /* owner decision 2026-10-14: the mark stands on the figure, the sentence does not say estimated */
+  const mark = plEstimate() ? '≈\u00a0' : ''; /* owner decision 2026-10-14: the mark stands on the figure, the sentence does not say estimated */
   if (!worst) return msg('planningSummary', { spent: mark + fmt(b.spent), limit: fmt(b.limit), date, days: countText(TODAY.daysLeft, 'day', 'days', 'день', 'дня', 'дней') });
   return `${msg('plSpentThrough', { spent: vs(mark + fmt(b.spent)), limit: vs(fmt(b.limit)), date })} ${msg('plEnvelopeOver', { chip: echip(worst.c), colon: pn(':'), over: vs(fmt(worst.spent - worst.limit)) })}`;
 }
@@ -6620,7 +6620,7 @@ PAGES['account'] = {
     const cap = capLine([
       { v: cpAsOf() }, foreign ? 'GEL' : 'EUR',
       mixed && !hiddenAmounts ? { v: `+ ${fmt(a.gelPart, 'GEL')}` } : '',
-      (foreign || mixed) && !hiddenAmounts && total !== null ? { v: `≈ ${fmt(total)}` } : '',
+      (foreign || mixed) && !hiddenAmounts && total !== null ? { v: `≈\u00a0${fmt(total)}` } : '',
       needsRate && !hiddenAmounts ? { b: 'Incomplete' } : '',
       accountDeficit(a) && !hiddenAmounts ? { su: ['neg', 'Deficit'] } : '',
     ]);
@@ -6654,13 +6654,13 @@ PAGES['category'] = {
     const env = origin === 'overview' ? D.envelopes.find((e) => e.c === id) : null; /* the envelope is a monthly limit, so it applies to the month scope only */
     let tail = '';
     if (!hiddenAmounts) {
-      if (env) tail = env.spent > env.limit ? { su: ['neg', 'Over', fmt(r2(env.spent - env.limit))] } : { v: msg('cpLeftOf', { left: (recApprox(records) ? '≈ ' : '') + fmt(r2(env.limit - env.spent)), limit: fmt(env.limit) }) };
+      if (env) tail = env.spent > env.limit ? { su: ['neg', 'Over', fmt(r2(env.spent - env.limit))] } : { v: msg('cpLeftOf', { left: (recApprox(records) ? '≈\u00a0' : '') + fmt(r2(env.limit - env.spent)), limit: fmt(env.limit) }) };
       else tail = { v: msg('cpShare', { value: percentText(localizedPercent(expense > 0 ? spent / expense * 100 : 0)) }) };
     }
     const cap = capLine([{ b: 'Spent' }, { v: scope.caption }, tail]);
     const largest = records.reduce((best, r) => (best && best.amountMinor <= r.amountMinor ? best : r), null);
     const sentence = hiddenAmounts ? cpHiddenSentence(categoryName(id))
-      : largest ? summarySentence(msg('cpLargest', { payee: esc(payeeOf(largest)), amount: (recApprox([largest]) ? '≈ ' : '') + fmt(-largest.amountMinor / 100), date: cpShortDate(isoLabel(largest.date)) }), `category-records:${origin}:${id}`) : '';
+      : largest ? summarySentence(msg('cpLargest', { payee: esc(payeeOf(largest)), amount: (recApprox([largest]) ? '≈\u00a0' : '') + fmt(-largest.amountMinor / 100), date: cpShortDate(isoLabel(largest.date)) }), `category-records:${origin}:${id}`) : '';
     const lead = `<div class="lead cp-lead">${cpTitleMark(id)}${hiddenAmounts ? cpHiddenHero() : hero(spent, 'EUR', { approx: recApprox(records) })}${cap}${sentence}</div>`;
     const list = cpRecordsSection('Records', records, (r) => `${esc(recordDate(r.date))} · ${esc(r.account)}`);
     return `${lead}<div class="page">${list}${recCategorySubs(id)}</div>`; /* LANE:records: the subcategories of the category */
@@ -8766,11 +8766,11 @@ function recOriginalMoney(value) {
 function recRowAmounts(r, eurMinor, o = {}) {
   const p = !hiddenAmounts && r && recParseOriginal(r.originalAmount);
   if (!p) return { amt: m(eurMinor / 100, 'EUR', o), amt2: '' };
-  return { amt: `<span class="tab">${esc(recFmt((eurMinor < 0 ? -1 : 1) * p.minor, p.cur, o))}</span>`, amt2: `≈ ${m(eurMinor / 100, 'EUR', o)}` };
+  return { amt: `<span class="tab">${esc(recFmt((eurMinor < 0 ? -1 : 1) * p.minor, p.cur, o))}</span>`, amt2: `≈\u00a0${m(eurMinor / 100, 'EUR', o)}` };
 }
 /* A total that includes a converted record shows the approximate sign (DESIGN.md section 6); hidden mode shows none */
 const recApprox = (records) => !hiddenAmounts && records.some((r) => r && r.originalAmount);
-const approxM = (v, records, o) => `${recApprox(records) ? '≈ ' : ''}${m(v, 'EUR', o)}`;
+const approxM = (v, records, o) => `${recApprox(records) ? '≈\u00a0' : ''}${m(v, 'EUR', o)}`;
 function recCurrencyOf(record) { return recParseOriginal(record.originalAmount)?.cur || 'EUR'; }
 function recTypeOf(r) { if (depIs(r)) return depType(r.kind); return r.kind === 'transfer' ? 'Transfer' : r.kind === 'refund' ? 'Refund' : r.amountMinor > 0 ? 'Income' : 'Expense'; }
 function recActualSum(records, sign) { /* a refund lowers the expense side on its own date and is never income */
@@ -9949,7 +9949,7 @@ function recSavePlan(d) {
 }
 function recPlanSaved(res, d) {
   const p = res.plan, lines = [], amount = recFmt(p.curMinor, p.cur);
-  lines.push(`${p.name} · ${!res.posted && !hiddenAmounts && p.est === 'Estimated' ? '≈ ' : ''}${amount}`);
+  lines.push(`${p.name} · ${!res.posted && !hiddenAmounts && p.est === 'Estimated' ? '≈\u00a0' : ''}${amount}`);
   if (p.repeat.type !== 'none') lines.push(`${tr('Repeats')}: ${recRepeatText(p.repeat, p.date)}`);
   if (!res.posted) lines.push(`${tr('When due')}: ${recPolicyName(p.policy)}`);
   const summary = res.posted ? msg('recPlanPosted') : msg('recPlannedFor', { date: recordDate(p.date) });
@@ -10068,7 +10068,7 @@ document.addEventListener('click', (e) => { /* the click after a swipe opens not
 document.addEventListener('scroll', (e) => { if (OCC.swipe && e.target && e.target.id === 'scroll') occCloseSwipe(); }, true);
 function recUpRow(u, o = {}) { /* hook of upRow: the row of a planned occurrence that a person created */
   const tag = esc(tr('Planned, not paid')), day = `${esc(tr(u.wd))} ${esc(fixtureDate(u.d + ' ' + u.mo))}`;
-  return row({ key: 'occurrence:' + u.planId + ':' + u.planDate, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${esc(categoryName(u.c))} · ${tag}` : `${day} · ${esc(categoryName(u.c))} · ${tag}`, ds: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${tr('Planned, not paid')}`, amt: (u.est && !u.rest && !hiddenAmounts ? '≈ ' : '') + m(u.v), amt2: u.rest ? esc(tr('Remaining')) : '', route: `rec-plan:${u.planId}:${u.planDate}` });
+  return row({ key: 'occurrence:' + u.planId + ':' + u.planDate, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${esc(categoryName(u.c))} · ${tag}` : `${day} · ${esc(categoryName(u.c))} · ${tag}`, ds: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${tr('Planned, not paid')}`, amt: (u.est && !u.rest && !hiddenAmounts ? '≈\u00a0' : '') + m(u.v), amt2: u.rest ? esc(tr('Remaining')) : '', route: `rec-plan:${u.planId}:${u.planDate}` });
 }
 /* LANE:occurrences: the plan level (the occurrence sheet and the rule sheet) is built in the occurrences lane */
 function recPlanPay(id, iso, el) {
@@ -10638,7 +10638,7 @@ function recCardMoney(c) { /* the amount in its own currency with a sign, and th
   const d = c.d, q = recQuote(d), p = q.parse; if (p.error || !p.minor) return { main: '', sub: '' };
   const kind = d.kind === 'Planned payment' ? d.ptype : d.kind, sign = kind === 'Income' ? 1 : kind === 'Transfer' ? 0 : -1;
   const main = recFmt(sign === 0 ? p.minor : sign * p.minor, d.cur, { sign: sign !== 0 });
-  const sub = q.ok && d.cur !== 'EUR' && kind !== 'Transfer' ? '≈ ' + recFmt(q.eurMinor, 'EUR') : '';
+  const sub = q.ok && d.cur !== 'EUR' && kind !== 'Transfer' ? '≈\u00a0' + recFmt(q.eurMinor, 'EUR') : '';
   return { main, sub };
 }
 function recDraftCard(c, i, cards) {
@@ -11248,7 +11248,7 @@ function recSelectBar() { /* the count and the selected total, under the summary
     const conv = recs.filter((x) => x.originalAmount), missing = conv.some((x) => recRate(recParseOriginal(x.originalAmount).cur, 'EUR').rate === null);
     const inc = recActualSum(recs, 1), exp = recActualSum(recs, -1);
     const nb = (t) => `<span class="nb">${esc(t)}</span>`;
-    totals = missing ? `<span class="rec-tot">${sf('exclamationmark.triangle')} ${esc(tr('Incomplete'))}</span>` : `<span class="rec-tot">${conv.length ? '≈ ' : ''}${[[tr('Income'), inc], [tr('Expense'), exp], [tr('Difference'), inc - exp]].map(([l, v]) => nb(`${l} ${recFmt(v, 'EUR', { sign: l === tr('Difference') })}`)).join(' · ')}</span>`;
+    totals = missing ? `<span class="rec-tot">${sf('exclamationmark.triangle')} ${esc(tr('Incomplete'))}</span>` : `<span class="rec-tot">${conv.length ? '≈\u00a0' : ''}${[[tr('Income'), inc], [tr('Expense'), exp], [tr('Difference'), inc - exp]].map(([l, v]) => nb(`${l} ${recFmt(v, 'EUR', { sign: l === tr('Difference') })}`)).join(' · ')}</span>`;
   }
   const head = n ? `<b>${esc(msg('recSelCount', { count: n }))}</b>` : `<b>${esc(tr('Select records'))}</b>`;
   return `<div class="rec-tsel" id="rec-tsel"><p class="rec-tcount" role="status" aria-live="polite">${head}${totals}</p><div class="acts">${n < shown.length ? `<button type="button" data-action="rec-sel-all">${esc(tr('Select all'))}</button>` : ''}${n ? `<button type="button" data-action="rec-sel-none">${esc(tr('Select none'))}</button>` : ''}<button type="button" data-action="rec-sel-cancel">${esc(tr('Cancel'))}</button></div></div>`;
@@ -11581,7 +11581,7 @@ function recAccountRow(a) { /* the row of a demo account (hook of accountRow) */
   return row({
     key: 'account:' + a.n, lead: `<div class="g">${lc(a.ic)}</div>`, t: esc(a.n), s: esc(tr(a.s)) + (accountDeficit(a) ? ' · ' + tr('Deficit') : '') + (ac ? recTags(ac).map((t) => ' · ' + esc(t)).join('') : ''),
     amt: (foreign ? m(a.gel, 'GEL') : mixed ? `${m(a.v)} + ${m(a.gelPart, 'GEL')}` : m(a.v)) + extra.map((e) => ' + ' + recUnitAmt(e.minor, e.cur)).join(''),
-    amt2: foreign || mixed ? `≈ ${fmt(total)}` : '', route: 'account-page:' + a.n, /* the row opens the account page */
+    amt2: foreign || mixed ? `≈\u00a0${fmt(total)}` : '', route: 'account-page:' + a.n, /* the row opens the account page */
   });
 }
 function recTypedRow(sp, a) { /* the row of an account that a person added: type, units, and the tags; it opens the account page */
@@ -11650,7 +11650,7 @@ function recAcctPageBody(name) {
     needsRate = (foreign || mixed) && D.rateGEL === null; icon = a.ic;
     heroHtml = hiddenAmounts ? cpHiddenHero(foreign ? 'GEL' : 'EUR') : foreign ? hero(a.gel, 'GEL') : hero(a.v);
     const extra = (a.extra || []).filter((e) => ac.units.includes(e.cur) && !hiddenAmounts).map((e) => ({ v: (e.minor >= 0 ? '+ ' : '') + recFmt(e.minor, e.cur) }));
-    cap = capLine([{ v: cpAsOf() }, foreign ? 'GEL' : 'EUR', mixed && !hiddenAmounts ? { v: `+ ${fmt(a.gelPart, 'GEL')}` } : '', ...extra, (foreign || mixed) && !hiddenAmounts && total !== null ? { v: `≈ ${fmt(total)}` } : '', needsRate && !hiddenAmounts ? { b: 'Incomplete' } : '', deficit && !hiddenAmounts ? { su: ['neg', 'Deficit'] } : '', ...flags]);
+    cap = capLine([{ v: cpAsOf() }, foreign ? 'GEL' : 'EUR', mixed && !hiddenAmounts ? { v: `+ ${fmt(a.gelPart, 'GEL')}` } : '', ...extra, (foreign || mixed) && !hiddenAmounts && total !== null ? { v: `≈\u00a0${fmt(total)}` } : '', needsRate && !hiddenAmounts ? { b: 'Incomplete' } : '', deficit && !hiddenAmounts ? { su: ['neg', 'Deficit'] } : '', ...flags]);
   } else {
     icon = ac.debt ? 'credit-card' : ST_ACCT_ICON[ac.kind] || 'landmark';
     heroHtml = hiddenAmounts ? cpHiddenHero(first.unit) : recHeroMoney(first.minor, first.unit);
@@ -14329,7 +14329,7 @@ function recCvRateLine(r) { /* the rate, its source, and its age in words */
 }
 function recCvOut() {
   const c = recCvCalc(), cv = REC.cv;
-  const res = c.err ? `<span class="rec-cv-n">${esc(c.err === 'decimals' ? msg('recErrDecimals', { n: recDigits(cv.from), cur: cv.from }) : tr(c.err === 'empty' ? 'Enter an amount.' : 'Enter an amount above zero.'))}</span>` : c.missing ? `<span class="rec-cv-n">${esc(tr('Enter a rate to convert.'))}</span>` : `<span class="rec-cv-v">≈ ${esc(recFmt(c.minor, cv.to))}</span>`;
+  const res = c.err ? `<span class="rec-cv-n">${esc(c.err === 'decimals' ? msg('recErrDecimals', { n: recDigits(cv.from), cur: cv.from }) : tr(c.err === 'empty' ? 'Enter an amount.' : 'Enter an amount above zero.'))}</span>` : c.missing ? `<span class="rec-cv-n">${esc(tr('Enter a rate to convert.'))}</span>` : `<span class="rec-cv-v">≈\u00a0${esc(recFmt(c.minor, cv.to))}</span>`;
   return `<p class="rec-cv-res" role="status" aria-live="polite">${res}</p><p class="rec-cv-rate">${recCvRateLine(c.rate)}</p>`;
 }
 function recCvMan() { const c = recCvCalc(); return c.missing || (REC.cv.rateText.trim() && !c.missing && c.rate.own) ? recField('rec-cv-rate', tr('Enter a rate for this calculation'), REC.cv.rateText, { mode: 'decimal' }) : ''; }
@@ -15283,7 +15283,7 @@ const occUpPrev = recUpRow;
 recUpRow = (u, o = {}) => { /* the row of a planned occurrence: the route is the occurrence sheet; a moved row names its old date */
   if (!u.postponedFrom) return occUpPrev(u, o);
   const tag = `${sf('clock')} ${esc(msg('occPostponedFrom', { date: recDay(u.postponedFrom) }))}`, day = `${esc(tr(u.wd))} ${esc(fixtureDate(u.d + ' ' + u.mo))}`;
-  return row({ key: 'occurrence:' + u.planId + ':' + u.planDate, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${esc(categoryName(u.c))} · ${tag}` : `${day} · ${esc(categoryName(u.c))} · ${tag}`, ds: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${msg('occPostponedFrom', { date: recDay(u.postponedFrom) })}`, amt: (u.est && !u.rest && !hiddenAmounts ? '≈ ' : '') + m(u.v), amt2: u.rest ? esc(tr('Remaining')) : '', route: `rec-plan:${u.planId}:${u.planDate}` });
+  return row({ key: 'occurrence:' + u.planId + ':' + u.planDate, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${esc(categoryName(u.c))} · ${tag}` : `${day} · ${esc(categoryName(u.c))} · ${tag}`, ds: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${msg('occPostponedFrom', { date: recDay(u.postponedFrom) })}`, amt: (u.est && !u.rest && !hiddenAmounts ? '≈\u00a0' : '') + m(u.v), amt2: u.rest ? esc(tr('Remaining')) : '', route: `rec-plan:${u.planId}:${u.planDate}` });
 };
 
 /* ----- the entry draft of one occurrence, Record payment and Record early ----- */
@@ -15343,7 +15343,7 @@ function occCells(p, iso, rule) {
   const isX = p.kind === 'transfer', open = iso === 'open', amt = occAmount(p, iso), s = occState(p, iso), money = recFmt(amt.curMinor, p.cur);
   const note = (s && s.over && s.over.note) || p.note, clamp = rule || open ? '' : occClampLine(p, iso), rep = occRepeats(p) && occMonthly(p.repeat) && occIntended(p) > 28 ? tr((p.repeat.clamp || 'last') === 'skip' ? 'Skip that month' : 'Use the last day of the month') : '';
   const next = rule ? occChainNext(p) : '';
-  return [recCell('Amount', hiddenAmounts ? esc(money) : `${p.est === 'Estimated' ? '≈ ' : ''}${esc(money)}`, { chev: false }),
+  return [recCell('Amount', hiddenAmounts ? esc(money) : `${p.est === 'Estimated' ? '≈\u00a0' : ''}${esc(money)}`, { chev: false }),
     rule ? recCell('Next payment', esc(next ? recordDate(next) : tr('No payment is due')), { chev: false }) : recCell('Due date', esc(open ? tr('No date') : recordDate(iso)), { chev: false, sub: clamp ? esc(clamp) : '' }),
     recCell('Repeats', esc(occRepeats(p) ? occRepeatLine(p) : recRepeatText(p.repeat || { type: 'none' }, p.date)), { chev: false, sub: rep ? esc(rep) : '' }),
     !rule && occRepeats(p) && (occActivePause(p) || p.until) ? recCell('Plan status', `${sf(occRuleWord(p).icon)} ${esc(occRuleWord(p).text)}`, { chev: false }) : '',
@@ -15989,7 +15989,7 @@ recUpRow = (u, o = {}) => { /* the row of a renewal: the event label (Renews or 
   if (!u.sub) return subUpPrev(u, o);
   const label = tr(u.evt === 'first' ? 'First charge' : 'Renews'), extra = u.postponedFrom ? ` · ${esc(msg('occPostponedFrom', { date: recDay(u.postponedFrom) }))}` : '';
   const tag = `${esc(label)}${extra}`, day = `${esc(tr(u.wd))} ${esc(fixtureDate(u.d + ' ' + u.mo))}`;
-  return row({ key: 'occurrence:' + u.planId + ':' + u.planDate, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${esc(categoryName(u.c))} · ${tag}` : `${day} · ${esc(categoryName(u.c))} · ${tag}`, ds: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${label}`, amt: (u.est && !u.rest && !hiddenAmounts ? '≈ ' : '') + m(u.v), amt2: u.rest ? esc(tr('Remaining')) : '', route: `rec-plan:${u.planId}:${u.planDate}` });
+  return row({ key: 'occurrence:' + u.planId + ':' + u.planDate, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${esc(categoryName(u.c))} · ${tag}` : `${day} · ${esc(categoryName(u.c))} · ${tag}`, ds: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${label}`, amt: (u.est && !u.rest && !hiddenAmounts ? '≈\u00a0' : '') + m(u.v), amt2: u.rest ? esc(tr('Remaining')) : '', route: `rec-plan:${u.planId}:${u.planDate}` });
 };
 function subDEntry(s) { /* a row of D.subs: the fixture shape plus the state and the cost */
   const st = subState(s), eur = subMonthlyEur(s), next = subNext(s);
@@ -19267,7 +19267,7 @@ function aieAnswer(scope, run, prior = null) {
   };
   if (data.records.length) {
     if (spend.length) {
-      const total = spend.reduce((s, r) => s + aieSpend(r), 0), top = cats[0], approx = (rs) => cur === 'EUR' && !hiddenAmounts && rs.some((r) => r.orig) ? '≈ ' : ''; /* a total that includes a converted record shows ≈ (DESIGN.md section 6); a GEL answer uses the original amounts */
+      const total = spend.reduce((s, r) => s + aieSpend(r), 0), top = cats[0], approx = (rs) => cur === 'EUR' && !hiddenAmounts && rs.some((r) => r.orig) ? '≈\u00a0' : ''; /* a total that includes a converted record shows ≈ (DESIGN.md section 6); a GEL answer uses the original amounts */
       add('total', total, { records: spend.map((r) => r.id), approx: !!approx(spend), text: msg('aieTotal', { total: approx(spend) + recFmt(total, cur), from: recDay(rng.from), to: recDay(rng.to) }) });
       if (top) add('rank', top[0], { category: top[0], value: top[1], records: spend.filter((r) => r.category === top[0]).map((r) => r.id), second: cats[1] && cats[1][0], text: msg('aieRank', { category: categoryName(top[0]), amount: approx(spend.filter((r) => r.category === top[0])) + recFmt(top[1], cur) }) });
     }
@@ -19330,7 +19330,7 @@ function aieStrip(r, hide) {
 function aieClaim(c) {
   if (c.status === 'withheld') return '';
   const fixed = c.status === 'corrected';
-  return `<div class="aie-claim" data-claim="${esc(c.id)}"><p class="aitxt">${esc(c.text)}</p>${fixed ? `<p class="aie-note"><span class="aie-chip">${esc(tr('Corrected'))}</span>${esc(msg('aieCorrected', { said: recFmt(c.said, c.cur), value: (c.approx && !hiddenAmounts ? '≈ ' : '') + recFmt(c.value, c.cur) }))}</p>` : ''}<button type="button" class="aipill" data-action="aie-evidence:${esc(c.id)}" aria-label="${esc(tr('Evidence') + ': ' + c.text)}">${esc(tr('Evidence'))}</button></div>`;
+  return `<div class="aie-claim" data-claim="${esc(c.id)}"><p class="aitxt">${esc(c.text)}</p>${fixed ? `<p class="aie-note"><span class="aie-chip">${esc(tr('Corrected'))}</span>${esc(msg('aieCorrected', { said: recFmt(c.said, c.cur), value: (c.approx && !hiddenAmounts ? '≈\u00a0' : '') + recFmt(c.value, c.cur) }))}</p>` : ''}<button type="button" class="aipill" data-action="aie-evidence:${esc(c.id)}" aria-label="${esc(tr('Evidence') + ': ' + c.text)}">${esc(tr('Evidence'))}</button></div>`;
 }
 function aieCoverage(r) {
   const cov = r.coverage, state = { included: 'Included', empty: 'Included, no data', off: 'Not selected', preview: 'Not in this preview' };

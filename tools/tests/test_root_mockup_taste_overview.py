@@ -205,7 +205,7 @@ class RootMockupTasteOverviewTests(unittest.TestCase):
             run("S.screen='overview'; render()");
             const diff = run('fmt(D.diff, "EUR", { sign: true })');
             const parts = q('.tile-parts').textContent;
-            assert.ok(parts.startsWith('Cash flow ≈ ' + diff + ' · valuation '), parts); /* the month holds the converted record (BL-1) */
+            assert.ok(parts.startsWith('Cash flow ≈\u00a0' + diff + ' · valuation '), parts); /* the month holds the converted record (BL-1) */
             assert.ok(!parts.includes('Difference'), 'OT-05 (2026-10-14): the tile does not rename the lead Difference; it names the cash flow part');
             run("S.lang='ru'; render()");
             assert.ok(q('.tile-parts').textContent.startsWith('Движение денег '), q('.tile-parts').textContent);

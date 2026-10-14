@@ -789,7 +789,7 @@ console.log(JSON.stringify({est, later}));
 """)
         self.assertNotIn('occ-approve:pl-1:2026-09-24', data['est']['acts'])
         self.assertEqual(data['est']['pay'], 'Record payment')
-        self.assertIn('≈ €60.00', data['est']['text'])
+        self.assertIn('≈\u00a0€60.00', data['est']['text'])
         self.assertNotIn('occ-approve:pl-2:2026-09-30', data['later'])
 
     def test_approve_keeps_the_plan_when_the_save_fails_and_retry_saves_once(self):
@@ -5669,7 +5669,7 @@ console.log(JSON.stringify({r, text: cardText(), label: q('.aians').getAttribute
         self.assertEqual(r['cutoff'], '24 Sep 2026, 9:41')
         self.assertEqual(r['model'], {'identity': 'Apple on-device model on this iPhone', 'route': 'device'})
         self.assertEqual(r['scopeKey'], data['r']['scopeKey'])
-        self.assertIn('You spent ≈ €1,378.22 between 1 Sep and 24 Sep.', data['text'])  # the total holds the converted record (taste audit 2026-10-12, BL-1)
+        self.assertIn('You spent ≈\u00a0€1,378.22 between 1 Sep and 24 Sep.', data['text'])  # the total holds the converted record (taste audit 2026-10-12, BL-1)
         self.assertIn('Housing is the largest category: €752.50.', data['text'])
         self.assertIn('Answered by Apple on-device model on this iPhone', data['text'])
         self.assertIn('Calculated 24 Sep 2026, 9:41', data['text'])
@@ -5746,8 +5746,8 @@ console.log(JSON.stringify({t: claim('total'), k: claim('rank'), text: cardText(
 """)
         self.assertEqual((data['t']['status'], data['t']['value'], data['t']['said']), ('corrected', 137822, 137922))
         self.assertEqual(data['k']['status'], 'checked')
-        self.assertIn('You spent ≈ €1,378.22 between 1 Sep and 24 Sep.', data['text'])  # the total holds the converted record (taste audit 2026-10-12, BL-1)
-        self.assertIn('The answer first said €1,379.22. Your records say ≈ €1,378.22.', data['text'])  # the corrected total holds the converted record (taste audit 2026-10-12, BL-1)
+        self.assertIn('You spent ≈\u00a0€1,378.22 between 1 Sep and 24 Sep.', data['text'])  # the total holds the converted record (taste audit 2026-10-12, BL-1)
+        self.assertIn('The answer first said €1,379.22. Your records say ≈\u00a0€1,378.22.', data['text'])  # the corrected total holds the converted record (taste audit 2026-10-12, BL-1)
         self.assertEqual(data['chip'], ['Corrected'])
 
     def test_a_far_off_total_and_a_wrong_rank_are_withheld_and_never_shown(self):
@@ -6267,7 +6267,7 @@ console.log(JSON.stringify(out));
 aiGo('off'); setScope('aie-period:week'); panel('aistate:example');
 console.log(JSON.stringify({text: cardText(), stale: !!q('.aie-stale')}));
 """)
-        self.assertIn('You spent ≈ €137.97 between 21 Sep and 24 Sep.', data['text'])  # the week holds the converted record (taste audit 2026-10-12, BL-1)
+        self.assertIn('You spent ≈\u00a0€137.97 between 21 Sep and 24 Sep.', data['text'])  # the week holds the converted record (taste audit 2026-10-12, BL-1)
         self.assertFalse(data['stale'])
 
     # ----- records pill and the refusal block -----

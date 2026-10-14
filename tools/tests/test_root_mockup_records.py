@@ -7747,13 +7747,13 @@ console.log(JSON.stringify({page0, first, live, zero, grouped, dec, emp, back, s
         f = data['first']
         self.assertEqual(f['head'], 'Currency converter')
         self.assertEqual(f['focus'], 'rec-cv-amount')
-        self.assertIn('≈ ₾285.71', f['out'])
+        self.assertIn('≈\u00a0₾285.71', f['out'])
         self.assertIn('1 EUR = 2.8571 GEL', f['out'])
         self.assertIn('National Bank of Georgia', f['out'])
         self.assertIn('An estimate. It leaves out fees and the card issuer', f['text'])
-        self.assertIn('≈ ₾714.28', data['live'])
+        self.assertIn('≈\u00a0₾714.28', data['live'])
         self.assertIn('Enter an amount above zero.', data['zero'])
-        self.assertIn('≈ ₾3,527.09', data['grouped'])
+        self.assertIn('≈\u00a0₾3,527.09', data['grouped'])
         self.assertIn('Use up to 2 decimals for EUR.', data['dec'])
         self.assertIn('Enter an amount.', data['emp'])
         self.assertTrue(data['back'])
@@ -7770,7 +7770,7 @@ console.log(JSON.stringify({opts, usd, swapped, missing, manual}));
 """)
         self.assertIn('EUR', data['opts'])
         self.assertIn('KWD', data['opts'])
-        self.assertIn('≈ $108.70', data['usd'])
+        self.assertIn('≈\u00a0$108.70', data['usd'])
         self.assertIn('1 EUR = 1.087 USD', data['usd'])
         self.assertEqual((data['swapped']['from'], data['swapped']['to']), ('USD', 'EUR'))
         self.assertEqual(data['swapped']['focus'], 'rec-cv-swap')
@@ -7795,7 +7795,7 @@ console.log(JSON.stringify({off, stale}));
 run('hiddenAmounts = true'); click('st-open'); click('st-page:currency'); click('rec-convert-open'); const out = q('#rec-cv-out').textContent;
 console.log(JSON.stringify({out}));
 """)
-        self.assertIn('≈ ₾••••', data['out'])
+        self.assertIn('≈\u00a0₾••••', data['out'])
         self.assertIn('1 EUR = 2.8571 GEL', data['out'])
 
     def test_the_currency_level_of_the_form_links_to_the_converter_and_back_returns(self):
