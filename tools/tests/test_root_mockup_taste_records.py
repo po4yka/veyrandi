@@ -132,7 +132,7 @@ class RootMockupTasteRecordsTests(unittest.TestCase):
         """)
         self.assertTrue(data['nwHero'].startswith('≈'), data['nwHero'])
         self.assertEqual(data['week'], '≈ €60.01 less than at this point last week')
-        self.assertTrue(data['nwFoot'].startswith('Difference ≈ +€2,031.78 · valuation'), data['nwFoot'])
+        self.assertTrue(data['nwFoot'].startswith('Cash flow ≈ +€2,031.78 · valuation'), data['nwFoot'])
         self.assertIn('≈ €243.10 of €250.00', data['env'][0])
         self.assertEqual(data['env'][1], '≈ €6.90')
         self.assertIn('Difference ≈ +€2,031.78', data['report'])

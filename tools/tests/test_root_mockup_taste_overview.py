@@ -200,15 +200,15 @@ class RootMockupTasteOverviewTests(unittest.TestCase):
         """)
 
     # MA-10
-    def test_net_worth_tile_names_the_difference_like_the_hero(self):
+    def test_net_worth_tile_names_its_cash_flow_part_not_the_lead_difference(self):
         self.assert_script("""
             run("S.screen='overview'; render()");
             const diff = run('fmt(D.diff, "EUR", { sign: true })');
             const parts = q('.tile-parts').textContent;
-            assert.ok(parts.startsWith('Difference ≈ ' + diff + ' · valuation '), parts); /* the month holds the converted record (BL-1) */
-            assert.ok(!parts.includes('Cash flow'), 'one value has one name');
+            assert.ok(parts.startsWith('Cash flow ≈ ' + diff + ' · valuation '), parts); /* the month holds the converted record (BL-1) */
+            assert.ok(!parts.includes('Difference'), 'OT-05 (2026-10-14): the tile does not rename the lead Difference; it names the cash flow part');
             run("S.lang='ru'; render()");
-            assert.ok(q('.tile-parts').textContent.startsWith('Разница '), q('.tile-parts').textContent);
+            assert.ok(q('.tile-parts').textContent.startsWith('Движение денег '), q('.tile-parts').textContent);
             run("S.lang='en'; render()");
         """)
 

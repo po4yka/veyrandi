@@ -34,3 +34,9 @@ Declined findings are listed here with the reason.
 
 - Red: `test_upcoming_total_names_the_payment_count_that_the_rows_do_not_show`: the header read "€828.89 · 14 days" above three rows of six payments.
 - Fix: the Overview header reads "€828.89 · 6 payments · 14 days" (RU «6 платежей»). Green: the same module, 5 tests. The Planning Upcoming block lists every day, so it keeps its header.
+
+## OT-05 Net worth tile text
+
+- Red: `test_net_worth_tile_does_not_rename_the_lead_difference`: the tile line read "Difference ≈ +€2,031.78 · valuation +€44.00", the lead hero again.
+- Fix: the line reads "Cash flow ≈ +€2,031.78 · valuation +€44.00" (RU «Движение денег»). The mark was added by the estimate commit, so each figure carries one mark. Three older tests (tiles, taste_overview, taste_records) asserted the old name MA-10 and changed with the finding.
+- Green: the same module, 6 tests; tiles 30, taste 40.

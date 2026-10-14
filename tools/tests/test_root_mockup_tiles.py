@@ -113,7 +113,7 @@ console.log(JSON.stringify({cols: page.document.querySelector('.app').getAttribu
     def test_net_worth_splits_the_change_into_cash_flow_and_valuation(self):
         data = browser("console.log(JSON.stringify({t: tile('Net worth'), diff: page.run('D.diff'), valuation: page.run('D.valuation'), growth: page.run('D.growth')}));")
         self.assertEqual(D(str(data['diff'])) + D(str(data['valuation'])), D(str(data['growth'])))
-        self.assertEqual(data['t']['foot'], f"Difference ≈ +€{D(str(data['diff'])):,.2f} · valuation +€{D(str(data['valuation'])):,.2f}")  # BL-1: the Difference holds the converted record
+        self.assertEqual(data['t']['foot'], f"Cash flow ≈ +€{D(str(data['diff'])):,.2f} · valuation +€{D(str(data['valuation'])):,.2f}")  # BL-1: the Difference holds the converted record
 
     def test_net_worth_columns_are_the_monthly_change_of_the_snapshots(self):
         data = browser("console.log(JSON.stringify({t: tile('Net worth'), trend: page.run('D.trend'), now: page.run('D.netWorth')}));")

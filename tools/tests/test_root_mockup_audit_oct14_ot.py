@@ -104,6 +104,16 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.ok(/828,89\\s€\\s*·\\s*6 платежей\\s*·\\s*14 дней/.test(head()), 'RU: ' + head());
         """)
 
+    # OT-05
+    def test_net_worth_tile_does_not_rename_the_lead_difference(self):
+        self.assert_script("""
+            const foot = () => text('section.tile[aria-label="' + run("tr('Net worth')") + '"] .tile-parts');
+            assert.equal(foot(), 'Cash flow ≈ +€2,031.78 · valuation +€44.00');
+            assert.ok(!/Difference/.test(text('section.tile[aria-label="Net worth"]')), 'the lead keeps the name Difference alone');
+            run("S.lang='ru'; render()");
+            assert.ok(/^Движение денег ≈\\s?\\+2\\s?031,78\\s€/.test(foot()), 'RU: ' + foot());
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()
