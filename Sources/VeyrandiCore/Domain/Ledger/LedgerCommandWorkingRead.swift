@@ -13,6 +13,8 @@ struct LedgerCommandWorkingRead {
     var budgets: [BudgetPlan]
     var targets: [FundingTarget]
     var goals: [SavingsGoal]
+    var allocations: [FundingAllocation]
+    let sourceBook: LedgerBook
 
     init(book: LedgerBook) {
         spaceID = book.spaceID
@@ -27,6 +29,7 @@ struct LedgerCommandWorkingRead {
         counterparties = book.catalog.counterparties
         budgets = book.planning.budgets
         targets = book.planning.targets; goals = book.planning.goals
+        allocations = book.planning.allocations; sourceBook = book
     }
 
     func metadata(for target: LedgerEntityReference) -> RecordMetadata? {
@@ -37,9 +40,17 @@ struct LedgerCommandWorkingRead {
         case .event(let ref): events.first { $0.id == ref.id }?.metadata
         case .category(let ref): categories.first { $0.id == ref.id }?.metadata
         case .counterparty(let ref): counterparties.first { $0.id == ref.id }?.metadata
+        case .budget, .fundingTarget, .goal, .fundingAllocation: planningMetadata(for: target)
+        default: nil
+        }
+    }
+
+    private func planningMetadata(for target: LedgerEntityReference) -> RecordMetadata? {
+        switch target {
         case .budget(let ref): budgets.first { $0.budget.id == ref.id }?.budget.metadata
         case .fundingTarget(let ref): targets.first { $0.id == ref.id }?.metadata
         case .goal(let ref): goals.first { $0.id == ref.id }?.metadata
+        case .fundingAllocation(let ref): allocations.first { $0.id == ref.id }?.metadata
         default: nil
         }
     }
@@ -63,7 +74,7 @@ struct LedgerCommandWorkingRead {
         case .event(let value): try updateEvent(value, at: instant)
         case .category(let value): try updateCategory(value, at: instant)
         case .counterparty(let value): try updateCounterparty(value, at: instant)
-        case .budget, .fundingTarget, .goal: try updatePlanningOwner(operation, at: instant)
+        case .budget, .fundingTarget, .goal, .receivedCashAssignment: try updatePlanningOwner(operation, at: instant)
         case .trashEvents(let ids):
             try removeEvents(ids, command: command, at: instant)
         case .restore(let id):

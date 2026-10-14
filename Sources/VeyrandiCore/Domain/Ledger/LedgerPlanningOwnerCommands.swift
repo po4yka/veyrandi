@@ -6,6 +6,7 @@ extension LedgerCommandWorkingRead {
         case .budget(let value): try updateBudget(value, at: instant)
         case .fundingTarget(let value): try updateFundingTarget(value, at: instant)
         case .goal(let value): try updateGoal(value, at: instant)
+        case .receivedCashAssignment(let value): try acceptReceivedCash(value, at: instant)
         default: throw DomainValidationError.invalidValue("planning owner operation")
         }
     }
@@ -17,6 +18,7 @@ extension LedgerCommandOperation {
         case .budget(let value): try value.budget.metadata.require(spaceID: spaceID)
         case .fundingTarget(let value): try value.metadata.require(spaceID: spaceID)
         case .goal(let value): try value.metadata.require(spaceID: spaceID)
+        case .receivedCashAssignment(let value): try value.allocation.metadata.require(spaceID: spaceID)
         default: throw DomainValidationError.invalidValue("planning owner operation")
         }
     }
@@ -38,6 +40,9 @@ extension LedgerBook {
         case .goal(let ref):
             before = planning.goals.first { $0.id == ref.id }.map { .goal($0) }
             after = next.goals.first { $0.id == ref.id }.map { .goal($0) }
+        case .fundingAllocation(let ref):
+            before = planning.allocations.first { $0.id == ref.id }.map { .fundingAllocation($0) }
+            after = next.allocations.first { $0.id == ref.id }.map { .fundingAllocation($0) }
         default: return nil
         }
         guard let before, let after, before != after else { return nil }

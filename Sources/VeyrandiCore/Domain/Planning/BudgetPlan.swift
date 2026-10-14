@@ -90,8 +90,12 @@ public struct PlanningCatalog: Hashable, Sendable {
     public let budgets: [BudgetPlan]
     public let targets: [FundingTarget]
     public let goals: [SavingsGoal]
-    public init(budgets: [BudgetPlan] = [], targets: [FundingTarget] = [], goals: [SavingsGoal] = []) {
-        self.budgets = budgets; self.targets = targets; self.goals = goals
+    public let allocations: [FundingAllocation]
+    public init(
+        budgets: [BudgetPlan] = [], targets: [FundingTarget] = [], goals: [SavingsGoal] = [],
+        allocations: [FundingAllocation] = []
+    ) {
+        self.budgets = budgets; self.targets = targets; self.goals = goals; self.allocations = allocations
     }
 
     func validate(spaceID: SpaceID, accounts: [Account], units: [AccountUnit], categories: [Category]) throws {

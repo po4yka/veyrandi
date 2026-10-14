@@ -80,6 +80,10 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
             return try .init(application: application, read: engineRead(application.book, identity: identity))
         }
         guard current.book.generation == expectedGeneration else { throw DomainValidationError.conflict }
+        let currentBasis = try identity.basis(generation: current.book.generation)
+        for case .receivedCashAssignment(let review) in command.operations where review.basis != currentBasis {
+            throw DomainValidationError.conflict
+        }
         let application = try current.book.applying(command, at: instant)
         let encoded = try LedgerArchive.encode(application.book)
         // Validate the exact representation before changing the command context.

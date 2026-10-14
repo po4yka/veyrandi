@@ -10,6 +10,7 @@
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @State private var editor: GoalEditorRoute?
+        @State private var assignment: GoalAssignmentRoute?
         private var source: NativeGoalSource? {
             guard let goal = ledger.book?.planning.goals.first(where: { $0.id == goalID }),
                 let target = ledger.book?.planning.targets.first(where: { $0.id == goal.target.id })
@@ -22,6 +23,19 @@
                 if let source {
                     terms(source)
                     progress
+                    if source.goal.metadata.state.isActive, source.target.metadata.state.isActive {
+                        Section {
+                            Button {
+                                guard let day = NativeFinancialDay.current() else { return }
+                                assignment = .init(
+                                    input: .init(
+                                        goal: source, cutoff: day, timeZoneIdentifier: TimeZone.current.identifier))
+                            } label: {
+                                Text.shell("Assign cash")
+                            }
+                            .accessibilityIdentifier("native.goal.assign")
+                        }
+                    }
                 } else {
                     Text.shell("Unavailable")
                 }
@@ -42,6 +56,7 @@
                 }
             }
             .sheet(item: $editor) { route in NativeGoalForm(input: route.input, locale: locale) }
+            .sheet(item: $assignment) { route in NativeGoalAssignmentForm(input: route.input, locale: locale) }
         }
 
         private func terms(_ source: NativeGoalSource) -> some View {
@@ -69,17 +84,20 @@
                     quantity("Funded", value.funded, identifier: "native.goal.funded")
                     quantity("Still needed", value.needed, identifier: "native.goal.needed")
                     quantity("Overfunded", value.overfunded, identifier: "native.goal.overfunded")
+                    money("Unassigned pool", evaluation?.funding.unassigned, identifier: "native.goal.unassigned")
                 }
             } else {
                 Text.shell("Goal source inputs are incomplete.").foregroundStyle(.secondary)
             }
         }
 
+        private var evaluation: NativeGoalEvaluation? {
+            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current() else { return nil }
+            return try? NativeGoalAnalysis.evaluate(goalID: goalID, read: read, cutoff: cutoff)
+        }
+
         private var completeProgress: GoalProgress.Result? {
-            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current(),
-                let result = try? NativeGoalAnalysis.evaluate(goalID: goalID, read: read, cutoff: cutoff).progress,
-                result.coverage == .complete
-            else { return nil }
+            guard let result = evaluation?.progress, result.coverage == .complete else { return nil }
             return result
         }
 

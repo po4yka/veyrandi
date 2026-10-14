@@ -213,6 +213,62 @@ struct NativeEntrySessionTests {
         #expect(entry.ledger.book?.journal.count == 2)
     }
 
+    @Test func assignmentOwnUnknownReceiptSurvivesReloadAndReplaysAfterMidnight() async throws {
+        let (entry, repository, _) = try await harness()
+        let owner = try goalReview(entry.ledger)
+        #expect(await entry.ledger.commit(owner.command, expectedGeneration: owner.expectedGeneration, at: Date()))
+        let review = NativeGoalAssignmentSubmission(ledger: entry.ledger)
+        let prepared = try assignmentReview(entry.ledger)
+        #expect(review.prepare(prepared))
+        await repository.setFailures(acknowledgement: true, read: true)
+        await review.submit(at: Date())
+        #expect(review.failure == .unknownOutcome)
+        #expect(!review.canClose)
+        #expect(!review.reviewAgain())
+        #expect(review.pending == prepared)
+        await repository.setFailures(acknowledgement: false, read: false)
+        await entry.ledger.load()
+        #expect(entry.ledger.failure == nil)
+        #expect(review.failure == .unknownOutcome)
+        await review.submit(at: Date().addingTimeInterval(86_400))
+        #expect(review.saved)
+        #expect(review.canClose)
+        #expect(review.failure == nil)
+        #expect(review.pending == prepared)
+        #expect(entry.ledger.book?.planning.allocations.count == 1)
+        #expect(entry.ledger.book?.journal.count == 3)
+    }
+
+    @Test func assignmentDoesNotInheritAnotherCommandFailure() async throws {
+        let (entry, repository, _) = try await harness()
+        let owner = try goalReview(entry.ledger)
+        #expect(await entry.ledger.commit(owner.command, expectedGeneration: owner.expectedGeneration, at: Date()))
+        let prepared = try assignmentReview(entry.ledger)
+        await repository.setFailures(acknowledgement: true, read: true)
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        #expect(entry.ledger.failure == .unknownOutcome)
+        let review = NativeGoalAssignmentSubmission(ledger: entry.ledger)
+        #expect(review.prepare(prepared))
+        #expect(review.failure == nil)
+        #expect(review.canClose)
+        #expect(!review.saved)
+    }
+
+    private func assignmentReview(_ ledger: NativeLedgerSession) throws -> NativeGoalAssignmentPrepared {
+        let read = try #require(ledger.financialRead)
+        let goal = try #require(read.ledger.planning.goals.first)
+        let target = try #require(read.ledger.planning.targets.first { $0.id == goal.target.id })
+        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+        let parts = calendar.dateComponents([.year, .month, .day], from: Date())
+        let day = try FinancialDate(year: #require(parts.year), month: #require(parts.month), day: #require(parts.day))
+        var input = try NativeGoalAssignmentInput(
+            goal: .init(goal: goal, target: target), cutoff: day, timeZoneIdentifier: "UTC")
+        input.source = .pool
+        return try NativeGoalAssignmentPreparation.prepare(
+            input, amount: Money("100", currency: .eur),
+            read: read, deviceID: ledger.deviceID, at: Date())
+    }
+
     private func goalReview(_ ledger: NativeLedgerSession) throws -> NativeGoalPrepared {
         let read = try #require(ledger.financialRead)
         var input = NativeGoalInput(spaceID: ledger.spaceID)
