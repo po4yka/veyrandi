@@ -19,6 +19,11 @@
             List {
                 Section {
                     selectionActions
+                    if hidden && isSearchPresented {
+                        Text.shell("Amounts are hidden. Search does not match amounts.")
+                            .font(.footnote).foregroundStyle(Color.primary)
+                            .accessibilityIdentifier("native.transactions.hiddenSearch")
+                    }
                     Button {
                         filtersPresented = true
                     } label: {
@@ -104,7 +109,10 @@
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityValue(Text.shell(selected.contains(event.id) ? "Selected" : "Not selected"))
+                        .modifier(
+                            NativeTransactionSelectionValue(
+                                selecting: selecting, selected: selected.contains(event.id))
+                        )
                         .accessibilityIdentifier("native.transaction.\(event.id.rawValue.uuidString)")
                     }
                 }
@@ -129,6 +137,18 @@
                 }
                 .disabled(selected.isEmpty)
                 .accessibilityIdentifier("native.transactions.trashSelection")
+            }
+        }
+    }
+
+    private struct NativeTransactionSelectionValue: ViewModifier {
+        let selecting: Bool
+        let selected: Bool
+        @ViewBuilder func body(content: Content) -> some View {
+            if selecting {
+                content.accessibilityValue(Text.shell(selected ? "Selected" : "Not selected"))
+            } else {
+                content
             }
         }
     }

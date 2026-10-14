@@ -12963,6 +12963,23 @@
           }
         }
       }
+    },
+    "Amounts are hidden. Search does not match amounts." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amounts are hidden. Search does not match amounts."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Суммы скрыты. Поиск не учитывает суммы."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
