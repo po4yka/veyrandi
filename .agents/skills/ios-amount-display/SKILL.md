@@ -12,9 +12,10 @@ difference.
 | Rule | Owner |
 | --- | --- |
 | Hero figure: Geist Bold, tabular digits, symbol at 0.58, one line, U+2212 sign | DESIGN.md section 2, `openspec/specs/summary-card/spec.md` |
-| Exact values; whole units only on a compact surface with an exact accessible value | DESIGN.md section 2 (owner decision 2026-10-05) |
+| Exact values; whole units only on a compact surface with an exact accessible value; minor units, zero, large values, shrink floor, symbol or code | DESIGN.md section 2, Number display (owner decision 2026-10-05) |
+| Estimates: "≈" and a no-break space before each estimated or converted figure; the word Estimate once, in the hero caption | DESIGN.md section 2, Number display (owner decision 2026-10-14) |
 | Sign and color by record type | DESIGN.md section 6 |
-| Percent precision and the Russian narrow no-break space | DESIGN.md section 4 (owner decision 2026-10-11) |
+| Percent precision (whole on compact surfaces, two decimals in full views, spoken equals shown) and the Russian percent space | DESIGN.md section 4 (owner decisions 2026-10-11 and 2026-10-14) |
 | Hidden mode: no amount, sign, direction word, or one-sign chart part | DESIGN.md sections 2 and 12, [ios-privacy](../ios-privacy/SKILL.md) |
 | Locale and currency are independent; ISO codes disambiguate; locale-aware input | `docs/features/experience/f-083-locale-calendar-currency.md`, `docs/journeys/experience/j-047-locale-accessibility-and-events.md` |
 | Arithmetic, conversion, and the one rounding step | `docs/numerical-contracts.md` |
