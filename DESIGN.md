@@ -1256,10 +1256,13 @@ fails the check.
 | Pair | Floor | IC floor |
 | --- | --- | --- |
 | Text: `--label`, `--label2`, `--cap`, the lead inks, and `--tint` on each surface and fill of the mode; status text on each surface; `--on-tint` on `--tint`; white on `--cv-deep` | 4.5:1 | 7:1 |
-| Large text: the system-drawn bold white label on the light-appearance tint | 3:1 | 3:1 |
+| Large text: only a system-drawn bold label that the app cannot recolor, white on the light-appearance tint | 3:1 | 3:1 |
 | Graphics: `--ink`, `--neutral`, and `--c-*` on each surface; `--c-*` on its tile and on `--track`; `--on-identity` on each `--c-*`; a status glyph on `--fill` and `--fill2` | 3:1 | 3:1 |
 
-An IC value never has less contrast than its normal value. `--label3` and the
+The pair white on the light-appearance tint has one floor per drawer: 4.5:1 where the
+app draws the label (`--on-tint` on `--tint`), and 3:1 only where the system draws
+it. The app sets the on-tint color explicitly wherever it can. An IC value never has
+less contrast than its normal value. `--label3` and the
 track against its surface are exempt. The gate checks these surfaces: `#FFFFFF`
 and `#F2F2F7` in light appearance; `#000000`, `#1C1C1E`, and `#2C2C2E` in dark
 appearance; and the Ink lead `#131315`.
@@ -1496,17 +1499,14 @@ Accessibility is part of every screen contract:
   longer than the English text.
 
 **Owner decision (2026-10-13):** contrast has numeric floors and a failing gate. This
-replaces the contrast decision of 2026-10-06. Text meets 4.5:1 on its surface;
-large text and graphics, such as chart marks, category rings, and status glyphs,
-meet 3:1. Under Increase Contrast, text meets 7:1, and an Increase Contrast value
-never has less contrast than its normal value. Each custom color has its own
-Increase Contrast values. `--label3` is only for disabled or decorative content and
-is exempt, as is a chart track against its surface. `tools/color_tokens.py --gate`
-gates the stored tokens, and
-`.agents/skills/ios-html-mockup/scripts/token-matrix.py --gate` gates the tokens of
-a mockup page; section 9 lists the pairs and surfaces. A gate finding fails the
-check. Check normal and one larger text size for layout changes. Select VoiceOver, contrast settings, input, and motion checks when those
-behaviors change. Use the [accessibility skill](.agents/skills/ios-accessibility/SKILL.md)
+replaces the contrast decision of 2026-10-06. Section 9 (Contrast floors and the
+gate) is the one place that lists the floors, the pairs, and the surfaces. An
+Increase Contrast value never has less contrast than its normal value, and each
+custom color has its own Increase Contrast values. `--label3` is only for disabled or
+decorative content and is exempt, as is a chart track against its surface. Both gate
+commands of section 9 fail the check on a finding. Check normal and one larger text
+size for layout changes. Select VoiceOver, contrast settings, input, and motion
+checks when those behaviors change. Use the [accessibility skill](.agents/skills/ios-accessibility/SKILL.md)
 for the available checks, without an exhaustive combination matrix.
 Menu actions have a reachable visible route; custom actions have meaningful labels.
 
