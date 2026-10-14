@@ -346,6 +346,17 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.ok(sheet().getAttribute('data-stack'), 'and selects the large detent in the same update');
         """)
 
+    # OT-13
+    def test_a_docked_save_bar_stacks_above_sticker_marks_in_the_form(self):
+        source = MOCKUP.read_text(encoding="utf-8")
+        sticker = re.search(r"\.chip\.sticker \.stk\{[^}]*z-index:(\d+)", source)
+        self.assertTrue(sticker, "the sticker mark has a stacking level")
+        for selector in (r"\.preview-sheet \.rec-dock", r"\.preview-sheet \.st-dock"):
+            rule = re.search(selector + r"\{([^}]*)\}", source)
+            self.assertTrue(rule, selector)
+            level = re.search(r"z-index:(\d+)", rule.group(1))
+            self.assertTrue(level and int(level.group(1)) > int(sticker.group(1)), selector + " stacks above the sticker mark")
+
 
 if __name__ == "__main__":
     unittest.main()

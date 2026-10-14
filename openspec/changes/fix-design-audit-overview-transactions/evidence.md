@@ -134,3 +134,9 @@ Declined findings are listed here with the reason.
 - Red: `test_the_add_chooser_is_a_medium_sheet_short_pickers_are_not_large_and_template_rows_align`: the chooser sheet filled the screen (882 pt, DESIGN.md section 6 says medium), the Type list and attachment sources were large sheets, and a template row lead sat at 9 pt against 16 pt in Repeat recent (the `.ic` wrapper of `recTplLead`).
 - Fix: the chooser carries `data-detent="medium"` (iPhone max height 60%, the body scrolls; the form still selects the large detent in the same update); `rec:type` and `rec:attach-src` are sized to their content; a template row uses the same tile lead as a repeat-recent row.
 - Green: audit module 26 tests; records (455), taste_records, p1 pass; the p1 test for chart widths now expects the content width (400 large, 335 compact), a consequence of the earlier chart viewBox commit. Renders: `add-before.png`, `add-after.png`.
+
+## OT-13 Edit record sticker over the Save bar
+
+- Red: `test_a_docked_save_bar_stacks_above_sticker_marks_in_the_form`: the sticker mark has z-index 1 and the docked bars (`.rec-dock`, `.st-dock`) had none, so a trip sticker scrolling under the bar painted over it.
+- Fix: both docked bars take z-index 2. Layout-only; the stacking order is read from the style rules (no render of the trip form was taken).
+- Green: audit module 27 tests.

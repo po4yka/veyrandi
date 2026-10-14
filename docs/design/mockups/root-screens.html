@@ -1254,7 +1254,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 @media (prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
 .preview-sheet[data-stack=settings]{height:calc(100% - 66px)}
 /* the entity form (account, category, tag, template): the docked button stays in view and its reason says why it is grey; the symbol grid keeps 56 pt targets */
-.preview-sheet .st-dock{position:sticky;bottom:0;display:flex;flex-direction:column;gap:8px;margin:16px -20px -26px;padding:10px 20px 34px;background:var(--sheet);border-top:.5px solid var(--sep)}
+.preview-sheet .st-dock{position:sticky;z-index:2;bottom:0;display:flex;flex-direction:column;gap:8px;margin:16px -20px -26px;padding:10px 20px 34px;background:var(--sheet);border-top:.5px solid var(--sep)}
 .preview-sheet .st-dock .why{font:400 13px/1.35 var(--font-content);color:var(--label2);text-align:center;margin:0;min-height:1.35em}
 .preview-sheet .st-dock .go{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:26px;border:0;padding:0 26px;margin:0;background:var(--tint);color:var(--on-tint);font:600 17px var(--font-content);cursor:pointer}
 .preview-sheet .st-dock .go[aria-disabled=true]{background:var(--fill);color:var(--label3);cursor:default}
@@ -1373,7 +1373,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet .rec-sugg button{min-height:44px;border-radius:22px;padding:6px 14px;background:var(--fill2);color:var(--label);font:500 15px var(--font-content);overflow-wrap:anywhere;text-align:left}
 .preview-sheet .rec-datecap{margin:-8px 16px 14px;font:400 13px/1.4 var(--font-content);color:var(--label2);display:flex;gap:6px;align-items:flex-start}.preview-sheet .rec-datecap:empty{display:none}
 .preview-sheet .rec-datecap .sf{flex:none;margin-top:2px;font-size:14px;color:var(--warn)}
-.preview-sheet .rec-dock{position:sticky;bottom:-26px;display:flex;flex-direction:column;gap:8px;margin:16px -20px -26px;padding:10px 20px 34px;background:var(--sheet);border-top:.5px solid var(--sep)}
+.preview-sheet .rec-dock{position:sticky;z-index:2;bottom:-26px;display:flex;flex-direction:column;gap:8px;margin:16px -20px -26px;padding:10px 20px 34px;background:var(--sheet);border-top:.5px solid var(--sep)}
 .preview-sheet .rec-dock .why{font:400 13px/1.35 var(--font-content);color:var(--label2);text-align:center;margin:0;min-height:1.35em}
 .preview-sheet .rec-dock .go{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:26px;border:0;padding:0 26px;margin:0;background:var(--tint);color:var(--on-tint);font:600 17px var(--font-content);cursor:pointer}
 .preview-sheet .rec-dock .go[aria-disabled=true]{background:var(--fill);color:var(--label3);cursor:default}
