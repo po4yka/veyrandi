@@ -184,3 +184,7 @@ Declined findings are listed here with the reason.
 - Tests that clicked the old pills now open the row menu first (actions, signature, p1, settings); the Add label test (OT-27) and the filter token width (OT-20) were updated in the same run.
 - Green: audit module 34 tests; actions, localization, audit_p3, tiles, cashflow, settings pass; the signature, p1 customize tests pass. Renders: `cust-after.png`, `cust-menu.png`.
 - Hand-off: the native symbols for Move to top and Move to bottom are `arrow.up.to.line` and `arrow.down.to.line`; the mockup symbol table has no outline for them, so it uses `arrow.up.circle` and `arrow.down.circle`.
+
+## OT-16 Search: declined
+
+- Declined for this change. The finding is an Improvement: make the search field live, with scope tokens. The toolbar magnifier is the access to search once the field has scrolled away (the pinned-search pattern), so removing it would lose a path. A live inline field replaces the sheet flow that about 60 records tests and the search recents depend on, and the scope token syntax is not defined by DESIGN.md. Recommendation for a later change: one OpenSpec change with an owner decision on token syntax, then a live field that keeps the toolbar item for the scrolled state.
