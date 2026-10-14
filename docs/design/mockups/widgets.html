@@ -425,7 +425,7 @@ const RU = {
   'Bank · EUR': 'Банк · EUR', Bank: 'Банк', 'Cash · EUR + GEL': 'Наличные · EUR + GEL',
   'Ahead of pace': 'Быстрее темпа', 'Over budget': 'Бюджет превышен', 'Weekly expense totals': 'Расходы по неделям', income: 'доход', Updated: 'Обновлено в',
   'Spent of planned': 'Потрачено из плана', 'Nothing recorded yet': 'Пока ничего не учтено',
-  'Open to view': 'Откройте, чтобы посмотреть', 'Data date': 'Дата данных', Locked: 'Заблокировано', 'Open to unlock': 'Откройте, чтобы разблокировать',
+  'Open to view': 'Откройте, чтобы посмотреть', Locked: 'Заблокировано', 'Open to unlock': 'Откройте, чтобы разблокировать',
   'Nothing<br>planned': 'Планов<br>нет', Incomplete: 'Неполный итог', '1 rate missing': 'Нет 1 курса', Placeholder: 'Заполнитель', 'Sep · 00 days left': 'сент. · осталось 00 дней',
   'Budget, loading': 'Бюджет, загрузка', 'Budget, locked': 'Бюджет, заблокировано', 'Upcoming, nothing planned in the next 14 days': 'Предстоящие платежи, на ближайшие 14 дней ничего не запланировано',
   'Accounts, incomplete total, one rate missing': 'Счета, неполный итог, нет одного курса',
@@ -483,7 +483,8 @@ const MSG = {
   rectGen: ['{name}, September: {days} left', '{name}, сентябрь: осталось {days}'],
   rect2Amt: ['{name}: {n}, {day}, {v}; next: {n2}, {day2}', '{name}: {n}, {day}, {v}; далее: {n2}, {day2}'],
   rect2Gen: ['{name}: {week}; next on {day}', '{name}: {week}; следующий — {day}'],
-  sbCash: ['{name}, data date {date}, open to view', '{name}, данные на {date}, откройте, чтобы посмотреть'],
+  sbCash: ['{name}, {period}, as of {date}, open to view', '{name}, {period}, на {date}, откройте, чтобы посмотреть'],
+  asOf: ['As of {date}', 'На {date}'],
   sbBudget: ['{name}, September, {days} left', '{name}, сентябрь, осталось {days}'],
 };
 /* a shorter Russian name where a small widget or a Lock Screen title has no room for the block name */
@@ -760,7 +761,7 @@ const ccBoard = () => `<div class="cc"><div class="ctl sq"><span class="sym">${s
 function standbyBoard() {
   const date = dayMonth(TODAY.iso, TODAY.label);
   const content = S.lockAmounts && !S.hidden ? WIDGETS.cash.s() + WIDGETS.budget.s()
-    : `<a class="w w-s" href="#" aria-label="${esc(M('sbCash', { name: T('Cash flow'), date }))}">${wh('Cash flow', '', true)}<div class="bigdays">${esc(date)}</div><div class="wc">${T('Data date')} · ${T('Open to view')}</div></a>
+    : `<a class="w w-s" href="#" aria-label="${esc(M('sbCash', { name: T('Cash flow'), period: T('September'), date }))}">${wh('Cash flow', T('Sep'), true)}<div class="bigdays">${esc(M('asOf', { date }))}</div><div class="wc">${T('Open to view')}</div></a>
        <a class="w w-s" href="#" aria-label="${esc(M('sbBudget', { name: T('Budget'), days: saidDays(TODAY.daysLeft) }))}">${wh('Budget', T('Sep'))}<div class="bigdays">${M('daysLeft', { days: saidDays(TODAY.daysLeft) })}</div><div class="wc">${T('Open to view')}</div></a>`;
   return `<div class="standby"><div class="sb"><div class="app-inner app dark" data-pal="${S.pal}">${content}</div><span class="rv">StandBy</span></div><div class="sb night"><div class="app-inner app dark" data-pal="${S.pal}">${content}</div><span class="rv">Night mode</span></div></div>`;
 }

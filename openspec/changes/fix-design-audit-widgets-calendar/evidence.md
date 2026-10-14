@@ -22,3 +22,9 @@ Render files are in `.local-output/fix-widgets-calendar/` (ignored by git).
 - Red: `test_widgets_audit_oct14`: 2 expected failures (hidden Budget medium and large drew a chart; captions printed "Amounts hidden").
 - Green: the module, 8 passed; `test_widget*.py` passed.
 - Render: `wc07-after.png` (hidden Budget small, large: no stray line, the days left, the rows at the bottom edge).
+
+## WC-08 Generic StandBy Cash flow
+
+- Red: `test_widgets_audit_oct14`: 1 expected failure (the bare date and "Data date").
+- Green: the module, 9 passed; `test_widget*.py`: 18 passed (the generic StandBy privacy test still passes).
+- Render: `wc08-after.png`.

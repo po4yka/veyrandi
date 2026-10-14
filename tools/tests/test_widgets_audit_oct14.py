@@ -138,6 +138,19 @@ class WidgetsAuditOct14(unittest.TestCase):
             assert.ok(/Sep · Difference/.test(text('WIDGETS.cash.s()')), 'the caption still names the figure');
         """)
 
+    # WC-08: the generic StandBy Cash flow states its period and the data date in plain words.
+    def test_wc08_generic_standby_cash_flow_names_period_and_date(self):
+        self.run_script("""
+            app.run('S.lockAmounts = false; S.hidden = false;');
+            const d = html('standbyBoard()');
+            const cash = d.querySelectorAll('.sb')[0].querySelectorAll('.w')[0];
+            assert.ok(/Sep/.test(cash.querySelector('.wh').textContent), 'the period sits in the header like Budget');
+            assert.ok(cash.querySelector('.bigdays').textContent === 'As of 24 Sep', cash.querySelector('.bigdays').textContent);
+            assert.ok(!/Data date/.test(cash.textContent), cash.textContent);
+            assert.ok(/Open to view/.test(cash.textContent));
+            assert.ok(/September, as of 24 September|as of 24 Sep/.test(cash.getAttribute('aria-label')), cash.getAttribute('aria-label'));
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()
