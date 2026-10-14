@@ -40,3 +40,9 @@ Declined findings are listed here with the reason.
 - Red: `test_net_worth_tile_does_not_rename_the_lead_difference`: the tile line read "Difference ≈ +€2,031.78 · valuation +€44.00", the lead hero again.
 - Fix: the line reads "Cash flow ≈ +€2,031.78 · valuation +€44.00" (RU «Движение денег»). The mark was added by the estimate commit, so each figure carries one mark. Three older tests (tiles, taste_overview, taste_records) asserted the old name MA-10 and changed with the finding.
 - Green: the same module, 6 tests; tiles 30, taste 40.
+
+## OT-06 Top spending tile figure
+
+- Red: `test_top_spending_figure_names_its_category_not_the_week`: the line above the figure read "This week" over ≈ €90.95, which is only Groceries (the Week tile shows €137.97).
+- Fix: the line reads "Groceries this week" (RU «Продукты на этой неделе») and the foot reads "66% of this week". The empty state keeps "This week". Older tiles tests changed with the text.
+- Green: audit module 7 tests, tiles 30, taste 40, localization 13. Render: `.local-output/fix-ot/tiles-after.png`.

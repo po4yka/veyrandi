@@ -83,7 +83,7 @@ class AuditOct14OvertimeTests(unittest.TestCase):
         self.assert_script("""
             const stage = () => text('#stage');
             const tile = (name) => text('section.tile[aria-label="' + name + '"]');
-            assert.ok(/Spent this week/.test(tile('Week')) && /This week/.test(tile('Top spending')) && /Change this month/.test(tile('Net worth')), 'the current period: the current week and the month to date');
+            assert.ok(/Spent this week/.test(tile('Week')) && /this week/.test(tile('Top spending')) && /Change this month/.test(tile('Net worth')), 'the current period: the current week and the month to date');
             const week = run("JSON.stringify(ovWeekDays().map(x => x.iso))"), top = run("JSON.stringify(ovWeekCats().cats.map(c => c[0]))");
             assert.equal(week, '["2026-09-21","2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-26","2026-09-27"]', 'Week and Top spending read one window');
             assert.ok(run("ovWeekCats().total") > 0 && run("ovWeekCats().cats.every(([, v]) => v > 0)"), 'Top spending is built from that window: ' + top);
@@ -112,6 +112,21 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.ok(!/Difference/.test(text('section.tile[aria-label="Net worth"]')), 'the lead keeps the name Difference alone');
             run("S.lang='ru'; render()");
             assert.ok(/^Движение денег ≈\\s?\\+2\\s?031,78\\s€/.test(foot()), 'RU: ' + foot());
+        """)
+
+    # OT-06
+    def test_top_spending_figure_names_its_category_not_the_week(self):
+        self.assert_script("""
+            const tile = () => q('section.tile[aria-label="' + run("tr('Top spending')") + '"]');
+            const scope = () => tile().querySelector('.tile-k').textContent, foot = () => tile().querySelector('.tile-top').textContent;
+            assert.equal(scope(), 'Groceries this week', 'the line above the figure names the category');
+            assert.equal(tile().querySelector('.hero').textContent.replace(/\\s/g, ''), '≈€90.95');
+            assert.equal(foot(), '66% of this week');
+            run("S.lang='ru'; render()");
+            assert.equal(scope(), 'Продукты на этой неделе', scope());
+            assert.ok(/^66\\s%\\sнедели$/.test(foot()), foot());
+            run("S.lang='en'; selectReviewScenario('empty'); render()");
+            assert.equal(scope(), 'This week', 'with no spending the scope line names the week');
         """)
 
 

@@ -11,7 +11,7 @@
 
 - [x] 2.1 OT-04 Upcoming total and rows.
 - [x] 2.2 OT-05 Net worth tile text.
-- [ ] 2.3 OT-06 Top spending tile text.
+- [x] 2.3 OT-06 Top spending tile text.
 - [ ] 2.4 OT-02 Customize Overview as a native ordered list.
 - [ ] 2.5 Critic: daily average size under the chart.
 

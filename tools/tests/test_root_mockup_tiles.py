@@ -60,7 +60,7 @@ console.log(JSON.stringify({a, b, ledger: page.run('D.ledger')}));""")
         data = browser("""const el = page.document.querySelectorAll('.tiles .tile').find(t => t.getAttribute('aria-label') === 'Top spending');
 console.log(JSON.stringify({legend: el.querySelectorAll('.tile-cats li').map(li => li.textContent), icon: el.querySelector('.tile-donut-ic')?.getAttribute('style'), foot: el.querySelector('.tile-top').textContent}));""")
         self.assertEqual(data['legend'], ['Health13%', 'Eating out12%', 'Subscriptions9%'], 'the other segments in ring order')
-        shares = [int(re.search(r'(\d+)%$', x).group(1)) for x in data['legend'] + [data['foot']]]
+        shares = [int(re.search(r'(\d+)%', x).group(1)) for x in data['legend'] + [data['foot']]]
         self.assertEqual(sum(shares), 100, 'the legend and the top share add up to 100%')
         self.assertIn('var(--c-groceries)', data['icon'], 'the top category icon fills the ring in its color')
 
@@ -179,8 +179,8 @@ console.log(JSON.stringify({cols: page.document.querySelector('.app').getAttribu
         total, top = sum(cats.values()), max(cats.items(), key=lambda x: x[1])
         self.assertEqual(total, D('137.97'), 'the same records as the Week tile')
         self.assertEqual(top, ('groceries', D('90.95')))
-        self.assertEqual((data['t']['scope'], data['t']['hero']), ('This week', f"≈ €{top[1]:,.2f}"))  # Groceries holds the converted record (taste audit 2026-10-12, BL-1)
-        self.assertEqual(data['t']['foot'], f"Groceries · {round(top[1] / total * 100)}%")
+        self.assertEqual((data['t']['scope'], data['t']['hero']), ('Groceries this week', f"≈ €{top[1]:,.2f}"))  # Groceries holds the converted record (taste audit 2026-10-12, BL-1)
+        self.assertEqual(data['t']['foot'], f"{round(top[1] / total * 100)}% of this week")
         self.assertEqual(len(data['t']['arcs']), len(cats), 'up to five categories show as their own segments')
         self.assertTrue(all(float(a.split()[0]) > 0 for a in data['t']['arcs']))
         self.assertNotIn('Housing', data['t']['img'], 'the month\'s rent is not this week\'s spending')
@@ -298,7 +298,7 @@ console.log(JSON.stringify({neg, helper, strip, none}));""")
         self.assertEqual([re.search(r'\d+%$', row).group() for row in assets['legend']], [re.search(r'\((\d+%)\)$', part).group(1) for part in assets['legendLabel'].split('; ')])
         shown = [int(part.rsplit('(', 1)[1].rstrip('%)')) for part in spending['img'].removesuffix('.').split('; ')]
         self.assertEqual(sum(shown), 100, 'the category shares in the label add up to 100%')
-        self.assertTrue(spending['foot'].endswith(f"{shown[0]}%"))
+        self.assertTrue(spending['foot'].startswith(f"{shown[0]}%"))
 
     def test_goal_percent_stays_exact_and_an_empty_goal_has_a_state(self):
         data = browser("""page.run('FUND.goals[0].balance = 600000; render()'); const over = tiles().find(t => ['Emergency fund', 'Goals'].includes(t.title));

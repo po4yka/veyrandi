@@ -6413,7 +6413,8 @@ function ovSpendingTile() {
   const ring = `<div class="tile-donut-w"><svg class="tile-donut" viewBox="0 0 84 84" role="img" aria-label="${esc(label)}">${arcs}</svg><span class="tile-donut-ic" style="${cc(topId)}" aria-hidden="true">${lc((CAT[topId] || CAT.uncat)[1], { size: 22 })}</span></div>`;
   /* the legend repeats what the ring label says, so assistive technology reads the label once */
   const topRecs = D.monthActual.filter((x) => x.date >= ovWeekDays()[0].iso && x.date <= TODAY_ISO && x.category === topId && x.amountMinor < 0);
-  return tile({ figure: `${hero(topV, 'EUR', { approx: recApprox(topRecs) })}<p class="tile-foot tile-top"><i class="tile-dot" style="${cc(topId)}"></i>${esc(categoryName(topId))} · ${share(0, topV)}</p>`, chart: ring + (legend ? `<ul class="tile-legend tile-cats" aria-hidden="true">${legend}</ul>` : '') });
+  /* OT-06: the figure is the top category's amount, so the line above it names the category and the foot gives its share of the week (the Week tile holds the week total) */
+  return tile({ scope: msg('ovTopScope', { category: esc(categoryName(topId)) }), figure: `${hero(topV, 'EUR', { approx: recApprox(topRecs) })}<p class="tile-foot tile-top"><i class="tile-dot" style="${cc(topId)}"></i>${msg('ovTopShare', { share: share(0, topV) })}</p>`, chart: ring + (legend ? `<ul class="tile-legend tile-cats" aria-hidden="true">${legend}</ul>` : '') });
 }
 /* Hidden mode keeps the tracks and hides the marks (DESIGN.md §5): the column tracks and the ring tracks stay, and no figure, share, direction, or category name shows. The share strip and the line have no track, so they say only that amounts are hidden. */
 function ovHiddenTile(id) {
@@ -6462,6 +6463,8 @@ Object.assign(MESSAGES, {
   ovWeekMore: ['{amount} more than at this point last week', 'На {amount} больше, чем к этому дню прошлой недели'],
   ovWeekSame: ['The same as at this point last week', 'Столько же, сколько к этому дню прошлой недели'],
   ovGrowthParts: ['Cash flow {flow} · valuation {valuation}', 'Движение денег {flow} · переоценка {valuation}'],
+  ovTopScope: ['{category} this week', '{category} на этой неделе'],
+  ovTopShare: ['{share} of this week', '{share} недели'],
   ovSpendingLabel: ['Spending by category: {list}.', 'Траты по категориям: {list}.'],
 });
 /* LANE:planning JS (owned by the planning lane; screens of that lane, their pages, actions, and copy; keep this block in place) */
