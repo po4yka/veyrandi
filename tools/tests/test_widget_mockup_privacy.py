@@ -59,7 +59,7 @@ class WidgetMockupPrivacyTests(unittest.TestCase):
                 for (const sensitive of ['Over budget', 'Ahead of pace', '€108', '€28', '€45', 'Weekly groceries', 'Music streaming']) {
                   assert.ok(!markup.includes(sensitive), `Generic Lock Screen exposes ${sensitive}`);
                 }
-                assert.ok(text.includes('6 days left'));
+                assert.ok(text.replace(/\\u00a0/g, ' ').includes('6 days left'));
                 assert.ok(text.includes('1 planned this week'));
                 assert.ok(text.includes('Next: Sat 26 Sep'));
                 assert.equal(board.querySelector('.bar'), null);
@@ -93,7 +93,7 @@ class WidgetMockupPrivacyTests(unittest.TestCase):
                     assert.ok(!variant.innerHTML.includes(sensitive), `Generic StandBy exposes ${sensitive}`);
                   }
                   assert.ok(text.includes('24 Sep'));
-                  assert.ok(text.includes('6 days'));
+                  assert.ok(text.replace(/\\u00a0/g, ' ').includes('6 days'));
                   assert.equal(variant.querySelector('.bar'), null);
                   assert.equal(variant.querySelector('svg.chart'), null);
                   for (const widget of variant.querySelectorAll('.w')) {

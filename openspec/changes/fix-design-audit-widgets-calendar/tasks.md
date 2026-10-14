@@ -6,11 +6,11 @@
 - [x] 1.2 WC-01, WC-28: rectangular Upcoming Lock Screen widget with a title, one fact line with a fixed trailing amount, and one status line; the stale state keeps the days.
 - [x] 1.3 WC-07, WC-29: hidden Budget medium and large; one "Amounts hidden" per widget.
 - [x] 1.4 WC-08: generic StandBy Cash flow shows a figure or a clear state.
-- [ ] 1.5 WC-10, WC-14, WC-18, WC-19: header drift between widget sizes.
-- [ ] 1.6 WC-11, WC-13: Trip medium baselines and the empty bar; empty space in large widgets.
-- [ ] 1.7 WC-15, WC-16: line breaks and truncation.
-- [ ] 1.8 WC-17: one RU name per block.
-- [ ] 1.9 WC-20: notification title, body, icon placeholder, and stack caption.
+- [x] 1.5 WC-10, WC-14, WC-18, WC-19: header drift between widget sizes.
+- [x] 1.6 WC-11, WC-13: Trip medium baselines and the empty bar; empty space in large widgets.
+- [x] 1.7 WC-15, WC-16: line breaks and truncation.
+- [x] 1.8 WC-17: one RU name per block.
+- [x] 1.9 WC-20: notification title, body, icon placeholder, and stack caption.
 - [ ] 1.10 WC-27: Accounts large widget and AX sizes (add or decline).
 
 ## 2. Upcoming calendar

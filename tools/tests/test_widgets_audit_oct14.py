@@ -95,7 +95,7 @@ class WidgetsAuditOct14(unittest.TestCase):
               const fact = lines[1];
               assert.ok(fact.querySelector('.n'), 'the name cell');
               assert.equal(fact.querySelector('.t').textContent, '€45', 'the amount cell is whole units');
-              assert.ok(lines[0].textContent.includes('Sat 26 Sep'), 'the date trails the title');
+              assert.ok(lines[2].textContent.includes('Sat 26 Sep'), 'the date is the status line');
               assert.equal(lines[2].textContent.includes('08:12'), stale, 'freshness trails the status line');
             }
         """)
@@ -107,7 +107,7 @@ class WidgetsAuditOct14(unittest.TestCase):
               const rect = html('lockBoard()').querySelectorAll('.rect')[0];
               const lines = rect.querySelectorAll('.rt, .rs');
               const text = rect.textContent;
-              assert.ok(/6 days/.test(text), 'the days left stay when stale: ' + text);
+              assert.ok(/6\\sdays/.test(text), 'the days left stay when stale: ' + text);
               assert.ok(lines.at(-1).textContent.includes('08:12'), 'the update time trails the last line');
               assert.ok(!lines.slice(0, -1).some((l) => l.textContent.includes('08:12')), 'the time is not in the fact line');
             }
@@ -121,7 +121,7 @@ class WidgetsAuditOct14(unittest.TestCase):
               const d = html(`WIDGETS.budget.${size}()`);
               assert.equal(d.querySelector('svg.chart'), null, size + ': no pace chart or even-pace line');
               assert.ok(d.querySelector('.bar'), size + ': the track stays');
-              assert.ok(/6 days left/.test(d.textContent), size + ': the days left stay: ' + d.textContent);
+              assert.ok(/6\\sdays\\sleft/.test(d.textContent), size + ': the days left stay: ' + d.textContent);
             }
         """)
 
@@ -144,11 +144,120 @@ class WidgetsAuditOct14(unittest.TestCase):
             app.run('S.lockAmounts = false; S.hidden = false;');
             const d = html('standbyBoard()');
             const cash = d.querySelectorAll('.sb')[0].querySelectorAll('.w')[0];
-            assert.ok(/Sep/.test(cash.querySelector('.wh').textContent), 'the period sits in the header like Budget');
+            assert.ok(/Sep/.test(cash.querySelector('.wc').textContent), 'the period sits in the caption');
             assert.ok(cash.querySelector('.bigdays').textContent === 'As of 24 Sep', cash.querySelector('.bigdays').textContent);
             assert.ok(!/Data date/.test(cash.textContent), cash.textContent);
             assert.ok(/Open to view/.test(cash.textContent));
             assert.ok(/September, as of 24 September|as of 24 Sep/.test(cash.getAttribute('aria-label')), cash.getAttribute('aria-label'));
+        """)
+
+    # WC-10: the period belongs to the caption; the header trailing slot holds the space, never the period.
+    def test_wc10_the_period_is_not_in_the_header_slot(self):
+        self.run_script("""
+            for (const lock of [false, true]) {
+              app.run(`S.lockAmounts = ${lock}; S.hidden = false;`);
+              for (const markup of [html('statesBoard()'), html('standbyBoard()')]) {
+                for (const w of markup.querySelectorAll('.w')) {
+                  const slot = w.querySelector('.wh small');
+                  assert.ok(!slot || !/^(Sep|Today)$/.test(slot.textContent.trim()), 'the header slot holds the period: ' + w.textContent);
+                }
+              }
+            }
+            app.run('S.lockAmounts = false;');
+            const budget = html('standbyBoard()').querySelectorAll('.w')[1];
+            assert.ok(/Sep/.test(budget.querySelector('.wc').textContent), 'generic StandBy Budget keeps its period in the caption');
+        """)
+
+    # WC-14: the header of a medium widget spans the whole widget, so the space sits at the trailing edge, not in the first column.
+    def test_wc14_medium_header_spans_the_widget(self):
+        self.run_script("""
+            for (const name of ['cash', 'budget', 'networth', 'trip']) {
+              const w = html(`WIDGETS.${name}.m()`).querySelector('.w');
+              const header = w.children.find((c) => c.classList.contains('wh'));
+              assert.ok(header, `${name}.m: the header is a direct child of the widget`);
+              assert.ok(header.textContent.includes('Personal'), `${name}.m header holds the space`);
+            }
+        """)
+
+    # WC-18: one caption per period and figure on every size of a widget.
+    def test_wc18_captions_match_across_sizes(self):
+        self.run_script("""
+            const cap = (code) => html(code).querySelector('.wc').textContent.replace(/ · \\d+ of .*$/, '');  // the list count shows only when rows are left out
+            assert.equal(cap('WIDGETS.cash.l()'), cap('WIDGETS.cash.m()'));
+            assert.ok(cap('WIDGETS.budget.l()').startsWith('Sep · Remaining'), cap('WIDGETS.budget.l()'));
+            assert.ok(!/in progress/.test(text('WIDGETS.cash.l()') + text('WIDGETS.budget.l()')));
+        """)
+
+    # WC-19: the trip glyph is the luggage of the root context, on the Live Activity too.
+    def test_wc19_trip_glyph_is_luggage_everywhere(self):
+        self.run_script("""
+            const plane = app.run('LUCIDE.plane'), luggage = app.run('LUCIDE.luggage');
+            for (const code of ['syLiveBoard()', 'WIDGETS.trip.s()', 'WIDGETS.trip.m()']) {
+              const markup = app.run(code);
+              assert.ok(!markup.includes(plane), code + ' draws the plane');
+              assert.ok(markup.includes(luggage), code + ' draws the luggage');
+            }
+        """)
+
+    # WC-11: before the trip nothing is spent, so the medium widget has no empty spent-of-planned bar; during the trip it shows spent.
+    def test_wc11_trip_medium_shows_spent_only_when_there_is_spend(self):
+        self.run_script("""
+            const before = html('WIDGETS.trip.m()');
+            assert.equal(before.querySelector('.bar'), null, 'no empty bar before the trip');
+            assert.ok(!/Spent of planned|Nothing recorded yet/.test(before.textContent), before.textContent);
+            assert.ok(/Planned/.test(before.textContent) && /€900\\.00/.test(before.textContent));
+            app.run('D.trip.spent = 412;');
+            const during = html('WIDGETS.trip.m()');
+            assert.ok(during.querySelector('.bar'), 'the bar shows during the trip');
+            assert.ok(/Spent of planned/.test(during.textContent) && /€412\\.00/.test(during.textContent), during.textContent);
+        """)
+
+    # WC-13: a list that is shorter than its widget ends at the bottom edge.
+    def test_wc13_upcoming_large_list_ends_at_the_bottom_edge(self):
+        self.run_script("""
+            assert.ok(html('WIDGETS.upcoming.l()').querySelector('.rows').classList.contains('end'));
+        """)
+
+    # WC-15: a number stays with its noun, "since" with "Aug", and the separator before the time never leads a line.
+    def test_wc15_breaks_keep_units_together(self):
+        self.run_script("""
+            assert.equal(app.run("count(6, 'days')"), '6\u00a0days');
+            assert.ok(app.run("M('sinceAug', { v: 'x' })").includes('since\u00a0Aug'));
+            app.run('S.stale = true;');
+            const caption = html("sc('Sep', 'Difference')").querySelector('.wc');
+            assert.ok(/class="dot">\\u00a0·<\\/span> <span class="nw">/.test(caption.innerHTML), 'the separator is its own span before the time: ' + caption.innerHTML);
+            assert.equal(app.run('typeof fitCaptions'), 'function');
+        """)
+
+    # WC-17: one Russian name per block, the names of the root screens.
+    def test_wc17_one_russian_name_per_block(self):
+        self.run_script("""
+            app.run("S.lang = 'ru';");
+            const names = {};
+            for (const [name, sizes] of [['cash', 'sml'], ['networth', 'sm'], ['upcoming', 'ml']]) {
+              names[name] = new Set();
+              for (const size of sizes) names[name].add(html(`WIDGETS.${name}.${size}()`).querySelector('.wh .nm').textContent);
+            }
+            assert.deepEqual([...names.cash], ['Движение денег']);
+            assert.deepEqual([...names.networth], ['Чистый капитал']);
+            assert.deepEqual([...names.upcoming], ['Предстоящие платежи']);
+            app.run('S.lockAmounts = true; S.stale = false;');
+            assert.ok(html('lockBoard()').textContent.includes('Предстоящие платежи'));
+        """)
+
+    # WC-20: the notification body does not repeat the title; the icon placeholder is not a broken image; the stack caption names nothing that is not drawn.
+    def test_wc20_notifications(self):
+        self.run_script("""
+            app.run("S.hidden = false; S.lockAmounts = false;");
+            const board = html('syNotificationBoard()');
+            const banners = board.querySelectorAll('.sy-nt');
+            const generic = banners[0];
+            assert.equal(generic.querySelector('.sy-ntti').textContent, 'Planned payment');
+            assert.equal(generic.querySelector('.sy-ntb').textContent, 'Due tomorrow.');
+            assert.ok(!/planned payment/i.test(generic.querySelector('.sy-ntb').textContent), 'the body repeats no title words');
+            assert.ok(!board.innerHTML.includes(app.run('LUCIDE.vault')), 'the vault glyph reads as a broken image');
+            const notes = board.querySelectorAll('.sy-note').map((n) => n.textContent).join('|');
+            assert.ok(!/Eating out|envelope/.test(notes), notes);
         """)
 
 

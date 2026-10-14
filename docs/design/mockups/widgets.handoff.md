@@ -370,3 +370,18 @@ Checks: `test_widgets_audit_oct14.py` (2 tests: no chart and the days left for B
 ### Generic StandBy Cash flow (WC-08)
 
 The generic StandBy Cash flow widget showed a bare date, "Data date", and "Open to view", with no stated period. It now matches the Budget widget: the period "Sep" in the header, "As of 24 Sep" as the date line, and "Open to view" as the caption. The spoken label gives the name, the period, the data date, and "open to view". It still holds no amount, name, or space. Check: `test_widgets_audit_oct14.py` (1 test). Render: `wc08-after.png`.
+
+### Header, caption, break, name, and notification drift (WC-10, WC-11, WC-13 to WC-20)
+
+- Header (WC-14): a medium widget draws its header over the whole widget, so the space sits at the trailing edge and no longer floats at the end of the first column. The columns sit under the header.
+- Period (WC-10): the header slot holds the space, never the period. The states board and the generic StandBy widgets keep the period in the caption ("Sep · Open to view").
+- Caption (WC-18): Cash flow and Budget large use the same caption as the other sizes ("Sep · Difference", "Sep · Remaining · 6 days left"). "in progress" is dropped from the widgets; the root screens keep it.
+- Trip (WC-11, WC-19): before the trip nothing is spent, so the medium widget has no empty spent-of-planned bar; the bar and the spent amount appear when the fixture has spending. The planned amount closes the widget at the bottom edge. The Live Activity and the Dynamic Island use the luggage glyph of the trip cover, as the root context does (they drew a plane).
+- Large lists (WC-13): the Upcoming large list ends at the bottom edge. The gap sits between the caption and the list, not under it. Rows stay 34 pt.
+- Breaks (WC-15): a number stays with its noun ("6 days" with a no-break space in English too), "since Aug" stays together, and the separator before the update time is its own span that `fitCaptions()` hides when the time wrapped to the next line, so no line starts with a dot.
+- Truncation (WC-16): at larger text the over status of an envelope row wraps inside its cell (at most 44 % of the row), so the category name keeps its room («Кафе и рестораны» no longer ends in «рестор…»).
+- Russian names (WC-17): one name per block, the names of the root screens: Движение денег, Чистый капитал, Предстоящие платежи. The shortened names (Поток денег, Капитал, Платежи) are removed. A Lock Screen accessory can end the long Upcoming name in an ellipsis; the symbol stays. The native check must inspect the Russian accessory width.
+- Notifications (WC-20): the generic body is "Due tomorrow." (it repeated the title). The app icon placeholder is a dashed ring in a tile, because the vault glyph read as a broken image. The stack caption says "one more notification behind this one" and names no content.
+- Upcoming rectangle (follows WC-01 and WC-17): the title holds the block name, the date moves to the status line, and the "then" item is dropped from the drawing and from the spoken label, so what is drawn equals what is spoken.
+
+Checks: `test_widgets_audit_oct14.py` (18 tests) and `test_widget*.py` (27 tests). The tests for WC-11 and WC-13 were written after the edit and pass on it; they were not observed red. Render files: `wc14-after.png`, `wc11-after.png`, `wc15-after.png`, `wc16-after2.png` (Russian, xxL, stale), `wc17-lock2.png`, `wc20-after.png`.

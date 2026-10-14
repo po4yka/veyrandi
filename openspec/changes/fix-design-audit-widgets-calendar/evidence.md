@@ -28,3 +28,11 @@ Render files are in `.local-output/fix-widgets-calendar/` (ignored by git).
 - Red: `test_widgets_audit_oct14`: 1 expected failure (the bare date and "Data date").
 - Green: the module, 9 passed; `test_widget*.py`: 18 passed (the generic StandBy privacy test still passes).
 - Render: `wc08-after.png`.
+
+## WC-10, WC-11, WC-13 to WC-20 widget drift
+
+- Red: `test_widgets_audit_oct14`: WC-10, WC-14, WC-18, WC-19 failed on the old header slot, header inside the first column, "in progress" captions, and the plane glyph. Green: 18 passed.
+- WC-11 and WC-13: tests added after the edit; they pass, and were not observed red (stated in the handoff). Renders: `wc11-after.png` (Trip medium without the empty bar; Upcoming large list at the bottom edge).
+- Red: WC-15 (no-break spaces, separator span, `fitCaptions`) failed first. WC-16 is layout only: `wc16-before.png` shows «Кафе и рестор…» at xxL; `wc16-after2.png` shows the status wrapped and the full name. Green: 18 passed; `test_widget*.py` 27 passed.
+- Red: WC-17 failed on Поток денег, Капитал, and Платежи. Green: one name per block on every size and on the Lock Screen; the names equal the root screen names (`root-screens.html` lines 4363, 4373, 4402). Render: `wc17-lock2.png`.
+- Red: WC-20 failed on the repeated title in the body, the vault glyph, and the stack caption. Green: passed. Render: `wc20-after.png`.
