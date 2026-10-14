@@ -307,12 +307,22 @@ Reached with a check, and its percent stays exact.
 whole percents, and the parts of one total add up to 100% (largest remainder). The
 full category views keep two decimals: the Categories block with its strip and
 rows, a category page, Analytics, the insights, and the sheets that a tile opens.
-One percent sign serves every view: a narrow no-break space before it in Russian.
 **Owner decision (2026-10-12):** outside the full category views, a percent on a
 secondary line, a caption, or a change label, such as a share of assets or a price
 change, shows whole percents.
-Its accessible value and its detail keep the exact value. The parts of one total
-still add up to 100% (largest remainder).
+**Owner decision (2026-10-14, percent rules):** this decision resolves the conflict
+between the rules above and the spoken-percent rule of section 5. It replaces the
+exact accessible value of the decision of 2026-10-12.
+
+- Compact surfaces show whole percents: the Overview tiles, the widgets, and a
+  percent on a secondary line, a caption, or a change label. The parts of one total
+  add up to 100 by the largest remainder method.
+- Full views show two decimals: the Categories block, a category page, Analytics, the
+  insights, and the sheets that a tile opens. The parts of one total add up to 100.00
+  by the largest remainder method at 0.01.
+- The spoken value equals the shown value. The detail shows the exact ratio.
+- One percent sign rule serves every view: in Russian, a narrow no-break space
+  (U+202F) sits between the number and the sign, and in English no space does.
 
 **Design default:** the normal, hidden, and empty Overview use one arrangement.
 Each block has a version for each mode, or none when the mode has nothing true to
@@ -549,8 +559,7 @@ Hidden mode hides these views and keeps the names.
 
 **Design default (audit 2026-10-11):** the day slider says the day's categories
 with their amounts, the split that a selection shows. The axis labels the first
-day, each week start of the person's setting, and today. A percent sign follows
-its number after a narrow no-break space in Russian, everywhere in the app.
+day, each week start of the person's setting, and today.
 
 **Design default:** tap a day to select it. Drag along the plot to scrub day by day;
 the native build gates the drag with a touch and hold when it competes with the
@@ -630,7 +639,7 @@ records and indicate missing or stale valuation/rate inputs.
 - A column chart with a negative period draws one zero line across the plot:
   gains rise from it and losses hang below it. A valid zero draws the track
   only; a missing value draws a dashed empty track. Shown and spoken percents of
-  one total come from the same whole numbers that add up to 100%. A part with a
+  one total are the same numbers (percent rules, section 4). A part with a
   negative value hides the share strip, and a caption gives the reason.
 - Planned and estimated parts of bars and areas use one striped pattern at 135
   degrees in the series color. A line becomes dashed after a today divider. Where
