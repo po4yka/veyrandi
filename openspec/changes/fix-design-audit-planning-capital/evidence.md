@@ -147,3 +147,10 @@ Declined findings are listed here with the reason.
 - Red: `test_paid_from_rows_use_the_account_icons`: the Paid from rows of the subscription review used the SF "tag" glyph for every account.
 - Fix: each row uses the icon of the account itself, as Capital draws it (bank for Everyday, card for Credit card; a typed account uses its kind icon).
 - Green: the new test passes; `test_root_mockup_sub_track` 12.
+
+## Critic: Capital chart labels
+
+- Red: `test_the_net_worth_chart_marks_the_open_month_and_does_not_label_the_band_by_name_alone`: the chart printed "+€530 … +€2,076" with no unit and the word "Liabilities" on the net worth band, so the band read as a series.
+- Fix: the label of the open month reads "+€2,076 so far" (RU «+2 076 € пока»); the unit "change per month" stays named once in the legend under the chart ("labels give the change per month"); the band label is dropped, because the legend already names the band and a figure in the band would be one point of a changing series (the critic allowed "Owed €1,920 or drop it").
+- Green: the new test passes; `test_root_mockup_capital` 8 (two expectations changed with the labels).
+- Hand-off: `docs/design/index.html` holds its own gallery copy of the pace chart (`galPace`); `test_design_index_charts.test_root_drawings_and_gallery_drawings_are_the_same_markup` fails on the over-limit label of PC-18 until that copy gets the same label and aria text.

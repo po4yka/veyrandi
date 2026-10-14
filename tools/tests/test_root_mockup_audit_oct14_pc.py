@@ -414,6 +414,33 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             assert.ok(!rows.some((r) => lead(r).includes(run("sf('tag')").slice(0, 80))), 'no tag glyph');
         """)
 
+    # Critic, Planning copy: the count (the status line of a planned row is declined, see evidence.md)
+    def test_a_plan_count_shows_only_when_it_cuts_the_list(self):
+        self.assert_script("""
+            run("S.screen='planning'; render()");
+            const plans = flat('[aria-label="Plans"]');
+            assert.ok(!/\\b2 of 2\\b/.test(plans), 'a count that cuts nothing is noise: ' + plans);
+            assert.ok(/3 of 5/.test(flat('[aria-label="Subscriptions"]')), 'a list that cuts keeps its count');
+            run("S.lang='ru'; render()");
+        """)
+
+    # Critic, Capital chart
+    def test_the_net_worth_chart_marks_the_open_month_and_does_not_label_the_band_by_name_alone(self):
+        self.assert_script("""
+            run("S.screen='capital'; render()");
+            const svg = q('.capital-history svg.line');
+            const deltas = qa('.capital-history svg.line text.delta').map((t) => t.textContent.replace(/\\u00a0/g, ' '));
+            assert.ok(deltas.length >= 2, 'monthly changes are drawn: ' + deltas.join('|'));
+            assert.ok(/so far$/.test(deltas.at(-1)), 'the open month is marked: ' + deltas.join('|'));
+            assert.ok(!deltas.slice(0, -1).some((d) => /so far/.test(d)), 'only the open month: ' + deltas.join('|'));
+            const labels = qa('.capital-history svg.line text.lbl').map((t) => t.textContent);
+            assert.ok(!labels.includes('Liabilities'), 'a bare name on the band is not a label: ' + labels.join('|'));
+            const legend = flat('.chart-foot');
+            assert.ok(/change per month/.test(legend), 'the unit stays named once: ' + legend);
+            run("S.lang='ru'; render()");
+            assert.ok(/пока/.test(qa('.capital-history svg.line text.delta').at(-1).textContent), 'RU open month');
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """

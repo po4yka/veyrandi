@@ -98,9 +98,9 @@ const deltas = (html.match(/<text[^>]*class="lbl delta(?: neg)?">([^<]*)<\\/text
 console.log(JSON.stringify({labels, marks, paths, layers, deltas, title:page.document.querySelector('.capital-history .ctitle').textContent, range:page.document.querySelector('.capital-history .rline').textContent}));
 """)
         self.assertEqual(data['labels'][:5], ['€6k', '€8k', '€10k', '€12k', '€14k'])
-        self.assertEqual(data['labels'][5:], ['Assets', 'Liabilities', '31 Mar', '31 May', '31 Jul', '24 Sep'])
+        self.assertEqual(data['labels'][5:], ['Assets', '31 Mar', '31 May', '31 Jul', '24 Sep'])  # the band is named by the legend only (critic, Capital chart)
         self.assertEqual(data['layers'], ['liabilities', 'assets', 'net-worth', 'net-worth'])
-        self.assertEqual(data['deltas'], ['+€530', '+€510', '+€430', '+€340', '+€223', '+€2,076'])
+        self.assertEqual(data['deltas'], ['+€530', '+€510', '+€430', '+€340', '+€223', '+€2,076 so far'])  # the open month says so
         self.assertEqual(data['title'], 'Net worth history')
         self.assertEqual(data['range'], '31 Mar–24 Sep 2026 · +€4,109.00')
         xs = [m['x'] for m in data['marks']]

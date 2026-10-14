@@ -2806,7 +2806,7 @@ console.log(JSON.stringify({labels, text: block.textContent, header: !!block.que
         self.assertTrue(data['header'])
         self.assertEqual(data['rows'], ['plan:ps-2', 'plan:ps-1'])
         self.assertIn('€2,500.00', data['text'])
-        self.assertIn('2 of 2', data['text'])
+        self.assertNotIn('2 of 2', data['text'])  # a count that cuts nothing is noise (critic, Planning copy)
 
     def test_the_block_shows_at_most_three_rows_and_the_footer_counts_the_rest(self):
         data = pl("""

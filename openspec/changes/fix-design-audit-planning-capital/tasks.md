@@ -16,7 +16,7 @@
 - [x] 2.5 PC-08 Cash account hero.
 - [x] 2.6 PC-09 Plan detail repeats and estimate caption.
 - [x] 2.7 PC-18 Planning lead repeats its figure.
-- [ ] 2.8 Critic: Capital chart labels.
+- [x] 2.8 Critic: Capital chart labels.
 
 ## 3. Minor
 

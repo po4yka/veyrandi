@@ -4174,11 +4174,11 @@ function netWorthChart(o = {}) {
   const assetsLabel = aEnd ? `<text x="${(X(aEnd.date) - 8).toFixed(1)}" y="${(Y(aEnd.parts.assets) - 5).toFixed(1)}" text-anchor="end" class="lbl">${esc(tr('Assets'))}</text>` : '';
   const mid = withAssets[Math.floor((withAssets.length - 1) / 2)];
   const bandGap = mid ? Y(mid.value) - Y(mid.parts.assets) : 0;
-  const bandLabel = mid && bandGap >= fs + 4 ? `<text x="${X(mid.date).toFixed(1)}" y="${(Y(mid.parts.assets) + bandGap / 2 + fs * 0.36).toFixed(1)}" text-anchor="middle" class="lbl">${esc(tr('Liabilities'))}</text>` : '';
+  const bandLabel = ''; /* the band is named once by the legend under the chart; a bare name on it read as a series label (critic, Capital chart) */
   /* change since the previous snapshot at every mark; neighbours that would touch thin to every other label from the current one back */
   const deltas = valid.map((x, i) => {
     const prior=pts[pts.indexOf(x)-1];if(!prior||!capitalValid(prior))return null;
-    const d = r2(x.value - prior.value), text = `${d < 0 ? '−' : '+'}${compactDelta(Math.abs(d))}`, w = est(text), cx = X(x.date);
+    const d = r2(x.value - prior.value), plain = `${d < 0 ? '−' : '+'}${compactDelta(Math.abs(d))}`, text = x.current ? msg('capSoFar', { value: plain }) : plain /* the open month is not a finished month (critic, Capital chart) */, w = est(text), cx = X(x.date);
     const anchor = x.current || cx + w / 2 > px1 ? 'end' : 'middle', ax = x.current ? Math.min(cx + 6, px1 - 2) : cx; /* the current delta ends before the value gutter */
     const left = anchor === 'end' ? ax - w : ax - w / 2;
     return { x, text, w, cx: ax, anchor, left, right: left + w, y: Y(x.value) + (x.current ? -9 : fs + 3), neg: d < 0 };
@@ -17170,6 +17170,7 @@ Object.assign(MESSAGES, {
   lfGoalProgress: ['{pct} of {target} is funded. {left} to go.', 'Собрано {pct} от {target}. Осталось {left}.'],
   lfGoalDone: ['The goal of {target} is funded.', 'Цель в {target} собрана.'],
   lfNoWork: ['No shifts or receipts yet. Record a shift to see the estimate.', 'Смен и поступлений пока нет. Запишите смену, чтобы увидеть оценку.'],
+  capSoFar: ['{value} so far', '{value} пока'],
   lfPayNone: ['No repayment plan is saved for this debt. Run a scenario to see when it is paid off.', 'Для этого долга нет сохранённого плана погашения. Запустите сценарий, чтобы увидеть срок погашения.'],
   lfPayTitle: ['Debt-free in {date}', 'Долг погашен: {date}'],
   lfPayCaption: ['Repayment plan \u00b7 Planned \u00b7 {strategy}', 'План погашения \u00b7 запланировано \u00b7 {strategy}'],
@@ -17538,7 +17539,7 @@ function plnBlock(o = {}, key = plnKey()) {
   const list = plnSorted(plnList(key).filter((p) => p.status !== 'cancelled')), hid = hiddenAmounts || !!o.hidden;
   if (!list.length) return plSec('Plans', `<p class="private-note">${esc(plnEmptyText())}</p>${plnCreateCells()}`);
   const sum = plnSummary(key), shown = list.slice(0, 3);
-  return sec({ title: 'Plans', right: hid ? '' : m(sum.estimated / 100), body: `<div class="rows">${shown.map(plnRow).join('')}</div><p class="secfoot">${esc(msg('plnShown', { shown: shown.length, count: list.length }))}${hid ? ' · ' + esc(tr('Amounts are hidden')) : ''}</p>` });
+  return sec({ title: 'Plans', right: hid ? '' : m(sum.estimated / 100), body: `<div class="rows">${shown.map(plnRow).join('')}</div>${shown.length < list.length || hid ? `<p class="secfoot">${shown.length < list.length ? esc(msg('plnShown', { shown: shown.length, count: list.length })) : ''}${hid ? (shown.length < list.length ? ' · ' : '') + esc(tr('Amounts are hidden')) : ''}</p>` : ''}` }); /* a count that cuts nothing is noise (critic, Planning copy) */
 }
 P1_PLANNING.push({ after: 'upcoming', html: (o) => plnBlock(o) });
 P1_SPACE_BLOCKS.push((sp) => plnBlock({}, plnKey(sp)));
