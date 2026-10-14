@@ -18,6 +18,19 @@ public struct NativeCashBudgetAssignmentInput: Hashable, Sendable {
         self.budget = budget; self.period = period; self.cutoff = cutoff; self.timeZoneIdentifier = timeZoneIdentifier
         allocationID = .init(); operationID = UUID(); source = nil
     }
+    public init(
+        restoringAllocationID: EntityID<FundingAllocation>, operationID: UUID, budget: NativeCashBudgetSource,
+        period: BudgetPeriod, cutoff: FinancialDate, timeZoneIdentifier: String, source: FundingSource?
+    ) throws {
+        let space = budget.plan.budget.metadata.spaceID
+        try period.metadata.require(spaceID: space)
+        guard budget.plan.periods.contains(period) else { throw DomainValidationError.conflict }
+        if case .accountUnit(let reference) = source { try reference.require(spaceID: space) }
+        self.budget = budget; self.period = period; allocationID = restoringAllocationID
+        self.operationID = operationID; self.cutoff = cutoff; self.timeZoneIdentifier = timeZoneIdentifier
+        self.source = source
+    }
+
 }
 
 public struct NativeCashBudgetAssignmentPrepared: Hashable, Sendable {

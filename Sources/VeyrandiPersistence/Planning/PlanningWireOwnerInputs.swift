@@ -1,0 +1,90 @@
+import Foundation
+import VeyrandiApplication
+import VeyrandiCore
+
+enum PlanningWireCurrency: Codable {
+    case unassigned, selected(String)
+    init(_ value: Currency?) { self = value.map { .selected($0.code) } ?? .unassigned }
+    func value() throws -> Currency? {
+        switch self {
+        case .unassigned: nil
+        case .selected(let code): try Currency(code: code)
+        }
+    }
+}
+enum PlanningWireBudgetOriginal: Codable {
+    case fresh, editing(LedgerWireBudget)
+    init(_ value: BudgetPlan?) { self = value.map { .editing(.init($0)) } ?? .fresh }
+    func value() throws -> BudgetPlan? {
+        switch self {
+        case .fresh: nil
+        case .editing(let value): try value.value()
+        }
+    }
+}
+struct PlanningWireBudgetInput: Codable {
+    let space: UUID, budget: UUID, operation: UUID
+    let original: PlanningWireBudgetOriginal
+    let name: String
+    let currency: PlanningWireCurrency
+    let anchor: LedgerWireDay, horizon: LedgerWireDay
+    let cycle: LedgerWireBudgetCycle
+    let rollover: String
+    init(_ value: NativeBudgetInput) {
+        space = value.spaceID.rawValue; budget = value.budgetID.rawValue; operation = value.operationID
+        original = .init(value.original); name = value.name; currency = .init(value.currency)
+        anchor = .init(value.anchor); horizon = .init(value.horizonEnd); cycle = .init(value.cycle)
+        rollover = value.rollover.rawValue
+    }
+    func value() throws -> NativeBudgetInput {
+        guard let rollover = RolloverMode(rawValue: rollover) else { throw LedgerPersistenceError.invalidArchive }
+        return try .init(
+            restoringBudgetID: .init(budget), operationID: operation, spaceID: .init(space),
+            original: original.value(), name: name, currency: currency.value(), anchor: anchor.value(),
+            horizonEnd: horizon.value(), cycle: cycle.value(), rollover: rollover)
+    }
+}
+struct PlanningWireGoalSource: Codable {
+    let goal: LedgerWireGoal
+    let target: LedgerWireFundingTarget
+    init(_ value: NativeGoalSource) { goal = .init(value.goal); target = .init(value.target) }
+    func value() throws -> NativeGoalSource { try .init(goal: goal.value(), target: target.value()) }
+}
+enum PlanningWireGoalOriginal: Codable {
+    case fresh, editing(PlanningWireGoalSource)
+    init(_ value: NativeGoalSource?) { self = value.map { .editing(.init($0)) } ?? .fresh }
+    func value() throws -> NativeGoalSource? {
+        switch self {
+        case .fresh: nil
+        case .editing(let value): try value.value()
+        }
+    }
+}
+enum PlanningWireOptionalDay: Codable {
+    case absent, selected(LedgerWireDay)
+    init(_ value: FinancialDate?) { self = value.map { .selected(.init($0)) } ?? .absent }
+    func value() throws -> FinancialDate? {
+        switch self {
+        case .absent: nil
+        case .selected(let value): try value.value()
+        }
+    }
+}
+struct PlanningWireGoalInput: Codable {
+    let space: UUID, goal: UUID, target: UUID, operation: UUID
+    let original: PlanningWireGoalOriginal
+    let name: String
+    let currency: PlanningWireCurrency
+    let deadline: PlanningWireOptionalDay
+    init(_ value: NativeGoalInput) {
+        space = value.spaceID.rawValue; goal = value.goalID.rawValue; target = value.targetID.rawValue
+        operation = value.operationID; original = .init(value.original); name = value.name
+        currency = .init(value.currency); deadline = .init(value.deadline)
+    }
+    func value() throws -> NativeGoalInput {
+        try .init(
+            restoringGoalID: .init(goal), targetID: .init(target), operationID: operation,
+            spaceID: .init(space), original: original.value(), name: name, currency: currency.value(),
+            deadline: deadline.value())
+    }
+}
