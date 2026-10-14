@@ -485,6 +485,16 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             assert.equal(q('[data-day="2026-09-26"]').getAttribute('aria-pressed'), 'true', 'a reset returns to the automatic selection');
         """)
 
+    # PC-28
+    def test_the_plans_page_puts_search_and_filters_in_one_row(self):
+        self.assert_script("""
+            run("S.screen='planning'; render()"); click('more'); click('pln-open');
+            const row = q('.px-searchrow');
+            assert.ok(row && row.querySelector('#px-search') && row.querySelector('[data-action="px-filters"]'), 'search and the filters control share one row');
+            assert.ok(!qa('.cell').some((c) => /^Filters$/.test(c.querySelector('.k')?.textContent || '')), 'no separate Filters cell stacked under the search');
+            assert.equal(row.querySelector('[data-action="px-filters"]').getAttribute('aria-label'), 'Filters');
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """
