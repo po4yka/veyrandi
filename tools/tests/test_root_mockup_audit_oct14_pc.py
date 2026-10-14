@@ -343,6 +343,22 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             assert.ok(q('.hero .approx'), 'the net worth that sums them carries it too');
         """)
 
+    # PC-16
+    def test_a_debt_looks_the_same_on_capital_and_on_the_debt_list(self):
+        self.assert_script("""
+            run("S.screen='capital'; render()");
+            const header = flat('[aria-label="Debts"] .sh');
+            assert.ok(/Debts\\s*€1,920\\.00/.test(header), 'the Capital Debts header carries the total: ' + header);
+            const capRow = qa('[data-detail-key="debt:Family loan"]')[0] || q('[data-action="lf-open:debt|lf-family"]');
+            const capText = capRow.textContent.replace(/\\u00a0/g, ' ');
+            run("UI.page=null; render(); UI.page='lf-list:debt'; render()");
+            const row = q('[data-action="lf-open:debt|lf-family"]');
+            const listText = row.textContent.replace(/\\u00a0/g, ' ');
+            assert.ok(row.querySelector('.g'), 'the list row has the debt icon');
+            assert.ok(/Next €250\\.00 on 15 Oct · 6 left/.test(listText) && /Next €250\\.00 on 15 Oct · 6 left/.test(capText), 'the same line on both: ' + listText + ' | ' + capText);
+            assert.ok(/€1,500\\.00/.test(listText) && /€1,500\\.00/.test(capText));
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """

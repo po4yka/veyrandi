@@ -110,3 +110,9 @@ Declined findings are listed here with the reason.
 - Red: `test_converted_positions_on_the_capital_records_page_carry_the_estimate_mark`: Cash showed €157.50 and Lari account €822.50 (both converted from lari) with no mark, and the net worth hero that sums them had none.
 - Fix: a position built from a non-EUR balance or a non-EUR debt carries "≈" before its figure, and the net worth hero carries the mark when any position is converted (owner decision 4). A euro account has none.
 - Green: the new test passes; the module of this lane passes.
+
+## PC-16 Debts on Capital and on the debt list
+
+- Red: `test_a_debt_looks_the_same_on_capital_and_on_the_debt_list`: the Capital Debts header had no total, and the debt list showed a bare row ("Family loan €1,500.00") without the icon or the next payment that the Capital row shows.
+- Fix: the Capital Debts header carries the liabilities total; a debt row on the debt list has the same icon and the same line ("Next €250.00 on 15 Oct · 6 left", from the planned payments of the debt timeline) as the Capital row.
+- Green: the new test passes; `test_capital_life_workflows` 32.
