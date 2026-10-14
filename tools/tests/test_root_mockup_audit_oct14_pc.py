@@ -96,6 +96,24 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             assert.ok(/save €188\\.88 over the next 12 months/.test(save), save);
         """)
 
+    # PC-04
+    def test_plan_requirements_are_a_count_with_a_list_not_one_long_value(self):
+        self.assert_script("""
+            for (const lang of ['en', 'ru']) {
+              run("UI.page=null; UI.sheet=null; S.lang='" + lang + "'; S.screen='planning'; render(); UI.page='plan:ps-2'; render()");
+              const cell = qa('[data-action="px-gaps:ps-2"]')[0];
+              assert.ok(cell, lang + ': the requirements open a list');
+              const shown = cell.textContent.replace(/\\u00a0/g, ' ');
+              assert.ok(shown.length < 60 && !/;/.test(shown), lang + ': the cell shows a count, not the joined gaps: ' + shown);
+              assert.ok(/7/.test(shown), lang + ': the count is 7 (5 components, 2 payments): ' + shown);
+              cell.click();
+              const d = dialog();
+              assert.equal((d.match(/Required component remains unfulfilled|Обязательная часть не исполнена/g) || []).length, 5, lang + ': one row for each open component: ' + d);
+              assert.ok(!d.includes(';'), 'the rows are not joined');
+              run("closeSheet(true)");
+            }
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """
