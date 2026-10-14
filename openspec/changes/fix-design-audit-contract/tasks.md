@@ -31,7 +31,7 @@
 
 - [x] 4.1 Move the changelog to the decision log (DM-25).
 - [x] 4.2 Move the long subscription chart recipes (DM-24, DM-25).
-- [ ] 4.3 Split the longest sentences (DM-26).
+- [x] 4.3 Split the longest sentences (DM-26).
 
 ## 5. Final checks
 

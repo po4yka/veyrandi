@@ -72,9 +72,9 @@ feature ready for release. The [development workflow](docs/development-workflow.
 requires bounded implementation specifications and observed tests.
 
 The [root-screen mockup](docs/design/mockups/root-screens.html) of 2026-10-07 shows
-the five root screens on iPhone: one grouped-background lead sheet with the large title,
+the five root screens on iPhone. Each has one grouped-background lead sheet with the large title,
 the period control, the hero figure, the summary sentence where section 4 allows one,
-and the chart, then plain sections with inset hairlines. The sheet is the surface of the
+and the chart. Plain sections with inset hairlines follow. The sheet is the surface of the
 first block in the Customize order. The owner accepted restrained sticker accents
 on 2026-10-08; Slate is the default palette since 2026-10-13. Paper remains the default lead surface;
 the Ink variant remains a proposal. The daily Over time chart with income dots
@@ -208,10 +208,10 @@ axis, can show whole units; its accessible value stays exact.
   ambiguous in the locale.
 
 **Owner decision (2026-10-14, estimates):** every estimated or converted figure
-carries "≈" before the whole figure, including a leading sign or currency symbol,
-with a no-break space after it, for example "≈ €66.00" and "≈ 66,00 €". The word
-Estimate appears once, as the state word in the hero caption of a screen or card. The
-detail of that caption says why the figure is an estimate. A sentence, a row, a tile,
+carries "≈" before the whole figure, including a leading sign or currency symbol.
+A no-break space follows it, for example "≈ €66.00" and "≈ 66,00 €". The word
+Estimate appears once, as the state word in the hero caption of a screen or card.
+The detail of that caption says why the figure is an estimate. A sentence, a row, a tile,
 and a chart label use "≈" and do not repeat "estimated" or "Estimate". The accessible
 value says "about" before the amount. Planned keeps its own word (section 5).
 
@@ -406,7 +406,7 @@ a story page (section 7) is its own form.
 Rows or a chart follow it. The
 [Difference card mockup](docs/design/mockups/difference-card.html) of 2026-10-07
 shows the Overview hero and its sentence in every value, period, state, locale,
-text size, and surface case, and adds proposals for sticker styles and kinds,
+text size, and surface case. It also adds proposals for sticker styles and kinds,
 sentences with several stickers, and card surface styles.
 The [card use cases mockup](docs/design/mockups/card-use-cases.html) of 2026-10-07
 shows the same card on Planning, Capital, a trip, and an insight; stickers outside a
@@ -563,12 +563,12 @@ chart needs no separate legend. The week chips are removed; Show as list stays a
 lists the days with records.
 
 **Owner decision (2026-10-11, interaction and motion):** a selection in Over time
-dims the other columns, drops a thin guide line from the top of the plot to the
-selected column, and splits that column into its categories in their category
+dims the other columns and drops a thin guide line from the top of the plot to the
+selected column. It splits that column into its categories in their category
 colors, largest at the bottom, with small surface gaps. An income day rings its
 dot. This replaces the quiet band for this chart. When the person switches to Over
 time or steps the period, the columns rise from the baseline one after another on
-the stagger token, and then the average and the dots fade in. A first view, a screen
+the stagger token. Then the average and the dots fade in. A first view, a screen
 visit, shown amounts, a selection, a scrub, or a hover replays nothing. Reduce Motion
 shows the chart at once.
 
@@ -611,7 +611,7 @@ of the day, Show operations, and Clear selection. List rows make the same select
 - A budget bar can show an even-pace marker: a thin tick in the label color at the
   share of the period that has passed.
 - A trend line of one measure, such as net worth or a balance, draws the earlier
-  periods in the neutral color and the current period in the palette tint, with a
+  periods in the neutral color. It draws the current period in the palette tint, with a
   heavier stroke and an end dot (section 9). These are two solid lines that meet at
   the start of the current period.
 
@@ -719,17 +719,17 @@ records and indicate missing or stale valuation/rate inputs.
   items, subscriptions, the weekly plan, repayments) and Recorded (the expenses of
   the month). The lead sheet holds the title row with the period stepper, the
   Planned / Recorded control, the hero (the month total of the current view), one
-  caption, two figures, and the grid; the day-grouped list follows, with the day sum
+  caption, two figures, and the grid. The day-grouped list follows, with the day sum
   in each group header. Weeks follow the person's week-start preference; Monday
   is the mockup default. The grid uses square tiles with
   16 pt corners. A tile with an item takes the tile color of the item and holds
-  one round disc with a glass rim; a busy day adds a "+N" count; the day number sits
+  one round disc with a glass rim. A busy day adds a "+N" count. The day number sits
   small in the bottom-right corner. **Owner decision (2026-10-07):** a subscription
   with a known merchant shows the merchant logo in white on a disc in the brand
-  color; every other item shows the category glyph in the on-identity color on a
+  color. Every other item shows the category glyph in the on-identity color on a
   disc in the category color (section 9). The ring of a planned occurrence stays in
-  the list rows. Today shows its number in the on-tint color on the tint pill; days
-  outside the month stay muted and empty; the selected day has a keyline in the
+  the list rows. Today shows its number in the on-tint color on the tint pill. Days
+  outside the month stay muted and empty. The selected day has a keyline in the
   label color. The sheet's one action is a
   glass capsule at the bottom. Each tile is one accessible element with the day,
   the count, and the sum. The [Upcoming calendar mockup](docs/design/mockups/upcoming-calendar.html)
@@ -1043,8 +1043,8 @@ the tile mix.
 
 `--label3` is only for disabled controls and decorative text, which the text floor
 does not cover. A placeholder uses `--label2`. `--sep`, `--fill`, and `--fill2`
-keep the Apple values: the separator is `#3C3C43` at 0.29 in light and `#545458`
-at 0.65 in dark; the fill is `#787880` at 0.16 and 0.32; the secondary fill is
+keep the Apple values. The separator is `#3C3C43` at 0.29 in light and `#545458`
+at 0.65 in dark. The fill is `#787880` at 0.16 and 0.32. The secondary fill is
 `#767680` at 0.12 and 0.22.
 
 **Palettes.** Settings offers four muted palettes from one recipe, with a preview
@@ -1667,8 +1667,7 @@ StandBy, and in Control Center. It shows the block name, one figure, one caption
 one chart or list on the system widget background, neutral first. It is not a second
 dashboard: it repeats a block of section 4 or section 5 with the same defined figure,
 and it opens that block. The [widget mockup](docs/design/mockups/widgets.html) of
-2026-10-07 shows the set in the full-color, tinted, and clear Home Screen looks, on
-the Lock Screen, in Control Center, in hidden mode, with a stale snapshot, and at a
+2026-10-07 shows the set in the full-color, tinted, and clear Home Screen looks. It also shows the Lock Screen, Control Center, hidden mode, a stale snapshot, and a
 larger text size. The [widgets feature](docs/features/experience/f-084-home-lock-widgets.md)
 owns the scope and the platform gates.
 
@@ -1690,10 +1689,10 @@ owns the scope and the platform gates.
   of its header, or in its caption when a total takes that edge. A small widget
   keeps a compact space identifier in its header and the period or as-of date in
   its caption. These fields remain visible at larger text sizes.
-- Figure: the hero figure style of section 2, in Geist Bold at 34 points on a small
+- Figure: the hero figure style of section 2, in Geist Bold, at 34 points on a small
   widget and 36 points on a medium or large widget (the exception to the sizes of
-  section 2), with the currency at 0.58
-  in the caption color on the baseline. A small widget and a Lock Screen widget show
+  section 2). The currency is 0.58 of the digit size, in the caption color, on the
+  baseline. A small widget and a Lock Screen widget show
   whole units (owner decision 2026-10-05). A medium or large widget shows the exact
   amount. The accessible value is exact. The figure scales down as one unit, to 0.7
   of its size, when it does not fit its width; the currency scales with it. A row or
@@ -1714,16 +1713,16 @@ owns the scope and the platform gates.
   negative symbol and Over with the amount in its trailing column and no tick; the
   other rows show the amount left. The tinted and clear looks keep the symbol and
   the word.
-  A chart in a widget keeps the meaning of section 5 in the widget idiom: no axis, no
-  rule, no label inside the plot, round line caps, and a soft fill under a line at
-  8 percent of the ink. The weekly columns show the recorded expense of each
+  A chart in a widget keeps the meaning of section 5 in the widget idiom. It has no axis,
+  no rule, and no label inside the plot. Lines have round caps, and a soft fill under
+  a line is 8 percent of the ink. The weekly columns show the recorded expense of each
   week, not the daily Over time chart of the app: capsules on light tracks with the
   income marker and, on a large widget only, the week labels. The pace chart shows the
-  cumulative spending as a smooth curve with the end point and the even-pace line; the
+  cumulative spending as a smooth curve with the end point and the even-pace line. The
   amount ahead of or behind the pace sits in the status line, not in the plot. The
   share strip has its rows as the legend. The trend line keeps the tinted current
-  period with its heavier stroke and end dot. A list row is 34 points with the glyph on a neutral circle, the name, a
-  secondary line, and the amount, with no hairline; a planned item keeps its ring.
+  period with its heavier stroke and end dot. A list row is 34 points high. It has the glyph on a neutral circle, the name, a
+  secondary line, and the amount, with no hairline. A planned item keeps its ring.
 - Surface and color: the system widget background in both appearances, concentric
   corners, no gradient, and no glass drawn by the app. Color marks meaning only:
   category colors on glyphs, bars, and the strip, the positive color on income, the
@@ -1755,12 +1754,12 @@ owns the scope and the platform gates.
   app shows the widget name with the lock symbol and no figure.
 - Stale data: when the snapshot is older than its refresh policy, the caption shows
   the time of the data, such as Updated 08:12, in addition to the period or as-of
-  date and space; totals and figures stay. The timeline has an entry at each local midnight, so day counts stay
-  true without a data refresh. A widget never shows an invented current value and
+  date and space. Totals and figures stay. The timeline has an entry at each local
+  midnight, so day counts stay true without a data refresh. A widget never shows an invented current value and
   never claims a refresh that did not happen.
-- Other states: a placeholder redacts the figure and the caption on the same layout;
-  a locked app shows the block name, the lock symbol, and Locked with no figure; an
-  empty block states the fact, such as Nothing planned; an Incomplete total shows
+- Other states: a placeholder redacts the figure and the caption on the same layout.
+  A locked app shows the block name, the lock symbol, and Locked with no figure. An
+  empty block states the fact, such as Nothing planned. An Incomplete total shows
   the word and the reason, such as 1 rate missing, with the neutral symbol.
 - Action: the whole widget opens its destination with its space and period, and the
   app shows that scope. The first release has no interactive widget other than the
