@@ -397,6 +397,22 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.ok(at('id="entry-payee"') < at('id="entry-amount"'), 'the name stays before the amount');
         """)
 
+    # OT-20
+    def test_rows_without_a_lead_have_flush_separators_and_the_token_remove_target_is_44_pt_wide(self):
+        source = MOCKUP.read_text(encoding="utf-8")
+        self.assertRegex(source, r"\.row\+\.row:has\(>\.row-main>\.tx:first-child\)::before\{[^}]*left:0", "a row without a lead mark starts its separator at the text, not at 54 pt")
+        ft = re.search(r"\.ftoken \.ft-x\{[^}]*width:(\d+)px", source)
+        after = re.search(r"\.ftoken \.ft-x::after\{[^}]*inset:-6px -(\d+)px -6px 0", source)
+        self.assertTrue(ft and after, "the remove control rules")
+        self.assertGreaterEqual(int(ft.group(1)) + int(after.group(1)), 44, "the remove target is at least 44 pt wide (height is 32 + 12)")
+        self.assert_script("""
+            run("S.screen='transactions'; render()");
+            click('filters');
+            const rows = qa('[role="dialog"] .rows .row');
+            assert.ok(rows.length >= 9, 'one row per filter field');
+            assert.equal(qa('[role="dialog"] .rows .row .g').length, 0, 'the rows carry no lead mark, which is why the separator must be flush');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

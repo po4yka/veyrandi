@@ -158,3 +158,9 @@ Declined findings are listed here with the reason.
 - Red: `test_planned_payment_form_keeps_its_type_on_one_line_and_asks_for_the_amount_before_the_amount_type`: the Type value "Planned payment" wrapped to two lines (`.grp .cell .v` max-width 45%), and the Amount type control came before the amount.
 - Fix: the form-type value does not wrap (`.rec-typecell .cell .v`), and the order is Type, Type of plan, Name, Amount, then Amount type. Two type controls remain before the amount: the form Type row is the sheet mode switch shared by all entry forms, and Type of plan is the plan kind.
 - Green: audit module 30 tests; records (455), plan and budget workflows pass. Render: `.local-output/fix-ot/planned-after.png`.
+
+## OT-20 Filters sheet
+
+- Red: `test_rows_without_a_lead_have_flush_separators_and_the_token_remove_target_is_44_pt_wide`: the row separator always started at 54 pt (under a lead mark), so the Filters rows, which have none, drew separators 54 pt in; the token remove control was 32 plus 6 = 38 pt wide.
+- Fix: `.row+.row:has(>.row-main>.tx:first-child)::before{left:0}` for any row without a lead mark (the Daily records ledger rows too); the remove control is 38 pt wide with a 6 pt reach, 44 pt in total.
+- Green: audit module 31 tests. Render: `.local-output/fix-ot/filters-after.png`.

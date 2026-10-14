@@ -302,6 +302,7 @@ svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{f
 .row{display:flex;align-items:center;gap:14px;padding:11px 0;min-height:48px;position:relative;text-decoration:none;color:inherit}
 /* hairline: solid 0.5 pt, inset to the text leading edge (40 pt lead column + 14 pt gap) */
 .row+.row::before{content:"";position:absolute;left:54px;right:0;top:0;height:.5px;background:var(--sep)}
+.row+.row:has(>.row-main>.tx:first-child)::before{left:0} /* OT-20: a row with no lead mark starts its separator at the text */
 .row .g{width:40px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--label)}
 .row .g .lc{width:22px;height:22px;stroke-width:1.8}
 /* entity mark family (signature move 3): every list keeps one 40 pt mark column. A recorded category row is the tile (the identity color mixed into the actual surface, 14 % light and 22 % dark, behind the category-colored glyph); a planned occurrence is the solid 1.5 pt ring with no fill at the same footprint (DESIGN.md §5, §9). No gradient; text never sits on the tile. */
@@ -393,7 +394,7 @@ svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{f
 .ftoken{flex:none;display:inline-flex;align-items:center;min-height:32px;box-sizing:border-box;max-width:100%;border-radius:16px;background:color-mix(in srgb,var(--tint) 14%,transparent);color:color-mix(in srgb,var(--tint) 70%,var(--lead-ink));font:500 15px var(--font-content)}
 .ftoken button{position:relative;border:0;background:none;color:inherit;font:inherit;cursor:pointer;min-height:32px}
 .ftoken .ft-edit{padding:0 2px 0 12px;text-align:left;overflow-wrap:anywhere;border-radius:16px 0 0 16px}
-.ftoken .ft-x{width:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:0 16px 16px 0}.ftoken .ft-x .sf{font-size:11px}
+.ftoken .ft-x{width:38px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:0 16px 16px 0}.ftoken .ft-x .sf{font-size:11px}
 .ftoken .ft-edit::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}.ftoken .ft-x::after{content:"";position:absolute;inset:-6px -6px -6px 0} /* 44 pt hit areas */
 .ftoken button:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
 .ftokens .ft-clear{min-height:44px;margin:-6px 0;padding:0 8px;border:0;background:none;color:var(--tint);font:500 15px var(--font-content);cursor:pointer}.app.xl .ftokens .ft-clear{font-size:18px}.ftokens .ft-clear:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
