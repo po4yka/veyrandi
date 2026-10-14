@@ -3010,8 +3010,8 @@ console.log(JSON.stringify({imported, manual, voice, session, rows}));
         self.assertIn('Event dateWed 16 Sep', data['voice'])
         self.assertNotIn('Booking date', data['voice'], 'booking and value dates belong to imported and document records')
         self.assertIn('SourceText', data['session'])
-        self.assertIn('· Text', data['rows']['kiosk'])
-        self.assertIn('· Text', data['rows']['lunch'])
+        self.assertIn('· Typed', data['rows']['kiosk'])
+        self.assertIn('· Typed', data['rows']['lunch'])
         self.assertNotIn('Manual', data['rows']['supermarket'], 'a manual source shows no badge')
 
     def test_leave_out_of_reports_is_an_in_place_switch_and_a_failed_save_keeps_the_old_value_with_retry(self):

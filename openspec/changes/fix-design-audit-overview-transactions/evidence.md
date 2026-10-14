@@ -89,3 +89,9 @@ Declined findings are listed here with the reason.
 - Red: `test_a_day_total_with_a_converted_record_carries_the_estimate_mark`: the 22 Sep header read "−€65.74" although it holds the lari record.
 - Fix: the day total carries the mark when a record of that day is converted ("≈ −€65.74"); other days stay exact.
 - Green: audit module 14 tests.
+
+## Critic, copy: row origin words
+
+- Red: `test_row_meta_uses_spoken_words_for_the_capture_origin`: rows ended in "· Text", "· Voice", "· Notification", "· Document".
+- Fix: the row says "Typed", "Dictated", "From a bank alert", "From a document" (RU «Набрано», «Надиктовано», «Из банковского уведомления», «Из документа»). The record detail keeps the Source noun. Receipt photo, Import, and Split keep their words, because the critic named four. The older records test changed from "· Text" to "· Typed".
+- Green: audit module 15 tests; localization and the records source test pass.

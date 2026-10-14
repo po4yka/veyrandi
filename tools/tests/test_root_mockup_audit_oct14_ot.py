@@ -228,6 +228,21 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.ok(!/≈/.test(day23), 'a day without a converted record has no mark: ' + day23);
         """)
 
+    # Critic, copy: the row meta says how a record came in in spoken words
+    def test_row_meta_uses_spoken_words_for_the_capture_origin(self):
+        self.assert_script("""
+            run("S.screen='transactions'; render()");
+            const rows = text('#scroll');
+            assert.ok(!/· (Text|Voice|Notification|Document)(?![a-z])/.test(rows), 'no bare origin noun in a row: ' + (rows.match(/.{25}· (Text|Voice|Notification|Document).{5}/) || ''));
+            for (const word of ['Dictated', 'From a bank alert', 'From a document']) assert.ok(rows.includes('· ' + word), word);
+            assert.ok(rows.includes('· Receipt photo') || rows.includes('· Import'), 'the other origins keep their words');
+            run("S.lang='ru'; render()");
+            const ru = text('#scroll');
+            for (const word of ['Надиктовано', 'Из банковского уведомления', 'Из документа']) assert.ok(ru.includes('· ' + word), word);
+            run("S.lang='en'; render()"); click('record:dinner-17');
+            assert.ok(/SourceVoice/.test(text('#scroll')), 'the record detail keeps the source value');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

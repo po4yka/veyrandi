@@ -10980,7 +10980,9 @@ const REC_META = {
 };
 const recMetaOf = (r) => ({ ...(REC_META[r.id] || {}), ...(r.booking ? { booking: r.booking } : {}), ...(r.valueDate ? { value: r.valueDate } : {}), ...(r.eventDate ? { event: r.eventDate } : {}) });
 const recSourceLabel = (r) => REC_SOURCES[(REC_META[r.id] && REC_META[r.id].source) || r.source || 'form'] || 'Manual';
-const recBadgeOf = (r) => REC_BADGED.includes(recSourceLabel(r)) ? ` · ${esc(tr(recSourceLabel(r)))}` : '';
+/* the row says how the record came in in spoken words; the detail keeps the source noun (critic, copy, 2026-10-14) */
+const REC_ROW_ORIGIN = { Text: 'Typed', Voice: 'Dictated', Document: 'From a document', Notification: 'From a bank alert' };
+const recBadgeOf = (r) => REC_BADGED.includes(recSourceLabel(r)) ? ` · ${esc(tr(REC_ROW_ORIGIN[recSourceLabel(r)] || recSourceLabel(r)))}` : '';
 REC_RECORD_SECTIONS.push((r) => {
   if (r.kind === 'transfer') return '';
   const meta = recMetaOf(r), future = r.date > REC_TODAY, ro = isReadOnly();
@@ -21667,6 +21669,7 @@ ACTION_HANDLERS['page-close'] = (...a) => {
 Object.assign(RU_COPY, {
   'Figures marked ≈ include a converted amount, so they can differ from the exact value.': 'Суммы с ≈ включают пересчитанную сумму, поэтому могут отличаться от точного значения.',
   'Clear': 'Сбросить',
+  'Typed': 'Набрано', 'Dictated': 'Надиктовано', 'From a document': 'Из документа', 'From a bank alert': 'Из банковского уведомления',
 });
 readHash();
 if (ST.theme === 'system') S.dark = stSystemDark();
