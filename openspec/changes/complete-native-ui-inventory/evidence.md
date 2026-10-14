@@ -355,3 +355,11 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 
 - Native correction now names an exact original archived category and explains that it can be kept on that accepted record. Missing, stale or newly selected archived categories remain unavailable; fresh and repeated entries cannot acquire archived classification. This is an advisory/label correction of the existing financial contract, so production TDD is not applicable.
 - Three public characterization methods passed independently in0.017s within the parent Entry regression after94.29s graph: original retained category and classification identity, fresh/repeated rejection, and another archived-category rejection. Scoped strict lint/format, EN/RU catalog and project generation checks passed. Native archive-owner route and adverse-category visual acceptance remain open.
+
+
+### Actual local delivery readback
+
+- Public red: `b/data-readback-red-bootstrap-boundary-green.log`, two verifier methods with five expected issues; the real selected-file readback was absent.
+- Green: `data-foundation-current/.local-output/data-independent.log`, gated Swift package filtered Data/Restore/Local tests, exit 0. The real reader covers exact 150,000-byte data, mismatch past the 64 KiB boundary, truncation, missing/directory/oversized input and cancellation.
+- Native integration already observed with the same reader: `complete-data-native-positive-2.xcresult`, actual protected backup, selected Files destination and verified original bytes; restore/Open/relaunch passed in 109.941 seconds. Hidden adversarial review passed in 122.940 seconds on the dedicated iPhone 17.
+- Scoped SwiftLint and swift-format passed. This commit adds selected-file verification only; native presentation and durable delivery remain separate work.
