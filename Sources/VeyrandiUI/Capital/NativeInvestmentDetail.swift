@@ -9,7 +9,10 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(ShellState.self) private var shell
         @State private var priceRoute: PriceRoute?
+        @State private var openingRoute: NativeInvestmentOpeningRoute?
+        @State private var openingUnavailable = false
         private struct PriceRoute: Identifiable {
             let id = UUID()
             let input: NativeInvestmentPriceInput
@@ -37,12 +40,25 @@
             return List {
                 if let source, let asset {
                     ownerSection(source, asset: asset, evaluation: evaluated)
+                    Section {
+                        Button {
+                            openOpening(source, asset: asset)
+                        } label: {
+                            Text.shell("Edit opening")
+                        }
+                        .disabled(!source.position.metadata.state.isActive || !asset.asset.metadata.state.isActive)
+                        .accessibilityIdentifier("native.investment.opening.edit")
+                        if openingUnavailable { Text.shell("Opening changes are unavailable.") }
+                    }
                     priceSection(asset, needsPrice: evaluated?.valuation?.value == nil)
                 } else {
                     Text.shell("Unavailable")
                 }
             }
             .navigationTitle(Text.shell("Investment holding")).toolbarTitleDisplayMode(.inline)
+            .sheet(item: $openingRoute) { route in
+                NativeInvestmentOpeningForm(route: route, locale: locale)
+            }
             .sheet(item: $priceRoute) { route in
                 NativeInvestmentPriceForm(input: route.input, original: route.original, locale: locale)
             }
@@ -249,6 +265,16 @@
                 Text.shell(title)
             }
             .accessibilityElement(children: .combine).accessibilityIdentifier(id)
+        }
+        private func openOpening(_ source: InvestmentHoldingPlan, asset: InvestmentAsset) {
+            guard let cutoff = NativeFinancialDay.current(), let read = ledger.financialRead,
+                let original = try? NativeInvestmentOpeningPreparation.originalValues(source)
+            else { openingUnavailable = true; return }
+            let name = shell.space.name
+            openingUnavailable = false
+            openingRoute = .init(
+                input: .init(source: source, cutoff: cutoff, timeZoneIdentifier: TimeZone.current.identifier),
+                original: original, asset: asset, basis: read.basis, spaceName: name)
         }
     }
 #endif

@@ -516,3 +516,11 @@ The current investment schema opens a fresh development ledger and space identit
 - Captures the original asset and full source basis; explicit name/symbol/unit/precision changes keep identity/kind, quotes, selected quote, source freshness, corporate facts, holdings and cash unchanged. Core preflight rejects incompatible retained quantity precision.
 - Agent public unavailable red preceded implementation. Independent gated `investment-metadata-core-commit/.local-output/metadata-independent.log` passed one public method in one suite, including unchanged price/holding/cash, incompatible precision and stale/foreign source checks.
 - Scoped strict lint/format and regenerated graph passed. The real native missing-Edit route red passed setup/detail and failed at the expected absent command in94.342 seconds. Native metadata UI/save/relaunch is the next slice.
+
+
+### Native original investment opening Edit
+
+- Detail opens exact original fields, separately shows original/corrected quantity, ownership, basis/date/currency/account/policy, and retains the same reviewed candidate before Save. Original unknown outcomes use checked retry/discard; accepted facts remain inspectable. Display-only space name comes from existing ShellState; financial authority remains the captured full basis.
+- Missing-route native red88.796 seconds followed real noncash owner creation. Native route82.157 seconds and first-create sub-cent77.862 seconds passed. Full correction `investment-opening-correction-native-green-4.xcresult` passed869.258 seconds:10→12,100→0.0001,50% unchanged, original facts, checked Save/Done, cash500, relaunch, one owner, reopened exact cost.
+- A fixture initially tapped the lazy Done row before scrolling; bounded scrolling corrected it without changing any financial assertion. Several iOS27 animation-idle waits made the final run slow. Standard EN/dark editor/review/Saved captures received independent review; Root inspected reopened0.0001 detail.
+- Main-only unsigned both-architecture build-for-testing passed (`opening-main-sdk.log`), avoiding a dependency on unfinished Data UI. Scoped strict lint/format and current graph passed. Native hidden/RU/largest/iPad/date/account/policy/fault cases remain open.
