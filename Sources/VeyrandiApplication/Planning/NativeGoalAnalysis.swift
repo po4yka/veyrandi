@@ -19,6 +19,7 @@ public enum NativeGoalAnalysis {
         else { throw DomainValidationError.missingReference("goal target money") }
         var records = FundingRecords()
         records.targets = read.ledger.planning.targets; records.allocations = read.ledger.planning.allocations
+        records.uses = read.ledger.planning.uses
         let captured = try read.fundingRead(cutoff: cutoff, reportingCurrency: currency, records: records)
         let funding = try FundingEngine.evaluate(read: captured, currentReadBasis: read.basis)
         let context = try FinancialCalculationContext(basis: read.basis, cutoff: cutoff, reportingCurrency: currency)

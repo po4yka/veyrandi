@@ -81,9 +81,7 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         }
         guard current.book.generation == expectedGeneration else { throw DomainValidationError.conflict }
         let currentBasis = try identity.basis(generation: current.book.generation)
-        for case .receivedCashAssignment(let review) in command.operations where review.basis != currentBasis {
-            throw DomainValidationError.conflict
-        }
+        try requireTrustedFundingBasis(command, currentBasis: currentBasis)
         let application = try current.book.applying(command, at: instant)
         let encoded = try LedgerArchive.encode(application.book)
         // Validate the exact representation before changing the command context.
@@ -107,6 +105,18 @@ public actor SwiftDataLedgerRepository: LedgerRepository {
         // The operation is durable here. Failure after this boundary leaves its prior result discoverable.
         try commitObserver?(.afterSaveBeforeAcknowledgement)
         return try .init(application: application, read: engineRead(application.book, identity: identity))
+    }
+
+    private func requireTrustedFundingBasis(_ command: LedgerCommand, currentBasis: CalculationReadBasis) throws {
+        for operation in command.operations {
+            switch operation {
+            case .receivedCashAssignment(let review):
+                guard review.basis == currentBasis else { throw DomainValidationError.conflict }
+            case .reviewedFundingUse(let review):
+                guard review.basis == currentBasis else { throw DomainValidationError.conflict }
+            default: break
+            }
+        }
     }
 
     private func engineRead(_ book: LedgerBook, identity: StoredLocalLedgerIdentity) throws -> FinancialEngineRead {

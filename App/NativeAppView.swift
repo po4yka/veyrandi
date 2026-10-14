@@ -134,7 +134,7 @@ private struct NativeStoreConfiguration: Sendable {
             }
         #endif
         return try Self(
-            url: support.appending(path: "Veyrandi/restored-ledger.sqlite"),
+            url: support.appending(path: "Veyrandi/funding-use-ledger.sqlite"),
             spaceID: SpaceID(identifier("native.personal-space")), deviceID: identifier("native.device"),
             localOwner: LocalIdentity(id: .init(identifier("native.local-owner")), displayName: "Personal"),
             isolatedNamespace: nil)
@@ -158,7 +158,8 @@ private struct NativeStoreConfiguration: Sendable {
         return try NativeLocalServices(
             ledger: SwiftDataLedgerRepository(storeURL: url, spaceID: spaceID, localOwner: localOwner),
             drafts: SwiftDataEntryDraftStore(
-                storeURL: url.deletingLastPathComponent().appending(path: "category-entry-drafts.sqlite"), spaceID: spaceID),
+                storeURL: url.deletingLastPathComponent().appending(path: "category-entry-drafts.sqlite"),
+                spaceID: spaceID),
             entryDefaults: SwiftDataEntryDefaultsStore(
                 storeURL: url.deletingLastPathComponent().appending(path: "entry-defaults.sqlite")),
             appearance: SwiftDataAppearanceStore(

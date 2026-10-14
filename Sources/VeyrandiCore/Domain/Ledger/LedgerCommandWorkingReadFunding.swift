@@ -13,6 +13,7 @@ extension LedgerCommandWorkingRead {
             target: value.target, assignment: value.assignment, period: value.period)
         var records = FundingRecords()
         records.targets = sourceBook.planning.targets; records.allocations = sourceBook.planning.allocations
+        records.uses = sourceBook.planning.uses
         let captured = try FinancialEngineRead(ledger: sourceBook, basis: review.basis).fundingRead(
             cutoff: review.cutoff, reportingCurrency: review.currency, records: records)
         let run = try FundingEngine.evaluate(read: captured, currentReadBasis: review.basis)
@@ -26,10 +27,15 @@ extension LedgerCommandWorkingRead {
 
 extension LedgerBook {
     /// A reviewed received-cash assignment reads the accepted cash snapshot, not new effects in its command.
-    func requireReceivedCashAssignmentAlone(_ command: LedgerCommand) throws {
-        if command.operations.contains(where: { if case .receivedCashAssignment = $0 { true } else { false } }) {
+    func requireReviewedFundingAlone(_ command: LedgerCommand) throws {
+        if command.operations.contains(where: {
+            switch $0 {
+            case .receivedCashAssignment, .reviewedFundingUse: true
+            default: false
+            }
+        }) {
             guard command.operations.count == 1 else {
-                throw DomainValidationError.invalidValue("received-cash assignment requires separate review")
+                throw DomainValidationError.invalidValue("funding mutation requires separate review")
             }
         }
     }

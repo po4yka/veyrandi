@@ -24,6 +24,7 @@ public enum LedgerEntityReference: Hashable, Sendable {
     case fundingTarget(ScopedReference<FundingTarget>)
     case goal(ScopedReference<SavingsGoal>)
     case fundingAllocation(ScopedReference<FundingAllocation>)
+    case fundingUse(ScopedReference<FundingUse>)
 
     public var spaceID: SpaceID {
         switch self {
@@ -50,6 +51,7 @@ public enum LedgerEntityReference: Hashable, Sendable {
         case .fundingTarget(let reference): reference.spaceID
         case .goal(let reference): reference.spaceID
         case .fundingAllocation(let reference): reference.spaceID
+        case .fundingUse(let reference): reference.spaceID
         }
     }
 }
