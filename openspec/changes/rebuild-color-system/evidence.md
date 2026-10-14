@@ -253,3 +253,7 @@
 - The sidebar selection draws a neutral glass highlight behind the selected row ("Overview"). The row icon uses the tint, and the row text uses the label color. No text sits on a tint fill, so the sidebar needs no explicit on-tint color.
 - Setup on the iPad shows the same pattern as on the phone: Create account draws dark ink on the light IC tint.
 - With the phone results recorded above, the system-drawn tinted controls on iPhone and iPad are covered, and task 5.4 is complete.
+
+## 10. Follow-up owner decisions (2026-10-14)
+
+- 10.1: DESIGN.md §5 records the ink price-change mark with an arrow and the new price. §9 records the standalone-action capsule, the Ink-lead toolbar Add, and English palette names. The ios-charts, chart-forms, visual-system, and ios-accessibility guidance is updated and `skills-lock.json` is relocked. `test_design_md_colors.py` ran 8 tests, OK. `python3 tools/verify-skills.py` verified 44 skills. `git diff --check` is clean.

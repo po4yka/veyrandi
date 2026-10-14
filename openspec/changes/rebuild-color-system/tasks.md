@@ -162,7 +162,7 @@ TDD applicability: tasks 1, 2, 5.1-5.2, 6.1, 8.1, and 8.4 change tool, mockup ru
 
 ## 10. Follow-up owner decisions (2026-10-14, design.md D11)
 
-- [ ] 10.1 DESIGN.md: record D11.1 (price change: ink mark, arrow symbol, new price as text) in §5, D11.2 (standalone text actions) and D11.3 (Ink-lead toolbar Add) in §9 "Non-color cues" and "The Ink lead", and D11.4 (palette names stay in English). Update the ios-charts, ios-html-mockup, and ios-accessibility guidance. Run `test_design_md_colors.py` and `python3 tools/verify-skills.py`.
+- [x] 10.1 DESIGN.md: record D11.1 (price change: ink mark, arrow symbol, new price as text) in §5, D11.2 (standalone text actions) and D11.3 (Ink-lead toolbar Add) in §9 "Non-color cues" and "The Ink lead", and D11.4 (palette names stay in English). Update the ios-charts, ios-html-mockup, and ios-accessibility guidance. Run `test_design_md_colors.py` and `python3 tools/verify-skills.py`.
 - [ ] 10.2 Mockups, red then green per artifact:
   - First write the failing runtime tests: the charge-stream price change draws no `var(--tint)` and has an arrow symbol and the new price text; every standalone text action has `.act-shape`; on the Ink lead the toolbar Add has the dark tint.
   - Then implement in `root-screens` and `upcoming-calendar` (charge stream) and in every artifact with standalone text actions. Add the Add selector to the ink-lead marker templates.
