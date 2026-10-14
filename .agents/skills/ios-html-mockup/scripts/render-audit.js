@@ -12,7 +12,9 @@
  *   page-overflow The app layer is wider than its frame: horizontal page scroll.
  *   h-scroll      An element with overflow-x auto or scroll has wider content. A page scroller
  *                 that scrolls sideways is a finding; a carousel can be intended.
- *   clipped       An element that hides overflowing content (overflow hidden or clip).
+ *   clipped       An element that hides overflowing content (overflow hidden or clip). Visually
+ *                 hidden text (a box that clips to about 1 pt: .vh, .sr) is skipped here, in
+ *                 text-overlap, and in small-text; its copy is still read.
  *   truncated     The same with text-overflow: ellipsis. DESIGN.md decides if it is allowed.
  *   small-text    Text under 11 pt, the iOS caption 2 floor. Text in the tab bar and in the
  *                 chrome that the option chrome adds is not checked.
@@ -150,16 +152,30 @@ function veyrandiRenderAudit(options = {}) {
   if (root.scrollWidth > root.clientWidth + 1) {
     findings.push({ check: 'page-overflow', element: describe(root), width: layout(root.scrollWidth), frame: layout(root.clientWidth) });
   }
+  const hides = (value) => value === 'hidden' || value === 'clip';
+  /* Visually hidden content (the .vh and .sr pattern): a box that clips to about 1 pt in one
+     axis (padding can keep the other axis taller), or to an empty clip rectangle, and all that
+     it holds. A screen reader speaks it; nobody sees it, so it cannot be clipped, collide, or
+     be small. */
+  const visuallyHidden = (el) => {
+    for (let n = el; n && n !== root; n = n.parentElement) {
+      const s = win.getComputedStyle(n);
+      if (String(s.clip).replace(/px|\s/g, '') === 'rect(0,0,0,0)') return true;
+      if (!hides(s.overflowX) && !hides(s.overflowY)) continue;
+      const r = n.getBoundingClientRect();
+      if (pt(Math.min(r.width, r.height)) <= 2) return true;
+    }
+    return false;
+  };
   for (const el of root.querySelectorAll('*')) {
     if (!rendered(el)) continue;
     const style = win.getComputedStyle(el);
     if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1) {
       findings.push({ check: 'h-scroll', element: describe(el), width: layout(el.scrollWidth), frame: layout(el.clientWidth) });
     }
-    const hides = (value) => value === 'hidden' || value === 'clip';
     const wide = hides(style.overflowX) && el.scrollWidth > el.clientWidth + 1;
     const tall = hides(style.overflowY) && el.scrollHeight > el.clientHeight + 1;
-    if (!wide && !tall) continue;
+    if ((!wide && !tall) || visuallyHidden(el)) continue;
     findings.push({
       check: wide && style.textOverflow === 'ellipsis' ? 'truncated' : 'clipped',
       element: describe(el),
@@ -171,10 +187,12 @@ function veyrandiRenderAudit(options = {}) {
   const ownText = (el) => [...el.childNodes].filter((n) => n.nodeType === 3)
     .map((n) => n.nodeValue).join('').replace(/\s+/g, ' ').trim();
   const texts = [...root.querySelectorAll('*')].filter((el) => rendered(el) && ownText(el));
+  /* The text that a person sees: the size and collision checks skip visually hidden text. */
+  const seen = texts.filter((el) => !visuallyHidden(el));
   /* Chrome that the visual system measures under 11 pt: the tab bar labels are SF 10. The
      option adds selectors to the tab bar. */
   const chrome = ['.tabbar', options.chrome].filter(Boolean).join(',');
-  for (const el of texts) {
+  for (const el of seen) {
     if (el.closest(chrome)) continue;
     const size = parseFloat(win.getComputedStyle(el).fontSize);
     if (size < 11) findings.push({ check: 'small-text', element: describe(el), size });
@@ -190,7 +208,7 @@ function veyrandiRenderAudit(options = {}) {
   };
   const inside = (el, other) => { for (let n = el; n; n = n.parentElement) if (n === other) return true; return false; };
   const groups = new Map();
-  for (const el of texts) {
+  for (const el of seen) {
     const key = containerOf(el);
     if (!groups.has(key)) groups.set(key, []);
     /* The line boxes of the text itself, not the element box: a block heading is as wide as

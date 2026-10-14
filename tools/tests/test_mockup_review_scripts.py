@@ -227,6 +227,21 @@ class RenderAuditTests(unittest.TestCase):
                  "style": {"overflowX": "hidden", "pointerEvents": "none"}}
         self.assertEqual(len(checks(run_audit(app(label)), "clipped")), 1)
 
+    def test_visually_hidden_text_is_not_clipped_text(self):
+        hidden = {"attrs": {"class": "vh"}, "rect": [0, 100, 1, 1], "scroll": [150, 1, 20, 1],
+                  "style": {"position": "absolute", "overflowX": "hidden", "overflowY": "hidden"}, "text": "Close"}
+        self.assertEqual(checks(run_audit(app(hidden)), "clipped"), [])
+        padded = dict(hidden, rect=[0, 100, 1, 13], scroll=[815, 1, 32, 13])
+        self.assertEqual(checks(run_audit(app(padded)), "clipped"), [])
+        emptied = dict(hidden, rect=[0, 100, 200, 20], scroll=[260, 200, 20, 20],
+                       style=dict(hidden["style"], clip="rect(0px, 0px, 0px, 0px)"))
+        self.assertEqual(checks(run_audit(app(emptied)), "clipped"), [])
+        open_box = dict(hidden, style={"position": "absolute"})
+        open_box["scroll"] = [150, 1, 20, 1]
+        self.assertEqual(checks(run_audit(app(open_box)), "clipped"), [])
+        big = dict(hidden, rect=[0, 100, 200, 20], scroll=[260, 200, 20, 20])
+        self.assertEqual(len(checks(run_audit(app(big)), "clipped")), 1)
+
     def test_minimum_and_root_are_options(self):
         report = run_audit(app(button(10, 10, 30, 30)), {"minimum": 28})
         self.assertEqual(checks(report, "small-target"), [])
@@ -320,6 +335,29 @@ class RenderAuditTextTests(unittest.TestCase):
     def test_em_dash_guard_works_per_element(self):
         report = run_audit(app(text(0, 0, 300, 20, "—"), text(0, 40, 300, 20, "Paid Иван — rent")))
         self.assertEqual([f["element"] for f in checks(report, "em-dash")], ['span "—"'])
+
+    def test_visually_hidden_text_is_not_compared_or_measured_but_its_copy_is_read(self):
+        hide = {"position": "absolute", "overflowX": "hidden", "overflowY": "hidden"}
+        label = text(0, 100, 1, 1, "Great job!", textRects=[[0, 100, 60, 20]], style=dict(hide, fontSize="10px"))
+        report = run_audit(app(label, text(10, 105, 100, 20, "Groceries")))
+        self.assertEqual(checks(report, "text-overlap"), [])
+        self.assertEqual(checks(report, "small-text"), [])
+        self.assertEqual(len(checks(report, "exclamation")), 1)
+        self.assertEqual(len(checks(report, "slop-phrase")), 1)
+
+    def test_text_inside_a_visually_hidden_box_is_hidden_too(self):
+        hide = {"position": "absolute", "overflowX": "hidden", "overflowY": "hidden"}
+        child = text(0, 100, 60, 20, "Close sheet", style={"fontSize": "10px"})
+        box = {"attrs": {"class": "sr"}, "rect": [0, 100, 1, 1], "style": hide, "children": [child]}
+        report = run_audit(app(box, text(10, 105, 100, 20, "Groceries")))
+        self.assertEqual(checks(report, "text-overlap"), [])
+        self.assertEqual(checks(report, "small-text"), [])
+
+    def test_a_tiny_box_that_does_not_clip_shows_its_text(self):
+        label = text(0, 100, 1, 1, "Overflowing", textRects=[[0, 100, 60, 20]], style={"position": "absolute", "fontSize": "10px"})
+        report = run_audit(app(label, text(10, 105, 100, 20, "Groceries")))
+        self.assertEqual(len(checks(report, "text-overlap")), 1)
+        self.assertEqual(len(checks(report, "small-text")), 1)
 
     def test_hidden_text_is_not_read(self):
         report = run_audit(app(text(0, 0, 300, 20, "Seamless!", style={"visibility": "hidden"})))

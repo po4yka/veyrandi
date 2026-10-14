@@ -57,10 +57,10 @@ it and finds no overlap with it.
 | `overlap` | Two hit regions overlap | A10 finding. |
 | `page-overflow` | The app layer scrolls sideways | A finding at the smallest layout in scope. |
 | `h-scroll` | A scroller has wider content than its frame | A finding when the page scroller scrolls sideways. A carousel can be intended: check DESIGN.md. |
-| `clipped` | Content is cut off by `overflow: hidden` or `clip` | Inspect the screenshot. A clipped amount or label is a finding; a decorative clip is not. |
+| `clipped` | Content is cut off by `overflow: hidden` or `clip` | Inspect the screenshot. A clipped amount or label is a finding; a decorative clip is not. Visually hidden text (a box that clips to about 1 pt, or to an empty `clip` rectangle: the `.vh` and `.sr` pattern) is not reported. |
 | `truncated` | Text ends with an ellipsis | DESIGN.md decides if the element can truncate. An amount never truncates. |
 | `small-text` | Text under 11 pt | A finding unless DESIGN.md or the visual system sets the size. The tab bar labels (SF 10) are not checked; pass `{ chrome: '<selector>' }` for other measured chrome. |
-| `text-overlap` | The line boxes of two texts overlap by at least a quarter of the lower box, in one container | Inspect the screenshot. Collided text is a finding. Text in floating chrome is in another container and is not compared. |
+| `text-overlap` | The line boxes of two texts overlap by at least a quarter of the lower box, in one container | Inspect the screenshot. Collided text is a finding. Text in floating chrome is in another container and is not compared. Visually hidden text is not compared. |
 | `slop-phrase` | A marketing, filler, or placeholder phrase | C1, C2, or C5 finding. The list is English; read RU strings yourself (C4). |
 | `emoji` | Emoji in the text | C6 finding, unless it is synthetic user content such as a payee name. |
 | `exclamation` | An exclamation mark | C6 finding in system text. |
