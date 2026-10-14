@@ -32,6 +32,9 @@ extension LedgerBook {
         for record in journal {
             if case .committed(let targets) = record.result.outcome { committed[record.result.id] = targets }
         }
+        for receipt in execution.importedReceipts {
+            committed[receipt.destinationResult.id] = receipt.targetBindings.map(\.destination)
+        }
         var revisionKeys = Set<RevisionKey>()
         var commandKeys = Set<CommandTargetKey>()
         let entities = metadataIndex()

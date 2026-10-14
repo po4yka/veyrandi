@@ -46,7 +46,9 @@ extension LedgerBook {
             catalog: .init(categories: next.categories, counterparties: next.counterparties),
             planning: .init(
                 budgets: next.budgets, targets: next.targets, goals: next.goals, allocations: next.allocations),
-            execution: .init(journal: journal + [record], trash: next.trash, revisions: nextRevisions))
+            execution: .init(
+                journal: journal + [record], trash: next.trash, revisions: nextRevisions,
+                importedReceipts: execution.importedReceipts))
         return LedgerCommandApplication(book: book, result: result, replayed: false)
     }
 

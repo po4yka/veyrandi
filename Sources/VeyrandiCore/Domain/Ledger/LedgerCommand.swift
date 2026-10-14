@@ -90,11 +90,16 @@ public struct LedgerCommandApplication: Hashable, Sendable {
 }
 
 public struct LedgerExecutionState: Hashable, Sendable {
+    public let importedReceipts: [ImportedLedgerReceipt]
     public let journal: [LedgerCommandRecord]
     public let trash: [LedgerTrashEntry]
     public let revisions: [RevisionRecord]
 
-    public init(journal: [LedgerCommandRecord] = [], trash: [LedgerTrashEntry] = [], revisions: [RevisionRecord] = []) {
+    public init(
+        journal: [LedgerCommandRecord] = [], trash: [LedgerTrashEntry] = [], revisions: [RevisionRecord] = [],
+        importedReceipts: [ImportedLedgerReceipt] = []
+    ) {
+        self.importedReceipts = importedReceipts
         self.journal = journal
         self.trash = trash
         self.revisions = revisions
