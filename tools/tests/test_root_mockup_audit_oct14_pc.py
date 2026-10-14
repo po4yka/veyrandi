@@ -402,6 +402,18 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             assert.ok(/Запланировано · 24–30 сент\\. · 2 платежа/.test(flat('[role="dialog"] .cap')), 'RU: ' + flat('[role="dialog"] .cap'));
         """)
 
+    # PC-23
+    def test_paid_from_rows_use_the_account_icons(self):
+        self.assert_script("""
+            run("S.screen='planning'; render(); UI.page='sub-review'; render()");
+            const rows = qa('[aria-label="Paid from"] .cell');
+            assert.equal(rows.length, 2, 'two accounts pay the subscriptions');
+            const lead = (r) => r.querySelector('.ic').innerHTML;
+            assert.equal(lead(rows[0]), run("lc('landmark')"), 'Everyday uses its bank icon');
+            assert.equal(lead(rows[1]), run("lc('credit-card')"), 'Credit card uses the card icon');
+            assert.ok(!rows.some((r) => lead(r).includes(run("sf('tag')").slice(0, 80))), 'no tag glyph');
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """

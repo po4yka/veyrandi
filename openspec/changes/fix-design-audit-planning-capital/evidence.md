@@ -141,3 +141,9 @@ Declined findings are listed here with the reason.
 - Red: `test_the_month_grid_total_names_the_days_it_covers`: the sheet titled "September 2026" showed "€54.99 Planned · 2 items", but planned items cover only the next 14 days (24 to 30 Sep).
 - Fix: the caption names the covered days: "Planned · 24–30 Sep · 2 items" (RU «Запланировано · 24–30 сент. · 2 платежа»); in October it reads "1–7 Oct". The Recorded view keeps its caption.
 - Green: the new test passes; `test_root_mockup_signature -k month` 2.
+
+## PC-23 Paid from rows
+
+- Red: `test_paid_from_rows_use_the_account_icons`: the Paid from rows of the subscription review used the SF "tag" glyph for every account.
+- Fix: each row uses the icon of the account itself, as Capital draws it (bank for Everyday, card for Credit card; a typed account uses its kind icon).
+- Green: the new test passes; `test_root_mockup_sub_track` 12.
