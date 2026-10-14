@@ -36,6 +36,10 @@ TDD applies at the template boundary (Node VM and headless Chrome tests in `tool
 - Red: `RangeBreakTests` on the catalogs of e7c1c352: 92 boards with a breakable range. Green: 1 test; every digit-dash-digit of every board in EN and RU has U+2060 after the dash.
 - Render: `dc-e1.png` (AX3): "1–24 Sep" stays on one line.
 
+## 2.2 Russian month labels (CC-06, CC-07)
+
+- Red: `RussianMonthTests` on the catalogs of e7c1c352: 125 failing subtests. Green: 2 tests (the stepper of the first board, the Aug and Oct boards of difference-card, and no capitalized abbreviation in any Russian board). The expected strings come from `toLocaleDateString('ru-RU')` in Node.
+
 ## Declined findings
 
 None yet.

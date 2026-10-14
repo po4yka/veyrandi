@@ -384,6 +384,36 @@ class RangeBreakTests(unittest.TestCase):
                 self.assertGreater(found, 20, (name, lang))
 
 
+class RussianMonthTests(unittest.TestCase):
+    """CC-06, CC-07: the Russian month label is the platform format of the root ("сент. 2026 г."), a month that is not Sep is localized too,
+    and no board keeps the capitalized abbreviation ("Сен 2026") or an English month in a Russian label."""
+
+    @staticmethod
+    def expected(month):
+        return node_json("console.log(JSON.stringify(new Date(Date.UTC(2026, %d, 1)).toLocaleDateString('ru-RU', { month: 'short', year: 'numeric', timeZone: 'UTC' })))" % month)
+
+    def stepper(self, board):
+        found = re.search(r'<div class="stepper"[^>]*>.*?<span>([^<]*)</span>', board['html'])
+        return found.group(1) if found else None
+
+    def test_the_stepper_of_a_russian_board_uses_the_root_month_format(self):
+        self.assertEqual(self.expected(8), 'сент. 2026 г.')
+        for name in CATALOGS:
+            first = next(iter(boards(name, 'ru').values()))
+            with self.subTest(name=name):
+                self.assertEqual(self.stepper(first), self.expected(8))
+        ru = boards('difference-card.html', 'ru')
+        self.assertEqual(self.stepper(ru['complete']), self.expected(7))
+        self.assertEqual(self.stepper(ru['future']), self.expected(9))
+        self.assertEqual(self.stepper(boards('difference-card.html', 'en')['complete']), 'Aug 2026')
+
+    def test_no_russian_board_keeps_a_capitalized_month_abbreviation(self):
+        for name in CATALOGS:
+            for case, board in boards(name, 'ru').items():
+                with self.subTest(name=name, case=case):
+                    self.assertNotRegex(board['text'], r'\b(Сен|Окт|Авг|Янв) 20\d\d')
+
+
 class LeadHeaderTests(unittest.TestCase):
     """CC-01, CC-04: the lead header is the header of root-screens.html (a 34 pt large title, the space as its subtitle, and a
     period stepper or an as-of date), and the first board is the root default state (in progress, Estimate). The header wraps,

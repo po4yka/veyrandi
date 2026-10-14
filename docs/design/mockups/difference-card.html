@@ -587,8 +587,8 @@ const STR = {
   'Retry': 'Повторить',
   'Conversion basis': 'Основа пересчёта',
   'Open Cash flow': 'Открыть движение денег', 'Show as list': 'Показать списком', 'Hide amounts': 'Скрыть суммы', 'Show amounts': 'Показать суммы', 'Open': 'Открыть', 'Open in Calendar': 'Открыть в Календаре', 'Actions': 'Действия',
-  'Sep 2026': 'Сен 2026',
-  '1–24 Sep': '1–24 сен', '1–31 Aug': '1–31 авг', '1 Sep': '1 сен', '7–20 Sep': '7–20 сен', '3–9 Oct': '3–9 окт.', '1 Jan – 24 Sep': '1 янв – 24 сен', 'Oct 2026': 'Окт 2026', '2026': '2026 год',
+  'Sep 2026': 'сент. 2026 г.',
+  '1–24 Sep': '1–24 сен', '1–31 Aug': '1–31 авг', '1 Sep': '1 сен', '7–20 Sep': '7–20 сен', '3–9 Oct': '3–9 окт.', '1 Jan – 24 Sep': '1 янв – 24 сен', 'Oct 2026': 'окт. 2026 г.', '2026': '2026 год',
   'October': 'Октябрь',
 };
 /* a day never separates from its month: U+00A0 between a digit and a month word */
@@ -625,6 +625,13 @@ function plainName(cat, lang) { const name = typeof cat === 'string' ? CAT[cat][
 /* ===== lead header: the control row of the root screens (root-screens.html trow and stepper) =====
    The large title, the space as its subtitle, and the period stepper or an as-of date. The row wraps, so at AX3 the control
    moves under the title. */
+/* a month and year label: Russian takes the platform format of the root screens ("сент. 2026 г."), not an abbreviation with a capital letter */
+const MONTHS3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function monthLabel(en, lang) {
+  const m = /^([A-Z][a-z]{2}) (\d{4})$/.exec(en);
+  if (lang !== 'ru' || !m || !MONTHS3.includes(m[1])) return T(en, lang);
+  return new Date(Date.UTC(Number(m[2]), MONTHS3.indexOf(m[1]), 1)).toLocaleDateString('ru-RU', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
 const LEAD_L10N = { spaceLabel: ['Space', 'Пространство'], period: ['Period', 'Период'], prev: ['Previous period', 'Предыдущий период'], next: ['Next period', 'Следующий период'] };
 const leadL = (k, lang) => LEAD_L10N[k][lang === 'ru' ? 1 : 0];
 function leadHeader(title, right, lang) {
@@ -699,7 +706,7 @@ function card(c, o = {}) {
   const styleId = o.surface === 'card' ? 'page' : (c.card || S.card);
   const cs = CARD_STYLES.find((x) => x.id === styleId) || CARD_STYLES[0];
   const parts = {
-    titleLead: leadHeader(T('Overview', lang), leadStepper(T(c.month || 'Sep 2026', lang), lang), lang),
+    titleLead: leadHeader(T('Overview', lang), leadStepper(monthLabel(c.month || 'Sep 2026', lang), lang), lang),
     titleBlock: `<p class="bh">${T('Cash flow', lang)}${sf('chevron.forward')}</p>`,
     figure, caption: caption ? `<div class="cap">${caption}</div>` : '', sentence: `<p class="sent">${sentence}</p>`, action,
     figs: state === 'ok' || state === 'estimate' ? `<div class="figs"><div class="f"><div class="k">${lang === 'ru' ? 'Доход' : 'Income'}</div><div class="v">${fmt(c.income, cur, lang)}</div></div><div class="f"><div class="k">${lang === 'ru' ? 'Расход' : 'Expense'}</div><div class="v">${fmt(c.expense, cur, lang, est ? { approx: true } : {})}</div></div></div>` : '',
@@ -1308,6 +1315,7 @@ function renderNotes() {
       <li>Shared fixture (CC-03): both catalogs carry one <code>FIXTURE</code> block (between <code>fixture:begin</code> and <code>fixture:end</code>) that is the September 2026 fixture of <code>root-screens.html</code>: the Personal space, the ledger totals, the three envelopes (limit €400.00, spent €507.72), the five subscriptions, the Tbilisi trip (3–9 Oct, €900.00 planned), the Emergency fund goal, and the net worth (€11,059.00). A money value is an exact decimal string. <code>SharedFixtureTests</code> in <code>tools/tests/test_mockup_card_catalogs_audit.py</code> derives each value again from the root ledger with Decimal. Rent is €702.00 and Housing is €752.50 (rent plus utilities), as in the root ledger.</li>
       <li>Boards against the fixture (CC-03): every board names the entities of the root fixture: the Personal space, the accounts Everyday and Credit card, the subscriptions of the root (Music streaming, Video streaming, Mobile plan, Internet, Cloud storage), the Tbilisi trip (3–9 Oct, €900.00), the Emergency fund goal, the planned Rent of €702.00, and the net worth of €11,059.00. A board that shows another state of one of them (the trip on day 3, a budget on pace, a goal that is behind) is a scenario and says so in its sub title. <code>BoardsMatchTheFixtureTests</code> draws every board in English and Russian and checks that no board restates an entity with another name, date, or amount.</li>
       <li>Ranges (CC-05): the text of every board is joined after its en dash with a word joiner (U+2060), so "1–24 Sep" never breaks after the dash at AX3.</li>
+      <li>Russian months (CC-06, CC-07): the period stepper and every month label use the platform format of the root, "сент. 2026 г." (computed with <code>toLocaleDateString('ru-RU')</code>), and a month that is not September is localized too ("авг. 2026 г.", "окт. 2026 г."). The capitalized abbreviation "Сен 2026" is gone.</li>
     </ul>
     <h2>Audit of 2026-10-07, applied</h2>
     <ul>

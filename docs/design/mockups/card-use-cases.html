@@ -880,8 +880,8 @@ const STR = {
   'Retry': 'Повторить',
   'Conversion basis': 'Основа пересчёта',
   'Open Cash flow': 'Открыть движение денег', 'Show as list': 'Показать списком', 'Hide amounts': 'Скрыть суммы', 'Show amounts': 'Показать суммы', 'Open': 'Открыть', 'Open in Calendar': 'Открыть в Календаре', 'Actions': 'Действия',
-  'Sep 2026': 'Сен 2026',
-  '1–24 Sep': '1–24 сен', '1–31 Aug': '1–31 авг', '1 Sep': '1 сен', '7–20 Sep': '7–20 сен', '3–9 Oct': '3–9 окт.', '1 Jan – 24 Sep': '1 янв – 24 сен', 'Oct 2026': 'Окт 2026', '2026': '2026 год',
+  'Sep 2026': 'сент. 2026 г.',
+  '1–24 Sep': '1–24 сен', '1–31 Aug': '1–31 авг', '1 Sep': '1 сен', '7–20 Sep': '7–20 сен', '3–9 Oct': '3–9 окт.', '1 Jan – 24 Sep': '1 янв – 24 сен', 'Oct 2026': 'окт. 2026 г.', '2026': '2026 год',
   'October': 'Октябрь',
 };
 /* a day never separates from its month: U+00A0 between a digit and a month word */
@@ -918,6 +918,13 @@ function plainName(cat, lang) { const name = typeof cat === 'string' ? CAT[cat][
 /* ===== lead header: the control row of the root screens (root-screens.html trow and stepper) =====
    The large title, the space as its subtitle, and the period stepper or an as-of date. The row wraps, so at AX3 the control
    moves under the title. */
+/* a month and year label: Russian takes the platform format of the root screens ("сент. 2026 г."), not an abbreviation with a capital letter */
+const MONTHS3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function monthLabel(en, lang) {
+  const m = /^([A-Z][a-z]{2}) (\d{4})$/.exec(en);
+  if (lang !== 'ru' || !m || !MONTHS3.includes(m[1])) return T(en, lang);
+  return new Date(Date.UTC(Number(m[2]), MONTHS3.indexOf(m[1]), 1)).toLocaleDateString('ru-RU', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
 const LEAD_L10N = { spaceLabel: ['Space', 'Пространство'], period: ['Period', 'Период'], prev: ['Previous period', 'Предыдущий период'], next: ['Next period', 'Следующий период'] };
 const leadL = (k, lang) => LEAD_L10N[k][lang === 'ru' ? 1 : 0];
 function leadHeader(title, right, lang) {
@@ -992,7 +999,7 @@ function card(c, o = {}) {
   const styleId = o.surface === 'card' ? 'page' : (c.card || S.card);
   const cs = CARD_STYLES.find((x) => x.id === styleId) || CARD_STYLES[0];
   const parts = {
-    titleLead: leadHeader(T('Overview', lang), leadStepper(T(c.month || 'Sep 2026', lang), lang), lang),
+    titleLead: leadHeader(T('Overview', lang), leadStepper(monthLabel(c.month || 'Sep 2026', lang), lang), lang),
     titleBlock: `<p class="bh">${T('Cash flow', lang)}${sf('chevron.forward')}</p>`,
     figure, caption: caption ? `<div class="cap">${caption}</div>` : '', sentence: `<p class="sent">${sentence}</p>`, action,
     figs: state === 'ok' || state === 'estimate' ? `<div class="figs"><div class="f"><div class="k">${lang === 'ru' ? 'Доход' : 'Income'}</div><div class="v">${fmt(c.income, cur, lang)}</div></div><div class="f"><div class="k">${lang === 'ru' ? 'Расход' : 'Expense'}</div><div class="v">${fmt(c.expense, cur, lang, est ? { approx: true } : {})}</div></div></div>` : '',
@@ -1138,7 +1145,7 @@ function ucCard(c, o = {}) {
   const screen = c.screen || c.title;
   const titleText = T(L(screen, lang), lang);
   const block = esc(T(L(c.block || screen, lang), lang));
-  const control = c.control === false ? (c.asof ? `<span class="asof">${esc(T(L(c.asof, lang), lang))}</span>` : '') : leadStepper(T(L(c.month || 'Sep 2026', lang), lang), lang);
+  const control = c.control === false ? (c.asof ? `<span class="asof">${esc(T(L(c.asof, lang), lang))}</span>` : '') : leadStepper(monthLabel(L(c.month || 'Sep 2026', 'en'), lang), lang);
   const figStatus = (s) => `<span class="fst ${s.tone}"><i aria-hidden="true">${sf(s.tone === 'neg' ? 'exclamationmark.circle' : 'exclamationmark.triangle')}</i>${esc(L(s.word, lang))}\u00A0${fmt(s.amount, cur, lang)}</span>`;
   const figs = c.figs && (state === 'ok') ? `<div class="figs${c.figsAt ? ' rf' : ''}">${c.figs.map((f) => `<div class="f"><div class="k">${esc(L(f.k, lang))}</div><div class="v">${f.status ? figStatus(f.status) : typeof f.v === 'number' ? fmt(f.v, f.cur || cur, lang, { ...(f.sign ? { sign: true } : {}), ...(f.approx ? { approx: true } : {}) }) : esc(nb(L(f.v, lang)))}</div></div>`).join('')}</div>` : '';
   const parts = {
@@ -1656,7 +1663,7 @@ const ucsCases = (list, screen) => list.map((c0) => {
    (DESIGN.md §5). The values are the root budget: three envelopes with a limit of €400.00 in total, the September actual expenses through 24 Sep. ===== */
 const UCS_B = FIXTURE.budget;
 const UCS_BUDGET = {
-  screen: ['Planning', 'Планирование'], block: ['Budget', 'Бюджет'], month: ['Sep 2026', 'Сен 2026'],
+  screen: ['Planning', 'Планирование'], block: ['Budget', 'Бюджет'], month: ['Sep 2026', 'сент. 2026 г.'],
   route: ['Open Budget', 'Открыть «Бюджет»'], openIcon: 'chart.bar',
   actions: [{ label: ['Budget scope', 'Состав бюджета'], icon: 'info.circle' }, { label: ['Edit budget', 'Изменить бюджет'], icon: 'pencil' }],
   hiddenSentence: ['Amounts are hidden. Spending against the limit through {date}, with {days} left.', 'Суммы скрыты. Расход относительно лимита по {date}. Осталось {days}.'],
@@ -1868,7 +1875,7 @@ const UCS_INS_CASES = [
 
 /* ===== 5. Comparison with the previous period, on the Overview Cash flow block. ===== */
 const UCS_CMP = {
-  screen: ['Overview', 'Обзор'], block: ['Cash flow', 'Движение денег'], month: ['Sep 2026', 'Сен 2026'], period: ['1–24 Sep', '1–24 сен'],
+  screen: ['Overview', 'Обзор'], block: ['Cash flow', 'Движение денег'], month: ['Sep 2026', 'сент. 2026 г.'], period: ['1–24 Sep', '1–24 сен'],
   route: ['Open Cash flow', 'Открыть движение денег'], openIcon: 'chart.bar',
   hero: { kind: 'amount', value: 2031.78, sign: true, approx: true },
 };
@@ -2335,7 +2342,7 @@ Object.assign(STR, {
   'Open the record': 'Открыть операцию', 'now': 'сейчас', 'Yesterday': 'Вчера', 'Personal': 'Личное',
   'Excluded by you': 'Исключено вами', 'Include this change': 'Включить это изменение', 'Category': 'Категория',
   'Counted': 'Учитывается', 'Not counted': 'Не учитывается', 'Limit': 'Лимит', 'Difference': 'Разница', 'Incomplete': 'Неполные данные',
-  'Sep 2026': 'Сен 2026', 'Thu 24 Sep': 'Чт, 24 сен', 'Sat 26 Sep': 'Сб, 26 сен', 'Mon 28 Sep': 'Пн, 28 сен',
+  'Sep 2026': 'сент. 2026 г.', 'Thu 24 Sep': 'Чт, 24 сен', 'Sat 26 Sep': 'Сб, 26 сен', 'Mon 28 Sep': 'Пн, 28 сен',
 });
 
 /* --- helpers --- */
@@ -2466,7 +2473,7 @@ const UCY_AI = {
     changes: [{ name: ['Vela · 13 Sep', 'Vela · 13 сен'], before: [{ k: ['Groceries', 'Продукты'], v: 44.60 }], after: [{ k: ['Groceries', 'Продукты'], v: 30.00 }, { k: ['Eating out', 'Кафе и рестораны'], v: 14.60 }] }] },
   limit: { sentence: ['Change the {cat} limit from {before} to {after}.', 'Изменить лимит категории «{cat}» с {before} на {after}.'], vars: { cat: { text: ['Groceries', 'Продукты'] }, before: { amount: fxN(FIXTURE.budget.envelopes[0][1]) }, after: { amount: 300.00 } },
     scope: ['1 envelope', '1 конверт'],
-    changes: [{ name: ['Groceries · Sep 2026', 'Продукты · Сен 2026'], before: [{ k: ['Limit', 'Лимит'], v: fxN(FIXTURE.budget.envelopes[0][1]) }], after: [{ k: ['Limit', 'Лимит'], v: 300.00 }] }] },
+    changes: [{ name: ['Groceries · Sep 2026', 'Продукты · сент. 2026 г.'], before: [{ k: ['Limit', 'Лимит'], v: fxN(FIXTURE.budget.envelopes[0][1]) }], after: [{ k: ['Limit', 'Лимит'], v: 300.00 }] }] },
   exclude: { sentence: ['Exclude the record {rec} of {amount} from the cash flow.', 'Исключить из движения денег запись {rec}: {amount}.'], vars: { rec: { text: FIXTURE.records.fees.title }, amount: { amount: fxN(FIXTURE.records.fees.amount) } },
     scope: ['1 record', '1 операция'],
     changes: [{ name: ['Bank fees · 12 Sep · €26.50', 'Bank fees · 12 сен · 26,50 €'], before: [{ status: ['Counted', 'Учитывается'] }], after: [{ status: ['Not counted', 'Не учитывается'] }], result: [{ k: ['Difference', 'Разница'], v: 2058.28, approx: true }] }] },
@@ -2504,7 +2511,7 @@ const UCY_SIRI = {
   groceries: { sentence: ['You spent {amount} on {chip} this month.', 'В этом месяце вы потратили {amount}. Категория — {chip}.'], vars: { amount: { amount: fxN(FIXTURE.categories.groceries), approx: true }, chip: { chip: 'groceries' } } },
   remaining: { hero: { kind: 'amount', value: fxN(FIXTURE.budget.remaining), approx: true }, caption: [{ b: ['Remaining', 'Остаток'] }, { b: ['Estimate', 'Оценка'] }, { v: ['6 days left', 'осталось 6 дней'] }] },
   rent: { sentence: ['Rent of {amount} is due on {chip} from {acct}.', 'Аренда: срок оплаты — {chip}, {amount} со счёта {acct}.'], vars: { amount: { amount: fxN(FIXTURE.rent.amount) }, chip: { chip: STK_FIX.oct1 }, acct: { text: FIXTURE.rent.account } } },
-  count: { hero: { kind: 'count', value: FIXTURE.subscriptions.length, unit: ['subscriptions', 'подписки'] }, caption: [{ v: ['€62.87 a month', '62,87 € в месяц'] }, { v: ['Sep 2026', 'Сен 2026'] }] },
+  count: { hero: { kind: 'count', value: FIXTURE.subscriptions.length, unit: ['subscriptions', 'подписки'] }, caption: [{ v: ['€62.87 a month', '62,87 € в месяц'] }, { v: ['Sep 2026', 'сент. 2026 г.'] }] },
   hidden: { lock: true, hidden: true },
 };
 
@@ -2741,7 +2748,7 @@ const UCC_NET = {
   route: ['Open Capital', 'Открыть «Капитал»'], openIcon: 'building.classical.columns',
 };
 const UCC_SUBS = {
-  screen: ['Planning', 'Планирование'], block: ['Subscriptions', 'Подписки'], month: ['Sep 2026', 'Сен 2026'],
+  screen: ['Planning', 'Планирование'], block: ['Subscriptions', 'Подписки'], month: ['Sep 2026', 'сент. 2026 г.'],
   hero: { kind: 'count', value: FIXTURE.subscriptions.length, unit: ['subscriptions', 'подписки'] },
   caption: [{ b: ['Active', 'Активные'] }, uccAmt(62.87, ['', ' a month'], ['', ' в месяц'])],
   sentence: ['{name} renews on {date} for {amount}.', 'Следующее продление — {date}: {name}, {amount}.'],
@@ -2770,7 +2777,7 @@ const UCC_PACE = {
   vars: { remaining: { amount: 88.00 }, limit: { amount: fxN(UCS_B.limit) }, days: { count: ['6 days', '6 дней'] } },
 };
 const UCC_OVERVIEW = {
-  screen: ['Overview', 'Обзор'], block: ['Cash flow', 'Движение денег'], month: ['Sep 2026', 'Сен 2026'], period: ['1–24 Sep', '1–24 сен'],
+  screen: ['Overview', 'Обзор'], block: ['Cash flow', 'Движение денег'], month: ['Sep 2026', 'сент. 2026 г.'], period: ['1–24 Sep', '1–24 сен'],
   hero: { kind: 'amount', value: 2031.78, sign: true, approx: true },
   caption: [{ b: ['Difference', 'Разница'] }, '{period}', ['in progress', 'период продолжается'], { b: ['Estimate', 'Оценка'] }],
   sentence: ['You earned {income} and spent {expense}. The largest share went to {chip}: {amount}.', 'Вы получили {income} и потратили {expense}. Больше всего — {chip}: {amount}.'],
@@ -2795,7 +2802,7 @@ const UCC_UPCOMING = {
   ...UCC_BUDGET, block: ['Upcoming payments', 'Предстоящие платежи'], actions: [], figs: undefined, figsAt: undefined,
 };
 const UCC_EMPTY_BUDGET = {
-  screen: ['Planning', 'Планирование'], block: ['Budget', 'Бюджет'], month: ['Sep 2026', 'Сен 2026'],
+  screen: ['Planning', 'Планирование'], block: ['Budget', 'Бюджет'], month: ['Sep 2026', 'сент. 2026 г.'],
   hero: { kind: 'state', text: 'No budget' }, caption: [['September', 'Сентябрь']],
   sentence: ['Set a monthly limit to see what remains and the daily pace.', 'Задайте месячный лимит, чтобы видеть, сколько осталось, и дневной темп.'],
   action: { label: ['Set a budget', 'Задать бюджет'], icon: 'plus' },
@@ -3132,6 +3139,7 @@ function renderNotes() {
       <li>Planning and Capital (CC-02, CC-11): the Planning and Capital boards of Planning · Budget and Capital · Net worth have the form and the values of the root. Planning: Remaining is the hero; the caption is Remaining and Expense limit with the route to the budget scope, plus Estimate; the even-pace amount is a figure under the caption; the sentence gives the spent amount, the limit, and the date. The caption repeats neither the period nor the overspend. Capital: the as-of date sits in the title row; the caption is Net worth and Estimate with the route to the valuation basis; the sentence splits the change since 31 Aug into cash flow and valuation; the figures row holds Assets and Liabilities. The boards With figures row, Total budget over, and Change since last month end are removed: the root form already shows a figures row, and the root default is over the limit.</li>
       <li>Boards against the fixture (CC-03): every board names the entities of the root fixture: the Personal space, the accounts Everyday and Credit card, the subscriptions of the root (Music streaming, Video streaming, Mobile plan, Internet, Cloud storage), the Tbilisi trip (3–9 Oct, €900.00), the Emergency fund goal, the planned Rent of €702.00, and the net worth of €11,059.00. A board that shows another state of one of them (the trip on day 3, a budget on pace, a goal that is behind) is a scenario and says so in its sub title. <code>BoardsMatchTheFixtureTests</code> draws every board in English and Russian and checks that no board restates an entity with another name, date, or amount.</li>
       <li>Ranges (CC-05): the text of every board is joined after its en dash with a word joiner (U+2060), so "1–24 Sep" never breaks after the dash at AX3.</li>
+      <li>Russian months (CC-06, CC-07): the period stepper and every month label use the platform format of the root, "сент. 2026 г." (computed with <code>toLocaleDateString('ru-RU')</code>), and a month that is not September is localized too ("авг. 2026 г.", "окт. 2026 г."). The capitalized abbreviation "Сен 2026" is gone.</li>
     </ul>
     <h2>Decided 2026-10-08</h2>
     <ul>
