@@ -64,6 +64,11 @@ TDD applies at the template boundary (Node VM and headless Chrome tests in `tool
 
 - Red: `ShowDecidedTests` (headless Chrome): no Boards group in the panel. Green: with `show=decided` no board carries Open, Proposal, or Not accepted, no group is empty, the boards drop from the full count, the address ends with `&show=decided`; the default address has no `show` key. Both catalogs.
 
+## 3.3 Counterexample (CC-16) and copy rules (owner decision 7)
+
+- Red: `CounterexampleTests` (headless Chrome): the board had no counter class, no tag, and full opacity. Green: class `counter`, tag Not allowed, lead opacity 0.45, the stamp "Not allowed" in the review color.
+- `CopyRulesTests` (Node, every board in EN and RU, drawn and VoiceOver text): no exclamation mark, no emoji, no em dash in English, no Title Case form of the fixed English names, and no "transaction"; the counterexample is exempt. This test is a guard: it passed when added, because the boards were already clean. The stale source text "Add transaction" of card-use-cases (used by no board) now reads "Add a record".
+
 ## Declined findings
 
 None yet.

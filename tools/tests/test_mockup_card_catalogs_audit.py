@@ -559,6 +559,54 @@ return { boards: document.querySelectorAll('#stage section.board').length, group
                 self.assertIn('Decided only', decided['pressed'])
 
 
+class CounterexampleTests(unittest.TestCase):
+    """CC-16: the "Kudos!" board shows a form that DESIGN.md forbids (praise, an exclamation mark, a zero for missing records). It looked like a
+    valid card. It is now a counterexample: tagged Not allowed, dimmed, and stamped in the review color."""
+
+    MEASURE = """
+const b = document.querySelector('[data-case="empty-counter"]');
+const app = b.querySelector('.app');
+return { cls: b.className, tags: [...b.querySelectorAll('h3 .tag')].map((t) => t.textContent.trim()), opacity: +getComputedStyle(b.querySelector('.lead')).opacity,
+  stamp: getComputedStyle(app, '::after').content, others: document.querySelectorAll('#stage .board.counter').length };"""
+
+    def test_the_forbidden_form_is_marked_as_a_counterexample(self):
+        data = page('card-use-cases.html', EN, self.MEASURE)
+        self.assertIn('counter', data['cls'].split())
+        self.assertIn('Not allowed', data['tags'])
+        self.assertLess(data['opacity'], 0.7)
+        self.assertEqual(data['stamp'].strip('"'), 'Not allowed')
+        self.assertEqual(data['others'], 1)
+
+
+class CopyRulesTests(unittest.TestCase):
+    """Owner decision 7 of 2026-10-14 (DESIGN.md section 2): the English and Russian copy of the app layer is in sentence case, with no em dash in
+    English, no exclamation mark, and no emoji. The one board that shows a forbidden form on purpose (the counterexample) is exempt. The root
+    word for a new entry is "record", not "transaction"."""
+
+    EMOJI = re.compile('[\U0001F300-\U0001FAFF☀-➿⭐⭕️]')
+    TITLE_CASE = re.compile(r'\b(?:Cash Flow|Net Worth|Show As List|Hide Amounts|Show Amounts|Open Cash Flow|Conversion Basis|Cover Overspend|Set A Budget|Add Rate|Add A Record|Link Existing Records|Settle Up)\b')
+
+    def test_no_board_breaks_the_copy_rules(self):
+        for name in CATALOGS:
+            for lang in ('en', 'ru'):
+                for case, board in boards(name, lang).items():
+                    if case == 'empty-counter':
+                        continue
+                    texts = [board['text']] + board['reads']
+                    with self.subTest(name=name, lang=lang, case=case):
+                        for text in texts:
+                            self.assertNotIn('!', text)
+                            self.assertIsNone(self.EMOJI.search(text), text)
+                            self.assertIsNone(self.TITLE_CASE.search(text), text)
+                            self.assertNotRegex(text, r'Add (?:a )?transaction')
+                            if not re.search('[А-Яа-я]', text):
+                                self.assertNotIn('—', text)
+
+    def test_the_counterexample_is_the_only_board_with_an_exclamation_mark(self):
+        marked = [case for name in CATALOGS for case, board in boards(name, 'en').items() if '!' in board['text']]
+        self.assertEqual(marked, ['empty-counter'])
+
+
 class LeadHeaderTests(unittest.TestCase):
     """CC-01, CC-04: the lead header is the header of root-screens.html (a 34 pt large title, the space as its subtitle, and a
     period stepper or an as-of date), and the first board is the root default state (in progress, Estimate). The header wraps,

@@ -113,6 +113,10 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .board .why{font-size:12px;color:#666;margin:8px 0 0;max-width:100%}
 .board .reads{font-size:11.5px;color:#777;margin:6px 0 0;line-height:1.4}
 .board .reads b{font-weight:600;color:#555}
+/* a counterexample: a form that the design rules forbid. The card is dimmed and carries a stamp in the review color, so it cannot be taken for a valid card. */
+.board.counter .app .lead{opacity:.45}
+.board.counter .app{position:relative}
+.board.counter .app::after{content:"Not allowed";position:absolute;top:10px;right:10px;font:700 11px/1 var(--font-content);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--review);padding:4px 8px;border-radius:999px}
 .credits{margin-top:18px;font-size:11px;color:#888}
 
 /* ===== app layer: the lead sheet, cropped to the Difference card ===== */
@@ -882,7 +886,7 @@ const STR = {
   'No records': 'Нет операций',
   'Amounts are hidden': 'Суммы скрыты',
   'Cash flow': 'Движение денег',
-  'Add transaction': 'Добавить операцию',
+  'Add a record': 'Добавить операцию',
   'Add rate': 'Добавить курс',
   'Retry': 'Повторить',
   'Conversion basis': 'Основа пересчёта',
@@ -903,7 +907,7 @@ const MSG = {
   incomeOnly: ['You earned {income} and recorded no expense.', 'Вы получили {income}; расходов не учтено.'],
   expenseOnly: ['You recorded no income and spent {expense}.', 'Доходов не учтено; вы потратили {expense}.'],
   tie: ['{a} and {b} share the largest amount, {amount} each.', '{a} и {b} делят наибольшую сумму: по {amount}.'],
-  empty: ['No records for {period}. Add a transaction or import a statement.', 'За {period} операций нет. Добавьте операцию или импортируйте выписку.'],
+  empty: ['No records for {period}. Add a record or import a statement.', 'За {period} операций нет. Добавьте операцию или импортируйте выписку.'],
   future: ['{month} has no records yet. Planned payments are on Planning.', '{month}: операций пока нет. Плановые платежи находятся в разделе «Планирование».'],
   incomplete: ['You earned {income}. The expense is incomplete: no current rate for {count}.', 'Вы получили {income}. Расход неполный: нет текущего курса для {count}.'],
   error: ['Records for {period} could not be loaded. Your saved records are unchanged.', 'За {period} не удалось загрузить операции. Сохранённые операции не изменились.'],
@@ -966,7 +970,7 @@ function card(c, o = {}) {
   } else if (state === 'empty') {
     figure = heroState('No records', lang);
     sentence = msg('empty', lang, { period: `<span class="n">${period}</span>` });
-    action = `<button type="button" class="act">${sf('plus')}${T('Add transaction', lang)}</button>`;
+    action = `<button type="button" class="act">${sf('plus')}${T('Add a record', lang)}</button>`;
   } else if (state === 'future') {
     figure = heroState('No records', lang);
     sentence = msg('future', lang, { month: `<span class="n">${T('October', lang)}</span>` });
@@ -2970,7 +2974,7 @@ const UC_CASES_GROUPS = [
         sentence: ['Mark a recurring record as a subscription to see renewals here.', 'Отметьте повторяющуюся операцию как подписку, чтобы видеть продления здесь.'],
         vars: {}, action: { label: ['Mark a subscription', 'Отметить подписку'], icon: 'checkmark.circle.fill' }, list: false, hide: false,
         why: 'No count and no yearly amount. The sentence tells how a subscription comes to exist, and the button names the same step.' },
-      { ...UCC_OVERVIEW, id: 'empty-counter', title: 'Not allowed: praise and a zero', sub: 'counterexample', hero: { kind: 'amount', value: 0 },
+      { ...UCC_OVERVIEW, id: 'empty-counter', title: 'Praise and a zero', sub: 'counterexample', counter: true, hero: { kind: 'amount', value: 0 },
         caption: [{ b: ['Difference', 'Разница'] }, '{period}'],
         sentence: ['Kudos! You haven’t spent anything this month.', 'Молодец! Вы ещё ничего не потратили в этом месяце.'], vars: {},
         why: 'This form is not allowed. It shows the Quicken Simplifi pattern: praise, an exclamation mark, a judgment, and a zero that stands for missing records. §4 forbids greeting, praise, and judging; §13 forbids a fabricated figure. The allowed form is the No records board of the first catalog: a state word, the period, and one action.' },
@@ -3089,7 +3093,7 @@ function board(c) {
     html = ucCard(c, { pressed: c.pressed }); reads = ucReadout(c, lang, cur); acts = ucActions(c, lang);
   }
   html = finishHTML(html);
-  return `<section class="board" data-case="${esc(c.id)}"><h3>${esc(c.heading || (Array.isArray(c.title) ? c.title[0] : c.title))}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}${c.open === true ? '<span class="tag">Open</span>' : ''}${c.lang && c.lang !== S.lang ? `<small>${c.lang === 'ru' ? 'ru' : 'en'}</small>` : ''}${c.proposal ? '<span class="tag ok">Proposal</span>' : ''}${c.permitted ? '<span class="tag pm">Permitted</span>' : ''}</h3>
+  return `<section class="board${c.counter ? ' counter' : ''}" data-case="${esc(c.id)}"><h3>${esc(c.heading || (Array.isArray(c.title) ? c.title[0] : c.title))}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}${c.counter ? '<span class="tag no">Not allowed</span>' : ''}${c.open === true ? '<span class="tag">Open</span>' : ''}${c.lang && c.lang !== S.lang ? `<small>${c.lang === 'ru' ? 'ru' : 'en'}</small>` : ''}${c.proposal ? '<span class="tag ok">Proposal</span>' : ''}${c.permitted ? '<span class="tag pm">Permitted</span>' : ''}</h3>
     <div class="${cls}" data-pal="${S.pal}" style="--w:${width}px">${html}${c.menu ? menuHTML(acts, lang, c) : ''}</div>
     <p class="why" style="max-width:${width}px">${esc(c.why || '')}</p>
     ${reads ? `<p class="reads" style="max-width:${width}px"><b>VoiceOver</b> ${esc(reads)}</p>` : ''}
@@ -3165,6 +3169,8 @@ function renderNotes() {
       <li>Chip baselines (CC-19): the text of a chip sits on the baseline of its sentence in every chip style (before: flat 2.2 pt above, outline 1.1 pt below, sticker 0.8 pt above). The test measures the offset from the font ascent of each text run, for the eight style boards and the chip kinds.</li>
       <li>Lari sign (CC-18): Geist has no glyph for ₾, so the browser took it from a fallback font and it touched the digit. Every lari sign of a board is its own span with the system font and a gap of 0.08 em before the digits. The native text keeps the system fallback of the platform.</li>
       <li>Decided boards (CC-17): the review key <code>show=decided</code> (panel group Boards) hides every board tagged Open, Proposal, or Not accepted and every group left without a board. The default <code>show=all</code> is not written to the address. The key is specific to the card catalogs.</li>
+      <li>Copy (owner decision 7): the English and Russian copy of the app layer is in sentence case, with no em dash in English, no exclamation mark, and no emoji; the empty-state action reads Add a record, as on the root. <code>CopyRulesTests</code> checks the drawn text and the VoiceOver text of every board; the counterexample is the one exempt board.</li>
+      <li>Counterexample (CC-16): the board with praise and a zero is tagged Not allowed, dimmed, and stamped in the review color, so it cannot be taken for a valid card.</li>
     </ul>
     <h2>Decided 2026-10-08</h2>
     <ul>
