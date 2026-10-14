@@ -789,7 +789,7 @@ return {
   stepper: stepper.querySelector('span').textContent,
   labels: buttons.map((x) => x.getAttribute('aria-label')),
   disabled: buttons.map((x) => x.disabled),
-  caption: app.querySelector('.cap').textContent.replace(/\\u00A0/g, ' '),
+  caption: app.querySelector('.cap').textContent.replace(/\\u00A0/g, ' ').replace(/\\u2060/g, ''),
 };"""
 
     def test_the_first_board_is_the_root_default_state_with_the_root_header(self):
