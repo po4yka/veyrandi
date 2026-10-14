@@ -2014,7 +2014,7 @@ return out;"""
 
     def test_the_ink_lead_takes_the_dark_page_tokens_and_the_lead_inks_alias_them(self):
         tokens = json.loads((ROOT / 'docs/design/color-tokens.json').read_text())
-        rule = css_rule('.app.ink:not(.dark) .lead')  # the generated ink-lead rule (rebuild-color-system D3)
+        rule = css_rule('.app.ink:not(.dark) .lead,.app.ink:not(.dark) .tb.add')  # the generated ink-lead rule (rebuild-color-system D3); the toolbar Add shares it (D11.3)
         expected = {'--label': tokens['system']['label']['dark'], '--pos': tokens['status']['pos']['dark'], '--warn': tokens['status']['warn']['dark'],
                     '--neg': tokens['status']['neg']['dark'], '--c-housing': tokens['categories']['housing']['dark'], '--on-identity': tokens['onIdentity']['dark']}
         for token, value in expected.items():
