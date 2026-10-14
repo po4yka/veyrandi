@@ -29,7 +29,8 @@ struct NativeDataArchiveTests {
         try await draftStore.save(draft)
         let reopenedDrafts = try SwiftDataEntryDraftStore(storeURL: draftURL, spaceID: read.basis.spaceID)
         let drafts = try await reopenedDrafts.read(spaceID: read.basis.spaceID)
-        let history = try SwiftDataAnalysisHistoryStore(storeURL: fixture.directory.appending(path: "analysis.sqlite"))
+        let history = try SwiftDataAnalysisHistoryStore(
+            storeURL: fixture.directory.appending(path: "analysis.sqlite"), spaceID: read.basis.spaceID)
         let service = NativeAnalysisService(
             repository: fixture.repository, model: ArchiveBoundaryModel(), history: history)
         let facts = try await service.prepare(fixture.request)
@@ -56,6 +57,13 @@ struct NativeDataArchiveTests {
         #expect(decoded.books.first?.inputs.drafts.first?.prepared?.command == prepared.command)
         #expect(decoded.preferences.currency.facts == preferences.currency.facts)
         #expect(decoded.preferences.presentation.deviceAuthenticationEnabled)
+        try verifyReadOnlyProvenance(decoded, read: read, preferences: preferences, now: now, review: review)
+    }
+
+    private func verifyReadOnlyProvenance(
+        _ decoded: NativeDataArchive, read: FinancialEngineRead,
+        preferences: NativeDataPersonalPreferences, now: Date, review: NativeReviewedLedgerCommand
+    ) throws {
         let restored = try LedgerRestore.rebuild(read.ledger, destination: SpaceID())
         let basis = try CalculationReadBasis(
             spaceID: restored.book.spaceID, principal: read.basis.principal, storeID: UUID(), storeGeneration: .initial,

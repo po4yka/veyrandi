@@ -370,3 +370,12 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - The analysis-history adapter requires its selected space identity and rejects initialization, reads and saves after that book is retired. The app and actual-store callers supply the identity.
 - Public actual-store red/green was observed in `b/analysis-retirement-*.log`; independent gated Data/Restore/Local regression passed in `data-foundation-current/.local-output/data-independent.log` (27 Persistence methods in 13 suites, 29 Integration methods in 10 suites; exit 0).
 - All affected files pass scoped format and strict lint. The broader lint command found two pre-existing formatting failures in NativeRecordActions and NativeRecordRecoveryTests; no affected Data/Analysis file failed. This slice does not implement live cloud or provider deletion.
+
+
+### Complete selected-book capture
+
+- Public expected red: `b/data-capture-red-2.log`, two missing-capture/future-basis issues; `b/data-capture-boundaries-red-3.log`, an actual ledger commit during a second draft read incorrectly published a ready snapshot.
+- Independent green: `data-capture-current/.local-output/capture-independent-4.log`, gated Swift package filtered archive/capture/registry/recovery tests, ten methods in four suites, exit 0. This includes actual ledger, raw Entry and Planning drafts, pending and cancelled commands, retained analysis, five person stores and isolated authentication preference.
+- Capture compares repeated source-family, person and registry reads; failed or changed data cannot publish a complete archive. Imported pending inputs remain read-only provenance. This is stable read verification, not a cross-file transaction.
+- The current format directly requires raw Planning drafts and cancelled-command history. No prior-format decoder or migration is supplied. Protected pending restores are a separate next slice.
+- All affected source/tests pass scoped strict lint and format. The first independent attempt failed only on an updated required analysis-space caller; no runtime-red credit was assigned to that compile failure.

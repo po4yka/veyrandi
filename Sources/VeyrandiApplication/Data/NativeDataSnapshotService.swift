@@ -1,0 +1,85 @@
+public import Foundation
+public import VeyrandiCore
+
+public struct NativeDataBookInputStores: Sendable {
+    public let entry: any NativeEntryDraftStore
+    public let planning: any NativePlanningDraftStore
+    public let analysis: any NativeAnalysisHistoryStore
+    public let reviews: any NativeLedgerCommandReviewStore
+    public let cancellations: any NativeCancelledLedgerCommandReading
+    public init(
+        entry: any NativeEntryDraftStore, planning: any NativePlanningDraftStore,
+        analysis: any NativeAnalysisHistoryStore, reviews: any NativeLedgerCommandReviewStore,
+        cancellations: any NativeCancelledLedgerCommandReading
+    ) {
+        self.entry = entry; self.planning = planning; self.analysis = analysis
+        self.reviews = reviews; self.cancellations = cancellations
+    }
+}
+
+public struct NativeDataSnapshotBookSource: Sendable {
+    public let spaceID: SpaceID
+    public let repository: any LedgerRepository
+    public let inputs: NativeDataBookInputStores
+    public init(spaceID: SpaceID, repository: any LedgerRepository, inputs: NativeDataBookInputStores) {
+        self.spaceID = spaceID; self.repository = repository; self.inputs = inputs
+    }
+}
+
+public struct NativeDataPresentationSources: Sendable {
+    public let appearance: any NativeAppearanceStore
+    public let interface: any NativeInterfaceStore
+    public let authenticationPreference: @Sendable () async throws -> Bool
+    public init(
+        appearance: any NativeAppearanceStore, interface: any NativeInterfaceStore,
+        authenticationPreference: @escaping @Sendable () async throws -> Bool
+    ) {
+        self.appearance = appearance; self.interface = interface
+        self.authenticationPreference = authenticationPreference
+    }
+}
+
+public struct NativeDataSnapshotPreferenceSources: Sendable {
+    public let entry: any NativeEntryDefaultsStore
+    public let currency: any NativeCurrencyStore
+    public let notifications: any NativeNotificationStore
+    public let presentation: NativeDataPresentationSources
+    public init(
+        entry: any NativeEntryDefaultsStore, currency: any NativeCurrencyStore,
+        notifications: any NativeNotificationStore, presentation: NativeDataPresentationSources
+    ) {
+        self.entry = entry; self.currency = currency; self.notifications = notifications
+        self.presentation = presentation
+    }
+}
+
+/// Capture requires stable accepted reads; it does not promise a cross-file database transaction.
+public struct NativeDataSnapshotService: Sendable {
+    let registry: any NativeLocalDataRegistry
+    let sources: [NativeDataSnapshotBookSource]
+    let preferences: NativeDataSnapshotPreferenceSources
+    public init(
+        registry: any NativeLocalDataRegistry, sources: [NativeDataSnapshotBookSource],
+        preferences: NativeDataSnapshotPreferenceSources
+    ) {
+        self.registry = registry; self.sources = sources; self.preferences = preferences
+    }
+    public func capture(spaceIDs: [SpaceID], at instant: Date) async throws -> NativeDataArchive {
+        try Task.checkCancellation()
+        guard !spaceIDs.isEmpty, Set(spaceIDs).count == spaceIDs.count,
+            Set(sources.map(\.spaceID)).count == sources.count,
+            instant.timeIntervalSinceReferenceDate.isFinite
+        else { throw DomainValidationError.invalidValue("snapshot scope or time") }
+        let current = try await registry.read()
+        let personal = try await readPreferences()
+        let books = try await readBooks(spaceIDs, registry: current)
+        let verifiedBooks = try await readBooks(spaceIDs, registry: current)
+        let verifiedPersonal = try await readPreferences()
+        let verifiedRegistry = try await registry.read()
+        try Task.checkCancellation()
+        guard books == verifiedBooks, personal == verifiedPersonal, current == verifiedRegistry else {
+            throw DomainValidationError.conflict
+        }
+        return try .init(capturedAt: instant, books: books, preferences: personal)
+    }
+}
