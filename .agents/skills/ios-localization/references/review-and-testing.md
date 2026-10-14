@@ -12,9 +12,9 @@ For each new or changed value, check:
   and 25 to 30.
 - **Placeholders.** The same set as in English. Positional numbers where the
   order changes. A name that a person entered sits where its form stays as
-  typed, for example after a colon or a dash (DESIGN.md section 4).
-- **Copy rules.** Sentence case, native words, lowercase «вы», no exclamation
-  mark, no emoji (DESIGN.md section 2).
+  typed, for example after a colon or a Russian dash (DESIGN.md section 4).
+- **Copy rules.** Sentence case in EN and RU, no em dash in EN, native words,
+  lowercase «вы», no exclamation mark, no emoji (DESIGN.md section 2).
 - **Line breaks.** A dash or a separator dot does not start a line, and a date
   does not break between its day and its month (DESIGN.md section 4). Use a
   no-break space (`\u{00A0}`) where the source does, as the difference label

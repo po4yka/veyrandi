@@ -18,7 +18,7 @@ A review of the commercial "App Designer Pro" skill (no license file; no text or
 - `docs/skills.md` provenance and the three lock entries.
 - Tests for the new render audit checks.
 
-Not adopted, with reasons in taste review section D: gradients and "aura" cards, serif display type, directions that vary the ground, type, and hue, Android and cross-platform targets, a cross-app history file, a contrast failure gate, MP4 recording, and EN em dash and Title Case rules (an owner question).
+Not adopted, with reasons in taste review section D: gradients and "aura" cards, serif display type, directions that vary the ground, type, and hue, Android and cross-platform targets, a cross-app history file, and recorded reels of mockups. Settled on 2026-10-14 in favor of the skill: English sentence case and no English em dash (DESIGN.md section 2, render audit `em-dash`), native motion recordings with `simctl`, and contrast as a gate (owned by `rebuild-color-system`).
 
 ## Capabilities
 
@@ -26,4 +26,4 @@ No app or canonical specification behavior changes. Use `skip_specs: true`.
 
 ## Impact
 
-Three local skills, one guide, the skill lock, one test module, and its stub layout. No app code or mockup changes.
+Three local skills, one guide, the skill lock, one test module, and its stub layout. DESIGN.md section 2 copy rules. No app code or mockup changes.

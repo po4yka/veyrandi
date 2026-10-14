@@ -21,6 +21,9 @@
  *   slop-phrase   A marketing, filler, or placeholder phrase (taste review C1, C2, C5).
  *   emoji         Emoji in the text (taste review C6). User content can hold emoji: judge it.
  *   exclamation   An exclamation mark (taste review C6).
+ *   em-dash       An em dash in English text (taste review C6). The check skips an element
+ *                 whose own text has Cyrillic letters, so Russian text keeps its dash and
+ *                 an EN string that holds a Russian name is not checked.
  *
  * Text checks read the text that an element holds itself, in the visible frame. They read the
  * current language only: open the RU state for Russian text.
@@ -218,6 +221,7 @@ function veyrandiRenderAudit(options = {}) {
     }
     if (emoji.test(value)) findings.push({ check: 'emoji', element: describe(el) });
     if (/[!！¡]/.test(value)) findings.push({ check: 'exclamation', element: describe(el) });
+    if (value.includes('\u2014') && !/\p{Script=Cyrillic}/u.test(value)) findings.push({ check: 'em-dash', element: describe(el) });
   }
   return { scale: Math.round(scale * 1000) / 1000, targets: targets.length, scrims: scrims.length, findings };
 }

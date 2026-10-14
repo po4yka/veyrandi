@@ -36,3 +36,14 @@ A second review pass confirmed the fixes and found three Minor items, all fixed:
 
 - The independent critique procedure and the selling screens reference were not run on a real task. Their first use is the first representative task.
 - App Store screenshot sizes and the Apple sources were checked on 2026-10-13. They change; the reference tells the reader to check them again.
+
+## Conflict settlement (2026-10-14)
+
+- Red: `python3 -m unittest tools.tests.test_mockup_review_scripts -k em_dash` failed before the check existed (`test_english_em_dash_is_reported_and_russian_dash_is_not`).
+- Green: the full module, 32 tests passed, including `test_em_dash_guard_works_per_element`. Mutation: without the Cyrillic guard, the test failed; restored, it passed.
+- Real Chrome, scratch copy of `root-screens.html` with the current audit: no `em-dash` finding in EN overview, transactions, planning, capital, and analytics, or in RU overview, analytics, and planning. A planted EN dash was reported; a planted RU dash and the real RU dashes were not.
+- Independent review: REQUEST CHANGES (2 Major, 11 Minor). Fixed: the false "already compliant" claim, the `ios-localization` copy row and checklist, the owner decision paragraph, the separator dot and Trash examples, the §4 dash example, the App Preview line, and the recording stop and frame steps. Not changed: the alternative dash characters (no current use), the DESIGN.md palette table placeholder (owned by `rebuild-color-system`).
+- Existing text that breaks the new rules. Other sessions have uncommitted edits in both files, so this change does not edit them:
+  - `docs/design/mockups/root-screens.html`: the Period rows join dates with " — " (lines near 21356 and 21391); the "Largest day" tile shows "—" when empty (near 4003); "Save as Planned" (near 13160 and 13540); "Fact Trash" (near 21231).
+  - `Sources/VeyrandiUI/Resources/Localizable.xcstrings`: "Difference, Loading, %@." capitalizes "Loading" (used in `DifferenceCardContent+Assembly.swift`).
+- `xcrun simctl io` lists `recordVideo` on this Xcode.

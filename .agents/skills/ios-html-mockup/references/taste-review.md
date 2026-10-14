@@ -98,8 +98,9 @@ other artifacts that show the same component.
   in place of the first action; a category noun ("Wellness", "Experience") where a specific
   fact fits ("You spent most on Fridays"). A name that DESIGN.md assigns, such as the Insights
   block, is not a finding.
-- **C6 System text.** App text has no exclamation marks and no emoji (DESIGN.md section 2). A
-  name that a person typed is user content and keeps its form.
+- **C6 System text.** App text has no exclamation marks and no emoji. English text uses
+  sentence case and no em dash; Russian text keeps its dash (DESIGN.md section 2). A name
+  that a person typed is user content and keeps its form.
 - **C7 Word budget.** Short surfaces state one thing. Except for the status banner, these
   limits are proposed by this review, not DESIGN.md rules: report a breach as Minor, and
   DESIGN.md wins when it decides otherwise.
@@ -148,16 +149,14 @@ Run these on each changed screen after sections A to C. Record each result in on
 | Placeholder photos, CDN scripts, GSAP, Tailwind, React | `docs/design/AGENTS.md` | Each artifact is self-contained and works from a `file:` URL. |
 | Web Liquid Glass snippet | [Visual system](visual-system.md) | Use the measured chrome values. |
 | Dials, hero rules, bento, logo walls, marquees, footers, 404, cookie banner | Upstream scope | These are landing-page rules. |
-| No em dash | DESIGN.md section 4, summary sentence localization | Russian sentences use a dash. DESIGN.md has no EN rule. The owner kept this question open on 2026-10-13. Ask before you add one. |
-| Title Case or sentence case rules for EN | DESIGN.md section 2, copy | DESIGN.md sets sentence case for RU only. The owner kept this question open on 2026-10-13. Ask before you add an EN rule. |
 | Generated reference images | [Design research](design-research.md) | References come from the Mobbin and 60fps research. |
 | Lit gradients, "aura" cards, soft pillow shadows on cards, glossy badges | DESIGN.md sections 1 and 9 | No gradient. The only extra depth is the restrained sticker tile. |
 | A photo, character, or illustration on each core screen | DESIGN.md section 9 | Veyrandi is neutral first. Color marks categories, statuses, controls, and covers. |
 | Three directions that differ in ground, type family, and accent hue | DESIGN.md sections 2 and 9; skill procedure step 5 | The visual system is decided. Directions differ in structure only, where DESIGN.md leaves it open. |
 | Android, Material, and cross-platform pairs | `AGENTS.md` | The first release is iPhone and iPad. |
 | A history of looks used by earlier apps | Scope | Veyrandi is one product with one visual system. |
-| Contrast as a failing gate | DESIGN.md section 11, owner decision 2026-10-06 | `token-matrix.py` gives advisory warnings only. |
-| Recorded MP4 reels and launch stages | [Motion design](../../ios-motion-design/SKILL.md) | Mockups show frozen frames. Recording tools need a new dependency that is not approved. |
+| Contrast as a failing gate, for now | DESIGN.md section 11 | The owner adopted contrast floors on 2026-10-13. The `rebuild-color-system` change makes them a gate with `token-matrix.py --gate`. Until DESIGN.md section 11 changes, the warnings are advisory. |
+| Recorded reels of mockups and launch stages | [Motion design](../../ios-motion-design/SKILL.md) | Mockups show frozen frames: a browser recording needs a dependency that is not approved. Record native motion in the Simulator instead. |
 
 ## Report
 

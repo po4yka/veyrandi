@@ -281,6 +281,15 @@ class RenderAuditTextTests(unittest.TestCase):
         self.assertEqual([f["element"] for f in checks(report, "emoji")], ['span "Coffee \U0001F525"'])
         self.assertEqual([f["element"] for f in checks(report, "exclamation")], ['span "Saved!"'])
 
+    def test_english_em_dash_is_reported_and_russian_dash_is_not(self):
+        report = run_audit(app(text(0, 0, 300, 20, "Rent — due today"), text(0, 40, 300, 20, "24 Sep–7 Oct"),
+                               text(0, 80, 300, 20, "Аренда — сегодня")))
+        self.assertEqual([f["element"] for f in checks(report, "em-dash")], ['span "Rent — due today"'])
+
+    def test_em_dash_guard_works_per_element(self):
+        report = run_audit(app(text(0, 0, 300, 20, "—"), text(0, 40, 300, 20, "Paid Иван — rent")))
+        self.assertEqual([f["element"] for f in checks(report, "em-dash")], ['span "—"'])
+
     def test_hidden_text_is_not_read(self):
         report = run_audit(app(text(0, 0, 300, 20, "Seamless!", style={"visibility": "hidden"})))
         self.assertEqual(report["findings"], [])

@@ -64,6 +64,7 @@ it and finds no overlap with it.
 | `slop-phrase` | A marketing, filler, or placeholder phrase | C1, C2, or C5 finding. The list is English; read RU strings yourself (C4). |
 | `emoji` | Emoji in the text | C6 finding, unless it is synthetic user content such as a payee name. |
 | `exclamation` | An exclamation mark | C6 finding in system text. |
+| `em-dash` | An em dash in text with no Cyrillic letters | C6 finding in English system text. Russian text keeps its dash. |
 
 The slop list is a floor: text can pass it and still say nothing. Run taste review section C
 on the strings.
