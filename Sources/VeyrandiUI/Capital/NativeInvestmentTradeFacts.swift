@@ -1,0 +1,142 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    struct NativeInvestmentTradeFacts: View {
+        let value: NativeInvestmentTradePrepared
+        let locale: Locale
+        let spaceName: String?
+        @Environment(\.amountsHidden) private var hidden
+        var body: some View {
+            Section {
+                identityFacts
+                number(
+                    "Trade quantity", value.review.trade.terms.quantity, id: "native.investment.trade.review.quantity")
+                money("Gross trade amount", value.review.trade.terms.gross, id: "native.investment.trade.review.gross")
+                money("Fee", value.review.trade.terms.fees, id: "native.investment.trade.review.fee")
+                projectedFacts
+                if let date = NativeFinancialDay.display(value.review.trade.terms.date) {
+                    LabeledContent {
+                        Text(date, style: .date)
+                    } label: {
+                        Text.shell("Date")
+                    }
+                }
+                LabeledContent {
+                    policy
+                } label: {
+                    Text.shell("Cost policy")
+                }
+                Text.shell("This records a local trade. It does not instruct a broker.").font(.footnote)
+            }
+        }
+        private var identityFacts: some View {
+            Group {
+                Text(
+                    verbatim: hidden
+                        ? String(localized: "Investment holding", bundle: .module) : value.asset.asset.definition.name)
+                LabeledContent {
+                    Text(
+                        verbatim: hidden
+                            ? String(localized: "Amounts are hidden", bundle: .module)
+                            : spaceName ?? String(localized: "Unavailable", bundle: .module))
+                } label: {
+                    Text.shell("Space")
+                }
+                LabeledContent {
+                    if hidden {
+                        Text.shell("Amounts are hidden")
+                    } else {
+                        Text.shell(value.review.trade.terms.side == .buy ? "Buy" : "Sell")
+                    }
+                } label: {
+                    Text.shell("Trade side")
+                }
+                LabeledContent {
+                    Text(verbatim: hidden ? String(localized: "Account", bundle: .module) : value.account.name)
+                } label: {
+                    Text.shell("Account")
+                }
+                Text(verbatim: value.cashUnit.currency.code)
+            }
+        }
+        @ViewBuilder private var policy: some View {
+            switch value.review.source.position.basis.costPolicy {
+            case .fifo: Text.shell("FIFO")
+            case .average: Text.shell("Average cost")
+            case .selectedLots: Text.shell("Selected lots")
+            }
+        }
+        private var projectedFacts: some View {
+            Group {
+                number(
+                    "Position quantity after trade", value.projection.after.holding.value?.quantity,
+                    id: "native.investment.trade.review.afterQuantity")
+                quantityMoney(
+                    "Full position cost basis", value.projection.after.holding.value?.currentBasis,
+                    id: "native.investment.trade.review.afterCost", missing: "Unknown cost basis")
+                if value.review.trade.terms.side == .sell {
+                    quantityMoney(
+                        "Realized gain", value.projection.disposal?.realizedGain,
+                        id: "native.investment.trade.review.gain", missing: "Unknown realized gain")
+                }
+                balance(
+                    "Cash before trade", value.projection.beforeBalances,
+                    id: "native.investment.trade.review.beforeCash")
+                balance("Cash after trade", value.projection.balances, id: "native.investment.trade.review.afterCash")
+            }
+        }
+        private func balance(_ title: LocalizedStringKey, _ values: [LedgerUnitBalance], id: String) -> some View {
+            let balance = values.first { $0.unit.id == value.cashUnit.id }
+            let money: Money? = if case .anchored(let amount) = balance?.basis { amount } else { nil }
+            return self.money(title, money, id: id)
+        }
+        private func number(_ title: LocalizedStringKey, _ number: ExactDecimal?, id: String) -> some View {
+            LabeledContent {
+                if hidden {
+                    Text.shell("Amounts are hidden")
+                } else if let number {
+                    Text(
+                        verbatim: number.decimalValue.formatted(
+                            .number.locale(locale).precision(.fractionLength(0...38)))
+                    ).monospacedDigit()
+                } else {
+                    Text.shell("Unavailable")
+                }
+            } label: {
+                Text.shell(title)
+            }
+            .accessibilityElement(children: .combine).accessibilityIdentifier(id)
+        }
+        private func quantityMoney(
+            _ title: LocalizedStringKey, _ quantity: ExactQuantity?, id: String, missing: LocalizedStringKey
+        ) -> some View {
+            let projected = quantity.flatMap { quantity -> QuantizedMoney? in
+                guard case .money(let currency) = quantity.unit else { return nil }
+                return try? MoneyCalculations.quantize(quantity, using: .init(scale: currency.minorUnits))
+            }
+            return money(
+                title, projected?.money, id: id, approximate: projected?.quantization.wasRounded == true,
+                missing: missing)
+        }
+        private func money(
+            _ title: LocalizedStringKey, _ money: Money?, id: String, approximate: Bool = false,
+            missing: LocalizedStringKey = "Unavailable"
+        ) -> some View {
+            LabeledContent {
+                if hidden {
+                    Text.shell("Amounts are hidden")
+                } else if let money {
+                    Text(verbatim: (approximate ? "≈ " : "") + Localizer(locale: locale).money(money)).monospacedDigit()
+                } else {
+                    Text.shell(missing)
+                }
+            } label: {
+                Text.shell(title)
+            }
+            .accessibilityElement(children: .combine).accessibilityIdentifier(id)
+        }
+    }
+#endif

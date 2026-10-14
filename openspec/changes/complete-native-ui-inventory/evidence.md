@@ -524,3 +524,11 @@ The current investment schema opens a fresh development ledger and space identit
 - Missing-route native red88.796 seconds followed real noncash owner creation. Native route82.157 seconds and first-create sub-cent77.862 seconds passed. Full correction `investment-opening-correction-native-green-4.xcresult` passed869.258 seconds:10→12,100→0.0001,50% unchanged, original facts, checked Save/Done, cash500, relaunch, one owner, reopened exact cost.
 - A fixture initially tapped the lazy Done row before scrolling; bounded scrolling corrected it without changing any financial assertion. Several iOS27 animation-idle waits made the final run slow. Standard EN/dark editor/review/Saved captures received independent review; Root inspected reopened0.0001 detail.
 - Main-only unsigned both-architecture build-for-testing passed (`opening-main-sdk.log`), avoiding a dependency on unfinished Data UI. Scoped strict lint/format and current graph passed. Native hidden/RU/largest/iPad/date/account/policy/fault cases remain open.
+
+
+### Native reviewed investment Buy and Sell
+
+- Capital detail opens explicit side, original scoped cash account, exact quantity/gross/fee/date and cost-policy review. The same candidate is retained before Save; failure/check/discard uses its original operation and digest. Actual ledger acceptance preserves one linked cash event and lot history.
+- Missing Buy native route red preceded implementation. Real native DatePicker selected yesterday; investment-buy-sell-native-positive-1.xcresult passed173.924 seconds: cash500→438→482, quantity10→15→12, FIFO basis100→162→132 and realized gain14, followed by relaunch and original-owner detail. Bounded scrolling finds lazy Done without weakening financial assertions.
+- Root inspected buy/sell review and accepted detail captures: visible standard EN/dark values and actions are readable. Lower review rows require normal scrolling. Unsigned main-only both-architecture build-for-testing passed trade-main-sdk-retry.log after a disk-full lipo failure; only completed generated caches were removed. Scoped strict lint/format and regenerated graph passed.
+- Retained common-review projection/selection completeness, other cost policies, hidden/RU/largest/iPad and native fault acceptance remain open. This bounded route does not close all Capital or inventory work.
