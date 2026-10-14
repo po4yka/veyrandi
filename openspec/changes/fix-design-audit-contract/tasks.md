@@ -13,7 +13,7 @@
 - [x] 2.2 Locale rules, Russian percent space, and Geist coverage (DM-13, DM-21).
 - [x] 2.3 Hidden mode in one table (DM-04).
 - [x] 2.4 Motion tokens (DM-06).
-- [ ] 2.5 Category colors beyond eight (DM-08).
+- [x] 2.5 Category colors beyond eight (DM-08).
 - [ ] 2.6 State and recovery rows (DM-09).
 - [ ] 2.7 iPad contract (DM-11).
 - [ ] 2.8 Accessibility baseline (DM-12).

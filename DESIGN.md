@@ -1171,6 +1171,14 @@ surface at the tile mix. Tracks stay neutral. Text never uses a category color;
 category text uses the label color. When colors are near, the icon and the name
 keep the categories apart.
 
+**Design default:** the set has eight category colors, and people can add more
+categories. A new category takes the first color in table order that no category of
+the space uses. When all eight are in use, it takes the color that the fewest
+categories use, first in table order on a tie. The person can change it to any color
+of the set. Two categories can share a color, so no screen depends on a color alone:
+the icon and the name always show with it, and the rows of a share strip name every
+part.
+
 Every category value meets 3:1 on every surface of its mode, on its own tile, and
 on the track of every palette. `--on-identity` meets 3:1 on each category color.
 In every mode, each category is at an OKLab distance of 0.07 or more from every
