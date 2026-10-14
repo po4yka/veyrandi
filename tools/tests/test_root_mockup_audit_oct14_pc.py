@@ -132,6 +132,32 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             assert.ok(/Ближайшие платежи/.test(flat('#scroll')), 'RU timeline title');
         """)
 
+    # PC-06 (the story rules of DESIGN.md section 7)
+    def test_the_debt_payoff_story_leads_with_the_debt_free_date_and_never_opens_blank(self):
+        self.assert_script("""
+            const save = "(function(){const g=lfGet('debt','lf-family');g.payoff=lfPayoff(g,{budget:'300.00',horizon:'120',start:budISO(budDay(REC_TODAY)),strategy:'avalanche'});})()";
+            run("S.screen='capital'; render()");
+            run("UI.page='lf-payoff-story:lf-family'; render()");
+            let body = flat('#scroll');
+            assert.ok(/Repayment plan/.test(body) && /Run a repayment scenario|Create a repayment plan/.test(body), 'with no saved plan the page names the next step: ' + body);
+            assert.ok(q('[data-action="lf-action:payoff|lf-family"]'), 'and routes to the scenario form');
+            run(save); run("UI.page='lf-payoff-story:lf-family'; render()");
+            body = flat('#scroll');
+            assert.ok(q('.scover'), 'a neutral cover leads the story');
+            assert.ok(/Debt-free in January 2027/.test(flat('.scover')), 'the cover title is the debt-free date: ' + flat('.scover'));
+            assert.ok(!/Estimated interest/.test(body), 'no estimated-interest hero on a 0 % loan');
+            const paras = qa('.story-p');
+            assert.ok(paras.length >= 3 && paras.length <= 5, 'three to five paragraphs: ' + paras.length);
+            paras.forEach((x) => assert.ok(((x.textContent.match(/[€₾]\\s?[\\d,]+\\.\\d\\d/g)) || []).length <= 3, 'at most three amounts in one paragraph'));
+            assert.ok(/No debt remains after the last payment/.test(body), body);
+            assert.ok(/Payment schedule/.test(body), 'the source rows follow the paragraphs');
+            run("S.lang='ru'; render()");
+            assert.ok(/Долг погашен: январь 2027/.test(flat('.scover')), 'RU cover: ' + flat('.scover'));
+            run("S.lang='en'; hiddenAmounts=true; render()");
+            body = flat('#scroll');
+            assert.ok(q('.scover') && /Amounts are hidden/.test(body) && !/€/.test(body), 'hidden mode keeps the cover and shows one sentence: ' + body);
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """

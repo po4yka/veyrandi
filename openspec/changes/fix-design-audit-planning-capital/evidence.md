@@ -39,3 +39,10 @@ Declined findings are listed here with the reason.
 - Red: `test_debt_detail_shows_the_next_planned_payments_and_no_zero_parameter_rows`: the Family loan page led with a parameter table (Direction, Principal, Interest €0.00, Fees €0.00, Overpayment credit €0.00, Repayment priority 1000, Payment pause None) and had no timeline (DESIGN.md section 5 requires one).
 - Fix: a "Next payments" group under the hero lists the planned payments at the minimum payment, monthly from the planned date (six rows of €250.00, 15 Oct to 15 Mar; a seventh and later steps fold into "N more"), with the line "Planned payments do not change the remaining amount." The Debt basis group keeps only figures that differ from a default (the minimum payment, a pause, a non-zero interest, fees, or credit, Direction for a receivable). Priority stays a term of the edit form. In hidden mode only the minimum payment row remains.
 - Green: the same module, 6 tests; `test_capital_life_workflows` 32 tests. Render: `.local-output/fix-pc/debt-after.png`.
+
+## PC-06 Debt payoff story (the Capital side of AS-22)
+
+- Red: `test_the_debt_payoff_story_leads_with_the_debt_free_date_and_never_opens_blank`: with no saved plan the page was blank; with one it led with "€0.00 Estimated interest" over a parameter table.
+- Fix: the page follows the story rules of DESIGN.md section 7: a neutral cover titled "Debt-free in January 2027" (RU «Долг погашен: январь 2027»; "Debt remains after the plan" when the horizon ends with a balance), four short paragraphs (what the plan pays and over how many months, interest or none with "≈", the payment order, what remains), a stale-source paragraph when the debts changed, then the Payment schedule as source rows. Hidden mode keeps the cover and one sentence. With no saved plan the page says so and offers "Run a repayment scenario".
+- Green: the same module, 7 tests; `test_capital_life_workflows` 32 tests. Render: `.local-output/fix-pc/payoff-after.png`.
+- Hand-off: AS-22 lists the same page for the Analytics lane; this commit covers the story page itself.
