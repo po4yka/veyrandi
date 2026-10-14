@@ -56,7 +56,9 @@ extension NativePlanningDraftContent {
     private func cashBudgetMatches(_ input: NativeCashBudgetInput, command: LedgerCommand) -> Bool {
         let createsCategory: Bool
         if case .named = input.category { createsCategory = true } else { createsCategory = false }
-        guard command.operations.count == (createsCategory ? 3 : 2) else { return false }
+        guard command.operations.count == (createsCategory ? 3 : 2),
+            hasCashOwnerKinds(command.operations, createsCategory: createsCategory)
+        else { return false }
         return command.operations.allSatisfy {
             switch $0 {
             case .fundingTarget(let target):
@@ -70,6 +72,12 @@ extension NativePlanningDraftContent {
             }
         } && command.operations.contains { if case .fundingTarget = $0 { true } else { false } }
             && command.operations.contains { if case .budget = $0 { true } else { false } }
+    }
+
+    private func hasCashOwnerKinds(_ operations: [LedgerCommandOperation], createsCategory: Bool) -> Bool {
+        operations.filter { if case .category = $0 { true } else { false } }.count == (createsCategory ? 1 : 0)
+            && operations.filter { if case .fundingTarget = $0 { true } else { false } }.count == 1
+            && operations.filter { if case .budget = $0 { true } else { false } }.count == 1
     }
 
     private func goalMatches(_ input: NativeGoalInput, command: LedgerCommand) -> Bool {

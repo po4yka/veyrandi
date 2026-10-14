@@ -455,3 +455,10 @@ The current investment schema opens a fresh development ledger and space identit
 - Independent gated green `investment-trade-commit/.local-output/trade-independent.log`: ten actual-store/Core methods in five suites and seven Application methods including debt regressions, exit 0. Agent broader trade suite passed142 methods.
 - Worked records verify buy5/gross60/fee2 changes cash500 to438 and quantity10 to15/full basis100 to162; sale3/gross45/fee1 changes cash to482, quantity to12/FIFO basis to132/realized gain14. Failure, read-only, original replay and same-generation cash ownership guards are covered.
 - Closed wire/scope/trusted-basis/native review consumers are updated. Scoped strict lint/format and regenerated graph passed. Native trade forms and actual positive buy/sell journeys remain separate work.
+
+
+### Exact named cash-budget review composition
+
+- Public expected red: a duplicated funding-target operation could replace the required new category while the raw cash-budget matcher accepted the intent. Core rejected duplicate identity later; no cash loss was observed.
+- The boundary now requires exactly one expected target and budget, plus exactly one matching category only when category creation was requested.
+- Independent gated green `planning-cardinality-commit/.local-output/planning-cardinality-independent.log`: five methods in two suites, including24 clock/scope cases and the composition regression, exit 0. Scoped strict lint/format and current-HEAD graph passed.
