@@ -3,7 +3,7 @@
 ## 1. Widgets
 
 - [x] 1.1 WC-02, WC-06: align the Budget fixture with the root ledger; the circular gauge fills with the remaining share or states spent.
-- [ ] 1.2 WC-01, WC-28: rectangular Upcoming Lock Screen widget with a title, one fact line with a fixed trailing amount, and one status line; the stale state keeps the days.
+- [x] 1.2 WC-01, WC-28: rectangular Upcoming Lock Screen widget with a title, one fact line with a fixed trailing amount, and one status line; the stale state keeps the days.
 - [ ] 1.3 WC-07, WC-29: hidden Budget medium and large; one "Amounts hidden" per widget.
 - [ ] 1.4 WC-08: generic StandBy Cash flow shows a figure or a clear state.
 - [ ] 1.5 WC-10, WC-14, WC-18, WC-19: header drift between widget sizes.

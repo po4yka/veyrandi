@@ -251,6 +251,11 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .lockui .rect .rt .sf{font-size:11px;color:rgba(255,255,255,.8)}
 .lockui .rect .rs{font:400 12px/1.2 var(--font-content);color:rgba(255,255,255,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lockui .rect .rs b{font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.lockui .rect .two{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.lockui .rect .two .n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lockui .rect .rt.two .n{display:inline-flex;align-items:center;gap:5px}
+.lockui .rect .two .t{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lockui .rect .rt .t{font-weight:400;color:rgba(255,255,255,.8)}
 .lockui .rect .rs .sf{font-size:11px}
 .lockui .rect .bar{position:relative;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin-top:2px}
 .lockui .rect .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#fff}
@@ -469,6 +474,7 @@ const MSG = {
   inlineGen: ['Budget · {days} left', 'Бюджет · осталось {days}'],
   rectLeft: ['<b>{v}</b> left · {rest}', 'осталось <b>{v}</b> · {rest}'],
   next: ['Next: {n}, {when}', 'Далее: {n}, {when}'],
+  then: ['Then {n}', 'Затем {n}'],
   nextGen: ['Next: {when}', 'Далее: {when}'],
   week: ['{n} planned this week', '{items} на этой неделе'],
   budSaidAmt: ['{v} remaining in September, {days} left', 'остаток {v} за сентябрь, осталось {days}'],
@@ -700,11 +706,13 @@ const WIDGETS = {
 /* ===== Lock Screen accessories (vibrant rendering, 76 pt circular, 172 × 76 rectangular). Generic output by default: days, counts, and dates; names and amounts need the surface permission (F-084). ===== */
 function ring(frac, inner) {
   const r = 34, c = 2 * Math.PI * r;
-  return `<svg class="ringsvg" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="${r}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"/><circle class="mark" cx="38" cy="38" r="${r}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(frac * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 38 38)"/></svg>${inner}`;
+  return `<svg class="ringsvg" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="${r}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"/>${frac > 0 ? `<circle class="mark" cx="38" cy="38" r="${r}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(frac * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 38 38)"/>` : ''}</svg>${inner}`; /* an empty gauge draws no arc: a round cap on a zero dash would paint a dot */
 }
 function lockBoard() {
   const amounts = S.lockAmounts && !S.hidden;
-  const upd = S.stale ? `<div class="rs">${sf('clock.arrow.circlepath')} ${T('Updated')} 08:12</div>` : '';
+  /* a rectangular widget has three lines at most: the title, one bar or fact line, and one status line; the update time trails the last line, so no line is added and no fact is replaced (WC-01, WC-28). The amount sits in a fixed trailing cell and never truncates; the name cell ends in an ellipsis. */
+  const stamp = S.stale ? `<span class="t">${sf('clock.arrow.circlepath')} 08:12</span>` : '';
+  const last = (text) => `<div class="rs two"><span class="n">${text}</span>${stamp}</div>`;
   /* the inline widget shares the date row; the system shortens the date when the row carries a widget */
   const inline = amounts ? `${sf('chart.pie')} ${budgetOver() ? M('inlineOver', { v: esc(fmt(-D.budget.remaining, { whole: true })), n: TODAY.daysLeft }) : M('inlineAmt', { v: esc(fmt(D.budget.remaining, { whole: true })), n: TODAY.daysLeft })}` : `${sf('chart.pie')} ${M('inlineGen', { days: saidDays(TODAY.daysLeft) })}`;
   /* the gauge fills with the share that remains, the quantity of its value; an over budget has nothing left to fill (WC-06) */
@@ -717,11 +725,11 @@ function lockBoard() {
   const circ2 = `<div class="cv big">${thisWeek}</div><div class="ck">${sf('calendar.badge.clock')}</div>`;
   const rectTitle = `<div class="rt">${sf('chart.pie')}${T('Budget')} · ${T('Sep')}</div>`;
   const rect = amounts
-    ? `${rectTitle}<div class="bar"><i style="width:${Math.min(1, D.budget.spent / D.budget.limit) * 100}%"></i>${budgetOver() ? '' : `<b style="left:${D.budget.pace * 100}%"></b>`}</div><div class="rs">${budgetOver() ? M('rectOver', { v: esc(fmt(-D.budget.remaining, { whole: true })), rest: S.stale ? `${sf('clock.arrow.circlepath')} 08:12` : M('nDays', { n: TODAY.daysLeft }) }) : M('rectLeft', { v: esc(fmt(D.budget.remaining, { whole: true })), rest: S.stale ? `${sf('clock.arrow.circlepath')} 08:12` : M('nDays', { n: TODAY.daysLeft }) })}</div><div class="rs">${budgetOver() ? `${sf('exclamationmark.circle')} ${T('Over budget')}` : `${sf('exclamationmark.triangle')} ${T('Ahead of pace')}`}</div>`
-    : `${rectTitle}<div class="rs">${M('daysLeftPlain', { days: saidDays(TODAY.daysLeft) })}</div>${upd}`;
+    ? `${rectTitle}<div class="bar"><i style="width:${Math.min(1, D.budget.spent / D.budget.limit) * 100}%"></i>${budgetOver() ? '' : `<b style="left:${D.budget.pace * 100}%"></b>`}</div><div class="rs">${budgetOver() ? M('rectOver', { v: esc(fmt(-D.budget.remaining, { whole: true })), rest: M('nDays', { n: TODAY.daysLeft }) }) : M('rectLeft', { v: esc(fmt(D.budget.remaining, { whole: true })), rest: M('nDays', { n: TODAY.daysLeft }) })}</div>${last(budgetOver() ? `${sf('exclamationmark.circle')} ${T('Over budget')}` : `${sf('exclamationmark.triangle')} ${T('Ahead of pace')}`)}`
+    : `${rectTitle}${last(M('daysLeftPlain', { days: saidDays(TODAY.daysLeft) }))}`;
   const rect2 = amounts
-    ? `<div class="rt">${sf('calendar.badge.clock')}${TS('Upcoming')}</div><div class="rs"><b>${esc(nextUp.n)}</b> · ${esc(shortDay(nextUp))} · <b>${esc(fmt(nextUp.v, { whole: true }))}</b></div><div class="rs">${esc(M('next', { n: after.n, when: shortDay(after) }))}</div>${upd}`
-    : `<div class="rt">${sf('calendar.badge.clock')}${TS('Upcoming')}</div><div class="rs">${week}</div><div class="rs">${esc(M('nextGen', { when: shortDay(nextUp) }))}</div>${upd}`;
+    ? `<div class="rt two"><span class="n">${sf('calendar.badge.clock')}${TS('Upcoming')}</span><span class="t">${esc(shortDay(nextUp))}</span></div><div class="rs two"><span class="n"><b>${esc(nextUp.n)}</b></span><span class="t"><b>${esc(fmt(nextUp.v, { whole: true }))}</b></span></div>${last(esc(M('then', { n: after.n })))}`
+    : `<div class="rt">${sf('calendar.badge.clock')}${TS('Upcoming')}</div><div class="rs">${week}</div>${last(esc(M('nextGen', { when: shortDay(nextUp) })))}`;
   /* Each accessory is one VoiceOver element with the full string (section 16); the drawn parts are hidden from it. The strings follow the same permission projection as the drawing. */
   const said = S.stale ? M('staleSaid') : '';
   const budgetSaid = amounts ? (budgetOver() ? M('budSaidOver', { v: exact(-D.budget.remaining), days: saidDays(TODAY.daysLeft) }) : M('budSaidAmt', { v: exact(D.budget.remaining), days: saidDays(TODAY.daysLeft) })) : M('budSaidGen', { days: saidDays(TODAY.daysLeft) });

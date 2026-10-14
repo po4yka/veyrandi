@@ -10,3 +10,9 @@ Render files are in `.local-output/fix-widgets-calendar/` (ignored by git).
 - Green: the same module, 4 passed. Independent Decimal check in the test: 243.10 + 168.40 + 96.22 = 507.72; Remaining -107.72; the last cumulative point is 507.72 on day 24; each envelope equals the Cash flow category value.
 - Existing expectations of the old fixture ("€28", "Ahead of pace") in `test_widget_mockup_privacy.py` and `test_mockup_design_audit_p2_widgets.py` now check the over state ("€108", "Over budget", "over by €107.72"); no assertion was weakened. `test_widget_mockup_*.py`: 9 passed. `test_mockup_design_audit_p2_widgets.py`: 14 passed.
 - Render: `wc02-after.png` (Budget small, medium, large in the over state). Native Lock Screen rendering and VoiceOver are unrun.
+
+## WC-01, WC-28 Rectangular Lock Screen widgets
+
+- Red: `python3 -m unittest tools.tests.test_widgets_audit_oct14`: 2 expected failures (a fourth line when stale, no amount cell, the days replaced by the time).
+- Green: the module, 6 passed; `test_widget*.py`: 15 passed.
+- Render: `wc01-after.png` (stale, amounts allowed): the Upcoming rectangle shows the date, "Weekly groceries" with a fixed "€45", and one status line with the time; the Budget rectangle keeps "€108 over · 6 days". An over gauge shows no stray dot.

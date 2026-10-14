@@ -76,11 +76,41 @@ class WidgetsAuditOct14(unittest.TestCase):
             const c = 2 * Math.PI * 34;
             const over = html('lockBoard()');
             const ring = over.querySelector('.circ').innerHTML;
-            assert.equal(dash(ring), 0, 'over budget: nothing remains, the ring is empty');
+            assert.ok(!ring.includes('stroke-dasharray'), 'over budget: nothing remains, the ring draws no arc');
             assert.ok(over.querySelector('.circ').textContent.includes('−€108') || over.querySelector('.circ').textContent.includes('−'), 'the value is negative');
             app.run('D.budget.spent = 372; D.budget.remaining = 28;');
             const ok = html('lockBoard()').querySelector('.circ').innerHTML;
             assert.ok(Math.abs(dash(ok) - (28 / 400) * c) < 0.1, 'the fill equals remaining / limit');
+        """)
+
+    # WC-01, WC-28: the rectangular Lock Screen widgets keep three lines; the amount sits in a fixed trailing cell; freshness trails the last line.
+    def test_wc01_upcoming_rectangular_has_title_fact_and_status_with_a_fixed_amount(self):
+        self.run_script("""
+            for (const stale of [false, true]) {
+              app.run(`S.lockAmounts = true; S.hidden = false; S.stale = ${stale};`);
+              const board = html('lockBoard()');
+              const rect = board.querySelectorAll('.rect').at(-1);
+              const lines = rect.querySelectorAll('.rt, .rs');
+              assert.equal(lines.length, 3, `title, fact, status (stale ${stale}): ` + rect.textContent);
+              const fact = lines[1];
+              assert.ok(fact.querySelector('.n'), 'the name cell');
+              assert.equal(fact.querySelector('.t').textContent, '€45', 'the amount cell is whole units');
+              assert.ok(lines[0].textContent.includes('Sat 26 Sep'), 'the date trails the title');
+              assert.equal(lines[2].textContent.includes('08:12'), stale, 'freshness trails the status line');
+            }
+        """)
+
+    def test_wc28_stale_budget_rectangular_keeps_the_days(self):
+        self.run_script("""
+            for (const amounts of [true, false]) {
+              app.run(`S.lockAmounts = ${amounts}; S.hidden = false; S.stale = true;`);
+              const rect = html('lockBoard()').querySelectorAll('.rect')[0];
+              const lines = rect.querySelectorAll('.rt, .rs');
+              const text = rect.textContent;
+              assert.ok(/6 days/.test(text), 'the days left stay when stale: ' + text);
+              assert.ok(lines.at(-1).textContent.includes('08:12'), 'the update time trails the last line');
+              assert.ok(!lines.slice(0, -1).some((l) => l.textContent.includes('08:12')), 'the time is not in the fact line');
+            }
         """)
 
 

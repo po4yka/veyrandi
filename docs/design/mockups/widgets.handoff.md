@@ -354,3 +354,9 @@ The Budget widget now uses the root ledger: Groceries 243.10 of 250.00, Eating o
 The circular Lock Screen gauge fills with the share that remains (Remaining divided by the limit), the same quantity as its value. An over budget leaves the ring empty and the value negative. The non-over states (the pace tick, "Ahead of even pace") stay in the code for a budget that is not over; the test sets a 372.00 budget to check the fill rule.
 
 Checks: `test_widgets_audit_oct14.py` (4 tests), the `test_widget_mockup_*.py` modules, and `test_mockup_design_audit_p2_widgets.py`, with their old "€28" and "Ahead of pace" expectations replaced by the independently computed over values. Render: `wc02-after.png` (small, medium, large Budget). The native Lock Screen gauge and VoiceOver remain unrun.
+
+### Rectangular Lock Screen widgets (WC-01, WC-28)
+
+A rectangular widget keeps three lines at most: the title, one bar or fact line, and one status line. On the Upcoming widget with amounts, the title trails the date of the next item, the fact line shows the name in an ellipsis cell and the whole-unit amount in a fixed trailing cell (the amount never truncates), and the status line names the item after it ("Then Music streaming"). The update time of a stale snapshot trails the last line of every rectangular widget, with the clock symbol; it no longer adds a fourth line (Upcoming) or replaces the days left (Budget: "€108 over · 6 days" stays). The generic output keeps its two facts and the same rule. An empty circular gauge draws no arc, because a round cap on a zero dash would paint a dot.
+
+Checks: `test_widgets_audit_oct14.py` (3 tests for these findings: three lines in fresh and stale states, the fixed amount cell, the date in the title, the days in the stale Budget text, the time on the last line). Render: `wc01-after.png`. The text width of the native accessory font remains unmeasured; the native check must inspect the longest Russian item name.
