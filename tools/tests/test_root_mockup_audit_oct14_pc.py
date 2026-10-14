@@ -265,6 +265,34 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             assert.ok(!/Outcomes/.test(body), 'a hub with no outcomes has no Outcomes heading: ' + body);
         """)
 
+    # PC-11
+    def test_goal_and_job_pages_answer_before_they_list_parameters(self):
+        self.assert_script("""
+            run("S.screen='planning'; render()");
+            click('lf-open:goal|emergency');
+            const goal = flat('#scroll');
+            assert.ok(/60% of €5,000\\.00 is funded\\. €2,000\\.00 to go\\./.test(goal), 'the goal page shows its progress: ' + goal.slice(0, 300));
+            assert.ok(q('.page .shr .trk'), 'with a track');
+            for (const label of ['Image filename', 'Overfunding', 'Linked savings account']) assert.ok(!goal.includes(label), label + ' holds a default and is not shown: ' + goal.slice(0, 300));
+            run("S.lang='ru'; render()");
+            assert.ok(/Собрано 60\\s?% от 5.000,00 €|Собрано 60/.test(flat('#scroll')), 'RU progress: ' + flat('#scroll').slice(0, 200));
+            run("S.lang='en'; UI.page=null; render()");
+            click('more'); click('lf-hub'); click('lf-list:job'); click('lf-new:job');
+            type('lf-name', 'Workshop'); type('lf-rateAmount', '10.00'); click('lf-review'); click('lf-apply');
+            run("UI.sheet=null; UI.page='lf-detail:job|' + lfRows('job')[0].id; render()");
+            const job = flat('#scroll');
+            assert.ok(/No shifts or receipts yet\\. Record a shift to see the estimate\\./.test(job), 'an empty job says what to do: ' + job);
+            assert.ok(!/Gross estimate|Recorded receipts|Difference/.test(job), 'no row of zeros: ' + job);
+        """)
+
+    def test_the_value_of_a_capital_record_row_is_content_not_a_secondary_note(self):
+        got = render('root-screens.html', 'screen=capital&frame=1', """
+          UI.page = 'lf-detail:debt|lf-family'; render();
+          const v = document.querySelector('.page .grp .cell .v'), k = document.querySelector('.page .grp .cell .k');
+          return {v: getComputedStyle(v).color, k: getComputedStyle(k).color};
+        """)
+        self.assertEqual(got['v'], got['k'], 'the amount of a record row uses the label color: ' + json.dumps(got))
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """

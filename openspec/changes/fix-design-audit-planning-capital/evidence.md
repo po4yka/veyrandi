@@ -85,3 +85,10 @@ Declined findings are listed here with the reason.
 - Fix: `stGroup` returns nothing for a group with no cell (one cause: a heading over nothing, or an empty box). Record management moved out of the page: the lf detail pages (goal, debt, investment, asset valuation, job, business, list, habit, item) have a More menu with Edit and Archive or Restore (DESIGN.md section 4), and the two cells under the page are gone.
 - Not reproduced: the audit names "Waiting over a Waiting row". On the Waiting page (`pd-waiting`, empty and with a plan) the title, the toolbar, and the rows show "Waiting" once each, so no change was made for that part.
 - Green: the same module, 13 tests; `test_capital_life_workflows` 32 (three journeys now open the menu before Edit).
+
+## PC-11 Detail pages as answers
+
+- Scope: the goal and job pages and the secondary-grey values. The debt page was reworked for PC-05, the plan page for PC-09, and the scenario page for PC-10.
+- Red: `test_goal_and_job_pages_answer_before_they_list_parameters` and `test_the_value_of_a_capital_record_row_is_content_not_a_secondary_note`: the Emergency fund page showed Target, Remaining, Overfunding €0.00, Linked savings account None, and Image filename None with no progress (Planning shows 60 %); an empty job showed Gross estimate, Recorded receipts, and Difference as three zeros; the row values used the secondary label color.
+- Fix: the goal page opens with "60% of €5,000.00 is funded. €2,000.00 to go." and a track; it keeps Overfunding and Linked savings account only when they hold a value, and the image filename stays in the edit form. An empty job says "No shifts or receipts yet. Record a shift to see the estimate." instead of three zeros. On the capital record pages the row value uses the label color (`.lf-page`).
+- Green: the same module, 15 tests; `test_capital_life_workflows` 32. Render: `.local-output/fix-pc/goal-after.png`.
