@@ -125,10 +125,10 @@ aside h2:first-child{margin-top:0}
 .scroll{--pad-b:120px;position:absolute;inset:0;overflow:auto;padding:0 0 var(--pad-b);scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
 /* iOS 27 scroll edge: a hard band to the toolbar bottom with a hairline, no fade (iOS 27.0 native probe) */
-.edge{position:absolute;left:0;right:0;top:0;height:116px;z-index:10;pointer-events:none;opacity:0;transition:opacity var(--mo-dur-short);box-shadow:0 .33px 0 var(--edge-line)}
+.edge{position:absolute;left:0;right:0;top:0;height:116px;z-index:10;pointer-events:none;opacity:0;box-shadow:0 .33px 0 var(--edge-line)} /* the band follows the scroll distance (--edge-o), not a timer, so a jump to a far offset never shows content under the status bar mid-fade (audit PC-25) */
 .edge::before{content:"";position:absolute;inset:0;background:var(--edge,var(--bg));opacity:.96}
 .edge::after{content:"";position:absolute;inset:0;backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%)}
-.scrolled .edge{opacity:1}
+.scrolled .edge{opacity:var(--edge-o,1)}
 .in-lead .edge{--edge:var(--lead)}
 /* toolbar: leading space capsule, centered inline title after the large title scrolls away, trailing group and Add */
 .toolbar{position:absolute;left:0;right:0;top:62px;height:54px;display:flex;align-items:center;padding:0 20px;gap:8px;z-index:12}
@@ -6132,6 +6132,7 @@ function render() {
   const onScroll = () => {
     const y = sc.scrollTop;
     app.classList.toggle('scrolled', y > 8);
+    app.style?.setProperty?.('--edge-o', String(Math.min(1, Math.max(0, (y - 8) / 16)))); /* the scroll edge is full from 24 pt of scroll */
     app.classList.toggle('past-title', y > 72);
     app.classList.toggle('in-lead', y < leadH - 100);
     app.classList.toggle('past-lead', y >= leadH - 100);

@@ -5,6 +5,8 @@ import pathlib
 import subprocess
 import unittest
 
+from test_mockup_device_chrome import render
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MOCKUP = pathlib.Path(os.environ.get("MOCKUP_PATH", ROOT / "docs/design/mockups/root-screens.html"))
 RUNTIME = ROOT / "tools/tests/mockup_runtime.cjs"
@@ -46,6 +48,18 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
               run("closeSheet(true)");
             }
         """)
+
+    # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
+    def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
+        got = render('root-screens.html', 'screen=capital&frame=1', """
+          const sc = document.getElementById('scroll'), app = sc.parentElement, edge = app.querySelector(':scope > .edge');
+          const at = (y) => { sc.scrollTop = y; sc.dispatchEvent(new Event('scroll')); return +getComputedStyle(edge).opacity; };
+          return {top: at(0), start: at(12), far: at(820), back: at(0)};
+        """)
+        self.assertEqual(got['far'], 1, 'one frame after a jump the band already covers the status bar: ' + json.dumps(got))
+        self.assertEqual(got['top'], 0, json.dumps(got))
+        self.assertEqual(got['back'], 0, json.dumps(got))
+        self.assertTrue(0 < got['start'] < 1, 'the band eases in with the scroll distance: ' + json.dumps(got))
 
 
 if __name__ == "__main__":
