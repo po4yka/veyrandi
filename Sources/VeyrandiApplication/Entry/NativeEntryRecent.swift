@@ -118,6 +118,7 @@ extension NativeEntryDraft {
         value.note = operation.event.content.note ?? ""
         value.originalUnits = book.units
         value.template = operation.event
+        value.category = operation.event.content.classifications.first?.category
         return value
     }
 }

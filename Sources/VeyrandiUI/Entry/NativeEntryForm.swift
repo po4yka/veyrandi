@@ -97,6 +97,7 @@
                     Text.shell("The default account is unavailable. Choose an active account.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
+                if entry.draft?.kind != .transfer || entry.draft?.category != nil { categoryPicker }
                 transferTerms
                 DatePicker(selection: dateBinding, displayedComponents: .date) { Text.shell("Date") }
                     .accessibilityIdentifier("native.entry.date")
@@ -289,6 +290,31 @@
                     entry.updateInput { $0.date = date }
                 })
         }
+        private var entryCategories: [VeyrandiCore.Category] {
+            let purpose: ComponentPurpose = entry.draft?.kind == .income ? .income : .expense
+            return entry.ledger.book?.catalog.categories.filter {
+                $0.metadata.state.isActive
+                    && $0.applicability.permits(
+                        purpose, direction: entry.draft?.kind == .income ? .incoming : .outgoing)
+            } ?? []
+        }
+        private var categoryPicker: some View {
+            Picker(selection: binding(\.category, fallback: nil)) {
+                Text.shell("No category").tag(Optional<ScopedReference<VeyrandiCore.Category>>.none)
+                if let retained = entry.draft?.category, !entryCategories.contains(where: { $0.id == retained.id }) {
+                    Text.shell("Unavailable category").tag(Optional(retained)).disabled(true)
+                }
+                ForEach(entryCategories, id: \.id) { category in
+                    Text(verbatim: category.name).tag(
+                        Optional(ScopedReference<VeyrandiCore.Category>(spaceID: entry.ledger.spaceID, id: category.id))
+                    )
+                }
+            } label: {
+                Text.shell("Category")
+            }
+            .accessibilityIdentifier("native.entry.category")
+        }
+
         private func accountPicker(
             _ title: LocalizedStringKey, selection: WritableKeyPath<NativeEntryDraft, ScopedReference<AccountUnit>?>,
             identifier: String

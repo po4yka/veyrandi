@@ -114,28 +114,38 @@ public enum NativeEntryPreparation {
             note: draft.note.isEmpty ? nil : draft.note,
             conversionRates: amounts.rate.map { [$0] } ?? [], excludedFromReports: prior?.excludedFromReports ?? false,
             place: prior?.place)
-        let splits = try classifications(draft, components: components, metadata: metadata)
+        let splits = try classifications(draft, components: components, metadata: metadata, book: book)
         return .init(components: components, movements: movements, classifications: splits, annotations: annotations)
     }
 
     private static func classifications(
-        _ draft: NativeEntryDraft, components: [EventComponent], metadata: RecordMetadata
+        _ draft: NativeEntryDraft, components: [EventComponent], metadata: RecordMetadata, book: LedgerBook
     ) throws -> [ClassificationSplit] {
-        guard let context = draft.original ?? draft.template, let prior = context.content.classifications.first else {
-            return []
-        }
+        guard let category = draft.category else { return [] }
+        try category.require(spaceID: draft.spaceID)
+        let context = draft.original ?? draft.template
+        let prior = context?.content.classifications.first
         let component: EventComponent?
-        if draft.original != nil {
-            component = components.first { $0.id == prior.component.id }
+        if let prior, let context {
+            if draft.original != nil {
+                component = components.first { $0.id == prior.component.id }
+            } else {
+                let purpose = context.components.first { $0.id == prior.component.id }?.purpose
+                component = components.first { $0.purpose == purpose }
+            }
         } else {
-            let purpose = context.components.first { $0.id == prior.component.id }?.purpose
-            component = components.first { $0.purpose == purpose }
+            component = components.first { draft.kind == .transfer ? $0.purpose == .fee : $0.purpose != .fee }
         }
-        guard let component else { return [] }
+        guard let component else { throw DomainValidationError.invalidState("review classification component") }
+        guard let owner = book.catalog.categories.first(where: { $0.id == category.id }),
+            owner.metadata.state.isActive
+                || (draft.original?.content.classifications.first?.category == category
+                    && owner.metadata.state.hasFinancialEffect),
+            owner.applicability.permits(component.purpose, direction: draft.kind == .income ? .incoming : .outgoing)
+        else { throw DomainValidationError.invalidState("unavailable entry category") }
         let split = try ClassificationSplit(
-            id: draft.template == nil ? prior.id : .init(), metadata: metadata,
-            component: .init(spaceID: draft.spaceID, id: component.id),
-            amount: component.amount, category: prior.category)
+            id: draft.classificationID, metadata: metadata,
+            component: .init(spaceID: draft.spaceID, id: component.id), amount: component.amount, category: category)
         return [split]
     }
 
@@ -145,6 +155,7 @@ public enum NativeEntryPreparation {
         let values = [
             draft.spaceID.rawValue.uuidString, draft.eventID.rawValue.uuidString, draft.kind.rawValue,
             draft.source?.id.rawValue.uuidString ?? "", draft.destination?.id.rawValue.uuidString ?? "",
+            draft.category?.id.rawValue.uuidString ?? "", draft.classificationID.rawValue.uuidString,
             amounts.amount.amount.canonicalString, amounts.amount.currency.code,
             amounts.received?.amount.canonicalString ?? "", amounts.received?.currency.code ?? "",
             amounts.fee?.amount.canonicalString ?? "", amounts.fee?.currency.code ?? "",

@@ -38,8 +38,11 @@ extension NativeEntryDraft {
             receivedText: destination?.amount.amount.canonicalString ?? "",
             feeText: fee?.amount.amount.canonicalString ?? "",
             rateText: event.content.conversionRates.first?.rate.canonicalString ?? "", source: source.accountUnit,
-            destination: destination?.accountUnit, date: event.dates.financialDate, note: event.content.note ?? "",
-            operationID: value.operationID, eventID: event.id, componentID: principal.id, feeID: fee?.id ?? value.feeID,
+            destination: destination?.accountUnit, category: event.content.classifications.first?.category,
+            date: event.dates.financialDate, note: event.content.note ?? "",
+            operationID: value.operationID, eventID: event.id, componentID: principal.id,
+            classificationID: event.content.classifications.first?.id ?? value.classificationID,
+            feeID: fee?.id ?? value.feeID,
             sourceMovementID: source.id, destinationMovementID: destination?.id ?? value.destinationMovementID,
             feeMovementID: feeMovement?.id ?? value.feeMovementID, originalUnits: book.units, original: event)
     }

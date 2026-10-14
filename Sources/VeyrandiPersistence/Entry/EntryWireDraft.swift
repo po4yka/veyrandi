@@ -21,13 +21,27 @@ private func unitMap(_ values: [AccountUnit]) throws -> [UUID: AccountUnit] {
     return Dictionary(uniqueKeysWithValues: values.map { ($0.id.rawValue, $0) })
 }
 
+enum EntryWireCategory: Codable {
+    case unassigned, selected(LedgerWireReference)
+    init(_ value: ScopedReference<VeyrandiCore.Category>?) {
+        if let value { self = .selected(.init(value)) } else { self = .unassigned }
+    }
+    var reference: ScopedReference<VeyrandiCore.Category>? {
+        switch self {
+        case .unassigned: nil
+        case .selected(let value): value.value()
+        }
+    }
+}
+
 struct EntryWireDraft: Codable {
     struct Identity: Codable {
-        let draft: UUID, operation: UUID, event: UUID, component: UUID, fee: UUID
+        let draft: UUID, operation: UUID, event: UUID, component: UUID, classification: UUID, fee: UUID
         let sourceMovement: UUID, destinationMovement: UUID, feeMovement: UUID
         init(_ value: NativeEntryDraft) {
             draft = value.id; operation = value.operationID; event = value.eventID.rawValue
-            component = value.componentID.rawValue; fee = value.feeID.rawValue
+            component = value.componentID.rawValue; classification = value.classificationID.rawValue
+            fee = value.feeID.rawValue
             sourceMovement = value.sourceMovementID.rawValue; destinationMovement = value.destinationMovementID.rawValue
             feeMovement = value.feeMovementID.rawValue
         }
@@ -40,6 +54,7 @@ struct EntryWireDraft: Codable {
     let amount: String, received: String, fee: String, rate: String, note: String
     let source: LedgerWireReference?
     let destination: LedgerWireReference?
+    let category: EntryWireCategory
     let date: LedgerWireDay
     let template: LedgerWireEvent?
     let original: LedgerWireEvent?
@@ -53,6 +68,7 @@ struct EntryWireDraft: Codable {
         note = value.note
         source = value.source.map(LedgerWireReference.init)
         destination = value.destination.map(LedgerWireReference.init)
+        category = .init(value.category)
         date = .init(value.date); template = value.template.map(LedgerWireEvent.init)
         original = value.original.map(LedgerWireEvent.init)
         originalUnits = value.originalUnits.map(LedgerWireUnit.init)
@@ -66,9 +82,10 @@ struct EntryWireDraft: Codable {
             id: identity.draft, spaceID: spaceID, kind: kind, inputLocaleIdentifier: locale, amountText: amount,
             receivedText: received,
             feeText: fee, rateText: rate, source: source?.value(), destination: destination?.value(),
+            category: category.reference,
             date: date.value(),
             note: note, operationID: identity.operation, eventID: .init(identity.event),
-            componentID: .init(identity.component),
+            componentID: .init(identity.component), classificationID: .init(identity.classification),
             feeID: .init(identity.fee), sourceMovementID: .init(identity.sourceMovement),
             destinationMovementID: .init(identity.destinationMovement), feeMovementID: .init(identity.feeMovement),
             originalUnits: units, template: template?.value(units: unitMap(units)),

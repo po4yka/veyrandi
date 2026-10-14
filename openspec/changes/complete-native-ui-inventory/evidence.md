@@ -184,3 +184,10 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - The unreleased required funding wire case uses fresh `cash-budget-ledger.sqlite`; previous files are preserved without migration. Native period assignment, Entry classification, consumed/released uses and shortage recovery remain separate open behaviors.
 
 - Corrected localized cycle copy/create/edit/relaunch native method passed in 81.713 seconds in `b/native-entry-cash-record-green-assignment-red.xcresult`, including explicit `1 week` agreement. The rebased isolated unsigned arm64/x86_64 Simulator SDK build succeeded.
+
+## Native explicit category entry and retained classification
+
+- Actual public accepted-expense red preceded implementation. Final worker lane passed 58 methods in 18 suites with 0 warnings, including real raw-draft store/reopen, classification identity, edit/repeat/context/transfer and unknown outcome regressions. The earlier draft-fixture compile error received no runtime-red credit.
+- Missing native category route executed red in 58.073 seconds. NativeEntryCategoryTests then passed in 101.569 seconds in `b/native-entry-cash-record-green-assignment-red.xcresult`: explicit Groceries choice, retained raw30/category after draft/relaunch, accepted Save, exact40 correction/category retention, second relaunch and unchanged single-effect account460.
+- The closed current-format draft contains explicit category choice and stable classification identity. Fresh `category-entry-drafts.sqlite` preserves earlier development files without a legacy decoder. Unavailable/stale/foreign/incompatible choices cannot become an implicit no-category save.
+- The rebased isolated unsigned arm64/x86_64 Simulator SDK build succeeded; parent inspected the retained single-effect account460 native render. Full capture/import/split/context and whole native inventory acceptance remain open.

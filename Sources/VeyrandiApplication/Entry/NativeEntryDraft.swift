@@ -15,11 +15,13 @@ public struct NativeEntryDraft: Hashable, Sendable {
     public var rateText: String
     public var source: ScopedReference<AccountUnit>?
     public var destination: ScopedReference<AccountUnit>?
+    public var category: ScopedReference<VeyrandiCore.Category>?
     public var date: FinancialDate
     public var note: String
     public let operationID: UUID
     public let eventID: EntityID<LedgerEvent>
     public let componentID: EntityID<EventComponent>
+    public let classificationID: EntityID<ClassificationSplit>
     public let feeID: EntityID<EventComponent>
     public let sourceMovementID: EntityID<AccountMovement>
     public let destinationMovementID: EntityID<AccountMovement>
@@ -46,6 +48,7 @@ public struct NativeEntryDraft: Hashable, Sendable {
         operationID = UUID()
         eventID = .init()
         componentID = .init()
+        classificationID = .init()
         feeID = .init()
         sourceMovementID = .init()
         destinationMovementID = .init()
@@ -56,15 +59,18 @@ public struct NativeEntryDraft: Hashable, Sendable {
         id: UUID, spaceID: SpaceID, kind: NativeEntryKind, inputLocaleIdentifier: String, amountText: String,
         receivedText: String,
         feeText: String, rateText: String, source: ScopedReference<AccountUnit>?,
-        destination: ScopedReference<AccountUnit>?, date: FinancialDate, note: String,
+        destination: ScopedReference<AccountUnit>?, category: ScopedReference<VeyrandiCore.Category>?,
+        date: FinancialDate, note: String,
         operationID: UUID, eventID: EntityID<LedgerEvent>, componentID: EntityID<EventComponent>,
-        feeID: EntityID<EventComponent>, sourceMovementID: EntityID<AccountMovement>,
+        classificationID: EntityID<ClassificationSplit>, feeID: EntityID<EventComponent>,
+        sourceMovementID: EntityID<AccountMovement>,
         destinationMovementID: EntityID<AccountMovement>, feeMovementID: EntityID<AccountMovement>,
         originalUnits: [AccountUnit] = [], template: LedgerEvent? = nil, original: LedgerEvent? = nil,
         prepared: NativeEntryPrepared? = nil
     ) throws {
         try source?.require(spaceID: spaceID)
         try destination?.require(spaceID: spaceID)
+        try category?.require(spaceID: spaceID)
         try original?.metadata.require(spaceID: spaceID)
         try template?.metadata.require(spaceID: spaceID)
         for unit in originalUnits { try unit.metadata.require(spaceID: spaceID) }
@@ -80,11 +86,13 @@ public struct NativeEntryDraft: Hashable, Sendable {
         self.rateText = rateText
         self.source = source
         self.destination = destination
+        self.category = category
         self.date = date
         self.note = note
         self.operationID = operationID
         self.eventID = eventID
         self.componentID = componentID
+        self.classificationID = classificationID
         self.feeID = feeID
         self.sourceMovementID = sourceMovementID
         self.destinationMovementID = destinationMovementID

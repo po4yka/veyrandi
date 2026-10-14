@@ -110,3 +110,8 @@ Widgets, Siri, Shortcuts and Live Activity SHALL provide their planned native UI
 - **THEN** the review retains each selected record and its linked financial parts from one accepted source
 - **AND** one checked original command removes the selection into one Trash group, while a stale or unknown outcome retains its scoped review for recovery
 - **AND** changing the query clears selection and a removed record cannot remain selected
+
+#### Scenario: Retain an explicit native expense category through draft and correction
+- **WHEN** a person selects a current compatible category, saves a raw expense draft, relaunches and corrects the accepted expense
+- **THEN** the same scoped category and classification identity survive, the classification equals the exact corrected component amount and the real account has one corrected effect
+- **AND** wrong scope, inactive or incompatible category rejects without silently replacing the choice with no category

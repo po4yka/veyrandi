@@ -158,7 +158,7 @@ private struct NativeStoreConfiguration: Sendable {
         return try NativeLocalServices(
             ledger: SwiftDataLedgerRepository(storeURL: url, spaceID: spaceID, localOwner: localOwner),
             drafts: SwiftDataEntryDraftStore(
-                storeURL: url.deletingLastPathComponent().appending(path: "entry-drafts.sqlite"), spaceID: spaceID),
+                storeURL: url.deletingLastPathComponent().appending(path: "category-entry-drafts.sqlite"), spaceID: spaceID),
             entryDefaults: SwiftDataEntryDefaultsStore(
                 storeURL: url.deletingLastPathComponent().appending(path: "entry-defaults.sqlite")),
             appearance: SwiftDataAppearanceStore(
