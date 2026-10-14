@@ -17169,6 +17169,7 @@ P1_RESET.push(() => { SV.per = 'year'; SV.off = []; });
 P1_RESET_TRANSIENT.push(() => { SV.off = []; });
 const svCard = (body, cls = '') => `<div class="sv-card${cls ? ' ' + cls : ''}">${body}</div>`;
 const svEur = (v) => recFmt(v, 'EUR');
+const svWhole = (minor) => { const whole = Math.floor(minor / 100), frac = minor % 100; return svEur((frac > 50 || (frac === 50 && whole % 2) ? whole + 1 : whole) * 100).replace(/[.,]00(?=\D*$)/, ''); }; /* a whole-unit figure: the domain rounds once, half-even (DESIGN.md section 4); the spoken label keeps the exact amount */
 const svHatch = (id, cls) => `<pattern id="${id}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect class="${cls}" width="1.5" height="5"/></pattern>`; /* the planned stripes (DESIGN.md §5) */
 
 /* ----- 1. the renewal calendar: 12 month tiles with a dot for each charge; a large charge has a larger dot ----- */
@@ -17177,7 +17178,7 @@ function svCalendar(data) {
   const tiles = data.months.map((mo) => {
     const dots = mo.charges.map((c) => `<i class="${c.eur >= big * 0.6 && c.eur > 2000 ? 'lg' : ''}" aria-hidden="true"></i>`).join(''), high = mo.eur > avg * 1.15;
     return `<button type="button" class="sv-tile${high ? ' high' : ''}" data-action="sv-month:${mo.ym}" aria-pressed="${mo.ym === SS.sel}" aria-label="${esc(msg('scColLabel', { month: scMonth(mo.ym), amount: svEur(mo.eur), count: countText(mo.charges.length, 'charge', 'charges', 'списание', 'списания', 'списаний') }))}">`
-      + `<span class="m" aria-hidden="true">${esc(scShort(mo.ym))}</span><span class="v" aria-hidden="true">${esc(svEur(mo.eur).replace(/[.,]\d\d(?=\D*$)/, ''))}</span><span class="d">${dots}</span></button>`;
+      + `<span class="m" aria-hidden="true">${esc(scShort(mo.ym))}</span><span class="v" aria-hidden="true">${esc(svWhole(mo.eur))}</span><span class="d">${dots}</span></button>`;
   }).join('');
   return plSec('Renewal calendar', svCard(`<div class="sv-cal" role="group" aria-label="${esc(tr('Renewal calendar'))}">${tiles}</div><p class="help sv-key">${esc(tr('A dot is a charge; a large dot is a charge above €20. A bold month costs more than the average month.'))}</p>`));
 }

@@ -49,6 +49,24 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             }
         """)
 
+    # PC-02
+    def test_the_renewal_calendar_rounds_whole_units_half_even_and_does_not_cut_cents(self):
+        self.assert_script("""
+            for (const lang of ['en', 'ru']) {
+              run("UI.page=null; UI.sheet=null; S.lang='" + lang + "'; S.screen='planning'; render()"); click('sub-costs');
+              const tiles = qa('.sv-tile');
+              assert.equal(tiles.length, 12);
+              for (const tile of tiles) {
+                const spoken = tile.getAttribute('aria-label'), exact = spoken.match(/(\\d+)[.,](\\d\\d)/), shown = tile.querySelector('.v').textContent.replace(/\\D/g, '');
+                const whole = +exact[1], frac = +exact[2], want = frac > 50 || (frac === 50 && whole % 2) ? whole + 1 : whole;
+                assert.equal(+shown, want, lang + ': ' + spoken + ' shows ' + tile.querySelector('.v').textContent);
+                assert.ok(!tile.querySelector('.v').textContent.includes('≈'), 'a whole-unit figure is not an estimate (DESIGN.md section 4)');
+              }
+              assert.equal(+tiles[1].querySelector('.v').textContent.replace(/\\D/g, ''), 66, lang + ': 65.87 shows as 66');
+              assert.ok(/65[.,]87/.test(tiles[1].getAttribute('aria-label')), lang + ': the spoken value stays exact');
+            }
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """
