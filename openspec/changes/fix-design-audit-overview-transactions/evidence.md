@@ -140,3 +140,9 @@ Declined findings are listed here with the reason.
 - Red: `test_a_docked_save_bar_stacks_above_sticker_marks_in_the_form`: the sticker mark has z-index 1 and the docked bars (`.rec-dock`, `.st-dock`) had none, so a trip sticker scrolling under the bar painted over it.
 - Fix: both docked bars take z-index 2. Layout-only; the stacking order is read from the style rules (no render of the trip form was taken).
 - Green: audit module 27 tests.
+
+## OT-14 Record detail
+
+- Red: `test_record_detail_does_not_repeat_the_hero_or_show_empty_rows`: an €18-class purchase page repeated the hero in an Amount row and showed "Existing disputes 0" and "Return by None".
+- Fix: the Amount row is gone (Currency, Account, Type, Date stay; a converted record keeps its Conversion group); "Existing disputes" shows only when a dispute exists; the Return by row is an "Add return date" action until a date exists (RU «Добавить дату возврата»), so the action stays reachable.
+- Green: audit module 28 tests; purchase_decision, connection workflows, taste_records pass.

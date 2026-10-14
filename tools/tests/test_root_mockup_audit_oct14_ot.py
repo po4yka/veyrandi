@@ -357,6 +357,21 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             level = re.search(r"z-index:(\d+)", rule.group(1))
             self.assertTrue(level and int(level.group(1)) > int(sticker.group(1)), selector + " stacks above the sticker mark")
 
+    # OT-14
+    def test_record_detail_does_not_repeat_the_hero_or_show_empty_rows(self):
+        self.assert_script("""
+            run("S.screen='transactions'; render()");
+            click('record:supermarket');
+            const detail = text('#scroll');
+            assert.ok(/−€38\\.20/.test(detail), 'the hero shows the amount');
+            assert.ok(!/Amount€38\\.20/.test(detail), 'the Amount row does not repeat it');
+            for (const label of ['Currency', 'Account', 'Type', 'Date']) assert.ok(detail.includes(label), label + ' stays');
+            assert.ok(!/Existing disputes/.test(detail) && /Dispute or refund handoff/.test(detail), 'no row for zero disputes; the handoff stays');
+            assert.ok(!/Return by.*None/.test(detail), 'no empty Return by row');
+            assert.ok(q('[data-action^="pd-record-return:"]'), 'the return date stays reachable');
+            assert.ok(/Add return date/.test(detail), 'as an action, not as an empty value');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()
