@@ -35,4 +35,4 @@
 
 ## 5. Final checks
 
-- [ ] 5.1 DESIGN.md test modules, the full suite, the color gate, and strict validation.
+- [x] 5.1 DESIGN.md test modules, the full suite, the color gate, and strict validation.
