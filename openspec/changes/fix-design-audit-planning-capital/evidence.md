@@ -116,3 +116,9 @@ Declined findings are listed here with the reason.
 - Red: `test_a_debt_looks_the_same_on_capital_and_on_the_debt_list`: the Capital Debts header had no total, and the debt list showed a bare row ("Family loan €1,500.00") without the icon or the next payment that the Capital row shows.
 - Fix: the Capital Debts header carries the liabilities total; a debt row on the debt list has the same icon and the same line ("Next €250.00 on 15 Oct · 6 left", from the planned payments of the debt timeline) as the Capital row.
 - Green: the new test passes; `test_capital_life_workflows` 32.
+
+## PC-17 Envelope status wording
+
+- Red: `test_the_envelope_status_uses_the_design_wording`, run against the previous commit's artifact (`MOCKUP_PATH`): the Groceries row read "Ahead · ≈ €243.10 of €250.00", while DESIGN.md section 5 words the state "Ahead of even pace".
+- Fix: the row reads "Ahead of even pace · ≈ €243.10 of €250.00" (RU «Быстрее равномерного темпа»).
+- Green: the new test passes.

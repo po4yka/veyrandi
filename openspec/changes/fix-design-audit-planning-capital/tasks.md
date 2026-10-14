@@ -27,7 +27,7 @@
 - [x] 3.5 PC-14 Radial plot.
 - [x] 3.6 PC-15 Capital records page converted amounts.
 - [x] 3.7 PC-16 Debts on Capital and the debt list.
-- [ ] 3.8 PC-17 Ahead of even pace wording.
+- [x] 3.8 PC-17 Ahead of even pace wording.
 - [ ] 3.9 PC-19 Subscriptions list search.
 - [ ] 3.10 PC-21 RU fixtures.
 - [ ] 3.11 PC-22 Month grid summary.

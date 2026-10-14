@@ -359,6 +359,16 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             assert.ok(/€1,500\\.00/.test(listText) && /€1,500\\.00/.test(capText));
         """)
 
+    # PC-17
+    def test_the_envelope_status_uses_the_design_wording(self):
+        self.assert_script("""
+            run("S.screen='planning'; render()");
+            const groceries = flat('[data-detail-key="envelope:groceries"]');
+            assert.ok(/Ahead of even pace · ≈\\s?€243\\.10 of €250\\.00/.test(groceries), 'DESIGN.md section 5 words it Ahead of even pace: ' + groceries);
+            run("S.lang='ru'; render()");
+            assert.ok(/Быстрее равномерного темпа/.test(flat('[data-detail-key="envelope:groceries"]')), 'RU: ' + flat('[data-detail-key="envelope:groceries"]'));
+        """)
+
     # PC-25 (and the critic): content never shows under the status bar once the page has scrolled
     def test_the_scroll_edge_is_full_as_soon_as_the_page_has_scrolled_far(self):
         got = render('root-screens.html', 'screen=capital&frame=1', """
