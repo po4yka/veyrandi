@@ -211,3 +211,37 @@
   - Task 5.4: the toggle and iPad sidebar inspection, because Simulator interaction access was not granted.
   - Render checks of Differentiate Without Color as a separate state, Safari, VoiceOver, and native rendering of the mockups.
   - The owner questions in sections 6 and 8: the §5 tint mark at a price change, borderless sheet text buttons, the Ink-lead toolbar Add, and Russian palette names.
+
+## Merge of main (2026-10-14) and task 5.5
+
+- `main` gained native palette selection while this change was open: `NativePalette` with the earlier ids, and one colorset pair per palette. The merge into `feat/rebuild-color-system` had conflicts in five files:
+  - `ShellTint.swift` and `ShellTintTests.swift`: rewritten to the token-source contract.
+  - `test_color_asset_parity.py`: rewritten per palette.
+  - `root-screens.html`: took main's new net-worth chart code, with `var(--tint)` in place of `var(--tint-lead)`.
+  - `root-screens.handoff.md`: kept both dated sections.
+- Tool, red then green:
+  - New test `test_colorsets_cover_every_palette_and_remove_stale_palette_sets`: it failed (the list held `ShellLagoonTint`). After the change, `test_color_tokens.py` ran 20 tests, OK.
+  - `--write --target colorsets` writes `ShellTint`/`ShellTintInk` (Slate) and `ShellSageTint`, `ShellStoneTint`, `ShellGraphiteTint` with their ink sets, in four appearances, and removes the earlier palette sets.
+- Native, red then green (5.5):
+  - `swift test --filter ShellTintTests` failed at runtime: `NativePalette.allCases` was harbor, lagoon, verdant, twilight, and copper, and the earlier palette sets had 2 entries, not 4.
+  - The change: `NativePalette` is now `slate`, `sage`, `stone`, and `graphite` (default `slate`); the asset name mapping is updated; and the default is changed in `NativeAppearance` and `PrivacyCover`. The persistence and session tests and `NativeLockTests` use the new ids and the Slate dark ink `#0A1723` (8.51:1 on the dark tint; white would be 2.13:1).
+  - Green: `swift test --filter 'ShellTintTests|NativeAppearanceStoreTests|NativeAppearanceSessionTests'` passed (6 and 3 tests). `test_color_asset_parity.py` ran 3 tests, OK.
+  - Under the pre-release policy, a stored earlier palette id fails the strict wire decode; there is no migration.
+- Checks on the merged branch:
+  - `python3 tools/run-python-tests.py`: 2404 tests. Two headless Chrome timeouts in `test_root_mockup_signature` passed on rerun (36 tests, OK).
+  - `./tools/build.sh` passed.
+  - `./tools/test-ios.sh unit`: 2325 passed, 0 failed, 1 skipped. The skip is main's `NativeOnDeviceAnalysisTests`, which runs only with `VEYRANDI_RUN_ON_DEVICE_ANALYSIS=1`. The lane verifier rejects any skip, so the lane reports failure for that reason only.
+  - The stale-reference sweep is clean apart from the intended test input.
+- UI tests on a fresh iPhone Simulator, dark mode with Increase Contrast:
+  - `NativeLockTests.testDarkUnlockUsesTheDarkOnTintInk` passed: the Unlock button draws the Slate dark ink.
+  - Both `ShellAddInkTests` cases failed with "The tab of overview must exist". Main now opens on a setup flow, and the other session has an uncommitted fix to that test in the main checkout. Its pixel value must become `[10, 23, 35]` when it lands.
+
+## 5.4 native inspection (2026-10-14)
+
+- Done in the Simulator panel on "Veyrandi color rebuild (27.0)" with Increase Contrast in dark appearance, after app setup with a synthetic account:
+  - Prominent tinted controls draw dark ink on the light IC tint: Create account, Save, the toolbar Add capsule, and the monogram disc.
+  - "Add transaction" and the selected tab use the tint.
+  - The "Hide amounts" switch on-state fills with the tint, and the white system knob keeps its shadow. No text sits on the tint. The fill stands out from the dark sheet and from the off-state track. The same holds for Graphite.
+  - Settings > Color palette lists Slate (checked, default), Sage, Stone, and Graphite. Choosing Graphite applies at once.
+  - Finding: in Graphite, the Settings "Save" row draws tint text that matches the label color, with no chevron or button shape. D9 asks for a non-color cue. This is native Settings work for the native owner (`NativeAppearanceSettings` and its forms), not this change's mockups.
+- Not done: the iPad sidebar selection. The Simulator panel access request for the iPad was not granted. Next step: grant access to "Veyrandi color rebuild iPad (27.0)" (UDID in `.local-output/color-ipad-udid.txt`), complete setup in landscape, and inspect the selected sidebar row in dark appearance with IC.
