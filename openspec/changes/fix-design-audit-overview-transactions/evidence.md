@@ -70,3 +70,9 @@ Declined findings are listed here with the reason.
 - Red: `test_the_filtered_state_names_its_scope_once_in_tokens_and_has_one_result_line`: the scope appeared in the search field, the token, "Filtered records · Vela", "4 matching records · …", and "4 records · Sep 2026 · Category: Groceries · Search: Vela".
 - Fix: Clear (`clear-search`) is the last item of the token row, "Filtered records" is gone, and the list caption `#rec-res-line` stays as a visually hidden live status. The visible result line is the summary line. RU «Сбросить».
 - Green: audit module 11 tests; records (455), localization, actions, confirmed_defects modules pass. Render: `.local-output/fix-ot/tx-filtered.png`.
+
+## Critic: Transactions hierarchy, OT-23 compact wrap
+
+- Red: `test_transactions_summary_leads_with_difference_and_never_wraps_two_plus_one`: Income, Expense, and Difference were three equal 17 pt figures in a wrapping row (2 + 1 on the compact profile; overflow in RU xxL).
+- Fix: Difference is first and leads at 28 pt on its own line; Income and Expense follow at 15 pt on one line. The row is 1 + 2 by design, so it cannot wrap 2 + 1.
+- Green: audit module 12 tests; composition, taste, localization pass. Renders: `tx-compact.png` and `tx-xxl-ru2.png` (render audit 0 findings).

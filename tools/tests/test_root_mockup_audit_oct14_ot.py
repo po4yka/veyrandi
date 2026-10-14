@@ -190,6 +190,22 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.ok(q('.ftokens [data-action="clear-search"]'), 'a search alone also gets the Clear control');
         """)
 
+    # Critic, Transactions hierarchy, and OT-23
+    def test_transactions_summary_leads_with_difference_and_never_wraps_two_plus_one(self):
+        source = MOCKUP.read_text(encoding="utf-8")
+        main = re.search(r"\.record-summary \.f\.main \.v\{([^}]*)\}", source)
+        other = re.search(r"\.record-summary \.f:not\(\.main\) \.v\{([^}]*)\}", source)
+        self.assertTrue(main and other, "rules for the lead figure and the two small figures")
+        self.assertGreaterEqual(int(re.search(r"font-size:(\d+)px", main.group(1)).group(1)), 24)
+        self.assertLessEqual(int(re.search(r"font-size:(\d+)px", other.group(1)).group(1)), 15)
+        self.assertRegex(source, r"\.record-summary \.f\.main\{[^}]*flex:1 1 100%")
+        self.assert_script("""
+            run("S.screen='transactions'; render()");
+            const figs = qa('.record-summary .f');
+            assert.deepEqual(figs.map((f) => f.querySelector('.k').textContent), ['Difference', 'Income', 'Expense'], 'Difference leads');
+            assert.ok(figs[0].classList.contains('main') && !figs[1].classList.contains('main') && !figs[2].classList.contains('main'));
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()
