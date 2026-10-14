@@ -127,6 +127,8 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .hero{display:flex;align-items:baseline;font:700 var(--hero,48px)/1.05 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--lead-ink);margin-top:10px;white-space:nowrap;width:max-content;max-width:100%;transform-origin:left bottom}
 .hero .cur{font:500 .58em var(--font-display);color:var(--lead-cap);letter-spacing:0;margin-right:.07em}
 .hero .sign{font:inherit;letter-spacing:0;margin-right:.02em}
+/* the approximation mark of an estimated figure: the currency size, the caption color (owner decision 2026-10-14) */
+.hero .approx{font:500 .58em var(--font-display);color:var(--lead-cap);letter-spacing:0;margin-right:.12em}
 .hero.code .cur{font-size:.5em;margin-right:.14em}
 .hero.hid span:last-child{letter-spacing:.06em}
 .hero.hero-state{font:600 var(--state,28px)/1.3 var(--font-content);letter-spacing:0;white-space:normal;overflow-wrap:anywhere;width:auto}
@@ -141,7 +143,9 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .lead .act{display:inline-flex;align-items:center;gap:.4em;min-height:44px;padding:8px 16px;margin-top:16px;border:0;border-radius:999px;background:var(--lead-fill);color:var(--tint);font:600 var(--cap-s,15px) var(--font-content);cursor:pointer}
 .lead .act .sf{font-size:.85em}
 /* punctuation after a capsule chip */
-.sent .chip:not(.plain)+.pn{margin-left:-.3em}
+.sent .chip:not(.plain)+.pn{margin-left:-.3em;position:relative}
+/* a colon after a capsule chip is the connector of the sentence: it stands flush against the capsule edge, outside it (owner decision 2026-10-14) */
+.sent .chip:not(.plain)+.pn.pn-c{margin-left:0}
 .lead .act.prominent{background:var(--tint);color:var(--on-tint)}
 .nw{white-space:nowrap}
 .lead .trow .per{white-space:nowrap}
@@ -534,7 +538,7 @@ const RU_CAT = { Housing: 'Жильё', Groceries: 'Продукты', 'Eating o
 /* ===== formatting (locale sets the order; the sign stays with the digits) ===== */
 function num(v, lang) { return Math.abs(v).toLocaleString(lang === 'ru' ? 'ru-RU' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function fmt(v, cur, lang, o = {}) {
-  const s = v < 0 ? '−' : o.sign && v > 0 ? '+' : '';
+  const s = (o.approx ? '≈\u00A0' : '') + (v < 0 ? '−' : o.sign && v > 0 ? '+' : '');
   const symbol = SYM[cur];
   const n = num(v, lang);
   if (lang === 'ru') return `${s}${n} ${symbol || cur}`;
@@ -543,7 +547,7 @@ function fmt(v, cur, lang, o = {}) {
 function hero(v, cur, lang, o = {}) {
   const symbol = SYM[cur];
   const code = !symbol;
-  const sign = v < 0 ? '<span class="sign">−</span>' : o.sign && v > 0 ? '<span class="sign">+</span>' : '';
+  const sign = (o.approx ? '<span class="approx" aria-hidden="true">≈</span>' : '') + (v < 0 ? '<span class="sign">−</span>' : o.sign && v > 0 ? '<span class="sign">+</span>' : '');
   const n = num(v, lang);
   const body = lang === 'ru' ? `<span>${n}</span><span class="cur"> ${symbol || cur}</span>` : `<span class="cur">${symbol || cur}</span><span>${n}</span>`;
   return `<div class="hero${code ? ' code' : ''}">${sign}${body}</div>`;
@@ -579,14 +583,13 @@ const nb = (s) => String(s).replace(/(\d) (?=[A-Za-zА-Яа-яЁё])/g, '$1\u00A
 const T = (s, lang) => nb(lang === 'ru' ? STR[s] ?? s : s);
 const v = (s) => `<span class="v">${s}</span>`;
 /* punctuation right after a capsule chip hangs into the capsule's trailing padding */
-const pn = (p) => (p ? `<span class="pn">${p}</span>` : '');
+const pn = (p) => (p ? `<span class="pn${p === ':' ? ' pn-c' : ''}">${p}</span>` : '');
 const MSG = {
   both: ['You earned {income} and spent {expense}.', 'Вы получили {income} и потратили {expense}.'],
-  largest: ['The largest share went to {chip} {amount}.', 'Больше всего — {chip}: {amount}.'],
+  largest: ['The largest share went to {chip}{colon} {amount}.', 'Больше всего — {chip}{colon} {amount}.'],
   incomeOnly: ['You earned {income} and recorded no expense.', 'Вы получили {income}; расходов не учтено.'],
   expenseOnly: ['You recorded no income and spent {expense}.', 'Доходов не учтено; вы потратили {expense}.'],
   tie: ['{a} and {b} share the largest amount, {amount} each.', '{a} и {b} делят наибольшую сумму: по {amount}.'],
-  estimate: ['You earned {income} and spent an estimated {expense}.', 'Вы получили {income} и потратили примерно {expense}.'],
   empty: ['No records for {period}. Add a record or import a statement.', 'За {period} операций нет. Добавьте операцию или импортируйте выписку.'],
   future: ['{month} has no records yet. Planned payments are on Planning.', '{month}: операций пока нет. Плановые платежи находятся в разделе «Планирование».'],
   incomplete: ['You earned {income}. The expense is incomplete: no current rate for {count}.', 'Вы получили {income}. Расход неполный: нет текущего курса для {count}.'],
@@ -610,11 +613,13 @@ function plainName(cat, lang) { const name = typeof cat === 'string' ? CAT[cat][
 function card(c, o = {}) {
   const lang = c.lang || S.lang, cur = c.cur || 'EUR';
   const period = `<span class="nw">${T(c.period, lang)}</span>`;
+  /* an estimated figure (a record converted at an accepted rate) carries ≈; the word Estimate stands once, in the hero caption (owner decision 2026-10-14) */
+  const est = !!c.estimate && (!c.state || c.state === 'ok');
   const captionParts = [T('Difference', lang), period];
   if (c.status === 'progress') captionParts.push(T('in progress', lang));
-  if (c.status === 'estimate') captionParts.push(`<b>${T('Estimate', lang)}</b>`);
+  if (est) captionParts.push(`<b>${T('Estimate', lang)}</b>`);
   let caption = captionParts.join('\u00A0· ');
-  const f = (x, s) => v(fmt(x, cur, lang, s ? { sign: true } : {}));
+  const f = (x, s, a) => v(fmt(x, cur, lang, { ...(s ? { sign: true } : {}), ...(a ? { approx: true } : {}) }));
   let figure, sentence, action = '', read = '';
   const state = c.state || 'ok';
   if (state === 'loading') {
@@ -640,16 +645,15 @@ function card(c, o = {}) {
     sentence = msg('error', lang, { period: `<span class="n">${period}</span>` });
     action = `<button type="button" class="act">${sf('arrow.clockwise')}${T('Retry', lang)}</button>`;
   } else {
-    figure = hero(c.diff, cur, lang, { sign: true });
+    figure = hero(c.diff, cur, lang, { sign: true, approx: est });
     const hasIncome = c.income > 0, hasExpense = c.expense > 0;
     let first;
-    if (state === 'estimate' || c.status === 'estimate') first = msg('estimate', lang, { income: f(c.income), expense: f(c.expense) });
-    else if (hasIncome && hasExpense) first = msg('both', lang, { income: f(c.income), expense: f(c.expense) });
+    if (hasIncome && hasExpense) first = msg('both', lang, { income: f(c.income), expense: f(c.expense, false, est) });
     else if (hasIncome) first = msg('incomeOnly', lang, { income: f(c.income) });
-    else first = msg('expenseOnly', lang, { expense: f(c.expense) });
+    else first = msg('expenseOnly', lang, { expense: f(c.expense, false, est) });
     let detail = '';
     if (c.tie) detail = ' ' + msg('tie', lang, { a: `<span class="n">${esc(plainName(c.tie[0], lang))}</span>`, b: `<span class="n">${esc(plainName(c.tie[1], lang))}</span>`, amount: f(c.tie[2]) });
-    else if (c.cat && hasExpense) detail = ' ' + msg('largest', lang, { chip: chipHTML(c.cat[0], lang), amount: f(c.cat[1]) });
+    else if (c.cat && hasExpense) detail = ' ' + msg('largest', lang, { chip: chipHTML(c.cat[0], lang), colon: pn(':'), amount: f(c.cat[1], false, c.cat[2]) });
     sentence = first + detail;
   }
   /* templated sentence with several chips: {name} placeholders resolve from c.vars */
@@ -659,7 +663,7 @@ function card(c, o = {}) {
       const d = (c.vars || {})[k];
       if (!d) return p;
       if (d.chip) return chipHTML(d.chip, lang, c.sticker || d.chip.style) + pn(p);
-      if (d.amount !== undefined) return v(fmt(d.amount, d.cur || cur, lang, d.sign ? { sign: true } : {})) + p;
+      if (d.amount !== undefined) return v(fmt(d.amount, d.cur || cur, lang, { ...(d.sign ? { sign: true } : {}), ...(d.approx ? { approx: true } : {}) })) + p;
       if (d.text !== undefined) return `<span class="n">${esc(Array.isArray(d.text) ? d.text[lang === 'ru' ? 1 : 0] : d.text)}</span>` + p;
       if (d.count !== undefined) return `<span class="n">${esc(Array.isArray(d.count) ? d.count[lang === 'ru' ? 1 : 0] : d.count)}</span>` + p;
       return p;
@@ -671,7 +675,7 @@ function card(c, o = {}) {
     titleLead: `<div class="trow"><h1>${T('Overview', lang)}</h1><span class="per">${T(c.month || 'Sep 2026', lang)}${sf('chevron.up.chevron.down')}</span></div>`,
     titleBlock: `<p class="bh">${T('Cash flow', lang)}${sf('chevron.forward')}</p>`,
     figure, caption: caption ? `<div class="cap">${caption}</div>` : '', sentence: `<p class="sent">${sentence}</p>`, action,
-    figs: state === 'ok' || state === 'estimate' ? `<div class="figs"><div class="f"><div class="k">${lang === 'ru' ? 'Доход' : 'Income'}</div><div class="v">${fmt(c.income, cur, lang)}</div></div><div class="f"><div class="k">${lang === 'ru' ? 'Расход' : 'Expense'}</div><div class="v">${fmt(c.expense, cur, lang)}</div></div></div>` : '',
+    figs: state === 'ok' || state === 'estimate' ? `<div class="figs"><div class="f"><div class="k">${lang === 'ru' ? 'Доход' : 'Income'}</div><div class="v">${fmt(c.income, cur, lang)}</div></div><div class="f"><div class="k">${lang === 'ru' ? 'Расход' : 'Expense'}</div><div class="v">${fmt(c.expense, cur, lang, est ? { approx: true } : {})}</div></div></div>` : '',
     state, lang, cur,
   };
   parts.title = cs.header === 'block' ? parts.titleBlock : parts.titleLead;
@@ -689,8 +693,9 @@ function readout(c, lang, cur) {
   const state = c.state || 'ok';
   if (state === 'loading') return `${T('Difference', lang)}, ${lang === 'ru' ? 'загрузка' : 'Loading'}, ${T(c.period, lang)}.`;
   const period = T(c.period, lang);
-  const f = (x, s) => fmt(x, cur, lang, s ? { sign: true } : {});
-  const status = c.status === 'progress' ? ', ' + T('in progress', lang) : c.status === 'estimate' ? ', ' + T('Estimate', lang) : '';
+  const est = !!c.estimate && state === 'ok';
+  const f = (x, s) => fmt(x, cur, lang, { ...(s ? { sign: true } : {}), ...(est && s ? { approx: true } : {}) });
+  const status = (c.status === 'progress' ? ', ' + T('in progress', lang) : '') + (est ? ', ' + T('Estimate', lang) : '');
   let head;
   if (state === 'hidden') head = `${T('Difference', lang)}, ${period}${status}`;
   else if (state === 'empty' || state === 'future') head = `${T('Difference', lang)}, ${T('No records', lang)}, ${period}`;
@@ -719,14 +724,17 @@ function cardActions(c, lang) {
     else items.push({ t: `${T('Open', lang)} ${chipName(sp, lang)}`, icon: sp.icon && LUCIDE[sp.icon] ? lc(sp.icon) : sf('chevron.forward') });
   });
   const hiddenMode = c.state === 'hidden' || c.hidden;
-  if (c.status === 'estimate' && !hiddenMode) items.push({ t: T('Conversion basis', lang), icon: sf('info.circle') });
+  if (c.estimate && !hiddenMode && (!c.state || c.state === 'ok')) items.push({ t: T('Conversion basis', lang), icon: sf('info.circle') });
   if (!hiddenMode) items.push({ t: T('Show as list', lang), icon: sf('list.bullet') });
   items.push(hiddenMode ? { t: T('Show amounts', lang), icon: sf('eye') } : { t: T('Hide amounts', lang), icon: sf('eye.slash') });
   return items;
 }
 
 /* ===== cases ===== */
-const BASE = { diff: 2031.78, income: 3410.00, expense: 1378.22, cat: ['housing', 752.50], period: '1–24 Sep', status: 'progress' };
+/* the root Overview lead in its default state: the September expense holds one record converted from GEL, so the Difference and the Expense are estimates */
+const BASE = { diff: 2031.78, income: 3410.00, expense: 1378.22, cat: ['housing', 752.50], period: '1–24 Sep', status: 'progress', estimate: true };
+/* a hypothetical figure that no root record backs is not an estimate */
+const EXACT = { estimate: false };
 /* fragments: sticker styles, kinds, and groups; card styles and groups. Inserted after BASE so case data can spread it. */
 /* ===== stickers fragment: chip styles, chip kinds, and their review boards =====
    The template inserts this script after BASE and before GROUPS. */
@@ -878,8 +886,8 @@ function renderChip(spec, lang, style) {
 /* ===== review boards: every case spreads BASE from the template =====
    Russian copy puts every chip after a dash or a colon, so a name keeps its typed form.
    Dates use U+00A0 between the day and the month. */
-const STK_REF = ['You earned {income} and spent {expense}. The largest share went to {chip} {amount}.', 'Вы получили {income} и потратили {expense}. Больше всего — {chip}: {amount}.'];
-const STK_REF_VARS = { income: { amount: 3410.00 }, expense: { amount: 1378.22 }, chip: { chip: 'housing' }, amount: { amount: 752.50 } };
+const STK_REF = ['You earned {income} and spent {expense}. The largest share went to {chip}: {amount}.', 'Вы получили {income} и потратили {expense}. Больше всего — {chip}: {amount}.'];
+const STK_REF_VARS = { income: { amount: 3410.00 }, expense: { amount: 1378.22, approx: true }, chip: { chip: 'housing' }, amount: { amount: 752.50 } };
 const stkRef = (id, title, why, more = {}) => ({ id: 'stk-style-' + id, title, ...BASE, sentence: STK_REF, vars: STK_REF_VARS, sticker: id, proposal: !['flat', 'sticker'].includes(id), why, ...more });
 
 /* chip fixtures, synthetic and consistent with the catalog (September 2026, EUR) */
@@ -918,15 +926,15 @@ const STICKER_GROUPS = [
       why: 'An account is a neutral entity: the glyph uses the label color and the capsule uses the sheet fill. The Lucide glyph shows the account type.' },
     { id: 'stk-kind-merchant', title: 'Merchant', ...BASE, proposal: true, sentence: ['Your largest subscription is {chip}, {amount} a month.', 'Самая крупная подписка — {chip}: {amount} в месяц.'], vars: { amount: { amount: 15.99 }, chip: { chip: STK_FIX.streamly } },
       why: 'A synthetic merchant mark: a letter on a solid disc in a brand-like color (DESIGN.md §5). No real logo. The letter is white in light appearance and near black in Dark and Ink. The capsule stays neutral; only the disc has color.' },
-    { id: 'stk-kind-person', title: 'Person', ...BASE, proposal: true, sentence: ['Records by {chip} come to {amount} of {expense}.', 'Участник — {chip}: {amount} из {expense}.'], vars: { amount: { amount: 412.30 }, expense: { amount: 1378.22 }, chip: { chip: STK_FIX.anna } },
+    { id: 'stk-kind-person', title: 'Person', ...BASE, proposal: true, sentence: ['Records by {chip} come to {amount} of {expense}.', 'Участник — {chip}: {amount} из {expense}.'], vars: { amount: { amount: 412.30 }, expense: { amount: 1378.22, approx: true }, chip: { chip: STK_FIX.anna } },
       why: 'A member of a shared space. The avatar is a circle with the initial on a solid neutral color: white in light appearance, near black in Dark and Ink. The initial is a decorative copy of the name.' },
     { id: 'stk-kind-trip', title: 'Trip', ...BASE, sentence: ['The trip {chip} has {amount} of the September expense.', 'Поездка — {chip}: {amount} из расходов сентября.'], vars: { amount: { amount: 212.60 }, chip: { chip: STK_FIX.lisbon } },
       why: 'A trip is a context, so its mark is neutral: a label-color glyph, or a tile in the sheet fill in the tile styles. The capsule and the name stay neutral, so the chip does not look like a control. A trip cover belongs to the card styles, not to the chip.' },
     { id: 'stk-kind-date', title: 'Date', ...BASE, proposal: true, sentence: ['Rent of {amount} is due on {chip}.', 'Аренда: {amount}, срок оплаты — {chip}.'], vars: { amount: { amount: 620.00 }, chip: { chip: STK_FIX.oct1 } },
       why: 'The SF calendar glyph in the label color, or a label-color tile in the tile styles. No month band and no app-icon shape, so the chip does not look like the Calendar app. The glyph is hidden from VoiceOver. Open in Calendar is a context menu item and a custom action of the card.' },
-    { id: 'stk-kind-count', title: 'Count', ...BASE, proposal: true, sentence: ['You have {chip} through 24 Sep, with {amount} of expense.', 'До 24 сен учтено: {chip}, расход — {amount}.'], vars: { amount: { amount: 1378.22 }, chip: { chip: STK_FIX.records } },
+    { id: 'stk-kind-count', title: 'Count', ...BASE, proposal: true, sentence: ['You have {chip} through 24 Sep, with {amount} of expense.', 'До 24 сен учтено: {chip}, расход — {amount}.'], vars: { amount: { amount: 1378.22, approx: true }, chip: { chip: STK_FIX.records } },
       why: 'A count is neutral: a label-color glyph and the sheet fill in every appearance. The count text carries the plural form of the locale.' },
-    { id: 'stk-kind-count-group', title: 'Count of a group', ...BASE, proposal: true, sentence: ['Most of the expense, {amount} of {expense}, is in {chip}.', 'Большая часть расхода — {chip}: {amount} из {expense}.'], vars: { amount: { amount: 1164.00 }, expense: { amount: 1378.22 }, chip: { chip: STK_FIX.three } },
+    { id: 'stk-kind-count-group', title: 'Count of a group', ...BASE, proposal: true, sentence: ['Most of the expense, {amount} of {expense}, is in {chip}.', 'Большая часть расхода — {chip}: {amount} из {expense}.'], vars: { amount: { amount: 1164.00 }, expense: { amount: 1378.22, approx: true }, chip: { chip: STK_FIX.three } },
       why: 'One chip names a group: Housing, Groceries, and Eating out. Stack fans three discs; inline styles show three glyphs in a row. The count text names the group, so the marks are decorative.' },
     { id: 'stk-kind-status', title: 'Status', ...BASE, proposal: true, sentence: ['{label} is {chip}: {amount} of {limit}.', '{label}: {chip}, {amount} из {limit}.'], vars: { label: { text: ['Eating out', 'Кафе и рестораны'] }, chip: { chip: STK_FIX.near }, amount: { amount: 168.40 }, limit: { amount: 200.00 } },
       why: 'A status word with its SF glyph. The glyph can use the warning color; a warning tile carries a near-black mark in Dark and Ink. The words stay in the label color, so the status does not depend on color.' },
@@ -934,27 +942,27 @@ const STICKER_GROUPS = [
       why: 'A rate is neutral, with the Lucide two-arrow glyph. 150.71 GEL at 0.35 EUR per GEL gives 52.75 EUR. The rate digits are text in the chip, not an amount span. VoiceOver reads "0.35 euros per lari", not the symbols.' },
     { id: 'stk-kind-app', title: 'System app', ...BASE, proposal: true, sentence: ['The rent payment of {amount} on {date} is also in {chip}.', 'Платёж за аренду {date}, {amount}, также есть в приложении — {chip}.'], vars: { amount: { amount: 620.00 }, date: { text: ['1 Oct', '1 окт'] }, chip: { chip: STK_FIX.calendar } },
       why: 'A system app: an SF glyph on a solid tile in the label color. No real app icon and no external mark. The route is a context menu item and a custom VoiceOver action of the card.' },
-    { id: 'stk-kind-space', title: 'Shared space', ...BASE, proposal: true, sentence: ['The shared space {chip} has {amount} of expense through 24 Sep.', 'Общее пространство — {chip}: {amount} расходов до 24 сен.'], vars: { amount: { amount: 1378.22 }, chip: { chip: STK_FIX.home } },
+    { id: 'stk-kind-space', title: 'Shared space', ...BASE, proposal: true, sentence: ['The shared space {chip} has {amount} of expense through 24 Sep.', 'Общее пространство — {chip}: {amount} расходов до 24 сен.'], vars: { amount: { amount: 1378.22, approx: true }, chip: { chip: STK_FIX.home } },
       why: 'A shared space is neutral, with the Lucide handshake glyph. The space name is the name that the members gave it.' },
   ] },
   { id: 'sticker-several', title: 'Several chips', notAccepted: true, why: 'Not accepted. DESIGN.md §4 allows one chip in a sentence, and the owner decision of 2026-10-08 (§9) does not accept several chips. The boards stay as rejected forms. The boards test the fit rule, the comma after a chip, a chip at the start of a sentence, Russian order, AX3, hidden mode, and 440 pt.', cases: [
-    { id: 'stk-many-two-cats', title: 'Two categories', ...BASE, proposal: true, sentence: ['The largest shares went to {a} {x} and {b} {y}.', 'Больше всего — {a}: {x}; на втором месте — {b}: {y}.'], vars: { a: { chip: 'housing' }, x: { amount: 752.50 }, b: { chip: 'groceries' }, y: { amount: 243.10 } },
+    { id: 'stk-many-two-cats', title: 'Two categories', ...BASE, proposal: true, sentence: ['The largest shares went to {a}: {x} and {b}: {y}.', 'Больше всего — {a}: {x}; на втором месте — {b}: {y}.'], vars: { a: { chip: 'housing' }, x: { amount: 752.50 }, b: { chip: 'groceries' }, y: { amount: 243.10 } },
       why: 'Two chips and two amounts. Each chip is one unit with its punctuation. The second color competes with the first, which is the main risk of this proposal.' },
-    { id: 'stk-many-cat-account', title: 'Category and account', ...BASE, proposal: true, sentence: ['The largest share went to {chip} {amount}, paid from {acct}.', 'Больше всего — {chip}: {amount}; счёт оплаты — {acct}.'], vars: { chip: { chip: 'housing' }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card } },
+    { id: 'stk-many-cat-account', title: 'Category and account', ...BASE, proposal: true, sentence: ['The largest share went to {chip}: {amount}, paid from {acct}.', 'Больше всего — {chip}: {amount}; счёт оплаты — {acct}.'], vars: { chip: { chip: 'housing' }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card } },
       why: 'A colored category chip and a neutral account chip. The neutral chip keeps the category as the main mark.' },
     { id: 'stk-many-three', title: 'Category, merchant, and date', ...BASE, proposal: true, sentence: ['The next payment in {cat} is {merchant} {amount} on {date}.', 'Категория — {cat}: следующий платёж — {merchant}, {amount}, дата — {date}.'], vars: { cat: { chip: 'subs' }, merchant: { chip: STK_FIX.streamly }, amount: { amount: 15.99 }, date: { chip: STK_FIX.oct3 } },
       why: 'Three chips of three kinds in one sentence. The line breaks between chips, never inside one.' },
-    { id: 'stk-many-four', title: 'Four chips at 440 pt', ...BASE, proposal: true, width: 440, sentence: ['{space} spent {amount}: the largest share went to {cat}, mostly by {person} from {acct}.', 'Пространство — {space}: {amount}; больше всего — {cat}; платил в основном участник — {person}, счёт — {acct}.'], vars: { space: { chip: STK_FIX.home }, amount: { amount: 1378.22 }, cat: { chip: 'housing' }, person: { chip: STK_FIX.anna }, acct: { chip: STK_FIX.card } },
+    { id: 'stk-many-four', title: 'Four chips at 440 pt', ...BASE, proposal: true, width: 440, sentence: ['{space} spent {amount}: the largest share went to {cat}, mostly by {person} from {acct}.', 'Пространство — {space}: {amount}; больше всего — {cat}; платил в основном участник — {person}, счёт — {acct}.'], vars: { space: { chip: STK_FIX.home }, amount: { amount: 1378.22, approx: true }, cat: { chip: 'housing' }, person: { chip: STK_FIX.anna }, acct: { chip: STK_FIX.card } },
       why: 'Four chips on 440 pt content. The sentence becomes a row of marks and is harder to read than the one-chip form. This board shows the limit, not a recommendation.' },
-    { id: 'stk-many-start', title: 'Chip first, comma between chips', ...BASE, proposal: true, sentence: ['{a}, {b}, and {c} make up {amount} of {expense}.', 'Три категории: {a}, {b} и {c} — {amount} из {expense}.'], vars: { a: { chip: 'housing' }, b: { chip: 'groceries' }, c: { chip: 'eating' }, amount: { amount: 1164.00 }, expense: { amount: 1378.22 } },
+    { id: 'stk-many-start', title: 'Chip first, comma between chips', ...BASE, proposal: true, sentence: ['{a}, {b}, and {c} make up {amount} of {expense}.', 'Три категории: {a}, {b} и {c} — {amount} из {expense}.'], vars: { a: { chip: 'housing' }, b: { chip: 'groceries' }, c: { chip: 'eating' }, amount: { amount: 1164.00 }, expense: { amount: 1378.22, approx: true } },
       why: 'A chip starts the English sentence, and two chips have only a comma between them. The comma stays with the chip before it, so a line never starts with a comma. Russian puts the list after a colon, so each name keeps its typed form.' },
-    { id: 'stk-many-two-cats-ru', title: 'Two categories, Russian', ...BASE, proposal: true, lang: 'ru', sentence: ['The largest shares went to {a} {x} and {b} {y}.', 'Больше всего — {a}: {x}; на втором месте — {b}: {y}.'], vars: { a: { chip: 'housing' }, x: { amount: 752.50 }, b: { chip: 'groceries' }, y: { amount: 243.10 } },
+    { id: 'stk-many-two-cats-ru', title: 'Two categories, Russian', ...BASE, proposal: true, lang: 'ru', sentence: ['The largest shares went to {a}: {x} and {b}: {y}.', 'Больше всего — {a}: {x}; на втором месте — {b}: {y}.'], vars: { a: { chip: 'housing' }, x: { amount: 752.50 }, b: { chip: 'groceries' }, y: { amount: 243.10 } },
       why: 'Russian puts each chip after a dash and its amount after a colon, so a name keeps its typed form.' },
     { id: 'stk-many-three-ru', title: 'Category, merchant, and date, Russian', ...BASE, proposal: true, lang: 'ru', sentence: ['The next payment in {cat} is {merchant} {amount} on {date}.', 'Категория — {cat}: следующий платёж — {merchant}, {amount}, дата — {date}.'], vars: { cat: { chip: 'subs' }, merchant: { chip: STK_FIX.streamly }, amount: { amount: 15.99 }, date: { chip: STK_FIX.oct3 } },
       why: 'Each chip follows a dash, so the category, the merchant, and the date keep their typed forms. The date keeps the day and the month together.' },
-    { id: 'stk-many-ax3', title: 'Three chips at AX3', ...BASE, proposal: true, size: 'ax3', sentence: ['The largest share went to {cat} {amount}, paid from {acct} on {date}.', 'Больше всего — {cat}: {amount}; счёт оплаты — {acct}, дата — {date}.'], vars: { cat: { chip: STK_FIX.longCat }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card }, date: { chip: STK_FIX.sep1 } },
+    { id: 'stk-many-ax3', title: 'Three chips at AX3', ...BASE, proposal: true, size: 'ax3', sentence: ['The largest share went to {cat}: {amount}, paid from {acct} on {date}.', 'Больше всего — {cat}: {amount}; счёт оплаты — {acct}, дата — {date}.'], vars: { cat: { chip: STK_FIX.longCat }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card }, date: { chip: STK_FIX.sep1 } },
       why: 'At AX3 the long category chip does not fit on one line, so it shows the plain form and its name wraps. The glyph stays with the first word. The short chips still fit and keep their capsules.' },
-    { id: 'stk-many-hidden', title: 'Hidden mode with chips', ...BASE, proposal: true, state: 'hidden', sentence: ['The largest share went to {cat} {amount}, paid from {acct}.', 'Больше всего — {cat}: {amount}; счёт оплаты — {acct}.'], vars: { cat: { chip: 'housing' }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card } },
+    { id: 'stk-many-hidden', title: 'Hidden mode with chips', ...BASE, proposal: true, state: 'hidden', sentence: ['The largest share went to {cat}: {amount}, paid from {acct}.', 'Больше всего — {cat}: {amount}; счёт оплаты — {acct}.'], vars: { cat: { chip: 'housing' }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card } },
       why: 'The case has chips in its sentence, but hidden mode ignores that sentence. The hidden sentence names the subject and shows no chip, no amount, and no sign.' },
   ] },
 ];
@@ -979,9 +987,9 @@ function csFoot(p) { return p.action ? `<div class="cs-foot">${p.action}</div>` 
 function csShareSentence(p, c, lang) {
   if (!(p.state === 'ok' || p.state === 'estimate') || c.sentence || !(c.expense > 0)) return p.sentence;
   if (typeof msg !== 'function' || typeof chipHTML !== 'function' || typeof v !== 'function' || typeof fmt !== 'function') return p.sentence;
-  const amount = (x) => v(fmt(x, p.cur, lang));
+  const amount = (x, a) => v(fmt(x, p.cur, lang, a ? { approx: true } : {}));
   if (c.tie) return `<p class="sent">${msg('tie', lang, { a: `<span class="n">${esc(plainName(c.tie[0], lang))}</span>`, b: `<span class="n">${esc(plainName(c.tie[1], lang))}</span>`, amount: amount(c.tie[2]) })}</p>`;
-  if (c.cat) return `<p class="sent">${msg('largest', lang, { chip: chipHTML(c.cat[0], lang), amount: amount(c.cat[1]) })}</p>`;
+  if (c.cat) return `<p class="sent">${msg('largest', lang, { chip: chipHTML(c.cat[0], lang), colon: pn(':'), amount: amount(c.cat[1], c.cat[2]) })}</p>`;
   return p.sentence;
 }
 const CARD_STYLES = [
@@ -1077,28 +1085,28 @@ const CARD_GROUPS = [
 
 const GROUPS = [
   { id: 'value', title: 'Value', why: 'The hero is the Difference of the period: Income minus Expense from actual records. The sign stays with the digits. The sentence gives Income, Expense, and the largest category; it does not repeat the Difference (owner decision 2026-10-06).', cases: [
-    { id: 'positive', title: 'Positive', sub: 'reference', ...BASE, why: 'Plus sign at the digit size and weight in the label color (owner decision 2026-10-07); euro symbol at 0.58 of the digit size in the caption color on the digit baseline.' },
+    { id: 'overview', title: 'Overview', sub: 'root default', ...BASE, why: 'The root Overview lead in its default state: in progress, with one record converted from GEL, so the Difference and the Expense are estimates. Each estimated figure carries ≈, and the word Estimate stands once, in the caption; the conversion basis is a menu item and a custom action. Plus sign at the digit size and weight in the label color (owner decision 2026-10-07); euro symbol at 0.58 of the digit size in the caption color on the digit baseline.' },
     { id: 'negative', title: 'Negative', ...BASE, diff: -412.33, income: 965.89, why: 'Minus sign (U+2212). The figure keeps the label color; the chart below carries the negative color, not the hero.' },
     { id: 'zero', title: 'Zero', ...BASE, diff: 0, income: 1378.22, why: 'No sign. Both amounts stay exact; the sentence does not say "the same amount" in place of a value.' },
-    { id: 'income-only', title: 'Income only', ...BASE, diff: 3410.00, expense: 0, cat: null, why: 'No chip: there is no largest category. The sentence states the absence as a fact.' },
+    { id: 'income-only', title: 'Income only', ...BASE, ...EXACT, diff: 3410.00, expense: 0, cat: null, why: 'No chip: there is no largest category. The sentence states the absence as a fact.' },
     { id: 'expense-only', title: 'Expense only', ...BASE, diff: -1378.22, income: 0, why: 'A month of expense with no recorded income reads as a negative Difference.' },
-    { id: 'large', title: 'Large amount', ...BASE, diff: 1234567.89, income: 1480000.00, expense: 245432.11, cat: ['housing', 98500.00], why: 'The hero scales down as one unit to fit the width. Sentence amounts never break; the line breaks before them.' },
+    { id: 'large', title: 'Large amount', ...BASE, ...EXACT, diff: 1234567.89, income: 1480000.00, expense: 245432.11, cat: ['housing', 98500.00], why: 'The hero scales down as one unit to fit the width. Sentence amounts never break; the line breaks before them.' },
     { id: 'small', title: 'Cents', ...BASE, diff: 0.05, income: 1378.27, why: 'Minor units always show; there is no global setting that hides them (owner decision 2026-10-05).' },
     { id: 'uncat', title: 'Largest is Uncategorized', ...BASE, cat: ['uncat', 752.50], why: 'A neutral chip: dashed-circle glyph and the label color on the sheet fill. Categorize is a row action in the detail, not on this card.' },
     { id: 'tie', title: 'Tie for the largest share', ...BASE, cat: null, tie: ['housing', 'groceries', 400.00], why: 'Two names in the label color and no chip, because one chip would rank one of them. Owner decision 2026-10-07.' },
     { id: 'long', title: 'Long custom category', ...BASE, cat: [{ id: 'housing', name: 'Household, utilities and home insurance', icon: 'house' }, 752.50], why: 'The chip is wider than the line, so it loses its capsule: glyph and words in the label color, and the name can wrap.' },
   ] },
   { id: 'period', title: 'Period', why: 'The caption names the period once for the screen. "In progress" marks a period that includes today; a complete period has no status word.', cases: [
-    { id: 'complete', title: 'Complete month', ...BASE, period: '1–31 Aug', status: 'complete', month: 'Aug 2026', diff: 1894.40, income: 3410.00, expense: 1515.60, cat: ['housing', 752.50], why: 'No status word. The stepper shows the month.' },
-    { id: 'first-day', title: 'First day', ...BASE, period: '1 Sep', diff: 3161.80, income: 3200.00, expense: 38.20, cat: ['groceries', 38.20], why: 'One day of records. The largest share equals the whole expense, which is correct and not hidden.' },
-    { id: 'custom', title: 'Custom range', ...BASE, period: '7–20 Sep', status: 'complete', diff: -356.52, income: 210.00, expense: 566.52, cat: ['groceries', 243.10], why: 'A selected range inside the month. The caption shows the exact dates.' },
-    { id: 'year', title: 'Year to date', ...BASE, period: '1 Jan – 24 Sep', month: '2026', diff: 9876.54, income: 30690.00, expense: 20813.46, cat: ['housing', 6772.50], why: 'A long period keeps the same form. The chip and the amount stay on one line when they fit.' },
+    { id: 'complete', title: 'Complete month', ...BASE, ...EXACT, period: '1–31 Aug', status: 'complete', month: 'Aug 2026', diff: 1894.40, income: 3410.00, expense: 1515.60, cat: ['housing', 752.50], why: 'No status word. The stepper shows the month.' },
+    { id: 'first-day', title: 'First day', ...BASE, ...EXACT, period: '1 Sep', diff: 3161.80, income: 3200.00, expense: 38.20, cat: ['groceries', 38.20], why: 'One day of records. The largest share equals the whole expense, which is correct and not hidden.' },
+    { id: 'custom', title: 'Custom range', ...BASE, ...EXACT, period: '7–20 Sep', status: 'complete', diff: -356.52, income: 210.00, expense: 566.52, cat: ['groceries', 243.10], why: 'A selected range inside the month. The caption shows the exact dates.' },
+    { id: 'year', title: 'Year to date', ...BASE, ...EXACT, period: '1 Jan – 24 Sep', month: '2026', diff: 9876.54, income: 30690.00, expense: 20813.46, cat: ['housing', 6772.50], why: 'A long period keeps the same form. The chip and the amount stay on one line when they fit.' },
     { id: 'future', title: 'Future month', state: 'future', period: 'Oct 2026', month: 'Oct 2026', why: 'No Difference exists for a period with no records. The hero shows the state word in the content font; the sentence points to planned payments. Owner decision 2026-10-07.' },
   ] },
   { id: 'state', title: 'State', why: 'Empty, partial (Incomplete), estimate, error, loading, and hidden each have their own sentence (DESIGN.md §4). A state word stays in the hero or the caption because it changes the meaning of the figure.', cases: [
     { id: 'empty', title: 'Empty', state: 'empty', period: '1–24 Sep', why: 'The empty state puts its action in place: one button, no greeting, no exclamation mark.' },
     { id: 'incomplete', title: 'Incomplete', state: 'incomplete', ...BASE, why: 'A missing current GEL rate makes the consolidated sum incomplete. The hero says Incomplete; Income stays exact; one resolving action stays on the card.' },
-    { id: 'estimate', title: 'Estimate', ...BASE, status: 'estimate', why: 'A converted record at an accepted older rate: the caption carries the word Estimate in the label color. Conversion basis is a custom action and a menu item, not a button inside the card. Spent reads "an estimated". No Info button: owner decision 2026-10-07.' },
+    { id: 'estimate', title: 'Estimate, closed month', ...BASE, period: '1–31 Aug', status: 'complete', month: 'Aug 2026', diff: 1894.40, income: 3410.00, expense: 1515.60, cat: ['housing', 752.50], why: 'A converted record at an accepted older rate in a closed month. Each estimated figure carries ≈, and the caption carries the word Estimate once, in the label color, with no "in progress". The sentence does not repeat "estimated". Conversion basis is a custom action and a menu item, not a button inside the card. No Info button: owner decision 2026-10-07.' },
     { id: 'error', title: 'Load failure', state: 'error', period: '1–24 Sep', why: 'No fabricated figure. The sentence names the affected period and that saved records are safe; Retry stays on the card.' },
     { id: 'loading', title: 'Loading', state: 'loading', period: '1–24 Sep', why: 'Static placeholders in the sheet fill, one unit. No shimmer, no gradient, no digit roll on first view.' },
     { id: 'hidden', title: 'Hidden mode', state: 'hidden', ...BASE, why: 'The symbol stays next to the hidden value. The sentence names the subject and the period and states that amounts are hidden. No sign, no chip, no direction words.' },
@@ -1107,9 +1115,9 @@ const GROUPS = [
   { id: 'locale', title: 'Locale and currency', why: 'The locale sets the order of symbol and digits; the sign stays with the digits. A currency without a symbol shows its code at the caption size.', cases: [
     { id: 'ru', title: 'Russian', ...BASE, lang: 'ru', why: 'Space grouping, decimal comma, trailing symbol with a narrow space. The chip follows a dash so the typed name keeps its form in any case.' },
     { id: 'ru-neg', title: 'Russian, negative', ...BASE, lang: 'ru', diff: -412.33, income: 965.89, why: 'The minus stays with the digits before the trailing symbol.' },
-    { id: 'usd', title: 'USD reporting currency', ...BASE, cur: 'USD', why: 'Symbol in the caption color at 0.58 of the digits.' },
-    { id: 'gel', title: 'GEL reporting currency', ...BASE, cur: 'GEL', why: 'The lari symbol at the same prefix size.' },
-    { id: 'chf', title: 'CHF, code only', ...BASE, cur: 'CHF', why: 'No symbol: the code at 0.5 of the digits, Medium, in the caption color, with a non-breaking space.' },
+    { id: 'usd', title: 'USD reporting currency', ...BASE, ...EXACT, cur: 'USD', why: 'Symbol in the caption color at 0.58 of the digits.' },
+    { id: 'gel', title: 'GEL reporting currency', ...BASE, ...EXACT, cur: 'GEL', why: 'The lari symbol at the same prefix size.' },
+    { id: 'chf', title: 'CHF, code only', ...BASE, ...EXACT, cur: 'CHF', why: 'No symbol: the code at 0.5 of the digits, Medium, in the caption color, with a non-breaking space.' },
     { id: 'ru-hidden', title: 'Russian, hidden mode', ...BASE, lang: 'ru', state: 'hidden', why: 'The hidden sentence is one localized string; nothing is joined from parts.' },
   ] },
   { id: 'size', title: 'Text size and width', why: 'Dynamic Type applies to both faces. The hero keeps its size per surface and scales down only to fit. A chip that no longer fits on one line shows in plain form; at accessibility sizes it can take its own line.', cases: [
@@ -1197,11 +1205,11 @@ function renderNotes() {
     </ul>
     <h2>Sentence forms</h2>
     <table><tr><th>Case</th><th>English</th></tr>
-      <tr><td>Both</td><td>You earned <b>I</b> and spent <b>E</b>. The largest share went to <b>[chip]</b> <b>A</b>.</td></tr>
+      <tr><td>Both</td><td>You earned <b>I</b> and spent <b>E</b>. The largest share went to <b>[chip]</b>: <b>A</b>.</td></tr>
       <tr><td>Income only</td><td>You earned <b>I</b> and recorded no expense.</td></tr>
       <tr><td>Expense only</td><td>You recorded no income and spent <b>E</b>. The largest share went to …</td></tr>
       <tr><td>Tie</td><td>… <b>Housing</b> and <b>Groceries</b> share the largest amount, <b>A</b> each.</td></tr>
-      <tr><td>Estimate</td><td>You earned <b>I</b> and spent an estimated <b>E</b>. The largest …</td></tr>
+      <tr><td>Estimate</td><td>The sentence of the state it belongs to; each estimated figure carries <b>≈</b> (the Difference in the hero, the Expense in the sentence). The word Estimate stands once, in the caption.</td></tr>
       <tr><td>Empty</td><td>No records for <b>P</b>. Add a record or import a statement.</td></tr>
       <tr><td>Future</td><td><b>October</b> has no records yet. Planned payments are on Planning.</td></tr>
       <tr><td>Incomplete</td><td>You earned <b>I</b>. The expense is incomplete: no current rate for <b>1 record in GEL</b>.</td></tr>
@@ -1210,6 +1218,11 @@ function renderNotes() {
     </table>
     <h2>Motion (§10)</h2><p>A value change rolls only the changed digits. A sign, currency, Incomplete, or Estimate change crossfades the whole figure; a state change crossfades the whole sentence; a replaced chip crossfades. Hiding amounts replaces the values at once; showing them fades them in over about 0.2 s with no roll. No motion on first view, tab return, space change, or show after hidden mode. This page shows final values only.</p>
     <h2>Accessibility</h2><p>The card is one element. The VoiceOver line under each board is the proposed label: Difference, the signed exact value, the period and status, then the sentence with exact values and no icon names. The chip destination is a custom action. Text wraps at every size; names and amounts do not truncate.</p>
+    <h2>Design audit 2026-10-14, applied</h2>
+    <ul>
+      <li>Estimates (owner decision 4): the figures of the September Overview hold one record converted from GEL, so the Difference and the Expense carry <b>≈</b> on every board that shows them. The word Estimate stands once, in the hero caption; its detail (Conversion basis, a menu item and a custom action) says why. No sentence says "estimated". A hypothetical figure that no root record backs carries no mark.</li>
+      <li>Summary sentence connector (owner decision 5, CC-10): "The largest share went to Housing: €752.50", with the colon flush to the chip in English and in Russian.</li>
+    </ul>
     <h2>Audit of 2026-10-07, applied</h2>
     <ul>
       <li>Structure: the card is no longer one button that holds other buttons. The tappable region holds the hero, caption, and sentence; the period control and the action are separate controls. The Info button is gone; Conversion basis is a custom action and menu item.</li>
