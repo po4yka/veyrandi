@@ -89,7 +89,7 @@ class UpcomingMockupTrackingTests(unittest.TestCase):
             const types = sec('By type');
             assert.ok(types.includes('Video€322.76 · 30%') && types.includes('Other€14.00 · 1%'), types);
             const cmp = sec('Compared with the last 12 months');
-            assert.ok(cmp.includes('Incomplete') && cmp.includes('Oct 2025 to Sep 2026 · Recorded subtotal: €664.74') && cmp.includes('Oct 2026 to Sep 2027 · Planned: €1,059.19'), cmp);
+            assert.ok(cmp.includes('Incomplete') && cmp.includes('Recorded subtotal€664.74Oct 2025 to Sep 2026') && cmp.includes('Planned€1,059.19Oct 2026 to Sep 2027'), cmp);
             assert.ok(cmp.includes('3 months unavailable') && !cmp.includes('%'), cmp);
             assert.ok(sec('Share of the month').includes('€88.27 of €1,378.226%'));
         """)

@@ -371,3 +371,9 @@ Change: [fix-design-audit-widgets-calendar](../../../openspec/changes/fix-design
 ### Charge stream marks (WC-03)
 
 The charge stream drew each charge as an SVG circle inside a `preserveAspectRatio="none"` box, so the dot stretched into a flat ellipse. The span bars and the month lines stay in the stretched box (lines and rectangles only). The charge dots (5 pt; 7 pt for a yearly charge) and the price-change triangle are plain boxes at a percent position, so they keep their shape at any width. Check: `test_calendar_audit_oct14.py` (1 test: no circle or path in a stretched svg; one dot per charge, 12 for a monthly subscription and one for a yearly one; one triangle). Render: `wc03-after.png`. The root mockup has the same defect in its copy (PC-13); that file belongs to another lane.
+
+### Twelve-month comparison (WC-04)
+
+The "Compared with the last 12 months" section drew the full planned line above a partial recorded line, so the gap read as a saving, and its axis said "Month 1" and "Month 12". While the recorded history is incomplete (the fixture holds eight months and a partial September), the section now shows the incomplete status line and two figures with their date ranges: "Planned €1,059.19, Oct 2026 to Sep 2027" and "Recorded subtotal €664.74, Oct 2025 to Sep 2026", with the note that missing history is not zero. The two lines draw only when all 12 months are recorded (the section is then a line chart with the legend ranges and no month numbers). This replaces the chart of the 2026-10-12 repair for the incomplete state; its coverage and unavailable-month rules stay. The spoken label of the figure group carries the same text.
+
+Checks: `test_upcoming_comparison_f08.py` (4 tests: the incomplete state has no chart and both figures with ranges, a complete history draws both lines with 11 segments each, the recorded subtotal rules) and `test_upcoming_mockup_tracking.py` (7 tests). Render: `wc04-after.png`.

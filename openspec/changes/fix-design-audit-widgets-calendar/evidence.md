@@ -52,3 +52,8 @@ Render files are in `.local-output/fix-widgets-calendar/` (ignored by git).
 
 - Red: `python3 -m unittest tools.tests.test_calendar_audit_oct14`: 1 expected failure (a circle and a path inside the stretched svg).
 - Green: 1 passed. Render: `wc03-after.png` (round dots, the Netflix triangle at 22 Nov).
+
+## WC-04 Twelve-month comparison
+
+- Red: `test_upcoming_comparison_f08.py` (4 failures) and `test_upcoming_mockup_tracking.py::test_the_cost_views` failed after their expectations moved to two figures with ranges (the old expectation was two lines with 11 and 8 segments).
+- Green: f08 4 passed, tracking 7 passed. Render: `wc04-after.png`.

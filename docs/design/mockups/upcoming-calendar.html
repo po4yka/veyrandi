@@ -565,9 +565,10 @@ button.row{width:100%;border:0;background:none;margin:0;padding:11px 0;font:inhe
 .sv-ml{display:grid;grid-template-columns:repeat(12,1fr);margin-top:4px;text-align:center;font:400 11px var(--font-content);color:var(--label2)}
 .sv-sw{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--ink);flex:none}
 .sv-diff{margin:0 0 6px;font:600 15px var(--font-content);color:var(--label)}
+.sv-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 0}
+.sv-fig p{margin:0}.sv-fig .k{font:400 13px var(--font-content);color:var(--label2)}.sv-fig .v{font:600 22px/1.2 var(--font-display);font-variant-numeric:tabular-nums;color:var(--label)}.sv-fig .d{font:400 13px var(--font-content);color:var(--label2)}
 .sv-cmp{display:block;width:100%;height:auto}.sv-base{stroke:var(--sep);stroke-width:1}
 .sv-past{fill:none;stroke:var(--label2);stroke-width:1.5}.sv-next{fill:none;stroke:var(--tint);stroke-width:2.5;stroke-dasharray:6 4;stroke-linecap:round}.sv-end{fill:var(--tint)}
-.sv-t{font:400 11px var(--font-content);fill:var(--label2)}
 .sv-legend{display:flex;flex-direction:column;gap:2px;margin:6px 0 0;font:400 13px var(--font-content);color:var(--label)}
 .sv-legend span{display:inline-flex;align-items:center;gap:8px}.sv-legend i{width:18px;height:0;border-top:2px solid var(--label2)}.sv-legend i.next{border-top:2.5px dashed var(--tint)}
 .sv-bars{display:flex;flex-direction:column;gap:8px}
@@ -703,7 +704,8 @@ const RU = {
   'If a card or an account changes, these subscriptions need the new details.': 'Если карта или счёт изменятся, для этих подписок понадобятся новые данные.',
   'Video': 'Видео', 'Music': 'Музыка', 'Cloud storage': 'Облачное хранилище', 'Mobile': 'Мобильная связь', 'Internet': 'Интернет', 'Software': 'Программы', 'Learning': 'Обучение', 'Other': 'Другое',
   'Recorded subtotal': 'Учтённый промежуточный итог', 'Incomplete': 'Неполные данные',
-  'Solid: available recorded subtotal, with gaps for unavailable months. Dashed: planned. Missing history is not zero.': 'Сплошная линия — доступный учтённый итог с разрывами для недоступных месяцев. Пунктир — план. Отсутствующая история не равна нулю.',
+  'Missing history is not zero. The two totals compare only when all 12 months are recorded.': 'Отсутствующая история не равна нулю. Итоги сравниваются, только когда записаны все 12 месяцев.',
+  'Solid: recorded. Dashed: planned.': 'Сплошная линия — учтено. Пунктир — план.',
   'Renewal calendar': 'Календарь продлений', 'Charge stream': 'Поток списаний', 'Charges of each subscription over the next 12 months': 'Списания каждой подписки за следующие 12 месяцев',
   'A bar runs from the first to the last planned charge; a dot is a charge; a triangle is a price change.': 'Полоса идёт от первого до последнего планового списания; точка — списание; треугольник — изменение цены.',
   'By type': 'По типам', 'Planned cost by month and type.': 'Плановая стоимость по месяцам и типам.', 'Compared with the last 12 months': 'По сравнению с прошлыми 12 месяцами',
@@ -765,7 +767,6 @@ const MSG = {
   inProgress: ['{month} is in progress; records through {date}', 'Месяц ещё идёт ({month}); операции по {date}'],
   moreThan: ['{amount} more than the last 12 months{pct}', 'На {amount} больше, чем за прошлые 12 месяцев{pct}'],
   lessThan: ['{amount} less than the last 12 months{pct}', 'На {amount} меньше, чем за прошлые 12 месяцев{pct}'],
-  monthN: ['Month {n}', 'Месяц {n}'],
   dotKey: ['A dot is a charge; a large dot is a charge above {amount}. A bold month costs more than the average month.', 'Точка — списание; крупная точка — списание больше {amount}. Жирный месяц дороже среднего месяца.'],
   ofSpending: ['Of {month} spending', 'От расходов за {month}'],
   shareKey: ['The planned average month of subscriptions against the recorded expense of {month}.', 'Плановый средний месяц подписок по сравнению с учтёнными расходами за {month}.'],
@@ -1188,8 +1189,13 @@ function rvComparison(months) {
   const W = 320, H = 140, x0 = 4, x1 = W - 4, y1 = H - 18, top = Math.max(1, known, planned) * 1.08, X = (i) => x0 + (i / 11) * (x1 - x0), Y = (v) => y1 - (v / top) * (y1 - 10);
   const line = (xs) => xs.map((v, i) => v === null ? '' : `${i && xs[i - 1] !== null ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
   const label = `${nextText}; ${pastText}; ${summary}`;
-  return `<p class="sv-diff">${esc(summary)}</p><svg class="sv-cmp" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><line class="sv-base" x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}"/><path class="sv-past" d="${line(P)}"/><path class="sv-next" d="${line(N)}"/><circle class="sv-end" cx="${X(11).toFixed(1)}" cy="${Y(planned).toFixed(1)}" r="3.5"/><text class="sv-t" x="${x0}" y="${H - 3}">${msg('monthN', { n: 1 })}</text><text class="sv-t" x="${x1}" y="${H - 3}" text-anchor="end">${msg('monthN', { n: 12 })}</text></svg>`
-    + `<p class="sv-legend"><span><i class="next" aria-hidden="true"></i>${esc(nextText)}</span><span><i class="past" aria-hidden="true"></i>${esc(pastText)}</span></p><p class="foot2 sv-key">${tr('Solid: available recorded subtotal, with gaps for unavailable months. Dashed: planned. Missing history is not zero.')}</p>`;
+  /* An incomplete history is two figures with their date ranges: a full planned line above a partial recorded total would read as a saving (WC-04). The lines draw only when all twelve months are recorded. */
+  if (incomplete) {
+    const fig = (k, v, d) => `<div class="sv-fig"><p class="k">${esc(k)}</p><p class="v">${v}</p><p class="d">${esc(d)}</p></div>`;
+    return `<p class="sv-diff">${esc(summary)}</p><div class="sv-two" role="group" aria-label="${esc(label)}">${fig(tr('Planned'), fmtc(planned), range(months))}${fig(tr('Recorded subtotal'), fmtc(known), range(past))}</div><p class="foot2 sv-key">${tr('Missing history is not zero. The two totals compare only when all 12 months are recorded.')}</p>`;
+  }
+  return `<p class="sv-diff">${esc(summary)}</p><svg class="sv-cmp" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><line class="sv-base" x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}"/><path class="sv-past" d="${line(P)}"/><path class="sv-next" d="${line(N)}"/><circle class="sv-end" cx="${X(11).toFixed(1)}" cy="${Y(planned).toFixed(1)}" r="3.5"/></svg>`
+    + `<p class="sv-legend"><span><i class="next" aria-hidden="true"></i>${esc(nextText)}</span><span><i class="past" aria-hidden="true"></i>${esc(pastText)}</span></p><p class="foot2 sv-key">${tr('Solid: recorded. Dashed: planned.')}</p>`;
 }
 
 function costsBody() {
