@@ -174,3 +174,8 @@ Declined findings are listed here with the reason.
 - Fix: on Planning the Plan ahead group comes right after Other sources, before the record extras. The group already held the plan, subscription, and purchase-check entries; no entry was added.
 - Not added: a budget entry. A budget is created from the empty Planning state and edited from the More menu; the audit names it, but the Add chooser has no budget route today and a new route is a product decision.
 - Green: the new test passes; `test_plan_workflows` 21; the chooser tests of `test_root_mockup_p1` (4).
+
+## PC-16 follow-up: the Debts header total is declined
+
+- `test_root_mockup_taste_planning.test_capital_shows_each_total_and_the_as_of_date_once` (a decision of the taste audit of 2026-10-12, and the first priority of this audit: each figure once per screen) requires that the only section of Liabilities does not repeat the group total that the lead shows. The audit asks for a total on the Capital Debts header; that conflicts, so the header total of the PC-16 commit is removed and the rest of PC-16 stays (the same icon and next-payment line on Capital and on the debt list).
+- The adapted test in this lane asserts the header carries no amount.

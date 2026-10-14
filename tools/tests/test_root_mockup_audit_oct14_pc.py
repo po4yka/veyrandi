@@ -348,7 +348,7 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
         self.assert_script("""
             run("S.screen='capital'; render()");
             const header = flat('[aria-label="Debts"] .sh');
-            assert.ok(/Debts\\s*€1,920\\.00/.test(header), 'the Capital Debts header carries the total: ' + header);
+            assert.ok(!/€/.test(header), 'the Liabilities total is in the lead and is not repeated on the only section under it (the figure appears once): ' + header);
             const capRow = qa('[data-detail-key="debt:Family loan"]')[0] || q('[data-action="lf-open:debt|lf-family"]');
             const capText = capRow.textContent.replace(/\\u00a0/g, ' ');
             run("UI.page=null; render(); UI.page='lf-list:debt'; render()");

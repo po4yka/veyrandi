@@ -4288,7 +4288,7 @@ function screenCapital() {
   const inv = sec({ title: 'Investments', right: totalAmount(D.invTotal), body: `${capShareTrack(D.invTotal, capAssetShares()[1])}<div class="rows">
       ${D.investments.map(capInvestmentRow).join('')}
     </div>` });
-  const debts = sec({ title: 'Debts', right: totalAmount(D.liabilities), body: `${capShareTrack(D.liabilities)}<div class="rows">
+  const debts = sec({ title: 'Debts', body: `${capShareTrack(D.liabilities)}<div class="rows">
       ${D.debts.map(capDebtRow).join('')}
     </div>` });
   return `${lead}<div class="page">${capGroup('Assets', accounts + inv)}${capGroup('Liabilities', debts)}</div>`;
