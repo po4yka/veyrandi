@@ -177,7 +177,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .card .sent{font-size:calc(var(--sent,22px)*.91);margin-top:12px}
 /* ===== chips (stickers fragment). Solid colors only: no gradient and no glass material. ===== */
 /* --- flat (alternative): the original rules, unchanged --- */
-.chip{display:inline-flex;align-items:center;gap:5px;padding:.1em .5em .1em .38em;border-radius:999px;background:color-mix(in srgb,var(--chipc) var(--lead-mix),var(--lead));color:var(--lead-ink);font:500 .86em var(--font-display);white-space:nowrap;vertical-align:-.06em}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:.1em .5em .1em .38em;border-radius:999px;background:color-mix(in srgb,var(--chipc) var(--lead-mix),var(--lead));color:var(--lead-ink);font:500 .86em var(--font-display);white-space:nowrap;vertical-align:-.176em}
 .chip .lc{width:1em;height:1em;color:var(--chipc);flex:none}
 .chip.neutral{background:var(--lead-fill)}
 .chip.neutral .lc{color:var(--lead-ink)}
@@ -241,7 +241,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 /* --- capsules with a tile (sticker, tile, stack, disc): not taller than the sentence line.
    The capsule is 1.36 em of the chip font, and a tile is at most 1.18 em. A short trailing pad keeps punctuation close.
    The .04 em lift centers the capsule in the line box, so the line does not grow. --- */
-.chip.sticker:not(.plain),.chip.st-tile:not(.plain),.chip.st-stack:not(.plain),.chip.st-disc:not(.plain){line-height:1.2;padding-top:.08em;padding-bottom:.08em;padding-right:.45em;vertical-align:.04em}
+.chip.sticker:not(.plain),.chip.st-tile:not(.plain),.chip.st-stack:not(.plain),.chip.st-disc:not(.plain){line-height:1.2;padding-top:.08em;padding-bottom:.08em;padding-right:.45em;vertical-align:0}
 
 /* --- sticker: a tilted solid tile over the leading edge of a neutral pill. The pill is white on Paper. --- */
 .chip.sticker:not(.plain){position:relative;padding-left:1.16em;margin-left:.5em;background:var(--chip-bg,var(--lead-fill));overflow:visible}
@@ -300,7 +300,8 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .chip.st-disc .cx-grp .cx-f:nth-child(n){left:0}
 .chip.st-disc .cx-grp .cx-f+.cx-f{margin-left:-.42em}
 
-/* --- outline: a 1 pt keyline in the identity color at reduced opacity, no fill --- */
+/* --- outline: a 1 pt keyline in the identity color at reduced opacity, no fill. The offset puts its text on the baseline of the sentence, like the other styles. --- */
+.chip.st-outline:not(.plain){vertical-align:0}
 .chip.st-outline:not(.plain){--klp:45%;background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--chipc) var(--klp),transparent)}
 .chip.st-outline.neutral:not(.plain),.chip.st-outline.cx-ent:not(.plain){--klp:26%}
 .chip.st-outline.ck-merchant:not(.plain){--klp:45%}
@@ -1319,6 +1320,7 @@ function renderNotes() {
       <li>Ranges (CC-05): the text of every board is joined after its en dash with a word joiner (U+2060), so "1–24 Sep" never breaks after the dash at AX3.</li>
       <li>Russian months (CC-06, CC-07): the period stepper and every month label use the platform format of the root, "сент. 2026 г." (computed with <code>toLocaleDateString('ru-RU')</code>), and a month that is not September is localized too ("авг. 2026 г.", "окт. 2026 г."). The capitalized abbreviation "Сен 2026" is gone.</li>
       <li>Sticker capsule (CC-09): the neutral pill of the sticker, tile, stack, and disc chip styles has a hairline edge in the separator color, so the white pill on Paper (about 1.1:1) reads as a capsule and not as text with a gap. The edge is 1.4:1 or more against the ground in light and dark.</li>
+      <li>Chip baselines (CC-19): the text of a chip sits on the baseline of its sentence in every chip style (before: flat 2.2 pt above, outline 1.1 pt below, sticker 0.8 pt above). The test measures the offset from the font ascent of each text run, for the eight style boards and the chip kinds.</li>
     </ul>
     <h2>Audit of 2026-10-07, applied</h2>
     <ul>

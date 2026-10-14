@@ -462,6 +462,40 @@ return out;"""
                         self.assertGreaterEqual(item['edgeToGround'], 1.4, item)
 
 
+class ChipBaselineTests(unittest.TestCase):
+    """CC-19: the chip text of every chip style sits on the baseline of its sentence (the flat, sticker, and outline styles were on three
+    baselines, 2.2 pt above to 1.1 pt below). The offset is measured from the font ascent of each text run."""
+
+    BASE = """
+const ctx = document.createElement('canvas').getContext('2d');
+const base = (node, last) => {
+  const cs = getComputedStyle(node.parentElement);
+  ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const r = document.createRange(); r.selectNodeContents(node);
+  const rects = r.getClientRects();
+  return (last ? rects[rects.length - 1] : rects[0]).top + ctx.measureText('Hx').fontBoundingBoxAscent;
+};
+const firstText = (el) => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { if (n.textContent.trim()) return n; } return null; };
+const out = {};
+for (const board of document.querySelectorAll('#g-sticker-styles section.board, #g-sticker-kinds section.board')) {
+  const chip = board.querySelector('.app p.sent .chip:not(.plain)');
+  if (!chip || !chip.previousSibling || chip.previousSibling.nodeType !== 3) continue;
+  const pr = document.createRange(); pr.selectNodeContents(chip.previousSibling);
+  const prs = pr.getClientRects(), last = prs[prs.length - 1], cr = chip.getBoundingClientRect();
+  if (cr.top > last.bottom - 4 || cr.bottom < last.top + 4) continue; /* the chip is on the next line: nothing to compare */
+  out[board.dataset.case] = +(base(firstText(chip.querySelector('.cx-nm') || chip), false) - base(chip.previousSibling, true)).toFixed(2);
+}
+return out;"""
+
+    def test_every_chip_style_and_kind_sits_on_the_baseline_of_the_sentence(self):
+        data = page('difference-card.html', EN, self.BASE)
+        styles = {k: v for k, v in data.items() if k.startswith('stk-style-')}
+        self.assertEqual(len(styles), 8, styles)
+        for case, offset in data.items():
+            with self.subTest(case=case):
+                self.assertLessEqual(abs(offset), 0.6, data)
+
+
 class LeadHeaderTests(unittest.TestCase):
     """CC-01, CC-04: the lead header is the header of root-screens.html (a 34 pt large title, the space as its subtitle, and a
     period stepper or an as-of date), and the first board is the root default state (in progress, Estimate). The header wraps,

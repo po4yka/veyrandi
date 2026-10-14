@@ -51,6 +51,11 @@ TDD applies at the template boundary (Node VM and headless Chrome tests in `tool
 - Red: `StickerPillEdgeTests` (headless Chrome, light and dark): no box shadow on the four capsule styles. Green: an inset 0.5 pt hairline in `--sep`; edge against the ground 1.67 (light) and 1.66 (dark), against the pill 1.43 and 1.23 or more.
 - Render: `dc-g1.png` (RU light) and `dc-g2.png` (dark).
 
+## 2.6b Chip baselines (CC-19)
+
+- Red: `ChipBaselineTests` (headless Chrome): offsets flat -2.2, sticker, tile, stack, and disc -0.75, outline +1.13 pt. Green: all eight style boards and the kind boards are within 0.6 pt of the sentence baseline (the style boards read 0).
+- Render: `dc-h1.png` (flat, sticker, outline, tag).
+
 ## Declined findings
 
 None yet.
