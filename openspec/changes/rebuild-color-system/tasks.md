@@ -163,11 +163,11 @@ TDD applicability: tasks 1, 2, 5.1-5.2, 6.1, 8.1, and 8.4 change tool, mockup ru
 ## 10. Follow-up owner decisions (2026-10-14, design.md D11)
 
 - [x] 10.1 DESIGN.md: record D11.1 (price change: ink mark, arrow symbol, new price as text) in §5, D11.2 (standalone text actions) and D11.3 (Ink-lead toolbar Add) in §9 "Non-color cues" and "The Ink lead", and D11.4 (palette names stay in English). Update the ios-charts, ios-html-mockup, and ios-accessibility guidance. Run `test_design_md_colors.py` and `python3 tools/verify-skills.py`.
-- [ ] 10.2 Mockups, red then green per artifact:
+- [x] 10.2 Mockups, red then green per artifact:
   - First write the failing runtime tests: the charge-stream price change draws no `var(--tint)` and has an arrow symbol and the new price text; every standalone text action has `.act-shape`; on the Ink lead the toolbar Add has the dark tint.
   - Then implement in `root-screens` and `upcoming-calendar` (charge stream) and in every artifact with standalone text actions. Add the Add selector to the ink-lead marker templates.
   - Gate each file to 0 failures, pass `--check`, render light and dark with Slate and Graphite, and add a dated handoff entry.
-- [ ] 10.3 Native: add `ActionCapsuleButtonStyle` (neutral secondary-system-fill capsule, tint label). Apply it to every standalone text action in VeyrandiUI forms and sheets under D11.2, and list each one in evidence.
+- [x] 10.3 Native: add `ActionCapsuleButtonStyle` (neutral secondary-system-fill capsule, tint label). Apply it to every standalone text action in VeyrandiUI forms and sheets under D11.2, and list each one in evidence.
   - TDD does not apply to this static styling. Instead: run `./tools/build.sh` and the unit lane. Inspect Settings, the setup flow, and one planning form on the Simulator in dark appearance with IC, in Slate and Graphite. Measure the label contrast on the capsule from a screenshot: 4.5:1 or more, and 7:1 or more in IC.
 - [ ] 10.4 Integration: run the full Python suite, the color gates, strict validation, and the sweep. Merge into `main`.
 
