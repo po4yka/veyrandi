@@ -98,6 +98,7 @@ The palette tint SHALL mark interactive controls: the prominent action, links, s
 
 - **WHEN** a standalone text action such as Save renders in any palette
 - **THEN** it has a capsule shape with the neutral fill and a tint label
+- **AND** under Increase Contrast it has no fill and a tint outline, so its label meets 7:1 on the surface
 
 #### Scenario: Subscription price change
 

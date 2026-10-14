@@ -1171,9 +1171,11 @@ cues. Interactive text keeps a chevron, an underline for an inline link, or a
 button shape. **Owner decision (2026-10-14):** a standalone text action (a text
 label with an optional icon, and no chevron, no underline, and no fill of its own)
 uses a capsule button shape in every palette: the neutral `--fill` with the label
-in `--tint`. Toolbar and navigation-bar buttons, menu items, rows with a chevron,
-buttons in system dialogs, and buttons that already have their own fill keep their
-form. The current period of a trend line keeps a heavier stroke and an end
+in `--tint`. Under Increase Contrast the system fill gets darker, so the capsule
+has no fill and a tint outline instead; under Increase Contrast only the label
+color sits on a fill. Toolbar and navigation-bar buttons, menu items, rows with a
+chevron, buttons in system dialogs, and buttons that already have their own fill
+keep their form. The current period of a trend line keeps a heavier stroke and an end
 dot. The tint and the neutral differ in OKLCH lightness by about 0.12 or more in
 every mode. Graphite has no hue, so it depends fully on these cues. Each colored
 element also has a text or symbol equivalent.
