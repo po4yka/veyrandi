@@ -244,3 +244,9 @@ The native missing Trash command failed after a real saved Expense (`footer-cont
 - Current complete-basis SDK10 native consumption and release methods both create a real EUR100 period assignment before their separate effects; both passed with zero failures in `b/native-cash-focus-green-10.xcresult`.
 - Explicit pool/account source, exact period, currency, cutoff and timezone are reviewed. An assignment reserves received cash and does not create a cash movement. Native UI uses accepted Core funding projections.
 - The assignment path is committed separately. Full appearance, hidden values, RU, accessibility and iPad acceptance remain open. Confirmed pending-command abandonment is the separate next correction.
+
+## Native reviewed actual consumption
+
+- Actual missing consume route red preceded the implementation in `b/native-cash-use-red-2.xcresult`. `NativeCashUseTests` passed in 163.418 seconds in SDK10 with a real EUR500 book, explicit Groceries owner and EUR100 assignment, accepted classified EUR30 actual and exact matched consumption. Pool is EUR400, reservation remainder EUR70 and physical cash EUR470 after restart; no repeated effect.
+- Amount input precedes the large context rows and pinned confirmation action. The test verifies field frame and keyboard readiness before one input. Owner, source, actual event/component, period, cutoff and financial timezone are retained for exact public preparation.
+- SDK11 test build succeeded with kept review/accepted render capture added; the capture-only native rerun is running. Wider visual/localization/iPad acceptance remains open. Full tool check reached valid OpenSpec and secret scan, then the owned Python tool-test process was interrupted after a long run to allow targeted Swift/Simulator work; no complete check.sh pass is claimed.

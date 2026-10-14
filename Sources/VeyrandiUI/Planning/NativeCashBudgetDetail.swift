@@ -11,6 +11,7 @@
         @Environment(\.amountsHidden) private var hidden
         @State private var editor: CashBudgetEditorRoute?
         @State private var assignment: CashBudgetAssignmentRoute?
+        @State private var use: CashBudgetUseRoute?
         private var source: NativeCashBudgetSource? {
             guard let book = ledger.book, let plan = book.planning.budgets.first(where: { $0.budget.id == budgetID }),
                 let reference = plan.fundingTarget,
@@ -55,6 +56,7 @@
             }
             .sheet(item: $editor) { route in NativeCashBudgetForm(input: route.input, locale: locale) }
             .sheet(item: $assignment) { route in NativeCashBudgetAssignmentForm(input: route.input, locale: locale) }
+            .sheet(item: $use) { route in NativeCashBudgetUseForm(input: route.input, locale: locale) }
         }
         private func terms(_ source: NativeCashBudgetSource) -> some View {
             Section {
@@ -102,6 +104,7 @@
                         Text.shell("Budget source inputs are incomplete.")
                     }
                     if let source, let day = NativeFinancialDay.current() {
+                        consumeActions(source: source, period: period, day: day)
                         Button {
                             assignment = .init(
                                 input: .init(
@@ -120,6 +123,30 @@
                         Text.shell("Unavailable")
                     }
                 }
+            }
+        }
+        private func consumeActions(
+            source: NativeCashBudgetSource, period: BudgetPeriod, day: FinancialDate
+        ) -> some View {
+            let allocations =
+                ledger.book?.planning.allocations.filter {
+                    $0.metadata.state.isActive && $0.target.id == source.target.id
+                        && $0.period == period.definition.dates
+                } ?? []
+            return ForEach(allocations, id: \.id) { allocation in
+                Button {
+                    use = .init(
+                        input: .init(
+                            budget: source, period: period, allocation: allocation, cutoff: day,
+                            timeZoneIdentifier: TimeZone.current.identifier))
+                } label: {
+                    allocationLabel(allocation)
+                }
+                .disabled(ledger.isSaving || ledger.isLoading || !period.metadata.state.isActive)
+                .accessibilityIdentifier(
+                    "native.budget.cash.consume." + period.id.rawValue.uuidString + "."
+                        + allocation.id.rawValue.uuidString)
+
             }
         }
         private func periodTitle(_ range: FinancialDateRange) -> String? {
@@ -161,6 +188,20 @@
                 Text.shell(title)
             }
             .accessibilityElement(children: .combine).accessibilityIdentifier(identifier)
+        }
+    }
+    extension NativeCashBudgetDetail {
+        private func allocationLabel(_ allocation: FundingAllocation, release: Bool = false) -> some View {
+            VStack(alignment: .leading) {
+                Text.shell(release ? "Release reserved cash" : "Use reserved cash")
+                if hidden {
+                    Text.shell("Amounts are hidden").font(.caption)
+                } else {
+                    Text(verbatim: Localizer(locale: locale).money(allocation.assignment.money))
+                        .font(.caption).monospacedDigit()
+                }
+                NativeFundingSourceLabel(source: allocation.assignment.source, book: ledger.book).font(.caption)
+            }
         }
     }
 #endif
