@@ -1627,6 +1627,11 @@ function render() {
     save.textContent = recordValid() ? msg('saveX', { x: fmt(recordAmount()) }) : tr('Save');
   }));
   fitAmount();
+  /* the Recorded list opens at the selected day instead of 1 Sep (WC-30); the first group and the Planned page open on their own top */
+  if (S.view === 'recorded') {
+    const groups = [...sc.querySelectorAll('.dg')], g = groups.find((x) => +x.id.slice(4) >= S.day);
+    if (g && g !== groups[0]) sc.scrollTo({ top: Math.max(0, g.offsetTop - 118) });
+  }
   app.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
   renderPanel();
   renderNotes();

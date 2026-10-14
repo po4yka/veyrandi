@@ -67,3 +67,8 @@ Render files are in `.local-output/fix-widgets-calendar/` (ignored by git).
 
 - Red: `test_calendar_audit_oct14` failed on the 10 pt count. Green: 2 passed with the 11 pt count (13 pt at xxL) as a badge on the disc and the compact pill.
 - Renders: `wc12-after.png` (Recorded, xxL, light) and `wc12-dark.png`. The harness measures no layout; the renders show no count touching a number or the Today pill.
+
+## WC-30 Recorded list position
+
+- Red: `test_calendar_audit_oct14.py::test_wc30_recorded_list_opens_at_the_selected_day` failed (no scroll to the selected day). Green: 3 passed.
+- The other calendar template modules stub `scrollTo` now: `test_upcoming_*.py` 28 passed; `test_mockup_design_audit_p2_calendar.py` 15 passed (539 s under load).

@@ -1,8 +1,10 @@
 """Design audit of 2026-10-14, upcoming calendar (WC-03 to WC-30): generated content and labels, not layout."""
+import json
 import pathlib
 import re
 import subprocess
 import unittest
+from decimal import Decimal, ROUND_FLOOR
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MOCKUP = ROOT / "docs/design/mockups/upcoming-calendar.html"
@@ -19,6 +21,19 @@ const qa = (selector) => app.document.querySelectorAll(selector);
 const openCosts = () => app.run("RV.open = 'costs'; DETAIL = null; render();");
 const openReview = () => app.run("RV.open = 'review'; DETAIL = null; render();");
 """
+
+
+def largest_remainder(values, places=2):
+    """Independent expectation: shares of the total in percent at 10**-places, largest remainder, summing to exactly 100."""
+    total = sum(values)
+    unit = Decimal(1).scaleb(-places)
+    raw = [v * 100 / total for v in values]
+    floors = [r.quantize(unit, rounding=ROUND_FLOOR) for r in raw]
+    missing = int(((Decimal(100) - sum(floors)) / unit).to_integral_value())
+    order = sorted(range(len(values)), key=lambda i: raw[i] - floors[i], reverse=True)
+    for i in order[:missing]:
+        floors[i] += unit
+    return floors
 
 
 class CalendarAuditOct14(unittest.TestCase):
@@ -60,6 +75,22 @@ class CalendarAuditOct14(unittest.TestCase):
         self.assertIsNotNone(pill)
         self.assertLessEqual(int(pill.group(2)), 4, "a compact pill: at most 4 pt of horizontal padding")
         self.assertLessEqual(int(pill.group(3)), 3)
+
+    # WC-30: the Recorded list opens at the selected day, not at 1 Sep.
+    def test_wc30_recorded_list_opens_at_the_selected_day(self):
+        self.run_script("""
+            const proto = Object.getPrototypeOf(app.document);
+            const calls = [];
+            Object.defineProperty(proto, 'offsetTop', { get() { const m = /^day-(\\d+)$/.exec(this.id || ''); return m ? Number(m[1]) * 100 : 0; } });
+            proto.scrollTo = (o) => calls.push(o.top);
+            app.run("S.view = 'recorded'; S.day = 24; render();");
+            assert.deepEqual(calls, [24 * 100 - 118], 'the Recorded list scrolls to the selected day group: ' + calls);
+            calls.length = 0;
+            app.run("S.day = 1; render();");
+            assert.deepEqual(calls, [], 'the first group needs no scroll');
+            app.run("S.view = 'planned'; S.day = 24; render();");
+            assert.deepEqual(calls, [], 'the Planned page opens on its lead');
+        """)
 
 
 if __name__ == "__main__":

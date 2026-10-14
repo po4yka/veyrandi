@@ -25,7 +25,8 @@ class UpcomingMockupAuditP2Tests(unittest.TestCase):
         result = subprocess.run(
             ["node", "-e", "const assert = require('node:assert/strict'); "
              "const {loadMockup} = require('./tools/tests/mockup_runtime.cjs'); "
-             "const app = loadMockup(process.argv[1]); " + script, str(MOCKUP)],
+             "const app = loadMockup(process.argv[1]); "
+             "Object.getPrototypeOf(app.document).scrollTo = () => {}; " + script, str(MOCKUP)],  # the Recorded list scrolls to the selected day; no position is asserted here
             cwd=ROOT, capture_output=True, text=True, check=False, timeout=20,
         )
         self.assertEqual(result.returncode, 0, result.stderr)

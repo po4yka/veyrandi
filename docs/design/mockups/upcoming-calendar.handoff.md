@@ -387,3 +387,7 @@ Checks: `test_upcoming_*.py` (28 tests), `test_mockup_design_audit_p2_calendar.p
 ### Day counts and the Today pill (WC-12)
 
 The "+1" count sat at the bottom left of a day tile, beside the day number, and the Today pill (the number on the tint) covered it; the count was 10 pt. The count is now a small badge on the upper right of the disc (11 pt, 13 pt at larger text) on an opaque surface, so the day number and the pill at the bottom never touch it. The Today pill is more compact (4 pt of horizontal padding, 3 pt from the corner). The count stays in the accessible label of the tile. Check: `test_calendar_audit_oct14.py` (1 test for the sizes; layout is not measured by the template harness). Render: `wc12-after.png` (Recorded, xxL, light) and `wc12-dark.png` (dark): no count touches a number or the pill.
+
+### Recorded list position (WC-30)
+
+The Recorded view opened its list at "Tue 1 Sep" while 24 Sep was the selected day. The list now scrolls to the selected day group when the Recorded view renders (the same offset as a tap on a grid day), and the first group and the Planned page open on their own top. The selection rule is unchanged: a grid day selects it and scrolls the list; list scroll does not change the selection. Check: `test_calendar_audit_oct14.py` (1 test with a stubbed scroll: the scroll target for day 24, none for day 1, none for Planned). The template tests of the other calendar modules stub `scrollTo`; no position is asserted there. The native check must confirm that the toolbar title appears when the lead has scrolled away.

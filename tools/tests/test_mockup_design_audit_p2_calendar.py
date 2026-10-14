@@ -264,7 +264,8 @@ def calendar(script):
               "const html = () => app.document.getElementById('stage').innerHTML; "
               # CSSOM values let the font-fit pass of the amount field run; no geometry is asserted.
               "Object.defineProperty(Object.getPrototypeOf(app.document), 'style', { get() { return this._style ||= {}; } }); "
-              "app.run(\"globalThis.getComputedStyle = () => ({ fontSize: '48px' });\"); " + script)
+              "app.run(\"globalThis.getComputedStyle = () => ({ fontSize: '48px' });\"); "
+              "Object.getPrototypeOf(app.document).scrollTo = () => {}; " + script)  # the Recorded list scrolls to the selected day; no position is asserted here
     result = subprocess.run(['node', '-e', source], capture_output=True, text=True, timeout=60, check=False)
     if result.returncode:
         raise AssertionError(result.stderr + result.stdout)
