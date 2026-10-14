@@ -188,3 +188,11 @@ Declined findings are listed here with the reason.
 ## OT-16 Search: declined
 
 - Declined for this change. The finding is an Improvement: make the search field live, with scope tokens. The toolbar magnifier is the access to search once the field has scrolled away (the pinned-search pattern), so removing it would lose a path. A live inline field replaces the sheet flow that about 60 records tests and the search recents depend on, and the scope token syntax is not defined by DESIGN.md. Recommendation for a later change: one OpenSpec change with an owner decision on token syntax, then a live field that keeps the toolbar item for the scrolled state.
+
+## Closing checks
+
+- `python3 tools/run-python-tests.py`: Ran 2447 tests in 153 workers; 0 failed workers; 0 import errors (the full suite, once, at the end).
+- `python3 tools/color_tokens.py --check --gate`: exit 0. `token-matrix.py docs/design/mockups/root-screens.html --gate --fail-only`: Gate: 0 failure(s), 0 warning(s). No color token changed in this change.
+- `./tools/openspec.sh validate fix-design-audit-overview-transactions --strict`: valid. `git diff --check 66586b65 HEAD`: clean.
+- Earlier runs of the 44 root-screens test modules under parallel load showed only headless Chrome timeouts; each passed when rerun alone.
+- Unrun: native Simulator, VoiceOver, real Liquid Glass, touch gestures.
