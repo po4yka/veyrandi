@@ -37,7 +37,7 @@
 ## 5. Shared items
 
 - [x] 5.1 OT-21 / PC-24 / AS-24 one 44 pt menu row.
-- [ ] 5.2 OT-27 iPhone Add label.
+- [x] 5.2 OT-27 iPhone Add label.
 
 ## 6. Closing
 

@@ -1163,7 +1163,8 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .past-title .toolbar .tb.avatar{opacity:0;pointer-events:none;visibility:hidden;width:0;min-width:0;margin-right:-8px;overflow:hidden;transition:opacity var(--mo-dur-short),visibility 0s var(--mo-dur-short)}
 /* compact width and xxL: the condensed title drops the space line and Add keeps its icon only (aria-label stays), so the title keeps its width */
 .device[data-profile="compact"] .toolbar .ttl small,.app.xl .toolbar .ttl small{display:none}
-.device[data-profile="compact"] .toolbar .tb.add,.app.xl .toolbar .tb.add{padding:0}.device[data-profile="compact"] .toolbar .tb.add span,.app.xl .toolbar .tb.add span{display:none}
+.device[data-profile="compact"] .toolbar .tb.add{padding:0 12px 0 10px;gap:4px;font-size:15px}
+.device[data-profile="compact"] .past-title .toolbar .tb.add{padding:0}.device[data-profile="compact"] .past-title .toolbar .tb.add span{display:none} /* once the large title has scrolled away, the inline title takes the room of the label at the compact width */.device[data-profile^="ipad"] .app.xl .toolbar .tb.add{padding:0}.device[data-profile^="ipad"] .app.xl .toolbar .tb.add span{display:none} /* OT-27: the iPhone keeps the Add label at the compact width and at the larger text size (DESIGN.md §3); the iPad rule stays until the iPad lane resolves it */
 .av{width:32px;height:32px;border-radius:50%;background:var(--fill);color:var(--label);display:inline-flex;align-items:center;justify-content:center;font:600 15px/1 var(--font-content);flex:none}
 .av.lg{width:36px;height:36px;font-size:16px}
 .app.xl .av{width:36px;height:36px;font-size:18px}

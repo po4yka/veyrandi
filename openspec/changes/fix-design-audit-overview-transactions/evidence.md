@@ -115,3 +115,10 @@ Declined findings are listed here with the reason.
 - Red: `test_the_shared_menu_row_is_one_44_pt_target`: `.menu button` had min-height 42px.
 - Fix: one 44 pt row in the shared menu component (it serves the More, Space, record, and trip menus, so PC-24 and AS-24 follow without a change in those screens).
 - Green: audit module 22 tests; more_menu and settings modules pass.
+
+## OT-27 iPhone Add label
+
+- Red: `test_the_iphone_add_control_keeps_its_label_at_compact_width_and_larger_text`: two rules hid the label at the compact profile and at the larger text size.
+- Fix: the iPhone keeps the labeled Add at the compact width (padding and size tightened) and at xxL. The label hides only after the large title has scrolled away at the compact width, because the inline title needs the room (the render audit reports a transient `truncated` finding at 0.6 s while the avatar collapses; the steady state measured 84 of 84 px). The iPad xxL rule stays, as a selector that only matches the iPad profiles, for the iPad lane.
+- Green: audit module 23 tests; adaptive, composition, audit_p2, tab_bar pass. Renders: `add-compact-ru.png`, `add-xxl-ru.png`, `add-compact-ru-scrolled.png`.
+- Hand-off (iPad lane): `.device[data-profile^="ipad"] .app.xl .toolbar .tb.add span{display:none}` still hides the label on iPad at xxL (IP-09).

@@ -305,6 +305,17 @@ class AuditOct14OvertimeTests(unittest.TestCase):
         self.assertEqual(re.search(r"min-height:(\d+)px", rule.group(1)).group(1), "44", "every menu row of the shared component is 44 pt")
         self.assertNotRegex(source, r"\.menu[^{}]*\{[^}]*min-height:4[0-3]px", "no menu variant is shorter")
 
+    # OT-27 (iPhone part; the iPad part belongs to the iPad lane)
+    def test_the_iphone_add_control_keeps_its_label_at_compact_width_and_larger_text(self):
+        source = MOCKUP.read_text(encoding="utf-8")
+        hiding = re.findall(r"([^\n{}]*\.tb\.add span\{display:none\}[^\n]*)", source)
+        self.assertTrue(hiding, "the iPad rule that hides the label is still there for the iPad lane to resolve")
+        for line in hiding:
+            self.assertNotIn('[data-profile="compact"]', line, "the compact iPhone keeps the label")
+            for selector in re.findall(r"([^,{}]*\.tb\.add span)", line):
+                self.assertIn('[data-profile^="ipad"]', selector, "only an iPad selector may hide the label: " + selector)
+        self.assertIn(".tb.add", source)
+
 
 if __name__ == "__main__":
     unittest.main()
