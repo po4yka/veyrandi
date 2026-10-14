@@ -9972,7 +9972,7 @@ function recPlanSaved(res, d) {
 }
 function recPlanLinkMarkup(d) { /* Record on a planned payment: the form says which occurrence this record settles */
   const p = d.planId && (typeof occPlan === 'function' ? occPlan(d.planId) : REC.planned.find((x) => x.id === d.planId)); if (!p) return ''; /* the occurrences lane resolves seeded and saved plans */
-  return `<p class="rec-ctx rec-plan-ctx">${sf('calendar.badge.clock')} ${esc(msg('recSettles', { name: p.name || p.n, date: recDay(d.planDate) }))}</p>`;
+  return `<p class="rec-ctx rec-plan-ctx">${sf('calendar.badge.clock')} ${esc(/^\d{4}-\d\d-\d\d$/.test(d.planDate) ? msg('recSettles', { name: p.name || p.n, date: recDay(d.planDate) }) : msg('recSettlesOpen', { name: p.name || p.n }) /* a stage with no due date (planDate open) has no day to print */)}</p>`;
 }
 function recPlanLine(planId, planDate) { /* a payment that does not cover its plan says what is still planned */
   if (!planId) return ''; const p = REC.planned.find((x) => x.id === planId); if (!p) return '';
@@ -10294,6 +10294,7 @@ Object.assign(MESSAGES, {
   recPlanPosted: ['Posted today. You can undo it.', 'Проведено сегодня. Операцию можно отменить.'],
   recChooseDate: ['Choose a date', 'Выберите дату'],
   recSettles: ['Settles the planned payment: {name}, due {date}.', 'Закрывает плановый платёж: {name}, срок {date}.'],
+  recSettlesOpen: ['Settles the planned payment: {name}.', 'Закрывает плановый платёж: {name}.'],
   recStillPlanned: ['{amount} still planned.', 'Ещё запланировано: {amount}.'],
   recRepeatEvery: ['Every {count}', 'Раз в {count}'],
   recMonthlyOn: ['Monthly on day {day}', 'Каждый месяц, {day}-го числа'],
