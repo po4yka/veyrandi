@@ -69,7 +69,8 @@ class TabBarGeometryTests(unittest.TestCase):
         self.assertEqual(got['symbol'], '23.5px')
         # Native draws every tab symbol in its filled variant, not only the selected one.
         tabbar = source('root-screens.html').split('function tabbar() {', 1)[1].split('\n}', 1)[0]
-        self.assertIn('${sf(s[2])}', tabbar)
+        self.assertIn('${sf(s[2],', tabbar)  # R2S-10: the selected item adds a heavier outline class; every item still draws s[2]
+        self.assertNotIn('s[1]', tabbar)
 
 
 class GlassRimTests(unittest.TestCase):

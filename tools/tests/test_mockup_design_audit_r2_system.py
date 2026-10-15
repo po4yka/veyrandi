@@ -92,33 +92,30 @@ return {body: cs.getPropertyValue('--ax-body').trim(), title: cs.getPropertyValu
 
 
 class SelectedTabCueTests(unittest.TestCase):
-    """R2S-10: the selected tab has a cue that does not depend on color, so Graphite (no hue) still marks it: the filled symbol, a heavier symbol where no filled variant exists, and a 600 label."""
+    """R2S-10: the selected tab has cues that do not depend on color, so Graphite (no hue) still marks it. Native draws every tab symbol in its filled variant, so the cues are the lens, the 600 label, and a heavier symbol."""
 
-    def test_selected_tab_draws_the_filled_symbol_and_the_others_the_outline(self):
+    def test_only_the_selected_tab_symbol_is_heavier_and_every_symbol_stays_filled(self):
         data = browser("""
-const sym = run("Object.fromEntries(Object.entries(SCREENS).map(([id, s]) => [id, {outline: SF[s[1]][5], fill: SF[s[2]][5], hasFill: s[1] !== s[2]}]))");
+const fills = run("Object.fromEntries(Object.entries(SCREENS).map(([id, s]) => [id, SF[s[2]][5]]))");
 const read = () => Object.fromEntries(qa('.tabbar .tab-item').map((a) => [a.dataset.go, {current: a.getAttribute('aria-current') === 'page', path: a.querySelector('svg path').getAttribute('d'), heavy: a.querySelector('svg').classList.contains('sf-heavy')}]));
-const out = {sym, first: read()};
+const out = {fills, first: read()};
 run("S.screen = 'planning'; render()"); out.planning = read();
-run("S.screen = 'transactions'; render()"); out.transactions = read();
 console.log(JSON.stringify(out));""")
-        sym = data['sym']
-        for state in ('first', 'planning', 'transactions'):
+        for state in ('first', 'planning'):
             for screen, item in data[state].items():
                 with self.subTest(state=state, tab=screen):
-                    self.assertEqual(item['path'], sym[screen]['fill'] if item['current'] else sym[screen]['outline'])
-                    self.assertEqual(item['heavy'], item['current'] and not sym[screen]['hasFill'])
-        self.assertTrue(data['planning']['planning']['heavy'], 'a selected symbol with no filled variant is drawn heavier')
-        self.assertFalse(data['sym']['overview']['outline'] == data['sym']['overview']['fill'])
+                    self.assertEqual(item['path'], data['fills'][screen])
+                    self.assertEqual(item['heavy'], item['current'])
+        self.assertTrue(data['planning']['planning']['heavy'])
 
     def test_selected_tab_label_is_heavier_in_a_palette_without_a_hue(self):
         cases = [(f'screen=overview&pal=graphite&mode={mode}&frame=1', '', """
 const [cur, other] = [document.querySelector('.tabbar .tab-item[aria-current="page"]'), document.querySelector('.tabbar .tab-item:not([aria-current])')];
-const heavy = cur.querySelector('.sf-heavy');
 return {cur: getComputedStyle(cur.querySelector('span')).fontWeight, other: getComputedStyle(other.querySelector('span')).fontWeight,
-  curPath: cur.querySelector('svg path').getAttribute('d').length, otherPath: other.querySelector('svg path').getAttribute('d').length};""") for mode in ('light', 'dark')]
+  curStroke: getComputedStyle(cur.querySelector('svg')).strokeWidth, otherStroke: getComputedStyle(other.querySelector('svg')).strokeWidth};""") for mode in ('light', 'dark')]
         for data in chrome_cases(cases):
             self.assertEqual((data['cur'], data['other']), ('600', '500'))
+            self.assertNotEqual(data['curStroke'], data['otherStroke'])
 
 
 UNNAMED_MASKS = """
@@ -228,15 +225,17 @@ return {pageScroll: sc.scrollWidth - sc.clientWidth, right: Math.max(...kids.map
         cases = [(f'screen={screen}&size=ax5&lang={lang}&profile={profile}&frame=1', '', WORDS + """
 const h1 = document.querySelector('.lead .trow h1'), cs = getComputedStyle(h1);
 const single = !/\\s/.test(h1.textContent.trim());
-const ellipsis = cs.textOverflow === 'ellipsis' && cs.whiteSpace === 'nowrap' && cs.overflow === 'hidden';
-return {text: h1.textContent.trim(), wrap: cs.overflowWrap, brk: cs.wordBreak, broken: ellipsis ? [] : words(h1), fits: h1.scrollWidth <= h1.clientWidth + 1, ellipsis, single};""")
+return {text: h1.textContent.trim(), wrap: cs.overflowWrap, brk: cs.wordBreak, broken: words(h1), fits: h1.scrollWidth <= h1.clientWidth + 1, ellipsis: cs.textOverflow === 'ellipsis',
+  ratio: parseFloat(cs.fontSize) / parseFloat(h1.dataset.size || cs.fontSize), single};""")
             for screen, lang, profile in (('transactions', 'en', 'compact'), ('planning', 'ru', 'large'), ('capital', 'ru', 'compact'), ('analytics', 'en', 'compact'))]
         for data in chrome_cases(cases):
             with self.subTest(title=data['text']):
                 self.assertEqual(data['wrap'], 'normal')
                 self.assertEqual(data['brk'], 'normal')
                 self.assertEqual(data['broken'], [])
-                self.assertTrue(data['fits'] or data['ellipsis'], 'a title that does not fit ends in an ellipsis on one line')
+                self.assertTrue(data['fits'], 'a title that is wider than the line shrinks to fit')
+                self.assertFalse(data['ellipsis'], 'critical text does not truncate')
+                self.assertGreaterEqual(data['ratio'], 0.69)
 
 
 if __name__ == '__main__':
