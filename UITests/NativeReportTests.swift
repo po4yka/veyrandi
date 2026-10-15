@@ -64,7 +64,9 @@ final class NativeReportTests: XCTestCase {
         await assertAmount("20.00", on: difference)
         XCTAssertFalse(difference.label.contains("12.50"))
         difference.press(forDuration: 1)
-        let hide = app.buttons["Hide amounts"]
+        let hide = app.buttons.matching(
+            NSPredicate(format: "label == %@ AND identifier != %@", "Hide amounts", "shell.toolbar.amounts")
+        ).element
         XCTAssertTrue(hide.waitForExistence(timeout: shellTimeout)); hide.tap()
         let hidden = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "NOT (label CONTAINS %@) AND NOT (label CONTAINS %@)", "20.00", "12.50"),
@@ -76,7 +78,9 @@ final class NativeReportTests: XCTestCase {
         let image = XCTAttachment(screenshot: app.screenshot())
         image.name = "Native accepted Difference hidden EN"; image.lifetime = .keepAlways; add(image)
         difference.press(forDuration: 1)
-        let show = app.buttons["Show amounts"]
+        let show = app.buttons.matching(
+            NSPredicate(format: "label == %@ AND identifier != %@", "Show amounts", "shell.toolbar.amounts")
+        ).element
         XCTAssertTrue(show.waitForExistence(timeout: shellTimeout)); show.tap()
         await assertAmount("20.00", on: difference)
         XCTAssertFalse(difference.label.contains("12.50"))

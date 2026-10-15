@@ -45,7 +45,10 @@
                 }
             }
             .padding(16)
-            .frame(maxWidth: .infinity, minHeight: textSize.isAccessibilitySize ? 0 : 265, alignment: .topLeading)
+            .frame(
+                maxWidth: .infinity, minHeight: textSize.isAccessibilitySize ? 0 : 265, maxHeight: .infinity,
+                alignment: .topLeading
+            )
             .background(.background.secondary, in: RoundedRectangle(cornerRadius: 26))
         }
 

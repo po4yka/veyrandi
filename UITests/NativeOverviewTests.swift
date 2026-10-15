@@ -37,11 +37,16 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertFalse(app.buttons["native.overview.tile.week"].exists)
         app.buttons["shell.toolbar.more"].tap()
         app.buttons["native.overview.customize"].tap()
-        XCTAssertTrue(app.buttons["native.overview.show.week"].waitForExistence(timeout: shellTimeout))
-        app.buttons["native.overview.show.week"].tap()
+        let showWeek = app.buttons["native.overview.show.week"]
+        reveal(showWeek, in: app); XCTAssertTrue(showWeek.exists)
+        showWeek.tap()
         app.buttons["native.overview.customize.cancel"].tap()
         XCTAssertTrue(app.shellElement("native.overview.customization").waitForNonExistence(timeout: shellTimeout))
         XCTAssertFalse(app.buttons["native.overview.tile.week"].exists)
+        app.buttons["shell.toolbar.more"].tap()
+        app.buttons["native.overview.customize"].tap()
+        reveal(showWeek, in: app)
+        XCTAssertTrue(showWeek.exists, "Cancel must keep the accepted hidden block.")
     }
 
     func testFirstLaunchDemoIsSeparateAndStartOwnDataPersists() async {
@@ -152,7 +157,7 @@ final class NativeOverviewTests: XCTestCase {
         let editor = "native.overview.trip.editor"
         enterOverviewText("Lake weekend", field: "native.overview.trip.name", editor: editor, in: app, replacing: false)
         enterOverviewText("250", field: "native.overview.trip.budget", editor: editor, in: app, replacing: false)
-        let link = app.buttons["native.overview.trip.link"]
+        let link = app.shellElement(editor).buttons["native.overview.trip.link"]
         revealOverviewEditor(link, editor: editor, in: app); link.tap()
         let source = app.switches.matching(
             NSPredicate(
@@ -188,7 +193,8 @@ final class NativeOverviewTests: XCTestCase {
             revealOverviewEditor(input, editor: editor, in: app)
             XCTAssertEqual(input.value as? String, value, "Accepted trip edits must survive relaunch.")
         }
-        revealOverviewEditor(link, editor: editor, in: app); link.tap()
+        let restoredLink = app.shellElement(editor).buttons["native.overview.trip.link"]
+        revealOverviewEditor(restoredLink, editor: editor, in: app); restoredLink.tap()
         let restoredSource = app.switches[sourceIdentity]
         XCTAssertTrue(restoredSource.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(
@@ -232,8 +238,9 @@ final class NativeOverviewTests: XCTestCase {
             ShellLaunch.russian + ShellLaunch.largestText
                 + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         capture(app, name: "Overview Russian AX5")
+        let mode = app.segmentedControls["native.overview.mode"]
+        reveal(mode, in: app); XCTAssertTrue(mode.exists)
         let hidden = shellContextItem(.overview, in: app)
         XCTAssertTrue(hidden.waitForExistence(timeout: shellTimeout)); hidden.tap()
         capture(app, name: "Overview hidden Russian AX5")
@@ -375,8 +382,46 @@ private extension NativeOverviewTests {
     func revealOverviewEditor(_ element: XCUIElement, editor: String, in app: XCUIApplication) {
         let form = app.shellElement(editor)
         XCTAssertTrue(form.waitForExistence(timeout: shellTimeout))
-        for _ in 0..<8 where !element.isHittable { form.swipeUp() }
-        XCTAssertTrue(element.exists && element.isHittable)
+        func viewport() -> CGRect {
+            var frame = form.frame.intersection(app.windows.firstMatch.frame)
+            let keyboard = app.keyboards.firstMatch
+            if keyboard.exists, keyboard.frame.intersects(frame) {
+                frame.size.height = max(0, keyboard.frame.minY - frame.minY)
+            }
+            return frame.isNull || frame.isEmpty ? frame : frame.insetBy(dx: 0, dy: 4)
+        }
+        for _ in 0..<8 {
+            let visible = viewport()
+            guard !visible.isNull, !visible.isEmpty else { break }
+            if element.exists {
+                let target = element.frame
+                if element.isHittable && visible.contains(target) { return }
+                if target.minY < visible.minY {
+                    form.swipeDown()
+                } else if target.maxY > visible.maxY {
+                    form.swipeUp()
+                } else {
+                    break
+                }
+            } else {
+                form.swipeUp()
+            }
+        }
+        if element.exists && element.isHittable && viewport().contains(element.frame) { return }
+        let target = element.exists ? String(describing: element.frame) : "absent"
+        let keyboard = app.keyboards.firstMatch
+        let keyboardFrame = keyboard.exists ? String(describing: keyboard.frame) : "absent"
+        let geometry = XCTAttachment(
+            string: "editor: \(editor); form: \(form.frame); viewport: \(viewport()); "
+                + "target: \(target); keyboard: \(keyboardFrame)\n" + app.debugDescription)
+        geometry.name = "Unreachable Overview editor control geometry and hierarchy"
+        geometry.lifetime = .keepAlways; add(geometry)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "Unreachable Overview editor control"
+        screenshot.lifetime = .keepAlways; add(screenshot)
+        XCTAssertTrue(
+            element.exists && element.isHittable && viewport().contains(element.frame),
+            "The editor control must be visible inside its current form above the keyboard.")
     }
 
     func enterOverviewText(

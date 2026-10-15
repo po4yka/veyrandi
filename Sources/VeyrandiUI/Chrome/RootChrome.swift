@@ -8,15 +8,11 @@
         let destination: RootDestination
         let isSearchPresented: Binding<Bool>
         @Environment(ShellState.self) private var state
-        @Environment(\.nativeRootHeader) private var rootHeader
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
         @Environment(\.dismissSearch) private var dismissSearch
 
         func body(content: Content) -> some View {
             content
-                .safeAreaInset(edge: .top, spacing: 0) {
-                    if let rootHeader { rootHeader }
-                }
                 .navigationTitle(Text.shell(LocalizedStringKey(destination.titleKey)))
                 .navigationSubtitle(Text(verbatim: state.space.name))
                 .toolbarTitleDisplayMode(.large)
@@ -43,7 +39,7 @@
     }
 
     public extension EnvironmentValues {
-        /// Optional app-level content below each root's native navigation bar.
+        /// Optional app-level first row inside each root's scrollable content.
         @Entry var nativeRootHeader: AnyView?
     }
 

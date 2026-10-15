@@ -7,6 +7,7 @@
     /// Planning reads saved schedules from the same accepted generation as its financial inputs.
     struct PlanningRoot: View {
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeRootHeader) private var rootHeader
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         @State private var draftRecovery: NativePlanningDraftSession?
@@ -18,6 +19,7 @@
 
         var body: some View {
             List {
+                if let rootHeader { rootHeader }
                 Section {
                     Button {
                         if let day = NativeFinancialDay.current(), let end = try? day.adding(days: 365) {

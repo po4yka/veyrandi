@@ -20,6 +20,7 @@
 
     struct NativeOverviewScreen: View {
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeRootHeader) private var rootHeader
         @Environment(ShellState.self) private var shell
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.nativeOverviewContentSession) private var content
@@ -61,6 +62,7 @@
         var body: some View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 28) {
+                    if let rootHeader { rootHeader }
                     monthPicker
                     if content?.failed == true {
                         recovery
@@ -164,7 +166,8 @@
                         let run = Array(visible.dropFirst(index).prefix(while: { $0.kind.isOverviewTile }))
                         LazyVGrid(
                             columns: textSize.isAccessibilitySize
-                                ? [GridItem(.flexible())] : [GridItem(.adaptive(minimum: 160), spacing: 12)],
+                                ? [GridItem(.flexible())]
+                                : [GridItem(.adaptive(minimum: 160), spacing: 12, alignment: .top)],
                             spacing: 12
                         ) {
                             ForEach(run, id: \.kind) { tile in NativeOverviewTile(kind: tile.kind, snapshot: snapshot) }

@@ -91,7 +91,6 @@
                 }
             }
             .chartYScale(domain: lower...upper)
-            .chartPlotStyle { plot in plot.padding(.top, annotationInset) }
             .chartXSelection(value: selectedDate)
             .chartGesture { proxy in
                 SpatialTapGesture().onEnded { proxy.selectXValue(at: $0.location.x) }
@@ -126,7 +125,7 @@
                 }
             }
             .chartYAxis(hidden ? .hidden : .automatic)
-            .frame(height: 190 + annotationInset)
+            .frame(height: 190).padding(.top, annotationInset)
             .accessibilityLabel(Text.shell("Daily expense"))
             .accessibilityIdentifier("native.overview.dailyChart")
             .accessibilityHidden(hidden)
