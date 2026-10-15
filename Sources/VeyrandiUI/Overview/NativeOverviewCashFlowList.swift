@@ -1,6 +1,7 @@
 #if os(iOS)
     import SwiftUI
     import VeyrandiApplication
+    import VeyrandiCore
 
     struct NativeOverviewCashFlowList: View {
         let snapshot: NativeOverviewSnapshot
