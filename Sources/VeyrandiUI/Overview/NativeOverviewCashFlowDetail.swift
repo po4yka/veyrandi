@@ -16,7 +16,7 @@
                             OverviewPresentation.coveredPeriod(snapshot.query), locale: locale)
                             + " · " + snapshot.query.reportingCurrency.code
                     )
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                     NativeOverviewCashFlowTotals(snapshot: snapshot)
                     NativeOverviewCashFlow(snapshot: snapshot, lead: false, showSummary: false, motion: motion)
                 }

@@ -136,10 +136,11 @@
                 } label: {
                     OverviewSectionTitle(key: "Upcoming")
                 }
-                Text.shell("Next 14 days").font(.caption).foregroundStyle(.secondary)
+                Text.shell("Next 14 days").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                 NativeOverviewUpcomingSummary(items: snapshot.upcoming)
                 Text.shell("\(snapshot.upcoming.count) upcoming items").font(.subheadline)
-                Text.shell("Schedule estimates do not confirm payment.").font(.subheadline).foregroundStyle(.secondary)
+                Text.shell("Schedule estimates do not confirm payment.").font(.subheadline).foregroundStyle(
+                    OverviewColors.secondaryLabel)
                 if snapshot.upcoming.isEmpty {
                     Text.shell("No upcoming payments")
                     Button {
@@ -205,11 +206,10 @@
                     VStack(alignment: .leading, spacing: 6) {
                         Text(verbatim: hidden ? Localizer(locale: locale)("Payment") : title)
                         Text.shell(item.kind == .recorded ? "Recorded" : "Scheduled")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                         if let date = NativeFinancialDay.display(item.date) {
                             Text(date, format: .dateTime.weekday().day().month()).font(.subheadline).foregroundStyle(
-                                .secondary
-                            )
+                                OverviewColors.secondaryLabel)
                         }
                     }
                     Spacer()

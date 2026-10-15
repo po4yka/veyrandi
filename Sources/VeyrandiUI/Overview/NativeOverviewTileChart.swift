@@ -49,7 +49,9 @@
                 }
             }
             .chartXAxis {
-                AxisMarks(values: .stride(by: .day)) { _ in AxisValueLabel(format: .dateTime.weekday(.narrow)) }
+                AxisMarks(values: .stride(by: .day)) { _ in
+                    AxisValueLabel(format: .dateTime.weekday(.narrow)).foregroundStyle(OverviewColors.secondaryLabel)
+                }
             }
             .chartYAxis(.hidden)
         }
@@ -102,7 +104,9 @@
                 }
             }
             .chartXAxis {
-                AxisMarks(values: .stride(by: .month)) { _ in AxisValueLabel(format: .dateTime.month(.narrow)) }
+                AxisMarks(values: .stride(by: .month)) { _ in
+                    AxisValueLabel(format: .dateTime.month(.narrow)).foregroundStyle(OverviewColors.secondaryLabel)
+                }
             }
             .chartYAxis(.hidden)
         }

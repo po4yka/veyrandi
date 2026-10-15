@@ -81,7 +81,7 @@
                         .lineStyle(.init(lineWidth: 1, dash: [4, 4]))
                         .foregroundStyle(colors.neutral)
                         .annotation(position: .trailing) {
-                            Text.shell("avg").font(.caption).foregroundStyle(.secondary)
+                            Text.shell("avg").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                         }
                 }
             }
@@ -101,7 +101,9 @@
             }
             .chartOverlay { proxy in NativeOverviewChartHover(proxy: proxy, snapshot: snapshot, preview: $preview) }
             .chartXAxis {
-                AxisMarks(values: axisDates) { _ in AxisValueLabel(format: .dateTime.day()) }
+                AxisMarks(values: axisDates) { _ in
+                    AxisValueLabel(format: .dateTime.day()).foregroundStyle(OverviewColors.secondaryLabel)
+                }
             }
             .chartYAxis {
                 AxisMarks(position: .trailing) { value in
@@ -114,7 +116,7 @@
                                     .locale(locale).precision(.fractionLength(0))
                             )
                         }
-                    }
+                    }.foregroundStyle(OverviewColors.secondaryLabel)
                 }
             }
             .chartYAxis(hidden ? .hidden : .automatic)

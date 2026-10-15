@@ -37,7 +37,7 @@
                 scopeCaption
                 OverviewAmount(money: amount, prominent: true, signed: kind == .netWorth, estimated: estimated)
                 if kind == .goals, let goalTarget {
-                    OverviewAmount(money: goalTarget).foregroundStyle(.secondary)
+                    OverviewAmount(money: goalTarget).foregroundStyle(OverviewColors.secondaryLabel)
                 }
                 NativeOverviewTileChart(kind: kind, snapshot: snapshot)
                 if !hidden {
@@ -51,9 +51,11 @@
 
         @ViewBuilder private var scopeCaption: some View {
             if [.liabilities, .assets].contains(kind), let date = NativeFinancialDay.display(snapshot.capital.asOf) {
-                Text(date, format: .dateTime.day().month().year()).font(.subheadline).foregroundStyle(.secondary)
+                Text(date, format: .dateTime.day().month().year()).font(.subheadline).foregroundStyle(
+                    OverviewColors.secondaryLabel)
             } else {
-                Text.shell(LocalizedStringKey(scopeKey)).font(.subheadline).foregroundStyle(.secondary)
+                Text.shell(LocalizedStringKey(scopeKey)).font(.subheadline).foregroundStyle(
+                    OverviewColors.secondaryLabel)
             }
         }
 
@@ -106,7 +108,8 @@
         @ViewBuilder private var caption: some View {
             switch kind {
             case .week:
-                Text.shell("Change from the same days last week").font(.caption).foregroundStyle(.secondary)
+                Text.shell("Change from the same days last week").font(.caption).foregroundStyle(
+                    OverviewColors.secondaryLabel)
                 OverviewAmount(
                     money: OverviewPresentation.money(snapshot.week.change), signed: true,
                     estimated: snapshot.week.isEstimated)
@@ -126,15 +129,15 @@
                                 category.compactPercent, locale: locale, compact: true
                             )
                         )
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(OverviewColors.secondaryLabel)
                     }
                     .font(.caption)
                 }
             case .netWorth:
-                Text.shell("Cash flow").font(.caption).foregroundStyle(.secondary)
+                Text.shell("Cash flow").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                 OverviewAmount(
                     money: snapshot.capital.cashFlow, signed: true, estimated: snapshot.capital.isEstimated)
-                Text.shell("Valuation change").font(.caption).foregroundStyle(.secondary)
+                Text.shell("Valuation change").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                 OverviewAmount(
                     money: snapshot.capital.valuationChange, signed: true, estimated: snapshot.capital.isEstimated)
             case .assets:
@@ -155,15 +158,16 @@
                     OverviewAmount(money: change.amount, signed: true, estimated: change.isEstimated)
                     if let date = NativeFinancialDay.display(change.basisDate) {
                         Text.shell("Change since \(date.formatted(.dateTime.locale(locale).day().month().year()))")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                     }
                 }
             case .goals:
-                Text.shell("To go").font(.caption).foregroundStyle(.secondary)
+                Text.shell("To go").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                 OverviewAmount(money: OverviewPresentation.money(completeGoal?.value?.needed))
             default:
                 if let date = NativeFinancialDay.display(snapshot.query.today) {
-                    Text(date, format: .dateTime.day().month()).font(.caption).foregroundStyle(.secondary)
+                    Text(date, format: .dateTime.day().month()).font(.caption).foregroundStyle(
+                        OverviewColors.secondaryLabel)
                 }
             }
         }

@@ -32,7 +32,7 @@
                     Text.shell(
                         content?.value?.trips.isEmpty == false ? "No active trips or events" : "No trips or events yet"
                     )
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(OverviewColors.secondaryLabel)
                     Button {
                         creating = true
                     } label: {
@@ -84,7 +84,7 @@
                     } label: {
                         Text.shell("Linked records")
                     }
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                 }
             }
             .padding(.horizontal, 8).padding(.bottom, 8)
@@ -126,7 +126,7 @@
                         VStack(alignment: .leading) {
                             if hidden { Text.shell("Trip or event") } else { Text(verbatim: trip.definition.name) }
                             NativeOverviewDateRange(period: trip.definition.dates).font(.caption).foregroundStyle(
-                                .secondary)
+                                OverviewColors.secondaryLabel)
                             if trip.isClosed { Text.shell("Closed").font(.caption) }
                         }
                     }

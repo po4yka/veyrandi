@@ -129,6 +129,10 @@
     }
 
     struct OverviewColors {
+        static var secondaryLabel: Color {
+            Color("ShellSecondaryLabel", bundle: .module)
+        }
+
         let palette: NativePalette
         var prefix: String {
             ShellTint.assetName(for: palette).replacingOccurrences(of: "Tint", with: "")

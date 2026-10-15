@@ -38,7 +38,8 @@
                     NativeOverviewShareStrip(
                         categories: (try? NativeOverviewProjection.chartCategories(categories)) ?? []
                     )
-                    Text.shell("Share of recorded expense").font(.subheadline).foregroundStyle(.secondary)
+                    Text.shell("Share of recorded expense").font(.subheadline).foregroundStyle(
+                        OverviewColors.secondaryLabel)
                     if categories.isEmpty {
                         Text.shell("No spending in this period")
                     }
@@ -72,7 +73,7 @@
                             ?? Localizer(locale: locale)(category.isOther ? "Other" : "Uncategorized")
                     )
                     Text(verbatim: OverviewPresentation.percentage(category.percent, locale: locale))
-                        .font(.subheadline).foregroundStyle(.secondary)
+                        .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                 }
                 Spacer()
                 OverviewAmount(

@@ -104,7 +104,7 @@
             if let snapshot = current {
                 if !snapshot.gaps.isEmpty {
                     Text.shell("Some values are unavailable. Open the source to check its basis.")
-                        .font(.subheadline).foregroundStyle(.secondary)
+                        .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                 }
                 dashboard(snapshot)
                     .environment(\.nativeOverviewReferenceDate, referenceDate ?? now)

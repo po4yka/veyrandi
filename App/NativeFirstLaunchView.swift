@@ -148,7 +148,8 @@ struct NativeOverviewDemoBanner: View {
             Text("Example data", bundle: VeyrandiTypography.localizationBundle)
                 .font(.subheadline.bold()).accessibilityIdentifier("native.overview.demo.label")
             Text("Example date: 24 September 2026", bundle: VeyrandiTypography.localizationBundle)
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(
+                    Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
         }
     }
     private var startButton: some View {

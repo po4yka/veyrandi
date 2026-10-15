@@ -104,7 +104,7 @@
                 )
                 if let selected {
                     Text.shell("\(snapshot.days.first { $0.date == selected }?.eventIDs.count ?? 0) records")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                     NavigationLink {
                         NativeOverviewSourceRecords(
                             eventIDs: Set(snapshot.days.first { $0.date == selected }?.eventIDs ?? []),
@@ -154,7 +154,7 @@
                     )
                     .accessibilityIdentifier("native.overview.day.amount")
                 } else {
-                    Text.shell("Daily average").font(.subheadline).foregroundStyle(.secondary)
+                    Text.shell("Daily average").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                     OverviewAmount(
                         money: snapshot.report.value?.flowTotalsComplete == true
                             ? OverviewPresentation.money(snapshot.report.value?.totals.averageDailySpending) : nil,
@@ -166,7 +166,7 @@
                     verbatim: OverviewPresentation.period(coveredPeriod, locale: locale) + " · "
                         + snapshot.query.reportingCurrency.code
                 )
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
                 readoutParts
             }
         }

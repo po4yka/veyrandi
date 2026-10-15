@@ -37,7 +37,7 @@
                     .accessibilityIdentifier("native.overview.insight.open")
                 } else {
                     Text.shell("Compare a purchase price with your net earnings and paid hours.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(OverviewColors.secondaryLabel)
                     Button {
                         creating = true
                     } label: {
@@ -95,7 +95,7 @@
                 if hidden {
                     Text.shell("Amounts are hidden")
                 } else if let shown = shownHours {
-                    Text.shell("Work hours").font(.subheadline).foregroundStyle(.secondary)
+                    Text.shell("Work hours").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                     Text(verbatim: formatted(shown))
                         .font(VeyrandiTypography.font(.hero)).monospacedDigit()
                         .lineLimit(1).minimumScaleFactor(min(1, bodyPointSize / heroPointSize))
@@ -108,14 +108,16 @@
                     if let incomeEquivalent {
                         let spoken = formatted(incomeEquivalent, spoken: true)
                         Text.shell("\(formatted(incomeEquivalent)) of the supplied period's net earnings")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(OverviewColors.secondaryLabel)
                             .accessibilityLabel(Text.shell("\(spoken) of the supplied period's net earnings"))
                     }
-                    Text.shell("Based on your supplied net earnings and paid hours.").foregroundStyle(.secondary)
+                    Text.shell("Based on your supplied net earnings and paid hours.").foregroundStyle(
+                        OverviewColors.secondaryLabel)
                 } else {
                     Text.shell("The work equivalent is incomplete. Check the inputs and exchange rates.")
                 }
-                NativeOverviewDateRange(period: work.period).font(.subheadline).foregroundStyle(.secondary)
+                NativeOverviewDateRange(period: work.period).font(.subheadline).foregroundStyle(
+                    OverviewColors.secondaryLabel)
             }
         }
     }
@@ -202,9 +204,9 @@
                 }
                 NativeOverviewDateRange(period: work.period)
                 Text.shell("Work hours equal purchase price divided by net earnings, multiplied by paid hours.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
                 Text.shell("These personal inputs do not record income or a purchase.")
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
             } header: {
                 Text.shell("Calculation basis")
             }
