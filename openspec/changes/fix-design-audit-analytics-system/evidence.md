@@ -50,3 +50,9 @@ Declined findings are listed here with the reason.
 - Cause: the recovery lane rule at the end of the stylesheet matched every dialog that contains an `sr-` action, and the Settings root has one; the rule sets `overflow-wrap: anywhere` and `min-width: 0` on every value. The hyphenation came from the label rule (`.grp .cell .k`).
 - Fix: see the handoff section of 2026-10-14. `test_the_recovery_value_rule_does_not_reach_the_settings_root_and_captions_do_not_hyphenate` reads the stylesheet.
 - Green: the render audit reports 0 findings for the 14 pages listed in the handoff (EN, and RU at xxL): `sweep.py` output, `.local-output/fix-as/sw-*.json`; the audit module passes.
+
+## AS-8 The income chip mark
+
+- Red: `test_the_income_chip_takes_the_positive_tone_because_no_income_category_token_exists`: `echip('income')` and `chip('income', 'Income')` referenced `var(--c-income)` in both chip styles, and the sticker face took `--fb:var(--c-income)`.
+- Fix: see the handoff section of 2026-10-14.
+- Green: the audit module. Color gates: see the closing checks.

@@ -225,6 +225,22 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
         self.assertRegex(css, r"\.sr-content \.cell \.v,\.app \[role=dialog\]:has\(\.nav \[data-action\^=sr-\]\) \.cell \.v\{")
         self.assertRegex(css, r"\.grp \.cell \.k small\{[^}]*hyphens:manual")
 
+    # AS-8
+    def test_the_income_chip_takes_the_positive_tone_because_no_income_category_token_exists(self):
+        self.assert_script("""
+            for (const style of ['sticker', 'flat']) {
+              run("S.chips='" + style + "'");
+              for (const html of [run("echip('income')"), run("chip('income', 'Income')")]) {
+                assert.ok(!/--c-income/.test(html), style + ': no reference to a token that does not exist: ' + html.slice(0, 160));
+                assert.ok(/--chipc:var\\(--pos\\)/.test(html), style + ': the positive tone');
+              }
+            }
+            run("S.chips='sticker'");
+            assert.ok(/--fb:var\\(--pos\\)/.test(run("echip('income')")), 'the sticker face takes the same tone');
+        """)
+        css = MOCKUP.read_text(encoding="utf-8")
+        self.assertNotIn("--c-income:", css, "income has no category color token")
+
 
 if __name__ == "__main__":
     unittest.main()

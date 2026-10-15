@@ -3089,9 +3089,11 @@ function categoryLeadMark(id) {
   return entityMark({ icon: c[1], color: income || neutral ? '' : `var(--c-${id})`, pos: income, neutral, lg: true });
 }
 /* Inline chip of the summary sentence. Sticker: a die-cut tile in the category color with a white keyline and a soft shadow, tilted, overlapping the pill (owner proposal). */
+const chipTone = (id) => (id === 'income' ? 'var(--pos)' : `var(--c-${id || 'uncat'})`); /* AS-8: no --c-income token exists, so the income chip took no color and showed a white glyph on a near-white disc; income takes the positive tone, like its row tile */
 function chip(id, text) {
-  if (S.chips === 'sticker') return `<span class="chip sticker" style="--chipc:var(--c-${id})"><i class="stk" aria-hidden="true">${lc(CAT[id][1])}</i>${esc(tr(text))}</span>`;
-  return `<span class="chip" style="--chipc:var(--c-${id})">${lc(CAT[id][1])}${esc(tr(text))}</span>`;
+  const tone = chipTone(id);
+  if (S.chips === 'sticker') return `<span class="chip sticker" style="--chipc:${tone}"><i class="stk" aria-hidden="true">${lc(CAT[id][1])}</i>${esc(tr(text))}</span>`;
+  return `<span class="chip" style="--chipc:${tone}">${lc(CAT[id][1])}${esc(tr(text))}</span>`;
 }
 const summarySentence = (content, action, category = '') => `<button type="button" class="sent" data-action="${action}" aria-haspopup="dialog"${category ? ` data-summary-category="${category}"` : ''}>${content}</button>`;
 /* ===== entity stickers, ported from card-use-cases.html (chip kinds: category, account, merchant, person, trip, date, count, status, rate, app, space) ===== */
@@ -3141,7 +3143,7 @@ function stkFace(spec, lang) {
   const ON = 'var(--on-identity)', NB = 'var(--c-uncat)', L = 'var(--lead-ink)', FILL = 'var(--stk-fill)';
   switch (spec.kind || 'category') {
     case 'category': {
-      const c = spec.neutral ? NB : `var(--c-${spec.id || 'uncat'})`;
+      const c = spec.neutral ? NB : chipTone(spec.id);
       return { t: 'g', shape: 'sq', bg: c, fg: ON, gc: spec.neutral ? L : c, html: lc(spec.icon || 'circle-dashed') };
     }
     case 'account': return { t: 'g', shape: 'sq', bg: NB, fg: ON, gc: L, html: lc(spec.icon || 'landmark') };
@@ -3211,10 +3213,10 @@ function renderChip(spec, lang, style) {
   /* the flat category keeps the original look; the word wrapper has no box in the capsule */
   if (k === 'category' && style === 'flat') {
     const nc = spec.neutral ? ' neutral' : '';
-    return `<span class="chip${nc}" style="--chipc:var(--c-${spec.id || 'uncat'})">${stkWords(name, lc(spec.icon || 'circle-dashed'))}</span>`;
+    return `<span class="chip${nc}" style="--chipc:${chipTone(spec.id)}">${stkWords(name, lc(spec.icon || 'circle-dashed'))}</span>`;
   }
   const fs = stkFaces(spec, lang, style);
-  const chipc = k === 'category' ? `var(--c-${spec.id || 'uncat'})` : k === 'merchant' && spec.color ? spec.color : 'var(--lead-ink)';
+  const chipc = k === 'category' ? chipTone(spec.id) : k === 'merchant' && spec.color ? spec.color : 'var(--lead-ink)';
   const cls = ['chip', 'cx', style === 'flat' ? '' : 'st-' + style, 'ck-' + k,
     k === 'category' ? (spec.neutral ? 'neutral' : '') : 'cx-ent', fs.length > 1 ? 'cx-n' + fs.length : ''].filter(Boolean).join(' ');
   let mark = '';
