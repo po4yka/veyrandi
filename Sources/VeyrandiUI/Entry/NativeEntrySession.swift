@@ -7,6 +7,8 @@ public import VeyrandiCore
 @MainActor @Observable
 public final class NativeEntrySession {
     public enum Failure: Hashable, Sendable { case draftStorage, invalidInput, unresolved, changedSource }
+    public enum DraftReadState: Hashable, Sendable { case notLoaded, ready, failed }
+    public private(set) var draftReadState: DraftReadState = .notLoaded
     public private(set) var defaults: NativeEntryDefaults?
     public private(set) var defaultsUnavailable = false
     public private(set) var inputMode: NativeEntryMode = .fullForm
@@ -20,12 +22,6 @@ public final class NativeEntrySession {
     @ObservationIgnored private var inputWriter: Task<Void, Never>?
     public let ledger: NativeLedgerSession
     public init(ledger: NativeLedgerSession) { self.ledger = ledger }
-
-    public func loadDrafts() async {
-        do { retained = try await ledger.draftStore.read(spaceID: ledger.spaceID); failure = nil } catch {
-            failure = .draftStorage
-        }
-    }
 
     @discardableResult
     public func loadDefaults() async -> Bool {
@@ -43,7 +39,7 @@ public final class NativeEntrySession {
         date: FinancialDate, kind: NativeEntryKind = .expense, locale: Locale = .current,
         mode: NativeEntryMode = .fullForm
     ) async {
-        guard !busy, draft == nil || saved else { return }
+        guard draftReadState == .ready, !busy, draft == nil || saved else { return }
         busy = true
         defer { busy = false }
         let loaded = await loadDefaults()
@@ -61,7 +57,7 @@ public final class NativeEntrySession {
     }
 
     public func repeatRecent(_ operation: NativeEntryRecentOperation, date: FinancialDate, locale: Locale) async {
-        guard !busy, draft == nil || saved, let book = ledger.book else { return }
+        guard draftReadState == .ready, !busy, draft == nil || saved, let book = ledger.book else { return }
         busy = true
         defer { busy = false }
         do {
@@ -227,6 +223,16 @@ public final class NativeEntrySession {
 }
 
 extension NativeEntrySession {
+    public func loadDrafts() async {
+        draftReadState = .notLoaded
+        do {
+            retained = try await ledger.draftStore.read(spaceID: ledger.spaceID)
+            draftReadState = .ready; failure = nil
+        } catch {
+            draftReadState = .failed; failure = .draftStorage
+        }
+    }
+
     private func persist(_ value: NativeEntryDraft) async {
         do { try await ledger.draftStore.save(value); failure = nil } catch { failure = .draftStorage }
     }

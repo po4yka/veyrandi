@@ -69,7 +69,7 @@
                     let loaded = await entry?.loadDefaults() == true
                     if loaded, let mode = entry?.defaults?.mode, mode != .chooseMethod, let date = today {
                         await entry?.start(date: date, locale: locale, mode: mode)
-                        openForm()
+                        if entry?.draft != nil, entry?.saved == false { openForm() }
                     }
                 }
             }
@@ -83,7 +83,7 @@
                         Task {
                             guard let date = today else { return }
                             await entry.start(date: date, locale: locale)
-                            openForm()
+                            if entry.draft != nil, !entry.saved { openForm() }
                         }
                     } label: {
                         Label {
@@ -93,7 +93,7 @@
                         }
                     }
                     .accessibilityIdentifier("native.entry.manual")
-                    .disabled(entry.failure == .draftStorage)
+                    .disabled(entry.busy || entry.draftReadState != .ready)
                 }
                 retainedDrafts(entry)
                 if let date = today { NativeEntryRecentList(entry: entry, date: date, open: openForm) }
@@ -170,7 +170,7 @@
             }
         }
         @ViewBuilder private func draftFailure(_ entry: NativeEntrySession) -> some View {
-            if entry.failure == .draftStorage {
+            if entry.draftReadState == .failed || entry.failure == .draftStorage {
                 Section {
                     Text.shell("Your drafts could not be opened. Retry before starting another record.")
                     Button {

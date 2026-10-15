@@ -23,7 +23,7 @@
                         Button {
                             Task {
                                 await entry.repeatRecent(operation, date: date, locale: locale)
-                                if entry.draft != nil { open() }
+                                if entry.draftReadState == .ready, entry.draft != nil, !entry.saved { open() }
                             }
                         } label: {
                             VStack(alignment: .leading) {
@@ -45,6 +45,7 @@
                             }
                         }
                         .accessibilityIdentifier("native.entry.recent.\(operation.event.id.rawValue.uuidString)")
+                        .disabled(entry.busy || entry.draftReadState != .ready)
                     }
                 } header: {
                     Text.shell("Repeat recent")

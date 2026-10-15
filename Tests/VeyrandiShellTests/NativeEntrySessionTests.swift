@@ -138,6 +138,8 @@ private actor EntryTestDefaultsStore: NativeEntryDefaultsStore {
     }
 }
 
+private typealias EntryHarness = (NativeEntrySession, EntryTestRepository, EntryTestDraftStore)
+
 @MainActor
 struct NativeEntrySessionTests {
     @Test func budgetReviewDoesNotInheritAnotherPausedCommandUnknownOutcome() async throws {
@@ -295,7 +297,7 @@ struct NativeEntrySessionTests {
             read: read, deviceID: ledger.deviceID, at: Date())
     }
 
-    private func harness() async throws -> (NativeEntrySession, EntryTestRepository, EntryTestDraftStore) {
+    private func harness(useReadFailureStore: Bool = false) async throws -> EntryHarness {
         let space = SpaceID(), instant = Date(timeIntervalSince1970: 1_790_208_000)
         let date = try FinancialDate(year: 2026, month: 9, day: 24)
         let setup = NativeAccountSetup()
@@ -306,13 +308,17 @@ struct NativeEntrySessionTests {
         let repository = try EntryTestRepository(book), drafts = EntryTestDraftStore()
         let defaults = EntryTestDefaultsStore(try .init(defaultUnits: [.init(spaceID: space, id: setup.unitID)]))
         let reviews = NativeTestReviewStore()
+        let draftStore: any NativeEntryDraftStore
+        if useReadFailureStore { draftStore = EntryReadFailureStore(base: drafts) } else { draftStore = drafts }
         let ledger = NativeLedgerSession(
-            repository: repository, draftStore: drafts, entryDefaultsStore: defaults,
+            repository: repository, draftStore: draftStore,
+            entryDefaultsStore: defaults,
             reviewStore: reviews, planningDraftStore: EntryReadonlyPlanningStore(),
             executor: NativeTestReviewedExecutor(repository: repository, reviews: reviews),
             spaceID: space, deviceID: UUID())
         await ledger.load()
         let entry = NativeEntrySession(ledger: ledger)
+        await entry.loadDrafts()
         await entry.start(date: date, locale: .init(identifier: "en_US"))
         await entry.change {
             $0.amountText = "12.50"; $0.note = "Retained"
@@ -558,5 +564,77 @@ private actor EntryReadonlyPlanningStore: NativePlanningDraftStore {
     }
     func discard(_ draft: NativePlanningDraft, expectedRevision: Revision) async throws {
         throw DomainValidationError.invalidState("planning writes unavailable in this entry fixture")
+    }
+}
+
+/// Fails the family read while keeping exact new-ID writes operational.
+/// This seam exercises session recovery; it does not claim a real disk failure.
+private actor EntryReadFailureStore: NativeEntryDraftStore {
+    let base: EntryTestDraftStore
+    private var readsFail = false
+    init(base: EntryTestDraftStore) { self.base = base }
+    func failReads(_ value: Bool) { readsFail = value }
+    func read(spaceID: SpaceID) async throws -> [NativeEntryDraft] {
+        guard !readsFail else { throw EntryTestFailure.read }
+        return await base.read(spaceID: spaceID)
+    }
+    func save(_ draft: NativeEntryDraft) async throws { try await base.save(draft) }
+    func remove(id: UUID, spaceID: SpaceID) async throws { try await base.remove(id: id, spaceID: spaceID) }
+}
+
+extension NativeEntrySessionTests {
+    @Test(arguments: [NativeEntryMode.chooseMethod, .amountFirst, .fullForm])
+    func failedDraftReadBlocksEveryNewEntryModeUntilSuccessfulRetry(mode: NativeEntryMode) async throws {
+        let (entry, repository, drafts) = try await harness(useReadFailureStore: true)
+        let date = try #require(entry.draft?.date)
+        #expect(await entry.discard())
+        let storage = try #require(entry.ledger.draftStore as? EntryReadFailureStore)
+        let originalBook = entry.ledger.book
+        await storage.failReads(true)
+        await entry.loadDrafts()
+        #expect(entry.failure == .draftStorage)
+        await entry.start(date: date, locale: .init(identifier: "en_US"), mode: mode)
+        #expect(entry.draft == nil)
+        #expect(entry.failure == .draftStorage)
+        #expect(await drafts.read(spaceID: entry.ledger.spaceID).isEmpty)
+        #expect(entry.ledger.book == originalBook)
+        #expect(await repository.commands.isEmpty)
+        await storage.failReads(false)
+        await entry.loadDrafts()
+        await entry.start(date: date, locale: .init(identifier: "en_US"), mode: mode)
+        #expect(entry.draft?.amountText.isEmpty == true)
+        #expect(entry.inputMode == mode)
+        #expect(entry.failure == nil)
+        #expect(await drafts.read(spaceID: entry.ledger.spaceID).count == 1)
+    }
+
+    @Test func failedDraftReadCannotBeClearedByRepeatingRecentIntoANewDraft() async throws {
+        let (entry, repository, drafts) = try await harness(useReadFailureStore: true)
+        let date = try #require(entry.draft?.date)
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        #expect(entry.saved)
+        let original = try #require(entry.draft)
+        let originalBook = try #require(entry.ledger.book)
+        let recent = try #require(NativeEntryRecentOperation.recent(in: originalBook, asOf: date).first)
+        let storage = try #require(entry.ledger.draftStore as? EntryReadFailureStore)
+        await storage.failReads(true)
+        await entry.loadDrafts()
+        await entry.repeatRecent(recent, date: date, locale: .init(identifier: "en_US"))
+        #expect(entry.draft == original)
+        #expect(entry.saved)
+        #expect(entry.failure == .draftStorage)
+        #expect(await drafts.read(spaceID: entry.ledger.spaceID).isEmpty)
+        #expect(entry.ledger.book == originalBook)
+        #expect(await repository.commands.count == 1)
+        await storage.failReads(false)
+        await entry.loadDrafts()
+        await entry.repeatRecent(recent, date: date, locale: .init(identifier: "en_US"))
+        #expect(!entry.saved)
+        #expect(entry.draft?.template == recent.event)
+        #expect(entry.draft?.prepared == nil)
+        #expect(entry.failure == nil)
+        #expect(await drafts.read(spaceID: entry.ledger.spaceID).count == 1)
+        #expect(entry.ledger.book == originalBook)
+        #expect(await repository.commands.count == 1)
     }
 }

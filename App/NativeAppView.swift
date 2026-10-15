@@ -134,7 +134,8 @@ struct NativeAppView: View {
                 repository: repository.ledger, model: NativeAnalysisComposition.model(), history: repository.history
             ))
         ledger = NativeLedgerSession(
-            repository: repository.ledger, draftStore: repository.drafts,
+            repository: repository.ledger,
+            draftStore: NativeEntryDraftReadComposition.store(repository.drafts, configuration: selected),
             entryDefaultsStore: preferences.entryDefaults, reviewStore: repository.reviews,
             planningDraftStore: repository.planningDrafts, executor: repository.executor,
             spaceID: selected.activeSpaceID, deviceID: selected.deviceID)
