@@ -1998,7 +1998,8 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 /* detail pane */
 .ipd-detail{position:absolute;top:0;right:0;bottom:0;width:var(--ipd-dw);z-index:11;overflow:hidden;background:var(--bg);box-shadow:inset .5px 0 0 var(--sep)}
 .app.ipd .ipd-detail .scroll,.app.ipd .ipd-detail .edge,.app.ipd .ipd-detail .toolbar{left:0;right:0}
-.app.ipd .edge{height:86px} /* the iPad toolbar row ends at y = 86 */
+.app.ipd .edge{height:116px}.app.ipd.xl .edge{height:124px} /* the band covers the whole toolbar row (IP-03): the row ends at y = 116, at xxL at y = 119, so no row shows through behind a button or the title */
+.app.ipd[data-lt="off"]>.toolbar .ttl{display:none} /* the list pane of Transactions has no room for the inline title between the toggle and the buttons; the sidebar names the screen */
 .app.ipd .ipd-detail .edge{opacity:0;--edge:var(--bg)}
 .app.ipd .ipd-detail.scrolled .edge{opacity:1}
 .app.ipd .ipd-detail.in-lead .edge{--edge:var(--lead)}
@@ -20089,6 +20090,7 @@ const IPD_PROFILES = {
 Object.assign(PROFILES, IPD_PROFILES);
 /* IPD.col is true while a chart is built inside a column (the width of a column, not of the lead); IPD.inner guards the toolbar wrapper; IPD.dscroll keeps the scroll of the detail pane per record */
 const IPD = { col: false, inner: false, dscroll: {} };
+UI.ipdAuto = null; /* the record that the detail pane shows by default (IP-04), as a UI.page value; a chosen record clears it */
 UI.ipdSb = null; /* the sidebar choice: 'open', 'closed', or null for the default of the width; it survives resize and rotation */
 
 /* ----- size classes and sidebar state ----- */
@@ -20133,7 +20135,7 @@ const ipdAppClass = () => (ipdRegular() ? ' ipd' : '');
 function ipdAppAttrs() {
   if (!ipdRegular()) return '';
   const cap = ipdCap(), cols = ipdCols();
-  return ` data-wc="regular" data-sb="${ipdSidebarMode()}" data-sb-open="${ipdSbShown()}" data-cols="${cols}" data-panes="${ipdTwoPane() ? 2 : 1}"${cap ? ` data-cap="${cap}"` : ''} style="--ipd-sb:${ipdSbInline() ? IPD_SIDEBAR_W : 0}px;--ipd-dw:${ipdDetailW()}px;--ipd-cols:${cols}"`;
+  return ` data-wc="regular" data-sb="${ipdSidebarMode()}" data-sb-open="${ipdSbShown()}" data-cols="${cols}" data-panes="${ipdTwoPane() ? 2 : 1}"${cap ? ` data-cap="${cap}"` : ''}${ipdTwoPane() && (ipdListW() < 400 || S.size === 'xxL') ? ' data-lt="off"' : ''} style="--ipd-sb:${ipdSbInline() ? IPD_SIDEBAR_W : 0}px;--ipd-dw:${ipdDetailW()}px;--ipd-cols:${cols}"`;
 }
 
 /* ----- sidebar and toolbar ----- */
@@ -20288,9 +20290,16 @@ function ipdAfterRender() {
 const ipdAfterRenderPrev = stAfterRender;
 stAfterRender = () => { ipdAfterRenderPrev(); ipdAfterRender(); };
 const ipdRenderPrev = render;
-render = function (...args) { const d = document.getElementById('ipd-dscroll'); if (d) IPD.dscroll[d.dataset.view] = d.scrollTop; return ipdRenderPrev.apply(this, args); }; /* the detail pane keeps its scroll per record */
+render = function (...args) {
+  const d = document.getElementById('ipd-dscroll'); if (d) IPD.dscroll[d.dataset.view] = d.scrollTop; /* the detail pane keeps its scroll per record */
+  if (UI.ipdAuto && (UI.page !== UI.ipdAuto || !ipdTwoPane())) { if (UI.page === UI.ipdAuto) UI.page = null; UI.ipdAuto = null; } /* the default record leaves with the two panes, and a record that the person chose is no default */
+  const out = ipdRenderPrev.apply(this, args);
+  const first = ipdTwoPane() && !UI.page && !REC.sel.on && !hiddenAmounts && !UI.sheet && !UI.menu && document.querySelector('#scroll .row-main[data-action^="record:"]');
+  if (first) { UI.page = first.dataset.action; UI.ipdAuto = UI.page; return ipdRenderPrev.apply(this, args); } /* IP-04: the detail pane never opens empty while the list has a record; the newest row is the default, kept in UI.page so that every detail command works on it */
+  return out;
+};
 const ipdOpenRecordPrev = openRecord;
-openRecord = function (id, el) { ipdOpenRecordPrev(id, el); if (ipdTwoPane() && !UI.sheet && UI.page === 'record:' + id) focusAction('record:' + id); }; /* the selection keeps the focus on its row */
+openRecord = function (id, el) { UI.ipdAuto = null; ipdOpenRecordPrev(id, el); if (ipdTwoPane() && !UI.sheet && UI.page === 'record:' + id) focusAction('record:' + id); }; /* the selection keeps the focus on its row */
 
 Object.entries({
   'Hide sidebar': 'Скрыть боковую панель', 'Show sidebar': 'Показать боковую панель', 'Select a record': 'Выберите операцию',

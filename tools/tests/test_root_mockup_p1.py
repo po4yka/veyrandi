@@ -7297,7 +7297,7 @@ console.log(JSON.stringify({ro, hid, other, name: run("stName(stSpace('home'))")
         self.assertNotIn('Personal', data['other']['space'])
 
     # ----- 5 panes -----
-    def test_transactions_shows_the_list_and_an_empty_detail_pane_with_regions(self):
+    def test_transactions_shows_the_list_and_the_newest_record_in_the_detail_pane_with_regions(self):
         data = ibrowser("""
 prof('ipad11l', 'transactions');
 const list = q('#scroll');
@@ -7305,13 +7305,14 @@ console.log(JSON.stringify({panes: q('.app').dataset.panes, cols: q('.app').data
 """)
         self.assertEqual(data['panes'], '2')
         self.assertEqual(data['cols'], '1')
-        self.assertIn('Select a record', data['detail'])
+        self.assertNotIn('Select a record', data['detail'])  # IP-04: the pane opens on the newest record
+        self.assertIn('Vela', data['detail'])
         self.assertEqual(data['role'], 'region')
         self.assertEqual(data['label'], 'Record details')
         self.assertEqual(data['listRole'], 'region')
         self.assertEqual(data['listLabel'], 'Records')
         self.assertGreater(data['rows'], 15)
-        self.assertEqual(data['current'], 0)
+        self.assertEqual(data['current'], 1)
         self.assertIn('--ipd-sb:320px', data['vars'])
         self.assertRegex(data['vars'], r'--ipd-dw:(\d+)px')
         self.assertTrue(data['add'] and data['search'])
@@ -7382,8 +7383,8 @@ prof('ipad11l', 'transactions'); click('record:coffee');
 click('record-menu'); click('record-trash'); click('trash-confirm');
 console.log(JSON.stringify({page: run('UI.page'), detail: q('.ipd-detail').textContent, row: !!q('[data-action="record:coffee"]'), sheet: !!q('[role="dialog"]'), ask: !!q('[role="alertdialog"]')}));
 """)
-        self.assertIsNone(data['page'])
-        self.assertIn('Select a record', data['detail'])
+        self.assertNotEqual(data['page'], 'record:coffee')  # IP-04: the newest record takes the pane
+        self.assertNotIn('Coffee', data['detail'])
         self.assertFalse(data['row'] or data['sheet'] or data['ask'])
 
     def test_the_selection_and_a_draft_entry_survive_every_profile_change(self):
@@ -7743,7 +7744,7 @@ console.log(JSON.stringify({add: !!q('[data-action="add"]'), search: !!q('[data-
     # ----- 11 Russian -----
     def test_russian_sidebar_toggle_and_region_labels(self):
         data = ibrowser("""
-prof('ipad11l', 'transactions');
+prof('ipad11l', 'transactions'); click('more'); click('rec-select-start'); /* the empty pane shows in select mode */
 const out = {links: links().map((l) => l[1]), settings: q('.ipd-sidebar [data-action="st-open"]').textContent.trim(), toggle: q('[data-action="ipd-sidebar-toggle"]').getAttribute('aria-label'), nav: sb().getAttribute('aria-label'), list: q('#scroll').getAttribute('aria-label'), detail: q('.ipd-detail').getAttribute('aria-label'), empty: q('.ipd-detail').textContent, sidebarText: sb().textContent, space: q('.ipd-space').textContent};
 run("S.profile = 'ipad11p'; render()"); out.show = q('[data-action="ipd-sidebar-toggle"]').getAttribute('aria-label');
 click('ipd-sidebar-toggle'); out.overlay = sb().textContent;

@@ -2,8 +2,8 @@
 
 ## 1. Transactions panes
 
-- [ ] 1.1 IP-03 The list toolbar band covers the whole row, and the inline title leaves the list toolbar when it cannot fit
-- [ ] 1.2 IP-04 A regular-width Transactions screen opens on the newest record
+- [x] 1.1 IP-03 The list toolbar band covers the whole row, and the inline title leaves the list toolbar when it cannot fit
+- [x] 1.2 IP-04 A regular-width Transactions screen opens on the newest record
 
 ## 2. Dashboard columns
 
