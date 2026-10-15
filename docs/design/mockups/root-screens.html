@@ -168,7 +168,7 @@ aside h2:first-child{margin-top:0}
  /* R2S-08: a large title wraps between words and never inside a word; one word that is wider than the line shrinks to fit, down to 0.7 (fitTitles), so critical text neither breaks nor truncates */
 .lead .trow .sp{display:none}
 .stepper{display:inline-flex;align-items:center;font:600 15px var(--font-content);color:var(--lead-ink);font-variant-numeric:tabular-nums;margin-right:0;white-space:nowrap;max-width:100%;flex:none}
-.stepper button{width:44px;height:44px;border:0;background:none;color:var(--tint);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.stepper button{width:44px;height:44px;flex:none;border:0;background:none;color:var(--tint);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.stepper>span{min-width:0;text-align:center}.app.a11y .stepper{white-space:normal} /* the 44 pt target never shrinks; at an accessibility size the period label wraps between words */
 .stepper button .sf{font-size:14px}
 .stepper button[disabled]{color:var(--lead-ink3);cursor:default}
 .lead .asof{font:400 15px var(--font-content);color:var(--lead-ink2)}
@@ -505,7 +505,9 @@ svg.pace .ann-sym{color:var(--lead-neg);fill:currentColor}
 .app.xl{font-size:21px}
 /* Accessibility sizes (R2S-11, visual-system.md; the class is a11y because .ax is the chart axis): body 21 (xxL) becomes 40 at AX3 and 53 at AX5, and the large title 40 (xxL layout) becomes 52 and 60. axScale() multiplies each text size of the xxL layout by the ratio of these tokens. The toolbar, tab bar, and status bar keep their size (Large Content Viewer), and SVG chart text keeps the xxL size. */
 .app.ax3{--ax-body:40;--ax-title:52}.app.ax5{--ax-body:53;--ax-title:60}
-.app.a11y .row-main .tx{flex-basis:calc(100% - 54px)}.app.a11y .row-main .amt{flex:1 0 calc(100% - 54px);margin-left:54px;text-align:left;min-width:0}.app.a11y .row .amt .a{white-space:normal}.app.a11y .row .amt .a .tab{white-space:nowrap} /* an amount at 40 pt or more is wider than the row's free space, so it takes its own line under the text, aligned with it (the glyph column is 40 pt plus the 14 pt gap) */
+.app.a11y .row-main .tx{flex-basis:calc(100% - 54px)}.app.a11y .row-main .amt{flex:1 0 calc(100% - 54px);margin-left:54px;text-align:left;min-width:0}.app.a11y .row .amt .a,.app.a11y .row .amt .b{white-space:normal}.app.a11y .row .amt .a .tab{white-space:nowrap} /* an amount at 40 pt or more is wider than the row's free space, so it takes its own line under the text, aligned with it (the glyph column is 40 pt plus the 14 pt gap) */
+/* Follow-up: at an accessibility size the Cash flow facts and the ring tile text take a line each, so a figure has the whole line before fitFigures() shrinks it */
+.app.a11y .cash-readout .cash-sub{flex-direction:column;align-items:flex-start}.app.a11y .tile-ring{flex-direction:column;align-items:flex-start}
 .app.xl .row .t{font-size:21px}.app.xl .row .s{font-size:16px}.app.xl .row .amt .a{font-size:21px}
 .app.xl .sent{font-size:26px}.app.xl .hero{font-size:56px}.app.xl .hero .cur{font-size:32px}.app.xl .sec .sh h2{font-size:24px}
 .app.xl .lead .cap,.app.xl .lead .cap2,.app.xl .lead .legend{font-size:18px}.app.xl .lead .trow h1{font-size:40px}.app.xl .spacebtn{font-size:18px}.app.xl .stepper{font-size:18px}
@@ -3701,6 +3703,7 @@ function cashPreview(t) {
   svg.classList.toggle('picking', !!t);
   svg.querySelector('.cash-mark').innerHTML = cashMarker(cashModel().g, t);
   readout.innerHTML = cashReadout(t);
+  axScale(readout); fitFigures(readout);
   if (!prefersReducedMotion()) moAnimate(readout, [{ opacity: 0.35 }, { opacity: 1 }], { dur: '--mo-dur-fast' });
   input?.setAttribute('aria-valuetext', cashDayLabel(t || cashDay(TODAY.d)));
 }
@@ -6370,7 +6373,7 @@ function render() {
     });
   }
   fitText();
-  document.fonts?.ready.then(() => { fitHeroes(); fitTitles(); }); /* the embedded faces can decode after the first layout */
+  document.fonts?.ready.then(() => { fitHeroes(); fitTitles(); fitFigures(); }); /* the embedded faces can decode after the first layout */
   observeChipFit();
   lariWatch();
   moPlay(snap);
@@ -6381,12 +6384,12 @@ function render() {
 }
 
 /* Accessibility sizes (R2S-11): each text size of the xxL layout is multiplied by the ratio of the Dynamic Type table (--ax-body over 21, --ax-title over 40; a text of 30 pt or more follows the title). Sizes are read first and written after, so an em-sized child is not scaled twice. */
-function axScale() {
+function axScale(part) { /* part: a node whose children were just drawn in place (the Cash flow readout); the default is the whole app */
   const app = S.ax && typeof getComputedStyle === 'function' ? document.querySelector('.app.a11y') : null;
   if (!app) return;
   const cs = getComputedStyle(app), body = parseFloat(cs.getPropertyValue('--ax-body')) / 21, title = parseFloat(cs.getPropertyValue('--ax-title')) / 40;
   const todo = [];
-  app.querySelectorAll('*').forEach((el) => {
+  (part || app).querySelectorAll('*').forEach((el) => {
     if (el.closest('.tabbar, .status, .toolbar, svg')) return;
     if (!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return;
     const c = getComputedStyle(el), size = parseFloat(c.fontSize), line = parseFloat(c.lineHeight);
@@ -6424,10 +6427,36 @@ function fitTitles() {
     if (h1.scrollWidth > h1.clientWidth + 0.5) h1.style.setProperty('font-size', Math.max(size * 0.7, size * h1.clientWidth / h1.scrollWidth) + 'px', 'important');
   });
 }
+/* Figures and words at accessibility sizes (DESIGN.md sections 2 and 11): text that cannot wrap and is wider than its line (a figure in a sentence, a Cash flow fact, a ring tile figure, one long word) shrinks as one unit down to 0.7 of its size, then keeps shrinking down to the Body size, so a figure never truncates, wraps, or scrolls the page sideways. The size before the fit is kept, so a second pass starts from it. */
+function fitFigures(part) {
+  const app = S.ax && typeof getComputedStyle === 'function' ? document.querySelector('.app.a11y') : null;
+  if (!app) return;
+  const floor = parseFloat(getComputedStyle(app).fontSize) || 17, list = [];
+  (part || app).querySelectorAll(part ? '*' : '#scroll *').forEach((el) => {
+    if (el.closest('svg, .vh') || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return;
+    if (el.dataset.fit0) { el.style.setProperty('font-size', el.dataset.fit0 + 'px', 'important'); el.style.setProperty('line-height', el.dataset.fitLine + 'px', 'important'); }
+    list.push(el);
+  });
+  const edge = (el) => { let box = el; while (box.parentElement && box.parentElement !== app && (getComputedStyle(box).display.startsWith('inline') || /flex|grid/.test(getComputedStyle(box.parentElement).display))) box = box.parentElement; const c = getComputedStyle(box); return box.getBoundingClientRect().right - parseFloat(c.paddingRight) - parseFloat(c.borderRightWidth); };
+  const reach = (el) => { const range = document.createRange(); range.selectNodeContents(el); return Math.max(...[...range.getClientRects()].map((r) => r.right), 0); };
+  list.forEach((el) => {
+    const c = getComputedStyle(el), size = parseFloat(c.fontSize), line = parseFloat(c.lineHeight), least = Math.min(size, floor);
+    let current = size;
+    for (let pass = 0; pass < 4 && current > least + 0.1; pass++) {
+      const right = edge(el), left = el.getBoundingClientRect().left, need = reach(el) - left;
+      if (need <= right - left + 0.5) break;
+      current = Math.max(least, current * (right - left) / need);
+      el.dataset.fit0 = String(size); el.dataset.fitLine = String(Number.isNaN(line) ? size * 1.25 : line);
+      el.style.setProperty('font-size', current + 'px', 'important');
+      if (!Number.isNaN(line)) el.style.setProperty('line-height', line * current / size + 'px', 'important');
+    }
+  });
+}
 function fitText() {
   axScale();
   fitHeroes();
   fitTitles();
+  fitFigures();
 }
 
 /* A chip can move to the next line. Its capsule and following punctuation must fit there. */

@@ -2,7 +2,7 @@
 
 ## 1. Accessibility size overflow
 
-- [ ] 1.1 AX5 and AX3: no sideways scroll on the five root screens (EN and RU, large and compact); chevrons have a 44 pt target.
+- [x] 1.1 AX5 and AX3: no sideways scroll on the five root screens (EN and RU, large and compact); chevrons have a 44 pt target.
 
 ## 2. Sheet titles
 
