@@ -245,5 +245,24 @@ return {blur: cs.backdropFilter !== 'none' && cs.backdropFilter !== '', alpha: a
                 self.assertTrue(data['blur'], data)
 
 
+class GlassOverContentTests(unittest.TestCase):
+    # IP-15: the glass states are judged over a contrasting card that scrolls under the toolbar
+    UNDER = """const sc = document.getElementById('scroll'), cover = document.querySelector('.cvcover'); sc.scrollTop += cover.getBoundingClientRect().top - sc.getBoundingClientRect().top - 70; sc.dispatchEvent(new Event('scroll'));
+const app = document.querySelector('.app'), edge = document.querySelector('.app > .edge'), pill = document.querySelector('.app > .toolbar .tb.group'), c = cover.getBoundingClientRect(), e = edge.getBoundingClientRect(), p = pill.getBoundingClientRect();
+return {fill: getComputedStyle(app).getPropertyValue('--glass-fill').trim(), blur: getComputedStyle(pill).backdropFilter !== 'none', band: +getComputedStyle(edge, '::before').opacity, under: c.top < p.bottom && c.bottom > p.top, edge: Math.round(e.bottom - e.top)};"""
+
+    def test_the_toolbar_band_lets_a_card_show_under_the_glass_so_the_five_states_differ(self):
+        states = ('regular', 'clear', 'tinted', 'reduced', 'contrast')
+        cases = [(f'profile=ipad11l&screen=overview&frame=1&glass={g}', '', self.UNDER) for g in states]
+        results = chrome_cases(cases)
+        for case, data in zip(cases, results):
+            with self.subTest(case=case[0]):
+                self.assertTrue(data['under'], data)  # the trip card is under the toolbar row
+                self.assertLessEqual(data['band'], 0.85, data)  # the band is not a 96 percent fill, so the card shows through the glass
+                self.assertGreaterEqual(data['edge'], 116, data)  # and it still covers the whole row (IP-03)
+        fills = [d['fill'] for d in results]
+        self.assertEqual(len(set(fills)), 4, fills)  # regular and contrast share one fill on light; clear, tinted, and reduced each have their own
+
+
 if __name__ == '__main__':
     unittest.main()

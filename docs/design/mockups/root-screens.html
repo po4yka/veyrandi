@@ -1998,6 +1998,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 /* detail pane */
 .ipd-detail{position:absolute;top:0;right:0;bottom:0;width:var(--ipd-dw);z-index:11;overflow:hidden;background:var(--bg);box-shadow:inset .5px 0 0 var(--sep)}
 .app.ipd .ipd-detail .scroll,.app.ipd .ipd-detail .edge,.app.ipd .ipd-detail .toolbar{left:0;right:0}
+.app.ipd .edge::before{opacity:.8}
 .app.ipd .edge{height:116px}.app.ipd.xl .edge{height:124px} /* the band covers the whole toolbar row (IP-03): the row ends at y = 116, at xxL at y = 119, so no row shows through behind a button or the title */
 .app.ipd[data-lt="off"]>.toolbar .ttl{display:none} /* the list pane of Transactions has no room for the inline title between the toggle and the buttons; the sidebar names the screen */
 .app.ipd .ipd-detail .edge{opacity:0;--edge:var(--bg)}

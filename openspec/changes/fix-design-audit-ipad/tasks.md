@@ -23,7 +23,7 @@
 - [x] 5.1 IP-09, OT-27 The Add and Ask AI labels show when they fit on iPad at xxL
 - [x] 5.2 IP-10 The sidebar is an inset glass panel with a capsule selection
 - [x] 5.3 IP-11 The overlay sidebar has a scrim
-- [ ] 5.4 IP-15 Glass states are checked over the trip card on iPad
+- [x] 5.4 IP-15 Glass states are checked over the trip card on iPad
 - [ ] 5.5 IP-16 A shortcut overlay shows the menu bar commands
 
 ## 6. Closing checks
