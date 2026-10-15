@@ -26,6 +26,7 @@
         @Environment(\.nativeOverviewContentSession) private var content
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.horizontalSizeClass) private var widthClass
         @Environment(\.scenePhase) private var scenePhase
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeOverviewValuationInstant) private var valuationInstant
@@ -36,6 +37,8 @@
         @State private var customize = false
         @State private var reviewRates = false
         @State private var chartMotion = NativeOverviewChartMotion()
+
+        private var minimumTileWidth: CGFloat { widthClass == .regular ? 220 : 160 }
 
         private var input: NativeOverviewInput? {
             guard let read = ledger.financialRead, let currency = currency?.value?.reportingCurrency,
@@ -153,7 +156,7 @@
                         LazyVGrid(
                             columns: textSize.isAccessibilitySize
                                 ? [GridItem(.flexible())]
-                                : [GridItem(.adaptive(minimum: 160), spacing: 12, alignment: .top)],
+                                : [GridItem(.adaptive(minimum: minimumTileWidth), spacing: 12, alignment: .top)],
                             spacing: 12
                         ) {
                             ForEach(run, id: \.kind) { tile in NativeOverviewTile(kind: tile.kind, snapshot: snapshot) }

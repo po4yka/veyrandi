@@ -45,7 +45,7 @@
                 }
             }
             .padding(16)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
             .background(.background.secondary, in: RoundedRectangle(cornerRadius: 26))
         }
 

@@ -153,3 +153,24 @@ its unique Example data label child. Exit readiness and collapsed nonexistence
 assertions stay unchanged. The same two native methods then passed in
 `clock-1/green-2.xcresult`: two tests, zero failures or skips, 124.805 seconds.
 This also verifies current-month replacement-book behavior after relaunch.
+
+Two Russian Difference snapshot candidates were recorded after their exact old
+comparison failed, separately for `xcode27-ios26.5` and `xcode27-ios27`.
+The parent inspected both complete before/candidate pairs. The exact amounts,
+category chip, sentence breaks and background stay intact. The caption changes
+to `период не завершён` and is darker because the old images had not incorporated
+the existing canonical ShellSecondaryLabel correction from main `46f612ad`.
+That source was inspected; this is not described as a text-only pixel change.
+Normal comparison then passed for both exact methods in the held pipeline,
+with zero failures or skips and recording disabled.
+
+Observed iPad visual defect: the actual normal-size portrait render
+`critique/r3/ipad-en-light-first-scroll.png` exposed four 160-point columns.
+The accepted `Emergency fund` title broke inside its first word, and sparse
+content inherited a tall grid row. Regular-width windows now use a 220-point
+minimum tile width. Compact-width phones retain their 160-point minimum and
+accessibility sizes retain one column. Tile surfaces now follow their own content
+height instead of stretching to the tallest neighbor in the native grid row.
+No text-size clamp, name rewrite or
+financial calculation changes. Scoped formatting/lint and diff check passed;
+the corrected native render and subsequent compiler/Simulator checks are pending.
