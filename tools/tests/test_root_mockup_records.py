@@ -7285,8 +7285,8 @@ console.log(JSON.stringify({s0, s1: snap(), run1, done, closed, month: run('D.mo
         self.assertEqual(data['run1']['now'], '0')
         self.assertEqual(data['run1']['text'], f"Writing 0 of {data['month']}")
         self.assertFalse(data['run1']['form'])
-        self.assertIn('File prepared', data['done']['text'])
-        self.assertIn('The share sheet opens in the app.', data['done']['text'])
+        self.assertIn('File ready', data['done']['text'])
+        self.assertNotIn('share sheet', data['done']['text'])  # R2F-10: the system share sheet is not described in the app
         self.assertIn(f"CSV · {data['month']} records · Personal", data['done']['text'])
         self.assertEqual(data['done']['focus'], 'rec-exp-res')
         self.assertTrue(data['closed'])
@@ -7306,19 +7306,8 @@ console.log(JSON.stringify({fail, again, back, done: dialog(), same: snap() === 
         self.assertEqual(data['fail']['focus'], 'rec-exp-fail')
         self.assertTrue(data['again'])
         self.assertEqual(data['back'], {'form': True, 'json': 'true'})
-        self.assertIn('File prepared', data['done'])
+        self.assertIn('File ready', data['done'])
         self.assertTrue(data['same'])
-
-    def test_closing_the_share_sheet_reports_not_saved_and_the_file_can_be_made_again(self):
-        data = browser(S8_PRELUDE + """
-home(); click('more'); click('rec-export-open'); click('rec-exp-create'); click('rec-exp-closeshare');
-const closed = {text: dialog(), status: q('[role="status"]')?.textContent};
-click('rec-exp-again'); const form = !!q('#rec-exp-create');
-console.log(JSON.stringify({closed, form, n: run('REC.ledger.length')}));
-""")
-        self.assertIn('Not saved. Nothing changed.', data['closed']['text'])
-        self.assertTrue(data['form'])
-        self.assertEqual(data['n'], 0)
 
     def test_hidden_mode_states_the_disclosure_hides_nothing_in_the_file_and_asks_first(self):
         data = browser(S8_PRELUDE + """
@@ -7367,7 +7356,7 @@ console.log(JSON.stringify({count, scope, stmt}));
         data = browser(S8_PRELUDE + """
 const seen = {}; run('REC.sync = false');
 home(); click('more'); click('rec-export-open'); seen.form = dialog(); click('rec-exp-format:json'); seen.json = dialog(); click('rec-exp-format:ofx'); seen.ofx = dialog();
-click('rec-exp-create'); seen.run = dialog(); page.run("ACTION_HANDLERS['rec-exp-finish']()"); seen.done = dialog(); click('rec-exp-closeshare'); seen.closed = dialog(); click('rec-exp-again');
+click('rec-exp-create'); seen.run = dialog(); page.run("ACTION_HANDLERS['rec-exp-finish']()"); seen.done = dialog(); click('rec-exp-done'); home(); click('more'); click('rec-export-open');
 panel('rec:exp-fail'); click('rec-exp-create'); page.run("ACTION_HANDLERS['rec-exp-finish']()"); seen.fail = dialog();
 click('close'); run('hiddenAmounts = true'); home(); click('more'); click('rec-export-open'); click('rec-exp-create'); seen.ask = q('.ask').textContent;
 console.log(JSON.stringify(seen));
@@ -7416,7 +7405,7 @@ console.log(JSON.stringify({saved, back, backFocus, shared, fail, again, okText,
         self.assertEqual(data['saved']['focus'], 'rec-pdf-res')
         self.assertTrue(data['back'])
         self.assertEqual(data['backFocus'], 'record-menu', 'focus returns to the menu that opened the PDF')
-        self.assertIn('The share sheet opens in the app.', data['shared'])
+        self.assertIn('Ready to share.', data['shared'])
         self.assertIn('Could not create the PDF. Nothing changed.', data['fail']['text'])
         self.assertEqual(data['fail']['focus'], 'rec-pdf-fail')
         self.assertTrue(data['again'])

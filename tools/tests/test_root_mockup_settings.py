@@ -1676,7 +1676,7 @@ console.log(JSON.stringify({formats, first, hasBanner, picked, status: status?.t
         self.assertFalse(data['hasBanner'], 'the hidden-mode note shows only in hidden mode')
         self.assertTrue(any('JSON' in x for x in data['picked']), data['picked'])
         self.assertEqual(data['doneActions'].count('rec-exp-create'), 0, 'the form is gone after the first tap')
-        self.assertIn('File prepared', data['done'])
+        self.assertIn('File ready', data['done'])
         self.assertIn('JSON · ', data['done'])
         self.assertIn('Personal', data['done'])
         self.assertTrue(data['back'])
@@ -1698,7 +1698,7 @@ console.log(JSON.stringify({note, ask, before, afterCancel, done: page.run('REC.
         self.assertEqual(data['afterCancel'], 'form')
         self.assertEqual(data['done'], 'done')
         self.assertFalse(data['ask2'])
-        self.assertIn('File prepared', data['text'])
+        self.assertIn('File ready', data['text'])
 
     def test_export_names_stay_escaped_and_russian_copy_is_complete(self):
         data = browser("""

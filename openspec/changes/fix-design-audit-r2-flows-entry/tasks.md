@@ -8,7 +8,7 @@
 
 ## 2. Import and export
 
-- [ ] 2.1 R2F-10: remove prototype text from the export result.
+- [x] 2.1 R2F-10: remove prototype text from the export result.
 - [ ] 2.2 R2F-14 and R2F-15: one command name, one format list, failure fixtures out of the file lists.
 - [ ] 2.3 R2F-13 and R2F-16: name the account in the balance line; fit the Russian Map columns title.
 - [ ] 2.4 R2F-25: shorten the Map columns page.

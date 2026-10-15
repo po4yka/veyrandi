@@ -1279,6 +1279,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .st-setup .dock .go.saving,.st-setup .dock .go[aria-busy=true]{background:var(--tint);color:var(--on-tint);opacity:.6} /* saving keeps the tint, reduced; the grey fill is for an invalid form */
 .preview-sheet .st-doneb{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:8px}.preview-sheet .st-doneb .sf{font-size:48px;color:var(--pos)}.preview-sheet .st-doneb p{margin:12px 0 0}
 .preview-sheet .st-done-go{width:100%;min-height:52px;border-radius:26px;margin-top:20px;font-size:17px}
+.preview-sheet .st-done-go.sec{background:var(--fill2);color:var(--tint);margin-top:10px}
 .app.xl .st-setup h1{font-size:40px}.app.xl .st-setup .intro,.app.xl .st-field input{font-size:20px}
 /* xxL: the new surfaces grow with the text size (DESIGN.md §11); text wraps and controls use min-height */
 .app.xl .st-setup .help,.app.xl .st-setup .why,.app.xl .st-setup .step,.app.xl .st-field,.app.xl .st-quick small{font-size:16px}
@@ -8313,7 +8314,7 @@ const stNaText = (label) => ST_NA[label] ?? 'Not available yet.';
 const ST_EXP_FORMAT = { csv: ['CSV', 'One row per record. Opens in a spreadsheet.'], json: ['JSON', 'Structured data for other apps.'] }, ST_EXP_PERIOD = { month: 'September 2026', year: 'This year', all: 'All records' };
 function stExportPage() {
   const d = ST.exp, sp = stSpace(); if (!d) return '';
-  if (d.done) return `<div class="st-doneb">${sf('checkmark.circle.fill')}<p role="status">${esc(tr('File prepared. The share sheet opens in the app.'))}</p></div><p class="help">${esc(`${ST_EXP_FORMAT[d.format][0]} · ${tr(ST_EXP_PERIOD[d.period])} · `)}${esc(stName(sp))}</p><button type="button" class="primary st-done-go" data-action="st-export-done">${esc(tr('Done'))}</button>`;
+  if (d.done) return `<div class="st-doneb">${sf('checkmark.circle.fill')}<p role="status">${esc(tr('File ready'))}</p></div><p class="help">${esc(`${ST_EXP_FORMAT[d.format][0]} · ${tr(ST_EXP_PERIOD[d.period])} · `)}${esc(stName(sp))}</p><button type="button" class="primary st-done-go" data-action="st-export-share">${esc(tr('Share'))}</button><button type="button" class="st-done-go sec" data-action="st-export-done">${esc(tr('Done'))}</button>`;
   return (hiddenAmounts ? `<div class="banner"><b>${esc(tr('Amounts in the file'))}</b><br>${esc(tr('The file contains amounts, also when hidden mode is on.'))}</div>` : '')
     + stGroup(esc(tr('Format')), Object.entries(ST_EXP_FORMAT).map(([k, [n, sub]]) => stCell(n, { raw: true, sub: esc(tr(sub)), check: d.format === k, action: 'st-export-format:' + k })), { role: 'radiogroup' })
     + stGroup(esc(tr('Space')), [stCell(esc(stName(sp)), { raw: true, lead: stAv(sp, ' lg'), sub: esc(tr('Only this space. Other spaces stay out of the file.')) })])
@@ -8455,6 +8456,7 @@ Object.assign(ACTION_HANDLERS, {
   'st-export-create': () => { const d = ST.exp; if (!d || d.done || !stCanExport()) return; if (hiddenAmounts) stAsk(tr('Create a file with amounts?'), tr('Hidden mode does not apply to the file. Anyone who opens it sees every amount.'), tr('Create file'), 'st-export-confirm', 'primary'); else ACTION_HANDLERS['st-export-confirm'](); },
   'st-export-confirm': () => { const d = ST.exp; if (!d || d.done || !stCanExport()) return; d.done = true; if (UI.sheet) UI.sheet.ask = null; stRefresh('st-export-done'); }, /* the first tap turns the button off; the prepared state replaces the form */
   'st-export-done': () => { ST.exp = null; backSheet(); },
+  'st-export-share': () => {}, /* the native share sheet opens over the app; the prototype draws no system UI */
   'st-ask-off': () => { ST.ai.ask = false; if (UI.sheet) UI.sheet.ask = null; stRefresh('st-toggle:ask'); },
   'st-ai-allow': (route) => {
     if (route === 'pcc') { axAllowPCC(); return; }
@@ -8693,7 +8695,7 @@ Object.entries({
   "The file is readable and not encrypted. Share it only with people you trust.": "Файл не зашифрован, его может прочитать любой. Передавайте его только тем, кому доверяете.",
   "The file contains amounts, also when hidden mode is on.": "В файле будут суммы, даже если включено скрытие.",
   "Create a file with amounts?": "Создать файл с суммами?", "Hidden mode does not apply to the file. Anyone who opens it sees every amount.": "Скрытие на файл не действует. Каждый, кто откроет его, увидит все суммы.",
-  "File prepared. The share sheet opens in the app.": "Файл готов. В приложении откроется системное меню «Поделиться».",
+  "File ready": "Файл готов",
   "You export this report as a file through the share sheet.": "Вы экспортируете этот отчёт файлом через системное меню «Поделиться».",
   "You tick several records and change them together.": "Вы отмечаете несколько операций и меняете их вместе.",
   "You change the limit of each category for the month.": "Вы меняете лимит каждой категории на месяц.",
@@ -14126,9 +14128,8 @@ function recExpBody() {
   if (x.phase === 'run') return `<div class="rec-run" id="rec-exp-run" tabindex="-1" role="status"><span class="rec-bar" role="progressbar" aria-label="${esc(tr('Writing the file'))}" aria-valuemin="0" aria-valuemax="${x.total}" aria-valuenow="${x.done}"></span><span id="rec-exp-prog">${esc(msg('recExpProgress', { done: x.done, total: x.total }))}</span></div><p class="rec-legend">${esc(tr('Records stay as they are. Only the file is made.'))}</p>`;
   if (x.phase === 'fail') return `<div id="rec-exp-fail" tabindex="-1">${recBanner(tr('Could not create the file'), tr('Nothing was exported. Your records did not change.'), [{ label: tr('Retry'), action: 'rec-exp-retry', id: 'rec-exp-retry' }, { label: tr('Cancel'), action: 'rec-exp-cancel' }])}</div>`;
   const label = REC_EXP_FORMATS.find((f) => f[0] === x.format)[1];
-  if (x.phase === 'done' || x.phase === 'closed') {
-    const closed = x.phase === 'closed';
-    return `<div class="rec-saved" id="rec-exp-res" tabindex="-1" role="status"><span class="rec-check">${recGlyph(closed ? 'stop' : 'check')}</span><h3>${esc(closed ? tr('Not saved. Nothing changed.') : tr('File prepared'))}</h3>${closed ? '' : `<p class="sub">${esc(tr('The share sheet opens in the app.'))}</p>`}<p class="sub">${esc(`${tr(label)} · ${countText(x.total, 'record', 'records', 'операция', 'операции', 'операций')} · ${stName(stSpace())}`)}</p><div class="acts"><button type="button" class="primary" id="rec-exp-done" data-action="rec-exp-done">${esc(tr('Done'))}</button>${closed ? `<button type="button" data-action="rec-exp-again">${esc(tr('Create file again'))}</button>` : `<button type="button" data-action="rec-exp-closeshare">${esc(tr('Close the share sheet'))}</button>`}</div></div>`;
+  if (x.phase === 'done') {
+    return `<div class="rec-saved" id="rec-exp-res" tabindex="-1" role="status"><span class="rec-check">${recGlyph('check')}</span><h3>${esc(tr('File ready'))}</h3><p class="sub">${esc(`${tr(label)} · ${countText(x.total, 'record', 'records', 'операция', 'операции', 'операций')} · ${stName(stSpace())}`)}</p><div class="acts"><button type="button" class="primary" id="rec-exp-share" data-action="rec-exp-share">${esc(tr('Share'))}</button><button type="button" id="rec-exp-done" data-action="rec-exp-done">${esc(tr('Done'))}</button></div></div>`;
   }
   const n = recExpCount(x.scope), view = recScopeWords();
   const viewSub = [recUiPeriod(), ...view].join(' · ');
@@ -14171,8 +14172,7 @@ Object.assign(ACTION_HANDLERS, {
   'rec-exp-retry': () => { const x = REC.exp; if (x && x.phase === 'fail') recExpRun(); },
   'rec-exp-cancel': () => { const x = REC.exp; if (!x) return; if (x.timer) clearTimeout(x.timer); x.phase = 'form'; recRedrawKeep('#rec-exp-create'); },
   'rec-exp-finish': () => { const x = REC.exp; if (x && x.phase === 'run' && x.finish) x.finish(); },
-  'rec-exp-closeshare': () => { const x = REC.exp; if (!x || x.phase !== 'done') return; x.phase = 'closed'; recRedrawKeep('#rec-exp-res'); },
-  'rec-exp-again': () => { const x = REC.exp; if (!x) return; x.phase = 'form'; recRedrawKeep('#rec-exp-create'); },
+  'rec-exp-share': () => {}, /* the native share sheet opens over the app; the prototype draws no system UI */
   'rec-exp-done': () => { const x = REC.exp; if (x && x.timer) clearTimeout(x.timer); REC.exp = null; if (UI.sheet && UI.sheet.parent) backSheet(); else closeSheet(true); },
 });
 
@@ -14234,7 +14234,7 @@ function recPdfStatementSheet(p, st) {
 function recPdfBody() {
   const p = REC.pdf; if (!p) return '';
   if (p.phase === 'fail') return `<div id="rec-pdf-fail" tabindex="-1">${recBanner(tr('Could not create the PDF. Nothing changed.'), '', [{ label: tr('Retry'), action: 'rec-pdf-retry', id: 'rec-pdf-retry' }, { label: tr('Cancel'), action: 'rec-pdf-cancel' }])}</div>`;
-  if (p.phase === 'done') return `<div class="rec-saved" id="rec-pdf-res" tabindex="-1" role="status"><span class="rec-check">${recGlyph('check')}</span><h3>${esc(tr('PDF prepared'))}</h3><p class="sub">${esc(p.how === 'share' ? tr('The share sheet opens in the app.') : tr('Saved to Files.'))}</p><div class="acts"><button type="button" class="primary" id="rec-pdf-done" data-action="rec-pdf-done">${esc(tr('Done'))}</button></div></div>`;
+  if (p.phase === 'done') return `<div class="rec-saved" id="rec-pdf-res" tabindex="-1" role="status"><span class="rec-check">${recGlyph('check')}</span><h3>${esc(tr('PDF prepared'))}</h3><p class="sub">${esc(p.how === 'share' ? tr('Ready to share.') : tr('Saved to Files.'))}</p><div class="acts"><button type="button" class="primary" id="rec-pdf-done" data-action="rec-pdf-done">${esc(tr('Done'))}</button></div></div>`;
   let ctl = '', sheet = '', why = '';
   if (p.kind === 'record') {
     const r = recordView(p.id); if (!r) return `<p>${esc(tr('This record is no longer available.'))}</p>`;
@@ -14680,7 +14680,7 @@ Object.entries({
   'Amounts in the file': 'Суммы в файле', 'The file contains amounts, also when hidden mode is on.': 'В файле есть суммы, даже если включён режим скрытия.',
   'No records match. Choose another scope.': 'Нет подходящих операций. Выберите другой набор.', 'Create file': 'Создать файл', 'Writing the file': 'Запись файла', 'Records stay as they are. Only the file is made.': 'Операции не меняются. Создаётся только файл.',
   'Could not create the file': 'Не удалось создать файл', 'Nothing was exported. Your records did not change.': 'Ничего не экспортировано. Операции не изменились.', 'Not saved. Nothing changed.': 'Не сохранено. Ничего не изменилось.',
-  'File prepared': 'Файл готов', 'The share sheet opens in the app.': 'В приложении откроется окно «Поделиться».', 'Close the share sheet': 'Закрыть окно «Поделиться»', 'Create file again': 'Создать файл снова',
+  'File ready': 'Файл готов',
   'Create a file with amounts?': 'Создать файл с суммами?', 'Hidden mode does not apply to the file. Anyone who opens it sees every amount.': 'Режим скрытия не действует на файл. Любой, кто его откроет, увидит все суммы.',
   'Create PDF': 'Создать PDF', 'Statement PDF': 'PDF-выписка', 'Include': 'Включить', 'Notes': 'Заметки', 'Merchant': 'Получатель', 'Location': 'Место', 'Conversion details': 'Детали пересчёта', 'Not on this record': 'Нет в этой операции',
   'Type': 'Тип', 'Payment state': 'Состояние платежа', 'Attachment': 'Вложение', 'Original amount': 'Исходная сумма', 'Total': 'Итого', 'PDF preview': 'Предпросмотр PDF',
@@ -14688,7 +14688,7 @@ Object.entries({
   'Opening balance': 'Начальный баланс', 'Closing balance': 'Конечный баланс', 'Paid': 'Оплачено', 'Planned, not paid': 'Запланировано, не оплачено', 'No paid items': 'Оплаченных нет', 'No planned items': 'Запланированных нет',
   'Category totals': 'Итоги по категориям', 'Report charts': 'Графики отчёта', 'Period': 'Период', 'This month': 'Этот месяц', 'Last month': 'Прошлый месяц', 'Custom dates': 'Свои даты', 'From': 'С', 'To': 'По',
   'Enter the dates as YYYY-MM-DD, with the first day not after the last.': 'Введите даты как ГГГГ-ММ-ДД. Первый день не должен быть позже последнего.', 'Nothing to include. Choose another period.': 'Нечего включать. Выберите другой период.',
-  'Preview of the file': 'Предпросмотр файла', 'Save': 'Сохранить', 'Share': 'Поделиться', 'Could not create the PDF. Nothing changed.': 'Не удалось создать PDF. Ничего не изменилось.', 'PDF prepared': 'PDF готов', 'Saved to Files.': 'Сохранено в «Файлы».',
+  'Preview of the file': 'Предпросмотр файла', 'Save': 'Сохранить', 'Share': 'Поделиться', 'Could not create the PDF. Nothing changed.': 'Не удалось создать PDF. Ничего не изменилось.', 'PDF prepared': 'PDF готов', 'Saved to Files.': 'Сохранено в «Файлы».', 'Ready to share.': 'Готов к отправке.',
   'This record is no longer available.': 'Этой операции больше нет.', 'Adjustment': 'Корректировка',
   'Recent searches': 'Недавние поиски', 'Clear recent': 'Очистить недавние', 'Tag': 'Тег', 'State': 'Состояние', 'Day': 'День', 'Today': 'Сегодня', 'Yesterday': 'Вчера', 'Last 7 days': 'Последние 7 дней', 'Custom': 'Свой период',
   'Filter by the size of the amount, in EUR.': 'Фильтр по размеру суммы, в евро.', 'Minimum': 'Минимум', 'Maximum': 'Максимум', 'Enter an amount above zero. The minimum cannot be above the maximum.': 'Введите сумму больше нуля. Минимум не должен быть больше максимума.',

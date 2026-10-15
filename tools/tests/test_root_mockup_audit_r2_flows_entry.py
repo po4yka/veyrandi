@@ -4,6 +4,7 @@ import unittest
 
 from test_root_mockup_p1 import browser
 from test_mockup_design_audit_p1 import AI_PREVIEW
+from test_root_mockup_records import S8_PRELUDE
 
 SENT = "const sent = () => (q('.an-pv-sent')?.textContent || '').replace(/\\s+/g, ' ').trim();\n"
 AI = AI_PREVIEW + SENT
@@ -115,3 +116,51 @@ console.log(JSON.stringify({before, after: {bars: bars(), lines: lines()}}));
     def test_russian_result_stacks_the_totals_as_labeled_lines(self):
         data = browser(AI +"console.log(JSON.stringify(qa('.an-pv-ln').map((x) => x.textContent.replace(/\\s+/g, ' ').trim()))); ", lang='ru')
         self.assertEqual(data, ['Продукты, итого 190,35 €', 'Путешествия, итого 52,75 €'])
+
+
+class ExportResultTests(unittest.TestCase):
+    """R2F-10: the export result says File ready with Share and Done; the system share sheet is not described in the app layer."""
+
+    def test_the_records_export_result_offers_share_and_done_and_names_no_prototype_step(self):
+        data = browser(S8_PRELUDE + """
+run('REC.sync = false'); home(); click('more'); click('rec-export-open'); click('rec-exp-create'); page.run("ACTION_HANDLERS['rec-exp-finish']()");
+const done = {text: dialog(), acts: qa('[role="dialog"] [data-action]').map((x) => x.dataset.action), primary: q('[data-action="rec-exp-share"]')?.getAttribute('class')};
+click('rec-exp-share'); const stay = !!q('#rec-exp-res');
+click('rec-exp-done');
+console.log(JSON.stringify({done, stay, closed: !q('[role="dialog"]')}));
+""")
+        self.assertIn('File ready', data['done']['text'])
+        for text in ('share sheet', 'in the app', 'File prepared'):
+            self.assertNotIn(text, data['done']['text'])
+        self.assertEqual(data['done']['acts'][-2:], ['rec-exp-share', 'rec-exp-done'])
+        self.assertNotIn('rec-exp-closeshare', data['done']['acts'])
+        self.assertEqual(data['done']['primary'], 'primary')
+        self.assertTrue(data['stay'])  # the native share sheet opens over the result; the result stays
+        self.assertTrue(data['closed'])
+
+    def test_the_russian_export_result_has_no_prototype_step(self):
+        data = browser(S8_PRELUDE + """
+run('REC.sync = false'); home(); click('more'); click('rec-export-open'); click('rec-exp-create'); page.run("ACTION_HANDLERS['rec-exp-finish']()");
+console.log(JSON.stringify(dialog()));
+""", lang='ru')
+        self.assertIn('Файл готов', data)
+        self.assertIn('Поделиться', data)
+        self.assertNotIn('В приложении', data)
+
+    def test_the_settings_export_page_result_has_no_prototype_step(self):
+        data = browser("""
+run("ST.exp = { format: 'csv', period: 'month', done: true }; render()"); const html = run("stExportPage()");
+console.log(JSON.stringify({html}));
+""")
+        self.assertIn('File ready', data['html'])
+        self.assertIn('data-action="st-export-share"', data['html'])
+        self.assertIn('data-action="st-export-done"', data['html'])
+        self.assertNotIn('share sheet', data['html'])
+
+    def test_a_pdf_ready_to_share_says_so_without_naming_the_system_sheet(self):
+        data = browser(S8_PRELUDE + """
+run("REC.pdf = { kind: 'record', id: 'market', inc: {}, phase: 'done', how: 'share', sheet: null }"); const html = run('recPdfBody()');
+console.log(JSON.stringify({html}));
+""")
+        self.assertIn('Ready to share.', data['html'])
+        self.assertNotIn('share sheet', data['html'])
