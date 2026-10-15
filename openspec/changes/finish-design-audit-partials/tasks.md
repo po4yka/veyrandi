@@ -9,7 +9,7 @@
 
 ## 2. Settings, captions, and targets
 
-- [ ] 2.1 AS-21 (rest): a connection page opens inside the Settings sheet and Back returns to Settings.
+- [x] 2.1 AS-21 (rest): a connection page opens inside the Settings sheet and Back returns to Settings.
 - [ ] 2.2 AS-19 (rest): hand-written dotted captions of the root mockup move to `capLine`; the widgets mockup separator follows the same rule.
 - [ ] 2.3 Currency control of the amount block has a 44 pt hit target in the root and the calendar mockups.
 

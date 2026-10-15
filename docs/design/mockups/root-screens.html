@@ -1622,7 +1622,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet .rec-ordrow .k{flex:1;min-width:0}
 .preview-sheet .rec-ordrow .ib{flex:none;width:44px;height:44px;border:0;background:transparent;color:var(--tint);display:inline-flex;align-items:center;justify-content:center;border-radius:22px}
 .preview-sheet .rec-ordrow .ib[aria-disabled=true]{color:var(--label3)}
-.preview-sheet .dash-row{min-height:44px}.preview-sheet .dash-row .grip{flex:none;display:inline-flex;width:24px;justify-content:center;color:var(--label3)}.preview-sheet .dash-row[data-block] .grip{align-self:stretch;align-items:center;width:44px;margin:0 -10px 0 -10px;touch-action:none;cursor:grab}.preview-sheet .dash-row.dragging{position:relative;z-index:1;transition:none}.preview-sheet .dash-row.dragging .grip{cursor:grabbing}.preview-sheet .dash-row .grip .sf{font-size:17px}.preview-sheet .dash-row .actbtn,.preview-sheet .dash-row .preview-actions button{flex:none}
+.preview-sheet .dash-row{min-height:44px}.preview-sheet .dash-row .grip{flex:none;display:inline-flex;width:24px;justify-content:center;color:var(--label3)}.preview-sheet .dash-row[data-block] .grip{align-self:stretch;align-items:center;width:44px;margin:0 -10px 0 -10px;touch-action:none;cursor:grab}.preview-sheet .host-page .lead .trow{display:none}.preview-sheet .host-page .lead{padding-top:0;margin-top:0}.preview-sheet .dash-row.dragging{position:relative;z-index:1;transition:none}.preview-sheet .dash-row.dragging .grip{cursor:grabbing}.preview-sheet .dash-row .grip .sf{font-size:17px}.preview-sheet .dash-row .actbtn,.preview-sheet .dash-row .preview-actions button{flex:none}
 .cp-page .rec-note{display:flex;align-items:flex-start;gap:8px;margin:0 0 14px;padding:10px 14px;border-radius:16px;background:var(--sheet-cell,var(--fill));border-inline-start:3px solid var(--label3);font:400 15px/1.4 var(--font-content);color:var(--label)}
 .cp-page .rec-note .sf{flex:none;margin-top:2px;font-size:17px;color:var(--label2)}
 .cp-page .rec-note b{font-weight:600}
@@ -5501,6 +5501,37 @@ function askMarkup(title, body, buttons, dim = '') {
 }
 const askRestore = (fallbackId = '') => { const el = UI.askFrom && document.querySelector(`[data-action="${cssq(UI.askFrom)}"]`); (el || document.getElementById(fallbackId) || document.querySelector('[role="dialog"]'))?.focus({ preventScroll: true }); };
 const UI = { scroll: {}, sheet: null, entryDismissal: null, agendaDay: '', monthView: 'planned', returnAction: 'add', entry: null, query: '', searchDraft: null, filters: {}, period: {}, cashSelection: null, capitalRange: 'all', capitalPick: null, flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','week','spending','growth','liabilities','assets','goal','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '', aiAsked: '', menu: null, rule: null, notice: null, editDraft: null, trashAsk: null, attachError: null, fieldRecord: null };
+/* ===== Settings keeps its own navigation stack (DESIGN.md section 3, audit AS-21) =====
+   A page that the Connections level of Settings opens (Personal data API, Find a connection, Spreadsheet destinations, Provider actions, Shortcuts and Siri, Capture review) is drawn inside the Settings sheet, and Back returns to Settings. UI.page keeps naming that page, so the page code and its handlers stay as they are; HOST.tab keeps the page of the tab behind the sheet, and the stage is drawn with the tab page (HOST.stage) while the sheet is drawn with the hosted page. A draft sheet that a hosted page opens is one level above it; when that level closes, the hosted page shows again. Page closing and the legacy hub page (cn-hub) return to Settings. */
+const HOST = { on: false, page: null, tab: null, stage: false, parent: null, arm: null, exit: '', refocus: '' };
+Object.defineProperty(UI, 'page', { enumerable: true, configurable: true,
+  get() { return HOST.on && !HOST.stage ? HOST.page : HOST.tab; },
+  set(value) {
+    if (HOST.on) { HOST.page = value; if (!value) HOST.exit = HOST.exit || 'all'; else if (value === 'cn-hub') HOST.exit = 'parent'; return; } /* null closes the hosted page and Settings with it, as a reset does; the legacy hub page and page-close return to Settings */
+    if (HOST.arm && value) { Object.assign(HOST, { on: true, page: value, exit: '', parent: { sheet: HOST.arm.sheet, scroll: HOST.arm.scroll, action: HOST.arm.action, pos: -1 } }); HOST.arm = null; return; }
+    HOST.tab = value;
+  } });
+UI.page = null;
+const hostUnescape = (text) => String(text).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+function hostOff() { HOST.on = false; HOST.page = null; HOST.exit = ''; }
+function hostLevel() { /* the sheet level that holds the hosted page */
+  const pd = pageDef(); if (!pd) return null;
+  const bar = String(pd.def.toolbar ? pd.def.toolbar(pd.arg) : ''), back = (bar.match(/class="tb glass back"[^>]*data-action="([^"]*)"/) || [])[1] || 'page-close';
+  const deeper = back !== 'page-close' && back !== 'cn-hub'; /* the first level of a hosted page returns to Settings through the sheet Back button */
+  return { title: () => hostUnescape((bar.match(/<div class="ttl"><b>([^<]*)<\/b>/) || [])[1] || ''), body: () => `<div class="host-page">${pd.def.body(pd.arg)}</div>`, raw: true, key: 'host:' + HOST.page, parent: HOST.parent, safe: true, hostPage: true, nav: deeper ? { left: { label: hostUnescape(backTarget(back)), action: back } } : undefined };
+}
+function hostSync() { /* before every render: show the hosted page, or return to Settings when the page is gone */
+  if (HOST.exit || !HOST.page) { const parent = HOST.exit === 'parent' ? HOST.parent : null; hostOff(); UI.sheet = parent ? parent.sheet : null; HOST.refocus = parent ? parent.action : ''; return; }
+  if (!UI.sheet || UI.sheet.hostPage) UI.sheet = hostLevel();
+}
+const hostHandleBase = handleAction;
+handleAction = function (action, el) {
+  const from = UI.sheet;
+  HOST.arm = !HOST.on && from && from.key === 'st:connections' && !/^(close|sheet-back|st-)/.test(action) ? { sheet: from, scroll: document.querySelector('[role="dialog"] .body')?.scrollTop || 0, action } : null;
+  if (action === 'page-close' && HOST.on) { HOST.exit = 'parent'; render(); return; }
+  if (action === 'sheet-back' && HOST.on && from?.hostPage) hostOff(); /* the first level of the hosted page: the parent is the Connections level of Settings */
+  try { return hostHandleBase(action, el); } finally { HOST.arm = null; }
+};
 
 /* Each destination owns its pushed page and return route. Transient sheets never travel between destinations. */
 UI.paths = {};
@@ -6065,6 +6096,7 @@ function keepEntry() {
   (document.getElementById(pending.focus) || dialog).focus();
 }
 function closeSheet(discard = false) {
+  if (HOST.on && UI.sheet?.hostPage && !discard) hostOff(); /* the close button of the hosted page closes Settings, as it does on any other level */
   if (UI.entryDismissal && !discard) { keepEntry(); return; }
   retainReviewDraft();
   if (!discard && recDirty()) { recAskDiscard(); return; } /* LANE:records */
@@ -6288,6 +6320,8 @@ function lariWatch() {
   lariObserver.observe(stage, { childList: true, subtree: true, characterData: true });
 }
 function render() {
+  if (HOST.on || HOST.exit) hostSync();
+  HOST.stage = HOST.on;
   if (document.documentElement?.dataset) document.documentElement.dataset.glass = S.glass; /* the glass review state; the minimal test DOM has no root element */
   ORB_REVIEW.player?.dispose(); ORB_REVIEW.player = null;
   stRetainFields();
@@ -6305,7 +6339,7 @@ function render() {
         <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.ax ? ' a11y ' + S.ax : ''}${S.lead === 'ink' ? ' ink' : ''}${UI.page && UI.page.startsWith('record:') && !ipdTwoPane() ? ' page-record' : ''}${pageDef() && pageDef().def.cls ? ' ' + pageDef().def.cls : ''}${ipdAppClass() /* LANE:ipad: the regular-width shell */}" data-pal="${esc(S.pal)}" data-motion="${S.motion}" lang="${S.lang}"${ipdAppAttrs()}>
           ${statusBar()}<div class="edge"></div>${toolbar()}
           <div class="scroll" id="scroll" data-view="${esc(view)}">${stWithSync(pageDef() ? pageDef().def.body(pageDef().arg) : UI.page === 'ai' ? aiPage() : UI.page && UI.page.startsWith('record:') && !ipdTwoPane() /* LANE:ipad */ ? recordPage(UI.page.slice(7)) : ST.space !== 'personal' || stFresh() ? stSpaceScreen() : S.screen !== 'analytics' && (UI.period[S.screen] || 0) !== 0 ? emptyPeriod() : hiddenAmounts ? privateScreen() : reviewScenario === 'empty' && ['overview', 'transactions', 'analytics'].includes(S.screen) ? emptyActualPeriod() : s[3]())}</div>
-          ${tabbar()}${menuMarkup()}${sheetMarkup()}${trashAsk()}${stOverlay()}
+          ${tabbar()}${menuMarkup()}${(HOST.stage = false, '')}${sheetMarkup()}${trashAsk()}${stOverlay()}
         </div></div></div>
     <div class="foot">Shown: synthetic fixtures and offline previews. Actual transaction summaries and budget actuals use one September ledger. Planning commitments and capital balances remain illustration fixtures. The address stores review settings. No records are saved and no service is called. The profiles use actual content widths. CSS material does not prove native rendering. Browser layout and native checks are unrun.</div>`;
   lariWrap(document.getElementById('stage'));
@@ -6341,6 +6375,7 @@ function render() {
   renderPanel();
   renderNotes();
   writeHash();
+  if (HOST.refocus) { document.querySelector(`[role="dialog"] [data-action="${cssq(HOST.refocus)}"]`)?.focus?.(); HOST.refocus = ''; }
 }
 
 /* Accessibility sizes (R2S-11): each text size of the xxL layout is multiplied by the ratio of the Dynamic Type table (--ax-body over 21, --ax-title over 40; a text of 30 pt or more follows the title). Sizes are read first and written after, so an em-sized child is not scaled twice. */
@@ -7851,7 +7886,7 @@ const stGroup = (header, cells, o = {}) => {
   const name = o.label ? ` aria-label="${esc(o.label)}"` : id ? ` aria-labelledby="${id}"` : '', role = o.role || (name ? 'group' : '');
   return `${header ? `<p class="sh2" id="${id}" role="heading" aria-level="3">${header}</p>` : ''}<div class="grp"${role ? ` role="${role}"` : ''}${name}${o.roam ? ' data-roam' : ''}>${cs.map((c, i) => o.role === 'radiogroup' ? c.replace('role="radio"', `role="radio" tabindex="${i === on ? 0 : -1}"`) : c).join('')}</div>${o.foot ? `<p class="help st-foot">${o.foot}</p>` : ''}`;
 };
-function resetTransient() { UI.listReturn = null; /* a space switch, the app lock, and setup clear every open or typed state of the old context; the space, the page, and the data stay */
+function resetTransient() { hostOff(); UI.listReturn = null; /* a space switch, the app lock, and setup clear every open or typed state of the old context; the space, the page, and the data stay */
   UI.paths = {}; UI.pageReturn = null;
   recResetTransient(); /* LANE:records */
   p1ResetTransient(); /* LANE:budget */

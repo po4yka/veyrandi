@@ -285,7 +285,7 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
             assert.ok(qa('.page [data-action^="cn-source:"]').length >= 1, 'the results follow the row');
             click('cn-filters');
             assert.equal(qa('[role="dialog"] .cn-catalog-filters select').length, 6, 'the six filters are in the sheet');
-            type('cn-region', 'DE');
+            type('cn-region', 'DE'); run("closeSheet(true)"); /* the catalog page is one level under the Filters sheet, inside Settings (AS-21) */
             assert.ok(/Germany/.test(text('.page [data-action="cn-filters"]')), 'the row names the selection: ' + text('.page [data-action="cn-filters"]'));
             run("closeSheet(true); UI.page=null; UI.sheet=null; S.screen='analytics'; render(); handleAction('sa-facts', null)");
             assert.equal(qa('.page select').length, 0, 'no select on the fact feed page');
@@ -402,18 +402,46 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
         """)
 
     # AS-21
-    def test_a_back_button_names_the_page_it_returns_to(self):
+    def test_a_connection_page_opens_inside_settings_and_back_returns_to_settings(self):
         self.assert_script("""
-            run("S.screen='planning'; render(); handleAction('st-open', null); handleAction('st-page:connections', null); handleAction('cn-api', null)");
-            const back = () => q('.toolbar .back');
-            assert.equal(back().textContent.trim(), 'Connections', 'Personal data API returns to Connections, not to the tab behind the sheet: ' + back().textContent);
-            click('cn-hub');
-            assert.equal(run('UI.page'), 'cn-hub');
-            assert.equal(back().textContent.trim(), 'Planning', 'the Connections page returns to the tab');
-            run("handleAction('cn-discover', null)");
-            assert.equal(back().textContent.trim(), 'Connections');
+            const title = () => text('[role="dialog"] h2');
+            run("S.screen='planning'; render()"); click('st-open'); click('st-page:connections');
+            assert.equal(title(), 'Connections');
+            click('cn-api');
+            assert.equal(title(), 'Personal data API', 'the page opens inside the Settings sheet');
+            assert.equal(run('UI.page'), 'cn-api');
+            assert.ok(q('[role="dialog"] [data-action="cn-new-grant"]') && !q('#scroll [data-action="cn-new-grant"]'), 'the page is drawn in the sheet, the tab behind keeps its own content');
+            assert.ok(/Planning/.test(text('#scroll .lead')) || /Plan/.test(text('#scroll')), 'the tab behind is still Planning');
+            click('sheet-back');
+            assert.equal(title(), 'Connections', 'Back returns to the Connections level of Settings');
+            assert.equal(run('UI.page'), null);
+            click('sheet-back');
+            assert.equal(title(), 'Settings', 'and Back again to the Settings root');
+            click('close');
+            assert.ok(!q('[role="dialog"]'), 'the close button closes Settings');
+            assert.equal(run('UI.page'), null);
+            // a deeper page names the page it returns to, and its Back stays inside Settings
+            click('st-open'); click('st-page:connections'); click('cn-discover');
+            assert.equal(title(), 'Find a connection');
+            run("handleAction('cn-source:north', null)");
+            const left = q('[role="dialog"] .nav [data-action="cn-catalog"]');
+            assert.ok(left && left.textContent.trim() === 'Find a connection', 'a deeper page names the page it returns to');
+            click('cn-catalog');
+            assert.equal(title(), 'Find a connection');
+            click('sheet-back');
+            assert.equal(title(), 'Connections');
             run("S.lang='ru'; render()");
-            assert.ok(/Подключения|Connections/.test(back().textContent) && !/Планирование/.test(back().textContent), 'RU: ' + back().textContent);
+            assert.ok(/Подключения/.test(title()), 'RU: ' + title());
+            run("handleAction('cn-api', null)");
+            assert.ok(q('[role="dialog"] [data-action="cn-new-grant"]'), 'RU: the page opens inside Settings too');
+            // a draft sheet over a hosted page returns to the page
+            click('cn-new-grant');
+            assert.ok(q('#cn-name'), 'the draft form is one level above the page');
+            run("closeSheet(true)");
+            assert.ok(q('[role="dialog"] [data-action="cn-new-grant"]') && run('UI.page') === 'cn-api', 'closing the draft shows the hosted page again');
+            // the legacy hub page and page-close return to Settings
+            run("handleAction('page-close', null)");
+            assert.ok(/Подключения/.test(title()), 'page-close returns to Connections');
         """)
 
     # AS-23

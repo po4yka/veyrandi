@@ -20,7 +20,7 @@ const panel = (act) => { const el = q(`#panel [data-act="${act}"]`); if (!el) th
 const run = (code) => page.run(code);
 const ask = () => q('[role="alertdialog"]')?.textContent || '';
 const focused = () => page.document.activeElement?.dataset?.action || page.document.activeElement?.id || '';
-const screenText = () => page.document.getElementById('scroll').textContent;
+const screenText = () => (page.document.querySelector('[role="dialog"] .host-page') || page.document.getElementById('scroll')).textContent; /* a page that Settings hosts is the screen that a person reads (audit AS-21) */
 const gotoPlanning = () => { run("S.screen = 'planning'; render()"); };
 const openEditor = () => { gotoPlanning(); click('more'); click('bud-open'); };
 const setLimit = (env, value) => { click('bud-env:' + env); type('bud-limit', value); click('bud-env-done'); };

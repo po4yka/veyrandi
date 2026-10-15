@@ -9,7 +9,7 @@ class CancellationTests(unittest.TestCase):
 connections();click('cn-api');click('cn-new-grant');type('cn-name','Keep my grant');click('cn-cancel');const warning=ask();let kept='',count=-1;if(warning){click('cn-cancel-keep');kept=q('#cn-name').value;click('cn-cancel');click('cn-cancel-discard');count=run('cnStore().grants.length');}console.log(JSON.stringify({warning,kept,count,draft:run('CN.draft'),sheet:!!q('[role="dialog"]'),balance:balance()}));
 """)
         self.assertIn('Discard changes?',d['warning'])
-        self.assertEqual((d['kept'],d['count'],d['draft'],d['sheet'],d['balance']),('Keep my grant',0,None,False,100000))
+        self.assertEqual((d['kept'],d['count'],d['draft'],d['sheet'],d['balance']),('Keep my grant',0,None,True,100000))  # the discarded draft leaves the hosted Personal data API page in Settings (AS-21)
 
     def test_discarded_binding_invalidates_late_authorization_return(self):
         d=browser(CN_SETUP+"""
@@ -156,7 +156,7 @@ home();click('more');click('rec-import-open');click('rec-imp-file:ofx');click('r
 connections();click('cn-discover');click('cn-source:north');run('hiddenAmounts=true;render()');click('cn-authorize:north');click('cn-auth-continue');click('cn-auth-return');const masked=dialog();click('close');run("ACTION_HANDLERS['cn-auth-return']()");console.log(JSON.stringify({masked,auth:run('CN.auth'),draft:run('CN.draft'),sheet:!!q('[role="dialog"]'),count:run('cnStore().connections.length')}));
 """)
         self.assertIn('Amounts are hidden',d['masked'])
-        self.assertEqual((d['auth'],d['draft'],d['sheet'],d['count']),(None,None,False,0))
+        self.assertEqual((d['auth'],d['draft'],d['sheet'],d['count']),(None,None,True,0))  # the hosted connection page stays in Settings (AS-21)
 
     def test_failed_replace_restore_keeps_current_comparison_choice(self):
         d=browser(CN_SETUP+"""
