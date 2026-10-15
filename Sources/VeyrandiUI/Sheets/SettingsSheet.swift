@@ -99,7 +99,7 @@
                     Text.shell(
                         "Locks when you leave the app. System authentication restores your page and draft.",
                     )
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(.footnote).foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
                     NativeAuthenticationStatus(status: lockSession.status)
                         .accessibilityIdentifier("native.settings.authenticationStatus")
                 }
@@ -107,6 +107,7 @@
                 Text.shell("Privacy")
             } footer: {
                 Text.shell("Hides amounts across the app. The setting resets when the app restarts.")
+                    .foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
             }
         }
 

@@ -2,6 +2,18 @@ import XCTest
 
 @MainActor
 final class ShellPrivacyTests: XCTestCase {
+    func testAuthenticationExplanationMeetsNativeLightContrastFloor() async throws {
+        try await assertSettingsCaptionContrast(
+            "Locks when you leave the app. System authentication restores your page and draft.",
+            name: "Settings authentication explanation")
+    }
+
+    func testHideAmountsFooterMeetsNativeLightContrastFloor() async throws {
+        try await assertSettingsCaptionContrast(
+            "Hides amounts across the app. The setting resets when the app restarts.",
+            name: "Settings Hide amounts footer")
+    }
+
     func testMoreMenuHoldsOnlyHideAmountsOnEveryRoot() async {
         let app = await launchAcceptedShell(ShellLaunch.english)
 
@@ -110,6 +122,32 @@ final class ShellPrivacyTests: XCTestCase {
         let shown = openShellMoreMenu(root: .overview, in: app)
         XCTAssertEqual(shown.label, "Показать суммы")
         dismissShellMenu(shown, root: .overview, in: app)
+    }
+
+    private func assertSettingsCaptionContrast(_ expected: String, name: String) async throws {
+        let device = XCUIDevice.shared, previous = device.appearance
+        defer { device.appearance = previous }
+        device.appearance = .light
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let caption = app.staticTexts[expected].firstMatch
+        XCTAssertTrue(caption.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(caption.label, expected)
+        XCTAssertTrue(app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100).contains(caption.frame))
+        let light = try await waitForShellCanvas(in: caption, appearance: .light)
+        XCTAssertTrue(light, "Measure the actual light caption surface.")
+        let screen = XCTAttachment(screenshot: app.screenshot())
+        screen.name = name + " actual Settings screen"; screen.lifetime = .keepAlways; add(screen)
+        let measured = caption.screenshot()
+        let crop = XCTAttachment(screenshot: measured)
+        crop.name = name + " complete native caption"; crop.lifetime = .keepAlways; add(crop)
+        let pixels = try XCTUnwrap(measured.image.cgImage)
+        let ratio = try NativeExactValuePixels.contrast(pixels)
+        let reading = XCTAttachment(
+            string: "Actual native core-glyph contrast: \(ratio); floor: 4.5; "
+                + "caption: \(caption.frame); window: \(app.windows.firstMatch.frame)\n" + app.debugDescription)
+        reading.name = name + " ratio and native geometry"; reading.lifetime = .keepAlways; add(reading)
+        XCTAssertGreaterThanOrEqual(ratio, 4.5, "Meaningful Settings captions must meet DESIGN.md.")
     }
 
     /// Taps the Hide amounts item of the selected root. It asserts the label before and after, and that the pixels of
