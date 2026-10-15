@@ -294,7 +294,7 @@ page.run("S.lang = 'ru'; render()"); click('more'); out.ru = [...page.document.q
 console.log(JSON.stringify(out));
 """)
         self.assertEqual(data['home']['prominent'], 0, 'the toolbar Add is the one prominent action')
-        self.assertEqual(data['home']['acts'], ['Add', 'Import a statement'])
+        self.assertEqual(data['home']['acts'], ['Add', 'Import a bank file'])
         self.assertGreaterEqual(len(data['more']), 2)
         self.assertEqual(data['more'], ['Members', 'Space settings'])
         self.assertTrue(data['members'])
@@ -609,12 +609,12 @@ console.log(JSON.stringify(out));
         self.assertIn('Read-only space. Your role is Viewer', data['viewerText'])
         self.assertNotIn('see what you add here', data['viewerText'])
         for text in (data['viewer']['data'],):
-            for hidden in ('Import a statement', 'Export records', 'Delete Studio'):
+            for hidden in ('Import a bank file', 'Export records', 'Delete Studio'):
                 self.assertNotIn(hidden, text)
         self.assertNotIn('Add a category', data['viewer']['cats'])
         self.assertIn('Read-only space', data['viewer']['data'])
         self.assertNotIn('Delete Studio', data['editor']['data'])
-        self.assertIn('Import a statement', data['editor']['data'])
+        self.assertIn('Import a bank file', data['editor']['data'])
         self.assertNotIn('Export records', data['editor']['data'])
         self.assertIn('Add a category', data['editor']['cats'])
         self.assertIn('Export records', data['admin']['data'])
@@ -623,7 +623,7 @@ console.log(JSON.stringify(out));
         self.assertIn('Export records', data['owner']['data'])
         self.assertTrue(data['owner']['adds']['overview'][0])
         self.assertFalse(flat('ro'), data['ro']['adds'])
-        for hidden in ('Import a statement', 'Delete'):
+        for hidden in ('Import a bank file', 'Delete'):
             self.assertNotIn(hidden, data['ro']['data'])
         self.assertNotIn('Add a category', data['ro']['cats'])
         self.assertFalse(data['roRestore'])

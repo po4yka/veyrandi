@@ -9,15 +9,15 @@
 ## 2. Import and export
 
 - [x] 2.1 R2F-10: remove prototype text from the export result.
-- [ ] 2.2 R2F-14 and R2F-15: one command name, one format list, failure fixtures out of the file lists.
-- [ ] 2.3 R2F-13 and R2F-16: name the account in the balance line; fit the Russian Map columns title.
-- [ ] 2.4 R2F-25: shorten the Map columns page.
+- [x] 2.2 R2F-14 and R2F-15: one command name, one format list, failure fixtures out of the file lists.
+- [x] 2.3 R2F-13 and R2F-16: name the account in the balance line; fit the Russian Map columns title.
+- [x] 2.4 R2F-25: shorten the Map columns page.
 
 ## 3. Voice, receipt, and short sheets
 
-- [ ] 3.1 R2F-19: native buttons, crop label, one several-totals message, Settings button.
-- [ ] 3.2 R2F-27: fitted height for short sheets.
+- [x] 3.1 R2F-19: native buttons, crop label, one several-totals message, Settings button.
+- [x] 3.2 R2F-27: fitted height for short sheets.
 
 ## 4. Handoff and checks
 
-- [ ] 4.1 Update the handoff; run the Python tests, git diff --check, and openspec validate.
+- [x] 4.1 Update the handoff; run the Python tests, git diff --check, and openspec validate.

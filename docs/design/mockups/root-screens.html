@@ -895,7 +895,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .capsep>.ci>.nw{white-space:normal}
 .capsep>.ci>.cs{position:absolute;right:100%;width:.8em;text-align:center;white-space:pre}
 .sent .chip:not(.plain)+.pn{margin-left:-.42em;position:relative;z-index:2} /* the sticker keeps .45em of right padding; the colon takes it back, so the colon touches the label (CC-09, CC-10) */
-.sent .chip:not(.plain)+.pn.pn-out{margin-left:0} /* R2F-12: the sentence period starts after the chip edge, not inside it */
+.sent .chip:not(.plain)+.pn.pn-out{margin-left:-.12em} /* R2F-12: the sentence period starts after the chip edge, not inside it */
 .sent .chip:not(.plain){line-height:1.15}
 /* one resolving action on a card: a capsule (DESIGN.md §4); darker tint text on the fill in light, a lighter tint step in dark, near-black text on a filled capsule in dark and Ink */
 .lead .act{display:inline-flex;align-items:center;gap:.4em;min-height:44px;padding:8px 16px;margin-top:16px;border:0;border-radius:999px;background:var(--lead-fill);color:var(--tint);font:600 15px var(--font-content);cursor:pointer;max-width:100%;white-space:normal;text-align:left}
@@ -1645,9 +1645,12 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .rec-receipt .hit{padding:1px 5px;border-radius:5px;background:var(--fill2);box-shadow:0 0 0 2px var(--label3);font-weight:700}
 .rec-receipt.poor{opacity:.78;filter:blur(.5px)}
 .rec-receipt.dark{opacity:.55;filter:blur(1.6px) contrast(.8)}
-.rec-receipt .rec-crop{position:absolute;inset:6px;border:2px solid var(--tint);border-radius:4px;pointer-events:none}
-.rec-receipt .rec-crop .h{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--tint);box-shadow:0 0 0 2px var(--bg)}
-.rec-receipt .rec-crop .tl{top:-8px;inset-inline-start:-8px}.rec-receipt .rec-crop .tr{top:-8px;inset-inline-end:-8px}.rec-receipt .rec-crop .bl{bottom:-8px;inset-inline-start:-8px}.rec-receipt .rec-crop .br{bottom:-8px;inset-inline-end:-8px}
+.rec-crop-wrap{position:relative;width:220px;max-width:100%}.rec-crop-wrap .rec-receipt{width:100%;box-sizing:border-box}
+.rec-crop-wrap .rec-crop{position:absolute;inset:6px;border:2px solid var(--tint);border-radius:4px;pointer-events:none}
+.rec-crop-wrap .rec-crop .h{position:absolute;width:22px;height:22px;min-height:0;padding:0;border:0;border-radius:50%;background:var(--tint);box-shadow:0 0 0 2px var(--bg);pointer-events:auto;touch-action:none;cursor:grab} /* R2F-19: a corner is a 22 pt handle with a 44 pt hit region; it moves by drag or arrow keys */
+.rec-crop-wrap .rec-crop .h::before{content:"";position:absolute;inset:-11px}
+.rec-crop-wrap .rec-crop .h:focus-visible{outline:2px solid var(--label);outline-offset:3px}
+.rec-crop-wrap .rec-crop .tl{top:-11px;inset-inline-start:-11px}.rec-crop-wrap .rec-crop .tr{top:-11px;inset-inline-end:-11px}.rec-crop-wrap .rec-crop .bl{bottom:-11px;inset-inline-start:-11px}.rec-crop-wrap .rec-crop .br{bottom:-11px;inset-inline-end:-11px}
 .rec-evidence{display:flex;justify-content:center;margin:8px 0 12px;padding:14px;border-radius:16px;background:var(--sheet-cell,var(--fill2))}
 .rec-evidence.q{justify-content:flex-start;box-shadow:inset 0 0 0 1px var(--sep)}
 .rec-quote{margin:0;font:400 15px/1.4 var(--font-content);color:var(--label);overflow-wrap:anywhere}
@@ -1682,7 +1685,9 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet .rec-col{padding:10px 14px 12px;border-radius:20px;background:var(--sheet-cell)}
 .preview-sheet .rec-col-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .preview-sheet .rec-col-h b{font:600 17px/1.3 var(--font-content);overflow-wrap:anywhere;min-width:0}
-.preview-sheet .rec-col-h select{flex:none;max-width:52%;min-height:44px;padding:0 10px;border:0;border-radius:12px;background:var(--fill2);color:var(--label);font:500 15px var(--font-content)}
+.preview-sheet .rec-col-h select,.preview-sheet .rec-conv select{flex:none;max-width:52%;min-height:44px;padding:0 10px;border:0;border-radius:12px;background:var(--fill2);color:var(--label);font:500 15px var(--font-content)}
+.preview-sheet .rec-conv{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px}.preview-sheet .rec-conv label{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.preview-sheet .rec-conv select{max-width:64%}.preview-sheet .rec-conv select:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.app.xl .preview-sheet .rec-conv{flex-direction:column;align-items:stretch;gap:6px}.app.xl .preview-sheet .rec-conv select{max-width:100%;width:100%}
 .preview-sheet .rec-col-v{display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0 0;font:400 13px/1.4 var(--font-content);color:var(--label2);overflow-wrap:anywhere}
 .preview-sheet .rec-col-v span{max-width:100%}
 .preview-sheet .rec-imp-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
@@ -1728,7 +1733,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .rec-pend{display:flex;align-items:center;gap:4px;color:var(--label2)}.rec-pend .sf{font-size:12px}
 .app.xl .preview-sheet .rec-steps,.app.xl .preview-sheet .rec-col-v,.app.xl .preview-sheet .rec-cover .k small,.app.xl .preview-sheet .rec-pdf-s,.app.xl .preview-sheet .rec-pdf-f{font-size:16px}
 .app.xl .preview-sheet .rec-pdf dl>div,.app.xl .preview-sheet .rec-cv-n{display:block;font:500 17px/1.35 var(--font-content);color:var(--label2)}
-.preview-sheet .rec-cv-rate{font-size:18px}.app.xl .preview-sheet .rec-col-h b{font-size:20px}.app.xl .preview-sheet .rec-col-h select{font-size:18px;max-width:60%}
+.preview-sheet .rec-cv-rate{font-size:18px}.app.xl .preview-sheet .rec-col-h b{font-size:20px}.app.xl .preview-sheet .rec-col-h select,.app.xl .preview-sheet .rec-conv select{font-size:18px;max-width:60%}
 /* /S8 */
 
 /* review pass: chips, type control, filter row, discard asks, plan pay, batch bar, voice, import fix, saved, focus rings */
@@ -1756,7 +1761,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet .rec-fixrow .rec-fixgo{flex:none;min-width:64px;background:var(--tint);color:var(--on-tint)}
 .preview-sheet .rec-fixacts button{min-width:44px}
 .preview-sheet .rec-sp-left .sf{margin-inline-end:6px;color:var(--tint)}
-.preview-sheet button.rec-link[data-action="rec-text-example"]{padding:0 16px;border-radius:22px;background:var(--fill2);text-decoration:none} /* a button shape is the cue */
+.preview-sheet button.rec-link[data-action="rec-text-example"],.preview-sheet button.rec-link[data-action="rec-voice-again"],.preview-sheet button.rec-link[data-action="rec-fix:route"],.preview-sheet button.rec-link[data-action="rec-rcp-retake"]{width:auto;max-width:100%;align-self:flex-start;justify-self:start;padding:0 16px;margin-left:0;border-radius:22px;background:var(--fill2);text-decoration:none} /* a standalone action is a button shape, not an underlined link (R2F-19) */
 .preview-sheet .rec-lines{padding:0 16px;border-radius:20px;background:var(--sheet-cell)}
 .preview-sheet .rec-lines .rec-line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0;border-top:.5px solid var(--sep)}
 .preview-sheet .rec-lines .rec-line:first-child{border-top:0}
@@ -4659,7 +4664,6 @@ const RU_COPY = {
   "Records stay in Trash for 30 days. Restore returns a record to its account and its totals.": "Операции хранятся в корзине 30 дней. «Восстановить» возвращает операцию на её счёт и в итоги.",
   "Restore": "Восстановить",
   "Select": "Выбрать",
-  "Import statement": "Импорт выписки",
   "Export records": "Экспорт операций",
   "Export report": "Экспорт отчёта",
   "Edit budget": "Изменить бюджет",
@@ -5289,7 +5293,7 @@ function rootMenuGroups() {
   const rw = !isReadOnly();
   const screen = {
     overview: [[mi('Customize Overview', 'slider.horizontal.3', 'customize')]],
-    transactions: [[rw && mi('Select', 'checkmark.circle.fill', 'rec-select-start'), rw && unavailable('Import statement', 'square.and.arrow.down'), unavailable('Export records', 'square.and.arrow.up')], [rw && mi('Trash', 'trash', 'trash')]],
+    transactions: [[rw && mi('Select', 'checkmark.circle.fill', 'rec-select-start'), rw && unavailable('Import a bank file', 'square.and.arrow.down'), unavailable('Export records', 'square.and.arrow.up')], [rw && mi('Trash', 'trash', 'trash')]],
     planning: [[mi('Month calendar', 'calendar', 'agenda-expand'), rw && mi(budMenuLabel(), 'pencil', 'bud-open')], p1MenuItems('planning')], /* LANE:budget */
     capital: [[mi('Snapshots', 'list.bullet', 'capital-snapshots'), mi('Valuation basis', 'info.circle', 'valuation-basis')], [rw && mi('Add account', 'plus.circle', 'add-account')]],
     analytics: [[mi('Compare periods', 'arrow.left.arrow.right', 'analysis-comparison'), mi('Categories report', 'chart.pie', 'analytics-categories'), mi('Places report', 'map', 'places-page'), unavailable('Export report', 'square.and.arrow.up')]],
@@ -5949,6 +5953,8 @@ function privateScreen() {
   return `<div class="lead">${trow(T(S.screen), S.screen === 'capital' ? asof(fixtureDate('24 Sep')) : stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div>${S.screen === 'transactions' ? `<div class="cap">${tr('Difference')} · ${dateRange(1, TODAY.d)}</div>` : ''}<p class="private-note">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p>${S.screen === 'overview' && UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? (UI.flow === 'Flow' ? hiddenFlowChart() : hiddenCashChart()) : ''}</div>${S.screen === 'transactions' ? `<div class="rec-tools">${recordSearchBar()}${recordFilters()}</div>` : ''}<div class="page">${S.screen === 'analytics' ? privateAnalytics() : ''}${S.screen === 'transactions' ? recSelectBar() : ''}${S.screen === 'transactions' && !names.length ? `<p class="private-note">${tr("No matching records. Amount matching is off while amounts are hidden.")}</p>` : ''}${S.screen === 'transactions' ? recPrivateRows(names) : names.map((name) => row({ t: esc(name), s: tr("Amounts are hidden"), route: 'private-detail' })).join('')}${S.screen === 'transactions' ? recBatchBar() : ''}</div>`; /* LANE:records: names and words only; Select mode keeps its checkboxes */
 }
 const sheetValue = (value) => typeof value === 'function' ? value() : value;
+/* R2F-27: a short sheet keeps its content height: the explanation of an unavailable method, and the result of an import or an export that opened on its own (a level of the Settings stack keeps the shared large detent) */
+const recFitted = (sheet) => sheet.key === 'rec:why' || (!sheet.parent && ((sheet.key === 'rec:import' && !!REC.imp && REC.imp.phase === 'done') || (sheet.key === 'rec:export' && !!REC.exp && REC.exp.phase === 'done')));
 const actionButton = (label, action, extra = '') => `<button type="button" data-action="${esc(action)}" ${extra}>${esc(tr(label))}</button>`;
 function sheetMarkup() {
   if (!UI.sheet) return '';
@@ -5956,7 +5962,7 @@ function sheetMarkup() {
   const ph = '<span class="tb ph" aria-hidden="true"></span>'; /* nav.bare: the actions sit in a pinned footer of the body, so the nav holds the title only; a leading Cancel means a form sheet: the shell then draws no close button, and the trailing slot holds Done or stays empty; a leading Back (a step of a flow) keeps the close button (AS-17) */
   const left = nav.bare ? ph : nav.left ? `<button type="button" class="tb glass txt" data-action="${esc(nav.left.action)}">${esc(tr(nav.left.label))}</button>` : sheet.parent ? `<button type="button" class="tb glass" data-action="sheet-back">${sf('chevron.backward')}<span class="vh">${esc(tr('Back'))}</span></button>` : '<span class="tb ph" aria-hidden="true"></span>';
   const right = nav.bare ? ph : nav.right ? `<button type="button" class="tb glass txt${nav.right.primary ? ' primary' : ''}" data-action="${esc(nav.right.action)}">${esc(tr(nav.right.label))}</button>` : UI.entryDismissal || nav.left?.label === 'Cancel' ? ph : `<button type="button" class="tb glass" data-action="close">${sf('xmark')}<span class="vh">${esc(tr('Close'))}</span></button>`;
-  return `<div class="preview-backdrop${ipdSheetClass(sheet) /* LANE:ipad */ || (sheet.key === 'month' ? ' large' : '') /* the month grid is a large sheet with the calendar artifact's shell (taste audit 2026-10-12, MA-17) */}" data-action="${nav.dismiss ? esc(nav.dismiss) : nav.left ? esc(nav.left.action) : 'close'}"><section class="preview-sheet"${stFixed(sheet) || recLarge(sheet) || sheet.large ? ' data-stack="settings"' : ''}${sheet.key === 'rec:add' ? ' data-detent="medium"' : ''} role="dialog" aria-modal="true" aria-labelledby="preview-title" tabindex="-1"><div class="grab" aria-hidden="true"></div><div class="nav">${left}<h2 id="preview-title">${esc(title)}</h2>${right}</div><div class="body">${sheetValue(sheet.body)}</div></section></div>${sheet.ask ? sheet.ask() : ''}`;
+  return `<div class="preview-backdrop${ipdSheetClass(sheet) /* LANE:ipad */ || (sheet.key === 'month' ? ' large' : '') /* the month grid is a large sheet with the calendar artifact's shell (taste audit 2026-10-12, MA-17) */}" data-action="${nav.dismiss ? esc(nav.dismiss) : nav.left ? esc(nav.left.action) : 'close'}"><section class="preview-sheet"${(stFixed(sheet) || recLarge(sheet) || sheet.large) && !recFitted(sheet) ? ' data-stack="settings"' : ''}${sheet.key === 'rec:add' ? ' data-detent="medium"' : ''} role="dialog" aria-modal="true" aria-labelledby="preview-title" tabindex="-1"><div class="grab" aria-hidden="true"></div><div class="nav">${left}<h2 id="preview-title">${esc(title)}</h2>${right}</div><div class="body">${sheetValue(sheet.body)}</div></section></div>${sheet.ask ? sheet.ask() : ''}`;
 }
 /* showSheet(title, body, privacySafe, source, o): source is the control that opened a level above the open sheet (Back returns to it); o.key replaces the open level with the same key; o.raw keeps a typed name exactly as entered; o.nav gives text buttons (Cancel / Save). */
 function showSheet(title, body, privacySafe = false, source = null, o = {}) {
@@ -8040,7 +8046,7 @@ function stLeavePage() {
 function stDataPage() {
   const sp = stSpace(), role = tr(stRole()), rw = !isReadOnly(), noDelete = tr('Only the owner can delete the space.');
   const reason = !rw ? stLimitLine() : !stCanExport() ? `${msg('stExportLine', { role })} ${noDelete}` : sp.id === 'personal' ? msg('stPersonalKeep', { space: stName(sp) }) : !stCanDelete() ? msg('stDeleteLine', { role }) : '';
-  const groups = (rw ? stGroup(esc(tr('Import')), [stCell('Import a statement', { icon: 'tray.and.arrow.down', sub: esc(tr('CSV, OFX, or PDF. You review every record before it is added.')), action: 'st-na:Import a statement' })]) : '')
+  const groups = (rw ? stGroup(esc(tr('Import')), [stCell('Import a bank file', { icon: 'tray.and.arrow.down', sub: esc(tr('You review every record before it is added.')), action: 'st-na:Import a bank file' })]) : '')
     + (stCanExport() ? stGroup(esc(tr('Export')), [stCell('Export records', { icon: 'square.and.arrow.up', sub: esc(msg('stExportSub', { count: countText(stOwn() ? D.monthActual.length : 0, 'record', 'records', 'операция', 'операции', 'операций') })), action: 'st-export' })]) : '')
     + (stCanDelete() ? stGroup('', [stCell(esc(msg('stDeleteData', { space: stName(sp) })), { raw: true, cls: 'danger', action: 'st-delete-ask' })], { foot: esc(tr(sp.shared ? 'Deletion removes the space from this iPhone and iCloud for every member. Trash keeps single records for 30 days.' : 'Deletion removes the space from this iPhone and iCloud. Trash keeps single records for 30 days.')) }) : '');
   return groups + (reason ? `<p${groups ? ' class="help st-foot"' : ''}>${esc(reason)}</p>` : ''); /* a lone reason is the page text, not a footnote */
@@ -8090,7 +8096,7 @@ function stSpaceScreen() {
   if (recSpaceHas(sp)) return recSpaceScreen(sp); /* LANE:records */
   const name = stName(sp), kind = S.screen === 'capital' ? 'Accounts' : S.screen === 'planning' ? 'Plans' : 'Records', rw = !isReadOnly();
   const body = !rw ? stLimitLine() : sp.shared ? msg('stEmptyShared', { space: name }) : msg('stEmptyPrivate', { space: name });
-  const acts = rw ? (S.screen === 'capital' ? actCapsule(tr('Add account'), 'add-account') : actCapsule(T('add'), 'add')) + (['overview', 'transactions'].includes(S.screen) ? actCapsule(tr('Import a statement'), 'st-na:Import a statement') : '') : ''; /* the toolbar Add stays the one prominent action; Members lives in More and Settings */
+  const acts = rw ? (S.screen === 'capital' ? actCapsule(tr('Add account'), 'add-account') : actCapsule(T('add'), 'add')) + (['overview', 'transactions'].includes(S.screen) ? actCapsule(tr('Import a bank file'), 'st-na:Import a bank file') : '') : ''; /* the toolbar Add stays the one prominent action; Members lives in More and Settings */
   return `<div class="lead">${trow(T(S.screen), '')}<div class="st-empty"><span class="ei">${sf(sp.shared ? 'person.2' : 'tray')}</span><h2>${esc(msg('stEmpty' + kind, { space: name }))}</h2><p>${esc(body)}</p>${stFresh(sp) ? `<p>${esc(msg('stFreshAcct', { name: ST.personalSetup.name, type: tr(ST_TYPES[ST.personalSetup.type]), amount: fmt(ST.personalSetup.balance, ST.personalSetup.cur) }))}</p>` : ''}${acts ? `<div class="acts">${acts}</div>` : ''}</div></div>`;
 }
 
@@ -8299,8 +8305,7 @@ const ST_NA = {
   'Bank notifications': 'You choose which bank alerts can create a proposal. You review each proposal before it becomes a record.',
   'Shortcuts and Siri': 'You add Veyrandi actions in Shortcuts and use them with Siri. An action that changes data asks you to confirm.',
   'Personal data API': 'You create a token for one scope, copy it once, and revoke it at any time.',
-  'Import a statement': 'You pick a CSV, OFX, or PDF file. Veyrandi shows every record for review before it adds any.',
-  'Import statement': 'You pick a CSV, OFX, or PDF file. Veyrandi shows every record for review before it adds any.',
+  'Import a bank file': 'You pick a bank file. Veyrandi shows every record for review before it adds any.',
   'Export report': 'You export this report as a file through the share sheet.',
   'Select': 'You tick several records and change them together.',
   'Home Screen widgets': 'This guide shows how to add a Veyrandi widget. Amounts in a widget follow your privacy settings.',
@@ -8616,8 +8621,8 @@ Object.entries({
   "Your personal spaces stay private.": "Ваши личные пространства остаются закрытыми.", "Join": "Присоединиться", "Lucide icons, ISC.": "Значки Lucide, ISC.", "Decline": "Отклонить", "Paste the link that a member sent. You see the space and your role before you join.": "Вставьте ссылку от участника. До входа вы увидите пространство и свою роль.", "Preview": "Показать приглашение",
   "Categories": "Категории", "The number is the count of September records.": "Число — количество операций за сентябрь.", "Tags": "Теги", "Add a category": "Добавить категорию", "Rules": "Правила",
   "No payee rules yet. After you change the category of a record, Veyrandi offers a rule for that payee.": "Правил пока нет. Когда вы меняете категорию операции, Veyrandi предлагает правило для получателя.",
-  "A template fills a new record. You confirm each record.": "Шаблон заполняет новую операцию. Каждую операцию вы подтверждаете сами.", "Import": "Импорт", "Import a statement": "Импортировать выписку",
-  "CSV, OFX, or PDF. You review every record before it is added.": "CSV, OFX или PDF. Каждую операцию вы проверяете до добавления.", "Export": "Экспорт",
+  "A template fills a new record. You confirm each record.": "Шаблон заполняет новую операцию. Каждую операцию вы подтверждаете сами.", "Import": "Импорт",
+  "You review every record before it is added.": "Каждую операцию вы проверяете до добавления.", "Export": "Экспорт",
   "Deletion removes the space from this iPhone and iCloud for every member. Trash keeps single records for 30 days.": "Удаление убирает пространство с iPhone и из iCloud для всех участников. Отдельные операции хранятся в корзине 30 дней.",
   "Delete": "Удалить",
   "Changes in this version": "Что изменилось в этой версии",
@@ -8689,7 +8694,7 @@ Object.entries({
   "You choose which bank alerts can create a proposal. You review each proposal before it becomes a record.": "Вы выбираете, какие оповещения банка создают предложение. Вы проверяете каждое предложение, прежде чем оно станет операцией.",
   "You add Veyrandi actions in Shortcuts and use them with Siri. An action that changes data asks you to confirm.": "Вы добавляете действия Veyrandi в «Команды» и используете их с Siri. Действие, меняющее данные, просит подтверждения.",
   "You create a token for one scope, copy it once, and revoke it at any time.": "Вы создаёте токен для одной области, копируете его один раз и можете отозвать в любой момент.",
-  "You pick a CSV, OFX, or PDF file. Veyrandi shows every record for review before it adds any.": "Вы выбираете файл CSV, OFX или PDF. Veyrandi показывает каждую операцию на проверку, прежде чем добавить.",
+  "You pick a bank file. Veyrandi shows every record for review before it adds any.": "Вы выбираете файл банка. Veyrandi показывает каждую операцию на проверку, прежде чем добавить её.",
   "Format": "Формат", "One row per record. Opens in a spreadsheet.": "Одна строка на операцию. Открывается в таблице.", "Structured data for other apps.": "Структурированные данные для других приложений.", "Only this space. Other spaces stay out of the file.": "Только это пространство. Другие пространства в файл не попадают.",
   "September 2026": "Сентябрь 2026", "This year": "Этот год", "All records": "Все операции", "Create file": "Создать файл", "Amounts in the file": "Суммы в файле",
   "The file is readable and not encrypted. Share it only with people you trust.": "Файл не зашифрован, его может прочитать любой. Передавайте его только тем, кому доверяете.",
@@ -10663,7 +10668,7 @@ const recPathMarkup = (source) => `<p class="rec-path">${sf('sparkles')}<span id
 function recWhyBody(id) {
   const s = recMethodState(id), other = id === 'text' ? 'voice' : id === 'voice' ? 'text' : 'text'; /* S7: a file offers the Text card */
   if (s.ok) return `<p class="rec-help ok" role="status">${sf('checkmark.circle.fill')}<span>${esc(tr('This method is ready. Open it to continue.'))}</span></p>${recGroup('', [recCell(recMethodLabel(id), '', { icon: id === 'voice' ? 'microphone' : 'doc.text', action: 'rec-method:' + id })])}`;
-  const fixes = { route: [recCell(esc(msg('recChooseRoute')), '', { raw: true, icon: 'sparkles', action: 'rec-fix:route' })], settings: [recCell('Open Settings', '', { icon: 'info.circle', action: 'st-na:Open Settings' }), recCell('Type instead', '', { icon: 'doc.text', action: 'rec-fix:type' })], type: [recCell('Type instead', '', { icon: 'doc.text', action: 'rec-fix:type' })] }[s.fix];
+  const fixes = { route: [recCell(esc(msg('recChooseRoute')), '', { raw: true, icon: 'sparkles', action: 'rec-fix:route' })], settings: [recCell('Open Settings', '', { icon: 'gearshape', action: 'st-na:Open Settings' }), recCell('Type instead', '', { icon: 'doc.text', action: 'rec-fix:type' })], type: [recCell('Type instead', '', { icon: 'doc.text', action: 'rec-fix:type' })] }[s.fix];
   const ways = [recCell('Open the form', '', { icon: 'square.and.pencil', action: 'entry:Expense' })];
   if (recMethodState(other).ok && !(id === 'voice' && s.fix !== 'route')) ways.push(recCell(recMethodLabel(other), '', { icon: other === 'voice' ? 'microphone' : 'doc.text', action: 'rec-method:' + other }));
   if (id === 'file' && !isReadOnly()) ways.push(recCell('Import a bank file', '', { icon: 'tray.and.arrow.down', action: 'rec-import-open' })); /* S8: a bank file needs no AI route */
@@ -13159,8 +13164,8 @@ const REC_RX_SAMPLES = {
 };
 REC_FILE_SAMPLES.push(
   { id: 'invoice', name: 'Invoice.pdf', bytes: 98304, what: 'Invoice', read: 'invoice' }, { id: 'statement', name: 'Statement.pdf', bytes: 215040, what: 'Statement', read: 'statement' },
-  { id: 'encrypted', name: 'Encrypted.pdf', bytes: 61440, what: 'Locked file', read: 'encrypted' }, { id: 'notes', name: 'Notes.txt', bytes: 2048, what: 'Text bills', read: 'notes' },
-  { id: 'scan', name: 'Scan.png', bytes: 1887437, what: 'Image', read: 'unsupported' }, { id: 'damaged', name: 'Damaged.pdf', bytes: 143360, what: 'Incomplete file', read: 'damaged' });
+  { id: 'encrypted', name: 'Encrypted.pdf', bytes: 61440, what: 'Locked file', read: 'encrypted', bad: true }, { id: 'notes', name: 'Notes.txt', bytes: 2048, what: 'Text bills', read: 'notes' },
+  { id: 'scan', name: 'Scan.png', bytes: 1887437, what: 'Image', read: 'unsupported', bad: true }, { id: 'damaged', name: 'Damaged.pdf', bytes: 143360, what: 'Incomplete file', read: 'damaged', bad: true });
 const recRxRoute = () => recMethodState('text');
 function recRxReason(key, what) { /* why reading is off, in the words of a receipt or of a file */
   if (key === 'off') return tr(what === 'file' ? 'AI analysis is off. Choose a route to read a file.' : 'AI analysis is off. Choose a route to read a receipt.');
@@ -13179,8 +13184,32 @@ const recRxLink = () => `<button type="button" class="rec-link" data-action="rec
 function recRxSketch(id, o = {}) {
   const num = (t, hit) => `<span${hit ? ' class="hit"' : ''}>${esc(recMaskDigits(t))}</span>`, line = (w, t, hit) => `<div class="ln"><i class="b w${w}"></i>${num(t, hit)}</div>`, pick = o.total ?? '24.00';
   const body = id === 'poor' ? `${line(60, '6.80')}${line(50, '11.20')}${line(40, '6.00')}${line(30, '24.00', pick === '24.00')}${line(40, '2.40')}${line(50, '26.40', pick === '26.40')}` : id === 'dark' ? `${line(60, '8.80')}${line(50, '9.20')}${line(40, '6.00')}${line(50, '24.00')}` : `${line(60, '6.80')}${line(50, '11.20')}${line(40, '6.00')}${line(30, '24.00', true)}`;
-  return `<div class="rec-receipt ${esc(id)}" role="img" aria-label="${esc(tr('Receipt image'))}"><i class="b w60 top"></i>${body}${o.crop ? '<i class="rec-crop" aria-hidden="true"><i class="h tl"></i><i class="h tr"></i><i class="h bl"></i><i class="h br"></i></i>' : ''}</div>`;
+  const img = `<div class="rec-receipt ${esc(id)}" role="img" aria-label="${esc(tr('Receipt image'))}"><i class="b w60 top"></i>${body}</div>`;
+  return o.crop ? `<div class="rec-crop-wrap">${img}${recCropMarkup()}</div>` : img; /* the corner buttons sit beside the image, not inside its role */
 }
+/* R2F-19: the crop frame is a group of four corner buttons; its insets live in the receipt state, so a redraw keeps them */
+const RX_CROP_STEP = 4, RX_CROP_MAX = 60, RX_CROP_NAMES = [['tl', 'Top left corner'], ['tr', 'Top right corner'], ['bl', 'Bottom left corner'], ['br', 'Bottom right corner']];
+const recCropStyle = (c) => `inset:${c.t}px ${c.r}px ${c.b}px ${c.l}px`;
+function recCropMarkup() {
+  const c = REC.ai.rcpt.crop ||= { t: 12, l: 12, r: 12, b: 12 };
+  return `<div class="rec-crop" role="group" aria-label="${esc(tr('Crop area'))}" style="${recCropStyle(c)}">${RX_CROP_NAMES.map(([k, l]) => `<button type="button" class="h ${k}" data-crop="${k}" aria-label="${esc(tr(l))}"></button>`).join('')}</div>`;
+}
+function recCropMove(corner, dx, dy) { /* a corner moves its two edges inward or outward within the receipt box */
+  const c = REC.ai && REC.ai.rcpt && REC.ai.rcpt.crop; if (!c) return;
+  const lim = (v) => Math.max(0, Math.min(RX_CROP_MAX, v));
+  if (corner[0] === 't') c.t = lim(c.t + dy); else c.b = lim(c.b - dy);
+  if (corner[1] === 'l') c.l = lim(c.l + dx); else c.r = lim(c.r - dx);
+  document.querySelector('.rec-crop')?.setAttribute('style', recCropStyle(c));
+}
+document.addEventListener('keydown', (e) => {
+  const corner = e.target?.dataset?.crop, d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!corner || !d) return;
+  e.preventDefault(); recCropMove(corner, d[0] * RX_CROP_STEP, d[1] * RX_CROP_STEP);
+});
+let rxCropDrag = null;
+document.addEventListener('pointerdown', (e) => { const h = e.target?.closest?.('[data-crop]'); if (!h) return; rxCropDrag = { corner: h.dataset.crop, x: e.clientX, y: e.clientY }; h.setPointerCapture?.(e.pointerId); });
+document.addEventListener('pointermove', (e) => { if (!rxCropDrag) return; recCropMove(rxCropDrag.corner, e.clientX - rxCropDrag.x, e.clientY - rxCropDrag.y); rxCropDrag.x = e.clientX; rxCropDrag.y = e.clientY; });
+['pointerup', 'pointercancel'].forEach((t) => document.addEventListener(t, () => { rxCropDrag = null; }));
 
 /* ----- the Receipt or photo level ----- */
 const recSw = (label, on, action, off, sub) => `<button type="button" class="cell" role="switch" aria-checked="${!!on}"${off ? ' aria-disabled="true"' : ''} data-action="${action}"><span class="k">${esc(tr(label))}${sub ? `<small>${sub}</small>` : ''}</span><span class="sw" aria-hidden="true"></span></button>`;
@@ -13293,7 +13322,7 @@ function recRxSendBody() {
 
 /* ----- the file level ----- */
 function recFileBody() {
-  const rows = REC_FILE_SAMPLES.filter((s) => s.read).map((s) => recCell(s.name, '', { icon: 'doc', action: 'rec-file:' + s.id, sub: esc([tr(s.what), recSizeText(s.bytes)].join(' · ')) }));
+  const rows = REC_FILE_SAMPLES.filter((s) => s.read && !s.bad).map((s) => recCell(s.name, '', { icon: 'doc', action: 'rec-file:' + s.id, sub: esc([tr(s.what), recSizeText(s.bytes)].join(' · ')) }));
   return `<p class="rec-path">${sf('sparkles')}<span id="rec-path">${esc(recRxPath('file'))}</span></p>${recRxLink()}${recGroup('', rows)}${recImpFileGroup()}<p class="rec-ctx">${esc(recSavesTo())}</p>`; /* S8: bank files import through their own flow */
 }
 function recOpenFile(el) {
@@ -13304,15 +13333,16 @@ function recOpenFile(el) {
 
 /* ----- the review of a receipt or a file: the cards of S3 with the evidence beside them ----- */
 const recRxAt = (c) => c.rc || null;
+const recRxEvOpen = (c) => { const r = c.rc; return r.open ?? (r.kind === 'receipt' && !!REC.ai && recLive(REC.ai).length === 1); }; /* R2F-19: the image of a single receipt shows beside its values; a person can close it */
 function recRxCardExtra(c, i) {
   const r = recRxAt(c); if (!r) return '';
   let out = '';
   if (r.totals) {
-    out += `<div class="rec-totals" role="group" aria-label="${esc(tr('Totals found'))}">${r.totals.map((t, j) => `<button type="button" class="rec-chip" data-action="rec-total:${i}:${j}" aria-pressed="${r.pick === j}">${esc(hiddenAmounts ? tr(t.tip ? 'Total with tip' : 'Total') : msg(t.tip ? 'recTotalTip' : 'recTotal', { amount: recFmt(t.minor, c.d.cur) }))}${r.pick === j ? sf('checkmark', { cls: 'check' }) : ''}</button>`).join('')}</div>${r.pick < 0 ? `<p class="rec-need" role="status">${esc(tr('Several totals found. Choose one.'))}</p>` : ''}`;
+    out += `<div class="rec-totals" role="group" aria-label="${esc(tr('Totals found'))}">${r.totals.map((t, j) => `<button type="button" class="rec-chip" data-action="rec-total:${i}:${j}" aria-pressed="${r.pick === j}">${esc(hiddenAmounts ? tr(t.tip ? 'Total with tip' : 'Total') : msg(t.tip ? 'recTotalTip' : 'recTotal', { amount: recFmt(t.minor, c.d.cur) }))}${r.pick === j ? sf('checkmark', { cls: 'check' }) : ''}</button>`).join('')}</div>`; /* the reason above Save names the choice once (R2F-19) */
   }
   if (r.modes) out += `<div class="seg rec-seg" role="group" aria-label="${esc(tr('Payment'))}">${['planned', 'recorded'].map((m) => `<button type="button" data-action="rec-doc-mode:${i}:${m}" aria-pressed="${r.mode === m}">${esc(tr(m === 'planned' ? 'Planned' : 'Recorded'))}</button>`).join('')}</div>`;
   if (r.kind === 'receipt' || r.invoice) {
-    const open = !!r.open, what = r.kind === 'receipt' ? 'Compare with the image' : 'Compare with the file';
+    const open = recRxEvOpen(c), what = r.kind === 'receipt' ? 'Compare with the image' : 'Compare with the file';
     out += `<button type="button" class="rec-ev" data-action="rec-ev:${i}" aria-expanded="${open}">${esc(tr(what))}${sf(open ? 'chevron.up' : 'chevron.down')}</button>`;
     if (open) out += `<div class="rec-evidence${r.kind === 'receipt' ? '' : ' q'}">${r.kind === 'receipt' ? recRxSketch(r.sample, { total: c.d.amount ? recDec(recParseAmount(c.d.amount, c.d.cur).minor || 0, c.d.cur) : '' }) : `<p class="rec-quote">${esc(recMaskDigits(r.passage))}</p>`}</div>`;
   } else if (r.passage) out += `<p class="rec-src">${esc(recMaskDigits(r.passage))}</p>`;
@@ -13352,7 +13382,7 @@ Object.assign(ACTION_HANDLERS, {
   'rec-rcp-again': () => { const a = REC.ai; if (a && a.source === 'receipt') { a.note = ''; recAiPhase('crop', { show: true, focus: '#rec-rcp-use' }); } },
   'rec-rcp-form': (_a, el) => { const a = REC.ai; if (!a || a.source !== 'receipt') return; recOpenEntry({ kind: 'Expense', method: 'receipt', mode: 'full', attachment: a.rcpt.keep && a.rcpt.sample ? recRxImageInfo(a) : null, fresh: true }, el); },
   'rec-total': (arg) => { const [i, j] = arg.split(':').map(Number), a = REC.ai, c = a && a.cards[i]; if (!c || !c.rc || !c.rc.totals || !c.rc.totals[j]) return; const t = c.rc.totals[j]; c.rc.pick = j; c.rc.total = recDec(t.minor, c.d.cur); c.d.amount = recAmtPlain(t.minor, c.d.cur); c.item.missing = c.item.missing.filter((x) => x !== 'amount'); if (c.d.evidence) c.d.evidence.total = c.rc.total; c.checked = recCardOk(a.cards, i); recReviewRedraw(`[data-action="rec-total:${i}:${j}"]`); },
-  'rec-ev': (i) => { const a = REC.ai, c = a && a.cards[+i]; if (!c || !c.rc) return; c.rc.open = !c.rc.open; recReviewRedraw(`[data-action="rec-ev:${i}"]`); },
+  'rec-ev': (i) => { const a = REC.ai, c = a && a.cards[+i]; if (!c || !c.rc) return; c.rc.open = !recRxEvOpen(c); recReviewRedraw(`[data-action="rec-ev:${i}"]`); },
   'rec-file': (id) => {
     const a = REC.ai, f = REC_FILE_SAMPLES.find((x) => x.id === id && x.read); if (!a || a.source !== 'document' || a.phase !== 'file' || !f) return;
     a.rcpt.file = f; a.note = '';
@@ -13689,7 +13719,7 @@ Object.entries({
   'A cloud route needs a connection. Attach the image and enter the record yourself.': 'Облачному маршруту нужна сеть. Приложите снимок и введите операцию сами.',
   'AI analysis is off. You can attach the image and enter the record yourself.': 'Анализ с ИИ выключен. Можно приложить снимок и ввести операцию самому.',
   'The image is read on this iPhone. Nothing is sent.': 'Изображение читается на этом iPhone. Ничего не отправляется.', 'Reading a file happens on this iPhone. Nothing is sent.': 'Файл читается на этом iPhone. Ничего не отправляется.',
-  'Crop receipt': 'Обрезка чека', 'Move the corners to the receipt.': 'Сдвиньте углы к краям чека.',
+  'Crop receipt': 'Обрезка чека', 'Move the corners to the receipt.': 'Сдвиньте углы к краям чека.', 'Crop area': 'Область обрезки', 'Top left corner': 'Верхний левый угол', 'Top right corner': 'Верхний правый угол', 'Bottom left corner': 'Нижний левый угол', 'Bottom right corner': 'Нижний правый угол',
   'Use this area': 'Использовать эту область', 'Attach and enter manually': 'Приложить и ввести вручную', 'Retake': 'Снять заново', 'Reading stopped. Nothing was saved.': 'Чтение остановлено. Ничего не сохранено.',
   'Reading the receipt': 'Читаю чек', 'Reading the file': 'Читаю файл', 'File to send': 'Файл для отправки',
   'The recipient receives this image when you choose Send.': 'Получатель получит это изображение, когда вы выберете «Отправить».', 'The recipient receives the text of this file when you choose Send.': 'Получатель получит текст этого файла, когда вы выберете «Отправить».',
@@ -13744,8 +13774,8 @@ const REC_IMP_PAGE = 10; /* a commit writes this many rows at a time */
 REC_FILE_SAMPLES.push(
   { id: 'bank', name: 'Bank-export.csv', bytes: 1126, what: 'Bank export', imp: { text: 'Date,Description,Amount,Currency,Category\n2026-09-24,Corner shop,-10.00,EUR,Groceries\n2026-09-24,Little Nook,-3.60,EUR,Eating out\n2026-09-23,Taxi,-5000.00,RUB,Transport\n2026-09-31,Pharmacy,-8.20,EUR,Health', delim: ',', preset: true, map: ['Date', 'Payee', 'Amount', 'Currency', 'Category'], conv: { date: 'YYYY-MM-DD', dec: 'dot', sign: 'neg' } } },
   { id: 'euro', name: 'Bank-export-eu.csv', bytes: 1540, what: 'Bank export with two amount columns', imp: { text: 'Booking date;Details;Debit;Credit;Label\n23.09.2026;Bakery;4,80;;Eating out\n22.09.2026;Online shop;19,90;;Shopping\n21.09.2026;Gym;35,00;;Health\n20.09.2026;Refund store;;12,00;Shopping', delim: ';', preset: false } },
-  { id: 'wrong', name: 'Wrong-format.txt', bytes: 2048, what: 'Text file', imp: { text: 'Packing list\nCharger\nPassport', delim: ',', preset: false } },
-  { id: 'empty', name: 'Empty.csv', bytes: 0, what: 'Empty file', imp: { text: '', delim: ',', preset: false } },
+  { id: 'wrong', bad: true, name: 'Wrong-format.txt', bytes: 2048, what: 'Text file', imp: { text: 'Packing list\nCharger\nPassport', delim: ',', preset: false } },
+  { id: 'empty', bad: true, name: 'Empty.csv', bytes: 0, what: 'Empty file', imp: { text: '', delim: ',', preset: false } },
 );
 function recImpTable(f) { /* {header, rows}, or null when the file cannot be read as records */
   const s = f.imp; if (!s || !String(s.text).trim()) return null;
@@ -13848,7 +13878,7 @@ function recImpDefaults(imp) { /* the first review: valid rows are checked, dupl
   const ev = recImpEval(imp); imp.sel = {}; imp.keep = {}; imp.excl = {}; imp.fixBad = -1;
   ev.rows.forEach((r) => { imp.sel[r.i] = r.state === 'valid'; });
 }
-const recImpTitle = () => ({ file: 'Import statement', map: 'Map columns', review: 'Review rows', done: 'Import result' })[REC.imp ? REC.imp.phase : 'file'];
+const recImpTitle = () => ({ file: 'Import a bank file', map: 'Map columns', review: 'Review rows', done: 'Import result' })[REC.imp ? REC.imp.phase : 'file'];
 const recImpFocus = () => { const imp = REC.imp; if (!imp) return; const dlg = document.querySelector('[role="dialog"]'); (dlg && (dlg.querySelector({ file: '[data-action^="rec-imp-acct:"], [data-action^="rec-imp-file:"]', map: '#rec-map-0', review: '#rec-imp-sum', done: '#rec-imp-res' }[imp.phase]) || dlg))?.focus({ preventScroll: true }); };
 function recImpGo(phase) { /* a new step in the same sheet; Back returns to the step before */
   const imp = REC.imp; if (!imp) return;
@@ -13897,7 +13927,7 @@ function recImpFileBody() {
   const noacct = !accts.length ? recBanner(tr('Add an account first'), tr('Records need an account. Add one, then import.'), [{ label: tr('Add account'), action: 'add-account' }], 'info.circle') : '';
   const acct = accts.length ? stGroup(esc(tr('Import into')), accts.map((a) => stCell(esc(a.name), { raw: true, sub: esc(`${recAcctKindName(a)} · ${a.units.join(' + ')}`), check: imp.acct === a.name, action: 'rec-imp-acct:' + accts.indexOf(a) })), { role: 'radiogroup', label: tr('Account'), foot: esc(tr('Records go to this account unless a column names another account.')) }) : '';
   const err = imp.err === 'unreadable' ? `<div id="rec-imp-err" tabindex="-1">${recBanner(tr('Could not read'), impfErrText(), [])}</div>` : ''; /* LANE:import: the error sentence names its reason */
-  const files = REC_FILE_SAMPLES.filter((s) => s.imp).map((s) => recCell(s.name, '', { icon: 'doc', action: accts.length || impfAcctCol(s) ? 'rec-imp-file:' + s.id : 'rec-imp-none', sub: esc([tr(s.what), recSizeText(s.bytes) || tr('Empty')].join(' · ')) })); /* LANE:import: a file with an account column opens in a space with no account */
+  const files = REC_FILE_SAMPLES.filter((s) => s.imp && !s.bad).map((s) => recCell(s.name, '', { icon: 'doc', action: accts.length || impfAcctCol(s) ? 'rec-imp-file:' + s.id : 'rec-imp-none', sub: esc([tr(s.what), recSizeText(s.bytes) || tr('Empty')].join(' · ')) })); /* LANE:import: a file with an account column opens in a space with no account */
   return `${noacct}${acct}${err}${recGroup(esc(tr('Files')), files, { foot: esc(tr('Supported formats: CSV, TSV, TXT, XLS, XLSX, OFX, QFX, and QIF.')) })}`;
 }
 function recImpColValues(imp, k) { /* up to three sample values of a column; digits are masked while amounts are hidden */
@@ -13909,10 +13939,9 @@ function recImpMapBody() {
   const imp = REC.imp, ev = recImpEval(imp), why = recImpMissing(imp), rows = imp.table.rows.length;
   const origin = imp.preset ? tr('Mapping from the file') : tr('Suggested from the column names. Check each one.');
   const cards = imp.table.header.map((h, k) => `<div class="rec-col" role="group" aria-label="${esc(msg('recImpColLabel', { name: h }))}"><div class="rec-col-h"><b>${esc(h)}</b><select id="rec-map-${k}" aria-label="${esc(msg('recImpUseAs', { name: h }))}">${REC_IMP_TARGETS.map((x) => `<option value="${x}"${imp.map[k] === x ? ' selected' : ''}>${esc(x === 'Credit' ? msg('recImpCredit') : tr(x))}</option>`).join('')}</select></div><p class="rec-col-v">${recImpColValues(imp, k).map((x) => `<span>${esc(x)}</span>`).join('') || `<span>${esc(tr('No values'))}</span>`}</p></div>`).join('');
-  const conv = [stGroup(esc(tr('Date format')), REC_IMP_DATES.map((x) => stCell(x, { check: imp.conv.date === x, action: 'rec-imp-conv:date:' + x })), { role: 'radiogroup', label: tr('Date format') })
-    , stGroup(esc(tr('Decimal notation')), REC_IMP_DECS.map(([k, l]) => stCell(l, { raw: true, check: imp.conv.dec === k, action: 'rec-imp-conv:dec:' + k })), { role: 'radiogroup', label: tr('Decimal notation') })
-    , stGroup(esc(tr('Sign convention')), REC_IMP_SIGNS.map(([k, l]) => stCell(l, { check: imp.conv.sign === k, action: 'rec-imp-conv:sign:' + k })), { role: 'radiogroup', label: tr('Sign convention') })]; /* LANE:import: the groups are kept apart, a workbook has no date or decimal setting */
-  return `<p class="rec-sum" id="rec-imp-sum" tabindex="-1">${esc(msg('recImpFileLine', { name: imp.file.name, count: countText(rows, 'row', 'rows', 'строка', 'строки', 'строк') }))}</p>${impfMapTop(imp)}<p class="rec-legend">${esc(origin)}</p><p class="rec-ctx">${esc(msg('recImpInto', { account: imp.acct || tr('No account yet') }))}</p><div class="rec-cols">${cards}</div>${impfConv(imp, conv)}${impfMapMore(imp, ev)}<div id="rec-imp-fresh" role="status">${recImpFresh(ev).map((x) => `<p class="rec-help ok">${sf('info.circle')}<span>${esc(x)}</span></p>`).join('')}</div><p class="rec-legend">${esc(tr('Mapping and checks create nothing.'))}</p>${recDock(why, tr('Next'), 'rec-imp-next', !!why, 'rec-imp-next')}`; /* LANE:import: the sheet, the notes, the new accounts and the labels join the map step */
+  const pick = (k, label, options, value) => `<div class="cell rec-conv"><label class="k" for="rec-conv-${k}">${esc(label)}</label><select id="rec-conv-${k}">${options.map(([v, l]) => `<option value="${esc(v)}"${value === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`;
+  const conv = [pick('date', tr('Date format'), REC_IMP_DATES.map((x) => [x, x]), imp.conv.date), pick('dec', tr('Decimal notation'), REC_IMP_DECS, imp.conv.dec), pick('sign', tr('Sign convention'), REC_IMP_SIGNS.map(([k, l]) => [k, tr(l)]), imp.conv.sign)]; /* R2F-25: one row each with a menu; a workbook cell has its own type, so only the sign convention is left to the person (LANE:import) */
+  return `<p class="rec-sum" id="rec-imp-sum" tabindex="-1">${esc(msg('recImpFileLine', { name: imp.file.name, count: countText(rows, 'row', 'rows', 'строка', 'строки', 'строк') }))}</p>${impfMapTop(imp)}<p class="rec-legend">${esc(impfMapNotes(imp, origin).join(' · '))}</p><p class="rec-ctx">${esc(msg('recImpInto', { account: imp.acct || tr('No account yet') }))}</p><div class="rec-cols">${cards}</div>${impfConv(imp, conv)}${impfMapMore(imp, ev)}<div id="rec-imp-fresh" role="status">${recImpFresh(ev).map((x) => `<p class="rec-help ok">${sf('info.circle')}<span>${esc(x)}</span></p>`).join('')}</div><p class="rec-legend">${esc(tr('Mapping and checks create nothing.'))}</p>${recDock(why, tr('Next'), 'rec-imp-next', !!why, 'rec-imp-next')}`; /* LANE:import: the sheet, the notes, the new accounts and the labels join the map step */
 }
 function recImpOneRow(imp, r) { /* a row card of the review */
   const picked = recImpPicked(imp, r), ok = r.state === 'valid' || r.state === 'dup', title = r.payee || tr('No name');
@@ -13946,7 +13975,7 @@ function recImpReviewBody() {
   const imp = REC.imp, ev = recImpEval(imp), c = recImpCounts(ev, imp), sel = recImpSelRows(imp, ev), f = imp.filter;
   const show = ev.rows.filter((r) => f === 'all' || (f === 'valid' && r.state === 'valid') || (f === 'dup' && r.state === 'dup') || (f === 'fail' && r.state === 'fail'));
   const tr1 = recImpTrial(imp, sel);
-  const bal = tr1 && tr1.before.length ? `<p class="rec-ctx" id="rec-imp-bal" role="status">${esc(msg('recImpBalance', { before: recBalText(tr1.before), after: recBalText(tr1.after) }))}</p>` : `<p class="rec-ctx" id="rec-imp-bal" role="status">${esc(tr('Select rows to see the new balance.'))}</p>`;
+  const bal = tr1 && tr1.before.length ? `<p class="rec-ctx" id="rec-imp-bal" role="status">${esc(msg('recImpBalance', { account: imp.acct, before: recBalText(tr1.before), after: recBalText(tr1.after) }))}</p>` : `<p class="rec-ctx" id="rec-imp-bal" role="status">${esc(tr('Select rows to see the new balance.'))}</p>`;
   const chips = [['all', 'recImpAll', c.rows], ['valid', 'recImpValid', c.valid], ['dup', 'recImpDups', c.dup], ['fail', 'recImpFails', c.fail]].map(([k, l, n]) => `<button type="button" class="rec-chip" data-action="rec-imp-filter:${k}" aria-pressed="${f === k}">${esc(msg(l))} ${n}${f === k ? sf('checkmark', { cls: 'check' }) : ''}</button>`).join('');
   const counts = msg('recImpCounts', { rows: countText(c.rows, 'row', 'rows', 'строка', 'строки', 'строк'), valid: c.valid, dups: countText(c.dup, 'duplicate', 'duplicates', 'дубликат', 'дубликата', 'дубликатов'), failed: c.fail }) + (c.seen ? ' · ' + msg('recImpSeenN', { n: c.seen }) : '');
   const why = c.sel ? '' : tr('Select at least one row');
@@ -14011,7 +14040,7 @@ function recImpDoneBody() {
   const left = cm.total - cm.done, ok = !cm.stop, batch = REC.impBatches[cm.bid];
   if (batch && batch.undone) return `<div class="rec-saved" id="rec-imp-res" tabindex="-1" role="status"><span class="rec-check">${recGlyph('check')}</span><h3>${esc(tr('Import removed'))}</h3><p class="sub">${esc(msg('recImpUndone', { count: countText(batch.removed || 0, 'record', 'records', 'операция', 'операции', 'операций') }))}</p><div class="acts"><button type="button" class="primary" data-action="rec-imp-finish" id="rec-imp-finish">${esc(tr('Done'))}</button></div></div>`;
   if (cm.done === 0) return `<div id="rec-imp-res" tabindex="-1">${recBanner(tr('Could not import'), tr('Nothing was imported.'), [{ label: tr('Retry'), action: 'rec-imp-retry', id: 'rec-imp-retry' }, { label: tr('Back to review'), action: 'rec-imp-back' }])}</div>`;
-  const bal = !hiddenAmounts && cm.before.length ? `<p class="sub">${esc(msg('recImpBalance', { before: recBalText(cm.before), after: recBalText(cm.after) }))}</p>` : `<p class="sub">${esc(msg('recBalHidden', { account: imp.acct }))}</p>`;
+  const bal = !hiddenAmounts && cm.before.length ? `<p class="sub">${esc(msg('recImpBalanceDone', { account: imp.acct, before: recBalText(cm.before), after: recBalText(cm.after) }))}</p>` : `<p class="sub">${esc(msg('recBalHidden', { account: imp.acct }))}</p>`;
   const lines = ok ? `<p class="sub">${esc(msg('recImpExcluded', { n: cm.excluded }))} · ${esc(msg('recImpFailed', { n: cm.failed }))}</p>`
     : `<p class="sum">${esc(msg('recImpPartial', { k: cm.done, n: cm.total, r: left }))}</p><p class="sub">${esc(msg('recImpSplit', { a: cm.done, f: Math.min(REC_IMP_PAGE, left), u: Math.max(0, left - REC_IMP_PAGE) }))}</p>`;
   const retry = ok ? '' : recBanner(tr('Could not import'), tr('Part of the file was not imported. The rows that were accepted are kept.'), [{ label: tr('Retry the rest'), action: 'rec-imp-retry', id: 'rec-imp-retry' }]);
@@ -14057,7 +14086,6 @@ Object.assign(ACTION_HANDLERS, {
     if (!t) { imp.err = 'unreadable'; recRedrawKeep('#rec-imp-err'); return; }
     imp.err = ''; imp.file = f; imp.table = t; imp.fix = {}; Object.assign(imp, recImpGuess(f, t)); recImpGo('map');
   },
-  'rec-imp-conv': (arg, _el, action) => { const imp = REC.imp; if (!imp || imp.phase !== 'map') return; const k = arg.split(':')[0]; if (!['date', 'dec', 'sign'].includes(k)) return; imp.conv[k] = arg.slice(k.length + 1); imp.preset = false; recRedrawKeep(`[data-action="${action}"]`); },
   'rec-imp-next': () => { const imp = REC.imp; if (!imp || imp.phase !== 'map') return; const why = recImpMissing(imp); if (why) { const w = document.getElementById('rec-why'); if (w) w.textContent = why; (impfFocusWhy(imp) || document.getElementById('rec-map-0'))?.focus(); return; } /* LANE:import: focus the name that cannot be used */ recImpDefaults(imp); recImpGo('review'); },
   'rec-imp-back': () => { const imp = REC.imp; if (!imp) return; recImpGo(imp.phase === 'review' || imp.phase === 'done' ? (imp.phase === 'done' ? 'review' : 'map') : 'file'); },
   'rec-imp-filter': (k, _el, action) => { const imp = REC.imp; if (!imp || !['all', 'valid', 'dup', 'fail'].includes(k)) return; imp.filter = k; recRedrawKeep(`[data-action="${action}"]`); },
@@ -14089,7 +14117,8 @@ Object.assign(ACTION_HANDLERS, {
     const imp = REC.imp; if (imp && imp.commit && imp.commit.bid === bid) { recImpGo('done'); document.getElementById('rec-imp-finish')?.focus(); } else { render(); document.querySelector('[data-action="more"]')?.focus({ preventScroll: true }); }
   },
 });
-document.addEventListener('change', (e) => { const t = e.target, mt = t && /^rec-map-(\d+)$/.exec(t.id || ''); if (mt && REC.imp && REC.imp.phase === 'map') recImpMap(+mt[1], t.value); });
+document.addEventListener('change', (e) => { const t = e.target, mt = t && /^rec-map-(\d+)$/.exec(t.id || ''); if (mt && REC.imp && REC.imp.phase === 'map') recImpMap(+mt[1], t.value);
+  const cv = t && /^rec-conv-(date|dec|sign)$/.exec(t.id || ''); if (cv && REC.imp && REC.imp.phase === 'map') { REC.imp.conv[cv[1]] = t.value; REC.imp.preset = false; recRedrawKeep('#' + t.id); } /* R2F-25: a convention menu */ });
 function recImpMap(k, value) { /* one target per column: a target that another column holds moves to this one */
   const imp = REC.imp; if (!imp || !REC_IMP_TARGETS.includes(value)) return;
   if (value !== 'Ignore') imp.map = imp.map.map((x, j) => j !== k && x === value ? 'Ignore' : x);
@@ -14472,7 +14501,7 @@ MENUS.more = () => { /* the Transactions and Analytics commands of this slice re
   const groups = recMoreS8Prev();
   const swap = (it) => {
     if (!it) return it;
-    if (it.action === 'unavailable:Import statement') return isReadOnly() ? null : mi('Import statement', 'square.and.arrow.down', 'rec-import-open');
+    if (it.action === 'unavailable:Import a bank file') return isReadOnly() ? null : mi('Import a bank file', 'square.and.arrow.down', 'rec-import-open');
     if (it.action === 'unavailable:Export records') return stCanExport() ? mi('Export records', 'square.and.arrow.up', 'rec-export-open') : null;
     if (it.action === 'unavailable:Export report') return stCanExport() ? mi('Export report', 'square.and.arrow.up', 'rec-export-open:report') : null;
     return it;
@@ -14482,7 +14511,7 @@ MENUS.more = () => { /* the Transactions and Analytics commands of this slice re
   return out;
 };
 const recStNaPrev = ACTION_HANDLERS['st-na'];
-ACTION_HANDLERS['st-na'] = (label, el, action) => (label === 'Import a statement' || label === 'Import statement') && !isReadOnly() ? recImpOpen(el) : recStNaPrev(label, el, action);
+ACTION_HANDLERS['st-na'] = (label, el, action) => label === 'Import a bank file' && !isReadOnly() ? recImpOpen(el) : recStNaPrev(label, el, action);
 
 /* ===== Currency converter and the travel currency ===== */
 const recCurList = () => [...new Set([...ST_COMMON, ...Object.keys(REC_CUR), ...ST_AZ])].sort();
@@ -14610,9 +14639,11 @@ ACTION_HANDLERS['rec-stale'] = (choice) => {
 };
 
 /* ===== Entry points that the earlier slices left open, the panel rows, and the copy ===== */
-const recImpFileGroup = () => isReadOnly() ? '' : recGroup(esc(tr('Bank files')), [recCell('Import a bank file', '', { icon: 'tray.and.arrow.down', action: 'rec-import-open', sub: esc(tr('CSV, OFX, and more. You review every row first.')) })]);
+const recImpFileGroup = () => isReadOnly() ? '' : recGroup(esc(tr('Bank files')), [recCell('Import a bank file', '', { icon: 'tray.and.arrow.down', action: 'rec-import-open', sub: esc(tr('You review every row first.')) })]);
 REC_PANEL_ROWS.push(
   { h: 'Import commit', opts: [['imp-ok', 'Succeeds', () => REC.panel.importFail !== 'on'], ['imp-mid', 'Fails midway', () => REC.panel.importFail === 'on']], set: (v) => { REC.panel.importFail = v === 'imp-mid' ? 'on' : 'off'; }, credits: 'Fails midway makes the second set of ten rows fail once. Retry the rest then finishes the import. Save fails imports nothing.' },
+  { h: 'Unreadable bank file', opts: [['bad-imp-wrong', 'Wrong-format.txt', () => false], ['bad-imp-empty', 'Empty.csv', () => false], ['bad-imp-locked', 'Protected.xlsx', () => false]], set: (v) => { if (REC.imp && REC.imp.phase === 'file') ACTION_HANDLERS['rec-imp-file'](v.slice(8)); }, credits: 'Shows the error of a file that cannot be read when the Import step Files is open. The app lists readable files only.' },
+  { h: 'Unreadable file for AI', opts: [['bad-file-encrypted', 'Encrypted.pdf', () => false], ['bad-file-scan', 'Scan.png', () => false], ['bad-file-damaged', 'Damaged.pdf', () => false]], set: (v) => { if (REC.ai && REC.ai.source === 'document' && REC.ai.phase === 'file') ACTION_HANDLERS['rec-file'](v.slice(9)); }, credits: 'Shows the failure of a file that cannot be read when the file level of the AI route is open. The app lists readable files only.' },
   { h: 'Export', opts: [['exp-ok', 'Succeeds', () => !REC.panel.exportFail], ['exp-fail', 'Fails', () => REC.panel.exportFail]], set: (v) => { REC.panel.exportFail = v === 'exp-fail'; }, credits: 'When Export fails, Create file shows Could not create the file with Retry and Cancel. No record changes.' },
   { h: 'PDF', opts: [['pdf-ok', 'Succeeds', () => !REC.panel.pdfFail], ['pdf-fail', 'Fails', () => REC.panel.pdfFail]], set: (v) => { REC.panel.pdfFail = v === 'pdf-fail'; }, credits: 'When PDF fails, Save and Share show Could not create the PDF with Retry. No record changes.' },
 );
@@ -14624,7 +14655,8 @@ Object.assign(MESSAGES, {
   recImpNewCats: ['{count} will be created', 'Будет создано: {count}'],
   recImpCounts: ['{rows} · {valid} valid · {dups} · {failed} failed', '{rows} · годных: {valid} · {dups} · с ошибками: {failed}'],
   recImpSeenN: ['{n} already imported', 'уже импортировано: {n}'],
-  recImpBalance: ['Balance now {before} to {after}', 'Баланс сейчас {before}, станет {after}'],
+  recImpBalance: ['{account} balance after import: {after} (now {before})', 'Баланс «{account}» после импорта: {after} (сейчас {before})'], /* R2F-13: the account, the direction, and the two values */
+  recImpBalanceDone: ['{account} balance: {after} (was {before})', 'Баланс «{account}»: {after} (было {before})'],
   recImpGo: ['Import {count}', 'Импортировать: {count}'],
   recImpNoRate: ['Missing rate for {cur}', 'Нет курса для {cur}'],
   recImpRateFor: ['Rate: 1 {from} = ? {to}', 'Курс: 1 {from} = ? {to}'],
@@ -14649,13 +14681,13 @@ Object.assign(MESSAGES, {
   recStaleTheirs: ['Other device: {value}', 'Другое устройство: {value}'],
 });
 Object.entries({
-  'Map columns': 'Сопоставление столбцов', 'Review rows': 'Проверка строк', 'Import result': 'Итог импорта', 'Steps': 'Шаги', 'Choose file': 'Выбор файла', 'Map': 'Сопоставление', 'Review': 'Проверка', 'Done': 'Готово',
+  'Map columns': 'Столбцы', 'Review rows': 'Проверка строк', 'Import result': 'Итог импорта', 'Steps': 'Шаги', 'Choose file': 'Выбор файла', 'Map': 'Сопоставление', 'Review': 'Проверка', 'Done': 'Готово',
   'Add an account first': 'Сначала добавьте счёт', 'Records need an account. Add one, then import.': 'Для операций нужен счёт. Добавьте его и затем импортируйте.', 'Add account': 'Добавить счёт',
   'Import into': 'Куда импортировать', 'Account': 'Счёт', 'Records go to this account unless a column names another account.': 'Операции попадают на этот счёт, если столбец не называет другой.',
   'Could not read': 'Не удалось прочитать', 'This file cannot be read as records. Nothing was added.': 'Этот файл нельзя прочитать как операции. Ничего не добавлено.', 'Files': 'Файлы',
   'Supported formats: CSV, TSV, TXT, XLS, XLSX, OFX, QFX, and QIF.': 'Поддерживаются форматы: CSV, TSV, TXT, XLS, XLSX, OFX, QFX и QIF.', 'Empty': 'Пустой',
   'Bank export': 'Выгрузка банка', 'Bank export with two amount columns': 'Выгрузка банка с двумя столбцами сумм', 'Statement file': 'Файл выписки', 'Text file': 'Текстовый файл', 'Empty file': 'Пустой файл',
-  'Bank files': 'Файлы банка', 'Import a bank file': 'Импортировать файл банка', 'CSV, OFX, and more. You review every row first.': 'CSV, OFX и другие. Каждую строку вы проверяете до импорта.',
+  'Bank files': 'Файлы банка', 'Import a bank file': 'Импортировать файл банка', 'You review every row first.': 'Каждую строку вы проверяете до импорта.',
   'Mapping from the file': 'Сопоставление из файла', 'Suggested from the column names. Check each one.': 'Предложено по названиям столбцов. Проверьте каждый.', 'No account yet': 'Счёта пока нет', 'No values': 'Нет значений',
   'Date': 'Дата', 'Amount': 'Сумма', 'Debit': 'Списание', 'Credit': 'Зачисление', 'Currency': 'Валюта', 'Rate': 'Курс', 'Payee': 'Получатель', 'Category': 'Категория', 'Tags': 'Теги', 'Note': 'Заметка', 'Ignore': 'Пропустить',
   'Date format': 'Формат даты', 'Decimal notation': 'Запись десятичных', 'Sign convention': 'Знак суммы',
@@ -14699,8 +14731,7 @@ Object.entries({
   'Converter': 'Конвертер', 'Try an amount in two currencies. Nothing is saved.': 'Проверьте сумму в двух валютах. Ничего не сохраняется.', 'Travel': 'Поездки', 'Travel currency': 'Валюта поездок', 'None': 'Нет', 'Trip currency': 'Валюта поездки', 'Change': 'Изменить', 'Open converter': 'Открыть конвертер', 'Enter a rate to convert.': 'Введите курс, чтобы пересчитать.',
   'Cached rate. Offline.': 'Курс из кэша. Нет сети.', 'Waiting to sync': 'Ждёт синхронизации', 'Sync': 'Синхронизация', 'Status': 'Статус', 'Changed on another device': 'Изменено на другом устройстве', 'This record changed on another device.': 'Эта операция изменилась на другом устройстве.',
   'Nothing is replaced until you choose. Keep mine saves here. Other devices update when sync finishes.': 'Пока вы не выберете, ничего не заменяется. «Оставить мою» сохраняет здесь. Другие устройства обновятся после синхронизации.',
-  'Keep mine': 'Оставить мою', 'Use theirs': 'Взять с другого устройства', 'No note': 'Без заметки',
-  'Import statement': 'Импорт выписки', 'Export records': 'Экспорт операций', 'Export report': 'Экспорт отчёта',
+  'Keep mine': 'Оставить мою', 'Use theirs': 'Взять с другого устройства', 'No note': 'Без заметки', 'Export records': 'Экспорт операций', 'Export report': 'Экспорт отчёта',
 }).forEach(([k, v]) => { if (!Object.hasOwn(RU_COPY, k)) RU_COPY[k] = v; });
 /* /S8 */
 /* ----- review pass: the category chips wrap to at most two lines ----- */
@@ -19879,7 +19910,7 @@ const IMPF_QIF = ['!Account', 'NChecking', 'TBank', '^', '!Type:Bank', "D9/24'26
     { id: 'tsv', name: 'Bank-export.tsv', bytes: 612, what: 'Bank export', imp: { format: 'tsv', text: IMPF_TSV } },
     { id: 'xlsx', name: 'Workbook.xlsx', bytes: 9216, what: 'Workbook', imp: { format: 'xlsx', sheets: IMPF_BOOK } },
     { id: 'xls', name: 'Workbook.xls', bytes: 21504, what: 'Workbook', imp: { format: 'xls', sheets: IMPF_OLD_BOOK } },
-    { id: 'locked', name: 'Protected.xlsx', bytes: 11264, what: 'Locked file', imp: { format: 'xlsx', locked: true, sheets: [] } },
+    { id: 'locked', bad: true, name: 'Protected.xlsx', bytes: 11264, what: 'Locked file', imp: { format: 'xlsx', locked: true, sheets: [] } },
     { id: 'ofx', name: 'Statement.ofx', bytes: 6144, what: 'Statement file', imp: { format: 'ofx', text: impfOfxText() } },
     { id: 'qfx', name: 'Statement.qfx', bytes: 3584, what: 'Statement file', imp: { format: 'qfx', text: IMPF_QFX } },
     { id: 'qif', name: 'History.qif', bytes: 1126, what: 'History file', imp: { format: 'qif', text: IMPF_QIF } });
@@ -19971,13 +20002,16 @@ for (let n = 0; n < IMPF_FIELDS; n++) REC_FIELD['impf-name-' + n] = (t, type) =>
 
 /* ----- the map step: the sheet, the notes, the new accounts, and the labels that the file adds ----- */
 function impfMapTop(imp) {
-  const m = imp.table.meta; if (!m || !m.sheets) return '';
+  const m = imp.table.meta; if (!m || !m.sheets || m.sheets.length < 2) return '';
   const cell = (s, n) => s.ok ? stCell(esc(s.name), { raw: true, sub: esc(countText(s.count, 'row', 'rows', 'строка', 'строки', 'строк')), check: m.sheetIx === n, action: 'impf-sheet:' + n })
     : `<div class="cell impf-off" role="radio" aria-checked="false" aria-disabled="true"><span class="k">${esc(s.name)}<small>${esc(tr('No columns found'))}</small></span></div>`;
-  const notes = [msg('impfHeaderRow', { n: m.headerRow }), m.old ? tr('Older workbook format. Formulas are read as their last value.') : '', m.formulas ? msg('impfFormulas', { count: countText(m.formulas, 'formula cell was', 'formula cells were', 'формула прочитана', 'формулы прочитаны', 'формул прочитано') }) : ''].filter(Boolean);
-  return (m.sheets.length > 1 ? stGroup(esc(tr('Sheet')), m.sheets.map(cell), { role: 'radiogroup', label: tr('Sheet') }) : '') + notes.map((x) => `<p class="rec-legend">${esc(x)}</p>`).join('');
+  return stGroup(esc(tr('Sheet')), m.sheets.map(cell), { role: 'radiogroup', label: tr('Sheet') });
 }
-function impfConv(imp, groups) { return imp.fixedConv ? groups.slice(2).join('') : groups.join(''); } /* a workbook cell has its own type, so only the sign convention is left to the person */
+function impfMapNotes(imp, origin) { /* R2F-25: the header row, the origin of the mapping, and the workbook notes are one line */
+  const m = imp.table.meta; if (!m || !m.sheets) return [origin];
+  return [msg('impfHeaderRow', { n: m.headerRow }), origin, m.old ? tr('Older workbook format. Formulas are read as their last value.') : '', m.formulas ? msg('impfFormulas', { count: countText(m.formulas, 'formula cell was', 'formula cells were', 'формула прочитана', 'формулы прочитаны', 'формул прочитано') }) : ''].filter(Boolean);
+}
+function impfConv(imp, rows) { const list = imp.fixedConv ? rows.slice(2) : rows; return list.length ? `<div class="grp" role="group" aria-label="${esc(tr('Formats'))}">${list.join('')}</div>` : ''; } /* a workbook cell has its own type, so only the sign convention is left to the person */
 function impfCard(imp, p, bad) {
   const target = imp.acct, choices = [['create', esc(tr('Create account'))], ...(target ? [['target', esc(msg('impfInto', { account: target }))]] : []), ['skip', esc(tr('Skip these rows'))]];
   const radios = stGroup(esc(p.value), choices.map(([k, l]) => stCell(l, { raw: true, check: p.choice === k, action: `impf-acct-choice:${p.i}:${k}` })), { role: 'radiogroup', label: msg('impfAccountsLine', { value: p.value }), foot: esc(msg('impfFrom', { value: p.value }) + ' · ' + countText(p.rows, 'row', 'rows', 'строка', 'строки', 'строк')) });
@@ -20108,7 +20142,7 @@ const impfDonePrev = recImpDoneBody;
 recImpDoneBody = () => { /* the result adds what was created */
   let html = impfDonePrev(); const imp = REC.imp, cm = imp && imp.commit, b = cm && REC.impBatches[cm.bid];
   if (!b || b.undone || !html.includes('class="rec-saved"')) return html;
-  if (cm.rows.every((r) => r.newAccount !== undefined)) html = html.replace(`<p class="sub">${esc(msg('recImpBalance', { before: recBalText(cm.before), after: recBalText(cm.after) }))}</p>`, ''); /* no row reached the target account */
+  if (cm.rows.every((r) => r.newAccount !== undefined)) html = html.replace(`<p class="sub">${esc(msg('recImpBalanceDone', { account: imp.acct, before: recBalText(cm.before), after: recBalText(cm.after) }))}</p>`, ''); /* no row reached the target account */
   const sp = stSpace(), lines = [];
   if (b.accountNames && b.accountNames.length) lines.push(msg('impfCreatedAccounts', { names: b.accountNames.join(', ') }));
   if (b.newRules && b.newRules.length) lines.push(msg('impfCreatedRules', { names: b.newRules.map((id) => (REC.planned.find((p) => p.id === id) || {}).name).filter(Boolean).join(', ') }));

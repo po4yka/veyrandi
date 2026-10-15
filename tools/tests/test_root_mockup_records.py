@@ -6100,7 +6100,7 @@ const before = st();
 sample('clear'); const crop = {head: head(), text: dialog(), frame: !!q('.rec-receipt'), acts: qa('[role="dialog"] [data-action]').map((x) => x.dataset.action)};
 click('rec-rcp-use');
 const review = {head: head(), cards: cards(), checked: q('[data-action="rec-card-pick:0"]').getAttribute('aria-checked'), dock: q('#rec-save-selected').textContent, ledger: run('REC.ledger.length'), ev: q('[data-action="rec-ev:0"]').getAttribute('aria-expanded')};
-click('rec-ev:0'); const open = {ev: q('[data-action="rec-ev:0"]').getAttribute('aria-expanded'), sketch: !!q('.rec-receipt'), hit: !!q('.rec-receipt .hit')};
+const shown = !!q('.rec-evidence .rec-receipt'); click('rec-ev:0'); click('rec-ev:0'); const open = {ev: q('[data-action="rec-ev:0"]').getAttribute('aria-expanded'), sketch: !!q('.rec-receipt'), hit: !!q('.rec-receipt .hit'), shown};
 click('rec-save-selected'); const saved = dialog();
 const r = JSON.parse(run('JSON.stringify(REC.ledger[0])'));
 click('rec-done'); const after = st();
@@ -6117,7 +6117,8 @@ console.log(JSON.stringify({before, after, crop, review, open, saved, r, pg, pgE
         self.assertEqual(data['review']['checked'], 'true')
         self.assertEqual(data['review']['dock'], 'Save record')
         self.assertEqual(data['review']['ledger'], 0, 'nothing is saved before Save')
-        self.assertEqual((data['review']['ev'], data['open']['ev']), ('false', 'true'))
+        self.assertEqual((data['review']['ev'], data['open']['ev']), ('true', 'true'))  # R2F-19: a single receipt shows its image at once
+        self.assertTrue(data['open']['shown'])
         self.assertTrue(data['open']['sketch']); self.assertTrue(data['open']['hit'])
         self.assertIn('Saved', data['saved'])
         r = data['r']
@@ -6248,7 +6249,7 @@ console.log(JSON.stringify({a, b, c, keepHead, d}));
         data = browser(S7R_PRELUDE + """
 go('poor'); run("hiddenAmounts = true; render()");
 const text = dialog(), chips = qa('[data-action^="rec-total:0:"]').map((x) => x.textContent);
-click('rec-total:0:0'); click('rec-ev:0'); const ev = q('.rec-receipt') ? q('.rec-receipt').textContent : '';
+click('rec-total:0:0'); const ev = q('.rec-receipt') ? q('.rec-receipt').textContent : '';
 click('rec-save-selected'); const saved = dialog();
 console.log(JSON.stringify({text, chips, ev, saved}));
 """)
@@ -6273,8 +6274,8 @@ click('close'); run("ST.ai.route = 'openai'"); click('add'); click('rec-method:f
 console.log(JSON.stringify({dev, cloud}));
 """)
         self.assertEqual(data['dev']['head'], 'File import')
-        self.assertEqual(data['dev']['rows'], ['rec-file:invoice', 'rec-file:statement', 'rec-file:encrypted', 'rec-file:notes', 'rec-file:scan', 'rec-file:damaged'])
-        for w in ('Invoice.pdf', 'Statement.pdf', 'Encrypted.pdf', 'Notes.txt', 'Scan.png', 'Reading a file happens on this iPhone. Nothing is sent.'):
+        self.assertEqual(data['dev']['rows'], ['rec-file:invoice', 'rec-file:statement', 'rec-file:notes'])
+        for w in ('Invoice.pdf', 'Statement.pdf', 'Notes.txt', 'Reading a file happens on this iPhone. Nothing is sent.'):
             self.assertIn(w, data['dev']['text'])
         self.assertIn('Reading a file sends its text for analysis on the', data['cloud'])
         self.assertIn('OpenAI', data['cloud'])
@@ -6370,7 +6371,7 @@ console.log(JSON.stringify(now));
         data = browser(S7R_PRELUDE + """
 const out = {};
 for (const id of ['encrypted', 'scan', 'damaged']) {
-  click('add'); click('rec-method:file'); click('rec-file:' + id);
+  click('add'); click('rec-method:file'); panel('rec:bad-file-' + id);
   out[id] = {text: dialog(), acts: qa('[role="dialog"] [data-action]').map((x) => x.dataset.action)};
   click('close');
 }
@@ -6714,7 +6715,7 @@ rc(); grab('receipt'); run("recPanel('rcp-poor')"); click('rec-rcp-photo:library
 go('dark'); grab('unreadable'); click('close');
 tx(); click('add'); click('rec-method:file'); grab('file'); click('rec-file:invoice'); grab('invoice'); click('rec-ev:0'); grab('invoiceEv'); click('close'); click('discard-entry');
 click('add'); click('rec-method:file'); click('rec-file:statement'); grab('statement'); click('close'); click('discard-entry');
-click('add'); click('rec-method:file'); click('rec-file:encrypted'); grab('enc'); click('close');
+click('add'); click('rec-method:file'); panel('rec:bad-file-encrypted'); grab('enc'); click('close');
 click('add'); click('rec-method:file'); click('rec-file:notes'); grab('notes'); click('close'); click('discard-entry');
 run("ST.ai.route = 'off'"); click('add'); texts.chooser = dialog(); click('rec-method:receipt'); grab('manual'); click('close');
 split('market'); grab('split'); sp(0, '100'); sp(1, '50.71'); click('rec-sp-kind:1:Transfer'); texts.why = why(); click('rec-sp-to:1'); grab('to'); click('rec-sp-to-set:1:Cash');
@@ -6740,6 +6741,7 @@ const mkAcct = (name, bal, date) => { run("UI.page = null; UI.sheet = null; UI.m
 const bal = (n, u = 'EUR') => run(`recAcctBals(stSpace(), recAcctByName(${JSON.stringify(n)})).find((b) => b.unit === ${JSON.stringify(u)}).minor`);
 const openImport = () => { home(); click('more'); click('rec-import-open'); };
 const pickAcct = (n) => click('rec-imp-acct:' + run(`recAccounts().filter((a) => !a.archived).findIndex((a) => a.name === ${JSON.stringify(n)})`));
+const pickConv = (k, v) => { const s = page.document.getElementById('rec-conv-' + k); s.value = v; s.dispatchEvent({type: 'change'}); };
 const toMap = (file, acct) => { openImport(); if (acct) pickAcct(acct); click('rec-imp-file:' + file); };
 const toReview = (file, acct) => { toMap(file, acct); click('rec-imp-next'); };
 const head = () => q('#preview-title').textContent;
@@ -6759,29 +6761,29 @@ class RecordsImportTests(unittest.TestCase):
 home(); click('more'); const menu = qa('.menu [role="menuitem"]').map((x) => x.textContent); click('rec-import-open');
 const first = {head: head(), text: dialog(), steps: qa('.rec-steps li').map((x) => x.textContent), current: q('.rec-steps [aria-current="step"]').textContent, files: qa('[data-action^="rec-imp-file:"]').map((x) => x.dataset.action), accts: qa('[data-action^="rec-imp-acct:"]').length, focus: page.document.activeElement.dataset.action};
 click('close'); const back = page.document.activeElement.dataset.action;
-click('st-open'); click('st-page:data'); click('st-na:Import a statement'); const settings = {head: head(), parent: !!q('[data-action="sheet-back"]')}; click('sheet-back'); const settingsBack = dialog().includes('Import and export');
+click('st-open'); click('st-page:data'); click('st-na:Import a bank file'); const settings = {head: head(), parent: !!q('[data-action="sheet-back"]')}; click('sheet-back'); const settingsBack = dialog().includes('Import and export');
 click('close');
 click('add'); click('rec-method:file'); const viaFile = dialog(); click('rec-import-open'); const viaFileHead = head(); click('sheet-back'); const viaFileBack = head(); click('close');
 run("ST.ai.route = 'off'"); click('add'); click('rec-method:file'); const why_ = dialog(); click('rec-import-open'); const offHead = head();
 console.log(JSON.stringify({menu, first, back, settings, settingsBack, viaFile, viaFileHead, viaFileBack, why_, offHead}));
 """)
-        self.assertEqual(data['menu'], ['Hide amounts', 'Select', 'Import statement', 'Export records', 'Calendar', 'Trash'])
+        self.assertEqual(data['menu'], ['Hide amounts', 'Select', 'Import a bank file', 'Export records', 'Calendar', 'Trash'])
         f = data['first']
-        self.assertEqual(f['head'], 'Import statement')
+        self.assertEqual(f['head'], 'Import a bank file')
         self.assertEqual(f['steps'], ['Choose file', 'Map', 'Review', 'Done'])
         self.assertEqual(f['current'], 'Choose file')
-        self.assertEqual(f['files'], ['rec-imp-file:' + x for x in ('bank', 'euro', 'tsv', 'xlsx', 'xls', 'locked', 'ofx', 'qfx', 'qif', 'wrong', 'empty')])  # B8: the TSV, workbook, QFX and QIF samples joined the list
+        self.assertEqual(f['files'], ['rec-imp-file:' + x for x in ('bank', 'euro', 'tsv', 'xlsx', 'xls', 'ofx', 'qfx', 'qif')])  # B8: the TSV, workbook, QFX and QIF samples joined the list
         self.assertIn('CSV, TSV, TXT, XLS, XLSX, OFX, QFX, and QIF', f['text'])
         self.assertIn('Records go to this account', f['text'])
         self.assertGreaterEqual(f['accts'], 5)
         self.assertEqual(data['back'], 'more', 'focus returns to the More button after Close')
-        self.assertEqual(data['settings'], {'head': 'Import statement', 'parent': True})
+        self.assertEqual(data['settings'], {'head': 'Import a bank file', 'parent': True})
         self.assertTrue(data['settingsBack'])
         self.assertIn('Import a bank file', data['viaFile'])
-        self.assertEqual(data['viaFileHead'], 'Import statement')
+        self.assertEqual(data['viaFileHead'], 'Import a bank file')
         self.assertEqual(data['viaFileBack'], 'File import')
         self.assertIn('Import a bank file', data['why_'], 'a bank file needs no AI route')
-        self.assertEqual(data['offHead'], 'Import statement')
+        self.assertEqual(data['offHead'], 'Import a bank file')
 
     def test_a_read_only_space_and_a_space_without_an_account_cannot_import(self):
         data = browser(S8_PRELUDE + """
@@ -6793,7 +6795,7 @@ click('st-open'); click('st-new'); page.document.getElementById('st-space-name')
 home(); click('more'); const menu = qa('.menu [role="menuitem"]').map((x) => x.textContent);
 console.log(JSON.stringify({ro, roSheet, menu}));
 """)
-        self.assertNotIn('Import statement', data['ro'])
+        self.assertNotIn('Import a bank file', data['ro'])
         self.assertEqual(data['roSheet'], 'null')
         self.assertTrue(isinstance(data['menu'], list))
 
@@ -6809,13 +6811,13 @@ console.log(JSON.stringify({text, acts, after}));
         self.assertIn('Add an account first', data['text'])
         self.assertIn('add-account', data['acts'])
         self.assertNotIn('rec-imp-file:bank', data['acts'])
-        self.assertEqual(data['after'], 'Import statement')
+        self.assertEqual(data['after'], 'Import a bank file')
 
     def test_an_unsupported_or_empty_file_says_so_and_adds_nothing(self):
         data = browser(S8_PRELUDE + """
 openImport(); const n0 = run('REC.ledger.length');
-click('rec-imp-file:wrong'); const wrong = {text: dialog(), step: q('.rec-steps [aria-current="step"]').textContent, focus: page.document.activeElement.id};
-click('rec-imp-file:empty'); const empty = dialog();
+panel('rec:bad-imp-wrong'); const wrong = {text: dialog(), step: q('.rec-steps [aria-current="step"]').textContent, focus: page.document.activeElement.id};
+panel('rec:bad-imp-empty'); const empty = dialog();
 console.log(JSON.stringify({wrong, empty, n0, n1: run('REC.ledger.length'), imp: run('REC.imp.phase')}));
 """)
         self.assertIn('This file cannot be read as records. Nothing was added.', data['wrong']['text'])
@@ -6834,13 +6836,13 @@ console.log(JSON.stringify({pre, afterBack, eu}));
         p = data['pre']
         self.assertIn('Mapping from the file', p['text'])
         self.assertEqual(p['val'], ['Date', 'Payee', 'Amount', 'Currency', 'Category'])
-        self.assertEqual(p['maps'], ['rec-map-0', 'rec-map-1', 'rec-map-2', 'rec-map-3', 'rec-map-4'])
+        self.assertEqual(p['maps'], ['rec-map-0', 'rec-map-1', 'rec-map-2', 'rec-map-3', 'rec-map-4', 'rec-conv-date', 'rec-conv-dec', 'rec-conv-sign'])  # R2F-25: the conventions are menus too
         self.assertEqual(p['step'], 'Map')
         self.assertIn('2026-09-24', p['text'])
         self.assertIn('Bank-export.csv · 4 rows', p['text'])
         self.assertIsNone(p['next'])
         self.assertTrue(p['back'])
-        self.assertEqual(data['afterBack'], 'Import statement')
+        self.assertEqual(data['afterBack'], 'Import a bank file')
         e = data['eu']
         self.assertIn('Suggested from the column names. Check each one.', e['text'])
         self.assertEqual(e['map'], ['Date', 'Payee', 'Debit', 'Credit', 'Category'])
@@ -6854,7 +6856,7 @@ const sel = (k, v) => { const s = page.document.getElementById('rec-map-' + k); 
 sel(0, 'Ignore'); const noDate = {why: why(), disabled: q('#rec-imp-next').getAttribute('aria-disabled')};
 click('rec-imp-next'); const stay = q('.rec-steps [aria-current="step"]').textContent;
 sel(0, 'Date'); sel(2, 'Ignore'); sel(3, 'Ignore'); const needDc = why();
-click('rec-imp-conv:sign:neg'); const noAmount = why();
+pickConv('sign', 'neg'); const noAmount = why();
 sel(2, 'Amount'); const ok = why();
 sel(1, 'Date'); const moved = run('REC.imp.map');
 console.log(JSON.stringify({noDate, stay, noAmount, needDc, ok, moved, n1: run('REC.ledger.length'), cats: run('stSpace().cats.length')}));
@@ -6883,7 +6885,7 @@ console.log(JSON.stringify({before, rec0, rev, done, notice, recPage, total: run
         self.assertEqual(data['before'], 10000)
         r = data['rev']
         self.assertEqual(r['sum'], '4 rows · 1 valid · 1 duplicate · 2 failed')
-        self.assertIn('Balance now €100.00 to €90.00', r['bal'])
+        self.assertIn('Sample cash balance after import: €90.00 (now €100.00)', r['bal'])
         self.assertEqual(r['chips'], ['All 4✓' if False else r['chips'][0], 'Valid 1', 'Duplicates 1', 'Failed 2'])
         self.assertEqual(r['cards'], ['Corner shop', 'Little Nook', 'Taxi', 'Pharmacy'])
         self.assertEqual(r['sel'], 'Selected 1 of 2')
@@ -6920,7 +6922,7 @@ console.log(JSON.stringify({dup, pressed, tick, kept, done, recs: run('REC.ledge
         self.assertEqual(data['tick'], 'false')
         k = data['kept']
         self.assertEqual((k['sel'], k['dock'], k['tick'], k['pressed']), ('Selected 2 of 2', 'Import 2 records', 'true', ['false', 'true']))
-        self.assertIn('€100.00 to €86.40', k['bal'])
+        self.assertIn('balance after import: €86.40 (now €100.00)', k['bal'])
         self.assertEqual(data['recs'], ['Corner shop', 'Little Nook'])
         self.assertEqual(data['after'], 8640)
 
@@ -6986,9 +6988,9 @@ console.log(JSON.stringify({none, stay, valid, n: run('REC.ledger.length')}));
     def test_conventions_change_what_the_rows_mean_and_an_unreadable_row_fails(self):
         data = browser(S8_PRELUDE + """
 mkAcct('Sample cash', '100'); toMap('euro', 'Sample cash');
-click('rec-imp-conv:date:YYYY-MM-DD'); click('rec-imp-next'); const badDates = sum(); click('rec-imp-back');
-click('rec-imp-conv:date:DD.MM.YYYY'); click('rec-imp-conv:dec:dot'); click('rec-imp-next'); const dot = {sum: sum(), errors: qa('.rec-bad').map((x) => x.textContent)};
-click('rec-imp-back'); click('rec-imp-conv:dec:comma'); click('rec-imp-next'); const good = {sum: sum(), cards: cards(), amounts: qa('.rec-card-amt').map((x) => x.textContent)};
+pickConv('date', 'YYYY-MM-DD'); click('rec-imp-next'); const badDates = sum(); click('rec-imp-back');
+pickConv('date', 'DD.MM.YYYY'); pickConv('dec', 'dot'); click('rec-imp-next'); const dot = {sum: sum(), errors: qa('.rec-bad').map((x) => x.textContent)};
+click('rec-imp-back'); pickConv('dec', 'comma'); click('rec-imp-next'); const good = {sum: sum(), cards: cards(), amounts: qa('.rec-card-amt').map((x) => x.textContent)};
 console.log(JSON.stringify({badDates, dot, good}));
 """)
         self.assertEqual(data['badDates'], '4 rows · 0 valid · 0 duplicates · 4 failed')
@@ -7112,7 +7114,7 @@ toReview('euro', 'Sample cash'); click('close'); out.push(snap() === s0);
 toReview('bank', 'Sample cash'); click('rec-imp-select-none'); click('rec-imp-back'); click('rec-imp-back'); out.push(snap() === s0, head());
 console.log(JSON.stringify({out}));
 """)
-        self.assertEqual(data['out'], [True, True, True, True, 'Import statement'])
+        self.assertEqual(data['out'], [True, True, True, True, 'Import a bank file'])
 
     def test_hidden_amounts_mask_the_sample_values_the_balance_and_the_result_and_ask_before_the_commit(self):
         data = browser(S8_PRELUDE + """
@@ -7141,7 +7143,7 @@ console.log(JSON.stringify({map, rev, ask: askQ, n0, done, n: run('REC.ledger.le
 page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-space fixture (review scenario) */
 click('st-open'); click('st-new'); page.document.getElementById('st-space-name').value = 'Studio'; click('st-new-create');
 mkAcct('Studio cash', '100'); const sp = run('ST.space');
-click('st-open'); click('st-page:data'); click('st-na:Import a statement'); pickAcct('Studio cash'); click('rec-imp-file:bank'); click('rec-imp-next');
+click('st-open'); click('st-page:data'); click('st-na:Import a bank file'); pickAcct('Studio cash'); click('rec-imp-file:bank'); click('rec-imp-next');
 const rev = {sum: sum(), accts: run("recAccounts().map((a) => a.name)")};
 click('rec-imp-commit');
 console.log(JSON.stringify({sp, rev, recs: run('REC.ledger.map((r) => [r.space, r.account, r.demo, r.title])'), personal: run("D.ledger.some((x) => x.importBatch)"), bal: bal('Studio cash')}));
@@ -7168,7 +7170,7 @@ console.log(JSON.stringify({map: map.includes('&lt;b&gt;Bold&lt;/b&gt; &amp; co'
     def test_the_import_levels_are_complete_in_russian(self):
         data = browser(S8_PRELUDE + """
 mkAcct('Sample cash', '100'); const seen = {};
-openImport(); seen.file = dialog(); click('rec-imp-file:wrong'); seen.err = dialog();
+openImport(); seen.file = dialog(); panel('rec:bad-imp-wrong'); seen.err = dialog();
 pickAcct('Sample cash'); click('rec-imp-file:euro'); seen.map = dialog();
 click('rec-imp-next'); seen.review = dialog();
 click('rec-imp-filter:fail'); seen.fail = dialog(); click('rec-imp-filter:all');
@@ -7176,12 +7178,12 @@ click('rec-imp-commit'); seen.done = dialog(); click('rec-imp-undo-ask'); seen.a
 click('rec-imp-finish'); toReview('bank', 'Sample cash'); seen.bank = dialog(); click('rec-imp-keep:1:1'); seen.dup = dialog();
 console.log(JSON.stringify(seen));
 """, lang='ru')
-        strip = ('Sample cash', 'Everyday', 'Savings', 'Lari account', 'Credit card') + S8_FILE_WORDS + ('Online', 'Refund', 'Bakery', 'Workbook', 'Protected', 'History', 'xlsx')  # B8: the file names of the new samples
+        strip = ('YYYY-MM-DD', 'DD/MM/YYYY', 'MM/DD/YYYY', 'DD.MM.YYYY', 'Sample cash', 'Everyday', 'Savings', 'Lari account', 'Credit card') + S8_FILE_WORDS + ('Online', 'Refund', 'Bakery', 'Workbook', 'Protected', 'History', 'xlsx')  # B8: the file names of the new samples
         for name, text in data.items():
             for w in strip:
                 text = text.replace(w, '')
             self.assertEqual(no_english(text), [], name)
-        self.assertIn('Сопоставление столбцов', data['map'])
+        self.assertIn('Столбцы', data['map'])
         self.assertIn('Импорт', data['done'])
 
 

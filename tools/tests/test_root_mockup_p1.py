@@ -6383,7 +6383,7 @@ const parsed = (id) => J('impfParse(' + sample(id) + ')');
 const planned = () => J('impfPlanned(REC.imp).map((p) => ({value: p.value, type: p.type, known: p.known, cur: p.cur, choice: p.choice, name: p.name, rows: p.rows, open: p.open}))');
 """
 OFX_NAMES = ['Market stall', 'Bus ticket', 'Bookshop', 'Chemist', 'Bakery', 'Taxi ride', 'Cinema', 'Hardware store', 'Flower shop', 'Dry cleaner', 'Pet shop', 'Fish market']
-SAMPLE_IDS = ['bank', 'euro', 'tsv', 'xlsx', 'xls', 'locked', 'ofx', 'qfx', 'qif', 'wrong', 'empty']
+SAMPLE_IDS = ['bank', 'euro', 'tsv', 'xlsx', 'xls', 'ofx', 'qfx', 'qif']  # the failure fixtures (wrong, empty, locked) open from the review panel (R2F-15)
 
 
 def ofx_expected():
@@ -6536,7 +6536,7 @@ class ImportFlowTests(unittest.TestCase):
     def test_the_file_list_names_the_new_samples_in_order(self):
         data = browser(IMP_PRE + "openImport(); console.log(JSON.stringify({acts: qa('[data-action^=\"rec-imp-file:\"]').map((x) => x.dataset.action), text: dialog()}));")
         self.assertEqual(data['acts'], ['rec-imp-file:' + i for i in SAMPLE_IDS])
-        for name in ('Bank-export.tsv', 'Workbook.xlsx', 'Workbook.xls', 'Protected.xlsx', 'Statement.ofx', 'Statement.qfx', 'History.qif', 'Workbook', 'History file', 'Statement file'):
+        for name in ('Bank-export.tsv', 'Workbook.xlsx', 'Workbook.xls', 'Statement.ofx', 'Statement.qfx', 'History.qif', 'Workbook', 'History file', 'Statement file'):
             self.assertIn(name, data['text'])
         self.assertIn('Supported formats: CSV, TSV, TXT, XLS, XLSX, OFX, QFX, and QIF.', data['text'])
         self.assertNotIn('No file is read from your device', data['text'], 'the file list is the picker, not a prototype note')
@@ -6545,8 +6545,8 @@ class ImportFlowTests(unittest.TestCase):
     def test_a_locked_workbook_and_a_wrong_file_fail_with_their_own_sentence_and_add_nothing(self):
         data = browser(IMP_PRE + """
 const n0 = names().length, l0 = run('REC.ledger.length');
-openImport(); click('rec-imp-file:locked'); const locked = {text: q('#rec-imp-err').textContent, step: q('.rec-steps [aria-current="step"]').textContent, focus: page.document.activeElement.id};
-click('rec-imp-file:wrong'); const wrong = q('#rec-imp-err').textContent;
+openImport(); panel('rec:bad-imp-locked'); const locked = {text: q('#rec-imp-err').textContent, step: q('.rec-steps [aria-current="step"]').textContent, focus: page.document.activeElement.id};
+panel('rec:bad-imp-wrong'); const wrong = q('#rec-imp-err').textContent;
 addSample({id: 'noofx', name: 'Empty.ofx', bytes: 50, what: 'Statement file', imp: {format: 'ofx', text: '<OFX></OFX>'}}); click('rec-imp-file:noofx'); const ofx = q('#rec-imp-err').textContent;
 addSample({id: 'noqif', name: 'Empty.qif', bytes: 50, what: 'History file', imp: {format: 'qif', text: '!Type:Bank'}}); click('rec-imp-file:noqif'); const qif = q('#rec-imp-err').textContent;
 console.log(JSON.stringify({locked, wrong, ofx, qif, same: names().length === n0 && run('REC.ledger.length') === l0}));
@@ -6801,16 +6801,14 @@ const disabled = qa('[role="radio"][aria-disabled="true"]').map((x) => x.textCon
 const groups = qa('[role="dialog"] .grp').map((g) => g.getAttribute('aria-label') || '');
 run("ACTION_HANDLERS['impf-sheet']('1', null, 'impf-sheet:1')"); const still = J('REC.imp.table.meta.sheetIx');
 const pl = planned();
-console.log(JSON.stringify({text, sheets, disabled, groups, still, pl, map: J('REC.imp.map'), conv: J('REC.imp.conv')}));
+console.log(JSON.stringify({text, sheets, disabled, groups, convRows: qa('.rec-conv label').map((x) => x.textContent), still, pl, map: J('REC.imp.map'), conv: J('REC.imp.conv')}));
 """)
         self.assertIn('Header found on row 3', data['text'])
         self.assertIn('1 formula cell was read as its last value.', data['text'])
         self.assertIn('Sheet', data['text'])
         self.assertEqual(data['sheets'], [['impf-sheet:0', 'true']])
         self.assertTrue(any('Notes' in d and 'No columns found' in d for d in data['disabled']))
-        self.assertNotIn('Date format', data['groups'])
-        self.assertNotIn('Decimal notation', data['groups'])
-        self.assertIn('Sign convention', data['groups'])
+        self.assertEqual(data['convRows'], ['Sign convention'])  # R2F-25: a workbook keeps only the sign row of the formats group
         self.assertEqual(data['still'], 0, 'a sheet without columns cannot be chosen')
         self.assertEqual([p['value'] for p in data['pl']], ['Savings jar'])
         self.assertEqual(data['map'], ['Date', 'Payee', 'Amount', 'Currency', 'Category', 'Group', 'Account', 'Repeat', 'Note'])
@@ -6948,7 +6946,7 @@ panel('detail:ro'); home(); click('more'); const ro = qa('.menu [role="menuitem"
 run("ACTION_HANDLERS['impf-acct-choice']('0:skip', null)"); run("ACTION_HANDLERS['impf-rule']('0', null)"); run("ACTION_HANDLERS['impf-type']('0', null)");
 console.log(JSON.stringify({ro, sheet: run('String(UI.sheet)')}));
 """)
-        self.assertNotIn('Import statement', data['ro'])
+        self.assertNotIn('Import a bank file', data['ro'])
         self.assertEqual(data['sheet'], 'null')
 
     def test_import_into_another_space_creates_its_accounts_there_only(self):
@@ -6957,7 +6955,7 @@ page.run("stSetSpaces('persisted'); render()"); /* the test uses the persisted-s
 const personal0 = J("recAccounts(stSpace('personal')).map((a) => a.name)");
 click('st-open'); click('st-new'); page.document.getElementById('st-space-name').value = 'Studio'; click('st-new-create');
 mkAcct('Studio cash', '100'); const sp = run('ST.space');
-click('st-open'); click('st-page:data'); click('st-na:Import a statement'); pickAcct('Studio cash'); click('rec-imp-file:tsv');
+click('st-open'); click('st-page:data'); click('st-na:Import a bank file'); pickAcct('Studio cash'); click('rec-imp-file:tsv');
 const pl = planned().map((p) => p.value); click('impf-acct-choice:0:target'); click('rec-imp-next'); click('rec-imp-commit');
 console.log(JSON.stringify({sp, pl, names: names(), personal: J("recAccounts(stSpace('personal')).map((a) => a.name)"), personal0, recs: J("REC.ledger.map((r) => [r.space, r.account, r.demo])")}));
 """)
@@ -6981,7 +6979,7 @@ console.log(JSON.stringify({done: dialog(), acct: J("stAccts(stSpace()).filter((
         data = browser(IMP_PRE + """
 const out = {};
 openImport(); out.files = dialog();
-click('rec-imp-file:locked'); out.locked = dialog();
+panel('rec:bad-imp-locked'); out.locked = dialog();
 click('rec-imp-file:tsv'); out.map = dialog();
 click('impf-type:0'); out.level = dialog(); click('impf-type-set:0:savings');
 click('rec-imp-next'); out.review = dialog();
@@ -6991,6 +6989,8 @@ openImport(); click('rec-imp-file:xlsx'); out.xlsx = dialog(); click('rec-imp-ba
 console.log(JSON.stringify(out));
 """, lang='ru')
         for name, text in data.items():
+            for fmt in ('YYYY-MM-DD', 'DD/MM/YYYY', 'MM/DD/YYYY', 'DD.MM.YYYY'):
+                text = text.replace(fmt, '')  # the date format menu shows the patterns themselves
             spaced = re.sub(r'(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[A-Za-z])(?=[А-Яа-яЁё])|(?<=[А-Яа-яЁё])(?=[A-Za-z])', ' ', re.sub(r'\.(tsv|xlsx|xls|qif|qfx|ofx|csv)', '', text))
             leftover = no_english(spaced, allow_extra=english)
             self.assertEqual(leftover, [], f'{name}: {text[:400]}')
@@ -7543,7 +7543,7 @@ const k = (s) => run(`ipdSheetKind(${JSON.stringify(s)})`);
 const out = {};
 for (const [name, s] of Object.entries({
   why: {key: 'rec:why', title: 'x'}, evidence: {key: 'aie:evidence', title: 'Evidence'}, basis: {title: 'Valuation basis'}, scope: {title: 'September budget scope'}, filter: {key: 'rec:filter', title: 'Filters'}, addfilter: {title: 'Add a filter'},
-  settings: {key: 'st:root', title: 'Settings'}, month: {key: 'month', title: 'September 2026'}, imp: {key: 'rec:import', title: 'Import statement'}, exp: {key: 'rec:export', title: 'Export records'}, add: {key: 'rec:add', title: 'Add'}, est: {key: 'pev:est', title: 'Estimate'}, fund: {key: 'pev:fund', title: 'Funding'},
+  settings: {key: 'st:root', title: 'Settings'}, month: {key: 'month', title: 'September 2026'}, imp: {key: 'rec:import', title: 'Import a bank file'}, exp: {key: 'rec:export', title: 'Export records'}, add: {key: 'rec:add', title: 'Add'}, est: {key: 'pev:est', title: 'Estimate'}, fund: {key: 'pev:fund', title: 'Funding'},
   entry: {key: 'rec:form', title: 'Expense'}, budget: {key: 'bud:edit', title: 'Edit budget'}, sub: {key: 'sub:form', title: 'Add subscription'}, review: {key: 'ait:review', title: 'Review request'}, scopeai: {key: 'aie:scope', title: 'Data scope'}, plain: {title: 'Anything'},
   childOfForm: {key: 'rec:unit', title: 'Currency', parent: {sheet: {key: 'rec:form', title: 'Expense'}}},
   childOfSettings: {key: 'st:lang', title: 'Language', parent: {sheet: {key: 'st:root', title: 'Settings'}}},

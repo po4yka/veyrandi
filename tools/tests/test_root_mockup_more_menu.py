@@ -44,7 +44,7 @@ for (const id of ['overview', 'transactions', 'planning', 'capital', 'analytics'
 console.log(JSON.stringify(out));
 """)
         self.assertEqual(data['overview']['items'], ['Hide amounts', 'Customize Overview'])
-        self.assertEqual(data['transactions']['items'], ['Hide amounts', 'Select', 'Import statement', 'Export records', 'Calendar', 'Trash'])
+        self.assertEqual(data['transactions']['items'], ['Hide amounts', 'Select', 'Import a bank file', 'Export records', 'Calendar', 'Trash'])
         self.assertEqual(data['planning']['items'], ['Hide amounts', 'Month calendar', 'Edit budget', 'Add subscription', 'Plans', 'New purchase', 'New expense or event', 'Life tools', 'Purchase decisions'])
         self.assertEqual(data['capital']['items'], ['Hide amounts', 'Snapshots', 'Valuation basis', 'Add account', 'Reorder accounts', 'Capital records'])
         self.assertEqual(data['analytics']['items'], ['Hide amounts', 'Compare periods', 'Categories report', 'Places report', 'Export report'])
@@ -150,7 +150,7 @@ page.run("handleAction('page-close')"); q('[data-go="overview"]').click(); page.
 const trip = q('[data-action="trip-more"]'); out.tripButton = trip && trip.getAttribute('aria-haspopup'); if (trip) { trip.click(); out.trip = items(); }
 console.log(JSON.stringify(out));
 """)
-        self.assertEqual(data['transactions'], ['Ещё', 'Ещё', ['Скрыть суммы', 'Выбрать', 'Импорт выписки', 'Экспорт операций', 'Календарь', 'Корзина']])
+        self.assertEqual(data['transactions'], ['Ещё', 'Ещё', ['Скрыть суммы', 'Выбрать', 'Импортировать файл банка', 'Экспорт операций', 'Календарь', 'Корзина']])
         self.assertEqual(data['analytics'][2], ['Скрыть суммы', 'Сравнить периоды', 'Отчёт по категориям', 'Отчёт по местам', 'Экспорт отчёта'])
         self.assertEqual(data['subButton'], ['menu', 'false'])
         self.assertEqual(data['sub'], [['Open merchant', ''], ['Edit subscription', ''], ['Pause', ''], ['Cancel subscription', 'danger']])
