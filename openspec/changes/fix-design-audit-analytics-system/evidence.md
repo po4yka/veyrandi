@@ -73,3 +73,8 @@ Declined findings are listed here with the reason.
 - Fix: see the handoff section of 2026-10-14. Older tests that typed into the selects open the sheet first and close it (connection_workflows, matrix_empty_context, matrix_statistics, statistical_fact_workflows).
 - Green: the audit module; test_matrix_empty_context, test_matrix_statistics, test_connection_workflows, test_statistical_fact_workflows, test_matrix_cancellation, test_matrix_duplicate_capture, and test_provider_action_workflows pass.
 - Render: `cn-cat-after.png` (the results are on the first screen), `cn-cat-sheet.png` (RU), `sa-facts-after.png`; 0 audit findings.
+
+## AS-12 Connections: six identical link glyphs
+
+- Red: `test_the_connection_rows_have_six_different_marks` (one distinct mark for six rows). Fix: see the handoff section of 2026-10-14. Green: the audit module.
+- Render: `cn-hub-before.png`, `cn-hub-after.png` (0 audit findings).

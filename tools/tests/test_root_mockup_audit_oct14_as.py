@@ -294,6 +294,16 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
             assert.equal(qa('[role="dialog"] select').length, 2, 'the topic and the list are in the sheet');
         """)
 
+    # AS-12
+    def test_the_connection_rows_have_six_different_marks(self):
+        self.assert_script("""
+            run("handleAction('st-open', null); handleAction('st-page:connections', null)");
+            const actions = ['cn-api', 'cn-spreadsheets', 'pd-system', 'st-na:Bank notifications', 'pax-hub', 'au-hub'];
+            const icons = actions.map((a) => { const el = q('[role="dialog"] [data-action="' + a + '"]'); assert.ok(el, 'no row for ' + a); return (el.innerHTML.match(/<svg[\\s\\S]*?<\\/svg>/) || [''])[0]; });
+            assert.ok(icons.every(Boolean), 'every row has a mark');
+            assert.equal(new Set(icons).size, 6, 'six rows, six different marks');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()
