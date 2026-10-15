@@ -10,7 +10,7 @@
 
 - [x] 2.1 Run the copied public connector test families through the machine build gate; verify actual disk reopen, unknown receipts, authority, CAS, clocks, callbacks and evidence scenarios.
 - [ ] 2.2 Run applicable package, strict quality and semantic checks on the candidate; verify no new dependency, target, App or native UI changes.
-- [ ] 2.3 Build the composed Simulator source and review the staged foundation diff before committing; keep Data and UI activation as separate stages.
+- [x] 2.3 Build the composed Simulator source and review the staged foundation diff before committing; keep Data and UI activation as separate stages.
 
 ## 3. Evidence limits
 

@@ -8,4 +8,4 @@
 - [x] 2.1 Add minimal exact-identity in-flight ownership without blocking local cancellation.
 - [x] 2.2 Cover conflicting identity, cancellation, failed-owner cleanup and original receipt recovery.
 - [x] 2.3 Observe focused connector regressions green and run scoped formatting and lint.
-- [ ] 2.4 Complete Root integration compiler, semantic and SDK validation; record bounded evidence.
+- [x] 2.4 Complete Root integration compiler, semantic and SDK validation; record bounded evidence.

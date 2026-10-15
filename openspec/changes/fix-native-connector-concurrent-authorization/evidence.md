@@ -44,10 +44,14 @@ Independent A review found no actionable production issue. It checked pre-await 
 
 `./tools/openspec.sh validate fix-native-connector-concurrent-authorization --strict --no-interactive`: exit 0 before production edits and after the focused result. Scoped `swift-format lint --strict`, `swiftlint lint --strict --quiet --no-cache` and `git diff --check`: exit 0 for the two owned Swift files.
 
-## Pending integration
+## Historical pending integration
 
-Root full check session 20380 and fresh changed-file analysis session 75704 are pending. Root's source comparison reports 1,365 selected baseline files: 1,357 byte-identical and eight changed files (the two owned files plus six separate import removals). This is scope evidence, not a claimed terminal analysis result. Task 2.4 remains open until Root records actual integration compiler, semantic and SDK outcomes.
+At the initial handoff, Root full check session 20380 and fresh changed-file analysis session 75704 were pending. Root's source comparison reports 1,365 selected baseline files: 1,357 byte-identical and eight changed files (the two owned files plus six separate import removals). This is scope evidence, not a claimed terminal analysis result. Task 2.4 remains open until Root records actual integration compiler, semantic and SDK outcomes.
 
 ## Root scoped integration
 
-The fresh gated `mise exec -- ./tools/analyze.sh --changed-since 15e8f8c16eea7ee8211da00af5ff214e1b41b1c5` completed with exit 0. Fresh iOS test and host builds passed, compiler evidence covered all 1,365 files, and the four two-file semantic groups had zero diagnostics. All eight changed files were checked; the other 1,357 baseline Swift files are byte-identical. This is scoped semantic acceptance, not a fresh single-run full-inventory green. Full repository check session 20380 remains pending; task 2.4 stays open until its terminal result.
+The fresh gated `mise exec -- ./tools/analyze.sh --changed-since 15e8f8c16eea7ee8211da00af5ff214e1b41b1c5` completed with exit 0. Fresh iOS test and host builds passed, compiler evidence covered all 1,365 files, and the four two-file semantic groups had zero diagnostics. All eight changed files were checked; the other 1,357 baseline Swift files are byte-identical. This is scoped semantic acceptance, not a fresh single-run full-inventory green. At that scoped handoff, full repository check session 20380 was pending. It subsequently failed; the separate complete compiler/semantic/SDK acceptance below closes task 2.4.
+
+## Root integration compiler and SDK acceptance
+
+The complete frozen-source analysis finished with exit 0: fresh unsigned Simulator test build, host build, exact compiler coverage and all-rules semantic analysis for all 1,365 first-party Swift files. Eight groups reported zero violations (iOS 339/339/338/338; host 3/3/3/2). Log: `connector-concurrent-authorization/.local-output/concurrent-authorization/full-final-analyze-2.log`. Current Main through `ea584e83` matches every one of the 1,397 tracked Swift, catalog and asset-JSON inputs. The completed full package run passed 2,672 tests in 542 suites; coverage 93.86% meets the unchanged 93.08% floor. This closes the compiler/semantic/SDK task; the separate current repository check and live provider acceptance remain unclaimed.

@@ -52,6 +52,26 @@ Observed green:
 
 Strict OpenSpec and diff/patch checks pass. The full current Main gate remains Root-owned and pending for the integrated correction. No compiler, device or parent-index action was performed.
 
+
+## Current Main terminal acceptance
+
+Root `audit-followup-final-main/.local-output/current-main-check-4.log` completed with exit 0: 2,705 Python tests / 170 worker batches, zero failed workers or import errors; all eight Swift bundles passed 2,664 methods / 542 suites, zero issues (Typography 7/1, Shell 193/41, Persistence 177/85, UI 41/9, Integrations 275/45, Core 1710/285, Calculations 68/17, Application 193/59). Production line coverage is 93.87% (37,155/39,583), meeting the unchanged 93.08% floor. Root compared 1,418 tracked compiler/resource inputs against current Main: no content difference except semantically equal catalog JSON key order. The fresh Main history scan covered 1,621 commits with zero leaks. These terminal observations supersede earlier pending full-check status; earlier failed commands remain failed evidence.
+
+Main `0685743f` integrates the checked four-slot capacity helper over the existing original-error/owned-resource cleanup correction. The full parallel Python stage now passes through the adopting helpers with original geometry assertions and unchanged per-call deadlines. The earlier serial Chrome and real cross-process lease evidence remain bounded proof of those boundaries, not an explanation for every prior operating-system timeout or denied group signal. Tasks 2.4 and 3.5 are complete. No unrelated process was terminated, no retry or timeout increase was added, and native semantic acceptance is separate.
+
+Root current strict OpenSpec validation passed 91/91 changes. A foreign orphaned ignored `rebuild-color-system/__pycache__/candidate-generator.cpython-315.pyc` was preserved under `.local-output/native-inventory/archived-openspec-cache`; no file was deleted and that preservation made no Git changes. This is validation hygiene, not feature acceptance.
+
+
+## Subsequent composition and terminal follow-up
+
+The completed fullcheck4 and bounded native results above accept their captured source and remain valid historical positives. The later complete 1,365-file semantic run reported six unused imports. Main commit `8a3365282678a6f0d268b82581e9bb7e80afc8be` removes those imports. The separate connector Host/replay correction is committed as `5aaed40614184a99bb44db58e7755cb379ebe274`. Root verified the other 1,357 Swift files byte-identical; the documented changed-since-15e8 scope selected exactly eight existing Swift files.
+
+Changed semantic session 75704 completed with exit 0: fresh full compilation/compiler coverage 1,365, exactly eight iOS semantic inputs, four two-file all-rules groups with zero violations, and verifier success. That result was a scoped eight-file pass. Full retry session 93969 was interrupted before completion and has no full-run acceptance. Fullcheck session 20380 completed with exit 1: 2,705 Python tests / 170 worker batches, two failed workers and zero import errors. These interrupted and failed runs remain historical failures.
+
+The restarted full fresh semantic run, session 87183, subsequently completed with exit 0. Log: `connector-concurrent-authorization/.local-output/concurrent-authorization/full-final-analyze-2.log`. Fresh unsigned SDK/test and host builds passed; compiler and semantic verifiers cover all 1,365 first-party Swift files. All eight groups reported zero violations: iOS 339/339/338/338 and host 3/3/3/2. This is one complete fresh semantic pass, superseding the earlier pending full-semantic status.
+
+The complete standalone package run passed with exit 0: 2,672 tests / 542 suites / eight bundles. Merged production line coverage is 93.86% (37,242/39,677), above the unchanged 93.08% floor. These component results do not establish a complete current repository check. At this handoff, current fullcheck session 91383 on committed Main `ea584e83` remains pending separately. The earlier bounded native task closures remain valid for their recorded source and tested boundary; no wider appearance, device, provider or complete current fullcheck acceptance is claimed here. This update changes no task checkbox.
+
 ## Deterministic lifecycle fixture startup
 
 The aggregate check exposed two synthetic fixture failures before their asserted process outcomes: a 0.1-second deadline expired before exit 7, and the timeout test could fire before its owned descendant wrote its PID. The capacity outcome matrix now controls process outcomes and its clock while retaining actual slot acquisition/release assertions. The lifetime fixture waits for a bounded explicit startup signal before injecting the original timeout; launcher/descendant cleanup and unrelated-process survival still use actual processes. Real-clock admission and eight-process/four-slot tests remain unchanged.

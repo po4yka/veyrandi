@@ -10,4 +10,4 @@
 - [x] 2.1 Reproduce linker forwarding and current macOS target failures at the parser boundary.
 - [x] 2.2 Preserve opaque linker operands while retaining strict Swift response-file validation.
 - [x] 2.3 Pass focused tool regressions and plan the exact inventory from both successful compiler logs.
-- [ ] 2.4 Run the full fresh composed semantic analyzer after Root integration.
+- [x] 2.4 Run the full fresh composed semantic analyzer after Root integration.
