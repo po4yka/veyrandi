@@ -20,8 +20,8 @@
 
 ## 5. Sentence length
 
-- [ ] 5.1 Shorten the DESIGN.md sentences longer than 25 words by section, in several commits; report the count before and after.
+- [x] 5.1 Shorten the DESIGN.md sentences longer than 25 words by section, in several commits; report the count before and after.
 
 ## 6. Final checks
 
-- [ ] 6.1 Full Python suite, color gates when colors change, git diff --check, strict OpenSpec validation.
+- [x] 6.1 Full Python suite, color gates when colors change, git diff --check, strict OpenSpec validation.
