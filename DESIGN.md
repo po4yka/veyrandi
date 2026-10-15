@@ -1152,6 +1152,9 @@ Each palette has one tint per mode, and the tint keeps one hue in both appearanc
 The tint meets 4.5:1 as text on every surface and fill of its mode, and 7:1 in IC.
 The same token therefore serves as text and as fill. There is no separate text
 tint and no darkened tint.
+The native tab bar draws a light tint lighter than its token value (Graphite
+`#4D4D4D` shows as about `#626264` on the selection lens, iOS 27.0). Measure a new
+light tint on the selected tab label in the Simulator; it needs 4.5:1 on the lens.
 
 **On-tint rule.** A fill in the tint uses `--on-tint` for its text and symbols.
 On-tint is white in light appearance, at 6.6:1 or more on the tint. In dark
