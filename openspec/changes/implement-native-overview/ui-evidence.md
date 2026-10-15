@@ -65,3 +65,82 @@ cash-flow chart returned with the accepted demo totals. A second relaunch kept
 that recovered layout. Native captures: `.local-output/overview/ipad-all-blocks-hidden.png`
 and `ipad-recovered-cash-flow.png`. This is interaction evidence for durable empty
 layout and recovery, not a render of the later critique corrections.
+
+
+## Independent native critique: round 2
+
+Same critic as round 1. Read-only visual review; no production code changed. The primary Overview appearance is frozen at the author-provided 295f2899 boundary. The pending replacement-book clock correction and retained-trip-link correction do not affect these initial example renders. Source rationale was not used as visual proof.
+
+## Viewed evidence
+
+Root: `/Users/po4yka/.codex/worktrees/native-overview/veyrandi/.local-output/overview/critique/r2/`.
+
+All 24 root PNG files were inspected:
+
+- `phone-en-light-reduced-top.png`, `-chart.png`, `-tiles.png`, `-assets-goal.png`, `-sections.png`, `-trip-insight.png`.
+- `phone-en-dark-normal-top.png`, `-chart.png`, `-flow.png`; `phone-en-dark-reduced-trip-insight.png`.
+- `phone-ru-dark-ax5-reduced-top.png`, `-summary.png`, `-readout.png`, `-full-totals.png`, `-chart.png`.
+- `phone-ru-dark-ax5-hidden-top.png`, `-cash-flow.png`, `-chart.png`, `-neutral-plot.png`, `-plot-lower.png`. The file ending `hidden-chart` shows the list action and Week tile, not the main plot. The last file shows the actual hidden plot baseline and equal neutral stubs.
+- `ipad-en-light-top.png`, `ipad-en-dark-top.png`: native sidebar closed. The supplied iPad capture record identifies its built source as 4132e547897a26f91ca73e0cde8d871e4645df6a; these images are earlier captures, not proof of every later change.
+- `motion-frames/normal-004.png`, `-007.png`, `-018.png`, `-020.png`, `-021.png`, `-022.png`, `-023.png`: sampled actual mode transition. Frames 20–23 show Flow, partially revealed Over time columns, full columns, then average/income/outlier annotations. One-frame-per-second sampling does not establish smoothness or exact timing.
+
+Reference: the four supplied CleanShot images in the user request, normal EN light only. No same-state HTML reference exists for dark, RU AX5, hidden mode or iPad because the earlier local-file browser request was denied; no bypass was used. Native chrome shape differences are not findings. The author reports actual system AX confirmation of Reduce Motion/Transparency enabled for reduced captures and disabled for normal captures. The reduced-motion video attempt did not actually change mode and receives no transition credit.
+
+Not inspected: lower iPad tiles/content, narrow or split iPad windows, RU normal-size light, AX5 lower goal/asset/trip/work detail, VoiceOver audio, exact pixel contrast, the unavailable-values destination, and a successful reduced-motion mode transition. Static neutral stubs are evidence of hidden appearance, not of spoken privacy or transition interruption. No new build or test was run for this review.
+
+## Scores
+
+Clean and correct is 3; 4 is a strong shipping result; 5 is reference quality. A gap in observation is not a demonstrated implementation failure.
+
+| # | Criterion | R1 | R2 | Visible evidence and change needed for 5 |
+|---|---|---:|---:|---|
+| 1 | Main question | 2 | 3 | The EN hero clearly answers the month question, but the AX5 first viewport contains only title, example banner and month. Give the secondary example message less vertical dominance before the financial answer. |
+| 2 | Not the category average | 4 | 4 | Neutral ledger summary, exact source-oriented composition and proportional Flow avoid decorative advice. A 5 requires the same deliberate economy at AX5; do not add ornament or invented category glyphs. |
+| 3 | Hierarchy | 3 | 3 | Difference leads the EN financial card, but the AX5 Example data banner competes at heading scale. Reduce secondary banner weight and space while preserving the explicit example label and exit. |
+| 4 | Typography | 2 | 3 | The previously truncated amounts now read in full, including `1 378,22 €` and `3 410,00 €`; however `период про- / должается` is an awkward forced split and supporting text dominates several AX5 viewports. Use a shorter status phrase and coherent pauses, without reducing the chosen accessibility size. |
+| 5 | Color roles | 4 | 4 | Tint remains on actions, income has a dot and label, and Flow categories have names. Both appearances are legible by inspection. A 5 needs the missing measured contrast and lower AX5 state evidence, rather than new color styling. |
+| 6 | Rhythm and space | 2 | 3 | Default-size tile groups are much tighter, but the AX5 hidden plot has nearly a viewport of empty canvas above tiny neutral stubs. Bound non-text geometry separately from text growth; keep readable dates and controls. |
+| 7 | Craft | 2 | 3 | Full exact values, separated average/axis labels and named selection landed. The excessive empty hidden chart and AX5 word splitting still make the screen feel unfinished. Remove empty geometry and check the resulting full scrolling sequence. |
+| 8 | Native fluency | 4 | 4 | Native toolbars, tabs, segmented control and iPad navigation read as Apple UI; reduced transparency remains coherent. A 5 needs narrow-window, keyboard and lower iPad evidence, not a custom chrome redesign. |
+| 9 | Copy | 2 | 4 | `of €5,000.00`, `To go`, `Unchanged since Apr 1, 2026`, `Paid hours: 160` and the explicit work period now explain the values. Shorten the AX5 Russian progress phrase and give `Selected week` an actual date range for a more precise result. |
+| 10 | Financial clarity | 2 | 4 | Exact Difference, income, expense, goal target, work period and scheduled-payment qualifications are visible; hidden plots contain equal stubs and no amounts. For 5, show the weekly interval in the tile and inspect the unavailable-value route plus spoken hidden output. |
+| 11 | Motion | — | 3 (partial evidence) | Sampled frames show a state-triggered calendar reveal followed by annotations and a stable Flow state. Smoothness, interruption and the successful Reduce Motion equivalent remain unobserved. A 5 needs the actual reduced transition and sufficient frame cadence. |
+| 12 | Setup honesty | 4 | 4 | `Example data`, its fixed date and `Start with my data` are explicit, with no fabricated paid offer. A 5 needs the corrected replacement-book clock route verified natively; reduce banner dominance without hiding its exit. |
+
+Six of twelve scored lines reach 4; no line reaches 5. Lines 1 and 7 remain below the stop threshold. This is progress from round 1, not a plateau.
+
+## Earlier asks
+
+1. Full AX5 money: **landed** in the inspected totals and summary; no ellipsis remains there. The vertical readout is materially clearer.
+2. Chart average/axis overlap and unnamed slider: **landed**. `avg`/`сред.` sits inside the plot away from amount-axis labels; `Select a day` is visible. Exact current-day selected readout was not provided.
+3. Example banner and nonactionable warning: **partly landed**. EN banner is compact and the generic warning is now an actionable `Review unavailable values` link. The AX5 banner is still much too dominant. The link destination was not rendered here.
+4. Tile whitespace and goal meaning: **landed at normal size**. Goal target is explicitly prefixed `of`, remaining amount says `To go`, and liabilities accurately say unchanged. Equal grid height still leaves some spare Assets/Liabilities space, but no new blocker is asserted from this alone.
+5. Work-hour grouping and basis: **landed**. `80 Work hours`, the 0–160 track, `50% of your net pay` and `Sep 1–30, 2026` are readable and logically grouped.
+
+Declined asks remain declined: a distinct category glyph without a stored owner preference; a monthly-pay phrase for inputs that can use custom periods; web-shaped chrome; decorative gradients or financial advice.
+
+## Five highest-value next actions
+
+1. **Major, rhythm/craft, RU AX5 hidden plot:** in `phone-ru-dark-ax5-hidden-plot-lower.png`, most of the card above the baseline is empty. Use a compact bounded neutral plot when hidden, rather than retaining the expanded financial chart canvas. Keep safe dates, equal stubs and the list action. This is wasted non-text space, not a request to shrink accessible text.
+2. **Major, hierarchy/main question, RU AX5 first screen:** in `phone-ru-dark-ax5-reduced-top.png`, `Пример данных`, its date and the three-line `Начать со своих данных` pill occupy most of the content viewport before any amount. Present the same label/date/exit with less secondary visual weight and capsule padding. Retain the explicit example identity and visible exit; do not hide them in a menu merely to make the score pass.
+3. **Minor, typography/copy, RU AX5 summary:** replace the visibly broken `период про- / должается` with a shorter natural status such as `не завершён`, keeping the separate `Разница · 1–24 сент.` basis. Avoid discretionary hyphenation of this supporting phrase. The full money values must remain unchanged.
+4. **Minor, financial clarity, Week/Top spending:** the tiles say `Selected week`, although their €137.97/€90.95 values use only part of September. Add the actual interval, e.g. `Sep 21–24`, so the tile can be read independently. The screenshot alone does not prove the exact interval; derive the displayed interval from its existing projection, not from this suggested example.
+5. **Verification gap, motion:** obtain one actual mode change with Reduce Motion enabled, and inspect denser normal transition frames if smoothness is to be claimed. The unsuccessful reduced recording cannot establish the equivalent. Keep the static final privacy state already shown; no animation redesign is requested on this evidence.
+
+## Taste review C and quick tests
+
+- Realistic data: pass for the inspected synthetic ledger; varied exact amounts and explicit Example data. This is synthetic accepted-source evidence, not a person's live finances.
+- Plain words: no marketing, praise, exclamation marks or generated slogan observed. `Schedule estimates do not confirm payment.` is formal but specific and defensible; it is not a required rewrite.
+- Useful recovery: the action `Review unavailable values` is visible, but its destination and recovery are not part of these renders.
+- EN/RU reading: full inspected strings are grammatical apart from awkward Russian line splitting noted above. English user-authored category names in a Russian interface are not a localization defect. No request to translate stored names.
+- Word budget: the AX5 banner is visually excessive; that is a hierarchy/layout defect, not a claim that large accessible text itself violates a word limit.
+- Squint: the EN financial card lands on Difference. AX5 first viewport lands on Example data; this remains a failure of the primary design read.
+- Category: neutral finance, six required tiles and native controls follow DESIGN.md and are not scored down. No invented advice or neon balance hero appears.
+- Specificity: exact amounts, period, goal target and work input period explain their place. `Selected week` is the one visible scope phrase that can be more precise.
+- Subtraction: the empty hidden chart canvas can be removed without losing meaning. Removing the example label or exit would lose required meaning and is not proposed.
+- Stranger: chart selection now has a visible purpose; goal/work values now have units and basis. The trailing unavailable-values link still needs its destination inspected.
+
+Not done.
+
+
+Round 3 source corrections: bound non-text chart geometry (190 points hidden; at most320 with visible values), replace the Russian progress phrase with `период не завершён`, and show the covered weekly interval from the existing projection. At accessibility sizes the labelled example/date becomes a native disclosure with the same exit action inside; the default-size banner remains expanded. This declines a permanently expanded exit at AX5: no accepted owner rule requires it, and the direct native disclosure preserves access without shrinking text. New renders and an actual reduced transition are required before scoring these changes. These are presentation changes; the existing public projection and native behavior red cover their source boundaries, and no arithmetic rule changes.

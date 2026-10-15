@@ -257,12 +257,22 @@ final class NativeOverviewTests: XCTestCase {
         capture(app, name: "Native work equivalent retains supplied inputs and exact 36 hours")
     }
 
-    func testDemoRussianLargestTextAndHiddenAmounts() {
+    func testDemoRussianLargestTextAndHiddenAmounts() async {
         let app = launchShell(
             ShellLaunch.russian + ShellLaunch.largestText
                 + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         capture(app, name: "Overview Russian AX5")
+        let exampleDetails = app.shellElement("native.overview.demo.details")
+        XCTAssertTrue(exampleDetails.waitForExistence(timeout: shellTimeout))
+        exampleDetails.tap()
+        let startOwn = app.buttons["native.overview.demo.startOwn"]
+        guard await waitForNativeAction(startOwn, in: app) else {
+            XCTFail("The example exit must remain reachable at AX5"); return
+        }
+        capture(app, name: "Overview example exit Russian AX5")
+        exampleDetails.tap()
+        XCTAssertTrue(startOwn.waitForNonExistence(timeout: shellTimeout))
         let mode = app.segmentedControls["native.overview.mode"]
         reveal(mode, in: app); XCTAssertTrue(mode.exists)
         let hidden = shellContextItem(.overview, in: app)
