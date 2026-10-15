@@ -2109,7 +2109,7 @@ lead.querySelector('.rs-filter').click();
 const sheet = page.document.querySelector('[role="dialog"]').textContent;
 console.log(JSON.stringify({tokens, control, group, sheet}));
 """, "S.lang = 'ru'; S.screen = 'transactions'; " + self.FILTERS)
-        self.assertEqual(data['tokens'], [['Everyday', 'Счёт: Everyday', 'Убрать фильтр: Счёт: Everyday'], ['Продукты', 'Категория: Продукты', 'Убрать фильтр: Категория: Продукты']])
+        self.assertEqual(data['tokens'], [['Основной', 'Счёт: Основной', 'Убрать фильтр: Счёт: Основной'], ['Продукты', 'Категория: Продукты', 'Убрать фильтр: Категория: Продукты']])
         self.assertEqual(data['control'], 'Фильтры, 2')
         self.assertEqual(data['group'], 'Применённые фильтры')
         self.assertIn('Применено: 2', data['sheet'])

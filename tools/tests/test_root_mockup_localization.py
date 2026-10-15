@@ -247,7 +247,7 @@ console.log(JSON.stringify({states,debtRu,debtEn}));
         self.assertIn('Дефицит', data['states']['negative'])
         self.assertIn('курc'.replace('c', 'с'), data['states']['missing-rate'].lower())
         self.assertIn('Цена инвестиции недоступна', data['states']['incomplete'])
-        self.assertIn('Family loan', data['debtRu'])
+        self.assertIn('Семейный заём', data['debtRu'])
         self.assertIn('Минимальный платёж', data['debtRu'])
         self.assertIn('250,00', data['debtRu'])
         self.assertNotIn('Minimum payment', data['debtRu'])
@@ -273,7 +273,7 @@ console.log(JSON.stringify(results));
             self.assertIn('Recent records', data[name]['before'])
             self.assertIn(en_amount, data[name]['before'])
             self.assertIn(ru_amount, data[name]['ru'])
-            self.assertIn(name, data[name]['ru'])
+            self.assertIn({'Everyday': 'Основной', 'Savings': 'Сбережения'}[name], data[name]['ru'], 'a seeded account name follows the app language (PC-21)')
             self.assertEqual(data[name]['before'], data[name]['en'])
         self.assertNotIn('Savings', data['Everyday']['before'])
 

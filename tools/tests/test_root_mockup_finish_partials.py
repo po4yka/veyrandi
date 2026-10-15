@@ -62,6 +62,64 @@ class FinishPartialsTests(unittest.TestCase):
             assert.ok(!/budget/i.test(dialog()), 'Overview Add has no budget entry: ' + dialog().slice(0, 400));
         """)
 
+    # PC-21 (rest)
+    SEED_STATES = [
+        "S.screen='overview'; render()", "S.screen='transactions'; render()", "S.screen='planning'; render()",
+        "S.screen='capital'; render()", "S.screen='analytics'; render()",
+        "S.screen='overview'; render(); handleAction('ov-assets', null)", "S.screen='overview'; render(); handleAction('ov-liabilities', null)",
+        "S.screen='capital'; render(); handleAction('account-page:Everyday', null)", "S.screen='capital'; render(); handleAction('account-page:Savings', null)",
+        "S.screen='capital'; render(); handleAction('account-page:Cash', null)", "S.screen='capital'; render(); handleAction('account-page:Lari account', null)",
+        "S.screen='capital'; render(); handleAction('account-page:Credit card', null)", "S.screen='capital'; render(); handleAction('capital-change', null)",
+        "S.screen='transactions'; render(); handleAction('record:coffee', null)", "S.screen='transactions'; render(); handleAction('record:market', null)",
+        "S.screen='transactions'; render(); handleAction('rec-draft:dr-souvenirs', null)", "S.screen='overview'; render(); handleAction('add', null)",
+        "S.screen='overview'; render(); recOpenEntry({fresh: true, kind: 'Expense'}, null)",
+        "S.screen='overview'; render(); handleAction('add', null); handleAction('entry:Expense', null); handleAction('entry-type:Transfer', null)",
+        "S.screen='overview'; render(); handleAction('add', null); handleAction('entry:Expense', null); handleAction('entry-type:Transfer', null); handleAction('entry-xfer-account:to', null)",
+        "S.screen='overview'; render(); handleAction('add', null); handleAction('rec-recent:0', null); handleAction('entry-save', null)",
+        "S.screen='overview'; render(); handleAction('add', null); handleAction('rec-recent:1', null); handleAction('entry-save', null)",
+        "S.screen='capital'; render(); handleAction('account-page:Everyday', null); handleAction('rec-account-menu', null); handleAction('rec-pdf-account', null)",
+        "S.screen='overview'; render(); handleAction('add', null); handleAction('rec-plan:sub-music-streaming:2026-09-28', null); handleAction('sub-edit:music-streaming', null); handleAction('sub-acct', null)",
+        "S.screen='transactions'; render(); handleAction('search', null); handleAction('filters', null); handleAction('filter:Account', null)",
+        "S.screen='transactions'; render(); handleAction('search', null); handleAction('filters', null); handleAction('filter:Account', null); handleAction('set-filter:Account:Everyday', null)",
+        "S.screen='analytics'; render(); handleAction('analytics-categories', null); handleAction('an-filter-set:account:Everyday', null)",
+        "hiddenAmounts=true; S.screen='capital'; render()", "hiddenAmounts=true; S.screen='overview'; render()", "hiddenAmounts=true; S.screen='capital'; render(); handleAction('account-page:Everyday', null)",
+        "S.screen='overview'; render(); handleAction('st-open', null)", "S.screen='overview'; render(); handleAction('st-open', null); handleAction('st-page:account', null)",
+        "S.screen='analytics'; render(); handleAction('analytics-categories', null)", "S.screen='planning'; render(); handleAction('sub-costs', null)",
+        "S.screen='planning'; render(); UI.page='subscription:Video streaming'; render()",
+    ]
+
+    def test_seeded_account_names_follow_the_app_language_everywhere(self):
+        found = self.assert_script("""
+            const names = /Everyday|Lari account|Credit card|Savings|Family loan|Global equity|\\bCash\\b/;
+            const all = () => ['#scroll', '[role="dialog"]', '.toolbar'].map((s) => { const e = q(s); return e ? e.textContent : ''; }).join(' ') + ' ' + [...qa('[aria-label],[title],[data-title],[data-description],[placeholder]')].map((e) => ['aria-label', 'title', 'data-title', 'data-description', 'placeholder'].map((a) => e.getAttribute(a) || '').join(' ')).join(' ');
+            const bad = [];
+            for (const s of %s) {
+              run("resetTransient(); hiddenAmounts=false; S.lang='ru'; UI.page=null; UI.sheet=null; render()"); run(s);
+              const t = all().replace(/\\u00a0/g, ' '), m = t.match(new RegExp('.{0,30}(' + names.source + ').{0,20}'));
+              if (m) bad.push(s + ' => ' + m[0]);
+            }
+            assert.deepEqual(bad, [], 'an English seeded name shows in Russian: ' + bad.join(' | '));
+            run("resetTransient(); S.lang='ru'; UI.page=null; UI.sheet=null; S.screen='capital'; render()");
+            const t = flat('#scroll');
+            for (const ru of ['Основной', 'Сбережения', 'Наличные', 'Счёт в лари', 'Кредитная карта', 'Семейный заём', 'Глобальный индексный фонд акций']) assert.ok(t.includes(ru), 'Capital lists ' + ru + ': ' + t.slice(0, 900));
+            console.log('ok');
+        """ % json.dumps(self.SEED_STATES))
+        self.assertIn("ok", found)
+
+    def test_english_names_and_typed_names_stay_as_they_are(self):
+        self.assert_script("""
+            run("S.lang='en'; S.screen='capital'; render()");
+            let t = flat('#scroll');
+            for (const en of ['Everyday', 'Savings', 'Cash', 'Lari account', 'Credit card', 'Family loan', 'Global equity index fund']) assert.ok(t.includes(en), 'EN keeps ' + en);
+            run("recAcctRun(() => recRenameAccount(recAcctByKey('Everyday'), 'Visa'), null)");
+            run("S.lang='ru'; S.screen='capital'; render()");
+            t = flat('#scroll');
+            assert.ok(t.includes('Visa') && !t.includes('Основной') && !/Everyday/.test(t), 'a name a person typed shows as typed in RU: ' + t.slice(0, 600));
+            run("S.screen='transactions'; render()");
+            t = flat('#scroll');
+            assert.ok(/Visa/.test(t) && !/Everyday|Основной/.test(t), 'the records of the renamed account too: ' + t.slice(0, 600));
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

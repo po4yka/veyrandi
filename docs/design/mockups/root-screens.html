@@ -3754,7 +3754,7 @@ function cashIntro() {
 /* the income, expense, and source records of one day or one week */
 function cashRecordsSheet(range) {
   if (!range || range.unavailable || !range.records.length) return;
-  showSheet(() => msg('cashSourceTitle', { dates: range.dates }), () => `<p>${tr('All accounts · actual records · EUR')}</p>${cashValues(range)}<div class="rows">${range.records.map((x) => row({ lead: glyph(x.category), t: esc(x.title), s: `${esc(recordDate(x.date))} · ${esc(x.account)} · ${esc(categoryName(x.category))}`, amt: m(x.amountMinor / 100, 'EUR', { sign: x.amountMinor > 0 }), amtCls: x.amountMinor > 0 ? 'pos' : '', route: 'record:' + x.id })).join('')}</div>`);
+  showSheet(() => msg('cashSourceTitle', { dates: range.dates }), () => `<p>${tr('All accounts · actual records · EUR')}</p>${cashValues(range)}<div class="rows">${range.records.map((x) => row({ lead: glyph(x.category), t: esc(x.title), s: `${esc(recordDate(x.date))} · ${esc(recAcctShown(x))} · ${esc(categoryName(x.category))}`, amt: m(x.amountMinor / 100, 'EUR', { sign: x.amountMinor > 0 }), amtCls: x.amountMinor > 0 ? 'pos' : '', route: 'record:' + x.id })).join('')}</div>`);
 }
 /* The Cash flow report of Analytics (DESIGN.md section 5): the same Flow and Over time control and component as the Overview block, in the mode last used there, over the month in progress; the weeks below are the drill-in that the block does not have, and each opens its income, expense, and source records. */
 function anCashFlowBody() {
@@ -3941,7 +3941,7 @@ function overviewBlocks(mode = 'normal') {
   };
   if (mode === 'empty') return { accounts: normal.accounts, upcoming: normal.upcoming, context: normal.context, week: () => ovWeekTile('empty'), spending: normal.spending, growth: normal.growth, liabilities: normal.liabilities, assets: normal.assets, goal: normal.goal };
   if (mode !== 'hidden') return normal;
-  const hidden = (items, lead) => `<div class="rows">${items.map((x) => row({ lead: lead(x), t: esc(x.n), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
+  const hidden = (items, lead) => `<div class="rows">${items.map((x) => row({ lead: lead(x), t: esc(acctLabel(x.n)), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
   return {
     accounts: () => sec({ title: 'Accounts', chev: false, body: hidden([...D.accounts, ...stSpace('personal').accounts.map((a) => ({ n: a.name, ic: ST_ACCT_ICON[a.type] }))], (x) => `<div class="g">${lc(x.ic)}</div>`) }),
     upcoming: () => sec({ title: 'Upcoming', chev: false, body: `${upcomingRunway()}${plannedCap()}<div class="rows">${D.upcoming.slice(0, 3).map((u) => row({ lead: glyph(u.c, { ring: true }), t: esc(upName(u)), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)}`, chev: false, route: u.planId ? `rec-plan:${u.planId}:${u.planDate}` /* LANE:occurrences */ : 'private-detail' })).join('')}</div>` }),
@@ -4116,7 +4116,7 @@ function monthBody() {
   const figs = `<div class="figs"><div class="f"><div class="k">${tr('Days with items')}</div><div class="v">${days}</div></div><div class="f"><div class="k">${tr(view === 'planned' ? 'Largest planned' : 'Largest day')}</div><div class="v">${items.length ? fmt(view === 'planned' ? Math.max(...items.map((x) => x.v)) : Math.max(...[...new Set(items.map((x) => x.iso))].map((iso) => items.filter((x) => x.iso === iso).reduce((sum, x) => sum + x.v, 0)))) : '—'}</div></div></div>`;
   const dates = [...new Set(items.map((x) => x.iso))].sort((a, b) => view === 'planned' ? a.localeCompare(b) : b.localeCompare(a));
   const list = dates.map((iso) => { const day = items.filter((x) => x.iso === iso), sum = day.reduce((acc, x) => acc + actualMinor(x.v.toFixed(2)), 0) / 100;
-    return `<div class="gh"><b>${esc(agendaDate(iso, { weekday: 'short', year: false }))}</b><span class="tab">${fmt(sum)}</span></div><div class="rows">${day.map((x) => view === 'planned' ? upRow(x.item, { inDay: true }) : row({ lead: glyph(x.c), t: esc(x.n), s: `${esc(categoryName(x.c))} · ${esc(x.account)}`, ...recRowAmounts(D.monthActual.find((r) => r.id === x.id), -Math.round(x.v * 100)), route: 'record:' + x.id })).join('')}</div>`; }).join('');
+    return `<div class="gh"><b>${esc(agendaDate(iso, { weekday: 'short', year: false }))}</b><span class="tab">${fmt(sum)}</span></div><div class="rows">${day.map((x) => view === 'planned' ? upRow(x.item, { inDay: true }) : row({ lead: glyph(x.c), t: esc(x.n), s: `${esc(categoryName(x.c))} · ${esc(recAcctShown(x))}`, ...recRowAmounts(D.monthActual.find((r) => r.id === x.id), -Math.round(x.v * 100)), route: 'record:' + x.id })).join('')}</div>`; }).join('');
   return `${seg}${hero(total)}<p class="cap">${cap}</p>${figs}${monthGrid(view, month, items)}${list ? (view === 'planned' ? plannedCap() : '') + list : `<p class="private-note">${tr('Nothing in this month.')}</p>`}`;
 }
 function monthSheet() {
@@ -4385,8 +4385,8 @@ function balanceBar() {
   return `<div class="bb" aria-hidden="true">${net}${liability}</div>${key}`;
 }
 /* a debt and an investment row of Capital; the Overview tile details use the same rows */
-const capDebtRow = (x) => row({ key: 'debt:' + x.n, route: recDebtRoute(x), lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: x.repayment ? msg('debtNext', {amount:m(actualMinor(x.repayment.amount)/100),date:new Date(x.repayment.date + 'T00:00:00Z').toLocaleDateString(appLocale(), {day:'numeric',month:'short',timeZone:'UTC'}),count:countText(x.repayment.remaining,'payment','payments','платёж','платежа','платежей')}) : tr(x.s), amt: m(x.v) });
-const capInvestmentRow = (x) => row({ key: 'investment:' + x.n, lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: esc(tr(x.s)), amt: m(x.v), amt2: x.gain === null ? tr('Current price unavailable') : msg('gainSince', {amount:fmt(x.gain,'EUR',{sign:true})}), route: lfRows('position').find(g=>g.seed&&g.name===x.n)?'lf-open:position|'+lfRows('position').find(g=>g.seed&&g.name===x.n).id:x.gain===null?'valuation-basis':'detail' });
+const capDebtRow = (x) => row({ key: 'debt:' + x.n, route: recDebtRoute(x), lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(acctLabel(x.n)), s: x.repayment ? msg('debtNext', {amount:m(actualMinor(x.repayment.amount)/100),date:new Date(x.repayment.date + 'T00:00:00Z').toLocaleDateString(appLocale(), {day:'numeric',month:'short',timeZone:'UTC'}),count:countText(x.repayment.remaining,'payment','payments','платёж','платежа','платежей')}) : tr(x.s), amt: m(x.v) });
+const capInvestmentRow = (x) => row({ key: 'investment:' + x.n, lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(acctLabel(x.n)), s: esc(tr(x.s)), amt: m(x.v), amt2: x.gain === null ? tr('Current price unavailable') : msg('gainSince', {amount:fmt(x.gain,'EUR',{sign:true})}), route: lfRows('position').find(g=>g.seed&&g.name===x.n)?'lf-open:position|'+lfRows('position').find(g=>g.seed&&g.name===x.n).id:x.gain===null?'valuation-basis':'detail' });
 function screenCapital() {
   const approx = D.accounts.some((a) => a.gel !== undefined || a.gelPart !== undefined);
   const incomplete = D.netWorth === null;
@@ -4416,7 +4416,7 @@ function screenCapital() {
 /* Hidden mode keeps the Capital structure: the as-of date, the subject, fixed tracks and dates, and the three sections with names (DESIGN.md §5, §12). */
 function privateCapital() {
   const lead = `<div class="lead">${trow(T('capital'))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div>${capLine([{ b: 'Net worth' }, { v: `${tr('As of')} ${fixtureDate(TODAY.label)}` }])}<p class="sent-hidden">${msg('hiddenCapitalSummary', { date: fixtureDate(TODAY.label, 'long') })}</p>${balanceBar()}<div class="figs"><div class="f"><div class="k">${tr("Assets")}</div><div class="v">€••••</div></div><div class="f"><div class="k">${tr("Liabilities")}</div><div class="v">€••••</div></div></div>${netWorthChart({ hidden: true })}<p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
-  const hiddenRows = (items) => `<div class="rows">${items.map((x) => row({ lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
+  const hiddenRows = (items) => `<div class="rows">${items.map((x) => row({ lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(acctLabel(x.n)), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
   const hiddenSec = (title, items) => sec({ title, chev: false, body: capShareTrack(null) + hiddenRows(items) });
   return `${lead}<div class="page">${capGroup('Assets', hiddenSec('Accounts', [...D.accounts, ...stSpace('personal').accounts.map((a) => ({ n: a.name, ic: ST_ACCT_ICON[a.type] }))]) + hiddenSec('Investments', D.investments))}${capGroup('Liabilities', hiddenSec('Debts', D.debts))}</div>`;
 }
@@ -4443,7 +4443,7 @@ function analysisComparisonDetail() {
   const c = analysisComparison();
   if (!c || hiddenAmounts) { showSheet(() => 'Week over week',() => `<p>${tr("No complete comparison is available in this scope.")}</p>`); return; }
   const week = (i, id) => actualSum(c.groups[i].filter((r) => r.category === id), -1);
-  showSheet(() => 'Week over week',() => `<p class="sent">${comparisonSentence(c)}</p><p>${msg('comparisonWeeks', { first: m(c.values[0] / 100), second: m(c.values[1] / 100) })}</p><p class="cap">${msg('comparisonBasis')}</p><h3>${tr("Category contributions to change")}</h3><p class="cap">${tr("Second week minus first week")}</p><div class="rows">${c.changes.map(([id, value]) => row({ lead: glyph(id), t: categoryName(id), s: `${m(week(0, id) / 100)} → ${m(week(1, id) / 100)}`, amt: m(value / 100, 'EUR', { sign: true }), route: 'comparison-category:' + id })).join('')}</div>${c.groups.map((records, i) => `<h3>${msg('comparisonSource', {days:i ? '14–20' : '7–13'})}</h3><div class="rows">${records.map((r) => row({ lead: glyph(r.category), t: esc(r.title), s: `${esc(recordDate(r.date))} · ${esc(r.account)}`, amt: m(r.amountMinor / 100, 'EUR', { sign: r.amountMinor > 0 }), amtCls: r.amountMinor > 0 ? 'pos' : '', route: 'record:' + r.id })).join('')}</div>`).join('')}`);
+  showSheet(() => 'Week over week',() => `<p class="sent">${comparisonSentence(c)}</p><p>${msg('comparisonWeeks', { first: m(c.values[0] / 100), second: m(c.values[1] / 100) })}</p><p class="cap">${msg('comparisonBasis')}</p><h3>${tr("Category contributions to change")}</h3><p class="cap">${tr("Second week minus first week")}</p><div class="rows">${c.changes.map(([id, value]) => row({ lead: glyph(id), t: categoryName(id), s: `${m(week(0, id) / 100)} → ${m(week(1, id) / 100)}`, amt: m(value / 100, 'EUR', { sign: true }), route: 'comparison-category:' + id })).join('')}</div>${c.groups.map((records, i) => `<h3>${msg('comparisonSource', {days:i ? '14–20' : '7–13'})}</h3><div class="rows">${records.map((r) => row({ lead: glyph(r.category), t: esc(r.title), s: `${esc(recordDate(r.date))} · ${esc(recAcctShown(r))}`, amt: m(r.amountMinor / 100, 'EUR', { sign: r.amountMinor > 0 }), amtCls: r.amountMinor > 0 ? 'pos' : '', route: 'record:' + r.id })).join('')}</div>`).join('')}`);
 }
 
 function comparisonCategoryDetail(id) {
@@ -4451,7 +4451,7 @@ function comparisonCategoryDetail(id) {
   if (!c || !Object.hasOwn(CAT, id) || hiddenAmounts) { showSheet(() => 'Expense comparison',() => `<p>${tr("No complete comparison is available in this scope.")}</p>`); return; }
   const groups = c.groups.map((records) => records.filter((r) => r.category === id && r.amountMinor < 0));
   const values = groups.map((records) => actualSum(records, -1));
-  showSheet(() => msg('comparisonCategoryTitle', {category:categoryName(id)}),() => `<p>${msg('comparisonCategoryIntro', {first:m(values[0]/100),second:m(values[1]/100),change:m((values[1]-values[0])/100,'EUR',{sign:true})})}</p>${groups.map((records, i) => `<h3>${msg('comparisonExpenses', {days:i ? '14–20' : '7–13'})}</h3>${records.length ? `<div class="rows">${records.map((r) => row({ lead: glyph(id), t: esc(r.title), s: `${esc(recordDate(r.date))} · ${esc(r.account)}`, amt: m(r.amountMinor / 100), route: 'record:' + r.id })).join('')}</div>` : `<p>${tr("No actual expense in this category for this week.")}</p>`}`).join('')}`);
+  showSheet(() => msg('comparisonCategoryTitle', {category:categoryName(id)}),() => `<p>${msg('comparisonCategoryIntro', {first:m(values[0]/100),second:m(values[1]/100),change:m((values[1]-values[0])/100,'EUR',{sign:true})})}</p>${groups.map((records, i) => `<h3>${msg('comparisonExpenses', {days:i ? '14–20' : '7–13'})}</h3>${records.length ? `<div class="rows">${records.map((r) => row({ lead: glyph(id), t: esc(r.title), s: `${esc(recordDate(r.date))} · ${esc(recAcctShown(r))}`, amt: m(r.amountMinor / 100), route: 'record:' + r.id })).join('')}</div>` : `<p>${tr("No actual expense in this category for this week.")}</p>`}`).join('')}`);
 }
 
 /* ===== Analytics ===== */
@@ -4901,7 +4901,7 @@ const MESSAGES = {
   ],
   "goalSummary": [
     "Savings · next {next} on {date}",
-    "Savings · следующий взнос {next} {date}"
+    "Сбережения · следующий взнос {next} {date}"
   ],
   "capitalLegend": [
     "Month-end snapshots · current snapshot as of {date}. The band above the line is liabilities, up to assets; labels give the change per month.",
@@ -5093,7 +5093,7 @@ const MESSAGES = {
   ],
   "missingCurrentRate": [
     "Current GEL exchange rate is unavailable. Lari account {lari} and Cash {cash} cannot be included in the EUR total. Accepted historical EUR expense values remain unchanged.",
-    "Текущий курс GEL недоступен. Счёт Lari account ({lari}) и наличные Cash ({cash}) нельзя включить в общий итог EUR. Учтённые исторические суммы расходов в EUR не изменяются."
+    "Текущий курс GEL недоступен. Счёт в лари ({lari}) и наличные ({cash}) нельзя включить в общий итог EUR. Учтённые исторические суммы расходов в EUR не изменяются."
   ],
   "investmentValue": [
     "Investment value {amount} · price entered 23 Sep.",
@@ -5130,12 +5130,12 @@ const MESSAGES = {
 };
 function msg(key, values = {}) {
   const template = MESSAGES[key][S.lang === 'ru' ? 1 : 0];
-  return template.replace(/\{([a-z]+)\}/gi, (_token, name) => String(values[name] ?? ''));
+  return template.replace(/\{([a-z]+)\}/gi, (_token, name) => String(name === 'account' ? acctLabel(values[name] ?? '') : values[name] ?? '')); /* the {account} value is an account name: a seeded one shows in the app language (audit PC-21) */
 }
 function dateRange(start, end, month = 'Sep', year = '') { return `${start}–${end} ${tr(month)}${year ? ' ' + year : ''}`; }
 function percentText(n) { return `${n}${S.lang === 'ru' ? '\u202f%' : '%'}`; } /* the one percent sign of the app: a narrow no-break space before it in Russian, so it never wraps away from its number */
 function localizedPercent(value) { return S.lang === 'ru' ? value.toLocaleString('ru-RU', {minimumFractionDigits:2,maximumFractionDigits:2}) : value.toFixed(2); }
-function filterLabel(field, value) { return value && (field === 'Category' || field === 'Type') ? tr(value) : value || tr(field); }
+function filterLabel(field, value) { return value && (field === 'Category' || field === 'Type') ? tr(value) : value && field === 'Account' ? acctLabel(value) : value || tr(field); }
 const PROFILES = { large: {width:440,height:956,label:'iPhone 18 Pro Max · 440 × 956 CSS profile'}, compact: {width:375,height:812,label:'Compact iPhone content · 375 × 812 CSS profile'} };
 const S = { profile: 'large', screen: 'overview', dark: false, pal: COLOR_TOKENS.defaultPalette, size: 'L', ax: null, lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday', motion: 'full', glass: 'regular', glassfx: 'off', spaces: 'one', runway: 'off' };
 const GLASS_STATES = ['regular', 'clear', 'tinted', 'reduced', 'contrast']; /* the shared review key glass: the iOS 27 glass setting or one accessibility setting; a missing or unknown value is regular */
@@ -5245,7 +5245,7 @@ function recordHero(r) { /* a converted record leads with its original amount, a
 function recordHead(r) {
   if (r.kind === 'transfer') return recXferHead(r); /* LANE:records */
   const identity = `<div class="rid">${recCatOf(r) ? recLead(r) : categoryLeadMark(r.category)}<div class="rid-t"><span class="rid-n">${esc(payeeOf(r))}</span><span class="rid-c">${esc(recCatName(r))}</span></div></div>`;
-  return `${identity}${recordHero(r)}<p class="cap">${esc(recordDate(r.date))} · ${esc(r.account)}</p>${recHeadNote(r)}${isReadOnly() ? `<p class="cap">${tr('Read-only space')} · ${tr('Fields open for viewing. Ask the owner for edit access.')}</p>` : ''}`;
+  return `${identity}${recordHero(r)}<p class="cap">${esc(recordDate(r.date))} · ${esc(recAcctShown(r))}</p>${recHeadNote(r)}${isReadOnly() ? `<p class="cap">${tr('Read-only space')} · ${tr('Fields open for viewing. Ask the owner for edit access.')}</p>` : ''}`;
 }
 function cell(label, value, o = {}) {
   const v = `<span class="v${o.ph ? ' ph' : ''}">${value}</span>`;
@@ -5271,7 +5271,7 @@ function recordBody(r, o = {}) {
   </div>`;
   const locked = `${ro ? '' : `<p class="sh2">${tr('Amount, account, and date')}</p>`}<div class="grp" aria-label="${esc(tr('Amount, account, and date'))}">
     ${cell('Currency', orig ? orig.cur : 'EUR', { locked: true })}
-    ${cell('Account', esc(r.account), { locked: true })}
+    ${cell('Account', esc(recAcctShown(r)), { locked: true })}
     ${cell('Type', tr(recordType(r)), { locked: true })}
     ${cell('Date', esc(recordDate(r.date)), { locked: true })}
   </div>`;
@@ -6028,7 +6028,7 @@ function closeSheet(discard = false) {
 }
 function budgetScopeDetail() {
   const rows = (records) => records.map((record) => row({
-    lead: glyph(record.category), t: esc(record.title), s: `${esc(recordDate(record.date))} · ${categoryName(record.category)} · ${esc(record.account)}`,
+    lead: glyph(record.category), t: esc(record.title), s: `${esc(recordDate(record.date))} · ${categoryName(record.category)} · ${esc(recAcctShown(record))}`,
     ...recRowAmounts(record, -record.amountMinor), route: 'record:' + record.id,
   })).join('');
   const budgetCategories = new Set(D.envelopes.map((envelope) => envelope.c));
@@ -6052,7 +6052,7 @@ function handleAction(action, el) {
   if (action === 'overview-summary') {
     const scope = categoryScope('overview');
     const why = recApprox(scope.records) ? `<p class="cap"><b>${tr('Estimate')}</b> · ${tr('Includes amounts converted at the rate of each record.')} ${tr('Figures marked ≈ include a converted amount, so they can differ from the exact value.')}</p>` : ''; /* the detail of the word Estimate in the Overview caption (owner decision 2026-10-14); DESIGN.md keeps the conversion basis out of an Info button on this card */
-    showSheet(() => 'Cash flow', () => `<p>${msg('currentReportScope', {dates:esc(scope.caption),status:esc(tr(scope.status))})}</p>${why}${cashValues({records:scope.records,incMinor:actualSum(scope.records, 1),expMinor:actualSum(scope.records, -1),diffMinor:actualSum(scope.records, 1)-actualSum(scope.records, -1)})}<div class="rows">${scope.records.map((record) => row({lead:glyph(record.category),t:esc(record.title),s:`${esc(recordDate(record.date))} · ${esc(record.account)}`,amt:approxM(record.amountMinor/100,[record],{sign:record.amountMinor>0}),amtCls:record.amountMinor>0?'pos':'',route:'record:'+record.id})).join('')}</div>`);
+    showSheet(() => 'Cash flow', () => `<p>${msg('currentReportScope', {dates:esc(scope.caption),status:esc(tr(scope.status))})}</p>${why}${cashValues({records:scope.records,incMinor:actualSum(scope.records, 1),expMinor:actualSum(scope.records, -1),diffMinor:actualSum(scope.records, 1)-actualSum(scope.records, -1)})}<div class="rows">${scope.records.map((record) => row({lead:glyph(record.category),t:esc(record.title),s:`${esc(recordDate(record.date))} · ${esc(recAcctShown(record))}`,amt:approxM(record.amountMinor/100,[record],{sign:record.amountMinor>0}),amtCls:record.amountMinor>0?'pos':'',route:'record:'+record.id})).join('')}</div>`);
     return;
   }
   if (action === 'planning-summary') { budgetScopeDetail(); return; }
@@ -6061,7 +6061,7 @@ function handleAction(action, el) {
     const snaps = capitalSnapshots(), prev = snaps.filter((x) => !x.current).pop(), cur = snaps.find((x) => x.current);
     showSheet(() => 'Net worth change', () => `${hero(D.growth, 'EUR', { sign: true })}<p class="cap">${esc(fixtureDate(prev.label + ' 2026'))} → ${esc(fixtureDate(TODAY.label + ' 2026'))} · ${tr('estimate')}</p><div class="rows">
       ${row({ lead: `<div class="g">${lc('arrow-left-right')}</div>`, t: tr('Cash flow'), s: msg('incomeExpenseLine', { income: fmt(D.income), expense: fmt(D.expense) }), amt: m(D.diff, 'EUR', { sign: true }), chev: false })}
-      ${row({ lead: `<div class="g">${lc('chart-line')}</div>`, t: tr('Valuation'), s: `${esc(D.investments[0].n)} · ${msg('sinceDate', { date: fixtureDate('31 Aug') })}`, amt: m(D.valuation, 'EUR', { sign: true }), chev: false })}
+      ${row({ lead: `<div class="g">${lc('chart-line')}</div>`, t: tr('Valuation'), s: `${esc(acctLabel(D.investments[0].n))} · ${msg('sinceDate', { date: fixtureDate('31 Aug') })}`, amt: m(D.valuation, 'EUR', { sign: true }), chev: false })}
       ${row({ lead: `<div class="g">${lc('banknote')}</div>`, t: tr('Exchange rates'), s: tr('1 GEL = 0.35 EUR · unchanged'), chev: false })}
     </div><div class="gh">${tr('Snapshots')}</div><div class="rows">${[prev, cur].map((x) => row({ t: fixtureDate(x.label + ' 2026'), s: snapshotStatus(x), amt: m(x.value), route: 'capital-snapshot:' + x.date })).join('')}</div><div class="preview-actions">${actionButton('Valuation basis', 'valuation-basis')}</div>`);
     return;
@@ -6125,7 +6125,7 @@ function handleAction(action, el) {
     const [, origin, category] = action.split(':');
     if (!['overview', 'analytics'].includes(origin) || !Object.hasOwn(CAT, category)) return;
     const scope = categoryScope(origin), records = scope.records.filter((record) => record.category === category && record.amountMinor < 0);
-    showSheet(() => msg('categorySourceTitle', {category:categoryName(category)}),() => `<p>${msg('categorySourceScope', {dates:esc(scope.caption),status:esc(tr(scope.status)),amount:m(actualSum(records,-1)/100)})}</p><div class="rows">${records.map((record) => row({ lead: glyph(category), t: esc(record.title), s: `${esc(recordDate(record.date))} · ${esc(record.account)}`, amt: m(record.amountMinor / 100), amt2: esc(originalMoney(record.originalAmount)), route: 'record:' + record.id })).join('')}</div>`); return;
+    showSheet(() => msg('categorySourceTitle', {category:categoryName(category)}),() => `<p>${msg('categorySourceScope', {dates:esc(scope.caption),status:esc(tr(scope.status)),amount:m(actualSum(records,-1)/100)})}</p><div class="rows">${records.map((record) => row({ lead: glyph(category), t: esc(record.title), s: `${esc(recordDate(record.date))} · ${esc(recAcctShown(record))}`, amt: m(record.amountMinor / 100), amt2: esc(originalMoney(record.originalAmount)), route: 'record:' + record.id })).join('')}</div>`); return;
   }
   if (action.startsWith('category:')) { UI.filters = { Category: CAT[action.slice(9)][0] }; UI.query = ''; UI.sheet = null; S.screen = 'transactions'; render(); return; }
   if (action.startsWith('record:')) { openRecord(action.slice(7), el); return; }
@@ -6562,7 +6562,7 @@ function ovAssetsTile() {
   /* Other is the rest of the asset total, so it also holds the accounts added in this session and the held units of other currencies */
   const cents = (v) => Math.round(v * 100), total = cents(D.assets);
   const all = [...D.accounts.filter(recInTotals).map((a) => [a.n, cents(a.v) + (a.gelPart ? cents(a.gelPart * D.rateGEL) : 0)]), ...D.investments.map((x) => [x.n, cents(x.v)])].sort((a, b) => b[1] - a[1]);
-  const top = all.slice(0, 3), rest = total - top.reduce((s, x) => s + x[1], 0), shown = (rest > 0 ? [...top, [tr('Other'), rest]] : top).map(([n, v]) => [n, v / 100]);
+  const top = all.slice(0, 3), rest = total - top.reduce((s, x) => s + x[1], 0), shown = (rest > 0 ? [...top, [tr('Other'), rest]] : top).map(([n, v]) => [acctLabel(n), v / 100]);
   const pct = all.some(([, v]) => v < 0) ? null : ovShares(shown.map((x) => x[1] * 100), total);
   if (!pct) return tile(`<p class="tile-note">${tr('Shares are not shown: the total holds a negative balance.')}</p>`);
   const tone = [1, 0.8, 0.64, 0.5]; /* ink strengths that keep 3:1 against the tile in both appearances */
@@ -6812,7 +6812,7 @@ function cpGrewMost() {
   if (D.investments.length === 1 && D.investments[0].v !== null && prev && prev.investment !== undefined) flows.push({ name: D.investments[0].n, icon: D.investments[0].ic, change: r2(D.investments[0].v - prev.investment) });
   const best = flows.filter((f) => f.change > 0).sort((a, b) => b.change - a.change)[0];
   if (!best) return '';
-  return ' ' + msg('cpGrewMost', { chip: echip({ kind: 'account', name: best.name, icon: best.icon }), amount: fmt(best.change, 'EUR', { sign: true }) });
+  return ' ' + msg('cpGrewMost', { chip: echip({ kind: 'account', name: acctLabel(best.name), icon: best.icon }), amount: fmt(best.change, 'EUR', { sign: true }) });
 }
 
 /* --- the account page: the account chip as the title mark, the balance in its native currency as the hero, the as-of date and the currency in the caption --- */
@@ -6837,8 +6837,8 @@ PAGES['account'] = {
       accountDeficit(a) && !hiddenAmounts ? { su: ['neg', 'Deficit'] } : '',
     ]);
     const action = needsRate && !hiddenAmounts ? actCapsule('Add rate', 'valuation-basis') : '';
-    const sentence = hiddenAmounts ? cpHiddenSentence(a.n) : '';
-    const lead = `<div class="lead cp-lead">${cpTitleMark({ kind: 'account', name: a.n, icon: a.ic })}${heroHtml}${cap}${sentence}${action}</div>`;
+    const sentence = hiddenAmounts ? cpHiddenSentence(acctLabel(a.n)) : '';
+    const lead = `<div class="lead cp-lead">${cpTitleMark({ kind: 'account', name: acctLabel(a.n), icon: a.ic })}${heroHtml}${cap}${sentence}${action}</div>`;
     const records = cpRecordsSection('Recent records', cpAccountRecords(a.n), (r) => `${esc(recordDate(r.date))} · ${esc(categoryName(r.category))}`);
     return `${lead}<div class="page">${records}</div>`;
   },
@@ -6874,7 +6874,7 @@ PAGES['category'] = {
     const sentence = hiddenAmounts ? cpHiddenSentence(categoryName(id))
       : largest ? summarySentence(msg('cpLargest', { payee: esc(payeeOf(largest)), amount: (recApprox([largest]) ? '≈\u00a0' : '') + fmt(-largest.amountMinor / 100), date: cpShortDate(isoLabel(largest.date)) }), `category-records:${origin}:${id}`) : '';
     const lead = `<div class="lead cp-lead">${cpTitleMark(id)}${hiddenAmounts ? cpHiddenHero() : hero(spent, 'EUR', { approx: recApprox(records) })}${cap}${sentence}</div>`;
-    const list = cpRecordsSection('Records', records, (r) => `${esc(recordDate(r.date))} · ${esc(r.account)}`);
+    const list = cpRecordsSection('Records', records, (r) => `${esc(recordDate(r.date))} · ${esc(recAcctShown(r))}`);
     return `${lead}<div class="page">${list}${recCategorySubs(id)}</div>`; /* LANE:records: the subcategories of the category */
   },
   toolbar: (id) => backToolbar(categoryName(id)),
@@ -6999,7 +6999,7 @@ function tpLead() {
     : msg('tpSentence', { total: vs(tpAmount(tpSumMinor(linked))), payee, amount: vs(tpAmount(Math.abs(first.amountMinor))), date: tpDate(first.date) });
   return `<div class="lead">${tpCover({ page: true })}${capLine(cap)}${summarySentence(sentence, 'trip-summary')}${ro ? '' : actCapsule('Link existing records', 'trip-link')}</div>`;
 }
-const tpLinkedRow = (r, route) => row({ lead: glyph(r.category), t: esc(payeeOf(r)), s: `${esc(tpDate(r.date))} · ${esc(categoryName(r.category))} · ${esc(r.account)}`, amt: m(r.amountMinor / 100), route: route || 'record:' + r.id });
+const tpLinkedRow = (r, route) => row({ lead: glyph(r.category), t: esc(payeeOf(r)), s: `${esc(tpDate(r.date))} · ${esc(categoryName(r.category))} · ${esc(recAcctShown(r))}`, amt: m(r.amountMinor / 100), route: route || 'record:' + r.id });
 const tpLinkedRows = (linked) => linked.length ? `<div class="rows">${linked.map((r) => tpLinkedRow(r)).join('')}</div>` : `<p class="private-note">${esc(msg('tpSentenceNone'))}</p>`;
 const tpPlanRows = () => { const linked = tpLinked(); /* AS-23: a row says what is spent when something is; the old line "Planned · no actual records yet" repeated on every row */ return `<div class="rows">${TP.plan.map(([c, v]) => { const spent = Math.abs(linked.filter((r) => r.category === c).reduce((sum, r) => sum + r.amountMinor, 0)); return row({ key: 'tp-plan:' + c, lead: glyph(c, { ring: true }), t: esc(categoryName(c)), s: spent && !hiddenAmounts ? esc(msg('tpPlanSpent', { spent: tpAmount(spent) })) : '', amt: m(actualMinor(v) / 100) }); }).join('')}</div>`; };
 function tpMemberRows(sh) {
@@ -7230,7 +7230,7 @@ const anHiddenHero = () => `<div class="hero" aria-label="${esc(tr('Amounts are 
 const anCatTotal = (id) => actualSum(D.monthActual.filter((x) => x.category === id), -1) / 100;
 /* one resolving action as a capsule with an SF Symbol (actCapsule routes a dotless name to Lucide) */
 const anAct = (label, action, icon) => `<button type="button" class="act" data-action="${esc(action)}">${icon ? sf(icon) : ''}${esc(tr(L2(label)))}</button>`;
-const anRecordRow = (r, o = {}) => row({ lead: glyph(r.category), t: esc(r.title), s: o.category ? `${esc(categoryName(r.category))} · ${esc(recordDate(r.date))}` : `${esc(recordDate(r.date))} · ${esc(r.account)}`, ...recRowAmounts(r, r.amountMinor, { sign: r.amountMinor > 0 }), amtCls: r.amountMinor > 0 ? 'pos' : '', route: 'record:' + r.id });
+const anRecordRow = (r, o = {}) => row({ lead: glyph(r.category), t: esc(r.title), s: o.category ? `${esc(categoryName(r.category))} · ${esc(recordDate(r.date))}` : `${esc(recordDate(r.date))} · ${esc(recAcctShown(r))}`, ...recRowAmounts(r, r.amountMinor, { sign: r.amountMinor > 0 }), amtCls: r.amountMinor > 0 ? 'pos' : '', route: 'record:' + r.id });
 
 /* One current basis for the card, detail, bar, and spoken values. This is a presentation fixture, not a native calculation engine. */
 function anLaptopValues() { return wbRead(); }
@@ -7512,7 +7512,7 @@ function anReportScope() {
 function anFilterChips() {
   const chips = [];
   if (AN.report.period) { const caption = String(analyticsScope().caption); chips.push({ id: 'period', spec: { kind: 'date', name: caption.replace(/ /g, ' ') }, name: caption }); }
-  if (AN.report.account) chips.push({ id: 'account', spec: { kind: 'account', name: AN.report.account, icon: 'landmark' }, name: AN.report.account });
+  if (AN.report.account) chips.push({ id: 'account', spec: { kind: 'account', name: acctLabel(AN.report.account), icon: 'landmark' }, name: acctLabel(AN.report.account) });
   if (AN.report.category) chips.push({ id: 'category', spec: AN.report.category, name: categoryName(AN.report.category) });
   return chips;
 }
@@ -7524,7 +7524,7 @@ function anFilterBar() {
 }
 /* the category list of the report: the built-in categoryValues when no account or category filter is set; the same list with the filter names in the summary line otherwise */
 function anCategoryValues(cats, total, scope) {
-  const filters = [AN.report.account, AN.report.category ? categoryName(AN.report.category) : ''].filter(Boolean);
+  const filters = [AN.report.account && acctLabel(AN.report.account), AN.report.category ? categoryName(AN.report.category) : ''].filter(Boolean);
   if (!filters.length) return categoryValues(cats, total, scope, 'analytics');
   return `<div><p class="private-note">${msg('anFilteredSummary', { dates: esc(scope.caption), status: esc(tr(scope.status)), filters: esc(filters.join(' · ')), total: m(total) })}</p>${categoryBasis()}<ul class="category-values">${cats.map(([category, amount]) => `<li>${row({ lead: glyph(category), t: esc(categoryName(category)), s: categoryShareOf(amount, total), amt: m(amount), route: `category-records:analytics:${category}` })}</li>`).join('')}</ul></div>`;
 }
@@ -7544,7 +7544,7 @@ function anAccountDrillIn(records, expense) {
   if (AN.report.account || !(expense > 0)) return '';
   const accounts = [...new Set(records.filter((r) => r.amountMinor < 0).map((r) => r.account))].map((name) => [name, actualSum(records.filter((r) => r.account === name), -1)]).filter(([, value]) => value > 0).sort((a, b) => b[1] - a[1]);
   if (accounts.length < 2) return '';
-  return `<h3>${tr('By account')}</h3><div class="rows">${accounts.map(([name, value]) => row({ lead: `<div class="g">${lc('landmark')}</div>`, t: esc(name), s: categoryShareOf(value / 100, expense / 100), amt: m(value / 100), route: 'an-filter-set:account:' + name })).join('')}</div>`;
+  return `<h3>${tr('By account')}</h3><div class="rows">${accounts.map(([name, value]) => row({ lead: `<div class="g">${lc('landmark')}</div>`, t: esc(acctLabel(name)), s: categoryShareOf(value / 100, expense / 100), amt: m(value / 100), route: 'an-filter-set:account:' + name })).join('')}</div>`;
 }
 Object.assign(MESSAGES, { comparisonUp: ['Expense rose {change} from 7–13 Sep to 14–20 Sep.', 'Расходы выросли на {change}: с 7–13 сентября до 14–20 сентября.'], comparisonDown: ['Expense fell {change} from 7–13 Sep to 14–20 Sep.', 'Расходы снизились на {change}: с 7–13 сентября до 14–20 сентября.'], comparisonSame: ['Expense did not change between 7–13 Sep and 14–20 Sep.', 'Расходы не изменились между 7–13 сентября и 14–20 сентября.'], comparisonWeeks: ['7–13 Sep {first} → 14–20 Sep {second}', '7–13 сентября {first} → 14–20 сентября {second}'], comparisonBasis: ['Equal seven-day periods · all accounts · actual expenses · EUR. Income is excluded.', 'Равные периоды по семь дней · все счета · учтённые расходы · EUR. Доходы исключены.'] });
 Object.assign(MESSAGES, { cashWeekLine: ['Expense {expense} · Income {income}', 'Расходы {expense} · доходы {income}'] });
@@ -7564,7 +7564,7 @@ ACTION_HANDLERS['an-filter-add'] = (arg, el) => {
   const accounts = [...new Set(base.map((x) => x.account))];
   const cats = Object.keys(CAT).filter((id) => base.some((x) => x.category === id && x.amountMinor < 0));
   showSheet(() => 'Add a filter', () => `<p>${esc(msg('anFilterIntro'))}</p>${AN.report.period ? '' : `<div class="preview-actions">${actionButton('Restore the period', 'an-filter-set:period:1')}</div>`}`
-    + `<h3>${tr('Account')}</h3><div class="rows">${accounts.map((a) => row({ lead: `<div class="g">${lc('landmark')}</div>`, t: esc(a), s: AN.report.account === a ? tr('Selected') : '', route: 'an-filter-set:account:' + a, chev: false })).join('')}</div>`
+    + `<h3>${tr('Account')}</h3><div class="rows">${accounts.map((a) => row({ lead: `<div class="g">${lc('landmark')}</div>`, t: esc(acctLabel(a)), s: AN.report.account === a ? tr('Selected') : '', route: 'an-filter-set:account:' + a, chev: false })).join('')}</div>`
     + `<h3>${tr('Category')}</h3><div class="rows">${cats.map((id) => row({ lead: glyph(id), t: esc(categoryName(id)), s: AN.report.category === id ? tr('Selected') : '', route: 'an-filter-set:category:' + id, chev: false })).join('')}</div>`, false, el);
 };
 /* ===== 4. Places report: the spending map. MapKit Map in the muted standard style with one Annotation per place, a place card, and the list as its equivalent (DESIGN.md §8). The SVG streets are a stand-in for MapKit. A place keeps its name, address, and map position (owner decision 2026-10-11). Prefix spm. ===== */
@@ -7598,7 +7598,7 @@ function anPlaces() {
   return { on, off, noPlace, noPosition: off.filter((r) => !noPlace.includes(r)), minor: actualSum(on.flatMap((p) => p.records), -1) };
 }
 const spmCatLabel = (p) => (p.mixed ? msg('spmMostly', { category: categoryName(p.cat) }) : categoryName(p.cat)); /* the largest category, named as such when the place has records in more than one */
-const spmFilterChips = () => [SPM.filter.account && { id: 'account', spec: { kind: 'account', name: SPM.filter.account, icon: 'landmark' }, name: SPM.filter.account }, SPM.filter.category && { id: 'category', spec: SPM.filter.category, name: categoryName(SPM.filter.category) }].filter(Boolean);
+const spmFilterChips = () => [SPM.filter.account && { id: 'account', spec: { kind: 'account', name: acctLabel(SPM.filter.account), icon: 'landmark' }, name: acctLabel(SPM.filter.account) }, SPM.filter.category && { id: 'category', spec: SPM.filter.category, name: categoryName(SPM.filter.category) }].filter(Boolean);
 const spmChips = () => { const chips = spmFilterChips(); return chips.length ? `<div class="spm-chips" role="group" aria-label="${esc(tr('Filters'))}">${chips.map((c) => `<span class="an-fi">${echip(c.spec)}<button type="button" class="an-fx" data-action="spm-filter:${c.id}:" aria-label="${esc(msg('anRemoveLabel', { name: c.name }))}">${sf('xmark.circle.fill')}</button></span>`).join('')}</div>` : ''; };
 const spmSpent = (d) => `${m(d.minor / 100)} ${esc(spmAtText(d.on.length))}`;
 const spmCount = (records) => `${esc(anRecords(records.length))} · ${m(actualSum(records, -1) / 100)}`;
@@ -7701,7 +7701,7 @@ function spmFilterBody() {
   const accounts = [...new Set(spend.map((r) => r.account))], cats = Object.keys(CAT).filter((id) => spend.some((r) => r.category === id));
   const period = stGroup(esc(tr('Period')), ['Week', 'Month', 'Year'].map((v) => stCell(v, { check: (UI.range || 'Month') === v, action: 'segment:Period:' + v })), { role: 'radiogroup', foot: esc(analyticsScope().caption) });
   const steps = recGroup('', [stCell('Previous period', { action: 'period:previous' }), offset < 0 ? stCell('Next period', { action: 'period:next' }) : ''].filter(Boolean));
-  const account = stGroup(esc(tr('Account')), [stCell('All accounts', { check: !SPM.filter.account, action: 'spm-filter:account:' }), ...accounts.map((a) => stCell(esc(a), { raw: true, check: SPM.filter.account === a, action: 'spm-filter:account:' + a }))], { role: 'radiogroup' });
+  const account = stGroup(esc(tr('Account')), [stCell('All accounts', { check: !SPM.filter.account, action: 'spm-filter:account:' }), ...accounts.map((a) => stCell(esc(acctLabel(a)), { raw: true, check: SPM.filter.account === a, action: 'spm-filter:account:' + a }))], { role: 'radiogroup' });
   const category = stGroup(esc(tr('Category')), [stCell('All categories', { check: !SPM.filter.category, action: 'spm-filter:category:' }), ...cats.map((c) => stCell(esc(categoryName(c)), { raw: true, lead: glyph(c), check: SPM.filter.category === c, action: 'spm-filter:category:' + c }))], { role: 'radiogroup' });
   return `${period}${steps}${account}${category}`;
 }
@@ -7841,7 +7841,7 @@ function stRoot() {
     stCell('Import and export', { icon: 'tray.and.arrow.down', action: 'st-page:data' })], { foot: sp.shared ? esc(msg('stScopeSpaceFoot', { space: stName(sp) })) : '' });
   const youHere = stGroup(msg('stScopeYouHere', { space: name }), [
     stOwn() && stCell('Customize Overview', { icon: 'square.grid.2x2', action: 'st-customize' }), /* a space without records has no dashboard to arrange */
-    stCell('Default account', { icon: 'creditcard', value: esc(stDefaultAcct() || tr('None')), action: 'st-page:account' })]);
+    stCell('Default account', { icon: 'creditcard', value: esc(acctLabel(stDefaultAcct()) || tr('None')), action: 'st-page:account' })]);
   const youAll = stGroup(esc(tr('You · all spaces')), [
     stCell('Sync and backup', { icon: stSyncIcon(), sub: esc(stSyncLine()), action: 'st-page:sync' }), /* backup, sync, and connections belong to the person on all spaces (DESIGN.md §12) */
     stCell('Appearance', { icon: 'paintpalette', value: esc(tr(ST.theme === 'system' ? 'System' : ST.theme === 'dark' ? 'Dark' : 'Light')), action: 'st-page:appearance' }),
@@ -7888,8 +7888,8 @@ function stEntryPage() {
 function stAccountPage() {
   const names = recPickNames(), add = isReadOnly() ? '' : stGroup('', [stCell('Add account', { icon: 'plus', cls: 'action', action: 'add-account' })]);
   if (!names.length) return `<p>${esc(tr('No accounts in this space yet. The first account becomes the default.'))}</p>` + add;
-  if (isReadOnly()) return `<p>${esc(stLimitLine())}</p>` + stGroup(esc(msg('stScopeYouHere', { space: stName(stSpace()) })), [stCell('Default account', { value: esc(stDefaultAcct()) })]);
-  return stGroup(esc(msg('stScopeYouHere', { space: stName(stSpace()) })), names.map((a) => stCell(esc(a), { raw: true, check: stDefaultAcct() === a, action: 'st-account:' + a })), { role: 'radiogroup', foot: esc(tr('New records in this space start with this account. Other members keep their own default.')) }) + add;
+  if (isReadOnly()) return `<p>${esc(stLimitLine())}</p>` + stGroup(esc(msg('stScopeYouHere', { space: stName(stSpace()) })), [stCell('Default account', { value: esc(acctLabel(stDefaultAcct())) })]);
+  return stGroup(esc(msg('stScopeYouHere', { space: stName(stSpace()) })), names.map((a) => stCell(esc(acctLabel(a)), { raw: true, check: stDefaultAcct() === a, action: 'st-account:' + a })), { role: 'radiogroup', foot: esc(tr('New records in this space start with this account. Other members keep their own default.')) }) + add;
 }
 const ST_EUR = { EUR: 1, GEL: 0.35, RUB: 0.0105, USD: 0.92 }; /* fixture rates in EUR for one unit */
 const stRatePair = () => ST.reporting === 'GEL' ? ['EUR', 'GEL'] : ['GEL', ST.reporting]; /* the pair that the Georgia source feeds */
@@ -9238,7 +9238,7 @@ function recSetKind(d, kind) {
 
 /* ----- validation: the first failing rule names the field and the reason ----- */
 function recValidate(d) {
-  if (d.acctBlock) return { field: 'entry-account-row', text: msg('recAcctArchived', { name: d.acctBlock }) }; /* S6: the account of a template is archived */
+  if (d.acctBlock) return { field: 'entry-account-row', text: msg('recAcctArchived', { name: acctLabel(d.acctBlock) }) }; /* S6: the account of a template is archived */
   if (d.catBlock && !d.cat) return { field: 'rec-cats', text: msg('recCatBlocked', { name: d.catBlock }) }; /* S6: so is its category */
   const accts = recAccounts();
   if (!accts.length || !accts.some((a) => a.name === d.account)) return { field: 'entry-account-row', text: tr('Add an account first') };
@@ -9309,7 +9309,7 @@ function recSave(d) {
 
 /* ----- the Add chooser, the form, and its levels ----- */
 const REC_METHODS = [{ id: 'form', kind: 'primary', icon: 'square.and.pencil', label: 'Form', sub: () => tr('Manual entry'), available: () => true, action: 'entry:Expense', level: 'rec:form' }];
-const recSavesTo = () => msg('recSavesTo', { space: stName(stSpace()), account: recDefaultAccount() || tr('No account yet') });
+const recSavesTo = () => msg('recSavesTo', { space: stName(stSpace()), account: acctLabel(recDefaultAccount()) || tr('No account yet') });
 function recOpen(key, title, body, el, o = {}) { showSheet(title, body, true, el, { key: 'rec:' + key, raw: !!o.raw, nav: o.nav }); }
 function recLarge(sheet) { return !!sheet.key && sheet.key.startsWith('rec:') && !['rec:add', 'rec:saved', 'rec:type', 'rec:attach-src'].includes(sheet.key); } /* the chooser and two short pickers (Type, attachment sources) are not large; they sized to their content (audit OT-11) */
 const recCell = (label, value, o = {}) => stCell(label, { raw: o.raw, value, action: o.action, icon: o.icon, sub: o.sub, cls: o.cls, chev: o.chev });
@@ -9369,7 +9369,7 @@ function recConvMarkup(d) {
   if (q.missing) return recBanner(tr('No rate'), msg('recNoRate', { cur: q.missing, date: recDay(REC_TODAY) }), [{ label: tr('Enter a rate'), action: 'entry-rate', id: 'entry-rate-row' }, { label: tr('Change currency'), action: 'entry-cur' }]);
   if (!q.rate) return '';
   const r = q.rate, rows = [];
-  rows.push(`<div class="cell"><span class="k">${esc(tr('Account amount'))}</span><span class="v">${esc(msg('recUnitAmount', { amount: recFmt(q.unitMinor, q.unit), account: a.name }))}</span></div>`);
+  rows.push(`<div class="cell"><span class="k">${esc(tr('Account amount'))}</span><span class="v">${esc(msg('recUnitAmount', { amount: recFmt(q.unitMinor, q.unit), account: acctLabel(a.name) }))}</span></div>`);
   const cap = recRateCaption(r), text = msg('recRateRow', { from: r.from, rate: recRateNum(r.value), to: r.to, source: recSourceName(r.source), date: recDay(r.date) }).replace(' ·  ·', ' ·');
   rows.push(`<button type="button" class="cell" id="entry-rate-row" data-action="entry-rate"><span class="k">${esc(tr('Rate'))}<small>${esc(text)}${cap ? '<br>' + cap : ''}</small></span><span class="chev">${sf('chevron.forward')}</span></button>`);
   if (q.unit !== 'EUR') rows.push(`<div class="cell"><span class="k">${esc(tr('Reporting amount'))}</span><span class="v">${esc(msg('recAbout', { amount: recFmt(q.eurMinor, 'EUR') }))}</span></div>`);
@@ -9430,7 +9430,7 @@ function recBuildSimple(d) {
   const draftDel = d.draftId ? recGroup('', [stCell('Delete draft', { icon: 'trash', cls: 'danger', action: 'entry-delete-draft' })]) : '';
   const noAcct = !recAccounts().length ? recBanner(tr('No account in this space yet'), '', isReadOnly() ? [] : [{ label: tr('Add account'), action: 'add-account' }]) : '';
   const more = recGroup('', [`<button type="button" class="cell" data-action="entry-more" aria-expanded="${!!d.moreOpen}"><span class="k">${esc(tr('More details'))}</span><span class="chev">${sf(d.moreOpen ? 'chevron.up' : 'chevron.down')}</span></button>`]);
-  if (d.mode === 'amount') return `<p class="rec-ctx">${esc(msg('recSavesTo', { space: stName(sp), account: a ? a.name : tr('No account yet') }))}</p>${noAcct}${amount}${cats}${where}${date}${opt.shown}${more}${d.moreOpen ? opt.folded + tpl : ''}${draftDel}`;
+  if (d.mode === 'amount') return `<p class="rec-ctx">${esc(msg('recSavesTo', { space: stName(sp), account: a ? acctLabel(a.name, sp) : tr('No account yet') }))}</p>${noAcct}${amount}${cats}${where}${date}${opt.shown}${more}${d.moreOpen ? opt.folded + tpl : ''}${draftDel}`;
   return `${noAcct}${amount}${cats}${payee}${where}${date}${opt.shown}${opt.any ? more + (d.moreOpen ? opt.folded : '') : ''}${tpl}${draftDel}`;
 }
 function recDock(reason, label, action, off, id = 'rec-go') { /* the docked primary button with the reason that it is grey (never the disabled attribute: a tap moves the focus to the field) */
@@ -9470,7 +9470,7 @@ function recFormBody() {
   const seg = recTypeControl(d, types);
   const choose = ST.entry !== 'chooser' && !d.edit && !d.planEdit /* LANE:occurrences */ && d.reviewIndex == null ? `<button type="button" class="rec-link" id="rec-choose" data-action="rec-choose">${esc(tr('Choose method'))}</button>` : '';
   const tplNote = REC.tplNote && !d.edit ? recBanner(tr('Template saved'), REC.tplNote, [], 'info.circle') : '';
-  const gone = d.acctGone && !d.edit ? recBanner(msg('recAcctGone', { name: d.acctGone }), tr('Choose another account.'), [{ label: tr('Choose account'), action: 'entry-account', id: 'rec-gone-pick' }]) : '';
+  const gone = d.acctGone && !d.edit ? recBanner(msg('recAcctGone', { name: acctLabel(d.acctGone) }), tr('Choose another account.'), [{ label: tr('Choose account'), action: 'entry-account', id: 'rec-gone-pick' }]) : '';
   return `${choose}${tplNote}${gone}${d.refundFixed ? '' : seg}${recAiFrom(d)}${recPlanLinkMarkup(d)}${type.build(d)}${recDockMarkup(d)}`; /* a record of a planned payment says what it settles (every form type) */
 }
 REC_TYPES.Expense = { id: 'Expense', label: 'Expense', build: recBuildSimple, validate: recValidate, save: d => recSave(d) };
@@ -9548,7 +9548,7 @@ function recRateBody() {
 function recAccountBody() {
   const d = UI.entry, sp = stSpace(), accts = recAccounts(sp).filter((a) => !a.archived);
   if (!accts.length) return `<p>${esc(tr('No account in this space yet'))}</p>`;
-  return stGroup('', accts.map((a) => stCell(esc(a.name), { raw: true, sub: `${esc(`${recAcctKindName(a)} · ${a.units.join(' + ')}`)}<br>${esc(recBalText(recAcctBals(sp, a)))}`, check: d.account === a.name, action: 'entry-account-set:' + a.name })), { role: 'radiogroup', label: tr('Account') });
+  return stGroup('', accts.map((a) => stCell(esc(acctLabel(a.name)), { raw: true, sub: `${esc(`${recAcctKindName(a)} · ${a.units.join(' + ')}`)}<br>${esc(recBalText(recAcctBals(sp, a)))}`, check: d.account === a.name, action: 'entry-account-set:' + a.name })), { role: 'radiogroup', label: tr('Account') });
 }
 function recCatList() {
   const d = UI.entry, key = REC.catFor || 'cat', q = REC.catQ.trim().toLocaleLowerCase(appLocale()), cats = recCats(key === 'feeCat' ? 'Expense' : recKindOf(d)).filter((c) => !q || c.name.toLocaleLowerCase(appLocale()).includes(q));
@@ -9567,7 +9567,7 @@ function recDupViewBody() {
     return recGroup('', [recCell('From', esc(g.from), { chev: false }), recCell('To', esc(g.to), { chev: false }), recCell('Date', esc(recordDate(g.date)), { chev: false }), recCell('Sent', esc(recFmt(g.sent, g.fromCur)), { chev: false }), recCell('Received', esc(recFmt(g.received, g.toCur)), { chev: false }), ...(g.fee ? [recCell('Fee', esc(recFmt(g.fee.minor, g.fee.cur)), { chev: false }), recCell('Paid from', esc(g.fee.paidFrom === 'to' ? g.to : g.from), { chev: false })] : [])]);
   }
   const cat = hit.catName || categoryName(hit.category);
-  return recGroup('', [recCell('Payee', esc(payeeOf(hit)), { chev: false }), recCell('Date', esc(recordDate(hit.date)), { chev: false }), recCell('Amount', esc(recFmt(Math.abs(actualMinor(hit.amount)), 'EUR')), { chev: false }), recCell('Account', esc(hit.account), { chev: false }), recCell('Category', esc(cat), { chev: false })]);
+  return recGroup('', [recCell('Payee', esc(payeeOf(hit)), { chev: false }), recCell('Date', esc(recordDate(hit.date)), { chev: false }), recCell('Amount', esc(recFmt(Math.abs(actualMinor(hit.amount)), 'EUR')), { chev: false }), recCell('Account', esc(recAcctShown(hit)), { chev: false }), recCell('Category', esc(cat), { chev: false })]);
 }
 
 /* the Saved state: no Back and no Close; Done and Add another are the exits */
@@ -9599,7 +9599,7 @@ function recSavedOpen() { /* the Saved level of one record or of a batch (S3) */
 function recSavedBody() {
   const s = REC.saved; if (!s) return '';
   const custom = s.summary !== undefined, money = custom ? '' : recFmt(s.curMinor, s.curCode, { sign: true }), conv = !custom && s.curCode !== s.unit ? `<p class="sub">${esc(msg('recAmtConv', { amount: recFmt(Math.abs(s.unitMinor), s.unit), account: s.account }))}</p>` : '';
-  return `<div class="rec-saved"><span class="vh" id="rec-saved-live" role="status" aria-live="polite"></span><span class="rec-check">${recGlyph('check')}</span><h3>${esc(s.heading || tr('Saved'))}</h3>${custom && !s.summary ? '' : `<p class="sum">${custom ? esc(s.summary) : `<span class="rec-who">${esc(s.title)}</span><span class="rec-sep"> · </span><span class="rec-nw">${esc(money)}</span>`}</p>`}${conv}${custom ? '' : `<p class="sub">${esc(recordDate(s.date))} · ${esc(s.account)}</p>`}${s.lines.map((l) => `<p class="sub">${esc(l)}</p>`).join('')}<div class="acts"><button type="button" class="primary" id="rec-done" data-action="rec-done">${esc(tr('Done'))}</button>${depKind(s.kind) ? '' : `<button type="button" data-action="rec-add-another">${esc(tr('Add another'))}</button>`}</div></div>`;
+  return `<div class="rec-saved"><span class="vh" id="rec-saved-live" role="status" aria-live="polite"></span><span class="rec-check">${recGlyph('check')}</span><h3>${esc(s.heading || tr('Saved'))}</h3>${custom && !s.summary ? '' : `<p class="sum">${custom ? esc(s.summary) : `<span class="rec-who">${esc(s.title)}</span><span class="rec-sep"> · </span><span class="rec-nw">${esc(money)}</span>`}</p>`}${conv}${custom ? '' : `<p class="sub">${esc(recordDate(s.date))} · ${esc(recAcctShown(s))}</p>`}${s.lines.map((l) => `<p class="sub">${esc(l)}</p>`).join('')}<div class="acts"><button type="button" class="primary" id="rec-done" data-action="rec-done">${esc(tr('Done'))}</button>${depKind(s.kind) ? '' : `<button type="button" data-action="rec-add-another">${esc(tr('Add another'))}</button>`}</div></div>`;
 }
 
 /* asks: failure, duplicate, discard, switch, delete draft */
@@ -9636,7 +9636,7 @@ function recSubmit(o = {}) {
 
 /* draft rows, groups outside the month, and the record rows of Transactions */
 const recDraftSource = { text: 'Text card', voice: 'Voice', receipt: 'Receipt or photo', file: 'File import', document: 'File import' };
-const recDraftTitle = (x) => x.payee || (x.kind === 'Transfer' && x.account && x.extra && x.extra.toAccount ? msg('recXferTitle', { from: x.account, to: x.extra.toAccount }) : recDraftSource[x.method] ? msg('recDraftFrom', { source: tr(recDraftSource[x.method]), date: recordDate(x.savedOn || x.date || REC_TODAY) }) : msg('recDraftForm', { date: recordDate(x.savedOn || x.date || REC_TODAY) })); /* an untitled draft is named by its source and day */
+const recDraftTitle = (x) => x.payee || (x.kind === 'Transfer' && x.account && x.extra && x.extra.toAccount ? msg('recXferTitle', { from: acctLabel(x.account), to: acctLabel(x.extra.toAccount) }) : recDraftSource[x.method] ? msg('recDraftFrom', { source: tr(recDraftSource[x.method]), date: recordDate(x.savedOn || x.date || REC_TODAY) }) : msg('recDraftForm', { date: recordDate(x.savedOn || x.date || REC_TODAY) })); /* an untitled draft is named by its source and day */
 function recDraftRows() {
   if (isReadOnly()) return '';
   return recPlanDraftRows() + REC.drafts.filter((x) => x.space === stSpace().id).map((x) => row({ key: 'draft:' + x.id, lead: `<div class="g">${sf('square.and.pencil')}</div>`, t: esc(recDraftTitle(x)), s: recDraftLineHtml(x), route: 'rec-draft:' + x.id })).join('');
@@ -9647,14 +9647,14 @@ function recDraftBlock() {
   return `<div class="gh rec-dh"><b>${esc(msg('recDraftsHead', { n }))}</b></div><div class="rows">${rows}</div>`;
 }
 function recRows(records, date) {
-  const rows = records.map((x) => { const refund = x.kind === 'refund', g = x.groupId && recGroupOf(x.id); return recRowWrap(row({ lead: recLead(x), t: esc(x.title), s: `${refund ? esc(tr('Refund')) + ' · ' : ''}${esc(recCatName(x))} · ${esc(x.account)}${recBadgeOf(x)}`, extra: (x.excluded ? `<div class="s">${esc(tr('Left out of reports'))}</div>` : '') + (g ? `<div class="s">${esc(msg('recFeeOf', { title: recXferTitle(g) }))}</div>` : ''), ...recRowAmounts(x, x.amountMinor, { sign: x.category === 'income' || refund }), amtCls: x.category === 'income' && !refund ? 'pos' : '', route: 'record:' + x.id }), x.id); }).join('');
+  const rows = records.map((x) => { const refund = x.kind === 'refund', g = x.groupId && recGroupOf(x.id); return recRowWrap(row({ lead: recLead(x), t: esc(x.title), s: `${refund ? esc(tr('Refund')) + ' · ' : ''}${esc(recCatName(x))} · ${esc(recAcctShown(x))}${recBadgeOf(x)}`, extra: (x.excluded ? `<div class="s">${esc(tr('Left out of reports'))}</div>` : '') + (g ? `<div class="s">${esc(msg('recFeeOf', { title: recXferTitle(g) }))}</div>` : ''), ...recRowAmounts(x, x.amountMinor, { sign: x.category === 'income' || refund }), amtCls: x.category === 'income' && !refund ? 'pos' : '', route: 'record:' + x.id }), x.id); }).join('');
   return rows + (date ? recXferRowsOn(date) : '');
 }
 const recCatOf = (x) => x.catId ? stCatRows(stSpace(x.space || 'personal')).find((c) => c.id === x.catId) : null; /* S6: a typed category is found by its id, so a rename and a colour follow */
 const recCatName = (x) => { const c = recCatOf(x); return c ? c.name : x.catName || categoryName(x.category); };
 const recLead = (x) => { const c = recCatOf(x), sym = c ? c.sym : x.catSym; return sym && (c || x.category === 'uncat' || !CAT[x.category]) ? recTypedGlyph(c || { sym }) : glyph(x.category); };
 function recOutRows(list) {
-  return list.map((x) => x.kind === 'transfer' ? recXferRow(x.group, { future: x.date > REC_TODAY }) : recRowWrap(row({ lead: recLead(x), t: esc(x.title), s: `${esc(recordDate(x.date))} · ${esc(recCatName(x))} · ${esc(x.account)}${recBadgeOf(x)}`, extra: x.date > REC_TODAY ? `<div class="s">${sf('calendar.badge.clock')} ${esc(tr('Dated after today'))}</div>` : '', ...recRowAmounts(x, actualMinor(x.amount), { sign: x.category === 'income' }), amtCls: x.category === 'income' ? 'pos' : '', route: 'record:' + x.id }), x.id)).join('');
+  return list.map((x) => x.kind === 'transfer' ? recXferRow(x.group, { future: x.date > REC_TODAY }) : recRowWrap(row({ lead: recLead(x), t: esc(x.title), s: `${esc(recordDate(x.date))} · ${esc(recCatName(x))} · ${esc(recAcctShown(x))}${recBadgeOf(x)}`, extra: x.date > REC_TODAY ? `<div class="s">${sf('calendar.badge.clock')} ${esc(tr('Dated after today'))}</div>` : '', ...recRowAmounts(x, actualMinor(x.amount), { sign: x.category === 'income' }), amtCls: x.category === 'income' ? 'pos' : '', route: 'record:' + x.id }), x.id)).join('');
 }
 function recOutsideGroups(groups) { /* records outside the month: after today before the day groups, earlier than September after them */
   const out = [...recMonthRecords(), ...recXferViews().filter((x) => x.date > REC_TODAY || x.date < REC_OPEN_DATE)], future = out.filter((x) => x.date > REC_TODAY).sort((a, b) => a.date.localeCompare(b.date)), earlier = out.filter((x) => x.date < REC_OPEN_DATE).sort((a, b) => b.date.localeCompare(a.date));
@@ -10035,14 +10035,14 @@ function recXferFeeMarkup(d) {
   if (!d.feeOn) return `<div id="rec-fee">${toggle}</div>`;
   const help = q.feeParse.error === 'decimals' ? recDecimalsText(q.feeCur) : '';
   const field = recField('entry-fee', msg('recFeeLabel', { cur: q.feeCur }), d.fee, { mode: 'decimal', invalid: d.invalid === 'entry-fee' || !!help, desc: 'rec-fee-help' }) + `<p class="rec-help${help ? ' bad' : ''}" id="rec-fee-help" role="status">${esc(help)}</p>`;
-  const paid = stGroup(esc(tr('Paid from')), [stCell(esc(d.account), { raw: true, check: d.feePaid === 'from', action: 'entry-fee-paid:from' }), stCell(esc(d.toAccount), { raw: true, check: d.feePaid === 'to', action: 'entry-fee-paid:to' })], { role: 'radiogroup' });
+  const paid = stGroup(esc(tr('Paid from')), [stCell(esc(acctLabel(d.account)), { raw: true, check: d.feePaid === 'from', action: 'entry-fee-paid:from' }), stCell(esc(acctLabel(d.toAccount)), { raw: true, check: d.feePaid === 'to', action: 'entry-fee-paid:to' })], { role: 'radiogroup' });
   const cats = `<p class="sh2" role="heading" aria-level="3">${esc(tr('Fee category'))}</p><div id="rec-feecats">${recChips(recFeeIds(d), d.feeCat, { act: 'entry-fee-cat', all: 'entry-fee-cat-all' })}</div>`;
   return `<div id="rec-fee">${toggle}${field}${paid}${cats}</div>`;
 }
 function recXferAcctCell(side, d, q) {
   const from = side === 'from', name = from ? d.account : d.toAccount, id = from ? 'entry-account-row' : 'entry-to-row', bad = !from && (q.same || d.invalid === 'entry-to-row');
   const err = !from && q.same ? `<small class="err" id="rec-to-err">${sf('exclamationmark.circle')} ${esc(tr('Choose a different account.'))}</small>` : '';
-  return `<button type="button" class="cell" id="${id}" data-action="entry-xfer-account:${side}"${bad ? ' aria-invalid="true" aria-describedby="rec-to-err"' : ''}><span class="k">${esc(tr(from ? 'From' : 'To'))}${err}</span><span class="v">${name ? esc(name) : esc(tr('No account in this space yet'))}</span><span class="chev">${sf('chevron.forward')}</span></button>`;
+  return `<button type="button" class="cell" id="${id}" data-action="entry-xfer-account:${side}"${bad ? ' aria-invalid="true" aria-describedby="rec-to-err"' : ''}><span class="k">${esc(tr(from ? 'From' : 'To'))}${err}</span><span class="v">${name ? esc(acctLabel(name)) : esc(tr('No account in this space yet'))}</span><span class="chev">${sf('chevron.forward')}</span></button>`;
 }
 function recXferBuild(d) {
   recXferSync(d);
@@ -10113,7 +10113,7 @@ function recXferAccountBody(side) {
   const d = UI.entry, sp = stSpace(), skip = side === 'to' ? d.account : '', accts = recAccounts(sp).filter((a) => !a.archived && a.name !== skip);
   if (!accts.length) return `<p>${esc(tr('Add a second account first'))}</p>`;
   const cur = side === 'from' ? d.account : d.toAccount;
-  return stGroup('', accts.map((a) => stCell(esc(a.name), { raw: true, sub: `${esc(`${recAcctKindName(a)} · ${a.units.join(' + ')}`)}<br>${esc(recBalText(recAcctBals(sp, a)))}`, check: cur === a.name, action: `entry-xfer-set:${side}:${a.name}` })), { role: 'radiogroup', label: tr(side === 'from' ? 'From' : 'To') });
+  return stGroup('', accts.map((a) => stCell(esc(acctLabel(a.name)), { raw: true, sub: `${esc(`${recAcctKindName(a)} · ${a.units.join(' + ')}`)}<br>${esc(recBalText(recAcctBals(sp, a)))}`, check: cur === a.name, action: `entry-xfer-set:${side}:${a.name}` })), { role: 'radiogroup', label: tr(side === 'from' ? 'From' : 'To') });
 }
 function recUnitBody(side) {
   const d = UI.entry, a = recAcctByName(side === 'from' ? d.account : d.toAccount), cur = side === 'from' ? d.cur : d.toCur;
@@ -10214,7 +10214,7 @@ function recPlanBuild(d) {
   const est = `<p class="rec-lab" id="rec-est-lab">${esc(tr('Amount type'))}</p><div class="seg rec-seg rec-seg2" role="group" aria-labelledby="rec-est-lab">${['Estimated', 'Fixed'].map((k) => `<button type="button" data-action="entry-est:${k}" aria-pressed="${d.est === k}">${esc(tr(k))}</button>`).join('')}</div>`;
   const help = recAmtHelp(d), amount = recPlanAmountBlock(d) + `<p class="rec-help${help.bad ? ' bad' : ''}" id="rec-amt-help" role="status">${recHelpMarkup(help)}</p><div class="rec-conv" id="rec-conv">${recConvMarkup(d)}</div>`;
   const cats = isX ? '' : `<div class="rec-cats" id="rec-cats">${recCatMarkup(d)}</div>`;
-  const acct = `<button type="button" class="cell" id="entry-account-row" data-action="${isX ? 'entry-xfer-account:from' : 'entry-account'}"><span class="k">${esc(tr(isX ? 'From' : income ? 'Receives to' : 'Pays from'))}</span><span class="v">${a ? esc(a.name) : esc(tr('No account in this space yet'))}</span><span class="chev">${sf('chevron.forward')}</span></button>`;
+  const acct = `<button type="button" class="cell" id="entry-account-row" data-action="${isX ? 'entry-xfer-account:from' : 'entry-account'}"><span class="k">${esc(tr(isX ? 'From' : income ? 'Receives to' : 'Pays from'))}</span><span class="v">${a ? esc(acctLabel(a.name)) : esc(tr('No account in this space yet'))}</span><span class="chev">${sf('chevron.forward')}</span></button>`;
   const qx = isX ? recXferQuote(d) : null;
   const where = recGroup('', [recCell('Saves to', esc(stName(sp)), { chev: false }), acct, isX ? recXferAcctCell('to', d, qx) : '']);
   const due = recDateField(d, tr('Due date'));
@@ -10408,7 +10408,7 @@ REC_RECORD_SECTIONS.push((r) => { /* a purchase lists its refunds with the net; 
   if (refunds.length) {
     const gross = Math.abs(r.amountMinor), back = refunds.reduce((s, x) => s + x.amountMinor, 0);
     const warning = recRefundWarning(recRefundTotals(r)); if (warning) out += `<p class="help" role="status">${esc(warning)}</p>`;
-    out += `<p class="sh2" role="heading" aria-level="3">${esc(tr('Refunds'))}</p><div class="grp">${refunds.map((x) => `<button type="button" class="cell" data-action="record:${esc(x.id)}"><span class="k">${esc(recordDate(x.date))}<small>${esc(x.account)}</small></span><span class="v">${esc(recFmt(x.amountMinor, 'EUR', { sign: true }))}</span><span class="chev">${sf('chevron.forward')}</span></button>`).join('')}</div><p class="help st-foot">${esc(msg('recRefundPaid', { gross: recFmt(gross, 'EUR'), refunded: recFmt(back, 'EUR'), net: recFmt(gross - back, 'EUR') }))}</p>`;
+    out += `<p class="sh2" role="heading" aria-level="3">${esc(tr('Refunds'))}</p><div class="grp">${refunds.map((x) => `<button type="button" class="cell" data-action="record:${esc(x.id)}"><span class="k">${esc(recordDate(x.date))}<small>${esc(recAcctShown(x))}</small></span><span class="v">${esc(recFmt(x.amountMinor, 'EUR', { sign: true }))}</span><span class="chev">${sf('chevron.forward')}</span></button>`).join('')}</div><p class="help st-foot">${esc(msg('recRefundPaid', { gross: recFmt(gross, 'EUR'), refunded: recFmt(back, 'EUR'), net: recFmt(gross - back, 'EUR') }))}</p>`;
   }
   return out;
 });
@@ -10484,7 +10484,7 @@ function recRecordActions(action, el) { /* hook of recordActions: the trash of a
   return true;
 }
 function recTrashRows(items) {
-  const single = (r) => `<div class="preview-item"><b>${esc(r.title)}</b><p>${esc(recordDate(r.date))} · ${esc(recCatName(r))} · ${esc(r.account)}</p>${isReadOnly() ? '' : actionButton('Restore', 'untrash:' + r.id)}</div>`;
+  const single = (r) => `<div class="preview-item"><b>${esc(r.title)}</b><p>${esc(recordDate(r.date))} · ${esc(recCatName(r))} · ${esc(recAcctShown(r))}</p>${isReadOnly() ? '' : actionButton('Restore', 'untrash:' + r.id)}</div>`;
   const grouped = (g) => `<div class="preview-item"><b>${esc(recXferTitle(g))}</b><p>${esc(recordDate(g.date))} · ${esc(tr('Transfer'))}${g.fee ? ' · ' + esc(tr('with a fee')) : ''}</p>${isReadOnly() ? '' : actionButton('Restore', 'untrash:' + g.ids[0])}</div>`;
   const seen = new Set(), out = [];
   items.forEach((r) => { const g = recGroupOf(r.id); if (!g) out.push(single(r)); else if (!seen.has(g.gid)) { seen.add(g.gid); out.push(grouped(g)); } });
@@ -10869,7 +10869,7 @@ function recCardMarks(c, dup) { /* [{icon, label, reason}] */
   return out;
 }
 const recRelDate = (iso) => { const d = recDaysBetween(REC_TODAY, iso); return (d === 0 ? tr('Today') + ' · ' : d === -1 ? tr('Yesterday') + ' · ' : d === 1 ? tr('Tomorrow') + ' · ' : '') + recordDate(iso); };
-function recCardTitle(c) { const d = c.d; return d.kind === 'Transfer' || (d.kind === 'Planned payment' && d.ptype === 'Transfer') ? (c.item.missing.includes('to') && !c.reviewed ? msg('recXferFrom', { from: d.account }) : msg('recXferTitle', { from: d.account, to: d.toAccount })) : d.payee || recCatLabel(d) || tr('Record'); }
+function recCardTitle(c) { const d = c.d; return d.kind === 'Transfer' || (d.kind === 'Planned payment' && d.ptype === 'Transfer') ? (c.item.missing.includes('to') && !c.reviewed ? msg('recXferFrom', { from: acctLabel(d.account) }) : msg('recXferTitle', { from: acctLabel(d.account), to: acctLabel(d.toAccount) })) : d.payee || recCatLabel(d) || tr('Record'); }
 const recCatLabel = (d) => { const r = stCatRows().find((x) => x.id === d.cat); return r ? r.name : ''; };
 function recCardMoney(c) { /* the amount in its own currency with a sign, and the reporting amount for another currency */
   const d = c.d, q = recQuote(d), p = q.parse; if (p.error || !p.minor) return { main: '', sub: '' };
@@ -10894,7 +10894,7 @@ function recDraftCard(c, i, cards) {
   const cands = !c.catPicked && !c.reviewed && c.item.candidates.length && !isX ? `<div class="rec-cands" role="group" aria-label="${esc(tr('Category'))}">${[c.item.cat, ...c.item.candidates].map((id) => { const r = stCatRows().find((x) => x.id === id); return r ? `<button type="button" class="rec-chip" data-action="entry-pick-cat:${i}:${esc(id)}" aria-pressed="${d.cat === id}">${recGlyphFor(r)}<span>${esc(r.name)}</span>${d.cat === id ? sf('checkmark', { cls: 'check' }) : ''}</button>` : ''; }).join('')}</div>` : '';
   const rule = c.item.rule && d.cat === c.item.cat && !c.catPicked ? `<p class="rec-from" role="status">${esc(msg('recFromRule', { payee: c.item.rule }))}</p>` : '';
   const src = c.rc ? '' : `<p class="rec-src">${esc(tr('From:'))} “<mark class="rec-span">${esc(recMaskDigits(d.aiSpan || c.item.span.text))}</mark>”</p>`; /* S7: a receipt or a file shows its evidence instead */
-  return `<div class="rec-card${c.checked && ok ? ' on' : ''}" data-i="${i}" role="group" aria-label="${esc(title)}"><div class="rec-card-head">${ck}<div class="rec-card-main"><div class="rec-type">${esc(tr(planned ? 'Planned payment' : d.kind))}</div><div class="rec-title">${esc(title)}</div><div class="rec-when">${when}</div></div><div class="rec-card-amt">${amt}</div></div>${planned ? `<p class="rec-planned">${esc(tr('Planned, not paid.'))}</p>` : ''}<div class="rec-card-meta">${catRow}${isX ? '' : `<span class="rec-acct">${esc(d.account)}</span>`}</div>${marksHtml}${badLine}${cands}${rule}${dupBlock}${src}${recRxCardExtra(c, i)}<div class="rec-card-acts"><button class="act-shape" type="button" data-action="rec-edit:${i}" aria-label="${esc(msg('recEditLabel', { title }))}">${esc(tr('Edit'))}</button><button class="act-shape" type="button" data-action="rec-remove:${i}" aria-label="${esc(msg('recRemoveLabel', { title }))}">${esc(tr('Remove'))}</button></div></div>`;
+  return `<div class="rec-card${c.checked && ok ? ' on' : ''}" data-i="${i}" role="group" aria-label="${esc(title)}"><div class="rec-card-head">${ck}<div class="rec-card-main"><div class="rec-type">${esc(tr(planned ? 'Planned payment' : d.kind))}</div><div class="rec-title">${esc(title)}</div><div class="rec-when">${when}</div></div><div class="rec-card-amt">${amt}</div></div>${planned ? `<p class="rec-planned">${esc(tr('Planned, not paid.'))}</p>` : ''}<div class="rec-card-meta">${catRow}${isX ? '' : `<span class="rec-acct">${esc(acctLabel(d.account))}</span>`}</div>${marksHtml}${badLine}${cands}${rule}${dupBlock}${src}${recRxCardExtra(c, i)}<div class="rec-card-acts"><button class="act-shape" type="button" data-action="rec-edit:${i}" aria-label="${esc(msg('recEditLabel', { title }))}">${esc(tr('Edit'))}</button><button class="act-shape" type="button" data-action="rec-remove:${i}" aria-label="${esc(msg('recRemoveLabel', { title }))}">${esc(tr('Remove'))}</button></div></div>`;
 }
 function recReviewBody() {
   const a = REC.ai, live = recLive(a), n = live.length, ok = live.filter(([c, i]) => recCardOk(a.cards, i)), sel = live.filter(([c, i]) => c.checked && recCardOk(a.cards, i)), need = n - ok.length;
@@ -11042,7 +11042,7 @@ function recRecents(sp = stSpace()) { /* up to three distinct operations of the 
 function recChooserExtra() {
   const drafts = recSpaceDrafts(), recent = recRecents();
   const dg = drafts.length ? recGroup(esc(tr('Drafts')), [...drafts.slice(0, 3).map(recDraftCell), drafts.length > 3 ? stCell(msg('recAllDrafts', { n: drafts.length }), { raw: true, action: 'rec-drafts-all' }) : '']) : '';
-  const rg = recent.length ? recGroup(esc(tr('Repeat recent')), recent.map((r, i) => { const row = stCatRows().find((c) => c.id === r.cat); return stCell(esc(r.payee), { raw: true, lead: row && row.def ? glyph(row.id) : `<span class="ic">${row ? recGlyphFor(row) : sf('clock.arrow.circlepath')}</span>`, sub: esc(`${r.label} · ${r.account}`), value: esc(recFmt((r.kind === 'Income' ? 1 : -1) * r.minor, r.cur)), action: 'rec-recent:' + i }); })) : '';
+  const rg = recent.length ? recGroup(esc(tr('Repeat recent')), recent.map((r, i) => { const row = stCatRows().find((c) => c.id === r.cat); return stCell(esc(r.payee), { raw: true, lead: row && row.def ? glyph(row.id) : `<span class="ic">${row ? recGlyphFor(row) : sf('clock.arrow.circlepath')}</span>`, sub: esc(`${r.label} · ${acctLabel(r.account)}`), value: esc(recFmt((r.kind === 'Income' ? 1 : -1) * r.minor, r.cur)), action: 'rec-recent:' + i }); })) : '';
   return dg + rg + recChooserTemplates(); /* S6 */
 }
 function recDraftsBody() { const xs = recSpaceDrafts(); return xs.length ? recGroup('', xs.map(recDraftCell)) : `<p class="rec-ctx">${esc(tr('No drafts.'))}</p>`; }
@@ -11499,7 +11499,7 @@ function recBatchBar() { /* sticky above the tab bar; the page keeps room under 
 const recBatchEditBody = () => recGroup('', [recCell('Change category', '', { icon: 'tag', action: 'rec-batch:category' }), recCell('Tags', '', { icon: 'list.bullet', action: 'rec-batch:tags' }), recCell('Trip or event', '', { icon: 'flag', action: 'rec-batch:trip' }), recCell('Account', '', { icon: 'creditcard', action: 'rec-batch:account' })]);
 ACTION_HANDLERS['rec-batch-edit'] = (_a, el) => { if (isReadOnly() || !REC.sel.on || !REC.sel.ids.size) return; recOpen('batch-edit', () => 'Edit', recBatchEditBody, el); }; /* the four changes of the toolbar's Edit button, as one short list */
 function recPrivateRows(names) { /* hidden mode: names and words only; Select mode keeps its checkboxes */
-  const meta = (x) => `${esc(recordDate(x.date))} · ${esc(categoryName(x.category))} · ${esc(x.account)}`; /* OT-15: a hidden row keeps its date and category · account; the amounts-hidden note is said once in the lead */
+  const meta = (x) => `${esc(recordDate(x.date))} · ${esc(categoryName(x.category))} · ${esc(recAcctShown(x))}`; /* OT-15: a hidden row keeps its date and category · account; the amounts-hidden note is said once in the lead */
   const plain = (x) => row({ t: esc(x.title), s: meta(x), route: 'private-detail' });
   const month = REC.sel.on && recRowOn() ? filteredRecords().map((x) => recRowWrap(row({ t: esc(x.title), s: meta(x), route: 'record:' + x.id }), x.id)).join('') : filteredRecords().map(plain).join('');
   const out = !UI.query && !Object.keys(UI.filters).length ? [['Dated after today', 'calendar.badge.clock', recMonthRecords().filter((x) => x.date > REC_TODAY)], ['Before September', 'clock', recMonthRecords().filter((x) => x.date < REC_OPEN_DATE)]] : [];
@@ -11564,7 +11564,7 @@ function recBatchFieldBody() {
   }
   const rows = op.kind === 'category' ? stCatRows().filter((c) => !c.sys && !c.archived || c.id === 'income').map((c) => ({ v: c.id, label: esc(c.name), lead: recCatLead(c) }))
     : op.kind === 'trip' ? ['', ...TRIP_OPTIONS].map((t) => ({ v: t, label: esc(t || tr('None')), lead: '' }))
-      : recAccounts().filter((a) => !a.archived).map((a) => ({ v: a.name, label: esc(a.name), lead: '', sub: esc(recAcctKindName(a)) }));
+      : recAccounts().filter((a) => !a.archived).map((a) => ({ v: a.name, label: esc(acctLabel(a.name)), lead: '', sub: esc(recAcctKindName(a)) }));
   return `<p>${esc(tr('Choose the new value for every selected record.'))}</p><div class="grp" role="radiogroup" aria-label="${esc(tr(op.kind === 'trip' ? 'Trip or event' : op.kind === 'account' ? 'Account' : 'Category'))}">${rows.map((x) => stCell(x.label, { raw: true, lead: x.lead, sub: x.sub, check: !!(op.picked && op.value === x.v), action: 'rec-batch-pick:' + x.v })).join('')}</div>`;
 }
 function recBatchPreviewBody() {
@@ -11711,6 +11711,14 @@ Object.assign(ST_ACCT_ICON, { deposit: 'vault', credit: 'credit-card', investmen
 /* ----- names, units, order ----- */
 const recOrigName = (name) => Object.keys(REC.alias).find((k) => REC.alias[k] === name) ?? name; /* a renamed demo account is found again by the name that the fixture gave it */
 const recNowName = (name) => REC.alias[name] ?? name;
+/* a seeded fixture name (an account, a debt, an investment) shows in the app language; a name a person typed or gave in a rename shows exactly as typed (DESIGN.md section 2, audit PC-21). The name stays the key of every route, match, and stored record; only the text that a person reads goes through this label. */
+const SEED_NAMES = new Set(['Everyday', 'Savings', 'Cash', 'Lari account', 'Credit card', 'Family loan', 'Global equity index fund']);
+Object.assign(RU_COPY, { 'Everyday': 'Основной', 'Lari account': 'Счёт в лари', 'Credit card': 'Кредитная карта', 'Family loan': 'Семейный заём', 'Global equity index fund': 'Глобальный индексный фонд акций' });
+function acctLabel(name, sp = stSpace()) { /* only the demo Personal space holds the seeded names, and a rename frees none of them */
+  if (S.lang !== 'ru' || !SEED_NAMES.has(name) || sp.id !== 'personal' || stFresh(sp)) return name;
+  return Object.values(REC.alias).includes(name) ? name : tr(name);
+}
+const recAcctShown = (r) => acctLabel(r.account, r.space ? stSpace(r.space) : undefined); /* the account of a record: a session record names its space, a fixture record is in the demo space */
 function recUnitsOf(key, base) { const mod = REC.acctMod[key]; return mod ? [...base, ...mod.units.filter((u) => !base.includes(u))] : base; }
 function recAcctMod(key) { return (REC.acctMod[key] ||= { archived: false, includeInTotals: true, units: [], archivedUnits: [], unitFrom: {} }); }
 function recDecorate(list) { /* archived, left out of the totals, the units that are offered, and the order that a person chose */
@@ -11817,7 +11825,7 @@ function recAccountRow(a) { /* the row of a demo account (hook of accountRow) */
   const foreign = a.gel !== undefined, mixed = a.gelPart !== undefined, total = foreign ? a.v : mixed ? (D.rateGEL === null ? null : r2(a.v + a.gelPart * D.rateGEL)) : a.v;
   const ac = recAccounts().find((x) => !x.typed && x.ref.ref === a), extra = (a.extra || []).filter((e) => !ac || ac.units.includes(e.cur));
   return row({
-    key: 'account:' + a.n, lead: `<div class="g">${lc(a.ic)}</div>`, t: esc(a.n), s: esc(tr(a.s)) + (accountDeficit(a) ? ' · ' + tr('Deficit') : '') + (ac ? recTags(ac).map((t) => ' · ' + esc(t)).join('') : ''),
+    key: 'account:' + a.n, lead: `<div class="g">${lc(a.ic)}</div>`, t: esc(acctLabel(a.n)), s: esc(tr(a.s)) + (accountDeficit(a) ? ' · ' + tr('Deficit') : '') + (ac ? recTags(ac).map((t) => ' · ' + esc(t)).join('') : ''),
     amt: (foreign ? m(a.gel, 'GEL') : mixed ? `${m(a.v)} + ${m(a.gelPart, 'GEL')}` : m(a.v)) + extra.map((e) => ' + ' + recUnitAmt(e.minor, e.cur)).join(''),
     amt2: foreign || mixed ? `≈\u00a0${fmt(total)}` : '', route: 'account-page:' + a.n, /* the row opens the account page */
   });
@@ -11941,9 +11949,9 @@ function recAcctPageBody(name) {
       caps.push(actCapsule('Add a record', 'rec-acct-addrec', { icon: 'plus' }));
     }
   }
-  const banner = ac.archived ? recBanner(tr('Archived'), msg('recArchivedBody', { name: ac.name }), ro ? [] : [{ label: tr('Restore'), action: 'rec-acct-restore' }], 'info.circle') : '';
-  const sentence = hiddenAmounts ? cpHiddenSentence(ac.name) : '';
-  const lead = `<div class="lead cp-lead">${cpTitleMark({ kind: 'account', name: ac.name, icon })}${heroHtml}${cap}${sentence}${caps.join('')}</div>`;
+  const banner = ac.archived ? recBanner(tr('Archived'), msg('recArchivedBody', { name: acctLabel(ac.name) }), ro ? [] : [{ label: tr('Restore'), action: 'rec-acct-restore' }], 'info.circle') : '';
+  const sentence = hiddenAmounts ? cpHiddenSentence(acctLabel(ac.name)) : '';
+  const lead = `<div class="lead cp-lead">${cpTitleMark({ kind: 'account', name: acctLabel(ac.name), icon })}${heroHtml}${cap}${sentence}${caps.join('')}</div>`;
   const records = !ac.typed || stOwn() ? cpRecordsSection('Recent records', cpAccountRecords(ac.name), (r) => `${esc(recordDate(r.date))} · ${esc(categoryName(r.category))}`) : recTypedRecords(sp, ac);
   if (typeof ipdAcctSplit === 'function' && ipdAcctSplit()) return `${lead}<div class="page acct-split"><div class="acct-l">${banner}${recUnitsGroup(sp, ac, bals)}${records}</div><div class="acct-r">${first.minor === null ? '' : recAcctHistoryBlock(sp, ac, first.unit)}</div></div>`;
   return `${lead}<div class="page">${banner}${recUnitsGroup(sp, ac, bals)}${records}</div>`;
@@ -12019,8 +12027,8 @@ function recAnSave() {
 /* ----- archive and restore, include in totals ----- */
 function recArchiveAsk(ac) {
   const sp = stSpace(), moves = stDefaultAcct(sp) === ac.name ? recAccounts(sp).find((a) => !a.archived && a.key !== ac.key) : null, wasDefault = stDefaultAcct(sp) === ac.name;
-  const note = wasDefault ? (moves ? ' ' + msg('recArchiveMoves', { name: moves.name }) : ' ' + tr('The space will have no default account.')) : '';
-  recPageAsk(() => askMarkup(esc(msg('recArchiveAsk', { name: ac.name })), esc(msg('recArchiveBody', { name: ac.name }) + note), `<button type="button" class="primary" data-action="rec-acct-archive-go">${esc(tr('Archive'))}</button><button type="button" data-action="rec-acct-ask-cancel">${esc(tr('Cancel'))}</button>`, 'rec-acct-ask-cancel'));
+  const note = wasDefault ? (moves ? ' ' + msg('recArchiveMoves', { name: acctLabel(moves.name) }) : ' ' + tr('The space will have no default account.')) : '';
+  recPageAsk(() => askMarkup(esc(msg('recArchiveAsk', { name: acctLabel(ac.name) })), esc(msg('recArchiveBody', { name: acctLabel(ac.name) }) + note), `<button type="button" class="primary" data-action="rec-acct-archive-go">${esc(tr('Archive'))}</button><button type="button" data-action="rec-acct-ask-cancel">${esc(tr('Cancel'))}</button>`, 'rec-acct-ask-cancel'));
 }
 function recArchiveNow(ac) {
   const sp = stSpace(), wasDefault = stDefaultAcct(sp) === ac.name, next = recAccounts(sp).find((a) => !a.archived && a.key !== ac.key);
@@ -12031,7 +12039,7 @@ function recArchiveNow(ac) {
 /* ----- reorder (Capital More) ----- */
 function recReorderBody() {
   const sp = stSpace(), list = recAccounts(sp);
-  const rowOf = (a, i) => `<div class="cell rec-ordrow" data-rec-order="${esc(a.name)}"><span class="k">${esc(a.name)}<small>${esc(recAcctKindName(a))}${a.archived ? ' · ' + esc(tr('Archived')) : ''}</small></span><button type="button" class="ib" data-action="rec-move-up:${esc(a.name)}" aria-label="${esc(msg('recMoveUp', { name: a.name }))}"${i === 0 ? ' aria-disabled="true"' : ''}>${sf('arrow.up')}</button><button type="button" class="ib" data-action="rec-move-down:${esc(a.name)}" aria-label="${esc(msg('recMoveDown', { name: a.name }))}"${i === list.length - 1 ? ' aria-disabled="true"' : ''}>${sf('arrow.down')}</button></div>`;
+  const rowOf = (a, i) => `<div class="cell rec-ordrow" data-rec-order="${esc(a.name)}"><span class="k">${esc(acctLabel(a.name))}<small>${esc(recAcctKindName(a))}${a.archived ? ' · ' + esc(tr('Archived')) : ''}</small></span><button type="button" class="ib" data-action="rec-move-up:${esc(a.name)}" aria-label="${esc(msg('recMoveUp', { name: acctLabel(a.name) }))}"${i === 0 ? ' aria-disabled="true"' : ''}>${sf('arrow.up')}</button><button type="button" class="ib" data-action="rec-move-down:${esc(a.name)}" aria-label="${esc(msg('recMoveDown', { name: acctLabel(a.name) }))}"${i === list.length - 1 ? ' aria-disabled="true"' : ''}>${sf('arrow.down')}</button></div>`;
   return `<p>${esc(tr('The order applies to Capital, the default account list, and the account picker.'))}</p><div class="grp">${list.map(rowOf).join('')}</div>`;
 }
 function recMove(name, d) {
@@ -12661,7 +12669,7 @@ function recReBody() {
   const bad = recReCheck(re), shown = bad && re.touched && !bad.conflict ? bad.id : '', cat = re.cat ? recCatById(re.cat) : null;
   return recGroup(esc(tr('When the payee')), [stCell('Contains', { check: re.match === 'contains', action: 'rec-rule-match:contains' }), stCell('Equals', { check: re.match === 'equals', action: 'rec-rule-match:equals' })], { role: 'radiogroup', label: tr('When the payee') })
     + recField('rec-rule-text', tr('Payee text'), re.text, { max: 80, invalid: shown === 'rec-rule-text', desc: 'rec-why' })
-    + recGroup(esc(tr('Then set')), [recRowBtn('rec-rule-cat-row', 'rec-rule-cat', 'Category', cat ? esc(cat.name) : esc(tr('Not set')), { invalid: shown === 'rec-rule-cat-row', desc: 'rec-why' }), recRowBtn('rec-rule-acct-row', 'rec-rule-acct', 'Account', re.acct ? esc(re.acct) : esc(tr('Not set'))), recRowBtn('rec-rule-tags-row', 'rec-rule-tags', 'Tags', re.tags.length ? esc(re.tags.join(', ')) : esc(tr('Not set')))], { foot: esc(tr('Set at least one. A rule never changes saved records.')) })
+    + recGroup(esc(tr('Then set')), [recRowBtn('rec-rule-cat-row', 'rec-rule-cat', 'Category', cat ? esc(cat.name) : esc(tr('Not set')), { invalid: shown === 'rec-rule-cat-row', desc: 'rec-why' }), recRowBtn('rec-rule-acct-row', 'rec-rule-acct', 'Account', re.acct ? esc(acctLabel(re.acct)) : esc(tr('Not set'))), recRowBtn('rec-rule-tags-row', 'rec-rule-tags', 'Tags', re.tags.length ? esc(re.tags.join(', ')) : esc(tr('Not set')))], { foot: esc(tr('Set at least one. A rule never changes saved records.')) })
     + `<div class="grp"><div class="cell rec-rank"><span class="k">${esc(tr('Priority'))}<small>${esc(tr('The lowest rank wins.'))}</small></span><span class="rec-stepper"><button type="button" class="ib" data-action="rec-rule-rank:-1" aria-label="${esc(tr('Lower the rank number'))}"${re.rank <= 1 ? ' aria-disabled="true"' : ''}>${sf('minus')}</button><span id="rec-rule-rank-v" role="status">${esc(msg('recRank', { n: re.rank }))}</span><button type="button" class="ib" data-action="rec-rule-rank:1" aria-label="${esc(tr('Raise the rank number'))}"${re.rank >= recReMax(re) ? ' aria-disabled="true"' : ''}>${sf('plus')}</button></span></div></div>`
     + (re.mode === 'edit' ? recGroup('', [stCell(re.archived ? 'Restore' : 'Archive', { icon: re.archived ? 'arrow.counterclockwise' : 'tray.full', cls: 'action', action: re.archived ? 'rec-rule-restore' : 'rec-rule-archive' }), stCell('Delete rule', { icon: 'trash', cls: 'danger', action: 'rec-rule-delete' })], { foot: esc(tr(re.archived ? 'A restored item appears again when you choose one.' : 'An archived rule never applies.')) }) : '')
     + recDock(bad ? bad.text : '', tr(re.mode === 'new' ? 'Add rule' : 'Save'), 'rec-rule-save', !!bad, 'rec-rule-save');
@@ -12724,7 +12732,7 @@ function recTeBody() {
   const bad = recTeCheck(te), shown = te.touched && bad ? bad.id : '', cat = te.cat ? recCatById(te.cat) : null;
   return recField('rec-tpl-name', tr('Name'), te.name, { max: 40, invalid: shown === 'rec-tpl-name', desc: 'rec-why' })
     + recGroup(esc(tr('Type')), [stCell('Expense', { check: te.kind === 'Expense', action: 'rec-tpl-kind:Expense' }), stCell('Income', { check: te.kind === 'Income', action: 'rec-tpl-kind:Income' })], { role: 'radiogroup', label: tr('Type') })
-    + recGroup('', [recRowBtn('rec-tpl-acct-row', 'rec-tpl-acct', 'Account', te.account ? esc(te.account) : esc(tr('Choose when used'))), recRowBtn('rec-tpl-cat-row', 'rec-tpl-cat', 'Category', cat ? esc(cat.name) : recNone()), recRowBtn('rec-tpl-tags-row', 'rec-tpl-tags', 'Tags', recTagsValue(te.tags))])
+    + recGroup('', [recRowBtn('rec-tpl-acct-row', 'rec-tpl-acct', 'Account', te.account ? esc(acctLabel(te.account)) : esc(tr('Choose when used'))), recRowBtn('rec-tpl-cat-row', 'rec-tpl-cat', 'Category', cat ? esc(cat.name) : recNone()), recRowBtn('rec-tpl-tags-row', 'rec-tpl-tags', 'Tags', recTagsValue(te.tags))])
     + recField('rec-tpl-note', tr('Note'), te.note, { area: true })
     + recField('rec-tpl-amt', tr('Amount (optional)'), te.amt, { mode: 'decimal', cls: recObscuredCls(), invalid: shown === 'rec-tpl-amt', desc: 'rec-why' })
     + recGroup('', [recRowBtn('rec-tpl-cur-row', 'rec-tpl-cur', 'Currency', esc(te.cur))], { foot: esc(hiddenAmounts && te.mode === 'edit' && te.keep ? tr('Amounts are hidden. Leave the amount blank to keep it.') : tr("Opens as a draft with today's date.")) })
@@ -12787,8 +12795,8 @@ const recTplAllBody = () => recGroup('', stSpace().tpls.map((t) => stCell(esc(t.
 /* ----- the Save as template row and the optional fields of the form ----- */
 const recTplCell = (d) => d.edit || !['Expense', 'Income'].includes(d.kind) || isReadOnly() ? '' : recGroup('', [stCell('Save as template', { icon: 'square.on.square', action: 'rec-tpl-from-draft' })]);
 const recAcctRowMarkup = (d, a) => {
-  const sub = d.acctBlock ? `<span class="rec-err">${sf('exclamationmark.circle')} ${esc(msg('recAcctArchived', { name: d.acctBlock }))}</span>` : d.acctFromRule ? esc(msg('recFromRule', { payee: d.acctFromRule })) : '';
-  return `<button type="button" class="cell" id="entry-account-row" data-action="entry-account"${d.acctBlock ? ' aria-invalid="true"' : ''}><span class="k">${esc(tr('Account'))}${sub ? `<small>${sub}</small>` : ''}</span><span class="v">${a ? esc(a.name) : esc(tr('No account in this space yet'))}</span><span class="chev">${sf('chevron.forward')}</span></button>`;
+  const sub = d.acctBlock ? `<span class="rec-err">${sf('exclamationmark.circle')} ${esc(msg('recAcctArchived', { name: acctLabel(d.acctBlock) }))}</span>` : d.acctFromRule ? esc(msg('recFromRule', { payee: d.acctFromRule })) : '';
+  return `<button type="button" class="cell" id="entry-account-row" data-action="entry-account"${d.acctBlock ? ' aria-invalid="true"' : ''}><span class="k">${esc(tr('Account'))}${sub ? `<small>${sub}</small>` : ''}</span><span class="v">${a ? esc(acctLabel(a.name)) : esc(tr('No account in this space yet'))}</span><span class="chev">${sf('chevron.forward')}</span></button>`;
 };
 const recWhereMarkup = (d) => recGroup('', [d.mode === 'amount' ? '' : recCell('Saves to', esc(stName(stSpace())), { chev: false }), recAcctRowMarkup(d, recAcctByName(d.account))]);
 const recTagsRowMarkup = (d) => recGroup('', [recCell('Tags', d.tags.length ? `<span class="tagline">${d.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</span>` : esc(tr('Add tags')), { action: 'entry-tags', sub: d.autoTags && d.autoTags.length && !d.tagsManual ? esc(d.tagsFromRule ? msg('recFromRule', { payee: d.tagsFromRule }) : tr('Default tags')) : undefined })]);
@@ -12908,7 +12916,7 @@ Object.assign(ACTION_HANDLERS, {
   'rec-rule-match': (m) => { if (!REC.re || !['contains', 'equals'].includes(m)) return; REC.re.match = m; recRedraw(`[data-action="rec-rule-match:${m}"]`); },
   'rec-rule-rank': (d) => { const re = REC.re; if (!re) return; re.rank = Math.min(recReMax(re), Math.max(1, re.rank + (+d < 0 ? -1 : 1))); recRedraw(`[data-action="rec-rule-rank:${+d < 0 ? '-1' : '1'}"]`); },
   'rec-rule-cat': (_a, el) => { const re = REC.re; if (!re) return; recPickOpen('Category', [{ id: '', label: esc(tr('Not set')) }, ...[...recCats('Expense'), ...recCats('Income').filter((c) => !recCats('Expense').some((x) => x.id === c.id))].map((c) => ({ id: c.id, label: esc(recCatTitle(c, true)), lead: `<span class="ic">${recCatLead(c)}</span>` }))], re.cat, (v) => { re.cat = v; }, el); },
-  'rec-rule-acct': (_a, el) => { const re = REC.re; if (!re) return; recPickOpen('Account', [{ id: '', label: esc(tr('Not set')) }, ...recAccounts().filter((a) => !a.archived).map((a) => ({ id: a.name, label: esc(a.name), sub: esc(`${recAcctKindName(a)} · ${a.units.join(' + ')}`) }))], re.acct, (v) => { re.acct = v; }, el); },
+  'rec-rule-acct': (_a, el) => { const re = REC.re; if (!re) return; recPickOpen('Account', [{ id: '', label: esc(tr('Not set')) }, ...recAccounts().filter((a) => !a.archived).map((a) => ({ id: a.name, label: esc(acctLabel(a.name)), sub: esc(`${recAcctKindName(a)} · ${a.units.join(' + ')}`) }))], re.acct, (v) => { re.acct = v; }, el); },
   'rec-rule-tags': (_a, el) => { const re = REC.re; if (re) recTagPickOpen(() => re.tags, (v) => { re.tags = v; }, el); },
   'rec-rule-save': (_a, el) => { recReSave(el); },
   'rec-rule-rankfix': () => { backSheet(); document.querySelector('[data-action="rec-rule-rank:-1"]')?.focus({ preventScroll: true }); },
@@ -12924,7 +12932,7 @@ Object.assign(ACTION_HANDLERS, {
   'rec-tpl-add': (_a, el) => { if (isReadOnly()) return; recTemplateOpen(recTeNew(), el); },
   'rec-tpl-edit': (id, el) => { recTplEdit(id, el); },
   'rec-tpl-kind': (k) => { if (!REC.te || !['Expense', 'Income'].includes(k)) return; REC.te.kind = k; if (REC.te.cat && !recCats(k).some((c) => c.id === REC.te.cat)) REC.te.cat = ''; recRedraw(`[data-action="rec-tpl-kind:${k}"]`); },
-  'rec-tpl-acct': (_a, el) => { const te = REC.te; if (!te) return; recPickOpen('Account', [{ id: '', label: esc(tr('Choose when used')) }, ...recAccounts().filter((a) => !a.archived).map((a) => ({ id: a.name, label: esc(a.name), sub: esc(`${recAcctKindName(a)} · ${a.units.join(' + ')}`) }))], te.account, (v) => { te.account = v; }, el); },
+  'rec-tpl-acct': (_a, el) => { const te = REC.te; if (!te) return; recPickOpen('Account', [{ id: '', label: esc(tr('Choose when used')) }, ...recAccounts().filter((a) => !a.archived).map((a) => ({ id: a.name, label: esc(acctLabel(a.name)), sub: esc(`${recAcctKindName(a)} · ${a.units.join(' + ')}`) }))], te.account, (v) => { te.account = v; }, el); },
   'rec-tpl-cat': (_a, el) => { const te = REC.te; if (!te) return; recPickOpen('Category', [{ id: '', label: recNone() }, ...recCats(te.kind).map((c) => ({ id: c.id, label: esc(recCatTitle(c, true)), lead: `<span class="ic">${recCatLead(c)}</span>` }))], te.cat, (v) => { te.cat = v; }, el); },
   'rec-tpl-tags': (_a, el) => { const te = REC.te; if (te) recTagPickOpen(() => te.tags, (v) => { te.tags = v; }, el); },
   'rec-tpl-cur': (_a, el) => { const te = REC.te; if (!te) return; recPickOpen('Currency', Object.keys(REC_CUR).sort().map((c) => ({ id: c, label: esc(c), sub: esc(stCurName(c)) })), te.cur, (v) => { te.cur = v; te.keep = false; }, el); },
@@ -13610,7 +13618,7 @@ function recSplitPartMarkup(p, i, c) {
 function recSplitEffectMarkup(c) {
   const s = REC.split, r = recSplitSource(s.id); if (!r) return '';
   const lines = [], demo = stOwn(), sums = {}, nm = (k) => { const row = stCatRows().find((x) => x.id === k); return row ? row.name : categoryName(k); };
-  s.parts.forEach((p, i) => { const q = c.amounts[i]; if (q.error) return; if (p.kind === 'Expense') { const k = p.cat || 'uncat'; sums[k] = (sums[k] || 0) + q.minor; } else if (p.to) lines.push(msg('recSpXfer', { x: recFmt(q.minor, s.cur), from: r.account, to: p.to })); });
+  s.parts.forEach((p, i) => { const q = c.amounts[i]; if (q.error) return; if (p.kind === 'Expense') { const k = p.cat || 'uncat'; sums[k] = (sums[k] || 0) + q.minor; } else if (p.to) lines.push(msg('recSpXfer', { x: recFmt(q.minor, s.cur), from: acctLabel(r.account), to: acctLabel(p.to) })); });
   Object.entries(sums).reverse().forEach(([k, v]) => lines.unshift(msg('recSpIn', { x: recFmt(v, s.cur), cat: nm(k) })));
   lines.push(msg('recSpStays', { total: recFmt(s.total, s.cur) }));
   if (c.plan && !hiddenAmounts) {
@@ -13624,7 +13632,7 @@ function recSplitBody() {
   const s = REC.split; if (!s) return '';
   const r = recSplitSource(s.id); if (!r) return `<p>${esc(tr('This record is no longer available.'))}</p>`;
   const c = recSplitCalc(), err = s.err ? `<div class="rec-note" role="alert">${sf('exclamationmark.triangle')}<div><b>${esc(tr('Could not save'))}</b><div>${esc(tr('Nothing was changed.'))}</div></div></div>` : '';
-  const head = recGroup(esc(tr('Original')), [stCell(esc(payeeOf(r)), { raw: true, sub: esc(`${recordDate(r.date)} · ${r.account}`), value: esc(recFmt(s.total, s.cur)), chev: false })]);
+  const head = recGroup(esc(tr('Original')), [stCell(esc(payeeOf(r)), { raw: true, sub: esc(`${recordDate(r.date)} · ${recAcctShown(r)}`), value: esc(recFmt(s.total, s.cur)), chev: false })]);
   return `${err}${head}${s.parts.map((p, i) => recSplitPartMarkup(p, i, c)).join('')}${s.parts.length < REC_SPLIT_MAX ? `<button type="button" class="rec-link" id="rec-sp-add" data-action="rec-sp-add">${esc(tr('Add part'))}</button>` : ''}<p class="rec-sp-left" id="rec-sp-left" role="status">${recSplitLeft(c, s)}</p><div id="rec-sp-effect">${recSplitEffectMarkup(c)}</div>${recDock(c.reason, tr('Confirm split'), 'rec-sp-go', !!c.reason, 'rec-sp-go')}`;
 }
 function recSplitOpen(id, el) {
@@ -13721,7 +13729,7 @@ function recSplitCatBody(i) {
 function recSplitToBody(i) {
   const s = REC.split, r = recSplitSource(s.id), p = s.parts[i], sp = stSpace(), accts = recAccounts(sp).filter((a) => !a.archived && (!r || a.name !== r.account));
   if (!accts.length) return `<p>${esc(tr('Add a second account first'))}</p>`;
-  return stGroup('', accts.map((a) => stCell(esc(a.name), { raw: true, sub: `${esc(`${recAcctKindName(a)} · ${a.units.join(' + ')}`)}<br>${esc(recBalText(recAcctBals(sp, a)))}`, check: p.to === a.name, action: `rec-sp-to-set:${i}:${a.name}` })), { role: 'radiogroup', label: tr('Transfer to') });
+  return stGroup('', accts.map((a) => stCell(esc(acctLabel(a.name)), { raw: true, sub: `${esc(`${recAcctKindName(a)} · ${a.units.join(' + ')}`)}<br>${esc(recBalText(recAcctBals(sp, a)))}`, check: p.to === a.name, action: `rec-sp-to-set:${i}:${a.name}` })), { role: 'radiogroup', label: tr('Transfer to') });
 }
 
 /* a split moves, restores, and trashes as one: its parts and its transfer legs share the fate */
@@ -14009,7 +14017,7 @@ function recImpBody() {
 function recImpFileBody() {
   const imp = REC.imp, accts = recAccounts().filter((a) => !a.archived);
   const noacct = !accts.length ? recBanner(tr('Add an account first'), tr('Records need an account. Add one, then import.'), [{ label: tr('Add account'), action: 'add-account' }], 'info.circle') : '';
-  const acct = accts.length ? stGroup(esc(tr('Import into')), accts.map((a) => stCell(esc(a.name), { raw: true, sub: esc(`${recAcctKindName(a)} · ${a.units.join(' + ')}`), check: imp.acct === a.name, action: 'rec-imp-acct:' + accts.indexOf(a) })), { role: 'radiogroup', label: tr('Account'), foot: esc(tr('Records go to this account unless a column names another account.')) }) : '';
+  const acct = accts.length ? stGroup(esc(tr('Import into')), accts.map((a) => stCell(esc(acctLabel(a.name)), { raw: true, sub: esc(`${recAcctKindName(a)} · ${a.units.join(' + ')}`), check: imp.acct === a.name, action: 'rec-imp-acct:' + accts.indexOf(a) })), { role: 'radiogroup', label: tr('Account'), foot: esc(tr('Records go to this account unless a column names another account.')) }) : '';
   const err = imp.err === 'unreadable' ? `<div id="rec-imp-err" tabindex="-1">${recBanner(tr('Could not read'), impfErrText(), [])}</div>` : ''; /* LANE:import: the error sentence names its reason */
   const files = REC_FILE_SAMPLES.filter((s) => s.imp && !s.bad).map((s) => recCell(s.name, '', { icon: 'doc', action: accts.length || impfAcctCol(s) ? 'rec-imp-file:' + s.id : 'rec-imp-none', sub: esc([tr(s.what), recSizeText(s.bytes) || tr('Empty')].join(' · ')) })); /* LANE:import: a file with an account column opens in a space with no account */
   return `${noacct}${acct}${err}${recGroup(esc(tr('Files')), files, { foot: esc(tr('Supported formats: CSV, TSV, TXT, XLS, XLSX, OFX, QFX, and QIF.')) })}`;
@@ -14035,7 +14043,7 @@ function recImpOneRow(imp, r) { /* a row card of the review */
   let state = '';
   if (r.state === 'dup') {
     const e = r.dup, kept = !!imp.keep[r.i];
-    state = `<div class="rec-dup" role="group" aria-label="${esc(tr('Possible duplicate'))}"><p class="rec-dup-t">${esc(tr('Possible duplicate'))}</p><p class="rec-dup-l"><b>${esc(tr('This row'))}</b><span>${esc(title)} · ${esc(recordDate(r.date))} · ${esc(money)}</span></p><p class="rec-dup-l"><b>${esc(tr('Existing record'))}</b><span>${esc(e.title)} · ${esc(recordDate(e.date))} · ${esc(recFmt(sign * e.minor, e.cur, { sign: true }))} · ${esc(e.account)}</span></p><p class="rec-dup-l">${esc(tr('Same date, amount, and payee'))}</p><div class="acts"><button class="act-shape" type="button" data-action="rec-imp-keep:${r.i}:0" aria-pressed="${!kept}">${esc(tr('Exclude'))}</button><button type="button" data-action="rec-imp-keep:${r.i}:1" aria-pressed="${kept}">${esc(tr('Keep both'))}</button></div></div>`;
+    state = `<div class="rec-dup" role="group" aria-label="${esc(tr('Possible duplicate'))}"><p class="rec-dup-t">${esc(tr('Possible duplicate'))}</p><p class="rec-dup-l"><b>${esc(tr('This row'))}</b><span>${esc(title)} · ${esc(recordDate(r.date))} · ${esc(money)}</span></p><p class="rec-dup-l"><b>${esc(tr('Existing record'))}</b><span>${esc(e.title)} · ${esc(recordDate(e.date))} · ${esc(recFmt(sign * e.minor, e.cur, { sign: true }))} · ${esc(acctLabel(e.account))}</span></p><p class="rec-dup-l">${esc(tr('Same date, amount, and payee'))}</p><div class="acts"><button class="act-shape" type="button" data-action="rec-imp-keep:${r.i}:0" aria-pressed="${!kept}">${esc(tr('Exclude'))}</button><button type="button" data-action="rec-imp-keep:${r.i}:1" aria-pressed="${kept}">${esc(tr('Keep both'))}</button></div></div>`;
   } else if (r.state === 'seen') state = `<p class="rec-bad ok" role="status">${sf('checkmark')}<span>${esc(tr('Already imported'))}</span></p>`;
   else if (r.state === 'fail') {
     const text = r.error === 'date' ? tr('Invalid date') : r.error === 'rate' ? msg('recImpNoRate', { cur: r.missing }) : tr('Amount is not a number');
@@ -14063,7 +14071,7 @@ function recImpReviewBody() {
   const chips = [['all', 'recImpAll', c.rows], ['valid', 'recImpValid', c.valid], ['dup', 'recImpDups', c.dup], ['fail', 'recImpFails', c.fail]].map(([k, l, n]) => `<button type="button" class="rec-chip" data-action="rec-imp-filter:${k}" aria-pressed="${f === k}">${esc(msg(l))} ${n}${f === k ? sf('checkmark', { cls: 'check' }) : ''}</button>`).join('');
   const counts = msg('recImpCounts', { rows: countText(c.rows, 'row', 'rows', 'строка', 'строки', 'строк'), valid: c.valid, dups: countText(c.dup, 'duplicate', 'duplicates', 'дубликат', 'дубликата', 'дубликатов'), failed: c.fail }) + (c.seen ? ' · ' + msg('recImpSeenN', { n: c.seen }) : '');
   const why = c.sel ? '' : tr('Select at least one row');
-  return `<p class="rec-sum" id="rec-imp-sum" tabindex="-1" role="status">${esc(counts)}</p><p class="rec-ctx"><span class="vh">${esc(imp.acct)}</span></p>${bal}${impfReviewTop(imp, ev, tr1)}${recImpFresh(ev).map((x) => `<p class="rec-help ok">${sf('info.circle')}<span>${esc(x)}</span></p>`).join('')}<div class="rec-chips rec-imp-chips" role="group" aria-label="${esc(tr('Show'))}">${chips}</div><div class="rec-selbar"><span id="rec-selected" role="status">${esc(msg('recSelected', { k: c.sel, n: c.valid + c.dup }))}</span><span class="acts"><button class="act-shape" type="button" data-action="rec-imp-select-valid">${esc(tr('Select valid'))}</button><button class="act-shape" type="button" data-action="rec-imp-select-none">${esc(tr('Select none'))}</button></span></div>${show.map((r) => recImpOneRow(imp, r)).join('') || `<p class="rec-gnote">${esc(tr('No rows in this view.'))}</p>`}${impfReviewRules(imp, ev)}${recDock(why, impfGoLabel(imp, sel, msg('recImpGo', { count: countText(c.sel, 'record', 'records', 'операцию', 'операции', 'операций') })), 'rec-imp-commit', !!why, 'rec-imp-commit')}`; /* LANE:import: the new accounts line, the repeating payments and the button label */
+  return `<p class="rec-sum" id="rec-imp-sum" tabindex="-1" role="status">${esc(counts)}</p><p class="rec-ctx"><span class="vh">${esc(acctLabel(imp.acct))}</span></p>${bal}${impfReviewTop(imp, ev, tr1)}${recImpFresh(ev).map((x) => `<p class="rec-help ok">${sf('info.circle')}<span>${esc(x)}</span></p>`).join('')}<div class="rec-chips rec-imp-chips" role="group" aria-label="${esc(tr('Show'))}">${chips}</div><div class="rec-selbar"><span id="rec-selected" role="status">${esc(msg('recSelected', { k: c.sel, n: c.valid + c.dup }))}</span><span class="acts"><button class="act-shape" type="button" data-action="rec-imp-select-valid">${esc(tr('Select valid'))}</button><button class="act-shape" type="button" data-action="rec-imp-select-none">${esc(tr('Select none'))}</button></span></div>${show.map((r) => recImpOneRow(imp, r)).join('') || `<p class="rec-gnote">${esc(tr('No rows in this view.'))}</p>`}${impfReviewRules(imp, ev)}${recDock(why, impfGoLabel(imp, sel, msg('recImpGo', { count: countText(c.sel, 'record', 'records', 'операцию', 'операции', 'операций') })), 'rec-imp-commit', !!why, 'rec-imp-commit')}`; /* LANE:import: the new accounts line, the repeating payments and the button label */
 }
 
 /* ----- the commit: chunks of ten rows, each written through recWrite ----- */
@@ -14428,6 +14436,7 @@ function recFilterValueText(key, v) { /* the words of a chosen value, for the ch
   if (key === 'State') { const o = REC_STATE_OPTS.find((x) => x[0] === v); return o ? tr(o[1]) : tr('State'); }
   if (key === 'Day') return v === REC_TODAY ? tr('Today') : v === recAddDays(REC_TODAY, -1) ? tr('Yesterday') : recordDate(v); /* Today and Yesterday keep their words */
   if (key === 'Category' || key === 'Type') return tr(v);
+  if (key === 'Account') return acctLabel(v);
   return v;
 }
 const recFilterWords = () => { const out = []; Object.entries(UI.filters).forEach(([k, v]) => { if (k === 'Amount' && hiddenAmounts) return; out.push(`${tr(k === 'Day' ? 'Day' : k)}: ${recFilterValueText(k, v)}`); }); if (UI.query && !(hiddenAmounts && queryMoney(UI.query) !== null)) out.push(msg('queryLabel', { query: UI.query })); return out; };
@@ -14482,7 +14491,7 @@ function recMatchFilters(r) { /* hook of filteredRecords: every chosen filter mu
 function recFilterOptions(key) { /* [{id, label}] of the chosen filter */
   const sp = stSpace(), rec = (list, f) => [...new Set(list.map(f).filter(Boolean))];
   const rows = D.ledger;
-  if (key === 'Account') return rec([...recAccounts(sp).filter((a) => !a.archived).map((a) => a.name), ...rows.map((x) => x.account)], (x) => x).map((x) => ({ id: x, label: esc(x), raw: true }));
+  if (key === 'Account') return rec([...recAccounts(sp).filter((a) => !a.archived).map((a) => a.name), ...rows.map((x) => x.account)], (x) => x).map((x) => ({ id: x, label: esc(acctLabel(x)), raw: true }));
   if (key === 'Type') return ['Expense', 'Income', 'Transfer', 'Refund'].map((x) => ({ id: x, label: tr(x) }));
   if (key === 'Category') return rec(rows.map(recPlain), (x) => (CAT[x.category] || CAT.uncat)[0]).map((x) => ({ id: x, label: tr(x) }));
   if (key === 'Currency') return rec([...Object.keys(REC_CUR).filter((c) => c === 'EUR'), ...rows.map((x) => recCurrencyOf(x))], (x) => x).map((x) => ({ id: x, label: x, raw: true }));
@@ -15651,13 +15660,13 @@ function occCells(p, iso, rule) {
     rule ? recCell('Next payment', esc(next ? recordDate(next) : tr('No payment is due')), { chev: false }) : recCell('Due date', esc(open ? tr('No date') : recordDate(iso)), { chev: false, sub: clamp ? esc(clamp) : '' }),
     recCell('Repeats', esc(occRepeats(p) ? occRepeatLine(p) : recRepeatText(p.repeat || { type: 'none' }, p.date)), { chev: false, sub: rep ? esc(rep) : '' }),
     !rule && occRepeats(p) && (occActivePause(p) || p.until) ? recCell('Plan status', `${sf(occRuleWord(p).icon)} ${esc(occRuleWord(p).text)}`, { chev: false }) : '',
-    recCell('When due', esc(recPolicyName(p.policy)), { chev: false }), isX ? recCell('From', esc(p.account), { chev: false }) : recCell(p.kind === 'income' ? 'Receives to' : 'Pays from', esc(p.account), { chev: false }), isX ? recCell('To', esc(p.toAccount), { chev: false }) : '',
+    recCell('When due', esc(recPolicyName(p.policy)), { chev: false }), isX ? recCell('From', esc(acctLabel(p.account)), { chev: false }) : recCell(p.kind === 'income' ? 'Receives to' : 'Pays from', esc(acctLabel(p.account)), { chev: false }), isX ? recCell('To', esc(acctLabel(p.toAccount)), { chev: false }) : '',
     isX ? '' : recCell('Category', esc(p.cat === 'uncat' ? categoryName('uncat') : categoryName(p.cat)), { chev: false }), note ? recCell('Note', esc(note), { chev: false }) : '', p.attachment ? recCell('Attachment', esc(p.attachment), { chev: false }) : '', p.source === 'document' ? recCell('Source', esc(tr('Document')), { chev: false }) : ''];
 }
 function occPaymentsGroup(p, iso) { /* the records that cover this occurrence: saved against it, or linked */
   const recs = REC.ledger.filter((r) => r.planId === p.id && r.planDate === iso && !TRASHED.has(r.id)), links = occLinks(p, iso), rw = !isReadOnly();
   if (!recs.length && !links.length) return '';
-  const cells = recs.map((r) => stCell(esc(recordDate(r.date)), { raw: true, sub: esc(r.account), value: esc(recFmt(Math.abs(actualMinor(r.amount)), 'EUR')) }));
+  const cells = recs.map((r) => stCell(esc(recordDate(r.date)), { raw: true, sub: esc(recAcctShown(r)), value: esc(recFmt(Math.abs(actualMinor(r.amount)), 'EUR')) }));
   links.forEach((l) => {
     const r = occRec(l.rec); if (!r) return;
     cells.push(stCell(esc(r.title), { raw: true, sub: esc(msg('occLinkedLine', { date: recDay(r.date) })), value: esc(recFmt(l.eur, 'EUR')) }));
@@ -15788,7 +15797,7 @@ function occCandidates(p, iso) {
     return Math.sign(r.amountMinor) === want && Math.abs(recDaysBetween(r.date, ref)) <= 45 && occFree(r.id) > 0;
   }).sort((a, b) => Math.abs(recDaysBetween(a.date, ref)) - Math.abs(recDaysBetween(b.date, ref)) || a.id.localeCompare(b.id));
 }
-const occFreeSub = (r) => `${esc(`${recordDate(r.date)} · ${r.account}`)}<br>${esc(msg('occFreeOf', { x: recFmt(occFree(r.id), 'EUR'), y: recFmt(Math.abs(r.amountMinor), 'EUR') }))}`; /* the date and account, then what is free of the record */
+const occFreeSub = (r) => `${esc(`${recordDate(r.date)} · ${recAcctShown(r)}`)}<br>${esc(msg('occFreeOf', { x: recFmt(occFree(r.id), 'EUR'), y: recFmt(Math.abs(r.amountMinor), 'EUR') }))}`; /* the date and account, then what is free of the record */
 function occLinkBody() {
   const f = OCC.form, p = f && occPlan(f.id); if (!p) return '';
   const list = occCandidates(p, f.iso);
@@ -16473,7 +16482,7 @@ function subFormBody() {
   const swap = d.swap ? `<p class="rec-help" id="sub-swap" role="status">${esc(msg(d.swap))}</p>` : '';
   const next = subNextVisible(d) ? field('sub-next', 'Next charge', d.next, { type: 'date' }) : '';
   const rest = full ? field('sub-start', 'Started on', d.start, { type: 'date' })
-    + recGroup('', [stCell('Category', { value: esc(categoryName(d.cat)), action: 'sub-cat' }), stCell('Account', { value: esc(d.account || tr('Add an account first')), action: 'sub-acct' }), stCell('Remind me', { value: esc(tr(ST_NOTIF_LEAD.find(([k]) => k === ST.notifLead)[1])), action: 'st-page:notifLead' })])
+    + recGroup('', [stCell('Category', { value: esc(categoryName(d.cat)), action: 'sub-cat' }), stCell('Account', { value: esc(acctLabel(d.account) || tr('Add an account first')), action: 'sub-acct' }), stCell('Remind me', { value: esc(tr(ST_NOTIF_LEAD.find(([k]) => k === ST.notifLead)[1])), action: 'st-page:notifLead' })])
     + field('sub-site', 'Website', d.site, { mode: 'url' }) + recField('sub-note', tr('Note'), d.note, { area: true }) : '';
   const dock = recDock(bad ? bad.text : '', subSaveLabel(d), subSaveId(d), !!bad, subSaveId(d));
   return `${subBanner()}${noAcct}${amount}${full ? field('sub-name', 'Name', d.name) : ''}${varies}${sched}${trial}${prepaid}${term}${swap}${next}<div id="sub-apply">${subApplyMarkup(d)}</div>${rest}${dock}`;
@@ -16504,7 +16513,7 @@ function subAcctBody() {
   const d = SUB.draft; if (!d) return '';
   const list = subAccts();
   if (!list.length) return `<p>${esc(tr('No account in this space yet'))}</p>`;
-  return recGroup('', list.map((a, i) => stCell(esc(a.name), { raw: true, check: d.account === a.name, action: 'sub-acct-set:' + i })), { role: 'radiogroup', label: tr('Account') });
+  return recGroup('', list.map((a, i) => stCell(esc(acctLabel(a.name)), { raw: true, check: d.account === a.name, action: 'sub-acct-set:' + i })), { role: 'radiogroup', label: tr('Account') });
 }
 function subClampInner() {
   const d = SUB.draft; if (!d || !subRepHasDay(d.rep)) return '';
@@ -16759,7 +16768,7 @@ function subPlanOf(key) {
 function subRowOf(s, o = {}) { /* a row of the Planning block, the list sheet and another space's block: the renewal in the line and the 12-month plan as the amount; the dated charge belongs to Upcoming (taste audit 2026-10-12, MA-9) */
   const spec = subMerchant(s), st = subState(s), eur = subMonthlyEur(s), costed = SUB_COSTED.includes(st) && eur !== null, next = subNext(s), text = subStateText(s);
   const plan = o.plan || subPlanOf(subFind(s.id)?.key || subKey()), year = plan.year.get(s.id) || 0;
-  const sp = stSpace(s.key.split(':')[0]), account = recNowName(s.account), tail = account !== recDefaultAccount(sp) ? ` · ${esc(account)}` : '';
+  const sp = stSpace(s.key.split(':')[0]), account = recNowName(s.account), tail = account !== recDefaultAccount(sp) ? ` · ${esc(acctLabel(account, sp))}` : '';
   const share = !hiddenAmounts && costed && plan.total > 0 && year > 0 ? year / plan.total : 0;
   let line;
   if (eur === null) line = msg('subNoRate', { cur: subTerm(s).cur });
@@ -16799,7 +16808,7 @@ function subPageBody(name) {
   if (s.trial && s.trial.ends >= REC_TODAY) coming.push(recCell('Trial ends', esc(recordDate(s.trial.ends))));
   if (s.term && s.term.end >= REC_TODAY) coming.push(recCell('Access ends', esc(recordDate(s.term.end))));
   coming.push(swComing(s)); /* LANE:sub-track */
-  const pays = subPayments(s), rows = pays.length ? pays.map((r) => row({ lead: glyph(r.category), t: esc(r.title), s: `${esc(recordDate(r.date))} · ${esc(r.account)}`, amt: hiddenAmounts ? undefined : m(r.amountMinor / 100), route: 'record:' + r.id })).join('') : `<div class="row pl-row-static"><div class="tx"><div class="t">${esc(tr('No payment yet this month'))}</div></div></div>`;
+  const pays = subPayments(s), rows = pays.length ? pays.map((r) => row({ lead: glyph(r.category), t: esc(r.title), s: `${esc(recordDate(r.date))} · ${esc(recAcctShown(r))}`, amt: hiddenAmounts ? undefined : m(r.amountMinor / 100), route: 'record:' + r.id })).join('') : `<div class="row pl-row-static"><div class="tx"><div class="t">${esc(tr('No payment yet this month'))}</div></div></div>`;
   const terms = s.terms.map((x, k) => { /* the first term starts when the subscription started; without a start date it shows no date, never the next charge */
     const key = k === 0 && !s.started && x.from > REC_TODAY ? (hiddenAmounts ? 'subTermNowHidden' : 'subTermNow') : hiddenAmounts ? 'subTermLineHidden' : 'subTermLine';
     return stCell(esc(msg(key, { date: subDate(k === 0 && s.started ? s.started : x.from), amount: hiddenAmounts ? '' : recFmt(x.minor, x.cur), interval: recRepeatText(x.interval, x.anchor).toLocaleLowerCase(appLocale()) })), { raw: true });
@@ -16812,7 +16821,7 @@ function subPageBody(name) {
 }
 function subDetailCells(s) { /* LANE:sub-setup: what the subscription is filed under and what it costs a year; the form changes them */
   const yearly = subYearlyEur(s), costed = SUB_COSTED.includes(subState(s)) && yearly !== null, plan = subPlanOf(subFind(s.id)?.key || subKey()).year.get(s.id) || 0;
-  return [stCell('Category', { lead: `<span class="ic">${recGlyphFor({ def: true, id: s.cat })}</span>`, value: esc(categoryName(s.cat)) }), stCell('Account', { value: esc(recNowName(s.account)) }), swTypeCell(s),
+  return [stCell('Category', { lead: `<span class="ic">${recGlyphFor({ def: true, id: s.cat })}</span>`, value: esc(categoryName(s.cat)) }), stCell('Account', { value: esc(acctLabel(recNowName(s.account), stSpace(s.key.split(':')[0]))) }), swTypeCell(s),
     stCell('Remind me', { value: esc(tr(ST_NOTIF_LEAD.find(([k]) => k === ST.notifLead)[1])) }), ...(costed && !hiddenAmounts && plan > 0 ? [stCell('Next 12 months', { value: m(plan / 100) }), ...(plan !== yearly ? [stCell("At today's price", { value: m(yearly / 100) })] : [])] : [])]; /* the list and the review use the 12-month plan; the flat figure keeps its own label when a price change makes them differ (audit PC-03) */
 }
 PAGES['subscription'] = { cls: 'pl-page-sub', body: subPageBody, toolbar: (name) => { const s = subByName(name); return backToolbar(name, 'page-close', s ? `<div class="tb glass group">${menuButton('pl-sub-menu:' + s.id)}</div>` : ''); } };
@@ -17231,7 +17240,7 @@ function swDecisions(key = subKey()) { /* [{s, iso, by, kind, text}]: a trial th
     });
     if (s.term && s.term.end >= REC_TODAY && s.term.end <= end) out.push({ s, iso: s.term.end, by: s.term.end, kind: 'term', text: tr('The fixed term ends. Renew it or let it end.') });
     const exp = swExpires(s.account);
-    if (exp && exp >= REC_TODAY && exp <= end && SUB_COSTED.includes(st)) out.push({ s, iso: exp, by: exp, kind: 'card', text: msg('swCard', { account: recNowName(s.account), date: subDate(exp) }) });
+    if (exp && exp >= REC_TODAY && exp <= end && SUB_COSTED.includes(st)) out.push({ s, iso: exp, by: exp, kind: 'card', text: msg('swCard', { account: acctLabel(recNowName(s.account)), date: subDate(exp) }) });
   });
   swCharges(key).filter((c) => swRare(c.p.repeat) && subState(c.s) !== 'cancelling').forEach((c) => out.push({ s: c.s, iso: c.iso, by: recAddDays(c.iso, -1), kind: 'renew', text: msg('swRenew', { amount: recFmt(c.minor, c.cur) }) }));
   return out.sort((a, b) => a.by.localeCompare(b.by) || a.s.name.localeCompare(b.s.name));
@@ -17342,7 +17351,7 @@ function swPageBody() {
     + `<p class="help st-foot">${esc(hid ? tr('Cancel what you do not use to save its yearly cost.') : msg('swSaveFoot', { amount: recFmt(swSave(key), 'EUR') }))}</p>`, hid ? '' : msg('swPerYear', { amount: recFmt(swSave(key), 'EUR') })) : '';
   const overlaps = over.length ? plSec('Overlaps', over.map(([k, xs]) => stGroup(esc(msg('swOverlap', { count: xs.length, type: swTypeName(k).toLocaleLowerCase(appLocale()) })), xs.map((s) => stCell(esc(s.name), { raw: true, lead: mk(s), value: hid || subMonthlyEur(s) === null ? '' : esc(msg('swPerMonth', { amount: recFmt(subMonthlyEur(s), 'EUR') })), action: 'subscription:' + s.name }))) ).join('')
     + `<p class="help st-foot">${esc(tr('Subscriptions of one type can do the same job. Check that you need each one.'))}</p>`) : '';
-  const paidFrom = accts.length ? plSec('Paid from', stGroup('', accts.map((a) => stCell(esc(a.name), { raw: true, lead: `<span class="ic">${lc(swAcctIcon(a.name))}</span>`, sub: esc(countText(a.n, 'subscription', 'subscriptions', 'подписка', 'подписки', 'подписок') + (swExpires(a.name) ? ' · ' + msg('swExpiresOn', { date: subDate(swExpires(a.name)) }) : '')), value: hid ? '' : esc(a.norate ? msg('swNoRateN', { count: a.norate }) : msg('swPerMonth', { amount: recFmt(a.eur, 'EUR') })) })))
+  const paidFrom = accts.length ? plSec('Paid from', stGroup('', accts.map((a) => stCell(esc(acctLabel(a.name)), { raw: true, lead: `<span class="ic">${lc(swAcctIcon(a.name))}</span>`, sub: esc(countText(a.n, 'subscription', 'subscriptions', 'подписка', 'подписки', 'подписок') + (swExpires(a.name) ? ' · ' + msg('swExpiresOn', { date: subDate(swExpires(a.name)) }) : '')), value: hid ? '' : esc(a.norate ? msg('swNoRateN', { count: a.norate }) : msg('swPerMonth', { amount: recFmt(a.eur, 'EUR') })) })))
     + (foreign.length ? stGroup(esc(tr('In another currency')), foreign.map((s) => { const t = subTerm(s), eur = subMonthlyEur(s); return stCell(esc(s.name), { raw: true, lead: mk(s), sub: hid ? '' : esc(recFmt(t.minor, t.cur)), value: hid ? '' : esc(eur === null ? tr('No current rate') : msg('swAbout', { amount: recFmt(eur, 'EUR') })) }); })) : '')
     + `<p class="help st-foot">${esc(tr('If a card or an account changes, these subscriptions need the new details.'))}</p>`) : '';
   const notice = UI.notice && UI.notice.p1 && String(UI.notice.action).startsWith('sub-') ? p1NoticeMarkup() : ''; /* the Undo of an answer */
@@ -17907,7 +17916,7 @@ function plnStagesGroup(p) {
     return row({ key: 'stage:' + p.id + ':' + s.id, route: `rec-plan:${l.id}:${plnStageKey(s)}`, lead, t: esc(tr(s.name)), s: esc(sub), amt: hid ? undefined : esc(plnMoney(s.minor, p.est.cur)), amt2: esc(plnStageStatus(p, s)) });
   }).join('');
   const linked = plnLinkedRows(p);
-  const links = linked.length ? `<h3 class="gh">${esc(tr('Linked records'))}</h3><div class="rows">${linked.map((r) => row({ lead: glyph('uncat'), t: esc(r.title), s: `${esc(recordDate(r.date))} · ${esc(r.account)}`, amt: hid ? undefined : esc(plnMoney(r.eur, 'EUR')), route: 'record:' + r.id })).join('')}</div>` : '';
+  const links = linked.length ? `<h3 class="gh">${esc(tr('Linked records'))}</h3><div class="rows">${linked.map((r) => row({ lead: glyph('uncat'), t: esc(r.title), s: `${esc(recordDate(r.date))} · ${esc(recAcctShown(r))}`, amt: hid ? undefined : esc(plnMoney(r.eur, 'EUR')), route: 'record:' + r.id })).join('')}</div>` : '';
   return plSec('Payments', `<div class="rows">${rows}</div>${links}`);
 }
 function plnComponentsGroup(p) { /* a later lane wraps this to make the rows open the component editor */
@@ -20153,7 +20162,7 @@ function impfReviewRules(imp, ev) {
 function impfReviewTop(imp, ev, tr1) {
   const made = new Set(recImpSelRows(imp, ev).filter((r) => r.newAccount !== undefined).map((r) => r.newAccount));
   if (!made.size) return '';
-  const lines = tr1 && tr1.accounts ? tr1.accounts.map((a) => `<p class="rec-ctx">${esc(msg('impfBalLine', { name: a.name, before: recFmt(0, a.cur), after: recBalText(a.after) }))}</p>`).join('') : '';
+  const lines = tr1 && tr1.accounts ? tr1.accounts.map((a) => `<p class="rec-ctx">${esc(msg('impfBalLine', { name: acctLabel(a.name), before: recFmt(0, a.cur), after: recBalText(a.after) }))}</p>`).join('') : '';
   return `<p class="rec-help ok" role="status">${sf('info.circle')}<span>${esc(msg('impfNewAccounts', { count: countText(made.size, 'new account', 'new accounts', 'новый счёт', 'новых счёта', 'новых счетов') }))}</span></p>${lines}`;
 }
 function impfGoLabel(imp, sel, base) {
@@ -20236,7 +20245,7 @@ recImpDoneBody = () => { /* the result adds what was created */
   if (b.accountNames && b.accountNames.length) lines.push(msg('impfCreatedAccounts', { names: b.accountNames.join(', ') }));
   if (b.newRules && b.newRules.length) lines.push(msg('impfCreatedRules', { names: b.newRules.map((id) => (REC.planned.find((p) => p.id === id) || {}).name).filter(Boolean).join(', ') }));
   if (REC.ledger.some((r) => r.importBatch === cm.bid && r.pending)) lines.push(tr('Waiting to sync.'));
-  const bals = !hiddenAmounts ? (b.accountNames || []).map((n) => { const a = recAcctByName(n); return a ? msg('impfBalLine', { name: n, before: recFmt(0, a.units[0]), after: recBalText(recAcctBals(sp, a)) }) : ''; }).filter(Boolean) : [], at = html.lastIndexOf('<div class="acts">');
+  const bals = !hiddenAmounts ? (b.accountNames || []).map((n) => { const a = recAcctByName(n); return a ? msg('impfBalLine', { name: acctLabel(n), before: recFmt(0, a.units[0]), after: recBalText(recAcctBals(sp, a)) }) : ''; }).filter(Boolean) : [], at = html.lastIndexOf('<div class="acts">');
   const made = [...lines, ...bals]; /* what the import created is one grouped card, one fact per cell, not a stack of captions */
   return html.slice(0, at) + (made.length ? stGroup('', made.map((x) => stCell(esc(x), { raw: true }))) : '') + html.slice(at);
 };
@@ -21412,7 +21421,7 @@ function paxGrant(mode,account){return paxStore().grants.find(g=>!g.revoked&&g.k
 function paxStamp(){return JSON.stringify({book:paxKey(),store:paxStore(),accounts:recAccounts(),records:cnActuals(),now:PAX.now,eligibility:PAX.panel.eligibility});}
 function paxTerms(d){const f=d.form,a=recAcctByKey(f.account);if(PAX.panel.eligibility!=='supported')lfBad('This route needs an operator backend or provider approval.');if(!a||a.archived||!paxAccount().some(x=>x.key===a.key))lfBad('Choose an eligible provider account.');if(!paxGrant(d.mode,f.account))lfBad('Separate execution authorization is required. Read access is insufficient.');const amount=lfMoney(f.amount,f.cur),fee=lfMoney(f.fee,f.cur,true);if(!a.units.includes(f.cur))lfBad('The source account needs the payment currency.');if(d.mode==='payment'&&!f.recipient.trim())lfBad('Enter and verify the provider recipient.');const to=d.mode!=='payment'&&recAcctByKey(f.toAccount);if(d.mode!=='payment'&&(!to||to.archived||to.key===a.key))lfBad('Choose the owned destination account.');if(d.mode!=='exchange'&&f.quote)lfBad('Only an exchange can have a quote expiry.');let received=amount;if(d.mode==='exchange'){received=lfMoney(f.amountTo,f.toCur);if(!to.units.includes(f.toCur))lfBad('The destination needs the received currency.');if(cnInstant(f.quote)<=cnInstant(PAX.now))lfBad('The quote expired. Request new terms.');}return {kind:d.mode,account:a.key,recipient:f.recipient.trim(),amount,cur:f.cur,fee,toAccount:to?.key||'',toCur:d.mode==='exchange'?f.toCur:f.cur,received,quote:d.mode==='exchange'?f.quote:'',note:f.note,cat:f.cat,date:REC_TODAY};}
 function paxSubmit(job){const state=PAX.panel.outcome;if(state==='handed-off'){job.state='handed-off';return;}if(state==='unknown-none'){job.state='unknown';return;}const outcome=state==='unknown-confirmed'?'confirmed':state,ref='provider-ref-'+PAX.seq++,receipt={request:job.id,state:outcome,reference:['confirmed','pending'].includes(outcome)?ref:'',evidence:outcome==='confirmed'?'source-evidence-'+job.id:'',terms:paxClone(job.terms),notSent:outcome==='failed'||outcome==='cancelled',at:PAX.now};PAX.receipts[job.id]=receipt;job.state=state==='unknown-confirmed'?'unknown':outcome;job.reference=state==='unknown-confirmed'?'':receipt.reference;job.notSent=receipt.notSent;if(job.state==='confirmed')job.evidence=receipt.evidence;job.history.push({state:job.state,at:PAX.now,reference:job.reference});}
-function paxPlan(d=PAX.draft){try{if(d.mode==='authority'){const f=d.form,a=recAcctByKey(f.account),rights=f.rights.split(',').map(x=>x.trim()).filter(Boolean);if(!a||!paxAccount().some(x=>x.key===a.key))lfBad('Choose an eligible provider account.');if(!rights.length||rights.some(x=>!['payment','transfer','exchange','mandate','card','dispute','refund'].includes(x)))lfBad('Choose supported execution scopes.');if(cnInstant(f.expires)<=cnInstant(PAX.now))lfBad('The expiry must be in the future.');if(PAX.panel.authority!=='accepted')lfBad('The provider did not grant execution authority.');return {rows:[['Provider source account',esc(a.name)],['Execution scopes',esc(rights.join(', '))],['Read-only source credentials',esc(tr('Not used'))]],apply(){paxStore().grants.push({id:'pax-grant-'+PAX.seq++,key:paxKey(),account:a.key,rights,expires:f.expires,revoked:false,generation:1});this.page='pax-hub';}};}
+function paxPlan(d=PAX.draft){try{if(d.mode==='authority'){const f=d.form,a=recAcctByKey(f.account),rights=f.rights.split(',').map(x=>x.trim()).filter(Boolean);if(!a||!paxAccount().some(x=>x.key===a.key))lfBad('Choose an eligible provider account.');if(!rights.length||rights.some(x=>!['payment','transfer','exchange','mandate','card','dispute','refund'].includes(x)))lfBad('Choose supported execution scopes.');if(cnInstant(f.expires)<=cnInstant(PAX.now))lfBad('The expiry must be in the future.');if(PAX.panel.authority!=='accepted')lfBad('The provider did not grant execution authority.');return {rows:[['Provider source account',esc(acctLabel(a.name))],['Execution scopes',esc(rights.join(', '))],['Read-only source credentials',esc(tr('Not used'))]],apply(){paxStore().grants.push({id:'pax-grant-'+PAX.seq++,key:paxKey(),account:a.key,rights,expires:f.expires,revoked:false,generation:1});this.page='pax-hub';}};}
  if(['payment','transfer','exchange'].includes(d.mode)){const terms=paxTerms(d);return {rows:[['Provider source account',esc(recAcctByKey(terms.account).name)],['Provider recipient',esc(terms.recipient||recAcctByKey(terms.toAccount).name)],['Provider amount',lfAmount(terms.amount,terms.cur)],['Quoted fee',lfAmount(terms.fee,terms.cur)],...(d.mode==='exchange'?[['Quoted received amount',lfAmount(terms.received,terms.toCur)],['Quote expiry · UTC',esc(terms.quote)]]:[]),['Ledger effect',esc(tr('None until confirmed evidence is reviewed'))]],apply(){const job={id:'pax-request-'+PAX.seq++,key:paxKey(),terms,grant:paxGrant(d.mode,terms.account).id,state:'prepared',reference:'',evidence:'',history:[],ledger:[],created:PAX.now};paxStore().requests.push(job);paxSubmit(job);this.page='pax-request:'+job.id;}};}
  if(d.mode==='ledger')return paxLedgerPlan(d);lfBad('Enter the required fields.');}catch(e){if(e.name!=='LifeInput')throw e;return {error:tr(e.message)};}}
 function paxSoft(){const p=paxPlan();recDockSet('pax-review',p.error?{text:p.error}:null,[],'');}
