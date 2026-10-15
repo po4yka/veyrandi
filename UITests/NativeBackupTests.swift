@@ -76,7 +76,10 @@ final class NativeBackupTests: XCTestCase {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createVerifiedLocalBackup(in: app, accountName: "Secret 500 outgoing")
         let restore = app.buttons["native.data.restore.open"]
+        recordRestorePosition(restore, in: app, phase: "before original readiness wait")
+        for _ in 0..<8 where !restore.exists || !restore.isHittable { app.swipeDown() }
         let ready = await waitForNativeAction(restore, in: app)
+        recordRestorePosition(restore, in: app, phase: "after original readiness wait")
         XCTAssertTrue(ready)
         guard ready else { return }
         restore.tap()
@@ -106,6 +109,28 @@ final class NativeBackupTests: XCTestCase {
         projection.name = "Hidden adversarial synthetic restore review"
         projection.lifetime = .keepAlways
         add(projection)
+    }
+
+    private func recordRestorePosition(_ action: XCUIElement, in app: XCUIApplication, phase: String) {
+        let exists = action.exists
+        let frame = exists ? String(describing: action.frame) : "absent"
+        let hittable = exists && action.isHittable
+        let enabled = exists && action.isEnabled
+        let windows = app.windows.allElementsBoundByIndex.map { String(describing: $0.frame) }
+        let scrolls = app.scrollViews.allElementsBoundByIndex.map { String(describing: $0.frame) }
+        let collections = app.collectionViews.allElementsBoundByIndex.map { String(describing: $0.frame) }
+        let geometry = XCTAttachment(
+            string: "phase: \(phase); restore exists: \(exists); frame: \(frame); "
+                + "enabled: \(enabled); hittable: \(hittable); window: \(windows); "
+                + "scrolls: \(scrolls); collections: \(collections)\n\n\(app.debugDescription)")
+        let name = "Original hidden restore readiness · \(phase)"
+        geometry.name = name
+        geometry.lifetime = .keepAlways
+        add(geometry)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = name + " screenshot"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
     }
 
     func testHiddenRestoredSpaceUsesAcceptedOrdinalAcrossChromeAndEntry() async {
