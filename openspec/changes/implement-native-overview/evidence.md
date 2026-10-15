@@ -211,3 +211,42 @@ isolated store and checks that order again. Source formatting and strict lint
 pass. A separate four-method native run is queued through the machine gate for
 this method, the expanded hidden-goal check and two populated-state semantic
 audits. No runtime result is claimed for these new assertions before execution.
+
+
+## Final combined production source review
+
+An independent read-only review against `origin/main` found no new actionable
+correctness issue in Overview source publishing and scope reset, native routes,
+customization Cancel/Done and stale-save handling, trip/work revision capture,
+retained unavailable links, accepted Entry receipt then durable link, isolated
+example ownership/clock or archive remapping. No production code was changed by
+this review. Retained-context Entry UI and injected UI storage/CAS failures
+remain public-boundary test evidence; no new end-to-end native fault-injection
+run is claimed. Native movement, full analysis and full Simulator acceptance
+were still pending at review time.
+
+
+## Native movement, hidden-goal privacy and populated audits green
+
+A separate top-level machine-gated run completed on dedicated iPhone17Pro
+iOS26.5 `81B0F673-FE71-4713-8524-80752AD089D9` at 23:38:44 UTC. Its four exact
+methods each passed once, with zero failures, skips or expected failures:
+
+- `NativeOverviewTests/testCustomizationMenuAndNativeDragPersistOrder()`:
+  Move to top changed the actual List cell order, a real native reorder-handle
+  drag produced a different order, and Done plus process relaunch preserved it.
+- `NativeOverviewTests/testDemoRussianLargestTextAndHiddenAmounts()`:
+  the AX5 example exit remains reachable; the hidden goal exposes neither the
+  supplied goal name nor its 60percent progress label.
+- `ShellAccessibilityTests/testPopulatedOverviewAndCustomizationPassTheAudit()`
+  and `testRussianPopulatedOverviewAndCustomizationPassTheAuditAtTheLargestTextSize()`:
+  visible Overview, hidden Overview and customization pass the existing four
+  semantic audit types. No audit type was waived. This does not claim spoken
+  VoiceOver or a whole-screen contrast/clipping audit.
+
+Result `.local-output/overview/final-interactions.r6e2zE/attempt-1.xcresult`;
+summary and exact test-tree verification both passed. XCTest reports129.025s.
+The result summary has no runtime warnings; the log has no Invalid frame
+warning in these four flows. Earlier navigation/keyboard geometry warnings
+remain separately bounded diagnostic evidence. Full inventory analysis and the
+full phone/iPad gates remain pending.
