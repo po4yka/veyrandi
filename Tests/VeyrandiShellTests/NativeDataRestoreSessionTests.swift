@@ -102,6 +102,9 @@ private actor RestorePresentationStore: NativeLocalRestoreRecoveryStore {
     private(set) var executions = 0
     private let registry: ExportPresentationRegistry
     init(registry: ExportPresentationRegistry) { self.registry = registry }
+    func inspectRestorePreparation(
+        _ original: NativeReviewedLocalRestore, expected: NativeLocalRegistryBasis
+    ) -> NativeLocalRestorePreparationLookup { retained.map(NativeLocalRestorePreparationLookup.pending) ?? .absent }
     func retain(_ intent: NativeProtectedLocalRestore, review: NativeReviewedLocalRestore) { retained = intent }
     func pendingRestores() -> [NativeProtectedLocalRestore] { retained.map { [$0] } ?? [] }
     func pendingRestore(operationID: UUID) -> NativeProtectedLocalRestore? { retained }
@@ -121,7 +124,9 @@ private actor RestorePresentationStore: NativeLocalRestoreRecoveryStore {
         await registry.publish(next)
         return .init(receipt: receipt, registry: next)
     }
-    func abandonRestore(operationID: UUID, expected: NativeLocalRegistryBasis) -> NativeLocalRestoreLookup? { nil }
+    func abandonRestore(
+        _ original: NativeReviewedLocalRestore, expected: NativeLocalRegistryBasis
+    ) -> NativeLocalRestoreLookup? { nil }
     func restoreResults() -> [NativeLocalRestoreLookup] { [] }
 }
 

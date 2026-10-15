@@ -108,7 +108,7 @@ struct NativeAppView: View {
         let preferences = try await configuration.personServices()
         await configure(preferences, namespace: configuration.isolatedNamespace)
         dataExport = nil
-        configureRestore(registry: registry, configuration: configuration)
+        try configureRestore(registry: registry, configuration: configuration)
         let deliveries = try configuration.deliveryStore()
         configureDeletion(registry: registry, configuration: configuration, deliveries: deliveries)
         guard let book = value.books.first(where: { $0.spaceID == value.selectedSpaceID }) else {
@@ -241,15 +241,19 @@ extension NativeAppView {
 
     private func configureRestore(
         registry: SwiftDataLocalDataRegistry, configuration: NativeStoreConfiguration
-    ) {
+    ) throws {
+        var restoreStore: any NativeLocalRestoreRecoveryStore = registry
+        #if DEBUG
+            restoreStore = try NativeRestorePreparationTesting.store(registry: registry, configuration: configuration)
+        #endif
         let archives = NativeDataArchiveEncoder()
         let backup = CryptoKitNativeBackupProtection()
         dataRestore = NativeDataRestoreSession(
             services: .init(
-                registry: registry, store: registry,
+                registry: registry, store: restoreStore,
                 preparation: .init(files: NativeLocalBackupFileReader(), encoder: archives, protection: backup),
                 recovery: .init(
-                    store: registry, encoding: NativeLocalRestoreIntentCodec(), archives: archives,
+                    store: restoreStore, encoding: NativeLocalRestoreIntentCodec(), archives: archives,
                     backup: backup, protection: CryptoKitRestoreIntentProtection()),
                 source: { spaceID in
                     let current = try await registry.read()

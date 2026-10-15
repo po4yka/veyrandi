@@ -60,6 +60,18 @@ final class NativeBackupTests: XCTestCase {
         assertRestoredContext(in: relaunched)
     }
 
+    func testBeforeSaveRestorePreparationCanDiscardItsOriginal() async {
+        await exerciseFailedPreparation(stage: "before-save", retry: false)
+    }
+
+    func testLostAcknowledgementRestorePreparationCanDiscardItsOriginal() async {
+        await exerciseFailedPreparation(stage: "lost-ack", retry: false)
+    }
+
+    func testLostAcknowledgementRestorePreparationCanReviewOriginalAgain() async {
+        await exerciseFailedPreparation(stage: "lost-ack", retry: true)
+    }
+
     func testHiddenRestoreMasksFinancialSourceAndDestinationNames() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createVerifiedLocalBackup(in: app, accountName: "Secret 500 outgoing")
@@ -308,5 +320,111 @@ final class NativeBackupTests: XCTestCase {
         result.lifetime = .keepAlways
         add(result)
 
+    }
+}
+
+extension NativeBackupTests {
+    private func exerciseFailedPreparation(stage: String, retry: Bool) async {
+        let arguments =
+            ShellLaunch.english + [
+                "-native-test-store", UUID().uuidString, "-native-test-restore-retain", stage,
+            ]
+        let app = launchShell(arguments)
+        await createVerifiedLocalBackup(in: app)
+        guard app.shellElement("native.data.export.verified").exists else { return }
+        let restore = app.buttons["native.data.restore.open"]
+        for _ in 0..<8 where !restore.isHittable { app.swipeDown() }
+        let ready = await waitForNativeAction(restore, in: app)
+        XCTAssertTrue(ready)
+        guard ready else { return }
+        restore.tap()
+        guard await prepareOriginalRestore(in: app, name: "Original failed copy") else { return }
+        let discard = app.buttons["native.data.restore.discardOriginal"]
+        XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout))
+        let file = app.buttons["native.data.restore.file"]
+        let name = app.textFields["native.data.restore.name"]
+        XCTAssertFalse(file.isEnabled)
+        XCTAssertFalse(name.isEnabled)
+        XCTAssertFalse(app.shellElement("native.data.restore.scope").exists)
+        XCTAssertFalse(app.shellElement("native.data.restore.saved").exists)
+        let failed = XCTAttachment(screenshot: app.screenshot())
+        failed.name = "Actual synthetic failed restore retention " + stage
+        failed.lifetime = .keepAlways; add(failed)
+        if retry {
+            let review = app.buttons["native.data.restore.review"]
+            let retryReady = await waitForNativeAction(review, in: app)
+            XCTAssertTrue(retryReady)
+            guard retryReady else { return }
+            review.tap()
+            XCTAssertTrue(app.shellElement("native.data.restore.scope").waitForExistence(timeout: shellTimeout))
+            XCTAssertTrue(app.staticTexts["Original failed copy"].exists)
+            XCTAssertFalse(app.shellElement("native.data.restore.saved").exists)
+        } else {
+            await discardFailedOriginal(in: app)
+        }
+        app.terminate()
+        let reopened = launchShell(arguments)
+        XCTAssertTrue(reopened.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
+        let account = reopened.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+            .firstMatch
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(account.label.contains("€500.00") && account.label.contains("Backup source"))
+        if retry { await resumeFailedOriginalAfterRelaunch(in: reopened) }
+    }
+
+    private func discardFailedOriginal(in app: XCUIApplication) async {
+        let discard = app.buttons["native.data.restore.discardOriginal"]
+        let file = app.buttons["native.data.restore.file"], name = app.textFields["native.data.restore.name"]
+        let discardReady = await waitForNativeAction(discard, in: app)
+        XCTAssertTrue(discardReady)
+        guard discardReady else { return }
+        discard.tap()
+        let confirm = app.buttons["native.data.restore.discard.confirm"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout))
+        confirm.tap()
+        let restoredInputs = NSPredicate(format: "isEnabled == true")
+        let completed = XCTNSPredicateExpectation(predicate: restoredInputs, object: file)
+        let discarded = await XCTWaiter.fulfillment(of: [completed], timeout: shellTimeout)
+        XCTAssertEqual(discarded, .completed)
+        XCTAssertTrue(name.isEnabled)
+        XCTAssertFalse(discard.exists)
+        XCTAssertFalse(app.shellElement("native.data.restore.saved").exists)
+    }
+
+    private func resumeFailedOriginalAfterRelaunch(in app: XCUIApplication) async {
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let data = app.buttons["native.settings.data"]
+        for _ in 0..<8 where !data.isHittable { app.swipeUp() }
+        let dataReady = await waitForNativeAction(data, in: app)
+        XCTAssertTrue(dataReady)
+        guard dataReady else { return }
+        data.tap()
+        let restore = app.buttons["native.data.restore.open"]
+        let restoreReady = await waitForNativeAction(restore, in: app)
+        XCTAssertTrue(restoreReady)
+        guard restoreReady else { return }
+        restore.tap()
+        let pending = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.data.restore.resume.")
+        ).firstMatch
+        for _ in 0..<8 where !pending.isHittable { app.swipeUp() }
+        let pendingReady = await waitForNativeAction(pending, in: app)
+        XCTAssertTrue(pendingReady)
+        guard pendingReady else { return }
+        pending.tap()
+        let code = app.secureTextFields["native.data.restore.code"]
+        for _ in 0..<8 where !code.isHittable { app.swipeDown() }
+        let codeReady = await waitForNativeAction(code, in: app)
+        XCTAssertTrue(codeReady)
+        guard codeReady else { return }
+        code.tap(); code.typeText(originalRecoveryCode)
+        let review = app.buttons["native.data.restore.review"]
+        let reviewReady = await waitForNativeAction(review, in: app)
+        XCTAssertTrue(reviewReady)
+        guard reviewReady else { return }
+        review.tap()
+        XCTAssertTrue(app.shellElement("native.data.restore.scope").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["Original failed copy"].exists)
+        XCTAssertFalse(app.shellElement("native.data.restore.saved").exists)
     }
 }

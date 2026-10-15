@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiIntegrations
 import VeyrandiPersistence
 
 struct NativeRestoreRecoverySafetyTests {
@@ -82,7 +83,7 @@ struct NativeRestoreRecoverySafetyTests {
         })
         await #expect(throws: RestoreRestartFault.beforeSave) {
             try await blocked.abandonRestore(
-                operationID: fixture.review.operationID, expected: fixture.review.registry.basis)
+                fixture.review, expected: fixture.review.registry.basis)
         }
         #expect(try await registry.pendingRestores() == [original])
         let unknown = try fixture.registry(observer: { stage in
@@ -90,13 +91,13 @@ struct NativeRestoreRecoverySafetyTests {
         })
         await #expect(throws: RestoreRestartFault.lostAcknowledgement) {
             try await unknown.abandonRestore(
-                operationID: fixture.review.operationID, expected: fixture.review.registry.basis)
+                fixture.review, expected: fixture.review.registry.basis)
         }
         let reopened = try fixture.registry()
         #expect(try await reopened.pendingRestores().isEmpty)
         #expect(
             try await reopened.abandonRestore(
-                operationID: fixture.review.operationID, expected: fixture.review.registry.basis) == nil)
+                fixture.review, expected: fixture.review.registry.basis) == nil)
         await #expect(throws: DomainValidationError.conflict) { try await fixture.retain(reopened) }
         await #expect(throws: DomainValidationError.conflict) {
             try await reopened.executeRetained(fixture.review, intent: original, at: Date())
@@ -117,7 +118,7 @@ struct NativeRestoreRecoverySafetyTests {
         let execute = Task { try await registry.executeRetained(fixture.review, intent: intent, at: Date()) }
         let cancel = Task {
             try await fixture.registry().abandonRestore(
-                operationID: fixture.review.operationID, expected: fixture.review.registry.basis)
+                fixture.review, expected: fixture.review.registry.basis)
         }
         do { _ = try await execute.value } catch { #expect(error as? DomainValidationError == .conflict) }
         do { _ = try await cancel.value } catch { #expect(error as? DomainValidationError == .conflict) }

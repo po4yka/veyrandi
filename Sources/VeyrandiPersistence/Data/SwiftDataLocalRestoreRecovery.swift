@@ -67,32 +67,64 @@ extension SwiftDataLocalDataRegistry: NativeLocalRestoreRecoveryStore {
     }
 
     public func abandonRestore(
-        operationID: UUID, expected: NativeLocalRegistryBasis
+        _ original: NativeReviewedLocalRestore, expected: NativeLocalRegistryBasis
     ) async throws -> NativeLocalRestoreLookup? {
-        try LedgerStoreGate.withOrderedStores([registryURL, restoreIntentsURL]) {
-            guard let current = try load(makeContext())?.value, current.read.basis == expected else {
-                throw DomainValidationError.conflict
-            }
-            if let accepted = current.receipts.first(where: { $0.operationID == operationID }) {
+        let sourceURL = try restoreSourceURL(original)
+        return try LedgerStoreGate.withOrderedStores(restorePaths(sourceURL)) {
+            try Task.checkCancellation()
+            guard let current = try load(makeContext())?.value, current.read.basis == expected,
+                expected.storeID == original.registry.basis.storeID,
+                expected.principal == original.registry.basis.principal,
+                expected.revision >= original.registry.basis.revision,
+                expected != original.registry.basis || current.read == original.registry
+            else { throw DomainValidationError.conflict }
+            _ = try requireRestoreAuthority(original, current: current.read, sourceURL: sourceURL)
+            try requireAbandonmentSource(original, current: current.read, sourceURL: sourceURL)
+            let digest = try NativeLocalRestoreReviewWire(original).digest()
+            if let accepted = current.receipts.first(where: { $0.operationID == original.operationID }) {
+                guard accepted.canonicalDigest == digest, accepted.destinations == original.destinations else {
+                    throw DomainValidationError.conflict
+                }
                 return .accepted(accepted)
             }
-            if let deleted = current.retiredRestores.first(where: { $0.operationID == operationID }) {
+            if let deleted = current.retiredRestores.first(where: { $0.operationID == original.operationID }) {
+                guard deleted.canonicalDigest == digest else { throw DomainValidationError.conflict }
                 return .deleted(deleted)
             }
             let context = try intentContext()
-            guard
-                let record = try NativeRestoreIntentDisk.records(context, basis: expected)
-                    .first(where: { $0.operationKey == operationID.uuidString })
-            else { throw DomainValidationError.conflict }
-            record.protectedInput = nil
+            let records = try NativeRestoreIntentDisk.records(context, basis: expected)
+            if let record = records.first(where: { $0.operationKey == original.operationID.uuidString }) {
+                guard record.canonicalDigest == digest else { throw DomainValidationError.conflict }
+                record.protectedInput = nil
+            } else {
+                try current.requireUnusedOperation(original.operationID)
+                try current.requireFreshDestinations(original)
+                context.insert(StoredNativeRestoreIntent(cancelling: original, digest: digest))
+            }
             do { try observer?(.beforeSave); try Task.checkCancellation(); try context.save() } catch {
                 context.rollback(); throw error
             }
-            try retireStaging(operationID: operationID, digest: record.canonicalDigest, current: current)
+            try retireStaging(operationID: original.operationID, digest: digest, current: current)
             try observer?(.afterSaveBeforeAcknowledgement)
             return nil
         }
     }
+
+    func requireAbandonmentSource(
+        _ original: NativeReviewedLocalRestore, current: NativeLocalRegistryRead, sourceURL: URL?
+    ) throws {
+        if case .selectedBook(let expected) = original.authority {
+            guard let sourceURL,
+                current.books.contains(where: {
+                    $0.spaceID == expected.spaceID && $0.storeID == expected.storeID
+                        && $0.ledgerURL(in: root) == sourceURL
+                })
+            else { throw DomainValidationError.conflict }
+            let source = try NativeLocalDataDisk.read(url: sourceURL, spaceID: expected.spaceID, owner: owner)
+            guard source.basis.storeGeneration >= expected.storeGeneration else { throw DomainValidationError.conflict }
+        }
+    }
+
     public func restoreResults() async throws -> [NativeLocalRestoreLookup] {
         try LedgerStoreGate.withOrderedStores([registryURL]) {
             guard let current = try load(makeContext())?.value else { throw DomainValidationError.conflict }
@@ -101,7 +133,7 @@ extension SwiftDataLocalDataRegistry: NativeLocalRestoreRecoveryStore {
         }
     }
 
-    private func restoreSourceURL(_ review: NativeReviewedLocalRestore) throws -> URL? {
+    func restoreSourceURL(_ review: NativeReviewedLocalRestore) throws -> URL? {
         switch review.authority {
         case .emptyRegistry: return nil
         case .selectedBook(let source):
@@ -111,10 +143,10 @@ extension SwiftDataLocalDataRegistry: NativeLocalRestoreRecoveryStore {
             return book.ledgerURL(in: root)
         }
     }
-    private func restorePaths(_ source: URL?) -> [URL] {
+    func restorePaths(_ source: URL?) -> [URL] {
         [registryURL, restoreIntentsURL] + (source.map { [$0] } ?? [])
     }
-    private func intentContext() throws -> ModelContext {
+    func intentContext() throws -> ModelContext {
         try NativeRestoreIntentDisk.context(url: restoreIntentsURL, allowsSave: storageAllowsSave)
     }
 }

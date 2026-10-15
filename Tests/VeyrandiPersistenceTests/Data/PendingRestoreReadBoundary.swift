@@ -1,5 +1,6 @@
 import Foundation
 import VeyrandiApplication
+import VeyrandiCore
 
 /// Controlled read instability only; financial and personal capture stores remain actual persisted adapters.
 actor PendingRestoreReadBoundary: NativeLocalRestoreRecoveryStore {
@@ -18,6 +19,9 @@ actor PendingRestoreReadBoundary: NativeLocalRestoreRecoveryStore {
     func pendingRestore(operationID: UUID) throws -> NativeProtectedLocalRestore? {
         throw PendingRestoreReadFailure.unexpectedCommand
     }
+    func inspectRestorePreparation(
+        _ original: NativeReviewedLocalRestore, expected: NativeLocalRegistryBasis
+    ) throws -> NativeLocalRestorePreparationLookup { throw PendingRestoreReadFailure.unexpectedCommand }
     func retain(_ intent: NativeProtectedLocalRestore, review: NativeReviewedLocalRestore) throws {
         throw PendingRestoreReadFailure.unexpectedCommand
     }
@@ -26,7 +30,9 @@ actor PendingRestoreReadBoundary: NativeLocalRestoreRecoveryStore {
     ) throws -> NativeLocalRestoreAcceptance {
         throw PendingRestoreReadFailure.unexpectedCommand
     }
-    func abandonRestore(operationID: UUID, expected: NativeLocalRegistryBasis) throws -> NativeLocalRestoreLookup? {
+    func abandonRestore(
+        _ original: NativeReviewedLocalRestore, expected: NativeLocalRegistryBasis
+    ) throws -> NativeLocalRestoreLookup? {
         throw PendingRestoreReadFailure.unexpectedCommand
     }
     func restoreResults() throws -> [NativeLocalRestoreLookup] { throw PendingRestoreReadFailure.unexpectedCommand }

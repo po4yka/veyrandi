@@ -53,28 +53,22 @@ public final class NativeDataRestoreSession {
         } catch { failed = true }
     }
     public func prepare(atURL url: URL, recoveryText: String, name: String) async {
-        guard !isBusy, review == nil, mayDisclose() else { return }
+        guard !isBusy, review == nil, accepted == nil, mayDisclose() else { return }
         isBusy = true
         defer { isBusy = false }
         do {
             let code = try NativeBackupRecoveryCode(displayText: recoveryText)
             if candidate == nil { candidate = try await prepareCandidate(url: url, name: name, code: code) }
             guard let candidate, mayDisclose() else { throw CancellationError() }
-            let recovery = services.recovery
-            let task = Task { @concurrent in
-                try await recovery.retain(opened: candidate.opened, review: candidate.review, recoveryCode: code)
-            }
-            let intent = try await withTaskCancellationHandler {
-                try await task.value
-            } onCancel: {
-                task.cancel()
-            }
-            guard mayDisclose() else { throw CancellationError() }
-            self.intent = intent; review = candidate.review; failed = false; unknown = false
+            try await prepareOriginal(candidate, code: code)
         } catch { failed = true }
     }
+    public func canResume(operationID: UUID) -> Bool {
+        !isBusy && review == nil && accepted == nil && mayDisclose()
+            && (candidate == nil || candidate?.review.operationID == operationID)
+    }
     public func resume(operationID: UUID, recoveryText: String) async {
-        guard !isBusy, mayDisclose() else { return }
+        guard canResume(operationID: operationID) else { return }
         isBusy = true
         defer { isBusy = false }
         do {
@@ -84,6 +78,12 @@ public final class NativeDataRestoreSession {
                 try await task.value
             } onCancel: {
                 task.cancel()
+            }
+            if let candidate {
+                guard recovered.review == candidate.review,
+                    recovered.intent.identity.sourceArtifactID == candidate.opened.artifactID,
+                    recovered.intent.backupCiphertext == candidate.opened.ciphertext
+                else { throw DomainValidationError.conflict }
             }
             try await requireOriginalAccess(recovered.review)
             guard mayDisclose() else { throw CancellationError() }
@@ -133,22 +133,73 @@ public final class NativeDataRestoreSession {
         } catch { failed = true }
     }
     public func discard() async -> Bool {
-        guard !isBusy, let review, mayDisclose() else { return false }
+        guard !isBusy, let original = review ?? candidate?.review, mayDisclose() else { return false }
         isBusy = true
         defer { isBusy = false }
         do {
+            try await requireOriginalAccess(original)
             let current = try await services.registry.read()
             guard mayDisclose() else { throw CancellationError() }
-            let outcome = try await services.store.abandonRestore(
-                operationID: review.operationID, expected: current.basis)
+            let outcome = try await services.store.abandonRestore(original, expected: current.basis)
             guard mayDisclose() else { throw CancellationError() }
             if case .accepted(let receipt) = outcome {
-                accepted = .init(receipt: receipt, registry: current); unknown = false
+                accepted = .init(receipt: receipt, registry: current); unknown = false; failed = false
                 return false
             }
             self.review = nil; intent = nil; candidate = nil; failed = false; unknown = false
+            pending.removeAll { $0.identity.operationID == original.operationID }
             return true
         } catch { failed = true; return false }
+    }
+
+}
+
+extension NativeDataRestoreSession {
+    private func prepareOriginal(_ original: NativeRestoreCandidate, code: NativeBackupRecoveryCode) async throws {
+        let recovery = services.recovery
+        let authentication = Task { @concurrent in
+            try recovery.authenticate(opened: original.opened, review: original.review, recoveryCode: code)
+        }
+        try await withTaskCancellationHandler {
+            try await authentication.value
+        } onCancel: {
+            authentication.cancel()
+        }
+        try await requireOriginalAccess(original.review)
+        let current = try await services.registry.read()
+        guard mayDisclose() else { throw CancellationError() }
+        let lookup = try await services.store.inspectRestorePreparation(original.review, expected: current.basis)
+        guard mayDisclose() else { throw CancellationError() }
+        switch lookup {
+        case .accepted(let receipt):
+            accepted = .init(receipt: receipt, registry: current)
+            candidate = nil; failed = false; unknown = false
+        case .absent, .pending:
+            let task = Task { @concurrent in
+                switch lookup {
+                case .pending(let intent):
+                    let recovered = try recovery.recover(intent: intent, recoveryCode: code)
+                    guard recovered.review == original.review,
+                        intent.identity.sourceArtifactID == original.opened.artifactID,
+                        intent.backupCiphertext == original.opened.ciphertext
+                    else { throw DomainValidationError.conflict }
+                    return intent
+                case .absent:
+                    return try await recovery.retain(
+                        opened: original.opened, review: original.review, recoveryCode: code)
+                default: throw DomainValidationError.conflict
+                }
+            }
+            let retained = try await withTaskCancellationHandler {
+                try await task.value
+            } onCancel: {
+                task.cancel()
+            }
+            try await requireOriginalAccess(original.review)
+            guard mayDisclose() else { throw CancellationError() }
+            intent = retained; review = original.review; candidate = nil; failed = false; unknown = false
+        case .cancelled, .deleted: throw DomainValidationError.conflict
+        }
     }
 
     private func prepareCandidate(

@@ -15,6 +15,12 @@ final class StoredNativeRestoreIntent {
         principalID = intent.registryBasis.principal.rawValue; canonicalDigest = intent.canonicalDigest
         protectedInput = bytes
     }
+    init(cancelling review: NativeReviewedLocalRestore, digest: Data) {
+        operationKey = review.operationID.uuidString; registryStoreID = review.registry.basis.storeID
+        principalID = review.registry.basis.principal.rawValue; canonicalDigest = digest
+        protectedInput = nil
+    }
+
 }
 
 enum NativeRestoreIntentDisk {

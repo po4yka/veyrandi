@@ -48,12 +48,12 @@
             let readonly = try fixture.registry(allowsSave: false)
             await #expect(throws: (any Error).self) {
                 try await readonly.abandonRestore(
-                    operationID: fixture.review.operationID, expected: fixture.review.registry.basis)
+                    fixture.review, expected: fixture.review.registry.basis)
             }
             #expect(FileManager.default.fileExists(atPath: directory.path))
             #expect(
                 try await registry.abandonRestore(
-                    operationID: fixture.review.operationID, expected: fixture.review.registry.basis) == nil)
+                    fixture.review, expected: fixture.review.registry.basis) == nil)
             #expect(!FileManager.default.fileExists(atPath: directory.path))
             #expect(try Data(contentsOf: preserved) == fixture.backup.bytes)
             #expect(try await registry.read() == fixture.review.registry)

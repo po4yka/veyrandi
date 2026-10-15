@@ -92,10 +92,15 @@
             }
             .confirmationDialog(Text.shell("Discard restore review?"), isPresented: $askDiscard) {
                 Button(role: .destructive) {
-                    Task { _ = await session.discard() }
+                    Task {
+                        if await session.discard() {
+                            file = nil; name = ""; code = ""; pendingID = nil; editingCode = false
+                        }
+                    }
                 } label: {
                     Text.shell("Discard review")
                 }
+                .accessibilityIdentifier("native.data.restore.discard.confirm")
                 Button(role: .cancel) {
                 } label: {
                     Text.shell("Keep review")
@@ -112,23 +117,14 @@
             Section {
                 Text.shell("Choose an encrypted local backup and enter the recovery code you kept separately.")
                     .fixedSize(horizontal: false, vertical: true)
-                if pendingID == nil {
+                if pendingID == nil { backupFields }
+                if session.hasOriginalPreparation {
                     Button {
-                        importing = true
+                        askDiscard = true
                     } label: {
-                        Text.shell("Choose backup file")
+                        Text.shell("Discard review")
                     }
-                    .buttonStyle(.actionCapsule).disabled(session.hasOriginalPreparation)
-                    .accessibilityIdentifier("native.data.restore.file")
-                    if let file {
-                        Text(
-                            verbatim: hidden
-                                ? String(localized: "Backup file", bundle: .module) : file.lastPathComponent
-                        ).font(.footnote)
-                    }
-                    TextField(text: nameBinding) { Text.shell("New local space name") }
-                        .disabled(session.hasOriginalPreparation || hidden)
-                        .accessibilityIdentifier("native.data.restore.name")
+                    .accessibilityIdentifier("native.data.restore.discardOriginal")
                 }
                 SecureField(text: $code) { Text.shell("Recovery code") }
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
@@ -153,6 +149,27 @@
             }
             .disabled(session.isBusy || !session.canDisclose)
         }
+        private var backupFields: some View {
+            Group {
+                Button {
+                    importing = true
+                } label: {
+                    Text.shell("Choose backup file")
+                }
+                .buttonStyle(.actionCapsule)
+                .disabled(session.hasOriginalPreparation)
+                .accessibilityIdentifier("native.data.restore.file")
+                if let file {
+                    Text(
+                        verbatim: hidden
+                            ? String(localized: "Backup file", bundle: .module) : file.lastPathComponent
+                    ).font(.footnote)
+                }
+                TextField(text: nameBinding) { Text.shell("New local space name") }
+                    .disabled(session.hasOriginalPreparation || hidden)
+                    .accessibilityIdentifier("native.data.restore.name")
+            }
+        }
         private var pending: some View {
             Section {
                 ForEach(session.pending, id: \.identity.operationID) { intent in
@@ -164,6 +181,7 @@
                             Text(verbatim: intent.identity.operationID.uuidString).font(.caption)
                         }
                     }
+                    .disabled(!session.canResume(operationID: intent.identity.operationID))
                     .accessibilityIdentifier("native.data.restore.resume.\(intent.identity.operationID.uuidString)")
                 }
             } header: {

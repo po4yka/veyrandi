@@ -28,15 +28,27 @@ public protocol NativeLocalRestoreIntentEncoding: Sendable {
     func digest(_ review: NativeReviewedLocalRestore) throws -> Data
 }
 
+public enum NativeLocalRestorePreparationLookup: Hashable, Sendable {
+    case absent
+    case pending(NativeProtectedLocalRestore)
+    case cancelled
+    case accepted(NativeLocalRestoreReceipt)
+    case deleted(NativeLocalRestoreTombstone)
+}
+
 /// Execution and cancellation use the same source, registry and pending-intent gates.
 public protocol NativeLocalRestoreRecoveryStore: Sendable {
+    func inspectRestorePreparation(
+        _ original: NativeReviewedLocalRestore, expected: NativeLocalRegistryBasis
+    ) async throws -> NativeLocalRestorePreparationLookup
     func retain(_ intent: NativeProtectedLocalRestore, review: NativeReviewedLocalRestore) async throws
     func pendingRestores() async throws -> [NativeProtectedLocalRestore]
     func pendingRestore(operationID: UUID) async throws -> NativeProtectedLocalRestore?
     func executeRetained(_ review: NativeReviewedLocalRestore, intent: NativeProtectedLocalRestore, at instant: Date)
         async throws
         -> NativeLocalRestoreAcceptance
-    func abandonRestore(operationID: UUID, expected: NativeLocalRegistryBasis) async throws -> NativeLocalRestoreLookup?
+    func abandonRestore(_ original: NativeReviewedLocalRestore, expected: NativeLocalRegistryBasis) async throws
+        -> NativeLocalRestoreLookup?
     func restoreResults() async throws -> [NativeLocalRestoreLookup]
 }
 
@@ -65,10 +77,7 @@ public struct NativeLocalRestoreRecovery: Sendable {
     public func retain(
         opened: NativeOpenedDataRestore, review: NativeReviewedLocalRestore, recoveryCode: NativeBackupRecoveryCode
     ) async throws -> NativeProtectedLocalRestore {
-        let authenticated = try backup.open(opened.ciphertext, recoveryCode: recoveryCode)
-        guard authenticated.artifactID == opened.artifactID, opened.archive == review.archive,
-            try archives.decode(authenticated.plaintext) == review.archive
-        else { throw DomainValidationError.conflict }
+        try authenticate(opened: opened, review: review, recoveryCode: recoveryCode)
         let identity = NativeRestoreIntentIdentity(operationID: review.operationID, sourceArtifactID: opened.artifactID)
         let context = try protection.seal(encoding.encode(review), identity: identity, recoveryCode: recoveryCode)
         let intent = try NativeProtectedLocalRestore(
@@ -78,18 +87,31 @@ public struct NativeLocalRestoreRecovery: Sendable {
         try await store.retain(intent, review: review)
         return intent
     }
+    public func authenticate(
+        opened: NativeOpenedDataRestore, review: NativeReviewedLocalRestore, recoveryCode: NativeBackupRecoveryCode
+    ) throws {
+        let authenticated = try backup.open(opened.ciphertext, recoveryCode: recoveryCode)
+        guard authenticated.artifactID == opened.artifactID, opened.archive == review.archive,
+            try archives.decode(authenticated.plaintext) == review.archive
+        else { throw DomainValidationError.conflict }
+    }
     public func recover(
         operationID: UUID, recoveryCode: NativeBackupRecoveryCode
     ) async throws -> NativeRecoveredLocalRestore {
         guard let intent = try await store.pendingRestore(operationID: operationID) else {
             throw DomainValidationError.conflict
         }
+        return try recover(intent: intent, recoveryCode: recoveryCode)
+    }
+    public func recover(
+        intent: NativeProtectedLocalRestore, recoveryCode: NativeBackupRecoveryCode
+    ) throws -> NativeRecoveredLocalRestore {
         let authenticated = try backup.open(intent.backupCiphertext, recoveryCode: recoveryCode)
         guard authenticated.artifactID == intent.identity.sourceArtifactID else { throw DomainValidationError.conflict }
         let context = try protection.open(
             intent.protectedContext, identity: intent.identity, recoveryCode: recoveryCode)
         let review = try encoding.decode(context, archive: archives.decode(authenticated.plaintext))
-        guard review.operationID == operationID, review.registry.basis == intent.registryBasis,
+        guard review.operationID == intent.identity.operationID, review.registry.basis == intent.registryBasis,
             review.registry.selectedSpaceID == intent.sourceSpaceID,
             try encoding.digest(review) == intent.canonicalDigest
         else { throw DomainValidationError.conflict }
