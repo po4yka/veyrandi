@@ -115,29 +115,33 @@
                     .disabled(session.isBusy)
                     .accessibilityIdentifier("native.data.export.book.\(book.spaceID.rawValue.uuidString)")
                 }
-                Button {
-                    prepare(.protectedBackup)
-                } label: {
-                    Text.shell("Create encrypted backup")
-                }
-                .accessibilityIdentifier("native.data.backup.new")
-                .disabled(selectedSpaces.isEmpty)
-                Button {
-                    prepare(.json)
-                } label: {
-                    Text.shell("Export readable JSON")
-                }
-                .accessibilityIdentifier("native.data.json.new")
-                .disabled(selectedSpaces.isEmpty)
-                Button {
-                    prepare(.recordCSV)
-                } label: {
-                    Text.shell("Export record CSV")
-                }
-                .accessibilityIdentifier("native.data.csv.new")
-                .disabled(selectedSpaces.isEmpty)
+                creationActions
             }
             .disabled(session.isBusy || !session.canDisclose)
+        }
+
+        @ViewBuilder private var creationActions: some View {
+            Button {
+                prepare(.protectedBackup)
+            } label: {
+                Text.shell("Create encrypted backup")
+            }
+            .accessibilityIdentifier("native.data.backup.new")
+            .disabled(selectedSpaces.isEmpty)
+            Button {
+                prepare(.json)
+            } label: {
+                Text.shell("Export readable JSON")
+            }
+            .accessibilityIdentifier("native.data.json.new")
+            .disabled(selectedSpaces.isEmpty)
+            Button {
+                prepare(.recordCSV)
+            } label: {
+                Text.shell("Export record CSV")
+            }
+            .accessibilityIdentifier("native.data.csv.new")
+            .disabled(selectedSpaces.isEmpty)
         }
 
         private var pendingOriginals: some View {
