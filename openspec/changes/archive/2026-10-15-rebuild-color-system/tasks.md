@@ -170,4 +170,3 @@ TDD applicability: tasks 1, 2, 5.1-5.2, 6.1, 8.1, and 8.4 change tool, mockup ru
 - [x] 10.3 Native: add `ActionCapsuleButtonStyle` (neutral secondary-system-fill capsule, tint label). Apply it to every standalone text action in VeyrandiUI forms and sheets under D11.2, and list each one in evidence.
   - TDD does not apply to this static styling. Instead: run `./tools/build.sh` and the unit lane. Inspect Settings, the setup flow, and one planning form on the Simulator in dark appearance with IC, in Slate and Graphite. Measure the label contrast on the capsule from a screenshot: 4.5:1 or more, and 7:1 or more in IC.
 - [x] 10.4 Integration: run the full Python suite, the color gates, strict validation, and the sweep. Merge into `main`.
-
