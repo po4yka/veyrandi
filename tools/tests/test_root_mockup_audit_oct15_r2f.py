@@ -214,5 +214,7 @@ class AuditOct15FlowsTests(unittest.TestCase):
         self.assert_script("""
             const msgText = (lang) => run("S.lang='" + lang + "'; msg('recOpenPreview', { account: 'Savings', from: '€8,695.00', to: '€8,800.00' })");
             assert.equal(msgText('en'), 'Savings balance after saving: €8,800.00 (now €8,695.00)');
-            assert.ok(/Баланс счёта «Savings» после сохранения: €8,800\\.00 \\(сейчас €8,695\\.00\\)/.test(msgText('ru')));
+            // PC-21: a seeded account name shows in the app language; a typed name stays as typed
+            assert.ok(/Баланс счёта «Сбережения» после сохранения: €8,800\\.00 \\(сейчас €8,695\\.00\\)/.test(msgText('ru')));
+            assert.equal(run("S.lang='ru'; msg('recOpenPreview', { account: 'My stash', from: '€1.00', to: '€2.00' })"), 'Баланс счёта «My stash» после сохранения: €2.00 (сейчас €1.00)');
         """)

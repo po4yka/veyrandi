@@ -1709,7 +1709,8 @@ console.log(JSON.stringify({status: p.getAttribute('data-status'), shown: p.getA
         self.assertEqual(len(lens), 1)
         self.assertEqual((lens[0]['duration'], lens[0]['props']), (350, ['transform']))
         self.assertEqual(lens[0]['easing'], 'cubic-bezier(0.3, 1.2, 0.5, 1)')
-        self.assertEqual([a['cls'] for a in data['a'] if a['cls'] not in ('tab-lens', 'sf')], [], 'no crossfade or slide of the screen body')
+        # a tab symbol (`sf`, with `sf-heavy` on the selected item since R2S-10) may change with the selection; the screen body may not
+        self.assertEqual([a['cls'] for a in data['a'] if a['cls'].split()[0] not in ('tab-lens', 'sf')], [], 'no crossfade or slide of the screen body')
         self.assertEqual(tokens['--mo-ease-select'], 'cubic-bezier(.3,1.2,.5,1)')
 
     def test_the_lens_leaves_one_item_with_one_pill_when_it_lands(self):
