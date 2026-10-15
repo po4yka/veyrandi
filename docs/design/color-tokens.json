@@ -1,5 +1,5 @@
 {
-  "about": "Veyrandi color token source. Stored values only; tools/color_tokens.py writes every copy, checks drift, and runs the gate. Provenance: openspec/changes/rebuild-color-system/candidate-generator.py. Modes: light, dark, icl (Increase Contrast light), icd (Increase Contrast dark).",
+  "about": "Veyrandi color token source. Stored values only; tools/color_tokens.py writes every copy, checks drift, and runs the gate. Provenance: openspec/changes/archive/2026-10-15-rebuild-color-system/candidate-generator.py. Modes: light, dark, icl (Increase Contrast light), icd (Increase Contrast dark).",
   "modes": [
     "light",
     "dark",

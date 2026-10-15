@@ -2889,7 +2889,7 @@ and `openspec/changes/fix-mockup-tab-bar-ios27/`.
 
 ## Color system rebuild (2026-10-13)
 
-Sources: `openspec/changes/rebuild-color-system/` (design D1 to D10, task 8), `docs/design/color-tokens.json`, and DESIGN.md section 9.
+Sources: `openspec/changes/archive/2026-10-15-rebuild-color-system/` (design D1 to D10, task 8), `docs/design/color-tokens.json`, and DESIGN.md section 9.
 
 - Tokens. `tools/color_tokens.py --write --target docs/design/mockups/root-screens.html` writes the region between the `color-tokens:begin css scope=".app" ink-lead=".app.ink:not(.dark){pal} .lead"` and `color-tokens:end css` markers: the system, status, and identity tokens per mode, the palette tokens per `[data-pal]`, the Increase Contrast values in `@media (prefers-contrast: more)`, and the dark values inside the Ink lead. The `color-tokens:begin js` region holds `COLOR_TOKENS`. Do not edit these regions by hand; `--check` reports drift.
 - Hand tokens are component tokens only, in rules before the region (they share no property with it; the device chrome and tab bar tests read the glass tokens from the first `.app` rule), plus `.app.ink:not(.dark) .lead{--bg:var(--lead)}` after it: the glass emulation, edge lines, the tab lens, the menu separator, the lead surfaces (`--lead` `#F2F2F7`, `#1C1C1E`, Ink `#131315`), and the lead aliases (`--lead-ink:var(--label)`, `--lead-ink2`, `--lead-ink3`, `--lead-cap`, `--lead-fill`, `--lead-track`, `--lead-pos`, `--lead-warn`, `--lead-neg`, `--lead-mix`), which the Ink lead resolves again on its sheet.
@@ -3100,7 +3100,7 @@ Sources: `plans/design-audit-2026-10-14.md`, the owner decisions of 2026-10-14, 
 
 ## Color follow-up decisions (2026-10-14)
 
-Sources: `openspec/changes/rebuild-color-system/design.md` D11 and task 10.2, DESIGN.md §5 and §9.
+Sources: `openspec/changes/archive/2026-10-15-rebuild-color-system/design.md` D11 and task 10.2, DESIGN.md §5 and §9.
 
 - Price change (D11.1): the charge stream of Subscription costs draws the price change in the chart ink (`--ink`), not the tint. The mark is an `arrow.up` symbol for an increase or `arrow.down` for a decrease, followed by the new price as text (Video streaming: up arrow, €15.99 from 22 Nov). It sits on a second line of the row under the bar, at the change date. The row label adds "price changes to €15.99 on 22 Nov", and the key reads "an arrow is a price change, with the new price". Native: draw the mark with the chart ink, an SF Symbol, and a `Text` of the new price; keep the tint for interactive controls.
 - Standalone text actions (D11.2): one shared rule, `#stage .act-shape`, gives a capsule (`border-radius:999px`, padding 6 × 14 pt) with `--fill` and a `--tint` label. `#stage` outranks the component rules of the converted buttons. Under Increase Contrast (`prefers-contrast: more`) the capsule drops the fill and draws a 1 px tint outline. `.btn-mini.act-shape` drops the old 1 px outline in the normal contrast. Native: `ActionCapsuleButtonStyle`.

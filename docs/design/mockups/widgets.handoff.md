@@ -331,7 +331,7 @@ the native Live Activity regions.
 
 ## Color system rebuild (2026-10-13)
 
-Sources: `openspec/changes/rebuild-color-system/` (design D1 to D10, task 8) and `docs/design/color-tokens.json`, the single token source.
+Sources: `openspec/changes/archive/2026-10-15-rebuild-color-system/` (design D1 to D10, task 8) and `docs/design/color-tokens.json`, the single token source.
 
 - Token source: the hand token block and the five old palettes are removed. `tools/color_tokens.py --write --target docs/design/mockups/widgets.html` writes the color tokens between the `color-tokens:begin css` markers (light, dark, and the Increase Contrast values in `@media (prefers-contrast: more)`) and the `COLOR_TOKENS` object between the `color-tokens:begin js` markers. Do not edit those regions by hand; `--check` reports drift.
 - Palettes: Slate (default), Sage, Stone, and Graphite. `PALS` and the review panel come from `COLOR_TOKENS` in the token source order. An unknown or removed `pal` (for example `pal=harbor`) selects Slate and the address is written back as `pal=slate`.

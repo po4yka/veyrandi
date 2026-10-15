@@ -1,0 +1,112 @@
+# color-system Specification
+
+## Purpose
+Define the Veyrandi color system: the color layers and their roles, the palette family, the appearance and Increase Contrast values, the contrast floors, the category separation, and the single token source that the design artifacts and native color assets are generated from.
+
+## Requirements
+
+### Requirement: Layered color roles
+
+The color system SHALL assign each color token to one of four layers: system surfaces and labels, palette roles, status colors, or category identity colors. Surfaces SHALL use the Apple semantic color values. A palette change SHALL change only the palette layer, and no surface SHALL change with the palette.
+
+#### Scenario: Change the palette
+
+- **WHEN** a reviewer changes the palette from Slate to Stone in a mockup
+- **THEN** the tint, on-tint, ink, neutral, track, and cover tokens change
+- **AND** the surface, label, status, and category tokens keep their values
+
+#### Scenario: Status meaning across palettes
+
+- **WHEN** an over-budget row renders in any palette
+- **THEN** it uses the negative status color with its symbol and the word Over
+
+### Requirement: Palette family
+
+The system SHALL offer four palettes: Slate, Sage, Stone, and Graphite. Slate SHALL be the default. Each palette SHALL define its roles for light, dark, Increase Contrast light, and Increase Contrast dark. The `pal` review key SHALL accept only these ids, and an unknown value SHALL select Slate.
+
+#### Scenario: Unknown palette id
+
+- **WHEN** a mockup opens with `pal=harbor`
+- **THEN** it renders the Slate palette and writes `pal=slate` to the address
+
+#### Scenario: Settings palette list
+
+- **WHEN** a reviewer opens Settings > Appearance in the root mockup
+- **THEN** it lists Slate, Sage, Stone, and Graphite with Slate marked as the default
+
+### Requirement: Contrast floors
+
+Each text token, including secondary and caption labels, SHALL have at least 4.5:1 contrast on every surface and fill of its mode, and at least 7:1 in Increase Contrast. Graphic tokens SHALL have at least 3:1, and an Increase Contrast value SHALL NOT have less contrast than its normal value. Tertiary labels SHALL appear only on disabled or decorative content. The floors SHALL hold for every palette, appearance, and lead.
+
+#### Scenario: Token below a floor
+
+- **WHEN** a palette tint is edited to 4.2:1 on the dark grouped background
+- **THEN** the token gate fails and names the token, the context, and the measured ratio
+
+#### Scenario: Increase Contrast values
+
+- **WHEN** a mockup renders with `prefers-contrast: more`
+- **THEN** every custom token uses its Increase Contrast value and the 7:1 text floor holds
+
+#### Scenario: Ink lead in the light appearance
+
+- **WHEN** the Ink lead renders in the light appearance
+- **THEN** the tint, on-tint, status, and category tokens inside the lead use their dark-appearance values and meet the floors on the lead surface
+
+### Requirement: Category identity separation
+
+Each category SHALL have one identity color per appearance and contrast mode, taken only from the validated set. A category color SHALL differ from each status color by at least 0.07 and from each chromatic palette tint by at least 0.04 in OKLab. Two category hues SHALL differ by at least 25 degrees in every mode. Under normal vision and simulated protanopia, deuteranopia, and tritanopia, any two category colors, Uncategorized included, SHALL differ by at least 0.035. Category text SHALL use the label color.
+
+#### Scenario: Categories that are too similar
+
+- **WHEN** a category color edit reduces the simulated deuteranopia distance of a pair below 0.035
+- **THEN** the token gate fails and names both categories and the measured distance
+
+#### Scenario: Category chip text
+
+- **WHEN** a summary chip shows a category
+- **THEN** the glyph uses the category color and the chip text uses the label color
+
+### Requirement: Single token source
+
+Every color token value SHALL come from one token source. The design index, every mockup, and the native shell tint colors SHALL match it. A check SHALL report each file and token that differs, and fail. Mockups SHALL stay self-contained and SHALL NOT fetch the source at runtime. Merchant brand colors, shadows, and system-material emulation are not color tokens.
+
+#### Scenario: Hand-edited copy
+
+- **WHEN** a mockup token block differs from the token source
+- **THEN** the token check fails and names the mockup and the token
+
+#### Scenario: Regenerate after a source edit
+
+- **WHEN** a palette tint value changes in the token source and the generator writes every target
+- **THEN** every mockup, the design index, and the native colorsets show the new value and the check passes
+
+### Requirement: Tint roles and non-color cues
+
+The palette tint SHALL mark interactive controls: the prominent action, links, selection, toggles, focus, and in-content icon buttons. It SHALL also mark the current period of a trend line and context covers. On a glass control, the tint SHALL color the background, and the symbol SHALL use the on-tint color. Toolbars and tab bars SHALL stay monochrome. Interactive text and the current period SHALL keep a non-color cue in every palette.
+
+#### Scenario: Graphite links
+
+- **WHEN** an inline link renders in the Graphite palette
+- **THEN** it shows an underline or a chevron in addition to the tint
+
+#### Scenario: Current period of a trend line
+
+- **WHEN** a trend line renders in any palette
+- **THEN** the current period uses the tint with a heavier stroke and an end dot, and earlier periods use the neutral color
+
+#### Scenario: Standalone text action
+
+- **WHEN** a standalone text action such as Save renders in any palette
+- **THEN** it has a capsule shape with the neutral fill and a tint label
+- **AND** under Increase Contrast it has no fill and a tint outline, so its label meets 7:1 on the surface
+
+#### Scenario: Subscription price change
+
+- **WHEN** the subscription charge stream shows a price change
+- **THEN** the mark uses the chart ink with an arrow symbol and the new price as text, and does not use the tint
+
+#### Scenario: Prominent action in the dark appearance
+
+- **WHEN** the Add action renders in the dark appearance
+- **THEN** its background uses the dark tint and its symbol uses the dark on-tint color with at least 4.5:1 contrast

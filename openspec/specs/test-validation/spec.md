@@ -112,9 +112,10 @@ normal CI MUST execute the aggregate lane. Reports MUST identify the scope prove
 
 UI acceptance MUST preserve readable values, usable primary actions, meaningful
 labels, and private spoken values. Contributors SHALL select checks for the
-changed layout, semantics, colors, input, or motion. Exhaustive combinations of
-devices, sizes, themes, palettes, and assistive settings SHALL NOT be required
-for each change. Token metrics SHALL serve as optional diagnostics.
+changed layout, semantics, colors, input, or motion. Exhaustive manual combinations
+of devices, sizes, themes, palettes, and assistive settings SHALL NOT be required
+for each change. The token contrast gate SHALL cover every palette, appearance,
+and contrast mode automatically.
 
 #### Scenario: Adjust spacing
 
@@ -128,24 +129,11 @@ for each change. Token metrics SHALL serve as optional diagnostics.
 - **THEN** acceptance checks the affected accessibility labels, actions, and focus behavior
 - **AND** hidden financial values remain hidden from assistive technology
 
-### Requirement: Advisory contrast reports
+#### Scenario: Change a color token
 
-Contrast acceptance MUST use readable primary text and distinguishable required
-actions on the changed screen. Numeric ratios, hue distances, and separate
-Increase Contrast color overrides SHALL NOT be mandatory acceptance conditions.
-The token reporter SHALL label metric findings as warnings and return success
-for a supported input. Missing or unsupported input MUST still return an error.
-
-#### Scenario: Review low token contrast
-
-- **WHEN** a supported mockup has low contrast, nearby identity and status hues, or no separate contrast override
-- **THEN** the token reporter prints advisory warnings and exits with code 0
-- **AND** the report does not claim that rendered readability has passed
-
-#### Scenario: Invalid report input
-
-- **WHEN** the input is missing or declares no supported token palette
-- **THEN** the token reporter exits with code 2 and names the input problem
+- **WHEN** a change edits a color token
+- **THEN** the token contrast gate runs for every palette, appearance, and contrast mode
+- **AND** the affected screens are rendered in light, dark, and increased contrast
 
 ### Requirement: Identifier-based bounded shell assertions
 UI and end-to-end tests SHALL find shell elements by accessibility identifier and SHALL wait for each element with a bounded timeout. A test SHALL NOT assert existence immediately after launch.
@@ -214,3 +202,27 @@ Tests that write to a Keychain SHALL use a temporary file Keychain that the test
 #### Scenario: Unsigned iOS Simulator host
 - **WHEN** the Simulator unit lane runs the Keychain test suite
 - **THEN** the validation, status-mapping and query tests pass and no test calls the Keychain
+
+### Requirement: Gated contrast reports
+
+The token reporter SHALL offer a gate mode that fails on a token pair below its floor or a category separation below its minimum, as stored in the token source. It SHALL read Increase Contrast values from `prefers-contrast: more` blocks and from `.spec.ic` and `.stage.ic` rules on design index specimens. Unused-token and equal-value findings SHALL stay warnings. The repository check SHALL run the gate on every mockup and the design index.
+
+#### Scenario: Pair below its floor
+
+- **WHEN** a supported mockup has a text token at 4.3:1 on its surface and the gate mode runs
+- **THEN** the token reporter exits with code 1 and names the token, context, and ratio
+
+#### Scenario: All pairs pass
+
+- **WHEN** every token pair meets its floor
+- **THEN** the token reporter exits with code 0 in gate mode
+
+#### Scenario: Advisory run
+
+- **WHEN** the token reporter runs without the gate mode
+- **THEN** it prints the same findings as warnings and exits with code 0
+
+#### Scenario: Invalid report input
+
+- **WHEN** the input is missing or declares no supported token palette
+- **THEN** the token reporter exits with code 2 and names the input problem

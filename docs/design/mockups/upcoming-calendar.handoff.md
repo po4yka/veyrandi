@@ -352,7 +352,7 @@ probe (`tools/native-chrome-probe.sh`, iOS 27.0 Simulator, iPhone 18 Pro Max), a
 
 ## Color system rebuild (2026-10-13)
 
-Sources: `openspec/changes/rebuild-color-system/` (design D1 to D10, task 8) and `docs/design/color-tokens.json`, the single token source.
+Sources: `openspec/changes/archive/2026-10-15-rebuild-color-system/` (design D1 to D10, task 8) and `docs/design/color-tokens.json`, the single token source.
 
 - Token source: the hand token block and the five old palettes (Harbor, Lagoon, Verdant, Twilight, Copper) are removed. `tools/color_tokens.py --write --target docs/design/mockups/upcoming-calendar.html` writes the color tokens between the `color-tokens:begin css` markers (light, dark, and the Increase Contrast values in `@media (prefers-contrast: more)`) and the `COLOR_TOKENS` object between the `color-tokens:begin js` markers. Do not edit those regions by hand; `--check` reports drift.
 - Palettes: Slate (default), Sage, Stone, and Graphite. `PALS` and the review panel come from `COLOR_TOKENS` in the token source order. An unknown or removed `pal` (for example `pal=harbor`) selects Slate and the address is written back as `pal=slate`.
@@ -430,7 +430,7 @@ Checks: `test_calendar_audit_oct14.py` (1 test for the sign, the missing word, a
 
 ## Color follow-up decisions (2026-10-14)
 
-Sources: `openspec/changes/rebuild-color-system/design.md` D11 and task 10.2.
+Sources: `openspec/changes/archive/2026-10-15-rebuild-color-system/design.md` D11 and task 10.2.
 
 - Price change (D11.1): the charge stream of Cost views draws the Netflix price change in the chart ink (`--ink`), not the tint. The mark is an `arrow.up` symbol (`arrow.down` for a decrease) and the new price as text (€13.99 from 22 Nov), on a second line of the row under the bar. The row label adds "price changes to €13.99 on 22 Nov"; the key reads "an arrow is a price change, with the new price".
 - Standalone text actions (D11.2): none in this artifact, so it has no `.act-shape` rule. The links Not a subscription and Show are underlined, Review all has a chevron, Add "q" is the only row in its own rounded container, Yes, I use it, Not really, and Add another have a `--fill2` capsule, Retry and Keep editing are in an alert dialog, and the Add bar is glass. `.spacebtn`, `.btn-mini`, `.tb.add`, and `.btnf` rules have no emitter.
