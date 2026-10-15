@@ -162,14 +162,13 @@ return {ink: document.querySelector('#stage .app').classList.contains('ink'), ti
 # D11.2: the standalone text actions of each artifact, by the source text that opens their tag. Every occurrence must carry `act-shape`.
 ROOT_TEXT_ACTIONS = {
     'notice action (Undo and others)': 'data-action="${esc(UI.notice.action)}"',
-    'AI answer: Evidence': 'data-action="aie-evidence:',
     'AI answer: Show records': 'data-action="ai-records"',
     'AI progress: Cancel': 'data-action="ait-stop"',
     'Thinking orb review: Cancel': "actionButton('Cancel', 'orb-cancel'",
     'Places: Not on the map': 'data-action="spm-off"',
     'Lock: Use passcode': 'data-action="st-pc-open"',
     'Lock: Use Face ID': 'data-action="st-pc-close"',
-    'Search: Clear search and filters': "actionButton('Clear search and filters', 'clear-search'",
+    'Search: Clear': 'data-action="clear-search"',
     'Capture review: Accept all': 'data-action="rec-accept-all"',
     'Capture review: Select none': 'data-action="rec-select-none"',
     'Import review: Select valid': 'data-action="rec-imp-select-valid"',

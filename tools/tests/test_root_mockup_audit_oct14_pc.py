@@ -298,14 +298,15 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
         got = render('root-screens.html', 'screen=planning&frame=1', """
           document.querySelector('[data-action="sub-costs"]').click();
           const box = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10]; };
-          return {ticks: [...document.querySelectorAll('.sv-tick')].map(box), marks: [...document.querySelectorAll('.sv-chg')].map(box), stretched: document.querySelectorAll('.sv-row svg[preserveAspectRatio="none"] circle, .sv-row svg[preserveAspectRatio="none"] path.sv-chg').length};
+          return {ticks: [...document.querySelectorAll('.sv-tick')].map(box), marks: [...document.querySelectorAll('.sv-chg svg')].map(box), stretched: document.querySelectorAll('.sv-row svg[preserveAspectRatio="none"] circle, .sv-row svg[preserveAspectRatio="none"] path.sv-chg').length};
         """)
         self.assertGreater(len(got['ticks']), 50, json.dumps(got)[:300])
         for w, h in got['ticks']:
             self.assertAlmostEqual(w, h, delta=0.6, msg='a charge dot is round: ' + json.dumps([w, h]))
         self.assertEqual(got['stretched'], 0, 'no mark is drawn inside a stretched viewBox')
-        for w, h in got['marks']:
-            self.assertLessEqual(w, 2 * h + 0.5, 'the price-change mark keeps its proportions: ' + json.dumps([w, h]))
+        self.assertTrue(got['marks'], 'a price change has an arrow symbol')
+        for w, h in got['marks']:  # the mark is an arrow symbol and the new price as text (DESIGN.md, 2026-10-14)
+            self.assertLessEqual(w, 2 * h + 0.5, 'the price-change arrow keeps its proportions: ' + json.dumps([w, h]))
 
     # PC-14
     def test_radial_plot_labels_are_44_pt_targets_and_its_ticks_scale_with_the_text(self):
