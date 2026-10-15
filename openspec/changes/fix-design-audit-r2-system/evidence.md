@@ -27,3 +27,9 @@ Entries are added with each commit.
 - Decision (R2S-08): the audit asked the owner; the brief decided it (between words, never inside a word). One word wider than the line ends in an ellipsis, as a native large title does.
 - Found while rendering AX5 and not in R2S: other content still overflows sideways at AX5 (the summary sentence amounts, the Cash flow readout, the ring tile text, the period chevrons at 32 pt wide). A row amount was fixed because the Overview list showed it; the rest is listed as a hand-off.
 - Not run: AX1, a compact AX3 pass of every screen, and sheets other than Add at AX5.
+
+### R2S-10: a second cue for the selected tab (task 3.2)
+
+- Red: `SelectedTabCueTests.test_selected_tab_draws_the_filled_symbol_and_the_others_the_outline` failed on the unchanged file (every item drew the filled variant, so selected and unselected paths were equal, and Planning had no heavier symbol). Green after the change; `test_selected_tab_label_is_heavier_in_a_palette_without_a_hue` checks the 600 against 500 label in Graphite, light and dark.
+- Render: `tab-graphite-light.png` (Planning selected in Graphite, light): the other four items are outlines, Planning is the heavier outline with the 600 label and the lens. Slate, Sage, and Stone keep the tint on the selected item (owner decision 1).
+- Not run: Graphite dark and the other palettes in a render (the cue is in the symbol and the weight, not in a color); VoiceOver reads `aria-current="page"`, unchanged.

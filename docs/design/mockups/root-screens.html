@@ -487,6 +487,7 @@ svg.pace .ann-sym{color:var(--lead-neg);fill:currentColor}
 .tabbar .tab-item .sf{font-size:23.5px}
 .tabbar .tab-item[aria-current=page]{color:var(--tint)}
 .tabbar .tab-item[aria-current=page] span{font-weight:600}
+.tabbar .tab-item .sf.sf-heavy{stroke:currentColor;stroke-width:34;stroke-linejoin:round;paint-order:stroke} /* R2S-10: the selected item has cues that do not depend on color, so Graphite (no hue) still marks it: the filled symbol, a heavier symbol where no filled variant exists (Planning, Analytics), and the 600 label; the lens stays behind it. The stroke is in glyph units (the outlines use a 1000-unit em). */
 /* The lens: a capsule behind the tab that fills its frame (midway to the next tab); at the two bar ends it reaches 4.7 pt from the bar edge,
    as the native iOS 27 tab bar draws it. A pressed tab shows it scaled up. */
 .tabbar .tab-item::before{content:"";position:absolute;top:0;bottom:0;left:0;right:0;border-radius:27px;background:var(--tab-lens);z-index:-1;opacity:0;transition:transform var(--mo-dur-short) var(--mo-ease-select)} /* 27 = the 54 pt capsule, concentric with the 31 pt bar at a 4 pt inset; only the press scales, the lens travel moves the selection */
@@ -5180,7 +5181,7 @@ function toolbar() {
 const stAddButton = () => { const acct = !stOwn() && S.screen === 'capital', label = acct ? tr('Add account') : T('add'); return `<button class="tb add" type="button" data-action="${acct ? 'add-account' : 'add'}" aria-label="${esc(label)}">${sf('plus')}<span>${esc(label)}</span></button>`; }; /* a Capital view without accounts adds an account, as the empty state says */
 function tabbar() {
   if (ipdRegular()) return ipdShellExtras(); /* LANE:ipad: no tab bar at a regular width */
-  return `<nav class="tabbar glass" aria-label="${tr('Sections')}">${Object.entries(SCREENS).map(([id, s]) => `<a class="tab-item" href="#" data-go="${id}" ${id === S.screen ? 'aria-current="page"' : ''}>${sf(s[2])}<span>${T(id)}</span></a>`).join('')}</nav><div class="home"></div>`;
+  return `<nav class="tabbar glass" aria-label="${tr('Sections')}">${Object.entries(SCREENS).map(([id, s]) => `<a class="tab-item" href="#" data-go="${id}" ${id === S.screen ? 'aria-current="page"' : ''}>${id === S.screen ? sf(s[2], s[1] === s[2] ? { cls: 'sf-heavy' } : {}) : sf(s[1])}<span>${T(id)}</span></a>`).join('')}</nav><div class="home"></div>`;
 }
 
 /* All actions below are an offline prototype. They do not save records or call a provider. */

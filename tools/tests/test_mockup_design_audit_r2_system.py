@@ -90,6 +90,36 @@ return {body: cs.getPropertyValue('--ax-body').trim(), title: cs.getPropertyValu
         self.assertAlmostEqual(ax5['h1'] / xxl['h1'], 60 / 40, delta=0.02)
 
 
+class SelectedTabCueTests(unittest.TestCase):
+    """R2S-10: the selected tab has a cue that does not depend on color, so Graphite (no hue) still marks it: the filled symbol, a heavier symbol where no filled variant exists, and a 600 label."""
+
+    def test_selected_tab_draws_the_filled_symbol_and_the_others_the_outline(self):
+        data = browser("""
+const sym = run("Object.fromEntries(Object.entries(SCREENS).map(([id, s]) => [id, {outline: SF[s[1]][5], fill: SF[s[2]][5], hasFill: s[1] !== s[2]}]))");
+const read = () => Object.fromEntries(qa('.tabbar .tab-item').map((a) => [a.dataset.go, {current: a.getAttribute('aria-current') === 'page', path: a.querySelector('svg path').getAttribute('d'), heavy: a.querySelector('svg').classList.contains('sf-heavy')}]));
+const out = {sym, first: read()};
+run("S.screen = 'planning'; render()"); out.planning = read();
+run("S.screen = 'transactions'; render()"); out.transactions = read();
+console.log(JSON.stringify(out));""")
+        sym = data['sym']
+        for state in ('first', 'planning', 'transactions'):
+            for screen, item in data[state].items():
+                with self.subTest(state=state, tab=screen):
+                    self.assertEqual(item['path'], sym[screen]['fill'] if item['current'] else sym[screen]['outline'])
+                    self.assertEqual(item['heavy'], item['current'] and not sym[screen]['hasFill'])
+        self.assertTrue(data['planning']['planning']['heavy'], 'a selected symbol with no filled variant is drawn heavier')
+        self.assertFalse(data['sym']['overview']['outline'] == data['sym']['overview']['fill'])
+
+    def test_selected_tab_label_is_heavier_in_a_palette_without_a_hue(self):
+        cases = [(f'screen=overview&pal=graphite&mode={mode}&frame=1', '', """
+const [cur, other] = [document.querySelector('.tabbar .tab-item[aria-current="page"]'), document.querySelector('.tabbar .tab-item:not([aria-current])')];
+const heavy = cur.querySelector('.sf-heavy');
+return {cur: getComputedStyle(cur.querySelector('span')).fontWeight, other: getComputedStyle(other.querySelector('span')).fontWeight,
+  curPath: cur.querySelector('svg path').getAttribute('d').length, otherPath: other.querySelector('svg path').getAttribute('d').length};""") for mode in ('light', 'dark')]
+        for data in chrome_cases(cases):
+            self.assertEqual((data['cur'], data['other']), ('600', '500'))
+
+
 WORDS = """
 const words = (root) => {
   const broken = [];
