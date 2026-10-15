@@ -14,13 +14,13 @@ struct NativeAnalysisSessionTests {
         #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
         #expect(session.readiness != nil)
         #expect(await model.calls == 0)
-        #expect(await session.review(fixture.request))
+        #expect(await session.review(fixture.request, disclosure: .init(read: fixture.read, hidden: false)))
         guard let prepared = session.prepared else {
             Issue.record("Explicit review did not capture Core facts"); return
         }
         #expect(prepared.facts.first?.balance == .anchored(try Money("100.25", currency: .eur)))
         #expect(await model.calls == 0)
-        #expect(await session.performReviewed())
+        #expect(await session.performReviewed(disclosure: .init(read: fixture.read, hidden: false)))
         guard case .saved(let record, .current) = session.delivery else {
             Issue.record("Saved session delivery absent"); return
         }
@@ -38,8 +38,8 @@ struct NativeAnalysisNextRequestTests {
             service: NativeAnalysisService(
                 repository: AnalysisSessionRepository(fixture.read), model: model, history: AnalysisSessionHistory()))
         #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
-        #expect(await session.review(fixture.request))
-        #expect(await session.performReviewed())
+        #expect(await session.review(fixture.request, disclosure: .init(read: fixture.read, hidden: false)))
+        #expect(await session.performReviewed(disclosure: .init(read: fixture.read, hidden: false)))
         let original = session.history
         #expect(original.count == 1)
         #expect(session.beginNewRequest())
@@ -56,9 +56,9 @@ struct NativeAnalysisNextRequestTests {
             service: NativeAnalysisService(
                 repository: AnalysisSessionRepository(fixture.read), model: model, history: AnalysisSessionHistory()))
         #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
-        #expect(await session.review(fixture.request))
+        #expect(await session.review(fixture.request, disclosure: .init(read: fixture.read, hidden: false)))
         let prepared = session.prepared
-        let run = Task { await session.performReviewed() }
+        let run = Task { await session.performReviewed(disclosure: .init(read: fixture.read, hidden: false)) }
         while await model.calls == 0 { await Task.yield() }
         #expect(session.isRunning)
         #expect(!session.beginNewRequest())
@@ -74,8 +74,8 @@ struct NativeAnalysisNextRequestTests {
             service: NativeAnalysisService(
                 repository: AnalysisSessionRepository(fixture.read), model: model, history: AnalysisSessionHistory()))
         #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
-        #expect(await session.review(fixture.request))
-        #expect(await session.performReviewed())
+        #expect(await session.review(fixture.request, disclosure: .init(read: fixture.read, hidden: false)))
+        #expect(await session.performReviewed(disclosure: .init(read: fixture.read, hidden: false)))
         let delivery = session.delivery, prepared = session.prepared, history = session.history
         let readinessCalls = await model.readinessCalls
         await model.pauseNextReadiness()
@@ -98,8 +98,8 @@ struct NativeAnalysisNextRequestTests {
                 repository: AnalysisSessionRepository(fixture.read), model: model,
                 history: AnalysisSessionHistory(rejectValidated: true)))
         #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
-        #expect(await session.review(fixture.request))
-        #expect(await session.performReviewed())
+        #expect(await session.review(fixture.request, disclosure: .init(read: fixture.read, hidden: false)))
+        #expect(await session.performReviewed(disclosure: .init(read: fixture.read, hidden: false)))
         guard case .historyUnsaved = session.delivery else { Issue.record("Missing actual final-save failure"); return }
         let prepared = session.prepared
         #expect(!session.beginNewRequest())
@@ -115,15 +115,22 @@ struct NativeAnalysisSessionFixture {
     let read: FinancialEngineRead
     let request: NativeAccountAnalysisRequest
 
-    init() throws {
+    init(currencies: [Currency] = [.eur], selectedIndex: Int = 0) throws {
         let space = SpaceID(), owner = try LocalIdentity(displayName: "Synthetic owner")
         let now = Date(), cutoff = try FinancialDate(year: 2026, month: 9, day: 24)
         let metadata = try RecordMetadata(spaceID: space, createdAt: now)
-        let account = try Account(metadata: metadata, name: "Synthetic account", type: .bank)
-        let unit = try AccountUnit(metadata: metadata, account: .init(spaceID: space, id: account.id), currency: .eur)
-        let opening = try AccountOpening(
-            metadata: metadata, unit: unit, amount: Money("100.25", currency: .eur), date: cutoff)
-        let book = try LedgerBook(spaceID: space, accounts: [account], units: [unit], openings: [opening])
+        var book = try LedgerBook(spaceID: space)
+        var unitIDs: [EntityID<AccountUnit>] = []
+        for (index, currency) in currencies.enumerated() {
+            let setup = NativeAccountSetup()
+            let command = try setup.command(
+                .init(
+                    name: "Synthetic account \(index + 1)", type: .bank,
+                    opening: Money("100.25", currency: currency), date: cutoff),
+                spaceID: space, deviceID: UUID(), instant: now)
+            book = try book.applying(command, at: now).book
+            unitIDs.append(setup.unitID)
+        }
         let basis = try CalculationReadBasis(
             spaceID: space, principal: owner.id, storeID: UUID(), storeGeneration: book.generation,
             accessRevision: .init(spaceID: space, generation: .initial))
@@ -145,7 +152,7 @@ struct NativeAnalysisSessionFixture {
         request = .init(
             run: run,
             authorization: .init(consent: consent, conversation: conversation, profile: profile, provider: provider),
-            selectedUnits: [unit.id], cutoff: cutoff)
+            selectedUnits: [unitIDs[selectedIndex]], cutoff: cutoff)
     }
 }
 
@@ -199,5 +206,61 @@ private actor AnalysisSessionHistory: NativeAnalysisHistoryStore {
             records[index] = accepted; return accepted
         }
         records.append(record); return record
+    }
+}
+
+@MainActor
+struct NativeAnalysisAmbiguousAccountTests {
+    @Test func hiddenSameCurrencyContextRequiresExplicitRevealWithoutClearingOriginalReview() async throws {
+        let fixture = try NativeAnalysisSessionFixture(currencies: [.eur, .eur], selectedIndex: 1)
+        let model = AnalysisSessionModel(), history = AnalysisSessionHistory()
+        let session = NativeAnalysisSession(
+            service: NativeAnalysisService(
+                repository: AnalysisSessionRepository(fixture.read), model: model, history: history))
+        let shell = ShellState(space: .personal(locale: .init(identifier: "en_US")))
+        shell.setAmountsHidden(true)
+        let hidden = NativeAnalysisAccountDisclosure(read: fixture.read, hidden: shell.amountsHidden)
+        #expect(fixture.read.ledger.journal.count == 2)
+        #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
+        #expect(hidden.requiresReveal(fixture.request.selectedUnits))
+        #expect(!(await session.review(fixture.request, disclosure: hidden)))
+        #expect(session.prepared == nil)
+        #expect(await model.calls == 0)
+        shell.setAmountsHidden(false)
+        let visible = NativeAnalysisAccountDisclosure(read: fixture.read, hidden: shell.amountsHidden)
+        #expect(await session.review(fixture.request, disclosure: visible))
+        let original = try #require(session.prepared)
+        #expect(original.facts.map(\.unit.id) == Array(fixture.request.selectedUnits))
+        shell.setAmountsHidden(true)
+        #expect(!(await session.performReviewed(disclosure: .init(read: fixture.read, hidden: shell.amountsHidden))))
+        #expect(session.prepared == original)
+        #expect(session.history.isEmpty)
+        #expect(await model.calls == 0)
+        shell.setAmountsHidden(false)
+        #expect(await session.performReviewed(disclosure: .init(read: fixture.read, hidden: shell.amountsHidden)))
+        let saved = session.history
+        #expect(saved.count == 1)
+        #expect(saved.first?.prepared == original)
+        #expect(await model.calls == 1)
+        #expect(session.beginNewRequest())
+        #expect(!(await session.review(fixture.request, disclosure: hidden)))
+        #expect(session.history == saved)
+        #expect(await model.calls == 1)
+    }
+
+    @Test(arguments: [[Currency.eur], [.eur, .usd]])
+    func hiddenUnambiguousContextsRemainUsable(currencies: [Currency]) async throws {
+        let fixture = try NativeAnalysisSessionFixture(currencies: currencies)
+        let model = AnalysisSessionModel()
+        let session = NativeAnalysisSession(
+            service: NativeAnalysisService(
+                repository: AnalysisSessionRepository(fixture.read), model: model, history: AnalysisSessionHistory()))
+        let hidden = NativeAnalysisAccountDisclosure(read: fixture.read, hidden: true)
+        #expect(!hidden.requiresReveal(fixture.request.selectedUnits))
+        #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
+        #expect(await session.review(fixture.request, disclosure: hidden))
+        #expect(await session.performReviewed(disclosure: hidden))
+        #expect(session.history.first?.prepared.facts.map(\.unit.id) == Array(fixture.request.selectedUnits))
+        #expect(await model.calls == 1)
     }
 }

@@ -41,19 +41,30 @@ public final class NativeAnalysisSession {
     }
 
     @discardableResult
-    public func review(_ request: NativeAccountAnalysisRequest) async -> Bool {
-        guard !isLoading, !isRunning, request.run.metadata.spaceID == scope else { return false }
+    public func review(
+        _ request: NativeAccountAnalysisRequest, disclosure: NativeAnalysisAccountDisclosure
+    ) async -> Bool {
+        guard !isLoading, !isRunning, request.run.metadata.spaceID == scope,
+            disclosure.basis.spaceID == scope, disclosure.basis.principal == request.authorization.consent.owner,
+            disclosure.permits(request.selectedUnits)
+        else { return false }
         isLoading = true
         defer { isLoading = false }
         prepared = nil; delivery = nil
-        do { prepared = try await service.prepare(request); failure = nil; return true } catch {
+        do {
+            let candidate = try await service.prepare(request)
+            guard candidate.source == disclosure.basis else { return false }
+            prepared = candidate; failure = nil; return true
+        } catch {
             failure = .request(error as? NativeAnalysisFailure ?? .accessChanged); return false
         }
     }
 
     @discardableResult
-    public func performReviewed() async -> Bool {
-        guard let prepared, !isLoading, !isRunning else { return false }
+    public func performReviewed(disclosure: NativeAnalysisAccountDisclosure) async -> Bool {
+        guard let prepared, !isLoading, !isRunning,
+            disclosure.basis == prepared.source, disclosure.permits(prepared.request.selectedUnits)
+        else { return false }
         isRunning = true; stopRequested = false; failure = nil; delivery = nil
         defer { isRunning = false; stopRequested = false; active = nil }
         let task = Task { try await service.perform(prepared) }

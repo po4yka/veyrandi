@@ -7,6 +7,7 @@
     /// The bounded account-summary route. Model output cannot apply a financial command.
     struct AskAIPage: View {
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(ShellState.self) private var shell
         @Environment(\.nativeAnalysisSession) private var session
         @Environment(\.scenePhase) private var scenePhase
         @Environment(\.nativePalette) private var palette
@@ -21,6 +22,19 @@
 
         private var busy: Bool { session?.isLoading == true || session?.isRunning == true }
         private var ready: Bool { if case .available = session?.readiness { true } else { false } }
+
+        private var disclosure: NativeAnalysisAccountDisclosure? {
+            ledger.financialRead.map { .init(read: $0, hidden: hidden) }
+        }
+
+        private var hiddenChoicesNeedReveal: Bool {
+            let allUnits = Set(ledger.financialRead?.ledger.units.map(\.id) ?? [])
+            return disclosure?.requiresReveal(allUnits) ?? false
+        }
+
+        private var selectedNeedsReveal: Bool {
+            disclosure?.requiresReveal(session?.prepared?.request.selectedUnits ?? units) ?? true
+        }
 
         var body: some View {
             ScrollViewReader { proxy in
@@ -66,8 +80,12 @@
                                 }
                                 .buttonStyle(.actionCapsule)
                                 .accessibilityIdentifier("native.analysis.changeContext")
-                                primary("Generate summary", id: "native.analysis.generate") {
-                                    Task { await session.performReviewed() }
+                                if selectedNeedsReveal { revealAccounts }
+                                primary(
+                                    "Generate summary", id: "native.analysis.generate", enabled: !selectedNeedsReveal
+                                ) {
+                                    guard let disclosure else { return }
+                                    Task { await session.performReviewed(disclosure: disclosure) }
                                 }
                             } header: {
                                 Text.shell("Reviewed account facts").accessibilityIdentifier("native.analysis.prepared")
@@ -129,14 +147,17 @@
                             }
                         }
                         .accessibilityIdentifier("native.analysis.unit.\(unit.id.rawValue)")
+                        .disabled(disclosure?.requiresReveal([unit.id]) ?? true)
                     }
                 }
+                if hiddenChoicesNeedReveal { revealAccounts }
                 DatePicker(selection: $date, in: ...Date(), displayedComponents: .date) { Text.shell("Balance date") }
                 NativeAnalysisQuestionMenu(question: $question)
                 Toggle(isOn: $consent) { Text.shell("I approve this account-only context.") }
                     .accessibilityIdentifier("native.analysis.consent")
                 primary(
-                    "Review account context", id: "native.analysis.review", enabled: consent && !units.isEmpty && ready,
+                    "Review account context", id: "native.analysis.review",
+                    enabled: consent && !units.isEmpty && ready && !selectedNeedsReveal,
                     action: review)
             } header: {
                 Text.shell("Choose account context").accessibilityIdentifier("native.analysis.context")
@@ -151,6 +172,19 @@
             .disabled(busy)
         }
 
+        private var revealAccounts: some View {
+            VStack(alignment: .leading, spacing: 8) {
+                Text.shell("Multiple accounts use this currency. Show account details to choose the right account.")
+                Button {
+                    shell.setAmountsHidden(false)
+                } label: {
+                    Text.shell("Show account details")
+                }
+                .buttonStyle(.actionCapsule)
+                .disabled(busy).accessibilityIdentifier("native.analysis.revealAccounts")
+            }
+        }
+
         private var failure: some View {
             Section {
                 Text.shell(
@@ -161,6 +195,9 @@
             }
         }
 
+    }
+
+    extension AskAIPage {
         private func selection(_ id: EntityID<AccountUnit>) -> Binding<Bool> {
             .init(
                 get: { units.contains(id) },
@@ -170,11 +207,13 @@
         private func reload() { Task { await session?.load(spaceID: ledger.spaceID, language: language) } }
         private func retryHistory() { Task { await session?.retryHistory() } }
         private func review() {
-            guard consent, let read = ledger.financialRead, let cutoff = NativeAnalysisConsent.day(date) else { return }
+            guard consent, !selectedNeedsReveal, let disclosure, let read = ledger.financialRead,
+                let cutoff = NativeAnalysisConsent.day(date)
+            else { return }
             do {
                 let request = try NativeAnalysisConsent.request(
                     read: read, units: units, cutoff: cutoff, language: language, question: question)
-                Task { await session?.review(request) }
+                Task { await session?.review(request, disclosure: disclosure) }
             } catch { invalid = true }
         }
         private func primary(

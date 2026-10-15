@@ -13218,6 +13218,23 @@
           }
         }
       }
+    },
+    "Multiple accounts use this currency. Show account details to choose the right account." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Multiple accounts use this currency. Show account details to choose the right account."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Несколько счетов используют эту валюту. Покажите данные счетов, чтобы выбрать нужный счёт."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
