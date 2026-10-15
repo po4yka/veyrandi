@@ -680,6 +680,7 @@ click('entry-account'); const names = qa('[role="dialog"] [role="radio"]').map((
 type('entry-amount', '15'); type('entry-payee', 'Hardware store');
 click('entry-save'); const saved = dialog();
 click('rec-done');
+run("S.screen = 'transactions'; render()"); /* R3B-01: the records of the space are listed on Transactions; Overview summarizes them */
 const screen = q('#scroll').textContent;
 run("S.screen = 'capital'; render()");
 const capital = q('#scroll').textContent;
@@ -1245,6 +1246,7 @@ type('entry-amount', '30');
 click('entry-save');
 const saved = dialog();
 click('rec-done');
+run("S.screen = 'transactions'; render()"); /* R3B-01: the records of the space are listed on Transactions; Overview summarizes them */
 const screen = q('#scroll').textContent;
 run("S.screen = 'capital'; render()");
 const capital = q('#scroll').textContent;

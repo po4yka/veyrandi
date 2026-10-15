@@ -3607,7 +3607,7 @@ function overviewScreen(mode) {
   const html = (id) => (id === 'cashflow' ? sec({ title: 'Cash flow', body: `<div class="cashflow">${overviewCash(mode)}</div>` }) : blocks[id]());
   const lead = first === 'cashflow' ? overviewCash(mode) : first ? ovGroupTiles([[first, html(first)]]) : `<p class="private-note">${tr("All dashboard blocks are hidden. Source records remain available in their sections.")}</p>`;
   return `<div class="lead">${head}${lead}</div><div class="page">${ovGroupTiles(rest.map((id) => [id, html(id)]))}
-    <div class="center" style="padding:18px 0 10px"><button class="btnf" type="button" data-action="customize">${sf('slider.horizontal.3')} ${tr('Customize Overview')}</button></div></div>`;
+    ${D.spaceId ? '' : `<div class="center" style="padding:18px 0 10px"><button class="btnf" type="button" data-action="customize">${sf('slider.horizontal.3')} ${tr('Customize Overview')}</button></div>`}</div>`; /* R3B-01: the arrangement of a space is the default one until a layout per space persists */
 }
 function valuationBasis() {
   if (hiddenAmounts) { showSheet(() => 'Valuation basis',() => ''); return; }
@@ -3965,7 +3965,12 @@ function categoryBreakdown(cats, total, scope, origin, lead = false) {
   return `<div id="category-chart-${origin}" role="group" aria-label="${esc(tr("Recorded expense by category"))}" aria-describedby="${valuesId}"><div class="strip${lead ? ' lead-strip' : ''}" aria-hidden="true">${strip}</div>${categoryBasis()}</div>${categoryValues(group.shown, total, scope, origin, valuesId, group, false)}`;
 }
 /* The blocks of each mode, as builders; a block a mode cannot show truthfully is absent. Hidden mode has its own rows and the tile tracks. An empty period keeps the blocks whose values do not come from the period's records: accounts, upcoming, the context, and the net worth, liabilities, assets, and goal tiles; Week and Top spending show their empty states. */
+const OV_SPACE_BLOCKS = ['accounts', 'categories', 'week', 'spending']; /* R3B-01: the blocks that a space with records can fill from its own records; Upcoming, Context, Insight, and the Net worth, Liabilities, Assets, and Goal tiles need data that the space does not have yet */
 function overviewBlocks(mode = 'normal') {
+  const all = overviewBlocksAll(mode);
+  return D.spaceId ? Object.fromEntries(Object.entries(all).filter(([id]) => OV_SPACE_BLOCKS.includes(id))) : all;
+}
+function overviewBlocksAll(mode = 'normal') {
   const normal = {
     accounts: () => accountsSection(),
     upcoming: () => sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>· ${countText(D.upcoming.length, 'payment', 'payments', 'платёж', 'платежа', 'платежей')} ${tr("· 14 days")}</small>`, body: `${upcomingRunway()}${plannedCap()}<div class="rows">${D.upcoming.slice(0, 3).map((u) => upRow(u)).join('')}</div>
@@ -3980,7 +3985,7 @@ function overviewBlocks(mode = 'normal') {
   if (mode !== 'hidden') return normal;
   const hidden = (items, lead) => `<div class="rows">${items.map((x) => row({ lead: lead(x), t: esc(acctLabel(x.n)), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
   return {
-    accounts: () => sec({ title: 'Accounts', chev: false, body: hidden([...D.accounts, ...stSpace('personal').accounts.map((a) => ({ n: a.name, ic: ST_ACCT_ICON[a.type] }))], (x) => `<div class="g">${lc(x.ic)}</div>`) }),
+    accounts: () => sec({ title: 'Accounts', chev: false, body: hidden([...D.accounts, ...stSpace(D.spaceId || 'personal').accounts.map((a) => ({ n: a.name, ic: ST_ACCT_ICON[a.type] }))], (x) => `<div class="g">${lc(x.ic)}</div>`) }),
     upcoming: () => sec({ title: 'Upcoming', chev: false, body: `${upcomingRunway()}${plannedCap()}<div class="rows">${D.upcoming.slice(0, 3).map((u) => row({ lead: glyph(u.c, { ring: true }), t: esc(upName(u)), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)}`, chev: false, route: u.planId ? `rec-plan:${u.planId}:${u.planDate}` /* LANE:occurrences */ : 'private-detail' })).join('')}</div>` }),
     context: normal.context,
     ...Object.fromEntries(OV_TILES.map((id) => [id, () => ovHiddenTile(id)])),
@@ -4399,7 +4404,7 @@ function accountsSection(o = {}) {
   const deficits = D.accounts.filter(accountDeficit);
   const deficitSum = r2(deficits.reduce((s, a) => s + (a.v ?? 0), 0));
   const total = recAccountsTotal(); /* LANE:records: an account added in this preview joins the list and the section total */
-  return sec({ title: 'Accounts', right: approxTotal(total, approx), body: `${o.share ? capShareTrack(total, capAssetShares()[0]) : ''}<div class="rows">${recAccountRows()}</div>${deficits.length ? `<p class="secfoot">${msg('deficitsLine', { amount: fmt(deficitSum), count: countText(deficits.length, 'account', 'accounts', 'счёт', 'счёта', 'счетов') })}</p>` : ''}` });
+  return sec({ title: 'Accounts', right: D.spaceId && recAccounts().filter((a) => !a.debt).length < 2 ? '' : approxTotal(total, approx), body: `${o.share ? capShareTrack(total, capAssetShares()[0]) : ''}<div class="rows">${recAccountRows()}</div>${deficits.length ? `<p class="secfoot">${msg('deficitsLine', { amount: fmt(deficitSum), count: countText(deficits.length, 'account', 'accounts', 'счёт', 'счёта', 'счетов') })}</p>` : ''}` });
 }
 /* Capital as a balance sheet (signature move 1): the Assets group holds Accounts and Investments, the Liabilities group holds Debts. Each block carries a 4 pt share-of-assets track under its header. A missing total or hidden mode keeps the track and drops the fill and the text. */
 function capShareTrack(part, whole) { /* whole: the share from capAssetShares when the part belongs to the asset total */
@@ -4508,14 +4513,14 @@ function screenAnalytics() {
     ${analysisComparisonCard()}
     ${categoryBreakdown(cats, expense, scope, 'analytics', true)}
   </div>`;
-  const insights = anInsightsSection(); /* LANE:analytics: the lead fact card and the fact rows route to their insight pages */
+  const insights = D.spaceId ? '' : anInsightsSection(); /* LANE:analytics: the lead fact card and the fact rows route to their insight pages; R3B-01: the facts, the story, the places, and the trips are Personal reports until a space has its own */
   const reports = sec({ title: 'Reports', chev: false, body: `<div class="rows">
       ${row({ lead: `<div class="g tile neutral">${sf('chart.bar')}</div>`, t: tr("Cash flow"), s: `${esc(scope.caption)} · ${msg('differenceValue', {amount:(recApprox(records) ? '≈\u00a0' : '') + fmt((actualSum(records,1)-actualSum(records,-1))/100,'EUR',{sign:true})})}`, route: 'analytics-flow' })}
       ${row({ lead: `<div class="g tile neutral">${sf('chart.pie')}</div>`, t: tr("Categories"), s: `${esc(scope.caption)} · ${cats.length ? msg('categoryLeads', {category:esc(categoryName(cats[0][0])),amount:fmt(cats[0][1])}) : tr('No recorded expense in this scope.')}`, route: 'analytics-categories' })}
-      ${row({ lead: `<div class="g tile neutral">${sf('doc.text')}</div>`, t: tr("September story"), s: msg('anStoryRow', { date: anToday() }), route: 'story-page' })}
+      ${D.spaceId ? '' : `${row({ lead: `<div class="g tile neutral">${sf('doc.text')}</div>`, t: tr("September story"), s: msg('anStoryRow', { date: anToday() }), route: 'story-page' })}
       ${row({ lead: `<div class="g tile neutral">${sf('map')}</div>`, t: tr('Places'), s: anPlacesLine(), route: 'places-page' })}
       ${row({ lead: entityMark({ icon: 'luggage', neutral: true, ctx: true }), key: 'context:tbilisi-trip', t: tr("Trips and events"), s: tr("Tbilisi trip · planned") })}
-      ${AN_REPORT_ROWS.map(([icon, title, action]) => row({ lead: `<div class="g tile neutral">${lc(icon)}</div>`, t: tr(title), route: action })).join('')}
+      ${AN_REPORT_ROWS.map(([icon, title, action]) => row({ lead: `<div class="g tile neutral">${lc(icon)}</div>`, t: tr(title), route: action })).join('')}`}
     </div>` });
   return `${lead}<div class="page">${insights}${reports}</div>`;
 }
@@ -5199,7 +5204,8 @@ function readHash() {
   if (['full', 'reduced'].includes(h.get('motion'))) S.motion = h.get('motion');
   S.glass = GLASS_STATES.includes(h.get('glass')) ? h.get('glass') : 'regular';
   S.glassfx = h.get('glassfx') === 'on' ? 'on' : 'off';
-  stSetSpaces(h.get('spaces') === 'persisted' ? 'persisted' : 'one');
+  stSetSpaces(['persisted', 'records'].includes(h.get('spaces')) ? h.get('spaces') : 'one');
+  if (S.spaces === 'records' && h.get('space') && stSpace(h.get('space'))) { ST.space = h.get('space'); UI.page = null; } /* the address key space opens one of the spaces of the scenario */
 }
 function writeHash() {
   const h = new URLSearchParams({ screen: S.screen, mode: S.dark ? 'dark' : 'light', pal: S.pal, size: S.ax || S.size, lead: S.lead, lang: S.lang, chips: S.chips, detail: S.detail });
@@ -6091,7 +6097,7 @@ function privateScreen() {
   if (S.screen === 'capital') return privateCapital();
   if (S.screen === 'overview') return privateOverview();
   const names = S.screen === 'capital' || S.screen === 'overview' ? D.accounts.map((x) => x.n) : S.screen === 'planning' ? D.upcoming.map((x) => x.n) : S.screen === 'transactions' ? filteredRecords().map((x) => x.title) : [];
-  return `<div class="lead">${trow(T(S.screen), S.screen === 'capital' ? asof(fixtureDate('24 Sep')) : stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div>${S.screen === 'transactions' ? `${capHtml(`${tr('Difference')} · ${dateRange(1, TODAY.d)}`)}` : ''}<p class="private-note">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p>${S.screen === 'overview' && UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? (UI.flow === 'Flow' ? hiddenFlowChart() : hiddenCashChart()) : ''}</div>${S.screen === 'transactions' ? `<div class="rec-tools">${recordSearchBar()}${recordFilters()}</div>` : ''}<div class="page">${S.screen === 'analytics' ? privateAnalytics() : ''}${S.screen === 'transactions' ? recSelectBar() : ''}${S.screen === 'transactions' && !names.length ? `<p class="private-note">${tr("No matching records. Amount matching is off while amounts are hidden.")}</p>` : ''}${S.screen === 'transactions' ? recPrivateRows(names) : names.map((name) => row({ t: esc(name), s: tr("Amounts are hidden"), route: 'private-detail' })).join('')}${S.screen === 'transactions' ? recBatchBar() : ''}</div>`; /* LANE:records: names and words only; Select mode keeps its checkboxes */
+  return `<div class="lead">${trow(T(S.screen), S.screen === 'capital' ? asof(fixtureDate('24 Sep')) : stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div>${S.screen === 'transactions' ? `${capHtml(`${tr('Difference')} · ${dateRange(1, TODAY.d)}`)}` : ''}<p class="private-note">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p>${S.screen === 'overview' && UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? (UI.flow === 'Flow' ? hiddenFlowChart() : hiddenCashChart()) : ''}</div>${recNoticeMarkup()}${S.screen === 'transactions' ? `<div class="rec-tools">${recordSearchBar()}${recordFilters()}</div>` : ''}<div class="page">${S.screen === 'analytics' ? privateAnalytics() : ''}${S.screen === 'transactions' ? recSelectBar() : ''}${S.screen === 'transactions' && !names.length ? `<p class="private-note">${tr("No matching records. Amount matching is off while amounts are hidden.")}</p>` : ''}${S.screen === 'transactions' ? recPrivateRows(names) : names.map((name) => row({ t: esc(name), s: tr("Amounts are hidden"), route: 'private-detail' })).join('')}${S.screen === 'transactions' ? recBatchBar() : ''}</div>`; /* LANE:records: names and words only; Select mode keeps its checkboxes */
 }
 const sheetValue = (value) => typeof value === 'function' ? value() : value;
 /* R2F-27: a short sheet keeps its content height: the explanation of an unavailable method, and the result of an import or an export that opened on its own (a level of the Settings stack keeps the shared large detent) */
@@ -7943,14 +7949,21 @@ const ST = {
 };
 /* DESIGN.md §3 (2026-10-08): while spaces do not persist, the app has the active space only, with no switching, New space, or Join. The review panel opens the persisted-space flows of the later change (address key spaces=persisted); other spaces wait here, nothing is deleted. */
 const ST_LATER = ST.spaces.splice(1);
-const stPersist = () => S.spaces === 'persisted';
+/* R3B-01: a shared space that holds records (Family), offered by the review scenario Persisted spaces with records (address key spaces=records). Its name and its account are seeded fixture names, so they show in the app language; the records join REC.ledger when the space opens (recSeedSpace). */
+const ST_FAMILY = { id: 'family', name: 'Family', seed: true, shared: true, members: [{ id: 'you', role: 'Owner' }, { id: 'anna', name: 'Anna', role: 'Editor' }], invites: [], ...stData(), accounts: [{ id: 'fa1', name: 'Family account', type: 'bank', cur: 'EUR', balance: 2200, openDate: '2026-09-01' }], defaultAccount: 'Family account' };
+const stPersist = () => S.spaces !== 'one';
 function stSetSpaces(mode) {
   if (mode === S.spaces) return;
-  S.spaces = mode;
-  if (mode === 'persisted') { ST.spaces.push(...ST_LATER.splice(0)); return; }
+  const from = S.spaces; S.spaces = mode;
+  if (mode !== 'one') {
+    if (from === 'one') ST.spaces.push(...ST_LATER.splice(0));
+    if (mode === 'records' && !ST.spaces.includes(ST_FAMILY)) ST.spaces.push(ST_FAMILY); /* R3B-01: the seeded shared space that holds records */
+    if (mode === 'persisted' && ST.spaces.includes(ST_FAMILY)) { if (ST.space === 'family') { resetTransient(); ST.space = 'personal'; UI.page = null; } ST.spaces = ST.spaces.filter((x) => x !== ST_FAMILY); }
+    return;
+  }
   resetTransient(); ST.creating = false; ST.join = null; ST.invite = null; /* an open create, join, or invite flow belongs to the persisted scenario */
   if (ST.space !== 'personal') { ST.space = 'personal'; UI.page = null; }
-  ST_LATER.push(...ST.spaces.filter((x) => x.id !== 'personal')); ST.spaces = ST.spaces.filter((x) => x.id === 'personal');
+  ST_LATER.push(...ST.spaces.filter((x) => x.id !== 'personal' && x !== ST_FAMILY)); ST.spaces = ST.spaces.filter((x) => x.id === 'personal');
 }
 const ST_ROLES = ['Administrator', 'Editor', 'Viewer'];
 const ST_RIGHTS = { Owner: 'Full control, including members and deletion of the space.', Administrator: 'Can add, edit, and delete any record. Can invite and export.', Editor: 'Can add records and edit any record. Cannot invite or export.', Viewer: 'Can read records. Cannot change them.' };
@@ -7963,7 +7976,7 @@ const stLimitLine = () => stRole() === 'Viewer' ? msg('stViewerLine', { role: tr
 Object.assign(MESSAGES, { stReadOnlyStatus: ['Read-only space. Your role is {role}.', 'Пространство только для чтения. Ваша роль: {role}.'] }); /* R2F-07: the first two sentences of stViewerLine */
 Object.assign(RU_COPY, { 'Ask the owner for edit access.': 'Попросите у владельца доступ на изменение.' });
 const stReadOnlyStatus = () => stRole() === 'Viewer' ? msg('stReadOnlyStatus', { role: tr(stRole()) }) : tr('Read-only space'); /* the Read-only review option keeps the plain label */
-const stName = (sp) => sp.name ?? L10N[S.lang].space; /* Personal is app copy; a typed name stays exactly as entered (DESIGN.md §2) */
+const stName = (sp) => sp.seed ? tr(sp.name) : sp.name ?? L10N[S.lang].space; /* a seeded space (Family) shows in the app language */ /* Personal is app copy; a typed name stays exactly as entered (DESIGN.md §2) */
 const stGraphemes = (t) => typeof Intl !== 'undefined' && Intl.Segmenter ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(t), (x) => x.segment) : Array.from(t); /* a flag or a ZWJ emoji is one grapheme; Array.from alone would split it */
 const stInitial = (t) => (stGraphemes(String(t).trim())[0] || '').toLocaleUpperCase(appLocale());
 /* the monogram is one letter; spaces that would share it get two (the first letters of the first two words, or the first two graphemes), then three */
@@ -7971,6 +7984,7 @@ function stMono(sp, k) { const t = stName(sp).trim(), w = t.split(/\s+/).filter(
 const stMonoOf = (sp) => { for (const k of [1, 2]) if (!ST.spaces.some((x) => x !== sp && stMono(x, k) === stMono(sp, k))) return stMono(sp, k); return stMono(sp, 3); };
 const stAv = (sp, cls = '') => { const m = stMonoOf(sp), n = Math.min(stGraphemes(m).length, 3); return `<span class="av${cls}${n > 1 ? ' m' + n : ''}" aria-hidden="true">${esc(m)}</span>`; };
 const stDate = (iso) => fixtureDate(isoLabel(iso));
+const stMemberName = (m, sp = stSpace()) => m.id === 'you' ? tr('You') : sp.seed ? tr(m.name) : m.name; /* a member of the seeded space shows in the app language; a typed name stays as typed */
 const stMark = (m) => m.id === 'you' ? `<span class="ic st-me">${sf('person.circle')}</span>` : `<span class="tp-mk" aria-hidden="true">${esc(stInitial(m.name))}</span>`;
 const stSpaceLine = (sp) => sp.shared ? msg('stSharedLine', { count: countText(sp.members.length, 'member', 'members', 'участник', 'участника', 'участников') }) : tr('Private · only you');
 const stSyncNow = () => ST.icloud ? ST.sync : 'off'; /* with iCloud sync off, no queue or conflict is shown */
@@ -8251,8 +8265,8 @@ function stAiConsent(route) {
 function stMembersPage() {
   const sp = stSpace(), rw = !isReadOnly(), owner = rw && stRole(sp) === 'Owner', inviter = rw && ['Owner', 'Administrator'].includes(stRole(sp)); /* ST_RIGHTS: an Administrator can invite; only the Owner changes roles */
   if (!sp.shared) return stGroup('', [stCell('You', { lead: stMark({ id: 'you' }), sub: esc(tr('Owner')) })], { foot: esc(msg('stPrivateFoot', { space: stName(sp) })) }) + (stPersist() ? stGroup('', [stCell('New shared space', { icon: 'person.badge.plus', cls: 'action', action: 'st-new' })]) : '');
-  const members = sp.members.map((m) => stCell(m.id === 'you' ? tr('You') : esc(m.name), { raw: true, lead: stMark(m), sub: esc(tr(m.role)) /* R2F-21: the rights of a role sit on the role page, once */, action: owner && m.id !== 'you' ? 'st-role:' + m.id : undefined }));
-  const invites = sp.invites.map((x) => stCell('Invitation link', { icon: 'link', sub: esc(msg('stInviteLine', { role: tr(x.role), date: stDate(x.expires), n: x.n })), action: inviter ? 'st-revoke:' + x.id : undefined, chev: false, aria: inviter ? msg('stRevokeLabel', { role: tr(x.role), date: stDate(x.expires), n: x.n }) : undefined }));
+  const members = sp.members.map((m) => stCell(esc(stMemberName(m, sp)), { raw: true, lead: stMark(m), sub: esc(tr(m.role)) /* R2F-21: the rights of a role sit on the role page, once */, action: owner && m.id !== 'you' ? 'st-role:' + m.id : undefined }));
+  const invites = sp.invites.map((x) => stCell(esc(msg('stInviteNumber', { n: x.n })), { raw: true, icon: 'link', sub: esc(msg('stInviteLine', { role: tr(x.role), date: stDate(x.expires) })), action: inviter ? 'st-revoke:' + x.id : undefined, chev: false, aria: inviter ? msg('stRevokeLabel', { role: tr(x.role), date: stDate(x.expires), n: x.n }) : undefined }));
   const foot = esc(tr('Members see only this space. Their personal spaces stay private.'));
   return stGroup(esc(tr('Members')), members, inviter ? {} : { foot }) + (inviter ? stGroup(esc(tr('Invitations')), [...invites, stCell('Invite someone', { icon: 'person.badge.plus', cls: 'action', action: 'st-invite' })], { foot }) : '') /* R2F-21: a person who cannot invite sees no invitation links */
     + stGroup('', [stCell(esc(msg('stLeave', { space: stName(sp) })), { raw: true, cls: 'danger', action: 'st-leave' })]);
@@ -8266,7 +8280,7 @@ function stRolePage(id) {
 function stInvitePage() {
   const inv = ST.invite || (ST.invite = { role: 'Viewer', created: false }), sp = stSpace();
   if (inv.created) return `<div class="banner" role="status"><b>${esc(tr('Invitation created'))}</b><br>${esc(msg('stInviteCreated', { space: stName(sp) }))}</div>`
-    + stGroup(esc(tr('Invitation link')), [stCell(esc(inv.link), { raw: true, icon: 'link', sub: esc(msg('stInviteLine', { role: tr(inv.made.role), date: stDate(inv.made.expires), n: inv.made.n })) }), stCell('Copy link', { icon: 'doc.on.doc', cls: 'action', action: 'st-copy-link' }), stCell('Share the link', { icon: 'square.and.arrow.up', cls: 'action', action: 'st-share-link' })], { foot: esc(tr('Share opens the share sheet.')) })
+    + stGroup(esc(tr('Invitation link')), [stCell(esc(inv.link), { raw: true, icon: 'link', sub: esc(msg('stInviteLine', { role: tr(inv.made.role), date: stDate(inv.made.expires) })) }), stCell('Copy link', { icon: 'doc.on.doc', cls: 'action', action: 'st-copy-link' }), stCell('Share the link', { icon: 'square.and.arrow.up', cls: 'action', action: 'st-share-link' })], { foot: esc(tr('Share opens the share sheet.')) })
     + `<p class="help st-foot" id="st-copied" role="status">${inv.copied ? esc(tr('Copied')) : ''}</p>`;
   return `<div class="st-invite"><b>${esc(stName(sp))}</b><span>${esc(msg('stInvitePreview', { role: tr(inv.role), date: stDate('2026-10-01') }))}</span><span>${esc(tr(ST_RIGHTS[inv.role]))}</span></div>`
     + stGroup(esc(tr('Role')), ST_ROLES.map((r) => stCell(r, { check: inv.role === r, action: 'st-invite-role:' + r })), { role: 'radiogroup', foot: esc(tr('The person sees this space and role before they join.')) })
@@ -8363,7 +8377,7 @@ const stResult = (title, text) => stOpenSheet(() => tr(title), () => `<div class
 
 /* ===== A space without records: the lead names the space and puts the next action in place (DESIGN.md §13 "No transactions", §4 space change) ===== */
 function stCapitalScreen(sp) { /* the accounts that the person added to this space; the balances are the opening balances */
-  return `<div class="lead">${trow(T('capital'), '')}</div><div class="page">${sec({ title: 'Accounts', chev: false, right: recCapitalRight(sp), body: `<div class="rows">${recAccountRows(sp)}</div>` + (isReadOnly() ? '' : stGroup('', [stCell('Add account', { icon: 'plus', cls: 'action', action: 'add-account' })])) })}</div>`; /* LANE:records: the order, the units, and the total */
+  return `<div class="lead">${trow(T('capital'), '')}</div><div class="page">${sec({ title: 'Accounts', chev: false, right: recCapitalRight(sp), body: `<div class="rows">${recAccountRows(sp)}</div>` })}</div>`; /* LANE:records: the order, the units, and the total; R3B-16: the toolbar holds the one Add account action, and the total shows from two accounts */
 }
 function stSpaceScreen() {
   const sp = stSpace(); if (S.screen === 'capital' && stAccts(sp).length) return stCapitalScreen(sp);
@@ -8810,7 +8824,7 @@ Object.assign(ACTION_HANDLERS, {
 /* The space subtitle opens the quick switcher; the menu aligns with the leading edge of its control. */
 MENUS.space = () => [ST.spaces.map((x) => ({ label: stName(x), raw: true, icon: x.id === ST.space ? 'checkmark' : x.shared ? 'person.2' : 'person.crop.circle', checked: x.id === ST.space, action: 'st-switch:' + x.id })), ...(stPersist() ? [[mi('New space', 'plus', 'st-new'), mi('Join with an invitation', 'link', 'st-join')]] : []), [mi('Settings', 'gearshape', 'st-open')]];
 /* Review panel: flows that start outside the normal root screens. */
-const stPanelMarkup = (b) => `<h2>Spaces</h2><div class="opt">${b(!stPersist(), 'One space (current rule)', 'spaces:one')}${b(stPersist(), 'Persisted spaces (later change)', 'spaces:persisted', 'prop')}</div><p class="credits">DESIGN.md §3: while spaces do not persist, the space menu lists the active space and Settings, with no switching, New space, or Join. The persisted scenario shows the Home space and the create, join, switch, member, and invitation flows of the later change.</p><h2>Flows</h2><div class="opt">${b(!!ST.setup, 'First-launch setup', 'st:setup')}${b(ST.lock.locked, 'Lock the app', 'st:lock')}${b(false, 'Leave the app', 'st:leave')}${ST.lock.on && ST.lock.after !== 'immediately' ? b(false, 'Return ' + ST_AFTER[ST.lock.after].toLowerCase(), 'st:return') : ''}${b(false, "What's new after update", 'st:whatsnew')}</div><p class="credits">Leave the app locks it at once when the lock is on and set to Immediately. With a timed setting, Leave keeps the app open and Return shows the lock as if the delay passed. No timers run in this preview.</p><p class="credits">${stWhatsNewSkip() ? 'What\'s new is skipped: ' + stWhatsNewSkip() + '.' : 'What\'s new opens the update sheet with a version title and Done. It is skipped during setup, the lock, and an entry draft.'}</p>
+const stPanelMarkup = (b) => `<h2>Spaces</h2><div class="opt">${b(!stPersist(), 'One space (current rule)', 'spaces:one')}${b(S.spaces === 'persisted', 'Persisted spaces (later change)', 'spaces:persisted', 'prop')}${b(S.spaces === 'records', 'Persisted spaces with records (Family)', 'spaces:records', 'prop')}</div><p class="credits">DESIGN.md §3: while spaces do not persist, the space menu lists the active space and Settings, with no switching, New space, or Join. The persisted scenario shows the Home space and the create, join, switch, member, and invitation flows of the later change.</p><h2>Flows</h2><div class="opt">${b(!!ST.setup, 'First-launch setup', 'st:setup')}${b(ST.lock.locked, 'Lock the app', 'st:lock')}${b(false, 'Leave the app', 'st:leave')}${ST.lock.on && ST.lock.after !== 'immediately' ? b(false, 'Return ' + ST_AFTER[ST.lock.after].toLowerCase(), 'st:return') : ''}${b(false, "What's new after update", 'st:whatsnew')}</div><p class="credits">Leave the app locks it at once when the lock is on and set to Immediately. With a timed setting, Leave keeps the app open and Return shows the lock as if the delay passed. No timers run in this preview.</p><p class="credits">${stWhatsNewSkip() ? 'What\'s new is skipped: ' + stWhatsNewSkip() + '.' : 'What\'s new opens the update sheet with a version title and Done. It is skipped during setup, the lock, and an entry draft.'}</p>
   <h2>Authentication</h2><div class="opt">${b(!ST.lock.authFails, 'Face ID works', 'st:auth-ok')}${b(ST.lock.authFails, 'Authentication fails', 'st:auth-fail')}</div><p class="credits">When it fails, Unlock with Face ID shows an error and the cover stays. The passcode still unlocks: ${ST_PASSCODE}.</p><p class="credits">Join links: ${ST_JOIN_SAMPLES} (preview, then each refusal). Any other veyrandi://join/ link finds no invitation.</p><p class="credits">The recovery kit words are a sample. A real kit is made on the device.</p>
   <h2>Setup save</h2><div class="opt">${b(!ST.setupFails, 'Succeeds', 'st:save-ok')}${b(ST.setupFails, 'Fails', 'st:save-fail')}</div><div class="opt">${b(!ST.demo, 'Created account', 'st:demo-off')}${b(ST.demo, 'Show demo records', 'st:demo-on')}</div><p class="credits">After a successful save, Personal shows the created account with its opening balance on the empty root screens and on Capital. Show demo records switches to the fixed demo ledger. Setup starts only here in the review panel.</p>
   <h2>Sync state</h2><div class="opt">${b(ST.sync === 'synced', 'Synced', 'st:sync-synced')}${b(ST.sync === 'offline', 'Offline queue', 'st:sync-offline')}${b(ST.sync === 'conflict', 'Conflict', 'st:sync-conflict')}</div>
@@ -9015,9 +9029,10 @@ Object.assign(MESSAGES, {
   stRateHelp: ['The rate applies from {date}. A record that uses it shows a manual rate.', 'Курс действует с {date}. Операция с таким курсом помечена как ручной курс.'],
   stReportAsk: ['Report in {code}?', 'Показывать в {code}?'],
   stPrivateFoot: ['{space} is private. Its records never reach a shared space.', 'Пространство «{space}» закрытое. Его операции не попадают в общие пространства.'],
-  stInviteLine: ['{role} · expires {date} · #{n}', '{role} · до {date} · №{n}'],
-  stRevokeLabel: ['Revoke invitation: {role}, expires {date}, #{n}', 'Отозвать приглашение: {role}, до {date}, №{n}'],
-  stRevokeBody: ['{role} · expires {date} · #{n}. The link stops working at once. Nobody joined with it.', '{role} · до {date} · №{n}. Ссылка сразу перестанет работать. По ней никто не вошёл.'],
+  stInviteLine: ['{role} · expires {date}', '{role} · до {date}'], /* R3B-17: the number names the invitation, so it is the title and no longer "#1" in the line */
+  stInviteNumber: ['Invitation {n}', 'Приглашение {n}'],
+  stRevokeLabel: ['Revoke invitation {n}: {role}, expires {date}', 'Отозвать приглашение {n}: {role}, до {date}'],
+  stRevokeBody: ['Invitation {n}: {role} · expires {date}. The link stops working at once. Nobody joined with it.', 'Приглашение {n}: {role} · до {date}. Ссылка сразу перестанет работать. По ней никто не вошёл.'],
   stJoinAs: ['You join as {role}', 'Ваша роль: {role}'], /* R2F-20: the role is a sentence on the preview card, not a grey meta line */
   stLeave: ['Leave {space}', 'Выйти из пространства «{space}»'],
   stRemoveDevice: ['Remove {name}', 'Удалить {name}'],
@@ -9231,7 +9246,7 @@ const recMissingOf = (a, b) => (a !== 'EUR' && !recEurRate(a)) ? a : b;
 
 /* ----- state ----- */
 const recInitial = () => ({
-  seq: 1, ledger: [], groups: {}, tokens: {}, drafts: [{ id: 'dr-souvenirs', space: 'personal', kind: 'expense', method: 'form', payee: 'Souvenirs', amount: '', date: '2026-09-23', cat: '', account: '', note: '', tags: [], savedOn: '2026-09-23' }],
+  seq: 1, ledger: [], seeded: {}, groups: {}, tokens: {}, drafts: [{ id: 'dr-souvenirs', space: 'personal', kind: 'expense', method: 'form', payee: 'Souvenirs', amount: '', date: '2026-09-23', cat: '', account: '', note: '', tags: [], savedOn: '2026-09-23' }],
   planned: [], adjustments: [], openMod: {}, acctMod: {}, acctOrder: null, hiddenFixture: new Set(), meta: {},
   panel: { voice: 0, rcp: 'clear', fail: false, net: 'online', mic: 'ask', speech: 'ok', camera: 'ask', location: 'ask', attach: 'ok', importFail: 'off', exportFail: false },
   review: null, saved: null, sel: { on: false, ids: new Set() }, swipe: null, day: null,
@@ -9482,6 +9497,7 @@ function recSave(d) {
     const rec = { id, space: sp.id, demo, date: d.date, category, title, account: d.account, amount: recDec(sign * q.eurMinor, 'EUR'), kind: depKind(d.kind) || (refund ? 'refund' : income ? 'income' : 'expense'), cur: q.cur, curMinor: sign * q.curMinor, unit: q.unit, unitMinor: sign * q.unitMinor, source: d.method === 'draft' && d.aiSource ? d.aiSource : d.method, pending: recSyncWaits() }; /* S7: a resumed draft keeps the capture that it came from */
     if (q.cur !== 'EUR') rec.originalAmount = recSymbolOf(q.cur) + recDec(q.curMinor, q.cur);
     if (d.attachment) { rec.attachment = d.attachment.name; rec.attachInfo = { ...d.attachment }; } if (d.location) { rec.location = d.location; rec.placeKey = d.placeNew ? recPlaceCommit({ place: d.placeNew }) : d.placeKey; } if (d.evidence) rec.evidence = d.evidence; /* S7 */
+    if (sp.shared) rec.by = 'you'; /* R3B-22: a record of a shared space names its author */
     if (payee) rec.payee = payee; if (d.note.trim()) rec.note = d.note.trim(); if (d.tags.length) rec.tags = [...d.tags]; if (d.context) rec.trip = d.context; if (d.excluded) rec.excluded = true;
     if (depSettlement(d)) { rec.depositOf = d.depositOf; rec.depositUnitCoverage = q.depositUnitCoverage; }
     if (refund && d.refundOf) { rec.refundOf = d.refundOf; const purchase = recOrigOf(d.refundOf); if (purchase) rec.refundCoverage = recRefundCoverage(purchase, q); } if (d.planId) { rec.planId = d.planId; rec.planDate = d.planDate; }
@@ -9838,22 +9854,22 @@ function recDraftBlock() {
   return `<div class="gh rec-dh"><b>${esc(msg('recDraftsHead', { n }))}</b></div><div class="rows">${rows}</div>`;
 }
 function recRows(records, date) {
-  const rows = records.map((x) => { const refund = x.kind === 'refund', g = x.groupId && recGroupOf(x.id); return recRowWrap(row({ lead: recLead(x), t: esc(x.title), s: `${refund ? esc(tr('Refund')) + ' · ' : ''}${esc(recCatName(x))} · ${esc(recAcctShown(x))}${recBadgeOf(x)}`, extra: (x.excluded ? `<div class="s">${esc(tr('Left out of reports'))}</div>` : '') + (g ? `<div class="s">${esc(msg('recFeeOf', { title: recXferTitle(g) }))}</div>` : ''), ...recRowAmounts(x, x.amountMinor, { sign: x.category === 'income' || refund }), amtCls: x.category === 'income' && !refund ? 'pos' : '', route: 'record:' + x.id }), x.id); }).join('');
+  const rows = records.map((x) => { const refund = x.kind === 'refund', g = x.groupId && recGroupOf(x.id); return recRowWrap(row({ lead: recLead(x), t: esc(x.title), s: `${refund ? esc(tr('Refund')) + ' · ' : ''}${esc(recCatName(x))} · ${esc(recAcctShown(x))}${recBadgeOf(x)}${recAuthorTail(x)}`, extra: (x.excluded ? `<div class="s">${esc(tr('Left out of reports'))}</div>` : '') + (g ? `<div class="s">${esc(msg('recFeeOf', { title: recXferTitle(g) }))}</div>` : ''), ...recRowAmounts(x, x.amountMinor, { sign: x.category === 'income' || refund }), amtCls: x.category === 'income' && !refund ? 'pos' : '', route: 'record:' + x.id }), x.id); }).join('');
   return rows + (date ? recXferRowsOn(date) : '');
 }
 const recCatOf = (x) => x.catId ? stCatRows(stSpace(x.space || 'personal')).find((c) => c.id === x.catId) : null; /* S6: a typed category is found by its id, so a rename and a colour follow */
 const recCatName = (x) => { const c = recCatOf(x); return c ? c.name : x.catName || categoryName(x.category); };
 const recLead = (x) => { const c = recCatOf(x), sym = c ? c.sym : x.catSym; return sym && (c || x.category === 'uncat' || !CAT[x.category]) ? recTypedGlyph(c || { sym }) : glyph(x.category); };
 function recOutRows(list) {
-  return list.map((x) => x.kind === 'transfer' ? recXferRow(x.group, { future: x.date > REC_TODAY }) : recRowWrap(row({ lead: recLead(x), t: esc(x.title), s: `${esc(recordDate(x.date))} · ${esc(recCatName(x))} · ${esc(recAcctShown(x))}${recBadgeOf(x)}`, extra: x.date > REC_TODAY ? `<div class="s">${sf('calendar.badge.clock')} ${esc(tr('Dated after today'))}</div>` : '', ...recRowAmounts(x, actualMinor(x.amount), { sign: x.category === 'income' }), amtCls: x.category === 'income' ? 'pos' : '', route: 'record:' + x.id }), x.id)).join('');
+  return list.map((x) => x.kind === 'transfer' ? recXferRow(x.group, { future: x.date > REC_TODAY }) : recRowWrap(row({ lead: recLead(x), t: esc(x.title), s: `${esc(recordDate(x.date))} · ${esc(recCatName(x))} · ${esc(recAcctShown(x))}${recBadgeOf(x)}${recAuthorTail(x)}`, extra: x.date > REC_TODAY ? `<div class="s">${sf('calendar.badge.clock')} ${esc(tr('Dated after today'))}</div>` : '', ...recRowAmounts(x, actualMinor(x.amount), { sign: x.category === 'income' }), amtCls: x.category === 'income' ? 'pos' : '', route: 'record:' + x.id }), x.id)).join('');
 }
 function recOutsideGroups(groups) { /* records outside the month: after today before the day groups, earlier than September after them */
   const out = [...recMonthRecords(), ...recXferViews().filter((x) => x.date > REC_TODAY || x.date < REC_OPEN_DATE)], future = out.filter((x) => x.date > REC_TODAY).sort((a, b) => a.date.localeCompare(b.date)), earlier = out.filter((x) => x.date < REC_OPEN_DATE).sort((a, b) => b.date.localeCompare(a.date));
   const group = (title, icon, note, list) => list.length ? `<div class="gh"><b class="rec-gh">${sf(icon)}${esc(tr(title))}</b></div><p class="rec-gnote">${esc(tr(note))}</p><div class="rows">${recOutRows(list)}</div>` : '';
   return group('Dated after today', 'calendar.badge.clock', 'Left out of this month\'s totals until their date.', future) + groups + group('Before September', 'clock', 'Kept in history. Not part of this month\'s totals.', earlier);
 }
-const recSpaceRecords = (sp) => REC.ledger.filter((r) => r.space === sp.id && !r.demo && !TRASHED.has(r.id));
-Object.assign(RU_COPY, { 'Access changed': 'Доступ изменился', 'Your changes are kept. Return to the original space or ask its owner for edit access.': 'Изменения сохранены в черновике. Вернитесь в исходное пространство или попросите его владельца предоставить право редактирования.' });
+const recSpaceRecords = (sp) => { recSeedSpace(sp); return REC.ledger.filter((r) => r.space === sp.id && !r.demo && !TRASHED.has(r.id)); }; /* a seeded space reads its fixture records first */
+Object.assign(RU_COPY, { 'Added by': 'Автор', 'Anna': 'Анна', 'Family': 'Семья', 'Family account': 'Семейный счёт', 'Access changed': 'Доступ изменился', 'Your changes are kept. Return to the original space or ask its owner for edit access.': 'Изменения сохранены в черновике. Вернитесь в исходное пространство или попросите его владельца предоставить право редактирования.' });
 const recCurrentRecords = () => recSpaceInView() ? D.ledger : recSpaceRecords(stSpace()).map((r) => ({ ...r, amountMinor: actualMinor(r.amount) }));
 const recCurrentActual = () => recCurrentRecords().filter((r) => r.date >= REC_OPEN_DATE && r.date <= REC_TODAY);
 const recCurrentGroups = () => recLiveGroups().filter((g) => g.space === ST.space && g.demo === recSpaceInView());
@@ -9867,13 +9883,40 @@ function recTrashCount() {
 function recNoticeMarkup() {
   return UI.notice ? `<div class="notice" role="status">${esc(tr(UI.notice.text))}<span class="sp"></span><button class="act-shape" type="button" data-action="${esc(UI.notice.action)}">${esc(tr(UI.notice.label))}</button></div>` : '';
 }
-function recSpaceScreen(sp) { /* a space with records of its own: the summary and the rows by day (the demo ledger belongs to Personal) */
+/* ===== R3B-01: a space that holds records has the same Overview, Transactions, and Analytics as Personal, built from its own records (DESIGN.md sections 3 and 4: a space has its own data and dashboards) =====
+   D is the derived model of Personal with the demo ledger. While a space with records of its own is drawn, or Personal after setup, D is swapped for the model that recSpaceD derives from that space's records only (recScoped wraps render and the screen of the space), so every builder of Personal reads the space without a second code path. Outside a render D stays the model of Personal, which the cross-space code (AI scope, backup, restore) reads. The space has no upcoming payments, subscriptions, budget, debts, investments, or net worth snapshots of its own in this preview, so the blocks that need them are absent (DESIGN.md section 4: a block has no version when it has nothing true to show). */
+const REC_SEED_SPACE = [ /* the records of the seeded space Family: id, date, kind, category, payee, amount, author (R3B-01, R3B-22) */
+  ['fam-1', '2026-09-05', 'income', 'income', 'Shared top-up', '300.00', 'you'], ['fam-2', '2026-09-12', 'expense', 'groceries', 'Kalia', '36.80', 'anna'], ['fam-3', '2026-09-15', 'expense', 'transport', 'Metro cards', '12.00', 'you'],
+  ['fam-4', '2026-09-18', 'expense', 'health', 'Pharmacy', '18.90', 'anna'], ['fam-5', '2026-09-20', 'expense', 'housing', 'City utilities', '54.20', 'you'], ['fam-6', '2026-09-22', 'expense', 'eating', 'Pomo', '24.00', 'you'],
+  ['fam-7', '2026-09-24', 'expense', 'groceries', 'Vela', '41.30', 'anna'],
+];
+function recSeedSpace(sp) { /* the seeded records join the session ledger once per ledger, when the space is first read (a reset of the ledger seeds them again) */
+  if (!sp.seed || REC.seeded[sp.id]) return;
+  REC.seeded[sp.id] = true;
+  REC_SEED_SPACE.forEach(([id, date, kind, category, payee, amount, by]) => {
+    const signed = kind === 'income' ? amount : '-' + amount, minor = actualMinor(signed);
+    REC.ledger.push({ id, space: sp.id, demo: false, date, category, title: payee, payee, account: 'Family account', amount: signed, kind, cur: 'EUR', curMinor: minor, unit: 'EUR', unitMinor: minor, source: 'form', pending: false, by });
+  });
+}
+function recSpaceD(sp) {
+  const input = JSON.parse(JSON.stringify(FIXTURE_INPUT));
+  Object.assign(input, { ledger: recSpaceRecords(sp).map(recFixtureOf), accounts: [], investments: [], debts: [], upcoming: [], subs: [], envelopes: [], trend: [], valuation: 0 });
+  const d = deriveFixture(input);
+  d.spaceId = sp.id; d.typedSum = recTypedSum(sp); d.accTotal = d.typedSum;
+  d.assets = d.accTotal === null ? null : r2(d.accTotal + d.invTotal); d.netWorth = d.assets; d.growth = null;
+  return d;
+}
+function recScopeBegin() { /* the swap of D for the open space; null when Personal with the demo ledger is open or the swap is already made */
+  if (recSpaceInView() || D.spaceId) return null;
+  const saved = D, scoped = recSpaceD(stSpace()); D = scoped;
+  return { saved, scoped };
+}
+const recScopeEnd = (swap) => { if (swap && D === swap.scoped) D = swap.saved; }; /* a rederive inside the render keeps its new model */
+function recScoped(fn) { const swap = recScopeBegin(); try { return fn(); } finally { recScopeEnd(swap); } }
+const recSpaceShows = () => ['overview', 'transactions', 'analytics'].includes(S.screen);
+function recSpaceScreen(sp) { /* a space with records of its own: the screens of Personal over its records */
   if (S.screen === 'planning') return recSpacePlanning(sp);
-  const xs = recSpaceGroups(sp), recs = recSpaceRecords(sp).map((r) => ({ ...r, amountMinor: actualMinor(r.amount) })).sort((a, b) => b.date.localeCompare(a.date)), month = recs.filter((r) => r.date <= REC_TODAY && r.date >= REC_OPEN_DATE);
-  const inc = recActualSum(month, 1) / 100, exp = recActualSum(month, -1) / 100;
-  const dates = [...new Set([...recs.map((r) => r.date), ...xs.map((g) => g.date)])].sort().reverse();
-  const group = (date) => `<div class="gh"><b>${esc(recordDate(date))}</b></div><div class="rows">${xs.filter((g) => g.date === date).map((g) => recXferRow(g, { future: g.date > REC_TODAY })).join('')}${recOutRows(recs.filter((r) => r.date === date))}</div>`;
-  return `<div class="lead">${trow(T(S.screen), '')}<div class="record-summary"><p>${esc(countText(recs.length + xs.length, 'record', 'records', 'операция', 'операции', 'операций'))}</p><div class="figs"><div class="f"><div class="k">${tr('Income')}</div><div class="v pos">${m(inc)}</div></div><div class="f"><div class="k">${tr('Expense')}</div><div class="v">${m(exp)}</div></div><div class="f"><div class="k">${tr('Difference')}</div><div class="v">${m(inc - exp, 'EUR', { sign: true })}</div></div></div></div></div>${recNoticeMarkup()}<div class="page">${recSelectBar()}${dates.map(group).join('')}${recBatchBar()}</div>`;
+  return recScoped(() => S.screen !== 'analytics' && (UI.period[S.screen] || 0) !== 0 ? emptyPeriod() : hiddenAmounts ? privateScreen() : SCREENS[S.screen][3]());
 }
 
 /* ----- actions ----- */
@@ -10640,9 +10683,9 @@ function recXferRow(g, o = {}) { /* o.leg: 'out' or 'in' on an account page; o.f
   const html = row({ key: 'xfer:' + (o.leg || '') + g.gid, lead: glyph('transfer'), t: esc(recXferTitle(g)), s: `${esc(tr('Transfer'))} · ${esc(recordDate(g.date))}`, extra, amt: `<span class="tab">${esc(amt)}</span>`, amt2: esc(amt2), route: 'record:' + (o.leg === 'in' ? g.ids[1] : g.ids[0]) });
   return o.leg ? html : recRowWrap(html, g.ids[0]); /* S4: the rows of Transactions swipe and select; the legs on an account page do not */
 }
-const recXferDates = () => recLiveGroups().filter((g) => g.demo && g.date.startsWith('2026-09-') && g.date <= REC_TODAY).map((g) => g.date);
-const recXferRowsOn = (date) => recLiveGroups().filter((g) => g.demo && g.date === date).map((g) => recXferRow(g)).join('');
-const recXferViews = () => recLiveGroups().filter((g) => g.demo).map((g) => ({ id: g.ids[0], kind: 'transfer', group: g, title: recXferTitle(g), date: g.date, account: g.from, category: 'transfer' }));
+const recXferDates = () => recCurrentGroups().filter((g) => g.date.startsWith('2026-09-') && g.date <= REC_TODAY).map((g) => g.date); /* the transfers of the open scope (R3B-01) */
+const recXferRowsOn = (date) => recCurrentGroups().filter((g) => g.date === date).map((g) => recXferRow(g)).join('');
+const recXferViews = () => recCurrentGroups().map((g) => ({ id: g.ids[0], kind: 'transfer', group: g, title: recXferTitle(g), date: g.date, account: g.from, category: 'transfer' }));
 function recAccountRecords(name) { /* hook of cpAccountRecords: the ledger rows of the account and its transfer legs, newest first */
   const base = D.monthActual.map((x) => recordView(x.id)).filter((r) => r && r.account === name).reverse();
   const legs = recLiveGroups().filter((g) => g.demo && g.date >= REC_OPEN_DATE && g.date <= REC_TODAY).flatMap((g) => [g.from === name ? { id: g.ids[0], kind: 'transfer', group: g, leg: 'out', date: g.date, category: 'transfer', title: recXferTitle(g) } : null, g.to === name ? { id: g.ids[1], kind: 'transfer', group: g, leg: 'in', date: g.date, category: 'transfer', title: recXferTitle(g) } : null].filter(Boolean));
@@ -10683,7 +10726,7 @@ function recTrashRows(items) {
   return out.length ? out.join('') : `<p>${tr('Trash is empty.')}</p>`;
 }
 const recSpaceGroups = (sp) => recLiveGroups().filter((g) => !g.demo && g.space === sp.id);
-const recSpaceHas = (sp) => S.screen === 'planning' ? recSpacePlans(sp).length > 0 || p1SpaceHas(sp) || !!(UI.notice?.p1 && BUD.last?.key===budKey(sp)) /* LANE:budget */ : recSpaceRecords(sp).length > 0 || recSpaceGroups(sp).length > 0;
+const recSpaceHas = (sp) => S.screen === 'planning' ? recSpacePlans(sp).length > 0 || p1SpaceHas(sp) || !!(UI.notice?.p1 && BUD.last?.key===budKey(sp)) /* LANE:budget */ : recSpaceShows() && (recSpaceRecords(sp).length > 0 || recSpaceGroups(sp).length > 0);
 function recSpacePlanning(sp) {
   const items = recPlanItems((p) => p.space === sp.id && !p.demo).sort((a, b) => upcomingISO(a).localeCompare(upcomingISO(b)));
   return `<div class="lead">${trow(T('planning'), '')}${budSpaceLead(sp)}</div><div class="page">${p1NoticeMarkup()}${sec({ title: 'Upcoming', chev: false, right: `<small>${tr('· 14 days')}</small>`, body: items.length ? `${plannedCap()}<div class="rows">${items.map((u) => upRow(u)).join('')}</div>` : `<p class="private-note">${tr('No planned payment on this day.')}</p>` })}${p1SpaceBlocks(sp)}</div>`; /* LANE:budget: the notice and the blocks that P1 lanes register */
@@ -11409,6 +11452,8 @@ const recMetaOf = (r) => ({ ...(REC_META[r.id] || {}), ...(r.booking ? { booking
 const recSourceLabel = (r) => REC_SOURCES[(REC_META[r.id] && REC_META[r.id].source) || r.source || 'form'] || 'Manual';
 /* the row says how the record came in in spoken words; the detail keeps the source noun (critic, copy, 2026-10-14) */
 const REC_ROW_ORIGIN = { Text: 'Typed', Voice: 'Dictated', Document: 'From a document', Notification: 'From a bank alert' };
+const recAuthor = (r) => { const sp = r.space && stSpace(r.space), m = sp && sp.shared && r.by ? sp.members.find((x) => x.id === r.by) : null; return m ? stMemberName(m, sp) : ''; }; /* R3B-22: who added a record of a shared space; Personal and a private space show no author */
+const recAuthorTail = (r) => recAuthor(r) ? ` · ${esc(recAuthor(r))}` : '';
 const recBadgeOf = (r) => REC_BADGED.includes(recSourceLabel(r)) ? ` · ${esc(tr(REC_ROW_ORIGIN[recSourceLabel(r)] || recSourceLabel(r)))}` : '';
 REC_RECORD_SECTIONS.push((r) => {
   if (r.kind === 'transfer') return '';
@@ -11416,6 +11461,7 @@ REC_RECORD_SECTIONS.push((r) => {
   const dated = (key, label) => meta[key] ? recCell(label, esc(recordDate(meta[key])), { chev: false }) : '';
   return recGroup(esc(tr('Source and dates')), [
     recCell('Source', esc(tr(recSourceLabel(r))), { chev: false }),
+    recAuthor(r) ? recCell('Added by', esc(recAuthor(r)), { chev: false }) : '',
     recCell('Payment state', future ? `<span class="rec-pay">${sf('calendar.badge.clock')}${esc(tr('Dated after today'))}</span>` : esc(tr('Paid')), { chev: false }),
     dated('booking', 'Booking date'), dated('value', 'Value date'), dated('event', 'Event date'),
     ro ? recCell('Leave out of reports', esc(tr(r.excluded ? 'Yes' : 'No')), { chev: false }) : stCell('Leave out of reports', { toggle: !!r.excluded, action: 'rec-excl' }),
@@ -11906,7 +11952,8 @@ const recNowName = (name) => REC.alias[name] ?? name;
 /* a seeded fixture name (an account, a debt, an investment) shows in the app language; a name a person typed or gave in a rename shows exactly as typed (DESIGN.md section 2, audit PC-21). The name stays the key of every route, match, and stored record; only the text that a person reads goes through this label. */
 const SEED_NAMES = new Set(['Everyday', 'Savings', 'Cash', 'Lari account', 'Credit card', 'Family loan', 'Global equity index fund']);
 Object.assign(RU_COPY, { 'Everyday': 'Основной', 'Lari account': 'Счёт в лари', 'Credit card': 'Кредитная карта', 'Family loan': 'Семейный заём', 'Global equity index fund': 'Глобальный индексный фонд акций' });
-function acctLabel(name, sp = stSpace()) { /* only the demo Personal space holds the seeded names, and a rename frees none of them */
+function acctLabel(name, sp = stSpace()) { /* only the demo Personal space and a seeded space hold the seeded names, and a rename frees none of them */
+  if (S.lang === 'ru' && sp.seed && name === 'Family account') return tr(name);
   if (S.lang !== 'ru' || !SEED_NAMES.has(name) || sp.id !== 'personal' || stFresh(sp)) return name;
   return Object.values(REC.alias).includes(name) ? name : tr(name);
 }
@@ -11991,18 +12038,19 @@ function recAccTotalDemo(Dl) { /* the account total without the accounts that ar
   if (list.some((a) => a.v === null || (a.gelPart !== undefined && Dl.rateGEL === null) || held(a).some((e) => rate(e.cur) == null))) return null;
   return r2(list.reduce((s, a) => s + a.v + (a.gelPart ? a.gelPart * Dl.rateGEL : 0) + held(a).reduce((t, e) => t + (e.minor / 10 ** recDigits(e.cur)) * rate(e.cur), 0), 0));
 }
-function recTypedSum() { /* EUR of the accounts added here (Add account, setup, import) that count in totals; null when a held unit has no rate */
-  const sp = stSpace('personal'); if (!stAccts(sp).length) return 0;
+function recTypedSum(sp = stSpace('personal')) { /* EUR of the accounts added here (Add account, setup, import) that count in totals; null when a held unit has no rate; a space that holds records passes itself (R3B-01) */
+  if (!stAccts(sp).length) return 0;
   let sum = 0;
   for (const a of recAccounts(sp).filter((x) => x.typed && x.includeInTotals)) for (const b of recAcctBals(sp, a)) { if (b.minor === null) return null; const eur = recToEur(b.minor, b.unit); if (eur === null) { if (b.minor !== 0) return null; continue; } sum += eur / 100; }
   return r2(sum);
 }
-function recSyncTyped() { if (recTypedReady && recTypedSum() !== D.typedSum) rederive(); } /* a change of an added account moves assets and net worth with it */
+function recSyncTyped() { if (recTypedReady && recTypedSum(D.spaceId ? stSpace(D.spaceId) : undefined) !== D.typedSum) rederive(); } /* a change of an added account moves assets and net worth with it */
 function recAccountsTotal() { /* the Accounts section of Personal and the one source of the account total */
   recSyncTyped();
   return D.accTotal;
 }
-function recCapitalRight(sp) { /* one total only when every counted account holds one currency */
+function recCapitalRight(sp) { /* one total only when every counted account holds one currency, and only from two accounts: one account is its own total (R3B-16) */
+  if (recAccounts(sp).filter((a) => !a.debt).length < 2) return '';
   const list = recAccounts(sp).filter((a) => a.includeInTotals); if (!list.length) return '';
   const cur = list[0].units[0]; if (list.some((a) => a.units.length !== 1 || a.units[0] !== cur)) return '';
   const balances = list.map((a) => recBalanceAt(sp, a, cur));
@@ -15031,7 +15079,7 @@ function recFitChips() { /* DESIGN.md §6: the chips that do not fit in two line
   });
 }
 const recRenderPrev = render;
-render = function (...args) { recSyncTyped(); return recRenderPrev.apply(this, args); }; /* the totals of D include the accounts that were added or imported */
+render = function (...args) { recSyncTyped(); return recScoped(() => recRenderPrev.apply(this, args)); }; /* R3B-01: a space that holds records is drawn over its own derived model */ /* the totals of D include the accounts that were added or imported */
 recTypedReady = true;
 const recAfterRenderPrev = stAfterRender;
 stAfterRender = () => { recAfterRenderPrev(); recFitChips(); };

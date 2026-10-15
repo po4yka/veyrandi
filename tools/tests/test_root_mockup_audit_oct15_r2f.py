@@ -97,7 +97,7 @@ class AuditOct15FlowsTests(unittest.TestCase):
             click('close');
             run("stSpace('home').members.find((x) => x.id === 'you').role = 'Owner'; render()");
             click('st-open'); click('st-page:members');
-            assert.ok(/Invitations/.test(dialog()) && /#1/.test(dialog()), 'the owner still manages invitations');
+            assert.ok(/Invitations/.test(dialog()) && /Invitation 1/.test(dialog()), 'the owner still manages invitations');
         """)
 
     # R2F-26: each side of a sync conflict shows the value both started from and when it changed
