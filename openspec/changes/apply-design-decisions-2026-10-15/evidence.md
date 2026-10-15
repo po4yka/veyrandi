@@ -30,3 +30,10 @@ Production TDD is not applicable to these offline artifacts and contract documen
 - Green: `test_root_mockup_signature.SoftContinuityMotionTests` (34 tests, 326 s) and `test_design_index_motion` pass. The new test checks 350 ms, the shared settle curve (the numbers of `--mo-ease`, not the selection curve), start and end heights for hide and show, no clip left after the animation, and no animation with `motion=reduced`.
 - Measured: Overview 802 pt to 556 pt (default size) and 1002 pt to 705 pt (xxL); Planning 707 pt to 655 pt.
 - DESIGN.md: section 4 (hidden variant), section 10 (a Card height row, mirrored word for word in the design index motion table; the table test now expects 15 rows), and section 15 (the open decision row is removed).
+
+## 3.2 Row menu height (decision 10, OT-21)
+
+- Red: `test_the_shared_menu_row_is_the_native_42_pt_row` (renamed from the 44 pt test) and `MenuAndSheetTests.test_more_menu_matches_the_native_menu` of `test_mockup_device_chrome` were changed to 42 pt first, and failed against `min-height:44px`.
+- Green after `min-height:42px` on `.menu button`: `test_root_mockup_audit_oct14_ot` and `test_mockup_device_chrome` pass. The OT-21 note in the handoff and the docstring of the probe test now say 42 pt and name the owner decision.
+- DESIGN.md: section 4 (Customize) states that the row menu is the native Menu and that iOS sets the row height, and section 11 lists the rows of a native menu as the exception to the 44 pt touch target.
+- The render audit `small-target` report on the 42 pt rows is accepted as native, as the decision says. No audit script rule was added: the finding stays visible in a render and this note names it.

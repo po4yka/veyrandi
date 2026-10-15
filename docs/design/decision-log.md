@@ -41,3 +41,4 @@ The owner answered the open items of the second round of the design audit. The d
 - Planned rows: a list of planned payments shows one caption, "Planned payments are not paid yet", and each planned row shows the category only. It replaces the row line of the taste decision MA-3 of 2026-10-12 (section 5).
 - The account page on iPad at about 1100 pt and wider shows its records on the left and a trailing balance-history column on the right. It replaces the one-column default of the account page (section 11).
 - Card height when amounts are hidden: the card animates to its new height with the settle curve and no overshoot, and changes at once under Reduce Motion (sections 4 and 10). It closes the open decision of section 15.
+- Row menu: it is the native SwiftUI Menu, and iOS sets the height of its rows. The iOS 27.0 probe measured 42 pt, and the mockup draws that height (section 4, Customize; section 11, touch targets).

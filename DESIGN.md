@@ -396,6 +396,11 @@ actions include Move up, Move down, Move to top, and Move to bottom. Announce th
 new position. Hide, Show, and Add change rows in place. A dashboard with all blocks
 hidden shows its own state with a route to Customize.
 
+**Owner decision (2026-10-15):** the row menu is the native SwiftUI Menu, and iOS
+sets the height of its rows. This document fixes no value. The iOS 27.0 probe
+measured 42 pt rows, and the mockup draws that height. The render audit
+small-target report on those rows is accepted as native.
+
 **Design default:** layout preferences belong to the person and selected space.
 A participant's rearrangement does not rearrange another person's dashboard.
 Space changes are explicit and replace the visible scope together. Avoid showing
@@ -1506,7 +1511,9 @@ Accessibility is part of every screen contract:
   Increase Contrast, and differentiation without color.
 - Keyboard and pointer operation on iPad, visible focus, and standard editing
   behavior. No essential action depends on a touch-only gesture.
-- Touch targets are at least 44 by 44 pt, also when the visible mark is smaller.
+- Touch targets are at least 44 by 44 pt, also when the visible mark is smaller. The
+  rows of a native menu are the exception: iOS sets their height (section 4,
+  Customize).
 - A chart that shows a series offers an Audio Graph and a list or table equivalent.
 - Voice Control: every control has a visible label or a name that matches it, so a
   person can say what they see.

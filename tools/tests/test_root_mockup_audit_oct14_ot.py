@@ -297,13 +297,13 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.equal(run("UI.cashSelection"), null, 'Escape clears it for the keyboard');
         """)
 
-    # OT-21, PC-24, AS-24
-    def test_the_shared_menu_row_is_one_44_pt_target(self):
+    # OT-21, PC-24, AS-24; owner decision 10 of 2026-10-15: the row menu is the native Menu, iOS sets its row height, and the mockup draws the 42 pt of the iOS 27.0 probe
+    def test_the_shared_menu_row_is_the_native_42_pt_row(self):
         source = MOCKUP.read_text(encoding="utf-8")
         rule = re.search(r"\n\.menu button\{([^}]*)\}", source)
         self.assertTrue(rule)
-        self.assertEqual(re.search(r"min-height:(\d+)px", rule.group(1)).group(1), "44", "every menu row of the shared component is 44 pt")
-        self.assertNotRegex(source, r"\.menu[^{}]*\{[^}]*min-height:4[0-3]px", "no menu variant is shorter")
+        self.assertEqual(re.search(r"min-height:(\d+)px", rule.group(1)).group(1), "42", "every menu row of the shared component is 42 pt, as the iOS 27.0 probe measured")
+        self.assertNotRegex(source, r"\.menu[^{}]*\{[^}]*min-height:(?!42px)\d+px", "no menu variant has another row height")
 
     # OT-27 (iPhone part; the iPad part is IP-09, tested in test_root_mockup_audit_oct14_ip.py)
     def test_the_iphone_add_control_keeps_its_label_at_compact_width_and_larger_text(self):
