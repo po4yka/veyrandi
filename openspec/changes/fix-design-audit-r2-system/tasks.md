@@ -13,7 +13,7 @@
 
 ## 3. Transactions and tab bar
 
-- [ ] 3.1 R2S-06, R2F-24: remove the space button hit region that overlaps the search field.
+- [x] 3.1 R2S-06, R2F-24: remove the space button hit region that overlaps the search field.
 - [ ] 3.2 R2S-10: the selected tab has a second cue that does not depend on color, in every palette.
 
 ## 4. Upcoming calendar hidden mode

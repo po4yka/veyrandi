@@ -12,6 +12,20 @@ MOCKUPS = ROOT / 'docs/design/mockups'
 TOKENS = json.loads((ROOT / 'docs/design/color-tokens.json').read_text())
 
 
+class SpaceButtonHitRegionTests(unittest.TestCase):
+    """R2S-06 and R2F-24: the space button is 44 pt tall by itself, so no extra hit region may reach the search field."""
+
+    def test_space_button_has_no_hit_region_beyond_its_box_and_the_search_field_starts_below_it(self):
+        data = chrome_cases([('screen=transactions&frame=1', '', """
+const b = document.querySelector('.spacebtn'), f = document.querySelector('.record-search');
+const after = getComputedStyle(b, '::after');
+const r = b.getBoundingClientRect(), s = f.getBoundingClientRect();
+return {after: after.content, height: r.height, gap: s.top - r.bottom};""")])[0]
+        self.assertEqual(data['after'], 'none')
+        self.assertGreaterEqual(data['height'], 44)
+        self.assertGreaterEqual(data['gap'], 0)
+
+
 class SelectedSegmentTokenTests(unittest.TestCase):
     """R2S-03: the selected segment takes its thumb and label from the color system, so Increase Contrast dark gets black on white."""
 
