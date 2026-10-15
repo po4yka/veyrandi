@@ -28,35 +28,36 @@
                 if hidden {
                     RoundedRectangle(cornerRadius: 12).fill(colors.ink.opacity(0.10)).frame(height: 160)
                         .accessibilityLabel(Text.shell("Amounts are hidden"))
-                } else if needsList {
+                } else if needsList || total == 0 {
                     VStack(alignment: .leading, spacing: 16) {
                         source; rows
                     }
                 } else {
-                    HStack(alignment: .center, spacing: 8) {
-                        source
-                        GeometryReader { geometry in
-                            let count = max(1, categories.count + 1)
-                            ForEach(0..<count, id: \.self) { index in
-                                Path { path in
-                                    let end = geometry.size.height * (CGFloat(index) + 0.5) / CGFloat(count)
-                                    path.move(to: .init(x: 0, y: geometry.size.height / 2))
-                                    path.addCurve(
-                                        to: .init(x: geometry.size.width, y: end),
-                                        control1: .init(x: geometry.size.width * 0.45, y: geometry.size.height / 2),
-                                        control2: .init(x: geometry.size.width * 0.55, y: end)
-                                    )
+                    HStack(alignment: .center, spacing: 52) {
+                        HStack(spacing: 8) {
+                            source
+                            VStack(spacing: 0) {
+                                Capsule().fill(colors.positive)
+                                    .frame(
+                                        height: 200
+                                            * max(
+                                                0, OverviewPresentation.geometry(snapshot.report.value?.totals.income))
+                                            / total)
+                                if let shortfall {
+                                    Capsule().fill(colors.ink)
+                                        .frame(height: 200 * OverviewPresentation.geometry(shortfall) / total)
                                 }
-                                .stroke(
-                                    index == count - 1 ? colors.neutral : OverviewColors.category(categories[index]),
-                                    style: .init(lineWidth: ribbonWidth(index), lineCap: .round)
-                                )
                             }
+                            .frame(width: 10, height: 200)
+                            .anchorPreference(key: NativeOverviewFlowAnchors.self, value: .bounds) { [0: $0] }
+                            .accessibilityHidden(true)
                         }
-                        .frame(width: 58).accessibilityHidden(true)
+                        .frame(maxWidth: .infinity)
                         rows.frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .frame(minHeight: CGFloat(categories.count + 1) * 56)
+                    .backgroundPreferenceValue(NativeOverviewFlowAnchors.self) {
+                        NativeOverviewFlowBands(anchors: $0, weights: weights, color: colors.neutral)
+                    }
                 }
             }
             .accessibilityIdentifier("native.overview.flow")
@@ -86,23 +87,29 @@
             .frame(maxWidth: .infinity, alignment: .leading)
         }
 
-        private func ribbonWidth(_ index: Int) -> CGFloat {
-            let values = categories.map { max(0, OverviewPresentation.geometry($0.amount)) }
-            let difference = max(0, OverviewPresentation.geometry(snapshot.report.value?.totals.savings))
-            let amounts = values + [difference]
-            let total = amounts.reduce(0, +)
-            guard total > 0 else { return 2 }
-            return 50 * amounts[index] / total
+        private var weights: [Double] {
+            categories.map { max(0, OverviewPresentation.geometry($0.amount)) }
+                + (shortfall == nil
+                    ? [max(0, OverviewPresentation.geometry(snapshot.report.value?.totals.savings))] : [])
+        }
+        private var total: Double { weights.reduce(0, +) }
+
+        private func node(index: Int, color: Color) -> some View {
+            Capsule().fill(color).frame(
+                width: 10, height: !needsList && total > 0 ? max(8, 200 * weights[index] / total) : 8
+            )
+            .anchorPreference(key: NativeOverviewFlowAnchors.self, value: .bounds) { [index + 1: $0] }
+            .accessibilityHidden(true)
         }
 
         private var rows: some View {
             VStack(alignment: .leading, spacing: 14) {
-                ForEach(Array(categories.enumerated()), id: \.offset) { _, category in
+                ForEach(Array(categories.enumerated()), id: \.offset) { index, category in
                     NavigationLink {
                         NativeOverviewSourceRecords(eventIDs: Set(category.eventIDs), title: "Category")
                     } label: {
                         HStack {
-                            RoundedRectangle(cornerRadius: 3).fill(OverviewColors.category(category)).frame(width: 5)
+                            node(index: index, color: OverviewColors.category(category))
                             VStack(alignment: .leading) {
                                 Text(
                                     verbatim: category.name
@@ -115,15 +122,22 @@
                             }
                         }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.plain).frame(minHeight: 44)
                 }
-                VStack(alignment: .leading) {
-                    Text.shell("Difference")
-                    OverviewAmount(
-                        money: snapshot.report.value?.flowTotalsComplete == true
-                            ? OverviewPresentation.money(snapshot.report.value?.totals.savings) : nil, signed: true,
-                        estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.savings)
-                    )
+                if shortfall == nil {
+                    HStack {
+                        node(index: categories.count, color: colors.ink)
+                        VStack(alignment: .leading) {
+                            Text.shell("Difference")
+                            OverviewAmount(
+                                money: snapshot.report.value?.flowTotalsComplete == true
+                                    ? OverviewPresentation.money(snapshot.report.value?.totals.savings) : nil,
+                                signed: true,
+                                estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.savings)
+                            )
+                        }
+                    }
+                    .frame(minHeight: 44)
                 }
             }
         }

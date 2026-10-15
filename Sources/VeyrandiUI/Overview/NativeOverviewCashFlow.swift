@@ -7,6 +7,7 @@
     struct NativeOverviewCashFlow: View {
         let snapshot: NativeOverviewSnapshot
         var lead = true
+        var showSummary = true
         let motion: NativeOverviewChartMotion
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.nativeOverviewContentSession) private var content
@@ -19,6 +20,7 @@
         @State private var parts: [NativeOverviewCategory] = []
         @State private var details = false
         @State private var days = false
+        @State private var flowList = false
         @State private var categoryRecords: Set<EntityID<LedgerEvent>>?
         @State private var conversion = false
         @State private var addRate = false
@@ -32,7 +34,7 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 20) {
-                if let summary {
+                if showSummary, let summary {
                     DifferenceCard(summary: summary, surface: lead ? .lead : .page, onIntent: handle)
                 }
                 Picker(selection: Binding(get: { mode }, set: saveMode)) {
@@ -52,6 +54,7 @@
             .navigationDestination(isPresented: $days) {
                 NativeOverviewDaysList(snapshot: snapshot, weekly: false, selection: $selected)
             }
+            .navigationDestination(isPresented: $flowList) { NativeOverviewCashFlowList(snapshot: snapshot) }
             .navigationDestination(isPresented: categoryPresented) {
                 if let categoryRecords {
                     NativeOverviewSourceRecords(eventIDs: categoryRecords, title: "Category")
@@ -82,7 +85,8 @@
             case let .openCategory(id):
                 categoryRecords = Set(snapshot.categories.first { $0.categoryID == id }?.eventIDs ?? [])
             case .conversionBasis: addRate = false; conversion = true
-            case .showAsList: days = true
+            case .showAsList:
+                if mode == .flow { flowList = true } else { days = true }
             case .hideAmounts: shell.setAmountsHidden(true)
             case .showAmounts: shell.setAmountsHidden(false)
             case .addTransaction: shell.present(.add)
@@ -125,7 +129,7 @@
             } else {
                 NativeOverviewFlowChart(snapshot: snapshot)
                 NavigationLink {
-                    NativeOverviewCashFlowDetail(snapshot: snapshot)
+                    NativeOverviewCashFlowList(snapshot: snapshot)
                 } label: {
                     Text.shell("Show flow as a list")
                 }
@@ -167,8 +171,7 @@
         }
 
         private var coveredPeriod: FinancialDateRange {
-            (try? .init(start: snapshot.query.period.start, end: min(snapshot.query.period.end, snapshot.query.today)))
-                ?? snapshot.query.period
+            OverviewPresentation.coveredPeriod(snapshot.query)
         }
 
         @ViewBuilder private var readoutParts: some View {
@@ -205,7 +208,10 @@
             }
         }
 
-        private func saveMode(_ mode: NativeOverviewCashFlowMode) {
+    }
+
+    private extension NativeOverviewCashFlow {
+        func saveMode(_ mode: NativeOverviewCashFlowMode) {
             if mode == .overTime {
                 motion.request()
             }
@@ -217,59 +223,4 @@
         }
     }
 
-    struct NativeOverviewCashFlowDetail: View {
-        let snapshot: NativeOverviewSnapshot
-        private var complete: Bool {
-            snapshot.report.value?.flowTotalsComplete == true
-        }
-
-        var body: some View {
-            List {
-                LabeledContent {
-                    OverviewAmount(
-                        money: complete ? OverviewPresentation.money(snapshot.report.value?.totals.income) : nil,
-                        estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.income)
-                    )
-                } label: {
-                    Text.shell("Income")
-                }
-                LabeledContent {
-                    OverviewAmount(
-                        money: complete ? OverviewPresentation.money(snapshot.report.value?.totals.netSpending) : nil,
-                        estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.netSpending)
-                    )
-                } label: {
-                    Text.shell("Expense")
-                }
-                LabeledContent {
-                    OverviewAmount(
-                        money: complete ? OverviewPresentation.money(snapshot.report.value?.totals.savings) : nil,
-                        signed: true, estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.savings)
-                    )
-                } label: {
-                    Text.shell("Difference")
-                }
-                categoryRows
-                NavigationLink {
-                    NativeOverviewSourceRecords(
-                        eventIDs: Set(snapshot.report.value?.rows.map(\.event.id) ?? []), title: "Operations"
-                    )
-                } label: {
-                    Text.shell("Show operations")
-                }
-            }
-            .navigationTitle(Text.shell("Cash flow")).toolbarTitleDisplayMode(.inline)
-        }
-
-        private var categoryRows: some View {
-            let groups = (try? NativeOverviewProjection.chartCategories(snapshot.categories)) ?? []
-            return Section {
-                ForEach(Array(groups.enumerated()), id: \.offset) { _, category in
-                    NativeOverviewFlowSourceRow(category: category)
-                }
-            } header: {
-                Text.shell("Categories")
-            }
-        }
-    }
 #endif

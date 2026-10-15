@@ -39,6 +39,7 @@ When a change adds a reusable native view for a mockup element, add a row in the
 | Overview content and period control | `NativeOverviewScreen` | `Sources/VeyrandiUI/Overview/NativeOverviewScreen.swift` | Same-generation exact projection; native scroll and adaptive tile grid. |
 | Overview daily chart and selection | `NativeOverviewDailyChart` | `Sources/VeyrandiUI/Overview/NativeOverviewDailyChart.swift` | Swift Charts with day list and source navigation. |
 | Overview pooled Flow chart | `NativeOverviewFlowChart` | `Sources/VeyrandiUI/Overview/NativeOverviewFlowChart.swift` | Exact totals; accessible list for negative or incomplete groups. |
+| Cash flow report and exact list | `NativeOverviewCashFlowDetail` / `NativeOverviewCashFlowList` | `Sources/VeyrandiUI/Overview/NativeOverviewCashFlowDetail.swift` | Shared remembered mode and chart component; separate list of exact source values. |
 | Six Overview tiles | `NativeOverviewTile` | `Sources/VeyrandiUI/Overview/NativeOverviewTile.swift` | Independent block identities and native owner routes. |
 | Overview category share strip | `NativeOverviewShareStrip` | `Sources/VeyrandiUI/Overview/NativeOverviewCategories.swift` | Exact apportioned shares; stable category identity colors. |
 | Customize Overview | `NativeOverviewCustomization` | `Sources/VeyrandiUI/Overview/NativeOverviewCustomization.swift` | Draft with Cancel/Done, drag, menus, and revision checks. |

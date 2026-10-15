@@ -12,6 +12,19 @@ final class NativeOverviewTests: XCTestCase {
         guard mode.exists else { return }
         mode.buttons["Flow"].tap()
         XCTAssertTrue(app.shellElement("native.overview.flow").waitForExistence(timeout: shellTimeout))
+        let summary = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Difference")).firstMatch
+        XCTAssertTrue(summary.exists)
+        summary.tap()
+        let report = app.shellElement("native.overview.cashFlow.report")
+        XCTAssertTrue(report.waitForExistence(timeout: shellTimeout))
+        let reportMode = report.segmentedControls["native.overview.mode"]
+        XCTAssertEqual(reportMode.buttons["Flow"].value as? String, "1")
+        reportMode.buttons["Over time"].tap()
+        XCTAssertTrue(
+            report.descendants(matching: .any)["native.overview.dailyChart"].waitForExistence(timeout: shellTimeout))
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertEqual(mode.buttons["Over time"].value as? String, "1")
+        mode.buttons["Flow"].tap()
         app.buttons["shell.toolbar.more"].tap()
         app.buttons["native.overview.customize"].tap()
         XCTAssertTrue(app.shellElement("native.overview.customization").waitForExistence(timeout: shellTimeout))

@@ -44,6 +44,10 @@
             return try? .init(start: first, end: last)
         }
 
+        static func coveredPeriod(_ query: NativeOverviewQuery) -> FinancialDateRange {
+            (try? .init(start: query.period.start, end: min(query.period.end, query.today))) ?? query.period
+        }
+
         static func period(_ period: FinancialDateRange, locale: Locale) -> String {
             guard let first = NativeFinancialDay.display(period.start),
                 let last = NativeFinancialDay.display(period.end)
