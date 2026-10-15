@@ -78,3 +78,9 @@ Declined findings are listed here with the reason.
 
 - Red: `test_the_connection_rows_have_six_different_marks` (one distinct mark for six rows). Fix: see the handoff section of 2026-10-14. Green: the audit module.
 - Render: `cn-hub-before.png`, `cn-hub-after.png` (0 audit findings).
+
+## AS-13 Places card has about 140 pt of empty space
+
+- Re-check in a render: the summary state of the card was 4 lines in a 255 pt detent (`places-before.png`). The detent is the selected place state, by design (the card keeps its height).
+- Red: `test_the_places_card_fills_its_detent_with_the_largest_places` (no rows). Fix: see the handoff section of 2026-10-14. Green: the audit module and the places module.
+- Render: `places-after.png` (L), `places-after-ru.png` (RU, xxL); 0 audit findings.

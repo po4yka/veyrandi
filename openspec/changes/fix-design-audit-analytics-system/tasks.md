@@ -19,7 +19,7 @@
 - [x] 3.4 AS-10 Restore group header
 - [x] 3.5 AS-11 Browser selects
 - [x] 3.6 AS-12 Connections glyphs
-- [ ] 3.7 AS-13 Places card
+- [x] 3.7 AS-13 Places card
 - [ ] 3.8 AS-14 Insights
 - [ ] 3.9 AS-15 Analytics row styles
 - [ ] 3.10 AS-16 Setup

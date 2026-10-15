@@ -304,6 +304,20 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
             assert.equal(new Set(icons).size, 6, 'six rows, six different marks');
         """)
 
+    # AS-13
+    def test_the_places_card_fills_its_detent_with_the_largest_places(self):
+        self.assert_script("""
+            run("S.screen='analytics'; render(); handleAction('places-page', null)");
+            const rows = qa('.spm-card .spm-toprow');
+            assert.equal(rows.length, 3, 'the three largest places are rows of the summary card');
+            const names = rows.map((r) => r.textContent);
+            assert.ok(/Corner Supermarket/.test(names[0]) && /Riverside Kitchen/.test(names[1]), 'largest first: ' + names.join(' | '));
+            rows[0].click();
+            assert.ok(q('#spm-name') && /Corner Supermarket/.test(text('#spm-name')), 'a row selects its pin');
+            run("hiddenAmounts = true; spmSelect(-1); render()");
+            assert.ok(!/€\\d/.test(text('.spm-card')), 'hidden mode: no amount in the card');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()
