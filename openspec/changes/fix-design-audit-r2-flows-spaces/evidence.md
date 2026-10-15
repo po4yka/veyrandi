@@ -30,3 +30,7 @@ Production TDD is not applicable to this offline artifact. Node VM tests in `too
 ## R2F-13 (opening balance preview, hand-off from the import lane)
 
 - `recOpenPreview` now reads "{Account} balance after saving: {to} (now {from})" (RU "Баланс счёта «{account}» после сохранения: {to} (сейчас {from})"). `test_opening_balance_preview_names_the_account` (new) and the opening balance tests of `test_root_mockup_records.py` (5 passed) use the new wording.
+
+## R2F-27 (purchase sheets, hand-off from the import lane)
+
+- Buy now and Decide now open at the medium detent (`recLarge` excludes the buy and decide modes of `pd:form`); Buy now has one explaining sentence. `test_short_purchase_sheets_are_not_large_and_buy_now_explains_itself` passed; `test_purchase_decision_workflows` 17 passed. Render `.local-output/fix-r2f/pd-buy.png`: no render-audit finding. The base has no `recFitted` helper; the lane kept the existing `recLarge` chain.
