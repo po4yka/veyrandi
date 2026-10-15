@@ -4,8 +4,8 @@ import XCTest
 /// Drives SpringBoard to inspect the real app-switcher snapshot of the installed application.
 @MainActor
 final class ShellPrivacyCoverTests: XCTestCase {
-    func testRootPrivacyCoverInTheAppSwitcher() throws {
-        let app = launchShell(ShellLaunch.english)
+    func testRootPrivacyCoverInTheAppSwitcher() async throws {
+        let app = await launchAcceptedShell(ShellLaunch.english)
         let visible = try captureCard(checkpoint: "Overview with amounts shown")
         XCTAssertTrue(
             visible.phrases.contains("Overview"),
@@ -18,7 +18,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
         for cycle in 1...2 {
             try captureCard(checkpoint: "Overview with amounts hidden · cycle \(cycle)").assertCover()
             restore(app)
-            XCTAssertTrue(app.shellElement("shell.empty.overview").waitForExistence(timeout: shellTimeout))
+            XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
             XCTAssertTrue(waitForShell(amounts, property: "label", equals: "Show amounts"))
             XCTAssertTrue(shellTabButton(.overview, in: app).isSelected)
         }
@@ -30,8 +30,8 @@ final class ShellPrivacyCoverTests: XCTestCase {
         XCTAssertTrue(amounts.isHittable)
     }
 
-    func testSettingsPrivacyCoverInTheAppSwitcher() throws {
-        let app = launchShell(ShellLaunch.english)
+    func testSettingsPrivacyCoverInTheAppSwitcher() async throws {
+        let app = await launchAcceptedShell(ShellLaunch.english)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let visible = try captureCard(checkpoint: "Settings with amounts shown")
         XCTAssertTrue(
