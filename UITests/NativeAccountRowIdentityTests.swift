@@ -7,23 +7,26 @@ final class NativeAccountRowIdentityTests: XCTestCase {
         let app = launchShell(args)
         await setup(app, name: "Salary500more", amount: "500")
         let addAccount = app.buttons["native.accounts.add"]
-        for _ in 0..<6 where !addAccount.exists || !addAccount.isHittable { app.swipeUp() }
+        revealNativeOverview(addAccount, in: app)
         XCTAssertTrue(addAccount.waitForExistence(timeout: shellTimeout)); guard addAccount.exists else { return }
         addAccount.tap()
         await setup(app, name: "Refund100less", amount: "100")
         let rows = accountRows(in: app)
         let originalSecond = rows.matching(NSPredicate(format: "label CONTAINS %@", "Refund100less")).firstMatch
+        revealNativeOverview(originalSecond, in: app)
         XCTAssertTrue(originalSecond.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(rows.count, 2)
         let secondIdentity = originalSecond.identifier
         await setHidden(true, in: app)
         let first = rows.matching(NSPredicate(format: "label CONTAINS %@", "Account 1 · EUR")).firstMatch
         let second = rows.matching(NSPredicate(format: "label CONTAINS %@", "Account 2 · EUR")).firstMatch
+        revealNativeOverview(first, in: app)
         XCTAssertTrue(first.waitForExistence(timeout: shellTimeout))
+        revealNativeOverview(second, in: app)
         XCTAssertTrue(second.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(second.identifier, secondIdentity)
         XCTAssertFalse(first.label.contains("Salary500more")); XCTAssertFalse(second.label.contains("Refund100less"))
-        for _ in 0..<6 where !second.isHittable { app.swipeUp() }
+        revealNativeOverview(second, in: app)
         XCTAssertTrue(second.isHittable); guard second.isHittable else { return }; second.tap()
         let title = app.navigationBars["Account 2 · EUR"]
         XCTAssertTrue(title.waitForExistence(timeout: shellTimeout))
@@ -34,6 +37,7 @@ final class NativeAccountRowIdentityTests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         await setHidden(false, in: app)
         let shown = app.buttons[secondIdentity]
+        revealNativeOverview(shown, in: app)
         XCTAssertTrue(shown.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(shown.label.contains("Refund100less")); XCTAssertTrue(shown.label.contains("100.00"))
         shown.tap()
@@ -43,6 +47,7 @@ final class NativeAccountRowIdentityTests: XCTestCase {
         app.terminate(); app.launchArguments = args; app.launch()
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
         let restored = accountRows(in: app)
+        revealNativeOverview(restored.firstMatch, in: app)
         XCTAssertTrue(restored.firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.buttons[secondIdentity].waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(restored.count, 2)

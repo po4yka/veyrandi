@@ -82,52 +82,47 @@
     struct NativeOverviewAccounts: View {
         let snapshot: NativeOverviewSnapshot
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.amountsHidden) private var hidden
-        @Environment(\.locale) private var locale
+        @Environment(ShellState.self) private var shell
+        @State private var addingAccount = false
+
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
                 NavigationLink {
-                    NativeAccountList(root: .overview) { EmptyView() }
+                    NativeAccountList(root: .overview, cutoff: snapshot.query.today) { EmptyView() }
                 } label: {
                     OverviewSectionTitle(key: "Accounts")
                 }
-                if let date = NativeFinancialDay.display(snapshot.query.today) {
-                    Text(date, format: .dateTime.day().month().year()).font(.caption).foregroundStyle(.secondary)
-                }
-                ForEach(ledger.book?.units.filter { $0.metadata.state.isActive } ?? [], id: \.id) { unit in
-                    NavigationLink {
-                        NativeAccountDetail(spaceID: ledger.spaceID.rawValue, unitID: unit.id.rawValue)
-                    } label: {
-                        HStack {
-                            Image("wallet", bundle: .module).frame(width: 28, height: 28)
-                            VStack(alignment: .leading) {
-                                Text(verbatim: hidden ? Localizer(locale: locale)("Account") : accountName(unit))
-                                Text(verbatim: unit.currency.code).font(.caption).foregroundStyle(.secondary)
+                if let book = ledger.book {
+                    ForEach(book.units.filter { $0.metadata.state.isActive }, id: \.id) { unit in
+                        Button {
+                            shell.open(
+                                .accountUnit(
+                                    root: .overview, spaceID: ledger.spaceID.rawValue, unitID: unit.id.rawValue))
+                        } label: {
+                            HStack {
+                                NativeAccountRow(book: book, unit: unit, cutoff: snapshot.query.today)
+                                Image(systemName: "chevron.forward")
+                                    .font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
                             }
-                            Spacer()
-                            OverviewAmount(money: balance(unit))
-                            Image(systemName: "chevron.forward").font(.caption).foregroundStyle(.secondary)
+                            .frame(minHeight: 52).contentShape(.rect)
                         }
-                        .frame(minHeight: 52).contentShape(.rect)
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("native.account.\(unit.id.rawValue.uuidString)")
+                        Divider()
                     }
-                    .buttonStyle(.plain)
-                    Divider()
                 }
+                NativeBalanceDate(cutoff: snapshot.query.today).font(.caption)
+                Button {
+                    addingAccount = true
+                } label: {
+                    Text.shell("Add account").frame(minHeight: 44)
+                }
+                .buttonStyle(.actionCapsule)
+                .accessibilityIdentifier("native.accounts.add")
             }
-        }
-
-        private func accountName(_ unit: AccountUnit) -> String {
-            ledger.book?.accounts.first { $0.id == unit.account.id }?.name ?? unit.currency.code
-        }
-
-        private func balance(_ unit: AccountUnit) -> Money? {
-            guard
-                let result = try? ledger.book?.balance(
-                    for: .init(spaceID: ledger.spaceID, id: unit.id), asOf: snapshot.query.today
-                ),
-                case let .anchored(amount) = result.basis
-            else { return nil }
-            return amount
+            .sheet(isPresented: $addingAccount) {
+                NativeSetupView(purpose: .additionalAccount, onAccepted: { addingAccount = false })
+            }
         }
     }
 

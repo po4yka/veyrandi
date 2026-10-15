@@ -218,6 +218,24 @@ extension XCTestCase {
         return app
     }
 
+    /// Reveals an Overview row after lazy content loads, without assuming that the root is the accounts section.
+    func revealNativeOverview(
+        _ element: XCUIElement, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let scroll = app.scrollViews["native.accounts"].firstMatch
+        XCTAssertTrue(scroll.waitForExistence(timeout: shellTimeout), file: file, line: line)
+        for _ in 0..<16 {
+            let viewport = scroll.frame.intersection(app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100))
+            if element.exists && element.isHittable && viewport.contains(element.frame) { return }
+            if element.exists && element.frame.minY < viewport.minY { scroll.swipeDown() } else { scroll.swipeUp() }
+        }
+        XCTAssertTrue(element.exists, "The Overview item must exist after scrolling.", file: file, line: line)
+        XCTAssertTrue(element.isHittable, "The Overview item must be reachable.", file: file, line: line)
+        XCTAssertTrue(
+            scroll.frame.intersection(app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100)).contains(element.frame),
+            "The Overview item must fit above the tab bar.", file: file, line: line)
+    }
+
     /// The native control of the root. Phone tests find a tab by position and label, because the system exposes the
     /// `shell.tab.*` identifier to XCUITest late or not at all: never at launch on the iOS 26.5 runtime, and on many
     /// launches not on the iOS 27.0 runtime either (design decision 20). The iPad sidebar exposes a cell; its top

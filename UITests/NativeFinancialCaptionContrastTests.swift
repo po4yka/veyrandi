@@ -10,7 +10,7 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
         device.appearance = .light
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createAccount(app)
-        let report = app.shellElement("native.report.difference")
+        let report = app.shellElement("summary.difference")
         show(report, in: app)
         XCTAssertTrue(report.label.contains("No records"), "Use the empty report with one hero then one caption.")
         try assertContrast(RegularCaptionPixels.line(image(report), index: 1), name: "Overview Difference caption")
@@ -85,7 +85,7 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
     }
 
     private func show(_ element: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<8 {
+        for _ in 0..<16 {
             let visible = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100)
             if element.exists && visible.contains(element.frame) { break }
             if element.exists && element.frame.minY < visible.minY { app.swipeDown() } else { app.swipeUp() }

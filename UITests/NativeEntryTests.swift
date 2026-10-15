@@ -164,7 +164,9 @@ final class NativeEntryTests: XCTestCase {
     func testFilledTransferKeepsLabelsAndPersistsBothBalancesAndFeeOnce() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createFirstAccount(app)
-        app.buttons["native.accounts.add"].tap()
+        let addAccount = app.buttons["native.accounts.add"]
+        revealNativeOverview(addAccount, in: app)
+        addAccount.tap()
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
         app.buttons["EUR"].firstMatch.tap()
         app.shellElement("native.setup.continue").tap()
@@ -195,8 +197,9 @@ final class NativeEntryTests: XCTestCase {
         app.buttons["native.entry.done"].tap()
         app.terminate(); app.launch()
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
-        let labels = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
-            .allElementsBoundByIndex.map(\.label)
+        let accountRows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+        revealNativeOverview(accountRows.firstMatch, in: app)
+        let labels = accountRows.allElementsBoundByIndex.map(\.label)
         XCTAssertTrue(labels.contains { $0.contains("Entry source") && $0.contains("€398.00") })
         XCTAssertTrue(labels.contains { $0.contains("Transfer destination") && $0.contains("€200.00") })
         app.shellRootControl(.transactions).tap()
@@ -369,6 +372,7 @@ extension NativeEntryTests {
         shellTabButton(.overview, in: app).tap()
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
+        revealNativeOverview(account, in: app)
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(account.label.contains("500.00"))
         capture(app, name: "Confirmed prepared Entry discard preserves original cash")
