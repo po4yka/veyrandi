@@ -20,3 +20,8 @@ Each headless mockup browser launch SHALL use a distinct temporary user-data dir
 
 - **WHEN** a mockup uses the shared single-page, batch or device-chrome render helper
 - **THEN** the helper applies the owned profile and lifetime contract
+
+#### Scenario: operating system rejects group cleanup
+- **WHEN** the operating system rejects the owned process-group signal
+- **THEN** the helper still terminates and reaps its directly owned launcher when permitted, and closes its pipe handles
+- **AND** cleanup denial remains an explicit failure; an original timeout or nonzero browser exit is preserved with the cleanup failure as its cause, without reporting successful descendant cleanup

@@ -14,16 +14,44 @@ def run_chrome(command, *, profile, timeout):
                  '--no-default-browser-check', *command[1:]]
     process = subprocess.Popen(arguments, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                text=True, start_new_session=True)
+    failure = None
     try:
         stdout, stderr = process.communicate(timeout=timeout)
         result = subprocess.CompletedProcess(arguments, process.returncode, stdout, stderr)
         result.check_returncode()
         return result
+    except BaseException as error:
+        failure = error
+        raise
     finally:
-        # Chrome children can retain pipes or outlive their launcher. The new session
-        # ensures this cannot signal a personal browser or another render's group.
         try:
-            os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
-        process.communicate()
+            _reap_owned(process)
+        except OSError as cleanup_error:
+            if failure is not None:
+                raise failure from cleanup_error
+            raise
+
+
+def _reap_owned(process):
+    # Group cleanup can be denied even though the directly owned launcher is still
+    # signalable. Never let that skip launcher reaping or pipe closure.
+    denied = None
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    except OSError as error:
+        denied = error
+    try:
+        if process.poll() is None:
+            try:
+                process.kill()
+            except ProcessLookupError:
+                pass
+    finally:
+        for pipe in (process.stdout, process.stderr):
+            if pipe is not None:
+                pipe.close()
+    process.wait()
+    if denied is not None:
+        raise denied

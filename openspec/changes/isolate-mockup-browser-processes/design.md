@@ -9,3 +9,7 @@ Use the public tool command and actual child processes with isolated synthetic f
 ## Scope
 
 No ignored files, diagnostic suppression, timeout increase, retries or personal browser mutation. No migration or compatibility path.
+
+## Denied cleanup follow-up
+
+A denied process-group signal must not skip launcher reaping or pipe closure. Always finish direct launcher cleanup, signal no unrelated group, and preserve both failures: the original timeout/nonzero exit remains the raised failure with cleanup denial chained as its cause. Cleanup denial after an otherwise successful browser command remains a failure. This does not claim that denied descendant cleanup succeeded. Do not extend time limits or retry browser launches.
