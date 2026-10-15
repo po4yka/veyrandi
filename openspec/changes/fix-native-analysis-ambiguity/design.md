@@ -17,3 +17,9 @@ A UI disclosure value grants no financial authority; existing service source rea
 ## Validation
 
 Historical public red/green plus native two-EUR-account scenario are retained separately from the fresh Main candidate. Root runs public selectors and fresh SDK/native checks after reconstruction. No compatibility overload or weakened identity assertion.
+
+## Visible rejection after source changes
+
+Keep the exact prepared/disclosure basis comparison. Separate busy/no-request checks from a rejected current source. Same-authority generation mismatches report staleReview; store, principal or access mismatches report accessChanged. A mismatched prepared candidate during Review is not published. Generation rejection retains the original prepared request and retained history. Existing Ask AI failure presentation provides feedback without copy changes or new authorization.
+
+The regression fixture accepts real Core account commands, then publishes that accepted read through the controlled repository boundary. The model remains a controlled independent boundary. No Persistence dependency or new schema is needed.

@@ -157,9 +157,10 @@ struct NativeAnalysisSessionFixture {
 }
 
 private actor AnalysisSessionRepository: LedgerRepository {
-    let value: FinancialEngineRead
+    var value: FinancialEngineRead
     init(_ value: FinancialEngineRead) { self.value = value }
     func read(spaceID: SpaceID) -> FinancialEngineRead { value }
+    func publish(_ read: FinancialEngineRead) { value = read }
     func commit(
         _ command: LedgerCommand, expectedBasis: CalculationReadBasis, at instant: Date
     ) throws -> LedgerCommitAcceptance {
@@ -262,5 +263,101 @@ struct NativeAnalysisAmbiguousAccountTests {
         #expect(await session.performReviewed(disclosure: hidden))
         #expect(session.history.first?.prepared.facts.map(\.unit.id) == Array(fixture.request.selectedUnits))
         #expect(await model.calls == 1)
+    }
+}
+
+@MainActor
+struct NativeAnalysisStaleDisclosureTests {
+    @Test func changedAcceptedGenerationReportsStaleReviewAndKeepsOriginalRequestAndHistory() async throws {
+        let fixture = try NativeAnalysisSessionFixture(), model = AnalysisSessionModel()
+        let repository = AnalysisSessionRepository(fixture.read)
+        let session = NativeAnalysisSession(
+            service: NativeAnalysisService(repository: repository, model: model, history: AnalysisSessionHistory()))
+        let originalDisclosure = NativeAnalysisAccountDisclosure(read: fixture.read, hidden: false)
+        #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
+        #expect(await session.review(fixture.request, disclosure: originalDisclosure))
+        #expect(await session.performReviewed(disclosure: originalDisclosure))
+        let history = session.history
+        #expect(history.count == 1)
+        #expect(session.beginNewRequest())
+        let request = try fixture.anotherRequest()
+        #expect(request.run.id != fixture.request.run.id)
+        #expect(await session.review(request, disclosure: originalDisclosure))
+        let original = try #require(session.prepared)
+        let changed = try fixture.advancedRead()
+        #expect(changed.ledger.journal.count == fixture.read.ledger.journal.count + 1)
+        #expect(changed.basis.storeGeneration > original.source.storeGeneration)
+        await repository.publish(changed)
+        #expect(!(await session.performReviewed(disclosure: .init(read: changed, hidden: false))))
+        #expect(session.failure == .request(.staleReview))
+        #expect(session.prepared == original && session.prepared?.request == request)
+        #expect(session.history == history && session.delivery == nil && !session.isRunning)
+        #expect(await model.calls == 1)
+    }
+
+    @Test func changedSourceAtPreparationReportsStaleReviewWithoutPublishingMismatchedFacts() async throws {
+        let fixture = try NativeAnalysisSessionFixture(), model = AnalysisSessionModel()
+        let repository = AnalysisSessionRepository(fixture.read)
+        let session = NativeAnalysisSession(
+            service: NativeAnalysisService(repository: repository, model: model, history: AnalysisSessionHistory()))
+        #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
+        let captured = NativeAnalysisAccountDisclosure(read: fixture.read, hidden: false)
+        let changed = try fixture.advancedRead()
+        await repository.publish(changed)
+        #expect(!(await session.review(fixture.request, disclosure: captured)))
+        #expect(session.failure == .request(.staleReview))
+        #expect(session.prepared == nil && session.delivery == nil && !session.isLoading)
+        #expect(session.history.isEmpty)
+        #expect(await model.calls == 0)
+    }
+
+    @Test(arguments: ["store", "principal", "access"])
+    func changedAuthorityReportsAccessChangedWithoutDispatchOrReviewReplacement(kind: String) async throws {
+        let fixture = try NativeAnalysisSessionFixture(), model = AnalysisSessionModel()
+        let repository = AnalysisSessionRepository(fixture.read)
+        let session = NativeAnalysisSession(
+            service: NativeAnalysisService(repository: repository, model: model, history: AnalysisSessionHistory()))
+        #expect(await session.load(spaceID: fixture.read.basis.spaceID, language: .english))
+        #expect(await session.review(fixture.request, disclosure: .init(read: fixture.read, hidden: false)))
+        let original = try #require(session.prepared), history = session.history
+        let old = fixture.read.basis
+        let principal: EntityID<LocalIdentity> = kind == "principal" ? .init() : old.principal
+        let basis = try CalculationReadBasis(
+            spaceID: old.spaceID, principal: principal, storeID: kind == "store" ? UUID() : old.storeID,
+            storeGeneration: old.storeGeneration,
+            accessRevision: kind == "access"
+                ? .init(spaceID: old.spaceID, generation: old.accessRevision.generation.advanced()) : old.accessRevision
+        )
+        let changed = try FinancialEngineRead(ledger: fixture.read.ledger, basis: basis)
+        await repository.publish(changed)
+        #expect(!(await session.performReviewed(disclosure: .init(read: changed, hidden: false))))
+        #expect(session.failure == .request(.accessChanged))
+        #expect(session.prepared == original && session.history == history && session.delivery == nil)
+        #expect(await model.calls == 0)
+    }
+}
+
+private extension NativeAnalysisSessionFixture {
+    func advancedRead() throws -> FinancialEngineRead {
+        let now = request.run.metadata.createdAt
+        let command = try NativeAccountSetup().command(
+            .init(
+                name: "Accepted later account", type: .bank, opening: Money("25", currency: .usd),
+                date: request.cutoff),
+            spaceID: read.basis.spaceID, deviceID: UUID(), instant: now)
+        let accepted = try read.ledger.applying(command, at: now).book
+        return try .init(
+            ledger: accepted,
+            basis: .init(
+                spaceID: read.basis.spaceID, principal: read.basis.principal, storeID: read.basis.storeID,
+                storeGeneration: accepted.generation, accessRevision: read.basis.accessRevision))
+    }
+
+    func anotherRequest() throws -> NativeAccountAnalysisRequest {
+        try .init(
+            run: .init(
+                metadata: request.run.metadata, conversation: request.run.conversation, request: request.run.request),
+            authorization: request.authorization, selectedUnits: request.selectedUnits,
+            cutoff: request.cutoff, language: request.language, question: request.question)
     }
 }

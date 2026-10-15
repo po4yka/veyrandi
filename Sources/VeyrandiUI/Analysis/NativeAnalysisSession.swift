@@ -53,7 +53,10 @@ public final class NativeAnalysisSession {
         prepared = nil; delivery = nil
         do {
             let candidate = try await service.prepare(request)
-            guard candidate.source == disclosure.basis else { return false }
+            guard candidate.source == disclosure.basis else {
+                failure = .request(sourceFailure(expected: disclosure.basis, current: candidate.source))
+                return false
+            }
             prepared = candidate; failure = nil; return true
         } catch {
             failure = .request(error as? NativeAnalysisFailure ?? .accessChanged); return false
@@ -62,9 +65,12 @@ public final class NativeAnalysisSession {
 
     @discardableResult
     public func performReviewed(disclosure: NativeAnalysisAccountDisclosure) async -> Bool {
-        guard let prepared, !isLoading, !isRunning,
-            disclosure.basis == prepared.source, disclosure.permits(prepared.request.selectedUnits)
-        else { return false }
+        guard let prepared, !isLoading, !isRunning else { return false }
+        guard disclosure.basis == prepared.source else {
+            failure = .request(sourceFailure(expected: prepared.source, current: disclosure.basis))
+            return false
+        }
+        guard disclosure.permits(prepared.request.selectedUnits) else { return false }
         isRunning = true; stopRequested = false; failure = nil; delivery = nil
         defer { isRunning = false; stopRequested = false; active = nil }
         let task = Task { try await service.perform(prepared) }
@@ -126,6 +132,15 @@ public final class NativeAnalysisSession {
             await refreshHistory(spaceID: record.prepared.source.spaceID, runID: record.prepared.request.run.id)
             return true
         } catch { failure = .historyUnavailable; return false }
+    }
+
+    private func sourceFailure(
+        expected: CalculationReadBasis, current: CalculationReadBasis
+    ) -> NativeAnalysisFailure {
+        guard expected.spaceID == current.spaceID, expected.principal == current.principal,
+            expected.storeID == current.storeID, expected.accessRevision == current.accessRevision
+        else { return .accessChanged }
+        return .staleReview
     }
 
     private func refreshHistory(spaceID: SpaceID, runID: EntityID<AnalysisRun>) async {
