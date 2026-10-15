@@ -10,6 +10,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
+        @Environment(\.dynamicTypeSize) private var dynamicTypeSize
         @ScaledMetric(relativeTo: .body) private var bodyLineHeight: CGFloat = 24
         private var goal: NativeOverviewGoal? {
             snapshot.firstGoal
@@ -25,13 +26,8 @@
                 NavigationLink {
                     destination
                 } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: kind.overviewSymbol)
-                        Text(verbatim: title).font(.headline)
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.forward").font(.caption).foregroundStyle(.secondary)
-                    }
-                    .foregroundStyle(.primary).frame(minHeight: 44).contentShape(.rect)
+                    heading
+                        .foregroundStyle(.primary).frame(minHeight: 44).contentShape(.rect)
                 }
                 .buttonStyle(.plain).accessibilityIdentifier("native.overview.tile." + kind.overviewID)
                 scopeCaption
@@ -40,6 +36,12 @@
                     targetReadout(goalTarget)
                 }
                 NativeOverviewTileChart(kind: kind, snapshot: snapshot)
+                if kind == .goals, !hidden, dynamicTypeSize.isAccessibilitySize {
+                    Text(
+                        verbatim: OverviewPresentation.percentage(
+                            snapshot.firstGoal?.compactPercent, locale: locale, compact: true)
+                    ).font(.headline)
+                }
                 if !hidden {
                     caption
                 }
@@ -233,6 +235,29 @@
             .font(.body).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
             .accessibilityLabel(Text(verbatim: spoken))
         }
+    }
+
+    private extension NativeOverviewTile {
+        @ViewBuilder var heading: some View {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Image(systemName: kind.overviewSymbol)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.forward").font(.caption).foregroundStyle(.secondary)
+                    }
+                    Text(verbatim: title).font(.headline).fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                HStack(spacing: 8) {
+                    Image(systemName: kind.overviewSymbol)
+                    Text(verbatim: title).font(.headline)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.forward").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+
     }
 
     struct NativeOverviewEmptyOwner: View {

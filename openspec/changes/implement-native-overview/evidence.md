@@ -145,3 +145,27 @@ this worktree lacked its pinned mockup-browser cache. The supported
 `python3 tools/mockup_browser.py install` installed and verified browser
 155.0.8059.79; the same complete check was retried. No guard, assertion or source
 was relaxed. Hosted CI remains excluded by the owner's instruction.
+
+
+## Current financial green and rejected caption candidates
+
+Validation 8 passed all 17 financial regression tests in two suites, including
+the actual earlier six-issue red cases. The previously timed-out HTML test also
+passed alone without changes in 5.823 seconds. A fresh unsigned build of the
+financial and copy corrections passed at 22:47:14 UTC.
+
+Normal DifferenceCard comparison then reproduced exactly 10 mismatches and
+3 passes per runtime profile. The parent viewed all 20 complete before/candidate
+pairs. Eighteen show only the intended canonical caption tone; two Estimate
+candidates violate the primary status-color rule and were rejected. No approval
+marker was issued. The parent stopped only its own paused helper; validation 8
+exited 143 before complete check, analysis or full Simulator lanes.
+
+Validation 9 acquired the same machine gate normally and passed its fresh
+unsigned build at 22:57:23 UTC. It will compare and record only the corrected
+Estimate candidates in both profiles, require actual parent image review, and
+normally compare all thirteen DifferenceCard cases per profile before the full
+check/analysis/phone/iPad phases. AX heading/goal text and constant-liability
+layout corrections also have actual visual red; their fresh render and final
+unsigned build remain pending. See `ui-evidence.md` for exact scope and images.
+Hosted CI remains excluded from readiness by the owner's explicit instruction.

@@ -292,3 +292,47 @@ The visible Edit toolbar button did not expose a target in this manual tool's
 native hierarchy; bounded direct taps did not open the editor. Manual iPad
 keyboard editing remains unverified. Existing native phone create/edit/relaunch
 test results are separate evidence and do not close that manual gap.
+
+
+Fresh frozen a96a1c3b renders exposed the remaining AX5 tile heading cause:
+`critique/r4/phone-ru-dark-ax5-topspending.png` still divides the shorter
+`Основные расходы` into four lines, and `phone-ru-dark-ax5-goal.png` breaks
+Emergency inside its word. The heading's horizontal icon/title/chevron group
+uses most of the text width. At accessibility sizes the heading now places
+its icon and chevron above a full-width title; ordinary text keeps its existing
+horizontal group. The native link, stable identifier, exact data, hidden-name
+behavior and user's Dynamic Type size stay intact. This is an observed visual
+red and presentation correction; no arithmetic or persistence rule changes.
+The frozen round-4 app does not contain this correction. Fresh compile and
+round-5 render remain required; source alone does not close the defect.
+
+The same actual AX5 goal frame also showed `60%` wider than the ring's inner
+circle. At accessibility sizes this exact percentage now has its own full-width
+text line below the unchanged 100-point ring. Ordinary text retains its centered
+percentage. Hidden mode renders neither numeric percentage. This preserves
+non-text geometry and readable selected text instead of shrinking the number.
+The native display and accessible percentage need fresh render verification.
+
+
+The parent inspected all 20 complete caption before/candidate pairs, ten per
+runtime profile, rather than accepting on test counts. Eighteen have only the
+intended canonical secondary caption tone with unchanged values, chips,
+line breaks, actions and hidden data. Both `testCardEstimate` candidates are
+rejected: Estimate became secondary gray, contrary to DESIGN.md's primary
+meaning-changing status rule. No review-ready marker or normal pass was issued.
+Only those two original baselines were restored from their preserved before
+images. The existing nested hierarchical `.primary` inherited its explicit
+secondary parent; the Estimate span now explicitly uses `Color.primary`.
+A new bounded gated comparison/record/review/normal-comparison run must verify
+both corrected candidates and all thirteen cases per profile. No threshold or
+assertion was relaxed, and the 18 inspected candidates are not yet credited as
+a normal passing comparison.
+
+Fresh regular iPad `critique/r4/ipad-en-light-tiles.png` confirms three wider
+columns and a whole Emergency fund title. It also shows the remaining liability
+blank area: an unchanged complete balance series is drawn at the top of a
+100-point plot. That constant series now uses 32 points; varying or incomplete
+visible histories retain 100 points. Hidden liabilities always use the same
+32-point neutral track, independent of the private history. Exact source points,
+covered dates and the Unchanged caption stay intact. This is an observed layout
+red; the revised layout still needs its fresh native capture.

@@ -23,7 +23,7 @@ extension DifferenceCardContent {
     }
 
     private func estimateWord(_ text: Localizer) -> Text {
-        Text(verbatim: text("Estimate")).foregroundStyle(.primary)
+        Text(verbatim: text("Estimate")).foregroundStyle(Color.primary)
     }
 
     /// Preserve the canonical secondary caption role; meaning-changing Estimate stays primary.

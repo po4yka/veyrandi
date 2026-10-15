@@ -11,6 +11,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativePalette) private var palette
         @Environment(\.locale) private var locale
+        @Environment(\.dynamicTypeSize) private var dynamicTypeSize
         private var colors: OverviewColors {
             .init(palette: palette)
         }
@@ -27,8 +28,18 @@
                 default: EmptyView()
                 }
             }
-            .frame(height: kind == .assets ? 16 : 100)
+            .frame(height: chartHeight)
             .accessibilityHidden(true)
+        }
+
+        private var chartHeight: CGFloat {
+            if kind == .assets { return 16 }
+            if kind == .liabilities {
+                let points = snapshot.capital.monthly
+                let values = points.compactMap(\.liabilities)
+                if hidden || (values.count == points.count && Set(values).count == 1) { return 32 }
+            }
+            return 100
         }
 
         private var week: some View {
@@ -172,9 +183,11 @@
                     Circle().trim(from: 0, to: min(1, max(0, fraction)))
                         .stroke(colors.ink, style: .init(lineWidth: 10, lineCap: .round))
                         .rotationEffect(.degrees(-90)).padding(6)
-                    Text(verbatim: OverviewPresentation.percentage(percent, locale: locale, compact: true)).font(
-                        .headline
-                    )
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Text(verbatim: OverviewPresentation.percentage(percent, locale: locale, compact: true)).font(
+                            .headline
+                        )
+                    }
                 }
             }
         }
