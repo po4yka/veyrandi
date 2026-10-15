@@ -1438,15 +1438,28 @@ check confirms them.
 - Width classes: a window of about 700 pt or more is regular width, and a narrower
   window uses the iPhone layout. The sidebar is visible from about 1100 pt, an overlay
   between 700 and 1100 pt, and absent in compact width.
-- Dashboard columns: no fixed count. The number of columns follows the window width,
-  and a compact tile is at least 180 pt wide. When a column is so narrow that an
-  amount wraps, the layout uses fewer columns. At accessibility text sizes the tiles
-  use one column.
-- Records: Transactions shows a list and a detail pane in regular width. Other
-  root screens keep one content column that grows to the readable width.
+- Dashboard columns: no fixed count. The number of columns follows the window width.
+  A column is at least 380 pt wide (456 pt at xxL), so a 13-inch iPad in landscape
+  shows two columns, like an 11-inch iPad. When a column is so narrow that an amount
+  wraps, the layout uses fewer columns.
+- Dashboard order and tiles: the six compact tiles form one 3 × 2 strip across the
+  page, and a tile is at least 180 pt wide. The other blocks flow row by row in the
+  Customize order, not down each column. At xxL a tile is at least 440 pt wide, so
+  tiles show two across on a 13-inch iPad and one column on an 11-inch iPad. xxL is
+  not an accessibility size, so this does not change the rule that accessibility text
+  sizes use one column.
+- Records: Transactions shows a list and a detail pane in regular width,
+  and the detail pane opens on the newest record, not empty. Other root screens keep
+  one content column that grows to the readable width. The account page keeps one
+  column too: record panes stay for Transactions only, and the account page has no
+  trailing balance-history column.
+- Readable width: a pushed page is one centred column of 720 pt. The Ask AI page is
+  640 pt and a record form is 600 pt. A lead sentence stops at 720 pt.
 - Sheets: a small sheet is a popover; entry and review use the large or form sheet size.
-- Keyboard: the menu bar offers Add (⌘N), Search (⌘F), Settings (⌘,), and the five
-  destinations (⌘1 to ⌘5). Every command also has a visible route.
+- Keyboard: the menu bar offers Actions (Add ⌘N, Search ⌘F, Settings ⌘,, Back ⌘[) and
+  Go to (the five destinations, ⌘1 to ⌘5). Every command also has a visible route.
+  Holding Command shows an overlay of these commands in the same two groups, and a
+  command that cannot run now is dimmed.
 
 Accessibility is part of every screen contract:
 
