@@ -1,0 +1,4 @@
+- [x] 1. Observe public label regression using accepted account commands.
+- [x] 2. Implement validated ordinal projection and assigned consumers.
+- [x] 3. Run public guards and existing relevant boundary regressions.
+- [x] 4. Run dedicated native two-account hidden fixture and inspect its render.

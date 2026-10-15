@@ -364,6 +364,70 @@ Sources: `openspec/changes/rebuild-color-system/` (design D1 to D10, task 8) and
 - Checked: `test_mockup_design_audit_p2_calendar.py` (15 tests, with the new `ColorTokenSourceTests`, `TintTests`, and `NonColorCueTests`), the `test_upcoming_*.py` modules (27 tests), `token-matrix.py --gate` (0 failures), and `color_tokens.py --check` (exit 0). Headless Chrome render: the Planned view in Slate and Graphite, light and dark; Increase Contrast light and dark (the IC media block forced on in a copy); Add subscription found (underlined links) and pick in dark Graphite; Recorded at xxL. Observed: category glyphs are dark on the dark-appearance discs, logos stay white, and the Today pill uses the tint with its on-tint ink.
 - Unrun: real `prefers-contrast` emulation in DevTools, Reduce Transparency with the new tokens (the glass tokens did not change), the tinted month tiles (26 % of the item color) against `--label2`, Safari, and native rendering.
 
+## Design audit of 2026-10-14 (WC-03 to WC-30)
+
+Change: [fix-design-audit-widgets-calendar](../../../openspec/changes/fix-design-audit-widgets-calendar/proposal.md). Each subsection names its findings. The tests are in `tools/tests/test_calendar_audit_oct14.py`; they read generated content and labels, not layout.
+
+### Charge stream marks (WC-03)
+
+The charge stream drew each charge as an SVG circle inside a `preserveAspectRatio="none"` box, so the dot stretched into a flat ellipse. The span bars and the month lines stay in the stretched box (lines and rectangles only). The charge dots (5 pt; 7 pt for a yearly charge) and the price-change triangle are plain boxes at a percent position, so they keep their shape at any width. Check: `test_calendar_audit_oct14.py` (1 test: no circle or path in a stretched svg; one dot per charge, 12 for a monthly subscription and one for a yearly one; one triangle). Render: `wc03-after.png`. The root mockup has the same defect in its copy (PC-13); that file belongs to another lane.
+
+### Twelve-month comparison (WC-04)
+
+The "Compared with the last 12 months" section drew the full planned line above a partial recorded line, so the gap read as a saving, and its axis said "Month 1" and "Month 12". While the recorded history is incomplete (the fixture holds eight months and a partial September), the section now shows the incomplete status line and two figures with their date ranges: "Planned €1,059.19, Oct 2026 to Sep 2027" and "Recorded subtotal €664.74, Oct 2025 to Sep 2026", with the note that missing history is not zero. The two lines draw only when all 12 months are recorded (the section is then a line chart with the legend ranges and no month numbers). This replaces the chart of the 2026-10-12 repair for the incomplete state; its coverage and unavailable-month rules stay. The spoken label of the figure group carries the same text.
+
+Checks: `test_upcoming_comparison_f08.py` (4 tests: the incomplete state has no chart and both figures with ranges, a complete history draws both lines with 11 segments each, the recorded subtotal rules) and `test_upcoming_mockup_tracking.py` (7 tests). Render: `wc04-after.png`.
+
+### Planned view order (WC-05)
+
+The cost card put the share strip, seven ranked rows, the 12-month heading, and the radial plan (about 1,500 pt) between the grid and the day list. The card is now a summary: "Subscriptions in September" with the month total, "7 subscriptions · all monthly", and the two link rows (Subscription review, Cost views). The radial plan ("Planned cost", with its By month and By subscription tabs and the readout) and the September share strip with its ranked rows ("Subscriptions in September", with the month total) moved into the Cost views sheet, after the 12-month hero. The ranked rows there are plain rows; a subscription still opens its detail from its renewal row in the day list. The page now reaches the day list after one short card. Moved tests: the card test asserts the summary and the two links; the radial and ranked-row assertions run on the sheet (`test_upcoming_mockup_subscriptions.py`), the 44 pt probe visits the radial tabs in the sheet, and the Russian plural test opens the sheet for the one-charge readout.
+
+Checks: `test_upcoming_*.py` (28 tests), `test_mockup_design_audit_p2_calendar.py` (the two moved checks, run alone: passed). Render: `wc05-after.png` (the Planned page scrolled to the card: the card is about 220 pt and the first day group follows) and `wc05-sheet.png` (the plan at the top of the sheet).
+
+### Day counts and the Today pill (WC-12)
+
+The "+1" count sat at the bottom left of a day tile, beside the day number, and the Today pill (the number on the tint) covered it; the count was 10 pt. The count is now a small badge on the upper right of the disc (11 pt, 13 pt at larger text) on an opaque surface, so the day number and the pill at the bottom never touch it. The Today pill is more compact (4 pt of horizontal padding, 3 pt from the corner). The count stays in the accessible label of the tile. Check: `test_calendar_audit_oct14.py` (1 test for the sizes; layout is not measured by the template harness). Render: `wc12-after.png` (Recorded, xxL, light) and `wc12-dark.png` (dark): no count touches a number or the pill.
+
+### Recorded list position (WC-30)
+
+The Recorded view opened its list at "Tue 1 Sep" while 24 Sep was the selected day. The list now scrolls to the selected day group when the Recorded view renders (the same offset as a tap on a grid day), and the first group and the Planned page open on their own top. The selection rule is unchanged: a grid day selects it and scrolls the list; list scroll does not change the selection. Check: `test_calendar_audit_oct14.py` (1 test with a stubbed scroll: the scroll target for day 24, none for day 1, none for Planned). The template tests of the other calendar modules stub `scrollTo`; no position is asserted there. The native check must confirm that the toolbar title appears when the lead has scrolled away.
+
+### Percents (owner decision 3), radial plot, and By type (WC-23, WC-24)
+
+- Percents (owner decision 2026-10-14): every share is computed with the largest remainder, so the shown values add up. The calendar has full views only (the cost sheets), so shares show two decimals and add up to 100.00: the September ranked rows (30.05%, 15.68%, 15.68%, 14.48%, 12.06%, 8.44%, 3.61%), the By type legend, and the radial readout ("28.21% of the 12-month total"). Single ratios show two decimals too: the share of the month (6.40%, with the exact "€88.27 of €1,378.22" under it) and a price rise (7.70%). The spoken label of the share strip carries the same values. A compact surface would pass `places = 0` to `shares()`; the page card no longer holds a percent (WC-05). Russian shows "6,40 %" with a no-break space; the platform formatter and a U+202F test belong to the native check (DM-13).
+- Radial plot (WC-23): the spoke labels are 44 by 44 pt targets (they were 32 pt) and the tick text is 11 pt, 14 pt at larger text. The claim that "Largest in November" picks one of 11 equal months is declined: November (123.84) is the unique maximum (February is 97.85, the other months 82.85 to 83.85). The readout would need a tie rule only if two months were equal.
+- By type (WC-24): the chart and its legend show the four largest types and Other (it was eight ink levels). Other holds Learning, Cloud storage, Software, and the Other type (173.75).
+
+Checks: `test_calendar_audit_oct14.py` (4 tests: two-decimal shares equal to an independent Decimal largest remainder and adding up to 100.00, the spoken strip label, the share of the month and its exact detail, the radial readout, the Russian format, the 44 pt and 11 pt CSS, five legend rows and at most five ink levels). The expectations of `test_upcoming_mockup_subscriptions.py`, `test_upcoming_mockup_tracking.py`, and `test_upcoming_comparison_f08.py` moved to the new values. Renders: `wc24-after.png`, `wc23-after.png`.
+
+### Add subscription, record entry, and review (WC-09, WC-21, WC-22, WC-25)
+
+- Suggestions (WC-09): the picker suggested services that the space already tracks (Spotify, Netflix, YouTube, Duolingo, iCloud as tiles; Mobile plan and Internet as "Found in your records"). A tile of a tracked service now says "Added" and opens that subscription instead of a new draft. The candidates are services that are not tracked: Cloud backup (4.99, the 7th), Parking (24.90, the 2nd), and Electricity (variable price). The found-review and saved steps use them. A candidate name stays as typed in Russian.
+- Entry shape (WC-21): the record sheet now has the shape of the subscription form (Amount first, DESIGN.md section 6): the amount at the top with the currency as a control, the name in caption style under it, then the grouped rows Date, Saves to, Pays from, and Category. The "Amount · EUR" and "Name" rows are gone. The labels and events stay (`Amount in EUR`, `Record name`, `data-record-field`).
+- Titles (WC-22): a pushed page of the Add stack has its own title: "Repeats" and "Found in your records". The sheet root, the form, and the saved step keep "Add subscription" (or "Edit subscription"). The "Repeats" group no longer repeats its title as a header.
+- Review (WC-25): the "Checked against records" section states "Matching records found" once and lists a subscription only when it has no match (waiting, several, different amount, missing). The "What if" empty text reads "Choose subscriptions to leave out and see the plan without them." The remaining repeats of a subscription in the review are by purpose (decision, usage question, overlap, and one row per planned charge); Netflix is one row fewer than before.
+
+Checks: `test_calendar_audit_oct14.py` (4 tests for these findings). Moved expectations: `test_upcoming_mockup_audit_p2.py` and `test_upcoming_mockup_subscriptions.py` start their flows from candidates and Custom instead of a tracked brand; `test_upcoming_mockup_tracking.py` expects no match rows; the record tests use the form-fit stub (`fitAmount` runs on the amount field now). Renders: `wc09-after.png`, `wc21-after.png`, `wc22-after.png`. Open for the owner: whether a tracked tile should open its subscription (drawn) or be inert.
+
+### Hidden mode (WC-26)
+
+DESIGN.md section 12 hides amounts and the facts derived from them on every surface that shows them, so the calendar has a hidden mode now. The address key is `hidden=1` (the review panel has a Privacy control; the widgets mockup uses the same key). In hidden mode:
+
+- Every amount is "€••••" ("•••• €" in Russian), the symbol stays beside the dots, and the hero and the spoken values say "Amounts are hidden". This covers the lead, the day groups, the tiles' labels, the cost card, both sheets, the detail, the candidates, and the Save labels.
+- Shares are "••%" (a share is a derived fact). Counts, dates, names, and the day grid stay.
+- Marks that encode a magnitude are not drawn: the share strip, the radial plan and its readout (the tabs and the section names stay, with one line "Amounts are hidden"), the By type columns, the comparison lines, the what-if bars, the bold month tile, and the large charge dots. The charge stream shows dates only and stays.
+- Typed digits stay visible in the active amount field; a prefilled amount in the subscription form shows as dots; the saved result follows hiding.
+
+Checks: `test_calendar_audit_oct14.py` (1 test: the key round-trips; no money text and no spoken amount or percent in the Planned and Recorded pages, the cost sheet, the review, the detail, the picker, and the found review; the cost sheet says "Amounts are hidden" and has no readout). The scan was checked against the shown state, where it finds amounts. Renders: `wc26-planned.png`, `wc26-costs.png`. Hand-off: `docs/design/README.md` and `docs/design/mockups/README.md` should list `hidden` as an own key of the calendar. The cover that DESIGN.md section 12 asks for while the scene is inactive is a system behavior and is not drawn.
+
+### Estimates and copy (owner decisions 4 and 7, 2026-10-14)
+
+- Estimates (decision 4): the yearly cost of a charge ("≈ €155.88 a year" in the form help and on the saved step) and the monthly average of a what-if saving ("Save €465.68 in 12 months, ≈ €38.81 a month") carry "≈", and no sentence says "about" or "estimated". Planned amounts are exact figures of the plan, not estimates. Hidden mode shows no mark. The calendar holds no converted amount and no summary sentence, so the word "Estimate" and decision 5 do not apply.
+- Copy (decision 7): the English strings have no em dash, no "!", and no emoji (the render audit reports none on the states drawn in this change); the Russian strings keep their dash. Names that a person typed stay as typed.
+- Open (not in the audit findings): the currency control of the amount block (`.cur`) is smaller than 44 pt in the subscription form and in the record sheet; the shared block needs a hit area that the clipped field cannot give with a pseudo element. The name field is 44 pt high now.
+
+Checks: `test_calendar_audit_oct14.py` (1 test for the sign, the missing word, and hidden mode). Render: `wc21-after.png`.
+
 ## Color follow-up decisions (2026-10-14)
 
 Sources: `openspec/changes/rebuild-color-system/design.md` D11 and task 10.2.

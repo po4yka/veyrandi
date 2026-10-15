@@ -98,9 +98,9 @@ const deltas = (html.match(/<text[^>]*class="lbl delta(?: neg)?">([^<]*)<\\/text
 console.log(JSON.stringify({labels, marks, paths, layers, deltas, title:page.document.querySelector('.capital-history .ctitle').textContent, range:page.document.querySelector('.capital-history .rline').textContent}));
 """)
         self.assertEqual(data['labels'][:5], ['€6k', '€8k', '€10k', '€12k', '€14k'])
-        self.assertEqual(data['labels'][5:], ['Assets', 'Liabilities', '31 Mar', '31 May', '31 Jul', '24 Sep'])
+        self.assertEqual(data['labels'][5:], ['Assets', '31 Mar', '31 May', '31 Jul', '24 Sep'])  # the band is named by the legend only (critic, Capital chart)
         self.assertEqual(data['layers'], ['liabilities', 'assets', 'net-worth', 'net-worth'])
-        self.assertEqual(data['deltas'], ['+€530', '+€510', '+€430', '+€340', '+€223', '+€2,076'])
+        self.assertEqual(data['deltas'], ['+€530', '+€510', '+€430', '+€340', '+€223', '+€2,076 so far'])  # the open month says so
         self.assertEqual(data['title'], 'Net worth history')
         self.assertEqual(data['range'], '31 Mar–24 Sep 2026 · +€4,109.00')
         xs = [m['x'] for m in data['marks']]
@@ -142,7 +142,7 @@ console.log(JSON.stringify({html:root.innerHTML, text:root.textContent, sections
         self.assertIn('class="line quiet"', data['html'])
         self.assertNotIn('class="line"', data['html'])
         self.assertNotIn('<path', data['html'].split('class="line quiet"')[1].split('</svg>')[0])
-        for text in ('As of 24 Sep', 'Net worth as of 24 Sep. Amounts are hidden.', '31 Mar', '24 Sep'):
+        for text in ('As of 24 Sep', 'Amounts are hidden, so the net worth as of 24 Sep is not shown.', '31 Mar', '24 Sep'):
             self.assertIn(text, data['text'])
         self.assertEqual(data['sections'], ['Accounts', 'Investments', 'Debts'])
         self.assertNotIn('6 left', data['text'])
@@ -160,11 +160,11 @@ page.document.querySelector('[data-act="scenario:missing-rate"]').click();
 const missing = page.document.querySelector('.sent');
 console.log(JSON.stringify({amount:cash.dataset.value, route:cash.dataset.action, total, normal, negative, missing:missing.textContent, missingAction:missing.dataset.action, resolve:page.document.querySelector('.lead .actbtn').textContent}));
 """)
-        self.assertEqual(data['amount'], '€140.00 + ₾50.00 · ≈ €157.50')
+        self.assertEqual(data['amount'], '€140.00 + ₾50.00 · ≈\u00a0€157.50')
         self.assertEqual(data['route'], 'account-page:Cash')
-        self.assertEqual(data['total'], 'Accounts≈ €11,855.00')
-        self.assertEqual(data['normal'], 'Your estimated net worth grew by €2,075.78 since 31 Aug: +€2,031.78 from cash flow and +€44.00 from valuation. Everyday grew the most.')
-        self.assertEqual(data['negative'], 'Your estimated net worth fell by €1,334.22 since 31 Aug: −€1,378.22 from cash flow and +€44.00 from valuation. Global equity index fund grew the most.')
+        self.assertEqual(data['total'], 'Accounts≈\u00a0€11,855.00')
+        self.assertEqual(data['normal'], 'Your net worth grew by ≈ €2,075.78 since 31 Aug: ≈ +€2,031.78 from cash flow and +€44.00 from valuation. Everyday grew the most.')
+        self.assertEqual(data['negative'], 'Your net worth fell by ≈ €1,334.22 since 31 Aug: ≈ −€1,378.22 from cash flow and +€44.00 from valuation. Global equity index fund grew the most.')
         self.assertEqual(data['missing'], 'Your net worth is incomplete: a current GEL rate is unavailable.')
         self.assertEqual(data['missingAction'], 'valuation-basis')
         self.assertEqual(data['resolve'], 'Add rate')

@@ -10,7 +10,8 @@
         var body: some View {
             Section {
                 Text.shell("Apple on-device model")
-                Text.shell("This device only").foregroundStyle(.secondary)
+                Text.shell("This device only").foregroundStyle(Color.primary)
+                    .accessibilityIdentifier("native.analysis.deviceOnly")
                 Picker(selection: $language) {
                     Text.shell("English").tag(NativeAnalysisLanguage.english)
                     Text.shell("Russian").tag(NativeAnalysisLanguage.russian)
@@ -22,7 +23,8 @@
                 if let readiness = session.readiness {
                     switch readiness {
                     case .available(let info):
-                        Text(verbatim: info.runtime).font(.caption).foregroundStyle(.secondary)
+                        Text(verbatim: info.runtime).font(.caption).foregroundStyle(Color.primary)
+                            .accessibilityIdentifier("native.analysis.modelRuntime")
                     case .unavailable(let reason):
                         Text.shell(LocalizedStringKey(reason.readinessKey))
                             .accessibilityIdentifier("native.analysis.readiness")
@@ -37,6 +39,8 @@
                 Text.shell("On-device account summary")
             } footer: {
                 Text.shell("The account summary cannot change records.")
+                    .foregroundStyle(Color.primary)
+                    .accessibilityIdentifier("native.analysis.authorityCaption")
             }
         }
     }

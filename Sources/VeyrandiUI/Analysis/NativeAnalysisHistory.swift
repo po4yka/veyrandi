@@ -14,8 +14,13 @@
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             Text.shell(LocalizedStringKey(record.statusKey))
-                            Text(record.prepared.capturedAt, format: .dateTime.year().month().day().hour().minute())
-                                .font(.caption).foregroundStyle(.secondary)
+                            Text(
+                                record.prepared.capturedAt,
+                                format: .dateTime.year().month().day().hour().minute().second()
+                            )
+                            .font(.caption).foregroundStyle(Color.primary)
+                            .accessibilityIdentifier(
+                                "native.analysis.history.capturedAt.\(record.prepared.request.run.id.rawValue)")
                         }
                     }
                     .accessibilityIdentifier("native.analysis.history.run.\(record.prepared.request.run.id.rawValue)")
@@ -33,8 +38,8 @@
         var body: some View {
             List {
                 if let delivery {
-                    Text.shell("Account facts").accessibilityIdentifier("native.analysis.history.detail")
-                    NativeAnalysisDeliverySection(delivery: delivery)
+                    NativeAnalysisDeliverySection(
+                        delivery: delivery, headerIdentifier: "native.analysis.history.detail")
                 } else {
                     ProgressView()
                 }

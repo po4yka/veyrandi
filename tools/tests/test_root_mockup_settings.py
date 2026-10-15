@@ -186,10 +186,9 @@ console.log(JSON.stringify(out));
         self.assertIn('No AI provider is connected', off['text'])
         self.assertFalse(off['composer'] or off['field'])
         self.assertTrue(off['settings'])
-        self.assertIn('Fixture response', data['offExample'])
+        self.assertIn('Answer', data['offExample'])
         for route, text in (('openai', 'Your OpenAI key'), ('chatgpt', 'ChatGPT plan')):
             self.assertIn(text, data[route]['text'])
-            self.assertIn('Review the selected data before you send a question.', data[route]['text'])
             self.assertNotIn('No AI provider is connected', data[route]['text'])
             self.assertTrue(data[route]['composer'] and data[route]['field'] and data[route]['settings'])
         self.assertIn('OpenAI receives the selected data. You pay with your API account.', openai['text'])
@@ -210,7 +209,7 @@ console.log(JSON.stringify({off, cloud, runs: dialog(), key: page.run('UI.sheet.
 """, lang='ru')
         self.assertIn('Анализ ИИ выключен', data['off'])
         self.assertIn('Выбрать способ', data['off'])
-        self.assertIn('Проверьте выбранные данные перед отправкой вопроса.', data['cloud'])
+        self.assertIn('Выбранные данные получает Anthropic.', data['cloud'])  # AS-3: the route line says who receives the data; the review sheet keeps the instruction
         self.assertIn('Anthropic', data['cloud'])
         self.assertIn('Запусков анализа пока нет', data['runs'])
         self.assertEqual(data['key'], 'st-runs')
@@ -314,7 +313,7 @@ console.log(JSON.stringify({state: page.run("JSON.stringify([UI.period, UI.query
 """)
         self.assertEqual(data['state'], '[{},"",{},null,{}]')
         self.assertIn('No records in Home yet', data['text'])
-        self.assertNotIn('No demo data', data['text'], 'an empty space never shows the period message')
+        self.assertNotIn('No records for', data['text'], 'an empty space never shows the period message')
 
     def test_setup_after_a_discarded_entry_starts_in_personal_and_keeps_no_dismissal(self):
         data = browser("""
@@ -494,7 +493,7 @@ console.log(JSON.stringify(out));
         self.assertIn('No invitation matches', data['unknown']['alert'])
         for key in ('empty', 'invalid', 'expired', 'revoked', 'member', 'unknown', 'ok'):
             self.assertTrue(data[key]['field'] and data[key]['button'], key)
-            self.assertIn('veyrandi://join/studio-expired', data[key]['text'])
+            self.assertNotIn('veyrandi://join/studio', data[key]['text'], 'the sample links live in the review panel')
         for key in ('empty', 'invalid', 'expired', 'revoked', 'member', 'unknown'):
             self.assertEqual(data[key]['focus'], 'st-join-link', key)
         self.assertEqual(data['ok']['alert'], '')
@@ -1126,14 +1125,14 @@ q('[data-action^="st-na:"]').click();
 console.log(JSON.stringify({level, stack: q('[role="dialog"]').getAttribute('data-stack'), text: dialog()}));
 """)
         self.assertEqual(data['level'], 'settings')
-        self.assertIn('In the full app', data['text'])
+        self.assertNotIn('In the full app', data['text'])
         self.assertIsNone(data['stack'])
 
     def test_customize_from_settings_has_back_and_returns_to_settings(self):
         data = browser("""
 click('st-open'); click('st-customize');
 const out = {back: !!q('[data-action="sheet-back"]'), parent: !!page.run('UI.sheet.parent'), cancel: !!q('[data-action="dashboard-done"]') && [...page.document.querySelectorAll('[role="dialog"] button')].some((b) => b.textContent === 'Cancel')};
-click('dashboard:hide:' + page.run('UI.draftDashboard.order[0]'));
+const first = page.run('UI.draftDashboard.order[0]'); click('dash-row:' + first); click('dashboard:hide:' + first); /* Hide is an item of the row menu (audit OT-02) */
 out.kept = !!q('[data-action="sheet-back"]');
 click('dashboard-done');
 out.afterDone = dialog().includes('Customize Overview') && !!q('[data-action="st-customize"]');
@@ -1159,7 +1158,10 @@ console.log(JSON.stringify(out));
         avatar = next(line for line in css.splitlines() if line.startswith('.past-title .toolbar .tb.avatar{'))
         for rule in ('opacity:0', 'pointer-events:none', 'visibility:hidden', 'width:0'):
             self.assertIn(rule, avatar, 'the avatar fades out with the large title and gives its width to the title')
-        self.assertIn('.toolbar .tb.add span,.app.xl .toolbar .tb.add span{display:none}', css)
+        # audit OT-27 (2026-10-14): the iPhone keeps the Add label at the compact width and at xxL; the label hides only on iPad at xxL (iPad lane) and, at the compact width, after the large title has scrolled away
+        self.assertNotIn('.device[data-profile="compact"] .toolbar .tb.add span,.app.xl .toolbar .tb.add span{display:none}', css)
+        self.assertIn('.device[data-profile="compact"] .past-title .toolbar .tb.add span{display:none}', css)
+        self.assertIn('.device[data-profile^="ipad"] .app.xl .toolbar .tb.add span{display:none}', css)
         self.assertIn('.toolbar .ttl small,.app.xl .toolbar .ttl small{display:none}', css)
         data = browser("""
 const toolbar = page.run('toolbar()');
@@ -1741,9 +1743,9 @@ console.log(JSON.stringify(out));
 """)
         self.assertEqual(data['generic'], [])
         for text in data['text']:
-            self.assertIn('In the full app', text)
-            self.assertNotIn('Not available in this preview.', text)
-        self.assertIn('В полной версии', data['ru'])
+            self.assertNotIn('In the full app', text)
+            self.assertNotIn('Not available yet.', text)
+        self.assertNotIn('В полной версии', data['ru'])
         self.assertNotIn('st-na:Share the link', data['invite'])
         self.assertIn('st-share-link', data['invite'])
 

@@ -1,0 +1,174 @@
+import CoreGraphics
+import UIKit
+import XCTest
+
+@MainActor
+final class NativeFinancialCaptionContrastTests: XCTestCase {
+    func testOverviewRegularCaptionsMeetLightContrastFloor() async throws {
+        let device = XCUIDevice.shared, previous = device.appearance
+        defer { device.appearance = previous }
+        device.appearance = .light
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await createAccount(app)
+        let report = app.shellElement("native.report.difference")
+        show(report, in: app)
+        XCTAssertTrue(report.label.contains("No records"), "Use the empty report with one hero then one caption.")
+        try assertContrast(RegularCaptionPixels.line(image(report), index: 1), name: "Overview Difference caption")
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+            .firstMatch
+        show(row, in: app)
+        XCTAssertTrue(row.label.contains("EUR") && row.label.contains("€500.00"))
+        try assertContrast(
+            RegularCaptionPixels.line(image(row), index: 1, widthFraction: 0.48),
+            name: "Overview account ISO currency caption")
+        let date = app.shellElement("native.account.balanceDate")
+        show(date, in: app)
+        XCTAssertTrue(date.label.contains("Balance as of"))
+        try assertContrast(image(date), name: "Overview balance-date footer")
+        keepScreen(app, name: "Overview regular captions light")
+    }
+
+    /// Diagnostic first: no Capital semantic-role change is credited until this actual leaf gate runs.
+    func testCapitalDebtRegularValuesMeetLightContrastFloor() async throws {
+        let device = XCUIDevice.shared, previous = device.appearance
+        defer { device.appearance = previous }
+        device.appearance = .light
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await createAccount(app)
+        app.shellRootControl(.capital).tap()
+        let create = app.buttons["native.debt.new"]
+        show(create, in: app); create.tap()
+        let name = app.textFields["native.debt.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        name.tap(); name.typeText("Contrast loan")
+        app.shellElement("native.debt.direction").tap(); app.buttons["Money I owe"].firstMatch.tap()
+        app.shellElement("native.debt.currency").tap(); app.buttons["EUR"].firstMatch.tap()
+        app.shellElement("native.debt.accrual").tap(); app.buttons["Interest-free"].firstMatch.tap()
+        let principal = app.textFields["native.debt.principal"]
+        principal.tap(); principal.typeText("100")
+        let save = app.buttons["native.debt.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready); save.tap()
+        XCTAssertTrue(app.shellElement("native.debt.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.debt.done"].tap()
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.debt.row."))
+            .firstMatch
+        show(row, in: app); row.tap()
+        for (identifier, expected) in [
+            ("native.debt.remaining", "€100.00"), ("native.debt.interest", "€0.00"),
+            ("native.debt.fees", "€0.00"), ("native.debt.credit", "€0.00"),
+        ] {
+            let value = app.shellElement(identifier)
+            show(value, in: app)
+            XCTAssertTrue((value.label + " " + (value.value as? String ?? "")).contains(expected))
+            let pixels = try image(value)
+            let glyphs = try NativeExactValuePixels.exactValue(expected, in: pixels)
+            try assertContrast(glyphs, name: identifier + " exact readonly value")
+        }
+        keepScreen(app, name: "Capital debt regular values light")
+    }
+
+    private func image(_ element: XCUIElement) throws -> CGImage {
+        try XCTUnwrap(element.screenshot().image.cgImage)
+    }
+
+    private func assertContrast(_ pixels: CGImage, name: String) throws {
+        let capture = XCTAttachment(image: UIImage(cgImage: pixels))
+        capture.name = name; capture.lifetime = .keepAlways; add(capture)
+        let ratio = try RegularCaptionPixels.contrast(pixels)
+        XCTAssertGreaterThanOrEqual(ratio, 4.5, "Actual regular glyph pixels must meet DESIGN.md.")
+    }
+
+    private func keepScreen(_ app: XCUIApplication, name: String) {
+        let capture = XCTAttachment(screenshot: app.screenshot())
+        capture.name = name; capture.lifetime = .keepAlways; add(capture)
+    }
+
+    private func show(_ element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<8 {
+            let visible = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100)
+            if element.exists && visible.contains(element.frame) { break }
+            if element.exists && element.frame.minY < visible.minY { app.swipeDown() } else { app.swipeUp() }
+        }
+        XCTAssertTrue(element.exists)
+        XCTAssertTrue(app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100).contains(element.frame))
+    }
+
+    private func createAccount(_ app: XCUIApplication) async {
+        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
+        app.buttons["EUR"].firstMatch.tap(); app.shellElement("native.setup.continue").tap()
+        let account = app.textFields["native.setup.account"]
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        account.tap(); account.typeText("Contrast source")
+        app.textFields["native.setup.opening"].tap(); app.textFields["native.setup.opening"].typeText("500")
+        let save = app.buttons["native.setup.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready); save.tap()
+        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+    }
+}
+
+private enum RegularCaptionPixels {
+    /// Selects an observed glyph band from native screenshot pixels, never a synthesized baseline.
+    static func line(_ image: CGImage, index: Int, widthFraction: Double = 1) throws -> CGImage {
+        let width = Int(Double(image.width) * widthFraction)
+        let cropped = try XCTUnwrap(image.cropping(to: CGRect(x: 0, y: 0, width: width, height: image.height)))
+        let bytes = try rgba(cropped)
+        var bands: [ClosedRange<Int>] = []
+        for row in 0..<cropped.height {
+            let ink = (8..<max(9, width - 8)).filter { column in
+                let offset = (row * width + column) * 4
+                let red = Int(bytes[offset]), green = Int(bytes[offset + 1]), blue = Int(bytes[offset + 2])
+                return abs(red - green) < 12 && abs(green - blue) < 12 && max(red, green, blue) < 210
+            }.count
+            guard ink >= 6 else { continue }
+            if let last = bands.last, row - last.upperBound <= 3 {
+                bands[bands.count - 1] = last.lowerBound...row
+            } else {
+                bands.append(row...row)
+            }
+        }
+        XCTAssertGreaterThan(bands.count, index, "The expected actual caption glyph band must be present.")
+        let band = try XCTUnwrap(bands.indices.contains(index) ? bands[index] : nil)
+        let top = max(0, band.lowerBound - 2), bottom = min(cropped.height, band.upperBound + 3)
+        return try XCTUnwrap(cropped.cropping(to: CGRect(x: 0, y: top, width: width, height: bottom - top)))
+    }
+
+    static func contrast(_ image: CGImage) throws -> Double {
+        let bytes = try rgba(image)
+        var colors: [Int: Int] = [:]
+        for index in stride(from: 0, to: bytes.count, by: 4) where bytes[index + 3] == 255 {
+            let rgb = Int(bytes[index]) << 16 | Int(bytes[index + 1]) << 8 | Int(bytes[index + 2])
+            colors[rgb, default: 0] += 1
+        }
+        let background = try XCTUnwrap(colors.max { $0.value < $1.value }?.key)
+        let backgroundLuminance = luminance(background)
+        let foreground = try XCTUnwrap(
+            colors.filter { luminance($0.key) < backgroundLuminance - 0.05 }
+                .max { $0.value < $1.value })
+        XCTAssertGreaterThanOrEqual(foreground.value, 12, "An actual flat glyph core must be present.")
+        return (backgroundLuminance + 0.05) / (luminance(foreground.key) + 0.05)
+    }
+
+    private static func rgba(_ image: CGImage) throws -> [UInt8] {
+        let space = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
+        var bytes = [UInt8](repeating: 0, count: image.width * image.height * 4)
+        try bytes.withUnsafeMutableBytes { buffer in
+            let context = try XCTUnwrap(
+                CGContext(
+                    data: buffer.baseAddress, width: image.width, height: image.height,
+                    bitsPerComponent: 8, bytesPerRow: image.width * 4, space: space,
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue))
+            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        }
+        return bytes
+    }
+
+    private static func luminance(_ rgb: Int) -> Double {
+        let channels = [Double((rgb >> 16) & 255), Double((rgb >> 8) & 255), Double(rgb & 255)].map { component in
+            let value = component / 255
+            return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+        }
+        return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
+    }
+}

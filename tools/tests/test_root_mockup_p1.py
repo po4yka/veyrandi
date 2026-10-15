@@ -84,7 +84,7 @@ console.log(JSON.stringify({items, title, cells, text, dock, remove: !!q('[data-
         self.assertFalse("'Edit budget': 'In the full app" in source)
         data = browser("gotoPlanning(); click('more'); const before = !!q('[data-action=\"unavailable:Edit budget\"]'); click('bud-open'); console.log(JSON.stringify({before, sheet: dialog()}));")
         self.assertFalse(data['before'])
-        self.assertNotIn('Not available in this preview', data['sheet'])
+        self.assertNotIn('Not available yet', data['sheet'])
 
     def test_the_scope_sheet_gets_an_edit_budget_button_and_the_editor_returns_to_it(self):
         data = browser("""
@@ -789,7 +789,7 @@ console.log(JSON.stringify({est, later}));
 """)
         self.assertNotIn('occ-approve:pl-1:2026-09-24', data['est']['acts'])
         self.assertEqual(data['est']['pay'], 'Record payment')
-        self.assertIn('About €60.00', data['est']['text'])
+        self.assertIn('≈\u00a0€60.00', data['est']['text'])
         self.assertNotIn('occ-approve:pl-2:2026-09-30', data['later'])
 
     def test_approve_keeps_the_plan_when_the_save_fails_and_retry_saves_once(self):
@@ -1607,7 +1607,7 @@ def sb(script, lang='en'):
     return browser(SUB_HELPERS + script, lang)
 
 
-SUB_COPY_KEYS = ['Add subscription', 'Edit subscription', 'Save subscription', 'Subscription saved', 'No subscriptions yet', 'Paused, ending and ended', 'Paused and ending', 'Free trial', 'Trial ends', 'First charge', 'Prepaid', 'Prepaid until', 'Renews after this period', 'Fixed term', 'Access ends', 'Price varies', 'Lowest', 'Highest', 'Started on', 'Next charge', 'Website', 'Apply from', 'Coming up', 'Terms', 'History', 'Pause subscription', 'Resume', 'Subscription resumed', 'Stop tracking', 'Keep subscription', 'Access has ended', 'Reactivate', 'Archive', 'Restore', 'Delete permanently', 'Open website', 'No website is saved.', 'Archive this subscription?', 'Delete this subscription?', 'A subscription with this name exists.', 'The end date is before the start.', 'The amount must be between the lowest and the highest.', 'Enter a website such as example.org.', 'Veyrandi stops tracking charges. It does not cancel the service with the provider.', 'Charges in this time are not expected. Dates do not shift.', 'Preview: the browser is not opened.', 'Plan ahead', 'Subscription', 'Remind me', 'Open subscription', 'The first charge cannot be before the trial ends.', 'Choose a date after the prepaid period.', 'Subscription paused', 'Subscription kept', 'Reactivated']
+SUB_COPY_KEYS = ['Add subscription', 'Edit subscription', 'Save subscription', 'Subscription saved', 'No subscriptions yet', 'Paused, ending and ended', 'Paused and ending', 'Free trial', 'Trial ends', 'First charge', 'Prepaid', 'Prepaid until', 'Renews after this period', 'Fixed term', 'Access ends', 'Price varies', 'Lowest', 'Highest', 'Started on', 'Next charge', 'Website', 'Apply from', 'Coming up', 'Terms', 'History', 'Pause subscription', 'Resume', 'Subscription resumed', 'Stop tracking', 'Keep subscription', 'Access has ended', 'Reactivate', 'Archive', 'Restore', 'Delete permanently', 'Open website', 'No website is saved.', 'Archive this subscription?', 'Delete this subscription?', 'A subscription with this name exists.', 'The end date is before the start.', 'The amount must be between the lowest and the highest.', 'Enter a website such as example.org.', 'Veyrandi stops tracking charges. It does not cancel the service with the provider.', 'Charges in this time are not expected. Dates do not shift.', 'Opened in your browser.', 'Plan ahead', 'Subscription', 'Remind me', 'Open subscription', 'The first charge cannot be before the trial ends.', 'Choose a date after the prepaid period.', 'Subscription paused', 'Subscription kept', 'Reactivated']
 SUB_MESSAGE_KEYS = ['subStateTrial', 'subStatePrepaid', 'subStateFixed', 'subStateCancelling', 'subStateEnded', 'subStatePaused', 'subStatePausedUntil', 'subAboutYear', 'subFreeThenYear', 'subCycleEnd', 'subTermLine', 'subTermLineHidden', 'subNoRate', 'subMerchantTitle', 'subEvent', 'subCaption', 'subSavedPending', 'subGroupActive', 'subGroupEnded', 'subWordActive', 'subWordTrial', 'subWordPrepaid', 'subWordFixed', 'subWordPaused', 'subWordCancelling', 'subWordEnded', 'subWordArchived']
 FIXTURE_SUBS = [['Music streaming', 9.99, '28 Sep'], ['Video streaming', 12.99, '22 Oct'], ['Mobile plan', 12, '7 Oct'], ['Internet', 24.9, '2 Oct'], ['Cloud storage', 2.99, '12 Oct']]
 
@@ -1722,7 +1722,7 @@ const keys = qa('[aria-label="Subscriptions"] [data-action^="subscription:"]').m
 const row = qa('[aria-label="Upcoming"] .row-main').map((x) => x.textContent).find((t) => t.includes('Cinema club')) || '';
 console.log(JSON.stringify({block, keys, row}));
 """)
-        self.assertIn('€1,267.44 / year', data['block'])  # 787.44 + 12 x 40.00: the 12-month plan (taste audit 2026-10-12, MA-5)
+        self.assertIn('€1,267.44 next 12 months', data['block'])  # 787.44 + 12 x 40.00: the 12-month plan (taste audit 2026-10-12, MA-5)
         self.assertEqual(data['keys'][0], 'subscription:Cinema club', 'the largest 12-month cost leads')
         self.assertIn('Renews', data['row'])
 
@@ -2351,7 +2351,7 @@ console.log(JSON.stringify({none, editTitle, site, notice, closed: !q('[role="di
         self.assertIn("Open Internet's site?", data['site']['title'])
         self.assertIn('It opens in your browser. Veyrandi sends nothing.', data['site']['text'])
         self.assertIn('sub-merchant-open', data['site']['acts'])
-        self.assertIn('Preview: the browser is not opened.', data['notice'])
+        self.assertIn('Opened in your browser.', data['notice'])
         self.assertTrue(data['closed'])
         self.assertEqual(data['website'], 'example.org')
 
@@ -2806,7 +2806,7 @@ console.log(JSON.stringify({labels, text: block.textContent, header: !!block.que
         self.assertTrue(data['header'])
         self.assertEqual(data['rows'], ['plan:ps-2', 'plan:ps-1'])
         self.assertIn('€2,500.00', data['text'])
-        self.assertIn('2 of 2', data['text'])
+        self.assertNotIn('2 of 2', data['text'])  # a count that cuts nothing is noise (critic, Planning copy)
 
     def test_the_block_shows_at_most_three_rows_and_the_footer_counts_the_rest(self):
         data = pl("""
@@ -2834,8 +2834,9 @@ const rows = qa('[data-action^="plan:"]').map((x) => x.closest('.row').textConte
 console.log(JSON.stringify(rows));
 """)
         trip, laptop = data
-        for text in ('Laptop', 'Purchase', 'Flexible', 'Next: Assign money', '€1,600.00', 'Estimated'):
+        for text in ('Laptop', 'Purchase', 'Flexible', 'Next: Assign money', '≈\u00a0€1,600.00'):  # an estimated price carries the mark and the row does not say Estimated (audit PC-09)
             self.assertIn(text, laptop, text)
+        self.assertNotIn('Estimated', laptop)
         for text in ('Tbilisi trip', 'Event', '3 Oct to 9 Oct', 'Next: Assign money', '€900.00'):
             self.assertIn(text, trip, text)
 
@@ -3113,7 +3114,7 @@ openPlan('ps-2');
 console.log(JSON.stringify({page: run('UI.page'), text: q('#scroll').textContent, hero: q('.lead .hero')?.getAttribute('aria-label'), labels: qa('#scroll section.sec').map((s) => s.getAttribute('aria-label')), rows: qa('#scroll [data-action^="rec-plan:"]').map((x) => x.dataset.action)}));
 """)
         self.assertEqual(data['page'], 'plan:ps-2')
-        self.assertEqual(data['hero'], '€900.00')
+        self.assertEqual(data['hero'], '≈\u00a0€900.00')  # an estimated plan price carries the mark (audit PC-09)
         self.assertEqual(data['labels'], ['Estimate', 'Funding', 'Payments', 'Components', 'Details', 'History'])
         for text in ('Tbilisi trip', 'Event', 'Active', '€30.00 of €900.00 is paid. €870.00 is still to pay.', 'Flights', 'Part paid', 'Daily spending', 'Open', 'No date', 'Linked records', 'Train ticket', 'Travel', 'Eating out', 'Created'):
             self.assertIn(text, data['text'], text)
@@ -3388,7 +3389,7 @@ console.log(JSON.stringify({a, hero: q('.lead .hero').getAttribute('aria-label')
         self.assertEqual(a['est']['target'], 22000)
         self.assertEqual([(c['name'], c['qty'], c['unit'], bool(c.get('included'))) for c in a['components']], [('Item', 2, 10000, False), ('Delivery or fees', 1, 2000, False)])
         self.assertEqual([(s['name'], s['minor'], s['auto']) for s in a['stages']], [('Payment', 22000, True)])
-        self.assertEqual(data['hero'], '€220.00')
+        self.assertEqual(data['hero'], '≈\u00a0€220.00')
         self.assertIn('Quantity 2', data['text'])
         data = pl("""
 addPlan({name: 'Monitors', qty: '2', price: '100', extra: '20', more: () => click('pln-included-toggle')});
@@ -4523,7 +4524,7 @@ evNew(); type('pev-name', 'Empty'); click('pev-draft'); const empty = {text: q('
 console.log(JSON.stringify({rows, est, empty}));
 """)
         self.assertEqual(data['rows'], 5)
-        self.assertEqual(data['est'], 2)
+        self.assertEqual(data['est'], 1)  # one cell: the amount is the hero (audit PC-09)
         self.assertIn('No costs yet', data['empty']['text'])
         self.assertTrue(data['empty']['add'])
 
@@ -4889,7 +4890,7 @@ console.log(JSON.stringify(missing));
         source = MOCKUP.read_text()
         self.assertEqual(source.count('/* LANE:plan-estimates JS ('), 1)
         block = lane_block(source, 'plan-estimates')
-        self.assertNotIn('Not available in this preview', block)
+        self.assertNotIn('Not available yet', block)
         self.assertNotIn('unavailable(', block)
         self.assertEqual(source.count("PAGES['plan'] ="), 1)
         keys = action_keys(block)
@@ -4937,7 +4938,7 @@ aiGo('device'); aiAsk(SPEND);
 console.log(JSON.stringify({trace: aiTrace(), st: aiSt(), answer: !!q('.aians'), label: q('.aians')?.getAttribute('aria-label'), sent: sentCount(), review: !!q('[role="dialog"]'), prov: qa('.aiprov').length, bubble: q('.aiq p')?.textContent}));
 """)
         self.assertEqual(data['trace'], ['preparing', 'generating', 'validating'])
-        self.assertEqual((data['st'], data['answer'], data['label'], data['sent'], data['review'], data['prov']), ('example', True, 'Fixture response', 0, False, 0))
+        self.assertEqual((data['st'], data['answer'], data['label'], data['sent'], data['review'], data['prov']), ('example', True, 'Answer', 0, False, 0))
         self.assertEqual(data['bubble'], 'What did I spend in September?')
 
     def test_a_cloud_run_adds_the_sending_phase_after_the_review_and_counts_one_send(self):
@@ -5108,7 +5109,7 @@ console.log(JSON.stringify({out, notes, tags, files, spaces: run('ST.spaces.leng
         for route, (recipient, payer, model, account) in AI_ROUTES.items():
             o = data['out'][route]
             self.assertEqual(o['title'], 'Review request')
-            for text in ('The recipient receives the data below when you choose Send. This approval covers this question only.', 'Where it goes', 'Recipient', recipient, 'Paid by', payer, 'Model', model, 'Synthetic catalog · capability is checked separately from account permission.', 'Grounded review model', 'Account', account,
+            for text in ('The recipient receives the data below when you choose Send. This approval covers this question only.', 'Where it goes', 'Recipient', recipient, 'Paid by', payer, 'Model', model, 'Capability is checked separately from account permission.', 'Standard model', 'Account', account,
                          'Question', SPEND, 'Scope', 'September 2026 · Personal · EUR', 'Sent', 'Category totals for the period', '23 records: date, amount, category, payee', 'Your question',
                          'Not sent', 'Account numbers and the recovery kit', 'Notes on records', 'Tags', 'Attachments and receipt images', 'Location', 'Other spaces', 'Drafts', 'Not sent by default',
                          'Cost', 'An estimate, not a quote. Stopping does not undo work the provider already did.', 'Veyrandi never switches to another route or provider by itself.', 'Choose another route'):
@@ -5122,7 +5123,7 @@ console.log(JSON.stringify({out, notes, tags, files, spaces: run('ST.spaces.leng
                 self.assertIn('Estimated cost', o['text'])
                 self.assertIn('Highest output cost', o['text'])
                 self.assertEqual(o['text'].count('Less than €0.01'), 2)
-                self.assertIn('Example price list dated 24 Sep 2026', o['text'])
+                self.assertIn('Price list dated 24 Sep 2026', o['text'])
 
     def test_the_not_sent_group_counts_come_from_the_scope(self):
         data = browser(AI_PRE + """
@@ -5181,7 +5182,7 @@ aiGo('device'); const note = screenText();
 aiAsk(SPEND);
 console.log(JSON.stringify({note, review: !!q('[role="dialog"]'), st: aiSt()}));
 """)
-        self.assertIn('On this iPhone. Nothing leaves your device.', data['note'])
+        self.assertIn('Nothing leaves your device.', data['note'])
         self.assertFalse(data['review'])
         self.assertEqual(data['st'], 'example')
 
@@ -5459,7 +5460,7 @@ const sheet = dialog();
 click('close');
 console.log(JSON.stringify({sheet, focus: focused()}));
 """)
-        self.assertIn('Open Settings, then Apple Intelligence and Siri. In this preview no system screen opens.', data['sheet'])
+        self.assertIn('Open Settings, then Apple Intelligence and Siri.', data['sheet'])
         self.assertEqual(data['focus'], 'ait-open-settings')
 
     def test_settings_route_cell_and_consent_sheet_show_the_same_reason_and_a_recheck_cell(self):
@@ -5594,7 +5595,7 @@ console.log(JSON.stringify(out));
     def test_copy_keys_and_messages_have_russian_values_and_no_removed_names_remain(self):
         data = browser("""
 const missing = [];
-for (const k of ['Review request', 'Where it goes', 'Paid by', 'Model', 'Cost', 'Estimated cost', 'Highest output cost', 'Stop', 'Draft, not checked', 'Ask AI cannot do that', 'Ask another question', 'Too many requests', 'Credit used up', 'Key rejected', 'No answer yet', 'You are offline', 'Review and try again', 'Choose another route', 'Veyrandi did not switch routes.', 'The provider may still charge for work already done.', 'Check again', 'Not available on this iPhone', 'Apple Intelligence is off', 'The model is still downloading', 'This language is not supported', 'Ready on this iPhone.', 'Still not ready.', 'On this iPhone. Nothing leaves your device.', 'Enter a question.', 'You are offline. Cloud routes need a connection.', 'The route changed since you last approved.', 'The scope changed since you last approved.', 'The price list changed since you last approved.', 'An estimate, not a quote. Stopping does not undo work the provider already did.', 'Model list is not loaded in this preview.', 'Example price list dated 24 Sep 2026', 'None per request. Counts against your ChatGPT plan allowance.', 'Notes on records', 'Attachments and receipt images', 'Other spaces', 'Drafts and planned payments', 'Account numbers and the recovery kit', 'Your question', 'This route is not ready']) if (!run(`Object.hasOwn(RU_COPY, ${JSON.stringify(k)})`)) missing.push(k);
+for (const k of ['Review request', 'Where it goes', 'Paid by', 'Model', 'Cost', 'Estimated cost', 'Highest output cost', 'Stop', 'Draft, not checked', 'Ask AI cannot do that', 'Ask another question', 'Too many requests', 'Credit used up', 'Key rejected', 'No answer yet', 'You are offline', 'Review and try again', 'Choose another route', 'Veyrandi did not switch routes.', 'The provider may still charge for work already done.', 'Check again', 'Not available on this iPhone', 'Apple Intelligence is off', 'The model is still downloading', 'This language is not supported', 'Ready on this iPhone.', 'Still not ready.', 'Nothing leaves your device.', 'Enter a question.', 'You are offline. Cloud routes need a connection.', 'The route changed since you last approved.', 'The scope changed since you last approved.', 'The price list changed since you last approved.', 'An estimate, not a quote. Stopping does not undo work the provider already did.', 'Capability is checked separately from account permission.', 'Price list dated 24 Sep 2026', 'None per request. Counts against your ChatGPT plan allowance.', 'Notes on records', 'Attachments and receipt images', 'Other spaces', 'Drafts and planned payments', 'Account numbers and the recovery kit', 'Your question', 'This route is not ready']) if (!run(`Object.hasOwn(RU_COPY, ${JSON.stringify(k)})`)) missing.push(k);
 for (const k of ['aitProvisional', 'aitPhasePreparing', 'aitPhaseSending', 'aitPhaseGenerating', 'aitPhaseValidating', 'aitRecords', 'aitLanguage', 'aitChecked', 'aitCostAbout', 'aitCostUpTo', 'aitCostLess', 'aitAttempt', 'aitKey', 'aitAccount', 'aitScopeH', 'aitSentH', 'aitNotSentH']) if (!run(`!!(MESSAGES.${k} && MESSAGES.${k}[1])`)) missing.push(k);
 console.log(JSON.stringify(missing));
 """)
@@ -5669,11 +5670,11 @@ console.log(JSON.stringify({r, text: cardText(), label: q('.aians').getAttribute
         self.assertEqual(r['cutoff'], '24 Sep 2026, 9:41')
         self.assertEqual(r['model'], {'identity': 'Apple on-device model on this iPhone', 'route': 'device'})
         self.assertEqual(r['scopeKey'], data['r']['scopeKey'])
-        self.assertIn('You spent ≈ €1,378.22 between 1 Sep and 24 Sep.', data['text'])  # the total holds the converted record (taste audit 2026-10-12, BL-1)
+        self.assertIn('You spent ≈\u00a0€1,378.22 between 1 Sep and 24 Sep.', data['text'])  # the total holds the converted record (taste audit 2026-10-12, BL-1)
         self.assertIn('Housing is the largest category: €752.50.', data['text'])
         self.assertIn('Answered by Apple on-device model on this iPhone', data['text'])
         self.assertIn('Calculated 24 Sep 2026, 9:41', data['text'])
-        self.assertEqual(data['label'], 'Fixture response')
+        self.assertEqual(data['label'], 'Answer')
         self.assertEqual(data['st'], 'example')
 
     def test_calc_ids_are_stable_for_the_same_scope_and_differ_for_another_scope(self):
@@ -5746,8 +5747,8 @@ console.log(JSON.stringify({t: claim('total'), k: claim('rank'), text: cardText(
 """)
         self.assertEqual((data['t']['status'], data['t']['value'], data['t']['said']), ('corrected', 137822, 137922))
         self.assertEqual(data['k']['status'], 'checked')
-        self.assertIn('You spent ≈ €1,378.22 between 1 Sep and 24 Sep.', data['text'])  # the total holds the converted record (taste audit 2026-10-12, BL-1)
-        self.assertIn('The answer first said €1,379.22. Your records say ≈ €1,378.22.', data['text'])  # the corrected total holds the converted record (taste audit 2026-10-12, BL-1)
+        self.assertIn('You spent ≈\u00a0€1,378.22 between 1 Sep and 24 Sep.', data['text'])  # the total holds the converted record (taste audit 2026-10-12, BL-1)
+        self.assertIn('The answer first said €1,379.22. Your records say ≈\u00a0€1,378.22.', data['text'])  # the corrected total holds the converted record (taste audit 2026-10-12, BL-1)
         self.assertEqual(data['chip'], ['Corrected'])
 
     def test_a_far_off_total_and_a_wrong_rank_are_withheld_and_never_shown(self):
@@ -5792,7 +5793,7 @@ console.log(JSON.stringify({closed, open, after: !!q('.aie-covbody'), r: res()})
         self.assertEqual(data['open']['expanded'], 'true')
         self.assertEqual(data['open']['focus'], 'aie-coverage')
         for text in ('Amounts are in EUR. GEL records use the accepted rate 1 GEL = 0.35 EUR.', 'Planned payments are not counted as spending.', 'Transfers are not spending.', 'Refunds reduce spending in their own period.', 'Records dated after 24 Sep are not counted.',
-                     'Period', '1 Sep to 24 Sep', '24 of 30 days', 'Records', 'Included', 'Budgets', 'Not selected', 'Subscriptions', 'Planned payments and plans', 'Goals', 'Not in this preview', 'Left out', 'Notes on records', 'Not sent by default'):
+                     'Period', '1 Sep to 24 Sep', '24 of 30 days', 'Records', 'Included', 'Budgets', 'Not selected', 'Subscriptions', 'Planned payments and plans', 'Goals', 'Not available yet', 'Left out', 'Notes on records', 'Not sent by default'):
             self.assertIn(text, data['open']['text'], text)
         self.assertFalse(data['after'])
         self.assertEqual(len(data['r']['assumptions']), 5)
@@ -5850,7 +5851,7 @@ console.log(JSON.stringify({r: res(), text: cardText(), pill: qa('[data-action="
         self.assertIn('No recorded expense in this scope.', data['text'])
         self.assertIn('No records in this scope.', data['text'])
         self.assertEqual(data['pill'], 0)
-        self.assertIn('Fixture response', data['text'])
+        self.assertIn('Answer', data['text'])
 
     # ----- the scope sheet -----
     def test_the_capsule_text_follows_the_scope_and_the_sheet_has_every_group(self):
@@ -5889,9 +5890,9 @@ console.log(JSON.stringify({first, t, info, groups, period: radios('aie-period')
         self.assertIn('0', space_cells[1][3])
         domain_cells = [s for s in data['switches'] if s[0].startswith('aie-domain:') or s[0] == '']
         self.assertEqual([s[0] for s in domain_cells if s[0]], ['aie-domain:budgets', 'aie-domain:subs', 'aie-domain:planned'])
-        for text in ('Records', 'Budgets', 'Subscriptions', 'Planned payments and plans', 'Goals', 'Debts', 'Holdings', 'Jobs and shifts', 'Business records', 'Purchase context', 'Not in this preview', 'Changing the scope starts a new request and needs a new review.', 'Notes on records', 'Not sent by default', 'Other spaces', 'Not selected'):
+        for text in ('Records', 'Budgets', 'Subscriptions', 'Planned payments and plans', 'Goals', 'Debts', 'Holdings', 'Jobs and shifts', 'Business records', 'Purchase context', 'Not available yet', 'Changing the scope starts a new request and needs a new review.', 'Notes on records', 'Not sent by default', 'Other spaces', 'Not selected'):
             self.assertIn(text, data['t'], text)
-        self.assertEqual(data['t'].count('Not in this preview'), 6)
+        self.assertEqual(data['t'].count('Not available yet'), 6)
 
     def test_done_applies_the_draft_and_the_capsule_and_focus_follow(self):
         data = browser(EV_PRE + """
@@ -6139,7 +6140,7 @@ console.log(JSON.stringify({cells: qa('[role="dialog"] .cell').map((x) => x.text
         self.assertIn('Other spacesNot selected1', cells)
         self.assertIn('Account numbers and the recovery kitNot sent by default', cells)
         self.assertIn('BudgetsNot selected3', cells)
-        self.assertTrue(any(c.startswith('Goals, debts') and c.endswith('Not available in this preview') for c in cells))
+        self.assertTrue(any(c.startswith('Goals, debts') and c.endswith('Not available yet') for c in cells))
 
     # ----- evidence sheet -----
     def test_each_claim_has_an_evidence_sheet_with_its_calculation_and_sources(self):
@@ -6258,16 +6259,16 @@ console.log(JSON.stringify(out));
         for route, identity in EV_ROUTES.items():
             self.assertEqual(data[route]['id'], {'identity': identity, 'route': route})
             self.assertIn('Answered by ' + identity, data[route]['text'])
-            self.assertIn('Fixture response', data[route]['text'])
-        self.assertIn('Answered by Fixture data, no model', data['off']['text'])
-        self.assertEqual(data['off']['label'], 'Fixture response')
+            self.assertIn('Answer', data[route]['text'])
+        self.assertIn('Answered by Veyrandi, no model', data['off']['text'])
+        self.assertEqual(data['off']['label'], 'Answer')
 
     def test_the_off_route_example_answer_follows_the_current_scope_and_is_never_stale(self):
         data = browser(EV_PRE + """
 aiGo('off'); setScope('aie-period:week'); panel('aistate:example');
 console.log(JSON.stringify({text: cardText(), stale: !!q('.aie-stale')}));
 """)
-        self.assertIn('You spent ≈ €137.97 between 21 Sep and 24 Sep.', data['text'])  # the week holds the converted record (taste audit 2026-10-12, BL-1)
+        self.assertIn('You spent ≈\u00a0€137.97 between 21 Sep and 24 Sep.', data['text'])  # the week holds the converted record (taste audit 2026-10-12, BL-1)
         self.assertFalse(data['stale'])
 
     # ----- records pill and the refusal block -----
@@ -6330,7 +6331,7 @@ console.log(JSON.stringify(out));
     def test_copy_keys_and_messages_have_russian_values(self):
         data = browser("""
 const missing = [];
-const keys = ['Period', 'Spaces', 'Currency', 'Domains', 'Left out', 'Done', 'Cancel', 'This week so far', 'This month so far', 'Last month', 'This year so far', 'All currencies (EUR basis)', 'Only EUR', 'Only GEL (original amounts)', 'Records', 'Budgets', 'Subscriptions', 'Planned payments and plans', 'Included', 'Included, no data', 'Not selected', 'Not in this preview', 'Goals', 'Debts', 'Holdings', 'Jobs and shifts', 'Business records', 'Purchase context', 'Not sent by default', 'Not available in this preview', 'At least one space must be selected.', 'Changing the scope starts a new request and needs a new review.', 'Change scope', 'Evidence', 'Coverage', 'Corrected', 'Checked against your records', 'Corrected from your records', 'Calculation', 'This answer used an earlier scope.', 'Ask again', 'This number could not be checked, so it is not shown.', 'No records in this scope.', 'Planned payments are not counted as spending.', 'Transfers are not spending.', 'Refunds reduce spending in their own period.', 'Records dated after 24 Sep are not counted.', 'Only EUR records are counted. Amounts are in EUR.', 'Amounts are in GEL, the original amounts of the records.', 'Apple on-device model on this iPhone', 'ChatGPT plan', 'OpenAI API', 'Anthropic API', 'OpenRouter', 'Fixture data, no model', 'Drafts', 'Goals, debts, holdings, jobs, business records, and purchase context', 'Assumptions', 'Amounts are in EUR. GEL records use the accepted rate.'];
+const keys = ['Period', 'Spaces', 'Currency', 'Domains', 'Left out', 'Done', 'Cancel', 'This week so far', 'This month so far', 'Last month', 'This year so far', 'All currencies (EUR basis)', 'Only EUR', 'Only GEL (original amounts)', 'Records', 'Budgets', 'Subscriptions', 'Planned payments and plans', 'Included', 'Included, no data', 'Not selected', 'Not available yet', 'Goals', 'Debts', 'Holdings', 'Jobs and shifts', 'Business records', 'Purchase context', 'Not sent by default', 'Not available yet', 'At least one space must be selected.', 'Changing the scope starts a new request and needs a new review.', 'Change scope', 'Evidence', 'Coverage', 'Corrected', 'Checked against your records', 'Corrected from your records', 'Calculation', 'This answer used an earlier scope.', 'Ask again', 'This number could not be checked, so it is not shown.', 'No records in this scope.', 'Planned payments are not counted as spending.', 'Transfers are not spending.', 'Refunds reduce spending in their own period.', 'Records dated after 24 Sep are not counted.', 'Only EUR records are counted. Amounts are in EUR.', 'Amounts are in GEL, the original amounts of the records.', 'Apple on-device model on this iPhone', 'ChatGPT plan', 'OpenAI API', 'Anthropic API', 'OpenRouter', 'Veyrandi, no model', 'Drafts', 'Goals, debts, holdings, jobs, business records, and purchase context', 'Assumptions', 'Amounts are in EUR. GEL records use the accepted rate.'];
 for (const k of keys) if (!run(`Object.hasOwn(RU_COPY, ${JSON.stringify(k)})`)) missing.push(k);
 for (const k of ['aieScope', 'aieRange', 'aieTotal', 'aieRank', 'aieBudget', 'aieBudgetOver', 'aieSubs', 'aiePlanned', 'aiePlannedOnly', 'aieCorrected', 'aieAssumeRate', 'aieAssumeSpace', 'aieWarnPartial', 'aieWarnHistory', 'aieWarnRate', 'aieCoverageDays', 'aieIdentity', 'aieCalculated', 'aieSource', 'aieSpaceSent', 'aieCurOnly']) if (!run(`!!(MESSAGES.${k} && MESSAGES.${k}[1])`)) missing.push(k);
 console.log(JSON.stringify(missing));
@@ -6538,8 +6539,8 @@ class ImportFlowTests(unittest.TestCase):
         for name in ('Bank-export.tsv', 'Workbook.xlsx', 'Workbook.xls', 'Protected.xlsx', 'Statement.ofx', 'Statement.qfx', 'History.qif', 'Workbook', 'History file', 'Statement file'):
             self.assertIn(name, data['text'])
         self.assertIn('Supported formats: CSV, TSV, TXT, XLS, XLSX, OFX, QFX, and QIF.', data['text'])
-        self.assertIn('No file is read from your device', data['text'])
-        self.assertNotRegex(data['text'], r'Not available in this preview')
+        self.assertNotIn('No file is read from your device', data['text'], 'the file list is the picker, not a prototype note')
+        self.assertNotRegex(data['text'], r'Not available yet')
 
     def test_a_locked_workbook_and_a_wrong_file_fail_with_their_own_sentence_and_add_nothing(self):
         data = browser(IMP_PRE + """
@@ -7012,7 +7013,7 @@ console.log(JSON.stringify(out));
     def test_the_lane_leaves_no_placeholder_copy_and_keeps_hooks_single(self):
         source = MOCKUP.read_text()
         block = lane_block(source, 'import')
-        self.assertNotIn('Not available in this preview', block)
+        self.assertNotIn('Not available yet', block)
         self.assertNotIn('unavailable(', block)
         for needle in ("'unreadable'", 'recImpOfxText'):
             self.assertEqual(source.count('const recImpOfxText'), 0)
@@ -7477,7 +7478,7 @@ const labels = () => qa('#scroll .sec').map((x) => x.getAttribute('aria-label'))
 prof('large'); const phone = labels();
 prof('ipad13l'); const wide = labels();
 prof('ipad11p'); const portrait = labels();
-click('more'); mclick('customize'); click('dashboard:up:week'); click('dashboard:hide:upcoming'); click('dashboard-done');
+click('more'); mclick('customize'); click('dash-row:week'); click('dashboard:up:week'); click('dash-row:upcoming'); click('dashboard:hide:upcoming'); click('dashboard-done'); /* a move or Hide is a row menu item (audit OT-02) */
 const order = run('UI.dashboard.join()'), after = labels(), lead = q('#scroll .lead').textContent.slice(0, 40), cols = q('.app').dataset.cols;
 prof('large'); const phoneAfter = labels();
 console.log(JSON.stringify({phone, wide, portrait, order, after, phoneAfter, lead, cols}));
@@ -7520,8 +7521,10 @@ const out = {};
 for (const p of ['large', 'compact', 'ipadsplit', 'ipad11p', 'ipad11l', 'ipad13l']) { prof(p, 'capital'); const nw = w('svg.line'); prof(p, 'planning'); out[p] = [nw, w('svg.pace'), run('ipdW()')]; }
 console.log(JSON.stringify(out));
 """)
-        for p in ('large', 'compact', 'ipadsplit'):
-            self.assertEqual(data[p][:2], [400, 400], p)
+        for p in ('large', 'compact', 'ipadsplit'):  # render audit 2026-10-14: the viewBox is the content width of the profile, so a 12 px label is not scaled down (large keeps 400)
+            self.assertEqual(data[p][:2], [data[p][2], data[p][2]], p)
+        self.assertEqual(data['large'][:2], [400, 400])
+        self.assertEqual(data['compact'][:2], [335, 335])
         for p, width in (('ipad11p', 794), ('ipad11l', 850), ('ipad13l', 1016)):
             self.assertEqual(data[p], [min(width, 720), width, width], p)  # P2 R13: the net worth chart keeps a readable aspect, at most 720 pt; the pace chart takes the lead width
 
@@ -7933,12 +7936,12 @@ class P1HygieneTests(unittest.TestCase):
         self.assertNotIn('gradient', css)
         self.assertIsNone(re.search(r'[0-9](?:ms|s)\b', re.sub(r'var\(--mo-[a-z-]+\)', '', css)))
         block = lane_block(self.SOURCE, 'ai-trust')
-        self.assertNotIn('Not available in this preview', block)
+        self.assertNotIn('Not available yet', block)
         self.assertNotIn('unavailable(', block)
 
     def test_the_lane_adds_no_placeholder_copy_and_no_unavailable_stub_for_its_rows(self):
         block = lane_block(self.SOURCE, 'plans')
-        self.assertNotIn('Not available in this preview', block)
+        self.assertNotIn('Not available yet', block)
         self.assertNotIn('unavailable(', block)
 
     def test_the_lane_has_no_em_dash_en_dash_or_reference_product_names(self):

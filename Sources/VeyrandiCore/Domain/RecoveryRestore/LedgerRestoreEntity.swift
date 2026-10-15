@@ -22,6 +22,7 @@ extension LedgerRestoreMapper {
         case .importRow(let value): try .importRow(reference(value))
         case .reconciliation(let value): try .reconciliation(reference(value))
         case .refund(let value): try .refund(reference(value))
+        case .subscription(let value): try .subscription(reference(value))
         case .budget(let value): try .budget(reference(value))
         case .fundingTarget(let value): try .fundingTarget(reference(value))
         case .asset(let value): try .asset(reference(value))

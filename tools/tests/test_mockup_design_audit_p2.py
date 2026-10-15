@@ -267,7 +267,7 @@ return {text: getComputedStyle(text).fill, label: text.textContent, rect: getCom
         for mode, ink, neg in (('light', 'rgb(0, 0, 0)', rgb(TOKENS['status']['neg']['light'])), ('dark', 'rgb(255, 255, 255)', rgb(TOKENS['status']['neg']['dark']))):
             with self.subTest(mode=mode):
                 data = chrome_cases([(f'screen=planning&mode={mode}&pal=slate', '', self.MEASURE)])[0]
-                self.assertIn('107.72', data['label'])
+                self.assertIn('187.72', data['label'])  # the callout labels the amount ahead of even pace (DESIGN.md section 5, audit PC-18)
                 self.assertEqual(data['text'], ink, data)
                 self.assertEqual(data['sym'], neg, data)
                 self.assertFalse(data['overlap'], data)

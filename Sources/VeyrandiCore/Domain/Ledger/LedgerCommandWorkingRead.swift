@@ -14,6 +14,7 @@ struct LedgerCommandWorkingRead {
     var assets: [InvestmentAsset]
     var holdings: [InvestmentHoldingPlan]
     var budgets: [BudgetPlan]
+    var subscriptions: [SubscriptionPlan]
     var targets: [FundingTarget]
     var goals: [SavingsGoal]
     var allocations: [FundingAllocation]
@@ -32,6 +33,7 @@ struct LedgerCommandWorkingRead {
         categories = book.catalog.categories
         counterparties = book.catalog.counterparties
         debts = book.capital.debts; assets = book.capital.assets; holdings = book.capital.holdings
+        subscriptions = book.planning.subscriptions
         budgets = book.planning.budgets
         targets = book.planning.targets; goals = book.planning.goals
         allocations = book.planning.allocations; uses = book.planning.uses; sourceBook = book
@@ -46,28 +48,21 @@ struct LedgerCommandWorkingRead {
         case .event(let ref): events.first { $0.id == ref.id }?.metadata
         case .category(let ref): categories.first { $0.id == ref.id }?.metadata
         case .counterparty(let ref): counterparties.first { $0.id == ref.id }?.metadata
-        case .budget, .fundingTarget, .goal, .fundingAllocation, .fundingUse: planningMetadata(for: target)
+        case .subscription, .budget, .fundingTarget, .goal, .fundingAllocation, .fundingUse:
+            planningMetadata(for: target)
         default: nil
         }
     }
 
     private func planningMetadata(for target: LedgerEntityReference) -> RecordMetadata? {
         switch target {
+        case .subscription(let ref): subscriptions.first { $0.subscription.id == ref.id }?.subscription.metadata
         case .budget(let ref): budgets.first { $0.budget.id == ref.id }?.budget.metadata
         case .fundingTarget(let ref): targets.first { $0.id == ref.id }?.metadata
         case .goal(let ref): goals.first { $0.id == ref.id }?.metadata
         case .fundingAllocation(let ref): allocations.first { $0.id == ref.id }?.metadata
         case .fundingUse(let ref): uses.first { $0.id == ref.id }?.metadata
         default: nil
-        }
-    }
-
-    /// Pre-command history protects a unit currency whatever the order of the operations, so an earlier
-    /// operation that rewrites an opening or event cannot hide the cause behind a currency mismatch.
-    func requireStableHistoricalCurrencies(in operations: [LedgerCommandOperation]) throws {
-        for case .unit(let value) in operations {
-            guard let old = units.first(where: { $0.id == value.id }), old.currency != value.currency else { continue }
-            if historicalUnits.contains(old.id) { throw DomainValidationError.invalidState("historical unit currency") }
         }
     }
 
@@ -80,7 +75,7 @@ struct LedgerCommandWorkingRead {
         case .debt, .reviewedDebtSettlement: try updateCapitalOwner(operation, at: instant)
         case .account, .unit, .opening, .event, .category, .counterparty:
             try updateLedgerOwner(operation, at: instant)
-        case .budget, .fundingTarget, .goal, .receivedCashAssignment, .reviewedFundingUse:
+        case .reviewedSubscription, .budget, .fundingTarget, .goal, .receivedCashAssignment, .reviewedFundingUse:
             try updatePlanningOwner(operation, at: instant)
         case .trashEvents(let ids):
             try removeEvents(ids, command: command, at: instant)
@@ -223,6 +218,17 @@ extension Array {
             self[index] = value
         } else {
             append(value)
+        }
+    }
+}
+
+extension LedgerCommandWorkingRead {
+    /// Pre-command history protects a unit currency whatever the order of the operations, so an earlier
+    /// operation that rewrites an opening or event cannot hide the cause behind a currency mismatch.
+    func requireStableHistoricalCurrencies(in operations: [LedgerCommandOperation]) throws {
+        for case .unit(let value) in operations {
+            guard let old = units.first(where: { $0.id == value.id }), old.currency != value.currency else { continue }
+            if historicalUnits.contains(old.id) { throw DomainValidationError.invalidState("historical unit currency") }
         }
     }
 }

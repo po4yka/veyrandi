@@ -103,7 +103,7 @@ class RootMockupTasteRecordsTests(unittest.TestCase):
         self.assertEqual(data['page'], f'≈€{groceries:,.2f}')
         self.assertEqual(data['analytics'], f'≈€{expense:,.2f}')
         self.assertTrue(data['week'].startswith('≈') and data['top'].startswith('≈'), (data['week'], data['top']))
-        self.assertEqual(data['ai'], [f'You spent ≈ €{expense:,.2f} between 1 Sep and 24 Sep.', 'Housing is the largest category: €752.50.'], 'the Ask AI total follows the same rule')
+        self.assertEqual(data['ai'], [f'You spent ≈\u00a0€{expense:,.2f} between 1 Sep and 24 Sep.', 'Housing is the largest category: €752.50.'], 'the Ask AI total follows the same rule')
 
     def test_the_ask_ai_correction_line_follows_the_same_rule(self):
         data = self.js("""
@@ -132,13 +132,13 @@ class RootMockupTasteRecordsTests(unittest.TestCase):
         """)
         self.assertTrue(data['nwHero'].startswith('≈'), data['nwHero'])
         self.assertEqual(data['week'], '≈ €60.01 less than at this point last week')
-        self.assertTrue(data['nwFoot'].startswith('Difference ≈ +€2,031.78 · valuation'), data['nwFoot'])
+        self.assertTrue(data['nwFoot'].startswith('Cash flow ≈ +€2,031.78 · valuation'), data['nwFoot'])
         self.assertIn('≈ €243.10 of €250.00', data['env'][0])
         self.assertEqual(data['env'][1], '≈ €6.90')
         self.assertIn('Difference ≈ +€2,031.78', data['report'])
         self.assertIn('≈ €6.90 left of €250.00', data['cap'])
-        # DESIGN.md section 4: the Capital net worth card is a summary card in its estimate state, so its sentence says "estimated" instead of a sign
-        self.assertIn('Your estimated net worth', data['capital'])
+        # DESIGN.md section 4 and the owner decision of 2026-10-14: the Capital net worth card is in its estimate state, so its figures carry ≈ and the sentence does not say estimated
+        self.assertIn('Your net worth grew by ≈ €2,075.78', data['capital'])
         self.assertNotIn('≈', data['hidden'])
 
     def test_hidden_mode_masks_the_converted_record_detail(self):
@@ -162,11 +162,11 @@ class RootMockupTasteRecordsTests(unittest.TestCase):
             out.hidden = flat(scroll().querySelector('.lead'));
             console.log(JSON.stringify(out));
         """)
-        self.assertEqual(data['hero'], '+€2,031.78', 'DESIGN.md section 4: the card carries the word Estimate, not a sign in the hero')
+        self.assertEqual(data['hero'], '≈+€2,031.78', 'owner decision 2026-10-14: the estimated hero carries ≈ and the caption carries the word Estimate')
         self.assertTrue(data['cap'].endswith('Estimate'), data['cap'])
-        self.assertIn('spent an estimated €1,378.22', data['sent'])
+        self.assertIn('spent ≈ €1,378.22', data['sent'])
         self.assertTrue(data['ru'][0].endswith('Оценка'), data['ru'][0])
-        self.assertIn('потратили примерно', data['ru'][1])
+        self.assertIn('потратили ≈', data['ru'][1])
         self.assertNotIn('≈', data['hidden'])
         self.assertNotIn('estimated', data['hidden'])
 
@@ -179,8 +179,8 @@ class RootMockupTasteRecordsTests(unittest.TestCase):
             console.log(JSON.stringify(out));
         """)
         self.assertTrue(data['cap'].endswith('Estimate'), data['cap'])
-        self.assertIn('You spent an estimated €507.72 of your €400.00 limit', data['sent'])
-        self.assertIn('Вы потратили примерно', data['ru'])
+        self.assertIn('You spent ≈ €507.72 of your €400.00 limit', data['sent'])
+        self.assertIn('Вы потратили ≈', data['ru'])
 
     # MI-2
     def test_russian_copy_uses_one_word_one_date_form_and_one_translation(self):
@@ -189,13 +189,13 @@ class RootMockupTasteRecordsTests(unittest.TestCase):
             const out = {planning: flat(scroll())};
             run("S.screen='overview'; render()");
             out.trip = flat(q('.cvcard'));
-            out.na = [run("tr('Not available in this preview')"), run("tr('Not available in this preview.')")];
+            out.na = [run("tr('Not available yet')"), run("tr('Not available yet.')")];
             console.log(JSON.stringify(out));
         """)
         self.assertIn('Оценка', data['planning'])
         self.assertNotIn('Примерно', data['planning'])
         self.assertIn('3–9 окт.', data['trip'])
-        self.assertEqual(data['na'], ['Недоступно в этом примере', 'Недоступно в этом примере.'])
+        self.assertEqual(data['na'], ['Пока недоступно', 'Пока недоступно.'])
         source = MOCKUP.read_text()
         self.assertNotIn('Примерно', source)
         self.assertNotIn('Недоступно в этом просмотре', source)

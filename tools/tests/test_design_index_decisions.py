@@ -233,7 +233,7 @@ class DecisionCardsTests(unittest.TestCase):
             for (const title of ['Soft continuity motion', 'Motion timing constants']) assert.ok(card(title).innerHTML.includes('href="#motion"'), title);
             const href = (title) => card(title).querySelector('[data-dec-open]').getAttribute('href');
             const q = (title) => new URLSearchParams(href(title).split('#')[1]);
-            assert.ok(href('Day-total bars').startsWith('mockups/root-screens.html#') && q('Day-total bars').get('screen') === 'transactions');
+            assert.ok(href('Category order').startsWith('mockups/root-screens.html#') && q('Category order').get('screen') === 'transactions');
             assert.equal(q('Net worth history').get('screen'), 'capital');
             assert.equal(q('Ink lead contrast').get('lead'), 'ink');
             assert.equal(q('Ink lead contrast').get('mode'), 'light');

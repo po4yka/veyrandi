@@ -1,0 +1,15 @@
+# Evidence
+
+- Baseline main3052205d contains accepted Subv2 same-day create/edit/lifecycle behavior. Source fact/context types, source amount/currency/clock, financial calculations and all current IDs are unchanged.
+- Strict OpenSpec validation passed before foreground behavior and at final freeze: `./tools/openspec.sh validate fix-native-subscription-facts-contrast --strict --no-interactive`.
+- Independently viewed actual installed-app paused PNG `subscription-v2-native-commit/.local-output/audit-corrected-positive-1-attachments/1CFD56FF-74D8-4CEA-B3C1-B83BCF5B8869.png`,1206x2622. Recorded/scheduled right-only crops `(950,1600,1120,1665)`/`(950,1760,1120,1825)` each contain1148flat RGB138/138/142 glyph pixels onwhite. Exact normalized15EUR crop `(935,1920,1120,1985)` contains1268same glyph pixels. Luminance contrast is3.4388767892:1, failing4.5.
+- Actual visible caption firstline `(95,2220,900,2280)` has1610dominant RGB129/129/129 glyph pixels onwhite,3.8957251690:1. This screenshot has tabbar shadow affecting the lower caption; no127-gray assumption or whole-row black-label measurement was used.
+- Source RED is the observed real installed image failure. New exact native regression is pending execution; it is not credited as run. The existing real annual120 ->180 / monthly10 ->15 / recorded0 / paused scheduled0 / cash500 / relaunch assertions remain. Added light-canvas check recognizes the exact original currency+money string in its real row, crops only that value range, and requires4.5 for each glyph/caption. Complete caption viewport clearance excludes navigation/tabbar.
+- `mise exec -- swiftlint lint --strict --quiet` on3owned Swift paths and `xcrun swift-format lint --strict` same3: terminal0. Native iOS bodies require parent SDK and installed test, not a portable host pass. No child build, device, Git, App/catalog/graph or composite mutation.
+- Parent next exact test: `NativeSubscriptionTests/testAnnualOwnerDatedEditAndLocalRenewalPausePreserveCashAcrossRelaunch` after merging this freeze and registering its new helper. Inspect value-leaf/caption attachments and retained Original/Proposed/Saved/paused frames. Wider RU/largest/iPad/VoiceOver/appearance claims remain open.
+
+- V2 fixes a test-only extracted tuple helper bare-return compile issue before SDK. It uses an explicit typed annualCycleUnavailable error and try await caller, preserving the original readiness checks and stopping before financial dispatch. Strict3file lint/format rerun0; no compile/runtime credit claimed.
+
+Root installed annual edit/pause/relaunch test passed222.080s in audit-book-subscription-budget-7.xcresult, aggregate2methods terminal0. Exact15/0/0glyphs and both necessarycaptions passed4.5 floor. Root inspected457A905A actualcomplete Forecasts caption, fully wrapped and black. Prior arbitrary fast swipes overshot the caption viewport; bounded120point drags preserve fullvisibility and floor. SDKaudit-detail-contrast-scrolling passed. No full UI-gate/VoiceOver/iPad/livecharge claim.
+
+Staging removes a trailing XCTest assertion semicolon to meet the unchanged strict lint rule; no action or assertion changes.

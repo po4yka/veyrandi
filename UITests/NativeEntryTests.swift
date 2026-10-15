@@ -274,3 +274,103 @@ final class NativeEntryTests: XCTestCase {
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
     }
 }
+
+extension NativeEntryTests {
+    func testUnreadableDraftsCannotOpenConfiguredFormOrRepeatRecent() async {
+        let base = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        let app = launchShell(base)
+        await createFirstAccount(app)
+        app.shellElement("shell.toolbar.add").tap()
+        app.buttons["native.entry.manual"].tap()
+        chooseAccount(app)
+        let amount = app.textFields["native.entry.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        amount.tap(); amount.typeText("12.50")
+        let save = app.buttons["native.entry.save"]
+        let saveReady = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(saveReady); guard saveReady else { return }
+        save.tap()
+        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.entry.done"].tap()
+        await setEntryMode("Full form", in: app)
+        app.terminate()
+        app.launchArguments = base + ["-native-test-draft-read-failure"]
+        app.launch()
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        app.shellElement("shell.toolbar.add").tap()
+        let warning = app.staticTexts["Your drafts could not be opened. Retry before starting another record."]
+        XCTAssertTrue(warning.waitForExistence(timeout: shellTimeout))
+        assertDraftRecoveryVisible(in: app, warning: warning)
+        XCTAssertTrue(app.shellElement("native.entry.chooser").exists)
+        XCTAssertFalse(app.shellElement("native.entry.form").exists)
+        XCTAssertFalse(app.buttons["native.entry.manual"].isEnabled)
+        let recent = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.recent."))
+            .firstMatch
+        XCTAssertTrue(recent.exists)
+        XCTAssertFalse(recent.isEnabled)
+        capture(app, name: "Unreadable draft family blocks automatic and recent entry")
+        app.terminate(); app.launchArguments = base; app.launch()
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        app.shellElement("shell.toolbar.add").tap()
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.buttons["native.entry.save"].isEnabled)
+        XCTAssertFalse(warning.exists)
+    }
+
+    private func assertDraftRecoveryVisible(in app: XCUIApplication, warning: XCUIElement) {
+        let chooser = app.shellElement("native.entry.chooser")
+        let viewport = chooser.frame.intersection(app.windows.firstMatch.frame)
+        let retry = app.buttons["Retry"]
+        XCTAssertFalse(viewport.isEmpty)
+        XCTAssertFalse(warning.frame.isEmpty)
+        XCTAssertTrue(viewport.contains(warning.frame), "Full warning must fit inside chooser viewport: \(viewport).")
+        XCTAssertTrue(retry.exists)
+        XCTAssertFalse(retry.frame.isEmpty)
+        XCTAssertTrue(viewport.contains(retry.frame), "Full Retry must fit inside chooser viewport: \(viewport).")
+        XCTAssertTrue(retry.isHittable, "Recovery is usable immediately without scrolling.")
+    }
+
+    func testKnownFailedPreparedSaveCanBeExplicitlyDiscardedAndStaysDiscarded() async {
+        let base = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        let app = launchShell(base + ["-native-test-review-save-failure"])
+        await createFirstAccount(app)
+        app.shellElement("shell.toolbar.add").tap()
+        app.buttons["native.entry.manual"].tap()
+        chooseAccount(app)
+        let amount = app.textFields["native.entry.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        amount.tap(); amount.typeText("12.50")
+        let save = app.buttons["native.entry.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready); guard ready else { return }
+        save.tap()
+        XCTAssertTrue(app.shellElement("native.entry.failure").waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.entry.saved").exists)
+        app.buttons["native.entry.cancel"].tap()
+        let discard = app.buttons["Discard draft"]
+        XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(discard.isEnabled)
+        guard discard.isEnabled else { return }
+        discard.tap()
+        XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").isHittable)
+        app.terminate(); app.launchArguments = base; app.launch()
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        app.shellElement("shell.toolbar.add").tap()
+        let drafts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
+        XCTAssertEqual(drafts.count, 0)
+        app.buttons["shell.sheet.close"].tap()
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let reviews = app.buttons["native.settings.reviews"]
+        for _ in 0..<5 where !reviews.isHittable { app.swipeUp() }
+        XCTAssertTrue(reviews.waitForExistence(timeout: shellTimeout)); reviews.tap()
+        XCTAssertTrue(app.staticTexts["No unfinished changes"].waitForExistence(timeout: shellTimeout))
+        app.buttons["shell.sheet.close"].tap()
+        shellTabButton(.overview, in: app).tap()
+        let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+            .firstMatch
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(account.label.contains("500.00"))
+        capture(app, name: "Confirmed prepared Entry discard preserves original cash")
+    }
+}

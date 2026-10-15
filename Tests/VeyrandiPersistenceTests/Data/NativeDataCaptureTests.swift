@@ -1,4 +1,3 @@
-import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
@@ -94,7 +93,8 @@ struct NativeDataCaptureTests {
         let descriptor = try #require(review.destinations.first?.book)
         let restored = try fixture.restoredSource(descriptor)
         let service = NativeDataSnapshotService(
-            registry: fixture.registry, source: { _ in restored }, preferences: fixture.preferenceSources)
+            registry: fixture.registry, source: { _ in restored }, preferences: fixture.preferenceSources,
+            restoreIntents: fixture.registry, deliveryHistory: fixture.deliveryHistory)
         let captured = try await service.capture(spaceIDs: [descriptor.spaceID], at: fixture.instant)
         let book = try #require(captured.books.first)
         #expect(book.source.ledger.journal.isEmpty)

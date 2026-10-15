@@ -108,10 +108,10 @@ page.document.getElementById('ai-query').value = 'Что изменилось?';
 page.document.querySelector('[data-action="ai-back"]').click(); page.document.querySelector('[data-action="more"]').click(); page.document.querySelector('[data-action="privacy"]').click(); views.private = page.document.getElementById('scroll').textContent;
 console.log(JSON.stringify(views));
 """)
-        expected = {'customize':'Настроить обзор', 'budget':'бюджет', 'cover':'Конверт', 'snapshots':'Снимки', 'ai':'ИИ', 'unavailable':'Ответ на данных примера', 'private':'Суммы скрыты'}
+        expected = {'customize':'Настроить обзор', 'budget':'бюджет', 'cover':'Конверт', 'snapshots':'Снимки', 'ai':'ИИ', 'unavailable':'Ответ', 'private':'Суммы скрыты'}
         for key, fragment in expected.items():
             self.assertIn(fragment.lower(), data[key].lower(), key)
-            for word in ('Offline demo', 'All accounts', 'Select a source envelope', 'Fixture response', 'Amounts are hidden', 'Current period'):
+            for word in ('Offline demo', 'All accounts', 'Select a source envelope', 'Answer', 'Amounts are hidden', 'Current period'):
                 self.assertNotIn(word, data[key], key)
 
     def test_numeric_search_matches_grouped_signed_display_and_original_gel(self):
@@ -299,7 +299,7 @@ console.log(JSON.stringify(results));
         self.assertIn('Monthly\u00a0· renews 2 Oct', data[1]['before'])
         self.assertIn('Ежемесячно\u00a0· продление 2 окт.', data[1]['ru'])
         for result in data:
-            self.assertIn('Internet', result['ru'])
+            self.assertIn('Интернет', result['ru'])  # a seeded fixture name shows in Russian (audit PC-21)
             self.assertIn('24,90', result['ru'])
             self.assertEqual(result['before'], result['en'])
 
@@ -319,7 +319,7 @@ console.log(JSON.stringify(results));
         for name, fragment in (('envelope', 'Кафе и рестораны'), ('goal', 'Резервный фонд'), ('difference', 'Разница')):
             self.assertIn(fragment, data[name]['ru'])
             self.assertEqual(data[name]['before'], data[name]['en'])
-        self.assertIn('48,40', data['envelope']['ru'])
+        self.assertIn('168,40', data['envelope']['ru'])  # the row opens the envelope limit sheet, which shows the spent amount (audit PC-07)
         self.assertIn('3\xa0000,00', data['goal']['ru'])
         self.assertIn('2\xa0031,78', data['difference']['ru'])
         self.assertNotIn('Income minus', data['difference']['ru'])

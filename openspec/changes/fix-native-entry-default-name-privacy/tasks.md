@@ -1,0 +1,4 @@
+- [x] 1. Observe the expected public boundary regression.
+- [x] 2. Implement the typed UI state and use it in the actual Settings view.
+- [x] 3. Run focused tests and strict source checks.
+- [x] 4. Run the installed-app fixture and review its output.

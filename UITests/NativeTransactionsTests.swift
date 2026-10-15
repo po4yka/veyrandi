@@ -27,8 +27,16 @@ final class NativeTransactionsTests: XCTestCase {
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         amount.tap(); amount.typeText("12.50")
+        let inputDone = app.buttons["native.entry.inputDone"]
+        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
+        inputDone.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
         let note = app.textFields["native.entry.note"]
-        note.tap(); note.typeText("Synthetic cafe")
+        note.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
+        note.typeText("Synthetic cafe")
+        inputDone.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
         app.shellElement("native.entry.save").tap()
         XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.entry.done"].tap()
@@ -42,11 +50,14 @@ final class NativeTransactionsTests: XCTestCase {
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
             .firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse((row.value as? String ?? "").contains("Not selected"))
         row.tap()
         XCTAssertTrue(app.buttons["native.transaction.edit"].waitForExistence(timeout: shellTimeout))
         app.buttons["native.transaction.edit"].tap()
         let corrected = app.textFields["native.entry.amount"]
         XCTAssertTrue(corrected.waitForExistence(timeout: shellTimeout))
+        corrected.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
         corrected.press(forDuration: 1)
         let selectAll = app.menuItems["Select All"]
         XCTAssertTrue(selectAll.waitForExistence(timeout: shellTimeout))
@@ -61,5 +72,12 @@ final class NativeTransactionsTests: XCTestCase {
         app.navigationBars.buttons.firstMatch.tap()
         XCTAssertEqual(app.searchFields.firstMatch.value as? String, "Synthetic cafe")
         XCTAssertTrue(row.label.contains("€20.00"))
+        app.shellRootControl(.overview).tap()
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        setShellSwitch(app.shellElement("shell.settings.amounts"), to: "1")
+        app.shellElement("shell.sheet.close").tap()
+        app.shellRootControl(.transactions).tap()
+        if !search.exists { app.shellElement("shell.toolbar.search").tap() }
+        XCTAssertTrue(app.shellElement("native.transactions.hiddenSearch").waitForExistence(timeout: shellTimeout))
     }
 }

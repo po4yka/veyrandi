@@ -20,9 +20,10 @@ def chrome_page(name, fragment, measure):
 
 class WidgetScopeTests(unittest.TestCase):
     def test_medium_two_column_scope_stays_visible_at_larger_text(self):
-        measure = """return [...document.querySelectorAll('.w-m .cols2')].map(c => {
-          const scope = c.querySelector('.wh small'), b = scope.getBoundingClientRect(), name = c.querySelector('.nm');
-          return {label: c.closest('.w').getAttribute('aria-label'), text: scope.textContent,
+        # WC-14: the header spans the widget, so the scope sits in the header above the two columns.
+        measure = """return [...document.querySelectorAll('.home .w-m')].filter(w => w.querySelector('.cols2')).map(w => {
+          const scope = w.querySelector('.wh small'), b = scope.getBoundingClientRect(), name = w.querySelector('.wh .nm');
+          return {label: w.getAttribute('aria-label'), text: scope.textContent,
             nameFits: name.scrollWidth <= name.clientWidth + 1, visible: getComputedStyle(scope).display !== 'none' && b.width > 0 && b.height > 0};
         });"""
         for lang in ('en', 'ru'):
@@ -42,7 +43,7 @@ class WidgetTitleTests(unittest.TestCase):
         return {title: t.textContent, width: t.clientWidth, contentWidth: t.scrollWidth,
           bottom: w.querySelector('.wc').getBoundingClientRect().bottom, end};"""
         data = chrome_page('widgets.html', 'lang=ru&size=xxL', measure)
-        self.assertEqual(data['title'], 'Поток денег')
+        self.assertEqual(data['title'], 'Движение денег')  # WC-17: one Russian name per block, the root name
         self.assertLessEqual(data['contentWidth'], data['width'] + 1, 'full block name fits')
         self.assertLessEqual(data['bottom'], data['end'] + 0.5, 'caption stays inside')
 

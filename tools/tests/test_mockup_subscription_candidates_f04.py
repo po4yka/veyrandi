@@ -73,7 +73,7 @@ app.run("RECORDED.push({...RECORDED.find(r=>r.n==='Netflix'),id:'second-netflix'
 q('[data-rv-open="review"]').click();
 console.log(JSON.stringify(q('.rv-sheet [aria-label="Checked against records"]').textContent));
 """)
-        self.assertIn('Matching record found', data)
+        self.assertNotIn('Matching record found', data, 'WC-25: a matched subscription has no row; the section header says it once')
         self.assertIn('2 possible records: 22 Sep, 23 Sep', data)
         self.assertNotIn('Paid', data)
         self.assertNotIn('Charged', data)
@@ -84,10 +84,11 @@ console.log(JSON.stringify(q('.rv-sheet [aria-label="Checked against records"]')
 const output=[];
 for (const patch of [{cur:'USD'},{space:'work'},{kind:'transfer'},{accepted:false},{planId:'another-plan'},{d:6},{d:5}]) {
  app.run('RECORDED.splice(0,RECORDED.length,{id:"candidate",d:2,n:"Internet",c:"subs",v:24.90,a:"Everyday",space:"personal",cur:"EUR",kind:"expense",accepted:true,...'+JSON.stringify(patch)+'}); RV.open="review";render()');
- output.push(q('.rv-sheet [aria-label="Checked against records"]').textContent.includes('InternetPlanned 2 Sep · Matching record found'));
+ output.push(q('.rv-sheet [aria-label="Checked against records"]').textContent.includes('InternetPlanned 2 Sep · No matching record found'));
 }
 app.run('RV_LINKS.push({recordId:"candidate",planId:"another-plan"});render()');
-output.push(q('.rv-sheet [aria-label="Checked against records"]').textContent.includes('InternetPlanned 2 Sep · Matching record found'));
+output.push(q('.rv-sheet [aria-label="Checked against records"]').textContent.includes('InternetPlanned 2 Sep · No matching record found'));
 console.log(JSON.stringify(output));
 """)
-        self.assertEqual(data, [False, False, False, False, False, False, True, False])
+        # WC-25: only a subscription without a match has a row, so the eligible case (d:5) has none and every excluded case shows the missing match
+        self.assertEqual(data, [True, True, True, True, True, True, False, True])

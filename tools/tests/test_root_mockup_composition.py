@@ -42,7 +42,7 @@ console.log(JSON.stringify({root, detail:page.document.querySelector('[role="dia
  ids:[...page.document.querySelectorAll('[role="dialog"] [data-action^="record:"]')].map(el=>el.dataset.action)}));
 """)
         self.assertNotIn('Up from 9% in August', data['root'])
-        for value in ('7–13 Sep', '14–20 Sep', '€185.62', '€227.98', '+€42.36'):
+        for value in ('7–13 Sep', '14–20 Sep', '€185.62', '€227.98', '€42.36'):
             self.assertIn(value, data['detail'])
         self.assertIn('record:freelance', data['ids'])
         self.assertNotIn('record:salary', data['ids'])

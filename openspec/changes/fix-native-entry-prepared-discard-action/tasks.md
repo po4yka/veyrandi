@@ -1,0 +1,5 @@
+- [x] 1. Define the bounded recovery contract and tests.
+- [x] 2. Observe the named public or native failure.
+- [x] 3. Implement the smallest session/control change.
+- [x] 4. Run relevant regression checks and installed native flow.
+- [x] 5. Inspect the final scope and record exact acceptance evidence.

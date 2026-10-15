@@ -29,6 +29,8 @@
 - [ ] 4.2c Observe public and native red, implement cash-assignment category-budget owner creation/correction, explicit period assignments, accepted expense-category selection and reviewed actual consumption/release; verify two-period attribution, unassigned pool, shortage/partial recovery, current authority/day, storage failure, replay, hidden presentation and relaunch, then commit each complete behavior separately.
 - [ ] 4.2d Persist scoped typed incomplete Planning drafts and exact common-review pointers with revision comparison; verify pause/relaunch, storage failure, stale editor, receipt recovery and safe abandonment through public and native owner routes.
 - [ ] 4.3 Observe red and implement Capital account/debt/investment/valuation and linked life-tool commands; verify original values, source correction and sparse history and commit each behavior.
+- [ ] 4.3d Observe public and native red; implement reviewed native asset metadata correction, retain asset/quote/holding identities and original financial facts, validate shared precision, verify scoped failure/replay/discard, hidden projection and relaunch, then commit the complete behavior.
+- [ ] 4.3e Reconstruct retained investment opening/trade review facts from the exact command and full trusted basis without new identities; preserve original/account/policy/selected-lot context and exact projected cost/gain; verify public recovery rejection and native rendering.
 - [ ] 4.4 Observe red and implement Analytics reports, contexts, comparison inputs, statistical facts and purchase decisions; verify source navigation, unavailable inputs and retained facts and commit each behavior.
 
 ## 5. Scoped native Settings

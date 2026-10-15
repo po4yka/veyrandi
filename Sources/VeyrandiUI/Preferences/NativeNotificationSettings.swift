@@ -8,9 +8,7 @@
     struct NativeNotificationSettings: View {
         @Environment(\.nativeNotificationSession) private var session
         @Environment(\.locale) private var locale
-        @State private var time = Date(timeIntervalSinceReferenceDate: 0)
-        @State private var zone = "UTC"
-        @State private var loaded = false
+        @State private var editor = NativeNotificationEditor()
 
         var body: some View {
             Section {
@@ -50,6 +48,7 @@
                         Text.shell("Check again")
                     }
                     .buttonStyle(.actionCapsule)
+                    .accessibilityIdentifier("native.settings.notificationRetry")
                 }
             } header: {
                 Text.shell("Notifications")
@@ -59,10 +58,9 @@
             .disabled(session?.busy == true)
             .task {
                 if session?.status == nil { await session?.load() }
-                if let preferences = session?.status?.preferences {
-                    time = clock(preferences.time)
-                    zone = preferences.timeZoneID; loaded = true
-                }
+            }
+            .onChange(of: session?.status?.preferences, initial: true) {
+                editor.receive(session?.status?.preferences)
             }
         }
 
@@ -74,10 +72,12 @@
                     Text.shell("Daily logging")
                 }
                 .accessibilityIdentifier("native.settings.dailyLogging")
-                DatePicker(selection: $time, displayedComponents: .hourAndMinute) { Text.shell("Daily logging time") }
-                    .environment(\.timeZone, .gmt)
-                    .accessibilityIdentifier("native.settings.dailyLoggingTime")
-                Picker(selection: $zone) {
+                DatePicker(selection: $editor.time, displayedComponents: .hourAndMinute) {
+                    Text.shell("Daily logging time")
+                }
+                .environment(\.timeZone, .gmt)
+                .accessibilityIdentifier("native.settings.dailyLoggingTime")
+                Picker(selection: $editor.zone) {
                     ForEach(Array(Set(TimeZone.knownTimeZoneIdentifiers + ["UTC"])).sorted(), id: \.self) { value in
                         Text(verbatim: value).tag(value)
                     }
@@ -93,7 +93,7 @@
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.settings.saveDailyLogging")
             }
-            .disabled(!loaded)
+            .disabled(!editor.initialized)
         }
 
         private func pending(_ schedule: NativeDailyLoggingSchedule) -> some View {
@@ -120,12 +120,12 @@
         private func apply(_ session: NativeNotificationSession, enabled: Bool) {
             var calendar = Calendar(identifier: .gregorian)
             calendar.timeZone = .gmt
-            let fields = calendar.dateComponents([.hour, .minute], from: time)
+            let fields = calendar.dateComponents([.hour, .minute], from: editor.time)
             guard let hour = fields.hour, let minute = fields.minute,
                 let value = try? ReminderTimeOfDay(hour: hour, minute: minute)
             else { return }
             let language: AppLanguage = locale.language.languageCode?.identifier == "ru" ? .russian : .english
-            Task { await session.apply(enabled: enabled, time: value, zone: zone, language: language) }
+            Task { await session.apply(enabled: enabled, time: value, zone: editor.zone, language: language) }
         }
     }
 

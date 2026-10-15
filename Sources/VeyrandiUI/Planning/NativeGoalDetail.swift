@@ -41,7 +41,11 @@
                 }
             }
             .accessibilityIdentifier("native.goal.detail")
-            .navigationTitle(Text(verbatim: source?.target.name ?? ""))
+            .navigationTitle(
+                Text(
+                    verbatim: NativePlanningOwnerLabel.text(
+                        source?.target.name ?? "", kind: .goal, hidden: hidden, locale: locale))
+            )
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
                 if let source, let input = try? NativeGoalInput(editing: source) {

@@ -106,7 +106,7 @@ class RecoveryEntitlementTests(unittest.TestCase):
   d=browser(SR_SETUP+"""
 addExpense('Corner','8.00');recovery();click('sr-purchases');click('sr-offer:monthly');const offer=screenText();click('sr-purchase:monthly');click('sr-review');run("SR.panel.purchase='pending'");click('sr-apply');const pending=run('SR.ent.state'),request=run('SR.ent.requests.at(-1).id');run("SR.panel.verification='verified'");click('sr-purchase-check:'+request);const granted=run('SR.ent.state');run("SR.ent.state='expired'");click('sr-purchase-restore');click('sr-review');run("SR.panel.purchase='unknown'");click('sr-apply');const restore=run('SR.ent.requests.at(-1).id'),unknown=run('SR.ent.state');click('sr-purchase-check:'+restore);console.log(JSON.stringify({offer,pending,granted,unknown,final:run('SR.ent.state'),balance:balance(),count:run('REC.ledger.length'),requests:run('SR.ent.requests.length')}));
 """)
-  self.assertIn('Example price',d['offer'])
+  self.assertIn('Price',d['offer'])
   self.assertIn('Auto-renews monthly',d['offer'])
   self.assertEqual((d['pending'],d['granted'],d['unknown'],d['final']),('free','active','expired','active'))
   self.assertEqual((d['balance'],d['count'],d['requests']),(99200,1,2))

@@ -14,10 +14,11 @@
         @State private var amount: String
         @State private var date: Date
         @State private var action = NativeAccountCorrection()
-        @State private var command: LedgerCommand?
-        @State private var saved = false
-        @State private var busy = false
-        @State private var failure: NativeLedgerSession.Failure?
+        @State private var submission: NativeCorrectionSubmission?
+        private var command: LedgerCommand? { submission?.pending?.command }
+        private var saved: Bool { submission?.saved == true }
+        private var busy: Bool { submission?.isSubmitting == true }
+        private var failure: NativeLedgerSession.Failure? { submission?.failure }
         @State private var invalid = false
         @State private var discard = false
         @State private var newlyTyped = false
@@ -50,7 +51,10 @@
                         Button {
                             submit()
                         } label: {
-                            Text.shell(command == nil ? "Save" : "Retry original save")
+                            Text.shell(
+                                command == nil
+                                    ? "Save"
+                                    : submission?.isRetained == false ? "Retry review" : "Retry original save")
                         }
                         .disabled(busy || (command == nil && parsed == nil))
                         .accessibilityIdentifier("native.accountCorrection.save")
@@ -63,7 +67,7 @@
             .onChange(of: focused) { _, _ in newlyTyped = false }
             .confirmationDialog(Text.shell("Discard account changes?"), isPresented: $discard) {
                 Button(role: .destructive) {
-                    dismiss()
+                    Task { if await submission?.reviewAgain() != false { dismiss() } }
                 } label: {
                     Text.shell("Discard changes")
                 }
@@ -105,7 +109,7 @@
                     } label: {
                         Text.shell("Cancel")
                     }
-                    .disabled(busy || failure == .unknownOutcome)
+                    .disabled(submission?.canClose == false)
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
@@ -137,16 +141,18 @@
         }
 
         private func reviewSource() async {
-            guard !busy, failure != .unknownOutcome else { return }
+            guard !busy, failure != .unknownOutcome, await submission?.reviewAgain() != false else { return }
             await ledger.load()
-            guard let read = ledger.financialRead, read.basis.principal == source.read.basis.principal,
+            guard ledger.failure == nil, let read = ledger.financialRead,
+                read.basis.principal == source.read.basis.principal,
                 read.basis.storeID == source.read.basis.storeID,
+                read.basis.accessRevision == source.read.basis.accessRevision,
                 let account = read.ledger.accounts.first(where: { $0.id == source.account.id }),
                 let opening = read.ledger.openings.first(where: { $0.id == source.opening.id }),
                 opening.amount.currency == source.opening.amount.currency
             else { invalid = true; return }
             source = .init(account: account, opening: opening, read: read)
-            command = nil; failure = nil; invalid = false
+            action = NativeAccountCorrection(); invalid = false
         }
 
         private var amountBinding: Binding<String> {
@@ -164,22 +170,27 @@
 
         private func submit() {
             guard !busy, !ledger.isSaving, !ledger.isLoading else { return }
-            do {
-                if command == nil {
-                    guard let opening = parsed, let day = NativeFinancialDay.from(date) else { invalid = true; return }
-                    command = try action.prepare(
-                        source: source,
-                        terms: .init(name: name, type: source.account.type, opening: opening, date: day),
-                        deviceID: ledger.deviceID, at: Date())
-                }
-                guard let command else { return }
-                busy = true; invalid = false
-                Task {
-                    saved = await ledger.commit(command, expectedBasis: source.read.basis, at: Date())
-                    failure = saved ? nil : ledger.failure
-                    busy = false
-                }
-            } catch { invalid = true }
+            Task {
+                do {
+                    let model = submission ?? NativeCorrectionSubmission(ledger: ledger)
+                    submission = model
+                    if model.pending == nil {
+                        guard let opening = parsed, let day = NativeFinancialDay.from(date) else {
+                            invalid = true; return
+                        }
+                        let instant = Date()
+                        let command = try action.prepare(
+                            source: source,
+                            terms: .init(name: name, type: source.account.type, opening: opening, date: day),
+                            deviceID: ledger.deviceID, at: instant)
+                        guard await model.prepare(command, source: source.read, at: instant) else { return }
+                    } else if !model.isRetained {
+                        _ = await model.retryRetention(); return
+                    }
+                    invalid = false
+                    await model.submit(at: Date())
+                } catch { invalid = true }
+            }
         }
     }
 #endif

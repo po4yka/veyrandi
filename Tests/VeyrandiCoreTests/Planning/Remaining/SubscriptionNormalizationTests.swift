@@ -52,7 +52,8 @@ struct SubscriptionNormalizationTests {
             records.terms.append(
                 try SubscriptionTerms(
                     metadata: finance.metadata, subscription: .init(spaceID: space, id: subscription.id),
-                    effective: period, charge: EstimateRange(low: charge, target: charge, high: charge)))
+                    effective: period, currency: .usd, charge: EstimateRange(low: charge, target: charge, high: charge))
+            )
             self.records = records
         }
 

@@ -8,8 +8,10 @@
     struct PlanningRoot: View {
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
         @State private var draftRecovery: NativePlanningDraftSession?
         @State private var selectedDraft: PlanningDraftRoute?
+        @State private var subscriptionEditor: SubscriptionEditorRoute?
         @State private var editor: BudgetEditorRoute?
         @State private var goalEditor: GoalEditorRoute?
         @State private var cashEditor: CashBudgetEditorRoute?
@@ -39,7 +41,9 @@
                                 NativeBudgetDetail(budgetID: plan.budget.id)
                             }
                         } label: {
-                            Text(verbatim: plan.budget.definition.name)
+                            Text(
+                                verbatim: NativePlanningOwnerLabel.text(
+                                    plan.budget.definition.name, kind: .budget, hidden: hidden, locale: locale))
                         }
                         .accessibilityIdentifier(
                             (plan.budget.definition.mode == .cashAssignment
@@ -49,6 +53,7 @@
                 } header: {
                     Text.shell("Budgets")
                 }
+                subscriptionsSection
                 goalsSection
                 NativePlanningDraftList(recovery: draftRecovery) { selectedDraft = PlanningDraftRoute(value: $0) }
             }
@@ -58,6 +63,9 @@
             .onChange(of: ledger.financialRead?.basis) { _, _ in Task { await reloadDrafts() } }
             .sheet(item: $selectedDraft, onDismiss: refreshDrafts) { draft in
                 NativePlanningDraftRestore(draft: draft.value)
+            }
+            .sheet(item: $subscriptionEditor) { route in
+                NativeSubscriptionForm(original: route.original, spaceID: route.spaceID, day: route.day, locale: locale)
             }
             .sheet(item: $editor, onDismiss: refreshDrafts) { route in
                 NativeBudgetForm(input: route.input, locale: locale, draft: nil)
@@ -96,6 +104,28 @@
             .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.budget.cash.new")
         }
 
+        private var subscriptionsSection: some View {
+            Section {
+                Button {
+                    if let day = NativeFinancialDay.current() {
+                        subscriptionEditor = .init(original: nil, spaceID: ledger.spaceID, day: day)
+                    }
+                } label: {
+                    Text.shell("New subscription")
+                }
+                .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.subscription.new")
+                ForEach(ledger.book?.planning.subscriptions ?? [], id: \.subscription.id) { owner in
+                    NavigationLink {
+                        NativeSubscriptionDetail(ownerID: owner.subscription.id)
+                    } label: {
+                        SubscriptionOwnerLabel(owner: owner)
+                    }.accessibilityIdentifier("native.subscription.row.\(owner.subscription.id.rawValue.uuidString)")
+                }
+            } header: {
+                Text.shell("Subscriptions")
+            }
+        }
+
         private var goalsSection: some View {
             Section {
                 Button {
@@ -109,7 +139,10 @@
                     NavigationLink {
                         NativeGoalDetail(goalID: goal.id)
                     } label: {
-                        Text(verbatim: ledger.book?.planning.targets.first { $0.id == goal.target.id }?.name ?? "")
+                        Text(
+                            verbatim: NativePlanningOwnerLabel.text(
+                                ledger.book?.planning.targets.first { $0.id == goal.target.id }?.name ?? "",
+                                kind: .goal, hidden: hidden, locale: locale))
                     }
                     .accessibilityIdentifier("native.goal.row.\(goal.id.rawValue.uuidString)")
                 }
@@ -118,6 +151,19 @@
             }
         }
 
+    }
+
+    private struct SubscriptionOwnerLabel: View {
+        let owner: SubscriptionPlan
+        @Environment(\.amountsHidden) private var hidden
+        var body: some View {
+            VStack(alignment: .leading) {
+                if hidden { Text.shell("Subscription") } else { Text(verbatim: owner.subscription.name) }
+                if owner.subscription.metadata.state == .archived {
+                    Text.shell("Archived local tracking").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
     }
 
     private struct PlanningDraftRoute: Identifiable {

@@ -9,8 +9,9 @@
         @Environment(\.locale) private var locale
         var body: some View {
             VStack(alignment: .leading, spacing: 6) {
-                Text(verbatim: fact.accountName)
-                Text(verbatim: fact.unit.currency.code).font(.caption).foregroundStyle(.secondary)
+                Text(verbatim: NativeAnalysisAccountPresentation.name(fact.accountName, hidden: hidden, locale: locale))
+                Text(verbatim: fact.unit.currency.code).font(.caption).foregroundStyle(Color.primary)
+                    .accessibilityIdentifier("native.analysis.currency")
                 if hidden {
                     Text(HeroFigure.parts(for: .hidden(fact.unit.currency), locale: locale))
                         .accessibilityLabel(Text.shell("Amounts are hidden"))
@@ -30,6 +31,7 @@
     struct NativeAnalysisDeliverySection: View {
         let delivery: NativeAnalysisDelivery
         var retry: (() -> Void)?
+        var headerIdentifier: String?
         var body: some View {
             Section {
                 switch delivery {
@@ -51,8 +53,8 @@
                     }
                 }
             } header: {
-                Text.shell("Account facts").accessibilityIdentifier(
-                    completed ? "native.analysis.completed" : "native.analysis.outcome")
+                Text.shell("Account facts").foregroundStyle(Color.primary).accessibilityIdentifier(
+                    headerIdentifier ?? (completed ? "native.analysis.completed" : "native.analysis.outcome"))
             }
         }
         private var completed: Bool {
@@ -67,6 +69,8 @@
                 if let date = NativeFinancialDay.display(record.prepared.request.cutoff) {
                     LabeledContent {
                         Text(date, format: .dateTime.year().month().day())
+                            .foregroundStyle(Color.primary)
+                            .accessibilityIdentifier("native.analysis.balanceDate")
                     } label: {
                         Text.shell("Balance date")
                     }

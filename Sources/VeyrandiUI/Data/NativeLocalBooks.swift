@@ -1,0 +1,135 @@
+#if os(iOS)
+    import Foundation
+    public import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    private struct NativeLocalBooksKey: EnvironmentKey {
+        static let defaultValue: NativeLocalBooksSession? = nil
+    }
+
+    extension EnvironmentValues {
+        var nativeLocalBooksSession: NativeLocalBooksSession? {
+            get { self[NativeLocalBooksKey.self] }
+            set { self[NativeLocalBooksKey.self] = newValue }
+        }
+    }
+
+    public extension View {
+        func nativeLocalBooks(_ session: NativeLocalBooksSession?) -> some View {
+            environment(\.nativeLocalBooksSession, session)
+        }
+    }
+
+    public struct NativeEmptyLocalBooks: View {
+        private let session: NativeLocalBooksSession
+        public init(session: NativeLocalBooksSession) { self.session = session }
+        public var body: some View { NavigationStack { NativeLocalBooks(session: session) } }
+    }
+
+    struct NativeLocalBooks: View {
+        let session: NativeLocalBooksSession
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+        @State private var name = ""
+
+        private var nameBinding: Binding<String> {
+            .init(get: { hidden ? "" : name }, set: { if !hidden { name = $0 } })
+        }
+
+        private var creation: some View {
+            Section {
+                Text.shell("Create a local space to start recording.")
+                TextField(text: nameBinding) { Text.shell("Name") }
+                    .disabled(session.isBusy || session.creationReview != nil || hidden)
+                    .accessibilityIdentifier("native.localBooks.name")
+                if let review = session.creationReview {
+                    LabeledContent {
+                        Text(verbatim: hidden ? String(localized: "Local space", bundle: .module) : review.book.name)
+                    } label: {
+                        Text.shell("Name")
+                    }
+                    Button {
+                        Task { _ = await session.acceptCreation() }
+                    } label: {
+                        Text.shell(session.failed ? "Retry original save" : "Create local space")
+                    }
+                    .disabled(session.isBusy).accessibilityIdentifier("native.localBooks.create.confirm")
+                } else {
+                    Button {
+                        Task { await session.prepareCreation(name: name) }
+                    } label: {
+                        Text.shell("Review changes")
+                    }
+                    .disabled(session.isBusy || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .accessibilityIdentifier("native.localBooks.create.review")
+                }
+            } header: {
+                Text.shell("No local spaces")
+            }
+        }
+
+        private func selection(_ review: NativeReviewedLocalBookSelection) -> some View {
+            Section {
+                if let target = review.registry.books.first(where: { $0.spaceID == review.target.spaceID }) {
+                    let labels = try? NativeLocalBookLabels(fullRegistryBooks: review.registry.books)
+                    LabeledContent {
+                        Text(
+                            verbatim: (try? labels?.label(for: target, hidden: hidden, locale: locale))
+                                ?? Localizer(locale: locale)("Unavailable")
+                        )
+                        .accessibilityIdentifier(
+                            "native.localBooks.selection.name.\(target.spaceID.rawValue.uuidString)")
+                    } label: {
+                        Text.shell("Name")
+                    }
+                }
+                Text.shell("Switching opens the chosen space. Saved records stay in their original space.")
+                Button {
+                    Task { _ = await session.acceptSelection() }
+                } label: {
+                    Text.shell("Switch space")
+                }
+                .disabled(session.isBusy).accessibilityIdentifier("native.localBooks.confirm")
+                Button {
+                    session.pauseReview()
+                } label: {
+                    Text.shell("Cancel")
+                }
+                .disabled(session.isBusy)
+            } header: {
+                Text.shell("Review changes")
+            }
+        }
+
+        var body: some View {
+            List {
+                NativeDataRestoreLink()
+                if let value = session.value {
+                    let labels = try? NativeLocalBookLabels(fullRegistryBooks: value.books)
+                    ForEach(value.books, id: \.spaceID) { book in
+                        Button {
+                            Task { await session.prepare(spaceID: book.spaceID) }
+                        } label: {
+                            HStack {
+                                Text(
+                                    verbatim: (try? labels?.label(for: book, hidden: hidden, locale: locale))
+                                        ?? Localizer(locale: locale)("Unavailable"))
+                                Spacer()
+                                if value.selectedSpaceID == book.spaceID { Image(systemName: "checkmark") }
+                            }
+                        }
+                        .disabled(session.isBusy || value.selectedSpaceID == book.spaceID)
+                        .accessibilityIdentifier("native.localBook.\(book.spaceID.rawValue.uuidString)")
+                        .accessibilityAddTraits(value.selectedSpaceID == book.spaceID ? .isSelected : [])
+                    }
+                }
+                if session.value?.books.isEmpty == true { creation }
+                if session.failed { Text.shell("Local spaces could not be opened. Your records are kept.") }
+                if let review = session.review { selection(review) }
+            }
+            .navigationTitle(Text.shell("On this device"))
+            .task { await session.load() }
+        }
+    }
+#endif

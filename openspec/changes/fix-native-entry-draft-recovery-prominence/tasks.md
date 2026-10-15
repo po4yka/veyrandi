@@ -1,0 +1,4 @@
+- [x] 1. Record actual compact-sheet recovery visibility finding.
+- [x] 2. Validate the specification before moving the section.
+- [x] 3. Move the existing section and add the viewport regression.
+- [x] 4. Run the installed flow and inspect the actual recovery controls.

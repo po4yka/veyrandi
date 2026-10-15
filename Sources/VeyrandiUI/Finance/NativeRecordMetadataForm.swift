@@ -14,19 +14,14 @@
         @State private var payeeChoice = "keep"
         @State private var payeeName = ""
         @State private var role = CounterpartyRole.merchant
-        @State private var pending: Review?
-        @State private var busy = false
-        @State private var saved = false
+        @State private var submission: NativeCorrectionSubmission?
+        private var pending: NativeReviewedLedgerCommand? { submission?.pending }
+        private var busy: Bool { submission?.isSubmitting == true }
+        private var saved: Bool { submission?.saved == true }
+        private var failure: NativeLedgerSession.Failure? { submission?.failure }
         @State private var invalid = false
-        @State private var failure: NativeLedgerSession.Failure?
         @State private var discard = false
         @FocusState private var focused: String?
-
-        private struct Review {
-            let command: LedgerCommand
-            let basis: CalculationReadBasis
-            let instant: Date
-        }
 
         init(event: LedgerEvent, read: FinancialEngineRead, component: EventComponent) {
             _input = State(
@@ -47,7 +42,7 @@
             .interactiveDismissDisabled(!saved)
             .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $discard) {
                 Button(role: .destructive) {
-                    dismiss()
+                    Task { if await abandonReview() { dismiss() } }
                 } label: {
                     Text.shell("Discard changes")
                 }
@@ -88,7 +83,7 @@
                         .accessibilityIdentifier("native.recordMetadata.excluded")
                 }.disabled(busy)
                 Button {
-                    prepare()
+                    Task { await prepare() }
                 } label: {
                     Text.shell("Review changes")
                 }
@@ -142,13 +137,16 @@
                 Button {
                     submit()
                 } label: {
-                    Text.shell(failure == nil ? "Save reviewed changes" : "Retry original save")
+                    Text.shell(
+                        submission?.isRetained == false
+                            ? "Retry review"
+                            : failure == nil ? "Save reviewed changes" : "Retry original save")
                 }
                 .buttonStyle(.actionCapsule)
                 .disabled(busy || failure == .conflict).accessibilityIdentifier("native.recordMetadata.save")
                 if failure != .unknownOutcome {
                     Button {
-                        pending = nil; failure = nil
+                        Task { await returnToEditing() }
                     } label: {
                         Text.shell("Keep editing")
                     }
@@ -212,7 +210,7 @@
                     } label: {
                         Text.shell("Cancel")
                     }
-                    .disabled(busy || failure == .unknownOutcome)
+                    .disabled(submission?.canClose == false)
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
@@ -226,8 +224,10 @@
             }
         }
 
-        private func prepare() {
-            guard let read = ledger.financialRead, read.basis == source.basis else { invalid = true; return }
+        private func prepare() async {
+            guard !busy, pending == nil, let read = ledger.financialRead, read.basis == source.basis else {
+                invalid = true; return
+            }
             switch payeeChoice {
             case "keep": input.payee = .unchanged
             case "none": input.payee = .none
@@ -240,26 +240,42 @@
                 let instant = Date()
                 let command = try NativeRecordMetadataPreparation.prepare(
                     input, book: read.ledger, deviceID: ledger.deviceID, at: instant)
-                pending = .init(command: command, basis: read.basis, instant: instant)
-                invalid = false; failure = nil; focused = nil
+                let model = submission ?? NativeCorrectionSubmission(ledger: ledger)
+                submission = model; focused = nil
+                invalid = !(await model.prepare(command, source: read, at: instant))
             } catch { invalid = true }
         }
 
         private func submit() {
-            guard let pending, !busy, !ledger.isSaving, !ledger.isLoading else { return }
-            busy = true
+            guard let submission, let pending, !busy else { return }
             Task {
-                saved = await ledger.commit(
-                    pending.command, expectedBasis: pending.basis, at: pending.instant)
-                failure = saved ? nil : ledger.failure
-                busy = false
+                if !submission.isRetained {
+                    _ = await submission.retryRetention()
+                } else {
+                    await submission.submit(at: pending.preparedAt)
+                }
             }
         }
 
+        private func abandonReview() async -> Bool {
+            guard !busy else { return false }
+            return await submission?.reviewAgain() ?? true
+        }
+        private func returnToEditing() async {
+            guard await abandonReview() else { return }
+            input = freshInput(original: input.original)
+            invalid = false
+        }
+        private func freshInput(original: LedgerEvent) -> NativeRecordMetadataInput {
+            var value = NativeRecordMetadataInput(original: original, component: input.component)
+            value.payee = input.payee; value.note = input.note; value.excludedFromReports = input.excludedFromReports
+            return value
+        }
+
         private func reviewCurrentSource() async {
-            guard !busy, failure != .unknownOutcome else { return }
+            guard !busy, failure != .unknownOutcome, await abandonReview() else { return }
             await ledger.load()
-            guard let read = ledger.financialRead, read.basis.spaceID == source.basis.spaceID,
+            guard ledger.failure == nil, let read = ledger.financialRead, read.basis.spaceID == source.basis.spaceID,
                 read.basis.storeID == source.basis.storeID, read.basis.principal == source.basis.principal,
                 read.basis.accessRevision == source.basis.accessRevision,
                 let current = read.ledger.events.first(where: {
@@ -267,9 +283,7 @@
                 }),
                 current.components.contains(where: { $0.id == input.component.id })
             else { invalid = true; return }
-            var refreshed = NativeRecordMetadataInput(original: current, component: input.component)
-            refreshed.note = input.note; refreshed.excludedFromReports = input.excludedFromReports
-            input = refreshed; source = read; pending = nil; failure = nil; invalid = false
+            input = freshInput(original: current); source = read; invalid = false
         }
     }
 #endif

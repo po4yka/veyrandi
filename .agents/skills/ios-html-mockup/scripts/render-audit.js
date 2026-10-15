@@ -5,21 +5,32 @@
  *   () => { <this file>; return veyrandiRenderAudit(); }
  *
  * It measures the current state only. Open each address state that the review needs first
- * (references/render-check.md). It reports:
+ * (references/render-check.md). The result has the review scale, the number of targets, the
+ * number of scrims, the number of animations that still run (a sheet that still slides in has no
+ * controls in the frame: wait, or open the state with motion=reduced), and the findings:
  *
  *   small-target  A control whose hit region is smaller than 44 x 44 pt (taste review A10).
- *   overlap       Two hit regions that overlap (A10).
+ *   overlap       Two hit regions that overlap (A10). Content that scrolls under chrome is not an
+ *                 overlap: the chrome is outside every scroll container (a tab bar, a toolbar,
+ *                 a docked bar) or is a sticky or fixed box inside the same one.
  *   page-overflow The app layer is wider than its frame: horizontal page scroll.
  *   h-scroll      An element with overflow-x auto or scroll has wider content. A page scroller
  *                 that scrolls sideways is a finding; a carousel can be intended.
- *   clipped       An element that hides overflowing content (overflow hidden or clip).
+ *   clipped       An element that hides overflowing content (overflow hidden or clip). Visually
+ *                 hidden text (a box that clips to about 1 pt: .vh, .sr) is skipped here, in
+ *                 text-overlap, and in small-text; its copy is still read.
  *   truncated     The same with text-overflow: ellipsis. DESIGN.md decides if it is allowed.
  *   small-text    Text under 11 pt, the iOS caption 2 floor. Text in the tab bar and in the
- *                 chrome that the option chrome adds is not checked.
+ *                 chrome that the option chrome adds is not checked. SVG text is measured as
+ *                 drawn: its font size in user units times the screen scale of the text.
  *   text-overlap  The line boxes of two texts overlap by at least a quarter of the lower box,
  *                 in the same positioned or clipping container.
+ *   word-break    A word, or a run of digits, that wraps mid-word onto two lines (a hyphenated
+ *                 word counts too). Only text that spans lines is examined.
  *   slop-phrase   A marketing, filler, or placeholder phrase (taste review C1, C2, C5).
  *   emoji         Emoji in the text (taste review C6). User content can hold emoji: judge it.
+ *   bad-value     The literal text "undefined" or "NaN" (a value that leaked from the code).
+ *                 It is read in visually hidden text too.
  *   exclamation   An exclamation mark (taste review C6).
  *   em-dash       An em dash in English text (taste review C6). The check skips an element
  *                 whose own text has Cyrillic letters, so Russian text keeps its dash and
@@ -30,11 +41,15 @@
  *
  * The mockups use 1 CSS px = 1 pt. The review stage scales the device frame with a transform,
  * so the audit divides measured sizes by the scale of the app layer. A hit region includes an
- * absolutely positioned ::before or ::after box with explicit offsets, the pattern that
- * enlarges a small glyph. Other hit-region tricks are not measured: inspect them by hand.
+ * absolutely positioned ::before or ::after box, the pattern that enlarges a small glyph. The
+ * box is placed against the padding box of the nearest positioned ancestor, with the computed
+ * offsets (an inset, or a left and top with a width) and the translation of a transform. Other
+ * hit-region tricks are not measured: inspect them by hand.
  * A scrim (a dim or backdrop target that covers at least 90 % of the frame in both axes) is not
  * a target: the audit counts it apart, measures the controls inside it, and finds no overlap
  * with it.
+ * While a modal (aria-modal="true" or an open dialog) is in the frame, only the controls inside it
+ * are targets: the page behind it is covered.
  * The findings are evidence for a person to judge, not an acceptance verdict.
  */
 function veyrandiRenderAudit(options = {}) {
@@ -58,6 +73,7 @@ function veyrandiRenderAudit(options = {}) {
     return `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${cls ? '.' + cls : ''}`
       + `${action ? `[data-action="${action}"]` : ''}${label ? ` "${label}"` : ''}`;
   };
+  const inside = (el, other) => { for (let n = el; n; n = n.parentElement) if (n === other) return true; return false; };
   /* Drawn in the frame: the clip scan uses this. */
   const rendered = (el) => {
     if (!el.getClientRects().length) return false;
@@ -66,9 +82,13 @@ function veyrandiRenderAudit(options = {}) {
     if (r.width === 0 || r.height === 0) return false;
     return r.right > frame.left && r.left < frame.right && r.bottom > frame.top && r.top < frame.bottom;
   };
+  /* An open modal, a sheet or a dialog, covers the page: only its controls (and the scrim around
+     it) are reachable. In a stack, the last one in the document is on top. */
+  const modal = [...root.querySelectorAll('[aria-modal="true"], dialog[open]')].filter(rendered).pop();
   /* Drawn and reachable: the target scan uses this. */
   const visible = (el) => {
     if (el.closest('[aria-hidden="true"], [inert], [hidden]')) return false;
+    if (modal && !inside(el, modal) && !inside(modal, el)) return false;
     return rendered(el) && win.getComputedStyle(el).pointerEvents !== 'none';
   };
   const isScrim = (el) => {
@@ -82,21 +102,40 @@ function veyrandiRenderAudit(options = {}) {
     }
     return null;
   };
-  /* The element box plus an absolutely positioned pseudo-element box with explicit offsets. */
+  /* The padding box that an absolutely positioned pseudo-element is placed against: the box of
+     the nearest positioned ancestor (the element itself when it is positioned), or the root. */
+  const containingBlock = (el) => {
+    let block = el;
+    while (block !== root && block.parentElement && win.getComputedStyle(block).position === 'static') block = block.parentElement;
+    const r = block.getBoundingClientRect(), s = win.getComputedStyle(block);
+    const border = (side) => (parseFloat(s[`border${side}Width`]) || 0) * scale;
+    return { left: r.left + border('Left'), top: r.top + border('Top'), right: r.right - border('Right'), bottom: r.bottom - border('Bottom') };
+  };
+  /* The x and y of a translate in a computed transform matrix, in layout px. */
+  const translation = (transform) => {
+    const match = /^matrix(3d)?\(([^)]+)\)$/.exec(transform || '');
+    if (!match) return [0, 0];
+    const v = match[2].split(',').map(parseFloat);
+    return (match[1] ? [v[12], v[13]] : [v[4], v[5]]).map((n) => n || 0);
+  };
+  /* The element box plus an absolutely positioned pseudo-element box. Its box comes from the four
+     computed offsets (an inset, or a left and top with a width) and a translate transform. */
   const hitRegion = (el) => {
     const r = el.getBoundingClientRect();
     const region = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
-    if (win.getComputedStyle(el).position === 'static') return region;
+    let block = null;
     for (const pseudo of ['::before', '::after']) {
       const s = win.getComputedStyle(el, pseudo);
       if (!s || s.content === 'none' || s.content === 'normal' || s.position !== 'absolute' || s.pointerEvents === 'none') continue;
       const offsets = ['top', 'right', 'bottom', 'left'].map((side) => parseFloat(s[side]));
       if (offsets.some(Number.isNaN)) continue;
+      block = block || containingBlock(el);
       const [top, right, bottom, left] = offsets.map((v) => v * scale);
-      region.left = Math.min(region.left, r.left + left);
-      region.top = Math.min(region.top, r.top + top);
-      region.right = Math.max(region.right, r.right - right);
-      region.bottom = Math.max(region.bottom, r.bottom - bottom);
+      const [dx, dy] = translation(s.transform).map((v) => v * scale);
+      region.left = Math.min(region.left, block.left + left + dx);
+      region.top = Math.min(region.top, block.top + top + dy);
+      region.right = Math.max(region.right, block.right - right + dx);
+      region.bottom = Math.max(region.bottom, block.bottom - bottom + dy);
     }
     return region;
   };
@@ -114,8 +153,29 @@ function veyrandiRenderAudit(options = {}) {
       findings.push({ check: 'small-target', element: describe(el), width, height });
     }
   }
+  /* Content scrolls under chrome by design: a tab bar, a glass toolbar, a docked bar, a sticky
+     composer or header. The content is in a scroll container (overflow-y auto or scroll). The
+     chrome is outside every scroll container, or it is a sticky or fixed box inside that one. */
+  const scrollerOf = (el) => {
+    for (let n = el.parentElement; n && n !== root; n = n.parentElement) {
+      const overflow = win.getComputedStyle(n).overflowY;
+      if (overflow === 'auto' || overflow === 'scroll') return n;
+    }
+    return null;
+  };
+  const scrollsUnder = (content, chrome) => {
+    const scroller = scrollerOf(content);
+    if (!scroller) return false;
+    if (!inside(chrome, scroller)) return !scrollerOf(chrome);
+    for (let n = chrome; n !== scroller; n = n.parentElement) {
+      const position = win.getComputedStyle(n).position;
+      if (position === 'sticky' || position === 'fixed') return true;
+    }
+    return false;
+  };
   for (let i = 0; i < targets.length; i += 1) {
     for (let j = i + 1; j < targets.length; j += 1) {
+      if (scrollsUnder(targets[i].el, targets[j].el) || scrollsUnder(targets[j].el, targets[i].el)) continue;
       const a = targets[i].region, b = targets[j].region;
       const x = Math.min(a.right, b.right) - Math.max(a.left, b.left);
       const y = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
@@ -129,16 +189,30 @@ function veyrandiRenderAudit(options = {}) {
   if (root.scrollWidth > root.clientWidth + 1) {
     findings.push({ check: 'page-overflow', element: describe(root), width: layout(root.scrollWidth), frame: layout(root.clientWidth) });
   }
+  const hides = (value) => value === 'hidden' || value === 'clip';
+  /* Visually hidden content (the .vh and .sr pattern): a box that clips to about 1 pt in one
+     axis (padding can keep the other axis taller), or to an empty clip rectangle, and all that
+     it holds. A screen reader speaks it; nobody sees it, so it cannot be clipped, collide, or
+     be small. */
+  const visuallyHidden = (el) => {
+    for (let n = el; n && n !== root; n = n.parentElement) {
+      const s = win.getComputedStyle(n);
+      if (String(s.clip).replace(/px|\s/g, '') === 'rect(0,0,0,0)') return true;
+      if (!hides(s.overflowX) && !hides(s.overflowY)) continue;
+      const r = n.getBoundingClientRect();
+      if (pt(Math.min(r.width, r.height)) <= 2) return true;
+    }
+    return false;
+  };
   for (const el of root.querySelectorAll('*')) {
     if (!rendered(el)) continue;
     const style = win.getComputedStyle(el);
     if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1) {
       findings.push({ check: 'h-scroll', element: describe(el), width: layout(el.scrollWidth), frame: layout(el.clientWidth) });
     }
-    const hides = (value) => value === 'hidden' || value === 'clip';
     const wide = hides(style.overflowX) && el.scrollWidth > el.clientWidth + 1;
     const tall = hides(style.overflowY) && el.scrollHeight > el.clientHeight + 1;
-    if (!wide && !tall) continue;
+    if ((!wide && !tall) || visuallyHidden(el)) continue;
     findings.push({
       check: wide && style.textOverflow === 'ellipsis' ? 'truncated' : 'clipped',
       element: describe(el),
@@ -150,13 +224,40 @@ function veyrandiRenderAudit(options = {}) {
   const ownText = (el) => [...el.childNodes].filter((n) => n.nodeType === 3)
     .map((n) => n.nodeValue).join('').replace(/\s+/g, ' ').trim();
   const texts = [...root.querySelectorAll('*')].filter((el) => rendered(el) && ownText(el));
+  /* The text that a person sees: the size and collision checks skip visually hidden text. */
+  const seen = texts.filter((el) => !visuallyHidden(el));
   /* Chrome that the visual system measures under 11 pt: the tab bar labels are SF 10. The
      option adds selectors to the tab bar. */
   const chrome = ['.tabbar', options.chrome].filter(Boolean).join(',');
-  for (const el of texts) {
-    if (el.closest(chrome)) continue;
+  /* An SVG text states its font size in user units. The screen transform of the text (the
+     viewBox scale and the review scale) gives the size that is drawn. */
+  const fontSize = (el) => {
     const size = parseFloat(win.getComputedStyle(el).fontSize);
+    const matrix = el.getScreenCTM && el.getScreenCTM();
+    return matrix ? Math.round(size * Math.hypot(matrix.a, matrix.b) / scale * 10) / 10 : size;
+  };
+  for (const el of seen) {
+    if (el.closest(chrome)) continue;
+    const size = fontSize(el);
     if (size < 11) findings.push({ check: 'small-text', element: describe(el), size });
+  }
+  /* A word that wraps mid-word (AS-7: "categorie" and "s"): a text of two or more lines whose run
+     of letters or digits has line boxes on two lines. Only a text that spans lines is walked. */
+  const lineOf = (r) => (r.top + r.bottom) / 2, lineHeight = (r) => r.bottom - r.top;
+  const spansLines = (rects) => rects.some((p) => rects.some((q) => Math.abs(lineOf(p) - lineOf(q)) > 0.5 * Math.min(lineHeight(p), lineHeight(q))));
+  for (const el of seen) {
+    for (const node of el.childNodes) {
+      if (node.nodeType !== 3) continue;
+      const whole = doc.createRange();
+      whole.selectNodeContents(node);
+      if (!spansLines([...whole.getClientRects()])) continue;
+      for (const match of node.nodeValue.matchAll(/[\p{L}\p{N}]{2,}/gu)) {
+        const word = doc.createRange();
+        word.setStart(node, match.index);
+        word.setEnd(node, match.index + match[0].length);
+        if (spansLines([...word.getClientRects()])) findings.push({ check: 'word-break', element: describe(el), word: match[0] });
+      }
+    }
   }
   /* Only text in the same positioned or clipping container is compared: content that scrolls
      under floating chrome is in another container. */
@@ -167,9 +268,8 @@ function veyrandiRenderAudit(options = {}) {
     }
     return root;
   };
-  const inside = (el, other) => { for (let n = el; n; n = n.parentElement) if (n === other) return true; return false; };
   const groups = new Map();
-  for (const el of texts) {
+  for (const el of seen) {
     const key = containerOf(el);
     if (!groups.has(key)) groups.set(key, []);
     /* The line boxes of the text itself, not the element box: a block heading is as wide as
@@ -214,16 +314,26 @@ function veyrandiRenderAudit(options = {}) {
     ? `${escape(s.slice(0, -1))}(?:e|es|ed|ing)` : `${escape(s)}(?:s|ed|ing)?`)).join('|');
   const slop = new RegExp(`(?<![\\p{L}\\p{N}])((?:${words}))(?![\\p{L}\\p{N}])`, 'giu');
   const emoji = /\p{Emoji_Presentation}|\p{Extended_Pictographic}️/u;
+  /* A value that leaked into the text from the code (PC-01: "due 0 undefined"). Case matters: a word
+     such as Nan or Banana is text. */
+  const leaked = /(?<![\p{L}\p{N}])(?:undefined|NaN)(?![\p{L}\p{N}])/gu;
   for (const el of texts) {
     const value = ownText(el);
     for (const match of value.matchAll(slop)) {
       findings.push({ check: 'slop-phrase', element: describe(el), phrase: match[1].toLowerCase() });
     }
+    for (const match of value.matchAll(leaked)) findings.push({ check: 'bad-value', element: describe(el), value: match[0] });
     if (emoji.test(value)) findings.push({ check: 'emoji', element: describe(el) });
     if (/[!！¡]/.test(value)) findings.push({ check: 'exclamation', element: describe(el) });
     if (value.includes('\u2014') && !/\p{Script=Cyrillic}/u.test(value)) findings.push({ check: 'em-dash', element: describe(el) });
   }
-  return { scale: Math.round(scale * 1000) / 1000, targets: targets.length, scrims: scrims.length, findings };
+  /* A sheet that still slides in is not in the frame yet, and its controls are not counted: the
+     number of finite animations that still run tells that the sizes can be mid-motion. */
+  const animating = doc.getAnimations ? doc.getAnimations().filter((a) => {
+    const target = a.effect && a.effect.target;
+    return a.playState === 'running' && Number.isFinite(a.effect.getComputedTiming().iterations) && (!target || inside(target, root));
+  }).length : 0;
+  return { scale: Math.round(scale * 1000) / 1000, targets: targets.length, scrims: scrims.length, animating, findings };
 }
 
 if (typeof module !== 'undefined') module.exports = veyrandiRenderAudit;

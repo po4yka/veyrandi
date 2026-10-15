@@ -51,7 +51,7 @@ console.log(JSON.stringify({hidden: chart.querySelector('.strip').getAttribute('
         self.assertIn('gap:2px', strip)
 
     def test_category_lists_without_a_strip_state_the_share_basis(self):
-        # the Overview Categories header sheet and both Analytics Categories sheets render the list with no strip; a bare share needs its basis
+        # the Overview Categories header page renders the list with no strip, so a bare share needs its basis; the Analytics report has the strip and prints the basis once
         data = browser("""
 const sheet = () => { const root = page.document.createElement('div'); root.innerHTML = page.document.querySelector('[role="dialog"]').innerHTML;
   return {cap: root.querySelectorAll('.strip-cap').map(x => x.textContent), strip: root.querySelectorAll('.strip').length, rows: root.querySelectorAll('.category-values .row').length}; };
@@ -65,7 +65,7 @@ console.log(JSON.stringify(out));
 """)
         for name in ('overview', 'analytics', 'filtered'):
             self.assertEqual(data[name]['cap'], ['Share of recorded expense'], name)
-            self.assertEqual(data[name]['strip'], 0, name)
+            self.assertEqual(data[name]['strip'], 0 if name == 'overview' else 1, name)  # AS-2: the Analytics report draws the strip of the block, once, with the basis beside it
             self.assertGreater(data[name]['rows'], 0, name)
         self.assertTrue(data['ru'])
 
@@ -103,34 +103,6 @@ console.log(JSON.stringify(page.run("categoryStripLabel('housing', 20, 100, 5)")
 """)
         self.assertEqual(narrow, '')
 
-    def test_transactions_day_headers_carry_a_day_total_bar(self):
-        data = browser("""
-const headers = page.document.querySelectorAll('.gh-bar');
-console.log(JSON.stringify({ledger: page.run('D.monthActual'), days: headers.map(h => ({text: h.querySelector('b').textContent, hidden: h.querySelector('.day-track').getAttribute('aria-hidden'),
-  width: h.querySelectorAll('.day-track i').map(i => i.getAttribute('style'))}))}));
-""", "S.screen = 'transactions'")
-        spend = {}
-        for record in data['ledger']:
-            amount = decimal.Decimal(record['amount'])
-            if amount < 0:
-                spend[record['date']] = spend.get(record['date'], decimal.Decimal(0)) - amount
-        self.assertEqual(len(data['days']), len({x['date'] for x in data['ledger']}))
-        largest = max(spend.values())
-        fills = [width for day in data['days'] for width in day['width']]
-        self.assertEqual(len(fills), len(spend))
-        self.assertIn('width:100.0%', fills)
-        expected = sorted(f"width:{float(value / largest * 100):.1f}%" for value in spend.values())
-        self.assertEqual(sorted(fills), expected)
-        self.assertTrue(all(day['hidden'] == 'true' for day in data['days']))
-        track = css_rule('.gh .day-track')
-        self.assertIn('height:3px', track)
-        self.assertIn('background:var(--track)', track)
-        self.assertIn('background:var(--ink)', css_rule('.gh .day-track i'))
-
-    def test_hidden_transactions_show_no_day_fill(self):
-        data = browser("console.log(JSON.stringify({fills: page.document.querySelectorAll('.day-track i').length}));", "S.screen = 'transactions'; hiddenAmounts = true")
-        self.assertEqual(data['fills'], 0)
-
     def test_envelopes_rank_by_status_and_show_the_limit_gap(self):
         data = browser("""
 const rows = page.document.querySelectorAll('.row-main').filter(x => x.querySelector('.mini'));
@@ -163,7 +135,7 @@ console.log(JSON.stringify({head: block.querySelector('.sh').textContent, foot: 
   rows: rows.map(x => ({key: x.dataset.detailKey, text: x.querySelector('.tx').textContent, fill: x.querySelectorAll('.shr .trk i').map(i => i.getAttribute('style')), trackHidden: x.querySelector('.shr .trk').getAttribute('aria-hidden')}))}));
 """, "S.screen = 'planning'")
         # taste audit 2026-10-12 (MA-5, MA-9): one yearly figure, the 12-month plan with the known price change; the rows show the plan, not the monthly charge of Upcoming
-        self.assertIn('€787.44 / year', data['head'])
+        self.assertIn('€787.44 next 12 months', data['head'])
         self.assertNotIn('/ month', data['head'])
         self.assertEqual([row['key'] for row in data['rows']], ['subscription:Internet', 'subscription:Video streaming', 'subscription:Mobile plan'])
         self.assertEqual([row['fill'] for row in data['rows']], [['width:37.9%'], ['width:24.0%'], ['width:18.3%']])  # 298.80, 188.88, and 144.00 of 787.44
@@ -239,9 +211,9 @@ console.log(JSON.stringify({bar: bar ? bar.innerHTML : null, fills: page.documen
         gradient_props = re.findall(r'([\w-]+)\s*:\s*(?:repeating-)?(?:linear|radial|conic)-gradient\(', text)
         self.assertTrue(gradient_props)
         self.assertTrue(all('mask' in prop for prop in gradient_props), gradient_props)  # only scroll-edge fade masks on chrome; no painted gradient
-        for selector in ('.strip', '.strip i', '.strip .sl', '.mini', '.gh .day-track', '.shr .trk', '.bs-head', '.bb', '.bb .nw-seg', '.bb .li-seg'):
+        for selector in ('.strip', '.strip i', '.strip .sl', '.mini', '.shr .trk', '.bs-head', '.bb', '.bb .nw-seg', '.bb .li-seg'):
             self.assertNotIn('gradient', css_rule(selector), selector)
-        source = browser("console.log(JSON.stringify(page.run('BB_HATCH + balanceBar.toString() + categoryBreakdown.toString() + dayTrack.toString() + shareTrack.toString() + mini.toString()')));")
+        source = browser("console.log(JSON.stringify(page.run('BB_HATCH + balanceBar.toString() + categoryBreakdown.toString() + shareTrack.toString() + mini.toString()')));")
         self.assertNotIn('gradient', source)
         self.assertIn('pattern', source)
 
@@ -424,15 +396,16 @@ console.log(JSON.stringify(out));
     def test_customize_move_settles_neighbors_without_overshoot_or_lift(self):
         data = browser(MOTION_STUBS + """
 E.prototype.animate = function (frames, options) { calls.push({block: this.getAttribute('data-block'), frames, options}); return {cancel() {}, finished: new Promise(() => {})}; };
-E.prototype.getBoundingClientRect = function () { const all = page.document.querySelectorAll('[role="dialog"] .preview-item[data-block]'); return {left: 0, width: 300, height: 50, top: all.indexOf(this) * 50}; };
+E.prototype.getBoundingClientRect = function () { const all = page.document.querySelectorAll('[role="dialog"] .dash-row[data-block]'); return {left: 0, width: 300, height: 50, top: all.indexOf(this) * 50}; };
 page.run("window.matchMedia = (query) => ({ matches: false, media: query })");
 page.document.querySelector('[data-action="customize"]').click();
-const order = page.document.querySelectorAll('[role="dialog"] .preview-item[data-block]').map(x => x.getAttribute('data-block'));
+const order = page.document.querySelectorAll('[role="dialog"] .dash-row[data-block]').map(x => x.getAttribute('data-block'));
+page.document.querySelector('[data-action="dash-row:week"]').click(); /* a move is a row menu item (audit OT-02) */
 calls.length = 0;
 page.document.querySelector('[data-action="dashboard:up:week"]').click();
 const moved = calls.map(c => ({block: c.block, from: c.frames[0].transform, to: c.frames[1].transform, duration: c.options.duration, easing: c.options.easing}));
 page.run("window.matchMedia = (query) => ({ matches: query.includes('reduce'), media: query })");
-calls.length = 0; page.document.querySelector('[data-action="dashboard:up:upcoming"]').click();
+page.document.querySelector('[data-action="dash-row:upcoming"]').click(); calls.length = 0; page.document.querySelector('[data-action="dashboard:up:upcoming"]').click();
 console.log(JSON.stringify({order, moved, reduced: calls.length}));
 """)
         self.assertEqual(data['order'][:2], ['cashflow', 'week'])
@@ -669,7 +642,7 @@ console.log(JSON.stringify({text: card.textContent, hero: card.querySelectorAll(
         self.assertEqual(data['hero'], 1)
         self.assertEqual(data['fill'], 'width:50.0%')
         self.assertEqual(data['track'], '80 of 160 paid hours')
-        self.assertEqual(data['ends'], '0160 h paid')
+        self.assertEqual(data['ends'], '0160 paid hours')  # AS critic: the bar says what the hours are
         self.assertEqual(data['tile'], 1)
         self.assertEqual(data['acts'], ['insight-page:laptop'])
         self.assertFalse(data['lightbulb'])
@@ -709,20 +682,19 @@ console.log(JSON.stringify({fill: card.querySelectorAll('.ftrk i').length, hero:
         data = browser("""
 const sec = page.document.querySelector('section[aria-label="Insights"]');
 const rows = sec.querySelectorAll('.an-fact-rows .row');
-console.log(JSON.stringify({card: sec.querySelectorAll('.fcard').length, rows: rows.map(r => [r.querySelector('.t').textContent, r.querySelector('.amt .a').textContent, r.querySelectorAll('.g.tile').length]),
+console.log(JSON.stringify({card: sec.querySelectorAll('.fcard').length, rows: rows.map(r => [r.querySelector('.t').textContent, (r.querySelector('.amt .a')?.textContent ?? ''), r.querySelectorAll('.g.tile').length]),
   header: sec.querySelector('.sh').textContent, dots: sec.querySelectorAll('.nmark').length, lightbulb: sec.innerHTML.includes('lightbulb')}));
-page.run("AN.seen.add('laptop'); AN.seen.add('coverage'); render()");
+page.run("AN.seen.add('laptop'); render()");
 const after = page.document.querySelector('section[aria-label="Insights"]');
-console.log(JSON.stringify({card: sec.querySelectorAll('.fcard').length, rows: rows.map(r => [r.querySelector('.t').textContent, r.querySelector('.amt .a').textContent, r.querySelectorAll('.g.tile').length]), header: sec.querySelector('.sh').textContent, dots: sec.querySelectorAll('.nmark').length, lightbulb: sec.innerHTML.includes('lightbulb'), after: after.querySelector('.sh').textContent, afterDots: after.querySelectorAll('.nmark').length}));
+console.log(JSON.stringify({card: sec.querySelectorAll('.fcard').length, rows: rows.map(r => [r.querySelector('.t').textContent, (r.querySelector('.amt .a')?.textContent ?? ''), r.querySelectorAll('.g.tile').length]), header: sec.querySelector('.sh').textContent, dots: sec.querySelectorAll('.nmark').length, lightbulb: sec.innerHTML.includes('lightbulb'), after: after.querySelector('.sh').textContent, afterDots: after.querySelectorAll('.nmark').length}));
 """, "S.screen = 'analytics'")
         self.assertEqual(data['card'], 1)
         # taste audit 2026-10-12: the 12-month plan with known price changes (MA-5) and no share insight beside the Categories list (MA-7)
-        self.assertEqual([[r[0].replace('New', ''), r[1]] for r in data['rows']], [['Subscriptions a year', '€787.44'], ['September coverage', '24 days']])
+        self.assertEqual([[r[0].replace('New', ''), r[1]] for r in data['rows']], [['Subscriptions a year', '€787.44'], ['Personal facts', '']])  # AS-14: September coverage is a status, not an insight; AS-15: Personal facts is a row of the block
         self.assertTrue(all(r[2] == 1 for r in data['rows']))
         self.assertFalse(data['lightbulb'])
-        self.assertIn('3 new', data['header'])
-        self.assertEqual(data['dots'], 3)
-        self.assertIn('1 new', data['after'])
+        self.assertNotRegex(data['header'], r'\d+ new')  # AS-14: the header repeats nothing; each unopened insight carries one New mark
+        self.assertEqual(data['dots'], 2)
         self.assertEqual(data['afterDots'], 1)
 
     def test_opening_an_insight_marks_it_as_seen(self):
@@ -732,7 +704,7 @@ page.document.querySelector('[data-action="page-close"]').click();
 console.log(JSON.stringify({seen: [...page.run('AN.seen')], header: page.document.querySelector('section[aria-label="Insights"] .sh').textContent}));
 """, "S.screen = 'analytics'")
         self.assertEqual(data['seen'], ['subscriptions'])
-        self.assertIn('2 new', data['header'])
+        self.assertEqual(data['header'], 'Insights')  # AS-14: no count beside the title
 
     def test_fact_bar_is_a_neutral_capsule_track(self):
         track, fill, card = css_rule('.ftrk'), css_rule('.ftrk i'), css_rule('.fcard')
@@ -838,7 +810,7 @@ console.log(JSON.stringify({question: scroll.querySelector('.aiq p').textContent
   order: [html.indexOf('class="strip"'), html.indexOf('class="aitxt"'), html.indexOf('class="aisrc"'), html.indexOf('ai-records')], strip: card.querySelector('.strip').getAttribute('aria-hidden')}));
 """, "ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'; UI.aiState = 'example'")
         self.assertEqual(data['question'], 'What did I spend in September?')
-        self.assertEqual(data['label'], 'Fixture response')
+        self.assertEqual(data['label'], 'Answer')
         self.assertIn('€1,378.22', data['text'])
         self.assertIn('No generated prediction or provider answer', data['text'])
         self.assertEqual(data['order'], sorted(data['order']))
@@ -874,7 +846,7 @@ const scroll = page.document.getElementById('scroll');
 console.log(JSON.stringify({bubble: scroll.querySelector('.aiq p').textContent, text: scroll.textContent, answers: scroll.querySelectorAll('.aians').length}));
 """, "ST.ai.route = 'device'; AIR.sync = true; S.screen = 'analytics'; UI.page = 'ai'")
         self.assertEqual(data['bubble'], 'Invent a prediction')
-        self.assertIn('Fixture response', data['text'])  # a device question runs; the answer is a labelled fixture (P1 B6)
+        self.assertIn('Answer', data['text'])  # a device question runs; the answer is a labelled fixture (P1 B6)
         self.assertEqual(data['answers'], 1)
 
     def test_change_request_offers_the_preview_entry_and_apply_shows_the_result(self):
@@ -890,7 +862,7 @@ console.log(JSON.stringify({entry, applied: scroll().querySelector('.an-ai-banne
 """, "ST.ai.route = 'device'; AIR.sync = true; S.screen = 'analytics'; UI.page = 'ai'")
         self.assertEqual(data['entry']['label'], 'Proposed change')
         self.assertEqual(data['entry']['act'], 1)
-        self.assertIn('Nothing is applied before Apply', data['entry']['text'])
+        self.assertIn('Nothing is saved until you apply it', data['entry']['text'])
         self.assertIn('1 change applied', data['applied'])
 
     def test_review_panel_shortcut_sets_the_state(self):
@@ -1100,7 +1072,7 @@ console.log(JSON.stringify({pill: scroll.querySelectorAll('[data-action="ai-reco
 """, "selectReviewScenario('empty'); S.screen = 'analytics'; UI.page = 'ai'; UI.aiState = 'example'; UI.aiAsked = tr(AN_AI_SPEND)")
         self.assertEqual(data['pill'], 0)
         self.assertNotIn('0 actual', data['text'])
-        self.assertIn('Fixture response', data['text'])
+        self.assertIn('Answer', data['text'])
 
     def test_sending_an_empty_question_is_a_no_op_so_no_answer_lacks_a_question(self):
         data = browser("""
@@ -1142,7 +1114,7 @@ out.subs = text();
 console.log(JSON.stringify(out));
 """, "hiddenAmounts = true; S.screen = 'analytics'")
         self.assertEqual((data['fcard'], data['fill'], data['track'], data['story']), (1, 0, 1, 1))
-        self.assertEqual(len(data['rows']), 2)  # the share row names a category chosen by rank and its percent, so it does not show
+        self.assertEqual(len(data['rows']), 2)  # the share row names a category chosen by rank and its percent, so it does not show; the status row is not an insight (AS-14); Personal facts is a row (AS-15)
         self.assertNotIn('Housing', data['screen'])
         self.assertNotRegex(data['screen'], r'€\d|\d\s?%|\d+\s?h\b')
         self.assertEqual(data['storyParas'], ['This story shows amounts. Amounts are hidden.'])
@@ -1324,7 +1296,8 @@ console.log(JSON.stringify({info, inCal: strip.parentElement.matches('.cal'), ol
         self.assertEqual(by_day['2026-09-26']['cls'], data['gridCls'].replace(' wk', ''), 'the strip and the grid draw a day with the same classes')
         self.assertIn('tint', by_day['2026-09-26']['cls'])
         self.assertEqual(by_day['2026-09-26']['disc'], 1)
-        self.assertEqual(by_day['2026-09-24']['pressed'], 'true')
+        self.assertEqual(by_day['2026-09-26']['pressed'], 'true', 'the next day with a planned payment is selected by default (audit PC-27)')
+        self.assertEqual(by_day['2026-09-24']['pressed'], 'false')
         self.assertIn('today', by_day['2026-09-24']['cls'])
         self.assertIn('Saturday, 26 Sep', by_day['2026-09-26']['label'])
         self.assertIn('1 planned item', by_day['2026-09-26']['label'])
@@ -1336,13 +1309,13 @@ const tiles = page.document.querySelector('#planning-calendar').children;
 const out = {disabled: tiles.filter(t => t.disabled).map(t => t.dataset.day), actions: tiles.filter(t => t.disabled && t.dataset.action).length,
   labels: tiles.filter(t => t.disabled).map(t => t.getAttribute('aria-label')), first: page.document.querySelector('.cal .wd .w').dataset.weekday};
 page.run("handleAction('agenda-day:2026-09-21', {dataset: {}})");
-out.selected = page.run('UI.agendaDay');
+out.selected = page.run('agendaSel()');
 console.log(JSON.stringify(out));
 """, f"S.screen = 'planning'; S.weekStart = '{start}'")
             self.assertEqual(data['disabled'], past)
             self.assertEqual(data['actions'], 0)
             self.assertTrue(all('past day' in label for label in data['labels']))
-            self.assertEqual(data['selected'], '2026-09-24')
+            self.assertEqual(data['selected'], '2026-09-26', 'a past day does not change the selection, which stays on the next day with a payment (audit PC-27)')
             self.assertEqual(data['first'], '1' if start == 'monday' else '0')
 
     def test_a_week_in_october_keeps_every_day_selectable_and_marks_the_same_row_in_the_grid(self):
@@ -1764,7 +1737,7 @@ console.log(JSON.stringify({status: p.getAttribute('data-status'), shown: p.getA
         self.assertEqual(fade['delay'], 120, 'the new chart fades in as the old one leaves, with no stagger between marks')
         self.assertEqual(len(data['a']), 4, 'no animation per mark: thumb, ghost, fade, height')
         self.assertTrue(all(a['easing'] != 'cubic-bezier(0.3, 1.2, 0.5, 1)' for a in frame + [ghost]), 'the chart never bounces')
-        self.assertEqual(data['hero'], '+€2,031.78', 'the hero, the sentence, and the scope do not move for a mode change')
+        self.assertEqual(data['hero'], '≈+€2,031.78', 'the hero, the sentence, and the scope do not move for a mode change')
 
     def test_the_frame_is_clean_after_the_crossfade(self):
         data = motion_probe('screen=overview', "document.querySelector('[data-action=\"segment:Cash flow view:Flow\"]').click(); document.getAnimations().forEach(a => a.finish());",
@@ -1899,9 +1872,9 @@ return {visible, hidden, errors: window.__errors};""")
         data = motion_probe('screen=overview', """
 const s = document.querySelector('.cash-scrub'), fills = () => [...document.querySelectorAll('.cash-col')].map(c => getComputedStyle(c).fill + c.getAttribute('height')).join('|');
 const before = fills(), move = (v, type) => { s.value = String(v); s.dispatchEvent(new Event(type, {bubbles: true})); };
-move(17, 'input'); window.log = {drag: [UI.cashSelection, document.querySelector('.cash-dates').textContent, document.querySelectorAll('.cash-guide').length, fills() === before, !!document.querySelector('.cash-selected'), window.anims().map(a => a.cls + ':' + a.duration)]};
+move(17, 'input'); window.log = {drag: [UI.cashSelection, document.querySelector('.cash-dates').textContent, document.querySelectorAll('.cash-guide').length, fills() === before, !!document.querySelector('[data-action="cash-operations"]'), window.anims().map(a => a.cls + ':' + a.duration)]};
 move(30, 'input'); window.log.over = [UI.cashSelection, Number(s.value)];
-move(19, 'change'); window.log.up = [UI.cashSelection, !!document.querySelector('.cash-selected'), document.activeElement.className, fills() === before];
+move(19, 'change'); window.log.up = [UI.cashSelection, !!document.querySelector('[data-action="cash-operations"]'), document.activeElement.className, fills() === before];
 window.log.box = (() => { const a = document.querySelector('.cash-scrub').getBoundingClientRect(), p = document.querySelector('.cash-svg').getBoundingClientRect(); return [Math.round(a.left - p.left), Math.round(a.width / p.width * 400)]; })();
 """, "return {log: window.log, errors: window.__errors, touch: getComputedStyle(document.querySelector('.cash-scrub')).touchAction}", wait=600)
         log = data['log']
@@ -1909,7 +1882,7 @@ window.log.box = (() => { const a = document.querySelector('.cash-scrub').getBou
         self.assertEqual(log['drag'][:5], [17, 'Thu 17 Sep 2026 \u00b7 EUR', 1, True, False], 'a drag moves the guide and the readout in place; the columns keep their fill')
         self.assertIn('cash-readout:120', log['drag'][5])
         self.assertEqual(log['over'], [24, 24], 'the slider stops at today')
-        self.assertEqual(log['up'], [19, True, 'cash-scrub', True], 'release keeps the selection and shows the Selected card')
+        self.assertEqual(log['up'], [19, True, 'cash-scrub', True], 'release keeps the selection and shows Show operations')
         self.assertEqual(log['box'][0], 0)
         self.assertAlmostEqual(log['box'][1], 283, delta=2, msg='the slider covers the covered days only')
         self.assertEqual(data['touch'], 'pan-y')
@@ -2168,7 +2141,7 @@ return out;"""
             self.assertTrue(all(h >= (44 if 'xxl' in name else 32) for h in one['tokenH']), name)
         self.assertEqual(data['440']['tokenH'], [32, 32, 32, 32])
         self.assertEqual(data['440']['fieldH'], 44)
-        self.assertEqual(data['440']['xW'], [32, 32, 32, 32])
+        self.assertEqual(data['440']['xW'], [38, 38, 38, 38], 'the remove control is 38 pt wide with a 6 pt reach: a 44 pt target (audit OT-20)')
         self.assertGreaterEqual(data['375-xxl']['rows'], 2, 'tokens wrap at xxL instead of scrolling or clipping')
 
     @unittest.skipUnless(CHROME.exists(), 'needs Chrome for computed colors')
@@ -2243,7 +2216,7 @@ console.log(JSON.stringify(caps));
 
     def test_the_planning_caption_row_has_two_parts_and_the_over_state_states_the_overshoot_in_the_chart_once(self):
         # taste audit 2026-10-12 (MA-4): over the limit the pace chart readout states the overshoot; the figures row keeps Even pace only
-        for lang, keys, cap, status in (('en', ['Even pace'], 'Remaining\u00a0· Expense limit \u00a0· Estimate', 'Over €107.72'), ('ru', ['Равномерный темп'], 'Остаток\u00a0· лимит расходов \u00a0· Оценка', 'Перерасход 107,72 €')):  # the budget holds a converted record: the Estimate word (taste audit 2026-10-12, BL-1)
+        for lang, keys, cap, status in (('en', ['Even pace'], 'Remaining\u00a0· Expense limit \u00a0· Estimate', '€187.72 ahead'), ('ru', ['Равномерный темп'], 'Остаток\u00a0· лимит расходов \u00a0· Оценка', '187,72 € быстрее')):  # the budget holds a converted record: the Estimate word (taste audit 2026-10-12, BL-1)
             data = browser("""
 const lead = page.document.querySelector('.lead'), cap = lead.querySelector('div.cap'), figs = lead.querySelector('.figs');
 const f = figs.querySelectorAll('.f');

@@ -52,11 +52,14 @@
                     Text.shell("Save draft and close")
                 }
                 Button(role: .destructive) {
-                    Task { if await entry?.discard() == true { await finishClose() } }
+                    Task {
+                        guard let entry, !entry.busy else { return }
+                        if await entry.discard() { await finishClose() }
+                    }
                 } label: {
                     Text.shell("Discard draft")
                 }
-                .disabled(entry?.draft?.prepared != nil && entry?.saved != true)
+                .disabled(entry?.busy != false)
             }
             .task {
                 if entry == nil { entry = NativeEntrySession(ledger: ledger) }
@@ -69,7 +72,7 @@
                     let loaded = await entry?.loadDefaults() == true
                     if loaded, let mode = entry?.defaults?.mode, mode != .chooseMethod, let date = today {
                         await entry?.start(date: date, locale: locale, mode: mode)
-                        openForm()
+                        if entry?.draft != nil, entry?.saved == false { openForm() }
                     }
                 }
             }
@@ -78,12 +81,13 @@
         private func chooser(_ entry: NativeEntrySession) -> some View {
             List {
                 Section { Text(verbatim: shell.space.name) }
+                draftFailure(entry)
                 Section {
                     Button {
                         Task {
                             guard let date = today else { return }
                             await entry.start(date: date, locale: locale)
-                            openForm()
+                            if entry.draft != nil, !entry.saved { openForm() }
                         }
                     } label: {
                         Label {
@@ -93,11 +97,10 @@
                         }
                     }
                     .accessibilityIdentifier("native.entry.manual")
-                    .disabled(entry.failure == .draftStorage)
+                    .disabled(entry.busy || entry.draftReadState != .ready)
                 }
                 retainedDrafts(entry)
                 if let date = today { NativeEntryRecentList(entry: entry, date: date, open: openForm) }
-                draftFailure(entry)
                 defaultsRecovery(entry)
             }
             .navigationTitle(Text.shell("Add"))
@@ -170,7 +173,7 @@
             }
         }
         @ViewBuilder private func draftFailure(_ entry: NativeEntrySession) -> some View {
-            if entry.failure == .draftStorage {
+            if entry.draftReadState == .failed || entry.failure == .draftStorage {
                 Section {
                     Text.shell("Your drafts could not be opened. Retry before starting another record.")
                     Button {

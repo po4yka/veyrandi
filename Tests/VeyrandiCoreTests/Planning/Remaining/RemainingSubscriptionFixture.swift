@@ -25,6 +25,7 @@ struct RemainingSubscriptionFixture {
         price = try SubscriptionTerms(
             metadata: finance.metadata,
             subscription: .init(spaceID: finance.metadata.spaceID, id: subscription.id), effective: period,
+            currency: .usd,
             charge: .init(
                 low: Money("120", currency: .usd), target: Money("120", currency: .usd),
                 high: Money("120", currency: .usd)))

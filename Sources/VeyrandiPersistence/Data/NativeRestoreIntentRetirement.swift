@@ -1,7 +1,6 @@
 import Foundation
 import SwiftData
 import VeyrandiApplication
-import VeyrandiCore
 
 extension SwiftDataLocalDataRegistry {
     func retireRestoreInputs(book: NativeLocalBook, registry: NativeLocalRegistryContents) throws {

@@ -6,6 +6,24 @@ import VeyrandiIntegrations
 import VeyrandiPersistence
 
 struct NativeDataDeliveryTests {
+    @Test func actualRecordCSVPreparationUsesReviewedDurableDeliveryWithoutClaimingFullBackup() async throws {
+        let fixture = try await DataDeliveryFixture.make()
+        defer { fixture.dispose() }
+        let prepared = try fixture.preparation.prepare(fixture.archive, format: .recordCSV)
+        guard case .recordCSV(let bytes) = prepared.payload else { Issue.record("CSV output kind changed"); return }
+        #expect(try NativeRecordCSVEncoder().encode(fixture.archive) == bytes)
+        #expect(prepared.suggestedFilename.hasSuffix(".csv"))
+        let job = try await fixture.job(prepared: prepared)
+        await #expect(throws: DomainValidationError.invalidState("unreviewed local artifact")) {
+            _ = try await job.begin(operationID: prepared.id)
+        }
+        try await job.approveReadableDisclosure(operationID: prepared.id)
+        let attempt = try await job.begin(operationID: prepared.id)
+        #expect(attempt.bytes == bytes)
+        try await job.record(.unknown, operationID: prepared.id, attemptID: attempt.id)
+        try await job.retry(operationID: prepared.id)
+        #expect(try await job.begin(operationID: prepared.id).bytes == bytes)
+    }
     @Test func jsonPreparationUsesTheCompleteActualAcceptedArchive() async throws {
         let fixture = try await DataDeliveryFixture.make()
         defer { fixture.dispose() }
@@ -33,7 +51,8 @@ struct NativeDataDeliveryTests {
         let fixture = try await DataDeliveryFixture.make()
         defer { fixture.dispose() }
         let preparation = NativeDataDeliveryPreparation(
-            encoder: CancellationBoundaryEncoder(), protection: CryptoKitNativeBackupProtection())
+            encoder: CancellationBoundaryEncoder(), protection: CryptoKitNativeBackupProtection(),
+            recordCSV: NativeRecordCSVEncoder())
         let task = Task { try preparation.prepare(fixture.archive, format: .json) }
         switch await task.result {
         case .success: Issue.record("Cancelled preparation returned a ready artifact")
@@ -48,7 +67,7 @@ struct NativeDataDeliveryTests {
         let prepared = try fixture.preparation.prepare(fixture.archive, format: format)
         #expect(prepared.suggestedFilename.contains(prepared.id.uuidString))
         #expect(prepared.suggestedFilename.hasSuffix(format == .json ? ".json" : ".backup"))
-        let job = NativeDataDeliveryJob(prepared: prepared)
+        let job = try await fixture.job(prepared: prepared)
         if case .protectedBackup(let backup) = prepared.payload {
             try await job.confirmRecoveryCode(backup.recoveryCode, operationID: prepared.id)
         } else {
@@ -58,7 +77,7 @@ struct NativeDataDeliveryTests {
         try await job.record(.cancelled, operationID: prepared.id, attemptID: first.id)
         try await job.retry(operationID: prepared.id)
         _ = try await job.begin(operationID: prepared.id)
-        #expect(await job.snapshot().prepared.suggestedFilename == prepared.suggestedFilename)
+        #expect(try await job.snapshot().prepared.suggestedFilename == prepared.suggestedFilename)
     }
 
 }
@@ -67,7 +86,9 @@ struct DataDeliveryFixture {
     let root: URL
     let archive: NativeDataArchive
     var preparation: NativeDataDeliveryPreparation {
-        .init(encoder: NativeDataArchiveEncoder(), protection: CryptoKitNativeBackupProtection())
+        .init(
+            encoder: NativeDataArchiveEncoder(), protection: CryptoKitNativeBackupProtection(),
+            recordCSV: NativeRecordCSVEncoder())
     }
     static func make() async throws -> Self {
         let root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
@@ -94,7 +115,24 @@ struct DataDeliveryFixture {
         let personal = try NativeDataPersonalPreferences(
             entry: .init(), currency: .init(reportingCurrency: .eur), notifications: .fresh(),
             presentation: .init(appearance: .init(), interface: .init(), deviceAuthenticationEnabled: false))
-        return try .init(root: root, archive: .init(capturedAt: instant, books: [book], preferences: personal))
+        return try .init(
+            root: root,
+            archive: .init(
+                capturedAt: instant, books: [book], preferences: personal,
+                evidence: .init(protectedRestores: [], deliveryHistory: []))
+        )
+    }
+    func job(prepared: NativePreparedDataDelivery) async throws -> NativeDataDeliveryJob {
+        let source = try #require(archive.books.first?.source)
+        let owner = try LocalIdentity(id: source.basis.principal, displayName: "Synthetic delivery owner")
+        let registry = try SwiftDataLocalDataRegistry(
+            rootURL: root, currentLedgerURL: root.appending(path: "ledger.sqlite"),
+            currentSpaceID: source.basis.spaceID, owner: owner)
+        let current = try await registry.read()
+        let store = SwiftDataDeferredDeliveryStore(
+            rootURL: root, owner: owner,
+            protection: CryptoKitDataOperationalProtection(keys: DeliveryLifecycleKeyStore()))
+        return try await .retain(prepared: prepared, registry: current.basis, store: store)
     }
     func dispose() { try? FileManager.default.removeItem(at: root) }
 }
@@ -107,4 +145,15 @@ private struct CancellationBoundaryEncoder: NativeDataArchiveEncoding {
         return bytes
     }
     func decode(_ bytes: Data) throws -> NativeDataArchive { try NativeDataArchiveEncoder().decode(bytes) }
+}
+
+/// A controlled key lifetime for lifecycle tests; device Keychain evidence uses a separate temporary Keychain.
+private actor DeliveryLifecycleKeyStore: NativeDataOperationalKeyStore {
+    var keys: [UUID: Data] = [:]
+    func key(registryStoreID: UUID, artifactID: UUID, createIfMissing: Bool) throws -> Data {
+        if let value = keys[artifactID] { return value }
+        guard createIfMissing else { throw NativeDataOperationalProtectionError.unavailable }
+        let value = Data(UUID().uuidString.prefix(32).utf8); keys[artifactID] = value; return value
+    }
+    func remove(registryStoreID: UUID, artifactID: UUID) { keys[artifactID] = nil }
 }

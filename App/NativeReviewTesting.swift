@@ -12,7 +12,6 @@
         let url: URL
         let spaceID: SpaceID
         let owner: LocalIdentity
-        private var didSetup = false
 
         init(
             writable: SwiftDataLedgerRepository, reviews: SwiftDataLedgerCommandReviewStore, url: URL,
@@ -24,7 +23,8 @@
         func execute(
             _ review: NativeReviewedLedgerCommand, at instant: Date
         ) async throws -> LedgerCommitAcceptance {
-            if didSetup {
+            let source = try await writable.read(spaceID: spaceID)
+            if !source.ledger.accounts.isEmpty {
                 let readOnly = try SwiftDataLedgerRepository(
                     storeURL: url, spaceID: spaceID, localOwner: owner, storageAllowsSave: false)
                 return try await SwiftDataReviewedCommandExecutor(ledger: readOnly, reviews: reviews).execute(
@@ -32,7 +32,6 @@
             }
             let result = try await SwiftDataReviewedCommandExecutor(ledger: writable, reviews: reviews).execute(
                 review, at: instant)
-            didSetup = true
             return result
         }
         func abandon(

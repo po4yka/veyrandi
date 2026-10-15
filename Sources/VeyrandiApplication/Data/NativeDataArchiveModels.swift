@@ -110,6 +110,14 @@ public struct NativeDataRetainedInputs: Hashable, Sendable {
 
 }
 
+public struct NativeDataSourceEvidence: Hashable, Sendable {
+    public let protectedRestores: [NativeProtectedLocalRestore]
+    public let deliveryHistory: [NativeDataDeliveryHistory]
+    public init(protectedRestores: [NativeProtectedLocalRestore], deliveryHistory: [NativeDataDeliveryHistory]) {
+        self.protectedRestores = protectedRestores; self.deliveryHistory = deliveryHistory
+    }
+}
+
 /// Immutable imported provenance has no recursive execution store and no destination authorization.
 public struct NativeDataOriginalSource: Hashable, Sendable {
     public let archiveID: UUID
@@ -117,19 +125,24 @@ public struct NativeDataOriginalSource: Hashable, Sendable {
     public let source: FinancialEngineRead
     public let inputs: NativeDataRetainedInputs
     public let preferences: NativeDataPersonalPreferences
+    public let protectedRestores: [NativeProtectedLocalRestore]
+    public let deliveryHistory: [NativeDataDeliveryHistory]
     public init(
-        archiveID: UUID, capturedAt: Date, source: FinancialEngineRead,
-        inputs: NativeDataRetainedInputs, preferences: NativeDataPersonalPreferences
+        archiveID: UUID, capturedAt: Date, book: NativeDataBookSnapshot,
+        preferences: NativeDataPersonalPreferences, evidence: NativeDataSourceEvidence
     ) throws {
         guard capturedAt.timeIntervalSinceReferenceDate.isFinite else {
             throw DomainValidationError.invalidValue("archive capture time")
         }
-        try inputs.require(source: source)
+        try book.inputs.require(source: book.source)
+        try evidence.requireOriginalDelivery(source: book.source)
         self.archiveID = archiveID
         self.capturedAt = capturedAt
-        self.source = source
-        self.inputs = inputs
+        self.source = book.source
+        self.inputs = book.inputs
         self.preferences = preferences
+        self.protectedRestores = evidence.protectedRestores
+        self.deliveryHistory = evidence.deliveryHistory
     }
 }
 
@@ -157,9 +170,11 @@ public struct NativeDataArchive: Hashable, Sendable {
     public let capturedAt: Date
     public let books: [NativeDataBookSnapshot]
     public let preferences: NativeDataPersonalPreferences
+    public let protectedRestores: [NativeProtectedLocalRestore]
+    public let deliveryHistory: [NativeDataDeliveryHistory]
     public init(
         id: UUID = UUID(), capturedAt: Date, books: [NativeDataBookSnapshot],
-        preferences: NativeDataPersonalPreferences
+        preferences: NativeDataPersonalPreferences, evidence: NativeDataSourceEvidence
     ) throws {
         guard capturedAt.timeIntervalSinceReferenceDate.isFinite else {
             throw DomainValidationError.invalidValue("archive capture time")
@@ -169,15 +184,24 @@ public struct NativeDataArchive: Hashable, Sendable {
         guard !books.isEmpty, Set(books.map { $0.source.basis.spaceID }).count == books.count,
             Set(books.map { $0.source.basis.storeID }).count == books.count
         else { throw DomainValidationError.invalidValue("archive book scope") }
+        try evidence.requireDelivery(books: books)
         self.books = books
         self.preferences = preferences
+        self.protectedRestores = evidence.protectedRestores
+        self.deliveryHistory = evidence.deliveryHistory
     }
 
     public func originalSources() throws -> [NativeDataOriginalSource] {
         try books.map { book in
             try .init(
-                archiveID: id, capturedAt: capturedAt, source: book.source,
-                inputs: book.inputs, preferences: preferences)
+                archiveID: id, capturedAt: capturedAt, book: book, preferences: preferences,
+                evidence: .init(
+                    protectedRestores: protectedRestores.filter {
+                        $0.sourceSpaceID == nil || $0.sourceSpaceID == book.source.basis.spaceID
+                    },
+                    deliveryHistory: deliveryHistory.filter {
+                        $0.facts.contains(where: { $0.basis.spaceID == book.source.basis.spaceID })
+                    }))
         }
     }
 }

@@ -58,12 +58,16 @@ public struct NativeDataSnapshotService: Sendable {
     let registry: any NativeLocalDataRegistry
     let resolveSource: @Sendable (SpaceID) async throws -> NativeDataSnapshotBookSource
     let preferences: NativeDataSnapshotPreferenceSources
+    let restoreIntents: any NativeLocalRestoreRecoveryStore
+    let deliveryHistory: any NativeDataDeliveryHistoryReading
     public init(
         registry: any NativeLocalDataRegistry,
         source: @escaping @Sendable (SpaceID) async throws -> NativeDataSnapshotBookSource,
-        preferences: NativeDataSnapshotPreferenceSources
+        preferences: NativeDataSnapshotPreferenceSources, restoreIntents: any NativeLocalRestoreRecoveryStore,
+        deliveryHistory: any NativeDataDeliveryHistoryReading
     ) {
         self.registry = registry; resolveSource = source; self.preferences = preferences
+        self.restoreIntents = restoreIntents; self.deliveryHistory = deliveryHistory
     }
     public func capture(spaceIDs: [SpaceID], at instant: Date) async throws -> NativeDataArchive {
         try Task.checkCancellation()
@@ -71,15 +75,24 @@ public struct NativeDataSnapshotService: Sendable {
             instant.timeIntervalSinceReferenceDate.isFinite
         else { throw DomainValidationError.invalidValue("snapshot scope or time") }
         let current = try await registry.read()
+        let pending = try await readProtectedRestores(spaceIDs: spaceIDs, registry: current)
+        let history = try await deliveryHistory.history(spaceIDs: spaceIDs, registry: current)
         let personal = try await readPreferences()
         let books = try await readBooks(spaceIDs, registry: current)
         let verifiedBooks = try await readBooks(spaceIDs, registry: current)
         let verifiedPersonal = try await readPreferences()
+        let verifiedPending = try await readProtectedRestores(spaceIDs: spaceIDs, registry: current)
+        let verifiedHistory = try await deliveryHistory.history(spaceIDs: spaceIDs, registry: current)
         let verifiedRegistry = try await registry.read()
         try Task.checkCancellation()
-        guard books == verifiedBooks, personal == verifiedPersonal, current == verifiedRegistry else {
+        guard books == verifiedBooks, personal == verifiedPersonal, pending == verifiedPending,
+            history == verifiedHistory,
+            current == verifiedRegistry
+        else {
             throw DomainValidationError.conflict
         }
-        return try .init(capturedAt: instant, books: books, preferences: personal)
+        return try .init(
+            capturedAt: instant, books: books, preferences: personal,
+            evidence: .init(protectedRestores: pending, deliveryHistory: history))
     }
 }

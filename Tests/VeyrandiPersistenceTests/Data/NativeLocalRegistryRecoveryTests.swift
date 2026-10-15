@@ -105,7 +105,9 @@ struct RegistryRecoveryFixture {
             source: source,
             inputs: .init(
                 drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []))
-        let archive = try NativeDataArchive(capturedAt: Date(), books: [snapshot], preferences: preferences)
+        let archive = try NativeDataArchive(
+            capturedAt: Date(), books: [snapshot], preferences: preferences,
+            evidence: .init(protectedRestores: [], deliveryHistory: []))
         return try .init(
             disk: disk, source: source, owner: owner, before: before,
             review: .prepare(

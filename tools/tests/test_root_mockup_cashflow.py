@@ -61,7 +61,7 @@ console.log(JSON.stringify({cols, dots:svg.querySelectorAll('.cash-inc').map(el 
         self.assertEqual(data['breaks'], 1)
         self.assertEqual(data['avg'], round(137822 / 24))
         self.assertEqual(data['future'], 6, 'the six days after today keep a stub')
-        for label in ('Daily average', '€57.43', '1–24 Sep 2026 · EUR', 'Spent €1,378.22', 'Income €3,410.00'):
+        for label in ('Daily average', '≈\u00a0€57.43', '1–24 Sep 2026 · EUR', 'Spent ≈\u00a0€1,378.22', 'Income €3,410.00'):
             self.assertIn(label, data['readout'])
         self.assertNotIn('gradient', data['html'])
 
@@ -70,21 +70,22 @@ console.log(JSON.stringify({cols, dots:svg.querySelectorAll('.cash-inc').map(el 
 const rest = page.document.querySelector('.cash-readout').textContent;
 scrub(17, 'input');
 const s = page.document.querySelector('.cash-scrub');
-const dragging = {readout:page.document.querySelector('.cash-readout').textContent, value:s.getAttribute('aria-valuetext'), card:!!page.document.querySelector('.cash-selected'), pick:page.document.querySelectorAll('.cash-guide').length};
+const dragging = {readout:page.document.querySelector('.cash-readout').textContent, value:s.getAttribute('aria-valuetext'), card:!!page.document.querySelector('[data-action="cash-operations"]'), pick:page.document.querySelectorAll('.cash-guide').length};
 scrub(17, 'change');
-const released = {card:page.document.querySelector('.cash-selected').textContent, pick:page.document.querySelectorAll('.cash-guide').length, focus:page.document.activeElement.getAttribute('class'), cols:page.document.querySelectorAll('.cash-col').length};
-page.document.querySelector('[data-action="cash-clear"]').click();
-const cleared = {readout:page.document.querySelector('.cash-readout').textContent, card:!!page.document.querySelector('.cash-selected'), pick:page.document.querySelectorAll('.cash-guide').length, focus:page.document.activeElement.getAttribute('class')};
+const released = {card:page.document.querySelector('.cash-actions').textContent, readout:page.document.querySelector('.cash-readout').textContent, pick:page.document.querySelectorAll('.cash-guide').length, focus:page.document.activeElement.getAttribute('class'), cols:page.document.querySelectorAll('.cash-col').length};
+page.document.querySelector('.cash-scrub').dispatchEvent({type: 'keydown', key: 'Escape', bubbles: true});
+const cleared = {readout:page.document.querySelector('.cash-readout').textContent, card:!!page.document.querySelector('[data-action="cash-operations"]'), pick:page.document.querySelectorAll('.cash-guide').length, focus:page.document.activeElement.getAttribute('class')};
 page.run("handleAction('cash-day:27', {})");
 console.log(JSON.stringify({rest, dragging, released, cleared, max:page.document.querySelector('.cash-scrub').getAttribute('max'), after:page.run('UI.cashSelection'), hasPlannedPayment:page.run("D.upcoming.some(x => x.mo === 'Sep' && x.d >= 28)")}));
 """)
         for label in ('Spent', '€107.50', 'Thu 17 Sep 2026 · EUR', 'Eating out €107.50'):
             self.assertIn(label, data['dragging']['readout'])
         self.assertEqual(data['dragging']['value'], 'Thu 17 Sep: Expense €107.50 (Eating out €107.50), Income €0.00, records: 1', 'the spoken value names the categories that the selection splits the column into')
-        self.assertFalse(data['dragging']['card'], 'a drag moves the guide in place; the card waits for the release')
+        self.assertFalse(data['dragging']['card'], 'a drag moves the guide in place; the Show operations command waits for the release')
         self.assertEqual(data['dragging']['pick'], 1)
-        self.assertIn('Selected · Thu 17 Sep', data['released']['card'])
-        self.assertIn('Source records: 1', data['released']['card'])
+        self.assertIn('Thu 17 Sep 2026', data['released']['readout'], 'the readout names the day; no card repeats it')
+        self.assertIn('Show operations', data['released']['card'])
+        self.assertNotIn('Clear selection', data['released']['card'], 'a second tap on the column or Escape clears it')
         self.assertEqual((data['released']['pick'], data['released']['cols']), (1, 18), 'the selection changes no column')
         self.assertEqual(data['released']['focus'], 'cash-scrub')
         self.assertEqual(data['cleared'], {'readout': data['rest'], 'card': False, 'pick': 0, 'focus': 'cash-scrub'})
@@ -96,8 +97,8 @@ console.log(JSON.stringify({rest, dragging, released, cleared, max:page.document
         data = browser("""
 const s = () => page.document.querySelector('.cash-scrub');
 s().dispatchEvent({type: 'click', bubbles: true});
-const tap = [page.run('UI.cashSelection'), !!page.document.querySelector('.cash-selected')];
-page.document.querySelector('[data-action="cash-clear"]').click();
+const tap = [page.run('UI.cashSelection'), !!page.document.querySelector('[data-action="cash-operations"]')];
+page.document.querySelector('.cash-scrub').dispatchEvent({type: 'keydown', key: 'Escape', bubbles: true});
 s().dispatchEvent({type: 'keydown', key: 'Enter', bubbles: true});
 const enter = page.run('UI.cashSelection');
 page.run("UI.cashSelection = 6; render()");
@@ -146,7 +147,7 @@ console.log(JSON.stringify({cls: svg.getAttribute('class'), segs: segs.map(x => 
         self.assertAlmostEqual(sum(h for _, h in data['segs']) + 1.5, data['col'], delta=0.15, msg='the parts fill the column with one gap')
         self.assertAlmostEqual((data['segs'][0][1] + 1.5) / data['segs'][1][1], 5275 / 1299, delta=0.05)
         self.assertEqual((data['clip'], data['guide'], data['ring']), (1, 1, 0))
-        self.assertEqual(data['sub'], 'Groceries €52.75Subscriptions €12.99')
+        self.assertEqual(data['sub'], 'Groceries ≈\u00a0€52.75Subscriptions €12.99')
         self.assertEqual(data['ringOn19'], 1, 'an income day rings its dot')
 
     def test_hover_previews_without_selecting_and_leaving_restores(self):
@@ -191,14 +192,14 @@ page.document.querySelector('[data-action="record:supermarket"]').click();
 const detail = page.document.querySelector('[role="dialog"]').textContent;
 page.run("UI.sheet = null; render()");
 scrub(21, 'change');
-console.log(JSON.stringify({records, count, detail, empty:page.document.querySelector('.cash-selected').textContent, emptyOps:!!page.document.querySelector('[data-action="cash-operations"]'), ledgerCount:page.run('D.ledger.length')}));
+console.log(JSON.stringify({records, count, detail, empty:page.document.querySelector('.cash-readout').textContent, emptyOps:!!page.document.querySelector('[data-action="cash-operations"]'), ledgerCount:page.run('D.ledger.length')}));
 """)
         self.assertEqual(data['count'], 2)
         self.assertIn('Thu 24 Sep · Source records', data['records'])
         self.assertIn('€41.80', data['records'])
         self.assertNotIn('Salary', data['records'])
         self.assertIn('€38.20', data['detail'])
-        self.assertIn('Source records: 0', data['empty'])
+        self.assertIn('No records', data['empty'])
         self.assertFalse(data['emptyOps'], 'a day without records has no operations route')
         self.assertEqual(data['ledgerCount'], 23)
 
@@ -210,12 +211,12 @@ const rows = page.document.querySelectorAll('[role="dialog"] [data-action^="cash
 page.document.querySelector('[role="dialog"] [data-action="cash-day:19"]').click();
 const listSelection = page.document.querySelector('.cash-readout').textContent;
 const listFocus = page.document.activeElement.getAttribute('class');
-page.document.querySelector('[data-action="cash-clear"]').click();
+page.document.querySelector(".cash-scrub").dispatchEvent({type: "keydown", key: "Escape", bubbles: true});
 scrub(19, 'change');
 console.log(JSON.stringify({list, rows, listSelection, listFocus, slider:page.document.querySelector('.cash-readout').textContent, dialog:!!page.document.querySelector('[role="dialog"]')}));
 """)
         self.assertEqual(len(data['rows']), 18, 'one row for each day with records')
-        for text in ('Tue 1 Sep', 'Expense €702.00', 'Income €3,200.00', 'Sat 19 Sep', 'Income €210.00', 'The average expense per day is €57.43'):
+        for text in ('Tue 1 Sep', '−€702.00', '+€3,200.00', 'Sat 19 Sep', '+€210.00', 'Average expense per day ≈\u00a0€57.43'):
             self.assertIn(text, data['list'])
         self.assertIn('25–30 Sep: unavailable', data['list'])
         self.assertIn('planned payments are outside this chart', data['list'])

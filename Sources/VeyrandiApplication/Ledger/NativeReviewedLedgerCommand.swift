@@ -62,6 +62,8 @@ public struct NativeReviewedLedgerCommand: Hashable, Sendable {
         case .event(let value): try value.metadata.require(spaceID: basis.spaceID)
         case .category(let value): try value.metadata.require(spaceID: basis.spaceID)
         case .counterparty(let value): try value.metadata.require(spaceID: basis.spaceID)
+        case .reviewedSubscription(let value):
+            guard value.basis == basis else { throw DomainValidationError.conflict }
         case .budget(let value): try value.budget.metadata.require(spaceID: basis.spaceID)
         case .fundingTarget(let value): try value.metadata.require(spaceID: basis.spaceID)
         case .goal(let value): try value.metadata.require(spaceID: basis.spaceID)

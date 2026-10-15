@@ -39,3 +39,27 @@ Capital SHALL expose New debt, saved debt detail, chronological settlement histo
 #### Scenario: Hidden retained repayment
 - **WHEN** a retained repayment form or debt detail is opened while amounts are hidden
 - **THEN** raw stored monetary values, principal/interest/fee totals and direction facts are masked in visible and accessible content, while its explicit available commands remain usable
+
+#### Scenario: Correct asset details through its native owner
+- **GIVEN** a locally accepted investment holding and current asset owner
+- **WHEN** the user opens Edit asset details and reviews the original and proposed name, optional symbol, unit name and quantity precision
+- **THEN** the form captures the full current basis, asset revision and original owner, explains that the asset is shared by its holdings, and requires a separate Save asset details action
+- **AND** accepted correction and relaunch retain quantity, ownership, full cost, prices and cash without creating another asset
+- **AND** incompatible precision preserves input with an explanation; save failure and unknown acknowledgement retain the exact original command, and confirmed discard first abandons its retained review
+- **AND** hidden mode masks retained names and symbols; only actively typed replacement text appears in its focused field
+
+### Requirement: Retained investment review facts
+The application SHALL reconstruct an investment opening or trade review from its exact retained command, full trusted calculation basis and original preparation instant. It SHALL expose the same original owner facts, account, cost policy, selected lot quantities and Core projection used before interruption. Reconstruction SHALL not mint command, event, movement, trade or lot identities or grant execution authority. A different current basis, changed source, compound command or inconsistent retained unit context SHALL not produce a current review.
+
+#### Scenario: Recover original and projected investment facts
+- **GIVEN** one retained reviewed opening or trade and its unchanged accepted source
+- **WHEN** the person reopens the retained review after interruption
+- **THEN** reconstruction preserves the exact command and original preparation instant, displays original and proposed opening facts or projected trade quantity, full basis, gain, cash and explicit selected lots
+- **AND** noncash cost and gain retain their exact finite decimal or reduced rational value without cash minor-unit rounding
+- **AND** changed authority or generation, incompatible source, extra operations or mismatched unit context rejects the reconstructed review without modifying financial facts
+
+#### Scenario: Recover an exact asset metadata correction separately from valuation
+- **GIVEN** one retained asset metadata command and its exact unchanged full source basis
+- **WHEN** recovery opens that command
+- **THEN** the review retains original and proposed name, symbol, quantity unit and precision and the exact selected price and quote history
+- **AND** a price-only correction or new owner remains in its separate review, while a mixed metadata/quote rewrite or changed original source cannot be presented as a metadata correction

@@ -1,0 +1,85 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    struct NativeSubscriptionDetail: View {
+        let ownerID: EntityID<Subscription>
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.locale) private var locale
+        @Environment(\.amountsHidden) private var hidden
+        @State private var editor: SubscriptionEditorRoute?
+        @State private var lifecycle: SubscriptionLifecycleRoute?
+        private var owner: SubscriptionPlan? {
+            ledger.book?.planning.subscriptions.first { $0.subscription.id == ownerID }
+        }
+        var body: some View {
+            List {
+                if let owner {
+                    Text.shell(
+                        owner.subscription.metadata.state == .archived
+                            ? "Archived local tracking" : "Local subscription tracking")
+                    NativeSubscriptionFacts(plan: owner, scope: "native.subscription", calculation: calculation(owner))
+                    Section {
+                        if owner.subscription.metadata.state.isActive {
+                            action(.pause, owner: owner); action(.resume, owner: owner)
+                            action(.end, owner: owner); action(.archive, owner: owner)
+                        } else if owner.subscription.metadata.state == .archived {
+                            action(.restore, owner: owner)
+                        }
+                    }
+                } else {
+                    Text.shell("Unavailable")
+                }
+            }
+            .accessibilityIdentifier("native.subscription.detail")
+            .navigationTitle(Text.shell("Subscription"))
+            .toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                if let owner, owner.subscription.metadata.state.isActive {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button {
+                            if let day = NativeFinancialDay.current() {
+                                editor = .init(original: owner, spaceID: ledger.spaceID, day: day)
+                            }
+                        } label: {
+                            Text.shell("Edit")
+                        }.accessibilityIdentifier("native.subscription.edit")
+                    }
+                }
+            }
+            .sheet(item: $editor) { route in
+                NativeSubscriptionForm(original: route.original, spaceID: route.spaceID, day: route.day, locale: locale)
+            }
+            .sheet(item: $lifecycle) { route in
+                NativeSubscriptionLifecycleForm(original: route.original, choice: route.choice, day: route.day)
+            }
+        }
+        private func action(_ choice: SubscriptionLifecycleChoice, owner: SubscriptionPlan) -> some View {
+            Button {
+                if let day = NativeFinancialDay.current() {
+                    lifecycle = .init(original: owner, choice: choice, day: day)
+                }
+            } label: {
+                Text.shell(LocalizedStringKey(choice.rawValue))
+            }.accessibilityIdentifier("native.subscription.lifecycle.\(String(describing: choice))")
+        }
+        private func calculation(_ plan: SubscriptionPlan) -> FinancialCalculationResult<SubscriptionCostCalculation>? {
+            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current() else { return nil }
+            return try? NativeSubscriptionPreparation.evaluate(plan, read: read, cutoff: cutoff)
+        }
+    }
+    struct SubscriptionEditorRoute: Identifiable {
+        let id = UUID()
+        let original: SubscriptionPlan?
+        let spaceID: SpaceID
+        let day: FinancialDate
+    }
+    struct SubscriptionLifecycleRoute: Identifiable {
+        let id = UUID()
+        let original: SubscriptionPlan
+        let choice: SubscriptionLifecycleChoice
+        let day: FinancialDate
+    }
+#endif

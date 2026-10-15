@@ -1,0 +1,2 @@
+## Account and record-context correction recovery
+Both correction editors use one UI-owned submission state for the exact reviewed command, trusted basis and preparation time. Durable retain/readback precedes review confirmation. Discard and returning to edit resolve the existing common executor first; blocked cancellation preserves fields, accepted receipts show Saved, and a confirmed abandoned review permits a new operation identity. Retry of retention does not dispatch. No Core arithmetic, authority contract, persistence schema or draft queue is duplicated.

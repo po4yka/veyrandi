@@ -23,7 +23,11 @@
                 }
             }
             .accessibilityIdentifier("native.budget.detail")
-            .navigationTitle(Text(verbatim: plan?.budget.definition.name ?? ""))
+            .navigationTitle(
+                Text(
+                    verbatim: NativePlanningOwnerLabel.text(
+                        plan?.budget.definition.name ?? "", kind: .budget, hidden: hidden, locale: locale))
+            )
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
                 if let plan, plan.budget.metadata.state.isActive {

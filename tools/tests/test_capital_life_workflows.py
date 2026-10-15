@@ -154,7 +154,7 @@ console.log(JSON.stringify({available,first,text:screenText(),balance:balance(),
         data=browser(LIFE+"""
 life('asset');const available=!!q('[data-action="lf-new:asset"]');if(!available)console.log(JSON.stringify({available}));else{
 click('lf-new:asset');type('lf-name','Equipment');type('lf-value','100.00');type('lf-source','Own estimate');save();const id=run('LF.by[budKey()].asset[0].id');
-click('lf-action:growth|'+id);type('lf-starting','100.00');type('lf-horizon','24');save();const estimate=screenText();click('lf-edit:asset|'+id);type('lf-value','120.00');save();
+click('lf-action:growth|'+id);type('lf-starting','100.00');type('lf-horizon','24');save();const estimate=screenText();click('lf-menu:asset|'+id);click('lf-edit:asset|'+id);type('lf-value','120.00');save();
 console.log(JSON.stringify({available,estimate,text:screenText(),balance:balance(),count:run('REC.ledger.length')}));}
 """)
         self.assertTrue(data['available'])
@@ -296,7 +296,7 @@ class WarrantyJourneyTests(unittest.TestCase):
         data=browser(LIFE+"""
 const actual=addExpense('Device','60.00');create('item');const available=!!q('#lf-actual');if(!available)console.log(JSON.stringify({available}));else{
 type('lf-name','Device');type('lf-actual',actual);type('lf-warrantyStart','2026-09-01');type('lf-warrantyEnd','2026-09-24');type('lf-terms','Manufacturer statement');type('lf-proof','receipt.pdf');save();const id=run('LF.by[budKey()].item[0].id'),last=screenText();
-click('lf-proof:'+id);const proof=dialog();click('close');click('lf-edit:item|'+id);type('lf-warrantyEnd','2026-09-23');save();
+click('lf-proof:'+id);const proof=dialog();click('close');click('lf-menu:item|'+id);click('lf-edit:item|'+id);type('lf-warrantyEnd','2026-09-23');save();
 console.log(JSON.stringify({available,last,proof,text:screenText(),balance:balance(),count:run('REC.ledger.length')}));}
 """)
         self.assertTrue(data['available'])
@@ -380,7 +380,7 @@ create('position');type('lf-name','Unpriced');type('lf-openingQty','1');save();c
 
     def test_job_list_follows_entered_order_after_edit(self):
         data=browser(LIFE+"""
-for(const [name,order]of [['Second','2'],['First','1']]){create('job');type('lf-name',name);type('lf-order',order);save();}life('job');const before=screenText();const id=run('LF.by[budKey()].job[0].id');detail('job',id);click('lf-edit:job|'+id);type('lf-order','0');save();life('job');console.log(JSON.stringify({before,after:screenText()}));
+for(const [name,order]of [['Second','2'],['First','1']]){create('job');type('lf-name',name);type('lf-order',order);save();}life('job');const before=screenText();const id=run('LF.by[budKey()].job[0].id');detail('job',id);click('lf-menu:job|'+id);click('lf-edit:job|'+id);type('lf-order','0');save();life('job');console.log(JSON.stringify({before,after:screenText()}));
 """)
         self.assertLess(data['before'].index('First'),data['before'].index('Second'))
         self.assertLess(data['after'].index('Second'),data['after'].index('First'))

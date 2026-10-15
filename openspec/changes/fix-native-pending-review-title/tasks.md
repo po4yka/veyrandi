@@ -1,0 +1,4 @@
+- [x] 1. Inspect the actual clipped-title screenshot and applicable contracts.
+- [x] 2. Add the exact full-pixel regression and native inline title mode.
+- [x] 3. Run strict source checks and freeze narrow paths.
+- [x] 4. Root runs the retained-review native journey and inspects the resulting title.

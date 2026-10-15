@@ -343,6 +343,65 @@ Sources: `openspec/changes/rebuild-color-system/` (design D1 to D10, task 8) and
 - Checked: `test_mockup_design_audit_p2_widgets.py` (14 tests, with the new `ColorTokenSourceTests` and `TrendCueTests`), the `test_widget_mockup_*.py` modules (9 tests), `token-matrix.py --gate` (0 failures), and `color_tokens.py --check` (exit 0). Headless Chrome render: Slate and Graphite, light and dark; Increase Contrast light and dark (the IC media block forced on in a copy); the tinted look; xxL; and the StandBy board in light. Observed: the trend keeps a thin neutral line and a heavier tinted current period with its dot, and StandBy shows the dark values on black in the light appearance.
 - Unrun: real `prefers-contrast` emulation in DevTools, Reduce Transparency (no widget glass changed), Safari, and native WidgetKit rendering.
 
+## Design audit of 2026-10-14 (WC-01 to WC-30)
+
+Change: [fix-design-audit-widgets-calendar](../../../openspec/changes/fix-design-audit-widgets-calendar/proposal.md). Each subsection names its findings. The tests are in `tools/tests/test_widgets_audit_oct14.py`; they read generated content and labels, not layout.
+
+### Budget fixture and gauge (WC-02, WC-06)
+
+The Budget widget now uses the root ledger: Groceries 243.10 of 250.00, Eating out 168.40 of 120.00, and Transport 96.22 of 30.00, the same category values as the Cash flow widget. The main budget is 507.72 of 400.00, so Remaining is -107.72 and every Budget surface shows the over state of DESIGN.md section 16: the negative figure, the negative symbol with "Over" and the amount, a full bar in the negative color, and no even-pace tick. Small and Lock Screen surfaces show whole units (-€108); medium, large, and the spoken labels are exact (over by €107.72). The cumulative series of the pace chart is the running sum of the 14 ledger records through 24 Sep, and the chart domain reaches the overspend.
+
+The circular Lock Screen gauge fills with the share that remains (Remaining divided by the limit), the same quantity as its value. An over budget leaves the ring empty and the value negative. The non-over states (the pace tick, "Ahead of even pace") stay in the code for a budget that is not over; the test sets a 372.00 budget to check the fill rule.
+
+Checks: `test_widgets_audit_oct14.py` (4 tests), the `test_widget_mockup_*.py` modules, and `test_mockup_design_audit_p2_widgets.py`, with their old "€28" and "Ahead of pace" expectations replaced by the independently computed over values. Render: `wc02-after.png` (small, medium, large Budget). The native Lock Screen gauge and VoiceOver remain unrun.
+
+### Rectangular Lock Screen widgets (WC-01, WC-28)
+
+A rectangular widget keeps three lines at most: the title, one bar or fact line, and one status line. On the Upcoming widget with amounts, the title trails the date of the next item, the fact line shows the name in an ellipsis cell and the whole-unit amount in a fixed trailing cell (the amount never truncates), and the status line names the item after it ("Then Music streaming"). The update time of a stale snapshot trails the last line of every rectangular widget, with the clock symbol; it no longer adds a fourth line (Upcoming) or replaces the days left (Budget: "€108 over · 6 days" stays). The generic output keeps its two facts and the same rule. An empty circular gauge draws no arc, because a round cap on a zero dash would paint a dot.
+
+Checks: `test_widgets_audit_oct14.py` (3 tests for these findings: three lines in fresh and stale states, the fixed amount cell, the date in the title, the days in the stale Budget text, the time on the last line). Render: `wc01-after.png`. The text width of the native accessory font remains unmeasured; the native check must inspect the longest Russian item name.
+
+### Hidden mode captions and Budget charts (WC-07, WC-29)
+
+Hidden Budget medium and large draw no pace chart. The even-pace line alone was a stray diagonal and the chart area was a 140 pt empty block. Both keep an empty track, the dots, and the days left ("Sep · Remaining · 6 days left"); the large rows sit at the bottom edge. The visible captions of all widgets keep their facts in hidden mode and no longer print "Amounts hidden" beside the dots; a part that holds an amount (the net worth change, the trip planned amount) is dropped. The spoken label keeps "amounts hidden" (`hiddenLabel`). Notifications, the Live Activity, and the Siri snippet keep their one hidden caption, because it is the only text that says why the figure is masked.
+
+Checks: `test_widgets_audit_oct14.py` (2 tests: no chart and the days left for Budget m and l; no visible "Amounts hidden" and the spoken words kept for 14 layouts). Render: `wc07-after.png`. The empty band of the large Budget in hidden mode remains (about 110 pt); a safe time-progress cue would add content that DESIGN.md section 16 does not define, so it is not added.
+
+### Generic StandBy Cash flow (WC-08)
+
+The generic StandBy Cash flow widget showed a bare date, "Data date", and "Open to view", with no stated period. It now matches the Budget widget: the period "Sep" in the header, "As of 24 Sep" as the date line, and "Open to view" as the caption. The spoken label gives the name, the period, the data date, and "open to view". It still holds no amount, name, or space. Check: `test_widgets_audit_oct14.py` (1 test). Render: `wc08-after.png`.
+
+### Header, caption, break, name, and notification drift (WC-10, WC-11, WC-13 to WC-20)
+
+- Header (WC-14): a medium widget draws its header over the whole widget, so the space sits at the trailing edge and no longer floats at the end of the first column. The columns sit under the header.
+- Period (WC-10): the header slot holds the space, never the period. The states board and the generic StandBy widgets keep the period in the caption ("Sep · Open to view").
+- Caption (WC-18): Cash flow and Budget large use the same caption as the other sizes ("Sep · Difference", "Sep · Remaining · 6 days left"). "in progress" is dropped from the widgets; the root screens keep it.
+- Trip (WC-11, WC-19): before the trip nothing is spent, so the medium widget has no empty spent-of-planned bar; the bar and the spent amount appear when the fixture has spending. The planned amount closes the widget at the bottom edge. The Live Activity and the Dynamic Island use the luggage glyph of the trip cover, as the root context does (they drew a plane).
+- Large lists (WC-13): the Upcoming large list ends at the bottom edge. The gap sits between the caption and the list, not under it. Rows stay 34 pt.
+- Breaks (WC-15): a number stays with its noun ("6 days" with a no-break space in English too), "since Aug" stays together, and the separator before the update time is its own span that `fitCaptions()` hides when the time wrapped to the next line, so no line starts with a dot.
+- Truncation (WC-16): at larger text the over status of an envelope row wraps inside its cell (at most 44 % of the row), so the category name keeps its room («Кафе и рестораны» no longer ends in «рестор…»).
+- Russian names (WC-17): one name per block, the names of the root screens: Движение денег, Чистый капитал, Предстоящие платежи. The shortened names (Поток денег, Капитал, Платежи) are removed. A Lock Screen accessory can end the long Upcoming name in an ellipsis; the symbol stays. The native check must inspect the Russian accessory width.
+- Notifications (WC-20): the generic body is "Due tomorrow." (it repeated the title). The app icon placeholder is a dashed ring in a tile, because the vault glyph read as a broken image. The stack caption says "one more notification behind this one" and names no content.
+- Upcoming rectangle (follows WC-01 and WC-17): the title holds the block name, the date moves to the status line, and the "then" item is dropped from the drawing and from the spoken label, so what is drawn equals what is spoken.
+
+Checks: `test_widgets_audit_oct14.py` (18 tests) and `test_widget*.py` (27 tests). The tests for WC-11 and WC-13 were written after the edit and pass on it; they were not observed red. Render files: `wc14-after.png`, `wc11-after.png`, `wc15-after.png`, `wc16-after2.png` (Russian, xxL, stale), `wc17-lock2.png`, `wc20-after.png`.
+
+### Accounts large widget (WC-27)
+
+DESIGN.md section 16 defines the Accounts large family (the total of the selected accounts, up to six accounts), so the Accounts board now draws it: the space at the trailing edge, the exact total as the figure, the caption "Rates of 24 Sep" with the list count when rows are left out, and the four accounts of the fixture (the list ends at the bottom edge). Hidden mode, the stale state, and larger text (xxL, all four rows fit) use the same rules as the other large widgets. The spoken label names the total, the rates date, and every account.
+
+Declined: the accessibility sizes (AX1 to AX5). Section 16 defines one rule for every larger size ("the figure and the caption stay; a small widget drops its bar, its secondary figures, and its status; a list shortens to the rows that fit") and the mockup draws the xxL step of that rule. DESIGN.md has no separate accessibility-size layout for widgets, so a board for AX sizes would be a proposal. The native check must run the real widget at AX1 and AX5 and inspect the figure, the caption, and the shortened lists.
+
+Check: `test_widgets_audit_oct14.py` (1 test: four rows, the space, the exact total, freshness, hidden labels, and the board call). Render: `wc27-after.png` (xxL).
+
+### Estimates and copy (owner decisions 4 and 7, 2026-10-14)
+
+Every estimated or converted figure carries "≈" (a no-break space follows it). The fixture names the converted inputs in `D.conv`: the Kalia purchase of GEL 150.71 in Groceries makes the Difference, the Expense, the Groceries row, and the main Budget converted; the Lari account and the mixed Cash account make the Accounts total and those two rows converted; Net worth and its change are estimates. Income, Housing, Eating out, Transport, the EUR accounts, the upcoming items, and the trip amounts stay exact. The hero draws "≈" at the size and color of the currency (`.hero .approx`); hidden mode draws no mark; the spoken label says "about" before the value ("plus about €2,031.78", "Lari account about €822.50"). The word "Estimate" stays once, in the Net worth caption; the widgets open the block, whose hero caption and detail carry the reason. Sentences do not repeat "estimated". The Siri groceries sentence shows "≈ €243.10" for the same reason.
+
+Copy (decision 7): the English widget strings have no em dash, no "!", no emoji, and use sentence case; the Russian strings keep their dash. The percent and summary-sentence connector decisions (3 and 5) do not apply to the widgets: they hold no percent and no summary sentence.
+
+Checks: `test_widgets_audit_oct14.py` (2 tests: the mark on every converted figure and none on exact ones, no repeated word, "about" in the labels, no mark in hidden mode; the Siri sentence). Render: `dec4-cash.png`, `dec4-lock.png`. The Lock Screen circular gauge shows "≈ −€108" inside the ring; the native check must inspect the width at the largest Lock Screen text size.
+
 ## Color follow-up decisions (2026-10-14)
 
 - No change of design: the widgets have no charge stream, no standalone text action, and no toolbar. `color_tokens.py --write` regenerated the token region for the new Increase Contrast `--fill` values. `color_tokens.py --check` exits 0, `token-matrix.py --gate` gives 0 failures, and the `test_widget_mockup_*.py` and `test_mockup_design_audit_p2_widgets.py` modules pass.

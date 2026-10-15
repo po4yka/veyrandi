@@ -29,7 +29,7 @@ console.log(JSON.stringify(page.document.getElementById('scroll').textContent));
 """)
         self.assertIn("14–20 Sep 2026", result)
         self.assertIn("€227.98", result)
-        self.assertNotIn("No demo data", result)
+        self.assertNotIn("No records for", result)
 
     def test_year_stepper_names_missing_year_without_fabricating_zero(self):
         result = navigate("""
@@ -40,7 +40,7 @@ const previous=page.document.getElementById('scroll').textContent;
 page.document.querySelector('[data-action="period:next"]').click();
 console.log(JSON.stringify({previous, current:page.document.getElementById('scroll').textContent}));
 """)
-        self.assertIn("No demo data for 2025", result["previous"])
+        self.assertIn("No records for 2025", result["previous"])
         self.assertNotIn("€0.00", result["previous"])
         self.assertIn("€1,378.22", result["current"])
         self.assertIn("September only", result["current"])

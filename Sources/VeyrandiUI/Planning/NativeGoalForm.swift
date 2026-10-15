@@ -17,6 +17,7 @@
         @State private var submission: NativeGoalSubmission?
         @State private var invalid = false
         @State private var askDiscard = false
+        @State private var nameDisplay = NativeRetainedNameInput()
         @State private var typedAmount = false
         @FocusState private var focused: String?
         @State private var recovery: NativePlanningDraftSession?
@@ -81,9 +82,11 @@
                 recovery: $recovery, restoring: restoring, input: rawContent, locale: inputLocale
             )
             .interactiveDismissDisabled(!saved)
-            .onChange(of: focused) { _, _ in typedAmount = false }
+            .onChange(of: focused) { _, _ in
+                typedAmount = false; nameDisplay.reset()
+            }
             .onChange(of: hidden) { _, _ in
-                focused = nil; typedAmount = false
+                focused = nil; typedAmount = false; nameDisplay.reset()
             }
             .onChange(of: input.currency) { _, _ in focused = nil }
             .onChange(of: showDeadline) { _, enabled in input.deadline = enabled ? day(deadlineDate) : nil }
@@ -105,11 +108,23 @@
             }
         }
 
+        private var nameText: Binding<String> {
+            Binding(
+                get: { nameDisplay.text(input.name, hidden: hidden, focused: focused == "native.goal.name") },
+                set: { value in
+                    guard
+                        let replacement = nameDisplay.replace(
+                            value, hidden: hidden, focused: focused == "native.goal.name")
+                    else { return }
+                    input.name = replacement
+                })
+        }
+
         private var editor: some View {
             Form {
                 Section {
                     Text(verbatim: shell.space.name)
-                    TextField(text: $input.name) { Text.shell("Name") }
+                    TextField(text: nameText) { Text.shell("Name") }
                         .focused($focused, equals: "native.goal.name").accessibilityIdentifier("native.goal.name")
                     Picker(selection: currency) {
                         Text.shell("Choose currency").tag(Optional<String>.none)
@@ -234,6 +249,7 @@
         }
         private func save() {
             guard !busy else { return }
+            focused = nil; nameDisplay.reset()
             do {
                 let model = submission ?? NativeGoalSubmission(ledger: ledger)
                 guard model.ledger === ledger else { invalid = true; return }

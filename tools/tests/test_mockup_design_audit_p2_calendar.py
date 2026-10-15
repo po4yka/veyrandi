@@ -220,11 +220,11 @@ const tracks = () => [...document.querySelectorAll('.seg')].map((s) => `${s.getB
 const out = {};
 document.querySelector('.page').insertAdjacentHTML('afterbegin', '<p id="probe"><button type="button" class="btn-mini">Mini</button> <button type="button" class="btnf">Filled</button></p>');
 all('.btn-mini'); all('.btnf'); out.btnf = `${Math.round(document.querySelector('.btnf').getBoundingClientRect().height * 100) / 100}/${getComputedStyle(document.querySelector('.btnf')).borderTopLeftRadius}`;
-all('.viewseg .seg button'); all('.rd-seg button'); out.main = tracks();
+all('.viewseg .seg button'); out.main = tracks();
 subscriptionPreset('found'); render(); all('.fnd .nsub .link');
 document.querySelector('[data-found-dismiss]').click(); all('.sheet .sub .link');
 subscriptionPreset('repeat'); render(); all('.seg.unit button'); out.repeat = tracks();
-subscriptionPreset(''); RV.open = 'costs'; render(); all('.sv-per button'); out.costs = tracks();
+subscriptionPreset(''); RV.open = 'costs'; render(); all('.sv-per button'); all('.rd-seg button'); out.costs = tracks(); /* the radial plan moved from the page card into the Cost views sheet (WC-05) */
 out.fails = fails; out.seen = seen;
 return out;"""
 
@@ -255,7 +255,7 @@ RUNTIME = ROOT / 'tools/tests/mockup_runtime.cjs'
 # Names that the person typed or that come from a merchant stay as typed in Russian (docs/design/AGENTS.md, Copy).
 TYPED = {'Rent', 'Internet', 'Weekly', 'groceries', 'Mobile', 'plan', 'YouTube', 'Premium', 'Duolingo', 'iCloud', 'Family', 'loan', 'Netflix', 'Spotify',
          'pass', 'Bank', 'Supermarket', 'Lunch', 'Taxi', 'Dinner', 'Market', 'Coffee', 'lunch', 'Pharmacy', 'Electricity', 'Account', 'Fuel', 'with',
-         'friends', 'Brunch', 'Everyday', 'Cash', 'Antivirus', 'Domain', 'name', 'Typed', 'EUR'}
+         'friends', 'Brunch', 'Everyday', 'Cash', 'Antivirus', 'Domain', 'name', 'Typed', 'EUR', 'Cloud', 'backup', 'Parking'}
 
 
 def calendar(script):
@@ -264,7 +264,8 @@ def calendar(script):
               "const html = () => app.document.getElementById('stage').innerHTML; "
               # CSSOM values let the font-fit pass of the amount field run; no geometry is asserted.
               "Object.defineProperty(Object.getPrototypeOf(app.document), 'style', { get() { return this._style ||= {}; } }); "
-              "app.run(\"globalThis.getComputedStyle = () => ({ fontSize: '48px' });\"); " + script)
+              "app.run(\"globalThis.getComputedStyle = () => ({ fontSize: '48px' });\"); "
+              "Object.getPrototypeOf(app.document).scrollTo = () => {}; " + script)  # the Recorded list scrolls to the selected day; no position is asserted here
     result = subprocess.run(['node', '-e', source], capture_output=True, text=True, timeout=60, check=False)
     if result.returncode:
         raise AssertionError(result.stderr + result.stdout)
@@ -295,16 +296,16 @@ app.run("S.lang = 'ru'");
 show('planned', "S.view = 'planned'");
 show('recorded', "S.view = 'recorded'");
 for (const step of ['pick', 'found', 'form', 'filled', 'empty', 'invalid', 'trial', 'custom', 'repeat', 'failed', 'saved', 'discard']) show('add-' + step, `S.view = 'planned'; subscriptionPreset('${step}')`);
-show('add-found-saved', "subscriptionPreset('found'); FOUND.on.add('mobile'); FOUND.on.add('internet'); FOUND.saved = ['mobile', 'internet']; S.add = 'saved'");
+show('add-found-saved', "subscriptionPreset('found'); FOUND.on.add('backup'); FOUND.on.add('parking'); FOUND.saved = ['backup', 'parking']; S.add = 'saved'");
 show('add-dismissed', "subscriptionPreset('found'); FOUND.off.add('electricity')");
 show('add-search-none', "subscriptionPreset('pick'); PICK_Q = 'Zzz'");
 show('detail-netflix', "subscriptionPreset(''); DETAIL = 'netflix'");
 show('detail-internet', "DETAIL = 'internet'");
 show('review', "DETAIL = null; RV.open = 'review'; RV.use.netflix = { answer: 'no', at: TODAY_ISO }");
 show('costs', "RV.open = 'costs'; RV.per = 'month'; RV.off = ['Netflix']");
-show('forecast-sub', "RV.open = ''; FC.view = 'sub'; FC.sel = fcSubs().findIndex((x) => x.k === 1)");
+show('forecast-sub', "RV.open = 'costs'; FC.view = 'sub'; FC.sel = fcSubs().findIndex((x) => x.k === 1)");
 show('forecast-month', "FC.view = 'month'; FC.sel = 1");
-show('record', "FC.sel = -1; S.view = 'recorded'; recordAction('open')");
+show('record', "RV.open = ''; FC.sel = -1; S.view = 'recorded'; recordAction('open')");
 show('record-discard', "RECORD.amount = '5'; RECORD.state = 'discard'");
 show('record-saved', "RECORD.state = 'form'; RECORD.name = 'Typed name'; recordAction('save')");
 console.log(JSON.stringify(out));"""
@@ -323,7 +324,7 @@ const q = (s) => app.document.querySelector(s);
 const out = { hero: q('.hero').getAttribute('aria-label'), cap: q('.lead .cap').textContent, figs: app.document.querySelectorAll('.lead .figs .v').map((e) => e.textContent),
   wd: app.document.querySelectorAll('.cal .wd span').map((e) => e.textContent), day: q('[id="day-22"] .gh').textContent, tile: q('[data-day="22"]').getAttribute('aria-label'),
   title: q('.toolbar .ttl small').textContent, lang: q('.app').getAttribute('lang'), cost: q('.subcost .cap3').textContent };
-app.run("FC.view = 'sub'; FC.sel = fcSubs().findIndex((x) => x.k === 1); render();"); out.one = q('.fc-read').textContent;
+app.run("RV.open = 'costs'; FC.view = 'sub'; FC.sel = fcSubs().findIndex((x) => x.k === 1); render();"); out.one = q('.fc-read').textContent;
 app.run("S.weekStart = 'sunday'; render();"); out.sunday = app.document.querySelectorAll('.cal .wd span').map((e) => e.textContent);
 out.offset = app.document.querySelectorAll('.cal .grid .c').findIndex((el) => el.dataset.day === '1');
 console.log(JSON.stringify(out));""")

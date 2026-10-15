@@ -51,10 +51,11 @@ class UpcomingMockupTrackingTests(unittest.TestCase):
             for (const part of ['€206.69', '24 Sep to 22 Nov', '15 charges']) assert.ok(text.includes(part), part);
             const dec = sec('Needs a decision');
             assert.ok(dec.includes('AntivirusRenews for €39.99. Cancel before then to stop it.Decide by 2 Nov'), dec);
-            assert.ok(dec.includes('NetflixThe price rises from €12.99 to €13.99, 8% more.Decide by 21 Nov'), dec);
+            assert.ok(dec.includes('NetflixThe price rises from €12.99 to €13.99, 7.70% more.Decide by 21 Nov'), dec);
             const check = sec('Checked against records');
             assert.ok(check.includes('Matching records found'));
-            assert.equal(check.split('Matching record found').length - 1, 6, 'six September charges up to today');
+            assert.equal(check.split('Matching record found').length - 1, 0, 'no row repeats the match (WC-25)');
+            assert.equal(sec('Checked against records').includes('Possible matches'), true);
             const ask = sec('Still using these?');
             assert.ok(ask.includes('Netflix') && ask.includes('Duolingo') && !ask.includes('Internet'), ask);
             assert.ok(sec('Overlaps').includes('2 subscriptions of type video'));
@@ -72,7 +73,7 @@ class UpcomingMockupTrackingTests(unittest.TestCase):
             q('[data-rv-use="duolingo:yes"]').click();
             assert.equal(q('.rv-sheet [aria-label="Still using these?"]'), null);
             q('.rv-sheet [data-rv-close]').click();
-            assert.ok(q('#subcost').textContent.includes('Netflix'), 'the subscription stays');
+            assert.ok(q('#day-22').textContent.includes('Netflix'), 'the subscription stays');
         """)
 
     def test_the_cost_views(self):
@@ -87,11 +88,11 @@ class UpcomingMockupTrackingTests(unittest.TestCase):
             assert.ok(rows.includes('Antivirus: 1 charge, 3 Nov to 3 Nov'));
             assert.equal(qa('.sv-chg').length, 1, 'the Netflix price change');
             const types = sec('By type');
-            assert.ok(types.includes('Video€322.76 · 30%') && types.includes('Other€14.00 · 1%'), types);
+            assert.ok(types.includes('Video€322.76 · 30.47%') && types.includes('Other€173.75 · 16.40%'), types);  // four types and Other (WC-24); two decimals that add up to 100.00 (decision 3)
             const cmp = sec('Compared with the last 12 months');
-            assert.ok(cmp.includes('Incomplete') && cmp.includes('Oct 2025 to Sep 2026 · Recorded subtotal: €664.74') && cmp.includes('Oct 2026 to Sep 2027 · Planned: €1,059.19'), cmp);
+            assert.ok(cmp.includes('Incomplete') && cmp.includes('Recorded subtotal€664.74Oct 2025 to Sep 2026') && cmp.includes('Planned€1,059.19Oct 2026 to Sep 2027'), cmp);
             assert.ok(cmp.includes('3 months unavailable') && !cmp.includes('%'), cmp);
-            assert.ok(sec('Share of the month').includes('€88.27 of €1,378.226%'));
+            assert.ok(sec('Share of the month').includes('€88.27 of €1,378.226.40%'));
         """)
 
     def test_month_switch_and_what_if(self):
@@ -103,7 +104,7 @@ class UpcomingMockupTrackingTests(unittest.TestCase):
             assert.equal(app.document.activeElement.dataset.rvPer, 'month');
             q('[data-rv-off="Internet"]').click(); q('[data-rv-off="Netflix"]').click();
             const what = sec('What if');
-            assert.ok(what.includes('Save €465.68 in 12 months, about €38.81 a month'), what);  // 298.80 + 166.88
+            assert.ok(what.includes('Save €465.68 in 12 months, ≈\u00a0€38.81 a month'), what);  // 298.80 + 166.88
             assert.ok(what.includes('What if€593.51'), what);
             assert.equal(qa('.rv-sheet [role="switch"][aria-checked="true"]').length, 2);
             assert.ok(what.includes('Nothing is paused or cancelled'));
@@ -111,7 +112,7 @@ class UpcomingMockupTrackingTests(unittest.TestCase):
 
     def test_the_detail_sheet_shows_the_stored_type(self):
         self.run_script("""
-            q('#subcost [data-sub="netflix"]').click();
+            q('#day-22 [data-sub="netflix"]').click();
             assert.ok(sheet().textContent.includes('TypeVideo'));
         """)
 

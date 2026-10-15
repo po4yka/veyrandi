@@ -140,42 +140,42 @@ class UpcomingMockupSubscriptionTests(unittest.TestCase):
             const box = (id) => q(`.fpick[data-found="${id}"]`);
             assert.ok(box('electricity').textContent.includes('€38–55'));
             assert.ok(box('electricity').textContent.includes('5 similar charges · last 14 Sep'));
-            assert.ok(box('mobile').textContent.includes('3 similar charges · last 7 Sep'));
-            assert.ok(box('internet').textContent.includes('Monthly'));
-            box('internet').click();
-            assert.equal(box('internet').getAttribute('aria-checked'), 'true');
+            assert.ok(box('backup').textContent.includes('3 similar charges · last 7 Sep'));
+            assert.ok(box('parking').textContent.includes('Monthly'));
+            box('parking').click();
+            assert.equal(box('parking').getAttribute('aria-checked'), 'true');
             assert.equal(dock().textContent, 'Add 1 subscription');
             assert.ok(!dock().disabled);
             box('electricity').click();
             assert.equal(dock().textContent, 'Add 2 subscriptions');
-            box('internet').click();
+            box('parking').click();
             assert.equal(dock().textContent, 'Add 1 subscription');
-            box('internet').click();
+            box('parking').click();
             assert.equal(dock().textContent, 'Add 2 subscriptions');
             // Not a subscription removes the row for the session; Show restores it.
-            q('[data-found-dismiss="mobile"]').click();
+            q('[data-found-dismiss="backup"]').click();
             assert.equal(boxes().length, 2);
-            assert.equal(box('mobile'), null);
+            assert.equal(box('backup'), null);
             assert.ok(sheet().textContent.includes('1 dismissed · Show'));
             assert.equal(dock().textContent, 'Add 2 subscriptions');
             q('.sheet .nav [aria-label="Back"]').click();
             assert.equal(q('[data-add="found"]').textContent.trim(), 'Review all (2)');
-            assert.equal(q('[data-cand="mobile"]'), null);
+            assert.equal(q('[data-cand="backup"]'), null);
             q('[data-add="found"]').click();
             q('[data-found-restore]').click();
             assert.equal(boxes().length, 3);
-            assert.equal(box('mobile').getAttribute('aria-checked'), 'false');
+            assert.equal(box('backup').getAttribute('aria-checked'), 'false');
             assert.ok(!sheet().textContent.includes('dismissed'));
             dock().click();
             const saved = q('.saved').textContent;
             assert.ok(saved.includes('2 subscriptions saved'), saved);
-            for (const part of ['Internet', 'Next charge Fri 2 Oct', 'Electricity', 'Next charge Wed 14 Oct'])
+            for (const part of ['Parking', 'Next charge Fri 2 Oct', 'Electricity', 'Next charge Wed 14 Oct'])
               assert.ok(saved.includes(part), part);
-            assert.ok(!saved.includes('Mobile plan'));
+            assert.ok(!saved.includes('Cloud backup'));
             assert.equal(app.run('JSON.stringify(PLANNED)'), planned, 'the save is simulated');
             q('.saved [data-add="pick"]').click();
             assert.equal(q('[data-add="found"]').textContent.trim(), 'Review all (1)');
-            assert.equal(q('[data-cand="internet"]'), null, 'added candidates leave the list');
+            assert.equal(q('[data-cand="parking"]'), null, 'added candidates leave the list');
         """)
 
     def test_picker_search_filters_live_and_offers_a_custom_service(self):
@@ -189,8 +189,8 @@ class UpcomingMockupSubscriptionTests(unittest.TestCase):
             const results = () => q('#pick-results');
             assert.ok(results().querySelector('[data-brand="netflix"]'));
             assert.equal(results().querySelector('[data-brand="spotify"]'), null);
-            assert.ok(results().querySelector('[data-cand="internet"]'));
-            assert.equal(results().querySelector('[data-cand="mobile"]'), null);
+            assert.equal(results().querySelector('[data-cand]'), null, 'no candidate matches NET');
+            assert.ok(results().querySelector('[data-brand="netflix"]').dataset.sub, 'a tracked service opens its subscription');
             assert.equal(results().querySelector('[data-add="found"]'), null);
             type(field, '');
             assert.equal(results().querySelectorAll('[data-brand]').length, 6, 'five services and Custom');
@@ -205,27 +205,35 @@ class UpcomingMockupSubscriptionTests(unittest.TestCase):
             assert.ok(q('input[aria-label="Subscription amount in EUR"]'));
         """)
 
-    def test_cost_card_totals_order_and_radial_plan(self):
+    def test_cost_card_is_collapsed_and_the_cost_views_hold_the_plan(self):
+        # WC-05 (design audit 2026-10-14): the card is a summary with two links; the share strip, the ranked rows, and the radial plan live in the Cost views sheet.
         self.run_script("""
             app.run("S.view='planned'; render();");
             const card = q('#subcost');
             assert.ok(card, 'the cost card is in the Planned view');
             const page = q('.page');
             assert.equal(page.children[0], card, 'the card comes before the day list');
-            const text = card.textContent;
-            for (const part of ['Subscriptions in September', '€82.85', '€1,059.19', '7 subscriptions']) assert.ok(text.includes(part), part);
-            const order = card.querySelectorAll('.rows [data-sub]').map((r) => r.dataset.sub);
-            assert.deepEqual(order, ['internet', 'youtube', 'netflix', 'mobile', 'spotify', 'duolingo', 'icloud']);
-            const pcs = card.querySelectorAll('.rows .pc').map((p) => p.textContent);
-            assert.deepEqual(pcs, ['30%', '16%', '16%', '14%', '12%', '8%', '4%']);
-            assert.ok(card.querySelectorAll('.rows [data-sub]')[0].textContent.includes('Monthly · on the 2nd'));
-            assert.equal(card.querySelectorAll('.substrip i').length, 7);
+            for (const part of ['Subscriptions in September', '€82.85', '7 subscriptions']) assert.ok(card.textContent.includes(part), part);
+            assert.equal(card.querySelectorAll('.rows [data-sub]').length, 0, 'no ranked rows in the card');
+            assert.equal(card.querySelectorAll('.substrip').length, 0, 'no share strip in the card');
+            assert.equal(q('#sub-forecast'), null, 'no radial plan in the card');
+            assert.ok(card.querySelector('[data-rv-open="costs"]') && card.querySelector('[data-rv-open="review"]'), 'the two links stay');
+            assert.ok(card.querySelectorAll('.row').length <= 2, 'the card holds two link rows at most');
+            q('[data-rv-open="costs"]').click();
+            const cost = q('.rv-sheet');
+            const text = cost.textContent;
+            const sept = cost.querySelector('[aria-label="Subscriptions in September"]');
+            const order = sept.querySelectorAll('.rv-row').map((r) => r.querySelector('.k').textContent.replace(/Monthly.*$/, ''));
+            assert.deepEqual(order, ['Internet', 'YouTube Premium', 'Netflix', 'Mobile plan', 'Spotify', 'Duolingo', 'iCloud+']);
+            const pcs = sept.querySelectorAll('.pc').map((p) => p.textContent);
+            assert.deepEqual(pcs, ['30.05%', '15.68%', '15.68%', '14.48%', '12.06%', '8.44%', '3.61%'], 'two decimals, largest remainder, 100.00 in all');
+            assert.ok(sept.querySelectorAll('.rv-row')[0].textContent.includes('Monthly · on the 2nd'));
+            assert.equal(sept.querySelectorAll('.substrip i').length, 7);
             const spokes = () => qa('#sub-forecast .rd-lbl');
             const readout = () => q('#sub-forecast .fc-read').textContent;
             const ticks = () => qa('#sub-forecast .rd-tick').map((x) => x.textContent).join('|');
-            assert.ok(text.includes('Next 12 months€1,059.19'), 'the 12-month total sits in the plan header and counts the yearly renewals');
+            assert.ok(text.includes('€1,059.19'), 'the 12-month total counts the yearly renewals');
             assert.ok(text.includes('Oct 2026 to Sep 2027 · planned · 86 charges · 9 subscriptions'));
-            assert.equal(text.split('€1,059.19').length - 1, 1, 'the yearly total shows once');
             assert.equal(spokes().length, 12, 'one spoke per month');
             assert.equal(spokes()[0].getAttribute('aria-label'), 'October 2026, planned 82.85 euros, 7 charges');
             assert.equal(spokes()[1].getAttribute('aria-label'), 'November 2026, planned 123.84 euros, 8 charges');
@@ -236,7 +244,7 @@ class UpcomingMockupSubscriptionTests(unittest.TestCase):
             assert.equal(ticks(), '€50|€100|€150', 'three round rings above the largest month');
             assert.ok(q('#sub-forecast .rd svg path.rd-edge').getAttribute('d').includes('C'), 'the months draw a smooth closed curve');
             assert.equal(q('#sub-forecast .rd.has-sel'), null, 'nothing is selected at rest');
-            const segs = card.querySelectorAll('.substrip i').map((i) => i.getAttribute('style'));
+            const segs = sept.querySelectorAll('.substrip i').map((i) => i.getAttribute('style'));
             assert.ok(segs[1].includes('--sc:#'), 'a merchant segment takes the color of its disc');
             assert.ok(segs[0].includes('--sc:var(--c-subs)'), 'a segment without a merchant takes the category color');
             const scroll = q('#scroll');
@@ -254,15 +262,16 @@ class UpcomingMockupSubscriptionTests(unittest.TestCase):
             assert.equal(q('[data-rv="sub"]').getAttribute('aria-pressed'), 'true');
             assert.equal(spokes().length, 9, 'one spoke per subscription, the yearly ones included');
             assert.deepEqual(spokes().map((x) => x.getAttribute('aria-label').split(',')[0]), ['Internet', 'Netflix', 'YouTube Premium', 'Mobile plan', 'Spotify', 'Duolingo', 'Antivirus', 'iCloud+', 'Domain name']);
-            assert.equal(readout(), 'Largest€298.80Internet · Monthly · 12 charges28% of the 12-month total');
+            assert.equal(readout(), 'Largest€298.80Internet · Monthly · 12 charges28.21% of the 12-month total');
             assert.equal(ticks(), '€100|€200|€300');
             assert.ok(!q('#sub-forecast .rd svg path.rd-edge').getAttribute('d').includes('C'), 'separate subscriptions draw straight edges');
             spokes()[6].click();
-            assert.equal(readout(), 'Planned amount€39.99Antivirus · Yearly · 1 charge4% of the 12-month total');
+            assert.equal(readout(), 'Planned amount€39.99Antivirus · Yearly · 1 charge3.78% of the 12-month total');
             q('[data-rv="month"]').click();
             assert.equal(spokes().length, 12);
             assert.equal(q('#sub-forecast .rd.has-sel'), null, 'changing the view clears the selection');
-            card.querySelectorAll('.rows [data-sub]')[1].click();
+            q('.rv-sheet [data-rv-close]').click();
+            q('#day-9 [data-sub="youtube"]').click();
             assert.ok(sheet().textContent.includes('YouTube Premium'));
             app.run("DETAIL = null; S.view='recorded'; render();");
             assert.equal(q('#subcost'), null, 'Recorded has no cost card');

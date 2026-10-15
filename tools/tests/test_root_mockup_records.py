@@ -1523,7 +1523,8 @@ console.log(JSON.stringify({fixed, picked, est, still, u, text: q('#scroll').tex
         self.assertTrue(data['est']['text'])
         self.assertEqual(data['still'], 'false', 'a disabled choice does nothing')
         self.assertTrue(data['u']['est'])
-        self.assertIn('Estimated', data['text'])
+        self.assertIn('≈\u00a0€', data['text'])  # an estimated amount carries the mark; no row says Estimated (owner decision 4, audit PC-09)
+        self.assertNotIn('Estimated', data['text'])
 
     def test_a_plan_due_today_that_posts_automatically_creates_one_actual_record_you_can_undo(self):
         data = browser("""
@@ -2656,8 +2657,8 @@ const review = {title: q('[role="dialog"] h2').textContent, cards: qa('.rec-card
 console.log(JSON.stringify({idle, ask1, listening, part, transcript, again, full, review, ledger: run('REC.ledger.length')}));
 """)
         self.assertEqual(data['idle']['title'], 'Voice')
-        self.assertIn('This preview plays a sample sentence. No microphone is used.', data['idle']['text'])
-        self.assertEqual(data['idle']['samples'], 4)
+        self.assertNotRegex(data['idle']['text'], r'(?i)preview|sample')
+        self.assertEqual(data['idle']['samples'], 0, 'the sentence that plays is a review input, not an app control')
         self.assertEqual(data['idle']['path'], 'Analyzed on this iPhone. Nothing is sent. Speech recognition runs on this iPhone. Audio is not kept.')
         self.assertIn('Allow Veyrandi to use the microphone?', data['ask1'])
         self.assertEqual(data['listening']['live'], 'polite'); self.assertTrue(data['listening']['stop']); self.assertEqual(data['listening']['mic'], 'allowed')
@@ -2690,12 +2691,12 @@ console.log(JSON.stringify({denied, closed: !q('[role="dialog"]'), ask: !!q('[ro
     def test_voice_samples_include_russian_and_a_sentence_with_nothing_to_find(self):
         data = browser(AI_DEVICE + """
 run("REC.panel.mic = 'allowed'");
-click('add'); click('rec-method:voice'); click('rec-voice-sample:3'); click('rec-voice-start');
+click('add'); click('rec-method:voice'); run("recPanel('vs-3')"); click('rec-voice-start');
 const ru = run('REC.ai.text');
 click('rec-analyze');
 const cards = qa('.rec-card').length;
 click('close'); click('discard-entry');
-click('add'); click('rec-method:voice'); click('rec-voice-sample:4'); click('rec-voice-start');
+click('add'); click('rec-method:voice'); run("recPanel('vs-4')"); click('rec-voice-start');
 const nothing = run('REC.ai.text');
 click('rec-analyze');
 console.log(JSON.stringify({ru, cards, nothing, text: dialog()}));
@@ -3010,8 +3011,8 @@ console.log(JSON.stringify({imported, manual, voice, session, rows}));
         self.assertIn('Event dateWed 16 Sep', data['voice'])
         self.assertNotIn('Booking date', data['voice'], 'booking and value dates belong to imported and document records')
         self.assertIn('SourceText', data['session'])
-        self.assertIn('· Text', data['rows']['kiosk'])
-        self.assertIn('· Text', data['rows']['lunch'])
+        self.assertIn('· Typed', data['rows']['kiosk'])
+        self.assertIn('· Typed', data['rows']['lunch'])
         self.assertNotIn('Manual', data['rows']['supermarket'], 'a manual source shows no badge')
 
     def test_leave_out_of_reports_is_an_in_place_switch_and_a_failed_save_keeps_the_old_value_with_retry(self):
@@ -6042,7 +6043,7 @@ console.log(JSON.stringify({labels, state: JSON.parse(state), back: run('JSON.st
 S7R_PRELUDE = S7_PRELUDE + """
 run("ST.ai.route = 'device'");
 const rc = () => { tx(); click('add'); click('rec-method:receipt'); };
-const sample = (id) => { rc(); click('rec-rcp-sample:' + id); };
+const sample = (id) => { rc(); run("recPanel('rcp-" + id + "')"); click('rec-rcp-photo:library'); };
 const go = (id) => { sample(id); click('rec-rcp-use'); };
 const cards = () => qa('.rec-card').map((c) => c.textContent);
 """
@@ -6084,10 +6085,12 @@ click('rec-rcp-keep'); const keepOff = q('[data-action="rec-rcp-keep"]').getAttr
 console.log(JSON.stringify({lvl, keepOff}));
 """)
         self.assertEqual(data['lvl']['head'], 'Receipt or photo')
-        for a in ('rec-rcp-photo:camera', 'rec-rcp-photo:library', 'rec-rcp-sample:clear', 'rec-rcp-sample:poor', 'rec-rcp-sample:dark'):
+        for a in ('rec-rcp-photo:camera', 'rec-rcp-photo:library'):
             self.assertIn(a, data['lvl']['acts'])
-        for w in ('Take photo', 'Choose photo', 'Clear receipt', 'Poor image', 'Unreadable photo', 'Read the receipt with AI analysis', 'Keep the image as an attachment', 'The image is read on this iPhone. Nothing is sent.'):
+        for w in ('Take photo', 'Choose photo', 'Read the receipt with AI analysis', 'Keep the image as an attachment', 'The image is read on this iPhone. Nothing is sent.'):
             self.assertIn(w, data['lvl']['text'])
+        for w in ('Clear receipt', 'Poor image', 'Unreadable photo', 'sample'):
+            self.assertNotIn(w, data['lvl']['text'], 'the image that the photo returns is a review input')
         self.assertEqual((data['lvl']['ai'], data['lvl']['keep'], data['lvl']['role']), ('true', 'true', 'switch'))
         self.assertEqual(data['keepOff'], 'false')
 
@@ -6128,7 +6131,7 @@ console.log(JSON.stringify({before, after, crop, review, open, saved, r, pg, pgE
 
     def test_with_the_image_switch_off_the_record_has_no_attachment(self):
         data = browser(S7R_PRELUDE + """
-rc(); click('rec-rcp-keep'); click('rec-rcp-sample:clear'); click('rec-rcp-use'); click('rec-save-selected');
+rc(); click('rec-rcp-keep'); run("recPanel('rcp-clear')"); click('rec-rcp-photo:library'); click('rec-rcp-use'); click('rec-save-selected');
 console.log(JSON.stringify({r: JSON.parse(run('JSON.stringify(REC.ledger[0])'))}));
 """)
         self.assertNotIn('attachment', data['r'])
@@ -6183,7 +6186,7 @@ console.log(JSON.stringify({denied, still, lib}));
     def test_when_analysis_is_not_available_the_receipt_can_still_be_attached_and_entered_by_hand(self):
         data = browser(S7_PRELUDE + """
 click('add'); click('rec-method:receipt'); const lvl = {text: dialog(), ai: q('[data-action="rec-rcp-ai"]').getAttribute('aria-checked'), off: q('[data-action="rec-rcp-ai"]').getAttribute('aria-disabled')};
-click('rec-rcp-sample:clear'); const crop = {text: dialog(), use: q('[data-action="rec-rcp-use"]').textContent};
+run("recPanel('rcp-clear')"); click('rec-rcp-photo:library'); const crop = {text: dialog(), use: q('[data-action="rec-rcp-use"]').textContent};
 click('rec-rcp-use'); const form = {head: head(), att: q('[data-action="rec-att-open:draft"]').textContent, amount: page.document.getElementById('entry-amount').value};
 type('entry-amount', '24.00'); click('entry-save'); click('rec-done');
 console.log(JSON.stringify({lvl, crop, form, r: JSON.parse(run('JSON.stringify(REC.ledger[0])'))}));
@@ -6199,11 +6202,11 @@ console.log(JSON.stringify({lvl, crop, form, r: JSON.parse(run('JSON.stringify(R
     def test_a_cloud_route_asks_to_send_the_image_and_an_offline_cloud_run_fails_without_saving(self):
         data = browser(S7_PRELUDE + """
 run("ST.ai.route = 'openai'; ST.ai.ask = true");
-click('add'); click('rec-method:receipt'); click('rec-rcp-sample:clear'); click('rec-rcp-use'); const send = {head: head(), text: dialog()};
+click('add'); click('rec-method:receipt'); run("recPanel('rcp-clear')"); click('rec-rcp-photo:library'); click('rec-rcp-use'); const send = {head: head(), text: dialog()};
 click('rec-send'); const review = head();
 click('close'); click('discard-entry');
 panel('rec:net-offline'); click('add'); const offTile = dialog(); click('rec-method:receipt');
-const lvl = dialog(); click('rec-rcp-sample:clear'); const use = q('[data-action="rec-rcp-use"]').textContent;
+const lvl = dialog(); run("recPanel('rcp-clear')"); click('rec-rcp-photo:library'); const use = q('[data-action="rec-rcp-use"]').textContent;
 console.log(JSON.stringify({send, review, offTile, lvl, use, ledger: run('REC.ledger.length')}));
 """)
         self.assertEqual(data['send']['head'], 'Review the data to send')
@@ -6256,7 +6259,7 @@ console.log(JSON.stringify({text, chips, ev, saved}));
     def test_closing_the_receipt_flow_returns_focus_to_add_and_retake_returns_to_the_sources(self):
         data = browser(S7R_PRELUDE + """
 click('add'); click('rec-method:receipt'); click('close'); const focus = page.document.activeElement.dataset.action;
-click('add'); click('rec-method:receipt'); click('rec-rcp-sample:clear'); click('rec-rcp-retake'); const back = head();
+click('add'); click('rec-method:receipt'); run("recPanel('rcp-clear')"); click('rec-rcp-photo:library'); click('rec-rcp-retake'); const back = head();
 console.log(JSON.stringify({focus, back}));
 """)
         self.assertEqual(data['focus'], 'add')
@@ -6707,7 +6710,7 @@ panel('rec:cam-denied'); click('field:attachment'); click('rec-att-replace'); cl
 click('field:attachment'); click('rec-att-remove'); texts.rm = ask(); click('rec-att-remove-no'); click('close');
 panel('rec:att-unavailable'); click('field:attachment'); grab('unavail'); click('rec-att-view'); grab('unavailView'); click('close'); panel('rec:att-ok');
 rec('groceries-2'); click('rec-loc-open'); grab('loc'); click('rec-loc-here'); texts.locAsk = ask(); click('rec-loc-deny'); grab('locDenied'); click('rec-loc-cancel');
-rc(); grab('receipt'); click('rec-rcp-sample:poor'); grab('crop'); click('rec-rcp-use'); grab('poor'); click('rec-ev:0'); grab('evidence'); click('rec-total:0:0'); click('rec-save-selected'); grab('saved'); click('rec-done');
+rc(); grab('receipt'); run("recPanel('rcp-poor')"); click('rec-rcp-photo:library'); grab('crop'); click('rec-rcp-use'); grab('poor'); click('rec-ev:0'); grab('evidence'); click('rec-total:0:0'); click('rec-save-selected'); grab('saved'); click('rec-done');
 go('dark'); grab('unreadable'); click('close');
 tx(); click('add'); click('rec-method:file'); grab('file'); click('rec-file:invoice'); grab('invoice'); click('rec-ev:0'); grab('invoiceEv'); click('close'); click('discard-entry');
 click('add'); click('rec-method:file'); click('rec-file:statement'); grab('statement'); click('close'); click('discard-entry');
@@ -7747,13 +7750,13 @@ console.log(JSON.stringify({page0, first, live, zero, grouped, dec, emp, back, s
         f = data['first']
         self.assertEqual(f['head'], 'Currency converter')
         self.assertEqual(f['focus'], 'rec-cv-amount')
-        self.assertIn('≈ ₾285.71', f['out'])
+        self.assertIn('≈\u00a0₾285.71', f['out'])
         self.assertIn('1 EUR = 2.8571 GEL', f['out'])
         self.assertIn('National Bank of Georgia', f['out'])
         self.assertIn('An estimate. It leaves out fees and the card issuer', f['text'])
-        self.assertIn('≈ ₾714.28', data['live'])
+        self.assertIn('≈\u00a0₾714.28', data['live'])
         self.assertIn('Enter an amount above zero.', data['zero'])
-        self.assertIn('≈ ₾3,527.09', data['grouped'])
+        self.assertIn('≈\u00a0₾3,527.09', data['grouped'])
         self.assertIn('Use up to 2 decimals for EUR.', data['dec'])
         self.assertIn('Enter an amount.', data['emp'])
         self.assertTrue(data['back'])
@@ -7770,7 +7773,7 @@ console.log(JSON.stringify({opts, usd, swapped, missing, manual}));
 """)
         self.assertIn('EUR', data['opts'])
         self.assertIn('KWD', data['opts'])
-        self.assertIn('≈ $108.70', data['usd'])
+        self.assertIn('≈\u00a0$108.70', data['usd'])
         self.assertIn('1 EUR = 1.087 USD', data['usd'])
         self.assertEqual((data['swapped']['from'], data['swapped']['to']), ('USD', 'EUR'))
         self.assertEqual(data['swapped']['focus'], 'rec-cv-swap')
@@ -7795,7 +7798,7 @@ console.log(JSON.stringify({off, stale}));
 run('hiddenAmounts = true'); click('st-open'); click('st-page:currency'); click('rec-convert-open'); const out = q('#rec-cv-out').textContent;
 console.log(JSON.stringify({out}));
 """)
-        self.assertIn('≈ ₾••••', data['out'])
+        self.assertIn('≈\u00a0₾••••', data['out'])
         self.assertIn('1 EUR = 2.8571 GEL', data['out'])
 
     def test_the_currency_level_of_the_form_links_to_the_converter_and_back_returns(self):
@@ -8079,7 +8082,7 @@ console.log(JSON.stringify({first, failed, again, done}));
     def test_the_receipt_and_file_consent_names_what_is_sent_without_calling_the_image_an_attachment(self):
         data = browser(S7R_PRELUDE + """
 run("ST.ai.route = 'openai'; ST.ai.ask = true");
-click('add'); click('rec-method:receipt'); click('rec-rcp-sample:clear'); click('rec-rcp-use'); const rcp = dialog();
+click('add'); click('rec-method:receipt'); run("recPanel('rcp-clear')"); click('rec-rcp-photo:library'); click('rec-rcp-use'); const rcp = dialog();
 console.log(JSON.stringify({rcp}));
 """)
         self.assertIn('Not sent: account numbers, other spaces, and your records', data['rcp'])
@@ -8380,7 +8383,7 @@ console.log(JSON.stringify({buttons: qa('[role="dialog"] .rec-stackbtns button')
         data = browser(AI_DEVICE + """
 run('REC.sync = false');
 click('add'); click('rec-method:voice');
-const html = q('[role="dialog"]').innerHTML, order = [html.indexOf('class="rec-voice"'), html.indexOf('rec-seg2')];
+const html = q('[role="dialog"]').innerHTML, order = [html.indexOf('class="rec-voice"'), html.indexOf('rec-ctx')];
 const idle = {dock: q('.rec-dock #rec-voice-go').textContent, action: q('#rec-voice-go').dataset.action, disc: q('.rec-disc').getAttribute('aria-hidden'), focus: page.document.activeElement.id};
 click('rec-voice-start'); click('rec-mic-allow');
 const live = {dock: q('.rec-dock #rec-voice-go').textContent, action: q('#rec-voice-go').dataset.action, samples: qa('[data-action^="rec-voice-sample:"]').length};
@@ -8391,7 +8394,7 @@ console.log(JSON.stringify({order, idle, live}));
         self.assertEqual(data['idle']['disc'], 'true')
         self.assertEqual(data['idle']['focus'], 'rec-voice-go')
         self.assertEqual((data['live']['dock'], data['live']['action'], data['live']['samples']), ('Stop', 'rec-voice-stop', 0))
-        self.assertTrue(0 < data['order'][0] < data['order'][1], 'the sample picker follows the real control')
+        self.assertTrue(0 < data['order'][0] < data['order'][1], 'the saving context follows the real control')
 
     def test_an_import_row_with_a_missing_rate_has_a_placeholder_and_an_inline_fix_button(self):
         data = browser(S8_PRELUDE + """

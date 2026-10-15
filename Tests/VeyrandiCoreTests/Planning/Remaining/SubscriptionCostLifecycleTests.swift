@@ -51,7 +51,7 @@ struct SubscriptionCostLifecycleTests {
                 try SubscriptionTerms(
                     metadata: Self.metadata(finance, state: state),
                     subscription: .init(spaceID: space, id: subscription.id),
-                    effective: FinancialDateRange(start: start, end: end),
+                    effective: FinancialDateRange(start: start, end: end), currency: .usd,
                     charge: EstimateRange(low: money, target: money, high: money)))
         }
 

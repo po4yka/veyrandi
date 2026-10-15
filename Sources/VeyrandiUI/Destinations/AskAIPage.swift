@@ -10,6 +10,8 @@
         @Environment(\.nativeAnalysisSession) private var session
         @Environment(\.scenePhase) private var scenePhase
         @Environment(\.nativePalette) private var palette
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
         @State private var language = NativeAnalysisLanguage.english
         @State private var question = NativeAnalysisQuestion.overview
         @State private var units: Set<EntityID<AccountUnit>> = []
@@ -23,6 +25,11 @@
         var body: some View {
             ScrollViewReader { proxy in
                 content
+                    .onChange(of: session?.delivery == nil) {
+                        if session?.delivery == nil, session?.prepared == nil, session?.isRunning == false {
+                            proxy.scrollTo("native.analysis.context", anchor: .top)
+                        }
+                    }
                     .onChange(of: session?.prepared?.manifestID) {
                         if let fact = session?.prepared?.facts.first {
                             proxy.scrollTo(fact.id, anchor: .top)
@@ -72,12 +79,24 @@
                     if session.isRunning { running(session) }
                     if let delivery = session.delivery {
                         NativeAnalysisDeliverySection(delivery: delivery, retry: retryHistory)
+                        if session.canBeginNewRequest { newRequest(session) }
                     }
                     if session.failure != nil || invalid { failure }
                     NativeAnalysisHistorySection(session: session)
                 } else {
                     Text.shell("Analysis could not be opened.")
                 }
+            }
+        }
+
+        private func newRequest(_ session: NativeAnalysisSession) -> some View {
+            Section {
+                Button {
+                    if session.beginNewRequest() { consent = false; invalid = false }
+                } label: {
+                    Text.shell("New account summary")
+                }
+                .accessibilityIdentifier("native.analysis.newRequest")
             }
         }
 
@@ -103,9 +122,10 @@
                         Toggle(isOn: selection(unit.id)) {
                             VStack(alignment: .leading) {
                                 Text(
-                                    verbatim: read.ledger.accounts.first(where: { $0.id == unit.account.id })?.name
-                                        ?? "")
-                                Text(verbatim: unit.currency.code).font(.caption).foregroundStyle(.secondary)
+                                    verbatim: NativeAnalysisAccountPresentation.name(
+                                        read.ledger.accounts.first(where: { $0.id == unit.account.id })?.name ?? "",
+                                        hidden: hidden, locale: locale))
+                                Text(verbatim: unit.currency.code).font(.caption).foregroundStyle(Color.primary)
                             }
                         }
                         .accessibilityIdentifier("native.analysis.unit.\(unit.id.rawValue)")
@@ -120,6 +140,7 @@
                     action: review)
             } header: {
                 Text.shell("Choose account context").accessibilityIdentifier("native.analysis.context")
+                    .id("native.analysis.context")
             } footer: {
                 VStack(alignment: .leading, spacing: 4) {
                     if units.isEmpty { Text.shell("Choose at least one account.") }

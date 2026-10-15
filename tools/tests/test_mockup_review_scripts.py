@@ -134,8 +134,39 @@ class RenderAuditTests(unittest.TestCase):
                        pseudo={"::after": {"content": '""', "position": "absolute", "pointerEvents": "auto",
                                            "top": "-6px", "right": "-6px", "bottom": "-6px", "left": "-6px"}})
         self.assertEqual(checks(run_audit(app(glyph)), "small-target"), [])
-        static = dict(glyph, style={"position": "static"})
-        self.assertEqual(len(checks(run_audit(app(static)), "small-target")), 1)
+        plain = button(10, 10, 32, 32)
+        self.assertEqual(len(checks(run_audit(app(plain)), "small-target")), 1)
+        flat = dict(glyph, pseudo={"::after": dict(glyph["pseudo"]["::after"], pointerEvents="none")})
+        self.assertEqual(len(checks(run_audit(app(flat)), "small-target")), 1)
+
+    def test_pseudo_box_of_a_static_control_is_placed_against_the_positioned_ancestor(self):
+        pseudo = {"::after": {"content": '""', "position": "absolute", "pointerEvents": "auto",
+                              "top": "0px", "right": "0px", "bottom": "0px", "left": "0px"}}
+        tile = {"attrs": {"class": "tile"}, "rect": [0, 10, 400, 64], "style": {"position": "relative"},
+                "children": [button(10, 20, 166, 32, "Top spending", pseudo=pseudo)]}
+        self.assertEqual(checks(run_audit(app(tile)), "small-target"), [])
+        bare = dict(tile, style={"position": "relative"}, children=[button(10, 20, 166, 32, "Top spending")])
+        small = checks(run_audit(app(bare)), "small-target")
+        self.assertEqual([(f["width"], f["height"]) for f in small], [(166, 32)])
+
+    def test_pseudo_box_starts_inside_the_border_of_its_containing_block(self):
+        pseudo = {"::after": {"content": '""', "position": "absolute", "pointerEvents": "auto",
+                              "top": "0px", "right": "0px", "bottom": "0px", "left": "0px"}}
+        border = {"position": "relative", "borderLeftWidth": "2px", "borderRightWidth": "2px",
+                  "borderTopWidth": "2px", "borderBottomWidth": "2px"}
+        tile = {"rect": [0, 0, 104, 104], "style": border, "children": [button(10, 10, 20, 20, "Glyph", pseudo=pseudo)]}
+        report = run_audit(app(tile, button(100, 0, 44, 44, "Next")))
+        self.assertEqual(checks(report, "small-target"), [])
+        self.assertEqual([(f["width"], f["height"]) for f in checks(report, "overlap")], [(2, 42)])
+
+    def test_pseudo_box_follows_its_translate_transform(self):
+        pseudo = {"::after": {"content": '""', "position": "absolute", "pointerEvents": "auto",
+                              "top": "10px", "right": "-34px", "bottom": "-34px", "left": "10px",
+                              "transform": "matrix(1, 0, 0, 1, -22, -22)"}}
+        glyph = button(100, 100, 20, 20, "Glyph", style={"position": "relative"}, pseudo=pseudo)
+        report = run_audit(app(glyph, button(60, 90, 44, 44, "Neighbor")))
+        self.assertEqual(checks(report, "small-target"), [])
+        self.assertEqual([(f["width"], f["height"]) for f in checks(report, "overlap")], [(16, 42)])
 
     def test_nested_action_uses_the_outer_target(self):
         inner = {"tag": "span", "attrs": {"data-action": "edit"}, "rect": [12, 12, 10, 10]}
@@ -148,6 +179,47 @@ class RenderAuditTests(unittest.TestCase):
         overlap = checks(report, "overlap")
         self.assertEqual(len(overlap), 1)
         self.assertEqual(overlap[0]["width"], 14)
+
+    def test_content_that_scrolls_under_floating_chrome_is_no_overlap(self):
+        bar = {"attrs": {"class": "tabbar"}, "rect": [21, 790, 360, 62], "style": {"position": "absolute"},
+               "children": [button(30, 795, 80, 54, "Overview")]}
+        dock = {"attrs": {"class": "dock"}, "rect": [0, 800, 402, 74], "style": {"position": "fixed"},
+                "children": [button(20, 810, 360, 54, "Continue")]}
+        for overflow in ("auto", "scroll"):
+            scroller = {"attrs": {"class": "scroll"}, "rect": [0, 0, 402, 874], "style": {"position": "absolute", "overflowY": overflow},
+                        "children": [button(20, 780, 360, 44, "Row")]}
+            with self.subTest(overflow=overflow):
+                self.assertEqual(checks(run_audit(app(scroller, bar)), "overlap"), [])
+                self.assertEqual(checks(run_audit(app(bar, scroller)), "overlap"), [])
+                self.assertEqual(checks(run_audit(app(scroller, dock)), "overlap"), [])
+        docked = {"attrs": {"class": "dock"}, "rect": [0, 800, 402, 74], "children": [button(20, 810, 360, 54, "Continue")]}
+        self.assertEqual(checks(run_audit(app(scroller, docked)), "overlap"), [])
+        other = {"attrs": {"class": "other"}, "rect": [0, 790, 402, 84], "style": {"overflowY": "auto"},
+                 "children": [button(30, 795, 80, 54, "Other")]}
+        self.assertEqual(len(checks(run_audit(app(scroller, other)), "overlap")), 1)
+
+    def test_content_that_scrolls_under_a_sticky_header_is_no_overlap(self):
+        for position in ("sticky", "fixed"):
+            with self.subTest(position=position):
+                header = {"attrs": {"class": "head"}, "rect": [0, 100, 402, 44], "style": {"position": position},
+                          "children": [button(20, 100, 120, 44, "Accounts")]}
+                scroller = {"attrs": {"class": "scroll"}, "rect": [0, 0, 402, 874], "style": {"position": "absolute", "overflowY": "auto"},
+                            "children": [header, button(20, 120, 360, 44, "Row")]}
+                self.assertEqual(checks(run_audit(app(scroller)), "overlap"), [])
+        badge = {"attrs": {"class": "badge"}, "rect": [0, 100, 402, 44], "style": {"position": "absolute"},
+                 "children": [button(20, 100, 120, 44, "Badge")]}
+        scroller["children"][0] = badge
+        self.assertEqual(len(checks(run_audit(app(scroller)), "overlap")), 1)
+
+    def test_targets_in_one_chrome_in_one_scroller_or_in_two_scrollers_still_overlap(self):
+        bar = {"attrs": {"class": "toolbar"}, "rect": [0, 60, 402, 54], "style": {"position": "absolute"},
+               "children": [button(10, 60, 60, 44, "Back"), button(50, 60, 60, 44, "Add")]}
+        self.assertEqual(len(checks(run_audit(app(bar)), "overlap")), 1)
+        for position in ("absolute", "fixed"):
+            scroller = {"rect": [0, 0, 402, 874], "style": {"position": position, "overflowY": "auto"},
+                        "children": [button(20, 120, 360, 44, "One"), button(20, 140, 360, 44, "Two")]}
+            with self.subTest(position=position):
+                self.assertEqual(len(checks(run_audit(app(scroller)), "overlap")), 1)
 
     def test_hidden_and_off_frame_targets_are_ignored(self):
         report = run_audit(app(
@@ -185,6 +257,48 @@ class RenderAuditTests(unittest.TestCase):
         self.assertEqual((report["targets"], report["scrims"]), (1, 1))
         self.assertIn('"Close"', checks(report, "small-target")[0]["element"])
 
+    def sheet(self, *children, rect=(0, 400, 402, 474), modal=True):
+        attrs = {"class": "preview-sheet", "role": "dialog"}
+        if modal:
+            attrs["aria-modal"] = "true"
+        dialog = {"attrs": attrs, "rect": list(rect), "children": list(children)}
+        return {"attrs": {"class": "preview-backdrop", "data-action": "close"}, "rect": [0, 0, 402, 874], "children": [dialog]}
+
+    def test_targets_behind_an_open_sheet_are_not_visible(self):
+        behind = button(20, 420, 120, 44, "Row")
+        close = button(300, 410, 44, 44, "Close")
+        report = run_audit(app(behind, self.sheet(close)))
+        self.assertEqual((report["targets"], report["scrims"]), (1, 1))
+        self.assertEqual(checks(report, "overlap"), [])
+        closed = run_audit(app(behind, close))
+        self.assertEqual(closed["targets"], 2)
+        plain = run_audit(app(behind, self.sheet(close, modal=False)))
+        self.assertEqual(plain["targets"], 2)
+
+    def test_an_open_dialog_element_also_covers_the_page(self):
+        dialog = {"tag": "dialog", "attrs": {"open": ""}, "rect": [20, 300, 360, 200], "children": [button(30, 310, 44, 44, "OK")]}
+        report = run_audit(app(button(20, 320, 120, 44, "Row"), dialog))
+        self.assertEqual(report["targets"], 1)
+
+    def test_a_sheet_outside_the_frame_does_not_cover_the_page(self):
+        sliding = self.sheet(button(300, 1300, 44, 44, "Close"), rect=(0, 1290, 402, 474))
+        report = run_audit(app(button(20, 420, 120, 44, "Row"), sliding))
+        self.assertEqual(report["targets"], 1)
+
+    def test_the_topmost_sheet_covers_the_sheet_below(self):
+        lower = self.sheet(button(20, 420, 120, 44, "Lower"))
+        upper = self.sheet(button(20, 440, 30, 30, "Upper"))
+        report = run_audit(app(lower, upper))
+        self.assertEqual((report["targets"], report["scrims"]), (1, 1))
+        self.assertEqual([f["element"] for f in checks(report, "small-target")], ['button "Upper"'])
+
+    def test_animations_that_still_run_are_counted(self):
+        report = run_audit(app(button(10, 10, 44, 44)), {"animations": [
+            {"playState": "running"}, {"playState": "running", "iterations": 3}, {"playState": "finished"},
+            {"playState": "running", "iterations": "Infinity"}, {"playState": "running", "outside": True}]})
+        self.assertEqual(report["animating"], 2)
+        self.assertEqual(run_audit(app(button(10, 10, 44, 44)))["animating"], 0)
+
     def test_a_dim_beside_a_menu_is_no_overlap(self):
         dim = {"attrs": {"class": "menu-dim", "data-action": "menu-close"}, "rect": [0, 0, 402, 874]}
         report = run_audit(app(dim, button(200, 100, 180, 44, "Hide amounts")))
@@ -195,6 +309,21 @@ class RenderAuditTests(unittest.TestCase):
         label = {"attrs": {"class": "cap", "aria-hidden": "true"}, "rect": [0, 100, 100, 20], "scroll": [150, 100, 20, 20],
                  "style": {"overflowX": "hidden", "pointerEvents": "none"}}
         self.assertEqual(len(checks(run_audit(app(label)), "clipped")), 1)
+
+    def test_visually_hidden_text_is_not_clipped_text(self):
+        hidden = {"attrs": {"class": "vh"}, "rect": [0, 100, 1, 1], "scroll": [150, 1, 20, 1],
+                  "style": {"position": "absolute", "overflowX": "hidden", "overflowY": "hidden"}, "text": "Close"}
+        self.assertEqual(checks(run_audit(app(hidden)), "clipped"), [])
+        padded = dict(hidden, rect=[0, 100, 1, 13], scroll=[815, 1, 32, 13])
+        self.assertEqual(checks(run_audit(app(padded)), "clipped"), [])
+        emptied = dict(hidden, rect=[0, 100, 200, 20], scroll=[260, 200, 20, 20],
+                       style=dict(hidden["style"], clip="rect(0px, 0px, 0px, 0px)"))
+        self.assertEqual(checks(run_audit(app(emptied)), "clipped"), [])
+        open_box = dict(hidden, style={"position": "absolute"})
+        open_box["scroll"] = [150, 1, 20, 1]
+        self.assertEqual(checks(run_audit(app(open_box)), "clipped"), [])
+        big = dict(hidden, rect=[0, 100, 200, 20], scroll=[260, 200, 20, 20])
+        self.assertEqual(len(checks(run_audit(app(big)), "clipped")), 1)
 
     def test_minimum_and_root_are_options(self):
         report = run_audit(app(button(10, 10, 30, 30)), {"minimum": 28})
@@ -289,6 +418,70 @@ class RenderAuditTextTests(unittest.TestCase):
     def test_em_dash_guard_works_per_element(self):
         report = run_audit(app(text(0, 0, 300, 20, "—"), text(0, 40, 300, 20, "Paid Иван — rent")))
         self.assertEqual([f["element"] for f in checks(report, "em-dash")], ['span "—"'])
+
+    def test_visually_hidden_text_is_not_compared_or_measured_but_its_copy_is_read(self):
+        hide = {"position": "absolute", "overflowX": "hidden", "overflowY": "hidden"}
+        label = text(0, 100, 1, 1, "Great job!", textRects=[[0, 100, 60, 20]], style=dict(hide, fontSize="10px"))
+        report = run_audit(app(label, text(10, 105, 100, 20, "Groceries")))
+        self.assertEqual(checks(report, "text-overlap"), [])
+        self.assertEqual(checks(report, "small-text"), [])
+        self.assertEqual(len(checks(report, "exclamation")), 1)
+        self.assertEqual(len(checks(report, "slop-phrase")), 1)
+
+    def test_text_inside_a_visually_hidden_box_is_hidden_too(self):
+        hide = {"position": "absolute", "overflowX": "hidden", "overflowY": "hidden"}
+        child = text(0, 100, 60, 20, "Close sheet", style={"fontSize": "10px"})
+        box = {"attrs": {"class": "sr"}, "rect": [0, 100, 1, 1], "style": hide, "children": [child]}
+        report = run_audit(app(box, text(10, 105, 100, 20, "Groceries")))
+        self.assertEqual(checks(report, "text-overlap"), [])
+        self.assertEqual(checks(report, "small-text"), [])
+
+    def test_svg_text_is_measured_in_rendered_points(self):
+        label = text(0, 0, 40, 12, "Mon", tag="text", style={"fontSize": "12px"}, svg={"scale": 0.875})
+        small = checks(run_audit(app(label)), "small-text")
+        self.assertEqual([(f["element"], f["size"]) for f in small], [('text "Mon"', 10.5)])
+        at_review_scale = text(0, 0, 40, 12, "Mon", tag="text", style={"fontSize": "12px"}, svg={"scale": 0.4375})
+        self.assertEqual(checks(run_audit(app(at_review_scale, scale=0.5)), "small-text"), small)
+        plain = text(0, 0, 40, 12, "Mon", tag="text", style={"fontSize": "12px"}, svg={"scale": 1})
+        self.assertEqual(checks(run_audit(app(plain)), "small-text"), [])
+        html = text(0, 0, 40, 12, "Mon", style={"fontSize": "12px"})
+        self.assertEqual(checks(run_audit(app(html)), "small-text"), [])
+
+    def test_a_word_broken_across_lines_is_reported(self):
+        broken = text(0, 0, 60, 42, "10 categories", textRects=[[0, 0, 60, 20], [0, 22, 30, 20]],
+                      wordRects={"categories": [[20, 0, 40, 20], [0, 22, 30, 20]]})
+        report = run_audit(app(broken))
+        self.assertEqual([(f["check"], f["word"]) for f in report["findings"]], [("word-break", "categories")])
+        wrapped = text(0, 100, 300, 42, "You earned a lot", textRects=[[0, 100, 300, 20], [0, 122, 80, 20]])
+        self.assertEqual(checks(run_audit(app(wrapped)), "word-break"), [])
+        single = text(0, 200, 60, 20, "10 categories", wordRects={"categories": [[20, 200, 40, 20], [0, 222, 30, 20]]})
+        self.assertEqual(checks(run_audit(app(single)), "word-break"), [])
+
+    def test_a_number_broken_across_lines_is_reported_and_visually_hidden_text_is_not(self):
+        number = text(0, 0, 60, 42, "Total 3 410,00", textRects=[[0, 0, 60, 20], [0, 22, 30, 20]],
+                      wordRects={"410": [[30, 0, 30, 20], [0, 22, 10, 20]]})
+        self.assertEqual([f["word"] for f in checks(run_audit(app(number)), "word-break")], ["410"])
+        hide = {"position": "absolute", "overflowX": "hidden", "overflowY": "hidden"}
+        hidden = text(0, 0, 1, 1, "categories", textRects=[[0, 0, 40, 20], [0, 22, 30, 20]],
+                      wordRects={"categories": [[0, 0, 40, 20], [0, 22, 30, 20]]}, style=hide)
+        self.assertEqual(checks(run_audit(app(hidden)), "word-break"), [])
+
+    def test_the_literal_text_undefined_or_nan_is_reported(self):
+        report = run_audit(app(text(0, 0, 300, 20, "Settles the planned payment: due 0 undefined."),
+                               text(0, 40, 300, 20, "NaN%"), text(0, 80, 300, 20, "Banana and Nanny"),
+                               text(0, 120, 300, 20, "Undefined behavior"), text(0, 160, 300, 20, "€12.00"),
+                               text(0, 200, 300, 20, "XNaN and undefinedly")))
+        self.assertEqual([(f["check"], f["value"]) for f in report["findings"]],
+                         [("bad-value", "undefined"), ("bad-value", "NaN")])
+        hide = {"position": "absolute", "overflowX": "hidden", "overflowY": "hidden"}
+        spoken = run_audit(app(text(0, 0, 1, 1, "Balance NaN", style=hide)))
+        self.assertEqual([f["value"] for f in checks(spoken, "bad-value")], ["NaN"])
+
+    def test_a_tiny_box_that_does_not_clip_shows_its_text(self):
+        label = text(0, 100, 1, 1, "Overflowing", textRects=[[0, 100, 60, 20]], style={"position": "absolute", "fontSize": "10px"})
+        report = run_audit(app(label, text(10, 105, 100, 20, "Groceries")))
+        self.assertEqual(len(checks(report, "text-overlap")), 1)
+        self.assertEqual(len(checks(report, "small-text")), 1)
 
     def test_hidden_text_is_not_read(self):
         report = run_audit(app(text(0, 0, 300, 20, "Seamless!", style={"visibility": "hidden"})))

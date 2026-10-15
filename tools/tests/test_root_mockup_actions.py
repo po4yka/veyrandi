@@ -100,7 +100,7 @@ console.log(JSON.stringify({flowText, accounts, previous, restored:page.document
         self.assertIn('Difference', result['flowText'])
         self.assertIn('Everyday', result['accounts'])
         self.assertIn('Savings', result['accounts'])
-        self.assertIn('No demo data for Aug 2026', result['previous'])
+        self.assertIn('No records for Aug 2026', result['previous'])
         self.assertNotIn('€1,378.22', result['previous'])
         self.assertIn('€1,378.22', result['restored'])
 
@@ -125,16 +125,18 @@ console.log(JSON.stringify({review, same:original === page.document.getElementBy
 
     def test_customize_changes_first_block_and_cancel_keeps_order(self):
         result = browser("""
+const row = (id) => page.document.querySelector('[data-action="dash-row:' + id + '"]').click(); /* a move or Hide is an item of the row menu (audit OT-02) */
 page.document.querySelector('.btnf').click();
+row('week');
 require('node:assert').ok(page.document.querySelector('[data-action="dashboard:up:week"]'), 'Customize must offer reorder');
 page.document.querySelector('[data-action="dashboard:up:week"]').click();
-page.document.querySelector('[data-action="dashboard:hide:upcoming"]').click();
+row('upcoming'); page.document.querySelector('[data-action="dashboard:hide:upcoming"]').click();
 page.document.querySelector('[data-action="dashboard:add:subscriptions"]').click();
 page.document.querySelector('[data-action="dashboard-done"]').click();
 const lead = page.document.querySelector('.lead').textContent;
 const screen = page.document.getElementById('scroll').textContent;
 page.document.querySelector('[data-action="customize"]').click();
-page.document.querySelector('[data-action="dashboard:up:cashflow"]').click();
+row('cashflow'); page.document.querySelector('[data-action="dashboard:down:cashflow"]').click();
 page.document.querySelector('[data-action="close"]').click();
 console.log(JSON.stringify({lead, screen, canceled:page.document.querySelector('.lead').textContent}));
 """)
@@ -163,9 +165,9 @@ console.log(JSON.stringify({week, ai, answer, unavailable, back:page.document.ge
 """)
         self.assertIn('21–24 Sep', result['week'])
         self.assertIn('No AI provider is connected', result['ai'])
-        self.assertIn('Fixture response', result['answer'])
+        self.assertIn('Answer', result['answer'])
         self.assertIn('€1,378.22', result['answer'])
-        self.assertIn('Fixture response', result['unavailable'])  # a device question runs and shows the labelled fixture answer (P1 B6)
+        self.assertIn('Answer', result['unavailable'])  # a device question runs and shows the labelled fixture answer (P1 B6)
         self.assertIn('21–24 Sep', result['back'])
 
     def test_invalid_entry_and_cover_do_not_produce_success(self):

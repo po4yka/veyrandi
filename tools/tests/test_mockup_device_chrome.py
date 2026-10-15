@@ -186,7 +186,7 @@ return {topDelta: m.top - o.top, radius: cs.borderTopLeftRadius, paddingTop: cs.
 
 
 class MenuAndSheetTests(unittest.TestCase):
-    """iOS 27.0 native probe: the menu covers its button with 42 pt rows, leading symbols, and no separators;
+    """iOS 27.0 native probe: the menu covers its button with leading symbols and no separators (the probe measured 42 pt rows; the owner brief of 2026-10-14, audit OT-21, sets one 44 pt row in the shared menu component);
     the medium sheet is inset 8 pt with 38/54 pt corners over a 20 percent backdrop."""
 
     def test_more_menu_matches_the_native_menu(self):
@@ -194,7 +194,7 @@ class MenuAndSheetTests(unittest.TestCase):
         self.assertAlmostEqual(got['topDelta'], 0, delta=1)
         self.assertEqual((got['radius'], got['paddingTop'], got['paddingBottom']), ('31px', '10px', '10px'))
         for row in got['rows']:
-            self.assertAlmostEqual(row['height'], 42, delta=0.5)
+            self.assertAlmostEqual(row['height'], 44, delta=0.5)  # OT-21 (2026-10-14): one 44 pt target; the 2026-10 native probe measured 42
             self.assertEqual(row['separator'], 'none')
             self.assertAlmostEqual(row['glyphLeft'], 28, delta=4)
             self.assertAlmostEqual(row['labelLeft'], 66, delta=1.5)

@@ -108,7 +108,14 @@ extension SwiftDataLocalDataRegistry {
                 book: book, descriptor: destination.book, root: root, owner: owner)
             let origin = try NativeDataOriginalSource(
                 archiveID: review.archive.id, capturedAt: review.archive.capturedAt,
-                source: original.source, inputs: original.inputs, preferences: review.archive.preferences)
+                book: original, preferences: review.archive.preferences,
+                evidence: .init(
+                    protectedRestores: review.archive.protectedRestores.filter {
+                        $0.sourceSpaceID == nil || $0.sourceSpaceID == original.source.basis.spaceID
+                    },
+                    deliveryHistory: review.archive.deliveryHistory.filter {
+                        $0.facts.contains(where: { $0.basis.spaceID == original.source.basis.spaceID })
+                    }))
             try NativeLocalProvenanceDisk.install(
                 original.importedSources + [origin], book: destination.book, root: root)
         }

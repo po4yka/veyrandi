@@ -1,13 +1,13 @@
 # Veyrandi design
 
-Status: design baseline from the owner's interview on 2026-10-03, with owner
-decisions of 2026-10-04, 2026-10-05, and 2026-10-06.
+Status: design baseline from the owner's interview on 2026-10-03, with dated owner
+decisions through 2026-10-14.
 First release: iPhone and iPad. Visual direction: current native Apple design,
 with iOS 27 and iPadOS 27 as the design reference.
 
-This document defines the planned experience. The current app is a shell;
-the screens below are not implemented or runtime-validated. The owner decisions
-are explicit. Details marked **Design default** are selected to make the baseline
+This document defines the planned experience. The app implements part of it with
+native flows; a screen counts as validated only when its own check says so. The
+owner decisions are explicit. Details marked **Design default** are selected to make the baseline
 concrete and can be refined without replacing the owner decisions.
 
 ## 1. Product purpose and confirmed decisions
@@ -16,7 +16,9 @@ Veyrandi helps a person understand their overall financial position and cash flo
 where money goes, and what spending means in a personal context. It includes
 expenses, income, investments, subscriptions, planning, and AI-supported analysis.
 The tone is curious and lively. Clear data, interesting comparisons, expressive
-graphics, and responsive motion work together.
+graphics, and responsive motion work together. Test for the tone of copy: an insight
+names one specific fact with its period and basis, uses no judging word, and follows
+the copy rules of section 2.
 
 | Area | Owner decision |
 | --- | --- |
@@ -52,34 +54,9 @@ graphics, and responsive motion work together.
 | Protection | Normal opening; optional lock and quick sensitive-data hiding |
 | Cash flow block | Income, expense, and difference summary with Flow / Over time views; Over time first on Overview (2026-10-06) |
 
-On 2026-10-04 the owner accepted refinements from the design reference research.
-The owner also removed gradients from in-app surfaces (the Gradients row above); this
-removal replaces the gradient refinement. The sections below mark these decisions
-**Owner decision (2026-10-04)**.
-
-On 2026-10-05 the owner accepted decisions from a reference study. They cover
-neutral-first color, concentric corners, the chart language of section 5, the
-system surfaces of section 3, and answers to twelve open questions. The sections
-below mark them **Owner decision (2026-10-05)**. Neutral first changes where the
-palette shows. The palette colors controls, the current period of a trend line, and
-context covers. It colors no other chart marks or content blocks.
-
-On 2026-10-06 the owner accepted four decisions from a reference study of calm,
-native tracker apps: the summary sentence card (section 4), Over time as the first
-Cash flow mode on Overview (section 5), one tint hue in both appearances (section 9),
-and Geist only for hero figures and summary sentences (section 2). The sections
-below mark them **Owner decision (2026-10-06)**. After a native prototype on the same
-date, the owner also accepted the chip fit rule and the hidden-mode rule of section
-4. Later the same day, the owner kept the Overview difference as a hero figure,
-accepted the block content rule (section 4), and added story pages to the product
-scope (section 7). The contrast decision of the same date is replaced on 2026-10-13.
-
-On 2026-10-13 the owner accepted a rebuilt color system (section 9): four muted
-palettes with Slate as the default, tuned secondary label colors, a new category
-identity set, Increase Contrast values, and contrast floors with a failing gate
-(sections 9 and 11). It replaces the palettes of 2026-10-06 and 2026-10-08, the
-contrast decision of 2026-10-06, and the hue reasoning of the Fees decision of
-2026-10-12.
+Each section marks its owner decisions as **Owner decision (date)** and keeps them in
+force. The [decision log](docs/design/decision-log.md) lists by date what each round of
+decisions covered, from 2026-10-03 to 2026-10-14.
 
 The [product decisions](docs/product-decisions.md) record full-scope defaults and
 conditional service gates. Account balances can be negative and multi-currency;
@@ -95,9 +72,9 @@ feature ready for release. The [development workflow](docs/development-workflow.
 requires bounded implementation specifications and observed tests.
 
 The [root-screen mockup](docs/design/mockups/root-screens.html) of 2026-10-07 shows
-the five root screens on iPhone: one grouped-background lead sheet with the large title,
+the five root screens on iPhone. Each has one grouped-background lead sheet with the large title,
 the period control, the hero figure, the summary sentence where section 4 allows one,
-and the chart, then plain sections with inset hairlines. The sheet is the surface of the
+and the chart. Plain sections with inset hairlines follow. The sheet is the surface of the
 first block in the Customize order. The owner accepted restrained sticker accents
 on 2026-10-08; Slate is the default palette since 2026-10-13. Paper remains the default lead surface;
 the Ink variant remains a proposal. The daily Over time chart with income dots
@@ -134,7 +111,10 @@ the card caption and state word styles, and the Geist display styles `heroLead`,
 `summaryCardChip`.
 Native navigation, system-owned controls, and SF Symbols retain system typography
 and behavior. Keep native glyph fallback enabled for scripts outside the bundled
-font coverage.
+font coverage. **Design default:** Geist has no glyph for the narrow no-break space
+(U+202F) and none for the lari sign (₾). A test renders a hero figure and a
+percent in Russian and in GEL and checks that the fallback font supplies both
+glyphs without a change of line height or a visible gap.
 **Design default:** emphasize a main amount with size and weight,
 use aligned digits where figures are compared, and keep currency and period
 visible. Use short, useful copy. A lively insight explains something specific;
@@ -146,7 +126,7 @@ shows its digits in Geist Bold with tabular figures. **Owner decision (2026-10-1
 a compact Overview tile figure is not a hero figure. It uses the system font,
 semibold, with tabular figures, so that the tiles do not compete with the lead hero.
 The currency symbol or code of a hero figure is
-smaller, at about 0.6 of the digit size, in Medium weight. It uses the caption color
+smaller, at 0.58 of the digit size, in Medium weight. It uses the caption color
 (`--cap`) for financial text. The secondary label color (`--label2`) is also
 suitable; both meet the text floor (section 9). It sits on the digit baseline.
 The locale sets the order, for example
@@ -161,11 +141,10 @@ repeat it.
 **Owner decision (2026-10-07):** the sign uses the size, weight, and color of the
 digits; a negative sign is U+2212. A hero is 48 points on a lead sheet and 34 points
 on a card in the page. **Design default:** both sizes scale with the Large Title
-text style.
+text style. **Exception:** a widget hero is 34 points on a small widget and 36 points
+on a medium or large widget (section 16).
 
-**Owner decision (2026-10-05):** Veyrandi has no global setting that hides minor units.
-Lists and details show exact values. A compact surface, such as a widget or a chart
-axis, can show whole units; its accessible value stays exact.
+Number formats follow the rules in Number display below.
 
 **Design default for copy:** a status banner has a title of two or three words and
 one action, for example "Moved to Trash · Undo". It stays until the next action or a
@@ -182,9 +161,59 @@ period, a colon, a comma, or a separator dot (·). For a range of dates, use the
 of the date interval formatter. Russian text keeps the dash that its grammar needs.
 This rule is for app text; a label that the system supplies keeps its own case.
 
+**Fixed English names.** These names keep their capital letter in running English
+text, so a test can check the rule. The list is the test source; add a name here when
+a screen, block, or place gets one.
+
+- Product and system: Veyrandi, Face ID, Settings, Trash, Customize, Ask AI.
+- Destinations: Overview, Transactions, Planning, Capital, Analytics.
+- Blocks: Cash flow, Accounts, Upcoming, Categories, Context, Insights, Plans, Week,
+  Top spending, Net worth, Liabilities, Assets, Goal. Use these names everywhere. The
+  block and its tile are Liabilities, never Debts. The tile of the first goal is Goal.
+  A single item is a debt or a goal in lower case.
+- Chart modes and views: Flow, Over time, Planned, Recorded.
+- Status words: Estimate, Incomplete, Planned, Deficit, Over, Reached.
+- Palettes: Slate, Sage, Stone, Graphite.
+
 The technical identity is `Veyrandi`, with bundle identifier
 `dev.po4yka.veyrandi`. SDK availability and the deployment floor remain manifest
 concerns. An iOS 27 visual reference does not itself change supported OS versions.
+
+### Number display
+
+The [numerical contracts](docs/numerical-contracts.md) own arithmetic, conversion,
+and the one rounding step. The `ios-amount-display` skill turns these rules into
+SwiftUI. Percent rules are in section 4. This subsection owns how a figure looks.
+
+**Owner decision (2026-10-05):** Veyrandi has no global setting that hides minor units.
+Lists and details show exact values. A compact surface, such as a widget or a chart
+axis, can show whole units; its accessible value stays exact.
+
+**Design defaults:**
+
+- Minor units: the currency sets them, not the locale. EUR has 2, JPY has 0, and KWD
+  has 3. An exact figure shows every minor unit of its currency.
+- Whole units: the domain rounds once to a whole unit, half-even, and the view never
+  rounds. A value of 65.87 shows as 66 on a compact surface. A whole-unit figure is
+  not an estimate and has no "≈". Its accessible value is exact.
+- Zero: zero is a value and has no sign. A value that rounds to zero at the shown
+  precision shows as 0.00 or 0, never as "−0.00".
+- Large values: no abbreviation such as "1.2M". A figure shows every digit that the
+  domain accepts, with the group separators of the locale.
+- Shrink floor: a hero figure shrinks as one unit to 0.7 of its size. Below that, a
+  compact surface shows whole units, and a lead sheet or a detail keeps shrinking to
+  the Body size. A figure never truncates or wraps.
+- Symbol or code: the locale sets the symbol and its position. Use the ISO code when
+  one screen shows two currencies that share a symbol, or when the symbol is
+  ambiguous in the locale.
+
+**Owner decision (2026-10-14, estimates):** every estimated or converted figure
+carries "≈" before the whole figure, including a leading sign or currency symbol.
+A no-break space follows it, for example "≈ €66.00" and "≈ 66,00 €". The word
+Estimate appears once, as the state word in the hero caption of a screen or card.
+The detail of that caption says why the figure is an estimate. A sentence, a row, a tile,
+and a chart label use "≈" and do not repeat "estimated" or "Estimate". The accessible
+value says "about" before the amount. Planned keeps its own word (section 5).
 
 ### Icon roles
 
@@ -265,22 +294,22 @@ insights. Show a useful empty state where input is missing. Optional investment,
 subscription, and other blocks are available through customization. Their lack of
 data must not become a fabricated financial result.
 
-| Block | Main result | Presentation |
-| --- | --- | --- |
-| Cash flow | Income, expense, difference for a selected period | Summary sentence and two chart modes |
-| Accounts | Named balances with currencies | Compact readable rows |
-| Upcoming payments | What is due, when, and why | Compact event list |
-| Categories | Where spending is concentrated | Share strip, ranked rows, and exact values |
-| Context | Cost, budget, and progress of a trip or event | Expressive cover and summary |
-| Insights | One supported personal observation | Fact, visual explanation, detail action |
-| Capital | Reviewed assets, liabilities, and net worth | Optional summary and trend |
-| Plans | Budget or goal position | Optional progress and next action |
-| Week | This week's recorded expense and the change from the same days of last week | Compact tile: daily columns on tracks |
-| Top spending | Where this week's money went | Compact tile: a ring of category segments with the top category's symbol inside and a short legend |
-| Net worth | This month's change, split into cash flow and valuation | Compact tile: monthly change columns |
-| Liabilities | What is owed, its change since the first snapshot, and the next payment | Compact tile: the amount owed, the change in words, and a trend line |
-| Assets | The asset mix as shares that add up to 100% | Compact tile: a neutral share strip and rows |
-| Goal | The progress of the first goal and its next step | Compact tile: the saved amount of its target, a progress ring with what is left, and the next contribution |
+| Block | Main result | Presentation | Follows the period control |
+| --- | --- | --- | --- |
+| Cash flow | Income, expense, difference for a selected period | Summary sentence and two chart modes | Yes: the selected period |
+| Accounts | Named balances with currencies | Compact rows: name, balance, currency | No: balances as of today |
+| Upcoming payments | What is due, when, and why | Compact event list | No: its own scope line, for example the next 14 days |
+| Categories | Where spending is concentrated | Share strip, ranked rows, and exact values | Yes: the selected period |
+| Context | Cost, budget, and progress of a trip or event | Expressive cover and summary | No: the dates of the context |
+| Insights | One supported personal observation | Fact, visual explanation, detail action | No: each insight names its own basis |
+| Capital | Reviewed assets, liabilities, and net worth | Optional summary and trend | No: as of today |
+| Plans | Budget or goal position | Optional progress and next action | No: the period of the budget or goal |
+| Week | This week's recorded expense and the change from the same days of last week | Compact tile: daily columns on tracks | Yes: the last week of the selected period |
+| Top spending | Where this week's money went | Compact tile: a ring of category segments with the top category's symbol inside and a short legend | Yes: the same week as Week |
+| Net worth | This month's change, split into cash flow and valuation | Compact tile: monthly change columns | Yes: the change in the selected month |
+| Liabilities | What is owed, its change since the first snapshot, and the next payment | Compact tile: the amount owed, the change in words, and a trend line | No: as of today |
+| Assets | The asset mix as shares that add up to 100% | Compact tile: a neutral share strip and rows | No: as of today |
+| Goal | The progress of the first goal and its next step | Compact tile: the saved amount of its target, a progress ring with what is left, and the next contribution | No: the goal has its own dates |
 
 **Owner request (2026-10-11):** compact tiles follow Cash flow in the initial
 arrangement, two in a row, and each answers its own question (audit 2026-10-11).
@@ -296,6 +325,13 @@ sizes the tiles use one column. Customize treats each tile as a block. The Top
 spending ring is an exception to the chart defaults of section 5, and the
 accessible label lists every category.
 
+**Owner decision (2026-10-14, tile scope):** the Overview follows its one period
+control, and the last column of the block table states which blocks follow it. Week
+shows the last week of the selected period, which is the current week when the
+period is current. Top spending shows the same week. Net worth shows the change in
+the selected month. The words "this week" and "this month" in this section mean
+these scopes. The other blocks keep their own scope and say so in their scope line.
+
 **Design default:** a tile title is a heading, like a section title, and its one
 button opens the detail: Week the daily records, Top spending the week's
 categories, Net worth the snapshots, Liabilities and Assets their rows as on
@@ -307,12 +343,24 @@ Reached with a check, and its percent stays exact.
 whole percents, and the parts of one total add up to 100% (largest remainder). The
 full category views keep two decimals: the Categories block with its strip and
 rows, a category page, Analytics, the insights, and the sheets that a tile opens.
-One percent sign serves every view: a narrow no-break space before it in Russian.
 **Owner decision (2026-10-12):** outside the full category views, a percent on a
 secondary line, a caption, or a change label, such as a share of assets or a price
 change, shows whole percents.
-Its accessible value and its detail keep the exact value. The parts of one total
-still add up to 100% (largest remainder).
+**Owner decision (2026-10-14, percent rules):** this decision resolves the conflict
+between the rules above and the spoken-percent rule of section 5. It replaces the
+exact accessible value of the decision of 2026-10-12.
+
+- Compact surfaces show whole percents: the Overview tiles, the widgets, and a
+  percent on a secondary line, a caption, or a change label. The parts of one total
+  add up to 100 by the largest remainder method.
+- Full views show two decimals: the Categories block, a category page, Analytics, the
+  insights, and the sheets that a tile opens. The parts of one total add up to 100.00
+  by the largest remainder method at 0.01.
+- The spoken value equals the shown value. The detail shows the exact ratio.
+- One percent sign rule serves every view: in Russian, a narrow no-break space
+  (U+202F) sits between the number and the sign, and in English no space does. A
+  test records the string that the platform formatter gives for Russian. Where the
+  formatter gives another space, one shared function sets U+202F.
 
 **Design default:** the normal, hidden, and empty Overview use one arrangement.
 Each block has a version for each mode, or none when the mode has nothing true to
@@ -320,7 +368,8 @@ show. Cash flow leads when it is first in the order and is a section otherwise, 
 every mode. In hidden mode the tiles keep their column and ring tracks and show no
 figure, share, direction, or category name. An empty period keeps the blocks whose
 values do not come from its records: Accounts, Upcoming, the context, Net worth,
-Assets, the goal, and Debts. Week and Top spending show their empty states.
+Assets, the goal, and Liabilities. Week and Top spending show their empty states
+when their week has no records, also on a past period.
 
 Expose a visible Customize action. In edit mode, offer Add, Hide, and Reorder.
 Drag has a clear handle and soft settling feedback. Menu-based movement and
@@ -357,7 +406,7 @@ a story page (section 7) is its own form.
 Rows or a chart follow it. The
 [Difference card mockup](docs/design/mockups/difference-card.html) of 2026-10-07
 shows the Overview hero and its sentence in every value, period, state, locale,
-text size, and surface case, and adds proposals for sticker styles and kinds,
+text size, and surface case. It also adds proposals for sticker styles and kinds,
 sentences with several stickers, and card surface styles.
 The [card use cases mockup](docs/design/mockups/card-use-cases.html) of 2026-10-07
 shows the same card on Planning, Capital, a trip, and an insight; stickers outside a
@@ -379,11 +428,11 @@ sentence; system surfaces; and proposals for count, percent, days, and pace hero
   **Owner decision (2026-10-07):** when two categories share the largest amount, the
   sentence names both in the label color and shows no chip.
 - Type: Geist SemiBold in the Title 2 text style (22 points at the default size),
-  with a line height of about 1.2. An amount in a sentence uses the sentence size
+  with a line height of 1.2. An amount in a sentence uses the sentence size
   and weight, with its currency at the same size; the hero figure style applies
   to a standalone figure only. All data spans use the label color, income
   included. The chart and the rows below the sentence carry the positive color. A
-  chip uses Geist Medium at about 0.86 of the sentence size. **Owner decision
+  chip uses Geist Medium at 0.86 of the sentence size. **Owner decision
   (2026-10-07):** on a card in the page, the sentence uses the Title 3 text style
   (20 points).
 - Chip: a capsule around an icon and short text, with its height set by the line.
@@ -411,6 +460,10 @@ sentence; system surfaces; and proposals for count, percent, days, and pace hero
   its month. A count is its own plural phrase. **Owner decision (2026-10-07):** the
   Incomplete sentence names the records with a count phrase that no verb depends on:
   "The expense is incomplete: no current rate for 1 record in GEL."
+  **Owner decision (2026-10-14):** when an amount follows a chip, the connector is a
+  colon flush to the chip, in English and in Russian: "The largest share went to
+  Housing: €752.50." The chip is Housing. No dash and no comma take the place of the
+  colon.
 - Accessibility: VoiceOver reads the sentence as one element with exact values,
   without icon names. The sentence wraps at all Dynamic Type sizes. Names and
   amounts in a sentence do not truncate. At accessibility sizes a chip can move to
@@ -419,8 +472,8 @@ sentence; system surfaces; and proposals for count, percent, days, and pace hero
   that names the subject and states that amounts are hidden. It removes amounts,
   signs, and direction words. It does not name a category or another entity by
   rank, so it shows no chip.
-- States: empty, partial (Incomplete), estimate (the word Estimate), and error each
-  have their own sentence. A period without records shows the state word No records
+- States: empty, partial (Incomplete), estimate (the hero caption Estimate, and "≈"
+  on the figures, as in Number display), and error each have their own sentence. A period without records shows the state word No records
   in place of the hero. **Owner decision (2026-10-07):** a future month without
   records does the same.
 - Motion: when a value changes, only the changed digits roll, as in Amount update
@@ -489,7 +542,8 @@ In hidden mode, the Difference node and the shortfall node show as one neutral n
 tall as its label or its node, and both are centered in that row; the plot can
 grow by a quarter before the nodes shrink. Flow, its list, the Categories strip,
 and the Top spending ring use one grouping: the four largest categories and Other,
-and a single leftover category stays its own part.
+and a single leftover category stays its own part. **Exception:** the large Cash flow
+widget shows the three largest categories and Other (section 16).
 
 **Owner decision (2026-10-11):** Over time shows the recorded expense of each day
 of the period as one ink column on a shared zero-based scale, in the idiom of a
@@ -509,43 +563,25 @@ chart needs no separate legend. The week chips are removed; Show as list stays a
 lists the days with records.
 
 **Owner decision (2026-10-11, interaction and motion):** a selection in Over time
-dims the other columns, drops a thin guide line from the top of the plot to the
-selected column, and splits that column into its categories in their category
+dims the other columns and drops a thin guide line from the top of the plot to the
+selected column. It splits that column into its categories in their category
 colors, largest at the bottom, with small surface gaps. An income day rings its
 dot. This replaces the quiet band for this chart. When the person switches to Over
 time or steps the period, the columns rise from the baseline one after another on
-the stagger token, and then the average and the dots fade in. A first view, a screen
+the stagger token. Then the average and the dots fade in. A first view, a screen
 visit, shown amounts, a selection, a scrub, or a hover replays nothing. Reduce Motion
 shows the chart at once.
 
 **Owner decision (2026-10-11, subscription plan):** the 12-month subscription plan is a
-radial plot with a By month and By subscription control. By month has 12 spokes,
-clockwise from the first month at 12 o'clock, and a smooth closed curve, because the
-year wraps. By subscription has one spoke per subscription, largest first, with a
-neutral mark as its label, and straight edges, because the items are separate. The
-scale is zero based with three hairline rings at round amounts. The values are planned,
-so the area uses the planned stripes in the ink over a faint ink base, with an ink
-outline and ink points. A spoke label is a button. The readout above the plot follows
-Over time: a small label, the large value, a dates line, and a line of parts. At rest
-it shows the average month and the largest month, or the largest subscription. A
-selection draws a thin ink guide on its spoke, enlarges its point, dims the other
-points, and shows the amount, the charge count, and the largest charge in the readout.
-A second tap clears it. The rows below stay the list equivalent. Hidden mode hides the
-plot.
+radial plot with a By month and By subscription control, a readout like Over time, and a
+list equivalent in the rows below. The full recipe is in
+[chart recipes](docs/design/chart-recipes.md#subscription-plan-owner-decision-2026-10-11).
 
 **Owner decision (2026-10-11, subscription review and cost views):** a Subscription
-review page lists, in order, the decisions of the next 60 days with a decide-by date,
-the check of this month's charges against records, the usage questions, Could save,
-overlaps, the charges of the next 60 days, and the paying accounts. Its states are
-words, never colors. The cost page adds, under the plan, a renewal calendar (12 month
-tiles with a dot per charge; a larger dot for a large charge; a bold month above the
-average), a charge stream (one row per subscription with a striped span, charge dots,
-and a price-change mark), months by type (stacked planned columns in ink
-strengths by rank, because types have no identity colors; the rows are the legend), a
-period comparison of the next 12 months with the last 12, the share of the month, a
-month or 12-month switch for the rows, and a what-if whose result bar is outlined
-because it is not a plan. A price history is a step line, dashed after the today rule.
-Hidden mode hides these views and keeps the names.
+review page and a cost page extend the plan with decisions, checks, a renewal calendar,
+a charge stream, and a what-if. Their states are words, never colors, and hidden mode
+hides the views and keeps the names. The full recipe is in
+[chart recipes](docs/design/chart-recipes.md#subscription-review-and-cost-views-owner-decision-2026-10-11).
 
 **Owner decision (2026-10-14):** the price-change mark in the charge stream is drawn
 in chart ink, not in the tint. It shows an arrow symbol (up for an increase, down
@@ -554,8 +590,7 @@ for a decrease) and the new price as text. This replaces the tint mark of the
 
 **Design default (audit 2026-10-11):** the day slider says the day's categories
 with their amounts, the split that a selection shows. The axis labels the first
-day, each week start of the person's setting, and today. A percent sign follows
-its number after a narrow no-break space in Russian, everywhere in the app.
+day, each week start of the person's setting, and today.
 
 **Design default:** tap a day to select it. Drag along the plot to scrub day by day;
 the native build gates the drag with a touch and hold when it competes with the
@@ -581,7 +616,7 @@ of the day, Show operations, and Clear selection. List rows make the same select
 - A budget bar can show an even-pace marker: a thin tick in the label color at the
   share of the period that has passed.
 - A trend line of one measure, such as net worth or a balance, draws the earlier
-  periods in the neutral color and the current period in the palette tint, with a
+  periods in the neutral color. It draws the current period in the palette tint, with a
   heavier stroke and an end dot (section 9). These are two solid lines that meet at
   the start of the current period.
 
@@ -635,13 +670,13 @@ records and indicate missing or stale valuation/rate inputs.
 - A column chart with a negative period draws one zero line across the plot:
   gains rise from it and losses hang below it. A valid zero draws the track
   only; a missing value draws a dashed empty track. Shown and spoken percents of
-  one total come from the same whole numbers that add up to 100%. A part with a
+  one total are the same numbers (percent rules, section 4). A part with a
   negative value hides the share strip, and a caption gives the reason.
 - Planned and estimated parts of bars and areas use one striped pattern at 135
   degrees in the series color. A line becomes dashed after a today divider. Where
   recorded and planned values show together, the legend reads "Solid: recorded.
-  Striped or dashed: planned or estimate." Each such value keeps the word Planned
-  or Estimate in its text.
+  Striped or dashed: planned or estimate." A planned value keeps the word Planned in
+  its text. An estimated value carries "≈" (Number display, section 2).
 - A period comparison shows cumulative expense lines on one day-of-month axis.
   The complete earlier period is a thin, solid, neutral line. The current period is
   a heavier solid line in the palette tint up to today, with an end dot at today. A
@@ -689,17 +724,17 @@ records and indicate missing or stale valuation/rate inputs.
   items, subscriptions, the weekly plan, repayments) and Recorded (the expenses of
   the month). The lead sheet holds the title row with the period stepper, the
   Planned / Recorded control, the hero (the month total of the current view), one
-  caption, two figures, and the grid; the day-grouped list follows, with the day sum
+  caption, two figures, and the grid. The day-grouped list follows, with the day sum
   in each group header. Weeks follow the person's week-start preference; Monday
   is the mockup default. The grid uses square tiles with
   16 pt corners. A tile with an item takes the tile color of the item and holds
-  one round disc with a glass rim; a busy day adds a "+N" count; the day number sits
+  one round disc with a glass rim. A busy day adds a "+N" count. The day number sits
   small in the bottom-right corner. **Owner decision (2026-10-07):** a subscription
   with a known merchant shows the merchant logo in white on a disc in the brand
-  color; every other item shows the category glyph in the on-identity color on a
+  color. Every other item shows the category glyph in the on-identity color on a
   disc in the category color (section 9). The ring of a planned occurrence stays in
-  the list rows. Today shows its number in the on-tint color on the tint pill; days
-  outside the month stay muted and empty; the selected day has a keyline in the
+  the list rows. Today shows its number in the on-tint color on the tint pill. Days
+  outside the month stay muted and empty. The selected day has a keyline in the
   label color. The sheet's one action is a
   glass capsule at the bottom. Each tile is one accessible element with the day,
   the count, and the sum. The [Upcoming calendar mockup](docs/design/mockups/upcoming-calendar.html)
@@ -786,7 +821,7 @@ with Done and Add another. After Done, the new row enters the list at its place.
 **Design defaults for records:** the Transactions list shows one summary row with
 Income, Expense, and Difference under the result line. It follows period, filters,
 and search, and it uses the labels and inclusion rules of the Cash flow block. A
-converted total shows an approximate sign. A total with a missing rate shows
+converted total shows "≈" (Number display, section 2). A total with a missing rate shows
 Incomplete in place of a value. Select mode shows the selected total next to the
 count with the same rules. The trailing swipe shows Trash outermost and Duplicate
 next; a full swipe moves the record to Trash. Change category is in the row menu.
@@ -886,8 +921,9 @@ plan (F-104), and a trip summary (F-052).
 - Paragraphs: the summary sentence style of section 4. Data spans use the label
   color, connective words use the secondary label color, and one paragraph can hold
   at most three amounts or counts. A chip follows the chip rules of section 4.
-  Every paragraph states a fact from saved inputs and keeps the words Planned,
-  Estimate, or Incomplete where they apply. A story does not judge the person.
+  Every paragraph states a fact from saved inputs. It keeps the word Planned or
+  Incomplete where it applies, and "≈" on an estimated figure. A story does not judge
+  the person.
 - Each value in a story has its exact equivalent in the source rows or the report.
 - Hidden mode: the cover stays, and one sentence states that the story shows amounts
   and that amounts are hidden. Paragraphs with amounts, signs, direction words, or
@@ -1012,8 +1048,8 @@ the tile mix.
 
 `--label3` is only for disabled controls and decorative text, which the text floor
 does not cover. A placeholder uses `--label2`. `--sep`, `--fill`, and `--fill2`
-keep the Apple values: the separator is `#3C3C43` at 0.29 in light and `#545458`
-at 0.65 in dark; the fill is `#787880` at 0.16 and 0.32; the secondary fill is
+keep the Apple values. The separator is `#3C3C43` at 0.29 in light and `#545458`
+at 0.65 in dark. The fill is `#787880` at 0.16 and 0.32. The secondary fill is
 `#767680` at 0.12 and 0.22.
 
 **Palettes.** Settings offers four muted palettes from one recipe, with a preview
@@ -1119,6 +1155,14 @@ surface at the tile mix. Tracks stay neutral. Text never uses a category color;
 category text uses the label color. When colors are near, the icon and the name
 keep the categories apart.
 
+**Design default:** the set has eight category colors, and people can add more
+categories. A new category takes the first color in table order that no category of
+the space uses. When all eight are in use, it takes the color that the fewest
+categories use, first in table order on a tie. The person can change it to any color
+of the set. Two categories can share a color, so no screen depends on a color alone:
+the icon and the name always show with it, and the rows of a share strip name every
+part.
+
 Every category value meets 3:1 on every surface of its mode, on its own tile, and
 on the track of every palette. `--on-identity` meets 3:1 on each category color.
 In every mode, each category is at an OKLab distance of 0.07 or more from every
@@ -1151,9 +1195,10 @@ Other content uses the label, secondary label, fill, and separator colors and th
 neutral chart ink. The ink is near the label color, with a slight palette hue. The
 tint marks only these items:
 
-- the one prominent action, on its glass background and not on its symbol
+- the one prominent action, such as Add, on its glass background and not on its symbol
+- the selected tab item (owner decision of 2026-10-14, below)
 - links
-- selection
+- selection, including the today marker of a calendar
 - toggles
 - focus
 - in-content icon buttons
@@ -1162,9 +1207,10 @@ tint marks only these items:
 - context covers and artwork, through the cover colors
 
 The tint does not color other chart marks, row icons, decorative tiles, or emphasis
-text. Toolbars and tab bars stay monochrome on system glass, and the glass tokens
-stay neutral. A palette change applies at once to the controls, the covers and
-artwork, and the current period of trend lines.
+text. **Owner decision (2026-10-14, tab tint):** the selected tab item uses the
+tint; unselected tab items and toolbar glyphs stay monochrome on system glass, and
+the glass tokens stay neutral. A palette change applies at once to the controls, the
+selected tab item, the covers and artwork, and the current period of trend lines.
 
 **Non-color cues.** A muted tint is a weak color cue, so every palette keeps these
 cues. Interactive text keeps a chevron, an underline for an inline link, or a
@@ -1176,7 +1222,7 @@ has no fill and a tint outline instead; under Increase Contrast only the label
 color sits on a fill. Toolbar and navigation-bar buttons, menu items, rows with a
 chevron, buttons in system dialogs, and buttons that already have their own fill
 keep their form. The current period of a trend line keeps a heavier stroke and an end
-dot. The tint and the neutral differ in OKLCH lightness by about 0.12 or more in
+dot. The tint and the neutral differ in OKLCH lightness by 0.12 or more in
 every mode. Graphite has no hue, so it depends fully on these cues. Each colored
 element also has a text or symbol equivalent.
 
@@ -1189,10 +1235,13 @@ fails the check.
 | Pair | Floor | IC floor |
 | --- | --- | --- |
 | Text: `--label`, `--label2`, `--cap`, the lead inks, and `--tint` on each surface and fill of the mode; status text on each surface; `--on-tint` on `--tint`; white on `--cv-deep` | 4.5:1 | 7:1 |
-| Large text: the system-drawn bold white label on the light-appearance tint | 3:1 | 3:1 |
+| Large text: only a system-drawn bold label that the app cannot recolor, white on the light-appearance tint | 3:1 | 3:1 |
 | Graphics: `--ink`, `--neutral`, and `--c-*` on each surface; `--c-*` on its tile and on `--track`; `--on-identity` on each `--c-*`; a status glyph on `--fill` and `--fill2` | 3:1 | 3:1 |
 
-An IC value never has less contrast than its normal value. `--label3` and the
+The pair white on the light-appearance tint has one floor per drawer: 4.5:1 where the
+app draws the label (`--on-tint` on `--tint`), and 3:1 only where the system draws
+it. The app sets the on-tint color explicitly wherever it can. An IC value never has
+less contrast than its normal value. `--label3` and the
 track against its surface are exempt. The gate checks these surfaces: `#FFFFFF`
 and `#F2F2F7` in light appearance; `#000000`, `#1C1C1E`, and `#2C2C2E` in dark
 appearance; and the Ink lead `#131315`.
@@ -1214,8 +1263,8 @@ scrolling sheet, is not a content gradient. It adds no color.
 light, `#1C1C1E` dark).
 
 Restrained stickers are the default decorative treatment for an existing sentence
-chip or trip cover. Use a small solid tile, a keyline, slight tilt, and restrained
-shadow in the UI; keep the flat treatment available. Adapt the keyline to dark
+chip or trip cover. Use a small solid tile, a keyline, a tilt of 6 degrees, and a
+shadow of 3 pt offset, 6 pt blur, and 28% black in the UI (prototype values); keep the flat treatment available. Adapt the keyline to dark
 surfaces. Keep the one-chip sentence limit and current category/account/trip
 meanings. This does not accept new chip kinds, multiple chips, or Ink surfaces.
 Sticker presentation must not become chart ink, text decoration, or repeated
@@ -1269,7 +1318,7 @@ is local, interruptible, and tied to a state transition. Follow
 
 **Owner decision (2026-10-04):** "soft and spring-like" means a soft spring with no
 overshoot for figures, chart marks, layout, and sheets. Only selection indicators
-and the goal-reached moment use a small bounce of about 0.1. Inspect new custom
+and the goal-reached moment use a small bounce (SwiftUI bounce 0.1). Inspect new custom
 effects when their behavior or timing changes; routine edits need no device tuning.
 
 **Design defaults:** the table applies the owner decision on motion.
@@ -1347,22 +1396,57 @@ progress, own work, or delay outcomes. Difference card loading retains its stati
 placeholders. Development galleries are available only in DEBUG builds. Respect
 Reduce Transparency and Increase Contrast with readable surfaces. Exact spring
 tuning and timing require real-screen inspection; this baseline does not claim
-measured frame rates or approved timing constants.
+measured frame rates. The motion tokens below are review values that the
+inspection can tune.
+
+### Motion tokens
+
+**Design defaults:** every custom transition reads these tokens and no other
+duration or curve. The root mockup holds the same values as `--mo-*` properties. A
+native build names them once and tunes them on the device.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| Fast | 0.12 s | A readout or a content crossfade |
+| Short | 0.2 s | A fade, a menu, a show after hidden mode, the app lock cover |
+| Medium | 0.35 s | A travel or a frame change |
+| Long | 0.45 s | A sheet |
+| Reduced | 0.1 s | The one crossfade left when Reduce Motion is on |
+| Stagger | 0.018 s per item | The delay between the Over time columns when they rise (section 5) |
+| Settle curve | cubic-bezier(0.22, 0.61, 0.36, 1) | Every move without overshoot |
+| Select curve | cubic-bezier(0.3, 1.2, 0.5, 1) | A selection indicator only; a peak overshoot of about 1% of the travel (the small bounce above) |
+| Menu start scale | 0.92 | The scale a menu grows from |
 
 ## 11. iPhone, iPad, accessibility, and localization
 
 | Surface | iPhone | iPad |
 | --- | --- | --- |
 | Navigation | Native five-tab shell | Sidebar, collapsing with available width |
-| Dashboard | Primary blocks full width; compact grouping where readable | Adaptive columns based on content and window width |
+| Dashboard | Primary blocks full width; compact tiles two in a row | Adaptive columns based on content and window width |
 | Records | List and native detail navigation | Related list/detail panes when space permits |
 | Entry/review | Native sheet or task destination | Native sheet or contained task surface with keyboard support |
-| Reports | Progressive detail with readable summaries | More simultaneous chart and source context |
+| Reports | Progressive detail with a summary of the main figure and its caption | More simultaneous chart and source context |
 | Customization | Visible edit controls and optional drag | Same commands, with pointer and keyboard equivalents |
 
 The iPad is an adaptive workspace, not a fixed enlarged phone canvas. Preserve
 selection and drafts on resizing, rotation, keyboard appearance, and sidebar
 collapse. Large text can reduce the number of dashboard columns.
+
+**Design defaults for iPad:** the thresholds are prototype values until a Simulator
+check confirms them.
+
+- Width classes: a window of about 700 pt or more is regular width, and a narrower
+  window uses the iPhone layout. The sidebar is visible from about 1100 pt, an overlay
+  between 700 and 1100 pt, and absent in compact width.
+- Dashboard columns: no fixed count. The number of columns follows the window width,
+  and a compact tile is at least 180 pt wide. When a column is so narrow that an
+  amount wraps, the layout uses fewer columns. At accessibility text sizes the tiles
+  use one column.
+- Records: Transactions shows a list and a detail pane in regular width. Other
+  root screens keep one content column that grows to the readable width.
+- Sheets: a small sheet is a popover; entry and review use the large or form sheet size.
+- Keyboard: the menu bar offers Add (⌘N), Search (⌘F), Settings (⌘,), and the five
+  destinations (⌘1 to ⌘5). Every command also has a visible route.
 
 Accessibility is part of every screen contract:
 
@@ -1372,26 +1456,36 @@ Accessibility is part of every screen contract:
   Focus enters tasks predictably and returns to the initiating control.
 - Accessible chart values and relationships, a list/table equivalent, and a map
   equivalent. Drag, custom gestures, and color have usable alternatives.
-- Readable contrast in the affected themes, colors, and materials.
+- Contrast that meets the floors of section 9 in the affected themes, colors, and materials.
   Respect Reduce Motion, Reduce Transparency,
   Increase Contrast, and differentiation without color.
 - Keyboard and pointer operation on iPad, visible focus, and standard editing
   behavior. No essential action depends on a touch-only gesture.
+- Touch targets are at least 44 by 44 pt, also when the visible mark is smaller.
+- A chart that shows a series offers an Audio Graph and a list or table equivalent.
+- Voice Control: every control has a visible label or a name that matches it, so a
+  person can say what they see.
+- Bold Text and Button Shapes: no text or control loses meaning, size, or contrast
+  when either is on, and an interactive text keeps a shape or an underline then.
+- Dynamic Type limit: the 48 pt hero scales with the Large Title style to the largest
+  accessibility size. The shrink floor of Number display (section 2) keeps it on one
+  line, and a figure that still does not fit moves to its own line.
 - Localized dates, number separators, currency, plurals, reading direction, and
   calendar conventions. Preserve ISO currency meaning behind localized display.
+  **Design default:** the app language sets the text. The region of the Language and
+  region setting sets number formats, dates, and the calendar. The currency comes
+  from the amount and never from the locale. Layouts allow Russian text up to 30%
+  longer than the English text.
 
 **Owner decision (2026-10-13):** contrast has numeric floors and a failing gate. This
-replaces the contrast decision of 2026-10-06. Text meets 4.5:1 on its surface;
-large text and graphics, such as chart marks, category rings, and status glyphs,
-meet 3:1. Under Increase Contrast, text meets 7:1, and an Increase Contrast value
-never has less contrast than its normal value. Each custom color has its own
-Increase Contrast values. `--label3` is only for disabled or decorative content and
-is exempt, as is a chart track against its surface. `tools/color_tokens.py --gate`
-gates the stored tokens, and
-`.agents/skills/ios-html-mockup/scripts/token-matrix.py --gate` gates the tokens of
-a mockup page; section 9 lists the pairs and surfaces. A gate finding fails the
-check. Check normal and one larger text size for layout changes. Select VoiceOver, contrast settings, input, and motion checks when those
-behaviors change. Use the [accessibility skill](.agents/skills/ios-accessibility/SKILL.md)
+replaces the contrast decision of 2026-10-06. Section 9 (Contrast floors and the
+gate) is the one place that lists the floors, the pairs, and the surfaces. An
+Increase Contrast value never has less contrast than its normal value, and each
+custom color has its own Increase Contrast values. `--label3` is only for disabled or
+decorative content and is exempt, as is a chart track against its surface. Both gate
+commands of section 9 fail the check on a finding. Check normal and one larger text
+size for layout changes. Select VoiceOver, contrast settings, input, and motion
+checks when those behaviors change. Use the [accessibility skill](.agents/skills/ios-accessibility/SKILL.md)
 for the available checks, without an exhaustive combination matrix.
 Menu actions have a reachable visible route; custom actions have meaningful labels.
 
@@ -1443,15 +1537,32 @@ shows for only one sign, such as a Difference node that shows only when positive
 Typed digits stay visible only in the active amount field while the person types;
 the saved result follows hiding.
 
-**Design default:** status words and labels that reveal a sign, such as Deficit,
-Over, the Deficits line, Cover overspend, and Cover with a transfer, show as a
-neutral status or stay hidden in hidden mode. Hide changes the hidden state in the model, the
-app snapshot, widgets, and previews before the screen changes.
+**Design default:** Hide changes the hidden state in the model, the app snapshot,
+widgets, and previews before the screen changes. The table below is the one list of
+what hidden mode does to each component; other sections name a component and agree
+with it.
+
+| Component | Outcome in hidden mode |
+| --- | --- |
+| Hero figure and amount text | The currency symbol stays in locale order next to the hidden value; no sign and no color |
+| Summary sentence | The hidden variant names the subject and says that amounts are hidden; no amount, sign, direction word, or entity chosen by rank, so no chip (section 4) |
+| Overview tiles | The column and ring tracks stay; no figure, share, direction, or category name (section 4) |
+| Charts | The tracks stay and the marks hide; the share strip, the income dots, the pace tick, and the words about pace hide; a part that shows for only one sign hides; the Difference and shortfall nodes of Flow show as one neutral node (section 5) |
+| Ledger rows and totals | No amount sign and no color (section 6) |
+| Status words that reveal a sign: Deficit, Over, the Deficits line, Cover overspend, Cover with a transfer | Hidden |
+| Search | Amount matching is off, and a caption says so (section 6) |
+| Story page | The cover stays; one sentence says that amounts are hidden; paragraphs with amounts, signs, direction words, or a ranked entity hide (section 7) |
+| Ask AI | Amounts are structured values and are masked before they show (section 7) |
+| Amount field | Typed digits show only in the active field while the person types; the saved result follows hiding |
+| Accessibility values and detail popovers | They say that amounts are hidden and give no value |
+| Widgets, previews, and snapshots | Hidden before the snapshot leaves the app (section 16) |
+| Inactive scene | An opaque cover shows the app name only (decision of 2026-10-08, below) |
+| Motion | Hide replaces values at once; show fades them in (section 10) |
 
 **Owner decision (2026-10-08):** while amounts are hidden and the scene is not
 active, an opaque cover shows the app name only. The hidden flag lives in memory
 and resets at relaunch. The cover uses the timing of the App lock row in
-section 10: it appears at once and fades out over about 0.2 s. The first stage
+section 10: it appears at once and fades out over 0.2 s. The first stage
 covers only while amounts are hidden. The lock stage widens the trigger.
 
 Follow [display privacy](docs/features/experience/f-077-private-display-lock.md)
@@ -1471,7 +1582,15 @@ as an image. People share records through export.
 | Missing comparison inputs | Name the missing basis and open its optional setup |
 | Unsupported or stale statistics | Show availability/freshness and retain ordinary reports |
 | Chart has too little data | Show exact available values; avoid a fabricated trend |
+| Loading | Keep the block frame with static placeholders; no figure and no zero stand in for the value; the latest input wins |
+| Load error | Name what did not load, keep the last good values with their time, and offer Retry |
+| Partial data | Show the exact available values with the word Incomplete and the reason, for example the count of records without a rate; no fabricated total |
+| Stale rates | Show the cached rate with its date, for example "cached rate, offline"; a total that uses it carries "≈" (Number display, section 2) |
 | Offline | Distinguish usable local data from queued or unavailable operations |
+| Syncing | Show a quiet progress state in the space menu or Settings; content stays usable and does not move |
+| Waiting to sync | Say that local changes are saved on this device and wait for a connection; no error color |
+| Sync paused | Name the reason, such as low power or a closed lock, and offer the action that resumes it |
+| Sync conflict | Name the records in conflict, keep both versions until the person chooses, and never apply one silently |
 | Permission denied | Explain the affected route and keep alternatives available |
 | Capture uncertain or duplicate | Keep a reviewable draft with source and corrections |
 | Save/apply failure | Preserve unsaved work and show actual saved/unresolved results |
@@ -1530,6 +1649,30 @@ accepts them. The owner answered both open questions of 2026-10-06: the Overview
 difference stays a hero figure (section 2), and story pages enter the product scope
 (section 7).
 
+Open decisions that sections above mention in passing:
+
+| Decision | Section | State |
+| --- | --- | --- |
+| Even-pace basis of a budget | 5 | The domain model defines it before implementation |
+| Undo of an approval | 5 | Waits for a domain-model definition |
+| Category order for the form chips | 6 | The data model defines none; define it before implementation |
+| Default account for a person in one space | 12 | Product decisions and the data model do not define it |
+| Ink lead surface | 9 | Proposal; Paper stays the default |
+| Sign of a difference at the currency size | 16 | Proposal; section 2 keeps the sign with the digits |
+| Card height when amounts are hidden | 4, 10 | The hidden sentence is shorter, so the card is shorter; decide whether it keeps its height or animates the change |
+
+Mockups show these surfaces, but the owner has not accepted them. Each is a proposal,
+and a native build needs an owner decision first. The registry in the
+[design documentation index](docs/design/index.html) lists every proposal with its
+source.
+
+| Proposal | Shown in |
+| --- | --- |
+| Trip Live Activity, notifications, and the Siri snippet | The widgets and card use cases mockups |
+| Purchase decisions (F-260 to F-269) | The root screens mockup |
+| Connections: shortcuts and Siri bindings, delivery, recovery (F-220 to F-237) | The root screens mockup, Settings |
+| The size of the state word | The Difference card and card use cases mockups; the shipped styles use the system font, semibold, in the Title style on a lead sheet and Title 2 on a card |
+
 Research reports and source media remain in ignored local output. This design
 contains no reference-product names, links, or copied marketing material. No
 production financial feature is added by documenting the experience.
@@ -1541,8 +1684,7 @@ StandBy, and in Control Center. It shows the block name, one figure, one caption
 one chart or list on the system widget background, neutral first. It is not a second
 dashboard: it repeats a block of section 4 or section 5 with the same defined figure,
 and it opens that block. The [widget mockup](docs/design/mockups/widgets.html) of
-2026-10-07 shows the set in the full-color, tinted, and clear Home Screen looks, on
-the Lock Screen, in Control Center, in hidden mode, with a stale snapshot, and at a
+2026-10-07 shows the set in the full-color, tinted, and clear Home Screen looks. It also shows the Lock Screen, Control Center, hidden mode, a stale snapshot, and a
 larger text size. The [widgets feature](docs/features/experience/f-084-home-lock-widgets.md)
 owns the scope and the platform gates.
 
@@ -1550,7 +1692,7 @@ owns the scope and the platform gates.
 
 | Widget | Families | Shows | Opens |
 | --- | --- | --- | --- |
-| Cash flow | small, medium, large | The Difference of the period. Medium adds Income and Expense with the weekly expense columns. Large adds the week labels and the share strip with its rows as one list: the three largest categories and Other. | Overview, the space and the period |
+| Cash flow | small, medium, large | The Difference of the period. Medium adds Income and Expense with the weekly expense columns. Large adds the week labels and the share strip with its rows as one list: the three largest categories and Other (the exception to the grouping of section 5). | Overview, the space and the period |
 | Budget | small, medium, large; inline, circular, rectangular | Remaining of the main budget, the days left, the bar with the even-pace tick, and the pace status. Medium adds the pace chart. Large adds the envelopes with their status. | Planning |
 | Accounts | small, medium, large | The total of the selected accounts as of today. Small shows two accounts. Medium lists three of four with the total at the trailing edge. Large lists up to six. | Capital, Accounts, or one account |
 | Upcoming | medium, large; circular, rectangular | The next planned occurrences with the ring icon of a planned item. Medium shows three with the 14-day total. Large shows six. | Planning, Upcoming |
@@ -1564,9 +1706,11 @@ owns the scope and the platform gates.
   of its header, or in its caption when a total takes that edge. A small widget
   keeps a compact space identifier in its header and the period or as-of date in
   its caption. These fields remain visible at larger text sizes.
-- Figure: the hero figure style of section 2, in Geist Bold at 34 points on a small
-  widget and 36 points on a medium or large widget, with the currency at about 0.6
-  in the caption color on the baseline. A small widget and a Lock Screen widget show
+- Figure: the hero figure style of section 2, in Geist Bold, at 34 points on a small
+  widget and 36 points on a medium or large widget (the exception to the sizes of
+  section 2). The currency is 0.58 of the digit size, in the caption color, on the
+  baseline. An estimated or converted figure carries "≈" (section 2, number
+  display). A small widget and a Lock Screen widget show
   whole units (owner decision 2026-10-05). A medium or large widget shows the exact
   amount. The accessible value is exact. The figure scales down as one unit, to 0.7
   of its size, when it does not fit its width; the currency scales with it. A row or
@@ -1586,17 +1730,18 @@ owns the scope and the platform gates.
   share strip with its rows counts as one list. An over envelope row shows the
   negative symbol and Over with the amount in its trailing column and no tick; the
   other rows show the amount left. The tinted and clear looks keep the symbol and
-  the word.
-  A chart in a widget keeps the meaning of section 5 in the widget idiom: no axis, no
-  rule, no label inside the plot, round line caps, and a soft fill under a line at
-  about 8 percent of the ink. The weekly columns show the recorded expense of each
+  the word. A widget row is 34 points tall. This height is for widgets only: an
+  in-app row is a 44-point target (section 11).
+  A chart in a widget keeps the meaning of section 5 in the widget idiom. It has no axis,
+  no rule, and no label inside the plot. Lines have round caps, and a soft fill under
+  a line is 8 percent of the ink. The weekly columns show the recorded expense of each
   week, not the daily Over time chart of the app: capsules on light tracks with the
   income marker and, on a large widget only, the week labels. The pace chart shows the
-  cumulative spending as a smooth curve with the end point and the even-pace line; the
+  cumulative spending as a smooth curve with the end point and the even-pace line. The
   amount ahead of or behind the pace sits in the status line, not in the plot. The
   share strip has its rows as the legend. The trend line keeps the tinted current
-  period with its heavier stroke and end dot. A list row is 34 points with the glyph on a neutral circle, the name, a
-  secondary line, and the amount, with no hairline; a planned item keeps its ring.
+  period with its heavier stroke and end dot. A list row is 34 points high. It has the glyph on a neutral circle, the name, a
+  secondary line, and the amount, with no hairline. A planned item keeps its ring.
 - Surface and color: the system widget background in both appearances, concentric
   corners, no gradient, and no glass drawn by the app. Color marks meaning only:
   category colors on glyphs, bars, and the strip, the positive color on income, the
@@ -1628,12 +1773,12 @@ owns the scope and the platform gates.
   app shows the widget name with the lock symbol and no figure.
 - Stale data: when the snapshot is older than its refresh policy, the caption shows
   the time of the data, such as Updated 08:12, in addition to the period or as-of
-  date and space; totals and figures stay. The timeline has an entry at each local midnight, so day counts stay
-  true without a data refresh. A widget never shows an invented current value and
+  date and space. Totals and figures stay. The timeline has an entry at each local
+  midnight, so day counts stay true without a data refresh. A widget never shows an invented current value and
   never claims a refresh that did not happen.
-- Other states: a placeholder redacts the figure and the caption on the same layout;
-  a locked app shows the block name, the lock symbol, and Locked with no figure; an
-  empty block states the fact, such as Nothing planned; an Incomplete total shows
+- Other states: a placeholder redacts the figure and the caption on the same layout.
+  A locked app shows the block name, the lock symbol, and Locked with no figure. An
+  empty block states the fact, such as Nothing planned. An Incomplete total shows
   the word and the reason, such as 1 rate missing, with the neutral symbol.
 - Action: the whole widget opens its destination with its space and period, and the
   app shows that scope. The first release has no interactive widget other than the

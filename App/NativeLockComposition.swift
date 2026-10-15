@@ -31,6 +31,11 @@ enum NativeLockComposition {
         UserDefaults.standard.set(preference.rawValue, forKey: preferenceKey)
     }
 
+    static func storedAuthenticationEnabled() -> Bool {
+        guard let stored = UserDefaults.standard.string(forKey: preferenceKey) else { return false }
+        return (AppLockPreference(rawValue: stored) ?? .immediate) == .immediate
+    }
+
     private static var preferenceKey: String {
         #if DEBUG
             if let testStoreID { return "native.test.\(testStoreID.uuidString).app-lock" }

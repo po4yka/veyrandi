@@ -34,11 +34,8 @@ extension LedgerRestoreMapper {
     }
     func snapshot(_ value: LedgerRevisionSnapshot) throws -> LedgerRevisionSnapshot {
         switch value {
-        case .budget(let value): try .budget(plan(value))
-        case .fundingTarget(let value): try .fundingTarget(target(value))
+        case .subscription, .budget, .fundingTarget, .goal, .fundingAllocation: try planningSnapshot(value)
         case .investmentAsset, .investmentHolding, .debt: try capitalSnapshot(value)
-        case .goal(let value): try .goal(goal(value))
-        case .fundingAllocation(let value): try .fundingAllocation(allocation(value))
         case .event(let value, let dates): try .event(content(value), dates)
         case .opening, .account, .counterparty: value
         case .unit(let account, let currency): try .unit(account: reference(account), currency: currency)
@@ -46,6 +43,16 @@ extension LedgerRestoreMapper {
             try .category(name: name, parent: parent.map(reference), applicability: applicability)
         case .classification(let money, let category):
             try .classification(amount: money, category: category.map(reference))
+        }
+    }
+    private func planningSnapshot(_ value: LedgerRevisionSnapshot) throws -> LedgerRevisionSnapshot {
+        switch value {
+        case .subscription(let value): try .subscription(subscriptionPlan(value))
+        case .budget(let value): try .budget(plan(value))
+        case .fundingTarget(let value): try .fundingTarget(target(value))
+        case .goal(let value): try .goal(goal(value))
+        case .fundingAllocation(let value): try .fundingAllocation(allocation(value))
+        default: throw DomainValidationError.invalidValue("planning snapshot kind")
         }
     }
 }

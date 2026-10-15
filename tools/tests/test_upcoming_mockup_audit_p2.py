@@ -25,13 +25,14 @@ class UpcomingMockupAuditP2Tests(unittest.TestCase):
         result = subprocess.run(
             ["node", "-e", "const assert = require('node:assert/strict'); "
              "const {loadMockup} = require('./tools/tests/mockup_runtime.cjs'); "
-             "const app = loadMockup(process.argv[1]); " + script, str(MOCKUP)],
+             "const app = loadMockup(process.argv[1]); "
+             "Object.getPrototypeOf(app.document).scrollTo = () => {}; " + script, str(MOCKUP)],  # the Recorded list scrolls to the selected day; no position is asserted here
             cwd=ROOT, capture_output=True, text=True, check=False, timeout=20,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_recorded_add_saves_an_expense_in_the_selected_day_and_space(self):
-        self.run_script("""
+        self.run_script(SUBSCRIPTION_RUNTIME + """
             app.run("S.view='recorded'; S.day=9; render();");
             app.document.querySelector('.addbar button').click();
             let sheet = app.document.querySelector('.sheet');
@@ -41,14 +42,14 @@ class UpcomingMockupAuditP2Tests(unittest.TestCase):
             assert.ok(!sheet.textContent.includes('Repeats'));
             const count = app.run('RECORDED.length');
             const planned = app.run('JSON.stringify(PLANNED)');
-            const input = (label, value) => {
+            const enter = (label, value) => {
               const field = app.document.querySelector(`input[aria-label="${label}"]`);
               field.value = value; field.dispatchEvent({type:'input'});
             };
-            input('Amount in EUR', '-3'); input('Record name', 'Lunch at market');
+            enter('Amount in EUR', '-3'); enter('Record name', 'Lunch at market');
             assert.ok(app.document.querySelector('[data-record="save"]').disabled);
             assert.equal(app.run('RECORDED.length'), count);
-            input('Amount in EUR', '12.34');
+            enter('Amount in EUR', '12.34');
             app.document.querySelector('[data-record="save"]').click();
             assert.ok(app.document.querySelector('.sheet').textContent.includes('Saved'));
             assert.equal(app.run('RECORDED.length'), count + 1);
@@ -67,7 +68,7 @@ class UpcomingMockupAuditP2Tests(unittest.TestCase):
         """)
 
     def test_record_cancel_requires_discard_without_creating_a_record(self):
-        self.run_script("""
+        self.run_script(SUBSCRIPTION_RUNTIME + """
             app.run("S.view='recorded'; S.day=9; render();");
             app.document.querySelector('.addbar button').click();
             assert.equal(app.document.querySelector('.sheet').getAttribute('aria-label'), 'Add a record');
@@ -85,7 +86,7 @@ class UpcomingMockupAuditP2Tests(unittest.TestCase):
         """)
 
     def test_recorded_future_day_keeps_its_date_and_explicit_label(self):
-        self.run_script("""
+        self.run_script(SUBSCRIPTION_RUNTIME + """
             app.run("S.view='recorded'; S.day=30; render();");
             app.document.querySelector('.addbar button').click();
             for (const [label,value] of [['Amount in EUR','5.00'],['Record name','Future expense']]) {
@@ -134,7 +135,7 @@ class UpcomingMockupAuditP2Tests(unittest.TestCase):
             input('Subscription amount in EUR','27.55');
             app.document.querySelector('[role="switch"]').click();
             app.document.querySelector('[aria-label="Back"]').click();
-            app.document.querySelector('[data-brand="spotify"]').click();
+            app.document.querySelector('[data-cand="parking"]').click();
             assert.equal(app.document.querySelector('input[aria-label="Note"]').value, 'Personal note');
             assert.equal(app.document.querySelector('input[aria-label="Subscription amount in EUR"]').value, '27.55');
             assert.ok(app.document.querySelector('.sheet').textContent.includes('Every 2 months'));
@@ -146,7 +147,7 @@ class UpcomingMockupAuditP2Tests(unittest.TestCase):
             app.document.querySelector('.ask [data-add=""]').click();
             assert.equal(app.document.querySelector('.sheet'), null);
             app.document.querySelector('.addbar button').click();
-            app.document.querySelector('[data-brand="netflix"]').click();
+            app.document.querySelector('[data-cand="backup"]').click();
             assert.equal(app.document.querySelector('input[aria-label="Note"]').value, '');
             assert.equal(app.document.querySelector('[role="switch"]').getAttribute('aria-checked'), 'false');
         """)
@@ -175,13 +176,13 @@ class UpcomingMockupAuditP2Tests(unittest.TestCase):
             app.document.querySelector('.sheet [aria-label="Back"]').click();
             app.document.querySelector('.sheet [aria-label="Close"]').click();
             app.document.querySelector('.ask [data-add="back"]').click();
-            app.document.querySelector('[data-brand="spotify"]').click();
+            app.document.querySelector('[data-cand="backup"]').click();
             app.document.querySelector('[data-add="repeat"]').click();
             app.document.querySelector('.sheet [aria-label="Back"]').click();
             assert.ok(app.document.querySelector('input[aria-label="Subscription amount in EUR"]'));
             assert.equal(app.document.querySelector('.sheet .svc'), null);
             assert.equal(app.document.querySelector('input[aria-label="Note"]').value, 'Keep across service selection');
-            assert.ok(app.document.querySelector('[aria-label="Service: Spotify"]'));
+            assert.equal(app.document.querySelector('.payee input').value, 'Cloud backup');
         """)
 
     def test_subscription_first_candidate_defaults_and_later_edits_survive(self):
@@ -198,13 +199,13 @@ class UpcomingMockupAuditP2Tests(unittest.TestCase):
               app.document.querySelector('[data-add="repeat"]').click();
               app.document.querySelector('[data-cycle="yearly"]').click();
               app.document.querySelector('.sheet [aria-label="Back"]').click();
-              app.document.querySelector('[data-cand="mobile"]').click();
+              app.document.querySelector('[data-cand="backup"]').click();
               assert.equal(app.document.querySelector('input[aria-label="Subscription amount in EUR"]').value, '27.55');
               assert.ok(app.document.querySelector('.chip2[aria-pressed="true"]').textContent.includes('Housing'));
               assert.equal(app.document.querySelector('input[aria-label="Note"]').value, 'Keep candidate edits');
               assert.equal(app.document.querySelector('[role="switch"]').getAttribute('aria-checked'),'true');
               assert.ok(app.document.querySelector('.sheet').textContent.includes('Yearly'));
-              assert.equal(app.document.querySelector('.payee input').value,'Mobile plan');
+              assert.equal(app.document.querySelector('.payee input').value,'Cloud backup');
             }
         """)
 

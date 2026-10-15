@@ -532,3 +532,49 @@ The current investment schema opens a fresh development ledger and space identit
 - Missing Buy native route red preceded implementation. Real native DatePicker selected yesterday; investment-buy-sell-native-positive-1.xcresult passed173.924 seconds: cash500→438→482, quantity10→15→12, FIFO basis100→162→132 and realized gain14, followed by relaunch and original-owner detail. Bounded scrolling finds lazy Done without weakening financial assertions.
 - Root inspected buy/sell review and accepted detail captures: visible standard EN/dark values and actions are readable. Lower review rows require normal scrolling. Unsigned main-only both-architecture build-for-testing passed trade-main-sdk-retry.log after a disk-full lipo failure; only completed generated caches were removed. Scoped strict lint/format and regenerated graph passed.
 - Retained common-review projection/selection completeness, other cost policies, hidden/RU/largest/iPad and native fault acceptance remain open. This bounded route does not close all Capital or inventory work.
+
+
+### Native asset metadata Edit and original/proposed review
+
+- Capital detail opens explicit asset name/symbol/unit/precision correction, captures full basis and original revision, explains effects on every holding, and retains the original command before separate Save. Incompatible precision and unknown outcomes preserve their reviewed input.
+- Native absent-route red94.342 seconds preceded implementation. iOS27 Edit route passed82.287 seconds. The preserving-financial-facts test first saved successfully but lost its upper quantity row after Done; bounded upward navigation restored the original detail assertions without changing them. A later iOS27 rerun was cancelled because keyboard actions repeatedly waited60 seconds for animation-idle notifications; no acceptance is claimed for that run.
+- The identical test on a fresh dedicated iOS26.5 iPhone17 passed215.861 seconds: corrected name/CORR/units, cash500, quantity10, ownership50%, full basis100, selected price20 and owned value100, one holding, relaunch and reopened editor values. SDK27 compiled the unchanged app/test binary for deployment26.
+- Root inspected light review/Saved and reopened selected-price captures. Their visible rows are legible; lower rows require scrolling. The editor capture has a transition/crop limitation and is not full appearance acceptance. Scoped lint/format, regenerated graph and narrow strict OpenSpec validation passed. Source hidden masking is reviewed; native hidden/RU/largest/iPad/fault and retained-common-review rendering remain open.
+
+
+### Real Simulator Keychain validation host
+
+- Unsigned native delivery red failed before retention: actual securityd returned -34018, no application-identifier/access-group entitlement. The same real device-only Keychain implementation was kept.
+- Command-routing red then green requires local ad hoc CODE_SIGNING_ALLOWED=YES/CODE_SIGN_IDENTITY=- and empty DEVELOPMENT_TEAM only for installed-app tests; unsigned build/analyzer/snapshot-recording lanes remain their compilation/render boundaries. Six worker-command tests and sixteen lane tests passed.
+- Fresh DataCleanNoTeamDerivedData build-for-testing passed with three actual entitlement-packaging steps, no local signing assignment/profile, Signature=adhoc and TeamIdentifier not set. Independent review accepted the absence of a certificate/provisioning/paid-team prerequisite; the SDK-generated simulated app-ID prefix is not a team-signing assertion.
+- The fresh signed native binary/isolated namespaces passed encrypted original-file relaunch and byte-verified delivery101.786 seconds, CSV delivery46.142 seconds and scoped deletion48.834 seconds. A separate restore fixture stopped at a lazy review row before scrolling and remains under repair; no restore credit is taken from that run.
+- Strict OpenSpec and targeted source checks passed. The wrapper check earlier passed2419 Python tests, project/skills/color/privacy; one deletion test line-wrap stopped its original invocation. Corrected full lint and the remaining complete package phase passed2537 reported tests/494 suites with production coverage93.41% above unchanged93.08%. No store/device publication or live provider claim.
+
+
+### Exact retained investment review presentation
+
+- A public retained-opening/trade refusal red and later metadata refusal red preceded exact reconstruction. Final frozen public gate passed5 Application methods/2 suites (6 cases) plus2 capital formatter methods/1 suite. The original command, basis, prepared time, IDs and selected lots are preserved; stale/unit/compound/mixed-quote changes reject.
+- Shared review reuses native original/corrected opening, projected trade and original/proposed asset facts. Noncash full cost and rational gain use exact capitalAmount; explicit selected lots/acquisition dates remain visible. Metadata keeps the selected price. Generic user-controlled owner names mask in hidden mode.
+- Actual native real-storage-failure/relaunch review passed211.888 seconds on dedicated iOS26.5: original10/100, corrected12/0.0001, original retained review accepted once, cash500 and ownership50% preserved after another relaunch. Root inspected its exact corrected-cost/account/policy/Saved action capture.
+- The first native failure test instead saved because the test-only executor's in-memory setup counter reset on relaunch. It now checks the actual stored accounts, allows initial setup only on an empty book, and uses a real read-only repository thereafter. No production success/failure branch is mocked.
+- Shared unsigned SDK followed by local ad hoc no-team SDK, scoped strict lint/format, fresh-main graph and strict OpenSpec passed. Native trade/metadata common recovery, hidden/VoiceOver/RU/largest/iPad, quote-only original/proposed facts, Debt projected recovery and raw investment drafts remain open.
+
+
+### Native scoped local Data and durable original-file delivery
+
+- Settings opens real export/backup/restore/local-book/deletion routes. Composition uses the same real registry-owned SwiftData deferred store with device-only Keychain/AES-GCM protection for capture, delivery and aggregate key/file retirement. Empty/deleted registries mount explicit setup/restore; the deletion receipt stays outside the dismissed financial shell until acknowledgement.
+- Current capture includes protected pending restores, complete typed drafts/reviews/cancellations/analysis/preferences and original delivery facts/output history. Partial multibook provenance rejects; readonly imported history never resumes delivery or creates authority, and recovery codes/device keys/credentials are excluded. Record CSV remains an explicit limited readable projection, not a restore archive.
+- Public exact55-file freeze passed57 methods/10 suites with real temporary-Keychain/disk/crypto failure, CAS/replay, orphan-key reservation, retirement/late-creation, private restore/reexport and disclosure tests. Root combined package passed2537 reported tests/494 suites, coverage93.41% above unchanged93.08%.2419 Python tests and project/skills/color/privacy checks passed; full lint passed after one deletion test line-wrap repair.
+- Actual unsigned iOS SDK exposed a missing persisted-authentication preference adapter; adding the existing policy-consistent getter fixed compilation. Unsigned native Keychain failure and ad hoc validation repair are recorded separately above.
+- Fresh no-team ad hoc iOS26.5 source passed original encrypted preparation/relaunch/same ID+code/verified delivery101.786 seconds, actual CSV file exporter/readback46.142 seconds, and local deletion/empty relaunch48.834 seconds. Updated current-format encrypted restore review/accept/Open/relaunch passed127.015 seconds. Earlier27 current-scope hidden restore/empty registry runs are separate bounded evidence.
+- A native Section identifier overwrote per-original-file UUID action identifiers; moving it to its header fixed actual relaunch selection. Observed iOS26 Save label and bounded lazy-row scrolling fixed test navigation without changing any financial/delivery assertion. Root inspected standard-light verified backup/CSV captures; native hidden/RU/largest/iPad/unknown/deferred cleanup views are still open.
+- Fresh development namespace capital-data-native preserves earlier stores and person preferences. No migration/legacy decoder, cloud container, provider credentials, attachment-file backup or remote deletion is added. These remain open inventory boundaries; no broad5.2/inventory closure or live service claim.
+
+
+### Current native compiler and semantic cleanup
+
+- TDD is not applicable: remove one unused local binding while preserving its availability guard, and one unused test import. No financial, storage or interface behavior changes.
+- Fresh unsigned Main test build supplied compiler evidence for all 1242 first-party Swift files. Full semantic analysis reported the unused Foundation import; the owned run was stopped with exit status 130 and is not a passing full-analysis result.
+- Corrected exact two files passed strict lint and format. The absolute-path semantic rerun covered both files with zero diagnostics; verify-analysis.py checked the two-file scope against the complete compiler log. A relative-path invocation covered zero files and earns no analysis credit.
+- The current subscription integration test build also compiles the repaired source and test fixture. Whole repository and feature checks continue independently; this cleanup does not close native inventory acceptance.
+- Clarified that compilation-only Simulator builds are unsigned and installed-app tests use local ad hoc signing.

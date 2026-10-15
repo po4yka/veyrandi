@@ -10,6 +10,7 @@
         @Environment(\.dismiss) private var dismiss
         @Environment(\.nativePalette) private var palette
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var displayLocale
         @State private var input: NativeBudgetInput
         @State private var limitText: String
         @State private var capText: String
@@ -18,15 +19,12 @@
         @State private var submission: NativeBudgetSubmission?
         @State private var invalid = false
         @State private var askDiscard = false
+        @State private var nameDisplay = NativeRetainedNameInput()
         @FocusState private var focused: String?
         @State private var typedFields: Set<String> = []
         @State private var recovery: NativePlanningDraftSession?
         private let restoring: NativePlanningDraft?
         private let inputLocale: Locale
-        private var prepared: NativeBudgetPrepared? { submission?.pending }
-        private var saved: Bool { submission?.saved == true || recovery?.saved == true }
-        private var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
-        private var failure: NativeLedgerSession.Failure? { submission?.failure }
 
         init(input: NativeBudgetInput, locale: Locale, draft: NativePlanningDraft?) {
             _input = State(initialValue: input); inputLocale = locale; restoring = draft
@@ -84,7 +82,10 @@
                 recovery: $recovery, restoring: restoring, input: rawContent, locale: inputLocale
             )
             .interactiveDismissDisabled(!saved)
-            .onChange(of: focused) { _, _ in typedFields.removeAll() }
+            .onChange(of: hidden) { _, _ in
+                focused = nil; nameDisplay.reset()
+            }
+            .onChange(of: focused) { _, _ in clearPrivateInputPermission() }
             .onChange(of: input.currency) { _, _ in focused = nil }
             .confirmationDialog(Text.shell("Discard these changes?"), isPresented: $askDiscard) {
                 Button(role: .destructive) {
@@ -185,7 +186,7 @@
             Section {
                 Text(verbatim: shell.space.name)
                 Text.shell("Expense limit").font(.footnote).foregroundStyle(.secondary)
-                TextField(text: $input.name) { Text.shell("Name") }
+                TextField(text: nameText) { Text.shell("Name") }
                     .focused($focused, equals: "native.budget.name").accessibilityIdentifier("native.budget.name")
                 Picker(
                     selection: Binding<String?>(
@@ -213,6 +214,27 @@
     }
 
     extension NativeBudgetForm {
+        private var prepared: NativeBudgetPrepared? { submission?.pending }
+        private var saved: Bool { submission?.saved == true || recovery?.saved == true }
+        private var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
+        private var failure: NativeLedgerSession.Failure? { submission?.failure }
+        private func clearPrivateInputPermission() {
+            typedFields.removeAll()
+            nameDisplay.reset()
+        }
+
+        private var nameText: Binding<String> {
+            Binding(
+                get: { nameDisplay.text(input.name, hidden: hidden, focused: focused == "native.budget.name") },
+                set: { value in
+                    guard
+                        let replacement = nameDisplay.replace(
+                            value, hidden: hidden, focused: focused == "native.budget.name")
+                    else { return }
+                    input.name = replacement
+                })
+        }
+
         private var acceptedPlan: BudgetPlan? {
             guard saved, let book = ledger.book,
                 let receipt = book.journal.first(where: { $0.command.identity.operationID == input.operationID }),
@@ -230,7 +252,9 @@
         private func acceptedSummary(_ plan: BudgetPlan) -> some View {
             Group {
                 LabeledContent {
-                    Text(verbatim: plan.budget.definition.name)
+                    Text(
+                        verbatim: NativePlanningOwnerLabel.text(
+                            plan.budget.definition.name, kind: .budget, hidden: hidden, locale: displayLocale))
                 } label: {
                     Text.shell("Name")
                 }
@@ -307,6 +331,7 @@
         }
         private func save() {
             guard !busy else { return }
+            focused = nil; nameDisplay.reset()
             do {
                 let model = submission ?? NativeBudgetSubmission(ledger: ledger)
                 guard model.ledger === ledger else { invalid = true; return }

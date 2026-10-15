@@ -6,13 +6,23 @@ public protocol NativeDataArchiveEncoding: Sendable {
     func decode(_ bytes: Data) throws -> NativeDataArchive
 }
 
-public enum NativeDataDeliveryFormat: Hashable, Sendable { case json, protectedBackup }
+public enum NativeDataDeliveryFormat: Hashable, Sendable { case json, protectedBackup, recordCSV }
 public enum NativeDataDeliveryPayload: Hashable, Sendable {
     case json(Data)
+    case recordCSV(Data)
     case protectedBackup(NativeProtectedBackup)
+    public var isRecordCSV: Bool {
+        if case .recordCSV = self { return true }; return false
+    }
+    public var requiresReadableReview: Bool {
+        switch self {
+        case .json, .recordCSV: true
+        case .protectedBackup: false
+        }
+    }
     public var bytes: Data {
         switch self {
-        case .json(let bytes): bytes
+        case .json(let bytes), .recordCSV(let bytes): bytes
         case .protectedBackup(let backup): backup.bytes
         }
     }
@@ -22,9 +32,13 @@ public struct NativePreparedDataDelivery: Hashable, Sendable {
     public let id: UUID
     public let archive: NativeDataArchive
     public let payload: NativeDataDeliveryPayload
+    public init(id: UUID, archive: NativeDataArchive, payload: NativeDataDeliveryPayload) {
+        self.id = id; self.archive = archive; self.payload = payload
+    }
     public var suggestedFilename: String {
         switch payload {
         case .json: "veyrandi-\(id.uuidString).json"
+        case .recordCSV: "veyrandi-\(id.uuidString).csv"
         case .protectedBackup: "veyrandi-\(id.uuidString).backup"
         }
     }
@@ -38,8 +52,12 @@ extension NativePreparedDataDelivery: CustomDebugStringConvertible, CustomReflec
 public struct NativeDataDeliveryPreparation: Sendable {
     let encoder: any NativeDataArchiveEncoding
     let protection: any NativeBackupProtection
-    public init(encoder: any NativeDataArchiveEncoding, protection: any NativeBackupProtection) {
-        self.encoder = encoder; self.protection = protection
+    let recordCSV: any NativeRecordCSVEncoding
+    public init(
+        encoder: any NativeDataArchiveEncoding, protection: any NativeBackupProtection,
+        recordCSV: any NativeRecordCSVEncoding
+    ) {
+        self.encoder = encoder; self.protection = protection; self.recordCSV = recordCSV
     }
     public func prepare(
         _ archive: NativeDataArchive, format: NativeDataDeliveryFormat
@@ -49,6 +67,10 @@ public struct NativeDataDeliveryPreparation: Sendable {
         guard try encoder.decode(bytes) == archive else { throw DomainValidationError.conflict }
         try Task.checkCancellation()
         switch format {
+        case .recordCSV:
+            let projection = try recordCSV.encode(archive)
+            try Task.checkCancellation()
+            return .init(id: UUID(), archive: archive, payload: .recordCSV(projection))
         case .json:
             return .init(id: UUID(), archive: archive, payload: .json(bytes))
         case .protectedBackup:

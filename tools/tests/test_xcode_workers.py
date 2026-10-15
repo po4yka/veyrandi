@@ -57,7 +57,13 @@ class XcodeWorkerCommandTests(unittest.TestCase):
             self.assertEqual(routed[routed.index("-jobs") + 1], "4")
             self.assertEqual(routed[-1], action)
             self.assertEqual(routed[routed.index("-configuration") + 1], configuration)
-            self.assertIn("CODE_SIGNING_ALLOWED=NO", routed)
+            if script == "test-ios.sh":
+                self.assertIn("CODE_SIGNING_ALLOWED=YES", routed)
+                self.assertIn("CODE_SIGN_IDENTITY=-", routed)
+                self.assertIn("DEVELOPMENT_TEAM=", routed)
+                self.assertNotIn("CODE_SIGNING_ALLOWED=NO", routed)
+            else:
+                self.assertIn("CODE_SIGNING_ALLOWED=NO", routed)
             self.assertIn("-disableAutomaticPackageResolution", routed)
             self.assertIn("-onlyUsePackageVersionsFromResolvedFile", routed)
             if action == "test":

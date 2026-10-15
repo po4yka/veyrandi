@@ -1,0 +1,1 @@
+Project the existing delivery state into a failure explanation. An original delivering state with failed acknowledgment is unconfirmed; lookup of the existing original remains the only recovery before retry.

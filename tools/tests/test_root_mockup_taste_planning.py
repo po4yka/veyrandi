@@ -81,7 +81,8 @@ class RootMockupTastePlanningTests(unittest.TestCase):
         """)
         self.assertNotIn('Status', data['figs'])
         self.assertNotIn('107.72', data['figs'], 'the figures row does not repeat the overshoot')
-        self.assertEqual(data['lead'].count('Over €107.72'), 1, 'the pace chart readout states the overshoot (DESIGN.md section 5)')
+        self.assertEqual(data['lead'].count('107.72'), 1, 'the hero states the overshoot once')
+        self.assertIn('€187.72 ahead', data['lead'], 'the pace chart labels the amount ahead of even pace (DESIGN.md section 5, audit PC-18)')
         self.assertEqual(data['figs'], 'Even pace€320.00')
         # 66.22 + 48.40 over two envelope limits; the budget total nets the 6.90 left in Groceries: 114.62 - 6.90 = 107.72
         self.assertEqual(Decimal('66.22') + Decimal('48.40'), Decimal('114.62'))
@@ -112,7 +113,7 @@ class RootMockupTastePlanningTests(unittest.TestCase):
             const page_ = flat(scroll().querySelector('.lead'));
             console.log(JSON.stringify({rows, head, cell, costs, insight: [flat(insight.querySelector('.amt .a')), flat(insight.querySelector('.s'))], page: page_}));
         """)
-        self.assertIn(money(total) + ' / year', data['head'])
+        self.assertIn(money(total) + ' next 12 months', data['head'])
         self.assertNotIn('754.44', json.dumps(data), 'no flat projection at the current prices')
         self.assertNotIn('155.88', json.dumps(data))
         self.assertNotIn(money(total), data['cell'], 'the cost page entry does not repeat the block total')
@@ -147,8 +148,8 @@ class RootMockupTastePlanningTests(unittest.TestCase):
         """)
         self.assertNotIn('Share of expense', data['text'])
         self.assertNotIn('54.60', data['text'])
-        self.assertEqual(len(data['rows']), 2)
-        self.assertIn('3 new', data['head'], 'the count follows the shown insights')
+        self.assertEqual(len(data['rows']), 2, 'Subscriptions a year and Personal facts (AS-14, AS-15)')
+        self.assertNotRegex(data['head'], r'\d+ new', 'AS-14: the header repeats no count; each unopened insight carries one New mark')
 
     # MA-9
     def test_planning_shows_each_item_and_amount_in_one_owner_block(self):

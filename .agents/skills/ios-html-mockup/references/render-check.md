@@ -46,32 +46,43 @@ available, report the layout checks as "pending render", as the taste review sta
 
 ## Read the audit
 
-The result has the review scale, the number of visible targets and scrims, and the findings.
-Sizes are in points (1 CSS px = 1 pt in the mockups). A scrim is a dim or backdrop target that
-covers at least 90 % of the frame. It is not a target: the audit measures the controls inside
-it and finds no overlap with it.
+The result has the review scale, the number of visible targets and scrims, the number of
+animations that still run (`animating`), and the findings. Sizes are in points (1 CSS px = 1 pt
+in the mockups). A scrim is a dim or backdrop target that covers at least 90 % of the frame. It
+is not a target: the audit measures the controls inside it and finds no overlap with it.
+
+While a modal is in the frame (`aria-modal="true"` or an open `dialog`, which every sheet is),
+the audit counts only the controls inside it: the page behind the sheet is covered. A sheet that
+still slides in is not in the frame, so a state with `targets: 0` and `animating` above 0 was
+measured mid-motion. Wait until the animation ends, or open the state with `motion=reduced`, and
+run the audit again.
 
 | Finding | Meaning | Action |
 | --- | --- | --- |
 | `small-target` | A hit region under 44 × 44 pt | A10 finding, unless the handoff states a reason. The rule is in [ios-accessibility](../../ios-accessibility/SKILL.md). |
-| `overlap` | Two hit regions overlap | A10 finding. |
+| `overlap` | Two hit regions overlap | A10 finding. Content in a scroll container (`overflow-y` auto or scroll) that passes under chrome is not reported: the chrome is outside every scroll container (a tab bar, a glass toolbar, a docked bar, a sticky composer) or is a sticky or fixed box inside the same one. Check at scroll top that the first row clears the chrome: the audit does not. |
 | `page-overflow` | The app layer scrolls sideways | A finding at the smallest layout in scope. |
 | `h-scroll` | A scroller has wider content than its frame | A finding when the page scroller scrolls sideways. A carousel can be intended: check DESIGN.md. |
-| `clipped` | Content is cut off by `overflow: hidden` or `clip` | Inspect the screenshot. A clipped amount or label is a finding; a decorative clip is not. |
+| `clipped` | Content is cut off by `overflow: hidden` or `clip` | Inspect the screenshot. A clipped amount or label is a finding; a decorative clip is not. Visually hidden text (a box that clips to about 1 pt, or to an empty `clip` rectangle: the `.vh` and `.sr` pattern) is not reported. |
 | `truncated` | Text ends with an ellipsis | DESIGN.md decides if the element can truncate. An amount never truncates. |
-| `small-text` | Text under 11 pt | A finding unless DESIGN.md or the visual system sets the size. The tab bar labels (SF 10) are not checked; pass `{ chrome: '<selector>' }` for other measured chrome. |
-| `text-overlap` | The line boxes of two texts overlap by at least a quarter of the lower box, in one container | Inspect the screenshot. Collided text is a finding. Text in floating chrome is in another container and is not compared. |
+| `small-text` | Text under 11 pt. SVG text is measured as drawn (font size in user units times the screen scale of the text), so a chart label in a scaled `viewBox` counts at its drawn size | A finding unless DESIGN.md or the visual system sets the size. The tab bar labels (SF 10) are not checked; pass `{ chrome: '<selector>' }` for other measured chrome. |
+| `text-overlap` | The line boxes of two texts overlap by at least a quarter of the lower box, in one container | Inspect the screenshot. Collided text is a finding. Text in floating chrome is in another container and is not compared. Visually hidden text is not compared. |
+| `word-break` | A word, or a run of digits, wraps mid-word onto two lines ("categorie" and "s"). A word that `hyphens: auto` breaks with a hyphen is reported too | A finding when the break comes from `overflow-wrap: anywhere` or `break-word` on a short value or label: widen the column or let the label wrap between words. Judge a hyphenated long word by DESIGN.md. Only text that spans lines is examined. |
 | `slop-phrase` | A marketing, filler, or placeholder phrase | C1, C2, or C5 finding. The list is English; read RU strings yourself (C4). |
 | `emoji` | Emoji in the text | C6 finding, unless it is synthetic user content such as a payee name. |
+| `bad-value` | The text "undefined" or "NaN" as a whole word (case-sensitive), also in visually hidden text | A finding in any state: a value leaked from the code (PC-01: "due 0 undefined"). Find the source of the value. |
 | `exclamation` | An exclamation mark | C6 finding in system text. |
 | `em-dash` | An em dash in text with no Cyrillic letters | C6 finding in English system text. Russian text keeps its dash. |
 
 The slop list is a floor: text can pass it and still say nothing. Run taste review section C
 on the strings.
 
-The script measures the element box and an absolutely positioned `::before` or `::after` box
-with explicit offsets, the pattern that enlarges a small glyph. It does not see other ways to
-enlarge a hit region. It checks visible targets in the current state only. Its findings are
+The script measures the element box and an absolutely positioned `::before` or `::after` box,
+the pattern that enlarges a small glyph. It places the box against the padding box of the
+nearest positioned ancestor, so `inset: 0` on a static button measures the positioned card
+around it, and it reads a `translate` transform, so `left: 50%; top: 50%; transform:
+translate(-50%, -50%)` measures a centered box. It does not see other ways to enlarge a hit
+region. It checks visible targets in the current state only. Its findings are
 evidence for the review, not a verdict.
 
 Record each render finding in the taste review report as a render finding, with the address
