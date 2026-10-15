@@ -457,6 +457,26 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
             assert.equal(orb.getAttribute('data-orb-size'), '64', 'the engine draws its 64 preset (the 20 preset is a faint ring)');
         """)
 
+    # AS-27
+    def test_the_answer_cites_its_claims_inline_and_keeps_the_rest_behind_one_details_row(self):
+        self.assert_script("""
+            run("ST.ai.route='device'; AIR.sync = true; S.screen='analytics'; UI.page='ai'; render(); aitStart(tr(AN_AI_SPEND))");
+            const card = q('.aians');
+            const cites = qa('.aians .aie-claim .aipill.cite');
+            assert.ok(cites.length >= 2, 'each claim carries an inline numbered citation');
+            for (const c of cites) assert.ok(/^Evidence/.test(c.getAttribute('aria-label')) && /aie-evidence:/.test(c.getAttribute('data-action')), 'a citation opens the evidence of its claim');
+            assert.ok(!qa('.aians .aipill').some((p) => !(p.getAttribute('class') || '').includes('cite') && /aie-evidence/.test(p.getAttribute('data-action'))), 'no separate Evidence row under a claim');
+            const toggle = q('.aians [data-action="aie-coverage"]');
+            assert.ok(/Details/.test(toggle.textContent) && toggle.getAttribute('aria-expanded') === 'false', 'one collapsed Details row: ' + toggle.textContent);
+            const meta = q('.aians .aie-meta');
+            assert.ok(meta && meta.getAttribute('hidden') !== null, 'the source, the model, the cutoff, and Show records sit behind it');
+            assert.ok(/Answered by/.test(meta.textContent) && meta.querySelector('[data-action="ai-records"]'), 'they are still there for a reader who opens it');
+            click('aie-coverage');
+            assert.ok(q('.aians .aie-meta').getAttribute('hidden') === null && q('.aians .aie-covbody'), 'opened: the coverage and the lines show');
+        """)
+        css = MOCKUP.read_text(encoding="utf-8")
+        self.assertRegex(css, r"\.aians\{[^}]*counter-reset:cite|\.aians[^{]*\{[^}]*counter-reset:\s*cite", "the citations are numbered by a CSS counter, so the button text stays Evidence")
+
 
 if __name__ == "__main__":
     unittest.main()

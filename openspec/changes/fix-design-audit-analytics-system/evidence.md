@@ -150,3 +150,8 @@ Declined findings are listed here with the reason.
 
 - Red: `test_the_progress_row_shows_the_thinking_orb_large_enough_to_read` against the previous page (`MOCKUP_PATH`): "the orb is at least 32 pt: 20". Fix: see the handoff section of 2026-10-14. Green: the audit module, orbs, signature.
 - Render: `orb-before.png`, `orb-after.png` (reduced motion shows one early frame; the animation is not judged here). Sizes other than 20 and 64 fail in the pinned engine (`resolvePreset`), so the row scales the 64 preset down.
+
+## AS-27 Ask AI answers: inline citations and one Details row
+
+- Red: `test_the_answer_cites_its_claims_inline_and_keeps_the_rest_behind_one_details_row` (an Evidence pill under each claim, a Coverage toggle, and five lines after it). Fix: see the handoff section of 2026-10-14. The existing tests that read the card text keep passing because the hidden details stay in the DOM.
+- Green: the audit module, p1, signature, actions, localization, readiness_ai, ai_session_workflows. Render: `ans-before.png` (about 495 pt), `ans-after.png` (about 240 pt), `ans-after-open.png` (RU, Details open); 0 audit findings.

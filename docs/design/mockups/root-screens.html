@@ -1084,6 +1084,11 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .aians .aisrc{margin:12px 0 0;font:400 13px/1.35 var(--font-content);color:var(--label2)}
 .aians .aichg{display:flex;align-items:center;gap:12px;margin:0 0 12px;color:var(--label2)}
 .aians .aichg .sf{font-size:16px}
+.aians{counter-reset:cite}
+.aians .aie-claim .aitxt{display:inline}.aians .aie-claim+.aie-claim{display:block;margin-top:10px}
+.aians .aipill.cite{counter-increment:cite;position:relative;min-width:44px;min-height:44px;margin:-14px -10px -14px -8px;padding:0;justify-content:center;vertical-align:middle}
+.aians .aipill.cite::after{content:counter(cite);display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;background:var(--fill);color:var(--tint);font:600 12px var(--font-content)}
+.aians .aie-meta[hidden]{display:none}
 .aians .aipill{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:0 4px;border:0;background:none;color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
 .aians .act{display:inline-flex;align-items:center;gap:.4em;min-height:44px;margin-top:12px;padding:8px 16px;border:0;border-radius:999px;background:var(--bg);color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
 .aiprog{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:4px 4px 4px 16px;border-radius:26px;background:var(--fill2);font:400 15px var(--font-content);color:var(--label2)}
@@ -19441,7 +19446,7 @@ function aieStrip(r, hide) {
 function aieClaim(c) {
   if (c.status === 'withheld') return '';
   const fixed = c.status === 'corrected';
-  return `<div class="aie-claim" data-claim="${esc(c.id)}"><p class="aitxt">${esc(c.text)}</p>${fixed ? `<p class="aie-note"><span class="aie-chip">${esc(tr('Corrected'))}</span>${esc(msg('aieCorrected', { said: recFmt(c.said, c.cur), value: (c.approx && !hiddenAmounts ? '≈\u00a0' : '') + recFmt(c.value, c.cur) }))}</p>` : ''}<button type="button" class="aipill" data-action="aie-evidence:${esc(c.id)}" aria-label="${esc(tr('Evidence') + ': ' + c.text)}">${esc(tr('Evidence'))}</button></div>`;
+  return `<div class="aie-claim" data-claim="${esc(c.id)}"><p class="aitxt">${esc(c.text)}</p><button type="button" class="aipill cite" data-action="aie-evidence:${esc(c.id)}" aria-label="${esc(tr('Evidence') + ': ' + c.text)}"><span class="vh">${esc(tr('Evidence'))}</span></button>${fixed ? `<p class="aie-note"><span class="aie-chip">${esc(tr('Corrected'))}</span>${esc(msg('aieCorrected', { said: recFmt(c.said, c.cur), value: (c.approx && !hiddenAmounts ? '≈\u00a0' : '') + recFmt(c.value, c.cur) }))}</p>` : ''}</div>`; /* AS-27: a numbered citation after the claim (the number is a CSS counter), not an Evidence row under it */
 }
 function aieCoverage(r) {
   const cov = r.coverage, state = { included: 'Included', empty: 'Included, no data', off: 'Not selected', preview: 'Not available yet' };
@@ -19464,7 +19469,7 @@ function anAiAnswer() { /* replaces the single fixture sentence: claims with evi
   const source = hid || !r.count ? `<p class="aisrc"><b>${esc(label)}</b></p>` : `<p class="aisrc"><b>${esc(label)}</b> · ${esc(msg('aieSource', { count: anRecords(r.count) }))}</p>`;
   const who = `<p class="aisrc">${esc(msg('aieIdentity', { identity: r.model.identity }))}</p><p class="aisrc">${esc(msg('aieCalculated', { cutoff: r.cutoff }))}</p>`;
   const pill = hid || !r.count ? '' : `<button type="button" class="aipill" data-action="ai-records">${esc(tr('Show records'))}</button>`;
-  return `${stale}<section class="aians" aria-label="${esc(label)}">${aieStrip(r, hid)}${text}${warn}${cover}${source}${who}${pill}</section>`;
+  return `${stale}<section class="aians" aria-label="${esc(label)}">${aieStrip(r, hid)}${text}${warn}${cover}<div class="aie-meta" id="aie-meta"${AIE.cover ? '' : ' hidden'}>${AIE.cover ? aieCoverage(r) : ''}${source}${who}${pill}</div></section>`;
 }
 
 /* ----- the evidence sheet and the records of the scope ----- */
