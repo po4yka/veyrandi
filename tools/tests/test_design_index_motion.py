@@ -410,7 +410,7 @@ class MotionBoardTests(unittest.TestCase):
         self.assertIn('role="region" tabindex="0" aria-label="Motion by interaction"', region)
         rows = re.findall(r'<tr><td class="k">(.*?)</td><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>', region)
         expected = design_table()
-        self.assertEqual(len(expected), 14)
+        self.assertEqual(len(expected), 15)
         self.assertEqual([list(r[:3]) for r in rows], [[c.replace("&", "&amp;") for c in e] for e in expected], "all rows of the section 10 table, word for word")
         self.assertIn("<th>Reduce Motion equivalent</th>", region)
         self.assertTrue(all(r[3].startswith(("Specimen", "Related", "Text only")) for r in rows))

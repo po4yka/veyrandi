@@ -1846,12 +1846,42 @@ window.menu = sample([0, 60, 119, 125, 300], () => { const e = document.querySel
                             "return {hide: window.hide, hidden: window.hidden, show: window.show, stop: window.stop, errors: window.__errors}")
         self.assertEqual(data['errors'], [])
         self.assertEqual(data['hidden'], ['€••••', 'Show amounts'])
-        self.assertEqual([a['cls'] for a in data['hide']], ['sf'], 'a hide changes the symbol only: the values are replaced at once')
-        self.assertEqual(data['hide'][0]['duration'], 200)
-        money = [a for a in data['show'] if a['cls'] != 'sf']
+        height = lambda a: a['props'] == ['height']  # the card height animation of the owner decision of 2026-10-15 (CC-20), tested apart
+        self.assertEqual([a['cls'] for a in data['hide'] if not height(a)], ['sf'], 'a hide changes the symbol only: the values are replaced at once')
+        self.assertEqual([a['duration'] for a in data['hide'] if not height(a)], [200])
+        money = [a for a in data['show'] if a['cls'] != 'sf' and not height(a)]
         self.assertGreater(len(money), 10)
         self.assertTrue(all(a['duration'] == 200 and a['props'] == ['opacity'] for a in money))
-        self.assertEqual([a['cls'] for a in data['stop']], ['sf'], 'a hide stops the running show')
+        self.assertEqual([a['cls'] for a in data['stop'] if not height(a)], ['sf'], 'a hide stops the running show')
+
+    def test_the_card_animates_its_height_when_hiding_amounts_shortens_it_and_changes_at_once_in_reduced_motion(self):
+        # CC-20, owner decision 9 of 2026-10-15 (DESIGN.md section 10, Card height): the settle curve, the medium duration, no overshoot; Reduce Motion changes the height at once
+        frames = "document.getAnimations().filter((a) => a.effect.getKeyframes().some((f) => f.height)).map((a) => a.effect.getKeyframes().map((f) => parseFloat(f.height)))"
+        probe = ("const lead = () => document.querySelector('#scroll .lead'); window.h0 = lead().getBoundingClientRect().height; document.querySelector('[data-action=privacy]').click(); "
+                 "window.hide = anims().filter((a) => a.props.includes('height')); window.hideFrames = " + frames + "; window.clipped = lead().classList.contains('mo-card'); document.getAnimations().forEach((a) => a.finish()); window.h1 = lead().getBoundingClientRect().height; "
+                 "document.querySelector('[data-action=privacy]').click(); window.show = anims().filter((a) => a.props.includes('height')); window.showFrames = " + frames + "; document.getAnimations().forEach((a) => a.finish()); window.h2 = lead().getBoundingClientRect().height;")
+        measure = "return {h0: window.h0, h1: window.h1, h2: window.h2, hide: window.hide, show: window.show, hideFrames: window.hideFrames, showFrames: window.showFrames, clipped: window.clipped, settled: !document.querySelector('#scroll .lead').classList.contains('mo-card'), errors: window.__errors}"
+        full = motion_probe('screen=overview', probe, measure)
+        self.assertEqual(full['errors'], [])
+        self.assertLess(full['h1'], full['h0'] - 20, 'the hidden sentence is shorter, so the card is shorter')
+        self.assertAlmostEqual(full['h2'], full['h0'], delta=1)
+        self.assertEqual(len(full['hideFrames']), 1, full)
+        self.assertAlmostEqual(full['hideFrames'][0][0], full['h0'], delta=1, msg='the card starts at its old height')
+        self.assertAlmostEqual(full['hideFrames'][0][1], full['h1'], delta=1, msg='and ends at its new height')
+        self.assertAlmostEqual(full['showFrames'][0][0], full['h1'], delta=1)
+        self.assertAlmostEqual(full['showFrames'][0][1], full['h0'], delta=1)
+        self.assertTrue(full['settled'], 'the card is not clipped after the animation')
+        for name in ('hide', 'show'):
+            self.assertEqual(len(full[name]), 1, (name, full[name]))
+            self.assertEqual(full[name][0]['duration'], 350, 'the medium duration')
+            numbers = lambda curve: [float(n) for n in re.findall(r'\d*\.?\d+', curve)]
+            self.assertEqual(numbers(full[name][0]['easing']), numbers(motion_tokens()['--mo-ease']), 'the shared settle curve, never the selection curve')
+        self.assertTrue(full['clipped'], 'the card clips its content while it animates')
+        self.assertLessEqual(bezier_peak(motion_tokens()['--mo-ease']), 1e-9, 'no overshoot')
+        reduced = motion_probe('screen=overview&motion=reduced', probe, measure)
+        self.assertEqual(reduced['errors'], [])
+        self.assertEqual((reduced['hide'], reduced['show']), ([], []), 'Reduce Motion changes the height at once')
+        self.assertLess(reduced['h1'], reduced['h0'] - 20)
 
     def test_the_toolbar_symbol_follows_the_hidden_state(self):
         data = motion_probe('screen=overview', "", "const s = () => document.querySelector('[data-action=privacy] svg').getAttribute('viewBox') + document.querySelector('[data-action=privacy] svg path').getAttribute('d').length; const a = s(); document.querySelector('[data-action=privacy]').click(); return {a, b: s()};")

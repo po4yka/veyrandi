@@ -11,7 +11,7 @@
 
 ## 3. Motion and menu
 
-- [ ] 3.1 Decision 9 (CC-20): DESIGN.md sections 4, 10, 15 and the card height animation in the root mockup.
+- [x] 3.1 Decision 9 (CC-20): DESIGN.md sections 4, 10, 15 and the card height animation in the root mockup.
 - [ ] 3.2 Decision 10 (OT-21): the native row menu note in DESIGN.md and 42 pt rows in the mockup; update the probe test and the OT-21 note.
 
 ## 4. Widgets

@@ -1313,6 +1313,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .seg,.seg button{position:relative}
 .seg-thumb{position:absolute;border-radius:14px;pointer-events:none}
 .seg.thumb-travel button[aria-pressed=true]{background:none!important;box-shadow:none!important}
+.mo-card{overflow:hidden;box-sizing:border-box}
 .mo-host{position:relative}
 .mo-frame{position:relative;overflow:hidden}
 .mo-ghost{position:absolute;left:0;top:0;width:100%;pointer-events:none}
@@ -5582,6 +5583,7 @@ function moSnapshot() {
   const keep = (el) => (el && typeof el.cloneNode === 'function' ? el.cloneNode(true) : null);
   return {
     view: scroll.dataset.view,
+    lead: moRect(scroll.querySelector('.lead')),
     tab: { index: active, rect: moRect(tabs[active]) },
     segs,
     sheet: backdrop ? { rect: moRect(stage.querySelector('.preview-sheet')), clone: keep(backdrop) } : null,
@@ -5706,6 +5708,15 @@ function moFrame(snap, cause, reduced) {
   if (html && Math.abs(from.height - to.height) > 1) moAnimate(html, [{ height: `${from.height}px` }, { height: `${to.height}px` }], { dur: '--mo-dur-medium', then: finish });
   else if (!fade) finish();
 }
+/* Card height (owner decision 2026-10-15, DESIGN.md section 10): when hiding or showing amounts changes the height of the lead card, because the hidden sentence is shorter, the card animates from its old height to the new one on the settle curve with no overshoot, and the content below moves with it. Reduced: the height changes at once. */
+function moCard(snap, cause, reduced) {
+  if (reduced || !cause.has('privacy') || !snap.lead) return;
+  const scroll = document.getElementById('scroll'), lead = scroll && scroll.querySelector('.lead'), to = moRect(lead);
+  if (!lead || !to || snap.view !== scroll.dataset.view || Math.abs(snap.lead.height - to.height) < 2) return;
+  lead.classList.add('mo-card');
+  const done = () => lead.classList.remove('mo-card');
+  if (!moAnimate(lead, [{ height: `${snap.lead.height}px` }, { height: `${to.height}px` }], { dur: '--mo-dur-medium', then: done })) done();
+}
 /* Hide and show amounts: a hide replaces the values at once; a show fades the money back in over the short duration. The eye symbol is replaced with a crossfade. Reduced: both at once. */
 function moPrivacy(cause, reduced) {
   if (reduced) return;
@@ -5758,7 +5769,7 @@ function moPlay(snap) {
   const attempt = (play) => { try { play(); } catch (e) { console.warn('motion', e); } };
   if (ready && snap) {
     attempt(() => moLens(snap, reduced)); attempt(() => moSegments(snap, reduced)); attempt(() => moSheet(snap, reduced));
-    attempt(() => moMenu(snap, reduced)); attempt(() => moFrame(snap, cause, reduced));
+    attempt(() => moMenu(snap, reduced)); attempt(() => moFrame(snap, cause, reduced)); attempt(() => moCard(snap, cause, reduced));
   }
   if (ready) attempt(() => moPrivacy(cause, reduced));
   attempt(() => moFigures(cause, ready && !reduced));

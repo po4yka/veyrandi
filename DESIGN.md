@@ -480,7 +480,9 @@ sentence; system surfaces; and proposals for count, percent, days, and pace hero
 - **Owner decision (2026-10-06):** in hidden mode, a sentence has a hidden variant
   that names the subject and states that amounts are hidden. It removes amounts,
   signs, and direction words. It does not name a category or another entity by
-  rank, so it shows no chip.
+  rank, so it shows no chip. **Owner decision (2026-10-15):** when the hidden
+  sentence is shorter and the card gets shorter, the card animates to its new height
+  (Card height in section 10).
 - States: empty, partial (Incomplete), estimate (the hero caption Estimate, and "≈"
   on the figures, as in Number display), and error each have their own sentence. A period without records shows the state word No records
   in place of the hero. **Owner decision (2026-10-07):** a future month without
@@ -1359,6 +1361,7 @@ effects when their behavior or timing changes; routine edits need no device tuni
 | Category selection | Emphasis of the selected part and linked records | Static selection and text explanation |
 | Amount update | Only the changed digits of a headline figure roll to the new value; a change from the person's save plays once when the sheet closes; a sync, import, or rate change animates only a visible figure; a sign, currency, unit, or Incomplete change crossfades the whole figure; progress marks move with their figure; no motion on first view, tab return, space change, or show after hidden mode | Immediate final value |
 | Hide or show amounts | Hide replaces values and marks at once; show fades them in over about 0.2 s; a hide stops a running show | Immediate change in both directions |
+| Card height | When hiding or showing amounts shortens or lengthens a card, the card animates to its new height over the medium duration on the settle curve, with no overshoot, and the content below moves with it (owner decision 2026-10-15); catalogs and renders show the final state | Immediate height change |
 | Space change | The old content leaves at once; the new content appears as one unit | Immediate replacement |
 | App lock | The opaque cover appears at once; after authentication it fades out over about 0.2 s | Immediate cover and removal |
 | Context opening | Continuity between cover/summary and detail | Static cover and native reduced transition |
@@ -1701,7 +1704,6 @@ Open decisions that sections above mention in passing:
 | Default account for a person in one space | 12 | Product decisions and the data model do not define it |
 | Ink lead surface | 9 | Proposal; Paper stays the default |
 | Sign of a difference at the currency size | 16 | Proposal; section 2 keeps the sign with the digits |
-| Card height when amounts are hidden | 4, 10 | The hidden sentence is shorter, so the card is shorter; decide whether it keeps its height or animates the change |
 
 Mockups show these surfaces, but the owner has not accepted them. Each is a proposal,
 and a native build needs an owner decision first. The registry in the
