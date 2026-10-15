@@ -5,6 +5,7 @@ public actor NativeConnectorHost {
     private let registry: NativeConnectorRegistry
     private let store: any NativeConnectorStore
     private let clock: @Sendable () -> Date
+    private var authorizations: [UUID: ConnectorAuthorizationFlight] = [:]
     public init(
         registry: NativeConnectorRegistry, store: any NativeConnectorStore,
         clock: @escaping @Sendable () -> Date = { Date() }
@@ -27,46 +28,31 @@ public actor NativeConnectorHost {
         pending: NativeConnectorReceipt, callback: NativeSourceAuthorizationCallback,
         operationID: UUID
     ) async throws -> NativeConnectorReceipt {
-        let connection = pending.connection
-        guard
-            try await store.lookup(operationID: pending.original.operationID, expectedBasis: pending.original.basis)
-                == pending
-        else { throw DomainValidationError.conflict }
-        guard connection.phase == .authorizing, connection.attemptID == callback.attemptID,
-            connection.manifest.callback == callback.callbackURL,
-            try registry.adapter(id: connection.manifest.id).manifest == connection.manifest
-        else { throw DomainValidationError.conflict }
-        if let prior = try await store.lookup(operationID: operationID, expectedBasis: pending.original.basis) {
-            guard prior.original.connection.id == connection.id,
-                prior.original.connection.attemptID == connection.attemptID,
-                prior.original.connection.generation == connection.generation,
-                prior.original.connection.phase == .authorized
-            else { throw DomainValidationError.conflict }
-            return prior
-        }
-        let current = try await store.connections(expectedBasis: pending.original.basis)
-        guard current.contains(connection) else { throw DomainValidationError.conflict }
-        let result = try await registry.adapter(id: connection.manifest.id).authorizeRead(
-            request: pending.original, callback: callback)
         try Task.checkCancellation()
-        guard try registry.adapter(id: connection.manifest.id).manifest == connection.manifest else {
-            throw DomainValidationError.conflict
+        let request = ConnectorAuthorizationRequest(pending: pending, callback: callback, operationID: operationID)
+        let existing =
+            authorizations[operationID]
+            ?? authorizations.values.first(where: {
+                $0.request.pending.connection.id == pending.connection.id
+                    || $0.request.pending.connection.attemptID == pending.connection.attemptID
+            })
+        if let existing {
+            guard existing.request == request else { throw DomainValidationError.conflict }
+            return try await joinAuthorization(existing)
         }
-        guard result.grant.connectionID == connection.id, result.grant.connectorID == connection.manifest.id,
-            result.grant.generation == connection.generation,
-            result.grant.principalID == pending.original.basis.principal.rawValue,
-            result.grant.scopes == connection.selectedScopes
-        else { throw DomainValidationError.invalidValue("source read permissions") }
-        guard result.permissionInspection == .verifiedReadOnly else {
-            throw DomainValidationError.invalidValue("unverified source read permissions")
+        // Reserve before any await. The initiating task owns dispatch and its cancellation.
+        let flight = ConnectorAuthorizationFlight(request: request, result: ConnectorAuthorizationResult())
+        authorizations[operationID] = flight
+        do {
+            let receipt = try await authorizeOriginal(pending: pending, callback: callback, operationID: operationID)
+            await flight.result.resolve(.success(receipt))
+            authorizations.removeValue(forKey: operationID)
+            return receipt
+        } catch {
+            await flight.result.resolve(.failure(error))
+            authorizations.removeValue(forKey: operationID)
+            throw error
         }
-        try requireUnexpired(result.grant)
-        let next = try connection.replacing(
-            phase: .authorized, read: .init(grant: result.grant, accounts: result.accounts))
-        return try await store.accept(
-            .init(
-                operationID: operationID, basis: pending.original.basis,
-                expectedRevision: connection.revision, connection: next))
     }
     public func bind(
         authorized: NativeConnectorReceipt, choice: NativeConnectorBindingChoice,
@@ -135,4 +121,113 @@ public actor NativeConnectorHost {
         guard grant.expiresAt > current else { throw DomainValidationError.expired }
     }
 
+}
+
+extension NativeConnectorHost {
+    private func authorizeOriginal(
+        pending: NativeConnectorReceipt, callback: NativeSourceAuthorizationCallback, operationID: UUID
+    ) async throws -> NativeConnectorReceipt {
+        let connection = pending.connection
+        guard
+            try await store.lookup(operationID: pending.original.operationID, expectedBasis: pending.original.basis)
+                == pending
+        else { throw DomainValidationError.conflict }
+        guard connection.phase == .authorizing, connection.attemptID == callback.attemptID,
+            connection.manifest.callback == callback.callbackURL,
+            try registry.adapter(id: connection.manifest.id).manifest == connection.manifest
+        else { throw DomainValidationError.conflict }
+        if let prior = try await store.lookup(operationID: operationID, expectedBasis: pending.original.basis) {
+            guard prior.original.connection.id == connection.id,
+                prior.original.connection.attemptID == connection.attemptID,
+                prior.original.connection.generation == connection.generation,
+                prior.original.connection.phase == .authorized
+            else { throw DomainValidationError.conflict }
+            return prior
+        }
+        let current = try await store.connections(expectedBasis: pending.original.basis)
+        guard current.contains(connection) else { throw DomainValidationError.conflict }
+        let result = try await registry.adapter(id: connection.manifest.id).authorizeRead(
+            request: pending.original, callback: callback)
+        try Task.checkCancellation()
+        guard try registry.adapter(id: connection.manifest.id).manifest == connection.manifest else {
+            throw DomainValidationError.conflict
+        }
+        guard result.grant.connectionID == connection.id, result.grant.connectorID == connection.manifest.id,
+            result.grant.generation == connection.generation,
+            result.grant.principalID == pending.original.basis.principal.rawValue,
+            result.grant.scopes == connection.selectedScopes
+        else { throw DomainValidationError.invalidValue("source read permissions") }
+        guard result.permissionInspection == .verifiedReadOnly else {
+            throw DomainValidationError.invalidValue("unverified source read permissions")
+        }
+        try requireUnexpired(result.grant)
+        let next = try connection.replacing(
+            phase: .authorized, read: .init(grant: result.grant, accounts: result.accounts))
+        return try await store.accept(
+            .init(
+                operationID: operationID, basis: pending.original.basis,
+                expectedRevision: connection.revision, connection: next))
+    }
+
+    private func joinAuthorization(_ flight: ConnectorAuthorizationFlight) async throws -> NativeConnectorReceipt {
+        let request = flight.request, pending = request.pending
+        let connection = pending.connection
+        guard connection.phase == .authorizing, connection.attemptID == request.callback.attemptID,
+            connection.manifest.callback == request.callback.callbackURL,
+            try registry.adapter(id: connection.manifest.id).manifest == connection.manifest,
+            try await store.lookup(operationID: pending.original.operationID, expectedBasis: pending.original.basis)
+                == pending
+        else { throw DomainValidationError.conflict }
+        // Every joining caller passes the real current authority gate before waiting on the retained promise.
+        _ = try await store.connections(expectedBasis: pending.original.basis)
+        try Task.checkCancellation()
+        let receipt = try await flight.result.value()
+        guard try registry.adapter(id: connection.manifest.id).manifest == connection.manifest,
+            try await store.lookup(operationID: request.operationID, expectedBasis: pending.original.basis) == receipt
+        else { throw DomainValidationError.conflict }
+        try Task.checkCancellation()
+        return receipt
+    }
+}
+
+private struct ConnectorAuthorizationRequest: Hashable, Sendable {
+    let pending: NativeConnectorReceipt
+    let callback: NativeSourceAuthorizationCallback
+    let operationID: UUID
+}
+
+private struct ConnectorAuthorizationFlight: Sendable {
+    let request: ConnectorAuthorizationRequest
+    let result: ConnectorAuthorizationResult
+}
+
+/// A duplicate retains this promise across its authority await, even after the host removes completed ownership.
+private actor ConnectorAuthorizationResult {
+    private var outcome: Result<NativeConnectorReceipt, any Error>?
+    private var waiters: [UUID: CheckedContinuation<NativeConnectorReceipt, any Error>] = [:]
+
+    func value() async throws -> NativeConnectorReceipt {
+        let id = UUID()
+        return try await withTaskCancellationHandler {
+            try Task.checkCancellation()
+            let receipt: NativeConnectorReceipt = try await withCheckedThrowingContinuation { continuation in
+                if let outcome { continuation.resume(with: outcome) } else { waiters[id] = continuation }
+            }
+            try Task.checkCancellation()
+            return receipt
+        } onCancel: {
+            Task { @concurrent in await self.cancelWaiter(id) }
+        }
+    }
+
+    func resolve(_ outcome: Result<NativeConnectorReceipt, any Error>) {
+        self.outcome = outcome
+        let pending = waiters.values
+        waiters.removeAll()
+        for waiter in pending { waiter.resume(with: outcome) }
+    }
+
+    private func cancelWaiter(_ id: UUID) {
+        waiters.removeValue(forKey: id)?.resume(throwing: CancellationError())
+    }
 }
