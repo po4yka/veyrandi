@@ -21,8 +21,12 @@ public struct NativeDataSnapshotBookSource: Sendable {
     public let spaceID: SpaceID
     public let repository: any LedgerRepository
     public let inputs: NativeDataBookInputStores
-    public init(spaceID: SpaceID, repository: any LedgerRepository, inputs: NativeDataBookInputStores) {
-        self.spaceID = spaceID; self.repository = repository; self.inputs = inputs
+    public let connectors: any NativeConnectorProvenanceReading
+    public init(
+        spaceID: SpaceID, repository: any LedgerRepository, connectors: any NativeConnectorProvenanceReading,
+        inputs: NativeDataBookInputStores
+    ) {
+        self.spaceID = spaceID; self.repository = repository; self.inputs = inputs; self.connectors = connectors
     }
 }
 

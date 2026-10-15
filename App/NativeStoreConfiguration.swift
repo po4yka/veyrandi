@@ -64,6 +64,9 @@ struct NativeStoreConfiguration: Sendable {
                 ledger: services.ledger, reviews: services.reviews)
             return .init(
                 spaceID: book.spaceID, repository: services.ledger,
+                connectors: try SwiftDataConnectorStore(
+                    storeURL: selected.activeURL.deletingLastPathComponent().appending(path: "connections.sqlite"),
+                    ledger: services.ledger, spaceID: book.spaceID),
                 inputs: .init(
                     entry: services.drafts, planning: services.planningDrafts,
                     analysis: services.history, reviews: services.reviews, cancellations: cancellations))

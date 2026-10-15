@@ -18,10 +18,12 @@ extension NativeDataSnapshotService {
                 read.basis.principal == current.basis.principal
             else { throw DomainValidationError.scopeMismatch }
             let input = try await readInputs(source.inputs, source: read)
+            let connectors = try await source.connectors.provenance(expectedBasis: read.basis)
+            try connectors.requireValid(source: read)
             let provenance = try await registry.importedSources(spaceID: space)
             let verified = try await source.repository.read(spaceID: space)
             guard read == verified else { throw DomainValidationError.conflict }
-            books.append(try .init(source: read, inputs: input, importedSources: provenance))
+            books.append(try .init(source: read, connectors: connectors, inputs: input, importedSources: provenance))
         }
         return books
     }

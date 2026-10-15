@@ -99,7 +99,7 @@ private struct AcceptedSpaceFixture {
     }
     func restore() async throws -> NativeLocalRestoreAcceptance {
         let snapshot = try NativeDataBookSnapshot(
-            source: source,
+            source: source, connectors: .init(basis: source.basis, connections: [], receipts: []),
             inputs: .init(drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []))
         let preferences = try NativeDataPersonalPreferences(
             entry: .init(), currency: .init(reportingCurrency: .eur), notifications: .fresh(),

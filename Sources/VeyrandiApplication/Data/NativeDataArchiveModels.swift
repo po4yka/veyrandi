@@ -124,22 +124,26 @@ public struct NativeDataOriginalSource: Hashable, Sendable {
     public let capturedAt: Date
     public let source: FinancialEngineRead
     public let inputs: NativeDataRetainedInputs
+    public let connectors: NativeConnectorProvenance
+    public let connectorBindings: [NativeDataConnectorBinding]
     public let preferences: NativeDataPersonalPreferences
     public let protectedRestores: [NativeProtectedLocalRestore]
     public let deliveryHistory: [NativeDataDeliveryHistory]
     public init(
-        archiveID: UUID, capturedAt: Date, book: NativeDataBookSnapshot,
+        context: NativeDataOriginalSourceContext, book: NativeDataBookSnapshot,
         preferences: NativeDataPersonalPreferences, evidence: NativeDataSourceEvidence
     ) throws {
-        guard capturedAt.timeIntervalSinceReferenceDate.isFinite else {
+        guard context.capturedAt.timeIntervalSinceReferenceDate.isFinite else {
             throw DomainValidationError.invalidValue("archive capture time")
         }
         try book.inputs.require(source: book.source)
         try evidence.requireOriginalDelivery(source: book.source)
-        self.archiveID = archiveID
-        self.capturedAt = capturedAt
+        self.archiveID = context.archiveID
+        self.capturedAt = context.capturedAt
+        self.connectorBindings = context.connectorBindings
         self.source = book.source
         self.inputs = book.inputs
+        self.connectors = book.connectors
         self.preferences = preferences
         self.protectedRestores = evidence.protectedRestores
         self.deliveryHistory = evidence.deliveryHistory
@@ -149,17 +153,21 @@ public struct NativeDataOriginalSource: Hashable, Sendable {
 public struct NativeDataBookSnapshot: Hashable, Sendable {
     public let source: FinancialEngineRead
     public let inputs: NativeDataRetainedInputs
+    public let connectors: NativeConnectorProvenance
     public let importedSources: [NativeDataOriginalSource]
     public init(
-        source: FinancialEngineRead, inputs: NativeDataRetainedInputs,
+        source: FinancialEngineRead, connectors: NativeConnectorProvenance, inputs: NativeDataRetainedInputs,
         importedSources: [NativeDataOriginalSource] = []
     ) throws {
         try inputs.require(source: source)
+        try connectors.requireValid(source: source)
+        for original in importedSources { try original.requireConnectorDestinations(in: source) }
         guard Set(importedSources.map(\.archiveID)).count == importedSources.count else {
             throw DomainValidationError.duplicateIdentity
         }
         self.source = source
         self.inputs = inputs
+        self.connectors = connectors
         self.importedSources = importedSources
     }
 }
@@ -194,7 +202,8 @@ public struct NativeDataArchive: Hashable, Sendable {
     public func originalSources() throws -> [NativeDataOriginalSource] {
         try books.map { book in
             try .init(
-                archiveID: id, capturedAt: capturedAt, book: book, preferences: preferences,
+                context: .init(archiveID: id, capturedAt: capturedAt, connectorBindings: []),
+                book: book, preferences: preferences,
                 evidence: .init(
                     protectedRestores: protectedRestores.filter {
                         $0.sourceSpaceID == nil || $0.sourceSpaceID == book.source.basis.spaceID

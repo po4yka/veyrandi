@@ -5,16 +5,20 @@ import VeyrandiCore
 struct NativeDataWireOrigin: Codable {
     let archiveID: UUID
     let capturedAt: Date
+    let connectorBindings: [NativeDataConnectorBindingWire]
     let source: NativeDataWireRead
     let inputs: NativeDataWireInputs
+    let connectors: NativeConnectorProvenanceWire
     let preferences: NativeDataWirePreferences
     let protectedRestores: [NativeProtectedRestoreWire]
     let deliveryHistory: [NativeDataDeliveryHistoryWire]
     init(_ value: NativeDataOriginalSource) throws {
         archiveID = value.archiveID
         capturedAt = value.capturedAt
+        connectorBindings = value.connectorBindings.map(NativeDataConnectorBindingWire.init)
         source = try .init(value.source)
         inputs = .init(value.inputs)
+        connectors = .init(value.connectors)
         preferences = .init(value.preferences)
         protectedRestores = value.protectedRestores.map(NativeProtectedRestoreWire.init)
         deliveryHistory = try value.deliveryHistory.map(NativeDataDeliveryHistoryWire.init)
@@ -22,8 +26,11 @@ struct NativeDataWireOrigin: Codable {
     func value() throws -> NativeDataOriginalSource {
         let read = try source.value()
         return try .init(
-            archiveID: archiveID, capturedAt: capturedAt,
-            book: .init(source: read, inputs: inputs.value(spaceID: read.basis.spaceID)),
+            context: .init(
+                archiveID: archiveID, capturedAt: capturedAt,
+                connectorBindings: connectorBindings.map { try $0.value() }),
+            book: .init(
+                source: read, connectors: connectors.value(), inputs: inputs.value(spaceID: read.basis.spaceID)),
             preferences: preferences.value(),
             evidence: .init(
                 protectedRestores: protectedRestores.map { try $0.value() },
@@ -34,16 +41,18 @@ struct NativeDataWireOrigin: Codable {
 struct NativeDataWireBook: Codable {
     let source: NativeDataWireRead
     let inputs: NativeDataWireInputs
+    let connectors: NativeConnectorProvenanceWire
     let importedSources: [NativeDataWireOrigin]
     init(_ value: NativeDataBookSnapshot) throws {
         source = try .init(value.source)
         inputs = .init(value.inputs)
+        connectors = .init(value.connectors)
         importedSources = try value.importedSources.map(NativeDataWireOrigin.init)
     }
     func value() throws -> NativeDataBookSnapshot {
         let read = try source.value()
         return try .init(
-            source: read, inputs: inputs.value(spaceID: read.basis.spaceID),
+            source: read, connectors: connectors.value(), inputs: inputs.value(spaceID: read.basis.spaceID),
             importedSources: importedSources.map { try $0.value() })
     }
 }

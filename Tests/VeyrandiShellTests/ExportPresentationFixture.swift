@@ -24,6 +24,7 @@ struct ExportPresentationFixture {
         registry = try .init(book: book, owner: owner)
         let snapshot = try NativeDataBookSnapshot(
             source: read,
+            connectors: .init(basis: read.basis, connections: [], receipts: []),
             inputs: .init(
                 drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []))
         archive = try .init(
@@ -40,6 +41,7 @@ struct ExportPresentationFixture {
         let stores = ExportEmptyInputs()
         let source = NativeDataSnapshotBookSource(
             spaceID: book.spaceID, repository: repository,
+            connectors: ExportEmptyConnectorProvenance(repository: repository),
             inputs: .init(entry: stores, planning: stores, analysis: stores, reviews: stores, cancellations: stores))
         return .init(
             registry: registry, source: { _ in source },
@@ -123,4 +125,14 @@ struct ExportControlledVerification: NativeDataDeliveryVerifying {
 
 struct ExportControlledCSV: NativeRecordCSVEncoding {
     func encode(_ archive: NativeDataArchive) -> Data { Data("Controlled record CSV projection".utf8) }
+}
+
+/// A controlled empty family for the isolated presentation boundary.
+struct ExportEmptyConnectorProvenance: NativeConnectorProvenanceReading {
+    let repository: ExportPresentationRepository
+    func provenance(expectedBasis: CalculationReadBasis) async throws -> NativeConnectorProvenance {
+        let read = try await repository.read(spaceID: expectedBasis.spaceID)
+        guard read.basis == expectedBasis else { throw DomainValidationError.conflict }
+        return .init(basis: read.basis, connections: [], receipts: [])
+    }
 }

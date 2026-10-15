@@ -6,6 +6,7 @@ import VeyrandiPersistence
 struct NativeCaptureFixture {
     let disk: NativeAnalysisDiskFixture
     let instant: Date
+    let connectors: SwiftDataConnectorStore
     let service: NativeDataSnapshotService
     let registry: SwiftDataLocalDataRegistry
     let registryRead: NativeLocalRegistryRead
@@ -27,8 +28,11 @@ struct NativeCaptureFixture {
             currentSpaceID: source.basis.spaceID, owner: owner)
         let stores = try await makeBookStores(disk: disk, source: source, instant: instant)
         let (preferences, preferenceSources, auth) = try await makePreferences(disk: disk, source: source)
+        let connectors = try SwiftDataConnectorStore(
+            storeURL: disk.directory.appending(path: "connections.sqlite"),
+            ledger: disk.repository, spaceID: source.basis.spaceID)
         let snapshotSource = NativeDataSnapshotBookSource(
-            spaceID: source.basis.spaceID, repository: disk.repository, inputs: stores)
+            spaceID: source.basis.spaceID, repository: disk.repository, connectors: connectors, inputs: stores)
         let deliveryHistory = SwiftDataDeferredDeliveryStore(
             rootURL: disk.directory, owner: owner,
             protection: CaptureUnavailableProtection())
@@ -43,7 +47,8 @@ struct NativeCaptureFixture {
             planningDrafts: stores.planning.read(spaceID: source.basis.spaceID),
             cancelledCommands: stores.cancellations.cancelledCommands(spaceID: source.basis.spaceID))
         return try await .init(
-            disk: disk, instant: instant, service: service, registry: registry, registryRead: registry.read(),
+            disk: disk, instant: instant, connectors: connectors, service: service, registry: registry,
+            registryRead: registry.read(),
             deliveryHistory: deliveryHistory,
             inputStores: stores, preferenceSources: preferenceSources, inputs: inputs, preferences: preferences,
             auth: auth)
@@ -60,7 +65,7 @@ struct NativeCaptureFixture {
         let stores = inputStores
         let presentation = preferenceSources.presentation
         let source = NativeDataSnapshotBookSource(
-            spaceID: space, repository: disk.repository,
+            spaceID: space, repository: disk.repository, connectors: connectors,
             inputs: .init(
                 entry: entry, planning: stores.planning, analysis: stores.analysis,
                 reviews: stores.reviews, cancellations: stores.cancellations))
@@ -84,6 +89,9 @@ struct NativeCaptureFixture {
             storeURL: folder.appending(path: "ledger-reviews.sqlite"), spaceID: descriptor.spaceID)
         return .init(
             spaceID: descriptor.spaceID, repository: repository,
+            connectors: try SwiftDataConnectorStore(
+                storeURL: folder.appending(path: "connections.sqlite"),
+                ledger: repository, spaceID: descriptor.spaceID),
             inputs: .init(
                 entry: try SwiftDataEntryDraftStore(
                     storeURL: folder.appending(path: "basis-entry-drafts.sqlite"), spaceID: descriptor.spaceID),

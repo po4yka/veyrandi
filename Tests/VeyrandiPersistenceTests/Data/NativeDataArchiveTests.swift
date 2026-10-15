@@ -44,6 +44,7 @@ struct NativeDataArchiveTests {
         let preferences = try makePreferences(unit: unit, cutoff: fixture.request.cutoff)
         let snapshot = try NativeDataBookSnapshot(
             source: read,
+            connectors: .init(basis: read.basis, connections: [], receipts: []),
             inputs: .init(
                 drafts: drafts, analysis: rows, commandReviews: [review], planningDrafts: [], cancelledCommands: []))
         let archive = try NativeDataArchive(
@@ -67,6 +68,7 @@ struct NativeDataArchiveTests {
         let archivedOrigin = try #require(decoded.originalSources().first)
         let nextBook = try NativeDataBookSnapshot(
             source: .init(ledger: restored.book, basis: basis),
+            connectors: .init(basis: basis, connections: [], receipts: []),
             inputs: .init(drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []),
             importedSources: [archivedOrigin])
         let next = try NativeDataArchive(

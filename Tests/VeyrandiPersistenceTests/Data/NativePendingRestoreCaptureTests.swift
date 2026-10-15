@@ -89,7 +89,8 @@ struct NativePendingRestoreCaptureTests {
         _ fixture: NativeCaptureFixture, pending: any NativeLocalRestoreRecoveryStore
     ) -> NativeDataSnapshotService {
         let source = NativeDataSnapshotBookSource(
-            spaceID: fixture.space, repository: fixture.disk.repository, inputs: fixture.inputStores)
+            spaceID: fixture.space, repository: fixture.disk.repository, connectors: fixture.connectors,
+            inputs: fixture.inputStores)
         return .init(
             registry: fixture.registry, source: { _ in source }, preferences: fixture.preferenceSources,
             restoreIntents: pending, deliveryHistory: fixture.deliveryHistory)

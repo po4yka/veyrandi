@@ -111,6 +111,7 @@ struct DataDeliveryFixture {
         let read = try await repository.read(spaceID: space)
         let book = try NativeDataBookSnapshot(
             source: read,
+            connectors: .init(basis: read.basis, connections: [], receipts: []),
             inputs: .init(drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []))
         let personal = try NativeDataPersonalPreferences(
             entry: .init(), currency: .init(reportingCurrency: .eur), notifications: .fresh(),

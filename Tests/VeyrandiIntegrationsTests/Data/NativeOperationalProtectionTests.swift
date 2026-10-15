@@ -277,6 +277,7 @@ import VeyrandiPersistence
                     source: second.basis), at: Date(timeIntervalSince1970: 201))
             let otherSnapshot = try NativeDataBookSnapshot(
                 source: second,
+                connectors: .init(basis: second.basis, connections: [], receipts: []),
                 inputs: .init(drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []))
             let shared = try NativeDataArchive(
                 capturedAt: Date(timeIntervalSince1970: 202),

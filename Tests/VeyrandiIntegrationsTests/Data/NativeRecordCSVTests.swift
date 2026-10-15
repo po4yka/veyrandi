@@ -42,6 +42,7 @@ struct NativeRecordCSVTests {
         let actual = try await repository.read(spaceID: initial.basis.spaceID)
         let snapshot = try NativeDataBookSnapshot(
             source: actual,
+            connectors: .init(basis: actual.basis, connections: [], receipts: []),
             inputs: .init(drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []))
         let archive = try NativeDataArchive(
             capturedAt: metadata.createdAt, books: [snapshot],
@@ -70,6 +71,7 @@ struct NativeRecordCSVTests {
         let read = try await repository.read(spaceID: space)
         let book = try NativeDataBookSnapshot(
             source: read,
+            connectors: .init(basis: read.basis, connections: [], receipts: []),
             inputs: .init(drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []))
         let archive = try NativeDataArchive(
             capturedAt: Date(timeIntervalSince1970: 400), books: [book],

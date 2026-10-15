@@ -100,6 +100,7 @@ import VeyrandiPersistence
                 spaceID: second.spaceID)
             let secondBook = try NativeDataBookSnapshot(
                 source: secondRead,
+                connectors: .init(basis: secondRead.basis, connections: [], receipts: []),
                 inputs: .init(drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []))
             let combined = try NativeDataArchive(
                 capturedAt: Date(timeIntervalSince1970: 701),
@@ -244,6 +245,9 @@ import VeyrandiPersistence
             storeURL: folder.appending(path: "ledger-reviews.sqlite"), spaceID: descriptor.spaceID)
         return .init(
             spaceID: descriptor.spaceID, repository: repository,
+            connectors: try SwiftDataConnectorStore(
+                storeURL: folder.appending(path: "connections.sqlite"),
+                ledger: repository, spaceID: descriptor.spaceID),
             inputs: .init(
                 entry: try SwiftDataEntryDraftStore(
                     storeURL: folder.appending(path: "basis-entry-drafts.sqlite"), spaceID: descriptor.spaceID),

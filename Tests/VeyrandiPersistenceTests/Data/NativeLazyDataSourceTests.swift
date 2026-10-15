@@ -23,7 +23,9 @@ struct NativeLazyDataSourceTests {
                 throw DomainValidationError.conflict
             }
             if descriptor.spaceID == fixture.space {
-                return .init(spaceID: fixture.space, repository: fixture.disk.repository, inputs: fixture.inputStores)
+                return .init(
+                    spaceID: fixture.space, repository: fixture.disk.repository, connectors: fixture.connectors,
+                    inputs: fixture.inputStores)
             }
             return try fixture.restoredSource(descriptor)
         }

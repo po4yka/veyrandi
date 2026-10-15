@@ -103,11 +103,14 @@ extension SwiftDataLocalDataRegistry {
             else { throw DomainValidationError.conflict }
             try NativeRestoreStagingDisk.prepare(directory: directory, binding: binding)
             owned.append(directory)
-            let book = try LedgerRestore.rebuild(original.source.ledger, destination: destination.book.spaceID).book
+            let restored = try LedgerRestore.rebuild(original.source.ledger, destination: destination.book.spaceID)
+            let book = restored.book
             _ = try NativeLocalDataDisk.install(
                 book: book, descriptor: destination.book, root: root, owner: owner)
             let origin = try NativeDataOriginalSource(
-                archiveID: review.archive.id, capturedAt: review.archive.capturedAt,
+                context: .init(
+                    archiveID: review.archive.id, capturedAt: review.archive.capturedAt,
+                    connectorBindings: connectorBindings(original, restored: restored)),
                 book: original, preferences: review.archive.preferences,
                 evidence: .init(
                     protectedRestores: review.archive.protectedRestores.filter {
@@ -117,7 +120,23 @@ extension SwiftDataLocalDataRegistry {
                         $0.facts.contains(where: { $0.basis.spaceID == original.source.basis.spaceID })
                     }))
             try NativeLocalProvenanceDisk.install(
-                original.importedSources + [origin], book: destination.book, root: root)
+                try original.importedSources.map { try $0.remappingConnectorDestinations(using: restored) } + [origin],
+                book: destination.book, root: root)
         }
     }
+    private func connectorBindings(
+        _ source: NativeDataBookSnapshot, restored: LedgerRestoredBook
+    ) throws -> [NativeDataConnectorBinding] {
+        try source.connectors.connections.flatMap { connection in
+            try connection.bindings.map { binding in
+                let reference = ScopedReference<AccountUnit>(
+                    spaceID: source.source.basis.spaceID, id: .init(binding.unitID))
+                return try NativeDataConnectorBinding(
+                    connectionID: connection.connectionID, externalAccountID: binding.externalAccountID,
+                    source: reference, destination: restored.reference(for: reference),
+                    currency: Currency(code: binding.currency))
+            }
+        }
+    }
+
 }

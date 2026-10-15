@@ -37,7 +37,9 @@ struct NativeDataCaptureTests {
             drafts: fixture.inputs.drafts, analysis: [changed], commandReviews: fixture.inputs.commandReviews,
             planningDrafts: fixture.inputs.planningDrafts, cancelledCommands: fixture.inputs.cancelledCommands)
         #expect(throws: DomainValidationError.scopeMismatch) {
-            _ = try NativeDataBookSnapshot(source: source, inputs: inputs)
+            _ = try NativeDataBookSnapshot(
+                source: source,
+                connectors: .init(basis: source.basis, connections: [], receipts: []), inputs: inputs)
         }
     }
     @Test(arguments: [CaptureEntryReadBoundary.Mode.changedInput, .failedRead, .changedLedger])

@@ -103,6 +103,7 @@ struct RegistryRecoveryFixture {
             presentation: .init(appearance: .init(), interface: .init(), deviceAuthenticationEnabled: false))
         let snapshot = try NativeDataBookSnapshot(
             source: source,
+            connectors: .init(basis: source.basis, connections: [], receipts: []),
             inputs: .init(
                 drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []))
         let archive = try NativeDataArchive(
