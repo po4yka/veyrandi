@@ -2,6 +2,7 @@ import Foundation
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiPersistence
 import VeyrandiUI
 
 /// The example has its own owner, space, files, and preferences. Personal stores are never seeded.
@@ -18,7 +19,7 @@ struct NativeFirstLaunchView: View {
     var body: some View {
         Group {
             if let selected {
-                NativeAppView(configuration: selected, demoAction: example ? startOwn : nil)
+                NativeAppView(configuration: selected, demoAction: exampleAction)
                     .id(selected.rootURL)
                     .environment(\.nativeOverviewReferenceDate, referenceDate)
                     .environment(\.nativeOverviewValuationInstant, valuationInstant)
@@ -44,6 +45,11 @@ struct NativeFirstLaunchView: View {
             }
         }
         .task { if selected == nil { await open() } }
+    }
+
+    private var exampleAction: (() -> Void)? {
+        guard example else { return nil }
+        return { startOwn() }
     }
 
     private func open() async {
