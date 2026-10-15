@@ -23,4 +23,4 @@
 
 ## 5. Close
 
-- [ ] 5.1 Update the handoffs, the skill lock, and the README size row; run the full Python suite, the color gates, `git diff --check`, and strict validation; record the results.
+- [x] 5.1 Update the handoffs, the skill lock, and the README size row; run the full Python suite, the color gates, `git diff --check`, and strict validation; record the results.
