@@ -895,6 +895,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .capsep>.ci>.nw{white-space:normal}
 .capsep>.ci>.cs{position:absolute;right:100%;width:.8em;text-align:center;white-space:pre}
 .sent .chip:not(.plain)+.pn{margin-left:-.42em;position:relative;z-index:2} /* the sticker keeps .45em of right padding; the colon takes it back, so the colon touches the label (CC-09, CC-10) */
+.sent .chip:not(.plain)+.pn.pn-out{margin-left:0} /* R2F-12: the sentence period starts after the chip edge, not inside it */
 .sent .chip:not(.plain){line-height:1.15}
 /* one resolving action on a card: a capsule (DESIGN.md §4); darker tint text on the fill in light, a lighter tint step in dark, near-black text on a filled capsule in dark and Ink */
 .lead .act{display:inline-flex;align-items:center;gap:.4em;min-height:44px;padding:8px 16px;margin-top:16px;border:0;border-radius:999px;background:var(--lead-fill);color:var(--tint);font:600 15px var(--font-content);cursor:pointer;max-width:100%;white-space:normal;text-align:left}
@@ -1005,6 +1006,9 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .an-pv-pn{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .an-pv-pt{font-weight:600}
 .an-pv-dot{color:var(--label3)}
+.an-pv-ln{display:block}.an-pv-per{display:block;font-size:13px;color:var(--label2)} /* R2F-06: the Result stacks the period caption and one total per line */
+.preview-sheet .an-pv-edit{width:100%;min-height:44px;border:0;background:none;padding:2px 0;text-align:left;color:inherit;font:400 15px/1.3 var(--font-content);cursor:pointer;align-items:center;border-radius:8px}
+.an-pv-edit>.sf{flex:none;font-size:14px;color:var(--label3)}
 .an-pv-excl .an-pv-name,.an-pv-excl .an-pv-v,.an-pv-excl .an-pv-pt,.an-pv-excl .an-pv-pn{color:var(--label2)}
 .an-pv-exs{font:500 13px/1.3 var(--font-content);color:var(--label);margin-top:2px}
 .preview-sheet .an-pv-x{flex:none;width:44px;height:44px;min-height:44px;border:0;border-radius:22px;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--tint);cursor:pointer}
@@ -3281,7 +3285,7 @@ function chipSpec(cat) {
 /* echip(spec): a chip of any kind in the panel's chip style; the sentence fit rule applies when it sits in .sent */
 const echip = (spec) => renderChip(chipSpec(spec), S.lang);
 /* punctuation right after a capsule chip hangs into the capsule padding */
-const pn = (p) => (p ? `<span class="pn">${esc(p)}</span>` : '');
+const pn = (p) => (p ? `<span class="pn${p === ':' ? '' : ' pn-out'}">${esc(p)}</span>` : ''); /* R2F-12: a colon hangs into the chip padding (it touches the label); a period or other mark stays outside the chip box */
 const L2 = (x) => (Array.isArray(x) ? x[S.lang === 'ru' ? 1 : 0] : x);
 /* Russian plural: ruPlural(5, ['день', 'дня', 'дней']) */
 function ruPlural(n, forms) { n = Math.abs(Math.round(n)); const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? forms[0] : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? forms[1] : forms[2]; }
@@ -7038,7 +7042,7 @@ Object.assign(RU_COPY, {
   'No subscriptions in this scope.': 'В этой выборке нет подписок.',
   'This insight is no longer available.': 'Это наблюдение больше недоступно.',
   'Change preview': 'Предпросмотр изменений',
-  'Before': 'До', 'After': 'После', 'Result': 'Итог',
+  'Before': 'До', 'After': 'После', 'Result': 'Итог', 'September totals': 'Итоги за сентябрь',
   'Excluded by you': 'Исключено вами',
   'Not changed': 'Без изменений',
   'Include this change': 'Включить это изменение',
@@ -7078,8 +7082,12 @@ Object.assign(MESSAGES, {
   anShareRow: ['{category} is {pct} of expense', '{category} — {pct} расходов'],
   anLimitCategorize: ['Categorize opens the records of this fact. Open a record to change its category.', 'Команда «Указать категорию» открывает операции этого наблюдения. Откройте операцию, чтобы сменить её категорию.'],
   anLimitExclude: ['Exclude a record removes one record from this fact and recomputes it. Open a record to move it to Trash.', 'Команда «Исключить операцию» убирает одну операцию из наблюдения и пересчитывает его. Откройте операцию, чтобы переместить её в корзину.'],
-  anPvSentence: ['Move {amount} from {source} to {chip}', 'Перенести {amount} из категории «{source}». Куда — {chip}'],
-  anPvHidden: ['Move the record of {date} from {source} to {chip} Amounts are hidden.', 'Перенести операцию от {date} из категории «{source}». Куда — {chip} Суммы скрыты.'],
+  anPvSentence: ['{verb} {amount} from {source} to {chip}', '{verb} {amount} из «{source}» в {chip}'], /* R2F-18: one pattern; {verb} is Move before Apply and Moved after it (R2F-17) */
+  anPvHidden: ['{verb} the record of {date} from {source} to {chip} Amounts are hidden.', '{verb} операцию от {date} из «{source}» в {chip} Суммы скрыты.'],
+  anPvMany: ['{verb} {count} ({amount}) to other categories.', '{verb} {count} ({amount}) в другие категории.'],
+  anPvManyHidden: ['{verb} {count} to other categories. Amounts are hidden.', '{verb} {count} в другие категории. Суммы скрыты.'],
+  anTotalOf: ['{name} total', '{name}, итого'],
+  anEditLabel: ['Change the category, now {category}: {name}', 'Сменить категорию, сейчас «{category}»: {name}'],
   anPvConflict: ['{name} is already in {category}. The preview was refreshed.', '{name} уже в категории «{category}». Предпросмотр обновлён.'],
   anPvMissing: ['{name} is no longer available. The preview was refreshed.', '{name} больше недоступна. Предпросмотр обновлён.'],
   anApplyLabel: ['Apply {count}', 'Применить {count}'],
@@ -7246,30 +7254,42 @@ function anAiChanges() {
 }
 function anAiPreviewBody() {
   const res = AN.ai.result && !AN.ai.result.canceled ? AN.ai.result : null; /* after Apply: the locked rows with their real results (DESIGN.md §7) */
-  const changes = res ? res.rows : anAiChanges(), counted = res ? changes.filter((c) => c.outcome === 'saved') : changes, first = counted[0]; /* after Apply the sentence names only what was saved (DESIGN.md §7) */
-  const amount = counted.reduce((sum, c) => sum + (c.r ? Math.abs(c.r.amountMinor) : 0), 0) / 100;
-  const sentence = !first ? '' : hiddenAmounts
-    ? msg('anPvHidden', { date: vs(esc(first.r ? anDate(first.r.date) : '')), source: vs(esc(categoryName(first.source))), chip: echip(first.target) + pn('.') })
-    : msg('anPvSentence', { amount: vs(fmt(amount)), source: vs(esc(categoryName(first.source))), chip: echip(first.target) + pn('.') });
+  const changes = res ? res.rows : anAiChanges(), counted = res ? changes.filter((c) => c.outcome === 'saved') : changes.filter((c) => c.included), first = counted[0]; /* the sentence names only what is included, and after Apply only what was saved (DESIGN.md §7; R2F-17) */
+  const amount = counted.reduce((sum, c) => sum + (c.r ? Math.abs(c.r.amountMinor) : 0), 0) / 100, verb = L2(res ? ['Moved', 'Перенесено'] : ['Move', 'Перенести']);
+  const sentence = !first ? '' : counted.length > 1 /* one pair of names fits one record; several records state their count */
+    ? (hiddenAmounts ? msg('anPvManyHidden', { verb, count: anRecords(counted.length) }) : msg('anPvMany', { verb, count: anRecords(counted.length), amount: vs(fmt(amount)) }))
+    : hiddenAmounts
+      ? msg('anPvHidden', { verb, date: vs(esc(first.r ? anDate(first.r.date) : '')), source: vs(esc(categoryName(first.source))), chip: echip(first.target) + pn('.') })
+      : msg('anPvSentence', { verb, amount: vs(fmt(amount)), source: vs(esc(categoryName(first.source))), chip: echip(first.target) + pn('.') });
   const bar = (k, html) => `<div class="an-pv-bar"><span class="an-pv-k">${esc(tr(k))}</span><span class="an-pv-v">${html}</span></div>`;
   const val = (k, v) => `<span class="an-pv-pv"><span class="an-pv-pk">${esc(tr(k))}</span> <b class="an-pv-pt">${esc(v)}</b></span>`;
-  const money = (k, v) => `<span class="an-pv-pv"><span class="an-pv-pk">${esc(k)}</span> <b class="an-pv-pn">${esc(fmt(v))}</b></span>`;
-  const dot = '<span class="an-pv-dot" aria-hidden="true"> · </span>';
+  const total = (id, v) => `<span class="an-pv-ln"><span class="an-pv-pk">${esc(msg('anTotalOf', { name: categoryName(id) }))}</span> <b class="an-pv-pn">${esc(fmt(v))}</b></span>`; /* R2F-06: each figure says that it is a category total */
+  const totals = (list) => `<span class="an-pv-per">${esc(tr('September totals'))}</span>${list.join('')}`; /* the period is named once */
   const rows = changes.map((c) => {
     const delta = c.r ? Math.abs(c.r.amountMinor) / 100 : 0;
-    const result = res ? (c.outcome === 'saved' ? bar('Result', [money(categoryName(c.before), anCatTotal(c.before)), money(categoryName(c.target), anCatTotal(c.target))].join(dot)) : '') /* derived rows show the recomputed totals only */
-      : c.state === 'ok' ? bar('Result', [money(categoryName(c.r.category), anCatTotal(c.r.category) - delta), money(categoryName(c.target), anCatTotal(c.target) + delta)].join(dot)) : '';
+    const result = res ? (c.outcome === 'saved' ? bar('Result', totals([total(c.before, anCatTotal(c.before)), total(c.target, anCatTotal(c.target))])) : '') /* derived rows show the recomputed totals only */
+      : c.state === 'ok' ? bar('Result', totals([total(c.r.category, anCatTotal(c.r.category) - delta), total(c.target, anCatTotal(c.target) + delta)])) : '';
     const ctl = `<button type="button" class="an-pv-x" data-action="an-ai-toggle:${esc(c.id)}" aria-pressed="${c.included ? 'true' : 'false'}" aria-label="${esc(msg('anIncludeLabel', { name: c.name }))}"${!res && c.state === 'ok' ? '' : ' disabled'}>${sf(c.included ? 'checkmark.circle.fill' : 'circle')}</button>`;
     const excluded = res ? `<div class="an-pv-exs an-pv-res" role="status">${esc(c.outcome === 'saved' ? tr('Saved') : c.outcome === 'failed' ? msg('anPvNotSaved') : tr(c.reason === 'excluded' ? 'Excluded by you' : 'Not changed'))}</div>`
       : c.included ? '' : `<div class="an-pv-exs">${tr(c.state === 'ok' ? 'Excluded by you' : 'Not changed')}</div>`;
-    return `<div class="an-pv-chg${c.included ? '' : ' an-pv-excl'}"><div class="an-pv-body"><div class="an-pv-name">${esc(c.name)}</div>${bar('Before', val('Category', res ? (c.before ? categoryName(c.before) : tr('Unavailable')) : c.r ? categoryName(c.r.category) : tr('Unavailable')))}${bar('After', val('Category', categoryName(c.target)))}${result}${excluded}</div>${ctl}</div>`;
+    const after = val('Category', categoryName(c.target));
+    const afterBar = !res && c.state === 'ok' /* R2F-05, DESIGN.md §7 item 4: the After row edits the proposal; it opens the category choice */
+      ? `<button type="button" class="an-pv-bar an-pv-edit" data-action="an-ai-cat:${esc(c.id)}" aria-label="${esc(msg('anEditLabel', { name: c.name, category: categoryName(c.target) }))}"><span class="an-pv-k">${esc(tr('After'))}</span><span class="an-pv-v">${after}</span>${sf('chevron.up.chevron.down')}</button>`
+      : bar('After', after);
+    return `<div class="an-pv-chg${c.included ? '' : ' an-pv-excl'}"><div class="an-pv-body"><div class="an-pv-name">${esc(c.name)}</div>${bar('Before', val('Category', res ? (c.before ? categoryName(c.before) : tr('Unavailable')) : c.r ? categoryName(c.r.category) : tr('Unavailable')))}${afterBar}${result}${excluded}</div>${ctl}</div>`;
   }).join('');
   const notes = res ? '' : changes.filter((c) => c.state !== 'ok' && c.state !== 'readonly').map((c) => `<p class="an-pv-note">${sf('exclamationmark.circle')}<span>${esc(c.state === 'missing' ? msg('anPvMissing', { name: c.name }) : msg('anPvConflict', { name: c.name, category: categoryName(c.target) }))}</span></p>`).join('')
     + (isReadOnly() ? `<p class="an-pv-note">${sf('exclamationmark.circle')}<span>${esc(msg('anPvReadOnly'))}</span></p>` : '');
   const n = changes.filter((c) => c.included).length;
   const dock = res ? `<div class="st-dock an-pv-dock"><button type="button" class="go" data-action="an-ai-done">${esc(tr('Done'))}</button></div>`
-    : `<div class="st-dock an-pv-dock"><button type="button" class="go sec" data-action="an-ai-cancel">${esc(tr('Cancel'))}</button><button type="button" class="go" data-action="an-ai-apply"${n ? '' : ' disabled aria-disabled="true"'}>${esc(msg('anApplyLabel', { count: anChanges(n) }))}</button></div>`;
+    : `<div class="st-dock an-pv-dock"><button type="button" class="go sec" data-action="an-ai-cancel">${esc(tr('Cancel'))}</button><button type="button" class="go" data-action="an-ai-apply"${n ? '' : ' disabled aria-disabled="true"'}>${esc(n ? msg('anApplyLabel', { count: anChanges(n) }) : tr('Apply'))}</button></div>`; /* R2F-17: nothing to apply, so the disabled button reads Apply */
   return `<div class="an-pv"><p class="an-pv-scope">${esc(`${T('space')} · ${anRecords(changes.length)}`)}</p>${sentence ? `<p class="sent an-pv-sent">${sentence}</p>` : ''}<div class="an-pv-changes">${rows}</div>${notes}</div>${dock}`;
+}
+/* R2F-05: the choice of the target category of one proposed change; the record's own category is not offered (that would be a conflict) */
+function anAiCatBody() {
+  const c = AN.ai && AN.ai.changes.find((x) => x.id === AN.ai.editId), r = c && recordView(c.id); if (!r) return '';
+  const ids = recIsIncome(r) ? ['income'] : stCatRows().filter((x) => !x.sys && !x.archived && x.id !== r.category).map((x) => x.id);
+  return `<div class="grp" role="radiogroup" aria-label="${esc(tr('Category'))}">${ids.map((id) => `<button type="button" class="cell" role="radio" aria-checked="${id === c.target}" data-action="an-ai-cat-set:${esc(id)}">${recCatLead(recCatById(id))}<span class="k">${esc(recCatById(id).name)}</span>${id === c.target ? sf('checkmark', { cls: 'check' }) : ''}</button>`).join('')}</div>`;
 }
 /* a large sheet (DESIGN.md §7): the pinned footer holds Cancel and the prominent "Apply N changes"; after Apply it holds Done, and the backdrop runs the same action */
 function anAiSheet() {
@@ -7291,7 +7311,7 @@ function anCategoryStrip(hide = false) {
 function anAiChangeCard() {
   const c = AN.ai.changes[0], r = recordView(c.id);
   const evidence = `<div class="aichg" aria-hidden="true">${glyph(c.source)}${sf('arrow.right')}${glyph(c.target)}</div>`;
-  const sentence = !r || hiddenAmounts ? '' : `<p class="aitxt">${msg('anPvSentence', { amount: fmt(Math.abs(r.amountMinor) / 100), source: esc(categoryName(c.source)), chip: esc(categoryName(c.target)) + '.' })}</p>`;
+  const sentence = !r || hiddenAmounts ? '' : `<p class="aitxt">${msg('anPvSentence', { verb: L2(['Move', 'Перенести']), amount: fmt(Math.abs(r.amountMinor) / 100), source: esc(categoryName(c.source)), chip: esc(categoryName(c.target)) + '.' })}</p>`;
   return `<section class="aians" aria-label="${esc(tr('Proposed change'))}">${evidence}${sentence}<p class="aitxt">${esc(msg('anPrepared', { count: anChanges(AN.ai.changes.length) }))}</p>${actCapsule('Open the preview', 'an-ai-open')}</section>`;
 }
 /* the state block of the Ask AI page: the prepared change, the applied banner with the record rows, or the cancel statement */
@@ -7318,6 +7338,8 @@ ACTION_HANDLERS['ai-back'] = () => { UI.page = null; render(); };
 ACTION_HANDLERS['ai-records'] = () => aieRecordsSheet(); /* LANE:ai-evidence: the records of the Ask AI scope, not only the month */
 /* ai-scope, the Data scope sheet, lives in LANE:ai-evidence (the scope can be edited there) */
 ACTION_HANDLERS['an-ai-open'] = () => { anAiSheet(); };
+ACTION_HANDLERS['an-ai-cat'] = (id, el) => { const c = AN.ai && !AN.ai.result && !isReadOnly() && AN.ai.changes.find((x) => x.id === id); if (!c) return; AN.ai.editId = id; showSheet(() => 'Category', anAiCatBody, true, el, { key: 'an-ai-cat', large: true }); };
+ACTION_HANDLERS['an-ai-cat-set'] = (cat) => { const c = AN.ai && AN.ai.changes.find((x) => x.id === AN.ai.editId); if (!c) return; c.target = cat; backSheet(); };
 ACTION_HANDLERS['an-ai-toggle'] = (id) => { const c = AN.ai && AN.ai.changes.find((x) => x.id === id); if (!c) return; c.included = !c.included; anAiSheet(); document.querySelector(`[data-action="an-ai-toggle:${cssq(id)}"]`)?.focus({ preventScroll: true }); };
 ACTION_HANDLERS['an-ai-cancel'] = () => { if (AN.ai) AN.ai.result = { applied: [], canceled: true }; UI.aiState = 'canceled'; UI.sheet = null; render(); document.getElementById('ai-query')?.focus({ preventScroll: true }); };
 ACTION_HANDLERS['an-ai-apply'] = () => {

@@ -2,9 +2,9 @@
 
 ## 1. AI change preview
 
-- [ ] 1.1 R2F-12 and R2F-18: keep the sentence period outside the chip and write the Russian sentence naturally; check every chip sentence.
-- [ ] 1.2 R2F-05: edit the target category of a proposed change from its row.
-- [ ] 1.3 R2F-06 and R2F-17: label the Result totals and make the sentence and the Apply button follow the state.
+- [x] 1.1 R2F-12 and R2F-18: keep the sentence period outside the chip and write the Russian sentence naturally; check every chip sentence.
+- [x] 1.2 R2F-05: edit the target category of a proposed change from its row.
+- [x] 1.3 R2F-06 and R2F-17: label the Result totals and make the sentence and the Apply button follow the state.
 
 ## 2. Import and export
 

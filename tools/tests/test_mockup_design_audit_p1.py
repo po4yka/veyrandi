@@ -204,7 +204,7 @@ apply.click(); const open = !!run('UI.sheet');
 click('an-ai-cancel');
 console.log(JSON.stringify({label, disabled, open, sheet: run('UI.sheet'), st: run('UI.aiState'), category: run("recordView('market').category")}));
 """)
-        self.assertEqual(data, {'label': 'Apply 0 changes', 'disabled': True, 'open': True, 'sheet': None, 'st': 'canceled', 'category': 'groceries'})
+        self.assertEqual(data, {'label': 'Apply', 'disabled': True, 'open': True, 'sheet': None, 'st': 'canceled', 'category': 'groceries'})
 
     def test_a_conflict_found_at_apply_refreshes_the_preview_with_its_reason_and_writes_nothing(self):
         data = browser("""
