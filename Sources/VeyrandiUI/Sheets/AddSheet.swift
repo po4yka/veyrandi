@@ -81,6 +81,7 @@
         private func chooser(_ entry: NativeEntrySession) -> some View {
             List {
                 Section { Text(verbatim: shell.space.name) }
+                draftFailure(entry)
                 Section {
                     Button {
                         Task {
@@ -100,7 +101,6 @@
                 }
                 retainedDrafts(entry)
                 if let date = today { NativeEntryRecentList(entry: entry, date: date, open: openForm) }
-                draftFailure(entry)
                 defaultsRecovery(entry)
             }
             .navigationTitle(Text.shell("Add"))

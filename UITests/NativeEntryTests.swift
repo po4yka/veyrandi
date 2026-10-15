@@ -300,6 +300,7 @@ extension NativeEntryTests {
         app.shellElement("shell.toolbar.add").tap()
         let warning = app.staticTexts["Your drafts could not be opened. Retry before starting another record."]
         XCTAssertTrue(warning.waitForExistence(timeout: shellTimeout))
+        assertDraftRecoveryVisible(in: app, warning: warning)
         XCTAssertTrue(app.shellElement("native.entry.chooser").exists)
         XCTAssertFalse(app.shellElement("native.entry.form").exists)
         XCTAssertFalse(app.buttons["native.entry.manual"].isEnabled)
@@ -314,6 +315,19 @@ extension NativeEntryTests {
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.buttons["native.entry.save"].isEnabled)
         XCTAssertFalse(warning.exists)
+    }
+
+    private func assertDraftRecoveryVisible(in app: XCUIApplication, warning: XCUIElement) {
+        let chooser = app.shellElement("native.entry.chooser")
+        let viewport = chooser.frame.intersection(app.windows.firstMatch.frame)
+        let retry = app.buttons["Retry"]
+        XCTAssertFalse(viewport.isEmpty)
+        XCTAssertFalse(warning.frame.isEmpty)
+        XCTAssertTrue(viewport.contains(warning.frame), "Full warning must fit inside chooser viewport: \(viewport).")
+        XCTAssertTrue(retry.exists)
+        XCTAssertFalse(retry.frame.isEmpty)
+        XCTAssertTrue(viewport.contains(retry.frame), "Full Retry must fit inside chooser viewport: \(viewport).")
+        XCTAssertTrue(retry.isHittable, "Recovery is usable immediately without scrolling.")
     }
 
     func testKnownFailedPreparedSaveCanBeExplicitlyDiscardedAndStaysDiscarded() async {
