@@ -119,6 +119,26 @@ class AuditOct14AnalyticsSystemTests(unittest.TestCase):
             assert.ok(!qa('[role="dialog"] [data-action^="an-filter-set:account:"]').length, 'under an account filter the group is not offered again');
         """)
 
+    # AS-3
+    def test_ask_ai_opens_on_the_conversation_and_keeps_the_settings_rows_in_settings(self):
+        self.assert_script("""
+            run("ST.ai.route = 'device'; AIR.sync = true; S.screen = 'analytics'; UI.page = 'ai'; render()");
+            const scroll = () => text('#scroll');
+            for (const w of ['Model choice', 'Profile detail', 'Usage and limits', 'Periodic reviews', 'Grounded review model']) assert.ok(!scroll().includes(w), 'the conversation page does not carry the setting: ' + w);
+            assert.equal(qa('.lead .cell').length, 0, 'no route card in the lead');
+            assert.ok(q('.lead [data-action="st-page:ai"]'), 'the route is one line that opens Settings');
+            assert.ok(q('.aisugs') && q('.aicomp'), 'the suggestions and the composer are on the page');
+            assert.ok(!q('[data-action="ax-history"]'), 'no runs yet: no history row');
+            type('ai-query', 'What did I spend in September?'); click('ai-submit');
+            assert.equal(qa('[data-action="ax-history"]').length, 1, 'after a run there is one Analysis runs row');
+            const html = q('.ai-page').innerHTML, at = (needle) => html.indexOf(needle);
+            assert.ok(at('class="aians"') > 0 && at('class="aians"') < at('data-action="ax-history"') && at('data-action="ax-history"') < at('class="aicomp"'), 'answer, then the history row, then the composer');
+            run("UI.page = null; render()"); click('st-open'); click('st-page:ai');
+            const settings = dialog();
+            for (const w of ['Model choice', 'Profile detail', 'Usage and limits', 'Periodic reviews', 'Standard model']) assert.ok(settings.includes(w), 'Settings holds: ' + w + ' ' + settings.slice(0, 200));
+            assert.ok(!settings.includes('Grounded review model'), 'the model has a plain name');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -5109,7 +5109,7 @@ console.log(JSON.stringify({out, notes, tags, files, spaces: run('ST.spaces.leng
         for route, (recipient, payer, model, account) in AI_ROUTES.items():
             o = data['out'][route]
             self.assertEqual(o['title'], 'Review request')
-            for text in ('The recipient receives the data below when you choose Send. This approval covers this question only.', 'Where it goes', 'Recipient', recipient, 'Paid by', payer, 'Model', model, 'Capability is checked separately from account permission.', 'Grounded review model', 'Account', account,
+            for text in ('The recipient receives the data below when you choose Send. This approval covers this question only.', 'Where it goes', 'Recipient', recipient, 'Paid by', payer, 'Model', model, 'Capability is checked separately from account permission.', 'Standard model', 'Account', account,
                          'Question', SPEND, 'Scope', 'September 2026 · Personal · EUR', 'Sent', 'Category totals for the period', '23 records: date, amount, category, payee', 'Your question',
                          'Not sent', 'Account numbers and the recovery kit', 'Notes on records', 'Tags', 'Attachments and receipt images', 'Location', 'Other spaces', 'Drafts', 'Not sent by default',
                          'Cost', 'An estimate, not a quote. Stopping does not undo work the provider already did.', 'Veyrandi never switches to another route or provider by itself.', 'Choose another route'):
@@ -5182,7 +5182,7 @@ aiGo('device'); const note = screenText();
 aiAsk(SPEND);
 console.log(JSON.stringify({note, review: !!q('[role="dialog"]'), st: aiSt()}));
 """)
-        self.assertIn('On this iPhone. Nothing leaves your device.', data['note'])
+        self.assertIn('Nothing leaves your device.', data['note'])
         self.assertFalse(data['review'])
         self.assertEqual(data['st'], 'example')
 
@@ -5595,7 +5595,7 @@ console.log(JSON.stringify(out));
     def test_copy_keys_and_messages_have_russian_values_and_no_removed_names_remain(self):
         data = browser("""
 const missing = [];
-for (const k of ['Review request', 'Where it goes', 'Paid by', 'Model', 'Cost', 'Estimated cost', 'Highest output cost', 'Stop', 'Draft, not checked', 'Ask AI cannot do that', 'Ask another question', 'Too many requests', 'Credit used up', 'Key rejected', 'No answer yet', 'You are offline', 'Review and try again', 'Choose another route', 'Veyrandi did not switch routes.', 'The provider may still charge for work already done.', 'Check again', 'Not available on this iPhone', 'Apple Intelligence is off', 'The model is still downloading', 'This language is not supported', 'Ready on this iPhone.', 'Still not ready.', 'On this iPhone. Nothing leaves your device.', 'Enter a question.', 'You are offline. Cloud routes need a connection.', 'The route changed since you last approved.', 'The scope changed since you last approved.', 'The price list changed since you last approved.', 'An estimate, not a quote. Stopping does not undo work the provider already did.', 'Capability is checked separately from account permission.', 'Price list dated 24 Sep 2026', 'None per request. Counts against your ChatGPT plan allowance.', 'Notes on records', 'Attachments and receipt images', 'Other spaces', 'Drafts and planned payments', 'Account numbers and the recovery kit', 'Your question', 'This route is not ready']) if (!run(`Object.hasOwn(RU_COPY, ${JSON.stringify(k)})`)) missing.push(k);
+for (const k of ['Review request', 'Where it goes', 'Paid by', 'Model', 'Cost', 'Estimated cost', 'Highest output cost', 'Stop', 'Draft, not checked', 'Ask AI cannot do that', 'Ask another question', 'Too many requests', 'Credit used up', 'Key rejected', 'No answer yet', 'You are offline', 'Review and try again', 'Choose another route', 'Veyrandi did not switch routes.', 'The provider may still charge for work already done.', 'Check again', 'Not available on this iPhone', 'Apple Intelligence is off', 'The model is still downloading', 'This language is not supported', 'Ready on this iPhone.', 'Still not ready.', 'Nothing leaves your device.', 'Enter a question.', 'You are offline. Cloud routes need a connection.', 'The route changed since you last approved.', 'The scope changed since you last approved.', 'The price list changed since you last approved.', 'An estimate, not a quote. Stopping does not undo work the provider already did.', 'Capability is checked separately from account permission.', 'Price list dated 24 Sep 2026', 'None per request. Counts against your ChatGPT plan allowance.', 'Notes on records', 'Attachments and receipt images', 'Other spaces', 'Drafts and planned payments', 'Account numbers and the recovery kit', 'Your question', 'This route is not ready']) if (!run(`Object.hasOwn(RU_COPY, ${JSON.stringify(k)})`)) missing.push(k);
 for (const k of ['aitProvisional', 'aitPhasePreparing', 'aitPhaseSending', 'aitPhaseGenerating', 'aitPhaseValidating', 'aitRecords', 'aitLanguage', 'aitChecked', 'aitCostAbout', 'aitCostUpTo', 'aitCostLess', 'aitAttempt', 'aitKey', 'aitAccount', 'aitScopeH', 'aitSentH', 'aitNotSentH']) if (!run(`!!(MESSAGES.${k} && MESSAGES.${k}[1])`)) missing.push(k);
 console.log(JSON.stringify(missing));
 """)

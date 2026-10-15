@@ -189,7 +189,6 @@ console.log(JSON.stringify(out));
         self.assertIn('Answer', data['offExample'])
         for route, text in (('openai', 'Your OpenAI key'), ('chatgpt', 'ChatGPT plan')):
             self.assertIn(text, data[route]['text'])
-            self.assertIn('Review the selected data before you send a question.', data[route]['text'])
             self.assertNotIn('No AI provider is connected', data[route]['text'])
             self.assertTrue(data[route]['composer'] and data[route]['field'] and data[route]['settings'])
         self.assertIn('OpenAI receives the selected data. You pay with your API account.', openai['text'])
@@ -210,7 +209,7 @@ console.log(JSON.stringify({off, cloud, runs: dialog(), key: page.run('UI.sheet.
 """, lang='ru')
         self.assertIn('Анализ ИИ выключен', data['off'])
         self.assertIn('Выбрать способ', data['off'])
-        self.assertIn('Проверьте выбранные данные перед отправкой вопроса.', data['cloud'])
+        self.assertIn('Выбранные данные получает Anthropic.', data['cloud'])  # AS-3: the route line says who receives the data; the review sheet keeps the instruction
         self.assertIn('Anthropic', data['cloud'])
         self.assertIn('Запусков анализа пока нет', data['runs'])
         self.assertEqual(data['key'], 'st-runs')

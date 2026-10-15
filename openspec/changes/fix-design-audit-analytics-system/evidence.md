@@ -21,3 +21,10 @@ Declined findings are listed here with the reason.
 - Green: the audit module, 4 tests; cashflow, actions, audit_oct14_ot, tiles, signature pass.
 - Render: `.local-output/fix-as/rep-flow-before.png`, `rep-flow-after.png` (Over time), `rep-flow-ru.png` (Flow, RU), `rep-cat-before.png`, `rep-cat-after.png`; the render audit reports 0 findings for each. Caught on the first render: the "≈" mark stood alone above the amount in the report figures (`.cash-values span{display:block}` also matched the inner amount span); fixed in the same commit.
 - Limit: the mockup has September only, so the report ignores the Week, Month, and Year control (it is a month report). A native build derives the component window from the period.
+
+## AS-3 Ask AI opens on configuration
+
+- Red: `test_ask_ai_opens_on_the_conversation_and_keeps_the_settings_rows_in_settings`: the Ask AI page carried Model choice, Profile detail, Usage and limits, Periodic reviews, a route card in the lead, and "Grounded review model".
+- Fix: see the handoff section of 2026-10-14. The page text of the route (who receives the data) stays on the route line; the old note "Review the selected data before you send a question." is gone from the page (the review sheet says it before every send). The dead key "On this iPhone. Nothing leaves your device." was removed.
+- Green: the audit module (5 tests); p1, signature, settings, actions, localization, orbs, test_ai_session_workflows (its four controls are now opened through the Settings AI page: the `axs` helper), provider_action, design_audit_p1 and p2 pass.
+- Render: `.local-output/fix-as/ai-base.png` (before, route off), `ai-after.png` (device route, L), `ai-after-xxl.png` (RU, xxL); 0 audit findings. The two suggestions and the composer are above the fold at xxL.
