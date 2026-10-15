@@ -4,6 +4,33 @@ import VeyrandiApplication
 import VeyrandiCore
 
 extension NativeOverviewProjectionRegressionTests {
+    @Test func partialGoalKeepsGapsAndDoesNotPublishCompletionPercent() throws {
+        let fixture = try OverviewProjectionFixture()
+        let unit = try AccountUnit(
+            metadata: fixture.metadata, account: .init(spaceID: fixture.space, id: fixture.account.id), currency: .usd)
+        let opening = try AccountOpening(
+            metadata: fixture.metadata, unit: unit, amount: Money("100", currency: .usd), date: fixture.period.start)
+        let target = try FundingTarget(
+            metadata: fixture.metadata, name: "Reserve",
+            definition: .init(purpose: .goal, target: Money("100", currency: .eur)))
+        let reference = ScopedReference<FundingTarget>(spaceID: fixture.space, id: target.id)
+        let goal = try SavingsGoal(metadata: fixture.metadata, target: reference)
+        let allocation = try FundingAllocation(
+            metadata: fixture.metadata, target: reference,
+            assignment: .init(
+                money: Money("10", currency: .usd), source: .accountUnit(.init(spaceID: fixture.space, id: unit.id))))
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: [fixture.account], units: [unit], openings: [opening],
+            planning: .init(targets: [target], goals: [goal], allocations: [allocation]))
+        let snapshot = try NativeOverviewProjection.calculate(
+            read: fixture.read(book: book), query: overviewQuery(day: fixture.today, instant: fixture.instant))
+        let projected = try #require(snapshot.firstGoal)
+        #expect(projected.compactPercent == nil)
+        #expect(!projected.progress.gaps.isEmpty)
+        #expect(Set(projected.progress.gaps).isSubset(of: Set(snapshot.gaps)))
+        if case .complete = projected.progress.coverage { Issue.record("Partial funding cannot be complete") }
+    }
+
     @Test func conversionQualificationSurvivesExactCentAmounts() throws {
         let fixture = try OverviewProjectionFixture()
         let unit = try AccountUnit(

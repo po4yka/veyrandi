@@ -22,7 +22,8 @@ public enum NativeOverviewProjection {
             days: NativeOverviewReportProjection.days(report: value, period: query.period, today: query.today),
             categories: categories(report: value, book: read.ledger), week: week, capital: capital,
             upcoming: NativeOverviewUpcomingProjection.calculate(read: read, query: query),
-            firstGoal: goal, budgets: budgets, gaps: Array(Set(report.gaps + capital.gaps)).sorted())
+            firstGoal: goal, budgets: budgets,
+            gaps: Array(Set(report.gaps + capital.gaps + (goal?.progress.gaps ?? []))).sorted())
     }
 
     public static func categories(report: FinancialReport, book: LedgerBook) throws -> [NativeOverviewCategory] {
@@ -77,8 +78,13 @@ public enum NativeOverviewProjection {
             return nil
         }
         let evaluation = try NativeGoalAnalysis.evaluate(goalID: goal.id, read: read, cutoff: query.today)
-        let percent = try evaluation.progress.value?.ratio.map {
-            try $0.multiplied(by: ExactRational(ExactDecimal("100"))).quantized(using: .init(scale: 0)).value
+        let percent: ExactDecimal?
+        if case .complete = evaluation.progress.coverage {
+            percent = try evaluation.progress.value?.ratio.map {
+                try $0.multiplied(by: ExactRational(ExactDecimal("100"))).quantized(using: .init(scale: 0)).value
+            }
+        } else {
+            percent = nil
         }
         return .init(
             goalID: goal.id, name: evaluation.source.target.name,

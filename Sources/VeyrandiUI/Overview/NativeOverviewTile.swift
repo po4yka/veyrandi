@@ -15,6 +15,11 @@
             snapshot.firstGoal
         }
 
+        private var completeGoal: GoalProgress.Result? {
+            guard let result = goal?.progress, result.coverage == .complete else { return nil }
+            return result
+        }
+
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
                 NavigationLink {
@@ -93,7 +98,7 @@
             case .netWorth: snapshot.capital.monthChange
             case .liabilities: snapshot.capital.liabilityTotal
             case .assets: snapshot.capital.assetTotal
-            case .goals: OverviewPresentation.money(goal?.progress.value?.funded)
+            case .goals: OverviewPresentation.money(completeGoal?.value?.funded)
             default: nil
             }
         }
@@ -155,7 +160,7 @@
                 }
             case .goals:
                 Text.shell("To go").font(.caption).foregroundStyle(.secondary)
-                OverviewAmount(money: OverviewPresentation.money(goal?.progress.value?.needed))
+                OverviewAmount(money: OverviewPresentation.money(completeGoal?.value?.needed))
             default:
                 if let date = NativeFinancialDay.display(snapshot.query.today) {
                     Text(date, format: .dateTime.day().month()).font(.caption).foregroundStyle(.secondary)
