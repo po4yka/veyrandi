@@ -5,6 +5,9 @@ import pathlib
 import subprocess
 import unittest
 
+from test_purchase_decision_workflows import PD_SETUP
+from test_root_mockup_p1 import browser
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MOCKUP = pathlib.Path(os.environ.get("MOCKUP_PATH", ROOT / "docs/design/mockups/root-screens.html"))
 RUNTIME = ROOT / "tools/tests/mockup_runtime.cjs"
@@ -119,6 +122,44 @@ class FinishPartialsTests(unittest.TestCase):
             t = flat('#scroll');
             assert.ok(/Visa/.test(t) && !/Everyday|Основной/.test(t), 'the records of the renamed account too: ' + t.slice(0, 600));
         """)
+
+    # PC-12 (rest)
+    SWEEP = """
+const clash = [];
+const sweep = (label) => {
+  for (const sec of qa('section.sec')) {
+    const h2 = sec.querySelector('h2'); if (!h2) continue; const head = h2.textContent.trim();
+    const rows = [...sec.querySelectorAll('.cell .k, .row .t, .row-main .t')].map((e) => e.textContent.replace(/\\s+/g, ' ').trim());
+    if (rows.some((r) => r === head)) clash.push(label + ': ' + head + ' / ' + rows.join(' | '));
+  }
+  const h1 = q('#scroll h1');
+  if (h1) for (const cell of qa('#scroll .cell .k')) if (cell.textContent.replace(/\\s+/g, ' ').trim() === h1.textContent.trim()) clash.push(label + ': title ' + h1.textContent + ' over a row of the same name');
+};
+"""
+
+    def test_no_planning_or_waiting_heading_sits_over_a_row_with_its_own_name(self):
+        out = self.assert_script(self.SWEEP + """
+for (const lang of ['en', 'ru']) for (const hid of [false, true]) {
+  run("S.lang='" + lang + "'; hiddenAmounts=" + hid + "; S.screen='planning'; UI.page=null; UI.sheet=null; render()");
+  sweep(lang + (hid ? ' hidden' : '') + ' Planning');
+  click('pd-waiting'); sweep(lang + (hid ? ' hidden' : '') + ' Waiting, nothing waiting');
+}
+console.log(JSON.stringify(clash));
+""")
+        self.maxDiff = None
+        self.assertEqual(json.loads(out.strip().splitlines()[-1]), [])
+
+    def test_the_waiting_page_with_a_waiting_plan_has_no_repeated_heading(self):
+        data = browser(PD_SETUP + self.SWEEP + """
+run("PD.now='2026-10-22T19:30'");
+check('Travel camera', '240.00'); click('pd-outcome:wait'); click('pd-rating:4'); type('pd-reasons', 'Replacement'); click('pd-review'); click('pd-apply');
+run("S.screen='planning'; UI.page=null; UI.sheet=null; render()"); sweep('Planning with a waiting plan');
+click('pd-hub'); sweep('Purchase decisions page'); click('pd-waiting'); sweep('Waiting page with a plan');
+const rows = qa('#scroll .cell .k').map((e) => e.textContent.replace(/\\s+/g, ' ').trim());
+console.log(JSON.stringify({clash, rows}));
+""")
+        self.assertEqual(data['clash'], [])
+        self.assertTrue(any('Travel camera' in r for r in data['rows']), data['rows'])
 
 
 if __name__ == "__main__":
