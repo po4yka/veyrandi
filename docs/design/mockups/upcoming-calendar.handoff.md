@@ -430,6 +430,10 @@ Checks: `test_calendar_audit_oct14.py` (1 test: the key round-trips; no money te
 
 Checks: `test_calendar_audit_oct14.py` (1 test for the sign, the missing word, and hidden mode). Render: `wc21-after.png`.
 
+## Design audit repair: partly fixed findings (2026-10-15)
+
+- **Currency control of the amount block.** The control (`.amt-entry .field .cur`, 34 x 36 pt) has a 44 pt hit region: an `::after` that reaches 10.5 pt to the left and 6 pt above and 2 pt below, so it overlaps neither the amount input nor the service link. The visual size is unchanged (no fill, no border). The field no longer clips (`overflow: hidden` was removed; the input clips its own text), because a clipped field could not hold the region. The root mockup's record sheet control (`.rec-cur`, 56 x 52 pt) was already above 44 pt. The Chrome render audit no longer reports `small-target` for the control in the form (EN, RU xxL, dark). Unrun: a real finger, native `Menu`.
+
 ## Color follow-up decisions (2026-10-14)
 
 Sources: `openspec/changes/archive/2026-10-15-rebuild-color-system/design.md` D11 and task 10.2.

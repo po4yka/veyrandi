@@ -269,6 +269,20 @@ return {count: document.querySelectorAll('.w').length, bad: out};"""
             self.assertGreater(data['count'], 10, fragment)
             self.assertEqual(data['bad'], [], fragment)
 
+    # currency control of the amount block
+    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for layout')
+    def test_the_currency_control_of_the_amount_block_has_a_44_pt_target_with_the_same_visual_size(self):
+        measure = """
+const btn = document.querySelector('.amt-entry .field .cur'), box = btn.getBoundingClientRect(), after = getComputedStyle(btn, '::after');
+return {w: box.width, h: box.height, position: after.position, aw: parseFloat(after.width), ah: parseFloat(after.height), bg: getComputedStyle(btn).backgroundColor, overflow: getComputedStyle(btn.parentElement).overflow};"""
+        for fragment in ('view=calendar&add=filled&frame=1', 'view=calendar&add=empty&frame=1&lang=ru&size=xxL', 'view=calendar&add=form&frame=1&mode=dark'):
+            data = render('upcoming-calendar.html', fragment, measure)
+            self.assertEqual(data['position'], 'absolute', fragment)
+            self.assertGreaterEqual(data['aw'], 44, f'{fragment}: the hit region is at least 44 pt wide: {data}')
+            self.assertGreaterEqual(data['ah'], 44, f'{fragment}: and 44 pt high: {data}')
+            self.assertLess(data['h'], 44, f'{fragment}: the control itself keeps its visual size: {data}')
+            self.assertEqual(data['bg'], 'rgba(0, 0, 0, 0)', fragment)
+
 
 if __name__ == "__main__":
     unittest.main()

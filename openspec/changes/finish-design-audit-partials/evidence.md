@@ -42,3 +42,9 @@ Production TDD is not applicable to these offline HTML artifacts. Node VM tests 
 - Fix: `capHtml()` in the root mockup (the same parts as `capLine`) at about 20 caption sites; `dots()` in the widgets mockup, with the `.capsep` rules, a split of messages that hold their own " · ", the list count as a part, and the Net worth Estimate as a part. The widget separator text stays " · ", so the caption text content is unchanged.
 - Green: the three new tests (13 root states in EN and RU markup, 13 states x 3 variants in Chrome for the line check, six widget fragments); a scratch crawl of every distinct action to depth 3 in EN and RU finds no `.cap` with a bare dot. Existing modules: `test_widget_mockup_*`, `test_widgets_audit_oct14`, `test_upcoming_*`, `test_calendar_audit_oct14`; the stale small Budget bar test (`caption within two lines`) failed after the first widget change (a message with its own dot became one part) and passes after the split.
 - Not done: the `.dot` before the update time stays as it was (it hides itself when its time wraps).
+
+## Currency control of the amount block
+
+- Red: the render audit of `upcoming-calendar.html#view=calendar&add=filled`: `small-target` for `button.cur "Currency: EUR"`, 33.8 x 36 pt (`cur-before.json`). The root record sheet control (`.rec-cur`) is 56 x 52 pt and has no finding.
+- Fix: `.amt-entry .field .cur::after` is a 44 pt region (10.5 pt left, 6 pt above, 2 pt below, so it overlaps neither the input nor the service link); the field no longer clips. `cur-after.json` and `cur-ru.json` (RU, xxL, dark) have no finding for the control.
+- Green: `test_the_currency_control_of_the_amount_block_has_a_44_pt_target_with_the_same_visual_size` (three fragments: the hit region is at least 44 x 44 pt, the control is under 44 pt high and has no fill).

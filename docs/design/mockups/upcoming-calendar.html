@@ -406,9 +406,10 @@ svg.pace .lbl.delta{font-weight:600}
 .svc .added{margin-top:-4px;font:500 11px var(--font-content);color:var(--label2)} /* a service that the space already tracks: it opens that subscription and says Added */
 /* amount first: the amount at the top, the currency as a control, the service under it in caption style, the helper line */
 .amt-entry{padding:14px 16px 18px}
-.amt-entry .field{display:flex;align-items:baseline;gap:0;font:700 48px/1.05 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--label);white-space:nowrap;overflow:hidden}
-.amt-entry .field .cur{font:500 .58em var(--font-display);color:var(--label2);margin-right:.08em;border:0;background:none;padding:0 .08em 0 0;display:inline-flex;align-items:baseline;gap:.12em;cursor:pointer;letter-spacing:0}
+.amt-entry .field{display:flex;align-items:baseline;gap:0;font:700 48px/1.05 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--label);white-space:nowrap}
+.amt-entry .field .cur{position:relative;font:500 .58em var(--font-display);color:var(--label2);margin-right:.08em;border:0;background:none;padding:0 .08em 0 0;display:inline-flex;align-items:baseline;gap:.12em;cursor:pointer;letter-spacing:0}
 .amt-entry .field .cur .sf{color:var(--label3)}
+.amt-entry .field .cur::after{content:"";position:absolute;left:-10.5px;right:0;top:-6px;bottom:-2px} /* a 44 pt target around the control; the field no longer clips (the input clips its own text) */
 .amt-entry .field .num.ph{color:var(--label3)}
 .amt-entry .field input.num{width:100%;min-width:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;padding:0;outline:none}
 .amt-entry .field .caret{width:2px;height:.9em;background:var(--tint);margin-left:3px;align-self:center;animation:blink 1s steps(2) infinite}
