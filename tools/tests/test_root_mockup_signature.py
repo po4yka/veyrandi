@@ -7,6 +7,8 @@ import re
 import subprocess
 import unittest
 
+from chrome_process import run_chrome
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MOCKUP = pathlib.Path(os.environ.get('MOCKUP_PATH', ROOT / 'docs/design/mockups/root-screens.html'))
 RUNTIME = ROOT / 'tools/tests/mockup_runtime.cjs'
@@ -956,8 +958,8 @@ def chrome_cases(cases, wait=300, budget=4000, prelude='', keep_errors=False, fl
             host = pathlib.Path(folder) / 'host.html'
             host.write_text("<!doctype html><body style='margin:0'><script>const out=[];let got=0;addEventListener('message',e=>{const [i,o]=e.data;if(out[i]===undefined){out[i]=o;if(++got===" + str(len(batch))
                             + "){const pre=document.createElement('pre');pre.id='__out';pre.textContent=JSON.stringify(out);document.body.appendChild(pre)}}});</script>" + ''.join(frames) + "</body>")
-            result = subprocess.run([str(CHROME), '--headless=new', '--disable-gpu', '--window-size=1600,1100', f'--virtual-time-budget={budget}', '--no-first-run', '--no-default-browser-check', *flags, f'--user-data-dir={pathlib.Path(folder) / "profile"}', '--dump-dom', f'file://{host}'],
-                                    capture_output=True, text=True, timeout=90 + 30 * len(batch))
+            result = run_chrome([str(CHROME), '--headless=new', '--disable-gpu', '--window-size=1600,1100', f'--virtual-time-budget={budget}', *flags, '--dump-dom', f'file://{host}'],
+                                profile=pathlib.Path(folder) / 'profile', timeout=90 + 30 * len(batch))
         found = re.search(r'<pre id="__out">(.*?)</pre>', result.stdout, re.S)
         assert found, result.stderr[-400:]
         results += [json.loads(output) for output in json.loads(html.unescape(found.group(1)))]

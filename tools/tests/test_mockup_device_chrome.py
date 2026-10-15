@@ -3,9 +3,10 @@ import html
 import json
 import pathlib
 import re
-import subprocess
 import tempfile
 import unittest
+
+from chrome_process import run_chrome
 
 from test_root_mockup_signature import CHROME
 
@@ -33,9 +34,9 @@ def render(name, fragment, measure):
     with tempfile.TemporaryDirectory() as folder:
         page = pathlib.Path(folder) / name
         page.write_text(source(name).replace('</body>', probe, 1))
-        result = subprocess.run([str(CHROME), '--headless=new', '--disable-gpu', f'--user-data-dir={folder}/profile',
-                                 '--window-size=1600,1100', '--virtual-time-budget=4000', '--dump-dom',
-                                 f'{page.as_uri()}#{fragment}'], capture_output=True, text=True, timeout=120)
+        result = run_chrome([str(CHROME), '--headless=new', '--disable-gpu',
+                             '--window-size=1600,1100', '--virtual-time-budget=4000', '--dump-dom',
+                             f'{page.as_uri()}#{fragment}'], profile=pathlib.Path(folder) / 'profile', timeout=120)
     found = re.search(r'<pre id="__out">(.*?)</pre>', result.stdout, re.S)
     assert found, result.stderr[-400:]
     return json.loads(html.unescape(found.group(1)))

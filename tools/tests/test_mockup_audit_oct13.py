@@ -1,21 +1,8 @@
 """Public render and content regressions for the five findings of 2026-10-13."""
-import subprocess
-import tempfile
 import unittest
-from unittest import mock
 
-from test_mockup_design_audit_p1 import chrome_page as shared_chrome_page
+from test_mockup_design_audit_p1 import chrome_page
 from test_root_mockup_annotations import evaluate
-
-
-def chrome_page(name, fragment, measure):
-    """Use a fresh profile so layout checks cannot attach to a personal browser."""
-    run = subprocess.run
-    with tempfile.TemporaryDirectory() as profile:
-        def isolated_run(args, **kwargs):
-            return run([args[0], f"--user-data-dir={profile}", *args[1:]], **kwargs)
-        with mock.patch("test_mockup_design_audit_p1.subprocess.run", isolated_run):
-            return shared_chrome_page(name, fragment, measure)
 
 
 class WidgetScopeTests(unittest.TestCase):
