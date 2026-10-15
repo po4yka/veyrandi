@@ -2010,13 +2010,13 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .ipd-empty h2{margin:8px 0 0;font:600 20px var(--font-content);color:var(--label)}
 .ipd-empty p{margin:0;max-width:260px;font:400 15px/1.4 var(--font-content)}
 .row.ipd-sel{background:color-mix(in srgb,var(--tint) 14%,transparent);border-radius:14px}
-/* dashboard columns: the lead stays full width, the blocks flow in columns and stay whole */
-.app.ipd:not([data-cols="1"]) .page{column-count:var(--ipd-cols);column-gap:24px}
-.app.ipd:not([data-cols="1"]) .page>*{break-inside:avoid}
+/* dashboard columns (IP-05, IP-08): the lead stays full width, the compact tiles form one strip across the page, and the other blocks sit in a grid that reads row by row in the order of Customize, so Accounts comes before Upcoming whichever way the eye scans */
+.app.ipd:not([data-cols="1"]) .page{display:grid;grid-template-columns:repeat(var(--ipd-cols),minmax(0,1fr));column-gap:24px;align-items:start}
+.app.ipd:not([data-cols="1"]) .page>.tiles{grid-column:1/-1;grid-template-columns:repeat(var(--ipd-tcols),minmax(0,1fr))}
 .app.ipd .cvcard,.app.ipd .lead>.cvcover{max-width:560px} /* a context cover keeps its artwork inside a bounded card */
 .app.ipd .lead .category-values,.app.ipd .lead>.rows{max-width:720px} /* a lead list keeps the amount near its name */
-.app.ipd:not(.xl) .tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))} /* size tiles by their dashboard column, not the whole iPad */
-.app.ipd:not([data-cols="1"]) .page>.notice,.app.ipd:not([data-cols="1"]) .page>.banner,.app.ipd:not([data-cols="1"]) .page>.private-note,.app.ipd:not([data-cols="1"]) .page>.center{column-span:all}
+.app.ipd:not(.xl) .tiles{grid-template-columns:repeat(var(--ipd-tcols,2),minmax(0,1fr))} /* the tile strip counts its own columns: 3 x 2 whenever three tiles of 180 pt or more fit (ipdTileCols) */
+.app.ipd:not([data-cols="1"]) .page>.notice,.app.ipd:not([data-cols="1"]) .page>.banner,.app.ipd:not([data-cols="1"]) .page>.private-note,.app.ipd:not([data-cols="1"]) .page>.center{grid-column:1/-1}
 /* a pushed record page is capped at 720 pt, the Ask AI page at 640 pt, both centred */
 .app.ipd[data-cap="720"] .scroll>.lead,.app.ipd[data-cap="720"] .scroll>.page{padding-left:max(20px,calc(50% - 340px));padding-right:max(20px,calc(50% - 340px))}
 .app.ipd[data-cap="640"] .scroll>.lead,.app.ipd[data-cap="640"] .scroll>.page{padding-left:max(20px,calc(50% - 300px));padding-right:max(20px,calc(50% - 300px))}
@@ -20078,7 +20078,7 @@ Object.entries({
 /* /LANE:import JS */
 /* LANE:ipad JS (owned by the ipad lane: the iPad profiles, the regular-width shell with its sidebar, panes, dashboard columns, sheet presentation, and keyboard; keep this block in place) */
 /* ===== iPad adaptive workspace (P1 contract section 12). A regular width (an iPad window of 700 pt or more) shows the sidebar, the panes, and the columns. A compact window, iPhone or iPad Split View, runs the iPhone code path unchanged: no function below changes its markup. ===== */
-const IPD_REGULAR_MIN = 700, IPD_SIDEBAR_MIN = 1100, IPD_SIDEBAR_W = 320, IPD_COL_MIN = 330, IPD_COL_GAP = 24, IPD_LIST_MIN = 340, IPD_LIST_MAX = 420, IPD_POP_W = 340, IPD_POP_H = 420;
+const IPD_REGULAR_MIN = 700, IPD_SIDEBAR_MIN = 1100, IPD_SIDEBAR_W = 320, IPD_COL_MIN = 380, IPD_TILE_MIN = 180, IPD_TILE_GAP = 12, IPD_COL_GAP = 24, IPD_LIST_MIN = 340, IPD_LIST_MAX = 420, IPD_POP_W = 340, IPD_POP_H = 420;
 /* review values for the iPadOS 27 reference; CSS pixels equal points; they are not hardware claims */
 const IPD_PROFILES = {
   ipad11p: { width: 834, height: 1210, kind: 'ipad', label: 'iPad Pro 11 inch, portrait · 834 × 1210 CSS profile' },
@@ -20115,9 +20115,11 @@ const ipdCap = () => (!ipdRegular() || ipdTwoPane() ? 0 : UI.page === 'ai' ? 640
 const IPD_MAX_COLS = { capital: 2 }; /* Capital has two page blocks (Assets, Liabilities): a third column stayed empty */
 function ipdCols() {
   if (!ipdRegular() || ipdTwoPane() || ipdCap() || !['overview', 'planning', 'capital', 'analytics'].includes(S.screen)) return 1;
-  const n = Math.min(IPD_MAX_COLS[S.screen] || 3, Math.max(1, Math.min(3, Math.floor((ipdContentW() - 40) / IPD_COL_MIN)))); /* a screen never gets more columns than its page blocks */
-  return S.size === 'xxL' ? Math.max(1, n - 1) : n;
+  const colMin = S.size === 'xxL' ? Math.round(IPD_COL_MIN * 1.2) : IPD_COL_MIN; /* a column holds a row (name, meta, amount) without wrapping an amount: 380 pt, and 456 pt at xxL (DESIGN.md section 11 asks for fewer columns when an amount wraps) */
+  return Math.min(IPD_MAX_COLS[S.screen] || 3, Math.max(1, Math.min(3, Math.floor((ipdContentW() - 40) / colMin)))); /* a screen never gets more columns than its page blocks */
 }
+/* the compact tile strip: three across when three tiles of 180 pt or more fit on the page, two otherwise. At xxL a tile needs 440 pt, so a 13 inch window shows two across and a narrower window one column (DESIGN.md section 4: the tiles use one column at the larger text sizes). */
+const ipdTileCols = () => { const xl = S.size === 'xxL', min = xl ? 440 : IPD_TILE_MIN; return Math.max(xl ? 1 : 2, Math.min(3, Math.floor((ipdContentW() - 40 + IPD_TILE_GAP) / (min + IPD_TILE_GAP)))); };
 /* The width of a chart: the lead width, or the width of one column when the chart sits in a block. The same value as before on an iPhone. */
 function ipdW(col = IPD.col) {
   if (!ipdRegular()) return ipdProfile().width - 40;
@@ -20135,7 +20137,7 @@ const ipdAppClass = () => (ipdRegular() ? ' ipd' : '');
 function ipdAppAttrs() {
   if (!ipdRegular()) return '';
   const cap = ipdCap(), cols = ipdCols();
-  return ` data-wc="regular" data-sb="${ipdSidebarMode()}" data-sb-open="${ipdSbShown()}" data-cols="${cols}" data-panes="${ipdTwoPane() ? 2 : 1}"${cap ? ` data-cap="${cap}"` : ''}${ipdTwoPane() && (ipdListW() < 400 || S.size === 'xxL') ? ' data-lt="off"' : ''} style="--ipd-sb:${ipdSbInline() ? IPD_SIDEBAR_W : 0}px;--ipd-dw:${ipdDetailW()}px;--ipd-cols:${cols}"`;
+  return ` data-wc="regular" data-sb="${ipdSidebarMode()}" data-sb-open="${ipdSbShown()}" data-cols="${cols}" data-panes="${ipdTwoPane() ? 2 : 1}"${cap ? ` data-cap="${cap}"` : ''}${ipdTwoPane() && (ipdListW() < 400 || S.size === 'xxL') ? ' data-lt="off"' : ''} style="--ipd-sb:${ipdSbInline() ? IPD_SIDEBAR_W : 0}px;--ipd-dw:${ipdDetailW()}px;--ipd-cols:${cols};--ipd-tcols:${ipdTileCols()}"`;
 }
 
 /* ----- sidebar and toolbar ----- */

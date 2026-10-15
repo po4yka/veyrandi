@@ -7,7 +7,7 @@
 
 ## 2. Dashboard columns
 
-- [ ] 2.1 IP-05, IP-08 The tiles form one strip and the blocks flow row by row in the order of Customize, with fewer columns on 13-inch
+- [x] 2.1 IP-05, IP-08 The tiles form one strip and the blocks flow row by row in the order of Customize, with fewer columns on 13-inch
 
 ## 3. Pushed pages and records
 
