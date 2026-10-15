@@ -6,7 +6,7 @@
 
 ## 2. Optional fields
 
-- [ ] 2.1 Every life and capital form field list is reviewed against its plan function and DESIGN.md section 6; mismatches are fixed; a Node test checks each form; the per-form result is recorded.
+- [x] 2.1 Every life and capital form field list is reviewed against its plan function and DESIGN.md section 6; mismatches are fixed; a Node test checks each form; the per-form result is recorded.
 
 ## 3. Close
 
