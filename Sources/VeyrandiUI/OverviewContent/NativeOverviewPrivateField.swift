@@ -22,6 +22,21 @@
             ) { Text.shell(title) }
             .keyboardType(decimal ? .decimalPad : .default)
             .focused($focused)
+            .submitLabel(.done)
+            .onSubmit { focused = false }
+            .toolbar {
+                if focused {
+                    ToolbarItemGroup(placement: .keyboard) {
+                        Spacer()
+                        Button {
+                            focused = false
+                        } label: {
+                            Text.shell("Done")
+                        }
+                        .accessibilityIdentifier(identifier + ".done")
+                    }
+                }
+            }
             .onChange(of: focused) { _, _ in projection.reset() }
             .onChange(of: hidden) { _, _ in
                 focused = false; projection.reset()

@@ -437,6 +437,12 @@ private extension NativeOverviewTests {
         }
         input.typeText(value)
         XCTAssertEqual(input.value as? String, value)
+        let done = app.buttons[field + ".done"]
+        let ready = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "exists == true AND hittable == true"), object: done)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: shellTimeout), .completed)
+        done.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
     }
 
     func saveOverviewEditor(_ saveID: String, editor: String, in app: XCUIApplication) async {
