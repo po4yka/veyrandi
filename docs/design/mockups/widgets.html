@@ -121,7 +121,11 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .w .wh .spc{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--fill);color:var(--label2);font:600 11px var(--font-content)}
 .w .wc b{font-weight:500;color:var(--label)}
 .w .wc .sf{font-size:11px}
-.w .wc .nw{white-space:nowrap} /* the clock symbol never ends a line without its time */
+.w .wc .nw{white-space:nowrap}
+.w .capsep{margin-left:-.8em;clip-path:inset(0 0 0 .8em)}
+.w .capsep>.ci{display:inline-block;position:relative;margin-left:.8em;max-width:calc(100% - .8em);vertical-align:baseline}
+.w .capsep>.ci[hidden]{display:none}
+.w .capsep>.ci>.cs{position:absolute;right:100%;width:.8em;text-align:center;white-space:pre} /* the clock symbol never ends a line without its time */
 /* secondary figures: subheadline 15 semibold on a caption-2 label */
 .w .figs{display:flex;gap:16px;margin-top:auto}
 .w-l .figs{margin-top:8px}
@@ -587,9 +591,12 @@ const space = () => T(SPACE);
 const ps = () => esc(space());
 /* Small family: a compact space identifier; the accessible name keeps the full space. */
 const pss = () => `<span class="spc"><span class="vh">${esc(space())}</span><span aria-hidden="true">${esc(space()[0])}</span></span>`;
-const sc = (period, facts) => `<div class="wc">${per(period)} · ${facts}${fresh(true)}</div>`;
+/* AS-19 (DESIGN.md section 4, Localization): no caption line starts or ends with a separator. Each part after the first carries its separator in a clipped margin to its left (the root mockup's capLine markup), so a dot shows only between two parts on one line. */
+const dots = (items, cnt = '') => { const list = items.filter(Boolean).flatMap((h) => String(h).split(' · ')); /* a message that holds its own ' · ' gives parts too */ const parts = list.map((h, i) => `${i ? '<wbr>' : ''}<span class="ci">${i ? '<span class="cs" aria-hidden="true"> · </span>' : ''}${h}</span>`).join(''); return { cls: list.length + (cnt ? 1 : 0) > 1 ? ' capsep' : '', html: parts + (cnt ? '<wbr>' + cnt : '') }; };
+const sc = (period, ...facts) => { const d = dots([per(period), ...facts]); return `<div class="wc${d.cls}">${d.html}${fresh(true)}</div>`; };
 /* A caption keeps its facts in hidden mode; the dots already say that amounts are hidden, and the spoken label states it (WC-29). A part that holds an amount is passed as '' in hidden mode. */
-const wc = (parts, cnt = '', short = false) => `<div class="wc">${parts.filter(Boolean).map((p, i) => (i === 0 ? per(p) : p)).join(' · ')}${cnt}${fresh(short)}</div>`;
+const wcl = (...items) => { const d = dots(items); return `<div class="wc${d.cls}">${d.html}</div>`; };
+const wc = (parts, cnt = '', short = false) => { const d = dots(parts.filter(Boolean).map((p, i) => (i === 0 ? per(p) : p)), cnt); return `<div class="wc${d.cls}">${d.html}${fresh(short)}</div>`; };
 const figs = (list) => `<div class="figs">${list.map(([k, v]) => `<div class="f"><div class="k">${esc(T(k))}</div><div class="v">${v}</div></div>`).join('')}</div>`;
 const bar = (frac, o = {}) => `<div class="bar" style="${o.cc || ''}"><i class="${o.over ? 'over' : ''}" style="width:${Math.min(1, frac) * 100}%"></i>${o.pace !== undefined && !o.over ? `<b style="left:${o.pace * 100}%"></b>` : ''}</div>`;
 /* Budget state: Over shows the negative symbol and the amount over the limit; Ahead of even pace shows the warning symbol with the amount (section 5 and 16). */
@@ -663,7 +670,7 @@ const daysHero = (n) => `<div class="hero days"><span>${n}</span><span class="un
 const cover = (size) => `<div class="cover${S.stickers ? ' sticker' : ''}" style="--cs:${size}px">${lc('luggage')}</div>`;
 /* A list that does not show every item states the count (section 16). The count closes the caption line, so it takes no 34 pt row; fitRows updates it and hides it when every row shows. */
 const countText = (shown, total, unit) => M('countOf', { shown, total, unit: plural(total, `of:${unit}`) });
-const listCount = (shown, total, unit) => `<span class="cnt"${shown >= total ? ' hidden' : ''}> · <span data-row-count>${countText(shown, total, unit)}</span></span>`;
+const listCount = (shown, total, unit) => `<span class="cnt ci"${shown >= total ? ' hidden' : ''}><span class="cs" aria-hidden="true"> · </span><span data-row-count>${countText(shown, total, unit)}</span></span>`;
 const widgetRows = (rows, total, unit, cls = '') => `<div class="rows${cls ? ' ' + cls : ''}" data-total="${total}" data-unit="${esc(unit)}">${rows.join('')}</div>`;
 /* the spoken parts of the labels */
 const saidDays = (n) => count(n, 'days');
@@ -698,14 +705,14 @@ const WIDGETS = {
   },
   networth: {
     name: 'Net worth', opens: 'Capital', desc: 'Net worth as of today with the change since the last month end. Medium adds the trend line with the tinted current period.',
-    s: () => W('s', `${wh('Net worth', pss())}<div>${hero(D.netWorth, { whole: true, approx: D.conv.networth })}${sc(T('Today'), S.hidden ? T('Estimate') : `${M('sinceAug', { v: fmt(D.growth, { sign: true, whole: true, approx: D.conv.networth }) })} · ${T('Estimate')}`)}</div>`, M('nwS', { name: T('Net worth'), space: space(), v: exact(D.netWorth, { approx: D.conv.networth }), g: exact(D.growth, { sign: true, approx: D.conv.networth }) }), T('as of today')),
+    s: () => W('s', `${wh('Net worth', pss())}<div>${hero(D.netWorth, { whole: true, approx: D.conv.networth })}${sc(T('Today'), ...(S.hidden ? [T('Estimate')] : [M('sinceAug', { v: fmt(D.growth, { sign: true, whole: true, approx: D.conv.networth }) }), T('Estimate')]))}</div>`, M('nwS', { name: T('Net worth'), space: space(), v: exact(D.netWorth, { approx: D.conv.networth }), g: exact(D.growth, { sign: true, approx: D.conv.networth }) }), T('as of today')),
     m: () => W('m', `${wh('Net worth', ps())}<div class="cols2"><div class="a">${hero(D.netWorth, { approx: D.conv.networth })}${wc([T('Today'), S.hidden ? '' : M('sinceAug', { v: fmt(D.growth, { sign: true, approx: D.conv.networth }) })])}<div class="wc">${T('Estimate')}</div></div><div class="b fixed" style="width:132px">${trend(132, 118)}</div></div>`, M('nwM', { name: T('Net worth'), space: space(), v: exact(D.netWorth, { approx: D.conv.networth }), g: exact(D.growth, { sign: true, approx: D.conv.networth }) }), T('as of today')),
   },
   trip: {
     name: 'Trip', opens: 'The trip page', desc: 'A context with its cover: the days until the start or the days left as the figure, the name, the dates, and spent of planned during the trip.',
     said: () => M('tripS', { name: T('Trip'), space: space(), trip: T(D.trip.n), days: saidDays(D.trip.inDays), range: T('3 to 9 October') }),
     s: () => W('s', `<div class="tophead">${cover(40)}<small>${pss()}</small></div>${daysHero(D.trip.inDays)}<div class="wh" style="margin-top:2px"><span class="nm">${esc(T(D.trip.n))}</span></div>${wc([tripDates()], '', true)}`, WIDGETS.trip.said(), T('3 to 9 October')),
-    m: () => W('m', `${wh('Trip', ps())}<div class="cols2"><div class="a" style="max-width:none;flex:1"><div class="triprow">${cover(44)}<div style="flex:1;min-width:0">${daysHero(D.trip.inDays)}<div class="wc" style="margin-top:0">${esc(T(D.trip.n))} · ${tripDates()}</div></div></div>${wc([T('Planned'), S.hidden ? '' : `<b>${fmt(D.trip.planned)}</b>`])}</div>${D.trip.spent > 0 ? `<div class="b fixed" style="width:120px;justify-content:flex-end"><div class="legend">${T('Spent of planned')}</div>${bar(D.trip.spent / D.trip.planned, {})}<div class="wc">${S.hidden ? hidAmt() : fmt(D.trip.spent)}</div></div>` : ''}</div>`, WIDGETS.trip.said() + M('tripPlanned', { v: exact(D.trip.planned) }), T('3 to 9 October')),
+    m: () => W('m', `${wh('Trip', ps())}<div class="cols2"><div class="a" style="max-width:none;flex:1"><div class="triprow">${cover(44)}<div style="flex:1;min-width:0">${daysHero(D.trip.inDays)}${wcl(esc(T(D.trip.n)), tripDates()).replace('<div class="wc', '<div style="margin-top:0" class="wc')}</div></div>${wc([T('Planned'), S.hidden ? '' : `<b>${fmt(D.trip.planned)}</b>`])}</div>${D.trip.spent > 0 ? `<div class="b fixed" style="width:120px;justify-content:flex-end"><div class="legend">${T('Spent of planned')}</div>${bar(D.trip.spent / D.trip.planned, {})}<div class="wc">${S.hidden ? hidAmt() : fmt(D.trip.spent)}</div></div>` : ''}</div>`, WIDGETS.trip.said() + M('tripPlanned', { v: exact(D.trip.planned) }), T('3 to 9 October')),
   },
 };
 
@@ -765,8 +772,8 @@ const ccBoard = () => `<div class="cc"><div class="ctl sq"><span class="sym">${s
 function standbyBoard() {
   const date = dayMonth(TODAY.iso, TODAY.label);
   const content = S.lockAmounts && !S.hidden ? WIDGETS.cash.s() + WIDGETS.budget.s()
-    : `<a class="w w-s" href="#" aria-label="${esc(M('sbCash', { name: T('Cash flow'), period: T('September'), date }))}">${wh('Cash flow', '')}<div class="bigdays">${esc(M('asOf', { date }))}</div><div class="wc">${T('Sep')} · ${T('Open to view')}</div></a>
-       <a class="w w-s" href="#" aria-label="${esc(M('sbBudget', { name: T('Budget'), days: saidDays(TODAY.daysLeft) }))}">${wh('Budget')}<div class="bigdays">${M('daysLeft', { days: saidDays(TODAY.daysLeft) })}</div><div class="wc">${T('Sep')} · ${T('Open to view')}</div></a>`;
+    : `<a class="w w-s" href="#" aria-label="${esc(M('sbCash', { name: T('Cash flow'), period: T('September'), date }))}">${wh('Cash flow', '')}<div class="bigdays">${esc(M('asOf', { date }))}</div>${wcl(T('Sep'), T('Open to view'))}</a>
+       <a class="w w-s" href="#" aria-label="${esc(M('sbBudget', { name: T('Budget'), days: saidDays(TODAY.daysLeft) }))}">${wh('Budget')}<div class="bigdays">${M('daysLeft', { days: saidDays(TODAY.daysLeft) })}</div>${wcl(T('Sep'), T('Open to view'))}</a>`;
   return `<div class="standby"><div class="sb"><div class="app-inner app dark" data-pal="${S.pal}">${content}</div><span class="rv">StandBy</span></div><div class="sb night"><div class="app-inner app dark" data-pal="${S.pal}">${content}</div><span class="rv">Night mode</span></div></div>`;
 }
 /* States: placeholder (redacted), locked app, empty, Incomplete total */
@@ -774,7 +781,7 @@ function statesBoard() {
   const ph = `<a class="w w-s ph" href="#" aria-label="${esc(T('Budget, loading'))}">${wh('Budget')}<div class="hero">${heroBody('', '<span class="red">000</span>')}</div><div class="wc"><span class="red">${T('Sep · 00 days left')}</span></div><div class="bar"></div><div class="status"><span class="red">${T('Placeholder')}</span></div></a>`;
   const locked = `<a class="w w-s" href="#" aria-label="${esc(T('Budget, locked'))}">${wh('Budget')}<div class="lockstate">${sf('lock.fill')}<span>${T('Locked')}</span></div><div class="wc">${T('Open to unlock')}</div></a>`;
   const empty = `<a class="w w-s" href="#" aria-label="${esc(T('Upcoming, nothing planned in the next 14 days'))}">${wh('Upcoming', '')}<div class="bigdays">${T('Nothing<br>planned')}</div><div class="wc">${T('Next 14 days')}</div></a>`;
-  const inc = `<a class="w w-s" href="#" aria-label="${esc(T('Accounts, incomplete total, one rate missing'))}">${wh('Accounts')}${hero(11032.5, { whole: true })}<div class="wc">${T('Today')} · <b>${T('Incomplete')}</b></div><div class="status neutral">${sf('exclamationmark.circle')}${T('1 rate missing')}</div></a>`;
+  const inc = `<a class="w w-s" href="#" aria-label="${esc(T('Accounts, incomplete total, one rate missing'))}">${wh('Accounts')}${hero(11032.5, { whole: true })}${wcl(T('Today'), `<b>${T('Incomplete')}</b>`)}<div class="status neutral">${sf('exclamationmark.circle')}${T('1 rate missing')}</div></a>`;
   return `<div class="home"><div class="wrow">${ph}${locked}</div><div class="wrow">${empty}${inc}</div></div>`;
 }
 

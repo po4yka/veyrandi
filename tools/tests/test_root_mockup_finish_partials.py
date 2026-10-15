@@ -5,7 +5,8 @@ import pathlib
 import subprocess
 import unittest
 
-from test_root_mockup_signature import CHROME, chrome_cases
+from test_mockup_device_chrome import render
+from test_root_mockup_signature import CAPTION_LINE_MEASURE, CHROME, chrome_cases
 
 from test_purchase_decision_workflows import PD_SETUP
 from test_root_mockup_p1 import browser
@@ -198,6 +199,75 @@ return out;"""
             self.assertEqual(data['draft'], data['upTo'], 'the draft holds the dragged order')
             self.assertTrue(data['noTransform'], 'no transform stays after the drop (motion=reduced settles at once)')
             self.assertEqual(data['menu'][:2], [data['upTo'][1], data['upTo'][0]], 'Move down from the row menu still works')
+
+    # AS-19 (rest)
+    CAP_STATES = [
+        "S.screen='overview'; render()", "S.screen='overview'; hiddenAmounts=true; render()", "S.screen='overview'; UI.period.overview=1; render()",
+        "S.screen='transactions'; hiddenAmounts=true; render()", "S.screen='capital'; render(); handleAction('valuation-basis', null); handleAction('capital-pick:2026-03-31', null)",
+        "S.screen='capital'; render(); handleAction('valuation-basis', null); handleAction('capital-pick:2026-09-24', null)",
+        "S.screen='capital'; render(); handleAction('capital-change', null)", "S.screen='overview'; render(); handleAction('ov-assets', null)",
+        "S.screen='overview'; render(); handleAction('ov-liabilities', null)", "S.screen='overview'; render(); handleAction('overview-summary', null)",
+        "S.screen='overview'; render(); handleAction('cash-list', null)", "S.screen='transactions'; render(); handleAction('record:coffee', null)",
+        "S.screen='transactions'; S.detail='ro'; render(); handleAction('record:coffee', null)", "S.screen='planning'; render(); handleAction('agenda-expand', null)",
+        "S.screen='analytics'; render()", "S.screen='analytics'; render(); handleAction('segment:Period:Week', null)", "S.screen='analytics'; render(); handleAction('analysis-comparison', null)",
+        "S.screen='analytics'; render(); handleAction('places-page', null)",
+    ]
+
+    def test_every_dotted_caption_uses_the_wrap_safe_parts(self):
+        out = self.assert_script("""
+            const bad = [];
+            for (const lang of ['en', 'ru']) for (const s of %s) {
+              run("resetTransient(); hiddenAmounts=false; S.detail='rw'; S.lang='" + lang + "'; UI.page=null; UI.sheet=null; render()"); run(s);
+              for (const root of ['#scroll', '[role="dialog"]']) { const r = q(root); if (!r) continue;
+                for (const el of r.querySelectorAll('.cap')) if (/\u00b7/.test(el.textContent) && !/class="ci"/.test(el.innerHTML)) bad.push(lang + ' ' + s + ' => ' + el.textContent.replace(/\s+/g, ' ').slice(0, 60)); }
+            }
+            console.log(JSON.stringify(bad));
+        """ % json.dumps(self.CAP_STATES))
+        self.assertEqual(json.loads(out.strip().splitlines()[-1]), [])
+
+    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for line layout')
+    def test_no_hand_written_caption_line_starts_or_ends_with_a_separator(self):
+        measure = CAPTION_LINE_MEASURE.replace("document.getElementById('scroll').querySelectorAll('div.cap, .figs')", "document.querySelectorAll('#scroll div.cap, [role=\"dialog\"] div.cap, #scroll .figs')")
+        cases = [('screen=overview', ''), ('screen=overview', "hiddenAmounts=true;render()"), ('screen=overview', "UI.period.overview=1;render()"), ('screen=transactions', "hiddenAmounts=true;render()"),
+                 ('screen=capital', "handleAction('capital-pick:2026-03-31', null)"), ('screen=capital', "handleAction('capital-change', null)"), ('screen=overview', "handleAction('ov-assets', null)"),
+                 ('screen=overview', "handleAction('overview-summary', null)"), ('screen=overview', "handleAction('cash-list', null)"), ('screen=transactions', "handleAction('record:coffee', null)"),
+                 ('screen=planning', "handleAction('agenda-expand', null)"), ('screen=analytics', ''), ('screen=analytics', "handleAction('analysis-comparison', null)")]
+        variants = ('&motion=reduced', '&motion=reduced&size=xxL&profile=compact', '&motion=reduced&lang=ru&size=xxL&profile=compact')
+        probes = [(fragment + variant, setup) for fragment, setup in cases for variant in variants]
+        seen = 0
+        for (fragment, setup), lines in zip(probes, chrome_cases([(fragment, setup, measure) for fragment, setup in probes]), strict=True):
+            for line in lines:
+                seen += 1
+                self.assertNotIn('\u00b7', line['firsts'], f'{fragment} {setup} {line}: a line starts with a separator')
+                self.assertNotIn('\u00b7', line['lasts'], f'{fragment} {setup} {line}: a line ends with a separator')
+        self.assertGreater(seen, len(probes), 'the probes found captions to measure')
+
+    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for line layout')
+    def test_widget_captions_never_start_or_end_a_line_with_a_separator(self):
+        measure = """
+const out = [];
+document.querySelectorAll('.wc, .sy-cap, .tn, .s').forEach((el) => {
+  const box = el.getBoundingClientRect(), chars = [], walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const p = n.parentElement; if (p.closest('.vh') || getComputedStyle(p).visibility === 'hidden') continue;
+    for (let i = 0; i < n.textContent.length; i++) {
+      const ch = n.textContent[i]; if (/\\s/.test(ch) && ch !== '\\u00A0') continue;
+      const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect();
+      const clipped = p.classList.contains('cs') && b.left < box.left + 0.8 * parseFloat(getComputedStyle(el).fontSize) - 0.5;
+      if (b.width && !clipped) chars.push({ch, top: Math.round(b.top), left: b.left});
+    }
+  }
+  const lines = {};
+  chars.forEach((c) => { const k = Object.keys(lines).find((t) => Math.abs(t - c.top) < 6); (lines[k ?? c.top] ||= []).push(c); });
+  const L = Object.values(lines).map((l) => l.sort((a, b) => a.left - b.left));
+  const firsts = L.map((l) => l[0].ch).join(''), lasts = L.map((l) => l.at(-1).ch).join('');
+  if (/\\u00b7/.test(firsts + lasts)) out.push({text: el.textContent.slice(0, 60), firsts, lasts});
+});
+return {count: document.querySelectorAll('.w').length, bad: out};"""
+        for fragment in ('frame=1&stale=1', 'frame=1&stale=1&size=xxL', 'frame=1&stale=1&lang=ru', 'frame=1&stale=1&lang=ru&size=xxL', 'frame=1&stale=0&lang=ru&size=xxL&hidden=1', 'frame=1&stale=1&size=xxL&hidden=1'):
+            data = render('widgets.html', fragment, measure)
+            self.assertGreater(data['count'], 10, fragment)
+            self.assertEqual(data['bad'], [], fragment)
 
 
 if __name__ == "__main__":
