@@ -566,25 +566,26 @@ its own node, small categories group into Other, and a shortfall is its own labe
 node. The Income node and the source nodes use the positive color, and category
 nodes use their category colors. The Difference node and a shortfall node are
 neutral and keep their words. The Cash flow report uses the same Flow and Over time
-control and component as the block, and it opens in the mode last used on the block.
+control and component as the block. It opens in the mode last used on the block.
 In hidden mode, the Difference node and the shortfall node show as one neutral node.
 
-**Design default:** each Flow label sits beside its node. A node owns a row as
-tall as its label or its node, and both are centered in that row; the plot can
-grow by a quarter before the nodes shrink. Flow, its list, the Categories strip,
-and the Top spending ring use one grouping: the four largest categories and Other,
-and a single leftover category stays its own part. **Exception:** the large Cash flow
+**Design default:** each Flow label sits beside its node. A node owns a row as tall
+as its label or its node, and both are centered in that row. The plot can grow by a
+quarter before the nodes shrink. Flow, its list, the Categories strip, and the Top
+spending ring use one grouping. It is the four largest categories and Other. A
+single leftover category stays its own part. **Exception:** the large Cash flow
 widget shows the three largest categories and Other (section 16).
 
-**Owner decision (2026-10-11):** Over time shows the recorded expense of each day
-of the period as one ink column on a shared zero-based scale, in the idiom of a
-Swift Charts bar chart. It replaces the weekly paired Income and Expense columns of
+**Owner decision (2026-10-11):** Over time shows the recorded expense of each day of
+the period as one ink column. The columns share one zero-based scale, in the idiom
+of a Swift Charts bar chart. It replaces the weekly paired Income and Expense
+columns of
 the 2026-10-04 decision, because one salary day flattened every other column. A
 dashed rule marks the average expense per covered day, with an "avg" capsule in the
 label gutter. The columns are capsules. A dot in the positive color
 under the baseline marks each day with recorded income. The days after today show a
 short track stub only and cannot be selected. When the largest day is more than
-twice the next largest day, the scale fits the next largest day; the largest column
+twice the next largest day, the scale fits the next largest day. The largest column
 reaches the top of the plot with a break and shows its amount. The readout above the
 plot follows the Health app header: a small label, a large value, the dates, and a
 line of parts. At rest it shows the daily average, with the month spent and the
@@ -603,14 +604,15 @@ the stagger token. Then the average and the dots fade in. A first view, a screen
 visit, shown amounts, a selection, a scrub, or a hover replays nothing. Reduce Motion
 shows the chart at once.
 
-**Owner decision (2026-10-11, subscription plan):** the 12-month subscription plan is a
-radial plot with a By month and By subscription control, a readout like Over time, and a
-list equivalent in the rows below. The full recipe is in
+**Owner decision (2026-10-11, subscription plan):** the 12-month subscription plan
+is a radial plot with a By month and By subscription control. It has a readout like
+Over time and a list equivalent in the rows below. The full recipe is in
 [chart recipes](docs/design/chart-recipes.md#subscription-plan-owner-decision-2026-10-11).
 
 **Owner decision (2026-10-11, subscription review and cost views):** a Subscription
-review page and a cost page extend the plan with decisions, checks, a renewal calendar,
-a charge stream, and a what-if. Their states are words, never colors, and hidden mode
+review page and a cost page extend the plan. They add decisions, checks, a renewal
+calendar, a charge stream, and a what-if. Their states are words, never colors, and
+hidden mode
 hides the views and keeps the names. The full recipe is in
 [chart recipes](docs/design/chart-recipes.md#subscription-review-and-cost-views-owner-decision-2026-10-11).
 
@@ -623,8 +625,8 @@ for a decrease) and the new price as text. This replaces the tint mark of the
 with their amounts, the split that a selection shows. The axis labels the first
 day, each week start of the person's setting, and today.
 
-**Design default:** tap a day to select it. Drag along the plot to scrub day by day;
-the native build gates the drag with a touch and hold when it competes with the
+**Design default:** tap a day to select it. Drag along the plot to scrub day by day.
+The native build gates the drag with a touch and hold when it competes with the
 scroll view. A pointer that hovers previews a day without a selection, and leaving
 the plot restores the previous state. The Selected card then shows the record count
 of the day, Show operations, and Clear selection. List rows make the same selection.
@@ -638,9 +640,9 @@ of the day, Show operations, and Clear selection. List rows make the same select
   plot, not a limit. The daily columns of Over time are the exception (2026-10-11):
   they draw without tracks. The Week tile keeps its tracks, because it shows
   seven days and the days after today are tracks only.
-- A share strip of parts that are not categories, such as the asset mix, uses
-  ink strengths by rank that keep 3:1 against their surface, and its rows name
-  the parts.
+- A share strip of parts that are not categories, such as the asset mix, uses ink
+  strengths by rank. They keep 3:1 against their surface, and the rows name the
+  parts.
 - A category breakdown shows a share strip above its ranked rows. The strip is one
   row of solid category segments in rank order, with small gaps and rounded ends on
   the whole strip.
@@ -662,8 +664,8 @@ of the day, Show operations, and Clear selection. List rows make the same select
   or estimated values in such a period use the planned stripes in the series color.
 - A selection shows as a quiet neutral band behind the selected periods. The
   columns do not change color, size, or opacity. Over time is the exception
-  (2026-10-11): it dims the other days and splits the selected day into its
-  categories, and its readout shows the values; other charts show them in their
+  (2026-10-11). It dims the other days and splits the selected day into its
+  categories, and its readout shows the values. Other charts show them in their
   selected-value detail. In hidden
   mode, the tracks stay and the marks hide.
 - The share strip uses the grouping of the rows. The rows are its legend and its
@@ -730,15 +732,15 @@ records and indicate missing or stale valuation/rate inputs.
 
 **Design defaults:**
 
-- The main budget block keeps Remaining (after overspend) as its main figure and
-  shows a compact pace chart: cumulative actual spending, an Even pace line, the
-  limit as a rule, and a today marker. The series is a daily step line; the chart
+- The main budget block keeps Remaining (after overspend) as its main figure. It
+  shows a compact pace chart with cumulative actual spending, an Even pace line, the
+  limit as a rule, and a today marker. The series is a daily step line. The chart
   labels the amount ahead of or behind the even pace at today, and the block states
   the even-pace amount once, outside the sentence. With the forecast on,
   only known planned items after today show, as dashed steps; the chart does not
   extrapolate. The domain model defines the even-pace basis before implementation.
 - An envelope bar uses its category color, or the ink for a total budget, on a
-  neutral track, with the even-pace marker of the chart rules above. An over
+  neutral track. It has the even-pace marker of the chart rules above. An over
   envelope uses the negative color with its symbol and Over.
 - **Owner decision (2026-10-05):** a custom month start applies only to budget
   periods. Reports and Cash flow keep calendar months until the domain model defines
@@ -751,11 +753,12 @@ records and indicate missing or stale valuation/rate inputs.
 - Upcoming is one agenda: a week strip above the day-grouped list, with Expand for
   the month grid. Selecting a day scrolls the list; list scroll does not change the
   selected day.
-- The month grid is one sheet with two views on the same grid: Planned (scheduled
-  items, subscriptions, the weekly plan, repayments) and Recorded (the expenses of
-  the month). The lead sheet holds the title row with the period stepper, the
-  Planned / Recorded control, the hero (the month total of the current view), one
-  caption, two figures, and the grid. The day-grouped list follows, with the day sum
+- The month grid is one sheet with two views on the same grid. Planned shows
+  scheduled items, subscriptions, the weekly plan, and repayments. Recorded shows
+  the expenses of the month. The lead sheet holds the title row with the period
+  stepper and the Planned / Recorded control. It also holds the hero (the month
+  total of the current view), one caption, two figures, and the grid. The
+  day-grouped list follows, with the day sum
   in each group header. Weeks follow the person's week-start preference; Monday
   is the mockup default. The grid uses square tiles with
   16 pt corners. A tile with an item takes the tile color of the item and holds
@@ -839,7 +842,7 @@ Income, expense, transfer, and planning records retain distinct semantics.
   entry or a draft pushes the form and selects the large detent in the same update.
   Back and dismiss never discard typed input without a Keep editing or Discard question.
 - A sheet with a form has Cancel at the leading edge and its confirm action at the
-  trailing edge or in its footer, and no close button. A read-only sheet has the
+  trailing edge or in its footer. It has no close button. A read-only sheet has the
   close button. A step of a flow has Back and the close button.
 - The chooser keeps its method rows and adds Repeat recent after Drafts: up to three
   distinct recent operations of the space in Saves to. A tap opens an unsaved draft
@@ -891,14 +894,15 @@ no sign and no color.
 
 **Owner decision (2026-10-05):** search also matches amounts. When the query is a
 number in the current locale, the results include records with that amount at the
-shown precision, in the original or the reporting currency. A scope token shows the
+shown precision. The match covers the original and the reporting currency. A scope
+token shows the
 match, for example "Amount: 12.70". In hidden mode, amount matching is off, and a
 caption says so.
 
 From a report or insight, open related records, edit them, or add a record with
-visible prefilled context. Recompute the derived result from saved inputs. An
-amount in a derived chart is changed through its source record or stated
-calculation input, rather than by dragging a mark to invent a ledger value.
+visible prefilled context. Recompute the derived result from saved inputs. A person
+changes an amount in a derived chart through its source record or stated calculation
+input. Dragging a mark never invents a ledger value.
 
 AI or capture output enters a review state. Show extracted fields, source,
 uncertainty, missing values, and possible duplicates. The user can correct or
