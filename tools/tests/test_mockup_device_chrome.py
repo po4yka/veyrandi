@@ -26,6 +26,22 @@ def rule(text, selector):
     return found.group(1)
 
 
+def glass_shadow_selectors(text):
+    """Keep the original selector scan without restarting across brace-free HTML tails."""
+    users = []
+    for block in text.split('}'):
+        use = block.rfind('var(--glass-shadow)')
+        if use < 0:
+            continue
+        start = 0
+        while (opening := block.find('{', start, use)) >= 0:
+            if opening > start:
+                users.append(block[start:opening])
+                break
+            start = opening + 1
+    return users
+
+
 def render(name, fragment, measure):
     """Run the artifact in headless Chrome with a temporary profile and return what `measure` returns."""
     probe = ("<script>addEventListener('load',()=>setTimeout(()=>{let o;try{o=JSON.stringify((function(){" + measure
@@ -269,7 +285,7 @@ class ReviewFollowUpTests(unittest.TestCase):
     def test_only_glass_uses_the_glass_shadow(self):
         for name in ('root-screens.html', 'upcoming-calendar.html'):
             with self.subTest(name=name):
-                users = re.findall(r'([^{}]+)\{[^}]*var\(--glass-shadow\)', source(name))
+                users = glass_shadow_selectors(source(name))
                 self.assertTrue(users)
                 for group in users:
                     for selector in group.split('*/')[-1].split(','):
