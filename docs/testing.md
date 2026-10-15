@@ -156,10 +156,12 @@ model. This lane does not enable Apple Intelligence, install model assets, or
 change host settings.
 
 ```sh
-VEYRANDI_RUN_ON_DEVICE_ANALYSIS=1 build-gate -- mise exec -- swift test --jobs 4 --filter NativeOnDeviceAnalysisTests
+build-gate -- mise exec -- swift test --jobs 4 \
+  -Xswiftc -DVEYRANDI_RUN_ON_DEVICE_ANALYSIS --filter NativeOnDeviceAnalysisTests
 ```
 
-The environment variable enables actual generation. An unavailable model fails
+The explicit compiler condition registers actual generation. The complete method
+compiles in normal builds without registering a disabled test. An unavailable model fails
 this selected test; it does not turn that failure into a skipped positive result.
 Normal package and hosted CI checks omit this hardware-dependent test unless the
 lane is explicitly enabled. Mandatory account-analysis tests cover unavailable

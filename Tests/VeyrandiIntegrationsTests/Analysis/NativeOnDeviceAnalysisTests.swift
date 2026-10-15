@@ -6,7 +6,9 @@ import VeyrandiIntegrations
 import VeyrandiPersistence
 
 struct NativeOnDeviceAnalysisTests {
-    @Test(.enabled(if: ProcessInfo.processInfo.environment["VEYRANDI_RUN_ON_DEVICE_ANALYSIS"] == "1"))
+    #if VEYRANDI_RUN_ON_DEVICE_ANALYSIS
+        @Test
+    #endif
     func realSyntheticAccountsProduceGroundedDurableHistory() async throws {
         let fixture = try await OnDeviceDiskFixture.make()
         defer { try? FileManager.default.removeItem(at: fixture.directory) }
