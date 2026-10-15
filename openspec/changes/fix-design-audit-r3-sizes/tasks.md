@@ -2,12 +2,12 @@
 
 ## 1. Sheets and pages
 
-- [ ] 1.1 R3A-01: the Ask AI page keeps its primary action above the tab bar at AX.
-- [ ] 1.2 R3A-03: the sheet navigation bar uses two rows at AX.
-- [ ] 1.3 R3A-04: the import stepper shows the current step at AX.
-- [ ] 1.4 R3A-05: the AI change preview stacks key and value at AX.
-- [ ] 1.5 R3A-06: Settings tiles use one column at AX.
-- [ ] 1.6 R3A-19: one primary-action rule for forms at AX.
+- [x] 1.1 R3A-01: the Ask AI page keeps its primary action above the tab bar at AX.
+- [x] 1.2 R3A-03: the sheet navigation bar uses two rows at AX.
+- [x] 1.3 R3A-04: the import stepper shows the current step at AX.
+- [x] 1.4 R3A-05: the AI change preview stacks key and value at AX.
+- [x] 1.5 R3A-06: Settings tiles use one column at AX.
+- [x] 1.6 R3A-19: one primary-action rule for forms at AX.
 
 ## 2. Rows and sentences
 

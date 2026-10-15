@@ -508,6 +508,12 @@ svg.pace .ann-sym{color:var(--lead-neg);fill:currentColor}
 .app.a11y .row-main .tx{flex-basis:calc(100% - 54px)}.app.a11y .row-main .amt{flex:1 0 calc(100% - 54px);margin-left:54px;text-align:left;min-width:0}.app.a11y .row .amt .a,.app.a11y .row .amt .b{white-space:normal}.app.a11y .row .amt .a .tab{white-space:nowrap} /* an amount at 40 pt or more is wider than the row's free space, so it takes its own line under the text, aligned with it (the glyph column is 40 pt plus the 14 pt gap) */
 /* Follow-up: at an accessibility size the Cash flow facts and the ring tile text take a line each, so a figure has the whole line before fitFigures() shrinks it */
 .app.a11y .cash-readout .cash-sub{flex-direction:column;align-items:flex-start}.app.a11y .tile-ring{flex-direction:column;align-items:flex-start}
+.app.a11y .preview-sheet .nav{flex-wrap:wrap;justify-content:space-between;row-gap:2px;padding-bottom:8px} /* R3A-03: the native pattern at an accessibility size: Cancel and Done on the first row, the title wrapping on its own row; the bar items keep their size (R3A-16) */
+.app.a11y .preview-sheet .nav h2{order:3;flex:1 1 100%;padding:0 6px}.app.a11y .preview-sheet .nav>:last-child:not(h2){order:2}
+.app.a11y .an-pv-bar{flex-direction:column;gap:2px;align-items:stretch}.app.a11y .an-pv-k{width:auto}.app.a11y .an-pv-v{flex:none}.app.a11y .an-pv-pv{white-space:normal} /* R3A-05: the key above the value, one column */
+.app.a11y .preview-sheet .st-quick{grid-template-columns:1fr} /* R3A-06: one column at an accessibility size (DESIGN.md section 11) */
+.app.a11y .preview-sheet :is(.st-dock, .rec-dock){gap:4px;padding-top:8px;padding-bottom:26px}.app.a11y .preview-sheet :is(.st-dock, .rec-dock) .go{white-space:nowrap} /* R3A-19: a one-line footer: the status text above one primary action */
+.app.a11y .preview-sheet .st-dock.an-pv-dock{flex-direction:column}.app.a11y .preview-sheet .st-dock.an-pv-dock .go{flex:none;width:100%}
 .app.xl .row .t{font-size:21px}.app.xl .row .s{font-size:16px}.app.xl .row .amt .a{font-size:21px}
 .app.xl .sent{font-size:26px}.app.xl .hero{font-size:56px}.app.xl .hero .cur{font-size:32px}.app.xl .sec .sh h2{font-size:24px}
 .app.xl .lead .cap,.app.xl .lead .cap2,.app.xl .lead .legend{font-size:18px}.app.xl .lead .trow h1{font-size:40px}.app.xl .spacebtn{font-size:18px}.app.xl .stepper{font-size:18px}
@@ -1141,6 +1147,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .ai-page{flex:1 0 auto;display:flex;flex-direction:column;margin-bottom:calc(-1*var(--pad-b))}
 .aicomp{position:sticky;bottom:calc(83px - var(--pad-b));margin:auto 0 83px;padding:8px 0 17px;background:var(--bg)}
 .ai-page>:nth-last-child(2){margin-bottom:20px}
+.ai-page:not(:has(.aicomp)){margin-bottom:0} /* R3A-01: with no composer, the page ends with its last action, and the scroller's bottom padding keeps that action above the tab bar */
 .aicomp div{display:flex;align-items:center;gap:6px;min-height:52px;padding:4px 4px 4px 18px;border-radius:26px;background:var(--fill2)}
 .aicomp input{flex:1;min-width:0;border:0;background:none;color:var(--label);font:400 17px var(--font-content);outline:0}
 .aicomp input::placeholder{color:var(--label2)}
@@ -6441,7 +6448,7 @@ function fitFigures(part) {
     if (el.dataset.fit0) { el.style.setProperty('font-size', el.dataset.fit0 + 'px', 'important'); el.style.setProperty('line-height', el.dataset.fitLine + 'px', 'important'); }
     list.push(el);
   });
-  const edge = (el) => { let box = el; while (box.parentElement && box.parentElement !== app && (getComputedStyle(box).display.startsWith('inline') || /flex|grid/.test(getComputedStyle(box.parentElement).display))) box = box.parentElement; const c = getComputedStyle(box); return box.getBoundingClientRect().right - parseFloat(c.paddingRight) - parseFloat(c.borderRightWidth); };
+  const edge = (el) => { let box = el; if (el.closest(':is(.st-dock, .rec-dock) .go')) { const c = getComputedStyle(el); return el.getBoundingClientRect().right - parseFloat(c.paddingRight); } /* a docked primary button fits its own width (R3A-19) */ while (box.parentElement && box.parentElement !== app && (getComputedStyle(box).display.startsWith('inline') || /flex|grid/.test(getComputedStyle(box.parentElement).display))) box = box.parentElement; const c = getComputedStyle(box); return box.getBoundingClientRect().right - parseFloat(c.paddingRight) - parseFloat(c.borderRightWidth); };
   const reach = (el) => { const range = document.createRange(); range.selectNodeContents(el); return Math.max(...[...range.getClientRects()].map((r) => r.right), 0); };
   list.forEach((el) => {
     const c = getComputedStyle(el), size = parseFloat(c.fontSize), line = parseFloat(c.lineHeight), least = Math.min(size, floor);
@@ -14138,7 +14145,8 @@ Object.assign(ACTION_HANDLERS,{
   'rec-imp-resume':(_a,el)=>recImpOpen(el),
 });
 Object.assign(RU_COPY,{'Discard import review?':'Отменить проверку импорта?','Mapping and selected rows have not been saved. Keep reviewing or discard them.':'Сопоставление и выбранные строки не сохранены. Продолжите проверку или отмените её.','Keep reviewing':'Продолжить проверку','Discard review':'Отменить проверку','Pause import?':'Приостановить импорт?','Accepted rows stay saved. Pause to keep the remaining rows for this book, or discard only the remainder.':'Принятые строки остаются сохранёнными. Приостановите импорт, чтобы сохранить оставшиеся строки этой книги, или отмените только оставшуюся часть.','Pause import':'Приостановить импорт','Discard remaining rows':'Отменить оставшиеся строки','Import account changed':'Счёт импорта изменился','Your paused import is kept. Restore the original account before resuming.':'Приостановленный импорт сохранён. Восстановите исходный счёт перед продолжением.','Open account':'Открыть счёт','Import stopped':'Импорт остановлен','Import paused':'Импорт приостановлен','Resume import':'Продолжить импорт'});
-const recImpSteps = (phase) => { const all = [['file', 'recStepFile'], ['map', 'recStepMap'], ['review', 'recStepReview'], ['done', 'recStepDone']], at = all.findIndex((x) => x[0] === phase); return `<ol class="rec-steps" aria-label="${esc(tr('Steps'))}">${all.map(([k, l], i) => `<li${i === at ? ' aria-current="step"' : ''}${i < at ? ' class="past"' : ''}>${esc(msg(l))}</li>`).join('')}</ol>`; };
+const recImpSteps = (phase) => { const all = [['file', 'recStepFile'], ['map', 'recStepMap'], ['review', 'recStepReview'], ['done', 'recStepDone']], at = all.findIndex((x) => x[0] === phase); if (S.ax) return `<ol class="rec-steps" aria-label="${esc(tr('Steps'))}"><li aria-current="step">${esc(msg('recStepOf', { n: at + 1, total: all.length, step: msg(all[at][1]) }))}</li></ol>`; /* an accessibility size shows the current step only, so no step label breaks inside a word (R3A-04) */
+  return `<ol class="rec-steps" aria-label="${esc(tr('Steps'))}">${all.map(([k, l], i) => `<li${i === at ? ' aria-current="step"' : ''}${i < at ? ' class="past"' : ''}>${esc(msg(l))}</li>`).join('')}</ol>`; };
 function recImpBody() {
   const imp = REC.imp; if (!imp) return '';
   if(imp.book!==budKey()||isReadOnly())return budScopeLostMarkup();
@@ -14898,6 +14906,7 @@ Object.assign(MESSAGES, {
   recRecentDel: ['Remove search {query}', 'Убрать поиск «{query}»'],
   recDayClear: ['Clear day {day}', 'Убрать день {day}'],
   recTravelFoot: ['New records linked to {trip} start in this currency. The reporting currency does not change.', 'Новые операции, связанные с «{trip}», начинаются в этой валюте. Валюта отчётов не меняется.'],
+  recStepOf: ['Step {n} of {total} · {step}', 'Шаг {n} из {total} · {step}'],
   recStepFile: ['Choose file', 'Файл'], recStepMap: ['Map', 'Столбцы'], recStepReview: ['Review', 'Проверка'], recStepDone: ['Done', 'Готово'],
   recImpAll: ['All', 'Все'], recImpValid: ['Valid', 'Годные'], recImpDups: ['Duplicates', 'Дубликаты'], recImpFails: ['Failed', 'С ошибками'], recImpCredit: ['Credit', 'Зачисление'],
   recStaleYours: ['Yours: {value}', 'Ваша: {value}'],
@@ -15263,7 +15272,7 @@ Object.entries({
 Object.assign(BUD,{limitMove:null});P1_RESET_TRANSIENT.push(()=>{BUD.limitMove=null;});
 const budLimitDelta=(b,index,id)=>(b.limitMoves?.[index]||[]).reduce((n,m)=>n+(m.to===id?m.minor:0)-(m.from===id?m.minor:0),0);
 function coverForm(cat,error=''){const b=budGet(),r=budRead(),target=r?.env.find(e=>e.cat===cat);if(!target||r.mode!=='limit'||isReadOnly())return;const old=BUD.limitMove;BUD.limitMove=old?.target===target.id?old:{key:budKey(),index:r.index,target:target.id,source:'',amount:recAmtPlain(Math.max(0,-target.remaining),'EUR'),token:'bl-'+BUD.fseq++,stamp:'',fail:''};const d=BUD.limitMove,donors=r.env.filter(e=>e.id!==target.id&&e.remaining>0);if(!error&&!donors.length)error='Select a source envelope and use a positive amount within the source envelope available limit.';
- showSheet(()=>msg('coverTitle',{name:target.name}),()=>`<p>${msg('coverIntro',{name:esc(target.name)})}</p>${error?`<p class="error" role="alert">${esc(tr(error))}</p>`:''}<label>${esc(tr('From envelope'))}<select id="cover-source"><option value="">${esc(tr('Select a source envelope'))}</option>${donors.map(e=>`<option value="${esc(e.cat)}"${d.source===e.id?' selected':''}>${msg('coverAvailable',{name:esc(e.name),amount:recFmt(e.remaining)})}</option>`).join('')}</select></label><label>${esc(tr('Amount · EUR'))}<input id="cover-amount" inputmode="decimal" value="${esc(d.amount)}"></label><div class="preview-actions">${actionButton('Review limits','review-cover',donors.length?'':'disabled')}</div>`,false,null,{key:'bud:limitmove'});
+ showSheet(()=>msg('coverTitle',{name:target.name}),()=>`<p>${msg('coverIntro',{name:esc(target.name)})}</p>${error?`<p class="error" role="alert">${esc(tr(error))}</p>`:''}<label>${esc(tr('From envelope'))}<select id="cover-source"><option value="">${esc(tr('Select a source envelope'))}</option>${donors.map(e=>`<option value="${esc(e.cat)}"${d.source===e.id?' selected':''}>${msg('coverAvailable',{name:esc(e.name),amount:recFmt(e.remaining)})}</option>`).join('')}</select></label><label>${esc(tr('Amount · EUR'))}<input id="cover-amount" inputmode="decimal" value="${esc(d.amount)}"></label><div class="st-dock"><p class="why" role="status"></p><button type="button" class="go" data-action="review-cover"${donors.length?'':' disabled aria-disabled="true"'}>${esc(tr('Review limits'))}</button></div>`,false,null,{key:'bud:limitmove'}); /* the primary action docks like every form (R3A-19) */
 }
 function budLimitReview(){const d=BUD.limitMove,r=budRead();if(!d||d.key!==budKey()||r?.mode!=='limit')return;const target=r.env.find(e=>e.id===d.target),source=r.env.find(e=>e.cat===document.getElementById('cover-source')?.value),minor=amountMinor(document.getElementById('cover-amount')?.value||'');d.source=source?.id||'';d.amount=document.getElementById('cover-amount')?.value||d.amount;
  if(!target||!source||source.id===target.id||!minor||minor>source.remaining){coverForm(target?.cat||'', 'Select a source envelope and use a positive amount within the source envelope available limit.');return;}d.minor=minor;d.stamp=budReadStamp(d.key);d.fail='';showSheet(()=> 'Budget limit preview',budLimitPreview,false,null,{key:'bud:limitpreview'});
