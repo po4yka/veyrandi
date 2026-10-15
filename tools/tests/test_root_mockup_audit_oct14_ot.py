@@ -93,7 +93,7 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             run("selectReviewScenario('empty'); render()");
             assert.ok(/No records this week/.test(tile('Week')) && /No spending this week/.test(tile('Top spending')), 'a period without records: both week tiles are empty together');
             run("selectReviewScenario('normal'); UI.period.overview = -1; render()");
-            assert.ok(!/this week|this month/i.test(stage()) && /No demo data for Aug 2026/.test(stage()), 'a period with no data claims no tile for the current week or month');
+            assert.ok(!/this week|this month/i.test(stage()) && /No records for Aug 2026/.test(stage()), 'a period with no data claims no tile for the current week or month');
         """)
 
     # OT-04

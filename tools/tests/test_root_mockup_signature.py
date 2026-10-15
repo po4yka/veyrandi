@@ -811,7 +811,7 @@ console.log(JSON.stringify({question: scroll.querySelector('.aiq p').textContent
   order: [html.indexOf('class="strip"'), html.indexOf('class="aitxt"'), html.indexOf('class="aisrc"'), html.indexOf('ai-records')], strip: card.querySelector('.strip').getAttribute('aria-hidden')}));
 """, "ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'; UI.aiState = 'example'")
         self.assertEqual(data['question'], 'What did I spend in September?')
-        self.assertEqual(data['label'], 'Fixture response')
+        self.assertEqual(data['label'], 'Answer')
         self.assertIn('€1,378.22', data['text'])
         self.assertIn('No generated prediction or provider answer', data['text'])
         self.assertEqual(data['order'], sorted(data['order']))
@@ -847,7 +847,7 @@ const scroll = page.document.getElementById('scroll');
 console.log(JSON.stringify({bubble: scroll.querySelector('.aiq p').textContent, text: scroll.textContent, answers: scroll.querySelectorAll('.aians').length}));
 """, "ST.ai.route = 'device'; AIR.sync = true; S.screen = 'analytics'; UI.page = 'ai'")
         self.assertEqual(data['bubble'], 'Invent a prediction')
-        self.assertIn('Fixture response', data['text'])  # a device question runs; the answer is a labelled fixture (P1 B6)
+        self.assertIn('Answer', data['text'])  # a device question runs; the answer is a labelled fixture (P1 B6)
         self.assertEqual(data['answers'], 1)
 
     def test_change_request_offers_the_preview_entry_and_apply_shows_the_result(self):
@@ -863,7 +863,7 @@ console.log(JSON.stringify({entry, applied: scroll().querySelector('.an-ai-banne
 """, "ST.ai.route = 'device'; AIR.sync = true; S.screen = 'analytics'; UI.page = 'ai'")
         self.assertEqual(data['entry']['label'], 'Proposed change')
         self.assertEqual(data['entry']['act'], 1)
-        self.assertIn('Nothing is applied before Apply', data['entry']['text'])
+        self.assertIn('Nothing is saved until you apply it', data['entry']['text'])
         self.assertIn('1 change applied', data['applied'])
 
     def test_review_panel_shortcut_sets_the_state(self):
@@ -1073,7 +1073,7 @@ console.log(JSON.stringify({pill: scroll.querySelectorAll('[data-action="ai-reco
 """, "selectReviewScenario('empty'); S.screen = 'analytics'; UI.page = 'ai'; UI.aiState = 'example'; UI.aiAsked = tr(AN_AI_SPEND)")
         self.assertEqual(data['pill'], 0)
         self.assertNotIn('0 actual', data['text'])
-        self.assertIn('Fixture response', data['text'])
+        self.assertIn('Answer', data['text'])
 
     def test_sending_an_empty_question_is_a_no_op_so_no_answer_lacks_a_question(self):
         data = browser("""

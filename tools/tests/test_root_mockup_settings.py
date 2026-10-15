@@ -186,7 +186,7 @@ console.log(JSON.stringify(out));
         self.assertIn('No AI provider is connected', off['text'])
         self.assertFalse(off['composer'] or off['field'])
         self.assertTrue(off['settings'])
-        self.assertIn('Fixture response', data['offExample'])
+        self.assertIn('Answer', data['offExample'])
         for route, text in (('openai', 'Your OpenAI key'), ('chatgpt', 'ChatGPT plan')):
             self.assertIn(text, data[route]['text'])
             self.assertIn('Review the selected data before you send a question.', data[route]['text'])
@@ -314,7 +314,7 @@ console.log(JSON.stringify({state: page.run("JSON.stringify([UI.period, UI.query
 """)
         self.assertEqual(data['state'], '[{},"",{},null,{}]')
         self.assertIn('No records in Home yet', data['text'])
-        self.assertNotIn('No demo data', data['text'], 'an empty space never shows the period message')
+        self.assertNotIn('No records for', data['text'], 'an empty space never shows the period message')
 
     def test_setup_after_a_discarded_entry_starts_in_personal_and_keeps_no_dismissal(self):
         data = browser("""
@@ -494,7 +494,7 @@ console.log(JSON.stringify(out));
         self.assertIn('No invitation matches', data['unknown']['alert'])
         for key in ('empty', 'invalid', 'expired', 'revoked', 'member', 'unknown', 'ok'):
             self.assertTrue(data[key]['field'] and data[key]['button'], key)
-            self.assertIn('veyrandi://join/studio-expired', data[key]['text'])
+            self.assertNotIn('veyrandi://join/studio', data[key]['text'], 'the sample links live in the review panel')
         for key in ('empty', 'invalid', 'expired', 'revoked', 'member', 'unknown'):
             self.assertEqual(data[key]['focus'], 'st-join-link', key)
         self.assertEqual(data['ok']['alert'], '')
@@ -1126,7 +1126,7 @@ q('[data-action^="st-na:"]').click();
 console.log(JSON.stringify({level, stack: q('[role="dialog"]').getAttribute('data-stack'), text: dialog()}));
 """)
         self.assertEqual(data['level'], 'settings')
-        self.assertIn('In the full app', data['text'])
+        self.assertNotIn('In the full app', data['text'])
         self.assertIsNone(data['stack'])
 
     def test_customize_from_settings_has_back_and_returns_to_settings(self):
@@ -1744,9 +1744,9 @@ console.log(JSON.stringify(out));
 """)
         self.assertEqual(data['generic'], [])
         for text in data['text']:
-            self.assertIn('In the full app', text)
-            self.assertNotIn('Not available in this preview.', text)
-        self.assertIn('В полной версии', data['ru'])
+            self.assertNotIn('In the full app', text)
+            self.assertNotIn('Not available yet.', text)
+        self.assertNotIn('В полной версии', data['ru'])
         self.assertNotIn('st-na:Share the link', data['invite'])
         self.assertIn('st-share-link', data['invite'])
 

@@ -108,10 +108,10 @@ page.document.getElementById('ai-query').value = 'Что изменилось?';
 page.document.querySelector('[data-action="ai-back"]').click(); page.document.querySelector('[data-action="more"]').click(); page.document.querySelector('[data-action="privacy"]').click(); views.private = page.document.getElementById('scroll').textContent;
 console.log(JSON.stringify(views));
 """)
-        expected = {'customize':'Настроить обзор', 'budget':'бюджет', 'cover':'Конверт', 'snapshots':'Снимки', 'ai':'ИИ', 'unavailable':'Ответ на данных примера', 'private':'Суммы скрыты'}
+        expected = {'customize':'Настроить обзор', 'budget':'бюджет', 'cover':'Конверт', 'snapshots':'Снимки', 'ai':'ИИ', 'unavailable':'Ответ', 'private':'Суммы скрыты'}
         for key, fragment in expected.items():
             self.assertIn(fragment.lower(), data[key].lower(), key)
-            for word in ('Offline demo', 'All accounts', 'Select a source envelope', 'Fixture response', 'Amounts are hidden', 'Current period'):
+            for word in ('Offline demo', 'All accounts', 'Select a source envelope', 'Answer', 'Amounts are hidden', 'Current period'):
                 self.assertNotIn(word, data[key], key)
 
     def test_numeric_search_matches_grouped_signed_display_and_original_gel(self):

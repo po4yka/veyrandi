@@ -170,7 +170,7 @@ stats();fetchSeries('income-ge');profileIncome();click('sa-rank:income');click('
         data=browser(RANK_SETUP+"""
 stats();fetchSeries('income-ge');profileIncome();click('sa-rank:income');click('sa-save-fact:income:income');click('sa-facts');click('sa-privacy');click('sa-reminder');type('sa-cadence','month');saSave();run("SA.panel.notification='denied'");click('sa-reminder-preview');console.log(JSON.stringify({text:dialog(),status:run('saStore().reminder.status'),facts:run('saStore().facts.length')}));
 """)
-        self.assertIn('No system notification was delivered',data['text'])
+        self.assertNotIn('delivered',data['text'])
         self.assertEqual((data['status'],data['facts']),('permission-denied',1))
 
 class StatisticalImportAndCostTests(unittest.TestCase):

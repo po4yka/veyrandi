@@ -1,4 +1,4 @@
-"""Processing examples use real rendered controls without financial effects."""
+"""Workings use real rendered controls without financial effects."""
 import unittest
 
 from test_root_mockup_actions import browser
@@ -26,12 +26,12 @@ page.document.querySelector('[data-act="orb:fail"]').click();
 console.log(JSON.stringify({active, hidden, canceled, removed, completed,
  failed: page.document.getElementById('scroll').textContent}));
 """)
-        self.assertIn('Processing example', result['active'])
+        self.assertIn('Working', result['active'])
         self.assertEqual(result['hidden'], 'true')
         self.assertIn('Canceled. Nothing changed.', result['canceled'])
         self.assertTrue(result['removed'])
-        self.assertIn('Fixture response', result['completed'])
-        self.assertIn('Example failed. Nothing changed.', result['failed'])
+        self.assertIn('Answer', result['completed'])
+        self.assertIn('The request failed. Nothing changed.', result['failed'])
 
     def test_all_states_sizes_locales_and_invalid_input(self):
         result = browser("""

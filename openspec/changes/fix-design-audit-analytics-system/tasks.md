@@ -2,7 +2,7 @@
 
 ## 1. Prototype and review text (AS-5, OT-03)
 
-- [ ] 1.1 Scan the app layer for the prototype words in EN and RU; move each hit to the review layer or replace it with product text; add the scan test.
+- [x] 1.1 Scan the app layer for the prototype words in EN and RU; move each hit to the review layer or replace it with product text; add the scan test.
 
 ## 2. Analytics, Ask AI, Personal facts
 
@@ -26,7 +26,7 @@
 - [ ] 3.11 AS-17 Review request sheet
 - [ ] 3.12 AS-18 Compare sheet
 - [ ] 3.13 AS-19 Dangling separator
-- [ ] 3.14 AS-20 AI copy
+- [x] 3.14 AS-20 AI copy
 - [ ] 3.15 AS-21 Settings sub-page back
 - [ ] 3.16 AS-22 Debt payoff story (verify)
 - [ ] 3.17 AS-23 Trip page

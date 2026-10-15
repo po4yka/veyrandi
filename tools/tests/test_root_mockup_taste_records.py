@@ -189,13 +189,13 @@ class RootMockupTasteRecordsTests(unittest.TestCase):
             const out = {planning: flat(scroll())};
             run("S.screen='overview'; render()");
             out.trip = flat(q('.cvcard'));
-            out.na = [run("tr('Not available in this preview')"), run("tr('Not available in this preview.')")];
+            out.na = [run("tr('Not available yet')"), run("tr('Not available yet.')")];
             console.log(JSON.stringify(out));
         """)
         self.assertIn('Оценка', data['planning'])
         self.assertNotIn('Примерно', data['planning'])
         self.assertIn('3–9 окт.', data['trip'])
-        self.assertEqual(data['na'], ['Недоступно в этом примере', 'Недоступно в этом примере.'])
+        self.assertEqual(data['na'], ['Пока недоступно', 'Пока недоступно.'])
         source = MOCKUP.read_text()
         self.assertNotIn('Примерно', source)
         self.assertNotIn('Недоступно в этом просмотре', source)

@@ -49,7 +49,7 @@ const a=job('Работа','20.00','hourly','8','EUR','25');basis();type('wb-mod
   d=browser("""
 run("S.screen='analytics';render()");click('insight-page:laptop');click('wb-setup');const form=dialog();type('wb-hours','80');click('wb-review');click('wb-apply');run("editRecord('salary',{amount:'6400.00'});render()");console.log(JSON.stringify({form,hours:run('anLaptopValues().hours'),pay:run('anLaptopValues().payValue')}));
 """)
-  self.assertIn('Salary fixture',d['form']);self.assertEqual((d['hours'],d['pay']),(20,6400))
+  self.assertIn('Recorded salary',d['form']);self.assertEqual((d['hours'],d['pay']),(20,6400))
 
 class ComparisonSourceAndRestoreTests(unittest.TestCase):
  def test_linked_refund_changes_selected_cost_and_keeps_one_purchase(self):

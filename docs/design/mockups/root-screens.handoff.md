@@ -349,7 +349,7 @@ Conflict). These are review inputs, not app settings.
 
 Product commands outside this preview (connections, Apple Pay, bank notifications,
 Shortcuts and Siri, the Personal data API, the guides, the privacy policy) stay
-reachable and open a "Not available in this preview" level with Back. Import
+reachable and open a placeholder level with Back ("Not available yet" when a route has no text of its own). Import
 (a statement or a bank file), the manual rate, and export work in the prototype
 (Records and entry); the share sheet is simulated and the sheet says so.
 Space deletion and leaving work in memory. Delete asks first and lists the
@@ -2024,7 +2024,9 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   action. The processing example Cancel and the run row use the same Cancel control
   and word (the run row said "Stop"; RU "Отмена"). Kept on purpose: the "Fixture
   response" and "Shortened list in this preview" labels, because simulated content
-  must stay visibly simulated (docs/design/AGENTS.md Fixtures).
+  must stay visibly simulated (docs/design/AGENTS.md Fixtures). Superseded on
+  2026-10-14 (AS-5): the app layer carries no prototype text; the review panel
+  says what is simulated.
 - R13 iPad: Capital takes at most two columns (its two page blocks), so the third
   column of the 13-inch landscape profile is no longer empty. On a regular-width
   iPad the net worth chart is at most 720 pt wide and 200 pt high (230 at xxL), so
@@ -3066,3 +3068,9 @@ Sources: `plans/design-audit-2026-10-14.md`, the owner decisions of 2026-10-14, 
 - **Shared components from the catalogs lane.** The sticker pill has a 0.5 pt edge and every chip style sits on the sentence baseline (CC-09, CC-19). Every lari sign is its own span with the system font and a gap (CC-18). The hidden summary sentences are full sentences (CC-12).
 - **Declined.** The planned-row status line, the plan "Next:" action, and the bare Even pace label (they follow MA-3 and DESIGN.md); the Debts header total (figure once); the budget entry in the Add chooser (no route yet); the "Waiting over Waiting" part of PC-12 (not reproduced). Not in this lane: prototype text (AS-5, OT-03), iPad layout, Analytics, and system surfaces.
 - **Unrun.** Native Simulator, VoiceOver, real Liquid Glass, and touch gestures. The render checks are single headless Chrome states (`.local-output/fix-pc/`, ignored). The gallery copy of the pace chart in `docs/design/index.html` needs the same over-state label (hand-off, below).
+
+## Design audit repair: Analytics, Ask AI, and system surfaces (2026-10-14)
+
+Sources: `plans/design-audit-2026-10-14.md`, the owner decisions of 2026-10-14, DESIGN.md sections 2, 4, 5, 6, 12, and 13, and `openspec/changes/fix-design-audit-analytics-system/` (evidence per finding)
+
+- **No prototype text in the app layer (AS-5, OT-03).** The app layer reads every string through `tr()` and `msg()`, so `RU_COPY`, `MESSAGES`, and `ORB_STATES` list all of its text. `test_root_mockup_audit_oct14_as.py` scans them in EN and RU for demo, fixture, synthetic, mock-up, prototype, sample, simulated, stand-in, preview, browser, and example (and the Russian words for them). Only product uses stay, listed by name in the test: the preview of a change, a file, a share, or a restore (RU предпросмотр), the system browser that a link opens in, and a site-name placeholder. Where a sentence only described the simulation, it is gone from the app: the passcode and the sample join links stay in the review panel (they already were), and the panel now also holds the recovery kit words note, the Voice sample row (the sentence that Voice plays instead of the microphone), and the Receipt image row (the image that Take photo and Choose photo return; before this the app listed "Use a sample receipt" with three cells). The file pickers list their files as a Files group with no disclaimer. Where a sentence described product behavior, it is rewritten without "preview" or "demo": the Customize intro, Search ("Amounts match in EUR and in the original currency."), the empty period ("No records for Aug 2026."), Settle up ("Settled", "Settling up changes no records."), the trip sheets, the lock and notification captions ("On the Lock Screen", "In a notification"), the backup line ("Backed up just now"), the version ("1.0"). The placeholder sheets of routes that the mockup does not draw lose "In the full app," and read as the description of the route; a placeholder with no text says "Not available yet". Fixture names lose their suffix: the statistical series ("Georgia income"), the source ("Statistical office"), the offers ("Monthly access", "Price"), the salary comparison ("Recorded salary", "Laptop plan"). The Ask AI answer label reads "Answer" and the progress rows read "Working…", "Listening…", "Connecting…", "Preparing the answer…", and "Reading your input…". The Russian "Suggested questions" was «Вопросы для примера» and is «Предложенные вопросы». The AI preview copy reads "Nothing is saved until you apply it." (AS-20, with the same commit).
