@@ -249,7 +249,7 @@ final class NativeInvestmentTests: XCTestCase {
         XCTAssertTrue(ready); if ready { done.tap() }
     }
     private func reach(_ target: XCUIElement, in app: XCUIApplication) {
-        if !target.exists { for _ in 0..<6 { app.swipeDown() } }
+        if !target.exists { for _ in 0..<6 where !target.exists { app.swipeDown() } }
         let viewport = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 110)
         for _ in 0..<12 {
             if target.exists && target.isHittable && viewport.contains(target.frame) { break }
