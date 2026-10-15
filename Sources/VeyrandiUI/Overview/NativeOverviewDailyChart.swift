@@ -220,13 +220,23 @@
                 }
                 if day.income.value.isPositive, showAnnotations {
                     PointMark(x: .value("Day", date, unit: .day), y: .value("Expense", 0))
-                        .offset(y: 7).foregroundStyle(colors.positive).symbolSize(18)
+                        .offset(y: 7).foregroundStyle(colors.positive)
+                        .symbol { incomeDot(day) }
                         .accessibilityLabel(Text.shell("Income"))
                 }
                 if displayedDay == day.date {
                     RuleMark(x: .value("Day", date, unit: .day)).foregroundStyle(colors.neutral)
                 }
             }
+        }
+
+        func incomeDot(_ day: NativeOverviewDay) -> some View {
+            Circle().fill(colors.positive).frame(width: 5, height: 5).padding(3)
+                .overlay {
+                    if displayedDay == day.date {
+                        Circle().stroke(colors.positive, lineWidth: 1)
+                    }
+                }
         }
 
         var accessibleSelection: some View {

@@ -7,6 +7,15 @@
     struct NativeOverviewInput: Hashable {
         let read: FinancialEngineRead
         let query: NativeOverviewQuery
+
+        static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.read.basis == rhs.read.basis && lhs.query == rhs.query
+        }
+
+        func hash(into hasher: inout Hasher) {
+            hasher.combine(read.basis)
+            hasher.combine(query)
+        }
     }
 
     struct NativeOverviewScreen: View {
