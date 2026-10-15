@@ -16,7 +16,7 @@
 
 ## 4. Widgets
 
-- [ ] 4.1 Decision 8 (WC-09): record "Added" for a tracked service in DESIGN.md section 16; check widgets.html and fix if needed.
+- [x] 4.1 Decision 8 (WC-09): record "Added" for a tracked service in DESIGN.md section 16; check widgets.html and fix if needed.
 
 ## 5. Sentence length
 

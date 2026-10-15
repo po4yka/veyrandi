@@ -405,3 +405,7 @@ Checks: `test_widgets_audit_oct14.py` (2 tests: the mark on every converted figu
 ## Color follow-up decisions (2026-10-14)
 
 - No change of design: the widgets have no charge stream, no standalone text action, and no toolbar. `color_tokens.py --write` regenerated the token region for the new Increase Contrast `--fill` values. `color_tokens.py --check` exits 0, `token-matrix.py --gate` gives 0 failures, and the `test_widget_mockup_*.py` and `test_mockup_design_audit_p2_widgets.py` modules pass.
+
+## Owner decision 8 of 2026-10-15 (WC-09)
+
+- The decision reads "a widget catalog tile of a service that is already tracked reads Added, and a tap opens that subscription". The artifact checked: `widgets.html` has no service catalog, no picker, and no tile that adds anything, so there is nothing to change here. The finding WC-09 of the audit (prefix WC: the widgets and calendar lane) is the Add subscription picker of `upcoming-calendar.html`, which already shows a tracked service as an "Added" tile that opens the subscription and offers no tracked service as a new candidate (`test_wc09_add_picker_does_not_suggest_tracked_services`). DESIGN.md records the rule in section 5, next to the Upcoming agenda, and not in section 16, because section 16 describes widgets and a widget never adds a subscription.

@@ -755,6 +755,10 @@ records and indicate missing or stale valuation/rate inputs.
   glass capsule at the bottom. Each tile is one accessible element with the day,
   the count, and the sum. The [Upcoming calendar mockup](docs/design/mockups/upcoming-calendar.html)
   of 2026-10-07 shows it.
+- **Owner decision (2026-10-15):** the Add subscription picker shows a tracked
+  service as a tile that reads "Added". A tap opens that subscription. The picker
+  offers no tracked service as a new candidate, so it cannot create a duplicate. The
+  [upcoming calendar mockup](docs/design/mockups/upcoming-calendar.html) shows it.
 - Each occurrence has a menu with actions in a fixed order; swipe gives Postpone
   and Skip. Approve changes the status in place after success, and handled items
   move to a collapsed group. Undo of an approval waits for a domain-model definition.

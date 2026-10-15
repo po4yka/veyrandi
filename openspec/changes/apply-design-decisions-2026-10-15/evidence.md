@@ -37,3 +37,8 @@ Production TDD is not applicable to these offline artifacts and contract documen
 - Green after `min-height:42px` on `.menu button`: `test_root_mockup_audit_oct14_ot` and `test_mockup_device_chrome` pass. The OT-21 note in the handoff and the docstring of the probe test now say 42 pt and name the owner decision.
 - DESIGN.md: section 4 (Customize) states that the row menu is the native Menu and that iOS sets the row height, and section 11 lists the rows of a native menu as the exception to the 44 pt touch target.
 - The render audit `small-target` report on the 42 pt rows is accepted as native, as the decision says. No audit script rule was added: the finding stays visible in a render and this note names it.
+
+## 4.1 Tracked service tile reads Added (decision 8, WC-09)
+
+- Checked `widgets.html`: it has no service catalog, picker, or add tile (`rg` for catalog, picker, gallery, Added, tracked finds only the card catalog comments), so nothing needs a fix there. The behavior of the decision already exists in `upcoming-calendar.html`: `test_wc09_add_picker_does_not_suggest_tracked_services` (11 tests of `test_calendar_audit_oct14` pass) checks that every brand tile of the Add subscription picker reads "Added", opens the tracked subscription (`data-sub`), starts no draft (`data-add` is absent), and that no candidate is a tracked service.
+- Judgment: the brief asked for section 16 (Widgets). A widget never adds a subscription, so a catalog rule there would describe nothing that exists. The rule is in DESIGN.md section 5 beside the Upcoming agenda, with a link to the calendar mockup. The decision log and the widgets handoff say so.
