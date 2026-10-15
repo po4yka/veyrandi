@@ -148,8 +148,8 @@ class RootMockupTastePlanningTests(unittest.TestCase):
         """)
         self.assertNotIn('Share of expense', data['text'])
         self.assertNotIn('54.60', data['text'])
-        self.assertEqual(len(data['rows']), 2)
-        self.assertIn('3 new', data['head'], 'the count follows the shown insights')
+        self.assertEqual(len(data['rows']), 2, 'Subscriptions a year and Personal facts (AS-14, AS-15)')
+        self.assertNotRegex(data['head'], r'\d+ new', 'AS-14: the header repeats no count; each unopened insight carries one New mark')
 
     # MA-9
     def test_planning_shows_each_item_and_amount_in_one_owner_block(self):

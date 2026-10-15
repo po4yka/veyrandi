@@ -103,3 +103,8 @@ Declined findings are listed here with the reason.
 
 - Red: `test_analytics_below_the_reports_header_uses_one_row_style` (two card groups of cells beside the rows, four plain-icon rows). Fix: see the handoff section of 2026-10-14. Older tests changed with it: signature (the Insights rows now include Personal facts).
 - Green: the audit module, signature, composition, actions, scenarios, statistical and purchase decision workflows. Render: `an-bottom.png` (before), `an-bottom-after.png`, `an-bottom-hidden.png` (0 audit findings).
+
+## Follow-up of AS-14 and AS-15 (found by the full run of the suite)
+
+- `test_root_mockup_taste_planning.test_analytics_insights_repeat_no_share_of_the_categories_list` still expected the "3 new" header of AS-14: it now expects no count and two rows (Subscriptions a year, Personal facts).
+- `test_mockup_design_audit_p2.test_icon_glyphs_keep_their_square_size_and_identity_tile` measured the SF Symbols of the new report tiles (19 by 16 pt): an SF Symbol in a `.g.tile` now sits in a square 22 pt box.
