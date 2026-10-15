@@ -416,6 +416,21 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
             assert.ok(/Подключения|Connections/.test(back().textContent) && !/Планирование/.test(back().textContent), 'RU: ' + back().textContent);
         """)
 
+    # AS-23
+    def test_the_trip_page_names_a_payee_once_and_says_no_records_yet_at_most_once(self):
+        self.assert_script("""
+            run("S.screen='analytics'; render(); tpOpen()");
+            const page_ = flat('#scroll');
+            assert.ok((page_.match(/no actual records yet/g) || []).length <= 1, 'the repeated plan line is gone: ' + (page_.match(/no actual records yet/g) || []).length);
+            assert.ok(!q('.lead .sent .chip, .lead button.sent .chip'), 'the payee is not drawn as a mark in the sentence while its row has another mark');
+            const sentence = flat('.lead button.sent');
+            assert.ok(/€48\\.03 is linked so far\\./.test(sentence) && /First booking: Nordlight Air, €30\\.00 on 14 Sep\\./.test(sentence), 'a plain sentence: ' + sentence);
+            const rows = qa('[data-detail-key^="tp-plan:"]').map((r) => r.textContent);
+            assert.ok(rows.some((r) => /Spent €30\\.00/.test(r)) && rows.some((r) => /Spent €18\\.03/.test(r)), 'a plan row says what is spent: ' + rows.join(' | '));
+            run("S.lang='ru'; render()");
+            assert.ok(/Связано/.test(flat('.lead button.sent')), 'RU: ' + flat('.lead button.sent'));
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

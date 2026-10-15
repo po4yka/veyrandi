@@ -6766,8 +6766,8 @@ Object.assign(RU_COPY, {
 });
 Object.assign(MESSAGES, {
   tpCardPlan: ['{spent} spent of {planned} planned', 'Потрачено {spent} из {planned} по плану'],
-  tpSentence: ['{total} is already linked: the first booked item is {chip} {amount} on {date}.', 'Уже связано {total}. Первая бронь — {chip} {amount}, {date}.'],
-  tpSentenceHidden: ['The first booked item is {chip} on {date}. Amounts are hidden.', 'Первая бронь — {chip} {date}. Суммы скрыты.'],
+  tpSentence: ['{total} is linked so far. First booking: {payee}, {amount} on {date}.', 'Связано {total}. Первая бронь: {payee}, {amount}, {date}.'],
+  tpSentenceHidden: ['First booking: {payee} on {date}. Amounts are hidden.', 'Первая бронь: {payee}, {date}. Суммы скрыты.'],
   tpSentenceNone: ['No records are linked yet. Add the first one or link existing records.', 'Связанных операций пока нет. Добавьте первую или свяжите имеющиеся.'],
   tpOwesYou: ['{chip} owes you', 'Вам должны: {chip}'],
   tpYouOwe: ['You owe {chip}', 'Вы должны: {chip}'],
@@ -6778,7 +6778,7 @@ Object.assign(MESSAGES, {
   tpReqHidden: ['requested {date}', 'запрошено {date}'],
   tpReqSpoken: ['{percent} percent received', '{percent} процентов получено'],
   tpMemberLine: ['{role} · paid {paid} · share {share}', '{role} · оплачено {paid} · доля {share}'],
-  tpPlanLine: ['Planned · no actual records yet', 'По плану · фактических операций пока нет'],
+  tpPlanSpent: ['Spent {spent}', 'Потрачено {spent}'],
   tpPays: ['pays', 'платит'], tpReceives: ['receive', 'получаете'],
   tpSettleIntro: ['Settling up moves the net amount in one step.', 'Расчёт переводит итоговую сумму одним шагом.'],
 });
@@ -6857,15 +6857,15 @@ function tpLead() {
   const ro = isReadOnly(), linked = tpLinked(), first = linked[0];
   const cap = [{ b: ['Planned', 'План'] }, { v: tpAmount(actualMinor(TP.planned)) }, countText(TP.days, 'day', 'days', 'день', 'дня', 'дней')];
   if (ro) cap.push({ b: ['Read-only', 'Только чтение'] }, msg('tpAccess', { name: L2(TP.anna.name) }));
-  const chip = first ? echip(tpMerchant(first)) + (S.lang === 'ru' ? pn(':') : '') : '';
+  const payee = first ? vs(esc(payeeOf(first))) : ''; /* AS-23: a plain name; its row below carries the one mark (the category tile) */
   const sentence = !first ? esc(msg('tpSentenceNone'))
-    : hiddenAmounts ? msg('tpSentenceHidden', { chip, date: tpDate(first.date) })
-    : msg('tpSentence', { total: vs(tpAmount(tpSumMinor(linked))), chip, amount: vs(tpAmount(Math.abs(first.amountMinor))), date: tpDate(first.date) });
+    : hiddenAmounts ? msg('tpSentenceHidden', { payee, date: tpDate(first.date) })
+    : msg('tpSentence', { total: vs(tpAmount(tpSumMinor(linked))), payee, amount: vs(tpAmount(Math.abs(first.amountMinor))), date: tpDate(first.date) });
   return `<div class="lead">${tpCover({ page: true })}${capLine(cap)}${summarySentence(sentence, 'trip-summary')}${ro ? '' : actCapsule('Link existing records', 'trip-link')}</div>`;
 }
 const tpLinkedRow = (r, route) => row({ lead: glyph(r.category), t: esc(payeeOf(r)), s: `${esc(tpDate(r.date))} · ${esc(categoryName(r.category))} · ${esc(r.account)}`, amt: m(r.amountMinor / 100), route: route || 'record:' + r.id });
 const tpLinkedRows = (linked) => linked.length ? `<div class="rows">${linked.map((r) => tpLinkedRow(r)).join('')}</div>` : `<p class="private-note">${esc(msg('tpSentenceNone'))}</p>`;
-const tpPlanRows = () => `<div class="rows">${TP.plan.map(([c, v]) => row({ key: 'tp-plan:' + c, lead: glyph(c, { ring: true }), t: esc(categoryName(c)), s: esc(msg('tpPlanLine')), amt: m(actualMinor(v) / 100) })).join('')}</div>`;
+const tpPlanRows = () => { const linked = tpLinked(); /* AS-23: a row says what is spent when something is; the old line "Planned · no actual records yet" repeated on every row */ return `<div class="rows">${TP.plan.map(([c, v]) => { const spent = Math.abs(linked.filter((r) => r.category === c).reduce((sum, r) => sum + r.amountMinor, 0)); return row({ key: 'tp-plan:' + c, lead: glyph(c, { ring: true }), t: esc(categoryName(c)), s: spent && !hiddenAmounts ? esc(msg('tpPlanSpent', { spent: tpAmount(spent) })) : '', amt: m(actualMinor(v) / 100) }); }).join('')}</div>`; };
 function tpMemberRows(sh) {
   const line = (role, paid, share) => hiddenAmounts ? esc(tr(role)) : esc(msg('tpMemberLine', { role: tr(role), paid: tpAmount(paid), share: tpAmount(share) }));
   return `<div class="rows">${row({ key: 'tp-member:you', lead: tpYouMark(), t: esc(tr('You')), s: line('Owner', sh.total, sh.you) })}${row({ key: 'tp-member:anna', lead: tpPerson(TP.anna), t: esc(L2(TP.anna.name)), s: line('Member', sh.received, sh.anna) })}</div>`;

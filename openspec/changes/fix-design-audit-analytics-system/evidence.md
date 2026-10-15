@@ -136,3 +136,8 @@ Declined findings are listed here with the reason.
 
 - Verified at the start of this lane on `75e1c3f3`: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_audit_oct14_pc.py'` passes `test_the_debt_payoff_story_leads_with_the_debt_free_date_and_never_opens_blank` (PC-06): a neutral cover titled "Debt-free in January 2027", four short paragraphs, the payment schedule as source rows, one sentence in hidden mode, and a route to the scenario form when no plan is saved.
 - Render: `.local-output/fix-as/debt-story.png` (a saved plan: cover, three paragraphs of the plan, the schedule) and `debt-story-empty.png` (no saved plan: the next step); 0 audit findings. No change in this lane.
+
+## AS-23 Trip page
+
+- Red: `test_the_trip_page_names_a_payee_once_and_says_no_records_yet_at_most_once` (five "no actual records yet" lines, a payee chip in the sentence, the stilted wording). Fix: see the handoff section of 2026-10-14. Green: the audit module; test_space_record_journeys and p1 pass.
+- Render: `trip-before.png`, `trip-after.png`, `trip-after-ru.png`. The audit reports `clipped` on the decorative cover art in both versions (`div.cvcover`, unchanged) and, in RU at xxL, the long inline title; neither comes from this change.
