@@ -43,3 +43,10 @@ Declined findings are listed here with the reason.
 - Older tests changed with the text: composition (the sheet no longer prints the signed change; it prints the sentence), scenarios ("did not change").
 - Green: the audit module (9 tests); composition, scenarios, cashflow, audit_p3, localization, more_menu pass.
 - Render: `.local-output/fix-as/an-after.png` (card), `cmp-after.png` (sheet), `cmp-before.png`, `rep-week.png` (Week report); 0 audit findings.
+
+## AS-7 Settings values break mid-word
+
+- Red (render audit, not a template test, because the defect is layout): `.local-output/fix-as/st-root.json` on the Settings root, EN: `word-break` on `span.v "10 categories"` (the value printed "10 categorie" and "s"). The sweep over the Settings pages added a second kind: `small "CSV, OFX, or PDF. You review every record before it is added."` ("be-fore", from `hyphens: auto` on the label column) on Import and export in EN, and three captions on Privacy and AI in RU at xxL.
+- Cause: the recovery lane rule at the end of the stylesheet matched every dialog that contains an `sr-` action, and the Settings root has one; the rule sets `overflow-wrap: anywhere` and `min-width: 0` on every value. The hyphenation came from the label rule (`.grp .cell .k`).
+- Fix: see the handoff section of 2026-10-14. `test_the_recovery_value_rule_does_not_reach_the_settings_root_and_captions_do_not_hyphenate` reads the stylesheet.
+- Green: the render audit reports 0 findings for the 14 pages listed in the handoff (EN, and RU at xxL): `sweep.py` output, `.local-output/fix-as/sw-*.json`; the audit module passes.

@@ -616,7 +616,7 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .grp .cell:has(> .k small){min-height:68px} /* a two-line row */
 .grp .cell+.cell::before{content:"";position:absolute;left:16px;right:0;top:0;height:.5px;background:var(--sep)}
 .grp .cell .k{flex:1 1 55%;min-width:min(55%,12ch);overflow-wrap:break-word;hyphens:auto} /* the label has priority and the value yields, so a label never breaks inside a word */
-.grp .cell .k small{display:block;font-size:13px;color:var(--label2);margin-top:1px}
+.grp .cell .k small{display:block;font-size:13px;color:var(--label2);margin-top:1px;hyphens:manual} /* AS-7: a caption wraps at its spaces; the label above it may hyphenate */
 .grp .cell .v{color:var(--label2);font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:6px;flex:0 1 auto;max-width:45%;min-width:0;text-align:right;overflow-wrap:break-word}
 .grp .cell .v.ph{color:var(--label2)}
 .lf-page .page>.sent{margin:18px 0 8px}.lf-page .page>.shr{margin:0 0 18px}
@@ -2058,7 +2058,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 
 /* LANE:recovery-entitlements CSS (native-style scoped forms) */
 .app label:has(>[id^=sr-]){display:block;margin:0 0 16px;font:400 15px/1.4 var(--font-content);color:var(--label2)}.app [id^=sr-]:is(input,select,textarea){display:block;box-sizing:border-box;width:100%;min-width:0;min-height:48px;margin-top:6px;padding:10px 16px;border:0;border-radius:20px;background:var(--fill2);color:var(--label);font:400 17px/1.4 var(--font-content)}.app .preview-sheet [id^=sr-]:is(input,select,textarea){background:var(--sheet-cell)}.app [id^=sr-]:focus{outline:2px solid var(--tint);outline-offset:2px}.app.xl label:has(>[id^=sr-]),.app.xl [id^=sr-]:is(input,select,textarea){font-size:22px}.app [role=dialog]:has([data-action^=sr-]) h2{hyphens:none;overflow-wrap:normal}.sr-content pre{white-space:pre-wrap;overflow-wrap:anywhere;font:400 14px/1.4 var(--font-content)}.sr-content .cell .v{min-width:0;max-width:60%;white-space:normal;overflow-wrap:anywhere}
-.app [role=dialog]:has([data-action^=sr-]) .cell .v{min-width:0;max-width:60%;white-space:normal;overflow-wrap:anywhere}
+.sr-content .cell .v,.app [role=dialog]:has(.nav [data-action^=sr-]) .cell .v{min-width:0;max-width:60%;white-space:normal;overflow-wrap:anywhere} /* AS-7: only the recovery pages and sheets; the Settings root has a recovery row and used to inherit this rule, which broke "10 categories" mid-word */
 /* /LANE:recovery-entitlements CSS */
 </style>
 </head>

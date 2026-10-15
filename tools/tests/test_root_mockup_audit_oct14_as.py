@@ -217,6 +217,14 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
             assert.equal(month.getAttribute('min') + '-' + month.getAttribute('max'), '1-24', 'the month report covers the month to date');
         """)
 
+    # AS-7
+    def test_the_recovery_value_rule_does_not_reach_the_settings_root_and_captions_do_not_hyphenate(self):
+        css = MOCKUP.read_text(encoding="utf-8")
+        # the Settings root holds a recovery row (data-action sr-hub), so a dialog-wide :has() rule broke "10 categories" mid-word (render audit word-break, 2026-10-14)
+        self.assertNotRegex(css, r"\[role=dialog\]:has\(\[data-action\^=sr-\]\) \.cell \.v")
+        self.assertRegex(css, r"\.sr-content \.cell \.v,\.app \[role=dialog\]:has\(\.nav \[data-action\^=sr-\]\) \.cell \.v\{")
+        self.assertRegex(css, r"\.grp \.cell \.k small\{[^}]*hyphens:manual")
+
 
 if __name__ == "__main__":
     unittest.main()
