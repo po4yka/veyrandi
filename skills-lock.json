@@ -164,14 +164,14 @@
         "LICENSE": "04f7cebeefa702c91d9b372e11c860fe1beda1ceb1b47987ce4329894c4bee80",
         "SKILL.md": "6f2b4c1fa09c3780356cc96f85065711c756153fe49563f50d6ef51815f1d622",
         "agents/openai.yaml": "dfd354c925972f434d7ffdbd0b249c2588a7b108573eb18398fb05be520ea4e6",
-        "references/component-crosswalk.md": "b5f4258e5abe4c5a5410c16cd46618f3be8293423f432d9397d516f1e72c4427"
+        "references/component-crosswalk.md": "3aa140100e09d4437c678776ed37ccc8c2169f01cc548293f55d9beb8c353d85"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "08dad6b75cd30a23437a15bb7ce2504fd29767cced7f2273e28be72210c9f4d8"
+      "tree_sha256": "80ef1047e8848372c660828ecf08e6697e33266e82bf35342a52413c89d86ce9"
     },
     "ios-motion-design": {
       "files_sha256": {

@@ -35,7 +35,6 @@ When a change adds a reusable native view for a mockup element, add a row in the
 | Ask AI processing artwork | `ThinkingOrb` | `Sources/VeyrandiUI/ThinkingOrbs/ThinkingOrb.swift` | Decorative; always with a readable status. |
 | Processing status (`.orb-status`) | `ThinkingOrbStatusRow` | `Sources/VeyrandiUI/ThinkingOrbs/ThinkingOrbStatusRow.swift` | |
 | `--font-display` text | `VeyrandiTypography` | `Sources/VeyrandiUI/VeyrandiTypography.swift` | Hero figures and summary sentences only. |
-
 | Overview content and period control | `NativeOverviewScreen` | `Sources/VeyrandiUI/Overview/NativeOverviewScreen.swift` | Same-generation exact projection; native scroll and adaptive tile grid. |
 | Overview daily chart and selection | `NativeOverviewDailyChart` | `Sources/VeyrandiUI/Overview/NativeOverviewDailyChart.swift` | Swift Charts with day list and source navigation. |
 | Overview pooled Flow chart | `NativeOverviewFlowChart` | `Sources/VeyrandiUI/Overview/NativeOverviewFlowChart.swift` | Exact totals; accessible list for negative or incomplete groups. |
