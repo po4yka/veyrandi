@@ -173,12 +173,27 @@ final class NativeBackupTests: XCTestCase {
         name.tap(); name.typeText(destinationName)
         let code = app.secureTextFields["native.data.restore.code"]
         code.tap(); code.typeText(originalRecoveryCode)
+        guard await dismissRestoreInput(in: app) else { return false }
         let review = app.buttons["native.data.restore.review"]
         let reviewReady = await waitForNativeAction(review, in: app)
         XCTAssertTrue(reviewReady)
         guard reviewReady else { return false }
         review.tap()
         return true
+    }
+
+    private func dismissRestoreInput(in app: XCUIApplication) async -> Bool {
+        let done = app.buttons["native.data.restore.inputDone"]
+        XCTAssertTrue(done.waitForExistence(timeout: shellTimeout))
+        guard done.exists else { return false }
+        done.tap()
+        let dismissed = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in
+                MainActor.assumeIsolated { !app.keyboards.firstMatch.exists && !done.exists }
+            }, object: nil)
+        let result = await XCTWaiter.fulfillment(of: [dismissed], timeout: shellTimeout)
+        XCTAssertEqual(result, .completed, "Restore input and its accessory must dismiss before Review.")
+        return result == .completed
     }
 
     private func chooseOriginalBackup(in app: XCUIApplication) -> Bool {
@@ -418,6 +433,7 @@ extension NativeBackupTests {
         XCTAssertTrue(codeReady)
         guard codeReady else { return }
         code.tap(); code.typeText(originalRecoveryCode)
+        guard await dismissRestoreInput(in: app) else { return }
         let review = app.buttons["native.data.restore.review"]
         let reviewReady = await waitForNativeAction(review, in: app)
         XCTAssertTrue(reviewReady)

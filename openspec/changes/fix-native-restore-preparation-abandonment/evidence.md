@@ -48,3 +48,10 @@ Direct protocol break: abandonRestore takes the exact original review plus curre
 ## Standalone recovery action
 
 - The new original-preparation Discard action uses the existing action capsule, as required by DESIGN.md for standalone text actions. This is a visual correction to the reviewed recovery control; its confirmation and exact abandonment boundary are unchanged. Native appearance and hit-target acceptance remain in the pending composed recovery journeys.
+
+## Native keyboard-interception regression
+The fresh eight-flow run failed all four backup methods before preparation. Actual readiness and AX attachments show Review at(16,481,370,74), default center(201,518), covered by the keyboard accessory at(0,491,402,48). The prior readiness predicate checked only the keyboard beginning at583, so an enabled/hittable button did not establish an unobstructed tap. No decoder defect was established.
+
+The test now taps existing `native.data.restore.inputDone`, awaits both keyboard and accessory disappearance, then uses the original guarded Review action. The same explicit dismissal applies after original-preparation relaunch. All original candidate, immutable-input, discard/confirmation, exact receipt, original retry, financial-read, restored-name privacy and relaunch assertions remain. No production code, failure injection, timeout or assertion changed.
+
+Root observed fresh build-for-testing0, then `restore-keyboard-four.xcresult`0: before-save discard118.749s, hidden restored-space147.983s, lost-ack discard123.453s, lost-ack original review/relaunch156.757s; four tests, zero failures,546.943s. Exact native test file strict SwiftLint and swift-format pass. This establishes synthetic local restore flows on dedicated iPhone17/iOS26.5, not cloud/provider/physical-device acceptance.
