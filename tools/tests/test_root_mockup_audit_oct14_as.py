@@ -86,6 +86,39 @@ class AuditOct14AnalyticsSystemTests(unittest.TestCase):
             }
         """)
 
+    # AS-2
+    def test_the_cash_flow_report_holds_the_block_component_in_the_mode_last_used_and_a_week_drill_in(self):
+        self.assert_script("""
+            run("S.screen='analytics'; render()");
+            for (const [mode, sel] of [['Over time', '.cash-scrub'], ['Flow', '.flow-chart']]) {
+              run("UI.flow='" + mode + "'; handleAction('analytics-flow', null)");
+              assert.ok(q('[role="dialog"] ' + sel), mode + ': the report opens in the mode last used on the block');
+              assert.equal(qa('[role="dialog"] [data-action^="segment:Cash flow view:"]').length, 2, 'the same Flow and Over time control');
+              run("closeSheet(true)");
+            }
+            run("UI.flow='Over time'; handleAction('analytics-flow', null)");
+            click('segment:Cash flow view:Flow');
+            assert.ok(q('[role="dialog"] .flow-chart') && !q('[role="dialog"] .cash-scrub'), 'the control switches the component inside the report');
+            assert.equal(run('UI.flow'), 'Flow', 'the mode is the one of the block');
+            const rows = qa('[role="dialog"] [data-action^="cash-week:"]');
+            assert.equal(rows.length, 4, 'one row for each covered week: ' + dialog());
+            click('cash-week:2');
+            const d = dialog();
+            assert.ok(/14.20 Sep/.test(d) && /210\\.00/.test(d) && /227\\.98/.test(d), 'the week opens its income, expense, and source records: ' + d.slice(0, 300));
+        """)
+
+    def test_the_categories_report_adds_the_strip_and_an_account_drill_in(self):
+        self.assert_script("""
+            run("S.screen='analytics'; render(); handleAction('analytics-categories', null)");
+            assert.ok(q('[role="dialog"] .strip'), 'the report shows the share strip of the block');
+            const rows = qa('[role="dialog"] [data-action^="an-filter-set:account:"]');
+            assert.ok(rows.length >= 2, 'a By account group that the root rows do not have: ' + dialog());
+            const names = rows.map((r) => r.getAttribute('data-action').slice('an-filter-set:account:'.length));
+            rows[0].click();
+            assert.ok(q('[role="dialog"] .an-fi'), 'a row applies the account as a filter chip');
+            assert.ok(!qa('[role="dialog"] [data-action^="an-filter-set:account:"]').length, 'under an account filter the group is not offered again');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -202,6 +202,7 @@ button.sent:focus-visible{outline:2px solid var(--tint);outline-offset:6px;borde
 /* Cash flow Over time: daily expense columns on one zero-based scale with an average rule and income dots; the readout above the plot shows the selected day. */
 .lead .chead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:16px}
 .lead .legend{font:400 13px var(--font-content);color:var(--lead-cap);display:inline-flex;align-items:center;gap:5px}
+.preview-sheet .chead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin:16px 0 4px}.preview-sheet .chead .legend{font:400 13px var(--font-content);color:var(--label2)}
 .lead .cap2{display:flex;justify-content:space-between;font:400 13px var(--font-content);color:var(--lead-ink2);font-variant-numeric:tabular-nums;margin-top:10px}
 .cash-chart{--cash-ink:var(--lead-ink);--cash-secondary:var(--lead-ink2);--cash-pos:var(--lead-pos);--cash-track:var(--lead-track);--cash-band:var(--lead-fill);--cash-rule:var(--lead-ink3);color:var(--cash-ink);font-family:var(--font-content)}
 .cashflow .cash-chart{--cash-surface:var(--bg);--cash-ink:var(--ink);--cash-secondary:var(--label2);--cash-pos:var(--pos);--cash-track:var(--track);--cash-band:var(--fill);--cash-rule:var(--label3)}
@@ -215,8 +216,9 @@ button.sent:focus-visible{outline:2px solid var(--tint);outline-offset:6px;borde
 .cash-readout .cash-sub span{display:inline-flex;align-items:center;gap:5px}.cash-readout .cash-sub .cash-income{color:var(--cash-pos)}
 .cash-readout .cash-key{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
 .cash-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-variant-numeric:tabular-nums}
-.cash-values span{display:block;color:var(--cash-secondary,var(--lead-ink2));font-size:13px}
-.cash-values strong{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.cash-values>div>span{display:block;color:var(--cash-secondary,var(--lead-ink2));font-size:13px}
+.cash-values strong{display:block;font-size:16px;font-weight:600;white-space:nowrap}
+.cash-values{grid-template-columns:repeat(3,auto);justify-content:space-between}.app.xl .cash-values{grid-template-columns:1fr}
 .cash-values .cash-income{color:var(--cash-pos,var(--lead-pos))}
 .cash-plot{position:relative;margin-top:2px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 svg.cash-svg{display:block;width:100%;height:auto;overflow:visible}
@@ -253,7 +255,7 @@ button.flow-node{cursor:pointer}
 .app.xl .flow-head,.app.xl .flow-node{font-size:17px;line-height:22px}
 .app.xl .cash-readout{font-size:18px}.app.xl .cash-readout .cash-big{font-size:38px}.app.xl .cash-readout .cash-k,.app.xl .cash-readout .cash-dates{font-size:16px}.app.xl .cash-readout .cash-sub{font-size:17px}
 .app.xl .cash-readout .cash-big.rest{font-size:21px}
-.app.xl .cash-values span{font-size:16px}.app.xl .cash-values strong{font-size:20px}
+.app.xl .cash-values>div>span{font-size:16px}.app.xl .cash-values strong{font-size:20px}
 .app.xl .cash-actions button{font-size:18px}
 
 .ax{display:flex;margin-top:8px}
@@ -3599,8 +3601,9 @@ function hiddenCashChart() {
   return `<div class="cash-chart"><div class="cash-plot" role="img" aria-label="${esc(tr("Amounts are hidden; neutral chart tracks only"))}">${cashPlot(g, [], null)}</div></div>`;
 }
 /* In place: the readout, the guide and the unfolded column, the dimming, and the slider value text, without a render, so a drag or a hover keeps its control. The readout crossfades on the fast duration. */
+const cashHost = () => { const dialog = document.querySelector('[role="dialog"]'); return dialog && dialog.querySelector('.cash-chart') ? dialog : document; }; /* the Cash flow report holds the component in a sheet */
 function cashPreview(t) {
-  const svg = document.querySelector('.cash-svg'), readout = document.querySelector('.cash-readout'), input = document.querySelector('.cash-scrub');
+  const host = cashHost(), svg = host.querySelector('.cash-svg'), readout = host.querySelector('.cash-readout'), input = host.querySelector('.cash-scrub');
   if (!svg || !readout || hiddenAmounts) return;
   svg.classList.toggle('picking', !!t);
   svg.querySelector('.cash-mark').innerHTML = cashMarker(cashModel().g, t);
@@ -3613,7 +3616,7 @@ function cashScrub(input, settle) {
   const t = cashDay(Number(input.value));
   if (!t || hiddenAmounts) return;
   UI.cashSelection = t.day;
-  if (settle) { render(); document.querySelector('.cash-scrub')?.focus({ preventScroll: true }); return; }
+  if (settle) { render(); cashHost().querySelector('.cash-scrub')?.focus({ preventScroll: true }); return; }
   cashPreview(t);
 }
 document.addEventListener('input', (e) => { if (e.target?.classList?.contains('cash-scrub')) cashScrub(e.target, false); });
@@ -3626,10 +3629,10 @@ document.addEventListener('pointerdown', (e) => { if (e.target?.classList?.conta
 document.addEventListener('click', (e) => {
   const input = e.target?.classList?.contains('cash-scrub') ? e.target : null;
   if (!input || UI.cashSelection === null || CASH_TAP.was !== UI.cashSelection || cashHoverDay(input, e.clientX) !== UI.cashSelection) return;
-  CASH_TAP.was = null; UI.cashSelection = null; render(); document.querySelector('.cash-scrub')?.focus({ preventScroll: true });
+  CASH_TAP.was = null; UI.cashSelection = null; render(); cashHost().querySelector('.cash-scrub')?.focus({ preventScroll: true });
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target?.classList?.contains('cash-scrub')) cashScrub(e.target, true); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && e.target?.classList?.contains('cash-scrub') && UI.cashSelection !== null) { UI.cashSelection = null; render(); document.querySelector('.cash-scrub')?.focus({ preventScroll: true }); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && e.target?.classList?.contains('cash-scrub') && UI.cashSelection !== null) { UI.cashSelection = null; render(); cashHost().querySelector('.cash-scrub')?.focus({ preventScroll: true }); } });
 /* Hover (a pointer that is not pressed, as on iPad with a trackpad or in the browser): the day under the pointer previews without a selection; leaving the plot restores the selection or the rest state. */
 const cashHoverDay = (input, x) => { const r = input.getBoundingClientRect(); return Math.min(TODAY.d, Math.max(1, Math.ceil((x - r.left) / r.width * TODAY.d))); };
 document.addEventListener('pointermove', (e) => {
@@ -3657,6 +3660,19 @@ function cashIntro() {
   moList(svg, '.cash-col').forEach((col, i) => moAnimate(col, [{ transform: 'scaleY(0)' }, { transform: 'none' }], { dur: '--mo-dur-medium', delay: '--mo-stagger', step: i }));
   moList(svg, '.cash-avg, .cash-pill, .lbl.pill, .cash-inc, .cash-break, .lbl.over').forEach((el) => moAnimate(el, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short', delay: '--mo-dur-medium' }));
 }
+/* the income, expense, and source records of one day or one week */
+function cashRecordsSheet(range) {
+  if (!range || range.unavailable || !range.records.length) return;
+  showSheet(() => msg('cashSourceTitle', { dates: range.dates }), () => `<p>${tr('All accounts · actual records · EUR')}</p>${cashValues(range)}<div class="rows">${range.records.map((x) => row({ lead: glyph(x.category), t: esc(x.title), s: `${esc(recordDate(x.date))} · ${esc(x.account)} · ${esc(categoryName(x.category))}`, amt: m(x.amountMinor / 100, 'EUR', { sign: x.amountMinor > 0 }), amtCls: x.amountMinor > 0 ? 'pos' : '', route: 'record:' + x.id })).join('')}</div>`);
+}
+/* The Cash flow report of Analytics (DESIGN.md section 5): the same Flow and Over time control and component as the Overview block, in the mode last used there, over the month in progress; the weeks below are the drill-in that the block does not have, and each opens its income, expense, and source records. */
+function anCashFlowBody() {
+  const range = { records: D.monthActual, incMinor: actualSum(D.monthActual, 1), expMinor: actualSum(D.monthActual, -1) };
+  range.diffMinor = range.incMinor - range.expMinor;
+  const weeks = D.weeks.map((_, i) => cashWeek(i)).filter((w) => w && !w.unavailable && w.records.length);
+  const weekRows = weeks.map((w) => row({ t: esc(w.dates), s: msg('cashWeekLine', { expense: approxM(w.expMinor / 100, w.records.filter((x) => x.amountMinor < 0)), income: m(w.incMinor / 100) }), amt: `${recApprox(w.records) ? '≈\u00a0' : ''}${m(w.diffMinor / 100, 'EUR', { sign: true })}`, route: 'cash-week:' + w.index })).join('');
+  return `<p>${msg('currentReportScope', { dates: esc(dateRange(1, TODAY.d)), status: esc(tr('in progress')) })}</p>${cashValues(range)}<div class="chead">${seg(['Over time', 'Flow'], UI.flow, { label: 'Cash flow view' })}<span class="legend">${tr(UI.flow === 'Flow' ? 'Pooled income · expenses and difference' : 'Daily expense · all accounts')}</span></div>${UI.flow === 'Flow' ? flowChart() : cashChart()}<h3>${tr('By week')}</h3><div class="rows">${weekRows}</div>`;
+}
 function cashDayList() {
   const { days, len } = cashModel();
   /* OT-10: ledger rows (day, record count, expense, income) under one scope line; the explainer paragraph is gone, because each row says what it is */
@@ -3670,7 +3686,7 @@ function cashDayList() {
 /* Flow diagram (signature move 5, DESIGN.md section 5). One pooled Income node on the left, the category nodes, Other, and a neutral Difference node on the right, joined by flat neutral bands: no gradient, and no band from an income source to a category. A shortfall (expense above income) is its own neutral source node beside Income, and the Difference node is then absent. Nodes are 14 pt capsules, at least 8 pt high, with 4 pt gaps. The bands leave the pooled left column in the order of the right nodes. Labels are 44 pt buttons in the system font; a thin leader joins a label to its node when the labels had to spread. The list stays the accessible equivalent behind Show as list. */
 const FLOW_NODE = 14, FLOW_GAP = 4, FLOW_MIN = 8, FLOW_LEAD = 12;
 function flowGeometry() {
-  const xl = S.size === 'xxL', width = ipdW() /* LANE:ipad */, labelW = Math.round(width * (xl ? 0.52 : 0.46));
+  const xl = S.size === 'xxL', width = ipdChartW() /* LANE:ipad */, labelW = Math.round(width * (xl ? 0.52 : 0.46));
   return { xl, width, labelW, labelX: width - labelW, nodeX: width - labelW - FLOW_LEAD - FLOW_NODE, plot: xl ? 360 : 284, slot: xl ? 56 : 44, line: xl ? 22 : 17, cw: xl ? 9.4 : 7 };
 }
 /* Heights proportional to the values; a node under the minimum takes the minimum and the others share the rest, so the column always fills `room`. */
@@ -5953,7 +5969,7 @@ function handleAction(action, el) {
     if (!records.length) { showSheet(() => 'Report',() => `<p>${tr("No actual records in this scope.")}</p>`); return; }
     const expense = actualSum(records, -1), income = actualSum(records, 1);
     if (action === 'analytics-categories') { const cats = Object.keys(CAT).map((id) => [id, actualSum(records.filter((r) => r.category === id), -1) / 100]).filter(([, amount]) => amount > 0).sort((a, b) => b[1] - a[1]); showSheet(() => 'Categories',() => categoryValues(cats, expense / 100, scope, 'analytics')); }
-    else showSheet(() => 'Cash flow',() => `<p>${msg('currentReportScope', {dates:esc(scope.caption),status:esc(tr(scope.status))})}</p>${cashValues({ incMinor: income, expMinor: expense, diffMinor: income - expense })}<div class="rows">${records.map((r) => row({ lead: glyph(r.category), t: esc(r.title), s: `${esc(recordDate(r.date))} · ${esc(r.account)}`, amt: m(r.amountMinor / 100, 'EUR', { sign: r.amountMinor > 0 }), amtCls: r.amountMinor > 0 ? 'pos' : '', route: 'record:' + r.id })).join('')}</div>`);
+    else showSheet(() => 'Cash flow', () => inSheetChart(anCashFlowBody), true);
     return;
   }
   if (action.startsWith('comparison-category:')) { comparisonCategoryDetail(action.slice(20)); return; }
@@ -5993,11 +6009,8 @@ function handleAction(action, el) {
       document.querySelector('.cash-scrub')?.focus({ preventScroll: true }); return;
     }
     if (action === 'cash-list') { showSheet(() => 'Cash flow · Daily records',() => cashDayList()); return; }
-    if (action === 'cash-operations') {
-      const range = cashDay(UI.cashSelection);
-      if (!range || !range.records.length) return;
-      showSheet(() => msg('cashSourceTitle', {dates:range.dates}),() => `<p>${tr('All accounts · actual records · EUR')}</p>${cashValues(range)}<div class="rows">${range.records.map((x) => row({ lead: glyph(x.category), t: esc(x.title), s: `${esc(recordDate(x.date))} · ${esc(x.account)} · ${esc(categoryName(x.category))}`, amt: m(x.amountMinor / 100, 'EUR', { sign: x.amountMinor > 0 }), amtCls: x.amountMinor > 0 ? 'pos' : '', route: 'record:' + x.id })).join('')}</div>`); return;
-    }
+    if (action === 'cash-operations') { cashRecordsSheet(cashDay(UI.cashSelection)); return; }
+    if (action.startsWith('cash-week:')) { cashRecordsSheet(cashWeek(Number(action.slice(10)))); return; }
   }
   if (action.startsWith('segment:')) { const [, group, value] = action.split(':'); if (group === 'Cash flow view') UI.flow = value; else if (group === 'Period') { UI.range = value; UI.period.analytics = 0; moCause('period'); } moCause('mode'); render(); return; }
   if (action.startsWith('section:')) { sectionDetail(action.slice(8), el); return; }
@@ -7359,9 +7372,19 @@ function anCategoriesReport() {
   showSheet(() => 'Categories', () => {
     const scope = anReportScope(), records = scope.records, expense = actualSum(records, -1);
     const cats = Object.keys(CAT).map((id) => [id, actualSum(records.filter((r) => r.category === id), -1) / 100]).filter(([, amount]) => amount > 0).sort((a, b) => b[1] - a[1]);
-    return `${anFilterBar()}${records.length ? anCategoryValues(cats, expense / 100, scope) : `<p>${tr("No actual records in this scope.")}</p>`}`;
+    const strip = expense > 0 ? `<div class="strip" aria-hidden="true">${cats.map(([id, value], i) => `<i style="flex:${value};${cc(id)}">${i === 0 ? categoryStripLabel(id, value, expense / 100, cats.length) : ''}</i>`).join('')}</div>` : '';
+    return `${anFilterBar()}${records.length ? strip + anCategoryValues(cats, expense / 100, scope) + anAccountDrillIn(records, expense) : `<p>${tr("No actual records in this scope.")}</p>`}`;
   });
 }
+/* the drill-in that the root rows do not have: the same expense by account; a row applies the account as a filter */
+function anAccountDrillIn(records, expense) {
+  if (AN.report.account || !(expense > 0)) return '';
+  const accounts = [...new Set(records.filter((r) => r.amountMinor < 0).map((r) => r.account))].map((name) => [name, actualSum(records.filter((r) => r.account === name), -1)]).filter(([, value]) => value > 0).sort((a, b) => b[1] - a[1]);
+  if (accounts.length < 2) return '';
+  return `<h3>${tr('By account')}</h3><div class="rows">${accounts.map(([name, value]) => row({ lead: `<div class="g">${lc('landmark')}</div>`, t: esc(name), s: categoryShareOf(value / 100, expense / 100), amt: m(value / 100), route: 'an-filter-set:account:' + name })).join('')}</div>`;
+}
+Object.assign(MESSAGES, { cashWeekLine: ['Expense {expense} · Income {income}', 'Расходы {expense} · доходы {income}'] });
+Object.assign(RU_COPY, { 'By week': 'По неделям', 'By account': 'По счетам' });
 ACTION_HANDLERS['analytics-categories'] = () => { anCategoriesReport(); };
 ACTION_HANDLERS['an-filter-remove'] = (id) => {
   if (id === 'period') AN.report.period = false; else if (id === 'account' || id === 'category') AN.report[id] = null; else return;
@@ -20075,7 +20098,9 @@ function ipdW(col = IPD.col) {
   const cap = ipdCap(), room = Math.min(ipdTwoPane() ? ipdListW() : ipdContentW(), cap || Infinity) - 40, n = ipdCols();
   return col && n > 1 ? Math.floor((room - (n - 1) * IPD_COL_GAP) / n) : room;
 }
-const ipdChartW = () => ipdW(); /* the viewBox width of a lead chart: the lead width at a regular width, the content width of the iPhone profile otherwise, so chart text keeps its size (render audit, 2026-10-14) */
+const SHEET_CHART = { on: false }; /* a report sheet draws the block component: the width of the sheet content (iPhone: the profile width less the sheet insets) */
+const inSheetChart = (build) => { const was = SHEET_CHART.on; SHEET_CHART.on = true; try { return build(); } finally { SHEET_CHART.on = was; } };
+const ipdChartW = () => (SHEET_CHART.on ? (ipdRegular() ? Math.min(ipdW(), 640) : ipdProfile().width - 56) : ipdW()); /* the viewBox width of a lead chart: the lead width at a regular width, the content width of the iPhone profile otherwise, so chart text keeps its size (render audit, 2026-10-14) */
 const ipdCategoryBreakdownPrev = categoryBreakdown;
 categoryBreakdown = function (cats, total, scope, origin, lead = false) { const was = IPD.col; IPD.col = !lead; try { return ipdCategoryBreakdownPrev(cats, total, scope, origin, lead); } finally { IPD.col = was; } };
 

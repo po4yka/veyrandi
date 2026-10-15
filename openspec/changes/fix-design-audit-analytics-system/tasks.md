@@ -6,7 +6,7 @@
 
 ## 2. Analytics, Ask AI, Personal facts
 
-- [ ] 2.1 AS-2 Cash flow and Categories reports
+- [x] 2.1 AS-2 Cash flow and Categories reports
 - [ ] 2.2 AS-3 Ask AI opens on the conversation
 - [ ] 2.3 AS-4 Personal facts hub
 - [ ] 2.4 AS-6 and critic: "What changed" comparison, Analytics hierarchy

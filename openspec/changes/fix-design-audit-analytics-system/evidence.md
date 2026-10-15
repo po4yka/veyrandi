@@ -13,3 +13,11 @@ Declined findings are listed here with the reason.
 - Reversal: handoff R12 had kept "Fixture response" and "Shortened list in this preview" on purpose. The audit (AS-5) and the brief override it; the panel credits say what is simulated (docs/design/AGENTS.md Fixtures).
 - AS-20: "The request prepared {count}. Nothing is saved until you apply it." (RU «Ничего не сохранится, пока вы не примените изменения.»).
 - Render: `.local-output/fix-as/an-base.png`, `ai-base.png` (0 audit findings).
+
+## AS-2 The Cash flow and Categories reports
+
+- Red: `test_the_cash_flow_report_holds_the_block_component_in_the_mode_last_used_and_a_week_drill_in` (the report had a flat record list: no `.cash-scrub`, no `.flow-chart`, no control) and `test_the_categories_report_adds_the_strip_and_an_account_drill_in` (no `.strip`, no By account rows) in `test_root_mockup_audit_oct14_as.py`.
+- Fix: see the handoff section of 2026-10-14. One older assertion changed with the finding (`test_category_lists_without_a_strip_state_the_share_basis` in signature: the Analytics report now has the strip and one basis caption).
+- Green: the audit module, 4 tests; cashflow, actions, audit_oct14_ot, tiles, signature pass.
+- Render: `.local-output/fix-as/rep-flow-before.png`, `rep-flow-after.png` (Over time), `rep-flow-ru.png` (Flow, RU), `rep-cat-before.png`, `rep-cat-after.png`; the render audit reports 0 findings for each. Caught on the first render: the "≈" mark stood alone above the amount in the report figures (`.cash-values span{display:block}` also matched the inner amount span); fixed in the same commit.
+- Limit: the mockup has September only, so the report ignores the Week, Month, and Year control (it is a month report). A native build derives the component window from the period.

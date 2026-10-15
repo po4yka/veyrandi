@@ -51,7 +51,7 @@ console.log(JSON.stringify({hidden: chart.querySelector('.strip').getAttribute('
         self.assertIn('gap:2px', strip)
 
     def test_category_lists_without_a_strip_state_the_share_basis(self):
-        # the Overview Categories header sheet and both Analytics Categories sheets render the list with no strip; a bare share needs its basis
+        # the Overview Categories header page renders the list with no strip, so a bare share needs its basis; the Analytics report has the strip and prints the basis once
         data = browser("""
 const sheet = () => { const root = page.document.createElement('div'); root.innerHTML = page.document.querySelector('[role="dialog"]').innerHTML;
   return {cap: root.querySelectorAll('.strip-cap').map(x => x.textContent), strip: root.querySelectorAll('.strip').length, rows: root.querySelectorAll('.category-values .row').length}; };
@@ -65,7 +65,7 @@ console.log(JSON.stringify(out));
 """)
         for name in ('overview', 'analytics', 'filtered'):
             self.assertEqual(data[name]['cap'], ['Share of recorded expense'], name)
-            self.assertEqual(data[name]['strip'], 0, name)
+            self.assertEqual(data[name]['strip'], 0 if name == 'overview' else 1, name)  # AS-2: the Analytics report draws the strip of the block, once, with the basis beside it
             self.assertGreater(data[name]['rows'], 0, name)
         self.assertTrue(data['ru'])
 
