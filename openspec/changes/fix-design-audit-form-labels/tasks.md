@@ -12,4 +12,4 @@
 
 ## 3. Close
 
-- [ ] 3.1 Full Python suite, whitespace check, strict validation; evidence recorded.
+- [x] 3.1 Full Python suite, whitespace check, strict validation; evidence recorded.

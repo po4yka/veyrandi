@@ -33,3 +33,8 @@ Production TDD is not applicable: the artifact is an offline HTML mockup. Red-gr
   - work-time comparison inputs: seven choices and dates, each filled by default (`wbDefault()`), none optional.
 - Decisions: a field that accepts blank but is filled by default and cannot be shown blank (a menu without an empty choice, such as currency or account) stays in the first group; a money, number, or date field with a default that accepts blank (fees, minimum payment) stays where the lane put it. "Pay amount" of a job accepts blank by design (`lfMoney(..., optional)`); the comparison names the missing pay basis, so the field is optional and moves under More options rather than becoming required.
 - Observation, not changed: the seeded personal ledger (`D.ledger`) has no `kind`, so `lfBizCompatible()` finds no source record in the personal space ("Allocate source record" and "Confirmed purchase" list none there); the test types one ledger record for the link form. The spaces built from `recSpaceRecords()` carry a kind.
+
+## 3. Close (task 3.1)
+
+- python3 tools/run-python-tests.py (run before R3B-20): 2824 tests in 177 workers, 1 failed worker: test_chrome_capacity.test_completed_launches_keep_the_original_slot_inodes, a 3 s Chrome launch timeout under machine load; it passes alone (10 tests OK). After R3B-20 the neighbours of the label rules were rerun: test_mockup_form_labels, test_root_mockup_audit_r2_followups, test_root_mockup_settings, test_mockup_design_audit_r2_system, test_root_mockup_audit_oct14_as (146 tests OK). The full suite was not rerun after R3B-20 because only the form-row CSS changed.
+- Whitespace check clean; strict validation of this change valid.
