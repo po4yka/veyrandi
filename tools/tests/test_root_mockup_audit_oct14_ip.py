@@ -183,5 +183,28 @@ return {inner: Math.round(inner), chart: chart ? [Math.round(cb.width), Math.rou
                 self.assertEqual(data['hits'], [], data)
 
 
+class ToolbarLabelTests(unittest.TestCase):
+    # IP-09, OT-27 and the Ask AI label: a label shows whenever it fits, on iPad at xxL too
+    BAR = """const r = (e) => e.getBoundingClientRect(), bar = document.querySelector('.app > .toolbar'), bb = r(bar);
+const tbs = [...bar.querySelectorAll(':scope > .tb')].filter((e) => getComputedStyle(e).display !== 'none' && r(e).width > 0), boxes = tbs.map((e) => [e.className.split(' ').filter((c) => c !== 'glass' && c !== 'tb')[0] || 'tb', r(e)]);
+const add = bar.querySelector('.tb.add'), ask = bar.querySelector('.ib.lbl');
+const label = (e) => { const s = e && e.querySelector('span'); return !!s && getComputedStyle(s).display !== 'none' && r(s).width > 0; };
+const overlaps = []; for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) { const a = boxes[i][1], b = boxes[j][1]; if (a.left < b.right - 0.5 && b.left < a.right - 0.5) overlaps.push(boxes[i][0] + '/' + boxes[j][0]); }
+const title = bar.querySelector('.ttl'), tshown = title && getComputedStyle(title).display !== 'none' && getComputedStyle(title).visibility !== 'hidden' && r(title).width > 0;
+const out = boxes.some(([, b]) => b.left < bb.left - 0.5 || b.right > bb.right + 0.5);
+return {add: add ? label(add) : null, ask: ask ? label(ask) : null, overlaps, out, title: tshown ? Math.round(r(title).width) : null, bar: Math.round(bb.width)};"""
+
+    def test_the_add_and_ask_labels_show_on_every_ipad_profile_at_both_text_sizes(self):
+        combos = [(p, sc, l, z) for p in ('ipad11p', 'ipad11l', 'ipad13p', 'ipad13l') for sc in ('overview', 'transactions', 'analytics') for l in ('en', 'ru') for z in ('L', 'xxL')]
+        cases = [(f'profile={p}&screen={sc}&lang={l}&size={z}&frame=1', '', self.BAR) for p, sc, l, z in combos]
+        for (p, sc, l, z), data in zip(combos, chrome_cases(cases)):
+            with self.subTest(profile=p, screen=sc, lang=l, size=z):
+                self.assertTrue(data['add'], data)  # DESIGN.md section 3: a labeled Add
+                if sc == 'analytics':
+                    self.assertTrue(data['ask'], data)
+                self.assertEqual(data['overlaps'], [], data)
+                self.assertFalse(data['out'], data)
+
+
 if __name__ == '__main__':
     unittest.main()

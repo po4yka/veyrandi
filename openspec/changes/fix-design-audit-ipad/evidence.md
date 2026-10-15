@@ -36,3 +36,11 @@ Declined and changed findings are listed here with the reason.
 - Green: the same module (`LeadMeasureTests`, 3 tests, four profiles, both text sizes, EN and RU labels). Two older assertions of the 720 cap changed: `test_the_lead_line_charts_take_the_lead_width_at_a_regular_width_and_keep_400_on_an_iphone` (`IpadTests`, 54 pass) and `test_ipad_profiles` of `test_mockup_design_audit_p2.py` (R13 of the 2026-10-12 audit, which capped the chart at 720 pt and 4:1; the new audit asks for the lead to be filled, and the 4:1 limit stays). `NetWorthChartLabelTests` (R14) pass.
 - Renders: before `b-cap13l.png`, `b-an13l.png`, `b-an13l-s.png`; after `a-cap13l.png`, `a-an13l.png`, `a-cap13p-ru-xl-dark.png` (13 inch portrait, RU, xxL, dark).
 - Judgment (IP-01): the audit offered a lower aspect or the sentence in a leading column; the lower aspect keeps the lead one column like the Overview chart, which already fills the lead. Judgment (IP-07): the strip joins the rows at 720 pt rather than the rows growing to 1,016 pt, because a 1,000 pt gap between a category name and its amount is the IP-12 defect again.
+
+## IP-09 and OT-27 (iPad part) Add and Ask AI labels
+
+- Red: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_audit_oct14_ip.py' -k ToolbarLabel` on the previous artifact: 48 of 48 xxL combinations had `add: False` (the label hidden, with 590 pt of title or a free list pane); the L combinations and the Ask AI label passed.
+- Fix: the iPad xxL selector pair `.device[data-profile^="ipad"] .app.xl .toolbar .tb.add` (padding and span) is removed.
+- Green: the same module (`ToolbarLabelTests`, 48 combinations: no overlap, nothing outside the bar, Add and Ask AI labels visible). Two older tests asserted the rule and now assert its absence: `test_root_mockup_settings.py` (92 pass) and `test_the_iphone_add_control_keeps_its_label_at_compact_width_and_larger_text` in `test_root_mockup_audit_oct14_ot.py`.
+- Renders: after `a-tx11l-ru-xl.png` (RU, xxL, the 340 pt list pane: "+ Добавить" beside the toggle and the group), `a-an11p-ru-xl.png` (RU, xxL, Ask AI and Add both labeled); before `a-tx13l-ru-xl.png` of the previous commit showed the "+" only.
+- Checked, not changed: the Ask AI label at xxL on iPad (the hand-off asked for the check); it fits on every profile in EN and RU.

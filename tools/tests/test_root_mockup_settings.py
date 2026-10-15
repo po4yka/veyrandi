@@ -1158,10 +1158,10 @@ console.log(JSON.stringify(out));
         avatar = next(line for line in css.splitlines() if line.startswith('.past-title .toolbar .tb.avatar{'))
         for rule in ('opacity:0', 'pointer-events:none', 'visibility:hidden', 'width:0'):
             self.assertIn(rule, avatar, 'the avatar fades out with the large title and gives its width to the title')
-        # audit OT-27 (2026-10-14): the iPhone keeps the Add label at the compact width and at xxL; the label hides only on iPad at xxL (iPad lane) and, at the compact width, after the large title has scrolled away
+        # audit OT-27 (2026-10-14): the iPhone keeps the Add label at the compact width and at xxL; the label hides only, at the compact width, after the large title has scrolled away (IP-09 removed the iPad xxL rule)
         self.assertNotIn('.device[data-profile="compact"] .toolbar .tb.add span,.app.xl .toolbar .tb.add span{display:none}', css)
         self.assertIn('.device[data-profile="compact"] .past-title .toolbar .tb.add span{display:none}', css)
-        self.assertIn('.device[data-profile^="ipad"] .app.xl .toolbar .tb.add span{display:none}', css)
+        self.assertNotIn('.device[data-profile^="ipad"] .app.xl .toolbar .tb.add', css)  # IP-09: a regular iPad width shows the label at xxL too
         self.assertIn('.toolbar .ttl small,.app.xl .toolbar .ttl small{display:none}', css)
         data = browser("""
 const toolbar = page.run('toolbar()');

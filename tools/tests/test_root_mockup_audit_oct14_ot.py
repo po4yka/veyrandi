@@ -305,15 +305,15 @@ class AuditOct14OvertimeTests(unittest.TestCase):
         self.assertEqual(re.search(r"min-height:(\d+)px", rule.group(1)).group(1), "44", "every menu row of the shared component is 44 pt")
         self.assertNotRegex(source, r"\.menu[^{}]*\{[^}]*min-height:4[0-3]px", "no menu variant is shorter")
 
-    # OT-27 (iPhone part; the iPad part belongs to the iPad lane)
+    # OT-27 (iPhone part; the iPad part is IP-09, tested in test_root_mockup_audit_oct14_ip.py)
     def test_the_iphone_add_control_keeps_its_label_at_compact_width_and_larger_text(self):
         source = MOCKUP.read_text(encoding="utf-8")
         hiding = re.findall(r"([^\n{}]*\.tb\.add span\{display:none\}[^\n]*)", source)
-        self.assertTrue(hiding, "the iPad rule that hides the label is still there for the iPad lane to resolve")
+        self.assertTrue(hiding)
         for line in hiding:
             for selector in re.findall(r"([^,{}]*\.tb\.add span)", line):
-                self.assertTrue('[data-profile^="ipad"]' in selector or ('[data-profile="compact"]' in selector and ".past-title" in selector),
-                                "only an iPad selector, or the compact profile once the large title has scrolled away, may hide the label: " + selector)
+                self.assertTrue('[data-profile="compact"]' in selector and ".past-title" in selector,
+                                "only the compact profile, once the large title has scrolled away, may hide the label (IP-09 removed the iPad xxL rule): " + selector)
         self.assertIn(".tb.add", source)
 
     # Critic: the label of the list equivalent names what the list holds
