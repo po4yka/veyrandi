@@ -32,6 +32,89 @@ extension NativeOverviewProjectionRegressionTests {
         if case .complete = projected.progress.coverage { Issue.record("Partial funding cannot be complete") }
     }
 
+    @Test func goalProgressRecoversWhenConfiguredRateBecomesAvailable() throws {
+        let fixture = try OverviewProjectionFixture()
+        let unit = try AccountUnit(
+            metadata: fixture.metadata, account: .init(spaceID: fixture.space, id: fixture.account.id), currency: .usd)
+        let opening = try AccountOpening(
+            metadata: fixture.metadata, unit: unit, amount: Money("100", currency: .usd), date: fixture.period.start)
+        let target = try FundingTarget(
+            metadata: fixture.metadata, name: "Reserve",
+            definition: .init(purpose: .goal, target: Money("100", currency: .eur)))
+        let reference = ScopedReference<FundingTarget>(spaceID: fixture.space, id: target.id)
+        let goal = try SavingsGoal(metadata: fixture.metadata, target: reference)
+        let allocation = try FundingAllocation(
+            metadata: fixture.metadata, target: reference,
+            assignment: .init(
+                money: Money("10", currency: .usd),
+                source: .accountUnit(.init(spaceID: fixture.space, id: unit.id))))
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: [fixture.account], units: [unit], openings: [opening],
+            planning: .init(targets: [target], goals: [goal], allocations: [allocation]))
+        let read = try fixture.read(book: book)
+        let missing = try NativeOverviewProjection.calculate(
+            read: read, query: overviewQuery(day: fixture.today, instant: fixture.instant))
+        let incomplete = try #require(missing.firstGoal)
+        #expect(incomplete.progress.coverage != .complete)
+        #expect(incomplete.compactPercent == nil)
+        let earlier = try goalRate("0.90", date: fixture.period.start, instant: fixture.instant)
+        let current = try goalRate("0.92", date: fixture.today, instant: fixture.instant)
+        let future = try goalRate("0.99", date: fixture.today.adding(days: 1), instant: fixture.instant)
+        let query = try NativeOverviewQuery(
+            period: fixture.period, today: fixture.today, reportingCurrency: .eur,
+            rates: [future, earlier, current], valuationInstant: fixture.instant)
+        let recovered = try NativeOverviewProjection.calculate(read: read, query: query)
+        let complete = try #require(recovered.firstGoal)
+        #expect(complete.progress.coverage == .complete)
+        #expect(complete.progress.gaps.isEmpty)
+        #expect(complete.progress.value?.funded.value == ExactRational(try ExactDecimal("9.2")))
+        #expect(complete.progress.value?.needed?.value == ExactRational(try ExactDecimal("90.8")))
+        #expect(complete.compactPercent == (try ExactDecimal("9")))
+        #expect(complete.progress.context.basis == read.basis)
+        #expect(complete.progress.context.rates.contains(current))
+        #expect(complete.isEstimated)
+    }
+
+    @Test func goalProgressDoesNotInheritUnrelatedBackingConversionQualification() throws {
+        let fixture = try OverviewProjectionFixture()
+        let unit = try AccountUnit(
+            metadata: fixture.metadata, account: .init(spaceID: fixture.space, id: fixture.account.id), currency: .usd)
+        let opening = try AccountOpening(
+            metadata: fixture.metadata, unit: unit, amount: Money("100", currency: .usd), date: fixture.period.start)
+        let target = try FundingTarget(
+            metadata: fixture.metadata, name: "Reserve",
+            definition: .init(purpose: .goal, target: Money("100", currency: .eur)))
+        let reference = ScopedReference<FundingTarget>(spaceID: fixture.space, id: target.id)
+        let goal = try SavingsGoal(metadata: fixture.metadata, target: reference)
+        let allocation = try FundingAllocation(
+            metadata: fixture.metadata, target: reference,
+            assignment: .init(money: Money("10", currency: .eur), source: .pool))
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: [fixture.account], units: [unit], openings: [opening],
+            planning: .init(targets: [target], goals: [goal], allocations: [allocation]))
+        let read = try fixture.read(book: book)
+        let rate = try goalRate("0.92", date: fixture.today, instant: fixture.instant)
+        let evaluation = try NativeGoalAnalysis.evaluate(
+            goalID: goal.id, read: read, cutoff: fixture.today, rates: [rate])
+        #expect(evaluation.progress.coverage == .complete)
+        #expect(evaluation.progress.value?.funded.value == ExactRational(try ExactDecimal("10")))
+        #expect(!evaluation.isEstimated)
+        #expect(evaluation.poolIsEstimated)
+        #expect(evaluation.funding.unassigned == (try Money("82", currency: .eur)))
+        let query = try NativeOverviewQuery(
+            period: fixture.period, today: fixture.today, reportingCurrency: .eur, rates: [rate],
+            valuationInstant: fixture.instant)
+        let snapshot = try NativeOverviewProjection.calculate(read: read, query: query)
+        #expect(snapshot.firstGoal?.isEstimated == false)
+        #expect(snapshot.firstGoal?.compactPercent == (try ExactDecimal("10")))
+    }
+
+    private func goalRate(_ amount: String, date: FinancialDate, instant: Date) throws -> ExchangeRateBasis {
+        try .init(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal(amount),
+            provenance: .init(source: "Manual", date: date, observedAt: instant, manualOverride: true))
+    }
+
     @Test func conversionQualificationSurvivesExactCentAmounts() throws {
         let fixture = try OverviewProjectionFixture()
         let unit = try AccountUnit(

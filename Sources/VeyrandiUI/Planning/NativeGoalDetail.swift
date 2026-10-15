@@ -9,6 +9,9 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.nativeCurrencySession) private var currency
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.dynamicTypeSize) private var textSize
         @State private var editor: GoalEditorRoute?
         @State private var assignment: GoalAssignmentRoute?
         private var source: NativeGoalSource? {
@@ -92,7 +95,9 @@
                     quantity("Funded", value.funded, identifier: "native.goal.funded")
                     quantity("Still needed", value.needed, identifier: "native.goal.needed")
                     quantity("Overfunded", value.overfunded, identifier: "native.goal.overfunded")
-                    money("Unassigned pool", evaluation?.funding.unassigned, identifier: "native.goal.unassigned")
+                    money(
+                        "Unassigned pool", evaluation?.funding.unassigned, identifier: "native.goal.unassigned",
+                        rounded: evaluation?.poolIsEstimated == true)
                 }
             } else {
                 Text.shell("Goal source inputs are incomplete.").foregroundStyle(Color.primary)
@@ -100,8 +105,11 @@
         }
 
         private var evaluation: NativeGoalEvaluation? {
-            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current() else { return nil }
-            return try? NativeGoalAnalysis.evaluate(goalID: goalID, read: read, cutoff: cutoff)
+            guard let read = ledger.financialRead, let preferences = currency?.value,
+                let cutoff = NativeFinancialDay.from(referenceDate ?? Date())
+            else { return nil }
+            return try? NativeGoalAnalysis.evaluate(
+                goalID: goalID, read: read, cutoff: cutoff, rates: preferences.activeRates)
         }
 
         private var completeProgress: GoalProgress.Result? {
@@ -122,25 +130,55 @@
         private func quantity(_ title: LocalizedStringKey, _ value: ExactQuantity?, identifier: String) -> some View {
             let projected = value.flatMap(projection)
             return money(
-                title, projected?.money, identifier: identifier, rounded: projected?.quantization.wasRounded == true)
+                title, projected?.money, identifier: identifier,
+                rounded: projected?.quantization.wasRounded == true || evaluation?.isEstimated == true)
         }
 
         private func money(
             _ title: LocalizedStringKey, _ value: Money?, identifier: String, rounded: Bool = false
         ) -> some View {
-            LabeledContent {
-                if hidden {
-                    Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
-                } else if let value {
-                    Text(verbatim: (rounded ? "≈ " : "") + Localizer(locale: locale).money(value)).monospacedDigit()
-                        .foregroundStyle(Color.primary)
+            Group {
+                if textSize.isAccessibilitySize {
+                    stackedMoney(title, value, rounded: rounded)
                 } else {
-                    Text.shell("Unavailable").foregroundStyle(Color.primary)
+                    ViewThatFits(in: .horizontal) {
+                        LabeledContent {
+                            moneyValue(value, rounded: rounded).fixedSize(horizontal: true, vertical: true)
+                        } label: {
+                            Text.shell(title)
+                        }
+                        stackedMoney(title, value, rounded: rounded)
+                    }
                 }
-            } label: {
-                Text.shell(title)
             }
             .accessibilityElement(children: .combine).accessibilityIdentifier(identifier)
+        }
+
+        private func stackedMoney(_ title: LocalizedStringKey, _ value: Money?, rounded: Bool) -> some View {
+            VStack(alignment: .leading, spacing: 8) {
+                Text.shell(title)
+                ViewThatFits(in: .horizontal) {
+                    moneyValue(value, rounded: rounded).fixedSize(horizontal: true, vertical: true)
+                    ScrollView(.horizontal) {
+                        moneyValue(value, rounded: rounded).fixedSize(horizontal: true, vertical: true)
+                    }
+                    .scrollIndicators(.hidden)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+
+        @ViewBuilder private func moneyValue(_ value: Money?, rounded: Bool) -> some View {
+            if hidden {
+                Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
+            } else if let value {
+                Text(verbatim: (rounded ? "≈\u{00A0}" : "") + Localizer(locale: locale).money(value)).monospacedDigit()
+                    .foregroundStyle(Color.primary)
+                    .accessibilityLabel(
+                        Text(verbatim: OverviewPresentation.spoken(value, estimated: rounded, locale: locale)))
+            } else {
+                Text.shell("Unavailable").foregroundStyle(Color.primary)
+            }
         }
     }
 #endif

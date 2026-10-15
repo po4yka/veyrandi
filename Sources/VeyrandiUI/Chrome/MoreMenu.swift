@@ -1,11 +1,11 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The More menu. Its first and only item is Hide amounts or Show amounts.
+    /// The contextual More menu with amount privacy and Overview customization.
     struct MoreMenu: View {
         @Environment(ShellState.self) private var state
         @Environment(\.amountsHidden) private var amountsHidden
-        @Environment(\.overviewCustomizeAction) private var customize
+        @Environment(\.overviewCustomizePresentation) private var customize
 
         var body: some View {
             Menu {
@@ -20,7 +20,9 @@
                 }
                 .accessibilityIdentifier("shell.more.amounts")
                 if state.selection == .overview, let customize {
-                    Button(action: customize) {
+                    Button {
+                        customize.wrappedValue = true
+                    } label: {
                         Label {
                             Text.shell("Customize Overview")
                         } icon: {

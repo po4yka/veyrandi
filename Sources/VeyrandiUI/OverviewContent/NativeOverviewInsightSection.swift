@@ -53,6 +53,7 @@
 
     struct NativeOverviewWorkValues: View {
         let work: NativeOverviewWorkInsight
+        @Environment(\.dynamicTypeSize) private var textSize
         @ScaledMetric(relativeTo: .body) private var bodyPointSize: CGFloat = 17
         @ScaledMetric(relativeTo: .largeTitle) private var heroPointSize: CGFloat =
             VeyrandiTypography.specification(of: .hero).size ?? 34
@@ -81,11 +82,18 @@
             return min(1, max(0, NSDecimalNumber(decimal: amount.value.decimalValue).doubleValue))
         }
         private var incomeEquivalent: QuantizedDecimal? {
-            try? result?.value?.incomePeriods?.quantized(using: .init(scale: 2))
+            try? result?.value?.incomePeriods?
+                .multiplied(by: ExactRational(ExactDecimal("100"))).quantized(using: .init(scale: 2))
         }
 
-        private func formatted(_ shown: QuantizedDecimal, spoken: Bool = false) -> String {
-            let value = shown.value.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...2)))
+        private var paidHours: String {
+            work.paidHours.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...128)))
+        }
+
+        private func formatted(_ shown: QuantizedDecimal, spoken: Bool = false, percent: Bool = false) -> String {
+            let number = shown.value.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...2)))
+            let suffix = percent ? (locale.language.languageCode?.identifier == "ru" ? "\u{202F}%" : "%") : ""
+            let value = number + suffix
             guard work.cost.currency != work.netPay.currency || shown.wasRounded else { return value }
             return spoken ? Localizer(locale: locale)("About \(value)") : "≈\u{00A0}" + value
         }
@@ -95,30 +103,65 @@
                 if hidden {
                     Text.shell("Amounts are hidden")
                 } else if let shown = shownHours {
-                    Text.shell("Work hours").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
-                    Text(verbatim: formatted(shown))
-                        .font(VeyrandiTypography.font(.hero)).monospacedDigit()
-                        .lineLimit(1).minimumScaleFactor(min(1, bodyPointSize / heroPointSize))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityLabel(Text(verbatim: formatted(shown, spoken: true)))
-                        .accessibilityIdentifier("native.overview.insight.hours")
+                    hoursReadout(shown)
                     if let progress {
-                        ProgressView(value: progress).tint(.primary).accessibilityHidden(true)
+                        VStack(spacing: 4) {
+                            ProgressView(value: progress).tint(.primary).accessibilityHidden(true)
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(0, format: .number.locale(locale))
+                                Spacer()
+                                Text.shell("Paid hours: \(paidHours)").multilineTextAlignment(.trailing)
+                            }
+                            .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                        }
                     }
                     if let incomeEquivalent {
-                        let spoken = formatted(incomeEquivalent, spoken: true)
-                        Text.shell("\(formatted(incomeEquivalent)) of the supplied period's net earnings")
+                        let spoken = formatted(incomeEquivalent, spoken: true, percent: true)
+                        Text.shell("\(formatted(incomeEquivalent, percent: true)) of your net pay")
                             .foregroundStyle(OverviewColors.secondaryLabel)
-                            .accessibilityLabel(Text.shell("\(spoken) of the supplied period's net earnings"))
+                            .accessibilityLabel(Text.shell("\(spoken) of your net pay"))
                     }
-                    Text.shell("Based on your supplied net earnings and paid hours.").foregroundStyle(
-                        OverviewColors.secondaryLabel)
                 } else {
                     Text.shell("The work equivalent is incomplete. Check the inputs and exchange rates.")
                 }
                 NativeOverviewDateRange(period: work.period).font(.subheadline).foregroundStyle(
                     OverviewColors.secondaryLabel)
             }
+        }
+    }
+
+    private extension NativeOverviewWorkValues {
+        func hoursReadout(_ shown: QuantizedDecimal) -> some View {
+            Group {
+                if textSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 4) {
+                        hoursNumber(shown); hoursLabel
+                    }
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            hoursNumber(shown).fixedSize(horizontal: true, vertical: true)
+                            hoursLabel.fixedSize(horizontal: true, vertical: true)
+                        }
+                        VStack(alignment: .leading, spacing: 4) {
+                            hoursNumber(shown); hoursLabel
+                        }
+                    }
+                }
+            }
+        }
+
+        var hoursLabel: some View {
+            Text.shell("Work hours").foregroundStyle(OverviewColors.secondaryLabel)
+        }
+
+        func hoursNumber(_ shown: QuantizedDecimal) -> some View {
+            Text(verbatim: formatted(shown))
+                .font(VeyrandiTypography.font(.hero)).monospacedDigit()
+                .lineLimit(1).minimumScaleFactor(min(1, bodyPointSize / heroPointSize))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(Text(verbatim: formatted(shown, spoken: true)))
+                .accessibilityIdentifier("native.overview.insight.hours")
         }
     }
 
@@ -204,6 +247,8 @@
                 }
                 NativeOverviewDateRange(period: work.period)
                 Text.shell("Work hours equal purchase price divided by net earnings, multiplied by paid hours.")
+                    .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
+                Text.shell("Based on your supplied net earnings and paid hours.")
                     .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)
                 Text.shell("These personal inputs do not record income or a purchase.")
                     .font(.footnote).foregroundStyle(OverviewColors.secondaryLabel)

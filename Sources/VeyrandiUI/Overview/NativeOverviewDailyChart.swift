@@ -19,6 +19,8 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativePalette) private var palette
         @Environment(\.locale) private var locale
+        @Environment(\.dynamicTypeSize) private var textSize
+        @ScaledMetric(relativeTo: .caption) private var plotHeight: CGFloat = 190
         private var displayedDay: FinancialDate? {
             preview ?? selection
         }
@@ -38,7 +40,8 @@
             let positive = values.filter { $0 > 0 }.sorted(by: >)
             guard let first = positive.first else { return 1 }
             if positive.count > 1, first > positive[1] * 2 {
-                return max(positive[1], 1)
+                let mean = average.map(OverviewPresentation.geometry) ?? 0
+                return max(max(positive[1], mean), 1)
             }
             return max(first, 1)
         }
@@ -85,8 +88,10 @@
                     RuleMark(y: .value("Average", OverviewPresentation.geometry(average)))
                         .lineStyle(.init(lineWidth: 1, dash: [4, 4]))
                         .foregroundStyle(colors.neutral)
-                        .annotation(position: .trailing) {
+                        .annotation(position: .overlay, alignment: .trailing) {
                             Text.shell("avg").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                                .padding(.horizontal, 6).padding(.vertical, 2)
+                                .background(.background.secondary, in: Capsule()).padding(.trailing, 4)
                         }
                 }
             }
@@ -111,7 +116,7 @@
                 }
             }
             .chartYAxis {
-                AxisMarks(position: .trailing) { value in
+                AxisMarks(position: .trailing, values: yAxisValues) { value in
                     AxisGridLine()
                     AxisValueLabel {
                         if let amount = value.as(Decimal.self) {
@@ -125,7 +130,7 @@
                 }
             }
             .chartYAxis(hidden ? .hidden : .automatic)
-            .frame(height: 190).padding(.top, annotationInset)
+            .frame(height: plotHeight).padding(.top, annotationInset)
             .accessibilityLabel(Text.shell("Daily expense"))
             .accessibilityIdentifier("native.overview.dailyChart")
             .accessibilityHidden(hidden)
@@ -150,8 +155,15 @@
             } catch { /* A new input or hidden mode shows the final chart immediately. */  }
         }
 
+        private var yAxisValues: AxisMarkValues {
+            .automatic(desiredCount: textSize.isAccessibilitySize ? 2 : 4)
+        }
+
         private var axisDates: [Date] {
             snapshot.days.filter { day in
+                if textSize.isAccessibilitySize {
+                    return day.date == snapshot.query.period.start || day.date == snapshot.query.today
+                }
                 let monday = try? FinancialDate(year: 1970, month: 1, day: 5)
                 let weekday = monday.map { (($0.days(to: day.date) % 7 + 7) % 7) + 1 }
                 return day.date == snapshot.query.period.start || day.date == snapshot.query.today
@@ -252,6 +264,7 @@
             let days = snapshot.days.filter(\.canSelect)
             return Group {
                 if !days.isEmpty {
+                    Text.shell("Select a day").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
                     Slider(
                         value: Binding(
                             get: { Double(days.firstIndex { $0.date == selection } ?? 0) },

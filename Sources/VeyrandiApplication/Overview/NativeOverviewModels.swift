@@ -74,6 +74,7 @@ public struct NativeOverviewGoal: Hashable, Sendable {
     public let name: String
     public let progress: GoalProgress.Result
     public let compactPercent: ExactDecimal?
+    public let isEstimated: Bool
 }
 
 public struct NativeOverviewBudget: Hashable, Sendable {

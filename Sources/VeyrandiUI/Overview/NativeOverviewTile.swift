@@ -10,7 +10,7 @@
         @Environment(\.amountsHidden) private var hidden
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
-        @Environment(\.dynamicTypeSize) private var textSize
+        @ScaledMetric(relativeTo: .body) private var bodyLineHeight: CGFloat = 24
         private var goal: NativeOverviewGoal? {
             snapshot.firstGoal
         }
@@ -21,7 +21,7 @@
         }
 
         var body: some View {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 10) {
                 NavigationLink {
                     destination
                 } label: {
@@ -37,7 +37,7 @@
                 scopeCaption
                 OverviewAmount(money: amount, prominent: true, signed: kind == .netWorth, estimated: estimated)
                 if kind == .goals, let goalTarget {
-                    OverviewAmount(money: goalTarget).foregroundStyle(OverviewColors.secondaryLabel)
+                    targetReadout(goalTarget)
                 }
                 NativeOverviewTileChart(kind: kind, snapshot: snapshot)
                 if !hidden {
@@ -45,21 +45,28 @@
                 }
             }
             .padding(16)
-            .frame(
-                maxWidth: .infinity, minHeight: textSize.isAccessibilitySize ? 0 : 265, maxHeight: .infinity,
-                alignment: .topLeading
-            )
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(.background.secondary, in: RoundedRectangle(cornerRadius: 26))
         }
 
         @ViewBuilder private var scopeCaption: some View {
-            if [.liabilities, .assets].contains(kind), let date = NativeFinancialDay.display(snapshot.capital.asOf) {
-                Text(date, format: .dateTime.day().month().year()).font(.subheadline).foregroundStyle(
-                    OverviewColors.secondaryLabel)
-            } else {
-                Text.shell(LocalizedStringKey(scopeKey)).font(.subheadline).foregroundStyle(
-                    OverviewColors.secondaryLabel)
+            Group {
+                switch kind {
+                case .week, .topSpending:
+                    Text.shell("Selected week")
+                case .netWorth:
+                    if let date = NativeFinancialDay.display(snapshot.query.period.start) {
+                        Text.shell("Change in \(date.formatted(.dateTime.locale(locale).month(.abbreviated).year()))")
+                    }
+                case .liabilities, .assets:
+                    if let date = NativeFinancialDay.display(snapshot.capital.asOf) {
+                        Text(date, format: .dateTime.day().month().year())
+                    }
+                case .goals: EmptyView()
+                default: Text.shell("Overview")
+                }
             }
+            .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
         }
 
         private var goalTarget: Money? {
@@ -75,22 +82,12 @@
                 : Localizer(locale: locale)(String.LocalizationValue(kind.overviewKey))
         }
 
-        private var scopeKey: String {
-            switch kind {
-            case .week: "Spent in the selected week"
-            case .topSpending: "Top category in the selected week"
-            case .netWorth: "Change in the selected month"
-            case .liabilities, .assets: "As of today"
-            case .goals: "Assigned to the first goal"
-            default: "Overview"
-            }
-        }
-
         private var estimated: Bool {
             switch kind {
             case .week: snapshot.week.isEstimated
             case .topSpending: snapshot.week.categories.first?.isEstimated == true
             case .netWorth, .assets, .liabilities: snapshot.capital.isEstimated
+            case .goals: goal?.isEstimated == true
             default: false
             }
         }
@@ -111,10 +108,8 @@
         @ViewBuilder private var caption: some View {
             switch kind {
             case .week:
-                Text.shell("Change from the same days last week").font(.caption).foregroundStyle(
-                    OverviewColors.secondaryLabel)
-                OverviewAmount(
-                    money: OverviewPresentation.money(snapshot.week.change), signed: true,
+                delta(
+                    "vs. same days last week", money: OverviewPresentation.money(snapshot.week.change),
                     estimated: snapshot.week.isEstimated)
             case .topSpending:
                 ForEach(Array(snapshot.week.categories.prefix(4).enumerated()), id: \.offset) { _, category in
@@ -137,12 +132,12 @@
                     .font(.caption)
                 }
             case .netWorth:
-                Text.shell("Cash flow").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                OverviewAmount(
-                    money: snapshot.capital.cashFlow, signed: true, estimated: snapshot.capital.isEstimated)
-                Text.shell("Valuation change").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                OverviewAmount(
-                    money: snapshot.capital.valuationChange, signed: true, estimated: snapshot.capital.isEstimated)
+                VStack(alignment: .leading, spacing: 8) {
+                    delta("Cash flow", money: snapshot.capital.cashFlow, estimated: snapshot.capital.isEstimated)
+                    delta(
+                        "Valuation change", money: snapshot.capital.valuationChange,
+                        estimated: snapshot.capital.isEstimated)
+                }
             case .assets:
                 ForEach(Array(snapshot.capital.assets.prefix(3).enumerated()), id: \.element.id) { _, asset in
                     HStack {
@@ -158,20 +153,40 @@
                 }
             case .liabilities:
                 if let change = snapshot.capital.liabilityChange {
-                    OverviewAmount(money: change.amount, signed: true, estimated: change.isEstimated)
-                    if let date = NativeFinancialDay.display(change.basisDate) {
-                        Text.shell("Change since \(date.formatted(.dateTime.locale(locale).day().month().year()))")
+                    let unchanged = change.amount.isZero && !change.isEstimated
+                    if unchanged, let date = NativeFinancialDay.display(change.basisDate) {
+                        Text.shell("Unchanged since \(date.formatted(.dateTime.locale(locale).day().month().year()))")
                             .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                    } else {
+                        VStack(alignment: .leading, spacing: 4) {
+                            OverviewAmount(money: change.amount, signed: true, estimated: change.isEstimated)
+                            if let date = NativeFinancialDay.display(change.basisDate) {
+                                Text.shell(
+                                    "Change since \(date.formatted(.dateTime.locale(locale).day().month().year()))"
+                                )
+                                .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                            }
+                        }
                     }
                 }
             case .goals:
-                Text.shell("To go").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                OverviewAmount(money: OverviewPresentation.money(completeGoal?.value?.needed))
+                delta(
+                    "To go", money: OverviewPresentation.money(completeGoal?.value?.needed),
+                    estimated: goal?.isEstimated == true, signed: false)
             default:
                 if let date = NativeFinancialDay.display(snapshot.query.today) {
                     Text(date, format: .dateTime.day().month()).font(.caption).foregroundStyle(
                         OverviewColors.secondaryLabel)
                 }
+            }
+        }
+
+        private func delta(
+            _ label: LocalizedStringKey, money: Money?, estimated: Bool = false, signed: Bool = true
+        ) -> some View {
+            VStack(alignment: .leading, spacing: 2) {
+                Text.shell(label).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                OverviewAmount(money: money, signed: signed, estimated: estimated)
             }
         }
 
@@ -192,6 +207,25 @@
                 }
             default: NativeOverviewEmptyOwner(kind: kind)
             }
+        }
+    }
+
+    private extension NativeOverviewTile {
+        func targetReadout(_ money: Money) -> some View {
+            let value = hidden ? "••••" : Localizer(locale: locale).money(money)
+            let sentence = Text.shell("of \(value)")
+            let spoken =
+                hidden
+                ? Localizer(locale: locale)("Amounts are hidden")
+                : Localizer(locale: locale)(
+                    "of \(OverviewPresentation.spoken(money, estimated: false, locale: locale))")
+            return ViewThatFits(in: .horizontal) {
+                sentence.fixedSize(horizontal: true, vertical: true)
+                ScrollView(.horizontal) { sentence.fixedSize(horizontal: true, vertical: true) }
+                    .scrollIndicators(.hidden).frame(height: bodyLineHeight)
+            }
+            .font(.body).monospacedDigit().foregroundStyle(OverviewColors.secondaryLabel)
+            .accessibilityLabel(Text(verbatim: spoken))
         }
     }
 

@@ -129,6 +129,7 @@ struct NativeFirstLaunchView: View {
 /// In the financial mount this inherits the person's language, appearance, privacy cover, and lock.
 @MainActor
 struct NativeOverviewDemoBanner: View {
+    @Environment(\.nativeOverviewReferenceDate) private var referenceDate
     let action: () -> Void
     var disabled = false
     var body: some View {
@@ -141,15 +142,18 @@ struct NativeOverviewDemoBanner: View {
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 8)
-        .frame(maxWidth: .infinity).background(.background.secondary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 16))
     }
     private var label: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("Example data", bundle: VeyrandiTypography.localizationBundle)
                 .font(.subheadline.bold()).accessibilityIdentifier("native.overview.demo.label")
-            Text("Example date: 24 September 2026", bundle: VeyrandiTypography.localizationBundle)
-                .font(.caption).foregroundStyle(
-                    Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
+            if let referenceDate {
+                Text(referenceDate, format: .dateTime.day().month(.abbreviated).year())
+                    .font(.caption).foregroundStyle(
+                        Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
+            }
         }
     }
     private var startButton: some View {

@@ -79,7 +79,8 @@ public enum NativeOverviewProjection {
         guard let goal = read.ledger.planning.goals.first(where: { $0.metadata.state.isActive }) else {
             return nil
         }
-        let evaluation = try NativeGoalAnalysis.evaluate(goalID: goal.id, read: read, cutoff: query.today)
+        let evaluation = try NativeGoalAnalysis.evaluate(
+            goalID: goal.id, read: read, cutoff: query.today, rates: query.rates)
         let percent: ExactDecimal?
         if case .complete = evaluation.progress.coverage {
             percent = try evaluation.progress.value?.ratio.map {
@@ -90,6 +91,6 @@ public enum NativeOverviewProjection {
         }
         return .init(
             goalID: goal.id, name: evaluation.source.target.name,
-            progress: evaluation.progress, compactPercent: percent)
+            progress: evaluation.progress, compactPercent: percent, isEstimated: evaluation.isEstimated)
     }
 }

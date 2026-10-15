@@ -35,6 +35,14 @@ Overview SHALL derive every financial figure from a same-generation accepted rea
 - **WHEN** a selected total needs a missing exchange rate
 - **THEN** it is incomplete or unavailable and original-currency source rows remain inspectable
 
+#### Scenario: Goal conversion recovery
+- **WHEN** a foreign-currency cash assignment cannot be valued for a goal and the user supplies an eligible dated exchange rate
+- **THEN** the goal tile and goal detail recover the same exact funded and needed amounts, mark converted values as estimates, and exclude future observations
+
+#### Scenario: Inspect unavailable values
+- **WHEN** Overview has a missing or incomplete financial basis
+- **THEN** affected values remain qualified, and Review unavailable values opens the affected cash flow, capital or goal sources plus Currency and rates
+
 #### Scenario: Correction and period replacement
 - **WHEN** a source is corrected or the user chooses another month
 - **THEN** the screen replaces stale results and selections with figures for the new accepted basis and selected month

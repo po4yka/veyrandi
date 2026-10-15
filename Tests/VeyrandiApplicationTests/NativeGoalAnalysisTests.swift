@@ -22,7 +22,8 @@ struct NativeGoalAnalysisTests {
             input, amount: Money("300", currency: .eur), read: read(book), deviceID: fixture.device, at: fixture.instant
         )
         let saved = try book.applying(prepared.command, at: fixture.instant).book
-        let evaluation = try NativeGoalAnalysis.evaluate(goalID: input.goalID, read: read(saved), cutoff: fixture.day)
+        let evaluation = try NativeGoalAnalysis.evaluate(
+            goalID: input.goalID, read: read(saved), cutoff: fixture.day, rates: [])
         let progress = try #require(evaluation.progress.value)
         let zero = ExactRational.zero
         let threeHundred = try ExactRational(ExactDecimal("300"))
@@ -37,7 +38,8 @@ struct NativeGoalAnalysisTests {
             correction, amount: Money("400", currency: .eur), read: read(saved), deviceID: fixture.device,
             at: fixture.instant.addingTimeInterval(1))
         let corrected = try saved.applying(edit.command, at: fixture.instant.addingTimeInterval(1)).book
-        let current = try NativeGoalAnalysis.evaluate(goalID: input.goalID, read: read(corrected), cutoff: fixture.day)
+        let current = try NativeGoalAnalysis.evaluate(
+            goalID: input.goalID, read: read(corrected), cutoff: fixture.day, rates: [])
         let fourHundred = try ExactRational(ExactDecimal("400"))
         #expect(current.progress.value?.needed?.value == fourHundred)
         let correctedRead = try read(corrected)

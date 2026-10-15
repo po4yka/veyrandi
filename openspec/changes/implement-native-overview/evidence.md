@@ -75,3 +75,35 @@ List the dedicated Simulators before installation or testing. Do not run two com
 Apple CI run 38778196948 started on the published source. Security run 38778196381 failed all three jobs before starting. The connector returned missing log blobs; the authenticated GitHub run page states that recent account payments failed or the spending limit must be increased. This hosted-runner account restriction requires owner action in Billing & plans. No payment, limit, workflow guard or security setting was changed, and no hosted security pass is claimed.
 
 The owner explicitly excluded hosted CI from readiness. Continue local validation; the billing restriction is recorded only as a historical diagnostic, not as a prerequisite for this request.
+
+## Native acceptance and visual correction (2026-10-15)
+
+The gated v5 third native run completed with **10 passed, 1 failed, 0 skipped**
+(`overview-v5-3.xcresult`). Passing cases cover first-launch isolation and personal
+handoff, demo authentication isolation, replacement-book persistence, EN/RU AX5
+privacy, customization/mode relaunch, owner creation routes, populated tile/source
+routes, accepted Difference source editing and work-input editing/relaunch.
+The trip creation case failed at the first Link existing records action: its
+52-point row crossed the decimal keyboard boundary (target y539.33–591.33;
+keyboard starts y583; protected viewport ends y579). The exported failure render
+and geometry confirm that the row is partly covered while the numeric field has focus. The correction adds
+an explicit localized Done action to the focused native field. The UI helper
+requires that action and keyboard disappearance; it does not weaken visibility
+or accepted-link assertions. The corrected case remains pending a new native run.
+Xcode spent about ten minutes collecting Simulator diagnostics after the tests;
+that delay is not an extra successful test run.
+
+Round 1 of the independent native critique is recorded in `ui-evidence.md`.
+Its findings require full exact readouts at AX sizes, separated chart annotations,
+a visible day-selection label, a compact labeled demo header, clearer tile and
+work-equivalent copy, and actionable qualified-value recovery. Corrections have
+passed scoped formatting/lint; a new build and round 2 renders are pending.
+The root warning now opens affected flow/capital/goal sources and currency/rate
+settings. Capital recovery also opens actual asset and liability owners.
+
+The review also found that goal progress did not consume configured exchange
+rates. A public regression now covers recovery from a missing rate to exact
+EUR9.20 funded/EUR90.80 needed (USD10 assignment at0.92), retaining the missing
+rate case and excluding future rates. Its red run is queued behind other
+machine-wide heavy-build slots. No result is claimed before execution.
+Hosted CI is excluded from acceptance at the owner's explicit request.

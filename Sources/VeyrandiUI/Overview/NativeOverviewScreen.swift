@@ -34,6 +34,7 @@
         @State private var snapshot: NativeOverviewSnapshot?
         @State private var failed = false
         @State private var customize = false
+        @State private var reviewRates = false
         @State private var chartMotion = NativeOverviewChartMotion()
 
         private var input: NativeOverviewInput? {
@@ -86,8 +87,9 @@
             }
             .accessibilityIdentifier("native.accounts")
             .rootChrome(for: .overview)
-            .environment(\.overviewCustomizeAction) { customize = true }
+            .environment(\.overviewCustomizePresentation, $customize)
             .sheet(isPresented: $customize) { NativeOverviewCustomization() }
+            .sheet(isPresented: $reviewRates) { NativeOverviewCurrencySheet(addRate: false) }
             .task(id: input) { await reload() }
             .task {
                 if let referenceDate {
@@ -104,12 +106,20 @@
 
         @ViewBuilder private var calculatedContent: some View {
             if let snapshot = current {
-                if !snapshot.gaps.isEmpty {
-                    Text.shell("Some values are unavailable. Open the source to check its basis.")
-                        .font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
-                }
                 dashboard(snapshot)
                     .environment(\.nativeOverviewReferenceDate, referenceDate ?? now)
+                if !snapshot.gaps.isEmpty {
+                    NavigationLink {
+                        unavailableSources(snapshot)
+                    } label: {
+                        Label {
+                            Text.shell("Review unavailable values")
+                        } icon: {
+                            Image(systemName: "info.circle")
+                        }
+                    }
+                    .accessibilityIdentifier("native.overview.unavailable")
+                }
             } else if failed {
                 Text.shell("Overview could not be calculated. Your records are kept.")
                 Button {
@@ -128,30 +138,6 @@
                 .buttonStyle(.actionCapsule)
             } else {
                 ProgressView().frame(maxWidth: .infinity)
-            }
-        }
-
-        private var monthPicker: some View {
-            HStack {
-                Spacer()
-                Button {
-                    moveMonth(-1)
-                } label: {
-                    Image(systemName: "chevron.left").frame(width: 44, height: 44)
-                }
-                .accessibilityLabel(Text.shell("Previous month"))
-                .accessibilityIdentifier("native.overview.previous")
-                .disabled(!canMove(-1))
-                Text(month, format: .dateTime.year().month(.wide)).font(.headline)
-                    .accessibilityIdentifier("native.overview.period")
-                Button {
-                    moveMonth(1)
-                } label: {
-                    Image(systemName: "chevron.right").frame(width: 44, height: 44)
-                }
-                .accessibilityLabel(Text.shell("Next month"))
-                .accessibilityIdentifier("native.overview.next")
-                .disabled(!canMove(1))
             }
         }
 
@@ -229,6 +215,85 @@
     }
 
     private extension NativeOverviewScreen {
+        func unavailableSources(_ snapshot: NativeOverviewSnapshot) -> some View {
+            List {
+                if !snapshot.report.gaps.isEmpty {
+                    Section {
+                        Text.shell("Review recorded income and expenses, currency rates, and opening balances.")
+                        NavigationLink {
+                            NativeOverviewCashFlowDetail(snapshot: snapshot)
+                        } label: {
+                            Text.shell("Cash flow")
+                        }
+                    }
+                }
+                unavailableCapital(snapshot)
+                if let goal = snapshot.firstGoal, !goal.progress.gaps.isEmpty {
+                    Section {
+                        Text.shell("Review the goal’s funding and currency rates.")
+                        NavigationLink {
+                            NativeGoalDetail(goalID: goal.goalID)
+                        } label: {
+                            Text.shell("Savings goals")
+                        }
+                    }
+                }
+                Button {
+                    reviewRates = true
+                } label: {
+                    Text.shell("Currency and rates")
+                }
+            }
+            .navigationTitle(Text.shell("Unavailable values")).toolbarTitleDisplayMode(.inline)
+        }
+
+        @ViewBuilder func unavailableCapital(_ snapshot: NativeOverviewSnapshot) -> some View {
+            if !snapshot.capital.gaps.isEmpty {
+                Section {
+                    Text.shell("Review capital sources and dated values.")
+                    NavigationLink {
+                        NativeOverviewCapitalHistory(snapshot: snapshot)
+                    } label: {
+                        Text.shell("Net worth")
+                    }
+                    NavigationLink {
+                        NativeOverviewPositions(snapshot: snapshot, liabilities: false)
+                    } label: {
+                        Text.shell("Assets")
+                    }
+                    NavigationLink {
+                        NativeOverviewPositions(snapshot: snapshot, liabilities: true)
+                    } label: {
+                        Text.shell("Liabilities")
+                    }
+                }
+            }
+        }
+
+        var monthPicker: some View {
+            HStack {
+                Spacer()
+                Button {
+                    moveMonth(-1)
+                } label: {
+                    Image(systemName: "chevron.left").frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(Text.shell("Previous month"))
+                .accessibilityIdentifier("native.overview.previous")
+                .disabled(!canMove(-1))
+                Text(month, format: .dateTime.year().month(.wide)).font(.headline)
+                    .accessibilityIdentifier("native.overview.period")
+                Button {
+                    moveMonth(1)
+                } label: {
+                    Image(systemName: "chevron.right").frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(Text.shell("Next month"))
+                .accessibilityIdentifier("native.overview.next")
+                .disabled(!canMove(1))
+            }
+        }
+
         func moveMonth(_ delta: Int) {
             guard canMove(delta), let next = Calendar.current.date(byAdding: .month, value: delta, to: month) else {
                 return
@@ -252,7 +317,7 @@
     }
 
     public extension EnvironmentValues {
-        @Entry internal var overviewCustomizeAction: (() -> Void)?
+        @Entry internal var overviewCustomizePresentation: Binding<Bool>?
         @Entry var nativeOverviewReferenceDate: Date?
         @Entry var nativeOverviewValuationInstant: Date?
     }
