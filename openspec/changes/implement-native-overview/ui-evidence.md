@@ -524,3 +524,15 @@ The month answer wins the squint test. The meaningful words point to actual disp
 The rubric's visual stop criteria are met on the reviewed set, with explicit continuity and verification gaps above. The five-round budget is reached. Preserve these scores as observed; do not label the result reference quality or a full test pass.
 
 **Done.**
+
+
+### Portable reviewed render evidence
+
+These three unchanged round5 Simulator captures are included for PR review.
+They contain only the isolated synthetic example dataset. Their exact source
+binary and capture scope are documented above; no new render or visual score is
+claimed by copying them.
+
+| iPad EN light: example entry and daily chart | iPad EN dark: all six tiles | Phone RU dark AX5: goal |
+| --- | --- | --- |
+| ![Example entry and daily chart](images/ipad-en-light-top.png) | ![Six Overview tiles](images/ipad-en-dark-tiles.png) | ![Goal at the largest text size](images/phone-ru-dark-ax5-goal.png) |
