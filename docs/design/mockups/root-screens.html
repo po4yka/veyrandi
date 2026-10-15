@@ -656,6 +656,9 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .fcell input::-webkit-calendar-picker-indicator{margin-left:8px}
 .fcell select{min-width:44px}.fcell .seg{display:flex;width:100%;margin:4px 0 14px}.fcell .seg button{flex:1;min-width:44px}
 .app.xl .fcell input,.app.xl .fcell select{text-align:left;text-align-last:left}.app.xl .fcell select{width:100%}.app.xl .grp .cell.fcell .v.fv{justify-content:flex-start}
+/* R3B-20: at xxL the label and the value of a form row share the row by content (the label may use the whole row; the value takes the rest, at least 8 em, and goes under a long label); at an accessibility size the value always goes under the label */
+.app.xl .grp .cell.fcell .k{max-width:100%}
+.app.xl:not(.a11y) .grp .cell.fcell .v.fv{flex:1 1 8em;max-width:none;justify-content:flex-end}.app.xl:not(.a11y) .fcell input,.app.xl:not(.a11y) .fcell select{text-align:right;text-align-last:right}.app.xl:not(.a11y) .fcell select{width:auto}
 .sh2{font:400 13px/1.35 var(--font-content);color:var(--label2);padding:0 16px 7px;margin:0}
 /* record detail page */
 .app.page-record .scroll{background:var(--sheet)}

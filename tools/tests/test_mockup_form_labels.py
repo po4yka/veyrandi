@@ -97,5 +97,37 @@ class FormLabelWrapTests(unittest.TestCase):
                 self.assertEqual({name: v['overflow'] for name, v in forms.items() if v['overflow']}, {}, 'a label reaches past its row')
 
 
+# R3B-20: at xxL the label and the value of a form row share the row by content; at AX sizes the value goes under the label. The label may use the whole row width.
+ROW = r"""
+const rows = [...document.querySelectorAll('.app .preview-sheet .grp .cell.fcell')].filter((c) => c.getClientRects().length).map((c) => {
+  const k = c.querySelector('.k').getBoundingClientRect(), v = c.querySelector('.v').getBoundingClientRect(), r = c.getBoundingClientRect(), cs = getComputedStyle(c);
+  const room = r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  return {label: c.querySelector('.k').textContent.trim(), labelShare: k.width / room, valueWidth: v.width, sameLine: v.top < k.bottom - 1, overlap: v.left < k.right - 0.5 && v.top < k.bottom - 1};
+});
+return rows;
+"""
+
+
+class FormLabelRowShareTests(unittest.TestCase):
+    def rows(self, size, lang):
+        return chrome_cases([(f'screen=capital&lang={lang}&size={size}&frame=1&motion=reduced', "lfOpen('job', lfRows('job')[0].id, 'shift')", ROW)], wait=800)[0]
+
+    def test_at_xxl_a_long_label_may_use_the_whole_row_and_a_short_label_shares_the_row_with_its_value(self):
+        rows = {r['label']: r for r in self.rows('xxL', 'ru')}
+        long = rows['Неоплачиваемый перерыв · минут']
+        self.assertGreater(long['labelShare'], 0.52, 'the label is not held to half of the row')
+        self.assertFalse(long['sameLine'], 'no room beside a long label, so the value goes under it')
+        self.assertFalse(any(r['overlap'] for r in rows.values()))
+        short = rows['Начало']
+        self.assertTrue(short['sameLine'], 'a short label shares its row with the value')
+        self.assertGreater(short['valueWidth'], 60)
+
+    def test_at_ax5_the_value_goes_under_the_label_and_the_label_has_the_whole_row(self):
+        rows = self.rows('ax5', 'ru')
+        self.assertTrue(rows)
+        self.assertFalse(any(r['sameLine'] for r in rows), 'the value goes under the label at an accessibility size')
+        self.assertGreater(max(r['labelShare'] for r in rows), 0.52)
+
+
 if __name__ == '__main__':
     unittest.main()
