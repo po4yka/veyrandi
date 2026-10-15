@@ -2,8 +2,8 @@
 
 ## 1. Read-only spaces
 
-- [ ] 1.1 R2F-01: render no Cover action on an over envelope in a read-only space.
-- [ ] 1.2 R2F-07: show one read-only status line under the space label on the root screens.
+- [x] 1.1 R2F-01: render no Cover action on an over envelope in a read-only space.
+- [x] 1.2 R2F-07: show one read-only status line under the space label on the root screens.
 
 ## 2. Join, members, sync conflict
 

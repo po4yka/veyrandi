@@ -161,6 +161,8 @@ aside h2:first-child{margin-top:0}
 .lead .trow{display:flex;align-items:flex-start;flex-wrap:wrap;min-height:44px;gap:8px}
 .lead .trow .tt{min-width:0;flex:1 1 180px}
 .spacebtn{display:inline-flex;align-items:flex-start;gap:4px;min-height:44px;max-width:100%;text-align:left;margin:0 0 0 -2px;padding:13px 2px;box-sizing:border-box;border:0;background:none;font:600 15px var(--font-content);color:var(--tint);cursor:pointer;position:relative}
+.rostat{margin:-8px 0 0;font:500 13px/1.3 var(--font-content);color:var(--lead-ink);opacity:.72} /* R2F-07: why Add is missing, under the space label */
+.app.xl .rostat{font-size:16px}
 .spacebtn .sf{font-size:9px;opacity:.8;flex:none;align-self:flex-start;margin-top:4px} /* a long name wraps left-aligned and the chevron stays on its first line */
 .lead .trow h1{font:700 34px/1.2 var(--font-content);letter-spacing:-.02em;margin:0;color:var(--lead-ink);overflow-wrap:normal;word-break:normal}
  /* R2S-08: a large title wraps between words and never inside a word; one word that is wider than the line shrinks to fit, down to 0.7 (fitTitles), so critical text neither breaks nor truncates */
@@ -3384,7 +3386,7 @@ function mini(frac, o = {}) {
 }
 /* Title row of the lead sheet: the large title at x 20 and the period control (a stepper where the screen is period-scoped, an as-of date where it is a snapshot). */
 /* Large title with the space as its subtitle (navigationSubtitle); the subtitle is the space menu, a 44 pt target. */
-const trow = (title, right) => `<div class="trow"><div class="tt"><h1>${esc(title)}</h1><button type="button" class="spacebtn" data-action="space" aria-haspopup="menu" aria-expanded="${UI.menu === 'space' ? 'true' : 'false'}" aria-label="${tr('Space')}: ${esc(T('space'))}">${esc(T('space'))}${sf('chevron.up.chevron.down')}</button></div><span class="sp"></span>${right || ''}</div>`;
+const trow = (title, right) => `<div class="trow"><div class="tt"><h1>${esc(title)}</h1><button type="button" class="spacebtn" data-action="space" aria-haspopup="menu" aria-expanded="${UI.menu === 'space' ? 'true' : 'false'}" aria-label="${tr('Space')}: ${esc(T('space'))}">${esc(T('space'))}${sf('chevron.up.chevron.down')}</button>${isReadOnly() ? `<p class="rostat">${esc(stReadOnlyStatus())}</p>` : ''}</div><span class="sp"></span>${right || ''}</div>`;
 const stepper = (label, o = {}) => `<div class="stepper" role="group" aria-label="${tr('Period')}"><button type="button" data-action="period:previous" aria-label="${tr('Previous period')}">${sf('chevron.backward')}</button><span>${esc(periodLabel())}</span><button type="button" data-action="period:next" aria-label="${tr('Next period')}"${o.last && !(UI.period[S.screen] || 0) ? ' disabled' : ''}>${sf('chevron.forward')}</button></div>`;
 const asof = (t) => `<span class="asof">${esc(t)}</span>`;
 
@@ -4154,7 +4156,7 @@ function envelopeRow(e, b) {
     key: 'envelope:' + e.c, route: (isReadOnly() ? 'bud-view-env:' : 'bud-open-env:') + e.c /* the limit of this envelope, never the placeholder detail (audit PC-07) */, lead: glyph(e.c), t: esc(tr(e.n)), s,
     amt: ap + m(Math.abs(e.limit - e.spent)), amt2: tr(over ? 'over' : 'left'),
     extra: mini(e.spent / e.limit, { over, limitShare: over ? e.limit / e.spent : undefined, pace: over ? undefined : b.pace, cc: cc(e.c) }),
-    action: over ? `<button class="btn-mini act-shape" type="button" data-action="cover:${e.c}" aria-label="${esc(msg('coverLabel', { name: tr(e.n) }))}">${tr("Cover")}</button>` : '',
+    action: over && !isReadOnly() ? `<button class="btn-mini act-shape" type="button" data-action="cover:${e.c}" aria-label="${esc(msg('coverLabel', { name: tr(e.n) }))}">${tr("Cover")}</button>` : '',
   });
 }
 const plUpcomingBlock = () => sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>${tr("· 14 days")}</small>`, body: planningAgenda() }); /* LANE:budget: shared with the no-budget screen */
@@ -7753,6 +7755,8 @@ function stCanWrite() { return S.detail !== 'ro' && ['Owner', 'Administrator', '
 const stCanExport = () => ['Owner', 'Administrator'].includes(stRole());
 const stCanDelete = () => stRole() === 'Owner' && !isReadOnly() && stSpace().id !== 'personal'; /* Personal is app-owned and stays */
 const stLimitLine = () => stRole() === 'Viewer' ? msg('stViewerLine', { role: tr(stRole()) }) : tr('Read-only space. Ask the owner for edit access.');
+Object.assign(MESSAGES, { stReadOnlyStatus: ['Read-only space. Your role is {role}.', 'Пространство только для чтения. Ваша роль: {role}.'] }); /* R2F-07: the first two sentences of stViewerLine */
+const stReadOnlyStatus = () => stRole() === 'Viewer' ? msg('stReadOnlyStatus', { role: tr(stRole()) }) : tr('Read-only space'); /* the Read-only review option keeps the plain label */
 const stName = (sp) => sp.name ?? L10N[S.lang].space; /* Personal is app copy; a typed name stays exactly as entered (DESIGN.md §2) */
 const stGraphemes = (t) => typeof Intl !== 'undefined' && Intl.Segmenter ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(t), (x) => x.segment) : Array.from(t); /* a flag or a ZWJ emoji is one grapheme; Array.from alone would split it */
 const stInitial = (t) => (stGraphemes(String(t).trim())[0] || '').toLocaleUpperCase(appLocale());
