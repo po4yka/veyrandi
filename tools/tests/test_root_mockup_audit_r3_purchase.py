@@ -71,6 +71,83 @@ run("UI.page = 'pd-plan:ps-1'; render(); ACTION_HANDLERS['pd-decide']('ps-1'); P
 """
 
 
+class JobTests(R3BTestCase):
+    # independent expectations (Decimal): 25.00 an hour, 20 percent deductions
+    RATE = Decimal("25.00")
+    NET_RATE = RATE * Decimal("0.8")
+    HOURS = (Decimal("7.5"), Decimal("6"), Decimal("8.25"))
+
+    def test_expectations(self):
+        gross = sum(self.HOURS) * self.RATE
+        self.assertEqual((gross, gross * Decimal("0.8"), Decimal("1600.00") / self.NET_RATE), (Decimal("543.75"), Decimal("435.00"), Decimal("80")))
+
+    # R3B-05: the receipt review shows the account, its balance effect, and the expected net pay
+    def test_receipt_review_shows_account_balance_and_difference(self):
+        # received 400.00 against an expected net of 435.00 (independent), into Everyday at 2,180.00
+        self.assertEqual((Decimal("2180.00") + Decimal("400.00"), Decimal("400.00") - Decimal("435.00")), (Decimal("2580.00"), Decimal("-35.00")))
+        self.assert_script("""
+            run("lfOpen('job', 'lf-studio', 'receipt'); LF.draft.form.amount = '400.00'; lfReview()");
+            const sheet = dialog();
+            assert.ok(/Confirmed receipt\\s*€400\\.00/.test(sheet), sheet);
+            assert.ok(/Account\\s*Everyday/.test(sheet) && /Balance after\\s*€2,580\\.00 \\(now €2,180\\.00\\)/.test(sheet), 'the account and its balance effect: ' + sheet);
+            assert.ok(/Expected net pay\\s*≈ €435\\.00/.test(sheet) && /Difference from expected\\s*≈ −€35\\.00/.test(sheet), sheet);
+            assert.ok(!/Estimated work pay/.test(sheet), sheet);
+            run("S.lang = 'ru'; render()");
+            assert.ok(/Ожидаемая чистая оплата\\s*≈ 435,00\\s€/.test(dialog()) && /Баланс после/.test(dialog()), dialog());
+        """)
+
+    # R3B-06, R3B-19: purchase work hours say their unit, mark the estimate, show the arithmetic, and name the job in the app language
+    def test_work_hours_review_and_result(self):
+        self.assert_script("""
+            run("lfOpen('job', 'lf-studio', 'hours'); LF.draft.form.price = '1600.00'; lfReview()");
+            const sheet = dialog();
+            assert.ok(/Work hours\\s*≈ 80 hours/.test(sheet), sheet);
+            assert.ok(/€1,600\\.00 ÷ €20\\.00 net pay an hour\\. Shown in money terms\\./.test(sheet), 'the basis and the qualifier: ' + sheet);
+            assert.ok(!/Estimated work hours/.test(sheet), sheet);
+            run("lfApply()");
+            const body = flat('#scroll');
+            assert.ok(/Work hours\\s*≈ 80 hours/.test(body) && /€1,600\\.00 ÷ €20\\.00 net pay an hour\\. Shown in money terms\\./.test(body) && /Based on current pay terms/.test(body), body);
+            assert.ok(!/Snapshot status|Estimated work hours/.test(body), 'no repeated heading: ' + body);
+            run("S.lang = 'ru'; render()");
+            const ru = flat('#scroll');
+            assert.ok(/Рабочие часы\\s*≈ 80 часов/.test(ru) && /Показано в денежном выражении/.test(ru) && /Основано на текущих условиях оплаты/.test(ru), ru);
+            run("lfOpen('job', 'lf-studio', 'hours'); LF.draft.form.price = '1600.00'; lfReview()");
+            assert.ok(/Смены в студии/.test(dialog()) && !/Studio shifts/.test(dialog()), 'the seeded job name is translated: ' + dialog());
+        """)
+
+    # R3B-07: shift rows say their hours and that they are net; the net figure is not repeated
+    def test_job_detail_labels_shift_rows_and_hides_the_empty_remainder(self):
+        self.assert_script("""
+            run("UI.page = 'lf-detail:job|lf-studio'; render()");
+            const body = flat('#scroll');
+            assert.ok(/Gross pay\\s*≈ €543\\.75/.test(body) && /Deductions\\s*≈ −€108\\.75/.test(body) && /Net pay\\s*≈ €435\\.00/.test(body), body);
+            assert.ok(/7\\.5 h · net after deductions/.test(body), body);
+            assert.ok(/6 h · net after deductions/.test(body) && /8\\.25 h · net after deductions/.test(body), body);
+            assert.ok(!/Still to receive/.test(body), 'no receipt yet, so nothing to receive against: ' + body);
+            assert.equal((body.match(/stimate/g) || []).length, 1, 'Estimate appears once, in the hero caption: ' + body);
+            run("lfOpen('job', 'lf-studio', 'receipt'); LF.draft.form.amount = '400.00'; lfReview(); lfApply()");
+            assert.ok(/Recorded receipts\\s*€400\\.00/.test(flat('#scroll')) && /Still to receive\\s*≈ €35\\.00/.test(flat('#scroll')), flat('#scroll'));
+            run("S.lang = 'ru'; render()");
+            assert.ok(/7,5 ч · чистая после удержаний/.test(flat('#scroll')), flat('#scroll'));
+        """)
+
+
+class VoicePathTests(R3BTestCase):
+    # R3B-15: the path sentence says "on this iPhone" once
+    def test_voice_path_sentence_says_each_fact_once(self):
+        self.assert_script("""
+            run("ST.ai.route = 'device'");
+            const en = run("recPathLine('voice')");
+            assert.equal(en, 'Speech is turned into text and analyzed on this iPhone. Nothing is sent and audio is not kept.');
+            assert.equal((en.match(/on this iPhone/g) || []).length, 1);
+            assert.equal(run("recPathLine('text')"), 'Analyzed on this iPhone. Nothing is sent.');
+            run("S.lang = 'ru'");
+            assert.equal(run("recPathLine('voice')"), 'Речь превращается в текст и разбирается на этом iPhone. Ничего не отправляется, звук не сохраняется.');
+            run("S.lang = 'en'; ST.ai.route = 'off'");
+            assert.equal(run("recPathLine('voice')"), 'AI analysis is off. Speech recognition runs on this iPhone. Audio is not kept.');
+        """)
+
+
 class OptionAndComparisonTests(R3BTestCase):
     # independent expectation: option cost minus expected resale, both in euro
     NET_14 = Decimal("1600.00") - Decimal("600.00")
