@@ -1,0 +1,114 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+
+extension NativeOverviewProjectionRegressionTests {
+    @Test func conversionQualificationSurvivesExactCentAmounts() throws {
+        let fixture = try OverviewProjectionFixture()
+        let unit = try AccountUnit(
+            metadata: fixture.metadata, account: .init(spaceID: fixture.space, id: fixture.account.id), currency: .usd)
+        let opening = try AccountOpening(
+            metadata: fixture.metadata, unit: unit, amount: Money("110", currency: .usd), date: fixture.period.start)
+        let component = try EventComponent(
+            metadata: fixture.metadata, purpose: .expense, amount: Money("10", currency: .usd))
+        let movement = try AccountMovement(
+            metadata: fixture.metadata, component: .init(spaceID: fixture.space, id: component.id), unit: unit,
+            amount: Money("-10", currency: .usd))
+        let event = try LedgerEvent(
+            metadata: fixture.metadata, dates: .init(financialDate: fixture.today, recordedAt: fixture.instant),
+            content: .init(components: [component], movements: [movement]))
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.92"),
+            provenance: .init(
+                source: "Manual", date: fixture.period.start, observedAt: fixture.instant, manualOverride: true))
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: [fixture.account], units: [unit], openings: [opening], events: [event])
+        let query = try NativeOverviewQuery(
+            period: fixture.period, today: fixture.today, reportingCurrency: .eur, rates: [rate],
+            valuationInstant: fixture.instant)
+        let snapshot = try NativeOverviewProjection.calculate(read: fixture.read(book: book), query: query)
+        #expect(snapshot.capital.assetTotal == (try Money("92", currency: .eur)))
+        #expect(snapshot.capital.assets.first?.isEstimated == true)
+        #expect(snapshot.capital.isEstimated)
+        #expect(snapshot.capital.monthly.last?.isEstimated == true)
+        #expect(snapshot.reportUsesConversion)
+        #expect(snapshot.days.first { $0.date == fixture.today }?.isEstimated == true)
+        #expect(snapshot.categories.first?.isEstimated == true)
+        #expect(snapshot.week.isEstimated)
+    }
+
+    @Test func fractionalValuationAndInterestKeepRoundingQualification() throws {
+        let fixture = try OverviewProjectionFixture()
+        let asset = try Asset(
+            metadata: fixture.metadata,
+            definition: .init(name: "Fractional holding", kind: .fund, unitName: "unit", quantityPrecision: 3))
+        let position = try AssetPosition(
+            metadata: fixture.metadata, asset: .init(spaceID: fixture.space, id: asset.id),
+            basis: .init(quantity: ExactDecimal("0.333"), cost: Money("1", currency: .eur), asOf: fixture.period.start))
+        let lot = try CostLot(
+            metadata: fixture.metadata, position: .init(spaceID: fixture.space, id: position.id),
+            basis: .init(
+                acquired: fixture.period.start, quantity: ExactDecimal("0.333"), cost: Money("1", currency: .eur)))
+        let quote = try PriceObservation(
+            metadata: fixture.metadata, asset: .init(spaceID: fixture.space, id: asset.id),
+            basis: .init(
+                unitPrice: Money("1", currency: .eur), financialDate: fixture.period.start,
+                observedAt: fixture.instant, origin: .manual))
+        let investment = try InvestmentAsset(
+            asset: asset, quotes: [quote], selectedQuote: .init(spaceID: fixture.space, id: quote.id))
+        let holding = try InvestmentHoldingPlan(position: position, costCurrency: .eur, records: .init(lots: [lot]))
+        let debt = try Debt(
+            metadata: fixture.metadata,
+            definition: .init(name: "Loan", direction: .owed, principal: Money("1", currency: .eur)))
+        let terms = try DebtTerms(
+            metadata: fixture.metadata, debt: .init(spaceID: fixture.space, id: debt.id),
+            effective: fixture.period, annualRate: ExactDecimal("0.01"))
+        let plan = try DebtPlan(debt: debt, opened: fixture.period.start, terms: [terms], policy: .init())
+        let book = try LedgerBook(
+            spaceID: fixture.space, capital: .init(debts: [plan], assets: [investment], holdings: [holding]))
+        let snapshot = try NativeOverviewProjection.calculate(
+            read: fixture.read(book: book), query: overviewQuery(day: fixture.today, instant: fixture.instant))
+        #expect(snapshot.capital.assets.first?.amount == (try Money("0.33", currency: .eur)))
+        #expect(snapshot.capital.assets.first?.isEstimated == true)
+        #expect(snapshot.capital.liabilities.first?.amount == (try Money("1", currency: .eur)))
+        #expect(snapshot.capital.liabilities.first?.isEstimated == true)
+        #expect(snapshot.capital.isEstimated)
+        #expect(snapshot.capital.monthly.last?.isEstimated == true)
+    }
+
+    @Test func overpaidForeignDebtKeepsAssetSideWithoutRate() throws {
+        let fixture = try OverviewProjectionFixture()
+        let unit = try AccountUnit(
+            metadata: fixture.metadata, account: .init(spaceID: fixture.space, id: fixture.account.id), currency: .usd)
+        let opening = try AccountOpening(
+            metadata: fixture.metadata, unit: unit, amount: Money("200", currency: .usd), date: fixture.period.start)
+        let debt = try Debt(
+            metadata: fixture.metadata,
+            definition: .init(name: "Overpaid", direction: .owed, principal: Money("100", currency: .usd)))
+        let component = try EventComponent(
+            metadata: fixture.metadata, purpose: .debtPrincipal, amount: Money("110", currency: .usd))
+        let ref = ScopedReference<EventComponent>(spaceID: fixture.space, id: component.id)
+        let movement = try AccountMovement(
+            metadata: fixture.metadata, component: ref, unit: unit, amount: Money("-110", currency: .usd))
+        let event = try LedgerEvent(
+            metadata: fixture.metadata, dates: .init(financialDate: fixture.today, recordedAt: fixture.instant),
+            content: .init(components: [component], movements: [movement]))
+        let settlement = try DebtSettlement(
+            metadata: fixture.metadata, debt: .init(spaceID: fixture.space, id: debt.id), kind: .payment(ref),
+            amounts: .init(
+                principal: Money("110", currency: .usd), interest: Money("0", currency: .usd),
+                fees: Money("0", currency: .usd), actualMoney: Money("110", currency: .usd)))
+        let plan = try DebtPlan(
+            debt: debt, opened: fixture.period.start,
+            settlements: [.init(settlement, date: fixture.today)], policy: .init(accrual: .interestFree))
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: [fixture.account], units: [unit], openings: [opening], events: [event],
+            capital: .init(debts: [plan]))
+        let snapshot = try NativeOverviewProjection.calculate(
+            read: fixture.read(book: book), query: overviewQuery(day: fixture.today, instant: fixture.instant))
+        #expect(snapshot.capital.assets.contains { $0.debtID == debt.id && $0.amount == nil })
+        #expect(!snapshot.capital.liabilities.contains { $0.debtID == debt.id })
+        #expect(snapshot.capital.assetTotal == nil)
+    }
+}
