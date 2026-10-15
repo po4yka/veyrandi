@@ -19465,7 +19465,7 @@ function anAiAnswer() { /* replaces the single fixture sentence: claims with evi
     : !r.claims.length ? `<p class="aitxt">${esc(tr('No recorded expense in this scope.'))}</p>`
     : shown.map(aieClaim).join('') + (withheld ? `<p class="aitxt aie-withheld">${esc(tr('This number could not be checked, so it is not shown.'))}</p>` : '');
   const warn = r.warnings.map((w) => `<p class="aie-warn">${sf('exclamationmark.triangle')}<span>${esc(w.text)}</span></p>`).join('');
-  const cover = `<button type="button" class="aie-cov" data-action="aie-coverage" aria-expanded="${AIE.cover}"${AIE.cover ? ' aria-controls="aie-covbody"' : ''}><span>${esc(tr('Coverage'))}</span>${sf(AIE.cover ? 'chevron.up' : 'chevron.down')}</button>${AIE.cover ? aieCoverage(r) : ''}`;
+  const cover = `<button type="button" class="aie-cov" data-action="aie-coverage" aria-expanded="${AIE.cover}"${AIE.cover ? ' aria-controls="aie-covbody"' : ''}><span>${esc(tr('Details'))}</span>${sf(AIE.cover ? 'chevron.up' : 'chevron.down')}</button>`;
   const source = hid || !r.count ? `<p class="aisrc"><b>${esc(label)}</b></p>` : `<p class="aisrc"><b>${esc(label)}</b> · ${esc(msg('aieSource', { count: anRecords(r.count) }))}</p>`;
   const who = `<p class="aisrc">${esc(msg('aieIdentity', { identity: r.model.identity }))}</p><p class="aisrc">${esc(msg('aieCalculated', { cutoff: r.cutoff }))}</p>`;
   const pill = hid || !r.count ? '' : `<button type="button" class="aipill" data-action="ai-records">${esc(tr('Show records'))}</button>`;
