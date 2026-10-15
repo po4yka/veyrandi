@@ -131,6 +131,7 @@
                     } label: {
                         Text.shell("Discard review")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.data.restore.discardOriginal")
                 }
                 SecureField(text: $code) { Text.shell("Recovery code") }

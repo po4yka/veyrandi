@@ -44,3 +44,7 @@ Direct protocol break: abandonRestore takes the exact original review plus curre
 - Root observed `recovery-integration-green.log` exit0: 30.50 s warnings-as-errors build; 77 methods/23 suites/four bundles, zero issues (Shell26/8, Persistence6/3, Integrations32/7, Application13/5). All Restore preparation, exact destination and two real selection-fault parameter methods passed, alongside Analysis, accepted-space and navigation regressions.
 - Accepted-receipt opening error now distinguishes confirmed restore from unconfirmed local-space opening; unsaved restore retains its prior message. One additive EN/RU key is supplied separately in `restore-opening-copy-keys.json`. Copy-only TDD is not applicable; the accepted-plus-failed public state is covered by the real selection fault tests.
 - The prior Root SDK build completed with exit 0 on the pre-color-merge captured base. Fresh SDK and native journeys for the current Main composition remain pending. No broader UI, provider or full inventory acceptance is claimed.
+
+## Standalone recovery action
+
+- The new original-preparation Discard action uses the existing action capsule, as required by DESIGN.md for standalone text actions. This is a visual correction to the reviewed recovery control; its confirmation and exact abandonment boundary are unchanged. Native appearance and hit-target acceptance remain in the pending composed recovery journeys.
