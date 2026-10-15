@@ -13201,6 +13201,23 @@
           }
         }
       }
+    },
+    "The backup was restored. Opening its local space could not be confirmed. Try opening it again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The backup was restored. Opening its local space could not be confirmed. Try opening it again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резервная копия восстановлена. Не удалось подтвердить открытие её локального пространства. Попробуйте открыть его ещё раз."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

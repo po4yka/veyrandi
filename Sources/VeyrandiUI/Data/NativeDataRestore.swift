@@ -43,6 +43,14 @@
         @State private var fileFailed = false
         @State private var askDiscard = false
         @FocusState private var editingCode: Bool
+        private var failureMessage: Text {
+            if session.accepted != nil {
+                Text.shell(
+                    "The backup was restored. Opening its local space could not be confirmed. Try opening it again.")
+            } else {
+                Text.shell("Restore could not be confirmed. Your original records and pending review are kept.")
+            }
+        }
         var body: some View {
             List {
                 if session.canDisclose {
@@ -58,8 +66,7 @@
                 }
                 if session.isBusy { ProgressView().accessibilityLabel(Text.shell("Preparing restore")) }
                 if session.failed || fileFailed {
-                    Text.shell("Restore could not be confirmed. Your original records and pending review are kept.")
-                        .fixedSize(horizontal: false, vertical: true)
+                    failureMessage.fixedSize(horizontal: false, vertical: true)
                 }
             }
             .navigationTitle(Text.shell("Restore local backup")).toolbarTitleDisplayMode(.inline)

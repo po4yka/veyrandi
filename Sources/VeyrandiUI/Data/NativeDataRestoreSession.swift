@@ -30,6 +30,7 @@ public final class NativeDataRestoreSession {
     public private(set) var failed = false
     public private(set) var unknown = false
     private var candidate: NativeRestoreCandidate?
+    private var pendingOpening: NativeReviewedLocalBookSelection?
     private let services: NativeDataRestoreServices
     private let mayDisclose: @MainActor () -> Bool
     private let onAccepted: @MainActor (NativeLocalRegistryRead) async -> Void
@@ -111,24 +112,32 @@ public final class NativeDataRestoreSession {
         defer { isBusy = false }
         do {
             let current = try await services.registry.read()
-            guard current == accepted.registry, let destination = accepted.receipt.destinations.first?.book,
+            guard let destination = accepted.receipt.destinations.first?.book,
                 current.books.contains(destination), mayDisclose()
             else { throw DomainValidationError.conflict }
             var selected = current
-            if current.selectedSpaceID != destination.spaceID {
-                guard let sourceID = current.selectedSpaceID else { throw DomainValidationError.scopeMismatch }
-                let source = try await services.source(sourceID)
-                let selection = try await services.registry.prepareSelection(
-                    spaceID: destination.spaceID, source: source.basis)
-                guard selection.registry == current, selection.target.spaceID == destination.spaceID,
-                    selection.target.storeID == destination.storeID, mayDisclose()
-                else { throw DomainValidationError.conflict }
-                selected = try await services.registry.select(selection, at: Date()).registry
+            if let opening = pendingOpening {
+                try requireOpeningRetry(opening, current: current, destination: destination)
+                selected = try await services.registry.select(opening, at: Date()).registry
+            } else {
+                guard current == accepted.registry else { throw DomainValidationError.conflict }
+                if current.selectedSpaceID != destination.spaceID {
+                    guard let sourceID = current.selectedSpaceID else { throw DomainValidationError.scopeMismatch }
+                    let source = try await services.source(sourceID)
+                    let selection = try await services.registry.prepareSelection(
+                        spaceID: destination.spaceID, source: source.basis)
+                    guard selection.registry == current, selection.target.spaceID == destination.spaceID,
+                        selection.target.storeID == destination.storeID, mayDisclose()
+                    else { throw DomainValidationError.conflict }
+                    pendingOpening = selection
+                    selected = try await services.registry.select(selection, at: Date()).registry
+                }
             }
             guard selected.selectedSpaceID == destination.spaceID, selected.books.contains(destination),
                 try await services.registry.read() == selected, mayDisclose()
             else { throw DomainValidationError.conflict }
             self.accepted = .init(receipt: accepted.receipt, registry: selected)
+            pendingOpening = nil
             await onAccepted(selected)
             failed = false
         } catch { failed = true }
@@ -172,6 +181,20 @@ public final class NativeDataRestoreSession {
 }
 
 extension NativeDataRestoreSession {
+    private func requireOpeningRetry(
+        _ opening: NativeReviewedLocalBookSelection, current: NativeLocalRegistryRead, destination: NativeLocalBook
+    ) throws {
+        guard opening.target.spaceID == destination.spaceID, opening.target.storeID == destination.storeID else {
+            throw DomainValidationError.conflict
+        }
+        if current == opening.registry { return }
+        guard current.selectedSpaceID == destination.spaceID, current.books == opening.registry.books,
+            current.basis.storeID == opening.registry.basis.storeID,
+            current.basis.principal == opening.registry.basis.principal,
+            current.basis.revision == (try opening.registry.basis.revision.advanced())
+        else { throw DomainValidationError.conflict }
+    }
+
     private func prepareOriginal(_ original: NativeRestoreCandidate, code: NativeBackupRecoveryCode) async throws {
         let recovery = services.recovery
         let authentication = Task { @concurrent in

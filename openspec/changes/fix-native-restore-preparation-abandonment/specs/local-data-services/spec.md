@@ -48,3 +48,11 @@ A reconciled accepted restore SHALL preserve its original receipt. Explicit Open
 #### Scenario: Discard reconciles after a different book is selected
 - **WHEN** checked discard finds the accepted original after another book was selected
 - **THEN** it reconciles Saved and explicit Open restored space selects the original receipt destination, preserving its identity and both ledgers
+
+#### Scenario: Destination selection fails before save
+- **WHEN** explicit Open prepares the exact receipt-destination selection and persistence fails before save
+- **THEN** retry submits the same reviewed selection operation, changes registry selection once, and opens that receipt destination without repeating restore or financial writes
+
+#### Scenario: Destination selection acknowledgement is lost
+- **WHEN** selection is saved but its first acknowledgement is lost
+- **THEN** explicit retry replays the same selection operation and receipt, does not advance registry revision again, and opens the exact restored destination

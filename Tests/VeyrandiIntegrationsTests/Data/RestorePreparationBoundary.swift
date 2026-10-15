@@ -12,7 +12,7 @@ extension NativeRestorePreparationAbandonmentTests {
         return file
     }
     func makeSession(
-        _ fixture: RestoreRestartFixture, registry: SwiftDataLocalDataRegistry,
+        _ fixture: RestoreRestartFixture, registry: any NativeLocalDataRegistry,
         store: ObservedRestorePreparationStore,
         onAccepted: @escaping @MainActor (NativeLocalRegistryRead) async -> Void = { _ in }
     ) throws -> NativeDataRestoreSession {
