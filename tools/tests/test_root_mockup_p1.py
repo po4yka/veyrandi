@@ -7076,7 +7076,7 @@ console.log(JSON.stringify({acts, sidebar, after, text: q('#panel').textContent.
         self.assertEqual([s[1] for s in data['sidebar']], ['Default', 'Open', 'Closed'])
         self.assertEqual([s[0] for s in data['sidebar']], ['p1:ipd-sb-default', 'p1:ipd-sb-open', 'p1:ipd-sb-closed'])
         self.assertEqual(data['sidebar'][0][2], 'true')
-        self.assertEqual(data['after'], {'profile': 'ipad13p', 'pressed': 'true', 'old': 'false', 'cols': '3'})
+        self.assertEqual(data['after'], {'profile': 'ipad13p', 'pressed': 'true', 'old': 'false', 'cols': '2'})  # IP-05: a column is at least 380 pt, so 13 inch portrait has two
         self.assertTrue(data['text'])
 
     # ----- 2 the iPhone code path is the compact code path -----
@@ -7140,7 +7140,7 @@ console.log(JSON.stringify(out));
         self.assertIn('IPD_REGULAR_MIN = 700', block)
         self.assertIn('IPD_SIDEBAR_MIN = 1100', block)
         self.assertIn('IPD_SIDEBAR_W = 320', block)
-        self.assertIn('IPD_COL_MIN = 330', block)
+        self.assertIn('IPD_COL_MIN = 380', block)  # IP-05
         data = ibrowser("""
 const out = [];
 for (const w of [699, 700, 1099, 1100]) { run(`PROFILES.tmp = {width: ${w}, height: 900, kind: 'ipad', label: 'tmp'}; S.profile = 'tmp'`); out.push([w, run('ipdWidthClass()'), run('ipdSidebarMode()')]); }
@@ -7426,7 +7426,7 @@ console.log(JSON.stringify({page: run('UI.page'), detail: !!q('.ipd-detail'), pu
         self.assertFalse(data['detail'])
         self.assertTrue(data['pushed'] and data['back'] and data['toggle'] and data['pageClass'])
         self.assertEqual(data['cols'], '1')
-        self.assertEqual(data['cap'], '720')
+        self.assertEqual(data['cap'], '600')  # IP-12: a record form keeps 560 pt of content
         self.assertEqual(data['panes'], '1')
 
     def test_the_detail_pane_in_hidden_mode_read_only_and_another_space(self):
@@ -7465,7 +7465,7 @@ for (const p of ['ipad11p', 'ipad11l', 'ipad13p', 'ipad13l']) { prof(p, 'overvie
 out.small = (() => { run("PROFILES.tmp = {width: 760, height: 900, kind: 'ipad', label: 'tmp'}; S.profile = 'tmp'; S.size = 'xxL'; UI.ipdSb = null; render()"); return q('.app').dataset.cols; })();
 console.log(JSON.stringify(out));
 """)
-        want = {'ipad11p': '2', 'ipad11l': '2', 'ipad13p': '3', 'ipad13l': '3'}
+        want = {'ipad11p': '2', 'ipad11l': '2', 'ipad13p': '2', 'ipad13l': '2'}  # IP-05: columns are at least 380 pt wide
         for p, n in want.items():
             for s in ('overview', 'planning', 'capital', 'analytics'):
                 m = str(min(int(n), 2)) if s == 'capital' else n  # P2 R13: Capital has two page blocks, so it takes at most two columns
@@ -7508,8 +7508,8 @@ console.log(JSON.stringify(out));
         # lead width: content width minus the 40 pt page padding; column width: minus the gaps, divided by the columns
         self.assertEqual(data['ipad11p'][:3], [794, 385, 794])
         self.assertEqual(data['ipad11l'][:3], [850, 413, 850])
-        self.assertEqual(data['ipad13p'][:3], [992, 314, 992])
-        self.assertEqual(data['ipad13l'][:3], [1016, 322, 1016])
+        self.assertEqual(data['ipad13p'][:3], [992, 484, 992])
+        self.assertEqual(data['ipad13l'][:3], [1016, 496, 1016])
         self.assertEqual(data['list'], [340, 340])
         self.assertEqual(data['xxl'], [1016, 496])
         geo = data['geo']
@@ -7529,12 +7529,12 @@ console.log(JSON.stringify(out));
         for p, width in (('ipad11p', 794), ('ipad11l', 850), ('ipad13l', 1016)):
             self.assertEqual(data[p], [min(width, 720), width, width], p)  # P2 R13: the net worth chart keeps a readable aspect, at most 720 pt; the pace chart takes the lead width
 
-    def test_the_column_flow_uses_css_columns_with_a_spanning_lead_and_unbroken_blocks(self):
+    def test_the_dashboard_is_a_grid_with_a_spanning_tile_strip_and_notices(self):  # IP-05, IP-08: row by row in the order of Customize, not CSS columns
         css = lane_block(MOCKUP.read_text(), 'ipad', 'CSS')
-        self.assertIn('column-count:var(--ipd-cols)', css)
-        self.assertIn('column-span:all', css)
-        self.assertIn('break-inside:avoid', css)
+        self.assertIn('grid-template-columns:repeat(var(--ipd-cols),minmax(0,1fr))', css)
+        self.assertIn('grid-column:1/-1', css)
         self.assertIn('column-gap:24px', css)
+        self.assertNotIn('column-count', css)
 
     # ----- 8 sheet presentation -----
     def test_sheet_kind_is_a_pure_function_of_the_key_the_title_and_the_parent_chain(self):

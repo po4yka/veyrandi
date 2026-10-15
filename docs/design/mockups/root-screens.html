@@ -2017,8 +2017,9 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .app.ipd .lead .category-values,.app.ipd .lead>.rows{max-width:720px} /* a lead list keeps the amount near its name */
 .app.ipd:not(.xl) .tiles{grid-template-columns:repeat(var(--ipd-tcols,2),minmax(0,1fr))} /* the tile strip counts its own columns: 3 x 2 whenever three tiles of 180 pt or more fit (ipdTileCols) */
 .app.ipd:not([data-cols="1"]) .page>.notice,.app.ipd:not([data-cols="1"]) .page>.banner,.app.ipd:not([data-cols="1"]) .page>.private-note,.app.ipd:not([data-cols="1"]) .page>.center{grid-column:1/-1}
-/* a pushed record page is capped at 720 pt, the Ask AI page at 640 pt, both centred */
+/* a pushed page is one centred column: 720 pt, the Ask AI page 640 pt, a record form 600 pt; the record form of the detail pane keeps the same 600 pt (IP-12) */
 .app.ipd[data-cap="720"] .scroll>.lead,.app.ipd[data-cap="720"] .scroll>.page{padding-left:max(20px,calc(50% - 340px));padding-right:max(20px,calc(50% - 340px))}
+.app.ipd[data-cap="600"] .scroll>.lead,.app.ipd[data-cap="600"] .scroll>.page,.app.ipd .ipd-dscroll>.lead,.app.ipd .ipd-dscroll>.page{padding-left:max(16px,calc(50% - 280px));padding-right:max(16px,calc(50% - 280px))}
 .app.ipd[data-cap="640"] .scroll>.lead,.app.ipd[data-cap="640"] .scroll>.page{padding-left:max(20px,calc(50% - 300px));padding-right:max(20px,calc(50% - 300px))}
 /* sheets: a centred form sheet, a larger form sheet, and a popover under its initiator */
 .preview-backdrop.ipd-form,.preview-backdrop.ipd-large{align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
@@ -17038,7 +17039,7 @@ function swRowNote(s, o = {}) { /* LANE:sub-track: the row of a subscription nam
 }
 function swPriceChart(s) { /* a step line of the price in the currency of the subscription; after the today rule the line is dashed, because those prices are planned (DESIGN.md §5) */
   if (hiddenAmounts || s.terms.length < 2 || s.terms.some((t) => t.cur !== s.terms[0].cur)) return '';
-  const W = 320, H = 84, x0 = 8, x1 = W - 8, y0 = 20, y1 = H - 20, last = s.terms[s.terms.length - 1].from;
+  const W = ipdChartWOr(320, 8), H = 84, x0 = 8, x1 = W - 8, y0 = 20, y1 = H - 20, last = s.terms[s.terms.length - 1].from;
   const a = [s.started || s.terms[0].from, REC_TODAY].sort()[0], b = recAddDays([last, REC_TODAY].sort()[1], 90), span = (Date.parse(b) - Date.parse(a)) || 1;
   const X = (iso) => x0 + ((Date.parse(iso) - Date.parse(a)) / span) * (x1 - x0), lo = Math.min(...s.terms.map((t) => t.minor)) * 0.8, hi = Math.max(...s.terms.map((t) => t.minor)), Y = (v) => y1 - ((v - lo) / ((hi - lo) || 1)) * (y1 - y0);
   const pts = s.terms.map((t, k) => ({ x: k ? X(t.from) : x0, y: Y(t.minor), t })), f = (v) => v.toFixed(1);
@@ -17331,7 +17332,7 @@ function svPast() { return [...SV_HISTORY, subCalendarActuals().filter((r) => r.
 function svCompare(data) {
   if (subKey() !== 'personal') return ''; /* the history is a fixture of the Personal demo ledger */
   const past = svPast(), next = data.months.map((mo) => mo.eur), cum = (xs) => xs.reduce((out, v) => [...out, (out[out.length - 1] || 0) + v], []), P = cum(past), N = cum(next);
-  const W = 320, H = 140, x0 = 4, x1 = W - 4, y0 = 10, y1 = H - 18, top = Math.max(P[11], N[11]) * 1.08, X = (i) => x0 + (i / 11) * (x1 - x0), Y = (v) => y1 - (v / top) * (y1 - y0);
+  const W = ipdChartWOr(320, 32), H = 140, x0 = 4, x1 = W - 4, y0 = 10, y1 = H - 18, top = Math.max(P[11], N[11]) * 1.08, X = (i) => x0 + (i / 11) * (x1 - x0), Y = (v) => y1 - (v / top) * (y1 - y0);
   const line = (xs) => xs.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(''), diff = N[11] - P[11];
   const svg = `<svg class="sv-cmp" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(msg('svCmpLabel', { past: svEur(P[11]), next: svEur(N[11]) }))}"><line class="sv-base" x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}"/>`
     + `<path class="sv-past" d="${line(P)}"/><path class="sv-next" d="${line(N)}"/><circle class="sv-end" cx="${X(11).toFixed(1)}" cy="${Y(N[11]).toFixed(1)}" r="3.5"/>`
@@ -20111,7 +20112,8 @@ const ipdSplit = ipdTwoPane;
 const ipdContentW = () => ipdProfile().width - (ipdSbInline() ? IPD_SIDEBAR_W : 0);
 const ipdListW = () => Math.min(IPD_LIST_MAX, Math.max(IPD_LIST_MIN, Math.round(ipdContentW() * 0.36)));
 const ipdDetailW = () => (ipdTwoPane() ? ipdContentW() - ipdListW() : 0);
-const ipdCap = () => (!ipdRegular() || ipdTwoPane() ? 0 : UI.page === 'ai' ? 640 : UI.page && (UI.page.startsWith('record:') || /^(section:|sub-list$)/.test(UI.page)) ? 720 : 0); /* a list page is one capped column, like a record page */
+/* the measure of a pushed page (IP-02, IP-12, IP-14): DESIGN.md section 11 keeps one content column that grows to the readable width, so every pushed page is one column of 720 pt (the Ask AI page 640 pt, a record form 600 pt: 560 pt of content, so a label and its value stay near each other); the map page fills the window */
+const ipdCap = () => (!ipdRegular() || ipdTwoPane() || !UI.page ? 0 : UI.page === 'ai' ? 640 : UI.page.startsWith('record:') ? 600 : pageDef()?.key === 'places' ? 0 : 720);
 const IPD_MAX_COLS = { capital: 2 }; /* Capital has two page blocks (Assets, Liabilities): a third column stayed empty */
 function ipdCols() {
   if (!ipdRegular() || ipdTwoPane() || ipdCap() || !['overview', 'planning', 'capital', 'analytics'].includes(S.screen)) return 1;
@@ -20129,6 +20131,7 @@ function ipdW(col = IPD.col) {
 const SHEET_CHART = { on: false }; /* a report sheet draws the block component: the width of the sheet content (iPhone: the profile width less the sheet insets) */
 const inSheetChart = (build) => { const was = SHEET_CHART.on; SHEET_CHART.on = true; try { return build(); } finally { SHEET_CHART.on = was; } };
 const ipdChartW = () => (SHEET_CHART.on ? (ipdRegular() ? Math.min(ipdW(), 640) : ipdProfile().width - 56) : ipdW()); /* the viewBox width of a lead chart: the lead width at a regular width, the content width of the iPhone profile otherwise, so chart text keeps its size (render audit, 2026-10-14) */
+const ipdChartWOr = (phone, inset = 0) => (ipdRegular() ? Math.round(ipdChartW() - inset) : phone); /* a chart in a card or a margin: the helper width less the inset on a regular width, the fixed phone width otherwise, so the text of the chart keeps its size (IP-14) */
 const ipdCategoryBreakdownPrev = categoryBreakdown;
 categoryBreakdown = function (cats, total, scope, origin, lead = false) { const was = IPD.col; IPD.col = !lead; try { return ipdCategoryBreakdownPrev(cats, total, scope, origin, lead); } finally { IPD.col = was; } };
 

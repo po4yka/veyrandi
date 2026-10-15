@@ -108,5 +108,45 @@ return {cols: document.querySelector('.app').dataset.cols, tiles, blocks, strip:
                 self.assertTrue(all(t[2] >= 440 for t in data['tiles']), data)
 
 
+class PushedPageTests(unittest.TestCase):
+    # IP-02, IP-14, IP-12
+    PAGE = """const r = (e) => e.getBoundingClientRect(), page = document.querySelector('#scroll > .page'), app = document.querySelector('.app');
+const b = r(page), sc = r(document.getElementById('scroll'));
+const cs = getComputedStyle(page), inner = b.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+const charts = [...document.querySelectorAll('#scroll svg[viewBox]')].filter((s) => s.viewBox.baseVal.width >= 150 && s.viewBox.baseVal.width <= 800 && s.viewBox.baseVal.width >= 1.8 * s.viewBox.baseVal.height && s.getBoundingClientRect().width > 100) /* the wide charts; a donut has its own size */
+  .map((s) => +(s.getBoundingClientRect().width / s.viewBox.baseVal.width).toFixed(2));
+return {cap: app.dataset.cap || null, cols: app.dataset.cols, inner: Math.round(inner), left: Math.round(b.left + parseFloat(cs.paddingLeft) - sc.left), scroll: Math.round(sc.width), charts};"""
+
+    def test_a_pushed_page_is_one_readable_column(self):
+        cases = [(f'profile={p}&screen=capital&frame=1', "UI.page = 'account:Everyday'; render();", self.PAGE) for p in ('ipad11p', 'ipad11l', 'ipad13p', 'ipad13l')]
+        cases += [(f'profile={p}&screen=planning&frame=1', "UI.page = 'subscription:Video streaming'; render();", self.PAGE) for p in ('ipad11p', 'ipad13l')]
+        for case, data in zip(cases, chrome_cases(cases)):
+            with self.subTest(case=case[0], page=case[1]):
+                self.assertEqual(data['cols'], '1', data)
+                self.assertEqual(data['cap'], '720', data)
+                self.assertLessEqual(data['inner'], 680, data)  # the lead and the page share one measure of 720 pt less the gutters
+                self.assertGreaterEqual(data['inner'], 600, data)
+                self.assertAlmostEqual(data['left'] * 2 + data['inner'], data['scroll'], delta=2, msg=data)  # centred, so the unused width splits evenly
+
+    def test_subscription_charts_keep_their_text_size_on_ipad(self):
+        cases = [(f'profile={p}&screen=planning&size={z}&frame=1', f"UI.page = '{page}'; render();", self.PAGE)
+                 for p in ('ipad11p', 'ipad13l') for z in ('L', 'xxL') for page in ('subscription:Video streaming', 'sub-costs')]
+        for case, data in zip(cases, chrome_cases(cases)):
+            with self.subTest(case=case[0], page=case[1]):
+                self.assertTrue(data['charts'], data)
+                for scale in data['charts']:
+                    self.assertTrue(0.95 <= scale <= 1.06, data)  # the viewBox is the displayed width, so 11 pt chart text stays 11 pt (IP-14: it was 10.5 pt)
+
+    def test_the_record_form_keeps_a_readable_measure_in_the_pane_and_as_a_page(self):
+        pane = [(f'profile={p}&screen=transactions&frame=1', "UI.page = 'record:rent'; render();", self.PAGE) for p in ('ipad11l', 'ipad13p', 'ipad13l')]
+        page = [(f'profile={p}&screen=overview&frame=1', "UI.page = 'record:rent'; render();", self.PAGE) for p in ('ipad11p', 'ipad13l')]
+        measure = """const g = document.querySelector('#scroll .grp, .ipd-dscroll .grp'), b = g.getBoundingClientRect(); return {w: Math.round(b.width)};"""
+        cases = [(c[0], c[1], measure) for c in pane + page]
+        for case, data in zip(cases, chrome_cases(cases)):
+            with self.subTest(case=case[0]):
+                self.assertLessEqual(data['w'], 560, data)  # label and value are never more than 560 pt apart (IP-12: 500 pt of gap)
+                self.assertGreaterEqual(data['w'], 480, data)
+
+
 if __name__ == '__main__':
     unittest.main()

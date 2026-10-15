@@ -11,8 +11,8 @@
 
 ## 3. Pushed pages and records
 
-- [ ] 3.1 IP-02, IP-14 Pushed pages are one readable column
-- [ ] 3.2 IP-12 The record form keeps a readable measure
+- [x] 3.1 IP-02, IP-14 Pushed pages are one readable column
+- [x] 3.2 IP-12 The record form keeps a readable measure
 
 ## 4. Leads and charts
 
