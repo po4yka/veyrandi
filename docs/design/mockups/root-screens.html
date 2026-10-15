@@ -1975,25 +1975,25 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .app.ipd>.scroll,.app.ipd>.edge,.app.ipd>.toolbar{left:var(--ipd-sb);right:var(--ipd-dw)}
 .app.ipd .scroll{--pad-b:48px}
 /* sidebar */
-.ipd-sidebar{position:absolute;left:0;top:0;bottom:0;width:320px;z-index:14;box-sizing:border-box;display:flex;flex-direction:column;background:var(--bg);box-shadow:inset -.5px 0 0 var(--sep);padding:62px 12px 20px}
+.ipd-sidebar{position:absolute;left:8px;top:8px;bottom:8px;width:304px;z-index:14;box-sizing:border-box;display:flex;flex-direction:column;border-radius:28px;padding:54px 12px 12px;background:var(--glass-fill);backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));box-shadow:inset 0 0 0 .5px var(--glass-rim),inset 0 1px 0 var(--glass-rim),0 0 0 var(--glass-edge-w) var(--glass-edge),0 4px 14px var(--glass-shadow),0 1px 3px rgba(0,0,0,.06)} /* IP-10: an inset glass panel on the glass tokens, so the Clear, Tinted, Reduce Transparency, and Increase Contrast states apply; it was an opaque full-height panel (DESIGN.md section 2: the sidebar uses the native material). It is not the .glass class, whose press feedback would scale the whole panel. The 320 pt column stays: 8 pt inset, 304 pt panel, 8 pt before the content. */
 .ipd-sbhead{display:flex;align-items:center;gap:4px;padding:8px 0 12px}
 .ipd-hide{flex:none;width:44px;height:44px;border:0;border-radius:22px;background:none;color:var(--label2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.ipd-hide .sf{font-size:17px}
-.ipd-space{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;border:0;border-radius:16px;background:none;padding:6px 8px;color:var(--label);font:inherit;text-align:left;cursor:pointer;box-sizing:border-box}
+.ipd-space{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;border:0;border-radius:28px;background:none;padding:6px 8px;color:var(--label);font:inherit;text-align:left;cursor:pointer;box-sizing:border-box}
 .ipd-space .av{width:40px;height:40px;font-size:17px}
 .ipd-spname{display:flex;flex-direction:column;flex:1;min-width:0}
 .ipd-spname b{font:600 17px var(--font-content);overflow-wrap:anywhere}
 .ipd-spname small{font:400 13px var(--font-content);color:var(--label2);overflow-wrap:anywhere}
 .ipd-space .sf{font-size:12px;color:var(--label2);flex:none}
 .ipd-nav{display:flex;flex-direction:column;gap:2px;flex:1;min-height:0;overflow:auto}
-.ipd-link{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;border:0;border-radius:14px;background:none;padding:8px 12px;color:var(--label);font:500 17px var(--font-content);text-align:left;cursor:pointer;box-sizing:border-box}
+.ipd-link{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;border:0;border-radius:22px;background:none;padding:8px 12px;color:var(--label);font:500 17px var(--font-content);text-align:left;cursor:pointer;box-sizing:border-box}
 .ipd-ic{display:flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;font-style:normal;font-size:20px;color:var(--label2)}
 .ipd-link span{min-width:0;overflow-wrap:anywhere}
 .ipd-link[aria-current=page]{background:var(--fill2);color:var(--tint)}
 .ipd-link[aria-current=page] .ipd-ic{color:var(--tint)}
 .ipd-foot{border-top:.5px solid var(--sep);padding-top:10px;margin-top:8px}
 .app.xl .ipd-link,.app.xl .ipd-spname b{font-size:21px}.app.xl .ipd-spname small{font-size:16px}
-.app.ipd[data-sb="overlay"] .ipd-sidebar{z-index:17;border-radius:0 24px 24px 0;box-shadow:0 0 0 .5px var(--sep),12px 0 40px rgba(0,0,0,.22)}
-.ipd-scrim{position:absolute;inset:0;z-index:16;background:transparent}
+.app.ipd[data-sb="overlay"] .ipd-sidebar{z-index:17;box-shadow:inset 0 0 0 .5px var(--glass-rim),inset 0 1px 0 var(--glass-rim),0 0 0 var(--glass-edge-w) var(--glass-edge),12px 0 40px rgba(0,0,0,.22)}
+.ipd-scrim{position:absolute;inset:0;z-index:16;background:rgba(0,0,0,.20)}.app.dark .ipd-scrim{background:rgba(0,0,0,.40)} /* IP-11: the content behind the overlay sidebar is dimmed, as behind a sheet (.preview-backdrop is 20 percent black); a tap on it closes the sidebar */
 .ipd-toggle{flex:none}
 /* detail pane */
 .ipd-detail{position:absolute;top:0;right:0;bottom:0;width:var(--ipd-dw);z-index:11;overflow:hidden;background:var(--bg);box-shadow:inset .5px 0 0 var(--sep)}

@@ -206,5 +206,44 @@ return {add: add ? label(add) : null, ask: ask ? label(ask) : null, overlaps, ou
                 self.assertFalse(data['out'], data)
 
 
+class SidebarTests(unittest.TestCase):
+    # IP-10, IP-11
+    SIDE = """const r = (e) => e.getBoundingClientRect(), app = document.querySelector('.app'), nav = document.querySelector('.ipd-sidebar'), cs = getComputedStyle(nav);
+const links = [...nav.querySelectorAll('.ipd-link[data-go]')], cur = nav.querySelector('[aria-current="page"]'), other = links.find((l) => l !== cur);
+const tint = getComputedStyle(app).getPropertyValue('--tint').trim(), nb = r(nav), ab = r(app), cb = cur ? r(cur) : null;
+const alpha = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return 1; const p = m[1].split(',').map(Number); return p.length > 3 ? p[3] : 1; };
+const scrim = document.querySelector('.ipd-scrim'), sb = scrim ? getComputedStyle(scrim).backgroundColor : null, sr = scrim ? r(scrim) : null;
+return {blur: cs.backdropFilter !== 'none' && cs.backdropFilter !== '', alpha: alpha(cs.backgroundColor), radius: parseFloat(cs.borderTopLeftRadius), left: Math.round(nb.left - ab.left), top: Math.round(nb.top - ab.top), bottom: Math.round(ab.bottom - nb.bottom), right: Math.round(nb.right - ab.left),
+  selRadius: cur ? parseFloat(getComputedStyle(cur).borderTopLeftRadius) : null, selHeight: cb ? Math.round(cb.height) : null, selColor: cur ? getComputedStyle(cur).color : null, otherColor: other ? getComputedStyle(other).color : null, tint,
+  scrimAlpha: sb ? alpha(sb) : null, scrimCovers: sr ? Math.round(sr.width) === Math.round(ab.width) && Math.round(sr.height) === Math.round(ab.height) : null};"""
+
+    def test_the_sidebar_is_an_inset_glass_panel_with_a_capsule_selection(self):
+        cases = [(f'profile={p}&screen=overview&mode={m}&frame=1', '', self.SIDE) for p in ('ipad11l', 'ipad13l') for m in ('light', 'dark')]
+        for case, data in zip(cases, chrome_cases(cases)):
+            with self.subTest(case=case[0]):
+                self.assertTrue(data['blur'], data)  # DESIGN.md section 2: the sidebar uses the native material
+                self.assertLess(data['alpha'], 1, data)
+                self.assertGreaterEqual(data['radius'], 24, data)
+                self.assertEqual((data['left'], data['top'], data['bottom']), (8, 8, 8), data)  # inset from the window edges, 8 pt before the content at 320 pt
+                self.assertLessEqual(data['right'], 312, data)
+                self.assertGreaterEqual(data['selRadius'], data['selHeight'] / 2 - 0.5, data)  # a capsule, not a 14 pt rounded rectangle
+                self.assertEqual(data['selHeight'], 44, data)
+
+    def test_only_the_selected_destination_takes_the_tint(self):  # owner decision 1 of 2026-10-14
+        cases = [(f'profile=ipad13l&screen=capital&mode={m}&frame=1', '', self.SIDE) for m in ('light', 'dark')]
+        for case, data in zip(cases, chrome_cases(cases)):
+            with self.subTest(case=case[0]):
+                self.assertNotEqual(data['selColor'], data['otherColor'], data)
+                self.assertNotEqual(data['otherColor'], data['tint'], data)
+
+    def test_the_overlay_sidebar_has_a_visible_scrim_over_the_whole_window(self):
+        cases = [(f'profile={p}&screen=overview&mode={m}&motion=reduced&frame=1', "document.querySelector('[data-action=\"ipd-sidebar-toggle\"]').click();", self.SIDE) for p in ('ipad11p', 'ipad13p') for m in ('light', 'dark')]
+        for case, data in zip(cases, chrome_cases(cases)):
+            with self.subTest(case=case[0]):
+                self.assertGreaterEqual(data['scrimAlpha'], 0.15, data)  # IP-11: the content behind an overlay is dimmed
+                self.assertTrue(data['scrimCovers'], data)
+                self.assertTrue(data['blur'], data)
+
+
 if __name__ == '__main__':
     unittest.main()
