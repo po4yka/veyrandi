@@ -78,6 +78,19 @@
             }
         }
 
+        @ViewBuilder
+        private var failureRows: some View {
+            Text.shell(unknown ? "Save status is unknown" : "Changes were not saved")
+            if !unknown {
+                Button {
+                    Task { await discard(close: false) }
+                } label: {
+                    Text.shell("Review again")
+                }
+                .buttonStyle(.actionCapsule)
+            }
+        }
+
         private var editor: some View {
             Form {
                 Section {
@@ -110,17 +123,7 @@
                     Text.shell("Saving a debt does not change account cash.").font(.footnote)
                 }
                 .disabled(busy || pending != nil)
-                if failed {
-                    Text.shell(unknown ? "Save status is unknown" : "Changes were not saved")
-                    if !unknown {
-                        Button {
-                            Task { await discard(close: false) }
-                        } label: {
-                            Text.shell("Review again")
-                        }
-                        .buttonStyle(.actionCapsule)
-                    }
-                }
+                if failed { failureRows }
             }
             .accessibilityIdentifier("native.debt.form")
             .safeAreaInset(edge: .bottom) {

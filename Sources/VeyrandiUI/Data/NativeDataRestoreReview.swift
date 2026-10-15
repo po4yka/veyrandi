@@ -30,6 +30,7 @@
                     } label: {
                         Text.shell("Check original result")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.data.restore.check")
                 }
                 Button {
@@ -37,12 +38,14 @@
                 } label: {
                     Text.shell(session.failed ? "Retry original restore" : "Restore private copies")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.data.restore.confirm")
                 Button {
                     askDiscard = true
                 } label: {
                     Text.shell("Discard review")
                 }
+                .buttonStyle(.actionCapsule)
             }
             .disabled(session.isBusy || !session.canDisclose)
         }
@@ -127,6 +130,7 @@
                 } label: {
                     Text.shell("Open restored space")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.isBusy || !session.canDisclose)
                 .accessibilityIdentifier("native.data.restore.openAccepted")
             }

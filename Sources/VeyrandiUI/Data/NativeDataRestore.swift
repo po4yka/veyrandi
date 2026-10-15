@@ -118,7 +118,7 @@
                     } label: {
                         Text.shell("Choose backup file")
                     }
-                    .disabled(session.hasOriginalPreparation)
+                    .buttonStyle(.actionCapsule).disabled(session.hasOriginalPreparation)
                     .accessibilityIdentifier("native.data.restore.file")
                     if let file {
                         Text(
@@ -147,6 +147,7 @@
                 } label: {
                     Text.shell("Review restore")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(code.isEmpty || (pendingID == nil && (file == nil || name.isEmpty)))
                 .accessibilityIdentifier("native.data.restore.review")
             }

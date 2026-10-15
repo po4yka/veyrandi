@@ -116,12 +116,14 @@
                     } label: {
                         Text.shell("Previous bytes")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(offset == 0)
                     Button {
                         offset = end
                     } label: {
                         Text.shell("Next bytes")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(end == output.bytes.count)
                 }
             }

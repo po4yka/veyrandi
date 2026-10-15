@@ -113,6 +113,7 @@
                 } label: {
                     Text.shell("New subscription")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.subscription.new")
                 ForEach(ledger.book?.planning.subscriptions ?? [], id: \.subscription.id) { owner in
                     NavigationLink {

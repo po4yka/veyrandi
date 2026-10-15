@@ -54,6 +54,7 @@
                     } label: {
                         Text.shell(session.failed ? "Retry original save" : "Create local space")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(session.isBusy).accessibilityIdentifier("native.localBooks.create.confirm")
                 } else {
                     Button {
@@ -61,6 +62,7 @@
                     } label: {
                         Text.shell("Review changes")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(session.isBusy || name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .accessibilityIdentifier("native.localBooks.create.review")
                 }
@@ -90,12 +92,14 @@
                 } label: {
                     Text.shell("Switch space")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.isBusy).accessibilityIdentifier("native.localBooks.confirm")
                 Button {
                     session.pauseReview()
                 } label: {
                     Text.shell("Cancel")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.isBusy)
             } header: {
                 Text.shell("Review changes")

@@ -63,7 +63,9 @@
                 }
             } label: {
                 Text.shell(LocalizedStringKey(choice.rawValue))
-            }.accessibilityIdentifier("native.subscription.lifecycle.\(String(describing: choice))")
+            }
+            .buttonStyle(.actionCapsule)
+            .accessibilityIdentifier("native.subscription.lifecycle.\(String(describing: choice))")
         }
         private func calculation(_ plan: SubscriptionPlan) -> FinancialCalculationResult<SubscriptionCostCalculation>? {
             guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.current() else { return nil }

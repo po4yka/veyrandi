@@ -194,8 +194,7 @@
                         Task { await reviewAgain() }
                     } label: {
                         Text.shell("Review changes")
-                    }
-                    .buttonStyle(.actionCapsule)
+                    }.buttonStyle(.actionCapsule)
                 }
             }
             .accessibilityIdentifier("native.goal.failure")

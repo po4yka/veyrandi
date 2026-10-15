@@ -120,6 +120,7 @@
                     } label: {
                         Text.shell("Review local deletion")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(session.isBusy || (!remaining.isEmpty && replacement == nil))
                     .accessibilityIdentifier("native.data.delete.review")
                 } else {
@@ -152,6 +153,7 @@
                     } label: {
                         Text.shell("Check original result")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.data.delete.check")
                 }
                 Button(role: .destructive) {
@@ -159,6 +161,7 @@
                 } label: {
                     Text.shell(session.failed ? "Retry original deletion" : "Delete local space")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.isBusy)
                 .accessibilityIdentifier("native.data.delete.requestConfirmation")
             }
@@ -172,6 +175,7 @@
                     } label: {
                         Text.shell("Retry file cleanup")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(session.isBusy)
                     .accessibilityIdentifier("native.data.delete.retryCleanup.\(receipt.operationID.uuidString)")
                 }

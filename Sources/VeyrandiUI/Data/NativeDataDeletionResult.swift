@@ -28,6 +28,7 @@
                     } label: {
                         Text.shell("Retry local cleanup")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(session.isBusy)
                     .accessibilityIdentifier("native.data.delete.retryCleanup")
                 } else {
@@ -43,6 +44,7 @@
                 } label: {
                     Text.shell("Continue")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.isBusy)
                 .accessibilityIdentifier("native.data.delete.continue")
             }
@@ -57,6 +59,7 @@
                 } label: {
                     Text.shell("Check original result")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.isBusy)
                 .accessibilityIdentifier("native.data.delete.checkOriginal")
                 Button {
@@ -64,6 +67,7 @@
                 } label: {
                     Text.shell("Retry original deletion")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.isBusy)
                 .accessibilityIdentifier("native.data.delete.retryOriginal")
                 if session.failed {

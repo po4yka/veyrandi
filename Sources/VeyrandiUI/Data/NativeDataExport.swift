@@ -123,6 +123,7 @@
             } label: {
                 Text.shell("Create encrypted backup")
             }
+            .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.data.backup.new")
             .disabled(selectedSpaces.isEmpty)
             Button {
@@ -130,6 +131,7 @@
             } label: {
                 Text.shell("Export readable JSON")
             }
+            .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.data.json.new")
             .disabled(selectedSpaces.isEmpty)
             Button {
@@ -137,6 +139,7 @@
             } label: {
                 Text.shell("Export record CSV")
             }
+            .buttonStyle(.actionCapsule)
             .accessibilityIdentifier("native.data.csv.new")
             .disabled(selectedSpaces.isEmpty)
         }
@@ -171,12 +174,14 @@
                 } label: {
                     Text.shell("Check original file")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.data.export.checkRetention")
                 Button {
                     Task { await session.retryOriginalRetention() }
                 } label: {
                     Text.shell("Retry retaining original file")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.data.export.retryRetention")
             }
             .disabled(session.isBusy || !session.canDisclose)
@@ -268,6 +273,7 @@
                     } label: {
                         Text.shell("Allow readable export")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.data.json.confirm")
                 } else {
                     Button {
@@ -275,6 +281,7 @@
                     } label: {
                         Text.shell("Review recovery code")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.data.backup.confirm")
                 }
                 Button {
@@ -282,6 +289,7 @@
                 } label: {
                     Text.shell("Keep review for later")
                 }
+                .buttonStyle(.actionCapsule)
             }
             .disabled(session.isBusy || !session.canDisclose)
         }
@@ -297,6 +305,7 @@
                     } label: {
                         Text.shell("Check original file")
                     }
+                    .buttonStyle(.actionCapsule)
                     .accessibilityIdentifier("native.data.export.checkOriginal")
                 }
                 if session.platformSaveReported && session.byteVerification != .matches {
@@ -308,6 +317,7 @@
                     } label: {
                         Text.shell("Done")
                     }
+                    .buttonStyle(.actionCapsule)
                 } else if delivery.state != .delivering {
                     Button {
                         Task {
@@ -316,6 +326,7 @@
                     } label: {
                         Text.shell(delivery.state == .ready ? "Save file" : "Retry original export")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(session.isBusy || !session.canDisclose)
                     .accessibilityIdentifier("native.data.export.save")
                 }

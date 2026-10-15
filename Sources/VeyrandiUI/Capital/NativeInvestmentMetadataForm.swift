@@ -91,6 +91,7 @@
                 } label: {
                     Text.shell("Close")
                 }
+                .buttonStyle(.actionCapsule)
             }
         }
         private var editor: some View {
@@ -112,6 +113,7 @@
                     } label: {
                         Text.shell("Review again")
                     }
+                    .buttonStyle(.actionCapsule)
                 }
             }
             .accessibilityIdentifier("native.investment.asset.form")

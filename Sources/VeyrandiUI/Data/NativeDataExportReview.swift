@@ -21,6 +21,7 @@
                     } label: {
                         Text.shell("Continue to save backup")
                     }
+                    .buttonStyle(.actionCapsule)
                     .disabled(!keptCode || session.isBusy || !session.canDisclose)
                     .accessibilityIdentifier("native.data.backup.recovery.confirm")
                 }
@@ -29,6 +30,7 @@
                 } label: {
                     Text.shell("Keep review for later")
                 }
+                .buttonStyle(.actionCapsule)
                 .disabled(session.isBusy)
             } header: {
                 Text.shell("Recovery code")

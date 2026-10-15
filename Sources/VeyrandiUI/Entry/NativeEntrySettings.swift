@@ -134,6 +134,7 @@
                 } label: {
                     Text.shell("Show account details")
                 }
+                .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.settings.showAccountDetails")
                 Text.shell("Shows amounts across the app.").font(.footnote).foregroundStyle(Color.primary)
             }
