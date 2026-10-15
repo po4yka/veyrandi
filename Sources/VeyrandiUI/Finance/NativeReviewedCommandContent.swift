@@ -108,7 +108,7 @@
                     NativeInvestmentMetadataFacts(
                         value: prepared, locale: locale, spaceName: shell.space.name, accepted: false)
                 } else {
-                    assetQuoteFacts(value)
+                    retainedQuote(value)
                 }
             case .failure: Text.shell("Unavailable")
             }
@@ -224,6 +224,24 @@
     }
 
     extension NativeReviewedCommandContent {
+        @ViewBuilder private func retainedQuote(_ value: InvestmentAsset) -> some View {
+            if let read = ledger.financialRead {
+                switch Result(catching: { try NativeInvestmentRetainedPreparation.price(review, read: read) }) {
+                case .success(let prepared):
+                    if let prepared {
+                        Text.shell("Investment holding")
+                        name(prepared.original.asset.definition.name)
+                        NativeInvestmentPriceComparison(prepared: prepared, locale: locale)
+                    } else {
+                        assetQuoteFacts(value)
+                    }
+                case .failure: Text.shell("Unavailable")
+                }
+            } else {
+                Text.shell("Unavailable")
+            }
+        }
+
         @ViewBuilder private func name(_ value: String) -> some View {
             if hidden { Text.shell("Amounts are hidden") } else { Text(verbatim: value) }
         }

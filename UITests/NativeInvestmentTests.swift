@@ -312,3 +312,101 @@ final class NativeInvestmentTests: XCTestCase {
     }
 
 }
+
+@MainActor
+extension NativeInvestmentTests {
+    func testFailedQuoteCorrectionReopensOriginalAndProposedFactsInUnfinishedChanges() async throws {
+        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        let app = launchShell(args)
+        await createCash(in: app)
+        shellTabButton(.capital, in: app).tap()
+        let create = app.buttons["native.investment.new"]
+        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }
+        create.tap()
+        await enter("Synthetic shares", field: "native.investment.name", in: app)
+        await enter("shares", field: "native.investment.unitName", in: app)
+        let currency = app.shellElement("native.investment.currency")
+        reach(currency, in: app); currency.tap(); app.buttons["EUR"].firstMatch.tap()
+        await enter("10", field: "native.investment.quantity", in: app)
+        await enter("50", field: "native.investment.ownership", in: app)
+        let known = app.switches["native.investment.knownCost"]
+        reach(known, in: app); setShellSwitch(known, to: "1")
+        await enter("100", field: "native.investment.cost", in: app)
+        let ownerReady = await waitForNativeAction(app.buttons["native.investment.save"], in: app)
+        XCTAssertTrue(ownerReady); guard ownerReady else { return }
+        attach(app, named: "Investment opening10 full cost100 ownership50 percent EN")
+        app.buttons["native.investment.save"].tap()
+        XCTAssertTrue(app.shellElement("native.investment.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.investment.done"].tap()
+        assertCash(in: app)
+        app.terminate(); app.launchArguments = args; app.launch()
+        shellTabButton(.capital, in: app).tap()
+        let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
+            .firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
+        assertValue("native.investment.currentQuantity", includes: "10", in: app)
+        assertValue("native.investment.currentCost", includes: "€100.00", in: app)
+        assertValue("native.investment.currentOwnership", includes: "50%", in: app)
+        reach(app.staticTexts["No selected price"], in: app)
+        XCTAssertTrue(app.staticTexts["No selected price"].exists)
+        let newPrice = app.buttons["native.investment.price.new"]
+        reach(newPrice, in: app); newPrice.tap()
+        app.shellElement("native.investment.price.currency").tap(); app.buttons["EUR"].firstMatch.tap()
+        let price = app.textFields["native.investment.price.amount"]
+        XCTAssertTrue(price.waitForExistence(timeout: shellTimeout)); price.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout)); price.typeText("20")
+        let originalDate = try await reviewAndSavePrice(in: app, expected: "€20.00")
+        XCTAssertNotNil(originalDate)
+        app.terminate(); app.launchArguments = args + ["-native-test-review-save-failure"]; app.launch()
+        shellTabButton(.capital, in: app).tap()
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
+        let edit = app.buttons["native.investment.price.edit"]
+        reach(edit, in: app); edit.tap()
+        XCTAssertTrue(price.waitForExistence(timeout: shellTimeout)); price.tap(); price.press(forDuration: 1)
+        let selectAll = app.menuItems["Select All"]
+        XCTAssertTrue(selectAll.waitForExistence(timeout: shellTimeout)); guard selectAll.exists else { return }
+        selectAll.tap(); price.typeText("25")
+        let ready = await waitForNativeAction(app.buttons["native.investment.price.review"], in: app)
+        XCTAssertTrue(ready); guard ready else { return }; app.buttons["native.investment.price.review"].tap()
+        reach(app.shellElement("native.investment.price.review.amount"), in: app)
+        assertValue("native.investment.price.review.amount", includes: "€25.00", in: app)
+        let save = app.buttons["native.investment.price.save"]
+        let saveReady = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(saveReady); guard saveReady else { return }; save.tap()
+        let failure = app.staticTexts["Changes were not saved"]
+        reach(failure, in: app); XCTAssertTrue(failure.waitForExistence(timeout: shellTimeout))
+        app.terminate(); app.launchArguments = args; app.launch()
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let reviews = app.buttons["native.settings.reviews"]
+        reach(reviews, in: app); XCTAssertTrue(reviews.waitForExistence(timeout: shellTimeout)); reviews.tap()
+        let retained = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.review."))
+            .firstMatch
+        XCTAssertTrue(retained.waitForExistence(timeout: shellTimeout)); retained.tap()
+        reach(app.shellElement("native.investment.price.review.original.amount"), in: app)
+        assertValue("native.investment.price.review.original.amount", includes: "€20.00", in: app)
+        assertValue("native.investment.price.review.original.currency", includes: "EUR", in: app)
+        let originalDated = app.shellElement("native.investment.price.review.original.date")
+        reach(originalDated, in: app); XCTAssertEqual(originalDated.label, originalDate)
+        assertValue("native.investment.price.review.original.origin", includes: "Manual price", in: app)
+        assertValue("native.investment.price.review.original.selection", includes: "Selected for valuation", in: app)
+        attach(app, named: "Exact original selected20 in retained price correction")
+        reach(app.shellElement("native.investment.price.review.amount"), in: app)
+        assertValue("native.investment.price.review.amount", includes: "€25.00", in: app)
+        assertValue("native.investment.price.review.currency", includes: "EUR", in: app)
+        assertValue("native.investment.price.review.origin", includes: "Manual price", in: app)
+        assertValue("native.investment.price.review.selection", includes: "Selected for valuation", in: app)
+        attach(app, named: "Exact proposed25 in retained price correction")
+        let confirm = app.buttons["native.review.confirm"]
+        reach(confirm, in: app)
+        let confirmReady = await waitForNativeAction(confirm, in: app)
+        XCTAssertTrue(confirmReady); guard confirmReady else { return }; confirm.tap()
+        XCTAssertTrue(app.shellElement("native.review.saved").waitForExistence(timeout: shellTimeout))
+        app.terminate(); app.launchArguments = args; app.launch()
+        assertCash(in: app)
+        shellTabButton(.capital, in: app).tap()
+        XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
+        assertValue("native.investment.currentQuantity", includes: "10", in: app)
+        assertValue("native.investment.currentCost", includes: "€100.00", in: app)
+        assertValue("native.investment.currentValue", includes: "€125.00", in: app)
+    }
+}
