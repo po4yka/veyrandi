@@ -194,6 +194,30 @@ extension XCTestCase {
         return app
     }
 
+    /// Establishes the accepted shell through native setup in a fresh store retained by this app's launch arguments.
+    func launchAcceptedShell(_ arguments: [String]) async -> XCUIApplication {
+        let app = launchShell(arguments + ["-native-test-store", UUID().uuidString])
+        XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
+        app.buttons["EUR"].firstMatch.tap()
+        app.shellElement("native.setup.continue").tap()
+
+        let account = app.textFields["native.setup.account"]
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        account.tap()
+        account.typeText("Shell fixture account")
+        let opening = app.textFields["native.setup.opening"]
+        XCTAssertTrue(opening.waitForExistence(timeout: shellTimeout))
+        opening.tap()
+        opening.typeText("0")
+
+        let save = app.buttons["native.setup.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready, "The native first-account save must be ready above the keyboard.")
+        save.tap()
+        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+        return app
+    }
+
     /// The native control of the root. Phone tests find a tab by position and label, because the system exposes the
     /// `shell.tab.*` identifier to XCUITest late or not at all: never at launch on the iOS 26.5 runtime, and on many
     /// launches not on the iOS 27.0 runtime either (design decision 20). The iPad sidebar exposes a cell; its top

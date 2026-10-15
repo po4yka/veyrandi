@@ -2,8 +2,8 @@ import XCTest
 
 @MainActor
 final class ShellPrivacyTests: XCTestCase {
-    func testMoreMenuHoldsOnlyHideAmountsOnEveryRoot() {
-        let app = launchShell(ShellLaunch.english)
+    func testMoreMenuHoldsOnlyHideAmountsOnEveryRoot() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
 
         for root in ShellRoot.allCases {
             selectShellRoot(root, in: app)
@@ -20,8 +20,8 @@ final class ShellPrivacyTests: XCTestCase {
         }
     }
 
-    func testChoosingHideAmountsInMoreClosesTheMenuAndFlipsTheItemOnEveryRoot() {
-        let app = launchShell(ShellLaunch.english)
+    func testChoosingHideAmountsInMoreClosesTheMenuAndFlipsTheItemOnEveryRoot() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
 
         // The roots alternate between hiding and showing. So each choice is read on the next root, the symbol follows
         // the label, and every choice closes the menu. The last choice (Analytics) hides amounts.
@@ -44,8 +44,8 @@ final class ShellPrivacyTests: XCTestCase {
         }
     }
 
-    func testContextItemShowsTheNextActionWithAnotherSymbol() {
-        let app = launchShell(ShellLaunch.english)
+    func testContextItemShowsTheNextActionWithAnotherSymbol() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
 
         // Overview, Planning, and Capital hold the Hide amounts item. Each root flips it, and the label on the next
         // root shows that the state is shared.
@@ -57,8 +57,8 @@ final class ShellPrivacyTests: XCTestCase {
         flipAmountsItem(root: .capital, from: "Hide amounts", to: "Show amounts", in: app)
     }
 
-    func testSettingsSwitchFollowsMoreAndTurnsAmountsOffAgain() {
-        let app = launchShell(ShellLaunch.english)
+    func testSettingsSwitchFollowsMoreAndTurnsAmountsOffAgain() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
 
         let item = openShellMoreMenu(root: .overview, in: app)
         chooseShellMenuItem(item, root: .overview)
@@ -78,8 +78,8 @@ final class ShellPrivacyTests: XCTestCase {
         dismissShellMenu(planning, root: .planning, in: app)
     }
 
-    func testSettingsSwitchOnFromTheDefaultStateReachesPlanning() {
-        let app = launchShell(ShellLaunch.english)
+    func testSettingsSwitchOnFromTheDefaultStateReachesPlanning() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
 
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let toggle = app.shellElement("shell.settings.amounts")
@@ -94,8 +94,8 @@ final class ShellPrivacyTests: XCTestCase {
         dismissShellMenu(planning, root: .planning, in: app)
     }
 
-    func testRussianHideAndShowAmountsLabels() {
-        let app = launchShell(ShellLaunch.russian)
+    func testRussianHideAndShowAmountsLabels() async {
+        let app = await launchAcceptedShell(ShellLaunch.russian)
 
         let context = shellContextItem(.overview, in: app)
         XCTAssertTrue(context.waitForExistence(timeout: shellTimeout), "The context item must exist.")

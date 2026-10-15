@@ -2,8 +2,8 @@ import XCTest
 
 @MainActor
 final class LaunchTests: XCTestCase {
-    func testEnglishLaunchShowsFiveTabsInOrder() {
-        let app = launchShell(ShellLaunch.english)
+    func testEnglishLaunchShowsFiveTabsInOrder() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
 
         assertShellTabs(["Overview", "Transactions", "Planning", "Capital", "Analytics"], selected: .overview, in: app)
         XCTAssertTrue(app.navigationBars["Overview"].waitForExistence(timeout: shellTimeout))
@@ -13,8 +13,8 @@ final class LaunchTests: XCTestCase {
         )
     }
 
-    func testRussianLaunchShowsRussianShell() {
-        let app = launchShell(ShellLaunch.russian)
+    func testRussianLaunchShowsRussianShell() async {
+        let app = await launchAcceptedShell(ShellLaunch.russian)
 
         assertShellTabs(["Обзор", "Операции", "Планирование", "Капитал", "Аналитика"], selected: .overview, in: app)
 
