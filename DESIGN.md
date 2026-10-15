@@ -970,9 +970,9 @@ plan (F-104), and a trip summary (F-052).
   navigation. A story never opens by itself, never plays automatically, and has no
   timed slides.
 - Layout: a cover, then three to five short paragraphs, then the source rows or a
-  route to the report. A trip summary uses the context cover in solid palette
-  cover colors; a month review or a debt payoff uses a neutral cover with a neutral
-  icon, because the palette colors only context covers (section 9). Cover text is
+  route to the report. A trip summary uses the context cover in solid palette cover
+  colors. A month review or a debt payoff uses a neutral cover with a neutral icon,
+  because the palette colors only context covers (section 9). Cover text is
   white and sits only on the deep cover color. No gradient.
 - Paragraphs: the summary sentence style of section 4. Data spans use the label
   color, connective words use the secondary label color, and one paragraph can hold
@@ -1088,8 +1088,9 @@ stable. The roles are:
 **System label colors.** `--label` is black in light appearance and white in dark
 appearance. `--label2`, `--cap`, and `--label3` use the Apple base label color
 (`#3C3C43` in light, `#EBEBF5` in dark) at the alphas below. The `--label2` and
-`--cap` alphas are the smallest values that meet the text floor on every surface
-of the mode and on `--fill` and `--fill2` over that surface. On the Ink lead,
+`--cap` alphas are the smallest values that meet the text floor. The floor applies
+on every surface of the mode and on `--fill` and `--fill2` over that surface. On the
+Ink lead,
 `--lead-ink2` and `--lead-cap` use the dark column. The track is `--ink` at the
 track alpha. A category tile mixes the category color into the actual surface at
 the tile mix.
@@ -1183,8 +1184,8 @@ Each status value meets 4.5:1 as text on every surface of its mode, including th
 Ink lead and `#2C2C2E`, and 7:1 in IC. Status text never sits on `--fill` or
 `--fill2`. On a fill, such as a chip, only the status glyph uses the status color,
 at 3:1 or more. Positive and negative are close under deuteranopia, so each status
-keeps its symbol and word everywhere, an income mark keeps its dot, and an over
-mark keeps the Over symbol. The Stone tint is near the warning hue, so a warning
+keeps its symbol and word everywhere. An income mark keeps its dot, and an over mark
+keeps the Over symbol. The Stone tint is near the warning hue, so a warning
 never shows without its symbol. An information status and a reached goal are
 neutral and keep their symbol and word.
 
@@ -1205,9 +1206,9 @@ offers no free color picker. Uncategorized uses Apple system greys.
 | Uncategorized | `--c-uncat` | `#6C6C70` | `#A1A1A6` | `#48484A` | `#BCBCC0` |
 | Glyph on a category disc | `--on-identity` | `#FFFFFF` | `#1C1C1E` | `#FFFFFF` | `#000000` |
 
-A category has two color steps: the identity color for its glyph, bar, ring, and
-strip segment, and a tile color that mixes the identity color into the actual
-surface at the tile mix. Tracks stay neutral. Text never uses a category color;
+A category has two color steps. The identity color serves its glyph, bar, ring, and
+strip segment. The tile color mixes the identity color into the actual surface at
+the tile mix. Tracks stay neutral. Text never uses a category color;
 category text uses the label color. When colors are near, the icon and the name
 keep the categories apart.
 
@@ -1215,18 +1216,18 @@ keep the categories apart.
 categories. A new category takes the first color in table order that no category of
 the space uses. When all eight are in use, it takes the color that the fewest
 categories use, first in table order on a tie. The person can change it to any color
-of the set. Two categories can share a color, so no screen depends on a color alone:
-the icon and the name always show with it, and the rows of a share strip name every
+of the set. Two categories can share a color, so no screen depends on a color alone.
+The icon and the name always show with it, and the rows of a share strip name every
 part.
 
 Every category value meets 3:1 on every surface of its mode, on its own tile, and
 on the track of every palette. `--on-identity` meets 3:1 on each category color.
 In every mode, each category is at an OKLab distance of 0.07 or more from every
-status color and 0.04 or more from every chromatic palette tint, and category hues
+status color. It is 0.04 or more from every chromatic palette tint. Category hues
 are 25° or more apart. For every pair, Uncategorized included, the smallest OKLab
-distance over normal vision and simulated protanopia, deuteranopia, and
-tritanopia (Machado 2009) is 0.035 or more; the set reaches 0.038 (Subscriptions
-and Health).
+distance is 0.035 or more. The distance is taken over normal vision and simulated
+protanopia, deuteranopia, and tritanopia (Machado 2009). The set reaches 0.038
+(Subscriptions and Health).
 
 **Owner decision (2026-10-13), accepted neighbors:** a category may sit near a
 status hue or a tint hue. No hue-distance rule applies between a category and a
@@ -1240,8 +1241,9 @@ these neighbors:
 | Fees | Positive | About 10° |
 | Transport and Travel | The Slate tint | About 20° and 10° |
 
-These pairs stay readable because a status always shows its symbol and word, a
-control always has a non-color cue, and a category always shows its icon and name.
+These pairs stay readable for three reasons. A status always shows its symbol and
+word. A control always has a non-color cue. A category always shows its icon and
+name.
 Retune a category color in the token source when the rendered screen makes it look
 like a control or a selected element.
 
@@ -1270,12 +1272,13 @@ selected tab item, the covers and artwork, and the current period of trend lines
 
 **Non-color cues.** A muted tint is a weak color cue, so every palette keeps these
 cues. Interactive text keeps a chevron, an underline for an inline link, or a
-button shape. **Owner decision (2026-10-14):** a standalone text action (a text
-label with an optional icon, and no chevron, no underline, and no fill of its own)
-uses a capsule button shape in every palette: the neutral `--fill` with the label
-in `--tint`. Under Increase Contrast the system fill gets darker, so the capsule
-has no fill and a tint outline instead; under Increase Contrast only the label
-color sits on a fill. Toolbar and navigation-bar buttons, menu items, rows with a
+button shape. **Owner decision (2026-10-14):** a standalone text action uses a
+capsule button shape in every palette. A standalone text action is a text label with
+an optional icon, and no chevron, no underline, and no fill of its own. The capsule
+is the neutral `--fill` with the label in `--tint`. Under Increase Contrast the
+system fill gets darker, so the capsule has no fill and a tint outline instead.
+Under Increase Contrast only the label color sits on a fill. Toolbar and
+navigation-bar buttons, menu items, rows with a
 chevron, buttons in system dialogs, and buttons that already have their own fill
 keep their form. The current period of a trend line keeps a heavier stroke and an end
 dot. The tint and the neutral differ in OKLCH lightness by 0.12 or more in
@@ -1294,9 +1297,10 @@ fails the check.
 | Large text: only a system-drawn bold label that the app cannot recolor, white on the light-appearance tint | 3:1 | 3:1 |
 | Graphics: `--ink`, `--neutral`, and `--c-*` on each surface; `--c-*` on its tile and on `--track`; `--on-identity` on each `--c-*`; a status glyph on `--fill` and `--fill2` | 3:1 | 3:1 |
 
-The pair white on the light-appearance tint has one floor per drawer: 4.5:1 where the
-app draws the label (`--on-tint` on `--tint`), and 3:1 only where the system draws
-it. The app sets the on-tint color explicitly wherever it can. An IC value never has
+The pair white on the light-appearance tint has one floor per drawer. The floor is
+4.5:1 where the app draws the label (`--on-tint` on `--tint`), and 3:1 only where
+the system draws it. The app sets the on-tint color explicitly wherever it can. An
+IC value never has
 less contrast than its normal value. `--label3` and the
 track against its surface are exempt. The gate checks these surfaces: `#FFFFFF`
 and `#F2F2F7` in light appearance; `#000000`, `#1C1C1E`, and `#2C2C2E` in dark
@@ -1310,8 +1314,8 @@ colors appear only on context covers and artwork (neutral first, above). A strip
 pattern with hard edges, such as the planned-value stripes, is not a gradient.
 System materials such as Liquid Glass remain native. This decision replaces the
 earlier animated-gradient decision. **Owner decision (2026-10-12):** an alpha mask
-that fades system chrome, such as the scroll edge band or the bottom fade of a
-scrolling sheet, is not a content gradient. It adds no color.
+that fades system chrome is not a content gradient. It adds no color. Examples are
+the scroll edge band and the bottom fade of a scrolling sheet.
 
 ### Hierarchy, shape, and artwork
 
@@ -1319,8 +1323,9 @@ scrolling sheet, is not a content gradient. It adds no color.
 light, `#1C1C1E` dark).
 
 Restrained stickers are the default decorative treatment for an existing sentence
-chip or trip cover. Use a small solid tile, a keyline, a tilt of 6 degrees, and a
-shadow of 3 pt offset, 6 pt blur, and 28% black in the UI (prototype values); keep the flat treatment available. Adapt the keyline to dark
+chip or trip cover. Use a small solid tile, a keyline, and a tilt of 6 degrees. The
+shadow is 3 pt offset, 6 pt blur, and 28% black in the UI (prototype values). Keep
+the flat treatment available. Adapt the keyline to dark
 surfaces. Keep the one-chip sentence limit and current category/account/trip
 meanings. This does not accept new chip kinds, multiple chips, or Ink surfaces.
 Sticker presentation must not become chart ink, text decoration, or repeated
