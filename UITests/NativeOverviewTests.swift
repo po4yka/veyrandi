@@ -143,6 +143,90 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertTrue(app.buttons["native.overview.insight.edit"].waitForExistence(timeout: shellTimeout))
     }
 
+    func testTripCreationEditingAndAcceptedLinksSurviveRelaunch() async {
+        let arguments = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        let app = launchShell(arguments)
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        openOverviewTrips(in: app)
+        app.buttons["native.overview.trip.new"].tap()
+        let editor = "native.overview.trip.editor"
+        enterOverviewText("Lake weekend", field: "native.overview.trip.name", editor: editor, in: app, replacing: false)
+        enterOverviewText("250", field: "native.overview.trip.budget", editor: editor, in: app, replacing: false)
+        let link = app.buttons["native.overview.trip.link"]
+        revealOverviewEditor(link, editor: editor, in: app); link.tap()
+        let source = app.switches.matching(
+            NSPredicate(
+                format: "identifier BEGINSWITH %@ AND label CONTAINS %@ AND label CONTAINS %@",
+                "native.overview.trip.link.", "Expense", "702.00")
+        ).firstMatch
+        XCTAssertTrue(source.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(source.value as? String, "0")
+        let sourceIdentity = source.identifier
+        setShellSwitch(source, to: "1")
+        XCTAssertEqual(source.value as? String, "1")
+        app.navigationBars["Link existing records"].buttons.firstMatch.tap()
+        await saveOverviewEditor("native.overview.trip.save", editor: editor, in: app)
+        let trip = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Lake weekend")).firstMatch
+        XCTAssertTrue(trip.waitForExistence(timeout: shellTimeout)); trip.tap()
+        XCTAssertTrue(app.shellElement("native.overview.trip.detail").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.overview.trip.edit"].tap()
+        enterOverviewText("Lake weekend revised", field: "native.overview.trip.name", editor: editor, in: app)
+        enterOverviewText("350.25", field: "native.overview.trip.budget", editor: editor, in: app)
+        await saveOverviewEditor("native.overview.trip.save", editor: editor, in: app)
+        XCTAssertTrue(app.navigationBars["Lake weekend revised"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["€350.25"].waitForExistence(timeout: shellTimeout))
+        app.terminate(); app.launchArguments = arguments; app.launch()
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        openOverviewTrips(in: app)
+        let restored = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Lake weekend revised")).firstMatch
+        XCTAssertTrue(restored.waitForExistence(timeout: shellTimeout)); restored.tap()
+        XCTAssertTrue(app.navigationBars["Lake weekend revised"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["€350.25"].waitForExistence(timeout: shellTimeout))
+        app.buttons["native.overview.trip.edit"].tap()
+        for (field, value) in [("name", "Lake weekend revised"), ("budget", "350.25")] {
+            let input = app.textFields["native.overview.trip." + field]
+            revealOverviewEditor(input, editor: editor, in: app)
+            XCTAssertEqual(input.value as? String, value, "Accepted trip edits must survive relaunch.")
+        }
+        revealOverviewEditor(link, editor: editor, in: app); link.tap()
+        let restoredSource = app.switches[sourceIdentity]
+        XCTAssertTrue(restoredSource.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(
+            restoredSource.value as? String, "1", "The same accepted event must remain linked after relaunch.")
+        capture(app, name: "Native trip retains edited budget and accepted event link")
+    }
+
+    func testWorkInsightEditedInputsAndCalculatedHoursSurviveRelaunch() async {
+        let arguments = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        let app = launchShell(arguments)
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        let insight = app.buttons["native.overview.insight.open"]
+        revealNativeOverview(insight, in: app); insight.tap()
+        XCTAssertTrue(app.buttons["native.overview.insight.edit"].waitForExistence(timeout: shellTimeout))
+        app.buttons["native.overview.insight.edit"].tap()
+        let editor = "native.overview.insight.editor"
+        for (field, value) in [("name", "Studio laptop"), ("cost", "900"), ("pay", "3000"), ("paidHours", "120")] {
+            enterOverviewText(value, field: "native.overview.insight." + field, editor: editor, in: app)
+        }
+        await saveOverviewEditor("native.overview.insight.save", editor: editor, in: app)
+        let hours = app.shellElement("native.overview.insight.hours")
+        XCTAssertTrue(hours.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForShell(hours, property: "label", equals: "36"))
+        app.terminate(); app.launchArguments = arguments; app.launch()
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        revealNativeOverview(insight, in: app)
+        XCTAssertTrue(insight.label.contains("Studio laptop")); insight.tap()
+        XCTAssertTrue(hours.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForShell(hours, property: "label", equals: "36"))
+        app.buttons["native.overview.insight.edit"].tap()
+        for (field, value) in [("name", "Studio laptop"), ("cost", "900"), ("pay", "3000"), ("paidHours", "120")] {
+            let input = app.textFields["native.overview.insight." + field]
+            revealOverviewEditor(input, editor: editor, in: app)
+            XCTAssertEqual(input.value as? String, value, "Accepted work-equivalent inputs must survive relaunch.")
+        }
+        capture(app, name: "Native work equivalent retains supplied inputs and exact 36 hours")
+    }
+
     func testDemoRussianLargestTextAndHiddenAmounts() {
         let app = launchShell(
             ShellLaunch.russian + ShellLaunch.largestText
@@ -277,5 +361,45 @@ final class NativeOverviewTests: XCTestCase {
         guard ready else { return }
         save.tap()
         XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
+    }
+}
+
+@MainActor
+private extension NativeOverviewTests {
+    func openOverviewTrips(in app: XCUIApplication) {
+        let trips = app.buttons["native.overview.trips.open"]
+        revealNativeOverview(trips, in: app); trips.tap()
+        XCTAssertTrue(app.buttons["native.overview.trip.new"].waitForExistence(timeout: shellTimeout))
+    }
+
+    func revealOverviewEditor(_ element: XCUIElement, editor: String, in app: XCUIApplication) {
+        let form = app.shellElement(editor)
+        XCTAssertTrue(form.waitForExistence(timeout: shellTimeout))
+        for _ in 0..<8 where !element.isHittable { form.swipeUp() }
+        XCTAssertTrue(element.exists && element.isHittable)
+    }
+
+    func enterOverviewText(
+        _ value: String, field: String, editor: String, in app: XCUIApplication, replacing: Bool = true
+    ) {
+        let input = app.textFields[field]
+        revealOverviewEditor(input, editor: editor, in: app); input.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
+        if replacing {
+            input.press(forDuration: 1)
+            let selectAll = app.menuItems["Select All"]
+            XCTAssertTrue(selectAll.waitForExistence(timeout: shellTimeout)); selectAll.tap()
+        }
+        input.typeText(value)
+        XCTAssertEqual(input.value as? String, value)
+    }
+
+    func saveOverviewEditor(_ saveID: String, editor: String, in app: XCUIApplication) async {
+        let save = app.buttons[saveID]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready); guard ready else { return }; save.tap()
+        XCTAssertTrue(
+            app.shellElement(editor).waitForNonExistence(timeout: shellTimeout),
+            "The editor dismisses only after durable Overview acceptance.")
     }
 }
