@@ -28,3 +28,10 @@ Declined findings are listed here with the reason.
 - Fix: see the handoff section of 2026-10-14. The page text of the route (who receives the data) stays on the route line; the old note "Review the selected data before you send a question." is gone from the page (the review sheet says it before every send). The dead key "On this iPhone. Nothing leaves your device." was removed.
 - Green: the audit module (5 tests); p1, signature, settings, actions, localization, orbs, test_ai_session_workflows (its four controls are now opened through the Settings AI page: the `axs` helper), provider_action, design_audit_p1 and p2 pass.
 - Render: `.local-output/fix-as/ai-base.png` (before, route off), `ai-after.png` (device route, L), `ai-after-xxl.png` (RU, xxL); 0 audit findings. The two suggestions and the composer are above the fold at xxL.
+
+## AS-4 Personal facts hub
+
+- Red: `test_the_personal_facts_hub_opens_with_a_setup_card_that_names_the_missing_basis` (no card, ten flat rows, "Unavailable" on both pages) and `test_a_profile_replaces_the_setup_card_with_the_fact` (a profile built through the real flow; the Income distribution row had no band) in `test_root_mockup_audit_oct14_as.py`.
+- Fix: see the handoff section of 2026-10-14.
+- Green: the audit module (7 tests); `test_statistical_fact_workflows` passes.
+- Render: `.local-output/fix-as/sa-hub-before.png`, `sa-rank-before.png`, `sa-reach-before.png`, `sa-hub-after.png`, `sa-rank-after.png` (RU, xxL); the render audit reports 0 findings after the banner action rule (it reported a 21 pt target on the first render).

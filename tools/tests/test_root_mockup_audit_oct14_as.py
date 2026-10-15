@@ -6,6 +6,9 @@ import re
 import subprocess
 import unittest
 
+from test_root_mockup_p1 import browser
+from test_statistical_fact_workflows import RANK_SETUP
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MOCKUP = pathlib.Path(os.environ.get("MOCKUP_PATH", ROOT / "docs/design/mockups/root-screens.html"))
 RUNTIME = ROOT / "tools/tests/mockup_runtime.cjs"
@@ -138,6 +141,31 @@ class AuditOct14AnalyticsSystemTests(unittest.TestCase):
             for (const w of ['Model choice', 'Profile detail', 'Usage and limits', 'Periodic reviews', 'Standard model']) assert.ok(settings.includes(w), 'Settings holds: ' + w + ' ' + settings.slice(0, 200));
             assert.ok(!settings.includes('Grounded review model'), 'the model has a plain name');
         """)
+
+    # AS-4
+    def test_the_personal_facts_hub_opens_with_a_setup_card_that_names_the_missing_basis(self):
+        self.assert_script("""
+            run("S.screen='analytics'; handleAction('sa-hub', null)");
+            const card = q('#scroll .rec-note');
+            assert.ok(card && /comparison profile/i.test(card.textContent) && q('#scroll .rec-note [data-action="sa-new-profile"]'), 'with no profile: one setup card that names the missing basis and offers its setup');
+            const html = q('#scroll').innerHTML;
+            assert.ok(html.indexOf('rec-note') < html.indexOf('data-action="sa-rank:income"'), 'the card comes first');
+            assert.ok(/class="gh"[^>]*>Facts|>Facts</.test(html) && /Setup/.test(text('#scroll')), 'facts and setup are two groups: ' + text('#scroll'));
+            for (const route of ['sa-rank:income', 'sa-reach']) {
+              run("handleAction('" + route + "', null)");
+              const t = text('#scroll');
+              assert.ok(!/Unavailable/.test(t), route + ': no bare Unavailable: ' + t);
+              assert.ok(q('#scroll .rec-note [data-action="sa-new-profile"]'), route + ': the gap card offers the setup');
+            }
+        """)
+
+    def test_a_profile_replaces_the_setup_card_with_the_fact(self):
+        data = browser(RANK_SETUP + """
+stats();fetchSeries('income-ge');profileIncome();run("handleAction('sa-hub', null)");
+console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()}));
+""")
+        self.assertFalse(data['card'], 'a profile exists: no setup card')
+        self.assertRegex(data['text'], r'Income distribution\S*\d+(?:[.,]\d+)?(?:–\d+(?:[.,]\d+)?)?%', 'the Income distribution row carries its band')
 
 
 if __name__ == "__main__":
