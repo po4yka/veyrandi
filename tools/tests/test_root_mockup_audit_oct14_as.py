@@ -241,6 +241,25 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
         css = MOCKUP.read_text(encoding="utf-8")
         self.assertNotIn("--c-income:", css, "income has no category color token")
 
+    # AS-9
+    def test_the_face_id_caption_follows_the_switch(self):
+        self.assert_script("""
+            for (const lang of ['en', 'ru']) {
+              run("S.lang='" + lang + "'; ST.lock.on=false; S.screen='analytics'; render(); handleAction('st-open', null); handleAction('st-page:privacy', null)");
+              const off = text('[role="dialog"]');
+              run("handleAction('st-toggle:lock', null)");
+              const on = text('[role="dialog"]');
+              assert.ok(run('ST.lock.on'), lang + ': the switch is on');
+              const caption = (t) => (t.match(/(?:Require Face ID|Запрашивать Face ID)(.*?)(?:Lock after leaving|Lock Screen|Блокировать|Экран блокировки)/s) || [])[1] || '';
+              assert.notEqual(caption(off), caption(on), lang + ': the caption changes with the switch: ' + caption(off));
+              if (lang === 'en') {
+                assert.ok(/opens without Face ID/.test(caption(off)) && !/Normal opening/.test(caption(off)), 'off: ' + caption(off));
+                assert.ok(/Face ID or the passcode opens the app/.test(caption(on)), 'on: ' + caption(on));
+              }
+              run("ST.lock.on=false");
+            }
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

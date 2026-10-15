@@ -15,7 +15,7 @@
 
 - [x] 3.1 AS-7 Settings values break mid-word
 - [x] 3.2 AS-8 Income chip mark
-- [ ] 3.3 AS-9 Face ID switch caption
+- [x] 3.3 AS-9 Face ID switch caption
 - [ ] 3.4 AS-10 Restore group header
 - [ ] 3.5 AS-11 Browser selects
 - [ ] 3.6 AS-12 Connections glyphs

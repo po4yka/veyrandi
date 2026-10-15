@@ -56,3 +56,8 @@ Declined findings are listed here with the reason.
 - Red: `test_the_income_chip_takes_the_positive_tone_because_no_income_category_token_exists`: `echip('income')` and `chip('income', 'Income')` referenced `var(--c-income)` in both chip styles, and the sticker face took `--fb:var(--c-income)`.
 - Fix: see the handoff section of 2026-10-14.
 - Green: the audit module. Color gates: see the closing checks.
+
+## AS-9 The Face ID switch caption
+
+- Red: `test_the_face_id_caption_follows_the_switch` (EN and RU): the caption read "Normal opening is the default. Turning this off asks for Face ID or the passcode." with the switch off and with it on.
+- Fix: see the handoff section of 2026-10-14. Green: the audit module.
