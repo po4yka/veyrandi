@@ -15,7 +15,7 @@
 - [x] 2.4 CC-09: the sticker capsule on Paper has a visible boundary.
 - [x] 2.5 CC-15: a long category name keeps its sticker tile in a page title.
 - [x] 2.6 CC-18, CC-19: the lari sign and the chip baselines.
-- [ ] 2.7 CC-20: the card height does not jump when amounts are hidden.
+- [x] 2.7 CC-20: the card height does not jump when amounts are hidden. Declined: the hidden sentence is a different, shorter sentence (DESIGN.md section 4); the card height is an open owner decision in DESIGN.md section 15.
 
 ## 3. Copy and review layer
 

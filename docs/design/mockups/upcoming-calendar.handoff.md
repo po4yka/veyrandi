@@ -366,7 +366,7 @@ Sources: `openspec/changes/archive/2026-10-15-rebuild-color-system/` (design D1 
 
 ## Design audit of 2026-10-14 (WC-03 to WC-30)
 
-Change: [fix-design-audit-widgets-calendar](../../../openspec/changes/fix-design-audit-widgets-calendar/proposal.md). Each subsection names its findings. The tests are in `tools/tests/test_calendar_audit_oct14.py`; they read generated content and labels, not layout.
+Change: [fix-design-audit-widgets-calendar](../../../openspec/changes/archive/2026-10-15-fix-design-audit-widgets-calendar/proposal.md). Each subsection names its findings. The tests are in `tools/tests/test_calendar_audit_oct14.py`; they read generated content and labels, not layout.
 
 ### Charge stream marks (WC-03)
 

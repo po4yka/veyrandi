@@ -2,7 +2,7 @@
 
 ## Context
 
-The iPad lane changed `docs/design/mockups/root-screens.html` and listed its values in the 2026-10-14 section of `root-screens.handoff.md` and in `openspec/changes/fix-design-audit-ipad/evidence.md`. Each value is checked against the mockup source before it enters the contract (`IPD_COL_MIN`, `ipdCap`, `ipdTileCols`, `ipdKeyCommands`, the sidebar and scrim rules).
+The iPad lane changed `docs/design/mockups/root-screens.html` and listed its values in the 2026-10-14 section of `root-screens.handoff.md` and in `openspec/changes/archive/2026-10-15-fix-design-audit-ipad/evidence.md`. Each value is checked against the mockup source before it enters the contract (`IPD_COL_MIN`, `ipdCap`, `ipdTileCols`, `ipdKeyCommands`, the sidebar and scrim rules).
 
 ## Decisions
 
