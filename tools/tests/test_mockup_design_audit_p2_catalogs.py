@@ -206,7 +206,7 @@ return { chips: s.chips, lead: s.lead, dark: s.dark, sticker: s.sticker, ink, ha
         readme = (ROOT / 'docs/design/README.md').read_text()
         self.assertIn('| `mode` | `light`, `dark` |', readme)
         self.assertNotIn('also accept `ink`', readme)
-        self.assertIn('`chips`, `lead`, `card`, and\n`width` on the card catalogs', readme)
+        self.assertIn('`chips`, `lead`, `card`, `width`, and `show` (`all` or `decided`) on the card catalogs', ' '.join(readme.split()))
         index = (ROOT / 'docs/design/index.html').read_text()
         self.assertIn("keys: 'chips=sticker' }, b: { label: 'Tile, the proposal', keys: 'chips=tile' }", index)
         self.assertNotIn("keys: 'sticker=", index)
