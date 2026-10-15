@@ -17,17 +17,17 @@
 
 ## 4. Purchase decisions
 
-- [ ] 4.1 R2F-08 (purchase forms): grouped native forms with plain labels and no seconds.
-- [ ] 4.2 R2F-09: hide actions and fields that cannot apply (Compare options, Decide now).
-- [ ] 4.3 R2F-11: per-plan page with its own facts and an estimate caption.
-- [ ] 4.4 R2F-22: purchase hub leads with the state; app-format dates; labeled counts.
+- [x] 4.1 R2F-08 (purchase forms): grouped native forms with plain labels and no seconds.
+- [x] 4.2 R2F-09: hide actions and fields that cannot apply (Compare options, Decide now).
+- [x] 4.3 R2F-11: per-plan page with its own facts and an estimate caption.
+- [x] 4.4 R2F-22: purchase hub leads with the state; app-format dates; labeled counts.
 
 ## 5. Jobs
 
-- [ ] 5.1 R2F-02: job detail without a gross and net difference.
-- [ ] 5.2 R2F-03: shift history rows in the app date format.
-- [ ] 5.3 R2F-23: inline title is the job name; estimated net pay carries "≈" and a period.
-- [ ] 5.4 R2F-08 (job forms) and R2F-09 (hourly shift form): grouped forms with only the fields of the pay basis.
+- [x] 5.1 R2F-02: job detail without a gross and net difference.
+- [x] 5.2 R2F-03: shift history rows in the app date format.
+- [x] 5.3 R2F-23: inline title is the job name; estimated net pay carries "≈" and a period.
+- [x] 5.4 R2F-08 (job forms) and R2F-09 (hourly shift form): grouped forms with only the fields of the pay basis.
 
 ## 6. Final checks
 

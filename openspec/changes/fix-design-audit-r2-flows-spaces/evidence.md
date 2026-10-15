@@ -18,3 +18,11 @@ Production TDD is not applicable to this offline artifact. Node VM tests in `too
 - Renders `.local-output/fix-r2f/join-prev.png`, `join-prev-ru-xxl.png`, `viewer-members.png`, `sync-conflict.png`: no render-audit findings.
 - The empty read-only space text no longer repeats the status line (R2F-07): it says "Ask the owner for edit access."
 - No shared-space fixture with records was added: none of the owned findings needs it (the Viewer members page renders on the Home space with a role change in the test).
+
+## R2F-02, R2F-03, R2F-23 (jobs), R2F-08, R2F-09 (forms), R2F-11, R2F-22 (purchase decisions)
+
+- New tests in `test_root_mockup_audit_oct15_r2f.py` (11 passed): `test_job_detail_separates_gross_net_and_receipts` (Decimal expectation: 21.75 paid hours at 25.00 gives gross 543.75, net 435.00, deductions 108.75), `test_shift_form_follows_the_pay_basis_in_grouped_rows`, `test_purchase_forms_are_grouped_and_ask_only_what_applies`, `test_compare_options_needs_two_options`, `test_purchase_plan_page_and_hub`.
+- Existing modules after the fixture rows and form changes: `test_*workflows.py` 228 passed (includes purchase decisions, capital and life), `test_root_mockup_p1.py` 551 passed, `test_root_mockup_settings.py` 92 passed.
+- Renders in `.local-output/fix-r2f/`: `job-detail.png`, `job-detail-ru.png`, `job-shift-form.png`, `job-shift-dark.png`, `pd-check.png`, `pd-check-ru-xxl.png`, `pd-decide.png`, `px-cmp.png`, `pd-hub.png`, `pd-plan.png`. The render audit reports no finding on these states except `truncated` on the title "Планирование" of the screen behind the RU xxL sheet (not part of this lane).
+- Fixture rows added: job `lf-studio` and options and a wait on plan `ps-1` (see the handoff section of 2026-10-15). All 228 workflow tests still pass with them.
+- Declined: none. R2F-08 covers the purchase and job forms only; the other life forms keep the plain builder (hand-off).

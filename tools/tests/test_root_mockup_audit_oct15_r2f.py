@@ -1,5 +1,6 @@
 """Design audit round 2 of 2026-10-15, flows and sheets (R2F): template checks of the fixes; this does not render a browser."""
 import json
+from decimal import Decimal
 import os
 import pathlib
 import subprocess
@@ -110,4 +111,89 @@ class AuditOct15FlowsTests(unittest.TestCase):
             run("hiddenAmounts = true; render()");
             click('st-open'); click('st-page:sync');
             assert.ok(!/1,150|1,250|1,200/.test(dialog()), 'hidden mode masks the earlier value: ' + dialog());
+        """)
+
+    # R2F-02, R2F-03, R2F-23: the job detail never mixes gross and net, shows dates in the app format, and names the job
+    def test_job_detail_separates_gross_net_and_receipts(self):
+        # independent expectation: (7.5 + 6 + 8.25) paid hours at 25.00 an hour, 20 percent deductions
+        hours = Decimal("7.5") + Decimal("6") + Decimal("8.25")
+        gross = hours * Decimal("25.00")
+        net = gross * Decimal("0.8")
+        self.assertEqual((gross, net, gross - net), (Decimal("543.75"), Decimal("435.00"), Decimal("108.75")))
+        self.assert_script("""
+            run("UI.page='lf-detail:job|lf-studio'; render()");
+            const body = flat('#scroll');
+            assert.ok(/Gross estimate\\s*≈ €543\\.75/.test(body) && /Deductions\\s*≈ €108\\.75/.test(body) && /Net estimate\\s*≈ €435\\.00/.test(body), body);
+            assert.ok(/Recorded receipts\\s*€0\\.00/.test(body) && /Still to receive\\s*≈ €435\\.00/.test(body), body);
+            assert.ok(!/Difference/.test(body), 'no difference that mixes gross and net');
+            assert.ok(q('.hero .approx'), 'the hero carries the estimate mark');
+            assert.ok(body.includes('Net pay · 15–22 Sep · Estimate'), 'the caption names the period and says Estimate once: ' + body);
+            assert.ok(/Tue 15 Sep, 09:00 to 17:00\\s*≈ €150\\.00/.test(body) && /Tue 22 Sep, 09:00 to 18:00\\s*≈ €165\\.00/.test(body), body);
+            assert.ok(!/\\d{4}-\\d{2}-\\d{2}T/.test(body), 'no ISO time in the page');
+            assert.equal(q('.toolbar .ttl b').textContent, 'Studio shifts', 'the inline title is the job');
+            run("UI.page='lf-list:job'; render()");
+            assert.ok(/Studio shifts\\s*Net pay · 15–22 Sep.*≈ €435\\.00/.test(flat('#scroll')), flat('#scroll'));
+            run("S.lang='ru'; UI.page='lf-detail:job|lf-studio'; render()");
+            assert.ok(/Смены в студии/.test(flat('#scroll')) && /вт, 15 сент\\., 09:00 до 17:00/.test(flat('#scroll')), flat('#scroll'));
+        """)
+
+    # R2F-08, R2F-09: a shift asks only for what its pay basis uses, in grouped rows with a native date picker
+    def test_shift_form_follows_the_pay_basis_in_grouped_rows(self):
+        self.assert_script("""
+            run("UI.page='lf-detail:job|lf-studio'; render()"); run("ACTION_HANDLERS['lf-action']('shift|lf-studio')");
+            const ids = () => qa('.fcell input, .fcell select').map((x) => x.id);
+            assert.deepEqual(ids(), ['lf-start', 'lf-end', 'lf-break', 'lf-overtime', 'lf-multiplier', 'lf-note']);
+            assert.equal(q('#lf-start').getAttribute('type'), 'datetime-local');
+            assert.equal(q('#lf-start').getAttribute('step'), null, 'the picker shows no seconds');
+            assert.ok(!qa('.rec-field').length, 'no plain label-over-field rows');
+            assert.ok(/More options/.test(dialog()) && !/UTC/.test(dialog()), dialog());
+            run("closeSheet(true); LF.draft = null; lfRows('job', 'personal').push({ id: 'lf-piece', key: 'personal', name: 'Pieces', cur: 'EUR', terms: [{ date: '2026-09-01', amount: 500, deduction: 0, basis: 'piece', cur: 'EUR', hours: null }], order: 1, note: '', shifts: [], receipts: [], rev: 0 }); ACTION_HANDLERS['lf-action']('shift|lf-piece')");
+            assert.deepEqual(ids(), ['lf-start', 'lf-end', 'lf-break', 'lf-pieces', 'lf-note']);
+            run("closeSheet(true); LF.draft = null; lfRows('job', 'personal').push({ id: 'lf-fixed', key: 'personal', name: 'Fixed', cur: 'EUR', terms: [{ date: '2026-09-01', amount: 5000, deduction: 0, basis: 'fixed', cur: 'EUR', hours: null }], order: 2, note: '', shifts: [], receipts: [], rev: 0 }); ACTION_HANDLERS['lf-action']('shift|lf-fixed')");
+            assert.deepEqual(ids(), ['lf-start', 'lf-end', 'lf-break', 'lf-periods', 'lf-note']);
+        """)
+
+    # R2F-08, R2F-09: the purchase check is one grouped form; Decide now starts with no decision and shows days only for Wait longer
+    def test_purchase_forms_are_grouped_and_ask_only_what_applies(self):
+        self.assert_script("""
+            run("UI.page='pd-plan:ps-1'; render()"); run("ACTION_HANDLERS['pd-check']()");
+            assert.ok(!qa('.rec-field').length && qa('.fcell').length >= 8, 'grouped rows');
+            const more = dialog().split('More options')[1] || '';
+            assert.ok(/Product link/.test(more) && /Note/.test(more) && !/optional/.test(dialog()), dialog());
+            run("closeSheet(true); PD.draft = null; ACTION_HANDLERS['pd-decide']('ps-1')");
+            assert.equal(q('#pd-outcome').value, '', 'no decision is preselected');
+            assert.ok(!q('#pd-extra'), 'no extra days before Wait longer');
+            assert.ok(/Choose a decision/.test(dialog()), 'Review waits for a choice: ' + dialog());
+            q('#pd-outcome').value = 'extend'; run("REC_FIELD['pd-outcome'](document.getElementById('pd-outcome'))");
+            assert.ok(q('#pd-extra'), 'the days appear for Wait longer');
+        """)
+
+    # R2F-09: Compare plan options needs two options
+    def test_compare_options_needs_two_options(self):
+        self.assert_script("""
+            run("UI.page='plan:ps-1'; render()");
+            assert.ok(q('[data-action="px-open:compare|ps-1"]'), 'the fixture plan has two options');
+            run("pxGet('ps-1').options.pop(); render()");
+            assert.ok(!q('[data-action="px-open:compare|ps-1"]') && q('[data-action="px-open:option|ps-1"]'), 'one option: no comparison, Add option stays');
+            run("pxGet('ps-1').options.length = 0; render()");
+            assert.ok(!q('[data-action="px-open:compare|ps-1"]'));
+        """)
+
+    # R2F-11, R2F-22: the plan page carries its own facts; the hub leads with the state and shows no zero figures
+    def test_purchase_plan_page_and_hub(self):
+        self.assert_script("""
+            run("UI.page='pd-plan:ps-1'; render()");
+            const plan = flat('#scroll');
+            assert.ok(q('.hero .approx') && /Estimate · Purchase price/.test(plan), 'the price is marked and captioned: ' + plan);
+            assert.ok(!/Not spent|Moved to goals/.test(plan), 'the hub totals stay on the hub');
+            assert.ok(/Started\\s*Tue 22 Sep, 09:00/.test(plan) && /Wait until\\s*Tue 29 Sep, 09:00/.test(plan), plan);
+            assert.ok(!/\\d{4}-\\d{2}-\\d{2}T/.test(plan));
+            run("UI.page='pd-hub'; render()");
+            const hub = flat('#scroll');
+            assert.ok(/1 purchase waiting · next ends Tue 29 Sep/.test(hub), hub);
+            assert.ok(!/€0\\.00/.test(hub), 'no zero figures before a decision: ' + hub);
+            run("pdPlans()[0].wait = null; render()");
+            assert.ok(/Nothing waiting/.test(flat('#scroll')));
+            run("UI.page='pd-reviews'; render()");
+            assert.ok(/Review on (Mon|Tue|Wed|Thu|Fri|Sat|Sun) \\d+ Oct/.test(flat('#scroll')), 'review date in the app format: ' + flat('#scroll'));
         """)
