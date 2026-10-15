@@ -51,3 +51,9 @@ Observed green:
 - The three original browser methods pass unchanged sequentially before the helper correction in 33.278 seconds (`browser-original-three.log`), then again after it in 119.046 seconds (`browser-fixed-three.log`). No retries or assertion changes. The latter eight actual launches all returned zero, with durations 12.977–17.117 seconds; captured stderr includes display/GPU warnings. Both per-launch JSONL files remain candidate artifacts. These serial passes do not establish the initial failure cause or a complete full-check pass.
 
 Strict OpenSpec and diff/patch checks pass. The full current Main gate remains Root-owned and pending for the integrated correction. No compiler, device or parent-index action was performed.
+
+## Deterministic lifecycle fixture startup
+
+The aggregate check exposed two synthetic fixture failures before their asserted process outcomes: a 0.1-second deadline expired before exit 7, and the timeout test could fire before its owned descendant wrote its PID. The capacity outcome matrix now controls process outcomes and its clock while retaining actual slot acquisition/release assertions. The lifetime fixture waits for a bounded explicit startup signal before injecting the original timeout; launcher/descendant cleanup and unrelated-process survival still use actual processes. Real-clock admission and eight-process/four-slot tests remain unchanged.
+
+Focused capacity and ownership regressions passed: 15 tests. These changes repair fixture preconditions; they do not establish a Chrome shutdown fix or a complete aggregate pass. Production deadlines and retry behavior are unchanged.

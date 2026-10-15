@@ -3,6 +3,7 @@ import html
 import json
 import os
 import pathlib
+import selectors
 import signal
 import subprocess
 import sys
@@ -108,13 +109,38 @@ class ChromeProcessLifetimeTests(unittest.TestCase):
             launcher = folder / 'browser'
             launcher.write_text(
                 '#!/bin/bash\nsleep 60 &\n'
-                f'echo $! > "{child_pid}"\nwait\n')
+                f'echo $! > "{child_pid}"\necho ready\nwait\n')
             launcher.chmod(0o755)
             unrelated = subprocess.Popen([sys.executable, '-c', 'import time;time.sleep(60)'],
                                          start_new_session=True)
+            launch = subprocess.Popen
+            processes = []
+
+            def start_owned(command, **options):
+                process = launch(command, **options)
+                processes.append(process)
+
+                def timeout_after_startup(*, timeout):
+                    self.assertEqual(timeout, 1)
+                    with selectors.DefaultSelector() as ready:
+                        ready.register(process.stdout, selectors.EVENT_READ)
+                        self.assertTrue(ready.select(timeout=10), 'Owned launcher did not reach its startup barrier.')
+                        self.assertEqual(process.stdout.readline().strip(), 'ready')
+                    self.assertTrue(child_pid.exists(), 'Owned child must start before timeout injection.')
+                    raise subprocess.TimeoutExpired(command, timeout)
+
+                process.communicate = timeout_after_startup
+                return process
+
             try:
-                with self.assertRaises(subprocess.TimeoutExpired):
-                    chrome_process.run_chrome([str(launcher)], profile=folder / 'profile', timeout=1)
+                with mock.patch.object(chrome_capacity, 'LEASE_DIRECTORY', folder / 'leases'), \
+                        mock.patch.object(chrome_process.time, 'monotonic', return_value=0), \
+                        mock.patch.object(chrome_process.subprocess, 'Popen', side_effect=start_owned):
+                    with self.assertRaises(subprocess.TimeoutExpired) as failure:
+                        chrome_process.run_chrome([str(launcher)], profile=folder / 'profile', timeout=1)
+                self.assertEqual(failure.exception.timeout, 1)
+                self.assertEqual(len(processes), 1)
+                self.assertIsNotNone(processes[0].returncode, 'Owned launcher must be reaped.')
                 self.assertIsNone(unrelated.poll())
                 self.assertTrue(child_pid.exists(), 'Owned child must start before the timeout.')
                 pid = int(child_pid.read_text())

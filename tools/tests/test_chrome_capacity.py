@@ -177,16 +177,44 @@ class ChromeCapacityRecoveryTests(unittest.TestCase):
         self.assert_slots_free()
 
     def test_success_failure_timeout_and_spawn_error_release_every_slot(self):
-        for body, expected in [('echo success', None), ('exit 7', subprocess.CalledProcessError),
-                               ('exec sleep 60', subprocess.TimeoutExpired), (None, FileNotFoundError)]:
-            with self.subTest(body=body):
-                command = [self.executable(body)] if body is not None else [str(self.folder / 'missing')]
-                if expected:
-                    with self.assertRaises(expected):
-                        chrome_process.run_chrome(command, profile=self.folder / 'profile', timeout=0.1)
-                else:
-                    self.assertEqual(chrome_process.run_chrome(
-                        command, profile=self.folder / 'profile', timeout=3).returncode, 0)
+        for outcome in ['success', 'failure', 'timeout', 'spawn error']:
+            with self.subTest(outcome=outcome):
+                command = ['controlled-browser']
+                process = mock.Mock(pid=54321, returncode=7 if outcome == 'failure' else 0)
+                process.communicate.return_value = ('original output', 'original error')
+                timeout = subprocess.TimeoutExpired(command, 0.1)
+                spawn_error = FileNotFoundError('controlled missing browser')
+                if outcome == 'timeout':
+                    process.communicate.side_effect = timeout
+                with mock.patch.object(chrome_process.time, 'monotonic', return_value=0), \
+                        mock.patch.object(chrome_process.subprocess, 'Popen', return_value=process) as launch, \
+                        mock.patch.object(chrome_process.os, 'killpg') as cleanup:
+                    if outcome == 'spawn error':
+                        launch.side_effect = spawn_error
+                        with self.assertRaises(FileNotFoundError) as error:
+                            chrome_process.run_chrome(command, profile=self.folder / 'profile', timeout=0.1)
+                        self.assertIs(error.exception, spawn_error)
+                        process.communicate.assert_not_called()
+                        cleanup.assert_not_called()
+                    elif outcome == 'timeout':
+                        with self.assertRaises(subprocess.TimeoutExpired) as error:
+                            chrome_process.run_chrome(command, profile=self.folder / 'profile', timeout=0.1)
+                        self.assertIs(error.exception, timeout)
+                    elif outcome == 'failure':
+                        with self.assertRaises(subprocess.CalledProcessError) as error:
+                            chrome_process.run_chrome(command, profile=self.folder / 'profile', timeout=0.1)
+                        self.assertEqual(error.exception.returncode, 7)
+                        self.assertEqual(error.exception.stdout, 'original output')
+                        self.assertEqual(error.exception.stderr, 'original error')
+                    else:
+                        result = chrome_process.run_chrome(command, profile=self.folder / 'profile', timeout=0.1)
+                        self.assertEqual((result.returncode, result.stdout, result.stderr),
+                                         (0, 'original output', 'original error'))
+                    launch.assert_called_once()
+                    if outcome != 'spawn error':
+                        process.communicate.assert_called_once_with(timeout=0.1)
+                        cleanup.assert_called_once_with(process.pid, signal.SIGKILL)
+                        process.wait.assert_called_once()
                 self.assert_slots_free()
 
     def test_denied_group_cleanup_releases_the_lease_without_hiding_failure(self):
