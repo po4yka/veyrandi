@@ -682,15 +682,15 @@ console.log(JSON.stringify({fill: card.querySelectorAll('.ftrk i').length, hero:
         data = browser("""
 const sec = page.document.querySelector('section[aria-label="Insights"]');
 const rows = sec.querySelectorAll('.an-fact-rows .row');
-console.log(JSON.stringify({card: sec.querySelectorAll('.fcard').length, rows: rows.map(r => [r.querySelector('.t').textContent, r.querySelector('.amt .a').textContent, r.querySelectorAll('.g.tile').length]),
+console.log(JSON.stringify({card: sec.querySelectorAll('.fcard').length, rows: rows.map(r => [r.querySelector('.t').textContent, (r.querySelector('.amt .a')?.textContent ?? ''), r.querySelectorAll('.g.tile').length]),
   header: sec.querySelector('.sh').textContent, dots: sec.querySelectorAll('.nmark').length, lightbulb: sec.innerHTML.includes('lightbulb')}));
 page.run("AN.seen.add('laptop'); render()");
 const after = page.document.querySelector('section[aria-label="Insights"]');
-console.log(JSON.stringify({card: sec.querySelectorAll('.fcard').length, rows: rows.map(r => [r.querySelector('.t').textContent, r.querySelector('.amt .a').textContent, r.querySelectorAll('.g.tile').length]), header: sec.querySelector('.sh').textContent, dots: sec.querySelectorAll('.nmark').length, lightbulb: sec.innerHTML.includes('lightbulb'), after: after.querySelector('.sh').textContent, afterDots: after.querySelectorAll('.nmark').length}));
+console.log(JSON.stringify({card: sec.querySelectorAll('.fcard').length, rows: rows.map(r => [r.querySelector('.t').textContent, (r.querySelector('.amt .a')?.textContent ?? ''), r.querySelectorAll('.g.tile').length]), header: sec.querySelector('.sh').textContent, dots: sec.querySelectorAll('.nmark').length, lightbulb: sec.innerHTML.includes('lightbulb'), after: after.querySelector('.sh').textContent, afterDots: after.querySelectorAll('.nmark').length}));
 """, "S.screen = 'analytics'")
         self.assertEqual(data['card'], 1)
         # taste audit 2026-10-12: the 12-month plan with known price changes (MA-5) and no share insight beside the Categories list (MA-7)
-        self.assertEqual([[r[0].replace('New', ''), r[1]] for r in data['rows']], [['Subscriptions a year', '€787.44']])  # AS-14: September coverage is a status, not an insight
+        self.assertEqual([[r[0].replace('New', ''), r[1]] for r in data['rows']], [['Subscriptions a year', '€787.44'], ['Personal facts', '']])  # AS-14: September coverage is a status, not an insight; AS-15: Personal facts is a row of the block
         self.assertTrue(all(r[2] == 1 for r in data['rows']))
         self.assertFalse(data['lightbulb'])
         self.assertNotRegex(data['header'], r'\d+ new')  # AS-14: the header repeats nothing; each unopened insight carries one New mark
@@ -1114,7 +1114,7 @@ out.subs = text();
 console.log(JSON.stringify(out));
 """, "hiddenAmounts = true; S.screen = 'analytics'")
         self.assertEqual((data['fcard'], data['fill'], data['track'], data['story']), (1, 0, 1, 1))
-        self.assertEqual(len(data['rows']), 1)  # the share row names a category chosen by rank and its percent, so it does not show; the status row is not an insight (AS-14)
+        self.assertEqual(len(data['rows']), 2)  # the share row names a category chosen by rank and its percent, so it does not show; the status row is not an insight (AS-14); Personal facts is a row (AS-15)
         self.assertNotIn('Housing', data['screen'])
         self.assertNotRegex(data['screen'], r'€\d|\d\s?%|\d+\s?h\b')
         self.assertEqual(data['storyParas'], ['This story shows amounts. Amounts are hidden.'])

@@ -21,7 +21,7 @@
 - [x] 3.6 AS-12 Connections glyphs
 - [x] 3.7 AS-13 Places card
 - [x] 3.8 AS-14 Insights
-- [ ] 3.9 AS-15 Analytics row styles
+- [x] 3.9 AS-15 Analytics row styles
 - [ ] 3.10 AS-16 Setup
 - [ ] 3.11 AS-17 Review request sheet
 - [x] 3.12 AS-18 Compare sheet

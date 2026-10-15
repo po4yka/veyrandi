@@ -98,3 +98,8 @@ Declined findings are listed here with the reason.
 - Render: `tb-large.png`, `tb-compact-ru.png`, `tb-compact-scrolled.png`, `tb-xxl.png`, `tb-compact-xxl.png`: the first renders found a 39 pt "More" target and a 1 to 5 pt overlap with Add at the compact width in RU (fixed with `flex: none` and the smaller compact label); the remaining `truncated` finding for the hidden inline title at compact xxL RU is the same at the previous commit (`tb-compact-xxl-head.json`).
 - Declined: "A money comparison, not time lost." is a C5 negation shape, but DESIGN.md section 7 fixes this qualifier by owner decision (2026-10-04) and the Overview test guards it. Hand-off: DESIGN.md lane, if the owner wants a positive form.
 - Green: the audit module, signature, localization, taste_overview, audit_p3.
+
+## AS-15 Analytics uses three row styles below Reports
+
+- Red: `test_analytics_below_the_reports_header_uses_one_row_style` (two card groups of cells beside the rows, four plain-icon rows). Fix: see the handoff section of 2026-10-14. Older tests changed with it: signature (the Insights rows now include Personal facts).
+- Green: the audit module, signature, composition, actions, scenarios, statistical and purchase decision workflows. Render: `an-bottom.png` (before), `an-bottom-after.png`, `an-bottom-hidden.png` (0 audit findings).

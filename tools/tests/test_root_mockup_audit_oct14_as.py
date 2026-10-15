@@ -348,6 +348,21 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
             assert.ok(/paid hours/.test(card.querySelector('.fends').textContent), 'the bar end names the hours: ' + card.querySelector('.fends').textContent);
         """)
 
+    # AS-15
+    def test_analytics_below_the_reports_header_uses_one_row_style(self):
+        self.assert_script("""
+            run("S.screen='analytics'; render()");
+            const page_ = q('#scroll .page');
+            assert.equal(qa('#scroll .page .grp').length, 0, 'no card group of cells next to the rows');
+            const reports = q('section[aria-label="Reports"]');
+            const rows = reports.querySelectorAll('.rows .row');
+            assert.ok(rows.length >= 6, 'the report rows include Purchase reviews and Purchase patterns: ' + rows.length);
+            for (const r of rows) assert.ok(r.querySelector('.g.tile.neutral'), 'every report row leads with the neutral tile: ' + r.textContent.slice(0, 40));
+            const insights = q('section[aria-label="Insights"]');
+            assert.ok(/Personal facts/.test(insights.textContent) && insights.querySelector('[data-action="sa-hub"]'), 'Personal facts is a row of Insights');
+            for (const r of insights.querySelectorAll('.an-fact-rows .row')) assert.ok(r.querySelector('.g.tile'), 'the insight rows use the same tile');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

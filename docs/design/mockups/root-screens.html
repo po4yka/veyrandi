@@ -318,6 +318,7 @@ svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{f
 .g.tile{border-radius:13px;background:color-mix(in srgb,var(--cc) var(--tile-mix),var(--tile-surface,var(--bg)))}
 .g.ring{border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--cc)}
 .g.tile .lc,.g.ring .lc{width:22px;height:22px;stroke-width:2;color:var(--cc)}
+.g.tile .sf{font-size:20px;color:var(--cc)}
 .g.pos{--cc:var(--pos)}.lead .g.pos{--cc:var(--lead-pos)}
 .g.tile.neutral{--cc:var(--label);background:var(--fill2)}.lead .g.tile.neutral{--cc:var(--lead-ink);background:var(--lead-fill)}
 .g.ring.neutral{--cc:var(--neutral)}
@@ -4396,11 +4397,12 @@ function screenAnalytics() {
   </div>`;
   const insights = anInsightsSection(); /* LANE:analytics: the lead fact card and the fact rows route to their insight pages */
   const reports = sec({ title: 'Reports', chev: false, body: `<div class="rows">
-      ${row({ lead: `<div class="g">${sf('chart.bar')}</div>`, t: tr("Cash flow"), s: `${esc(scope.caption)} · ${msg('differenceValue', {amount:(recApprox(records) ? '≈\u00a0' : '') + fmt((actualSum(records,1)-actualSum(records,-1))/100,'EUR',{sign:true})})}`, route: 'analytics-flow' })}
-      ${row({ lead: `<div class="g">${sf('chart.pie')}</div>`, t: tr("Categories"), s: `${esc(scope.caption)} · ${cats.length ? msg('categoryLeads', {category:esc(categoryName(cats[0][0])),amount:fmt(cats[0][1])}) : tr('No recorded expense in this scope.')}`, route: 'analytics-categories' })}
-      ${row({ lead: `<div class="g">${sf('doc.text')}</div>`, t: tr("September story"), s: msg('anStoryRow', { date: anToday() }), route: 'story-page' })}
-      ${row({ lead: `<div class="g">${sf('map')}</div>`, t: tr('Places'), s: anPlacesLine(), route: 'places-page' })}
+      ${row({ lead: `<div class="g tile neutral">${sf('chart.bar')}</div>`, t: tr("Cash flow"), s: `${esc(scope.caption)} · ${msg('differenceValue', {amount:(recApprox(records) ? '≈\u00a0' : '') + fmt((actualSum(records,1)-actualSum(records,-1))/100,'EUR',{sign:true})})}`, route: 'analytics-flow' })}
+      ${row({ lead: `<div class="g tile neutral">${sf('chart.pie')}</div>`, t: tr("Categories"), s: `${esc(scope.caption)} · ${cats.length ? msg('categoryLeads', {category:esc(categoryName(cats[0][0])),amount:fmt(cats[0][1])}) : tr('No recorded expense in this scope.')}`, route: 'analytics-categories' })}
+      ${row({ lead: `<div class="g tile neutral">${sf('doc.text')}</div>`, t: tr("September story"), s: msg('anStoryRow', { date: anToday() }), route: 'story-page' })}
+      ${row({ lead: `<div class="g tile neutral">${sf('map')}</div>`, t: tr('Places'), s: anPlacesLine(), route: 'places-page' })}
       ${row({ lead: entityMark({ icon: 'luggage', neutral: true, ctx: true }), key: 'context:tbilisi-trip', t: tr("Trips and events"), s: tr("Tbilisi trip · planned") })}
+      ${AN_REPORT_ROWS.map(([icon, title, action]) => row({ lead: `<div class="g tile neutral">${lc(icon)}</div>`, t: tr(title), route: action })).join('')}
     </div>` });
   return `${lead}<div class="page">${insights}${reports}</div>`;
 }
@@ -5880,7 +5882,7 @@ const hiddenHeroInner = () => (S.lang === 'ru' ? '<span>••••</span><span
 function privateOverview() { return overviewScreen('hidden'); }
 /* hidden Analytics keeps the routes whose pages have a hidden variant: the Insights without the fact chosen by rank, and the story row */
 function privateAnalytics() {
-  const story = row({ lead: `<div class="g">${sf('doc.text')}</div>`, t: tr('September story'), s: msg('anStoryRow', { date: anToday() }), route: 'story-page' });
+  const story = row({ lead: `<div class="g tile neutral">${sf('doc.text')}</div>`, t: tr('September story'), s: msg('anStoryRow', { date: anToday() }), route: 'story-page' });
   return `${anInsightsSection()}${sec({ title: 'Reports', chev: false, body: `<div class="rows">${story}</div>` })}`;
 }
 function privateScreen() {
@@ -7063,6 +7065,8 @@ Object.assign(MESSAGES, {
 });
 
 /* --- shared helpers of the lane --- */
+/* the report rows that the lanes add after the built-in ones: [Lucide icon, title, route] (AS-15: one row style) */
+const AN_REPORT_ROWS = [];
 const AN = { ai: null, report: { period: true, account: null, category: null }, seen: new Set() };
 const AN_LAPTOP = { amount: 1600 }; /* the synthetic purchase cost; equivalents use the current net pay and the stated 160 paid hours */
 const AN_AI_EXAMPLE = [{ id: 'market', source: 'groceries', target: 'travel' }]; /* the Lari market record of 22 Sep: Groceries → Travel */
@@ -7154,6 +7158,7 @@ function anInsightRows(all = false) {
   const rows = [
     ...(all ? [laptop] : []),
     fact('subscriptions', tile('calendar-sync'), tr('Subscriptions a year'), tr('Next 12 months, with known price changes'), m(subPlanOf('personal').total / 100)),
+    row({ lead: `<div class="g tile neutral">${sf('chart.line.uptrend.xyaxis')}</div>`, t: tr('Personal facts'), route: 'sa-hub' }),
   ];
   return rows; /* no share insight: the Categories list on the same screen shows the largest share (taste audit 2026-10-12, MA-7) */
 }
@@ -7329,7 +7334,7 @@ function anStoryPage() {
     s.busiest ? row({ lead: anTile('calendar-range'), t: esc(s.busiest.dates), s: tr('Week with the most expense'), amt: m(s.busiest.expMinor / 100), chev: false }) : '',
   ].join('') : '';
   const days2 = !some ? '' : row({ lead: anTile('calendar-check'), t: tr('Days covered'), s: `${esc(anRecords(D.transactionCount))} · ${esc(msg('anDaysLeft', { count: days }))}`, amt: esc(msg('anStoryDays', { days: TODAY.d, total: s.total })), chev: false });
-  const report = row({ lead: `<div class="g">${sf('chart.bar')}</div>`, t: tr('Cash flow'), s: esc(dateRange(1, TODAY.d)), route: 'analytics-flow' });
+  const report = row({ lead: `<div class="g tile neutral">${sf('chart.bar')}</div>`, t: tr('Cash flow'), s: esc(dateRange(1, TODAY.d)), route: 'analytics-flow' });
   const sources = some ? sec({ title: 'Source records', chev: false, body: `<div class="rows">${rows}${days2}${report}</div>` }) : '';
   return `<div class="lead">${cover}</div><div class="page story">${paras}${sources}</div>`;
 }
@@ -20766,7 +20771,7 @@ function pdPatternsPage(){const {rows,groups}=pdPatternGroups(),small=pdRecords(
 Object.assign(PAGES,{'pd-reviews':{body:pdReviewsPage,toolbar:()=>backToolbar('Purchase reviews','pd-hub')},'pd-patterns':{body:pdPatternsPage,toolbar:()=>backToolbar('Purchase patterns','pd-hub')}});
 Object.assign(ACTION_HANDLERS,{'pd-reviews':()=>{UI.page='pd-reviews';UI.sheet=null;render();},'pd-patterns':()=>{UI.page='pd-patterns';UI.sheet=null;render();},'pd-record-review':(id,el)=>{if(pdActual(id)&&pdReviewRead(pdActual(id)).eligible)pdOpen('review',id,{},el);},'pd-record-return':(id,el)=>pdOpen('return',id,{},el),'pd-refund':(id,el)=>{if(pdActual(id)&&pdReviewRead(pdActual(id)).returnOpen){PD.draft=null;closeSheet(true);recOpenRefund(id,el);}},'pd-pattern-records':i=>{PD.records=PD.patternRows[i]||[];UI.page='pd-records';render();},'pd-small-records':()=>{PD.records=PD.smallRows||[];UI.page='pd-records';render();}});
 REC_RECORD_SECTIONS.push(r=>{if(!recIsSpend(r)||r.kind==='refund')return '';const v=pdReviewRead(r);return recGroup(esc(tr('Purchase review')),[...(v.eligible?[stCell('Worth it?',{value:esc(tr({worth:'Worth it',unsure:'Not sure','not-worth':'Not worth it'}[v.answer]||'Not answered')),sub:esc(tr('Review on')+' '+v.due),action:'pd-record-review:'+r.id})]:[]),stCell(v.returnBy?'Return by':'Add return date',{value:v.returnBy?esc(v.returnBy):undefined,sub:esc(v.refunded?tr('Refunded · reminder removed'):v.returnDue?tr('Reminder on')+' '+v.returnDue+' · '+esc(ST.notifTime||'09:00')+' · '+tr(v.returnDue<pdToday()?'In-app overdue summary':'Notification unavailable'):tr('A stated date, not proof of a return right')),action:'pd-record-return:'+r.id} )]);});
-const pdAnalyticsBase=screenAnalytics;screenAnalytics=()=>pdAnalyticsBase()+`<div class="page">${recGroup('',[stCell('Purchase reviews',{action:'pd-reviews'}),stCell('Purchase patterns',{action:'pd-patterns'})])}</div>`;
+AN_REPORT_ROWS.push(['receipt-text','Purchase reviews','pd-reviews'],['chart-line','Purchase patterns','pd-patterns']);
 Object.assign(RU_COPY,{'Worth it?':'Стоила того?','Worth it':'Стоила того','Not sure':'Не уверен','Not worth it':'Не стоила того','Choose an answer':'Выберите ответ','Add return date':'Добавить дату возврата','Choose an answer.':'Выберите ответ.','Return by · optional':'Вернуть до · необязательно','Return window':'Срок возврата','Return by':'Вернуть до','The return-by date is before the purchase date.':'Дата возврата раньше даты покупки.','Record a refund':'Записать возврат','Review on':'Отзыв на','Review settings':'Настройки отзывов','Time band':'Время суток','Days after income':'Дни после дохода','No time':'Нет времени','No income before':'Нет предшествующего дохода','8 or more':'8 и более','of 5 answers':'из 5 ответов','answers':'ответов','of':'из','Small purchases':'Небольшие покупки','Count and net total, not a savings projection':'Количество и чистая сумма, без прогноза накоплений','Add a commitment':'Добавить правило','Patterns describe answers. AI explanation is unavailable for this insight.':'Закономерности описывают ответы. Объяснение ИИ недоступно для этого вывода.','Purchase review':'Отзыв о покупке','Not answered':'Нет ответа','Refunded · reminder removed':'Возвращено · напоминание убрано','Reminder on':'Напоминание на','In-app overdue summary':'Просрочено · в приложении','A stated date, not proof of a return right':'Указанная дата, не подтверждение права на возврат'});
 
 function pdScope(r,kind,value){const values=String(value).split(',').map(x=>x.trim()).filter(Boolean);return kind==='category'?values.includes(r.category||r.cat):kind==='payee'?values.includes(payeeOf(r)):values.some(v=>(r.tags||[]).includes(v));}
@@ -20835,7 +20840,7 @@ Object.assign(RU_COPY,{'per financial day':'за финансовый день',
 
 function pdScheduleDate(f,first,i,count){if(f.frequency==='custom'){const dates=f.dates.split(',').map(x=>x.trim());if(dates.length!==count||dates.some((x,n)=>!budValidDate(x)||n&&x<=dates[n-1]))lfBad('Enter one ordered date per payment.');return dates[i];}const date=f.frequency==='week'?budShift(first,7*i):pdMonth(first,i);if(!budValidDate(date))lfBad('Choose a valid date.');return date;}
 SCREENS.analytics[3]=screenAnalytics;
-const pdPrivateAnalyticsBase=privateAnalytics;privateAnalytics=()=>pdPrivateAnalyticsBase()+`<div class="page">${recGroup('',[stCell('Purchase reviews',{action:'pd-reviews'}),stCell('Purchase patterns',{action:'pd-patterns'})])}</div>`;
+const pdPrivateAnalyticsBase=privateAnalytics;privateAnalytics=()=>pdPrivateAnalyticsBase()+`<div class="page"><div class="rows">${AN_REPORT_ROWS.map(([icon,title,action])=>row({lead:`<div class="g tile neutral">${lc(icon)}</div>`,t:tr(title),route:action})).join('')}</div></div>`;
 Object.assign(RU_COPY,{'Payment frequency':'Частота платежей','Custom dates':'Свои даты','Payment dates · separated by commas':'Даты платежей · через запятую','Enter one ordered date per payment.':'Укажите по одной дате на платёж в порядке возрастания.'});
 
 
@@ -21278,7 +21283,7 @@ const saGapCard=r=>{const gap=r.gap||'Review a comparison profile first.',source
 function saHub(){const band=m=>{const p=saProfile(m);if(!p)return '';const r=saRank(m,p);return r.available?saBand(...r.below):'';},has=!!(saProfile('income')||saProfile('wealth')),fact=(label,action,metric)=>{const v=metric?band(metric):'';return stCell(label,{...(v?{value:esc(v)}:{}),action});},card=has?'':recBanner(saTr('Set up a comparison profile'),saTr('Facts compare your income or wealth with published statistics. Add your yearly income, the country, and the year to compare.'),[{label:saTr('Set up a profile'),action:'sa-new-profile'}],'info.circle');return `<div class="lead">${trow(saTr('Personal facts'))}</div><div class="page">${card}${recGroup(esc(saTr('Facts')),[fact('Income distribution','sa-rank:income','income'),fact('Wealth distribution','sa-rank:wealth','wealth'),stCell('Population and cohorts',{action:'sa-reach'}),stCell('Personal fact feed',{action:'sa-facts'}),stCell('Retained facts',{action:'sa-retained'})])}${recGroup(esc(saTr('Setup')),[stCell('Comparison profiles',{action:'sa-profiles'}),stCell('Published cost context',{action:'sa-context'}),stCell('Statistical sources',{action:'sa-sources'}),stCell('Fact topics and privacy',{action:'sa-privacy'}),stCell('Earning and saving equivalents',{action:'pd-hub'})])}</div>`;}
 Object.assign(PAGES,{'sa-hub':{body:saHub,toolbar:()=>backToolbar('Personal facts')},'sa-sources':{body:saSourcesPage,toolbar:()=>backToolbar('Statistical sources','sa-hub')},'sa-source':{body:saSourcePage,toolbar:()=>backToolbar('Statistical sources','sa-sources')}});
 Object.assign(ACTION_HANDLERS,{'sa-hub':()=>{UI.sheet=null;UI.page='sa-hub';render();},'sa-sources':()=>{UI.page='sa-sources';render();},'sa-source':id=>{UI.page='sa-source:'+id;render();},'sa-fetch':id=>saFetch(id),'sa-retry':id=>saFetch(id,true),'sa-values':id=>{const s=saSource(id),p=saData(id).active;if(!s||!p)return;saSheet(()=>saTr('Published values'),()=>saPermit(s)?budScopeLostMarkup():recGroup('',[...p.thresholds.map(([v,n])=>lfPair(n+'%',lfAmount(recParseSigned(v,s.cur).minor,s.cur))),...p.values.map(([v,w])=>lfPair(saTr('Weight')+' · '+w,lfAmount(recParseSigned(v,s.cur).minor,s.cur))),...['base','target','aggregate','factor'].filter(k=>p[k]).map(k=>lfPair(k,esc(p[k])))]),null,{key:'sa:values'});},'sa-forget':id=>{const d=saData(id);d.active=null;d.releases=[];d.generation++;d.error='Public cache deleted. Retained facts need their rights checked.';render();},'sa-requests':id=>saSheet(()=>saTr('Retrieval history'),()=>recGroup('',SA.requests.filter(r=>r.query.series===id).map(r=>lfPair(r.id,esc(saTr(r.state)+' · '+r.at)))),null,{key:'sa:requests'})});
-const saInsightsBase=anInsightsSection;anInsightsSection=()=>saInsightsBase()+recGroup('',[stCell('Personal facts',{action:'sa-hub'})]);
+
 const saPrivacyBase=stPrivacyPage;stPrivacyPage=()=>saPrivacyBase()+recGroup('',[stCell('Comparison profiles',{action:'sa-profiles'}),stCell('Personal facts',{action:'sa-hub'})]);ST_PAGES.privacy[1]=()=>stPrivacyPage();
 P1_PANEL_ROWS.push(...[['Statistical retrieval','fetch',['success','partial','invalid','cancelled','timeout','rate','oversize','checksum','not-modified','stale','withdrawn']],['Statistical release','version',['v1','v2']]].map(([h,key,opts])=>({h,opts:opts.map(k=>['sa-panel-'+key+'-'+k,k,()=>SA.panel[key]===k]),set:v=>{SA.panel[key]=v.slice(('sa-panel-'+key+'-').length);},credits:'Synthetic public source responses. No real dataset is retrieved.'})),{h:'Selected series rights',opts:['valid','missing','revoked'].map(k=>['sa-rights-'+k,k,()=>saData(SA.focusSource).rights===k]),set:v=>{const d=saData(SA.focusSource);d.rights=v.slice(10);d.generation++;},credits:'Applies only to the selected synthetic series; cannot approve a production source.'});
 P1_RESET.push(()=>{SA.by={};SA.datasets={};SA.requests=[];SA.draft=null;SA.shares=[];});P1_RESET_TRANSIENT.push(()=>{SA.draft=null;});
