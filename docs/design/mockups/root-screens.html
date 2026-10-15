@@ -504,16 +504,27 @@ svg.pace .ann-sym{color:var(--lead-neg);fill:currentColor}
 /* larger text review */
 .app.xl{font-size:21px}
 /* Accessibility sizes (R2S-11, visual-system.md; the class is a11y because .ax is the chart axis): body 21 (xxL) becomes 40 at AX3 and 53 at AX5, and the large title 40 (xxL layout) becomes 52 and 60. axScale() multiplies each text size of the xxL layout by the ratio of these tokens. The toolbar, tab bar, and status bar keep their size (Large Content Viewer), and SVG chart text keeps the xxL size. */
-.app.ax3{--ax-body:40;--ax-title:52}.app.ax5{--ax-body:53;--ax-title:60}
-.app.a11y .row-main .tx{flex-basis:calc(100% - 54px)}.app.a11y .row-main .amt{flex:1 0 calc(100% - 54px);margin-left:54px;text-align:left;min-width:0}.app.a11y .row .amt .a,.app.a11y .row .amt .b{white-space:normal}.app.a11y .row .amt .a .tab{white-space:nowrap} /* an amount at 40 pt or more is wider than the row's free space, so it takes its own line under the text, aligned with it (the glyph column is 40 pt plus the 14 pt gap) */
+.app.ax3{--ax-body:40;--ax-title:52;--gk:1.35;--ik:1.45}.app.ax5{--ax-body:53;--ax-title:60;--gk:1.6;--ik:1.9} /* --gk scales the 40 pt entity mark and --ik an inline symbol with the text (R3A-15) */
+.app.xl.a11y .row-main .tx{flex-basis:calc(100% - var(--goff))}.app.a11y .row-main .amt{flex:1 0 calc(100% - var(--goff));margin-left:var(--goff);text-align:left;min-width:0}.app.a11y .row .amt .a,.app.a11y .row .amt .b{white-space:normal}.app.a11y .row .amt .a .tab{white-space:nowrap} /* an amount at 40 pt or more is wider than the row's free space, so it takes its own line under the text, aligned with it (the glyph column is 40 pt plus the 14 pt gap) */
 /* Follow-up: at an accessibility size the Cash flow facts and the ring tile text take a line each, so a figure has the whole line before fitFigures() shrinks it */
 .app.a11y .cash-readout .cash-sub{flex-direction:column;align-items:flex-start}.app.a11y .tile-ring{flex-direction:column;align-items:flex-start}
+/* R3A (2026-10-15, DESIGN.md section 11): at an accessibility size a word never breaks inside the word (no anywhere-wrap, no hyphenation); fitFigures() shrinks the one word that does not fit. A row stacks: the text beside the glyph, the Cover action and the figure under the text, the chevron in a trailing slot (R3A-02, R3A-14). */
+.app.a11y :is(#scroll, .preview-sheet) *{overflow-wrap:normal;word-break:normal;hyphens:manual}
+.app.a11y .row{flex-wrap:wrap}.app.a11y .row-main{flex:1 1 100%;position:relative;padding-right:30px;box-sizing:border-box}
+.app.a11y .row-main .chev{position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;flex:none}
+.app.a11y{--goff:calc(40px * var(--gk, 1) + 14px)}.app.a11y .g{zoom:var(--gk)}.app.a11y .row>.btn-mini{margin-left:var(--goff);flex:none}
+/* R3A-12: the separator of a caption part sits in a margin of .8 of the scaled caption size, so a part that starts a line keeps it outside the clip (the caption itself keeps 18 pt, its parts are scaled) */
+.app.a11y .capsep{--cw:calc(.8 * 18px * var(--ax-body) / 21)}.app.a11y .cap.capsep{margin-left:calc(-1 * var(--cw));clip-path:inset(-12px -12px -12px var(--cw))}.app.a11y .capsep>.ci{margin-left:var(--cw);max-width:calc(100% - var(--cw))}.app.a11y .capsep>.ci>.cs{width:var(--cw)}.app.a11y .row .chev{font-size:calc(12px * var(--gk))}.app.ax3{--ax-cb:20px}.app.ax5{--ax-cb:26px}
+.app.a11y .cvart,.app.a11y .cvstk{display:none}.app.a11y .cvcover .cvtext,.app.a11y .cvcover .hero{max-width:100%} /* R3A-21: the cover art would sit under the text */
 .app.a11y .preview-sheet .nav{flex-wrap:wrap;justify-content:space-between;row-gap:2px;padding-bottom:8px} /* R3A-03: the native pattern at an accessibility size: Cancel and Done on the first row, the title wrapping on its own row; the bar items keep their size (R3A-16) */
 .app.a11y .preview-sheet .nav h2{order:3;flex:1 1 100%;padding:0 6px}.app.a11y .preview-sheet .nav>:last-child:not(h2){order:2}
 .app.a11y .an-pv-bar{flex-direction:column;gap:2px;align-items:stretch}.app.a11y .an-pv-k{width:auto}.app.a11y .an-pv-v{flex:none}.app.a11y .an-pv-pv{white-space:normal} /* R3A-05: the key above the value, one column */
 .app.a11y .preview-sheet .st-quick{grid-template-columns:1fr} /* R3A-06: one column at an accessibility size (DESIGN.md section 11) */
 .app.a11y .preview-sheet :is(.st-dock, .rec-dock){gap:4px;padding-top:8px;padding-bottom:26px}.app.a11y .preview-sheet :is(.st-dock, .rec-dock) .go{white-space:nowrap} /* R3A-19: a one-line footer: the status text above one primary action */
 .app.a11y .preview-sheet .st-dock.an-pv-dock{flex-direction:column}.app.a11y .preview-sheet .st-dock.an-pv-dock .go{flex:none;width:100%}
+.app.a11y .gh{flex-wrap:wrap;column-gap:16px}
+.app.a11y .grp .cell .ic{width:calc(26px * var(--ik))}.app.a11y .grp .cell .ic .sf{font-size:calc(18px * var(--ik))}.app.a11y .preview-sheet .st-quick button .sf{font-size:calc(20px * var(--ik))}
+.app.a11y .tile-h .sf{font-size:calc(15px * var(--ik))}.app.a11y .tile-h .sf:last-child{font-size:calc(12px * var(--ik))}
 .app.xl .row .t{font-size:21px}.app.xl .row .s{font-size:16px}.app.xl .row .amt .a{font-size:21px}
 .app.xl .sent{font-size:26px}.app.xl .hero{font-size:56px}.app.xl .hero .cur{font-size:32px}.app.xl .sec .sh h2{font-size:24px}
 .app.xl .lead .cap,.app.xl .lead .cap2,.app.xl .lead .legend{font-size:18px}.app.xl .lead .trow h1{font-size:40px}.app.xl .spacebtn{font-size:18px}.app.xl .stepper{font-size:18px}
@@ -6401,7 +6412,7 @@ function axScale(part) { /* part: a node whose children were just drawn in place
   const cs = getComputedStyle(app), body = parseFloat(cs.getPropertyValue('--ax-body')) / 21, title = parseFloat(cs.getPropertyValue('--ax-title')) / 40;
   const todo = [];
   (part || app).querySelectorAll('*').forEach((el) => {
-    if (el.closest('.tabbar, .status, .toolbar, svg')) return;
+    if (el.closest('.tabbar, .status, .toolbar, .nav .tb, .cx-nm, svg')) return; /* a chip name follows its sentence (em), so it scales with it (R3A-09) */ /* a navigation bar item keeps its size, native bars use the Large Content Viewer (R3A-16) */
     if (!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return;
     const c = getComputedStyle(el), size = parseFloat(c.fontSize), line = parseFloat(c.lineHeight);
     todo.push([el, size, line, size >= 30 ? title : body]);
@@ -6443,13 +6454,13 @@ function fitFigures(part) {
   const app = S.ax && typeof getComputedStyle === 'function' ? document.querySelector('.app.a11y') : null;
   if (!app) return;
   const floor = parseFloat(getComputedStyle(app).fontSize) || 17, list = [];
-  (part || app).querySelectorAll(part ? '*' : '#scroll *').forEach((el) => {
-    if (el.closest('svg, .vh') || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return;
+  (part || app).querySelectorAll(part ? '*' : '#scroll *, .preview-sheet *').forEach((el) => {
+    if (el.closest('svg, .vh') || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || getComputedStyle(el).display === 'contents' || el.matches('.pn')) return; /* a display:contents wrapper has no box to measure, and hanging punctuation keeps the size of its sentence (R3A-09) */
     if (el.dataset.fit0) { el.style.setProperty('font-size', el.dataset.fit0 + 'px', 'important'); el.style.setProperty('line-height', el.dataset.fitLine + 'px', 'important'); }
     list.push(el);
   });
   const edge = (el) => { let box = el; if (el.closest(':is(.st-dock, .rec-dock) .go')) { const c = getComputedStyle(el); return el.getBoundingClientRect().right - parseFloat(c.paddingRight); } /* a docked primary button fits its own width (R3A-19) */ while (box.parentElement && box.parentElement !== app && (getComputedStyle(box).display.startsWith('inline') || /flex|grid/.test(getComputedStyle(box.parentElement).display))) box = box.parentElement; const c = getComputedStyle(box); return box.getBoundingClientRect().right - parseFloat(c.paddingRight) - parseFloat(c.borderRightWidth); };
-  const reach = (el) => { const range = document.createRange(); range.selectNodeContents(el); return Math.max(...[...range.getClientRects()].map((r) => r.right), 0); };
+  const reach = (el) => { const range = document.createRange(); let right = 0; [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).forEach((n) => { range.selectNodeContents(n); right = Math.max(right, ...[...range.getClientRects()].map((r) => r.right)); }); return right; }; /* the own text only: a child with its own text is fitted on its own, so one wide figure does not shrink the words around it (R3A-17) */
   list.forEach((el) => {
     const c = getComputedStyle(el), size = parseFloat(c.fontSize), line = parseFloat(c.lineHeight), least = Math.min(size, floor);
     let current = size;
@@ -6462,6 +6473,26 @@ function fitFigures(part) {
       if (!Number.isNaN(line)) el.style.setProperty('line-height', line * current / size + 'px', 'important');
     }
   });
+  /* one size per sentence (R3A-17): the words and the figures of a summary sentence take the smallest size that its figures needed */
+  (part || app).querySelectorAll?.('.sent').forEach((sent) => {
+    const parts = [sent, ...sent.querySelectorAll('.v, .pn')].filter((el) => ![...el.childNodes].every((n) => n.nodeType !== 3 || !n.textContent.trim()));
+    const sizes = parts.map((el) => parseFloat(getComputedStyle(el).fontSize)), least = Math.min(...sizes);
+    parts.forEach((el, i) => {
+      if (sizes[i] <= least + 0.1) return;
+      const line = parseFloat(getComputedStyle(el).lineHeight);
+      if (!el.dataset.fit0) { el.dataset.fit0 = String(sizes[i]); el.dataset.fitLine = String(Number.isNaN(line) ? sizes[i] * 1.25 : line); }
+      el.style.setProperty('font-size', least + 'px', 'important');
+      if (!Number.isNaN(line)) el.style.setProperty('line-height', line * least / sizes[i] + 'px', 'important');
+    });
+  });
+}
+/* A signed figure at an accessibility size (R3A-13, DESIGN.md sections 2 and 4): the sign, the approximation mark, and the currency sign stay with the digits. Text nodes only: a word joiner after a sign that touches a currency sign, and a no-break space after the approximation mark. The accessible names keep the plain text. */
+function joinFigures(part) {
+  const app = S.ax && typeof document.createTreeWalker === 'function' ? document.querySelector('.app.a11y') : null;
+  if (!app) return;
+  const walker = document.createTreeWalker(part || app, NodeFilter.SHOW_TEXT), nodes = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) if (/[≈+−]/.test(n.nodeValue) && !n.parentElement?.closest('svg, script, style, textarea')) nodes.push(n);
+  nodes.forEach((n) => { const t = n.nodeValue.replace(/≈ (?=[+−€₾$\d])/g, '≈\u00a0').replace(/([+−])(?=[€₾$])/g, '$1\u2060'); if (t !== n.nodeValue) n.nodeValue = t; });
 }
 /* Form and settings labels (DESIGN.md section 11, 2026-10-15): a label wraps between words and never inside a word (CSS: min-content, no hyphens); one word wider than its row shrinks as the label (zoom) to 0.7, and at an accessibility size on down to the Body size, like a figure, so it never overflows. */
 function fitLabels() {
@@ -6477,6 +6508,7 @@ function fitLabels() {
 }
 function fitText() {
   axScale();
+  joinFigures();
   fitHeroes();
   fitTitles();
   fitFigures();
@@ -6507,7 +6539,18 @@ function fitChips() {
     const fits = chipFitsLine(sentence.clientWidth, capsuleWidth, suffix.getBoundingClientRect().width);
     probe.remove();
     chip.classList.toggle('plain', !fits);
+    fitChipUnit(chip, sentence);
   });
+}
+/* At an accessibility size the mark and the first word of a chip are one unbreakable unit. When that unit is wider than its sentence, the chip shrinks as one unit, down to 0.7 of its size (DESIGN.md section 11, R3A-09). */
+function fitChipUnit(chip, sentence) {
+  chip.style.removeProperty('font-size');
+  if (!S.ax || typeof document.createRange !== 'function') return;
+  const room = sentence.clientWidth, unit = chip.querySelector('.cx-lw'), suffix = (chip.nextSibling?.textContent || '').match(/^[.,;:!?]+/)?.[0] ? 0.3 : 0;
+  if (!unit) return;
+  const range = document.createRange(); range.selectNodeContents(unit);
+  const width = range.getBoundingClientRect().width, size = parseFloat(getComputedStyle(chip).fontSize);
+  if (width > room - suffix * size) chip.style.setProperty('font-size', Math.max(0.7, (room - suffix * size) / width) * size + 'px', 'important');
 }
 function observeChipFit() {
   chipObserver?.disconnect();

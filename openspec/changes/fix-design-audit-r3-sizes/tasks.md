@@ -11,10 +11,10 @@
 
 ## 2. Rows and sentences
 
-- [ ] 2.1 R3A-02, R3A-14, R3A-15: rows stack at AX, words never break, the chevron has a slot, glyphs scale.
-- [ ] 2.2 R3A-09, R3A-17: chip names scale, one size per sentence.
-- [ ] 2.3 R3A-12, R3A-13: separators and signs stay with their facts.
-- [ ] 2.4 R3A-21: the trip cover art is hidden at AX.
+- [x] 2.1 R3A-02, R3A-14, R3A-15: rows stack at AX, words never break, the chevron has a slot, glyphs scale.
+- [x] 2.2 R3A-09, R3A-17: chip names scale, one size per sentence.
+- [x] 2.3 R3A-12, R3A-13: separators and signs stay with their facts.
+- [x] 2.4 R3A-21: the trip cover art is hidden at AX.
 
 ## 3. Charts and controls
 
