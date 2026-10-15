@@ -336,3 +336,106 @@ visible histories retain 100 points. Hidden liabilities always use the same
 32-point neutral track, independent of the private history. Exact source points,
 covered dates and the Unchanged caption stay intact. This is an observed layout
 red; the revised layout still needs its fresh native capture.
+
+
+The semantic accessibility-audit matrix now includes the populated isolated
+Overview, its hidden-amount state and the customization sheet, in English and
+Russian at the largest text size. These two native regression methods use the
+existing enforced element detection, hit region, description and trait audits.
+They do not claim VoiceOver speech or numeric contrast measurement. No separate
+red is claimed for adding these coverage checks; their installed-app result is
+pending the full phone gate. Existing behavior red and financial regressions
+remain separate evidence.
+
+
+## Independent critique — round 4
+
+
+Same critic as rounds 1–3. Read-only review; only this ignored report is written. The main question remains **How is the selected month going?** Neutral native chrome, six default tiles, actual accepted financial sources, and the owner decisions remain fixed. Comparison reference: the same four owner-provided English/light CleanShot images. No same-state RU, dark, or iPad HTML reference is claimed; the earlier local-file render denial was not bypassed.
+
+## Capture identity and inspected matrix
+
+Immutable source `a96a1c3bd89c34e20b9b171c328e2382214b0180`, bundle `Veyrandi.app`, executable SHA256 `b9bf44cb279ce4d58f16d88fd0b097d6c193ce03025457097adb050f7593a596`. `source-head.txt` and `ipad-evidence.txt` identify the supplied bundle and capture conditions. File names below are relative to this report directory.
+
+| Profile | Exact PNGs inspected |
+| --- | --- |
+| Phone RU/dark AX5 | `phone-ru-dark-ax5-top.png`, `phone-ru-dark-ax5-chart.png`, `phone-ru-dark-ax5-topspending.png`, `phone-ru-dark-ax5-goal.png` |
+| iPad EN/light normal text | `ipad-en-light-top.png`, `ipad-en-light-tiles.png`, `ipad-en-light-upcoming.png`, `ipad-en-light-categories.png`, `ipad-en-light-content.png` |
+| iPad EN/dark normal text | `ipad-en-dark-top.png`, `ipad-en-dark-tiles.png`, `ipad-en-dark-upcoming.png`, `ipad-en-dark-categories.png`, `ipad-en-dark-content.png` |
+| iPad RU/dark AX5 | `ipad-ru-ax5-dark-top.png`, `ipad-ru-ax5-dark-chart.png`, `ipad-ru-ax5-dark-week.png` |
+
+Seventeen actual PNGs were inspected. The two phone tile PNGs were first viewed in the bounded preview immediately before final R4; they are the same immutable R4 images. The dedicated iPad is iPadOS 26.5, portrait 1488×2266; the normal English profile uses en_US_POSIX and UICTContentSizeCategoryL. Captures show its sidebar closed. All lower blocks are now visible in both normal English appearances. The three additional RU AX5 iPad frames cover the top, totals/chart, and Week, not all lower AX tiles.
+
+Motion score uses the actual normal/reduced samples already inspected and listed in the R3 report. Motion code is stated unchanged. No new R4 playback, full-rate smoothness, interruption, or rapid reversal is claimed. Hidden-mode geometry/privacy evidence likewise remains R3 continuity; there is no fresh R4 hidden PNG in this matrix.
+
+## Stranger read
+
+The English iPad immediately answers the month question with **+€2,031.78**, then states income **€3,410.00**, expense **€1,378.22**, the dated daily average, and exact chart totals. English/light and dark lower blocks use the same financial hierarchy and values. The sample identity and Sep 24 date remain explicit. Russian AX5 iPad keeps the hero, whole summary amounts, and the actual period readable.
+
+Phone AX5 still exposes a layout failure in tile headings. Shortening the copy was insufficient: **“Основные расходы”** renders as **“Основ-/ные / расхо-/ды”** because a large icon and chevron reserve width on the same row. **“Emergency fund”** renders **“Emergen / cy fund”**. These are not requests for smaller type or a font clamp. The goal's **60%** also extends beyond the ring's inner diameter. All exact money in these phone captures remains complete.
+
+## Scores
+
+Scale: 3 clean and correct; 4 top-studio quality; 5 reference quality. Pending source corrections are not credited.
+
+| # | Line | R3 | R4 | Actual evidence | One change or verification needed for 5 |
+| --- | --- | ---: | ---: | --- | --- |
+| 1 | Main question | 4 | 4 | iPad top focuses on +€2,031.78 and follows it with the actual income/expense answer; phone AX5 retains the full hero beneath the compact sample identity and month. | Verify the same immediate answer in a genuinely narrow iPad window. |
+| 2 | Not the category average | 4 | 4 | The dated narrative, actual daily plot, source rows, capital/goal tiles, and work-equivalent basis provide useful specificity without invented advice. | Bring the remaining AX tile craft to the standard of the main narrative. |
+| 3 | Hierarchy | 4 | 4 | The dominant hero and ordered supporting sections remain clear; the new three-column iPad layout removes the previous four-column crowding. | Remove the remaining disproportionate Liabilities space and verify the full page rhythm. |
+| 4 | Typography | 3 | 3 | Normal iPad Emergency fund is now whole, but phone AX5 still splits two tile headings inside words; 60% is too wide for its ring. | Give AX headings full width and an unconstrained percentage placement, then render those exact states. |
+| 5 | Color roles | 4 | 4 | Neutral surfaces, control tint, labeled category colors, and income text/marker equivalents work in both iPad appearances. | Verify the corrected primary Estimate status in fresh state-specific pixels and retain measured contrast evidence separately. |
+| 6 | Rhythm and space | 3 | 3 | Three columns now produce a useful tile arrangement, but Liabilities still has a large empty interval below its constant line before “Unchanged since Apr 1, 2026.” | Render the prepared compact constant-line height with caption adjacent to its actual content. |
+| 7 | Craft | 3 | 3 | Regular-width word splitting is fixed and amounts remain intact; AX phone title fragmentation and ring-label overflow are still visible. | Eliminate those concrete AX defects without clipping, shrinking, or losing the tile action. |
+| 8 | Native fluency | 4 | 4 | Toolbar, tabs, Disclosure, segmented control, list/detail affordances, and native iPad layout remain coherent. | Verify keyboard/pointer and actual resizable-window behavior. |
+| 9 | Copy | 4 | 4 | Actual week dates and “период не завершён” remain specific; “Дни списком” is now visibly whole on RU AX5 iPad. “Основные расходы” is plain wording despite its broken phone layout. | Render that phrase as whole readable words on phone AX5. |
+| 10 | Financial clarity | 3 | 4 | Both English iPad Upcoming captures now show ≈ on each 9.99/2.99/23.91 row as well as the qualified 36.89 total; dates, exact signs, goal target/to-go, and work basis remain explicit. | Observe accessible spoken qualification and a fresh unavailable/attribution recovery state; do not infer those from the unchanged sample totals. |
+| 11 | Motion | 4 | 4 | R3 continuity: actual reduced transitions switch between complete equivalent states; sampled normal motion shows calendar-ordered chart introduction. | Observe full-rate playback plus interruption/rapid reversal; no new R4 motion pass is claimed. |
+| 12 | Setup honesty | 4 | 4 | Visible Example data and its date distinguish synthetic data; normal iPad shows Start with my data, and AX native Disclosure exit behavior was observed in the earlier native test. | Verify the same identity and reachable exit with VoiceOver and a narrow iPad window. |
+
+Nine of twelve lines are at least 4 (**75%**, improved from R3's 66.7%). No line is below 3. Line 7 remains below 4, and the 80% threshold is not met. Financial clarity improves because the previously missing individual row qualifications are now actually visible. Typography/rhythm/craft do not improve merely because later fixes exist.
+
+## R3 asks — outcomes
+
+1. **Wider iPad grid / whole Emergency fund: landed at normal text.** Both tile captures have three columns; Emergency fund stays on one line. This does not prove the separate phone AX5 layout, which still breaks the word.
+2. **Liabilities empty space: not landed in this binary.** The blank interval remains visible in both appearances. A later 32 pt constant-line correction is pending rendered verification.
+3. **Upcoming per-row approximation: landed visually.** Each actual scheduled row now shows ≈ in light and dark. The capture agent also reports fresh runtime About labels; this critic did not hear VoiceOver speech.
+4. **Short day-list action: landed on RU AX5 iPad; phone pixels remain incomplete.** `ipad-ru-ax5-dark-week.png` visibly shows “Дни списком” as one whole phrase. The supplied phone chart frame ends before the button label; phone readiness is not inferred from the source or iPad.
+5. **Short Top spending title: wording landed, layout not solved.** “Основные расходы” is present, but the shared HStack still causes four lines and splits both words. Fix the layout, not another round of copy substitution.
+
+## Highest-value next actions
+
+There are three confirmed visual defects plus two bounded verification actions. No additional defect is invented to fill a five-item list.
+
+1. **Phone RU AX5 tile headings — major.** `phone-ru-dark-ax5-topspending.png` and `phone-ru-dark-ax5-goal.png`: give the title the full card width, with icon/chevron outside its width budget. Preserve a single understandable tile action and accessible name. Desired reading is whole “Основные” / “расходы” and whole “Emergency” / “fund”, rather than inside-word fragments. The prepared AX-header change is not in these pixels.
+2. **Phone RU AX5 goal percentage — major craft/readability defect.** In `phone-ru-dark-ax5-goal.png`, 60% is wider than the ring interior and extends beyond its edges. At accessibility sizes, place the exact percentage outside the ring or supply sufficient geometry; keep the full value and text size. The prepared separate percentage placement is not rendered here.
+3. **iPad constant Liabilities chart — remaining rhythm defect.** Both `ipad-en-*-tiles.png` retain the large blank interval between the flat line and “Unchanged since Apr 1, 2026.” Verify the prepared 32 pt treatment in light and dark, with the same true unchanged-balance meaning and actual dates.
+4. **Estimate status — required pending state verification, not a newly inspected R4 defect.** Parent separately rejected the two caption Estimate candidates because meaning-changing “Estimate” became secondary gray. Those candidates are outside this 17-PNG score matrix. Capture the prepared primary-label correction in the actual estimate state; do not accept a baseline merely because it was recorded.
+5. **Phone RU AX5 day-list action — finish the exact-state check.** Capture “Дни списком” after the chart and verify its whole phrase and reachable action. The iPad rendering now passes; the supplied phone frame does not include the label.
+
+## Taste C/D and scope limits
+
+The main amount wins the squint test. The displayed period, actual category names/amounts, scheduled-payment disclaimer, and exact insight basis pass the specificity/proof tests. No marketing slogan, invented financial advice, decorative precision, or false price/exit was observed. Native chrome shapes, the owner-defined six tiles, generic category glyphs until a real owner preference exists, and custom work periods are not defects; no change to those fixed decisions is requested.
+
+Changes after immutable source a96 are explicitly **not visually accepted here**: full-width AX headings, separate AX goal percentage, 32 pt constant Liabilities chart, and primary Estimate wording from `8c6ea729`. The new capital bridge is present in the updated financial work, but these sample screenshots do not exercise nonreporting movement or missing-basis recovery; no visual claim is made about those states. Package tests and source review are separate evidence.
+
+Remaining gaps: new phone EN/light or normal EN/dark R4 captures, new hidden-state R4 pixels, all lower RU AX5 iPad tiles, actual narrow-window resizing, VoiceOver speech/focus, keyboard editing, measured pixel contrast, full-rate/interrupted motion, and fresh recovery/estimate-state renders. R3 evidence remains useful continuity where code is unchanged; it is not relabeled as newly observed. Earlier bounded OS resize attempts did not change the window and are not an app-resizing failure.
+
+**Not done.**
+
+
+Both corrected Estimate candidates were then actually inspected in full by the
+parent: primary black Estimate is preserved, the rest of the caption is the
+canonical secondary tone, and exact values, estimated narrative, chip geometry,
+line breaks and background remain unchanged. The parent approved those two
+candidates only after this inspection. All thirteen DifferenceCard methods
+then passed normal comparison once per profile (26.5 and27), with zero skips,
+zero expected failures and exact device/method identity guards. The other
+18 reviewed candidate bytes stayed unchanged. Recording was disabled for both
+passing commands. Logs and exact summaries are in
+`caption-estimate-snapshots/{xcode27-ios26.5,xcode27-ios27}/compared*`.
+
+The RU AX5 hidden native regression now also scrolls to the goal and requires
+its supplied name and separate 60-percent text to be absent. This protects the
+new full-width percentage at the actual installed-app boundary. That extension
+has no separate behavioral red claimed; full-phone execution is pending.

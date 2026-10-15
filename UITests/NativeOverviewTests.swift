@@ -284,6 +284,13 @@ final class NativeOverviewTests: XCTestCase {
         reveal(week, in: app)
         capture(app, name: "Overview hidden tile Russian AX5")
         XCTAssertGreaterThan(week.frame.width, app.frame.width * 0.65)
+        let goal = app.buttons["native.overview.tile.goals"]
+        reveal(goal, in: app)
+        XCTAssertTrue(goal.isHittable, "Hidden goal content must remain reachable.")
+        XCTAssertFalse(goal.label.contains("Emergency fund"), "Hidden mode must conceal the supplied goal name.")
+        let percentage = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "^60\\s*%$")).firstMatch
+        XCTAssertFalse(percentage.exists, "The separate accessible goal percentage must be absent when hidden.")
+        capture(app, name: "Overview hidden goal Russian AX5")
     }
 
     func testOptionalBlocksOpenTheirCreationEditors() async {
