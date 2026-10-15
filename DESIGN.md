@@ -261,6 +261,10 @@ space menu. While spaces do not persist, the menu lists the active space with a
 checkmark and a Settings command. The app shows no space switching, New space,
 Join, or disabled placeholder until a later change makes spaces persist.
 
+**Design default:** Settings is a native sheet with its own navigation stack. A
+connection page opens inside Settings, and Back returns to Settings, not to the tab
+behind the sheet.
+
 **Design default:** expose a labeled Add action in the native toolbar. Contextual
 Add actions prefill the current account, event, or space visibly. A shortcut
 gesture can supplement the visible action. Reports keep their selected scope
