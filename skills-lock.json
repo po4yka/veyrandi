@@ -758,14 +758,14 @@
       "files_sha256": {
         "SKILL.md": "7a98cd896a2fcfd6fa4032aa434efa792e9c6df9c1ff203115afae0890187a70",
         "references/catalog-format.md": "9498be199f6945334139f21adb2bc68701b9438fd4fc98c144f61c009016ed55",
-        "references/review-and-testing.md": "a6a504e98f88cd18a161e9f97106cd69849adf17561d459ae308d26123e84400"
+        "references/review-and-testing.md": "1c8f1c62d34d8366a18412494c89e789f0449129b88ffd7242eafddf1df050e0"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "a9784779f1e87cec20efe1fb3691ad65bc5ed12de3df77d836517f9a27682029"
+      "tree_sha256": "1eb6e90143b5c802e9862566250258502dbb08dff2dde357fa396fbf1ecb35ef"
     },
     "ios-mapkit": {
       "files_sha256": {

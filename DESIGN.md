@@ -464,9 +464,9 @@ sentence; system surfaces; and proposals for count, percent, days, and pace hero
 - Localization: each sentence is one localized string with typed placeholders and
   plural forms. Russian can change the order of the spans. Do not join parts. Put a
   chip where a name keeps its typed form, for example after a colon or a Russian dash,
-  because the app does not decline a name that a person entered. A dash and a
-  separator dot do not start a line, and a date does not break between its day and
-  its month. A count is its own plural phrase. **Owner decision (2026-10-07):** the
+  because the app does not decline a name that a person entered. A dash does not
+  start a line, a separator dot does not start or end a line, and a date does not
+  break between its day and its month. A count is its own plural phrase. **Owner decision (2026-10-07):** the
   Incomplete sentence names the records with a count phrase that no verb depends on:
   "The expense is incomplete: no current rate for 1 record in GEL."
   **Owner decision (2026-10-14):** when an amount follows a chip, the connector is a

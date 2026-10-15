@@ -15,8 +15,9 @@ For each new or changed value, check:
   typed, for example after a colon or a Russian dash (DESIGN.md section 4).
 - **Copy rules.** Sentence case in EN and RU, no em dash in EN, native words,
   lowercase «вы», no exclamation mark, no emoji (DESIGN.md section 2).
-- **Line breaks.** A dash or a separator dot does not start a line, and a date
-  does not break between its day and its month (DESIGN.md section 4). Use a
+- **Line breaks.** A dash does not start a line, a separator dot does not start
+  or end a line, and a date does not break between its day and its month
+  (DESIGN.md section 4). Use a
   no-break space (`\u{00A0}`) where the source does, as the difference label
   does around its separator dot.
 - **Length.** Russian text is often longer. Check the layout at one larger text
