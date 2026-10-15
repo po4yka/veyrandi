@@ -14,6 +14,7 @@
         @Environment(\.dismiss) private var dismiss
         @State private var editing = false
         @State private var removing = false
+        @State private var removalRevision: Revision?
         @State private var failed = false
         @State private var costAttempt: UInt = 0
         private var trip: NativeOverviewTrip? { content?.value?.trips.first { $0.id == tripID } }
@@ -29,7 +30,7 @@
                     Section { NativeOverviewContextCover(trip: trip).listRowInsets(EdgeInsets()) }
                     facts(trip, projection: projection, loading: loading)
                     sources(trip, projection: projection)
-                    actions(trip)
+                    actions(trip, revision: content?.value?.revision)
                 } else {
                     Text.shell("This trip or event is no longer available.")
                 }
@@ -52,7 +53,12 @@
             .sheet(isPresented: $editing) { NativeOverviewTripEditor(original: trip) }
             .confirmationDialog(Text.shell("Remove this trip or event?"), isPresented: $removing) {
                 Button(role: .destructive) {
-                    Task { if await content?.removeTrip(id: tripID) == true { dismiss() } else { failed = true } }
+                    Task {
+                        guard let removalRevision else { failed = true; return }
+                        if await content?.removeTrip(id: tripID, expectedRevision: removalRevision) == true {
+                            dismiss()
+                        } else { failed = true }
+                    }
                 } label: {
                     Text.shell("Remove trip or event")
                 }
@@ -134,14 +140,15 @@
             }
         }
 
-        private func actions(_ trip: NativeOverviewTrip) -> some View {
+        private func actions(_ trip: NativeOverviewTrip, revision: Revision?) -> some View {
             Section {
                 Button {
-                    Task { await toggleClosed(trip) }
+                    Task { await toggleClosed(trip, revision: revision) }
                 } label: {
                     Text.shell(trip.isClosed ? "Reopen trip or event" : "Close trip or event")
                 }
                 Button(role: .destructive) {
+                    removalRevision = revision
                     removing = true
                 } label: {
                     Text.shell("Remove trip or event")
@@ -156,13 +163,13 @@
             } ?? []
         }
 
-        private func toggleClosed(_ trip: NativeOverviewTrip) async {
-            guard let read = ledger.financialRead,
+        private func toggleClosed(_ trip: NativeOverviewTrip, revision: Revision?) async {
+            guard let revision, let read = ledger.financialRead,
                 let proposed = try? NativeOverviewTrip(
                     id: trip.id, definition: trip.definition, linkedEventIDs: trip.linkedEventIDs,
                     isClosed: !trip.isClosed)
             else { failed = true; return }
-            failed = await content?.saveTrip(proposed, read: read) != true
+            failed = await content?.saveTrip(proposed, read: read, expectedRevision: revision) != true
         }
     }
 #endif

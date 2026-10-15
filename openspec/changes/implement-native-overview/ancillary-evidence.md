@@ -51,3 +51,18 @@ encodes its complete current format, installs it in the restore staging
 transaction, and remaps accepted event references to the new book. Expired links
 remain explicitly unavailable. Store opening follows the retirement check, so
 deleted data cannot be recreated by the old mounted instance or a reopen.
+
+## Retained confirmation revisions
+
+Trip close/reopen and insight removal use the revision captured with the rendered
+content or when the confirmation opens. Trip removal requires
+`removeTrip(id:expectedRevision:)`; a stale confirmation cannot delete a newer
+accepted trip. `staleDeleteAndFailedDeleteKeepTheAcceptedTrip` covers stale
+rejection, storage failure retention, and a successful retry with the current
+revision. This caller correction reuses the previously observed content CAS red
+at the public session boundary; no separate removal-specific red was observed.
+
+The four affected files pass the scoped SwiftLint command using
+`--use-script-input-files` (`ancillary-cas-lint.log`, exit 0). `git diff --check`
+passes. The final focused package command remains queued at the machine-wide
+gate; it is not passing evidence until its result is observed.

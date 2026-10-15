@@ -46,6 +46,28 @@ struct NativeOverviewContentSessionTests {
         #expect(second.value == accepted)
     }
 
+    @Test func staleDeleteAndFailedDeleteKeepTheAcceptedTrip() async throws {
+        let fixture = try OverviewContentSessionFixture(), store = OverviewContentTestStore()
+        let session = NativeOverviewContentSession(store: store, scope: fixture.scope)
+        await session.load()
+        #expect(await session.saveTrip(fixture.trip, read: fixture.read))
+        let dialogRevision = try #require(session.value?.revision)
+        let changed = try NativeOverviewTrip(
+            id: fixture.trip.id, definition: fixture.trip.definition, isClosed: true)
+        #expect(await session.saveTrip(changed, read: fixture.read, expectedRevision: dialogRevision))
+        let accepted = try #require(session.value)
+        #expect(await session.removeTrip(id: changed.id, expectedRevision: dialogRevision) == false)
+        #expect(session.value == accepted)
+        #expect(session.failed)
+        await store.setFailure(true)
+        #expect(await session.removeTrip(id: changed.id, expectedRevision: accepted.revision) == false)
+        #expect(session.value == accepted)
+        await store.setFailure(false)
+        #expect(await session.removeTrip(id: changed.id, expectedRevision: accepted.revision))
+        #expect(session.value?.trips.isEmpty == true)
+        #expect(!session.failed)
+    }
+
     @Test func contextLifecycleChecksTheAcceptedScopeAndUnknownEvents() async throws {
         let fixture = try OverviewContentSessionFixture(), store = OverviewContentTestStore()
         let session = NativeOverviewContentSession(store: store, scope: fixture.scope)
@@ -58,8 +80,9 @@ struct NativeOverviewContentSessionTests {
         let invalid = try NativeOverviewTrip(definition: fixture.trip.definition, linkedEventIDs: [UUID()])
         #expect(await session.saveTrip(invalid, read: fixture.read) == false)
         #expect(session.value?.trips == [fixture.trip])
-        #expect(await session.removeTrip(id: UUID()) == false)
-        #expect(await session.removeTrip(id: fixture.trip.id))
+        let removalRevision = try #require(session.value?.revision)
+        #expect(await session.removeTrip(id: UUID(), expectedRevision: removalRevision) == false)
+        #expect(await session.removeTrip(id: fixture.trip.id, expectedRevision: removalRevision))
         #expect(session.value?.trips.isEmpty == true)
         #expect(!session.beginEntry(tripID: fixture.trip.id))
     }

@@ -65,8 +65,9 @@ public final class NativeOverviewContentSession {
     }
 
     @discardableResult
-    public func removeTrip(id: UUID) async -> Bool {
+    public func removeTrip(id: UUID, expectedRevision: Revision) async -> Bool {
         guard let value, value.trips.contains(where: { $0.id == id }) else { return false }
+        guard value.revision == expectedRevision else { failed = true; return false }
         do { return await save(try value.replacing(trips: value.trips.filter { $0.id != id })) } catch {
             failed = true; return false
         }

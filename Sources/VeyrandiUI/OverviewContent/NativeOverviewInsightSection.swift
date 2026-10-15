@@ -120,13 +120,15 @@
         @Environment(\.dismiss) private var dismiss
         @State private var editing = false
         @State private var removing = false
+        @State private var removalRevision: Revision?
         @State private var failed = false
         var body: some View {
             List {
-                if let work = content?.value?.workInsight {
+                if let value = content?.value, let work = value.workInsight {
                     Section { NativeOverviewWorkValues(work: work) }
                     basis(work)
                     Button(role: .destructive) {
+                        removalRevision = value.revision
                         removing = true
                     } label: {
                         Text.shell("Remove insight")
@@ -153,7 +155,12 @@
             .sheet(isPresented: $editing) { NativeOverviewWorkInsightEditor(original: content?.value?.workInsight) }
             .confirmationDialog(Text.shell("Remove this insight?"), isPresented: $removing) {
                 Button(role: .destructive) {
-                    Task { if await content?.saveWorkInsight(nil) == true { dismiss() } else { failed = true } }
+                    Task {
+                        guard let removalRevision else { failed = true; return }
+                        if await content?.saveWorkInsight(nil, expectedRevision: removalRevision) == true {
+                            dismiss()
+                        } else { failed = true }
+                    }
                 } label: {
                     Text.shell("Remove insight")
                 }
