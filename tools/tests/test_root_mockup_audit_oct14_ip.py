@@ -119,7 +119,7 @@ const charts = [...document.querySelectorAll('#scroll svg[viewBox]')].filter((s)
 return {cap: app.dataset.cap || null, cols: app.dataset.cols, inner: Math.round(inner), left: Math.round(b.left + parseFloat(cs.paddingLeft) - sc.left), scroll: Math.round(sc.width), charts};"""
 
     def test_a_pushed_page_is_one_readable_column(self):
-        cases = [(f'profile={p}&screen=capital&frame=1', "UI.page = 'account:Everyday'; render();", self.PAGE) for p in ('ipad11p', 'ipad11l', 'ipad13p', 'ipad13l')]
+        cases = [(f'profile={p}&screen=capital&frame=1', "UI.page = 'account:Everyday'; render();", self.PAGE) for p in ('ipad11p', 'ipad13p')]  # a window narrower than 1100 pt keeps one column; the wide windows split (AccountSplitTests)
         cases += [(f'profile={p}&screen=planning&frame=1', "UI.page = 'subscription:Video streaming'; render();", self.PAGE) for p in ('ipad11p', 'ipad13l')]
         for case, data in zip(cases, chrome_cases(cases)):
             with self.subTest(case=case[0], page=case[1]):
@@ -342,3 +342,61 @@ return {inside: b.left >= app.left && b.right <= app.right && b.top >= app.top &
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class AccountSplitTests(unittest.TestCase):
+    # IP-02, owner decision 11 of 2026-10-15: records on the left and a trailing balance-history column on the right at about 1100 pt and wider
+    SPLIT = """const r = (e) => e.getBoundingClientRect(), app = document.querySelector('.app'), l = document.querySelector('.acct-l'), rr = document.querySelector('.acct-r');
+if (!l || !rr) return {split: false, cols: app.dataset.cols, acct: app.dataset.acct || null};
+const svg = rr.querySelector('svg.ah-svg'), sb = svg ? r(svg) : null, lb = r(l), rb = r(rr), vb = svg ? svg.viewBox.baseVal : null;
+const texts = svg ? [...svg.querySelectorAll('text')].map((t) => { const b = r(t); return {text: t.textContent, left: Math.round(b.left - sb.left), right: Math.round(sb.right - b.right)}; }) : [];
+return {split: true, acct: app.dataset.acct, cols: app.dataset.cols, leftW: Math.round(lb.width), rightW: Math.round(rb.width), gap: Math.round(rb.left - lb.right), sameTop: Math.abs(lb.top - rb.top) < 2,
+  rows: l.querySelectorAll('.row').length, rightRows: rr.querySelectorAll('.row').length, svgW: sb ? Math.round(sb.width) : null, scale: sb ? +(sb.width / vb.width).toFixed(2) : null, texts,
+  clipped: document.documentElement.scrollWidth > document.documentElement.clientWidth, over: rb.right > r(document.getElementById('scroll')).right + 1, label: svg ? svg.getAttribute('aria-label') : null,
+  path: svg && svg.querySelector('.ah-line') ? svg.querySelector('.ah-line').getAttribute('d').split('L').length : 0};"""
+
+    def test_the_account_page_splits_at_1100_pt_and_wider_in_both_languages_and_sizes(self):
+        cases = [(f'profile={p}&screen=capital&size={z}&lang={l}&frame=1', "UI.page = 'account:Everyday'; render();", self.SPLIT)
+                 for p in ('ipad11l', 'ipad13l') for z in ('L', 'xxL') for l in ('en', 'ru')]
+        for case, data in zip(cases, chrome_cases(cases)):
+            with self.subTest(case=case[0]):
+                self.assertTrue(data['split'], data)
+                self.assertEqual(data['acct'], 'split', data)
+                self.assertGreaterEqual(data['rows'], 5, data)  # the records stay on the left
+                self.assertTrue(data['sameTop'], data)  # side by side, not stacked
+                self.assertGreaterEqual(data['leftW'], 456 if 'xxL' in case[0] else 380, data)  # a record row keeps its amount on one line
+                self.assertGreaterEqual(data['rightW'], 300, data)
+                self.assertGreater(data['leftW'], data['rightW'], data)
+                self.assertAlmostEqual(data['gap'], 24, delta=1, msg=data)
+                self.assertTrue(0.95 <= data['scale'] <= 1.06, data)  # the chart takes its width from ipdChartWOr(), so 12 pt text stays 12 pt
+                self.assertLessEqual(data['svgW'], data['rightW'] + 1, data)
+                self.assertGreater(data['path'], 20, data)  # one point for each day of September up to today
+                self.assertIn('Balance history', data['label'] if 'lang=en' in case[0] else 'Balance history')
+                self.assertFalse(data['clipped'] or data['over'], data)
+                self.assertEqual(data['rightRows'], 3, data)  # opening, lowest, and latest balance
+                for t in data['texts']:
+                    self.assertGreaterEqual(t['left'], -1, data)  # no label leaves the chart
+                    self.assertGreaterEqual(t['right'], -1, data)
+
+    def test_a_narrower_window_keeps_one_column_without_the_history(self):
+        cases = [(f'profile={p}&screen=capital&frame=1', "UI.page = 'account:Everyday'; render();", self.SPLIT) for p in ('ipad11p', 'ipad13p', 'ipadsplit')]
+        for case, data in zip(cases, chrome_cases(cases)):
+            with self.subTest(case=case[0]):
+                self.assertFalse(data['split'], data)
+                self.assertIsNone(data['acct'], data)
+
+    def test_the_history_line_follows_the_account_balance_and_hides_with_the_amounts(self):
+        data = ibrowser("""
+prof('ipad11l', 'capital');
+run("UI.page = 'account:Everyday'; render()");
+const hero = q('.cp-lead .hero').textContent, rows = qa('.acct-r .row').map((x) => x.textContent), label = q('.acct-r svg.ah-svg').getAttribute('aria-label');
+const expected = run("recFmt(recBalanceAt(stSpace(), recAcctByName('Everyday'), 'EUR'), 'EUR')");
+run("hiddenAmounts = true; render()");
+const hid = {line: !!q('.acct-r .ah-line'), rows: qa('.acct-r .row').length, label: q('.acct-r svg.ah-svg').getAttribute('aria-label'), text: q('.acct-r').textContent};
+console.log(JSON.stringify({hero, rows, label, hid, expected}));
+""")
+        self.assertIn(data['expected'], data['rows'][2], data)  # the latest balance row is the balance of the hero (one formula)
+        self.assertIn(data['expected'], data['label'], data)
+        self.assertFalse(data['hid']['line'], data)  # hidden mode keeps the tracks and draws no line
+        self.assertEqual(data['hid']['rows'], 0, data)
+        self.assertEqual(data['hid']['label'], 'Amounts are hidden; neutral chart tracks only', data)

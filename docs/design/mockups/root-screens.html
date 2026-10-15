@@ -2018,6 +2018,8 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .ipd-empty p{margin:0;max-width:260px;font:400 15px/1.4 var(--font-content)}
 .row.ipd-sel{background:color-mix(in srgb,var(--tint) 14%,transparent);border-radius:14px}
 /* dashboard columns (IP-05, IP-08): the lead stays full width, the compact tiles form one strip across the page, and the other blocks sit in a grid that reads row by row in the order of Customize, so Accounts comes before Upcoming whichever way the eye scans */
+.app.ipd[data-acct="split"] .page.acct-split{display:grid;grid-template-columns:minmax(0,1fr) var(--ipd-acct-r);column-gap:24px;align-items:start}
+.acct-r .rows{margin-top:8px}.ah-svg{display:block;width:100%;height:auto;overflow:visible}.ah-grid{stroke:var(--sep);stroke-width:1}.ah-line{fill:none;stroke:var(--label2);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.ah-end{fill:var(--tint)}.ah-t{font:400 12px var(--font-content);fill:var(--label2);font-variant-numeric:tabular-nums}.app.xl .ah-t{font-size:15px}
 .app.ipd:not([data-cols="1"]) .page{display:grid;grid-template-columns:repeat(var(--ipd-cols),minmax(0,1fr));column-gap:24px;align-items:start}
 .app.ipd:not([data-cols="1"]) .page>.tiles{grid-column:1/-1;grid-template-columns:repeat(var(--ipd-tcols),minmax(0,1fr))}
 .app.ipd .cvcard,.app.ipd .lead>.cvcover{max-width:560px} /* a context cover keeps its artwork inside a bounded card */
@@ -11751,6 +11753,43 @@ function recUnitsGroup(sp, ac, bals) { /* the units of an account as rows; a uni
   const arch = isReadOnly() || hiddenAmounts ? [] : bals.filter((b) => recUnitArchivable(ac, b.unit)).map((b) => row({ lead: `<div class="g">${sf('tray.full')}</div>`, t: esc(msg('recUnitArchive', { cur: b.unit })), route: 'rec-unit-archive:' + b.unit, chev: false }));
   return sec({ title: 'Currency units', chev: false, body: `<div class="rows">${[...rows, ...arch].join('')}</div>` });
 }
+/* The balance history of the account page (IP-02): the closing balance of the first unit on each day from the opening day to today, from recBalanceAt, so the line, the three rows, and the balance in the hero share one formula. Hidden mode keeps the tracks and the dates. */
+function recAcctHistory(sp, ac, unit) {
+  const out = [];
+  for (let d = dayOf(REC_OPEN_DATE); d <= dayOf(REC_TODAY); d++) {
+    const iso = new Date(d * 864e5).toISOString().slice(0, 10), minor = recBalanceAt(sp, ac, unit, iso);
+    if (minor !== null && minor !== undefined) out.push({ iso, minor });
+  }
+  return out;
+}
+function recAcctHistoryTick(v, unit) { /* a whole-unit label of a gridline */
+  const n = Math.abs(v).toLocaleString(appLocale(), { maximumFractionDigits: 0 }), sign = v < 0 ? '−' : '', sym = SYM[unit] || unit;
+  return S.lang === 'ru' ? `${sign}${n} ${sym}` : `${sign}${SYM[unit] || unit + ' '}${n}`;
+}
+function recAcctHistoryBlock(sp, ac, unit) {
+  const pts = recAcctHistory(sp, ac, unit);
+  if (pts.length < 2) return sec({ title: 'Balance history', chev: false, body: `<p class="secfoot">${esc(tr('No balance history yet'))}</p>` });
+  const was = IPD.col; IPD.col = true;
+  try {
+    const xl = S.size === 'xxL', W = ipdChartWOr(320), H = xl ? 180 : 150, top = 12, base = H - 24, fs = xl ? 15 : 12, est = (t) => t.length * fs * 0.58;
+    const div = 10 ** recDigits(unit), vals = pts.map((x) => x.minor / div), min = Math.min(...vals), max = Math.max(...vals), span = Math.max(max - min, 1);
+    const step = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 50000, 100000].find((x) => x >= span / 3.2) || 100000;
+    const lo = Math.floor(min / step) * step, hi = Math.max(Math.ceil(max / step) * step, lo + step), ticks = [];
+    for (let v = lo; v <= hi + 1e-6; v += step) ticks.push(v);
+    const gutter = hiddenAmounts ? 0 : Math.ceil(Math.max(...ticks.map((v) => est(recAcctHistoryTick(v, unit))))) + 8, px0 = 6, px1 = W - gutter;
+    const t0 = dayOf(REC_OPEN_DATE), t1 = dayOf(REC_TODAY), X = (iso) => px0 + ((dayOf(iso) - t0) / (t1 - t0)) * (px1 - px0), Y = (v) => base - ((v - lo) / (hi - lo)) * (base - top);
+    const first = pts[0], last = pts[pts.length - 1], dl = (x) => fixtureDate(isoLabel(x.iso));
+    const axis = `<text x="${X(first.iso).toFixed(1)}" y="${H - 4}" class="ah-t">${esc(dl(first))}</text><text x="${px1}" y="${H - 4}" text-anchor="end" class="ah-t">${esc(dl(last))}</text>`;
+    const grid = (hiddenAmounts ? [0, 0.5, 1].map((f) => base - f * (base - top)) : ticks.map(Y)).map((y, i) => `<line class="ah-grid" x1="${px0}" y1="${y.toFixed(1)}" x2="${px1}" y2="${y.toFixed(1)}"/>${hiddenAmounts ? '' : `<text x="${W}" y="${(y + fs * 0.36).toFixed(1)}" text-anchor="end" class="ah-t">${esc(recAcctHistoryTick(ticks[i], unit))}</text>`}`).join('');
+    if (hiddenAmounts) return sec({ title: 'Balance history', chev: false, body: `<svg class="ah-svg" viewBox="0 0 ${W} ${H}" style="max-width:${W}px" role="img" aria-label="${esc(tr('Amounts are hidden; neutral chart tracks only'))}">${grid}${axis}</svg>` });
+    const path = pts.map((x, i) => `${i ? 'L' : 'M'}${X(x.iso).toFixed(1)} ${Y(x.minor / div).toFixed(1)}`).join(' ');
+    const label = `${tr('Balance history')}: ${dl(first)} ${recFmt(first.minor, unit)}, ${dl(last)} ${recFmt(last.minor, unit)}`;
+    const svg = `<svg class="ah-svg" viewBox="0 0 ${W} ${H}" style="max-width:${W}px" role="img" aria-label="${esc(label)}" data-history="${pts.length}">${grid}<path class="ah-line" d="${path}"/><circle class="ah-end" cx="${X(last.iso).toFixed(1)}" cy="${Y(last.minor / div).toFixed(1)}" r="3.5"/>${axis}</svg>`;
+    const low = pts.reduce((a, b) => (b.minor < a.minor ? b : a)), line = (k, x) => row({ t: esc(tr(k)), s: esc(dl(x)), amt: `<span class="tab">${esc(recFmt(x.minor, unit))}</span>`, chev: false });
+    return sec({ title: 'Balance history', chev: false, body: `${svg}<div class="rows">${line('Opening balance', first)}${line('Lowest balance', low)}${line('Latest balance', last)}</div>` });
+  } finally { IPD.col = was; }
+}
+Object.assign(RU_COPY, { 'Balance history': 'История баланса', 'Latest balance': 'Текущий баланс', 'No balance history yet': 'Истории баланса пока нет' });
 function recAcctPageBody(name) {
   const sp = stSpace(), ac = recAcctByName(name, sp);
   if (!ac) return cpPageMissing('capital', 'This account is no longer available.');
@@ -11782,6 +11821,7 @@ function recAcctPageBody(name) {
   const sentence = hiddenAmounts ? cpHiddenSentence(ac.name) : '';
   const lead = `<div class="lead cp-lead">${cpTitleMark({ kind: 'account', name: ac.name, icon })}${heroHtml}${cap}${sentence}${caps.join('')}</div>`;
   const records = !ac.typed || stOwn() ? cpRecordsSection('Recent records', cpAccountRecords(ac.name), (r) => `${esc(recordDate(r.date))} · ${esc(categoryName(r.category))}`) : recTypedRecords(sp, ac);
+  if (typeof ipdAcctSplit === 'function' && ipdAcctSplit()) return `${lead}<div class="page acct-split"><div class="acct-l">${banner}${recUnitsGroup(sp, ac, bals)}${records}</div><div class="acct-r">${first.minor === null ? '' : recAcctHistoryBlock(sp, ac, first.unit)}</div></div>`;
   return `${lead}<div class="page">${banner}${recUnitsGroup(sp, ac, bals)}${records}</div>`;
 }
 function recAcctToolbar(name) { return backToolbar(name, 'page-close', recAcctByName(name) && !isReadOnly() ? `<div class="tb glass group">${menuButton('rec-account-menu')}</div>` : ''); }
@@ -20131,16 +20171,19 @@ function ipdSetSb(next) { UI.ipdSb = next === (ipdSidebarMode() === 'visible' ? 
 
 /* ----- panes, columns, widths ----- */
 /* Transactions at a regular width: the list and the detail pane. UI.page stays the single truth: 'record:<id>' is the selection. */
+/* The account page at a window of 1100 pt or wider (IP-02, owner decision 2026-10-15, DESIGN.md section 11): the records on the left and a trailing balance-history column on the right, under the hero. A narrower window keeps one column. */
+const ipdAcctSplit = () => ipdRegular() && ipdProfile().width >= IPD_SIDEBAR_MIN && !!UI.page && UI.page.startsWith('account:');
 const ipdTwoPane = () => ipdRegular() && S.screen === 'transactions' && !pageDef() && UI.page !== 'ai' && (!UI.page || UI.page.startsWith('record:'));
 const ipdSplit = ipdTwoPane;
 const ipdContentW = () => ipdProfile().width - (ipdSbInline() ? IPD_SIDEBAR_W : 0);
 const ipdListW = () => Math.min(IPD_LIST_MAX, Math.max(IPD_LIST_MIN, Math.round(ipdContentW() * 0.36)));
 const ipdDetailW = () => (ipdTwoPane() ? ipdContentW() - ipdListW() : 0);
+const ipdAcctRightW = () => Math.max(300, Math.floor((ipdContentW() - 40 - IPD_COL_GAP) * 0.42)); /* the history column; the records keep the rest, never less than 456 pt at xxL on the 11 inch window */
 /* the measure of a pushed page (IP-02, IP-12, IP-14): DESIGN.md section 11 keeps one content column that grows to the readable width, so every pushed page is one column of 720 pt (the Ask AI page 640 pt, a record form 600 pt: 560 pt of content, so a label and its value stay near each other); the map page fills the window */
-const ipdCap = () => (!ipdRegular() || ipdTwoPane() || !UI.page ? 0 : UI.page === 'ai' ? 640 : UI.page.startsWith('record:') ? 600 : pageDef()?.key === 'places' ? 0 : 720);
+const ipdCap = () => (!ipdRegular() || ipdTwoPane() || !UI.page || ipdAcctSplit() ? 0 : UI.page === 'ai' ? 640 : UI.page.startsWith('record:') ? 600 : pageDef()?.key === 'places' ? 0 : 720);
 const IPD_MAX_COLS = { capital: 2 }; /* Capital has two page blocks (Assets, Liabilities): a third column stayed empty */
 function ipdCols() {
-  if (!ipdRegular() || ipdTwoPane() || ipdCap() || !['overview', 'planning', 'capital', 'analytics'].includes(S.screen)) return 1;
+  if (!ipdRegular() || ipdTwoPane() || ipdCap() || ipdAcctSplit() || !['overview', 'planning', 'capital', 'analytics'].includes(S.screen)) return 1;
   const colMin = S.size === 'xxL' ? Math.round(IPD_COL_MIN * 1.2) : IPD_COL_MIN; /* a column holds a row (name, meta, amount) without wrapping an amount: 380 pt, and 456 pt at xxL (DESIGN.md section 11 asks for fewer columns when an amount wraps) */
   return Math.min(IPD_MAX_COLS[S.screen] || 3, Math.max(1, Math.min(3, Math.floor((ipdContentW() - 40) / colMin)))); /* a screen never gets more columns than its page blocks */
 }
@@ -20149,6 +20192,7 @@ const ipdTileCols = () => { const xl = S.size === 'xxL', min = xl ? 440 : IPD_TI
 /* The width of a chart: the lead width, or the width of one column when the chart sits in a block. The same value as before on an iPhone. */
 function ipdW(col = IPD.col) {
   if (!ipdRegular()) return ipdProfile().width - 40;
+  if (ipdAcctSplit()) return col ? ipdAcctRightW() : ipdContentW() - 40; /* a chart in the history column takes the width of that column */
   const cap = ipdCap(), room = Math.min(ipdTwoPane() ? ipdListW() : ipdContentW(), cap || Infinity) - 40, n = ipdCols();
   return col && n > 1 ? Math.floor((room - (n - 1) * IPD_COL_GAP) / n) : room;
 }
@@ -20164,7 +20208,7 @@ const ipdAppClass = () => (ipdRegular() ? ' ipd' : '');
 function ipdAppAttrs() {
   if (!ipdRegular()) return '';
   const cap = ipdCap(), cols = ipdCols();
-  return ` data-wc="regular" data-sb="${ipdSidebarMode()}" data-sb-open="${ipdSbShown()}" data-cols="${cols}" data-panes="${ipdTwoPane() ? 2 : 1}"${cap ? ` data-cap="${cap}"` : ''}${ipdTwoPane() && (ipdListW() < 400 || S.size === 'xxL') ? ' data-lt="off"' : ''} style="--ipd-sb:${ipdSbInline() ? IPD_SIDEBAR_W : 0}px;--ipd-dw:${ipdDetailW()}px;--ipd-cols:${cols};--ipd-tcols:${ipdTileCols()}"`;
+  return ` data-wc="regular" data-sb="${ipdSidebarMode()}" data-sb-open="${ipdSbShown()}" data-cols="${cols}" data-panes="${ipdTwoPane() ? 2 : 1}"${cap ? ` data-cap="${cap}"` : ''}${ipdAcctSplit() ? ' data-acct="split"' : ''}${ipdTwoPane() && (ipdListW() < 400 || S.size === 'xxL') ? ' data-lt="off"' : ''} style="--ipd-sb:${ipdSbInline() ? IPD_SIDEBAR_W : 0}px;--ipd-dw:${ipdDetailW()}px;--ipd-acct-r:${ipdAcctSplit() ? ipdAcctRightW() : 0}px;--ipd-cols:${cols};--ipd-tcols:${ipdTileCols()}"`;
 }
 
 /* ----- sidebar and toolbar ----- */

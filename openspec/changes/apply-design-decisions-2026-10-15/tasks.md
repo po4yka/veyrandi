@@ -7,7 +7,7 @@
 
 ## 2. iPad account page
 
-- [ ] 2.1 Decision 11 (IP-02): records left and a trailing balance-history column right at about 1100 pt and wider; DESIGN.md section 11, tests, handoff, renders.
+- [x] 2.1 Decision 11 (IP-02): records left and a trailing balance-history column right at about 1100 pt and wider; DESIGN.md section 11, tests, handoff, renders.
 
 ## 3. Motion and menu
 
