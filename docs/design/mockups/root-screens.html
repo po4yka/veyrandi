@@ -1225,7 +1225,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 /* overlays: the app lock cover and first-launch setup sit above the app chrome and under the status bar; solid, never glass */
 .st-over{position:absolute;inset:0;z-index:19;display:flex;flex-direction:column}
 .st-lock{background:var(--bg);align-items:center;justify-content:center;padding:0 32px;text-align:center}
-.st-lock .appicon{width:76px;height:76px;border-radius:18px;background:var(--fill2);color:var(--label);display:flex;align-items:center;justify-content:center;font:700 38px var(--font-content)}
+.st-lock .appicon{width:76px;height:76px;border-radius:18px;background:var(--fill2);color:var(--label);display:flex;align-items:center;justify-content:center;font:400 34px var(--font-content)} /* AS-16: a lock, not a letter tile that mimics the app icon */
 .st-lock h2{font:600 22px/1.25 var(--font-content);margin:20px 0 6px;color:var(--label)}
 .st-lock p{font:400 15px/1.4 var(--font-content);color:var(--label2);margin:0 0 28px}
 .st-lock .go,.st-setup .go{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:26px;border:0;padding:0 26px;background:var(--tint);color:var(--on-tint);font:600 17px var(--font-content);cursor:pointer}
@@ -8024,7 +8024,7 @@ const stLockSet = () => { Object.assign(ST.lock, { locked: true, view: 'main', c
 function stLockCover() {
   const L = ST.lock, pc = L.view === 'passcode', dest = `<p>${esc(msg('stLockDest', { screen: T(S.screen) }))}</p>`;
   const err = L.error ? `<p class="err" role="alert">${esc(tr(L.error === 'face' ? 'Face ID did not recognize you. Try again or use the passcode.' : 'The passcode is not correct. Try again.'))}</p>` : '';
-  if (!pc) return `<div class="st-over st-lock" role="dialog" aria-modal="true" aria-labelledby="st-lock-title"><span class="appicon" aria-hidden="true">V</span><h2 id="st-lock-title">${esc(tr('Veyrandi is locked'))}</h2>${dest}${err}`
+  if (!pc) return `<div class="st-over st-lock" role="dialog" aria-modal="true" aria-labelledby="st-lock-title"><span class="appicon" aria-hidden="true">${sf('lock.fill')}</span><h2 id="st-lock-title">${esc(tr('Veyrandi is locked'))}</h2>${dest}${err}`
     + `<button type="button" class="go" data-action="st-unlock">${sf('faceid')}<span>${esc(tr('Unlock with Face ID')).replace('Face ID', 'Face\u00a0ID')}</span></button><button type="button" class="alt" data-action="st-pc-open">${esc(tr('Use passcode'))}</button></div>`;
   const key = (k) => `<button type="button" class="key" data-action="st-pc:${k}">${esc(k)}</button>`, n = L.code.length;
   return `<div class="st-over st-lock st-pc" role="dialog" aria-modal="true" aria-labelledby="st-lock-title"><h2 id="st-lock-title" tabindex="-1">${esc(tr('Enter passcode'))}</h2>${dest}`
@@ -8053,13 +8053,13 @@ function stSetupCover() {
   if (s.step === 1) {
     const row = (c) => stCell(c, { raw: true, sub: esc(stCurName(c)), check: s.currency === c, action: 'st-setup-cur:' + c });
     title = tr('Reporting currency');
-    body = `<p class="intro">${esc(tr('Three short steps before your dashboard. Totals and reports use your reporting currency. Every record keeps its own currency.'))}</p>${stGroup(esc(tr('Common currencies')), ST_COMMON.map(row), { role: 'radiogroup' })}${stGroup(esc(tr('A to Z')), ST_AZ.filter((c) => !ST_COMMON.includes(c)).map(row), { role: 'radiogroup' })}`;
+    body = `<p class="intro">${esc(tr('Totals and reports use the reporting currency. Every record keeps its own.'))}</p>${stGroup(esc(tr('Common currencies')), ST_COMMON.map(row), { role: 'radiogroup' })}${stGroup(esc(tr('A to Z')), ST_AZ.filter((c) => !ST_COMMON.includes(c)).map(row), { role: 'radiogroup' })}`;
   } else if (s.step === 2) {
     title = tr('First account');
     body = `<p class="intro">${esc(tr('Name the account where your money is now. You can add more accounts later.'))}</p><label class="st-field">${esc(tr('Name'))}<input id="st-name" autocomplete="off" enterkeyhint="next" aria-required="true" value="${esc(s.name)}" placeholder="${esc(tr('For example, Everyday'))}"></label>${stGroup(esc(tr('Type')), Object.entries(ST_TYPES).map(([k, v]) => stCell(v, { check: s.type === k, action: 'st-setup-type:' + k })), { role: 'radiogroup' })}`;
   } else {
     title = tr('Opening balance');
-    body = `<p class="intro">${esc(msg('stBalanceIntro', { name: s.name.trim() }))}</p><label class="st-field">${esc(msg('stBalanceLabel', { cur: s.currency }))}<input id="st-balance" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-required="true" value="${esc(s.balance)}"${s.error ? ' aria-invalid="true"' : ''} aria-describedby="st-balance-help${s.error ? ' st-balance-error' : ''}"${s.saving ? ' disabled' : ''}></label><p class="help" id="st-balance-help">${esc(tr('The balance at the start of 24 Sep 2026. Records from 24 Sep change it. A card debt is a negative number.'))}</p>${s.error ? `<p class="error" id="st-balance-error" role="alert">${esc(tr(s.error))}</p>` : ''}${s.failed ? `<div class="banner" role="alert">${sf('exclamationmark.triangle')}<div><b>${esc(tr('Not saved'))}</b><br>${esc(tr('Your entries are kept. Try again.'))}</div></div>` : ''}`;
+    body = `<p class="intro">${esc(msg('stBalanceIntro', { name: s.name.trim() }))}</p><label class="st-field">${esc(msg('stBalanceLabel', { cur: s.currency }))}<input id="st-balance" inputmode="decimal" placeholder="${esc((0).toLocaleString(appLocale(), { minimumFractionDigits: 2 }))}" autocomplete="off" enterkeyhint="done" aria-required="true" value="${esc(s.balance)}"${s.error ? ' aria-invalid="true"' : ''} aria-describedby="st-balance-help${s.error ? ' st-balance-error' : ''}"${s.saving ? ' disabled' : ''}></label><p class="help" id="st-balance-help">${esc(tr('The balance at the start of 24 Sep 2026. Records from 24 Sep change it. A card debt is a negative number.'))}</p>${s.error ? `<p class="error" id="st-balance-error" role="alert">${esc(tr(s.error))}</p>` : ''}${s.failed ? `<div class="banner" role="alert">${sf('exclamationmark.triangle')}<div><b>${esc(tr('Not saved'))}</b><br>${esc(tr('Your entries are kept. Try again.'))}</div></div>` : ''}`;
   }
   const go = s.step < 3 ? tr('Continue') : s.saving ? tr('Saving') : s.failed ? tr('Try again') : tr('Create account');
   return `<div class="st-over st-setup" role="dialog" aria-modal="true" aria-labelledby="st-setup-title"><div class="top">${back}<span class="step" id="st-setup-step">${esc(msg('stStep', { step: s.step }))}</span><span class="tb ph" aria-hidden="true"></span></div>`
@@ -8188,7 +8188,7 @@ function stEntPage() {
   if (k === 'rate') { const [from, to] = d.pair; body = `<p>${esc(msg('stRateIntro', { from, to }))}</p>` + field('st-ent-amount', msg('stRateLabel', { from, to }), d.amount, { mode: 'decimal' }) + `<p class="help">${esc(msg('stRateHelp', { date: stDate('2026-09-24') }))}</p>` + (d.mode === 'edit' ? stGroup('', [stCell('Remove the manual rate', { icon: 'trash', cls: 'action', action: 'st-rate-clear' })]) : ''); }
   else if (k === 'acct') body = `<p>${esc(tr('Name the account and choose its type. Then enter the balance that it holds now.'))}</p>` + field('st-ent-name', tr('Name'), d.name, { max: 1, ph: tr('For example, Everyday') })
     + stGroup(esc(tr('Type')), Object.entries(ST_TYPES).map(([t, v]) => stCell(v, { check: d.type === t, action: 'st-ent-type:' + t })), { role: 'radiogroup' })
-    + field('st-ent-balance', msg('stBalanceLabel', { cur: 'EUR' }), d.balance, { mode: 'decimal' }) + `<p class="help">${esc(tr('The balance at the start of 24 Sep 2026. Records from 24 Sep change it. A card debt is a negative number.'))}</p>`;
+    + field('st-ent-balance', msg('stBalanceLabel', { cur: 'EUR' }), d.balance, { mode: 'decimal', ph: (0).toLocaleString(appLocale(), { minimumFractionDigits: 2 }) }) + `<p class="help">${esc(tr('The balance at the start of 24 Sep 2026. Records from 24 Sep change it. A card debt is a negative number.'))}</p>`;
   else {
     body = field('st-ent-name', tr('Name'), d.name, { max: 1, ph: tr(k === 'tpl' ? 'For example, Coffee' : k === 'tag' ? 'For example, work' : 'For example, Gifts') });
     if (k === 'tpl') body += field('st-ent-amount', tr('Amount · EUR'), d.amount, { mode: 'decimal' });
@@ -8550,7 +8550,7 @@ Object.entries({
   "Read-only space. Ask the owner for edit access.": "Пространство только для чтения. Попросите у владельца доступ на изменение.", "Only the owner can delete the space.": "Удалить пространство может только владелец.",
   "Face ID did not recognize you. Try again or use the passcode.": "Face ID вас не распознал. Повторите попытку или введите код-пароль.", "The passcode is not correct. Try again.": "Код-пароль неверный. Повторите попытку.", "Enter passcode": "Введите код-пароль", "Use Face ID": "Использовать Face ID",
   "Veyrandi is locked": "Veyrandi заблокирован", "Unlock with Face ID": "Разблокировать с Face ID", "Use passcode": "Ввести код-пароль",
-  "Three short steps before your dashboard. Totals and reports use your reporting currency. Every record keeps its own currency.": "Три коротких шага до обзора. Итоги и отчёты считаются в валюте отчётов. Каждая операция сохраняет свою валюту.", "A to Z": "Все по алфавиту",
+  "Totals and reports use the reporting currency. Every record keeps its own.": "Итоги и отчёты считаются в валюте отчётов. Каждая операция сохраняет свою.", "A to Z": "Все по алфавиту",
   "First account": "Первый счёт", "Name the account where your money is now. You can add more accounts later.": "Назовите счёт, где сейчас ваши деньги. Другие счета можно добавить позже.", "For example, Everyday": "Например, Повседневный", "Type": "Тип",
   "Bank account": "Банковский счёт", "Cash": "Наличные", "Card": "Карта", "Savings": "Сбережения", "Opening balance": "Начальный остаток",
   "The balance at the start of 24 Sep 2026. Records from 24 Sep change it. A card debt is a negative number.": "Остаток на начало 24 сент. 2026 г. Операции с 24 сент. меняют его. Долг по карте — отрицательное число.",

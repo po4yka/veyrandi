@@ -108,3 +108,8 @@ Declined findings are listed here with the reason.
 
 - `test_root_mockup_taste_planning.test_analytics_insights_repeat_no_share_of_the_categories_list` still expected the "3 new" header of AS-14: it now expects no count and two rows (Subscriptions a year, Personal facts).
 - `test_mockup_design_audit_p2.test_icon_glyphs_keep_their_square_size_and_identity_tile` measured the SF Symbols of the new report tiles (19 by 16 pt): an SF Symbol in a `.g.tile` now sits in a square 22 pt box.
+
+## AS-16 Setup
+
+- Red: `test_setup_has_a_short_intro_a_balance_placeholder_and_a_lock_cover_without_a_letter_tile` (20 words, no placeholder, the cover held the letter V). Fix: see the handoff section of 2026-10-14. One settings test keeps the product term "reporting currency" in the intro.
+- Green: the audit module, settings, localization. Render: `setup1-before.png`, `setup1-after.png` (RU), `setup3-before.png`, `setup3-after.png`, `lock-before.png`, `lock-after.png`; the audit reports only the hidden toolbar titles behind the overlay (`truncated`), which the previous commit has too.

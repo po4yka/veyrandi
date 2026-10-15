@@ -363,6 +363,22 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
             for (const r of insights.querySelectorAll('.an-fact-rows .row')) assert.ok(r.querySelector('.g.tile'), 'the insight rows use the same tile');
         """)
 
+    # AS-16
+    def test_setup_has_a_short_intro_a_balance_placeholder_and_a_lock_cover_without_a_letter_tile(self):
+        self.assert_script("""
+            for (const [lang, zero] of [['en', '0.00'], ['ru', '0,00']]) {
+              run("S.lang='" + lang + "'; stPanel('setup'); update()");
+              const intro = q('.st-over .intro, .intro') ? text('.intro') : '';
+              assert.ok(intro.split(/\\s+/).length <= 14, lang + ': the step 1 intro is short: ' + intro);
+              run("ST.setup.step = 3; ST.setup.currency = 'EUR'; ST.setup.name = 'Everyday'; update()");
+              const input = page.document.getElementById('st-balance');
+              assert.equal(input.getAttribute('placeholder'), zero, lang + ': the amount field shows the shape of the answer');
+              run("stPanel('lock'); update()");
+              const cover = q('.st-lock .appicon');
+              assert.ok(cover && !/^\\s*V\\s*$/.test(cover.textContent) && /<svg/.test(cover.innerHTML), lang + ': the lock cover shows a lock, not a letter tile: ' + cover.innerHTML.slice(0, 60));
+            }
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()
