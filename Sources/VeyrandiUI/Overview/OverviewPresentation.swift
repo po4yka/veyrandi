@@ -63,8 +63,17 @@
         var prominent = false
         var signed = false
         var estimated = false
+        @ScaledMetric(relativeTo: .body) private var bodyPointSize = 17
+        @ScaledMetric(relativeTo: .title) private var titlePointSize = 28
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
+
+        init(money: Money?, prominent: Bool = false, signed: Bool = false, estimated: Bool = false) {
+            self.money = money
+            self.prominent = prominent
+            self.signed = signed
+            self.estimated = estimated
+        }
 
         var body: some View {
             Group {
@@ -81,7 +90,7 @@
             }
             .font(prominent ? .title.bold() : .body)
             .monospacedDigit()
-            .lineLimit(1).minimumScaleFactor(0.7)
+            .lineLimit(1).minimumScaleFactor(prominent ? min(1, bodyPointSize / titlePointSize) : 1)
         }
     }
 

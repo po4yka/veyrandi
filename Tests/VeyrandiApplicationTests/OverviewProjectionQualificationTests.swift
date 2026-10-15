@@ -18,13 +18,14 @@ extension NativeOverviewProjectionRegressionTests {
         let allocation = try FundingAllocation(
             metadata: fixture.metadata, target: reference,
             assignment: .init(
-                money: Money("10", currency: .usd), source: .accountUnit(.init(spaceID: fixture.space, id: unit.id))))
+                money: Money("10", currency: .eur), source: .pool))
         let book = try LedgerBook(
             spaceID: fixture.space, accounts: [fixture.account], units: [unit], openings: [opening],
             planning: .init(targets: [target], goals: [goal], allocations: [allocation]))
         let snapshot = try NativeOverviewProjection.calculate(
             read: fixture.read(book: book), query: overviewQuery(day: fixture.today, instant: fixture.instant))
         let projected = try #require(snapshot.firstGoal)
+        #expect(projected.progress.value?.ratio == ExactRational(try ExactDecimal("0.1")))
         #expect(projected.compactPercent == nil)
         #expect(!projected.progress.gaps.isEmpty)
         #expect(Set(projected.progress.gaps).isSubset(of: Set(snapshot.gaps)))
