@@ -18,8 +18,34 @@ enum NativeExactValuePixels {
             if range.upperBound < candidate.string.endIndex, candidate.string[range.upperBound].isNumber { continue }
             boxes.append(rectangle.boundingBox)
         }
+        if boxes.count != 1 {
+            let candidates = (request.results ?? []).flatMap { $0.topCandidates(3) }.map {
+                "text: \($0.string); confidence: \($0.confidence)"
+            }
+            let reading = XCTAttachment(
+                string: "Expected exact text: \(expected); exact box count: \(boxes.count)\n"
+                    + candidates.joined(separator: "\n"))
+            reading.name = "Original iOS Vision exact-text failure candidates"; reading.lifetime = .keepAlways
+            XCTContext.runActivity(named: "Unchanged exact native OCR failure") { $0.add(reading) }
+        }
         XCTAssertEqual(boxes.count, 1, "The exact original currency and amount must occur once inside its row.")
         let box = try XCTUnwrap(boxes.count == 1 ? boxes.first : nil)
+        return try glyphs(in: image, box: box)
+    }
+
+    /// The exact native label identifies a complete caption; this observation excludes row decorations.
+    static func textLeaf(in image: CGImage) throws -> CGImage {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate; request.usesLanguageCorrection = false
+        request.recognitionLanguages = ["en-US"]
+        try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+        let observations = request.results ?? []
+        XCTAssertEqual(observations.count, 1, "A complete caption crop must contain exactly one text observation.")
+        let observation = try XCTUnwrap(observations.count == 1 ? observations.first : nil)
+        return try glyphs(in: image, box: observation.boundingBox)
+    }
+
+    private static func glyphs(in image: CGImage, box: CGRect) throws -> CGImage {
         let width = CGFloat(image.width), height = CGFloat(image.height)
         let pixels = CGRect(
             x: box.minX * width, y: (1 - box.maxY) * height, width: box.width * width, height: box.height * height
