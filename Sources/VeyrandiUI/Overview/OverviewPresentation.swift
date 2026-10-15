@@ -99,6 +99,7 @@
                 }
             }
             .font(prominent ? .title.bold() : .body)
+            .foregroundStyle(.primary)
             .monospacedDigit()
             .accessibilityLabel(Text(verbatim: spoken))
             .lineLimit(1).minimumScaleFactor(prominent ? min(1, bodyPointSize / titlePointSize) : 1)

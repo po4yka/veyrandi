@@ -1,5 +1,5 @@
 #if os(iOS)
-    import SwiftUI
+    public import SwiftUI
     import UIKit
 
     /// The chrome that every root shares: the large title of the destination, the space name as subtitle, and the
@@ -8,11 +8,15 @@
         let destination: RootDestination
         let isSearchPresented: Binding<Bool>
         @Environment(ShellState.self) private var state
+        @Environment(\.nativeRootHeader) private var rootHeader
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
         @Environment(\.dismissSearch) private var dismissSearch
 
         func body(content: Content) -> some View {
             content
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    if let rootHeader { rootHeader }
+                }
                 .navigationTitle(Text.shell(LocalizedStringKey(destination.titleKey)))
                 .navigationSubtitle(Text(verbatim: state.space.name))
                 .toolbarTitleDisplayMode(.large)
@@ -36,6 +40,11 @@
                     }
                 }
         }
+    }
+
+    public extension EnvironmentValues {
+        /// Optional app-level content below each root's native navigation bar.
+        @Entry var nativeRootHeader: AnyView?
     }
 
     extension View {

@@ -62,9 +62,7 @@ struct NativeAppView: View {
                 ProgressView()
             }
         }
-        .safeAreaInset(edge: .top, spacing: 0) {
-            if let demoAction { NativeOverviewDemoBanner(action: demoAction) }
-        }
+        .environment(\.nativeRootHeader, demoAction.map { AnyView(NativeOverviewDemoBanner(action: $0)) })
         .privacyCover(state: shell)
         .applicationLock(lock)
         .nativeAppearance(appearance)

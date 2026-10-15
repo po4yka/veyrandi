@@ -15,6 +15,7 @@
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @State private var revealed: Set<FinancialDate>?
         @State private var showAnnotations = true
+        @ScaledMetric(relativeTo: .body) private var outlierLabelHeight: CGFloat = 44
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativePalette) private var palette
         @Environment(\.locale) private var locale
@@ -44,6 +45,10 @@
 
         private var lower: Double {
             hidden ? 0 : min(0, values.min() ?? 0)
+        }
+
+        private var annotationInset: CGFloat {
+            !hidden && values.contains(where: { $0 > upper }) ? outlierLabelHeight : 0
         }
 
         private var selectedDate: Binding<Date?> {
@@ -86,6 +91,7 @@
                 }
             }
             .chartYScale(domain: lower...upper)
+            .chartPlotStyle { plot in plot.padding(.top, annotationInset) }
             .chartXSelection(value: selectedDate)
             .chartGesture { proxy in
                 SpatialTapGesture().onEnded { proxy.selectXValue(at: $0.location.x) }
@@ -109,7 +115,7 @@
                 AxisMarks(position: .trailing) { value in
                     AxisGridLine()
                     AxisValueLabel {
-                        if let amount = value.as(Double.self) {
+                        if let amount = value.as(Decimal.self) {
                             Text(
                                 amount,
                                 format: .currency(code: snapshot.query.reportingCurrency.code)
@@ -120,7 +126,7 @@
                 }
             }
             .chartYAxis(hidden ? .hidden : .automatic)
-            .frame(height: 190)
+            .frame(height: 190 + annotationInset)
             .accessibilityLabel(Text.shell("Daily expense"))
             .accessibilityIdentifier("native.overview.dailyChart")
             .accessibilityHidden(hidden)
@@ -212,10 +218,12 @@
                 }
                 if value > upper, showAnnotations {
                     PointMark(x: .value("Day", date, unit: .day), y: .value("Expense", upper))
-                        .symbolSize(0).annotation(position: .top) {
+                        .symbolSize(0).annotation(
+                            position: .top, spacing: 4,
+                            overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
+                        ) {
                             VStack(spacing: 1) {
-                                OverviewAmount(
-                                    money: OverviewPresentation.money(day.netSpending), estimated: day.isEstimated)
+                                Text(verbatim: amount(day)).font(.body.weight(.semibold)).monospacedDigit()
                                 Text(verbatim: "//").font(.caption.bold())
                             }
                         }

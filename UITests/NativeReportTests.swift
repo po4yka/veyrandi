@@ -20,6 +20,7 @@ final class NativeReportTests: XCTestCase {
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         amount.tap(); amount.typeText("12.50")
+        app.buttons["native.entry.inputDone"].tap()
         let save = app.buttons["native.entry.save"]
         let saveReady = await waitForNativeAction(save, in: app)
         XCTAssertTrue(saveReady); save.tap()

@@ -18,12 +18,12 @@ final class NativeOverviewTests: XCTestCase {
         let report = app.shellElement("native.overview.cashFlow.report")
         XCTAssertTrue(report.waitForExistence(timeout: shellTimeout))
         let reportMode = report.segmentedControls["native.overview.mode"]
-        XCTAssertEqual(reportMode.buttons["Flow"].value as? String, "1")
+        XCTAssertTrue(reportMode.buttons["Flow"].isSelected)
         reportMode.buttons["Over time"].tap()
         XCTAssertTrue(
             report.descendants(matching: .any)["native.overview.dailyChart"].waitForExistence(timeout: shellTimeout))
         app.navigationBars.buttons.firstMatch.tap()
-        XCTAssertEqual(mode.buttons["Over time"].value as? String, "1")
+        XCTAssertTrue(mode.buttons["Over time"].isSelected)
         mode.buttons["Flow"].tap()
         app.buttons["shell.toolbar.more"].tap()
         app.buttons["native.overview.customize"].tap()
@@ -33,7 +33,7 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertTrue(app.shellElement("native.overview.customization").waitForNonExistence(timeout: shellTimeout))
         app.terminate(); app.launchArguments = arguments; app.launch()
         XCTAssertTrue(mode.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(mode.buttons["Flow"].value as? String, "1")
+        XCTAssertTrue(mode.buttons["Flow"].isSelected)
         XCTAssertFalse(app.buttons["native.overview.tile.week"].exists)
         app.buttons["shell.toolbar.more"].tap()
         app.buttons["native.overview.customize"].tap()
@@ -337,7 +337,7 @@ final class NativeOverviewTests: XCTestCase {
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
         for _ in 0..<16 {
             if element.exists && element.isHittable { return }
-            app.swipeUp()
+            if element.exists && element.frame.maxY < app.frame.midY { app.swipeDown() } else { app.swipeUp() }
         }
         XCTAssertTrue(element.exists && element.isHittable)
     }
