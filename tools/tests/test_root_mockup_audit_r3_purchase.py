@@ -194,6 +194,23 @@ class OptionAndComparisonTests(R3BTestCase):
             assert.ok(/Outcomes\\s*Laptop\\s*Bought/.test(flat('#scroll')), flat('#scroll'));
         """)
 
+    # R3B-11: the records page names its source, returns to it, and each row says its date and category
+    def test_records_page_names_its_source_and_rows(self):
+        self.assert_script("""
+            run("UI.page = 'pd-patterns'; render()");
+            click('pd-small-records');
+            const bar = () => [q('.toolbar .ttl b').textContent, q('.toolbar .back span').textContent];
+            assert.deepEqual(bar(), ['Small purchases', 'Purchase patterns']);
+            assert.equal(q('.lead h1').textContent, 'Small purchases');
+            const body = flat('#scroll');
+            assert.ok(/Little Nook/.test(body) && /Thu 24 Sep · Eating out/.test(body) && /€3\\.60/.test(body), body);
+            run("S.lang = 'ru'; render()");
+            assert.deepEqual(bar(), ['Небольшие покупки', 'Закономерности покупок']);
+            run("S.lang = 'en'; PD.records = []; PD.recordsView = null; UI.page = 'pd-records'; render()");
+            assert.ok(/No records to show\\./.test(flat('#scroll')), 'an empty page says so: ' + flat('#scroll'));
+            assert.equal(q('.lead h1').textContent, 'Records');
+        """)
+
     def test_comparison_review_states_the_direction(self):
         self.assert_script("""
             run("pxOpen('compare', 'ps-1'); PX.draft.form.align = 'yes'; pxReview()");
