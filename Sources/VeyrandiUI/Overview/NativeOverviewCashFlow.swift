@@ -44,6 +44,7 @@
                     Text.shell("Cash flow view")
                 }
                 .pickerStyle(.segmented).accessibilityIdentifier("native.overview.mode")
+                .disabled(content?.value == nil || content?.isSaving == true || content?.isLoading == true)
                 chartContent
                     .transition(.opacity)
                     .animation(reduceMotion ? nil : NativeOverviewMotion.fade, value: mode)

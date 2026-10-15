@@ -72,12 +72,20 @@
 
         private var source: some View {
             VStack(alignment: .leading, spacing: 8) {
-                Text.shell("Income").font(.headline)
-                OverviewAmount(
-                    money: snapshot.report.value?.flowTotalsComplete == true
-                        ? OverviewPresentation.money(snapshot.report.value?.totals.income) : nil,
-                    estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.income)
-                )
+                NavigationLink {
+                    NativeOverviewSourceRecords(
+                        eventIDs: Set(snapshot.report.value?.rows.filter(\.income).map(\.event.id) ?? []),
+                        title: "Income")
+                } label: {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text.shell("Income").font(.headline)
+                        OverviewAmount(
+                            money: snapshot.report.value?.flowTotalsComplete == true
+                                ? OverviewPresentation.money(snapshot.report.value?.totals.income) : nil,
+                            estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.income))
+                    }
+                }
+                .buttonStyle(.plain).frame(minHeight: 44)
                 if let shortfall {
                     Text.shell("Shortfall").font(.subheadline)
                     OverviewAmount(
@@ -125,19 +133,23 @@
                     .buttonStyle(.plain).frame(minHeight: 44)
                 }
                 if shortfall == nil {
-                    HStack {
-                        node(index: categories.count, color: colors.ink)
-                        VStack(alignment: .leading) {
-                            Text.shell("Difference")
-                            OverviewAmount(
-                                money: snapshot.report.value?.flowTotalsComplete == true
-                                    ? OverviewPresentation.money(snapshot.report.value?.totals.savings) : nil,
-                                signed: true,
-                                estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.savings)
-                            )
+                    NavigationLink {
+                        NativeOverviewCashFlowList(snapshot: snapshot)
+                    } label: {
+                        HStack {
+                            node(index: categories.count, color: colors.ink)
+                            VStack(alignment: .leading) {
+                                Text.shell("Difference")
+                                OverviewAmount(
+                                    money: snapshot.report.value?.flowTotalsComplete == true
+                                        ? OverviewPresentation.money(snapshot.report.value?.totals.savings) : nil,
+                                    signed: true,
+                                    estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.savings)
+                                )
+                            }
                         }
                     }
-                    .frame(minHeight: 44)
+                    .buttonStyle(.plain).frame(minHeight: 44)
                 }
             }
         }

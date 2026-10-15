@@ -6,8 +6,10 @@ public enum NativeOverviewProjection {
         read: FinancialEngineRead, query: NativeOverviewQuery
     ) throws -> NativeOverviewSnapshot {
         let report = try report(read: read, query: query, period: query.period)
+        try Task.checkCancellation()
         guard let value = report.value else { throw DomainValidationError.invalidState("overview report") }
         let week = try NativeOverviewReportProjection.week(read: read, query: query)
+        try Task.checkCancellation()
         let capital = try NativeOverviewCapitalProjection.calculate(read: read, query: query, report: value)
         let goal = try firstGoal(read: read, query: query)
         let budgets = try read.ledger.planning.budgets.filter { $0.budget.metadata.state.isActive }.map {

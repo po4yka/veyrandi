@@ -5,6 +5,7 @@ enum NativeOverviewCapitalSources {
     static func capture(
         read: FinancialEngineRead, query: NativeOverviewQuery, cutoff: FinancialDate
     ) throws -> NativeOverviewCapitalRead {
+        try Task.checkCancellation()
         let context = try FinancialCalculationContext(
             basis: read.basis, cutoff: cutoff, reportingCurrency: query.reportingCurrency, rates: query.rates)
         let debts = read.ledger.capital.debts.filter {

@@ -19,8 +19,8 @@
                     let total = weights.reduce(0, +)
                     ForEach(weights.indices, id: \.self) { index in
                         if total > 0, let target = anchors[index + 1] {
-                            let top = source.minY + source.height * weights.prefix(index).reduce(0, +) / total
-                            let bottom = top + source.height * weights[index] / total
+                            let top = source.minY + source.height * CGFloat(weights.prefix(index).reduce(0, +) / total)
+                            let bottom = top + source.height * CGFloat(weights[index] / total)
                             band(source: source, top: top, bottom: bottom, target: geometry[target])
                                 .fill(color)
                         }
