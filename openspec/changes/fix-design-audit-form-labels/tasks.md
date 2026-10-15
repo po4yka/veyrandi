@@ -2,7 +2,7 @@
 
 ## 1. Form labels
 
-- [ ] 1.1 Form and settings labels wrap between words, a single over-wide word shrinks, and no label breaks inside a word or overflows its row in EN and RU at xxL, AX3, and AX5; Chrome geometry check added.
+- [x] 1.1 Form and settings labels wrap between words, a single over-wide word shrinks, and no label breaks inside a word or overflows its row in EN and RU at xxL, AX3, and AX5; Chrome geometry check added.
 
 ## 2. Optional fields
 

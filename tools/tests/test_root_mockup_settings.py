@@ -1222,7 +1222,7 @@ console.log(JSON.stringify({appearance, title: q('[role="dialog"] .nav h2').text
         html = MOCKUP.read_text(encoding='utf-8')
         key = next(line for line in html.splitlines() if line.startswith('.grp .cell .k{'))
         self.assertNotIn('overflow-wrap:anywhere', key)
-        self.assertIn('overflow-wrap:break-word', key)
+        self.assertIn('overflow-wrap:normal', key)  # a label wraps between words (DESIGN.md section 11, 2026-10-15); test_mockup_form_labels measures it
 
     def test_new_surfaces_grow_at_the_xxl_size(self):
         html = MOCKUP.read_text(encoding='utf-8')

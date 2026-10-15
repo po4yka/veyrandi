@@ -630,8 +630,8 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .grp button.cell{cursor:pointer}
 .grp .cell:has(> .k small){min-height:68px} /* a two-line row */
 .grp .cell+.cell::before{content:"";position:absolute;left:16px;right:0;top:0;height:.5px;background:var(--sep)}
-.grp .cell .k{flex:1 1 55%;min-width:min(55%,12ch);overflow-wrap:break-word;hyphens:auto} /* the label has priority and the value yields, so a label never breaks inside a word */
-.grp .cell .k small{display:block;font-size:13px;color:var(--label2);margin-top:1px;hyphens:manual} /* AS-7: a caption wraps at its spaces; the label above it may hyphenate */
+.grp .cell .k{flex:1 1 55%;min-width:min-content;overflow-wrap:normal;word-break:normal;hyphens:none} /* the label has priority and the value yields; a label wraps between words and never inside a word (DESIGN.md section 11), and min-content keeps its longest word whole; one word wider than the row shrinks (fitLabels) */
+.grp .cell .k small{display:block;font-size:13px;color:var(--label2);margin-top:1px;hyphens:manual} /* AS-7: a caption wraps at its spaces, like its label; no automatic hyphens */
 .grp .cell .v{color:var(--label2);font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:6px;flex:0 1 auto;max-width:45%;min-width:0;text-align:right;overflow-wrap:break-word}
 .grp .cell .v.ph{color:var(--label2)}
 .lf-page .page>.sent{margin:18px 0 8px}.lf-page .page>.shr{margin:0 0 18px}
@@ -645,7 +645,7 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .grp .cell.action{color:var(--tint);justify-content:center}
 /* R2F-08: purchase and job forms are grouped rows: the label on the left, a value or a menu on the right */
 .grp .cell.fcell{min-height:52px;padding-top:0;padding-bottom:0}
-.grp .cell.fcell .k{flex:0 1 auto;max-width:52%;min-width:0}
+.grp .cell.fcell .k{flex:0 1 auto;max-width:52%;min-width:min-content}
 .grp .cell.fcell .v.fv{flex:1 1 0;min-width:0;max-width:none;color:var(--label);justify-content:flex-end;gap:4px}
 .fcell input,.fcell select{box-sizing:border-box;width:100%;min-width:0;min-height:44px;border:0;border-radius:8px;padding:0;background:none;color:var(--label);font:inherit;text-align:right;appearance:none;-webkit-appearance:none}
 .fcell select{width:auto;max-width:100%;color:var(--tint);cursor:pointer;text-align-last:right}
@@ -2122,7 +2122,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 /* /LANE:statistics CSS */
 
 /* LANE:automation CSS (scoped review forms) */
-.au-field{display:block;margin:0 0 16px;color:var(--label2);font:400 15px/1.4 var(--font-content)}.au-field input,.au-field select,.au-field textarea{display:block;box-sizing:border-box;width:100%;min-height:48px;margin-top:6px;padding:10px 12px;border:0;border-radius:20px;background:var(--fill2);color:var(--label);font:400 17px/1.4 var(--font-content)}.au-field input:focus-visible,.au-field select:focus-visible{outline:2px solid var(--tint);outline-offset:2px}.au-content pre{white-space:pre-wrap;overflow-wrap:anywhere;font:400 14px/1.4 var(--font-content)}.app.xl .au-field,.app.xl .au-field input,.app.xl .au-field select,.au-field textarea{font-size:22px}.au-content .cell .k{overflow-wrap:anywhere}
+.au-field{display:block;margin:0 0 16px;color:var(--label2);font:400 15px/1.4 var(--font-content)}.au-field input,.au-field select,.au-field textarea{display:block;box-sizing:border-box;width:100%;min-height:48px;margin-top:6px;padding:10px 12px;border:0;border-radius:20px;background:var(--fill2);color:var(--label);font:400 17px/1.4 var(--font-content)}.au-field input:focus-visible,.au-field select:focus-visible{outline:2px solid var(--tint);outline-offset:2px}.au-content pre{white-space:pre-wrap;overflow-wrap:anywhere;font:400 14px/1.4 var(--font-content)}.app.xl .au-field,.app.xl .au-field input,.app.xl .au-field select,.au-field textarea{font-size:22px}
 .app [role=dialog]:has([data-action^=au-]) h2{hyphens:none;overflow-wrap:normal}
 .au-content .cell .v{min-width:0;max-width:60%;white-space:normal;overflow-wrap:anywhere}
 /* /LANE:automation CSS */
@@ -6373,7 +6373,7 @@ function render() {
     });
   }
   fitText();
-  document.fonts?.ready.then(() => { fitHeroes(); fitTitles(); fitFigures(); }); /* the embedded faces can decode after the first layout */
+  document.fonts?.ready.then(() => { fitHeroes(); fitTitles(); fitFigures(); fitLabels(); }); /* the embedded faces can decode after the first layout */
   observeChipFit();
   lariWatch();
   moPlay(snap);
@@ -6452,11 +6452,24 @@ function fitFigures(part) {
     }
   });
 }
+/* Form and settings labels (DESIGN.md section 11, 2026-10-15): a label wraps between words and never inside a word (CSS: min-content, no hyphens); one word wider than its row shrinks as the label (zoom) to 0.7, and at an accessibility size on down to the Body size, like a figure, so it never overflows. */
+function fitLabels() {
+  if (typeof getComputedStyle !== 'function') return;
+  const labels = [...document.querySelectorAll('.app .grp .cell .k')].filter((k) => k.getClientRects().length || k.style.zoom);
+  labels.forEach((k) => k.style.removeProperty('zoom')); /* a second pass starts from the unfitted size */
+  const fits = labels.map((k) => {
+    const cell = k.closest('.cell'), box = k.getBoundingClientRect(), c = getComputedStyle(cell), body = parseFloat(getComputedStyle(k.closest('.app')).fontSize) || 17;
+    const room = cell.getBoundingClientRect().right - parseFloat(c.paddingRight) - box.left;
+    return box.width > room + 0.5 ? Math.max(room / box.width, Math.min(0.7, body / (parseFloat(getComputedStyle(k).fontSize) || body))) : 0;
+  });
+  labels.forEach((k, i) => { if (fits[i]) k.style.setProperty('zoom', String(fits[i])); });
+}
 function fitText() {
   axScale();
   fitHeroes();
   fitTitles();
   fitFigures();
+  fitLabels();
 }
 
 /* A chip can move to the next line. Its capsule and following punctuation must fit there. */
