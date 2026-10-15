@@ -127,13 +127,28 @@ final class NativeBackupTests: XCTestCase {
         picker.name = "Actual local backup import location"; picker.lifetime = .keepAlways; add(picker)
         let hierarchy = XCTAttachment(string: app.debugDescription)
         hierarchy.name = "Actual local backup import hierarchy"; hierarchy.lifetime = .keepAlways; add(hierarchy)
+        let files = app.collectionViews["File View"].firstMatch
+        XCTAssertTrue(files.waitForExistence(timeout: shellTimeout))
+        guard files.exists else { return false }
         let stem = (originalBackupFilename as NSString).deletingPathExtension
-        let original = app.cells.matching(
+        let original = files.cells.matching(
             NSPredicate(
                 format: "identifier == %@ OR identifier == %@", originalBackupFilename + ", backup", stem + ", backup")
         ).firstMatch
-        XCTAssertTrue(original.waitForExistence(timeout: shellTimeout))
-        guard original.exists else { return false }
+        for _ in 0..<8 {
+            if original.exists && original.isHittable { break }
+            files.swipeUp()
+        }
+        let exists = original.waitForExistence(timeout: shellTimeout)
+        let reachable = exists && original.isHittable
+        if !reachable {
+            let missing = XCTAttachment(string: app.debugDescription)
+            missing.name = "Exact original backup unavailable after bounded File View navigation"
+            missing.lifetime = .keepAlways; add(missing)
+        }
+        XCTAssertTrue(exists, "The exact original backup must be present in the observed local file grid.")
+        XCTAssertTrue(reachable, "The exact original backup must be reachable before selecting it.")
+        guard reachable else { return false }
         original.tap()
         return true
     }
