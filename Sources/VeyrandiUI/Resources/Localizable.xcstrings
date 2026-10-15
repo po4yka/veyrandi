@@ -15790,6 +15790,22 @@
           }
         }
       }
+    },
+    "About %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Примерно %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

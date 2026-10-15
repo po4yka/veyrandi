@@ -19,7 +19,23 @@
                 currency: base.currency, isHidden: hidden,
                 phase: .loaded(
                     .init(
-                        difference: totals.difference, income: totals.income, expense: totals.expense,
+                        difference: totals.difference,
+                        income: totals.income.map {
+                            .init(
+                                amount: $0.amount,
+                                isEstimated: $0.isEstimated
+                                    || report.value?.rows.contains {
+                                        $0.income && $0.original.currency != query.reportingCurrency
+                                    } == true || OverviewPresentation.wasRounded(report.value?.totals.income))
+                        },
+                        expense: totals.expense.map {
+                            .init(
+                                amount: $0.amount,
+                                isEstimated: $0.isEstimated
+                                    || report.value?.rows.contains {
+                                        ($0.expense || $0.refund) && $0.original.currency != query.reportingCurrency
+                                    } == true || OverviewPresentation.wasRounded(report.value?.totals.netSpending))
+                        },
                         largest: largest, missingRates: totals.missingRates
                     )
                 )

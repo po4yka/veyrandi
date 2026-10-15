@@ -10,6 +10,12 @@
             return try? MoneyCalculations.quantize(quantity, using: .init(scale: currency.minorUnits)).money
         }
 
+        static func spoken(_ money: Money, estimated: Bool, locale: Locale, signed: Bool = false) -> String {
+            let localizer = Localizer(locale: locale)
+            let value = localizer.money(money, signed: signed)
+            return estimated ? localizer("About \(value)") : value
+        }
+
         static func wasRounded(_ quantity: ExactQuantity?) -> Bool {
             guard let quantity, case .money(let currency) = quantity.unit else { return false }
             return (try? MoneyCalculations.quantize(quantity, using: .init(scale: currency.minorUnits)))?
@@ -94,7 +100,16 @@
             }
             .font(prominent ? .title.bold() : .body)
             .monospacedDigit()
+            .accessibilityLabel(Text(verbatim: spoken))
             .lineLimit(1).minimumScaleFactor(prominent ? min(1, bodyPointSize / titlePointSize) : 1)
+        }
+    }
+
+    private extension OverviewAmount {
+        var spoken: String {
+            if hidden { return Localizer(locale: locale)("Amounts are hidden") }
+            guard let money else { return Localizer(locale: locale)("Unavailable") }
+            return OverviewPresentation.spoken(money, estimated: estimated, locale: locale, signed: signed)
         }
     }
 

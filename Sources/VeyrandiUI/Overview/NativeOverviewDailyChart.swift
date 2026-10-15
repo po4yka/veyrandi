@@ -264,7 +264,7 @@
             let categoryParts = parts.compactMap { part -> String? in
                 guard part.complete, let money = OverviewPresentation.money(part.amount) else { return nil }
                 return (part.name ?? Localizer(locale: locale)("Uncategorized")) + ", "
-                    + (part.isEstimated ? "≈ " : "") + Localizer(locale: locale).money(money)
+                    + OverviewPresentation.spoken(money, estimated: part.isEstimated, locale: locale)
             }
             return ([date.formatted(.dateTime.locale(locale).day().month()), amount(day)] + categoryParts)
                 .joined(separator: ", ")
@@ -274,7 +274,7 @@
             guard day.complete, let amount = OverviewPresentation.money(day.netSpending) else {
                 return Localizer(locale: locale)("Unavailable")
             }
-            return (day.isEstimated ? "≈ " : "") + Localizer(locale: locale).money(amount)
+            return OverviewPresentation.spoken(amount, estimated: day.isEstimated, locale: locale)
         }
     }
 #endif

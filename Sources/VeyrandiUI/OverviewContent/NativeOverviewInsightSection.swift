@@ -53,6 +53,9 @@
 
     struct NativeOverviewWorkValues: View {
         let work: NativeOverviewWorkInsight
+        @ScaledMetric(relativeTo: .body) private var bodyPointSize: CGFloat = 17
+        @ScaledMetric(relativeTo: .largeTitle) private var heroPointSize: CGFloat =
+            VeyrandiTypography.specification(of: .hero).size ?? 34
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.nativeOverviewContentSession) private var content
         @Environment(\.nativeCurrencySession) private var currency
@@ -77,12 +80,14 @@
             else { return nil }
             return min(1, max(0, NSDecimalNumber(decimal: amount.value.decimalValue).doubleValue))
         }
-        private var incomeEquivalent: String? {
-            guard let ratio = result?.value?.incomePeriods,
-                let shown = try? ratio.quantized(using: .init(scale: 2))
-            else { return nil }
+        private var incomeEquivalent: QuantizedDecimal? {
+            try? result?.value?.incomePeriods?.quantized(using: .init(scale: 2))
+        }
+
+        private func formatted(_ shown: QuantizedDecimal, spoken: Bool = false) -> String {
             let value = shown.value.decimalValue.formatted(.number.locale(locale).precision(.fractionLength(0...2)))
-            return (shown.wasRounded ? "≈\u{00A0}" : "") + value
+            guard work.cost.currency != work.netPay.currency || shown.wasRounded else { return value }
+            return spoken ? Localizer(locale: locale)("About \(value)") : "≈\u{00A0}" + value
         }
 
         var body: some View {
@@ -90,18 +95,21 @@
                 if hidden {
                     Text.shell("Amounts are hidden")
                 } else if let shown = shownHours {
-                    let formatted = shown.value.decimalValue.formatted(
-                        .number.locale(locale).precision(.fractionLength(0...2)))
                     Text.shell("Work hours").font(.subheadline).foregroundStyle(.secondary)
-                    Text(verbatim: shown.wasRounded ? "≈\u{00A0}" + formatted : formatted)
-                        .font(VeyrandiTypography.font(.hero))
+                    Text(verbatim: formatted(shown))
+                        .font(VeyrandiTypography.font(.hero)).monospacedDigit()
+                        .lineLimit(1).minimumScaleFactor(min(1, bodyPointSize / heroPointSize))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityLabel(Text(verbatim: formatted(shown, spoken: true)))
                         .accessibilityIdentifier("native.overview.insight.hours")
                     if let progress {
                         ProgressView(value: progress).tint(.primary).accessibilityHidden(true)
                     }
                     if let incomeEquivalent {
-                        Text.shell("\(incomeEquivalent) of the supplied period's net earnings").foregroundStyle(
-                            .secondary)
+                        let spoken = formatted(incomeEquivalent, spoken: true)
+                        Text.shell("\(formatted(incomeEquivalent)) of the supplied period's net earnings")
+                            .foregroundStyle(.secondary)
+                            .accessibilityLabel(Text.shell("\(spoken) of the supplied period's net earnings"))
                     }
                     Text.shell("Based on your supplied net earnings and paid hours.").foregroundStyle(.secondary)
                 } else {
