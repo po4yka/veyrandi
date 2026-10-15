@@ -75,15 +75,23 @@
                 textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
             layout {
                 VStack(alignment: .leading) {
-                    Text(
-                        verbatim: hidden
-                            ? String(localized: "Account", bundle: .module) : account?.name ?? unit.currency.code)
-                    Text(verbatim: unit.currency.code).font(.caption).foregroundStyle(.secondary)
+                    Text(verbatim: rowName)
+                    if !hidden {
+                        Text(verbatim: unit.currency.code).font(.caption).foregroundStyle(.secondary)
+                    }
                 }
                 if !textSize.isAccessibilitySize { Spacer() }
                 amount
             }
             .accessibilityElement(children: .combine)
+        }
+
+        private var rowName: String {
+            guard hidden else { return account?.name ?? unit.currency.code }
+            return
+                (try? NativeAccountUnitLabel.text(
+                    for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: true, locale: locale))
+                ?? Localizer(locale: locale)("Unavailable")
         }
 
         @ViewBuilder private var amount: some View {
@@ -199,7 +207,7 @@
                     }
                 }
             }
-            .navigationTitle(Text.shell("Account"))
+            .navigationTitle(Text(verbatim: title))
             .accessibilityIdentifier("native.account.detail")
             .toolbar {
                 if correctionSource != nil {
@@ -216,6 +224,15 @@
             .sheet(isPresented: $editing) {
                 if let source = correctionSource { NativeAccountCorrectionForm(source: source, locale: locale) }
             }
+        }
+
+        private var title: String {
+            guard hidden else { return Localizer(locale: locale)("Account") }
+            guard let (book, unit) = resolved else { return Localizer(locale: locale)("Unavailable") }
+            return
+                (try? NativeAccountUnitLabel.text(
+                    for: .init(spaceID: book.spaceID, id: unit.id), in: book, hidden: true, locale: locale))
+                ?? Localizer(locale: locale)("Unavailable")
         }
 
         private func displayDate(_ day: FinancialDate) -> Date? {
