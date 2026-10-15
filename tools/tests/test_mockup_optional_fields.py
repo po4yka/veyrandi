@@ -46,7 +46,7 @@ FORMS = r"""[
 ]"""
 
 SCRIPT = r"""
-console.log(run(`(() => {
+run(`
   const forms = __FORMS__;
   const draftOf = (kind, id, action, over) => {
     const def = LF.defs[kind], rec = id && lfGet(kind, id);
@@ -59,7 +59,7 @@ console.log(run(`(() => {
   const make = (kind, id, action, over) => { lfOpen(kind, id, action, null, over); lfReview(); lfApply(); closeSheet(true); return lfRows(kind).at(-1); };
   const ids = (s) => [...s.matchAll(/for="lf-(\\w+)"/g)].map((m) => m[1]);
   const result = [];
-  for (const f of forms) {
+  const inspectForm = (f) => {
     if (f.setup) f.setup(make);
     const id = f.rec ? lfRows(f.kind)[0].id : '';
     const name = f.kind + ':' + (f.action || (id ? 'edit' : 'new'));
@@ -77,9 +77,11 @@ console.log(run(`(() => {
     row.shownMain = ids(at < 0 ? html : html.slice(0, at)); row.shownMore = at < 0 ? [] : ids(html.slice(at));
     closeSheet(true); LF.draft = null;
     result.push(row);
-  }
-  return JSON.stringify(result);
-})()`));
+  };
+`);
+// Keep every form under the runtime deadline; the sweep retains one shared page.
+for (let index = 0; index < run("forms.length"); index++) run(`inspectForm(forms[${index}])`);
+console.log(run("JSON.stringify(result)"));
 """
 
 
