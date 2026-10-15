@@ -464,7 +464,7 @@ days, and pace heroes.
   another entity. The fill is the category tile color or a neutral fill. The chip
   text uses the label color. The plain form of the fit rule keeps the glyph with the
   first word. **Owner decision (2026-10-07):** the glyph of an inline chip is a
-  custom symbol made from the Lucide icon, so it scales and aligns with the text.
+  custom symbol made from the Lucide icon. It scales and aligns with the text.
 - **Owner decision (2026-10-06):** a chip shows its capsule only when the whole chip,
   with the punctuation after it, fits on one line. Then the chip does not break.
   When it does not fit, the chip shows its glyph and words without the capsule. The
@@ -498,8 +498,8 @@ days, and pace heroes.
   that names the subject and states that amounts are hidden. It removes amounts,
   signs, and direction words. It does not name a category or another entity by
   rank, so it shows no chip. **Owner decision (2026-10-15):** when the hidden
-  sentence is shorter and the card gets shorter, the card animates to its new height
-  (Card height in section 10).
+  sentence makes the card shorter, the card animates to its new height (Card height
+  in section 10).
 - States: empty, partial (Incomplete), estimate, and error each have their own
   sentence. The estimate state uses the hero caption Estimate and "≈" on the
   figures, as in Number display. A period without records shows the state word No
@@ -531,7 +531,7 @@ once for a screen, and explanations of rules and calculations move to the detail
   the rule changes how a person reads the shown figure, an Info button shows it in
   place. **Owner decision (2026-10-07):** on the Overview Difference card, the
   conversion basis of an Estimate is a context menu item and a custom accessibility
-  action, not an Info button. A status word that changes the meaning, such as
+  action. It is not an Info button. A status word that changes the meaning, such as
   Incomplete or Estimate, stays.
 - Caption: **owner decision (2026-10-07):** a caption uses the secondary label color.
   Only a status word that changes the meaning, such as Estimate or Incomplete, uses
@@ -595,7 +595,7 @@ chart needs no separate legend. The week chips are removed; Show as list stays a
 lists the days with records.
 
 **Owner decision (2026-10-11, interaction and motion):** a selection in Over time
-dims the other columns and drops a thin guide line from the top of the plot to the
+dims the other columns. It drops a thin guide line from the top of the plot to the
 selected column. It splits that column into its categories in their category
 colors, largest at the bottom, with small surface gaps. An income day rings its
 dot. This replaces the quiet band for this chart. When the person switches to Over
@@ -788,9 +788,10 @@ records and indicate missing or stale valuation/rate inputs.
   Uncategorized icon; an uncategorized planned occurrence uses a solid neutral ring.
   The row keeps full opacity, and the amount stays in the label color. A
   future-dated actual keeps the filled icon and the label "Dated after today".
-- **Owner decision (2026-10-15):** a list of planned payments shows one caption
-  above the list: "Planned payments are not paid yet" (RU "Запланированные платежи
-  ещё не оплачены"). Each planned row shows the category only, without "Planned, not
+- **Owner decision (2026-10-15):** a list of planned payments shows one caption:
+  "Planned payments are not paid yet" (RU "Запланированные платежи ещё не
+  оплачены"). The caption sits above the list. Each planned row shows the category
+  only, without "Planned, not
   paid". The accessible label of the row still says that it is planned and not
   paid. This applies to Planning, the Upcoming list, and the upcoming calendar. It
   replaces the row line "{Category} · Planned, not paid" of the taste decision of
@@ -1169,8 +1170,7 @@ category tokens, and `--on-identity` use their dark values, and their IC dark
 values under Increase Contrast. The token tool writes these overrides. The lead
 uses `--tint`; it has no separate lead tint. The lead surface does not change with
 the palette. **Owner decision (2026-10-14):** when the Ink lead is on, the toolbar
-Add uses the dark-appearance tint and on-tint ink too, because it sits over the
-dark sheet.
+Add uses the dark-appearance tint and on-tint ink too. It sits over the dark sheet.
 
 **Status colors.**
 
@@ -1266,7 +1266,7 @@ tint marks only these items:
 
 The tint does not color other chart marks, row icons, decorative tiles, or emphasis
 text. **Owner decision (2026-10-14, tab tint):** the selected tab item uses the
-tint; unselected tab items and toolbar glyphs stay monochrome on system glass, and
+tint. Unselected tab items and toolbar glyphs stay monochrome on system glass, and
 the glass tokens stay neutral. A palette change applies at once to the controls, the
 selected tab item, the covers and artwork, and the current period of trend lines.
 
