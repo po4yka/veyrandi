@@ -39,5 +39,37 @@ class AccessibilitySizeOverflowTests(unittest.TestCase):
                     self.assertGreaterEqual(height, 44)
 
 
+WORDS = """
+const words = (root) => {
+  const broken = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+    for (const m of t.textContent.matchAll(/\\S+/g)) {
+      const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);
+      if (r.getClientRects().length > 1) broken.push(m[0]);
+    }
+  }
+  return broken;
+};"""
+
+
+class SheetTitleTests(unittest.TestCase):
+    """DESIGN.md section 11: a sheet title wraps between words and never inside a word; one word that does not fit shrinks to 0.7."""
+
+    def test_sheet_title_never_breaks_a_word_and_fits_its_line(self):
+        combos = [(size, lang, profile) for size in ('xxL', 'ax3', 'ax5') for lang in ('en', 'ru') for profile in ('large', 'compact')]
+        results = chrome_cases([(f'screen=overview&size={size}&lang={lang}&profile={profile}&motion=reduced&frame=1', "document.querySelector('[data-action=\"add\"]').click();", WORDS + """
+const h2 = document.querySelector('[role="dialog"] .nav h2'), cs = getComputedStyle(h2);
+return {text: h2.textContent.trim(), hyphens: cs.hyphens, wrap: cs.overflowWrap, broken: words(h2), fits: h2.scrollWidth <= h2.clientWidth + 1,
+  ratio: parseFloat(cs.fontSize) / parseFloat(h2.dataset.size || cs.fontSize)};""") for size, lang, profile in combos])
+        for combo, data in zip(combos, results):
+            with self.subTest(case=combo):
+                self.assertIn(data['hyphens'], ('none', 'manual'))
+                self.assertEqual(data['wrap'], 'normal')
+                self.assertEqual(data['broken'], [])
+                self.assertTrue(data['fits'], 'a title wider than its line shrinks to fit')
+                self.assertGreaterEqual(data['ratio'], 0.69)
+
+
 if __name__ == '__main__':
     unittest.main()

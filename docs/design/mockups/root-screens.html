@@ -598,7 +598,7 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .preview-backdrop.large .preview-sheet{border-radius:38px 38px 0 0;height:calc(100% - 62px);max-height:none;box-shadow:0 -1px 0 rgba(255,255,255,.12)}
 .preview-sheet .grab{width:36px;height:5px;border-radius:3px;background:var(--label3);margin:8px auto 0;flex:none}
 .preview-sheet .nav{display:flex;align-items:center;min-height:56px;padding:0 14px;gap:8px;flex:none}
-.preview-sheet .nav h2{flex:1;text-align:center;font:600 17px/1.2 var(--font-content);color:var(--label);margin:0;min-width:0;overflow-wrap:break-word;hyphens:auto;text-wrap:balance}
+.preview-sheet .nav h2{flex:1;text-align:center;font:600 17px/1.2 var(--font-content);color:var(--label);margin:0;min-width:0;overflow-wrap:normal;hyphens:none;text-wrap:balance} /* a sheet title wraps between words and never inside a word; one word that does not fit shrinks to 0.7 (fitTitles; DESIGN.md section 11) */
 .preview-sheet .nav .tb{height:44px;min-width:44px;width:44px;border-radius:22px;padding:0;flex:none}
 .preview-sheet .nav .tb.txt{width:auto;padding:0 14px;font:400 17px var(--font-content)}
 .preview-sheet .nav .tb.txt.primary{background:var(--tint);color:var(--on-tint);font-weight:600}
@@ -6417,10 +6417,10 @@ function fitHeroes() {
   });
 }
 
-/* Large titles (R2S-08): the title wraps between words; one word wider than the line shrinks to fit, never below 0.7 of its size (critical text does not truncate or break). */
+/* Large titles (R2S-08) and sheet titles: the title wraps between words; one word wider than the line shrinks to fit, never below 0.7 of its size (critical text does not truncate or break). */
 function fitTitles() {
   if (typeof getComputedStyle !== 'function') return;
-  document.querySelectorAll('.app .lead .trow h1').forEach((h1) => {
+  document.querySelectorAll('.app .lead .trow h1, .app .preview-sheet .nav h2').forEach((h1) => {
     const size = parseFloat(h1.dataset.size || getComputedStyle(h1).fontSize); /* the size before the fit, kept so a second pass starts from it */
     h1.dataset.size = String(size);
     h1.style.setProperty('font-size', size + 'px', 'important');

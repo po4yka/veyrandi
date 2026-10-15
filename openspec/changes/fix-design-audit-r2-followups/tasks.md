@@ -6,7 +6,7 @@
 
 ## 2. Sheet titles
 
-- [ ] 2.1 A sheet title wraps between words, never inside a word, and shrinks to 0.7 for one long word.
+- [x] 2.1 A sheet title wraps between words, never inside a word, and shrinks to 0.7 for one long word.
 
 ## 3. Forms
 
