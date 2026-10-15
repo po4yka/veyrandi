@@ -301,10 +301,11 @@ clear question, title, data scope, and route to detail. Content determines its
 height and suitable width. Users select blocks and order; the app selects layout.
 At larger text sizes, compact blocks can become full-width rows.
 
-**Design default:** the initial arrangement is cash flow, the six compact tiles
-(Week, Top spending, Net worth, Liabilities, Assets, and the first goal),
-accounts, upcoming payments, category breakdown, an active context, then personal
-insights. Show a useful empty state where input is missing. Optional investment,
+**Design default:** the initial arrangement starts with cash flow and the six
+compact tiles (Week, Top spending, Net worth, Liabilities, Assets, and the first
+goal). Accounts, upcoming payments, category breakdown, an active context, and
+personal insights follow in that order. Show a useful empty state where input is
+missing. Optional investment,
 subscription, and other blocks are available through customization. Their lack of
 data must not become a fabricated financial result.
 
@@ -346,20 +347,22 @@ period is current. Top spending shows the same week. Net worth shows the change 
 the selected month. The words "this week" and "this month" in this section mean
 these scopes. The other blocks keep their own scope and say so in their scope line.
 
-**Design default:** a tile title is a heading, like a section title, and its one
-button opens the detail: Week the daily records, Top spending the week's
-categories, Net worth the snapshots, Liabilities and Assets their rows as on
-Capital, and the goal its figures with a route to Planning. The figure is the main
+**Design default:** a tile title is a heading, like a section title. Its one button
+opens the detail. Week opens the daily records, and Top spending opens the week's
+categories. Net worth opens the snapshots. Liabilities and Assets open their rows as
+on Capital. The goal opens its figures with a route to Planning. The figure is the
+main
 result; the scope line says only when or over what period. A reached goal shows
 Reached with a check, and its percent stays exact.
 
 **Owner decision (2026-10-11, percent precision):** a compact Overview tile shows
 whole percents, and the parts of one total add up to 100% (largest remainder). The
-full category views keep two decimals: the Categories block with its strip and
-rows, a category page, Analytics, the insights, and the sheets that a tile opens.
-**Owner decision (2026-10-12):** outside the full category views, a percent on a
-secondary line, a caption, or a change label, such as a share of assets or a price
-change, shows whole percents.
+full category views keep two decimals. They are the Categories block with its strip
+and rows, a category page, Analytics, the insights, and the sheets that a tile
+opens.
+**Owner decision (2026-10-12):** outside the full category views, percents are
+whole. This covers a percent on a secondary line, a caption, or a change label, such
+as a share of assets or a price change.
 **Owner decision (2026-10-14, percent rules):** this decision resolves the conflict
 between the rules above and the spoken-percent rule of section 5. It replaces the
 exact accessible value of the decision of 2026-10-12.
@@ -371,8 +374,8 @@ exact accessible value of the decision of 2026-10-12.
   insights, and the sheets that a tile opens. The parts of one total add up to 100.00
   by the largest remainder method at 0.01.
 - The spoken value equals the shown value. The detail shows the exact ratio.
-- One percent sign rule serves every view: in Russian, a narrow no-break space
-  (U+202F) sits between the number and the sign, and in English no space does. A
+- One percent sign rule serves every view. In Russian, a narrow no-break space
+  (U+202F) sits between the number and the sign. In English no space does. A
   test records the string that the platform formatter gives for Russian. Where the
   formatter gives another space, one shared function sets U+202F.
 
@@ -428,14 +431,16 @@ shows the Overview hero and its sentence in every value, period, state, locale,
 text size, and surface case. It also adds proposals for sticker styles and kinds,
 sentences with several stickers, and card surface styles.
 The [card use cases mockup](docs/design/mockups/card-use-cases.html) of 2026-10-07
-shows the same card on Planning, Capital, a trip, and an insight; stickers outside a
-sentence; system surfaces; and proposals for count, percent, days, and pace heroes.
+shows the same card on Planning, Capital, a trip, and an insight. It also shows
+stickers outside a sentence, system surfaces, and proposals for count, percent,
+days, and pace heroes.
 
 **Design defaults:**
 
-- Use: on Overview, the Cash flow block only; on Planning, the main budget block;
-  on Capital, the net worth block; a trip or event page; and the detail of an
-  insight. Other blocks on the same screen use a figure and a caption. Ledger rows,
+- Use: the card appears on Overview in the Cash flow block only. It appears on
+  Planning in the main budget block and on Capital in the net worth block. It also
+  appears on a trip or event page and in the detail of an insight. Other blocks on
+  the same screen use a figure and a caption. Ledger rows,
   tables, forms, and chart labels stay numeric. On Overview, the Difference hero
   sits above the sentence; the sentence gives Income, Expense, and the largest
   category.
@@ -447,9 +452,9 @@ sentence; system surfaces; and proposals for count, percent, days, and pace hero
   **Owner decision (2026-10-07):** when two categories share the largest amount, the
   sentence names both in the label color and shows no chip.
 - Type: Geist SemiBold in the Title 2 text style (22 points at the default size),
-  with a line height of 1.2. An amount in a sentence uses the sentence size
-  and weight, with its currency at the same size; the hero figure style applies
-  to a standalone figure only. All data spans use the label color, income
+  with a line height of 1.2. An amount in a sentence uses the sentence size and
+  weight, with its currency at the same size. The hero figure style applies to a
+  standalone figure only. All data spans use the label color, income
   included. The chart and the rows below the sentence carry the positive color. A
   chip uses Geist Medium at 0.86 of the sentence size. **Owner decision
   (2026-10-07):** on a card in the page, the sentence uses the Title 3 text style
@@ -462,8 +467,8 @@ sentence; system surfaces; and proposals for count, percent, days, and pace hero
   custom symbol made from the Lucide icon, so it scales and aligns with the text.
 - **Owner decision (2026-10-06):** a chip shows its capsule only when the whole chip,
   with the punctuation after it, fits on one line. Then the chip does not break.
-  When it does not fit, the chip shows its glyph and words without the capsule, and
-  the line can break between the words of the name or before the amount. An amount
+  When it does not fit, the chip shows its glyph and words without the capsule. The
+  line can then break between the words of the name or before the amount. An amount
   never breaks.
 - Surface: a card or a lead block at the top of the screen, on a solid surface. No
   gradient, texture, or glass.
@@ -473,15 +478,17 @@ sentence; system surfaces; and proposals for count, percent, days, and pace hero
   links on the card.
 - Localization: each sentence is one localized string with typed placeholders and
   plural forms. Russian can change the order of the spans. Do not join parts. Put a
-  chip where a name keeps its typed form, for example after a colon or a Russian dash,
-  because the app does not decline a name that a person entered. A dash does not
-  start a line, a separator dot does not start or end a line, and a date does not
-  break between its day and its month. A count is its own plural phrase. **Owner decision (2026-10-07):** the
-  Incomplete sentence names the records with a count phrase that no verb depends on:
-  "The expense is incomplete: no current rate for 1 record in GEL."
+  chip where a name keeps its typed form, for example after a colon or a Russian
+  dash. The app does not decline a name that a person entered. A dash does not start
+  a line. A separator dot does not start or end a line. A date does not break
+  between its day and its month. A count is its own plural phrase. **Owner
+  decision (2026-10-07):** the Incomplete sentence names the records with a count
+  phrase that no verb depends on. Example: "The expense is incomplete: no current
+  rate for 1 record in GEL."
   **Owner decision (2026-10-14):** when an amount follows a chip, the connector is a
-  colon flush to the chip, in English and in Russian: "The largest share went to
-  Housing: €752.50." The chip is Housing. No dash and no comma take the place of the
+  colon flush to the chip, in English and in Russian. Example: "The largest share
+  went to Housing: €752.50." The chip is Housing. No dash and no comma take the
+  place of the
   colon.
 - Accessibility: VoiceOver reads the sentence as one element with exact values,
   without icon names. The sentence wraps at all Dynamic Type sizes. Names and
@@ -493,8 +500,10 @@ sentence; system surfaces; and proposals for count, percent, days, and pace hero
   rank, so it shows no chip. **Owner decision (2026-10-15):** when the hidden
   sentence is shorter and the card gets shorter, the card animates to its new height
   (Card height in section 10).
-- States: empty, partial (Incomplete), estimate (the hero caption Estimate, and "≈"
-  on the figures, as in Number display), and error each have their own sentence. A period without records shows the state word No records
+- States: empty, partial (Incomplete), estimate, and error each have their own
+  sentence. The estimate state uses the hero caption Estimate and "≈" on the
+  figures, as in Number display. A period without records shows the state word No
+  records
   in place of the hero. **Owner decision (2026-10-07):** a future month without
   records does the same.
 - Motion: when a value changes, only the changed digits roll, as in Amount update
@@ -514,10 +523,11 @@ once for a screen, and explanations of rules and calculations move to the detail
 - Scope: the screen header or its period control shows the period, the space, and the
   reporting currency once. A block shows a scope line only when its scope differs
   from the screen, for example "Next 14 days", as one short phrase. On Overview, the
-  first block in the arrangement carries the screen scope, and a block whose period
+  first block in the arrangement carries the screen scope. A block whose period
   differs, such as a budget with a custom month start, keeps its period phrase.
-- Explanations: a rule or a calculation note, such as transfers that are not counted,
-  a conversion basis, or included records, moves to the detail or the report. Where
+- Explanations: a rule or a calculation note moves to the detail or the report.
+  Examples are transfers that are not counted, a conversion basis, and included
+  records. Where
   the rule changes how a person reads the shown figure, an Info button shows it in
   place. **Owner decision (2026-10-07):** on the Overview Difference card, the
   conversion basis of an Estimate is a context menu item and a custom accessibility
