@@ -7819,7 +7819,8 @@ function stSyncPage() {
     + sync + stSyncRest();
 }
 function stSyncRest() { /* devices, recovery, and backup stay reachable with sync off: they do not need iCloud */
-  return stGroup(esc(tr('Devices')), [stCell('This iPhone', { value: esc(tr('Current')) }), ST.ipad && stCell('iPad', { raw: true, sub: esc(msg('stLastSync', { date: stDate('2026-09-23') })), value: esc(tr('Remove device')), chev: false, action: 'st-device-ask:ipad' })], { foot: ST.ipadOut ? esc(tr('The iPad was removed. It can no longer open the synced data.')) : '' })
+  return stGroup(esc(tr('Devices')), [stCell('This iPhone', { value: esc(tr('Current')) }), ST.ipad && stCell('iPad', { raw: true, sub: esc(msg('stLastSync', { date: stDate('2026-09-23') })), chev: false })], { foot: ST.ipadOut ? esc(tr('The iPad was removed. It can no longer open the synced data.')) : '' })
+    + (ST.ipad ? stGroup('', [stCell(esc(msg('stRemoveDevice', { name: 'iPad' })), { raw: true, cls: 'danger', action: 'st-device-ask:ipad' })]) : '') /* AS-25: a destructive action is a danger row, not a grey value */
     + stGroup(esc(tr('Recovery')), [stCell('Recovery kit', { icon: 'key', sub: esc(msg('stSavedOn', { date: stDate(ST.kitSaved) })), action: 'st-page:recovery' })], { foot: esc(tr('If every device and the recovery kit are lost, nobody can open the iCloud data. Veyrandi has no bypass.')) })
     + stGroup(esc(tr('Backup')), [stCell('Encrypted backup', { icon: 'externaldrive', sub: esc(ST.backupNow ? tr('Backed up just now') : msg('stBackupLine', { date: stDate('2026-09-24') })) }), stCell('Automatic backup', { icon: 'clock.arrow.circlepath', toggle: ST.autoBackup, sub: esc(tr(ST.autoBackup ? 'Every night at 03:00' : 'Off · would run every night at 03:00')), action: 'st-toggle:autoBackup' }), stCell('Back up now', { cls: 'action pad', pad: true, action: 'st-backup' }), stCell('Restore from a backup', { pad: true, action: 'st-page:restore' })], { foot: esc(tr('Off by default. An automatic backup is encrypted and stays on this iPhone.')) });
 }
@@ -8503,7 +8504,7 @@ Object.entries({
   "Lock after leaving the app": "Блокировать после выхода", "Immediately": "Сразу", "After 1 minute": "Через 1 минуту", "After 5 minutes": "Через 5 минут", "After 15 minutes": "Через 15 минут",
   "If Face ID is not available, the iPhone passcode unlocks the app. The lock keeps the screen that you asked for.": "Если Face ID недоступен, приложение открывает код-пароль iPhone. После разблокировки открывается запрошенный экран.",
   "On screen": "На экране", "Same as the eye button and More. Also hides signs and values that show an amount.": "То же, что кнопка с глазом и меню «Ещё». Также скрывает знаки и значения, по которым видна сумма.",
-  "Hide in the app switcher": "Скрывать в переключателе приложений", "App lock": "Блокировка приложения", "Require Face ID": "Запрашивать Face ID", "Face ID or the passcode opens the app.": "Приложение открывается по Face ID или код-паролю.", "The app opens without Face ID. Turn this on to lock it.": "Приложение открывается без Face ID. Включите, чтобы заблокировать его.",
+  "Hide in the app switcher": "Скрывать в переключателе приложений", "App lock": "Блокировка приложения", "Require Face ID": "Запрашивать Face ID", "Face ID or the passcode opens the app.": "Приложение открывается по Face ID или код-паролю.", "Remove device": "Удалить устройство", "The app opens without Face ID. Turn this on to lock it.": "Приложение открывается без Face ID. Включите, чтобы заблокировать его.",
   "Lock Screen and StandBy": "Экран блокировки и StandBy", "Generic": "Общие сведения", "Days, counts, and dates. No amounts and no names.": "Дни, количество и даты. Без сумм и названий.",
   "Names and amounts": "Названия и суммы", "The system can still redact them while the iPhone is locked.": "Система может скрыть их, пока iPhone заблокирован.", "Hidden mode and the app lock take priority over this choice.": "Режим скрытия и блокировка приложения важнее этого выбора.",
   "Hidden mode and the app lock take priority.": "Режим скрытия и блокировка приложения важнее.", "Turning this off asks for Face ID or the passcode.": "Чтобы выключить, нужен Face ID или код-пароль.", "Turn off the app lock?": "Выключить блокировку приложения?", "Stop hiding in the app switcher?": "Перестать скрывать в переключателе приложений?", "Confirm with Face ID or the iPhone passcode.": "Подтвердите с Face ID или кодом-паролем iPhone.", "Authenticate": "Подтвердить",
@@ -8669,6 +8670,7 @@ Object.assign(MESSAGES, {
   stRevokeBody: ['{role} · expires {date} · #{n}. The link stops working at once. Nobody joined with it.', '{role} · до {date} · №{n}. Ссылка сразу перестанет работать. По ней никто не вошёл.'],
   stJoinChecked: ['Link checked: {host} · ends {tail}', 'Проверена ссылка: {host} · окончание {tail}'],
   stLeave: ['Leave {space}', 'Выйти из пространства «{space}»'],
+  stRemoveDevice: ['Remove {name}', 'Удалить {name}'],
   stRemove: ['Remove {name} from {space}', 'Исключить {name} из пространства «{space}»'],
   stInviteTitle: ['Invite to {space}', 'Приглашение в «{space}»'],
   stInvitePreview: ['Invited by you · {role} · expires {date}', 'Приглашение от вас · {role} · до {date}'],
@@ -8762,7 +8764,6 @@ Object.assign(RU_COPY, { /* restore, recovery kit, sync, and device flows */
   "Changes stay on this iPhone until you turn sync on.": "Изменения остаются на этом iPhone, пока вы не включите синхронизацию.",
   "Turn off iCloud sync?": "Выключить синхронизацию iCloud?",
   "This iPhone stops syncing. Records stay here, and changes on other devices no longer arrive. Veyrandi has no bypass: if every device and the recovery kit are lost, nobody can open the iCloud data.": "Этот iPhone перестанет синхронизироваться. Операции остаются здесь, а изменения с других устройств не приходят. Обходного пути у Veyrandi нет: если потеряны все устройства и набор восстановления, данные в iCloud не открыть.",
-  "Remove device": "Удалить устройство",
   "Remove the iPad?": "Удалить iPad?",
   "The iPad loses access to the synced data at once and stops receiving changes. Data already on the iPad stays there until it is erased. To use it again, authorize it from this iPhone or with the recovery kit.": "iPad сразу теряет доступ к синхронизированным данным и больше не получает изменения. Данные, уже сохранённые на iPad, остаются там, пока их не сотрут. Чтобы снова использовать iPad, авторизуйте его с этого iPhone или с набором восстановления.",
   "The iPad was removed. It can no longer open the synced data.": "iPad удалён. Он больше не открывает синхронизированные данные.",

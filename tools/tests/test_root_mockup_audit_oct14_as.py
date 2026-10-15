@@ -431,6 +431,21 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
             assert.ok(/Связано/.test(flat('.lead button.sent')), 'RU: ' + flat('.lead button.sent'));
         """)
 
+    # AS-25
+    def test_removing_a_device_is_a_destructive_row_not_a_grey_value(self):
+        self.assert_script("""
+            for (const lang of ['en', 'ru']) {
+              run("S.lang='" + lang + "'; handleAction('st-open', null); handleAction('st-page:sync', null)");
+              const row_ = q('[role="dialog"] [data-action="st-device-ask:ipad"]');
+              assert.ok(row_, lang + ': the device can be removed');
+              assert.ok(/danger/.test(row_.getAttribute('class') || ''), lang + ': the remove row carries the destructive style: ' + row_.getAttribute('class'));
+              assert.ok(/iPad/.test(row_.textContent), lang + ': it names the device: ' + row_.textContent);
+              const device = [...qa('[role="dialog"] .cell')].find((c) => /23 Sep|23 сент/.test(c.textContent));
+              assert.ok(device && !device.querySelector('[data-action]') && !/Remove|Удалить/.test(device.textContent), lang + ': the device row is information');
+              run("closeSheet(true)");
+            }
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

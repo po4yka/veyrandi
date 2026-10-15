@@ -141,3 +141,7 @@ Declined findings are listed here with the reason.
 
 - Red: `test_the_trip_page_names_a_payee_once_and_says_no_records_yet_at_most_once` (five "no actual records yet" lines, a payee chip in the sentence, the stilted wording). Fix: see the handoff section of 2026-10-14. Green: the audit module; test_space_record_journeys and p1 pass.
 - Render: `trip-before.png`, `trip-after.png`, `trip-after-ru.png`. The audit reports `clipped` on the decorative cover art in both versions (`div.cvcover`, unchanged) and, in RU at xxL, the long inline title; neither comes from this change.
+
+## AS-25 Remove device is plain grey text for a destructive action
+
+- Red: `test_removing_a_device_is_a_destructive_row_not_a_grey_value` (the action was on the device row as a grey value). Fix: see the handoff section of 2026-10-14. Green: the audit module, settings, localization. Render: `dev-after.png` (0 audit findings).
