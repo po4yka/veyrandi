@@ -31,4 +31,4 @@
 
 ## 6. Final checks
 
-- [ ] 6.1 Handoff section, full Python suite, whitespace check, strict validation.
+- [x] 6.1 Handoff section, full Python suite, whitespace check, strict validation.
