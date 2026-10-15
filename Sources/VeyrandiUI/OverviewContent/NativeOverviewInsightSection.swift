@@ -167,7 +167,9 @@
                         guard let removalRevision else { failed = true; return }
                         if await content?.saveWorkInsight(nil, expectedRevision: removalRevision) == true {
                             dismiss()
-                        } else { failed = true }
+                        } else {
+                            failed = true
+                        }
                     }
                 } label: {
                     Text.shell("Remove insight")

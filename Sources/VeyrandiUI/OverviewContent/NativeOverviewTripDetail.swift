@@ -57,7 +57,9 @@
                         guard let removalRevision else { failed = true; return }
                         if await content?.removeTrip(id: tripID, expectedRevision: removalRevision) == true {
                             dismiss()
-                        } else { failed = true }
+                        } else {
+                            failed = true
+                        }
                     }
                 } label: {
                     Text.shell("Remove trip or event")
