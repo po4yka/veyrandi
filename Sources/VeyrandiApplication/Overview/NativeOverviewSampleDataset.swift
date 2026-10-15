@@ -37,7 +37,7 @@ public struct NativeOverviewSampleDataset: Sendable {
             let goal = try data.goalSource()
             let input = try NativeGoalAssignmentInput(
                 restoringAllocationID: .init(data.id(81)), operationID: data.phaseID(1), goal: goal,
-                cutoff: referenceDate, timeZoneIdentifier: "Etc/UTC",
+                cutoff: referenceDate, timeZoneIdentifier: "UTC",
                 source: .accountUnit(.init(spaceID: scope.spaceID, id: data.savingsUnit.id)))
             let prepared = try NativeGoalAssignmentPreparation.prepare(
                 input, amount: Money("3000", currency: .eur), read: read,
@@ -50,7 +50,7 @@ public struct NativeOverviewSampleDataset: Sendable {
             let plan = try data.subscription(index)
             let review = NativeSubscriptionReview(
                 proposed: plan, original: nil, operationID: data.phaseID(index + 2),
-                cutoff: referenceDate, timeZoneIdentifier: "Etc/UTC")
+                cutoff: referenceDate, timeZoneIdentifier: "UTC")
             let prepared = try NativeSubscriptionPreparation.prepare(
                 review, read: read, deviceID: deviceID, at: referenceInstant)
             read = try await repository.commit(

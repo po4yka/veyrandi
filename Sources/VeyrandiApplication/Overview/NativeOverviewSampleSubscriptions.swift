@@ -10,8 +10,8 @@ extension NativeOverviewSampleLedger {
         ]
         let horizon = try FinancialDateRange(start: dataset.referenceDate, end: dataset.referenceDate.adding(days: 365))
         let terms = try RecurrenceTerms(
-            id: .init(id(301 + index * 10)), metadata: metadata, effective: horizon,
-            settings: .init(schedule: schedules[index], clock: .init(timeZoneIdentifier: "Etc/UTC")))
+            id: .init(id(301 + index * 10)), metadata: metadata, effective: .init(start: first, end: horizon.end),
+            settings: .init(schedule: schedules[index], clock: .init(timeZoneIdentifier: "UTC")))
         let rule = try RecurrenceRule(
             id: .init(id(302 + index * 10)), metadata: metadata, name: names[index],
             terms: [.init(spaceID: dataset.scope.spaceID, id: terms.id)])

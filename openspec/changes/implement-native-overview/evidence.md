@@ -13,6 +13,41 @@ Acceptance is in progress. The change is not complete or ready to merge.
 
 - Local Security equivalents passed: `actionlint`, strict offline `zizmor`, `gitleaks git` (1,619 commits; no leaks), and `node tools/audit-npm.mjs` (no unaccepted High/Critical findings under the existing owner-approved exception). Logs: `.local-output/overview/security-{workflow,secrets,dependencies}.log`.
 
+## Compiler integration and first native execution
+
+The final build reached Swift compilation twice and failed on member-import visibility.
+The first diagnostic named `NativeOverviewCashFlowDetail` and `VeyrandiCore`; the second
+named `NativeFirstLaunchView` and `VeyrandiPersistence`. The owning imports are now explicit.
+The first-launch optional action also has an explicit closure type after the compiler failed
+to produce a diagnostic for the view expression. These are compiler failures, not behavioral
+red tests. The next `build-gate -- mise exec -- ./tools/build.sh` completed successfully
+on the corrected source (production head `413f9af1`).
+
+Overview secondary text, chart axes, and the example-date caption now use the existing
+`ShellSecondaryLabel` asset. No palette value or contrast threshold changed. The complete
+`mise exec -- ./tools/lint.sh` command passed after this correction. Native contrast
+measurement and layout inspection remain pending.
+
+The first current-source native run passed
+`NativeFinancialCaptionContrastTests/testOverviewRegularCaptionsMeetLightContrastFloor`
+on the dedicated iPhone 17 Pro / iOS 26.5 in 37.563 seconds. Three demonstration cases
+then failed because the example could not be opened. The remaining run was interrupted
+after the shared cause was established; it is not a passing suite. The log is
+`.local-output/overview/overview-demo-seed-failure.log`.
+
+On the dedicated iOS 27 phone, the same failure was observed in a fresh isolated store.
+LLDB at the first-launch catch reported `DomainValidationError.invalidValue("timezone")`.
+The sample used `Etc/UTC`, which is outside Core's canonical zone set on this runtime.
+The sample now uses `UTC`. Its subscription recurrence also started before its anchor;
+its effective start now equals the first scheduled date. Core validation is unchanged.
+The existing public dataset case asserts accepted subscription sources and their EUR 36.89
+sum; its green execution and recovery of the partially seeded synthetic store are pending.
+The failure render is `.local-output/overview/demo-failure.png`.
+
+Two additional native regressions exercise trip creation, edit, exact budget, stable accepted
+source links, work-input editing, exact 36 hours and relaunch. They passed scoped lint and
+formatting only. No separate behavioral red was observed for those added regression cases.
+
 ## Pending acceptance
 
 The first final unsigned build and the first final targeted UI command each timed out after 3,600 seconds while waiting for `build-gate`; neither reached compilation. Both were requeued with `BUILD_GATE_TIMEOUT=0`. The focused worker commands also reached that wait limit. Duplicate waiting commands were then cancelled before compilation and consolidated into one sequential top-level gated build, Overview UI, repository, analysis, phone and iPad pipeline. It runs every package case once through `check.sh`. No test pass is inferred from a queue or compiler failure.
