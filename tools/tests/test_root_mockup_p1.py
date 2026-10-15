@@ -7842,7 +7842,7 @@ console.log(JSON.stringify({cap: q('.app').dataset.cap, cols: q('.app').dataset.
         data = ibrowser("""
 prof('ipad11l', 'transactions');
 const h = stageHtml();
-console.log(JSON.stringify([h.indexOf('class="ipd-sidebar"'), h.indexOf('<div class="toolbar">'), h.indexOf('id="scroll"'), h.indexOf('class="ipd-detail ')]));
+console.log(JSON.stringify([h.indexOf('class="ipd-sidebar glass"'), h.indexOf('<div class="toolbar">'), h.indexOf('id="scroll"'), h.indexOf('class="ipd-detail ')]));
 """)
         self.assertEqual(data, sorted(data))
         self.assertTrue(all(x > 0 for x in data), data)

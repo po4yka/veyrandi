@@ -28,4 +28,4 @@
 
 ## 6. Closing checks
 
-- [ ] 6.1 Run the full Python suite, the color and token gates, and the OpenSpec validation; list the hand-offs
+- [x] 6.1 Run the full Python suite, the color and token gates, and the OpenSpec validation; list the hand-offs

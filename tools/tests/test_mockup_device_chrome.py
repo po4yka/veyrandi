@@ -161,7 +161,8 @@ class ScrollEdgeTests(unittest.TestCase):
                     self.assertEqual(edge['shadow'], f'{ink} 0px 0.33px 0px 0px', mode)
 
     def test_ipad_edge_ends_at_its_toolbar_row(self):
-        self.assertEqual(px(rule(source('root-screens.html'), '.app.ipd .edge'), 'height'), 86)
+        # IP-03 (2026-10-14): the toolbar row ends at y = 116 (buttons to 111), at xxL at y = 119; the earlier 86 ended under the buttons, so rows showed through behind them
+        self.assertEqual(px(rule(source('root-screens.html'), '.app.ipd .edge'), 'height'), 116)
 
 
 GLASS_FILES = ('root-screens.html', 'upcoming-calendar.html', 'widgets.html', 'card-use-cases.html', 'difference-card.html')

@@ -1975,7 +1975,8 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .app.ipd>.scroll,.app.ipd>.edge,.app.ipd>.toolbar{left:var(--ipd-sb);right:var(--ipd-dw)}
 .app.ipd .scroll{--pad-b:48px}
 /* sidebar */
-.ipd-sidebar{position:absolute;left:8px;top:8px;bottom:8px;width:304px;z-index:14;box-sizing:border-box;display:flex;flex-direction:column;border-radius:28px;padding:54px 12px 12px;background:var(--glass-fill);backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));box-shadow:inset 0 0 0 .5px var(--glass-rim),inset 0 1px 0 var(--glass-rim),0 0 0 var(--glass-edge-w) var(--glass-edge),0 4px 14px var(--glass-shadow),0 1px 3px rgba(0,0,0,.06)} /* IP-10: an inset glass panel on the glass tokens, so the Clear, Tinted, Reduce Transparency, and Increase Contrast states apply; it was an opaque full-height panel (DESIGN.md section 2: the sidebar uses the native material). It is not the .glass class, whose press feedback would scale the whole panel. The 320 pt column stays: 8 pt inset, 304 pt panel, 8 pt before the content. */
+.ipd-sidebar{position:absolute;left:8px;top:8px;bottom:8px;width:304px;z-index:14;box-sizing:border-box;display:flex;flex-direction:column;border-radius:28px;padding:54px 12px 12px} /* IP-10: an inset glass panel; the material is the .glass class (markup), so the Clear, Tinted, Reduce Transparency, and Increase Contrast states apply. It was an opaque full-height panel (DESIGN.md section 2: the sidebar uses the native material). The 320 pt column stays: 8 pt inset, 304 pt panel, 8 pt before the content. */
+.app .ipd-sidebar.glass:active{transform:none;filter:none} /* the press feedback of a control must not scale the whole panel */
 .ipd-sbhead{display:flex;align-items:center;gap:4px;padding:8px 0 12px}
 .ipd-hide{flex:none;width:44px;height:44px;border:0;border-radius:22px;background:none;color:var(--label2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.ipd-hide .sf{font-size:17px}
 .ipd-space{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;border:0;border-radius:28px;background:none;padding:6px 8px;color:var(--label);font:inherit;text-align:left;cursor:pointer;box-sizing:border-box}
@@ -2025,7 +2026,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .app.ipd[data-cap="640"] .scroll>.lead,.app.ipd[data-cap="640"] .scroll>.page{padding-left:max(20px,calc(50% - 300px));padding-right:max(20px,calc(50% - 300px))}
 /* the shortcut overlay (IP-16): the dim and the glass panel of the system overlay that iPadOS shows while Command is held */
 .ipd-keys{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:rgba(0,0,0,.20);pointer-events:none}.app.dark .ipd-keys{background:rgba(0,0,0,.40)}
-.ipd-keys-panel{width:min(640px,100%);max-height:100%;overflow:auto;box-sizing:border-box;padding:20px 24px 22px;border-radius:28px;background:var(--glass-fill);backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));box-shadow:inset 0 0 0 .5px var(--glass-rim),inset 0 1px 0 var(--glass-rim),0 0 0 var(--glass-edge-w) var(--glass-edge),0 12px 40px var(--glass-shadow)}
+.ipd-keys-panel{width:min(640px,100%);max-height:100%;overflow:auto;box-sizing:border-box;padding:20px 24px 22px;border-radius:28px}
 .ipd-keys-panel h2{margin:0 0 14px;font:600 20px var(--font-content);color:var(--label)}
 .ipd-keys-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 32px}
 .ipd-keys-g h3{margin:0 0 4px;font:600 13px var(--font-content);color:var(--label2)}
@@ -20161,7 +20162,7 @@ function ipdSidebar() {
   if (!ipdSbShown()) return '';
   const over = ipdSbOverlay(), sp = stSpace();
   const links = Object.entries(SCREENS).map(([id, s]) => `<button type="button" class="ipd-link" data-go="${id}" data-action="ipd-go:${id}"${id === S.screen ? ' aria-current="page"' : ''}><i class="ipd-ic">${sf(id === S.screen ? s[2] : s[1])}</i><span>${T(id)}</span></button>`).join('');
-  return `${over ? '<div class="ipd-scrim" data-action="ipd-sidebar-close" aria-hidden="true"></div>' : ''}<nav class="ipd-sidebar" id="ipd-sidebar" aria-label="${esc(tr('Sections'))}"${over ? ' role="dialog" aria-modal="true" tabindex="-1"' : ''}>`
+  return `${over ? '<div class="ipd-scrim" data-action="ipd-sidebar-close" aria-hidden="true"></div>' : ''}<nav class="ipd-sidebar glass" id="ipd-sidebar" aria-label="${esc(tr('Sections'))}"${over ? ' role="dialog" aria-modal="true" tabindex="-1"' : ''}>`
     + `<div class="ipd-sbhead"><button type="button" class="ipd-space" data-action="space" aria-haspopup="menu" aria-expanded="${UI.menu === 'space'}">${stAv(sp)}<span class="ipd-spname"><b>${esc(T('space'))}</b><small>${esc(stSpaceLine(sp))}</small></span>${sf('chevron.up.chevron.down')}</button>${over ? `<button type="button" class="ipd-hide" data-action="ipd-sidebar-toggle" aria-expanded="true" aria-controls="ipd-sidebar" aria-label="${esc(tr('Hide sidebar'))}">${sf('sidebar.leading')}</button>` : ''}</div>`
     + `<div class="ipd-nav">${links}</div>`
     + `<div class="ipd-foot"><button type="button" class="ipd-link ipd-settings" data-action="st-open"><i class="ipd-ic">${sf('gearshape')}</i><span>${esc(tr('Settings'))}</span></button></div></nav>`;
@@ -20294,7 +20295,7 @@ function ipdKeysOverlay() {
   if (!ipdRegular() || !UI.ipdKeys) return '';
   const cmd = (c) => `<div class="ipd-key" data-cmd="${esc(c.cmd)}"${c.on ? '' : ' aria-disabled="true"'}><span class="n">${esc(c.name)}</span><span class="k"><kbd>\u2318</kbd><kbd>${esc(c.key)}</kbd></span></div>`;
   const groups = ipdKeyCommands().map((g) => `<section class="ipd-keys-g"><h3>${esc(tr(g.group))}</h3>${g.items.map(cmd).join('')}</section>`).join('');
-  return `<div class="ipd-keys" role="group" aria-label="${esc(tr('Keyboard shortcuts'))}"><div class="ipd-keys-panel"><h2>${esc(tr('Keyboard shortcuts'))}</h2><div class="ipd-keys-cols">${groups}</div></div></div>`;
+  return `<div class="ipd-keys" role="group" aria-label="${esc(tr('Keyboard shortcuts'))}"><div class="ipd-keys-panel glass"><h2>${esc(tr('Keyboard shortcuts'))}</h2><div class="ipd-keys-cols">${groups}</div></div></div>`;
 }
 function ipdShowKeys(on) {
   if (!!UI.ipdKeys === on) return;

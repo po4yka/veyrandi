@@ -68,3 +68,20 @@ Declined and changed findings are listed here with the reason.
 - Green: the same module (`ShortcutOverlayTests`, 5 tests: nine commands with their shortcuts and RU names, each shortcut runs its command, dimmed states, no overlay on iPhone and Split View, hold and release, and a Chrome geometry check of the panel inside the window with no clipped name on three profiles in EN and RU at both text sizes). `IpadTests` (54, with the Russian copy check), `test_root_mockup_audit_oct14_as.py` (28, the prototype-word scan), the color token gate, and the token matrix gate pass.
 - Renders: `k-11l.png` (11 inch landscape, Transactions, EN), `k-13p-ru-xl.png` (13 inch portrait, Planning, RU, xxL, dark).
 - Judgment: the brief allows a review-layer state, a menu overlay, or the hold-Command state. The hold-Command overlay is what iPadOS shows for a hardware keyboard, so it is the state that follows native iPadOS; the native menu bar (swipe down) is system chrome and is not drawn. Open for DESIGN.md: it lists the commands but not the order or grouping of the menu bar.
+
+## Closing checks
+
+- Full suite: `python3 tools/run-python-tests.py` ran 2,638 tests in 165 workers and reported 2 failures, both in `test_mockup_device_chrome.py`, both caused by this change: `test_ipad_edge_ends_at_its_toolbar_row` asserted the 86 pt edge that IP-03 replaced (now 116 pt, with the reason in the test), and `test_only_glass_uses_the_glass_shadow` found that the new sidebar and overlay panel used `--glass-shadow` without the `.glass` class. Fix: the sidebar nav and the shortcut panel carry the `.glass` class, their duplicate glass CSS is gone, and `.app .ipd-sidebar.glass:active` cancels the press scale; `test_the_markup_order_is_sidebar_toolbar_list_detail` follows the class name. Rerun after the fix: `python3 -m unittest discover -s tools/tests -p 'test_mockup_device_chrome.py'`: 18 tests OK; `IpadTests`: 54 OK; `test_root_mockup_audit_oct14_ip.py`: 22 OK.
+- `python3 tools/color_tokens.py --check --gate` exits 0; `token-matrix.py docs/design/mockups/root-screens.html --gate --fail-only` ends `Gate: 0 failure(s), 0 warning(s).`
+- The whitespace check of the commits (`diff --check` from the base commit to the last commit) is clean; `./tools/openspec.sh validate fix-design-audit-ipad --strict` is valid.
+- Render matrix (`.local-output/fix-ipad/m-*.png`, `.json`): 5 screens x iPad 11 inch portrait and 13 inch landscape x (EN, L, light) and (RU, xxL, dark): no render audit finding.
+- Unrun: native Simulator checks, VoiceOver, hardware keyboard and the native menu bar, real Liquid Glass, pointer hover, and Dynamic Type sizes above xxL.
+- Declined findings: none. Changed or partly answered: IP-02 (one readable column, no second pane), IP-10 (the empty space of a full-height sidebar stays), IP-16 (the hold-Command overlay, not the native menu bar).
+
+## Hand-offs to other lanes
+
+- `DESIGN.md` sections 4 and 11: at xxL a dashboard tile needs 440 pt, so a 13 inch window shows two tiles across and an 11 inch window one column; the text says one column at the larger text sizes. Decide whether a tile strip may have two columns on iPad at xxL.
+- `DESIGN.md` section 11: the readable widths (720 pt for a pushed page, 640 pt for Ask AI, 600 pt for a record form), the dashboard column minimum (380 pt, 456 pt at xxL), the 3 x 2 tile strip, and the row-by-row block order are prototype values that the section does not state. Also open: whether an account page may have a trailing column with a balance history (IP-02), and the grouping and order of the menu bar commands (IP-16).
+- `DESIGN.md` section 3 or 9: the iPad sidebar as an inset glass panel with capsule rows, and the scrim behind the overlay sidebar.
+- `docs/design/mockups/README.md`: the root-screens catalog row can name the shortcut overlay and its review panel row (Keyboard shortcuts), and the sidebar and Add label changes.
+- `docs/design/index.html`: the registered iPad workspace proposal still describes dashboard columns and two panes only; add the new defaults above when `DESIGN.md` takes them.
