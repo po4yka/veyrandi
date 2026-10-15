@@ -3493,7 +3493,7 @@ function freezeFixture(value) {
 freezeFixture(FIXTURE_INPUT);
 function deriveFixture(input) {
   const D = JSON.parse(JSON.stringify(input));
-D.ledger.forEach((x) => { x.amountMinor = actualMinor(x.amount); });
+D.ledger.forEach((x) => { x.amountMinor = actualMinor(x.amount); x.kind ??= x.amountMinor > 0 ? 'income' : 'expense'; }); /* a seeded record carries its kind like a session record, so the source pickers of business allocations and purchases list it */
 D.monthActual = D.ledger.filter((x) => x.date.startsWith('2026-09-') && x.date <= `2026-09-${String(TODAY.d).padStart(2, '0')}`);
 D.transactionCount = D.monthActual.length; /* Drafts and planned occurrences are separate. */
 D.income = actualSum(D.monthActual, 1) / 100;
