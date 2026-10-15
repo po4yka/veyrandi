@@ -2,7 +2,6 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiPersistence
 
 struct NativeSubscriptionLifecycleTests {
     @Test func datedPriceAndLocalLifecycleRetainHistoricalIdentityWithoutPayment() async throws {

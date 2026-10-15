@@ -2,7 +2,6 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiPersistence
 
 struct NativeSubscriptionPreparationTests {
     @Test func reviewUsesOneCapturedBasisAndNeverCreatesCash() async throws {

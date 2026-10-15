@@ -1,6 +1,5 @@
 import Foundation
 import VeyrandiApplication
-import VeyrandiCore
 
 /// Controlled read instability only; financial and personal capture stores remain actual persisted adapters.
 actor PendingRestoreReadBoundary: NativeLocalRestoreRecoveryStore {
