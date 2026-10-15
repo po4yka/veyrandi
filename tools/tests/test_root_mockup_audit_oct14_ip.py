@@ -2,6 +2,7 @@
 import unittest
 
 from test_root_mockup_p1 import ibrowser
+import test_mockup_design_audit_p2 as p2
 from test_root_mockup_signature import chrome_cases
 
 
@@ -146,6 +147,40 @@ return {cap: app.dataset.cap || null, cols: app.dataset.cols, inner: Math.round(
             with self.subTest(case=case[0]):
                 self.assertLessEqual(data['w'], 560, data)  # label and value are never more than 560 pt apart (IP-12: 500 pt of gap)
                 self.assertGreaterEqual(data['w'], 480, data)
+
+
+class LeadMeasureTests(unittest.TestCase):
+    # IP-01, IP-06, IP-07
+    LEAD = """const r = (e) => e ? e.getBoundingClientRect() : null, lead = document.querySelector('#scroll > .lead'), lb = r(lead);
+const inner = lb.width - 40, chart = lead.querySelector('svg.line'), cb = r(chart), strip = r(lead.querySelector('[id^="category-chart-"]')), rows = r(lead.querySelector('.category-values'));
+const sents = [...lead.querySelectorAll('.sent')].map((e) => Math.round(r(e).width));
+return {inner: Math.round(inner), chart: chart ? [Math.round(cb.width), Math.round(cb.height), chart.viewBox.baseVal.width] : null, strip: strip ? Math.round(strip.width) : null, rows: rows ? Math.round(rows.width) : null, sents};"""
+
+    def test_a_lead_chart_fills_the_lead_with_a_readable_aspect_from_one_width(self):
+        cases = [(f'profile={p}&screen=capital&size={z}&frame=1', '', self.LEAD) for p in ('ipad11p', 'ipad11l', 'ipad13p', 'ipad13l') for z in ('L', 'xxL')]
+        for case, data in zip(cases, chrome_cases(cases)):
+            with self.subTest(case=case[0]):
+                w, h, vb = data['chart']
+                self.assertGreaterEqual(w, data['inner'] - 2, data)  # IP-01: no 300 pt of empty lead beside the chart
+                self.assertEqual(w, vb, data)  # the viewBox is the drawn width, so the 12 pt labels keep their size
+                self.assertLessEqual(w / h, 4.2, data)  # a lower aspect, not a strip
+
+    def test_lead_sentences_and_rows_keep_one_readable_measure(self):
+        cases = [(f'profile={p}&screen={s}&frame=1', '', self.LEAD) for p in ('ipad11l', 'ipad13l') for s in ('overview', 'capital', 'analytics')]
+        for case, data in zip(cases, chrome_cases(cases)):
+            with self.subTest(case=case[0]):
+                self.assertTrue(data['sents'], data)
+                self.assertTrue(all(w <= 720 for w in data['sents']), data)  # IP-06: at most about 100 characters a line
+                if data['rows']:
+                    self.assertLessEqual(data['rows'], 720, data)
+                    self.assertEqual(data['strip'], data['rows'], data)  # IP-07: the share strip and its rows are one column
+
+    def test_the_wider_net_worth_chart_keeps_its_labels_apart_in_both_languages(self):
+        cases = [(f'profile={p}&screen=capital&lang={l}&size={z}&frame=1', '', p2.NetWorthChartLabelTests.MEASURE) for p in ('ipad11p', 'ipad13l') for l in ('en', 'ru') for z in ('L', 'xxL')]
+        for case, data in zip(cases, chrome_cases(cases)):
+            with self.subTest(case=case[0]):
+                self.assertGreater(data['n'], 5, data)
+                self.assertEqual(data['hits'], [], data)
 
 
 if __name__ == '__main__':

@@ -7527,7 +7527,7 @@ console.log(JSON.stringify(out));
         self.assertEqual(data['large'][:2], [400, 400])
         self.assertEqual(data['compact'][:2], [335, 335])
         for p, width in (('ipad11p', 794), ('ipad11l', 850), ('ipad13l', 1016)):
-            self.assertEqual(data[p], [min(width, 720), width, width], p)  # P2 R13: the net worth chart keeps a readable aspect, at most 720 pt; the pace chart takes the lead width
+            self.assertEqual(data[p], [width, width, width], p)  # IP-01: the net worth chart fills the lead with a lower aspect (taller, at most 4:1) from the same helper as the pace chart
 
     def test_the_dashboard_is_a_grid_with_a_spanning_tile_strip_and_notices(self):  # IP-05, IP-08: row by row in the order of Customize, not CSS columns
         css = lane_block(MOCKUP.read_text(), 'ipad', 'CSS')

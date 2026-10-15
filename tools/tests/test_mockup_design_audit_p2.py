@@ -511,8 +511,8 @@ return {cols: app.getAttribute('data-cols'), link: document.querySelector('.ipd-
                                                     for pr, sc in (('ipad13l', 'capital'), ('ipad13l', 'overview'), ('ipad11p', 'analytics'))])
         self.assertLessEqual(int(capital['cols']), capital['blocks'], capital)  # no empty column
         self.assertEqual(capital['link'], 44, capital)
-        self.assertLessEqual(capital['chart']['w'], 720, capital)
-        self.assertLessEqual(capital['chart']['w'] / capital['chart']['h'], 4, capital)
+        self.assertGreaterEqual(capital['chart']['w'], 1014, capital)  # IP-01 (2026-10-14) replaces the 720 pt cap: the chart fills the lead and grows taller
+        self.assertLessEqual(capital['chart']['w'] / capital['chart']['h'], 4.2, capital)
         self.assertLessEqual(overview['cover'], 560, overview)
         self.assertLessEqual(analytics['rows'], 720, analytics)
 

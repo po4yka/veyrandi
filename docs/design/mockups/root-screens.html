@@ -2014,7 +2014,8 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .app.ipd:not([data-cols="1"]) .page{display:grid;grid-template-columns:repeat(var(--ipd-cols),minmax(0,1fr));column-gap:24px;align-items:start}
 .app.ipd:not([data-cols="1"]) .page>.tiles{grid-column:1/-1;grid-template-columns:repeat(var(--ipd-tcols),minmax(0,1fr))}
 .app.ipd .cvcard,.app.ipd .lead>.cvcover{max-width:560px} /* a context cover keeps its artwork inside a bounded card */
-.app.ipd .lead .category-values,.app.ipd .lead>.rows{max-width:720px} /* a lead list keeps the amount near its name */
+.app.ipd .lead .category-values,.app.ipd .lead>.rows,.app.ipd .lead [id^="category-chart-"]{max-width:720px} /* a lead list keeps the amount near its name, and its share strip is the head of the same column (IP-07) */
+.app.ipd .lead .sent,.app.ipd .lead>p{max-width:720px} /* a lead sentence stays at about 100 characters a line (IP-06); the chart below it fills the lead */
 .app.ipd:not(.xl) .tiles{grid-template-columns:repeat(var(--ipd-tcols,2),minmax(0,1fr))} /* the tile strip counts its own columns: 3 x 2 whenever three tiles of 180 pt or more fit (ipdTileCols) */
 .app.ipd:not([data-cols="1"]) .page>.notice,.app.ipd:not([data-cols="1"]) .page>.banner,.app.ipd:not([data-cols="1"]) .page>.private-note,.app.ipd:not([data-cols="1"]) .page>.center{grid-column:1/-1}
 /* a pushed page is one centred column: 720 pt, the Ask AI page 640 pt, a record form 600 pt; the record form of the detail pane keeps the same 600 pt (IP-12) */
@@ -4201,7 +4202,7 @@ function compactMoney(v) {
 }
 /* Net worth history in the Swift Charts idiom: hairline gridlines with trailing compact value labels, a neutral line for the earlier periods meeting a tinted segment for the current period (DESIGN.md §5 trend rule), haloed marks, a date-proportional x axis. An incomplete current snapshot draws no mark and no segment. Hidden mode keeps fixed tracks and dates only. */
 function netWorthChart(o = {}) {
-  const xl = S.size === 'xxL', big = typeof ipdRegular === 'function' && ipdRegular(), W = big ? Math.min(ipdChartW(), 720) : ipdChartW() /* LANE:ipad: a readable aspect on iPad, at most 720 pt wide */, H = big ? (xl ? 230 : 200) : xl ? 170 : 140, top = 14, base = H - 24, fs = xl ? 15 : 12, est = (t) => t.length * fs * 0.58;
+  const xl = S.size === 'xxL', big = typeof ipdRegular === 'function' && ipdRegular(), W = ipdChartW(), H = big ? Math.max(xl ? 230 : 200, Math.ceil(W / 4)) /* LANE:ipad: the chart fills the lead and keeps an aspect of at most 4:1, so it grows taller instead of leaving the lead empty (IP-01) */ : xl ? 170 : 140, top = 14, base = H - 24, fs = xl ? 15 : 12, est = (t) => t.length * fs * 0.58;
   const displayW = big ? W : PROFILES[S.profile].width - 40, hitRadius = 22 * Math.max(1, W / displayW);
   const series = o.hidden ? { points: capitalSnapshots(), ticks: [0, 0.5, 1] } : capitalSeries();
   /* the value gutter fits its widest label (Russian "12 тыс. €" at xxL is wider than the fixed gutter) */

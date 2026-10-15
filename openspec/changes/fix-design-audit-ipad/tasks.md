@@ -16,7 +16,7 @@
 
 ## 4. Leads and charts
 
-- [ ] 4.1 IP-01, IP-06, IP-07, IP-14 Lead charts fill the lead from one width helper; sentences and rows keep a readable measure
+- [x] 4.1 IP-01, IP-06, IP-07, IP-14 Lead charts fill the lead from one width helper; sentences and rows keep a readable measure
 
 ## 5. Toolbar, sidebar, glass, keyboard
 
