@@ -69,22 +69,14 @@ struct NativeFirstLaunchView: View {
     }
 
     private func prepareExample(_ configuration: NativeStoreConfiguration) async throws -> (day: Date, instant: Date) {
-        let registry = try await configuration.registry()
-        let accepted = try await registry.read()
-        guard let book = accepted.books.first(where: { $0.spaceID == accepted.selectedSpaceID }) else {
-            throw DomainValidationError.conflict
-        }
-        var selected = configuration
-        selected.selectedBook = book
-        let services = try await selected.open()
         let sample = try NativeOverviewSampleDataset(
-            scope: .init(ownerID: configuration.localOwner.id, spaceID: book.spaceID),
+            scope: .init(ownerID: configuration.localOwner.id, spaceID: configuration.spaceID),
             deviceID: configuration.deviceID)
-        _ = try await sample.seed(repository: services.ledger, overviewStore: services.overview)
-        let preferences = try await selected.personServices()
-        let currency = try await preferences.currency.read()
-        if currency.reportingCurrency == nil {
-            _ = try await preferences.currency.chooseReportingCurrency(.eur, expectedRevision: currency.revision)
+        let completionKey = "native.overview.example-seeded.\(configuration.spaceID.rawValue.uuidString)"
+        if !UserDefaults.standard.bool(forKey: completionKey) {
+            try await seedInitialExample(configuration, sample: sample)
+            try Task.checkCancellation()
+            UserDefaults.standard.set(true, forKey: completionKey)
         }
         try Task.checkCancellation()
         let calendar = Calendar(identifier: .gregorian)
@@ -97,6 +89,25 @@ struct NativeFirstLaunchView: View {
             throw DomainValidationError.invalidValue("example presentation date")
         }
         return (day, sample.referenceInstant)
+    }
+
+    private func seedInitialExample(
+        _ configuration: NativeStoreConfiguration, sample: NativeOverviewSampleDataset
+    ) async throws {
+        let registry = try await configuration.registry()
+        let accepted = try await registry.read()
+        guard let initial = accepted.books.first(where: { $0.spaceID == configuration.spaceID }) else {
+            throw DomainValidationError.conflict
+        }
+        var designated = configuration
+        designated.selectedBook = initial
+        let services = try await designated.open()
+        _ = try await sample.seed(repository: services.ledger, overviewStore: services.overview)
+        let preferences = try await configuration.personServices()
+        let currency = try await preferences.currency.read()
+        if currency.reportingCurrency == nil {
+            _ = try await preferences.currency.chooseReportingCurrency(.eur, expectedRevision: currency.revision)
+        }
     }
 
     private func startOwn() {

@@ -60,6 +60,53 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertFalse(banner.exists)
     }
 
+    func testRelaunchKeepsReplacementExampleBookAndAcceptedRecord() async {
+        let arguments = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        let app = launchShell(arguments)
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        guard await replaceInitialExampleBook(in: app) else { return }
+        app.buttons["EUR"].firstMatch.tap()
+        app.buttons["native.setup.continue"].tap()
+        let name = app.textFields["native.setup.account"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        guard name.exists else { return }
+        name.tap(); name.typeText("Replacement example account")
+        let opening = app.textFields["native.setup.opening"]
+        opening.tap(); opening.typeText("100")
+        let save = app.buttons["native.setup.save"]
+        guard await waitForNativeAction(save, in: app) else { XCTFail("Account review must be ready"); return }
+        save.tap()
+        XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
+        app.buttons["shell.toolbar.add"].tap()
+        XCTAssertTrue(app.buttons["native.entry.manual"].waitForExistence(timeout: shellTimeout))
+        app.buttons["native.entry.manual"].tap()
+        let account = app.shellElement("native.entry.account")
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); account.tap()
+        app.buttons["Replacement example account · EUR"].tap()
+        let amount = app.textFields["native.entry.amount"]
+        amount.tap(); amount.typeText("12.50")
+        app.buttons["native.entry.inputDone"].tap()
+        let note = app.textFields["native.entry.note"]
+        note.tap(); note.typeText("Replacement book accepted expense")
+        app.buttons["native.entry.inputDone"].tap()
+        let commit = app.buttons["native.entry.save"]
+        guard await waitForNativeAction(commit, in: app) else { XCTFail("Expense review must be ready"); return }
+        commit.tap()
+        XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.entry.done"].tap()
+        app.terminate(); app.launchArguments = arguments; app.launch()
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].exists)
+        XCTAssertTrue(app.buttons["shell.toolbar.avatar"].label.contains("Replacement example book"))
+        app.shellRootControl(.transactions).tap()
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
+        XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(rows.count, 1)
+        XCTAssertTrue(rows.firstMatch.label.contains("Replacement book accepted expense"))
+        XCTAssertTrue(rows.firstMatch.label.contains("12.50"))
+        capture(app, name: "Replacement example book survives relaunch without seeding")
+    }
+
     func testPopulatedDemoSourcesTilesAndContextRoutes() {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
@@ -134,6 +181,43 @@ final class NativeOverviewTests: XCTestCase {
         app.terminate(); app.launchArguments = arguments; app.launch()
         XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.shellElement("native.lock.title").exists)
+    }
+
+    private func replaceInitialExampleBook(in app: XCUIApplication) async -> Bool {
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let deletion = app.buttons["native.data.delete.open"]
+        for _ in 0..<10 where !deletion.isHittable { app.swipeUp() }
+        guard await waitForNativeAction(deletion, in: app) else {
+            XCTFail("Deletion route must be ready"); return false
+        }
+        deletion.tap()
+        let deletionReview = app.buttons["native.data.delete.review"]
+        guard await waitForNativeAction(deletionReview, in: app) else {
+            XCTFail("Deletion scope must be ready"); return false
+        }
+        deletionReview.tap()
+        let confirmation = app.buttons["native.data.delete.requestConfirmation"]
+        for _ in 0..<10 where !confirmation.isHittable { app.swipeUp() }
+        guard await waitForNativeAction(confirmation, in: app) else {
+            XCTFail("Deletion review must be ready"); return false
+        }
+        confirmation.tap()
+        let confirm = app.buttons["native.data.delete.confirm"].firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: shellTimeout))
+        confirm.tap()
+        XCTAssertTrue(app.shellElement("native.data.delete.saved").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.data.delete.continue"].tap()
+        let name = app.textFields["native.localBooks.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        guard name.exists else { return false }
+        name.tap(); name.typeText("Replacement example book")
+        let review = app.buttons["native.localBooks.create.review"]
+        guard await waitForNativeAction(review, in: app) else { XCTFail("Space review must be ready"); return false }
+        review.tap()
+        let create = app.buttons["native.localBooks.create.confirm"]
+        guard await waitForNativeAction(create, in: app) else { XCTFail("Space creation must be ready"); return false }
+        create.tap()
+        return app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout)
     }
 
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
