@@ -3,6 +3,18 @@ import XCTest
 /// Real local reporting preferences and dated manual observations, without provider calls.
 @MainActor
 final class NativeCurrencyTests: XCTestCase {
+    func testReportingExplanationMeetsLightContrastFloor() async throws {
+        try await assertExplanationContrast(
+            "Reports use this currency. Records keep their original currency and amount.",
+            name: "Reporting currency explanation")
+    }
+
+    func testDailyLoggingExplanationMeetsLightContrastFloor() async throws {
+        try await assertExplanationContrast(
+            "Daily logging uses generic text on this device. A pending request does not mean delivery.",
+            name: "Daily logging explanation")
+    }
+
     func testReportingChoiceAndManualRateSurviveRelaunchWithoutChangingOriginalBalance() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
@@ -77,5 +89,38 @@ final class NativeCurrencyTests: XCTestCase {
             .firstMatch
         XCTAssertTrue(account.label.contains("100.00"))
         XCTAssertTrue(account.label.contains("EUR"))
+    }
+
+    private func assertExplanationContrast(_ expected: String, name: String) async throws {
+        let device = XCUIDevice.shared, original = device.appearance
+        defer { device.appearance = original }
+        device.appearance = .light
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let caption = app.staticTexts[expected].firstMatch
+        let viewport = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 130)
+        for _ in 0..<12 {
+            if caption.exists, viewport.contains(caption.frame) { break }
+            let below = !caption.exists || caption.frame.midY > viewport.midY
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: below ? 0.65 : 0.35))
+            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: below ? 0.35 : 0.65))
+            start.press(forDuration: 0.05, thenDragTo: end)
+        }
+        XCTAssertTrue(caption.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(caption.label, expected)
+        XCTAssertTrue(viewport.contains(caption.frame), "The complete explanation must fit clear of native chrome.")
+        let light = try await waitForShellCanvas(in: caption, appearance: .light)
+        XCTAssertTrue(light, "Measure the actual light caption surface.")
+        let screenshot = caption.screenshot()
+        let crop = XCTAttachment(screenshot: screenshot)
+        crop.name = name + " original native pixels"; crop.lifetime = .keepAlways; add(crop)
+        let screen = XCTAttachment(screenshot: app.screenshot())
+        screen.name = name + " actual Settings screen"; screen.lifetime = .keepAlways; add(screen)
+        let ratio = try NativeExactValuePixels.contrast(XCTUnwrap(screenshot.image.cgImage))
+        let reading = XCTAttachment(
+            string: "Actual native core-glyph contrast: \(ratio); floor: 4.5; "
+                + "caption: \(caption.frame); window: \(app.windows.firstMatch.frame)\n" + app.debugDescription)
+        reading.name = name + " native ratio and geometry"; reading.lifetime = .keepAlways; add(reading)
+        XCTAssertGreaterThanOrEqual(ratio, 4.5, "Meaningful Settings explanations must meet DESIGN.md.")
     }
 }

@@ -43,6 +43,7 @@
                     Text.shell(
                         "Reports use this currency. Records keep their original currency and amount."
                     )
+                    .foregroundStyle(Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
                 }
             }
         }

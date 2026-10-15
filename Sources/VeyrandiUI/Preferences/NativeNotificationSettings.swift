@@ -56,6 +56,7 @@
                 Text.shell("Notifications")
             } footer: {
                 Text.shell("Daily logging uses generic text on this device. A pending request does not mean delivery.")
+                    .foregroundStyle(Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
             }
             .disabled(session?.busy == true)
             .task {
