@@ -4,7 +4,7 @@ Veyrandi has four test layers. Select local checks for the changed
 boundary and risk. Focused validation can complete a bounded change; broad app
 changes, release validation, and normal CI use the full Simulator gate.
 The full Simulator gate is `./tools/test-ios.sh all` (the default lane) on a
-dedicated supported Simulator: all ten test targets with snapshot comparison.
+dedicated supported Simulator: all eleven test targets with snapshot comparison.
 It does not include `./tools/check.sh`, `./tools/build.sh`, or
 `./tools/analyze.sh`; the selection table below lists those separately.
 Use [the development workflow](development-workflow.md) for OpenSpec scenarios,
@@ -23,12 +23,12 @@ check; it cannot verify Keychain access or retained encrypted delivery.
 
 | Lane | Target | Current boundary |
 | --- | --- | --- |
-| `unit` | Core, Typography, Card, Shell, Motion, Application, and Integrations test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, summary card content, processing indicator frames, and the shell model and catalog through Swift Testing |
+| `unit` | Core, Typography, Card, Shell, Motion, Application, Integrations, and Persistence test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, summary card content, processing indicator frames, and the shell model and catalog through Swift Testing |
 | `ui` | `VeyrandiUITests` | Installed app's shell on a phone: the five destinations and their empty roots, the toolbar and menus, the Add and Settings sheets, Search, the Ask AI page, Hide amounts, Russian strings, and the system accessibility audit of the semantic types; the processing indicator gallery behind `-show-thinking-orbs` |
 | `ipad` | Selected `VeyrandiUITests` cases | Ten installed-app cases on a dedicated iPad: three adaptive scenarios, two native Add ink checks, four complete rendered-title checks for Add and empty roots at the largest text size, and one canonical Portrait-cleanup check after all four supported iPad poses |
 | `e2e` | `VeyrandiE2ETests` | Launch, background, foreground, termination, and relaunch of the shell with its in-memory state |
 | `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted renders of the app shell (root content and the privacy cover visual), the Vision readability check of the empty-state title, thirteen Difference card, and eleven processing indicator image comparisons |
-| `all` | All ten targets | The full Simulator gate across the four layers; the default |
+| `all` | All eleven targets | The full Simulator gate across the four layers; the default |
 
 ## Select local checks
 
