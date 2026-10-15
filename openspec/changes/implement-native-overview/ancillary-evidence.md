@@ -8,8 +8,19 @@ creates a real accepted expense, links it, and trashes that actual event through
 to retain the link while the cost projection remains incomplete. A new missing
 link and a stale revision must still be rejected without changing accepted state.
 The regression and scenarios were added before changing production behavior.
-The parent will observe red in the current local package test gate; no red or
-green outcome is claimed here yet.
+The parent ran `./tools/check.sh` inside its held top-level validation gate.
+`validation-6.xHGIIL/check-2.log` stopped at a test-only throwing constructor
+inside a Testing macro; prebinding that value corrected compilation. This was
+not behavioral red. `validation-6.xHGIIL/check-3.log:828–844` then records four
+expected failures: edit/close and reopen were rejected and kept the original
+trip. The accepted expense and trash fixture completed successfully.
+
+After this observed red, `saveTrip` validates the proposed link identities minus
+those already accepted for the same trip. It still validates the current scope,
+uses the existing CAS guard, and stores the complete proposed identity set. The
+projection remains unchanged, so retained missing basis stays incomplete.
+Scoped formatting, SwiftLint, and `git diff --check` passed. Green remains pending
+in the parent's next local test gate; no unobserved pass is claimed.
 
 The content slice stores personal layout, cash-flow mode, trip definitions and
 accepted record links, and explicit work-equivalent inputs. It does not post

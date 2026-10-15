@@ -5,6 +5,7 @@ enum NativeRestoreStagingDisk {
     private static let proofFilename = ".restore-reservation.json"
     private static let ownedFilenames: Set<String> = [
         proofFilename, "ledger.sqlite", "ledger.sqlite-wal", "ledger.sqlite-shm", "imported-sources.json",
+        "overview.sqlite", "overview.sqlite-wal", "overview.sqlite-shm",
     ]
     static func prepare(directory: URL, binding: Data) throws {
         if FileManager.default.fileExists(atPath: directory.path) {

@@ -53,7 +53,11 @@ public final class NativeOverviewContentSession {
         guard let value else { return false }
         guard expectedRevision == nil || value.revision == expectedRevision else { failed = true; return false }
         do {
-            try trip.requireValidLinks(in: read, scope: scope)
+            let retained = value.trips.first(where: { $0.id == trip.id })?.linkedEventIDs ?? []
+            let newlyLinked = try NativeOverviewTrip(
+                id: trip.id, definition: trip.definition,
+                linkedEventIDs: trip.linkedEventIDs.subtracting(retained), isClosed: trip.isClosed)
+            try newlyLinked.requireValidLinks(in: read, scope: scope)
             var trips = value.trips
             if let index = trips.firstIndex(where: { $0.id == trip.id }) {
                 trips[index] = trip

@@ -31,14 +31,14 @@ struct DifferenceRussianTests {
                 + "Больше всего\u{00A0}— Жильё: 752,50\u{00A0}€."
         )
         #expect(content.chipTrailing == ":")
-        #expect(content.caption == "Разница\u{00A0}· \(content.period)\u{00A0}· период продолжается")
+        #expect(content.caption == "Разница\u{00A0}· \(content.period)\u{00A0}· период не завершён")
         #expect(
             content.menu.map(\.title) == [
                 "Открыть движение денег", "Открыть Жильё", "Показать списком", "Скрыть суммы",
             ])
         #expect(
             content.accessibilityLabel.hasPrefix(
-                "Разница, +2\u{00A0}031,78\u{00A0}€, \(content.period), период продолжается. "))
+                "Разница, +2\u{00A0}031,78\u{00A0}€, \(content.period), период не завершён. "))
     }
 
     @Test(
