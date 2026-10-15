@@ -40,4 +40,4 @@
 
 ## 5. Closing checks
 
-- [ ] 5.1 Full suite, color gates, OpenSpec validation, `git diff --check`.
+- [x] 5.1 Full suite, color gates, OpenSpec validation, `git diff --check`.

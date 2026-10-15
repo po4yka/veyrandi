@@ -155,3 +155,23 @@ Declined findings are listed here with the reason.
 
 - Red: `test_the_answer_cites_its_claims_inline_and_keeps_the_rest_behind_one_details_row` (an Evidence pill under each claim, a Coverage toggle, and five lines after it). Fix: see the handoff section of 2026-10-14. The existing tests that read the card text keep passing because the hidden details stay in the DOM.
 - Green: the audit module, p1, signature, actions, localization, readiness_ai, ai_session_workflows. Render: `ans-before.png` (about 495 pt), `ans-after.png` (about 240 pt), `ans-after-open.png` (RU, Details open); 0 audit findings.
+
+## AS-1 and AS-24 (fixed by the Overview and Transactions lane, verified)
+
+- `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_audit_oct14_ot.py'` passes (`test_ru_category_health_is_not_the_run_status` for AS-1, and the shared 44 pt menu row test for AS-24). `tr('Health')` in RU reads «Здоровье» and the run status uses «Состояние работы» under its own key. No change in this lane.
+
+## Declined and hand-offs
+
+- Declined: the critic's negation finding on "A money comparison, not time lost" (the owner decision of 2026-10-04 in DESIGN.md section 7). Hand-off to the DESIGN.md lane if the owner wants a positive form.
+- Hand-off (AS-17): 18 other form sheets show Cancel and a close button together (list in the handoff); a global rule needs the tests that click `close` on those sheets to change.
+- Hand-off (iPad lane): the Ask AI toolbar label and `.tb.group .ib.lbl` have no iPad rule at xxL (the Add label has one, IP-09); `ipdChartW` now returns the sheet width while `inSheetChart` runs (`SHEET_CHART`).
+- Hand-off (AS-19): `capLine` joins items with inline " · ", so a long caption can still wrap after a separator; a wrap-safe separator changes the builder markup that many tests read as text.
+- Hand-off (AS-21): the Settings sheet closes when a connection page opens; native keeps the Settings navigation stack.
+- No file of another lane was edited. Test modules of the root mockup and of the workflow suites changed where they asserted text or controls that this lane removed (for example `test_root_mockup_audit_oct14_ot.py` for "No demo data", `test_matrix_*`, `test_ai_session_workflows.py`, `test_statistical_fact_workflows.py`, `test_connection_workflows.py`, `test_recovery_entitlement_workflows.py`); each is named in its finding.
+
+## Closing checks
+
+- `python3 tools/run-python-tests.py` on a scratch copy of the final tree: Ran 2616 tests in 164 workers; 2 failed workers, both Chrome timeouts under parallel load that pass alone (`test_mockup_design_audit_p2_widgets.py` and `test_mockup_design_audit_p2_catalogs.py`, rerun separately: OK). Earlier full runs of the same kind: 2612 tests, 0 failed workers (before the last three findings), and 2607 tests with two failures that the follow-up commits fixed.
+- `python3 tools/color_tokens.py --check --gate`: exit 0. `token-matrix.py docs/design/mockups/root-screens.html --gate --fail-only`: Gate: 0 failure(s), 0 warning(s). The one color change is the income chip tone (`--pos` with `--on-identity`: 5.6:1 in light, above 8:1 in dark).
+- `./tools/openspec.sh validate fix-design-audit-analytics-system --strict`: valid. `git diff --check 75e1c3f3 HEAD`: clean.
+- Render audit: the five root screens in EN, RU at xxL, and dark: only two findings, both present at the base commit (a Capital chart point overlap in RU xxL, the space button over the search field in Transactions dark). The Settings pages in EN and RU at xxL: no `word-break`. Unrun: native Simulator, VoiceOver, real Liquid Glass, touch gestures.
