@@ -889,6 +889,11 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .nw{white-space:nowrap}
 /* a caption part stays whole while it fits a line; one wider than the line (a long Russian phrase at xxL) wraps inside itself instead of running past the edge */
 .cap>.nw{display:inline-block;max-width:100%;white-space:normal;vertical-align:baseline}
+/* AS-19: the separator of a caption part sits in a margin to the left of the part; the caption starts one margin to the left of its column and clips that margin, so a separator at the start of a line is out of sight and a part never ends a line with one */
+.cap.capsep{margin-left:-.8em;clip-path:inset(-12px -12px -12px .8em)}
+.capsep>.ci{display:inline-block;position:relative;margin-left:.8em;max-width:calc(100% - .8em);vertical-align:baseline}
+.capsep>.ci>.nw{white-space:normal}
+.capsep>.ci>.cs{position:absolute;right:100%;width:.8em;text-align:center;white-space:pre}
 .sent .chip:not(.plain)+.pn{margin-left:-.42em;position:relative;z-index:2} /* the sticker keeps .45em of right padding; the colon takes it back, so the colon touches the label (CC-09, CC-10) */
 .sent .chip:not(.plain){line-height:1.15}
 /* one resolving action on a card: a capsule (DESIGN.md §4); darker tint text on the fill in light, a lighter tint step in dark, near-black text on a filled capsule in dark and Ink */
@@ -3286,7 +3291,7 @@ function heroUnit(kind, value, unit, o = {}) {
   return `<div class="hero hero-unit hero-${kind}" aria-label="${esc(n + ' ' + (L2(o.spoken || unit) || ''))}"><span>${n}</span>${u(unit)}</div>`;
 }
 /* caption parts: a string (secondary, no break inside), { b } (label color, Medium: a status word or the lead word), { v } (a value in the label color),
-   { su: [tone, word, amount] } (the status unit: symbol, word, and amount as one unbreakable unit; tone warn or neg), { html } (raw). Each part but the last ends with a no-break space and a dot, then a normal space: the dot stays on the line of the part it follows and a wrap falls after it, so a separator never starts a line (DESIGN.md section 4, Localization). */
+   { su: [tone, word, amount] } (the status unit: symbol, word, and amount as one unbreakable unit; tone warn or neg), { html } (raw). A caption of two or more parts draws each part after the first with its separator in a margin on its left (`.cs` inside `.ci`); the caption clips that margin. A part that starts a line has its separator outside the clip, so no line starts with a dot (DESIGN.md section 4, Localization), and a part that follows another on the same line shows it, so no line ends with a dot either (AS-19). The text content stays "part, no-break space, dot, space, part". */
 const statusUnit = (tone, word, amount) => `<b class="su ${tone}"><i aria-hidden="true">${sf(tone === 'neg' ? 'exclamationmark.circle' : 'exclamationmark.triangle')}</i>${esc(tr(L2(word)))}${amount ? '\u00A0' + esc(amount) : ''}</b>`;
 function capLine(parts, o = {}) {
   const part = (p) => {
@@ -3298,9 +3303,9 @@ function capLine(parts, o = {}) {
     if (p.html !== undefined) return p.html;
     return '';
   };
-  const items = parts.map(part).filter(Boolean);
-  const html = items.map((h, i) => (i < items.length - 1 ? `${h}\u00A0· ` : h)).join('');
-  return `<div class="cap${o.cls ? ' ' + o.cls : ''}">${html}</div>`;
+  const items = parts.flatMap((p) => p?.html && !/[<]/.test(p.html) && p.html.includes('\u00A0· ') ? p.html.split('\u00A0· ').map((html) => part({ html })) : [part(p)]).filter(Boolean); /* a plain message that already holds a separator (the subscription caption) is split into its parts, so its dot is drawn like the others */
+  const html = items.length < 2 ? items.join('') : items.map((h, i) => `${i ? '<wbr>' : ''}<span class="ci">${i ? '<span class="cs" aria-hidden="true">\u00A0· </span>' : ''}${h}</span>`).join('');
+  return `<div class="cap${items.length > 1 ? ' capsep' : ''}${o.cls ? ' ' + o.cls : ''}">${html}</div>`;
 }
 /* one resolving action on a card: a capsule; prominent = the tint fill with on-tint text */
 const actCapsule = (label, action, o = {}) => `<button type="button" class="act${o.prominent ? ' prominent' : ''}" data-action="${esc(action)}"${o.extra ? ' ' + o.extra : ''}>${o.icon ? (SF[o.icon] ? sf(o.icon) : lc(o.icon)) : ''}${esc(tr(L2(label)))}</button>`;

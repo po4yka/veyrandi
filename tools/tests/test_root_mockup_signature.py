@@ -2178,30 +2178,52 @@ return out;"""
         self.assertIn('Remove filter Category: Groceries', handoff)
 
 
-class CaptionSeparatorAndPlanningFiguresTests(unittest.TestCase):
-    """PL-1 (merged with CA-13): a caption separator dot ends the part before it, so a wrap never starts a line with it (DESIGN.md section 4, Localization). The Planning lead keeps one caption row and states the even-pace amount and the status unit as two labelled figures under it."""
+# one record per caption or figures row: its line count, the first and last visible character of each line, and whether text runs past the lead
+CAPTION_LINE_MEASURE = """
+const out = [];
+document.getElementById('scroll').querySelectorAll('div.cap, .figs').forEach((el) => {
+  const chars = [], walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) for (let i = 0; i < n.textContent.length; i++) {
+    const ch = n.textContent[i]; if (/\\s/.test(ch) && ch !== '\\u00A0') continue;
+    const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect();
+    const clipped = n.parentElement.classList.contains('cs') && b.left < el.getBoundingClientRect().left + 0.8 * parseFloat(getComputedStyle(el).fontSize) - 0.5; /* the separator of a part that starts a line sits in the clipped margin */
+    if (b.width && !clipped) chars.push({ch, top: Math.round(b.top), left: b.left, right: b.right});
+  }
+  const lines = {};
+  chars.forEach((c) => { const k = Object.keys(lines).find((t) => Math.abs(t - c.top) < 6); (lines[k ?? c.top] ||= []).push(c); });
+  const firsts = Object.values(lines).map((l) => l.sort((a, b) => a.left - b.left)[0].ch).join('');
+  const lasts = Object.values(lines).map((l) => l.sort((a, b) => a.left - b.left).at(-1).ch).join('');
+  const lead = el.closest('.lead, .tp-card') || el.parentElement, edge = lead.getBoundingClientRect().right;
+  out.push({text: el.textContent.slice(0, 50), lines: Object.keys(lines).length, firsts, lasts, over: Math.max(0, ...chars.map((c) => c.right)) > edge + 0.5});
+});
+return out;"""
 
-    def test_capline_ends_each_part_but_the_last_with_a_no_break_space_a_dot_and_a_normal_space(self):
+
+class CaptionSeparatorAndPlanningFiguresTests(unittest.TestCase):
+    """PL-1 (merged with CA-13) and AS-19: a caption separator never starts a line (DESIGN.md section 4, Localization) and, since 2026-10-14, never ends one: it sits in a clipped margin before the part that it introduces. The Planning lead keeps one caption row and states the even-pace amount and the status unit as two labelled figures under it."""
+
+    def test_capline_draws_each_part_after_the_first_with_its_separator_in_a_clipped_margin_and_keeps_the_text(self):
         data = browser("""
 const cap = (parts) => page.run('capLine(' + JSON.stringify(parts) + ')');
+const text = (parts) => { page.document.getElementById('scroll').innerHTML = cap(parts); return page.document.querySelector('#scroll .cap').textContent; };
 console.log(JSON.stringify({
   two: cap([{b: 'Remaining'}, 'Expense limit']),
   one: cap(['Only']),
   skipped: cap(['A', '', null, 'B']),
-  unit: cap([{b: 'Spent'}, {su: ['neg', 'Over', '€1.00']}, 'tail']),
+  unit: cap([{b: 'Spent'}, {su: ['neg', 'Over', '\u20ac1.00']}, 'tail']),
+  text: text([{b: 'Remaining'}, 'Expense limit', 'Estimate']),
 }));
 """)
-        nbsp = ' '
-        self.assertEqual(data['two'], f'<div class="cap"><b class="nw">Remaining</b>{nbsp}· <span class="nw">Expense limit</span></div>')
-        self.assertEqual(data['one'], '<div class="cap"><span class="nw">Only</span></div>')
-        self.assertEqual(data['skipped'], f'<div class="cap"><span class="nw">A</span>{nbsp}· <span class="nw">B</span></div>', 'an empty part leaves no dangling dot')
-        self.assertIn(f'</b>{nbsp}· <b class="su neg">', data['unit'])
-        self.assertIn(f'</b>{nbsp}· <span class="nw">tail</span>', data['unit'])
-        for html in data.values():
-            self.assertNotRegex(html, r'[^ ]·', 'a dot always follows a no-break space')
-            self.assertNotRegex(html, r'^<div class="cap">·|· </div>', 'no dot leads or trails the caption')
+        nbsp = '\u00a0'
+        sep = f'<span class="cs" aria-hidden="true">{nbsp}\u00b7 </span>'
+        self.assertEqual(data['two'], f'<div class="cap capsep"><span class="ci"><b class="nw">Remaining</b></span><wbr><span class="ci">{sep}<span class="nw">Expense limit</span></span></div>')
+        self.assertEqual(data['one'], '<div class="cap"><span class="nw">Only</span></div>', 'a caption of one part has no separator and no wrapper')
+        self.assertEqual(data['skipped'], f'<div class="cap capsep"><span class="ci"><span class="nw">A</span></span><wbr><span class="ci">{sep}<span class="nw">B</span></span></div>', 'an empty part leaves no dangling dot')
+        self.assertIn(f'<span class="ci">{sep}<b class="su neg">', data['unit'])
+        self.assertIn(f'<span class="ci">{sep}<span class="nw">tail</span></span>', data['unit'])
+        self.assertEqual(data['text'], f'Remaining{nbsp}\u00b7 Expense limit{nbsp}\u00b7 Estimate', 'the text of the caption reads as before')
 
-    def test_every_capline_caller_joins_with_the_glued_dot(self):
+    def test_every_capline_caller_keeps_its_separators_in_the_margins(self):
         pages = ["S.screen = 'planning'", "S.screen = 'planning'; UI.page = 'subscription:Internet'", "S.screen = 'planning'; UI.page = 'trip'", "S.screen = 'planning'; UI.page = 'category:groceries'",
                  "S.screen = 'planning'; UI.page = 'category:transport'", "S.screen = 'capital'", "S.screen = 'capital'; UI.page = 'account:Everyday'", "S.screen = 'analytics'; UI.page = 'insight:laptop'",
                  "S.screen = 'planning'; selectReviewScenario('hidden')"]
@@ -2213,8 +2235,9 @@ console.log(JSON.stringify(caps));
 """, (f"S.lang = '{lang}'; " if lang == 'ru' else '') + setup)
                 self.assertTrue(data, setup)
                 for html in data:
-                    self.assertNotRegex(html, r'[^ ]·', f'{setup} {lang}')
-                    self.assertNotRegex(html, r'· ', f'{setup} {lang}')
+                    seps, parts = len(re.findall(r'<span class="cs"', html)), len(re.findall(r'<span class="ci">', html))
+                    self.assertEqual(seps, max(parts - 1, 0), f'{setup} {lang}: every part after the first carries one separator, in its margin')
+                    self.assertNotIn('·', re.sub(r'<span class="cs"[^>]*>[^<]*</span>', '', html), f'{setup} {lang}: no separator sits in the text flow')
 
     def test_the_planning_caption_row_has_two_parts_and_the_over_state_states_the_overshoot_in_the_chart_once(self):
         # taste audit 2026-10-12 (MA-4): over the limit the pace chart readout states the overshoot; the figures row keeps Even pace only
@@ -2255,22 +2278,8 @@ console.log(JSON.stringify({ahead: read('D.budget.spent = 380; D.budget.ahead = 
             self.assertIn(declaration, rule)
 
     @unittest.skipUnless(CHROME.exists(), 'needs Chrome for line layout')
-    def test_no_caption_line_starts_with_a_separator_or_runs_past_the_lead_in_english_and_russian_at_both_widths_and_sizes(self):
-        measure = """
-const out = [];
-document.getElementById('scroll').querySelectorAll('div.cap, .figs').forEach((el) => {
-  const chars = [], walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) for (let i = 0; i < n.textContent.length; i++) {
-    const ch = n.textContent[i]; if (/\\s/.test(ch) && ch !== '\\u00A0') continue;
-    const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect(); if (b.width) chars.push({ch, top: Math.round(b.top), left: b.left, right: b.right});
-  }
-  const lines = {};
-  chars.forEach((c) => { const k = Object.keys(lines).find((t) => Math.abs(t - c.top) < 6); (lines[k ?? c.top] ||= []).push(c); });
-  const firsts = Object.values(lines).map((l) => l.sort((a, b) => a.left - b.left)[0].ch).join('');
-  const lead = el.closest('.lead, .tp-card') || el.parentElement, edge = lead.getBoundingClientRect().right;
-  out.push({text: el.textContent.slice(0, 50), lines: Object.keys(lines).length, firsts, over: Math.max(0, ...chars.map((c) => c.right)) > edge + 0.5});
-});
-return out;"""
+    def test_no_caption_line_starts_or_ends_with_a_separator_or_runs_past_the_lead_in_english_and_russian_at_both_widths_and_sizes(self):
+        measure = CAPTION_LINE_MEASURE
         cases = [('screen=planning', ''), ('screen=planning', "UI.page='subscription:Internet';render()"), ('screen=planning&detail=ro', "UI.page='trip';render()"),
                  ('screen=planning', "UI.page='category:groceries';render()"), ('screen=capital', "selectReviewScenario('missing-rate');render()"),
                  ('screen=analytics', "UI.page='insight:laptop';render()")]
@@ -2279,6 +2288,7 @@ return out;"""
         for (fragment, setup), lines in zip(probes, chrome_cases([(fragment, setup, measure) for fragment, setup in probes]), strict=True):
             for line in lines:
                 self.assertNotRegex(line['firsts'], r'[·–—-]', f'{fragment} {setup} {line}')
+                self.assertNotIn('·', line['lasts'], f'{fragment} {setup} {line}: no line ends with a separator')
                 self.assertFalse(line['over'], f'{fragment} {setup} {line}')
 
     def test_the_hub_records_the_change_as_applied_and_the_handoff_describes_it(self):

@@ -6,6 +6,7 @@ import subprocess
 import unittest
 
 from test_root_mockup_p1 import browser
+from test_root_mockup_signature import CAPTION_LINE_MEASURE, CHROME, chrome_cases
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MOCKUP = pathlib.Path(os.environ.get("MOCKUP_PATH", ROOT / "docs/design/mockups/root-screens.html"))
@@ -75,6 +76,38 @@ console.log(JSON.stringify({title: q('[role="dialog"] h2').textContent, actions:
         source = MOCKUP.read_text(encoding="utf-8")
         self.assertNotIn("cn-health-close", source)
         self.assertNotIn("noClose", source)
+
+
+class CaptionSeparatorTests(unittest.TestCase):
+    # AS-19
+    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for line layout')
+    def test_no_caption_line_starts_or_ends_with_a_separator_on_the_capline_pages_in_english_and_russian_at_the_default_size_and_xxl(self):
+        cases = [('screen=analytics', "UI.page='insight:laptop';render()"), ('screen=capital', ''), ('screen=capital', "UI.page='account:Everyday';render()"),
+                 ('screen=planning', "UI.page='plan:ps-1';render()"), ('screen=planning', "UI.page='sub-costs';render()"), ('screen=planning', "UI.page='sub-review';render()"),
+                 ('screen=planning', "UI.page='subscription:Internet';render()"), ('screen=planning', "UI.page='trip';render()")]
+        variants = ('', '&size=xxL', '&lang=ru', '&lang=ru&size=xxL', '&lang=ru&size=xxL&profile=compact')
+        probes = [(fragment + variant, setup) for fragment, setup in cases for variant in variants]
+        seen = 0
+        for (fragment, setup), lines in zip(probes, chrome_cases([(fragment, setup, CAPTION_LINE_MEASURE) for fragment, setup in probes]), strict=True):
+            for line in lines:
+                seen += 1
+                self.assertNotIn('\u00b7', line['firsts'], f'{fragment} {setup} {line}: a line starts with a separator')
+                self.assertNotIn('\u00b7', line['lasts'], f'{fragment} {setup} {line}: a line ends with a separator')
+                self.assertFalse(line['over'], f'{fragment} {setup} {line}')
+        self.assertGreater(seen, len(probes), 'the probes found captions to measure')
+
+    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for line layout')
+    def test_a_long_russian_caption_at_xxl_breaks_between_its_parts_with_no_separator_at_either_end(self):
+        # the Laptop dotted line wrapped as "месячный доход после налогов ·" before the fix (lap-ru-xxl-before.png)
+        probe = """
+const cap = document.querySelector('.lead .cap');
+const ci = [...cap.querySelectorAll(':scope > .ci')];
+const tops = ci.map((x) => Math.round(x.getBoundingClientRect().top));
+return {parts: ci.length, lines: new Set(tops).size, text: cap.textContent.replace(/\\u00a0/g, ' ')};"""
+        (data,) = chrome_cases([('screen=analytics&lang=ru&size=xxL', "UI.page='insight:laptop';render()", probe)])
+        self.assertEqual(data['parts'], 3, data)
+        self.assertGreaterEqual(data['lines'], 2, 'the caption wraps at this size')
+        self.assertEqual(data['text'], 'месячный доход после налогов · 160 оплаченных часов · сентябрь')
 
 
 if __name__ == "__main__":

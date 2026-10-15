@@ -6,4 +6,4 @@
 
 ## 2. Wrap-safe caption separators (AS-19)
 
-- [ ] 2.1 Draw the `capLine` separators so that no line ends or starts with one; check the Laptop basis line and the other `capLine` users in EN and RU at the default size and at xxL.
+- [x] 2.1 Draw the `capLine` separators so that no line ends or starts with one; check the Laptop basis line and the other `capLine` users in EN and RU at the default size and at xxL.
