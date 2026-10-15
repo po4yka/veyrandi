@@ -96,7 +96,7 @@ final class NativeBackupTests: XCTestCase {
         add(projection)
     }
 
-    private func prepareOriginalRestore(in app: XCUIApplication, name destinationName: String) async -> Bool {
+    func prepareOriginalRestore(in app: XCUIApplication, name destinationName: String) async -> Bool {
         guard chooseOriginalBackup(in: app) else { return false }
         let name = app.textFields["native.data.restore.name"]
         let nameReady = await waitForNativeAction(name, in: app)
@@ -148,7 +148,7 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertTrue(account.label.contains("Backup source"))
     }
 
-    private func createVerifiedLocalBackup(in app: XCUIApplication, accountName: String = "Backup source") async {
+    func createVerifiedLocalBackup(in app: XCUIApplication, accountName: String = "Backup source") async {
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
         app.buttons["EUR"].firstMatch.tap()
         app.shellElement("native.setup.continue").tap()

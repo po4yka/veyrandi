@@ -30,6 +30,7 @@
     struct NativeLocalBooks: View {
         let session: NativeLocalBooksSession
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
         @State private var name = ""
 
         private var nameBinding: Binding<String> {
@@ -71,8 +72,14 @@
         private func selection(_ review: NativeReviewedLocalBookSelection) -> some View {
             Section {
                 if let target = review.registry.books.first(where: { $0.spaceID == review.target.spaceID }) {
+                    let labels = try? NativeLocalBookLabels(fullRegistryBooks: review.registry.books)
                     LabeledContent {
-                        Text(verbatim: hidden ? String(localized: "Local space", bundle: .module) : target.name)
+                        Text(
+                            verbatim: (try? labels?.label(for: target, hidden: hidden, locale: locale))
+                                ?? Localizer(locale: locale)("Unavailable")
+                        )
+                        .accessibilityIdentifier(
+                            "native.localBooks.selection.name.\(target.spaceID.rawValue.uuidString)")
                     } label: {
                         Text.shell("Name")
                     }
@@ -99,18 +106,22 @@
             List {
                 NativeDataRestoreLink()
                 if let value = session.value {
+                    let labels = try? NativeLocalBookLabels(fullRegistryBooks: value.books)
                     ForEach(value.books, id: \.spaceID) { book in
                         Button {
                             Task { await session.prepare(spaceID: book.spaceID) }
                         } label: {
                             HStack {
-                                Text(verbatim: hidden ? String(localized: "Local space", bundle: .module) : book.name)
+                                Text(
+                                    verbatim: (try? labels?.label(for: book, hidden: hidden, locale: locale))
+                                        ?? Localizer(locale: locale)("Unavailable"))
                                 Spacer()
                                 if value.selectedSpaceID == book.spaceID { Image(systemName: "checkmark") }
                             }
                         }
                         .disabled(session.isBusy || value.selectedSpaceID == book.spaceID)
                         .accessibilityIdentifier("native.localBook.\(book.spaceID.rawValue.uuidString)")
+                        .accessibilityAddTraits(value.selectedSpaceID == book.spaceID ? .isSelected : [])
                     }
                 }
                 if session.value?.books.isEmpty == true { creation }

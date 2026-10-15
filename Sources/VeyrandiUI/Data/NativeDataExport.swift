@@ -21,6 +21,7 @@
     struct NativeDataExport: View {
         let session: NativeDataExportSession
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
         @State private var selectedSpaces: Set<SpaceID> = []
         @State private var exportAttempt: NativeDataDeliveryAttempt?
         @State private var showsRecovery = false
@@ -94,6 +95,7 @@
     private extension NativeDataExport {
         private var creation: some View {
             Section {
+                let labels = try? NativeLocalBookLabels(fullRegistryBooks: session.books)
                 ForEach(session.books, id: \.spaceID) { book in
                     Toggle(
                         isOn: Binding(
@@ -106,9 +108,12 @@
                                 }
                             })
                     ) {
-                        Text(verbatim: hidden ? String(localized: "Local space", bundle: .module) : book.name)
+                        Text(
+                            verbatim: (try? labels?.label(for: book, hidden: hidden, locale: locale))
+                                ?? Localizer(locale: locale)("Unavailable"))
                     }
                     .disabled(session.isBusy)
+                    .accessibilityIdentifier("native.data.export.book.\(book.spaceID.rawValue.uuidString)")
                 }
                 Button {
                     prepare(.protectedBackup)
@@ -193,8 +198,20 @@
                     .font(.footnote).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("native.data.export.filename")
                 ForEach(delivery.prepared.archive.books, id: \.source.basis.spaceID) { book in
-                    if let descriptor = session.books.first(where: { $0.spaceID == book.source.basis.spaceID }) {
-                        Text(verbatim: hidden ? String(localized: "Local space", bundle: .module) : descriptor.name)
+                    if hidden {
+                        Text(
+                            verbatim: (try? NativeLocalBookLabels.originalScopeLabel(
+                                spaceID: book.source.basis.spaceID,
+                                orderedSpaceIDs: delivery.prepared.archive.books.map { $0.source.basis.spaceID },
+                                locale: locale))
+                                ?? Localizer(locale: locale)("Unavailable")
+                        )
+                        .accessibilityIdentifier(
+                            "native.data.export.scope.\(book.source.basis.spaceID.rawValue.uuidString)")
+                    } else if let descriptor = session.books.first(where: { $0.spaceID == book.source.basis.spaceID }) {
+                        Text(verbatim: descriptor.name)
+                            .accessibilityIdentifier(
+                                "native.data.export.scope.\(book.source.basis.spaceID.rawValue.uuidString)")
                     }
                     ForEach(book.source.ledger.accounts, id: \.id) { account in
                         Text(verbatim: hidden ? String(localized: "Account", bundle: .module) : account.name)
