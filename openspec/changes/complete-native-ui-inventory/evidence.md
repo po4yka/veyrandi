@@ -578,3 +578,9 @@ The current investment schema opens a fresh development ledger and space identit
 - Corrected exact two files passed strict lint and format. The absolute-path semantic rerun covered both files with zero diagnostics; verify-analysis.py checked the two-file scope against the complete compiler log. A relative-path invocation covered zero files and earns no analysis credit.
 - The current subscription integration test build also compiles the repaired source and test fixture. Whole repository and feature checks continue independently; this cleanup does not close native inventory acceptance.
 - Clarified that compilation-only Simulator builds are unsigned and installed-app tests use local ad hoc signing.
+
+### Native appearance relaunch UI test
+
+- TDD is not applicable to adding this regression test: the appearance and palette behavior already exists, so the test was written against shipped behavior. The first run was red only because the test named the removed Copper palette; the app offers slate, sage, stone and graphite. The test now selects Sage.
+- `xcodebuild test -only-testing:VeyrandiUITests/NativeAppearanceTests` on a dedicated iOS 26.5 iPhone 17 Pro Simulator passed: `testSelectedAppearanceSurvivesRelaunchAndReachesLockWindow` (55.9 s, TEST SUCCEEDED). It covers an app Dark override while the OS is light, the Sage palette, survival across relaunch, and the separate lock window keeping the override.
+- `python3 tools/verify-project.py` confirms the tracked project now lists the test file. The full `check.sh` was not green before this commit because the stale project failed `test_verify_project`; other failed workers were not triaged and are not claimed as passing.
