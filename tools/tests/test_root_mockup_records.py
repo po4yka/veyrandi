@@ -1448,7 +1448,7 @@ console.log(JSON.stringify({before, form, blocked, saved, after, planning, overv
         self.assertEqual((a['plan']['kind'], a['plan']['c'], a['plan']['d'], a['plan']['mo']), ('planned', 'health', 30, 'Sep'))
         self.assertEqual((a['planned'], a['ledger']), (1, 0))
         self.assertIn('Dentist', data['planning'])
-        self.assertIn('Planned, not paid', data['planning'])
+        self.assertIn('Planned payments are not paid yet', data['planning'])  # the caption of the list (owner decision 13 of 2026-10-15)
         self.assertIn('Dentist', data['overview'])
 
     def test_the_repeats_editor_offers_the_rules_and_the_occurrences_follow_them(self):
@@ -1688,7 +1688,7 @@ const roLevel = {text: dialog(), actions: qa('[role="dialog"] [data-action]').ma
 console.log(JSON.stringify({home, payButton, upcoming, ro, roLevel}));
 """)
         self.assertIn('Garden', data['home'])
-        self.assertIn('Planned, not paid', data['home'])
+        self.assertIn('Planned payments are not paid yet', data['home'])
         self.assertTrue(data['payButton'])
         self.assertEqual(data['upcoming'], 0, 'the demo Upcoming list belongs to Personal')
         self.assertEqual(data['ro']['pay'], False)
@@ -7636,7 +7636,8 @@ console.log(JSON.stringify({opts, future, planned, draft, recorded, types, xfer}
         self.assertIn('State: Dated after today', data['future']['line'])
         self.assertIn('Weekly groceries', data['planned']['rows'])
         self.assertIn('State: Planned', data['planned']['line'])
-        self.assertIn('Planned, not paid', data['planned']['text'])
+        self.assertIn('Planned payments are not paid yet', data['planned']['text'])  # a list of planned payments only: one caption (owner decision 13 of 2026-10-15)
+        self.assertNotIn('Planned, not paid', data['planned']['text'])
         self.assertEqual(data['draft']['rows'], ['Souvenirs'])
         self.assertTrue(data['draft']['route'].startswith('rec-draft:'))
         self.assertEqual(data['types'][:0] or data['types'], ['', 'Expense', 'Income', 'Transfer', 'Refund'])
@@ -8486,11 +8487,16 @@ console.log(JSON.stringify({marks: mine, has: text.includes('Offline cafe')}));
         self.assertTrue(data['has'])
         self.assertEqual(data['marks'], 1)
 
-    def test_every_planned_item_reads_planned_not_paid_in_the_agenda(self):
+    def test_the_planned_list_has_one_caption_and_every_planned_row_says_planned_and_not_paid_to_assistive_technology(self):
+        # owner decision 13 of 2026-10-15 (replaces MA-3 of 2026-10-12): one caption above the list, the category only in a row, the words in the accessible label
         data = browser("""
 run("S.screen = 'planning'; render()");
 const agenda = q('#planning-agenda') ? q('#planning-agenda').textContent : q('#scroll').textContent;
-console.log(JSON.stringify({agenda}));
+const rows = qa('#planning-agenda .row-main'), planned = rows.filter((r) => !r.textContent.includes('Renews'));
+console.log(JSON.stringify({agenda, caption: qa('.list-cap').map((c) => c.textContent), rows: rows.length, planned: planned.length, labelled: planned.filter((r) => (r.getAttribute('aria-label') || '').includes('Planned, not paid')).length}));
 """)
-        self.assertIn('Planned, not paid', data['agenda'])
+        self.assertEqual(data['caption'], ['Planned payments are not paid yet'])
+        self.assertNotIn('Planned, not paid', data['agenda'])
         self.assertNotRegex(data['agenda'], r'· planned\b')
+        self.assertGreaterEqual(data['planned'], 3)
+        self.assertEqual(data['labelled'], data['planned'])

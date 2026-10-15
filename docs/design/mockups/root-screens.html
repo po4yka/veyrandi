@@ -685,7 +685,7 @@ section.tile{position:relative;display:flex;flex-direction:column;min-width:0;ba
 .sh button{border:0;background:none;color:inherit;font:inherit;padding:0;text-align:left;cursor:pointer;min-height:44px}
 button.row{width:100%;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
 .row-main{display:flex;align-items:center;flex:1;min-width:0;border:0;background:none;color:inherit;text-align:left;font:inherit;padding:0;cursor:pointer;min-height:44px}
-.row-main .tx{flex:1}.preview-summary{font-size:15px;line-height:1.45;padding:12px 0}.private-note{padding:16px 20px;color:var(--label2);font-size:15px}
+.row-main .tx{flex:1}.preview-summary{font-size:15px;line-height:1.45;padding:12px 0}.private-note{padding:16px 20px;color:var(--label2);font-size:15px}.list-cap{padding:8px 0 4px;color:var(--label2);font-size:15px;line-height:1.35}
 
 
 /* Adaptive content review: changing the profile changes the layout width, not a transform. */
@@ -703,7 +703,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .app.xl .trow .tt{flex-basis:100%}.app.xl .row-main .tx{flex-basis:calc(100% - 70px)}.app.xl .row-main .g{align-self:flex-start}
 .tabbar .tab-item{line-height:1.2} /* bar items keep their 10 pt label at every text size; the Large Content Viewer shows them (visual-system.md) */.app.xl .seg button,.app.xl .btnf,.app.xl .btn-mini,.app.xl .btn-text,.app.xl .agenda-controls b{font-size:18px}
 .app.xl .lead{padding-top:140px}.app.xl .toolbar{min-height:70px}.app.xl .tb{font-size:21px}.app.xl .row .amt .b{font-size:16px}
-.app.xl .preview-sheet p,.app.xl .preview-sheet label,.app.xl .preview-sheet button,.app.xl .empty,.app.xl .private-note{font-size:18px}
+.app.xl .preview-sheet p,.app.xl .preview-sheet label,.app.xl .preview-sheet button,.app.xl .empty,.app.xl .private-note,.app.xl .list-cap{font-size:18px}
 .app.xl .preview-sheet .nav h2,.app.xl .preview-sheet h3,.app.xl .grp .cell,.app.xl .menu button,.app.xl .toolbar .tb.back,.app.xl .preview-sheet .nav .tb.txt{font-size:21px}
 .app.xl .banner,.app.xl .notice,.app.xl .grp .cell .k small,.app.xl .sh2,.app.xl .preview-sheet .help,.app.xl .tagline span{font-size:16px}
 .app.xl .hero .approx{font-size:32px}.app.xl .grp .cell{flex-wrap:wrap}.app.xl .grp .cell .v{flex-basis:100%;max-width:none;text-align:left}.device[data-profile="compact"] .grp .cell .v{max-width:100%}.device[data-profile="compact"] .grp .cell{flex-wrap:wrap}.app.xl .grp .cell .v{order:3}.app.xl .grp .cell .ic~.v{flex-basis:calc(100% - 38px);margin-left:38px}.app.xl .ask .box .t{font-size:16px}.app.xl .ask .box .t b{font-size:18px}
@@ -3345,7 +3345,8 @@ function row(o) {
   const plain = (x) => String(x || '').replace(/<[^>]*>/g, '');
   const detailKey = o.key || (o.route && o.route !== 'detail' ? o.route : plain(o.t));
   if (!o.route || o.route === 'detail') ROW_DETAILS.set(detailKey, {title:plain(o.t),description:plain(o.ds ?? o.s),value:plain(o.amt) + (o.amt2 ? ' · ' + plain(o.amt2) : '')});
-  return `<div class="row"><button type="button" class="row-main" data-action="${esc(o.route || 'detail')}" data-detail-key="${esc(detailKey)}" data-title="${esc(plain(o.t))}" data-description="${esc(plain(o.ds ?? o.s))}" data-value="${esc(plain(o.amt) + (o.amt2 ? ' · ' + plain(o.amt2) : ''))}">${o.lead || ''}<div class="tx"><div class="t">${o.t}</div>${o.s ? `<div class="s">${o.s}</div>` : ''}${o.extra || ''}</div>${amt}${chev}</button>${o.action || ''}</div>`;
+  const spoken = o.spoken ? ` aria-label="${esc([plain(o.t), plain(o.ds ?? o.s), plain(o.amt) + (o.amt2 ? ' · ' + plain(o.amt2) : '')].filter(Boolean).join(', '))}"` : ''; /* a row whose visible line leaves a fact to its caption (planned rows) speaks the full line */
+  return `<div class="row"><button type="button" class="row-main"${spoken} data-action="${esc(o.route || 'detail')}" data-detail-key="${esc(detailKey)}" data-title="${esc(plain(o.t))}" data-description="${esc(plain(o.ds ?? o.s))}" data-value="${esc(plain(o.amt) + (o.amt2 ? ' · ' + plain(o.amt2) : ''))}">${o.lead || ''}<div class="tx"><div class="t">${o.t}</div>${o.s ? `<div class="s">${o.s}</div>` : ''}${o.extra || ''}</div>${amt}${chev}</button>${o.action || ''}</div>`;
 }
 function seg(items, active, o = {}) {
   return `<div class="seg" role="group" aria-label="${esc(tr(o.label || ''))}">${items.map((x) => `<button type="button" data-action="segment:${esc(o.label || '')}:${esc(x)}" aria-pressed="${x === active}">${esc(tr(x))}</button>`).join('')}</div>`;
@@ -3544,7 +3545,9 @@ function valuationBasis() {
   showSheet(() => 'Valuation basis',() => `<p>${tr("Current valuation · as of 24 Sep 2026 · EUR.")}</p>${missingRate ? `<p>${msg('missingCurrentRate', {lari:m(D.accounts.find((x)=>x.gel!==undefined).gel,'GEL'),cash:m(D.accounts.find((x)=>x.gelPart!==undefined).gelPart,'GEL')})}</p><p>${tr("Enter a current GEL rate to complete the balance valuation.")}</p>` : `<p>${tr("Current exchange rate: 1 GEL = 0.35 EUR.")}</p>`}${missingInvestment ? `<p>${tr("Investment price is unavailable. Global equity index fund: 10 units have no current EUR value.")}</p><p>${tr("Enter an investment price to complete the balance valuation.")}</p>` : `<p>${msg('investmentValue', {amount:m(D.invTotal)})}</p>`}<p>${tr(D.netWorth === null ? 'Net worth is incomplete. No current point or line segment is drawn for the unavailable snapshot.' : 'Current net worth is available.')} ${tr('No provider is connected and no change is saved.')}</p>`);
 }
 /* inDay: the row sits under its day header, so the visible line omits the date; the detail keeps it. */
-const upRow = (u, o = {}) => { if (u.planId) return occRowWrap(recUpRow(u, o), u); /* LANE:records; the row menu and the trailing swipe (Postpone, Skip) of a planned row */ const full = `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${tr(u.kind === 'planned' ? 'Planned, not paid' : u.kind) /* LANE:records: every planned item reads Planned, not paid */}`; return row({ key: 'occurrence:' + u.mo + ':' + u.d + ':' + u.n, lead: glyph(u.c, { ring: true }), t: esc(upName(u)), s: o.inDay ? `${categoryName(u.c)} · ${tr(u.kind === 'planned' ? 'Planned, not paid' : u.kind) /* LANE:records: every planned item reads Planned, not paid */}` : full, ds: full, amt: m(u.v) }); };
+/* Planned rows (owner decision 13 of 2026-10-15, replaces MA-3 of 2026-10-12): a list of planned payments has one caption above it (plannedCap), and a planned row shows the category only. The spoken name of the row still says planned and not paid. A mixed list, such as search results, has no caption, so its planned rows keep the words (o.mixed). A renewal keeps "Renews". */
+const plannedCap = () => `<p class="list-cap">${esc(tr('Planned payments are not paid yet'))}</p>`;
+const upRow = (u, o = {}) => { if (u.planId) return occRowWrap(recUpRow(u, o), u); /* LANE:records; the row menu and the trailing swipe (Postpone, Skip) of a planned row */ const planned = u.kind === 'planned', full = `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${tr(planned ? 'Planned, not paid' : u.kind)}`, tail = planned ? (o.mixed ? ' · ' + tr('Planned, not paid') : '') : ' · ' + tr(u.kind), base = `${categoryName(u.c)}${tail}`; return row({ key: 'occurrence:' + u.mo + ':' + u.d + ':' + u.n, lead: glyph(u.c, { ring: true }), t: esc(upName(u)), s: o.inDay ? base : `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${base}`, ds: full, spoken: planned && !o.mixed, amt: m(u.v) }); };
 
 /* ===== Overview ===== */
 /* the weekly totals of the month story (anStoryData) and of the hub's planned chart; Over time reads cashDay */
@@ -3892,7 +3895,7 @@ function categoryBreakdown(cats, total, scope, origin, lead = false) {
 function overviewBlocks(mode = 'normal') {
   const normal = {
     accounts: () => accountsSection(),
-    upcoming: () => sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>· ${countText(D.upcoming.length, 'payment', 'payments', 'платёж', 'платежа', 'платежей')} ${tr("· 14 days")}</small>`, body: `${upcomingRunway()}<div class="rows">${D.upcoming.slice(0, 3).map((u) => upRow(u)).join('')}</div>
+    upcoming: () => sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>· ${countText(D.upcoming.length, 'payment', 'payments', 'платёж', 'платежа', 'платежей')} ${tr("· 14 days")}</small>`, body: `${upcomingRunway()}${plannedCap()}<div class="rows">${D.upcoming.slice(0, 3).map((u) => upRow(u)).join('')}</div>
 ` }),
     categories: () => sec({ title: 'Categories', right: ovSentenceShown() ? '' : `${m(D.expense)} <small>${tr("spent")}</small>`, body: categoryBreakdown(D.cats, D.expense, categoryScope('overview'), 'overview') }),
     context: () => tpContextBlock(),
@@ -3905,7 +3908,7 @@ function overviewBlocks(mode = 'normal') {
   const hidden = (items, lead) => `<div class="rows">${items.map((x) => row({ lead: lead(x), t: esc(x.n), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
   return {
     accounts: () => sec({ title: 'Accounts', chev: false, body: hidden([...D.accounts, ...stSpace('personal').accounts.map((a) => ({ n: a.name, ic: ST_ACCT_ICON[a.type] }))], (x) => `<div class="g">${lc(x.ic)}</div>`) }),
-    upcoming: () => sec({ title: 'Upcoming', chev: false, body: `${upcomingRunway()}<div class="rows">${D.upcoming.slice(0, 3).map((u) => row({ lead: glyph(u.c, { ring: true }), t: esc(upName(u)), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)}`, chev: false, route: u.planId ? `rec-plan:${u.planId}:${u.planDate}` /* LANE:occurrences */ : 'private-detail' })).join('')}</div>` }),
+    upcoming: () => sec({ title: 'Upcoming', chev: false, body: `${upcomingRunway()}${plannedCap()}<div class="rows">${D.upcoming.slice(0, 3).map((u) => row({ lead: glyph(u.c, { ring: true }), t: esc(upName(u)), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)}`, chev: false, route: u.planId ? `rec-plan:${u.planId}:${u.planDate}` /* LANE:occurrences */ : 'private-detail' })).join('')}</div>` }),
     context: normal.context,
     ...Object.fromEntries(OV_TILES.map((id) => [id, () => ovHiddenTile(id)])),
   };
@@ -4078,7 +4081,7 @@ function monthBody() {
   const dates = [...new Set(items.map((x) => x.iso))].sort((a, b) => view === 'planned' ? a.localeCompare(b) : b.localeCompare(a));
   const list = dates.map((iso) => { const day = items.filter((x) => x.iso === iso), sum = day.reduce((acc, x) => acc + actualMinor(x.v.toFixed(2)), 0) / 100;
     return `<div class="gh"><b>${esc(agendaDate(iso, { weekday: 'short', year: false }))}</b><span class="tab">${fmt(sum)}</span></div><div class="rows">${day.map((x) => view === 'planned' ? upRow(x.item, { inDay: true }) : row({ lead: glyph(x.c), t: esc(x.n), s: `${esc(categoryName(x.c))} · ${esc(x.account)}`, ...recRowAmounts(D.monthActual.find((r) => r.id === x.id), -Math.round(x.v * 100)), route: 'record:' + x.id })).join('')}</div>`; }).join('');
-  return `${seg}${hero(total)}<p class="cap">${cap}</p>${figs}${monthGrid(view, month, items)}${list || `<p class="private-note">${tr('Nothing in this month.')}</p>`}`;
+  return `${seg}${hero(total)}<p class="cap">${cap}</p>${figs}${monthGrid(view, month, items)}${list ? (view === 'planned' ? plannedCap() : '') + list : `<p class="private-note">${tr('Nothing in this month.')}</p>`}`;
 }
 function monthSheet() {
   UI.monthView ||= 'planned';
@@ -4104,7 +4107,7 @@ function planningAgenda() {
     const total = items.reduce((sum, item) => sum + actualMinor(item.v.toFixed(2)), 0) / 100;
     return `<section class="agenda-day" id="agenda-${date}" tabindex="-1" aria-label="${esc(agendaDate(date, {weekday:'long'}))}"><div class="gh"><b>${esc(agendaDate(date, {weekday:'short', year:false}))}</b>${items.length ? `<span class="tab">${fmt(total)}</span>` : ''}</div>${items.length ? `<div class="rows">${items.map((item) => upRow(item, { inDay: true })).join('')}</div>` : `<p class="private-note">${tr('No planned payment on this day.')}</p>`}</section>`;
   }).join('');
-  return `${agendaCalendar()}<div id="planning-agenda">${groups}</div>`;
+  return `${agendaCalendar()}${plannedCap()}<div id="planning-agenda">${groups}</div>`;
 }
 const subscriptionISO = (next) => { if (!next) return '2099-12-31'; if (/^\d{4}-/.test(next)) return next; const [d, mo] = next.split(' '); return `2026-${String(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].indexOf(mo) + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }; /* LANE:subscriptions: an ISO date, and any month */
 /* Envelopes rank by status (signature move 1): over first with the largest overshoot first, then ahead of even pace, then the rest in fixture order. Hidden mode keeps the fixture order, because an order by status would disclose it. */
@@ -4163,7 +4166,7 @@ function screenPlanning() {
   return `${lead}<div class="page">${p1PlanningBlocks({ env, upcoming, subs, goal })}</div>`; /* LANE:budget; the trip shows once, as its plan in Plans (taste audit 2026-10-12, MA-9); its context block stays on Overview */
 }
 /* Hidden mode keeps the Planning structure: tracks stay, marks and words about pace hide (DESIGN.md §5). */
-const plHiddenUpcomingBlock = () => sec({ title: 'Upcoming', chev: false, body: `<div class="rows">${D.upcoming.map((u) => row({ lead: glyph(u.c, { ring: true }), t: esc(upName(u)), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)}`, chev: false, route: u.planId ? `rec-plan:${u.planId}:${u.planDate}` /* LANE:occurrences: an occurrence opens its sheet, which shows no amount */ : 'private-detail' })).join('')}</div>` }); /* LANE:budget: shared with the no-budget screen */
+const plHiddenUpcomingBlock = () => sec({ title: 'Upcoming', chev: false, body: `${plannedCap()}<div class="rows">${D.upcoming.map((u) => row({ lead: glyph(u.c, { ring: true }), t: esc(upName(u)), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)}`, chev: false, route: u.planId ? `rec-plan:${u.planId}:${u.planDate}` /* LANE:occurrences: an occurrence opens its sheet, which shows no amount */ : 'private-detail' })).join('')}</div>` }); /* LANE:budget: shared with the no-budget screen */
 function privatePlanning() {
   const bd = budEmptyPlanning(true); if (bd) return bd; /* LANE:budget: no budget yet */
   const b = D.budget;
@@ -5827,7 +5830,7 @@ function sectionBody(title) {
     Subscriptions: () => D.subs.map((x) => row({ key: 'subscription:' + x.n, lead: plMark(plMerchant(x)), t: x.n, s: msg('monthlyRenews', {date:fixtureDate(x.next)}), amt: m(x.v) })).join(''),
   };
   if (hiddenAmounts) return `<p class="private-note">${tr("Amounts are hidden. Show amounts with the eye button in the toolbar to inspect financial details.")}</p>`;
-  return fullLists[title] ? title === 'Categories' ? fullLists[title]() : `<div class="rows">${fullLists[title]()}</div>` : currentSectionRows(title) || `<p>${tr("This block has no more records.")}</p>`;
+  return fullLists[title] ? title === 'Categories' ? fullLists[title]() : `${title === 'Upcoming' ? plannedCap() : ''}<div class="rows">${fullLists[title]()}</div>` : currentSectionRows(title) || `<p>${tr("This block has no more records.")}</p>`;
 }
 function sectionDetail(title) {
   /* owner decision 2026-10-12: a block header pushes its detail page; sheets stay for tasks (entry, edit, filters, pickers, previews) */
@@ -10174,8 +10177,8 @@ document.addEventListener('click', (e) => { /* the click after a swipe opens not
 }, true);
 document.addEventListener('scroll', (e) => { if (OCC.swipe && e.target && e.target.id === 'scroll') occCloseSwipe(); }, true);
 function recUpRow(u, o = {}) { /* hook of upRow: the row of a planned occurrence that a person created */
-  const tag = esc(tr('Planned, not paid')), day = `${esc(tr(u.wd))} ${esc(fixtureDate(u.d + ' ' + u.mo))}`;
-  return row({ key: 'occurrence:' + u.planId + ':' + u.planDate, lead: glyph(u.c, { ring: true }), t: esc(upName(u)), s: o.inDay ? `${esc(categoryName(u.c))} · ${tag}` : `${day} · ${esc(categoryName(u.c))} · ${tag}`, ds: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${tr('Planned, not paid')}`, amt: (u.est && !u.rest && !hiddenAmounts ? '≈\u00a0' : '') + m(u.v), amt2: u.rest ? esc(tr('Remaining')) : '', route: `rec-plan:${u.planId}:${u.planDate}` });
+  const tag = o.mixed ? ` · ${esc(tr('Planned, not paid'))}` : '', day = `${esc(tr(u.wd))} ${esc(fixtureDate(u.d + ' ' + u.mo))}`;
+  return row({ key: 'occurrence:' + u.planId + ':' + u.planDate, lead: glyph(u.c, { ring: true }), t: esc(upName(u)), s: o.inDay ? `${esc(categoryName(u.c))}${tag}` : `${day} · ${esc(categoryName(u.c))}${tag}`, ds: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${tr('Planned, not paid')}`, spoken: !o.mixed, amt: (u.est && !u.rest && !hiddenAmounts ? '≈\u00a0' : '') + m(u.v), amt2: u.rest ? esc(tr('Remaining')) : '', route: `rec-plan:${u.planId}:${u.planDate}` });
 }
 /* LANE:occurrences: the plan level (the occurrence sheet and the rule sheet) is built in the occurrences lane */
 function recPlanPay(id, iso, el) {
@@ -10366,7 +10369,7 @@ const recSpaceGroups = (sp) => recLiveGroups().filter((g) => !g.demo && g.space 
 const recSpaceHas = (sp) => S.screen === 'planning' ? recSpacePlans(sp).length > 0 || p1SpaceHas(sp) || !!(UI.notice?.p1 && BUD.last?.key===budKey(sp)) /* LANE:budget */ : recSpaceRecords(sp).length > 0 || recSpaceGroups(sp).length > 0;
 function recSpacePlanning(sp) {
   const items = recPlanItems((p) => p.space === sp.id && !p.demo).sort((a, b) => upcomingISO(a).localeCompare(upcomingISO(b)));
-  return `<div class="lead">${trow(T('planning'), '')}${budSpaceLead(sp)}</div><div class="page">${p1NoticeMarkup()}${sec({ title: 'Upcoming', chev: false, right: `<small>${tr('· 14 days')}</small>`, body: items.length ? `<div class="rows">${items.map((u) => upRow(u)).join('')}</div>` : `<p class="private-note">${tr('No planned payment on this day.')}</p>` })}${p1SpaceBlocks(sp)}</div>`; /* LANE:budget: the notice and the blocks that P1 lanes register */
+  return `<div class="lead">${trow(T('planning'), '')}${budSpaceLead(sp)}</div><div class="page">${p1NoticeMarkup()}${sec({ title: 'Upcoming', chev: false, right: `<small>${tr('· 14 days')}</small>`, body: items.length ? `${plannedCap()}<div class="rows">${items.map((u) => upRow(u)).join('')}</div>` : `<p class="private-note">${tr('No planned payment on this day.')}</p>` })}${p1SpaceBlocks(sp)}</div>`; /* LANE:budget: the notice and the blocks that P1 lanes register */
 }
 
 /* ----- copy ----- */
@@ -10407,7 +10410,7 @@ Object.entries({
   'Enter a whole number from 1 to 365.': 'Введите целое число от 1 до 365.', 'Enter a day from 1 to 31.': 'Введите день от 1 до 31.',
   'When due': 'В срок оплаты', 'Ask me': 'Спросить меня', 'Only the plan shows.': 'Виден только план.', 'Create a draft': 'Создать черновик', 'A draft appears in Drafts on the due day.': 'В день оплаты появится черновик.', 'Post automatically': 'Проводить автоматически', 'Needs a fixed amount.': 'Нужна точная сумма.',
   'The record is created on the due day. You can undo it.': 'Операция создаётся в день оплаты. Её можно отменить.', 'Remind me': 'Напомнить', 'Pays from': 'Платёж со счёта', 'Receives to': 'Зачисление на счёт', 'Save plan': 'Сохранить план',
-  'Enter a name.': 'Введите название.', 'Choose today or a later date.': 'Выберите сегодняшнюю или более позднюю дату.', 'Planned, not paid': 'Запланировано, не оплачено', 'Record payment': 'Провести платёж', 'Delete plan': 'Удалить план',
+  'Enter a name.': 'Введите название.', 'Choose today or a later date.': 'Выберите сегодняшнюю или более позднюю дату.', 'Planned, not paid': 'Запланировано, не оплачено', 'Planned payments are not paid yet': 'Запланированные платежи ещё не оплачены', 'Record payment': 'Провести платёж', 'Delete plan': 'Удалить план',
   'Delete this plan?': 'Удалить этот план?', 'Future payments are removed. Records already saved stay.': 'Будущие платежи исчезнут. Сохранённые операции останутся.', 'This plan is no longer available.': 'Этого плана больше нет.', 'Part of the plan is still planned.': 'Часть плана ещё не оплачена.',
   'Remaining': 'Осталось', 'Link purchase': 'Привязать покупку', 'Unlink purchase': 'Отвязать покупку', 'Optional': 'По желанию', 'Refund is larger than the purchase. It is saved as entered.': 'Возврат больше покупки. Он сохранится как введён.', 'Refunds': 'Возвраты', 'Record a refund': 'Оформить возврат',
   'No purchases to link.': 'Нет покупок для привязки.', 'Choose the purchase that this refund returns. You can leave it unlinked.': 'Выберите покупку, по которой делается возврат. Привязка необязательна.',
@@ -14365,9 +14368,11 @@ function recResultLine(n) {
   const words = [countText(n, 'record', 'records', 'операция', 'операции', 'операций'), recUiPeriod(), ...recFilterWords()];
   return words.join(' · ') + (hiddenAmounts ? msg('privateSearchSuffix') : '');
 }
+const recOnlyPlanned = (records) => records.length > 0 && records.every((r) => r.kind === 'plan'); /* a list of planned payments only has the caption; a mixed list keeps the words on each planned row */
 function recResultRows(records) {
+  const onlyPlanned = recOnlyPlanned(records);
   return records.map((r) => {
-    if (r.kind === 'plan') return upRow(r.u);
+    if (r.kind === 'plan') return upRow(r.u, { mixed: !onlyPlanned });
     if (r.kind === 'draft') return row({ key: 'draft:' + r.id, lead: `<div class="g">${sf('square.and.pencil')}</div>`, t: esc(r.title), s: recDraftLineHtml(r.d), route: 'rec-draft:' + r.id });
     if (r.kind === 'transfer') return recXferRow(r.group, { future: r.date > REC_TODAY });
     return recOutRows([r]);
@@ -14376,7 +14381,7 @@ function recResultRows(records) {
 function recResultList(records) {
   const day = UI.filters.Day, empty = !records.length;
   const none = empty ? (day && !UI.query && Object.keys(UI.filters).length === 1 ? `<p class="private-note" id="rec-noday">${esc(tr('No records on this day.'))}</p>${isReadOnly() ? '' : `<div class="center"><button type="button" class="btnf" data-action="rec-day-add">${sf('plus')} ${esc(tr('Add a record'))}</button></div>`}` : `<p class="private-note">${tr('No matching records. Clear the search or select another filter.')}</p>`) : '';
-  return `<div class="page">${recSelectBar()}<p class="private-note vh" id="rec-res-line" role="status">${esc(recResultLine(records.length))}</p>${empty ? none : `<div class="rows">${recResultRows(records)}</div>`}${recBatchBar()}</div>`;
+  return `<div class="page">${recSelectBar()}<p class="private-note vh" id="rec-res-line" role="status">${esc(recResultLine(records.length))}</p>${empty ? none : `${recOnlyPlanned(records) ? plannedCap() : ''}<div class="rows">${recResultRows(records)}</div>`}${recBatchBar()}</div>`;
 }
 Object.assign(ACTION_HANDLERS, {
   'rec-day-add': (_a, el) => { const day = UI.filters.Day; if (!day || isReadOnly()) return; recOpenEntry({ kind: 'Expense', date: day, fresh: true }, el); },

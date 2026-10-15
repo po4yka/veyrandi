@@ -291,6 +291,8 @@ Source: the taste review of 2026-10-12 (MA-3 and MA-18) and the change
   not paid", or "{Category} · Renews" for a renewal, and "{Category} · Handled"
   before today. The lowercase kind words are removed. The ring marks a planned
   item, so the line has no symbol.
+  Superseded on 2026-10-15 (owner decision 13): see the section "2026-10-15 planned
+  rows".
 - The command is "Add a record" in the add bar, the sheet title, and the sheet
   name, as in the root mockup and the difference card.
 
@@ -438,3 +440,18 @@ Sources: `openspec/changes/archive/2026-10-15-rebuild-color-system/design.md` D1
 - Token regeneration: the Increase Contrast `--fill` values changed in the generator on 2026-10-14; `color_tokens.py --write` updated the generated region.
 - Checks: `test_mockup_color_followups.py` (`CalendarPriceChangeTests` red, then green; the calendar guard in `StandaloneTextActionTests` finds no unshaped text action in 9 states), the `test_upcoming_*.py` modules and `test_mockup_design_audit_p2_calendar.py`, `color_tokens.py --check` (exit 0), and `token-matrix.py --gate` (0 failures). Headless Chrome screenshots of Cost views, light and dark, Slate and Graphite.
 - Unrun: real `prefers-contrast` emulation, Safari, and native rendering.
+
+## 2026-10-15 planned rows
+
+Source: the owner decision 13 of 2026-10-15 (DESIGN.md section 5), which replaces the
+row line of the taste decision of 2026-10-12.
+
+- The day list of the Planned view has one caption above it, "Planned payments are
+  not paid yet" (RU "Запланированные платежи ещё не оплачены"), below the cost card
+  and above the first day group. The Recorded view has no caption.
+- A planned row shows the category only. A renewal keeps "{Category} · Renews", and
+  a row before today keeps "{Category} · Handled". The accessible name of a planned
+  row (`aria-label`) is "{name}, {category}, planned, not paid, {amount}", and in RU
+  "{name}, {category}, запланировано, не оплачено, {amount}".
+
+Unrun checks: browser rendering of the caption and VoiceOver.

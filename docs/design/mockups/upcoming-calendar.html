@@ -338,6 +338,7 @@ svg.pace .lbl.delta{font-weight:600}
 
 /* day groups: the group header carries the day and its total; the planned row of a handled day keeps full opacity and says Handled */
 .dg{scroll-margin-top:120px}
+.list-cap{margin:14px 0 0;color:var(--label2);font:400 15px/1.35 var(--font-content)}.app.xl .list-cap{font-size:18px}
 .dg .gh b .tod{color:var(--label);margin-right:6px}
 .row .g.ring.neutral{--cc:var(--neutral)}
 .dg.sel .gh b{text-decoration:underline;text-decoration-color:var(--tint);text-underline-offset:4px;text-decoration-thickness:2px}
@@ -680,7 +681,8 @@ const disc = (x) => `<span class="disc" style="--cc:${tileColor(x)}">${x.b ? log
 function row(o) {
   const amt = o.amt !== undefined ? `<div class="amt"><div class="a">${o.amt}</div></div>` : '';
   const inner = `${o.lead || ''}<div class="tx"><div class="t">${o.t}</div>${o.s ? `<div class="s">${o.s}</div>` : ''}${o.extra || ''}</div>${amt}`;
-  return o.sub ? `<button type="button" class="row" data-sub="${o.sub}">${inner}</button>` : `<a class="row" href="#">${inner}</a>`;
+  const spoken = o.spoken ? ` aria-label="${esc(o.spoken)}"` : ''; /* a planned row names its status here, because the caption above the list says it once (owner decision 13, 2026-10-15) */
+  return o.sub ? `<button type="button" class="row" data-sub="${o.sub}"${spoken}>${inner}</button>` : `<a class="row" href="#"${spoken}>${inner}</a>`;
 }
 const seg = (items, active, label) => `<div class="seg" role="group" aria-label="${esc(tr(label))}">${items.map(([id, t]) => `<button type="button" data-view="${id}" aria-pressed="${id === active}">${esc(tr(t))}</button>`).join('')}</div>`;
 const stepper = (label) => `<div class="stepper" role="group" aria-label="${tr('Month')}"><button type="button" aria-label="${tr('Previous month')}">${sf('chevron.backward')}</button><span>${esc(label)}</span><button type="button" aria-label="${tr('Next month')}">${sf('chevron.forward')}</button></div>`;
@@ -694,7 +696,7 @@ const RU = {
   'Dated after today': 'Дата позже сегодняшней',
   'Housing': 'Жильё', 'Groceries': 'Продукты', 'Eating out': 'Кафе и рестораны', 'Transport': 'Транспорт', 'Subscriptions': 'Подписки', 'Health': 'Здоровье', 'Fees': 'Комиссии',
   'Travel': 'Поездки', 'Uncategorized': 'Без категории', 'Repayment': 'Возврат долга',
-  'Add subscription': 'Добавить подписку', 'Add a record': 'Добавить операцию', 'Renews': 'Продление', 'Planned, not paid': 'Запланировано, не оплачено',
+  'Add subscription': 'Добавить подписку', 'Add a record': 'Добавить операцию', 'Renews': 'Продление', 'Planned, not paid': 'Запланировано, не оплачено', 'Planned payments are not paid yet': 'Запланированные платежи ещё не оплачены',
   'Monthly': 'Каждый месяц', 'Yearly': 'Каждый год', 'Weekly': 'Каждую неделю', 'Every 3 months': 'Каждые 3 месяца', 'Every 2 months': 'Каждые 2 месяца',
   'monthly': 'ежемесячно', 'yearly': 'ежегодно', 'a week': 'в неделю', 'a month': 'в месяц', 'every 3 months': 'раз в 3 месяца', 'a year': 'в год', 'every 2 months': 'раз в 2 месяца',
   'all monthly': 'все ежемесячные', 'Share of each subscription': 'Доля каждой подписки', 'Next 12 months': 'Следующие 12 месяцев', 'planned': 'по плану',
@@ -1016,7 +1018,7 @@ function lead() {
   </div>`;
 }
 
-/* Day groups: the day and its total in the group header; a planned row names the category and the status line of the root mockup (Planned, not paid or Renews), and Handled before today; a record names the category and the account. */
+/* Day groups: the day and its total in the group header; one caption above the Planned list says that planned payments are not paid yet (owner decision 13, 2026-10-15), so a planned row names the category only; a renewal adds Renews, a row before today adds Handled; a record names the category and the account. */
 function dayList() {
   const items = VIEWS[S.view];
   const map = byDay(items);
@@ -1024,12 +1026,12 @@ function dayList() {
   const group = (d) => {
     const xs = map[d];
     const rows = xs.map((x) => (S.view === 'planned'
-      ? row({ lead: glyph(x.c, { ring: true, b: x.b }), t: esc(x.n), s: `${catName(x.c)} · ${tr(x.d < TODAY.d ? 'Handled' : x.kind === 'renews' ? 'Renews' : 'Planned, not paid')}`, amt: m(x.v), sub: x.kind === 'renews' ? subId(x.n) : '' })
+      ? row({ lead: glyph(x.c, { ring: true, b: x.b }), t: esc(x.n), s: `${catName(x.c)}${x.d < TODAY.d ? ` · ${tr('Handled')}` : x.kind === 'renews' ? ` · ${tr('Renews')}` : ''}`, spoken: x.d < TODAY.d || x.kind === 'renews' ? '' : [x.n, catName(x.c), tr('Planned, not paid'), String(m(x.v)).replace(/<[^>]*>/g, '')].join(', '), amt: m(x.v), sub: x.kind === 'renews' ? subId(x.n) : '' })
       : row({ lead: glyph(x.c, { b: x.b }), t: esc(x.n), s: `${catName(x.c)} · ${esc(x.a)}${x.d > TODAY.d ? ` · ${tr('Dated after today')}` : ''}`, amt: m(x.v), sub: x.c === 'subs' ? subId(x.n) : '' }))).join('');
     const tod = d === TODAY.d ? `<span class="tod">${tr('Today')}</span>` : '';
     return `<div class="dg${d === S.day ? ' sel' : ''}" id="day-${d}"><div class="gh"><b>${tod}${dayLabel(d)}</b><span class="tab">${fmt(sum(xs))}</span></div><div class="rows">${rows}</div></div>`;
   };
-  return `<div class="page">${S.view === 'planned' ? costCard() : ''}<section class="sec" aria-label="${msg('daysOf', { month: monthName(MONTH.m) })}">${days.map(group).join('')}</section></div>`;
+  return `<div class="page">${S.view === 'planned' ? costCard() : ''}${S.view === 'planned' ? `<p class="list-cap">${esc(tr('Planned payments are not paid yet'))}</p>` : ''}<section class="sec" aria-label="${msg('daysOf', { month: monthName(MONTH.m) })}">${days.map(group).join('')}</section></div>`;
 }
 
 /* Subscription cost card (Planned only): the month total of the renewals, a share strip, ranked rows, and the 12-month planned forecast.

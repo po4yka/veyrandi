@@ -87,13 +87,16 @@ class RootMockupAuditP3Tests(unittest.TestCase):
             assert.ok(headers.includes('Sat 26 Sep'), headers.join(' | '));
             assert.ok(headers.every((h) => !/2026/.test(h)), 'day headers carry no year');
             const row = agenda.querySelector('[data-detail-key="occurrence:seed-groceries:2026-09-26"]'); /* the seeded plan row opens the occurrence sheet (occurrences lane) */
-            assert.equal(row.querySelector('.s').textContent.replace(/\s+/g, ' ').trim(), 'Groceries · Planned, not paid');
+            assert.equal(row.querySelector('.s').textContent.replace(/\s+/g, ' ').trim(), 'Groceries', 'a planned row shows the category only (owner decision 13 of 2026-10-15)');
             assert.equal(row.getAttribute('data-description'), 'Sat 26 Sep · Groceries · Planned, not paid');
+            assert.ok(/^Weekly groceries, Sat 26 Sep · Groceries · Planned, not paid, .*45\.00$/.test(row.getAttribute('aria-label')), 'the accessible label still says planned and not paid: ' + row.getAttribute('aria-label'));
+            const captions = page.document.querySelectorAll('.list-cap').filter((c) => c.textContent === 'Planned payments are not paid yet');
+            assert.equal(captions.length, 1, 'one caption above the planned list, not one for each day');
             row.click();
             assert.ok(page.document.querySelector('[role="dialog"]').textContent.includes('Sat 26 Sep'));
             page.run("S.screen='overview'; UI.sheet=null; render()");
             const overviewRow = page.document.querySelector('[data-detail-key="occurrence:seed-groceries:2026-09-26"]');
-            assert.equal(overviewRow.querySelector('.s').textContent.replace(/\s+/g, ' ').trim(), 'Sat 26 Sep · Groceries · Planned, not paid', 'outside a day group the row keeps its date');
+            assert.equal(overviewRow.querySelector('.s').textContent.replace(/\s+/g, ' ').trim(), 'Sat 26 Sep · Groceries', 'outside a day group the row keeps its date and the category only');
         """)
 
     def test_copy_and_controls_follow_the_block_rules(self):

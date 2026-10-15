@@ -167,11 +167,13 @@ class RootMockupTasteOverviewTests(unittest.TestCase):
             assert.equal(run('UI.menu'), null, 'the chosen item closes the menu');
         """)
 
-    def test_one_planned_row_secondary_line_in_the_root_and_the_calendar(self):
+    def test_planned_rows_show_the_category_only_under_one_caption_in_the_root_and_the_calendar(self):
         self.assert_script(f"""
             run("S.screen='planning'; render()");
             const s = q('#planning-agenda [data-detail-key="occurrence:{KEY}"] .s');
-            assert.equal(s.textContent.replace(/\\s+/g, ' ').trim(), 'Groceries · Planned, not paid');
+            assert.equal(s.textContent.replace(/\\s+/g, ' ').trim(), 'Groceries', 'owner decision 13 of 2026-10-15 (replaces MA-3): the category only');
+            assert.equal(qa('.list-cap').filter((c) => c.textContent === 'Planned payments are not paid yet').length, 1, 'one caption above the list');
+            assert.ok(q('#planning-agenda [data-detail-key="occurrence:{KEY}"]').getAttribute('aria-label').includes('Planned, not paid'), 'the accessible label still says planned and not paid');
             assert.equal(s.querySelectorAll('svg').length, 0, 'the ring marks the plan; the line has no extra symbol');
             const renews = qa('#planning-agenda .row-main').find((b) => (b.getAttribute('data-detail-key') || '').startsWith('occurrence:sub-'));
             assert.ok(renews && renews.querySelector('.s').textContent.includes(' · Renews') && !renews.querySelector('.s svg'), 'a renewal row names the event in words only');
@@ -179,7 +181,9 @@ class RootMockupTasteOverviewTests(unittest.TestCase):
         self.assert_script("""
             run("S.view='planned'; render()");
             const text = scroll().textContent;
-            assert.ok(text.includes('Groceries · Planned, not paid'), 'the calendar uses the root planned line');
+            assert.ok(!text.includes('Planned, not paid'), 'the calendar rows show the category only (owner decision 13 of 2026-10-15)');
+            assert.ok(text.includes('Planned payments are not paid yet'), 'one caption above the planned list');
+            assert.ok(qa('.dg .row').some((r) => /^Weekly groceries, Groceries, Planned, not paid, /.test(r.getAttribute('aria-label') || '')), 'the accessible label says planned and not paid');
             assert.ok(text.includes(' · Renews'), 'a renewal uses the root word');
             assert.ok(text.includes('Repayment · Handled'), 'a handled row says Handled only');
             assert.ok(qa('.dg .row .s').every((s) => !/· (planned|renews|handled)\\b/.test(s.textContent)), 'no lowercase kind words in the rows');

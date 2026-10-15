@@ -38,3 +38,4 @@ The owner answered the questions of the design audit of 2026-10-14. The decision
 The owner answered the open items of the second round of the design audit. The decisions are marked **Owner decision (2026-10-15)** in these places:
 
 - The work-time and purchase work-hours qualifier reads "Shown in money terms". It replaces "A money comparison, not time lost" of 2026-10-04 and "An earnings comparison, not time lost" (section 7 and the purchase decision documents).
+- Planned rows: a list of planned payments shows one caption, "Planned payments are not paid yet", and each planned row shows the category only. It replaces the row line of the taste decision MA-3 of 2026-10-12 (section 5).

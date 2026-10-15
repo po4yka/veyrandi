@@ -759,6 +759,15 @@ records and indicate missing or stale valuation/rate inputs.
   Uncategorized icon; an uncategorized planned occurrence uses a solid neutral ring.
   The row keeps full opacity, and the amount stays in the label color. A
   future-dated actual keeps the filled icon and the label "Dated after today".
+- **Owner decision (2026-10-15):** a list of planned payments shows one caption
+  above the list: "Planned payments are not paid yet" (RU "Запланированные платежи
+  ещё не оплачены"). Each planned row shows the category only, without "Planned, not
+  paid". The accessible label of the row still says that it is planned and not
+  paid. This applies to Planning, the Upcoming list, and the upcoming calendar. It
+  replaces the row line "{Category} · Planned, not paid" of the taste decision of
+  2026-10-12. A list that mixes planned and recorded rows, such as search results,
+  has no caption. There a planned row keeps the words in its secondary line. A
+  renewal row keeps "Renews", and a row before today keeps "Handled".
 - Account detail shows the balance and its records first and puts account
   management in a More menu.
 - An account unit below zero shows a Deficit status and its signed balance. The
