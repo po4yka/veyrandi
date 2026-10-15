@@ -1533,9 +1533,11 @@ Accessibility is part of every screen contract:
 
 - Dynamic Type through accessibility sizes; readable titles, wrapped labels,
   growing controls, reachable primary actions.
-  **Design default:** a large title wraps between words and never inside a word.
-  One word that does not fit shrinks to 0.7. The root mockup shows the sizes AX3
-  and AX5 as review states.
+  **Design default:** a large title or a sheet title wraps between words and never
+  inside a word. One word that does not fit shrinks to 0.7. At accessibility sizes,
+  a figure that cannot wrap shrinks to fit its line, down to the body size. Cash
+  flow facts and ring tile text then take one line each. The root mockup shows the
+  sizes AX3 and AX5 as review states.
 - Logical VoiceOver order: title and scope, result, chart summary, detail, actions.
   Focus enters tasks predictably and returns to the initiating control.
 - Accessible chart values and relationships, a list/table equivalent, and a map
