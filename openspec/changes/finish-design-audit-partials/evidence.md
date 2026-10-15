@@ -20,3 +20,10 @@ Production TDD is not applicable to these offline HTML artifacts. Node VM tests 
 - Reproduced elsewhere: on Planning the section "Waiting" held a row "Waiting" and a row "Purchase decisions", and the section "Spending challenges" held one row "Spending challenges". That is the pair that the audit saw.
 - Red (previous artifact, `test_no_planning_or_waiting_heading_sits_over_a_row_with_its_own_name` and `test_the_waiting_page_with_a_waiting_plan_has_no_repeated_heading`): "en Planning: Waiting / Waiting | Purchase decisions", "Spending challenges / Spending challenges", and the same in RU and with hidden amounts.
 - Fix: `plBare` draws the rows of both blocks with no visible heading (accessible name kept). Green: both tests (EN, RU, hidden, Planning, the Purchase decisions hub, and the Waiting page with a plan).
+
+## OT-02 (rest) Customize Overview drag handle
+
+- Red: `test_the_customize_handle_drags_a_row_and_the_menu_moves_stay` (headless Chrome, synthetic `PointerEvent` on the handle, `motion=reduced` in EN and RU, and default motion): the order did not change after a drag.
+- Fix: the Dashboard drag block (pointer events on the handle, neighbors settle aside, commit on release, `settleBlocks`); the handle is a 44 pt target. Green: the test checks that the first row dragged below the third becomes third, the rows passed move by one row height (`translateY(-58px)`), a drag of less than half a row changes nothing, the fourth row dragged to the top becomes first, the draft holds the order, no transform stays after the drop, and Move down from the row menu still works.
+- Other modules: `test_root_mockup_audit_oct14_ot`, `test_root_mockup_actions` (44 tests) and the customize tests of p1, settings, and signature pass. Renders: `.local-output/fix-partials/cust.png`, `cust-ru-xxl-dark.png` (the render audit reports no finding).
+- Not checked: a real finger on a device (touch scrolling against the handle, `touch-action: none`), and native `onMove`.

@@ -1622,7 +1622,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet .rec-ordrow .k{flex:1;min-width:0}
 .preview-sheet .rec-ordrow .ib{flex:none;width:44px;height:44px;border:0;background:transparent;color:var(--tint);display:inline-flex;align-items:center;justify-content:center;border-radius:22px}
 .preview-sheet .rec-ordrow .ib[aria-disabled=true]{color:var(--label3)}
-.preview-sheet .dash-row{min-height:44px}.preview-sheet .dash-row .grip{flex:none;display:inline-flex;width:24px;justify-content:center;color:var(--label3)}.preview-sheet .dash-row .grip .sf{font-size:17px}.preview-sheet .dash-row .actbtn,.preview-sheet .dash-row .preview-actions button{flex:none}
+.preview-sheet .dash-row{min-height:44px}.preview-sheet .dash-row .grip{flex:none;display:inline-flex;width:24px;justify-content:center;color:var(--label3)}.preview-sheet .dash-row[data-block] .grip{align-self:stretch;align-items:center;width:44px;margin:0 -10px 0 -10px;touch-action:none;cursor:grab}.preview-sheet .dash-row.dragging{position:relative;z-index:1;transition:none}.preview-sheet .dash-row.dragging .grip{cursor:grabbing}.preview-sheet .dash-row .grip .sf{font-size:17px}.preview-sheet .dash-row .actbtn,.preview-sheet .dash-row .preview-actions button{flex:none}
 .cp-page .rec-note{display:flex;align-items:flex-start;gap:8px;margin:0 0 14px;padding:10px 14px;border-radius:16px;background:var(--sheet-cell,var(--fill));border-inline-start:3px solid var(--label3);font:400 15px/1.4 var(--font-content);color:var(--label)}
 .cp-page .rec-note .sf{flex:none;margin-top:2px;font-size:17px;color:var(--label2)}
 .cp-page .rec-note b{font-weight:600}
@@ -5566,6 +5566,51 @@ function settleBlocks(before) {
     if (delta) moAnimate(el, [{ transform: `translateY(${delta}px)` }, { transform: 'none' }], { dur: '--mo-dur-medium' });
   });
 }
+/* Dashboard drag (DESIGN.md section 4, audit OT-02): the handle of a Customize Overview row reorders the list with pointer events. The row follows the pointer on its own, the rows it passes settle aside with the medium duration on the settle curve (no overshoot), and there is no lift, shadow, or jiggle. On release the order commits and every row settles from where it was shown (settleBlocks); Reduce Motion settles at once. The row menu keeps the same moves for keyboard and VoiceOver. */
+const DASH_DRAG = { on: null };
+function dashDragRows() { return [...document.querySelectorAll('[role="dialog"] .dash-row[data-block]')]; }
+function dashDragSlot(d, dy) { /* the slot whose centre is nearest to the centre of the dragged row */
+  const centre = d.tops[d.from] + d.height / 2 + dy; let best = d.from, gap = Infinity;
+  d.tops.forEach((top, i) => { const g = Math.abs(top + d.height / 2 - centre); if (g < gap) { gap = g; best = i; } });
+  return best;
+}
+function dashDragPlace(d, dy) {
+  const min = d.tops[0] - d.tops[d.from], max = d.tops[d.tops.length - 1] - d.tops[d.from], shown = Math.min(max, Math.max(min, dy));
+  d.to = dashDragSlot(d, shown);
+  d.rows.forEach((row, i) => {
+    if (!row.style) return;
+    if (i === d.from) { row.style.transform = `translateY(${shown}px)`; return; }
+    const shift = d.from < d.to && i > d.from && i <= d.to ? -d.height : d.from > d.to && i >= d.to && i < d.from ? d.height : 0;
+    row.style.transition = prefersReducedMotion() ? 'none' : 'transform var(--mo-dur-medium) var(--mo-ease)';
+    row.style.transform = shift ? `translateY(${shift}px)` : '';
+  });
+}
+function dashDragClear(d) { d.rows.forEach((row) => { if (!row.style) return; row.style.transform = ''; row.style.transition = ''; row.classList?.remove('dragging'); }); }
+document.addEventListener('pointerdown', (e) => {
+  const grip = e.target?.closest?.('.dash-row[data-block] .grip'), row = grip?.closest('.dash-row[data-block]');
+  if (!row || !UI.draftDashboard || (e.button !== undefined && e.button !== 0) || typeof row.getBoundingClientRect !== 'function') return;
+  const rows = dashDragRows(); if (rows.length < 2) return;
+  const rects = rows.map((r) => r.getBoundingClientRect());
+  DASH_DRAG.on = { id: row.dataset.block, rows, from: rows.indexOf(row), to: rows.indexOf(row), tops: rects.map((r) => r.top), height: rects[rows.indexOf(row)].height, y: e.clientY, pointer: e.pointerId, grip };
+  row.classList.add('dragging');
+  try { grip.setPointerCapture?.(e.pointerId); } catch (_error) { /* a synthetic pointer has no capture */ }
+  e.preventDefault?.();
+});
+document.addEventListener('pointermove', (e) => {
+  const d = DASH_DRAG.on; if (!d || (d.pointer !== undefined && e.pointerId !== undefined && e.pointerId !== d.pointer)) return;
+  dashDragPlace(d, e.clientY - d.y);
+});
+document.addEventListener('pointerup', (e) => {
+  const d = DASH_DRAG.on; if (!d || (d.pointer !== undefined && e.pointerId !== undefined && e.pointerId !== d.pointer)) return;
+  DASH_DRAG.on = null; dashDragPlace(d, e.clientY - d.y);
+  const draft = UI.draftDashboard, before = blockTops();
+  if (!draft || d.to === d.from) { dashDragClear(d); return; }
+  const visible = draft.order.filter((x) => !draft.hidden.includes(x)); visible.splice(d.to, 0, ...visible.splice(d.from, 1));
+  let at = 0; draft.order = draft.order.map((x) => (draft.hidden.includes(x) ? x : visible[at++]));
+  customizeSheet(); settleBlocks(before);
+  document.querySelector(`[role="dialog"] .dash-row[data-block="${cssq(d.id)}"] [data-action^="dash-row:"]`)?.focus?.({ preventScroll: true });
+});
+document.addEventListener('pointercancel', () => { const d = DASH_DRAG.on; DASH_DRAG.on = null; if (d) dashDragClear(d); });
 /* ===== Soft continuity motion (signature move 7, DESIGN.md section 10) =====
    One set of tokens, the --mo-* custom properties on :root, drives every custom motion below: the durations, the no-overshoot curve, and the selection curve with the small bounce. render() rebuilds the stage, so no node survives a change; the module takes a snapshot of the old stage before the rebuild and plays the change on the new stage after it (the tab lens, the segment thumb, the digits, the column heights, the chart frame, the sheet, and the menu). Only a cause set by the action that changed the state starts a figure motion, so a first view, a tab return, and a show after hidden mode stay still. Motion Reduced, or the system Reduce Motion setting, replaces each change at once, with one short crossfade where DESIGN.md allows it. A browser without element animation, and the Node harness, play nothing. */
 const MO = { cause: new Set(), pending: false, seen: null, running: new Set(), origin: null, source: null };
@@ -5811,7 +5856,7 @@ function moPlay(snap) {
   MO.origin = null;
 }
 function customizeSheet(source = null) {
-  /* OT-02 (audit 2026-10-14): the ordered list of DESIGN.md section 4: a drag handle, the name, and one row menu (Move up, Move down, Move to top, Move to bottom, Hide); Cancel and Done sit in the navigation bar. The handle is the drag affordance of the native list; this prototype moves rows by the menu only. */
+  /* OT-02 (audit 2026-10-14): the ordered list of DESIGN.md section 4: a drag handle, the name, and one row menu (Move up, Move down, Move to top, Move to bottom, Hide); Cancel and Done sit in the navigation bar. The handle drags a row with pointer events (see the Dashboard drag block); the row menu keeps the same moves. */
   const draft = UI.draftDashboard, visible = draft.order.filter((id) => !draft.hidden.includes(id));
   const nm = (id) => esc(tr(BLOCK_NAMES[id]));
   const rows = () => visible.map((id) => `<div class="cell rec-ordrow dash-row" role="listitem" data-block="${esc(id)}"><span class="grip" aria-hidden="true">${sf('line.3.horizontal')}</span><span class="k">${nm(id)}</span><button type="button" class="ib" data-action="dash-row:${esc(id)}" aria-label="${esc(msg('dashMore', { name: tr(BLOCK_NAMES[id]) }))}" aria-haspopup="menu" aria-expanded="${UI.menu === 'dash-row:' + id ? 'true' : 'false'}">${sf('ellipsis')}</button></div>`).join('');

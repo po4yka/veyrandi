@@ -5,6 +5,8 @@ import pathlib
 import subprocess
 import unittest
 
+from test_root_mockup_signature import CHROME, chrome_cases
+
 from test_purchase_decision_workflows import PD_SETUP
 from test_root_mockup_p1 import browser
 
@@ -160,6 +162,42 @@ console.log(JSON.stringify({clash, rows}));
 """)
         self.assertEqual(data['clash'], [])
         self.assertTrue(any('Travel camera' in r for r in data['rows']), data['rows'])
+
+    # OT-02 (drag handle)
+    DRAG_OPEN = "document.querySelector('[data-action=\"st-open\"]').click(); document.querySelector('[data-action=\"st-customize\"]').click();"
+    DRAG_MEASURE = """
+const rows = () => [...document.querySelectorAll('[role="dialog"] .dash-row[data-block]')];
+const order = () => rows().map((r) => r.dataset.block);
+const fire = (type, el, y) => el.dispatchEvent(new PointerEvent(type, {bubbles: true, cancelable: true, pointerId: 7, clientX: 30, clientY: y, button: 0, isPrimary: true}));
+const grip = (i) => rows()[i].querySelector('.grip');
+const mid = (el) => { document.getAnimations().forEach((x) => x.finish()); const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+const out = {start: order(), h: rows()[0].getBoundingClientRect().height};
+const drag = (from, to, steps) => { document.getAnimations().forEach((x) => x.finish()); const g = grip(from), y0 = mid(g), y1 = mid(rows()[to]); fire('pointerdown', g, y0); (steps || [y1]).forEach((y) => fire('pointermove', g, y)); const during = rows().map((r) => r.style.transform); fire('pointerup', g, steps ? steps.at(-1) : y1); return during; };
+out.during = drag(0, 2, [mid(rows()[1]) + 4, mid(rows()[2])]);
+out.afterDown = order();
+out.upTo = (drag(3, 0), order());
+out.small = (drag(1, 1, [mid(rows()[1]) + 6]), order());
+out.draft = UI.draftDashboard.order.filter((x) => !UI.draftDashboard.hidden.includes(x));
+out.noTransform = rows().every((r) => !r.style.transform);
+const first = order()[0]; document.querySelector('[role="dialog"] [data-action="dash-row:' + first + '"]').click(); document.querySelector('[data-action="dashboard:down:' + first + '"]').click();
+out.menu = order();
+return out;"""
+
+    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for layout')
+    def test_the_customize_handle_drags_a_row_and_the_menu_moves_stay(self):
+        for variant in ('&motion=reduced', '&motion=reduced&lang=ru', ''):
+            (data,) = chrome_cases([('screen=overview' + variant, self.DRAG_OPEN, self.DRAG_MEASURE)])
+            start = data['start']
+            self.assertGreater(len(start), 4, data)
+            moved = [start[1], start[2], start[0]] + start[3:]
+            self.assertEqual(data['afterDown'], moved, 'dragging the first row below the third puts it third: ' + str(data))
+            self.assertTrue(data['during'][0].startswith('translateY'), 'the dragged row follows the pointer: ' + str(data['during']))
+            self.assertEqual(data['during'][1:4], ['translateY(-%spx)' % data['h'], 'translateY(-%spx)' % data['h'], ''], 'the rows that it passes move aside by one row: ' + str(data['during']))
+            self.assertEqual(data['upTo'], [moved[3], moved[0], moved[1], moved[2]] + moved[4:], 'dragging the fourth row to the top puts it first')
+            self.assertEqual(data['small'], data['upTo'], 'a drag of less than half a row changes nothing')
+            self.assertEqual(data['draft'], data['upTo'], 'the draft holds the dragged order')
+            self.assertTrue(data['noTransform'], 'no transform stays after the drop (motion=reduced settles at once)')
+            self.assertEqual(data['menu'][:2], [data['upTo'][1], data['upTo'][0]], 'Move down from the row menu still works')
 
 
 if __name__ == "__main__":
