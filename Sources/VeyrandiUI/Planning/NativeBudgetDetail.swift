@@ -19,7 +19,7 @@
                     terms(plan)
                     periodRows(plan)
                 } else {
-                    Text.shell("Unavailable")
+                    Text.shell("Unavailable").foregroundStyle(Color.primary)
                 }
             }
             .accessibilityIdentifier("native.budget.detail")
@@ -46,15 +46,16 @@
 
         private func terms(_ plan: BudgetPlan) -> some View {
             Section {
-                Text.shell("Expense limit").font(.footnote).foregroundStyle(.secondary)
+                Text.shell("Expense limit").font(.footnote).foregroundStyle(
+                    Color("ShellSecondaryLabel", bundle: .module))
                 LabeledContent {
-                    Text(verbatim: plan.budget.definition.currency.code)
+                    Text(verbatim: plan.budget.definition.currency.code).foregroundStyle(Color.primary)
                 } label: {
                     Text.shell("Currency")
                 }
                 amount("Limit", plan.schedule.limit)
                 LabeledContent {
-                    NativeBudgetCycleLabel(cycle: plan.schedule.cycle)
+                    NativeBudgetCycleLabel(cycle: plan.schedule.cycle).foregroundStyle(Color.primary)
                 } label: {
                     Text.shell("Repeat every")
                 }
@@ -73,16 +74,16 @@
                     Section {
                         if let result = results.first(where: { $0.period == period.id }) {
                             if hidden {
-                                Text.shell("Amounts are hidden")
+                                Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                             } else if result.isComplete {
                                 quantity("Spending", result.spending)
                                 quantity("Outgoing carry", result.carry)
                                 quantity("Remaining", result.remaining)
                             } else {
-                                Text.shell("Budget source inputs are incomplete.").foregroundStyle(.secondary)
+                                Text.shell("Budget source inputs are incomplete.").foregroundStyle(Color.primary)
                             }
                         } else {
-                            Text.shell("Unavailable")
+                            Text.shell("Unavailable").foregroundStyle(Color.primary)
                         }
                     } header: {
                         dateRange(period.definition.dates)
@@ -97,14 +98,14 @@
             let projection = value.flatMap { try? NativeBudgetAnalysis.displayAmount($0) }
             return LabeledContent {
                 if hidden {
-                    Text.shell("Amounts are hidden")
+                    Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                 } else if let projection {
                     Text(
                         verbatim: (projection.quantization.wasRounded ? "≈ " : "")
                             + Localizer(locale: locale).money(projection.money)
-                    ).monospacedDigit()
+                    ).monospacedDigit().foregroundStyle(Color.primary)
                 } else {
-                    Text.shell("Unavailable")
+                    Text.shell("Unavailable").foregroundStyle(Color.primary)
                 }
             } label: {
                 Text.shell(title)
@@ -122,18 +123,20 @@
             if let start, let end {
                 Text(
                     verbatim: start.formatted(.dateTime.locale(locale).year().month().day()) + " – "
-                        + end.formatted(.dateTime.locale(locale).year().month().day()))
+                        + end.formatted(.dateTime.locale(locale).year().month().day())
+                ).foregroundStyle(Color.primary)
             }
         }
 
         private func amount(_ title: LocalizedStringKey, _ money: Money?) -> some View {
             LabeledContent {
                 if hidden {
-                    Text.shell("Amounts are hidden")
+                    Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                 } else if let money {
-                    Text(verbatim: Localizer(locale: locale).money(money)).monospacedDigit()
+                    Text(verbatim: Localizer(locale: locale).money(money)).monospacedDigit().foregroundStyle(
+                        Color.primary)
                 } else {
-                    Text.shell("Unavailable")
+                    Text.shell("Unavailable").foregroundStyle(Color.primary)
                 }
             } label: {
                 Text.shell(title)
@@ -142,7 +145,9 @@
 
         private func date(_ title: LocalizedStringKey, _ day: FinancialDate) -> some View {
             LabeledContent {
-                if let date = NativeFinancialDay.display(day) { Text(date, format: .dateTime.year().month().day()) }
+                if let date = NativeFinancialDay.display(day) {
+                    Text(date, format: .dateTime.year().month().day()).foregroundStyle(Color.primary)
+                }
             } label: {
                 Text.shell(title)
             }

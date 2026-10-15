@@ -1,0 +1,3 @@
+- [x] 1. Observe actual installed contrast failures and inspect exact leaves.
+- [x] 2. Patch the two detail owners without changing financial facts.
+- [ ] 3. Run the unchanged native diagnostics and inspect corrected leaves.

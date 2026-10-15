@@ -37,7 +37,7 @@
                         }
                     }
                 } else {
-                    Text.shell("Unavailable")
+                    Text.shell("Unavailable").foregroundStyle(Color.primary)
                 }
             }
             .accessibilityIdentifier("native.goal.detail")
@@ -68,19 +68,21 @@
         private func terms(_ source: NativeGoalSource) -> some View {
             Section {
                 LabeledContent {
-                    Text(verbatim: source.target.definition.target?.currency.code ?? "")
+                    Text(verbatim: source.target.definition.target?.currency.code ?? "").foregroundStyle(Color.primary)
                 } label: {
                     Text.shell("Currency")
                 }
                 money("Target amount", source.target.definition.target, identifier: "native.goal.target")
                 if let date = deadlineDate(source) {
                     LabeledContent {
-                        Text(verbatim: date.formatted(.dateTime.locale(locale).year().month().day()))
+                        Text(verbatim: date.formatted(.dateTime.locale(locale).year().month().day())).foregroundStyle(
+                            Color.primary)
                     } label: {
                         Text.shell("Goal deadline")
                     }
                 }
-                Text.shell("Saving a goal does not assign cash.").font(.footnote).foregroundStyle(.secondary)
+                Text.shell("Saving a goal does not assign cash.").font(.footnote).foregroundStyle(
+                    Color("ShellSecondaryLabel", bundle: .module))
             }
         }
 
@@ -93,7 +95,7 @@
                     money("Unassigned pool", evaluation?.funding.unassigned, identifier: "native.goal.unassigned")
                 }
             } else {
-                Text.shell("Goal source inputs are incomplete.").foregroundStyle(.secondary)
+                Text.shell("Goal source inputs are incomplete.").foregroundStyle(Color.primary)
             }
         }
 
@@ -128,11 +130,12 @@
         ) -> some View {
             LabeledContent {
                 if hidden {
-                    Text.shell("Amounts are hidden")
+                    Text.shell("Amounts are hidden").foregroundStyle(Color.primary)
                 } else if let value {
                     Text(verbatim: (rounded ? "≈ " : "") + Localizer(locale: locale).money(value)).monospacedDigit()
+                        .foregroundStyle(Color.primary)
                 } else {
-                    Text.shell("Unavailable")
+                    Text.shell("Unavailable").foregroundStyle(Color.primary)
                 }
             } label: {
                 Text.shell(title)
