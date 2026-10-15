@@ -2023,6 +2023,16 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .app.ipd[data-cap="720"] .scroll>.lead,.app.ipd[data-cap="720"] .scroll>.page{padding-left:max(20px,calc(50% - 340px));padding-right:max(20px,calc(50% - 340px))}
 .app.ipd[data-cap="600"] .scroll>.lead,.app.ipd[data-cap="600"] .scroll>.page,.app.ipd .ipd-dscroll>.lead,.app.ipd .ipd-dscroll>.page{padding-left:max(16px,calc(50% - 280px));padding-right:max(16px,calc(50% - 280px))}
 .app.ipd[data-cap="640"] .scroll>.lead,.app.ipd[data-cap="640"] .scroll>.page{padding-left:max(20px,calc(50% - 300px));padding-right:max(20px,calc(50% - 300px))}
+/* the shortcut overlay (IP-16): the dim and the glass panel of the system overlay that iPadOS shows while Command is held */
+.ipd-keys{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:rgba(0,0,0,.20);pointer-events:none}.app.dark .ipd-keys{background:rgba(0,0,0,.40)}
+.ipd-keys-panel{width:min(640px,100%);max-height:100%;overflow:auto;box-sizing:border-box;padding:20px 24px 22px;border-radius:28px;background:var(--glass-fill);backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat));box-shadow:inset 0 0 0 .5px var(--glass-rim),inset 0 1px 0 var(--glass-rim),0 0 0 var(--glass-edge-w) var(--glass-edge),0 12px 40px var(--glass-shadow)}
+.ipd-keys-panel h2{margin:0 0 14px;font:600 20px var(--font-content);color:var(--label)}
+.ipd-keys-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 32px}
+.ipd-keys-g h3{margin:0 0 4px;font:600 13px var(--font-content);color:var(--label2)}
+.ipd-key{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;font:400 17px var(--font-content);color:var(--label)}.ipd-key[aria-disabled=true]{color:var(--label3)}
+.ipd-key .n{min-width:0;overflow-wrap:anywhere}.ipd-key .k{display:flex;gap:4px;flex:none}
+.ipd-key kbd{min-width:28px;height:28px;box-sizing:border-box;padding:0 8px;border-radius:8px;background:var(--fill2);color:inherit;font:600 15px/28px var(--font-content);text-align:center}
+.app.xl .ipd-key{font-size:21px;min-height:44px}.app.xl .ipd-key kbd{height:34px;line-height:34px;font-size:18px}.app.xl .ipd-keys-g h3{font-size:16px}.app.xl .ipd-keys-panel h2{font-size:24px}
 /* sheets: a centred form sheet, a larger form sheet, and a popover under its initiator */
 .preview-backdrop.ipd-form,.preview-backdrop.ipd-large{align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
 .ipd-form .preview-sheet,.ipd-large .preview-sheet{border-radius:28px;max-width:100%}
@@ -20093,6 +20103,7 @@ const IPD_PROFILES = {
 Object.assign(PROFILES, IPD_PROFILES);
 /* IPD.col is true while a chart is built inside a column (the width of a column, not of the lead); IPD.inner guards the toolbar wrapper; IPD.dscroll keeps the scroll of the detail pane per record */
 const IPD = { col: false, inner: false, dscroll: {} };
+UI.ipdKeys = false; /* the shortcut overlay (IP-16) */
 UI.ipdAuto = null; /* the record that the detail pane shows by default (IP-04), as a UI.page value; a chosen record clears it */
 UI.ipdSb = null; /* the sidebar choice: 'open', 'closed', or null for the default of the width; it survives resize and rotation */
 
@@ -20175,8 +20186,8 @@ function ipdDetail() {
     : `<div class="ipd-empty">${sf('doc.text')}<h2>${esc(tr('Select a record'))}</h2><p>${esc(tr('Choose a record from the list to see its details.'))}</p></div>`;
   return `<section class="ipd-detail in-lead" role="region" aria-label="${esc(tr('Record details'))}"><div class="edge"></div>${body}</section>`;
 }
-const ipdNotesLine = () => '<p><b>iPad.</b> At 700 pt and wider an iPad profile shows a sidebar (visible from 1100 pt, an overlay below) in place of the tab bar, a list and a detail pane on Transactions, dashboard columns on the other screens, centred form sheets, popovers under their control, and a hardware keyboard layer. Narrower iPad windows run the iPhone layout. The sizes and thresholds are review values.</p>';
-const ipdShellExtras = () => ipdDetail(); /* the iPhone tab bar is not rendered at a regular width */
+const ipdNotesLine = () => '<p><b>iPad.</b> At 700 pt and wider an iPad profile shows a sidebar (visible from 1100 pt, an overlay below) in place of the tab bar, a list and a detail pane on Transactions, dashboard columns on the other screens, centred form sheets, popovers under their control, and a hardware keyboard layer (hold Command for the shortcut overlay, or use the Keyboard shortcuts row of this panel). Narrower iPad windows run the iPhone layout. The sizes and thresholds are review values.</p>';
+const ipdShellExtras = () => ipdDetail() + ipdKeysOverlay(); /* the iPhone tab bar is not rendered at a regular width */
 
 /* ----- navigation and actions ----- */
 function ipdGo(id) { /* the handler of the tab bar, and the sidebar closes when it was an overlay */
@@ -20245,9 +20256,11 @@ function ipdRove(e, step) {
 function ipdKey(e) {
   if (!ipdRegular()) return;
   const k = String(e.key || ''), mod = !!(e.metaKey || e.ctrlKey), at = document.activeElement;
+  if (k === 'Meta' || k === 'Control') { if (!e.repeat) ipdHold(true); return; }
+  ipdHold(false); /* any other key ends the hold and hides the overlay */
   const typing = !!at && (['INPUT', 'TEXTAREA', 'SELECT'].includes(at.tagName) || at.isContentEditable === true);
   const modal = !!(UI.sheet || UI.menu || UI.trashAsk || ST.lock.locked || ST.setup || document.querySelector('.ask'));
-  if (k === 'Escape') { if (ipdSbOverlay() && !modal) { e.preventDefault(); ipdToggleSb('closed'); } return; }
+  if (k === 'Escape') { if (UI.ipdKeys) { ipdShowKeys(false); return; } if (ipdSbOverlay() && !modal) { e.preventDefault(); ipdToggleSb('closed'); } return; }
   if (e.altKey) return;
   if (!mod) { if ((k === 'ArrowDown' || k === 'ArrowUp') && !typing && !modal) ipdRove(e, k === 'ArrowDown' ? 1 : -1); return; }
   if (k === '[') {
@@ -20262,6 +20275,47 @@ function ipdKey(e) {
   else if (/^[1-5]$/.test(k)) { e.preventDefault(); ipdGo(Object.keys(SCREENS)[Number(k) - 1]); }
 }
 document.addEventListener('keydown', ipdKey);
+
+/* ----- the shortcut overlay (IP-16): the state that iPadOS shows while the person holds the Command key. It lists the commands of the menu bar of DESIGN.md section 11 with their shortcuts; each command also has a visible control (Add, Search, the sidebar, Settings, Back). A command that cannot run now is dimmed, as the system dims it. ----- */
+const IPD_HOLD_MS = 600;
+IPD.holding = false; IPD.keysTimer = 0;
+function ipdKeyCommands() {
+  const pushed = !!UI.page && !ipdTwoPane();
+  const go = Object.keys(SCREENS).map((id, i) => ({ cmd: 'go:' + id, name: T(id), key: String(i + 1), on: true }));
+  return [
+    { group: 'Actions', items: [
+      { cmd: 'add', name: tr('Add'), key: 'N', on: !isReadOnly() }, { cmd: 'search', name: tr('Search'), key: 'F', on: ST.space === 'personal' && S.screen === 'transactions' },
+      { cmd: 'settings', name: tr('Settings'), key: ',', on: true }, { cmd: 'back', name: tr('Back'), key: '[', on: pushed },
+    ] },
+    { group: 'Go to', items: go },
+  ];
+}
+function ipdKeysOverlay() {
+  if (!ipdRegular() || !UI.ipdKeys) return '';
+  const cmd = (c) => `<div class="ipd-key" data-cmd="${esc(c.cmd)}"${c.on ? '' : ' aria-disabled="true"'}><span class="n">${esc(c.name)}</span><span class="k"><kbd>\u2318</kbd><kbd>${esc(c.key)}</kbd></span></div>`;
+  const groups = ipdKeyCommands().map((g) => `<section class="ipd-keys-g"><h3>${esc(tr(g.group))}</h3>${g.items.map(cmd).join('')}</section>`).join('');
+  return `<div class="ipd-keys" role="group" aria-label="${esc(tr('Keyboard shortcuts'))}"><div class="ipd-keys-panel"><h2>${esc(tr('Keyboard shortcuts'))}</h2><div class="ipd-keys-cols">${groups}</div></div></div>`;
+}
+function ipdShowKeys(on) {
+  if (!!UI.ipdKeys === on) return;
+  const at = document.activeElement?.dataset?.action || '';
+  UI.ipdKeys = on; render();
+  if (at) focusAction(at);
+}
+function ipdHold(on) { /* the overlay appears after the Command key has been held for about 0.6 s, and goes with the key or with any other key */
+  clearTimeout(IPD.keysTimer); IPD.keysTimer = 0; IPD.holding = on;
+  if (on) IPD.keysTimer = setTimeout(() => { if (IPD.holding) ipdShowKeys(true); }, IPD_HOLD_MS);
+  else if (UI.ipdKeys) ipdShowKeys(false);
+}
+document.addEventListener('keyup', (e) => { if (e.key === 'Meta' || e.key === 'Control') ipdHold(false); });
+if (typeof window.addEventListener === 'function') window.addEventListener('blur', () => ipdHold(false));
+P1_RESET_TRANSIENT.push(() => { UI.ipdKeys = false; });
+P1_PANEL_ROWS.push({
+  h: 'Keyboard shortcuts',
+  opts: [['ipd-keys-off', 'Hidden', () => !UI.ipdKeys], ['ipd-keys-on', 'Shown', () => !!UI.ipdKeys]],
+  set: (v) => { UI.ipdKeys = v === 'ipd-keys-on'; },
+  credits: 'The overlay that iPadOS shows while the Command key is held: the menu bar commands with their shortcuts. On a keyboard, hold Command (Control elsewhere) for about 0.6 s. Applies at the regular iPad widths.',
+});
 
 /* ----- after each render: regions, selection, detail scroll, popover place, inert background, sidebar motion ----- */
 function ipdAfterRender() {
@@ -20313,7 +20367,7 @@ Object.entries({
   'Choose a record from the list to see its details.': 'Выберите операцию в списке, чтобы увидеть сведения.',
   'Show amounts with the eye button in the toolbar to see the record.': 'Покажите суммы кнопкой с глазом на панели, чтобы увидеть операцию.',
   'Record details': 'Сведения об операции', 'Sidebar': 'Боковая панель', 'Closed': 'Закрыта', 'Settings': 'Настройки', 'Records': 'Операции',
-  'Sections': 'Разделы', 'Default': 'По умолчанию', 'Open': 'Открыть',
+  'Sections': 'Разделы', 'Default': 'По умолчанию', 'Open': 'Открыть', 'Keyboard shortcuts': 'Сочетания клавиш', 'Actions': 'Действия', 'Go to': 'Перейти',
 }).forEach(([k, v]) => { if (!Object.hasOwn(RU_COPY, k)) RU_COPY[k] = v; });
 /* /LANE:ipad JS */
 /* LANE:capital-life JS (capital and life-tool commands share the ledger and received funding; native execution is not implied) */

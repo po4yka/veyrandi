@@ -24,7 +24,7 @@
 - [x] 5.2 IP-10 The sidebar is an inset glass panel with a capsule selection
 - [x] 5.3 IP-11 The overlay sidebar has a scrim
 - [x] 5.4 IP-15 Glass states are checked over the trip card on iPad
-- [ ] 5.5 IP-16 A shortcut overlay shows the menu bar commands
+- [x] 5.5 IP-16 A shortcut overlay shows the menu bar commands
 
 ## 6. Closing checks
 

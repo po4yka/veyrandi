@@ -264,5 +264,81 @@ return {fill: getComputedStyle(app).getPropertyValue('--glass-fill').trim(), blu
         self.assertEqual(len(set(fills)), 4, fills)  # regular and contrast share one fill on light; clear, tinted, and reduced each have their own
 
 
+class ShortcutOverlayTests(unittest.TestCase):
+    # IP-16: the keyboard shortcut overlay that iPadOS shows while the person holds the Command key
+    SHOW = "prof('ipad11l', 'transactions'); run('UI.ipdKeys = true; render()');"
+    LIST = """const keys = qa('.ipd-keys [data-cmd]').map((x) => ({cmd: x.dataset.cmd, name: x.querySelector('.n').textContent.trim(), keys: [...x.querySelectorAll('kbd')].map((k) => k.textContent), off: x.getAttribute('aria-disabled') === 'true'}));"""
+
+    def test_the_overlay_lists_every_menu_bar_command_with_its_shortcut(self):
+        data = ibrowser(self.SHOW + self.LIST + """
+console.log(JSON.stringify({keys, title: q('.ipd-keys h2').textContent, role: q('.ipd-keys').getAttribute('role'), label: q('.ipd-keys').getAttribute('aria-label'), groups: qa('.ipd-keys h3').map((x) => x.textContent)}));
+""")
+        by = {k['cmd']: k for k in data['keys']}
+        self.assertEqual(list(by), ['add', 'search', 'settings', 'back', 'go:overview', 'go:transactions', 'go:planning', 'go:capital', 'go:analytics'])
+        self.assertEqual(by['add']['keys'], ['\u2318', 'N'])
+        self.assertEqual(by['search']['keys'], ['\u2318', 'F'])
+        self.assertEqual(by['settings']['keys'], ['\u2318', ','])
+        self.assertEqual(by['back']['keys'], ['\u2318', '['])
+        self.assertEqual([by[f'go:{d}']['keys'][1] for d in ('overview', 'transactions', 'planning', 'capital', 'analytics')], ['1', '2', '3', '4', '5'])
+        self.assertEqual([by[f'go:{d}']['name'] for d in ('overview', 'transactions', 'planning', 'capital', 'analytics')], ['Overview', 'Transactions', 'Planning', 'Capital', 'Analytics'])
+        self.assertEqual(data['title'], 'Keyboard shortcuts')
+        self.assertEqual(data['groups'], ['Actions', 'Go to'])
+        self.assertTrue(by['back']['off'] and not by['search']['off'] and not by['add']['off'], by)  # Back needs a pushed page; Search works on Transactions
+
+    def test_every_listed_shortcut_runs_the_command_it_names(self):
+        data = ibrowser("""
+const out = {};
+for (const [i, d] of ['overview', 'transactions', 'planning', 'capital', 'analytics'].entries()) { prof('ipad11l', 'planning'); cmd(String(i + 1)); out[d] = run('S.screen'); }
+prof('ipad11l', 'overview'); cmd(','); out.settings = !!q('[role="dialog"]');
+prof('ipad11l', 'overview'); cmd('n'); out.add = !!q('[role="dialog"]');
+console.log(JSON.stringify(out));
+""")
+        self.assertEqual(data['overview'] + data['transactions'] + data['planning'] + data['capital'] + data['analytics'], 'overviewtransactionsplanningcapitalanalytics', data)
+        self.assertTrue(data['settings'] and data['add'], data)
+
+    def test_the_overlay_follows_the_language_the_layout_and_the_state_of_each_command(self):
+        data = ibrowser(self.SHOW + self.LIST + """
+const ru = {title: q('.ipd-keys h2').textContent, names: keys.map((k) => k.name), groups: qa('.ipd-keys h3').map((x) => x.textContent)};
+prof('ipad11l', 'planning'); run("UI.page = 'record:coffee'; UI.ipdKeys = true; render()"); const pushed = qa('.ipd-keys [data-cmd]').map((x) => [x.dataset.cmd, x.getAttribute('aria-disabled')]);
+prof('ipad11l', 'overview'); run('UI.ipdKeys = true; render()'); const overview = qa('.ipd-keys [data-cmd="search"]').map((x) => x.getAttribute('aria-disabled'));
+run("S.detail = 'ro'; render()"); const ro = qa('.ipd-keys [data-cmd="add"]').map((x) => x.getAttribute('aria-disabled'));
+prof('compact', 'overview'); run('UI.ipdKeys = true; render()'); const compact = !!q('.ipd-keys');
+prof('ipadsplit', 'overview'); run('UI.ipdKeys = true; render()'); const split = !!q('.ipd-keys');
+console.log(JSON.stringify({ru, pushed, overview, ro, compact, split}));
+""", lang='ru')
+        self.assertEqual(data['ru']['title'], '\u0421\u043e\u0447\u0435\u0442\u0430\u043d\u0438\u044f \u043a\u043b\u0430\u0432\u0438\u0448')
+        self.assertEqual(data['ru']['names'][-5:], ['\u041e\u0431\u0437\u043e\u0440', '\u041e\u043f\u0435\u0440\u0430\u0446\u0438\u0438', '\u041f\u043b\u0430\u043d\u0438\u0440\u043e\u0432\u0430\u043d\u0438\u0435', '\u041a\u0430\u043f\u0438\u0442\u0430\u043b', '\u0410\u043d\u0430\u043b\u0438\u0442\u0438\u043a\u0430'])
+        self.assertEqual(data['ru']['names'][:4], ['\u0414\u043e\u0431\u0430\u0432\u0438\u0442\u044c', '\u041f\u043e\u0438\u0441\u043a', '\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438', '\u041d\u0430\u0437\u0430\u0434'])
+        self.assertIsNone(dict(data['pushed'])['back'])  # Back is enabled on a pushed page
+        self.assertEqual(data['overview'], ['true'])  # Search works on Transactions only (dimmed elsewhere)
+        self.assertEqual(data['ro'], ['true'])  # a read-only space has no Add
+        self.assertFalse(data['compact'] or data['split'])  # the iPhone layout has no overlay
+
+    def test_holding_the_command_key_shows_the_overlay_and_any_other_key_hides_it(self):
+        data = ibrowser("""
+prof('ipad11l', 'overview');
+key('Meta', {metaKey: true}); const held = run('IPD.holding'); const before = !!q('.ipd-keys');
+run('ipdShowKeys(true)'); const shown = !!q('.ipd-keys');
+page.document.dispatchEvent({type: 'keyup', key: 'Meta'}); const released = !!q('.ipd-keys');
+run('ipdShowKeys(true)'); key('n', {metaKey: true}); const afterKey = !!q('.ipd-keys');
+panel('p1:ipd-keys-on'); const panelOn = !!q('.ipd-keys'); const pressed = q('#panel [data-act="p1:ipd-keys-on"]').getAttribute('aria-pressed');
+panel('p1:ipd-keys-off'); const panelOff = !!q('.ipd-keys');
+console.log(JSON.stringify({held, before, shown, released, afterKey, panelOn, pressed, panelOff}));
+""")
+        self.assertEqual(data, {'held': True, 'before': False, 'shown': True, 'released': False, 'afterKey': False, 'panelOn': True, 'pressed': 'true', 'panelOff': False})
+
+    def test_the_overlay_fits_the_window_in_both_languages_at_both_text_sizes(self):
+        measure = """const app = document.querySelector('.app').getBoundingClientRect(), panel = document.querySelector('.ipd-keys-panel'), b = panel.getBoundingClientRect();
+const rows = [...panel.querySelectorAll('[data-cmd]')].map((r) => { const n = r.querySelector('.n'), k = r.querySelector('.k'); return n.scrollWidth <= n.clientWidth + 1 && k.getBoundingClientRect().right <= b.right + 0.5; });
+return {inside: b.left >= app.left && b.right <= app.right && b.top >= app.top && b.bottom <= app.bottom, rows: rows.length, ok: rows.every(Boolean), overflow: panel.scrollWidth > panel.clientWidth + 1};"""
+        combos = [(p, l, z) for p in ('ipad11p', 'ipad11l', 'ipad13l') for l in ('en', 'ru') for z in ('L', 'xxL')]
+        cases = [(f'profile={p}&screen=transactions&lang={l}&size={z}&frame=1', 'UI.ipdKeys = true; render();', measure) for p, l, z in combos]
+        for combo, data in zip(combos, chrome_cases(cases)):
+            with self.subTest(combo=combo):
+                self.assertTrue(data['inside'], data)
+                self.assertEqual(data['rows'], 9, data)
+                self.assertTrue(data['ok'] and not data['overflow'], data)
+
+
 if __name__ == '__main__':
     unittest.main()
