@@ -315,4 +315,48 @@ extension NativeEntryTests {
         XCTAssertFalse(app.buttons["native.entry.save"].isEnabled)
         XCTAssertFalse(warning.exists)
     }
+
+    func testKnownFailedPreparedSaveCanBeExplicitlyDiscardedAndStaysDiscarded() async {
+        let base = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        let app = launchShell(base + ["-native-test-review-save-failure"])
+        await createFirstAccount(app)
+        app.shellElement("shell.toolbar.add").tap()
+        app.buttons["native.entry.manual"].tap()
+        chooseAccount(app)
+        let amount = app.textFields["native.entry.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        amount.tap(); amount.typeText("12.50")
+        let save = app.buttons["native.entry.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready); guard ready else { return }
+        save.tap()
+        XCTAssertTrue(app.shellElement("native.entry.failure").waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.entry.saved").exists)
+        app.buttons["native.entry.cancel"].tap()
+        let discard = app.buttons["Discard draft"]
+        XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(discard.isEnabled)
+        guard discard.isEnabled else { return }
+        discard.tap()
+        XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").isHittable)
+        app.terminate(); app.launchArguments = base; app.launch()
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        app.shellElement("shell.toolbar.add").tap()
+        let drafts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
+        XCTAssertEqual(drafts.count, 0)
+        app.buttons["shell.sheet.close"].tap()
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let reviews = app.buttons["native.settings.reviews"]
+        for _ in 0..<5 where !reviews.isHittable { app.swipeUp() }
+        XCTAssertTrue(reviews.waitForExistence(timeout: shellTimeout)); reviews.tap()
+        XCTAssertTrue(app.staticTexts["No unfinished changes"].waitForExistence(timeout: shellTimeout))
+        app.buttons["shell.sheet.close"].tap()
+        shellTabButton(.overview, in: app).tap()
+        let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+            .firstMatch
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(account.label.contains("500.00"))
+        capture(app, name: "Confirmed prepared Entry discard preserves original cash")
+    }
 }

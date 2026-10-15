@@ -52,11 +52,14 @@
                     Text.shell("Save draft and close")
                 }
                 Button(role: .destructive) {
-                    Task { if await entry?.discard() == true { await finishClose() } }
+                    Task {
+                        guard let entry, !entry.busy else { return }
+                        if await entry.discard() { await finishClose() }
+                    }
                 } label: {
                     Text.shell("Discard draft")
                 }
-                .disabled(entry?.draft?.prepared != nil && entry?.saved != true)
+                .disabled(entry?.busy != false)
             }
             .task {
                 if entry == nil { entry = NativeEntrySession(ledger: ledger) }
