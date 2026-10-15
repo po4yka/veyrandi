@@ -260,7 +260,7 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             assert.ok(q('[data-action="lf-edit:debt|lf-family"]') && q('[data-action="lf-archive:debt|lf-family"]'), 'the More menu holds Edit and Archive');
             click('lf-edit:debt|lf-family');
             assert.ok(/Edit debt/.test(dialog()), 'Edit opens the form: ' + dialog().slice(0, 80));
-            run("closeSheet(true); UI.menu=null; UI.page='pd-hub'; render()");
+            run("closeSheet(true); UI.menu=null; pdPlans().forEach((p) => { p.wait = null; }); UI.page='pd-hub'; render()"); /* the fixture plan holds a started wait (R2F) */
             body = flat('#scroll');
             assert.ok(!/Outcomes/.test(body), 'a hub with no outcomes has no Outcomes heading: ' + body);
         """)
@@ -277,6 +277,7 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             run("S.lang='ru'; render()");
             assert.ok(/Собрано 60\\s?% от 5.000,00 €|Собрано 60/.test(flat('#scroll')), 'RU progress: ' + flat('#scroll').slice(0, 200));
             run("S.lang='en'; UI.page=null; render()");
+            run("lfRows('job', 'personal').length = 0"); /* the fixture holds one seeded job (R2F); this test is about a new, empty job */
             click('more'); click('lf-hub'); click('lf-list:job'); click('lf-new:job');
             type('lf-name', 'Workshop'); type('lf-rateAmount', '10.00'); click('lf-review'); click('lf-apply');
             run("UI.sheet=null; UI.page='lf-detail:job|' + lfRows('job')[0].id; render()");
@@ -510,7 +511,8 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
     # PC-30
     def test_an_empty_capital_list_names_the_next_step_and_hides_the_archive_toggle(self):
         self.assert_script("""
-            run("S.screen='capital'; render()"); click('more'); click('lf-hub'); click('lf-list:job');
+            run("lfRows('job', 'personal').length = 0; S.screen='capital'; render()"); /* the fixture holds one seeded job (R2F); this test is about the empty list */
+            click('more'); click('lf-hub'); click('lf-list:job');
             let body = flat('#scroll');
             assert.ok(/No records yet\\. Add a job to estimate pay from shifts\\./.test(body), 'the empty state says what to do: ' + body);
             assert.ok(!/Include archived/.test(body), 'a toggle that filters nothing is not shown: ' + body);
