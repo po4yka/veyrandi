@@ -97,13 +97,23 @@ with the locked package graph. It does not install or boot a device or run tests
 Existing DerivedData is preserved. Logs remain in that dedicated output directory;
 CI retains build/analyzer logs on failure without uploading DerivedData.
 
+A second fresh verbose `swift build --build-tests` uses the host macOS SDK, locked
+packages, four jobs, warnings as errors and a dedicated `HostBuild` scratch directory.
+`tools/analysis_platforms.py` verifies the target, SDK and actual expanded response-file
+inputs. Sources with explicit macOS conditional declarations use that host context;
+all other selected sources use the iOS context. A mixed-platform file receives host
+semantic analysis plus complete iOS compilation; this is not semantic analysis of
+every inactive branch on every platform. No file is removed from the selected union,
+and a missing platform invocation fails instead of falling back. Each platform
+uses at most the configured analyzer group width; platforms run sequentially.
+
 Before `swiftlint analyze --strict`, `tools/verify-analysis.py` requires compiler
 inputs for every current first-party Swift file and rejects first-party package
 warnings. `Package.swift` is linted/formatted but is not an app compiler input.
 The analyzer checks one file at a time, so `tools/analysis_scope.py` splits the
 selected files into `VEYRANDI_ANALYSIS_JOBS` groups (default 4, at most 64).
 `tools/run-analysis-groups.sh` runs them in parallel and reports every failed
-group. Each group writes `analyze-<n>.log`. The analyzed-file counts of all
+group. Each group writes `ios/analyze-<n>.log` or `host/analyze-<n>.log`. The analyzed-file counts of all
 groups together must match the selected files. Skipped files, analyzer
 diagnostics, failed builds or invalid arguments fail the lane. A previous
 successful incremental build is not valid semantic evidence.

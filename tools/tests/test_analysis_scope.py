@@ -107,7 +107,8 @@ class AnalysisScopeTests(unittest.TestCase):
         for name in ("Tests/.swiftlint.yml", "project.yml", "Package.swift",
                      "Veyrandi.xcworkspace/xcshareddata/swiftpm/Package.resolved",
                      "Veyrandi.xcodeproj/project.pbxproj", "config/Debug.xcconfig",
-                     ".github/workflows/ci.yml", "tools/analyze.sh", "tools/run-analysis-groups.sh"):
+                     ".github/workflows/ci.yml", "tools/analyze.sh", "tools/run-analysis-groups.sh",
+                     "tools/analysis_platforms.py", "tools/analysis_compiler.py"):
             with self.subTest(name=name):
                 self.git("checkout", "-q", "-B", "feature", "main")
                 self.write(name, "changed\n")
@@ -314,3 +315,47 @@ class AnalyzeCommandTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AnalysisHostContextCommandTests(unittest.TestCase):
+    def test_analysis_captures_fresh_host_test_context_before_semantic_groups(self):
+        import shutil
+        with tempfile.TemporaryDirectory(prefix='host analysis command ') as temporary:
+            root = pathlib.Path(temporary)
+            (root / 'tools').mkdir(); (root / 'bin').mkdir()
+            shutil.copy(ROOT / 'tools/analyze.sh', root / 'tools/analyze.sh')
+            (root / 'tools/run-analysis-groups.sh').write_text(
+                '#!/bin/bash\necho groups >> "$COMMAND_LOG"\n')
+            (root / 'tools/run-analysis-groups.sh').chmod(0o755)
+            for name, body in {
+                'swiftlint': "echo 0.65.1\n",
+                'python3': 'exit 0\n',
+                'xcodebuild': 'echo ios >> "$COMMAND_LOG"\n',
+                'swift': 'echo "host $*" >> "$COMMAND_LOG"\n',
+            }.items():
+                tool = root / 'bin' / name
+                tool.write_text('#!/bin/bash\n' + body); tool.chmod(0o755)
+            commands = root / 'commands.txt'
+            result = subprocess.run(
+                ['bash', str(root / 'tools/analyze.sh')], capture_output=True, text=True,
+                env=dict(os.environ, PATH=str(root / 'bin') + os.pathsep + os.environ['PATH'],
+                         COMMAND_LOG=str(commands)))
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            recorded = commands.read_text().splitlines()
+            host = [line for line in recorded if line.startswith('host ')]
+            self.assertEqual(len(host), 1, 'macOS-only test declarations need a real fresh host build.')
+            self.assertLess(recorded.index(host[0]), recorded.index('groups'))
+            for argument in ['build', '--build-tests', '--verbose', '--jobs 4', '--force-resolved-versions',
+                             '-Xswiftc -warnings-as-errors', '--scratch-path']:
+                self.assertIn(argument, host[0])
+            self.assertIn('static-analysis.', host[0])
+            commands.write_text('')
+            (root / 'tools/run-analysis-groups.sh').write_text(
+                '#!/bin/bash\necho groups >> "$COMMAND_LOG"\nexit 7\n')
+            failed = subprocess.run(
+                ['bash', str(root / 'tools/analyze.sh')], capture_output=True, text=True,
+                env=dict(os.environ, PATH=str(root / 'bin') + os.pathsep + os.environ['PATH'],
+                         COMMAND_LOG=str(commands)))
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertEqual(commands.read_text().splitlines().count('groups'), 2,
+                             'Both verified platform groups must report even if the first fails.')

@@ -12,7 +12,8 @@ MAXIMUM_GROUPS = 64
 # The workflow pins Xcode and the SDK; build settings can change which imports are used.
 ANALYSIS_INPUTS = ("config/swiftlint-tests.yml", "project.yml", "Package.swift", ".mise.toml",
                    ".github/workflows/ci.yml", "tools/analyze.sh", "tools/analysis_scope.py",
-                   "tools/run-analysis-groups.sh", "tools/verify-analysis.py")
+                   "tools/run-analysis-groups.sh", "tools/verify-analysis.py",
+                   "tools/analysis_platforms.py", "tools/analysis_compiler.py")
 ANALYSIS_INPUT_NAMES = (".swiftlint.yml", "Package.resolved")
 ANALYSIS_INPUT_SUFFIXES = (".xcconfig",)
 ANALYSIS_INPUT_PREFIXES = ("Veyrandi.xcodeproj/",)

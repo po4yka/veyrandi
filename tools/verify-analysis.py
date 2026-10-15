@@ -3,34 +3,14 @@
 import argparse
 import pathlib
 import re
-import shlex
 import sys
 
 from analysis_scope import inventory
+from analysis_compiler import invocations
 
 
 def compiler_inputs(log, root):
-    inputs = set()
-    for line in log.splitlines():
-        if "/swiftc " not in line and "/swift-frontend " not in line:
-            continue
-        arguments = shlex.split(line)
-        responses = set()
-        for argument in arguments:
-            if argument.startswith("@"):
-                response = pathlib.Path(argument[1:])
-                if response.is_file() and response.resolve() not in responses:
-                    responses.add(response.resolve())
-                    arguments += shlex.split(response.read_text())
-        for index, argument in enumerate(arguments):
-            if argument == "-filelist" and index + 1 < len(arguments):
-                filelist = pathlib.Path(arguments[index + 1])
-                if filelist.is_file():
-                    arguments += shlex.split(filelist.read_text())
-            if argument.endswith(".swift"):
-                path = pathlib.Path(argument)
-                inputs.add((path if path.is_absolute() else root / path).resolve())
-    return inputs
+    return set().union(*(sources for _, sources in invocations(log, root)))
 
 
 def main():
