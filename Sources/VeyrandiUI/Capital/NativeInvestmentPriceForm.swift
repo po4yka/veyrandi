@@ -182,7 +182,7 @@
         private func save(_ pending: NativeInvestmentPricePrepared) async {
             guard !busy else { return }
             busy = true; defer { busy = false }
-            saved = await ledger.commit(pending.command, expectedBasis: pending.expectedBasis, at: Date())
+            saved = await NativeInvestmentPriceSubmission.submit(pending, ledger: ledger, at: Date())
             failed = !saved; unknown = !saved && ledger.failure == .unknownOutcome
         }
         private func rebuildReview() {
