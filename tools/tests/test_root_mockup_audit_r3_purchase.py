@@ -115,6 +115,15 @@ class JobTests(R3BTestCase):
             assert.ok(/Смены в студии/.test(dialog()) && !/Studio shifts/.test(dialog()), 'the seeded job name is translated: ' + dialog());
         """)
 
+    # R3B-10 (jobs): the back button of a job page names the list it returns to, not the tab behind it
+    def test_job_back_button_names_the_job_list(self):
+        self.assert_script("""
+            run("UI.page = 'lf-detail:job|lf-studio'; render()");
+            assert.equal(q('.toolbar .back span').textContent, 'Jobs and shifts');
+            run("S.lang = 'ru'; render()");
+            assert.equal(q('.toolbar .back span').textContent, run("tr(LF_TITLES.job)"));
+        """)
+
     # R3B-07: shift rows say their hours and that they are net; the net figure is not repeated
     def test_job_detail_labels_shift_rows_and_hides_the_empty_remainder(self):
         self.assert_script("""
@@ -189,6 +198,7 @@ class OptionAndComparisonTests(R3BTestCase):
             assert.ok(/Cost after resale\\s*≈ €1,200\\.00/.test(body) && /Cash needed now\\s*≈ €1,900\\.00/.test(body), 'Book 16: ' + body);
             assert.ok(!/Known cost total|Estimated cash need|Cost difference/.test(body), body);
             assert.equal((body.match(/Earnings basis unavailable/g) || []).length, 1, 'the unavailable basis is stated once: ' + body);
+            assert.ok(!/money terms/.test(body), 'no equivalent rows, no qualifier: ' + body);
             assert.ok(!/Unavailable/.test(body), 'no per-option Unavailable rows: ' + body);
             run("S.lang = 'ru'; render()");
             const ru = flat('#scroll');
