@@ -7,8 +7,8 @@ import XCTest
 final class AppLifecycleTests: XCTestCase {
     private static let titles = ["Overview", "Transactions", "Planning", "Capital", "Analytics"]
 
-    func testShellSurvivesBackgroundResumeAndProcessRelaunch() {
-        let app = launchShell(ShellLaunch.english)
+    func testShellSurvivesBackgroundResumeAndProcessRelaunch() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
 
         assertShell(in: app, checkpoint: "Cold launch")
 
@@ -17,7 +17,7 @@ final class AppLifecycleTests: XCTestCase {
         XCTAssertEqual(hide.label, "Hide amounts")
         chooseShellMenuItem(hide, root: .analytics)
         shellContextItem(.analytics, in: app).tap()
-        XCTAssertTrue(app.shellElement("shell.askAI.unavailable").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.analysis.context").waitForExistence(timeout: shellTimeout))
         attach(app, checkpoint: "Ask AI open with amounts hidden")
 
         XCUIDevice.shared.press(.home)
@@ -36,7 +36,7 @@ final class AppLifecycleTests: XCTestCase {
         app.activate()
         XCTAssertTrue(
             app.wait(for: .runningForeground, timeout: shellTimeout), "The app must be in the foreground at Resume.")
-        XCTAssertTrue(app.shellElement("shell.askAI.unavailable").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("native.analysis.context").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(
             app.shellElement("shell.privacy.cover").waitForNonExistence(timeout: shellTimeout),
             "The privacy cover must fade out after the resume."
@@ -53,8 +53,12 @@ final class AppLifecycleTests: XCTestCase {
         XCTAssertTrue(app.wait(for: .notRunning, timeout: shellTimeout), "The app process must stop.")
         app.launch()
         assertShell(in: app, checkpoint: "Process relaunch")
+        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(
+            app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Shell fixture account")).firstMatch.exists,
+            "The real saved account must remain in the same store after relaunch.")
         XCTAssertFalse(
-            app.shellElement("shell.askAI.unavailable").exists, "No page may be open after a relaunch.")
+            app.shellElement("native.analysis.context").exists, "No page may be open after a relaunch.")
         let relaunched = openShellMoreMenu(root: .overview, in: app)
         XCTAssertEqual(relaunched.label, "Hide amounts", "Amounts must be shown after a relaunch.")
     }

@@ -2,11 +2,11 @@ import XCTest
 
 @MainActor
 final class ShellNavigationTests: XCTestCase {
-    func testAskAIPushesPageAndBackReturns() {
-        let app = launchShell(ShellLaunch.english)
+    func testAskAIPushesPageAndBackReturns() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
 
         openAskAI(in: app)
-        XCTAssertEqual(askAIMessage(in: app).label, "Analysis is not available yet")
+        XCTAssertEqual(askAIContext(in: app).label, "Choose account context")
         XCTAssertTrue(app.navigationBars["Ask AI"].exists, "The page must show its title.")
         // Only an alert of the app shows here. A system permission prompt belongs to SpringBoard, so the review of
         // the diff covers it (design decision 16).
@@ -22,43 +22,44 @@ final class ShellNavigationTests: XCTestCase {
         }
 
         back.tap()
-        let root = app.shellText(ShellRoot.analytics.emptyIdentifier)
+        let root = app.navigationBars["Analytics"]
         XCTAssertTrue(root.waitForExistence(timeout: shellTimeout), "Back must show the Analytics root.")
-        XCTAssertTrue(askAIMessage(in: app).waitForNonExistence(timeout: shellTimeout), "The page must be gone.")
+        XCTAssertTrue(app.staticTexts["Cash flow"].exists, "Analytics must show its actual cash-flow content.")
+        XCTAssertTrue(askAIContext(in: app).waitForNonExistence(timeout: shellTimeout), "The page must be gone.")
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
     }
 
-    func testAskAIPageSurvivesATabChange() {
-        let app = launchShell(ShellLaunch.english)
+    func testAskAIPageSurvivesATabChange() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
 
         openAskAI(in: app)
         selectShellRoot(.overview, in: app)
-        let overview = app.shellText(ShellRoot.overview.emptyIdentifier)
+        let overview = app.shellElement("native.accounts")
         XCTAssertTrue(overview.waitForExistence(timeout: shellTimeout), "Overview must show its root.")
-        XCTAssertTrue(askAIMessage(in: app).waitForNonExistence(timeout: shellTimeout), "Overview holds no page.")
+        XCTAssertTrue(askAIContext(in: app).waitForNonExistence(timeout: shellTimeout), "Overview holds no page.")
 
         selectShellRoot(.analytics, in: app)
-        XCTAssertTrue(askAIMessage(in: app).waitForExistence(timeout: shellTimeout), "The page must be on top again.")
+        XCTAssertTrue(askAIContext(in: app).waitForExistence(timeout: shellTimeout), "The page must be on top again.")
     }
 
-    func testAskAIPageSurvivesRotation() {
-        let app = launchShell(ShellLaunch.english)
+    func testAskAIPageSurvivesRotation() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
         addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
 
         openAskAI(in: app)
         XCUIDevice.shared.orientation = .landscapeLeft
         XCTAssertTrue(waitForShellWindow(in: app, landscape: true), "The window must turn to landscape.")
-        XCTAssertTrue(askAIMessage(in: app).waitForExistence(timeout: shellTimeout), "Landscape must keep the page.")
+        XCTAssertTrue(askAIContext(in: app).waitForExistence(timeout: shellTimeout), "Landscape must keep the page.")
         XCTAssertTrue(app.navigationBars["Ask AI"].exists)
 
         XCUIDevice.shared.orientation = .portrait
         XCTAssertTrue(waitForShellWindow(in: app, landscape: false), "The window must turn back to portrait.")
-        XCTAssertTrue(askAIMessage(in: app).waitForExistence(timeout: shellTimeout), "Portrait must keep the page.")
+        XCTAssertTrue(askAIContext(in: app).waitForExistence(timeout: shellTimeout), "Portrait must keep the page.")
         XCTAssertTrue(app.navigationBars["Ask AI"].exists)
     }
 
-    func testAddSheetKeepsSelectionAndOpenPage() {
-        let app = launchShell(ShellLaunch.english)
+    func testAddSheetKeepsSelectionAndOpenPage() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
 
         openAskAI(in: app)
         selectShellRoot(.planning, in: app)
@@ -66,18 +67,19 @@ final class ShellNavigationTests: XCTestCase {
         closeShellSheet(in: app)
 
         XCTAssertTrue(shellTabButton(.planning, in: app).isSelected, "Planning must stay selected.")
-        let planning = app.shellText(ShellRoot.planning.emptyIdentifier)
+        let planning = app.shellElement("shell.root.planning")
         XCTAssertTrue(planning.waitForExistence(timeout: shellTimeout), "Planning must show its root.")
+        XCTAssertTrue(app.buttons["native.budget.new"].exists, "Planning must retain its real budget command.")
 
         selectShellRoot(.analytics, in: app)
-        XCTAssertTrue(askAIMessage(in: app).waitForExistence(timeout: shellTimeout), "The page must stay open.")
+        XCTAssertTrue(askAIContext(in: app).waitForExistence(timeout: shellTimeout), "The page must stay open.")
     }
 
-    func testRussianAskAIMessage() {
-        let app = launchShell(ShellLaunch.russian)
+    func testRussianAskAIMessage() async {
+        let app = await launchAcceptedShell(ShellLaunch.russian)
 
         openAskAI(in: app)
-        XCTAssertEqual(askAIMessage(in: app).label, "Анализ пока недоступен")
+        XCTAssertEqual(askAIContext(in: app).label, "Выберите счета для анализа")
     }
 
     /// Selects Analytics, activates Ask AI, and waits for the page.
@@ -86,12 +88,16 @@ final class ShellNavigationTests: XCTestCase {
         let askAI = shellContextItem(.analytics, in: app)
         XCTAssertTrue(askAI.waitForExistence(timeout: shellTimeout), "Ask AI must exist on Analytics.")
         askAI.tap()
-        XCTAssertTrue(askAIMessage(in: app).waitForExistence(timeout: shellTimeout), "The Ask AI page must open.")
+        XCTAssertTrue(askAIContext(in: app).waitForExistence(timeout: shellTimeout), "The Ask AI page must open.")
+        let readiness = app.staticTexts.matching(
+            NSPredicate(
+                format: "identifier IN %@", ["native.analysis.readiness", "native.analysis.modelRuntime"] as NSArray)
+        ).firstMatch
+        XCTAssertTrue(readiness.waitForExistence(timeout: shellTimeout), "The actual model readiness must be shown.")
     }
 
-    /// The message text of the page, read from `staticTexts`, because on iOS 26.5 the first element with the
-    /// identifier is its image.
-    private func askAIMessage(in app: XCUIApplication) -> XCUIElement {
-        app.shellText("shell.askAI.unavailable")
+    /// The existing context header belongs to the real account-summary request page.
+    private func askAIContext(in app: XCUIApplication) -> XCUIElement {
+        app.shellText("native.analysis.context")
     }
 }

@@ -64,7 +64,7 @@ Status: Planned. F-260–F-269 own these surfaces. This contract states content,
 - **List rows:** kind, scope, value, and a pending change line, such as "Changes to 150.00 on Thu 14:00 · Cancel change".
 - **Form:** kind (Wait at or above an amount, Cap per week or month), scope, and value. The form shows the delay of 48 hours; it is the same for every commitment and offers no choice. A no-spend period is a challenge with allowance 0, not a commitment.
 - **Save:** a stricter edit saves at once. A less strict edit shows "Schedule change", and the result shows the effective time.
-- **Wait tiers editor:** on the same page.
+- **Wait by price:** the editor of the wait thresholds, on the same page.
 
 ## Challenge page (F-266)
 

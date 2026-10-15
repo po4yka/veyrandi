@@ -8,6 +8,7 @@ import subprocess
 import unittest
 
 from chrome_process import run_chrome
+from tools.mockup_browser import verify_runtime
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MOCKUP = pathlib.Path(os.environ.get('MOCKUP_PATH', ROOT / 'docs/design/mockups/root-screens.html'))
@@ -934,7 +935,7 @@ console.log(JSON.stringify(out));
             self.assertEqual(data, {'insights': 1, 'story': 4, 'ai': 1}, variant)
 
 
-CHROME = pathlib.Path('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
+CHROME = verify_runtime()
 CHROME_BATCH = 8  # cases per browser launch; each case is a full mockup page in memory
 
 
@@ -1016,7 +1017,6 @@ console.log(JSON.stringify({en: page.document.getElementById('scroll').textConte
     def test_fact_card_tile_corner_is_concentric(self):
         self.assertIn('border-radius:10px', css_rule('.fcard .g.tile.neutral'))  # 26 pt card minus the 16 pt inset
 
-    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for layout')
     def test_ask_ai_composer_is_pinned_just_above_the_tab_bar_in_every_state(self):
         measure = ("const c=document.querySelector('.aicomp').getBoundingClientRect(),t=document.querySelector('.tabbar').getBoundingClientRect();"
                    "return {gap:Math.round(t.top-c.bottom)}")
@@ -1026,7 +1026,6 @@ console.log(JSON.stringify({en: page.document.getElementById('scroll').textConte
         for (fragment, state), data in zip(cases, results, strict=True):
             self.assertTrue(-8 <= data['gap'] <= 12, (fragment, state, data))  # the surface may run a few points under the glass tab bar, which grows with the text size, but never float above it
 
-    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for layout')
     def test_fact_card_action_holds_4_5_to_1_in_every_palette_and_lead(self):
         measure = """
 const parse=(c)=>{let m=c.match(/color\\(srgb ([\\d.e-]+) ([\\d.e-]+) ([\\d.e-]+)/);if(m)return [+m[1]*255,+m[2]*255,+m[3]*255];m=c.match(/rgba?\\(([^)]+)\\)/);return m[1].split(/[ ,\\/]+/).slice(0,3).map(Number)};
@@ -1042,7 +1041,6 @@ return out;"""
         self.assertEqual(len(data), 8 * len(PALETTE_IDS))
         self.assertEqual({key: value for key, value in data.items() if value < 4.5}, {})
 
-    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for layout')
     def test_ask_ai_scope_capsule_is_a_capsule_and_holds_4_5_to_1_in_every_case(self):
         measure = """
 const parse=(c)=>{let m=c.match(/color\\(srgb ([\\d.e-]+) ([\\d.e-]+) ([\\d.e-]+)(?: \\/ ([\\d.e-]+))?/);if(m)return [+m[1]*255,+m[2]*255,+m[3]*255,m[4]===undefined?1:+m[4]];m=c.match(/rgba?\\(([^)]+)\\)/);const p=m[1].split(/[ ,\\/]+/).map(Number);return [p[0],p[1],p[2],p.length>3?p[3]:1]};
@@ -1986,13 +1984,11 @@ for(const scr of ['overview','transactions','planning','capital','analytics'])fo
 hiddenAmounts=false;
 return out;"""
 
-    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for computed colors')
     def test_every_text_in_an_ink_lead_holds_4_5_to_1_on_every_root_screen_and_lead_page(self):
         data = chrome_probe('screen=overview', '', self.LEAD_TEXT_CONTRAST)
         self.assertEqual(len(data), 140)
         self.assertEqual({key: value for key, value in data.items() if value}, {})
 
-    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for computed colors')
     def test_the_analytics_category_rows_in_the_ink_lead_use_the_lead_ink_and_the_paper_lead_keeps_the_page_ink(self):
         measure = """
 const rows=()=>{const r=document.querySelector('.lead .category-values .row');const lead=getComputedStyle(document.querySelector('.lead')).backgroundColor;
@@ -2148,7 +2144,6 @@ console.log(JSON.stringify({control: !!lead.querySelector('.rs-filter'), tokens:
             self.assertNotIn('gradient', css_rule(selector), selector)
         self.assertIn('inset:-6px -6px -6px 0', MOCKUP.read_text(), 'the remove control keeps a 44 pt hit area')
 
-    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for geometry and computed colors')
     def test_geometry_hit_areas_and_wrapping_hold_at_both_widths_and_xxl_with_four_filters(self):
         measure = """
 const out = {};
@@ -2177,7 +2172,6 @@ return out;"""
         self.assertEqual(data['440']['xW'], [38, 38, 38, 38], 'the remove control is 38 pt wide with a 6 pt reach: a 44 pt target (audit OT-20)')
         self.assertGreaterEqual(data['375-xxl']['rows'], 2, 'tokens wrap at xxL instead of scrolling or clipping')
 
-    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for computed colors')
     def test_the_token_label_holds_4_5_to_1_on_its_tint_in_every_palette_and_lead(self):
         measure = """
 const parse = (c) => { let m = c.match(/color\\(srgb ([\\d.e-]+) ([\\d.e-]+) ([\\d.e-]+)(?: \\/ ([\\d.e-]+))?/); if (m) return [+m[1] * 255, +m[2] * 255, +m[3] * 255, m[4] === undefined ? 1 : +m[4]]; m = c.match(/rgba?\\(([^)]+)\\)/); const p = m[1].split(/[ ,\\/]+/).map(Number); return [p[0], p[1], p[2], p[3] === undefined ? 1 : p[3]]; };
@@ -2308,7 +2302,6 @@ console.log(JSON.stringify({ahead: read('D.budget.spent = 380; D.budget.ahead = 
         for declaration in ('display:inline-block', 'max-width:100%', 'white-space:normal'):
             self.assertIn(declaration, rule)
 
-    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for line layout')
     def test_no_caption_line_starts_or_ends_with_a_separator_or_runs_past_the_lead_in_english_and_russian_at_both_widths_and_sizes(self):
         measure = CAPTION_LINE_MEASURE
         cases = [('screen=planning', ''), ('screen=planning', "UI.page='subscription:Internet';render()"), ('screen=planning&detail=ro', "UI.page='trip';render()"),

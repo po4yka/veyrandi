@@ -27,3 +27,10 @@
 - [x] Verify seven focused diagnostic/cleanup tests, Python compilation and strict spec validation.
 - [x] Observe one Root-owned original-case reproduction; record its unchanged-helper pass separately.
 - [ ] Identify the intermittent original Chrome exit-2 cause if it recurs; retain actual stderr and do not count diagnostic logging as its repair.
+
+## 4. Reproducible dedicated renderer
+
+- [x] 4.1 Validate the pin contract and observe the public renderer-path regression red.
+- [x] 4.2 Implement explicit verified setup, offline complete-manifest checks and failure-path regressions; observe green.
+- [x] 4.3 Qualify the official shell across the unchanged complete Python suite and retain comparability limits.
+- [x] 4.4 Wire the exact runtime into local/CI checks without skips, fallback, retries or deadline changes; pass the composed gate and independent review before integration.

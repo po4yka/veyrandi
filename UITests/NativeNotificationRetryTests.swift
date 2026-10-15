@@ -1,12 +1,12 @@
 import XCTest
 
-/// The isolated App test composition fails exactly its two initial preference reads, then uses the real store.
+/// The isolated App test composition fails its initial Settings preference read, then uses the real store.
 @MainActor
 final class NativeNotificationRetryTests: XCTestCase {
     func testInitialLoadFailureRetryInitializesAcceptedEditorAndAllowsExplicitSave() async {
         let args =
             ShellLaunch.english + [
-                "-native-test-store", UUID().uuidString, "-native-test-notification-read-fails", "2",
+                "-native-test-store", UUID().uuidString, "-native-test-notification-read-fails", "1",
             ]
         let app = launchShell(args)
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))

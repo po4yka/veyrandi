@@ -11,6 +11,23 @@ Use [the development workflow](development-workflow.md) for OpenSpec scenarios,
 TDD, and observed evidence. See [framework research](testing-research.md) for
 the source-based selection.
 
+## Mockup renderer setup
+
+The layout tests use official Chrome headless-shell 155.0.8059.79 on macOS
+ARM64. Run `python3 tools/mockup_browser.py install` explicitly after tool setup.
+It downloads about 100 MB, verifies the fixed archive size and SHA-256, checks
+all sixteen installed files, and keeps the upstream notices in the local cache.
+`check.sh` verifies this cache offline. Missing or altered files fail validation;
+the check does not download, skip geometry tests, or use an installed browser.
+
+The reviewed pin is `tools/mockup-browser.json`. To update it, review the exact
+official artifact and notices, update its version, size, archive digest and full
+file manifest, then pass the existing layout suite. Do not overwrite a changed
+cache or change browser security settings to pass verification. The initial
+pin's digest was observed from the official HTTPS artifact; it is not a Google
+publisher-certificate attestation. A pinned renderer controls test inputs; it
+does not prove the cause of earlier full-Chrome shutdown failures.
+
 ## Simulator signing
 
 Installed-app test lanes use local ad hoc signing (`CODE_SIGN_IDENTITY=-`) and

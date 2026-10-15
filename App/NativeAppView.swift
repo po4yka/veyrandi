@@ -318,7 +318,6 @@ private extension NativeAppView {
                 store: notificationStore,
                 center: UserNotificationsDailyLoggingCenter(isolatedTestNamespace: namespace))
         )
-        await notifications.load()
         self.notifications = notifications
     }
 }

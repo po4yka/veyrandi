@@ -10,6 +10,7 @@ first confirmed App Store publication.
 ```sh
 mise install
 npm ci --ignore-scripts --no-audit --no-fund
+python3 tools/mockup_browser.py install
 ./tools/openspec.sh --version
 ```
 
