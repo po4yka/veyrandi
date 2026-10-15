@@ -162,7 +162,8 @@ aside h2:first-child{margin-top:0}
 .lead .trow .tt{min-width:0;flex:1 1 180px}
 .spacebtn{display:inline-flex;align-items:flex-start;gap:4px;min-height:44px;max-width:100%;text-align:left;margin:0 0 0 -2px;padding:13px 2px;box-sizing:border-box;border:0;background:none;font:600 15px var(--font-content);color:var(--tint);cursor:pointer;position:relative}
 .spacebtn .sf{font-size:9px;opacity:.8;flex:none;align-self:flex-start;margin-top:4px} /* a long name wraps left-aligned and the chevron stays on its first line */
-.lead .trow h1{font:700 34px/1.2 var(--font-content);letter-spacing:-.02em;margin:0;color:var(--lead-ink);overflow-wrap:anywhere}
+.lead .trow h1{font:700 34px/1.2 var(--font-content);letter-spacing:-.02em;margin:0;color:var(--lead-ink);overflow-wrap:normal;word-break:normal}
+.lead .trow h1.h1-trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* R2S-08: a native large title wraps between words and never inside a word; one word that is wider than the line ends in an ellipsis (fitTitles) */
 .lead .trow .sp{display:none}
 .stepper{display:inline-flex;align-items:center;font:600 15px var(--font-content);color:var(--lead-ink);font-variant-numeric:tabular-nums;margin-right:0;white-space:nowrap;max-width:100%;flex:none}
 .stepper button{width:44px;height:44px;border:0;background:none;color:var(--tint);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
@@ -173,6 +174,7 @@ aside h2:first-child{margin-top:0}
 /* prefix group: the sign and the currency share one size and weight (0.58 of the digits, Medium); the sign keeps the label color, the currency the caption color */
 .hero .cur{font:500 28px var(--font-display);color:var(--lead-cap);letter-spacing:0;margin-right:3px}
 .hero .sign{font:inherit;letter-spacing:0;margin-right:1px}
+.hero.hero-own{flex-wrap:wrap}.hero.hero-own>.cur,.hero.hero-own>.sign,.hero.hero-own>.approx{order:-1}.hero.hero-own>:not(.cur):not(.sign):not(.approx){flex:1 0 100%} /* R2S-07: when the figure does not fit at 0.7, the sign and the currency take their own line above the digits (fitHeroes) */
 .lead .cap{font:400 15px/1.35 var(--font-content);color:var(--lead-cap);margin-top:4px}
 .hero.hero-state{font-size:34px;letter-spacing:-.02em;gap:0}.app.xl .hero.hero-state{font-size:40px}
 .lead .sh h2 .hlink{border:0;background:none;padding:0;margin:0;color:inherit;font:inherit;text-align:left;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.lead .sh h2 .hlink .sf{font-size:13px;color:var(--lead-ink3)}.lead .sh h2 .hlink:focus-visible{outline:2px solid var(--tint);outline-offset:3px;border-radius:4px}
@@ -498,6 +500,9 @@ svg.pace .ann-sym{color:var(--lead-neg);fill:currentColor}
 
 /* larger text review */
 .app.xl{font-size:21px}
+/* Accessibility sizes (R2S-11, visual-system.md; the class is a11y because .ax is the chart axis): body 21 (xxL) becomes 40 at AX3 and 53 at AX5, and the large title 40 (xxL layout) becomes 52 and 60. axScale() multiplies each text size of the xxL layout by the ratio of these tokens. The toolbar, tab bar, and status bar keep their size (Large Content Viewer), and SVG chart text keeps the xxL size. */
+.app.ax3{--ax-body:40;--ax-title:52}.app.ax5{--ax-body:53;--ax-title:60}
+.app.a11y .row-main .tx{flex-basis:calc(100% - 54px)}.app.a11y .row-main .amt{flex:1 0 calc(100% - 54px);margin-left:54px;text-align:left;min-width:0}.app.a11y .row .amt .a{white-space:normal}.app.a11y .row .amt .a .tab{white-space:nowrap} /* an amount at 40 pt or more is wider than the row's free space, so it takes its own line under the text, aligned with it (the glyph column is 40 pt plus the 14 pt gap) */
 .app.xl .row .t{font-size:21px}.app.xl .row .s{font-size:16px}.app.xl .row .amt .a{font-size:21px}
 .app.xl .sent{font-size:26px}.app.xl .hero{font-size:56px}.app.xl .hero .cur{font-size:32px}.app.xl .sec .sh h2{font-size:24px}
 .app.xl .lead .cap,.app.xl .lead .cap2,.app.xl .lead .legend{font-size:18px}.app.xl .lead .trow h1{font-size:40px}.app.xl .spacebtn{font-size:18px}.app.xl .stepper{font-size:18px}
@@ -1359,8 +1364,12 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 /* LANE:records CSS (owned by the records lane; keep this block in place) */
 /* S1: Add chooser, entry form, conversion rows, hints, docked Save, Saved state */
 .preview-sheet .rec-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:10px;margin:0 0 18px} /* S3: Form, Text card, and Voice fit one row at the compact width */
-.preview-sheet .rec-tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-height:96px;border-radius:20px;padding:14px 8px 12px;background:var(--sheet-cell);color:var(--label);font:600 15px/1.25 var(--font-content);text-align:center;overflow-wrap:anywhere}
+.preview-sheet .rec-tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-height:96px;border-radius:20px;padding:14px 8px 12px;background:var(--sheet-cell);color:var(--label);font:600 15px/1.25 var(--font-content);text-align:center;overflow-wrap:normal}
 .preview-sheet .rec-tile .sf{font-size:24px;color:var(--label2);margin-bottom:4px}
+/* R2S-02: at xxL and the accessibility sizes the method tiles are rows, one per line, with the icon leading; a label wraps between words and never inside one */
+.app.xl .preview-sheet .rec-tiles{grid-template-columns:1fr}
+.app.xl .preview-sheet .rec-tile{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:14px;align-items:center;justify-items:start;text-align:left;min-height:64px;padding:12px 16px}
+.app.xl .preview-sheet .rec-tile>:first-child{grid-row:1 / span 2;margin:0;justify-self:center}
 .preview-sheet .rec-tile.off{background:none;box-shadow:inset 0 0 0 1px var(--sep);color:var(--label2)}.preview-sheet .rec-tile.off .sf{color:var(--label3)} /* a method that is off: it opens how to turn it on, but it does not look like Form */
 .preview-sheet .rec-field .rec-date-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:6px;padding:0 16px;border:0;border-radius:22px;background:var(--sheet-cell);color:var(--label);font:400 17px var(--font-content);cursor:pointer}.preview-sheet .rec-field .rec-date-btn .sf{font-size:13px;color:var(--label2)}.preview-sheet .rec-field.rec-date > span{display:block} /* the label sits above the control, as in the other fields */.preview-sheet .rec-field .rec-date-btn[aria-invalid=true]{box-shadow:inset 0 0 0 2px var(--neg)}
 .preview-sheet .rec-tile small{font:400 13px/1.3 var(--font-content);color:var(--label2)}
@@ -5112,16 +5121,19 @@ function percentText(n) { return `${n}${S.lang === 'ru' ? '\u202f%' : '%'}`; } /
 function localizedPercent(value) { return S.lang === 'ru' ? value.toLocaleString('ru-RU', {minimumFractionDigits:2,maximumFractionDigits:2}) : value.toFixed(2); }
 function filterLabel(field, value) { return value && (field === 'Category' || field === 'Type') ? tr(value) : value || tr(field); }
 const PROFILES = { large: {width:440,height:956,label:'iPhone 18 Pro Max · 440 × 956 CSS profile'}, compact: {width:375,height:812,label:'Compact iPhone content · 375 × 812 CSS profile'} };
-const S = { profile: 'large', screen: 'overview', dark: false, pal: COLOR_TOKENS.defaultPalette, size: 'L', lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday', motion: 'full', glass: 'regular', glassfx: 'off', spaces: 'one', runway: 'off' };
+const S = { profile: 'large', screen: 'overview', dark: false, pal: COLOR_TOKENS.defaultPalette, size: 'L', ax: null, lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday', motion: 'full', glass: 'regular', glassfx: 'off', spaces: 'one', runway: 'off' };
 const GLASS_STATES = ['regular', 'clear', 'tinted', 'reduced', 'contrast']; /* the shared review key glass: the iOS 27 glass setting or one accessibility setting; a missing or unknown value is regular */
 const GLASS_LABELS = { regular: 'Regular (default)', clear: 'Clear', tinted: 'Tinted', reduced: 'Reduce Transparency', contrast: 'Increase Contrast (glass only)' };
+/* Text sizes (R2S-11): L, xxL, and the accessibility sizes AX3 and AX5. An accessibility size keeps the xxL layout (S.size is xxL, the class xl) and adds S.ax, which scales the text (the class a11y and axScale). */
+const TEXT_SIZES = ['L', 'xxL', 'ax3', 'ax5'];
+function setTextSize(size) { S.ax = size.startsWith('ax') ? size : null; S.size = size === 'L' ? 'L' : 'xxL'; }
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('frame') === '1') document.body?.classList.add('frame');
   if (Object.hasOwn(SCREENS, h.get('screen'))) S.screen = h.get('screen');
   if (['light', 'dark'].includes(h.get('mode'))) { S.dark = h.get('mode') === 'dark'; ST.theme = h.get('mode'); }
   S.pal = Object.hasOwn(COLOR_TOKENS.palettes, h.get('pal') ?? '') ? h.get('pal') : COLOR_TOKENS.defaultPalette; /* an unknown or removed palette selects the default, and writeHash rewrites the address */
-  if (['L', 'xxL'].includes(h.get('size'))) S.size = h.get('size');
+  if (TEXT_SIZES.includes(h.get('size'))) setTextSize(h.get('size'));
   if (['paper', 'ink'].includes(h.get('lead'))) S.lead = h.get('lead');
   if (Object.hasOwn(L10N, h.get('lang'))) S.lang = h.get('lang');
   if (['sticker', 'flat'].includes(h.get('chips'))) S.chips = h.get('chips');
@@ -5135,7 +5147,7 @@ function readHash() {
   stSetSpaces(h.get('spaces') === 'persisted' ? 'persisted' : 'one');
 }
 function writeHash() {
-  const h = new URLSearchParams({ screen: S.screen, mode: S.dark ? 'dark' : 'light', pal: S.pal, size: S.size, lead: S.lead, lang: S.lang, chips: S.chips, detail: S.detail });
+  const h = new URLSearchParams({ screen: S.screen, mode: S.dark ? 'dark' : 'light', pal: S.pal, size: S.ax || S.size, lead: S.lead, lang: S.lang, chips: S.chips, detail: S.detail });
   if (S.profile !== 'large') h.set('profile', S.profile);
   if (S.weekStart !== 'monday') h.set('weekStart', S.weekStart);
   if (ST.lock.authFails) h.set('auth', 'fail');
@@ -6226,10 +6238,10 @@ function render() {
   const s = SCREENS[S.screen];
   const profile = PROFILES[S.profile];
   document.getElementById('stage').innerHTML = `
-    <div class="meta">Shown profile · ${esc(s[0])} · ${esc(profile.label)} · ${esc(PALS.find((p) => p[0] === S.pal)[1])}, ${S.dark ? 'dark' : 'light'}, ${esc(S.size)}, ${esc(S.lead)} lead, ${esc(S.lang.toUpperCase())} application language, ${esc(S.chips)} chips, ${S.detail === 'ro' ? 'read-only space' : 'editable space'} · offline demo, records stay in this session until reload</div>
+    <div class="meta">Shown profile · ${esc(s[0])} · ${esc(profile.label)} · ${esc(PALS.find((p) => p[0] === S.pal)[1])}, ${S.dark ? 'dark' : 'light'}, ${esc(S.ax || S.size)}, ${esc(S.lead)} lead, ${esc(S.lang.toUpperCase())} application language, ${esc(S.chips)} chips, ${S.detail === 'ro' ? 'read-only space' : 'editable space'} · offline demo, records stay in this session until reload</div>
     <div class="device" data-profile="${S.profile}" style="--screen-w:${profile.width}px;--screen-h:${profile.height}px"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span><span class="btn r cc" style="top:623.4px;height:103.2px"></span>
       <div class="screen"><div class="island"></div>
-        <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.lead === 'ink' ? ' ink' : ''}${UI.page && UI.page.startsWith('record:') && !ipdTwoPane() ? ' page-record' : ''}${pageDef() && pageDef().def.cls ? ' ' + pageDef().def.cls : ''}${ipdAppClass() /* LANE:ipad: the regular-width shell */}" data-pal="${esc(S.pal)}" data-motion="${S.motion}" lang="${S.lang}"${ipdAppAttrs()}>
+        <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.ax ? ' a11y ' + S.ax : ''}${S.lead === 'ink' ? ' ink' : ''}${UI.page && UI.page.startsWith('record:') && !ipdTwoPane() ? ' page-record' : ''}${pageDef() && pageDef().def.cls ? ' ' + pageDef().def.cls : ''}${ipdAppClass() /* LANE:ipad: the regular-width shell */}" data-pal="${esc(S.pal)}" data-motion="${S.motion}" lang="${S.lang}"${ipdAppAttrs()}>
           ${statusBar()}<div class="edge"></div>${toolbar()}
           <div class="scroll" id="scroll" data-view="${esc(view)}">${stWithSync(pageDef() ? pageDef().def.body(pageDef().arg) : UI.page === 'ai' ? aiPage() : UI.page && UI.page.startsWith('record:') && !ipdTwoPane() /* LANE:ipad */ ? recordPage(UI.page.slice(7)) : ST.space !== 'personal' || stFresh() ? stSpaceScreen() : S.screen !== 'analytics' && (UI.period[S.screen] || 0) !== 0 ? emptyPeriod() : hiddenAmounts ? privateScreen() : reviewScenario === 'empty' && ['overview', 'transactions', 'analytics'].includes(S.screen) ? emptyActualPeriod() : s[3]())}</div>
           ${tabbar()}${menuMarkup()}${sheetMarkup()}${trashAsk()}${stOverlay()}
@@ -6260,12 +6272,62 @@ function render() {
       ...ORB_REVIEW, size: Number(orbCanvas.dataset.orbSize) || ORB_REVIEW.size, state: orbCanvas.dataset.thinkingOrb || ORB_REVIEW.state /* LANE:ai-trust: a real run names its own orb state */, dark: S.dark, active: !UI.sheet && !UI.menu && !ST.lock.locked && !ST.setup
     });
   }
+  fitText();
+  document.fonts?.ready.then(() => { fitHeroes(); fitTitles(); }); /* the embedded faces can decode after the first layout */
   observeChipFit();
   lariWatch();
   moPlay(snap);
   renderPanel();
   renderNotes();
   writeHash();
+}
+
+/* Accessibility sizes (R2S-11): each text size of the xxL layout is multiplied by the ratio of the Dynamic Type table (--ax-body over 21, --ax-title over 40; a text of 30 pt or more follows the title). Sizes are read first and written after, so an em-sized child is not scaled twice. */
+function axScale() {
+  const app = S.ax && typeof getComputedStyle === 'function' ? document.querySelector('.app.a11y') : null;
+  if (!app) return;
+  const cs = getComputedStyle(app), body = parseFloat(cs.getPropertyValue('--ax-body')) / 21, title = parseFloat(cs.getPropertyValue('--ax-title')) / 40;
+  const todo = [];
+  app.querySelectorAll('*').forEach((el) => {
+    if (el.closest('.tabbar, .status, .toolbar, svg')) return;
+    if (!/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return;
+    const c = getComputedStyle(el), size = parseFloat(c.fontSize), line = parseFloat(c.lineHeight);
+    todo.push([el, size, line, size >= 30 ? title : body]);
+  });
+  todo.forEach(([el, size, line, k]) => {
+    el.style.setProperty('font-size', size * k + 'px', 'important');
+    if (!Number.isNaN(line)) el.style.setProperty('line-height', line * k + 'px', 'important');
+  });
+}
+
+/* Hero fit (R2S-07, DESIGN.md sections 2 and 11): a hero figure shrinks as one unit (zoom) to 0.7 of its size to stay on one line. When 0.7 is not enough, the sign and the currency move to their own line above the digits (hero-own), and the digits keep shrinking, never below the body size. A figure never truncates or wraps. */
+function fitHeroes() {
+  if (typeof getComputedStyle !== 'function') return;
+  document.querySelectorAll('.app .hero:not(.hero-state)').forEach((hero) => {
+    hero.style.zoom = ''; hero.classList.remove('hero-own');
+    const room = hero.clientWidth;
+    if (room <= 0 || hero.scrollWidth <= room + 0.5) return;
+    const zoom = room / hero.scrollWidth;
+    if (zoom >= 0.7) { hero.style.zoom = String(zoom); return; }
+    hero.classList.add('hero-own');
+    const digits = [...hero.children].filter((c) => !c.matches('.cur, .sign, .approx')).pop();
+    const need = digits ? digits.scrollWidth : 0, bodySize = parseFloat(getComputedStyle(hero.closest('.app')).fontSize) || 17;
+    if (need > room + 0.5) hero.style.zoom = String(Math.max(room / need, bodySize / parseFloat(getComputedStyle(digits).fontSize)));
+  });
+}
+
+/* Large titles (R2S-08): the title wraps between words; one word wider than the line is shortened with an ellipsis on one line. The accessible name stays the full title. */
+function fitTitles() {
+  if (typeof getComputedStyle !== 'function') return;
+  document.querySelectorAll('.app .lead .trow h1').forEach((h1) => {
+    h1.classList.remove('h1-trunc');
+    if (h1.scrollWidth > h1.clientWidth + 0.5) h1.classList.add('h1-trunc');
+  });
+}
+function fitText() {
+  axScale();
+  fitHeroes();
+  fitTitles();
 }
 
 /* A chip can move to the next line. Its capsule and following punctuation must fit there. */
@@ -6325,7 +6387,7 @@ function renderPanel() {
     <h2>Lead sheet</h2><div class="opt">${b(S.lead === 'paper', 'Paper (default)', 'lead:paper')}${b(S.lead === 'ink', 'Ink', 'lead:ink', 'prop')}</div>
     <h2>Palette</h2><div class="opt">${PALS.map((p) => b(S.pal === p[0], `<span class="swatch" style="background:${p[2]}"></span>${p[1]}`, 'pal:' + p[0])).join('')}</div>
     <h2>Content width</h2><div class="opt">${ipdProfileRows(b) /* LANE:ipad */}</div>
-    <h2>Text size</h2><div class="opt">${b(S.size === 'L', 'L (default)', 'size:L')}${b(S.size === 'xxL', 'xxL', 'size:xxL')}</div>
+    <h2>Text size</h2><div class="opt">${b(S.size === 'L', 'L (default)', 'size:L')}${b(S.size === 'xxL' && !S.ax, 'xxL', 'size:xxL')}${b(S.ax === 'ax3', 'AX3', 'size:ax3')}${b(S.ax === 'ax5', 'AX5', 'size:ax5')}</div>
     <h2>Motion</h2><div class="opt">${b(S.motion === 'full', 'Full (default)', 'motion:full')}${b(S.motion === 'reduced', 'Reduced', 'motion:reduced')}</div><p class="credits">Reduced replaces every change at once, with one 0.1 s crossfade for the tab lens and the chart. The system Reduce Motion setting applies in both states.</p>
     <h2>Glass</h2><div class="opt">${GLASS_STATES.map((g) => b(S.glass === g, GLASS_LABELS[g], 'glass:' + g)).join('')}</div><p class="credits">The iOS 27 glass setting (Clear and Tinted are estimates) or one accessibility setting. Only the glass changes.</p>
     <h2>Glass effects</h2><div class="opt">${b(S.glassfx === 'off', 'Off (default)', 'glassfx:off')}${b(S.glassfx === 'on', 'On', 'glassfx:on')}</div><p class="credits">Lensing at the tab bar and toolbar edges (Chromium only; other browsers keep the blur), a rim highlight that follows the pointer, and a menu that morphs from its button. Browser glass stays an approximation; compare with tools/native-chrome-probe.sh.</p>
@@ -6347,7 +6409,7 @@ function renderPanel() {
     if (k === 'scenario') selectReviewScenario(v);
     if (k === 'aistate') anReviewAiState(v);
     if (k === 'spaces') stSetSpaces(v);
-    if (k === 'screen') S.screen = v; if (k === 'mode') { S.dark = v === 'dark'; ST.theme = v; } if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'runway' && ['off', 'on'].includes(v)) S.runway = v; if (k === 'motion' && ['full', 'reduced'].includes(v)) S.motion = v; if (k === 'glass' && GLASS_STATES.includes(v)) S.glass = v; if (k === 'glassfx' && ['off', 'on'].includes(v)) S.glassfx = v; if (k === 'detail') { S.detail = v; UI.menu = null; } if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v; if (k === 'st') stPanel(v); if (k === 'orb') orbReview(v); if (k === 'rec') recPanel(v); if (k === 'p1') p1Panel(v); /* LANE:budget */
+    if (k === 'screen') S.screen = v; if (k === 'mode') { S.dark = v === 'dark'; ST.theme = v; } if (k === 'pal') S.pal = v; if (k === 'size' && TEXT_SIZES.includes(v)) setTextSize(v); if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'runway' && ['off', 'on'].includes(v)) S.runway = v; if (k === 'motion' && ['full', 'reduced'].includes(v)) S.motion = v; if (k === 'glass' && GLASS_STATES.includes(v)) S.glass = v; if (k === 'glassfx' && ['off', 'on'].includes(v)) S.glassfx = v; if (k === 'detail') { S.detail = v; UI.menu = null; } if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v; if (k === 'st') stPanel(v); if (k === 'orb') orbReview(v); if (k === 'rec') recPanel(v); if (k === 'p1') p1Panel(v); /* LANE:budget */
     update();
     if (k === 'scenario') document.querySelector(`[data-act="scenario:${reviewScenario}"]`)?.focus();
   }));

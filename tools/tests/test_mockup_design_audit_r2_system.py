@@ -45,5 +45,123 @@ class SelectedSegmentTokenTests(unittest.TestCase):
         self.assertEqual(system['segThumb']['icd'], ['#FFFFFF', 1])
 
 
+class AccessibilitySizeStateTests(unittest.TestCase):
+    """R2S-11: the size key accepts ax3 and ax5; one .app.a11y class carries the Dynamic Type table of visual-system.md."""
+
+    def test_size_key_selects_an_accessibility_size_and_the_address_keeps_it(self):
+        data = browser("""
+const out = {};
+for (const size of ['ax3', 'ax5', 'xxL', 'L', 'bogus']) {
+  page.location.hash = '#size=' + size; run('readHash(); render()');
+  out[size] = {a11y: q('.app').classList.contains('a11y'), ax3: q('.app').classList.contains('ax3'), ax5: q('.app').classList.contains('ax5'),
+    xl: q('.app').classList.contains('xl'), hash: page.location.hash};
+}
+console.log(JSON.stringify(out));""")
+        self.assertEqual((data['ax3']['a11y'], data['ax3']['ax3'], data['ax3']['ax5'], data['ax3']['xl']), (True, True, False, True))
+        self.assertEqual((data['ax5']['a11y'], data['ax5']['ax3'], data['ax5']['ax5'], data['ax5']['xl']), (True, False, True, True))
+        self.assertEqual((data['xxL']['a11y'], data['xxL']['xl']), (False, True))
+        self.assertEqual((data['L']['a11y'], data['L']['xl']), (False, False))
+        self.assertEqual((data['bogus']['a11y'], data['bogus']['xl']), (False, False), 'an unknown size keeps the previous size')
+        self.assertIn('size=ax3', data['ax3']['hash'])
+        self.assertIn('size=ax5', data['ax5']['hash'])
+
+    def test_review_panel_offers_both_accessibility_sizes(self):
+        data = browser("""
+const acts = qa('#panel [data-act^="size:"]').map((x) => x.dataset.act);
+panel('size:ax5');
+console.log(JSON.stringify({acts, ax5: q('.app').classList.contains('ax5'), pressed: qa('#panel [data-act^="size:"][aria-pressed="true"]').map((x) => x.dataset.act)}));""")
+        self.assertEqual(data['acts'], ['size:L', 'size:xxL', 'size:ax3', 'size:ax5'])
+        self.assertTrue(data['ax5'])
+        self.assertEqual(data['pressed'], ['size:ax5'])
+
+    def test_scale_tokens_follow_the_dynamic_type_table(self):
+        data = chrome_cases([(f'screen=overview&size={size}&frame=1', '', """
+const app = document.querySelector('.app'), cs = getComputedStyle(app);
+const h1 = document.querySelector('.lead .trow h1'), body = document.querySelector('.row .t');
+return {body: cs.getPropertyValue('--ax-body').trim(), title: cs.getPropertyValue('--ax-title').trim(),
+  h1: h1 && parseFloat(getComputedStyle(h1).fontSize), rowTitle: body && parseFloat(getComputedStyle(body).fontSize)};""") for size in ('xxL', 'ax3', 'ax5')])
+        xxl, ax3, ax5 = data
+        self.assertEqual((ax3['body'], ax3['title']), ('40', '52'))
+        self.assertEqual((ax5['body'], ax5['title']), ('53', '60'))
+        self.assertEqual(xxl['body'], '')
+        self.assertAlmostEqual(ax3['rowTitle'] / xxl['rowTitle'], 40 / 21, delta=0.02)
+        self.assertAlmostEqual(ax5['rowTitle'] / xxl['rowTitle'], 53 / 21, delta=0.02)
+        self.assertAlmostEqual(ax3['h1'] / xxl['h1'], 52 / 40, delta=0.02)
+        self.assertAlmostEqual(ax5['h1'] / xxl['h1'], 60 / 40, delta=0.02)
+
+
+WORDS = """
+const words = (root) => {
+  const broken = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+    for (const m of t.textContent.matchAll(/\\S+/g)) {
+      const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);
+      if (r.getClientRects().length > 1) broken.push(m[0]);
+    }
+  }
+  return broken;
+};"""
+
+
+class AccessibilityLayoutTests(unittest.TestCase):
+    """R2S-02, R2S-07, R2S-08: at xxL and at the accessibility sizes a word never breaks, and the hero stays on one line."""
+
+    def test_add_sheet_tiles_are_rows_at_large_text_and_never_break_a_word(self):
+        cases = [(f'screen=overview&size={size}&lang={lang}&profile={profile}&motion=reduced&frame=1', "document.querySelector('[data-action=\"add\"]').click();", WORDS + """
+const grid = document.querySelector('.rec-tiles');
+const tiles = [...document.querySelectorAll('.rec-tile')];
+return {columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length, wrap: getComputedStyle(tiles[0].querySelector('span')).overflowWrap,
+  broken: words(grid), overflow: tiles.filter((t) => t.scrollWidth > t.clientWidth + 1).length, count: tiles.length};""")
+                 for size in ('xxL', 'ax3', 'ax5') for lang, profile in (('en', 'large'), ('ru', 'compact'))]
+        for (size, (lang, profile)), data in zip([(s, lp) for s in ('xxL', 'ax3', 'ax5') for lp in (('en', 'large'), ('ru', 'compact'))], chrome_cases(cases)):
+            with self.subTest(size=size, lang=lang, profile=profile):
+                self.assertGreaterEqual(data['count'], 3)
+                self.assertEqual(data['columns'], 1)
+                self.assertNotEqual(data['wrap'], 'anywhere')
+                self.assertEqual(data['broken'], [])
+                self.assertEqual(data['overflow'], 0)
+
+    def test_add_sheet_tiles_keep_three_across_at_l_without_a_broken_word(self):
+        cases = [(f'screen=overview&size=L&lang={lang}&profile={profile}&motion=reduced&frame=1', "document.querySelector('[data-action=\"add\"]').click();", WORDS + """
+const grid = document.querySelector('.rec-tiles');
+return {columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length, broken: words(grid)};""") for lang, profile in (('en', 'large'), ('ru', 'compact'))]
+        for data in chrome_cases(cases):
+            self.assertGreaterEqual(data['columns'], 3)
+            self.assertEqual(data['broken'], [])
+
+    def test_hero_fits_one_line_at_accessibility_sizes(self):
+        cases = [(f'screen={screen}&size=ax5&lang={lang}&profile={profile}&frame=1', '', """
+const sc = document.getElementById('scroll'), hero = document.querySelector('.lead .hero:not(.hero-state)');
+const box = sc.getBoundingClientRect();
+const kids = [...hero.children].map((c) => c.getBoundingClientRect());
+const digits = [...hero.children].filter((c) => !c.classList.contains('cur') && !c.classList.contains('sign') && !c.classList.contains('approx')).pop();
+return {pageScroll: sc.scrollWidth - sc.clientWidth, right: Math.max(...kids.map((r) => r.right)) - box.right, left: Math.min(...kids.map((r) => r.left)) - box.left,
+  zoom: parseFloat(getComputedStyle(hero).zoom), own: hero.classList.contains('hero-own'), digitsLines: digits.getClientRects().length, digitsH: digits.getBoundingClientRect().height,
+  size: parseFloat(getComputedStyle(digits).fontSize) * parseFloat(getComputedStyle(hero).zoom)};""")
+            for screen, lang, profile in (('overview', 'en', 'large'), ('overview', 'ru', 'compact'), ('capital', 'en', 'large'), ('capital', 'ru', 'large'), ('analytics', 'en', 'large'))]
+        names = [('overview', 'en', 'large'), ('overview', 'ru', 'compact'), ('capital', 'en', 'large'), ('capital', 'ru', 'large'), ('analytics', 'en', 'large')]
+        for name, data in zip(names, chrome_cases(cases)):
+            with self.subTest(case=name):
+                self.assertLessEqual(data['right'], 1)
+                self.assertGreaterEqual(data['left'], -1)
+                self.assertEqual(data['digitsLines'], 1)
+                self.assertGreaterEqual(data['zoom'], 0.3)
+
+    def test_large_titles_wrap_between_words_and_never_inside_a_word(self):
+        cases = [(f'screen={screen}&size=ax5&lang={lang}&profile={profile}&frame=1', '', WORDS + """
+const h1 = document.querySelector('.lead .trow h1'), cs = getComputedStyle(h1);
+const single = !/\\s/.test(h1.textContent.trim());
+const ellipsis = cs.textOverflow === 'ellipsis' && cs.whiteSpace === 'nowrap' && cs.overflow === 'hidden';
+return {text: h1.textContent.trim(), wrap: cs.overflowWrap, brk: cs.wordBreak, broken: ellipsis ? [] : words(h1), fits: h1.scrollWidth <= h1.clientWidth + 1, ellipsis, single};""")
+            for screen, lang, profile in (('transactions', 'en', 'compact'), ('planning', 'ru', 'large'), ('capital', 'ru', 'compact'), ('analytics', 'en', 'compact'))]
+        for data in chrome_cases(cases):
+            with self.subTest(title=data['text']):
+                self.assertEqual(data['wrap'], 'normal')
+                self.assertEqual(data['brk'], 'normal')
+                self.assertEqual(data['broken'], [])
+                self.assertTrue(data['fits'] or data['ellipsis'], 'a title that does not fit ends in an ellipsis on one line')
+
+
 if __name__ == '__main__':
     unittest.main()

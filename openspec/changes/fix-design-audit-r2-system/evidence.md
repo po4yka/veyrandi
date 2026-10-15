@@ -18,3 +18,12 @@ Entries are added with each commit.
 
 - Red: `SpaceButtonHitRegionTests` in `tools/tests/test_mockup_design_audit_r2_system.py` failed on the unchanged file (`::after` content `""`, so a region of 6 pt above and below existed; the search field started at the button bottom, gap 0). Green after deleting the `.spacebtn::after` rule: the pseudo-element is `none`, the button is 44 pt, and the gap to the search field is 0 or more. The render audit `overlap` of the audit (74 by 6 pt) came from that region.
 - Same defect as R2F-24 (the audit says so); one commit.
+
+### R2S-11, R2S-02, R2S-07, R2S-08: accessibility sizes and large text (tasks 2.1 to 2.4)
+
+- Red: `AccessibilitySizeStateTests` (3 tests) failed on the unchanged file (no `ax3` or `ax5` key, no panel buttons, no scale tokens). `AccessibilityLayoutTests` failed before the fixes: the Add sheet tiles had 3 columns at xxL, AX3, and AX5 and `overflow-wrap: anywhere` (12 subtests), the heroes overflowed in 4 of 5 AX5 cases once the scale was applied (right edge 31 to 127 pt beyond the page), and the large titles used `anywhere` (4 subtests: Transactions, Планирование, Капитал, Analytics).
+- Green: `python3 -m unittest discover -s tools/tests -p test_mockup_design_audit_r2_system.py` passes. Renders (audit harness, `.local-output/fix-r2-system/`): `ax5-overview.png` (large, EN) and `ax5-ru-compact-overview.png` (compact, RU) show the hero on one line at 0.86 and the title unbroken; the render audit reports `h-scroll` 528 against 440 on the Overview at AX5, which comes from the rows below the hero (see the hand-off below), not from the hero.
+- Decision (R2S-11): the class is `a11y`, not `ax`, because `.ax` is the chart axis (`.ax span` set the digits of every hero to 12 pt until this was renamed). The type scale is a post-render pass because the artifact sets sizes per component; the tokens hold the table values.
+- Decision (R2S-08): the audit asked the owner; the brief decided it (between words, never inside a word). One word wider than the line ends in an ellipsis, as a native large title does.
+- Found while rendering AX5 and not in R2S: other content still overflows sideways at AX5 (the summary sentence amounts, the Cash flow readout, the ring tile text, the period chevrons at 32 pt wide). A row amount was fixed because the Overview list showed it; the rest is listed as a hand-off.
+- Not run: AX1, a compact AX3 pass of every screen, and sheets other than Add at AX5.

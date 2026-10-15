@@ -24,7 +24,9 @@ The icl tints are the values proposed by the audit. The icd tints and the label 
 
 **Matrix scope.** `token-matrix.py` computes all text tokens on `--fill` and `--fill2` in the IC columns over the page, the elevated surface, and the lead sheet; composites are rounded to 8-bit channels, as the browser and `color_tokens.py` do (an unrounded composite gave 4.48 where the real value is 4.51).
 
-**Accessibility sizes (R2S-11).** `readHash` accepts `size=ax3` and `size=ax5`. One class `.app.ax` carries the scale tokens of `visual-system.md` (large title 52 and 60, body 40 and 53, and the other text styles), as `card-use-cases.html` does for AX3. `.app.ax` includes the xxL layout switches (`.app.xl`), so a rule for `.xl` also holds at AX. The later rules (R2S-02, R2S-07, R2S-08) are checked in real AX3 and AX5 renders.
+**Accessibility sizes (R2S-11).** `readHash` accepts `size=ax3` and `size=ax5`. An accessibility size keeps the xxL layout (`S.size` is `xxL`, class `xl`) and adds `S.ax` and the classes `a11y` and `ax3` or `ax5` on `.app`. The class is `a11y` because `.ax` is the chart axis. The tokens `--ax-body` (40, 53) and `--ax-title` (52, 60) hold the table of `visual-system.md`, as `card-use-cases.html` holds its AX3 values. The root artifact sets sizes per component, so `axScale()` multiplies each text size of the xxL layout by the ratio of the tokens after every render. Bar items keep their size. The later rules (R2S-02, R2S-07, R2S-08) are checked in real AX3 and AX5 renders.
+
+**Hero and title fit (R2S-07, R2S-08).** `fitHeroes()` shrinks a hero as one unit (`zoom`) to 0.7, then puts the sign and currency on their own line and keeps shrinking the digits to the body size (DESIGN.md sections 2 and 11). `fitTitles()` lets a multi-word title wrap between words and ends one over-wide word in an ellipsis.
 
 **Other findings.** Each is fixed as the audit proposes unless the findings table in evidence.md records a different choice and the reason.
 

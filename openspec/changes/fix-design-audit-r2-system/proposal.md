@@ -7,7 +7,7 @@ Round 2 of the design audit (`plans/design-audit-2026-10-15.md`, report R2S) fou
 ## What Changes
 
 - Color system: darken the Increase Contrast light tints, lighten the Increase Contrast dark tints, raise the Increase Contrast secondary label alpha, add the selected-segment tokens `--seg-thumb` and `--seg-on`, and make the two gates (`tools/color_tokens.py --gate` and `token-matrix.py --gate`) compute every text token on `--fill` and `--fill2` under Increase Contrast, over the page, the lead sheet, and the elevated surface (R2S-01, R2S-03, R2S-09).
-- Root mockup: add `size=ax3` and `size=ax5` (one `.app.ax` scale), then fix the Add sheet tiles, the hero fit, and the large-title wrapping in real accessibility renders (R2S-11, R2S-02, R2S-07, R2S-08). Remove the space button hit region that overlaps the search field (R2S-06, R2F-24). Give the selected tab a second cue that does not depend on color (R2S-10).
+- Root mockup: add `size=ax3` and `size=ax5` (one `.app.a11y` scale; `.ax` is the chart axis), then fix the Add sheet tiles, the hero fit, and the large-title wrapping in real accessibility renders (R2S-11, R2S-02, R2S-07, R2S-08). Remove the space button hit region that overlaps the search field (R2S-06, R2F-24). Give the selected tab a second cue that does not depend on color (R2S-10).
 - Upcoming calendar, hidden mode: say "Amounts are hidden" in cell and amount labels, and drop the largest-day fact (R2S-04, R2S-05).
 
 ## Capabilities

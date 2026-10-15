@@ -26,7 +26,7 @@ state to all embeds:
 | --- | --- | --- |
 | `mode` | `light`, `dark` | all current mockups |
 | `pal` | `slate` (default), `sage`, `stone`, `graphite` | all current mockups |
-| `size` | `L`, `xxL` | root screens, calendar, widgets |
+| `size` | `L`, `xxL`, `ax3`, `ax5` | root screens (`ax3` and `ax5` only here), calendar, widgets |
 | `lang` | `en`, `ru` | root screens, calendar, card catalogs, widgets |
 | `weekStart` | `monday`, `sunday` | root screens, calendar |
 | `motion` | `full`, `reduced` | root screens |
