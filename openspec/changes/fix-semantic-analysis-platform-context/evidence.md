@@ -14,7 +14,7 @@ Both OpenSpec changes passed strict validation before production edits.
 
 ## Remaining acceptance
 
-Full fresh iOS + host compilation and real SourceKit semantic analysis are not run here. Root must run `build-gate -- ./tools/analyze.sh` in its own-Git integration clone. Mixed files receive host semantic analysis plus iOS compilation, not semantic coverage of every inactive branch.
+At the initial isolated candidate handoff, fresh iOS + host compilation and real SourceKit semantic analysis had not run. Later integrated results below supersede that initial limitation. Complete real semantic acceptance remains pending. Mixed files receive host semantic analysis plus iOS compilation, not semantic coverage of every inactive branch.
 
 ## Actual host argument follow-up
 
@@ -27,3 +27,49 @@ The correction keeps each `-Xlinker` operand opaque to Swift response expansion 
 `PYTHONPATH=tools/tests python3 -m unittest test_analysis_scope test_analysis_platforms test_analysis_compiler test_chrome_profile_isolation test_xcode_workers` passed 51 tests in 9.405 seconds. This is the actual current focused suite count; no compiler or browser application was launched. Log: `.local-output/focused-green.log`.
 
 The corrected `analysis_platforms.py` was run with a separate copied scope against Root's existing `static-analysis.aXI5dG/build.log` and `host-build.log`, using the original frozen source root. It exited 0 and planned exactly 1365 selected files: 11 host and 1354 iOS, with full iOS compiler inventory 1365. Output: `.local-output/actual-evidence/platform-plan.log`. This validates parsing and partitioning of real compiler evidence only. It does not run SourceKit, establish source freshness after later edits, or close the full semantic gate. Root must integrate the patch and observe the complete fresh analyzer result.
+
+
+## Current integrated semantic run and progress diagnosis
+
+Root's fresh `static-analysis.bMD8qV` build and platform plan cover all 1365 current frozen first-party files (1354 iOS and 11 host semantic inputs). The iOS groups were explicitly stopped before completion; the host group then passed 11 files and the complete-lane coverage verifier correctly rejected 11/1365. This is interrupted analysis, not a missing-invocation result and not a passed gate.
+
+The observed `/159` progress denominator was a per-configuration subgroup. SwiftLint 0.65.1 groups files by effective root/nested test configuration, and resets its visit counter for each group. In selected iOS group 0, root production configuration contributes 180 files and test configuration contributes 159; the selected union is 339. Source/App can appear after the test subgroup because configuration dictionary order is not a stable execution order. The stopped log ended at test 76/159, before the next subgroup.
+
+Bounded controls in `native-inventory/analyzer-invocation-diagnostic` used the exact retained compiler log and group selection. Actual root-config syntax lint covered 339 files with zero violations and printed separate `/180` and `/159` progress counters. An own temporary configuration with `only_rules: []` and `analyzer_rules: []` covered all 339 files in about 0.56 seconds. Absolute-path single-source controls also matched the original log and a minimal swiftc invocation. These controls establish input matching only; they do not run or replace the required semantic rules. No response-file omission, root exclusion defect, or compiler-log normalization requirement was established. No tooling behavior was changed for this diagnosis.
+
+The documented retry command selected after that interrupted run was:
+
+```sh
+build-gate -- ./tools/analyze.sh --changed-since a574167456cb980c2d1d826690e03a96a44e428d
+```
+
+In this frozen integration, the existing scope policy selects **all 1365 files** for that command, because `Veyrandi.xcodeproj/project.pbxproj`, `tools/analysis_compiler.py`, `tools/analysis_platforms.py`, `tools/analysis_scope.py`, `tools/analyze.sh`, and `tools/verify-analysis.py` changed since the revision. Breakdown: App 9, Sources 709, Tests 567, UITests 71, SnapshotTests 6, E2ETests 3. This intentionally includes all earlier changed tests and production fixes. It is not a reduced semantic scope. The current separate primary checkout also contains an unrelated untracked `NativeAppearanceTests.swift`; its 1366-file inventory is not this frozen integration's inventory.
+
+At that handoff, fresh full compilation and real semantic completion for the command above were pending. The subsequent actual six-finding red is recorded below; it does not close tasks 1.4 or 2.4. Do not weaken the selected union, modify compiler logs, disable analyzer rules, or infer completion from a per-configuration progress denominator.
+
+
+## Actual current all-rules unused-import findings
+
+The real all-rules `static-analysis.RklEMD` run reached root production and nested test configuration groups. It has reported these six exact unused imports in the frozen source:
+
+| File | Original line | Unused module | Analyzer log |
+| --- | --- | --- | --- |
+| Sources/VeyrandiPersistence/Data/NativeConnectorEvidenceWire.swift | 3 | VeyrandiCore | ios/analyze-0.log |
+| Sources/VeyrandiPersistence/Data/NativeConnectorProvenanceWire.swift | 3 | VeyrandiCore | ios/analyze-1.log |
+| Tests/VeyrandiIntegrationsTests/Data/NativeRestoreRecoverySafetyTests.swift | 5 | VeyrandiIntegrations | ios/analyze-0.log |
+| Tests/VeyrandiPersistenceTests/Data/PendingRestoreReadBoundary.swift | 3 | VeyrandiCore | ios/analyze-0.log |
+| Tests/VeyrandiIntegrationsTests/Data/NativeRestorePreparationAbandonmentTests.swift | 5 | VeyrandiIntegrations | ios/analyze-2.log |
+| Tests/VeyrandiPersistenceTests/Data/NativeConnectorDataCaptureTests.swift | 4 | VeyrandiCore | ios/analyze-2.log |
+
+At the final artifact capture, all eight analyzer groups had printed terminal summaries. iOS groups covered 339, 339, 338 and 338 files with 3, 1, 2 and 0 violations; host groups covered 3, 3, 3 and 2 files with zero violations. The groups total all 1,365 selected files and exactly the six unused-import diagnostics above. These are actual all-rules semantic reds, not missing Source/App invocations. Root subsequently confirmed the wrapper completed with exit 1 after all eight groups covered 1,365 files and reported exactly these six unused imports. No green or gate acceptance is claimed.
+
+The bounded `connector-evidence-import-fix` snapshot removes exactly one compiler-reported unused import from each of these six existing Swift files. All source preimages are Main `15e8f8c16eea7ee8211da00af5ff214e1b41b1c5` and remain byte-identical in current Main at preparation. No serialized field, test assertion, validation, authority, financial behavior, dependency, graph, target or runtime path changes. TDD is not applicable to compiler-observed import-only maintenance; the actual analyzer diagnostics are the red evidence. At that cleanup handoff, fresh compilation and real semantic rechecks remained pending Root integration with the final connector Host and authorization replay tests. The later scoped green below supersedes that pending recheck status; no task closure is recorded.
+
+
+## Final eight-file composition and scoped semantic green
+
+Root verified that all other 1,357 Swift files are byte-identical between the completed 1,365-file all-rules red source and the final candidate. Exactly eight existing Swift files changed: the six import-only corrections above plus NativeConnectorHost and NativeConnectorAuthorizationReplayTests. The documented `./tools/analyze.sh --changed-since 15e8f8c16eea7ee8211da00af5ff214e1b41b1c5` selects those eight for real semantic rechecks while still performing fresh full compilation and requiring complete first-party compiler coverage. No graph change or rule/exclusion reduction is involved.
+
+Root changed-analysis session 75704 subsequently completed with exit 0. Log: `connector-concurrent-authorization/.local-output/concurrent-authorization/final-analyze.log`. Its fresh unsigned SDK/test build and host build passed; compiler evidence covers all 1,365 first-party files. The platform plan selected exactly eight iOS semantic inputs and zero host semantic inputs. All four two-file all-rules analyzer groups passed with zero violations, and the final coverage verifier passed. The log ends `Unsigned test build and Swift semantic analysis passed.` No compiler argument, semantic rule, exclusion or coverage threshold was weakened.
+
+Together with Root's verified byte equality for the other 1,357 files, this provides scoped current-candidate semantic evidence composed from the complete prior all-rules run and the fresh eight-file recheck. It is not a new single-run semantic green on all 1,365 files, and does not erase the earlier full-run six-finding red. Full fresh 1,365-file single-green task 2.4 remains open. Task 1.4 also remains pending the integrated fullcheck: Root session 20380 is still running its Python stage at this handoff. The earlier fullcheck4 green applies to its earlier captured composition, not automatically to this later candidate.

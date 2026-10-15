@@ -1,6 +1,5 @@
 import Foundation
 import VeyrandiApplication
-import VeyrandiCore
 
 struct NativeSourceAccountEvidenceWire: Codable {
     let id: String

@@ -2,7 +2,6 @@ import Foundation
 import Testing
 import VeyrandiApplication
 import VeyrandiCore
-import VeyrandiIntegrations
 import VeyrandiPersistence
 import VeyrandiUI
 

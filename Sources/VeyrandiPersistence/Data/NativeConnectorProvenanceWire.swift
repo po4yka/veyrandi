@@ -1,6 +1,5 @@
 import Foundation
 import VeyrandiApplication
-import VeyrandiCore
 
 /// Current-format evidence coding never reconstructs a read grant or callback.
 struct NativeConnectorReceiptEvidenceWire: Codable {
