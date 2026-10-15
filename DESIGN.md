@@ -1505,11 +1505,11 @@ check confirms them.
   shows two columns, like an 11-inch iPad. When a column is so narrow that an amount
   wraps, the layout uses fewer columns.
 - Dashboard order and tiles: the six compact tiles form one 3 × 2 strip across the
-  page, and a tile is at least 180 pt wide. The other blocks flow row by row in the
-  Customize order, not down each column. At xxL a tile is at least 440 pt wide, so
-  tiles show two across on a 13-inch iPad and one column on an 11-inch iPad. xxL is
-  not an accessibility size, so this does not change the rule that accessibility text
-  sizes use one column.
+  page. A tile is at least 180 pt wide. The other blocks flow row by row in the
+  Customize order, not down each column. At xxL a tile is at least 440 pt wide.
+  Tiles then show two across on a 13-inch iPad and one column on an 11-inch iPad.
+  xxL is not an accessibility size. This does not change the rule that accessibility
+  text sizes use one column.
 - Records: Transactions shows a list and a detail pane in regular width,
   and the detail pane opens on the newest record, not empty. Other root screens keep
   one content column that grows to the readable width. Record panes stay for
@@ -1546,10 +1546,10 @@ Accessibility is part of every screen contract:
 - Voice Control: every control has a visible label or a name that matches it, so a
   person can say what they see.
 - Bold Text and Button Shapes: no text or control loses meaning, size, or contrast
-  when either is on, and an interactive text keeps a shape or an underline then.
+  when either is on. An interactive text keeps a shape or an underline then.
 - Dynamic Type limit: the 48 pt hero scales with the Large Title style to the largest
   accessibility size. The shrink floor of Number display (section 2) keeps it on one
-  line, and a figure that still does not fit moves to its own line.
+  line. A figure that still does not fit moves to its own line.
 - Localized dates, number separators, currency, plurals, reading direction, and
   calendar conventions. Preserve ISO currency meaning behind localized display.
   **Design default:** the app language sets the text. The region of the Language and
@@ -1589,10 +1589,11 @@ group (EUR, GEL, RUB, USD in code order) above the A to Z list. The group is the
 same for everyone, depends on no language, region, or location, and preselects nothing.
 
 **Owner decision (2026-10-04):** Settings groups its rows by scope. The current
-space owns categories and tags, payees, templates, Trash, and export. The person
-on all spaces owns appearance and palette, entry mode, reporting currency and rate
-sources, privacy and lock, language and region, notifications, backup, sync, and
-connections. Since 2026-10-05, the person on all spaces also owns haptics. The
+space owns categories and tags, payees, templates, Trash, and export. The person on
+all spaces owns these rows. They are appearance and palette, entry mode, reporting
+currency and rate sources, privacy and lock, language and region, notifications,
+backup, sync, and connections. Since 2026-10-05, the person on all spaces also owns
+haptics. The
 person in one space owns the dashboard layout and the default account.
 The product decisions and the data model do not yet define a default account for a
 person in one space; update them before implementation.
@@ -1719,13 +1720,13 @@ Source-specific statistical rights/coverage, provider routes, encrypted sync and
 remote role enforcement remain evidence gates. Rendering and external surfaces
 need bounded specifications and observed accessible interaction before release.
 
-Screen, flow, and unique-element design starts with reference research on the
-Mobbin and 60fps MCP servers: Mobbin for screens and flows, 60fps for motion and
+Screen, flow, and unique-element design starts with reference research on the Mobbin
+and 60fps MCP servers. Mobbin serves screens and flows, and 60fps serves motion and
 interaction. The [skill guide](docs/skills.md#design-reference-research) gives the
 procedure. A reference can propose a change; it does not replace an owner decision.
 Proposals from the 2026-10-04 research and the 2026-10-05 and 2026-10-06 reference
 studies that this document does not record remain proposals until the owner
-accepts them. The owner answered both open questions of 2026-10-06: the Overview
+accepts them. The owner answered both open questions of 2026-10-06. The Overview
 difference stays a hero figure (section 2), and story pages enter the product scope
 (section 7).
 
@@ -1761,9 +1762,9 @@ production financial feature is added by documenting the experience.
 A widget keeps one block of the app visible on the Home Screen, the Lock Screen, in
 StandBy, and in Control Center. It shows the block name, one figure, one caption, and
 one chart or list on the system widget background, neutral first. It is not a second
-dashboard: it repeats a block of section 4 or section 5 with the same defined figure,
-and it opens that block. The [widget mockup](docs/design/mockups/widgets.html) of
-2026-10-07 shows the set in the full-color, tinted, and clear Home Screen looks. It also shows the Lock Screen, Control Center, hidden mode, a stale snapshot, and a
+dashboard. It repeats a block of section 4 or section 5 with the same defined
+figure, and it opens that block.
+The [widget mockup](docs/design/mockups/widgets.html) of 2026-10-07 shows the set in the full-color, tinted, and clear Home Screen looks. It also shows the Lock Screen, Control Center, hidden mode, a stale snapshot, and a
 larger text size. The [widgets feature](docs/features/experience/f-084-home-lock-widgets.md)
 owns the scope and the platform gates.
 
@@ -1785,9 +1786,10 @@ owns the scope and the platform gates.
   of its header, or in its caption when a total takes that edge. A small widget
   keeps a compact space identifier in its header and the period or as-of date in
   its caption. These fields remain visible at larger text sizes.
-- Figure: the hero figure style of section 2, in Geist Bold, at 34 points on a small
-  widget and 36 points on a medium or large widget (the exception to the sizes of
-  section 2). The currency is 0.58 of the digit size, in the caption color, on the
+- Figure: the hero figure style of section 2, in Geist Bold. It is 34 points on a
+  small widget and 36 points on a medium or large widget (the exception to the sizes
+  of section 2). The currency is 0.58 of the digit size, in the caption color, on
+  the
   baseline. An estimated or converted figure carries "≈" (section 2, number
   display). A small widget and a Lock Screen widget show
   whole units (owner decision 2026-10-05). A medium or large widget shows the exact
@@ -1802,20 +1804,21 @@ owns the scope and the platform gates.
   the negative symbol. A medium widget shortens the status to Ahead of pace by the
   amount, a small widget to Ahead of pace. A list that does not show every item
   states the count, such as 3 of 4 accounts.
-- Header: the block symbol in the secondary label color, the block name in the
-  footnote style semibold, and the space, the period, or a total at the trailing
-  edge as the configuration rule above states.
+- Header: the block symbol in the secondary label color and the block name in the
+  footnote style semibold. The space, the period, or a total sits at the trailing
+  edge, as the configuration rule above states.
 - Content: at most three figures or counts, one chart, one list, and no text link. A
   share strip with its rows counts as one list. An over envelope row shows the
-  negative symbol and Over with the amount in its trailing column and no tick; the
+  negative symbol and Over with the amount in its trailing column and no tick. The
   other rows show the amount left. The tinted and clear looks keep the symbol and
   the word. A widget row is 34 points tall. This height is for widgets only: an
   in-app row is a 44-point target (section 11).
   A chart in a widget keeps the meaning of section 5 in the widget idiom. It has no axis,
   no rule, and no label inside the plot. Lines have round caps, and a soft fill under
-  a line is 8 percent of the ink. The weekly columns show the recorded expense of each
-  week, not the daily Over time chart of the app: capsules on light tracks with the
-  income marker and, on a large widget only, the week labels. The pace chart shows the
+  a line is 8 percent of the ink. The weekly columns show the recorded expense of
+  each week, not the daily Over time chart of the app. They are capsules on light
+  tracks with the income marker and, on a large widget only, the week labels. The
+  pace chart shows the
   cumulative spending as a smooth curve with the end point and the even-pace line. The
   amount ahead of or behind the pace sits in the status line, not in the plot. The
   share strip has its rows as the legend. The trend line keeps the tinted current
@@ -1841,18 +1844,19 @@ owns the scope and the platform gates.
   [Apple's widget privacy guidance](https://developer.apple.com/documentation/widgetkit/creating-a-widget-extension#Hide-sensitive-content).
   Hidden mode and app lock still take priority under the privacy rule below.
   Native lock enforcement needs platform validation before release. A circular
-  widget is a gauge with the value only, or a count over the symbol; a
-  rectangular widget has a title line, one bar or one fact line, and one status line
-  with its symbol. The Add entry control can take a Lock Screen control slot.
+  widget is a gauge with the value only, or a count over the symbol. A rectangular
+  widget has a title line, one bar or one fact line, and one status line with its
+  symbol. The Add entry control can take a Lock Screen control slot.
 - StandBy shows the small layouts at system scale without the widget background,
   monochrome red at night, with the Lock Screen privacy rule.
 - Privacy: hidden mode (section 12) applies before the snapshot leaves the app. The
-  currency symbol stays next to the hidden value, the tracks stay and the marks hide,
-  the share strip and the income marker hide, and the words about pace hide. A locked
+  currency symbol stays next to the hidden value, and the tracks stay. The marks,
+  the share strip, the income marker, and the words about pace hide. A locked
   app shows the widget name with the lock symbol and no figure.
 - Stale data: when the snapshot is older than its refresh policy, the caption shows
-  the time of the data, such as Updated 08:12, in addition to the period or as-of
-  date and space. Totals and figures stay. The timeline has an entry at each local
+  the time of the data, such as Updated 08:12. It stays in addition to the period or
+  as-of date and space. Totals and figures stay. The timeline has an entry at each
+  local
   midnight, so day counts stay true without a data refresh. A widget never shows an invented current value and
   never claims a refresh that did not happen.
 - Other states: a placeholder redacts the figure and the caption on the same layout.
@@ -1866,9 +1870,9 @@ owns the scope and the platform gates.
 - Larger text: the figure and the caption stay. A small widget drops its bar, its
   secondary figures, and its status. A list shortens to the rows that fit. Nothing
   truncates to an unreadable fragment.
-- Accessibility: each widget is one VoiceOver element whose string gives the name,
-  the space, the exact figure, the caption, and the status, and summarizes the chart
-  or the list in one phrase. Each colored element keeps its text or symbol
+- Accessibility: each widget is one VoiceOver element. Its string gives the name,
+  the space, the exact figure, the caption, and the status. It also summarizes the
+  chart or the list in one phrase. Each colored element keeps its text or symbol
   equivalent.
 - Localization: each caption and status is one localized string with typed
   placeholders. Russian can change the order. The hero figure follows the locale
