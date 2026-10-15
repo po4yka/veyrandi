@@ -2,11 +2,11 @@
 
 ## Why
 
-The shared single-page mockup helper still uses the default Chrome profile. Concurrent checks can attach to another browser session, and a timeout can leave descendants alive.
+The original shared single-page mockup helper used the default Chrome profile. Isolated profiles and owned cleanup now protect browser ownership. Independent check runners still have no shared render limit, so their combined launches can exceed four.
 
 ## What Changes
 
-Use a unique owned profile and process group for every Chrome launch. Clean up only that owned group on completion or failure. Preserve exact assertions and timeout values.
+Keep a unique owned profile and process group for every Chrome launch. Clean up only that owned group on completion or failure. Share four render slots across adopting helper processes. Preserve exact assertions and original timeout budgets.
 
 ## Capabilities
 
@@ -17,3 +17,7 @@ Use a unique owned profile and process group for every Chrome launch. Clean up o
 ## Impact
 
 Local validation tools and their public Python regression tests only. No app, financial schema, signing, device or production dependency changes.
+
+## Shared render capacity follow-up
+
+Independent Python runners can each start four render workers. The current helper has no shared limit, so combined browser launches can exceed four. Add a per-user four-slot render lease across processes, within each call's original deadline. This corrects unbounded combined capacity; the cause of the observed operating-system timeout and denied cleanup remains unproven.

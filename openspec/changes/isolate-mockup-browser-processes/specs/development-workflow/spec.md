@@ -25,3 +25,26 @@ Each headless mockup browser launch SHALL use a distinct temporary user-data dir
 - **WHEN** the operating system rejects the owned process-group signal
 - **THEN** the helper still terminates and reaps its directly owned launcher when permitted, and closes its pipe handles
 - **AND** cleanup denial remains an explicit failure; an original timeout or nonzero browser exit is preserved with the cleanup failure as its cause, without reporting successful descendant cleanup
+
+#### Scenario: independent runners share render capacity
+
+- **WHEN** more than four adopting helper calls compete from independent processes
+- **THEN** at most four calls hold a render lease and launch their owned browser processes at once
+- **AND** every call retains its own profile, original output and failure
+
+#### Scenario: waiting consumes the original browser deadline
+
+- **WHEN** a call waits for a shared render slot
+- **THEN** waiting and browser execution share the original monotonic deadline
+- **AND** exhausted waiting reports an explicit capacity timeout without launching a browser
+
+#### Scenario: render outcomes release capacity safely
+
+- **WHEN** an owned launch succeeds, fails, times out or cannot start
+- **THEN** its lease is released after owned cleanup
+- **AND** unrelated profiles and processes remain untouched
+
+#### Scenario: an unsafe lease path is present
+
+- **WHEN** a lease directory or slot is a symlink, has a different owner or permits other users
+- **THEN** the helper refuses the launch without following or modifying that path

@@ -12,6 +12,7 @@ import unittest
 from unittest import mock
 
 import chrome_process
+import chrome_capacity
 import test_root_mockup_signature as signature
 
 
@@ -34,8 +35,11 @@ class ChromeProfileIsolationTests(unittest.TestCase):
             return process
 
         cases = [('screen=capital', '', 'return {case:0};')] * (signature.CHROME_BATCH + 1)
-        with mock.patch.object(chrome_process.subprocess, 'Popen', side_effect=capture), \
-                mock.patch.object(chrome_process.os, 'killpg'):
+        with tempfile.TemporaryDirectory() as capacity, \
+                mock.patch.object(chrome_capacity, 'LEASE_DIRECTORY', pathlib.Path(capacity) / 'leases'), \
+                mock.patch.object(chrome_process.subprocess, 'Popen', side_effect=capture), \
+                mock.patch.object(chrome_process.os, 'killpg'), \
+                mock.patch.object(chrome_process.time, 'monotonic', return_value=0):
             result = signature.chrome_cases(cases)
         self.assertEqual(len(result), len(cases))
         self.assertEqual(len(launches), 2)
@@ -67,8 +71,11 @@ class SharedChromeOwnershipTests(unittest.TestCase):
             launches.append((command, options))
             return process
 
-        with mock.patch.object(chrome_process.subprocess, 'Popen', side_effect=capture), \
-                mock.patch.object(chrome_process.os, 'killpg'):
+        with tempfile.TemporaryDirectory() as capacity, \
+                mock.patch.object(chrome_capacity, 'LEASE_DIRECTORY', pathlib.Path(capacity) / 'leases'), \
+                mock.patch.object(chrome_process.subprocess, 'Popen', side_effect=capture), \
+                mock.patch.object(chrome_process.os, 'killpg'), \
+                mock.patch.object(chrome_process.time, 'monotonic', return_value=0):
             single.chrome_page('widgets.html', '', 'return {};')
         command, options = launches[0]
         profiles = [value for value in command if value.startswith('--user-data-dir=')]
@@ -82,8 +89,11 @@ class SharedChromeOwnershipTests(unittest.TestCase):
         import test_mockup_device_chrome as device
         process = mock.Mock(pid=54321, returncode=0)
         process.communicate.return_value = ('<pre id="__out">{}</pre>', '')
-        with mock.patch.object(chrome_process.subprocess, 'Popen', return_value=process) as launch, \
-                mock.patch.object(chrome_process.os, 'killpg'):
+        with tempfile.TemporaryDirectory() as capacity, \
+                mock.patch.object(chrome_capacity, 'LEASE_DIRECTORY', pathlib.Path(capacity) / 'leases'), \
+                mock.patch.object(chrome_process.subprocess, 'Popen', return_value=process) as launch, \
+                mock.patch.object(chrome_process.os, 'killpg'), \
+                mock.patch.object(chrome_process.time, 'monotonic', return_value=0):
             self.assertEqual(device.render('widgets.html', '', 'return {};'), {})
         self.assertTrue(launch.call_args.kwargs['start_new_session'])
         self.assertEqual(sum(arg.startswith('--user-data-dir=') for arg in launch.call_args.args[0]), 1)

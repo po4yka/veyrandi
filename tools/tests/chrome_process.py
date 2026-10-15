@@ -3,6 +3,9 @@ import os
 import pathlib
 import signal
 import subprocess
+import time
+
+from chrome_capacity import RenderCapacityTimeout, render_lease
 
 
 def run_chrome(command, *, profile, timeout):
@@ -12,11 +15,19 @@ def run_chrome(command, *, profile, timeout):
     profile = pathlib.Path(profile)
     arguments = [command[0], f'--user-data-dir={profile}', '--no-first-run',
                  '--no-default-browser-check', *command[1:]]
+    deadline = time.monotonic() + timeout
+    with render_lease(arguments, deadline=deadline, timeout=timeout):
+        if time.monotonic() >= deadline:
+            raise RenderCapacityTimeout(arguments, timeout)
+        return _run_owned(arguments, deadline=deadline)
+
+
+def _run_owned(arguments, *, deadline):
     process = subprocess.Popen(arguments, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                text=True, start_new_session=True)
     failure = None
     try:
-        stdout, stderr = process.communicate(timeout=timeout)
+        stdout, stderr = process.communicate(timeout=max(0, deadline - time.monotonic()))
         result = subprocess.CompletedProcess(arguments, process.returncode, stdout, stderr)
         result.check_returncode()
         return result

@@ -1,5 +1,21 @@
 # Evidence
 
+## Cross-process capacity follow-up
+
+Candidate base: `4fa49d4681dfeb60dd2511c6fc7de7563e514a9a`, including the existing denied-cleanup correction. The candidate is an isolated archive at `browser-render-capacity`; Main, frozen final-main, Git indexes and devices are unchanged. Strict OpenSpec validation of the capacity scenarios passed before production edits.
+
+Actual RED: `python3 -m unittest discover -s tools/tests -p test_chrome_capacity.py` ran one test in 1.586 seconds and failed `maximum <= 4`: eight independent helper processes started eight simultaneous synthetic render children. Every original call had a separate profile and the active count returned to zero. This is actual process-boundary contract evidence, not actual Chrome or a claim about the operating-system timeout cause.
+
+The lease implementation holds one of four private per-user POSIX lock slots through the existing owned launch and cleanup. Both lease waits and browser execution consume one original monotonic deadline. Waiting timeout is explicit and launches no browser. Genuine browser timeout/exit and cleanup-denial failure semantics remain unchanged; no browser retry, larger timeout or filtered assertion was added. Existing mocked profile tests use isolated lease directories and a fixed test clock so their original exact timeout assertions remain unchanged; the new real-clock regression proves waiting reduces the browser budget.
+
+Additional concurrent captures exposed an intermittent fresh-slot `openat` ENOENT during simultaneous creation. The initializer now uses a deadline-bounded lock on the verified directory descriptor, released before render-slot competition. The failure is retained in `.local-output/concurrency-diagnosis.log`; after the correction, five independent captures each observed peak four and active zero (`concurrency-serialized.log`). These are diagnostic captures after a source change, not retries around a failing browser call.
+
+Focused GREEN: `PYTHONPATH=tools/tests python3 -m unittest test_chrome_capacity test_chrome_profile_isolation test_chrome_cleanup_failures test_mockup_css_scan test_analysis_compiler test_analysis_platforms test_analysis_scope test_xcode_workers` passed 68 tests in 12.553 seconds. Actual processes cover eight competing calls, initialization/slot timeout without launch, consumed browser budget, success/nonzero exit/timeout/spawn-error/denied-cleanup release, persistent inode identity, symlink/hardlink/private-permission/owner refusal and untouched unrelated profiles. Existing ownership, cleanup and bounded-scan assertions remain. Log: `.local-output/focused-green.log`.
+
+All four unchanged browser methods from Root's failing check passed once, sequentially, using actual Chrome and this helper. Their original assertions and per-call timeout values are unchanged. Exact names, outcomes and elapsed times are in `.local-output/actual-chrome-results.json`; complete per-method logs are `actual-chrome-1.log` through `actual-chrome-4.log`. Elapsed times: 5.664, 28.596, 5.264 and 2.655 seconds. No full parallel suite is claimed.
+
+Independent A read-only source review found no actionable correctness, deadlock or unsafe-path defect. A ran no tests or browser; the above results remain separate observed evidence. The confirmed defect is unbounded capacity across adopting runners. Older helper versions and other applications do not honor these slots. Neither these tests nor the serial Chrome passes establish the cause or cure of the observed OS timeout/killpg denial. Root must run the complete parallel check after integration; existing OS cleanup denial still fails explicitly and does not claim successful descendant cleanup.
+
 Base: `571e1a012e626d304d8d955c1cb73a3b9ed793e9`. Candidate is an archive only, not an independent Git checkout. No parent index, live source, device or compiler action was changed.
 
 ## Red

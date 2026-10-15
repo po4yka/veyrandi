@@ -11,3 +11,11 @@
 - [x] 2.2 Preserve original errors and clean up directly owned launcher resources after group denial.
 - [x] 2.3 Run ownership regressions and unchanged browser failure cases; record integrated gate limits.
 - [ ] 2.4 Run the full current Main validation after integrating the cleanup correction.
+
+## 3. Cross-process render capacity
+
+- [x] 3.1 Observe more than four active render children through independent real helper processes.
+- [x] 3.2 Add four private per-user leases and one original monotonic deadline for both waits and rendering.
+- [x] 3.3 Verify outcome cleanup, unsafe-path rejection, initialization contention and profile isolation.
+- [x] 3.4 Run unchanged focused browser cases serially and obtain independent source review.
+- [ ] 3.5 Run the complete parallel check after all participating runners adopt the corrected helper.
