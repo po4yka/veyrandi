@@ -113,3 +113,9 @@ Declined findings are listed here with the reason.
 
 - Red: `test_setup_has_a_short_intro_a_balance_placeholder_and_a_lock_cover_without_a_letter_tile` (20 words, no placeholder, the cover held the letter V). Fix: see the handoff section of 2026-10-14. One settings test keeps the product term "reporting currency" in the intro.
 - Green: the audit module, settings, localization. Render: `setup1-before.png`, `setup1-after.png` (RU), `setup3-before.png`, `setup3-after.png`, `lock-before.png`, `lock-after.png`; the audit reports only the hidden toolbar titles behind the overlay (`truncated`), which the previous commit has too.
+
+## AS-17 Review request sheet has both Cancel and a close button
+
+- Red: `test_the_review_request_sheet_has_one_way_out_in_its_navigation` (the nav held `ait-cancel` and `close`; `rr-before.png`, and `budform-before.png` shows the same pair on the Add subscription sheet).
+- Fix: see the handoff section of 2026-10-14. Scope: the sheet that the audit names. The shell option `nav.noClose` is available to the other form sheets (the list is in the handoff and in the final report).
+- Green: the audit module, p1, test_ai_session_workflows, signature, settings.

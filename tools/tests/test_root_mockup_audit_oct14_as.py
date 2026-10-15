@@ -379,6 +379,15 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
             }
         """)
 
+    # AS-17
+    def test_the_review_request_sheet_has_one_way_out_in_its_navigation(self):
+        self.assert_script("""
+            run("ST.ai.route='openai'; S.screen='analytics'; UI.page='ai'; render(); aitOpenReview('What did I spend?')");
+            const nav = q('[role="dialog"] .nav');
+            assert.ok(nav.querySelector('[data-action="ait-cancel"]'), 'Cancel stays');
+            assert.ok(!nav.querySelector('[data-action="close"]'), 'no second close button beside Cancel');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

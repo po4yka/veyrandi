@@ -5899,7 +5899,7 @@ function sheetMarkup() {
   const sheet = UI.sheet, t = sheetValue(sheet.title), title = sheet.raw ? t : tr(t), nav = sheet.nav || {};
   const ph = '<span class="tb ph" aria-hidden="true"></span>'; /* nav.bare: the actions sit in a pinned footer of the body, so the nav holds the title only */
   const left = nav.bare ? ph : nav.left ? `<button type="button" class="tb glass txt" data-action="${esc(nav.left.action)}">${esc(tr(nav.left.label))}</button>` : sheet.parent ? `<button type="button" class="tb glass" data-action="sheet-back">${sf('chevron.backward')}<span class="vh">${esc(tr('Back'))}</span></button>` : '<span class="tb ph" aria-hidden="true"></span>';
-  const right = nav.bare ? ph : nav.right ? `<button type="button" class="tb glass txt${nav.right.primary ? ' primary' : ''}" data-action="${esc(nav.right.action)}">${esc(tr(nav.right.label))}</button>` : UI.entryDismissal ? '<span class="tb ph" aria-hidden="true"></span>' : `<button type="button" class="tb glass" data-action="close">${sf('xmark')}<span class="vh">${esc(tr('Close'))}</span></button>`;
+  const right = nav.bare || nav.noClose ? ph : nav.right ? `<button type="button" class="tb glass txt${nav.right.primary ? ' primary' : ''}" data-action="${esc(nav.right.action)}">${esc(tr(nav.right.label))}</button>` : UI.entryDismissal ? '<span class="tb ph" aria-hidden="true"></span>' : `<button type="button" class="tb glass" data-action="close">${sf('xmark')}<span class="vh">${esc(tr('Close'))}</span></button>`;
   return `<div class="preview-backdrop${ipdSheetClass(sheet) /* LANE:ipad */ || (sheet.key === 'month' ? ' large' : '') /* the month grid is a large sheet with the calendar artifact's shell (taste audit 2026-10-12, MA-17) */}" data-action="${nav.dismiss ? esc(nav.dismiss) : nav.left ? esc(nav.left.action) : 'close'}"><section class="preview-sheet"${stFixed(sheet) || recLarge(sheet) || sheet.large ? ' data-stack="settings"' : ''}${sheet.key === 'rec:add' ? ' data-detent="medium"' : ''} role="dialog" aria-modal="true" aria-labelledby="preview-title" tabindex="-1"><div class="grab" aria-hidden="true"></div><div class="nav">${left}<h2 id="preview-title">${esc(title)}</h2>${right}</div><div class="body">${sheetValue(sheet.body)}</div></section></div>${sheet.ask ? sheet.ask() : ''}`;
 }
 /* showSheet(title, body, privacySafe, source, o): source is the control that opened a level above the open sheet (Back returns to it); o.key replaces the open level with the same key; o.raw keeps a typed name exactly as entered; o.nav gives text buttons (Cancel / Save). */
@@ -18930,7 +18930,7 @@ function aitReviewBody() {
 }
 function aitOpenReview(q, el, retryOf = null) {
   AIR.review = { q, retryOf };
-  showSheet('Review request', aitReviewBody, true, el, { key: 'ait:review', nav: { left: { label: 'Cancel', action: 'ait-cancel' } } });
+  showSheet('Review request', aitReviewBody, true, el, { key: 'ait:review', nav: { left: { label: 'Cancel', action: 'ait-cancel' }, noClose: true } });
 }
 
 /* ----- the run: phases, delivery guard, Stop (F-165, F-166, F-181, F-186) ----- */
