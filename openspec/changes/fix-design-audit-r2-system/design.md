@@ -20,7 +20,7 @@ New values (contrast is the minimum over every fill and fill2 over the surfaces 
 
 The icl tints are the values proposed by the audit. The icd tints and the label alphas follow from the same rule on the dark surfaces; a lower IC fill alpha was rejected because the system fill is measured, not chosen.
 
-**Selected segment (R2S-03, R2S-09).** The thumb and its label become tokens: `--seg-thumb` (white; white at .26 in dark, with a lead-sheet value equal to it) and `--seg-on` (black in light and in IC dark, white in dark). The old dark pair, white text on a white .26 to .30 thumb, was 4.78:1 under IC. The matrix gets a row for the thumb over `--fill2` (page) and `--fill` (lead sheet), and the tool gate checks the same pair on every surface.
+**Selected segment (R2S-03, R2S-09).** The thumb and its label become tokens: `--seg-thumb` (white; white at .26 in dark, one value for the page and the lead sheet) and `--seg-on` (black in light and in IC dark, white in dark). The old dark pair, white text on a white .26 to .30 thumb, was 4.78:1 under IC. The matrix gets a row for the thumb over `--fill2` (page) and `--fill` (lead sheet), and the tool gate checks the same pair on every surface.
 
 **Matrix scope.** `token-matrix.py` computes all text tokens on `--fill` and `--fill2` in the IC columns over the page, the elevated surface, and the lead sheet; composites are rounded to 8-bit channels, as the browser and `color_tokens.py` do (an unrounded composite gave 4.48 where the real value is 4.51).
 

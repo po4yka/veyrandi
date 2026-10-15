@@ -2,7 +2,7 @@
 
 ## 1. Color system
 
-- [ ] 1.1 R2S-09, R2S-01, R2S-03: observe red matrix and tool-gate tests; compute IC text on fills in both gates; change the tints, the IC secondary alpha, and add the segment tokens; regenerate every page and the color sets; the color gates pass for every page.
+- [x] 1.1 R2S-09, R2S-01, R2S-03: observe red matrix and tool-gate tests; compute IC text on fills in both gates; change the tints, the IC secondary alpha, and add the segment tokens; regenerate every page and the color sets; the color gates pass for every page.
 
 ## 2. Accessibility sizes and large text
 

@@ -13,8 +13,8 @@
       "tint": {
         "light": "#3D5E7A",
         "dark": "#92B6D5",
-        "icl": "#254560",
-        "icd": "#C2E2FF"
+        "icl": "#213E56",
+        "icd": "#D4EBFF"
       },
       "onTint": {
         "light": "#FFFFFF",
@@ -45,8 +45,8 @@
       "tint": {
         "light": "#3C635E",
         "dark": "#92BBB5",
-        "icl": "#244A45",
-        "icd": "#BEE8E2"
+        "icl": "#20433E",
+        "icd": "#CFEEEA"
       },
       "onTint": {
         "light": "#FFFFFF",
@@ -77,8 +77,8 @@
       "tint": {
         "light": "#675849",
         "dark": "#BFAE9E",
-        "icl": "#4E3F32",
-        "icd": "#EDDACA"
+        "icl": "#46392D",
+        "icd": "#F3E6DB"
       },
       "onTint": {
         "light": "#FFFFFF",
@@ -109,8 +109,8 @@
       "tint": {
         "light": "#5B5B5B",
         "dark": "#B1B1B1",
-        "icl": "#424242",
-        "icd": "#DEDEDE"
+        "icl": "#3B3B3B",
+        "icd": "#E8E8E8"
       },
       "onTint": {
         "light": "#FFFFFF",
@@ -235,8 +235,8 @@
     "label2Alpha": {
       "light": 0.77,
       "dark": 0.65,
-      "icl": 0.95,
-      "icd": 0.91
+      "icl": 0.98,
+      "icd": 0.98
     },
     "capAlpha": {
       "light": 0.89,
@@ -285,6 +285,30 @@
         "#767680",
         0.22
       ]
+    },
+    "segThumb": {
+      "light": [
+        "#FFFFFF",
+        1
+      ],
+      "dark": [
+        "#FFFFFF",
+        0.26
+      ],
+      "icl": [
+        "#FFFFFF",
+        1
+      ],
+      "icd": [
+        "#FFFFFF",
+        1
+      ]
+    },
+    "segOn": {
+      "light": "#000000",
+      "dark": "#FFFFFF",
+      "icl": "#000000",
+      "icd": "#000000"
     }
   },
   "trackAlpha": {
@@ -331,5 +355,8 @@
     "tintSeparation": 0.04,
     "categoryHueGap": 25,
     "achromaticChroma": 0.02
-  }
+  },
+  "noFill": [
+    "#363638"
+  ]
 }

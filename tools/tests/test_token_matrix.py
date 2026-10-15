@@ -146,12 +146,42 @@ class TokenMatrixTests(unittest.TestCase):
         self.assertNotIn("vs slate tint", result.stdout)
         self.assertNotIn("hue gap --c-a vs --c-b", result.stdout)
 
-    def test_increase_contrast_keeps_secondary_and_tint_text_off_fills(self):
-        # A dark IC fill drops tint text below 7:1; under IC only the label is checked on fills (D11.2).
-        css = CLEAN_CSS.replace(".app.dark{--c-a:#F19299", ".app.dark{--fill:rgba(120,120,128,.40);--c-a:#F19299")
+    def test_increase_contrast_text_on_fills_is_computed_and_gated(self):
+        # R2S-09: every text token has IC values on --fill and --fill2. A darker IC fill drops tint text below 7:1.
+        css = CLEAN_CSS.replace("@media (prefers-contrast: more){\n", "@media (prefers-contrast: more){\n.app{--fill:rgba(120,120,128,.50)}\n")
         result = self.workspace(page(css)).run("--gate")
-        self.assertNotRegex(result.stdout, r"FAIL --tint on --fill .*D\+IC")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertRegex(result.stdout, r"FAIL --tint on --fill \(button, chip\) \[all palettes\] L\+IC [\d.]+:1 < 7")
+        self.assertRegex(result.stdout, r"--tint on --fill \(button, chip\) +all +[\d.]+ +[\d.]+ +- +[\d.]+! ")
+
+    def test_increase_contrast_secondary_text_on_fill2_is_computed(self):
+        css = CLEAN_CSS.replace(".app{--bg:#FFFFFF", ".app{--label2:rgba(60,60,67,.60);--fill2:rgba(118,118,128,.12);--bg:#FFFFFF", 1)
+        css = css.replace("@media (prefers-contrast: more){\n", "@media (prefers-contrast: more){\n.app{--label2:rgba(60,60,67,.60);--fill2:rgba(118,118,128,.30)}\n")
+        result = self.workspace(page(css)).run("--gate")
+        self.assertRegex(result.stdout, r"FAIL --label2 on --fill2 \[all palettes\] L\+IC [\d.]+:1 < 7")
+
+    def test_increase_contrast_text_on_a_fill_over_the_lead_sheet_is_gated(self):
+        # R2S-01: the lead sheet is #F2F2F7, darker than --bg, so the same IC fill and tint give less contrast there.
+        css = CLEAN_CSS.replace(".app{--bg:#FFFFFF", ".app{--lead:#F2F2F7;--lead-fill:var(--fill);--bg:#FFFFFF", 1)
+        css = css.replace("@media (prefers-contrast: more){\n", "@media (prefers-contrast: more){\n.app{--fill:rgba(120,120,128,.24)}\n")
+        result = self.workspace(page(css)).run("--gate")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertRegex(result.stdout, r"FAIL --tint on --fill over the lead sheet \[all palettes\] L\+IC [\d.]+:1 < 7")
+        self.assertNotRegex(result.stdout, r"FAIL --tint on --fill \(button, chip\)")
+
+    SEGMENT = (".app{--fill2:rgba(118,118,128,.12);--seg-thumb:#FFFFFF;--seg-on:#000000}\n"
+               ".app.dark{--fill2:rgba(118,118,128,.22);--seg-thumb:rgba(255,255,255,.30);--seg-on:#FFFFFF}\n")
+
+    def test_selected_segment_label_is_checked_on_its_thumb(self):
+        # R2S-03: the dark thumb is white at .26 to .30, which gives white text 4.8:1, so IC dark needs its own pair.
+        css = CLEAN_CSS + self.SEGMENT + "@media (prefers-contrast: more){.app.dark{--seg-thumb:rgba(255,255,255,.30);--seg-on:#FFFFFF}}\n"
+        result = self.workspace(page(css)).run("--gate")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertRegex(result.stdout, r"FAIL --seg-on on --seg-thumb \(selected segment\) \[all palettes\] D\+IC [\d.]+:1 < 7")
+        fixed = CLEAN_CSS + self.SEGMENT + "@media (prefers-contrast: more){.app.dark{--seg-thumb:#FFFFFF;--seg-on:#000000}}\n"
+        result = self.workspace(page(fixed)).run("--gate")
         self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertNotIn("FAIL --seg-on", result.stdout)
 
     def test_unused_tokens_stay_warnings_in_gate_mode(self):
         css = CLEAN_CSS.replace(".app{--bg:#FFFFFF", ".app{--unused:#123456;--bg:#FFFFFF")

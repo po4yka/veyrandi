@@ -3110,6 +3110,14 @@ Sources: `openspec/changes/archive/2026-10-15-rebuild-color-system/design.md` D1
 - Checks: `test_mockup_color_followups.py` (red, then green: `RootPriceChangeTests`, `InkLeadToolbarAddTests`, `StandaloneTextActionTests`), all `test_root_mockup_*.py` modules (the Ink-lead rule selector in `test_root_mockup_signature.py` now includes the toolbar Add), `color_tokens.py --check` (exit 0), and `token-matrix.py --gate` (0 failures). Headless Chrome screenshots, light and dark, Slate and Graphite: the charge stream, the budget Cover capsules, Places "Not on the map", Clear search and filters, and the Ink lead toolbar Add in light appearance.
 - Unrun: real `prefers-contrast` emulation (the outline rule is checked in the source only), the record capture, import, AI, and lock states in a browser (their classes are checked in the source), Safari, and native rendering.
 
+## Design audit round 2: visual system (2026-10-15)
+
+Sources: `plans/design-audit-2026-10-15.md` (report R2S), DESIGN.md sections 9 and 11, `openspec/changes/fix-design-audit-r2-system/` (evidence per finding).
+
+- **Increase Contrast text on fills (R2S-01, R2S-09).** Every text token (`--label`, `--label2`, `--cap`, `--tint`) now holds 7:1 on `--fill` and `--fill2` under Increase Contrast, over the page, the lead sheet (`#F2F2F7`), and the elevated surface (`#2C2C2E`); the IC dark sheet row `#363638` carries no fill (`noFill` in `docs/design/color-tokens.json`). The IC tints are `#213E56`, `#20433E`, `#46392D`, `#3B3B3B` in light and `#D4EBFF`, `#CFEEEA`, `#F3E6DB`, `#E8E8E8` in dark (Slate, Sage, Stone, Graphite); the IC `--label2` alpha is .98 in both appearances. Both gates compute these pairs (`token-matrix.py` rows "on --fill over the lead sheet" and "over the elevated surface"; the old rule that skipped them is removed), and the generated regions and the native color sets follow the token source.
+- **Selected segment (R2S-03).** The thumb and its label are the tokens `--seg-thumb` and `--seg-on` (white and black in light and in IC; white at .26 and white in dark). `.seg button[aria-pressed=true]` and the lead variant use them; the lead rule that set a separate dark pair is gone. The matrix and the tool gate check the label on the thumb over the segment track.
+- Checks: `test_token_matrix.py` and `test_color_tokens.py` (red, then green), `color_tokens.py --check --gate`, `token-matrix.py --gate` on the six pages, and an Increase Contrast contrast scan of the five screens in four palettes, light and dark (a scratch copy where the media query always applies).
+
 ## Design audit repair: iPad and adaptive layout (2026-10-14)
 
 Sources: `plans/design-audit-2026-10-14.md` (section "iPad and adaptive layout"), the owner decisions of 2026-10-14, DESIGN.md sections 2, 3, 9, and 11, and `openspec/changes/archive/2026-10-15-fix-design-audit-ipad/` (evidence per finding, with the renders)

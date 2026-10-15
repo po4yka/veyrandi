@@ -79,8 +79,8 @@ class WriteAndCheckTests(unittest.TestCase):
         page = self.ws.page.read_text()
         self.assertIn(".spec[data-pal=slate],.stage[data-pal=slate]{", page)
         self.assertIn(".spec.dark,.stage.dark{", page)
-        self.assertIn(".spec.ic[data-pal=slate],.stage.ic[data-pal=slate]{--tint:#254560", page)
-        self.assertIn(".spec.ic.dark[data-pal=slate],.stage.ic.dark[data-pal=slate]{--tint:#C2E2FF", page)
+        self.assertIn(".spec.ic[data-pal=slate],.stage.ic[data-pal=slate]{--tint:#213E56", page)
+        self.assertIn(".spec.ic.dark[data-pal=slate],.stage.ic.dark[data-pal=slate]{--tint:#D4EBFF", page)
 
     def test_ink_lead_selectors_take_the_dark_values(self):
         lead = 'ink-lead=".app.ink:not(.dark){pal} .lead|.app:not(.dark){pal} .lead.cs-inkcard"'
@@ -93,7 +93,7 @@ class WriteAndCheckTests(unittest.TestCase):
         self.assertIn("--c-housing:#D57981", page.split(".app.ink:not(.dark) .lead,")[1].split("}")[0])
         self.assertNotIn("--bg:", page.split(".app.ink:not(.dark) .lead,")[1].split("}")[0])
         media = page.split("@media (prefers-contrast: more){")[1]
-        self.assertIn(".app.ink:not(.dark)[data-pal=slate] .lead,.app:not(.dark)[data-pal=slate] .lead.cs-inkcard{--tint:#C2E2FF", media)
+        self.assertIn(".app.ink:not(.dark)[data-pal=slate] .lead,.app:not(.dark)[data-pal=slate] .lead.cs-inkcard{--tint:#D4EBFF", media)
 
     def test_ink_lead_keep_resets_every_generated_token(self):
         opts = 'ink-lead=".app.ink:not(.dark){pal} .lead" ink-lead-keep=".app.ink:not(.dark) .pagebg .lead:not(.cs-inkcard)"'
@@ -119,7 +119,7 @@ class WriteAndCheckTests(unittest.TestCase):
             values = sorted(a["value"] for a in entry.get("appearances", []))
             c = entry["color"]["components"]
             found[tuple(values)] = "#" + "".join(c[k][2:] for k in ("red", "green", "blue"))
-        self.assertEqual(found, {(): "#3D5E7A", ("dark",): "#92B6D5", ("high",): "#254560", ("dark", "high"): "#C2E2FF"})
+        self.assertEqual(found, {(): "#3D5E7A", ("dark",): "#92B6D5", ("high",): "#213E56", ("dark", "high"): "#D4EBFF"})
         ink = json.loads((self.ws.colorsets / "ShellTintInk.colorset/Contents.json").read_text())
         self.assertEqual(len(ink["colors"]), 4)
 
@@ -215,8 +215,8 @@ class GateTests(unittest.TestCase):
         result = run("--source", SOURCE, "--gate")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
-    def test_increase_contrast_fill_is_written_and_only_the_label_is_gated_on_it(self):
-        # Under Increase Contrast, secondary and tint text never sit on a fill (DESIGN.md D11.2); the label does.
+    def test_increase_contrast_fill_is_written_and_every_text_token_is_gated_on_it(self):
+        # R2S-09: under Increase Contrast the system fill is darker, so label, secondary, caption, and tint text are gated on it.
         data = tokens()
         data["system"]["fill"]["icd"] = ["#787880", 0.40]
         ws = Workspace(data)
@@ -231,7 +231,33 @@ class GateTests(unittest.TestCase):
         result = dark.run("--gate")
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("--label [icd]", result.stdout)
-        self.assertNotIn("--tint [icd]", result.stdout)
+        self.assertIn("--tint [icd]", result.stdout)
+        self.assertIn("--label2 [icd]", result.stdout)
+
+    def test_increase_contrast_tint_on_a_fill_below_seven(self):
+        # R2S-01: Slate IC light #254560 gave 6.84:1 on the fill over the lead sheet #F2F2F7.
+        def mutate(d): d["palettes"]["slate"]["tint"]["icl"] = "#254560"
+        self.assert_fails(mutate, "slate --tint [icl]", "7")
+
+    def test_increase_contrast_secondary_label_on_a_fill_below_seven(self):
+        def mutate(d): d["system"]["label2Alpha"]["icl"] = 0.95
+        self.assert_fails(mutate, "--label2 [icl]")
+
+    def test_selected_segment_label_is_gated_on_its_thumb(self):
+        # R2S-03: white text on a white .26 thumb gave 4.78:1 under Increase Contrast dark.
+        def mutate(d):
+            d["system"]["segThumb"]["icd"] = ["#FFFFFF", 0.3]
+            d["system"]["segOn"]["icd"] = "#FFFFFF"
+        self.assert_fails(mutate, "--seg-on on --seg-thumb over fill [icd]")
+
+    def test_segment_tokens_are_written_for_every_mode(self):
+        ws = Workspace()
+        self.addCleanup(ws.close)
+        self.assertEqual(ws.run("--write", "--target", ws.page).returncode, 0)
+        page = ws.page.read_text()
+        self.assertEqual(page.count("--seg-thumb:"), 4)
+        media = page.split("@media (prefers-contrast: more){")[1]
+        self.assertIn("--seg-thumb:rgba(255,255,255,1);--seg-on:#000000", media.split(".app.dark{")[1].split("}")[0])
 
     def test_increase_contrast_surfaces_are_gated(self):
         data = tokens()

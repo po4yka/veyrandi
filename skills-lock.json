@@ -150,14 +150,14 @@
         "scripts/mockup-map.py": "2d8d0d555b825200d9558cc445dfe16c58e04f8abc7f17b3610b98014a0f2905",
         "scripts/render-audit.js": "03cf824477a7af87f09e8aef62c5d9d9c919b158de1e995e4d86f7587d01d0da",
         "scripts/render-symbol-keys.swift": "dc5da0f239d88c8e9877ab8ee983b73a41a1ca03fb4a9aed6b9a07ca68a68d8a",
-        "scripts/token-matrix.py": "0e73cadd0afa45d39be1fffbb8ef4938a193422c4827a04f0d36a132ef69e01d"
+        "scripts/token-matrix.py": "44adc5c2d63cf8a640090dcf77f0fd2bfb09b92fc64f87c95536dbf540164d0b"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "310823367f74fec8b3ff022278f32071a9f08eb3e4a228e5d7154ce7b26dba5a"
+      "tree_sha256": "57e88efa1c5234e847e21db9e5763c9627d0071b3f8448022394cf2f16271af2"
     },
     "ios-mockup-implementation": {
       "files_sha256": {

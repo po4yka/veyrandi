@@ -278,6 +278,11 @@ def over(fg, bg):
     return (*rgb, a)
 
 
+def quantize(c):
+    """Round a composited color to 8-bit channels, as a browser and tools/color_tokens.py blend it."""
+    return (*(round(x * 255) / 255 for x in c[:3]), c[3])
+
+
 def lin(c):
     return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
 
@@ -379,11 +384,19 @@ def checks(tokens):
     for fg in ['--label', '--label2', '--cap', '--tint']:
         out.append(('text', f'{fg} on --fill (button, chip)', fg, '--fill', page, 'text'))
         out.append(('text', f'{fg} on --fill2', fg, '--fill2', page, 'text'))
+    for fg in ['--label', '--label2', '--cap', '--tint']:
+        out.append(('text', f'{fg} on --fill over the elevated surface', fg, '--fill', ELEVATED, 'text'))
+        out.append(('text', f'{fg} on --fill2 over the elevated surface', fg, '--fill2', ELEVATED, 'text'))
     out += [('text', '--on-tint on --tint (primary action)', '--on-tint', '--tint', page, 'text'),
-            ('text', 'white on --cv-deep (cover text)', '#FFFFFF', '--cv-deep', page, 'text')]
+            ('text', 'white on --cv-deep (cover text)', '#FFFFFF', '--cv-deep', page, 'text'),
+            ('text', '--seg-on on --seg-thumb (selected segment)', '--seg-on', '--seg-thumb', page, 'text', ('--fill2',))]
     for fg in ['--lead-ink', '--lead-ink2', '--lead-cap', '--lead-pos', '--lead-warn', '--lead-neg']:
         out.append(('text (lead)', f'{fg} on --lead', fg, lead, lead, 'text'))
     out.append(('text (lead)', '--tint on --lead (Ink lead control)', '--tint', lead, lead, 'text'))
+    for fg in ['--label', '--label2', '--cap', '--tint']:  # the lead sheet is darker than --bg in light, so a fill gives less contrast
+        out.append(('text (lead)', f'{fg} on --fill over the lead sheet', fg, '--fill', lead, 'text'))
+        out.append(('text (lead)', f'{fg} on --fill2 over the lead sheet', fg, '--fill2', lead, 'text'))
+    out.append(('text (lead)', '--seg-on on --seg-thumb (lead segment)', '--seg-on', '--seg-thumb', lead, 'text', ('--fill',)))
     out += [('graphic', '--neutral on --bg', '--neutral', page, page, 'graphic'),
             ('graphic', '--neutral on --fill (neutral status chip)', '--neutral', '--fill', page, 'graphic'),
             ('graphic', '--ink on --bg (chart column)', '--ink', page, page, 'graphic'),
@@ -408,11 +421,9 @@ def need(kind, floors, ic):
 
 
 def evaluate(ctx, chk):
-    _, _, fg, bg, base, kind = chk
+    _, _, fg, bg, base, kind, *rest = chk
     if base == '--bg' and ctx.lead == 'ink':
         return None
-    if ctx.ic and kind == 'text' and bg in ('--fill', '--fill2') and fg != '--label':
-        return None  # under Increase Contrast only the label sits on a fill (DESIGN.md D11.2)
     if base == ELEVATED and ctx.ap != 'dark':
         return None
     in_lead = base == '--lead'
@@ -420,7 +431,12 @@ def evaluate(ctx, chk):
     if s is None or b is None or f is None:
         return None
     s = over(s, (1, 1, 1, 1) if ctx.ap == 'light' else (0, 0, 0, 1))
-    b = over(b, s)
+    for under in (rest[0] if rest else ()):  # a token drawn on the surface before bg, such as the segment track
+        u = ctx.color(under, in_lead)
+        if u is None:
+            return None
+        s = quantize(over(u, s))
+    b = quantize(over(b, s))
     return ratio(over(f, b), b)
 
 

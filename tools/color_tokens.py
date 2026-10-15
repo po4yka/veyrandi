@@ -137,7 +137,8 @@ def mode_values(d, m):
            '--label3': alpha_color(s['labelBase'][base], s['label3Alpha'][base]),
            '--cap': alpha_color(s['labelBase'][base], s['capAlpha'][m]),
            '--sep': alpha_color(*s['sep'][base]), '--fill': alpha_color(*by_mode(s['fill'], m)),
-           '--fill2': alpha_color(*by_mode(s['fill2'], m))}
+           '--fill2': alpha_color(*by_mode(s['fill2'], m)),
+           '--seg-thumb': alpha_color(*by_mode(s['segThumb'], m)), '--seg-on': by_mode(s['segOn'], m)}
     out.update({f'--{k}': v[m] for k, v in d['status'].items()})
     out.update({f'--c-{k}': v[m] for k, v in d['categories'].items()})
     out['--on-identity'] = d['onIdentity'][m]
@@ -292,7 +293,9 @@ def gate(d):
     sysd = d['system']
 
     def fills(m):
-        return [over(by_mode(sysd[f], m)[0], s, by_mode(sysd[f], m)[1]) for s in surfaces(m) for f in ('fill', 'fill2')]
+        # A surface in noFill (the Increase Contrast dark sheet row) carries no fill: a capsule there drops its fill (D11.2).
+        return [over(by_mode(sysd[f], m)[0], s, by_mode(sysd[f], m)[1])
+                for s in surfaces(m) if s not in d.get('noFill', []) for f in ('fill', 'fill2')]
 
     def check(name, fg, bg, floor, m):
         value = contrast(fg, bg)
@@ -301,8 +304,9 @@ def gate(d):
 
     for m in MODES:
         base = BASE[m]
-        # Under Increase Contrast only the label sits on a fill; secondary and tint text sit on surfaces (D11.2).
-        text_fills = [] if m in IC_OF else fills(m)
+        # Every text token is gated on every fill of its mode, Increase Contrast included (R2S-09): the fill is darker
+        # there, so the Increase Contrast tints and secondary label are tuned until they hold 7:1 on it.
+        text_fills = fills(m)
         for ground in surfaces(m) + text_fills:
             for token, key in (('--label2', 'label2Alpha'), ('--cap', 'capAlpha')):
                 check(token, over(sysd['labelBase'][base], ground, sysd[key][m]), ground, text(m), m)
@@ -317,6 +321,13 @@ def gate(d):
             check(f'{p} --on-tint', pal['onTint'][m], pal['tint'][m], text(m), m)
             if base == 'light':
                 check(f'{p} system white label', '#FFFFFF', pal['tint'][m], floors['boldLabel'], m)
+        for s in surfaces(m):
+            if s in d.get('noFill', []):
+                continue
+            for f in ('fill', 'fill2'):  # the selected segment: the thumb sits on the segment track, which is a fill
+                track = over(by_mode(sysd[f], m)[0], s, by_mode(sysd[f], m)[1])
+                thumb = over(*by_mode(sysd['segThumb'], m)[:1], track, by_mode(sysd['segThumb'], m)[1])
+                check(f'--seg-on on --seg-thumb over {f}', by_mode(sysd['segOn'], m), thumb, text(m), m)
         for k, v in d['status'].items():
             for s in surfaces(m):
                 check(f'--{k}', v[m], s, text(m), m)
