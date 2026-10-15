@@ -13,7 +13,7 @@
 
 ## 3. Trip members
 
-- [ ] 3.1 R2F-04: a trip member's repayment reads "paid back".
+- [x] 3.1 R2F-04: a trip member's repayment reads "paid back".
 
 ## 4. Purchase decisions
 

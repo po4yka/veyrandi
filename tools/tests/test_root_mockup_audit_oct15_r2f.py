@@ -55,3 +55,15 @@ class AuditOct15FlowsTests(unittest.TestCase):
             run("S.lang='ru'; render()");
             assert.ok(/Только для чтения|только для чтения/.test(flat('.rostat')), flat('.rostat'));
         """)
+
+    # R2F-04: Anna's 10.00 is a repayment to the owner who paid the whole trip, so the row never says she paid it
+    def test_trip_member_repayment_reads_paid_back(self):
+        self.assert_script("""
+            run("UI.page='trip'; render()");
+            const members = flat('#scroll');
+            assert.ok(/You.*Owner · paid €48\\.03 · share €24\\.01/.test(members), 'the owner paid the whole trip: ' + members.slice(-600));
+            assert.ok(/Member · paid back €10\\.00 · share €24\\.02/.test(members), 'a repayment is paid back, not paid');
+            assert.ok(!/Member · paid €10/.test(members));
+            run("S.lang='ru'; render()");
+            assert.ok(/Участник · возвращено 10,00\\s?€ · доля 24,02\\s?€/.test(flat('#scroll')) || /возвращено/.test(flat('#scroll')), flat('#scroll').slice(-500));
+        """)

@@ -6,3 +6,7 @@ Production TDD is not applicable to this offline artifact. Node VM tests in `too
 
 - Red then green: `python3 -m unittest tools.tests.test_root_mockup_audit_oct15_r2f` (`test_read_only_planning_has_no_cover_action`, `test_read_only_root_screens_state_the_reason`): 2 passed.
 - Renders `.local-output/fix-r2f/ro-ov.png` (EN) and `ro-pl-ru-xxl.png` (RU, xxL): one status line under the space label, no render-audit findings.
+
+## R2F-04 (trip members)
+
+- `test_trip_member_repayment_reads_paid_back`: the owner row keeps "paid €48.03"; Anna reads "paid back €10.00 · share €24.02" (EN) and "возвращено" (RU). Red before the edit (no "paid back" text), green after.

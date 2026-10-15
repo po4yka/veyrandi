@@ -6900,6 +6900,7 @@ Object.assign(MESSAGES, {
   tpReqHidden: ['requested {date}', 'запрошено {date}'],
   tpReqSpoken: ['{percent} percent received', '{percent} процентов получено'],
   tpMemberLine: ['{role} · paid {paid} · share {share}', '{role} · оплачено {paid} · доля {share}'],
+  tpMemberLineBack: ['{role} · paid back {paid} · share {share}', '{role} · возвращено {paid} · доля {share}'], /* R2F-04: a repayment is not a payment */
   tpPlanSpent: ['Spent {spent}', 'Потрачено {spent}'],
   tpPays: ['pays', 'платит'], tpReceives: ['receive', 'получаете'],
   tpSettleIntro: ['Settling up moves the net amount in one step.', 'Расчёт переводит итоговую сумму одним шагом.'],
@@ -6989,8 +6990,8 @@ const tpLinkedRow = (r, route) => row({ lead: glyph(r.category), t: esc(payeeOf(
 const tpLinkedRows = (linked) => linked.length ? `<div class="rows">${linked.map((r) => tpLinkedRow(r)).join('')}</div>` : `<p class="private-note">${esc(msg('tpSentenceNone'))}</p>`;
 const tpPlanRows = () => { const linked = tpLinked(); /* AS-23: a row says what is spent when something is; the old line "Planned · no actual records yet" repeated on every row */ return `<div class="rows">${TP.plan.map(([c, v]) => { const spent = Math.abs(linked.filter((r) => r.category === c).reduce((sum, r) => sum + r.amountMinor, 0)); return row({ key: 'tp-plan:' + c, lead: glyph(c, { ring: true }), t: esc(categoryName(c)), s: spent && !hiddenAmounts ? esc(msg('tpPlanSpent', { spent: tpAmount(spent) })) : '', amt: m(actualMinor(v) / 100) }); }).join('')}</div>`; };
 function tpMemberRows(sh) {
-  const line = (role, paid, share) => hiddenAmounts ? esc(tr(role)) : esc(msg('tpMemberLine', { role: tr(role), paid: tpAmount(paid), share: tpAmount(share) }));
-  return `<div class="rows">${row({ key: 'tp-member:you', lead: tpYouMark(), t: esc(tr('You')), s: line('Owner', sh.total, sh.you) })}${row({ key: 'tp-member:anna', lead: tpPerson(TP.anna), t: esc(L2(TP.anna.name)), s: line('Member', sh.received, sh.anna) })}</div>`;
+  const line = (role, paid, share, back) => hiddenAmounts ? esc(tr(role)) : esc(msg(back ? 'tpMemberLineBack' : 'tpMemberLine', { role: tr(role), paid: tpAmount(paid), share: tpAmount(share) }));
+  return `<div class="rows">${row({ key: 'tp-member:you', lead: tpYouMark(), t: esc(tr('You')), s: line('Owner', sh.total, sh.you) })}${row({ key: 'tp-member:anna', lead: tpPerson(TP.anna), t: esc(L2(TP.anna.name)), s: line('Member', sh.received, sh.anna, true) /* what Anna sent back to the owner, not a payment for the trip */ })}</div>`;
 }
 /* the request status row (g-request): the received share of the requested share, one secondary line, a 4 pt neutral track with a label-color fill; hidden mode keeps the track and drops the fill */
 function tpRequestRow(sh) {
