@@ -125,3 +125,9 @@ Declined findings are listed here with the reason.
 - Re-check in a render (`lap-page.png`): the page caption "monthly net pay · 160 paid hours · September ·" wrapped before its last item, so a separator ended the line.
 - Red: `test_the_laptop_caption_line_never_ends_in_a_separator` (one caption line that held the qualifier). Fix: see the handoff section of 2026-10-14. Green: the audit module, signature, audit_p3. Render: `lap-page-after.png`, `lap-page-ru-after.png`.
 - Known limit: a long RU caption at xxL still wraps after a separator (`capLine` joins with inline " · ").
+
+## AS-21 Settings sub-pages push onto the tab behind the sheet
+
+- Re-check: Settings, Connections, Personal data API closes the sheet and pushes the page `cn-api`; its back control (`cn-hub`) returned to the Connections page, but every back button said the tab behind the sheet ("‹ Planning").
+- Red: `test_a_back_button_names_the_page_it_returns_to` (EN and RU). Fix: see the handoff section of 2026-10-14. Green: the audit module, actions, composition, and the connection, statistical, provider action, and automation workflow modules.
+- Not changed: the Settings sheet closes when a connection page opens (one level of navigation in the prototype); a native build keeps the Settings navigation stack (hand-off).

@@ -401,6 +401,21 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
             }
         """)
 
+    # AS-21
+    def test_a_back_button_names_the_page_it_returns_to(self):
+        self.assert_script("""
+            run("S.screen='planning'; render(); handleAction('st-open', null); handleAction('st-page:connections', null); handleAction('cn-api', null)");
+            const back = () => q('.toolbar .back');
+            assert.equal(back().textContent.trim(), 'Connections', 'Personal data API returns to Connections, not to the tab behind the sheet: ' + back().textContent);
+            click('cn-hub');
+            assert.equal(run('UI.page'), 'cn-hub');
+            assert.equal(back().textContent.trim(), 'Planning', 'the Connections page returns to the tab');
+            run("handleAction('cn-discover', null)");
+            assert.equal(back().textContent.trim(), 'Connections');
+            run("S.lang='ru'; render()");
+            assert.ok(/Подключения|Connections/.test(back().textContent) && !/Планирование/.test(back().textContent), 'RU: ' + back().textContent);
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

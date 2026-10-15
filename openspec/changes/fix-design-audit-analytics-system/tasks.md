@@ -27,7 +27,7 @@
 - [x] 3.12 AS-18 Compare sheet
 - [x] 3.13 AS-19 Dangling separator
 - [x] 3.14 AS-20 AI copy
-- [ ] 3.15 AS-21 Settings sub-page back
+- [x] 3.15 AS-21 Settings sub-page back
 - [ ] 3.16 AS-22 Debt payoff story (verify)
 - [ ] 3.17 AS-23 Trip page
 - [x] 3.18 Critic: sparkle label, "80 h" bar, negation caption

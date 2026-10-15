@@ -3292,8 +3292,13 @@ function pageDef() {
   return key ? { key, def: PAGES[key], arg: UI.page.length > key.length ? UI.page.slice(key.length + 1) : '' } : null;
 }
 ACTION_HANDLERS['page-close'] = () => { UI.page = null; UI.sheet = null; render(); };
+/* AS-21: the back button names the page it returns to: the tab for page-close, otherwise the title of the target page (a page reached from the Settings sheet used to say the tab behind the sheet) */
+function backTarget(back) {
+  if (back === 'page-close' || !PAGES[back]?.toolbar) return esc(T(S.screen));
+  try { const m = String(PAGES[back].toolbar()).match(/<div class="ttl"><b>([^<]*)<\/b>/); return m ? m[1] : esc(T(S.screen)); } catch (_e) { return esc(T(S.screen)); }
+}
 const backToolbar = (title, back = 'page-close', right = '', sub = '') => `<div class="toolbar">
-    <button class="tb glass back" type="button" data-action="${esc(back)}">${sf('chevron.backward')}<span>${esc(T(S.screen))}</span></button>
+    <button class="tb glass back" type="button" data-action="${esc(back)}">${sf('chevron.backward')}<span>${backTarget(back)}</span></button>
     <div class="ttl"><b>${esc(tr(L2(title)))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>${right}
   </div>`;
 
