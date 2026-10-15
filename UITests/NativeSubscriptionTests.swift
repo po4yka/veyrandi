@@ -23,33 +23,14 @@ final class NativeSubscriptionTests: XCTestCase {
         guard create.exists else { return }; create.tap()
         XCTAssertTrue(app.textFields["native.subscription.name"].waitForExistence(timeout: shellTimeout))
     }
-    func testAnnualOwnerDatedEditAndLocalRenewalPausePreserveCashAcrossRelaunch() async {
+    func testAnnualOwnerDatedEditAndLocalRenewalPausePreserveCashAcrossRelaunch() async throws {
+        let originalAppearance = XCUIDevice.shared.appearance
+        defer { XCUIDevice.shared.appearance = originalAppearance }
+        XCUIDevice.shared.appearance = .light
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)
         await setup(app)
-        shellTabButton(.planning, in: app).tap()
-        let create = app.buttons["native.subscription.new"]
-        for _ in 0..<4 where !create.exists || !create.isHittable { app.swipeUp() }
-        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout)); guard create.exists else { return }; create.tap()
-        let name = app.textFields["native.subscription.name"]
-        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Annual service")
-        app.shellElement("native.subscription.currency").tap(); app.buttons["EUR"].firstMatch.tap()
-        let amount = app.textFields["native.subscription.amount"]
-        amount.tap(); amount.typeText("120")
-        let doneInput = app.buttons["native.subscription.inputDone"]
-        XCTAssertTrue(doneInput.waitForExistence(timeout: shellTimeout)); doneInput.tap()
-        let cycle = app.shellElement("native.subscription.cycle")
-        let form = app.collectionViews["native.subscription.form"]
-        let footer = app.buttons["native.subscription.save"]
-        for _ in 0..<12 where !cycle.exists || !cycle.isHittable || cycle.frame.maxY >= footer.frame.minY {
-            form.swipeUp()
-        }
-        XCTAssertTrue(cycle.exists && cycle.isHittable)
-        XCTAssertLessThan(cycle.frame.maxY, footer.frame.minY)
-        guard cycle.exists && cycle.isHittable && cycle.frame.maxY < footer.frame.minY else { return }
-        cycle.tap()
-        app.buttons["Years"].firstMatch.tap()
-        capture(app, name: "Annual subscription original120 editor")
+        let (amount, doneInput) = try await createAnnualOwner(app)
         await reviewAndSave(app, normalized: "10", button: "native.subscription.save")
         await finish(app)
         app.terminate(); app.launchArguments = args; app.launch(); openOwner(app)
@@ -72,11 +53,41 @@ final class NativeSubscriptionTests: XCTestCase {
         app.terminate(); app.launchArguments = args; app.launch(); openOwner(app)
         expectCost(app, normalized: "15")
         XCTAssertTrue(hasAmount(app.shellElement("native.subscription.scheduled").label, value: "0"))
+        try await assertSubscriptionFactsContrast(in: app)
         capture(app, name: "Retained local paused renewals; normalized15; recorded0")
         shellTabButton(.overview, in: app).tap()
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(account.label.contains("500.00"))
+    }
+    private func createAnnualOwner(_ app: XCUIApplication) async throws -> (XCUIElement, XCUIElement) {
+        shellTabButton(.planning, in: app).tap()
+        let create = app.buttons["native.subscription.new"]
+        for _ in 0..<4 where !create.exists || !create.isHittable { app.swipeUp() }
+        XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
+        guard create.exists else { throw NativeSubscriptionFixtureFailure.annualOwnerUnavailable }; create.tap()
+        let name = app.textFields["native.subscription.name"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Annual service")
+        app.shellElement("native.subscription.currency").tap(); app.buttons["EUR"].firstMatch.tap()
+        let amount = app.textFields["native.subscription.amount"]
+        amount.tap(); amount.typeText("120")
+        let doneInput = app.buttons["native.subscription.inputDone"]
+        XCTAssertTrue(doneInput.waitForExistence(timeout: shellTimeout)); doneInput.tap()
+        let cycle = app.shellElement("native.subscription.cycle")
+        let form = app.collectionViews["native.subscription.form"]
+        let footer = app.buttons["native.subscription.save"]
+        for _ in 0..<12 where !cycle.exists || !cycle.isHittable || cycle.frame.maxY >= footer.frame.minY {
+            form.swipeUp()
+        }
+        XCTAssertTrue(cycle.exists && cycle.isHittable)
+        XCTAssertLessThan(cycle.frame.maxY, footer.frame.minY)
+        guard cycle.exists && cycle.isHittable && cycle.frame.maxY < footer.frame.minY else {
+            throw NativeSubscriptionFixtureFailure.annualCycleUnavailable
+        }
+        cycle.tap()
+        app.buttons["Years"].firstMatch.tap()
+        capture(app, name: "Annual subscription original120 editor")
+        return (amount, doneInput)
     }
     private func setup(_ app: XCUIApplication) async {
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
@@ -140,4 +151,9 @@ final class NativeSubscriptionTests: XCTestCase {
         screenshot.lifetime = .keepAlways; add(screenshot)
     }
 
+}
+
+private enum NativeSubscriptionFixtureFailure: Error {
+    case annualCycleUnavailable
+    case annualOwnerUnavailable
 }

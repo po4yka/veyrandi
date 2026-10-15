@@ -14,17 +14,17 @@
         var body: some View {
             Section {
                 LabeledContent {
-                    Text(verbatim: hidden ? "••••" : plan.subscription.name)
+                    Text(verbatim: hidden ? "••••" : plan.subscription.name).foregroundStyle(Color.primary)
                 } label: {
                     Text.shell("Name")
                 }
                 LabeledContent {
-                    Text(verbatim: plan.reportingCurrency.code)
+                    Text(verbatim: plan.reportingCurrency.code).foregroundStyle(Color.primary)
                 } label: {
                     Text.shell("Reporting currency")
                 }
                 LabeledContent {
-                    localState
+                    localState.foregroundStyle(Color.primary)
                 } label: {
                     Text.shell("Local tracking state")
                 }
@@ -36,7 +36,7 @@
                     quantity(
                         "Normalized monthly cost", value.normalizedMonthly.target, id: "\(scope).normalized")
                     LabeledContent {
-                        Text(value.scheduledDates.count, format: .number)
+                        Text(value.scheduledDates.count, format: .number).foregroundStyle(Color.primary)
                     } label: {
                         Text.shell("Scheduled dates")
                     }
@@ -47,9 +47,9 @@
                     Text.shell("Some subscription costs are unknown. Check the dated terms and currency.")
                 }
                 Text.shell("Only explicitly linked records count as recorded charges.").font(.footnote).foregroundStyle(
-                    .secondary)
+                    Color.primary)
                 Text.shell("Forecasts and declared access do not record a payment.").font(.footnote).foregroundStyle(
-                    .secondary)
+                    Color.primary)
             }
             Section {
                 ForEach(plan.recurrences, id: \.terms.id) { item in
@@ -58,18 +58,19 @@
                         schedule(item.terms.settings.schedule)
                         date("Anchor date", item.anchor)
                         LabeledContent {
-                            Text(verbatim: item.terms.settings.clock.timeZoneIdentifier)
+                            Text(verbatim: item.terms.settings.clock.timeZoneIdentifier).foregroundStyle(Color.primary)
                         } label: {
                             Text.shell("Time zone")
                         }
                         LabeledContent {
                             Text.shell(item.terms.settings.missingDay == .skip ? "Skip missing day" : "Last valid day")
+                                .foregroundStyle(Color.primary)
                         } label: {
                             Text.shell("Missing day")
                         }
                         if let hour = item.terms.settings.clock.hour, let minute = item.terms.settings.clock.minute {
                             LabeledContent {
-                                Text(verbatim: String(format: "%02d:%02d", hour, minute))
+                                Text(verbatim: String(format: "%02d:%02d", hour, minute)).foregroundStyle(Color.primary)
                             } label: {
                                 Text.shell("Local time")
                             }
@@ -81,14 +82,14 @@
                     }
                 }
             } header: {
-                Text.shell("Schedule history")
+                Text.shell("Schedule history").foregroundStyle(Color.primary)
             }
             Section {
                 ForEach(plan.terms, id: \.id) { term in
                     VStack(alignment: .leading, spacing: 8) {
                         dates("Price applies", term.effective)
                         LabeledContent {
-                            Text(verbatim: term.currency.code)
+                            Text(verbatim: term.currency.code).foregroundStyle(Color.primary)
                         } label: {
                             Text.shell("Original charge currency")
                         }
@@ -97,7 +98,9 @@
                                 verbatim: hidden
                                     ? "••••"
                                     : term.charge.target.map { Localizer(locale: locale).capitalAmount($0) }
-                                        ?? String(localized: "Unknown", bundle: .module))
+                                        ?? String(localized: "Unknown", bundle: .module)
+                            )
+                            .foregroundStyle(Color.primary)
                         } label: {
                             Text.shell("Charge amount")
                         }
@@ -113,7 +116,7 @@
                     }
                 }
             } header: {
-                Text.shell("Price and access history")
+                Text.shell("Price and access history").foregroundStyle(Color.primary)
             }
         }
         @ViewBuilder private var localState: some View {
@@ -141,7 +144,7 @@
                         ? "••••"
                         : value.flatMap { Localizer(locale: locale).capitalAmount($0) }
                             ?? String(localized: "Unknown", bundle: .module)
-                ).monospacedDigit()
+                ).monospacedDigit().foregroundStyle(Color.primary)
             } label: {
                 Text.shell(label)
             }
@@ -161,31 +164,32 @@
             }
             return VStack(alignment: .leading) {
                 LabeledContent {
-                    NativeBudgetCycleLabel(cycle: cycle)
+                    NativeBudgetCycleLabel(cycle: cycle).foregroundStyle(Color.primary)
                 } label: {
                     Text.shell("Repeat every")
                 }
                 switch value {
                 case .weekly(_, let days):
                     LabeledContent {
-                        Text(verbatim: days.sorted().map { weekday($0) }.joined(separator: ", "))
+                        Text(verbatim: days.sorted().map { weekday($0) }.joined(separator: ", ")).foregroundStyle(
+                            Color.primary)
                     } label: {
                         Text.shell("Weekdays")
                     }
                 case .monthly(_, let day):
                     LabeledContent {
-                        Text(day, format: .number)
+                        Text(day, format: .number).foregroundStyle(Color.primary)
                     } label: {
                         Text.shell("Day of month")
                     }
                 case .yearly(_, let month, let day):
                     LabeledContent {
-                        Text(month, format: .number)
+                        Text(month, format: .number).foregroundStyle(Color.primary)
                     } label: {
                         Text.shell("Month")
                     }
                     LabeledContent {
-                        Text(day, format: .number)
+                        Text(day, format: .number).foregroundStyle(Color.primary)
                     } label: {
                         Text.shell("Day of month")
                     }
@@ -209,7 +213,9 @@
                     verbatim: hidden
                         ? "••••"
                         : money.map { Localizer(locale: locale).capitalAmount($0) }
-                            ?? String(localized: "Unknown", bundle: .module))
+                            ?? String(localized: "Unknown", bundle: .module)
+                )
+                .foregroundStyle(Color.primary)
             } label: {
                 Text.shell(label)
             }
@@ -217,7 +223,8 @@
         private func date(_ label: LocalizedStringKey, _ day: FinancialDate) -> some View {
             LabeledContent {
                 if let date = NativeFinancialDay.display(day) {
-                    Text(verbatim: date.formatted(.dateTime.locale(locale).year().month().day()))
+                    Text(verbatim: date.formatted(.dateTime.locale(locale).year().month().day())).foregroundStyle(
+                        Color.primary)
                 }
             } label: {
                 Text.shell(label)
@@ -233,7 +240,7 @@
         let review: ReviewedSubscriptionOwner
         var body: some View {
             LabeledContent {
-                Text(verbatim: review.timeZoneIdentifier)
+                Text(verbatim: review.timeZoneIdentifier).foregroundStyle(Color.primary)
             } label: {
                 Text.shell("Calculation time zone")
             }
