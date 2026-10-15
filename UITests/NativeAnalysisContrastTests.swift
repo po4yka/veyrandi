@@ -80,15 +80,61 @@ final class NativeAnalysisContrastTests: XCTestCase {
     }
 
     private func show(_ text: XCUIElement, in app: XCUIApplication) {
-        if !text.exists { for _ in 0..<8 { app.swipeDown() } }
-        for _ in 0..<8 {
+        if !text.exists {
+            for index in 0..<8 {
+                recordPosition(text, in: app, phase: "missing target before down \(index)")
+                app.swipeDown()
+            }
+        }
+        for index in 0..<8 {
             let visible = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100)
             if text.exists && visible.contains(text.frame) { break }
-            if text.exists && text.frame.minY < visible.minY { app.swipeDown() } else { app.swipeUp() }
+            recordPosition(text, in: app, phase: "before positioning swipe \(index)")
+            guard text.exists else { app.swipeUp(); continue }
+            let scroll = app.collectionViews.containing(.any, identifier: text.identifier).firstMatch
+            guard scroll.exists else { break }
+            let viewport = scroll.frame.intersection(visible)
+            guard !viewport.isEmpty else { break }
+            let frame = text.frame
+            let moveUp = frame.maxY > visible.maxY
+            let overflow = moveUp ? frame.maxY - visible.maxY : visible.minY - frame.minY
+            let distance = min(viewport.height * 0.35, max(viewport.height * 0.15, overflow))
+            let window = app.windows.firstMatch
+            let origin = window.coordinate(withNormalizedOffset: .zero)
+            let start = origin.withOffset(
+                CGVector(dx: viewport.midX - window.frame.minX, dy: viewport.midY - window.frame.minY))
+            let end = origin.withOffset(
+                CGVector(
+                    dx: viewport.midX - window.frame.minX,
+                    dy: viewport.midY - window.frame.minY + (moveUp ? -distance : distance)))
+            start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
         }
+        recordPosition(text, in: app, phase: "positioning boundary")
         XCTAssertTrue(text.exists)
         XCTAssertTrue(
             app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100).contains(text.frame), "Measure complete visible text.")
+    }
+
+    private func recordPosition(_ text: XCUIElement, in app: XCUIApplication, phase: String) {
+        let exists = text.exists
+        let identifier = exists ? text.identifier : "unresolved target"
+        let targetFrame = exists ? String(describing: text.frame) : "absent"
+        let windows = app.windows.allElementsBoundByIndex.map { String(describing: $0.frame) }
+        let scrolls = app.scrollViews.allElementsBoundByIndex.map { String(describing: $0.frame) }
+        let tables = app.tables.allElementsBoundByIndex.map { String(describing: $0.frame) }
+        let collections = app.collectionViews.allElementsBoundByIndex.map { String(describing: $0.frame) }
+        let geometry = XCTAttachment(
+            string: "target: \(identifier); phase: \(phase); exists: \(exists); frame: \(targetFrame); "
+                + "window: \(windows); viewport: \(app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100)); "
+                + "scrolls: \(scrolls); tables: \(tables); collections: \(collections)\n\n\(app.debugDescription)")
+        let name = "Analysis positioning · \(identifier) · \(phase)"
+        geometry.name = name
+        geometry.lifetime = .keepAlways
+        add(geometry)
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = name + " screenshot"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
     }
 
     private func assertContrast(_ text: XCUIElement, in app: XCUIApplication) throws {
