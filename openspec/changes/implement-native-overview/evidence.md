@@ -169,3 +169,45 @@ check/analysis/phone/iPad phases. AX heading/goal text and constant-liability
 layout corrections also have actual visual red; their fresh render and final
 unsigned build remain pending. See `ui-evidence.md` for exact scope and images.
 Hosted CI remains excluded from readiness by the owner's explicit instruction.
+
+
+## Final visual and privacy reviews
+
+The same independent critic completed five scored native render rounds. Round 5
+inspected eight fresh app frames and two native-hosted Estimate frames. All
+12 scores are 4, with all remaining observed typography, ring-label and constant
+liability-spacing defects resolved. The visual rubric is Done; this is not a
+full test or release-readiness result. Exact image scope, continuity and manual
+gaps remain in `ui-evidence.md`.
+
+An independent read-only privacy review found no actionable issue in demo
+owner/space isolation, persisted trips/work inputs, archive remapping and owned
+cleanup, hidden names/amounts/percentages/geometry, or new local settings. No new
+network transmission, data logging, production dependency or permission was
+found. `plutil -lint App/PrivacyInfo.xcprivacy` passed in that review; existing
+UserDefaults declarations cover the new local preferences. This source review
+does not claim physical-device, VoiceOver or lock-state execution.
+
+Normal recording-disabled DifferenceCard comparison passed all 13 exact methods
+once on each dedicated runtime profile after parent inspection and correction
+of the rejected Estimate candidates. Zero skips or expected failures. The final
+full check/analyze/phone/iPad run is still pending in validation9; hosted CI is
+excluded. Native menu and reorder-handle coverage is being added to close the
+explicit customization movement verification task before the broad phone lane.
+
+
+## Complete repository check and remaining native checks
+
+Validation9 `check.sh` passed on the combined source at 23:17:48 UTC: 2,819
+tooling/mockup tests, all 2,714 Swift package tests, and production line coverage
+94.02% (38,811/41,281; floor93.08%). No assertion, timeout or coverage threshold
+was relaxed. The earlier mockup VM timeout is not an outstanding failure.
+Full-inventory semantic analysis started with 1,433 first-party Swift files in
+four groups; its completion and full phone/iPad acceptance remain pending.
+
+A new native customization method drives the actual List reorder handle after
+Move to top, checks a distinct final cell order, saves, relaunches the same
+isolated store and checks that order again. Source formatting and strict lint
+pass. A separate four-method native run is queued through the machine gate for
+this method, the expanded hidden-goal check and two populated-state semantic
+audits. No runtime result is claimed for these new assertions before execution.
