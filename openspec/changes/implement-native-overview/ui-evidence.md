@@ -144,3 +144,12 @@ Not done.
 
 
 Round 3 source corrections: bound non-text chart geometry (112 points hidden at accessibility sizes; at most320 with visible values), replace the Russian progress phrase with `период не завершён`, and show the covered weekly interval from the existing projection. At accessibility sizes the labelled example/date becomes a native disclosure with the same exit action inside; the default-size banner remains expanded. This declines a permanently expanded exit at AX5: no accepted owner rule requires it, and the direct native disclosure preserves access without shrinking text. New renders and an actual reduced transition are required before scoring these changes. These are presentation changes; the existing public projection and native behavior red cover their source boundaries, and no arithmetic rule changes.
+
+The AX5 disclosure test initially failed after expansion because its ancestor
+accessibility identifier propagated to the actual Start with my data button.
+The exported native hierarchy showed both buttons with the disclosure identifier.
+The correction removes that ancestor identifier and locates the disclosure by
+its unique Example data label child. Exit readiness and collapsed nonexistence
+assertions stay unchanged. The same two native methods then passed in
+`clock-1/green-2.xcresult`: two tests, zero failures or skips, 124.805 seconds.
+This also verifies current-month replacement-book behavior after relaunch.

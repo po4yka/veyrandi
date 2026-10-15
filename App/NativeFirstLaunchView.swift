@@ -142,7 +142,6 @@ struct NativeOverviewDemoBanner: View {
                 } label: {
                     label
                 }
-                .accessibilityIdentifier("native.overview.demo.details")
             } else {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 12) {

@@ -88,3 +88,10 @@ The four affected files pass the scoped SwiftLint command using
 `--use-script-input-files` (`ancillary-cas-lint.log`, exit 0). `git diff --check`
 passes. The final focused package command remains queued at the machine-wide
 gate; it is not passing evidence until its result is observed.
+
+Observed regression green: the held-gate `run-clock-regression.sh` ran the
+`NativeOverviewContentSessionTests|NativeLocalRegistryRecoveryTests|NativeRestoreProcessInterruptionTests|DifferenceRussianTests`
+filter with the repository warnings-as-errors and coverage compiler flags.
+All 19 tests in four suites passed. This includes the retained unavailable-link
+case with its missing-new-link and stale-revision rejection assertions intact.
+Log: `.local-output/overview/clock-1/public-green.log`.

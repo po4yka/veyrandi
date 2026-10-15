@@ -263,7 +263,7 @@ final class NativeOverviewTests: XCTestCase {
                 + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
         capture(app, name: "Overview Russian AX5")
-        let exampleDetails = app.shellElement("native.overview.demo.details")
+        let exampleDetails = app.buttons.containing(.staticText, identifier: "native.overview.demo.label").firstMatch
         XCTAssertTrue(exampleDetails.waitForExistence(timeout: shellTimeout))
         exampleDetails.tap()
         let startOwn = app.buttons["native.overview.demo.startOwn"]

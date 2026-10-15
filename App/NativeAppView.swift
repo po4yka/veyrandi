@@ -30,10 +30,16 @@ struct NativeAppView: View {
     @State private var overview: NativeOverviewContentSession?
     @State private var emptyLocalRegistry = false
     @Environment(\.locale) private var systemLocale
+    @Environment(\.nativeOverviewReferenceDate) private var inheritedReferenceDate
+    @Environment(\.nativeOverviewValuationInstant) private var inheritedValuationInstant
     @State private var failed = false
     @State private var opening = false
     @State private var lock: AppLockSession
     @State private var protectedDataAvailable = UIApplication.shared.isProtectedDataAvailable
+
+    private var usesExampleReference: Bool {
+        configurationOverride.map { ledger?.spaceID == $0.spaceID } ?? false
+    }
 
     var body: some View {
         Group {
@@ -62,6 +68,8 @@ struct NativeAppView: View {
                 ProgressView()
             }
         }
+        .environment(\.nativeOverviewReferenceDate, usesExampleReference ? inheritedReferenceDate : nil)
+        .environment(\.nativeOverviewValuationInstant, usesExampleReference ? inheritedValuationInstant : nil)
         .environment(\.nativeRootHeader, demoAction.map { AnyView(NativeOverviewDemoBanner(action: $0)) })
         .privacyCover(state: shell)
         .applicationLock(lock)
