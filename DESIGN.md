@@ -803,6 +803,9 @@ Income, expense, transfer, and planning records retain distinct semantics.
   toolbar Add item where available. The chooser uses the medium detent; manual
   entry or a draft pushes the form and selects the large detent in the same update.
   Back and dismiss never discard typed input without a Keep editing or Discard question.
+- A sheet with a form has Cancel at the leading edge and its confirm action at the
+  trailing edge or in its footer, and no close button. A read-only sheet has the
+  close button. A step of a flow has Back and the close button.
 - The chooser keeps its method rows and adds Repeat recent after Drafts: up to three
   distinct recent operations of the space in Saves to. A tap opens an unsaved draft
   with today's date. Nothing saves before Save, and Repeat recent creates no recurrence.
