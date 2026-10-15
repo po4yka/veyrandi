@@ -218,10 +218,10 @@
                     Text.shell("Price observed")
                 }
                 LabeledContent {
-                    switch selected.basis.origin {
-                    case .manual: Text.shell("Manual price").foregroundStyle(Color.primary)
-                    case .provider(let name, _): Text(verbatim: name).foregroundStyle(Color.primary)
-                    }
+                    Text(
+                        verbatim: NativeInvestmentPriceOriginLabel.text(
+                            selected.basis.origin, hidden: hidden, locale: locale)
+                    ).foregroundStyle(Color.primary)
                 } label: {
                     Text.shell("Price source")
                 }
