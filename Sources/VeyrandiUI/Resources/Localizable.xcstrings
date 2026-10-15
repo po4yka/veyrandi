@@ -1295,7 +1295,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "период продолжается"
+            "value" : "период не завершён"
           }
         }
       }

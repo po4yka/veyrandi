@@ -130,15 +130,28 @@ struct NativeFirstLaunchView: View {
 @MainActor
 struct NativeOverviewDemoBanner: View {
     @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+    @Environment(\.dynamicTypeSize) private var textSize
+    @State private var detailsExpanded = false
     let action: () -> Void
     var disabled = false
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
-                label; Spacer(minLength: 0); startButton
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                label; startButton
+        Group {
+            if textSize.isAccessibilitySize {
+                DisclosureGroup(isExpanded: $detailsExpanded) {
+                    startButton
+                } label: {
+                    label
+                }
+                .accessibilityIdentifier("native.overview.demo.details")
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        label; Spacer(minLength: 0); startButton
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        label; startButton
+                    }
+                }
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 8)
@@ -150,11 +163,14 @@ struct NativeOverviewDemoBanner: View {
             Text("Example data", bundle: VeyrandiTypography.localizationBundle)
                 .font(.subheadline.bold()).accessibilityIdentifier("native.overview.demo.label")
             if let referenceDate {
-                Text(referenceDate, format: .dateTime.day().month(.abbreviated).year())
+                Text(referenceDate, format: exampleDateFormat)
                     .font(.caption).foregroundStyle(
                         Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
             }
         }
+    }
+    private var exampleDateFormat: Date.FormatStyle {
+        textSize.isAccessibilitySize ? .dateTime.day().month(.abbreviated) : .dateTime.day().month(.abbreviated).year()
     }
     private var startButton: some View {
         Button(action: action) {

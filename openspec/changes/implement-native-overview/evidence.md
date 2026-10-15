@@ -107,3 +107,27 @@ EUR9.20 funded/EUR90.80 needed (USD10 assignment at0.92), retaining the missing
 rate case and excluding future rates. Its red run is queued behind other
 machine-wide heavy-build slots. No result is claimed before execution.
 Hosted CI is excluded from acceptance at the owner's explicit request.
+
+## Observed v6 local results
+
+The held-gate v6 pipeline built the combined source successfully with
+`./tools/build.sh` (unsigned Simulator, 20:50:49–20:52:19 UTC). It then ran
+the two exact native content methods with a signed dedicated iPhone26.5 target:
+`testTripCreationEditingAndAcceptedLinksSurviveRelaunch` and
+`testWorkInsightEditedInputsAndCalculatedHoursSurviveRelaunch`. Both passed,
+zero failures and zero skips. The result verifier also required both exact
+method identities once. Result: `.local-output/overview/validation-6.xHGIIL/content-1.xcresult`.
+This resolves the earlier keyboard-covered Link action failure.
+
+The result also records two runtime geometry warnings during native navigation
+and keyboard dismissal. No negative/nonfinite formula was identified in the
+owned trip field, cover or tile source. They remain diagnostic gaps, not passing
+geometry evidence. The SDK27 compiler closure-environment warning was corrected
+by passing the actual customization presentation binding; fresh full semantic
+analysis must verify that source.
+
+The first `check.sh` attempt stopped before Python or package execution because
+this worktree lacked its pinned mockup-browser cache. The supported
+`python3 tools/mockup_browser.py install` installed and verified browser
+155.0.8059.79; the same complete check was retried. No guard, assertion or source
+was relaxed. Hosted CI remains excluded by the owner's instruction.

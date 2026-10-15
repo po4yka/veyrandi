@@ -88,6 +88,58 @@ struct NativeOverviewContentSessionTests {
     }
 }
 
+extension NativeOverviewContentSessionTests {
+    @Test func retainedUnavailableTripLinkDoesNotBlockMetadataEdits() async throws {
+        let fixture = try OverviewContentSessionFixture(), store = OverviewContentTestStore()
+        let read = try fixture.acceptedExpense()
+        let event = try #require(read.ledger.events.first)
+        let trip = try NativeOverviewTrip(
+            definition: fixture.trip.definition, linkedEventIDs: [event.id.rawValue])
+        let session = NativeOverviewContentSession(store: store, scope: fixture.scope)
+        await session.load()
+        #expect(await session.saveTrip(trip, read: read))
+        let initialProjection = try NativeOverviewTripProjection.calculate(
+            trip: trip, read: read, today: event.dates.financialDate)
+        let expectedExpense = try Money("10", currency: .eur)
+        #expect(initialProjection.spent?.money == expectedExpense)
+        let firstRevision = try #require(session.value?.revision)
+        let instant = event.metadata.createdAt.addingTimeInterval(1)
+        let removal = try NativeRecordActions.trash(
+            [.init(spaceID: fixture.scope.spaceID, id: event.id)], book: read.ledger,
+            deviceID: UUID(), operationID: UUID(), at: instant)
+        let book = try read.ledger.applying(removal, at: instant).book
+        let removedRead = try fixture.read(book: book)
+        let edited = try NativeOverviewTrip(
+            id: trip.id,
+            definition: .init(
+                name: "Changed synthetic trip", kind: trip.definition.kind, dates: trip.definition.dates,
+                budget: Money("600", currency: .eur)),
+            linkedEventIDs: trip.linkedEventIDs, isClosed: true)
+
+        #expect(await session.saveTrip(edited, read: removedRead, expectedRevision: firstRevision))
+        #expect(session.value?.trips == [edited])
+        let projection = try NativeOverviewTripProjection.calculate(
+            trip: edited, read: removedRead, today: event.dates.financialDate)
+        #expect(projection.spent == nil)
+        #expect(projection.unavailableEventIDs == trip.linkedEventIDs)
+        let reopened = try NativeOverviewTrip(
+            id: edited.id, definition: edited.definition, linkedEventIDs: edited.linkedEventIDs)
+        #expect(
+            await session.saveTrip(
+                reopened, read: removedRead, expectedRevision: try #require(session.value?.revision)))
+        let accepted = try #require(session.value)
+        #expect(accepted.trips == [reopened])
+        let invalid = try NativeOverviewTrip(
+            id: trip.id, definition: edited.definition, linkedEventIDs: trip.linkedEventIDs.union([UUID()]))
+        #expect(await session.saveTrip(invalid, read: removedRead, expectedRevision: accepted.revision) == false)
+        #expect(session.value == accepted)
+        #expect(session.failed)
+        #expect(await session.saveTrip(edited, read: removedRead, expectedRevision: firstRevision) == false)
+        #expect(session.value == accepted)
+        #expect(removedRead.ledger == book)
+    }
+}
+
 struct OverviewContentSessionFixture {
     let scope = NativeOverviewScope(ownerID: EntityID(), spaceID: SpaceID())
     let work: NativeOverviewWorkInsight
@@ -106,6 +158,39 @@ struct OverviewContentSessionFixture {
             basis: .init(
                 spaceID: scope.spaceID, principal: scope.ownerID, storeID: UUID(), storeGeneration: .initial,
                 accessRevision: .init(spaceID: scope.spaceID, generation: .initial)))
+    }
+}
+
+private extension OverviewContentSessionFixture {
+    func acceptedExpense() throws -> FinancialEngineRead {
+        let instant = Date(timeIntervalSince1970: 1_790_208_000)
+        let metadata = try RecordMetadata(spaceID: scope.spaceID, createdAt: instant)
+        let account = try Account(metadata: metadata, name: "Synthetic source", type: .bank)
+        let unit = try AccountUnit(
+            metadata: metadata, account: .init(spaceID: scope.spaceID, id: account.id), currency: .eur)
+        let day = trip.definition.dates.start
+        let opening = try AccountOpening(
+            metadata: metadata, unit: unit, amount: Money("100", currency: .eur), date: day)
+        let component = try EventComponent(metadata: metadata, purpose: .expense, amount: Money("10", currency: .eur))
+        let movement = try AccountMovement(
+            metadata: metadata, component: .init(spaceID: scope.spaceID, id: component.id), unit: unit,
+            amount: Money("-10", currency: .eur))
+        let event = try LedgerEvent(
+            metadata: metadata, dates: .init(financialDate: day, recordedAt: instant),
+            content: .init(components: [component], movements: [movement]))
+        let command = try LedgerCommand(
+            identity: .init(payloadDigest: "synthetic-retained-trip-source"),
+            operations: [.account(account), .unit(unit), .opening(opening), .event(event)],
+            authorDeviceID: UUID(), detailedHistory: false)
+        return try read(book: read.ledger.applying(command, at: instant).book)
+    }
+
+    func read(book: LedgerBook) throws -> FinancialEngineRead {
+        try .init(
+            ledger: book,
+            basis: .init(
+                spaceID: scope.spaceID, principal: scope.ownerID, storeID: read.basis.storeID,
+                storeGeneration: book.generation, accessRevision: read.basis.accessRevision))
     }
 }
 

@@ -24,6 +24,11 @@ On a fresh installation the app SHALL offer the complete Overview in a separate 
 - **WHEN** the user already has a local financial store
 - **THEN** the app opens that data and does not seed examples into it
 
+#### Scenario: Replace the designated example book
+- **WHEN** the user replaces the designated example book with another local book inside the demonstration namespace, records an ordinary dated opening balance and expense, and relaunches
+- **THEN** Example data and Start with my data remain available, the replacement book uses the actual current month and valuation clock, and its Difference reflects its accepted expense rather than the original example's fixed reference date
+- **AND** the designated original example book retains its explicit fixture date, and personal namespaces remain unchanged
+
 ### Requirement: Native Overview accepted financial projection
 Overview SHALL derive every financial figure from a same-generation accepted read, explicit dates, currency and rates. Transfers SHALL not become income or expense. Refunds SHALL reduce recorded expense under the report contract. Missing opening balances, rates or prices SHALL produce qualified or unavailable totals rather than fabricated zeroes. Correcting a source SHALL refresh the affected projection. Monthly capital history SHALL use the actual historical cutoff and dated prices, not repeat today's balance into earlier months.
 
@@ -74,7 +79,7 @@ All default blocks and available optional blocks SHALL have functional native pr
 - **THEN** weekly blocks show empty results while current accounts, assets, liabilities, goals, upcoming events and independently scoped contexts retain their actual data
 
 ### Requirement: Durable native Overview content
-Trip/event definitions, budgets, selected linked event identities and work-equivalent inputs SHALL be durable and scoped to their local person and space. Trip links SHALL accept only existing permitted events in that space and SHALL not change ledger balances. Work equivalents SHALL use explicit purchase price, net earnings, paid hours and period through exact Core calculations. Inputs and missing basis SHALL remain inspectable. Create, edit, link and remove actions SHALL be available; failed storage SHALL retain the editor and SHALL not claim success.
+Trip/event definitions, budgets, selected linked event identities and work-equivalent inputs SHALL be durable and scoped to their local person and space. Newly added trip links SHALL accept only existing permitted events in that space and SHALL not change ledger balances. Previously accepted link identities MAY remain when their records are later trashed or unavailable; retaining those identities SHALL not block edits, close, or reopen. Their missing financial basis SHALL remain unavailable, and all writes SHALL still require the current owner, space, and accepted revision. Work equivalents SHALL use explicit purchase price, net earnings, paid hours and period through exact Core calculations. Inputs and missing basis SHALL remain inspectable. Create, edit, link and remove actions SHALL be available; failed storage SHALL retain the editor and SHALL not claim success.
 
 #### Scenario: Trip creation and linked expense
 - **WHEN** a user creates a trip, links accepted expenses and relaunches
@@ -83,6 +88,14 @@ Trip/event definitions, budgets, selected linked event identities and work-equiv
 #### Scenario: Earnings equivalent
 - **WHEN** the user supplies a purchase price of EUR 100, net earnings EUR 1000 and 160 paid hours for the stated period
 - **THEN** the insight is 16 work hours, labels its basis, and survives relaunch
+
+#### Scenario: Edit a trip with a retained unavailable link
+- **WHEN** an accepted linked record is later trashed or unavailable, and the user changes the trip title or budget, closes it, or reopens it while retaining that link identity
+- **THEN** the trip changes are saved against the current revision, the link remains inspectable as unavailable, its recorded cost stays incomplete, and the edit makes no financial write
+
+#### Scenario: Reject a newly added unavailable link
+- **WHEN** the user retains an old unavailable link and also adds a missing, trashed, or wrong-space record identity
+- **THEN** the new link is rejected, accepted trip data remains unchanged, and the proposed editor input remains available for correction
 
 #### Scenario: Wrong space or failed save
 - **WHEN** a link names an event from another space, or durable saving fails
@@ -109,3 +122,10 @@ Overview and its details SHALL support EN/RU, Dynamic Type, iPad widths, native 
 #### Scenario: Russian accessibility size on iPad
 - **WHEN** Overview uses Russian, an accessibility text size and a narrow iPad window
 - **THEN** tiles use readable full-width rows, amounts and titles remain complete, and every required route remains reachable
+
+#### Scenario: Accessibility layout keeps the result before secondary example controls
+- **GIVEN** a labelled example book at an accessibility text size
+- **WHEN** Overview is opened
+- **THEN** the example identity and date remain visible in a native disclosure, its exact Start with my data action remains available on expansion, and financial text keeps the selected Dynamic Type size
+- **AND** hidden chart geometry is compact and independent of text scaling, with equal neutral marks and safe day labels
+- **AND** week tiles state the actual covered date interval from their projection

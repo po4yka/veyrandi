@@ -130,7 +130,7 @@
                 }
             }
             .chartYAxis(hidden ? .hidden : .automatic)
-            .frame(height: plotHeight).padding(.top, annotationInset)
+            .frame(height: hidden ? 190 : min(plotHeight, 320)).padding(.top, annotationInset)
             .accessibilityLabel(Text.shell("Daily expense"))
             .accessibilityIdentifier("native.overview.dailyChart")
             .accessibilityHidden(hidden)

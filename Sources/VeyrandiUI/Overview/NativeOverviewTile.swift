@@ -53,7 +53,7 @@
             Group {
                 switch kind {
                 case .week, .topSpending:
-                    Text.shell("Selected week")
+                    Text(verbatim: OverviewPresentation.period(weekPeriod, locale: locale))
                 case .netWorth:
                     if let date = NativeFinancialDay.display(snapshot.query.period.start) {
                         Text.shell("Change in \(date.formatted(.dateTime.locale(locale).month(.abbreviated).year()))")
@@ -67,6 +67,12 @@
                 }
             }
             .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+        }
+
+        private var weekPeriod: FinancialDateRange {
+            let period = snapshot.week.period
+            guard snapshot.query.today >= period.start else { return period }
+            return (try? .init(start: period.start, end: min(period.end, snapshot.query.today))) ?? period
         }
 
         private var goalTarget: Money? {

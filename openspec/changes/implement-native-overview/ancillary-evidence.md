@@ -1,5 +1,16 @@
 # Overview content validation
 
+## Retained unavailable trip links regression
+
+`NativeOverviewContentSessionTests.retainedUnavailableTripLinkDoesNotBlockMetadataEdits`
+creates a real accepted expense, links it, and trashes that actual event through
+`NativeRecordActions.trash`. It expects title and budget edits, close, and reopen
+to retain the link while the cost projection remains incomplete. A new missing
+link and a stale revision must still be rejected without changing accepted state.
+The regression and scenarios were added before changing production behavior.
+The parent will observe red in the current local package test gate; no red or
+green outcome is claimed here yet.
+
 The content slice stores personal layout, cash-flow mode, trip definitions and
 accepted record links, and explicit work-equivalent inputs. It does not post
 financial events. Synthetic data is restricted to test fixtures and the explicit

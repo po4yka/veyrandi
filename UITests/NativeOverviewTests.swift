@@ -82,6 +82,10 @@ final class NativeOverviewTests: XCTestCase {
         guard await waitForNativeAction(save, in: app) else { XCTFail("Account review must be ready"); return }
         save.tap()
         XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
+        let currentMonth = Date().formatted(.dateTime.locale(Locale(identifier: "en_US_POSIX")).year().month(.wide))
+        let period = app.staticTexts["native.overview.period"]
+        XCTAssertTrue(period.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForShell(period, property: "label", equals: currentMonth))
         app.buttons["shell.toolbar.add"].tap()
         XCTAssertTrue(app.buttons["native.entry.manual"].waitForExistence(timeout: shellTimeout))
         app.buttons["native.entry.manual"].tap()
@@ -99,10 +103,13 @@ final class NativeOverviewTests: XCTestCase {
         commit.tap()
         XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.entry.done"].tap()
+        XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
+        await assertReplacementOverview(in: app)
         app.terminate(); app.launchArguments = arguments; app.launch()
         XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].exists)
         XCTAssertTrue(app.buttons["shell.toolbar.avatar"].label.contains("Replacement example book"))
+        await assertReplacementOverview(in: app)
         app.shellRootControl(.transactions).tap()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction."))
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
@@ -110,6 +117,23 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertTrue(rows.firstMatch.label.contains("Replacement book accepted expense"))
         XCTAssertTrue(rows.firstMatch.label.contains("12.50"))
         capture(app, name: "Replacement example book survives relaunch without seeding")
+    }
+
+    private func assertReplacementOverview(in app: XCUIApplication) async {
+        let currentMonth = Date().formatted(.dateTime.locale(Locale(identifier: "en_US_POSIX")).year().month(.wide))
+        let period = app.staticTexts["native.overview.period"]
+        XCTAssertTrue(period.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForShell(period, property: "label", equals: currentMonth))
+        let difference = app.buttons["summary.difference"]
+        XCTAssertTrue(difference.waitForExistence(timeout: shellTimeout))
+        let accepted = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label CONTAINS %@", "Difference, −€12.50,"), object: difference)
+        let result = await XCTWaiter.fulfillment(of: [accepted], timeout: shellTimeout)
+        XCTAssertEqual(
+            result, .completed, "An opening balance is not income; the only expense makes Difference −€12.50.")
+        XCTAssertTrue(difference.label.contains("Difference, −€12.50,"))
+        XCTAssertFalse(difference.label.contains("Unavailable"))
+        XCTAssertFalse(difference.label.contains("Incomplete"))
     }
 
     func testPopulatedDemoSourcesTilesAndContextRoutes() {
