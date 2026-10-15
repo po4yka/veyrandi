@@ -265,6 +265,11 @@ space menu. While spaces do not persist, the menu lists the active space with a
 checkmark and a Settings command. The app shows no space switching, New space,
 Join, or disabled placeholder until a later change makes spaces persist.
 
+**Design default:** when spaces persist, a space screen uses the Personal
+compositions over the records of that space. It shows only the blocks that its
+records can fill, and it never shows Personal data. A record of a shared space names
+who added it. Customize applies to Personal until a layout persists per space.
+
 **Design default:** Settings is a native sheet with its own navigation stack. A
 connection page opens inside Settings, and Back returns to Settings, not to the tab
 behind the sheet.
@@ -1538,6 +1543,12 @@ Accessibility is part of every screen contract:
   a figure that cannot wrap shrinks to fit its line, down to the body size. Cash
   flow facts and ring tile text then take one line each. The root mockup shows the
   sizes AX3 and AX5 as review states.
+  **Design defaults at accessibility sizes:** a row puts its trailing figure and its
+  action under the text. A sheet navigation bar keeps Cancel and Done on its first
+  row and puts the title on a second row. Toolbar and navigation bar items keep
+  their size and use the Large Content Viewer. A segmented control becomes a
+  vertical list. A docked primary action stays on one line. Chart value callouts
+  are about half the body size; axis ticks and the average capsule are left out.
 - Logical VoiceOver order: title and scope, result, chart summary, detail, actions.
   Focus enters tasks predictably and returns to the initiating control.
 - Accessible chart values and relationships, a list/table equivalent, and a map
