@@ -684,18 +684,17 @@ const sec = page.document.querySelector('section[aria-label="Insights"]');
 const rows = sec.querySelectorAll('.an-fact-rows .row');
 console.log(JSON.stringify({card: sec.querySelectorAll('.fcard').length, rows: rows.map(r => [r.querySelector('.t').textContent, r.querySelector('.amt .a').textContent, r.querySelectorAll('.g.tile').length]),
   header: sec.querySelector('.sh').textContent, dots: sec.querySelectorAll('.nmark').length, lightbulb: sec.innerHTML.includes('lightbulb')}));
-page.run("AN.seen.add('laptop'); AN.seen.add('coverage'); render()");
+page.run("AN.seen.add('laptop'); render()");
 const after = page.document.querySelector('section[aria-label="Insights"]');
 console.log(JSON.stringify({card: sec.querySelectorAll('.fcard').length, rows: rows.map(r => [r.querySelector('.t').textContent, r.querySelector('.amt .a').textContent, r.querySelectorAll('.g.tile').length]), header: sec.querySelector('.sh').textContent, dots: sec.querySelectorAll('.nmark').length, lightbulb: sec.innerHTML.includes('lightbulb'), after: after.querySelector('.sh').textContent, afterDots: after.querySelectorAll('.nmark').length}));
 """, "S.screen = 'analytics'")
         self.assertEqual(data['card'], 1)
         # taste audit 2026-10-12: the 12-month plan with known price changes (MA-5) and no share insight beside the Categories list (MA-7)
-        self.assertEqual([[r[0].replace('New', ''), r[1]] for r in data['rows']], [['Subscriptions a year', '€787.44'], ['September coverage', '24 days']])
+        self.assertEqual([[r[0].replace('New', ''), r[1]] for r in data['rows']], [['Subscriptions a year', '€787.44']])  # AS-14: September coverage is a status, not an insight
         self.assertTrue(all(r[2] == 1 for r in data['rows']))
         self.assertFalse(data['lightbulb'])
-        self.assertIn('3 new', data['header'])
-        self.assertEqual(data['dots'], 3)
-        self.assertIn('1 new', data['after'])
+        self.assertNotRegex(data['header'], r'\d+ new')  # AS-14: the header repeats nothing; each unopened insight carries one New mark
+        self.assertEqual(data['dots'], 2)
         self.assertEqual(data['afterDots'], 1)
 
     def test_opening_an_insight_marks_it_as_seen(self):
@@ -705,7 +704,7 @@ page.document.querySelector('[data-action="page-close"]').click();
 console.log(JSON.stringify({seen: [...page.run('AN.seen')], header: page.document.querySelector('section[aria-label="Insights"] .sh').textContent}));
 """, "S.screen = 'analytics'")
         self.assertEqual(data['seen'], ['subscriptions'])
-        self.assertIn('2 new', data['header'])
+        self.assertEqual(data['header'], 'Insights')  # AS-14: no count beside the title
 
     def test_fact_bar_is_a_neutral_capsule_track(self):
         track, fill, card = css_rule('.ftrk'), css_rule('.ftrk i'), css_rule('.fcard')
@@ -1115,7 +1114,7 @@ out.subs = text();
 console.log(JSON.stringify(out));
 """, "hiddenAmounts = true; S.screen = 'analytics'")
         self.assertEqual((data['fcard'], data['fill'], data['track'], data['story']), (1, 0, 1, 1))
-        self.assertEqual(len(data['rows']), 2)  # the share row names a category chosen by rank and its percent, so it does not show
+        self.assertEqual(len(data['rows']), 1)  # the share row names a category chosen by rank and its percent, so it does not show; the status row is not an insight (AS-14)
         self.assertNotIn('Housing', data['screen'])
         self.assertNotRegex(data['screen'], r'€\d|\d\s?%|\d+\s?h\b')
         self.assertEqual(data['storyParas'], ['This story shows amounts. Amounts are hidden.'])

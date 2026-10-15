@@ -84,3 +84,9 @@ Declined findings are listed here with the reason.
 - Re-check in a render: the summary state of the card was 4 lines in a 255 pt detent (`places-before.png`). The detent is the selected place state, by design (the card keeps its height).
 - Red: `test_the_places_card_fills_its_detent_with_the_largest_places` (no rows). Fix: see the handoff section of 2026-10-14. Green: the audit module and the places module.
 - Render: `places-after.png` (L), `places-after-ru.png` (RU, xxL); 0 audit findings.
+
+## AS-14 Insights
+
+- Red: `test_insights_say_new_once_list_every_insight_and_leave_status_out`: the header read "Insights3 new" beside three New marks, the list page had Subscriptions and September coverage and no Laptop plan.
+- Fix: see the handoff section of 2026-10-14. Older tests changed with it: signature (the insight rows, the New marks, the hidden rows).
+- Green: the audit module, signature, localization, taste_overview. Render: `ins-list.png`, `ins-root.png` (0 audit findings).

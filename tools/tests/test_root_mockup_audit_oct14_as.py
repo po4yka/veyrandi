@@ -318,6 +318,19 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
             assert.ok(!/€\\d/.test(text('.spm-card')), 'hidden mode: no amount in the card');
         """)
 
+    # AS-14
+    def test_insights_say_new_once_list_every_insight_and_leave_status_out(self):
+        self.assert_script("""
+            run("S.screen='analytics'; render()");
+            const sec = q('section[aria-label="Insights"]');
+            assert.ok(!/\\d+ new/.test(sec.querySelector('.sh').textContent), 'the header does not repeat the New marks: ' + sec.querySelector('.sh').textContent);
+            assert.equal(sec.querySelectorAll('.nmark').length, 2, 'each unopened insight carries one New mark');
+            assert.ok(!/September coverage/.test(sec.textContent), 'a status line is not an insight');
+            run("sectionDetail('Insights')");
+            const list = text('#scroll');
+            assert.ok(/Laptop plan/.test(list) && /Subscriptions a year/.test(list) && !/coverage/i.test(list), 'the list page holds every insight: ' + list.slice(0, 300));
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

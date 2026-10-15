@@ -4525,8 +4525,6 @@ const RU_COPY = {
   "Category contributions to change": "Вклад категорий в изменение",
   "Second week minus first week": "Вторая неделя минус первая",
   "Next 12 months, with known price changes": "Следующие 12 месяцев с известными изменениями цен",
-  "September coverage": "Данные за сентябрь",
-  "Records through 24 Sep. No August records to compare.": "Операции по 24 сентября. Данных за август для сравнения нет.",
   "Compare periods": "Сравнить периоды",
   "September story": "Итоги сентября",
   "Tbilisi trip · planned": "Tbilisi trip · запланировано",
@@ -5786,6 +5784,7 @@ function sectionBody(title) {
     Accounts: () => D.accounts.map(accountRow).join(''),
     Upcoming: () => D.upcoming.map((u) => upRow(u)).join(''),
     Categories: () => categoryValues(D.cats, D.expense, categoryScope('overview'), 'overview'),
+    Insights: () => anInsightRows(true).join(''),
     Subscriptions: () => D.subs.map((x) => row({ key: 'subscription:' + x.n, lead: plMark(plMerchant(x)), t: x.n, s: msg('monthlyRenews', {date:fixtureDate(x.next)}), amt: m(x.v) })).join(''),
   };
   if (hiddenAmounts) return `<p class="private-note">${tr("Amounts are hidden. Show amounts with the eye button in the toolbar to inspect financial details.")}</p>`;
@@ -6978,7 +6977,6 @@ Object.assign(RU_COPY, {
   'Share of expense': 'Доля расходов',
   'largest category': 'крупнейшая категория',
   'Source records': 'Исходные операции',
-  'Latest covered records': 'Последние учтённые операции',
   'Records in the category': 'Операции категории',
   'Exclude a record': 'Исключить операцию',
   'Categorize': 'Указать категорию',
@@ -7020,9 +7018,6 @@ Object.assign(MESSAGES, {
   anSubsHidden: ['Subscriptions a year, from the subscription terms with the known price changes. Amounts are hidden.', 'Подписки за год по условиям подписок с известными изменениями цен. Суммы скрыты.'],
   anSubsBasis: ['Basis: the planned charges of {count} in the next 12 months, from their terms, with the known price changes. This is the plan of the Subscription costs page.', 'Основа: плановые списания за следующие 12 месяцев по условиям подписок ({count}), с известными изменениями цен. Это план страницы «Расходы на подписки».'],
   anNextPayment: ['Next payment {date}', 'Следующий платёж {date}'],
-  anCoverageSentence: ['{count} through {date}, {expense} of expense; {chip} is the largest part at {amount}.', '{count} по {date}, расходы — {expense}; крупнейшая часть — {chip} {amount}.'],
-  anCoverageHidden: ['Covered September records through {date}. Amounts are hidden.', 'Учтённые операции сентября по {date}. Суммы скрыты.'],
-  anCoverageBasis: ['Basis: actual records from {range}. The month has {days} left, and there are no August records to compare.', 'Основа: учтённые операции за {range}; до конца месяца {days}. Операций за август для сравнения нет.'],
   anDaysLeft: ['{count} left', 'осталось {count}'],
   anAllRecords: ['All {count}', 'Все {count}'],
   anShareRow: ['{category} is {pct} of expense', '{category} — {pct} расходов'],
@@ -7120,19 +7115,6 @@ function anInsight(key) {
       sections: [{ title: 'Source records', rows: subs.map((s) => row({ lead: plMark(plMerchant(s)), t: esc(tr(s.n)), s: esc(msg('anNextPayment', { date: fixtureDate(s.next) })), amt: m(s.v), chev: false })).join('') }],
     };
   }
-  if (key === 'coverage') {
-    const latest = D.monthActual.filter((x) => x.date >= '2026-09-22'), top = D.cats[0];
-    const range = dateRange(1, TODAY.d), days = countText(TODAY.daysLeft, 'day', 'days', 'день', 'дня', 'дней');
-    return {
-      title: ['September coverage', 'Данные за сентябрь'],
-      hero: heroUnit('days', TODAY.d, S.lang === 'ru' ? ruPlural(TODAY.d, ['день', 'дня', 'дней']) : 'days'),
-      cap: [{ v: range }, { v: msg('anDaysLeft', { count: days }) }, ['No August records', 'Нет операций за август']],
-      sentence: hid ? msg('anCoverageHidden', { date: today }) : top ? msg('anCoverageSentence', { count: vs(anRecords(D.transactionCount)), date: vs(esc(today)), expense: vs(fmt(D.expense)), chip: echip(top[0]) + (S.lang === 'ru' ? pn(':') : ''), amount: vs(fmt(top[1])) }) : tr('No recorded expense in this scope.'),
-      basis: msg('anCoverageBasis', { range, days }),
-      action: { label: ['Add a record', 'Добавить операцию'], icon: 'plus', action: 'add' },
-      sections: [{ title: 'Latest covered records', rows: `${latest.map((r) => anRecordRow(r)).join('')}${row({ lead: `<div class="g">${sf('chart.bar')}</div>`, t: esc(msg('anAllRecords', { count: anRecords(D.transactionCount) })), s: esc(range), route: 'overview-summary' })}` }],
-    };
-  }
   return null;
 }
 /* ===== Fact cards (signature move 4): one number, one explaining visual, one sentence, one action ===== */
@@ -7162,19 +7144,20 @@ function anFactCard() {
 }
 /* the other insights lead with their fact: a neutral tile or the category tile, the title, and the exact value in the system font */
 const anTile = (icon) => `<div class="g tile neutral">${lc(icon)}</div>`;
-function anInsightRows() {
+/* AS-14: one New mark for each unopened insight (the header carries no count); the list page also holds the Laptop plan, which the section shows as its lead card */
+function anInsightRows(all = false) {
   const tile = anTile;
   const fact = (key, mark, title, caption, value) => row({ lead: mark, t: esc(title) + anNew(key), s: esc(caption), amt: value, route: 'insight-page:' + key });
+  const lv = anLaptopValues(), laptop = fact('laptop', tile('laptop'), lv.purchase ? payeeOf(lv.purchase) : tr('Laptop plan'), tr('A money comparison, not time lost'), hiddenAmounts ? '' : lv.available ? esc(`${anLaptopNumber(lv.hours)} ${L2(['work hours', 'рабочих часов'])}`) : esc(tr('Unavailable')));
   const rows = [
+    ...(all ? [laptop] : []),
     fact('subscriptions', tile('calendar-sync'), tr('Subscriptions a year'), tr('Next 12 months, with known price changes'), m(subPlanOf('personal').total / 100)),
-    fact('coverage', tile('calendar-check'), tr('September coverage'), tr('Records through 24 Sep. No August records to compare.'), esc(countText(TODAY.d, 'day', 'days', 'день', 'дня', 'дней'))),
   ];
   return rows; /* no share insight: the Categories list on the same screen shows the largest share (taste audit 2026-10-12, MA-7) */
 }
 /* the Insights section of the Analytics root: the lead fact card, then the fact rows; the header counts the insights not yet opened */
 function anInsightsSection() {
-  const keys = ['laptop', 'subscriptions', 'coverage'], unseen = keys.filter((k) => !AN.seen.has(k)).length;
-  return sec({ title: 'Insights', right: unseen ? `${unseen} <small>${tr('new')}</small>` : '', body: `${anFactCard()}<div class="rows an-fact-rows">${anInsightRows().join('')}</div>` });
+  return sec({ title: 'Insights', body: `${anFactCard()}<div class="rows an-fact-rows">${anInsightRows().join('')}</div>` });
 }
 const anSheetSections = (ins) => ins.sections.map((s) => `<h3>${esc(tr(s.title))}</h3><div class="rows">${s.rows}</div>`).join('');
 function anInsightPage(key) {

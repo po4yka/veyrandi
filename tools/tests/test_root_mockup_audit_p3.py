@@ -109,7 +109,7 @@ class RootMockupAuditP3Tests(unittest.TestCase):
             assert.equal(page.document.querySelectorAll('.analysis-change [data-action="analysis-comparison"]').length, 1, 'no second route on the block');
             const root = page.document.getElementById('scroll').textContent;
             assert.ok(!root.includes('fixture'), 'no review jargon in insights');
-            assert.ok(root.includes('No August records to compare'));
+            assert.ok(!root.includes('No August records to compare'), 'AS-14: the coverage status is not an insight');
             page.run("S.screen='overview'; render()");
             const overview = page.document.getElementById('scroll');
             assert.ok(overview.textContent.includes('About 0.5 of a monthly net pay'));
