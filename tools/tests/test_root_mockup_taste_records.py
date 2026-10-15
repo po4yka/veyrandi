@@ -63,7 +63,7 @@ class RootMockupTasteRecordsTests(unittest.TestCase):
             const lead = scroll().querySelector('.lead');
             const conv = scroll().querySelector('.grp[aria-label="Conversion"]');
             const cells = conv.querySelectorAll('.cell').map((c) => [flat(c.querySelector('.k')), flat(c.querySelector('.v'))]);
-            const out = {hero: flat(lead.querySelector('.hero')), cap: flat(lead.querySelector('p.cap')), cells};
+            const out = {hero: flat(lead.querySelector('.hero')), cap: flat(lead.querySelector('.cap')), cells};
             run("UI.page=null; S.screen='capital'; render()"); act('valuation-basis');
             out.basis = flat(q('[role="dialog"]'));
             console.log(JSON.stringify(out));

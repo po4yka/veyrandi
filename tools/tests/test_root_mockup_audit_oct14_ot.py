@@ -251,7 +251,7 @@ class AuditOct14OvertimeTests(unittest.TestCase):
             assert.equal((shown.match(/Amounts are hidden/g) || []).length, 1, 'said once: ' + (shown.match(/Amounts are hidden/g) || []).length);
             assert.ok(/Wed 2 Sep · Groceries · Everyday/.test(shown), 'a row keeps its date and category · account');
             assert.ok(!/[€₾$]\\s?\\d/.test(shown), 'no amount appears');
-            assert.ok(/Difference · 1–24 Sep/.test(text('.lead')), 'the masked hero has a label');
+            assert.ok(/Difference · 1–24 Sep/.test(text('.lead').replace(/\u00a0/g, ' ')), 'the masked hero has a label');
             assert.equal(qa('.row').length > 20, true);
             run("S.lang='ru'; render()");
             assert.ok(((text('#scroll').match(/Суммы скрыты/g)) || []).length === 1, 'RU says it once');

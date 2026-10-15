@@ -30,7 +30,7 @@ class RootMockupAuditP3Tests(unittest.TestCase):
             page.document.querySelector('[data-act="scenario:hidden"]').click();
             page.run("S.screen='overview'; render()");
             const scroll = page.document.getElementById('scroll');
-            const text = scroll.textContent;
+            const text = scroll.textContent.replaceAll('\\u00a0', ' '); /* a caption part carries its separator after a no-break space */
             assert.ok(text.includes('Difference · 1–24 Sep · in progress'), 'the hero keeps its caption');
             assert.ok(scroll.querySelector('.sent-hidden').textContent.includes('Amounts are hidden, so the cash flow for 1–24 Sep is not shown.'));
             assert.equal(scroll.querySelector('.sent'), null, 'no summary control in hidden mode');

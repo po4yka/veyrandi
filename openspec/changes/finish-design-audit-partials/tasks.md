@@ -15,4 +15,4 @@
 
 ## 3. Closing checks
 
-- [ ] 3.1 Full Python test run, `git diff --check`, strict OpenSpec validation.
+- [x] 3.1 Full Python test run, `git diff --check`, strict OpenSpec validation.

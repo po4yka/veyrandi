@@ -74,7 +74,7 @@ console.log(JSON.stringify({reportRow, pins, summary, subtitle, rows, lead, ledg
         self.assertIn(f"Not on the map: {records(len(off))} · {money(off_total)}", data['summary'])
         self.assertIn('Includes amounts converted at the rate of each record.', data['summary'])
         self.assertEqual(data['subtitle'], '1–24 Sep')
-        self.assertIn('1–24 Sep · spent at 7 places', data['lead'])
+        self.assertIn('1–24 Sep · spent at 7 places', data['lead'].replace('\xa0', ' '))
         self.assertIn('Includes amounts converted at the rate of each record.', data['lead'])
         # one pin per place, largest total first, keyed by the place, with the name, the address, the category, the total, and the records in the label
         self.assertEqual(data['pins'], [[str(key), f"{name}, {category}, {money(total)}, {records(n)}"] for key, name, category, total, n in expected])
