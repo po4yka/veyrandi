@@ -41,12 +41,20 @@ The sample used `Etc/UTC`, which is outside Core's canonical zone set on this ru
 The sample now uses `UTC`. Its subscription recurrence also started before its anchor;
 its effective start now equals the first scheduled date. Core validation is unchanged.
 The existing public dataset case asserts accepted subscription sources and their EUR 36.89
-sum; its green execution and recovery of the partially seeded synthetic store are pending.
+sum. The corrected public dataset test passed; recovery of the partially seeded synthetic
+store in the app is pending.
 The failure render is `.local-output/overview/demo-failure.png`.
 
 Two additional native regressions exercise trip creation, edit, exact budget, stable accepted
 source links, work-input editing, exact 36 hours and relaunch. They passed scoped lint and
 formatting only. No separate behavioral red was observed for those added regression cases.
+
+`build-gate -- mise exec -- swift test --jobs 4 --experimental-maximum-parallelization-width 4 --filter NativeOverview`
+passed 24 tests in five Application suites after correcting an invalid deletion fixture.
+The first execution failed while constructing a partially deleted event; it is not credited
+as behavioral red. The test now uses the ordinary accepted trash command so all financial
+children receive the correct lifecycle. The archived-effect, unavailable-total and stable-link
+assertions are unchanged. Logs: `.local-output/overview/v5-public-{1,2}.log`.
 
 ## Pending acceptance
 

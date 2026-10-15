@@ -64,12 +64,19 @@ struct NativeOverviewContentTests {
         let expectedCost = try Money("2", currency: .eur)
         for state in [LifecycleState.archived, .trashed(removedAt: fixture.instant)] {
             let event = try LedgerEvent(
-                id: original.id, metadata: .init(spaceID: fixture.space, createdAt: fixture.instant, state: state),
+                id: original.id, metadata: .init(spaceID: fixture.space, createdAt: fixture.instant, state: .archived),
                 dates: original.dates, content: original.content)
-            let book = try LedgerBook(
+            var book = try LedgerBook(
                 spaceID: fixture.space, accounts: [fixture.source, fixture.destination],
                 units: [fixture.sourceUnit, fixture.destinationUnit],
                 openings: [fixture.sourceOpening, fixture.destinationOpening], events: [event])
+            if state != .archived {
+                let removedAt = fixture.instant.addingTimeInterval(1)
+                let removal = try NativeRecordActions.trash(
+                    [.init(spaceID: fixture.space, id: event.id)], book: book,
+                    deviceID: fixture.device, operationID: UUID(), at: removedAt)
+                book = try book.applying(removal, at: removedAt).book
+            }
             let read = try fixture.read(book)
             let result = try NativeOverviewTripProjection.calculate(trip: trip, read: read, today: fixture.day)
             if state == .archived {
