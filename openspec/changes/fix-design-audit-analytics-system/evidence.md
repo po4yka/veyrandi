@@ -145,3 +145,8 @@ Declined findings are listed here with the reason.
 ## AS-25 Remove device is plain grey text for a destructive action
 
 - Red: `test_removing_a_device_is_a_destructive_row_not_a_grey_value` (the action was on the device row as a grey value). Fix: see the handoff section of 2026-10-14. Green: the audit module, settings, localization. Render: `dev-after.png` (0 audit findings).
+
+## AS-26 The thinking orb in the progress row
+
+- Red: `test_the_progress_row_shows_the_thinking_orb_large_enough_to_read` against the previous page (`MOCKUP_PATH`): "the orb is at least 32 pt: 20". Fix: see the handoff section of 2026-10-14. Green: the audit module, orbs, signature.
+- Render: `orb-before.png`, `orb-after.png` (reduced motion shows one early frame; the animation is not judged here). Sizes other than 20 and 64 fail in the pinned engine (`resolvePreset`), so the row scales the 64 preset down.

@@ -35,7 +35,7 @@
 ## 4. Improvements
 
 - [x] 4.1 AS-25 Remove device
-- [ ] 4.2 AS-26 Thinking orb row
+- [x] 4.2 AS-26 Thinking orb row
 - [ ] 4.3 AS-27 Ask AI answer citations
 
 ## 5. Closing checks

@@ -446,6 +446,17 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
             }
         """)
 
+    # AS-26
+    def test_the_progress_row_shows_the_thinking_orb_large_enough_to_read(self):
+        self.assert_script("""
+            run("ST.ai.route='device'; S.screen='analytics'; UI.page='ai'; UI.aiState='reading'; render()");
+            const orb = q('.aiprog canvas[data-thinking-orb]');
+            assert.ok(orb, 'the progress row holds the orb');
+            const shown = parseFloat(orb.getAttribute('style').match(/width:([\\d.]+)px/)[1]);
+            assert.ok(shown >= 32, 'the orb is at least 32 pt: ' + shown);
+            assert.equal(orb.getAttribute('data-orb-size'), '64', 'the engine draws its 64 preset (the 20 preset is a faint ring)');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

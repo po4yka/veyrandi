@@ -6202,7 +6202,7 @@ function render() {
   const orbCanvas = document.querySelector('[data-thinking-orb]');
   if (orbCanvas && window.createThinkingOrbPlayer) {
     ORB_REVIEW.player = window.createThinkingOrbPlayer(orbCanvas, {
-      ...ORB_REVIEW, state: orbCanvas.dataset.thinkingOrb || ORB_REVIEW.state /* LANE:ai-trust: a real run names its own orb state */, dark: S.dark, active: !UI.sheet && !UI.menu && !ST.lock.locked && !ST.setup
+      ...ORB_REVIEW, size: Number(orbCanvas.dataset.orbSize) || ORB_REVIEW.size, state: orbCanvas.dataset.thinkingOrb || ORB_REVIEW.state /* LANE:ai-trust: a real run names its own orb state */, dark: S.dark, active: !UI.sheet && !UI.menu && !ST.lock.locked && !ST.setup
     });
   }
   observeChipFit();
@@ -19035,8 +19035,8 @@ function aitPhaseText(phase, route) { return phase === 'sending' ? msg('aitPhase
 function aitProgress(run) {
   const phase = run ? run.phase : { reading: 'preparing', generating: 'generating', validating: 'validating' }[UI.aiState];
   const attempt = run && run.attempt > 1 ? ' · ' + msg('aitAttempt', { n: run.attempt }) : '';
-  const size = ORB_REVIEW.size;
-  return `<div class="aiprog"><canvas data-thinking-orb="${AIT_ORB[phase]}" aria-hidden="true" width="${size}" height="${size}" style="width:${size}px;height:${size}px"></canvas><span role="status">${esc(aitPhaseText(phase, run ? run.route : ST.ai.route))}<small>${esc(msg('anAiReading', { count: anRecords(aitScope().count) }) + attempt)}</small></span><button type="button" data-action="ait-stop">${esc(tr('Cancel'))}</button></div>`;
+  const size = 64, shown = 36; /* AS-26: the engine draws its 64 preset (more, brighter dots) and the row shows it at 36 pt; the 20 preset was a faint ring */
+  return `<div class="aiprog"><canvas data-thinking-orb="${AIT_ORB[phase]}" data-orb-size="${size}" aria-hidden="true" width="${size}" height="${size}" style="width:${shown}px;height:${shown}px"></canvas><span role="status">${esc(aitPhaseText(phase, run ? run.route : ST.ai.route))}<small>${esc(msg('anAiReading', { count: anRecords(aitScope().count) }) + attempt)}</small></span><button type="button" data-action="ait-stop">${esc(tr('Cancel'))}</button></div>`;
 }
 function aitProvisional() { /* names a category and no amount: amounts appear only after the check */
   if (hiddenAmounts) return esc(tr('Amounts are hidden. Financial details and derived facts are hidden too.'));
