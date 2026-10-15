@@ -115,7 +115,7 @@ System (light / dark): label #000 / #FFF; grouped background #F2F2F7 / #000; car
 
 | Token | Base | Light | Dark | IC light | IC dark |
 | --- | --- | --- | --- | --- | --- |
-| `--label2` | rgba(60,60,67,a) / rgba(235,235,245,a) | a .77 | a .65 | a .95 | a .91 |
+| `--label2` | rgba(60,60,67,a) / rgba(235,235,245,a) | a .77 | a .65 | a .98 | a .98 |
 | `--cap` (caption text for financial meaning) | same | a .89 | a .77 | a 1.00 | a 1.00 |
 | `--label3` (disabled or decorative only) | same | a .30 | a .30 | | |
 | `--sep` | | rgba(60,60,67,.29) | rgba(84,84,88,.65) | | |
@@ -130,19 +130,19 @@ Four palettes from one recipe; Slate is the default. The `pal` review key takes 
 
 | Palette | Role | Light | Dark | IC light | IC dark |
 | --- | --- | --- | --- | --- | --- |
-| Slate (default) | `--tint` | #3D5E7A | #92B6D5 | #254560 | #C2E2FF |
+| Slate (default) | `--tint` | #3D5E7A | #92B6D5 | #213E56 | #D4EBFF |
 | | `--on-tint` | #FFFFFF | #0A1723 | #FFFFFF | #030E19 |
 | | `--ink` | #1B2025 | #E8F0F6 | #0D1217 | #F3F9FF |
 | | `--neutral` | #7A8187 | #80878D | #636A70 | #989FA6 |
-| Sage | `--tint` | #3C635E | #92BBB5 | #244A45 | #BEE8E2 |
+| Sage | `--tint` | #3C635E | #92BBB5 | #20433E | #CFEEEA |
 | | `--on-tint` | #FFFFFF | #041A18 | #FFFFFF | #00110F |
 | | `--ink` | #192120 | #E7F1EF | #0C1312 | #F1FBF9 |
 | | `--neutral` | #798281 | #7F8887 | #626B6A | #97A19F |
-| Stone | `--tint` | #675849 | #BFAE9E | #4E3F32 | #EDDACA |
+| Stone | `--tint` | #675849 | #BFAE9E | #46392D | #F3E6DB |
 | | `--on-tint` | #FFFFFF | #1F1307 | #FFFFFF | #160A02 |
 | | `--ink` | #221F1C | #F2EDE9 | #14110E | #FCF7F3 |
 | | `--neutral` | #837F7C | #898581 | #6C6864 | #A29D9A |
-| Graphite | `--tint` | #5B5B5B | #B1B1B1 | #424242 | #DEDEDE |
+| Graphite | `--tint` | #5B5B5B | #B1B1B1 | #3B3B3B | #E8E8E8 |
 | | `--on-tint` | #FFFFFF | #161616 | #FFFFFF | #0D0D0D |
 | | `--ink` | #1F1F1F | #EEEEEE | #121212 | #F8F8F8 |
 | | `--neutral` | #808080 | #868686 | #696969 | #9E9E9E |

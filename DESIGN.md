@@ -1062,7 +1062,7 @@ Increase Contrast dark (IC dark). No surface changes with the palette.
 
 | Layer | Tokens | Source | Changes with palette |
 | --- | --- | --- | --- |
-| System | `--bg`, `--label`, `--label2`, `--label3`, `--cap`, `--sep`, `--fill`, `--fill2`, the glass tokens, the lead surfaces | Apple semantic colors; `--label2` and `--cap` have tuned alphas | No |
+| System | `--bg`, `--label`, `--label2`, `--label3`, `--cap`, `--sep`, `--fill`, `--fill2`, `--seg-thumb` and `--seg-on` (the selected segment), the glass tokens, the lead surfaces | Apple semantic colors; `--label2` and `--cap` have tuned alphas | No |
 | Palette | `--tint`, `--on-tint`, `--ink`, `--neutral`, `--track`, `--cv-deep`, `--cv-mid`, `--cv-pale` | The palette and cover tables | Yes |
 | Status | `--pos`, `--warn`, `--neg` | The status table | No |
 | Identity | `--c-housing` to `--c-health`, `--c-uncat`, `--on-identity`, `--tile-mix` | The category table | No |
@@ -1098,7 +1098,7 @@ the tile mix.
 
 | Alpha | Light | Dark | IC light | IC dark |
 | --- | --- | --- | --- | --- |
-| `--label2` | 0.77 | 0.65 | 0.95 | 0.91 |
+| `--label2` | 0.77 | 0.65 | 0.98 | 0.98 |
 | `--cap` | 0.89 | 0.77 | 1.00 | 1.00 |
 | `--label3` | 0.30 | 0.30 | 0.30 | 0.30 |
 | `--track` (of `--ink`) | 0.08 | 0.14 | 0.08 | 0.14 |
@@ -1123,19 +1123,19 @@ have no alias; an unknown palette id selects Slate.
 
 | Palette | Role | Light | Dark | IC light | IC dark |
 | --- | --- | --- | --- | --- | --- |
-| Slate (default) | `--tint` | `#3D5E7A` | `#92B6D5` | `#254560` | `#C2E2FF` |
+| Slate (default) | `--tint` | `#3D5E7A` | `#92B6D5` | `#213E56` | `#D4EBFF` |
 |  | `--on-tint` | `#FFFFFF` | `#0A1723` | `#FFFFFF` | `#030E19` |
 |  | `--ink` | `#1B2025` | `#E8F0F6` | `#0D1217` | `#F3F9FF` |
 |  | `--neutral` | `#7A8187` | `#80878D` | `#636A70` | `#989FA6` |
-| Sage | `--tint` | `#3C635E` | `#92BBB5` | `#244A45` | `#BEE8E2` |
+| Sage | `--tint` | `#3C635E` | `#92BBB5` | `#20433E` | `#CFEEEA` |
 |  | `--on-tint` | `#FFFFFF` | `#041A18` | `#FFFFFF` | `#00110F` |
 |  | `--ink` | `#192120` | `#E7F1EF` | `#0C1312` | `#F1FBF9` |
 |  | `--neutral` | `#798281` | `#7F8887` | `#626B6A` | `#97A19F` |
-| Stone | `--tint` | `#675849` | `#BFAE9E` | `#4E3F32` | `#EDDACA` |
+| Stone | `--tint` | `#675849` | `#BFAE9E` | `#46392D` | `#F3E6DB` |
 |  | `--on-tint` | `#FFFFFF` | `#1F1307` | `#FFFFFF` | `#160A02` |
 |  | `--ink` | `#221F1C` | `#F2EDE9` | `#14110E` | `#FCF7F3` |
 |  | `--neutral` | `#837F7C` | `#898581` | `#6C6864` | `#A29D9A` |
-| Graphite | `--tint` | `#5B5B5B` | `#B1B1B1` | `#424242` | `#DEDEDE` |
+| Graphite | `--tint` | `#5B5B5B` | `#B1B1B1` | `#3B3B3B` | `#E8E8E8` |
 |  | `--on-tint` | `#FFFFFF` | `#161616` | `#FFFFFF` | `#0D0D0D` |
 |  | `--ink` | `#1F1F1F` | `#EEEEEE` | `#121212` | `#F8F8F8` |
 |  | `--neutral` | `#808080` | `#868686` | `#696969` | `#9E9E9E` |
