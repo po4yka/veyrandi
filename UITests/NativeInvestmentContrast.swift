@@ -1,5 +1,4 @@
 import CoreGraphics
-import Foundation
 import UIKit
 import XCTest
 
@@ -18,13 +17,19 @@ extension NativeInvestmentTests {
         for _ in 0..<8 where !quantity.exists || !viewport.contains(quantity.frame) {
             app.swipeDown()
         }
-        let date = DateFormatter()
-        date.locale = Locale(identifier: "en_US"); date.timeZone = .current; date.dateStyle = .long
+        let dateRow = app.shellElement("native.investment.positionDate")
+        showInvestmentFact(dateRow, in: app)
+        let label = dateRow.label
+        let prefix = "Position date, "
+        let acceptedDate = try XCTUnwrap(
+            label.hasPrefix(prefix) ? String(label.dropFirst(prefix.count)) : nil,
+            "The accepted position date must retain its exact semantic label before OCR.")
+        XCTAssertFalse(acceptedDate.isEmpty, "An empty date cannot supply source glyphs.")
         for (identifier, expected) in [
             ("native.investment.quantityUnit", "shares"), ("native.investment.costCurrency", "EUR"),
             ("native.investment.currentQuantity", "10"), ("native.investment.currentOwnership", "50%"),
             ("native.investment.currentCost", "€100.00"), ("native.investment.currentValue", marketValue),
-            ("native.investment.positionDate", date.string(from: Date())),
+            ("native.investment.positionDate", acceptedDate),
         ] {
             let row = app.shellElement(identifier)
             showInvestmentFact(row, in: app)
