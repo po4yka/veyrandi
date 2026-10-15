@@ -17,8 +17,8 @@ where money goes, and what spending means in a personal context. It includes
 expenses, income, investments, subscriptions, planning, and AI-supported analysis.
 The tone is curious and lively. Clear data, interesting comparisons, expressive
 graphics, and responsive motion work together. Test for the tone of copy: an insight
-names one specific fact with its period and basis, uses no judging word, and follows
-the copy rules of section 2.
+names one specific fact with its period and basis. It uses no judging word and
+follows the copy rules of section 2.
 
 | Area | Owner decision |
 | --- | --- |
@@ -72,9 +72,10 @@ feature ready for release. The [development workflow](docs/development-workflow.
 requires bounded implementation specifications and observed tests.
 
 The [root-screen mockup](docs/design/mockups/root-screens.html) of 2026-10-07 shows
-the five root screens on iPhone. Each has one grouped-background lead sheet with the large title,
-the period control, the hero figure, the summary sentence where section 4 allows one,
-and the chart. Plain sections with inset hairlines follow. The sheet is the surface of the
+the five root screens on iPhone. Each has one grouped-background lead sheet. The
+sheet holds the large title, the period control, the hero figure, the summary
+sentence where section 4 allows one, and the chart. Plain sections with inset
+hairlines follow. The sheet is the surface of the
 first block in the Customize order. The owner accepted restrained sticker accents
 on 2026-10-08; Slate is the default palette since 2026-10-13. Paper remains the default lead surface;
 the Ink variant remains a proposal. The daily Over time chart with income dots
@@ -82,8 +83,9 @@ replaced the income marker proposal on 2026-10-11 (section 5). The owner accepte
 the 48 pt hero of the lead sheet on 2026-10-07 (section 2). The mockup is a review aid;
 this document and the linked contracts keep ownership of the decisions.
 The [design documentation index](docs/design/index.html) collects the rules of this
-document with specimens, every mockup under one shared review state, the open
-proposals, and the evidence; [docs/design/README.md](docs/design/README.md) is its map.
+document with specimens. It also collects every mockup under one shared review
+state, the open proposals, and the evidence. Its map is
+[docs/design/README.md](docs/design/README.md).
 
 ## 2. Native foundation and identity
 
@@ -105,23 +107,24 @@ and summary sentences (section 4). Rows, forms, block titles, captions, chart
 labels, and other content use the system font with semantic text styles. Bundle
 the Regular, Medium, SemiBold, and Bold faces of Geist locally with the original
 OFL 1.1 license; see the [font resource notice](docs/typography.md). Use Dynamic
-Type for both faces. `VeyrandiTypography.font` gives the system content styles,
-the card caption and state word styles, and the Geist display styles `heroLead`,
-`hero`, `heroLeadSymbol`, `heroSymbol`, `summary`, `summaryCard`, `summaryChip`, and
-`summaryCardChip`.
+Type for both faces. `VeyrandiTypography.font` gives the system content styles and
+the card caption and state word styles. It also gives the Geist display styles
+`heroLead`, `hero`, `heroLeadSymbol`, `heroSymbol`, `summary`, `summaryCard`,
+`summaryChip`, and `summaryCardChip`.
 Native navigation, system-owned controls, and SF Symbols retain system typography
 and behavior. Keep native glyph fallback enabled for scripts outside the bundled
 font coverage. **Design default:** Geist has no glyph for the narrow no-break space
-(U+202F) and none for the lari sign (₾). A test renders a hero figure and a
-percent in Russian and in GEL and checks that the fallback font supplies both
-glyphs without a change of line height or a visible gap.
+(U+202F) and none for the lari sign (₾). A test renders a hero figure and a percent
+in Russian and in GEL. It checks that the fallback font supplies both glyphs without
+a change of line height or a visible gap.
 **Design default:** emphasize a main amount with size and weight,
 use aligned digits where figures are compared, and keep currency and period
 visible. Use short, useful copy. A lively insight explains something specific;
 it does not judge the person's worth or present an estimate as certainty.
 
-**Design default:** a hero figure is the Overview difference, the budget Remaining,
-the figure at the top of an account, trip, or net worth page, or a report total. It
+**Design default:** a hero figure is the Overview difference or the budget
+Remaining. It is also the figure at the top of an account, trip, or net worth page,
+or a report total. It
 shows its digits in Geist Bold with tabular figures. **Owner decision (2026-10-12):**
 a compact Overview tile figure is not a hero figure. It uses the system font,
 semibold, with tabular figures, so that the tiles do not compete with the lead hero.
@@ -154,9 +157,10 @@ lowercase «вы». Localize whole phrases with their case and plural forms. Do 
 join translated parts or change the case of localized text in code. Show a name that
 a person entered exactly as typed.
 
-**Owner decision (2026-10-14):** English text also uses sentence case. Capitalize the
-first word and names, such as Veyrandi, Face ID, or the name of a screen, block, or
-place, such as Planning, Cash flow, or Trash. English text uses no em dash. Use a
+**Owner decision (2026-10-14):** English text also uses sentence case. Capitalize
+the first word and names. Names include Veyrandi, Face ID, and the name of a screen,
+block, or place, such as Planning, Cash flow, or Trash. English text uses no em
+dash. Use a
 period, a colon, a comma, or a separator dot (·). For a range of dates, use the text
 of the date interval formatter. Russian text keeps the dash that its grammar needs.
 This rule is for app text; a label that the system supplies keeps its own case.
@@ -272,9 +276,10 @@ when opening and returning from source records.
 
 ### System surfaces
 
-**Owner decision (2026-10-05):** Veyrandi plans these system surfaces: Home Screen and
-Lock Screen widgets, quick actions on the app icon, App Intents for Shortcuts and
-Siri, alternate app icons, and an app lock that keeps the requested destination.
+**Owner decision (2026-10-05):** Veyrandi plans these system surfaces. Widgets
+appear on the Home Screen and Lock Screen. The app icon offers quick actions and
+alternate icons. App Intents serve Shortcuts and Siri. An app lock keeps the
+requested destination.
 Each surface uses the visual language, privacy rules, and hidden mode of the app.
 Section 16 defines the widget set.
 The [widgets](docs/features/experience/f-084-home-lock-widgets.md),
