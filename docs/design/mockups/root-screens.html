@@ -14899,6 +14899,7 @@ P1_APPLY.push((input) => { const b = BUD.by.personal; input.envelopes = b ? b.en
 const budKey = (sp = stSpace()) => sp.id === 'personal' && stFresh(sp) ? 'personal:fresh' : sp.id;
 const budGet = (key = budKey()) => BUD.by[key] ?? null;
 const budMenuLabel = () => budGet() ? 'Edit budget' : 'Set a budget';
+P1_PLAN_AHEAD.push(() => isReadOnly() ? [] : stCell(budMenuLabel(), { icon: 'pencil', action: 'bud-open' })); /* audit PC-26: the Add chooser of Planning has a budget route, named by state like the More menu and the sheet title */
 P1_SPACE_HAS.push((sp) => budGet(budKey(sp)) !== null);
 const budMoreBase = MENUS.more;
 MENUS.more = () => { /* a shared or fresh space keeps no Month calendar, so its More gets the budget item here */

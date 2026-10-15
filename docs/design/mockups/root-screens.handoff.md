@@ -3098,6 +3098,12 @@ Sources: `plans/design-audit-2026-10-14.md`, the owner decisions of 2026-10-14, 
 - **Thinking orb in the progress row (AS-26).** The progress row of a run draws the orb engine's 64 preset (more and brighter dots) at 36 pt; the 20 preset at 20 pt was a faint ring. The processing example of the review panel keeps its own 20 and 64 size options. The engine and its presets are unchanged (the pinned copy has presets for 20 and 64 only).
 - **Ask AI answers (AS-27).** Each claim of an answer ends with a numbered citation (a 20 pt chip in a 44 pt target; the number is a CSS counter, so the control text and its accessible name stay "Evidence: <claim>") instead of an Evidence row under it. The Coverage toggle is the one Details row, and the coverage, the source line, the model, the cutoff, and Show records sit behind it (`aie-meta`, hidden until opened; the toggle keeps its action `aie-coverage` and its `aria-expanded`). A two-claim answer is about 240 pt high where it was about 495 pt. The correction note of a corrected claim stays under its claim.
 
+## Design audit repair: partly fixed findings (2026-10-15)
+
+Sources: `plans/design-audit-2026-10-14.md`, DESIGN.md sections 3, 4, and 6, and `openspec/changes/finish-design-audit-partials/` (evidence per finding).
+
+- **Add on Planning has a budget route (PC-26).** The Plan ahead group of the Add chooser holds one budget entry, named by state like the More menu and the sheet title: "Edit budget" when the space has a budget, "Set a budget" (RU «Задать бюджет») when it has none. It runs `bud-open`, which opens the existing edit or create sheet. A read-only space does not offer it. The group is `P1_PLAN_AHEAD`; the budget lane pushes its entry first.
+
 ## Color follow-up decisions (2026-10-14)
 
 Sources: `openspec/changes/archive/2026-10-15-rebuild-color-system/design.md` D11 and task 10.2, DESIGN.md §5 and §9.
