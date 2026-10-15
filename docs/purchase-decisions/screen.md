@@ -17,7 +17,7 @@ Status: Planned. F-260–F-269 own these surfaces. This contract states content,
   - Budget: "{amount} left in {category}" or "Over by {amount}".
   - Daily allowance: before → after.
   - Goal: "{goal}: {n} days later".
-  - Work hours: the hours bar and the qualifier "An earnings comparison, not time lost".
+  - Work hours: the hours bar and the qualifier "Shown in money terms".
   - Similar purchases: "{n} in {category} in 90 days · {total}". It opens Transactions with that filter.
   - Annual cost: only when "Repeats" is set.
   - Commitment: "Your rule: wait {n} days at or above {amount}" when a commitment applies.

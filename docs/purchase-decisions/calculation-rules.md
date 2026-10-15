@@ -36,7 +36,7 @@ The check is a derived result and is not stored. Closing the sheet writes nothin
 - 95.00 ÷ 10.00 = 9.5, rounded up to 10 days.
 - Unavailable: a missing, zero, or negative saving rate shows "Not available: No saving rate for Bike".
 
-**Work hours.** Work hours = price ÷ selected net hourly basis, as in [F-144](../features/insights/f-144-purchase-wage-equivalents.md). The qualifier says "An earnings comparison, not time lost."
+**Work hours.** Work hours = price ÷ selected net hourly basis, as in [F-144](../features/insights/f-144-purchase-wage-equivalents.md). The qualifier says "Shown in money terms."
 
 - 90.00 ÷ 18.00 = 5 hours.
 - 100.00 ÷ 18.00 = 5.555…; the display rounds half up to one decimal place, 5.6 hours. The exact fraction stays in the result.

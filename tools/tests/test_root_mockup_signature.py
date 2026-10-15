@@ -640,7 +640,7 @@ console.log(JSON.stringify({text: card.textContent, hero: card.querySelectorAll(
 """, "S.screen = 'overview'")
         self.assertIn('Laptop plan', data['text'])
         self.assertIn('About 0.5 of a monthly net pay', data['text'])
-        self.assertIn('A money comparison, not time lost', data['text'])
+        self.assertIn('Shown in money terms', data['text'])
         self.assertEqual(data['hero'], 1)
         self.assertEqual(data['fill'], 'width:50.0%')
         self.assertEqual(data['track'], '80 of 160 paid hours')

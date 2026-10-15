@@ -2,7 +2,7 @@
 
 ## 1. Qualifier and planned rows
 
-- [ ] 1.1 Decision 12: replace the work-time qualifier in DESIGN.md, the root mockup (EN and RU), the purchase decision documents, the tests, and the decision log.
+- [x] 1.1 Decision 12: replace the work-time qualifier in DESIGN.md, the root mockup (EN and RU), the purchase decision documents, the tests, and the decision log.
 - [ ] 1.2 Decision 13: one caption above each planned list, category-only planned rows, accessible label unchanged, in the root mockup and the upcoming calendar; update DESIGN.md, MA-3, and the tests.
 
 ## 2. iPad account page

@@ -32,3 +32,9 @@ The owner answered the questions of the design audit of 2026-10-14. The decision
 - Estimates: every estimated or converted figure carries "≈", and the word Estimate appears once, in the hero caption (Number display, section 2).
 - The connector between a summary chip and its amount is a colon (section 4).
 - English text uses sentence case and no em dash (section 2, decided earlier on the same date).
+
+## 2026-10-15
+
+The owner answered the open items of the second round of the design audit. The decisions are marked **Owner decision (2026-10-15)** in these places:
+
+- The work-time and purchase work-hours qualifier reads "Shown in money terms". It replaces "A money comparison, not time lost" of 2026-10-04 and "An earnings comparison, not time lost" (section 7 and the purchase decision documents).

@@ -396,8 +396,8 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
               const caps = qa('.lead .cap');
               assert.ok(caps.length >= 2, lang + ': the dotted line and the qualifier line');
               const dotted = caps[0].textContent.replace(/\\u00a0/g, ' ').trim();
-              assert.ok(!/[·]\\s*$/.test(dotted) && !/time lost|потерянного времени/.test(dotted), lang + ': the dotted caption holds facts only: ' + dotted);
-              assert.ok(/time lost|потерянного времени/.test(caps[1].textContent), lang + ': the qualifier has its own line');
+              assert.ok(!/[·]\\s*$/.test(dotted) && !/money terms|денежном выражении/.test(dotted), lang + ': the dotted caption holds facts only: ' + dotted);
+              assert.ok(/money terms|денежном выражении/.test(caps[1].textContent), lang + ': the qualifier has its own line');
             }
         """)
 

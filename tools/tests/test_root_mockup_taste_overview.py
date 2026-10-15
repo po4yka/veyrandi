@@ -302,13 +302,13 @@ class RootMockupTasteOverviewTests(unittest.TestCase):
             run("S.screen='overview'; render()");
             const card = q('.fcard').textContent;
             assert.ok(card.includes('About 0.5 of a monthly net pay'), card);
-            assert.ok(card.includes('A money comparison, not time lost'), 'the card keeps the owner qualifier');
+            assert.ok(card.includes('Shown in money terms'), 'the card keeps the owner qualifier');
             run("S.lang='ru'; render()");
             const ru = q('.fcard').textContent;
-            assert.ok(ru.includes('Около 0,5 месячного дохода после налогов') && ru.includes('Сравнение денег, а не потерянного времени'), ru);
+            assert.ok(ru.includes('Около 0,5 месячного дохода после налогов') && ru.includes('Показано в денежном выражении'), ru);
             run("S.lang='en'; render()");
             click('insight-page:laptop');
-            assert.ok(scroll().textContent.includes('A money comparison, not time lost'), 'the insight page keeps the qualifier');
+            assert.ok(scroll().textContent.includes('Shown in money terms'), 'the insight page keeps the qualifier');
         """)
 
     # MI-3

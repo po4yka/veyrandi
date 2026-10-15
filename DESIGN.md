@@ -888,8 +888,13 @@ read its headline. Describe work or salary equivalents as monetary comparisons.
 
 **Owner decision (2026-10-04):** the work-time fact shows an hours bar against the
 paid hours of the selected pay period. Its label gives the share of that pay with
-its period and basis, for example "0.5 of a monthly net pay". The qualifier reads "A
-money comparison, not time lost". The fact uses no clock or hourglass imagery.
+its period and basis, for example "0.5 of a monthly net pay". The fact uses no
+clock or hourglass imagery. The qualifier of this decision, "A money comparison, not
+time lost", is replaced by the next decision.
+
+**Owner decision (2026-10-15):** the qualifier of the work-time fact reads "Shown in
+money terms" (RU "Показано в денежном выражении"). It sits on its own caption line.
+The purchase work-hours line uses the same words.
 
 The person can configure topics and comparison inputs, correct underlying data,
 and control sensitive wording and sharing. Request optional profile fields at
