@@ -6,6 +6,7 @@
 
     /// An editor owns its input until the scoped store acknowledges saving it.
     struct NativeOverviewTripEditor: View {
+        private enum SaveFailure: Equatable { case validation, save }
         let original: NativeOverviewTrip?
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
@@ -21,7 +22,7 @@
         @State private var currencyCode: String
         @State private var budget: String
         @State private var links: Set<UUID>
-        @State private var rejected = false
+        @State private var failure: SaveFailure?
         @State private var initialized = false
         @State private var editRevision: Revision?
 
@@ -52,7 +53,11 @@
                     }
                 }
                 fields
-                if rejected {
+                if failure == .validation {
+                    Text.shell("Check the name, currency code, nonnegative budget, and date order.")
+                        .accessibilityIdentifier("native.overview.trip.error")
+                }
+                if failure == .save {
                     Text.shell("The trip could not be saved. Your inputs are kept.")
                         .accessibilityIdentifier("native.overview.trip.error")
                     Button {
@@ -69,7 +74,7 @@
                             }
                         }
                         Button {
-                            editRevision = current.revision; rejected = false
+                            editRevision = current.revision; failure = nil
                         } label: {
                             Text.shell("Use current version for these inputs")
                         }
@@ -143,9 +148,11 @@
         }
 
         private func save() async {
-            guard let content, let read = ledger.financialRead, let editRevision,
-                let first = NativeFinancialDay.from(start), let last = NativeFinancialDay.from(end)
-            else { rejected = true; return }
+            failure = nil
+            guard let content, let read = ledger.financialRead, let editRevision else { failure = .save; return }
+            guard let first = NativeFinancialDay.from(start), let last = NativeFinancialDay.from(end) else {
+                failure = .validation; return
+            }
             do {
                 let currency = try Currency(
                     code: currencyCode.trimmingCharacters(in: .whitespacesAndNewlines).uppercased())
@@ -158,9 +165,9 @@
                 if await content.saveTrip(trip, read: read, expectedRevision: editRevision) {
                     dismiss()
                 } else {
-                    rejected = true
+                    failure = .save
                 }
-            } catch { rejected = true }
+            } catch { failure = .validation }
         }
     }
 

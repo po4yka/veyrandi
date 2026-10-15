@@ -161,6 +161,36 @@ final class NativeOverviewTests: XCTestCase {
         XCTAssertGreaterThan(week.frame.width, app.frame.width * 0.65)
     }
 
+    func testOptionalBlocksOpenTheirCreationEditors() async {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        app.buttons["shell.toolbar.more"].tap()
+        app.buttons["native.overview.customize"].tap()
+        for kind in ["budget", "subscriptions", "debt"] {
+            let add = app.buttons["native.overview.add." + kind]
+            reveal(add, in: app); add.tap()
+        }
+        app.buttons["native.overview.customize.done"].tap()
+        XCTAssertTrue(app.shellElement("native.overview.customization").waitForNonExistence(timeout: shellTimeout))
+        for (kind, form, title) in [
+            ("budget", "budget", "New budget"), ("subscriptions", "subscription", "New subscription"),
+            ("debt", "debt", "New debt"),
+        ] {
+            let create = app.buttons["native.overview.new." + kind]
+            reveal(create, in: app); create.tap()
+            XCTAssertTrue(app.shellElement("native." + form + ".form").waitForExistence(timeout: shellTimeout))
+            capture(app, name: "Overview creation " + kind)
+            let cancel = app.navigationBars[title].buttons["Cancel"]
+            guard await waitForNativeAction(cancel, in: app) else {
+                XCTFail("The creation editor must provide Cancel"); return
+            }
+            cancel.tap()
+            let discard = app.buttons["Discard changes"].firstMatch
+            XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout)); discard.tap()
+            XCTAssertTrue(app.navigationBars[title].waitForNonExistence(timeout: shellTimeout))
+        }
+    }
+
     func testDemoAuthenticationPreferenceDoesNotChangePersonalSetup() {
         let arguments =
             ShellLaunch.english + [

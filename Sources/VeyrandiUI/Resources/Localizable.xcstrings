@@ -14001,23 +14001,6 @@
         }
       }
     },
-    "The insight could not be saved. Check the name, positive earnings, paid hours and dates." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The insight could not be saved. Check the name, positive earnings, paid hours and dates."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не удалось сохранить наблюдение. Проверьте название, положительный доход, оплаченные часы и даты."
-          }
-        }
-      }
-    },
     "Price currency code" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15803,6 +15786,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Примерно %@"
+          }
+        }
+      }
+    },
+    "Show" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать"
+          }
+        }
+      }
+    },
+    "Check the name, currencies, nonnegative price, positive earnings and hours, and date order." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the name, currencies, nonnegative price, positive earnings and hours, and date order."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте название, коды валют, цену не ниже нуля, доход и часы больше нуля и порядок дат."
+          }
+        }
+      }
+    },
+    "Check the name, currency code, nonnegative budget, and date order." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check the name, currency code, nonnegative budget, and date order."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте название, код валюты, бюджет не ниже нуля и порядок дат."
+          }
+        }
+      }
+    },
+    "The insight could not be saved. Your inputs are kept." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The insight could not be saved. Your inputs are kept."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить инсайт. Введённые данные остались в форме."
           }
         }
       }

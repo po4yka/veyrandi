@@ -114,10 +114,40 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @State private var creating = false
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
                 OverviewSectionTitle(key: kind.overviewKey, showsChevron: false)
                 content
+            }
+            .sheet(isPresented: $creating) { creationEditor }
+        }
+
+        private func creationButton(_ key: String) -> some View {
+            Button {
+                creating = true
+            } label: {
+                Text.shell(LocalizedStringKey(key))
+            }
+            .buttonStyle(.actionCapsule)
+            .disabled(ledger.financialRead == nil)
+            .accessibilityIdentifier("native.overview.new." + kind.overviewID)
+        }
+
+        @ViewBuilder private var creationEditor: some View {
+            let day = snapshot.query.today
+            switch kind {
+            case .budget:
+                if let end = try? day.adding(days: 365) {
+                    NativeBudgetForm(
+                        input: .init(spaceID: ledger.spaceID, anchor: day, horizonEnd: end),
+                        locale: locale, draft: nil)
+                }
+            case .subscriptions:
+                NativeSubscriptionForm(original: nil, spaceID: ledger.spaceID, day: day, locale: locale)
+            case .debt:
+                NativeDebtForm(input: .init(spaceID: ledger.spaceID, opened: day), locale: locale)
+            default: Text.shell("Unavailable")
             }
         }
 
@@ -147,7 +177,7 @@
                     }
                 }
                 if snapshot.budgets.isEmpty {
-                    NativeOverviewCreationAction(destination: .planning, key: "New budget")
+                    creationButton("New budget")
                 }
             case .subscriptions:
                 ForEach(ledger.book?.planning.subscriptions ?? [], id: \.subscription.id) { plan in
@@ -159,7 +189,7 @@
                         )
                     }
                 }
-                NativeOverviewCreationAction(destination: .planning, key: "New subscription")
+                creationButton("New subscription")
             case .debt:
                 ForEach(ledger.book?.capital.debts ?? [], id: \.debt.id) { plan in
                     NavigationLink {
@@ -168,7 +198,7 @@
                         Text(verbatim: hidden ? Localizer(locale: locale)("Debt") : plan.debt.definition.name)
                     }
                 }
-                NativeOverviewCreationAction(destination: .capital, key: "New debt")
+                creationButton("New debt")
             case .plans:
                 NativeOverviewCreationAction(destination: .planning, key: "Open Planning")
             default: NativeOverviewCreationAction(destination: .planning, key: "Open Planning")

@@ -5,6 +5,7 @@
     import VeyrandiCore
 
     struct NativeOverviewWorkInsightEditor: View {
+        private enum SaveFailure: Equatable { case validation, save }
         let original: NativeOverviewWorkInsight?
         @Environment(ShellState.self) private var shell
         @Environment(\.nativeOverviewContentSession) private var content
@@ -19,7 +20,7 @@
         @State private var hours: String
         @State private var start: Date
         @State private var end: Date
-        @State private var rejected = false
+        @State private var failure: SaveFailure?
         @State private var initialized = false
         @State private var editRevision: Revision?
 
@@ -46,11 +47,15 @@
                     }
                 }
                 fields
-                if rejected {
+                if failure == .validation {
                     Text.shell(
-                        "The insight could not be saved. Check the name, positive earnings, paid hours and dates."
+                        "Check the name, currencies, nonnegative price, positive earnings and hours, and date order."
                     )
                     .accessibilityIdentifier("native.overview.insight.error")
+                }
+                if failure == .save {
+                    Text.shell("The insight could not be saved. Your inputs are kept.")
+                        .accessibilityIdentifier("native.overview.insight.error")
                     Button {
                         Task { await content?.load() }
                     } label: {
@@ -63,7 +68,7 @@
                             Text.shell("Review saved insight")
                         }
                         Button {
-                            editRevision = current.revision; rejected = false
+                            editRevision = current.revision; failure = nil
                         } label: {
                             Text.shell("Use current version for these inputs")
                         }
@@ -129,10 +134,10 @@
         }
 
         private func save() async {
-            guard let content, let editRevision,
-                let first = NativeFinancialDay.from(start), let last = NativeFinancialDay.from(end)
-            else {
-                rejected = true; return
+            failure = nil
+            guard let content, let editRevision else { failure = .save; return }
+            guard let first = NativeFinancialDay.from(start), let last = NativeFinancialDay.from(end) else {
+                failure = .validation; return
             }
             do {
                 let currency = try Currency(
@@ -148,9 +153,9 @@
                 if await content.saveWorkInsight(work, expectedRevision: editRevision) {
                     dismiss()
                 } else {
-                    rejected = true
+                    failure = .save
                 }
-            } catch { rejected = true }
+            } catch { failure = .validation }
         }
     }
 

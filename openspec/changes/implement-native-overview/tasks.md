@@ -2,12 +2,12 @@
 
 ## 1. Exact accepted Overview projections
 
-- [ ] 1.1 Observe behavioral red at the public Overview projection boundary for period/day/category/week/capital/upcoming results and exact shares; record commands.
+- [x] 1.1 Observe behavioral red at the public Overview projection boundary for period/day/category/week/capital/upcoming results and exact shares; record commands.
 - [ ] 1.2 Implement the deterministic projection with positive data, failure and missing-basis cases; observe the same tests green and document source semantics.
 
 ## 2. Durable layout and noncash content
 
-- [ ] 2.1 Observe behavioral red for seventeen block kinds, default order, scoped saved preferences, stale saves, trips/links and exact work equivalents; record commands.
+- [x] 2.1 Observe behavioral red for seventeen block kinds, default order, scoped saved preferences, stale saves, trips/links and exact work equivalents; record commands.
 - [ ] 2.2 Implement the protected scoped adapter and working content session/editors; verify atomic persistence, validation, relaunch, failed-save retention and owner/space isolation.
 
 ## 3. Native dashboard and navigation
