@@ -1270,6 +1270,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 [aria-checked=true]>.sw::after{transform:translateX(20px)}
 .st-sw{width:22px;height:22px;border-radius:50%;flex:none}
 .preview-sheet .st-foot{margin:-12px 16px 18px}
+.preview-sheet .body > .st-foot:first-child{margin-top:0} /* R3B-09: a help line that opens the sheet has no group above it to tuck under */
 .preview-sheet .st-foot:has(+ .st-dock){margin-bottom:30px} /* the sticky dock never covers the last footer line */
 .preview-sheet .body:has(> .st-dock){display:flex;flex-direction:column}.preview-sheet .body > .st-dock{margin-top:auto}
 .preview-sheet .body:has(> .st-dock) > :not(:first-child):not(.st-foot):not(.st-dock){margin-top:0} /* a short page still docks its button at the sheet bottom; flex margins do not collapse, so the bottom margins keep the block-layout rhythm */
@@ -6101,7 +6102,7 @@ function privateScreen() {
 }
 const sheetValue = (value) => typeof value === 'function' ? value() : value;
 /* R2F-27: a short sheet keeps its content height: the explanation of an unavailable method, and the result of an import or an export that opened on its own (a level of the Settings stack keeps the shared large detent) */
-const recFitted = (sheet) => sheet.key === 'rec:why' || (!sheet.parent && ((sheet.key === 'rec:import' && !!REC.imp && REC.imp.phase === 'done') || (sheet.key === 'rec:export' && !!REC.exp && REC.exp.phase === 'done')));
+const recFitted = (sheet) => sheet.key === 'rec:why' || ['rec:voice', 'rec:receipt', 'rec:crop', 'rec:run'].includes(sheet.key) /* R3B-14: Voice, the receipt picker and crop, and the analysis run hold a few rows and keep their content height; the review and the form stay large */ || (!sheet.parent && ((sheet.key === 'rec:import' && !!REC.imp && REC.imp.phase === 'done') || (sheet.key === 'rec:export' && !!REC.exp && REC.exp.phase === 'done')));
 const actionButton = (label, action, extra = '') => `<button type="button" data-action="${esc(action)}" ${extra}>${esc(tr(label))}</button>`;
 function sheetMarkup() {
   if (!UI.sheet) return '';
@@ -11199,7 +11200,7 @@ function recVoiceBody() {
   const st = recMethodState('voice');
   const notice = !st.ok ? recBanner(tr('Not available'), tr(st.reason), [{ label: tr('Choose a route'), action: 'rec-fix:route' }]) : '';
   const dock = listening ? recDock('', tr('Stop'), 'rec-voice-stop', false, 'rec-voice-go') : recDock(st.ok ? '' : tr(st.reason), tr('Start'), 'rec-voice-start', !st.ok, 'rec-voice-go');
-  return `${notice}${recPathMarkup('voice')}<div class="rec-voice">${disc}</div><p class="rec-ctx">${esc(recSavesTo())}</p>${dock}`; /* the sentence that plays is a review input (the Voice sample panel row) */
+  return `${notice}${listening ? '' : recPathMarkup('voice')}<div class="rec-voice">${disc}</div><p class="rec-ctx">${esc(recSavesTo())}</p>${dock}`; /* the sentence that plays is a review input (the Voice sample panel row) */
 }
 function recVoiceStart() {
   const a = REC.ai, v = REC.voice; if (!a || !v || a.phase !== 'voice' || v.state === 'listening') return;

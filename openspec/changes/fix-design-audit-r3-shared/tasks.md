@@ -9,5 +9,5 @@
 
 ## 2. Sheets
 
-- [ ] 2.1 R3B-09: the first help line of a sheet is not clipped.
-- [ ] 2.2 R3B-13, R3B-14: Voice hides the path line and Change route while it listens; Voice and the receipt picker, crop, and run keep their content height.
+- [x] 2.1 R3B-09: the first help line of a sheet is not clipped.
+- [x] 2.2 R3B-13, R3B-14: Voice hides the path line and Change route while it listens; Voice and the receipt picker, crop, and run keep their content height.
