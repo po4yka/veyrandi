@@ -16,6 +16,11 @@ public struct NativeInvestmentPriceInput: Hashable, Sendable {
     }
 }
 public struct NativeInvestmentPricePrepared: Hashable, Sendable {
+    public let original: InvestmentAsset
+    public var originalQuote: PriceObservation? { original.quotes.first { $0.id == quote.id } }
+    public var originalSelectedQuote: PriceObservation? {
+        original.quotes.first { $0.id == original.selectedQuote?.id }
+    }
     public let owner: InvestmentAsset
     public let quote: PriceObservation
     public let command: LedgerCommand
@@ -58,7 +63,7 @@ public enum NativeInvestmentPricePreparation {
                 expectedRevisions: [expected]),
             operations: [.investmentAsset(owner)], authorDeviceID: deviceID, detailedHistory: true)
         _ = try read.ledger.applying(command, at: instant)
-        return .init(owner: owner, quote: quote, command: command, expectedBasis: read.basis)
+        return .init(original: input.source, owner: owner, quote: quote, command: command, expectedBasis: read.basis)
     }
 }
 

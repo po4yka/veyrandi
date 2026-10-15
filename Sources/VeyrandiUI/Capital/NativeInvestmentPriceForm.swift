@@ -114,30 +114,7 @@
                     verbatim: hidden
                         ? String(localized: "Investment holding", bundle: .module) : pending.owner.asset.definition.name
                 )
-                LabeledContent {
-                    if hidden {
-                        Text.shell("Amounts are hidden")
-                    } else {
-                        Text(verbatim: Localizer(locale: locale).capitalAmount(pending.quote.basis.unitPrice))
-                    }
-                } label: {
-                    Text.shell("Unit price")
-                }
-                .accessibilityElement(children: .combine).accessibilityIdentifier(
-                    "native.investment.price.review.amount")
-                LabeledContent {
-                    Text(verbatim: pending.quote.basis.unitPrice.currency.code)
-                } label: {
-                    Text.shell("Price currency")
-                }
-                if let date = NativeFinancialDay.display(pending.quote.basis.financialDate) {
-                    LabeledContent {
-                        Text(date, style: .date)
-                    } label: {
-                        Text.shell("Price date")
-                    }
-                }
-                Text.shell("Manual price")
+                NativeInvestmentPriceComparison(prepared: pending, locale: locale)
                 Text.shell("Saving a price does not change quantity or account cash.").font(.footnote)
                 if failed { Text.shell(unknown ? "Save status is unknown" : "Changes were not saved") }
                 if !unknown {

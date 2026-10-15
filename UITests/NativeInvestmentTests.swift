@@ -28,7 +28,7 @@ final class NativeInvestmentTests: XCTestCase {
         create.tap()
         XCTAssertTrue(app.textFields["native.investment.name"].waitForExistence(timeout: shellTimeout))
     }
-    func testOpeningAndManualPriceKeepOriginalHoldingAndCashAfterRelaunchAndCorrection() async {
+    func testOpeningAndManualPriceKeepOriginalHoldingAndCashAfterRelaunchAndCorrection() async throws {
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)
         await createCash(in: app)
@@ -60,6 +60,7 @@ final class NativeInvestmentTests: XCTestCase {
         assertValue("native.investment.currentQuantity", includes: "10", in: app)
         assertValue("native.investment.currentCost", includes: "€100.00", in: app)
         assertValue("native.investment.currentOwnership", includes: "50%", in: app)
+        reach(app.staticTexts["No selected price"], in: app)
         XCTAssertTrue(app.staticTexts["No selected price"].exists)
         let newPrice = app.buttons["native.investment.price.new"]
         reach(newPrice, in: app); newPrice.tap()
@@ -67,7 +68,7 @@ final class NativeInvestmentTests: XCTestCase {
         let price = app.textFields["native.investment.price.amount"]
         XCTAssertTrue(price.waitForExistence(timeout: shellTimeout)); price.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout)); price.typeText("20")
-        await reviewAndSavePrice(in: app, expected: "€20.00")
+        let originalDate = try await reviewAndSavePrice(in: app, expected: "€20.00")
         assertValue("native.investment.currentValue", includes: "€100.00", in: app)
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.capital, in: app).tap()
@@ -80,7 +81,7 @@ final class NativeInvestmentTests: XCTestCase {
         let selectAll = app.menuItems["Select All"]
         XCTAssertTrue(selectAll.waitForExistence(timeout: shellTimeout)); guard selectAll.exists else { return }
         selectAll.tap(); price.typeText("25")
-        await reviewAndSavePrice(in: app, expected: "€25.00")
+        _ = try await reviewAndSavePrice(in: app, expected: "€25.00", originalDate: originalDate)
         assertValue("native.investment.currentValue", includes: "€125.00", in: app)
         assertValue("native.investment.currentQuantity", includes: "10", in: app)
         assertValue("native.investment.currentCost", includes: "€100.00", in: app)
@@ -244,22 +245,54 @@ final class NativeInvestmentTests: XCTestCase {
         XCTAssertTrue(ready); if ready { done.tap() }
     }
     private func reach(_ target: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<4 where !target.exists || !target.isHittable { app.swipeUp() }
+        if !target.exists { for _ in 0..<6 { app.swipeDown() } }
+        let viewport = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 110)
+        for _ in 0..<12 {
+            if target.exists && target.isHittable && viewport.contains(target.frame) { break }
+            let moveDown = target.exists && target.frame.minY < viewport.minY
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            let end = start.withOffset(CGVector(dx: 0, dy: moveDown ? 150 : -150))
+            start.press(forDuration: 0.05, thenDragTo: end)
+        }
         XCTAssertTrue(target.exists); XCTAssertTrue(target.isHittable)
     }
-    private func reviewAndSavePrice(in app: XCUIApplication, expected: String) async {
+    private func reviewAndSavePrice(
+        in app: XCUIApplication, expected: String, originalDate: String? = nil
+    ) async throws -> String? {
         let review = app.buttons["native.investment.price.review"]
         let ready = await waitForNativeAction(review, in: app)
-        XCTAssertTrue(ready); guard ready else { return }
+        XCTAssertTrue(ready); guard ready else { return nil }
         review.tap()
+        if expected == "€25.00" {
+            XCTAssertNotNil(originalDate)
+            reach(app.shellElement("native.investment.price.review.original.amount"), in: app)
+            assertValue("native.investment.price.review.original.amount", includes: "€20.00", in: app)
+            assertValue("native.investment.price.review.original.currency", includes: "EUR", in: app)
+            assertValue("native.investment.price.review.original.origin", includes: "Manual price", in: app)
+            assertValue(
+                "native.investment.price.review.original.selection", includes: "Selected for valuation", in: app)
+            let date = app.shellElement("native.investment.price.review.original.date")
+            reach(date, in: app); XCTAssertTrue(date.waitForExistence(timeout: shellTimeout))
+            XCTAssertEqual(date.label, originalDate)
+            attach(app, named: "Exact original selected quote20 date currency source before correction")
+        }
+        reach(app.shellElement("native.investment.price.review.amount"), in: app)
         assertValue("native.investment.price.review.amount", includes: expected, in: app)
-        attach(app, named: "Explicit reviewed manual unit price " + expected)
+        assertValue("native.investment.price.review.currency", includes: "EUR", in: app)
+        let proposedDate = app.shellElement("native.investment.price.review.date")
+        reach(proposedDate, in: app); XCTAssertTrue(proposedDate.waitForExistence(timeout: shellTimeout))
+        let dateLabel = proposedDate.label
+        if let originalDate { XCTAssertEqual(dateLabel, originalDate) }
+        assertValue("native.investment.price.review.origin", includes: "Manual price", in: app)
+        assertValue("native.investment.price.review.selection", includes: "Selected for valuation", in: app)
+        attach(app, named: "Explicit proposed manual unit price " + expected)
         let save = app.buttons["native.investment.price.save"]
         let saveReady = await waitForNativeAction(save, in: app)
-        XCTAssertTrue(saveReady); guard saveReady else { return }
+        XCTAssertTrue(saveReady); guard saveReady else { return nil }
         save.tap()
         XCTAssertTrue(app.shellElement("native.investment.price.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.investment.price.done"].tap()
+        return dateLabel
     }
     private func assertCash(in app: XCUIApplication) {
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
@@ -268,6 +301,7 @@ final class NativeInvestmentTests: XCTestCase {
     }
     private func assertValue(_ id: String, includes expected: String, in app: XCUIApplication) {
         let element = app.shellElement(id)
+        reach(element, in: app)
         XCTAssertTrue(element.waitForExistence(timeout: shellTimeout))
         let description = element.label + " " + (element.value as? String ?? "")
         XCTAssertTrue(description.contains(expected), "Actual investment readout: " + description)

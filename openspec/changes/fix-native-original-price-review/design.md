@@ -1,0 +1,2 @@
+## Original manual quote review
+The existing investment price preparation returns the immutable original owner as well as the proposed owner and quote. Native confirmation groups Original price, Previously selected price and Proposed price without live reads or financial recomputation. Exact capital formatting and existing quote origin/selection semantics are reused; hidden values and user-controlled names are projected before visible and accessible content. Retry preserves the same prepared review and command.
