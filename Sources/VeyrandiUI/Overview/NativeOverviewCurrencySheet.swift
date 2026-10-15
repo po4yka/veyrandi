@@ -1,6 +1,5 @@
 #if os(iOS)
     import SwiftUI
-    import VeyrandiApplication
 
     struct NativeOverviewCurrencySheet: View {
         let addRate: Bool

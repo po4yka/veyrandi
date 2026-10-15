@@ -266,3 +266,13 @@ evidence for the remaining inventory. The existing gate retains its slot for a
 fresh complete analysis after the actual source fix; no rule, selection, result
 verifier or expectation is changed. Native/UI behavior results above remain
 applicable; the full Simulator lane will also compile the corrected source.
+
+
+A bounded independent import review also identified three extracted UI files
+whose imports have no direct symbol use: `VeyrandiApplication` in
+`NativeOverviewCurrencySheet`, Foundation in `NativeOverviewFlowChart`, and
+`VeyrandiCore` in `NativeOverviewEntryContext`. The last file reads the
+Application-owned `NativeOverviewTripDefinition.name`; it uses no Core member.
+Those three imports were removed before the second full analyzer reaches UI.
+Formatting/strict lint pass. The full semantic and subsequent installed-app
+build must still confirm them; no semantic green is claimed from source review.
