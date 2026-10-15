@@ -8,3 +8,8 @@ Public boundary: actual NativeDataRestoreSession with real SwiftData registry, C
 ## Current Main reconstruction
 
 Integrate narrowly against Main571e1a01. Preserve current archive/provenance schemas and all Entry/notification configuration. App adds only an isolated DEBUG real-write-phase fault decorator and uses the same recovery store for Session and recovery helper. Native fixture dependencies are the observed File View bounded-navigation patch and exact discard confirmation firstMatch. These test-navigation changes are separate from product authority and cancellation.
+
+## Opening a reconciled original
+Retry, discard and result lookup may reconcile a historical accepted receipt while a different local book is selected. Preserve the immutable receipt. On explicit Open restored space, resolve its first destination by exact space and store identity from the current registry, capture current source authority, and use the existing prepareSelection/select boundary when required. Publish only a verified registry read selecting that receipt destination. Missing, deleted, foreign or changed destinations fail without mounting another book. No ledger command or restore is replayed.
+
+Public regressions use real SwiftData stores and an actual lost-ack retained preparation. After actual restore, explicitly select the original book before retry or discard, then require Open restored space to publish the receipt destination. Both source and restored financial reads and the original receipt must remain unchanged.

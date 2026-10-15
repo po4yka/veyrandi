@@ -14,3 +14,6 @@ A failed protected-intent retention keeps the original restore candidate and dis
 
 ## Impact
 UI Session/input plus Application/Persistence cancellation contract and tests. App adds only the UUID-restricted DEBUG real-store fault wrapper; no catalog/graph/device/parent-Git edits; no migration or new dependency. Existing nil-protectedInput marker format retains only opaque identity/digest.
+
+## Receipt destination follow-up
+An accepted original remains Saved after another book is selected. Explicit Open restored space selects an exact receipt destination through the checked registry selection boundary. It never opens an unrelated current selection.

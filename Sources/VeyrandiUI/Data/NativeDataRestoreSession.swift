@@ -111,8 +111,25 @@ public final class NativeDataRestoreSession {
         defer { isBusy = false }
         do {
             let current = try await services.registry.read()
-            guard current == accepted.registry, mayDisclose() else { throw DomainValidationError.conflict }
-            await onAccepted(current)
+            guard current == accepted.registry, let destination = accepted.receipt.destinations.first?.book,
+                current.books.contains(destination), mayDisclose()
+            else { throw DomainValidationError.conflict }
+            var selected = current
+            if current.selectedSpaceID != destination.spaceID {
+                guard let sourceID = current.selectedSpaceID else { throw DomainValidationError.scopeMismatch }
+                let source = try await services.source(sourceID)
+                let selection = try await services.registry.prepareSelection(
+                    spaceID: destination.spaceID, source: source.basis)
+                guard selection.registry == current, selection.target.spaceID == destination.spaceID,
+                    selection.target.storeID == destination.storeID, mayDisclose()
+                else { throw DomainValidationError.conflict }
+                selected = try await services.registry.select(selection, at: Date()).registry
+            }
+            guard selected.selectedSpaceID == destination.spaceID, selected.books.contains(destination),
+                try await services.registry.read() == selected, mayDisclose()
+            else { throw DomainValidationError.conflict }
+            self.accepted = .init(receipt: accepted.receipt, registry: selected)
+            await onAccepted(selected)
             failed = false
         } catch { failed = true }
     }

@@ -27,3 +27,7 @@ Direct protocol break: abandonRestore takes the exact original review plus curre
 - App preserves the current Entry draft-read testing wrapper, notification retry adapter, development namespace and all normal services. Only DEBUG UUID-scoped retention fault composition is added. Session and recovery use the same exact store.
 - Only three native recovery methods plus their helpers are added to existing Main NativeBackupTests. Existing cases are preserved. Separate fixture dependency: Root's observed File View bounded grid navigation, and `.firstMatch` on the exact discard-confirmation ID. No timeout increase or assertion reduction.
 - Prior composite evidence: lost-ack discard passed103.824seconds in native12; before-save native12 failed at its picker/navigation boundary and is not positive product credit. The complete fresh Main integration still needs Root's public/SDK/native checks. No worker heavy command or device action.
+
+## Exact accepted destination
+
+- Root observed real-store red for both retry and discard when another local book was selected: four wrong-destination assertions failed. The exact receipt destination now passes both cases in `recovery-integration-green.log` (77 methods, 23 suites, four bundles, terminal 0). Explicit Open selects through the checked registry boundary and re-reads the entire accepted registry. Receipt identity and financial values remain unchanged. Current Main native rerun remains pending.

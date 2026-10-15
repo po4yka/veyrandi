@@ -7,3 +7,8 @@
 ## 2. Native recovery
 - [x] Provide failed-preparation discard and original retry actions/fixtures
 - [ ] Compile and run isolated native failure journeys with Root composition
+
+## 3. Open the exact reconciled destination
+- [x] Observe real-store retry and discard failures after another book is selected
+- [x] Select and publish the exact receipt destination on explicit Open restored space
+- [x] Observe unchanged financial reads, immutable original receipt and focused regression green

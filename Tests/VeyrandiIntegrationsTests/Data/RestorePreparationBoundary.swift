@@ -13,7 +13,8 @@ extension NativeRestorePreparationAbandonmentTests {
     }
     func makeSession(
         _ fixture: RestoreRestartFixture, registry: SwiftDataLocalDataRegistry,
-        store: ObservedRestorePreparationStore
+        store: ObservedRestorePreparationStore,
+        onAccepted: @escaping @MainActor (NativeLocalRegistryRead) async -> Void = { _ in }
     ) throws -> NativeDataRestoreSession {
         let repository = try SwiftDataLedgerRepository(
             storeURL: fixture.disk.root.appending(path: "ledger.sqlite"),
@@ -27,7 +28,7 @@ extension NativeRestorePreparationAbandonmentTests {
                     store: store, encoding: NativeLocalRestoreIntentCodec(), archives: encoder,
                     backup: protection, protection: CryptoKitRestoreIntentProtection()),
                 source: { try await repository.read(spaceID: $0) }),
-            mayDisclose: { true }, onAccepted: { _ in })
+            mayDisclose: { true }, onAccepted: onAccepted)
     }
 }
 
