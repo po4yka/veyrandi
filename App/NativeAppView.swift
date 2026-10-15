@@ -21,7 +21,6 @@ struct NativeAppView: View {
     @State private var dataRestore: NativeDataRestoreSession?
     @State private var dataDeletion: NativeDataDeletionSession?
     @State private var emptyLocalRegistry = false
-    @State private var usesPersonalSpaceLabel = true
     @Environment(\.locale) private var systemLocale
     @State private var failed = false
     @State private var opening = false
@@ -70,10 +69,8 @@ struct NativeAppView: View {
             if unknown == true { invalidateFinancialMount() }
         }
         .onChange(of: interface?.value) {
-            if usesPersonalSpaceLabel {
-                shell.refreshPersonalSpace(
-                    locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale)
-            }
+            shell.refreshSpace(
+                locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale)
         }
         .onChange(of: shell.sheet) { previous, current in
             if previous == .settings, current == nil, let dataRestore, dataRestore.accepted != nil {
@@ -126,6 +123,12 @@ struct NativeAppView: View {
         var selected = configuration
         selected.selectedBook = book
         let repository = try await selected.open()
+        let acceptedSpaceRead = try await repository.ledger.read(spaceID: book.spaceID)
+        try Task.checkCancellation()
+        guard try await registry.read() == value else { throw DomainValidationError.conflict }
+        let acceptedSpace = try ShellSpace.accepted(
+            registry: value, source: acceptedSpaceRead,
+            locale: interface?.value?.displayLocale(overriding: systemLocale) ?? systemLocale)
         try await configureData(
             value, registry: registry, configuration: configuration, preferences: preferences, deliveries: deliveries)
         try Task.checkCancellation()
@@ -140,16 +143,7 @@ struct NativeAppView: View {
             planningDraftStore: repository.planningDrafts, executor: repository.executor,
             spaceID: selected.activeSpaceID, deviceID: selected.deviceID)
         let hidden = shell.amountsHidden
-        if case .current = book.location {
-            usesPersonalSpaceLabel = true
-            shell = ShellState(
-                space: .personal(
-                    locale: interface?.value?.displayLocale(overriding: systemLocale)
-                        ?? systemLocale))
-        } else {
-            usesPersonalSpaceLabel = false
-            shell = ShellState(space: .init(name: book.name))
-        }
+        shell = ShellState(space: acceptedSpace)
         shell.setAmountsHidden(hidden)
         emptyLocalRegistry = false
         localBooks = NativeLocalBooksSession(registry: registry, ledger: ledger) {

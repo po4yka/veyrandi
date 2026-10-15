@@ -233,7 +233,7 @@
             guard let cutoff = NativeFinancialDay.current(), let read = ledger.financialRead,
                 let original = try? NativeInvestmentOpeningPreparation.originalValues(source)
             else { openingUnavailable = true; return }
-            let name = shell.space.name
+            let name = shell.capturedSpace.name
             openingUnavailable = false
             openingRoute = .init(
                 input: .init(source: source, cutoff: cutoff, timeZoneIdentifier: TimeZone.current.identifier),
@@ -244,7 +244,7 @@
                 asset.asset.metadata.state.isActive
             else { metadataUnavailable = true; return }
             metadataUnavailable = false
-            metadataRoute = .init(input: .init(source: asset), basis: read.basis, spaceName: shell.space.name)
+            metadataRoute = .init(input: .init(source: asset), basis: read.basis, spaceName: shell.capturedSpace.name)
         }
         private var selected: PriceObservation? {
             guard let asset else { return nil }
@@ -270,7 +270,7 @@
         }
         private func openTrade(_ source: InvestmentHoldingPlan, side: TradeSide) {
             guard let cutoff = NativeFinancialDay.current(), ledger.financialRead != nil else { return }
-            let name = shell.space.name
+            let name = shell.capturedSpace.name
             tradeRoute = .init(
                 input: .init(
                     source: source, side: side, cutoff: cutoff, timeZoneIdentifier: TimeZone.current.identifier),

@@ -59,8 +59,8 @@ struct NativeLockLifecycleTests {
     }
 
     @Test("Authenticated unlocking does not change navigation or an existing sheet")
-    func authenticatedUnlockKeepsContext() async {
-        let shell = ShellState(space: ShellSpace(name: "Private book"))
+    func authenticatedUnlockKeepsContext() async throws {
+        let shell = ShellState(space: try acceptedShellSpace(name: "Private book"))
         shell.open(.analytics(.askAI))
         shell.present(.add)
         let session = AppLockSession(

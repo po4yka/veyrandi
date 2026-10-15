@@ -5,7 +5,7 @@
 
     #Preview("Shell") {
         let spaceID = SpaceID()
-        let state = ShellState(space: ShellSpace(name: "Personal"))
+        let state = ShellState(space: ShellSpace.personal(locale: .init(identifier: "en_US")))
         AppShell(
             state: state,
             ledger: NativeLedgerSession(
@@ -19,7 +19,7 @@
 
     #Preview("Settings with amounts hidden") {
         let spaceID = SpaceID()
-        let state = ShellState(space: ShellSpace(name: "Personal"))
+        let state = ShellState(space: ShellSpace.personal(locale: .init(identifier: "en_US")))
         state.setAmountsHidden(true)
         return SheetScaffold { SettingsSheet() }
             .shellEnvironment(state)

@@ -10,7 +10,7 @@ struct NativeInterfaceShellTests {
         shell.open(route)
         shell.present(.settings)
         shell.setAmountsHidden(true)
-        shell.refreshPersonalSpace(locale: Locale(identifier: "ru_RU"))
+        shell.refreshSpace(locale: Locale(identifier: "ru_RU"))
         #expect(shell.space == .personal(locale: Locale(identifier: "ru_RU")))
         #expect(shell.selection == .transactions)
         #expect(shell.path(for: .transactions) == [route])

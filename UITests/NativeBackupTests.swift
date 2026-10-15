@@ -96,6 +96,62 @@ final class NativeBackupTests: XCTestCase {
         add(projection)
     }
 
+    func testHiddenRestoredSpaceUsesAcceptedOrdinalAcrossChromeAndEntry() async {
+        let arguments = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        let app = launchShell(arguments)
+        let savedName = "€500 household private"
+        await createVerifiedLocalBackup(in: app)
+        let restore = app.buttons["native.data.restore.open"]
+        for _ in 0..<8 where !restore.isHittable { app.swipeDown() }
+        let restoreReady = await waitForNativeAction(restore, in: app)
+        XCTAssertTrue(restoreReady); guard restoreReady else { return }; restore.tap()
+        guard await prepareOriginalRestore(in: app, name: savedName) else { return }
+        let confirm = app.buttons["native.data.restore.confirm"]
+        for _ in 0..<8 where !confirm.isHittable { app.swipeUp() }
+        let confirmReady = await waitForNativeAction(confirm, in: app)
+        XCTAssertTrue(confirmReady); guard confirmReady else { return }; confirm.tap()
+        XCTAssertTrue(app.shellElement("native.data.restore.saved").waitForExistence(timeout: shellTimeout))
+        let open = app.buttons["native.data.restore.openAccepted"]
+        let openReady = await waitForNativeAction(open, in: app)
+        XCTAssertTrue(openReady); guard openReady else { return }; open.tap()
+        let avatar = app.buttons["shell.toolbar.avatar"]
+        XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(avatar.label.contains(savedName))
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let hide = app.switches["shell.settings.amounts"]
+        XCTAssertTrue(hide.waitForExistence(timeout: shellTimeout)); setShellSwitch(hide, to: "1")
+        XCTAssertEqual(hide.value as? String, "1"); app.buttons["shell.sheet.close"].tap()
+        XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(avatar.label, "Settings · Local space 2")
+        XCTAssertFalse(app.staticTexts[savedName].exists)
+        XCTAssertTrue(app.staticTexts["Local space 2"].firstMatch.exists)
+        let root = XCTAttachment(screenshot: app.screenshot())
+        root.name = "Hidden actual restored-space root and neutral ordinal avatar"
+        root.lifetime = .keepAlways; add(root)
+        app.buttons["shell.toolbar.add"].tap()
+        XCTAssertTrue(app.shellElement("native.entry.chooser").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.staticTexts["Local space 2"].firstMatch.exists)
+        XCTAssertFalse(app.staticTexts[savedName].exists)
+        app.buttons["native.entry.manual"].tap()
+        XCTAssertTrue(app.shellElement("native.entry.form").waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(app.shellElement("native.entry.space").label, "Local space 2")
+        app.buttons["native.entry.cancel"].tap()
+        app.buttons["Discard draft"].tap()
+        let returned = await waitForNativeAction(avatar, in: app)
+        XCTAssertTrue(returned); guard returned else { return }
+        XCTAssertFalse(app.shellElement("native.entry.form").exists)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        XCTAssertFalse(app.staticTexts[savedName].exists)
+        XCTAssertTrue(hide.waitForExistence(timeout: shellTimeout)); setShellSwitch(hide, to: "0")
+        XCTAssertEqual(hide.value as? String, "0"); app.buttons["shell.sheet.close"].tap()
+        XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(avatar.label.contains(savedName))
+        app.terminate(); app.launchArguments = arguments; app.launch()
+        XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(avatar.label.contains(savedName))
+        let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+            .firstMatch
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(account.label.contains("€500.00"))
+    }
+
     func prepareOriginalRestore(in app: XCUIApplication, name destinationName: String) async -> Bool {
         guard chooseOriginalBackup(in: app) else { return false }
         let name = app.textFields["native.data.restore.name"]

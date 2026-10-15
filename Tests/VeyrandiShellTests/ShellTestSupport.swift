@@ -10,5 +10,5 @@ let russianLocale = Locale(identifier: "ru_RU")
 /// A fresh shell state with a synthetic space. Each test makes its own state.
 @MainActor
 func makeShellState() -> ShellState {
-    ShellState(space: ShellSpace(name: "Personal"))
+    ShellState(space: ShellSpace.personal(locale: .init(identifier: "en_US")))
 }

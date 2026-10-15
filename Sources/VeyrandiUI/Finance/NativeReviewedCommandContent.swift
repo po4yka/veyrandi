@@ -106,7 +106,7 @@
             case .success(let prepared):
                 if let prepared {
                     NativeInvestmentMetadataFacts(
-                        value: prepared, locale: locale, spaceName: shell.space.name, accepted: false)
+                        value: prepared, locale: locale, spaceName: shell.capturedSpace.name, accepted: false)
                 } else {
                     retainedQuote(value)
                 }
@@ -267,14 +267,14 @@
                     value: value,
                     originalAccount: value.review.source.position.account.flatMap { reference in
                         ledger.book?.accounts.first { $0.id == reference.id }
-                    }, locale: locale, spaceName: shell.space.name)
+                    }, locale: locale, spaceName: shell.capturedSpace.name)
             } else {
                 Text.shell("Unavailable")
             }
         }
         @ViewBuilder private func trade() -> some View {
             if let value = recoveredTrade {
-                NativeInvestmentTradeFacts(value: value, locale: locale, spaceName: shell.space.name)
+                NativeInvestmentTradeFacts(value: value, locale: locale, spaceName: shell.capturedSpace.name)
             } else {
                 Text.shell("Unavailable")
             }

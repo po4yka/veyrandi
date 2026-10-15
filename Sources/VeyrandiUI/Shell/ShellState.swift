@@ -24,7 +24,11 @@ public final class ShellState {
         }
     }
     public private(set) var amountsHidden: Bool
-    public private(set) var space: ShellSpace
+    private var originalSpace: ShellSpace
+    /// Generic chrome and scope labels always read the current privacy projection.
+    public var space: ShellSpace { originalSpace.projected(hidden: amountsHidden) }
+    /// Review facts capture original presentation and retain their existing hidden-mode guard.
+    public var capturedSpace: ShellSpace { originalSpace }
     private(set) var sheetFocusReturn: ShellSheetFocusReturn?
     private var pendingSheetFocusReturn: ShellSheetFocusReturn?
 
@@ -42,12 +46,12 @@ public final class ShellState {
         self.paths = [:]
         self.sheet = nil
         self.amountsHidden = false
-        self.space = space
+        self.originalSpace = space
     }
 
-    /// Refreshes the built-in private-space label without replacing navigation or draft state.
-    public func refreshPersonalSpace(locale: Locale) {
-        space = .personal(locale: locale)
+    /// Refreshes localized presentation while preserving accepted identity, navigation and privacy.
+    public func refreshSpace(locale: Locale) {
+        originalSpace = originalSpace.localized(locale: locale)
     }
 
     /// The stack of one destination.
