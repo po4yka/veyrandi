@@ -4,6 +4,7 @@ import pathlib
 import re
 import unittest
 
+from test_mockup_design_audit_p1 import chrome_page
 from test_root_mockup_p1 import browser
 from test_root_mockup_signature import MOCKUP, chrome_cases
 
@@ -118,6 +119,51 @@ return {cur: getComputedStyle(cur.querySelector('span')).fontWeight, other: getC
   curPath: cur.querySelector('svg path').getAttribute('d').length, otherPath: other.querySelector('svg path').getAttribute('d').length};""") for mode in ('light', 'dark')]
         for data in chrome_cases(cases):
             self.assertEqual((data['cur'], data['other']), ('600', '500'))
+
+
+UNNAMED_MASKS = """
+const phrase = document.documentElement.lang === 'ru' ? 'Суммы скрыты' : 'Amounts are hidden';
+const out = [];
+const walker = document.createTreeWalker(document.querySelector('.app'), NodeFilter.SHOW_TEXT);
+for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+  if (!/••/.test(t.textContent)) continue;
+  const el = t.parentElement;
+  if (el.closest('[aria-hidden="true"]')) continue;
+  const named = el.closest('[aria-label]');
+  if (!named || !named.getAttribute('aria-label').includes(phrase) || /••/.test(named.getAttribute('aria-label'))) out.push(t.textContent.trim().slice(0, 40) + ' | ' + el.className);
+}
+return out;"""
+
+
+class CalendarHiddenModeTests(unittest.TestCase):
+    """R2S-04 and R2S-05: in hidden mode every masked amount is spoken as 'Amounts are hidden', and the largest day, a rank derived from amounts, is not named."""
+
+    def test_day_cells_and_masked_amounts_say_that_amounts_are_hidden(self):
+        for lang in ('en', 'ru'):
+            for view in ('planned', 'recorded'):
+                with self.subTest(lang=lang, view=view):
+                    data = chrome_page('upcoming-calendar.html', f'view={view}&hidden=1&lang={lang}', """
+const phrase = '%s';
+const cells = [...document.querySelectorAll('button.c[data-day]')].map((c) => c.getAttribute('aria-label')).filter((l) => /\\d/.test(l));
+const busy = cells.filter((l) => !/(nothing|ничего|past day|прошедш|операций нет)/i.test(l));
+const rows = [...document.querySelectorAll('.row[aria-label]')].map((r) => r.getAttribute('aria-label'));
+return {busy, leaks: busy.filter((l) => /•/.test(l)).concat(rows.filter((l) => /•/.test(l))), phrased: busy.every((l) => l.includes(phrase)), count: busy.length};""" % ('Amounts are hidden' if lang == 'en' else 'Суммы скрыты'))
+                    self.assertGreater(data['count'], 3)
+                    self.assertEqual(data['leaks'], [])
+                    self.assertTrue(data['phrased'], data['busy'][:2])
+                    unnamed = chrome_page('upcoming-calendar.html', f'view={view}&hidden=1&lang={lang}', 'document.documentElement.lang = "%s";' % lang + UNNAMED_MASKS)
+                    self.assertEqual(unnamed, [], 'a masked amount needs the name "Amounts are hidden"')
+
+    def test_recorded_hidden_drops_the_largest_day_and_keeps_the_day_count(self):
+        for lang, largest, days in (('en', 'Largest day', 'Days with records'), ('ru', 'Самый крупный день', 'Дни с операциями')):
+            with self.subTest(lang=lang):
+                data = chrome_page('upcoming-calendar.html', f'view=recorded&hidden=1&lang={lang}', """
+return {figs: [...document.querySelectorAll('.lead .figs .f')].map((f) => f.textContent.replace(/\\s+/g, ' ').trim()), lead: document.querySelector('.lead').textContent};""")
+                self.assertNotIn(largest, data['lead'])
+                self.assertEqual(len(data['figs']), 1)
+                self.assertIn(days.split()[0], data['figs'][0])
+        shown = chrome_page('upcoming-calendar.html', 'view=recorded&lang=en', "return document.querySelector('.lead .figs').textContent;")
+        self.assertIn('Largest day', shown, 'shown amounts keep the fact')
 
 
 WORDS = """

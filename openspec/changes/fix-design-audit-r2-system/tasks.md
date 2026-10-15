@@ -18,8 +18,8 @@
 
 ## 4. Upcoming calendar hidden mode
 
-- [ ] 4.1 R2S-04: hidden mode speaks "Amounts are hidden" for day cells and masked amounts.
-- [ ] 4.2 R2S-05: hidden mode drops the Largest day fact.
+- [x] 4.1 R2S-04: hidden mode speaks "Amounts are hidden" for day cells and masked amounts.
+- [x] 4.2 R2S-05: hidden mode drops the Largest day fact.
 
 ## 5. Close
 

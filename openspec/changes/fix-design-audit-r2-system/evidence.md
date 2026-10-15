@@ -33,3 +33,10 @@ Entries are added with each commit.
 - Red: `SelectedTabCueTests.test_selected_tab_draws_the_filled_symbol_and_the_others_the_outline` failed on the unchanged file (every item drew the filled variant, so selected and unselected paths were equal, and Planning had no heavier symbol). Green after the change; `test_selected_tab_label_is_heavier_in_a_palette_without_a_hue` checks the 600 against 500 label in Graphite, light and dark.
 - Render: `tab-graphite-light.png` (Planning selected in Graphite, light): the other four items are outlines, Planning is the heavier outline with the 600 label and the lens. Slate, Sage, and Stone keep the tint on the selected item (owner decision 1).
 - Not run: Graphite dark and the other palettes in a render (the cue is in the symbol and the weight, not in a color); VoiceOver reads `aria-current="page"`, unchanged.
+
+### R2S-04, R2S-05: calendar hidden mode (tasks 4.1, 4.2)
+
+- Red: `CalendarHiddenModeTests` failed on the unchanged file. R2S-04: the tile label read "Tuesday 1 September, 1 planned, €••••" (EN) and "вторник, 1 сентября, 1 плановый платёж, •••• €" (RU) in Planned and Recorded, and masked amounts in the day headers, the rows, and the Handled and Still to come figures had no name. R2S-05: the Recorded lead showed "Largest day €•••• · 1 Sep" in hidden mode.
+- Green after the change (all subtests: EN and RU, Planned and Recorded). With amounts shown the Largest day fact is unchanged (asserted).
+- Decision (R2S-05): the audit marks its own confidence medium because DESIGN.md does not name this fact. The fact names the day with the biggest total, a rank derived from amounts, and section 12 hides derived ranks, so it is dropped in hidden mode and the day count stays.
+- Not run: VoiceOver, the calendar sheets in hidden mode (covered by the 2026-10-14 checks), a render of the hidden lead (the change removes one figure).

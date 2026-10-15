@@ -441,6 +441,14 @@ Sources: `openspec/changes/archive/2026-10-15-rebuild-color-system/design.md` D1
 - Checks: `test_mockup_color_followups.py` (`CalendarPriceChangeTests` red, then green; the calendar guard in `StandaloneTextActionTests` finds no unshaped text action in 9 states), the `test_upcoming_*.py` modules and `test_mockup_design_audit_p2_calendar.py`, `color_tokens.py --check` (exit 0), and `token-matrix.py --gate` (0 failures). Headless Chrome screenshots of Cost views, light and dark, Slate and Graphite.
 - Unrun: real `prefers-contrast` emulation, Safari, and native rendering.
 
+## Design audit round 2: hidden mode (R2S-04, R2S-05, 2026-10-15)
+
+Sources: `plans/design-audit-2026-10-15.md` (report R2S), DESIGN.md section 12.
+
+- **Spoken values (R2S-04).** A day tile with items speaks "Amounts are hidden" in place of the day total ("Tuesday 1 September, 1 planned, Amounts are hidden"; RU «Суммы скрыты»). Every masked amount drawn as text (a day total, a row amount, the Handled and Still to come figures, the Recorded largest-day figure when shown) is a `role="img"` span named "Amounts are hidden" (`m()`), so VoiceOver reads one phrase, not the dots. The accessible name of a planned row uses the same phrase in place of its amount. Native: `.accessibilityLabel` on the masked `Text`, with the shared hidden phrase.
+- **Largest day (R2S-05).** Recorded in hidden mode does not show the Largest day fact: it names the day with the biggest total, a rank derived from amounts, and section 12 hides facts derived from amounts. The fact "Days with records 20 of 24" stays (a count). With amounts shown, the fact is unchanged.
+- Checks: `CalendarHiddenModeTests` in `tools/tests/test_mockup_design_audit_r2_system.py` (red, then green): tile and row labels in Planned and Recorded, EN and RU, with no dots in a label and no masked text without the phrase; the Recorded lead in hidden mode. Unrun: VoiceOver, and the sheets in hidden mode (the 2026-10-14 section covers them).
+
 ## 2026-10-15 planned rows
 
 Source: the owner decision 13 of 2026-10-15 (DESIGN.md section 5), which replaces the

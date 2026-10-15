@@ -651,7 +651,9 @@ function fmt(v) {
 }
 /* a whole amount without zero cents: "€50" / "50 €" */
 const whole = (text) => text.replace(/[.,]00(?=\D*$)/, '');
-const m = (v) => `<span class="tab">${fmt(v)}</span>`;
+/* a masked amount is spoken as one phrase, not as dots (DESIGN.md section 12, R2S-04) */
+const m = (v) => (S.hidden ? `<span class="tab" role="img" aria-label="${esc(tr('Amounts are hidden'))}">${fmt(v)}</span>` : `<span class="tab">${fmt(v)}</span>`);
+const spokenAmount = (v) => (S.hidden ? tr('Amounts are hidden') : fmt(v));
 /* Hero figure: Geist Bold digits; the currency at 0.58 of the digits in the caption color (DESIGN.md §2). */
 const hero = (v) => { const n = Math.abs(v).toLocaleString(S.lang === 'ru' ? 'ru-RU' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const digits = S.hidden ? HID : n;
@@ -983,7 +985,7 @@ function grid(items) {
     const first = c.items[0];
     const marks = k ? `${disc(first)}${k > 1 ? `<span class="cnt">+${k - 1}</span>` : ''}` : '';
     const tint = k ? ` tint" style="--bc:${tileColor(first)}` : '';
-    const what = k ? `, ${ring ? count(k, ['planned', 'planned'], ['плановый платёж', 'плановых платежа', 'плановых платежей']) : count(k, ['recorded', 'recorded'], ['операция', 'операции', 'операций'])}, ${fmt(sum(c.items))}` : `, ${tr(ring ? 'nothing planned' : 'nothing recorded')}`;
+    const what = k ? `, ${ring ? count(k, ['planned', 'planned'], ['плановый платёж', 'плановых платежа', 'плановых платежей']) : count(k, ['recorded', 'recorded'], ['операция', 'операции', 'операций'])}, ${spokenAmount(sum(c.items))}` : `, ${tr(ring ? 'nothing planned' : 'nothing recorded')}`;
     /* a planned day before today with no item is a dimmed inactive tile (root "Calendar tiles") */
     if (ring && !k && c.d < TODAY.d) return `<button type="button" class="c past" data-day="${c.d}" disabled aria-label="${esc(`${dayLong(c.d)}, ${tr('past day')}`)}"><span class="n">${c.d}</span></button>`;
     const sel = c.d === S.day;
@@ -1000,13 +1002,14 @@ function lead() {
     const handled = items.filter((x) => x.d < TODAY.d), left = items.filter((x) => x.d >= TODAY.d);
     const n = (k) => count(k, ['item', 'items'], ['позиция', 'позиции', 'позиций']);
     cap = `${tr('Planned')} · ${monthName(MONTH.m)} · <b>${count(items.length, ['occurrence', 'occurrences'], ['платёж', 'платежа', 'платежей'])}</b>`;
-    figs = [[tr('Handled'), `${fmt(sum(handled))} · ${n(handled.length)}`], [tr('Still to come'), `${fmt(sum(left))} · ${n(left.length)}`]];
+    figs = [[tr('Handled'), `${m(sum(handled))} · ${n(handled.length)}`], [tr('Still to come'), `${m(sum(left))} · ${n(left.length)}`]];
   } else {
     const days = Object.entries(byDay(items));
     const top = days.map(([d, xs]) => [d, sum(xs)]).sort((a, b) => b[1] - a[1])[0];
     const through = Math.max(TODAY.d, ...items.map((x) => x.d));
     cap = `${tr('Recorded expense')} · 1–${through} ${monthShort(MONTH.m)} · <b>${count(items.length, ['record', 'records'], ['операция', 'операции', 'операций'])}</b>`;
-    figs = [[tr('Largest day'), `${fmt(top[1])} · ${dDay(MONTH.year, MONTH.m, +top[0])}`], [tr('Days with records'), msg('ofDays', { n: days.length, total: through })]];
+    figs = [[tr('Largest day'), `${m(top[1])} · ${dDay(MONTH.year, MONTH.m, +top[0])}`], [tr('Days with records'), msg('ofDays', { n: days.length, total: through })]];
+    if (S.hidden) figs.shift(); /* the largest day is a rank derived from amounts, so hidden mode does not name it (R2S-05); the count of days stays */
   }
   return `<div class="lead">
     <div class="trow"><div class="tt"><h1>${tr('Upcoming')}</h1><div class="sub">${tr('Personal')}</div></div><span class="sp"></span>${stepper(`${monthShort(MONTH.m)} ${MONTH.year}`)}</div>
@@ -1026,10 +1029,10 @@ function dayList() {
   const group = (d) => {
     const xs = map[d];
     const rows = xs.map((x) => (S.view === 'planned'
-      ? row({ lead: glyph(x.c, { ring: true, b: x.b }), t: esc(x.n), s: `${catName(x.c)}${x.d < TODAY.d ? ` · ${tr('Handled')}` : x.kind === 'renews' ? ` · ${tr('Renews')}` : ''}`, spoken: x.d < TODAY.d || x.kind === 'renews' ? '' : [x.n, catName(x.c), tr('Planned, not paid'), String(m(x.v)).replace(/<[^>]*>/g, '')].join(', '), amt: m(x.v), sub: x.kind === 'renews' ? subId(x.n) : '' })
+      ? row({ lead: glyph(x.c, { ring: true, b: x.b }), t: esc(x.n), s: `${catName(x.c)}${x.d < TODAY.d ? ` · ${tr('Handled')}` : x.kind === 'renews' ? ` · ${tr('Renews')}` : ''}`, spoken: x.d < TODAY.d || x.kind === 'renews' ? '' : [x.n, catName(x.c), tr('Planned, not paid'), spokenAmount(x.v)].join(', '), amt: m(x.v), sub: x.kind === 'renews' ? subId(x.n) : '' })
       : row({ lead: glyph(x.c, { b: x.b }), t: esc(x.n), s: `${catName(x.c)} · ${esc(x.a)}${x.d > TODAY.d ? ` · ${tr('Dated after today')}` : ''}`, amt: m(x.v), sub: x.c === 'subs' ? subId(x.n) : '' }))).join('');
     const tod = d === TODAY.d ? `<span class="tod">${tr('Today')}</span>` : '';
-    return `<div class="dg${d === S.day ? ' sel' : ''}" id="day-${d}"><div class="gh"><b>${tod}${dayLabel(d)}</b><span class="tab">${fmt(sum(xs))}</span></div><div class="rows">${rows}</div></div>`;
+    return `<div class="dg${d === S.day ? ' sel' : ''}" id="day-${d}"><div class="gh"><b>${tod}${dayLabel(d)}</b>${m(sum(xs))}</div><div class="rows">${rows}</div></div>`;
   };
   return `<div class="page">${S.view === 'planned' ? costCard() : ''}${S.view === 'planned' ? `<p class="list-cap">${esc(tr('Planned payments are not paid yet'))}</p>` : ''}<section class="sec" aria-label="${msg('daysOf', { month: monthName(MONTH.m) })}">${days.map(group).join('')}</section></div>`;
 }
@@ -1108,7 +1111,7 @@ function forecast() {
 function costCard() {
   const xs = renewals(), month = xs.reduce((t, x) => t + x.c100, 0);
   return `<section class="sec subcost" id="subcost" aria-labelledby="subcost-h">
-    <div class="sh"><h2 id="subcost-h">${msg('subsIn', { month: monthName(MONTH.m) })}</h2><span class="sp"></span><span class="v">${fmtc(month)}</span></div>
+    <div class="sh"><h2 id="subcost-h">${msg('subsIn', { month: monthName(MONTH.m) })}</h2><span class="sp"></span><span class="v"${S.hidden ? ` role="img" aria-label="${esc(tr('Amounts are hidden'))}"` : ''}>${fmtc(month)}</span></div>
     <p class="cap3">${count(xs.length, ...SUBSC)} · ${tr('all monthly')}</p>
     ${rvLinks()}
   </section>`;
