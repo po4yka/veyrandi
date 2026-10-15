@@ -7757,6 +7757,7 @@ const stCanExport = () => ['Owner', 'Administrator'].includes(stRole());
 const stCanDelete = () => stRole() === 'Owner' && !isReadOnly() && stSpace().id !== 'personal'; /* Personal is app-owned and stays */
 const stLimitLine = () => stRole() === 'Viewer' ? msg('stViewerLine', { role: tr(stRole()) }) : tr('Read-only space. Ask the owner for edit access.');
 Object.assign(MESSAGES, { stReadOnlyStatus: ['Read-only space. Your role is {role}.', 'Пространство только для чтения. Ваша роль: {role}.'] }); /* R2F-07: the first two sentences of stViewerLine */
+Object.assign(RU_COPY, { 'Ask the owner for edit access.': 'Попросите у владельца доступ на изменение.' });
 const stReadOnlyStatus = () => stRole() === 'Viewer' ? msg('stReadOnlyStatus', { role: tr(stRole()) }) : tr('Read-only space'); /* the Read-only review option keeps the plain label */
 const stName = (sp) => sp.name ?? L10N[S.lang].space; /* Personal is app copy; a typed name stays exactly as entered (DESIGN.md §2) */
 const stGraphemes = (t) => typeof Intl !== 'undefined' && Intl.Segmenter ? Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(t), (x) => x.segment) : Array.from(t); /* a flag or a ZWJ emoji is one grapheme; Array.from alone would split it */
@@ -7948,11 +7949,11 @@ function stConflict() {
   return { anna, record: msg('stRecordIn', { title: hiddenAmounts ? '••••' : tr('Rent'), space }) };
 }
 function stSyncPage() {
-  const c = stConflict(), version = (who, v) => stCell(who, { raw: true, pad: true, sub: esc(tr('Amount')), value: m(v) });
+  const c = stConflict(), version = (who, v, time) => stCell(who, { raw: true, pad: true, sub: msg('stConflictRow', { was: m(1150), date: esc(`${stDate('2026-09-23')}, ${time}`) }), value: m(v) }); /* R2F-26: the choice is financial, so each side shows the value both started from and when it changed */
   const done = ST.resolved && `<div class="cell" id="st-resolved" role="status" tabindex="-1"><span class="ic" aria-hidden="true"></span><span class="k">${esc(msg(ST.resolved === 'anna' ? 'stKeptOther' : 'stKeptMine', { name: c.anna, record: c.record }))}</span></div>`;
   const status = { synced: [stCell('Up to date', { icon: 'checkmark.icloud', sub: esc(msg('stSyncedLine', { date: stDate('2026-09-24') })) }), done],
     offline: [stCell('Offline', { icon: 'icloud.slash', sub: esc(tr('2 changes wait on this iPhone. They sync when the connection returns.')) }), ...stQueueRows()],
-    conflict: [stCell('1 change needs review', { icon: 'exclamationmark.icloud', sub: esc(msg('stConflictSub', { record: c.record, name: c.anna })) }), version(esc(tr('You')), 1250), version(esc(c.anna), 1200)] }[ST.sync];
+    conflict: [stCell('1 change needs review', { icon: 'exclamationmark.icloud', sub: esc(msg('stConflictSub', { record: c.record, name: c.anna })) }), version(esc(tr('You')), 1250, '18:10'), version(esc(c.anna), 1200, '18:32')] }[ST.sync];
   const foot = esc(tr('Financial data syncs end-to-end encrypted. Local records stay usable offline.'));
   const sync = stGroup('', [stCell('iCloud sync', { icon: 'icloud', toggle: ST.icloud, action: 'st-sync-toggle' })]);
   if (!ST.icloud) return stGroup(esc(tr('Status')), [stCell('Sync is off', { icon: 'icloud.slash', sub: esc(tr('Changes stay on this iPhone until you turn sync on.')) })]) + sync + stSyncRest();
@@ -8046,9 +8047,10 @@ function stAiConsent(route) {
 function stMembersPage() {
   const sp = stSpace(), rw = !isReadOnly(), owner = rw && stRole(sp) === 'Owner', inviter = rw && ['Owner', 'Administrator'].includes(stRole(sp)); /* ST_RIGHTS: an Administrator can invite; only the Owner changes roles */
   if (!sp.shared) return stGroup('', [stCell('You', { lead: stMark({ id: 'you' }), sub: esc(tr('Owner')) })], { foot: esc(msg('stPrivateFoot', { space: stName(sp) })) }) + (stPersist() ? stGroup('', [stCell('New shared space', { icon: 'person.badge.plus', cls: 'action', action: 'st-new' })]) : '');
-  const members = sp.members.map((m) => stCell(m.id === 'you' ? tr('You') : esc(m.name), { raw: true, lead: stMark(m), sub: esc(`${tr(m.role)} · ${tr(ST_RIGHTS[m.role])}`), action: owner && m.id !== 'you' ? 'st-role:' + m.id : undefined }));
+  const members = sp.members.map((m) => stCell(m.id === 'you' ? tr('You') : esc(m.name), { raw: true, lead: stMark(m), sub: esc(tr(m.role)) /* R2F-21: the rights of a role sit on the role page, once */, action: owner && m.id !== 'you' ? 'st-role:' + m.id : undefined }));
   const invites = sp.invites.map((x) => stCell('Invitation link', { icon: 'link', sub: esc(msg('stInviteLine', { role: tr(x.role), date: stDate(x.expires), n: x.n })), action: inviter ? 'st-revoke:' + x.id : undefined, chev: false, aria: inviter ? msg('stRevokeLabel', { role: tr(x.role), date: stDate(x.expires), n: x.n }) : undefined }));
-  return stGroup(esc(tr('Members')), members) + stGroup(esc(tr('Invitations')), [...invites, inviter && stCell('Invite someone', { icon: 'person.badge.plus', cls: 'action', action: 'st-invite' })], { foot: esc(tr('Members see only this space. Their personal spaces stay private.')) })
+  const foot = esc(tr('Members see only this space. Their personal spaces stay private.'));
+  return stGroup(esc(tr('Members')), members, inviter ? {} : { foot }) + (inviter ? stGroup(esc(tr('Invitations')), [...invites, stCell('Invite someone', { icon: 'person.badge.plus', cls: 'action', action: 'st-invite' })], { foot }) : '') /* R2F-21: a person who cannot invite sees no invitation links */
     + stGroup('', [stCell(esc(msg('stLeave', { space: stName(sp) })), { raw: true, cls: 'danger', action: 'st-leave' })]);
 }
 const stRoleTitle = (id) => msg('stRoleTitle', { name: stSpace().members.find((x) => x.id === id)?.name ?? '' });
@@ -8082,7 +8084,7 @@ function stJoinCheck(link) { /* an offline validator: only the fixture token stu
 }
 function stJoinPage() {
   const j = ST.join || (ST.join = { link: '', state: 'input' }), bad = ST_JOIN_NOTE[j.state];
-  const result = bad ? `<div class="st-join-result"><${j.state === 'empty' ? 'p class="error"' : 'div class="banner"'} id="st-join-error" role="alert">${j.state === 'empty' ? esc(tr(bad)) : `<b>${esc(tr(ST_JOIN_TITLE[j.state]))}</b><br>${esc(tr(bad))}`}</${j.state === 'empty' ? 'p' : 'div'}></div>` : j.state === 'preview' ? `<div class="st-join-result"><div class="st-invite"><b>Studio</b><span>${esc(msg('stJoinPreview', { name: 'Lev', role: tr('Viewer') }))}</span><span>${esc(tr(ST_RIGHTS.Viewer))}</span><span>${esc(tr('Your personal spaces stay private.'))}</span><span>${esc(msg('stJoinChecked', { host: 'veyrandi://join', tail: j.tail }))}</span></div><div class="preview-actions"><button type="button" class="primary" data-action="st-join-accept">${esc(tr('Join'))}</button><button type="button" data-action="close">${esc(tr('Decline'))}</button></div></div>` : '';
+  const result = bad ? `<div class="st-join-result"><${j.state === 'empty' ? 'p class="error"' : 'div class="banner"'} id="st-join-error" role="alert">${j.state === 'empty' ? esc(tr(bad)) : `<b>${esc(tr(ST_JOIN_TITLE[j.state]))}</b><br>${esc(tr(bad))}`}</${j.state === 'empty' ? 'p' : 'div'}></div>` : j.state === 'preview' ? `<div class="st-join-result"><div class="st-invite"><b>Studio</b><span>${esc(msg('stJoinAs', { role: tr('Viewer') }))}</span><span>${esc(tr(ST_RIGHTS.Viewer))}</span><span>${esc(msg('stJoinPreview', { name: 'Lev' }))}</span><span>${esc(tr('Your personal spaces stay private.'))}</span></div><div class="preview-actions"><button type="button" class="primary" data-action="st-join-accept">${esc(tr('Join'))}</button><button type="button" data-action="close">${esc(tr('Decline'))}</button></div></div>` : '';
   return `${result}<label class="st-field">${esc(tr('Invitation link'))}<input id="st-join-link" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="url" value="${esc(j.link)}"${bad ? ' aria-invalid="true" aria-describedby="st-join-error"' : ''}></label><p class="help st-links">${esc(tr('Paste the link that a member sent. You see the space and your role before you join.'))}</p><div class="preview-actions"><button type="button"${j.state === 'preview' ? '' : ' class="primary"'} data-action="st-join-preview">${esc(tr('Preview'))}</button></div>`;
 }
 function stCategoriesPage() {
@@ -8163,7 +8165,7 @@ function stSpaceScreen() {
   const sp = stSpace(); if (S.screen === 'capital' && stAccts(sp).length) return stCapitalScreen(sp);
   if (recSpaceHas(sp)) return recSpaceScreen(sp); /* LANE:records */
   const name = stName(sp), kind = S.screen === 'capital' ? 'Accounts' : S.screen === 'planning' ? 'Plans' : 'Records', rw = !isReadOnly();
-  const body = !rw ? stLimitLine() : sp.shared ? msg('stEmptyShared', { space: name }) : msg('stEmptyPrivate', { space: name });
+  const body = !rw ? tr('Ask the owner for edit access.') /* the status line under the space label already says read-only and the role (R2F-07) */ : sp.shared ? msg('stEmptyShared', { space: name }) : msg('stEmptyPrivate', { space: name });
   const acts = rw ? (S.screen === 'capital' ? actCapsule(tr('Add account'), 'add-account') : actCapsule(T('add'), 'add')) + (['overview', 'transactions'].includes(S.screen) ? actCapsule(tr('Import a bank file'), 'st-na:Import a bank file') : '') : ''; /* the toolbar Add stays the one prominent action; Members lives in More and Settings */
   return `<div class="lead">${trow(T(S.screen), '')}<div class="st-empty"><span class="ei">${sf(sp.shared ? 'person.2' : 'tray')}</span><h2>${esc(msg('stEmpty' + kind, { space: name }))}</h2><p>${esc(body)}</p>${stFresh(sp) ? `<p>${esc(msg('stFreshAcct', { name: ST.personalSetup.name, type: tr(ST_TYPES[ST.personalSetup.type]), amount: fmt(ST.personalSetup.balance, ST.personalSetup.cur) }))}</p>` : ''}${acts ? `<div class="acts">${acts}</div>` : ''}</div></div>`;
 }
@@ -8582,7 +8584,7 @@ Object.assign(ACTION_HANDLERS, {
     d.done = true; stCreateSpace(name, d.shared);
   },
   'st-join': (_a, el) => { if (!stPersist()) return false; ST.join = { link: '', state: 'input' }; stOpenSheet(() => tr('Join with an invitation'), stJoinPage, el, 'st-join'); },
-  'st-join-preview': () => { const link = document.getElementById('st-join-link')?.value || '', j = ST.join; j.link = link; j.state = stJoinCheck(link); j.tail = (ST_JOIN_LINK.exec(link.trim())?.[1] || '').slice(-6); stRefresh(j.state === 'preview' ? 'st-join-accept' : 'st-join-preview'); if (j.state !== 'preview') document.getElementById('st-join-link')?.focus(); },
+  'st-join-preview': () => { const link = document.getElementById('st-join-link')?.value || '', j = ST.join; j.link = link; j.state = stJoinCheck(link); stRefresh(j.state === 'preview' ? 'st-join-accept' : 'st-join-preview'); if (j.state !== 'preview') document.getElementById('st-join-link')?.focus(); else { j.link = ''; document.getElementById('st-join-link').value = ''; } /* R2F-20: a checked link leaves the field empty, so the card is the one thing to read */ },
   'st-join-accept': () => { if (ST.join?.state !== 'preview') return; if (!ST.spaces.some((x) => x.id === 'studio')) ST.spaces.push({ id: 'studio', name: 'Studio', shared: true, members: [{ id: 'lev', name: 'Lev', role: 'Owner' }, { id: 'you', role: 'Viewer' }], invites: [], ...stData() }); ACTION_HANDLERS['st-switch']('studio'); },
   'st-delete-ask': () => {
     if (!stCanDelete()) return false;
@@ -8790,6 +8792,7 @@ Object.assign(MESSAGES, {
   stScopeYouHere: ['You in {space}', 'Вы в пространстве «{space}»'],
   stSyncedLine: ['{date}, 08:12 · end-to-end encrypted', '{date}, 08:12 · сквозное шифрование'],
   stRecordIn: ['{title} in {space}', '{title} в «{space}»'],
+  stConflictRow: ['Amount · was {was} · changed {date}', 'Сумма · было {was} · изменено {date}'],
   stConflictSub: ['You and {name} changed the amount of {record}.', 'Вы и {name} изменили сумму: {record}.'],
   stKeepOther: ["Keep {name}'s change", 'Оставить изменение: {name}'],
   stKeptOther: ['You kept {name}\'s change. {record} updated.', 'Вы оставили изменение: {name}. Обновлено: {record}.'],
@@ -8811,7 +8814,7 @@ Object.assign(MESSAGES, {
   stInviteLine: ['{role} · expires {date} · #{n}', '{role} · до {date} · №{n}'],
   stRevokeLabel: ['Revoke invitation: {role}, expires {date}, #{n}', 'Отозвать приглашение: {role}, до {date}, №{n}'],
   stRevokeBody: ['{role} · expires {date} · #{n}. The link stops working at once. Nobody joined with it.', '{role} · до {date} · №{n}. Ссылка сразу перестанет работать. По ней никто не вошёл.'],
-  stJoinChecked: ['Link checked: {host} · ends {tail}', 'Проверена ссылка: {host} · окончание {tail}'],
+  stJoinAs: ['You join as {role}', 'Ваша роль: {role}'], /* R2F-20: the role is a sentence on the preview card, not a grey meta line */
   stLeave: ['Leave {space}', 'Выйти из пространства «{space}»'],
   stRemoveDevice: ['Remove {name}', 'Удалить {name}'],
   stRemove: ['Remove {name} from {space}', 'Исключить {name} из пространства «{space}»'],
@@ -8819,7 +8822,7 @@ Object.assign(MESSAGES, {
   stInvitePreview: ['Invited by you · {role} · expires {date}', 'Приглашение от вас · {role} · до {date}'],
   stInviteCreated: ['The link opens only {space}.', 'Ссылка открывает только «{space}».'],
   stSpaceTaken: ['A space named {name} already exists. Choose another name.', 'Пространство «{name}» уже есть. Выберите другое название.'],
-  stJoinPreview: ['Invited by {name} · {role} · expires 1 Oct', 'Приглашение от {name} · {role} · до 1 окт.'],
+  stJoinPreview: ['Invited by {name} · expires 1 Oct', 'Приглашение от {name} · до 1 окт.'],
   stExportSub: ['CSV or JSON · {count} in September', 'CSV или JSON · {count} за сентябрь'],
   stLeaveAsk: ['Leave {space}?', 'Выйти из пространства «{space}»?'],
   stTransferBody: ['{name} becomes the owner. You lose access at once. Your personal spaces stay private.', 'Владельцем станет {name}. Вы сразу потеряете доступ. Ваши личные пространства останутся закрытыми.'],

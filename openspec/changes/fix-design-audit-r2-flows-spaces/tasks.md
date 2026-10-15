@@ -7,9 +7,9 @@
 
 ## 2. Join, members, sync conflict
 
-- [ ] 2.1 R2F-20: join preview card on top, then Join and Decline; clear the link field.
-- [ ] 2.2 R2F-21: members page shows invitations to inviters only and states each role once.
-- [ ] 2.3 R2F-26: sync conflict rows carry the previous value and the time of the change.
+- [x] 2.1 R2F-20: join preview card on top, then Join and Decline; clear the link field.
+- [x] 2.2 R2F-21: members page shows invitations to inviters only and states each role once.
+- [x] 2.3 R2F-26: sync conflict rows carry the previous value and the time of the change.
 
 ## 3. Trip members
 

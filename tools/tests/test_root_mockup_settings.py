@@ -498,7 +498,8 @@ console.log(JSON.stringify(out));
             self.assertEqual(data[key]['focus'], 'st-join-link', key)
         self.assertEqual(data['ok']['alert'], '')
         self.assertIn('Studio', data['ok']['text'])
-        self.assertIn('veyrandi://join · ends studio', data['ok']['text'])
+        self.assertIn('You join as Viewer', data['ok']['text'])  # R2F-20: the role is a sentence; the token read-out is gone
+        self.assertNotIn('ends studio', data['ok']['text'])
         self.assertTrue(data['accept'])
         self.assertFalse(data['after'], 'a new check replaces the earlier preview')
 

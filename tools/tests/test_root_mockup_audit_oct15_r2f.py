@@ -67,3 +67,47 @@ class AuditOct15FlowsTests(unittest.TestCase):
             run("S.lang='ru'; render()");
             assert.ok(/Участник · возвращено 10,00\\s?€ · доля 24,02\\s?€/.test(flat('#scroll')) || /возвращено/.test(flat('#scroll')), flat('#scroll').slice(-500));
         """)
+
+    # R2F-20: the join preview is a card (space, role, rights) with Join and Decline under it and an empty link field below
+    def test_join_preview_leads_with_the_card_and_clears_the_field(self):
+        self.assert_script("""
+            run("stSetSpaces('persisted'); render()");
+            click('st-open'); click('st-join');
+            q('#st-join-link').value = 'veyrandi://join/studio'; click('st-join-preview');
+            const html = q('[role="dialog"]').innerHTML, body = dialog();
+            assert.ok(body.includes('You join as Viewer'), body);
+            assert.ok(!/Link checked|ends studio|veyrandi:\\/\\/join/.test(body), 'no token read-out: ' + body);
+            assert.ok(html.indexOf('st-invite') < html.indexOf('st-join-accept'), 'the card comes before Join');
+            assert.ok(html.indexOf('st-join-accept') < html.indexOf('st-join-link'), 'Join and Decline come before the link field');
+            assert.equal(q('#st-join-link').value, '', 'the checked link leaves the field empty');
+            run("S.lang='ru'; render()");
+            assert.ok(/Ваша роль: [А-Яа-я]+/.test(dialog()), dialog());
+        """)
+
+    # R2F-21: a person who cannot invite sees no invitation links; each member row names the role only
+    def test_viewer_members_page_hides_invitations_and_repeated_rights(self):
+        self.assert_script("""
+            run("stSetSpaces('persisted'); stSpace('home').members.find((x) => x.id === 'you').role = 'Viewer'; ST.space = 'home'; render()");
+            click('st-open'); click('st-page:members');
+            const body = dialog();
+            assert.ok(!/Invitation link|Invitations|#1|expires/.test(body), 'a viewer sees no invitation: ' + body);
+            assert.ok(!/Can read records|Can add records/.test(body), 'member rows state the role only: ' + body);
+            assert.ok(/Anna.*Editor/.test(body) && /Lev.*Viewer/.test(body), body);
+            click('close');
+            run("stSpace('home').members.find((x) => x.id === 'you').role = 'Owner'; render()");
+            click('st-open'); click('st-page:members');
+            assert.ok(/Invitations/.test(dialog()) && /#1/.test(dialog()), 'the owner still manages invitations');
+        """)
+
+    # R2F-26: each side of a sync conflict shows the value both started from and when it changed
+    def test_sync_conflict_rows_show_the_earlier_value_and_time(self):
+        self.assert_script("""
+            run("ST.sync = 'conflict'; render()");
+            click('st-open'); click('st-page:sync');
+            const body = dialog();
+            assert.ok(/You.*was €1,150\\.00 · changed 23 Sep, 18:10.*€1,250\\.00/.test(body), body);
+            assert.ok(/Anna.*was €1,150\\.00 · changed 23 Sep, 18:32.*€1,200\\.00/.test(body), body);
+            run("hiddenAmounts = true; render()");
+            click('st-open'); click('st-page:sync');
+            assert.ok(!/1,150|1,250|1,200/.test(dialog()), 'hidden mode masks the earlier value: ' + dialog());
+        """)
