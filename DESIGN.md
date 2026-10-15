@@ -1143,7 +1143,7 @@ have no alias; an unknown palette id selects Slate.
 |  | `--on-tint` | `#FFFFFF` | `#1F1307` | `#FFFFFF` | `#160A02` |
 |  | `--ink` | `#221F1C` | `#F2EDE9` | `#14110E` | `#FCF7F3` |
 |  | `--neutral` | `#837F7C` | `#898581` | `#6C6864` | `#A29D9A` |
-| Graphite | `--tint` | `#5B5B5B` | `#B1B1B1` | `#3B3B3B` | `#E8E8E8` |
+| Graphite | `--tint` | `#4D4D4D` | `#B1B1B1` | `#3B3B3B` | `#E8E8E8` |
 |  | `--on-tint` | `#FFFFFF` | `#161616` | `#FFFFFF` | `#0D0D0D` |
 |  | `--ink` | `#1F1F1F` | `#EEEEEE` | `#121212` | `#F8F8F8` |
 |  | `--neutral` | `#808080` | `#868686` | `#696969` | `#9E9E9E` |

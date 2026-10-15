@@ -6,4 +6,4 @@
 
 ## 2. Graphite light selected tab label (R3N-01)
 
-- [ ] 2.1 Measure the rendered label in the Simulator for the current tint, choose the new tint, update the token source, regenerate all output, update DESIGN.md section 9 and the visual-system row, refresh `skills-lock.json`, and record the measurements for all four appearances.
+- [x] 2.1 Measure the rendered label in the Simulator for the current tint, choose the new tint, update the token source, regenerate all output, update DESIGN.md section 9 and the visual-system row, refresh `skills-lock.json`, and record the measurements for all four appearances.

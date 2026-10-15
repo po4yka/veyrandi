@@ -107,7 +107,7 @@
     "graphite": {
       "name": "Graphite",
       "tint": {
-        "light": "#5B5B5B",
+        "light": "#4D4D4D",
         "dark": "#B1B1B1",
         "icl": "#3B3B3B",
         "icd": "#E8E8E8"
