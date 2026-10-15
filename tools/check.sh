@@ -6,6 +6,7 @@ test "$(xcodegen --version)" = 'Version: 2.46.0' || { echo 'Use XcodeGen 2.46.0.
 actionlint
 zizmor --offline --no-progress --strict-collection --collect workflows dependabot -- .github
 gitleaks git --no-banner --redact --exit-code 1 --config .gitleaks.toml .
+python3 tools/mockup_browser.py verify
 python3 tools/run-python-tests.py
 python3 tools/verify-project.py
 python3 tools/verify-skills.py

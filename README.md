@@ -42,6 +42,7 @@ and SwiftLint in `.mise.toml` (`mise install` if you use mise).
 ```sh
 mise install
 npm ci --ignore-scripts --no-audit --no-fund
+python3 tools/mockup_browser.py install
 ./tools/check.sh
 ./tools/build.sh
 ./tools/analyze.sh

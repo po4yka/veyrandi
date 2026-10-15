@@ -25,3 +25,7 @@ Independent Python runners can each start four render workers. The current helpe
 ## Nonzero browser diagnostic follow-up
 
 Preserve captured browser stderr in the printed exception traceback consumed by parallel unittest workers. Existing failed logs contain status 2 but omit the stderr field; this change makes a future focused failure actionable without guessing its cause or retrying it away.
+
+## Pinned dedicated renderer follow-up
+
+Make the layout-test runtime reproducible on the supported macOS ARM64 host. Install an exact official Chrome headless-shell archive into a repository-owned cache. Verify its archive digest and complete installed file manifest. Local and CI checks must fail with setup instructions when it is absent or altered. Do not use the unrelated installed Chrome application or download a runtime during validation. This is test tooling only. A qualified alternative runtime does not identify the original Chrome shutdown cause.
