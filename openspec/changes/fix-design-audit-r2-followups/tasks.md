@@ -10,7 +10,7 @@
 
 ## 3. Forms
 
-- [ ] 3.1 Goal, debt, asset, business, and every other life or capital form use the grouped form builder.
+- [x] 3.1 Goal, debt, asset, business, and every other life or capital form use the grouped form builder.
 
 ## 4. Names
 

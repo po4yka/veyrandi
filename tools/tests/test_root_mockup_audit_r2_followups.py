@@ -1,7 +1,28 @@
 """Follow-ups of the round 2 design audit lanes (2026-10-15): accessibility size overflow, sheet titles, life form builder, and screen names."""
+import json
+import pathlib
+import subprocess
 import unittest
 
 from test_root_mockup_signature import chrome_cases
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+MOCKUP = ROOT / "docs/design/mockups/root-screens.html"
+RUNTIME = ROOT / "tools/tests/mockup_runtime.cjs"
+PRELUDE = """
+const q = (s) => page.document.querySelector(s), qa = (s) => page.document.querySelectorAll(s);
+const run = (s) => page.run(s);
+const flat = (s) => { const el = q(s); assert.ok(el, 'no element for ' + s); return el.textContent.replace(/\\u00a0/g, ' '); };
+"""
+
+
+def run_script(script):
+    return subprocess.run(
+        ["node", "-e", "const assert = require('node:assert/strict'); "
+         f"const {{loadMockup}} = require({json.dumps(str(RUNTIME))}); "
+         f"const page = loadMockup({json.dumps(str(MOCKUP))}); page.run('render()'); " + PRELUDE + script],
+        cwd=ROOT, capture_output=True, text=True, check=False, timeout=90,
+    )
 
 SCREENS = ('overview', 'transactions', 'planning', 'capital', 'analytics')
 
@@ -69,6 +90,64 @@ return {text: h2.textContent.trim(), hyphens: cs.hyphens, wrap: cs.overflowWrap,
                 self.assertEqual(data['broken'], [])
                 self.assertTrue(data['fits'], 'a title wider than its line shrinks to fit')
                 self.assertGreaterEqual(data['ratio'], 0.69)
+
+
+class LifeFormBuilderTests(unittest.TestCase):
+    """Every form of the life and capital area uses the grouped form builder of the purchase and job forms: the label on the left, a native menu or date picker on the right, optional fields under More options."""
+
+    def assert_script(self, script):
+        result = run_script(script)
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+
+    def test_every_life_and_capital_form_is_a_grouped_form(self):
+        self.assert_script("""
+            const forms = [['goal'], ['debt'], ['position'], ['asset'], ['job'], ['business'], ['list'], ['habit'], ['item']];
+            for (const [kind] of forms) {
+              run("S.screen='planning'; UI.page=null; render()"); run("closeSheet(true)");
+              run("lfOpen('" + kind + "')");
+              const dlg = q('[role="dialog"]');
+              assert.ok(dlg, 'no form for ' + kind);
+              const fields = run("LF.defs['" + kind + "'].fields.length");
+              assert.equal(dlg.querySelectorAll('.fcell').length, fields, kind + ' shows one grouped row per field');
+              assert.equal(dlg.querySelectorAll('label[for^="lf-"] input, label[for^="lf-"] select, .rec-field').length, 0, kind + ' has no label-over-field markup');
+              assert.equal(dlg.querySelectorAll('select').length, dlg.querySelectorAll('.fv select').length, kind + ': a native menu sits in the value column');
+              assert.equal(dlg.querySelectorAll('input[type=date]').length, dlg.querySelectorAll('.fv input[type=date]').length, kind + ': a native date picker sits in the value column');
+              assert.ok(!dlg.querySelector('input[step]'), kind + ' shows no seconds');
+            }
+            run("closeSheet(true)");
+        """)
+
+    def test_goal_form_keeps_required_fields_first_and_optional_fields_under_more_options(self):
+        self.assert_script("""
+            run("lfOpen('goal')");
+            const text = flat('[role="dialog"]'), [main, more] = text.split('More options');
+            assert.ok(/Name/.test(main) && /Target amount/.test(main) && /Currency/.test(main), main);
+            assert.ok(/Target date/.test(more) && /Linked savings account/.test(more) && /Image filename/.test(more) && /Minimum reserve/.test(more), more);
+            assert.ok(!/Target date|Image filename/.test(main), 'optional fields are not in the first group');
+            assert.equal(q('#lf-name').getAttribute('placeholder'), 'Required');
+            assert.ok(!q('#lf-image').getAttribute('placeholder'), 'an optional field never says Required');
+        """)
+
+    def test_work_time_comparison_inputs_use_the_same_builder(self):
+        self.assert_script("""
+            run("S.screen='analytics'; render()"); run("wbOpen()");
+            const dlg = q('[role="dialog"]');
+            assert.ok(dlg && dlg.querySelectorAll('.fcell').length >= 4, 'grouped rows: ' + (dlg && dlg.textContent));
+            assert.equal(dlg.querySelectorAll('.rec-field, .rec-form, label[for^="wb-"] select, label[for^="wb-"] input').length, 0, 'no label-over-field markup');
+            run("WB.draft.form.mode = 'jobs'; WB.draft.form.jobs = [lfRows('job')[0].id]; render()");
+            assert.ok(q('[role="dialog"] .fcell #wb-hour-' + run("lfRows('job')[0].id")), 'the reference hours of a chosen job is a grouped row');
+        """)
+
+    def test_action_forms_use_the_same_builder(self):
+        self.assert_script("""
+            run("lfOpen('goal')"); q('#lf-name').value = 'Bike'; run("REC_FIELD['lf-name'](document.getElementById('lf-name'))");
+            q('#lf-target').value = '100.00'; run("REC_FIELD['lf-target'](document.getElementById('lf-target'))");
+            run("lfReview(); lfApply()");
+            const id = run("LF.by[budKey()].goal[0].id");
+            run("lfOpen('goal','" + id + "','contribute')");
+            assert.ok(q('[role="dialog"] .fcell #lf-amount'), 'the action amount is a grouped row');
+            assert.ok(q('[role="dialog"] .fcell label.k[for="lf-amount"]'), 'its label is on the left');
+        """)
 
 
 if __name__ == '__main__':
