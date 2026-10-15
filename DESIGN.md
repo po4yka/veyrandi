@@ -250,6 +250,11 @@ visible near the navigation title or sidebar header. Settings, appearance,
 privacy, and membership controls remain accessible from a consistent account or
 space menu.
 
+**Design default:** the iPad sidebar is an inset glass panel with 44 pt capsule rows.
+Only the selected item takes the tint (the tab tint decision of section 9); the other
+items stay monochrome. When the sidebar is an overlay, as in portrait, a scrim dims
+the content behind it, and a tap on the scrim closes the sidebar.
+
 **Owner decision (2026-10-08):** the leading space avatar opens Settings on every
 root. The space name is the subtitle of the large title, and the subtitle opens a
 space menu. While spaces do not persist, the menu lists the active space with a
