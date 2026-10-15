@@ -3,6 +3,20 @@
 The implementation is published in draft PR https://github.com/po4yka/veyrandi/pull/12.
 Acceptance is in progress. The change is not complete or ready to merge.
 
+Latest local status (2026-10-15, 22:46 UTC): the two exact clock/AX5 exit tests
+passed together with zero skips, the two exact native trip/work edit and relaunch
+methods passed, and the focused content/registry/restore/Russian group passed
+19 cases. Three independent native critique rounds have been completed with the
+same critic; round 3 remains Not done pending fresh renders of its known source
+corrections. The financial attribution and variable-charge regressions have
+observed behavioral red and source fixes; their final green is pending.
+The latest complete check stopped at an existing HTML mockup VM timeout before
+Swift ran. One sequential validation-8 command is now waiting for the shared
+build gate to run focused regressions, a fresh build, reviewed caption snapshot
+comparisons, complete check, complete semantic analysis, full phone and iPad.
+Earlier queued/pending statements below are historical; companion evidence
+files contain the subsequent results. Hosted CI is excluded by the owner.
+
 ## Observed checks
 
 - Public projection tests observed behavioral red, then the initial category and snapshot cases passed. The expanded projection/sample regression command is still waiting for the machine build gate. See `overview-projection-evidence.md`.
@@ -70,7 +84,7 @@ VEYRANDI_SIMULATOR_ID=2A44BB0B-3B25-4BE9-B4EE-4320EFAAE4E7 BUILD_GATE_TIMEOUT=0 
 VEYRANDI_SIMULATOR_ID=2843EAA1-1596-4588-AF0D-B7C308325572 BUILD_GATE_TIMEOUT=0 build-gate -- mise exec -- ./tools/test-ios.sh ipad
 ```
 
-List the dedicated Simulators before installation or testing. Do not run two commands against the same Simulator or derived-data directory concurrently. Inspect the actual native loaded, incomplete, hidden, English/Russian, both appearance, AX5, iPad, Reduce Motion and Reduce Transparency states. Complete two independent render critique rounds with the same critic and the native copy taste review. None of those final render checks has been completed.
+List the dedicated Simulators before installation or testing. Do not run two commands against the same Simulator or derived-data directory concurrently. Inspect the actual native loaded, incomplete, hidden, English/Russian, both appearance, AX5, iPad, Reduce Motion and Reduce Transparency states. Complete two independent render critique rounds with the same critic and the native copy taste review. Three native critique rounds have now been completed; the latest is Not done. Fresh corrected-binary renders and the final complete validation remain pending. See `ui-evidence.md`.
 
 Apple CI run 38778196948 started on the published source. Security run 38778196381 failed all three jobs before starting. The connector returned missing log blobs; the authenticated GitHub run page states that recent account payments failed or the spending limit must be increased. This hosted-runner account restriction requires owner action in Billing & plans. No payment, limit, workflow guard or security setting was changed, and no hosted security pass is claimed.
 

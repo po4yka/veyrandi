@@ -4,6 +4,34 @@ import VeyrandiApplication
 import VeyrandiCore
 
 struct NativeOverviewProjectionRegressionTests {
+    @Test(arguments: [ComponentPurpose.expense, .reconciliation])
+    func nonReportingCashChangeDoesNotBecomeValuation(purpose: ComponentPurpose) throws {
+        let fixture = try OverviewProjectionFixture()
+        let opening = try AccountOpening(
+            metadata: fixture.metadata, unit: fixture.unit, amount: Money("1000", currency: .eur),
+            date: fixture.period.start.adding(days: -1))
+        let component = try EventComponent(
+            metadata: fixture.metadata, purpose: purpose, amount: Money("100", currency: .eur))
+        let movement = try AccountMovement(
+            metadata: fixture.metadata, component: .init(spaceID: fixture.space, id: component.id), unit: fixture.unit,
+            amount: Money("-100", currency: .eur))
+        let event = try LedgerEvent(
+            metadata: fixture.metadata, dates: .init(financialDate: fixture.today, recordedAt: fixture.instant),
+            content: .init(
+                components: [component], movements: [movement],
+                annotations: .init(excludedFromReports: purpose == .expense)))
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: [fixture.account], units: [fixture.unit], openings: [opening],
+            events: [event])
+        let snapshot = try NativeOverviewProjection.calculate(
+            read: fixture.read(book: book), query: overviewQuery(day: fixture.today, instant: fixture.instant))
+        #expect(snapshot.report.value?.totals.savings.value == .zero)
+        #expect(snapshot.capital.netWorth == (try Money("900", currency: .eur)))
+        #expect(snapshot.capital.monthChange == (try Money("-100", currency: .eur)))
+        #expect(snapshot.capital.valuationChange == nil)
+        #expect(snapshot.capital.gaps.contains("overview valuation attribution unavailable"))
+    }
+
     @Test func futureMonthHasNoInventedChangeOrRepeatedHistoryDates() throws {
         let fixture = try OverviewProjectionFixture()
         let initial = try fixture.read(expenses: ["20"])

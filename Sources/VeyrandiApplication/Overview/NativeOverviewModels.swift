@@ -67,6 +67,7 @@ public struct NativeOverviewUpcoming: Hashable, Sendable {
     public let subscriptionID: EntityID<Subscription>?
     public let eventID: EntityID<LedgerEvent>?
     public let recordPurpose: ComponentPurpose?
+    public let isEstimated: Bool
 }
 
 public struct NativeOverviewGoal: Hashable, Sendable {

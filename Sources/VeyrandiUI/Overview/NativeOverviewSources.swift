@@ -213,7 +213,7 @@
                         }
                     }
                     Spacer()
-                    OverviewAmount(money: item.amount)
+                    OverviewAmount(money: item.amount, estimated: item.isEstimated)
                 }
                 .frame(minHeight: 58)
             }

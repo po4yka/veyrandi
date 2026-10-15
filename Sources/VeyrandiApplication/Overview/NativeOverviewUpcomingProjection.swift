@@ -18,7 +18,12 @@ enum NativeOverviewUpcomingProjection {
                     .init(
                         id: "subscription:\(plan.subscription.id.rawValue):\(slot.key.slot)", date: slot.dueDate,
                         title: plan.subscription.name, amount: slot.amountOverride ?? price?.charge.target,
-                        kind: .subscription, subscriptionID: plan.subscription.id, eventID: nil, recordPurpose: nil))
+                        kind: .subscription, subscriptionID: plan.subscription.id, eventID: nil, recordPurpose: nil,
+                        isEstimated: slot.amountOverride == nil
+                            && price.map {
+                                $0.charge.target == nil || $0.charge.low != $0.charge.target
+                                    || $0.charge.high != $0.charge.target
+                            } == true))
             }
         }
         for event in read.ledger.events where event.metadata.state.hasFinancialEffect {
@@ -39,7 +44,7 @@ enum NativeOverviewUpcomingProjection {
                 .init(
                     id: "recorded:\(event.id.rawValue)", date: event.dates.financialDate,
                     title: event.content.note ?? "Recorded transaction", amount: amount, kind: .recorded,
-                    subscriptionID: nil, eventID: event.id, recordPurpose: purpose))
+                    subscriptionID: nil, eventID: event.id, recordPurpose: purpose, isEstimated: false))
         }
         return result.sorted { $0.date == $1.date ? $0.id < $1.id : $0.date < $1.date }
     }

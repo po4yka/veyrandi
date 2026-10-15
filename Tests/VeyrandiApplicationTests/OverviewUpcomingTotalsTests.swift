@@ -4,6 +4,38 @@ import VeyrandiApplication
 import VeyrandiCore
 
 struct NativeOverviewUpcomingTotalsTests {
+    @Test(arguments: ["fixed", "variable", "targetOnly"])
+    func subscriptionRangeQualificationSurvivesUpcomingProjection(range: String) async throws {
+        let scope = NativeOverviewScope(ownerID: .init(), spaceID: .init())
+        let sample = try NativeOverviewSampleDataset(scope: scope, deviceID: UUID())
+        let repository = try OverviewSampleRepository(scope: scope)
+        let seed = try await sample.seed(repository: repository, overviewStore: OverviewSampleStore())
+        let source = seed.read.ledger
+        let original = try #require(source.planning.subscriptions.first)
+        let terms = try original.terms.map { term in
+            try SubscriptionTerms(
+                id: term.id, metadata: term.metadata, subscription: term.subscription,
+                effective: term.effective, currency: .eur,
+                charge: .init(
+                    low: range == "targetOnly" ? nil : Money(range == "variable" ? "8" : "10", currency: .eur),
+                    target: Money("10", currency: .eur),
+                    high: range == "targetOnly" ? nil : Money(range == "variable" ? "12" : "10", currency: .eur)))
+        }
+        let plan = try SubscriptionPlan(
+            subscription: original.subscription, rule: original.rule, recurrences: original.recurrences,
+            terms: terms, access: original.access, reportingCurrency: .eur, horizon: original.horizon)
+        let book = try LedgerBook(
+            spaceID: scope.spaceID, accounts: source.accounts, units: source.units, openings: source.openings,
+            events: source.events, catalog: source.catalog, planning: .init(subscriptions: [plan]))
+        let read = try await OverviewSampleRepository(scope: scope, book: book).read(spaceID: scope.spaceID)
+        let snapshot = try NativeOverviewProjection.calculate(
+            read: read, query: overviewQuery(day: sample.referenceDate, instant: sample.referenceInstant))
+        let item = try #require(snapshot.upcoming.first)
+        #expect(snapshot.upcoming.count == 1)
+        #expect(item.amount == (try Money("10", currency: .eur)))
+        #expect(item.isEstimated == (range != "fixed"))
+    }
+
     @Test(arguments: [false, true])
     func scheduledTotalsSeparateCurrenciesAndExcludeRecordedActuals(missingPrice: Bool) async throws {
         let scope = NativeOverviewScope(ownerID: .init(), spaceID: .init())

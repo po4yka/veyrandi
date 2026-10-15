@@ -15103,7 +15103,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Показать дни списком"
+            "value" : "Дни списком"
           }
         }
       }
@@ -15222,7 +15222,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Больше всего потрачено"
+            "value" : "Основные расходы"
           }
         }
       }

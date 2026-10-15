@@ -40,6 +40,14 @@ Overview SHALL derive every financial figure from a same-generation accepted rea
 - **WHEN** a selected total needs a missing exchange rate
 - **THEN** it is incomplete or unavailable and original-currency source rows remain inspectable
 
+#### Scenario: Nonreporting cash change is not valuation
+- **WHEN** an accepted account movement changes net worth but is excluded from reports or is a reconciliation adjustment
+- **THEN** balances and net-worth change include it, report exclusions remain intact, and an unproved cash-flow-to-net-worth bridge produces unavailable valuation attribution rather than labeling the residual as a price change
+
+#### Scenario: Variable upcoming subscription charge
+- **WHEN** a scheduled subscription charge has a variable range around its target
+- **THEN** its target amount remains qualified as an estimate in visible and spoken Overview rows, while an explicit fixed charge remains exact
+
 #### Scenario: Goal conversion recovery
 - **WHEN** a foreign-currency cash assignment cannot be valued for a goal and the user supplies an eligible dated exchange rate
 - **THEN** the goal tile and goal detail recover the same exact funded and needed amounts, mark converted values as estimates, and exclude future observations

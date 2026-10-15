@@ -174,3 +174,121 @@ height instead of stretching to the tallest neighbor in the native grid row.
 No text-size clamp, name rewrite or
 financial calculation changes. Scoped formatting/lint and diff check passed;
 the corrected native render and subsequent compiler/Simulator checks are pending.
+
+Actual RU AX5 hidden render exposed a hyphen inside `списком` in the days-list
+button. Its Russian label is now the shorter result name `Дни списком`; the
+English key, destination, action identifier and selected Dynamic Type size stay
+unchanged. JSON parsing and diff review passed. Fresh native copy render pending.
+
+
+## Independent critique — round 3
+
+
+Same critic as rounds 1 and 2. Read-only review of actual native pixels and extracted motion frames. The main question remains: **How is the selected month going?** Neutral native chrome, six default finance tiles, real accepted sources, and the owner decisions remain fixed. The reference is the four owner-provided English/light CleanShot images; no same-state Russian, dark, or iPad HTML reference was available. A denied local-file HTML render was not bypassed.
+
+## Evidence inspected
+
+All paths below are relative to this report directory. These are the exact files inspected, rather than a claim to have inspected every file in the directory.
+
+| Matrix | Actual files inspected |
+| --- | --- |
+| Phone EN light | `phone-en-light-top.png` |
+| Phone EN dark | `phone-en-dark-top.png`, `phone-en-dark-reduced-chart.png` |
+| Phone RU dark AX5, Reduce Motion/Transparency | `phone-ru-dark-ax5-reduced-top.png`, `phone-ru-dark-ax5-reduced-example-expanded.png`, `phone-ru-dark-ax5-reduced-summary.png`, `phone-ru-dark-ax5-reduced-readout.png`, `phone-ru-dark-ax5-reduced-full-totals.png`, `phone-ru-dark-ax5-reduced-chart.png` |
+| Phone RU dark AX5, hidden | `phone-ru-dark-ax5-hidden-initial.png`, `phone-ru-dark-ax5-hidden-plot.png`, `phone-ru-dark-ax5-hidden-compact-plot.png` |
+| iPad EN light | `ipad-en-light-top.png`, `ipad-en-light-first-scroll.png`, `ipad-en-light-middle.png`, `ipad-en-light-categories.png`, `ipad-en-light-content.png`, `ipad-en-light-insight-detail.png` |
+| iPad EN dark | `ipad-en-dark-top.png`, `ipad-en-dark-tiles.png`, `ipad-en-dark-middle.png`, `ipad-en-dark-categories.png`, `ipad-en-dark-content.png` |
+
+This is 23 static PNGs. File names alone were not treated as scroll-position evidence: `hidden-initial` shows tiles, whereas the two later hidden plot captures show the main plot. The iPad sidebar is closed in the inspected primary captures. All lower blocks were observed in both English appearances. The Insight detail was actually opened; editing and keyboard use were not observed.
+
+The immutable iPad/phone bundle is `Veyrandi.app`; the supplied iPad capture record identifies executable SHA256 `a32aadd9556b037b58277ca8812b8f5d81e258daafd18824438cd71ed88dc07c`. Read `phone-evidence.txt` and `ipad-evidence.txt` for device, capture, and input-routing limits. Actual native Settings values were reported and captured as Reduce Motion=1 and Reduce Transparency=1 for the reduced phone state; these were not developer environment substitutes.
+
+### Motion samples inspected
+
+- Successful reduced-mode video: `phone-reduce-motion-mode.mp4`, with native state checks Over time 1 → Flow 1 → Over time 1. Inspected `reduced-dense-first/frame-{001,003,004,005,006,007,008,009,014}.png` from 8.7–9.7 seconds at 15 fps. The old plot remains complete through the pending control state, then the complete Flow appears without staggered bands.
+- Actual return window: `reduced-dense-return-actual/frame-{001,004,005,006,007,008,020}.png` from 29.2–30.5 seconds at 15 fps. Frame 006 still shows Flow; frame 007 shows the complete Over time plot, including bars, average, income markers, and outlier annotation. Frames 008 and 020 remain complete. The incorrectly sampled `reduced-dense-return/` directory was not used.
+- Normal motion: `normal-motion-frames/frame-{012,013,014,019}.png`, extracted at 5 fps from the earlier round-2 source `295f2899`, whose normal chart motion is stated unchanged. The sequence shows plot axes/future stubs, then calendar-ordered groups of bars, then all bars. This demonstrates staged state change, not full-frame-rate smoothness. Normal/reduced motion equivalence is now observed; interruption and rapid reversal remain untested.
+
+## Stranger read and copy
+
+The selected month, Difference, income, and expense are intelligible without a tutorial. The current exact hero remains the focal point. The smaller sample Disclosure label preserves the example identity while leaving room for the month answer; expanding it reveals the reference date and the explicit Start with my data action.
+
+Two captured Russian strings read poorly as line arrangements rather than as financial concepts: **“Показать дни спис-ком”** and **“Больше всего потра-чено”**. The latter occupies four large-text lines in the Top spending tile. Suggested whole phrases are **“Дни списком”** and **“Основные расходы”**, respectively. The shorter status **“период не завершён”** now reads naturally and no longer splits the earlier long word. “Work hours” with 80, the 0–160 paid-hours scale, 50% net pay, and the explicit actual period now form one understandable group; no unsupported monthly interpretation is requested.
+
+## Scores
+
+Scale: 3 clean and correct, 4 top-studio quality, 5 reference quality. Scores apply to inspected renders, not to pending source corrections.
+
+| # | Line | R2 | R3 | Visible evidence | One change or verification needed for 5 |
+| --- | --- | ---: | ---: | --- | --- |
+| 1 | Main question | 3 | 4 | EN top makes +€2,031.78 the focal answer; collapsed RU AX5 sample disclosure allows the complete hero into the first viewport. | Verify the same immediate answer in a narrow iPad window and the new binary, with no competing setup content. |
+| 2 | Not the category average | 4 | 4 | The month narrative, exact source drill-downs, daily plot, and actual capital/goal tiles have a useful financial structure without invented advice. | Bring the remaining regular-width tile craft to the same standard as the month narrative. |
+| 3 | Hierarchy | 3 | 4 | The compact example label sits above the dominant month answer; summary and chart readouts follow it, and expansion is an explicit user action. | Remove the lower iPad tile imbalance so the complete page has the same deliberate hierarchy. |
+| 4 | Typography | 3 | 3 | Exact amounts survive AX5 without ellipses, but captured iPad “Emer-gency / fund” and the Russian list/title word breaks remain visible. | Render whole, readable headings and action phrases at the inspected widths and AX5 without font clamping. |
+| 5 | Color roles | 4 | 4 | Both appearances use neutral surfaces, control tint, and labeled category/status colors; positive income has a word and marker as well as color. | Add measured contrast evidence and verify the same roles in fresh qualification/recovery states. |
+| 6 | Rhythm and space | 3 | 3 | The hidden plot is now compact, but the captured four-column iPad tile grid leaves Liabilities with a large empty area and an uneven second row. | Verify the wider grid minimum and independent content heights in fresh light/dark iPad captures. |
+| 7 | Craft | 3 | 3 | Main plot/readout alignment is improved and amounts are complete; the broken Emergency fund heading and sparse liability tile still look unfinished. | Eliminate these concrete tile defects in the rendered binary. |
+| 8 | Native fluency | 4 | 4 | Native toolbar, segmented control, Disclosure, list/detail navigation, and iPad chrome form a coherent Apple interface. | Verify resizable-window and keyboard/pointer behavior rather than extrapolating from portrait captures. |
+| 9 | Copy | 4 | 4 | The month status, actual Sep 21–24 week range, goal target, and insight basis are specific and factual; no marketing filler was visible. | Replace the two awkward Russian large-text arrangements with short whole phrases and inspect them. |
+| 10 | Financial clarity | 4 | 3 | Exact signs/amounts, periods, full readouts, and neutral hidden plot are clear; captured Upcoming individual amounts lack an approximation marker for the supplied target-only variable terms, although the section total is qualified. | Render the new per-row estimate qualification, including its accessible wording, and verify the capital attribution/unavailable state from the updated binary. |
+| 11 | Motion | 3 (partial) | 4 | Actual reduced transitions keep the old state complete and switch to the complete equivalent; normal sampled frames show one calendar-ordered chart beat. | Observe full-rate playback, interruption, and rapid mode reversal without losing the final state. |
+| 12 | Setup honesty | 4 | 4 | Example identity stays visible; expanded native Disclosure exposes date and direct exit. The separate native Disclosure exit test is reported 2/2 green, distinct from pixel inspection. | Verify the same clear identity and reachable exit in narrow iPad and VoiceOver use. |
+
+Eight of twelve lines are at least 4 (66.7%). No line is below 3. Lines 7 and 10 remain below 4; the 80% threshold is not met. The reduced-motion score improves because the formerly missing actual equivalent is now visible, not because of author intent.
+
+## Earlier asks — outcome
+
+1. **Compact hidden plot: landed.** The compact hidden captures show a short neutral track, safe day endpoints, and no financial axis, average, unequal amount bars, or selected-value readout. Large selected Dynamic Type text is retained.
+2. **Compact AX5 example content: landed.** The collapsed native Disclosure gives the month answer space. Expansion shows the exact date and direct exit. A permanently expanded exit is not requested: the accepted owner decision preserves an available native exit without clamping text.
+3. **Short whole Russian progress phrase: landed.** “период не завершён” avoids the previous split word.
+4. **Actual week interval: landed.** Sep 21–24 is visible rather than an ambiguous “Selected week.”
+5. **Actual Reduce Motion state change: landed.** Both successful mode directions and complete reduced final states are now sampled. Full-rate smoothness and interruption are still gaps.
+
+## Five next changes, highest value first
+
+1. **iPad, normal-size finance grid — major, known fix not rendered.** In `ipad-en-light-first-scroll.png` / `ipad-en-dark-tiles.png`, four narrow columns split **“Emergency fund”** inside the word. Verify the prepared minimum-width change to 220 with a fresh binary, in both appearances; keep the six tiles and exact figures.
+2. **iPad Liabilities — major craft gap, known fix not rendered.** The same captures leave a large empty vertical space between **€1,920.00**, the liability line, and its unchanged-balance caption. Verify the prepared independent content-height correction so the card does not inherit an unrelated tile's space.
+3. **Upcoming row qualification — financial clarity, known fix not rendered.** The supplied sample terms have target amounts with unknown lower/upper bounds. Captured **€9.99**, **€2.99**, and **€23.91** rows need the new approximation qualification and accessible About wording; preserve the actual amounts and separately qualified schedule total. A global qualification does not replace a row's own meaning.
+4. **RU AX5 day-list action — minor, known fix not rendered.** Replace captured **“Показать дни спис-ком”** with prepared **“Дни списком”**, then inspect the actual whole phrase at AX5. Do not shrink the text.
+5. **RU AX5 Top spending heading — minor new copy/layout defect.** Captured **“Больше всего потра-чено”** breaks the heading across four lines. Use a short whole phrase such as **“Основные расходы”** while retaining the dominant category, ring, and amounts; inspect the resulting title and card height.
+
+These are concrete defects in the supplied captures. The first four have known source corrections, but that is not rendered acceptance. The fifth was accepted by the owner during this review and remains unapplied/unrendered for this score.
+
+## Taste review C/D and limits
+
+The screen passes the squint test on the month answer. Specific financial nouns and dates carry the content; removing decorative copy does not remove meaning. Buttons name their result. No forced advice, invented recommendation, decorative financial figure, or false sample proof was observed. Neutral native chrome, six default tiles, generic category glyphs without an owner glyph preference, and custom work periods are fixed decisions, not reasons to lower scores. No request is made to add category glyph preferences, force a monthly pay phrase, invent scheduled debt payments, or mimic the reference chrome shape.
+
+Known changes after the immutable capture are **not visually verified**: regular-width grid/content-height correction `b6632940`; “Дни списком”; target-only Upcoming row qualification; and the full accepted-movement capital attribution bridge. The latter also needs the fresh real-source recovery/unavailable state, not only the unchanged sample total. Source and package-test correctness do not supply missing pixels.
+
+No VoiceOver speech, numeric contrast measurement, keyboard editing, narrow resizable iPad, Russian AX5 iPad, or reduced-transparency normal-text iPad review is claimed. Later parent attempts to resize the iPad did not actually change its window; that is a manual verification gap, not an observed app defect. Later RU AX5 iPad screenshots were not part of these 23 inspected files. No inference about personal data or live finances is made from the isolated synthetic namespace.
+
+**Not done.**
+
+
+After the source freeze ended, the Russian Top spending heading was changed to
+`Основные расходы`, as accepted in this round. The category, amounts, ring and
+Dynamic Type remain unchanged. Fresh native rendering is still pending.
+
+
+Additional parent observation after round 3: the same frozen r3 app was launched
+in Russian at AX5 on the dedicated iPad `2843EAA1-1596-4588-AF0D-B7C308325572`.
+The parent inspected `ipad-ru-dark-ax5-top.png`,
+`ipad-ru-dark-ax5-week-topspending.png`,
+`ipad-ru-dark-ax5-liabilities-assets.png`,
+`ipad-ru-dark-ax5-trip-work.png` and
+`ipad-ru-dark-ax5-insight-detail.png` under `critique/r3/`.
+The native scroll reached the one-column Week, capital, accounts, categories,
+trip and work sections; exact amounts and work units remained complete in the
+inspected viewports. A 0.2-second native swipe avoids opening the Difference
+context menu. The actual work detail opened through its native accessibility
+action, with 80 hours, 160 paid hours, 50 percent, its actual period and original
+money inputs visible. This adds RU AX5 iPad coverage without re-scoring round 3
+or crediting source changes absent from that frozen app.
+
+The iPad OS was already in Windowed Apps mode. Neither of two bounded attempts
+to use its visible resize corner actually changed the window size; Device Hub's
+resize mode was disabled. No narrow-window success or source defect is claimed.
+The visible Edit toolbar button did not expose a target in this manual tool's
+native hierarchy; bounded direct taps did not open the editor. Manual iPad
+keyboard editing remains unverified. Existing native phone create/edit/relaunch
+test results are separate evidence and do not close that manual gap.
