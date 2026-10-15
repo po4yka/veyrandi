@@ -18,13 +18,13 @@
 
 ## 3. Charts and controls
 
-- [ ] 3.1 R3A-07: the share strip label does not sit inside the bar at AX.
-- [ ] 3.2 R3A-08: chart callouts scale and axis ticks drop at AX.
-- [ ] 3.3 R3A-11: the ring percent fits.
-- [ ] 3.4 R3A-10, R3A-18: weekday labels and 44 pt day buttons.
-- [ ] 3.5 R3A-20: segmented controls at AX.
-- [ ] 3.6 R3A-16: root toolbar versus sheet navigation scaling.
+- [x] 3.1 R3A-07: the share strip label does not sit inside the bar at AX.
+- [x] 3.2 R3A-08: chart callouts scale and axis ticks drop at AX.
+- [x] 3.3 R3A-11: the ring percent fits.
+- [x] 3.4 R3A-10, R3A-18: weekday labels and 44 pt day buttons.
+- [x] 3.5 R3A-20: segmented controls at AX.
+- [x] 3.6 R3A-16: root toolbar versus sheet navigation scaling.
 
 ## 4. Handoff and checks
 
-- [ ] 4.1 Add the dated 2026-10-15 handoff section; run the full Python tests, `git diff --check`, and strict validation.
+- [x] 4.1 Add the dated 2026-10-15 handoff section; run the full Python tests, `git diff --check`, and strict validation.

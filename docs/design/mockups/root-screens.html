@@ -348,6 +348,7 @@ svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{f
 .lead .row .amt .a.pos{color:var(--lead-pos)}
 .row .amt .b{font:400 13px/1.3 var(--font-content);color:var(--cap);margin-top:2px;font-variant-numeric:tabular-nums}
 .row .chev{color:var(--label3);font-size:12px;flex:none;margin-left:-6px}
+.row:has(> .btn-mini) .row-main .chev{display:none} /* R3A-14: a row with its own action (Cover) has no disclosure chevron; it fell to the bottom left when the row was narrow */
 .btn-mini{min-height:44px;padding:0 12px;border-radius:15px;border:0;background:none;box-shadow:inset 0 0 0 1px var(--tint);color:var(--tint);font:600 14px var(--font-content);cursor:pointer;flex:none}
 /* D11.2 (2026-10-14): a standalone text action (a text label, with or without an icon; no chevron, inline underline, or fill of its own) is a capsule with the neutral fill and a tint label in every palette. #stage outranks the component rules of each converted button. Under Increase Contrast the system fill gets darker and tint text on it falls below 7:1, so the capsule drops the fill and draws a 1 px tint outline. */
 #stage .act-shape{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 14px;border:0;border-radius:999px;background:var(--fill);color:var(--tint)}
@@ -463,7 +464,7 @@ svg.pace .ann-sym{color:var(--lead-neg);fill:currentColor}
 .cal .c .disc .lc{width:16px;height:16px;stroke-width:2.2;color:var(--on-identity)}
 .cal .c .cnt{position:absolute;left:7px;bottom:5px;font:600 10px/1 var(--font-content);color:var(--tile-ink);font-variant-numeric:tabular-nums}
 /* one calendar tile language (signature move 6): the Planning week strip is the first row of the month grid; the Overview runway is the same tile in a 14-day row */
-.cal.weekrow{margin-top:8px;margin-bottom:8px}
+.cal.weekrow{margin-top:8px;margin-bottom:8px}.cal.weekrow .wd,.cal.weekrow .grid{gap:3px} /* 7 tiles of at least 44 pt in 335 pt (R3A-18) */
 .cal .c.past:disabled{color:var(--label3)}
 .cal.runway{margin-top:4px;margin-bottom:12px}
 .cal.runway .wd,.cal.runway .grid{grid-template-columns:repeat(14,minmax(0,1fr));gap:2px}
@@ -515,6 +516,9 @@ svg.pace .ann-sym{color:var(--lead-neg);fill:currentColor}
 .app.a11y{--goff:calc(40px * var(--gk, 1) + 14px)}.app.a11y .g{zoom:var(--gk)}.app.a11y .row>.btn-mini{margin-left:var(--goff);flex:none}
 /* R3A-12: the separator of a caption part sits in a margin of .8 of the scaled caption size, so a part that starts a line keeps it outside the clip (the caption itself keeps 18 pt, its parts are scaled) */
 .app.a11y .capsep{--cw:calc(.8 * 18px * var(--ax-body) / 21)}.app.a11y .cap.capsep{margin-left:calc(-1 * var(--cw));clip-path:inset(-12px -12px -12px var(--cw))}.app.a11y .capsep>.ci{margin-left:var(--cw);max-width:calc(100% - var(--cw))}.app.a11y .capsep>.ci>.cs{width:var(--cw)}.app.a11y .row .chev{font-size:calc(12px * var(--gk))}.app.ax3{--ax-cb:20px}.app.ax5{--ax-cb:26px}
+/* R3A-08: chart callouts scale, axis ticks and date labels and the average capsule drop (the builders read axChartFs()) */
+.app.a11y :is(svg.pace, svg.line, svg.cash-svg) .lbl{display:none}.app.a11y :is(svg.pace, svg.line, svg.cash-svg) .lbl:is(.delta, .over){display:inline;font-size:var(--ax-cb)}.app.a11y .cash-svg .cash-pill{display:none}
+.app.a11y svg.pace{height:210px}
 .app.a11y .cvart,.app.a11y .cvstk{display:none}.app.a11y .cvcover .cvtext,.app.a11y .cvcover .hero{max-width:100%} /* R3A-21: the cover art would sit under the text */
 .app.a11y .preview-sheet .nav{flex-wrap:wrap;justify-content:space-between;row-gap:2px;padding-bottom:8px} /* R3A-03: the native pattern at an accessibility size: Cancel and Done on the first row, the title wrapping on its own row; the bar items keep their size (R3A-16) */
 .app.a11y .preview-sheet .nav h2{order:3;flex:1 1 100%;padding:0 6px}.app.a11y .preview-sheet .nav>:last-child:not(h2){order:2}
@@ -522,7 +526,11 @@ svg.pace .ann-sym{color:var(--lead-neg);fill:currentColor}
 .app.a11y .preview-sheet .st-quick{grid-template-columns:1fr} /* R3A-06: one column at an accessibility size (DESIGN.md section 11) */
 .app.a11y .preview-sheet :is(.st-dock, .rec-dock){gap:4px;padding-top:8px;padding-bottom:26px}.app.a11y .preview-sheet :is(.st-dock, .rec-dock) .go{white-space:nowrap} /* R3A-19: a one-line footer: the status text above one primary action */
 .app.a11y .preview-sheet .st-dock.an-pv-dock{flex-direction:column}.app.a11y .preview-sheet .st-dock.an-pv-dock .go{flex:none;width:100%}
+.app.a11y .seg{display:flex;flex-direction:column;row-gap:2px;align-items:stretch;width:100%;border-radius:24px}.app.a11y .seg button{min-height:44px;padding:4px 12px;text-align:center;border-radius:22px} /* R3A-20: a segmented control is a vertical list of its options, so no option wraps over another */
+.app.a11y .seg button{flex:none}.app.a11y .seg button::after{content:none} /* the buttons are 44 pt tall, so the hit area needs no extension that would overlap the next button */.app.a11y .nmark{display:inline-block} /* an atomic inline lets the badge wrap to the next line instead of gluing to the last word */
 .app.a11y .gh{flex-wrap:wrap;column-gap:16px}
+.app.a11y .strip .sl{display:none} /* R3A-07: the label cannot sit in a 10 to 16 pt bar at this size; the rows below carry the same value */
+.app.xl.a11y .tile-ring .ring{width:calc(66px * var(--ax-body) / 21);height:calc(66px * var(--ax-body) / 21)} /* R3A-11: the ring follows its percent text (3 times the text size, so the Russian "60 %" fits inside the band) */
 .app.a11y .grp .cell .ic{width:calc(26px * var(--ik))}.app.a11y .grp .cell .ic .sf{font-size:calc(18px * var(--ik))}.app.a11y .preview-sheet .st-quick button .sf{font-size:calc(20px * var(--ik))}
 .app.a11y .tile-h .sf{font-size:calc(15px * var(--ik))}.app.a11y .tile-h .sf:last-child{font-size:calc(12px * var(--ik))}
 .app.xl .row .t{font-size:21px}.app.xl .row .s{font-size:16px}.app.xl .row .amt .a{font-size:21px}
@@ -3657,8 +3665,10 @@ function cashReadout(t) {
 }
 const cashAxisDays = () => { if (cashWin()) return Array.from({ length: cashHiDay() - cashLo() + 1 }, (_, i) => cashLo() + i); const first = S.weekStart === 'sunday' ? 0 : 1, starts = Array.from({ length: TODAY.d + TODAY.daysLeft }, (_, i) => i + 1).filter((d) => new Date(Date.UTC(2026, 8, d)).getUTCDay() === first); return [...new Set([1, ...starts, TODAY.d])].sort((a, b) => a - b); };
 /* The plot geometry in the Swift Charts idiom of netWorthChart: hairline gridlines at a 1-2-2.5-5 step with trailing compact labels, one slot per day of the month, axis labels at the week starts and today. Day d fills the slot from X(d - 1) to X(d); the income dots sit in a lane under the baseline. One day above twice the next largest day (rent on 1 Sep) would flatten every other column, so the scale then fits the next largest day and that column is clipped: it reaches the top with a break and prints its amount. */
+/* Chart text at an accessibility size (R3A-08, DESIGN.md sections 5 and 11): a value-bearing callout (a peak, a delta, the pace callout) scales to about half of the body size, and the axis ticks, the date labels, and the average capsule are dropped; the readout, the sentence, and the list equivalent carry the values. */
+const axChartFs = () => ({ ax3: 20, ax5: 26 })[S.ax] || 0;
 function cashGeometry(W, len, covered, days, values, xl, off = 0) {
-  const fs = xl ? 15 : 12, H = xl ? 216 : 176, base = H - fs - 22, top = fs + 10, px1 = W - (xl ? 60 : 46);
+  const ax = axChartFs(), fs = ax || (xl ? 15 : 12), H = ax ? 220 : xl ? 216 : 176, base = ax ? H - 14 : H - fs - 22, top = fs + 10, px1 = W - (ax ? 8 : xl ? 60 : 46);
   const sorted = [...values].sort((a, b) => b - a), clip = sorted[1] > 0 && sorted[0] > 2 * sorted[1];
   const average = values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : 0;
   /* at least 1.00 in the scale, and the average rule always on the scale */
@@ -4015,7 +4025,7 @@ function screenTransactions() {
 /* Compact pace chart (DESIGN.md §5): cumulative actual spending as daily steps, the Even pace line, the limit as a rule, a today marker, and the amount ahead of or behind the even pace at today. No forecast. */
 /* Pace chart (DESIGN.md §5 Planning defaults): a daily step line of cumulative actual spending, the Even pace line, the limit as a rule, a today marker, and one readout at today. Over the limit the readout measures the overshoot from the limit rule and uses the negative color (proposal for the owner: the spec leaves the over state open); under the limit it measures the distance from the even pace. Line and limit labels live in the legend row, not in the plot. No area fill: DESIGN.md section 5 names none for the app chart; the soft fill under a line is the widget idiom of section 16. */
 function paceChart(b, o = {}) {
-  const xl = S.size === 'xxL', W = ipdChartW() /* LANE:ipad */, H = xl ? 170 : 140, top = 12, base = H - 20, days = b.days, fs = xl ? 15 : 12;
+  const xl = S.size === 'xxL', ax = axChartFs(), W = ipdChartW() /* LANE:ipad */, H = ax ? 210 : xl ? 170 : 140, top = 12, base = ax ? H - 8 : H - 20, days = b.days, fs = ax || (xl ? 15 : 12);
   const over = b.spent > b.limit;
   const domain = Math.max(b.limit, b.spent) * 1.46; /* headroom for the annotation capsule above the series */
   const X = (d) => (d / days) * W, Y = (v) => base - (v / domain) * (base - top);
@@ -4064,7 +4074,9 @@ const agendaDate = (iso, options = {}) => {
 const upcomingISO = (item) => `2026-${item.mo === 'Sep' ? '09' : '10'}-${String(item.d).padStart(2, '0')}`;
 const weekdayHeadings = (firstWeekday) => Array.from({ length: 7 }, (_, i) => {
   const weekday = (firstWeekday + i) % 7;
-  const label = new Date(Date.UTC(2026, 8, 20 + weekday)).toLocaleDateString(appLocale(), { weekday: 'short', timeZone: 'UTC' });
+  const day = new Date(Date.UTC(2026, 8, 20 + weekday)), label = day.toLocaleDateString(appLocale(), { weekday: 'short', timeZone: 'UTC' });
+  /* an accessibility size shows the initial, like the Overview runway; the short name stays for VoiceOver (R3A-10) */
+  if (S.ax) return `<span class="w" data-weekday="${weekday}"><span aria-hidden="true">${esc(day.toLocaleDateString(appLocale(), { weekday: 'narrow', timeZone: 'UTC' }))}</span><span class="vh">${esc(label)}</span></span>`;
   return `<span class="w" data-weekday="${weekday}">${esc(label)}</span>`;
 }).join('');
 /* One calendar tile language (DESIGN.md section 5, signature move 6): the Planning week strip, the month grid sheet, and the Overview runway draw a day with the same square tinted tile: the item tint, one round disc, "+N" for a busy day, the day number in the corner, and the keyline when selected. A planned day before today with no item is inactive. */
@@ -4285,11 +4297,11 @@ function compactMoney(v) {
 }
 /* Net worth history in the Swift Charts idiom: hairline gridlines with trailing compact value labels, a neutral line for the earlier periods meeting a tinted segment for the current period (DESIGN.md §5 trend rule), haloed marks, a date-proportional x axis. An incomplete current snapshot draws no mark and no segment. Hidden mode keeps fixed tracks and dates only. */
 function netWorthChart(o = {}) {
-  const xl = S.size === 'xxL', big = typeof ipdRegular === 'function' && ipdRegular(), W = ipdChartW(), H = big ? Math.max(xl ? 230 : 200, Math.ceil(W / 4)) /* LANE:ipad: the chart fills the lead and keeps an aspect of at most 4:1, so it grows taller instead of leaving the lead empty (IP-01) */ : xl ? 170 : 140, top = 14, base = H - 24, fs = xl ? 15 : 12, est = (t) => t.length * fs * 0.58;
+  const xl = S.size === 'xxL', big = typeof ipdRegular === 'function' && ipdRegular(), W = ipdChartW(), H = big ? Math.max(xl ? 230 : 200, Math.ceil(W / 4)) /* LANE:ipad: the chart fills the lead and keeps an aspect of at most 4:1, so it grows taller instead of leaving the lead empty (IP-01) */ : axChartFs() ? 220 : xl ? 170 : 140, top = 14, base = axChartFs() ? H - 12 : H - 24, fs = axChartFs() || (xl ? 15 : 12), est = (t) => t.length * fs * 0.58;
   const displayW = big ? W : PROFILES[S.profile].width - 40, hitRadius = 22 * Math.max(1, W / displayW);
   const series = o.hidden ? { points: capitalSnapshots(), ticks: [0, 0.5, 1] } : capitalSeries();
   /* the value gutter fits its widest label (Russian "12 тыс. €" at xxL is wider than the fixed gutter) */
-  const gutter = Math.max(xl ? 60 : 46, o.hidden ? 0 : Math.ceil(Math.max(...series.ticks.map((v) => est(compactMoney(v))))) + 8);
+  const gutter = axChartFs() ? 8 : Math.max(xl ? 60 : 46, o.hidden ? 0 : Math.ceil(Math.max(...series.ticks.map((v) => est(compactMoney(v))))) + 8);
   const px0 = 6, px1 = W - gutter;
   const pts = series.points, n = pts.length;
   const monthDays = new Date(Date.UTC(2026, Number(TODAY_ISO.slice(5, 7)), 0)).getUTCDate();
