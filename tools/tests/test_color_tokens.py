@@ -143,8 +143,9 @@ class WriteAndCheckTests(unittest.TestCase):
         names = sorted(p.name for p in self.ws.colorsets.glob("*.colorset"))
         self.assertEqual(names, sorted(["AccentOther.colorset", "ShellTint.colorset", "ShellTintInk.colorset",
                                         "ShellSageTint.colorset", "ShellSageTintInk.colorset", "ShellStoneTint.colorset",
-                                        "ShellStoneTintInk.colorset", "ShellGraphiteTint.colorset", "ShellGraphiteTintInk.colorset"]),
-                         "every palette has a tint and an ink set; old palette sets are removed; other sets stay")
+                                        "ShellStoneTintInk.colorset", "ShellGraphiteTint.colorset", "ShellGraphiteTintInk.colorset",
+                                        "ShellSecondaryLabel.colorset"]),
+                         "every palette keeps tint/ink; canonical secondary exists; stale tints are removed; unrelated assets stay")
         sage = json.loads((self.ws.colorsets / "ShellSageTint.colorset/Contents.json").read_text())
         self.assertEqual(sage["colors"][0]["color"]["components"]["red"], "0x" + tokens()["palettes"]["sage"]["tint"]["light"][1:3])
         self.assertEqual(self.ws.run("--check", "--target", "colorsets").returncode, 0)
@@ -156,6 +157,44 @@ class WriteAndCheckTests(unittest.TestCase):
         result = self.ws.run("--check", "--target", "colorsets")
         self.assertEqual(result.returncode, 1)
         self.assertIn("ShellTint", result.stdout)
+
+
+    def test_secondary_label_keeps_four_original_base_colors_and_alphas(self):
+        result = self.ws.run("--write", "--target", "colorsets")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        asset = self.ws.colorsets / "ShellSecondaryLabel.colorset/Contents.json"
+        self.assertTrue(asset.is_file(), "The native canonical secondary-label asset must be generated.")
+        actual = {}
+        for entry in json.loads(asset.read_text())["colors"]:
+            appearance = tuple(sorted(item["value"] for item in entry.get("appearances", [])))
+            components = entry["color"]["components"]
+            actual[appearance] = ("#" + "".join(components[k][2:] for k in ("red", "green", "blue")),
+                                  float(components["alpha"]))
+        system = tokens()["system"]
+        self.assertEqual(actual, {
+            (): (system["labelBase"]["light"], system["label2Alpha"]["light"]),
+            ("dark",): (system["labelBase"]["dark"], system["label2Alpha"]["dark"]),
+            ("high",): (system["labelBase"]["light"], system["label2Alpha"]["icl"]),
+            ("dark", "high"): (system["labelBase"]["dark"], system["label2Alpha"]["icd"]),
+        })
+
+    def test_check_rejects_missing_secondary_label_and_each_appearance_alpha_drift(self):
+        self.assertEqual(self.ws.run("--write", "--target", "colorsets").returncode, 0)
+        asset = self.ws.colorsets / "ShellSecondaryLabel.colorset/Contents.json"
+        asset.unlink(missing_ok=True)
+        missing = self.ws.run("--check", "--target", "colorsets")
+        self.assertEqual(missing.returncode, 1)
+        self.assertIn("ShellSecondaryLabel", missing.stdout)
+        for index in range(4):
+            for component, altered in (("alpha", "0.100"), ("red", "0x00")):
+                with self.subTest(appearance=index, component=component):
+                    self.assertEqual(self.ws.run("--write", "--target", "colorsets").returncode, 0)
+                    contents = json.loads(asset.read_text())
+                    contents["colors"][index]["color"]["components"][component] = altered
+                    asset.write_text(json.dumps(contents))
+                    drift = self.ws.run("--check", "--target", "colorsets")
+                    self.assertEqual(drift.returncode, 1)
+                    self.assertIn("ShellSecondaryLabel", drift.stdout)
 
 
 class GateTests(unittest.TestCase):

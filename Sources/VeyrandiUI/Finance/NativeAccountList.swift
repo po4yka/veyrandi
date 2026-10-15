@@ -77,7 +77,8 @@
                 VStack(alignment: .leading) {
                     Text(verbatim: rowName)
                     if !hidden {
-                        Text(verbatim: unit.currency.code).font(.caption).foregroundStyle(.secondary)
+                        Text(verbatim: unit.currency.code).font(.caption).foregroundStyle(
+                            Color("ShellSecondaryLabel", bundle: .module))
                     }
                 }
                 if !textSize.isAccessibilitySize { Spacer() }
@@ -124,7 +125,9 @@
                     Text.shell("Balance as of")
                     Text(date, format: .dateTime.year().month().day())
                 }
+                .foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
                 .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("native.account.balanceDate")
             }
         }
     }

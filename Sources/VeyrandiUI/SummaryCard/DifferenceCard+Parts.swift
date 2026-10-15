@@ -26,7 +26,7 @@ extension DifferenceCardContent {
         Text(verbatim: text("Estimate")).foregroundStyle(.primary)
     }
 
-    /// The caption in the secondary color; only the word Estimate uses the label color (DESIGN.md §4).
+    /// Preserve the canonical secondary caption role; meaning-changing Estimate stays primary.
     @MainActor var captionText: some View {
         let text = Localizer(locale: locale)
         let period = Text(verbatim: period)
@@ -39,8 +39,10 @@ extension DifferenceCardContent {
             case nil:
                 Text("Difference\u{00A0}· \(period)", bundle: .module)
             }
-        return caption.font(VeyrandiTypography.font(.cardCaption)).foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
+        return caption.font(VeyrandiTypography.font(.cardCaption)).foregroundStyle(
+            Color("ShellSecondaryLabel", bundle: .module)
+        )
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 

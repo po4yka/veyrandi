@@ -3,7 +3,8 @@
 
 The token source (docs/design/color-tokens.json) stores every value. This tool only distributes it:
   --write --target FILE|colorsets   replace the marked regions of a page, or write the shell tint color sets of every
-                                    palette (ShellTint/ShellTintInk for the default, Shell<Name>Tint/Ink for the others)
+                                    palette (ShellTint/ShellTintInk for the default, Shell<Name>Tint/Ink for the others),
+                                    plus the canonical ShellSecondaryLabel system role
   --check [--target ...]            report each drifted file and token (default: every registered target)
   --gate                            check the contrast floors and the category separation of the stored values
 Exit codes: 0 success, 1 drift or gate failure, 2 invalid input.
@@ -35,7 +36,7 @@ IC_OF = {'icl': 'light', 'icd': 'dark'}
 REQUIRED = ('modes', 'defaultPalette', 'palettes', 'status', 'categories', 'onIdentity', 'system',
             'trackAlpha', 'tileMix', 'surfaces', 'floors')
 COLORSET_ROLES = {'Tint': 'tint', 'TintInk': 'onTint'}
-SHELL_SET = re.compile(r'^Shell[A-Za-z]*Tint(Ink)?\.colorset$')  # the tool owns every shell tint set
+SHELL_SET = re.compile(r'^Shell(?:[A-Za-z]*Tint(?:Ink)?|SecondaryLabel)\.colorset$')
 CSS = re.compile(r'(/\* color-tokens:begin css (?P<args>[^*]*)\*/\n)(?P<body>.*?)(/\* color-tokens:end css \*/)', re.S)
 JS = re.compile(r'(/\* color-tokens:begin js \*/\n)(?P<body>.*?)(/\* color-tokens:end js \*/)', re.S)
 
@@ -210,16 +211,18 @@ def render_page(d, text, path):
 
 
 # ---------- color sets ----------
-def colorset(values):
-    def entry(hex_value, appearances):
+def colorset(values, alphas=None):
+    def entry(mode, appearances):
+        hex_value = values[mode]
         r, g, b = (hex_value[i:i + 2] for i in (1, 3, 5))
         item = {'color': {'color-space': 'srgb', 'components': {
-            'alpha': '1.000', 'blue': f'0x{b}', 'green': f'0x{g}', 'red': f'0x{r}'}}, 'idiom': 'universal'}
+            'alpha': f'{alphas[mode]:.3f}' if alphas else '1.000',
+            'blue': f'0x{b}', 'green': f'0x{g}', 'red': f'0x{r}'}}, 'idiom': 'universal'}
         return ({'appearances': appearances} | item) if appearances else item
     lum = {'appearance': 'luminosity', 'value': 'dark'}
     high = {'appearance': 'contrast', 'value': 'high'}
-    colors = [entry(values['light'], []), entry(values['dark'], [lum]),
-              entry(values['icl'], [high]), entry(values['icd'], [lum, high])]
+    colors = [entry('light', []), entry('dark', [lum]),
+              entry('icl', [high]), entry('icd', [lum, high])]
     return json.dumps({'colors': colors, 'info': {'author': 'xcode', 'version': 1}}, indent=2, separators=(',', ' : ')) + '\n'
 
 
@@ -229,8 +232,11 @@ def colorset_name(d, palette, suffix):
 
 
 def colorset_files(d, directory):
-    return {Path(directory) / f'{colorset_name(d, p, suffix)}.colorset/Contents.json': colorset(pal[role])
-            for p, pal in d['palettes'].items() for suffix, role in COLORSET_ROLES.items()}
+    files = {Path(directory) / f'{colorset_name(d, p, suffix)}.colorset/Contents.json': colorset(pal[role])
+             for p, pal in d['palettes'].items() for suffix, role in COLORSET_ROLES.items()}
+    files[Path(directory) / 'ShellSecondaryLabel.colorset/Contents.json'] = colorset(
+        {mode: d['system']['labelBase'][BASE[mode]] for mode in MODES}, d['system']['label2Alpha'])
+    return files
 
 
 def stale_colorsets(d, directory):

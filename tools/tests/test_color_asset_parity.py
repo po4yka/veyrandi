@@ -4,7 +4,7 @@ docs/design/color-tokens.json stores the values; tools/color_tokens.py writes th
 (`--write --target colorsets`) and checks them (`--check --target colorsets`). The default palette uses
 ShellTint and ShellTintInk; another palette adds its name (ShellSageTint, ShellSageTintInk). This test
 closes the chain to Colors.xcassets, so a native color cannot drift from the design. A color set with no
-token is an owner question.
+token is an owner question. ShellSecondaryLabel uses the existing system label base and label2 alpha per appearance.
 """
 import json
 import pathlib
@@ -47,13 +47,27 @@ class ColorAssetParityTests(unittest.TestCase):
         for ident, palette in TOKENS["palettes"].items():
             for suffix, role in color_tokens.COLORSET_ROLES.items():
                 expected[color_tokens.colorset_name(TOKENS, ident, suffix)] = palette[role]
-        self.assertEqual(names, sorted(expected), "a color set without a palette, or a palette without its sets")
+        expected["ShellSecondaryLabel"] = {
+            mode: TOKENS["system"]["labelBase"]["light" if mode in ("light", "icl") else "dark"]
+            for mode in ("light", "dark", "icl", "icd")
+        }
+        self.assertEqual(names, sorted(expected), "a color set without a source role, or a missing source color set")
         self.assertIn("ShellTint", expected, "the default palette keeps the plain shell names")
         for name, want in expected.items():
             with self.subTest(colorset=name):
                 found = appearances(ASSETS / f"{name}.colorset/Contents.json")
                 self.assertEqual(found, {(False, False): want["light"], (True, False): want["dark"],
                                          (False, True): want["icl"], (True, True): want["icd"]})
+
+    def test_secondary_label_keeps_source_alpha_for_every_appearance(self):
+        actual = {}
+        asset = ASSETS / "ShellSecondaryLabel.colorset/Contents.json"
+        for entry in json.loads(asset.read_text())["colors"]:
+            values = {a["value"] for a in entry.get("appearances", [])}
+            actual[("dark" in values, "high" in values)] = float(entry["color"]["components"]["alpha"])
+        source = TOKENS["system"]["label2Alpha"]
+        self.assertEqual(actual, {(False, False): source["light"], (True, False): source["dark"],
+                                 (False, True): source["icl"], (True, True): source["icd"]})
 
     def test_drift_is_reported(self):
         with tempfile.TemporaryDirectory() as directory:
