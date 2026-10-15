@@ -541,12 +541,12 @@ console.log(JSON.stringify({asked, stillOpen, keepFocus, typed, closed: !q('[rol
         self.assertIsNone(data['draft'])
         self.assertEqual(data['focus'], 'more', 'focus returns to the menu opener')
 
-    def test_close_and_an_untouched_cancel_do_not_ask_and_back_inside_a_level_does_not_ask(self):
+    def test_cancel_with_changes_asks_an_untouched_cancel_does_not_and_back_inside_a_level_does_not_ask(self):
         data = browser("""
 openEditor(); click('bud-cancel'); const plain = {closed: !q('[role="dialog"]'), asked: !!q('[role="alertdialog"]'), focus: focused()};
 click('more'); click('bud-open'); click('bud-env:env-groceries'); type('bud-limit', '999'); click('sheet-back');
 const back = {title: q('[role="dialog"] h2').textContent, asked: !!q('[role="alertdialog"]')};
-click('close'); const closeAsk = !!q('[role="alertdialog"]');
+click('bud-cancel'); const closeAsk = !!q('[role="alertdialog"]');
 console.log(JSON.stringify({plain, back, closeAsk}));
 """)
         self.assertEqual(data['plain'], {'closed': True, 'asked': False, 'focus': 'more'})
@@ -4226,10 +4226,10 @@ console.log(JSON.stringify({back, asked, kept, closed: !q('[role="dialog"]'), dr
         self.assertIsNone(data['draft'])
         self.assertEqual(data['n'], 2)
 
-    def test_an_untouched_form_closes_without_asking_and_a_closed_x_with_changes_asks(self):
+    def test_an_untouched_form_closes_without_asking_and_a_cancel_with_changes_asks(self):
         data = pe("""
 evNew(); click('pev-cancel'); const a = !q('[role="dialog"]');
-evNew(); type('pev-name', 'x'); click('close'); const b = ask();
+evNew(); type('pev-name', 'x'); click('pev-cancel'); const b = ask();
 console.log(JSON.stringify({a, b}));
 """)
         self.assertTrue(data['a'])
@@ -4362,7 +4362,7 @@ mkDesk(); const id = 'ps-3'; const out = {};
 click('pev-est:' + id); out.title = q('[role="dialog"] h2').textContent; out.text = dialog(); out.focusIn = !!q('[role="dialog"]');
 out.comps = qa('[data-action^="pev-comp:"]').map((x) => x.textContent); out.acts = acts();
 out.dock = {label: q('#pev-est-save').textContent, why: why(), off: estOff()};
-click('close'); out.focus = focused();
+click('pev-cancel'); out.focus = focused();
 console.log(JSON.stringify(out));
 """)
         self.assertEqual(data['title'], 'Estimate')
@@ -4379,7 +4379,7 @@ console.log(JSON.stringify(out));
 mkDesk(); click('pev-est:ps-3'); click('pev-comp:0'); type('pev-cunit', '150'); click('pev-comp-done'); click('pev-est-save');
 const rows = qa('section[aria-label="Revisions"] [data-action^="pev-est:"]').map((x) => x.dataset.action);
 click(rows[0]); const out = {title: q('[role="dialog"] h2').textContent, revs: !!q('#pev-revs'), text: q('#pev-revs').textContent};
-click('close'); out.focus = focused();
+click('pev-cancel'); out.focus = focused();
 console.log(JSON.stringify({rows, out}));
 """)
         self.assertEqual(data['rows'], ['pev-est:ps-3:history', 'pev-est:ps-3:history'])
@@ -4544,7 +4544,7 @@ openPlan('ps-1'); const out = {cells: qa('section[aria-label="Funding"] [data-ac
 click('pev-fund:ps-1'); out.title = q('[role="dialog"] h2').textContent; out.text = dialog();
 out.ids = ['pev-fund-pool', 'pev-fund-emergency'].map((id) => !!page.document.getElementById(id));
 out.dock = {label: q('#pev-fund-save').textContent, why: why(), off: fundOff()};
-click('close'); out.focus = focused();
+click('pev-cancel'); out.focus = focused();
 console.log(JSON.stringify(out));
 """)
         self.assertEqual(data['cells'], 3)
@@ -4855,7 +4855,7 @@ console.log(JSON.stringify({a: alloc(), n: plansJson().length, draft: run('PEV.d
 const out = [];
 for (const sc of ['normal', 'empty', 'negative', 'missing-rate', 'incomplete', 'hidden', 'long']) {
   run("selectReviewScenario(" + JSON.stringify(sc) + ")"); planning();
-  try { if (sc === 'hidden') run("hiddenAmounts = true"); openPlan('ps-2'); click('pev-est:ps-2'); click('close'); click('pev-fund:ps-2'); click('close'); out.push([sc, 'ok']); } catch (e) { out.push([sc, String(e.message || e)]); }
+  try { if (sc === 'hidden') run("hiddenAmounts = true"); openPlan('ps-2'); click('pev-est:ps-2'); click(q('[data-action="pev-cancel"]') ? 'pev-cancel' : 'close'); click('pev-fund:ps-2'); click(q('[data-action="pev-cancel"]') ? 'pev-cancel' : 'close'); out.push([sc, 'ok']); } catch (e) { out.push([sc, String(e.message || e)]); }
 }
 console.log(JSON.stringify(out));
 """)
@@ -4869,8 +4869,8 @@ click('pev-comp-add'); out.comp = dialog(); type('pev-cname', 'Зал'); type('p
 click('pev-deposit-add'); out.stage = dialog(); type('pev-sname', 'Залог'); type('pev-samount', '300'); type('pev-sdue', '2026-10-02'); click('pev-stage-done');
 click('pev-trip'); out.trip = dialog(); click('sheet-back'); click('pev-cat'); out.cat = dialog(); click('sheet-back'); out.live = live();
 click('pev-save'); out.detail = pageText();
-click('pev-est:ps-3'); out.est = dialog(); click('pev-range'); out.range = dialog(); click('pev-comp:0'); type('pev-cunit', '1600'); out.effect = dialog(); click('pev-comp-done'); click('close');
-click('pev-fund:ps-3'); out.fund = dialog(); type('pev-fund-pool', '99999'); out.fundErr = dialog(); click('close');
+click('pev-est:ps-3'); out.est = dialog(); click('pev-range'); out.range = dialog(); click('pev-comp:0'); type('pev-cunit', '1600'); out.effect = dialog(); click('pev-comp-done'); click('pev-cancel');
+click('pev-fund:ps-3'); out.fund = dialog(); type('pev-fund-pool', '99999'); out.fundErr = dialog(); click('pev-cancel');
 click('pln-menu:ps-3'); click('pln-cancel:ps-3'); out.ask = ask();
 console.log(JSON.stringify(out));
 """, 'ru')

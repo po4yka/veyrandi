@@ -35,12 +35,12 @@ home();click('more');click('rec-import-open');click('rec-imp-file:ofx');click('r
         self.assertEqual(d['resumed'],d['original'])
         self.assertEqual((d['after'],d['unique']),(24,24))
 
-    def test_toolbar_close_is_dirty_review_and_clean_auth_close_clears_scope(self):
+    def test_cancel_is_dirty_review_and_clean_auth_close_clears_scope(self):
         d=browser(CN_SETUP+"""
-connections();click('cn-api');click('cn-new-grant');type('cn-name','Keep via Close');click('close');const warning=ask();click('cn-cancel-keep');const kept=q('#cn-name').value;click('close');click('cn-cancel-discard');connections();click('cn-discover');click('cn-source:north');click('cn-authorize:north');click('cn-auth-continue');click('close');run("ACTION_HANDLERS['cn-auth-return']()");console.log(JSON.stringify({warning,kept,auth:run('CN.auth'),draft:run('CN.draft'),connections:run('cnStore().connections.length'),balance:balance()}));
+connections();click('cn-api');click('cn-new-grant');type('cn-name','Keep via Cancel');click('cn-cancel');const warning=ask();click('cn-cancel-keep');const kept=q('#cn-name').value;click('cn-cancel');click('cn-cancel-discard');connections();click('cn-discover');click('cn-source:north');click('cn-authorize:north');click('cn-auth-continue');click('close');run("ACTION_HANDLERS['cn-auth-return']()");console.log(JSON.stringify({warning,kept,auth:run('CN.auth'),draft:run('CN.draft'),connections:run('cnStore().connections.length'),balance:balance()}));
 """)
         self.assertIn('Discard changes?',d['warning'])
-        self.assertEqual((d['kept'],d['auth'],d['draft'],d['connections'],d['balance']),('Keep via Close',None,None,0,100000))
+        self.assertEqual((d['kept'],d['auth'],d['draft'],d['connections'],d['balance']),('Keep via Cancel',None,None,0,100000))
 
     def test_cancelled_new_export_keeps_original_unknown_delivery_and_no_retry(self):
         d=browser(CN_SETUP+"""

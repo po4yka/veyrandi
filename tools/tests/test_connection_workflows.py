@@ -66,7 +66,7 @@ class ConnectionLifecycleTests(unittest.TestCase):
     def test_failed_refresh_disconnect_retirement_keep_accepted_history_and_last_success(self):
         data=browser(CN_SETUP+"""
 connect();type('cn-account',run('recAccounts()[0].key'));cnSave();const id=run('cnStore().connections[0].id');click('cn-sync:'+id);cnSave();const last=run('cnGet('+JSON.stringify(id)+').last');
-run("CN.panel.refresh='offline'");click('cn-sync:'+id);const health=dialog();click('cn-health-close');click('cn-access:'+id);const route=!!q('#cn-operation');if(!route)console.log(JSON.stringify({route}));else{
+run("CN.panel.refresh='offline'");click('cn-sync:'+id);const health=dialog();click('close');click('cn-access:'+id);const route=!!q('#cn-operation');if(!route)console.log(JSON.stringify({route}));else{
 type('cn-operation','disconnect');cnSave();const disconnected=screenText();click('cn-history:'+id);const history=screenText();run("CN.retired.add('north');UI.page='cn-detail:"+id+"';render()");const retired=screenText();
 console.log(JSON.stringify({route,last,health,disconnected,history,retired,after:run('cnGet('+JSON.stringify(id)+').last'),balance:balance(),count:run('REC.ledger.length'),credential:run('cnGet('+JSON.stringify(id)+').credential')}));}
 """)

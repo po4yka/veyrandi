@@ -2,7 +2,7 @@
 
 ## 1. Cancel and close on form sheets (AS-17)
 
-- [ ] 1.1 Drop the close button at the shell level when the sheet navigation has a leading action; remove `nav.noClose`; update the tests that clicked `close`; check hidden-amount, discard confirmation, and Escape paths.
+- [x] 1.1 Drop the close button at the shell level when the sheet navigation has a leading action; remove `nav.noClose`; update the tests that clicked `close`; check hidden-amount, discard confirmation, and Escape paths.
 
 ## 2. Wrap-safe caption separators (AS-19)
 
