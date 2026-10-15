@@ -61,7 +61,7 @@ stats();fetchSeries('cpi-ge');click('sa-hub');click('sa-context');const button=q
 class RetainedStatisticalFactTests(unittest.TestCase):
     def test_retained_fact_keeps_original_release_after_revision_and_recalculates_separately(self):
         data=browser(SA_SETUP+"""
-stats();fetchSeries('cpi-ge');click('sa-hub');click('sa-context');click('sa-context-new');type('sa-amount','80.00');saSave();const c=run('saStore().contexts[0].id');click('sa-context-save:'+c);const facts=run('saStore().facts.length');if(!facts)console.log(JSON.stringify({facts}));else{const id=run('saStore().facts[0].id');click('sa-source:cpi-ge');run("SA.panel.version='v2'");click('sa-fetch:cpi-ge');click('sa-hub');click('sa-facts');type('sa-filter-state','saved');click('sa-fact:'+id);const old=screenText();click('sa-recalculate:'+id);console.log(JSON.stringify({facts,old,first:run('saStore().facts[0].result.resultMinor'),latest:run('saStore().facts.at(-1).result.resultMinor'),count:run('saStore().facts.length'),balance:balance()}));}
+stats();fetchSeries('cpi-ge');click('sa-hub');click('sa-context');click('sa-context-new');type('sa-amount','80.00');saSave();const c=run('saStore().contexts[0].id');click('sa-context-save:'+c);const facts=run('saStore().facts.length');if(!facts)console.log(JSON.stringify({facts}));else{const id=run('saStore().facts[0].id');click('sa-source:cpi-ge');run("SA.panel.version='v2'");click('sa-fetch:cpi-ge');click('sa-hub');click('sa-facts');click('sa-feed-filters');type('sa-filter-state','saved');click('close');click('sa-fact:'+id);const old=screenText();click('sa-recalculate:'+id);console.log(JSON.stringify({facts,old,first:run('saStore().facts[0].result.resultMinor'),latest:run('saStore().facts.at(-1).result.resultMinor'),count:run('saStore().facts.length'),balance:balance()}));}
 """)
         self.assertEqual(data['facts'],1)
         self.assertIn('Stale',data['old'])
@@ -149,7 +149,7 @@ stats();fetchSeries('income-ge');profileIncome();click('sa-rank:income');click('
 
     def test_favorites_hide_revisit_and_trash_restore_are_routed(self):
         data=browser(RANK_SETUP+"""
-stats();fetchSeries('income-ge');profileIncome();click('sa-rank:income');click('sa-save-fact:income:income');const id=run('saStore().facts[0].id');click('sa-favorite:'+id);click('sa-hide:'+id);click('sa-facts');type('sa-filter-state','hidden');const hiddenList=screenText();click('sa-fact:'+id);click('sa-hide:'+id);click('sa-trash:'+id);click('sa-trash-confirm:'+id);type('sa-filter-state','trash');click('sa-fact:'+id);click('sa-restore:'+id);console.log(JSON.stringify({hiddenList,favorite:run('saStore().facts[0].favorite'),hidden:run('saStore().facts[0].hidden'),trashed:run('saStore().facts[0].trashed'),until:run('saStore().facts[0].trashUntil')}));
+stats();fetchSeries('income-ge');profileIncome();click('sa-rank:income');click('sa-save-fact:income:income');const id=run('saStore().facts[0].id');click('sa-favorite:'+id);click('sa-hide:'+id);click('sa-facts');click('sa-feed-filters');type('sa-filter-state','hidden');click('close');const hiddenList=screenText();click('sa-fact:'+id);click('sa-hide:'+id);click('sa-trash:'+id);click('sa-trash-confirm:'+id);click('sa-feed-filters');type('sa-filter-state','trash');click('close');click('sa-fact:'+id);click('sa-restore:'+id);console.log(JSON.stringify({hiddenList,favorite:run('saStore().facts[0].favorite'),hidden:run('saStore().facts[0].hidden'),trashed:run('saStore().facts[0].trashed'),until:run('saStore().facts[0].trashUntil')}));
 """)
         self.assertIn('Income distribution',data['hiddenList'])
         self.assertTrue(data['favorite'])
@@ -233,7 +233,7 @@ stats();fetchSeries('wealth-ge');click('sa-hub');click('sa-profiles');click('sa-
 class StatisticalSearchAndNotificationTests(unittest.TestCase):
     def test_search_preserves_focus_and_filters_fact_titles(self):
         data=browser(RANK_SETUP+"""
-stats();fetchSeries('income-ge');profileIncome();click('sa-rank:income');click('sa-save-fact:income:income');click('sa-facts');type('sa-filter-state','saved');q('#sa-filter-query').focus();type('sa-filter-query','wealth');const empty=screenText(),focus=page.document.activeElement.id;type('sa-filter-query','income');console.log(JSON.stringify({empty,focus,text:screenText()}));
+stats();fetchSeries('income-ge');profileIncome();click('sa-rank:income');click('sa-save-fact:income:income');click('sa-facts');click('sa-feed-filters');type('sa-filter-state','saved');click('close');q('#sa-filter-query').focus();type('sa-filter-query','wealth');const empty=screenText(),focus=page.document.activeElement.id;type('sa-filter-query','income');console.log(JSON.stringify({empty,focus,text:screenText()}));
 """)
         self.assertIn('No eligible facts',data['empty'])
         self.assertEqual(data['focus'],'sa-filter-query')

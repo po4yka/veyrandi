@@ -17,7 +17,7 @@
 - [x] 3.2 AS-8 Income chip mark
 - [x] 3.3 AS-9 Face ID switch caption
 - [x] 3.4 AS-10 Restore group header
-- [ ] 3.5 AS-11 Browser selects
+- [x] 3.5 AS-11 Browser selects
 - [ ] 3.6 AS-12 Connections glyphs
 - [ ] 3.7 AS-13 Places card
 - [ ] 3.8 AS-14 Insights

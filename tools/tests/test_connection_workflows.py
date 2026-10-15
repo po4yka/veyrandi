@@ -14,7 +14,7 @@ class ConnectionAuthorizationTests(unittest.TestCase):
     def test_positive_discovery_auth_and_binding_do_not_import_before_review(self):
         data=browser(CN_SETUP+"""
 connections();const route=!!q('[data-action="cn-discover"]');if(!route)console.log(JSON.stringify({route}));else{
-click('cn-discover');type('cn-region','GE');type('cn-dataset','transactions');click('cn-source:north');const capabilities=screenText();click('cn-authorize:north');click('cn-auth-continue');click('cn-auth-return');const form=dialog();type('cn-external','spending');type('cn-account',run('recAccounts()[0].key'));type('cn-start','2026-09-24');cnSave();
+click('cn-discover');click('cn-filters');type('cn-region','GE');type('cn-dataset','transactions');click('close');click('cn-source:north');const capabilities=screenText();click('cn-authorize:north');click('cn-auth-continue');click('cn-auth-return');const form=dialog();type('cn-external','spending');type('cn-account',run('recAccounts()[0].key'));type('cn-start','2026-09-24');cnSave();
 console.log(JSON.stringify({route,capabilities,form,text:screenText(),balance:balance(),actuals:run('REC.ledger.length'),connections:run('cnStore().connections.length')}));}
 """)
         self.assertTrue(data['route'])

@@ -66,3 +66,10 @@ Declined findings are listed here with the reason.
 
 - Re-check: the finding does not reproduce at the lane start. `stGroup` returns an empty string for a group with no cells (comment "a heading over nothing ... says nothing (audit PC-12)"), and the recovery lane's Recent backups group goes through it. The Restore page renders no heading without rows with the default backups and with `SR.backups` empty.
 - Test only (green on arrival, no red phase): `test_the_restore_page_prints_no_group_header_over_no_rows` guards the page in both states.
+
+## AS-11 Browser selects on the fact feed and the connection catalog
+
+- Red: `test_the_catalog_and_the_fact_feed_keep_their_selects_in_one_filters_sheet`: six selects stood above the results on the catalog page, two on the fact feed page (`cn-cat-before.png`: the first result starts at 765 of 1040 pt, `sa-facts-before.png`).
+- Fix: see the handoff section of 2026-10-14. Older tests that typed into the selects open the sheet first and close it (connection_workflows, matrix_empty_context, matrix_statistics, statistical_fact_workflows).
+- Green: the audit module; test_matrix_empty_context, test_matrix_statistics, test_connection_workflows, test_statistical_fact_workflows, test_matrix_cancellation, test_matrix_duplicate_capture, and test_provider_action_workflows pass.
+- Render: `cn-cat-after.png` (the results are on the first screen), `cn-cat-sheet.png` (RU), `sa-facts-after.png`; 0 audit findings.

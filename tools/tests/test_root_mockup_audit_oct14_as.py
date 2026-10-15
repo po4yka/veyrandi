@@ -276,6 +276,24 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
             }
         """)
 
+    # AS-11
+    def test_the_catalog_and_the_fact_feed_keep_their_selects_in_one_filters_sheet(self):
+        self.assert_script("""
+            run("handleAction('st-open', null); handleAction('st-page:connections', null); handleAction('cn-discover', null)");
+            assert.equal(qa('.page select').length, 0, 'no select on the catalog page: the results are on the first screen');
+            assert.ok(q('.page [data-action="cn-filters"]'), 'one Filters row');
+            assert.ok(qa('.page [data-action^="cn-source:"]').length >= 1, 'the results follow the row');
+            click('cn-filters');
+            assert.equal(qa('[role="dialog"] .cn-catalog-filters select').length, 6, 'the six filters are in the sheet');
+            type('cn-region', 'DE');
+            assert.ok(/Germany/.test(text('.page [data-action="cn-filters"]')), 'the row names the selection: ' + text('.page [data-action="cn-filters"]'));
+            run("closeSheet(true); UI.page=null; UI.sheet=null; S.screen='analytics'; render(); handleAction('sa-facts', null)");
+            assert.equal(qa('.page select').length, 0, 'no select on the fact feed page');
+            assert.ok(q('.page #sa-filter-query') && q('.page [data-action="sa-feed-filters"]'), 'the search field stays and the selects are one Filters row');
+            click('sa-feed-filters');
+            assert.equal(qa('[role="dialog"] select').length, 2, 'the topic and the list are in the sheet');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()
