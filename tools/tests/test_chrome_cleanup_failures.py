@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+import chrome_capacity
 import chrome_process
 
 
@@ -24,7 +25,8 @@ class ChromeCleanupFailureTests(unittest.TestCase):
             browser = pathlib.Path(temporary) / 'browser'
             browser.write_text('#!/bin/bash\n' + body + '\n')
             browser.chmod(0o755)
-            with mock.patch.object(chrome_process.subprocess, 'Popen', side_effect=capture), \
+            with mock.patch.object(chrome_capacity, 'LEASE_DIRECTORY', pathlib.Path(temporary) / 'leases'), \
+                    mock.patch.object(chrome_process.subprocess, 'Popen', side_effect=capture), \
                     mock.patch.object(chrome_process.os, 'killpg', side_effect=PermissionError('group denied')):
                 try:
                     chrome_process.run_chrome([str(browser)], profile=pathlib.Path(temporary) / 'profile',

@@ -161,12 +161,16 @@ class ChromeProcessLifetimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             folder = pathlib.Path(temporary)
             launcher = folder / 'browser'
-            launcher.write_text('#!/bin/bash\necho failure\nexit 7\n')
+            launcher.write_text('#!/bin/bash\necho failure\necho original-stderr >&2\nexit 7\n')
             launcher.chmod(0o755)
-            with self.assertRaises(subprocess.CalledProcessError) as failure:
-                chrome_process.run_chrome([str(launcher)], profile=folder / 'profile', timeout=10)
-            self.assertEqual(failure.exception.returncode, 7)
-            self.assertEqual(failure.exception.stdout.strip(), 'failure')
-            with self.assertRaisesRegex(ValueError, 'owned'):
-                chrome_process.run_chrome(['unused', '--user-data-dir=/unrelated'],
-                                          profile=folder / 'profile', timeout=10)
+            with mock.patch.object(chrome_capacity, 'LEASE_DIRECTORY', folder / 'leases'), \
+                    mock.patch.object(chrome_process.subprocess, 'Popen', wraps=subprocess.Popen) as launch:
+                with self.assertRaises(subprocess.CalledProcessError) as failure:
+                    chrome_process.run_chrome([str(launcher)], profile=folder / 'profile', timeout=10)
+                self.assertEqual(failure.exception.returncode, 7)
+                self.assertEqual(failure.exception.stdout.strip(), 'failure')
+                self.assertEqual(failure.exception.stderr.strip(), 'original-stderr')
+                with self.assertRaisesRegex(ValueError, 'owned'):
+                    chrome_process.run_chrome(['unused', '--user-data-dir=/unrelated'],
+                                              profile=folder / 'profile', timeout=10)
+                launch.assert_called_once()

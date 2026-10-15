@@ -57,3 +57,9 @@ Strict OpenSpec and diff/patch checks pass. The full current Main gate remains R
 The aggregate check exposed two synthetic fixture failures before their asserted process outcomes: a 0.1-second deadline expired before exit 7, and the timeout test could fire before its owned descendant wrote its PID. The capacity outcome matrix now controls process outcomes and its clock while retaining actual slot acquisition/release assertions. The lifetime fixture waits for a bounded explicit startup signal before injecting the original timeout; launcher/descendant cleanup and unrelated-process survival still use actual processes. Real-clock admission and eight-process/four-slot tests remain unchanged.
 
 Focused capacity and ownership regressions passed: 15 tests. These changes repair fixture preconditions; they do not establish a Chrome shutdown fix or a complete aggregate pass. Production deadlines and retry behavior are unchanged.
+
+## Isolate synthetic fixture admission
+
+A combined run exposed another fixture failure: unrelated real browser work consumed a synthetic cleanup fixture's three-second deadline while it waited for the shared render lease. A separate exit-7 fixture spent its ten-second budget in the same admission path. These fixtures now use private temporary lease directories; they retain actual locks, process cleanup, original exception fields, and their existing deadlines. Production shared admission is unchanged.
+
+Focused observed green: capacity 10 tests in 2.262 seconds, ownership five in 0.921 seconds, cleanup three in 0.521 seconds. The final combined helper candidate passed 22 tests in 4.416 seconds; its real cross-process test observed peak four and active zero. Independent source review found no actionable defect. Full browser acceptance remains separate.
