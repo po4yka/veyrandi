@@ -19,3 +19,11 @@
 - [x] 3.3 Verify outcome cleanup, unsafe-path rejection, initialization contention and profile isolation.
 - [x] 3.4 Run unchanged focused browser cases serially and obtain independent source review.
 - [ ] 3.5 Run the complete parallel check after all participating runners adopt the corrected helper.
+
+## Printed Chrome exit diagnostic follow-up
+
+- [x] Reproduce omitted printed stderr through a real-child helper test before behavior.
+- [x] Keep original failure attributes and cleanup cause while adding bounded explicit stderr notes.
+- [x] Verify seven focused diagnostic/cleanup tests, Python compilation and strict spec validation.
+- [x] Observe one Root-owned original-case reproduction; record its unchanged-helper pass separately.
+- [ ] Identify the intermittent original Chrome exit-2 cause if it recurs; retain actual stderr and do not count diagnostic logging as its repair.

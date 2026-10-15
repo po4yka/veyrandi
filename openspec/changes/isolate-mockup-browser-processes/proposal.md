@@ -21,3 +21,7 @@ Local validation tools and their public Python regression tests only. No app, fi
 ## Shared render capacity follow-up
 
 Independent Python runners can each start four render workers. The current helper has no shared limit, so combined browser launches can exceed four. Add a per-user four-slot render lease across processes, within each call's original deadline. This corrects unbounded combined capacity; the cause of the observed operating-system timeout and denied cleanup remains unproven.
+
+## Nonzero browser diagnostic follow-up
+
+Preserve captured browser stderr in the printed exception traceback consumed by parallel unittest workers. Existing failed logs contain status 2 but omit the stderr field; this change makes a future focused failure actionable without guessing its cause or retrying it away.

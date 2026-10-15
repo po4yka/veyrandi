@@ -32,6 +32,8 @@ def _run_owned(arguments, *, deadline):
         result.check_returncode()
         return result
     except BaseException as error:
+        if isinstance(error, subprocess.CalledProcessError):
+            error.add_note(_exit_stderr_note(error.stderr))
         failure = error
         raise
     finally:
@@ -41,6 +43,16 @@ def _run_owned(arguments, *, deadline):
             if failure is not None:
                 raise failure from cleanup_error
             raise
+
+
+def _exit_stderr_note(stderr):
+    limit = 16_384
+    if len(stderr) > limit:
+        omitted = len(stderr) - limit
+        stderr = (stderr[:limit // 2]
+                  + f'\n<{omitted} characters omitted; full stderr retained in exception.stderr>\n'
+                  + stderr[-limit // 2:])
+    return 'Owned browser stderr:\n' + (stderr or '<empty>')
 
 
 def _reap_owned(process):

@@ -21,3 +21,9 @@ Use four persistent POSIX lock slots in one private per-user directory under `/t
 Serialize slot creation under an exclusive lock on the verified directory descriptor, within the same deadline. Release that initializer lock before competing for render slots. This preserves the same persistent slot inodes without concurrent creation or an inverted lock order.
 
 Start one monotonic deadline before lease acquisition. Waiting consumes the existing timeout; a waiting call that exhausts it reports a distinct capacity-wait timeout and never launches Chrome. A browser receives only the remaining time. Release the lease on success, launch failure, browser failure or timeout. No browser retry or timeout extension is introduced. Older helpers and external browser launches do not participate in this contract; passing lease tests does not establish the cause or cure of the observed operating-system errors.
+
+## Printed nonzero-exit diagnostics
+
+Python CalledProcessError retains captured stderr as a field, but its default text omits that field. The parallel unittest worker retains the printed traceback, so a nonzero Chrome failure otherwise loses its useful diagnostic after worker exit. Add an exception note containing captured stderr, with an explicit empty marker when needed. Bound printed stderr to 16,384 characters from its beginning and end; report the omitted character count and retain the full stderr field. Keep stdout separate and keep the original exception type, status, arguments, attributes and cleanup cause. No successful fallback, render retry or timeout change is introduced.
+
+A real synthetic child emits known stdout/stderr and exits 2. Assert that standard traceback formatting includes stderr, preserves the complete captured fields and retains the cleanup-denial chain. This proves diagnostic transport only; the earlier real Chrome status 2 still needs one explicit focused reproduction to identify its actual cause.

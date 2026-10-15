@@ -48,3 +48,10 @@ Each headless mockup browser launch SHALL use a distinct temporary user-data dir
 
 - **WHEN** a lease directory or slot is a symlink, has a different owner or permits other users
 - **THEN** the helper refuses the launch without following or modifying that path
+
+#### Scenario: nonzero browser exit preserves printed diagnostics
+
+- **WHEN** an owned browser exits with a nonzero status
+- **THEN** the raised failure keeps its original exit status, arguments, stdout and stderr
+- **AND** the standard exception traceback includes captured stderr, or explicitly states that stderr was empty; oversized printed diagnostics are bounded with an explicit omission count while the complete stderr remains on the exception
+- **AND** any cleanup denial stays chained without suppressing the browser diagnostic or retrying the render
