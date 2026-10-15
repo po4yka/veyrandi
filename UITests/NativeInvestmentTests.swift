@@ -29,6 +29,9 @@ final class NativeInvestmentTests: XCTestCase {
         XCTAssertTrue(app.textFields["native.investment.name"].waitForExistence(timeout: shellTimeout))
     }
     func testOpeningAndManualPriceKeepOriginalHoldingAndCashAfterRelaunchAndCorrection() async throws {
+        let priorAppearance = XCUIDevice.shared.appearance
+        defer { XCUIDevice.shared.appearance = priorAppearance }
+        XCUIDevice.shared.appearance = .light
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)
         await createCash(in: app)
@@ -70,6 +73,7 @@ final class NativeInvestmentTests: XCTestCase {
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout)); price.typeText("20")
         let originalDate = try await reviewAndSavePrice(in: app, expected: "€20.00")
         assertValue("native.investment.currentValue", includes: "€100.00", in: app)
+        try await assertInvestmentDetailContrast(in: app, marketValue: "€100.00")
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.capital, in: app).tap()
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()

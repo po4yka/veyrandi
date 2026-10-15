@@ -1,0 +1,4 @@
+- [x] 1. Inspect and sample the real failed regular-value leaves.
+- [x] 2. Add exact-leaf native regression and semantic foreground change.
+- [x] 3. Run strict source checks and freeze narrow paths.
+- [x] 4. Root compiles, executes and inspects the changed native screen.
