@@ -250,3 +250,19 @@ The result summary has no runtime warnings; the log has no Invalid frame
 warning in these four flows. Earlier navigation/keyboard geometry warnings
 remain separately bounded diagnostic evidence. Full inventory analysis and the
 full phone/iPad gates remain pending.
+
+
+## Semantic import corrections
+
+The first full-inventory semantic run reported `unused_import` at line1 of
+`NativeOverviewArchiveRemapping.swift` and `NativeOverviewCapitalSources.swift`.
+Both imported Foundation without using it. The imports were removed; behavior,
+financial rules and tests are unchanged. Scoped formatting/strict lint pass;
+TDD is not applicable to this import-only correction.
+
+The parent stopped only this run's four-group analyzer after observing those
+errors, so the failed first run is explicitly incomplete and is not green
+evidence for the remaining inventory. The existing gate retains its slot for a
+fresh complete analysis after the actual source fix; no rule, selection, result
+verifier or expectation is changed. Native/UI behavior results above remain
+applicable; the full Simulator lane will also compile the corrected source.
