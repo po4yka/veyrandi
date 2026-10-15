@@ -23,3 +23,9 @@ Production TDD is not applicable: the artifact is an offline HTML mockup. Red-gr
 - `test_root_mockup_audit_oct15_r2f.test_opening_balance_preview_names_the_account` fails on the base commit `e54bf7c5` as well (the RU text expects "€8,800.00" and the Node ICU gives the RU grouping); it is not caused by this change.
 - Renders `.local-output/fix-r2-followups/goal-form.png` (EN) and `debt-form-ru.png` (RU, xxL, compact). The render audit reports one `word-break` on the label «Сумма основного долга» at xxL in RU: the label rule of AS-7 (`.grp .cell .k` hyphenates) applies to every grouped form, the purchase forms included; it is not changed here.
 - Decision: the optional ids are declared per field list (`lfOptionalIds`) from the plan functions: an id is optional when its plan accepts an empty value or has a default. A field that the plan requires (for example the asset valuation source) stays in the first group.
+
+## 4. Screen names (task 4.1)
+
+- Red: `test_root_mockup_audit_r2_followups.ScreenNameTests` (2 tests) failed before the edit: F-267 and F-268 named "System handoffs", F-265 named "per-space wait tiers", `docs/purchase-decisions/screen.md` named "Wait tiers editor", and the artifact kept three unused Russian copy keys of the old names.
+- Green: both tests pass. Searched `docs/`, the handoff, and the artifact for `System handoffs`, `Wait tiers`, and `Check basis` (case-insensitive): the remaining hits are the sentence of the handoff that records the rename ("System handoffs is now Shortcuts and Wallet"), DESIGN-independent domain wording ("wait tier" for one threshold in `docs/features/**` and `calculation-rules.md`), and archived OpenSpec changes, which are history.
+- Declined: renaming the domain word "tier" in `docs/features/**` and `docs/purchase-decisions/calculation-rules.md`. It names a threshold, not a screen.

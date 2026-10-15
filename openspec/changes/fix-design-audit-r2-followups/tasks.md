@@ -14,7 +14,7 @@
 
 ## 4. Names
 
-- [ ] 4.1 Handoff rows F-267 and F-268 and other docs use the new screen names.
+- [x] 4.1 Handoff rows F-267 and F-268 and other docs use the new screen names.
 
 ## 5. Close
 

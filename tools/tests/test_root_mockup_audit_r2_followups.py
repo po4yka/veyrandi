@@ -150,5 +150,30 @@ class LifeFormBuilderTests(unittest.TestCase):
         """)
 
 
+class ScreenNameTests(unittest.TestCase):
+    """The three purchase decision screens of round 2 keep their new names everywhere: "Shortcuts and Wallet", "Wait by price", and "Pay and saving"."""
+
+    OLD = ('System handoffs', 'Wait tiers', 'Check basis')
+
+    def test_handoff_rows_and_mockup_use_the_new_names(self):
+        handoff = (ROOT / 'docs/design/mockups/root-screens.handoff.md').read_text()
+        rows = {line.split('|')[1].strip(): line for line in handoff.splitlines() if line.startswith('| F-26')}
+        self.assertIn('Shortcuts and Wallet', rows['F-267'])
+        self.assertIn('Shortcuts and Wallet', rows['F-268'])
+        self.assertIn('Wait by price', rows['F-265'])
+        html = MOCKUP.read_text()
+        for old in self.OLD:
+            self.assertNotIn(old, html)
+            self.assertNotIn(old, ''.join(rows.values()))
+
+    def test_purchase_decision_documents_do_not_use_the_old_screen_names(self):
+        screen = (ROOT / 'docs/purchase-decisions/screen.md').read_text()
+        self.assertIn('Wait by price', screen)
+        for path in list((ROOT / 'docs/purchase-decisions').glob('*.md')) + list((ROOT / 'docs/features').rglob('*.md')):
+            text = path.read_text()
+            for old in ('System handoffs', 'Wait tiers editor', 'Check basis'):
+                self.assertNotIn(old, text, str(path))
+
+
 if __name__ == '__main__':
     unittest.main()
