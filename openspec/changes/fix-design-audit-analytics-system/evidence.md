@@ -90,3 +90,11 @@ Declined findings are listed here with the reason.
 - Red: `test_insights_say_new_once_list_every_insight_and_leave_status_out`: the header read "Insights3 new" beside three New marks, the list page had Subscriptions and September coverage and no Laptop plan.
 - Fix: see the handoff section of 2026-10-14. Older tests changed with it: signature (the insight rows, the New marks, the hidden rows).
 - Green: the audit module, signature, localization, taste_overview. Render: `ins-list.png`, `ins-root.png` (0 audit findings).
+
+## Critic: sparkle label, "80 h" bar, negation caption
+
+- Red: `test_the_ask_ai_button_names_itself_and_the_work_time_fact_names_its_unit`: the toolbar button was a bare sparkle; the card hero read "80 h" and the bar end "160 h paid".
+- Fix: see the handoff section of 2026-10-14. One older assertion changed (signature: the bar ends).
+- Render: `tb-large.png`, `tb-compact-ru.png`, `tb-compact-scrolled.png`, `tb-xxl.png`, `tb-compact-xxl.png`: the first renders found a 39 pt "More" target and a 1 to 5 pt overlap with Add at the compact width in RU (fixed with `flex: none` and the smaller compact label); the remaining `truncated` finding for the hidden inline title at compact xxL RU is the same at the previous commit (`tb-compact-xxl-head.json`).
+- Declined: "A money comparison, not time lost." is a C5 negation shape, but DESIGN.md section 7 fixes this qualifier by owner decision (2026-10-04) and the Overview test guards it. Hand-off: DESIGN.md lane, if the owner wants a positive form.
+- Green: the audit module, signature, localization, taste_overview, audit_p3.

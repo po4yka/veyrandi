@@ -331,6 +331,23 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
             assert.ok(/Laptop plan/.test(list) && /Subscriptions a year/.test(list) && !/coverage/i.test(list), 'the list page holds every insight: ' + list.slice(0, 300));
         """)
 
+    # Critic: the sparkle button has no label; "80 h" on a "0 to 160 h paid" bar has no meaning for a stranger
+    def test_the_ask_ai_button_names_itself_and_the_work_time_fact_names_its_unit(self):
+        self.assert_script("""
+            for (const lang of ['en', 'ru']) {
+              run("S.lang='" + lang + "'; S.screen='analytics'; render()");
+              const ai = q('.toolbar [data-action="ai"]');
+              assert.ok(ai && ai.textContent.trim().length > 2, lang + ': the toolbar button shows its name, not only a sparkle: ' + (ai && ai.textContent));
+              assert.equal(ai.textContent.trim(), ai.getAttribute('aria-label'), lang + ': the visible name is the accessible name');
+              run("S.screen='transactions'; render()");
+              assert.equal(q('.toolbar [data-action="search"]').textContent.trim(), '', lang + ': the other context buttons stay icons');
+            }
+            run("S.lang='en'; S.screen='analytics'; render()");
+            const card = q('.fcard');
+            assert.ok(/work hours/.test(card.querySelector('.hero-count, .hero').textContent), 'the hero names its unit: ' + card.querySelector('.hero-count, .hero').textContent);
+            assert.ok(/paid hours/.test(card.querySelector('.fends').textContent), 'the bar end names the hours: ' + card.querySelector('.fends').textContent);
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

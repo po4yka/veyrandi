@@ -642,7 +642,7 @@ console.log(JSON.stringify({text: card.textContent, hero: card.querySelectorAll(
         self.assertEqual(data['hero'], 1)
         self.assertEqual(data['fill'], 'width:50.0%')
         self.assertEqual(data['track'], '80 of 160 paid hours')
-        self.assertEqual(data['ends'], '0160 h paid')
+        self.assertEqual(data['ends'], '0160 paid hours')  # AS critic: the bar says what the hours are
         self.assertEqual(data['tile'], 1)
         self.assertEqual(data['acts'], ['insight-page:laptop'])
         self.assertFalse(data['lightbulb'])
