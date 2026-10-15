@@ -131,3 +131,8 @@ Declined findings are listed here with the reason.
 - Re-check: Settings, Connections, Personal data API closes the sheet and pushes the page `cn-api`; its back control (`cn-hub`) returned to the Connections page, but every back button said the tab behind the sheet ("‹ Planning").
 - Red: `test_a_back_button_names_the_page_it_returns_to` (EN and RU). Fix: see the handoff section of 2026-10-14. Green: the audit module, actions, composition, and the connection, statistical, provider action, and automation workflow modules.
 - Not changed: the Settings sheet closes when a connection page opens (one level of navigation in the prototype); a native build keeps the Settings navigation stack (hand-off).
+
+## AS-22 The debt payoff story (verified, fixed by the Planning and Capital lane)
+
+- Verified at the start of this lane on `75e1c3f3`: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_audit_oct14_pc.py'` passes `test_the_debt_payoff_story_leads_with_the_debt_free_date_and_never_opens_blank` (PC-06): a neutral cover titled "Debt-free in January 2027", four short paragraphs, the payment schedule as source rows, one sentence in hidden mode, and a route to the scenario form when no plan is saved.
+- Render: `.local-output/fix-as/debt-story.png` (a saved plan: cover, three paragraphs of the plan, the schedule) and `debt-story-empty.png` (no saved plan: the next step); 0 audit findings. No change in this lane.
