@@ -119,3 +119,9 @@ Declined findings are listed here with the reason.
 - Red: `test_the_review_request_sheet_has_one_way_out_in_its_navigation` (the nav held `ait-cancel` and `close`; `rr-before.png`, and `budform-before.png` shows the same pair on the Add subscription sheet).
 - Fix: see the handoff section of 2026-10-14. Scope: the sheet that the audit names. The shell option `nav.noClose` is available to the other form sheets (the list is in the handoff and in the final report).
 - Green: the audit module, p1, test_ai_session_workflows, signature, settings.
+
+## AS-19 A dangling " ·" ends the Laptop basis line
+
+- Re-check in a render (`lap-page.png`): the page caption "monthly net pay · 160 paid hours · September ·" wrapped before its last item, so a separator ended the line.
+- Red: `test_the_laptop_caption_line_never_ends_in_a_separator` (one caption line that held the qualifier). Fix: see the handoff section of 2026-10-14. Green: the audit module, signature, audit_p3. Render: `lap-page-after.png`, `lap-page-ru-after.png`.
+- Known limit: a long RU caption at xxL still wraps after a separator (`capLine` joins with inline " · ").

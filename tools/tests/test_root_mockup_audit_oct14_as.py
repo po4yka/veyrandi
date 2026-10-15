@@ -388,6 +388,19 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
             assert.ok(!nav.querySelector('[data-action="close"]'), 'no second close button beside Cancel');
         """)
 
+    # AS-19
+    def test_the_laptop_caption_line_never_ends_in_a_separator(self):
+        self.assert_script("""
+            for (const lang of ['en', 'ru']) {
+              run("S.lang='" + lang + "'; S.screen='analytics'; UI.page='insight:laptop'; render()");
+              const caps = qa('.lead .cap');
+              assert.ok(caps.length >= 2, lang + ': the dotted line and the qualifier line');
+              const dotted = caps[0].textContent.replace(/\\u00a0/g, ' ').trim();
+              assert.ok(!/[·]\\s*$/.test(dotted) && !/time lost|потерянного времени/.test(dotted), lang + ': the dotted caption holds facts only: ' + dotted);
+              assert.ok(/time lost|потерянного времени/.test(caps[1].textContent), lang + ': the qualifier has its own line');
+            }
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

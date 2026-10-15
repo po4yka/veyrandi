@@ -25,7 +25,7 @@
 - [x] 3.10 AS-16 Setup
 - [x] 3.11 AS-17 Review request sheet
 - [x] 3.12 AS-18 Compare sheet
-- [ ] 3.13 AS-19 Dangling separator
+- [x] 3.13 AS-19 Dangling separator
 - [x] 3.14 AS-20 AI copy
 - [ ] 3.15 AS-21 Settings sub-page back
 - [ ] 3.16 AS-22 Debt payoff story (verify)

@@ -7102,7 +7102,8 @@ function anInsight(key) {
       title: ['Laptop plan', 'План покупки ноутбука'],
       hero: !v.available ? hero(null) : heroUnit('count', v.hours, ['work hours', 'рабочих часов'], { hide: true, fractionDigits: 2 }),
       visual: anLaptopBar(v.available, true),
-      cap: [{ v: ['monthly net pay', 'месячный доход после налогов'] }, { v: msg('anPaidHoursCaption', {paid:v.paidHours==null?tr('Unavailable'):anLaptopNumber(v.paidHours)}) }, { v: ['September', 'сентябрь'] }, ['A money comparison, not time lost', 'Сравнение денег, а не потерянного времени']],
+      cap: [{ v: ['monthly net pay', 'месячный доход после налогов'] }, { v: msg('anPaidHoursCaption', {paid:v.paidHours==null?tr('Unavailable'):anLaptopNumber(v.paidHours)}) }, { v: ['September', 'сентябрь'] }],
+      note: ['A money comparison, not time lost', 'Сравнение денег, а не потерянного времени'], /* its own line: a caption that wraps never ends in a separator (AS-19) */
       sentence: hid ? msg('anLaptopHidden') : !v.available ? anLaptopUnavailable(v) : msg('anLaptopSentence', { ratio: vs(anLaptopNumber(v.ratio, 4)), amount: vs(fmt(AN_LAPTOP.amount)), pay: vs(fmt(payValue)), chip: echip('income'), date: vs(esc(anDate(pay.date))) }),
       basis: msg('anLaptopBasis', { amount: fmt(AN_LAPTOP.amount), pay: !v.available ? tr('Unavailable') : fmt(payValue) }),
       action: { label: ['Comparison inputs', 'Основа сравнения'], icon: 'slider.horizontal.3', action: 'wb-setup' },
@@ -7171,7 +7172,7 @@ function anInsightPage(key) {
   const ins = anInsight(key);
   if (!ins) return `<div class="lead">${trow(tr('Insight'), '')}<p class="private-note">${tr('This insight is no longer available.')}</p></div><div class="page"></div>`;
   const act = ins.action;
-  return `<div class="lead">${trow(tr(L2(ins.title)), '')}${ins.hero}${capLine(ins.cap)}${ins.visual || ''}${summarySentence(ins.sentence, 'an-insight-basis:' + key)}${anAct(act.label, act.action || 'an-insight-limit:' + key, act.icon)}</div>`
+  return `<div class="lead">${trow(tr(L2(ins.title)), '')}${ins.hero}${capLine(ins.cap)}${ins.note ? `<p class="cap">${esc(L2(ins.note))}</p>` : ''}${ins.visual || ''}${summarySentence(ins.sentence, 'an-insight-basis:' + key)}${anAct(act.label, act.action || 'an-insight-limit:' + key, act.icon)}</div>`
     + `<div class="page">${ins.sections.map((s) => sec({ title: s.title, chev: false, body: `<div class="rows">${s.rows}</div>` })).join('')}</div>`;
 }
 /* the Ask AI page in the registry, so a record opened from its banner returns to it (the page return of the base) */
@@ -21763,7 +21764,7 @@ function wbSourceRows(v){
  if(v.purchase)rows.push(stCell(esc(payeeOf(v.purchase)),{raw:true,value:mask(esc(fmt(v.cost))),action:'record:'+v.purchase.id}));
  return rows.join('');
 }
-function wbInsight(v){const hid=hiddenAmounts,number=v.available?anLaptopNumber(v.hours):tr('Unavailable');return {title:v.purchase?[payeeOf(v.purchase),payeeOf(v.purchase)]:['Laptop plan','План покупки ноутбука'],hero:!v.available?hero(null):heroUnit('count',v.hours,['work hours','рабочих часов'],{hide:true,fractionDigits:2}),visual:anLaptopBar(v.available,true),cap:[{v:tr(v.payKind==='gross'?'Before stated deductions':'After stated deductions')},{v:tr(v.time==='shifts'?'Observed paid shifts':'Stated reference hours')},AN_MONEY_NOTE],sentence:hid?tr('Amounts are hidden'):!v.available?esc(anLaptopUnavailable(v,false)):esc(tr('Estimated work hours'))+': '+number+' · '+esc(fmt(v.cost))+' / '+esc(fmt(v.payValue))+' · '+esc(tr('A money comparison, not time lost')),basis:'',action:{label:['Comparison inputs','Основа сравнения'],icon:'slider.horizontal.3',action:'wb-setup'},sections:[{title:'Comparison basis',rows:wbSourceRows(v)}]};}
+function wbInsight(v){const hid=hiddenAmounts,number=v.available?anLaptopNumber(v.hours):tr('Unavailable');return {title:v.purchase?[payeeOf(v.purchase),payeeOf(v.purchase)]:['Laptop plan','План покупки ноутбука'],hero:!v.available?hero(null):heroUnit('count',v.hours,['work hours','рабочих часов'],{hide:true,fractionDigits:2}),visual:anLaptopBar(v.available,true),cap:[{v:tr(v.payKind==='gross'?'Before stated deductions':'After stated deductions')},{v:tr(v.time==='shifts'?'Observed paid shifts':'Stated reference hours')}],note:AN_MONEY_NOTE,sentence:hid?tr('Amounts are hidden'):!v.available?esc(anLaptopUnavailable(v,false)):esc(tr('Estimated work hours'))+': '+number+' · '+esc(fmt(v.cost))+' / '+esc(fmt(v.payValue))+' · '+esc(tr('A money comparison, not time lost')),basis:'',action:{label:['Comparison inputs','Основа сравнения'],icon:'slider.horizontal.3',action:'wb-setup'},sections:[{title:'Comparison basis',rows:wbSourceRows(v)}]};}
 function wbFields(f){
  const fields=[['mode','Comparison basis','select',stOwn()?[['fixture','Recorded salary'],['jobs','Jobs and reference hours'],['none','No basis']]:[['none','No basis'],['jobs','Jobs and reference hours']]],['date','Comparison date','date'],['pay','Pay presentation','select',[['net','After stated deductions'],['gross','Before stated deductions']]],['time','Hours basis','select',[['terms','Stated reference hours'],['shifts','Observed paid shifts']]],['cost','Selected cost','select',[['fixture','Laptop plan'],...lfRecords().filter(r=>r.kind!=='refund'&&recIsSpend(r)).map(r=>[r.id,payeeOf(r)])]]];
  if(f.time==='shifts')fields.splice(4,0,['from','Observation starts','date']);
