@@ -149,7 +149,7 @@ console.log(JSON.stringify({failed,goal:run('lfRows("goal")[0].balance'),text:sc
 """)
         self.assertEqual(data['failed'],10000)
         self.assertEqual(data['goal'],30000)
-        self.assertIn('Not spent · estimate',data['text'])
+        self.assertIn('Not spent',data['text'])  # R3B-08: no repeated word estimate
         self.assertIn('€240.00',data['text'])
         self.assertIn('€200.00',data['text'])
         self.assertEqual((data['balance'],data['actuals']),(100000,0))
