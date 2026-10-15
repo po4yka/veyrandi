@@ -61,3 +61,8 @@ Declined findings are listed here with the reason.
 
 - Red: `test_the_face_id_caption_follows_the_switch` (EN and RU): the caption read "Normal opening is the default. Turning this off asks for Face ID or the passcode." with the switch off and with it on.
 - Fix: see the handoff section of 2026-10-14. Green: the audit module.
+
+## AS-10 Restore shows a group header with no rows
+
+- Re-check: the finding does not reproduce at the lane start. `stGroup` returns an empty string for a group with no cells (comment "a heading over nothing ... says nothing (audit PC-12)"), and the recovery lane's Recent backups group goes through it. The Restore page renders no heading without rows with the default backups and with `SR.backups` empty.
+- Test only (green on arrival, no red phase): `test_the_restore_page_prints_no_group_header_over_no_rows` guards the page in both states.

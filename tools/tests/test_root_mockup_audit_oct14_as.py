@@ -260,6 +260,22 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
             }
         """)
 
+    # AS-10: the finding held at the audit commit; the shared group builder of the Planning and Capital lane (PC-12) already drops a heading over nothing, and this test guards the Restore page
+    def test_the_restore_page_prints_no_group_header_over_no_rows(self):
+        self.assert_script("""
+            for (const empty of [false, true]) {
+              if (empty) run("SR.backups.length = 0");
+              run("handleAction('st-open', null); handleAction('st-page:restore', null)");
+              const html = q('[role="dialog"]').innerHTML;
+              const heads = html.match(/<p class="sh2"[^>]*>[^<]*<\\/p>/g) || [];
+              for (const h of heads) {
+                const after = html.slice(html.indexOf(h) + h.length);
+                assert.ok(/^<div class="grp"[^>]*>\\s*<[a-z]/.test(after), 'a heading is followed by rows: ' + h);
+              }
+              run("closeSheet(true)");
+            }
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()
