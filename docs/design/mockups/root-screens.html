@@ -12124,7 +12124,7 @@ function recOpPreview(op, ac) {
   if (bad) return ''; /* an invalid date or amount shows no preview, never the stale line */
   let to = now;
   if (!bad) { const k = ac.key + '|' + op.unit, prev = REC.openMod[k]; REC.openMod[k] = { amount: recOpMinor(op, ac), date: op.date }; to = recBalanceAt(sp, ac, op.unit); if (prev) REC.openMod[k] = prev; else delete REC.openMod[k]; }
-  return `<div class="rec-lines"><p class="rec-line">${esc(msg('recOpenPreview', { from: recFmt(now, op.unit), to: recFmt(to, op.unit) }))}</p></div><p class="rec-hint">${esc(tr('Records before the new date stay in history and do not count again.'))}</p>`;
+  return `<div class="rec-lines"><p class="rec-line">${esc(msg('recOpenPreview', { account: ac.name, from: recFmt(now, op.unit), to: recFmt(to, op.unit) }))}</p></div><p class="rec-hint">${esc(tr('Records before the new date stay in history and do not count again.'))}</p>`;
 }
 function recUnitSwitch(ac, cur, prefix) { return ac.units.length > 1 ? recGroup(esc(tr('Currency')), ac.units.map((c) => stCell(c, { raw: true, sub: esc(stCurName(c)), check: cur === c, action: prefix + c })), { role: 'radiogroup' }) : ''; }
 function recOpBody() {
@@ -12276,7 +12276,7 @@ Object.assign(MESSAGES, {
   recBalLabel: ['Opening balance · {cur}', 'Начальный остаток · {cur}'],
   recStatementLabel: ['Statement balance · {cur}', 'Остаток по выписке · {cur}'],
   recOpenHelp: ['The balance at the start of {date}. Records on that day and later change it. A card or credit debt is a negative number.', 'Остаток на начало дня {date}. Операции в этот день и позже его меняют. Долг по карте или кредиту записывается отрицательным числом.'],
-  recOpenPreview: ['Balance now {from} to {to}', 'Остаток сейчас {from}, станет {to}'],
+  recOpenPreview: ['{account} balance after saving: {to} (now {from})', 'Баланс счёта «{account}» после сохранения: {to} (сейчас {from})'], /* R2F-13: the account and the direction, not "Balance now X to Y" */
   recBeforeOpening: ['The date is before the opening balance of {date}.', 'Дата раньше начального остатка от {date}.'],
   recAdjustAsk: ['Record an adjustment of {amount}?', 'Записать корректировку на {amount}?'],
   recAdjustBody: ['This adds a correction to {name}. It is not income or expense.', 'Это добавит поправку к счёту «{name}». Это не доход и не расход.'],

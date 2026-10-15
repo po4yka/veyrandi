@@ -4185,8 +4185,8 @@ console.log(JSON.stringify({before, form, preview, after, income, count}));
         self.assertEqual(f['title'], 'Opening balance')
         self.assertEqual(f['amt'], '8695.00')
         self.assertEqual(f['date'], '2026-09-01')
-        self.assertIn('Balance now €8,695.00 to €8,695.00', f['text'])
-        self.assertIn('Balance now €8,695.00 to €8,800.00', data['preview'])
+        self.assertIn('Savings balance after saving: €8,695.00 (now €8,695.00)', f['text'])  # R2F-13: the account and the direction
+        self.assertIn('Savings balance after saving: €8,800.00 (now €8,695.00)', data['preview'])
         self.assertIn('Records before the new date stay in history and do not count again.', data['preview'])
         self.assertEqual(data['after']['bal'], 880000)
         self.assertEqual(data['after']['income'], data['income'], 'an opening edit is not income')
@@ -4203,7 +4203,7 @@ const preview = prev(); click('rec-open-save');
 console.log(JSON.stringify({expected, bal: bal('Everyday'), preview}));
 """)
         self.assertEqual(data['bal'], 100000 + data['expected'])
-        self.assertIn('to €', data['preview'])
+        self.assertIn('balance after saving: €', data['preview'])  # R2F-13
 
     def test_opening_balance_accepts_zero_and_negative_and_refuses_bad_values_without_changing_anything(self):
         data = browser(S5_PRELUDE + """

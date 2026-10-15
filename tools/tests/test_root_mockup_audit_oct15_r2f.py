@@ -197,3 +197,11 @@ class AuditOct15FlowsTests(unittest.TestCase):
             run("UI.page='pd-reviews'; render()");
             assert.ok(/Review on (Mon|Tue|Wed|Thu|Fri|Sat|Sun) \\d+ Oct/.test(flat('#scroll')), 'review date in the app format: ' + flat('#scroll'));
         """)
+
+    # R2F-13 (opening balance): the preview names the account and the direction
+    def test_opening_balance_preview_names_the_account(self):
+        self.assert_script("""
+            const msgText = (lang) => run("S.lang='" + lang + "'; msg('recOpenPreview', { account: 'Savings', from: '€8,695.00', to: '€8,800.00' })");
+            assert.equal(msgText('en'), 'Savings balance after saving: €8,800.00 (now €8,695.00)');
+            assert.ok(/Баланс счёта «Savings» после сохранения: €8,800\\.00 \\(сейчас €8,695\\.00\\)/.test(msgText('ru')));
+        """)

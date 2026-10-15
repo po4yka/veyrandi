@@ -26,3 +26,7 @@ Production TDD is not applicable to this offline artifact. Node VM tests in `too
 - Renders in `.local-output/fix-r2f/`: `job-detail.png`, `job-detail-ru.png`, `job-shift-form.png`, `job-shift-dark.png`, `pd-check.png`, `pd-check-ru-xxl.png`, `pd-decide.png`, `px-cmp.png`, `pd-hub.png`, `pd-plan.png`. The render audit reports no finding on these states except `truncated` on the title "Планирование" of the screen behind the RU xxL sheet (not part of this lane).
 - Fixture rows added: job `lf-studio` and options and a wait on plan `ps-1` (see the handoff section of 2026-10-15). All 228 workflow tests still pass with them.
 - Declined: none. R2F-08 covers the purchase and job forms only; the other life forms keep the plain builder (hand-off).
+
+## R2F-13 (opening balance preview, hand-off from the import lane)
+
+- `recOpenPreview` now reads "{Account} balance after saving: {to} (now {from})" (RU "Баланс счёта «{account}» после сохранения: {to} (сейчас {from})"). `test_opening_balance_preview_names_the_account` (new) and the opening balance tests of `test_root_mockup_records.py` (5 passed) use the new wording.
