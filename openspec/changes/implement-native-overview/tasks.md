@@ -1,0 +1,25 @@
+# Tasks
+
+## 1. Exact accepted Overview projections
+
+- [ ] 1.1 Observe behavioral red at the public Overview projection boundary for period/day/category/week/capital/upcoming results and exact shares; record commands.
+- [ ] 1.2 Implement the deterministic projection with positive data, failure and missing-basis cases; observe the same tests green and document source semantics.
+
+## 2. Durable layout and noncash content
+
+- [ ] 2.1 Observe behavioral red for seventeen block kinds, default order, scoped saved preferences, stale saves, trips/links and exact work equivalents; record commands.
+- [ ] 2.2 Implement the protected scoped adapter and working content session/editors; verify atomic persistence, validation, relaunch, failed-save retention and owner/space isolation.
+
+## 3. Native dashboard and navigation
+
+- [ ] 3.0 Implement the shared synthetic dataset and separate labeled first-launch demo; verify fixture arithmetic, isolated real stores, Start with my data and existing-data preservation with public and native tests.
+
+- [ ] 3.1 Observe native UI red for the populated Overview, chart mode/day/list/detail, six tile routes, block sections and customization.
+- [ ] 3.2 Implement the complete composition, charts, exact details, source navigation and optional block routes; verify original record editing refreshes Overview.
+- [ ] 3.3 Integrate durable customization/mode and trip/work content; verify create/edit/link/relaunch, Cancel/Done, drag/menu movement and all-hidden recovery.
+- [ ] 3.4 Add complete EN/RU strings, palette roles and adaptive/private accessible presentation; verify labels and inspect both appearances, AX5 and iPad.
+
+## 4. Integration and PR
+
+- [ ] 4.1 Run the repository gate, full semantic analysis and full dedicated phone Simulator gate; run iPad acceptance, inspect native renders and complete two independent critique rounds.
+- [ ] 4.2 Review combined diff, update the component crosswalk and evidence, strictly validate the change, commit intended files, push the feature branch and create/attach the requested PR.

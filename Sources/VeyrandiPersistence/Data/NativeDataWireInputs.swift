@@ -7,19 +7,21 @@ struct NativeDataWireInputs: Codable {
     let commandReviews: [NativeLedgerReviewWire]
     let planningDrafts: [PlanningWireDraft]
     let cancelledCommands: [NativeCancelledLedgerCommandWire]
+    let overview: NativeOverviewWireState
     init(_ value: NativeDataRetainedInputs) {
         drafts = value.drafts.map(EntryWireDraft.init)
         analysis = value.analysis.map(AnalysisWireRecord.init)
         commandReviews = value.commandReviews.map(NativeLedgerReviewWire.init)
         planningDrafts = value.planningDrafts.map(PlanningWireDraft.init)
         cancelledCommands = value.cancelledCommands.map(NativeCancelledLedgerCommandWire.init)
+        overview = .init(value.overview)
     }
     func value(spaceID: SpaceID) throws -> NativeDataRetainedInputs {
         try .init(
             drafts: drafts.map { try $0.value(spaceID: spaceID) },
             analysis: analysis.map { try $0.value() }, commandReviews: commandReviews.map { try $0.value() },
             planningDrafts: planningDrafts.map { try $0.value() },
-            cancelledCommands: cancelledCommands.map { try $0.value() })
+            local: .init(cancelledCommands: cancelledCommands.map { try $0.value() }, overview: overview.value()))
     }
 }
 

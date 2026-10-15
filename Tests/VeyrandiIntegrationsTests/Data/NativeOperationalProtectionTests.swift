@@ -278,7 +278,9 @@ import VeyrandiPersistence
             let otherSnapshot = try NativeDataBookSnapshot(
                 source: second,
                 connectors: .init(basis: second.basis, connections: [], receipts: []),
-                inputs: .init(drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []))
+                inputs: .init(
+                    drafts: [], analysis: [], commandReviews: [], planningDrafts: [],
+                    local: .init(cancelledCommands: [], overview: .fresh(for: second))))
             let shared = try NativeDataArchive(
                 capturedAt: Date(timeIntervalSince1970: 202),
                 books: fixture.actual.archive.books + [otherSnapshot], preferences: fixture.actual.archive.preferences,

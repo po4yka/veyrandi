@@ -6,14 +6,14 @@ public struct NativeDataBookInputStores: Sendable {
     public let planning: any NativePlanningDraftStore
     public let analysis: any NativeAnalysisHistoryStore
     public let reviews: any NativeLedgerCommandReviewStore
-    public let cancellations: any NativeCancelledLedgerCommandReading
+    public let local: NativeDataLocalInputStores
     public init(
         entry: any NativeEntryDraftStore, planning: any NativePlanningDraftStore,
         analysis: any NativeAnalysisHistoryStore, reviews: any NativeLedgerCommandReviewStore,
-        cancellations: any NativeCancelledLedgerCommandReading
+        local: NativeDataLocalInputStores
     ) {
         self.entry = entry; self.planning = planning; self.analysis = analysis
-        self.reviews = reviews; self.cancellations = cancellations
+        self.reviews = reviews; self.local = local
     }
 }
 

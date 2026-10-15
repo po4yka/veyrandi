@@ -14,12 +14,15 @@
         @Environment(\.dismiss) private var dismiss
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
         @Environment(\.amountsHidden) private var hidden
+        @Environment(\.nativeOverviewContentSession) private var overview
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @State private var entry: NativeEntrySession?
         @State private var form = false
         @State private var askClose = false
         @State private var returningToChooser = false
         @State private var appliedOpeningDefault = false
         @State private var detent: PresentationDetent = .medium
+        @State private var contextLinkFailed = false
 
         var body: some View {
             NavigationStack {
@@ -61,6 +64,7 @@
                 }
                 .disabled(entry?.busy != false)
             }
+            .onDisappear { overview?.clearPendingEntry() }
             .task {
                 if entry == nil { entry = NativeEntrySession(ledger: ledger) }
                 await entry?.loadDrafts()
@@ -202,11 +206,17 @@
             if returningToChooser { form = false; detent = .medium; await entry?.loadDrafts() } else { dismiss() }
         }
         private var today: FinancialDate? {
-            let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: Date())
+            let parts = Calendar(identifier: .gregorian).dateComponents(
+                [.year, .month, .day], from: referenceDate ?? Date())
             guard let year = parts.year, let month = parts.month, let day = parts.day else { return nil }
             return try? FinancialDate(year: year, month: month, day: day)
         }
-        private func openForm() { detent = .large; form = true }
+        private func openForm() {
+            if let tripID = overview?.pendingTripID, entry?.draft?.original == nil {
+                entry?.updateInput { $0.overviewTripID = tripID }
+            }
+            detent = .large; form = true
+        }
         private func saved(_ entry: NativeEntrySession) -> some View {
             ContentUnavailableView {
                 Label {
@@ -218,17 +228,49 @@
             } description: {
                 Text.shell("Your record is stored in this space.")
             } actions: {
+                if contextLinkFailed {
+                    Text.shell("Your record is saved, but its trip link is not saved yet. Retry the link.")
+                        .accessibilityIdentifier("native.entry.context.failure")
+                    Button {
+                        Task { await finishContextLink(entry) }
+                    } label: {
+                        Text.shell("Retry trip link")
+                    }
+                    .buttonStyle(.actionCapsule).accessibilityIdentifier("native.entry.context.retry")
+                    Button {
+                        Task {
+                            if await entry.abandonOverviewLink() {
+                                contextLinkFailed = false; overview?.clearPendingEntry()
+                            }
+                        }
+                    } label: {
+                        Text.shell("Keep record without trip")
+                    }
+                    .buttonStyle(.actionCapsule).accessibilityIdentifier("native.entry.context.skip")
+                }
                 Button {
                     Task {
                         if let date = today { await entry.start(date: date, locale: locale, mode: entry.inputMode) }
+                        if let tripID = overview?.pendingTripID { entry.updateInput { $0.overviewTripID = tripID } }
                     }
                 } label: {
                     Text.shell("Add another")
                 }
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.entry.another")
+                .disabled(contextLinkFailed || entry.busy || entry.draft?.overviewTripID != nil)
             }
             .navigationTitle(Text.shell("Saved"))
+            .task(id: entry.draft?.eventID) { await finishContextLink(entry) }
+        }
+
+        private func finishContextLink(_ entry: NativeEntrySession) async {
+            guard let draft = entry.draft, draft.overviewTripID != nil else { return }
+            guard let overview, let read = ledger.financialRead,
+                await overview.linkAcceptedEntry(draft, read: read)
+            else { contextLinkFailed = true; return }
+            guard let accepted = overview.value else { contextLinkFailed = true; return }
+            contextLinkFailed = !(await entry.finishOverviewLink(accepted: accepted))
         }
     }
 #endif

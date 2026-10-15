@@ -19,7 +19,8 @@ struct NativeLocalDataRegistryTests {
             source: source,
             connectors: .init(basis: source.basis, connections: [], receipts: []),
             inputs: .init(
-                drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []))
+                drafts: [], analysis: [], commandReviews: [], planningDrafts: [],
+                local: .init(cancelledCommands: [], overview: .fresh(for: source))))
         let archive = try NativeDataArchive(
             capturedAt: Date(), books: [snapshot], preferences: preferences,
             evidence: .init(protectedRestores: [], deliveryHistory: []))

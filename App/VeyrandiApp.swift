@@ -10,10 +10,10 @@ struct VeyrandiApp: App {
                 if ProcessInfo.processInfo.arguments.contains("-show-thinking-orbs") {
                     ThinkingOrbGallery()
                 } else {
-                    NativeAppView()
+                    NativeFirstLaunchView()
                 }
             #else
-                NativeAppView()
+                NativeFirstLaunchView()
             #endif
         }
     }

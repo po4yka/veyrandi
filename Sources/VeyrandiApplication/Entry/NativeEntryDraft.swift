@@ -18,6 +18,7 @@ public struct NativeEntryDraft: Hashable, Sendable {
     public var category: ScopedReference<VeyrandiCore.Category>?
     public var date: FinancialDate
     public var note: String
+    public var overviewTripID: UUID?
     public let operationID: UUID
     public let eventID: EntityID<LedgerEvent>
     public let componentID: EntityID<EventComponent>
@@ -66,7 +67,7 @@ public struct NativeEntryDraft: Hashable, Sendable {
         sourceMovementID: EntityID<AccountMovement>,
         destinationMovementID: EntityID<AccountMovement>, feeMovementID: EntityID<AccountMovement>,
         originalUnits: [AccountUnit] = [], template: LedgerEvent? = nil, original: LedgerEvent? = nil,
-        prepared: NativeEntryPrepared? = nil
+        prepared: NativeEntryPrepared? = nil, overviewTripID: UUID? = nil
     ) throws {
         try source?.require(spaceID: spaceID)
         try destination?.require(spaceID: spaceID)
@@ -89,6 +90,7 @@ public struct NativeEntryDraft: Hashable, Sendable {
         self.category = category
         self.date = date
         self.note = note
+        self.overviewTripID = overviewTripID
         self.operationID = operationID
         self.eventID = eventID
         self.componentID = componentID

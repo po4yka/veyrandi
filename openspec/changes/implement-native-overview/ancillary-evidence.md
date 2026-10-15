@@ -1,0 +1,53 @@
+# Overview content validation
+
+The content slice stores personal layout, cash-flow mode, trip definitions and
+accepted record links, and explicit work-equivalent inputs. It does not post
+financial events. Synthetic data is restricted to test fixtures and the explicit
+demo composition owned by the app.
+
+## Observed boundary tests
+
+- The package test commands use `build-gate -- mise exec -- swift test --jobs 4`
+  and the named filters below. Raw local output is under `.local-output/overview`.
+- `NativeOverviewStoreTests`, `ExperienceRecordsTests`, and
+  `NativeOverviewContentTests`: observed behavioral red in
+  `ancillary-behavior-red.log`, then 15 passing tests in `ancillary-green.log`.
+  Scenarios include the 17 supported kinds, 12 default blocks, exact work
+  equivalent inputs, source scope validation, trip costs, durable reopen,
+  person/space isolation, stale revisions, and storage failure.
+- `NativeEntrySessionTests.acceptedContextEntryRetainsRecoveryUntilContextLinkAcknowledges`:
+  red expected a retained contextual draft but received none
+  (`context-entry-red.log`). Green retained recovery until the separate trip link
+  was acknowledged (`context-entry-green.log`).
+- `NativeOverviewContentSessionTests` and
+  `NativeEntrySessionTests.acceptedContext`: five passing tests in
+  `content-session-green-2.log`. Save failure retains accepted state; retry saves
+  the same input; stale sessions reject overwrites; accepted links reject an
+  unaccepted command, retry after storage failure, and remain idempotent without
+  a second financial event.
+
+The earlier compiler failures are diagnostic output, not behavioral red evidence.
+The final aggregate gates and Simulator interaction/appearance checks belong to
+the parent validation record.
+
+## Archive and recovery slice
+
+Observed behavioral red with this combined command after all API and compiler
+diagnostics were fixed:
+
+```sh
+build-gate -- mise exec -- swift test --jobs 4 --filter 'NativeOverview|NativeEntrySessionTests.keepingAcceptedRecordWithoutTrip'
+```
+
+`combined-boundary-red.log` records the expected failures: all three
+`NativeOverviewArchiveTests` failed with eight assertions because capture used
+defaults, restore omitted active Overview state, and reopening a deleted book
+recreated `overview.sqlite`. The archived accepted link was rejected, and a
+successful retry of explicit link cleanup retained the old storage error. The
+same run also provides the projection and sample-data worker's red evidence.
+
+The implementation now reads the accepted scoped store during full capture,
+encodes its complete current format, installs it in the restore staging
+transaction, and remaps accepted event references to the new book. Expired links
+remain explicitly unavailable. Store opening follows the retirement check, so
+deleted data cannot be recreated by the old mounted instance or a reopen.

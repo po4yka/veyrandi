@@ -92,6 +92,66 @@ private actor EntryTestDraftStore: NativeEntryDraftStore {
 }
 
 extension NativeEntrySessionTests {
+    @Test func acceptedContextLinkRetriesWithoutPostingAnotherRecord() async throws {
+        let (entry, _, drafts) = try await harness()
+        let read = try #require(entry.ledger.financialRead)
+        let store = OverviewContentTestStore()
+        let content = NativeOverviewContentSession(
+            store: store, scope: .init(ownerID: read.basis.principal, spaceID: read.basis.spaceID))
+        await content.load()
+        let initialDraft = try #require(entry.draft)
+        let trip = try NativeOverviewTrip(
+            definition: .init(
+                name: "Synthetic trip", kind: .trip, dates: .init(start: initialDraft.date, end: initialDraft.date),
+                budget: Money("100", currency: .eur)))
+        #expect(await content.saveTrip(trip, read: read))
+        await entry.change { $0.overviewTripID = trip.id }
+        let unaccepted = try #require(entry.draft)
+        #expect(await content.linkAcceptedEntry(unaccepted, read: read) == false)
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        let acceptedDraft = try #require(entry.draft), acceptedRead = try #require(entry.ledger.financialRead)
+        await store.setFailure(true)
+        #expect(await content.linkAcceptedEntry(acceptedDraft, read: acceptedRead) == false)
+        #expect(await drafts.read(spaceID: entry.ledger.spaceID).count == 1)
+        await store.setFailure(false)
+        #expect(await content.linkAcceptedEntry(acceptedDraft, read: acceptedRead))
+        #expect(await content.linkAcceptedEntry(acceptedDraft, read: acceptedRead))
+        let linked = try #require(content.value)
+        #expect(await entry.finishOverviewLink(accepted: linked))
+        #expect(await drafts.read(spaceID: entry.ledger.spaceID).isEmpty)
+        #expect(entry.ledger.financialRead == acceptedRead)
+        #expect(linked.trips.first?.linkedEventIDs == [acceptedDraft.eventID.rawValue])
+    }
+
+    @Test func acceptedContextEntryRetainsRecoveryUntilContextLinkAcknowledges() async throws {
+        let (entry, _, drafts) = try await harness()
+        let tripID = UUID()
+        await entry.change { $0.overviewTripID = tripID }
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        #expect(entry.saved)
+        let retained = await drafts.read(spaceID: entry.ledger.spaceID)
+        #expect(retained.count == 1)
+        #expect(retained.first?.overviewTripID == tripID)
+    }
+
+    @Test func keepingAcceptedRecordWithoutTripRetriesCleanupAndClearsFailure() async throws {
+        let (entry, _, drafts) = try await harness()
+        let tripID = UUID()
+        await entry.change { $0.overviewTripID = tripID }
+        await entry.save(amounts: .init(amount: try Money("12.50", currency: .eur)))
+        let accepted = entry.ledger.financialRead
+        await drafts.setFailure(true)
+        #expect(await entry.abandonOverviewLink() == false)
+        #expect(entry.draft?.overviewTripID == tripID)
+        #expect(entry.failure == .draftStorage)
+        await drafts.setFailure(false)
+        #expect(await entry.abandonOverviewLink())
+        #expect(entry.draft?.overviewTripID == nil)
+        #expect(entry.failure == nil)
+        #expect(entry.ledger.financialRead == accepted)
+        #expect(await drafts.read(spaceID: entry.ledger.spaceID).isEmpty)
+    }
+
     @Test func nativeInputPublishesSynchronouslyWhileOlderWriteIsHeld() async throws {
         let (entry, _, drafts) = try await harness()
         await entry.change { $0.amountText = "" }

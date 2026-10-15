@@ -35,8 +35,16 @@ BASE = {'light': 'light', 'dark': 'dark', 'icl': 'light', 'icd': 'dark'}  # appe
 IC_OF = {'icl': 'light', 'icd': 'dark'}
 REQUIRED = ('modes', 'defaultPalette', 'palettes', 'status', 'categories', 'onIdentity', 'system',
             'trackAlpha', 'tileMix', 'surfaces', 'floors')
-COLORSET_ROLES = {'Tint': 'tint', 'TintInk': 'onTint'}
-SHELL_SET = re.compile(r'^Shell(?:[A-Za-z]*Tint(?:Ink)?|SecondaryLabel)\.colorset$')
+COVER_COLORSET_ROLES = ('Deep', 'Pale')
+COLORSET_ROLES = {'Tint': 'tint', 'TintInk': 'onTint', 'ChartInk': 'ink', 'ChartNeutral': 'neutral'}
+OVERVIEW_COLORSET_SOURCES = {
+    **{'OverviewCategory' + role.title(): ('categories', role) for role in (
+        'housing', 'eating', 'fees', 'groceries', 'transport', 'travel', 'subs', 'health', 'uncat')},
+    'OverviewPositive': ('status', 'pos'),
+    'OverviewNegative': ('status', 'neg'),
+    'OverviewWarning': ('status', 'warn'),
+}
+SHELL_SET = re.compile(r'^(?:Shell(?:[A-Za-z]*(?:Tint(?:Ink)?|ChartInk|ChartNeutral|Cover(?:Deep|Pale))|SecondaryLabel)|Overview[A-Za-z]+)\.colorset$')
 CSS = re.compile(r'(/\* color-tokens:begin css (?P<args>[^*]*)\*/\n)(?P<body>.*?)(/\* color-tokens:end css \*/)', re.S)
 JS = re.compile(r'(/\* color-tokens:begin js \*/\n)(?P<body>.*?)(/\* color-tokens:end js \*/)', re.S)
 
@@ -235,8 +243,15 @@ def colorset_name(d, palette, suffix):
 def colorset_files(d, directory):
     files = {Path(directory) / f'{colorset_name(d, p, suffix)}.colorset/Contents.json': colorset(pal[role])
              for p, pal in d['palettes'].items() for suffix, role in COLORSET_ROLES.items()}
+    for ident, palette in d['palettes'].items():
+        for suffix in COVER_COLORSET_ROLES:
+            name = colorset_name(d, ident, 'Cover' + suffix)
+            files[Path(directory) / f'{name}.colorset/Contents.json'] = colorset(
+                {mode: palette['cover'][suffix.lower()] for mode in MODES})
     files[Path(directory) / 'ShellSecondaryLabel.colorset/Contents.json'] = colorset(
         {mode: d['system']['labelBase'][BASE[mode]] for mode in MODES}, d['system']['label2Alpha'])
+    for name, (section, role) in OVERVIEW_COLORSET_SOURCES.items():
+        files[Path(directory) / f'{name}.colorset/Contents.json'] = colorset(d[section][role])
     return files
 
 

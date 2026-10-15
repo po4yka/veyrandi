@@ -41,15 +41,18 @@ public struct NativeDataRetainedInputs: Hashable, Sendable {
     public let cancelledCommands: [NativeCancelledLedgerCommand]
     public init(
         drafts: [NativeEntryDraft], analysis: [NativeAnalysisRecord], commandReviews: [NativeReviewedLedgerCommand],
-        planningDrafts: [NativePlanningDraft], cancelledCommands: [NativeCancelledLedgerCommand]
+        planningDrafts: [NativePlanningDraft], local: NativeDataLocalInputs
     ) {
         self.drafts = drafts
         self.analysis = analysis
         self.commandReviews = commandReviews
-        self.planningDrafts = planningDrafts; self.cancelledCommands = cancelledCommands
+        self.planningDrafts = planningDrafts; self.cancelledCommands = local.cancelledCommands
+        self.overview = local.overview
     }
+    public let overview: NativeOverviewState
 
     func require(source: FinancialEngineRead) throws {
+        try overview.scope.require(source)
         guard Set(drafts.map(\.id)).count == drafts.count,
             Set(analysis.map { $0.prepared.request.run.id }).count == analysis.count,
             Set(commandReviews.map(\.operationID)).count == commandReviews.count,

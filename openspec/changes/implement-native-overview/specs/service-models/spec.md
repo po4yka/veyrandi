@@ -1,0 +1,103 @@
+## MODIFIED Requirements
+
+### Requirement: Dashboard block identity
+A dashboard block kind SHALL be one of cash flow, accounts, upcoming payments, categories, context, insights, capital, plans, budget, subscriptions, goals, debt, week, top spending, net worth, liabilities or assets. A dashboard layout SHALL hold at most one block per kind and SHALL identify a block by its kind. An empty layout and a layout with every block hidden SHALL be valid. The initial native arrangement SHALL be cash flow, week, top spending, net worth, liabilities, assets, goals, accounts, upcoming payments, categories, context and insights.
+
+#### Scenario: Duplicate kind
+- **WHEN** a layout holds two blocks of the kind accounts
+- **THEN** construction fails with a duplicate identity error
+
+#### Scenario: Default arrangement
+- **WHEN** a person first opens Overview in a space
+- **THEN** the twelve initial blocks appear in the stated order, and each of the six tiles can be hidden or moved independently
+
+## ADDED Requirements
+
+### Requirement: Separate first-launch demonstration space
+On a fresh installation the app SHALL offer the complete Overview in a separate durable demonstration space labeled Example data. Start with my data SHALL leave the demonstration namespace and open the ordinary empty account setup. Existing personal data SHALL open normally and MUST NOT be replaced, seeded or deleted. One shared synthetic dataset SHALL supply the demonstration and explicit test fixtures through the real accepted storage and calculation paths. The fixture date SHALL be explicit, and examples MUST NOT appear as the person's financial records.
+
+#### Scenario: Explore and start personal recording
+- **WHEN** a new user opens the app, explores Overview and chooses Start with my data
+- **THEN** examples remain isolated, personal setup contains no example transactions, and a relaunch preserves the selected personal path
+
+#### Scenario: Existing personal installation
+- **WHEN** the user already has a local financial store
+- **THEN** the app opens that data and does not seed examples into it
+
+### Requirement: Native Overview accepted financial projection
+Overview SHALL derive every financial figure from a same-generation accepted read, explicit dates, currency and rates. Transfers SHALL not become income or expense. Refunds SHALL reduce recorded expense under the report contract. Missing opening balances, rates or prices SHALL produce qualified or unavailable totals rather than fabricated zeroes. Correcting a source SHALL refresh the affected projection. Monthly capital history SHALL use the actual historical cutoff and dated prices, not repeat today's balance into earlier months.
+
+#### Scenario: Exact daily and category totals
+- **WHEN** an accepted EUR ledger has income 1000, expenses 20 and 30, a refund of 5 and a transfer of 100
+- **THEN** Overview shows income 1000, net expense 45 and Difference 955, and its day and category details identify the contributing records without the transfer principal
+
+#### Scenario: Missing conversion
+- **WHEN** a selected total needs a missing exchange rate
+- **THEN** it is incomplete or unavailable and original-currency source rows remain inspectable
+
+#### Scenario: Correction and period replacement
+- **WHEN** a source is corrected or the user chooses another month
+- **THEN** the screen replaces stale results and selections with figures for the new accepted basis and selected month
+
+### Requirement: Native Overview period and charts
+One month control SHALL drive Cash flow, Categories, the last week in that period and the selected month's Net worth change. Independently scoped blocks SHALL state their own dates. Overview SHALL begin in the current month and Over time and remember later mode choices. Over time SHALL show expense columns on one scale, a daily average, income dots, future stubs, outlier breaks and exact selected-day values. Future days SHALL not be selectable. Flow SHALL pool Income into category groups and Difference or Shortfall without inventing source-income attribution. Both modes SHALL provide equivalent lists and original-record navigation.
+
+#### Scenario: Select and inspect a day
+- **WHEN** the user selects a covered day by touch or the accessible selection control
+- **THEN** the readout shows that day's exact amount and categories, Show operations opens its source records, and Clear selection restores the period readout
+
+#### Scenario: Week at month boundary
+- **WHEN** the selected month ends inside a week
+- **THEN** Week and Top spending use that last week with the selected week-start policy and compare only the same covered days of the preceding week
+
+#### Scenario: Flow and an overspending period
+- **WHEN** recorded expense exceeds income and the user selects Flow
+- **THEN** a labeled Shortfall remains distinct from income and the exact list agrees with the financial report
+
+### Requirement: Native Overview blocks and details
+All default blocks and available optional blocks SHALL have functional native presentation and detail routes. Six tiles SHALL show recorded weekly spending, weekly categories, dated net-worth change, dated liabilities, assets and the first goal. Accounts SHALL open account detail. Upcoming SHALL show next-fourteen-day supported obligations and future accepted records without claiming payment. Category, week, day and context details SHALL open the correct scoped source records and return to the same Overview scope. Optional capital, budget, subscription, debt and plan blocks SHALL open relevant owner views or their real creation route. A lack of data SHALL offer the relevant creation/input route, not a sample fact.
+
+#### Scenario: Tile source routes
+- **WHEN** the user opens each tile
+- **THEN** its detail shows the same amount, scope and source identities as the tile, with a route to the relevant owner or records
+
+#### Scenario: Empty selected period
+- **WHEN** a past month has no records
+- **THEN** weekly blocks show empty results while current accounts, assets, liabilities, goals, upcoming events and independently scoped contexts retain their actual data
+
+### Requirement: Durable native Overview content
+Trip/event definitions, budgets, selected linked event identities and work-equivalent inputs SHALL be durable and scoped to their local person and space. Trip links SHALL accept only existing permitted events in that space and SHALL not change ledger balances. Work equivalents SHALL use explicit purchase price, net earnings, paid hours and period through exact Core calculations. Inputs and missing basis SHALL remain inspectable. Create, edit, link and remove actions SHALL be available; failed storage SHALL retain the editor and SHALL not claim success.
+
+#### Scenario: Trip creation and linked expense
+- **WHEN** a user creates a trip, links accepted expenses and relaunches
+- **THEN** its dates, budget and links remain, its recorded cost agrees with those events, and the account balances are unchanged by the links
+
+#### Scenario: Earnings equivalent
+- **WHEN** the user supplies a purchase price of EUR 100, net earnings EUR 1000 and 160 paid hours for the stated period
+- **THEN** the insight is 16 work hours, labels its basis, and survives relaunch
+
+#### Scenario: Wrong space or failed save
+- **WHEN** a link names an event from another space, or durable saving fails
+- **THEN** it is rejected, accepted data stays unchanged and entered values remain available for correction or retry
+
+### Requirement: Durable native Overview customization
+Overview SHALL keep block visibility, order and chart mode per person and space. Customize SHALL use an ordered native list with On the dashboard, Hidden and Add blocks, Cancel and Done. Drag, menu and accessibility movement SHALL have equivalent outcomes. Cancel SHALL preserve accepted preferences. Done SHALL report success only after durable storage. Concurrent stale edits SHALL not overwrite a newer accepted revision. An all-hidden dashboard SHALL provide Customize. Layout preferences SHALL not change financial data.
+
+#### Scenario: Save and relaunch
+- **WHEN** a user hides a block, moves another and confirms Done, then relaunches
+- **THEN** the same space restores that arrangement and another space keeps its own preferences
+
+#### Scenario: Cancel or stale revision
+- **WHEN** the user cancels edits or saves against an outdated revision
+- **THEN** the previous or newer accepted arrangement remains, and a rejected save retains the draft with recovery
+
+### Requirement: Native Overview accessible private presentation
+Overview and its details SHALL support EN/RU, Dynamic Type, iPad widths, native keyboard and accessible alternatives to chart gestures and drag. Hidden mode SHALL remove amounts, category-derived labels, shares, directions and chart marks from both visible and spoken output while keeping safe tracks and dates. Compact shares SHALL sum to 100 and full category shares to 100.00 by largest remainder, with spoken values equal to shown values. Reduce Motion SHALL preserve final state without overshoot. Financial data SHALL remain local; no new permission or network route is needed.
+
+#### Scenario: Hidden details and charts
+- **WHEN** Hide amounts is enabled on a populated dashboard and the user opens details
+- **THEN** neither dashboard nor detail accessibility text exposes an amount, share, rank or financial direction, and controls remain usable
+
+#### Scenario: Russian accessibility size on iPad
+- **WHEN** Overview uses Russian, an accessibility text size and a narrow iPad window
+- **THEN** tiles use readable full-width rows, amounts and titles remain complete, and every required route remains reachable

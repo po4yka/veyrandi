@@ -1,0 +1,11 @@
+# Native Overview evidence
+
+- Reference baseline: `d6726249`, isolated under `.local-output/overview/ui-red-baseline` with the new UI test only. The first iOS 27 runs stopped at initial-store startup and are not credited as behavior red.
+- Behavioral red: `build-gate -- mise exec -- xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme Veyrandi -configuration Debug -destination 'platform=iOS Simulator,id=2A44BB0B-3B25-4BE9-B4EE-4320EFAAE4E7' -derivedDataPath ../UIRedDerivedData -resultBundlePath ../overview-ui-red-26.xcresult -collect-test-diagnostics never CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= -parallel-testing-enabled NO -only-testing:VeyrandiUITests/NativeOverviewTests/testOverviewChartModeAndCustomizationSurviveRelaunch test`.
+- Observed: account setup and durable creation completed, then the assertion at NativeOverviewTests.swift:11 failed because `native.overview.mode` did not exist. The test failed in 29.172 seconds on the dedicated iPhone 17 Pro / iOS 26.5. Result and exported hierarchy are in `.local-output/overview/overview-ui-red-26.xcresult` and `red-26-attachments`. This establishes the missing chart/customization public route, not a green result for the implementation.
+- Native chart assets: `test_overview_chart_colors_are_generated_from_the_source` failed with no ChartInk role; after generated source roles were added, `python3 -m unittest tools.tests.test_color_asset_parity tools.tests.test_color_tokens` passed all 33 tests. Source values and contrast floors did not change.
+
+First-launch demonstration red: frozen `d6726249` source with the new UI test only,
+`build-gate -- mise exec -- xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme Veyrandi -configuration Debug -destination 'platform=iOS Simulator,id=2A44BB0B-3B25-4BE9-B4EE-4320EFAAE4E7' -derivedDataPath ../UIRedDerivedData -resultBundlePath ../overview-demo-red.xcresult -collect-test-diagnostics never CODE_SIGNING_ALLOWED=YES CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= -parallel-testing-enabled NO -only-testing:VeyrandiUITests/NativeOverviewTests/testFirstLaunchDemoIsSeparateAndStartOwnDataPersists test`.
+Observed: test failed in 22.960 seconds at the first Example data assertion. The native
+render showed Currency setup instead of a demonstration. Result: `.local-output/overview/overview-demo-red.xcresult`.

@@ -141,10 +141,13 @@ class WriteAndCheckTests(unittest.TestCase):
         result = self.ws.run("--write", "--target", "colorsets")
         self.assertEqual(result.returncode, 0, result.stderr)
         names = sorted(p.name for p in self.ws.colorsets.glob("*.colorset"))
-        self.assertEqual(names, sorted(["AccentOther.colorset", "ShellTint.colorset", "ShellTintInk.colorset",
-                                        "ShellSageTint.colorset", "ShellSageTintInk.colorset", "ShellStoneTint.colorset",
-                                        "ShellStoneTintInk.colorset", "ShellGraphiteTint.colorset", "ShellGraphiteTintInk.colorset",
-                                        "ShellSecondaryLabel.colorset"]),
+        wanted = ['ShellSecondaryLabel.colorset']
+        for ident, palette in tokens()['palettes'].items():
+            prefix = 'Shell' + ('' if ident == tokens()['defaultPalette'] else palette['name'])
+            wanted += [prefix + suffix + '.colorset' for suffix in ('Tint', 'TintInk', 'ChartInk', 'ChartNeutral', 'CoverDeep', 'CoverPale')]
+        wanted += ['OverviewCategory' + role.title() + '.colorset' for role in tokens()['categories']]
+        wanted += ['Overview' + role + '.colorset' for role in ('Positive', 'Negative', 'Warning')]
+        self.assertEqual(names, sorted(["AccentOther.colorset", *wanted]),
                          "every palette keeps tint/ink; canonical secondary exists; stale tints are removed; unrelated assets stay")
         sage = json.loads((self.ws.colorsets / "ShellSageTint.colorset/Contents.json").read_text())
         self.assertEqual(sage["colors"][0]["color"]["components"]["red"], "0x" + tokens()["palettes"]["sage"]["tint"]["light"][1:3])

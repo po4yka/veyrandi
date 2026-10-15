@@ -66,7 +66,10 @@ struct NativeProtectedCaptureTests {
                     storeURL: folder.appending(path: "planning-drafts.sqlite"), spaceID: book.spaceID),
                 analysis: try SwiftDataAnalysisHistoryStore(
                     storeURL: folder.appending(path: "analysis-history.sqlite"), spaceID: book.spaceID),
-                reviews: reviews, cancellations: SwiftDataReviewedCommandExecutor(ledger: ledger, reviews: reviews)))
+                reviews: reviews,
+                local: .init(
+                    cancellations: SwiftDataReviewedCommandExecutor(ledger: ledger, reviews: reviews),
+                    overview: try SwiftDataOverviewStore(storeURL: folder.appending(path: "overview.sqlite")))))
     }
 
     private static func preferences(

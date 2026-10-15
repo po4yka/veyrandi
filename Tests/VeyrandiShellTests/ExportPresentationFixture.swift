@@ -26,7 +26,8 @@ struct ExportPresentationFixture {
             source: read,
             connectors: .init(basis: read.basis, connections: [], receipts: []),
             inputs: .init(
-                drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []))
+                drafts: [], analysis: [], commandReviews: [], planningDrafts: [],
+                local: .init(cancelledCommands: [], overview: .fresh(for: read))))
         archive = try .init(
             capturedAt: Date(), books: [snapshot],
             preferences: .init(
@@ -42,7 +43,9 @@ struct ExportPresentationFixture {
         let source = NativeDataSnapshotBookSource(
             spaceID: book.spaceID, repository: repository,
             connectors: ExportEmptyConnectorProvenance(repository: repository),
-            inputs: .init(entry: stores, planning: stores, analysis: stores, reviews: stores, cancellations: stores))
+            inputs: .init(
+                entry: stores, planning: stores, analysis: stores, reviews: stores,
+                local: .init(cancellations: stores, overview: ExportEmptyOverviewStore())))
         return .init(
             registry: registry, source: { _ in source },
             services: .init(
@@ -134,5 +137,12 @@ struct ExportEmptyConnectorProvenance: NativeConnectorProvenanceReading {
         let read = try await repository.read(spaceID: expectedBasis.spaceID)
         guard read.basis == expectedBasis else { throw DomainValidationError.conflict }
         return .init(basis: read.basis, connections: [], receipts: [])
+    }
+}
+
+struct ExportEmptyOverviewStore: NativeOverviewStore {
+    func read(scope: NativeOverviewScope) async throws -> NativeOverviewState { try .init(scope: scope) }
+    func save(_ value: NativeOverviewState, expectedRevision: Revision) async throws -> NativeOverviewState {
+        throw ExportPresentationFailure.unavailable
     }
 }

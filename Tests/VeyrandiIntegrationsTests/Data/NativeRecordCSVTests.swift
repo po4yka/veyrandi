@@ -43,7 +43,9 @@ struct NativeRecordCSVTests {
         let snapshot = try NativeDataBookSnapshot(
             source: actual,
             connectors: .init(basis: actual.basis, connections: [], receipts: []),
-            inputs: .init(drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []))
+            inputs: .init(
+                drafts: [], analysis: [], commandReviews: [], planningDrafts: [],
+                local: .init(cancelledCommands: [], overview: .fresh(for: actual))))
         let archive = try NativeDataArchive(
             capturedAt: metadata.createdAt, books: [snapshot],
             preferences: fixture.archive.preferences, evidence: .init(protectedRestores: [], deliveryHistory: []))
@@ -72,7 +74,9 @@ struct NativeRecordCSVTests {
         let book = try NativeDataBookSnapshot(
             source: read,
             connectors: .init(basis: read.basis, connections: [], receipts: []),
-            inputs: .init(drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []))
+            inputs: .init(
+                drafts: [], analysis: [], commandReviews: [], planningDrafts: [],
+                local: .init(cancelledCommands: [], overview: .fresh(for: read))))
         let archive = try NativeDataArchive(
             capturedAt: Date(timeIntervalSince1970: 400), books: [book],
             preferences: fixture.archive.preferences, evidence: .init(protectedRestores: [], deliveryHistory: []))

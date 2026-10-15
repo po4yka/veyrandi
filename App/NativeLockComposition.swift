@@ -5,8 +5,8 @@ import VeyrandiUI
 
 @MainActor
 enum NativeLockComposition {
-    static func session() -> AppLockSession {
-        let stored = UserDefaults.standard.string(forKey: preferenceKey)
+    static func session(namespace: UUID?) -> AppLockSession {
+        let stored = UserDefaults.standard.string(forKey: preferenceKey(namespace: namespace))
         let preference = stored.map { AppLockPreference(rawValue: $0) ?? .immediate } ?? .disabled
         #if DEBUG
             let args = ProcessInfo.processInfo.arguments
@@ -27,20 +27,19 @@ enum NativeLockComposition {
         return AppLockSession(authenticator: LocalDeviceAuthenticator(), preference: preference)
     }
 
-    static func persist(_ preference: AppLockPreference) {
-        UserDefaults.standard.set(preference.rawValue, forKey: preferenceKey)
+    static func persist(_ preference: AppLockPreference, namespace: UUID?) {
+        UserDefaults.standard.set(preference.rawValue, forKey: preferenceKey(namespace: namespace))
     }
 
-    static func storedAuthenticationEnabled() -> Bool {
-        guard let stored = UserDefaults.standard.string(forKey: preferenceKey) else { return false }
+    static func storedAuthenticationEnabled(namespace: UUID?) -> Bool {
+        guard let stored = UserDefaults.standard.string(forKey: preferenceKey(namespace: namespace)) else {
+            return false
+        }
         return (AppLockPreference(rawValue: stored) ?? .immediate) == .immediate
     }
 
-    private static var preferenceKey: String {
-        #if DEBUG
-            if let testStoreID { return "native.test.\(testStoreID.uuidString).app-lock" }
-        #endif
-        return "native.app-lock"
+    private static func preferenceKey(namespace: UUID?) -> String {
+        namespace.map { "native.space.\($0.uuidString).app-lock" } ?? "native.app-lock"
     }
 
     #if DEBUG

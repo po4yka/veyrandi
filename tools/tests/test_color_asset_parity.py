@@ -37,6 +37,24 @@ def appearances(path):
 
 
 class ColorAssetParityTests(unittest.TestCase):
+    def test_overview_chart_colors_are_generated_from_the_source(self):
+        expected = {'ChartInk': 'ink', 'ChartNeutral': 'neutral'}
+        for suffix, role in expected.items():
+            self.assertEqual(color_tokens.COLORSET_ROLES.get(suffix), role)
+        for role in TOKENS['categories']:
+            self.assertIn('OverviewCategory' + role.title(), color_tokens.OVERVIEW_COLORSET_SOURCES)
+        self.assertIn('OverviewPositive', color_tokens.OVERVIEW_COLORSET_SOURCES)
+
+    def test_overview_covers_keep_the_palette_source_in_all_appearances(self):
+        for ident, palette in TOKENS['palettes'].items():
+            for suffix in ('Deep', 'Pale'):
+                name = color_tokens.colorset_name(TOKENS, ident, 'Cover' + suffix)
+                path = ASSETS / (name + '.colorset/Contents.json')
+                self.assertTrue(path.exists(), name)
+                self.assertEqual(appearances(path),
+                                 {mode: palette['cover'][suffix.lower()] for mode in
+                                  ((False, False), (True, False), (False, True), (True, True))})
+
     def test_every_color_set_equals_the_token_source(self):
         result = check(ASSETS)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -47,10 +65,15 @@ class ColorAssetParityTests(unittest.TestCase):
         for ident, palette in TOKENS["palettes"].items():
             for suffix, role in color_tokens.COLORSET_ROLES.items():
                 expected[color_tokens.colorset_name(TOKENS, ident, suffix)] = palette[role]
+            for suffix in color_tokens.COVER_COLORSET_ROLES:
+                expected[color_tokens.colorset_name(TOKENS, ident, 'Cover' + suffix)] = {
+                    mode: palette['cover'][suffix.lower()] for mode in ('light', 'dark', 'icl', 'icd')}
         expected["ShellSecondaryLabel"] = {
             mode: TOKENS["system"]["labelBase"]["light" if mode in ("light", "icl") else "dark"]
             for mode in ("light", "dark", "icl", "icd")
         }
+        for name, (section, role) in color_tokens.OVERVIEW_COLORSET_SOURCES.items():
+            expected[name] = TOKENS[section][role]
         self.assertEqual(names, sorted(expected), "a color set without a source role, or a missing source color set")
         self.assertIn("ShellTint", expected, "the default palette keeps the plain shell names")
         for name, want in expected.items():

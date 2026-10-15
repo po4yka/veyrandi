@@ -5,6 +5,7 @@
     struct MoreMenu: View {
         @Environment(ShellState.self) private var state
         @Environment(\.amountsHidden) private var amountsHidden
+        @Environment(\.overviewCustomizeAction) private var customize
 
         var body: some View {
             Menu {
@@ -18,6 +19,16 @@
                     }
                 }
                 .accessibilityIdentifier("shell.more.amounts")
+                if state.selection == .overview, let customize {
+                    Button(action: customize) {
+                        Label {
+                            Text.shell("Customize Overview")
+                        } icon: {
+                            Image(systemName: "slider.horizontal.3")
+                        }
+                    }
+                    .accessibilityIdentifier("native.overview.customize")
+                }
             } label: {
                 Label {
                     Text.shell("More")

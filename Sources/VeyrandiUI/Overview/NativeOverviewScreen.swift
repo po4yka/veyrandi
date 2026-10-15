@@ -1,0 +1,247 @@
+#if os(iOS)
+    public import Foundation
+    public import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    struct NativeOverviewInput: Hashable {
+        let read: FinancialEngineRead
+        let query: NativeOverviewQuery
+    }
+
+    struct NativeOverviewScreen: View {
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(ShellState.self) private var shell
+        @Environment(\.nativeCurrencySession) private var currency
+        @Environment(\.nativeOverviewContentSession) private var content
+        @Environment(\.locale) private var locale
+        @Environment(\.dynamicTypeSize) private var textSize
+        @Environment(\.scenePhase) private var scenePhase
+        @Environment(\.nativeOverviewReferenceDate) private var referenceDate
+        @Environment(\.nativeOverviewValuationInstant) private var valuationInstant
+        @State private var month = Date()
+        @State private var now = Date()
+        @State private var snapshot: NativeOverviewSnapshot?
+        @State private var failed = false
+        @State private var customize = false
+        @State private var chartMotion = NativeOverviewChartMotion()
+
+        private var input: NativeOverviewInput? {
+            guard let read = ledger.financialRead, let currency = currency?.value?.reportingCurrency,
+                let period = OverviewPresentation.month(containing: month),
+                let today = NativeFinancialDay.from(referenceDate ?? now),
+                let query = try? NativeOverviewQuery(
+                    period: period, today: today,
+                    firstWeekday: referenceDate == nil ? (Calendar.current.firstWeekday + 5) % 7 + 1 : 1,
+                    reportingCurrency: currency, rates: self.currency?.value?.activeRates ?? [],
+                    valuationInstant: valuationInstant ?? now
+                )
+            else { return nil }
+            return .init(read: read, query: query)
+        }
+
+        private var current: NativeOverviewSnapshot? {
+            guard let snapshot, snapshot.basis == input?.read.basis, snapshot.query == input?.query else { return nil }
+            return snapshot
+        }
+
+        private var blocks: [DashboardBlock] {
+            content?.value?.blocks ?? NativeOverviewState.defaultBlocks
+        }
+
+        var body: some View {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 28) {
+                    monthPicker
+                    if content?.failed == true {
+                        recovery
+                    }
+                    calculatedContent
+                    Button {
+                        customize = true
+                    } label: {
+                        Label {
+                            Text.shell("Customize Overview")
+                        } icon: {
+                            Image(systemName: "slider.horizontal.3")
+                        }
+                    }
+                    .buttonStyle(.actionCapsule).frame(maxWidth: .infinity)
+                    .accessibilityIdentifier("native.overview.customize.bottom")
+                }
+                .padding(.horizontal, 20).padding(.bottom, 32)
+                .frame(maxWidth: 1100)
+                .frame(maxWidth: .infinity)
+            }
+            .accessibilityIdentifier("native.accounts")
+            .rootChrome(for: .overview)
+            .environment(\.overviewCustomizeAction) { customize = true }
+            .sheet(isPresented: $customize) { NativeOverviewCustomization() }
+            .task(id: input) { await reload() }
+            .task {
+                if let referenceDate {
+                    month = referenceDate; now = referenceDate
+                }
+                await content?.load()
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active {
+                    now = Date()
+                }
+            }
+        }
+
+        @ViewBuilder private var calculatedContent: some View {
+            if let snapshot = current {
+                if !snapshot.gaps.isEmpty {
+                    Text.shell("Some values are unavailable. Open the source to check its basis.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                }
+                dashboard(snapshot)
+                    .environment(\.nativeOverviewReferenceDate, referenceDate ?? now)
+            } else if failed {
+                Text.shell("Overview could not be calculated. Your records are kept.")
+                Button {
+                    Task { await reload() }
+                } label: {
+                    Text.shell("Retry")
+                }
+                .buttonStyle(.actionCapsule)
+            } else if input == nil {
+                Text.shell("Choose a reporting currency to see Overview.")
+                Button {
+                    shell.present(.settings)
+                } label: {
+                    Text.shell("Currency and rates")
+                }
+                .buttonStyle(.actionCapsule)
+            } else {
+                ProgressView().frame(maxWidth: .infinity)
+            }
+        }
+
+        private var monthPicker: some View {
+            HStack {
+                Spacer()
+                Button {
+                    moveMonth(-1)
+                } label: {
+                    Image(systemName: "chevron.left").frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(Text.shell("Previous month"))
+                .accessibilityIdentifier("native.overview.previous")
+                .disabled(!canMove(-1))
+                Text(month, format: .dateTime.year().month(.wide)).font(.headline)
+                    .accessibilityIdentifier("native.overview.period")
+                Button {
+                    moveMonth(1)
+                } label: {
+                    Image(systemName: "chevron.right").frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(Text.shell("Next month"))
+                .accessibilityIdentifier("native.overview.next")
+                .disabled(!canMove(1))
+            }
+        }
+
+        @ViewBuilder private func dashboard(_ snapshot: NativeOverviewSnapshot) -> some View {
+            let visible = blocks.filter { !$0.hidden }
+            if visible.isEmpty {
+                Text.shell("All blocks are hidden. Add a block in Customize Overview.")
+            }
+            ForEach(Array(visible.enumerated()), id: \.element.kind) { index, block in
+                if block.kind.isOverviewTile {
+                    if index == 0 || !visible[index - 1].kind.isOverviewTile {
+                        let run = Array(visible.dropFirst(index).prefix(while: { $0.kind.isOverviewTile }))
+                        LazyVGrid(
+                            columns: textSize.isAccessibilitySize
+                                ? [GridItem(.flexible())] : [GridItem(.adaptive(minimum: 160), spacing: 12)],
+                            spacing: 12
+                        ) {
+                            ForEach(run, id: \.kind) { tile in NativeOverviewTile(kind: tile.kind, snapshot: snapshot) }
+                        }
+                    }
+                } else {
+                    blockView(block.kind, snapshot: snapshot, lead: index == 0)
+                }
+            }
+        }
+
+        @ViewBuilder private func blockView(
+            _ kind: DashboardBlockKind, snapshot: NativeOverviewSnapshot, lead: Bool
+        ) -> some View {
+            switch kind {
+            case .cashFlow: NativeOverviewCashFlow(snapshot: snapshot, lead: lead, motion: chartMotion)
+            case .accounts: NativeOverviewAccounts(snapshot: snapshot)
+            case .upcomingPayments: NativeOverviewUpcomingSection(snapshot: snapshot)
+            case .categories: NativeOverviewCategories(snapshot: snapshot, weekly: false)
+            case .context: NativeOverviewTripsSection()
+            case .insights: NativeOverviewInsightSection()
+            default: NativeOverviewOptionalSection(kind: kind, snapshot: snapshot)
+            }
+        }
+
+        private var recovery: some View {
+            VStack(alignment: .leading) {
+                Text.shell("Overview changes could not be saved. Your current layout is kept.")
+                Button {
+                    Task { await content?.load() }
+                } label: {
+                    Text.shell("Retry")
+                }.buttonStyle(.actionCapsule)
+            }
+        }
+
+        private func reload() async {
+            snapshot = nil; failed = false
+            guard let input else { return }
+            do {
+                let calculation = Task.detached(priority: .userInitiated) {
+                    try Task.checkCancellation()
+                    return try NativeOverviewProjection.calculate(read: input.read, query: input.query)
+                }
+                let result = try await withTaskCancellationHandler {
+                    try await calculation.value
+                } onCancel: {
+                    calculation.cancel()
+                }
+                try Task.checkCancellation()
+                guard self.input == input else { return }
+                snapshot = result
+            } catch {
+                if !Task.isCancelled {
+                    failed = true
+                }
+            }
+        }
+    }
+
+    private extension NativeOverviewScreen {
+        func moveMonth(_ delta: Int) {
+            guard canMove(delta), let next = Calendar.current.date(byAdding: .month, value: delta, to: month) else {
+                return
+            }
+            chartMotion.request()
+            month = next
+        }
+
+        func canMove(_ delta: Int) -> Bool {
+            guard let next = Calendar.current.date(byAdding: .month, value: delta, to: month),
+                let period = OverviewPresentation.month(containing: next),
+                let today = NativeFinancialDay.from(referenceDate ?? now)
+            else { return false }
+            let earliest = min(
+                ledger.book?.events.map(\.dates.financialDate).min() ?? today,
+                ledger.book?.openings.map(\.date).min() ?? today
+            )
+            let latest = max(ledger.book?.events.map(\.dates.financialDate).max() ?? today, today)
+            return period.end >= earliest && period.start <= latest
+        }
+    }
+
+    public extension EnvironmentValues {
+        @Entry internal var overviewCustomizeAction: (() -> Void)?
+        @Entry var nativeOverviewReferenceDate: Date?
+        @Entry var nativeOverviewValuationInstant: Date?
+    }
+#endif

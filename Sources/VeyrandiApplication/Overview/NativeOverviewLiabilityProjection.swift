@@ -1,0 +1,33 @@
+import VeyrandiCore
+
+enum NativeOverviewLiabilityProjection {
+    static func change(
+        read: FinancialEngineRead, query: NativeOverviewQuery, current: NativeOverviewCapitalRead
+    ) throws -> NativeOverviewLiabilityChange? {
+        let owners = current.rows.filter(\.isLiability)
+        let dates = owners.compactMap { row -> FinancialDate? in
+            switch row.route {
+            case .debt(let id):
+                return read.ledger.capital.debts.first { $0.debt.id == id }?.opened
+            case .account(let id):
+                return read.ledger.openings.first {
+                    $0.accountUnit.id == id && $0.metadata.state.hasFinancialEffect
+                }?.date
+            case .holding: return nil
+            }
+        }
+        guard dates.count == owners.count, let basisDate = dates.max(), basisDate <= query.today,
+            let currentValue = current.liabilities
+        else { return nil }
+        let opening = try NativeOverviewCapitalSources.capture(read: read, query: query, cutoff: basisDate)
+        guard let openingValue = opening.liabilities else { return nil }
+        let change = try currentValue.subtracting(openingValue)
+        let percent =
+            try openingValue.value.isPositive
+            ? change.value.divided(by: openingValue.value).multiplied(by: ExactRational(ExactDecimal("100")))
+                .quantized(using: .init(scale: 0)).value : nil
+        return try .init(
+            amount: NativeOverviewCapitalRead.money(change), basisDate: basisDate, compactPercent: percent,
+            isEstimated: current.isEstimated || opening.isEstimated || NativeOverviewQualification.wasRounded(change))
+    }
+}

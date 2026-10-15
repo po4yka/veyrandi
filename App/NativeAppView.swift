@@ -9,6 +9,13 @@ import VeyrandiUI
 /// Composes concrete local services. No view constructs a database or provider client.
 @MainActor
 struct NativeAppView: View {
+    private let configurationOverride: NativeStoreConfiguration?
+    private let demoAction: (() -> Void)?
+    init(configuration: NativeStoreConfiguration? = nil, demoAction: (() -> Void)? = nil) {
+        configurationOverride = configuration; self.demoAction = demoAction
+        _lock = State(initialValue: NativeLockComposition.session(namespace: configuration?.isolatedNamespace))
+    }
+
     @State private var shell = ShellState(space: .personal(locale: .current))
     @State private var ledger: NativeLedgerSession?
     @State private var appearance: NativeAppearanceSession?
@@ -20,11 +27,12 @@ struct NativeAppView: View {
     @State private var dataExport: NativeDataExportSession?
     @State private var dataRestore: NativeDataRestoreSession?
     @State private var dataDeletion: NativeDataDeletionSession?
+    @State private var overview: NativeOverviewContentSession?
     @State private var emptyLocalRegistry = false
     @Environment(\.locale) private var systemLocale
     @State private var failed = false
     @State private var opening = false
-    @State private var lock = NativeLockComposition.session()
+    @State private var lock: AppLockSession
     @State private var protectedDataAvailable = UIApplication.shared.isProtectedDataAvailable
 
     var body: some View {
@@ -54,6 +62,9 @@ struct NativeAppView: View {
                 ProgressView()
             }
         }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if let demoAction { NativeOverviewDemoBanner(action: demoAction) }
+        }
         .privacyCover(state: shell)
         .applicationLock(lock)
         .nativeAppearance(appearance)
@@ -65,6 +76,7 @@ struct NativeAppView: View {
         .nativeDataExport(dataExport)
         .nativeDataRestore(dataRestore)
         .nativeDataDeletion(dataDeletion)
+        .nativeOverviewContent(overview)
         .onChange(of: dataDeletion?.unknown) { _, unknown in
             if unknown == true { invalidateFinancialMount() }
         }
@@ -82,7 +94,9 @@ struct NativeAppView: View {
                 Task { await dataRestore.openAccepted() }
             }
         }
-        .onChange(of: lock.preference) { NativeLockComposition.persist(lock.preference) }
+        .onChange(of: lock.preference) {
+            NativeLockComposition.persist(lock.preference, namespace: configurationOverride?.isolatedNamespace)
+        }
         .onReceive(protectionUnavailable) { _ in protectedDataAvailable = false }
         .onReceive(protectionAvailable) { _ in
             protectedDataAvailable = UIApplication.shared.isProtectedDataAvailable
@@ -136,6 +150,7 @@ struct NativeAppView: View {
             service: NativeAnalysisService(
                 repository: repository.ledger, model: NativeAnalysisComposition.model(), history: repository.history
             ))
+        await configureOverview(store: repository.overview, read: acceptedSpaceRead)
         ledger = NativeLedgerSession(
             repository: repository.ledger,
             draftStore: NativeEntryDraftReadComposition.store(repository.drafts, configuration: selected),
@@ -174,6 +189,13 @@ struct NativeAppView: View {
             })
     }
 
+    private func configureOverview(store: any NativeOverviewStore, read: FinancialEngineRead) async {
+        let session = NativeOverviewContentSession(
+            store: store, scope: .init(ownerID: read.basis.principal, spaceID: read.basis.spaceID))
+        await session.load()
+        overview = session
+    }
+
     private func select(
         _ value: NativeLocalRegistryRead, registry: SwiftDataLocalDataRegistry,
         configuration: NativeStoreConfiguration
@@ -181,7 +203,8 @@ struct NativeAppView: View {
         guard !opening else { return }
         opening = true
         defer { opening = false }
-        ledger = nil; analysis = nil; localBooks = nil; dataExport = nil; dataRestore = nil; emptyLocalRegistry = false
+        ledger = nil; analysis = nil; localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
+        emptyLocalRegistry = false
         failed = false
         do {
             guard try await registry.read() == value else { throw DomainValidationError.conflict }
@@ -198,7 +221,7 @@ extension NativeAppView {
         defer { opening = false }
         failed = false
         do {
-            let configuration = try NativeStoreConfiguration.current()
+            let configuration = try configurationOverride ?? NativeStoreConfiguration.current()
             let registry = try await configuration.registry()
             let accepted = try await registry.read()
             try await mount(accepted, registry: registry, configuration: configuration)
@@ -208,7 +231,7 @@ extension NativeAppView {
     }
 
     private func invalidateFinancialMount() {
-        ledger = nil; analysis = nil; localBooks = nil; dataExport = nil; dataRestore = nil
+        ledger = nil; analysis = nil; localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
         emptyLocalRegistry = false; shell.sheet = nil
     }
 

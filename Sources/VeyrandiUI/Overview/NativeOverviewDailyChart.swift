@@ -1,0 +1,270 @@
+#if os(iOS)
+    import Charts
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    struct NativeOverviewDailyChart: View {
+        let snapshot: NativeOverviewSnapshot
+        @Binding var selection: FinancialDate?
+        @Binding var preview: FinancialDate?
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Binding var parts: [NativeOverviewCategory]
+        var motion: NativeOverviewChartMotion
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @State private var revealed: Set<FinancialDate>?
+        @State private var showAnnotations = true
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.nativePalette) private var palette
+        @Environment(\.locale) private var locale
+        private var displayedDay: FinancialDate? {
+            preview ?? selection
+        }
+
+        private var colors: OverviewColors {
+            .init(palette: palette)
+        }
+
+        private var values: [Double] {
+            snapshot.days.filter { $0.canSelect && $0.complete }.map { OverviewPresentation.geometry($0.netSpending) }
+        }
+
+        private var upper: Double {
+            if hidden {
+                return 1
+            }
+            let positive = values.filter { $0 > 0 }.sorted(by: >)
+            guard let first = positive.first else { return 1 }
+            if positive.count > 1, first > positive[1] * 2 {
+                return max(positive[1], 1)
+            }
+            return max(first, 1)
+        }
+
+        private var lower: Double {
+            hidden ? 0 : min(0, values.min() ?? 0)
+        }
+
+        private var selectedDate: Binding<Date?> {
+            .init(
+                get: { selection.flatMap(NativeFinancialDay.display) },
+                set: { value in
+                    guard let value, let day = NativeFinancialDay.from(value),
+                        snapshot.days.contains(where: { $0.date == day && $0.canSelect })
+                    else { return }
+                    selection = day
+                }
+            )
+        }
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: 12) {
+                plot
+                if !hidden {
+                    accessibleSelection
+                }
+            }
+            .task(id: displayedDay) { await loadParts() }
+            .task(id: [motion.generation, hidden ? 1 : 0, reduceMotion ? 1 : 0]) { await revealColumns() }
+        }
+
+        private var plot: some View {
+            Chart {
+                ForEach(snapshot.days, id: \.date) { day in
+                    if let date = NativeFinancialDay.display(day.date) {
+                        column(day, date: date)
+                    }
+                }
+                if let average, showAnnotations {
+                    RuleMark(y: .value("Average", OverviewPresentation.geometry(average)))
+                        .lineStyle(.init(lineWidth: 1, dash: [4, 4]))
+                        .foregroundStyle(colors.neutral)
+                        .annotation(position: .trailing) {
+                            Text.shell("avg").font(.caption).foregroundStyle(.secondary)
+                        }
+                }
+            }
+            .chartYScale(domain: lower...upper)
+            .chartXSelection(value: selectedDate)
+            .chartGesture { proxy in
+                SpatialTapGesture().onEnded { proxy.selectXValue(at: $0.location.x) }
+                    .exclusively(
+                        before: LongPressGesture(minimumDuration: 0.25)
+                            .sequenced(before: DragGesture(minimumDistance: 0))
+                            .onChanged { value in
+                                if case .second(true, let drag?) = value {
+                                    proxy.selectXValue(at: drag.location.x)
+                                }
+                            }
+                    )
+            }
+            .chartOverlay { proxy in NativeOverviewChartHover(proxy: proxy, snapshot: snapshot, preview: $preview) }
+            .chartXAxis {
+                AxisMarks(values: axisDates) { _ in AxisValueLabel(format: .dateTime.day()) }
+            }
+            .chartYAxis {
+                AxisMarks(position: .trailing) { value in
+                    AxisGridLine()
+                    AxisValueLabel {
+                        if let amount = value.as(Double.self) {
+                            Text(
+                                amount,
+                                format: .currency(code: snapshot.query.reportingCurrency.code)
+                                    .locale(locale).precision(.fractionLength(0))
+                            )
+                        }
+                    }
+                }
+            }
+            .chartYAxis(hidden ? .hidden : .automatic)
+            .frame(height: 190)
+            .accessibilityLabel(Text.shell("Daily expense"))
+            .accessibilityIdentifier("native.overview.dailyChart")
+            .accessibilityHidden(hidden)
+        }
+
+        private func revealColumns() async {
+            let requested = motion.take()
+            guard requested, !reduceMotion, !hidden else {
+                revealed = nil; showAnnotations = true
+                return
+            }
+            revealed = []; showAnnotations = false
+            defer { revealed = nil; showAnnotations = true }
+            do {
+                for day in snapshot.days where day.canSelect {
+                    try Task.checkCancellation()
+                    withAnimation(NativeOverviewMotion.settle) { _ = revealed?.insert(day.date) }
+                    try await Task.sleep(for: NativeOverviewMotion.stagger)
+                }
+                try await Task.sleep(for: NativeOverviewMotion.medium)
+                withAnimation(NativeOverviewMotion.fade) { showAnnotations = true }
+            } catch { /* A new input or hidden mode shows the final chart immediately. */  }
+        }
+
+        private var axisDates: [Date] {
+            snapshot.days.filter { day in
+                let monday = try? FinancialDate(year: 1970, month: 1, day: 5)
+                let weekday = monday.map { (($0.days(to: day.date) % 7 + 7) % 7) + 1 }
+                return day.date == snapshot.query.period.start || day.date == snapshot.query.today
+                    || weekday == snapshot.query.firstWeekday
+            }.compactMap { NativeFinancialDay.display($0.date) }
+        }
+
+        private func loadParts() async {
+            parts = []
+            guard let selection = displayedDay, let read = ledger.financialRead, read.basis == snapshot.basis else {
+                return
+            }
+            let query = snapshot.query
+            let task = Task.detached(priority: .userInitiated) {
+                try NativeOverviewProjection.categories(on: selection, read: read, query: query)
+            }
+            let result = try? await withTaskCancellationHandler {
+                try await task.value
+            } onCancel: {
+                task.cancel()
+            }
+            if !Task.isCancelled, displayedDay == selection, ledger.financialRead?.basis == read.basis {
+                parts = result ?? []
+            }
+        }
+
+        private var average: ExactQuantity? {
+            guard !hidden, snapshot.report.value?.flowTotalsComplete == true else { return nil }
+            return snapshot.report.value?.totals.averageDailySpending
+        }
+
+        private func shouldSplit(_ day: NativeOverviewDay) -> Bool {
+            displayedDay == day.date && !parts.isEmpty && day.netSpending.value.isPositive
+                && parts.allSatisfy { $0.complete && !$0.amount.value.isNegative }
+        }
+    }
+
+    private extension NativeOverviewDailyChart {
+        @ChartContentBuilder func column(_ day: NativeOverviewDay, date: Date) -> some ChartContent {
+            let factor = revealed == nil || revealed?.contains(day.date) == true ? 1.0 : 0.0
+            let value = OverviewPresentation.geometry(day.netSpending)
+            if hidden || !day.canSelect || !day.complete {
+                BarMark(x: .value("Day", date, unit: .day), y: .value("Expense", upper * 0.018))
+                    .foregroundStyle(colors.ink.opacity(0.10)).accessibilityHidden(true)
+            } else {
+                if shouldSplit(day) {
+                    ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
+                        BarMark(
+                            x: .value("Day", date, unit: .day),
+                            y: .value(
+                                "Expense", OverviewPresentation.geometry(part.amount) * min(1, upper / value) * factor)
+                        )
+                        .foregroundStyle(OverviewColors.category(part))
+                    }
+                } else {
+                    BarMark(
+                        x: .value("Day", date, unit: .day), y: .value("Expense", min(value, upper) * factor)
+                    )
+                    .cornerRadius(4).foregroundStyle(colors.ink)
+                    .opacity(selection == nil || displayedDay == day.date ? 1 : 0.35)
+                    .accessibilityLabel(Text(date, format: .dateTime.day().month()))
+                    .accessibilityValue(Text(verbatim: amount(day)))
+                }
+                if value > upper, showAnnotations {
+                    PointMark(x: .value("Day", date, unit: .day), y: .value("Expense", upper))
+                        .symbolSize(0).annotation(position: .top) {
+                            VStack(spacing: 1) {
+                                OverviewAmount(
+                                    money: OverviewPresentation.money(day.netSpending), estimated: day.isEstimated)
+                                Text(verbatim: "//").font(.caption.bold())
+                            }
+                        }
+                }
+                if day.income.value.isPositive, showAnnotations {
+                    PointMark(x: .value("Day", date, unit: .day), y: .value("Expense", 0))
+                        .offset(y: 7).foregroundStyle(colors.positive).symbolSize(18)
+                        .accessibilityLabel(Text.shell("Income"))
+                }
+                if displayedDay == day.date {
+                    RuleMark(x: .value("Day", date, unit: .day)).foregroundStyle(colors.neutral)
+                }
+            }
+        }
+
+        var accessibleSelection: some View {
+            let days = snapshot.days.filter(\.canSelect)
+            return Group {
+                if !days.isEmpty {
+                    Slider(
+                        value: Binding(
+                            get: { Double(days.firstIndex { $0.date == selection } ?? 0) },
+                            set: { selection = days[min(days.count - 1, max(0, Int($0)))].date }
+                        ), in: 0...Double(max(1, days.count - 1)), step: 1
+                    ) {
+                        Text.shell("Select a day")
+                    }
+                    .accessibilityValue(Text(verbatim: selectedLabel(days)))
+                    .accessibilityIdentifier("native.overview.daySelection")
+                }
+            }
+        }
+
+        func selectedLabel(_ days: [NativeOverviewDay]) -> String {
+            guard let day = days.first(where: { $0.date == selection }) ?? days.first,
+                let date = NativeFinancialDay.display(day.date)
+            else { return "" }
+            let categoryParts = parts.compactMap { part -> String? in
+                guard part.complete, let money = OverviewPresentation.money(part.amount) else { return nil }
+                return (part.name ?? Localizer(locale: locale)("Uncategorized")) + ", "
+                    + (part.isEstimated ? "≈ " : "") + Localizer(locale: locale).money(money)
+            }
+            return ([date.formatted(.dateTime.locale(locale).day().month()), amount(day)] + categoryParts)
+                .joined(separator: ", ")
+        }
+
+        func amount(_ day: NativeOverviewDay) -> String {
+            guard day.complete, let amount = OverviewPresentation.money(day.netSpending) else {
+                return Localizer(locale: locale)("Unavailable")
+            }
+            return (day.isEstimated ? "≈ " : "") + Localizer(locale: locale).money(amount)
+        }
+    }
+#endif

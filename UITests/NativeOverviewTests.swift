@@ -1,0 +1,154 @@
+import XCTest
+
+/// Real local stores. Each test owns its store identity and keeps it across relaunch.
+@MainActor
+final class NativeOverviewTests: XCTestCase {
+    func testOverviewChartModeAndCustomizationSurviveRelaunch() async {
+        let arguments = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        let app = launchShell(arguments)
+        await createAccount(app)
+        let mode = app.segmentedControls["native.overview.mode"]
+        XCTAssertTrue(mode.waitForExistence(timeout: shellTimeout), "Overview must expose both real chart modes.")
+        guard mode.exists else { return }
+        mode.buttons["Flow"].tap()
+        XCTAssertTrue(app.shellElement("native.overview.flow").waitForExistence(timeout: shellTimeout))
+        app.buttons["shell.toolbar.more"].tap()
+        app.buttons["native.overview.customize"].tap()
+        XCTAssertTrue(app.shellElement("native.overview.customization").waitForExistence(timeout: shellTimeout))
+        app.buttons["native.overview.hide.week"].tap()
+        app.buttons["native.overview.customize.done"].tap()
+        XCTAssertTrue(app.shellElement("native.overview.customization").waitForNonExistence(timeout: shellTimeout))
+        app.terminate(); app.launchArguments = arguments; app.launch()
+        XCTAssertTrue(mode.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(mode.buttons["Flow"].value as? String, "1")
+        XCTAssertFalse(app.buttons["native.overview.tile.week"].exists)
+        app.buttons["shell.toolbar.more"].tap()
+        app.buttons["native.overview.customize"].tap()
+        XCTAssertTrue(app.buttons["native.overview.show.week"].waitForExistence(timeout: shellTimeout))
+        app.buttons["native.overview.show.week"].tap()
+        app.buttons["native.overview.customize.cancel"].tap()
+        XCTAssertTrue(app.shellElement("native.overview.customization").waitForNonExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.buttons["native.overview.tile.week"].exists)
+    }
+
+    func testFirstLaunchDemoIsSeparateAndStartOwnDataPersists() async {
+        let arguments = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        let app = launchShell(arguments)
+        let banner = app.staticTexts["native.overview.demo.label"]
+        XCTAssertTrue(banner.waitForExistence(timeout: shellTimeout))
+        guard banner.exists else { return }
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.buttons["native.setup.save"].exists)
+        app.buttons["native.overview.demo.startOwn"].tap()
+        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(banner.exists)
+        app.terminate(); app.launchArguments = arguments; app.launch()
+        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(banner.exists)
+    }
+
+    func testPopulatedDemoSourcesTilesAndContextRoutes() {
+        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        capture(app, name: "Overview loaded English")
+        let slider = app.sliders["native.overview.daySelection"]
+        reveal(slider, in: app)
+        slider.adjust(toNormalizedSliderPosition: 1)
+        let records = app.buttons["native.overview.day.records"]
+        XCTAssertTrue(records.waitForExistence(timeout: shellTimeout))
+        reveal(records, in: app); records.tap()
+        XCTAssertTrue(app.shellElement("native.overview.sources").waitForExistence(timeout: shellTimeout))
+        XCTAssertGreaterThan(
+            app.buttons.matching(
+                NSPredicate(
+                    format: "identifier BEGINSWITH %@",
+                    "native.overview.source.")
+            ).count, 0)
+        app.navigationBars.buttons.firstMatch.tap()
+        for key in ["week", "topSpending", "netWorth", "liabilities", "assets", "goals"] {
+            let tile = app.buttons["native.overview.tile." + key]
+            reveal(tile, in: app); tile.tap()
+            XCTAssertTrue(app.navigationBars.buttons.firstMatch.waitForExistence(timeout: shellTimeout))
+            capture(app, name: "Overview detail " + key)
+            app.navigationBars.buttons.firstMatch.tap()
+        }
+        let trip = app.buttons["native.overview.trip.card"]
+        reveal(trip, in: app); capture(app, name: "Overview trip and insight")
+        trip.tap()
+        XCTAssertTrue(app.shellElement("native.overview.trip.detail").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["native.overview.trip.link"].exists)
+        app.navigationBars.buttons.firstMatch.tap()
+        let insight = app.buttons["native.overview.insight.open"]
+        reveal(insight, in: app); insight.tap()
+        XCTAssertTrue(app.buttons["native.overview.insight.edit"].waitForExistence(timeout: shellTimeout))
+    }
+
+    func testDemoRussianLargestTextAndHiddenAmounts() {
+        let app = launchShell(
+            ShellLaunch.russian + ShellLaunch.largestText
+                + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        capture(app, name: "Overview Russian AX5")
+        let hidden = shellContextItem(.overview, in: app)
+        XCTAssertTrue(hidden.waitForExistence(timeout: shellTimeout)); hidden.tap()
+        capture(app, name: "Overview hidden Russian AX5")
+        XCTAssertFalse(app.sliders["native.overview.daySelection"].exists)
+        XCTAssertFalse(app.staticTexts["Housing"].exists)
+        let week = app.buttons["native.overview.tile.week"]
+        reveal(week, in: app)
+        capture(app, name: "Overview hidden tile Russian AX5")
+        XCTAssertGreaterThan(week.frame.width, app.frame.width * 0.65)
+    }
+
+    func testDemoAuthenticationPreferenceDoesNotChangePersonalSetup() {
+        let arguments =
+            ShellLaunch.english + [
+                "-native-test-store", UUID().uuidString,
+                "-native-test-demo", "-native-test-auth", "authenticated",
+            ]
+        let app = launchShell(arguments)
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let lock = app.shellElement("native.settings.lock")
+        XCTAssertTrue(lock.waitForExistence(timeout: shellTimeout))
+        setShellSwitch(lock, to: "1")
+        XCTAssertTrue(waitForShell(lock, property: "value", equals: "1"))
+        app.shellElement("shell.sheet.close").tap()
+        app.buttons["native.overview.demo.startOwn"].tap()
+        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.lock.title").exists)
+        app.terminate(); app.launchArguments = arguments; app.launch()
+        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(app.shellElement("native.lock.title").exists)
+    }
+
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<16 {
+            if element.exists && element.isHittable { return }
+            app.swipeUp()
+        }
+        XCTAssertTrue(element.exists && element.isHittable)
+    }
+    private func capture(_ app: XCUIApplication, name: String) {
+        let image = XCTAttachment(screenshot: app.screenshot())
+        image.name = name; image.lifetime = .keepAlways; add(image)
+    }
+
+    private func createAccount(_ app: XCUIApplication) async {
+        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        app.buttons["EUR"].firstMatch.tap()
+        app.buttons["native.setup.continue"].tap()
+        let name = app.textFields["native.setup.account"]
+        XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
+        name.tap(); name.typeText("Overview source")
+        let opening = app.textFields["native.setup.opening"]
+        opening.tap(); opening.typeText("1000")
+        let save = app.buttons["native.setup.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready)
+        guard ready else { return }
+        save.tap()
+        XCTAssertTrue(app.buttons["shell.toolbar.add"].waitForExistence(timeout: shellTimeout))
+    }
+}

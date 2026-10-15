@@ -14,7 +14,7 @@ extension NativeLocalBook {
             [ledgerURL(in: root)]
             + [
                 "basis-entry-drafts.sqlite", "analysis-history.sqlite", "ledger-reviews.sqlite",
-                "planning-drafts.sqlite", "discarded-intents.sqlite", "connections.sqlite",
+                "planning-drafts.sqlite", "discarded-intents.sqlite", "connections.sqlite", "overview.sqlite",
             ].map { directory.appending(path: $0) }
         return stores.flatMap { url in
             [url, URL(fileURLWithPath: url.path + "-wal"), URL(fileURLWithPath: url.path + "-shm")]
