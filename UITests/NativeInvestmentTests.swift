@@ -290,6 +290,7 @@ final class NativeInvestmentTests: XCTestCase {
         assertValue("native.investment.price.review.origin", includes: "Manual price", in: app)
         assertValue("native.investment.price.review.selection", includes: "Selected for valuation", in: app)
         attach(app, named: "Explicit proposed manual unit price " + expected)
+        if expected == "€25.00" { try await assertInvestmentPriceReviewContrast(in: app, originalDate: originalDate) }
         let save = app.buttons["native.investment.price.save"]
         let saveReady = await waitForNativeAction(save, in: app)
         XCTAssertTrue(saveReady); guard saveReady else { return nil }
@@ -320,6 +321,9 @@ final class NativeInvestmentTests: XCTestCase {
 @MainActor
 extension NativeInvestmentTests {
     func testFailedQuoteCorrectionReopensOriginalAndProposedFactsInUnfinishedChanges() async throws {
+        let priorAppearance = XCUIDevice.shared.appearance
+        defer { XCUIDevice.shared.appearance = priorAppearance }
+        XCUIDevice.shared.appearance = .light
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)
         await createCash(in: app)
@@ -400,6 +404,7 @@ extension NativeInvestmentTests {
         assertValue("native.investment.price.review.origin", includes: "Manual price", in: app)
         assertValue("native.investment.price.review.selection", includes: "Selected for valuation", in: app)
         attach(app, named: "Exact proposed25 in retained price correction")
+        try await assertInvestmentPriceReviewContrast(in: app, originalDate: originalDate)
         let confirm = app.buttons["native.review.confirm"]
         reach(confirm, in: app)
         let confirmReady = await waitForNativeAction(confirm, in: app)

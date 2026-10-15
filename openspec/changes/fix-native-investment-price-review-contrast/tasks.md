@@ -1,0 +1,4 @@
+- [x] 1. View and independently sample actual batch6 quote-review pixels.
+- [x] 2. Add exact-leaf regressions and semantic readonly foreground change.
+- [x] 3. Validate strict source checks and freeze narrow patches.
+- [x] 4. Root executes direct and retained quote journeys and inspects the results.
