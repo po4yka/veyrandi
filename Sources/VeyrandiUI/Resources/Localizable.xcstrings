@@ -13184,6 +13184,23 @@
           }
         }
       }
+    },
+    "File delivery is not confirmed. Check the original file before retrying." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File delivery is not confirmed. Check the original file before retrying."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доставка файла не подтверждена. Проверьте исходный файл перед повторной попыткой."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

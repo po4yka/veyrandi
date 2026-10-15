@@ -28,6 +28,15 @@ public final class NativeDataExportSession {
     public internal(set) var platformSaveReported = false
     public internal(set) var byteVerification: NativeDataDeliveryVerification?
     public var canDisclose: Bool { mayDisclose() }
+    public var failureExplanationKey: String {
+        if delivery?.state == .delivering {
+            return "File delivery is not confirmed. Check the original file before retrying."
+        }
+        return delivery == nil
+            ? "The file could not be prepared. Your records are kept."
+            : "Export is blocked. Check access and unlock the app."
+    }
+
     let registry: any NativeLocalDataRegistry
     let resolveSource: @Sendable (SpaceID) async throws -> NativeDataSnapshotBookSource
     let services: NativeDataExportServices

@@ -50,10 +50,7 @@
                 }
                 if session.isBusy { ProgressView().accessibilityLabel(Text.shell("Preparing file")) }
                 if session.failed {
-                    Text.shell(
-                        session.delivery == nil
-                            ? "The file could not be prepared. Your records are kept."
-                            : "Export is blocked. Check access and unlock the app.")
+                    Text.shell(LocalizedStringKey(session.failureExplanationKey))
                 }
             }
             .navigationTitle(Text.shell("Local data"))
