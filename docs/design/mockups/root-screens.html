@@ -203,6 +203,7 @@ button.sent:focus-visible{outline:2px solid var(--tint);outline-offset:6px;borde
 .lead .chead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:16px}
 .lead .legend{font:400 13px var(--font-content);color:var(--lead-cap);display:inline-flex;align-items:center;gap:5px}
 .lead>button.ai-route{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin-top:2px;padding:0;background:none;border:0;border-radius:0;font:400 13px/1.35 var(--font-content);color:var(--lead-cap);text-align:left;cursor:pointer}.ai-route b{font-weight:600;color:var(--lead-ink)}.ai-route .sf{flex:none;font-size:12px;color:var(--lead-ink2)}.app.xl .lead>button.ai-route{font-size:16px}
+p .tab,.sent .tab,.cap .tab,.private-note .tab{white-space:nowrap} /* AS-18: a signed figure never breaks between its sign and its amount */
 .preview-sheet .chead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin:16px 0 4px}.preview-sheet .chead .legend{font:400 13px var(--font-content);color:var(--label2)}
 .lead .cap2{display:flex;justify-content:space-between;font:400 13px var(--font-content);color:var(--lead-ink2);font-variant-numeric:tabular-nums;margin-top:10px}
 .cash-chart{--cash-ink:var(--lead-ink);--cash-secondary:var(--lead-ink2);--cash-pos:var(--lead-pos);--cash-track:var(--lead-track);--cash-band:var(--lead-fill);--cash-rule:var(--lead-ink3);color:var(--cash-ink);font-family:var(--font-content)}
@@ -3526,7 +3527,14 @@ function cashDay(day) {
   const incMinor = actualSum(records, 1), expMinor = actualSum(records, -1);
   return { day, records, incMinor, expMinor, diffMinor: incMinor - expMinor, dates: recordDate(iso) };
 }
-const cashAverageMinor = () => Math.round(actualSum(D.monthActual, -1) / TODAY.d);
+/* A window of days: the Overview block draws the month (1 to 30); the Cash flow report of a Week scope, and the lists it opens, draw that week (AS-2). The window exists only while such a sheet is open, so every other use is the month. */
+const anCashWindow = () => { if (UI.range !== 'Week') return null; const start = 21 + (UI.period.analytics || 0) * 7; return { from: Math.max(1, start), to: Math.min(30, start + 6) }; };
+const cashWin = () => (S.screen === 'analytics' && UI.sheet && typeof UI.sheet.key === 'string' && UI.sheet.key.startsWith('an:cash') ? anCashWindow() : null);
+const cashLo = () => cashWin()?.from ?? 1;
+const cashHiDay = () => Math.min(cashWin()?.to ?? 30, TODAY.d + TODAY.daysLeft);
+const cashCovered = () => Math.min(TODAY.d, cashHiDay());
+const cashRecords = () => (cashWin() ? D.monthActual.filter((x) => { const day = Number(x.date.slice(-2)); return day >= cashLo() && day <= cashCovered(); }) : D.monthActual);
+const cashAverageMinor = () => Math.round(actualSum(cashRecords(), -1) / Math.max(1, cashCovered() - cashLo() + 1));
 const cashDayLabel = (t) => { const parts = cashParts(t).map(([id, v]) => `${categoryName(id)} ${fmt(v / 100)}`).join(', '); return msg('cashDayValue', {date:t.dates, expense:(recApprox(t.records.filter((x) => x.amountMinor < 0)) ? '≈\u00a0' : '') + fmt(t.expMinor / 100), parts:parts ? ` (${parts})` : '', income:fmt(t.incMinor / 100), count:t.records.length}); };
 /* The expense of a day by category, largest first: [category, minor]. */
 function cashParts(t) {
@@ -3536,14 +3544,14 @@ function cashParts(t) {
 /* The readout above the plot, in the Health idiom: a small label, the large value, the dates, then a line of parts. At rest it reads the daily average of the month to date; on a day it reads that day's spending and its categories, so the readout also names the colors of the unfolded column. Scrubbing and hover swap this markup in place (signature move 7). */
 function cashReadout(t) {
   const dot = (color) => `<i class="cash-key" style="background:${color}" aria-hidden="true"></i>`;
-  if (!t) return `<p class="cash-k">${tr('Daily average')}</p><p class="cash-big rest">${approxM(cashAverageMinor() / 100, D.monthActual.filter((x) => x.amountMinor < 0))}</p><p class="cash-dates">${dateRange(1, TODAY.d)} 2026 · EUR</p><p class="cash-sub"><span>${tr('Spent')} ${approxM(D.expense, D.monthActual.filter((x) => x.amountMinor < 0))}</span><span class="cash-income">${dot('var(--cash-pos)')}${tr('Income')} ${m(D.income)}</span></p>`;
+  if (!t) { const recs = cashRecords(), spent = recs.filter((x) => x.amountMinor < 0); return `<p class="cash-k">${tr('Daily average')}</p><p class="cash-big rest">${approxM(cashAverageMinor() / 100, spent)}</p><p class="cash-dates">${dateRange(cashLo(), cashCovered())} 2026 · EUR</p><p class="cash-sub"><span>${tr('Spent')} ${approxM(actualSum(recs, -1) / 100, spent)}</span><span class="cash-income">${dot('var(--cash-pos)')}${tr('Income')} ${m(actualSum(recs, 1) / 100)}</span></p>`; }
   const parts = cashParts(t).map(([id, v]) => `<span>${dot(`var(--c-${id})`)}${esc(categoryName(id))} ${approxM(v / 100, t.records.filter((x) => x.category === id && x.amountMinor < 0))}</span>`);
   if (t.incMinor) parts.push(`<span class="cash-income">${dot('var(--cash-pos)')}${tr('Income')} ${m(t.incMinor / 100, 'EUR', { sign: true })}</span>`);
   return `<p class="cash-k">${tr('Spent')}</p><p class="cash-big">${approxM(t.expMinor / 100, t.records.filter((x) => x.amountMinor < 0))}</p><p class="cash-dates">${t.dates} 2026 · EUR</p><p class="cash-sub">${parts.join('') || `<span>${tr('No records')}</span>`}</p>`;
 }
-const cashAxisDays = () => { const first = S.weekStart === 'sunday' ? 0 : 1, starts = Array.from({ length: TODAY.d + TODAY.daysLeft }, (_, i) => i + 1).filter((d) => new Date(Date.UTC(2026, 8, d)).getUTCDay() === first); return [...new Set([1, ...starts, TODAY.d])].sort((a, b) => a - b); };
+const cashAxisDays = () => { if (cashWin()) return Array.from({ length: cashHiDay() - cashLo() + 1 }, (_, i) => cashLo() + i); const first = S.weekStart === 'sunday' ? 0 : 1, starts = Array.from({ length: TODAY.d + TODAY.daysLeft }, (_, i) => i + 1).filter((d) => new Date(Date.UTC(2026, 8, d)).getUTCDay() === first); return [...new Set([1, ...starts, TODAY.d])].sort((a, b) => a - b); };
 /* The plot geometry in the Swift Charts idiom of netWorthChart: hairline gridlines at a 1-2-2.5-5 step with trailing compact labels, one slot per day of the month, axis labels at the week starts and today. Day d fills the slot from X(d - 1) to X(d); the income dots sit in a lane under the baseline. One day above twice the next largest day (rent on 1 Sep) would flatten every other column, so the scale then fits the next largest day and that column is clipped: it reaches the top with a break and prints its amount. */
-function cashGeometry(W, len, covered, days, values, xl) {
+function cashGeometry(W, len, covered, days, values, xl, off = 0) {
   const fs = xl ? 15 : 12, H = xl ? 216 : 176, base = H - fs - 22, top = fs + 10, px1 = W - (xl ? 60 : 46);
   const sorted = [...values].sort((a, b) => b - a), clip = sorted[1] > 0 && sorted[0] > 2 * sorted[1];
   const average = values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : 0;
@@ -3551,11 +3559,11 @@ function cashGeometry(W, len, covered, days, values, xl) {
   const max = Math.max(100, clip ? sorted[1] : sorted[0] || 0, average), rough = max / 3, mag = 10 ** Math.floor(Math.log10(rough));
   const step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((v) => v >= rough), hi = Math.ceil(max / step) * step;
   const ticks = []; for (let k = 0; k * step <= hi; k++) ticks.push(k * step);
-  return { W, H, fs, base, top, px1, len, covered, days, ticks, hi, dot: base + 8, slot: px1 / len, X: (d) => d / len * px1, Y: (v) => base - Math.min(v, hi) / hi * (base - top) };
+  return { W, H, fs, base, top, px1, len, covered, off, days, ticks, hi, dot: base + 8, slot: px1 / len, X: (d) => (d - off) / len * px1, Y: (v) => base - Math.min(v, hi) / hi * (base - top) };
 }
 function cashModel() {
-  const len = TODAY.d + TODAY.daysLeft, days = Array.from({ length: TODAY.d }, (_, i) => cashDay(i + 1));
-  return { len, days, g: cashGeometry(ipdChartW(), len, TODAY.d, cashAxisDays(), days.map((t) => t.expMinor), S.size === 'xxL') };
+  const lo = cashLo(), cov = cashCovered(), len = cashHiDay() - lo + 1, days = Array.from({ length: Math.max(0, cov - lo + 1) }, (_, i) => cashDay(lo + i));
+  return { len, days, g: cashGeometry(ipdChartW(), len, cov, cashAxisDays(), days.map((t) => t.expMinor), S.size === 'xxL', lo - 1) };
 }
 /* One capsule column: the bar is CASH_COL of a day slot wide, and the future stubs use the same width; a short column keeps a round end. */
 const CASH_COL = 0.62;
@@ -3580,7 +3588,7 @@ function cashMarker(g, t, uid = 'root') {
 function cashPlot(g, days, t) {
   const f = (n) => n.toFixed(1), shown = days.length > 0, ay = g.Y(cashAverageMinor()), stub = Math.max(4, g.slot * CASH_COL);
   const grid = g.ticks.map((v) => `<line class="grid${v === 0 ? ' zero' : ''}" x1="0" y1="${f(g.Y(v))}" x2="${f(g.px1)}" y2="${f(g.Y(v))}"/>${shown && Math.abs(g.Y(v) - ay) > g.fs + 2 ? `<text x="${g.W}" y="${f(g.Y(v) + g.fs * 0.36)}" text-anchor="end" class="lbl">${esc(compactMoney(v / 100))}</text>` : ''}`).join('');
-  const future = Array.from({ length: g.len - g.covered }, (_, i) => `<rect class="future" x="${f(g.X(g.covered + i) + (g.slot - stub) / 2)}" y="${g.base - 3}" width="${f(stub)}" height="3" rx="1.5"/>`).join('');
+  const future = Array.from({ length: g.off + g.len - g.covered }, (_, i) => `<rect class="future" x="${f(g.X(g.covered + i) + (g.slot - stub) / 2)}" y="${g.base - 3}" width="${f(stub)}" height="3" rx="1.5"/>`).join('');
   const columns = days.map((d) => {
     const c = cashColumn(g, d);
     if (!c) return '';
@@ -3594,8 +3602,8 @@ function cashPlot(g, days, t) {
   return `<svg class="cash-svg${t ? ' picking' : ''}" viewBox="0 0 ${g.W} ${g.H}" aria-hidden="true" focusable="false">${grid}${future}${avg}${columns}<g class="cash-mark">${cashMarker(g, t)}</g>${dots}${axis}</svg>`;
 }
 function cashChart() {
-  const { days, g } = cashModel(), selected = cashDay(UI.cashSelection);
-  const scrub = `<input type="range" class="cash-scrub" min="1" max="${TODAY.d}" step="1" value="${selected ? selected.day : TODAY.d}" aria-label="${esc(tr('Day'))}" aria-valuetext="${esc(cashDayLabel(selected || days[TODAY.d - 1]))}" style="left:0;width:${(g.X(TODAY.d) / g.W * 100).toFixed(2)}%;height:${((g.base + 14) / g.H * 100).toFixed(2)}%">`;
+  const { days, g } = cashModel(), inWindow = Number.isInteger(UI.cashSelection) && UI.cashSelection >= cashLo() && UI.cashSelection <= cashCovered(), selected = inWindow ? cashDay(UI.cashSelection) : null, last = days[days.length - 1];
+  const scrub = `<input type="range" class="cash-scrub" min="${cashLo()}" max="${cashCovered()}" step="1" value="${selected ? selected.day : cashCovered()}" aria-label="${esc(tr('Day'))}" aria-valuetext="${esc(cashDayLabel(selected || last))}" style="left:0;width:${(g.X(cashCovered()) / g.W * 100).toFixed(2)}%;height:${((g.base + 14) / g.H * 100).toFixed(2)}%">`;
   /* OT-24: the readout above the plot already names the day, so the selection adds one command, Show operations, in the one action row; tapping the selected column again (or Escape) clears it */
   return `<div class="cash-chart"><div class="cash-readout">${cashReadout(selected)}</div><div class="cash-plot" role="group" aria-label="${esc(tr("Recorded expense by day, September, shared scale from zero; dots mark the days with recorded income"))}">${cashPlot(g, days, selected)}${scrub}</div><div class="cash-actions">${selected && selected.records.length ? actionButton('Show operations', 'cash-operations') : ''}${actionButton('Show days as a list', 'cash-list', 'aria-haspopup="dialog"')}</div></div>`;
 }
@@ -3637,7 +3645,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target?.classList?.contains('cash-scrub')) cashScrub(e.target, true); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && e.target?.classList?.contains('cash-scrub') && UI.cashSelection !== null) { UI.cashSelection = null; render(); cashHost().querySelector('.cash-scrub')?.focus({ preventScroll: true }); } });
 /* Hover (a pointer that is not pressed, as on iPad with a trackpad or in the browser): the day under the pointer previews without a selection; leaving the plot restores the selection or the rest state. */
-const cashHoverDay = (input, x) => { const r = input.getBoundingClientRect(); return Math.min(TODAY.d, Math.max(1, Math.ceil((x - r.left) / r.width * TODAY.d))); };
+const cashHoverDay = (input, x) => { const r = input.getBoundingClientRect(), lo = cashLo(), n = cashCovered() - lo + 1; return Math.min(cashCovered(), Math.max(lo, lo - 1 + Math.ceil((x - r.left) / r.width * n))); };
 document.addEventListener('pointermove', (e) => {
   const input = e.target?.classList?.contains('cash-scrub') ? e.target : null;
   if (!input || e.pointerType === 'touch' || e.buttons) return;
@@ -3670,21 +3678,21 @@ function cashRecordsSheet(range) {
 }
 /* The Cash flow report of Analytics (DESIGN.md section 5): the same Flow and Over time control and component as the Overview block, in the mode last used there, over the month in progress; the weeks below are the drill-in that the block does not have, and each opens its income, expense, and source records. */
 function anCashFlowBody() {
-  const range = { records: D.monthActual, incMinor: actualSum(D.monthActual, 1), expMinor: actualSum(D.monthActual, -1) };
+  const scope = analyticsScope(), win = cashWin(), recs = cashRecords(), range = { records: recs, incMinor: actualSum(recs, 1), expMinor: actualSum(recs, -1) };
   range.diffMinor = range.incMinor - range.expMinor;
   const weeks = D.weeks.map((_, i) => cashWeek(i)).filter((w) => w && !w.unavailable && w.records.length);
-  const weekRows = weeks.map((w) => row({ t: esc(w.dates), s: msg('cashWeekLine', { expense: approxM(w.expMinor / 100, w.records.filter((x) => x.amountMinor < 0)), income: m(w.incMinor / 100) }), amt: `${recApprox(w.records) ? '≈\u00a0' : ''}${m(w.diffMinor / 100, 'EUR', { sign: true })}`, route: 'cash-week:' + w.index })).join('');
-  return `<p>${msg('currentReportScope', { dates: esc(dateRange(1, TODAY.d)), status: esc(tr('in progress')) })}</p>${cashValues(range)}<div class="chead">${seg(['Over time', 'Flow'], UI.flow, { label: 'Cash flow view' })}<span class="legend">${tr(UI.flow === 'Flow' ? 'Pooled income · expenses and difference' : 'Daily expense · all accounts')}</span></div>${UI.flow === 'Flow' ? flowChart() : cashChart()}<h3>${tr('By week')}</h3><div class="rows">${weekRows}</div>`;
+  const rows = (win ? cashModel().days.filter((t) => t.records.length).map((t) => row({ t: esc(t.dates), s: msg('cashWeekLine', { expense: approxM(t.expMinor / 100, t.records.filter((x) => x.amountMinor < 0)), income: m(t.incMinor / 100) }), amt: `${recApprox(t.records) ? '≈\u00a0' : ''}${m(t.diffMinor / 100, 'EUR', { sign: true })}`, route: 'cash-op-day:' + t.day })) : weeks.map((w) => row({ t: esc(w.dates), s: msg('cashWeekLine', { expense: approxM(w.expMinor / 100, w.records.filter((x) => x.amountMinor < 0)), income: m(w.incMinor / 100) }), amt: `${recApprox(w.records) ? '≈\u00a0' : ''}${m(w.diffMinor / 100, 'EUR', { sign: true })}`, route: 'cash-week:' + w.index }))).join('');
+  return `<p>${msg('currentReportScope', { dates: esc(scope.caption), status: esc(tr(scope.status)) })}</p>${cashValues(range)}<div class="chead">${seg(['Over time', 'Flow'], UI.flow, { label: 'Cash flow view' })}<span class="legend">${tr(UI.flow === 'Flow' ? 'Pooled income · expenses and difference' : 'Daily expense · all accounts')}</span></div>${UI.flow === 'Flow' ? flowChart() : cashChart()}<h3>${tr(win ? 'By day' : 'By week')}</h3><div class="rows">${rows}</div>`;
 }
 function cashDayList() {
-  const { days, len } = cashModel();
+  const { days } = cashModel();
   /* OT-10: ledger rows (day, record count, expense, income) under one scope line; the explainer paragraph is gone, because each row says what it is */
   const rows = days.filter((t) => t.records.length).map((t) => {
     const spend = t.records.filter((x) => x.amountMinor < 0);
     const html = row({ t: t.dates, s: countText(t.records.length, 'record', 'records', 'операция', 'операции', 'операций'), amt: t.expMinor > 0 ? approxM(-t.expMinor / 100, spend) : '', amt2: t.incMinor > 0 ? `<span class="pos">${m(t.incMinor / 100, 'EUR', { sign: true })}</span>` : '', route: 'cash-day:' + t.day });
     return html.replace('class="row-main"', `class="row-main" aria-pressed="${UI.cashSelection === t.day}"`);
   }).join('');
-  return `${rows ? '' : `<p>${esc(tr('No records in this period.'))}</p>${isReadOnly() ? '' : actionButton('Add a record', 'add')}`}<p class="cap">${msg('cashListScope')}</p><div class="rows">${rows}</div><p class="private-note">${msg('cashListAverage', { average: approxM(cashAverageMinor() / 100, D.monthActual.filter((x) => x.amountMinor < 0)) })}</p><p class="private-note">${msg('cashUnavailable', { dates: dateRange(TODAY.d + 1, len) })}</p>`;
+  return `${rows ? '' : `<p>${esc(tr('No records in this period.'))}</p>${isReadOnly() ? '' : actionButton('Add a record', 'add')}`}<p class="cap">${msg('cashListScope')}</p><div class="rows">${rows}</div><p class="private-note">${msg('cashListAverage', { average: approxM(cashAverageMinor() / 100, cashRecords().filter((x) => x.amountMinor < 0)) })}</p>${cashCovered() < cashHiDay() ? `<p class="private-note">${msg('cashUnavailable', { dates: dateRange(cashCovered() + 1, cashHiDay()) })}</p>` : ''}`;
 }
 /* Flow diagram (signature move 5, DESIGN.md section 5). One pooled Income node on the left, the category nodes, Other, and a neutral Difference node on the right, joined by flat neutral bands: no gradient, and no band from an income source to a category. A shortfall (expense above income) is its own neutral source node beside Income, and the Difference node is then absent. Nodes are 14 pt capsules, at least 8 pt high, with 4 pt gaps. The bands leave the pooled left column in the order of the right nodes. Labels are 44 pt buttons in the system font; a thin leader joins a label to its node when the labels had to spread. The list stays the accessible equivalent behind Show as list. */
 const FLOW_NODE = 14, FLOW_GAP = 4, FLOW_MIN = 8, FLOW_LEAD = 12;
@@ -3714,8 +3722,15 @@ function flowRows(values, slots, g) {
   const rows = best.heights.map((h, i) => { const row = Math.max(h, slots[i]), top = y; y += row + FLOW_GAP; return { top: top + (row - h) / 2, h, label: top + (row - slots[i]) / 2 }; });
   return { rows, plot: best.total };
 }
+/* the totals of the Flow component and its list: the month (D), or the window of a Week report */
+function flowSource() {
+  if (!cashWin()) return { cats: D.cats, income: D.income, expense: D.expense, diff: D.diff };
+  const recs = cashRecords(), income = actualSum(recs, 1) / 100, expense = actualSum(recs, -1) / 100;
+  const cats = Object.keys(CAT).map((id) => [id, actualSum(recs.filter((x) => x.category === id), -1) / 100]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  return { cats, income, expense, diff: r2(income - expense) };
+}
 function flowModel() {
-  const group = categoryGroups(D.cats, 'overview'), income = D.income, expense = D.expense, difference = r2(income - expense);
+  const src = flowSource(), group = categoryGroups(src.cats, 'overview'), income = src.income, expense = src.expense, difference = r2(income - expense);
   const right = group.shown.map(([id, value]) => ({ kind: 'category', id, name: categoryName(id), value, color: `var(--c-${CAT[id] ? id : 'uncat'})`, action: 'category:' + id }));
   if (group.other.length) right.push({ kind: 'other', id: 'other', name: tr('Other'), value: group.otherTotal, color: 'var(--neutral)', action: 'flow-other' });
   if (difference > 0) right.push({ kind: 'difference', id: 'difference', name: tr('Difference'), value: difference, color: 'var(--cash-ink)', action: 'detail' });
@@ -4337,14 +4352,18 @@ function analysisComparison() {
   const changes = Object.keys(CAT).map((id) => [id, actualSum(groups[1].filter((r) => r.category === id), -1) - actualSum(groups[0].filter((r) => r.category === id), -1)]).filter(([, v]) => v !== 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
   return { groups, values, changes, delta: values[1] - values[0] };
 }
+/* AS-6: the comparison is two weeks, so the card says so ("Week over week") and leads with one sentence in the summary sentence style; a view that cannot compare shows nothing. The heading is the one entry to the detail. */
+const comparisonSentence = (c) => msg(c.delta > 0 ? 'comparisonUp' : c.delta < 0 ? 'comparisonDown' : 'comparisonSame', { change: `<span class="v">${m(Math.abs(c.delta) / 100)}</span>` });
 function analysisComparisonCard() {
   const c = analysisComparison();
-  return c ? `<section class="analysis-change" aria-label="${esc(tr("Expense change"))}"><div class="sh"><h2><button type="button" class="hlink" data-action="analysis-comparison">${tr("What changed in September?")}${sf('chevron.forward')}</button></h2></div><p>${msg('comparisonNumbers', {first:m(c.values[0]/100),second:m(c.values[1]/100),change:m(c.delta/100, 'EUR', {sign:true})})}</p><p>${tr("7–13 Sep compared with 14–20 Sep · equal seven-day periods.")}</p><p>${c.changes.length ? msg('largestChange', {category:esc(categoryName(c.changes[0][0])),amount:m(c.changes[0][1]/100, 'EUR', {sign:true})}) : tr('No category change between the two weeks.')}</p></section>` : `<p class="private-note">${tr("A comparison needs two complete covered weeks in this scope. No comparison is calculated from missing or unequal periods.")}</p>`;
+  if (!c) return '';
+  return `<section class="analysis-change" aria-label="${esc(tr("Expense change"))}"><div class="sh"><h2><button type="button" class="hlink" data-action="analysis-comparison">${tr("Week over week")}${sf('chevron.forward')}</button></h2></div><p class="sent">${comparisonSentence(c)}</p><p>${c.changes.length ? msg('largestChange', {category:esc(categoryName(c.changes[0][0])),amount:m(c.changes[0][1]/100, 'EUR', {sign:true})}) : tr('No category change between the two weeks.')}</p></section>`;
 }
 function analysisComparisonDetail() {
   const c = analysisComparison();
-  if (!c || hiddenAmounts) { showSheet(() => 'Expense comparison',() => `<p>${tr("No complete comparison is available in this scope.")}</p>`); return; }
-  showSheet(() => 'Expense comparison',() => `<p>${msg('comparisonIntro', {first:m(c.values[0]/100),second:m(c.values[1]/100),change:m(c.delta/100, 'EUR', {sign:true})})}</p><h3>${tr("Category contributions to change")}</h3><div class="rows">${c.changes.map(([id, value]) => row({ lead: glyph(id), t: categoryName(id), s: tr("Second week minus first week"), amt: m(value / 100, 'EUR', { sign: true }), route: 'comparison-category:' + id })).join('')}</div>${c.groups.map((records, i) => `<h3>${msg('comparisonSource', {days:i ? '14–20' : '7–13'})}</h3><div class="rows">${records.map((r) => row({ lead: glyph(r.category), t: esc(r.title), s: `${esc(recordDate(r.date))} · ${esc(r.account)}`, amt: m(r.amountMinor / 100, 'EUR', { sign: r.amountMinor > 0 }), amtCls: r.amountMinor > 0 ? 'pos' : '', route: 'record:' + r.id })).join('')}</div>`).join('')}`);
+  if (!c || hiddenAmounts) { showSheet(() => 'Week over week',() => `<p>${tr("No complete comparison is available in this scope.")}</p>`); return; }
+  const week = (i, id) => actualSum(c.groups[i].filter((r) => r.category === id), -1);
+  showSheet(() => 'Week over week',() => `<p class="sent">${comparisonSentence(c)}</p><p>${msg('comparisonWeeks', { first: m(c.values[0] / 100), second: m(c.values[1] / 100) })}</p><p class="cap">${msg('comparisonBasis')}</p><h3>${tr("Category contributions to change")}</h3><p class="cap">${tr("Second week minus first week")}</p><div class="rows">${c.changes.map(([id, value]) => row({ lead: glyph(id), t: categoryName(id), s: `${m(week(0, id) / 100)} → ${m(week(1, id) / 100)}`, amt: m(value / 100, 'EUR', { sign: true }), route: 'comparison-category:' + id })).join('')}</div>${c.groups.map((records, i) => `<h3>${msg('comparisonSource', {days:i ? '14–20' : '7–13'})}</h3><div class="rows">${records.map((r) => row({ lead: glyph(r.category), t: esc(r.title), s: `${esc(recordDate(r.date))} · ${esc(r.account)}`, amt: m(r.amountMinor / 100, 'EUR', { sign: r.amountMinor > 0 }), amtCls: r.amountMinor > 0 ? 'pos' : '', route: 'record:' + r.id })).join('')}</div>`).join('')}`);
 }
 
 function comparisonCategoryDetail(id) {
@@ -4374,7 +4393,6 @@ function screenAnalytics() {
   const reports = sec({ title: 'Reports', chev: false, body: `<div class="rows">
       ${row({ lead: `<div class="g">${sf('chart.bar')}</div>`, t: tr("Cash flow"), s: `${esc(scope.caption)} · ${msg('differenceValue', {amount:(recApprox(records) ? '≈\u00a0' : '') + fmt((actualSum(records,1)-actualSum(records,-1))/100,'EUR',{sign:true})})}`, route: 'analytics-flow' })}
       ${row({ lead: `<div class="g">${sf('chart.pie')}</div>`, t: tr("Categories"), s: `${esc(scope.caption)} · ${cats.length ? msg('categoryLeads', {category:esc(categoryName(cats[0][0])),amount:fmt(cats[0][1])}) : tr('No recorded expense in this scope.')}`, route: 'analytics-categories' })}
-      ${row({ lead: `<div class="g">${sf('arrow.up.arrow.down')}</div>`, t: tr("Compare periods"), s: tr("Two covered September weeks · equal duration"), route: 'analysis-comparison' })}
       ${row({ lead: `<div class="g">${sf('doc.text')}</div>`, t: tr("September story"), s: msg('anStoryRow', { date: anToday() }), route: 'story-page' })}
       ${row({ lead: `<div class="g">${sf('map')}</div>`, t: tr('Places'), s: anPlacesLine(), route: 'places-page' })}
       ${row({ lead: entityMark({ icon: 'luggage', neutral: true, ctx: true }), key: 'context:tbilisi-trip', t: tr("Trips and events"), s: tr("Tbilisi trip · planned") })}
@@ -4498,10 +4516,7 @@ const RU_COPY = {
   "Later": "Позже",
   "· 14 days": "· 14 дней",
   "/ month": "/ месяц",
-  "What changed in September?": "Что изменилось в сентябре?",
   "Expense change": "Изменение расходов",
-  "7–13 Sep compared with 14–20 Sep · equal seven-day periods.": "7–13 сентября по сравнению с 14–20 сентября · равные периоды по семь дней.",
-  "A comparison needs two complete covered weeks in this scope. No comparison is calculated from missing or unequal periods.": "Для сравнения нужны две полные недели с данными в выбранном периоде. Расчёт по отсутствующим данным или неравным периодам не выполняется.",
   "Expense comparison": "Сравнение расходов",
   "No complete comparison is available in this scope.": "В выбранном периоде нет данных для полного сравнения.",
   "Category contributions to change": "Вклад категорий в изменение",
@@ -4510,7 +4525,6 @@ const RU_COPY = {
   "September coverage": "Данные за сентябрь",
   "Records through 24 Sep. No August records to compare.": "Операции по 24 сентября. Данных за август для сравнения нет.",
   "Compare periods": "Сравнить периоды",
-  "Two covered September weeks · equal duration": "Две недели сентября с данными · одинаковая длительность",
   "September story": "Итоги сентября",
   "Tbilisi trip · planned": "Tbilisi trip · запланировано",
   "Answer": "Ответ",
@@ -4858,14 +4872,6 @@ const MESSAGES = {
   "largestChange": [
     "Largest category change: {category} {amount}.",
     "Наибольшее изменение категории: {category} {amount}."
-  ],
-  "comparisonNumbers": [
-    "Expense {first} → {second} · {change}",
-    "Расход {first} → {second} · {change}"
-  ],
-  "comparisonIntro": [
-    "7–13 Sep {first} → 14–20 Sep {second} · Change {change}. Equal seven-day periods; all accounts; actual expenses; EUR. Income is excluded from this comparison.",
-    "7–13 сентября {first} → 14–20 сентября {second} · изменение {change}. Равные периоды по семь дней; все счета; учтённые расходы; EUR. Доходы исключены из сравнения."
   ],
   "comparisonSource": [
     "{days} Sep · source records",
@@ -5763,8 +5769,8 @@ function periodLabel() {
 }
 function emptyPeriod() { return `<div class="lead">${trow(T(S.screen), stepper(periodLabel(), { last: true }))}<p class="private-note">${msg('emptyPeriod', {period:esc(periodLabel())})}</p>${actionButton('Return to September', 'period:current')}</div>`; }
 function flowList() {
-  const { shown, other, otherTotal } = categoryGroups(D.cats, 'overview');
-  return `<div class="preview-summary"><p>${tr("Pooled income → expenses and difference · September · EUR")}</p><div class="rows">${row({ lead: glyph('income'), t: tr("Income"), s: tr("All recorded income sources, pooled"), amt: m(D.income, 'EUR', { sign: true }), amtCls: 'pos', route: 'category:income' })}</div><h3>${tr('Expense')} · ${m(D.expense)}</h3><div class="rows">${shown.map(([id, value]) => row({ lead: glyph(id), t: categoryName(id), s: tr("September actual spending"), amt: m(value), route: 'category:' + id })).join('')}${other.length ? row({ t: tr("Other"), s: msg('otherCategoryCount', {count:other.length}), amt: m(otherTotal), route: 'flow-other' }) : ''}${row({ key: 'flow:difference', t: tr("Difference"), s: tr("Income minus actual expense"), amt: m(D.diff, 'EUR', { sign: true }) })}</div><p>${tr("Category totals and the difference use the same period. Records do not link an income source to a spending category.")}</p></div>`;
+  const src = flowSource(), { shown, other, otherTotal } = categoryGroups(src.cats, 'overview');
+  return `<div class="preview-summary"><p>${tr("Pooled income → expenses and difference · September · EUR")}</p><div class="rows">${row({ lead: glyph('income'), t: tr("Income"), s: tr("All recorded income sources, pooled"), amt: m(src.income, 'EUR', { sign: true }), amtCls: 'pos', route: 'category:income' })}</div><h3>${tr('Expense')} · ${m(src.expense)}</h3><div class="rows">${shown.map(([id, value]) => row({ lead: glyph(id), t: categoryName(id), s: tr("September actual spending"), amt: m(value), route: 'category:' + id })).join('')}${other.length ? row({ t: tr("Other"), s: msg('otherCategoryCount', {count:other.length}), amt: m(otherTotal), route: 'flow-other' }) : ''}${row({ key: 'flow:difference', t: tr("Difference"), s: tr("Income minus actual expense"), amt: m(src.diff, 'EUR', { sign: true }) })}</div><p>${tr("Category totals and the difference use the same period. Records do not link an income source to a spending category.")}</p></div>`;
 }
 
 function currentSectionRows(title) {
@@ -5972,7 +5978,7 @@ function handleAction(action, el) {
     if (!records.length) { showSheet(() => 'Report',() => `<p>${tr("No actual records in this scope.")}</p>`); return; }
     const expense = actualSum(records, -1), income = actualSum(records, 1);
     if (action === 'analytics-categories') { const cats = Object.keys(CAT).map((id) => [id, actualSum(records.filter((r) => r.category === id), -1) / 100]).filter(([, amount]) => amount > 0).sort((a, b) => b[1] - a[1]); showSheet(() => 'Categories',() => categoryValues(cats, expense / 100, scope, 'analytics')); }
-    else showSheet(() => 'Cash flow', () => inSheetChart(anCashFlowBody), true);
+    else showSheet(() => 'Cash flow', () => inSheetChart(anCashFlowBody), true, null, { key: 'an:cash' });
     return;
   }
   if (action.startsWith('comparison-category:')) { comparisonCategoryDetail(action.slice(20)); return; }
@@ -6011,13 +6017,14 @@ function handleAction(action, el) {
       UI.cashSelection = t.day; UI.sheet = null; render();
       document.querySelector('.cash-scrub')?.focus({ preventScroll: true }); return;
     }
-    if (action === 'cash-list') { showSheet(() => 'Cash flow · Daily records',() => cashDayList()); return; }
+    if (action === 'cash-list') { showSheet(() => 'Cash flow · Daily records', () => cashDayList(), false, null, cashWin() ? { key: 'an:cash-list' } : undefined); return; }
     if (action === 'cash-operations') { cashRecordsSheet(cashDay(UI.cashSelection)); return; }
+    if (action.startsWith('cash-op-day:')) { cashRecordsSheet(cashDay(Number(action.slice(12)))); return; }
     if (action.startsWith('cash-week:')) { cashRecordsSheet(cashWeek(Number(action.slice(10)))); return; }
   }
   if (action.startsWith('segment:')) { const [, group, value] = action.split(':'); if (group === 'Cash flow view') UI.flow = value; else if (group === 'Period') { UI.range = value; UI.period.analytics = 0; moCause('period'); } moCause('mode'); render(); return; }
   if (action.startsWith('section:')) { sectionDetail(action.slice(8), el); return; }
-  if (action === 'flow-list') { showSheet(() => 'Cash flow · Pooled income',() => hiddenAmounts ? '' : flowList()); return; }
+  if (action === 'flow-list') { showSheet(() => 'Cash flow · Pooled income',() => hiddenAmounts ? '' : flowList(), false, null, cashWin() ? { key: 'an:cash-flow-list' } : undefined); return; }
   if (action === 'flow-other') { showSheet(() => 'Other categories',() => `<div class="rows">${categoryGroups(D.cats, 'overview').other.map(([id, value]) => row({ lead: glyph(id), t: categoryName(id), amt: m(value), route: 'category:' + id })).join('')}</div>`); return; }
   if (action.startsWith('category-records:')) {
     if (hiddenAmounts) { showSheet(() => 'Categories',() => ''); return; }
@@ -7386,8 +7393,9 @@ function anAccountDrillIn(records, expense) {
   if (accounts.length < 2) return '';
   return `<h3>${tr('By account')}</h3><div class="rows">${accounts.map(([name, value]) => row({ lead: `<div class="g">${lc('landmark')}</div>`, t: esc(name), s: categoryShareOf(value / 100, expense / 100), amt: m(value / 100), route: 'an-filter-set:account:' + name })).join('')}</div>`;
 }
+Object.assign(MESSAGES, { comparisonUp: ['Expense rose {change} from 7–13 Sep to 14–20 Sep.', 'Расходы выросли на {change}: с 7–13 сентября до 14–20 сентября.'], comparisonDown: ['Expense fell {change} from 7–13 Sep to 14–20 Sep.', 'Расходы снизились на {change}: с 7–13 сентября до 14–20 сентября.'], comparisonSame: ['Expense did not change between 7–13 Sep and 14–20 Sep.', 'Расходы не изменились между 7–13 сентября и 14–20 сентября.'], comparisonWeeks: ['7–13 Sep {first} → 14–20 Sep {second}', '7–13 сентября {first} → 14–20 сентября {second}'], comparisonBasis: ['Equal seven-day periods · all accounts · actual expenses · EUR. Income is excluded.', 'Равные периоды по семь дней · все счета · учтённые расходы · EUR. Доходы исключены.'] });
 Object.assign(MESSAGES, { cashWeekLine: ['Expense {expense} · Income {income}', 'Расходы {expense} · доходы {income}'] });
-Object.assign(RU_COPY, { 'By week': 'По неделям', 'By account': 'По счетам' });
+Object.assign(RU_COPY, { 'Week over week': 'Неделя к неделе', 'By day': 'По дням', 'By week': 'По неделям', 'By account': 'По счетам' });
 ACTION_HANDLERS['analytics-categories'] = () => { anCategoriesReport(); };
 ACTION_HANDLERS['an-filter-remove'] = (id) => {
   if (id === 'period') AN.report.period = false; else if (id === 'account' || id === 'category') AN.report[id] = null; else return;

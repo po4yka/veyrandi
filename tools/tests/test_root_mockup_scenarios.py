@@ -131,7 +131,7 @@ page.document.querySelector('[data-action="analysis-comparison"]').click();
 console.log(JSON.stringify({root,detail:page.document.querySelector('[role="dialog"]').textContent}));
 """)
         self.assertIn('No category change between the two weeks', data['root'])
-        self.assertIn('Change €0.00', data['detail'])
+        self.assertIn('did not change', data['detail'])
         self.assertNotIn('unavailable', data['detail'])
 
     def test_income_only_period_does_not_invent_an_expense_category(self):

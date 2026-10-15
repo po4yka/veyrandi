@@ -167,6 +167,56 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
         self.assertFalse(data['card'], 'a profile exists: no setup card')
         self.assertRegex(data['text'], r'Income distribution\S*\d+(?:[.,]\d+)?(?:–\d+(?:[.,]\d+)?)?%', 'the Income distribution row carries its band')
 
+    # AS-6 and the critic item on the Analytics hierarchy
+    def test_the_week_over_week_card_leads_with_one_sentence_and_shows_nothing_when_it_cannot_compare(self):
+        self.assert_script("""
+            run("S.lang='en'; UI.range='Month'; S.screen='analytics'; render()");
+            const card = q('.analysis-change');
+            assert.ok(card, 'the Month view has the card');
+            assert.ok(/Week over week/.test(card.textContent), 'the heading names what is compared: ' + card.textContent);
+            assert.ok(!/What changed in September/.test(text('#scroll')), 'a month title over a two week comparison is gone');
+            assert.ok(/Expense rose €42\\.36 from 7.13 Sep to 14.20 Sep\\./.test(card.textContent), 'one sentence: ' + card.textContent);
+            assert.ok(card.querySelector('p.sent'), 'the lead fact uses the summary sentence style');
+            assert.equal(qa('#scroll [data-action="analysis-comparison"]').length, 1, 'one entry to the comparison, not a card and a report row');
+            run("UI.range='Week'; render()");
+            assert.ok(!q('.analysis-change') && !/comparison needs two complete/i.test(text('#scroll')), 'Week view: nothing about a comparison');
+            run("S.lang='ru'; UI.range='Month'; render()");
+            assert.ok(/Неделя к неделе/.test(text('.analysis-change')) && /42,36/.test(text('.analysis-change')), 'RU: ' + text('.analysis-change'));
+        """)
+
+    # AS-18
+    def test_the_comparison_sheet_keeps_a_sign_with_its_amount_and_says_each_caption_once(self):
+        self.assert_script("""
+            run("S.lang='en'; UI.range='Month'; S.screen='analytics'; render(); handleAction('analysis-comparison', null)");
+            const d = dialog();
+            assert.ok(/Expense rose €42\\.36 from 7.13 Sep to 14.20 Sep\\./.test(d), 'the sheet opens on the same sentence: ' + d.slice(0, 200));
+            assert.ok(!/Change \\+ ?€/.test(d), 'no sign split from its amount');
+            assert.ok((d.match(/Second week minus first week/g) || []).length <= 1, 'the caption stands once');
+            assert.ok(qa('[role="dialog"] .row').length >= 7, 'every category keeps its row');
+        """)
+        css = MOCKUP.read_text(encoding="utf-8")
+        self.assertRegex(css, r"\.sent \.tab[^{]*\{white-space:nowrap\}", "a signed figure in a sentence never breaks after its sign")
+
+    # AS-2: a report keeps the scope of the Analytics control
+    def test_the_cash_flow_report_of_a_week_draws_that_week(self):
+        self.assert_script("""
+            run("S.screen='analytics'; UI.range='Week'; UI.period.analytics=-1; UI.flow='Over time'; render(); handleAction('analytics-flow', null)");
+            const scrub = q('[role="dialog"] .cash-scrub');
+            assert.ok(scrub, 'the Over time component is in the report');
+            assert.equal(scrub.getAttribute('min') + '-' + scrub.getAttribute('max'), '14-20', 'the slider covers the seven days of the selected week');
+            assert.equal(qa('[role="dialog"] .cash-col').length, 5, 'one column for each day with an expense in the week');
+            const d = dialog();
+            assert.ok(/14.20 Sep/.test(d) && /−€17\\.98/.test(d) && !/2,031\\.78/.test(d), 'the figures are the week: ' + d.slice(0, 300));
+            assert.ok(qa('[role="dialog"] [data-action^="cash-op-day:"]').length >= 4 && /By day/.test(d), 'the drill-in lists days');
+            click('segment:Cash flow view:Flow');
+            assert.ok(/Flow|Pooled/.test(dialog()) && q('[role="dialog"] .flow-chart') && !/752\\.50/.test(dialog()), 'the Flow component sums the week, not the month: ' + dialog().slice(0, 300));
+            run("closeSheet(true); UI.range='Month'; UI.period.analytics=0; handleAction('analytics-flow', null)");
+            assert.equal(q('[role="dialog"] .cash-scrub') ? 1 : 0, 0, 'Flow is the mode last used');
+            click('segment:Cash flow view:Over time');
+            const month = q('[role="dialog"] .cash-scrub');
+            assert.equal(month.getAttribute('min') + '-' + month.getAttribute('max'), '1-24', 'the month report covers the month to date');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

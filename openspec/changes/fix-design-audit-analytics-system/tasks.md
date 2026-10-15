@@ -9,7 +9,7 @@
 - [x] 2.1 AS-2 Cash flow and Categories reports
 - [x] 2.2 AS-3 Ask AI opens on the conversation
 - [x] 2.3 AS-4 Personal facts hub
-- [ ] 2.4 AS-6 and critic: "What changed" comparison, Analytics hierarchy
+- [x] 2.4 AS-6 and critic: "What changed" comparison, Analytics hierarchy
 
 ## 3. Minor findings
 
@@ -24,7 +24,7 @@
 - [ ] 3.9 AS-15 Analytics row styles
 - [ ] 3.10 AS-16 Setup
 - [ ] 3.11 AS-17 Review request sheet
-- [ ] 3.12 AS-18 Compare sheet
+- [x] 3.12 AS-18 Compare sheet
 - [ ] 3.13 AS-19 Dangling separator
 - [x] 3.14 AS-20 AI copy
 - [ ] 3.15 AS-21 Settings sub-page back

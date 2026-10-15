@@ -109,7 +109,7 @@ class RootMockupAuditP2Tests(unittest.TestCase):
             const routes = [
               ['overview', ['category-page:groceries', 'category-records:overview:groceries']], /* the category row pushes its page; the page sentence opens the records */
               ['overview', ['cash-list', 'cash-day:24', 'cash-operations']],
-              ['analytics', ['segment:Period:Week', 'period:previous', 'analytics-flow']],
+              ['analytics', ['segment:Period:Week', 'period:previous', 'analytics-flow', 'cash-op-day:16']], /* AS-2: the report lists its days; a day opens its records */
               ['analytics', ['segment:Period:Month', 'category-page:eating', 'category-records:analytics:eating']],
             ];
             for (const [root, actions] of routes) {

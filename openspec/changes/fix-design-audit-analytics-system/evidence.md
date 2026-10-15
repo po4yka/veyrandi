@@ -20,7 +20,7 @@ Declined findings are listed here with the reason.
 - Fix: see the handoff section of 2026-10-14. One older assertion changed with the finding (`test_category_lists_without_a_strip_state_the_share_basis` in signature: the Analytics report now has the strip and one basis caption).
 - Green: the audit module, 4 tests; cashflow, actions, audit_oct14_ot, tiles, signature pass.
 - Render: `.local-output/fix-as/rep-flow-before.png`, `rep-flow-after.png` (Over time), `rep-flow-ru.png` (Flow, RU), `rep-cat-before.png`, `rep-cat-after.png`; the render audit reports 0 findings for each. Caught on the first render: the "≈" mark stood alone above the amount in the report figures (`.cash-values span{display:block}` also matched the inner amount span); fixed in the same commit.
-- Limit: the mockup has September only, so the report ignores the Week, Month, and Year control (it is a month report). A native build derives the component window from the period.
+- The first version drew the month under every scope; a later commit (AS-6) makes it follow the Week scope.
 
 ## AS-3 Ask AI opens on configuration
 
@@ -35,3 +35,11 @@ Declined findings are listed here with the reason.
 - Fix: see the handoff section of 2026-10-14.
 - Green: the audit module (7 tests); `test_statistical_fact_workflows` passes.
 - Render: `.local-output/fix-as/sa-hub-before.png`, `sa-rank-before.png`, `sa-reach-before.png`, `sa-hub-after.png`, `sa-rank-after.png` (RU, xxL); the render audit reports 0 findings after the banner action rule (it reported a 21 pt target on the first render).
+
+## AS-6, AS-18, and the critic item on the Analytics hierarchy
+
+- Red: `test_the_week_over_week_card_leads_with_one_sentence_and_shows_nothing_when_it_cannot_compare` (the heading read "What changed in September?", three paragraphs, a second entry in Reports, the apology paragraph in the Week view) and `test_the_comparison_sheet_keeps_a_sign_with_its_amount_and_says_each_caption_once` (the sheet read "Change +€42.36", with "Second week minus first week" seven times) in `test_root_mockup_audit_oct14_as.py`. The "Change +" / "€42.36" split is a line break, so the template test also reads the CSS: `p .tab, .sent .tab, .cap .tab, .private-note .tab` is `nowrap`.
+- A regression that the first version of AS-2 caused: `test_analytics_reports_keep_selected_week_scope` (composition) failed because the Cash flow report drew the month under a Week scope. The report now draws the scope (see the handoff); `test_the_cash_flow_report_of_a_week_draws_that_week` covers it (slider 14 to 20, five columns, the figures of the week, no month figure, the Flow mode sums the week, the mode last used opens).
+- Older tests changed with the text: composition (the sheet no longer prints the signed change; it prints the sentence), scenarios ("did not change").
+- Green: the audit module (9 tests); composition, scenarios, cashflow, audit_p3, localization, more_menu pass.
+- Render: `.local-output/fix-as/an-after.png` (card), `cmp-after.png` (sheet), `cmp-before.png`, `rep-week.png` (Week report); 0 audit findings.
