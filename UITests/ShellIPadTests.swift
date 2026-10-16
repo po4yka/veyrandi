@@ -4,15 +4,16 @@ import XCTest
 /// gates also run them on a phone. Every scenario uses the native navigation controls of its actual device.
 @MainActor
 final class ShellIPadTests: XCTestCase {
-    func testEveryNativeDestinationAndItsChromeSurviveRotation() {
-        let app = launchShell(ShellLaunch.english)
-        addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
+    func testEveryNativeDestinationAndItsChromeSurviveRotation() async {
+        restoreShellPortrait()
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        addTeardownBlock { restoreShellPortrait() }
 
         for landscape in [false, true] {
             rotate(app, landscape: landscape)
             for root in ShellRoot.allCases {
                 selectShellRoot(root, in: app)
-                XCTAssertTrue(app.shellText(root.emptyIdentifier).waitForExistence(timeout: shellTimeout))
+                XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
                 attach(name: "Native \(root) \(landscape ? "landscape" : "portrait")")
                 assertNativeChrome(root, addLabel: "Add", in: app)
             }
@@ -20,15 +21,18 @@ final class ShellIPadTests: XCTestCase {
         }
     }
 
-    func testAnalyticsStackSurvivesNativeNavigationRotationAndSheets() {
-        let app = launchShell(ShellLaunch.english)
-        addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
+    func testAnalyticsStackSurvivesNativeNavigationRotationAndSheets() async {
+        restoreShellPortrait()
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        addTeardownBlock { restoreShellPortrait() }
 
         rotate(app, landscape: false)
         selectShellRoot(.analytics, in: app)
         shellContextItem(.analytics, in: app).tap()
-        let page = app.shellText("shell.askAI.unavailable")
+        let page = app.shellText("native.analysis.context")
         XCTAssertTrue(page.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(page.label, "Choose account context")
+        XCTAssertTrue(app.navigationBars["Ask AI"].exists)
         rotate(app, landscape: true)
         XCTAssertTrue(page.waitForExistence(timeout: shellTimeout), "Rotation must keep the open Analytics page.")
 
@@ -37,7 +41,7 @@ final class ShellIPadTests: XCTestCase {
             openShellSheet(from: opener, in: app)
             closeShellSheet(in: app)
             XCTAssertTrue(shellTabButton(.planning, in: app).isSelected, "Closing a sheet must keep Planning.")
-            XCTAssertTrue(app.shellText(ShellRoot.planning.emptyIdentifier).exists)
+            XCTAssertTrue(app.shellElement(ShellRoot.planning.acceptedContentIdentifier).exists)
         }
         selectShellRoot(.analytics, in: app)
         XCTAssertTrue(page.waitForExistence(timeout: shellTimeout), "The independent Analytics stack must remain.")
@@ -45,29 +49,32 @@ final class ShellIPadTests: XCTestCase {
         XCTAssertTrue(page.waitForExistence(timeout: shellTimeout))
         attach(name: "Analytics page retained across native container changes")
         app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch.tap()
-        XCTAssertTrue(app.shellText(ShellRoot.analytics.emptyIdentifier).waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(
+            app.shellElement(ShellRoot.analytics.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
     }
 
-    func testNativeChromeAndSheetsAtLargestRussianTextSize() {
-        let app = launchShell(ShellLaunch.russian + ShellLaunch.largestText)
-        addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
+    func testNativeChromeAndSheetsAtLargestRussianTextSize() async {
+        restoreShellPortrait()
+        let app = await launchAcceptedShell(ShellLaunch.russian + ShellLaunch.largestText)
+        addTeardownBlock { restoreShellPortrait() }
 
         for landscape in [false, true] {
             rotate(app, landscape: landscape)
             for root in ShellRoot.allCases {
                 selectShellRoot(root, in: app)
-                XCTAssertTrue(app.shellText(root.emptyIdentifier).waitForExistence(timeout: shellTimeout))
+                XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
                 attach(name: "Largest Russian \(root) \(landscape ? "landscape" : "portrait")")
                 assertNativeChrome(root, addLabel: "Добавить", in: app)
             }
         }
         selectShellRoot(.planning, in: app)
         openShellSheet(from: "shell.toolbar.add", in: app)
-        let message = app.shellText("shell.add.unavailable")
+        let message = app.buttons["native.entry.manual"]
         XCTAssertTrue(message.waitForExistence(timeout: shellTimeout))
-        XCTAssertEqual(message.label, "Добавление операций пока недоступно")
-        XCTAssertTrue(app.windows.firstMatch.frame.contains(message.frame), "The complete Add title must fit.")
-        attach(name: "Largest Russian Add sheet")
+        XCTAssertEqual(message.label, "Вручную")
+        XCTAssertTrue(message.isHittable)
+        XCTAssertTrue(app.windows.firstMatch.frame.contains(message.frame), "The complete Manual control must fit.")
+        attach(name: "Largest Russian Manual chooser")
         closeShellSheet(in: app)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let toggle = app.shellElement("shell.settings.amounts")
@@ -105,7 +112,8 @@ final class ShellIPadTests: XCTestCase {
             app.shellElement("shell.toolbar.search").tap()
             XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: shellTimeout))
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout), "Search must be active.")
-            XCTAssertTrue(app.shellText("shell.search.empty").waitForExistence(timeout: shellTimeout))
+            let result = app.staticTexts[addLabel == "Add" ? "No matching records" : "Подходящих операций нет"]
+            XCTAssertTrue(result.waitForExistence(timeout: shellTimeout))
             let closeLabel = addLabel == "Add" ? "close" : "Закрыть"
             let closeButtons = app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", closeLabel))
             let cancel = closeButtons.firstMatch
@@ -117,7 +125,7 @@ final class ShellIPadTests: XCTestCase {
             }
             XCTAssertTrue(cancel.isHittable)
             cancel.tap()
-            XCTAssertTrue(app.shellText(root.emptyIdentifier).waitForExistence(timeout: shellTimeout))
+            XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
         }
     }
 
