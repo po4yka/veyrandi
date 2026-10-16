@@ -24,7 +24,14 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
         let date = app.shellElement("native.account.balanceDate")
         show(date, in: app)
         XCTAssertTrue(date.label.contains("Balance as of"))
-        try assertContrast(image(date), name: "Overview balance-date footer")
+        let datePixels = try image(date)
+        keepScreen(app, name: "Overview matched balance-date full app")
+        let geometry = XCTAttachment(
+            string: "date: \(date.frame); app: \(app.frame); "
+                + "nav: \(app.navigationBars.allElementsBoundByIndex.map(\.frame)); "
+                + "tabs: \(app.tabBars.allElementsBoundByIndex.map(\.frame))\n\(app.debugDescription)")
+        geometry.name = "Overview matched balance-date geometry"; geometry.lifetime = .keepAlways; add(geometry)
+        try assertContrast(datePixels, name: "Overview balance-date footer")
         keepScreen(app, name: "Overview regular captions light")
     }
 

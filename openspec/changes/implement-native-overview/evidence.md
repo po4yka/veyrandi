@@ -908,3 +908,38 @@ fresh ad611fde app, then inspected the supplied-input footer at RU AX5. Its full
 basis sentence wraps and uses the canonical secondary role. Capture:
 `images/phone-ru-ax5-work-basis.png`. No inputs were edited or saved. This closes
 task3.6 together with the exact native green and the chart/Upcoming renders.
+
+### Native14 full-phone contrast red, not a passing full gate
+
+The complete phone attempt ran08:55:25–10:28:10UTC on ad611fde and was stopped
+after an actual Overview caption failure. The finalized SDK result is Failed:
+2,748 total,2,746 passed,2 failed,0 skipped/expected failures. One failure is
+the actual `NativeFinancialCaptionContrastTests/testOverviewRegularCaptionsMeetLightContrastFloor()`
+ratio1.0622289185 against4.5; the other is canceled
+`NativeGoalTests/testGoalTargetCanBeCreatedCorrectedAndReopenedWithoutChangingCash()`.
+All8 Swift Testing bundles (2,693 cases) and53 XCTest methods passed. No full
+phone, snapshot, E2E or iPad acceptance is credited from this interrupted run.
+
+The failure belongs specifically to `Overview balance-date footer`; Difference
+and account ISO captions passed immediately before it. Capital/Debt contrast
+also passed. The footer uses the same canonical ShellSecondaryLabel role as the
+passing ISO. Parent inspected the exported footer PNG and the39-second native
+screen-recording frame: the footer is complete in the middle of the screen,
+away from navigation/tab chrome. This rejects the initial occlusion hypothesis.
+The adjacent archived AX snapshots contain only the app root, not leaf frames.
+
+The original footer crop contains a nonuniform near-white background; the
+current histogram oracle selects a near-white background shade as foreground.
+The footer glyph colors also differ from the passing ISO crop, so neither
+darkening the source nor weakening the4.5 assertion is justified yet. The next
+diagnostic captures the original footer pixels first, then a full native frame
+and geometry before testing those same cached original pixels. It will separate
+capture/crop behavior from actual rendered color. This is diagnostic work, not
+a root-cause fix or green evidence.
+
+Actual summary/tree and all attachments are preserved under
+`.local-output/overview/validation-14-native.p41k0j/phone-partial-*`.
+Xcode's post-interruption simctl diagnostics finalized after its10-minute limit.
+The now idle controller was then stopped130 to release the real machine gate.
+Native15 must first observe the diagnostic red, then pass the exact contrast
+pair after a justified correction before fresh composed acceptance.
