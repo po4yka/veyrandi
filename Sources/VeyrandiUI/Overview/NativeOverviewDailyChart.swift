@@ -16,6 +16,7 @@
         @State private var revealed: Set<FinancialDate>?
         @State private var showAnnotations = true
         @ScaledMetric(relativeTo: .body) private var outlierLabelHeight: CGFloat = 44
+        @ScaledMetric(relativeTo: .body) private var accessibleCalloutSize: CGFloat = 8.5
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativePalette) private var palette
         @Environment(\.locale) private var locale
@@ -89,9 +90,11 @@
                         .lineStyle(.init(lineWidth: 1, dash: [4, 4]))
                         .foregroundStyle(colors.neutral)
                         .annotation(position: .overlay, alignment: .trailing) {
-                            Text.shell("avg").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                                .padding(.horizontal, 6).padding(.vertical, 2)
-                                .background(.background.secondary, in: Capsule()).padding(.trailing, 4)
+                            if !textSize.isAccessibilitySize {
+                                Text.shell("avg").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                                    .padding(.horizontal, 6).padding(.vertical, 2)
+                                    .background(.background.secondary, in: Capsule()).padding(.trailing, 4)
+                            }
                         }
                 }
             }
@@ -129,7 +132,8 @@
                     }.foregroundStyle(OverviewColors.secondaryLabel)
                 }
             }
-            .chartYAxis(hidden ? .hidden : .automatic)
+            .chartXAxis(textSize.isAccessibilitySize ? .hidden : .automatic)
+            .chartYAxis(hidden || textSize.isAccessibilitySize ? .hidden : .automatic)
             .frame(height: hidden && textSize.isAccessibilitySize ? 112 : min(plotHeight, 320))
             .padding(.top, annotationInset)
             .accessibilityLabel(Text.shell("Daily expense"))
@@ -234,10 +238,7 @@
                             position: .top, spacing: 4,
                             overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
                         ) {
-                            VStack(spacing: 1) {
-                                Text(verbatim: amount(day)).font(.body.weight(.semibold)).monospacedDigit()
-                                Text(verbatim: "//").font(.caption.bold())
-                            }
+                            outlierLabel(day)
                         }
                 }
                 if day.income.value.isPositive, showAnnotations {
@@ -249,6 +250,21 @@
                 if displayedDay == day.date {
                     RuleMark(x: .value("Day", date, unit: .day)).foregroundStyle(colors.neutral)
                 }
+            }
+        }
+
+        func outlierLabel(_ day: NativeOverviewDay) -> some View {
+            VStack(spacing: 1) {
+                Text(verbatim: amount(day))
+                    .font(
+                        textSize.isAccessibilitySize
+                            ? .system(size: accessibleCalloutSize, weight: .semibold) : .body.weight(.semibold)
+                    )
+                    .monospacedDigit()
+                Text(verbatim: "//")
+                    .font(
+                        textSize.isAccessibilitySize
+                            ? .system(size: accessibleCalloutSize, weight: .bold) : .caption.bold())
             }
         }
 

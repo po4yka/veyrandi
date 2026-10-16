@@ -186,6 +186,7 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Environment(\.dynamicTypeSize) private var textSize
         private var title: String {
             guard let eventID = item.eventID,
                 let event = ledger.book?.events.first(where: { $0.id == eventID })
@@ -201,23 +202,36 @@
                     NativeTransactionDetail(spaceID: ledger.spaceID.rawValue, eventID: id.rawValue)
                 }
             } label: {
-                HStack {
+                HStack(alignment: textSize.isAccessibilitySize ? .top : .center) {
                     Image(systemName: "calendar").frame(width: 32, height: 32)
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(verbatim: hidden ? Localizer(locale: locale)("Payment") : title)
-                        Text.shell(item.kind == .recorded ? "Recorded" : "Scheduled")
-                            .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                        if let date = NativeFinancialDay.display(item.date) {
-                            Text(date, format: .dateTime.weekday().day().month()).font(.subheadline).foregroundStyle(
-                                OverviewColors.secondaryLabel)
-                        }
+                    rowLayout {
+                        descriptiveText
+                        if !textSize.isAccessibilitySize { Spacer() }
+                        OverviewAmount(money: item.amount, estimated: item.isEstimated)
                     }
-                    Spacer()
-                    OverviewAmount(money: item.amount, estimated: item.isEstimated)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .frame(minHeight: 58)
             }
             .buttonStyle(.plain)
+        }
+
+        private var rowLayout: AnyLayout {
+            textSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                : AnyLayout(HStackLayout())
+        }
+
+        private var descriptiveText: some View {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(verbatim: hidden ? Localizer(locale: locale)("Payment") : title)
+                Text.shell(item.kind == .recorded ? "Recorded" : "Scheduled")
+                    .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                if let date = NativeFinancialDay.display(item.date) {
+                    Text(date, format: .dateTime.weekday().day().month()).font(.subheadline).foregroundStyle(
+                        OverviewColors.secondaryLabel)
+                }
+            }
         }
     }
 #endif

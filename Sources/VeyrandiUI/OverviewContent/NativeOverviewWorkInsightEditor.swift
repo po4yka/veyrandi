@@ -117,10 +117,18 @@
                     DatePicker(selection: $start, displayedComponents: .date) { Text.shell("From date") }
                     DatePicker(selection: $end, displayedComponents: .date) { Text.shell("Through date") }
                 } footer: {
-                    Text.shell(
-                        "Use net earnings and paid hours from the same period. Saving these inputs records no income.")
+                    inputFooter
                 }
             }
+        }
+
+        private var inputFooter: some View {
+            VStack(alignment: .leading, spacing: 4) {
+                Text.shell("Based on your supplied net earnings and paid hours.")
+                Text.shell(
+                    "Use net earnings and paid hours from the same period. Saving these inputs records no income.")
+            }
+            .foregroundStyle(OverviewColors.secondaryLabel)
         }
 
         private func initializeInputs() {

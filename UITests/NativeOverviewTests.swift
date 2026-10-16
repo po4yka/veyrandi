@@ -273,8 +273,8 @@ final class NativeOverviewTests: XCTestCase {
         capture(app, name: "Overview example exit Russian AX5")
         exampleDetails.tap()
         XCTAssertTrue(startOwn.waitForNonExistence(timeout: shellTimeout))
-        let mode = app.segmentedControls["native.overview.mode"]
-        reveal(mode, in: app); XCTAssertTrue(mode.exists)
+        let mode = app.buttons["native.overview.mode.overTime"]
+        revealNativeOverview(mode, in: app); XCTAssertTrue(mode.exists)
         let hidden = shellContextItem(.overview, in: app)
         XCTAssertTrue(hidden.waitForExistence(timeout: shellTimeout)); hidden.tap()
         capture(app, name: "Overview hidden Russian AX5")

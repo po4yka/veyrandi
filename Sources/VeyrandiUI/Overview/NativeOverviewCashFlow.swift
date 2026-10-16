@@ -15,6 +15,7 @@
         @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
+        @Environment(\.dynamicTypeSize) private var textSize
         @State private var selected: FinancialDate?
         @State private var preview: FinancialDate?
         @State private var parts: [NativeOverviewCategory] = []
@@ -37,14 +38,8 @@
                 if showSummary, let summary {
                     DifferenceCard(summary: summary, surface: lead ? .lead : .page, onIntent: handle)
                 }
-                Picker(selection: Binding(get: { mode }, set: saveMode)) {
-                    Text.shell("Over time").tag(NativeOverviewCashFlowMode.overTime)
-                    Text.shell("Flow").tag(NativeOverviewCashFlowMode.flow)
-                } label: {
-                    Text.shell("Cash flow view")
-                }
-                .pickerStyle(.segmented).accessibilityIdentifier("native.overview.mode")
-                .disabled(content?.value == nil || content?.isSaving == true || content?.isLoading == true)
+                modeControl
+                    .disabled(content?.value == nil || content?.isSaving == true || content?.isLoading == true)
                 chartContent
                     .transition(.opacity)
                     .animation(reduceMotion ? nil : NativeOverviewMotion.fade, value: mode)
@@ -270,6 +265,48 @@
     }
 
     private extension NativeOverviewCashFlow {
+        @ViewBuilder var modeControl: some View {
+            if textSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    modeChoice(.overTime, key: "Over time", identifier: "native.overview.mode.overTime")
+                    modeChoice(.flow, key: "Flow", identifier: "native.overview.mode.flow")
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(Text.shell("Cash flow view"))
+                .accessibilityIdentifier("native.overview.mode")
+            } else {
+                Picker(selection: Binding(get: { mode }, set: saveMode)) {
+                    Text.shell("Over time").tag(NativeOverviewCashFlowMode.overTime)
+                    Text.shell("Flow").tag(NativeOverviewCashFlowMode.flow)
+                } label: {
+                    Text.shell("Cash flow view")
+                }
+                .pickerStyle(.segmented).accessibilityIdentifier("native.overview.mode")
+            }
+        }
+
+        func modeChoice(
+            _ choice: NativeOverviewCashFlowMode, key: LocalizedStringKey, identifier: String
+        ) -> some View {
+            Button {
+                saveMode(choice)
+            } label: {
+                HStack {
+                    Text.shell(key)
+                    Spacer()
+                    if mode == choice {
+                        Image(systemName: "checkmark").accessibilityHidden(true)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text.shell(key))
+            .accessibilityAddTraits(mode == choice ? .isSelected : [])
+            .accessibilityIdentifier(identifier)
+        }
+
         func saveMode(_ mode: NativeOverviewCashFlowMode) {
             if mode == .overTime {
                 motion.request()

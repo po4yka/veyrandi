@@ -64,6 +64,7 @@
                     AxisValueLabel(format: .dateTime.weekday(.narrow)).foregroundStyle(OverviewColors.secondaryLabel)
                 }
             }
+            .chartXAxis(dynamicTypeSize.isAccessibilitySize ? .hidden : .automatic)
             .chartYAxis(.hidden)
         }
 
@@ -119,6 +120,7 @@
                     AxisValueLabel(format: .dateTime.month(.narrow)).foregroundStyle(OverviewColors.secondaryLabel)
                 }
             }
+            .chartXAxis(dynamicTypeSize.isAccessibilitySize ? .hidden : .automatic)
             .chartYAxis(.hidden)
         }
 

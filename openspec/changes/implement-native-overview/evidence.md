@@ -828,3 +828,27 @@ Two initial-input corrections exposed later fixture boundaries:
 
 Both corrections pass strict scoped format/lint and diff checks. Their native
 green and the new AX red remain pending at this point.
+
+### Current design AX red observed and production slice
+
+The complete exact focused SDK result is Failed:10 total,7 passed,3 failed,
+0 skipped/expected failures/cancellations; xcodebuild65. The new
+`testLargestTextVerticalChartModesSelectAndSurviveRelaunch()` fails the exact
+assertion that AX text sizes must replace the segmented control with vertical
+native choices. The strict expected-red verifier and artifact export passed at
+08:14:26UTC. This is the required observed red, not a passing gate. The seven
+regressions include reopened investment metadata, whose full-frame correction
+preserves the original asset and500.00 cash checks. The other two failures are
+the deeper fixture boundaries recorded above and corrected in96eb3f8c.
+
+Only after this red, the native production slice adds vertical selected-trait
+mode buttons at accessibility sizes, omits AX chart axes and the average capsule
+while retaining its rule, and scales AX outlier labels at about half body size.
+Ordinary chart controls and fonts are unchanged. Upcoming uses the vertical
+amount arrangement only at AX sizes. Work input footer/page copy uses the same
+truthful own supplied-input basis; the footer uses the canonical secondary role.
+No financial calculation, stored schema or source owner changes.
+
+Parent reviewed the combined scoped diff. Strict scoped format/lint and catalog
+checks passed; the same exact ten methods must now pass on composed source.
+Native green and final render inspection remain pending.
