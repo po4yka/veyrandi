@@ -33,8 +33,9 @@ const personal = run(`(() => {
   return JSON.stringify({ names: [...names], ids: [...ids] });
 })()`);
 const PERSONAL = JSON.parse(personal);
-const ACTIONS = ['sa-hub', 'pd-reviews', 'pd-patterns', 'insight-page:laptop', 'wb-open'];
-const COPY = ['Personal facts', 'Reviews to answer', 'Purchase patterns', 'Laptop plan'].flatMap((c) => [c, run('tr(' + JSON.stringify(c) + ')')]);
+/* The Laptop plan card, its page route, and the Personal facts stay Personal. A shared space owns its work-time comparison (insight-page:worktime) and its purchase decisions (pd-*, owner decisions 2026-10-16); test_root_mockup_space_decisions.py checks that they hold the space's own data. */
+const ACTIONS = ['sa-hub', 'insight-page:laptop', 'wb-open'];
+const COPY = ['Personal facts', 'Laptop plan'].flatMap((c) => [c, run('tr(' + JSON.stringify(c) + ')')]);
 """
 
 SCAN = """

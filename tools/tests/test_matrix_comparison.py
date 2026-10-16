@@ -112,7 +112,7 @@ basis();const previous=run('wbStore().date');type('wb-date','');click('wb-review
 class ComparisonScopeAndNameTests(unittest.TestCase):
  def test_viewer_setup_explains_access_and_keeps_read_only_source_route(self):
   d=browser(SETUP+"setupSpace('shared');"+"""
-run("stSpace().members.find(m=>m.id==='you').role='Viewer';S.screen='analytics';render()");run("ACTION_HANDLERS['insight-page']('laptop')");click('wb-setup');console.log(JSON.stringify({text:dialog(),jobs:!!q('[data-action="lf-list:job"]'),draft:run('WB.draft'),balance:balance(),records:run('REC.ledger.length')}));
+run("stSpace().members.find(m=>m.id==='you').role='Viewer';S.screen='planning';render()");click('insight-page:worktime');click('wb-setup');console.log(JSON.stringify({text:dialog(),jobs:!!q('[data-action="lf-list:job"]'),draft:run('WB.draft'),balance:balance(),records:run('REC.ledger.length')}));
 """)
   self.assertIn('Read-only',d['text'])
   self.assertTrue(d['jobs'])

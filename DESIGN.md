@@ -944,6 +944,22 @@ time lost", is replaced by the next decision.
 money terms" (RU "Показано в денежном выражении"). It sits on its own caption line.
 The purchase work-hours line uses the same words.
 
+**Owner decision (2026-10-16):** each space has its own entry to the work-time
+comparison, in that space's Planning. Personal also shows it as the Laptop plan card
+in Analytics. The default cost comes from the plans of the same space: a shared
+space defaults to its first purchase plan that has a price, or has no default and
+the page asks the person to choose a cost. Outside Personal, the comparison never
+uses the Laptop plan fixture or any Personal plan. The comparison always uses the
+viewing person's own jobs and pay, and one line on the page and in its inputs says
+so ("Uses your own jobs and pay"). A Viewer sees the read-only state of the inputs.
+
+**Owner decision (2026-10-16):** each space has its own Purchase decisions entry in
+that space's Planning, with Reviews to answer and Purchase patterns in that space's
+Analytics. The entry counts only the plans and records of its own space, and the
+wait tiers are editable for each space, as
+[product decisions](docs/product-decisions.md) says. Personal data never fills the
+Purchase decisions of another space.
+
 The person can configure topics and comparison inputs, correct underlying data,
 and control sensitive wording and sharing. Request optional profile fields at
 the relevant feature. Ordinary reports and eligible local calculations remain
