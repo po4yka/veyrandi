@@ -4,7 +4,7 @@ import Vision
 import XCTest
 
 enum NativeExactValuePixels {
-    static func exactValue(_ expected: String, in image: CGImage) throws -> CGImage {
+    @MainActor static func exactValue(_ expected: String, in image: CGImage) throws -> CGImage {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate; request.usesLanguageCorrection = false
         request.recognitionLanguages = ["en-US"]
