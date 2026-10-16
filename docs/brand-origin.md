@@ -7,6 +7,8 @@ financial behavior or change the product contracts.
 The [mascot guide](mascot.md) describes how this meaning becomes a character.
 The [product brief](product-brief.md) and [product decisions](product-decisions.md)
 define the application scope.
+The [supplemental research](brand-research/README.md) adds primary-source reading,
+empirical context, and clearly labeled visual and narrative proposals.
 
 ## The name in one sentence
 

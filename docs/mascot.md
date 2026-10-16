@@ -9,6 +9,8 @@ Read [name, origin, and meaning](brand-origin.md) for the original explanation.
 [DESIGN.md](../DESIGN.md) remains the source for product appearance,
 accessibility, and the boundary between launcher artwork and in-app art.
 The [early concept research](mascot-concept-research.md) is a historical record.
+The [supplemental research](brand-research/README.md) connects the mythological
+sources, money-and-time ideas, symbol atlas, and modern story proposals.
 
 ## Character in one paragraph
 
@@ -117,15 +119,22 @@ readable when fine details disappear at a smaller size.
 ### Skin and clothing
 
 The current studies use pale skin with restrained warmth. Keep the face clear
-of dense makeup and ornament. Use dark blue-gray Slate clothing, simple tunic
-or wrap construction, a soft cloak or hood where the variant calls for it,
-and at most a small round clasp.
+of dense makeup and ornament. The owner rejected the first full-body costumes
+as too sparse and insufficiently Scandinavian. The revised full-body direction
+uses visibly separate linen and wool layers: a long-sleeved linen underdress,
+a wool strap dress with paired oval brooches, beads between the brooches,
+woven edge bands, and a narrow leather belt with a small pouch. Use soft flat
+leather footwear. Cloaks or shoulder shawls can add another textile layer.
+Keep the dark blue-gray Slate base, with ivory linen and restrained metal,
+glass, and amber accents. The hood remains a defining detail of design 04.
 
-The clothing can recall a mythic figure through its broad forms. It is a
-contemporary costume rather than an archaeological reconstruction. The goth
-influence remains in the dark clothing, restrained contrast, and slight
-asymmetry. It does not require black hair, theatrical mourning, corsets,
-heavy lace, or occult symbols.
+These are modern mythological costumes informed by museum sources, not exact
+archaeological reconstructions. The hood, precise patterns, and Slate palette
+remain authored choices. Read the [costume research](../artwork/veyrandi-norn/full-body-norse/research.md)
+for the source evidence and limits. Avoid modern wrap-dress lapels, corset
+lacing, armour, high heels, theatrical fur, and arbitrary runes. Richness should
+come from garment construction, textile borders, and functional fasteners.
+The retained portrait sheets predate this costume revision.
 
 ## The white thread
 
