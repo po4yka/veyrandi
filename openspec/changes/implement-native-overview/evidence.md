@@ -528,3 +528,16 @@ implicit accelerator selection as a test prerequisite. Preserve every rendered
 image, recognition language and assertion. No retry is credited without this
 actual harness correction. Source/API reference:
 https://developer.apple.com/documentation/vision/vnrequest/setcomputedevice(_:for:).
+
+
+Parent installed the same current signed app on dedicated iPad26.5
+2843EAA1-1596-4588-AF0D-B7C308325572 after listing Simulators, with isolated
+example UUID3B47B747-64D5-4CC8-B41E-9DDD06AEF45A. Closed the actual overlay
+sidebar before scrolling. The current raw frame shows all six tiles in three
+columns with complete content, top-aligned cells and no overlapping rows.
+The initial swipe blocked by the sidebar is not counted as successful navigation.
+Stopped this manual app before automated iPad acceptance. The independent final
+section/row diff review found no actionable defect; large-owner runtime scaling
+was not measured.
+
+![Current native iPad tile layout](images/ipad-layout-current.png)
