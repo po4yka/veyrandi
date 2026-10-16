@@ -335,3 +335,24 @@ The independent final math review of the frozen correction found no actionable
 issue. It checked exact normalization, currency/sign/conservation rejection,
 finite conversion, true zero bands and the readable Flow fallback. This was
 a source/log review; the reviewer did not claim native visual observation.
+
+
+## Fresh native geometry integration inspection
+
+After the observed red/green and final math review, the parent installed a copy
+of the fresh completed unsigned test build from `static-analysis.FXsQEF`. The
+copy was ad hoc signed for the dedicated local Simulator and passed strict
+signature verification before installation. The analysis output was not changed.
+Source is875afbdc (production correction5391f486); signed bundle hashes and
+namespace/capture details are in `.local-output/overview/geometry/native/`.
+
+The parent viewed both actual native shared Overview charts in Cash flow detail
+on the dedicated iPhone iOS27, EN, normal text, dark. Flow renders its real bands
+with income3410, five expense groups totaling1378.22 and Difference2031.78; it
+does not fall back to a list. The daily chart retains About57.43, the702 outlier
+annotation, actual day order and readable totals. No new clipping or band overflow
+is visible in these states. These are isolated synthetic examples, not live data.
+Portable unchanged PNGs: [Flow](images/phone-en-dark-flow.png) and
+[daily chart](images/phone-en-dark-daily.png). This closes task3.5; it is parent
+integration inspection after the correction, not a sixth scored critique round.
+Full local repository/native gates and unscoped semantic analysis remain running.

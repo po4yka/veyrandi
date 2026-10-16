@@ -552,3 +552,16 @@ A subsequent financial review corrected fractional Flow geometry and zero-weight
 bands. Seven unchanged renderer-boundary tests passed after an observed red.
 The correction has no new visual score; fresh parent inspection of the sample
 charts remains required, separately from the five completed critique rounds.
+
+
+### Parent chart inspection after the geometry correction
+
+The parent inspected the fresh corrected native shared chart components in
+Cash flow detail on iPhone iOS27, English, normal text, dark. Flow shows its
+actual bands with the accepted example amounts; daily columns, average and
+outlier annotation remain readable. Signed-copy/source details are in the
+feature evidence. No additional critic score or device matrix is claimed.
+
+| Corrected pooled Flow | Daily expense |
+| --- | --- |
+| ![Corrected native Flow](images/phone-en-dark-flow.png) | ![Native daily chart](images/phone-en-dark-daily.png) |

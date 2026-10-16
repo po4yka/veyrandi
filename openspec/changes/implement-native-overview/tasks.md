@@ -19,7 +19,7 @@
 - [x] 3.3 Integrate durable customization/mode and trip/work content; verify create/edit/link/relaunch, Cancel/Done, drag/menu movement and all-hidden recovery.
 - [x] 3.4 Add complete EN/RU strings, palette roles and adaptive/private accessible presentation; verify labels and inspect both appearances, AX5 and iPad.
 
-- [ ] 3.5 Observe the fractional-conversion geometry counterexample red, preserve exact Flow proportions and safe final conversion, and verify unchanged native sample charts.
+- [x] 3.5 Observe the fractional-conversion geometry counterexample red, preserve exact Flow proportions and safe final conversion, and verify unchanged native sample charts.
 
 ## 4. Integration and PR
 
