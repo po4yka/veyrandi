@@ -1,10 +1,27 @@
+import CoreGraphics
 import XCTest
 
 /// Real local notification controls, with synthetic isolated app data.
 @MainActor
 final class NativeNotificationTests: XCTestCase {
     func testDailyLoggingSettingsStartOffWithoutPermissionPrompt() async {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+        await verifyFirstGrant(
+            arguments: ShellLaunch.english,
+            authorized: "Notification permission is allowed.",
+            pendingLabel: "Daily logging is pending on this device.",
+            off: "Daily logging is off.")
+    }
+
+    func testRussianDailyLoggingFirstGrantAndPendingReadback() async {
+        await verifyFirstGrant(
+            arguments: ShellLaunch.russian,
+            authorized: "Уведомления разрешены.",
+            pendingLabel: "Ежедневное напоминание ожидает в очереди этого устройства.",
+            off: "Ежедневное напоминание выключено.")
+    }
+
+    private func verifyFirstGrant(arguments: [String], authorized: String, pendingLabel: String, off: String) async {
+        let app = launchShell(arguments + ["-native-test-store", UUID().uuidString])
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
         app.buttons["EUR"].firstMatch.tap()
         app.shellElement("native.setup.continue").tap()
@@ -20,46 +37,169 @@ final class NativeNotificationTests: XCTestCase {
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let optIn = app.switches["native.settings.dailyLogging"]
-        reveal(optIn, in: app)
+        guard positionNotification("native.settings.dailyLogging", in: app, attempts: 8) else { return }
         XCTAssertTrue(optIn.waitForExistence(timeout: shellTimeout))
         guard optIn.exists else { return }
         XCTAssertTrue(waitForShell(optIn, property: "value", equals: "0"))
-        XCTAssertTrue(app.buttons["native.settings.notificationPermission"].exists)
         XCTAssertFalse(XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch.exists)
         let permission = app.buttons["native.settings.notificationPermission"]
-        for _ in 0..<4 { if permission.isHittable { break }; app.swipeUp() }
+        captureNotificationPosition(permission, in: app, phase: "before reveal")
+        guard positionNotification("native.settings.notificationPermission", in: app, attempts: 8) else { return }
+        captureNotificationPosition(permission, in: app, phase: "after reveal")
+        XCTAssertTrue(app.buttons["native.settings.notificationPermission"].exists)
+        guard positionNotification("native.settings.notificationPermission", in: app, attempts: 4) else { return }
         let permissionReady = await waitForNativeAction(permission, in: app)
         XCTAssertTrue(permissionReady)
         permission.tap()
-        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Allow"]
-        if allow.waitForExistence(timeout: 3) { allow.tap() }
+        let allow = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons
+            .matching(NSPredicate(format: "label IN %@", ["Allow", "Разрешить"])).firstMatch
+        let allowAppeared = allow.waitForExistence(timeout: 3)
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let alertTree = XCTAttachment(string: springboard.debugDescription)
+        alertTree.name = "Actual first-grant system alert hierarchy"
+        alertTree.lifetime = .keepAlways
+        add(alertTree)
+        let alertImage = XCTAttachment(screenshot: springboard.screenshot())
+        alertImage.name = "Actual first-grant system alert before Allow"
+        alertImage.lifetime = .keepAlways
+        add(alertImage)
+        XCTAssertTrue(allowAppeared)
+        guard allow.exists else { return }
+        allow.tap()
         XCTAssertTrue(
             waitForShell(
                 app.shellElement("native.settings.notificationAuthorization"), property: "label",
-                equals: "Notification permission is allowed."))
-        for _ in 0..<4 { if optIn.isHittable { break }; app.swipeDown() }
+                equals: authorized))
+        guard positionNotification("native.settings.dailyLogging", in: app, attempts: 4, upward: false) else { return }
         setShellSwitch(optIn, to: "1")
         let pending = app.shellElement("native.settings.notificationSchedule")
-        for _ in 0..<4 { if pending.exists && pending.isHittable { break }; app.swipeUp() }
-        XCTAssertTrue(waitForShell(pending, property: "label", equals: "Daily logging is pending on this device."))
+        guard positionNotification("native.settings.notificationSchedule", in: app, attempts: 4) else { return }
+        XCTAssertTrue(waitForShell(pending, property: "label", equals: pendingLabel))
+        let recheck = app.buttons["native.settings.notificationReconcile"]
+        guard positionNotification("native.settings.notificationReconcile", in: app, attempts: 8) else { return }
+        let recheckReady = await waitForNativeAction(recheck, in: app)
+        XCTAssertTrue(recheckReady)
+        recheck.tap()
+        let recheckFinished = await waitForNativeAction(recheck, in: app)
+        XCTAssertTrue(recheckFinished)
+        guard positionNotification("native.settings.notificationSchedule", in: app, attempts: 8, upward: false) else {
+            return
+        }
+        XCTAssertTrue(waitForShell(pending, property: "label", equals: pendingLabel))
+        let rechecked = XCTAttachment(screenshot: app.screenshot())
+        rechecked.name = "Actual healthy pending readback after explicit Recheck"
+        rechecked.lifetime = .keepAlways
+        add(rechecked)
         let queued = XCTAttachment(screenshot: app.screenshot())
         queued.name = "Actual local daily logging pending readback"
         queued.lifetime = .keepAlways
         add(queued)
+        verifyRestoredSchedule(in: app, pendingLabel: pendingLabel, off: off)
+    }
+
+    private func verifyRestoredSchedule(in app: XCUIApplication, pendingLabel: String, off: String) {
+        let optIn = app.shellElement("native.settings.dailyLogging")
+        let pending = app.shellElement("native.settings.notificationSchedule")
         app.terminate(); app.launch()
         XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         openShellSheet(from: "shell.toolbar.avatar", in: app)
-        for _ in 0..<8 { if optIn.exists && optIn.isHittable { break }; app.swipeUp() }
+        guard positionNotification("native.settings.dailyLogging", in: app, attempts: 8) else { return }
         XCTAssertTrue(waitForShell(optIn, property: "value", equals: "1"))
-        XCTAssertTrue(waitForShell(pending, property: "label", equals: "Daily logging is pending on this device."))
+        guard positionNotification("native.settings.notificationSchedule", in: app, attempts: 8) else { return }
+        XCTAssertTrue(waitForShell(pending, property: "label", equals: pendingLabel))
+        guard positionNotification("native.settings.dailyLogging", in: app, attempts: 4, upward: false) else { return }
         setShellSwitch(optIn, to: "0")
-        XCTAssertTrue(waitForShell(pending, property: "label", equals: "Daily logging is off."))
+        guard positionNotification("native.settings.notificationSchedule", in: app, attempts: 4) else { return }
+        XCTAssertTrue(waitForShell(pending, property: "label", equals: off))
     }
-    private func reveal(_ element: XCUIElement, in app: XCUIApplication, upward: Bool = true) {
-        for _ in 0..<8 {
-            if element.exists && element.isHittable { break }
-            if upward { app.swipeUp() } else { app.swipeDown() }
+    private let notificationRowOrder = [
+        "native.settings.dailyLogging", "native.settings.dailyLoggingTime", "native.settings.dailyLoggingZone",
+        "native.settings.saveDailyLogging", "native.settings.notificationAuthorization",
+        "native.settings.notificationSchedule", "native.settings.pendingDailyTime", "native.settings.pendingDailyZone",
+        "native.settings.notificationPermission", "native.settings.notificationReconcile", "native.settings.data",
+    ]
+
+    private func positionNotification(
+        _ identifier: String, in app: XCUIApplication, attempts: Int, upward: Bool = true
+    ) -> Bool {
+        let control = app.shellElement(identifier)
+        var positioned = false
+        for attempt in 0...attempts {
+            guard let viewport = notificationViewport(in: app) else { break }
+            let contained = control.exists && viewport.contains(control.frame)
+            let tapContained = contained && viewport.contains(notificationTapPoint(control))
+            if tapContained && control.isHittable {
+                positioned = true
+                break
+            }
+            guard attempt < attempts else { break }
+            let moveUp: Bool
+            let distance: CGFloat
+            if control.exists {
+                moveUp = control.frame.midY > viewport.midY
+                let overflow = moveUp ? control.frame.maxY - viewport.maxY : viewport.minY - control.frame.minY
+                distance = min(viewport.height * 0.35, max(viewport.height * 0.15, overflow))
+            } else {
+                let index = notificationRowOrder.firstIndex(of: identifier)
+                let later = index.map { Array(notificationRowOrder.dropFirst($0 + 1)) } ?? []
+                let anchor = later.map { app.shellElement($0) }.first(where: { $0.exists })
+                moveUp = anchor.map { $0.frame.minY > viewport.maxY } ?? upward
+                distance = viewport.height * 0.25
+            }
+            let window = app.windows.firstMatch
+            let origin = window.coordinate(withNormalizedOffset: .zero)
+            let start = origin.withOffset(
+                CGVector(dx: viewport.midX - window.frame.minX, dy: viewport.midY - window.frame.minY))
+            let end = origin.withOffset(
+                CGVector(
+                    dx: viewport.midX - window.frame.minX,
+                    dy: viewport.midY - window.frame.minY + (moveUp ? -distance : distance)))
+            start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
         }
+        captureNotificationPosition(control, in: app, phase: "positioning boundary · \(identifier)")
+        if !positioned { XCTFail("The complete notification control and original tap point must be unobscured.") }
+        return positioned
+    }
+
+    private func notificationViewport(in app: XCUIApplication) -> CGRect? {
+        guard let scroll = app.collectionViews.allElementsBoundByIndex.last(where: { $0.isHittable }) else {
+            return nil
+        }
+        let safe = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 140)
+        let navigationBottom = app.navigationBars.allElementsBoundByIndex.last?.frame.maxY ?? safe.minY
+        let top = max(safe.minY, navigationBottom)
+        let unobscured = CGRect(x: safe.minX, y: top, width: safe.width, height: max(0, safe.maxY - top))
+        let viewport = scroll.frame.intersection(unobscured)
+        return viewport.isEmpty ? nil : viewport
+    }
+
+    private func notificationTapPoint(_ control: XCUIElement) -> CGPoint {
+        CGPoint(
+            x: control.frame.minX + control.frame.width * (control.elementType == .switch ? 0.92 : 0.5),
+            y: control.frame.midY)
+    }
+
+    private func captureNotificationPosition(_ control: XCUIElement, in app: XCUIApplication, phase: String) {
+        let exists = control.exists
+        let frame = exists ? String(describing: control.frame) : "absent"
+        let collections = app.collectionViews.allElementsBoundByIndex.map { String(describing: $0.frame) }
+        let viewport = notificationViewport(in: app).map { String(describing: $0) } ?? "absent"
+        let tapPoint = exists ? String(describing: notificationTapPoint(control)) : "absent"
+        let navigation = app.navigationBars.allElementsBoundByIndex.map { String(describing: $0.frame) }
+        let geometry = XCTAttachment(
+            string: "phase: \(phase); exists: \(exists); frame: \(frame); "
+                + "window: \(app.windows.firstMatch.frame); safe viewport: \(viewport); "
+                + "collections: \(collections); navigation: \(navigation); original tap: \(tapPoint)\n\n"
+                + app.debugDescription
+        )
+        let name = "Notification control position · \(phase)"
+        geometry.name = name
+        geometry.lifetime = .keepAlways
+        add(geometry)
+        let screen = XCTAttachment(screenshot: app.screenshot())
+        screen.name = name + " screenshot"
+        screen.lifetime = .keepAlways
+        add(screen)
     }
 
 }
