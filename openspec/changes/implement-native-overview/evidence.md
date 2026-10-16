@@ -1149,3 +1149,52 @@ workflow audits, secret scan, 2,894 tooling tests in 181 workers, project, skill
 privacy and lint checks, and the package run with warnings as errors: 2,725 Swift tests, 0
 failures. The owner stopped it while the coverage export step waited about an hour for a
 build-gate slot, so the coverage floor was not checked in this pass.
+
+
+### Native16 interruption and preserved integration
+
+Native16's repository check was interrupted with its command tree during the
+interactive turn interruption. Its six-method native GREEN remains observed,
+but the later check has no terminal result and is not a full gate pass. The
+remaining gates were requeued through the real machine-wide build gate in a
+detached Native17 runner. The owner explicitly requested continued waiting.
+The earlier iPad destination no longer appeared in the current Simulator
+inventory; the runner now uses a new task-owned iOS 26.5 iPad Pro 13-inch
+Simulator, 7C1D4F45-0CB7-4418-B163-02CCA9FEAF50. A manual wide portrait launch
+was observed; attempts to obtain a narrow window did not establish acceptance.
+
+The published feature branch advanced to f0dcac91 and main to 7883a5fc during
+the queue. Both were preserved in merge 627d0ea4 before remaining validation.
+Independent money review found that f0dcac91's current-owner-only liability
+comparison contradicts the displayed aggregate: EUR 600 owed followed by
+EUR 500 owed and EUR 50 overpayment must show EUR -100, not EUR 0. This
+supersedes the earlier section's acceptance of the current-owner-only
+expectation. Public counterexamples and the corrected specification were
+prepared first; production remains unchanged until observed behavioral RED.
+Strict validation of the updated change passed. No hosted CI acceptance is
+requested or used.
+
+
+### Native17 aggregate liability RED to GREEN
+
+The real machine-wide gate started Native17 at 2026-10-16 18:18:49 UTC after
+continued waiting. On 627d0ea4 plus the reviewed test/spec changes, the command
+`swift test --jobs 4 -Xswiftc -warnings-as-errors --filter OverviewFigureSemanticsTests`
+compiled successfully in 50.46 seconds, then executed six methods. Four liability
+methods failed with six expectation issues; the quote and trip controls passed.
+The failures showed the lost EUR -100 reduction, missing all-overpaid comparison,
+lost EUR -50 historical-overdraft reduction and Sep 1 rather than the first
+complete Sep 10 balance basis. The exact-zero full-repayment parameter remained
+a passing control. This is behavioral RED, not a compile failure.
+
+Only then the runner applied the independently reviewed, hash-guarded candidate.
+The identical command compiled in 5.68 seconds and passed all six methods,
+including both full-repayment parameters, with no issues (0.021 seconds). The
+comparison uses the first complete account/debt balance basis, sums all historical
+liabilities from the cutoff's deduplicated capital capture, and leaves missing
+required signs or conversions unavailable. Known positive positions contribute
+zero owed; overpayments remain assets. Independent money review found no
+remaining issue in this bounded calculation. Logs and the exact source diff are
+in `.local-output/overview/validation-17-native.fLEYGx/`, named
+`liability-red.log`, `liability-green-1.log` and `liability-applied.diff`.
+The full repository gate started next and remains a separate acceptance result.

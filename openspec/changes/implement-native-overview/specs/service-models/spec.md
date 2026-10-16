@@ -53,6 +53,29 @@ Overview SHALL derive every financial figure from a same-generation accepted rea
 - **WHEN** an accepted account movement changes net worth but is excluded from reports or is a reconciliation adjustment
 - **THEN** balances and net-worth change include it, report exclusions remain intact, and an unproved cash-flow-to-net-worth bridge produces unavailable valuation attribution rather than labeling the residual as a price change
 
+#### Scenario: Repaid credit remains in the liability aggregate comparison
+- **GIVEN** EUR 600 owed at the recorded comparison basis, made up of EUR 500 and EUR 100 credit balances
+- **WHEN** the second credit balance becomes an asset of EUR 50 while the first still owes EUR 500
+- **THEN** current liabilities are EUR 500 and their change is EUR -100, displayed as -17 percent against the same EUR 600 basis
+- **AND** the repaid owner's overpayment remains an asset and does not reduce liabilities below zero
+
+#### Scenario: All liability owners have been repaid
+- **GIVEN** EUR 600 owed at a supported recorded comparison basis
+- **WHEN** every liability is repaid to zero or becomes a positive credit balance
+- **THEN** current liabilities are EUR 0 and their change remains available as EUR -600 and -100 percent with the original basis date
+
+#### Scenario: Liability change uses the first complete balance basis
+- **GIVEN** a credit balance of EUR -500 on 1 September, an expense of EUR 50 that day, and a positive checking opening on 10 September
+- **WHEN** Overview compares current liabilities on 24 September
+- **THEN** the comparison basis is 10 September, both complete liability totals are EUR 550, and the change is EUR 0
+- **AND** the earlier unknown checking balance is not treated as an absent account or a proved zero
+
+#### Scenario: Historical overdraft after a positive opening
+- **GIVEN** a bank opening of EUR 100 on 1 August, an expense of EUR 150 on 5 September, a card opening of EUR -500 on 10 September, and an income of EUR 100 on 20 September
+- **WHEN** Overview compares liabilities on 24 September with the first complete balance basis on 10 September
+- **THEN** the historical bank overdraft of EUR 50 contributes to the EUR 550 baseline, current liabilities are EUR 500, and the change is EUR -50
+- **AND** the bank's current positive balance of EUR 50 remains an asset
+
 #### Scenario: Variable upcoming subscription charge
 - **WHEN** a scheduled subscription charge has a variable range around its target
 - **THEN** its target amount remains qualified as an estimate in visible and spoken Overview rows, while an explicit fixed charge remains exact
