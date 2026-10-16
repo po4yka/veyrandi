@@ -7,12 +7,13 @@ public import VeyrandiCore
 public final class NativeNotificationSession {
     public private(set) var status: NativeNotificationStatus?
     public private(set) var busy = false
+    public private(set) var retiring = false
     public private(set) var failed = false
     private let service: NativeNotificationService
     public init(service: NativeNotificationService) { self.service = service }
 
     public func load() async {
-        guard !busy else { return }
+        guard !busy, !retiring else { return }
         busy = true
         defer { busy = false }
         do { status = try await service.read(); failed = false } catch { failed = true }
@@ -20,7 +21,7 @@ public final class NativeNotificationSession {
 
     @discardableResult
     public func apply(enabled: Bool, time: ReminderTimeOfDay, zone: String, language: AppLanguage) async -> Bool {
-        guard let status, !busy else { return false }
+        guard let status, !busy, !retiring else { return false }
         busy = true
         defer { busy = false }
         do {
@@ -34,16 +35,28 @@ public final class NativeNotificationSession {
     }
 
     public func requestPermission() async {
-        guard status != nil, !busy else { return }
+        guard status != nil, !busy, !retiring else { return }
         busy = true
         defer { busy = false }
         do { status = try await service.requestPermission(); failed = false } catch { failed = true }
     }
 
     public func reconcile() async {
-        guard status != nil, !busy else { return }
+        guard status != nil, !busy, !retiring else { return }
         busy = true
         defer { busy = false }
         do { status = try await service.reconcile(); failed = false } catch { failed = true }
+    }
+
+    @discardableResult
+    public func retire() async -> Bool {
+        guard !retiring else { return false }
+        retiring = true
+        defer { retiring = false }
+        do {
+            try await service.retire()
+            failed = false
+            return true
+        } catch { failed = true; return false }
     }
 }

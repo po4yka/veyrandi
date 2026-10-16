@@ -31,6 +31,25 @@ struct NativeNotificationEditorTests {
 
 @MainActor
 struct NativeNotificationRetryBoundaryTests {
+    @Test("Retirement cleanup failure remains retryable without loading, prompting, or saving preferences")
+    func retirementFailureThenRetry() async throws {
+        let accepted = try NativeNotificationPreferences.fresh()
+        let store = RetryNotificationStore(value: accepted)
+        let center = RetryNotificationCenter(failFirstRemoval: true)
+        let session = NativeNotificationSession(service: .init(store: store, center: center))
+        #expect(!(await session.retire()))
+        #expect(session.failed)
+        #expect(!session.retiring)
+        #expect(await center.mutations == 1)
+        #expect(await session.retire())
+        #expect(!session.failed)
+        #expect(!session.retiring)
+        #expect(session.status == nil)
+        #expect(await store.reads == 0)
+        #expect(await store.saves == 0)
+        #expect(await center.mutations == 2)
+    }
+
     @Test("The failed real session read can retry without writing or asking for permission")
     func failedReadThenRetry() async throws {
         let accepted = try NativeNotificationPreferences(
@@ -83,9 +102,17 @@ private actor RetryNotificationStore: NativeNotificationStore {
 
 private actor RetryNotificationCenter: NativeNotificationCenter {
     var mutations = 0
+    private var removalFailures: Int
+    init(failFirstRemoval: Bool = false) { removalFailures = failFirstRemoval ? 1 : 0 }
     func authorization() -> NativeNotificationAuthorization { .notDetermined }
     func requestAuthorization() -> NativeNotificationAuthorization { mutations += 1; return .authorized }
     func replaceDailyLogging(_ schedule: NativeDailyLoggingSchedule) { mutations += 1 }
-    func removeDailyLogging() { mutations += 1 }
+    func removeDailyLogging() throws {
+        mutations += 1
+        if removalFailures > 0 {
+            removalFailures -= 1
+            throw DomainValidationError.invalidState("controlled cleanup failure")
+        }
+    }
     func pendingDailyLogging() -> NativeDailyLoggingSchedule? { nil }
 }

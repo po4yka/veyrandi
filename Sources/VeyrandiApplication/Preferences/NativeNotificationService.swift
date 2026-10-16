@@ -5,6 +5,8 @@ public actor NativeNotificationService {
     private let store: any NativeNotificationStore
     private let center: any NativeNotificationCenter
     private var working = false
+    private var completionWaiters: [CheckedContinuation<Void, Never>] = []
+    public private(set) var isRetired = false
     public init(store: any NativeNotificationStore, center: any NativeNotificationCenter) {
         self.store = store
         self.center = center
@@ -12,20 +14,20 @@ public actor NativeNotificationService {
 
     public func read() async throws -> NativeNotificationStatus {
         try begin()
-        defer { working = false }
+        defer { finish() }
         return await inspect(try await store.read())
     }
 
     public func apply(_ proposed: NativeNotificationPreferences) async throws -> NativeNotificationStatus {
         try begin()
-        defer { working = false }
+        defer { finish() }
         let accepted = try await store.save(proposed, expectedRevision: proposed.revision)
         return await reconcile(accepted)
     }
 
     public func requestPermission() async throws -> NativeNotificationStatus {
         try begin()
-        defer { working = false }
+        defer { finish() }
         let accepted = try await store.read()
         do {
             try Task.checkCancellation()
@@ -38,11 +40,27 @@ public actor NativeNotificationService {
 
     public func reconcile() async throws -> NativeNotificationStatus {
         try begin()
-        defer { working = false }
+        defer { finish() }
         return await reconcile(try await store.read())
     }
 
+    public func retire() async throws {
+        isRetired = true
+        if working {
+            await withCheckedContinuation { completionWaiters.append($0) }
+        }
+        try await center.removeDailyLogging()
+    }
+
+    private func finish() {
+        working = false
+        let waiters = completionWaiters
+        completionWaiters.removeAll()
+        for waiter in waiters { waiter.resume() }
+    }
+
     private func begin() throws {
+        guard !isRetired else { throw DomainValidationError.invalidState("notification service retired") }
         guard !working else { throw DomainValidationError.invalidState("notification operation in progress") }
         try Task.checkCancellation()
         working = true

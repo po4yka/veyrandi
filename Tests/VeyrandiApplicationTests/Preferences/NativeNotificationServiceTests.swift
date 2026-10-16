@@ -76,6 +76,100 @@ struct NativeNotificationServiceTests {
         #expect(await center.requests == 0)
     }
 
+    @Test(.timeLimit(.minutes(1)))
+    func retirementRemovesTheLastInFlightReplacementAndRejectsFurtherChanges() async throws {
+        let store = try NotificationTestStore()
+        let center = PausedNotificationTestCenter()
+        let service = NativeNotificationService(store: store, center: center)
+        let proposed = try NativeNotificationPreferences(
+            dailyLoggingEnabled: true, time: .init(hour: 20, minute: 0), timeZoneID: "UTC")
+        let applying = Task { try await service.apply(proposed) }
+        let started = await center.waitForReplacement()
+        #expect(started)
+        let retiring = Task { try await service.retire() }
+        let deadline = ContinuousClock.now.advanced(by: .seconds(2))
+        while await !service.isRetired, ContinuousClock.now < deadline { await Task.yield() }
+        let retired = await service.isRetired
+        await center.releaseReplacement()
+        _ = try await applying.value
+        try await retiring.value
+        #expect(retired)
+        #expect(await center.pending == nil, "Retirement must remove a replacement accepted after exit started.")
+        #expect(await center.removals == 1)
+        let accepted = try await store.read()
+        var rejected = false
+        do { _ = try await service.apply(accepted) } catch { rejected = true }
+        #expect(rejected)
+        #expect(try await store.read() == accepted)
+        #expect(await center.replacements == 1)
+    }
+
+    @Test func idleRetirementRemovesOnlyTheOwnedQueueWithoutChangingPreferencesOrRequestingPermission() async throws {
+        let store = try NotificationTestStore()
+        let center = NotificationTestCenter()
+        let service = NativeNotificationService(store: store, center: center)
+        let accepted = try await store.read()
+        try await service.retire()
+        #expect(await service.isRetired)
+        #expect(await center.pending == nil)
+        #expect(await center.removals == 1)
+        #expect(await center.replacements == 0)
+        #expect(await center.requests == 0)
+        #expect(try await store.read() == accepted)
+        var rejected = false
+        do { _ = try await service.requestPermission() } catch { rejected = true }
+        #expect(rejected)
+        #expect(await center.requests == 0)
+    }
+
+    @Test func failedRetirementKeepsAuthorityRetiredAndCanRetryOwnedCleanup() async throws {
+        let store = try NotificationTestStore()
+        let center = NotificationTestCenter()
+        let service = NativeNotificationService(store: store, center: center)
+        let desired = try NativeNotificationPreferences(
+            dailyLoggingEnabled: true, time: .init(hour: 21, minute: 15), timeZoneID: "UTC")
+        let accepted = try await service.apply(desired)
+        await center.setRemovalFailure(true)
+        var failed = false
+        do { try await service.retire() } catch { failed = true }
+        #expect(failed)
+        #expect(await service.isRetired)
+        #expect(await center.pending == (try .init(time: desired.time, timeZoneID: desired.timeZoneID)))
+        #expect(await center.removals == 1)
+        var rejected = false
+        do { _ = try await service.apply(accepted.preferences) } catch { rejected = true }
+        #expect(rejected)
+        await center.setRemovalFailure(false)
+        try await service.retire()
+        #expect(await center.pending == nil)
+        #expect(await center.removals == 2)
+        #expect(await center.replacements == 1)
+        #expect(await center.requests == 0)
+        #expect(try await store.read() == accepted.preferences)
+    }
+
+}
+
+private actor PausedNotificationTestCenter: NativeNotificationCenter {
+    private var completion: CheckedContinuation<Void, Never>?
+    private(set) var replacements = 0
+    private(set) var removals = 0
+    private(set) var pending: NativeDailyLoggingSchedule?
+    func authorization() -> NativeNotificationAuthorization { .authorized }
+    func requestAuthorization() -> NativeNotificationAuthorization { .authorized }
+    func pendingDailyLogging() -> NativeDailyLoggingSchedule? { pending }
+    func replaceDailyLogging(_ schedule: NativeDailyLoggingSchedule) async {
+        replacements += 1
+        await withCheckedContinuation { completion = $0 }
+        pending = schedule
+    }
+    func removeDailyLogging() { removals += 1; pending = nil }
+    func waitForReplacement() async -> Bool {
+        let deadline = ContinuousClock.now.advanced(by: .seconds(2))
+        while replacements == 0, ContinuousClock.now < deadline { await Task.yield() }
+        return replacements > 0
+    }
+    func releaseReplacement() { completion?.resume(); completion = nil }
 }
 
 actor NotificationTestStore: NativeNotificationStore {
@@ -102,7 +196,9 @@ actor NotificationTestCenter: NativeNotificationCenter {
     var permission = NativeNotificationAuthorization.authorized
     var pending: NativeDailyLoggingSchedule?
     var lostAcknowledgement = false
+    var removalFails = false
     func setLostAcknowledgement(_ value: Bool) { lostAcknowledgement = value }
+    func setRemovalFailure(_ value: Bool) { removalFails = value }
     func setPermission(_ value: NativeNotificationAuthorization) { permission = value }
     func authorization() -> NativeNotificationAuthorization { permission }
     func requestAuthorization() -> NativeNotificationAuthorization { requests += 1; return permission }
@@ -110,6 +206,10 @@ actor NotificationTestCenter: NativeNotificationCenter {
         replacements += 1; pending = schedule
         if lostAcknowledgement { throw DomainValidationError.invalidState("test unknown queue acknowledgement") }
     }
-    func removeDailyLogging() { removals += 1; pending = nil }
+    func removeDailyLogging() throws {
+        removals += 1
+        if removalFails { throw DomainValidationError.invalidState("controlled cleanup failure") }
+        pending = nil
+    }
     func pendingDailyLogging() -> NativeDailyLoggingSchedule? { pending }
 }

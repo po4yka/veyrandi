@@ -977,3 +977,40 @@ view fixes for draft initialization and repeated-link baselines have no separate
 fault-injected native red; existing store CAS tests are not credited for those
 view transitions. Empty-example native and pending-notification public reds
 are queued through the real machine gate.
+
+### Pending example notification teardown: observed public behavioral red
+
+On local8c31ca44 plus the initial extraction, the exact command
+`CARGO_BUILD_JOBS=4 CMAKE_BUILD_PARALLEL_LEVEL=4 BUILD_GATE_TIMEOUT=0 build-gate -- mise exec -- swift test --jobs 4 -Xswiftc -warnings-as-errors --filter NativeNotificationServiceTests/retirementRemovesTheLastInFlightReplacementAndRejectsFurtherChanges`
+compiled successfully (202.69s), then ran exactly1 test. It failed in0.005s
+with only the expected `await center.pending == nil` assertion: a replacement
+accepted after retirement began remained pending. This is an observed behavior
+failure, not a missing-API compiler error. The initial public `retire()` kept the
+existing immediate-removal semantics so the actual concurrent defect remained
+observable. Its read-only retirement state and a controlled center acknowledgement
+order the test without retrying the operation. Log:
+`.local-output/overview/notification-retirement-red.log` (exit1).
+
+The service drain, final cleanup and App handoff integration remain pending;
+this red is not credited as passing acceptance. The new native view recovery
+fixtures wrap the actual isolated store, fail/delay a read or interleave real
+CAS writes. The two editor fixes were temporarily reversed only to their exact
+867b84d1 implementations, with byte-preserved fixed versions, for an observed
+negative run before restoring and verifying them. No published history was
+rewritten, and no unrelated source was replaced.
+
+
+### Example notification teardown: focused green
+
+The same public race test now passes after the service revokes new operations,
+drains its accepted operation, and removes the final owned request. The exact
+command was:
+`CARGO_BUILD_JOBS=4 CMAKE_BUILD_PARALLEL_LEVEL=4 BUILD_GATE_TIMEOUT=0 build-gate -- mise exec -- swift test --jobs 4 -Xswiftc -warnings-as-errors --filter 'NativeNotificationServiceTests|NativeNotificationRetryBoundaryTests'`.
+The real machine gate acquired a slot on 2026-10-16. Compilation passed in
+26.57 seconds. Both executed bundles passed: 7 service tests and 2 session
+boundary tests, with no failures. The suite covers an in-flight replacement,
+idle retirement, failed cleanup with explicit retry, rejection of subsequent
+service changes, and unchanged durable preferences and permission state.
+Log: `.local-output/overview/notification-retirement-green.log` (exit 0).
+This establishes the service/session lifecycle contract. App handoff and the
+empty-example native exit remain pending the separate installed-app run.
