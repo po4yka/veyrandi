@@ -1066,3 +1066,11 @@ choice. Empty first-account setup retains the example banner. Cleanup errors
 keep the example and expose explicit retry. Late old-root mount callbacks
 stay disabled after a successful handoff. Read-only privacy review found no
 additional defect; it does not replace installed-app validation.
+
+
+Native16 geometry GREEN passed all 12 tests with no issues (0.004 seconds).
+The following six-method native build stopped before execution: Swift required
+`ShellSystemAppearance.readState` to remain explicitly private because its
+return type is private. The access modifier was corrected; no behavior test
+result is claimed from this compiler failure. The next focused attempt uses
+the same selectors and unchanged assertions.

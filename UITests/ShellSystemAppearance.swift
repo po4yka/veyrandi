@@ -112,7 +112,7 @@ private extension ShellSystemAppearance {
         ).firstMatch
     }
 
-    static func readState(in settings: XCUIApplication) throws -> State {
+    private static func readState(in settings: XCUIApplication) throws -> State {
         let control = darkAppearanceSwitch(in: settings)
         if control.exists {
             guard let value = control.value as? String, ["0", "1"].contains(value) else {
