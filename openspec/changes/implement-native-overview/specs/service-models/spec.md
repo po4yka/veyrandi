@@ -75,6 +75,17 @@ One month control SHALL drive Cash flow, Categories, the last week in that perio
 - **WHEN** recorded expense exceeds income and the user selects Flow
 - **THEN** a labeled Shortfall remains distinct from income and the exact list agrees with the financial report
 
+#### Scenario: Fractional converted chart weights
+- **WHEN** income is EUR0.02 and two separately categorized USD0.01 expenses convert at0.5 EUR per USD
+- **THEN** Flow derives its geometric proportions from exact EUR0.005 category values and EUR0.01 Difference before display-money quantization
+- **AND** both expense bands remain nonzero and the income source fits the200point track
+- **AND** final floating-point conversion is limited to geometry and cannot change accepted amounts or exact labels
+
+#### Scenario: Safe final chart conversion
+- **WHEN** an exact rational has large numerator and denominator values with a finite geometric ratio
+- **THEN** conversion preserves that finite ratio without currency-minor-unit rounding or an intermediate infinity
+- **AND** an unavailable or unrepresentable geometric value does not create a nonfinite frame or a claimed exact financial value
+
 ### Requirement: Native Overview blocks and details
 All default blocks and available optional blocks SHALL have functional native presentation and detail routes. Six tiles SHALL show recorded weekly spending, weekly categories, dated net-worth change, dated liabilities, assets and the first goal. Accounts SHALL open account detail. Upcoming SHALL show next-fourteen-day supported obligations and future accepted records without claiming payment. Category, week, day and context details SHALL open the correct scoped source records and return to the same Overview scope. Optional capital, budget, subscription, debt and plan blocks SHALL open relevant owner views or their real creation route. A lack of data SHALL offer the relevant creation/input route, not a sample fact.
 

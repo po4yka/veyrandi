@@ -288,3 +288,24 @@ complete first-run compiler argument log; it does not claim a new final-source
 compiler build and does not replace the complete second analysis. It confirms
 the three extracted UI import corrections without waiting for unrelated Core
 files. No production or analyzer rule changed.
+
+
+## Fractional chart-weight review finding and invalidated validation
+
+A final independent financial-display review found a real P2 counterexample:
+income EUR0.02, two separately categorized USD0.01 expenses at0.5 EUR/USD,
+and exact EUR0.01 Difference. The old renderer rounded each exact EUR0.005
+category to EUR0.00 before geometric conversion, yielding Flow weights
+[0,0,0.01] and a400point income bar inside the200point track. Exact visible
+amounts were not changed, but quantitative encoding was wrong. The change's
+scenarios/design now require unrounded geometric input and a behavioral red at
+that shared renderer boundary; strict OpenSpec validation passed before edits.
+
+The parent stopped only its own second analyzer and paused validation9 pipeline
+so it would not validate superseded code. That second full run observed no new
+semantic violation before cancellation, but is incomplete and is not green.
+The pipeline's EXIT trap wrote `pipeline exit=0` after TERM; the authoritative
+exec result is143. Both raw records are preserved and no success is inferred.
+The passed repository check, exact native interactions and normal snapshots
+remain bounded pre-correction results. A fresh final repository/native run and
+full unscoped analysis must cover the corrected frozen source and new tests.

@@ -66,3 +66,15 @@ If any required opening, sign, or conversion is unavailable, the aggregate compa
 unavailable. DebtPlan stores actual settlements and interest terms, but no next-payment schedule.
 Debt payoff requests and installment inputs are not retained ledger owners. The Overview does
 not turn a funding deadline or an actual settlement into a planned next debt payment.
+
+
+## Fractional chart geometry correction
+
+The renderer's geometric input boundary must use unrounded exact rational
+quantities. Display-money rounding remains separate. A module-local geometry
+projection shared by the actual chart views is testable on the host; its tests
+cover the accepted two-half-cent counterexample, Flow source/target ratios,
+large rational components and nonfinite handling. Extract the existing
+conversion without changing behavior first, observe the numeric counterexample
+red, then correct the conversion and observe the same assertions green. The
+complete source gates and installed native charts must validate integration.
