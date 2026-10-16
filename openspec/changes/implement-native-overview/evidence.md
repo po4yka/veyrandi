@@ -1278,3 +1278,6 @@ Artifacts: `.local-output/overview/validation-18-native.fVpTWS/opening-diagnosti
 
 
 The first Native18 three-method opening run on 00e3f9e3 passed the original happy correction (158.107s) and the retained-failure/relaunch method (188.061s). Immediate normal-size feedback, exact amounts and durable recovery are GREEN. The new AX5 case failed before opening the editor: its Capital tab was selected, the large cash row occupied y314–583, balance date ended at700, and Personal debts extended below845. The lazy holding row was not yet created. Final AX38D7E86D confirms the viewport. Add the existing bounded native reach before the unchanged holding wait/count/tap; do not change footer, text size, financial values or visibility oracles. The same three methods must run again after that actual fixture fix; AX5 feedback remains unqualified until it reaches the editor.
+
+
+The paired `images/opening-failure-before.png` and `images/opening-failure-after.png` retain the actual normal-size native capture before the fix and the immediate known-failure capture from the passing retained-review method on00e3f9e3. The after capture shows the unchanged failure and Review again directly above Save. These are synthetic data and observed normal-size evidence; they do not claim AX5 qualification.
