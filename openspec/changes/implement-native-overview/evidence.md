@@ -555,3 +555,32 @@ is an observed environment issue; its relation to the Vision failure remains a
 hypothesis until the unchanged oracle passes. Stopped the failed primary pipeline
 only while it waited idle for correction (exit130), freeing its legitimate gate
 slot for focused OCR and the independent complete phone/iPad pipeline.
+
+
+## Final source analysis and resource recovery
+
+Full unscoped analysis attempt2 completed successfully at03:16:06UTC:
+all1435Swiftfiles verified, zero semantic violations. Its source/build logs are
+in `static-analysis.cnjJ8j`; compiler output remains available. A supplemental
+fresh unsigned iOS test build plus host build and analysis of the six files
+changed since b64a8f2c completed at03:22:29UTC in
+`final-analysis-update.HmOwM4` / `static-analysis.Kr3etm`. This supplements the
+full inventory run; it does not replace or narrow it.
+
+After freeing this task's obsolete compiler outputs, the original unmodified
+host oracle passed: `build-gate -- mise exec -- swift test --jobs4
+--experimental-maximum-parallelization-width4 --enable-code-coverage
+-Xswiftc -Xllvm -Xswiftc -instrprof-atomic-counter-update-all
+-Xswiftc -warnings-as-errors --filter VeyrandiCardTests`.
+Observed68tests in17suites passed54.714seconds, including all ten named pixel
+fixtures and the narrow/wide rendering test. Raw output is retained locally at
+`overview/ocr-resource-check.log`. This establishes recovery after the resource
+correction without an OCR-code or assertion change; it does not establish the
+meaning of Apple's internal error code13.
+
+A fresh complete repository check started03:24:43UTC in
+`final-check-12.jFVvRG`. Independent complete phone/iPad pipeline started03:21:04UTC
+in `validation-11-native.wFityf`; phone module tests completed and UI tests are
+in progress. Dedicated iPad was shut down after the manual inspection to free
+resources; the later automated iPad destination will boot normally. Neither
+pending pipeline is credited as passing.
