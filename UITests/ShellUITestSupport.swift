@@ -244,25 +244,29 @@ extension XCTestCase {
             let distance = min(viewport.height * 0.35, max(44, (moveUp ? below : above) + 4))
             let window = app.windows.firstMatch
             let origin = window.coordinate(withNormalizedOffset: .zero)
+            // The root has 20-point horizontal padding; its gutter avoids chart selection gestures.
+            let dragX = min(viewport.minX + 8, viewport.midX) - window.frame.minX
             let start = origin.withOffset(
-                CGVector(dx: viewport.midX - window.frame.minX, dy: viewport.midY - window.frame.minY))
+                CGVector(dx: dragX, dy: viewport.midY - window.frame.minY))
             let end = origin.withOffset(
                 CGVector(
-                    dx: viewport.midX - window.frame.minX,
+                    dx: dragX,
                     dy: viewport.midY - window.frame.minY + (moveUp ? -distance : distance)))
             start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
         }
         let frames = positions.joined(separator: "\n")
-        let geometry = XCTAttachment(string: frames + "\n" + app.debugDescription)
+        let diagnostics = frames + "\n" + app.debugDescription
+        let geometry = XCTAttachment(string: diagnostics)
         geometry.name = "Overview row positioning frames and hierarchy"; geometry.lifetime = .keepAlways; add(geometry)
         let image = XCTAttachment(screenshot: app.screenshot())
         image.name = "Overview row at positioning failure"; image.lifetime = .keepAlways; add(image)
         XCTAssertTrue(
-            element.exists, "The Overview item must exist after scrolling.\n" + frames, file: file, line: line)
-        XCTAssertTrue(element.isHittable, "The Overview item must be reachable.\n" + frames, file: file, line: line)
+            element.exists, "The Overview item must exist after scrolling.\n" + diagnostics, file: file, line: line)
+        XCTAssertTrue(
+            element.isHittable, "The Overview item must be reachable.\n" + diagnostics, file: file, line: line)
         XCTAssertTrue(
             scroll.frame.intersection(app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100)).contains(element.frame),
-            "The Overview item must fit above the tab bar.\n" + frames, file: file, line: line)
+            "The Overview item must fit above the tab bar.\n" + diagnostics, file: file, line: line)
     }
 
     /// The native control of the root. Phone tests find a tab by position and label, because the system exposes the

@@ -416,3 +416,17 @@ remaining inventory so any further findings are retained. Its old diagnostic
 remains a real failure; a fresh complete unscoped run is required after the
 actual source correction. No analyzer rule, expected-file list or scope is
 changed to make the result pass.
+
+
+Phone attempt3 exposed the remaining gesture-targeting defect: Add account
+was reached, but the later52point account row stayed at y1593 for all16 slow
+center drags of235.9points. The new frame diagnostics establish that those
+large gestures did not move the root. The chart installs a long-press/drag
+selection gesture at the center; interception is the source-based explanation,
+not a directly observed gesture-recognizer trace. The helper now drags inside
+the root's8point leading gutter, outside its20point padded interactive cards.
+The distance limits and all original visibility assertions stay unchanged.
+Full hierarchy is now included in failure messages as well as attachments.
+The parent will run the two exact failing account methods first, with complete
+xcresult verification, before restarting the complete repository/phone/iPad
+gates. No interrupted full run is counted as a pass.
