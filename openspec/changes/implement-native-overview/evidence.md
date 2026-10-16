@@ -377,4 +377,16 @@ Scoped format/strict lint/diff checks pass. The same native regression must stil
 turn green in the fresh full-phone run; no retry is credited without that fix.
 The initial full-analysis test build predates this test-only helper correction;
 the fresh native test build compiles it, and the ongoing full semantic inventory
-will read its corrected source. Production code and compiler inputs are unchanged.
+will read its corrected source. Production code, module membership and compiler argument structure are unchanged.
+
+
+## Coverage floor ratchet
+
+The completed full package run measures38862/41332 production lines,94.02percent.
+As required by `docs/testing.md`, the tracked floor is raised from93.08 to94.02
+without changing measurement scope or assertions. The existing coverage verifier
+accepts the preserved merged report against the new floor. Per-module covered/total
+lines: Application6519/6808, Core20505/21291, Integrations1552/1847,
+Persistence6057/6426, UI4229/4960. No module is omitted.
+TDD does not apply to this stricter configuration-only ratchet. A fresh complete
+repository check will cover the final reveal helper and the raised floor.
