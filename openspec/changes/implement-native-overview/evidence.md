@@ -403,3 +403,16 @@ and strict lint pass. Attempt2 was interrupted after the observed failure and
 is not passing evidence. Attempt3 must confirm both exact account regressions
 and complete the full phone gate. This is an actual source correction, not an
 unchanged rerun or a relaxed expectation.
+
+
+## Full semantic inventory import finding
+
+The complete unscoped analysis reported one actual `unused_import` in
+`NativeOverviewStore.swift` line1: Foundation was imported without any direct
+Foundation symbol use. The import is removed; public state/store contracts and
+behavior are unchanged. Scoped format and strict lint pass. TDD does not apply
+to this import-only correction. The current full run is allowed to finish its
+remaining inventory so any further findings are retained. Its old diagnostic
+remains a real failure; a fresh complete unscoped run is required after the
+actual source correction. No analyzer rule, expected-file list or scope is
+changed to make the result pass.
