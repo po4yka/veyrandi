@@ -452,3 +452,18 @@ a closure. Scope, row identity, cutoff and financial save logic are unchanged.
 The two exact account methods must confirm the correction; task3.2 is reopened
 until that working native creation route is verified. No wait, expectation or
 financial behavior is relaxed.
+
+
+## Privacy return at a retained scroll position: observed red
+
+The complete focused attempt2 (`account-position.R5YVAP`) passed
+NativeAccountLabelPrivacyTests/testHiddenSameCurrencyEntryChoicesKeepDistinctAccountsAndOriginalSelection
+in101.535seconds. NativeAccountRowIdentityTests/testHiddenSecondEURAccountOpensDistinctContextAndRevealsItsOriginalBalance
+then timed out after Hide amounts and Close Settings; xcodebuild exited65.
+Its complete xcresult, hidden-close-hang.png and hidden-hang-sample.txt are
+retained locally. The sample repeatedly measures lazy estimates and scroll
+anchor adjustments. Two independent read-only investigations found no repeated
+privacy-state writer. The lazy dashboard currently emits one tile grid and five
+empty entries from six ForEach items. This structural cause remains a hypothesis
+until the unchanged native regression passes. The section-start correction is
+specified before production edits. Task3.4 is reopened pending verification.

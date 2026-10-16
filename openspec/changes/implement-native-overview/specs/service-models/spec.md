@@ -143,6 +143,10 @@ Overview and its details SHALL support EN/RU, Dynamic Type, iPad widths, native 
 - **WHEN** Hide amounts is enabled on a populated dashboard and the user opens details
 - **THEN** neither dashboard nor detail accessibility text exposes an amount, share, rank or financial direction, and controls remain usable
 
+#### Scenario: Return from privacy settings at a scrolled account section
+- **WHEN** the user scrolls to Accounts, hides amounts in Settings and returns to Overview
+- **THEN** navigation remains responsive, distinct account rows retain their identities and original balances stay hidden until explicitly revealed
+
 #### Scenario: Russian accessibility size on iPad
 - **WHEN** Overview uses Russian, an accessibility text size and a narrow iPad window
 - **THEN** tiles use readable full-width rows, amounts and titles remain complete, and every required route remains reachable

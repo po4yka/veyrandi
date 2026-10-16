@@ -150,21 +150,23 @@
 
         @ViewBuilder private func dashboard(_ snapshot: NativeOverviewSnapshot) -> some View {
             let visible = blocks.filter { !$0.hidden }
+            let sectionStarts = Array(
+                visible.enumerated().filter { index, block in
+                    !block.kind.isOverviewTile || index == 0 || !visible[index - 1].kind.isOverviewTile
+                })
             if visible.isEmpty {
                 Text.shell("All blocks are hidden. Add a block in Customize Overview.")
             }
-            ForEach(Array(visible.enumerated()), id: \.element.kind) { index, block in
+            ForEach(sectionStarts, id: \.element.kind) { index, block in
                 if block.kind.isOverviewTile {
-                    if index == 0 || !visible[index - 1].kind.isOverviewTile {
-                        let run = Array(visible.dropFirst(index).prefix(while: { $0.kind.isOverviewTile }))
-                        LazyVGrid(
-                            columns: textSize.isAccessibilitySize
-                                ? [GridItem(.flexible())]
-                                : [GridItem(.adaptive(minimum: minimumTileWidth), spacing: 12, alignment: .top)],
-                            spacing: 12
-                        ) {
-                            ForEach(run, id: \.kind) { tile in NativeOverviewTile(kind: tile.kind, snapshot: snapshot) }
-                        }
+                    let run = Array(visible.dropFirst(index).prefix(while: { $0.kind.isOverviewTile }))
+                    LazyVGrid(
+                        columns: textSize.isAccessibilitySize
+                            ? [GridItem(.flexible())]
+                            : [GridItem(.adaptive(minimum: minimumTileWidth), spacing: 12, alignment: .top)],
+                        spacing: 12
+                    ) {
+                        ForEach(run, id: \.kind) { tile in NativeOverviewTile(kind: tile.kind, snapshot: snapshot) }
                     }
                 } else {
                     blockView(block.kind, snapshot: snapshot, lead: index == 0)

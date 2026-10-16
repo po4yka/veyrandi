@@ -89,3 +89,15 @@ own modal host inside the dashboard's lazy ForEach. The same NativeSetupView
 accepts the account and dismisses after acceptance; scope, row identity and
 financial acceptance stay unchanged. The native account privacy/identity tests
 are the public regression boundary for the observed presentation hang.
+
+
+## Stable lazy dashboard sections
+
+Filter visible block entries to section starts before the lazy ForEach. Each
+entry emits exactly one view: one ordinary block or one consecutive tile grid.
+Use the first tile kind as the grid identity and retain persisted block order.
+Keep the outer lazy stack and adaptive tile grid: Accounts and optional owner
+sections can contain unbounded rows. Do not represent subsequent tiles as empty
+lazy entries. The existing exact native account privacy and identity methods
+are the public regression boundary for returning from Settings after hiding
+amounts at a retained scroll position.
