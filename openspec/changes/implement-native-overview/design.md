@@ -124,3 +124,15 @@ ScrollView; add no nested scrolling, row limit or fixed list height. The finite
 section hierarchy now has deterministic measured heights while row collections
 retain lazy realization. Keep the same native regression and inspect the
 populated adaptive layout after the correction.
+
+
+### Host OCR validation device
+
+The host card render oracle verifies pixels and recognized phrases, not neural
+accelerator performance. Select an advertised CPU device for each Vision OCR
+compute stage in both full-image and line-crop recognition. Require that device;
+keep real rendering, languages, accurate recognition and every positive/negative
+assertion. Do not catch the execution error or substitute model text. This is a
+test-environment correction; production OCR and application behavior do not change.
+Apple's supportedComputeStageDevices and setComputeDevice APIs define valid
+per-stage choices. The observed eleven execution failures are the red boundary.

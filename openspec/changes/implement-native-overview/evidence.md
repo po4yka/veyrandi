@@ -516,3 +516,15 @@ that invocation is not credited as a successful example launch.
 
 ![Current visible native tile layout](images/phone-layout-visible.png)
 ![Current hidden native tile layout](images/phone-layout-hidden.png)
+
+
+Fresh complete check attempt1 at5005c49f failed the existing host card render
+oracle: eleven thrown Vision e5rtError13 failures creating a precompiled compute
+operation (ten named render fixtures plus narrow/wide layout). All2819tooling
+tests passed first. The same oracle passed in the previous full check; there is
+no observed card assertion mismatch. The exact accelerator failure cause is not
+proved. Specify advertised CPU devices for this host pixel/OCR test to remove
+implicit accelerator selection as a test prerequisite. Preserve every rendered
+image, recognition language and assertion. No retry is credited without this
+actual harness correction. Source/API reference:
+https://developer.apple.com/documentation/vision/vnrequest/setcomputedevice(_:for:).
