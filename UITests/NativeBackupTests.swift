@@ -91,6 +91,7 @@ final class NativeBackupTests: XCTestCase {
         for _ in 0..<6 where !hidden.isHittable { app.swipeDown() }
         XCTAssertTrue(hidden.isHittable)
         guard hidden.isHittable else { return }
+        recordRestorePosition(hidden, in: app, phase: "before hidden restore privacy switch tap")
         setShellSwitch(hidden, to: "1")
         let data = app.buttons["native.settings.data"]
         for _ in 0..<6 where !data.isHittable { app.swipeUp() }

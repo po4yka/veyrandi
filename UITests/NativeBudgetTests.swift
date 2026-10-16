@@ -56,13 +56,16 @@ final class NativeBudgetTests: XCTestCase {
         attachRolloverState(app, name: "Before revealing budget rollover")
         let rollover = app.shellElement("native.budget.rollover")
         for _ in 0..<4 {
-            if rollover.exists && rollover.isHittable { break }
+            if rollover.exists && rollover.isHittable && rollover.frame.maxY <= pinnedSave.frame.minY { break }
             app.swipeUp()
         }
         attachRolloverState(app, name: "Budget rollover after bounded form scrolling")
         XCTAssertTrue(rollover.exists)
         XCTAssertTrue(rollover.isHittable)
-        guard rollover.exists, rollover.isHittable else { return }
+        XCTAssertLessThanOrEqual(
+            rollover.frame.maxY, pinnedSave.frame.minY, "The complete rollover control must be above pinned Save.")
+        XCTAssertFalse(rollover.frame.intersects(pinnedSave.frame))
+        guard rollover.exists, rollover.isHittable, rollover.frame.maxY <= pinnedSave.frame.minY else { return }
         rollover.tap(); app.buttons["Signed rollover"].tap()
         let save = app.buttons["native.budget.save"]
         let ready = await waitForNativeAction(save, in: app)

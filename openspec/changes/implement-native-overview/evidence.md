@@ -696,3 +696,28 @@ It was a successful command, not2721executed positive tests or zero-skip native
 acceptance. The current2720count contains the same mandatory cases, with the
 optional method unregistered in normal discovery. No mandatory test was removed
 and the native result verifier remains strict.
+
+## Current full-phone failures under investigation
+
+The fresh full phone lane has not passed. Its eight Swift Testing bundles passed
+2693 cases before the UI layer. The original failed-restore regression also
+passed in this full lane (127.629 seconds), and both account privacy/identity
+checks passed.
+
+- `NativeBackupTests/testHiddenRestoreMasksFinancialSourceAndDestinationNames()`
+  failed after the Hide amounts tap: the switch did not read `1`. The query had
+  resolved an actual Switch, so a wrong element type is not established. An
+  additional attachment records its frame and screen before the tap in a focused
+  diagnostic. That diagnostic waits for the real machine gate and uses a second
+  dedicated phone with separate DerivedData. No switch assertion or timeout was
+  changed. The full run uses the earlier compiled test without this attachment.
+- `NativeBudgetTests/testCustomBudgetCanBeCreatedCorrectedAndReopened()` failed
+  when Signed rollover was absent after tapping Rollover. Its actual AX tree
+  records Rollover at y798.3–832.6 and pinned Save at y766–824; the Rollover
+  center was inside Save. The tap reached the Saved screen. A fixture correction
+  must reveal the full Rollover control above Save before its single tap, within
+  the original four-scroll bound. Original saved values and relaunch checks must
+  remain unchanged.
+
+The full lane continues to collect results. These failures are not passes, and
+the separate focused diagnostic does not replace full Simulator acceptance.
