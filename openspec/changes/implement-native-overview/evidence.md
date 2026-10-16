@@ -1198,3 +1198,52 @@ remaining issue in this bounded calculation. Logs and the exact source diff are
 in `.local-output/overview/validation-17-native.fLEYGx/`, named
 `liability-red.log`, `liability-green-1.log` and `liability-applied.diff`.
 The full repository gate started next and remains a separate acceptance result.
+
+
+### Native17 repository and complete semantic GREEN
+
+`./tools/check.sh` completed with exit 0 at 2026-10-16 18:34:45 UTC under
+the held machine-wide gate. It passed all 112 spec items, 2959 tooling tests
+in 185 workers (zero failed workers/import errors), generated-project checks,
+format/lint/privacy/color/security checks and 2754 Swift Testing methods across
+eight actual bundles. Production line coverage is 94.06% (39127/41600), above
+the unchanged 94.02% floor. Normal compiled discovery contains Overview and
+Integration tests; the optional real-model qualification is absent. The check
+started on 627d0ea4 with the exact production/test diff subsequently committed
+as 5aea9e77; no production/test source changed during the gate.
+
+`./tools/analyze.sh` then completed with exit 0 at 19:24:54 UTC on 5aea9e77.
+This was the full inventory, not a changed-file selection: fresh unsigned
+iOS build-for-testing compiler evidence covers all 1446 first-party Swift
+files; semantic analysis uses the real SDK for 1435 iOS and 11 host files.
+All eight analysis groups report zero violations. The final line confirms
+`Unsigned test build and Swift semantic analysis passed.` Logs are
+`validation-17-native.fLEYGx/check-1.log`, `analysis-1.log` and
+`.local-output/static-analysis.kBjUm5/`. Full installed-app phone/iPad
+acceptance is separate and was still running when this result was recorded.
+
+
+### Native17 first full phone attempt: one unsupported fixture assumption
+
+On 5aea9e77, the full phone action reached 2746 SDK-reported cases: 2744 passed,
+one actual test failed and one test was canceled; zero skips/expected failures.
+The actual failure is
+`NativeAppearanceTests/testSystemDriverRestoresAutomaticScheduleAfterDeviceRotation`:
+line 16 requires an Automatic switch on the observed iOS 26.5 Developer page,
+which only exposes Dark Appearance. The other three appearance methods passed.
+The parent stopped only the verified owned xcodebuild after this known defect;
+Xcode collected diagnostics and finalized the result at 20:02:32 UTC. The
+canceled backup case is not a behavioral failure or a passing case. No full
+phone, end-to-end or snapshot acceptance is credited from this attempt.
+Bundle: `.local-output/tests-all-20261016T192456Z-37007.xcresult`.
+
+The fixture now checks all state exposed by the actual native route. It retains
+the entire Automatic schedule cycle on a route with that real control. On the
+Developer route it requires the real named switch and verifies Light 0, Dark 1,
+captured Dark, requested rotation, Light 0 and restored Dark 1, with no invented
+schedule. A fresh read-only driver opens the route after the restoring helper
+terminates Settings, before exact restoration readback. The outer original state
+and portrait cleanup remain. No skip, longer wait, relaxed assertion, SDK
+appearance write or product-mode override was added. The shared driver and
+production app are unchanged. The revised specification passed strict validation
+before the test change. Same full phone action retry is required for GREEN.

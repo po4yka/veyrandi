@@ -3,7 +3,7 @@ import XCTest
 /// Uses real local preference writes and OS appearance changes on an isolated test store.
 @MainActor
 final class NativeAppearanceTests: XCTestCase {
-    func testSystemDriverRestoresAutomaticScheduleAfterDeviceRotation() throws {
+    func testSystemDriverRestoresAvailableStateAfterDeviceRotation() throws {
         restoreShellPortrait()
         let original = try ShellSystemAppearance()
         defer {
@@ -13,19 +13,46 @@ final class NativeAppearanceTests: XCTestCase {
         try original.set(.light)
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
         let automatic = settings.switches["Automatic"].firstMatch
-        XCTAssertTrue(automatic.waitForExistence(timeout: shellTimeout))
-        setShellSwitch(automatic, to: "1")
-        XCTAssertTrue(waitForShell(automatic, property: "value", equals: "1"))
-        do {
-            let scheduled = try ShellSystemAppearance()
-            defer { scheduled.restore() }
-            XCUIDevice.shared.orientation = .landscapeLeft
-            XCTAssertEqual(XCUIDevice.shared.orientation, .landscapeLeft)
-            XCTAssertTrue(settings.windows.firstMatch.waitForExistence(timeout: shellTimeout))
-            try scheduled.set(.dark)
-            XCTAssertTrue(waitForShell(automatic, property: "value", equals: "0"))
-            XCTAssertTrue(settings.buttons.containing(.staticText, identifier: "Dark").firstMatch.isSelected)
-            // The public restore checks the original Automatic value before closing Settings.
+        if automatic.exists {
+            setShellSwitch(automatic, to: "1")
+            XCTAssertTrue(waitForShell(automatic, property: "value", equals: "1"))
+            do {
+                let scheduled = try ShellSystemAppearance()
+                defer { scheduled.restore() }
+                XCUIDevice.shared.orientation = .landscapeLeft
+                XCTAssertEqual(XCUIDevice.shared.orientation, .landscapeLeft)
+                XCTAssertTrue(settings.windows.firstMatch.waitForExistence(timeout: shellTimeout))
+                try scheduled.set(.dark)
+                XCTAssertTrue(waitForShell(automatic, property: "value", equals: "0"))
+                XCTAssertTrue(settings.buttons.containing(.staticText, identifier: "Dark").firstMatch.isSelected)
+            }
+            let restored = try ShellSystemAppearance()
+            defer { restored.restore() }
+            XCTAssertTrue(automatic.waitForExistence(timeout: shellTimeout))
+            XCTAssertTrue(waitForShell(automatic, property: "value", equals: "1"))
+        } else {
+            let dark = settings.switches.matching(
+                NSPredicate(format: "identifier == %@ OR label == %@", "UIAppearanceSettings", "Dark Appearance")
+            ).firstMatch
+            XCTAssertTrue(dark.waitForExistence(timeout: shellTimeout))
+            XCTAssertTrue(waitForShell(dark, property: "value", equals: "0"))
+            try original.set(.dark)
+            XCTAssertTrue(waitForShell(dark, property: "value", equals: "1"))
+            do {
+                let selected = try ShellSystemAppearance()
+                defer { selected.restore() }
+                XCUIDevice.shared.orientation = .landscapeLeft
+                XCTAssertEqual(XCUIDevice.shared.orientation, .landscapeLeft)
+                XCTAssertTrue(settings.windows.firstMatch.waitForExistence(timeout: shellTimeout))
+                try selected.set(.light)
+                XCTAssertTrue(waitForShell(dark, property: "value", equals: "0"))
+                XCTAssertFalse(automatic.exists, "The Developer route must not invent a schedule control.")
+            }
+            let restored = try ShellSystemAppearance()
+            defer { restored.restore() }
+            XCTAssertTrue(dark.waitForExistence(timeout: shellTimeout))
+            XCTAssertTrue(waitForShell(dark, property: "value", equals: "1"))
+            XCTAssertFalse(automatic.exists)
         }
     }
 
