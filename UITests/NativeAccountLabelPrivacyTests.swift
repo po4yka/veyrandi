@@ -5,7 +5,9 @@ final class NativeAccountLabelPrivacyTests: XCTestCase {
     func testHiddenSameCurrencyEntryChoicesKeepDistinctAccountsAndOriginalSelection() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createAccount(app, name: "Salary EUR900 more", opening: "500")
-        app.buttons["native.accounts.add"].tap()
+        let addAccount = app.buttons["native.accounts.add"]
+        revealNativeOverview(addAccount, in: app)
+        addAccount.tap()
         await createAccount(app, name: "Refund EUR100 less", opening: "100")
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let hide = app.shellElement("shell.settings.amounts")
@@ -70,8 +72,9 @@ final class NativeAccountLabelPrivacyTests: XCTestCase {
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         setShellSwitch(app.shellElement("shell.settings.amounts"), to: "0")
         app.buttons["shell.sheet.close"].tap()
-        let labels = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
-            .allElementsBoundByIndex.map(\.label)
+        let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+        revealNativeOverview(rows.firstMatch, in: app)
+        let labels = rows.allElementsBoundByIndex.map(\.label)
         XCTAssertTrue(labels.contains { $0.contains("Salary EUR900 more") && $0.contains("€500.00") })
         XCTAssertTrue(labels.contains { $0.contains("Refund EUR100 less") && $0.contains("€100.00") })
     }

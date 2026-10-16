@@ -60,6 +60,7 @@ final class NativeGoalTests: XCTestCase {
         shellTabButton(.overview, in: app).tap()
         let retainedAccount = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
+        revealNativeOverview(retainedAccount, in: app)
         XCTAssertTrue(retainedAccount.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(retainedAccount.label.contains("500.00"))
     }

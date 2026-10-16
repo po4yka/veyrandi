@@ -9,6 +9,7 @@ extension NativeEntryDraft {
             source: source, destination: destination, category: category, date: date, note: note,
             operationID: UUID(), eventID: eventID, componentID: componentID, classificationID: classificationID,
             feeID: feeID, sourceMovementID: sourceMovementID, destinationMovementID: destinationMovementID,
-            feeMovementID: feeMovementID, originalUnits: originalUnits, template: template, original: original)
+            feeMovementID: feeMovementID, originalUnits: originalUnits, template: template, original: original,
+            overviewTripID: overviewTripID)
     }
 }

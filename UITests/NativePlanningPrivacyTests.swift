@@ -114,6 +114,7 @@ final class NativePlanningPrivacyTests: XCTestCase {
     private func assertCash500(in app: XCUIApplication) {
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
+        revealNativeOverview(account, in: app)
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(account.label.contains("500.00"))
     }
     private func capture(_ app: XCUIApplication, name: String) {

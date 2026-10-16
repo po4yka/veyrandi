@@ -35,7 +35,8 @@ struct NativeDataCaptureTests {
             prepared: prepared, state: record.state, selection: record.selection, revision: record.revision)
         let inputs = NativeDataRetainedInputs(
             drafts: fixture.inputs.drafts, analysis: [changed], commandReviews: fixture.inputs.commandReviews,
-            planningDrafts: fixture.inputs.planningDrafts, cancelledCommands: fixture.inputs.cancelledCommands)
+            planningDrafts: fixture.inputs.planningDrafts,
+            local: .init(cancelledCommands: fixture.inputs.cancelledCommands, overview: fixture.inputs.overview))
         #expect(throws: DomainValidationError.scopeMismatch) {
             _ = try NativeDataBookSnapshot(
                 source: source,

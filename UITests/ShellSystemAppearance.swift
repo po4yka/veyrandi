@@ -7,7 +7,7 @@ import XCTest
 final class ShellSystemAppearance {
     private struct State {
         let mode: XCUIDevice.Appearance
-        let automatic: Bool
+        let automatic: Bool?
     }
 
     private enum Failure: Error {
@@ -41,7 +41,7 @@ final class ShellSystemAppearance {
         try Self.setAutomatic(false, in: settings)
         try Self.select(mode, in: settings)
         let state = try Self.readState(in: settings)
-        guard state.mode == mode, !state.automatic else {
+        guard state.mode == mode, state.automatic != true else {
             throw Failure.unavailable("Settings did not retain the requested appearance.")
         }
         Self.capture("System appearance selected \(mode)", in: settings)
@@ -55,10 +55,10 @@ final class ShellSystemAppearance {
             try Self.openAppearance(in: settings)
             try Self.setAutomatic(false, in: settings)
             try Self.select(original.mode, in: settings)
-            try Self.setAutomatic(original.automatic, in: settings)
+            if let automatic = original.automatic { try Self.setAutomatic(automatic, in: settings) }
             let state = try Self.readState(in: settings)
             guard state.automatic == original.automatic,
-                original.automatic || state.mode == original.mode
+                original.automatic == true || state.mode == original.mode
             else { throw Failure.unavailable("Settings did not restore the original appearance.") }
             Self.capture("Restored original system appearance", in: settings)
         } catch {
@@ -67,17 +67,21 @@ final class ShellSystemAppearance {
         }
     }
 
-    private static func modeButton(_ mode: XCUIDevice.Appearance, in settings: XCUIApplication) -> XCUIElement {
+}
+
+private extension ShellSystemAppearance {
+    static func modeButton(_ mode: XCUIDevice.Appearance, in settings: XCUIApplication) -> XCUIElement {
         settings.buttons.containing(.staticText, identifier: mode == .dark ? "Dark" : "Light").firstMatch
     }
 
-    private static func openAppearance(in settings: XCUIApplication) throws {
+    static func openAppearance(in settings: XCUIApplication) throws {
         guard settings.windows.firstMatch.waitForExistence(timeout: shellTimeout) else {
             throw Failure.unavailable("Settings did not open.")
         }
         for _ in 0..<8 {
             let modesExist = modeButton(.light, in: settings).exists && modeButton(.dark, in: settings).exists
             if settings.navigationBars["Appearance"].exists, modesExist { return }
+            if darkAppearanceSwitch(in: settings).exists { return }
             let entry = settings.buttons["com.apple.settings.appearance"].firstMatch
             if entry.exists {
                 try position(entry, in: settings)
@@ -87,13 +91,35 @@ final class ShellSystemAppearance {
                 }
                 return
             }
+            let developer = settings.buttons["com.apple.settings.developer"].firstMatch
+            if settings.navigationBars["Settings"].exists, developer.exists {
+                try position(developer, in: settings)
+                developer.tap()
+                guard darkAppearanceSwitch(in: settings).waitForExistence(timeout: shellTimeout) else {
+                    throw Failure.unavailable("Settings Developer did not expose its Dark Appearance switch.")
+                }
+                return
+            }
             let back = settings.buttons["BackButton"].firstMatch
             if back.isHittable { back.tap() } else { settings.swipeUp() }
         }
         throw Failure.unavailable("Settings did not expose its Appearance route.")
     }
 
+    static func darkAppearanceSwitch(in settings: XCUIApplication) -> XCUIElement {
+        settings.switches.matching(
+            NSPredicate(format: "identifier == %@ OR label == %@", "UIAppearanceSettings", "Dark Appearance")
+        ).firstMatch
+    }
+
     private static func readState(in settings: XCUIApplication) throws -> State {
+        let control = darkAppearanceSwitch(in: settings)
+        if control.exists {
+            guard let value = control.value as? String, ["0", "1"].contains(value) else {
+                throw Failure.unavailable("Settings must expose a readable Dark Appearance switch.")
+            }
+            return State(mode: value == "1" ? .dark : .light, automatic: nil)
+        }
         let light = modeButton(.light, in: settings), dark = modeButton(.dark, in: settings)
         let value = settings.switches["Automatic"].firstMatch.value as? String
         guard light.exists, dark.exists, light.isSelected != dark.isSelected,
@@ -102,7 +128,12 @@ final class ShellSystemAppearance {
         return State(mode: dark.isSelected ? .dark : .light, automatic: value == "1")
     }
 
-    private static func select(_ mode: XCUIDevice.Appearance, in settings: XCUIApplication) throws {
+    static func select(_ mode: XCUIDevice.Appearance, in settings: XCUIApplication) throws {
+        let control = darkAppearanceSwitch(in: settings)
+        if control.exists {
+            try setSwitch(control, value: mode == .dark ? "1" : "0", in: settings)
+            return
+        }
         let button = modeButton(mode, in: settings)
         guard button.waitForExistence(timeout: shellTimeout) else {
             throw Failure.unavailable("Settings did not expose the requested mode.")
@@ -117,12 +148,18 @@ final class ShellSystemAppearance {
         }
     }
 
-    private static func setAutomatic(_ enabled: Bool, in settings: XCUIApplication) throws {
-        let control = settings.switches["Automatic"].firstMatch
+    static func setAutomatic(_ enabled: Bool, in settings: XCUIApplication) throws {
+        if darkAppearanceSwitch(in: settings).exists {
+            guard !enabled else { throw Failure.unavailable("This Settings route has no Automatic control.") }
+            return
+        }
+        try setSwitch(settings.switches["Automatic"].firstMatch, value: enabled ? "1" : "0", in: settings)
+    }
+
+    static func setSwitch(_ control: XCUIElement, value expected: String, in settings: XCUIApplication) throws {
         guard control.waitForExistence(timeout: shellTimeout),
             let current = control.value as? String, ["0", "1"].contains(current)
-        else { throw Failure.unavailable("Settings did not expose a readable Automatic switch.") }
-        let expected = enabled ? "1" : "0"
+        else { throw Failure.unavailable("Settings did not expose a readable appearance switch.") }
         if current != expected {
             try position(control, in: settings, trailing: true)
             control.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5))
@@ -131,11 +168,11 @@ final class ShellSystemAppearance {
         let changed = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "value == %@", expected), object: control)
         guard XCTWaiter.wait(for: [changed], timeout: shellTimeout) == .completed else {
-            throw Failure.unavailable("Settings did not change Automatic.")
+            throw Failure.unavailable("Settings did not change its appearance switch.")
         }
     }
 
-    private static func position(_ element: XCUIElement, in settings: XCUIApplication, trailing: Bool = false) throws {
+    static func position(_ element: XCUIElement, in settings: XCUIApplication, trailing: Bool = false) throws {
         for attempt in 0...6 {
             let window = settings.windows.firstMatch.frame
             let navigation =
@@ -158,7 +195,7 @@ final class ShellSystemAppearance {
         throw Failure.unavailable("Settings appearance control cannot be tapped inside the visible content.")
     }
 
-    private static func capture(_ name: String, in settings: XCUIApplication) {
+    static func capture(_ name: String, in settings: XCUIApplication) {
         XCTContext.runActivity(named: name) { activity in
             let facts = XCTAttachment(string: settings.debugDescription)
             facts.name = "\(name) controls"; facts.lifetime = .keepAlways

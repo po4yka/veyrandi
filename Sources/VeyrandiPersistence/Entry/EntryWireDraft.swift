@@ -60,6 +60,7 @@ struct EntryWireDraft: Codable {
     let original: LedgerWireEvent?
     let originalUnits: [LedgerWireUnit]
     let prepared: EntryWirePrepared?
+    let overviewTripID: UUID?
     init(_ value: NativeEntryDraft) {
         format = "veyrandi-local-entry"; identity = .init(value); space = value.spaceID.rawValue
         kind = value.kind.rawValue
@@ -73,6 +74,7 @@ struct EntryWireDraft: Codable {
         original = value.original.map(LedgerWireEvent.init)
         originalUnits = value.originalUnits.map(LedgerWireUnit.init)
         prepared = value.prepared.map(EntryWirePrepared.init)
+        overviewTripID = value.overviewTripID
     }
     func value(spaceID: SpaceID) throws -> NativeEntryDraft {
         guard format == "veyrandi-local-entry", spaceID.rawValue == space, let kind = NativeEntryKind(rawValue: kind)
@@ -89,6 +91,7 @@ struct EntryWireDraft: Codable {
             feeID: .init(identity.fee), sourceMovementID: .init(identity.sourceMovement),
             destinationMovementID: .init(identity.destinationMovement), feeMovementID: .init(identity.feeMovement),
             originalUnits: units, template: template?.value(units: unitMap(units)),
-            original: original?.value(units: unitMap(units)), prepared: prepared?.value())
+            original: original?.value(units: unitMap(units)), prepared: prepared?.value(),
+            overviewTripID: overviewTripID)
     }
 }

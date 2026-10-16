@@ -36,6 +36,35 @@ final class ShellAccessibilityTests: XCTestCase {
         try auditSheetsAndMenus(launching: ShellLaunch.russian + ShellLaunch.largestText)
     }
 
+    func testPopulatedOverviewAndCustomizationPassTheAudit() throws {
+        try auditPopulatedOverview(launching: ShellLaunch.english, showingAction: "Show amounts")
+    }
+
+    func testRussianPopulatedOverviewAndCustomizationPassTheAuditAtTheLargestTextSize() throws {
+        try auditPopulatedOverview(
+            launching: ShellLaunch.russian + ShellLaunch.largestText, showingAction: "Показать суммы")
+    }
+
+    private func auditPopulatedOverview(launching arguments: [String], showingAction: String) throws {
+        let app = launchShell(arguments + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
+        let banner = app.staticTexts["native.overview.demo.label"]
+        XCTAssertTrue(banner.waitForExistence(timeout: shellTimeout), "The isolated accepted example must load.")
+        try app.performAccessibilityAudit(for: Self.enforced)
+        let amounts = shellContextItem(.overview, in: app)
+        XCTAssertTrue(amounts.waitForExistence(timeout: shellTimeout))
+        amounts.tap()
+        XCTAssertTrue(waitForShell(amounts, property: "label", equals: showingAction))
+        try app.performAccessibilityAudit(for: Self.enforced)
+        app.buttons["shell.toolbar.more"].tap()
+        let customize = app.buttons["native.overview.customize"]
+        XCTAssertTrue(customize.waitForExistence(timeout: shellTimeout))
+        customize.tap()
+        XCTAssertTrue(app.shellElement("native.overview.customization").waitForExistence(timeout: shellTimeout))
+        try app.performAccessibilityAudit(for: Self.enforced)
+        app.buttons["native.overview.customize.cancel"].tap()
+        XCTAssertTrue(app.shellElement("native.overview.customization").waitForNonExistence(timeout: shellTimeout))
+    }
+
     /// Opens the Add sheet, the Settings sheet, the More menu, and the space menu in turn and audits each one.
     private func auditSheetsAndMenus(launching arguments: [String]) throws {
         let app = launchShell(arguments)

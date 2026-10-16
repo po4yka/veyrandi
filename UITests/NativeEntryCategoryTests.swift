@@ -81,6 +81,7 @@ final class NativeEntryCategoryTests: XCTestCase {
         shellTabButton(.overview, in: app).tap()
         let retainedAccount = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
+        revealNativeOverview(retainedAccount, in: app)
         XCTAssertTrue(retainedAccount.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(retainedAccount.label.contains("460.00"))
         let screen = XCTAttachment(screenshot: app.screenshot())

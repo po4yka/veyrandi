@@ -112,7 +112,9 @@ struct DataDeliveryFixture {
         let book = try NativeDataBookSnapshot(
             source: read,
             connectors: .init(basis: read.basis, connections: [], receipts: []),
-            inputs: .init(drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []))
+            inputs: .init(
+                drafts: [], analysis: [], commandReviews: [], planningDrafts: [],
+                local: .init(cancelledCommands: [], overview: .fresh(for: read))))
         let personal = try NativeDataPersonalPreferences(
             entry: .init(), currency: .init(reportingCurrency: .eur), notifications: .fresh(),
             presentation: .init(appearance: .init(), interface: .init(), deviceAuthenticationEnabled: false))

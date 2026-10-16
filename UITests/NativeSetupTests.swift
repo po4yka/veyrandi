@@ -32,6 +32,7 @@ final class NativeSetupTests: XCTestCase {
         save.tap()
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account.")).firstMatch
+        revealNativeOverview(row, in: app)
         XCTAssertTrue(row.exists)
         XCTAssertTrue(row.label.contains("Synthetic reserve"))
         XCTAssertTrue(row.label.contains("€1,000.00"))
@@ -39,6 +40,7 @@ final class NativeSetupTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
         XCTAssertFalse(app.shellElement("native.setup.currency").exists)
+        revealNativeOverview(row, in: app)
         XCTAssertTrue(row.label.contains("Synthetic reserve"))
         XCTAssertTrue(row.label.contains("€1,000.00"))
         row.tap()
@@ -61,14 +63,17 @@ final class NativeAdditionalAccountTests: XCTestCase {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createAccount(app, name: "Transfer source", opening: "100")
         let add = app.buttons["native.accounts.add"]
+        revealNativeOverview(add, in: app)
         XCTAssertTrue(add.waitForExistence(timeout: shellTimeout))
         guard add.exists else { return }
         add.tap()
         await createAccount(app, name: "Transfer destination", opening: "0")
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+        revealNativeOverview(rows.firstMatch, in: app)
         XCTAssertEqual(rows.count, 2)
         app.terminate(); app.launch()
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+        revealNativeOverview(rows.firstMatch, in: app)
         XCTAssertEqual(rows.count, 2)
         let labels = rows.allElementsBoundByIndex.map(\.label)
         XCTAssertTrue(labels.contains { $0.contains("Transfer source") && $0.contains("€100.00") })

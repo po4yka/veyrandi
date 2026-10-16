@@ -46,7 +46,8 @@ struct NativeDataArchiveTests {
             source: read,
             connectors: .init(basis: read.basis, connections: [], receipts: []),
             inputs: .init(
-                drafts: drafts, analysis: rows, commandReviews: [review], planningDrafts: [], cancelledCommands: []))
+                drafts: drafts, analysis: rows, commandReviews: [review], planningDrafts: [],
+                local: .init(cancelledCommands: [], overview: .fresh(for: read))))
         let archive = try NativeDataArchive(
             capturedAt: now, books: [snapshot], preferences: preferences,
             evidence: .init(protectedRestores: [], deliveryHistory: []))
@@ -69,7 +70,11 @@ struct NativeDataArchiveTests {
         let nextBook = try NativeDataBookSnapshot(
             source: .init(ledger: restored.book, basis: basis),
             connectors: .init(basis: basis, connections: [], receipts: []),
-            inputs: .init(drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []),
+            inputs: .init(
+                drafts: [], analysis: [], commandReviews: [], planningDrafts: [],
+                local: .init(
+                    cancelledCommands: [],
+                    overview: .fresh(for: FinancialEngineRead(ledger: restored.book, basis: basis)))),
             importedSources: [archivedOrigin])
         let next = try NativeDataArchive(
             capturedAt: now, books: [nextBook], preferences: preferences,

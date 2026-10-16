@@ -1,5 +1,5 @@
 #if os(iOS)
-    import SwiftUI
+    public import SwiftUI
     import UIKit
 
     /// The chrome that every root shares: the large title of the destination, the space name as subtitle, and the
@@ -36,6 +36,11 @@
                     }
                 }
         }
+    }
+
+    public extension EnvironmentValues {
+        /// Optional app-level first row inside each root's scrollable content.
+        @Entry var nativeRootHeader: AnyView?
     }
 
     extension View {

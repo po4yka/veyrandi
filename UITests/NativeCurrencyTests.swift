@@ -89,6 +89,7 @@ final class NativeCurrencyTests: XCTestCase {
         app.shellElement("shell.sheet.close").tap()
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
+        revealNativeOverview(account, in: app)
         XCTAssertTrue(account.label.contains("100.00"))
         XCTAssertTrue(account.label.contains("EUR"))
         XCTAssertTrue(

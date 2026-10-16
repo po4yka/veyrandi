@@ -218,6 +218,57 @@ extension XCTestCase {
         return app
     }
 
+    /// Reveals an Overview row after lazy content loads, without assuming that the root is the accounts section.
+    func revealNativeOverview(
+        _ element: XCUIElement, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let scroll = app.scrollViews["native.accounts"].firstMatch
+        XCTAssertTrue(scroll.waitForExistence(timeout: shellTimeout), file: file, line: line)
+        var positions: [String] = []
+        for attempt in 0..<16 {
+            let viewport = scroll.frame.intersection(app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100))
+            let exists = element.exists
+            let hittable = exists && element.isHittable
+            let target = exists ? element.frame : .null
+            positions.append("attempt: \(attempt); viewport: \(viewport); target: \(target); hittable: \(hittable)")
+            if exists && hittable && viewport.contains(target) { return }
+            guard exists else { scroll.swipeUp(); continue }
+            guard !viewport.isNull, !viewport.isEmpty, !target.isEmpty, target.height <= viewport.height else {
+                break
+            }
+            let above = max(0, viewport.minY - target.minY)
+            let below = max(0, target.maxY - viewport.maxY)
+            guard above > 0 || below > 0 else { break }
+            let moveUp = below > 0
+            // Small overflow still needs enough movement to activate the native scroll gesture.
+            let distance = min(viewport.height * 0.35, max(44, (moveUp ? below : above) + 4))
+            let window = app.windows.firstMatch
+            let origin = window.coordinate(withNormalizedOffset: .zero)
+            // The root has 20-point horizontal padding; its gutter avoids chart selection gestures.
+            let dragX = min(viewport.minX + 8, viewport.midX) - window.frame.minX
+            let start = origin.withOffset(
+                CGVector(dx: dragX, dy: viewport.midY - window.frame.minY))
+            let end = origin.withOffset(
+                CGVector(
+                    dx: dragX,
+                    dy: viewport.midY - window.frame.minY + (moveUp ? -distance : distance)))
+            start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+        let frames = positions.joined(separator: "\n")
+        let diagnostics = frames + "\n" + app.debugDescription
+        let geometry = XCTAttachment(string: diagnostics)
+        geometry.name = "Overview row positioning frames and hierarchy"; geometry.lifetime = .keepAlways; add(geometry)
+        let image = XCTAttachment(screenshot: app.screenshot())
+        image.name = "Overview row at positioning failure"; image.lifetime = .keepAlways; add(image)
+        XCTAssertTrue(
+            element.exists, "The Overview item must exist after scrolling.\n" + diagnostics, file: file, line: line)
+        XCTAssertTrue(
+            element.isHittable, "The Overview item must be reachable.\n" + diagnostics, file: file, line: line)
+        XCTAssertTrue(
+            scroll.frame.intersection(app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100)).contains(element.frame),
+            "The Overview item must fit above the tab bar.\n" + diagnostics, file: file, line: line)
+    }
+
     /// The native control of the root. Phone tests find a tab by position and label, because the system exposes the
     /// `shell.tab.*` identifier to XCUITest late or not at all: never at launch on the iOS 26.5 runtime, and on many
     /// launches not on the iOS 27.0 runtime either (design decision 20). The iPad sidebar exposes a cell; its top

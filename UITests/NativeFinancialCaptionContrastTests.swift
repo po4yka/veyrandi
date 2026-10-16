@@ -10,7 +10,7 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
         try systemAppearance.set(.light)
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createAccount(app)
-        let report = app.shellElement("native.report.difference")
+        let report = app.shellElement("summary.difference")
         show(report, in: app)
         XCTAssertTrue(report.label.contains("No records"), "Use the empty report with one hero then one caption.")
         try assertContrast(RegularCaptionPixels.line(image(report), index: 1), name: "Overview Difference caption")
@@ -24,7 +24,14 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
         let date = app.shellElement("native.account.balanceDate")
         show(date, in: app)
         XCTAssertTrue(date.label.contains("Balance as of"))
-        try assertContrast(image(date), name: "Overview balance-date footer")
+        let datePixels = try image(date)
+        keepScreen(app, name: "Overview matched balance-date full app")
+        let geometry = XCTAttachment(
+            string: "date: \(date.frame); app: \(app.frame); "
+                + "nav: \(app.navigationBars.allElementsBoundByIndex.map(\.frame)); "
+                + "tabs: \(app.tabBars.allElementsBoundByIndex.map(\.frame))\n\(app.debugDescription)")
+        geometry.name = "Overview matched balance-date geometry"; geometry.lifetime = .keepAlways; add(geometry)
+        try assertContrast(datePixels, name: "Overview balance-date footer")
         keepScreen(app, name: "Overview regular captions light")
     }
 
@@ -85,13 +92,23 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
     }
 
     private func show(_ element: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<8 {
-            let visible = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100)
+        let window = app.windows.firstMatch.frame
+        let navigation = app.navigationBars.firstMatch, tabs = app.tabBars.firstMatch
+        XCTAssertTrue(navigation.exists && tabs.exists)
+        // Measure clear of the native glass transition, not only inside the window.
+        let top = max(window.minY + 100, navigation.frame.maxY + 44)
+        let bottom = min(window.maxY - 100, tabs.frame.minY - 44)
+        let visible = CGRect(x: window.minX, y: top, width: window.width, height: max(0, bottom - top))
+        for _ in 0..<16 {
             if element.exists && visible.contains(element.frame) { break }
-            if element.exists && element.frame.minY < visible.minY { app.swipeDown() } else { app.swipeUp() }
+            guard element.exists else { app.swipeUp(); continue }
+            let moveDown = element.frame.minY < visible.minY
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            start.press(
+                forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: moveDown ? 120 : -120)))
         }
         XCTAssertTrue(element.exists)
-        XCTAssertTrue(app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100).contains(element.frame))
+        XCTAssertTrue(visible.contains(element.frame), "Measure the complete glyphs clear of native glass and chrome.")
     }
 
     private func createAccount(_ app: XCUIApplication) async {

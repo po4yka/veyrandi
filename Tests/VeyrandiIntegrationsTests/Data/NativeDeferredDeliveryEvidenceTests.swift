@@ -101,7 +101,9 @@ import VeyrandiPersistence
             let secondBook = try NativeDataBookSnapshot(
                 source: secondRead,
                 connectors: .init(basis: secondRead.basis, connections: [], receipts: []),
-                inputs: .init(drafts: [], analysis: [], commandReviews: [], planningDrafts: [], cancelledCommands: []))
+                inputs: .init(
+                    drafts: [], analysis: [], commandReviews: [], planningDrafts: [],
+                    local: .init(cancelledCommands: [], overview: .fresh(for: secondRead))))
             let combined = try NativeDataArchive(
                 capturedAt: Date(timeIntervalSince1970: 701),
                 books: [original, secondBook], preferences: fixture.actual.archive.preferences,
@@ -255,7 +257,10 @@ import VeyrandiPersistence
                     storeURL: folder.appending(path: "planning-drafts.sqlite"), spaceID: descriptor.spaceID),
                 analysis: try SwiftDataAnalysisHistoryStore(
                     storeURL: folder.appending(path: "analysis-history.sqlite"), spaceID: descriptor.spaceID),
-                reviews: reviews, cancellations: SwiftDataReviewedCommandExecutor(ledger: repository, reviews: reviews))
+                reviews: reviews,
+                local: .init(
+                    cancellations: SwiftDataReviewedCommandExecutor(ledger: repository, reviews: reviews),
+                    overview: try SwiftDataOverviewStore(storeURL: folder.appending(path: "overview.sqlite"))))
         )
     }
 

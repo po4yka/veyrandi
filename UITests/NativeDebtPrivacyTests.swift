@@ -62,6 +62,7 @@ final class NativeDebtPrivacyTests: XCTestCase {
         XCTAssertEqual(hidden.value as? String, "0"); app.buttons["shell.sheet.close"].tap()
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
+        revealNativeOverview(account, in: app)
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(account.label.contains(expectedCash))
         shellTabButton(.capital, in: app).tap()

@@ -45,7 +45,10 @@ struct NativeCaptureFixture {
                 spaceID: source.basis.spaceID, principal: source.basis.principal, storeID: source.basis.storeID),
             commandReviews: stores.reviews.read(spaceID: source.basis.spaceID),
             planningDrafts: stores.planning.read(spaceID: source.basis.spaceID),
-            cancelledCommands: stores.cancellations.cancelledCommands(spaceID: source.basis.spaceID))
+            local: .init(
+                cancelledCommands: stores.local.cancellations.cancelledCommands(spaceID: source.basis.spaceID),
+                overview: stores.local.overview.read(
+                    scope: .init(ownerID: source.basis.principal, spaceID: source.basis.spaceID))))
         return try await .init(
             disk: disk, instant: instant, connectors: connectors, service: service, registry: registry,
             registryRead: registry.read(),
@@ -68,7 +71,7 @@ struct NativeCaptureFixture {
             spaceID: space, repository: disk.repository, connectors: connectors,
             inputs: .init(
                 entry: entry, planning: stores.planning, analysis: stores.analysis,
-                reviews: stores.reviews, cancellations: stores.cancellations))
+                reviews: stores.reviews, local: stores.local))
         return .init(
             registry: registry, source: { _ in source },
             preferences: .init(
@@ -99,7 +102,10 @@ struct NativeCaptureFixture {
                     storeURL: folder.appending(path: "planning-drafts.sqlite"), spaceID: descriptor.spaceID),
                 analysis: try SwiftDataAnalysisHistoryStore(
                     storeURL: folder.appending(path: "analysis-history.sqlite"), spaceID: descriptor.spaceID),
-                reviews: reviews, cancellations: SwiftDataReviewedCommandExecutor(ledger: repository, reviews: reviews))
+                reviews: reviews,
+                local: .init(
+                    cancellations: SwiftDataReviewedCommandExecutor(ledger: repository, reviews: reviews),
+                    overview: try SwiftDataOverviewStore(storeURL: folder.appending(path: "overview.sqlite"))))
         )
     }
 
@@ -137,7 +143,11 @@ struct NativeCaptureFixture {
         _ = try await executor.abandon(
             operationID: cancelled.operationID, payloadDigest: cancelled.command.identity.payloadDigest,
             expectedBasis: cancelled.basis, at: instant)
-        return .init(entry: entry, planning: planning, analysis: history, reviews: reviews, cancellations: executor)
+        return .init(
+            entry: entry, planning: planning, analysis: history, reviews: reviews,
+            local: .init(
+                cancellations: executor,
+                overview: try SwiftDataOverviewStore(storeURL: disk.directory.appending(path: "overview.sqlite"))))
     }
 
     private static func makeReview(

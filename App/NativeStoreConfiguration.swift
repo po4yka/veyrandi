@@ -11,6 +11,7 @@ struct NativeLocalServices: Sendable {
     let reviews: SwiftDataLedgerCommandReviewStore
     let planningDrafts: SwiftDataPlanningDraftStore
     let executor: any NativeReviewedCommandExecutor
+    let overview: SwiftDataOverviewStore
 }
 
 struct NativePersonServices: Sendable {
@@ -69,7 +70,8 @@ struct NativeStoreConfiguration: Sendable {
                     ledger: services.ledger, spaceID: book.spaceID),
                 inputs: .init(
                     entry: services.drafts, planning: services.planningDrafts,
-                    analysis: services.history, reviews: services.reviews, cancellations: cancellations))
+                    analysis: services.history, reviews: services.reviews,
+                    local: .init(cancellations: cancellations, overview: services.overview)))
         }
         let service = NativeDataSnapshotService(
             registry: registry, source: { try await resolver.source(spaceID: $0) },
@@ -78,7 +80,9 @@ struct NativeStoreConfiguration: Sendable {
                 notifications: preferences.notifications,
                 presentation: .init(
                     appearance: preferences.appearance, interface: preferences.interface,
-                    authenticationPreference: { await NativeLockComposition.storedAuthenticationEnabled() })),
+                    authenticationPreference: {
+                        await NativeLockComposition.storedAuthenticationEnabled(namespace: isolatedNamespace)
+                    })),
             restoreIntents: registry, deliveryHistory: deliveries)
         return (resolver, service)
     }
@@ -106,6 +110,16 @@ struct NativeStoreConfiguration: Sendable {
             deviceID: identifier("native.device"),
             localOwner: LocalIdentity(id: .init(identifier("native.local-owner")), displayName: "Personal"),
             isolatedNamespace: nil)
+    }
+
+    static func demonstration(beside personal: Self) throws -> Self {
+        let key = "native.overview.example." + personal.spaceID.rawValue.uuidString
+        let namespace = try identifier(key + ".namespace")
+        return try .init(
+            url: personal.rootURL.appending(path: "example/ledger.sqlite"),
+            spaceID: SpaceID(identifier(key + ".space")), deviceID: identifier(key + ".device"),
+            localOwner: LocalIdentity(id: .init(identifier(key + ".owner")), displayName: "Example data"),
+            isolatedNamespace: namespace)
     }
 
     private static func identifier(_ key: String) throws -> UUID {
@@ -165,7 +179,9 @@ struct NativeStoreConfiguration: Sendable {
             reviews: reviews,
             planningDrafts: SwiftDataPlanningDraftStore(
                 storeURL: activeURL.deletingLastPathComponent().appending(path: "planning-drafts.sqlite"),
-                spaceID: activeSpaceID), executor: executor
+                spaceID: activeSpaceID), executor: executor,
+            overview: SwiftDataOverviewStore(
+                storeURL: activeURL.deletingLastPathComponent().appending(path: "overview.sqlite"))
         )
     }
 

@@ -165,7 +165,7 @@ final class NativeAnalysisContrastTests: XCTestCase {
         XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
         let accountRow = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
-        show(accountRow, in: app)
+        revealNativeOverview(accountRow, in: app)
         XCTAssertTrue(
             accountRow.label.contains(opening) && accountRow.label.contains("€"),
             "The accepted opening is exactly EUR 100.25 in the selected locale.")

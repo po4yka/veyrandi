@@ -54,7 +54,7 @@ final class NativeInvestmentTests: XCTestCase {
         app.buttons["native.investment.save"].tap()
         XCTAssertTrue(app.shellElement("native.investment.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.investment.done"].tap()
-        assertCash(in: app)
+        assertCash(in: app, root: .capital)
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.capital, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
@@ -90,9 +90,9 @@ final class NativeInvestmentTests: XCTestCase {
         assertValue("native.investment.currentQuantity", includes: "10", in: app)
         assertValue("native.investment.currentCost", includes: "€100.00", in: app)
         attach(app, named: "Investment owned value125 full cost100 quantity10 EN")
-        shellTabButton(.overview, in: app).tap(); assertCash(in: app)
+        shellTabButton(.overview, in: app).tap(); assertCash(in: app, root: .overview)
         app.terminate(); app.launchArguments = args; app.launch()
-        assertCash(in: app)
+        assertCash(in: app, root: .overview)
         shellTabButton(.capital, in: app).tap()
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         assertValue("native.investment.currentValue", includes: "€125.00", in: app)
@@ -167,6 +167,7 @@ final class NativeInvestmentTests: XCTestCase {
         attach(app, named: "Accepted local buy and sale quantity12 fullbasis132")
         app.terminate(); app.launchArguments = args; app.launch()
         let cash = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account.")).firstMatch
+        revealNativeOverview(cash, in: app)
         XCTAssertTrue(cash.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(cash.label.contains("€482.00"))
         shellTabButton(.capital, in: app).tap()
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
@@ -299,9 +300,10 @@ final class NativeInvestmentTests: XCTestCase {
         app.buttons["native.investment.price.done"].tap()
         return dateLabel
     }
-    private func assertCash(in app: XCUIApplication) {
+    private func assertCash(in app: XCUIApplication, root: ShellRoot) {
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
+        if root == .overview { revealNativeOverview(account, in: app) }
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(account.label.contains("€500.00"))
     }
     private func assertValue(_ id: String, includes expected: String, in app: XCUIApplication) {
@@ -346,7 +348,7 @@ extension NativeInvestmentTests {
         app.buttons["native.investment.save"].tap()
         XCTAssertTrue(app.shellElement("native.investment.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.investment.done"].tap()
-        assertCash(in: app)
+        assertCash(in: app, root: .capital)
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.capital, in: app).tap()
         let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
@@ -411,7 +413,7 @@ extension NativeInvestmentTests {
         XCTAssertTrue(confirmReady); guard confirmReady else { return }; confirm.tap()
         XCTAssertTrue(app.shellElement("native.review.saved").waitForExistence(timeout: shellTimeout))
         app.terminate(); app.launchArguments = args; app.launch()
-        assertCash(in: app)
+        assertCash(in: app, root: .overview)
         shellTabButton(.capital, in: app).tap()
         XCTAssertTrue(row.waitForExistence(timeout: shellTimeout)); row.tap()
         assertValue("native.investment.currentQuantity", includes: "10", in: app)

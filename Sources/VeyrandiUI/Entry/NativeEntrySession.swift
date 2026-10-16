@@ -159,8 +159,10 @@ public final class NativeEntrySession {
             if accepted {
                 saved = true; failure = nil
                 // If cleanup fails, the durable command receipt still makes this retained draft idempotent.
-                do { try await ledger.draftStore.remove(id: value.id, spaceID: value.spaceID) } catch {
-                    failure = .draftStorage
+                if value.overviewTripID == nil {
+                    do { try await ledger.draftStore.remove(id: value.id, spaceID: value.spaceID) } catch {
+                        failure = .draftStorage
+                    }
                 }
             } else {
                 failure = ledger.failure == .unknownOutcome ? .unresolved : .changedSource
@@ -253,4 +255,28 @@ extension NativeEntrySession {
     private func flushInput() async {
         while let writer = inputWriter { await writer.value }
     }
+}
+
+extension NativeEntrySession {
+    /// The accepted contextual draft stays recoverable until its separate noncash link is durable.
+    public func finishOverviewLink(accepted: NativeOverviewState) async -> Bool {
+        guard !busy, saved, let value = draft else { return false }
+        guard let tripID = value.overviewTripID else { return true }
+        guard let read = ledger.financialRead, (try? accepted.scope.require(read)) != nil,
+            accepted.trips.contains(where: { $0.id == tripID && $0.linkedEventIDs.contains(value.eventID.rawValue) })
+        else { return false }
+        return await abandonOverviewLink()
+    }
+
+    /// Explicitly keep the accepted record without its pending contextual link.
+    public func abandonOverviewLink() async -> Bool {
+        guard !busy, saved, var value = draft else { return false }
+        busy = true
+        defer { busy = false }
+        do {
+            try await ledger.draftStore.remove(id: value.id, spaceID: value.spaceID)
+            value.overviewTripID = nil; draft = value; failure = nil; return true
+        } catch { failure = .draftStorage; return false }
+    }
+
 }

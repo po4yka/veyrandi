@@ -64,10 +64,26 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.overview, in: app).tap()
         let cash = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account.")).firstMatch
+        revealNativeOverview(cash, in: app)
         XCTAssertTrue(cash.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(cash.label.contains("€500.00"))
         openHolding(in: app); assertHolding(in: app)
         attach(app, named: "Reopened unchanged financial holding after metadata correction")
-        reach(edit, in: app); edit.tap()
+        let navigationBottom = app.navigationBars["Investment holding"].frame.maxY
+        let tabTop = app.tabBars.firstMatch.frame.minY
+        for _ in 0..<4 {
+            if edit.exists && edit.isHittable && edit.frame.minY >= navigationBottom && edit.frame.maxY <= tabTop {
+                break
+            }
+            if edit.exists && edit.frame.minY < navigationBottom { app.swipeDown() } else { app.swipeUp() }
+        }
+        XCTAssertTrue(edit.exists && edit.isHittable)
+        XCTAssertGreaterThanOrEqual(edit.frame.minY, navigationBottom)
+        XCTAssertLessThanOrEqual(edit.frame.maxY, tabTop)
+        guard edit.exists, edit.isHittable, edit.frame.minY >= navigationBottom, edit.frame.maxY <= tabTop else {
+            return
+        }
+        attach(app, named: "Reopened asset Edit after bounded positioning")
+        edit.tap()
         XCTAssertEqual(app.textFields["native.investment.asset.name"].value as? String, "Corrected asset")
         XCTAssertEqual(app.textFields["native.investment.asset.symbol"].value as? String, "CORR")
         XCTAssertEqual(app.textFields["native.investment.asset.unitName"].value as? String, "units")

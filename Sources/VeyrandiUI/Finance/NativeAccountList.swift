@@ -6,19 +6,23 @@
 
     struct NativeAccountList<Supplementary: View>: View {
         let root: RootDestination
+        private let referenceDay: FinancialDate?
         private let supplementary: Supplementary
         @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeRootHeader) private var rootHeader
         @Environment(ShellState.self) private var shell
         @State private var addingAccount = false
 
-        init(root: RootDestination, @ViewBuilder supplementary: () -> Supplementary) {
-            self.root = root; self.supplementary = supplementary()
+        init(
+            root: RootDestination, cutoff: FinancialDate? = nil, @ViewBuilder supplementary: () -> Supplementary
+        ) {
+            self.root = root; referenceDay = cutoff; self.supplementary = supplementary()
         }
 
         var body: some View {
-            let cutoff = NativeFinancialDay.current()
+            let cutoff = referenceDay ?? NativeFinancialDay.current()
             List {
-                if root == .overview { NativeCashFlowPanel(root: root) }
+                if root == .capital, let rootHeader { rootHeader }
                 Section {
                     if let book = ledger.book {
                         ForEach(book.units.filter { $0.metadata.state.isActive }, id: \.id) { unit in
@@ -32,7 +36,7 @@
                                     Image(systemName: "chevron.forward")
                                         .font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
                                 }
-                                .contentShape(Rectangle())
+                                .frame(minHeight: 44).contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("native.account.\(unit.id.rawValue.uuidString)")
@@ -60,7 +64,7 @@
         }
     }
 
-    private struct NativeAccountRow: View {
+    struct NativeAccountRow: View {
         let book: LedgerBook
         let unit: AccountUnit
         let cutoff: FinancialDate?
@@ -71,20 +75,46 @@
         private var account: Account? { book.accounts.first { $0.id == unit.account.id } }
 
         var body: some View {
-            let layout =
-                textSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
-            layout {
-                VStack(alignment: .leading) {
-                    Text(verbatim: rowName)
-                    if !hidden {
-                        Text(verbatim: unit.currency.code).font(.caption).foregroundStyle(
-                            Color("ShellSecondaryLabel", bundle: .module))
+            Group {
+                if textSize.isAccessibilitySize {
+                    stacked
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        HStack {
+                            identity.fixedSize(horizontal: true, vertical: true)
+                            Spacer()
+                            amount.fixedSize(horizontal: true, vertical: true)
+                        }
+                        stacked
                     }
                 }
-                if !textSize.isAccessibilitySize { Spacer() }
-                amount
             }
+            .font(.body)
             .accessibilityElement(children: .combine)
+        }
+
+        private var identity: some View {
+            VStack(alignment: .leading) {
+                Text(verbatim: rowName)
+                if !hidden {
+                    Text(verbatim: unit.currency.code).font(.caption).foregroundStyle(
+                        Color("ShellSecondaryLabel", bundle: .module))
+                }
+            }
+        }
+
+        private var stacked: some View {
+            VStack(alignment: .leading) {
+                identity
+                ViewThatFits(in: .horizontal) {
+                    amount.fixedSize(horizontal: true, vertical: true)
+                    ScrollView(.horizontal) {
+                        amount.fixedSize(horizontal: true, vertical: true)
+                    }
+                    .scrollIndicators(.hidden)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
 
         private var rowName: String {
@@ -101,7 +131,7 @@
                     .accessibilityLabel(Text.shell("Amounts are hidden"))
             } else if let money = balance {
                 Text(verbatim: Localizer(locale: locale).money(money))
-                    .monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
+                    .monospacedDigit().lineLimit(1)
                     .accessibilityIdentifier("native.account.balance")
             } else {
                 Text.shell("Unavailable")
@@ -117,7 +147,7 @@
         }
     }
 
-    private struct NativeBalanceDate: View {
+    struct NativeBalanceDate: View {
         let cutoff: FinancialDate?
         var body: some View {
             if let cutoff, let date = NativeFinancialDay.display(cutoff) {

@@ -47,6 +47,7 @@ final class NativeEntryTests: XCTestCase {
         let save = app.shellElement("native.entry.save")
         XCTAssertTrue(save.isEnabled)
         capture(app, name: "Native Entry form EN")
+        finishAmountInput(in: app)
         save.tap()
         XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.buttons["native.entry.done"].exists)
@@ -68,6 +69,7 @@ final class NativeEntryTests: XCTestCase {
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         amount.tap(); amount.typeText("12.50")
+        finishAmountInput(in: app)
         app.shellElement("native.entry.save").tap()
         XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.entry.done"].tap()
@@ -106,6 +108,13 @@ final class NativeEntryTests: XCTestCase {
         XCTAssertEqual(rows.count, 2)
     }
 
+    private func finishAmountInput(in app: XCUIApplication) {
+        let inputDone = app.buttons["native.entry.inputDone"]
+        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
+        inputDone.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
+    }
+
     private func chooseAccount(_ app: XCUIApplication) {
         let account = app.shellElement("native.entry.account")
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
@@ -123,6 +132,7 @@ final class NativeEntryTests: XCTestCase {
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         amount.tap(); amount.typeText("12.50")
+        finishAmountInput(in: app)
         let save = app.shellElement("native.entry.save")
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready); save.tap()
@@ -164,7 +174,9 @@ final class NativeEntryTests: XCTestCase {
     func testFilledTransferKeepsLabelsAndPersistsBothBalancesAndFeeOnce() async {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createFirstAccount(app)
-        app.buttons["native.accounts.add"].tap()
+        let addAccount = app.buttons["native.accounts.add"]
+        revealNativeOverview(addAccount, in: app)
+        addAccount.tap()
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
         app.buttons["EUR"].firstMatch.tap()
         app.shellElement("native.setup.continue").tap()
@@ -195,8 +207,9 @@ final class NativeEntryTests: XCTestCase {
         app.buttons["native.entry.done"].tap()
         app.terminate(); app.launch()
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
-        let labels = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
-            .allElementsBoundByIndex.map(\.label)
+        let accountRows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+        revealNativeOverview(accountRows.firstMatch, in: app)
+        let labels = accountRows.allElementsBoundByIndex.map(\.label)
         XCTAssertTrue(labels.contains { $0.contains("Entry source") && $0.contains("€398.00") })
         XCTAssertTrue(labels.contains { $0.contains("Transfer destination") && $0.contains("€200.00") })
         app.shellRootControl(.transactions).tap()
@@ -286,6 +299,7 @@ extension NativeEntryTests {
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         amount.tap(); amount.typeText("12.50")
+        finishAmountInput(in: app)
         let save = app.buttons["native.entry.save"]
         let saveReady = await waitForNativeAction(save, in: app)
         XCTAssertTrue(saveReady); guard saveReady else { return }
@@ -306,6 +320,14 @@ extension NativeEntryTests {
         XCTAssertFalse(app.buttons["native.entry.manual"].isEnabled)
         let recent = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.recent."))
             .firstMatch
+        let chooser = app.shellElement("native.entry.chooser")
+        for _ in 0..<4 where !recent.exists { chooser.swipeUp() }
+        if !recent.exists {
+            let hierarchy = XCTAttachment(string: app.debugDescription)
+            hierarchy.name = "Unreadable drafts chooser after bounded Recent positioning"
+            hierarchy.lifetime = .keepAlways; add(hierarchy)
+            capture(app, name: "Unreadable drafts Recent positioning failure")
+        }
         XCTAssertTrue(recent.exists)
         XCTAssertFalse(recent.isEnabled)
         capture(app, name: "Unreadable draft family blocks automatic and recent entry")
@@ -340,6 +362,7 @@ extension NativeEntryTests {
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         amount.tap(); amount.typeText("12.50")
+        finishAmountInput(in: app)
         let save = app.buttons["native.entry.save"]
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready); guard ready else { return }
@@ -365,10 +388,19 @@ extension NativeEntryTests {
         for _ in 0..<5 where !reviews.isHittable { app.swipeUp() }
         XCTAssertTrue(reviews.waitForExistence(timeout: shellTimeout)); reviews.tap()
         XCTAssertTrue(app.staticTexts["No unfinished changes"].waitForExistence(timeout: shellTimeout))
-        app.buttons["shell.sheet.close"].tap()
+        app.navigationBars["Unfinished changes"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(
+                forDuration: 0.1,
+                thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)))
+        XCTAssertTrue(app.shellElement("native.reviews").waitForNonExistence(timeout: shellTimeout))
+        let settingsClose = app.buttons["shell.sheet.close"]
+        let closeReady = await waitForNativeAction(settingsClose, in: app)
+        XCTAssertTrue(closeReady); guard closeReady else { return }; settingsClose.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForNonExistence(timeout: shellTimeout))
         shellTabButton(.overview, in: app).tap()
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
+        revealNativeOverview(account, in: app)
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(account.label.contains("500.00"))
         capture(app, name: "Confirmed prepared Entry discard preserves original cash")

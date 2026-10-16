@@ -1,0 +1,182 @@
+#if os(iOS)
+    import Foundation
+    import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
+
+    struct NativeOverviewTripDetail: View {
+        let tripID: UUID
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(ShellState.self) private var shell
+        @Environment(\.nativeOverviewContentSession) private var content
+        @Environment(\.amountsHidden) private var hidden
+        @Environment(\.locale) private var locale
+        @Environment(\.dismiss) private var dismiss
+        @State private var editing = false
+        @State private var removing = false
+        @State private var removalRevision: Revision?
+        @State private var failed = false
+        @State private var costAttempt: UInt = 0
+        private var trip: NativeOverviewTrip? { content?.value?.trips.first { $0.id == tripID } }
+        var body: some View {
+            NativeOverviewTripCostView(trip: trip, attempt: costAttempt) { current, loading in
+                screen(projection: current, loading: loading)
+            }
+        }
+
+        private func screen(projection: NativeOverviewTripProjection?, loading: Bool) -> some View {
+            List {
+                if let trip {
+                    Section { NativeOverviewContextCover(trip: trip).listRowInsets(EdgeInsets()) }
+                    facts(trip, projection: projection, loading: loading)
+                    sources(trip, projection: projection)
+                    actions(trip, revision: content?.value?.revision)
+                } else {
+                    Text.shell("This trip or event is no longer available.")
+                }
+                if failed { Text.shell("The change could not be saved. Try again.") }
+            }
+            .navigationTitle(hidden ? Text.shell("Trip or event") : Text(verbatim: trip?.definition.name ?? ""))
+            .toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                if trip != nil {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button {
+                            editing = true
+                        } label: {
+                            Text.shell("Edit")
+                        }
+                        .accessibilityIdentifier("native.overview.trip.edit")
+                    }
+                }
+            }
+            .sheet(isPresented: $editing) { NativeOverviewTripEditor(original: trip) }
+            .confirmationDialog(Text.shell("Remove this trip or event?"), isPresented: $removing) {
+                Button(role: .destructive) {
+                    Task {
+                        guard let removalRevision else { failed = true; return }
+                        if await content?.removeTrip(id: tripID, expectedRevision: removalRevision) == true {
+                            dismiss()
+                        } else {
+                            failed = true
+                        }
+                    }
+                } label: {
+                    Text.shell("Remove trip or event")
+                }
+            } message: {
+                Text.shell("Linked records stay in their accounts.")
+            }
+            .accessibilityIdentifier("native.overview.trip.detail")
+        }
+
+        private func facts(
+            _ trip: NativeOverviewTrip, projection: NativeOverviewTripProjection?, loading: Bool
+        ) -> some View {
+            Section {
+                NativeOverviewDateRange(period: trip.definition.dates)
+                if hidden {
+                    Text.shell("Amounts are hidden")
+                } else {
+                    LabeledContent {
+                        Text(verbatim: Localizer(locale: locale).money(trip.definition.budget))
+                    } label: {
+                        Text.shell("Planned budget")
+                    }
+                    if loading {
+                        ProgressView()
+                    } else if let spent = projection?.spent {
+                        LabeledContent {
+                            Text(
+                                verbatim: ((projection?.isEstimated == true || spent.quantization.wasRounded)
+                                    ? "≈\u{00A0}" : "")
+                                    + Localizer(locale: locale).money(spent.money))
+                        } label: {
+                            Text.shell("Recorded expense")
+                        }
+                        if projection?.isEstimated == true { Text.shell("Estimate") }
+                        if projection?.uncountedEventIDs.isEmpty == false {
+                            Text.shell("Records dated after today or excluded from reports are not counted.")
+                                .accessibilityIdentifier("native.overview.trip.uncounted")
+                        }
+                    } else {
+                        Text.shell("Linked record costs are incomplete.")
+                        Button {
+                            costAttempt &+= 1
+                        } label: {
+                            Text.shell("Retry")
+                        }
+                    }
+                }
+                if trip.isClosed { Text.shell("Closed") }
+            }
+        }
+
+        private func sources(_ trip: NativeOverviewTrip, projection: NativeOverviewTripProjection?) -> some View {
+            Section {
+                Button {
+                    editing = true
+                } label: {
+                    Text.shell("Link existing records")
+                }
+                .accessibilityIdentifier("native.overview.trip.link")
+                Button {
+                    if content?.beginEntry(tripID: trip.id) == true { shell.present(.add) }
+                } label: {
+                    Text.shell("Add a record")
+                }
+                .accessibilityIdentifier("native.overview.trip.addRecord")
+                .disabled(trip.isClosed)
+                ForEach(linkedRecords(trip), id: \.id) { event in
+                    Button {
+                        shell.open(
+                            .transactionEvent(
+                                root: .overview, spaceID: ledger.spaceID.rawValue, eventID: event.id.rawValue))
+                    } label: {
+                        NativeTransactionRow(event: event)
+                    }
+                    .buttonStyle(.plain)
+                }
+                if trip.linkedEventIDs.isEmpty { Text.shell("No linked records yet") }
+                if projection?.unavailableEventIDs.isEmpty == false {
+                    Text.shell("Some linked records are no longer available.")
+                }
+            } header: {
+                Text.shell("Linked records")
+            }
+        }
+
+        private func actions(_ trip: NativeOverviewTrip, revision: Revision?) -> some View {
+            Section {
+                Button {
+                    Task { await toggleClosed(trip, revision: revision) }
+                } label: {
+                    Text.shell(trip.isClosed ? "Reopen trip or event" : "Close trip or event")
+                }
+                .disabled(content?.isSaving != false)
+                Button(role: .destructive) {
+                    removalRevision = revision
+                    removing = true
+                } label: {
+                    Text.shell("Remove trip or event")
+                }
+                .accessibilityIdentifier("native.overview.trip.remove")
+            }
+        }
+
+        private func linkedRecords(_ trip: NativeOverviewTrip) -> [LedgerEvent] {
+            ledger.book?.events.filter {
+                trip.linkedEventIDs.contains($0.id.rawValue) && $0.metadata.state.hasFinancialEffect
+            } ?? []
+        }
+
+        private func toggleClosed(_ trip: NativeOverviewTrip, revision: Revision?) async {
+            guard let revision, let read = ledger.financialRead,
+                let proposed = try? NativeOverviewTrip(
+                    id: trip.id, definition: trip.definition, linkedEventIDs: trip.linkedEventIDs,
+                    isClosed: !trip.isClosed)
+            else { failed = true; return }
+            failed = await content?.saveTrip(proposed, read: read, expectedRevision: revision) != true
+        }
+    }
+#endif

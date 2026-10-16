@@ -88,6 +88,7 @@ public struct DifferenceCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressedRegionStyle())
+        .accessibilityIdentifier("summary.difference")
         // A Button is already one element. `.accessibilityElement(children: .ignore)` would wrap it in a second
         // element without the button trait.
         .accessibilityLabel(Text(verbatim: content.accessibilityLabel))

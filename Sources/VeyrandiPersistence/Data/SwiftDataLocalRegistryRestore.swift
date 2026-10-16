@@ -107,6 +107,9 @@ extension SwiftDataLocalDataRegistry {
             let book = restored.book
             _ = try NativeLocalDataDisk.install(
                 book: book, descriptor: destination.book, root: root, owner: owner)
+            try SwiftDataOverviewStore.install(
+                original.inputs.overview.restoring(using: restored, ownerID: owner.id),
+                storeURL: directory.appending(path: "overview.sqlite"))
             let origin = try NativeDataOriginalSource(
                 context: .init(
                     archiveID: review.archive.id, capturedAt: review.archive.capturedAt,
