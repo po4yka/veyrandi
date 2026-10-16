@@ -2265,8 +2265,8 @@ console.log(JSON.stringify(caps));
                     self.assertNotIn('·', re.sub(r'<span class="cs"[^>]*>[^<]*</span>', '', html), f'{setup} {lang}: no separator sits in the text flow')
 
     def test_the_planning_caption_row_has_two_parts_and_the_over_state_states_the_overshoot_in_the_chart_once(self):
-        # taste audit 2026-10-12 (MA-4): over the limit the pace chart readout states the overshoot; the figures row keeps Even pace only
-        for lang, keys, cap, status in (('en', ['Even pace'], 'Remaining\u00a0· Expense limit \u00a0· Estimate', '€187.72 ahead'), ('ru', ['Равномерный темп'], 'Остаток\u00a0· лимит расходов \u00a0· Оценка', '187,72 € быстрее')):  # the budget holds a converted record: the Estimate word (taste audit 2026-10-12, BL-1)
+        # The hero states the €107.72 overshoot; the chart labels €187.72 ahead of even pace. The figures row keeps Even pace only.
+        for lang, keys, cap, status in (('en', ['Even pace'], 'Remaining\u00a0· Expense limit \u00a0· Estimate', '€187.72 ahead'), ('ru', ['Равномерный темп'], 'Остаток\u00a0· лимит расходов \u00a0· Оценка', '187,72 € сверх темпа')):  # the budget holds a converted record: the Estimate word (taste audit 2026-10-12, BL-1)
             data = browser("""
 const lead = page.document.querySelector('.lead'), cap = lead.querySelector('div.cap'), figs = lead.querySelector('.figs');
 const f = figs.querySelectorAll('.f');
