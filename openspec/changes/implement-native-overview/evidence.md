@@ -356,3 +356,25 @@ Portable unchanged PNGs: [Flow](images/phone-en-dark-flow.png) and
 [daily chart](images/phone-en-dark-daily.png). This closes task3.5; it is parent
 integration inspection after the correction, not a sixth scored critique round.
 Full local repository/native gates and unscoped semantic analysis remain running.
+
+
+## Full-phone reveal fixture regression
+
+The final-source repository check passed:2819 tooling tests,2721 Swift package
+tests and94.02percent production line coverage (38862/41332; floor93.08).
+The full phone lane then exposed a real fixture regression at
+`NativeAccountRowIdentityTests/testHiddenSecondEURAccountOpensDistinctContextAndRevealsItsOriginalBalance`,
+line16. The exact account existed and was hittable, but the shared reveal helper
+alternated full-page swipes past the target and failed its full-frame-above-tab-bar
+assertion. The parent interrupted only its own full-phone xcodebuild after that
+observed failure. The interrupted lane is not passing evidence.
+
+The helper now uses the measured edge overflow for a slow bounded drag once the
+row exists, while retaining coarse search for an unrealized row. The viewport,
+all existence/hittability/full-frame assertions and the16-attempt limit stay
+unchanged. Failure attachments include measured frames, hierarchy and screenshot.
+Scoped format/strict lint/diff checks pass. The same native regression must still
+turn green in the fresh full-phone run; no retry is credited without that fix.
+The initial full-analysis test build predates this test-only helper correction;
+the fresh native test build compiles it, and the ongoing full semantic inventory
+will read its corrected source. Production code and compiler inputs are unchanged.

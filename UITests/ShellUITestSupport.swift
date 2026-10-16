@@ -224,11 +224,37 @@ extension XCTestCase {
     ) {
         let scroll = app.scrollViews["native.accounts"].firstMatch
         XCTAssertTrue(scroll.waitForExistence(timeout: shellTimeout), file: file, line: line)
-        for _ in 0..<16 {
+        var positions: [String] = []
+        for attempt in 0..<16 {
             let viewport = scroll.frame.intersection(app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100))
-            if element.exists && element.isHittable && viewport.contains(element.frame) { return }
-            if element.exists && element.frame.minY < viewport.minY { scroll.swipeDown() } else { scroll.swipeUp() }
+            let exists = element.exists
+            let hittable = exists && element.isHittable
+            let target = exists ? element.frame : .null
+            positions.append("attempt: \(attempt); viewport: \(viewport); target: \(target); hittable: \(hittable)")
+            if exists && hittable && viewport.contains(target) { return }
+            guard exists else { scroll.swipeUp(); continue }
+            guard !viewport.isNull, !viewport.isEmpty, !target.isEmpty, target.height <= viewport.height else {
+                break
+            }
+            let above = max(0, viewport.minY - target.minY)
+            let below = max(0, target.maxY - viewport.maxY)
+            guard above > 0 || below > 0 else { break }
+            let moveUp = below > 0
+            let distance = min(viewport.height * 0.35, max(4, (moveUp ? below : above) + 4))
+            let window = app.windows.firstMatch
+            let origin = window.coordinate(withNormalizedOffset: .zero)
+            let start = origin.withOffset(
+                CGVector(dx: viewport.midX - window.frame.minX, dy: viewport.midY - window.frame.minY))
+            let end = origin.withOffset(
+                CGVector(
+                    dx: viewport.midX - window.frame.minX,
+                    dy: viewport.midY - window.frame.minY + (moveUp ? -distance : distance)))
+            start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
         }
+        let geometry = XCTAttachment(string: positions.joined(separator: "\n") + "\n" + app.debugDescription)
+        geometry.name = "Overview row positioning frames and hierarchy"; geometry.lifetime = .keepAlways; add(geometry)
+        let image = XCTAttachment(screenshot: app.screenshot())
+        image.name = "Overview row at positioning failure"; image.lifetime = .keepAlways; add(image)
         XCTAssertTrue(element.exists, "The Overview item must exist after scrolling.", file: file, line: line)
         XCTAssertTrue(element.isHittable, "The Overview item must be reachable.", file: file, line: line)
         XCTAssertTrue(
