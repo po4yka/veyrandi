@@ -595,3 +595,30 @@ position the longer Overview ScrollView. Reuse revealNativeOverview for that
 single account-row preparation call. Preserve the exact EUR100.25 assertion,
 all later real-image contrast checks and the4.5:1floor. These two actual failures
 are the red boundary; they are not color regressions or a passing full run.
+
+
+## Fresh complete repository check
+
+`build-gate -- mise exec -- bash .local-output/overview/final-check-12.sh`
+completed at03:34:17UTC with exit0 in `final-check-12.jFVvRG`:
+2819tooling tests,2721Swift package tests and94.02% production line coverage
+(38862/41332), meeting the tracked94.02% floor. All68host card tests passed
+with the original unchanged OCR oracle. The check source was e008003b; the
+later change0dee35a2 changes only one UI-test account-positioning call.
+That file passed formatting, strict scoped lint and diff checks and compiled
+in the repeated full native lane. No production or package source changed
+after this complete repository check.
+
+Phone attempt1 in `validation-11-native.wFityf` was stopped after the two
+observed fixture failures so the one-call correction could run. SIGINT did not
+finish the owned xcodebuild process; SIGTERM followed. Its xcresult is incomplete
+and is not passing evidence. The actual assertion log and stop record remain
+in `phone-1-observed-failures.log` and `phone-1-stop.txt`. Attempt2 started
+at03:36:11UTC on0dee35a2 with the same full `all` lane and unchanged assertions.
+
+In that repeated full lane, the exact English Analysis contrast method passed
+73.466seconds and the Russian largest-text method passed187.011seconds. Both
+reached all original native pixel measurements with the unchanged4.5:1floor.
+The one-call account-row preparation correction resolves the observed fixture
+failures; the rest of the full lane remains pending. Additional account creation
+passed69.794seconds and ambiguous same-currency selection passed61.604seconds.
