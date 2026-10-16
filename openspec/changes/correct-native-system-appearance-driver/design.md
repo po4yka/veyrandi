@@ -23,3 +23,7 @@ Retain the actual OS-only A/B result: original modal System return failed while 
 ## Existing Data header identity
 
 The Settings Form and the existing first Data header may expose stable accessibility identifiers. While the later local-books row is virtualized, resolve that actual first header directly and use its signed displacement within the existing eight movements. Do not require the later export link to exist or compare adjacent header/link edges. Keep both exact Russian headers, no English fallback, complete window bounds and local-books hittability as the unchanged native oracles. Identifiers add no navigation, layout, persistence or user-data authority.
+
+## Existing Manual chooser image
+
+The actual iPad title crop includes the leading keyboard glyph and the complete phrase. Resolve the native keyboard image inside the exact Manual button and require one finite, nonempty frame contained by both button and title. Use its measured trailing edge as the start of the existing display-grid visible recognition region. Keep the complete title height and remaining width; do not infer an image rectangle from pixels or remove an OCR character. The original full window, space-name, appearance, orientation and exact phrase assertions remain. No production layout or label changes are needed. Missing native identity or geometry fails the measurement.

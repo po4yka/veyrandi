@@ -45,6 +45,16 @@ Native UI appearance fixtures SHALL use observed native Simulator Settings contr
 - **AND** all original appearances, orientations, viewport, phrase and selected-root assertions remain
 - **AND** no inferred pixel rectangle, ignored OCR character or shortened phrase establishes acceptance
 
+#### Scenario: Measure the Manual chooser phrase without its leading native icon
+
+- **WHEN** the Manual chooser accessibility text crop includes its decorative keyboard image
+- **THEN** the fixture resolves the exact Manual button and one native keyboard image within that button
+- **AND** the nonempty finite image frame lies inside both the button and complete title crop
+- **AND** the existing display-grid recognition region excludes only the leading area through that measured image edge
+- **AND** missing or ambiguous native image identity fails with the actual hierarchy and geometry
+- **AND** exact complete English and Russian phrase OCR, space-name OCR, full window bounds, both appearances and both orientations remain required
+- **AND** no inferred pixel rectangle, OCR character filter, smaller text or shortened phrase establishes acceptance
+
 #### Scenario: Restore the original OS state
 
 - **WHEN** a fixture exits normally or with a failure

@@ -126,8 +126,10 @@ final class ShellSheetTests: XCTestCase {
                 let renderedTitle = app.buttons["native.entry.manual"].staticTexts[title].firstMatch
                 XCTAssertTrue(renderedTitle.waitForExistence(timeout: shellTimeout))
                 attachScreen(named: "Largest Add \(appearance) \(landscape ? "landscape" : "portrait")")
+                let titleViewport = try manualTitleViewport(renderedTitle, in: app)
                 try assertRenderedShellText(
-                    renderedTitle, iconFrame: nil, equals: title, language: language, appearance: appearance)
+                    renderedTitle, iconFrame: nil, equals: title, language: language, appearance: appearance,
+                    viewport: titleViewport)
                 let chooser = app.shellElement("native.entry.chooser")
                 let space = chooser.staticTexts[spaceName].firstMatch
                 XCTAssertTrue(space.waitForExistence(timeout: shellTimeout))
@@ -140,6 +142,33 @@ final class ShellSheetTests: XCTestCase {
             }
             app.terminate()
         }
+    }
+
+    /// The native Label combines its leading keyboard image with the complete title in one AX crop.
+    private func manualTitleViewport(_ title: XCUIElement, in app: XCUIApplication) throws -> CGRect {
+        let buttons = app.buttons.matching(identifier: "native.entry.manual").allElementsBoundByAccessibilityElement
+        let button = try XCTUnwrap(buttons.count == 1 ? buttons.first : nil, "The Manual button must be unique.")
+        let images = button.images.allElementsBoundByAccessibilityElement
+        let matches = images.filter { $0.identifier == "keyboard" || $0.label == "keyboard" }
+        let geometry = XCTAttachment(
+            string: "button: \(button.frame); title: \(title.frame); "
+                + "native images: \(images.map { "\($0.identifier) \($0.label) \($0.frame)" })\n"
+                + button.debugDescription)
+        geometry.name = "Native Manual title decorative image"
+        geometry.lifetime = .keepAlways
+        add(geometry)
+        XCTAssertEqual(matches.count, 1, "The Manual button must expose one exact native keyboard image.")
+        let icon = try XCTUnwrap(matches.count == 1 ? matches.first : nil)
+        let frame = icon.frame
+        let complete = title.frame
+        _ = try XCTUnwrap(
+            !frame.isEmpty && frame.minX.isFinite && frame.minY.isFinite
+                && frame.maxX.isFinite && frame.maxY.isFinite
+                && button.frame.contains(frame) && complete.contains(frame)
+                && frame.maxX < complete.maxX ? frame : nil,
+            "The measured leading image must lie inside the Manual button and complete title crop.")
+        return CGRect(
+            x: frame.maxX, y: complete.minY, width: complete.maxX - frame.maxX, height: complete.height)
     }
 
     private func attachScreen(named name: String) {
