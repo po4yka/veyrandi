@@ -3,8 +3,8 @@
 Research and synthesis dated **2026-10-16**. These notes extend the
 [name and meaning](../brand-origin.md) and [mascot guide](../mascot.md).
 They distinguish retrieved evidence, interpretation for Veyrandi, and optional
-creative proposals. They do not change the owner's explanation, select a new
-visual design, or implement financial behavior.
+creative proposals. They do not change the owner's explanation, choose a
+production app icon, or implement financial behavior.
 
 ## Reading map
 
@@ -14,10 +14,17 @@ visual design, or implement financial behavior.
 | [Money and life-time](money-and-life-time.md) | Thoreau, Robin and Dominguez, different earning bases, and the limits of a philosophical comparison. | Reading of author texts and methods. |
 | [Buying time and well-being](buying-time-and-wellbeing.md) | Original studies, observational and experimental distinctions, effect limits, and unpaid-care context. | Empirical and official statistical research. |
 | [Symbols and visual metaphors](symbols-and-visual-metaphors.md) | A source-to-interpretation atlas for threads, care, marks, and open hands. | Authored visual interpretation. |
+| [Money symbols for icon studies](money-symbol-icon-directions.md) | Eight coin, purse, scale, and silver directions that connect the norn motifs with money; literary, museum, and modern design evidence stay separate. | Source research and authored icon proposals. |
+| [Selected symbol icons](symbol-icons/README.md) · [Offline gallery](symbol-icons/index.html) | Fourteen owner-selected renders with original PNGs, exports, prompts, references, descriptions, and retained audit observations. | Selected concept archive; no production integration. |
 | [Time metaphor and language](time-metaphor-and-language.md) | Scope, different life circumstances, and English/Russian draft explanations using existing contracts. | Editorial proposals. |
 | [Mascot story and scenes](mascot-story-and-scenes.md) | One explicitly modern fictional story and six optional scene briefs. | Original creative proposals. |
 
 ## Important distinctions
+
+The owner selected the fourteen archived symbol concepts on 2026-10-16 for
+repository retention and further work. This selection does not choose one final
+app icon or change the product appearance rules. Earlier audit recommendations
+remain review observations and do not override the owner's selection.
 
 The mythological texts supply several images, not a complete portrait of a
 single figure. The name Veyrandi remains the owner's modern formation.
