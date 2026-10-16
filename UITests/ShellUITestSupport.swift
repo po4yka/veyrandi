@@ -240,7 +240,8 @@ extension XCTestCase {
             let below = max(0, target.maxY - viewport.maxY)
             guard above > 0 || below > 0 else { break }
             let moveUp = below > 0
-            let distance = min(viewport.height * 0.35, max(4, (moveUp ? below : above) + 4))
+            // Small overflow still needs enough movement to activate the native scroll gesture.
+            let distance = min(viewport.height * 0.35, max(44, (moveUp ? below : above) + 4))
             let window = app.windows.firstMatch
             let origin = window.coordinate(withNormalizedOffset: .zero)
             let start = origin.withOffset(
@@ -251,15 +252,17 @@ extension XCTestCase {
                     dy: viewport.midY - window.frame.minY + (moveUp ? -distance : distance)))
             start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
         }
-        let geometry = XCTAttachment(string: positions.joined(separator: "\n") + "\n" + app.debugDescription)
+        let frames = positions.joined(separator: "\n")
+        let geometry = XCTAttachment(string: frames + "\n" + app.debugDescription)
         geometry.name = "Overview row positioning frames and hierarchy"; geometry.lifetime = .keepAlways; add(geometry)
         let image = XCTAttachment(screenshot: app.screenshot())
         image.name = "Overview row at positioning failure"; image.lifetime = .keepAlways; add(image)
-        XCTAssertTrue(element.exists, "The Overview item must exist after scrolling.", file: file, line: line)
-        XCTAssertTrue(element.isHittable, "The Overview item must be reachable.", file: file, line: line)
+        XCTAssertTrue(
+            element.exists, "The Overview item must exist after scrolling.\n" + frames, file: file, line: line)
+        XCTAssertTrue(element.isHittable, "The Overview item must be reachable.\n" + frames, file: file, line: line)
         XCTAssertTrue(
             scroll.frame.intersection(app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100)).contains(element.frame),
-            "The Overview item must fit above the tab bar.", file: file, line: line)
+            "The Overview item must fit above the tab bar.\n" + frames, file: file, line: line)
     }
 
     /// The native control of the root. Phone tests find a tab by position and label, because the system exposes the

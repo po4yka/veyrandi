@@ -390,3 +390,16 @@ lines: Application6519/6808, Core20505/21291, Integrations1552/1847,
 Persistence6057/6426, UI4229/4960. No module is omitted.
 TDD does not apply to this stricter configuration-only ratchet. A fresh complete
 repository check will cover the final reveal helper and the raised floor.
+
+
+The first measured-drag implementation exposed an additional actual red at
+`NativeAccountLabelPrivacyTests/testHiddenSameCurrencyEntryChoicesKeepDistinctAccountsAndOriginalSelection`,
+line9, in full-phone attempt2. Large235.9/139.7point drags advanced the target;
+then identical10point drags failed to activate scrolling for its remaining
+6point overflow. The helper now uses a44point minimum gesture while keeping
+the35percent viewport cap,16-attempt bound and every original visibility
+assertion. Failure messages also carry the actual frame history. Scoped format
+and strict lint pass. Attempt2 was interrupted after the observed failure and
+is not passing evidence. Attempt3 must confirm both exact account regressions
+and complete the full phone gate. This is an actual source correction, not an
+unchanged rerun or a relaxed expectation.
