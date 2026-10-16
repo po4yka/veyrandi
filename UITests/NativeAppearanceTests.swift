@@ -3,11 +3,100 @@ import XCTest
 /// Uses real local preference writes and OS appearance changes on an isolated test store.
 @MainActor
 final class NativeAppearanceTests: XCTestCase {
+    func testSystemDriverRestoresAutomaticScheduleAfterDeviceRotation() throws {
+        restoreShellPortrait()
+        let original = try ShellSystemAppearance()
+        defer {
+            restoreShellPortrait()
+            original.restore()
+        }
+        try original.set(.light)
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        let automatic = settings.switches["Automatic"].firstMatch
+        XCTAssertTrue(automatic.waitForExistence(timeout: shellTimeout))
+        setShellSwitch(automatic, to: "1")
+        XCTAssertTrue(waitForShell(automatic, property: "value", equals: "1"))
+        do {
+            let scheduled = try ShellSystemAppearance()
+            defer { scheduled.restore() }
+            XCUIDevice.shared.orientation = .landscapeLeft
+            XCTAssertEqual(XCUIDevice.shared.orientation, .landscapeLeft)
+            XCTAssertTrue(settings.windows.firstMatch.waitForExistence(timeout: shellTimeout))
+            try scheduled.set(.dark)
+            XCTAssertTrue(waitForShell(automatic, property: "value", equals: "0"))
+            XCTAssertTrue(settings.buttons.containing(.staticText, identifier: "Dark").firstMatch.isSelected)
+            // The public restore checks the original Automatic value before closing Settings.
+        }
+    }
+
+    func testSystemAppearanceFollowsRealSystemSettingsChanges() async throws {
+        let appearanceDriver = try ShellSystemAppearance()
+        defer { appearanceDriver.restore() }
+        try appearanceDriver.set(.light)
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        let canvas = app.shellElement("native.accounts")
+        XCTAssertTrue(canvas.waitForExistence(timeout: shellTimeout))
+        for appearance in [XCUIDevice.Appearance.light, .dark, .light] {
+            try appearanceDriver.set(appearance, returningTo: app)
+            let reached = try await waitForShellCanvas(in: canvas, appearance: appearance)
+            let appCapture = XCTAttachment(screenshot: app.screenshot())
+            appCapture.name = "System Settings return app canvas \(appearance)"
+            appCapture.lifetime = .keepAlways; add(appCapture)
+            let deviceCapture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            deviceCapture.name = "System Settings return full device \(appearance)"
+            deviceCapture.lifetime = .keepAlways; add(deviceCapture)
+            XCTAssertTrue(
+                reached, "System mode must follow the actual system appearance after returning from Settings.")
+            XCTAssertTrue(shellTabButton(.overview, in: app).isSelected)
+            XCTAssertTrue(canvas.exists, "A System appearance change must keep the accepted page.")
+        }
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let mode = app.shellElement("native.settings.appearanceMode")
+        XCTAssertTrue(mode.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForShell(mode, property: "value", equals: "System setting"))
+        closeShellSheet(in: app)
+    }
+
+    func testReturningToSystemKeepsSettingsAndCapital() async throws {
+        let appearanceDriver = try ShellSystemAppearance()
+        defer { appearanceDriver.restore() }
+        try appearanceDriver.set(.light)
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        selectShellRoot(.capital, in: app)
+        XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let mode = app.shellElement("native.settings.appearanceMode")
+        XCTAssertTrue(mode.waitForExistence(timeout: shellTimeout))
+        mode.tap()
+        app.buttons["Dark"].firstMatch.tap()
+        XCTAssertTrue(waitForShell(mode, property: "value", equals: "Dark"))
+        let selectedDark = try await waitForShellCanvas(in: mode, appearance: .dark)
+        XCTAssertTrue(selectedDark)
+        mode.tap()
+        app.buttons["System setting"].firstMatch.tap()
+        XCTAssertTrue(waitForShell(mode, property: "value", equals: "System setting"))
+        let systemLight = try await waitForShellCanvas(in: mode, appearance: .light)
+        XCTAssertTrue(systemLight, "Returning to System must release Dark before leaving the Settings sheet.")
+        for appearance in [XCUIDevice.Appearance.light, .dark, .light] {
+            try appearanceDriver.set(appearance, returningTo: app)
+            let reached = try await waitForShellCanvas(in: mode, appearance: appearance)
+            let capture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            capture.name = "Retained Settings in System mode \(appearance)"
+            capture.lifetime = .keepAlways; add(capture)
+            XCTAssertTrue(reached, "Returning to System must release the explicit window override.")
+            XCTAssertTrue(mode.exists, "Changing modes must keep the same native Settings sheet.")
+            XCTAssertTrue(waitForShell(mode, property: "value", equals: "System setting"))
+        }
+        closeShellSheet(in: app)
+        XCTAssertTrue(shellTabButton(.capital, in: app).isSelected)
+        XCTAssertTrue(app.navigationBars["Capital"].exists)
+        XCTAssertTrue(app.shellElement("native.accounts").exists)
+    }
+
     func testSelectedAppearanceSurvivesRelaunchAndReachesLockWindow() async throws {
-        let device = XCUIDevice.shared
-        let original = device.appearance
-        defer { device.appearance = original }
-        device.appearance = .light
+        let appearanceDriver = try ShellSystemAppearance()
+        defer { appearanceDriver.restore() }
+        try appearanceDriver.set(.light)
         let app = launchShell(
             ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-auth", "authenticated"])
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))

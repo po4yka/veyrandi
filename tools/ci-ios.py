@@ -1,0 +1,1166 @@
+#!/usr/bin/env python3
+"""Own exhaustive same-host CI execution without changing the local aggregate lane."""
+import argparse
+import collections
+import contextlib
+import fcntl
+import importlib.util
+import hashlib
+import json
+import os
+import pathlib
+import platform
+import plistlib
+import re
+import shutil
+import signal
+import stat
+import subprocess
+import sys
+import time
+import uuid
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+UI_BUNDLE = "VeyrandiUITests"
+BATCH_COUNT = 8
+UNIT_BUNDLES = {"Veyrandi" + name + "Tests" for name in (
+    "Core", "Motion", "Typography", "Card", "Shell", "Application", "Integrations", "Persistence")}
+ALL_BUNDLES = UNIT_BUNDLES | {UI_BUNDLE, "VeyrandiE2ETests", "VeyrandiSnapshotTests"}
+UI_IDENTIFIER = re.compile(r"[A-Za-z_][A-Za-z_0-9]*/test[A-Za-z_0-9]+\(\)\Z")
+RUNTIME = "com.apple.CoreSimulator.SimRuntime.iOS-27-0"
+PHONE_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPhone-17"
+IPAD_TYPE = "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-11-inch-M5-12GB"
+PHASE_SECONDS = {"source": 3600, "release": 900, "semantic": 7200, "prepare": 1800,
+                 "native": 3000, "finalize": 600, "record": 1200}
+_active_deadline = None
+
+
+@contextlib.contextmanager
+def admitted_phase(phase):
+    """Bound admitted coordinator work in this process, including its ownership cleanup."""
+    global _active_deadline
+    require_gate()
+    if _active_deadline is not None or signal.getitimer(signal.ITIMER_REAL) != (0.0, 0.0):
+        raise ValueError("An admitted phase requires its own single deadline owner.")
+    state = {"phase": phase, "seconds": PHASE_SECONDS[phase], "expired": False, "deferred": 0}
+    previous = signal.getsignal(signal.SIGALRM)
+    def expire(_number, _frame):
+        state["expired"] = True
+        if state["deferred"] == 0:
+            raise phase_timeout(state)
+    _active_deadline = state
+    error = None
+    try:
+        signal.signal(signal.SIGALRM, expire)
+        signal.setitimer(signal.ITIMER_REAL, state["seconds"])
+        yield
+    except BaseException as caught:
+        error = caught
+        raise
+    finally:
+        try:
+            with defer_phase_deadline(error):
+                signal.setitimer(signal.ITIMER_REAL, 0)
+        finally:
+            try:
+                # The deferral context can itself be interrupted before it enters.
+                signal.setitimer(signal.ITIMER_REAL, 0)
+            finally:
+                try:
+                    signal.signal(signal.SIGALRM, previous)
+                finally:
+                    _active_deadline = None
+
+
+def phase_timeout(state):
+    return subprocess.TimeoutExpired("admitted " + state["phase"] + " execution", state["seconds"])
+
+
+@contextlib.contextmanager
+def defer_phase_deadline(original_error=None):
+    """Finish only an existing bounded ownership receipt or cleanup before raising timeout."""
+    state = _active_deadline
+    if state is None:
+        yield
+        return
+    error = original_error
+    state["deferred"] += 1
+    try:
+        yield
+    except BaseException as caught:
+        error = caught
+        raise
+    finally:
+        state["deferred"] -= 1
+        if state["expired"] and state["deferred"] == 0:
+            if error is None:
+                raise phase_timeout(state)
+            if not isinstance(error, subprocess.TimeoutExpired):
+                error.add_note("The admitted phase deadline also expired during ownership cleanup.")
+
+
+
+@contextlib.contextmanager
+def owned_creation_receipt():
+    """Assign the exact new resource and save its receipt before propagating cancellation."""
+    with defer_phase_deadline():
+        pending = []
+        previous = {number: signal.signal(number, lambda value, _frame: pending.append(value))
+                    for number in (signal.SIGINT, signal.SIGTERM)}
+        error = None
+        try:
+            yield
+        except BaseException as caught:
+            error = caught
+            raise
+        finally:
+            for number, handler in previous.items():
+                signal.signal(number, handler)
+            if pending and not isinstance(error, CIInterrupted):
+                cancellation = CIInterrupted(pending[0])
+                if error is not None:
+                    cancellation.add_note("Owned resource creation also reported: " + str(error))
+                raise cancellation
+
+
+def run_phase(phase, command):
+    require_gate()
+    if phase not in ("source", "release", "semantic") or not command:
+        raise ValueError("An external admitted phase requires a named script and command.")
+    return owned_command(command, timeout=PHASE_SECONDS[phase])
+
+
+class CIInterrupted(BaseException):
+    def __init__(self, number):
+        self.code = 128 + number
+        super().__init__("Cancelled by signal " + str(number))
+
+
+def cancel(number, _frame):
+    raise CIInterrupted(number)
+
+
+def load_verifier():
+    spec = importlib.util.spec_from_file_location("ci_result_verifier", ROOT / "tools/verify-test-results.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def canonical_inventory(entries):
+    load_verifier().expected_cases(entries)
+    for entry in entries:
+        if entry["bundle"] != UI_BUNDLE or UI_IDENTIFIER.fullmatch(entry["identifier"]) is None:
+            raise ValueError("Compiled UI inventory contains an unsupported or unsafe selector.")
+    return sorted(entries, key=lambda entry: entry["identifier"])
+
+
+def decode_discovery(raw):
+    if not isinstance(raw, dict) or set(raw) != {"errors", "values"} or raw["errors"] != [] or not isinstance(raw["values"], list) or len(raw["values"]) != 1:
+        raise ValueError("Unsupported SDK flat discovery schema or reported discovery error.")
+    value = raw["values"][0]
+    if not isinstance(value, dict) or set(value) != {"testPlan", "disabledTests", "enabledTests"} or value["testPlan"] != "Veyrandi" or value["disabledTests"] != [] or not isinstance(value["enabledTests"], list) or not value["enabledTests"]:
+        raise ValueError("SDK discovery must contain the complete enabled Veyrandi plan without disabled tests.")
+    entries = []
+    for item in value["enabledTests"]:
+        if not isinstance(item, dict) or set(item) != {"identifier"} or not isinstance(item["identifier"], str) or "/" not in item["identifier"]:
+            raise ValueError("Unsupported SDK flat test identifier record.")
+        bundle, identifier = item["identifier"].split("/", 1)
+        if bundle not in ALL_BUNDLES:
+            raise ValueError("SDK discovery contains a foreign test bundle.")
+        entries.append({"bundle": bundle, "identifier": identifier})
+    load_verifier().expected_cases(entries)
+    if {item["bundle"] for item in entries} != ALL_BUNDLES:
+        raise ValueError("SDK discovery must include all eleven compiled test bundles.")
+    canonical_inventory([item for item in entries if item["bundle"] == UI_BUNDLE])
+    return sorted(entries, key=lambda item: (item["bundle"], item["identifier"]))
+
+
+def partition(entries):
+    entries = canonical_inventory(entries)
+    classes = collections.defaultdict(list)
+    for entry in entries:
+        classes[entry["identifier"].split("/")[0]].append(entry)
+    if len(classes) < BATCH_COUNT:
+        raise ValueError("Eight nonempty class-atomic UI batches require at least eight discovered classes.")
+    batches = [{"id": f"ui-{index}", "inventory": []} for index in range(BATCH_COUNT)]
+    for name, cases in sorted(classes.items(), key=lambda pair: (-len(pair[1]), pair[0])):
+        batch = min(batches, key=lambda item: (len(item["inventory"]), item["id"]))
+        batch["inventory"].extend(cases)
+    for batch in batches:
+        batch["inventory"] = canonical_inventory(batch["inventory"])
+    flattened = [entry for batch in batches for entry in batch["inventory"]]
+    if canonical_inventory(flattened) != entries:
+        raise ValueError("UI partition does not preserve its exact distinct compiled union.")
+    return {"uiInventory": entries, "batches": batches}
+
+
+def coverage_plan(entries):
+    verifier = load_verifier()
+    verifier.expected_cases(entries)
+    if {entry["bundle"] for entry in entries} != ALL_BUNDLES:
+        raise ValueError("Compiled discovery must contain all eleven exact test bundles.")
+    entries = sorted(entries, key=lambda item: (item["bundle"], item["identifier"]))
+    plan = partition([entry for entry in entries if entry["bundle"] == UI_BUNDLE])
+    ipad = [{"bundle": UI_BUNDLE, "identifier": identifier} for identifier in sorted(verifier.IPAD_CASES)]
+    ui_cases = {(entry["bundle"], entry["identifier"]) for entry in plan["uiInventory"]}
+    if any((entry["bundle"], entry["identifier"]) not in ui_cases for entry in ipad):
+        raise ValueError("The exact iPad cases must all exist in compiled UI discovery.")
+    plan["inventory"] = entries
+    plan["lanes"] = {
+        "unit": [entry for entry in entries if entry["bundle"] in UNIT_BUNDLES],
+        "e2e": [entry for entry in entries if entry["bundle"] == "VeyrandiE2ETests"],
+        "snapshot": [entry for entry in entries if entry["bundle"] == "VeyrandiSnapshotTests"],
+        "ipad": ipad,
+    }
+    return plan
+
+
+def aggregate(plan, results):
+    if coverage_plan(plan["inventory"]) != plan:
+        raise ValueError("The plan differs from its exhaustive compiled inventory.")
+    jobs = {item["id"]: item["inventory"] for item in plan["batches"]} | plan["lanes"]
+    if {path.name for path in results.iterdir()} != {name + ".json" for name in jobs}:
+        raise ValueError("The child result inventory must contain all twelve distinct expected jobs.")
+    verifier = load_verifier()
+    actual_ui = []
+    total = 0
+    for name, expected in jobs.items():
+        path = results / (name + ".json")
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("The child result must be a regular JSON file.")
+        child = json.loads(path.read_text())
+        if child.get("id") != name or type(child.get("exit_code")) is not int or child["exit_code"] != 0:
+            raise ValueError("A child command failed, was cancelled, or has the wrong identity.")
+        total += verifier.verify("ui" if name.startswith("ui-") else name,
+                                 child["summary"], child["tests"], expected)
+        if name.startswith("ui-"):
+            actual_ui += [{"bundle": bundle, "identifier": identifier}
+                          for bundle, identifier, _ in verifier.test_cases(child["tests"].get("testNodes"))]
+    if canonical_inventory(actual_ui) != plan["uiInventory"]:
+        raise ValueError("The executed UI union differs from its exact compiled discovery.")
+    return total
+
+
+def write_json(path, value):
+    path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
+
+
+def write_plan(plan, output):
+    output.mkdir(mode=0o700)
+    write_json(output / "plan.json", plan)
+    for batch in plan["batches"]:
+        selectors = [UI_BUNDLE + "/" + entry["identifier"].removesuffix("()") for entry in batch["inventory"]]
+        (output / (batch["id"] + ".txt")).write_text("\n".join(selectors) + "\n")
+
+
+def source_state():
+    def git(*arguments):
+        return subprocess.check_output(["git", *arguments], cwd=ROOT)
+    paths = git("ls-files", "--cached", "--others", "--exclude-standard", "-z").decode().split("\0")
+    files = {}
+    for name in sorted(set(paths) - {""}):
+        relative = pathlib.PurePosixPath(name)
+        if relative.is_absolute() or ".." in relative.parts:
+            raise ValueError("Invalid source path in Git inventory.")
+        path = ROOT / name
+        mode = path.lstat().st_mode
+        if stat.S_ISLNK(mode):
+            value = b"symlink\0" + os.readlink(path).encode()
+        elif stat.S_ISREG(mode):
+            value = str(stat.S_IMODE(mode)).encode() + b"\0" + path.read_bytes()
+        else:
+            raise ValueError("Source inventory contains a non-file entry.")
+        files[name] = hashlib.sha256(value).hexdigest()
+    return {"root": str(ROOT), "head": git("rev-parse", "HEAD").decode().strip(), "files": files,
+            "index": hashlib.sha256(git("ls-files", "--stage", "-z")).hexdigest(),
+            "status": hashlib.sha256(git("status", "--porcelain=v1", "--untracked-files=all", "-z")).hexdigest()}
+
+
+def validate_identity(identity):
+    keys = {"repository", "repository_id", "run_id", "attempt", "commit", "host", "sdk"}
+    if not isinstance(identity, dict) or set(identity) != keys or identity["repository"] != "po4yka/veyrandi":
+        raise ValueError("Invalid private CI cache identity.")
+    for key in ("repository_id", "run_id", "attempt"):
+        if not isinstance(identity[key], str) or re.fullmatch(r"[1-9][0-9]*", identity[key]) is None:
+            raise ValueError("Invalid CI run/attempt identity.")
+    for key, length in (("commit", 40), ("host", 64)):
+        if not isinstance(identity[key], str) or re.fullmatch("[0-9a-f]{" + str(length) + "}", identity[key]) is None:
+            raise ValueError("Invalid source or host identity.")
+    sdk = identity["sdk"]
+    if not isinstance(sdk, dict) or set(sdk) != {"xcode", "sdk", "runtime", "arch"} or any(
+        not isinstance(value, str) or not value for value in sdk.values()
+    ):
+        raise ValueError("Invalid SDK identity.")
+
+
+def reject_symlink_ancestors(path):
+    if not path.is_absolute() or ".." in path.parts:
+        raise ValueError("The private cache must use an absolute path without traversal.")
+    for parent in reversed([path, *path.parents]):
+        try:
+            mode = parent.lstat().st_mode
+        except FileNotFoundError:
+            continue
+        if stat.S_ISLNK(mode):
+            raise ValueError("The private cache path cannot contain a symlink ancestor.")
+        if not stat.S_ISDIR(mode):
+            raise ValueError("The private cache path must contain directories only.")
+
+
+def private_directory(path, create=False):
+    reject_symlink_ancestors(path)
+    if create:
+        path.mkdir(mode=0o700, exist_ok=True)
+    metadata = path.stat(follow_symlinks=False)
+    if metadata.st_uid != os.getuid() or stat.S_IMODE(metadata.st_mode) != 0o700:
+        raise ValueError("The private cache directory must be owned by this uid with mode0700.")
+
+
+def cache_path(base, identity, create=False):
+    validate_identity(identity)
+    base = base.expanduser().absolute()
+    reject_symlink_ancestors(base)
+    if create and not base.exists():
+        base.mkdir(mode=0o700, parents=True)
+    private_directory(base)
+    current = base
+    components = [identity["repository_id"], identity["run_id"], identity["attempt"] + "-" + identity["commit"]]
+    for component in components:
+        current = current / component
+        private_directory(current, create=create)
+    return current
+
+
+def cache_owner(path):
+    marker = path / "owner.json"
+    metadata = marker.lstat()
+    if not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != os.getuid():
+        raise ValueError("Invalid private cache owner file.")
+    return json.loads(marker.read_text())
+
+
+def product_state(products):
+    reject_symlink_ancestors(products)
+    if not products.is_dir():
+        raise ValueError("The signed product directory is missing.")
+    files = {}
+    for path in sorted(products.rglob("*")):
+        metadata = path.lstat()
+        if metadata.st_uid != os.getuid():
+            raise ValueError("The signed product has a different owner.")
+        if stat.S_ISLNK(metadata.st_mode):
+            try:
+                path.resolve(strict=True).relative_to(products)
+            except (ValueError, OSError, RuntimeError) as error:
+                raise ValueError("Product framework links must have an internal target.") from error
+            value = b"symlink\0" + os.readlink(path).encode()
+        elif stat.S_ISREG(metadata.st_mode):
+            value = str(stat.S_IMODE(metadata.st_mode)).encode() + b"\0" + path.read_bytes()
+        elif stat.S_ISDIR(metadata.st_mode):
+            value = b"directory\0" + str(stat.S_IMODE(metadata.st_mode)).encode()
+        else:
+            raise ValueError("Unsupported signed product entry.")
+        files[str(path.relative_to(products))] = hashlib.sha256(value).hexdigest()
+    if not files:
+        raise ValueError("The signed product directory is empty.")
+    return files
+
+
+def owned_cache(base, identity):
+    try:
+        cache = cache_path(base, identity)
+    except FileNotFoundError as error:
+        raise ValueError("Current-attempt native products are missing. Re-run all jobs to prepare this attempt; "
+                         "rerunning failed jobs alone cannot reuse a cleaned earlier attempt.") from error
+    owner = cache_owner(cache)
+    if owner.get("format") != 1 or owner.get("identity") != identity or owner.get("uid") != os.getuid():
+        raise ValueError("Private cache owner, host or SDK identity differs.")
+    metadata = cache.stat(follow_symlinks=False)
+    if owner.get("inode") != metadata.st_ino or owner.get("device") != metadata.st_dev:
+        raise ValueError("Private cache directory identity differs.")
+    source = owner.get("source", {})
+    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    if source.get("root") != str(ROOT) or source.get("head") != identity["commit"] or head != identity["commit"]:
+        raise ValueError("Private cache source or dirty index checkout identity differs.")
+    return cache, owner
+
+
+def check_cache(base, identity, products=True):
+    cache, owner = owned_cache(base, identity)
+    if owner.get("source") != source_state():
+        raise ValueError("Private cache source or dirty index state differs.")
+    if products:
+        if "products" not in owner:
+            raise ValueError("The signed product inventory must be sealed before reuse.")
+        relative = pathlib.PurePosixPath(owner["products"]["path"])
+        if relative.is_absolute() or ".." in relative.parts:
+            raise ValueError("Invalid product directory in private cache.")
+        if product_state(cache / relative) != owner["products"]["files"]:
+            raise ValueError("The immutable signed product inventory changed.")
+        if "plan" in owner:
+            if sealed_file(cache, owner["plan"]) != owner["plan"]["sha256"]:
+                raise ValueError("The immutable compiled plan changed.")
+        if "discovery" in owner and sealed_file(cache, owner["discovery"]) != owner["discovery"]["sha256"]:
+            raise ValueError("The immutable compiled discovery changed.")
+    return cache, owner
+
+
+def sealed_file(cache, item):
+    relative = pathlib.PurePosixPath(item["path"])
+    if relative.is_absolute() or ".." in relative.parts:
+        raise ValueError("Invalid sealed metadata path in private cache.")
+    path = cache / relative
+    reject_symlink_ancestors(path.parent)
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("Sealed metadata must be a regular file.")
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def current_identity():
+    identity = {key: os.environ[environment] for key, environment in (
+        ("repository", "GITHUB_REPOSITORY"), ("repository_id", "GITHUB_REPOSITORY_ID"),
+        ("run_id", "GITHUB_RUN_ID"), ("attempt", "GITHUB_RUN_ATTEMPT"), ("commit", "GITHUB_SHA"))}
+    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    xcode = subprocess.check_output(["xcrun", "xcodebuild", "-version"], text=True, timeout=30).strip().splitlines()
+    sdk = subprocess.check_output(["xcrun", "--sdk", "iphonesimulator", "--show-sdk-version"],
+                                  text=True, timeout=30).strip()
+    if head != identity["commit"] or not xcode or xcode[-1] != "Build version 27A266a" or sdk != "27.0" or platform.machine() != "arm64":
+        raise ValueError("CI source, architecture, Xcode or SDK does not match the required configuration.")
+    boot_id = subprocess.check_output(["sysctl", "-n", "kern.bootsessionuuid"], text=True, timeout=30).strip()
+    if not boot_id:
+        raise ValueError("The private runner host identity is unavailable.")
+    identity["host"] = hashlib.sha256((platform.node() + "\0" + boot_id).encode()).hexdigest()
+    identity["sdk"] = {"xcode": "27A266a", "sdk": sdk, "runtime": "24A434", "arch": platform.machine()}
+    validate_identity(identity)
+    return identity
+
+
+def require_gate():
+    if os.environ.get("BUILD_GATE_HELD") != "1" or not os.environ.get("BUILD_GATE_SLOT", "").isdigit():
+        raise ValueError("Invoke this heavy entrypoint through the machine build-gate.")
+
+
+def collect_diagnostics(phase):
+    if phase not in ("compact", "failures"):
+        raise ValueError("Unknown bounded diagnostic collector.")
+    command = [sys.executable, str(ROOT / "tools/export-test-diagnostics.py")]
+    if phase == "failures":
+        command.append("--export-failures")
+    return owned_command(command, timeout=60 if phase == "compact" else 180)
+
+
+def initialize_cache(base, identity):
+    cache = cache_path(base, identity, create=True)
+    current_source = source_state()
+    if current_source["head"] != identity["commit"]:
+        raise ValueError("Private cache source commit differs.")
+    metadata = cache.stat(follow_symlinks=False)
+    owner = {"format": 1, "identity": identity, "uid": os.getuid(), "source": current_source,
+             "inode": metadata.st_ino, "device": metadata.st_dev}
+    with (cache / "owner.json").open("x") as stream:
+        json.dump(owner, stream, indent=2)
+    return cache
+
+
+def purge_cache(base, identity):
+    with defer_phase_deadline(sys.exception()):
+        cache, owner = owned_cache(base, identity)
+        if not shutil.rmtree.avoids_symlink_attacks:
+            raise ValueError("Safe cache removal is unavailable on this interpreter.")
+        descriptor = os.open(cache.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            metadata = os.stat(cache.name, dir_fd=descriptor, follow_symlinks=False)
+            if metadata.st_ino != owner["inode"] or metadata.st_dev != owner["device"] or not stat.S_ISDIR(metadata.st_mode):
+                raise ValueError("Private cache changed before owned cleanup.")
+            shutil.rmtree(cache.name, dir_fd=descriptor)
+        finally:
+            os.close(descriptor)
+        return cache
+
+
+def retain_analysis(base, identity):
+    cache, _owner = owned_cache(base, identity)
+    output = ROOT / ".local-output"
+    for directory in cache.glob("static-analysis.*"):
+        reject_symlink_ancestors(directory)
+        destination = output / directory.name
+        for pattern in ("*.log", "scope/*", "ios/*.log", "ios/scope/*", "host/*.log", "host/scope/*"):
+            for source in directory.glob(pattern):
+                if source.is_symlink():
+                    raise ValueError("Analysis diagnostic must not be a symlink.")
+                if source.is_file():
+                    target = destination / source.relative_to(directory)
+                    reject_symlink_ancestors(target.parent)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    if target.is_symlink():
+                        raise ValueError("Analysis diagnostic destination must not be a symlink.")
+                    shutil.copyfile(source, target)
+
+
+def execution_command(configuration, output, device, lane, expected, result):
+    command = ["xcodebuild", "-jobs", "4", "-xctestrun", str(configuration),
+               "-destination", "platform=iOS Simulator,id=" + device,
+               "-parallel-testing-enabled", "NO", "-derivedDataPath", str(output / "DerivedData"),
+               "-resultBundlePath", str(result)]
+    if re.fullmatch(r"ui-[0-7]", lane) or lane == "ipad":
+        cases = canonical_inventory(expected)
+        response = output / "selectors.txt"
+        with response.open("x") as stream:
+            stream.write("\n".join(UI_BUNDLE + "/" + item["identifier"].removesuffix("()") for item in cases) + "\n")
+        command += ["-only-testing", "@" + str(response)]
+    elif lane in ("unit", "e2e", "snapshot"):
+        bundles = UNIT_BUNDLES if lane == "unit" else {"VeyrandiE2ETests" if lane == "e2e" else "VeyrandiSnapshotTests"}
+        if {item["bundle"] for item in expected} != bundles:
+            raise ValueError("The complete native lane has a different bundle inventory.")
+        command += ["-only-testing:" + name for name in sorted(bundles)]
+    else:
+        raise ValueError("Unknown native CI lane.")
+    return command + ["test-without-building"]
+
+
+def stop_owned_group(process):
+    with defer_phase_deadline(sys.exception()):
+        # start_new_session fixes this group to the direct child's PID; never use our group.
+        group = process.pid
+        if group == os.getpgrp():
+            raise ValueError("Refuse cleanup of the CI parent process group.")
+        pending = []
+        previous = {number: signal.signal(number, lambda number, _frame: pending.append(number))
+                    for number in (signal.SIGINT, signal.SIGTERM)}
+        try:
+            for number, allowance in ((signal.SIGINT, 2), (signal.SIGTERM, 2), (signal.SIGKILL, 1)):
+                try:
+                    os.killpg(group, number)
+                except ProcessLookupError:
+                    break
+                except OSError as error:
+                    error.add_note(f"Owned process-group signal {number} failed for group {group}.")
+                    raise
+                deadline = time.monotonic() + allowance
+                while time.monotonic() < deadline:
+                    process.poll()  # Reap the direct child even while descendants are exiting.
+                    try:
+                        os.killpg(group, 0)
+                    except ProcessLookupError:
+                        break
+                    except OSError as error:
+                        error.add_note(f"Owned process-group liveness probe failed for group {group}.")
+                        raise
+                    time.sleep(min(0.02, max(0, deadline - time.monotonic())))
+                else:
+                    continue
+                break
+            process.wait(timeout=1)
+        except (OSError, subprocess.SubprocessError) as group_error:
+            # Group denial is still a failure; it must not skip reaping our direct child.
+            try:
+                if process.poll() is None:
+                    process.kill()
+                process.wait(timeout=3)
+            except (OSError, subprocess.SubprocessError) as direct_error:
+                group_error.add_note("Direct child reaping also failed: " + str(direct_error))
+            if pending:
+                cancellation = CIInterrupted(pending[0])
+                cancellation.add_note("Owned process-group cleanup also failed: " + str(group_error))
+                for note in getattr(group_error, "__notes__", []):
+                    cancellation.add_note(note)
+                raise cancellation from group_error
+            raise
+        finally:
+            for number, handler in previous.items():
+                signal.signal(number, handler)
+        if pending:
+            raise CIInterrupted(pending[0])
+
+
+def owned_command(command, *, environment=None, stdout=None, stderr=None, timeout=None):
+    process = None
+    error = None
+    try:
+        with owned_creation_receipt():
+            process = subprocess.Popen(command, cwd=ROOT, stdout=stdout, stderr=stderr,
+                                       env=environment, start_new_session=True)
+        return process.wait(timeout=timeout)
+    except BaseException as caught:
+        error = caught
+        raise
+    finally:
+        try:
+            if process is not None:
+                stop_owned_group(process)
+        except BaseException as cleanup_error:
+            if error is None or (isinstance(cleanup_error, CIInterrupted) and not isinstance(error, CIInterrupted)):
+                raise
+            error.add_note("Owned command cleanup failed: " + str(cleanup_error))
+            for note in getattr(cleanup_error, "__notes__", []):
+                error.add_note(note)
+
+
+def logged(command, path, environment=None):
+    with path.open("w") as stream:
+        code = owned_command(command, stdout=stream, stderr=subprocess.STDOUT, environment=environment)
+    if code:
+        with path.open("rb") as stream:
+            stream.seek(max(0, path.stat().st_size - 16384))
+            print(stream.read().decode(errors="replace"), file=sys.stderr)
+    return code
+
+
+def cached_plan(cache, owner):
+    if "plan" not in owner:
+        raise ValueError("The immutable compiled plan is missing. Re-run all jobs.")
+    if sealed_file(cache, owner["plan"]) != owner["plan"]["sha256"]:
+        raise ValueError("The immutable compiled plan changed.")
+    plan = json.loads((cache / owner["plan"]["path"]).read_text())
+    if coverage_plan(plan["inventory"]) != plan:
+        raise ValueError("The compiled plan does not preserve its exact discovered inventory.")
+    return plan
+
+
+def prepare(base, identity):
+    require_gate()
+    cache, owner = check_cache(base, identity, products=False)
+    if "products" in owner:
+        raise ValueError("Preserve the existing signed products; re-run all jobs for a new attempt.")
+    analysis = list(cache.glob("static-analysis.*"))
+    if len(analysis) != 1:
+        raise ValueError("Preparation requires this attempt's single fresh semantic analysis directory.")
+    derived = analysis[0] / "DerivedData"
+    reject_symlink_ancestors(derived)
+    if not derived.is_dir():
+        raise ValueError("The fresh analysis DerivedData is missing.")
+    try:
+        with OwnedSimulator(identity, ROOT / ".local-output/ci-device", "prepare") as simulator:
+            common = ["xcodebuild", "-jobs", "4", "-destination", "platform=iOS Simulator,id=" + simulator.device,
+                      "-parallel-testing-enabled", "NO"]
+            build = common + ["-project", str(ROOT / "Veyrandi.xcodeproj"), "-scheme", "Veyrandi",
+                              "-configuration", "Debug", "-disableAutomaticPackageResolution",
+                              "-onlyUsePackageVersionsFromResolvedFile", "-derivedDataPath", str(derived),
+                              "CODE_SIGNING_ALLOWED=YES", "CODE_SIGN_IDENTITY=-", "DEVELOPMENT_TEAM=", "build-for-testing"]
+            if logged(build, ROOT / ".local-output/ci-signed-build.log"):
+                raise ValueError("The current signed build-for-testing failed.")
+            products = derived / "Build/Products"
+            masters = list(products.glob("*.xctestrun"))
+            if len(masters) != 1:
+                raise ValueError("Expected exactly one current signed xctestrun configuration.")
+            master = masters[0]
+            # This validates the actual master without changing its environment or Products.
+            child = ROOT / ".local-output/ci-prepare"
+            child.mkdir(mode=0o700)
+            configure_run(master, child / "execution.xctestrun", child / "snapshot-diffs", "unit", "")
+            before = product_state(products)
+            raw_path = cache / "discovery.json"
+            command = common + ["-xctestrun", str(master), "-derivedDataPath", str(cache / "EnumerationData"),
+                                "-enumerate-tests", "-test-enumeration-style", "flat",
+                                "-test-enumeration-format", "json", "-test-enumeration-output-path", str(raw_path),
+                                "test-without-building"]
+            if logged(command, ROOT / ".local-output/ci-enumeration.log"):
+                raise ValueError("The current compiled SDK discovery failed.")
+            if product_state(products) != before:
+                raise ValueError("SDK discovery changed the immutable signed products.")
+            entries = decode_discovery(json.loads(raw_path.read_text()))
+            plan = coverage_plan(entries)
+            write_plan(plan, cache / "plan")
+            check_cache(base, identity, products=False)
+            owner.update(products={"path": str(products.relative_to(cache)), "files": before},
+                         master=str(master.relative_to(cache)))
+            for name, path in (("plan", cache / "plan/plan.json"), ("discovery", raw_path)):
+                owner[name] = {"path": str(path.relative_to(cache)), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+            write_json(cache / "owner.json", owner)
+            check_cache(base, identity)
+    except BaseException as error:
+        try:
+            retain_analysis(base, identity)
+            retain_facts(cache)
+        except Exception as retention_error:
+            error.add_note("Diagnostic retention also failed: " + str(retention_error))
+        raise
+    else:
+        retain_analysis(base, identity)
+        retain_facts(cache)
+
+
+def retain_facts(cache):
+    output = ROOT / ".local-output/ci-facts"
+    reject_symlink_ancestors(output)
+    output.mkdir(mode=0o700, parents=True, exist_ok=True)
+    for pattern in ("plan/plan.json", "discovery.json", "results/*.json"):
+        for source in cache.glob(pattern):
+            reject_symlink_ancestors(source.parent)
+            if source.is_symlink() or not source.is_file():
+                raise ValueError("Compiled diagnostic facts must be regular files.")
+            destination = output / source.relative_to(cache)
+            reject_symlink_ancestors(destination.parent)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            if destination.is_symlink():
+                raise ValueError("Compiled diagnostic fact destination must be a regular file.")
+            shutil.copyfile(source, destination)
+
+
+def execute(base, identity, lane):
+    require_gate()
+    cache, owner = check_cache(base, identity)
+    plan = cached_plan(cache, owner)
+    jobs = {item["id"]: item["inventory"] for item in plan["batches"]} | plan["lanes"]
+    if lane not in jobs:
+        raise ValueError("Unknown native CI lane.")
+    relative = pathlib.PurePosixPath(owner["master"])
+    if relative.is_absolute() or ".." in relative.parts:
+        raise ValueError("Invalid master execution configuration path.")
+    master = cache / relative
+    if not master.is_relative_to(cache / owner["products"]["path"]) or master.is_symlink():
+        raise ValueError("The master execution configuration must stay inside signed Products.")
+    output = ROOT / (".local-output/ci-child-" + lane)
+    reject_symlink_ancestors(output)
+    output.mkdir(mode=0o700)
+    private_directory(output)
+    expected = jobs[lane]
+    write_json(output / "expected.json", expected)
+    receipt = {"id": lane, "exit_code": 1}
+    original_error = None
+    try:
+        with OwnedSimulator(identity, ROOT / ".local-output/ci-device", lane) as simulator:
+            profile = ""
+            if lane == "snapshot":
+                profile = subprocess.check_output([sys.executable, "tools/snapshot_environment.py", simulator.device,
+                                                   "--require-baselines"], cwd=ROOT, text=True).strip()
+            configuration = output / "execution.xctestrun"
+            configure_run(master, configuration, output / "snapshot-diffs",
+                          "ui" if lane.startswith("ui-") else lane, profile)
+            result = ROOT / (".local-output/tests-" + lane + "-" + str(uuid.uuid4()) + ".xcresult")
+            command = execution_command(configuration, output, simulator.device, lane, expected, result)
+            receipt["exit_code"] = logged(command, ROOT / ".local-output/test-ios.log",
+                                          dict(os.environ, TZ="UTC"))
+            for section in ("summary", "tests"):
+                path = result.with_name(result.stem + "-" + section + ".json")
+                code = logged(["xcrun", "xcresulttool", "get", "test-results", section, "--path", str(result)], path)
+                if code:
+                    raise ValueError("SDK " + section + " extraction failed.")
+                receipt[section] = json.loads(path.read_text())
+            load_verifier().verify("ui" if lane.startswith("ui-") else lane,
+                                   receipt["summary"], receipt["tests"], expected)
+            if receipt["exit_code"]:
+                raise ValueError("The native command failed despite its reported result leaves.")
+        check_cache(base, identity)
+    except BaseException as error:
+        original_error = error
+        receipt["exit_code"] = getattr(error, "code", receipt["exit_code"] or 1)
+        receipt["error"] = str(error)
+        raise
+    finally:
+        try:
+            write_json(output / "receipt.json", receipt)
+            owned_cache(base, identity)
+            results = cache / "results"
+            reject_symlink_ancestors(results)
+            results.mkdir(mode=0o700, exist_ok=True)
+            with (results / (lane + ".json")).open("x") as stream:
+                json.dump(receipt, stream, indent=2)
+        except Exception as retention_error:
+            if original_error is None:
+                raise
+            original_error.add_note("Result receipt retention also failed: " + str(retention_error))
+
+
+def finalize(base, identity):
+    require_gate()
+    cache, owner = owned_cache(base, identity)
+    try:
+        retain_analysis(base, identity)
+        retain_facts(cache)
+        check_cache(base, identity)
+        plan = cached_plan(cache, owner)
+        for name in ("SOURCE", "PREPARE", "NATIVE"):
+            if os.environ.get("VEYRANDI_" + name + "_RESULT") != "success":
+                raise ValueError("A required workflow job did not succeed: " + name.lower())
+        count = aggregate(plan, cache / "results")
+        print(f"Verified all twelve compiled result inventories: {count} passed leaves.")
+    finally:
+        purge_cache(base, identity)
+
+
+def record_candidates(identity):
+    require_gate()
+    if os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch" or os.environ.get("VEYRANDI_RECORD_REQUEST") != "true":
+        raise ValueError("Snapshot candidate recording requires the explicit dispatch input.")
+    with OwnedSimulator(identity, ROOT / ".local-output/ci-device", "snapshot") as simulator:
+        code = owned_command(["./tools/record-snapshots.sh"],
+                             environment=dict(os.environ, VEYRANDI_SIMULATOR_ID=simulator.device))
+        if code:
+            raise ValueError("Explicit candidate recording did not satisfy its recording verifier.")
+    print("Snapshot candidates created for review; no normal comparison acceptance is claimed.")
+
+
+def cleanup_device(identity):
+    output = ROOT / ".local-output/ci-device"
+    reject_symlink_ancestors(output)
+    path = output / "device.json"
+    if not path.exists():
+        return
+    metadata = path.lstat()
+    if not stat.S_ISREG(metadata.st_mode) or metadata.st_uid != os.getuid():
+        raise ValueError("The saved Simulator owner must be a regular owned file.")
+    owner = json.loads(path.read_text())
+    if owner.get("identity") != identity or owner.get("checkout") != str(ROOT) or owner.get("uid") != os.getuid() or owner.get("created") is not True:
+        raise ValueError("The saved Simulator belongs to another job, host or checkout.")
+    if owner.get("device_deleted"):
+        return
+    device = owner["device"]
+    uuid.UUID(device)
+    simulator = OwnedSimulator(identity, output, owner["lane"])
+    inventory = json.loads(simulator.command("list", "devices", "--json"))["devices"]
+    matches = [(runtime, item) for runtime, devices in inventory.items() for item in devices if item["udid"] == device]
+    if not matches:
+        owner.update(device_deleted=True, lease_held=False, finished=time.time())
+        write_json(path, owner)
+        return
+    if len(matches) != 1 or matches[0][0] != owner["runtime"] or matches[0][1]["name"] != owner["name"] or matches[0][1]["deviceTypeIdentifier"] != owner["device_type"]:
+        raise ValueError("The saved Simulator UUID now has a different owner or configuration.")
+    lock = pathlib.Path("/tmp") / f"veyrandi-simulator-{os.getuid()}-{device}.lock"
+    descriptor = os.open(lock, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+    try:
+        metadata = os.fstat(descriptor)
+        if metadata.st_uid != os.getuid() or not stat.S_ISREG(metadata.st_mode):
+            raise ValueError("Saved Simulator lease has an invalid owner or type.")
+        fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BaseException:
+        os.close(descriptor)
+        raise
+    simulator.device, simulator.owner, simulator.lease, simulator.created = device, owner, descriptor, True
+    simulator.owner["lease_held"] = True
+    simulator.close()
+
+
+def configure_run(master, output, artifacts, lane, profile):
+    master = master.absolute()
+    output = output.absolute()
+    artifacts = artifacts.absolute()
+    reject_symlink_ancestors(master.parent)
+    private_directory(output.parent)
+    reject_symlink_ancestors(artifacts)
+    if master.is_symlink() or not master.is_file():
+        raise ValueError("The master execution configuration must be a regular file.")
+    if output.is_relative_to(master.parent) or artifacts.is_relative_to(master.parent):
+        raise ValueError("Child configuration and artifacts must stay outside shared Products.")
+    if not artifacts.is_relative_to(output.parent) or artifacts == output.parent:
+        raise ValueError("Snapshot artifacts must stay inside the owned child directory.")
+    profiles = json.loads((ROOT / "config/snapshot-environments.json").read_text())
+    if (lane in ("all", "snapshot") and profile not in profiles) or (profile and profile not in profiles):
+        raise ValueError("Snapshot comparison requires an explicit registered profile.")
+    configuration = plistlib.loads(master.read_bytes())
+    if not isinstance(configuration, dict) or set(configuration) != ALL_BUNDLES | {"__xctestrun_metadata__"}:
+        raise ValueError("Unsupported xctestrun format or target inventory.")
+    metadata = configuration["__xctestrun_metadata__"]
+    if not isinstance(metadata, dict) or type(metadata.get("FormatVersion")) is not int or metadata["FormatVersion"] != 1:
+        raise ValueError("Unsupported xctestrun format; the qualified producer uses format1.")
+    fields = {"SNAPSHOT_ARTIFACTS", "VEYRANDI_RECORD_SNAPSHOTS", "VEYRANDI_SNAPSHOT_PROFILE"}
+    for name in ALL_BUNDLES:
+        target = configuration[name]
+        if not isinstance(target, dict) or not isinstance(target.get("EnvironmentVariables"), dict):
+            raise ValueError("The declared test environment is missing.")
+        environment = target["EnvironmentVariables"]
+        if not fields.issubset(environment) or any(not isinstance(value, str) for value in environment.values()):
+            raise ValueError("The three declared test environment fields are required.")
+        if target.get("OnlyTestIdentifiers") or target.get("SkipTestIdentifiers"):
+            raise ValueError("The master must contain unfiltered complete test targets.")
+        environment.update(SNAPSHOT_ARTIFACTS=str(artifacts), VEYRANDI_RECORD_SNAPSHOTS="0",
+                           VEYRANDI_SNAPSHOT_PROFILE=profile)
+
+    def expand(value):
+        if isinstance(value, str):
+            return value.replace("__TESTROOT__", str(master.parent))
+        if isinstance(value, list):
+            return [expand(item) for item in value]
+        if isinstance(value, dict):
+            return {key: expand(item) for key, item in value.items()}
+        return value
+
+    data = plistlib.dumps(expand(configuration))
+    artifacts.mkdir(mode=0o700, parents=True, exist_ok=True)
+    private_directory(artifacts)
+    with output.open("xb") as stream:
+        stream.write(data)
+
+
+class OwnedSimulator:
+    """Hold one fresh CI device and its lease for the whole native operation."""
+
+    def __init__(self, identity, output, lane):
+        validate_identity(identity)
+        self.identity, self.output, self.lane = identity, output.absolute(), lane
+        self.device = None
+        self.lease = None
+        self.created = False
+        self.owner = {"identity": identity, "uid": os.getuid(), "checkout": str(ROOT),
+                      "lane": lane, "pid": os.getpid(), "started": time.time(), "lease_held": False}
+
+    def save(self):
+        write_json(self.output / "device.json", self.owner)
+
+    def command(self, *arguments, timeout=30):
+        return subprocess.check_output(["xcrun", "simctl", *arguments], text=True,
+                                       stderr=subprocess.STDOUT, timeout=timeout)
+
+    def __enter__(self):
+        reject_symlink_ancestors(self.output)
+        self.output.mkdir(mode=0o700, parents=True)
+        private_directory(self.output)
+        # Inventory first, before creating or changing any device.
+        json.loads(self.command("list", "devices", "available", "--json"))
+        runtimes = json.loads(self.command("list", "runtimes", "--json"))["runtimes"]
+        matches = [item for item in runtimes if item.get("identifier") == RUNTIME
+                   and item.get("isAvailable") and item.get("buildversion") == "24A434"
+                   and item.get("version") == "27.0"]
+        if len(matches) != 1:
+            raise ValueError("Required exact iOS27 runtime is unavailable.")
+        device_type = IPAD_TYPE if self.lane == "ipad" else PHONE_TYPE
+        if device_type not in {item["identifier"] for item in matches[0]["supportedDeviceTypes"]}:
+            raise ValueError("Required device type is unavailable on the exact runtime.")
+        name = "Veyrandi CI " + self.identity["run_id"] + "-" + self.identity["attempt"] + " " + str(uuid.uuid4())
+        try:
+            with owned_creation_receipt():
+                self.device = self.command("create", name, device_type, RUNTIME).strip()
+                uuid.UUID(self.device)
+                self.created = True
+                self.owner.update(created=True, device=self.device, name=name, runtime=RUNTIME, device_type=device_type)
+                self.save()
+            lock = pathlib.Path("/tmp") / f"veyrandi-simulator-{os.getuid()}-{self.device}.lock"
+            descriptor = os.open(lock, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+            try:
+                metadata = os.fstat(descriptor)
+                if metadata.st_uid != os.getuid() or not stat.S_ISREG(metadata.st_mode):
+                    raise ValueError("The fresh Simulator lease has an invalid owner or type.")
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BaseException:
+                os.close(descriptor)
+                raise
+            self.lease = descriptor
+            self.owner["lease_held"] = True
+            os.ftruncate(descriptor, 0)
+            os.write(descriptor, json.dumps(self.owner).encode())
+            self.boot()
+        except BaseException as error:
+            try:
+                self.close(error)
+            except CIInterrupted as cancellation:
+                raise cancellation from error
+            except BaseException as cleanup_error:
+                error.add_note("Owned fresh-device cleanup also reported: " + str(cleanup_error))
+            raise
+        return self
+
+    def boot(self):
+        self.command("boot", self.device)
+        self.command("bootstatus", self.device, "-b", timeout=600)
+        if self.lane == "ipad":
+            self.command("ui", self.device, "appearance", "dark")
+        else:
+            self.prime_phone()
+
+    def prime_phone(self):
+        self.command("launch", self.device, "com.apple.Preferences")
+        try:
+            with (self.output / "preflight-phone-appearance.log").open("w") as stream:
+                for appearance in ("dark", "light"):
+                    self.command("ui", self.device, "appearance", appearance)
+                    actual = self.command("ui", self.device, "appearance").strip()
+                    stream.write(f"{appearance}: {actual}\n")
+                    self.command("io", self.device, "screenshot",
+                                 str(self.output / f"preflight-phone-appearance-{appearance}.png"))
+                    if actual != appearance:
+                        raise ValueError("Owned phone appearance getter did not reach " + appearance + ".")
+        finally:
+            self.command("terminate", self.device, "com.apple.Preferences")
+
+    def close(self, original_error=None):
+        with defer_phase_deadline(original_error):
+            if not self.created:
+                return
+            errors = []
+            deleted = False
+            attempt = {"started": time.time()}
+            pending = []
+            handlers = {number: signal.getsignal(number) for number in (signal.SIGINT, signal.SIGTERM)}
+            for number in handlers:
+                signal.signal(number, lambda value, _frame: pending.append(value))
+            try:
+                try:
+                    inventory = json.loads(self.command("list", "devices", "--json"))["devices"]
+                    matches = [(runtime, item) for runtime, devices in inventory.items()
+                               for item in devices if item["udid"] == self.device]
+                    if not matches:
+                        deleted = True
+                    elif len(matches) != 1 or matches[0][0] != self.owner["runtime"] or matches[0][1]["name"] != self.owner["name"] or matches[0][1]["deviceTypeIdentifier"] != self.owner["device_type"]:
+                        raise ValueError("The owned Simulator identity changed before cleanup.")
+                    else:
+                        attempt["observed_state"] = matches[0][1]["state"]
+                        operations = [] if matches[0][1]["state"] == "Shutdown" else [("shutdown", 30)]
+                        for operation, timeout in operations + [("delete", 45)]:
+                            try:
+                                self.command(operation, self.device, timeout=timeout)
+                                if operation == "delete":
+                                    deleted = True
+                            except (OSError, subprocess.SubprocessError) as error:
+                                errors.append(f"Owned {operation} failed: {error}")
+                except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as error:
+                    errors.append("Cannot confirm owned-device cleanup: " + str(error))
+            finally:
+                if self.lease is not None:
+                    os.close(self.lease)
+                self.lease = None
+                self.created = False
+                attempt.update(finished=time.time(), device_deleted=deleted, errors=errors)
+                self.owner.setdefault("cleanup_attempts", []).append(attempt)
+                self.owner.update(lease_held=False, device_deleted=deleted, finished=time.time(),
+                                  cleanup_errors=self.owner.get("cleanup_errors", []) + errors)
+                try:
+                    self.save()
+                finally:
+                    for number, handler in handlers.items():
+                        signal.signal(number, handler)
+            if pending:
+                raise CIInterrupted(pending[-1])
+            if errors:
+                raise ValueError("; ".join(errors))
+
+    def __exit__(self, _kind, error, _traceback):
+        try:
+            self.close(error)
+        except CIInterrupted:
+            raise
+        except Exception as cleanup_error:
+            if error is None:
+                raise
+            error.add_note("Owned Simulator cleanup also failed: " + str(cleanup_error))
+        return False
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    subparsers = parser.add_subparsers(dest="command", required=True)
+    for name in ("partition", "plan", "decode"):
+        part = subparsers.add_parser(name, help="Plan normalized compiled leaf identities.")
+        part.add_argument("inventory", type=pathlib.Path)
+        part.add_argument("output", type=pathlib.Path)
+    collect = subparsers.add_parser("aggregate", help="Verify recorded complete result inventories.")
+    collect.add_argument("plan", type=pathlib.Path)
+    collect.add_argument("results", type=pathlib.Path)
+    configuration = subparsers.add_parser("configure-run", help="Create owned normal execution metadata.")
+    for name in ("master", "output", "artifacts"):
+        configuration.add_argument("--" + name, type=pathlib.Path, required=True)
+    configuration.add_argument("--lane", choices=("all", "unit", "ui", "ipad", "e2e", "snapshot"), required=True)
+    configuration.add_argument("--profile", default="")
+    identity_command = subparsers.add_parser("identity", help="Bind this CI job to its actual source and private host.")
+    identity_command.add_argument("--output", type=pathlib.Path, required=True)
+    phase_command = subparsers.add_parser("run-phase", help="Bound admitted source, Release or semantic work.")
+    phase_command.add_argument("--phase", choices=("source", "release", "semantic"), required=True)
+    phase_command.add_argument("phase_command", nargs=argparse.REMAINDER)
+    diagnostic_command = subparsers.add_parser("collect-diagnostics")
+    diagnostic_command.add_argument("--phase", choices=("compact", "failures"), required=True)
+    for name in ("cache-init", "cache-check", "cache-purge", "cache-seal", "initialize", "retain-analysis",
+                 "prepare", "execute", "finalize", "record", "cleanup-device"):
+        cache = subparsers.add_parser(name)
+        cache.add_argument("--identity", type=pathlib.Path, required=True)
+        cache.add_argument("--cache-base", type=pathlib.Path,
+                           default=pathlib.Path.home() / "Library/Caches/dev.po4yka.veyrandi/ci")
+        if name == "cache-seal":
+            cache.add_argument("--products", type=pathlib.Path, required=True)
+        if name == "execute":
+            cache.add_argument("--lane", choices=tuple(f"ui-{index}" for index in range(BATCH_COUNT)) +
+                               ("unit", "e2e", "snapshot", "ipad"), required=True)
+    arguments = parser.parse_args()
+    try:
+        if arguments.command == "decode":
+            entries = decode_discovery(json.loads(arguments.inventory.read_text()))
+            with arguments.output.open("x") as stream:
+                json.dump(entries, stream, indent=2)
+        elif arguments.command in ("partition", "plan"):
+            entries = json.loads(arguments.inventory.read_text())
+            plan = partition(entries) if arguments.command == "partition" else coverage_plan(entries)
+            write_plan(plan, arguments.output)
+        elif arguments.command == "aggregate":
+            count = aggregate(json.loads(arguments.plan.read_text()), arguments.results)
+            print(f"Verified complete recorded result inventories: {count} passed leaves across twelve jobs.")
+        elif arguments.command == "configure-run":
+            configure_run(arguments.master, arguments.output, arguments.artifacts, arguments.lane, arguments.profile)
+        elif arguments.command == "identity":
+            output = arguments.output.absolute()
+            if not output.is_relative_to(ROOT / ".local-output"):
+                raise ValueError("CI context must stay in current checkout diagnostics.")
+            reject_symlink_ancestors(output.parent)
+            output.parent.mkdir(parents=True, exist_ok=True)
+            with output.open("x") as stream:
+                json.dump(current_identity(), stream, indent=2)
+        elif arguments.command == "run-phase":
+            signal.signal(signal.SIGINT, cancel)
+            signal.signal(signal.SIGTERM, cancel)
+            command = arguments.phase_command
+            return run_phase(arguments.phase, command[1:] if command[:1] == ["--"] else command)
+        elif arguments.command == "collect-diagnostics":
+            signal.signal(signal.SIGINT, cancel)
+            signal.signal(signal.SIGTERM, cancel)
+            return collect_diagnostics(arguments.phase)
+        elif arguments.command in ("prepare", "execute", "finalize", "record", "cleanup-device"):
+            phase = {"prepare": "prepare", "execute": "native", "finalize": "finalize", "record": "record"}.get(arguments.command)
+            if phase is not None:
+                signal.signal(signal.SIGINT, cancel)
+                signal.signal(signal.SIGTERM, cancel)
+            with admitted_phase(phase) if phase is not None else contextlib.nullcontext():
+                identity = json.loads(arguments.identity.read_text())
+                if identity != current_identity():
+                    raise ValueError("This job's source, host or SDK context differs from its saved identity.")
+                if arguments.command == "prepare":
+                    prepare(arguments.cache_base, identity)
+                elif arguments.command == "execute":
+                    execute(arguments.cache_base, identity, arguments.lane)
+                elif arguments.command == "finalize":
+                    finalize(arguments.cache_base, identity)
+                elif arguments.command == "record":
+                    record_candidates(identity)
+                else:
+                    cleanup_device(identity)
+        elif arguments.command.startswith("cache-") or arguments.command in ("initialize", "retain-analysis"):
+            identity = json.loads(arguments.identity.read_text())
+            if arguments.command in ("initialize", "retain-analysis") and identity != current_identity():
+                raise ValueError("This job's source, host or SDK context differs from its saved identity.")
+            if arguments.command in ("cache-init", "initialize"):
+                cache = initialize_cache(arguments.cache_base, identity)
+                if arguments.command == "initialize":
+                    if any(char in str(cache) for char in "\r\n"):
+                        raise ValueError("CI environment paths must not contain line breaks.")
+                    with open(os.environ["GITHUB_ENV"], "a") as stream:
+                        stream.write("VEYRANDI_ANALYSIS_OUTPUT_ROOT=" + str(cache) + "\n")
+            elif arguments.command == "retain-analysis":
+                retain_analysis(arguments.cache_base, identity)
+                return 0
+            else:
+                if arguments.command == "cache-purge":
+                    cache, owner = owned_cache(arguments.cache_base, identity)
+                else:
+                    cache, owner = check_cache(arguments.cache_base, identity, products=arguments.command != "cache-seal")
+                if arguments.command == "cache-seal":
+                    if "products" in owner:
+                        raise ValueError("Preserve the existing signed product seal.")
+                    products = arguments.products.absolute()
+                    relative = products.relative_to(cache)
+                    owner["products"] = {"path": str(relative), "files": product_state(products)}
+                    write_json(cache / "owner.json", owner)
+                elif arguments.command == "cache-purge":
+                    purge_cache(arguments.cache_base, identity)
+            print(json.dumps({"cache": str(cache)}))
+        return 0
+    except CIInterrupted as error:
+        print(str(error), file=sys.stderr)
+        for note in getattr(error, "__notes__", []):
+            print(note, file=sys.stderr)
+        return error.code
+    except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as error:
+        print(f"CI native execution failed: {error}", file=sys.stderr)
+        for note in getattr(error, "__notes__", []):
+            print(note, file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

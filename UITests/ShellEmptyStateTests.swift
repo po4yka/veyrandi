@@ -1,69 +1,83 @@
 import XCTest
 
-/// Reaches and reads the longest native empty-state text at the largest accessibility text size.
+/// Reaches and reads the current native no-result and no-budget phrases at the largest accessibility text size.
 @MainActor
 final class ShellEmptyStateTests: XCTestCase {
-    func testLongestEnglishEmptyStateTitleIsFullyRendered() async throws {
+    func testEnglishNoMatchingRecordsIsFullyRendered() async throws {
         try await assertRootTitle(
-            .transactions, arguments: ShellLaunch.english, title: "Transactions are not available yet",
-            description: "Nothing is stored or shown here yet.", language: "en-US")
+            .transactions, arguments: ShellLaunch.english, title: "No matching records", language: "en-US")
     }
 
-    func testLongestRussianEmptyStateTitleIsFullyRendered() async throws {
+    func testRussianNoBudgetRecordsIsFullyRendered() async throws {
         try await assertRootTitle(
-            .planning, arguments: ShellLaunch.russian, title: "Планирование пока недоступно",
-            description: "Здесь пока ничего не хранится и не показывается.", language: "ru-RU")
+            .planning, arguments: ShellLaunch.russian, title: "Бюджеты ещё не созданы", language: "ru-RU")
     }
 
     private func assertRootTitle(
-        _ root: ShellRoot, arguments: [String], title: String, description: String, language: String
+        _ root: ShellRoot, arguments: [String], title: String, language: String
     ) async throws {
         let device = XCUIDevice.shared
-        let originalAppearance = device.appearance
-        addTeardownBlock {
-            device.appearance = originalAppearance
+        let systemAppearance = try ShellSystemAppearance()
+        defer {
+            systemAppearance.restore()
             restoreShellPortrait()
-            XCTAssertEqual(device.appearance, originalAppearance)
         }
         restoreShellPortrait()
         for appearance in [XCUIDevice.Appearance.dark, .light] {
             device.orientation = .portrait
-            let app = launchShell(arguments + ShellLaunch.largestText)
+            try systemAppearance.set(appearance)
+            let app = await launchAcceptedShell(arguments + ShellLaunch.largestText)
             selectShellRoot(root, in: app)
-            device.appearance = appearance
-            XCTAssertEqual(device.appearance, appearance)
-            let ready = try await waitForShellCanvas(in: app.shellText(root.emptyIdentifier), appearance: appearance)
+            let ready = try await waitForShellCanvas(
+                in: app.shellElement(root.acceptedContentIdentifier), appearance: appearance)
             XCTAssertTrue(ready, "The real foreground root canvas must reach the requested appearance.")
             for landscape in [false, true] {
                 device.orientation = landscape ? .landscapeLeft : .portrait
                 XCTAssertTrue(waitForShellWindow(in: app, landscape: landscape))
                 XCTAssertTrue(shellTabButton(root, in: app).isSelected, "Rotation must keep the selected root.")
-                let message = app.shellText(root.emptyIdentifier)
+                let message = app.staticTexts[title].firstMatch
                 XCTAssertTrue(message.waitForExistence(timeout: shellTimeout))
                 XCTAssertEqual(message.label, title)
-                let nativeScroll = app.scrollViews.containing(.staticText, identifier: root.emptyIdentifier).firstMatch
+                let nativeScroll = app.collectionViews.matching(identifier: root.acceptedContentIdentifier).firstMatch
                 let scroll = nativeScroll.exists ? nativeScroll : nil
                 let titleViewport = try revealRootText(message, in: scroll, app: app)
-                let iconName = root == .planning ? "calendar.badge.clock" : "list.bullet.rectangle"
-                let content = try shellRenderedContent(
-                    anchor: root.emptyIdentifier, description: description, iconName: iconName, app: app)
                 attachRootScreen(
-                    named: "Longest \(language) title \(appearance) \(landscape ? "landscape" : "portrait")")
+                    named: "Current \(language) empty state \(appearance) \(landscape ? "landscape" : "portrait")")
+                let iconFrame =
+                    root == .transactions ? try unavailableTitleIconFrame(message, root: root, in: app) : nil
                 try assertRenderedShellText(
-                    message, iconFrame: content.iconFrame, equals: title, language: language, appearance: appearance,
+                    message, iconFrame: iconFrame, equals: title, language: language, appearance: appearance,
                     viewport: titleViewport)
-                let descriptionViewport = try revealRootText(content.description, in: scroll, app: app)
-                XCTAssertEqual(content.description.label, description)
-                attachRootScreen(
-                    named: "Longest \(language) description \(appearance) \(landscape ? "landscape" : "portrait")")
-                try assertRenderedShellText(
-                    content.description, iconFrame: nil, equals: description, language: language,
-                    appearance: appearance, viewport: descriptionViewport
-                )
                 XCTAssertTrue(shellTabButton(root, in: app).isSelected, "Scrolling must keep the selected root.")
             }
             app.terminate()
         }
+    }
+
+    /// The native unavailable Label combines its decorative magnifier and complete title in one AX crop.
+    private func unavailableTitleIconFrame(
+        _ title: XCUIElement, root: ShellRoot, in app: XCUIApplication
+    ) throws -> CGRect {
+        let containers = app.collectionViews.matching(identifier: root.acceptedContentIdentifier)
+            .allElementsBoundByAccessibilityElement
+        let container = try XCTUnwrap(
+            containers.count == 1 ? containers.first : nil, "The selected native result collection must be unique.")
+        let candidates = container.images.allElementsBoundByAccessibilityElement
+        let matches = candidates.filter { $0.identifier == "magnifyingglass" || $0.label == "magnifyingglass" }
+        let geometry = XCTAttachment(
+            string: "root: \(root.acceptedContentIdentifier); content: \(container.frame); title: \(title.frame); "
+                + "native images: \(candidates.map { "\($0.identifier) \($0.label) \($0.frame)" })\n"
+                + container.debugDescription)
+        geometry.name = "Native unavailable title decorative image"
+        geometry.lifetime = .keepAlways
+        add(geometry)
+        XCTAssertEqual(matches.count, 1, "The unavailable content must expose one exact native magnifyingglass image.")
+        let icon = try XCTUnwrap(matches.count == 1 ? matches.first : nil)
+        let frame = icon.frame
+        return try XCTUnwrap(
+            !frame.isEmpty && !frame.isInfinite && !frame.isNull
+                && container.frame.contains(frame) && title.frame.contains(frame) ? frame : nil,
+            "The measured decorative image must lie inside the native content and complete title crop.")
     }
 
     /// Reaches the native text and returns the unobscured viewport for the complete rendered-phrase check.

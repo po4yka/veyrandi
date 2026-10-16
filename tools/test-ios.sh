@@ -39,8 +39,8 @@ case "$lane" in
         -only-testing:VeyrandiUITests/ShellAddInkTests
         -only-testing:VeyrandiUITests/ShellEmptyStateTests
         -only-testing:VeyrandiUITests/ShellOrientationTests/testRotationFixturesReturnToPortraitAfterEverySupportedPose
-        -only-testing:VeyrandiUITests/ShellSheetTests/testAddMessageStaysInsideTheSheetAtTheLargestTextSize
-        -only-testing:VeyrandiUITests/ShellSheetTests/testRussianAddMessageStaysInsideTheSheetAtTheLargestTextSize
+        -only-testing:VeyrandiUITests/ShellSheetTests/testManualChooserTextStaysInsideTheSheetAtTheLargestTextSize
+        -only-testing:VeyrandiUITests/ShellSheetTests/testRussianManualChooserTextStaysInsideTheSheetAtTheLargestTextSize
     ) ;;
     e2e) selection+=(-only-testing:VeyrandiE2ETests) ;;
     snapshot) selection+=(-only-testing:VeyrandiSnapshotTests) ;;

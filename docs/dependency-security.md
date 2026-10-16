@@ -67,7 +67,7 @@ dispatch. All of its jobs use GitHub-hosted Linux runners.
 npm audit checks the whole lock without installation or package scripts.
 High or Critical advisories fail the job except the specific owner-accepted
 advisory below. It replaces PR dependency review: a new high or critical advisory fails the PR, push, and daily runs.
-actionlint validates syntax; zizmor checks workflows and Dependabot offline.
+actionlint validates syntax; zizmor checks workflows, composite actions and Dependabot offline.
 gitleaks scans the full Git history with the default rules and
 `.gitleaks.toml`. The only allowlist entry accepts SHA-256 digests in
 `skills-lock.json`. All three tools have exact mise versions. The custom

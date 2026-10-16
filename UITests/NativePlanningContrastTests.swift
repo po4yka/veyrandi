@@ -6,9 +6,9 @@ import XCTest
 @MainActor
 final class NativePlanningContrastTests: XCTestCase {
     func testLightGoalRegularValuesAndMeaningfulCaptionContrast() async throws {
-        let original = XCUIDevice.shared.appearance
-        defer { XCUIDevice.shared.appearance = original }
-        XCUIDevice.shared.appearance = .light
+        let systemAppearance = try ShellSystemAppearance()
+        defer { systemAppearance.restore() }
+        try systemAppearance.set(.light)
         let app = await createBackingAccount()
         shellTabButton(.planning, in: app).tap()
         let create = app.buttons["native.goal.new"]
@@ -52,9 +52,9 @@ final class NativePlanningContrastTests: XCTestCase {
     }
 
     func testLightBudgetRegularLimitAndMeaningfulCaptionContrast() async throws {
-        let original = XCUIDevice.shared.appearance
-        defer { XCUIDevice.shared.appearance = original }
-        XCUIDevice.shared.appearance = .light
+        let systemAppearance = try ShellSystemAppearance()
+        defer { systemAppearance.restore() }
+        try systemAppearance.set(.light)
         let app = await createBackingAccount()
         shellTabButton(.planning, in: app).tap()
         let create = app.buttons["native.budget.new"]

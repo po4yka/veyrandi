@@ -2,7 +2,7 @@ import CoreGraphics
 import UIKit
 import XCTest
 
-/// Checks the actual toolbar rendering, including the system bordered-prominent style.
+/// Checks static toolbar rendering in each system appearance, including the native bordered-prominent style.
 @MainActor
 final class ShellAddInkTests: XCTestCase {
     func testAddInkInLightAppearance() async throws {
@@ -14,21 +14,19 @@ final class ShellAddInkTests: XCTestCase {
     }
 
     private func assertNativeInk(dark: Bool) async throws {
-        let device = XCUIDevice.shared
-        let originalAppearance = device.appearance
-        addTeardownBlock {
-            device.appearance = originalAppearance
+        let systemAppearance = try ShellSystemAppearance()
+        defer {
+            systemAppearance.restore()
             restoreShellPortrait()
         }
         restoreShellPortrait()
-        let app = launchShell(ShellLaunch.english)
+        let appearance: XCUIDevice.Appearance = dark ? .dark : .light
+        try systemAppearance.set(appearance)
+        let app = await launchAcceptedShell(ShellLaunch.english)
         XCTAssertTrue(waitForShellWindow(in: app, landscape: false))
         selectShellRoot(.overview, in: app)
-        let appearance: XCUIDevice.Appearance = dark ? .dark : .light
-        device.appearance = appearance
-        XCTAssertEqual(device.appearance, appearance)
         let ready = try await waitForShellCanvas(
-            in: app.shellText(ShellRoot.overview.emptyIdentifier), appearance: appearance)
+            in: app.shellElement("native.accounts"), appearance: appearance)
         let mode = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         mode.name = "Native Add canvas · \(dark ? "dark" : "light")"
         mode.lifetime = .keepAlways

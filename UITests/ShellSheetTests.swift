@@ -6,16 +6,17 @@ final class ShellSheetTests: XCTestCase {
     private static let russianFooter =
         "Скрывает суммы во всём приложении. Настройка сбрасывается при перезапуске приложения."
 
-    func testAddOpensRefusalSheetOnEveryRoot() {
-        let app = launchShell(ShellLaunch.english)
+    func testAddOpensManualChooserOnEveryRoot() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
 
         for root in ShellRoot.allCases {
             selectShellRoot(root, in: app)
             openShellSheet(from: "shell.toolbar.add", in: app)
 
-            let message = app.shellText("shell.add.unavailable")
-            XCTAssertTrue(message.waitForExistence(timeout: shellTimeout), "The Add message must show on \(root).")
-            XCTAssertEqual(message.label, "Adding records is not available yet")
+            let message = app.buttons["native.entry.manual"]
+            XCTAssertTrue(
+                message.waitForExistence(timeout: shellTimeout), "The actual Manual chooser must show on \(root).")
+            XCTAssertEqual(message.label, "Manual")
             XCTAssertFalse(app.buttons["Save"].exists, "The Add sheet must offer no Save on \(root).")
 
             closeShellSheet(in: app)
@@ -23,8 +24,8 @@ final class ShellSheetTests: XCTestCase {
         }
     }
 
-    func testAvatarOpensSettingsWithOnlyTheHideAmountsRow() throws {
-        let app = launchShell(ShellLaunch.english)
+    func testAvatarOpensSettingsWithThePrivacySection() async throws {
+        let app = await launchAcceptedShell(ShellLaunch.english)
 
         for root in ShellRoot.allCases {
             selectShellRoot(root, in: app)
@@ -74,41 +75,37 @@ final class ShellSheetTests: XCTestCase {
         _ = openSpaceMenu(in: app, root: .overview, spaceName: "Личное", settingsLabel: "Настройки")
     }
 
-    func testAddMessageStaysInsideTheSheetAtTheLargestTextSize() async throws {
+    func testManualChooserTextStaysInsideTheSheetAtTheLargestTextSize() async throws {
         try await assertAddFits(
             ShellLaunch.english + ShellLaunch.largestText,
-            title: "Adding records is not available yet", description: "Nothing is stored or shown here yet.",
+            title: "Manual", spaceName: "Personal",
             language: "en-US")
     }
 
-    func testRussianAddMessageStaysInsideTheSheetAtTheLargestTextSize() async throws {
+    func testRussianManualChooserTextStaysInsideTheSheetAtTheLargestTextSize() async throws {
         try await assertAddFits(
             ShellLaunch.russian + ShellLaunch.largestText,
-            title: "Добавление операций пока недоступно",
-            description: "Здесь пока ничего не хранится и не показывается.", language: "ru-RU")
+            title: "Вручную", spaceName: "Личное", language: "ru-RU")
     }
 
-    /// Checks bounds and actual title pixels. Accessibility exposes the complete label even when the rendered
-    /// ContentUnavailableView title ends with an ellipsis.
+    /// Checks complete actual chooser phrases, their native bounds and raster pixels in each supported pose.
     private func assertAddFits(
-        _ arguments: [String], title: String, description: String, language: String
+        _ arguments: [String], title: String, spaceName: String, language: String
     ) async throws {
-        let originalAppearance = XCUIDevice.shared.appearance
-        addTeardownBlock {
+        let systemAppearance = try ShellSystemAppearance()
+        defer {
             restoreShellPortrait()
-            XCUIDevice.shared.appearance = originalAppearance
-            XCTAssertEqual(XCUIDevice.shared.appearance, originalAppearance, "Restore the original device appearance.")
+            systemAppearance.restore()
         }
         restoreShellPortrait()
         for appearance in [XCUIDevice.Appearance.light, .dark] {
             XCUIDevice.shared.orientation = .portrait
-            let app = launchShell(arguments)
+            try systemAppearance.set(appearance)
+            let app = await launchAcceptedShell(arguments)
             selectShellRoot(.planning, in: app)
-            XCTAssertTrue(app.shellText(ShellRoot.planning.emptyIdentifier).waitForExistence(timeout: shellTimeout))
-            XCUIDevice.shared.appearance = appearance
-            XCTAssertEqual(XCUIDevice.shared.appearance, appearance, "Use the real foreground device appearance.")
+            XCTAssertTrue(app.shellElement("shell.root.planning").waitForExistence(timeout: shellTimeout))
             let ready = try await waitForShellCanvas(
-                in: app.shellText(ShellRoot.planning.emptyIdentifier), appearance: appearance)
+                in: app.shellElement("shell.root.planning"), appearance: appearance)
             XCTAssertTrue(ready, "The real foreground Planning canvas must reach the requested appearance.")
             for landscape in [false, true] {
                 XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
@@ -116,29 +113,28 @@ final class ShellSheetTests: XCTestCase {
                 XCTAssertTrue(
                     shellTabButton(.planning, in: app).isSelected,
                     "Appearance and rotation must keep Planning selected.")
-                XCTAssertTrue(app.shellText(ShellRoot.planning.emptyIdentifier).waitForExistence(timeout: shellTimeout))
+                XCTAssertTrue(app.shellElement("shell.root.planning").waitForExistence(timeout: shellTimeout))
                 attachScreen(named: "Largest Add root \(appearance) \(landscape ? "landscape" : "portrait")")
                 openShellSheet(from: "shell.toolbar.add", in: app)
                 let window = app.windows.firstMatch.frame
-                let frames = try sheetTextFrames([title, description], in: app)
-                for text in [title, description] {
+                let frames = try sheetTextFrames([title, spaceName], in: app)
+                for text in [title, spaceName] {
                     let frame = try XCTUnwrap(frames[text], "\"\(text)\" must show in the Add sheet.")
                     XCTAssertTrue(
                         window.contains(frame), "\"\(text)\" must lie inside the window: \(frame) in \(window).")
                 }
-                let renderedTitle = app.shellText("shell.add.unavailable")
+                let renderedTitle = app.buttons["native.entry.manual"].staticTexts[title].firstMatch
                 XCTAssertTrue(renderedTitle.waitForExistence(timeout: shellTimeout))
                 attachScreen(named: "Largest Add \(appearance) \(landscape ? "landscape" : "portrait")")
-                let content = try shellRenderedContent(
-                    anchor: "shell.add.unavailable", description: description, iconName: "plus.circle", app: app,
-                    close: "shell.sheet.close")
                 try assertRenderedShellText(
-                    renderedTitle, iconFrame: content.iconFrame, equals: title, language: language,
-                    appearance: appearance)
-                XCTAssertTrue(window.contains(content.description.frame), "The actual sheet description must fit.")
+                    renderedTitle, iconFrame: nil, equals: title, language: language, appearance: appearance)
+                let chooser = app.shellElement("native.entry.chooser")
+                let space = chooser.staticTexts[spaceName].firstMatch
+                XCTAssertTrue(space.waitForExistence(timeout: shellTimeout))
+                XCTAssertEqual(space.label, spaceName)
+                XCTAssertTrue(window.contains(space.frame), "The actual sheet space must fit.")
                 try assertRenderedShellText(
-                    content.description, iconFrame: nil, equals: description, language: language, appearance: appearance
-                )
+                    space, iconFrame: nil, equals: spaceName, language: language, appearance: appearance)
                 closeShellSheet(in: app)
                 XCTAssertTrue(shellTabButton(.planning, in: app).isSelected, "Closing Add must keep Planning selected.")
             }
@@ -187,8 +183,7 @@ final class ShellSheetTests: XCTestCase {
         return settings
     }
 
-    /// Asserts the content of the open Settings sheet: the one section, the one switch (off), and the footer. One
-    /// snapshot of the form resolves its tree once, so the checks do not query the app for every element.
+    /// Checks the original privacy boundary inside the complete native Settings form.
     private func assertSettingsRows(
         in app: XCUIApplication, root: ShellRoot, title: String, section: String, footer: String
     ) throws {
@@ -196,22 +191,27 @@ final class ShellSheetTests: XCTestCase {
         XCTAssertTrue(toggle.waitForExistence(timeout: shellTimeout), "The switch must exist on \(root).")
         XCTAssertEqual(toggle.label, title)
         XCTAssertEqual(toggle.value as? String, "0", "Amounts must be shown at the start on \(root).")
-
+        XCTAssertTrue(toggle.isEnabled)
         let form = app.collectionViews.containing(.switch, identifier: "shell.settings.amounts").firstMatch
         let nodes = try form.snapshot().allDescendants
-        let texts = nodes.filter { $0.elementType == .staticText }.map { $0.label.lowercased() }
-        XCTAssertEqual(
-            Set(texts), Set([title, section, footer].map { $0.lowercased() }),
-            "Settings must show the section title, the one row, and the footer only (\(root))."
-        )
-        XCTAssertEqual(texts.count, 3, "Settings must show no repeated or extra text (\(root)).")
-        let switchRows = nodes.filter { cell in
-            cell.elementType == .cell && cell.allDescendants.contains { $0.elementType == .switch }
+        for text in [title, section, footer] {
+            XCTAssertEqual(
+                nodes.filter { $0.elementType == .staticText && $0.label == text }.count, 1,
+                "The original privacy phrase must appear exactly once in Settings (\(root)).")
         }
-        XCTAssertEqual(switchRows.count, 1, "Settings must hold one switch row (\(root)).")
+        let privacyRows = nodes.filter { cell in
+            cell.elementType == .cell && cell.allDescendants.contains { $0.identifier == "shell.settings.amounts" }
+        }
+        XCTAssertEqual(privacyRows.count, 1, "Settings must hold exactly one amounts privacy row (\(root)).")
+        let privacy = try XCTUnwrap(privacyRows.first)
         XCTAssertEqual(
-            nodes.filter { $0.elementType == .button }.count, 0, "Settings must hold no other control (\(root)).")
-        let rows = nodes.filter { $0.elementType == .cell || $0.elementType == .switch }
-        XCTAssertTrue(rows.allSatisfy(\.isEnabled), "No Settings row may be disabled (\(root)).")
+            privacy.allDescendants.filter {
+                $0.elementType == .switch && $0.identifier == "shell.settings.amounts"
+            }.count, 1, "The Privacy group must contain one identified amounts switch.")
+        XCTAssertEqual(privacy.allDescendants.filter { $0.elementType == .button }.count, 0)
+        XCTAssertTrue(privacy.isEnabled)
+        XCTAssertTrue(
+            app.shellElement("native.settings.appearanceMode").exists,
+            "The implemented appearance preferences remain in the complete Settings form.")
     }
 }

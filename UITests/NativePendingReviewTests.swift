@@ -3,9 +3,9 @@ import XCTest
 @MainActor
 final class NativePendingReviewTests: XCTestCase {
     func testRealFailedGoalSaveCanResumeReviewedCommandAfterRelaunch() async throws {
-        let priorAppearance = XCUIDevice.shared.appearance
-        addTeardownBlock { XCUIDevice.shared.appearance = priorAppearance }
-        XCUIDevice.shared.appearance = .light
+        let systemAppearance = try ShellSystemAppearance()
+        defer { systemAppearance.restore() }
+        try systemAppearance.set(.light)
         let base = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(base + ["-native-test-review-save-failure"])
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))

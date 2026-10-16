@@ -339,7 +339,7 @@ class AnalysisHostContextCommandTests(unittest.TestCase):
             result = subprocess.run(
                 ['bash', str(root / 'tools/analyze.sh')], capture_output=True, text=True,
                 env=dict(os.environ, PATH=str(root / 'bin') + os.pathsep + os.environ['PATH'],
-                         COMMAND_LOG=str(commands)))
+                         COMMAND_LOG=str(commands), VEYRANDI_ANALYSIS_OUTPUT_ROOT=str(root / 'private cache')))
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             recorded = commands.read_text().splitlines()
             host = [line for line in recorded if line.startswith('host ')]
@@ -349,6 +349,7 @@ class AnalysisHostContextCommandTests(unittest.TestCase):
                              '-Xswiftc -warnings-as-errors', '--scratch-path']:
                 self.assertIn(argument, host[0])
             self.assertIn('static-analysis.', host[0])
+            self.assertIn(str(root / 'private cache'), host[0])
             commands.write_text('')
             (root / 'tools/run-analysis-groups.sh').write_text(
                 '#!/bin/bash\necho groups >> "$COMMAND_LOG"\nexit 7\n')
