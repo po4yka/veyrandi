@@ -2,6 +2,7 @@
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -16,10 +17,10 @@ IPAD_CASES = [
     "ShellIPadTests/testNativeChromeAndSheetsAtLargestRussianTextSize()",
     "ShellAddInkTests/testAddInkInLightAppearance()",
     "ShellAddInkTests/testAddInkInDarkAppearance()",
-    "ShellEmptyStateTests/testLongestEnglishEmptyStateTitleIsFullyRendered()",
-    "ShellEmptyStateTests/testLongestRussianEmptyStateTitleIsFullyRendered()",
-    "ShellSheetTests/testAddMessageStaysInsideTheSheetAtTheLargestTextSize()",
-    "ShellSheetTests/testRussianAddMessageStaysInsideTheSheetAtTheLargestTextSize()",
+    "ShellEmptyStateTests/testEnglishNoMatchingRecordsIsFullyRendered()",
+    "ShellEmptyStateTests/testRussianNoBudgetRecordsIsFullyRendered()",
+    "ShellSheetTests/testManualChooserTextStaysInsideTheSheetAtTheLargestTextSize()",
+    "ShellSheetTests/testRussianManualChooserTextStaysInsideTheSheetAtTheLargestTextSize()",
     "ShellOrientationTests/testRotationFixturesReturnToPortraitAfterEverySupportedPose()",
 ]
 
@@ -36,6 +37,16 @@ def ipad_tree(identifiers=IPAD_CASES):
         {"nodeType": "Test Case", "name": identifier.split("/")[1],
          "nodeIdentifier": identifier, "result": "Passed"} for identifier in identifiers
     ]}]}
+
+
+class IpadInventoryDeclarationTests(unittest.TestCase):
+    def test_every_required_ipad_case_is_declared_in_its_ui_source(self):
+        for identifier in IPAD_CASES:
+            with self.subTest(identifier=identifier):
+                owner, method = identifier.removesuffix("()").split("/")
+                source = (ROOT / "UITests" / f"{owner}.swift").read_text(encoding="utf-8")
+                self.assertIsNotNone(re.search(rf"\bfunc\s+{re.escape(method)}\s*\(", source),
+                                     f"Missing required iPad case {identifier} in {owner}.swift")
 
 
 class TestLaneCommandTests(unittest.TestCase):
@@ -134,8 +145,8 @@ fi
             "-only-testing:VeyrandiUITests/ShellAddInkTests",
             "-only-testing:VeyrandiUITests/ShellEmptyStateTests",
             "-only-testing:VeyrandiUITests/ShellOrientationTests/testRotationFixturesReturnToPortraitAfterEverySupportedPose",
-            "-only-testing:VeyrandiUITests/ShellSheetTests/testAddMessageStaysInsideTheSheetAtTheLargestTextSize",
-            "-only-testing:VeyrandiUITests/ShellSheetTests/testRussianAddMessageStaysInsideTheSheetAtTheLargestTextSize",
+            "-only-testing:VeyrandiUITests/ShellSheetTests/testManualChooserTextStaysInsideTheSheetAtTheLargestTextSize",
+            "-only-testing:VeyrandiUITests/ShellSheetTests/testRussianManualChooserTextStaysInsideTheSheetAtTheLargestTextSize",
         ])
         self.assertIn("platform=iOS Simulator,id=dedicated-device", arguments)
 

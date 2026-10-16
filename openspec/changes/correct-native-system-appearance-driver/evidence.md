@@ -1,0 +1,115 @@
+## Retained observed cause and limits
+
+The separate frozen OS-only diagnostic retained unchanged pixel/continuity oracles and physical OS setter/readback/timing guards. Original appearance composition passed default System but failed return from explicit Dark to System because the presented Settings controller retained Dark. The stable-window candidate passed both methods (84.124s and 73.404s) with SDK writes absent. This is bounded A/B evidence, not whole-suite or public helper acceptance.
+
+The separate SDK Light predecessor followed by named unspecified counterfactual built successfully but both exact methods failed immediately at the setter: Requested appearance value (0) is not valid (1.180s and 0.117s). Two failed leaves, zero skips; no app or physical mode markers reached. Source3682 stayed unchanged, owned shutdown/delete returned zero and lease released. Outcome SHA256 is 1fbdb9605fbe3324f6d1fc1c38e71d804c9ef5efe73dd4fad84db9fb27338799. No reset capability is inferred.
+
+Main 0d362b4072373971348d059edde32ea94dec009f has thirteen UITest files with thirty-four executable SDK assignments across seventeen writer routines, including restoration, affecting twenty-three public methods. Root owns NativeAppearanceTests; this slice owns the other twelve client files. No assignments were found in E2ETests or SnapshotTests.
+
+## Implementation and TDD status
+
+`./tools/openspec.sh validate correct-native-system-appearance-driver --strict --no-interactive` returned zero before any helper or client source edit. No helper, client source, fitness test, native run or scanner red/green is yet claimed in this candidate. The fitness function requires an actual compiler-backed deliberate-break drill. The driver is a fixture contract correction for existing product behavior; no new production TDD cycle is invented. Actual native regression results must qualify the shared helper and client boundaries. Main, index and queued Manual/SDK candidates remain untouched.
+
+## Acceptance still open
+
+Shared helper/native System qualification, client replacements, fitness red/green, current-route native results, Menu, largest-text/dark rendering, ten-case iPad inventory, current complete semantic/native gates and hosted CI remain open.
+
+
+## Prepared client slice, before native qualification
+
+The twelve owned client files now use the agreed ShellSystemAppearance API for all thirty-two client SDK assignments and restorations. Root's two NativeAppearanceTests SDK writes remain untouched until its separately owned composition. Prelaunch setters use no application argument; the two NativeLockTests live setters pass returningTo: app. Existing restoration uses defer, including portrait restoration in the three raster helpers. The SDK getter equality claims are removed because real Settings selection plus unchanged actual canvas/pixel assertions own authority.
+
+Current-route hunks are retained separately in `.local-output/driver-clients/route-hunks.patch`; driver-only substitutions are in `driver-hunks.patch`. Only three route paths are composed:
+
+- ShellAddInkTests uses the already prepared cold accepted-account launch and actual accounts canvas; all native ink thresholds and geometry remain.
+- ShellEmptyStateTests uses the two current no-result/no-budget phrases and accepted root identity; all complete OCR, opacity, canvas, viewport, screenshot and pose assertions remain. Both largest-text native methods remain unaccepted.
+- ShellSheetTests takes only the two historical passing Add/Avatar methods and scoped Privacy helper, plus the two currently displayed largest Manual chooser methods/helper. The latter remain unaccepted. Exact byte checks preserve Main's two Menu methods and Menu helper. No Menu target workaround is included.
+
+The new ShellAppearanceAuthorityTests source guard and scanner controls are prepared in the existing normal Shell target. It masks line/nested block comments and quoted/raw/multiline literals before rejecting property assignments, preserving line numbers and offender paths. Its compiler-backed normal suite, deliberate-break red and restored green have NOT run. The shared helper is not yet copied into this candidate, so no client compilation result is claimed.
+
+Strict OpenSpec validation, `xcrun swift-format lint --strict` for the thirteen changed Swift files, targeted `mise exec -- swiftlint lint --strict --quiet --no-cache`, and `git diff --check` returned zero. Initial scanner lint found line length and complexity issues; the prepared lexical helper was refactored and these same checks returned zero. No native/Swift compiler/gate queue was started. All native/fitness/composed acceptance tasks stay open.
+
+
+## Observed normal Swift Testing fitness drill
+
+The parent-reviewed deterministic runner entered genuine machine gate slot 2 on 2026-10-16 at 00:57:09 UTC. Both phases used `mise exec -- swift test --jobs 4 -Xswiftc -warnings-as-errors --filter ShellAppearanceAuthorityTests` with the existing normal Shell target and unchanged two-method suite.
+
+1. Deliberately insert executable `XCUIDevice.shared.appearance = .light` into the owned English NativeAnalysisContrastTests method. The public source-authority test failed as intended, naming `UITests/NativeAnalysisContrastTests.swift:8`. Scanner boundary controls passed; the suite had one expectation issue and two total methods. Red process exit 1, suite duration 0.507 seconds; the first phase including fresh compilation took 102.714 seconds.
+2. Restore the exact preimage, then run the same command. Both methods passed in one suite, zero issues, process exit 0; suite duration 0.480 seconds and phase duration 3.913 seconds. The actual source tree had no SDK appearance assignments.
+
+The runner returned zero only after expected red, restored green, exact original probe bytes and all 3702 source hashes matched again. Outcome SHA256 is `1c5fbb9a130420b278c3a65e3a44e34b93d95cf6381ef84f3ac62f10bff28fe5`; retained red/green logs and outcome are `.local-output/driver-fitness/`. The deliberate violation is absent from the final snapshot. This proves the normal compiler-backed source guard, not a live OS or native UI behavior result. Root's shared helper and NativeAppearanceTests were copied byte-identically as separate composition dependencies before the drill; their ownership remains Root's.
+
+The guard explicitly requires the repository project.yml marker and a nonempty UITests Swift-file set, so a missing or empty scan tree cannot silently pass. Its runtime includes all current Swift files; reads, equality checks, nested comments and literal examples remain permitted by its controlled test. Full client/native acceptance, the Automatic-on branch, largest text, Menu, iPad, current full semantic/native gates and hosted CI remain open.
+
+## Public real-Settings qualification
+
+The frozen `native-system-appearance-recovery/.local-output/native-system-settings-driver/run-owned.py` ran through `build-gate -- mise exec -- python3` on a fresh owned iPhone 17, iOS 27.0 (24A434), device `14403208-4E97-4B44-AA57-10256C0CEEFB`. It used the real Settings app and unchanged native pixel, financial and privacy assertions. The exact 13-method inventory produced 12 passed, one failed, zero skipped and zero expected failures. Native exit 65 and strict exit 1 are retained; this aggregate is not green.
+
+All three appearance cases passed: actual OS Light/Dark/Light changes (86.507 seconds), explicit Dark then System while retaining Settings and Capital (146.725 seconds), and selected Dark/Sage persistence through relaunch and the privacy window (79.913 seconds). All eight original privacy cases passed, including Russian hidden values, all-root masking, retained More selection, context, authentication and footer captions. Goal contrast passed (71.601 seconds). Budget alone failed its unchanged full contrast audit on Edit; exact amount, caption and period-date measurements passed. The failed Budget audit remains open.
+
+Parent inspected actual Light and Dark Settings, the retained Sage dark privacy window and the complete Budget audit viewport. The source manifest SHA256 is `f3f8de6b83b92b872a0d8d49e4d99316c1d1f63a510160dec489e4dc05de885f`; outcome SHA256 is `6b5040e0bcd2a3927f2183f5ad2ca2b402f5fbd6abfd0fc32d760a6f6a0d73c8`. All 3,708 inputs matched before and after. Owned shutdown/delete returned zero and the lease was released. The result, logs and qualified-source archive are retained with that runner. Two runtime invalid-frame warnings remain unexplained; no Swift compiler warning was reported. The later SDK diagnostic collection timeout does not alter the recorded test failure.
+
+Automatic-on restoration, the remaining renamed raster and live-lock clients, full current source/semantic gates and iPad qualification are pending in separate frozen runs. No broad native, physical-device, hosted or live-service acceptance is inferred.
+
+## Largest-text lock lifecycle correction
+
+The active frozen follow-up run reports an actual console failure in
+`NativeLockTests.testLockGateInBothLanguagesAndAppearancesAtLargestTextSize`
+after 28.876 seconds: the `native.lock.status` element no longer exists at
+line 108 after returning from real Settings. Its SDK result is not final at
+this preparation point. Automatic restoration passed in 78.816 seconds and
+dark unlock ink passed in 38.959 seconds in that same active run; these are
+individual console results, not aggregate acceptance.
+
+Source confirms the cause: `AppLockSession.sceneDidEnterBackground()` calls
+`invalidateAttempt()`, which clears transient authentication status. The real
+Settings helper intentionally backgrounds the app. The fixture had generated
+feedback before that transition, unlike the retired in-process SDK writer.
+This is a fixture setup correction; production lock invalidation remains
+required. After each unconditional OS appearance change, assert the fresh gate
+and cleared feedback, then make one explicit unavailable-authentication
+attempt before the unchanged rendering checks. No retry, stale status restore,
+fixture success or native green is inferred from source review. The active
+runner and its source remain frozen.
+
+The completed controls SDK result has six cases: four passed, two failed,
+zero skipped or expected failures and no runtime warnings. Native exit is 65,
+strict verification is 1, all 3,708 source inputs match afterward, and owned
+Simulator shutdown/delete both return 0 with the lease released. The second
+failure is the Russian Data fixture's local-books visibility assertion after
+80.324 seconds; its later header assertions were not reached.
+
+Targeted original attachments are retained under
+`.local-output/settings-data-diagnostic/original-attachments/`. The actual
+79.575-second movie shows Privacy text after the first swipe at 39 seconds
+and Notifications text after the eighth swipe at 76 seconds. Both frames were
+reviewed. The later Data sections are present in the source but were never
+reached. The eight UI Snapshot plists contain only an empty app root, so no
+complete failure hierarchy or offscreen header frame is inferred. Correct
+traversal of the actual Settings collection within the same eight-movement
+bound; preserve the real row and all original localization/frame assertions.
+The frozen follow-up and its raster batch remain unchanged.
+
+The traversal correction adds only a stable accessibility identifier to the existing Settings Form, following existing native form selectors. This metadata does not change a user operation, layout, authentication or persistence. The fixture selects that exact collection instead of inferring identity from collection ordering. No separate behavior test is introduced for the identifier; the original failed native traversal and unchanged positive two-header flow are the regression boundary. Native acceptance remains pending.
+
+### Empty-state measurement red
+
+The follow-up raster batch failed the original English no-results method after 59.431 seconds in its first Dark portrait state. Its retained element crop contains the complete phrase and the native decorative magnifier. Vision read that symbol as an extra `Q`; all three phrase words remain visible in the crop and the full device capture. The parent inspected both original PNGs. This establishes a measurement boundary defect, not a confirmed truncated phrase. Native image identity and frame qualification remain required before the existing icon exclusion can establish green. The other three raster methods passed; this is not full client or iPad acceptance.
+
+
+### Data positioning red after bounded Form traversal
+
+The corrected three-method qualification retained native 65 / strict 1: Lock passed 91.838 seconds and English empty-state OCR passed 130.827 seconds; Data failed 71.142 seconds with one Russian header instead of two. All 3,785 source guards matched before and after; owned shutdown, deletion and lease release passed. The retained pre-assertion hierarchy proves the export and local-books links are both mounted. The export row is above the window at y -74.3; the local-books row is y181.7. The lone second header at y98.3 is behind the Settings navigation bar. Movement 7 had already materialized the first Data header at y663, but movement 8 used another fast swipe and overshot it. The helper also used the obscured Overview navigation bar bottom231 instead of the actual Settings bar bottom132. These observed fixture errors justify selecting the exact Settings bar and placing the already materialized first Data anchor before another fast fling. The original eight movements and all simultaneous header/row assertions remain required. No missing-service or catalog failure is established by this red.
+
+
+### Qualified lock feedback and complete empty-state phrase
+
+The SDK summary and exact inventory retain two passes and the separate Data failure in `fixture-qualification-v3/.local-output/fixture-three-current/fixtures.xcresult`; whole outcome SHA-256 is `55439ab03c9a66899cb5d00fd2e25234afbc604698e524cc51c47803c6b656c7`. Lock passed 91.838 seconds across both languages and appearances after one explicit fresh authentication attempt for each intentional Settings background. All original title, actual button, size, hidden-setup, canvas and complete recovery-text assertions remain. The reviewer inspected all four initial/recovery pairs; the parent inspected the complete Russian Dark recovery. Reaching the long recovery uses real scroll and does not imply simultaneous title and recovery visibility.
+
+English empty-state OCR passed 130.827 seconds across Light/Dark and portrait/landscape. The exact accepted native collection exposes one image with identifier `magnifyingglass`, label `Search`; its measured frame is inside the complete combined title. The original exclusion removes only that actual decorative frame. All four OCR readings are exactly `no matching records`; no character filter or phrase shortening was added. The reviewer inspected all four captures and the parent inspected Light and Dark landscape. The Data red remains open.
+
+The separate Automatic-state method passed 78.816 seconds in the original follow-up. Original and restored nested native Settings captures both show Light selected, Automatic 1 and Light Until Sunset. Outer captures both show Automatic 0. The reviewer inspected all eight native captures; the parent inspected the original/restored ON captures. This qualifies real mode and Automatic restoration after the requested device rotation. The retained Settings captures are portrait, so this does not qualify landscape Settings layout or arbitrary custom schedules. System foreground delivery and selected-mode persistence remain scoped to the earlier actual native results. Composed gates, Data, Menu and iPad remain separate open boundaries.
+
+## Main integration of qualified driver clients
+
+Main integration preserves the already committed Manual-rate regression and composes all twelve client files with the shared real Settings helper. The two unresolved Menu methods remain byte-identical to Main. The still-failing Russian Data method, its positioning helpers, Form identifier and catalog changes are excluded. The four current raster names are synchronized across the local iPad selector and strict verifier. Seventeen lightweight lane/declaration controls passed in 13.250 seconds; whole-tree SwiftLint/Swift Format and project parity passed. The earlier genuine compiler-backed fitness red and restored green remain the source-guard evidence. Full frozen source/semantic validation is queued separately, and current iPad/Menu/Data/Budget acceptance remains open.

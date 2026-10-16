@@ -12,9 +12,9 @@ final class NativeAnalysisContrastTests: XCTestCase {
     }
 
     private func assertReadOnlyContrast(arguments: [String], opening: String) async throws {
-        let device = XCUIDevice.shared, previous = device.appearance
-        defer { device.appearance = previous }
-        device.appearance = .light
+        let systemAppearance = try ShellSystemAppearance()
+        defer { systemAppearance.restore() }
+        try systemAppearance.set(.light)
         let app = launchShell(arguments + ["-native-test-store", UUID().uuidString, "-native-test-analysis", "ready"])
         await createAccount(app, opening: opening)
         app.shellRootControl(.analytics).tap()

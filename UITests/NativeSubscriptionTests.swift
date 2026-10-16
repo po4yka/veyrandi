@@ -24,9 +24,9 @@ final class NativeSubscriptionTests: XCTestCase {
         XCTAssertTrue(app.textFields["native.subscription.name"].waitForExistence(timeout: shellTimeout))
     }
     func testAnnualOwnerDatedEditAndLocalRenewalPausePreserveCashAcrossRelaunch() async throws {
-        let originalAppearance = XCUIDevice.shared.appearance
-        defer { XCUIDevice.shared.appearance = originalAppearance }
-        XCUIDevice.shared.appearance = .light
+        let systemAppearance = try ShellSystemAppearance()
+        defer { systemAppearance.restore() }
+        try systemAppearance.set(.light)
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)
         await setup(app)

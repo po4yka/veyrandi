@@ -11,10 +11,10 @@ IPAD_CASES = {
     "ShellIPadTests/testNativeChromeAndSheetsAtLargestRussianTextSize()",
     "ShellAddInkTests/testAddInkInLightAppearance()",
     "ShellAddInkTests/testAddInkInDarkAppearance()",
-    "ShellEmptyStateTests/testLongestEnglishEmptyStateTitleIsFullyRendered()",
-    "ShellEmptyStateTests/testLongestRussianEmptyStateTitleIsFullyRendered()",
-    "ShellSheetTests/testAddMessageStaysInsideTheSheetAtTheLargestTextSize()",
-    "ShellSheetTests/testRussianAddMessageStaysInsideTheSheetAtTheLargestTextSize()",
+    "ShellEmptyStateTests/testEnglishNoMatchingRecordsIsFullyRendered()",
+    "ShellEmptyStateTests/testRussianNoBudgetRecordsIsFullyRendered()",
+    "ShellSheetTests/testManualChooserTextStaysInsideTheSheetAtTheLargestTextSize()",
+    "ShellSheetTests/testRussianManualChooserTextStaysInsideTheSheetAtTheLargestTextSize()",
     "ShellOrientationTests/testRotationFixturesReturnToPortraitAfterEverySupportedPose()",
 }
 

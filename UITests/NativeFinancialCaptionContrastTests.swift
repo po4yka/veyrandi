@@ -5,9 +5,9 @@ import XCTest
 @MainActor
 final class NativeFinancialCaptionContrastTests: XCTestCase {
     func testOverviewRegularCaptionsMeetLightContrastFloor() async throws {
-        let device = XCUIDevice.shared, previous = device.appearance
-        defer { device.appearance = previous }
-        device.appearance = .light
+        let systemAppearance = try ShellSystemAppearance()
+        defer { systemAppearance.restore() }
+        try systemAppearance.set(.light)
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createAccount(app)
         let report = app.shellElement("native.report.difference")
@@ -30,9 +30,9 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
 
     /// Diagnostic first: no Capital semantic-role change is credited until this actual leaf gate runs.
     func testCapitalDebtRegularValuesMeetLightContrastFloor() async throws {
-        let device = XCUIDevice.shared, previous = device.appearance
-        defer { device.appearance = previous }
-        device.appearance = .light
+        let systemAppearance = try ShellSystemAppearance()
+        defer { systemAppearance.restore() }
+        try systemAppearance.set(.light)
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createAccount(app)
         app.shellRootControl(.capital).tap()

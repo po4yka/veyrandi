@@ -29,9 +29,9 @@ final class NativeInvestmentTests: XCTestCase {
         XCTAssertTrue(app.textFields["native.investment.name"].waitForExistence(timeout: shellTimeout))
     }
     func testOpeningAndManualPriceKeepOriginalHoldingAndCashAfterRelaunchAndCorrection() async throws {
-        let priorAppearance = XCUIDevice.shared.appearance
-        defer { XCUIDevice.shared.appearance = priorAppearance }
-        XCUIDevice.shared.appearance = .light
+        let systemAppearance = try ShellSystemAppearance()
+        defer { systemAppearance.restore() }
+        try systemAppearance.set(.light)
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)
         await createCash(in: app)
@@ -321,9 +321,9 @@ final class NativeInvestmentTests: XCTestCase {
 @MainActor
 extension NativeInvestmentTests {
     func testFailedQuoteCorrectionReopensOriginalAndProposedFactsInUnfinishedChanges() async throws {
-        let priorAppearance = XCUIDevice.shared.appearance
-        defer { XCUIDevice.shared.appearance = priorAppearance }
-        XCUIDevice.shared.appearance = .light
+        let systemAppearance = try ShellSystemAppearance()
+        defer { systemAppearance.restore() }
+        try systemAppearance.set(.light)
         let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
         let app = launchShell(args)
         await createCash(in: app)

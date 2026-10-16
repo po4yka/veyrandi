@@ -125,9 +125,9 @@ final class ShellPrivacyTests: XCTestCase {
     }
 
     private func assertSettingsCaptionContrast(_ expected: String, name: String) async throws {
-        let device = XCUIDevice.shared, previous = device.appearance
-        defer { device.appearance = previous }
-        device.appearance = .light
+        let systemAppearance = try ShellSystemAppearance()
+        defer { systemAppearance.restore() }
+        try systemAppearance.set(.light)
         let app = await launchAcceptedShell(ShellLaunch.english)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let caption = app.staticTexts[expected].firstMatch
