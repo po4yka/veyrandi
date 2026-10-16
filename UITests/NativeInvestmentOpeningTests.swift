@@ -227,6 +227,7 @@ extension NativeInvestmentOpeningTests {
     private func openHolding(in app: XCUIApplication) {
         shellTabButton(.capital, in: app).tap()
         let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.investment.row."))
+        reach(rows.firstMatch, in: app)
         XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(rows.count, 1)
         rows.firstMatch.tap()
