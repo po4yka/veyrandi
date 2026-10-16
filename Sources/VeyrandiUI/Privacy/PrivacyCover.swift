@@ -222,11 +222,7 @@
         private func updateGeometry() {
             guard let sourceWindow, let scene, let coverWindow else { return }
             if coverWindow.frame != sourceWindow.frame { coverWindow.frame = sourceWindow.frame }
-            switch presentation.appearance {
-            case .system: coverWindow.overrideUserInterfaceStyle = sourceWindow.traitCollection.userInterfaceStyle
-            case .light: coverWindow.overrideUserInterfaceStyle = .light
-            case .dark: coverWindow.overrideUserInterfaceStyle = .dark
-            }
+            coverWindow.overrideUserInterfaceStyle = presentation.appearance.userInterfaceStyle
             let highestLevel =
                 scene.windows.filter { $0 !== coverWindow && !$0.isHidden }
                 .map(\.windowLevel.rawValue).max() ?? sourceWindow.windowLevel.rawValue
@@ -367,7 +363,6 @@
             }
             .environment(\.nativePalette, presentation.palette)
             .environment(\.locale, presentation.locale)
-            .preferredColorScheme(presentation.appearance.colorScheme)
             .tint(ShellTint.color(for: presentation.palette))
         }
     }

@@ -1,5 +1,6 @@
 #if os(iOS)
     public import SwiftUI
+    import UIKit
     public import VeyrandiApplication
 
     private struct NativeAppearanceSessionKey: EnvironmentKey {
@@ -17,9 +18,9 @@
     }
 
     extension NativeAppearanceMode {
-        var colorScheme: ColorScheme? {
+        var userInterfaceStyle: UIUserInterfaceStyle {
             switch self {
-            case .system: nil
+            case .system: .unspecified
             case .light: .light
             case .dark: .dark
             }
@@ -35,8 +36,44 @@
                 .environment(\.nativeAppearanceSession, session)
                 .environment(\.nativePalette, value.palette)
                 .environment(\.nativeAppearanceMode, value.mode)
-                .preferredColorScheme(value.mode.colorScheme)
+                .background {
+                    NativeWindowAppearance(mode: value.mode)
+                        .frame(width: 0, height: 0)
+                        .accessibilityHidden(true)
+                }
                 .tint(ShellTint.color(for: value.palette))
+        }
+    }
+
+    /// Keeps the stateful SwiftUI hierarchy intact while its own scene window applies the accepted mode.
+    private struct NativeWindowAppearance: UIViewRepresentable {
+        let mode: NativeAppearanceMode
+
+        func makeUIView(context: Context) -> NativeAppearanceAnchorView {
+            let view = NativeAppearanceAnchorView()
+            view.isUserInteractionEnabled = false
+            view.mode = mode
+            return view
+        }
+
+        func updateUIView(_ view: NativeAppearanceAnchorView, context: Context) {
+            view.mode = mode
+        }
+    }
+
+    private final class NativeAppearanceAnchorView: UIView {
+        var mode: NativeAppearanceMode = .system {
+            didSet { applyMode() }
+        }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            applyMode()
+        }
+
+        private func applyMode() {
+            guard let window, window.overrideUserInterfaceStyle != mode.userInterfaceStyle else { return }
+            window.overrideUserInterfaceStyle = mode.userInterfaceStyle
         }
     }
 
