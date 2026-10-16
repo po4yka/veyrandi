@@ -45,6 +45,10 @@ final class NativeCorrectionRecoveryTests: XCTestCase {
         app.shellElement("native.entry.account").tap(); app.buttons["Intent cash · EUR"].tap()
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout)); amount.tap(); amount.typeText("12.50")
+        let inputDone = app.buttons["native.entry.inputDone"]
+        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
+        inputDone.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
         let ready = await waitForNativeAction(app.buttons["native.entry.save"], in: app)
         XCTAssertTrue(ready); guard ready else { return }; app.buttons["native.entry.save"].tap()
         XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))

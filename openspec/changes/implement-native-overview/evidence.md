@@ -721,3 +721,15 @@ checks passed.
 
 The full lane continues to collect results. These failures are not passes, and
 the separate focused diagnostic does not replace full Simulator acceptance.
+
+The same full lane then exposed
+`NativeCorrectionRecoveryTests/testKeepEditingFailedRecordContextThenDiscardDoesNotReviveTheOldIntent()`
+at its initial Save readiness assertion (32.967 seconds), before any correction
+or recovery action. After typing the initial12.50, the Save readiness predicate
+repeatedly reached the keyboard-clearance check without satisfying it. The test
+now uses the existing `native.entry.inputDone` action and asserts keyboard
+dismissal with the same timeout before the original Save. All later correction,
+discard and relaunch assertions remain unchanged. Formatting, strict scoped lint
+and diff checks passed; native verification is pending. The single queued
+focused invocation now includes the three observed failing methods, with exact
+named-case and zero-skip validation on green.
