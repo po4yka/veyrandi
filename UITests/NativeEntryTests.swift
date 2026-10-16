@@ -47,6 +47,7 @@ final class NativeEntryTests: XCTestCase {
         let save = app.shellElement("native.entry.save")
         XCTAssertTrue(save.isEnabled)
         capture(app, name: "Native Entry form EN")
+        finishAmountInput(in: app)
         save.tap()
         XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(app.buttons["native.entry.done"].exists)
@@ -68,6 +69,7 @@ final class NativeEntryTests: XCTestCase {
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         amount.tap(); amount.typeText("12.50")
+        finishAmountInput(in: app)
         app.shellElement("native.entry.save").tap()
         XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.entry.done"].tap()
@@ -106,6 +108,13 @@ final class NativeEntryTests: XCTestCase {
         XCTAssertEqual(rows.count, 2)
     }
 
+    private func finishAmountInput(in app: XCUIApplication) {
+        let inputDone = app.buttons["native.entry.inputDone"]
+        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
+        inputDone.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
+    }
+
     private func chooseAccount(_ app: XCUIApplication) {
         let account = app.shellElement("native.entry.account")
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
@@ -123,6 +132,7 @@ final class NativeEntryTests: XCTestCase {
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         amount.tap(); amount.typeText("12.50")
+        finishAmountInput(in: app)
         let save = app.shellElement("native.entry.save")
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready); save.tap()
@@ -289,6 +299,7 @@ extension NativeEntryTests {
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         amount.tap(); amount.typeText("12.50")
+        finishAmountInput(in: app)
         let save = app.buttons["native.entry.save"]
         let saveReady = await waitForNativeAction(save, in: app)
         XCTAssertTrue(saveReady); guard saveReady else { return }
@@ -343,6 +354,7 @@ extension NativeEntryTests {
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
         amount.tap(); amount.typeText("12.50")
+        finishAmountInput(in: app)
         let save = app.buttons["native.entry.save"]
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready); guard ready else { return }

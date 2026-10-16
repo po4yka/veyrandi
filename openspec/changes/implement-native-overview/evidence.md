@@ -760,3 +760,40 @@ the metadata name field. All earlier value and persistence checks passed. The
 existing bounded positioning and original assertions are preserved; an added
 diagnostic records Edit geometry and the screen immediately before that tap.
 No production cause or fix is claimed before inspecting the focused result.
+
+### Complete interrupted SDK result and measured targets
+
+SIGINT completed the owned xcodebuild run and preserved readable
+`tests-all-20261016T051843Z-96198.xcresult`. The complete partial result is Failed:
+2753 total,2743 passed,10 failed,0 skipped/expected failures. Nine failures are
+actual assertions; one InvestmentOpening method was canceled by the stop.
+The earlier live-tail report named four known failures, but the complete SDK
+result also contains five NativeEntry initial-input failures. No snapshot or
+end-to-end completion is claimed. The idle correction wait was stopped with
+exit130 to release the real machine gate.
+
+All five NativeEntry methods fail at their initial12.50 operation, before their
+named hidden-edit, repeat, unreadable-draft or prepared-discard feature. Three
+fail the keyboard-clearance readiness predicate; two tap Save while input is
+active and never reach Saved. The latter two logs do not prove financial save
+activation or a production persistence failure. A file-local helper now uses the
+existing input Done action and unchanged keyboard-disappearance timeout only
+at these five initial preparations. The original keyboard capture, every saved
+value/assertion, second prefilled save and later hidden replacement are retained.
+
+Actual exported attachments establish both remaining positioning causes:
+
+- Hide amounts Switch frame: y99–151; Settings navigation: y78–132. The chosen
+  normalized tap was at y125, inside navigation. The existing six-scroll bound
+  now requires the full switch below Settings navigation before its single tap.
+- Reopened asset Edit: y8.7–60.7; Investment holding navigation: y62–116. The
+  actual screenshot confirms that Edit is above the visible content. The existing
+  four-scroll bound now chooses the direction from the target position and
+  requires its full frame between navigation and the tab bar before tapping.
+
+Original Switch value and all metadata/financial assertions remain unchanged.
+These fixture corrections pass strict scoped format/lint and diff checks; their
+native green is pending. The next real-gate pipeline selects exactly these nine
+failed methods and the new AX mode regression. It distinguishes expected AX red
+from green, requires ten exact passed methods without skips on green, then runs
+the fresh composed repository, compiler, full phone and iPad checks.

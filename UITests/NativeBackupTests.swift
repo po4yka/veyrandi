@@ -88,9 +88,16 @@ final class NativeBackupTests: XCTestCase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         app.navigationBars.buttons.element(boundBy: 0).tap()
         let hidden = app.shellElement("shell.settings.amounts")
-        for _ in 0..<6 where !hidden.isHittable { app.swipeDown() }
+        let settingsNavigation = app.navigationBars["Settings"]
+        XCTAssertTrue(settingsNavigation.exists)
+        for _ in 0..<6 {
+            if hidden.exists && hidden.isHittable && hidden.frame.minY >= settingsNavigation.frame.maxY { break }
+            app.swipeDown()
+        }
         XCTAssertTrue(hidden.isHittable)
-        guard hidden.isHittable else { return }
+        XCTAssertGreaterThanOrEqual(
+            hidden.frame.minY, settingsNavigation.frame.maxY, "The complete switch must be below Settings navigation.")
+        guard hidden.isHittable, hidden.frame.minY >= settingsNavigation.frame.maxY else { return }
         recordRestorePosition(hidden, in: app, phase: "before hidden restore privacy switch tap")
         setShellSwitch(hidden, to: "1")
         let data = app.buttons["native.settings.data"]

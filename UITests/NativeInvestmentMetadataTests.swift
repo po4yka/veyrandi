@@ -68,7 +68,20 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         XCTAssertTrue(cash.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(cash.label.contains("€500.00"))
         openHolding(in: app); assertHolding(in: app)
         attach(app, named: "Reopened unchanged financial holding after metadata correction")
-        reach(edit, in: app)
+        let navigationBottom = app.navigationBars["Investment holding"].frame.maxY
+        let tabTop = app.tabBars.firstMatch.frame.minY
+        for _ in 0..<4 {
+            if edit.exists && edit.isHittable && edit.frame.minY >= navigationBottom && edit.frame.maxY <= tabTop {
+                break
+            }
+            if edit.exists && edit.frame.minY < navigationBottom { app.swipeDown() } else { app.swipeUp() }
+        }
+        XCTAssertTrue(edit.exists && edit.isHittable)
+        XCTAssertGreaterThanOrEqual(edit.frame.minY, navigationBottom)
+        XCTAssertLessThanOrEqual(edit.frame.maxY, tabTop)
+        guard edit.exists, edit.isHittable, edit.frame.minY >= navigationBottom, edit.frame.maxY <= tabTop else {
+            return
+        }
         print("Reopened asset Edit frame: \(edit.frame); window: \(app.windows.firstMatch.frame)")
         attach(app, named: "Reopened asset Edit after bounded positioning")
         edit.tap()
