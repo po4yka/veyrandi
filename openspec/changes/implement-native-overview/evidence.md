@@ -644,3 +644,22 @@ The passing ambiguous-account fixture is unchanged. This correction changes only
 test navigation; it does not change financial data or production behavior.
 All affected files passed formatting, strict scoped lint and diff checks.
 The exact observed restore method must pass before repeating the full lane.
+
+Attempt2 was deliberately interrupted for this source correction. This time
+SIGINT completed the owned xcodebuild command and preserved a readable SDK result:
+`tests-all-20261016T033613Z-48706.xcresult`. Its summary is Failed:2708passed,
+2failed (the actual restore assertion and the subsequently canceled method),
+1skipped. The enclosing idle correction wait was then stopped with exit130 to
+release the machine gate. This is not a complete passing lane.
+
+The actual SDK tree identifies the skipped method as
+NativeOnDeviceAnalysisTests/realSyntheticAccountsProduceGroundedDurableHistory().
+It is the runtime-disabled optional qualification, not a mandatory model test.
+The repository already has a narrowly specified correction in committed source
+2ee503cd: register that attribute only under the explicit compiler condition,
+keep its entire real method/helper compiled, and retain the strict zero-skip
+verifier and all mandatory analysis cases. Cherry-picked that seven-file change
+asf5b35ddb; no other unpublished Main work was brought into this branch.
+Its earlier independent evidence remains attributed to its own source snapshot;
+it does not establish final Overview acceptance. Both strict changes validate.
+Fresh composed repository, compiler and native checks must verify this branch.
