@@ -472,6 +472,8 @@ class CacheGuardTests(unittest.TestCase):
 
     def test_existing_nonprivate_cache_root_and_symlink_ancestors_are_rejected(self):
         self.base.mkdir(mode=0o755)
+        self.base.chmod(0o755)
+        self.assertEqual(self.base.stat().st_mode & 0o777, 0o755)
         result = self.command("cache-init")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("private", result.stderr)
@@ -484,6 +486,21 @@ class CacheGuardTests(unittest.TestCase):
                 result = self.command("cache-init", base=path)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("symlink", result.stderr)
+
+    def test_nonprivate_cache_fixture_rejects_permissions_under_both_inherited_umasks(self):
+        for mask in (0o077, 0o022):
+            with self.subTest(umask=oct(mask)):
+                script = (
+                    "import os, unittest; "
+                    f"os.umask({mask}); "
+                    "unittest.main(module='tools.tests.test_ci_ios', "
+                    "argv=['unittest', 'CacheGuardTests."
+                    "test_existing_nonprivate_cache_root_and_symlink_ancestors_are_rejected'])"
+                )
+                result = subprocess.run(
+                    [sys.executable, "-c", script], cwd=ROOT,
+                    capture_output=True, text=True, timeout=30)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_missing_current_attempt_has_an_actionable_rerun_all_instruction(self):
         result = self.command("cache-init")
