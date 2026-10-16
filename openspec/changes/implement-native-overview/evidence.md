@@ -873,3 +873,38 @@ No amount, comparison basis, font, source or calculation changes. Strict scoped
 format and SwiftLint pass. This presentation correction uses the observed pixels
 as its red; its fresh build and after-render remain pending. Native14 focused
 results retain their fbc8ec68 attribution; subsequent fresh checks cover this fix.
+
+### Native14 focused green and fresh repository/compiler gates
+
+The exact ten-method green run completed on fbc8ec68 at08:37:42UTC:
+10 passed,0 failed,0 skipped,0 expected failures. The SDK summary/tree and all
+attachments were exported and validated. The new AX5 mode method passes in
+44.557 seconds; all nine earlier regressions now pass, including the two deeper
+entry boundaries. No original financial assertions or time bounds were removed.
+
+The complete repository gate on ad611fde passed08:37:42–08:49:55UTC:
+2,894 tooling tests in181 workers,0 failed workers/import errors;
+2,720 Swift package tests,0 skips. The unchanged host render oracle passes
+all68 cases in7.219 seconds. Production line coverage is94.02%
+(38,862/41,332), meeting the94.02% tracked floor. Actual compiled normal test
+discovery retains Overview/Integration and omits the optional real-model method.
+
+Supplemental semantic analysis on the same source passed08:49:55–08:55:25UTC:
+all22 changed Swift files in4 groups,0 violations, with fresh unsigned test/host
+compiler evidence for the complete1,435-file inventory. Logs are under
+`.local-output/static-analysis.V0YMXa`. This supplements the previously recorded
+full1,435-file semantic pass; it does not rename a narrow pass as a full one.
+
+The parent installed this fresh ad611fde app on the now idle dedicated81B0F673
+phone and inspected the RU AX5 Week tile. The complete comparison basis wraps
+to two lines above the unchanged -47.51 amount, with no ellipsis. The after
+capture and earlier reviewed AX modes/daily/Upcoming captures are committed in
+the feature images directory. This closes the observed caption-render defect.
+The full phone lane started at08:55:25UTC on2A44BB0B; its completion and the
+following iPad lane remain pending. Hosted CI is not used.
+
+The parent also opened the saved80-hour work insight and its real editor in the
+fresh ad611fde app, then inspected the supplied-input footer at RU AX5. Its full
+basis sentence wraps and uses the canonical secondary role. Capture:
+`images/phone-ru-ax5-work-basis.png`. No inputs were edited or saved. This closes
+task3.6 together with the exact native green and the chart/Upcoming renders.

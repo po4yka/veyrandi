@@ -21,7 +21,7 @@
 
 - [x] 3.5 Observe the fractional-conversion geometry counterexample red, preserve exact Flow proportions and safe final conversion, and verify unchanged native sample charts.
 
-- [ ] 3.6 Observe the current design accessibility-mode interaction red; implement vertical choices, quieter chart annotations, adaptive Upcoming amounts and explicit own-input copy; verify native green and inspect renders.
+- [x] 3.6 Observe the current design accessibility-mode interaction red; implement vertical choices, quieter chart annotations, adaptive Upcoming amounts and explicit own-input copy; verify native green and inspect renders.
 
 ## 4. Integration and PR
 

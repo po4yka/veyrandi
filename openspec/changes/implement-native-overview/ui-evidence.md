@@ -565,3 +565,30 @@ feature evidence. No additional critic score or device matrix is claimed.
 | Corrected pooled Flow | Daily expense |
 | --- | --- |
 | ![Corrected native Flow](images/phone-en-dark-flow.png) | ![Native daily chart](images/phone-en-dark-daily.png) |
+
+### Parent review of current-design accessibility defaults
+
+These are additional parent render checks, not another scored critique round.
+The parent inspected Russian Accessibility XXXL on iPhone iOS26.5 with fresh
+isolated synthetic stores. Modes, daily and Upcoming use fbc8ec68; Week uses the
+fresh ad611fde compiler build. Mode labels wrap vertically and show a selected
+checkmark. The daily outlier remains readable without axis ticks or an average
+capsule. Upcoming places its amount below the title/date. Week now shows its
+full comparison basis on two lines, preserving the exact amount after an
+observed clipped predecessor. The exact native mode selection/relaunch method
+also passes in the ten-method run. Spoken VoiceOver and narrow resizable iPad
+windows remain outside these captures.
+
+| Vertical mode choices | Quiet daily annotations |
+| --- | --- |
+| ![Russian AX5 chart modes](images/phone-ru-ax5-modes.png) | ![Russian AX5 daily chart](images/phone-ru-ax5-daily.png) |
+
+| Upcoming amount below description | Full Week comparison basis |
+| --- | --- |
+| ![Russian AX5 upcoming](images/phone-ru-ax5-upcoming.png) | ![Russian AX5 Week tile](images/phone-ru-ax5-week.png) |
+
+The parent opened the saved work insight and editor in the fresh ad611fde app.
+The full supplied-input basis sentence wraps at RU AX5 in the canonical secondary
+role. No fixture inputs were edited or saved.
+
+![Russian AX5 supplied work-input basis](images/phone-ru-ax5-work-basis.png)
