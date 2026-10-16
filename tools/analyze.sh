@@ -11,8 +11,9 @@ elif [ "$#" -ne 0 ]; then
 fi
 test "$(swiftlint version)" = '0.65.1' || { echo 'Use SwiftLint 0.65.1 from mise.' >&2; exit 1; }
 python3 tools/verify-project.py
-mkdir -p .local-output
-analysis_directory=$(mktemp -d "$PWD/.local-output/static-analysis.XXXXXX")
+analysis_root="${VEYRANDI_ANALYSIS_OUTPUT_ROOT:-$PWD/.local-output}"
+mkdir -p "$analysis_root"
+analysis_directory=$(mktemp -d "$analysis_root/static-analysis.XXXXXX")
 echo "Static analysis logs: $analysis_directory"
 # Select files before the build, so an unknown revision fails at once. The selection
 # reads only Git and the work tree; the build writes only to the analysis directory.

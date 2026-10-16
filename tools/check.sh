@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 test "$(xcodegen --version)" = 'Version: 2.46.0' || { echo 'Use XcodeGen 2.46.0.' >&2; exit 1; }
 ./tools/check-specs.sh
 actionlint
-zizmor --offline --no-progress --strict-collection --collect workflows dependabot -- .github
+zizmor --offline --no-progress --strict-collection --collect workflows actions dependabot -- .github
 gitleaks git --no-banner --redact --exit-code 1 --config .gitleaks.toml .
 python3 tools/mockup_browser.py verify
 python3 tools/run-python-tests.py

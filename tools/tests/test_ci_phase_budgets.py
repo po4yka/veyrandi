@@ -1,0 +1,47 @@
+"""CI wall-clock limits must cover admission without changing admitted work caps."""
+import pathlib
+import re
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+
+
+class CIPhaseBudgetTests(unittest.TestCase):
+    def jobs(self):
+        text = (ROOT / ".github/workflows/ci.yml").read_text()
+        chunks = re.split(r"^  ([a-z][a-z0-9-]*):\n", text.split("\njobs:\n", 1)[1], flags=re.MULTILINE)
+        return dict(zip(chunks[1::2], chunks[2::2]))
+
+    def test_heavy_steps_cover_admission_unchanged_execution_and_cleanup(self):
+        phases = [
+            ("source", "Check source, specifications, and tests", 60),
+            ("source", "Verify that Release excludes development galleries", 15),
+            ("prepare", "Build all test targets and run Swift semantic analysis", 120),
+            ("prepare", "Sign and discover all eleven test targets", 30),
+            ("native", "Run exact compiled native inventory", 50),
+            ("finalize", "Verify every child and release current-attempt products", 10),
+            ("record", "Build all test targets and run Swift semantic analysis", 120),
+            ("record", "Record explicit screenshot candidates", 20),
+        ]
+        jobs = self.jobs()
+        for job, name, execution in phases:
+            with self.subTest(job=job, phase=name):
+                step = jobs[job].split("      - name: " + name + "\n", 1)[1].split("\n      - name:", 1)[0]
+                cap = int(re.search(r"^        timeout-minutes: (\d+)$", step, re.MULTILINE)[1])
+                self.assertEqual(cap, 60 + execution + 5)
+
+    def test_jobs_cover_host_wait_and_all_declared_steps(self):
+        for name, job in self.jobs().items():
+            with self.subTest(job=name):
+                cap = int(re.search(r"^    timeout-minutes: (\d+)$", job, re.MULTILINE)[1])
+                steps = [int(value) for value in re.findall(r"^        timeout-minutes: (\d+)$", job, re.MULTILINE)]
+                self.assertTrue(steps)
+                self.assertGreaterEqual(cap, 120 + sum(steps))
+
+    def test_ci_pins_admission_without_changing_local_gate(self):
+        text = (ROOT / ".github/workflows/ci.yml").read_text().split("\njobs:\n", 1)[0]
+        self.assertRegex(text, r'(?m)^env:\n  BUILD_GATE_TIMEOUT: "3600"$')
+
+
+if __name__ == "__main__":
+    unittest.main()

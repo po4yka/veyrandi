@@ -228,14 +228,13 @@ class PackageCheckCommandTests(unittest.TestCase):
         self.assert_check_command(coverage_status=9)
 
     def test_ci_always_retains_the_exact_combined_coverage_report(self):
-        workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-        retention = workflow.split("      - name: Retain test results and diagnostics\n", 1)[1]
-        retention = retention.split("\n      - name:", 1)[0]
-        self.assertIn("        if: always()\n", retention)
-        self.assertIn("        uses: actions/upload-artifact@", retention)
-        self.assertIn("            .local-output/package-coverage.json\n", retention)
-        self.assertIn("            .local-output/tests-*-summary.json\n", retention)
-        self.assertIn("            .local-output/tests-*-tests.json\n", retention)
+        workflow = (ROOT / ".github/actions/retain-ios-results/action.yml").read_text(encoding="utf-8")
+        retention = workflow.split("    - name: Retain test results and diagnostics\n", 1)[1]
+        self.assertIn("always()", retention)
+        self.assertIn("      uses: actions/upload-artifact@", retention)
+        self.assertIn("          .local-output/package-coverage.json\n", retention)
+        self.assertIn("          .local-output/tests-*-summary.json\n", retention)
+        self.assertIn("          .local-output/tests-*-tests.json\n", retention)
 
     def assert_check_command(self, coverage_status):
         with tempfile.TemporaryDirectory() as temporary:

@@ -1,4 +1,4 @@
-"""Execute the actual CI boot statement without a real device or native acceptance credit."""
+"""Execute the actual CI boot helper without a real device or native acceptance credit."""
 import json
 import os
 import pathlib
@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 def step(name):
     workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
-    return workflow.split(f"      - name: {name}\n", 1)[1].split("\n      - name:", 1)[0]
+    return workflow.split(f"      - name: {name}\n", 1)[1].split("\n      - name:", 1)[0] + "\n"
 
 
 class PhonePreflightTests(unittest.TestCase):
@@ -42,9 +42,16 @@ class PhonePreflightTests(unittest.TestCase):
                                PREFLIGHT_STATE=str(root / "appearance"))
             if getter is not None:
                 environment["PREFLIGHT_GETTER"] = getter
-            statement = step("Boot dedicated Simulator").split("        run: |\n", 1)[1]
-            script = "\n".join(line[10:] for line in statement.splitlines())
-            result = subprocess.run(["bash", "-e", "-o", "pipefail", "-c", script], cwd=root,
+            script = (
+                "import importlib.util, pathlib\n"
+                f"spec=importlib.util.spec_from_file_location('ci_ios', {str(ROOT / 'tools/ci-ios.py')!r})\n"
+                "module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module)\n"
+                # Transport-only fixture: the separate lifecycle tests hold the actual owned lease.
+                "phone=module.OwnedSimulator.__new__(module.OwnedSimulator)\n"
+                "phone.device='exact-owned-phone'; phone.lane='ui-0'; phone.output=pathlib.Path('.local-output')\n"
+                "phone.output.mkdir(); phone.boot()\n"
+            )
+            result = subprocess.run([sys.executable, "-c", script], cwd=root,
                                     env=environment, capture_output=True, text=True, check=False)
             recorded = [json.loads(line) for line in calls.read_text().splitlines()]
             artifacts = sorted(str(path.relative_to(root)) for path in (root / ".local-output").glob("*"))
@@ -77,14 +84,15 @@ class PhonePreflightTests(unittest.TestCase):
         self.assertEqual(calls[-1], ["simctl", "terminate", "exact-owned-phone", "com.apple.Preferences"])
 
     def test_full_phone_capacity_and_preflight_artifact_are_retained(self):
-        self.assertIn("        timeout-minutes: 50\n", step("Run unit, UI, e2e, and screenshot comparisons"))
-        self.assertIn("            .local-output/preflight-phone-appearance-*.png\n",
-                      step("Retain test results and diagnostics"))
+        self.assertIn("        timeout-minutes: 115\n", step("Run exact compiled native inventory"))
+        retention = (ROOT / '.github/actions/retain-ios-results/action.yml').read_text()
+        self.assertIn("          .local-output/preflight-phone-appearance-*.png\n", retention)
+        self.assertIn("          .local-output/ci-*/preflight-phone-appearance-*.png\n", retention)
 
     def test_source_capacity_preserves_the_complete_check_command(self):
         source = step("Check source, specifications, and tests")
-        self.assertIn("        timeout-minutes: 60\n", source)
-        self.assertIn("        run: ./tools/check.sh\n", source)
+        self.assertIn("        timeout-minutes: 125\n", source)
+        self.assertIn("        run: build-gate -- python3 tools/ci-ios.py run-phase --phase source -- ./tools/check.sh\n", source)
 
 
 if __name__ == "__main__":

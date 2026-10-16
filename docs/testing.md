@@ -3,8 +3,12 @@
 Veyrandi has four test layers. Select local checks for the changed
 boundary and risk. Focused validation can complete a bounded change; broad app
 changes, release validation, and normal CI use the full Simulator gate.
-The full Simulator gate is `./tools/test-ios.sh all` (the default lane) on a
+The local full Simulator gate is `./tools/test-ios.sh all` (the default lane) on a
 dedicated supported Simulator: all eleven test targets with snapshot comparison.
+Normal CI verifies the same complete compiled target inventory through eight
+class-atomic UI batches and complete unit/e2e/snapshot lanes, plus the ten-case
+iPad lane. Its final gate requires the exact discovered passed union. See
+[CI execution and cache rules](ci.md#shared-host-coordination).
 It does not include `./tools/check.sh`, `./tools/build.sh`, or
 `./tools/analyze.sh`; the selection table below lists those separately.
 Use [the development workflow](development-workflow.md) for OpenSpec scenarios,
@@ -41,10 +45,10 @@ check; it cannot verify Keychain access or retained encrypted delivery.
 | Lane | Target | Current boundary |
 | --- | --- | --- |
 | `unit` | Core, Typography, Card, Shell, Motion, Application, Integrations, and Persistence test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, summary card content, processing indicator frames, and the shell model and catalog through Swift Testing |
-| `ui` | `VeyrandiUITests` | Installed app's shell on a phone: the five destinations and their empty roots, the toolbar and menus, the Add and Settings sheets, Search, the Ask AI page, Hide amounts, Russian strings, and the system accessibility audit of the semantic types; the processing indicator gallery behind `-show-thinking-orbs` |
-| `ipad` | Selected `VeyrandiUITests` cases | Ten installed-app cases on a dedicated iPad: three adaptive scenarios, two native Add ink checks, four complete rendered-title checks for Add and empty roots at the largest text size, and one canonical Portrait-cleanup check after all four supported iPad poses |
-| `e2e` | `VeyrandiE2ETests` | Launch, background, foreground, termination, and relaunch of the shell with its in-memory state |
-| `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted renders of the app shell (root content and the privacy cover visual), the Vision readability check of the empty-state title, thirteen Difference card, and eleven processing indicator image comparisons |
+| `ui` | `VeyrandiUITests` | Installed native setup and journey fixtures, accepted shell destinations, toolbar and menus, Manual chooser and Settings, Search and analysis context, Hide amounts, Russian strings and semantic accessibility audits; the processing indicator gallery behind `-show-thinking-orbs` |
+| `ipad` | Selected `VeyrandiUITests` cases | Ten installed-app cases on a dedicated iPad: three adaptive scenarios, two native Add ink checks, four complete rendered-text checks for the Manual chooser and current empty-result/budget phrases at the largest text size, and one canonical Portrait-cleanup check after all four supported iPad poses |
+| `e2e` | `VeyrandiE2ETests` | Real first-account setup, background/resume, process relaunch with the saved account, scene-local privacy state, and actual app-switcher images |
+| `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted shell-reference renders (the earlier empty-state component and privacy cover), its Vision title check, thirteen Difference card and eleven processing indicator image comparisons; these do not render the current installed native account or transaction roots |
 | `all` | All eleven targets | The full Simulator gate across the four layers; the default |
 
 ## Select local checks
@@ -75,12 +79,14 @@ justifies it. Keep privacy and financial failure checks at the affected boundary
 UI tests check screen contracts. E2e tests check the real application shell
 across lifecycle transitions, with bounded state waits and a shell assertion
 after each foreground transition: the open page and the Hide amounts state stay
-after a resume, and a relaunch starts on Overview with amounts shown. Neither
-layer covers a future financial journey, data persistence, banking connection,
-or AI provider yet. The `ipad` lane drives a dedicated iPad. Its ten cases also run in the normal phone `ui` and `all` gates without skips. The ink and title cases check actual light and dark device appearance; each title case checks portrait and landscape. The cleanup case returns the dedicated destination to canonical Portrait after four supported iPad poses or three phone poses. Rotating fixtures start and finish in Portrait; they do not preserve an unobservable original Unknown/upside-down physical pose.
+after a resume, and a relaunch starts on Overview with amounts shown. The UI target also contains native financial, recovery and analysis journey fixtures.
+A recorded result proves its named cases, not the whole native inventory. Live financial
+providers, configured cloud services and eligible on-device models need their own
+positive evidence. The `ipad` lane drives a dedicated iPad. Its ten cases also run in the normal phone `ui` and `all` gates without skips. The ink and title cases check actual light and dark device appearance; each rendered-text case checks portrait and landscape. The cleanup case returns the dedicated destination to canonical Portrait after four supported iPad poses or three phone poses. Rotating fixtures start and finish in Portrait; they do not preserve an unobservable original Unknown/upside-down physical pose.
 
-Screenshot tests render hosted shell content in a SwiftUI hosting controller: the
-empty-state root content and the PrivacyCover visual. They check
+Screenshot tests render the earlier shell-reference component in a SwiftUI hosting
+controller and the PrivacyCover visual. That empty-state reference is not the current
+installed native account or transaction root. They check
 appearance independently of app process tests. Scene/window integration over roots
 and native sheets is proved by installed-app app-switcher tests. The software renderer of a hosted
 render draws no `AppShell` content, tab bar, sidebar, toolbar items, or glass. So
@@ -127,10 +133,12 @@ or module. For one module, run
 
 `test-ios.sh` accepts one optional argument: `all`, `unit`, `ui`, `ipad`, `e2e`, or
 `snapshot`. The `ipad` lane rejects a phone before building and runs the ten adaptive, rendered-text/ink, and Portrait-cleanup cases in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
-or device action. A focused pass proves its tested boundary; full app acceptance
-and normal CI still require the full Simulator gate. `VEYRANDI_DERIVED_DATA` selects
-the build directory; the default is `.local-output/DerivedData`. CI sets it to
-the fresh analysis build, so the gate builds only out-of-date tasks.
+or device action. A focused pass proves its tested boundary. Full app acceptance
+requires the full Simulator gate; normal CI verifies its complete compiled
+inventory in bounded children. `VEYRANDI_DERIVED_DATA` selects the local build
+directory; the default is `.local-output/DerivedData`. CI preparation uses fresh
+analysis data for one incremental signed build. Native children then reuse its
+immutable signed products with `test-without-building`; the local script is unchanged.
 
 ```sh
 ./tools/test-ios.sh unit
@@ -191,7 +199,7 @@ the sheets, and the menus. It runs the sheets and menus at the default text size
 largest accessibility size, and in Russian at the largest size. It does not enforce the
 contrast, Dynamic Type, and clipped-text types on every screen: on the shell they report
 only text that the system draws (toolbar items, the Settings form, and the empty-state
-view). The Add sheet checks complete title and message bounds at the largest size
+view). The Add sheet checks complete Manual action and current-space text bounds at the largest size
 (`ShellSheetTests`). The longest empty roots reach each complete phrase separately
 inside the unobscured content viewport (`ShellEmptyStateTests`), using native scrolling
 only when that scroll surface exists. Fitting native content without a ScrollView uses

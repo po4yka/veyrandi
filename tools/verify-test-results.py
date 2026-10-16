@@ -29,8 +29,10 @@ def test_cases(nodes, bundle=None):
         if node.get("nodeType") in ("Failure Message", "Skip Message", "Expected Failure") or (
             node.get("nodeType") in ("Test Case Run", "Repetition")
             and node.get("result") not in (None, "Passed")
+        ) or (
+            node.get("nodeType") == "Arguments" and node.get("result") != "Passed"
         ):
-            raise ValueError("The ipad tree contains a failed, skipped, or expected-failure execution.")
+            raise ValueError("The test tree contains a failed, skipped, or expected-failure execution.")
         owner = node.get("name") if node.get("nodeType") in ("UI test bundle", "Unit test bundle") else bundle
         if node.get("nodeType") == "Test Case":
             cases.append((owner, node.get("nodeIdentifier"), node.get("result")))
@@ -38,19 +40,44 @@ def test_cases(nodes, bundle=None):
     return cases
 
 
-def verify(lane, summary, tests=None):
+def expected_cases(inventory):
+    if not isinstance(inventory, list) or not inventory:
+        raise ValueError("The expected inventory must be a nonempty array.")
+    expected = []
+    for item in inventory:
+        if not isinstance(item, dict) or set(item) != {"bundle", "identifier"} or any(
+            not isinstance(item[key], str) or not item[key] or any(ord(char) < 32 for char in item[key])
+            for key in ("bundle", "identifier")
+        ):
+            raise ValueError("The expected inventory must contain bundle and identifier strings.")
+        expected.append((item["bundle"], item["identifier"], "Passed"))
+    if len(set(expected)) != len(expected):
+        raise ValueError("The expected inventory must contain distinct leaves.")
+    return expected
+
+
+def verify(lane, summary, tests=None, inventory=None):
     if not isinstance(summary, dict):
         raise ValueError("SDK summary must be an object.")
     for key in ("totalTestCount", "passedTests", "failedTests", "skippedTests", "expectedFailures"):
         if type(summary.get(key)) is not int or summary[key] < 0:
             raise ValueError(f"SDK summary has an invalid or missing {key}.")
     total = summary["totalTestCount"]
+    expected = expected_cases(inventory) if inventory is not None else None
     if total == 0:
         raise ValueError("The normal lane executed zero tests.")
     if summary["result"] != "Passed" or summary["passedTests"] != total or any(
         summary[key] != 0 for key in ("failedTests", "skippedTests", "expectedFailures")
     ) or summary.get("testFailures") != []:
         raise ValueError("Normal lanes require all tests passed, with no failures, skips, or expected failures.")
+    if expected is not None:
+        if not isinstance(tests, dict):
+            raise ValueError("The exact expected inventory requires its SDK tests tree.")
+        cases = test_cases(tests.get("testNodes"))
+        if len(cases) != len(set(cases)):
+            raise ValueError("The executed inventory must contain distinct leaves.")
+        if total != len(expected) or set(cases) != set(expected):
+            raise ValueError("The result must match the exact expected inventory of passed leaves.")
     if lane == "ipad":
         if total != len(IPAD_CASES):
             raise ValueError("The ipad lane must execute exactly ten known cases.")
@@ -68,12 +95,14 @@ def main():
     parser.add_argument("lane", choices=("all", "unit", "ui", "ipad", "e2e", "snapshot"))
     parser.add_argument("summary", type=pathlib.Path)
     parser.add_argument("tests", type=pathlib.Path, nargs="?")
+    parser.add_argument("--expected-inventory", type=pathlib.Path)
     arguments = parser.parse_args()
     summary = None
     try:
         summary = json.loads(arguments.summary.read_text())
         tests = json.loads(arguments.tests.read_text()) if arguments.tests else None
-        total = verify(arguments.lane, summary, tests)
+        inventory = json.loads(arguments.expected_inventory.read_text()) if arguments.expected_inventory else None
+        total = verify(arguments.lane, summary, tests, inventory)
     except (OSError, ValueError, KeyError, TypeError) as error:
         print(f"Simulator result verification failed: {error}", file=sys.stderr)
         if isinstance(summary, dict):
