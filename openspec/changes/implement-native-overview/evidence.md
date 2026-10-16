@@ -584,3 +584,14 @@ in `validation-11-native.wFityf`; phone module tests completed and UI tests are
 in progress. Dedicated iPad was shut down after the manual inspection to free
 resources; the later automated iPad destination will boot normally. Neither
 pending pipeline is credited as passing.
+
+
+The full phone run exposed two fixture positioning failures in
+NativeAnalysisContrastTests. English fails complete-frame containment atline114;
+Russian AX5 fails account-row existence atline113. Both occur in createAccount,
+before opening Analysis or measuring contrast. That fixture calls its form-only
+show helper, whose scroll-container lookup supports CollectionView and cannot
+position the longer Overview ScrollView. Reuse revealNativeOverview for that
+single account-row preparation call. Preserve the exact EUR100.25 assertion,
+all later real-image contrast checks and the4.5:1floor. These two actual failures
+are the red boundary; they are not color regressions or a passing full run.

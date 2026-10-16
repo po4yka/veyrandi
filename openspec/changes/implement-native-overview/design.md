@@ -100,7 +100,7 @@ Retain persisted order and independent block identities.
 
 Measure each bounded tile group with NativeOverviewTileLayout. Measure every tile
 at the proposed cell width, use the largest cell height for its row, and place
-cells from the top leading corner. Retain the160/220minimum widths,12spacing,
+cells from the top leading corner. Retain the 160/220 pt minimum widths, 12 pt spacing,
 AX single column and wider iPad column counts. Use no geometry state or preference
 writeback.
 
@@ -122,3 +122,12 @@ runs exhaust local disk space; retain raw logs, xcresults, images and current
 builds. Re-run the unchanged oracle after the resource correction before a new
 complete repository check. Do not substitute expected text, catch failures or
 change assertions.
+
+
+### Native acceptance fixture navigation
+
+Tests that inspect an accepted account on Overview must use the shared Overview
+reveal helper. Form-specific CollectionView positioning remains limited to the
+Analysis forms it measures. Preserve the exact account opening, complete visible
+frame, real pixel measurement and4.5:1contrast floor. A longer dashboard does not
+permit a fixture to measure an off-screen element or skip source acceptance.
