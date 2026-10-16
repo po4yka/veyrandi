@@ -4,7 +4,10 @@ enum NativeOverviewLiabilityProjection {
     static func change(
         read: FinancialEngineRead, query: NativeOverviewQuery, current: NativeOverviewCapitalRead
     ) throws -> NativeOverviewLiabilityChange? {
-        let owners = current.rows.filter(\.isLiability)
+        let owners = current.rows.filter { row in
+            if case .holding = row.route { return false }
+            return true
+        }
         let dates = owners.compactMap { row -> FinancialDate? in
             switch row.route {
             case .debt(let id):
@@ -19,17 +22,14 @@ enum NativeOverviewLiabilityProjection {
         guard dates.count == owners.count, let basisDate = dates.max(), basisDate <= query.today,
             let currentValue = current.liabilities
         else { return nil }
-        // Only the current owners form the opening side; accounts opened later or repaid since then do not count.
+        // A pre-opening balance is unknown; use the first complete balance basis for the aggregate.
         let opening = try NativeOverviewCapitalSources.capture(read: read, query: query, cutoff: basisDate)
+        guard opening.rows.allSatisfy(\.signKnown) else { return nil }
         var openingValue = ExactQuantity(value: .zero, unit: .money(query.reportingCurrency))
         var openingEstimated = false
-        for owner in owners {
-            guard let row = opening.rows.first(where: { $0.route == owner.route }), let signed = row.signed else {
-                return nil
-            }
-            if row.isLiability, let magnitude = try row.magnitude() {
-                openingValue = try openingValue.adding(magnitude)
-            }
+        for row in opening.rows where row.isLiability {
+            guard let signed = row.signed, let magnitude = try row.magnitude() else { return nil }
+            openingValue = try openingValue.adding(magnitude)
             openingEstimated = try openingEstimated || row.isEstimated || NativeOverviewQualification.wasRounded(signed)
         }
         let change = try currentValue.subtracting(openingValue)

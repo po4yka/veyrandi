@@ -44,9 +44,14 @@ struct OverviewFigureSemanticsTests {
         #expect(snapshot.capital.monthChange == (try Money("10", currency: .eur)))
     }
 
-    @Test func liabilityChangeIgnoresAccountsOpenedAfterItsBasis() throws {
+    @Test func liabilityChangeUsesFirstCompleteBalanceBasis() throws {
         let fixture = try OverviewProjectionFixture()
         let source = try fixture.read(expenses: ["50"])
+        let original = try #require(source.ledger.events.first)
+        let expense = try LedgerEvent(
+            id: original.id, metadata: original.metadata,
+            dates: .init(financialDate: fixture.period.start, recordedAt: fixture.instant), content: original.content)
+        let firstComplete = try FinancialDate(year: 2026, month: 9, day: 10)
         let credit = try Account(id: fixture.account.id, metadata: fixture.metadata, name: "Credit", type: .credit)
         let checking = try Account(metadata: fixture.metadata, name: "Checking", type: .bank)
         let checkingUnit = try AccountUnit(
@@ -59,17 +64,25 @@ struct OverviewFigureSemanticsTests {
                     date: fixture.period.start),
                 AccountOpening(
                     metadata: fixture.metadata, unit: checkingUnit, amount: Money("1000", currency: .eur),
-                    date: fixture.period.start.adding(days: 9)),
+                    date: firstComplete),
             ],
-            events: source.ledger.events, catalog: source.ledger.catalog)
+            events: [expense], catalog: source.ledger.catalog)
+        let read = try fixture.read(book: book)
+        let beforeComplete = try NativeOverviewProjection.calculate(
+            read: read, query: overviewQuery(day: fixture.period.start, instant: fixture.instant))
+        let opening = try NativeOverviewProjection.calculate(
+            read: read, query: overviewQuery(day: firstComplete, instant: fixture.instant))
         let snapshot = try NativeOverviewProjection.calculate(
-            read: fixture.read(book: book), query: overviewQuery(day: fixture.today, instant: fixture.instant))
+            read: read, query: overviewQuery(day: fixture.today, instant: fixture.instant))
+        #expect(beforeComplete.capital.liabilityTotal == nil)
+        #expect(opening.capital.liabilityTotal == (try Money("550", currency: .eur)))
         #expect(snapshot.capital.liabilityTotal == (try Money("550", currency: .eur)))
-        #expect(snapshot.capital.liabilityChange?.amount == (try Money("50", currency: .eur)))
-        #expect(snapshot.capital.liabilityChange?.basisDate == fixture.period.start)
+        #expect(snapshot.capital.liabilityChange?.amount == (try Money("0", currency: .eur)))
+        #expect(snapshot.capital.liabilityChange?.compactPercent == (try ExactDecimal("0")))
+        #expect(snapshot.capital.liabilityChange?.basisDate == firstComplete)
     }
 
-    @Test func liabilityChangeCountsOnlyCurrentLiabilityOwners() throws {
+    @Test func liabilityChangeIncludesOwnersThatBecomeAssets() throws {
         let fixture = try OverviewProjectionFixture()
         let credit = try Account(id: fixture.account.id, metadata: fixture.metadata, name: "Credit", type: .credit)
         let repaid = try Account(metadata: fixture.metadata, name: "Repaid card", type: .credit)
@@ -95,11 +108,96 @@ struct OverviewFigureSemanticsTests {
                     date: fixture.period.start),
             ],
             events: [repayment])
+        let read = try fixture.read(book: book)
+        let opening = try NativeOverviewProjection.calculate(
+            read: read, query: overviewQuery(day: fixture.period.start, instant: fixture.instant))
         let snapshot = try NativeOverviewProjection.calculate(
-            read: fixture.read(book: book), query: overviewQuery(day: fixture.today, instant: fixture.instant))
+            read: read, query: overviewQuery(day: fixture.today, instant: fixture.instant))
+        #expect(opening.capital.liabilityTotal == (try Money("600", currency: .eur)))
         #expect(snapshot.capital.liabilityTotal == (try Money("500", currency: .eur)))
-        #expect(snapshot.capital.liabilityChange?.amount == (try Money("0", currency: .eur)))
-        #expect(snapshot.capital.liabilityChange?.compactPercent == (try ExactDecimal("0")))
+        #expect(snapshot.capital.assetTotal == (try Money("50", currency: .eur)))
+        let change = try #require(snapshot.capital.liabilityChange)
+        #expect(change.amount == (try Money("-100", currency: .eur)))
+        // -100 / 600 × 100 is -16⅔%, quantized once to a compact whole percent.
+        #expect(change.compactPercent == (try ExactDecimal("-17")))
+        #expect(change.basisDate == fixture.period.start)
+    }
+
+    @Test(arguments: ["600", "650"])
+    func liabilityChangeIncludesFullyRepaidOwners(creditedAmount: String) throws {
+        let fixture = try OverviewProjectionFixture()
+        let credit = try Account(id: fixture.account.id, metadata: fixture.metadata, name: "Credit", type: .credit)
+        let income = try EventComponent(
+            metadata: fixture.metadata, purpose: .income, amount: Money(creditedAmount, currency: .eur))
+        let movement = try AccountMovement(
+            metadata: fixture.metadata, component: .init(spaceID: fixture.space, id: income.id), unit: fixture.unit,
+            amount: income.amount)
+        let credited = try LedgerEvent(
+            metadata: fixture.metadata,
+            dates: .init(financialDate: fixture.period.start.adding(days: 9), recordedAt: fixture.instant),
+            content: .init(components: [income], movements: [movement]))
+        let anchor = try AccountOpening(
+            metadata: fixture.metadata, unit: fixture.unit, amount: Money("-600", currency: .eur),
+            date: fixture.period.start)
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: [credit], units: [fixture.unit], openings: [anchor], events: [credited])
+        let read = try fixture.read(book: book)
+        let opening = try NativeOverviewProjection.calculate(
+            read: read, query: overviewQuery(day: fixture.period.start, instant: fixture.instant))
+        let snapshot = try NativeOverviewProjection.calculate(
+            read: read, query: overviewQuery(day: fixture.today, instant: fixture.instant))
+        #expect(opening.capital.liabilityTotal == (try Money("600", currency: .eur)))
+        #expect(snapshot.capital.liabilityTotal == (try Money("0", currency: .eur)))
+        let change = try #require(snapshot.capital.liabilityChange)
+        #expect(change.amount == (try Money("-600", currency: .eur)))
+        #expect(change.compactPercent == (try ExactDecimal("-100")))
+        #expect(change.basisDate == fixture.period.start)
+    }
+
+    @Test func liabilityChangeIncludesHistoricalNegativeBalances() throws {
+        let fixture = try OverviewProjectionFixture()
+        let source = try fixture.read(expenses: ["150"])
+        let original = try #require(source.ledger.events.first)
+        let expense = try LedgerEvent(
+            id: original.id, metadata: original.metadata,
+            dates: .init(financialDate: FinancialDate(year: 2026, month: 9, day: 5), recordedAt: fixture.instant),
+            content: original.content)
+        let card = try Account(metadata: fixture.metadata, name: "Card", type: .credit)
+        let cardUnit = try AccountUnit(
+            metadata: fixture.metadata, account: .init(spaceID: fixture.space, id: card.id), currency: .eur)
+        let income = try EventComponent(
+            metadata: fixture.metadata, purpose: .income, amount: Money("100", currency: .eur))
+        let movement = try AccountMovement(
+            metadata: fixture.metadata, component: .init(spaceID: fixture.space, id: income.id), unit: fixture.unit,
+            amount: income.amount)
+        let credited = try LedgerEvent(
+            metadata: fixture.metadata,
+            dates: .init(financialDate: FinancialDate(year: 2026, month: 9, day: 20), recordedAt: fixture.instant),
+            content: .init(components: [income], movements: [movement]))
+        let firstComplete = try FinancialDate(year: 2026, month: 9, day: 10)
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: [fixture.account, card], units: [fixture.unit, cardUnit],
+            openings: [
+                AccountOpening(
+                    metadata: fixture.metadata, unit: fixture.unit, amount: Money("100", currency: .eur),
+                    date: FinancialDate(year: 2026, month: 8, day: 1)),
+                AccountOpening(
+                    metadata: fixture.metadata, unit: cardUnit, amount: Money("-500", currency: .eur),
+                    date: firstComplete),
+            ],
+            events: [expense, credited], catalog: source.ledger.catalog)
+        let read = try fixture.read(book: book)
+        let opening = try NativeOverviewProjection.calculate(
+            read: read, query: overviewQuery(day: firstComplete, instant: fixture.instant))
+        let snapshot = try NativeOverviewProjection.calculate(
+            read: read, query: overviewQuery(day: fixture.today, instant: fixture.instant))
+        #expect(opening.capital.liabilityTotal == (try Money("550", currency: .eur)))
+        #expect(snapshot.capital.liabilityTotal == (try Money("500", currency: .eur)))
+        #expect(snapshot.capital.assetTotal == (try Money("50", currency: .eur)))
+        let change = try #require(snapshot.capital.liabilityChange)
+        #expect(change.amount == (try Money("-50", currency: .eur)))
+        #expect(change.compactPercent == (try ExactDecimal("-9")))
+        #expect(change.basisDate == firstComplete)
     }
 
     @Test func tripNamesLinkedRecordsThatTheReportLeavesOut() throws {

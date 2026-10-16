@@ -60,10 +60,14 @@ Category identity colors stay stable across ranking and period changes. The curr
 record has no glyph preference; categories use the existing tag symbol. No category name is
 interpreted as a financial or style instruction.
 
-Liability change compares the current aggregate with the latest recorded opening date of its
-current liability owners. Only those owners form the opening side: an account opened after that
-date, or an owner that is no longer a liability, does not enter it. Both values use the same
-accepted read and explicit reporting basis.
+Liability change compares total owed today with total owed at the first complete balance basis:
+the latest required account opening or debt opening date in the accepted economic sources.
+A balance before its opening is unknown, not evidence that the account did not exist, so a
+later positive checking opening also advances this basis. Both dated captures include every
+known negative balance, including a bank account that becomes an overdraft after a positive
+opening and is later repaid. Repaid sources contribute zero owed today; overpayments remain
+assets and do not reduce another source's debt. Linked debt and account records remain one
+economic position. Both values use the same accepted read and explicit reporting basis.
 If any required opening, sign, or conversion is unavailable, the aggregate comparison stays
 unavailable. DebtPlan stores actual settlements and interest terms, but no next-payment schedule.
 Debt payoff requests and installment inputs are not retained ledger owners. The Overview does
