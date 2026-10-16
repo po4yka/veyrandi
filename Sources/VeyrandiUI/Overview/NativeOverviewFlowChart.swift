@@ -27,7 +27,7 @@
                 if hidden {
                     RoundedRectangle(cornerRadius: 12).fill(colors.ink.opacity(0.10)).frame(height: 160)
                         .accessibilityLabel(Text.shell("Amounts are hidden"))
-                } else if needsList || total == 0 {
+                } else if needsList || flow == nil {
                     VStack(alignment: .leading, spacing: 16) {
                         source; rows
                     }
@@ -38,13 +38,10 @@
                             VStack(spacing: 0) {
                                 Capsule().fill(colors.positive)
                                     .frame(
-                                        height: 200
-                                            * max(
-                                                0, OverviewPresentation.geometry(snapshot.report.value?.totals.income))
-                                            / total)
-                                if let shortfall {
+                                        height: 200 * (flow?.incomeShare ?? 0))
+                                if shortfall != nil {
                                     Capsule().fill(colors.ink)
-                                        .frame(height: 200 * OverviewPresentation.geometry(shortfall) / total)
+                                        .frame(height: 200 * (flow?.shortfallShare ?? 0))
                                 }
                             }
                             .frame(width: 10, height: 200)
@@ -95,15 +92,17 @@
         }
 
         private var weights: [Double] {
-            categories.map { max(0, OverviewPresentation.geometry($0.amount)) }
-                + (shortfall == nil
-                    ? [max(0, OverviewPresentation.geometry(snapshot.report.value?.totals.savings))] : [])
+            flow?.targetShares ?? []
         }
-        private var total: Double { weights.reduce(0, +) }
+        private var flow: OverviewChartGeometry.Flow? {
+            OverviewChartGeometry.flow(
+                income: snapshot.report.value?.totals.income, expenses: categories.map(\.amount),
+                difference: snapshot.report.value?.totals.savings)
+        }
 
         private func node(index: Int, color: Color) -> some View {
             Capsule().fill(color).frame(
-                width: 10, height: !needsList && total > 0 ? max(8, 200 * weights[index] / total) : 8
+                width: 10, height: !needsList && weights.indices.contains(index) ? max(8, 200 * weights[index]) : 8
             )
             .anchorPreference(key: NativeOverviewFlowAnchors.self, value: .bounds) { [index + 1: $0] }
             .accessibilityHidden(true)

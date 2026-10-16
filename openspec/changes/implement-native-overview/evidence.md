@@ -309,3 +309,23 @@ exec result is143. Both raw records are preserved and no success is inferred.
 The passed repository check, exact native interactions and normal snapshots
 remain bounded pre-correction results. A fresh final repository/native run and
 full unscoped analysis must cover the corrected frozen source and new tests.
+
+
+## Fractional geometry regression: observed red and green
+
+The same machine-gated command, `swift test --jobs 4 -Xswiftc
+-warnings-as-errors --filter OverviewChartGeometryTests`, first compiled and
+ran seven tests with twelve behavioral issues. These included a400point
+income source in a200point track and lost EUR0.005 category weights. This was
+a behavioral red, not a missing-symbol or compilation failure.
+
+After the correction, the same seven unchanged tests passed with zero issues.
+Raw local logs are `.local-output/overview/geometry/{red,green,run}.log`.
+The renderer now normalizes exact conserved Flow values before converting
+them to finite binary geometry. Tests cover fractional and signed quantities,
+shortfall, true zero category indices, mismatched currencies, negative expense
+inputs, missing/inconsistent bases, large canonical rational components and
+unrepresentable absolute values. Financial labels retain exact money formatting.
+A true zero target has no allocation band even if its readable node has a
+minimum marker height. Fresh full local gates and native sample chart inspection
+remain pending; no final-source integration success is claimed here.

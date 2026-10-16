@@ -80,6 +80,7 @@ One month control SHALL drive Cash flow, Categories, the last week in that perio
 - **THEN** Flow derives its geometric proportions from exact EUR0.005 category values and EUR0.01 Difference before display-money quantization
 - **AND** both expense bands remain nonzero and the income source fits the200point track
 - **AND** final floating-point conversion is limited to geometry and cannot change accepted amounts or exact labels
+- **AND** an exactly zero category has no allocation band even when its readable row has a minimum visual marker size
 
 #### Scenario: Safe final chart conversion
 - **WHEN** an exact rational has large numerator and denominator values with a finite geometric ratio

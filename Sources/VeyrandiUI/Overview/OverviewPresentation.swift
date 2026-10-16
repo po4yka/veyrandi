@@ -22,12 +22,8 @@
                 .quantization.wasRounded == true
         }
 
-        static func decimal(_ quantity: ExactQuantity?) -> Decimal {
-            money(quantity)?.amount.decimalValue ?? .zero
-        }
-
         static func geometry(_ quantity: ExactQuantity?) -> Double {
-            NSDecimalNumber(decimal: decimal(quantity)).doubleValue
+            OverviewChartGeometry.value(quantity) ?? 0
         }
 
         static func geometry(_ money: Money?) -> Double {
