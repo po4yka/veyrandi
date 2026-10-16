@@ -2,6 +2,103 @@ import XCTest
 
 @MainActor
 final class ShellPrivacyTests: XCTestCase {
+    func testSettingsDataSectionsUseRussianAtLargestTextSize() async throws {
+        let appearance = try ShellSystemAppearance()
+        defer { appearance.restore() }
+        try appearance.set(.light)
+        let app = await launchAcceptedShell(ShellLaunch.russian + ShellLaunch.largestText)
+        openShellSheet(from: "shell.toolbar.avatar", in: app)
+        let books = app.shellElement("native.settings.localBooks")
+        revealSettingsData(books: books, in: app)
+        let hierarchy = XCTAttachment(string: app.debugDescription)
+        hierarchy.name = "Russian Settings data sections at largest text size"
+        hierarchy.lifetime = .keepAlways
+        add(hierarchy)
+        let screenshot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        screenshot.name = "Russian Settings data sections actual device"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+        XCTAssertTrue(books.exists && books.isHittable, "The actual local books row must be visible.")
+        let headers = app.staticTexts.matching(NSPredicate(format: "label == %@", "Данные")).allElementsBoundByIndex
+        XCTAssertEqual(headers.count, 2, "Both existing Data sections must use the Russian catalog value.")
+        XCTAssertFalse(app.staticTexts["Data"].exists, "Settings must not fall back to the English section key.")
+        let window = app.windows.firstMatch.frame
+        for header in headers {
+            XCTAssertTrue(window.contains(header.frame), "The complete Russian header must fit at the largest size.")
+        }
+    }
+
+    /// Traverses the actual largest-text Form, then aligns its real Data rows without more than eight movements.
+    private func revealSettingsData(books: XCUIElement, in app: XCUIApplication) {
+        var geometry: [String] = []
+        for movement in 0...8 {
+            let headers = app.staticTexts.matching(NSPredicate(format: "label == %@", "Данные")).allElementsBoundByIndex
+            let window = app.windows.firstMatch.frame
+            let rowVisible = books.exists && books.isHittable
+            let headersVisible = headers.count == 2 && headers.allSatisfy { window.contains($0.frame) }
+            if rowVisible && headersVisible { break }
+            let collection = app.collectionViews["native.settings.form"]
+            guard movement < 8, collection.exists, collection.isHittable else { break }
+            guard let viewport = settingsDataViewport(collection, app: app) else { break }
+            geometry.append(
+                "movement: \(movement); books: \(books.exists ? String(describing: books.frame) : "absent"); "
+                    + "headers: \(headers.map { String(describing: $0.frame) }); viewport: \(viewport)")
+            guard books.exists, !books.frame.isEmpty else {
+                let earlyHeader = app.staticTexts["native.settings.data.header"]
+                if earlyHeader.exists && viewport.intersects(earlyHeader.frame) {
+                    let displacement = earlyHeader.frame.minY - viewport.minY
+                    guard displacement != 0 else { break }
+                    geometry.append(moveSettingsData(displacement, viewport: viewport, app: app))
+                } else {
+                    collection.swipeUp(velocity: .fast)
+                }
+                continue
+            }
+            let target = headers.map(\.frame).filter { !$0.isEmpty }.reduce(books.frame) { $0.union($1) }
+            let moveUp = target.maxY > viewport.maxY
+            let overflow = moveUp ? target.maxY - viewport.maxY : viewport.minY - target.minY
+            guard overflow > 0 else {
+                geometry.append(
+                    "Stopped: the present target has no viewport overflow, but its original assertions are not ready.")
+                break
+            }
+            let distance = min(viewport.height * 0.35, overflow)
+            geometry.append(moveSettingsData(moveUp ? distance : -distance, viewport: viewport, app: app))
+        }
+        let attachment = XCTAttachment(string: geometry.joined(separator: "\n"))
+        attachment.name = "Russian Settings Data traversal geometry"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private func settingsDataViewport(_ collection: XCUIElement, app: XCUIApplication) -> CGRect? {
+        let navigation = app.navigationBars["Настройки"]
+        guard navigation.exists else { return nil }
+        let bounds = collection.frame.intersection(app.windows.firstMatch.frame)
+        let top = max(bounds.minY, navigation.frame.maxY) + 8
+        let viewport = CGRect(x: bounds.minX, y: top, width: bounds.width, height: max(0, bounds.maxY - top - 8))
+        return viewport.isEmpty ? nil : viewport
+    }
+
+    private func moveSettingsData(_ displacement: CGFloat, viewport: CGRect, app: XCUIApplication) -> String {
+        let distance = min(abs(displacement), viewport.height * 0.8, max(0, viewport.height - 88))
+        guard distance > 0 else {
+            XCTFail("The actual Settings Form must contain a complete gesture interior.")
+            return "Stopped: no contained drag distance remains."
+        }
+        let upward = displacement > 0
+        let startY = upward ? viewport.maxY - 44 : viewport.minY + 44
+        let endY = startY + (upward ? -distance : distance)
+        let window = app.windows.firstMatch
+        let origin = window.coordinate(withNormalizedOffset: .zero)
+        let start = origin.withOffset(CGVector(dx: viewport.midX - window.frame.minX, dy: startY - window.frame.minY))
+        let end = origin.withOffset(CGVector(dx: viewport.midX - window.frame.minX, dy: endY - window.frame.minY))
+        start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
+        return "Measured drag: \(displacement); distance: \(distance); "
+            + "start: \(CGPoint(x: viewport.midX, y: startY)); end: \(CGPoint(x: viewport.midX, y: endY)); "
+            + "viewport: \(viewport)"
+    }
+
     func testAuthenticationExplanationMeetsNativeLightContrastFloor() async throws {
         try await assertSettingsCaptionContrast(
             "Locks when you leave the app. System authentication restores your page and draft.",

@@ -19,3 +19,7 @@ Tests/VeyrandiShellTests/ShellAppearanceAuthorityTests.swift resolves the reposi
 ## Evidence limits
 
 Retain the actual OS-only A/B result: original modal System return failed while original default System passed; stable-window candidate passed both exact methods when SDK writes were absent. Retain the rejected unspecified setter counterfactual separately. Shared helper positive native qualification and composed order-independent fixture checks must be observed before credit. Public real Settings changes involve reactivation; earlier host-driven physical foreground proof remains separate. Full current semantic/native/CI, Menu, largest-text and iPad gaps stay open until their own actual results.
+
+## Existing Data header identity
+
+The Settings Form and the existing first Data header may expose stable accessibility identifiers. While the later local-books row is virtualized, resolve that actual first header directly and use its signed displacement within the existing eight movements. Do not require the later export link to exist or compare adjacent header/link edges. Keep both exact Russian headers, no English fallback, complete window bounds and local-books hittability as the unchanged native oracles. Identifiers add no navigation, layout, persistence or user-data authority.

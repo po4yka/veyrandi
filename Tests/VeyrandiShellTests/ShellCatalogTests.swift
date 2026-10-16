@@ -46,6 +46,12 @@ private func placeholders(in text: String) -> [String] {
 
 @Suite("Shell catalog")
 struct ShellCatalogTests {
+    @Test("The Settings data section resolves in both supported languages")
+    func settingsDataSectionResolvesInBothLanguages() {
+        #expect(Localizer(locale: englishLocale)("Data") == "Data")
+        #expect(Localizer(locale: russianLocale)("Data") == "Данные")
+    }
+
     @Test("Each key has an English value equal to the key and a Russian value", arguments: checkedKeys)
     func bothLanguages(key: String) throws {
         let strings = try catalog()

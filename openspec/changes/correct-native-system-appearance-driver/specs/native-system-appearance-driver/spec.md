@@ -31,7 +31,8 @@ Native UI appearance fixtures SHALL use observed native Simulator Settings contr
 - **AND** it scrolls that native collection within the original eight-movement bound
 - **AND** it uses deliberate native traversal for a virtualized target and actual frame direction when the target exists
 - **AND** the viewport uses the actual Settings navigation bar, excluding the obscured root bar
-- **AND** once the earlier Data header or export row is materialized, a measured placement replaces another fast fling, with both drag endpoints inside the actual Form viewport
+- **AND** once the existing first Data header is materialized, its stable native identifier selects the actual anchor directly; no export-row existence or shared-edge comparison may suppress measured placement
+- **AND** a measured placement replaces another fast fling, with both drag endpoints inside the actual Form viewport
 - **AND** the real local-books row, both exact Russian headers, absence of the English key and complete header frames remain required
 - **AND** original failure captures remain available without more movements, smaller text or skipped content
 

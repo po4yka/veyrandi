@@ -21,7 +21,7 @@
 
 ## 5. Traverse the complete largest-text Settings form
 
-- [ ] 5.1 Correct the source- and movie-confirmed Data fixture traversal within eight native movements, preserve all original localization and frame oracles, and verify the actual two-header flow.
+- [x] 5.1 Correct the source- and movie-confirmed Data fixture traversal within eight native movements, preserve all original localization and frame oracles, and verify the actual two-header flow.
 
 ## 6. Measure the empty-state phrase at its actual native boundary
 
