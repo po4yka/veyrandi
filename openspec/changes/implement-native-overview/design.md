@@ -91,40 +91,27 @@ financial acceptance stay unchanged. The native account privacy/identity tests
 are the public regression boundary for the observed presentation hang.
 
 
-## Stable lazy dashboard sections
+## Stable dashboard composition
 
-Filter visible block entries to section starts before the lazy ForEach. Each
-entry emits exactly one view: one ordinary block or one consecutive tile grid.
-Use the first tile kind as the grid identity and retain persisted block order.
-Keep the outer lazy stack and adaptive tile grid: Accounts and optional owner
-sections can contain unbounded rows. Do not represent subsequent tiles as empty
-lazy entries. The existing exact native account privacy and identity methods
-are the public regression boundary for returning from Settings after hiding
-amounts at a retained scroll position.
+Use a regular VStack for the finite dashboard section composition. Filter visible
+block entries to section starts before ForEach. Each entry emits one ordinary
+block or one consecutive tile group, with the first tile kind as its identity.
+Retain persisted order and independent block identities.
 
+Measure each bounded tile group with NativeOverviewTileLayout. Measure every tile
+at the proposed cell width, use the largest cell height for its row, and place
+cells from the top leading corner. Retain the160/220minimum widths,12spacing,
+AX single column and wider iPad column counts. Use no geometry state or preference
+writeback.
 
-### Bounded tile layout
-
-The constant-arity correction alone did not resolve the same native privacy
-return hang. Replace only the bounded consecutive tile grid with a SwiftUI
-Layout that measures all tiles at the proposed cell width and places complete
-rows. Retain the existing160/220minimum widths,12spacing, row-major order,
-AX single column and wider iPad column counts. The outer lazy stack and all
-owner sections remain lazy. The layout uses no geometry state or preference
-writeback. The same native regression must pass before this cause is credited.
-
-
-### Stable section column with lazy row collections
-
-The bounded tile Layout also did not resolve the retained-position privacy
-hang. Use a regular VStack for the finite dashboard section composition.
 Keep unlimited account, optional budget/subscription/debt, selected-day category
-and currency-total rows in their own LazyVStacks. They share the single outer
-ScrollView; add no nested scrolling, row limit or fixed list height. The finite
-section hierarchy now has deterministic measured heights while row collections
-retain lazy realization. Keep the same native regression and inspect the
-populated adaptive layout after the correction.
-
+and currency-total rows in their own LazyVStacks within the single ScrollView.
+Account rows wrap the button and divider in one stable unit container. Section
+headers, Add account and optional creation buttons stay outside lazy rows; modal
+hosts remain stable. Add no row limit, nested scrolling or fixed list height.
+The exact native privacy/identity methods verify responsive return from Settings,
+original account identities, explicit reveal and relaunch. Earlier layout
+experiments and their failed results remain in evidence.md.
 
 ### Host OCR validation environment
 

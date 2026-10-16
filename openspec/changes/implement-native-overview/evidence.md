@@ -568,8 +568,8 @@ changed since b64a8f2c completed at03:22:29UTC in
 full inventory run; it does not replace or narrow it.
 
 After freeing this task's obsolete compiler outputs, the original unmodified
-host oracle passed: `build-gate -- mise exec -- swift test --jobs4
---experimental-maximum-parallelization-width4 --enable-code-coverage
+host oracle passed: `build-gate -- mise exec -- swift test --jobs 4
+--experimental-maximum-parallelization-width 4 --enable-code-coverage
 -Xswiftc -Xllvm -Xswiftc -instrprof-atomic-counter-update-all
 -Xswiftc -warnings-as-errors --filter VeyrandiCardTests`.
 Observed68tests in17suites passed54.714seconds, including all ten named pixel
