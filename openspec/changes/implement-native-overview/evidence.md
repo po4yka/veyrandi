@@ -484,3 +484,35 @@ notification at127.27seconds. This is not a green result. The bounded tile
 Layout alone does not resolve the observed root lazy-layout loop. The next
 specified edit separates finite section composition from unlimited lazy row
 collections. No source financial data, hidden-value rule or test timeout changes.
+
+
+## Retained-position privacy regression: observed green
+
+On5005c49f, `build-gate -- mise exec -- bash
+.local-output/overview/account-position.sh` completed the same two exact account
+methods in `account-position.bAGOK0/attempt-2.xcresult`:2passed,0failed,
+0skipped,0expected failures. Label privacy passed105.753seconds; row identity
+passed129.358seconds, including both privacy toggles, the second account detail,
+original balances and relaunch. The complete xcresult verifier confirmed exactly
+these two methods. The root section/row separation resolves the observed hang;
+the framework's internal feedback edge remains unproved. The run retains one
+Invalid frame dimension runtime warning during the entry account chooser
+screenshot, not a zero-warning claim.
+
+The same held gate then started a fresh complete `check.sh`, full phone `all`
+and iPad pipeline at02:50:22UTC in `validation-10-primary.YSBz2R`. These broader
+results remain pending. No interrupted prior run is counted as passing.
+
+Parent integration inspection used the freshly compiled/installed5005c49f app
+on the same dedicated phone after focused XCTest completed and before the full
+Simulator lane. Launched the accepted example with isolated UUID
+3D03E740-3240-45EF-8F13-6898F60C86D7. Inspected the actual daily chart and tile
+rows, then invoked the existing accessible Hide amounts action. Values, category
+shares, goal/trip/work names and chart geometry disappeared from the accessibility
+tree; native rows remained responsive with no overlap. Current visible/hidden
+raw Simulator frames are committed below. Manual app stopped before the next
+Simulator lane. An initial manual non-UUID namespace was correctly rejected;
+that invocation is not credited as a successful example launch.
+
+![Current visible native tile layout](images/phone-layout-visible.png)
+![Current hidden native tile layout](images/phone-layout-hidden.png)

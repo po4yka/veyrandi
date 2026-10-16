@@ -15,7 +15,7 @@
 - [x] 3.0 Implement the shared synthetic dataset and separate labeled first-launch demo; verify fixture arithmetic, isolated real stores, Start with my data and existing-data preservation with public and native tests.
 
 - [x] 3.1 Observe native UI red for the populated Overview, chart mode/day/list/detail, six tile routes, block sections and customization.
-- [ ] 3.2 Implement the complete composition, charts, exact details, source navigation and optional block routes; verify original record editing refreshes Overview.
+- [x] 3.2 Implement the complete composition, charts, exact details, source navigation and optional block routes; verify original record editing refreshes Overview.
 - [x] 3.3 Integrate durable customization/mode and trip/work content; verify create/edit/link/relaunch, Cancel/Done, drag/menu movement and all-hidden recovery.
 - [ ] 3.4 Add complete EN/RU strings, palette roles and adaptive/private accessible presentation; verify labels and inspect both appearances, AX5 and iPad.
 
