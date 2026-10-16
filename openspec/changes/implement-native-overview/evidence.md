@@ -1102,3 +1102,20 @@ the bottom when a lazily offscreen element did not exist. This aggregate run
 is not credited as passing; the same financial/visibility assertions remain
 required in the corrected-order next attempt. Prefix:
 `.local-output/overview/validation-16-native.A6CPp1/focused-green-20261016T123925Z`.
+
+
+### Native16 exact six-method GREEN
+
+Focused attempt 3 on 85e53c6d completed successfully on the dedicated 2A44
+phone (iOS 26.5). xcodebuild exited 0; the exported SDK summary and exact test
+tree report 6 Passed, 0 failures, 0 skips, 0 expected failures and no canceled
+case. The pipeline verified the six exact method identifiers, not only a
+count. This includes both original 4.5 contrast-floor tests, delayed initial
+arrangement recovery with durable edits, the native near-complete goal edit,
+both trip conflict reviews plus accepted unlink after relaunch, and exit from
+empty replacement example setup with personal choice after relaunch.
+The only fixture change since attempt 2 checks the upper saved Cash flow row
+before the lower Hidden Week row; all assertions and bounds are unchanged.
+Prefix: `.local-output/overview/validation-16-native.A6CPp1/focused-green-20261016T124926Z`.
+The fresh repository gate started next. Full phone/iPad and complete current
+semantic acceptance remain pending; this focused pass does not replace them.
