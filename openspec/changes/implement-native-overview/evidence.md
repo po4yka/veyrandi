@@ -797,3 +797,34 @@ native green is pending. The next real-gate pipeline selects exactly these nine
 failed methods and the new AX mode regression. It distinguishes expected AX red
 from green, requires ten exact passed methods without skips on green, then runs
 the fresh composed repository, compiler, full phone and iPad checks.
+
+### Native14 focused preparation results
+
+After a real gate slot became available at07:55:12UTC, Native14 began on clean
+a62ccbfd in `validation-14-native.p41k0j`, using the separate owned phone81B0F673.
+Production AX presentation remains unchanged while the new test seeks red.
+The focused run already passes the original hidden restore (148.823 seconds),
+custom budget (96.860), correction recovery (71.246), hidden edit (59.990),
+manual expense (48.774) and repeat recent (67.787) methods with their original
+financial and persistence assertions.
+
+Two initial-input corrections exposed later fixture boundaries:
+
+- Known failed prepared discard reaches the original No unfinished changes
+  assertion, then fails Overview reveal (145.662 seconds). The actual AX tree
+  still contains foreground Unfinished changes and underlying Settings. The
+  attempted underlying Close and Overview tab have hit points{-1,-1}. The root
+  Reviews list is a separate native sheet without Close; interactive dismissal
+  is enabled. The fixture now performs one native header pull-down, asserts that
+  Reviews disappears, then closes the actual Settings sheet and asserts its
+  disappearance before retaining all original Overview and500.00 assertions.
+- Unreadable drafts reaches Saved and the complete warning/Retry/manual-disabled
+  assertions, then cannot find Recent (70.987 seconds). Recent reads accepted
+  ledger data independently of draft-read failure; the extra warning precedes
+  it in a lazy native List at a medium detent. The fixture now scrolls that List
+  at most four times before retaining the exact Recent exists/disabled checks.
+  Missing rows still fail and record AX/pixels. Offscreen positioning remains
+  a hypothesis until the native green run; no production read failure is claimed.
+
+Both corrections pass strict scoped format/lint and diff checks. Their native
+green and the new AX red remain pending at this point.

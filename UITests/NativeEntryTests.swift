@@ -320,6 +320,14 @@ extension NativeEntryTests {
         XCTAssertFalse(app.buttons["native.entry.manual"].isEnabled)
         let recent = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.recent."))
             .firstMatch
+        let chooser = app.shellElement("native.entry.chooser")
+        for _ in 0..<4 where !recent.exists { chooser.swipeUp() }
+        if !recent.exists {
+            let hierarchy = XCTAttachment(string: app.debugDescription)
+            hierarchy.name = "Unreadable drafts chooser after bounded Recent positioning"
+            hierarchy.lifetime = .keepAlways; add(hierarchy)
+            capture(app, name: "Unreadable drafts Recent positioning failure")
+        }
         XCTAssertTrue(recent.exists)
         XCTAssertFalse(recent.isEnabled)
         capture(app, name: "Unreadable draft family blocks automatic and recent entry")
@@ -380,7 +388,15 @@ extension NativeEntryTests {
         for _ in 0..<5 where !reviews.isHittable { app.swipeUp() }
         XCTAssertTrue(reviews.waitForExistence(timeout: shellTimeout)); reviews.tap()
         XCTAssertTrue(app.staticTexts["No unfinished changes"].waitForExistence(timeout: shellTimeout))
-        app.buttons["shell.sheet.close"].tap()
+        app.navigationBars["Unfinished changes"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .press(
+                forDuration: 0.1,
+                thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)))
+        XCTAssertTrue(app.shellElement("native.reviews").waitForNonExistence(timeout: shellTimeout))
+        let settingsClose = app.buttons["shell.sheet.close"]
+        let closeReady = await waitForNativeAction(settingsClose, in: app)
+        XCTAssertTrue(closeReady); guard closeReady else { return }; settingsClose.tap()
+        XCTAssertTrue(app.navigationBars["Settings"].waitForNonExistence(timeout: shellTimeout))
         shellTabButton(.overview, in: app).tap()
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
