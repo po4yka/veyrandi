@@ -137,6 +137,8 @@ acceptance through OpenSpec and TDD. Tablet renders do not prove tablet interact
 
 ## Project guide
 
+- [Name, origin, and brand meaning](docs/brand-origin.md)
+- [Mascot meaning, appearance, and character guide](docs/mascot.md)
 - [Product design](DESIGN.md)
 - [Design documentation index and mockup catalog](docs/design/README.md)
 - [Icon sources, native motion, and interaction checks](docs/iconography.md)

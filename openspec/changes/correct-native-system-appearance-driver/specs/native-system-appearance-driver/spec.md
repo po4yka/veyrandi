@@ -31,7 +31,8 @@ Native UI appearance fixtures SHALL use observed native Simulator Settings contr
 - **AND** it scrolls that native collection within the original eight-movement bound
 - **AND** it uses deliberate native traversal for a virtualized target and actual frame direction when the target exists
 - **AND** the viewport uses the actual Settings navigation bar, excluding the obscured root bar
-- **AND** once the earlier Data header or export row is materialized, a measured placement replaces another fast fling, with both drag endpoints inside the actual Form viewport
+- **AND** once the existing first Data header is materialized, its stable native identifier selects the actual anchor directly; no export-row existence or shared-edge comparison may suppress measured placement
+- **AND** a measured placement replaces another fast fling, with both drag endpoints inside the actual Form viewport
 - **AND** the real local-books row, both exact Russian headers, absence of the English key and complete header frames remain required
 - **AND** original failure captures remain available without more movements, smaller text or skipped content
 
@@ -43,6 +44,16 @@ Native UI appearance fixtures SHALL use observed native Simulator Settings contr
 - **AND** missing or ambiguous native identity fails with the actual hierarchy and geometry
 - **AND** all original appearances, orientations, viewport, phrase and selected-root assertions remain
 - **AND** no inferred pixel rectangle, ignored OCR character or shortened phrase establishes acceptance
+
+#### Scenario: Measure the Manual chooser phrase without its leading native icon
+
+- **WHEN** the Manual chooser accessibility text crop includes its decorative keyboard image
+- **THEN** the fixture resolves the exact Manual button and one native keyboard image within that button
+- **AND** the nonempty finite image frame lies inside both the button and complete title crop
+- **AND** the existing display-grid recognition region excludes only the leading area through that measured image edge
+- **AND** missing or ambiguous native image identity fails with the actual hierarchy and geometry
+- **AND** exact complete English and Russian phrase OCR, space-name OCR, full window bounds, both appearances and both orientations remain required
+- **AND** no inferred pixel rectangle, OCR character filter, smaller text or shortened phrase establishes acceptance
 
 #### Scenario: Restore the original OS state
 

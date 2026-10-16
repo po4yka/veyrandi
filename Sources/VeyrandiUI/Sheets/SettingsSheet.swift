@@ -34,6 +34,7 @@
                         .accessibilityIdentifier("native.settings.reviews")
                     }
                 }
+                .accessibilityIdentifier("native.settings.form")
                 .onChange(of: locale.identifier) {
                     proxy.scrollTo("native.settings.language", anchor: .center)
                 }
@@ -61,6 +62,7 @@
                     .accessibilityIdentifier("native.settings.data")
                 } header: {
                     Text.shell("Data")
+                        .accessibilityIdentifier("native.settings.data.header")
                 }
             }
             if let localBooks {

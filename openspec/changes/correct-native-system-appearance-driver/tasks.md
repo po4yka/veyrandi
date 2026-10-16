@@ -21,8 +21,12 @@
 
 ## 5. Traverse the complete largest-text Settings form
 
-- [ ] 5.1 Correct the source- and movie-confirmed Data fixture traversal within eight native movements, preserve all original localization and frame oracles, and verify the actual two-header flow.
+- [x] 5.1 Correct the source- and movie-confirmed Data fixture traversal within eight native movements, preserve all original localization and frame oracles, and verify the actual two-header flow.
 
 ## 6. Measure the empty-state phrase at its actual native boundary
 
 - [x] 6.1 Exclude only the measured, uniquely identified native decorative image from the English empty-state crop and qualify the original full four-state phrase check.
+
+## 7. Measure the Manual chooser at its actual native boundary
+
+- [ ] 7.1 Identify the actual leading keyboard image in the exact Manual button, preserve all existing phrase, space, geometry, appearance and orientation checks, and qualify both original chooser methods in the complete ten-case iPad lane. Retain the original eight-pass/two-failure result and all runtime warnings.

@@ -9,7 +9,7 @@ final class ShellOrientationTests: XCTestCase {
         let device = XCUIDevice.shared
         addTeardownBlock { restoreShellPortrait() }
         restoreShellPortrait()
-        let app = launchShell(ShellLaunch.english)
+        let app = await launchAcceptedShell(ShellLaunch.english)
         let poses: [(UIDeviceOrientation, UIImage.Orientation)] =
             UIDevice.current.userInterfaceIdiom == .pad
             ? [(.portrait, .up), (.portraitUpsideDown, .up), (.landscapeLeft, .left), (.landscapeRight, .right)]
@@ -25,7 +25,8 @@ final class ShellOrientationTests: XCTestCase {
             before.name = "Before portrait cleanup from device pose \(pose.rawValue)"
             before.lifetime = .keepAlways
             add(before)
-            XCTAssertTrue(app.shellText(ShellRoot.overview.emptyIdentifier).waitForExistence(timeout: shellTimeout))
+            XCTAssertTrue(
+                app.shellElement(ShellRoot.overview.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
             device.orientation = .unknown
             XCTAssertEqual(device.orientation, .unknown)
             XCTAssertEqual(XCUIScreen.main.screenshot().image.imageOrientation, expected)
@@ -34,7 +35,9 @@ final class ShellOrientationTests: XCTestCase {
             XCTAssertTrue(restored, "Cleanup must return the dedicated device to canonical portrait.")
             XCTAssertTrue(waitForShellWindow(in: app, landscape: false), "The app window must return to portrait.")
             XCTAssertEqual(device.orientation, .portrait)
-            XCTAssertEqual(app.shellText(ShellRoot.overview.emptyIdentifier).label, "Overview is not available yet")
+            let accounts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+            XCTAssertEqual(accounts.count, 1, "The accepted Overview must retain its one native account.")
+            XCTAssertTrue(accounts.firstMatch.label.contains("Shell fixture account"))
             XCTAssertTrue(shellTabButton(.overview, in: app).isSelected)
             let after = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
             after.name = "Canonical portrait after device pose \(pose.rawValue)"
