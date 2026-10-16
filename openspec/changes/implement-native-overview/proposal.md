@@ -10,6 +10,7 @@ Overview currently shows a cash-flow card and account rows. It does not deliver 
 - Implement Week, Top spending, Net worth, Liabilities, Assets and first-goal tiles, Accounts, Upcoming, Categories, Trips and events, and a work-equivalent insight.
 - Persist person/space block order, visibility and chart mode. Add working trip/event creation, event linking, and work-equivalent inputs where no durable owner exists yet.
 - Provide real detail and edit routes, empty and incomplete results, hidden values, EN/RU and adaptive iPhone/iPad layouts.
+- Apply the current DESIGN.md accessibility defaults: vertical chart-mode choices, quieter chart annotation and amounts below row text at accessibility sizes.
 - Keep provider access, financial execution, cloud sync and other root redesigns outside this screen change.
 
 ## Capabilities

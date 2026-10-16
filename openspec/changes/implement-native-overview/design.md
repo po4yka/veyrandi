@@ -131,3 +131,21 @@ reveal helper. Form-specific CollectionView positioning remains limited to the
 Analysis forms it measures. Preserve the exact account opening, complete visible
 frame, real pixel measurement and4.5:1contrast floor. A longer dashboard does not
 permit a fixture to measure an off-screen element or skip source acceptance.
+
+### Current design accessibility defaults
+
+The published Main integration adds explicit accessibility layout defaults.
+At accessibility text sizes, cash-flow mode uses two vertical native choices
+with selected traits and the same durable mode command. Daily and compact tile
+charts omit axis ticks and labels; the daily average line keeps its relationship
+without a capsule. The outlier callout scales at about half the body size.
+Upcoming rows place the amount below their text. Ordinary-size layouts keep
+their native segmented control and chart labels.
+
+Observe a native regression test fail at the vertical-mode interaction boundary
+before changing production presentation. Verify the same interaction, selected
+state and persistence on green, then inspect the changed chart and row renders.
+These checks supplement the completed five critique rounds; they do not start
+another critique round. Manual work inputs must explicitly describe the viewing
+person's own supplied earnings and hours. They do not claim automatic job data
+or shared-space membership support.

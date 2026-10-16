@@ -733,3 +733,30 @@ discard and relaunch assertions remain unchanged. Formatting, strict scoped lint
 and diff checks passed; native verification is pending. The single queued
 focused invocation now includes the three observed failing methods, with exact
 named-case and zero-skip validation on green.
+
+## Published Main integration and current accessibility defaults
+
+Fetched published Main0f48c20a and merged it as e94d266c. This includes the
+published color, native test, mockup and design corrections; it does not import
+unpublished work from the original checkout. Only two binary Russian card
+references conflicted. Both complete Head/Main pairs were inspected on the
+registered profiles. Main's image says `период продолжается`; this branch's
+reviewed image says `период не завершён`, matching the merged string catalog.
+Retained the two reviewed branch references and all other Main changes. A new
+normal comparison must verify the composed source; the merge is not a pass.
+
+The current design adds explicit AX defaults. The existing native chart-mode
+test is extended with a separate real AX5 interaction and relaunch case before
+production changes. Its expected red is pending. The scoped design/specification
+and task3.6 describe vertical native mode choices, omitted chart axes/average
+capsule, smaller outlier callouts, Upcoming amounts below text and truthful own
+manual-input copy. Automatic job sources and shared membership remain outside
+this Overview implementation.
+
+The old compiled full lane continues at1a1a71d8. It also exposed
+`NativeInvestmentMetadataTests/testReviewedAssetDetailsRetainPricedHoldingAndCashAfterRelaunch()`
+(254.288 seconds): after reopening the holding, the final Edit tap did not expose
+the metadata name field. All earlier value and persistence checks passed. The
+existing bounded positioning and original assertions are preserved; an added
+diagnostic records Edit geometry and the screen immediately before that tap.
+No production cause or fix is claimed before inspecting the focused result.

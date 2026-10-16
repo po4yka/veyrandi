@@ -414,6 +414,54 @@ final class NativeOverviewTests: XCTestCase {
 
 @MainActor
 extension NativeOverviewTests {
+    func testLargestTextVerticalChartModesSelectAndSurviveRelaunch() {
+        let arguments =
+            ShellLaunch.english + ShellLaunch.largestText
+            + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        let app = launchShell(arguments)
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        let mode = app.shellElement("native.overview.mode")
+        revealNativeOverview(mode, in: app)
+        XCTAssertFalse(
+            app.segmentedControls["native.overview.mode"].exists,
+            "Accessibility text sizes must replace the segmented control with vertical native choices.")
+        let overTime = app.buttons["native.overview.mode.overTime"]
+        let flow = app.buttons["native.overview.mode.flow"]
+        XCTAssertTrue(overTime.exists, "The native Over time choice must exist at AX5.")
+        XCTAssertTrue(flow.exists, "The native Flow choice must exist at AX5.")
+        guard overTime.exists && flow.exists else { return }
+        let viewport = app.scrollViews["native.accounts"].frame.intersection(
+            app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100))
+        XCTAssertTrue(overTime.isHittable && viewport.contains(overTime.frame))
+        XCTAssertTrue(flow.isHittable && viewport.contains(flow.frame))
+        XCTAssertGreaterThanOrEqual(overTime.frame.height, 44)
+        XCTAssertGreaterThanOrEqual(flow.frame.height, 44)
+        XCTAssertLessThanOrEqual(overTime.frame.maxY, flow.frame.minY, "The mode choices must form separate rows.")
+        XCTAssertEqual(overTime.label, "Over time")
+        XCTAssertEqual(flow.label, "Flow")
+        XCTAssertTrue(overTime.isSelected)
+        XCTAssertFalse(flow.isSelected)
+        capture(app, name: "English AX5 vertical chart choices with complete native targets")
+        flow.tap()
+        XCTAssertTrue(app.shellElement("native.overview.flow").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(flow.isSelected)
+        XCTAssertFalse(overTime.isSelected)
+        XCTAssertFalse(app.shellElement("native.overview.dailyChart").exists)
+        app.terminate(); app.launchArguments = arguments; app.launch()
+        XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        revealNativeOverview(mode, in: app)
+        XCTAssertFalse(app.segmentedControls["native.overview.mode"].exists)
+        XCTAssertTrue(flow.isSelected, "The accepted Flow choice must survive relaunch in the same isolated demo.")
+        XCTAssertFalse(overTime.isSelected)
+        XCTAssertTrue(app.shellElement("native.overview.flow").exists)
+        XCTAssertTrue(overTime.isHittable)
+        overTime.tap()
+        XCTAssertTrue(app.shellElement("native.overview.dailyChart").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(overTime.isSelected)
+        XCTAssertFalse(flow.isSelected)
+        XCTAssertFalse(app.shellElement("native.overview.flow").exists)
+    }
+
     /// Adds native caller coverage to the existing Overview boundary red; no separate red is claimed.
     func testCustomizationMenuAndNativeDragPersistOrder() async {
         let arguments = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]

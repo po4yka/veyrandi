@@ -21,6 +21,8 @@
 
 - [x] 3.5 Observe the fractional-conversion geometry counterexample red, preserve exact Flow proportions and safe final conversion, and verify unchanged native sample charts.
 
+- [ ] 3.6 Observe the current design accessibility-mode interaction red; implement vertical choices, quieter chart annotations, adaptive Upcoming amounts and explicit own-input copy; verify native green and inspect renders.
+
 ## 4. Integration and PR
 
 - [ ] 4.1 Run the repository gate, full semantic analysis and full dedicated phone Simulator gate; run iPad acceptance, inspect native renders and complete two independent critique rounds.

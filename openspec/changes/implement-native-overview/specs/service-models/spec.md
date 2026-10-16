@@ -155,5 +155,12 @@ Overview and its details SHALL support EN/RU, Dynamic Type, iPad widths, native 
 - **GIVEN** a labelled example book at an accessibility text size
 - **WHEN** Overview is opened
 - **THEN** the example identity and date remain visible in a native disclosure, its exact Start with my data action remains available on expansion, and financial text keeps the selected Dynamic Type size
-- **AND** hidden chart geometry is compact and independent of text scaling, with equal neutral marks and safe day labels
+- **AND** hidden chart geometry is compact and independent of text scaling, with equal neutral marks and safe day selection controls
+
+#### Scenario: Current accessibility chart and row defaults
+- **WHEN** Overview uses an accessibility text size
+- **THEN** Over time and Flow are vertical native choices with an explicit selected state and the same persisted mode across relaunch
+- **AND** daily and tile charts omit axis ticks and labels, the daily average capsule is absent, and an outlier callout scales at about half the body size
+- **AND** an Upcoming row places its amount below its descriptive text
+- **AND** work-input copy identifies the viewing person's own supplied earnings and hours without claiming automatic job data
 - **AND** week tiles state the actual covered date interval from their projection
