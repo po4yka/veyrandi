@@ -126,13 +126,12 @@ retain lazy realization. Keep the same native regression and inspect the
 populated adaptive layout after the correction.
 
 
-### Host OCR validation device
+### Host OCR validation environment
 
-The host card render oracle verifies pixels and recognized phrases, not neural
-accelerator performance. Select an advertised CPU device for each Vision OCR
-compute stage in both full-image and line-crop recognition. Require that device;
-keep real rendering, languages, accurate recognition and every positive/negative
-assertion. Do not catch the execution error or substitute model text. This is a
-test-environment correction; production OCR and application behavior do not change.
-Apple's supportedComputeStageDevices and setComputeDevice APIs define valid
-per-stage choices. The observed eleven execution failures are the red boundary.
+The card render oracle keeps real pixels, languages and every positive/negative
+assertion. An explicit CPU selection did not resolve the host execution failure
+and is removed. Free only this task's obsolete compiler outputs when validation
+runs exhaust local disk space; retain raw logs, xcresults, images and current
+builds. Re-run the unchanged oracle after the resource correction before a new
+complete repository check. Do not substitute expected text, catch failures or
+change assertions.

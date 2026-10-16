@@ -541,3 +541,17 @@ section/row diff review found no actionable defect; large-owner runtime scaling
 was not measured.
 
 ![Current native iPad tile layout](images/ipad-layout-current.png)
+
+
+The explicit CPU experiment did not resolve host OCR: complete check attempt2
+again produced the same eleven e5rtError13 failures. No success is credited to
+that source change; remove it to retain the original oracle. Diagnostics then
+found3.8GiB available on the nearly full data volume. Removed only this task's
+obsolete DerivedData/HostBuild directories from CASGff, Rmaayk and FXsQEF, plus
+CaptionDerivedData, ClockDerivedData and UIRedDerivedData. Preserved all logs,
+xcresults, screenshots, current analysis and AcceptanceDerivedData. Available
+space rose to19GiB before the current compiler consumed more space. Disk pressure
+is an observed environment issue; its relation to the Vision failure remains a
+hypothesis until the unchanged oracle passes. Stopped the failed primary pipeline
+only while it waited idle for correction (exit130), freeing its legitimate gate
+slot for focused OCR and the independent complete phone/iPad pipeline.

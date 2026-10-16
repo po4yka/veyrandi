@@ -1,5 +1,4 @@
 #if os(macOS)
-    import CoreML
     import Foundation
     import ImageIO
     import SwiftUI
@@ -36,7 +35,6 @@
                 fixture.locale.language.languageCode?.identifier == "ru" ? "ru-RU" : "en-US"
             ]
             request.usesLanguageCorrection = true
-            try useCPU(for: request)
             try VNImageRequestHandler(cgImage: image).perform([request])
             let lines = request.results ?? []
             let text = try lines.map { try recognizedLine($0, in: image, languages: request.recognitionLanguages) }
@@ -61,21 +59,8 @@
             request.recognitionLevel = .accurate
             request.recognitionLanguages = languages
             request.usesLanguageCorrection = true
-            try useCPU(for: request)
             try VNImageRequestHandler(cgImage: pixels).perform([request])
             return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
-        }
-
-        private static func useCPU(for request: VNRequest) throws {
-            let stages = try request.supportedComputeStageDevices
-            try #require(!stages.isEmpty, "Vision must advertise OCR compute stages")
-            for (stage, devices) in stages {
-                let cpu = try #require(
-                    devices.first { device in
-                        if case MLComputeDevice.cpu = device { true } else { false }
-                    }, "Each OCR compute stage must support CPU execution")
-                request.setComputeDevice(cpu, for: stage)
-            }
         }
 
         /// Normalize OCR spacing and equivalent minus glyphs; retain every digit, decimal separator, word and sign.
