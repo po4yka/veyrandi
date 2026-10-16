@@ -15,18 +15,7 @@
         var body: some View {
             NavigationStack {
                 List {
-                    Section {
-                        ForEach(draft.filter { !$0.hidden }, id: \.kind) { block in row(block) }
-                            .onMove(perform: move)
-                    } header: {
-                        Text.shell("On the dashboard")
-                    }
-                    Section {
-                        ForEach(draft.filter(\.hidden), id: \.kind) { block in row(block) }
-                    } header: {
-                        Text.shell("Hidden")
-                    }
-                    additions
+                    editableSections
                     if content?.failed == true {
                         VStack(alignment: .leading) {
                             Text.shell("Overview changes could not be saved. Your edits are kept. Try Done again.")
@@ -56,6 +45,25 @@
                 }
             }
             .interactiveDismissDisabled(content?.isSaving == true)
+        }
+
+        private var editableSections: some View {
+            Group {
+                Section {
+                    ForEach(draft.filter { !$0.hidden }, id: \.kind) { block in row(block) }
+                        .onMove(perform: move)
+                        .moveDisabled(!initialized || content?.isSaving == true)
+                } header: {
+                    Text.shell("On the dashboard")
+                }
+                Section {
+                    ForEach(draft.filter(\.hidden), id: \.kind) { block in row(block) }
+                } header: {
+                    Text.shell("Hidden")
+                }
+                additions
+            }
+            .disabled(!initialized || content?.isSaving == true)
         }
 
         private var additions: some View {

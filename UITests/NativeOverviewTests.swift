@@ -414,6 +414,27 @@ final class NativeOverviewTests: XCTestCase {
 
 @MainActor
 extension NativeOverviewTests {
+    func testEmptyReplacementExampleKeepsExitBeforeFirstAccount() async {
+        let arguments = ShellLaunch.english + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        let app = launchShell(arguments)
+        XCTAssertTrue(app.segmentedControls["native.overview.mode"].waitForExistence(timeout: shellTimeout))
+        guard await replaceInitialExampleBook(in: app) else { return }
+        XCTAssertTrue(app.buttons["EUR"].firstMatch.exists, "The replacement book must still need its first account.")
+        let banner = app.staticTexts["native.overview.demo.label"]
+        XCTAssertTrue(
+            banner.waitForExistence(timeout: shellTimeout),
+            "A mounted empty example book must retain its example label and exit during first-account setup.")
+        let startOwn = app.buttons["native.overview.demo.startOwn"]
+        let ready = await waitForNativeAction(startOwn, in: app)
+        XCTAssertTrue(ready); guard ready else { return }
+        startOwn.tap()
+        XCTAssertTrue(banner.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        app.terminate(); app.launchArguments = arguments; app.launch()
+        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(banner.exists, "Starting personal setup must remain accepted after relaunch.")
+    }
+
     func testLargestTextVerticalChartModesSelectAndSurviveRelaunch() {
         let arguments =
             ShellLaunch.english + ShellLaunch.largestText

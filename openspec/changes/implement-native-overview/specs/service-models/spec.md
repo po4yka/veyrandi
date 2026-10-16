@@ -20,6 +20,15 @@ On a fresh installation the app SHALL offer the complete Overview in a separate 
 - **WHEN** a new user opens the app, explores Overview and chooses Start with my data
 - **THEN** examples remain isolated, personal setup contains no example transactions, and a relaunch preserves the selected personal path
 
+#### Scenario: Leave an empty replacement example book
+- **WHEN** a user replaces the example book and reaches first-account setup before adding an account
+- **THEN** Example data and Start with my data remain available, and that action opens personal setup and preserves the personal choice after relaunch
+
+#### Scenario: Leave while example notification work is pending
+- **WHEN** a user starts personal recording while an example reminder operation is still pending
+- **THEN** the example notification service stops accepting work, drains its accepted operation, and removes its owned reminder before personal recording opens
+- **AND** personal notification preferences and requests remain unchanged
+
 #### Scenario: Existing personal installation
 - **WHEN** the user already has a local financial store
 - **THEN** the app opens that data and does not seed examples into it
@@ -135,6 +144,14 @@ Overview SHALL keep block visibility, order and chart mode per person and space.
 #### Scenario: Cancel or stale revision
 - **WHEN** the user cancels edits or saves against an outdated revision
 - **THEN** the previous or newer accepted arrangement remains, and a rejected save retains the draft with recovery
+
+#### Scenario: Initial arrangement is still loading
+- **WHEN** Customize opens before its first accepted arrangement is available
+- **THEN** block editing and Done remain disabled until the initial draft is ready, while Cancel and recovery stay available
+
+#### Scenario: Repeated trip-link conflict review
+- **WHEN** a trip editor preserves a concurrent link during explicit conflict review, the user unlinks that record, and another unrelated change causes a second conflict
+- **THEN** the next explicit review preserves additions since the last reviewed revision and keeps the user's unlink
 
 ### Requirement: Native Overview accessible private presentation
 Overview and its details SHALL support EN/RU, Dynamic Type, iPad widths, native keyboard and accessible alternatives to chart gestures and drag. Hidden mode SHALL remove amounts, category-derived labels, shares, directions and chart marks from both visible and spoken output while keeping safe tracks and dates. Compact shares SHALL sum to 100 and full category shares to 100.00 by largest remainder, with spoken values equal to shown values. Reduce Motion SHALL preserve final state without overshoot. Financial data SHALL remain local; no new permission or network route is needed.

@@ -92,13 +92,23 @@ final class NativeFinancialCaptionContrastTests: XCTestCase {
     }
 
     private func show(_ element: XCUIElement, in app: XCUIApplication) {
+        let window = app.windows.firstMatch.frame
+        let navigation = app.navigationBars.firstMatch, tabs = app.tabBars.firstMatch
+        XCTAssertTrue(navigation.exists && tabs.exists)
+        // Measure clear of the native glass transition, not only inside the window.
+        let top = max(window.minY + 100, navigation.frame.maxY + 44)
+        let bottom = min(window.maxY - 100, tabs.frame.minY - 44)
+        let visible = CGRect(x: window.minX, y: top, width: window.width, height: max(0, bottom - top))
         for _ in 0..<16 {
-            let visible = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100)
             if element.exists && visible.contains(element.frame) { break }
-            if element.exists && element.frame.minY < visible.minY { app.swipeDown() } else { app.swipeUp() }
+            guard element.exists else { app.swipeUp(); continue }
+            let moveDown = element.frame.minY < visible.minY
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            start.press(
+                forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: moveDown ? 120 : -120)))
         }
         XCTAssertTrue(element.exists)
-        XCTAssertTrue(app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100).contains(element.frame))
+        XCTAssertTrue(visible.contains(element.frame), "Measure the complete glyphs clear of native glass and chrome.")
     }
 
     private func createAccount(_ app: XCUIApplication) async {

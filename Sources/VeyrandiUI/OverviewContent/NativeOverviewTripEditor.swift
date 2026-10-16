@@ -22,6 +22,7 @@
         @State private var currencyCode: String
         @State private var budget: String
         @State private var links: Set<UUID>
+        @State private var reviewedLinks: Set<UUID>
         @State private var failure: SaveFailure?
         @State private var initialized = false
         @State private var editRevision: Revision?
@@ -38,6 +39,7 @@
             _currencyCode = State(initialValue: original?.definition.budget.currency.code ?? "EUR")
             _budget = State(initialValue: original?.definition.budget.amount.canonicalString ?? "")
             _links = State(initialValue: original?.linkedEventIDs ?? [])
+            _reviewedLinks = State(initialValue: original?.linkedEventIDs ?? [])
         }
 
         var body: some View { NavigationStack { editor } }
@@ -74,10 +76,10 @@
                             }
                         }
                         Button {
-                            // Keep links that another action added after this editor opened.
-                            links.formUnion(
-                                (current.trips.first { $0.id == tripID }?.linkedEventIDs ?? [])
-                                    .subtracting(original?.linkedEventIDs ?? []))
+                            // Keep links added since the last explicit review without restoring a user's unlink.
+                            let currentLinks = current.trips.first { $0.id == tripID }?.linkedEventIDs ?? []
+                            links.formUnion(currentLinks.subtracting(reviewedLinks))
+                            reviewedLinks = currentLinks
                             editRevision = current.revision; failure = nil
                         } label: {
                             Text.shell("Use current version for these inputs")

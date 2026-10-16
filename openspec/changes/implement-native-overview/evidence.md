@@ -943,3 +943,37 @@ Xcode's post-interruption simctl diagnostics finalized after its10-minute limit.
 The now idle controller was then stopped130 to release the real machine gate.
 Native15 must first observe the diagnostic red, then pass the exact contrast
 pair after a justified correction before fresh composed acceptance.
+
+### Matched caption diagnostics and corrected Native14 attribution
+
+Native15 on e5383386 ran the exact Overview/Capital contrast pair on dedicated
+81B0F673-FE71-4713-8524-80752AD089D9 (iOS26.5):2 passed,0 failed/skipped,
+83.970s. The expected-red controller stopped1 rather than credit a fix from an
+unexpected green. All matched artifacts are under
+`.local-output/overview/validation-15-native.8mBnN3/focused-red-contrast-20261016T104045Z-*`.
+The472x43 footer is byte-identical to the full screenshot at x60,y539. Its
+frame is y179.6667...194; the original4.5 oracle passes without a color change.
+
+The earlier Native14 attribution above used the39-second video frame, before
+its last swipe finished. That conclusion is withdrawn. Parent and a separate
+read-only agent inspected the42-second frame: the failed472x42 crop matches
+video x60,y344 (mean absolute RGB difference1.88 due to video encoding), or
+y114.67...128.67 points at scale3. The actual navigation bar ends at116.
+The crop lies in the native glass/shadow transition. The old window.inset100
+fixture wrongly accepted that frame. Simple screenshot resampling is not the
+supported explanation.
+
+The contrast fixture now uses actual navigation/tab bounds with44-point
+clearance, retains16 bounded positioning attempts, uses controlled120-point
+scrolls once the target exists, and strictly requires the whole frame inside
+that viewport. The original text, color,4.5 floor and flat-glyph oracle remain.
+Fresh green on the original dedicated2A44 device is still required.
+
+Parallel review commit867b84d1 was found on the PR branch and preserved by merge
+e5383386. Follow-up review found empty-example setup exit, pending notification
+teardown, initial-layout editing and repeated link-rebase boundaries. Their
+explicit scenarios were added and passed strict OpenSpec validation. Direct
+view fixes for draft initialization and repeated-link baselines have no separate
+fault-injected native red; existing store CAS tests are not credited for those
+view transitions. Empty-example native and pending-notification public reds
+are queued through the real machine gate.
