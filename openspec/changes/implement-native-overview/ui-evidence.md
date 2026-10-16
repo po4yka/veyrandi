@@ -536,3 +536,19 @@ claimed by copying them.
 | iPad EN light: example entry and daily chart | iPad EN dark: all six tiles | Phone RU dark AX5: goal |
 | --- | --- | --- |
 | ![Example entry and daily chart](images/ipad-en-light-top.png) | ![Six Overview tiles](images/ipad-en-dark-tiles.png) | ![Goal at the largest text size](images/phone-ru-dark-ax5-goal.png) |
+
+
+### Follow-up interaction evidence after the final scored round
+
+The later dedicated native run `final-interactions.r6e2zE` passed all four
+selected methods once with no skips or failures. It proves native menu and
+reorder-handle drag persistence across relaunch, hidden goal-name and percentage
+privacy, and populated EN/RU AX5 semantic audits. This closes item2 of the
+remaining verification list above for its asserted boundary. It does not add
+a sixth scored round or claim spoken VoiceOver, window resizing or full-rate
+motion evidence.
+
+A subsequent financial review corrected fractional Flow geometry and zero-weight
+bands. Seven unchanged renderer-boundary tests passed after an observed red.
+The correction has no new visual score; fresh parent inspection of the sample
+charts remains required, separately from the five completed critique rounds.
