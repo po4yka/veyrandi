@@ -186,6 +186,7 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(avatar.label.contains(savedName))
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
+        revealNativeOverview(account, in: app)
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(account.label.contains("€500.00"))
     }
 
@@ -266,6 +267,7 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Recovered backup"].firstMatch.exists)
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
+        revealNativeOverview(account, in: app)
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(account.label.contains("€500.00"))
         XCTAssertTrue(account.label.contains("Backup source"))
@@ -407,6 +409,7 @@ extension NativeBackupTests {
         XCTAssertTrue(reopened.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
         let account = reopened.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
+        revealNativeOverview(account, in: reopened)
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(account.label.contains("€500.00") && account.label.contains("Backup source"))
         if retry { await resumeFailedOriginalAfterRelaunch(in: reopened) }

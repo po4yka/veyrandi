@@ -54,8 +54,10 @@ final class AppLifecycleTests: XCTestCase {
         app.launch()
         assertShell(in: app, checkpoint: "Process relaunch")
         XCTAssertTrue(app.shellElement("native.accounts").waitForExistence(timeout: shellTimeout))
+        let account = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Shell fixture account")).firstMatch
+        revealNativeOverview(account, in: app)
         XCTAssertTrue(
-            app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Shell fixture account")).firstMatch.exists,
+            account.exists,
             "The real saved account must remain in the same store after relaunch.")
         XCTAssertFalse(
             app.shellElement("native.analysis.context").exists, "No page may be open after a relaunch.")

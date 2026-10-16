@@ -65,6 +65,7 @@ final class NativeRecordMetadataTests: XCTestCase {
         app.shellRootControl(.overview).tap()
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
+        revealNativeOverview(account, in: app)
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(account.label.contains("487.50"))
     }
 }

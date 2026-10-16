@@ -64,6 +64,7 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         app.terminate(); app.launchArguments = args; app.launch()
         shellTabButton(.overview, in: app).tap()
         let cash = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account.")).firstMatch
+        revealNativeOverview(cash, in: app)
         XCTAssertTrue(cash.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(cash.label.contains("€500.00"))
         openHolding(in: app); assertHolding(in: app)
         attach(app, named: "Reopened unchanged financial holding after metadata correction")

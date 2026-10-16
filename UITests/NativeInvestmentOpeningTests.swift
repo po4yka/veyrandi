@@ -62,6 +62,7 @@ final class NativeInvestmentOpeningTests: XCTestCase {
         shellTabButton(.overview, in: app).tap()
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
+        revealNativeOverview(account, in: app)
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(account.label.contains("€500.00"))
     }
     func testOpeningCorrectionKeepsExactCostOriginalFactsCashAndOneOwnerAfterRelaunch() async {
@@ -201,6 +202,7 @@ extension NativeInvestmentOpeningTests {
     private func assertCash(in app: XCUIApplication) {
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
+        revealNativeOverview(account, in: app)
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout)); XCTAssertTrue(account.label.contains("€500.00"))
     }
     private func attach(_ app: XCUIApplication, named name: String) {

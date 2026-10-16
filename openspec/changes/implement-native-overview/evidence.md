@@ -622,3 +622,25 @@ reached all original native pixel measurements with the unchanged4.5:1floor.
 The one-call account-row preparation correction resolves the observed fixture
 failures; the rest of the full lane remains pending. Additional account creation
 passed69.794seconds and ambiguous same-currency selection passed61.604seconds.
+
+
+## Account assertions after restore and relaunch
+
+The same full phone attempt2 observed an actual red in
+NativeBackupTests/testBeforeSaveRestorePreparationCanDiscardItsOriginal:
+line410 account.waitForExistence failed after the original restore preparation
+was discarded and the app relaunched. The original restore assertions completed;
+the test then read a lazy Overview account row without navigating to Accounts.
+Its observed raw assertion log is retained as `phone-2-observed-failures.log`.
+The long hidden-local-books/export-scope method separately passed257.042seconds.
+
+A read-only call-site audit found the same direct account-read assumption after
+Overview selection, restoration or relaunch in existing financial and lifecycle
+fixtures. Reuse revealNativeOverview at those positive read boundaries. Preserve
+every original amount, owner label, acceptance, restore and lifecycle assertion,
+timeout and negative empty-registry assertion. Mixed investment/debt helpers now
+require an explicit root so Capital reads retain their existing navigation.
+The passing ambiguous-account fixture is unchanged. This correction changes only
+test navigation; it does not change financial data or production behavior.
+All affected files passed formatting, strict scoped lint and diff checks.
+The exact observed restore method must pass before repeating the full lane.
