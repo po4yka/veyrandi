@@ -5,6 +5,7 @@ The token source (docs/design/color-tokens.json) stores every value. This tool o
   --write --target FILE|colorsets   replace the marked regions of a page, or write the shell tint color sets of every
                                     palette (ShellTint/ShellTintInk for the default, Shell<Name>Tint/Ink for the others),
                                     plus the canonical ShellSecondaryLabel system role
+                                    and the Overview category and status sets (OVERVIEW_COLORSET_SOURCES)
   --check [--target ...]            report each drifted file and token (default: every registered target)
   --gate                            check the contrast floors and the category separation of the stored values
 Exit codes: 0 success, 1 drift or gate failure, 2 invalid input.
@@ -44,7 +45,7 @@ OVERVIEW_COLORSET_SOURCES = {
     'OverviewNegative': ('status', 'neg'),
     'OverviewWarning': ('status', 'warn'),
 }
-SHELL_SET = re.compile(r'^(?:Shell(?:[A-Za-z]*(?:Tint(?:Ink)?|ChartInk|ChartNeutral|Cover(?:Deep|Pale))|SecondaryLabel)|Overview[A-Za-z]+)\.colorset$')
+SHELL_SET = re.compile(r'^(?:Shell(?:[A-Za-z]*(?:Tint(?:Ink)?|ChartInk|ChartNeutral|Cover(?:Deep|Pale))|SecondaryLabel)|' + '|'.join(OVERVIEW_COLORSET_SOURCES) + r')\.colorset$')
 CSS = re.compile(r'(/\* color-tokens:begin css (?P<args>[^*]*)\*/\n)(?P<body>.*?)(/\* color-tokens:end css \*/)', re.S)
 JS = re.compile(r'(/\* color-tokens:begin js \*/\n)(?P<body>.*?)(/\* color-tokens:end js \*/)', re.S)
 

@@ -14326,23 +14326,6 @@
         }
       }
     },
-    "As of today" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As of today"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "На сегодня"
-          }
-        }
-      }
-    },
     "Assets" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -14356,23 +14339,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Активы"
-          }
-        }
-      }
-    },
-    "Assigned to the first goal" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Assigned to the first goal"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выделено на первую цель"
           }
         }
       }
@@ -14424,23 +14390,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Изменение"
-          }
-        }
-      }
-    },
-    "Change from the same days last week" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Change from the same days last week"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Изменение к тем же дням прошлой недели"
           }
         }
       }
@@ -14972,23 +14921,6 @@
         }
       }
     },
-    "Planned payments are not paid yet" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planned payments are not paid yet"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Плановые платежи ещё не оплачены"
-          }
-        }
-      }
-    },
     "Plans" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15159,23 +15091,6 @@
         }
       }
     },
-    "Spent in the selected week" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Spent in the selected week"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Расходы за выбранную неделю"
-          }
-        }
-      }
-    },
     "To go" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15189,23 +15104,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Осталось"
-          }
-        }
-      }
-    },
-    "Top category in the selected week" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Top category in the selected week"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Главная категория выбранной недели"
           }
         }
       }
@@ -15346,23 +15244,6 @@
         }
       }
     },
-    "Example date: 24 September 2026" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Example date: 24 September 2026"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дата примера: 24 сентября 2026 г."
-          }
-        }
-      }
-    },
     "The example could not be opened. Your data is kept." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15461,23 +15342,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Оставить операцию без поездки"
-          }
-        }
-      }
-    },
-    "%@ of the supplied period's net earnings" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ of the supplied period's net earnings"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ чистого дохода за указанный период"
           }
         }
       }
@@ -15935,23 +15799,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проверьте источники капитала и значения на указанные даты."
-          }
-        }
-      }
-    },
-    "Selected week" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Selected week"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выбранная неделя"
           }
         }
       }

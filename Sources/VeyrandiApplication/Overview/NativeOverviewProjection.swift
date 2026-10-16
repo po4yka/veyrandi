@@ -84,7 +84,9 @@ public enum NativeOverviewProjection {
         let percent: ExactDecimal?
         if case .complete = evaluation.progress.coverage {
             percent = try evaluation.progress.value?.ratio.map {
-                try $0.multiplied(by: ExactRational(ExactDecimal("100"))).quantized(using: .init(scale: 0)).value
+                // An unfinished goal never shows 100 %.
+                try $0.multiplied(by: ExactRational(ExactDecimal("100")))
+                    .quantized(using: .init(scale: 0, rounding: .floor)).value
             }
         } else {
             percent = nil

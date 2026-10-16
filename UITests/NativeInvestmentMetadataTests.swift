@@ -82,7 +82,6 @@ final class NativeInvestmentMetadataTests: XCTestCase {
         guard edit.exists, edit.isHittable, edit.frame.minY >= navigationBottom, edit.frame.maxY <= tabTop else {
             return
         }
-        print("Reopened asset Edit frame: \(edit.frame); window: \(app.windows.firstMatch.frame)")
         attach(app, named: "Reopened asset Edit after bounded positioning")
         edit.tap()
         XCTAssertEqual(app.textFields["native.investment.asset.name"].value as? String, "Corrected asset")

@@ -74,6 +74,10 @@
                             }
                         }
                         Button {
+                            // Keep links that another action added after this editor opened.
+                            links.formUnion(
+                                (current.trips.first { $0.id == tripID }?.linkedEventIDs ?? [])
+                                    .subtracting(original?.linkedEventIDs ?? []))
                             editRevision = current.revision; failure = nil
                         } label: {
                             Text.shell("Use current version for these inputs")
@@ -102,6 +106,7 @@
                 }
             }
             .accessibilityIdentifier("native.overview.trip.editor")
+            .interactiveDismissDisabled()
             .onAppear {
                 guard !initialized else { return }
                 initialized = true

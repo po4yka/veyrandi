@@ -71,6 +71,10 @@ struct NativeAppView: View {
         .environment(\.nativeOverviewReferenceDate, usesExampleReference ? inheritedReferenceDate : nil)
         .environment(\.nativeOverviewValuationInstant, usesExampleReference ? inheritedValuationInstant : nil)
         .environment(\.nativeRootHeader, demoAction.map { AnyView(NativeOverviewDemoBanner(action: $0)) })
+        // Root lists show the header; empty, failed, and deletion states need their own way out of the example.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if ledger == nil, let demoAction { NativeOverviewDemoBanner(action: demoAction) }
+        }
         .privacyCover(state: shell)
         .applicationLock(lock)
         .nativeAppearance(appearance)
