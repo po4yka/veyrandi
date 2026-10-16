@@ -276,3 +276,15 @@ Application-owned `NativeOverviewTripDefinition.name`; it uses no Core member.
 Those three imports were removed before the second full analyzer reaches UI.
 Formatting/strict lint pass. The full semantic and subsequent installed-app
 build must still confirm them; no semantic green is claimed from source review.
+
+
+## Early native import diagnostic
+
+A separate top-level machine-gated diagnostic analyzed all50 changed App/UI
+Swift files in four groups. All50 completed with zero violations; the existing
+analysis verifier accepted the exact50-file selection and raw logs. Output:
+`.local-output/overview/ui-import-diagnostic.PLu7F3`. This diagnostic reuses the
+complete first-run compiler argument log; it does not claim a new final-source
+compiler build and does not replace the complete second analysis. It confirms
+the three extracted UI import corrections without waiting for unrelated Core
+files. No production or analyzer rule changed.
