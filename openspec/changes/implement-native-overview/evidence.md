@@ -1119,3 +1119,33 @@ before the lower Hidden Week row; all assertions and bounds are unchanged.
 Prefix: `.local-output/overview/validation-16-native.A6CPp1/focused-green-20261016T124926Z`.
 The fresh repository gate started next. Full phone/iPad and complete current
 semantic acceptance remain pending; this focused pass does not replace them.
+
+## Past quotes, liability opening side and uncounted trip links
+
+Review of PR 12 found three Application figures that went unavailable or understated on
+ordinary data. `OverviewFigureSemanticsTests` was added first. Observed red with
+`swift test --filter OverviewFigureSemanticsTests`: 4 tests, 7 issues.
+`pastProviderQuoteIsFreshAtTheEndOfItsOwnDay` had no 31 August asset value and no month
+change, because a provider quote with a 3-day limit was judged at 24 September.
+`liabilityChangeIgnoresAccountsOpenedAfterItsBasis` had no change, because a checking
+account opened after the card made the opening side unknown.
+`liabilityChangeCountsOnlyCurrentLiabilityOwners` reported -100 instead of 0, because a card
+repaid into an asset still entered the opening side. `tripNamesLinkedRecordsThatTheReportLeavesOut`
+had no uncounted set for a later-dated and an excluded linked record. Control assertions
+for current net worth and liability totals passed.
+
+The query now carries an explicit time zone; a past cutoff judges quote age at the end of
+its own day. The liability opening side sums only the current owners. The trip projection
+names linked records that the report leaves out, and the card and detail state that they
+are not counted. The test query helper now ends on the last day of the month. Observed
+green with `swift test --filter "Overview|NativeGoal"`: 36 Swift Testing tests in 9
+suites, 15 in 8 suites and 12 XCTest tests passed, including all 4 new tests. Strict
+OpenSpec validation passed.
+
+The same pass fixed a SwiftLint brace error in AddSheet from review commit 867b84d1; the
+NativeAppView body-length error was resolved upstream in the meantime. Before rebasing onto
+2adf2277, `./tools/build.sh` passed. `./tools/check.sh` passed specs,
+workflow audits, secret scan, 2,894 tooling tests in 181 workers, project, skills, color,
+privacy and lint checks, and the package run with warnings as errors: 2,725 Swift tests, 0
+failures. The owner stopped it while the coverage export step waited about an hour for a
+build-gate slot, so the coverage floor was not checked in this pass.

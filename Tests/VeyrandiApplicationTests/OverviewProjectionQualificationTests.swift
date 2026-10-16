@@ -62,7 +62,7 @@ extension NativeOverviewProjectionRegressionTests {
         let future = try goalRate("0.99", date: fixture.today.adding(days: 1), instant: fixture.instant)
         let query = try NativeOverviewQuery(
             period: fixture.period, today: fixture.today, reportingCurrency: .eur,
-            rates: [future, earlier, current], valuationInstant: fixture.instant)
+            rates: [future, earlier, current], valuationInstant: fixture.instant, timeZone: .gmt)
         let recovered = try NativeOverviewProjection.calculate(read: read, query: query)
         let complete = try #require(recovered.firstGoal)
         #expect(complete.progress.coverage == .complete)
@@ -97,7 +97,7 @@ extension NativeOverviewProjectionRegressionTests {
         let rate = try goalRate("0.996", date: fixture.today, instant: fixture.instant)
         let query = try NativeOverviewQuery(
             period: fixture.period, today: fixture.today, reportingCurrency: .eur, rates: [rate],
-            valuationInstant: fixture.instant)
+            valuationInstant: fixture.instant, timeZone: .gmt)
         let projected = try #require(
             try NativeOverviewProjection.calculate(read: try fixture.read(book: book), query: query).firstGoal)
         #expect(projected.progress.coverage == .complete)
@@ -132,7 +132,7 @@ extension NativeOverviewProjectionRegressionTests {
         #expect(evaluation.funding.unassigned == (try Money("82", currency: .eur)))
         let query = try NativeOverviewQuery(
             period: fixture.period, today: fixture.today, reportingCurrency: .eur, rates: [rate],
-            valuationInstant: fixture.instant)
+            valuationInstant: fixture.instant, timeZone: .gmt)
         let snapshot = try NativeOverviewProjection.calculate(read: read, query: query)
         #expect(snapshot.firstGoal?.isEstimated == false)
         #expect(snapshot.firstGoal?.compactPercent == (try ExactDecimal("10")))
@@ -166,7 +166,7 @@ extension NativeOverviewProjectionRegressionTests {
             spaceID: fixture.space, accounts: [fixture.account], units: [unit], openings: [opening], events: [event])
         let query = try NativeOverviewQuery(
             period: fixture.period, today: fixture.today, reportingCurrency: .eur, rates: [rate],
-            valuationInstant: fixture.instant)
+            valuationInstant: fixture.instant, timeZone: .gmt)
         let snapshot = try NativeOverviewProjection.calculate(read: fixture.read(book: book), query: query)
         #expect(snapshot.capital.assetTotal == (try Money("92", currency: .eur)))
         #expect(snapshot.capital.assets.first?.isEstimated == true)

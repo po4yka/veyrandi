@@ -9,7 +9,7 @@ struct NativeOverviewProjectionTests {
         let read = try fixture.read(expenses: ["20", "30"])
         let query = try NativeOverviewQuery(
             period: fixture.period, today: fixture.today, reportingCurrency: .eur,
-            valuationInstant: fixture.instant)
+            valuationInstant: fixture.instant, timeZone: .gmt)
         let snapshot = try NativeOverviewProjection.calculate(read: read, query: query)
         #expect(snapshot.basis == read.basis)
         #expect(snapshot.days.count == 30)

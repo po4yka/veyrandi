@@ -1,3 +1,4 @@
+import Foundation
 import VeyrandiCore
 
 enum NativeOverviewCapitalSources {
@@ -111,7 +112,8 @@ enum NativeOverviewCapitalSources {
                 let selected = asset.selectedQuote.flatMap { selected in asset.quotes.first { $0.id == selected.id } }
                 let explicit = selected.flatMap { $0.basis.financialDate <= context.cutoff ? asset.selectedQuote : nil }
                 let policy = try ValuationQuotePolicy(
-                    asOfInstant: query.valuationInstant, maximumAgeBySource: asset.maximumAgeBySource,
+                    asOfInstant: quoteInstant(query: query, cutoff: context.cutoff),
+                    maximumAgeBySource: asset.maximumAgeBySource,
                     explicitQuote: explicit)
                 let valuation = try ValuationEngine.evaluate(
                     holding: position, quotes: asset.selectedQuote == nil ? [] : asset.quotes, policy: policy,
@@ -132,5 +134,17 @@ enum NativeOverviewCapitalSources {
     private static func convert(_ value: ExactQuantity, context: FinancialCalculationContext) throws -> ExactQuantity? {
         guard case .money(let currency) = value.unit else { throw DomainValidationError.currencyMismatch }
         return try context.converted(Money(.one, currency: currency))?.scaled(by: value.value)
+    }
+
+    /// A past cutoff judges quote age at the end of its own day. Today's instant would make every past provider
+    /// quote stale.
+    private static func quoteInstant(query: NativeOverviewQuery, cutoff: FinancialDate) throws -> Date {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = query.timeZone
+        let next = try cutoff.adding(days: 1)
+        guard let end = calendar.date(from: DateComponents(year: next.year, month: next.month, day: next.day)) else {
+            throw DomainValidationError.invalidValue("overview cutoff instant")
+        }
+        return min(query.valuationInstant, end)
     }
 }

@@ -19,8 +19,19 @@ enum NativeOverviewLiabilityProjection {
         guard dates.count == owners.count, let basisDate = dates.max(), basisDate <= query.today,
             let currentValue = current.liabilities
         else { return nil }
+        // Only the current owners form the opening side; accounts opened later or repaid since then do not count.
         let opening = try NativeOverviewCapitalSources.capture(read: read, query: query, cutoff: basisDate)
-        guard let openingValue = opening.liabilities else { return nil }
+        var openingValue = ExactQuantity(value: .zero, unit: .money(query.reportingCurrency))
+        var openingEstimated = false
+        for owner in owners {
+            guard let row = opening.rows.first(where: { $0.route == owner.route }), let signed = row.signed else {
+                return nil
+            }
+            if row.isLiability, let magnitude = try row.magnitude() {
+                openingValue = try openingValue.adding(magnitude)
+            }
+            openingEstimated = try openingEstimated || row.isEstimated || NativeOverviewQualification.wasRounded(signed)
+        }
         let change = try currentValue.subtracting(openingValue)
         let percent =
             try openingValue.value.isPositive
@@ -28,6 +39,6 @@ enum NativeOverviewLiabilityProjection {
                 .quantized(using: .init(scale: 0)).value : nil
         return try .init(
             amount: NativeOverviewCapitalRead.money(change), basisDate: basisDate, compactPercent: percent,
-            isEstimated: current.isEstimated || opening.isEstimated || NativeOverviewQualification.wasRounded(change))
+            isEstimated: current.isEstimated || openingEstimated || NativeOverviewQualification.wasRounded(change))
     }
 }

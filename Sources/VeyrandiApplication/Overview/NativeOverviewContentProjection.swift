@@ -5,6 +5,8 @@ public struct NativeOverviewTripProjection: Hashable, Sendable {
     public let spent: QuantizedMoney?
     public let sourceEventIDs: Set<UUID>
     public let unavailableEventIDs: Set<UUID>
+    /// Linked records that the report leaves out: dated after today or excluded from reports.
+    public let uncountedEventIDs: Set<UUID>
     public let isEstimated: Bool
 
     public static func calculate(
@@ -35,6 +37,7 @@ public struct NativeOverviewTripProjection: Hashable, Sendable {
                 using: .init(scale: trip.definition.budget.currency.minorUnits)) : nil
         return .init(
             spent: spent, sourceEventIDs: Set(rows.map { $0.event.id.rawValue }), unavailableEventIDs: unavailable,
+            uncountedEventIDs: Set(events.map { $0.id.rawValue }).subtracting(rows.map { $0.event.id.rawValue }),
             isEstimated: financial.contains { $0.original.currency != trip.definition.budget.currency })
     }
 }

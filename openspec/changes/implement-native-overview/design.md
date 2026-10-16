@@ -61,7 +61,9 @@ record has no glyph preference; categories use the existing tag symbol. No categ
 interpreted as a financial or style instruction.
 
 Liability change compares the current aggregate with the latest recorded opening date of its
-current liability owners. Both values use the same accepted read and explicit reporting basis.
+current liability owners. Only those owners form the opening side: an account opened after that
+date, or an owner that is no longer a liability, does not enter it. Both values use the same
+accepted read and explicit reporting basis.
 If any required opening, sign, or conversion is unavailable, the aggregate comparison stays
 unavailable. DebtPlan stores actual settlements and interest terms, but no next-payment schedule.
 Debt payoff requests and installment inputs are not retained ledger owners. The Overview does
@@ -149,3 +151,11 @@ These checks supplement the completed five critique rounds; they do not start
 another critique round. Manual work inputs must explicitly describe the viewing
 person's own supplied earnings and hours. They do not claim automatic job data
 or shared-space membership support.
+
+## Past quote freshness and uncounted trip links
+
+A past capital cutoff judges provider quote age at the end of its own financial day, never at
+today's instant. The query carries an explicit time zone for that mapping; the screen passes the
+device zone. A trip's recorded expense counts the linked records that the report counts. Linked
+records dated after today or excluded from reports stay linked, are named as uncounted, and do
+not make the expense unavailable.

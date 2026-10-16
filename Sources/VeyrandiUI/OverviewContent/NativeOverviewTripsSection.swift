@@ -74,6 +74,9 @@
                     Text.shell(
                         "\(actualText(spent, estimated: projection?.isEstimated == true)) spent of \(planned) planned")
                     if projection?.isEstimated == true { Text.shell("Estimate").font(.caption) }
+                    if projection?.uncountedEventIDs.isEmpty == false {
+                        Text.shell("Records dated after today or excluded from reports are not counted.").font(.caption)
+                    }
                     if let progress = progress(spent.money) { ProgressView(value: progress).accessibilityHidden(true) }
                 } else {
                     Text.shell("Linked record costs are incomplete.")

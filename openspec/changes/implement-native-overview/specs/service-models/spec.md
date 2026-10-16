@@ -125,6 +125,10 @@ Trip/event definitions, budgets, selected linked event identities and work-equiv
 - **WHEN** a user creates a trip, links accepted expenses and relaunches
 - **THEN** its dates, budget and links remain, its recorded cost agrees with those events, and the account balances are unchanged by the links
 
+#### Scenario: Linked records outside the trip expense
+- **WHEN** a trip links an accepted expense dated after today, or one excluded from reports
+- **THEN** the recorded expense counts only the reported records, and the trip card and detail state that later-dated and excluded records are not counted
+
 #### Scenario: Earnings equivalent
 - **WHEN** the user supplies a purchase price of EUR 100, net earnings EUR 1000 and 160 paid hours for the stated period
 - **THEN** the insight is 16 work hours, labels its basis, and survives relaunch

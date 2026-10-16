@@ -15904,6 +15904,24 @@
           }
         }
       }
+    },
+    "Records dated after today or excluded from reports are not counted." : {
+      "comment" : "Trip or event spending note. Linked records with a later date, or excluded from reports, are not in the spent amount.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records dated after today or excluded from reports are not counted."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записи с датой после сегодняшней и исключённые из отчётов не учитываются."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

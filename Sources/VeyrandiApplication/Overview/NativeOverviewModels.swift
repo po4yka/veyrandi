@@ -9,16 +9,19 @@ public struct NativeOverviewQuery: Hashable, Sendable {
     public let reportingCurrency: Currency
     public let rates: [ExchangeRateBasis]
     public let valuationInstant: Date
+    /// The zone that maps a financial day to instants, such as the end of a past month for quote freshness.
+    public let timeZone: TimeZone
 
     public init(
         period: FinancialDateRange, today: FinancialDate, firstWeekday: Int = 1,
-        reportingCurrency: Currency, rates: [ExchangeRateBasis] = [], valuationInstant: Date
+        reportingCurrency: Currency, rates: [ExchangeRateBasis] = [], valuationInstant: Date, timeZone: TimeZone
     ) throws {
         guard (1...7).contains(firstWeekday), period.start.days(to: period.end) < 366,
             valuationInstant.timeIntervalSinceReferenceDate.isFinite
         else { throw DomainValidationError.invalidValue("overview query") }
         self.period = period; self.today = today; self.firstWeekday = firstWeekday
         self.reportingCurrency = reportingCurrency; self.rates = rates; self.valuationInstant = valuationInstant
+        self.timeZone = timeZone
     }
 }
 

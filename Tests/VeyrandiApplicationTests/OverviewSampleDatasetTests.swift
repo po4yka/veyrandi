@@ -45,7 +45,7 @@ struct NativeOverviewSampleDatasetTests {
             start: .init(year: 2026, month: 9, day: 1), end: .init(year: 2026, month: 9, day: 30))
         let query = try NativeOverviewQuery(
             period: month, today: sample.referenceDate, reportingCurrency: .eur,
-            valuationInstant: sample.referenceInstant)
+            valuationInstant: sample.referenceInstant, timeZone: .gmt)
         let snapshot = try NativeOverviewProjection.calculate(read: seeded.read, query: query)
         #expect(snapshot.report.value?.totals.income.value == ExactRational(try ExactDecimal("3410")))
         #expect(snapshot.report.value?.totals.netSpending.value == ExactRational(try ExactDecimal("1378.22")))

@@ -73,7 +73,8 @@ struct NativeOverviewUpcomingTotalsTests {
             read: read,
             query: .init(
                 period: .init(start: .init(year: 2026, month: 9, day: 1), end: .init(year: 2026, month: 9, day: 30)),
-                today: sample.referenceDate, reportingCurrency: .eur, valuationInstant: sample.referenceInstant))
+                today: sample.referenceDate, reportingCurrency: .eur, valuationInstant: sample.referenceInstant,
+                timeZone: .gmt))
         let total = try NativeOverviewProjection.upcomingTotals(snapshot.upcoming)
         if missingPrice {
             #expect(total == nil)

@@ -49,7 +49,7 @@
                     period: period, today: today,
                     firstWeekday: referenceDate == nil ? (Calendar.current.firstWeekday + 5) % 7 + 1 : 1,
                     reportingCurrency: currency, rates: self.currency?.value?.activeRates ?? [],
-                    valuationInstant: valuationInstant ?? now
+                    valuationInstant: valuationInstant ?? now, timeZone: .current
                 )
             else { return nil }
             return .init(read: read, query: query)

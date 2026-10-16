@@ -46,7 +46,8 @@ struct NativeOverviewProjectionRegressionTests {
         let period = try FinancialDateRange(
             start: .init(year: 2026, month: 10, day: 1), end: .init(year: 2026, month: 10, day: 31))
         let query = try NativeOverviewQuery(
-            period: period, today: fixture.today, reportingCurrency: .eur, valuationInstant: fixture.instant)
+            period: period, today: fixture.today, reportingCurrency: .eur, valuationInstant: fixture.instant,
+            timeZone: .gmt)
         let snapshot = try NativeOverviewProjection.calculate(read: fixture.read(book: book), query: query)
         #expect(snapshot.capital.monthChange == nil)
         #expect(snapshot.capital.cashFlow == nil)
@@ -230,9 +231,9 @@ struct NativeOverviewProjectionRegressionTests {
 }
 
 func overviewQuery(day: FinancialDate, instant: Date) throws -> NativeOverviewQuery {
-    try .init(
-        period: .init(
-            start: .init(year: day.year, month: day.month, day: 1),
-            end: .init(year: day.year, month: day.month, day: 30)),
-        today: day, reportingCurrency: .eur, valuationInstant: instant)
+    let start = try FinancialDate(year: day.year, month: day.month, day: 1)
+    let next = try FinancialDate(year: day.year + day.month / 12, month: day.month % 12 + 1, day: 1)
+    return try .init(
+        period: .init(start: start, end: next.adding(days: -1)),
+        today: day, reportingCurrency: .eur, valuationInstant: instant, timeZone: .gmt)
 }
