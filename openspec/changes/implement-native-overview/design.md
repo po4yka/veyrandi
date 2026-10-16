@@ -101,3 +101,14 @@ sections can contain unbounded rows. Do not represent subsequent tiles as empty
 lazy entries. The existing exact native account privacy and identity methods
 are the public regression boundary for returning from Settings after hiding
 amounts at a retained scroll position.
+
+
+### Bounded tile layout
+
+The constant-arity correction alone did not resolve the same native privacy
+return hang. Replace only the bounded consecutive tile grid with a SwiftUI
+Layout that measures all tiles at the proposed cell width and places complete
+rows. Retain the existing160/220minimum widths,12spacing, row-major order,
+AX single column and wider iPad column counts. The outer lazy stack and all
+owner sections remain lazy. The layout uses no geometry state or preference
+writeback. The same native regression must pass before this cause is credited.

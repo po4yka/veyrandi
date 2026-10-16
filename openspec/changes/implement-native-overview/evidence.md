@@ -467,3 +467,12 @@ privacy-state writer. The lazy dashboard currently emits one tile grid and five
 empty entries from six ForEach items. This structural cause remains a hypothesis
 until the unchanged native regression passes. The section-start correction is
 specified before production edits. Task3.4 is reopened pending verification.
+
+
+The be2b6d27 section-start correction was compiled in focused attempt3. The
+first exact method passed102.830seconds. The second again stopped after Close
+Settings (idle notification absent at128.52seconds). Captured
+section-start-close-hang.png and section-start-hang-sample.txt from its own
+synthetic-data Simulator app. Constant arity is retained as a structural fix,
+but is not credited as resolving the hang. Next specified correction removes
+nested lazy estimates only from the bounded tile group; assertions stay fixed.
