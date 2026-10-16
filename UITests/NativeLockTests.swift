@@ -54,13 +54,12 @@ final class NativeLockTests: XCTestCase {
     }
 
     func testDarkUnlockUsesTheDarkOnTintInk() async throws {
-        let device = XCUIDevice.shared
-        let original = device.appearance
-        defer { device.appearance = original }
+        let systemAppearance = try ShellSystemAppearance()
+        defer { systemAppearance.restore() }
         let app = launchLock(result: "unavailable", enabled: true)
         let title = app.shellText("native.lock.title")
         XCTAssertTrue(title.waitForExistence(timeout: shellTimeout))
-        device.appearance = .dark
+        try systemAppearance.set(.dark, returningTo: app)
         let canvasReady = try await waitForShellCanvas(in: title, appearance: .dark)
         XCTAssertTrue(canvasReady)
         let button = app.shellElement("native.lock.unlock")
@@ -79,9 +78,8 @@ final class NativeLockTests: XCTestCase {
     }
 
     func testLockGateInBothLanguagesAndAppearancesAtLargestTextSize() async throws {
-        let device = XCUIDevice.shared
-        let originalAppearance = device.appearance
-        defer { device.appearance = originalAppearance }
+        let systemAppearance = try ShellSystemAppearance()
+        defer { systemAppearance.restore() }
         for language in [ShellLaunch.english, ShellLaunch.russian] {
             let app = launchShell(
                 language + ShellLaunch.largestText
@@ -95,11 +93,15 @@ final class NativeLockTests: XCTestCase {
             let status = app.shellText("native.lock.status")
             XCTAssertTrue(status.waitForExistence(timeout: shellTimeout))
             for appearance in [XCUIDevice.Appearance.light, .dark] {
-                device.appearance = appearance
+                try systemAppearance.set(appearance, returningTo: app)
+                let button = app.shellElement("native.lock.unlock")
+                XCTAssertTrue(button.waitForExistence(timeout: shellTimeout))
+                XCTAssertFalse(status.exists, "Actual background invalidates the previous authentication status.")
+                button.tap()
+                XCTAssertTrue(status.waitForExistence(timeout: shellTimeout))
                 if !app.frame.contains(title.frame) { app.swipeDown() }
                 let canvasReady = try await waitForShellCanvas(in: title, appearance: appearance)
                 XCTAssertTrue(canvasReady)
-                let button = app.shellElement("native.lock.unlock")
                 XCTAssertTrue(button.isHittable)
                 XCTAssertGreaterThanOrEqual(button.frame.height, 44)
                 XCTAssertTrue(app.frame.contains(title.frame))
