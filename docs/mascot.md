@@ -9,6 +9,8 @@ Read [name, origin, and meaning](brand-origin.md) for the original explanation.
 [DESIGN.md](../DESIGN.md) remains the source for product appearance,
 accessibility, and the boundary between launcher artwork and in-app art.
 The [early concept research](mascot-concept-research.md) is a historical record.
+The [supplemental research](brand-research/README.md) connects the mythological
+sources, money-and-time ideas, symbol atlas, and modern story proposals.
 
 ## Character in one paragraph
 

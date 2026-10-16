@@ -139,6 +139,7 @@ acceptance through OpenSpec and TDD. Tablet renders do not prove tablet interact
 
 - [Name, origin, and brand meaning](docs/brand-origin.md)
 - [Mascot meaning, appearance, and character guide](docs/mascot.md)
+- [Mythology, money, time, and brand research](docs/brand-research/README.md)
 - [Product design](DESIGN.md)
 - [Design documentation index and mockup catalog](docs/design/README.md)
 - [Icon sources, native motion, and interaction checks](docs/iconography.md)
