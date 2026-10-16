@@ -463,9 +463,10 @@ console.log(JSON.stringify({created, copied, ids, rows, ask, left: page.run("stS
         self.assertEqual(data['created']['live'], 'status')
         self.assertEqual(data['copied'], 'Copied')
         self.assertEqual(len({r[1] for r in data['rows']}), 3, data['rows'])
-        self.assertEqual(data['rows'][1][1], 'Revoke invitation: Viewer, expires 1 Oct, #2')
-        self.assertIn('#2', data['rows'][1][2])
-        self.assertIn('Viewer · expires 1 Oct · #2', data['ask'])
+        self.assertEqual(data['rows'][1][1], 'Revoke invitation 2: Viewer, expires 1 Oct')  # R3B-17: the number names the invitation, no "#2"
+        self.assertIn('Invitation 2', data['rows'][1][2])
+        self.assertNotIn('#2', data['rows'][1][2])
+        self.assertIn('Invitation 2: Viewer · expires 1 Oct', data['ask'])
 
     def test_join_validates_the_link_and_keeps_the_field_in_every_state(self):
         data = browser("""
@@ -1222,7 +1223,7 @@ console.log(JSON.stringify({appearance, title: q('[role="dialog"] .nav h2').text
         html = MOCKUP.read_text(encoding='utf-8')
         key = next(line for line in html.splitlines() if line.startswith('.grp .cell .k{'))
         self.assertNotIn('overflow-wrap:anywhere', key)
-        self.assertIn('overflow-wrap:break-word', key)
+        self.assertIn('overflow-wrap:normal', key)  # a label wraps between words (DESIGN.md section 11, 2026-10-15); test_mockup_form_labels measures it
 
     def test_new_surfaces_grow_at_the_xxl_size(self):
         html = MOCKUP.read_text(encoding='utf-8')

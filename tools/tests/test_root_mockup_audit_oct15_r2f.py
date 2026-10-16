@@ -97,7 +97,7 @@ class AuditOct15FlowsTests(unittest.TestCase):
             click('close');
             run("stSpace('home').members.find((x) => x.id === 'you').role = 'Owner'; render()");
             click('st-open'); click('st-page:members');
-            assert.ok(/Invitations/.test(dialog()) && /#1/.test(dialog()), 'the owner still manages invitations');
+            assert.ok(/Invitations/.test(dialog()) && /Invitation 1/.test(dialog()), 'the owner still manages invitations');
         """)
 
     # R2F-26: each side of a sync conflict shows the value both started from and when it changed
@@ -123,12 +123,12 @@ class AuditOct15FlowsTests(unittest.TestCase):
         self.assert_script("""
             run("UI.page='lf-detail:job|lf-studio'; render()");
             const body = flat('#scroll');
-            assert.ok(/Gross estimate\\s*≈ €543\\.75/.test(body) && /Deductions\\s*≈ €108\\.75/.test(body) && /Net estimate\\s*≈ €435\\.00/.test(body), body);
-            assert.ok(/Recorded receipts\\s*€0\\.00/.test(body) && /Still to receive\\s*≈ €435\\.00/.test(body), body);
+            assert.ok(/Gross pay\\s*≈ €543\\.75/.test(body) && /Deductions\\s*≈ −€108\\.75/.test(body) && /Net pay\\s*≈ €435\\.00/.test(body), body); // R3B-07: renamed, and the deductions are signed
+            assert.ok(/Recorded receipts\\s*€0\\.00/.test(body) && !/Still to receive/.test(body), body); // R3B-07: nothing to receive against before a receipt
             assert.ok(!/Difference/.test(body), 'no difference that mixes gross and net');
             assert.ok(q('.hero .approx'), 'the hero carries the estimate mark');
             assert.ok(body.includes('Net pay · 15–22 Sep · Estimate'), 'the caption names the period and says Estimate once: ' + body);
-            assert.ok(/Tue 15 Sep, 09:00 to 17:00\\s*≈ €150\\.00/.test(body) && /Tue 22 Sep, 09:00 to 18:00\\s*≈ €165\\.00/.test(body), body);
+            assert.ok(/Tue 15 Sep, 09:00 to 17:00\\s*7\\.5 h · net after deductions\\s*≈ €150\\.00/.test(body) && /Tue 22 Sep, 09:00 to 18:00\\s*8\\.25 h · net after deductions\\s*≈ €165\\.00/.test(body), body);
             assert.ok(!/\\d{4}-\\d{2}-\\d{2}T/.test(body), 'no ISO time in the page');
             assert.equal(q('.toolbar .ttl b').textContent, 'Studio shifts', 'the inline title is the job');
             run("UI.page='lf-list:job'; render()");

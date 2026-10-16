@@ -265,6 +265,11 @@ space menu. While spaces do not persist, the menu lists the active space with a
 checkmark and a Settings command. The app shows no space switching, New space,
 Join, or disabled placeholder until a later change makes spaces persist.
 
+**Design default:** when spaces persist, a space screen uses the Personal
+compositions over the records of that space. It shows only the blocks that its
+records can fill, and it never shows Personal data. A record of a shared space names
+who added it. Customize applies to Personal until a layout persists per space.
+
 **Design default:** Settings is a native sheet with its own navigation stack. A
 connection page opens inside Settings, and Back returns to Settings, not to the tab
 behind the sheet.
@@ -939,6 +944,22 @@ time lost", is replaced by the next decision.
 money terms" (RU "Показано в денежном выражении"). It sits on its own caption line.
 The purchase work-hours line uses the same words.
 
+**Owner decision (2026-10-16):** each space has its own entry to the work-time
+comparison, in that space's Planning. Personal also shows it as the Laptop plan card
+in Analytics. The default cost comes from the plans of the same space: a shared
+space defaults to its first purchase plan that has a price, or has no default and
+the page asks the person to choose a cost. Outside Personal, the comparison never
+uses the Laptop plan fixture or any Personal plan. The comparison always uses the
+viewing person's own jobs and pay, and one line on the page and in its inputs says
+so ("Uses your own jobs and pay"). A Viewer sees the read-only state of the inputs.
+
+**Owner decision (2026-10-16):** each space has its own Purchase decisions entry in
+that space's Planning, with Reviews to answer and Purchase patterns in that space's
+Analytics. The entry counts only the plans and records of its own space, and the
+wait tiers are editable for each space, as
+[product decisions](docs/product-decisions.md) says. Personal data never fills the
+Purchase decisions of another space.
+
 The person can configure topics and comparison inputs, correct underlying data,
 and control sensitive wording and sharing. Request optional profile fields at
 the relevant feature. Ordinary reports and eligible local calculations remain
@@ -1138,7 +1159,7 @@ have no alias; an unknown palette id selects Slate.
 |  | `--on-tint` | `#FFFFFF` | `#1F1307` | `#FFFFFF` | `#160A02` |
 |  | `--ink` | `#221F1C` | `#F2EDE9` | `#14110E` | `#FCF7F3` |
 |  | `--neutral` | `#837F7C` | `#898581` | `#6C6864` | `#A29D9A` |
-| Graphite | `--tint` | `#5B5B5B` | `#B1B1B1` | `#3B3B3B` | `#E8E8E8` |
+| Graphite | `--tint` | `#4D4D4D` | `#B1B1B1` | `#3B3B3B` | `#E8E8E8` |
 |  | `--on-tint` | `#FFFFFF` | `#161616` | `#FFFFFF` | `#0D0D0D` |
 |  | `--ink` | `#1F1F1F` | `#EEEEEE` | `#121212` | `#F8F8F8` |
 |  | `--neutral` | `#808080` | `#868686` | `#696969` | `#9E9E9E` |
@@ -1147,6 +1168,9 @@ Each palette has one tint per mode, and the tint keeps one hue in both appearanc
 The tint meets 4.5:1 as text on every surface and fill of its mode, and 7:1 in IC.
 The same token therefore serves as text and as fill. There is no separate text
 tint and no darkened tint.
+The native tab bar draws a light tint lighter than its token value (Graphite
+`#4D4D4D` shows as about `#626264` on the selection lens, iOS 27.0). Measure a new
+light tint on the selected tab label in the Simulator; it needs 4.5:1 on the lens.
 
 **On-tint rule.** A fill in the tint uses `--on-tint` for its text and symbols.
 On-tint is white in light appearance, at 6.6:1 or more on the tint. In dark
@@ -1538,6 +1562,12 @@ Accessibility is part of every screen contract:
   a figure that cannot wrap shrinks to fit its line, down to the body size. Cash
   flow facts and ring tile text then take one line each. The root mockup shows the
   sizes AX3 and AX5 as review states.
+  **Design defaults at accessibility sizes:** a row puts its trailing figure and its
+  action under the text. A sheet navigation bar keeps Cancel and Done on its first
+  row and puts the title on a second row. Toolbar and navigation bar items keep
+  their size and use the Large Content Viewer. A segmented control becomes a
+  vertical list. A docked primary action stays on one line. Chart value callouts
+  are about half the body size; axis ticks and the average capsule are left out.
 - Logical VoiceOver order: title and scope, result, chart summary, detail, actions.
   Focus enters tasks predictably and returns to the initiating control.
 - Accessible chart values and relationships, a list/table equivalent, and a map

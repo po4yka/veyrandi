@@ -4,29 +4,22 @@ import XCTest
 /// audit. It does not speak. VoiceOver speech, the reading order by ear, and the focus return after a sheet need a
 /// person with VoiceOver.
 ///
-/// The tests enforce the four semantic audit types: element detection, hit region, element description, and trait.
-/// They do not enforce contrast, Dynamic Type, and clipped text on every screen. On this shell those three report only
-/// text that the system draws. These are the toolbar items (the system caps their text size), the secondary text of the
-/// Settings form, and the `ContentUnavailableView` of the empty states. A measurement of the live text size and the
-/// screenshots show that the empty-state text scales and does not clip. So those reports are not defects of the shell
-/// (see `evidence.md`, task 16.9). Contrast and text size have their own checks: the snapshot cases and the manual
-/// look review. The Add sheet has its own frame check at the largest text size in `ShellSheetTests`, because it once
-/// opened with its message cut off. The clipped-text audit is not used for it: it reports the English message of the
-/// sheet while the whole text is visible.
+/// Enforces the four existing semantic audit types. Contrast and complete native text pixels have separate
+/// checks; this fixture keeps its audit scope unchanged while reaching the actual accepted screens.
 @MainActor
 final class ShellAccessibilityTests: XCTestCase {
     private static let enforced: XCUIAccessibilityAuditType = [
         .elementDetection, .hitRegion, .sufficientElementDescription, .trait,
     ]
 
-    func testEveryRootPassesTheAudit() throws {
-        let app = launchShell(ShellLaunch.english)
+    func testEveryRootPassesTheAudit() async throws {
+        let app = await launchAcceptedShell(ShellLaunch.english)
 
         try auditEveryRoot(of: app)
     }
 
-    func testEveryRootPassesTheAuditAtTheLargestTextSize() throws {
-        let app = launchShell(ShellLaunch.english + ShellLaunch.largestText)
+    func testEveryRootPassesTheAuditAtTheLargestTextSize() async throws {
+        let app = await launchAcceptedShell(ShellLaunch.english + ShellLaunch.largestText)
 
         try auditEveryRoot(of: app)
     }
@@ -96,12 +89,12 @@ final class ShellAccessibilityTests: XCTestCase {
         try app.performAccessibilityAudit(for: Self.enforced)
     }
 
-    /// Selects each root in turn, waits for its empty state, and audits it.
+    /// Selects each root in turn, waits for its actual accepted content, and audits it.
     private func auditEveryRoot(of app: XCUIApplication) throws {
         for root in ShellRoot.allCases {
             selectShellRoot(root, in: app)
-            let emptyState = app.shellElement(root.emptyIdentifier)
-            XCTAssertTrue(emptyState.waitForExistence(timeout: shellTimeout), "\(root) must show its state.")
+            let content = app.shellElement(root.acceptedContentIdentifier)
+            XCTAssertTrue(content.waitForExistence(timeout: shellTimeout), "\(root) must show its state.")
             try app.performAccessibilityAudit(for: Self.enforced)
         }
     }

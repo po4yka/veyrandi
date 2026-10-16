@@ -2,47 +2,21 @@ import XCTest
 
 @MainActor
 final class ShellToolbarTests: XCTestCase {
-    private static let englishEmptyTitles = [
-        "Overview is not available yet",
-        "Transactions are not available yet",
-        "Planning is not available yet",
-        "Capital is not available yet",
-        "Analytics is not available yet",
-    ]
-
-    private static let russianEmptyTitles = [
-        "Обзор пока недоступен",
-        "Операции пока недоступны",
-        "Планирование пока недоступно",
-        "Капитал пока недоступен",
-        "Аналитика пока недоступна",
-    ]
-
     /// The label of the context item of each root: Hide amounts, Search, Hide amounts, Hide amounts, and Ask AI.
     private static let englishContextLabels = ["Hide amounts", "Search", "Hide amounts", "Hide amounts", "Ask AI"]
 
-    /// A digit (`Nd`) or a currency symbol (`Sc`) anywhere in the label, across line breaks.
-    private static let figure = NSPredicate(format: "label MATCHES %@", #"(?s).*[\p{Nd}\p{Sc}].*"#)
-
-    func testEveryRootShowsItsEmptyState() {
-        let app = launchShell(ShellLaunch.english)
-
-        for (root, title) in zip(ShellRoot.allCases, Self.englishEmptyTitles) {
-            showRoot(root, expecting: title, in: app)
-            assertNoFigure(in: app)
-        }
+    func testEveryRootShowsItsAcceptedContent() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        for root in ShellRoot.allCases { showRoot(root, language: 0, in: app) }
     }
 
-    func testRootsShowRussianEmptyStates() {
-        let app = launchShell(ShellLaunch.russian)
-
-        for (root, title) in zip(ShellRoot.allCases, Self.russianEmptyTitles) {
-            showRoot(root, expecting: title, in: app)
-        }
+    func testRootsShowRussianAcceptedContent() async {
+        let app = await launchAcceptedShell(ShellLaunch.russian)
+        for root in ShellRoot.allCases { showRoot(root, language: 1, in: app) }
     }
 
-    func testEveryRootShowsItsToolbar() {
-        let app = launchShell(ShellLaunch.english)
+    func testEveryRootShowsItsToolbar() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
 
         for (root, label) in zip(ShellRoot.allCases, Self.englishContextLabels) {
             selectShellRoot(root, in: app)
@@ -50,35 +24,49 @@ final class ShellToolbarTests: XCTestCase {
         }
     }
 
-    func testControlsReachableAtLargestTextSize() {
-        let app = launchShell(ShellLaunch.english + ShellLaunch.largestText)
+    func testControlsReachableAtLargestTextSize() async {
+        let app = await launchAcceptedShell(ShellLaunch.english + ShellLaunch.largestText)
 
         assertControlsReachable(in: app)
     }
 
-    func testRussianControlsReachableAtLargestTextSize() {
-        let app = launchShell(ShellLaunch.russian + ShellLaunch.largestText)
+    func testRussianControlsReachableAtLargestTextSize() async {
+        let app = await launchAcceptedShell(ShellLaunch.russian + ShellLaunch.largestText)
 
         assertControlsReachable(in: app)
     }
 
-    /// Selects the tab of the root and asserts the title of its empty state. The text is read from `staticTexts`,
-    /// because on iOS 26.5 the first element with the identifier of a `ContentUnavailableView` is its image.
-    private func showRoot(_ root: ShellRoot, expecting title: String, in app: XCUIApplication) {
+    /// Checks the actual accepted source, with no invented records or amounts.
+    private func showRoot(_ root: ShellRoot, language: Int, in app: XCUIApplication) {
         selectShellRoot(root, in: app)
-
-        let text = app.shellText(root.emptyIdentifier)
-        XCTAssertTrue(text.waitForExistence(timeout: shellTimeout), "\(root.emptyIdentifier) must exist.")
-        XCTAssertEqual(text.label, title, "\(root.emptyIdentifier) must name its section as not available yet.")
-    }
-
-    /// Asserts that no static text of the app holds a digit or a currency symbol. One query finds a match. Only a
-    /// failure reads the labels, to name them.
-    private func assertNoFigure(in app: XCUIApplication) {
-        let figures = app.staticTexts.matching(Self.figure)
-        if figures.firstMatch.exists {
-            let labels = figures.allElementsBoundByIndex.map(\.label)
-            XCTFail("No text may hold a digit or a currency symbol: \(labels)")
+        XCTAssertTrue(app.navigationBars[root.titles[language]].exists)
+        XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
+        switch root {
+        case .overview, .capital:
+            let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+            let account = rows.firstMatch
+            XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+            XCTAssertEqual(rows.count, 1, "The accepted source has exactly one actual account row.")
+            let label = account.label.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            XCTAssertTrue(label.contains("Shell fixture account"))
+            XCTAssertTrue(label.contains("EUR"))
+            let expected = language == 0 ? "€0.00" : "0,00 €"
+            let pattern = #"(?<![\p{Nd}+\-−])"# + NSRegularExpression.escapedPattern(for: expected) + #"(?!\p{Nd})"#
+            XCTAssertNotNil(
+                label.range(of: pattern, options: .regularExpression),
+                "The actual row must retain the full localized zero amount, without matching a larger amount suffix.")
+            XCTAssertEqual(label.components(separatedBy: expected).count - 1, 1)
+        case .transactions:
+            XCTAssertTrue(app.staticTexts[language == 0 ? "No matching records" : "Подходящих операций нет"].exists)
+            XCTAssertEqual(
+                app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction.")).count, 0)
+        case .planning:
+            XCTAssertEqual(
+                app.shellText("shell.empty.planning").label,
+                language == 0 ? "No budget records yet" : "Бюджеты ещё не созданы")
+        case .analytics:
+            let report = app.shellElement("native.report.difference")
+            XCTAssertTrue(report.label.contains(language == 0 ? "No records" : "Нет операций"))
         }
     }
 
@@ -129,6 +117,18 @@ final class ShellToolbarTests: XCTestCase {
                 XCTAssertTrue(control.waitForExistence(timeout: shellTimeout), "The \(name) must exist on \(root).")
                 XCTAssertTrue(control.isHittable, "The \(name) must be hittable on \(root).")
             }
+        }
+    }
+}
+
+/// Shared current root identities for these accepted-content fixture families.
+extension ShellRoot {
+    var acceptedContentIdentifier: String {
+        switch self {
+        case .overview, .capital: "native.accounts"
+        case .transactions: "native.transactions.results"
+        case .planning: "shell.root.planning"
+        case .analytics: "native.report.difference"
         }
     }
 }

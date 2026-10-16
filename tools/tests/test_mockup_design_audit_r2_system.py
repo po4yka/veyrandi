@@ -92,12 +92,12 @@ return {body: cs.getPropertyValue('--ax-body').trim(), title: cs.getPropertyValu
 
 
 class SelectedTabCueTests(unittest.TestCase):
-    """R2S-10: the selected tab has cues that do not depend on color, so Graphite (no hue) still marks it. Native draws every tab symbol in its filled variant, so the cues are the lens, the 600 label, and a heavier symbol."""
+    """R2S-10, decided by the iOS 27 native check (R3N): the native selected item has the selection lens and the tint only. Every symbol is filled and every label has the same weight, so the mockup adds no heavier symbol and no heavier label."""
 
-    def test_only_the_selected_tab_symbol_is_heavier_and_every_symbol_stays_filled(self):
+    def test_the_selected_tab_symbol_has_no_extra_cue_and_every_symbol_stays_filled(self):
         data = browser("""
 const fills = run("Object.fromEntries(Object.entries(SCREENS).map(([id, s]) => [id, SF[s[2]][5]]))");
-const read = () => Object.fromEntries(qa('.tabbar .tab-item').map((a) => [a.dataset.go, {current: a.getAttribute('aria-current') === 'page', path: a.querySelector('svg path').getAttribute('d'), heavy: a.querySelector('svg').classList.contains('sf-heavy')}]));
+const read = () => Object.fromEntries(qa('.tabbar .tab-item').map((a) => [a.dataset.go, {current: a.getAttribute('aria-current') === 'page', path: a.querySelector('svg path').getAttribute('d'), cls: a.querySelector('svg').getAttribute('class')}]));
 const out = {fills, first: read()};
 run("S.screen = 'planning'; render()"); out.planning = read();
 console.log(JSON.stringify(out));""")
@@ -105,17 +105,17 @@ console.log(JSON.stringify(out));""")
             for screen, item in data[state].items():
                 with self.subTest(state=state, tab=screen):
                     self.assertEqual(item['path'], data['fills'][screen])
-                    self.assertEqual(item['heavy'], item['current'])
-        self.assertTrue(data['planning']['planning']['heavy'])
+                    self.assertNotIn('heavy', item['cls'])
+        self.assertTrue(data['planning']['planning']['current'])
 
-    def test_selected_tab_label_is_heavier_in_a_palette_without_a_hue(self):
+    def test_every_tab_label_and_symbol_keeps_one_weight_in_a_palette_without_a_hue(self):
         cases = [(f'screen=overview&pal=graphite&mode={mode}&frame=1', '', """
 const [cur, other] = [document.querySelector('.tabbar .tab-item[aria-current="page"]'), document.querySelector('.tabbar .tab-item:not([aria-current])')];
 return {cur: getComputedStyle(cur.querySelector('span')).fontWeight, other: getComputedStyle(other.querySelector('span')).fontWeight,
   curStroke: getComputedStyle(cur.querySelector('svg')).strokeWidth, otherStroke: getComputedStyle(other.querySelector('svg')).strokeWidth};""") for mode in ('light', 'dark')]
         for data in chrome_cases(cases):
-            self.assertEqual((data['cur'], data['other']), ('600', '500'))
-            self.assertNotEqual(data['curStroke'], data['otherStroke'])
+            self.assertEqual((data['cur'], data['other']), ('500', '500'))
+            self.assertEqual(data['curStroke'], data['otherStroke'])
 
 
 UNNAMED_MASKS = """

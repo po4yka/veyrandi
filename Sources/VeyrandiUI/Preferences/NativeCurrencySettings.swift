@@ -43,6 +43,7 @@
                     Text.shell(
                         "Reports use this currency. Records keep their original currency and amount."
                     )
+                    .foregroundStyle(Color("ShellSecondaryLabel", bundle: VeyrandiTypography.localizationBundle))
                 }
             }
         }
@@ -137,7 +138,7 @@
                         Text(day, format: .dateTime.year().month().day())
                     }
                 }
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
             }
             .accessibilityElement(children: .combine)
         }

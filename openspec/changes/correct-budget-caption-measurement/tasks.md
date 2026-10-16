@@ -1,0 +1,4 @@
+- [x] 1. Retain and inspect the exact failed iOS OCR input and candidates.
+- [x] 2. Check the exact complete caption leaf and measure its original pixels.
+- [x] 3. Run the corrected native case and retain every full audit finding; keep the separate Budget full-audit requirement open.
+- [ ] 4. Run applicable checks and review the final diff.

@@ -93,7 +93,9 @@ final class NativePlanningContrastTests: XCTestCase {
         capture(amount, name: "Budget regular limit EUR150 on light row")
         capture(caption, name: "Budget meaningful expense-limit caption on light row")
         try measure(amount, expected: "€150.00", name: "Budget exact original limit")
-        try measure(caption, expected: "Expense limit", name: "Budget original expense-limit caption")
+        XCTAssertEqual(caption.label, "Expense limit", "Measure the exact complete native caption leaf.")
+        XCTAssertTrue(app.windows.firstMatch.frame.contains(caption.frame), "The complete caption must be visible.")
+        try measure(caption, completeTextLeaf: true, name: "Budget original expense-limit caption")
         captureScreen(app, name: "Light budget exact limit and meaningful caption")
         let periodHeaders = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", " – "))
             .allElementsBoundByIndex.filter { app.windows.firstMatch.frame.intersects($0.frame) }
@@ -128,9 +130,19 @@ final class NativePlanningContrastTests: XCTestCase {
         }
     }
 
-    private func measure(_ element: XCUIElement, expected: String? = nil, name: String) throws {
+    private func measure(
+        _ element: XCUIElement, expected: String? = nil, completeTextLeaf: Bool = false, name: String
+    ) throws {
         let pixels = try XCTUnwrap(element.screenshot().image.cgImage)
-        let glyphs = try expected.map { try NativeExactValuePixels.exactValue($0, in: pixels) } ?? pixels
+        let original = XCTAttachment(image: UIImage(cgImage: pixels))
+        original.name = name + " exact original native pixels passed to OCR"
+        original.lifetime = .keepAlways; add(original)
+        let glyphs: CGImage
+        if completeTextLeaf {
+            glyphs = try NativeExactValuePixels.textLeaf(in: pixels)
+        } else {
+            glyphs = try expected.map { try NativeExactValuePixels.exactValue($0, in: pixels) } ?? pixels
+        }
         let ratio = try NativeExactValuePixels.contrast(glyphs)
         let capture = XCTAttachment(image: UIImage(cgImage: glyphs))
         capture.name = name + " measured native glyphs"; capture.lifetime = .keepAlways; add(capture)

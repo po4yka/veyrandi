@@ -233,7 +233,7 @@ const id=newPlan('Camera'),left=option(id,'Repair','100.00',null),right=option(i
 run("S.lang='ru';S.profile='ipad11l';S.size='xxL';render()");click('px-comparison:'+id+'|'+snap);const visible=screenText();run('hiddenAmounts=true;render()');const hidden=screenText();click('px-return:'+id);click('px-open:status|'+id);const status=dialog();
 console.log(JSON.stringify({visible,hidden,status}));
 """)
-        self.assertEqual(no_english(data['visible'],('Camera','Repair','Replace','Initial','cost')),[])
+        self.assertEqual(no_english(data['visible'],('Camera','Repair','Replace','Initial','cost','RepairRepair')),[])  # R3B-04: the direction sentence ends in a typed name, and the next group heading starts with one
         self.assertIn('Repair',data['visible'])
         self.assertNotRegex(data['hidden'],MONEY_RE)
         self.assertNotRegex(data['status'],MONEY_RE)

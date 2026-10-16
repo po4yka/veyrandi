@@ -2,60 +2,80 @@ import XCTest
 
 @MainActor
 final class ShellSearchTests: XCTestCase {
-    func testSearchExistsOnTransactionsOnly() {
-        let app = launchShell(ShellLaunch.english)
+    func testSearchExistsOnTransactionsOnly() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
 
         for root in ShellRoot.allCases {
             selectShellRoot(root, in: app)
             XCTAssertTrue(
-                app.shellText(root.emptyIdentifier).waitForExistence(timeout: shellTimeout),
-                "\(root) must show its empty state."
+                app.shellElement(root.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout),
+                "\(root) must show its accepted content."
             )
             let isTransactions = root == .transactions
             let search = app.shellElement("shell.toolbar.search")
             XCTAssertEqual(search.exists, isTransactions, "Search belongs to Transactions only.")
-            XCTAssertEqual(app.searchFields.firstMatch.exists, isTransactions, "Only Transactions has a search field.")
+            if isTransactions {
+                search.tap()
+                XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: shellTimeout))
+                XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
+                cancelSearch(label: "close", in: app)
+            } else {
+                XCTAssertFalse(app.searchFields.firstMatch.exists, "Other roots must not expose a search field.")
+            }
         }
     }
 
-    func testSearchActivatesTheFieldKeepsTheMessageAndCancels() {
-        let app = launchShell(ShellLaunch.english)
+    func testSearchActivatesTheFieldClearsOnCloseAndClearsExplicitly() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
 
         selectShellRoot(.transactions, in: app)
         let search = shellContextItem(.transactions, in: app)
         XCTAssertTrue(search.waitForExistence(timeout: shellTimeout), "The Search control must exist.")
         XCTAssertEqual(search.label, "Search")
-        let message = app.shellText("shell.search.empty")
-        XCTAssertFalse(message.exists, "The message must not show before the search starts.")
+        let message = app.staticTexts["No matching records"]
+        XCTAssertTrue(message.exists, "The accepted space has no matching transaction records.")
         search.tap()
 
         let field = app.searchFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: shellTimeout), "The search field must open.")
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout), "The field must be active.")
         XCTAssertTrue(message.waitForExistence(timeout: shellTimeout), "The no-transactions message must show.")
-        XCTAssertEqual(message.label, "No transactions to search yet")
+        XCTAssertEqual(message.label, "No matching records")
 
         dismissKeyboardTip(in: app)
         field.typeText("abc")
         XCTAssertEqual(field.value as? String, "abc", "The field must hold the typed query.")
         XCTAssertTrue(message.exists, "The message must stay while a query is typed.")
-        XCTAssertEqual(app.cells.count, 0, "No result row may appear.")
+        XCTAssertEqual(
+            app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction.")).count, 0,
+            "No transaction result row may appear; native command rows remain.")
 
         cancelSearch(label: "close", in: app)
-        let root = app.shellText(ShellRoot.transactions.emptyIdentifier)
+        let root = app.shellElement("native.transactions.results")
         XCTAssertTrue(root.waitForExistence(timeout: shellTimeout), "Cancel must return to the Transactions root.")
-        XCTAssertTrue(message.waitForNonExistence(timeout: shellTimeout), "The search message must go with the search.")
+        XCTAssertTrue(message.exists, "The same no-result state remains after closing search.")
 
         app.shellElement("shell.toolbar.search").tap()
         XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
         field.typeText("xyz")
         XCTAssertEqual(field.value as? String, "xyz", "A new search must start with an empty query.")
+        field.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertEqual(field.value as? String, "xyz", "Submitting Search must preserve the exact query.")
+        let clear = app.buttons["Clear search and filters"].firstMatch
+        let clearReady = await waitForNativeAction(clear, in: app)
+        XCTAssertTrue(clearReady)
+        clear.tap()
+        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
+        field.tap()
+        field.typeText("abc")
+        XCTAssertEqual(field.value as? String, "abc", "Explicit clearing must remove the prior query.")
         cancelSearch(label: "close", in: app)
         XCTAssertTrue(root.waitForExistence(timeout: shellTimeout))
     }
 
-    func testRussianSearchMessageAndCancelLabel() {
-        let app = launchShell(ShellLaunch.russian)
+    func testRussianSearchMessageAndCancelLabel() async {
+        let app = await launchAcceptedShell(ShellLaunch.russian)
 
         selectShellRoot(.transactions, in: app)
         let search = shellContextItem(.transactions, in: app)
@@ -63,12 +83,12 @@ final class ShellSearchTests: XCTestCase {
         XCTAssertEqual(search.label, "Поиск")
         search.tap()
 
-        let message = app.shellText("shell.search.empty")
+        let message = app.staticTexts["Подходящих операций нет"]
         XCTAssertTrue(message.waitForExistence(timeout: shellTimeout), "The message must show.")
-        XCTAssertEqual(message.label, "Пока нет операций для поиска")
+        XCTAssertEqual(message.label, "Подходящих операций нет")
 
         cancelSearch(label: "Закрыть", in: app)
-        let root = app.shellText(ShellRoot.transactions.emptyIdentifier)
+        let root = app.shellElement("native.transactions.results")
         XCTAssertTrue(root.waitForExistence(timeout: shellTimeout), "Cancel must return to the Transactions root.")
     }
 

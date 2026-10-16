@@ -680,6 +680,7 @@ click('entry-account'); const names = qa('[role="dialog"] [role="radio"]').map((
 type('entry-amount', '15'); type('entry-payee', 'Hardware store');
 click('entry-save'); const saved = dialog();
 click('rec-done');
+run("S.screen = 'transactions'; render()"); /* R3B-01: the records of the space are listed on Transactions; Overview summarizes them */
 const screen = q('#scroll').textContent;
 run("S.screen = 'capital'; render()");
 const capital = q('#scroll').textContent;
@@ -1245,6 +1246,7 @@ type('entry-amount', '30');
 click('entry-save');
 const saved = dialog();
 click('rec-done');
+run("S.screen = 'transactions'; render()"); /* R3B-01: the records of the space are listed on Transactions; Overview summarizes them */
 const screen = q('#scroll').textContent;
 run("S.screen = 'capital'; render()");
 const capital = q('#scroll').textContent;
@@ -2659,7 +2661,7 @@ console.log(JSON.stringify({idle, ask1, listening, part, transcript, again, full
         self.assertEqual(data['idle']['title'], 'Voice')
         self.assertNotRegex(data['idle']['text'], r'(?i)preview|sample')
         self.assertEqual(data['idle']['samples'], 0, 'the sentence that plays is a review input, not an app control')
-        self.assertEqual(data['idle']['path'], 'Analyzed on this iPhone. Nothing is sent. Speech recognition runs on this iPhone. Audio is not kept.')
+        self.assertEqual(data['idle']['path'], 'Speech is turned into text and analyzed on this iPhone. Nothing is sent and audio is not kept.')  # R3B-15
         self.assertIn('Allow Veyrandi to use the microphone?', data['ask1'])
         self.assertEqual(data['listening']['live'], 'polite'); self.assertTrue(data['listening']['stop']); self.assertEqual(data['listening']['mic'], 'allowed')
         self.assertRegex(data['listening']['timer'], r'^\d:\d\d$')
