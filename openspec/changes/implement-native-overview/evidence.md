@@ -663,3 +663,36 @@ asf5b35ddb; no other unpublished Main work was brought into this branch.
 Its earlier independent evidence remains attributed to its own source snapshot;
 it does not establish final Overview acceptance. Both strict changes validate.
 Fresh composed repository, compiler and native checks must verify this branch.
+
+
+## Fresh composed checks and restore regression
+
+After the legitimate machine gate became available, the bounded sequential
+pipeline started on1a1a71d8 at05:02:20UTC in `validation-13-native.SIZf76`.
+The gate's documented unbounded wait was used; slot count, locks and resource
+limits were not changed. Explicit Cargo/CMake and actual Swift/Xcode jobs remain4.
+
+- Complete `./tools/check.sh` passed at05:11:57UTC:2819tooling tests in177workers,
+  zero failed workers/import errors;2720Swift tests, zero skipped tests;94.02%
+  production coverage (38862/41332), meeting94.02%. The original68card tests passed
+  5.829seconds. All source, strict-specification and formatting/lint gates passed.
+- Actual `swift test list --skip-build` discovery includes the Overview sample
+  method and Integration tests but omits the optional real-model method.
+  The raw normal list and stderr are retained in that run directory.
+- `./tools/analyze.sh --changed-since 776741fb` passed at05:16:00UTC:
+  all23changed Swift files across4groups, zero violations; fresh unsigned test
+  and host compiler evidence covers all1435first-party Swift files. This is the
+  final-source supplement to the earlier complete1435-file semantic pass.
+- The exact observed restore method passed129.783seconds. Complete
+  `restore-regression-20261016T051600Z.xcresult` and its SDK tree verify exactly
+  NativeBackupTests/testBeforeSaveRestorePreparationCanDiscardItsOriginal(),
+  1passed,0failed/skipped/expected failures. Original restore and account-value
+  assertions remain unchanged. The full normal phone lane started05:18:42UTC;
+  full phone and later iPad results remain pending.
+
+Count clarification: the earlier check's reported2721Swift tests included one
+runtime-disabled optional qualification (its raw log explicitly says skipped).
+It was a successful command, not2721executed positive tests or zero-skip native
+acceptance. The current2720count contains the same mandatory cases, with the
+optional method unregistered in normal discovery. No mandatory test was removed
+and the native result verifier remains strict.
