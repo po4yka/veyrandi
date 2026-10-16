@@ -33,12 +33,12 @@ final class NativeOverviewRecoveryTests: XCTestCase {
         app.terminate(); app.launchArguments = base; app.launch()
         XCTAssertTrue(app.buttons["shell.toolbar.more"].waitForExistence(timeout: shellTimeout))
         app.buttons["shell.toolbar.more"].tap(); app.buttons["native.overview.customize"].tap()
-        let showWeek = app.buttons["native.overview.show.week"]
-        reveal(showWeek, in: form)
-        XCTAssertTrue(showWeek.exists, "The edit made after initialization must be durably accepted.")
         let retainedCashFlow = app.buttons["native.overview.hide.cashFlow"]
         reveal(retainedCashFlow, in: form)
         XCTAssertTrue(retainedCashFlow.exists, "Saving the ready draft must keep the accepted Cash flow block.")
+        let showWeek = app.buttons["native.overview.show.week"]
+        reveal(showWeek, in: form)
+        XCTAssertTrue(showWeek.exists, "The edit made after initialization must be durably accepted.")
         capture(app, name: "Overview recovered arrangement and draft edit survive relaunch")
     }
 

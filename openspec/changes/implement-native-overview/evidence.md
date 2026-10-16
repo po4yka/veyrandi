@@ -1074,3 +1074,31 @@ The following six-method native build stopped before execution: Swift required
 return type is private. The access modifier was corrected; no behavior test
 result is claimed from this compiler failure. The next focused attempt uses
 the same selectors and unchanged assertions.
+
+
+### Native16 focused recovery results and near-complete render
+
+Focused attempt 2 on f1a1c569 executed all six exact SDK methods on the same
+2A44 iOS 26.5 phone: 5 passed, 1 failed, 0 skipped and 0 expected failures.
+Both unchanged contrast-floor tests passed through actual Settings. The trip
+scenario passed both real CAS conflicts, preserved the concurrent link during
+first review and the user's unlink during second review, then saved and
+verified the unlink after a real relaunch (160.744 seconds). Empty replacement
+example setup retained its exit and persisted the personal path after relaunch
+(55.495 seconds). The target-edit case passed in 62.028 seconds.
+
+The parent inspected the actual full native captures
+`images/phone-goal-near-complete.png` and
+`images/phone-goal-near-complete-owner.png`. The normal goal editor saved target
+EUR 3001 while funded remained EUR 3000 and needed EUR 1. Overview shows 99%
+with an open ring and a visible track gap, clear of native chrome. No financial
+fixture shortcut or screenshot comparison is claimed by these captures.
+
+The one remaining failure was the customization fixture's search for the upper
+Cash flow row after scrolling to the lower Hidden section. The initial
+Add/Done guards, completion of the controlled read, accepted hide, relaunch,
+and restored Show week assertion all passed. The helper always swiped toward
+the bottom when a lazily offscreen element did not exist. This aggregate run
+is not credited as passing; the same financial/visibility assertions remain
+required in the corrected-order next attempt. Prefix:
+`.local-output/overview/validation-16-native.A6CPp1/focused-green-20261016T123925Z`.
