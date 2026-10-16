@@ -29,6 +29,7 @@ final class NativeLockTests: XCTestCase {
         app.shellElement("shell.sheet.close").tap()
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
+        revealNativeOverview(account, in: app)
         XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(account.label.contains("Amounts are hidden"))
         XCTAssertFalse(account.label.contains("987.50"))

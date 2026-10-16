@@ -65,7 +65,12 @@ final class NativeTransactionsTests: XCTestCase {
         selectAll.tap()
         corrected.typeText("20.00")
         XCTAssertEqual(corrected.value as? String, "20.00")
-        app.shellElement("native.entry.save").tap()
+        inputDone.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
+        let correctionSave = app.buttons["native.entry.save"]
+        let correctionReady = await waitForNativeAction(correctionSave, in: app)
+        XCTAssertTrue(correctionReady); guard correctionReady else { return }
+        correctionSave.tap()
         XCTAssertTrue(app.shellElement("native.entry.saved").waitForExistence(timeout: shellTimeout))
         app.buttons["native.entry.done"].tap()
         XCTAssertTrue(app.staticTexts["€20.00"].firstMatch.waitForExistence(timeout: shellTimeout))

@@ -1247,3 +1247,31 @@ and portrait cleanup remain. No skip, longer wait, relaxed assertion, SDK
 appearance write or product-mode override was added. The shared driver and
 production app are unchanged. The revised specification passed strict validation
 before the test change. Same full phone action retry is required for GREEN.
+
+## Native17 complete phone result and external integration
+
+On 2026-10-16 the genuine machine gate admitted Native17 at 18:18:49 UTC. The full source check passed: 2,959 tooling tests, 2,754 Swift Testing methods, and 94.06 percent production line coverage (39,127/41,600), above the unchanged 94.02 floor. Full fresh compiler and semantic analysis passed for all 1,446 files (1,435 iOS and 11 host), with zero violations. These checks cover the production composition committed as 5aea9e77; the corrected appearance fixture is separate.
+
+The second `VEYRANDI_SIMULATOR_ID=2A44BB0B-3B25-4BE9-B4EE-4320EFAAE4E7 VEYRANDI_DERIVED_DATA=$PWD/.local-output/overview/AcceptanceDerivedData ./tools/test-ios.sh all` ran on 60315fb0 from 20:03:36 to 23:25:44 UTC. Actual SDK summary: 2,934 methods, 2,907 passed, 27 failed, zero skips and expected failures. All 15 NativeOverview/NativeOverviewRecovery methods and all four NativeAppearance methods passed; both original financial-caption contrast methods passed. The full action is RED. This does not replace its 27 failure outcomes with the passing subset.
+
+The exact bundle is `.local-output/tests-all-20261016T200338Z-48963.xcresult`. Summary, full SDK tree and all 27 failed-method exports are retained under `.local-output/overview/validation-17-native.fLEYGx/phone-2-*`.
+
+Confirmed follow-up boundaries:
+
+- The default zero Daily average is a bare money accessibility element. Actual issue screenshot DC21C109 and full screenshot 8AFEF709 identify that value. Group only its existing localized role and unchanged value; keep selected-day identity.
+- Accounts are lazy below the chart and tiles. NativeLock, ShellOrientation and the two ShellToolbar accepted-content assertions must reveal the actual row before preserving their original exact privacy, identity and amount checks.
+- Overview More intentionally has two working commands. The fixture must require privacy first and customization second, with one privacy command on other roots.
+- Both notification exports show the visible named Settings form at (0,62,402,812), while the collection-container hittability lookup returns no viewport. Use the named form geometry; preserve target hittability, complete frame, original tap point, limits and exact system results.
+- Three entry fixtures stop before Save at a keyboard-readiness failure: the enabled/hittable button ends at y584 and the keyboard begins at y583. The Transactions correction retains focused 20.00 and never reaches Saved. Use the existing native Done workflow, require keyboard absence, and retain readiness plus one Save. This fixture correction does not prove that the underlying keyboard overlap is repaired.
+- Backup's late native snapshot still contains foreground File View after Original is tapped. Its restore field is covered, not offscreen. The speculative viewport candidate was rejected; importer selection remains unresolved.
+- Opening exports retain correct review facts but do not prove whether Save ran. Keep the production footer candidate unapplied until an exact native diagnostic distinguishes offscreen known failure from a missed command.
+
+Main's audit commit 8af94995 already records Budget contrast and space-menu activation as unresolved. The other rotation, Settings/Data, chooser and sheet-audit failures remain explicit current limits; they are not all claimed to be pre-existing. No audit issue was filtered, threshold reduced or failed method skipped. A blind third complete phone action is not useful while these unchanged red boundaries remain.
+
+Metadata-only GitHub inspection found PR12 already merged externally at 18:51:34 UTC as c36c8ee0, with feature head 5aea9e77. This session did not merge it. The later 60315fb0 appearance correction and reviewed acceptance fixes continue on `fix/overview-native-acceptance`, preserving current Main. Hosted CI is excluded by the owner's instruction.
+
+## Native18 opening-feedback behavioral red
+
+A separate genuine gated run on the same dedicated phone observed the original retained-opening method after one ready Save. Before any scrolling, the exact failure was not visible. Bounded traversal of the original Form then exposed the real Changes were not saved message and Review again action; that known-failure assertion passed. The sole SDK failure was the requirement that the outcome was initially visible. Xcode exited 65 at 23:34:59 UTC; one method failed, no skip or expected failure. This proves offscreen known failure rather than a missing command.
+
+Artifacts: `.local-output/overview/validation-18-native.fVpTWS/opening-diagnostic.xcresult`, exact SDK summary/tree and exported attachments. Parent inspected actual before B0968469 and after 90D2A952 PNGs. The after AX F6AF11BA places error at y596, recovery at y648 and Save at y766. Only after this red and prior strict spec validation is the same message/recovery moved next to the pinned action. The final regression retains immediate visibility plus original/corrected exact values and durable one-review recovery; an added AX5 case checks actual full action frames. GREEN remains pending.

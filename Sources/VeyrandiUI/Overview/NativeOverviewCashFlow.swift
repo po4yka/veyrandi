@@ -149,13 +149,16 @@
                     )
                     .accessibilityIdentifier("native.overview.day.amount")
                 } else {
-                    Text.shell("Daily average").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
-                    OverviewAmount(
-                        money: snapshot.report.value?.flowTotalsComplete == true
-                            ? OverviewPresentation.money(snapshot.report.value?.totals.averageDailySpending) : nil,
-                        prominent: true,
-                        estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.averageDailySpending)
-                    )
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text.shell("Daily average").font(.subheadline).foregroundStyle(OverviewColors.secondaryLabel)
+                        OverviewAmount(
+                            money: snapshot.report.value?.flowTotalsComplete == true
+                                ? OverviewPresentation.money(snapshot.report.value?.totals.averageDailySpending) : nil,
+                            prominent: true,
+                            estimated: snapshot.overviewEstimate(snapshot.report.value?.totals.averageDailySpending)
+                        )
+                    }
+                    .accessibilityElement(children: .combine)
                 }
                 Text(
                     verbatim: OverviewPresentation.period(coveredPeriod, locale: locale) + " · "

@@ -19,6 +19,10 @@ final class NativeRecordMetadataTests: XCTestCase {
         app.shellElement("native.entry.account").tap(); app.buttons["Metadata source · EUR"].tap()
         let amount = app.textFields["native.entry.amount"]
         XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout)); amount.tap(); amount.typeText("12.50")
+        let inputDone = app.buttons["native.entry.inputDone"]
+        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
+        inputDone.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
         let entryReady = await waitForNativeAction(app.buttons["native.entry.save"], in: app)
         XCTAssertTrue(entryReady); guard entryReady else { return }
         app.buttons["native.entry.save"].tap()

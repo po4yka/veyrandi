@@ -151,3 +151,6 @@ The corrected public native test exercises all available state on both observed
 routes and reopens the route read-only after helper termination for exact
 restoration readback. Strict specification validation passed before editing
 the fixture. Native GREEN and later acceptance remain pending.
+
+
+Native17's second complete phone action on 60315fb0 observed all four exact NativeAppearance methods PASS, including `testSystemDriverRestoresAvailableStateAfterDeviceRotation`. SDK bundle: `.local-output/tests-all-20261016T200338Z-48963.xcresult`; no skip, expected failure or cancellation. This is GREEN for the corrected real Settings state/restoration contract. It does not prove landscape window geometry: other complete-action methods still report a portrait app window after the physical pose changes. The complete action remains RED (2,907 passed, 27 failed).

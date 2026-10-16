@@ -36,6 +36,7 @@ final class ShellOrientationTests: XCTestCase {
             XCTAssertTrue(waitForShellWindow(in: app, landscape: false), "The app window must return to portrait.")
             XCTAssertEqual(device.orientation, .portrait)
             let accounts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
+            revealNativeOverview(accounts.firstMatch, in: app)
             XCTAssertEqual(accounts.count, 1, "The accepted Overview must retain its one native account.")
             XCTAssertTrue(accounts.firstMatch.label.contains("Shell fixture account"))
             XCTAssertTrue(shellTabButton(.overview, in: app).isSelected)

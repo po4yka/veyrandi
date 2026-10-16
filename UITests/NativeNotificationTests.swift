@@ -162,9 +162,8 @@ final class NativeNotificationTests: XCTestCase {
     }
 
     private func notificationViewport(in app: XCUIApplication) -> CGRect? {
-        guard let scroll = app.collectionViews.allElementsBoundByIndex.last(where: { $0.isHittable }) else {
-            return nil
-        }
+        let scroll = app.shellElement("native.settings.form")
+        guard scroll.exists else { return nil }
         let safe = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 140)
         let navigationBottom = app.navigationBars.allElementsBoundByIndex.last?.frame.maxY ?? safe.minY
         let top = max(safe.minY, navigationBottom)

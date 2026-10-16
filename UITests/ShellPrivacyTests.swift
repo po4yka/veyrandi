@@ -111,21 +111,30 @@ final class ShellPrivacyTests: XCTestCase {
             name: "Settings Hide amounts footer")
     }
 
-    func testMoreMenuHoldsOnlyHideAmountsOnEveryRoot() async {
+    func testMoreMenuKeepsPrivacyFirstAndOnlyOverviewAddsCustomization() async {
         let app = await launchAcceptedShell(ShellLaunch.english)
 
         for root in ShellRoot.allCases {
             selectShellRoot(root, in: app)
             let amounts = openShellMoreMenu(root: root, in: app)
             XCTAssertEqual(amounts.label, "Hide amounts", "The first item must be Hide amounts on \(root).")
-            // The menu is the collection view that holds the item. A menu cell is one item.
-            let menu = app.collectionViews.containing(.button, identifier: "shell.more.amounts").firstMatch
-            XCTAssertEqual(menu.cells.count, 1, "The More menu of \(root) must hold one item.")
-            XCTAssertEqual(
-                menu.cells.element(boundBy: 0).buttons.matching(identifier: "shell.more.amounts").count, 1,
-                "The one item of \(root) must be Hide amounts."
-            )
+            assertMoreMenuItems(root: root, in: app)
             dismissShellMenu(amounts, root: root, in: app)
+        }
+    }
+
+    private func assertMoreMenuItems(root: ShellRoot, in app: XCUIApplication) {
+        let menu = app.collectionViews.containing(.button, identifier: "shell.more.amounts").firstMatch
+        XCTAssertEqual(menu.cells.count, root == .overview ? 2 : 1, "Unexpected commands on \(root).")
+        XCTAssertEqual(
+            menu.cells.element(boundBy: 0).buttons.matching(identifier: "shell.more.amounts").count, 1,
+            "Amount privacy must remain first on \(root).")
+        let customization = menu.buttons.matching(identifier: "native.overview.customize")
+        XCTAssertEqual(customization.count, root == .overview ? 1 : 0)
+        if root == .overview {
+            let second = menu.cells.element(boundBy: 1).buttons.matching(identifier: "native.overview.customize")
+            XCTAssertEqual(second.count, 1, "Overview customization must be the second command.")
+            XCTAssertEqual(second.firstMatch.label, "Customize Overview")
         }
     }
 
@@ -142,6 +151,7 @@ final class ShellPrivacyTests: XCTestCase {
             XCTAssertEqual(
                 item.images.firstMatch.identifier, hiding ? "eye.slash" : "eye",
                 "The symbol must show the next action on \(root).")
+            assertMoreMenuItems(root: root, in: app)
             chooseShellMenuItem(item, root: root)
         }
 
@@ -149,6 +159,7 @@ final class ShellPrivacyTests: XCTestCase {
             selectShellRoot(root, in: app)
             let item = openShellMoreMenu(root: root, in: app)
             XCTAssertEqual(item.label, "Show amounts", "Amounts are hidden, so \(root) must offer Show amounts.")
+            assertMoreMenuItems(root: root, in: app)
             dismissShellMenu(item, root: root, in: app)
         }
     }

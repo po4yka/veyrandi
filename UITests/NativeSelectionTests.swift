@@ -20,6 +20,10 @@ final class NativeSelectionTests: XCTestCase {
             app.shellElement("native.entry.account").tap(); app.buttons["Selection source · EUR"].tap()
             let field = app.textFields["native.entry.amount"]
             XCTAssertTrue(field.waitForExistence(timeout: shellTimeout)); field.tap(); field.typeText(amount)
+            let inputDone = app.buttons["native.entry.inputDone"]
+            XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
+            inputDone.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
             let save = app.buttons["native.entry.save"]
             let ready = await waitForNativeAction(save, in: app)
             XCTAssertTrue(ready); save.tap()

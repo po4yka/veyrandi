@@ -121,17 +121,16 @@ final class NativeInvestmentOpeningTests: XCTestCase {
         await createCash(in: app)
         guard await createHolding(in: app) else { return }
         app.terminate(); app.launchArguments = args + ["-native-test-review-save-failure"]; app.launch()
-        openHolding(in: app)
-        let edit = app.buttons["native.investment.opening.edit"]
-        reach(edit, in: app); edit.tap()
-        await replace("12", field: "native.investment.opening.quantity", in: app)
-        await replace("0.0001", field: "native.investment.opening.cost", in: app)
-        let review = app.buttons["native.investment.opening.review"]
-        let ready = await waitForNativeAction(review, in: app)
-        XCTAssertTrue(ready); guard ready else { return }; review.tap()
+        guard await reviewCorrectedOpening(in: app) else { return }
         let failedSave = app.buttons["native.investment.opening.save"]
-        reach(failedSave, in: app); failedSave.tap()
-        XCTAssertTrue(app.staticTexts["Changes were not saved"].waitForExistence(timeout: shellTimeout))
+        let saveReady = await waitForNativeAction(failedSave, in: app)
+        XCTAssertTrue(saveReady); guard saveReady else { return }
+        failedSave.tap()
+        assertVisibleOpeningFailure(in: app, save: failedSave)
+        assertValue("native.investment.opening.original.quantity", includes: "10", in: app)
+        assertValue("native.investment.opening.original.cost", includes: "€100.00", in: app)
+        assertValue("native.investment.opening.corrected.quantity", includes: "12", in: app)
+        assertValue("native.investment.opening.corrected.cost", includes: "0.0001", in: app)
         app.terminate(); app.launchArguments = args; app.launch()
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let unfinished = app.buttons["native.settings.reviews"]
@@ -154,10 +153,55 @@ final class NativeInvestmentOpeningTests: XCTestCase {
         assertValue("native.investment.currentCost", includes: "0.0001", in: app)
         assertValue("native.investment.currentOwnership", includes: "50%", in: app)
     }
+    func testLargestTextOpeningSaveFailureKeepsItsMessageAndActionsVisible() async {
+        let args = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+        let app = launchShell(args)
+        await createCash(in: app)
+        guard await createHolding(in: app) else { return }
+        app.terminate()
+        app.launchArguments = args + ShellLaunch.largestText + ["-native-test-review-save-failure"]
+        app.launch()
+        guard await reviewCorrectedOpening(in: app) else { return }
+        let save = app.buttons["native.investment.opening.save"]
+        let ready = await waitForNativeAction(save, in: app)
+        XCTAssertTrue(ready); guard ready else { return }
+        save.tap()
+        assertVisibleOpeningFailure(in: app, save: save)
+    }
 
 }
 
 extension NativeInvestmentOpeningTests {
+    private func reviewCorrectedOpening(in app: XCUIApplication) async -> Bool {
+        openHolding(in: app)
+        let edit = app.buttons["native.investment.opening.edit"]
+        reach(edit, in: app); edit.tap()
+        await replace("12", field: "native.investment.opening.quantity", in: app)
+        await replace("0.0001", field: "native.investment.opening.cost", in: app)
+        let review = app.buttons["native.investment.opening.review"]
+        let ready = await waitForNativeAction(review, in: app)
+        XCTAssertTrue(ready); guard ready else { return false }
+        review.tap()
+        return true
+    }
+    private func assertVisibleOpeningFailure(in app: XCUIApplication, save: XCUIElement) {
+        let failure = app.staticTexts["Changes were not saved"]
+        XCTAssertTrue(failure.waitForExistence(timeout: shellTimeout))
+        attach(app, named: "Opening save failure before viewport checks")
+        XCTAssertTrue(failure.isHittable, "A failed pinned Save must show its result without scrolling.")
+        XCTAssertTrue(app.frame.contains(failure.frame), "The complete failure message must be visible.")
+        XCTAssertGreaterThanOrEqual(failure.frame.minY, app.navigationBars["Edit investment opening"].frame.maxY)
+        let recovery = app.buttons["Review again"].firstMatch
+        for action in [recovery, save] {
+            XCTAssertTrue(action.exists); XCTAssertTrue(action.isHittable); XCTAssertTrue(action.isEnabled)
+            XCTAssertTrue(app.frame.contains(action.frame), "The complete failure actions must stay visible.")
+            XCTAssertGreaterThanOrEqual(action.frame.width, 44)
+            XCTAssertGreaterThanOrEqual(action.frame.height, 44)
+        }
+        XCTAssertLessThanOrEqual(failure.frame.maxY, recovery.frame.minY)
+        XCTAssertLessThanOrEqual(recovery.frame.maxY, save.frame.minY)
+        XCTAssertFalse(app.shellElement("native.investment.opening.saved").exists)
+    }
     private func createHolding(in app: XCUIApplication) async -> Bool {
         shellTabButton(.capital, in: app).tap()
         let create = app.buttons["native.investment.new"]

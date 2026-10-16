@@ -45,6 +45,7 @@ final class ShellToolbarTests: XCTestCase {
         case .overview, .capital:
             let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             let account = rows.firstMatch
+            if root == .overview { revealNativeOverview(account, in: app) }
             XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
             XCTAssertEqual(rows.count, 1, "The accepted source has exactly one actual account row.")
             let label = account.label.split(whereSeparator: \.isWhitespace).joined(separator: " ")
