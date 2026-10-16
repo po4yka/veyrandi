@@ -852,3 +852,24 @@ No financial calculation, stored schema or source owner changes.
 Parent reviewed the combined scoped diff. Strict scoped format/lint and catalog
 checks passed; the same exact ten methods must now pass on composed source.
 Native green and final render inspection remain pending.
+
+### Parent AX5 render follow-up during Native14
+
+The parent installed the already built fbc8ec68 Simulator app on the separate
+inactive dedicated phone 2A44BB0B-3B25-4BE9-B4EE-4320EFAAE4E7, with a fresh
+synthetic store, Russian and Accessibility XXXL. The focused run continues on
+81B0F673-FE71-4713-8524-80752AD089D9; manual input does not target that device.
+The parent inspected actual pixels of the vertical chart choices and the daily
+chart: full mode labels wrap, the selected checkmark is visible, the outlier
+amount and break remain readable, and AX axes and average capsule are absent.
+Raw PNGs are under `.local-output/overview/final-layout/phone-ru-ax5-current-*`.
+
+The same actual render exposes a clipped Week comparison basis: the full catalog
+copy is `к тем же дням прошлой недели`, but pixels show `к тем же дням...` above
+the unchanged exact -47.51 result. The delta caption now preserves its wrapped
+intrinsic height with `fixedSize(horizontal: false, vertical: true)`. The helper
+moves to the existing private extension to retain the strict type-length limit.
+No amount, comparison basis, font, source or calculation changes. Strict scoped
+format and SwiftLint pass. This presentation correction uses the observed pixels
+as its red; its fresh build and after-render remain pending. Native14 focused
+results retain their fbc8ec68 attribution; subsequent fresh checks cover this fix.

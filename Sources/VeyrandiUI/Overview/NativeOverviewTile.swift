@@ -189,15 +189,6 @@
             }
         }
 
-        private func delta(
-            _ label: LocalizedStringKey, money: Money?, estimated: Bool = false, signed: Bool = true
-        ) -> some View {
-            VStack(alignment: .leading, spacing: 2) {
-                Text.shell(label).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                OverviewAmount(money: money, signed: signed, estimated: estimated)
-            }
-        }
-
         @ViewBuilder private var destination: some View {
             switch kind {
             case .week: NativeOverviewDaysList(snapshot: snapshot, weekly: true)
@@ -219,6 +210,16 @@
     }
 
     private extension NativeOverviewTile {
+        func delta(
+            _ label: LocalizedStringKey, money: Money?, estimated: Bool = false, signed: Bool = true
+        ) -> some View {
+            VStack(alignment: .leading, spacing: 2) {
+                Text.shell(label).font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
+                    .fixedSize(horizontal: false, vertical: true)
+                OverviewAmount(money: money, signed: signed, estimated: estimated)
+            }
+        }
+
         func targetReadout(_ money: Money) -> some View {
             let value = hidden ? "••••" : Localizer(locale: locale).money(money)
             let sentence = Text.shell("of \(value)")
