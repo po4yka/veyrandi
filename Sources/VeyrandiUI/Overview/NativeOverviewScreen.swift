@@ -36,6 +36,7 @@
         @State private var failed = false
         @State private var customize = false
         @State private var reviewRates = false
+        @State private var addingAccount = false
         @State private var chartMotion = NativeOverviewChartMotion()
 
         private var minimumTileWidth: CGFloat { widthClass == .regular ? 220 : 160 }
@@ -93,6 +94,9 @@
             .environment(\.overviewCustomizePresentation, $customize)
             .sheet(isPresented: $customize) { NativeOverviewCustomization() }
             .sheet(isPresented: $reviewRates) { NativeOverviewCurrencySheet(addRate: false) }
+            .sheet(isPresented: $addingAccount) {
+                NativeSetupView(purpose: .additionalAccount, onAccepted: { addingAccount = false })
+            }
             .task(id: input) { await reload() }
             .task {
                 if let referenceDate {
@@ -173,7 +177,7 @@
         ) -> some View {
             switch kind {
             case .cashFlow: NativeOverviewCashFlow(snapshot: snapshot, lead: lead, motion: chartMotion)
-            case .accounts: NativeOverviewAccounts(snapshot: snapshot)
+            case .accounts: NativeOverviewAccounts(snapshot: snapshot, onAddAccount: { addingAccount = true })
             case .upcomingPayments: NativeOverviewUpcomingSection(snapshot: snapshot)
             case .categories: NativeOverviewCategories(snapshot: snapshot, weekly: false)
             case .context: NativeOverviewTripsSection()

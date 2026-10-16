@@ -430,3 +430,25 @@ Full hierarchy is now included in failure messages as well as attachments.
 The parent will run the two exact failing account methods first, with complete
 xcresult verification, before restarting the complete repository/phone/iPad
 gates. No interrupted full run is counted as a pass.
+
+
+## Scrolled account modal: observed production red
+
+The focused run `account-position.R5YVAP/attempt-1` reaches Add account with
+the unchanged full-frame assertion, then the account form never appears. Its
+log reports an unreceived app-idle notification. The parent captured the actual
+Simulator frame and a3second sample of its own synthetic-data app process:
+`account-add-hang.png` and `app-hang-sample.txt` in that local run directory.
+The sampled main thread continuously processes SwiftUI/AttributeGraph updates,
+not a blocking store call. The screen input and task identity use retained
+dates and a stored read; setup has no presentation-time I/O.
+
+The narrow source-based cause is the account sheet host/state inside the lazy
+Accounts block. The internal framework feedback edge is not proved by a sample.
+The change's additional-account scenario and stable-root design were strictly
+validated before production edits. Presentation state and the same NativeSetupView
+now belong to the stable Overview root; Accounts only requests the sheet through
+a closure. Scope, row identity, cutoff and financial save logic are unchanged.
+The two exact account methods must confirm the correction; task3.2 is reopened
+until that working native creation route is verified. No wait, expectation or
+financial behavior is relaxed.

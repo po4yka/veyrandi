@@ -78,3 +78,14 @@ large rational components and nonfinite handling. Extract the existing
 conversion without changing behavior first, observe the numeric counterexample
 red, then correct the conversion and observe the same assertions green. The
 complete source gates and installed native charts must validate integration.
+
+
+## Stable account presentation host
+
+Overview owns the additional-account presentation state and sheet at its stable
+root, alongside the existing customization and rate sheets. The lazy Accounts
+block requests that presentation through a closure. It does not register its
+own modal host inside the dashboard's lazy ForEach. The same NativeSetupView
+accepts the account and dismisses after acceptance; scope, row identity and
+financial acceptance stay unchanged. The native account privacy/identity tests
+are the public regression boundary for the observed presentation hang.

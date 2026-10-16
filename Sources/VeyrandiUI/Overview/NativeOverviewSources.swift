@@ -81,9 +81,9 @@
 
     struct NativeOverviewAccounts: View {
         let snapshot: NativeOverviewSnapshot
+        let onAddAccount: () -> Void
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
-        @State private var addingAccount = false
 
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
@@ -112,16 +112,11 @@
                     }
                 }
                 NativeBalanceDate(cutoff: snapshot.query.today).font(.caption)
-                Button {
-                    addingAccount = true
-                } label: {
+                Button(action: onAddAccount) {
                     Text.shell("Add account").frame(minHeight: 44)
                 }
                 .buttonStyle(.actionCapsule)
                 .accessibilityIdentifier("native.accounts.add")
-            }
-            .sheet(isPresented: $addingAccount) {
-                NativeSetupView(purpose: .additionalAccount, onAccepted: { addingAccount = false })
             }
         }
     }

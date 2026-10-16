@@ -94,6 +94,10 @@ All default blocks and available optional blocks SHALL have functional native pr
 - **WHEN** the user opens each tile
 - **THEN** its detail shows the same amount, scope and source identities as the tile, with a route to the relevant owner or records
 
+#### Scenario: Add an account from the scrolled dashboard
+- **WHEN** the user scrolls Overview past its charts, chooses Add account and accepts a second account
+- **THEN** the native account form opens without blocking the dashboard, both accounts retain distinct source identities and balances, hidden labels remain private, and a relaunch preserves the accepted accounts
+
 #### Scenario: Empty selected period
 - **WHEN** a past month has no records
 - **THEN** weekly blocks show empty results while current accounts, assets, liabilities, goals, upcoming events and independently scoped contexts retain their actual data
