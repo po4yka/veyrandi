@@ -179,16 +179,23 @@
         private var goal: some View {
             let percent = snapshot.firstGoal?.compactPercent
             let fraction = percent.map { NSDecimalNumber(decimal: $0.decimalValue).doubleValue / 100 } ?? 0
-            return ZStack {
-                Circle().stroke(colors.ink.opacity(0.10), lineWidth: 10).padding(6)
-                if !hidden {
-                    Circle().trim(from: 0, to: min(1, max(0, fraction)))
-                        .stroke(colors.ink, style: .init(lineWidth: 10, lineCap: .round))
-                        .rotationEffect(.degrees(-90)).padding(6)
-                    if !dynamicTypeSize.isAccessibilitySize {
-                        Text(verbatim: OverviewPresentation.percentage(percent, locale: locale, compact: true)).font(
-                            .headline
-                        )
+            return GeometryReader { geometry in
+                let diameter = Double(min(geometry.size.width, geometry.size.height) - 12)
+                let trim = OverviewChartGeometry.progressRingTrim(fraction: fraction, diameter: diameter, lineWidth: 10)
+                ZStack {
+                    Circle().stroke(colors.ink.opacity(0.10), lineWidth: 10).padding(6)
+                    if !hidden {
+                        if trim > 0 {
+                            Circle().trim(from: 0, to: trim)
+                                .stroke(colors.ink, style: .init(lineWidth: 10, lineCap: .round))
+                                .rotationEffect(.degrees(-90)).padding(6)
+                        }
+                        if !dynamicTypeSize.isAccessibilitySize {
+                            Text(verbatim: OverviewPresentation.percentage(percent, locale: locale, compact: true))
+                                .font(
+                                    .headline
+                                )
+                        }
                     }
                 }
             }

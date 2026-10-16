@@ -1014,3 +1014,55 @@ service changes, and unchanged durable preferences and permission state.
 Log: `.local-output/overview/notification-retirement-green.log` (exit 0).
 This establishes the service/session lifecycle contract. App handoff and the
 empty-example native exit remain pending the separate installed-app run.
+
+
+### Installed recovery counterexamples and goal-ring red
+
+The dedicated iPhone 17 Pro on iOS 26.5 (2A44BB0B-3B25-4BE9-B4EE-4320EFAAE4E7)
+ran five exact methods from local efc6d128 plus the recorded source status.
+The actual xcodebuild invocation is saved in
+`.local-output/overview/run-caption-review-red.sh`; the result prefix is
+`.local-output/overview/caption-review-red-20261016T122355Z`.
+The SDK reports 5 executed, 5 failed, 0 skipped and 0 expected failures.
+Three are the intended application counterexamples:
+- Customization Add was enabled before its accepted arrangement was loaded.
+- The first explicit trip conflict review lost the concurrently accepted link
+  (actual switch 0, required 1). This fails before the second-review boundary;
+  no second-review success is claimed.
+- A mounted empty replacement example book had no example label or exit.
+The other two failures occurred in ShellSystemAppearance initialization before
+any contrast measurement. They do not establish a caption contrast failure or
+pass. The actual Settings route and diagnostic attachments are retained.
+The exact two original editor files were restored from their byte-preserved
+fixed versions after these observed behavioral failures.
+
+Within the same real gate, `swift test --jobs 4 -Xswiftc -warnings-as-errors
+--filter OverviewChartGeometryTests` compiled successfully in 1.31 seconds.
+The 12-test suite failed with 11 issues in 3 new test methods: unfinished arcs
+had insufficient gap, a tiny arc was drawn, and invalid diameters retained
+progress. Existing geometry tests and ordinary/reached-goal controls passed.
+For the actual compact 99 percent ring, the centerline gap was only
+2.7646015351590205 points instead of at least 20. The unchanged clamp was
+extracted into the same helper used by the renderer before this test ran.
+Log: `caption-review-red-20261016T122355Z-goal-geometry-red.log`.
+The subsequent fix limits only renderer geometry, hides zero/tiny foreground
+arcs, and preserves exact financial text and accessibility values. Its green
+and the near-complete native render remain pending.
+
+
+The iOS 26.5 failure attachments show Settings has no root Appearance route;
+its actual hierarchy identifies Developer as `com.apple.settings.developer`.
+The installed Apple DeveloperSettings bundle declares the Simulator's native
+Dark Appearance switch. ShellSystemAppearance now uses that real control when
+present, reads its exact value, and restores it. The iOS 27 Appearance route
+still reads and restores Light/Dark and Automatic. No fake device property,
+contrast threshold change, or test skip was introduced. Source formatting,
+root-discovered strict SwiftLint, strict spec validation, generated-project
+verification, and `git diff --check` pass. Native acceptance remains pending.
+
+The App handoff now awaits retirement of every mounted example reminder
+session and final namespace-owned cleanup before it persists the personal
+choice. Empty first-account setup retains the example banner. Cleanup errors
+keep the example and expose explicit retry. Late old-root mount callbacks
+stay disabled after a successful handoff. Read-only privacy review found no
+additional defect; it does not replace installed-app validation.

@@ -16,6 +16,9 @@ struct NativeFirstLaunchView: View {
     @State private var example = false
     @State private var failed = false
     @State private var opening = false
+    @State private var leavingExample = false
+    @State private var exitFailed = false
+    @State private var exampleNamespace: UUID?
 
     var body: some View {
         Group {
@@ -44,21 +47,33 @@ struct NativeFirstLaunchView: View {
                 ProgressView()
             }
         }
+        .disabled(leavingExample)
         .safeAreaInset(edge: .top, spacing: 0) {
             if example, selected == nil {
-                NativeOverviewDemoBanner(action: startOwn, disabled: personal == nil || opening)
+                NativeOverviewDemoBanner(
+                    action: requestStartOwn, disabled: personal == nil || opening || leavingExample)
+            }
+        }
+        .alert(
+            Text("The change could not be saved. Try again.", bundle: VeyrandiTypography.localizationBundle),
+            isPresented: $exitFailed
+        ) {
+            Button(action: requestStartOwn) { Text("Retry", bundle: VeyrandiTypography.localizationBundle) }
+            Button(role: .cancel) {
+            } label: {
+                Text("Cancel", bundle: VeyrandiTypography.localizationBundle)
             }
         }
         .task { if selected == nil { await open() } }
     }
 
-    private var exampleAction: (() -> Void)? {
+    private var exampleAction: (() async throws -> Void)? {
         guard example else { return nil }
-        return { startOwn() }
+        return { try await startOwn() }
     }
 
     private func open() async {
-        guard !opening else { return }
+        guard !opening, !leavingExample else { return }
         opening = true; failed = false
         defer { opening = false }
         do {
@@ -72,6 +87,7 @@ struct NativeFirstLaunchView: View {
             guard !choice, !existing, !test || requestExample else { selected = base; return }
             example = true
             let demonstration = try NativeStoreConfiguration.demonstration(beside: base)
+            exampleNamespace = demonstration.isolatedNamespace
             let prepared = try await prepareExample(demonstration)
             referenceDate = prepared.day
             valuationInstant = prepared.instant
@@ -121,15 +137,31 @@ struct NativeFirstLaunchView: View {
         }
     }
 
-    private func startOwn() {
-        guard let personal, !opening else { return }
-        UserDefaults.standard.set(true, forKey: choiceKey(personal))
-        // The example never mounts again, so its daily reminder could not be turned off later.
-        if let namespace = selected?.isolatedNamespace, namespace != personal.isolatedNamespace {
-            Task {
-                try? await UserNotificationsDailyLoggingCenter(isolatedTestNamespace: namespace).removeDailyLogging()
-            }
+    private func requestStartOwn() {
+        guard let personal, example, !opening, !leavingExample else { return }
+        leavingExample = true
+        Task {
+            defer { leavingExample = false }
+            do { try await finishStartingOwn(personal) } catch { exitFailed = true }
         }
+    }
+
+    private func startOwn() async throws {
+        guard let personal, example, !opening, !leavingExample else {
+            throw DomainValidationError.invalidState("example exit unavailable")
+        }
+        leavingExample = true
+        defer { leavingExample = false }
+        try await finishStartingOwn(personal)
+    }
+
+    private func finishStartingOwn(_ personal: NativeStoreConfiguration) async throws {
+        // This also cleans up an example whose preparation failed before NativeAppView was mounted.
+        if let exampleNamespace, exampleNamespace != personal.isolatedNamespace {
+            try await UserNotificationsDailyLoggingCenter(isolatedTestNamespace: exampleNamespace).removeDailyLogging()
+        }
+        try Task.checkCancellation()
+        UserDefaults.standard.set(true, forKey: choiceKey(personal))
         referenceDate = nil; valuationInstant = nil; example = false; failed = false; selected = personal
     }
     private func choiceKey(_ configuration: NativeStoreConfiguration) -> String {

@@ -10,8 +10,8 @@ import VeyrandiUI
 @MainActor
 struct NativeAppView: View {
     private let configurationOverride: NativeStoreConfiguration?
-    private let demoAction: (() -> Void)?
-    init(configuration: NativeStoreConfiguration? = nil, demoAction: (() -> Void)? = nil) {
+    private let demoAction: (() async throws -> Void)?
+    init(configuration: NativeStoreConfiguration? = nil, demoAction: (() async throws -> Void)? = nil) {
         configurationOverride = configuration; self.demoAction = demoAction
         _lock = State(initialValue: NativeLockComposition.session(namespace: configuration?.isolatedNamespace))
     }
@@ -23,6 +23,9 @@ struct NativeAppView: View {
     @State private var currencySettings: NativeCurrencySession?
     @State private var analysis: NativeAnalysisSession?
     @State private var notifications: NativeNotificationSession?
+    @State private var exampleNotifications: [NativeNotificationSession] = []
+    @State private var leavingExample = false
+    @State private var exitFailed = false
     @State private var localBooks: NativeLocalBooksSession?
     @State private var dataExport: NativeDataExportSession?
     @State private var dataRestore: NativeDataRestoreSession?
@@ -68,12 +71,23 @@ struct NativeAppView: View {
                 ProgressView()
             }
         }
+        .disabled(leavingExample)
         .environment(\.nativeOverviewReferenceDate, usesExampleReference ? inheritedReferenceDate : nil)
         .environment(\.nativeOverviewValuationInstant, usesExampleReference ? inheritedValuationInstant : nil)
-        .environment(\.nativeRootHeader, demoAction.map { AnyView(NativeOverviewDemoBanner(action: $0)) })
+        .environment(\.nativeRootHeader, demoAction.map { _ in AnyView(exampleBanner) })
         // Root lists show the header; empty, failed, and deletion states need their own way out of the example.
         .safeAreaInset(edge: .top, spacing: 0) {
-            if ledger == nil, let demoAction { NativeOverviewDemoBanner(action: demoAction) }
+            if ledger?.book?.accounts.isEmpty != false, demoAction != nil { exampleBanner }
+        }
+        .alert(
+            Text("The change could not be saved. Try again.", bundle: VeyrandiTypography.localizationBundle),
+            isPresented: $exitFailed
+        ) {
+            Button(action: leaveExample) { Text("Retry", bundle: VeyrandiTypography.localizationBundle) }
+            Button(role: .cancel) {
+            } label: {
+                Text("Cancel", bundle: VeyrandiTypography.localizationBundle)
+            }
         }
         .privacyCover(state: shell)
         .applicationLock(lock)
@@ -115,6 +129,29 @@ struct NativeAppView: View {
             if ledger == nil, dataDeletion?.unknown != true, dataDeletion?.hasUnacknowledgedResult != true {
                 await open()
             }
+        }
+    }
+
+}
+
+extension NativeAppView {
+    private var exampleBanner: some View {
+        NativeOverviewDemoBanner(action: leaveExample, disabled: opening || leavingExample)
+    }
+
+    private func leaveExample() {
+        guard let demoAction, !opening, !leavingExample else { return }
+        leavingExample = true
+        Task {
+            do {
+                for session in exampleNotifications {
+                    guard await session.retire() else {
+                        throw DomainValidationError.invalidState("example notification cleanup failed")
+                    }
+                }
+                try await demoAction()
+                // Keep old mount callbacks disabled after this view has handed off to personal recording.
+            } catch { leavingExample = false; exitFailed = true }
         }
     }
 
@@ -160,7 +197,8 @@ struct NativeAppView: View {
             service: NativeAnalysisService(
                 repository: repository.ledger, model: NativeAnalysisComposition.model(), history: repository.history
             ))
-        await configureOverview(store: repository.overview, read: acceptedSpaceRead)
+        await configureOverview(
+            store: repository.overview, read: acceptedSpaceRead, namespace: selected.isolatedNamespace)
         ledger = NativeLedgerSession(
             repository: repository.ledger,
             draftStore: NativeEntryDraftReadComposition.store(repository.drafts, configuration: selected),
@@ -199,9 +237,13 @@ struct NativeAppView: View {
             })
     }
 
-    private func configureOverview(store: any NativeOverviewStore, read: FinancialEngineRead) async {
+    private func configureOverview(store: any NativeOverviewStore, read: FinancialEngineRead, namespace: UUID?) async {
+        var scopedStore = store
+        #if DEBUG
+            scopedStore = NativeOverviewTestComposition.store(store, namespace: namespace, read: read)
+        #endif
         let session = NativeOverviewContentSession(
-            store: store, scope: .init(ownerID: read.basis.principal, spaceID: read.basis.spaceID))
+            store: scopedStore, scope: .init(ownerID: read.basis.principal, spaceID: read.basis.spaceID))
         await session.load()
         overview = session
     }
@@ -210,7 +252,7 @@ struct NativeAppView: View {
         _ value: NativeLocalRegistryRead, registry: SwiftDataLocalDataRegistry,
         configuration: NativeStoreConfiguration
     ) async {
-        guard !opening else { return }
+        guard !opening, !leavingExample else { return }
         opening = true
         defer { opening = false }
         ledger = nil; analysis = nil; localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
@@ -226,7 +268,7 @@ struct NativeAppView: View {
 
 extension NativeAppView {
     private func open() async {
-        guard !opening, ledger == nil else { return }
+        guard !opening, !leavingExample, ledger == nil else { return }
         opening = true
         defer { opening = false }
         failed = false
@@ -329,5 +371,6 @@ private extension NativeAppView {
                 center: UserNotificationsDailyLoggingCenter(isolatedTestNamespace: namespace))
         )
         self.notifications = notifications
+        if demoAction != nil { exampleNotifications.append(notifications) }
     }
 }

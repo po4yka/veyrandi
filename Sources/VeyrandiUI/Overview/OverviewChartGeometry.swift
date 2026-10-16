@@ -12,6 +12,16 @@ enum OverviewChartGeometry {
         quantity.flatMap { number($0.value) }
     }
 
+    /// The diameter describes the circle's centerline, after the view's padding.
+    static func progressRingTrim(fraction: Double, diameter: Double, lineWidth: Double) -> Double {
+        guard fraction.isFinite, diameter.isFinite, diameter > 0, lineWidth.isFinite, lineWidth > 0 else { return 0 }
+        let circumference = Double.pi * diameter
+        guard circumference.isFinite else { return 0 }
+        if fraction >= 1 { return 1 }
+        let shown = min(max(0, fraction), max(0, 1 - 2 * lineWidth / circumference))
+        return shown * circumference >= lineWidth ? shown : 0
+    }
+
     static func flow(income: ExactQuantity?, expenses: [ExactQuantity], difference: ExactQuantity?) -> Flow? {
         guard let income, let difference, case .money = income.unit,
             difference.unit == income.unit, !income.value.isNegative,

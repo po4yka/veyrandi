@@ -91,6 +91,13 @@ One month control SHALL drive Cash flow, Categories, the last week in that perio
 - **AND** final floating-point conversion is limited to geometry and cannot change accepted amounts or exact labels
 - **AND** an exactly zero category has no allocation band even when its readable row has a minimum visual marker size
 
+#### Scenario: Goal ring keeps incomplete progress visibly open
+- **GIVEN** a goal funded to EUR 996 of EUR 1000, displayed as 99 percent in the compact tile
+- **WHEN** its progress ring has an 88 point centerline diameter and a 10 point stroke with round caps
+- **THEN** its centerline gap is at least 20 points, leaving at least one stroke width of visible track between the caps
+- **AND** a progress arc shorter than its cap stays hidden, only an actually reached target closes the ring, and ordinary 60 percent progress retains its proportion
+- **AND** an invalid or nonfinite diameter draws no progress arc, while exact financial text and accessibility values remain unchanged
+
 #### Scenario: Safe final chart conversion
 - **WHEN** an exact rational has large numerator and denominator values with a finite geometric ratio
 - **THEN** conversion preserves that finite ratio without currency-minor-unit rounding or an intermediate infinity
