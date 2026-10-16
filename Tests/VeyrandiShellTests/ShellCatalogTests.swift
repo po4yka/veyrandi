@@ -52,6 +52,14 @@ struct ShellCatalogTests {
         #expect(Localizer(locale: russianLocale)("Data") == "Данные")
     }
 
+    @Test("The Transactions selection commands resolve in both supported languages")
+    func transactionSelectionActionsResolveInBothLanguages() {
+        #expect(Localizer(locale: englishLocale)("Select") == "Select")
+        #expect(Localizer(locale: englishLocale)("Done") == "Done")
+        #expect(Localizer(locale: russianLocale)("Select") == "Выбрать")
+        #expect(Localizer(locale: russianLocale)("Done") == "Готово")
+    }
+
     @Test(
         "Native command labels resolve in both supported languages",
         arguments: [
