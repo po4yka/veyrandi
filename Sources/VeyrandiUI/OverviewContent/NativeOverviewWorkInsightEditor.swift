@@ -97,6 +97,7 @@
             }
             .onAppear { initializeInputs() }
             .accessibilityIdentifier("native.overview.insight.editor")
+            .interactiveDismissDisabled()
         }
 
         private var fields: some View {

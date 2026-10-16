@@ -149,6 +149,7 @@
                 } label: {
                     Text.shell(trip.isClosed ? "Reopen trip or event" : "Close trip or event")
                 }
+                .disabled(content?.isSaving != false)
                 Button(role: .destructive) {
                     removalRevision = revision
                     removing = true

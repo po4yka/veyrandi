@@ -37,7 +37,7 @@
             if kind == .liabilities {
                 let points = snapshot.capital.monthly
                 let values = points.compactMap(\.liabilities)
-                if hidden || (values.count == points.count && Set(values).count == 1) { return 32 }
+                if hidden || points.isEmpty || (values.count == points.count && Set(values).count == 1) { return 32 }
             }
             return 100
         }

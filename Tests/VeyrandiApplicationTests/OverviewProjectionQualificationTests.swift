@@ -75,6 +75,35 @@ extension NativeOverviewProjectionRegressionTests {
         #expect(complete.isEstimated)
     }
 
+    @Test func unfinishedGoalPercentNeverRoundsUpToComplete() throws {
+        let fixture = try OverviewProjectionFixture()
+        let unit = try AccountUnit(
+            metadata: fixture.metadata, account: .init(spaceID: fixture.space, id: fixture.account.id), currency: .usd)
+        let opening = try AccountOpening(
+            metadata: fixture.metadata, unit: unit, amount: Money("100", currency: .usd), date: fixture.period.start)
+        let target = try FundingTarget(
+            metadata: fixture.metadata, name: "Reserve",
+            definition: .init(purpose: .goal, target: Money("10", currency: .eur)))
+        let reference = ScopedReference<FundingTarget>(spaceID: fixture.space, id: target.id)
+        let goal = try SavingsGoal(metadata: fixture.metadata, target: reference)
+        let allocation = try FundingAllocation(
+            metadata: fixture.metadata, target: reference,
+            assignment: .init(
+                money: Money("10", currency: .usd),
+                source: .accountUnit(.init(spaceID: fixture.space, id: unit.id))))
+        let book = try LedgerBook(
+            spaceID: fixture.space, accounts: [fixture.account], units: [unit], openings: [opening],
+            planning: .init(targets: [target], goals: [goal], allocations: [allocation]))
+        let rate = try goalRate("0.996", date: fixture.today, instant: fixture.instant)
+        let query = try NativeOverviewQuery(
+            period: fixture.period, today: fixture.today, reportingCurrency: .eur, rates: [rate],
+            valuationInstant: fixture.instant)
+        let projected = try #require(
+            try NativeOverviewProjection.calculate(read: try fixture.read(book: book), query: query).firstGoal)
+        #expect(projected.progress.coverage == .complete)
+        #expect(projected.compactPercent == (try ExactDecimal("99")))
+    }
+
     @Test func goalProgressDoesNotInheritUnrelatedBackingConversionQualification() throws {
         let fixture = try OverviewProjectionFixture()
         let unit = try AccountUnit(

@@ -46,7 +46,8 @@
                 .navigationTitle(Text.shell("Customize Overview"))
                 .toolbarTitleDisplayMode(.inline)
                 .toolbar { actions }
-                .task {
+                // The first load can still run or fail when the sheet opens; start the draft once a value arrives.
+                .task(id: content?.value?.revision) {
                     guard !initialized else { return }
                     await content?.load()
                     if let value = content?.value {
@@ -100,7 +101,7 @@
                 } label: {
                     Text.shell("Done")
                 }
-                .disabled(content?.value == nil || content?.isSaving == true)
+                .disabled(!initialized || content?.value == nil || content?.isSaving == true)
                 .accessibilityIdentifier("native.overview.customize.done")
             }
         }

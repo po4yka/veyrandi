@@ -136,6 +136,7 @@
                 } label: {
                     Text.shell("New trip or event")
                 }
+                .disabled(content?.value == nil)
                 .accessibilityIdentifier("native.overview.trip.new")
             }
             .navigationTitle(Text.shell("Trips and events"))

@@ -2,6 +2,7 @@ import Foundation
 import SwiftUI
 import VeyrandiApplication
 import VeyrandiCore
+import VeyrandiIntegrations
 import VeyrandiPersistence
 import VeyrandiUI
 
@@ -25,9 +26,13 @@ struct NativeFirstLaunchView: View {
                     .environment(\.nativeOverviewValuationInstant, valuationInstant)
             } else if failed {
                 ContentUnavailableView {
-                    Text(
-                        "The example could not be opened. Your data is kept.",
-                        bundle: VeyrandiTypography.localizationBundle)
+                    if example {
+                        Text(
+                            "The example could not be opened. Your data is kept.",
+                            bundle: VeyrandiTypography.localizationBundle)
+                    } else {
+                        Text("Your records could not be opened.", bundle: VeyrandiTypography.localizationBundle)
+                    }
                 } actions: {
                     Button {
                         Task { await open() }
@@ -119,6 +124,12 @@ struct NativeFirstLaunchView: View {
     private func startOwn() {
         guard let personal, !opening else { return }
         UserDefaults.standard.set(true, forKey: choiceKey(personal))
+        // The example never mounts again, so its daily reminder could not be turned off later.
+        if let namespace = selected?.isolatedNamespace, namespace != personal.isolatedNamespace {
+            Task {
+                try? await UserNotificationsDailyLoggingCenter(isolatedTestNamespace: namespace).removeDailyLogging()
+            }
+        }
         referenceDate = nil; valuationInstant = nil; example = false; failed = false; selected = personal
     }
     private func choiceKey(_ configuration: NativeStoreConfiguration) -> String {

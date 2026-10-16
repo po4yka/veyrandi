@@ -212,7 +212,9 @@
             return try? FinancialDate(year: year, month: month, day: day)
         }
         private func openForm() {
-            if let tripID = overview?.pendingTripID, entry?.draft?.original == nil {
+            if let tripID = overview?.pendingTripID, entry?.draft?.original == nil,
+                entry?.draft?.overviewTripID == nil
+            {
                 entry?.updateInput { $0.overviewTripID = tripID }
             }
             detent = .large; form = true

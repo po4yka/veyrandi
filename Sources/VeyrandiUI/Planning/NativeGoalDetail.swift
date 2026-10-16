@@ -105,11 +105,10 @@
         }
 
         private var evaluation: NativeGoalEvaluation? {
-            guard let read = ledger.financialRead, let preferences = currency?.value,
-                let cutoff = NativeFinancialDay.from(referenceDate ?? Date())
+            guard let read = ledger.financialRead, let cutoff = NativeFinancialDay.from(referenceDate ?? Date())
             else { return nil }
             return try? NativeGoalAnalysis.evaluate(
-                goalID: goalID, read: read, cutoff: cutoff, rates: preferences.activeRates)
+                goalID: goalID, read: read, cutoff: cutoff, rates: currency?.value?.activeRates ?? [])
         }
 
         private var completeProgress: GoalProgress.Result? {

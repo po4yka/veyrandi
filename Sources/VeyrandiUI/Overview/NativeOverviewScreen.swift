@@ -55,8 +55,12 @@
             return .init(read: read, query: query)
         }
 
+        /// A source edit or foreground return keeps the same month on screen while it recalculates, so pushed
+        /// details and selections stay. A month or currency change clears old figures at once.
         private var current: NativeOverviewSnapshot? {
-            guard let snapshot, snapshot.basis == input?.read.basis, snapshot.query == input?.query else { return nil }
+            guard let snapshot, !failed, let query = input?.query, snapshot.query.period == query.period,
+                snapshot.query.reportingCurrency == query.reportingCurrency
+            else { return nil }
             return snapshot
         }
 
@@ -197,8 +201,8 @@
         }
 
         private func reload() async {
-            snapshot = nil; failed = false
-            guard let input else { return }
+            failed = false
+            guard let input else { snapshot = nil; return }
             do {
                 let calculation = Task.detached(priority: .userInitiated) {
                     try Task.checkCancellation()
