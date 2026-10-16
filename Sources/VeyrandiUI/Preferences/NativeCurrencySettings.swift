@@ -138,7 +138,7 @@
                         Text(day, format: .dateTime.year().month().day())
                     }
                 }
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.caption).foregroundStyle(Color("ShellSecondaryLabel", bundle: .module))
             }
             .accessibilityElement(children: .combine)
         }

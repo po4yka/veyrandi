@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// Real local reporting preferences and dated manual observations, without provider calls.
@@ -15,7 +16,7 @@ final class NativeCurrencyTests: XCTestCase {
             name: "Daily logging explanation")
     }
 
-    func testReportingChoiceAndManualRateSurviveRelaunchWithoutChangingOriginalBalance() async {
+    func testReportingChoiceAndManualRateSurviveRelaunchWithoutChangingOriginalBalance() async throws {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
         app.buttons["EUR"].firstMatch.tap()
@@ -84,11 +85,51 @@ final class NativeCurrencyTests: XCTestCase {
         screenshot.name = "Accepted reporting currency and retained manual rate"
         screenshot.lifetime = .keepAlways
         add(screenshot)
+        let metadataRatios = try manualMetadataContrast(retained)
         app.shellElement("shell.sheet.close").tap()
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             .firstMatch
         XCTAssertTrue(account.label.contains("100.00"))
         XCTAssertTrue(account.label.contains("EUR"))
+        XCTAssertTrue(
+            metadataRatios.count == 2 && metadataRatios.allSatisfy { $0 >= 4.5 },
+            "Manual and the complete persisted date must each meet DESIGN.md 4.5:1: \(metadataRatios)")
+    }
+
+    private func manualMetadataContrast(_ row: XCUIElement) throws -> [Double] {
+        let label = row.label
+        let screenshot = row.screenshot()
+        let spoken = XCTAttachment(string: label)
+        spoken.name = "Original active manual-rate spoken facts"
+        spoken.lifetime = .keepAlways
+        add(spoken)
+        let original = XCTAttachment(screenshot: screenshot)
+        original.name = "Original active manual-rate row before OCR"
+        original.lifetime = .keepAlways
+        add(original)
+        let parts = label.components(separatedBy: "Manual")
+        XCTAssertEqual(parts.count, 2, "The active row must expose one Manual provenance label.")
+        let suffix = try XCTUnwrap(parts.count == 2 ? parts.last : nil)
+        let date = suffix.trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: ",")))
+        XCTAssertFalse(date.isEmpty, "The active row must expose its complete persisted date.")
+        let image = try XCTUnwrap(screenshot.image.cgImage)
+        var ratios: [Double] = []
+        var readings: [String] = []
+        for text in ["Manual", date] {
+            let glyphs = try NativeExactValuePixels.exactValue(text, in: image)
+            let capture = XCTAttachment(image: UIImage(cgImage: glyphs))
+            capture.name = "Active manual-rate metadata exact glyphs: \(text)"
+            capture.lifetime = .keepAlways
+            add(capture)
+            let ratio = try NativeExactValuePixels.contrast(glyphs)
+            ratios.append(ratio)
+            readings.append("\(text): \(ratio)")
+        }
+        let facts = XCTAttachment(string: readings.joined(separator: "\n"))
+        facts.name = "Both active manual-rate metadata contrast readings"
+        facts.lifetime = .keepAlways
+        add(facts)
+        return ratios
     }
 
     private func assertExplanationContrast(_ expected: String, name: String) async throws {
