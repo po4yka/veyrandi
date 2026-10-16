@@ -112,3 +112,15 @@ rows. Retain the existing160/220minimum widths,12spacing, row-major order,
 AX single column and wider iPad column counts. The outer lazy stack and all
 owner sections remain lazy. The layout uses no geometry state or preference
 writeback. The same native regression must pass before this cause is credited.
+
+
+### Stable section column with lazy row collections
+
+The bounded tile Layout also did not resolve the retained-position privacy
+hang. Use a regular VStack for the finite dashboard section composition.
+Keep unlimited account, optional budget/subscription/debt, selected-day category
+and currency-total rows in their own LazyVStacks. They share the single outer
+ScrollView; add no nested scrolling, row limit or fixed list height. The finite
+section hierarchy now has deterministic measured heights while row collections
+retain lazy realization. Keep the same native regression and inspect the
+populated adaptive layout after the correction.

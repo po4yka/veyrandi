@@ -66,7 +66,7 @@
 
         var body: some View {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: 28) {
                     if let rootHeader { rootHeader }
                     monthPicker
                     if content?.failed == true {

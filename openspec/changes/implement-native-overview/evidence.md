@@ -476,3 +476,11 @@ section-start-close-hang.png and section-start-hang-sample.txt from its own
 synthetic-data Simulator app. Constant arity is retained as a structural fix,
 but is not credited as resolving the hang. Next specified correction removes
 nested lazy estimates only from the bounded tile group; assertions stay fixed.
+
+
+Focused b2d9e9c8 attempt1 (`account-position.bAGOK0`) again passed the first
+exact method101.926seconds; the second stopped at Close Settings with no idle
+notification at127.27seconds. This is not a green result. The bounded tile
+Layout alone does not resolve the observed root lazy-layout loop. The next
+specified edit separates finite section composition from unlimited lazy row
+collections. No source financial data, hidden-value rule or test timeout changes.

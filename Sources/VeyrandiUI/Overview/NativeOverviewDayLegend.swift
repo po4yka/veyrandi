@@ -6,7 +6,7 @@
         let categories: [NativeOverviewCategory]
         @Environment(\.locale) private var locale
         var body: some View {
-            VStack(alignment: .leading, spacing: 8) {
+            LazyVStack(alignment: .leading, spacing: 8) {
                 ForEach(Array(categories.enumerated()), id: \.offset) { _, category in
                     HStack {
                         Circle().fill(OverviewColors.category(category)).frame(width: 8, height: 8)

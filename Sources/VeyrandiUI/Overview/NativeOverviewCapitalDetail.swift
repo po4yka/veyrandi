@@ -165,37 +165,43 @@
                         money: snapshot.capital.netWorth, prominent: true, estimated: snapshot.capital.isEstimated)
                 }
             case .budget:
-                ForEach(snapshot.budgets, id: \.id) { budget in
-                    NavigationLink {
-                        if isCashBudget(budget.id) {
-                            NativeCashBudgetDetail(budgetID: budget.id)
-                        } else {
-                            NativeBudgetDetail(budgetID: budget.id)
+                LazyVStack(alignment: .leading, spacing: 12) {
+                    ForEach(snapshot.budgets, id: \.id) { budget in
+                        NavigationLink {
+                            if isCashBudget(budget.id) {
+                                NativeCashBudgetDetail(budgetID: budget.id)
+                            } else {
+                                NativeBudgetDetail(budgetID: budget.id)
+                            }
+                        } label: {
+                            Text(verbatim: hidden ? Localizer(locale: locale)("Budget") : budget.name)
                         }
-                    } label: {
-                        Text(verbatim: hidden ? Localizer(locale: locale)("Budget") : budget.name)
                     }
                 }
                 if snapshot.budgets.isEmpty {
                     creationButton("New budget")
                 }
             case .subscriptions:
-                ForEach(ledger.book?.planning.subscriptions ?? [], id: \.subscription.id) { plan in
-                    NavigationLink {
-                        NativeSubscriptionDetail(ownerID: plan.subscription.id)
-                    } label: {
-                        Text(
-                            verbatim: hidden ? Localizer(locale: locale)("Subscription") : plan.subscription.name
-                        )
+                LazyVStack(alignment: .leading, spacing: 12) {
+                    ForEach(ledger.book?.planning.subscriptions ?? [], id: \.subscription.id) { plan in
+                        NavigationLink {
+                            NativeSubscriptionDetail(ownerID: plan.subscription.id)
+                        } label: {
+                            Text(
+                                verbatim: hidden ? Localizer(locale: locale)("Subscription") : plan.subscription.name
+                            )
+                        }
                     }
                 }
                 creationButton("New subscription")
             case .debt:
-                ForEach(ledger.book?.capital.debts ?? [], id: \.debt.id) { plan in
-                    NavigationLink {
-                        NativeDebtDetail(debtID: plan.debt.id)
-                    } label: {
-                        Text(verbatim: hidden ? Localizer(locale: locale)("Debt") : plan.debt.definition.name)
+                LazyVStack(alignment: .leading, spacing: 12) {
+                    ForEach(ledger.book?.capital.debts ?? [], id: \.debt.id) { plan in
+                        NavigationLink {
+                            NativeDebtDetail(debtID: plan.debt.id)
+                        } label: {
+                            Text(verbatim: hidden ? Localizer(locale: locale)("Debt") : plan.debt.definition.name)
+                        }
                     }
                 }
                 creationButton("New debt")

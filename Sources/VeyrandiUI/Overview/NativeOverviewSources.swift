@@ -93,22 +93,27 @@
                     OverviewSectionTitle(key: "Accounts")
                 }
                 if let book = ledger.book {
-                    ForEach(book.units.filter { $0.metadata.state.isActive }, id: \.id) { unit in
-                        Button {
-                            shell.open(
-                                .accountUnit(
-                                    root: .overview, spaceID: ledger.spaceID.rawValue, unitID: unit.id.rawValue))
-                        } label: {
-                            HStack {
-                                NativeAccountRow(book: book, unit: unit, cutoff: snapshot.query.today)
-                                Image(systemName: "chevron.forward")
-                                    .font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
+                    LazyVStack(alignment: .leading, spacing: 12) {
+                        ForEach(book.units.filter { $0.metadata.state.isActive }, id: \.id) { unit in
+                            VStack(alignment: .leading, spacing: 12) {
+                                Button {
+                                    shell.open(
+                                        .accountUnit(
+                                            root: .overview, spaceID: ledger.spaceID.rawValue, unitID: unit.id.rawValue)
+                                    )
+                                } label: {
+                                    HStack {
+                                        NativeAccountRow(book: book, unit: unit, cutoff: snapshot.query.today)
+                                        Image(systemName: "chevron.forward")
+                                            .font(.caption).foregroundStyle(.secondary).accessibilityHidden(true)
+                                    }
+                                    .frame(minHeight: 52).contentShape(.rect)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("native.account.\(unit.id.rawValue.uuidString)")
+                                Divider()
                             }
-                            .frame(minHeight: 52).contentShape(.rect)
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("native.account.\(unit.id.rawValue.uuidString)")
-                        Divider()
                     }
                 }
                 NativeBalanceDate(cutoff: snapshot.query.today).font(.caption)
