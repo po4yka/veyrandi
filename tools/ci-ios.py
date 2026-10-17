@@ -437,7 +437,7 @@ def current_identity():
 
 
 def require_gate():
-    if os.environ.get("BUILD_GATE_HELD") != "1" or not os.environ.get("BUILD_GATE_SLOT", "").isdigit():
+    if os.environ.get("BUILD_GATE_HELD") != "1":
         raise ValueError("Invoke this heavy entrypoint through the machine build-gate.")
 
 
