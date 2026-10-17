@@ -51,6 +51,7 @@ final class ShellIPadTests: XCTestCase {
         app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch.tap()
         XCTAssertTrue(
             app.shellElement(ShellRoot.analytics.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
+        _ = assertNativeSpaceHeader(.analytics, russian: false, in: app)
     }
 
     func testNativeChromeAndSheetsAtLargestRussianTextSize() async {
@@ -93,6 +94,7 @@ final class ShellIPadTests: XCTestCase {
     }
 
     private func assertNativeChrome(_ root: ShellRoot, addLabel: String, in app: XCUIApplication) {
+        guard assertNativeSpaceHeader(root, russian: addLabel != "Add", in: app) else { return }
         for identifier in ["shell.toolbar.avatar", root.contextIdentifier, "shell.toolbar.more", "shell.toolbar.add"] {
             let control = app.shellElement(identifier)
             XCTAssertTrue(control.waitForExistence(timeout: shellTimeout), "\(identifier) must remain on \(root).")
@@ -106,11 +108,13 @@ final class ShellIPadTests: XCTestCase {
             "Every root action must fit without a native toolbar overflow button."
         )
         if root == .transactions {
+            assertNativeSelectionActions(russian: addLabel != "Add", in: app)
             let searchLabel = addLabel == "Add" ? "Search" : "Поиск"
             let triggers = app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", searchLabel))
             XCTAssertEqual(triggers.count, 1, "Transactions must have one native toolbar Search trigger.")
             app.shellElement("shell.toolbar.search").tap()
             XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: shellTimeout))
+            XCTAssertTrue(app.shellElement("shell.space.menu").waitForNonExistence(timeout: shellTimeout))
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout), "Search must be active.")
             let result = app.staticTexts[addLabel == "Add" ? "No matching records" : "Подходящих операций нет"]
             XCTAssertTrue(result.waitForExistence(timeout: shellTimeout))
@@ -126,6 +130,7 @@ final class ShellIPadTests: XCTestCase {
             XCTAssertTrue(cancel.isHittable)
             cancel.tap()
             XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
+            _ = assertNativeSpaceHeader(root, russian: addLabel != "Add", in: app)
         }
     }
 
