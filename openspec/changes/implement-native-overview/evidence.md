@@ -1281,3 +1281,6 @@ The first Native18 three-method opening run on 00e3f9e3 passed the original happ
 
 
 The paired `images/opening-failure-before.png` and `images/opening-failure-after.png` retain the actual normal-size native capture before the fix and the immediate known-failure capture from the passing retained-review method on00e3f9e3. The after capture shows the unchanged failure and Review again directly above Save. These are synthetic data and observed normal-size evidence; they do not claim AX5 qualification.
+
+
+The second opening run on41bb82bb again passed both original normal-size methods. AX5 now reached the editor, but its quantity tap synthesized at(201,838.5) activated the pinned Review instead of the field. The final AX contains a prepared retained review and no quantity field; no scripted Review had run. The sole failure is the unchanged keyboard-presence assertion. Preserve that red and the incomplete recording attachment as incomplete evidence. Replace only the field preparation with at most four measured Form drags that require the complete TextField below the actual navigation bar and above the pinned Review before one standard field tap. Keep keyboard, Select All, exact12/0.0001 inputs and immediate-result geometry assertions unchanged. Production fields are already vertical and are not changed.

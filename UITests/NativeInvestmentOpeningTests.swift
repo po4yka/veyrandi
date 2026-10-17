@@ -1,3 +1,4 @@
+import CoreGraphics
 import XCTest
 
 @MainActor
@@ -234,7 +235,7 @@ extension NativeInvestmentOpeningTests {
     }
     private func replace(_ text: String, field: String, in app: XCUIApplication) async {
         let target = app.textFields[field]
-        reach(target, in: app); target.tap()
+        positionOpeningField(target, in: app); target.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
         target.press(forDuration: 1)
         let selectAll = app.menuItems["Select All"]
@@ -243,6 +244,38 @@ extension NativeInvestmentOpeningTests {
         let done = app.buttons["native.investment.opening.inputDone"]
         let ready = await waitForNativeAction(done, in: app)
         XCTAssertTrue(ready); if ready { done.tap() }
+    }
+    private func positionOpeningField(_ target: XCUIElement, in app: XCUIApplication) {
+        let form = app.collectionViews["native.investment.opening.form"]
+        XCTAssertTrue(form.waitForExistence(timeout: shellTimeout))
+        func viewport() -> CGRect {
+            let bounds = form.frame.intersection(app.windows.firstMatch.frame)
+            let top = max(bounds.minY, app.navigationBars["Edit investment opening"].frame.maxY) + 4
+            let action = app.buttons["native.investment.opening.review"]
+            let bottom = action.exists ? min(bounds.maxY, action.frame.minY) - 4 : bounds.maxY - 4
+            return CGRect(x: bounds.minX, y: top, width: bounds.width, height: max(0, bottom - top))
+        }
+        for _ in 0..<4 {
+            let visible = viewport()
+            if target.exists && target.isHittable && visible.contains(target.frame) { return }
+            guard target.exists else { form.swipeUp(); continue }
+            let frame = target.frame
+            guard !visible.isEmpty, frame.height <= visible.height else { break }
+            let above = max(0, visible.minY - frame.minY)
+            let below = max(0, frame.maxY - visible.maxY)
+            guard above > 0 || below > 0 else { break }
+            let distance = min(visible.height * 0.35, max(44, (below > 0 ? below : above) + 4))
+            let origin = app.windows.firstMatch.coordinate(withNormalizedOffset: .zero)
+            let start = origin.withOffset(CGVector(dx: visible.minX + 8, dy: visible.midY))
+            let end = origin.withOffset(
+                CGVector(dx: visible.minX + 8, dy: visible.midY + (below > 0 ? -distance : distance)))
+            start.press(forDuration: 0.1, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+        attach(app, named: "Opening field positioning failure")
+        XCTAssertTrue(target.exists); XCTAssertTrue(target.isHittable)
+        XCTAssertTrue(
+            viewport().contains(target.frame),
+            "The complete native opening field must fit between the title and pinned Review before its one tap.")
     }
     private func assertCash(in app: XCUIApplication) {
         let account = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
