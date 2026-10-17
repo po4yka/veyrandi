@@ -39,8 +39,9 @@ final class ShellSheetTests: XCTestCase {
         }
     }
 
-    func testSpaceMenuListsTheActiveSpaceAndSettings() {
-        let app = launchShell(ShellLaunch.english)
+    func testSpaceMenuListsTheActiveSpaceAndSettings() async {
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        selectShellRoot(.overview, in: app)
 
         for root in ShellRoot.allCases {
             selectShellRoot(root, in: app)
@@ -57,13 +58,14 @@ final class ShellSheetTests: XCTestCase {
         )
     }
 
-    func testRussianSheetsAndSpaceMenu() throws {
-        let app = launchShell(ShellLaunch.russian)
+    func testRussianSheetsAndSpaceMenu() async throws {
+        let app = await launchAcceptedShell(ShellLaunch.russian)
+        selectShellRoot(.overview, in: app)
 
         openShellSheet(from: "shell.toolbar.add", in: app)
-        let message = app.shellText("shell.add.unavailable")
-        XCTAssertTrue(message.waitForExistence(timeout: shellTimeout), "The Add message must show.")
-        XCTAssertEqual(message.label, "Добавление операций пока недоступно")
+        let message = app.buttons["native.entry.manual"]
+        XCTAssertTrue(message.waitForExistence(timeout: shellTimeout), "The actual Manual chooser must show.")
+        XCTAssertEqual(message.label, "Вручную")
         closeShellSheet(in: app)
 
         openShellSheet(from: "shell.toolbar.avatar", in: app)

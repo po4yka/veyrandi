@@ -24,16 +24,16 @@ final class ShellAccessibilityTests: XCTestCase {
         try auditEveryRoot(of: app)
     }
 
-    func testSheetsAndMenusPassTheAudit() throws {
-        try auditSheetsAndMenus(launching: ShellLaunch.english)
+    func testSheetsAndMenusPassTheAudit() async throws {
+        try await auditSheetsAndMenus(launching: ShellLaunch.english)
     }
 
-    func testSheetsAndMenusPassTheAuditAtTheLargestTextSize() throws {
-        try auditSheetsAndMenus(launching: ShellLaunch.english + ShellLaunch.largestText)
+    func testSheetsAndMenusPassTheAuditAtTheLargestTextSize() async throws {
+        try await auditSheetsAndMenus(launching: ShellLaunch.english + ShellLaunch.largestText)
     }
 
-    func testRussianSheetsAndMenusPassTheAuditAtTheLargestTextSize() throws {
-        try auditSheetsAndMenus(launching: ShellLaunch.russian + ShellLaunch.largestText)
+    func testRussianSheetsAndMenusPassTheAuditAtTheLargestTextSize() async throws {
+        try await auditSheetsAndMenus(launching: ShellLaunch.russian + ShellLaunch.largestText)
     }
 
     func testPopulatedOverviewAndCustomizationPassTheAudit() throws {
@@ -66,8 +66,9 @@ final class ShellAccessibilityTests: XCTestCase {
     }
 
     /// Opens the Add sheet, the Settings sheet, the More menu, and the space menu in turn and audits each one.
-    private func auditSheetsAndMenus(launching arguments: [String]) throws {
-        let app = launchShell(arguments)
+    private func auditSheetsAndMenus(launching arguments: [String]) async throws {
+        let app = await launchAcceptedShell(arguments)
+        selectShellRoot(.overview, in: app)
 
         openShellSheet(from: "shell.toolbar.add", in: app)
         try app.performAccessibilityAudit(for: Self.enforced)
