@@ -1562,6 +1562,8 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet .rec-disc .sf{font-size:44px}
 .preview-sheet .rec-disc.live canvas{display:block;color:var(--on-tint)} /* AV-16: the listening orb follows the voice level; no timed ring pulse */
 .preview-sheet .rec-time{margin:0;font:600 22px var(--font-content);font-variant-numeric:tabular-nums;color:var(--label)}.preview-sheet .rec-time.idle{font:400 15px var(--font-content);color:var(--label2)}
+.preview-sheet .rec-time.cap{font:400 13px var(--font-content);color:var(--label2)} /* AV-18: the timer is a caption, not a stopwatch */
+.preview-sheet .rec-live mark.rec-heard{background:var(--fill);color:inherit;border-radius:4px;padding:0 3px} /* AV-17: heard, not understood */
 .preview-sheet .rec-live{min-height:3.2em;margin:4px 0 8px;text-align:center;font:400 17px/1.45 var(--font-content);color:var(--label);overflow-wrap:anywhere}
 .preview-sheet .rec-voice .rec-stop{width:100%}
 .preview-sheet .rec-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 0 6px;color:var(--label2)}.preview-sheet .rec-empty .sf{font-size:34px;margin-bottom:6px}.preview-sheet .rec-empty h3{margin:0 0 4px;font:700 20px var(--font-content);color:var(--label)}.preview-sheet .rec-empty p{margin:0 12px 16px;font:400 15px/1.4 var(--font-content)}
@@ -7507,6 +7509,7 @@ Object.assign(MESSAGES, {
   anAiScope: ['{period} \u00b7 {space} \u00b7 EUR \u00b7 All accounts', '{period} \u00b7 {space} \u00b7 EUR \u00b7 Все счета'],
   anAiScopeLabel: ['Data scope: {scope}', 'Область данных: {scope}'],
   anAiReading: ['Reading {count}', 'Читаю: {count}'],
+  recHeard: ['{count} heard', 'распознано: {count}'],
   anFilterIntro: ['Add one account or category filter. The report keeps the ledger scope and narrows its rows.', 'Добавьте фильтр по счёту или категории. Отчёт сохраняет выборку журнала и сужает строки.'],
 });
 
@@ -11147,7 +11150,7 @@ function recTextBody() {
   const ph = 'coffee 4.50, taxi 12 yesterday, salary 2400 on the 25th';
   return `${notice}<div class="rec-text${hiddenAmounts ? ' hid' : ''}"><textarea id="rec-text" class="rec-textarea" rows="6" maxlength="${REC_TEXT_MAX}" aria-label="${esc(tr('Describe your records'))}" aria-describedby="rec-why" placeholder="${esc(tr(ph))}"${a.invalid ? ' aria-invalid="true"' : ''}>${esc(a.text)}</textarea></div><div id="rec-count-box">${recCountMarkup(a)}</div>`
     + (voice ? `<button type="button" class="rec-link" data-action="rec-voice-again">${esc(tr('Record again'))}</button>` : `<button type="button" class="rec-link" data-action="rec-text-example">${esc(tr('Try an example'))}</button>`)
-    + recPathMarkup(a.source) + `<p class="rec-ctx">${esc(recSavesTo())}</p>` + recDock(why, tr('Analyze'), 'rec-analyze', !!why, 'rec-analyze');
+    + recPathMarkup(a.source) + `<p class="rec-ctx">${esc(recSavesTo())}</p>` + recDock(why, voice && ST.ai.route === 'device' && recHeardCount(a.text) ? tr('Analyze') + ' · ' + msg('recHeard', { count: recHeardCount(a.text) }) : tr('Analyze'), 'rec-analyze', !!why, 'rec-analyze'); /* AV-17: the dock counts the heard amounts the review will show */
 }
 function recAiSoft() { /* typed text changes the count, the button, and its reason without a redraw */
   const a = REC.ai; if (!a || a.phase !== 'text') return;
@@ -11302,8 +11305,8 @@ const recVoiceWords = () => (S.lang === 'ru' ? REC_VOICE_SCRIPTS_RU : REC_VOICE_
 const recVoiceTime = (words) => { const s = Math.round(words * 0.45); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 function recVoiceBody() {
   const a = REC.ai, v = REC.voice, listening = v.state === 'listening', shown = recVoiceWords().slice(0, v.words).join(' ');
-  const disc = listening ? `<div class="rec-disc live" aria-hidden="true">${orbCanvas('listening', 64)}</div><p class="rec-time" id="rec-time" role="timer" aria-label="${esc(tr('Elapsed time'))}">${recVoiceTime(v.words)}</p><p class="rec-live" id="rec-live" aria-live="polite">${esc(recMaskDigits(shown))}</p>`
-    : `<button type="button" class="rec-disc" data-action="rec-voice-start" tabindex="-1" aria-hidden="true">${sf('microphone')}</button><p class="rec-time idle">${esc(tr('Tap to start'))}</p>`; /* the disc is a large touch target; the labelled Start sits in the dock like Save and Analyze */
+  const disc = listening ? `<div class="rec-disc live" aria-hidden="true">${orbCanvas('listening', 64)}</div><p class="rec-time cap" id="rec-time" role="timer" aria-label="${esc(tr('Elapsed time'))}">${recVoiceTime(v.words)}</p><p class="rec-live" id="rec-live" aria-live="polite">${recHeardMarkup(shown)}</p>`
+    : `<div class="rec-disc" aria-hidden="true">${sf('microphone')}</div><p class="rec-time idle">${esc(tr('Say what you paid, when, and how much'))}</p>`; /* AV-15, AV-18: the disc is a stage, not a second Start; the labelled Start sits in the dock like Save and Analyze, and the caption says what to say */
   const st = recMethodState('voice');
   const notice = !st.ok ? recBanner(tr('Not available'), tr(st.reason), [{ label: tr('Choose a route'), action: 'rec-fix:route' }]) : '';
   const dock = listening ? recDock('', tr('Stop'), 'rec-voice-stop', false, 'rec-voice-go') : recDock(st.ok ? '' : tr(st.reason), tr('Start'), 'rec-voice-start', !st.ok, 'rec-voice-go');
@@ -11319,12 +11322,16 @@ function recVoiceStart() {
 }
 function recVoiceLive() { const a = REC.ai, v = REC.voice; return !!(a && v && v.state === 'listening' && a.phase === 'voice' && UI.sheet === a.sheet); }
 function recVoiceTick() { const v = REC.voice; if (!v) return; clearTimeout(v.timer); v.timer = setTimeout(() => { if (!recVoiceLive()) { if (REC.voice === v) v.state = 'idle'; return; } recVoiceAdvance(1); if (recVoiceLive()) recVoiceTick(); }, 450); }
+/* AV-17: while listening on the device route, candidate amounts and date words are marked as heard; no card, no claim, the review decides (owner decision 2026-10-17). A cloud route and hidden mode show plain text. */
+const REC_HEARD = /(?<![\p{L}\d])(?:\d+(?:[.,]\d+)?|today|yesterday|tomorrow|сегодня|вчера|завтра)(?![\p{L}\d])/giu, REC_HEARD_AMOUNT = /(?<![\p{L}\d])\d+(?:[.,]\d+)?(?![\p{L}\d])/gu;
+const recHeardMarkup = (text) => { const safe = esc(recMaskDigits(text)); return hiddenAmounts || ST.ai.route !== 'device' ? safe : safe.replace(REC_HEARD, (m) => `<mark class="rec-heard">${m}</mark>`); };
+const recHeardCount = (text) => (String(text || '').match(REC_HEARD_AMOUNT) || []).length;
 function recVoiceLevel() { const v = REC.voice; if (!v || v.state !== 'listening' || !v.heardAt) return 0; return Math.max(0, 1 - (Date.now() - v.heardAt) / 600); } /* AV-16: 0 to 1; the mockup follows the word cadence of the script, native follows the speech capture level */
 function recVoiceAdvance(n) { /* the transcript shows n more words; when the script ends, listening ends */
   const a = REC.ai, v = REC.voice; if (!a || !v || v.state !== 'listening') return;
   const words = recVoiceWords(); v.words = Math.min(words.length, v.words + n); v.heardAt = Date.now();
   const live = document.getElementById('rec-live'), time = document.getElementById('rec-time');
-  if (live) live.textContent = recMaskDigits(words.slice(0, v.words).join(' ')); if (time) time.textContent = recVoiceTime(v.words);
+  if (live) live.innerHTML = recHeardMarkup(words.slice(0, v.words).join(' ')); if (time) time.textContent = recVoiceTime(v.words);
   if (v.words >= words.length) recVoiceFinish();
 }
 function recVoiceFinish() { /* the revealed words become the text that can be corrected and analyzed */
@@ -11534,7 +11541,7 @@ Object.entries({
   'Your drafts are kept. Nothing was added. Try again.': 'Черновики сохранены. Ничего не добавлено. Повторите попытку.',
   'Assumed. Confirm the due date.': 'Предположительно. Подтвердите срок.', 'Two categories fit.': 'Подходят две категории.', 'No category matched.': 'Категория не найдена.', 'No account matched the destination.': 'Счёт назначения не найден.',
   'A refund is saved as income here. Use the Refund type to link a purchase.': 'Здесь возврат сохраняется как доход. Чтобы привязать покупку, выберите тип «Возврат».', 'The repeat is not clear. Choose one.': 'Повтор не ясен. Выберите один.', 'A transfer uses the currency of the account.': 'Перевод идёт в валюте счёта.',
-  'Start': 'Начать', 'Tap to start': 'Нажмите, чтобы начать', 'Elapsed time': 'Прошедшее время', 'Record again': 'Записать снова',
+  'Start': 'Начать', 'Tap to start': 'Нажмите, чтобы начать', 'Say what you paid, when, and how much': 'Скажите, что вы оплатили, когда и сколько', 'Elapsed time': 'Прошедшее время', 'Record again': 'Записать снова',
   'Allow Veyrandi to use the microphone?': 'Разрешить Veyrandi использовать микрофон?', 'Veyrandi uses the microphone only while you record.': 'Veyrandi использует микрофон, только пока вы записываете.', 'Allow': 'Разрешить', "Don't allow": 'Не разрешать',
   'Nothing is open.': 'Ничего не открыто.', 'Planned, not paid.': 'Запланировано, не оплачено.', 'Repeat not set': 'Повтор не выбран', 'Choose repeat': 'Выбрать повтор',
   'Text': 'Текст',

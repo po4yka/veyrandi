@@ -3383,3 +3383,14 @@ Source: `plans/design-audit-2026-10-17-ai-voice.md` (AV-11) and `openspec/change
 - **Tests.** `test_root_mockup_review_envelope.py` (2 tests: position, sentence, columns, counts, fill, label, hidden mode; Russian). `test_root_mockup_p1.py` review tests (`-k Review -k review -k sent`) unchanged and green; the full module recorded in the evidence.
 - **Observed in the browser** (light L, Slate, EN): the envelope at the top of the sheet, 423 pt high, the fill at 21.4 percent; the Where it goes group follows.
 - **Not run.** RU render, dark, xxL, VoiceOver, native.
+
+## Voice: the stage, the captions, and the heard marks (2026-10-17)
+
+Source: `plans/design-audit-2026-10-17-ai-voice.md` (AV-15, AV-17, AV-18), the owner decision of 2026-10-17 in DESIGN.md section 6, and `openspec/changes/refine-voice-entry-stage/`.
+
+- **One Start.** The disc is a decorative stage (`div`, `aria-hidden`): the microphone when idle, the listening orb while listening. Start and Stop stay in the dock, as Save and Analyze do; the idle caption reads "Say what you paid, when, and how much" (RU «Скажите, что вы оплатили, когда и сколько»). The timer is a 13 pt caption under the stage.
+- **Heard marks.** On the device route, while words arrive, each candidate amount and each date word in the live transcript is a `mark.rec-heard` on the neutral fill (`recHeardMarkup`): "Coffee **4.00** **today**, lunch". The mark says heard, not understood: no card, no claim, the review decides. After Stop, the docked Analyze counts the heard amounts ("Analyze · 1 heard", RU «Анализировать · распознано: 1»). A cloud route shows plain text and the plain Analyze until the review; hidden mode shows the masked transcript without marks and keeps the count.
+- **Native candidate.** The stage is a `ZStack` of a `Circle` and either `Image(systemName: "mic")` or `ThinkingOrb(state: .listening, size: .regular)` with the capture level; the live transcript is an `AttributedString` whose heard ranges carry a background run (`SpeechTranscriber` gives the volatile and the finalized ranges; the amount and date candidates come from the same detector the review uses); the count is the number of amount candidates in the final transcript. The owner decision gates the marks to the device route.
+- **Tests.** `test_root_mockup_voice_stage.py` (2 tests: the stage, the captions, the marks, the count; the cloud route, hidden mode, Russian). `test_root_mockup_orb_unify.py` green; `test_root_mockup_records.py` recorded in the evidence.
+- **Observed in the browser** (light L, Slate, EN): idle with the microphone stage and the caption; listening with the orb, the small timer, and the two heard marks; the transcript phase with "Analyze · 1 heard" in the dock.
+- **Not run.** RU render, dark, xxL, VoiceOver, native.

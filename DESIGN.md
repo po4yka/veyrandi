@@ -920,6 +920,11 @@ visible prefilled context. Recompute the derived result from saved inputs. A per
 changes an amount in a derived chart through its source record or stated calculation
 input. Dragging a mark never invents a ledger value.
 
+**Owner decision (2026-10-17):** while Voice listens on the device route, the live
+transcript marks candidate amounts and date words as heard. A mark makes no claim;
+the review decides. A cloud route shows plain text until the review. The Voice disc
+is a stage, and the one Start control is in the dock.
+
 AI or capture output enters a review state. Show extracted fields, source,
 uncertainty, missing values, and possible duplicates. The user can correct or
 remove draft entries. Save feedback follows actual success. On failure, preserve
