@@ -12,7 +12,7 @@
 
         static func spoken(_ money: Money, estimated: Bool, locale: Locale, signed: Bool = false) -> String {
             let localizer = Localizer(locale: locale)
-            let value = localizer.money(money, signed: signed)
+            let value = localizer.spokenMoney(money, signed: signed)
             return estimated ? localizer("About \(value)") : value
         }
 

@@ -53,9 +53,20 @@ struct Localizer {
 
     /// An exact amount in the system currency format; a sign appears only when `signed` is true.
     func money(_ money: Money, signed: Bool = false) -> String {
-        var style = Decimal.FormatStyle.Currency(code: money.currency.code, locale: locale)
-            .precision(.fractionLength(money.currency.minorUnits))
+        money.amount.decimalValue.formatted(moneyStyle(money.currency, signed: signed))
+            .replacingOccurrences(of: "-", with: "\u{2212}")
+    }
+
+    /// The same exact amount with a full localized currency name for accessibility.
+    func spokenMoney(_ money: Money, signed: Bool = false) -> String {
+        money.amount.decimalValue.formatted(moneyStyle(money.currency, signed: signed).presentation(.fullName))
+            .replacingOccurrences(of: "-", with: "\u{2212}")
+    }
+
+    private func moneyStyle(_ currency: Currency, signed: Bool) -> Decimal.FormatStyle.Currency {
+        var style = Decimal.FormatStyle.Currency(code: currency.code, locale: locale)
+            .precision(.fractionLength(currency.minorUnits))
         if signed { style = style.sign(strategy: .always(showZero: false)) }
-        return money.amount.decimalValue.formatted(style).replacingOccurrences(of: "-", with: "\u{2212}")
+        return style
     }
 }
