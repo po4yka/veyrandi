@@ -65,6 +65,9 @@ adds a bounded browser check for the root Ask AI processing example: all pattern
 and sizes, EN/light and RU/dark larger text, pause, reduced motion, and outcomes.
 The previous audit gaps above remain for other flows. Native integration will
 use VeyrandiUI; Libraries.dev is confined to the offline HTML artifact.
+Since 2026-10-17 the same orb is the one indicator of every AI run (the Text card,
+receipt and file reading, and Voice listening with a level input); see the root
+handoff section of that date and `openspec/changes/unify-ai-processing-indicator/`.
 
 ### Purchase decisions (2026-10-13)
 
