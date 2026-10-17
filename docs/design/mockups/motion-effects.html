@@ -292,33 +292,34 @@ function inkSurface(st) {
   /* st.spent: the spent amount; st.p: bleed progress of the over segment (null = static); st.lead: also show the 14 pt lead bar */
   const e = FX.env, spent = st.spent, over = spent > e.limit, withinW = Math.min(spent, e.limit) / e.limit * 100;
   const overStart = e.limit / (spent > e.limit ? spent : e.limit) * 100, scale = over ? e.limit / spent : 1;
-  const bar = (cls) => `<div class="bar${cls}"><div class="within" style="width:${(withinW * scale).toFixed(1)}%"></div>${over ? `<div class="over fx-ink" style="left:${(overStart).toFixed(1)}%;right:0;${st.p === null ? '' : `clip-path:${inkClip(st.p)}`}"></div>` : ''}</div>`;
+  /* owner decision 2026-10-17: the bleed plays on the lead bar only; the row bar shows its over part at once */
+  const bar = (cls, bleeds) => `<div class="bar${cls}"><div class="within" style="width:${(withinW * scale).toFixed(1)}%"></div>${over ? `<div class="over${bleeds ? ' fx-ink' : ''}" style="left:${(overStart).toFixed(1)}%;right:0;${bleeds && st.p !== null ? `clip-path:${inkClip(st.p)}` : ''}"></div>` : ''}</div>`;
   const amt = over ? `<span class="amt over">${esc(fmt(spent - e.limit))} ${esc(T('over'))}</span>` : `<span class="amt">${esc(fmt(e.limit - spent))} ${esc(T('left'))}</span>`;
-  return `${appOpen()}<div class="lead">${st.lead ? `<div class="hero"${over ? ' style="color:var(--neg)"' : ''}>${over ? '−' : ''}<span class="cur" aria-hidden="true">${S.lang === 'ru' ? '' : '€'}</span>${esc(fmt(Math.abs(e.limit - spent)).replace(/[€ −]/g, ''))}${S.lang === 'ru' ? '<span class="cur">€</span>' : ''}</div><p class="cap">${esc(T('Remaining'))} · ${esc(T('Expense limit'))}</p>${bar(' lead-bar')}` : ''}
-    <div class="row" style="margin-top:${st.lead ? 14 : 0}px"><div class="n"><b>${esc(T(e.name))}</b><small>${esc(T('Limit'))} ${esc(fmt(e.limit))}</small>${bar('')}</div>${amt}</div></div></div>`;
+  return `${appOpen()}<div class="lead">${st.lead ? `<div class="hero"${over ? ' style="color:var(--neg)"' : ''}>${over ? '−' : ''}<span class="cur" aria-hidden="true">${S.lang === 'ru' ? '' : '€'}</span>${esc(fmt(Math.abs(e.limit - spent)).replace(/[€ −]/g, ''))}${S.lang === 'ru' ? '<span class="cur">€</span>' : ''}</div><p class="cap">${esc(T('Remaining'))} · ${esc(T('Expense limit'))}</p>${bar(' lead-bar', true)}` : ''}
+    <div class="row" style="margin-top:${st.lead ? 14 : 0}px"><div class="n"><b>${esc(T(e.name))}</b><small>${esc(T('Limit'))} ${esc(fmt(e.limit))}</small>${bar('', false)}</div>${amt}</div></div></div>`;
 }
 
 /* ===== boards: one live board and three frozen beats per effect ===== */
 const LIVE = { frost: { hidden: true, locked: false }, scan: { phase: 'idle' }, lens: { sel: 20, down: false }, ink: { spent: FX.env.spent } };
 const GROUPS = [
-  { id: 'frost', title: { en: '1. Frost reveal', ru: '1. Проявление сквозь иней' }, rule: 'DESIGN.md §10 Hide or show amounts, App lock', state: 'proposal',
-    p: { en: 'Show amounts after hidden mode, and the app-lock cover lift: the figures return from a blur and a monochrome grain to their plain state on the Short token (0.2 s). Hide stays immediate. With Reduce Motion the figures appear at once (§10 table).',
+  { id: 'frost', title: { en: '1. Frost reveal', ru: '1. Проявление сквозь иней' }, rule: 'DESIGN.md §10 Hide or show amounts, App lock (owner decision 2026-10-17)', state: 'accepted',
+    p: { en: 'Show amounts after hidden mode, and the app-lock cover lift: the figures return from a blur and a monochrome grain to their plain state on the Short token (0.2 s). Hide stays immediate. With Reduce Motion the figures appear at once (§10 table). Accepted: the hero, the sentence values, and the tile figures frost; the chart marks keep their fade.',
       ru: 'Показ сумм после скрытого режима и снятие блокировки: цифры возвращаются из размытия и монохромного зерна к обычному виду за короткий токен (0,2 с). Скрытие остаётся мгновенным. При уменьшении движения цифры появляются сразу (таблица §10).' },
     beats: [['Beat 1 · hidden', { hidden: true, locked: false, p: null }], ['Beat 2 · frost 0.5', { hidden: false, locked: false, p: 0.5 }], ['Beat 3 · plain', { hidden: false, locked: false, p: null }]],
     ctl: [['frost:hide', 'Hide amounts'], ['frost:show', 'Show amounts'], ['frost:lock', 'Lock'], ['frost:unlock', 'Unlock']] },
-  { id: 'scan', title: { en: '2. Scan sweep', ru: '2. Полоса сканирования' }, rule: 'DESIGN.md §10 processing indicator; AV-01 one indicator at a time', state: 'open',
-    p: { en: 'While recognition of a receipt, a photo, or a bank file runs, one hard-edged band crosses the document in about 1.2 s and repeats. It stops at once on the result, the failure, or Cancel. With Reduce Motion the band stands at 40 %. Open: the recognition run shows the searching orb today, and one indicator is allowed; the owner picks the orb or the sweep.',
-      ru: 'Пока идёт распознавание чека, фото или банковского файла, одна полоса с резкими краями проходит по документу примерно за 1,2 с и повторяется. Она останавливается сразу при результате, ошибке или отмене. При уменьшении движения полоса стоит на 40 %. Открыто: сейчас распознавание показывает орб поиска, а индикатор допустим один; владелец выбирает орб или полосу.' },
+  { id: 'scan', title: { en: '2. Scan sweep', ru: '2. Полоса сканирования' }, rule: 'DESIGN.md §10 processing indicator (owner decision 2026-10-17: the sweep for document runs, the orb for text and voice)', state: 'accepted',
+    p: { en: 'While recognition of a receipt, a photo, or a bank file runs, one hard-edged band crosses the document in about 1.2 s and repeats. It stops at once on the result, the failure, or Cancel. With Reduce Motion the band stands at 40 %. Accepted for document runs: a receipt, a photo, or a bank file shows the sweep on the document; text and voice keep the orb.',
+      ru: 'Пока идёт распознавание чека, фото или банковского файла, одна полоса с резкими краями проходит по документу примерно за 1,2 с и повторяется. Она останавливается сразу при результате, ошибке или отмене. При уменьшении движения полоса стоит на 40 %. Принято для документов: чек, фото или банковский файл показывают полосу на документе; текст и голос оставляют орб.' },
     beats: [['Beat 1 · band at the top', { phase: 'run', p: 0 }], ['Beat 2 · band at 40 %', { phase: 'run', p: 0.4 }], ['Beat 3 · result', { phase: 'done' }]],
     ctl: [['scan:run', 'Start recognition'], ['scan:done', 'Finish'], ['scan:fail', 'Fail'], ['scan:idle', 'Reset']] },
-  { id: 'lens', title: { en: '3. Scrub lens', ru: '3. Линза при протяжке' }, rule: 'DESIGN.md §5 scrub, §10 chart marks remain stable', state: 'proposal',
-    p: { en: 'While the finger is down on the Over time chart, a 36 pt circle magnifies the columns around the selected day by 1.35 with a hairline rim; marks outside the circle do not move, and the readout stays the source of truth. The lens leaves on release. With Reduce Motion there is no lens. Proposal: §10 keeps chart marks stable; direct manipulation would be the exception.',
-      ru: 'Пока палец на графике по дням, круг 36 пт увеличивает столбцы вокруг выбранного дня в 1,35 раза с тонким ободом; столбцы вне круга не двигаются, а значение над графиком остаётся источником истины. Линза исчезает при отпускании. При уменьшении движения линзы нет. Предложение: §10 держит метки графика неподвижными; прямое манипулирование было бы исключением.' },
+  { id: 'lens', title: { en: '3. Scrub lens', ru: '3. Линза при протяжке' }, rule: 'DESIGN.md §10 Chart scrub (owner decision 2026-10-17)', state: 'accepted',
+    p: { en: 'While the finger is down on the Over time chart, a 36 pt circle magnifies the columns around the selected day by 1.35 with a hairline rim; marks outside the circle do not move, and the readout stays the source of truth. The lens leaves on release. With Reduce Motion there is no lens. Accepted as the one exception to stable chart marks; the circle sits above the axis.',
+      ru: 'Пока палец на графике по дням, круг 36 пт увеличивает столбцы вокруг выбранного дня в 1,35 раза с тонким ободом; столбцы вне круга не двигаются, а значение над графиком остаётся источником истины. Линза исчезает при отпускании. При уменьшении движения линзы нет. Принято как единственное исключение из неподвижности меток графика; круг располагается над осью.' },
     beats: [['Beat 1 · touch down, day 20', { sel: 20, down: true }], ['Beat 2 · drag to day 14', { sel: 14, down: true }], ['Beat 3 · release', { sel: 14, down: false }]],
     ctl: [['lens:hold', 'Hold the finger'], ['lens:release', 'Release']] },
-  { id: 'ink', title: { en: '4. Ink bleed', ru: '4. Растекание чернил' }, rule: 'DESIGN.md §10 Amount update (a save plays once), §5 envelope bar', state: 'proposal',
-    p: { en: 'When a save or a Cover flips an envelope from within to over its limit, the over segment grows once from the crossing point on the Medium token (0.35 s) with an irregular leading edge; the final frame is the ordinary bar. A later first view, a sync, an import, or a rate change shows the static bar. With Reduce Motion the bar is final at once. The lead bar (14 pt) and the row bar (8 pt) are both shown so the owner can judge legibility.',
-      ru: 'Когда сохранение или перенос выводит конверт за лимит, сегмент перерасхода один раз растёт от точки пересечения за средний токен (0,35 с) с неровным передним краем; конечный кадр это обычная полоса. Позднейший первый показ, синхронизация, импорт или смена курса показывают статичную полосу. При уменьшении движения полоса сразу конечная. Показаны полоса в карточке (14 пт) и в строке (8 пт), чтобы владелец оценил читаемость.' },
+  { id: 'ink', title: { en: '4. Ink bleed', ru: '4. Растекание чернил' }, rule: 'DESIGN.md §5 and §10 Budget over the limit (owner decision 2026-10-17)', state: 'accepted',
+    p: { en: 'When a save or a Cover flips an envelope from within to over its limit, the over segment grows once from the crossing point on the Medium token (0.35 s) with an irregular leading edge; the final frame is the ordinary bar. A later first view, a sync, an import, or a rate change shows the static bar. With Reduce Motion the bar is final at once. Accepted for the 14 pt lead bar only: the Planning lead gains a spent-versus-limit bar; the 8 pt row bars update at once.',
+      ru: 'Когда сохранение или перенос выводит конверт за лимит, сегмент перерасхода один раз растёт от точки пересечения за средний токен (0,35 с) с неровным передним краем; конечный кадр это обычная полоса. Позднейший первый показ, синхронизация, импорт или смена курса показывают статичную полосу. При уменьшении движения полоса сразу конечная. Принято только для полосы в карточке (14 пт): карточка Планирования получает полосу «потрачено к лимиту»; полосы в строках (8 пт) обновляются сразу.' },
     beats: [['Beat 1 · the save lands', { spent: FX.env.spent + FX.env.save, p: 0, lead: true }], ['Beat 2 · bleed 0.5', { spent: FX.env.spent + FX.env.save, p: 0.5, lead: true }], ['Beat 3 · static over bar', { spent: FX.env.spent + FX.env.save, p: null, lead: true }]],
     ctl: [['ink:save', 'Save €45 (crosses the limit)'], ['ink:undo', 'Undo']] },
 ];
@@ -333,7 +334,7 @@ function board(g, title, st, live) {
 function renderStage() {
   fxCancel();
   document.getElementById('stage').innerHTML = GROUPS.filter((g) => S.effect === 'all' || S.effect === g.id).map((g) => `<section class="group" data-group="${g.id}">
-    <h2>${esc(g.title[S.lang])} <span class="tag${g.state === 'open' ? '' : ' ok'}">${g.state === 'open' ? 'Open' : 'Proposal'}</span></h2><p>${esc(g.p[S.lang])} <small>${esc(g.rule)}</small></p>
+    <h2>${esc(g.title[S.lang])} <span class="tag${g.state === 'accepted' ? ' ok' : ''}">${g.state === 'accepted' ? 'Accepted' : g.state === 'open' ? 'Open' : 'Proposal'}</span></h2><p>${esc(g.p[S.lang])} <small>${esc(g.rule)}</small></p>
     <div class="boards">${board(g, 'Live', LIVE[g.id], true)}${g.beats.map(([t, st]) => board(g, t, st, false)).join('')}</div></section>`).join('');
   scanLoop();
 }
@@ -468,11 +469,12 @@ function renderNotes() {
       <li>The finger is down on a column: the readout names that day; the lens shows the column and its neighbors at 1.35; the chart is back to its stable layout within 0.12 s of release.</li>
       <li>A save pushes an envelope over its limit: its over segment grows once from the crossing point over 0.35 s; no other row moves; a reload shows the static bar.</li>
     </ul>
-    <h2>Open owner decisions</h2><ul>
-      <li>Recognition indicator: the searching orb (current) or the scan sweep on the document (AV-01 allows one).</li>
-      <li>The scrub lens as an exception to "chart marks remain stable" for direct manipulation.</li>
-      <li>The frost reveal as the show-after-hidden motion in place of the plain 0.2 s fade.</li>
-      <li>The ink bleed bar: the row bar, the lead bar, or both.</li>
+    <h2>Owner decisions (2026-10-17)</h2><ul>
+      <li>Frost reveal: accepted for the hero, the sentence values, and the tile figures on Show amounts, and for the page on the app-lock lift; the chart marks keep their fade. A transient monochrome mask is not a gradient (§9).</li>
+      <li>Scan sweep: accepted for document runs (receipt, photo, bank file); text and voice keep the Thinking Orb. The root document run moves to the sweep in a separate change.</li>
+      <li>Scrub lens: accepted as the one exception to stable chart marks; the circle sits above the axis.</li>
+      <li>Ink bleed: accepted for the Planning lead bar only, which the main budget block gains at 14 pt; envelope rows update at once.</li>
+      <li>Native order: one shared Motion namespace for the §10 tokens, then the frost reveal measured on a device.</li>
     </ul>
     <h2>Limits</h2><ul>
       <li>CSS blur, an SVG noise mask, a clip polygon, and a scaled SVG copy stand in for per-pixel shaders; the Metal functions above are the contract.</li>

@@ -197,6 +197,7 @@ button.sent:focus-visible{outline:2px solid var(--tint);outline-offset:6px;borde
 .chip.sticker .stk .lc{width:.8em;height:.8em;color:var(--on-identity);stroke-width:2.2} /* the mark ink of every sticker tile: the generated --on-identity */
 .lari{font-family:var(--font-content);margin-right:.08em} /* the system font (Geist has no glyph for the lari sign) and a gap before the digits */
 .lead .figs{display:flex;gap:28px;margin-top:14px}
+.lead .lead-bar{position:relative;height:14px;border-radius:7px;background:var(--lead-track);margin-top:14px;overflow:hidden}.lead .lead-bar i{position:absolute;top:0;bottom:0}.lead .lead-bar i.within{left:0;background:var(--lead-ink);border-radius:7px}.lead .lead-bar i.over{right:0;background:var(--lead-neg)} /* the spent-versus-limit bar of the main budget block (DESIGN.md section 5, 2026-10-17) */
 .lead .figs .f .k{font:400 13px var(--font-content);color:var(--lead-cap)}
 .lead .figs .f .v{font:600 17px var(--font-content);color:var(--lead-ink);font-variant-numeric:tabular-nums;margin-top:1px}
 .lead .foot{display:flex;align-items:center;justify-content:space-between;margin-top:16px;gap:10px}
@@ -1382,6 +1383,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 /* ===== Shader effects (review key shaderfx=on, root screens only): web stand-ins for the Metal effects of docs/design/shader-motion-research.md. The frost reveal (a 6 pt blur and a monochrome grain mask that leave on the Short token), the ink bleed (the over segment of an envelope bar grows once from the crossing point on the Medium token), and the scrub lens (a 36 pt circle that magnifies the columns around the selected day by 1.35 while the pointer is down). The grain adds no color (DESIGN.md section 9). ===== */
 .mo-grain{position:absolute;inset:0;pointer-events:none;background:var(--label);border-radius:inherit;z-index:5;-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -.5'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -.5'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");-webkit-mask-size:120px 120px;mask-size:120px 120px}
 .cash-svg .cash-lens-bg{fill:var(--lead)}.cash-svg .cash-lens-rim{fill:none;stroke:var(--sep);stroke-width:1}
+.app[data-shaderfx=on] .lead .hero,.app[data-shaderfx=on] .lead .sent,.app[data-shaderfx=on] .tile .hero{position:relative} /* the frosted figures hold their grain */
 /* ===== Soft continuity motion (signature move 7, DESIGN.md section 10): the tokens are the --mo-* properties on :root ===== */
 .tabbar .tab-item{position:relative}
 .tab-lens{position:absolute;border-radius:27px;pointer-events:none}
@@ -3788,7 +3790,7 @@ function cashPreview(t) {
 function cashLens(svg, t) {
   svg.querySelector('.cash-lens')?.remove();
   if (!t || S.shaderfx !== 'on' || !CASH_TAP.down || prefersReducedMotion() || typeof document.createElementNS !== 'function') return;
-  const geo = cashModel().g, r = 36, k = 1.35, cx = geo.X(t.day - 0.5), cy = Math.max(r, geo.base - r); /* the slot of the day (a day without a column still gets the lens), the circle resting on the baseline */
+  const geo = cashModel().g, r = 36, k = 1.35, cx = geo.X(t.day - 0.5), cy = Math.max(r, geo.base - r - 2); /* the slot of the day (a day without a column still gets the lens); the circle sits above the axis (owner decision 2026-10-17) */
   const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
   g.setAttribute('class', 'cash-lens'); g.setAttribute('aria-hidden', 'true');
   g.innerHTML = `<clipPath id="cash-lens-clip"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><circle class="cash-lens-bg" cx="${cx}" cy="${cy}" r="${r}"/><g clip-path="url(#cash-lens-clip)" transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${Array.from(svg.querySelectorAll('.cash-col'), (c) => c.outerHTML).join('')}</g><circle class="cash-lens-rim" cx="${cx}" cy="${cy}" r="${r}"/>`;
@@ -4277,6 +4279,11 @@ const plGoalBlock = () => sec({ title: 'Goals', body: `<div class="rows">${row({
     route: 'lf-open:goal|emergency', lead: `<div class="g ringrow" role="img" aria-label="${esc(msg('goalRing', { share: '60%' }))}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--track)" stroke-width="3"/><circle cx="20" cy="20" r="17" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(0.6 * 106.8).toFixed(1)} 106.8" transform="rotate(-90 20 20)"/></svg>${lc('piggy-bank', { size: 18 })}</div>`,
     key:'emergency-fund', t: esc(tr('Emergency fund')), s: msg('goalSummary', {next:m(250),date:fixtureDate('1 Oct')}), amt: m(3000), amt2: msg('goalOf', {share:'60%',target:fmt(5000)}),
   })}</div>` }); /* LANE:budget: shared with the no-budget screen */
+/* The spent-versus-limit bar of the main budget block (DESIGN.md section 5, owner decision 2026-10-17): the ink for the spent part on the lead track, the negative color for the part over the limit, no even-pace marker (the chart carries the pace). */
+function plLeadBar(b) {
+  const over = b.spent > b.limit, whole = Math.max(b.spent, b.limit) || 1, within = Math.min(b.spent, b.limit) / whole * 100;
+  return `<div class="lead-bar" role="img" aria-label="${esc(tr('Spent'))} ${esc(fmt(b.spent))} · ${esc(tr('Limit'))} ${esc(fmt(b.limit))}"><i class="within" style="width:${within.toFixed(1)}%"></i>${over ? `<i class="over" style="left:${within.toFixed(1)}%"></i>` : ''}</div>`;
+}
 function screenPlanning() {
   const bd = budEmptyPlanning(); if (bd) return bd; /* LANE:budget: no budget yet */
   const b = D.budget;
@@ -4288,6 +4295,7 @@ function screenPlanning() {
     ${hero(b.remaining)}
     ${plBudgetCaption(b)}
     ${plBudgetFigs(b)}
+    ${plLeadBar(b)}
     ${summarySentence(plBudgetSentence(b, worst), 'planning-summary')}
     ${worst && !isReadOnly() ? actCapsule('Cover overspend', 'cover:' + worst.c, { icon: 'arrow.left.arrow.right' }) : ''}
     ${paceChart(b)}
@@ -5950,10 +5958,10 @@ function moCard(snap, cause, reduced) {
 function moPrivacy(cause, reduced) {
   if (reduced) return;
   if (cause.has('show')) {
-    const frost = S.shaderfx === 'on' ? document.querySelector('#scroll .lead') : null; /* shaderfx: the lead returns through the frost instead of the plain fade */
-    const marks = moList(document.querySelector('.app'), MO_MONEY).filter((el) => !(el.parentElement && el.parentElement.closest(MO_MONEY)) && !(frost && frost.contains(el)));
+    const frosts = S.shaderfx === 'on' ? moList(document.getElementById('scroll'), '.lead .hero, .lead .sent, .tile .hero') : []; /* owner decision 2026-10-17: the hero, the sentence values, and the tile figures return through the frost; the chart marks keep their fade */
+    const marks = moList(document.querySelector('.app'), MO_MONEY).filter((el) => !(el.parentElement && el.parentElement.closest(MO_MONEY)) && !frosts.some((f) => f.contains(el)));
     marks.forEach((el) => moAnimate(el, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short' }));
-    if (frost) moFrost(frost);
+    frosts.forEach(moFrost);
   }
   if (cause.has('unlock') && S.shaderfx === 'on') moFrost(document.getElementById('scroll')); /* the app-lock cover lifted: the page returns through the frost */
   if (cause.has('privacy')) moAnimate(document.querySelector('.toolbar [data-action="privacy"] svg'), [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short' });
@@ -5966,7 +5974,7 @@ function moFrost(el) {
   const fade = moAnimate(grain, [{ opacity: 0.55 }, { opacity: 0 }], { dur: '--mo-dur-short', then: () => grain.remove() });
   if (!blur || !fade) grain.remove();
 }
-/* Ink bleed (shaderfx; research effect 4): the over segment of an envelope that flipped from within to over its limit in this render grows once from the crossing point on the Medium token. Its leading edge is a fixed set of offsets, the stand-in for the noise mask of the Metal function; every pixel is either the segment or the track. */
+/* Ink bleed (shaderfx; research effect 4; owner decision 2026-10-17): the over part of the Planning lead bar grows once from the crossing point on the Medium token when the main budget flipped from within to over its limit in this render; the envelope rows update at once. Its leading edge is a fixed set of offsets, the stand-in for the noise mask of the Metal function; every pixel is either the segment or the track. */
 const MO_INK_EDGE = [0.3, -0.5, 0.9, -0.2, 0.6, -0.8, 0.1, 0.7, -0.4, 0.4, -0.6, 0.2];
 function moInkClip(p) {
   const n = MO_INK_EDGE.length, pts = ['0% 0%'];
@@ -5978,7 +5986,7 @@ const moFlippedEnvelopes = (before, now) => (before && before.over && now && now
 function moInk(keys) {
   const scroll = document.getElementById('scroll');
   keys.forEach((k) => {
-    const seg = scroll.querySelector(`.row-main[data-detail-key="${cssq(k)}"]`)?.closest('.row')?.querySelector('.mini i.over');
+    const seg = k === 'lead-bar' ? scroll.querySelector('.lead .lead-bar i.over') : null;
     if (seg) moAnimate(seg, Array.from({ length: 11 }, (_u, i) => ({ clipPath: moInkClip(i / 10) })), { dur: '--mo-dur-medium' });
   });
 }
@@ -5992,7 +6000,7 @@ function moHeroInfo(hero) {
 function moFigureState() {
   const scroll = document.getElementById('scroll');
   return { view: scroll.dataset.view, heroes: moList(scroll, '.hero').map(moHeroInfo), values: moList(scroll, '.sent .v').map((el) => el.textContent),
-    over: moList(scroll, '.row-main[data-detail-key^="envelope:"]').filter((b) => b.closest('.row')?.querySelector('.mini i.over')).map((b) => b.getAttribute('data-detail-key')) }; /* the envelopes over their limit, for the ink bleed */
+    over: scroll.querySelector('.lead .lead-bar i.over') ? ['lead-bar'] : [] }; /* the main budget over its limit (owner decision 2026-10-17: the ink bleed plays on the lead bar only; the envelope rows update at once) */
 }
 /* Amount update (DESIGN.md section 10): only the changed digits of a headline figure roll up to the new value on the same tabular widths; a sign, currency, unit, or length change crossfades the whole figure; the sentence values crossfade; the Over time columns change with the chart frame crossfade. */
 function moRoll(before, now) {

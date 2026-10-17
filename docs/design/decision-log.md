@@ -43,3 +43,14 @@ The owner answered the open items of the second round of the design audit. The d
 - Card height when amounts are hidden: the card animates to its new height with the settle curve and no overshoot, and changes at once under Reduce Motion (sections 4 and 10). It closes the open decision of section 15.
 - Row menu: it is the native SwiftUI Menu, and iOS sets the height of its rows. The iOS 27.0 probe measured 42 pt, and the mockup draws that height (section 4, Customize; section 11, touch targets).
 - Add subscription picker: a service that the space already tracks is a tile that reads "Added" and opens that subscription, so the picker cannot create a duplicate (section 5, Upcoming). The decision named a widget catalog tile; the mockup that holds the picker is the upcoming calendar, so the rule sits in section 5.
+
+## 2026-10-17
+
+The owner answered the questions of the shader motion research ([shader-motion-research.md](shader-motion-research.md), catalog [motion-effects.html](mockups/motion-effects.html)). The decisions are marked **Owner decision (2026-10-17)** in these places:
+
+- A transient monochrome mask that adds no color and leaves with its animation is not a gradient or a texture (section 9).
+- Show amounts returns the hero, the sentence values, and the tile figures through the frost reveal; the app-lock lift returns the page through it; the chart marks keep their fade (section 10, Hide or show amounts and App lock).
+- The scrub lens is the one exception to stable chart marks: a 36 pt lens above the axis while the finger is down, none with Reduce Motion (section 10, Chart scrub).
+- The main budget block gains a 14 pt spent-versus-limit bar under its figures; the ink bleed plays there once when the budget flips over its limit; envelope rows update at once (sections 5 and 10, Budget over the limit).
+- The processing indicator follows the input kind: the Thinking Orb for text and voice, the scan sweep on the document for a receipt, a photo, or a bank file (section 10). The root document run moves to the sweep in a separate change.
+- The native build gets one shared Motion namespace for the section 10 tokens before any effect is ported; the frost reveal is the first native effect, measured on a device.

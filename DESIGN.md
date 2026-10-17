@@ -40,7 +40,7 @@ follows the copy rules of section 2.
 | Summary sentence | At most one summary sentence card per screen, with optional inline chips (2026-10-06) |
 | Block content | One question per block; scope once per screen; explanations in detail (2026-10-06) |
 | Story pages | Month review, debt payoff, and trip summary as story pages (2026-10-06) |
-| Gradients | None in app surfaces; launcher material studies and the selected Norn companion have narrow exceptions in section 9 (2026-10-16) |
+| Gradients | None in app surfaces; launcher material studies and the selected Norn companion have narrow exceptions in section 9 (2026-10-16); a transient monochrome mask is not a gradient (2026-10-17) |
 | Theme | Follow the system; allow manual light or dark appearance; each custom color has light, dark, and Increase Contrast values that pass the contrast gate (2026-10-13) |
 | Transaction entry | Input-method chooser by default; amount-first and full-form alternatives |
 | Analysis | Insight cards and detailed reports with varied charts and animations |
@@ -751,6 +751,7 @@ records and indicate missing or stale valuation/rate inputs.
   the even-pace amount once, outside the sentence. With the forecast on,
   only known planned items after today show, as dashed steps; the chart does not
   extrapolate. The domain model defines the even-pace basis before implementation.
+- **Owner decision (2026-10-17):** under the figures, the main budget block shows a 14 pt spent-versus-limit bar: the ink for the spent part on the neutral track, the negative color for the part over the limit, and no even-pace marker, because the chart carries the pace. When a save or a Cover flips the budget from within to over its limit, the over part plays the ink bleed of section 10 once; the envelope rows update at once.
 - An envelope bar uses its category color, or the ink for a total budget, on a
   neutral track. It has the even-pace marker of the chart rules above. An over
   envelope uses the negative color with its symbol and Over.
@@ -1360,7 +1361,7 @@ pattern with hard edges, such as the planned-value stripes, is not a gradient.
 System materials such as Liquid Glass remain native. This decision replaces the
 earlier animated-gradient decision. **Owner decision (2026-10-12):** an alpha mask
 that fades system chrome is not a content gradient. It adds no color. Examples are
-the scroll edge band and the bottom fade of a scrolling sheet.
+the scroll edge band and the bottom fade of a scrolling sheet. **Owner decision (2026-10-17):** a transient monochrome mask that adds no color and leaves with its animation is not a gradient or a texture. Examples are the grain of the frost reveal and the leading edge of the ink bleed (section 10).
 
 ### Hierarchy, shape, and artwork
 
@@ -1447,11 +1448,13 @@ effects when their behavior or timing changes; routine edits need no device tuni
 | Cash flow mode | Summary, scope, and controls stay; the old chart fades out and the new one fades in inside the chart frame; the frame height changes without overshoot; no grow from zero and no stagger, except that the Over time columns rise from the baseline on the stagger token after a switch to Over time or a period step (2026-10-11) | Immediate chart replacement or short fade |
 | Period/filter change | Title, scope, and marks change together; marks reshape from old to new values without passing through zero, except the Over time columns, which rise from the baseline after a period step (section 5); slow data shows a neutral loading state; the latest input wins | Immediate values and selection update |
 | Category selection | Emphasis of the selected part and linked records | Static selection and text explanation |
+| Chart scrub | While the finger is down on the Over time or the net worth chart, a 36 pt lens above the axis magnifies the columns around the selected day by 1.35 with a hairline rim; the marks outside do not move and the readout stays the source of truth; the lens appears and leaves on the fast duration (owner decision 2026-10-17: the one exception to stable chart marks) | No lens; selection emphasis and the readout only |
+| Budget over the limit | When a save or a Cover flips the main budget from within to over its limit, the over part of the Planning lead bar grows once from the crossing point over the medium duration with an irregular leading edge (the ink bleed); a first view, a sync, an import, or a rate change shows the static bar; the envelope rows update at once (owner decision 2026-10-17) | Immediate final bar |
 | Amount update | Only the changed digits of a headline figure roll to the new value; a change from the person's save plays once when the sheet closes; a sync, import, or rate change animates only a visible figure; a sign, currency, unit, or Incomplete change crossfades the whole figure; progress marks move with their figure; no motion on first view, tab return, space change, or show after hidden mode | Immediate final value |
-| Hide or show amounts | Hide replaces values and marks at once; show fades them in over about 0.2 s; a hide stops a running show | Immediate change in both directions |
+| Hide or show amounts | Hide replaces values and marks at once; show returns the hero, the sentence values, and the tile figures through the frost reveal (a 6 pt blur under a transient monochrome grain that clears over about 0.2 s) while the chart marks and captions fade in over about 0.2 s (owner decision 2026-10-17); a hide stops a running show | Immediate change in both directions |
 | Card height | When hiding or showing amounts shortens or lengthens a card, the card animates to its new height over the medium duration on the settle curve, with no overshoot, and the content below moves with it (owner decision 2026-10-15); catalogs and renders show the final state | Immediate height change |
 | Space change | The old content leaves at once; the new content appears as one unit | Immediate replacement |
-| App lock | The opaque cover appears at once; after authentication it fades out over about 0.2 s | Immediate cover and removal |
+| App lock | The opaque cover appears at once; after authentication the page returns through the frost reveal over about 0.2 s (owner decision 2026-10-17) | Immediate cover and removal |
 | Context opening | Continuity between cover/summary and detail | Static cover and native reduced transition |
 | Confirmed save | The Saved state draws its checkmark once after success; optional semantic haptic; the new row enters the list after Done | Clear saved state; optional haptic remains |
 | Goal reached | Once, when the person's own confirmed funding reaches the target and the goal is on screen as the save surface closes: the ring fills, a checkmark replaces the percentage, the icon scales once; a rate change, sync, import, or later first view shows the static reached state | Static reached state with its date |
@@ -1504,9 +1507,9 @@ depends on a haptic.
 controls all haptics that Veyrandi adds and plays a sample when the person turns it on.
 Native control feedback follows the system setting.
 
-Use no decorative loops; financial text and chart marks remain stable.
-A processing indicator may loop only while its owning workflow is active. Use
-monochrome particle marks with a readable, localized status and an optional native
+Use no decorative loops; financial text and chart marks remain stable, except under
+a held finger on a chart (the scrub lens above).
+A processing indicator may loop only while its owning workflow is active. **Owner decision (2026-10-17):** the indicator follows the input kind. A text or voice run shows the monochrome particle marks (the Thinking Orb). A document run (a receipt, a photo, a bank file) shows the scan sweep instead: one hard-edged band in the label color at 12 % that crosses the document in about 1.2 s and repeats while the run is active, and that stands still at 40 % with Reduce Motion. Both come with a readable, localized status and an optional native
 Cancel action. Stop scheduled drawing when inactive, offscreen, or backgrounded;
 Reduce Motion uses a static representative frame. The indicator does not measure
 progress, own work, or delay outcomes. Difference card loading retains its static

@@ -86,7 +86,7 @@ class CatalogBoardsTests(unittest.TestCase):
         self.assertIsNone(scan['scan-beat-3-result']['band'])
         self.assertIn('€27.40', scan['scan-beat-3-result']['status'])
         ink = {b['id']: b for b in out['ink']}
-        self.assertEqual(len(ink['ink-beat-1-the-save-lands']['over']), 2, 'the lead bar and the row bar')
+        self.assertEqual(len(ink['ink-beat-1-the-save-lands']['over']), 1, 'the lead bar only; the row bar updates at once (owner decision 2026-10-17)')
         self.assertIn(out['clip0'], ink['ink-beat-1-the-save-lands']['over'][0])
         self.assertIn('clip-path:polygon', ink['ink-beat-2-bleed-0-5']['over'][0])
         self.assertNotIn('clip-path', ink['ink-beat-3-static-over-bar']['over'][0])
@@ -119,7 +119,7 @@ class CatalogBoardsTests(unittest.TestCase):
         """)
         self.assertTrue(out['hiddenFirst']); self.assertTrue(out['shown']); self.assertTrue(out['locked']); self.assertTrue(out['unlocked']); self.assertTrue(out['hiddenAgain'])
         self.assertTrue(out['running']); self.assertEqual(out['stopped'], 'Stopped'); self.assertEqual(out['failed'], 'Could not read the receipt')
-        self.assertTrue(out['withinFirst']); self.assertEqual(out['over'], 2); self.assertIn('€17.60 over', out['overText']); self.assertTrue(out['within'])
+        self.assertTrue(out['withinFirst']); self.assertEqual(out['over'], 1); self.assertIn('€17.60 over', out['overText']); self.assertTrue(out['within'])
         self.assertTrue(out['lens']); self.assertTrue(out['lensGone']); self.assertTrue(out['frostStill'], 'another board does not change')
 
     def test_review_keys_round_trip_and_unknown_values_fall_back(self):
@@ -169,7 +169,7 @@ class CatalogBrowserTests(unittest.TestCase):
         click('scan:run'); await new Promise((r) => setTimeout(r, 50));
         const band = getComputedStyle(document.querySelector('[data-case="live-scan"] .fx-band')).top;
         const loop = running().filter((a) => !Number.isFinite(a.effect.getComputedTiming().iterations)).length;
-        click('ink:save'); const inkAnims = running().filter((a) => Number.isFinite(a.effect.getComputedTiming().iterations)).length;
+        click('ink:save'); const inkAnims = running().filter((a) => Number.isFinite(a.effect.getComputedTiming().iterations)).length; /* the lead bar only */
         await settle();
         const clip = getComputedStyle(document.querySelector('[data-case="live-ink"] .fx-ink')).clipPath;
         return { start, anims, end, grain, band, loop, inkAnims, clip };
@@ -182,7 +182,7 @@ class CatalogBrowserTests(unittest.TestCase):
         self.assertEqual(full['end'], 'none', 'the figures settle to no filter after the Short token')
         self.assertFalse(full['grain'])
         self.assertEqual(full['loop'], 1, 'the scan band loops while the run phase is active')
-        self.assertGreaterEqual(full['inkAnims'], 2)
+        self.assertGreaterEqual(full['inkAnims'], 1)
         self.assertTrue(full['clip'].startswith('polygon('), 'the bleed ends on the full-width edge')
         reduced = chrome_async('mode=light&pal=slate&lang=en&motion=reduced', self.MEASURE)
         self.assertEqual(reduced['start'], 'none', 'no blur with Reduce Motion')

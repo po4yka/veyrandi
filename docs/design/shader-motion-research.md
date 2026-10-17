@@ -1,6 +1,6 @@
 # Shader motion research
 
-Date: 2026-10-17. Status: research and motion plan. Owner decisions are not made here; the proposals go to the owner through the design index open items. The companion catalog is [motion-effects.html](mockups/motion-effects.html); the native target is VeyrandiUI.
+Date: 2026-10-17. Status: research and motion plan; the owner decided on the same day (the decisions section at the end, DESIGN.md sections 5, 9, and 10, and the decision log). The companion catalog is [motion-effects.html](mockups/motion-effects.html); the native target is VeyrandiUI.
 
 ## Question
 
@@ -92,12 +92,14 @@ The catalog and the root mockup show the effects with DOM, CSS, and the Web Anim
 - Pause the sweep timeline when the preview is offscreen (`onScrollVisibilityChange`, as the orb does) or the scene is inactive.
 - Measure on a device with the Animation Hitches instrument before a value is accepted; the Simulator proves nothing about energy.
 
-## Open owner decisions
+## Owner decisions (2026-10-17)
 
-1. Recognition indicator: the orb (current) or the scan sweep on the document.
-2. The scrub lens as an exception to "chart marks remain stable" for direct manipulation.
-3. The frost reveal as the show-after-hidden motion, replacing the plain 0.2 s fade in §10.
-4. The ink bleed bar size: the row bar, the lead bar, or both.
+1. Recognition indicator: the orb for text and voice runs, the scan sweep on the document for a receipt, a photo, or a bank file. The root document run moves to the sweep in a separate change.
+2. The scrub lens is accepted as the one exception to "chart marks remain stable"; the circle sits above the axis, centered on the selected day.
+3. The frost reveal replaces the plain fade for the hero, the sentence values, and the tile figures on Show amounts, and for the page on the app-lock lift; the chart marks keep their fade. A transient monochrome mask is not a gradient or a texture (§9).
+4. The ink bleed plays on the Planning lead bar only; the main budget block gains a 14 pt spent-versus-limit bar (§5); the envelope rows update at once.
+5. Native order: one shared Motion namespace in VeyrandiUI for the §10 tokens, then the frost reveal as a `layerEffect` spike measured on a device.
+6. The grain stays in the frost: the §9 rule names it.
 
 ## Sources
 
