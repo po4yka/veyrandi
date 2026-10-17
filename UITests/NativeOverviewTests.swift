@@ -262,6 +262,7 @@ final class NativeOverviewTests: XCTestCase {
             ShellLaunch.russian + ShellLaunch.largestText
                 + ["-native-test-store", UUID().uuidString, "-native-test-demo"])
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        dismissOverviewSidebar(in: app)
         capture(app, name: "Overview Russian AX5")
         let exampleDetails = app.buttons.containing(.staticText, identifier: "native.overview.demo.label").firstMatch
         XCTAssertTrue(exampleDetails.waitForExistence(timeout: shellTimeout))
@@ -441,6 +442,7 @@ extension NativeOverviewTests {
             + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
         let app = launchShell(arguments)
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        dismissOverviewSidebar(in: app)
         let mode = app.shellElement("native.overview.mode")
         revealNativeOverview(mode, in: app)
         XCTAssertFalse(
@@ -470,6 +472,7 @@ extension NativeOverviewTests {
         XCTAssertFalse(app.shellElement("native.overview.dailyChart").exists)
         app.terminate(); app.launchArguments = arguments; app.launch()
         XCTAssertTrue(app.staticTexts["native.overview.demo.label"].waitForExistence(timeout: shellTimeout))
+        dismissOverviewSidebar(in: app)
         revealNativeOverview(mode, in: app)
         XCTAssertFalse(app.segmentedControls["native.overview.mode"].exists)
         XCTAssertTrue(flow.isSelected, "The accepted Flow choice must survive relaunch in the same isolated demo.")
@@ -560,6 +563,18 @@ extension NativeOverviewTests {
 
 @MainActor
 private extension NativeOverviewTests {
+    func dismissOverviewSidebar(in app: XCUIApplication) {
+        let root = shellTabButton(.overview, in: app)
+        guard root.exists, root.elementType == .cell else { return }
+        let toggle = app.buttons.matching(NSPredicate(format: "identifier ==[c] %@", "ToggleSidebar")).firstMatch
+        XCTAssertTrue(toggle.exists && toggle.isHittable)
+        guard toggle.exists && toggle.isHittable else { return }
+        toggle.tap()
+        XCTAssertTrue(
+            root.waitForNonExistence(timeout: shellTimeout),
+            "The native sidebar must close before the single Overview content action.")
+    }
+
     func openOverviewTrips(in app: XCUIApplication) {
         let trips = app.buttons["native.overview.trips.open"]
         revealNativeOverview(trips, in: app); trips.tap()
