@@ -34,6 +34,14 @@ Budget and goal detail owners SHALL project financial fact values with semantic 
 - **AND** the original native Back control retains its Planning spoken label, remains visible and hittable, and its actual icon ink meets 4.5:1 at every actual traversal pose
 - **AND** Edit and Back retain their original identities, native placement and actions
 
+#### Scenario: Native Back ink over a glass surface
+
+- **WHEN** the original Back raster contains light glass shading beside its actual chevron
+- **THEN** the complete unchanged native button raster remains the input to the existing contrast measurement and original 4.5:1 floor
+- **AND** an automatic grayscale mask is retained as a diagnostic and an additional fail-closed check for multiple detected interior components, without selecting the largest component
+- **AND** the mask never selects or removes pixels from the contrast input, including when it omits a faint component
+- **AND** synthetic faint, colored, separate-symbol and mixed-ink cases qualify the mask limitations, and each actual complete Back capture and diagnostic mask is inspected
+
 #### Scenario: Covered accessibility nodes do not replace rendered evidence
 - **WHEN** the system contrast auditor reports a Budget accessibility node whose retained capture contains native chrome instead of the reported content glyphs
 - **THEN** that failed app-wide result remains in the diagnostic evidence and SHALL NOT be represented as passed

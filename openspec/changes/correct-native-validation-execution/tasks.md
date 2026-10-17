@@ -30,4 +30,4 @@
 - [x] 6.1 Compare the same populated medium chooser with an actual native expansion and unchanged enforced audit; inspect geometry, pixels and accessible text.
 - [x] 6.2 Qualify a stable opaque semantic background at the original medium detent with the original content, actions and unfiltered audit, then remove the temporary expansion diagnostic.
 
-- [ ] 6.3 Inspect actual Add chooser and unsaved-form app-switcher cards, preserve the same real draft across hidden resumes, and verify exact retained input after showing amounts.
+- [x] 6.3 Inspect actual Add chooser and unsaved-form app-switcher cards, preserve the same real draft across hidden resumes, and verify exact retained input after showing amounts.

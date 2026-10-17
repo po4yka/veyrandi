@@ -1,3 +1,4 @@
+import ImageIO
 import UIKit
 import XCTest
 
@@ -15,6 +16,50 @@ enum ShellLaunch {
 
 @MainActor
 extension XCTestCase {
+    /// The native Label combines its leading keyboard image with the complete title in one AX crop.
+    func manualTitleViewport(_ title: XCUIElement, in app: XCUIApplication) throws -> CGRect {
+        let buttons = app.buttons.matching(identifier: "native.entry.manual").allElementsBoundByAccessibilityElement
+        let button = try XCTUnwrap(buttons.count == 1 ? buttons.first : nil, "The Manual button must be unique.")
+        let images = button.images.allElementsBoundByAccessibilityElement
+        let matches = images.filter { $0.identifier == "keyboard" || $0.label == "keyboard" }
+        let geometry = XCTAttachment(
+            string: "button: \(button.frame); title: \(title.frame); "
+                + "native images: \(images.map { "\($0.identifier) \($0.label) \($0.frame)" })\n"
+                + button.debugDescription)
+        geometry.name = "Native Manual title decorative image"
+        geometry.lifetime = .keepAlways
+        add(geometry)
+        XCTAssertEqual(matches.count, 1, "The Manual button must expose one exact native keyboard image.")
+        let icon = try XCTUnwrap(matches.count == 1 ? matches.first : nil)
+        let frame = icon.frame
+        let complete = title.frame
+        _ = try XCTUnwrap(
+            !frame.isEmpty && frame.minX.isFinite && frame.minY.isFinite
+                && frame.maxX.isFinite && frame.maxY.isFinite
+                && button.frame.contains(frame) && complete.contains(frame)
+                && frame.maxX < complete.maxX ? frame : nil,
+            "The measured leading image must lie inside the Manual button and complete title crop.")
+        return CGRect(
+            x: frame.maxX, y: complete.minY, width: complete.maxX - frame.maxX, height: complete.height)
+    }
+
+    func recognitionOrientation(_ orientation: UIImage.Orientation) throws -> CGImagePropertyOrientation {
+        switch orientation {
+        case .up: return .up
+        case .down: return .down
+        case .left: return .left
+        case .right: return .right
+        case .upMirrored: return .upMirrored
+        case .downMirrored: return .downMirrored
+        case .leftMirrored: return .leftMirrored
+        case .rightMirrored: return .rightMirrored
+        @unknown default:
+            return try XCTUnwrap(
+                nil as CGImagePropertyOrientation?,
+                "The actual screenshot orientation must have an explicit recognition mapping.")
+        }
+    }
+
     func dismissOverviewSidebar(in app: XCUIApplication) {
         let root = shellTabButton(.overview, in: app)
         guard root.exists, root.elementType == .cell else { return }

@@ -8,7 +8,6 @@
         var placement: Placement = .list
         var isSearchPresented = false
         @Environment(\.nativeRootHeader) private var rootHeader
-        @State private var isMenuVisible = true
 
         var body: some View {
             Group {
@@ -30,25 +29,33 @@
         private var spaceCommand: some View {
             HStack {
                 SpaceMenu()
-                    .onGeometryChange(for: Bool?.self) { proxy in
-                        guard let viewport = proxy.bounds(of: .named(NativeRootCoordinateSpace.viewport)),
-                            viewport.minX.isFinite, viewport.minY.isFinite,
-                            viewport.width.isFinite, viewport.height.isFinite,
-                            viewport.width > 0, viewport.height > 0,
-                            proxy.size.width.isFinite, proxy.size.height.isFinite,
-                            proxy.size.width > 0, proxy.size.height > 0
-                        else { return nil }
-                        let intersection = CGRect(origin: .zero, size: proxy.size).intersection(viewport)
-                        return !intersection.isNull && intersection.width > 0 && intersection.height > 0
-                    } action: { visible in
-                        if let visible, isMenuVisible != visible { isMenuVisible = visible }
+                    .background {
+                        GeometryReader { proxy in
+                            Color.clear.preference(
+                                key: NativeRootSpaceMenuVisibility.self,
+                                value: menuIntersectsViewport(proxy))
+                        }
+                        .allowsHitTesting(false)
                     }
-                    .onDisappear { isMenuVisible = false }
-                    .preference(key: NativeRootSpaceMenuVisibility.self, value: isMenuVisible)
                 Spacer(minLength: 0)
             }
             .textCase(nil)
             .accessibilityElement(children: .contain)
+        }
+
+        private func menuIntersectsViewport(_ proxy: GeometryProxy) -> Bool {
+            guard let viewport = proxy.bounds(of: .named(NativeRootCoordinateSpace.viewport)),
+                viewport.minX.isFinite, viewport.minY.isFinite,
+                viewport.width.isFinite, viewport.height.isFinite,
+                viewport.width > 0, viewport.height > 0,
+                proxy.size.width.isFinite, proxy.size.height.isFinite,
+                proxy.size.width > 0, proxy.size.height > 0
+            else {
+                // Missing geometry does not establish that the Menu has completely left the viewport.
+                return true
+            }
+            let intersection = CGRect(origin: .zero, size: proxy.size).intersection(viewport)
+            return !intersection.isNull && intersection.width > 0 && intersection.height > 0
         }
     }
 

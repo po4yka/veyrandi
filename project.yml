@@ -190,6 +190,7 @@ targets:
       - path: UITests
         excludes: [.swiftlint.yml]
       - path: Tests/VeyrandiShellTests/ShellTextReading.swift
+      - path: Tests/VeyrandiShellTests/ShellSymbolPixels.swift
     dependencies:
       - target: Veyrandi
     settings:
@@ -204,6 +205,7 @@ targets:
         excludes: [.swiftlint.yml]
       # The shell helpers (launch, tab lookup, bounded waits) are shared with the UI tests.
       - path: UITests/ShellUITestSupport.swift
+      - path: Tests/VeyrandiShellTests/ShellTextReading.swift
     dependencies:
       - target: Veyrandi
     settings:

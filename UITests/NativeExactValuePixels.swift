@@ -172,7 +172,7 @@ enum NativeExactValuePixels {
         return try glyphs(in: image, box: observation.boundingBox)
     }
 
-    /// A native symbol is the sole interior ink component, separate from the button's glass edges.
+    /// Checks native mask geometry; contrast always receives the complete original raster.
     @MainActor static func symbol(in image: CGImage) throws -> CGImage {
         let bytes = try rgba(image)
         var colors: [Int: Int] = [:]
@@ -181,11 +181,13 @@ enum NativeExactValuePixels {
             colors[rgb, default: 0] += 1
         }
         let background = try XCTUnwrap(colors.max { $0.value < $1.value }?.key)
-        let backgroundLuminance = luminance(background)
+        let mask = try XCTUnwrap(ShellSymbolPixels.mask(in: image), "The actual symbol needs an automatic ink mask.")
+        retainInterval(XCTAttachment(image: UIImage(cgImage: mask)), name: "Native symbol automatic grayscale ink mask")
+        let maskBytes = try rgba(mask)
         var eligible = (0..<(image.width * image.height)).map { pixel in
             let index = pixel * 4
-            let rgb = Int(bytes[index]) << 16 | Int(bytes[index + 1]) << 8 | Int(bytes[index + 2])
-            return bytes[index + 3] == 255 && luminance(rgb) < backgroundLuminance - 0.05
+            return bytes[index + 3] == 255 && maskBytes[index + 3] == 255
+                && maskBytes[index] == 0 && maskBytes[index + 1] == 0 && maskBytes[index + 2] == 0
         }
         var components: [SymbolComponent] = []
         for pixel in eligible.indices where eligible[pixel] {
@@ -203,10 +205,9 @@ enum NativeExactValuePixels {
         XCTContext.runActivity(named: activityName) { $0.add(attachment) }
         let interior = components.filter { !$0.touchesBorder && $0.pixels >= 12 }
         XCTAssertEqual(interior.count, 1, "A native symbol must have exactly one interior ink component.")
-        let component = try XCTUnwrap(interior.count == 1 ? interior.first : nil)
-        let bounds = component.bounds.insetBy(dx: -2, dy: -2).intersection(
-            CGRect(x: 0, y: 0, width: image.width, height: image.height))
-        return try XCTUnwrap(image.cropping(to: bounds), "The complete native symbol must have real pixels.")
+        _ = try XCTUnwrap(interior.count == 1 ? interior.first : nil)
+        // Otsu can omit faint regions. Do not use its bounds to remove any source pixels from contrast.
+        return image
     }
 
     private struct SymbolComponent {

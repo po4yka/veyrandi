@@ -1,4 +1,6 @@
 import CoreGraphics
+import UIKit
+import Vision
 import XCTest
 
 /// Drives SpringBoard to inspect the real app-switcher snapshot of the installed application.
@@ -63,7 +65,26 @@ final class ShellPrivacyCoverTests: XCTestCase {
         openShellSheet(from: "shell.toolbar.add", in: app)
         let chooser = app.shellElement("native.entry.chooser")
         XCTAssertTrue(chooser.waitForExistence(timeout: shellTimeout))
-        let visibleChooser = try captureCard(checkpoint: "Add chooser with amounts shown")
+        let foreground = app.screenshot()
+        attach(foreground, name: "Actual visible Add chooser before app switcher")
+        let chooserHierarchy = XCTAttachment(string: app.debugDescription)
+        chooserHierarchy.name = "Actual visible Add chooser hierarchy"
+        chooserHierarchy.lifetime = .keepAlways
+        add(chooserHierarchy)
+        let title = app.buttons["native.entry.manual"].staticTexts["Manual"]
+        XCTAssertTrue(title.waitForExistence(timeout: shellTimeout))
+        let viewport = try manualTitleViewport(title, in: app)
+        let window = app.windows.firstMatch.frame
+        XCTAssertTrue(window.contains(viewport), "The complete title must fit in the actual foreground window.")
+        XCTAssertEqual(foreground.image.size.width, window.width, accuracy: 1)
+        XCTAssertEqual(foreground.image.size.height, window.height, accuracy: 1)
+        let scale = foreground.image.scale
+        XCTAssertTrue(scale.isFinite && scale > 0)
+        let transform = CGAffineTransform(scaleX: scale, y: scale)
+        let region = try XCTUnwrap(
+            ShellTextReading.visibleRegion(
+                framePixels: window.applying(transform), viewportPixels: viewport.applying(transform)))
+        let visibleChooser = try captureCard(checkpoint: "Add chooser with amounts shown", titleRegion: region)
         XCTAssertTrue(
             visibleChooser.phrases.contains("Manual"),
             "The positive control must read the actual Add chooser in the app image.")
@@ -207,7 +228,7 @@ final class ShellPrivacyCoverTests: XCTestCase {
     /// the app bundle and a scene identifier, so neither another card nor the external title can satisfy the query.
     /// The cover also applies to an inactive scene. The app switcher does not require XCTest to report the app as
     /// background, so capture waits for the actual system container and visible card instead of an app-state enum.
-    private func captureCard(checkpoint: String) throws -> SwitcherImageInspection {
+    private func captureCard(checkpoint: String, titleRegion: CGRect? = nil) throws -> SwitcherImageInspection {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let start = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.99))
         let end = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
@@ -242,7 +263,40 @@ final class ShellPrivacyCoverTests: XCTestCase {
         let screenshot = card.screenshot()
         attach(screenshot, name: checkpoint + " · app card")
         let image = try XCTUnwrap(screenshot.image.cgImage)
-        return try SwitcherImageInspection(image: image)
+        let inspection: SwitcherImageInspection
+        if let titleRegion {
+            let orientation = try recognitionOrientation(screenshot.image.imageOrientation)
+            let raster = CGSize(width: image.width, height: image.height)
+            let crop = try XCTUnwrap(
+                ShellTextReading.recognitionCrop(region: titleRegion, rasterSize: raster, orientation: orientation))
+            let pixels = try XCTUnwrap(image.cropping(to: crop))
+            let geometry = XCTAttachment(
+                string: "actual card raster: \(raster); orientation: \(orientation.rawValue); "
+                    + "measured title region: \(titleRegion); inward crop: \(crop)")
+            geometry.name = checkpoint + " · measured title crop"
+            geometry.lifetime = .keepAlways
+            add(geometry)
+            let cropped = XCTAttachment(
+                image: UIImage(
+                    cgImage: pixels, scale: screenshot.image.scale, orientation: screenshot.image.imageOrientation))
+            cropped.name = checkpoint + " · original title pixels"
+            cropped.lifetime = .keepAlways
+            add(cropped)
+            inspection = try SwitcherImageInspection(image: pixels, orientation: orientation)
+        } else {
+            inspection = try SwitcherImageInspection(image: image)
+        }
+        let observations = inspection.text.map { observation in
+            let candidates = observation.topCandidates(3).map {
+                "\(String(reflecting: $0.string)) · confidence \($0.confidence)"
+            }.joined(separator: " | ")
+            return "\(observation.boundingBox): \(candidates)"
+        }.joined(separator: "\n")
+        let recognition = XCTAttachment(string: observations)
+        recognition.name = checkpoint + " · raw OCR observations"
+        recognition.lifetime = .keepAlways
+        add(recognition)
+        return inspection
     }
 
     private func attachSwitcher(_ springboard: XCUIApplication, checkpoint: String) {

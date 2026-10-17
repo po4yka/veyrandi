@@ -1,4 +1,5 @@
 import CoreGraphics
+import ImageIO
 import SwiftUI
 import Vision
 import XCTest
@@ -11,13 +12,13 @@ struct SwitcherImageInspection {
     let image: CGImage
     let text: [VNRecognizedTextObservation]
 
-    init(image: CGImage) throws {
+    init(image: CGImage, orientation: CGImagePropertyOrientation = .up) throws {
         self.image = image
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         request.recognitionLanguages = ["en-US"]
         request.usesLanguageCorrection = false
-        try VNImageRequestHandler(cgImage: image).perform([request])
+        try VNImageRequestHandler(cgImage: image, orientation: orientation).perform([request])
         self.text = request.results ?? []
     }
 

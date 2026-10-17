@@ -96,3 +96,10 @@ The space name in the native scroll header directly below the system large title
 
 - **WHEN** the user chooses Settings in the space menu
 - **THEN** the Settings sheet opens
+
+#### Scenario: Partial visibility and rotation keep one space context
+
+- **WHEN** any positive part of the original space Menu remains inside the actual native content viewport, including after a partial scroll rest or rotation
+- **THEN** no duplicate inline space subtitle is shown
+- **AND** after the Menu completely leaves the viewport exactly one plain inline space name is shown
+- **AND** returning to the original visible Menu removes that subtitle and preserves ordinary Menu activation
