@@ -31,7 +31,7 @@ def verify(root):
             if mode != '100644' or stage != '0':
                 errors.append(f'{name}: artwork must be a regular, resolved file')
         if path.suffix == '.html' and name.startswith(('artwork/', 'docs/brand-research/')):
-            galleries.append(name)
+            galleries.append((name, oid))
     if assets:
         names = b''.join(name.encode() + b'\0' for name, _ in assets)
         for label, flags in [('working', []), ('staged', ['--cached'])]:
@@ -71,10 +71,14 @@ def verify(root):
                 errors.append(f'{name}: unresolved LFS pointer; run git lfs pull')
             elif path.stat().st_size != int(match[2]) or digest.hexdigest() != match[1].decode():
                 errors.append(f'{name}: working bytes differ from the staged LFS object; stage intentional edits')
-    for name in galleries:
+    for name, oid in galleries:
         path = root / name
+        if git(root, 'cat-file', 'blob', oid).startswith(b'version https://git-lfs.github.com/spec/v1\n'):
+            errors.append(f'{name}: gallery index contains an LFS pointer; restore and stage HTML text')
         if not path.is_file():
             errors.append(f'{name}: missing gallery')
+        elif path.read_bytes().startswith(b'version https://git-lfs.github.com/spec/v1\n'):
+            errors.append(f'{name}: unresolved gallery LFS pointer; restore its HTML payload')
         elif 'data:image/' in path.read_text():
             errors.append(f'{name}: embedded image payload; reference a repository file')
     if errors:

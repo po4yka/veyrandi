@@ -29,3 +29,7 @@ Preserve captured browser stderr in the printed exception traceback consumed by 
 ## Pinned dedicated renderer follow-up
 
 Make the layout-test runtime reproducible on the supported macOS ARM64 host. Install an exact official Chrome headless-shell archive into a repository-owned cache. Verify its archive digest and complete installed file manifest. Local and CI checks must fail with setup instructions when it is absent or altered. Do not use the unrelated installed Chrome application or download a runtime during validation. This is test tooling only. A qualified alternative runtime does not identify the original Chrome shutdown cause.
+
+## Stable successful-child fixture
+
+Use the installed `/usr/bin/true` program for successful child exits in the slot-inode and denied-cleanup fixtures. Direct execution of fresh temporary shell scripts can consume their existing three-second budget before the asserted outcome. Keep real child processes, all assertions and original deadlines.

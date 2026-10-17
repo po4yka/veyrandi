@@ -19862,7 +19862,7 @@ Object.entries({
 /* /LANE:ai-trust JS */
 /* LANE:ai-evidence JS (owned by the ai-evidence lane: the scope of an Ask AI request (period, spaces, currency, domains), the data that is left out, and the evidence-linked answer with its claims, assumptions, warnings, coverage and model identity; keep this block in place) */
 /* ===== Ask AI evidence (F-161, F-162, F-164, F-165, F-182). The answer is calculated from the records and the stores in integer minor units. No model text is generated: the fixture model only says numbers, and the calculation decides what is shown. ===== */
-const AIE = { seq: 0, cover: false, note: '' };
+const AIE = { seq: 0, cover: false, note: '', shownProvenance: new Set() };
 const AIE_PERIODS = {
   week: { from: '2026-09-21', to: REC_TODAY, days: 4, of: 7, opt: 'This week so far' },
   month: { from: '2026-09-01', to: REC_TODAY, days: 24, of: 30, opt: 'This month so far' },
@@ -20092,8 +20092,9 @@ function anAiAnswer() { /* replaces the single fixture sentence: claims with evi
     : shown.map(aieClaim).join('') + (withheld ? `<p class="aitxt aie-withheld">${esc(tr('This number could not be checked, so it is not shown.'))}</p>` : '');
   const warn = r.warnings.map((w) => `<p class="aie-warn">${sf('exclamationmark.triangle')}<span>${esc(w.text)}</span></p>`).join('');
   const fixed = shown.some((c) => c.status === 'corrected'), route = r.model.route, where = route === 'device' ? tr('On this iPhone') : ST_RECIPIENT[route] || ''; /* AV-05: the provenance footer, the glanceable form of the source and identity lines behind Details */
-  const drawn = r.provDrawn; r.provDrawn = true; /* the check draws once per answer, not per render */
-  const prov = r.claims.length && !withheldAll(r) ? `<p class="aie-prov${drawn ? '' : ' draw'}" role="status"><span class="rec-check">${recGlyph('check')}</span><span>${esc(msg(fixed ? 'aieCheckedCorrected' : 'aieChecked', { count: anRecords(r.count), route: where }))}</span></p>` : '';
+  const hasProvenance = r.claims.length && !withheldAll(r), drawn = AIE.shownProvenance.has(r.id);
+  if (hasProvenance) AIE.shownProvenance.add(r.id); /* presentation state never changes the retained answer */
+  const prov = hasProvenance ? `<p class="aie-prov${drawn ? '' : ' draw'}" role="status"><span class="rec-check">${recGlyph('check')}</span><span>${esc(msg(fixed ? 'aieCheckedCorrected' : 'aieChecked', { count: anRecords(r.count), route: where }))}</span></p>` : '';
   const cover = `<button type="button" class="aie-cov" data-action="aie-coverage" aria-expanded="${AIE.cover}"${AIE.cover ? ' aria-controls="aie-covbody"' : ''}><span>${esc(tr('Details'))}</span>${sf(AIE.cover ? 'chevron.up' : 'chevron.down')}</button>`;
   const source = hid || !r.count ? `<p class="aisrc"><b>${esc(label)}</b></p>` : `<p class="aisrc"><b>${esc(label)}</b> · ${esc(msg('aieSource', { count: anRecords(r.count) }))}</p>`;
   const who = `<p class="aisrc">${esc(msg('aieIdentity', { identity: r.model.identity }))}</p><p class="aisrc">${esc(msg('aieCalculated', { cutoff: r.cutoff }))}</p>`;

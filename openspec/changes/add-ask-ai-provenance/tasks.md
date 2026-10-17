@@ -8,3 +8,8 @@
 ## 2. Acceptance
 
 - [x] 2.1 Render the answer in the browser (light L) and record the footer; update the root handoff with the native candidate; run strict validation and `git diff --check`; record evidence.
+
+## 3. Rendering regression
+
+- [x] 3.1 Observe the history result mismatch, move animation state outside the result, and verify static later renders across privacy and language changes.
+- [x] 3.2 Verify history restore, render the answer at normal and larger text, and run the repository check gate.

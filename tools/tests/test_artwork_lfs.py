@@ -84,6 +84,22 @@ class HydrationTests(unittest.TestCase):
         self.assertIn('image.png: unresolved LFS pointer', result.stderr)
         self.assertIn('git lfs pull', result.stderr)
 
+    def test_gallery_pointers_fail_in_the_index_and_working_tree(self):
+        gallery = self.repo / 'artwork/index.html'
+        gallery.parent.mkdir()
+        pointer = self.git('show', ':image.png')
+        gallery.write_bytes(pointer)
+        self.git('add', 'artwork/index.html')
+        result = self.verify()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('gallery index contains an LFS pointer', result.stderr)
+        gallery.write_text('<!doctype html><title>Gallery</title>')
+        self.assertIn('gallery index contains an LFS pointer', self.verify().stderr)
+        self.git('add', 'artwork/index.html')
+        self.assertEqual(self.verify().returncode, 0)
+        gallery.write_bytes(pointer)
+        self.assertIn('unresolved gallery LFS pointer', self.verify().stderr)
+
     def test_missing_and_changed_files_fail(self):
         path = self.repo / 'image.png'
         path.unlink()

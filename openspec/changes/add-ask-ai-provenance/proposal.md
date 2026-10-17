@@ -9,6 +9,7 @@ An Ask AI answer is validated against the ledger, and a corrected claim is shown
 - Every answer with a claim ends with a provenance footer: what was checked (the record count), whether a claim was corrected, and the route that answered (On this iPhone, or the cloud recipient).
 - The footer carries a checkmark that draws once when the answer first appears, in the motion of the Confirmed save state, and stays static afterwards and under Reduce Motion.
 - Hidden mode keeps the footer with its counts. An answer without a claim shows no footer.
+- Keep the animation state separate from answer data so rendering and history restore preserve the same result.
 
 ## Capabilities
 

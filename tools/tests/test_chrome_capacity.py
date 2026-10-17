@@ -153,7 +153,7 @@ class ChromeCapacityRecoveryTests(unittest.TestCase):
         self.assert_slots_free()
 
     def test_completed_launches_keep_the_original_slot_inodes(self):
-        command = [self.executable('exit 0')]
+        command = ['/usr/bin/true']
         chrome_process.run_chrome(command, profile=self.folder / 'profile-1', timeout=3)
         original = {p.name: p.stat().st_ino for p in self.leases.iterdir()}
         self.assertEqual(len(original), 4)
@@ -273,7 +273,7 @@ class ChromeCapacityRecoveryTests(unittest.TestCase):
     def test_denied_group_cleanup_releases_the_lease_without_hiding_failure(self):
         with mock.patch.object(chrome_process.os, 'killpg', side_effect=PermissionError('group denied')):
             with self.assertRaises(PermissionError):
-                chrome_process.run_chrome([self.executable('exit 0')],
+                chrome_process.run_chrome(['/usr/bin/true'],
                                           profile=self.folder / 'profile', timeout=3)
         self.assert_slots_free()
 

@@ -18,6 +18,6 @@
 
 ## 4. Publish and transfer history
 
-- [ ] 4.1 Integrate current main, validate the combined tree, commit, upload LFS objects, and publish main.
-- [ ] 4.2 Back up refs and worktree state, rehearse a full-history conversion, and verify byte identity and all maintained heads.
+- [x] 4.1 Integrate current main, validate the combined tree, commit, upload LFS objects, and publish main.
+- [x] 4.2 Back up refs and worktree state, rehearse a full-history conversion, and verify byte identity and all maintained heads.
 - [ ] 4.3 Publish only inventoried rewritten heads with atomic explicit leases; verify a fresh remote clone, LFS hydration, and hosted checks.

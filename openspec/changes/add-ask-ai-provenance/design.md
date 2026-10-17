@@ -7,7 +7,7 @@ See proposal.md. The answer section (`anAiAnswer`) already holds the validated c
 ## Decisions
 
 - **One line, no new sheet.** The footer is a paragraph with the check glyph and one message. The Details toggle keeps the long form (source, identity, cutoff, coverage). Alternative rejected: a second card.
-- **Draw once per answer, not per render.** The result object records that its check has drawn; the first render adds the `draw` class, later renders (Details toggle, hidden mode, review controls) do not. Reduce Motion uses the existing media rule extended to the footer.
+- **Draw once per answer, not per render.** UI state records each shown answer ID. Rendering never changes the answer or its retained history snapshot. The first render adds the `draw` class; later renders, including hidden mode and language changes, do not. Reduce Motion uses the existing media rule extended to the footer.
 - **Route words.** The device route says "On this iPhone" (existing string); a cloud route names its recipient from the existing recipient table; the Off route has no run and no footer.
 
 ## Public test boundaries

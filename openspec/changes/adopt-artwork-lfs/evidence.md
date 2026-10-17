@@ -165,3 +165,91 @@ The earlier local results below predate that authorization.
   GiB-hours and is not treated as current GiB. No budget, billing, branch-protection,
   or archive setting was changed. Publication and final remote verification are
   still pending at this checkpoint.
+
+
+## Published integration and final transfer preparation
+
+- Committed the green integration as `1d909132025e366d83eff098678d6a137b6fe835`.
+  `git lfs fsck --objects --pointers HEAD` passed. The upload completed for all
+  886 objects. The first Git push exited 141 after the idle SSH connection closed;
+  a second push reused the uploaded payloads and successfully updated remote main
+  from `7e38b1eb8f9381b1668d43a3b8a3a6d0fbeacd02` to the integration commit.
+  An incremental bundle was verified and restored on top of the original backup.
+- The final isolated conversion verified all 1,841 mapped commits, 1,102 pointer
+  blobs, and 1,893,593,676 LFS bytes before branch-tip restoration. All six remote
+  heads matched the saved publication inventory before conversion.
+- Returning the current gallery bytes and attributes produced staged tree
+  `f21d476e7d0d054974d1144dbf9002846464d4e0`, exactly equal to the green integration
+  tree. The migration checkout initially left HTML pointers, so removing the
+  attribute alone was insufficient; the restored bytes came from the verified
+  integration commit.
+- Added a regression for gallery pointers in the index and working tree.
+  Red: `mise exec -- python3 -m unittest
+  tools.tests.test_artwork_lfs.HydrationTests.test_gallery_pointers_fail_in_the_index_and_working_tree -v`
+  failed because the validator returned 0. The validator now rejects both states
+  and accepts restored staged HTML. Green: `mise exec -- python3 -m unittest
+  tools.tests.test_artwork_lfs -v` passed all 12 tests in 15.657 seconds. A new full
+  check is required for this validator change before publishing rewritten refs.
+- [Security run 39024316855](https://github.com/po4yka/veyrandi/actions/runs/39024316855)
+  failed before any job step ran. GitHub's annotation reports failed recent account
+  payments or a spending limit that needs to be increased. This is an external
+  hosted-runner blocker, not a successful security run. No billing change was made.
+  Apple CI was pending when inspected. Final hosted acceptance remains open.
+
+- While the final validator gate still waited for admission, published main advanced
+  by four commits to `8a32d14c48e0499a05814126db2ff30b9e16276e`. Stopped only that
+  queued invocation, included the published commits by fast-forward, and restarted
+  the full gate on the combined tree. The existing rewrite leases were not used
+  to overwrite this advancement; the migration base and backup must include it.
+
+- Included published main through `97a60441f20e5b867b6b519eb352172b6de2110e`.
+  The final full gate on the earlier `3cf5f669` base found two new mockup regression
+  workers among 3,009 Python tests. The provenance-render mutation was reproduced
+  and corrected under the existing provenance change; the default-route audit now
+  checks the approved four suggestion actions. All 25 targeted tests passed.
+  See `add-ask-ai-provenance/evidence.md`; another full gate is required.
+
+- Full check on the combined `97a60441` tree passed 112 OpenSpec items, secret
+  scanning, and all 3,012 Python tests (189 workers, zero failed workers/import
+  errors). Swift failed only in the Difference card OCR suite: Vision could not
+  create a precompiled compute operation (`e5rtError`, code 13). The log is
+  `.local-output/artwork-lfs-check-regressions-integrated.log`. This is a failed
+  gate; no rewritten refs were published. A focused unchanged-suite reproduction
+  is pending before any test or environment correction.
+
+- The unchanged focused `DifferenceCardRenderTests` reproduced all eleven Vision
+  errors in 53.163 seconds. An experimental supported-CPU configuration also
+  failed in 46.872 seconds, so it was removed with its proposed contract change.
+  No OCR assertion, test selection in the full gate, or production code was changed.
+- A separate Swift diagnostic used the actual exported positive-card PNG. Both
+  the default Vision request and a CPU request selected before device discovery
+  recognized the correct amount and complete sentence. Device discovery succeeded;
+  the earlier failure occurred while performing recognition. This narrows the
+  issue to runtime/process state, but does not establish a root-cause repair.
+  Logs: `.local-output/artwork-lfs-vision-repro.log`,
+  `.local-output/artwork-lfs-vision-cpu.log`, and
+  `.local-output/artwork-lfs-vision-differential.log`. The unchanged SwiftPM suite
+  and whole gate must now be checked; no retry or fallback was added to either.
+
+- The restored unchanged SwiftPM OCR suite initially still failed with the same
+  eleven errors in 56.529 seconds. A temporary diagnostic then compared actual
+  ImageRenderer output with PNG-decoded pixels inside SwiftPM: both forms passed.
+  The large-text card and every cropped line also passed with normal coverage
+  flags. This ruled out a persistent image-format or large-text defect in these
+  cases. The diagnostic file was removed; it is not acceptance-test evidence.
+- The unchanged actual `DifferenceCardRenderTests` then passed at parallelization
+  widths 1 (6.212 seconds) and 4 (5.525 seconds), including all ten parameterized
+  states and the narrow/wide comparison. No Swift source, assertion, OCR device,
+  retry, or test parallelization change remains. Vision's earlier runtime failure
+  is not a proven code fix. A fresh complete gate follows with the original Swift
+  tests and the repository's normal width of four.
+
+- The next complete attempt (`artwork-lfs-check-verified-final.log`) failed one of
+  3,012 Python cases before Swift: a fresh shell executable exceeded a three-second
+  successful-child fixture budget. A focused second case reproduced this. The
+  installed-program comparison and two-line fixture correction are recorded in
+  `isolate-mockup-browser-processes/evidence.md`; deadlines and assertions remain
+  unchanged. All 18 capacity/ownership regressions passed.
+
+- Final combined gate passed: `BUILD_GATE_TIMEOUT=14400 CARGO_BUILD_JOBS=4 CMAKE_BUILD_PARALLEL_LEVEL=4 build-gate -- mise exec -- ./tools/check.sh` exited 0. All 112 OpenSpec items, 3,012 Python tests (189 workers, zero failures/import errors), and 2,758 Swift tests passed. Production coverage was 94.06% (39,135/41,608 lines), above the 94.02% floor. Log: `.local-output/artwork-lfs-check-stable-child.log`.
+- The unchanged 70-test card target, including OCR, passed in 5.987 seconds. The earlier Vision runtime error remains a diagnostic limitation, not a claimed code repair. No Swift change, retry, test exclusion or timeout increase is included. Hosted acceptance remains separate from this local pass.

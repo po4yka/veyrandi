@@ -2,7 +2,13 @@
 
 ### Requirement: Mockup Ask AI answers state their provenance
 
-The root HTML mockup SHALL end every Ask AI answer that holds a claim with one provenance line that names the number of records the claims were checked against, states when a claim was corrected, and names the route that answered. The line MUST be a status for assistive technology, MUST sit after the claims and before the Details control, and MUST keep its counts in hidden mode. Its checkmark MUST draw once when the answer first appears and stay static on later renders and under Reduce Motion.
+The root HTML mockup SHALL end every Ask AI answer that holds a claim with one provenance line that names the number of records the claims were checked against, states when a claim was corrected, and names the route that answered. The line MUST be a status for assistive technology, MUST sit after the claims and before the Details control, and MUST keep its counts in hidden mode. Its checkmark MUST draw once when the answer first appears and stay static on later renders and under Reduce Motion. Rendering MUST NOT change the answer data or the retained history result.
+
+#### Scenario: Presentation preserves the retained answer
+
+- **WHEN** an answer is rendered, hidden, shown in another language, or restored from history
+- **THEN** its retained result is unchanged
+- **AND** rendering the same answer again keeps the provenance check static
 
 #### Scenario: A checked answer on the device route
 
