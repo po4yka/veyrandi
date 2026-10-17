@@ -5557,7 +5557,7 @@ console.log(JSON.stringify(out));
         self.assertIn('Canceled. Nothing changed.', data['canceled'])
         self.assertIn('This route is not ready', data['unavailable'])
         self.assertEqual(data['recategorize'], {'st': 'preview', 'card': True})
-        self.assertEqual(data['idle'], {'st': 'idle', 'sugs': 2})
+        self.assertEqual(data['idle'], {'st': 'idle', 'sugs': 4})  # AV-04: two scope-computed questions join the spend question and the change request
         self.assertEqual(data['deviceReview'], {'sheet': False, 'st': 'idle'})
 
     # ----- state matrix -----

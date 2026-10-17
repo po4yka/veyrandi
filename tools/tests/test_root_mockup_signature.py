@@ -798,7 +798,7 @@ console.log(JSON.stringify({scope: scroll.querySelector('.aiscope').textContent,
 """, "ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'; UI.aiState = 'idle'")
         self.assertEqual(data['scope'], 'September 2026 · Personal · EUR')  # P1 B7: the scope is period, spaces and currency
         self.assertEqual(data['scopeAction'], 'ai-scope')
-        self.assertEqual([s[0] for s in data['suggestions']], ['ai-example', 'ai-example-move'])
+        self.assertEqual([s[0] for s in data['suggestions']], ['ai-example', 'ai-ask:1', 'ai-ask:2', 'ai-example-move'])  # AV-04: two scope-computed questions sit between the spend question and the change request
         self.assertEqual((data['input'], data['textareas'], data['send']), (1, 0, 1))
         self.assertNotIn('Preview provider state', data['text'])
         self.assertNotIn('Example: recategorize', data['text'])

@@ -1160,7 +1160,9 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .aiprog{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:4px 4px 4px 16px;border-radius:26px;background:var(--fill2);font:400 15px var(--font-content);color:var(--label2)}
 .aiprog span{flex:1;min-width:0}
 .aiprog button{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:none;color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
-.aisugs{display:flex;flex-direction:column;margin:20px 0 0;border-radius:20px;overflow:hidden;background:var(--fill2)}
+.aisugs{display:flex;flex-direction:column;margin:20px 0 0;margin-top:auto;border-radius:20px;overflow:hidden;background:var(--fill2)} /* AV-04: the group takes the free space above it and sits on the composer */
+.ai-page:has(.aisugs) .aicomp{margin-top:12px}
+.aisug .aisug-text{flex:1;min-width:0}.aisug .v{font-weight:600;font-variant-numeric:tabular-nums}.aisug .chip{vertical-align:baseline}
 .aisug{display:flex;align-items:center;gap:12px;min-height:56px;width:100%;padding:8px 16px;border:0;border-top:.5px solid var(--sep);background:none;color:var(--label);font:400 17px/1.3 var(--font-content);text-align:left;cursor:pointer}
 .aisug:first-child{border-top:0}
 .aisug .sf{flex:none;width:24px;font-size:18px;color:var(--label2);text-align:center}
@@ -7707,6 +7709,7 @@ ACTION_HANDLERS['ai-back'] = () => { UI.page = null; render(); };
 ACTION_HANDLERS['ai-records'] = () => aieRecordsSheet(); /* LANE:ai-evidence: the records of the Ask AI scope, not only the month */
 /* ai-scope, the Data scope sheet, lives in LANE:ai-evidence (the scope can be edited there) */
 ACTION_HANDLERS['an-ai-open'] = () => { anAiSheet(); };
+ACTION_HANDLERS['ai-ask'] = (n, el) => { if (ST.ai.route === 'off') return; const x = AI_SUGS[Number(n)]; if (x) aitStart(x.plain, el); }; /* AV-04: a scope-computed question of the idle page (aiSuggestions) */
 ACTION_HANDLERS['an-ai-cat'] = (id, el) => { const c = AN.ai && !AN.ai.result && !isReadOnly() && AN.ai.changes.find((x) => x.id === id); if (!c) return; AN.ai.editId = id; showSheet(() => 'Category', anAiCatBody, true, el, { key: 'an-ai-cat', large: true }); };
 ACTION_HANDLERS['an-ai-cat-set'] = (cat) => { const c = AN.ai && AN.ai.changes.find((x) => x.id === AN.ai.editId); if (!c) return; c.target = cat; backSheet(); };
 ACTION_HANDLERS['an-ai-toggle'] = (id) => { const c = AN.ai && AN.ai.changes.find((x) => x.id === id); if (!c) return; c.included = !c.included; anAiSheet(); document.querySelector(`[data-action="an-ai-toggle:${cssq(id)}"]`)?.focus({ preventScroll: true }); };
@@ -19639,6 +19642,30 @@ function aitUnavailableBlock() { /* a cloud route that is not ready; a device ro
   const route = ST.ai.route; if (route === 'device' || route === 'off') return '';
   return recBanner(tr('This route is not ready'), (stAiReason(route) || tr('Check the sign-in or the key in Settings.')) + ' ' + tr('Veyrandi did not switch routes.'), [{ label: tr('Choose another route'), action: 'ait-choose-route' }]);
 }
+/* AV-04: the idle questions come from the facts of the scope (the week over week comparison and the answer's own snapshot), in the summary sentence style with one category chip; hidden mode drops the figures; the spend question and the change request keep their actions */
+let AI_SUGS = [];
+function aiSuggestions() {
+  const hid = hiddenAmounts, amount = (minor) => hid ? '' : recFmt(minor, 'EUR');
+  const sentence = (key, cat, minor, icon) => { const k = key + (hid ? 'Hidden' : ''), name = cat ? categoryName(cat) : '';
+    return { icon, html: msg(k, { category: cat ? chip(cat, name) : '', amount: `<span class="v">${esc(amount(minor))}</span>` }), plain: msg(k, { category: name, amount: amount(minor) }) }; };
+  const c = analysisComparison(), snap = aieSnapshot(AIR.scope), cats = aieCats(snap.data.records);
+  AI_SUGS = [{ icon: 'chart.bar', html: esc(tr(AN_AI_SPEND)), plain: tr(AN_AI_SPEND), action: 'ai-example' }];
+  if (c && c.changes[0]) { const [cat, delta] = c.changes[0]; AI_SUGS.push(sentence(delta > 0 ? 'aiSugRose' : 'aiSugFell', cat, Math.abs(delta), delta > 0 ? 'arrow.up' : 'arrow.down')); }
+  else if (cats[0]) AI_SUGS.push(sentence('aiSugTop', cats[0][0], cats[0][1], 'chart.bar'));
+  if (snap.available.subs && snap.subsMonth > 0) AI_SUGS.push(sentence('aiSugSubs', '', Math.round(snap.subsMonth * 100), 'arrow.clockwise'));
+  const rows = AI_SUGS.map((x, i) => `<button type="button" class="aisug" data-action="${x.action || 'ai-ask:' + i}">${sf(x.icon)}<span class="aisug-text">${x.html}</span></button>`).join('');
+  return `<div class="aisugs" role="group" aria-label="${esc(tr('Suggested questions'))}">${rows}<button type="button" class="aisug" data-action="ai-example-move">${sf('tag')}<span class="aisug-text">${esc(tr(AN_AI_MOVE))}</span></button></div>`;
+}
+Object.assign(MESSAGES, {
+  aiSugRose: ['Why did {category} rise {amount} last week?', 'Почему расходы на {category} выросли на {amount} за прошлую неделю?'],
+  aiSugRoseHidden: ['Why did {category} rise last week?', 'Почему расходы на {category} выросли за прошлую неделю?'],
+  aiSugFell: ['Why did {category} fall {amount} last week?', 'Почему расходы на {category} снизились на {amount} за прошлую неделю?'],
+  aiSugFellHidden: ['Why did {category} fall last week?', 'Почему расходы на {category} снизились за прошлую неделю?'],
+  aiSugTop: ['Why is {category} my largest category ({amount})?', 'Почему {category} моя крупнейшая категория ({amount})?'],
+  aiSugTopHidden: ['Why is {category} my largest category?', 'Почему {category} моя крупнейшая категория?'],
+  aiSugSubs: ['What do my subscriptions cost a month ({amount})?', 'Сколько стоят мои подписки в месяц ({amount})?'],
+  aiSugSubsHidden: ['What do my subscriptions cost a month?', 'Сколько стоят мои подписки в месяц?'],
+});
 function aiPage() {
   const st = UI.aiState, run = AIR.run, route = ST.ai.route, off = route === 'off';
   const asked = UI.aiAsked || (st === 'example' || st === 'reading' ? tr(AN_AI_SPEND) : '');
@@ -19648,7 +19675,7 @@ function aiPage() {
   const status = off ? `<h2 class="ai-off">${tr("AI analysis is off")}</h2><p class="private-note">${tr("No AI provider is connected.")}</p>` : `<button type="button" class="ai-route" data-action="st-page:ai"><span><b>${esc(tr(rLabel))}</b> · ${tr(route === 'device' ? 'Nothing leaves your device.' : rSub)}</span>${sf('chevron.forward')}</button>`;
   const lead = `<div class="lead">${trow(tr('Ask AI'), '')}<button type="button" class="aiscope" data-action="ai-scope" aria-haspopup="dialog" aria-label="${esc(msg('anAiScopeLabel', { scope }))}"><span>${esc(scope)}</span>${sf('chevron.down')}</button>${status}</div>`;
   const bubble = asked && st !== 'idle' ? `<div class="aiq"><p>${esc(hiddenAmounts && /\d/.test(asked) ? tr('Amounts are hidden') : asked)}</p></div>` : ''; /* a typed amount does not stay on screen after the person hides amounts */
-  const suggestions = `<div class="aisugs" role="group" aria-label="${esc(tr('Suggested questions'))}"><button type="button" class="aisug" data-action="ai-example">${sf('chart.bar')}<span>${esc(tr(AN_AI_SPEND))}</span></button><button type="button" class="aisug" data-action="ai-example-move">${sf('tag')}<span>${esc(tr(AN_AI_MOVE))}</span></button></div>`;
+  const suggestions = aiSuggestions();
   const deviceOff = route === 'device' && !aitReady();
   const body = st === 'idle' ? (off || deviceOff ? '' : suggestions)
     : st === 'example' ? anAiAnswer()
