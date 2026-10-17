@@ -24,7 +24,7 @@ When a change adds a reusable native view for a mockup element, add a row in the
 | More menu (`data-action="more"`), region "Anchored menus" | `MoreMenu` | `Sources/VeyrandiUI/Chrome/MoreMenu.swift` | A native `Menu`; only working commands. |
 | Sheet frame, region "sheets" | `SheetScaffold` | `Sources/VeyrandiUI/Sheets/SheetScaffold.swift` | Inline title and the system Close control. |
 | Add chooser and entry flow | `AddSheet` | `Sources/VeyrandiUI/Sheets/AddSheet.swift` | Native entry methods, recent records, retained drafts, editable form and saved confirmation. |
-| Add and transaction Edit presentation | `nativeAddSheet` | `Sources/VeyrandiUI/Sheets/NativeAddSheetPresentation.swift` | One native page-sheet owner; ordinary chooser starts at medium, forms use large, and unsaved forms prevent interactive dismissal. |
+| Add and transaction Edit presentation | `NativeAddSheetPresentation` | `Sources/VeyrandiUI/Sheets/NativeAddSheetPresentation.swift` | One native page-sheet owner; ordinary chooser starts at medium, forms use large, and unsaved forms prevent interactive dismissal. |
 | Settings by scope | `SettingsSheet` | `Sources/VeyrandiUI/Sheets/SettingsSheet.swift` | Only the Hide amounts row works now. |
 | Hidden amounts (`••••`) | `amountsHidden` | `Sources/VeyrandiUI/Privacy/AmountsHidden.swift` | The environment value; spoken text is hidden too. |
 | App cover when the scene is not active | `PrivacyCover` | `Sources/VeyrandiUI/Privacy/PrivacyCover.swift` | App name only (DESIGN.md section 12). |

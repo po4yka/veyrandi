@@ -216,3 +216,12 @@ No old-history commit was pushed. The LFS transfer also changed the published PR
 Newer Main fixes own the four conflicting gallery/index files, storage guide and check entrypoint. All27 extracted images from the published PR head remain present. The three retained opening-feedback images were normalized to LFS without changing their payloads. Artwork validation passed with962 hydrated staged assets and31 galleries; all44 skill checks passed. App, shared source, tests, build settings and validation tools are byte-identical to the frozen3837e0f8 composition. Historical local test results retain their original source identity; final acceptance will use the fresh worktree.
 
 Only the two generated, ignored, inactive DerivedData caches owned by this task were removed after checking for active xcodebuild use, freeing about4.2GB. No test result, exported attachment, log, source, personal store or foreign process was removed. The owned phone is shut down. Machine load remains elevated; normal validation remains pending.
+
+
+## Fresh normal source gate: component crosswalk correction
+
+The first fresh source gate stopped at the missing worktree-local mockup browser after passing112 specifications and scanning3,559 commits without leaks. The exact pinned Chromium155.0.8059.79 runtime was then copied from the original private cache under the setup lock, with the same complete file inventory, permissions and SHA-256 checks; the slow duplicate download was cancelled. No personal browser or source change was used.
+
+The next ordinary check atd1b2b40e completed all3,012 tooling tests in189 batches: one worker failed only because the new component-crosswalk row named the View extension method rather than its declared native component type. The row now namesNativeAddSheetPresentation and its skill digest is updated. The exact crosswalk regression passed in0.021s, all44 skill checks passed, and diff checks passed. This is a documentation mapping correction; no production behavior changed. The normal source gate remains red until its complete repeat. Artifacts: `.local-output/overview/native24-final.bt0rdvyj`.
+
+Fresh full semantic compilation and targeted native qualification run next; the ordinary complete source gate and full phone/iPad comparisons remain required for final acceptance. No passing tooling case, assertion or VM timeout is removed or weakened.
