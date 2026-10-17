@@ -15,6 +15,18 @@ enum ShellLaunch {
 
 @MainActor
 extension XCTestCase {
+    func dismissOverviewSidebar(in app: XCUIApplication) {
+        let root = shellTabButton(.overview, in: app)
+        guard root.exists, root.elementType == .cell else { return }
+        let toggle = app.buttons.matching(NSPredicate(format: "identifier ==[c] %@", "ToggleSidebar")).firstMatch
+        XCTAssertTrue(toggle.exists && toggle.isHittable)
+        guard toggle.exists && toggle.isHittable else { return }
+        toggle.tap()
+        XCTAssertTrue(
+            root.waitForNonExistence(timeout: shellTimeout),
+            "The native sidebar must close before the single Overview content action.")
+    }
+
     /// Keyboard reflow must update the native action's activation frame before the one standard tap.
     func waitForNativeAction(_ action: XCUIElement, in app: XCUIApplication) async -> Bool {
         let predicate = NSPredicate { _, _ in
