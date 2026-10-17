@@ -40,7 +40,7 @@ follows the copy rules of section 2.
 | Summary sentence | At most one summary sentence card per screen, with optional inline chips (2026-10-06) |
 | Block content | One question per block; scope once per screen; explanations in detail (2026-10-06) |
 | Story pages | Month review, debt payoff, and trip summary as story pages (2026-10-06) |
-| Gradients | None in app surfaces or illustrations; launcher material studies have a separate scope in section 9 (2026-10-08) |
+| Gradients | None in app surfaces; launcher material studies and the selected Norn companion have narrow exceptions in section 9 (2026-10-16) |
 | Theme | Follow the system; allow manual light or dark appearance; each custom color has light, dark, and Increase Contrast values that pass the contrast gate (2026-10-13) |
 | Transaction entry | Input-method chooser by default; amount-first and full-form alternatives |
 | Analysis | Insight cards and detailed reports with varied charts and animations |
@@ -1363,6 +1363,16 @@ values of the palette subsection above.
 Custom artwork follows the repository's `ios-app-icons` skill. In-app illustrations
 use solid flat shapes, readable silhouettes, and sparse color. Their source art
 contains no sticker border, tilt, shadow, gradient, texture, or baked lighting.
+
+**Owner direction (2026-10-16):** the selected Norn companion, design 04,
+has a narrow exception to the flat illustration rule. Keep the selected face,
+hair, hood, braid with white thread, linen tunic, and dark overdress. Soft matte
+volume is allowed inside this character and its props. Remove fine ornament,
+engraving, and detailed fabric texture. Keep a transparent background with no
+external glow or cast shadow. Use a dedicated compact composition at 64 points
+and the regular composition at 96 points or larger; show the meaning in adjacent
+text. This exception does not change UI surfaces, control icons, charts, or color
+tokens, and does not authorize native app integration.
 
 **Owner direction (2026-10-08):** app-icon exploration starts with application
 identity and compares distinct concepts before refinement. Launcher artwork is
