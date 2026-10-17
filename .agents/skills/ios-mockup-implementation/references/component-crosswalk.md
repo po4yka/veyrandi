@@ -35,15 +35,33 @@ When a change adds a reusable native view for a mockup element, add a row in the
 | Ask AI processing artwork | `ThinkingOrb` | `Sources/VeyrandiUI/ThinkingOrbs/ThinkingOrb.swift` | Decorative; always with a readable status. |
 | Processing status (`.orb-status`) | `ThinkingOrbStatusRow` | `Sources/VeyrandiUI/ThinkingOrbs/ThinkingOrbStatusRow.swift` | |
 | `--font-display` text | `VeyrandiTypography` | `Sources/VeyrandiUI/VeyrandiTypography.swift` | Hero figures and summary sentences only. |
-| Overview content and period control | `NativeOverviewScreen` | `Sources/VeyrandiUI/Overview/NativeOverviewScreen.swift` | Same-generation exact projection; native scroll and adaptive tile grid. |
-| Overview daily chart and selection | `NativeOverviewDailyChart` | `Sources/VeyrandiUI/Overview/NativeOverviewDailyChart.swift` | Swift Charts with day list and source navigation. |
+| Overview content and period control | `NativeOverviewScreen` | `Sources/VeyrandiUI/Overview/NativeOverviewScreen.swift` | Exact projection from one read generation; adaptive tile groups and stable account, rate, and customization sheets. |
+| Example data label and exit | `NativeOverviewDemoBanner` | `App/NativeFirstLaunchView.swift` | Mounted by `NativeAppView`; native Disclosure at accessibility sizes. The separate example store uses an explicit reference date. |
+| Overview lead, chart mode, and summary actions | `NativeOverviewCashFlow` | `Sources/VeyrandiUI/Overview/NativeOverviewCashFlow.swift` | Hosts `DifferenceCard`; routes detail, day/Flow lists, category sources, and conversion review. |
+| Overview daily chart and selection | `NativeOverviewDailyChart` | `Sources/VeyrandiUI/Overview/NativeOverviewDailyChart.swift` | Swift Charts with exact day readouts and source navigation. |
+| Overview day list and Week detail | `NativeOverviewDaysList` | `Sources/VeyrandiUI/Overview/NativeOverviewSources.swift` | Month or week scope; day selection and accepted event IDs route to `NativeOverviewSourceRecords`. |
 | Overview pooled Flow chart | `NativeOverviewFlowChart` | `Sources/VeyrandiUI/Overview/NativeOverviewFlowChart.swift` | Exact totals; accessible list for negative or incomplete groups. |
-| Cash flow report and exact list | `NativeOverviewCashFlowDetail` / `NativeOverviewCashFlowList` | `Sources/VeyrandiUI/Overview/NativeOverviewCashFlowDetail.swift` | Shared remembered mode and chart component; separate list of exact source values. |
-| Six Overview tiles | `NativeOverviewTile` | `Sources/VeyrandiUI/Overview/NativeOverviewTile.swift` | Independent block identities and native owner routes. |
+| Cash flow report | `NativeOverviewCashFlowDetail` | `Sources/VeyrandiUI/Overview/NativeOverviewCashFlowDetail.swift` | Reuses the chart component and remembered mode with exact totals. |
+| Cash flow exact list | `NativeOverviewCashFlowList` | `Sources/VeyrandiUI/Overview/NativeOverviewCashFlowList.swift` | Exact totals and category source rows; recorded operations open `NativeOverviewSourceRecords`. |
+| Overview source records | `NativeOverviewSourceRecords` | `Sources/VeyrandiUI/Overview/NativeOverviewSources.swift` | Accepted event IDs open `NativeTransactionDetail` in the current space. |
+| Six Overview tiles | `NativeOverviewTile` | `Sources/VeyrandiUI/Overview/NativeOverviewTile.swift` | Independent block identities. Week opens days; Top spending opens categories; Net worth opens history; Assets/Liabilities open positions; goal opens `NativeGoalDetail`. |
+| Overview asset and liability sources | `NativeOverviewPositions` | `Sources/VeyrandiUI/Overview/NativeOverviewCapitalDetail.swift` | Source IDs route to `NativeAccountDetail`, `NativeDebtDetail`, or `NativeInvestmentDetail`. |
+| Overview net-worth history | `NativeOverviewCapitalHistory` | `Sources/VeyrandiUI/Overview/NativeOverviewCapitalDetail.swift` | Dated accepted values and qualified cash-flow/valuation components. |
+| Overview Accounts section | `NativeOverviewAccounts` | `Sources/VeyrandiUI/Overview/NativeOverviewSources.swift` | Reuses `NativeAccountRow`; opens `NativeAccountList` or `ShellRoute.accountUnit`. Add requests the root's `NativeSetupView` sheet. |
+| Overview Upcoming section | `NativeOverviewUpcomingSection` | `Sources/VeyrandiUI/Overview/NativeOverviewSources.swift` | Preview of three items and qualified scheduled totals; opens the full upcoming list. |
+| Overview Upcoming list | `NativeOverviewUpcomingList` | `Sources/VeyrandiUI/Overview/NativeOverviewSources.swift` | Keeps scheduled subscriptions separate from future accepted records. |
+| Overview Upcoming item | `NativeOverviewUpcomingRow` | `Sources/VeyrandiUI/Overview/NativeOverviewSources.swift` | Owner IDs open `NativeSubscriptionDetail` or `NativeTransactionDetail`; preserves amount qualification. |
+| Overview Categories section and detail | `NativeOverviewCategories` | `Sources/VeyrandiUI/Overview/NativeOverviewCategories.swift` | Month or week shares; full list and category event IDs open source records. |
 | Overview category share strip | `NativeOverviewShareStrip` | `Sources/VeyrandiUI/Overview/NativeOverviewCategories.swift` | Exact apportioned shares; stable category identity colors. |
-| Customize Overview | `NativeOverviewCustomization` | `Sources/VeyrandiUI/Overview/NativeOverviewCustomization.swift` | Draft with Cancel/Done, drag, menus, and revision checks. |
-| Trip and event cards | `NativeOverviewTripsSection` | `Sources/VeyrandiUI/OverviewContent/NativeOverviewTripsSection.swift` | Scoped durable noncash context and linked accepted records. |
-| Work-equivalent insight | `NativeOverviewInsightSection` | `Sources/VeyrandiUI/OverviewContent/NativeOverviewInsightSection.swift` | Explicit price, net pay, hours and calculation period. |
+| Customize Overview | `NativeOverviewCustomization` | `Sources/VeyrandiUI/Overview/NativeOverviewCustomization.swift` | Cancel/Done draft, drag, menus, and revision checks through the scoped content session. |
+| Optional Overview blocks | `NativeOverviewOptionalSection` | `Sources/VeyrandiUI/Overview/NativeOverviewCapitalDetail.swift` | Routes saved budgets, subscriptions, and debts to their native owners; plans open Planning. |
+| Trip and event cards | `NativeOverviewTripsSection` | `Sources/VeyrandiUI/OverviewContent/NativeOverviewTripsSection.swift` | Opens the trip list or first active trip; creation opens `NativeOverviewTripEditor`. |
+| Trip and event list | `NativeOverviewTripsList` | `Sources/VeyrandiUI/OverviewContent/NativeOverviewTripsSection.swift` | Active and closed scoped contexts open `NativeOverviewTripDetail`. |
+| Trip and event detail | `NativeOverviewTripDetail` | `Sources/VeyrandiUI/OverviewContent/NativeOverviewTripDetail.swift` | Accepted linked records, actual cost, edit, and close/reopen actions. |
+| Trip and event editor | `NativeOverviewTripEditor` | `Sources/VeyrandiUI/OverviewContent/NativeOverviewTripEditor.swift` | Scoped noncash inputs and accepted record links saved through the content session. |
+| Work-equivalent insight | `NativeOverviewInsightSection` | `Sources/VeyrandiUI/OverviewContent/NativeOverviewInsightSection.swift` | Explicit price, net pay, hours, and period; opens detail or the creation editor. |
+| Work-equivalent detail | `NativeOverviewWorkInsightDetail` | `Sources/VeyrandiUI/OverviewContent/NativeOverviewInsightSection.swift` | Calculation basis, edit, and reviewed removal of saved inputs. |
+| Work-equivalent editor | `NativeOverviewWorkInsightEditor` | `Sources/VeyrandiUI/OverviewContent/NativeOverviewWorkInsightEditor.swift` | Saves explicit inputs through the scoped content session; no ledger movement. |
 
 Mockup elements with no row have no native view yet: rows, lists, charts, cards, entry forms,
 calendars, and widgets. Build them in the change that needs them, and add their rows.

@@ -80,3 +80,10 @@ Together with the fifth-run fresh English pass of 214.215 seconds on the same si
 
 
 Native17 full phone on 60315fb0 produced two new positioning failures before the first drag, permission command or schedule result. The final EN and RU snapshots show foreground `native.settings.form` at (0,62,402,812); its whole collection container is not hittable, so the old helper returns nil before testing the target. Original geometry/AX and PNGs are retained in `validation-17-native.fLEYGx/phone-2-failure-NativeNotificationTests*`. Strict spec validation passed before replacing only viewport lookup with the exact named form. Target complete-frame, original tap point, hittability, attempt bounds, Allow deadline and all result assertions are unchanged. New positive native GREEN remains pending.
+
+
+## Current Overview composition: fresh EN/RU positive qualification
+
+On f3d97c8a, Native20 used two separate fresh owned iPhone 17 Pro / iOS 26.5 devices. Each original method passed with exact SDK summary/tree validation: one pass, zero failures/skips/expected failures/runtime warnings. English finished at 01:41:25 UTC and Russian at 01:47:07. Real Allow, authorized state, exact pending state, healthy explicit Recheck, persisted pending after relaunch and disable/off all completed. No permission write or service mock replaced the system command. Independent review inspected actual first-grant and healthy pending PNGs; pending 8:00 PM / 20:00 and UTC are complete. The system alert language is English in both captures. This proves scheduling/readback, not notification delivery or the cause of the earlier unknown result.
+
+Artifacts: `.local-output/overview/validation-20-native.wkCUyP/notification-EN*` and `notification-RU*`. The exact named-form viewport fix retains full target geometry, original tap, attempt bounds and all result assertions. Native20 source/coverage checks passed; Native22 fresh compiler/changed semantic checks passed. The latest repository check remains limited by unrelated Card-render Vision compute-operation errors, preserved in the Overview evidence. Task 5 stays open; no full composed-gate acceptance is claimed.
