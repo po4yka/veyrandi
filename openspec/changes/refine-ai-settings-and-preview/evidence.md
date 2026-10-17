@@ -11,6 +11,12 @@ Test: `tools/tests/test_root_mockup_ai_settings_preview.py` (2 tests).
 - Green: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_ai_settings_preview.py'`: `Ran 2 tests, OK`.
 - Modules: `test_root_mockup_settings.py` `Ran 92 tests, OK`; `test_mockup_design_audit_p1.py` `Ran 22 tests, OK`; `test_root_mockup_audit_oct14_as.py` `Ran 28 tests, OK`; `test_root_mockup_p1.py`: the full run reported six `IpadTests` failures while other sessions were writing the shared mockup; rerun alone, `-k IpadTests`: `Ran 54 tests in 217.189s, OK`. No test of this change touches the iPad lane.
 
+## Follow-up after the full suite
+
+- `test_root_mockup_audit_r2_flows_entry.py` (`AiPreviewSentenceTests`): the source chip's glyph markup added whitespace to the sentence text, and the Russian pattern quoted a chip. Fix: the source chip is inserted without the whitespace between its tags, and the Russian pattern reads «из категории {source} в {chip}»; the Russian expectation of the test changed on purpose. `Ran 36 tests, OK`.
+- `test_root_mockup_p1.py` (`P1HygieneTests`): the apply handler was wrapped a second time under the same key. Fix: the roll runs inside the existing handler. `-k action_handler_keys`: `OK`.
+- `test_mockup_design_audit_p1.py` `Ran 22 tests, OK`; `test_root_mockup_ai_settings_preview.py` `OK`.
+
 ## Gates
 
 - `./tools/openspec.sh validate refine-ai-settings-and-preview --strict --no-interactive`: valid.

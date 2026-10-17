@@ -7474,8 +7474,8 @@ Object.assign(MESSAGES, {
   anShareRow: ['{category} is {pct} of expense', '{category} — {pct} расходов'],
   anLimitCategorize: ['Categorize opens the records of this fact. Open a record to change its category.', 'Команда «Указать категорию» открывает операции этого наблюдения. Откройте операцию, чтобы сменить её категорию.'],
   anLimitExclude: ['Exclude a record removes one record from this fact and recomputes it. Open a record to move it to Trash.', 'Команда «Исключить операцию» убирает одну операцию из наблюдения и пересчитывает его. Откройте операцию, чтобы переместить её в корзину.'],
-  anPvSentence: ['{verb} {amount} from {source} to {chip}', '{verb} {amount} из {source} в {chip}'], /* R2F-18: one pattern; {verb} is Move before Apply and Moved after it (R2F-17) */
-  anPvHidden: ['{verb} the record of {date} from {source} to {chip} Amounts are hidden.', '{verb} операцию от {date} из {source} в {chip} Суммы скрыты.'],
+  anPvSentence: ['{verb} {amount} from {source} to {chip}', '{verb} {amount} из категории {source} в {chip}'], /* R2F-18: one pattern; {verb} is Move before Apply and Moved after it (R2F-17) */
+  anPvHidden: ['{verb} the record of {date} from {source} to {chip} Amounts are hidden.', '{verb} операцию от {date} из категории {source} в {chip} Суммы скрыты.'],
   anPvMany: ['{verb} {count} ({amount}) to other categories.', '{verb} {count} ({amount}) в другие категории.'],
   anPvManyHidden: ['{verb} {count} to other categories. Amounts are hidden.', '{verb} {count} в другие категории. Суммы скрыты.'],
   anTotalOf: ['{name} total', '{name}, итого'],
@@ -7653,8 +7653,8 @@ function anAiPreviewBody() {
   const sentence = !first ? '' : counted.length > 1 /* one pair of names fits one record; several records state their count */
     ? (hiddenAmounts ? msg('anPvManyHidden', { verb, count: anRecords(counted.length) }) : msg('anPvMany', { verb, count: anRecords(counted.length), amount: vs(fmt(amount)) }))
     : hiddenAmounts
-      ? msg('anPvHidden', { verb, date: vs(esc(first.r ? anDate(first.r.date) : '')), source: echip(first.source), chip: echip(first.target) + pn('.') })
-      : msg('anPvSentence', { verb, amount: vs(fmt(amount)), source: echip(first.source), chip: echip(first.target) + pn('.') }); /* AV-14: both categories are chips */
+      ? msg('anPvHidden', { verb, date: vs(esc(first.r ? anDate(first.r.date) : '')), source: echip(first.source).replace(/>\s+</g, '><'), chip: echip(first.target) + pn('.') })
+      : msg('anPvSentence', { verb, amount: vs(fmt(amount)), source: echip(first.source).replace(/>\s+</g, '><'), chip: echip(first.target) + pn('.') }); /* AV-14: both categories are chips */
   const bar = (k, html) => `<div class="an-pv-bar"><span class="an-pv-k">${esc(tr(k))}</span><span class="an-pv-v">${html}</span></div>`;
   const val = (k, v) => `<span class="an-pv-pv"><span class="an-pv-pk">${esc(tr(k))}</span> <b class="an-pv-pt">${esc(v)}</b></span>`;
   const total = (id, v) => `<span class="an-pv-ln"><span class="an-pv-pk">${esc(msg('anTotalOf', { name: categoryName(id) }))}</span> <b class="an-pv-pn">${esc(fmt(v))}</b></span>`; /* R2F-06: each figure says that it is a category total */
@@ -7739,6 +7739,7 @@ ACTION_HANDLERS['an-ai-toggle'] = (id) => { const c = AN.ai && AN.ai.changes.fin
 ACTION_HANDLERS['an-ai-cancel'] = () => { if (AN.ai) AN.ai.result = { applied: [], canceled: true }; UI.aiState = 'canceled'; UI.sheet = null; render(); document.getElementById('ai-query')?.focus({ preventScroll: true }); };
 ACTION_HANDLERS['an-ai-apply'] = () => {
   if (!AN.ai) return;
+  const wasTotals = [...document.querySelectorAll('[role="dialog"] .an-pv-pn')].map((el) => el.textContent); /* AV-14: the totals before Apply, for the digit roll */
   const now = anAiChanges(), included = now.filter((c) => c.included);
   /* inputs changed during review: an included change is now a conflict, missing, or read-only; refresh the preview with its reason and write nothing (DESIGN.md §7) */
   const drifted = AN.ai.changes.filter((x) => x.included && now.find((c) => c.id === x.id)?.state !== 'ok');
@@ -7752,6 +7753,7 @@ ACTION_HANDLERS['an-ai-apply'] = () => {
   });
   AN.ai.result = { applied: rows.filter((c) => c.outcome === 'saved').map((c) => c.id), rows, canceled: false };
   UI.aiState = 'applied'; anAiSheet();
+  [...document.querySelectorAll('[role="dialog"] .an-pv-pn')].forEach((el, i) => moRollText(el, wasTotals[i], el.textContent)); /* AV-14: the changed digits roll; ponytail: index pairing, enough for the one-package preview */
   document.querySelector('[data-action="an-ai-done"]')?.focus({ preventScroll: true });
 };
 ACTION_HANDLERS['an-ai-done'] = () => { UI.sheet = null; render(); (document.querySelector('.an-ai-banner [data-action]') || document.querySelector('.an-ai-banner'))?.focus?.({ preventScroll: true }); };
@@ -22612,12 +22614,6 @@ function moRollText(el, was, is) {
   const fresh = moList(el, '.dg-new');
   fresh.forEach((digit, k) => moAnimate(digit, [{ transform: 'translateY(0.9em)', opacity: 0 }, { transform: 'none', opacity: 1 }], { dur: '--mo-dur-medium', fill: 'both', then: k === fresh.length - 1 ? () => { el.textContent = is; } : undefined }));
 }
-ACTION_HANDLERS['an-ai-apply'] = ((prev) => (...args) => {
-  const was = [...document.querySelectorAll('[role="dialog"] .an-pv-pn')].map((el) => el.textContent);
-  const out = prev(...args);
-  [...document.querySelectorAll('[role="dialog"] .an-pv-pn')].forEach((el, i) => moRollText(el, was[i], el.textContent));
-  return out;
-})(ACTION_HANDLERS['an-ai-apply']);
 readHash();
 if (ST.theme === 'system') S.dark = stSystemDark();
 window.matchMedia?.('(prefers-color-scheme: dark)')?.addEventListener?.('change', () => { if (ST.theme === 'system') { S.dark = stSystemDark(); render(); } });
