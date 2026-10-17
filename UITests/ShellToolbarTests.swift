@@ -42,7 +42,11 @@ final class ShellToolbarTests: XCTestCase {
         XCTAssertTrue(app.navigationBars[root.titles[language]].exists)
         XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
         switch root {
-        case .overview, .capital:
+        case .overview:
+            XCTAssertTrue(app.staticTexts["native.overview.period"].waitForExistence(timeout: shellTimeout))
+            XCTAssertTrue(app.buttons["native.overview.previous"].exists)
+            XCTAssertTrue(app.buttons["native.overview.next"].exists)
+        case .capital:
             let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.account."))
             let account = rows.firstMatch
             XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
