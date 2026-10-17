@@ -1365,6 +1365,9 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .orb-status button{min-height:44px;flex:none;padding:0 16px;border:0;border-radius:22px;background:none;color:var(--tint);font:600 15px var(--font-content);cursor:pointer} /* the same Cancel control as the run row (DESIGN.md §10: a native Cancel action) */
 
 .app.xl .orb-status button{margin-left:0}
+/* ===== Shader effects (review key shaderfx=on, root screens only): web stand-ins for the Metal effects of docs/design/shader-motion-research.md. The frost reveal (a 6 pt blur and a monochrome grain mask that leave on the Short token), the ink bleed (the over segment of an envelope bar grows once from the crossing point on the Medium token), and the scrub lens (a 36 pt circle that magnifies the columns around the selected day by 1.35 while the pointer is down). The grain adds no color (DESIGN.md section 9). ===== */
+.mo-grain{position:absolute;inset:0;pointer-events:none;background:var(--label);border-radius:inherit;z-index:5;-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -.5'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -.5'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");-webkit-mask-size:120px 120px;mask-size:120px 120px}
+.cash-svg .cash-lens-bg{fill:var(--lead)}.cash-svg .cash-lens-rim{fill:none;stroke:var(--sep);stroke-width:1}
 /* ===== Soft continuity motion (signature move 7, DESIGN.md section 10): the tokens are the --mo-* properties on :root ===== */
 .tabbar .tab-item{position:relative}
 .tab-lens{position:absolute;border-radius:27px;pointer-events:none}
@@ -3749,10 +3752,21 @@ function cashPreview(t) {
   if (!svg || !readout || hiddenAmounts) return;
   svg.classList.toggle('picking', !!t);
   svg.querySelector('.cash-mark').innerHTML = cashMarker(cashModel().g, t);
+  cashLens(svg, t);
   readout.innerHTML = cashReadout(t);
   axScale(readout); fitFigures(readout);
   if (!prefersReducedMotion()) moAnimate(readout, [{ opacity: 0.35 }, { opacity: 1 }], { dur: '--mo-dur-fast' });
   input?.setAttribute('aria-valuetext', cashDayLabel(t || cashDay(TODAY.d)));
+}
+/* Scrub lens (shaderfx; research effect 3, a proposal): while the pointer is down, a 36 pt circle magnifies the columns around the selected day by 1.35 with a hairline rim; the marks outside the circle do not move and the readout stays the source of truth. Reduce Motion draws no lens. Native: distortionEffect centered on the touch. */
+function cashLens(svg, t) {
+  svg.querySelector('.cash-lens')?.remove();
+  if (!t || S.shaderfx !== 'on' || !CASH_TAP.down || prefersReducedMotion() || typeof document.createElementNS !== 'function') return;
+  const geo = cashModel().g, r = 36, k = 1.35, cx = geo.X(t.day - 0.5), cy = Math.max(r, geo.base - r); /* the slot of the day (a day without a column still gets the lens), the circle resting on the baseline */
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('class', 'cash-lens'); g.setAttribute('aria-hidden', 'true');
+  g.innerHTML = `<clipPath id="cash-lens-clip"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><circle class="cash-lens-bg" cx="${cx}" cy="${cy}" r="${r}"/><g clip-path="url(#cash-lens-clip)" transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${Array.from(svg.querySelectorAll('.cash-col'), (c) => c.outerHTML).join('')}</g><circle class="cash-lens-rim" cx="${cx}" cy="${cy}" r="${r}"/>`;
+  svg.appendChild(g);
 }
 /* Scrub (DESIGN.md section 5): the slider moves the selection one day at a time. While it moves, the preview changes in place; a release or a key press then renders the Selected card. The native build adds the Selection haptic on each day. */
 function cashScrub(input, settle) {
@@ -3767,8 +3781,9 @@ document.addEventListener('change', (e) => { if (e.target?.classList?.contains('
 /* At rest the slider already holds today, so a tap on today or Enter changes no value: select it here. */
 document.addEventListener('click', (e) => { if (e.target?.classList?.contains('cash-scrub') && UI.cashSelection === null) cashScrub(e.target, true); });
 /* A second tap on the selected column clears the selection (OT-24). The press records what was selected before the slider moved, so the tap that selects a day is never read as the second tap. */
-const CASH_TAP = { was: null };
-document.addEventListener('pointerdown', (e) => { if (e.target?.classList?.contains('cash-scrub')) CASH_TAP.was = UI.cashSelection; });
+const CASH_TAP = { was: null, down: false }; /* down: a pointer is pressed on the slider (the scrub lens shows only then) */
+document.addEventListener('pointerdown', (e) => { if (e.target?.classList?.contains('cash-scrub')) { CASH_TAP.was = UI.cashSelection; CASH_TAP.down = true; } });
+['pointerup', 'pointercancel'].forEach((type) => document.addEventListener(type, () => { CASH_TAP.down = false; }));
 document.addEventListener('click', (e) => {
   const input = e.target?.classList?.contains('cash-scrub') ? e.target : null;
   if (!input || UI.cashSelection === null || CASH_TAP.was !== UI.cashSelection || cashHoverDay(input, e.clientX) !== UI.cashSelection) return;
@@ -5210,7 +5225,7 @@ function percentText(n) { return `${n}${S.lang === 'ru' ? '\u202f%' : '%'}`; } /
 function localizedPercent(value) { return S.lang === 'ru' ? value.toLocaleString('ru-RU', {minimumFractionDigits:2,maximumFractionDigits:2}) : value.toFixed(2); }
 function filterLabel(field, value) { return value && (field === 'Category' || field === 'Type') ? tr(value) : value && field === 'Account' ? acctLabel(value) : value || tr(field); }
 const PROFILES = { large: {width:440,height:956,label:'iPhone 18 Pro Max · 440 × 956 CSS profile'}, compact: {width:375,height:812,label:'Compact iPhone content · 375 × 812 CSS profile'} };
-const S = { profile: 'large', screen: 'overview', dark: false, pal: COLOR_TOKENS.defaultPalette, size: 'L', ax: null, lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday', motion: 'full', glass: 'regular', glassfx: 'off', spaces: 'one', runway: 'off' };
+const S = { profile: 'large', screen: 'overview', dark: false, pal: COLOR_TOKENS.defaultPalette, size: 'L', ax: null, lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday', motion: 'full', glass: 'regular', glassfx: 'off', shaderfx: 'off', spaces: 'one', runway: 'off' };
 const GLASS_STATES = ['regular', 'clear', 'tinted', 'reduced', 'contrast']; /* the shared review key glass: the iOS 27 glass setting or one accessibility setting; a missing or unknown value is regular */
 const GLASS_LABELS = { regular: 'Regular (default)', clear: 'Clear', tinted: 'Tinted', reduced: 'Reduce Transparency', contrast: 'Increase Contrast (glass only)' };
 /* Text sizes (R2S-11): L, xxL, and the accessibility sizes AX3 and AX5. An accessibility size keeps the xxL layout (S.size is xxL, the class xl) and adds S.ax, which scales the text (the class a11y and axScale). */
@@ -5233,6 +5248,7 @@ function readHash() {
   if (['full', 'reduced'].includes(h.get('motion'))) S.motion = h.get('motion');
   S.glass = GLASS_STATES.includes(h.get('glass')) ? h.get('glass') : 'regular';
   S.glassfx = h.get('glassfx') === 'on' ? 'on' : 'off';
+  S.shaderfx = h.get('shaderfx') === 'on' ? 'on' : 'off'; /* the shader-effect stand-ins (docs/design/shader-motion-research.md); default off */
   stSetSpaces(['persisted', 'records'].includes(h.get('spaces')) ? h.get('spaces') : 'one');
   if (S.spaces === 'records' && h.get('space') && stSpace(h.get('space'))) { ST.space = h.get('space'); UI.page = null; } /* the address key space opens one of the spaces of the scenario */
 }
@@ -5244,6 +5260,7 @@ function writeHash() {
   if (S.motion !== 'full') h.set('motion', S.motion);
   if (S.glass !== 'regular') h.set('glass', S.glass);
   if (S.glassfx === 'on') h.set('glassfx', 'on');
+  if (S.shaderfx === 'on') h.set('shaderfx', 'on');
   if (S.spaces !== 'one') h.set('spaces', S.spaces);
   history.replaceState(null, '', '#' + h.toString());
 }
@@ -5478,6 +5495,7 @@ function glassFx() {
   const app = document.querySelector('.device .app');
   if (!app?.style?.setProperty) return; /* the minimal test DOM has no style API; the effects are display only */
   app.dataset.glassfx = S.glassfx;
+  app.dataset.shaderfx = S.shaderfx;
   glassLight(app);
   const lens = S.glassfx === 'on' && !!navigator.userAgentData;
   for (const el of app.querySelectorAll('.tabbar.glass, .toolbar .glass')) {
@@ -5906,10 +5924,37 @@ function moCard(snap, cause, reduced) {
 function moPrivacy(cause, reduced) {
   if (reduced) return;
   if (cause.has('show')) {
-    const marks = moList(document.querySelector('.app'), MO_MONEY).filter((el) => !(el.parentElement && el.parentElement.closest(MO_MONEY)));
+    const frost = S.shaderfx === 'on' ? document.querySelector('#scroll .lead') : null; /* shaderfx: the lead returns through the frost instead of the plain fade */
+    const marks = moList(document.querySelector('.app'), MO_MONEY).filter((el) => !(el.parentElement && el.parentElement.closest(MO_MONEY)) && !(frost && frost.contains(el)));
     marks.forEach((el) => moAnimate(el, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short' }));
+    if (frost) moFrost(frost);
   }
+  if (cause.has('unlock') && S.shaderfx === 'on') moFrost(document.getElementById('scroll')); /* the app-lock cover lifted: the page returns through the frost */
   if (cause.has('privacy')) moAnimate(document.querySelector('.toolbar [data-action="privacy"] svg'), [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short' });
+}
+/* Frost reveal (shaderfx; research effect 1): the element returns from a 6 pt blur under a monochrome grain to its plain state on the Short token. The grain is a transient mask with no color of its own (DESIGN.md section 9) and leaves with the animation; a new render drops both. Native: layerEffect with a progress argument. */
+function moFrost(el) {
+  if (!el || typeof el.appendChild !== 'function' || typeof document.createElement !== 'function') return;
+  const grain = document.createElement('div'); grain.className = 'mo-grain'; grain.setAttribute('aria-hidden', 'true'); el.appendChild(grain);
+  const blur = moAnimate(el, [{ filter: 'blur(6px)' }, { filter: 'blur(0px)' }], { dur: '--mo-dur-short' });
+  const fade = moAnimate(grain, [{ opacity: 0.55 }, { opacity: 0 }], { dur: '--mo-dur-short', then: () => grain.remove() });
+  if (!blur || !fade) grain.remove();
+}
+/* Ink bleed (shaderfx; research effect 4): the over segment of an envelope that flipped from within to over its limit in this render grows once from the crossing point on the Medium token. Its leading edge is a fixed set of offsets, the stand-in for the noise mask of the Metal function; every pixel is either the segment or the track. */
+const MO_INK_EDGE = [0.3, -0.5, 0.9, -0.2, 0.6, -0.8, 0.1, 0.7, -0.4, 0.4, -0.6, 0.2];
+function moInkClip(p) {
+  const n = MO_INK_EDGE.length, pts = ['0% 0%'];
+  MO_INK_EDGE.forEach((e, i) => { pts.push(`${Math.max(0, Math.min(100, p * 100 + e * 8)).toFixed(1)}% ${(i / (n - 1) * 100).toFixed(1)}%`); });
+  pts.push('0% 100%');
+  return `polygon(${pts.join(',')})`;
+}
+const moFlippedEnvelopes = (before, now) => (before && before.over && now && now.over ? now.over.filter((k) => !before.over.includes(k)) : []); /* a first view (no before) plays nothing */
+function moInk(keys) {
+  const scroll = document.getElementById('scroll');
+  keys.forEach((k) => {
+    const seg = scroll.querySelector(`.row-main[data-detail-key="${cssq(k)}"]`)?.closest('.row')?.querySelector('.mini i.over');
+    if (seg) moAnimate(seg, Array.from({ length: 11 }, (_u, i) => ({ clipPath: moInkClip(i / 10) })), { dur: '--mo-dur-medium' });
+  });
 }
 /* The figures that can roll: each hero with its number split from its currency, sign, and unit, and the summary sentence values. */
 const MO_FIXED = /\b(cur|sign|approx|unit)\b/;
@@ -5920,7 +5965,8 @@ function moHeroInfo(hero) {
 }
 function moFigureState() {
   const scroll = document.getElementById('scroll');
-  return { view: scroll.dataset.view, heroes: moList(scroll, '.hero').map(moHeroInfo), values: moList(scroll, '.sent .v').map((el) => el.textContent) };
+  return { view: scroll.dataset.view, heroes: moList(scroll, '.hero').map(moHeroInfo), values: moList(scroll, '.sent .v').map((el) => el.textContent),
+    over: moList(scroll, '.row-main[data-detail-key^="envelope:"]').filter((b) => b.closest('.row')?.querySelector('.mini i.over')).map((b) => b.getAttribute('data-detail-key')) }; /* the envelopes over their limit, for the ink bleed */
 }
 /* Amount update (DESIGN.md section 10): only the changed digits of a headline figure roll up to the new value on the same tabular widths; a sign, currency, unit, or length change crossfades the whole figure; the sentence values crossfade; the Over time columns change with the chart frame crossfade. */
 function moRoll(before, now) {
@@ -5945,7 +5991,7 @@ function moFigures(cause, animate) {
   if (cause.has('data') || cause.has('period')) MO.pending = true;
   if (document.querySelector('.preview-backdrop:not(.mo-out), .menu:not(.mo-out)')) return; /* a save plays once, when the sheet closes; a leaving copy of the sheet does not count */
   const now = moFigureState(), before = MO.seen;
-  if (animate && MO.pending && before && before.view === now.view) moRoll(before, now);
+  if (animate && MO.pending && before && before.view === now.view) { moRoll(before, now); if (S.shaderfx === 'on') moInk(moFlippedEnvelopes(before, now)); }
   MO.seen = now; MO.pending = false;
 }
 function moPlay(snap) {
@@ -6639,6 +6685,7 @@ function renderPanel() {
     <h2>Motion</h2><div class="opt">${b(S.motion === 'full', 'Full (default)', 'motion:full')}${b(S.motion === 'reduced', 'Reduced', 'motion:reduced')}</div><p class="credits">Reduced replaces every change at once, with one 0.1 s crossfade for the tab lens and the chart. The system Reduce Motion setting applies in both states.</p>
     <h2>Glass</h2><div class="opt">${GLASS_STATES.map((g) => b(S.glass === g, GLASS_LABELS[g], 'glass:' + g)).join('')}</div><p class="credits">The iOS 27 glass setting (Clear and Tinted are estimates) or one accessibility setting. Only the glass changes.</p>
     <h2>Glass effects</h2><div class="opt">${b(S.glassfx === 'off', 'Off (default)', 'glassfx:off')}${b(S.glassfx === 'on', 'On', 'glassfx:on')}</div><p class="credits">Lensing at the tab bar and toolbar edges (Chromium only; other browsers keep the blur), a rim highlight that follows the pointer, and a menu that morphs from its button. Browser glass stays an approximation; compare with tools/native-chrome-probe.sh.</p>
+    <h2>Shader effects</h2><div class="opt">${b(S.shaderfx === 'off', 'Off (default)', 'shaderfx:off')}${b(S.shaderfx === 'on', 'On', 'shaderfx:on')}</div><p class="credits">Web stand-ins for the Metal effects of docs/design/shader-motion-research.md (proposals): the frost reveal on Show amounts and on the app-lock lift, the ink bleed when an envelope flips over its limit, and the scrub lens while the pointer is down on the Over time chart. The motion-effects catalog shows each with frozen beats. Reduce Motion plays none of them.</p>
     <h2>Chips</h2><div class="opt">${b(S.chips === 'sticker', 'Sticker', 'chips:sticker')}${b(S.chips === 'flat', 'Flat', 'chips:flat')}</div>
     <h2>Overview Upcoming</h2><div class="opt">${b(S.runway === 'off', 'Compact list (default)', 'runway:off')}${b(S.runway === 'on', '14-day runway', 'runway:on', 'prop')}</div>
     <h2>Record detail</h2><div class="opt">${b(S.detail === 'rw', 'Editable space (default)', 'detail:rw')}${b(S.detail === 'ro', 'Read-only space', 'detail:ro')}</div>
@@ -6657,7 +6704,7 @@ function renderPanel() {
     if (k === 'scenario') selectReviewScenario(v);
     if (k === 'aistate') anReviewAiState(v);
     if (k === 'spaces') stSetSpaces(v);
-    if (k === 'screen') S.screen = v; if (k === 'mode') { S.dark = v === 'dark'; ST.theme = v; } if (k === 'pal') S.pal = v; if (k === 'size' && TEXT_SIZES.includes(v)) setTextSize(v); if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'runway' && ['off', 'on'].includes(v)) S.runway = v; if (k === 'motion' && ['full', 'reduced'].includes(v)) S.motion = v; if (k === 'glass' && GLASS_STATES.includes(v)) S.glass = v; if (k === 'glassfx' && ['off', 'on'].includes(v)) S.glassfx = v; if (k === 'detail') { S.detail = v; UI.menu = null; } if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v; if (k === 'st') stPanel(v); if (k === 'orb') orbReview(v); if (k === 'rec') recPanel(v); if (k === 'p1') p1Panel(v); /* LANE:budget */
+    if (k === 'screen') S.screen = v; if (k === 'mode') { S.dark = v === 'dark'; ST.theme = v; } if (k === 'pal') S.pal = v; if (k === 'size' && TEXT_SIZES.includes(v)) setTextSize(v); if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'runway' && ['off', 'on'].includes(v)) S.runway = v; if (k === 'motion' && ['full', 'reduced'].includes(v)) S.motion = v; if (k === 'glass' && GLASS_STATES.includes(v)) S.glass = v; if (k === 'glassfx' && ['off', 'on'].includes(v)) S.glassfx = v; if (k === 'shaderfx' && ['off', 'on'].includes(v)) S.shaderfx = v; if (k === 'detail') { S.detail = v; UI.menu = null; } if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v; if (k === 'st') stPanel(v); if (k === 'orb') orbReview(v); if (k === 'rec') recPanel(v); if (k === 'p1') p1Panel(v); /* LANE:budget */
     update();
     if (k === 'scenario') document.querySelector(`[data-act="scenario:${reviewScenario}"]`)?.focus();
   }));
@@ -8726,7 +8773,7 @@ Object.assign(ACTION_HANDLERS, {
   'st-lock-now': () => { ST.lock.on = true; stLockSet(); render(); document.querySelector('.st-lock .go')?.focus(); },
   'st-unlock': () => { /* a failed Face ID check keeps the cover; only Face ID or the passcode lifts it */
     if (ST.lock.authFails) { ST.lock.error = 'face'; render(); document.querySelector('.st-lock .go')?.focus(); return; }
-    Object.assign(ST.lock, { locked: false, error: '' }); render(); focusAction('st-open');
+    Object.assign(ST.lock, { locked: false, error: '' }); moCause('unlock'); render(); focusAction('st-open');
   },
   'st-pc-open': () => { Object.assign(ST.lock, { view: 'passcode', code: '', error: '' }); render(); document.getElementById('st-lock-title')?.focus(); },
   'st-pc-close': () => { Object.assign(ST.lock, { view: 'main', code: '', error: '' }); render(); document.querySelector('.st-lock .go')?.focus(); },

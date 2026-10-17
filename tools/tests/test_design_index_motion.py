@@ -462,7 +462,7 @@ class MotionBoardTests(unittest.TestCase):
         self.assertIn("tools/tests/test_design_index_motion.py", INDEX.read_text())
         readme = (ROOT / "docs/design/README.md").read_text()
         self.assertIn("test_design_index_motion.py", readme)
-        self.assertRegex(readme, r"\| `motion` \| `full`, `reduced` \| root screens \|")
+        self.assertRegex(readme, r"\| `motion` \| `full`, `reduced` \| root screens, motion effects \|")
         self.assertIn("`motion`", (ROOT / "docs/design/mockups/root-screens.handoff.md").read_text())
 
 

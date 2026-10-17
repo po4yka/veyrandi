@@ -29,7 +29,7 @@ state to all embeds:
 | `size` | `L`, `xxL`, `ax3`, `ax5` | root screens (`ax3` and `ax5` only here), calendar, widgets |
 | `lang` | `en`, `ru` | root screens, calendar, card catalogs, widgets |
 | `weekStart` | `monday`, `sunday` | root screens, calendar |
-| `motion` | `full`, `reduced` | root screens |
+| `motion` | `full`, `reduced` | root screens, motion effects |
 | `glass` | `regular`, `clear`, `tinted`, `reduced`, `contrast` | root screens, calendar, card catalogs |
 
 An unknown `pal` value, including a removed palette id, selects `slate` and writes `pal=slate` to the address.
@@ -43,7 +43,7 @@ header, panels, and notes are hidden and the page shows the device or the boards
 alone. The Screens wall of the index loads each mockup this way, scaled, and
 mounts a frame only when it scrolls into view.
 
-Each mockup adds its own keys, for example `screen` on the root screens, `view`
+Each mockup adds its own keys, for example `screen`, `glassfx`, and `shaderfx` on the root screens, `effect` on the motion effects, `view`
 and `hidden` on the calendar, `look` and `hidden` on the widgets, and `chips`,
 `lead`, `card`, `width`, and `show` (`all` or `decided`) on the card catalogs. The catalogs use the root keys for the chip style
 (`chips`) and the lead sheet (`lead=paper|ink`; Ink applies in the light
