@@ -4,7 +4,7 @@
 
 - [x] 1.1 Add the public English/Russian selection-label regression and observe the expected missing-translation red through the genuine build gate.
 - [x] 1.2 Add only the missing package-catalog entry and observe the same command pass with warnings as errors.
-- [ ] 1.3 Verify actual Select/Done/restored labels through the native English and largest-Russian rotation flows; inspect captures and preserve all original oracles.
+- [x] 1.3 Verify actual Select/Done/restored labels through the native English and largest-Russian rotation flows; inspect captures and preserve all original oracles.
 
 ## 2. Integration
 
