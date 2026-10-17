@@ -170,6 +170,8 @@ Each tab holds `NavigationStack(path:)` with a `Binding` that reads `state.path(
 
 ### 6. Toolbar, space menu, and avatar
 
+> Historical placement scope: The implementation and observations below describe the earlier toolbar subtitle. The owner-approved 2026-10-16 native header placement and its complete requirements are recorded in [fix-native-root-header-composition](../fix-native-root-header-composition/design.md). Original measurements and observations remain unchanged and do not qualify the current native header.
+
 `RootChrome` is one modifier that every root applies. It sets the large title `Text(LocalizedStringKey(titleKey), bundle:)`, `navigationSubtitle` with the space name, and the toolbar. `RootToolbar` is one shared `ToolbarContent`:
 
 1. `ToolbarItem(.topBarLeading)`: `SpaceAvatarButton`. It is a 32 pt tinted disc with the monogram. The disc scales with `@ScaledMetric`. Without `sharedBackgroundVisibility` the system draws a glass capsule (65 by 44 points) around the disc, as the mockup does, so the shell does not hide the shared background. XCUITest reports a 56 by 36 point frame for the button inside the capsule, and a label frame of 44 by 44 points does not raise the height (decision 20), so the shell sets no frame on the label. It presents `.settings`. Its label is "Settings · <space>". The fallback `sharedBackgroundVisibility(.hidden)` draws the plain disc without glass and stays available for the visual review of task 16.10.

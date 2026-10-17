@@ -163,6 +163,8 @@ aside h2:first-child{margin-top:0}
 .spacebtn{display:inline-flex;align-items:flex-start;gap:4px;min-height:44px;max-width:100%;text-align:left;margin:0 0 0 -2px;padding:13px 2px;box-sizing:border-box;border:0;background:none;font:600 15px var(--font-content);color:var(--tint);cursor:pointer;position:relative}
 .rostat{margin:-8px 0 0;font:500 13px/1.3 var(--font-content);color:var(--lead-ink);opacity:.72} /* R2F-07: why Add is missing, under the space label */
 .app.xl .rostat{font-size:16px}
+.root-space-header{margin:4px 0 12px}
+.root-space-header .spacebtn{margin:0}
 .spacebtn .sf{font-size:9px;opacity:.8;flex:none;align-self:flex-start;margin-top:4px} /* a long name wraps left-aligned and the chevron stays on its first line */
 .lead .trow h1{font:700 34px/1.2 var(--font-content);letter-spacing:-.02em;margin:0;color:var(--lead-ink);overflow-wrap:normal;word-break:normal}
  /* R2S-08: a large title wraps between words and never inside a word; one word that is wider than the line shrinks to fit, down to 0.7 (fitTitles), so critical text neither breaks nor truncates */
@@ -1246,6 +1248,8 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .past-title .toolbar .tb.avatar{opacity:0;pointer-events:none;visibility:hidden;width:0;min-width:0;margin-right:-8px;overflow:hidden;transition:opacity var(--mo-dur-short),visibility 0s var(--mo-dur-short)}
 /* compact width and xxL: the condensed title drops the space line and Add keeps its icon only (aria-label stays), so the title keeps its width */
 .device[data-profile="compact"] .toolbar .ttl small,.app.xl .toolbar .ttl small{display:none}
+/* The native root keeps a plain space subtitle after its content header scrolls away. Detail pages keep their existing rules. */
+.app.past-title:has(.root-space-header) .toolbar .ttl small{display:block}
 .device[data-profile="compact"] .toolbar .tb.add{padding:0 12px 0 10px;gap:4px;font-size:15px}
 .device[data-profile="compact"] .past-title .toolbar .tb.add{padding:0}.device[data-profile="compact"] .past-title .toolbar .tb.add span{display:none}.device[data-profile="compact"] .toolbar .tb.group .ib.lbl{padding:0 4px 0 10px;gap:4px;font-size:14px}.device[data-profile="compact"] .app.xl .toolbar .tb.group .ib.lbl,.device[data-profile="compact"] .past-title .toolbar .tb.group .ib.lbl{width:44px;padding:0}.device[data-profile="compact"] .app.xl .toolbar .tb.group .ib.lbl span{display:none}.device[data-profile="compact"] .past-title .toolbar .tb.group .ib.lbl span{display:none} /* once the large title has scrolled away, the inline title takes the room of the label at the compact width *//* OT-27, IP-09: the iPhone keeps the Add label at the compact width and at the larger text size (DESIGN.md section 3); a regular iPad width shows it at xxL too, because the toolbar has the room (the iPad lane removed the rule that hid it) */
 .av{width:32px;height:32px;border-radius:50%;background:var(--fill);color:var(--label);display:inline-flex;align-items:center;justify-content:center;font:600 15px/1 var(--font-content);flex:none}
@@ -3438,8 +3442,13 @@ function mini(frac, o = {}) {
   return `<div class="mini" aria-hidden="true" style="${o.cc || ''}"><i class="${o.over ? 'over' : ''}" style="width:${Math.min(1, frac) * 100}%"></i>${o.pace !== undefined ? `<b style="left:${o.pace * 100}%"></b>` : ''}</div>`;
 }
 /* Title row of the lead sheet: the large title at x 20 and the period control (a stepper where the screen is period-scoped, an as-of date where it is a snapshot). */
-/* Large title with the space as its subtitle (navigationSubtitle); the subtitle is the space menu, a 44 pt target. */
-const trow = (title, right) => `<div class="trow"><div class="tt"><h1>${esc(title)}</h1><button type="button" class="spacebtn" data-action="space" aria-haspopup="menu" aria-expanded="${UI.menu === 'space' ? 'true' : 'false'}" aria-label="${tr('Space')}: ${esc(T('space'))}">${esc(T('space'))}${sf('chevron.up.chevron.down')}</button>${isReadOnly() ? `<p class="rostat">${esc(stReadOnlyStatus())}</p>` : ''}</div><span class="sp"></span>${right || ''}</div>`;
+/* The owner-approved root space command is a first content/List header below the large title.
+   Detail-page title rows keep their existing context menu; the collapsed inline subtitle is plain text. */
+const spaceButton = (root = false) => `<button type="button" class="spacebtn${root ? ' act-shape' : ''}" data-action="space" aria-haspopup="menu" aria-expanded="${UI.menu === 'space' ? 'true' : 'false'}" aria-label="${tr('Space')}: ${esc(T('space'))}">${esc(T('space'))}${root ? '' : sf('chevron.up.chevron.down')}</button>`;
+const spaceReadOnly = () => isReadOnly() ? `<p class="rostat">${esc(stReadOnlyStatus())}</p>` : '';
+const titleRow = (title, right, context = '') => `<div class="trow"><div class="tt"><h1>${esc(title)}</h1>${context}</div><span class="sp"></span>${right || ''}</div>`;
+const trow = (title, right) => titleRow(title, right, spaceButton() + spaceReadOnly());
+const rootTrow = (title, right) => titleRow(title, right) + (S.screen === 'transactions' && UI.sheet?.key === 'root-search' ? '' : `<div class="root-space-header" data-root="${esc(S.screen)}">${spaceButton(true)}${spaceReadOnly()}</div>`);
 const stepper = (label, o = {}) => `<div class="stepper" role="group" aria-label="${tr('Period')}"><button type="button" data-action="period:previous" aria-label="${tr('Previous period')}">${sf('chevron.backward')}</button><span>${esc(periodLabel())}</span><button type="button" data-action="period:next" aria-label="${tr('Next period')}"${o.last && !(UI.period[S.screen] || 0) ? ' disabled' : ''}>${sf('chevron.forward')}</button></div>`;
 const asof = (t) => `<span class="asof">${esc(t)}</span>`;
 
@@ -3604,11 +3613,11 @@ function selectReviewScenario(name) {
 function emptyActualPeriod() {
   if (D.monthActual.length || (S.screen === 'transactions' && recXferDates().length)) return SCREENS[S.screen][3](); /* LANE:records */
   if (S.screen === 'overview') return overviewScreen('empty');
-  return `<div class="lead">${trow(T(S.screen), stepper(periodLabel(), { last: true }))}<div class="hero hero-state">${tr("No records")}</div>${capHtml(tr("No actual records · all accounts"))}<p class="sent-state">${msg('emptyPeriodSentence', { period: tr('September') })}</p>${actionButton('Add a record', 'add')}</div>`;
+  return `<div class="lead">${rootTrow(T(S.screen), stepper(periodLabel(), { last: true }))}<div class="hero hero-state">${tr("No records")}</div>${capHtml(tr("No actual records · all accounts"))}<p class="sent-state">${msg('emptyPeriodSentence', { period: tr('September') })}</p>${actionButton('Add a record', 'add')}</div>`;
 }
 /* One Overview arrangement for the normal, hidden, and empty screen (DESIGN.md §4). Each block has a version for each mode, or none when the mode has nothing true to show. The Customize order decides the lead in every mode: Cash flow leads when it is first and is a section further down otherwise, so no mode drops it. */
 function overviewScreen(mode) {
-  const blocks = overviewBlocks(mode), head = trow(T('overview'), stepper(mode === 'empty' ? periodLabel() : 'Sep 2026', { last: true }));
+  const blocks = overviewBlocks(mode), head = rootTrow(T('overview'), stepper(mode === 'empty' ? periodLabel() : 'Sep 2026', { last: true }));
   const [first, ...rest] = UI.dashboard.filter((id) => !UI.hiddenBlocks.includes(id) && (id === 'cashflow' || blocks[id]));
   const html = (id) => (id === 'cashflow' ? sec({ title: 'Cash flow', body: `<div class="cashflow">${overviewCash(mode)}</div>` }) : blocks[id]());
   const lead = first === 'cashflow' ? overviewCash(mode) : first ? ovGroupTiles([[first, html(first)]]) : `<p class="private-note">${tr("All dashboard blocks are hidden. Source records remain available in their sections.")}</p>`;
@@ -4009,7 +4018,7 @@ function screenTransactions() {
   const expense = actualSum(matching, -1) / 100;
   const income = actualSum(matching, 1) / 100;
   const lead = `<div class="lead">
-    ${trow(T('transactions'), stepper('Sep 2026', { last: true }))}
+    ${rootTrow(T('transactions'), stepper('Sep 2026', { last: true }))}
     ${recordSearchBar()}
     ${recordFilters()}
     <div class="record-summary" aria-label="${esc(tr("Matching record summary"))}"><p>${msg(UI.filters.Day || UI.filters.Date && recDateRangeOf(UI.filters.Date) ? 'recordFilteredSummary' : 'recordSummary', {scope:UI.filters.Day ? recordDate(UI.filters.Day) : recFilterValueText('Date', UI.filters.Date),count:filtered ? countText(matching.length, 'matching record', 'matching records', 'найденная операция', 'найденные операции', 'найденных операций') : countText(matching.length + recXferDates().length /* LANE:records: a transfer group counts once */, 'transaction', 'transactions', 'операция', 'операции', 'операций'),date:fixtureDate(TODAY.label)})}</p><div class="figs"><div class="f main"><div class="k">${tr("Difference")}</div><div class="v">${approxM(income - expense, matching, { sign: true })}</div></div><div class="f"><div class="k">${tr("Income")}</div><div class="v pos">${approxM(income, matching.filter((x) => x.amountMinor > 0))}</div></div><div class="f"><div class="k">${tr("Expense")}</div><div class="v">${approxM(expense, matching.filter((x) => x.amountMinor < 0))}</div></div></div></div>
@@ -4234,7 +4243,7 @@ function screenPlanning() {
   const worst = plMostOverEnvelope();
   /* Planning · Budget board: Remaining hero; caption Remaining · Expense limit, then the figures Even pace and, when ahead, Status (the status unit); over the limit the chart readout states the overshoot once; the sentence with the spent amount, the limit, and the days left, or the envelope chip and its over amount; Cover overspend as the one resolving action; the status lives in the caption, so the foot keeps the legend only */
   const lead = `<div class="lead">
-    ${trow(T('planning'), stepper('Sep 2026', { last: true }))}
+    ${rootTrow(T('planning'), stepper('Sep 2026', { last: true }))}
     ${hero(b.remaining)}
     ${plBudgetCaption(b)}
     ${plBudgetFigs(b)}
@@ -4257,7 +4266,7 @@ function privatePlanning() {
   const bd = budEmptyPlanning(true); if (bd) return bd; /* LANE:budget: no budget yet */
   const b = D.budget;
   /* the same structure as screenPlanning: the caption drops the even-pace amount and the status unit (they reveal the pace and the sign); no Cover overspend; the subscription rows keep names and dates */
-  const lead = `<div class="lead">${trow(T('planning'), stepper('Sep 2026', { last: true }))}${plHiddenHero()}${plBudgetCaption(b, { hidden: true })}<p class="sent-hidden">${msg('hiddenPlanningSummary', { date: fixtureDate(TODAY.label, 'long'), days: countText(TODAY.daysLeft, 'day', 'days', 'день', 'дня', 'дней') })}</p>${paceChart(b, { hidden: true })}<div class="foot">${plPaceLegend(b, { hidden: true })}</div><p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
+  const lead = `<div class="lead">${rootTrow(T('planning'), stepper('Sep 2026', { last: true }))}${plHiddenHero()}${plBudgetCaption(b, { hidden: true })}<p class="sent-hidden">${msg('hiddenPlanningSummary', { date: fixtureDate(TODAY.label, 'long'), days: countText(TODAY.daysLeft, 'day', 'days', 'день', 'дня', 'дней') })}</p>${paceChart(b, { hidden: true })}<div class="foot">${plPaceLegend(b, { hidden: true })}</div><p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
   const env = sec({ title: 'Envelopes', chev: false, body: `<div class="rows">${D.envelopes.map((e) => row({ lead: glyph(e.c), t: esc(tr(e.n)), s: tr('Amounts are hidden'), extra: '<div class="mini" aria-hidden="true"></div>', chev: false, route: 'private-detail' })).join('')}</div>` });
   const upcoming = plHiddenUpcomingBlock();
   const subs = plSubsBlock({ chev: false });
@@ -4459,7 +4468,7 @@ function screenCapital() {
     ? summarySentence(msg('capitalIncomplete', { reason: reasons.join(tr(' and ')) }), 'valuation-basis')
     : summarySentence(capitalSentence(), 'capital-change');
   const lead = `<div class="lead">
-    ${trow(T('capital'))}
+    ${rootTrow(T('capital'))}
     ${hero(D.netWorth, 'EUR', { approx: approx && !incomplete })}
     ${capLine([{ b: 'Net worth' }, { html: `<b class="nw">${esc(tr(incomplete ? 'Incomplete' : 'Estimate'))}</b> <button type="button" class="info" data-action="valuation-basis" aria-haspopup="dialog" aria-label="${esc(tr('Valuation basis'))}">${sf('info.circle')}</button>` }, { v: `${tr('As of')} ${fixtureDate(TODAY.label)}` }])}
     ${sentence}
@@ -4479,7 +4488,7 @@ function screenCapital() {
 }
 /* Hidden mode keeps the Capital structure: the as-of date, the subject, fixed tracks and dates, and the three sections with names (DESIGN.md §5, §12). */
 function privateCapital() {
-  const lead = `<div class="lead">${trow(T('capital'))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div>${capLine([{ b: 'Net worth' }, { v: `${tr('As of')} ${fixtureDate(TODAY.label)}` }])}<p class="sent-hidden">${msg('hiddenCapitalSummary', { date: fixtureDate(TODAY.label, 'long') })}</p>${balanceBar()}<div class="figs"><div class="f"><div class="k">${tr("Assets")}</div><div class="v">€••••</div></div><div class="f"><div class="k">${tr("Liabilities")}</div><div class="v">€••••</div></div></div>${netWorthChart({ hidden: true })}<p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
+  const lead = `<div class="lead">${rootTrow(T('capital'))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div>${capLine([{ b: 'Net worth' }, { v: `${tr('As of')} ${fixtureDate(TODAY.label)}` }])}<p class="sent-hidden">${msg('hiddenCapitalSummary', { date: fixtureDate(TODAY.label, 'long') })}</p>${balanceBar()}<div class="figs"><div class="f"><div class="k">${tr("Assets")}</div><div class="v">€••••</div></div><div class="f"><div class="k">${tr("Liabilities")}</div><div class="v">€••••</div></div></div>${netWorthChart({ hidden: true })}<p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
   const hiddenRows = (items) => `<div class="rows">${items.map((x) => row({ lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(acctLabel(x.n)), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
   const hiddenSec = (title, items) => sec({ title, chev: false, body: capShareTrack(null) + hiddenRows(items) });
   return `${lead}<div class="page">${capGroup('Assets', hiddenSec('Accounts', [...D.accounts, ...stSpace('personal').accounts.map((a) => ({ n: a.name, ic: ST_ACCT_ICON[a.type] }))]) + hiddenSec('Investments', D.investments))}${capGroup('Liabilities', hiddenSec('Debts', D.debts))}</div>`;
@@ -4522,11 +4531,11 @@ function comparisonCategoryDetail(id) {
 function screenAnalytics() {
   const scope = analyticsScope();
   const records = scope.records;
-  if (!records.length) return `<div class="lead">${trow(T('analytics'), stepper(periodLabel(), { last: true }))}${seg(['Week', 'Month', 'Year'], UI.range, { label: 'Period' })}<p class="private-note">${msg('emptyPeriod', {period:esc(periodLabel())})}</p>${actionButton('Return to current period', 'period:current')}</div>`;
+  if (!records.length) return `<div class="lead">${rootTrow(T('analytics'), stepper(periodLabel(), { last: true }))}${seg(['Week', 'Month', 'Year'], UI.range, { label: 'Period' })}<p class="private-note">${msg('emptyPeriod', {period:esc(periodLabel())})}</p>${actionButton('Return to current period', 'period:current')}</div>`;
   const expense = actualSum(records, -1) / 100;
   const cats = Object.keys(CAT).map((id) => [id, actualSum(records.filter((x) => x.category === id), -1) / 100]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]);
   const lead = `<div class="lead">
-    ${trow(T('analytics'), stepper('Sep 2026', { last: true }))}
+    ${rootTrow(T('analytics'), stepper('Sep 2026', { last: true }))}
     <div class="chead" style="margin-top:4px">${seg(['Week', 'Month', 'Year'], UI.range, { label: 'Period' })}</div>
     ${hero(expense, 'EUR', { approx: recApprox(records.filter((x) => x.amountMinor < 0)) })}
     ${capHtml(msg('analyticsCaption', {status:esc(tr(scope.status)),dates:esc(scope.caption)}))}
@@ -5999,7 +6008,7 @@ function periodLabel() {
   if (S.screen === 'analytics') return analyticsScope().label;
   return new Date(Date.UTC(2026, 8 + (UI.period[S.screen] || 0), 1)).toLocaleDateString(S.lang === 'ru' ? 'ru-RU' : 'en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
-function emptyPeriod() { return `<div class="lead">${trow(T(S.screen), stepper(periodLabel(), { last: true }))}<p class="private-note">${msg('emptyPeriod', {period:esc(periodLabel())})}</p>${actionButton('Return to September', 'period:current')}</div>`; }
+function emptyPeriod() { return `<div class="lead">${rootTrow(T(S.screen), stepper(periodLabel(), { last: true }))}<p class="private-note">${msg('emptyPeriod', {period:esc(periodLabel())})}</p>${actionButton('Return to September', 'period:current')}</div>`; }
 function flowList() {
   const src = flowSource(), { shown, other, otherTotal } = categoryGroups(src.cats, 'overview');
   return `<div class="preview-summary"><p>${tr("Pooled income → expenses and difference · September · EUR")}</p><div class="rows">${row({ lead: glyph('income'), t: tr("Income"), s: tr("All recorded income sources, pooled"), amt: m(src.income, 'EUR', { sign: true }), amtCls: 'pos', route: 'category:income' })}</div><h3>${tr('Expense')} · ${m(src.expense)}</h3><div class="rows">${shown.map(([id, value]) => row({ lead: glyph(id), t: categoryName(id), s: tr("September actual spending"), amt: m(value), route: 'category:' + id })).join('')}${other.length ? row({ t: tr("Other"), s: msg('otherCategoryCount', {count:other.length}), amt: m(otherTotal), route: 'flow-other' }) : ''}${row({ key: 'flow:difference', t: tr("Difference"), s: tr("Income minus actual expense"), amt: m(src.diff, 'EUR', { sign: true }) })}</div><p>${tr("Category totals and the difference use the same period. Records do not link an income source to a spending category.")}</p></div>`;
@@ -6117,7 +6126,7 @@ function privateScreen() {
   if (S.screen === 'capital') return privateCapital();
   if (S.screen === 'overview') return privateOverview();
   const names = S.screen === 'capital' || S.screen === 'overview' ? D.accounts.map((x) => x.n) : S.screen === 'planning' ? D.upcoming.map((x) => x.n) : S.screen === 'transactions' ? filteredRecords().map((x) => x.title) : [];
-  return `<div class="lead">${trow(T(S.screen), S.screen === 'capital' ? asof(fixtureDate('24 Sep')) : stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div>${S.screen === 'transactions' ? `${capHtml(`${tr('Difference')} · ${dateRange(1, TODAY.d)}`)}` : ''}<p class="private-note">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p>${S.screen === 'overview' && UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? (UI.flow === 'Flow' ? hiddenFlowChart() : hiddenCashChart()) : ''}</div>${recNoticeMarkup()}${S.screen === 'transactions' ? `<div class="rec-tools">${recordSearchBar()}${recordFilters()}</div>` : ''}<div class="page">${S.screen === 'analytics' && ST.space === 'personal' ? privateAnalytics() : ''}${S.screen === 'transactions' ? recSelectBar() : ''}${S.screen === 'transactions' && !names.length ? `<p class="private-note">${tr("No matching records. Amount matching is off while amounts are hidden.")}</p>` : ''}${S.screen === 'transactions' ? recPrivateRows(names) : names.map((name) => row({ t: esc(name), s: tr("Amounts are hidden"), route: 'private-detail' })).join('')}${S.screen === 'transactions' ? recBatchBar() : ''}</div>`; /* LANE:records: names and words only; Select mode keeps its checkboxes */
+  return `<div class="lead">${rootTrow(T(S.screen), S.screen === 'capital' ? asof(fixtureDate('24 Sep')) : stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div>${S.screen === 'transactions' ? `${capHtml(`${tr('Difference')} · ${dateRange(1, TODAY.d)}`)}` : ''}<p class="private-note">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p>${S.screen === 'overview' && UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? (UI.flow === 'Flow' ? hiddenFlowChart() : hiddenCashChart()) : ''}</div>${recNoticeMarkup()}${S.screen === 'transactions' ? `<div class="rec-tools">${recordSearchBar()}${recordFilters()}</div>` : ''}<div class="page">${S.screen === 'analytics' && ST.space === 'personal' ? privateAnalytics() : ''}${S.screen === 'transactions' ? recSelectBar() : ''}${S.screen === 'transactions' && !names.length ? `<p class="private-note">${tr("No matching records. Amount matching is off while amounts are hidden.")}</p>` : ''}${S.screen === 'transactions' ? recPrivateRows(names) : names.map((name) => row({ t: esc(name), s: tr("Amounts are hidden"), route: 'private-detail' })).join('')}${S.screen === 'transactions' ? recBatchBar() : ''}</div>`; /* LANE:records: names and words only; Select mode keeps its checkboxes */
 }
 const sheetValue = (value) => typeof value === 'function' ? value() : value;
 /* R2F-27: a short sheet keeps its content height: the explanation of an unavailable method, and the result of an import or an export that opened on its own (a level of the Settings stack keeps the shared large detent) */
@@ -6287,7 +6296,7 @@ function handleAction(action, el) {
     group?.focus({preventScroll:true});
     return;
   }
-  if (action === 'search') { UI.searchDraft = UI.query; showSheet(() => 'Search records',() => `<label>${msg('searchLabel', {amount:hiddenAmounts ? '' : S.lang === 'ru' ? ', или сумме' : ', or amount'})}<input id="search-query" value="${esc(UI.searchDraft ?? UI.query)}" maxlength="80" autocomplete="off"></label><p>${tr(hiddenAmounts ? 'Amount matching is off while amounts are hidden.' : 'Amounts match in EUR and in the original currency.')}</p><div class="preview-actions">${actionButton('Search', 'apply-search')}</div>${recSearchExtras()}`, true); return; } /* LANE:records: recent searches */
+  if (action === 'search') { UI.searchDraft = UI.query; showSheet(() => 'Search records',() => `<label>${msg('searchLabel', {amount:hiddenAmounts ? '' : S.lang === 'ru' ? ', или сумме' : ', or amount'})}<input id="search-query" value="${esc(UI.searchDraft ?? UI.query)}" maxlength="80" autocomplete="off"></label><p>${tr(hiddenAmounts ? 'Amount matching is off while amounts are hidden.' : 'Amounts match in EUR and in the original currency.')}</p><div class="preview-actions">${actionButton('Search', 'apply-search')}</div>${recSearchExtras()}`, true, null, { key: 'root-search' }); return; } /* LANE:records: recent searches; the mounted sheet simulates active Search visibility */
   if (action === 'apply-search') { UI.query = document.getElementById('search-query').value.trim(); UI.searchDraft = null; UI.sheet = null; render(); return; }
   if (action === 'clear-search') { UI.query = ''; UI.filters = {}; render(); return; }
   if (action.startsWith('filter:')) { const key = action.slice(7); const options = [...new Set(D.monthActual.map((r) => recordField(r, key)))]; showSheet(() => msg('filterTitle', {field:S.lang === 'ru' ? tr(key) : key.toLowerCase()}),() => `<div class="preview-actions">${actionButton(msg('filterAny', {field:S.lang === 'ru' ? tr(key) : key.toLowerCase()}), 'set-filter:' + key + ':')}${options.map((x) => actionButton(filterLabel(key, x), 'set-filter:' + key + ':' + x)).join('')}</div>`, true, el); return; }
@@ -6680,7 +6689,7 @@ function renderNotes() {
     ['upcoming-runway', 'Upcoming runway', !!document.querySelector('.runway'), 'On Overview the Upcoming block draws the next 14 days as one row of the calendar tiles above its three rows: a 26 pt wide tile with the category tint, a disc, a +N count, and the day number, and the weekday initial above it. The runway is not a control and has one text label that lists every day with an item. It shows only under Overview Upcoming · 14-day runway; the default is the compact list of DESIGN.md section 4.'],
     ['motion-timing', 'Motion timings and the selection bounce', !prefersReducedMotion(), 'The durations (0.12, 0.2, 0.35, and 0.45 s), the 250 ms hold before a scrub, and a selection overshoot of about 1 % of the travel are review values. DESIGN.md section 10 names only about 0.2 s for show and a bounce of about 0.1, and it claims no approved timing constants. The native values need a check on a real screen.'],
     ['hero-size', '48 pt lead hero', S.size === 'L' && !hiddenAmounts && !!document.querySelector('.scroll .hero:not(.hero-state)'), 'DESIGN.md §2: a 48 pt hero on a lead sheet and 34 pt on a card in the page; both scale with the Large Title style.'],
-    ['space-avatar', 'Space avatar', true, 'DESIGN.md §3: the leading space avatar opens Settings on every root; the large-title space subtitle opens the quick space menu.'],
+    ['space-avatar', 'Space avatar', true, 'DESIGN.md §3: the leading space avatar opens Settings on every root; the first content/List header below the large title opens the quick space menu; the inline subtitle is plain text.'],
     ['space-monogram', 'Space monogram details', true, 'The neutral disc, first grapheme (two or three letters for duplicate initials), and current-space tint ring are review details. The accepted avatar route does not accept these details.'],
   ];
   document.getElementById('notes').innerHTML = `<h2>Shown · this HTML template</h2><p>${esc(NOTES[S.screen])}</p>
@@ -6688,7 +6697,7 @@ function renderNotes() {
     <p>The root view, hidden state, missing-period state, and any open preview can change what is displayed. These notes describe HTML content and routes, not browser or native acceptance.</p>
     <h2>Shown · visual structure</h2>
     <p><b>Lead sheet.</b> The default arrangement uses a solid grouped-background lead surface with nominal 38 pt bottom corners, followed by plain sections with inset hairlines. This CSS surface does not establish native rendering of the summary card.</p>
-    <p><b>Title row.</b> The CSS template places the large title, space menu, and period control together. Scroll classes switch to an inline title; native navigation behavior is unrun.</p>
+    <p><b>Title row.</b> The CSS template keeps the title and period control in one row, then places the space Menu in the first content header. Scroll classes switch to a plain inline title and space subtitle. Transactions hides the header while its Search sheet is mounted; this simulates native Search visibility. Native header geometry and navigation behavior require separate checks.</p>
     <p><b>Settings.</b> The avatar opens one sheet: the active space (with New space and Join only in the Persisted spaces review scenario, DESIGN.md §3), Hide amounts and the lock, the sync status, then rows grouped by the DESIGN.md §12 scopes (this space; you in this space; you on all spaces) and Help. Each row pushes a level with Back. The Flows panel starts first-launch setup, locks the app, and selects the setup save result and the sync state. Nothing is saved and no service is called.</p>
     <p><b>Tracks and strips.</b> Quantities use a neutral ink fill on a neutral rounded track: the Transactions day bar, the Subscriptions and Capital share tracks, and the Capital balance bar. Category and content colors stay on the category strip, the category rows, and the envelope bar. Hidden mode keeps the tracks and hides the fills, the labels, and the percent text. A fill never carries meaning alone: the amount, the share, or the key beside it says the same in words.</p>
     <p><b>Flow diagram.</b> Flow draws a 14 pt Income capsule in the positive color on the left and, on the right, 14 pt capsules for the four largest categories in their category colors, Other in the neutral gray, and Difference in the ink, with heights proportional to the amounts (8 pt at least) and 4 pt gaps. Flat bands in the neutral track color join the pooled Income node to every right node: no gradient, no fade, and no band from an income source to a category. Each label is a 44 pt button in the system font with the name and the amount; a thin leader joins a label to its node. The header states the Income and Expense totals. The group reads as one summary sentence and the nodes follow in order (each category, Other, Difference). Show as list opens the exact list. Hidden mode keeps neutral tracks and hides the bands and the amounts.</p>
@@ -8403,7 +8412,7 @@ const stResult = (title, text) => stOpenSheet(() => tr(title), () => `<div class
 
 /* ===== A space without records: the lead names the space and puts the next action in place (DESIGN.md §13 "No transactions", §4 space change) ===== */
 function stCapitalScreen(sp) { /* the accounts that the person added to this space; the balances are the opening balances */
-  return `<div class="lead">${trow(T('capital'), '')}</div><div class="page">${sec({ title: 'Accounts', chev: false, right: recCapitalRight(sp), body: `<div class="rows">${recAccountRows(sp)}</div>` })}</div>`; /* LANE:records: the order, the units, and the total; R3B-16: the toolbar holds the one Add account action, and the total shows from two accounts */
+  return `<div class="lead">${rootTrow(T('capital'), '')}</div><div class="page">${sec({ title: 'Accounts', chev: false, right: recCapitalRight(sp), body: `<div class="rows">${recAccountRows(sp)}</div>` })}</div>`; /* LANE:records: the order, the units, and the total; R3B-16: the toolbar holds the one Add account action, and the total shows from two accounts */
 }
 function stSpaceScreen() {
   const sp = stSpace(); if (S.screen === 'capital' && stAccts(sp).length) return stCapitalScreen(sp);
@@ -8411,7 +8420,7 @@ function stSpaceScreen() {
   const name = stName(sp), kind = S.screen === 'capital' ? 'Accounts' : S.screen === 'planning' ? 'Plans' : 'Records', rw = !isReadOnly();
   const body = !rw ? tr('Ask the owner for edit access.') /* the status line under the space label already says read-only and the role (R2F-07) */ : sp.shared ? msg('stEmptyShared', { space: name }) : msg('stEmptyPrivate', { space: name });
   const acts = rw ? (S.screen === 'capital' ? actCapsule(tr('Add account'), 'add-account') : actCapsule(T('add'), 'add')) + (['overview', 'transactions'].includes(S.screen) ? actCapsule(tr('Import a bank file'), 'st-na:Import a bank file') : '') : ''; /* the toolbar Add stays the one prominent action; Members lives in More and Settings */
-  return `<div class="lead">${trow(T(S.screen), '')}<div class="st-empty"><span class="ei">${sf(sp.shared ? 'person.2' : 'tray')}</span><h2>${esc(msg('stEmpty' + kind, { space: name }))}</h2><p>${esc(body)}</p>${stFresh(sp) ? `<p>${esc(msg('stFreshAcct', { name: ST.personalSetup.name, type: tr(ST_TYPES[ST.personalSetup.type]), amount: fmt(ST.personalSetup.balance, ST.personalSetup.cur) }))}</p>` : ''}${acts ? `<div class="acts">${acts}</div>` : ''}</div></div>`;
+  return `<div class="lead">${rootTrow(T(S.screen), '')}<div class="st-empty"><span class="ei">${sf(sp.shared ? 'person.2' : 'tray')}</span><h2>${esc(msg('stEmpty' + kind, { space: name }))}</h2><p>${esc(body)}</p>${stFresh(sp) ? `<p>${esc(msg('stFreshAcct', { name: ST.personalSetup.name, type: tr(ST_TYPES[ST.personalSetup.type]), amount: fmt(ST.personalSetup.balance, ST.personalSetup.cur) }))}</p>` : ''}${acts ? `<div class="acts">${acts}</div>` : ''}</div></div>`;
 }
 
 /* ===== App lock: a solid cover that keeps the requested destination (DESIGN.md §3 system surfaces, §12) ===== */
@@ -8847,7 +8856,7 @@ Object.assign(ACTION_HANDLERS, {
     s.step += 1; if (s.step === 3 && hiddenAmounts && !s.failed) s.balance = ''; render(); document.querySelector('.st-setup h1')?.focus?.();
   },
 });
-/* The space subtitle opens the quick switcher; the menu aligns with the leading edge of its control. */
+/* The root List header opens the quick switcher; detail pages retain their existing context menu. */
 MENUS.space = () => [ST.spaces.map((x) => ({ label: stName(x), raw: true, icon: x.id === ST.space ? 'checkmark' : x.shared ? 'person.2' : 'person.crop.circle', checked: x.id === ST.space, action: 'st-switch:' + x.id })), ...(stPersist() ? [[mi('New space', 'plus', 'st-new'), mi('Join with an invitation', 'link', 'st-join')]] : []), [mi('Settings', 'gearshape', 'st-open')]];
 /* Review panel: flows that start outside the normal root screens. */
 const stPanelMarkup = (b) => `<h2>Spaces</h2><div class="opt">${b(!stPersist(), 'One space (current rule)', 'spaces:one')}${b(S.spaces === 'persisted', 'Persisted spaces (later change)', 'spaces:persisted', 'prop')}${b(S.spaces === 'records', 'Persisted spaces with records (Family)', 'spaces:records', 'prop')}</div><p class="credits">DESIGN.md §3: while spaces do not persist, the space menu lists the active space and Settings, with no switching, New space, or Join. The persisted scenario shows the Home space and the create, join, switch, member, and invitation flows of the later change.</p><h2>Flows</h2><div class="opt">${b(!!ST.setup, 'First-launch setup', 'st:setup')}${b(ST.lock.locked, 'Lock the app', 'st:lock')}${b(false, 'Leave the app', 'st:leave')}${ST.lock.on && ST.lock.after !== 'immediately' ? b(false, 'Return ' + ST_AFTER[ST.lock.after].toLowerCase(), 'st:return') : ''}${b(false, "What's new after update", 'st:whatsnew')}</div><p class="credits">Leave the app locks it at once when the lock is on and set to Immediately. With a timed setting, Leave keeps the app open and Return shows the lock as if the delay passed. No timers run in this preview.</p><p class="credits">${stWhatsNewSkip() ? 'What\'s new is skipped: ' + stWhatsNewSkip() + '.' : 'What\'s new opens the update sheet with a version title and Done. It is skipped during setup, the lock, and an entry draft.'}</p>
@@ -10755,7 +10764,7 @@ const recSpaceGroups = (sp) => recLiveGroups().filter((g) => !g.demo && g.space 
 const recSpaceHas = (sp) => S.screen === 'planning' ? recSpacePlans(sp).length > 0 || p1SpaceHas(sp) || !!(UI.notice?.p1 && BUD.last?.key===budKey(sp)) /* LANE:budget */ : recSpaceShows() && (recSpaceRecords(sp).length > 0 || recSpaceGroups(sp).length > 0);
 function recSpacePlanning(sp) {
   const items = recPlanItems((p) => p.space === sp.id && !p.demo).sort((a, b) => upcomingISO(a).localeCompare(upcomingISO(b)));
-  return `<div class="lead">${trow(T('planning'), '')}${budSpaceLead(sp)}</div><div class="page">${p1NoticeMarkup()}${sec({ title: 'Upcoming', chev: false, right: `<small>${tr('· 14 days')}</small>`, body: items.length ? `${plannedCap()}<div class="rows">${items.map((u) => upRow(u)).join('')}</div>` : `<p class="private-note">${tr('No planned payment on this day.')}</p>` })}${p1SpaceBlocks(sp)}</div>`; /* LANE:budget: the notice and the blocks that P1 lanes register */
+  return `<div class="lead">${rootTrow(T('planning'), '')}${budSpaceLead(sp)}</div><div class="page">${p1NoticeMarkup()}${sec({ title: 'Upcoming', chev: false, right: `<small>${tr('· 14 days')}</small>`, body: items.length ? `${plannedCap()}<div class="rows">${items.map((u) => upRow(u)).join('')}</div>` : `<p class="private-note">${tr('No planned payment on this day.')}</p>` })}${p1SpaceBlocks(sp)}</div>`; /* LANE:budget: the notice and the blocks that P1 lanes register */
 }
 
 /* ----- copy ----- */
@@ -15361,7 +15370,7 @@ function budEmptyPlanning(hidden = false) { /* the Personal demo screen without 
   if (BUD.by.personal !== null) return null;
   const rw = !isReadOnly();
   const empty = `<div class="st-empty"><span class="ei">${sf('tray')}</span><h2>${esc(tr('No budget yet'))}</h2><p>${esc(tr(rw ? 'Set a limit for a category. Spending, pace and envelopes follow your records.' : 'This space has no budget.'))}</p>${rw ? `<div class="acts">${actCapsule('Set a budget', 'bud-open', { icon: 'pencil', prominent: true })}</div>` : `<p>${esc(stLimitLine())}</p>`}</div>`;
-  return `<div class="lead">${trow(T('planning'), stepper('Sep 2026', { last: true }))}${empty}</div><div class="page">${p1PlanningBlocks({ env: '', upcoming: hidden ? plHiddenUpcomingBlock() : plUpcomingBlock(), subs: plSubsBlock(hidden ? { chev: false } : {}), goal: hidden ? '' : plGoalBlock(), hidden })}</div>`;
+  return `<div class="lead">${rootTrow(T('planning'), stepper('Sep 2026', { last: true }))}${empty}</div><div class="page">${p1PlanningBlocks({ env: '', upcoming: hidden ? plHiddenUpcomingBlock() : plUpcomingBlock(), subs: plSubsBlock(hidden ? { chev: false } : {}), goal: hidden ? '' : plGoalBlock(), hidden })}</div>`;
 }
 const budIncludedText = () => esc(msg('budIncluded', { names: new Intl.ListFormat(S.lang === 'ru' ? 'ru' : 'en-US', { style: 'long', type: 'conjunction' }).format(D.envelopes.map((e) => S.lang === 'ru' ? '«' + tr(e.n) + '»' : tr(e.n))) }));
 const budScopeAction = () => `<div class="preview-actions">${actionButton('Budget periods','bud-periods')}${isReadOnly()?'':actionButton('Edit budget', 'bud-open')}</div>`;
@@ -15736,7 +15745,7 @@ function budPace(r){
 const budCatStyle=cat=>{const c=recCatById(cat);return c?.color?'--cc:var(--c-'+esc(c.color)+')':cc(cat);};
 function budEnvelopeRows(r,hidden=false){const coverage=r.mode==='cash'?budCoverage():[];return `<div class="rows">${r.env.map(e=>{const g=coverage.find(g=>g.index===r.index&&g.target===e.id),unfunded=(g?.unfundedCash||0)+(g?.unfundedCard||0);return row({lead:recLead({category:e.cat,catId:CAT[e.cat]?null:e.cat,space:ST.space}),t:esc(e.name),s:hidden?tr('Amounts are hidden'):msg('envelopeSpent',{spent:recFmt(e.spent),limit:recFmt(e.capacity)}),amt:hidden?m(0):m(e.remaining/100),chev:r.mode==='cash'&&!isReadOnly(),route:r.mode==='cash'&&!isReadOnly()?'bud-fund:'+e.id:undefined,extra:hidden?'<div class="mini"></div>':mini(e.capacity>0?e.spent/e.capacity:0,{over:e.spent>e.capacity,cc:budCatStyle(e.cat)}),action:!hidden&&!isReadOnly()&&(unfunded>0||r.mode==='limit'&&e.remaining<0)?`<button type="button" class="btn-mini act-shape" data-action="${r.mode==='cash'?'bud-move:'+e.id:'cover:'+e.cat}">${esc(tr('Cover'))}</button>`:''});}).join('')}</div>`;}
 function budLeadContents(r,hidden=false){return `${budPeriodNav(r)}${hidden?plHiddenHero():hero(r.remaining/100)}${capLine([{ html: esc(tr('Remaining')) }, { html: `${esc(tr(budModeNames[r.mode]))}<button type="button" class="info" data-action="budget-scope" aria-label="${esc(tr('Budget scope'))}">${sf('info.circle')}</button>` }])}${hidden?`<p class="sent-hidden">${esc(tr('Amounts are hidden'))}</p>`:`<div class="figs"><div class="f"><div class="k">${esc(tr(r.mode==='cash'?'Assigned in this period':'Starting allocation'))}</div><div class="v">${recFmt(r.mode==='cash'?r.capacity:r.env.reduce((n,e)=>n+e.stated,0))}</div></div><div class="f"><div class="k">${esc(tr('Spent so far'))}</div><div class="v">${recFmt(r.spent)}</div></div></div>`}${budPace(r)}`;}
-function budPlanningBody(hidden=false){const r=budRead();if(!r)return '';const env=sec({title:'Envelopes',body:budEnvelopeRows(r,hidden)})+budFundingControls(r);return `<div class="lead">${trow(T('planning'),'')}${budLeadContents(r,hidden)}</div><div class="page">${p1PlanningBlocks({env,upcoming:hidden?plHiddenUpcomingBlock():plUpcomingBlock(),subs:plSubsBlock({chev:!hidden}),hidden})}</div>`;}
+function budPlanningBody(hidden=false){const r=budRead();if(!r)return '';const env=sec({title:'Envelopes',body:budEnvelopeRows(r,hidden)})+budFundingControls(r);return `<div class="lead">${rootTrow(T('planning'),'')}${budLeadContents(r,hidden)}</div><div class="page">${p1PlanningBlocks({env,upcoming:hidden?plHiddenUpcomingBlock():plUpcomingBlock(),subs:plSubsBlock({chev:!hidden}),hidden})}</div>`;}
 const budPlanningBase=screenPlanning,budPrivateBase=privatePlanning;
 screenPlanning=()=>budGet()&&!budSimple()?budPlanningBody():budPlanningBase();
 SCREENS.planning[3]=screenPlanning;

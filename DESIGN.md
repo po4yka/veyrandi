@@ -260,10 +260,17 @@ items stay monochrome. When the sidebar is an overlay, as in portrait, a scrim d
 the content behind it, and a tap on the scrim closes the sidebar.
 
 **Owner decision (2026-10-08):** the leading space avatar opens Settings on every
-root. The space name is the subtitle of the large title, and the subtitle opens a
-space menu. While spaces do not persist, the menu lists the active space with a
+root. While spaces do not persist, the space menu lists the active space with a
 checkmark and a Settings command. The app shows no space switching, New space,
 Join, or disabled placeholder until a later change makes spaces persist.
+
+**Owner decision (2026-10-16):** place the space-name Menu in a native scroll
+header directly below the system large title. List roots use a native section
+header; Overview keeps its existing scroll composition. Keep a target of at least
+44 by 44 points, the selected current space, and Settings. The collapsed native
+navigation bar shows the plain space name. Active Transactions Search hides only
+the Menu; app-provided content, including the example banner and its exit, stays
+available.
 
 **Design default:** when spaces persist, a space screen uses the Personal
 compositions over the records of that space. It shows only the blocks that its

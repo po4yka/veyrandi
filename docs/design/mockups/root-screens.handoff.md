@@ -309,7 +309,7 @@ on iPad remain unrun.
 
 Every root screen now has a glass avatar with the space monogram at the leading
 toolbar edge. It opens one Settings sheet, the "consistent account or space menu"
-of DESIGN.md §3. The space subtitle under the large title opens the space menu
+of DESIGN.md §3. The native scroll header below the large title opens the space menu
 that aligns with its leading edge. Since 2026-10-12 the default menu lists the
 active space with a checkmark and Settings only (DESIGN.md §3, owner decision
 2026-10-08); the switcher with New space and Join is the Persisted spaces review
@@ -330,7 +330,7 @@ destination. Research media and product names stay out of the repository.
 | HTML surface | Native candidate | First check |
 | --- | --- | --- |
 | Space avatar on every root toolbar | Leading ToolbarItem Button with the space monogram; accessibility label "Settings and spaces · Personal" | The label names the current space; Close returns focus to the avatar |
-| Space subtitle menu | navigationSubtitle with a Menu: spaces with a checkmark, New space, Join, Settings | Selecting a space closes Settings, empties the old content at once, and resets every scroll position (§4) |
+| Space header menu | NativeRootHeader in native scroll content; current space with a checkmark and Settings | The owner approved the native header placement on 2026-10-16. New space, Join and switching remain absent until spaces persist. Transactions Search hides only Menu, not the app-provided example banner. |
 | Settings sheet | Large sheet with a NavigationStack and a Form | Sections in order: spaces; Hide amounts and the lock; This space · name; You in name; You · all spaces (Sync and backup is its first row, because backup, sync, and connections belong to the person on all spaces, DESIGN.md §12; its second line shows the sync status); Help |
 | Scope pages | NavigationLink destinations with Toggle, Picker (inline), and LabeledContent | A switch row is one control with role switch; a choice row is a radio in a radiogroup |
 | Appearance, Language and region | Picker rows that write the person-wide settings | Theme and palette change the app at once; System follows the iPhone appearance (the preview reads `prefers-color-scheme`, and the review panel Appearance keys set the theme radio); Slate is the accepted default and the first palette row (2026-10-13); language and week start follow the review keys |
@@ -3290,6 +3290,19 @@ Sources: DESIGN.md section 7 (owner decisions 2026-10-16), `docs/product-decisio
 The short chart labels describe a money difference from uniform spending pace. Russian now uses “{value} сверх темпа” and “{value} ниже темпа”. The over-limit spoken description also uses “{ahead} сверх равномерного темпа”. English, amounts, calculations, and other translations are unchanged.
 
 The regression checks above, below, on-pace, and over-limit source records in English and Russian at normal and larger text sizes. It distinguishes the original €187.72 pace difference from the €107.72 limit overshoot. In the isolated candidate, the two-method test first failed eight Russian subcases, then passed after only these three messages changed. The same two tests passed on the composed Main HTML in 2.063 seconds. An earlier frozen-candidate source check passed 2,966 Python tests and its package tests. The original virtual-clock batch retains all 32 captures and its two settled-motion failures; the later diagnostic failures are also preserved. On 2026-10-17 the current combined HTML (32ea222f…) passed the corrected normal-clock pinned runtime 155.0.8059.79 matrix: 32/32 compact 375pt states in 153.955s, EN/RU, L/xxL, light/dark, and all four pace cases. The original 2400ms finite-settlement and 4000ms load-window bounds remain; no app animation is changed. All actual browser exits were 0, all private profiles were removed and all 19 input guards remained unchanged. The complete caption glyphs fit their annotation, chart and unobscured viewport. Exact figures, 30.00 above/120.00 below/on-pace and 187.72 pace lead versus 107.72 limit overshoot passed; the spoken over-limit relation also passed. Both raw audits retain zero findings for these 32 states. The render worker inspected all 32 screens; the parent independently reviewed all 32 through four montages and six full-size originals, finding no new affected-caption/chart clipping, monetary ambiguity or layout inconsistency. Artifacts are in managed `.local-output/render-realclock-matrices-corrected/pace/realclock-run-1/`. This is simulated mockup evidence, not native or full-app acceptance.
+
+## Native root header composition (2026-10-16)
+
+The owner approved a native scroll header below the system large title. The HTML places one space command after each root title. The native candidate uses NativeRootHeader to compose SpaceMenu with optional app-provided content. List roots use a Section header; Overview keeps its current ScrollView and financial blocks. The collapsed navigation bar must keep the plain space subtitle.
+
+The native candidate keeps the existing nativeRootHeader value as optional app content, including the isolated example banner, and reads it below the root boundary. During Transactions Search only SpaceMenu must disappear; the example exit must remain available. Closing Search must restore the Menu. Native Search retention is still failing and is not accepted by the HTML simulation.
+
+The native menu still exposes one checked current space and Settings. It does not implement the mockup's later switching, New space, or Join commands. Required validation retains the four original Menu geometry and semantic-audit cases, including all eight symmetric probes, then checks all roots, demo/search preservation and regular width. The isolated structural checks do not prove native interaction, geometry, contrast, or visual acceptance. Current native renders and the composed gates remain pending.
+
+The five-method DOM regression failed fifty-three missing-header assertions before the HTML change, then passed unchanged in 3.886 seconds. It covers all five roots in default, hidden, empty, long-name and shared states, Search close/restoration, the checked-space and Settings commands, and retained pushed-page context. On 2026-10-17 the same five methods passed against the current combined HTML in 7.677 seconds; all four guarded inputs stayed unchanged. The earlier scoped Header render completed 62 states and passed independent review. That frozen render is historical evidence, not a current native result. The later full source check failed on two browser-test workers before reaching Swift checks; the browser-budget assertion was fixed separately. Full source and native acceptance remain open in fix-native-root-header-composition/evidence.md.
+
+The header trigger keeps a 44-point target. Menu command rows use native iOS sizing. The iOS 27 probe measured 42 points; the shared mockup Menu keeps that height, as required by DESIGN.md. Raw small-target findings for those native rows remain visible and are intended. This exception does not apply to the header trigger or the strict native geometry probes.
+
 
 ## Capital: separate snapshot targets (2026-10-17)
 

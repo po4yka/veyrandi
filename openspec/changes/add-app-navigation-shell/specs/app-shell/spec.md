@@ -4,6 +4,8 @@
 
 Define the native application shell of Veyrandi. In this repository, the app shell is the container, the toolbar and menus, the sheet hosts, and the privacy cover that this specification defines. A root is the first screen of one destination. The earlier home screen no longer exists. The shell covers the five root destinations, the iPhone and iPad container, and navigation state for each destination. It covers the Add and Settings sheets, the Search and Ask AI entries, and app-wide display privacy. The shell hosts later feature screens. It does not claim any financial feature.
 
+> Placement supersession (2026-10-16): Only the placement clauses and placement-specific scenario wording of “Active space is visible”, “Root toolbar”, and “Space menu” below are superseded by the complete MODIFIED requirements in [fix-native-root-header-composition](../../../fix-native-root-header-composition/specs/app-shell/spec.md), following the owner-approved native header decision in DESIGN.md. Other clauses and scenarios remain unchanged. The earlier placement wording is retained for historical context.
+
 ## ADDED Requirements
 
 ### Requirement: Five root destinations
