@@ -22,3 +22,10 @@ Overview's accessible monetary text SHALL name the currency in full in the selec
 - **THEN** estimated money keeps the localized approximation qualification
 - **AND** unavailable text does not become a zero amount
 - **AND** hidden text contains neither an amount nor a currency value
+
+#### Scenario: Currency-name punctuation survives sign normalization
+
+- **WHEN** an English spoken BAM amount is positive or negative and requests an explicit sign
+- **THEN** the spoken numeric sign is `+` or U+2212 respectively
+- **AND** the complete localized currency name retains its original `Bosnia-Herzegovina` hyphen
+- **AND** sign normalization does not replace punctuation inside currency names

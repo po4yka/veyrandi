@@ -60,7 +60,7 @@ struct Localizer {
     /// The same exact amount with a full localized currency name for accessibility.
     func spokenMoney(_ money: Money, signed: Bool = false) -> String {
         money.amount.decimalValue.formatted(moneyStyle(money.currency, signed: signed).presentation(.fullName))
-            .replacingOccurrences(of: "-", with: "\u{2212}")
+            .replacingOccurrences(of: "-", with: "\u{2212}", options: .anchored)
     }
 
     private func moneyStyle(_ currency: Currency, signed: Bool) -> Decimal.FormatStyle.Currency {

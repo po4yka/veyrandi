@@ -24,4 +24,14 @@ struct NativeSpokenMoneyTests {
         #expect(localizer.spokenMoney(money, signed: signed) == spoken)
         #expect(localizer.money(money, signed: signed) == visible)
     }
+
+    @Test(arguments: [
+        ("12.34", "+12.34 Bosnia-Herzegovina convertible marks"),
+        ("-12.34", "−12.34 Bosnia-Herzegovina convertible marks"),
+    ])
+    func currencyNameRetainsItsHyphen(amount: String, spoken: String) throws {
+        let localizer = Localizer(locale: Locale(identifier: "en_US"))
+        let money = try Money(amount, currency: Currency(code: "BAM"))
+        #expect(localizer.spokenMoney(money, signed: true) == spoken)
+    }
 }

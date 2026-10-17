@@ -11,3 +11,7 @@ The public red is the existing installed-app semantic audit, with its original t
 ## Risks / Trade-offs
 
 Full currency names depend on Foundation locale data. Keep observed supported-runtime strings as regression expectations and retain native validation. The separate navigation warning and Budget contrast finding remain open; neither is waived by this change.
+
+## Currency-name punctuation
+
+Spoken sign normalization applies only to a leading numeric minus. It must not rewrite hyphens inside Foundation's full currency name. Add positive and negative signed English BAM examples at the public Localizer boundary before changing the formatter. Preserve the original ten cases and all visible formatting.
