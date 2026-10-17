@@ -20,4 +20,5 @@
 
 - [x] 4.1 Integrate current main, validate the combined tree, commit, upload LFS objects, and publish main.
 - [x] 4.2 Back up refs and worktree state, rehearse a full-history conversion, and verify byte identity and all maintained heads.
-- [ ] 4.3 Publish only inventoried rewritten heads with atomic explicit leases; verify a fresh remote clone, LFS hydration, and hosted checks.
+- [x] 4.3 Publish only inventoried rewritten heads with atomic explicit leases; verify a fresh remote clone and complete LFS hydration.
+- [ ] 4.4 Obtain hosted acceptance after the account billing and runner checkout/setup blockers are resolved; do not treat local validation as green hosted CI.
