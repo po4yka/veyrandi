@@ -13,9 +13,10 @@ When a change adds a reusable native view for a mockup element, add a row in the
 | --- | --- | --- | --- |
 | Five-tab bar, region "tab bar" (`.tabbar`) and the iPad sidebar | `AppShell` | `Sources/VeyrandiUI/Shell/AppShell.swift` | One `TabView` with `.sidebarAdaptable`; system Liquid Glass. Do not rebuild the CSS bar. |
 | Navigation stack of a root and its pushed pages (`PAGES`) | `DestinationStack` | `Sources/VeyrandiUI/Shell/DestinationStack.swift` | A pushed page is a route in the shell state, not a CSS page. |
-| Large title and space subtitle (`.spacebtn`, `data-action="space"`) | `RootChrome` | `Sources/VeyrandiUI/Chrome/RootChrome.swift` | Applies the title, the subtitle, and the root toolbar. |
+| System large title and root chrome | `RootChrome` | `Sources/VeyrandiUI/Chrome/RootChrome.swift` | Applies the large title and root toolbar. |
+| Root space header (`.spacebtn`, `data-action="space"`) | `NativeRootHeader` | `Sources/VeyrandiUI/Chrome/RootChrome.swift` | Native Section header for List roots; natural header in Overview. Keeps app-provided content independent of Menu visibility during Transactions Search. |
 | Space menu under the title | `SpaceMenu` | `Sources/VeyrandiUI/Chrome/SpaceMenu.swift` | |
-| Root toolbar (`.tb glass`) | `RootToolbar` | `Sources/VeyrandiUI/Chrome/RootToolbar.swift` | Avatar, context item, More, and Add. |
+| Root toolbar (`.tb glass`) | `RootToolbar` | `Sources/VeyrandiUI/Chrome/RootToolbar.swift` | Avatar, context item, More, Add, and the plain collapsed space subtitle. |
 | Space avatar (`.tb glass avatar`) | `SpaceAvatarButton` | `Sources/VeyrandiUI/Chrome/SpaceAvatarButton.swift` | Draws `SpaceMonogram`. |
 | Space monogram disc | `SpaceMonogram` | `Sources/VeyrandiUI/Chrome/SpaceMonogram.swift` | The mockup's uppercased monogram is a known defect. |
 | Add button (`.tb add`, `data-action="add"`) | `AddButton` | `Sources/VeyrandiUI/Chrome/AddButton.swift` | |

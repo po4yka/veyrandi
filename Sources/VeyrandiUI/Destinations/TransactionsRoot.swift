@@ -5,7 +5,6 @@
     /// Searches the current accepted space. Navigation retains the query and every applied filter.
     struct TransactionsRoot: View {
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.nativeRootHeader) private var rootHeader
         @Environment(ShellState.self) private var shell
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
@@ -18,7 +17,7 @@
 
         var body: some View {
             List {
-                if let rootHeader { rootHeader }
+                NativeRootHeader(isSearchPresented: isSearchPresented)
                 Section {
                     selectionActions
                     if hidden && isSearchPresented {

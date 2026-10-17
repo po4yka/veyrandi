@@ -20,7 +20,6 @@
 
     struct NativeOverviewScreen: View {
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.nativeRootHeader) private var rootHeader
         @Environment(ShellState.self) private var shell
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.nativeOverviewContentSession) private var content
@@ -71,7 +70,7 @@
         var body: some View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
-                    if let rootHeader { rootHeader }
+                    NativeRootHeader(placement: .scroll)
                     monthPicker
                     if content?.failed == true {
                         recovery

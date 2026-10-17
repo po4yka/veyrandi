@@ -4,6 +4,7 @@
     /// The toolbar of every root: the space avatar, the context item, the More menu, and Add. The space menu sits
     /// under the large title.
     struct RootToolbar: ToolbarContent {
+        @Environment(ShellState.self) private var state
         let destination: RootDestination
         /// The presentation state of the search field of the root. Only Transactions has a field.
         let isSearchPresented: Binding<Bool>
@@ -22,8 +23,8 @@
             ToolbarItem(placement: .topBarTrailing) {
                 AddButton(destination: destination)
             }
-            ToolbarItem(placement: .largeSubtitle) {
-                SpaceMenu()
+            ToolbarItem(placement: .subtitle) {
+                Text(verbatim: state.space.name)
             }
         }
     }

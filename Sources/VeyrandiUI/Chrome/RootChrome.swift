@@ -2,19 +2,50 @@
     public import SwiftUI
     import UIKit
 
-    /// The chrome that every root shares: the large title of the destination, the space name as subtitle, and the
-    /// root toolbar.
+    /// Required space command plus optional app content, owned below each root's environment boundary.
+    struct NativeRootHeader: View {
+        enum Placement { case list, scroll }
+        var placement: Placement = .list
+        var isSearchPresented = false
+        @Environment(\.nativeRootHeader) private var rootHeader
+
+        var body: some View {
+            Group {
+                if !isSearchPresented {
+                    if placement == .list {
+                        Section {
+                            EmptyView()
+                        } header: {
+                            spaceCommand
+                        }
+                    } else {
+                        spaceCommand
+                    }
+                }
+                if let rootHeader { rootHeader }
+            }
+        }
+
+        private var spaceCommand: some View {
+            HStack {
+                SpaceMenu()
+                Spacer(minLength: 0)
+            }
+            .textCase(nil)
+            .accessibilityElement(children: .contain)
+        }
+    }
+
+    /// The system large title and root toolbar. Scroll content owns the space Menu.
     struct RootChrome: ViewModifier {
         let destination: RootDestination
         let isSearchPresented: Binding<Bool>
-        @Environment(ShellState.self) private var state
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
         @Environment(\.dismissSearch) private var dismissSearch
 
         func body(content: Content) -> some View {
             content
                 .navigationTitle(Text.shell(LocalizedStringKey(destination.titleKey)))
-                .navigationSubtitle(Text(verbatim: state.space.name))
                 .toolbarTitleDisplayMode(.large)
                 .toolbar {
                     if destination == .transactions && isSearchPresented.wrappedValue {
