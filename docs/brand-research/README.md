@@ -8,6 +8,11 @@ production app icon, or implement financial behavior.
 
 ## Reading map
 
+The [unified icon registry](../../artwork/index.html) combines the retained
+character and symbol designs, with links to descriptions, prompts, full-body
+studies, and historical galleries. [Registry notes](../../artwork/registry.md)
+define the scope and ID namespaces.
+
 | Material | What it adds | Type |
 | --- | --- | --- |
 | [Norns and becoming](norns-and-becoming.md) | A small source reader, Old Norse text and dictionary entries, translator distinctions, and retrieval gaps. | Literary and lexical research. |
