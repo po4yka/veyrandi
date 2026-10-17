@@ -3,7 +3,7 @@
 ## 1. Current adaptive fixture routes
 
 - [ ] 1.1 Port the three adaptive methods to accepted native setup/content, Manual and Ask AI, preserving toolbar, Search, keyboard, selection, largest-Russian and rotation assertions; verify the complete native ten-case iPad execution and inspect captures.
-- [ ] 1.2 Port the canonical Portrait cleanup method to the accepted account, preserving every supported pose, bitmap metadata and actual device screenshot; verify it in the same complete ten-case execution.
+- [x] 1.2 Port the canonical Portrait cleanup method to the accepted account, preserving every supported pose, bitmap metadata and actual device screenshot; verify it in the same complete ten-case execution.
 
 ## 2. Integrated iPad validation
 
