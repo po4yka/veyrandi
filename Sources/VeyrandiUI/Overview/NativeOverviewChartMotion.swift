@@ -17,10 +17,4 @@
         }
     }
 
-    enum NativeOverviewMotion {
-        static let stagger = Duration.milliseconds(18)
-        static let medium = Duration.milliseconds(350)
-        static let settle = Animation.timingCurve(0.22, 0.61, 0.36, 1, duration: 0.35)
-        static let fade = Animation.easeInOut(duration: 0.2)
-    }
 #endif

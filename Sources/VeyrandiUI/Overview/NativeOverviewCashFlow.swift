@@ -42,7 +42,7 @@
                     .disabled(content?.value == nil || content?.isSaving == true || content?.isLoading == true)
                 chartContent
                     .transition(.opacity)
-                    .animation(reduceMotion ? nil : NativeOverviewMotion.fade, value: mode)
+                    .animation(reduceMotion ? nil : Motion.fade, value: mode)
             }
             .padding(20)
             .background(.background.secondary, in: RoundedRectangle(cornerRadius: 30))

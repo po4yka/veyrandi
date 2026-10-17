@@ -152,11 +152,11 @@
             do {
                 for day in snapshot.days where day.canSelect {
                     try Task.checkCancellation()
-                    withAnimation(NativeOverviewMotion.settle) { _ = revealed?.insert(day.date) }
-                    try await Task.sleep(for: NativeOverviewMotion.stagger)
+                    withAnimation(Motion.settle()) { _ = revealed?.insert(day.date) }
+                    try await Task.sleep(for: Motion.stagger)
                 }
-                try await Task.sleep(for: NativeOverviewMotion.medium)
-                withAnimation(NativeOverviewMotion.fade) { showAnnotations = true }
+                try await Task.sleep(for: Motion.medium)
+                withAnimation(Motion.fade) { showAnnotations = true }
             } catch { /* A new input or hidden mode shows the final chart immediately. */  }
         }
 
