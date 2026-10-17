@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 test "$(xcodegen --version)" = 'Version: 2.46.0' || { echo 'Use XcodeGen 2.46.0.' >&2; exit 1; }
+python3 tools/verify-artwork-lfs.py
 ./tools/check-specs.sh
 actionlint
 zizmor --offline --no-progress --strict-collection --collect workflows actions dependabot -- .github

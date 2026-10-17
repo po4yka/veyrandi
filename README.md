@@ -189,3 +189,9 @@ It contains synthetic examples only and is absent from Release. The public
 indicator supports separately tuned 20-point inline and 64-point regular sizes,
 Reduce Motion, and scene/scroll lifecycle suspension. Covered workflows must
 set `isActive` to false.
+
+## Artwork checkout
+
+Graphics use Git LFS. After installing the pinned tools, run `git lfs install --local`
+and `git lfs pull`. See [artwork storage](docs/artwork-storage.md) for validation
+and recovery instructions.
