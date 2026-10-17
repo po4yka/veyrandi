@@ -7682,6 +7682,7 @@ function anAiPreviewBody() {
       : bar('After', after);
     return `<div class="an-pv-chg${c.included ? '' : ' an-pv-excl'}"><div class="an-pv-body"><div class="an-pv-name">${esc(c.name)}</div>${bar('Before', val('Category', res ? (c.before ? categoryName(c.before) : tr('Unavailable')) : c.r ? categoryName(c.r.category) : tr('Unavailable')))}${afterBar}${result}${excluded}</div>${ctl}</div>`;
   }).join('');
+  if (res && counted.length) res.drawn = true; /* AV-14: all saved checks draw in this render, then stay static. */
   const notes = res ? '' : changes.filter((c) => c.state !== 'ok' && c.state !== 'readonly').map((c) => `<p class="an-pv-note">${sf('exclamationmark.circle')}<span>${esc(c.state === 'missing' ? msg('anPvMissing', { name: c.name }) : msg('anPvConflict', { name: c.name, category: categoryName(c.target) }))}</span></p>`).join('')
     + (isReadOnly() ? `<p class="an-pv-note">${sf('exclamationmark.circle')}<span>${esc(msg('anPvReadOnly'))}</span></p>` : '');
   const n = changes.filter((c) => c.included).length;

@@ -3431,6 +3431,12 @@ Source: `plans/design-audit-2026-10-17-ai-voice.md` (AV-13, AV-14) and `openspec
 - **Observed in the browser** (light L, Slate, EN): the AI analysis page with the breathing orb on the device row and the facts under the four cloud rows; the preview with two chips in its sentence; after Apply the Saved row with the check (`an-pv-res saved draw`).
 - **Not run.** RU render, dark, xxL, VoiceOver, native.
 
+### Apply replay correction (2026-10-17)
+
+The result's `drawn` flag was read but never consumed. The bounded correction sets it after all saved rows are generated, so the first render draws every saved check and a later render keeps it static. The unchanged replay test reproduced the defect; the original two tests and 116 related tests then passed. Pinned Chrome 155.0.8059.79 on ignored original and patched copies confirmed the same behavior in light EN Slate at L and xxL: original `draw` stayed true on both renders; patched `draw` changed from true to false. Both chips, Saved, its check and totals (€190.35 and €52.75) stayed unchanged. Both patched screenshots were inspected; no runtime error or horizontal overflow was found. Full browser artifacts and source hashes are in `.local-output/overview/native87-browser-proof-corrected.1792265580605084000/`.
+
+An earlier browser probe failed before the scenario because an unnecessary base tag changed the file URL used by History. That setup failure remains recorded separately and proves no product behavior. These checks prove browser DOM state and static preview rendering only. Native behavior, temporal animation quality, RU, dark and assistive-technology checks remain unverified by this correction.
+
 ## Ask AI progress line accumulates what was established (2026-10-17)
 
 Source: `plans/design-audit-2026-10-17-ai-voice.md` (AV-06) and `openspec/changes/accumulate-ask-ai-phase-line/`. DESIGN.md section 7 (the validation is the differentiator of Ask AI) and section 10 (the indicator does not measure and does not animate text).
