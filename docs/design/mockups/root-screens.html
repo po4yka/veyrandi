@@ -7519,7 +7519,9 @@ Object.assign(MESSAGES, {
   anProofCoverLabel: ['{days} of {total} days covered', 'Охвачено дней: {days} из {total}'],
   anAiScope: ['{period} \u00b7 {space} \u00b7 EUR \u00b7 All accounts', '{period} \u00b7 {space} \u00b7 EUR \u00b7 Все счета'],
   anAiScopeLabel: ['Data scope: {scope}', 'Область данных: {scope}'],
-  anAiReading: ['Reading {count}', 'Читаю: {count}'],
+  anAiReading: ['Read {count}', 'Прочитано: {count}'], /* AV-06: the progress line says what was established, so the first part is past tense */
+  aitLineSent: ['Sent to {recipient}', 'Отправлено: {recipient}'], /* AV-06 */
+  aitLineChecking: ['Checking {count}', 'Проверяю: {count}'], /* AV-06 */
   recHeard: ['{count} heard', 'распознано: {count}'],
   anFilterIntro: ['Add one account or category filter. The report keeps the ledger scope and narrows its rows.', 'Добавьте фильтр по счёту или категории. Отчёт сохраняет выборку журнала и сужает строки.'],
 });
@@ -19650,11 +19652,23 @@ function aitStart(q, el, typed = false) { /* the one entry of a question: readin
 /* ----- blocks of the page ----- */
 const AIT_ORB = { preparing: 'searching', sending: 'connecting', generating: 'composing', validating: 'solving' };
 function aitPhaseText(phase, route) { return phase === 'sending' ? msg('aitPhaseSending', { recipient: ST_RECIPIENT[route] || '' }) : msg({ preparing: 'aitPhasePreparing', generating: 'aitPhaseGenerating', validating: 'aitPhaseValidating' }[phase]); }
+const anAmounts = (n) => countText(n, 'amount', 'amounts', 'сумма', 'суммы', 'сумм'); /* AV-06 */
+function aitCheckCount(run) { /* AV-06: the claims that carry an amount and that the check compares; the answer is built the same way at delivery, so the id counter is put back */
+  const seq = AIE.seq, n = aieAnswer((run && run.scope) || aieClone(aieScope()), null).claims.length; AIE.seq = seq; return n;
+}
+function aitLine(phase, route, run) { /* AV-06: Read N records, then Sent to the recipient once it was sent, then Checking N amounts while validating */
+  const parts = [msg('anAiReading', { count: anRecords(aitScope().count) })];
+  if (aitCloud(route) && (phase === 'generating' || phase === 'validating')) parts.push(msg('aitLineSent', { recipient: ST_RECIPIENT[route] || '' }));
+  const claims = phase === 'validating' ? aitCheckCount(run) : 0;
+  if (claims) parts.push(msg('aitLineChecking', { count: anAmounts(claims) }));
+  return parts.join(' · ');
+}
 function aitProgress(run) {
   const phase = run ? run.phase : { reading: 'preparing', generating: 'generating', validating: 'validating' }[UI.aiState];
+  const route = run ? run.route : ST.ai.route, line = aitLine(phase, route, run); /* AV-06: the second line accumulates what was established */
   const attempt = run && run.attempt > 1 ? ' · ' + msg('aitAttempt', { n: run.attempt }) : '';
   const size = 64, shown = 36; /* AS-26: the engine draws its 64 preset (more, brighter dots) and the row shows it at 36 pt; the 20 preset was a faint ring */
-  return `<div class="aiprog"><canvas data-thinking-orb="${AIT_ORB[phase]}" data-orb-size="${size}" aria-hidden="true" width="${size}" height="${size}" style="width:${shown}px;height:${shown}px"></canvas><span role="status">${esc(aitPhaseText(phase, run ? run.route : ST.ai.route))}<small>${esc(msg('anAiReading', { count: anRecords(aitScope().count) }) + attempt)}</small></span><button class="act-shape" type="button" data-action="ait-stop">${esc(tr('Cancel'))}</button></div>`;
+  return `<div class="aiprog"><canvas data-thinking-orb="${AIT_ORB[phase]}" data-orb-size="${size}" aria-hidden="true" width="${size}" height="${size}" style="width:${shown}px;height:${shown}px"></canvas><span role="status">${esc(aitPhaseText(phase, run ? run.route : ST.ai.route))}<small>${esc(line + attempt)}</small></span><button class="act-shape" type="button" data-action="ait-stop">${esc(tr('Cancel'))}</button></div>`; /* AV-06: the second line is built by aitLine */
 }
 function aitProvisional() { /* names a category and no amount: amounts appear only after the check */
   if (hiddenAmounts) return esc(tr('Amounts are hidden. Financial details and derived facts are hidden too.'));
