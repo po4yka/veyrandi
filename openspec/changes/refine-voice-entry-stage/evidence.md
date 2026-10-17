@@ -9,7 +9,7 @@ Test: `tools/tests/test_root_mockup_voice_stage.py` (2 tests).
 - Red (before the edit): the disc was a `BUTTON` with the `rec-voice-start` action, the caption read "Tap to start", no marks, and the dock read "Analyze" after Stop.
 - Green: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_voice_stage.py'`: `Ran 2 tests in 14.062s, OK`.
 - `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_orb_unify.py'`: `OK`.
-- `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_records.py'`: see below.
+- `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_records.py'`: `Ran 454 tests in 910.258s, OK`.
 
 ## Gates
 
