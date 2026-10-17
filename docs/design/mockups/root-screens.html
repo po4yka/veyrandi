@@ -281,7 +281,7 @@ svg.line .lbl.cur{fill:var(--lead-ink);font-weight:600}
 svg.line .lbl.delta{font-size:11px;font-weight:500;fill:var(--lead-ink)}.app.xl svg.line .lbl.delta{font-size:14px}
 svg.line .pt{cursor:pointer;outline:none}
 .capital-history .seg button{min-width:44px;box-sizing:border-box}
-svg.line .pt:focus-visible .hit,svg.line .pt[aria-pressed=true] .hit{fill:var(--lead-fill)}
+svg.line .pt:focus-visible .focus-disc,svg.line .pt[aria-pressed=true] .focus-disc{fill:var(--lead-fill)}
 .lead .ctitle{font:600 15px var(--font-content);color:var(--lead-ink)}
 .lead .rline{font:400 15px/1.35 var(--font-content);color:var(--lead-cap);margin:4px 0 0;font-variant-numeric:tabular-nums}
 .lead .rline .v{color:var(--lead-ink);font-weight:500}
@@ -4299,6 +4299,19 @@ function compactMoney(v) {
   if (S.lang === 'ru') return `${sign}${text.replace('.', ',')}${k >= 1 ? ' тыс.' : ''} €`;
   return `${sign}€${text}${k >= 1 ? 'k' : ''}`;
 }
+/* Keep financial marks fixed. Separate only intersecting 44 pt pointer circles; their original marks stay inside. */
+function capitalHitCenters(points, radius) {
+  const centers = [], diameter = 2 * Number(radius.toFixed(3)) + 0.1;
+  for (const point of points) {
+    let cx = Number(point.cx); const cy = Number(point.cy);
+    for (const previous of centers) {
+      const dy = Math.abs(cy - previous.cy);
+      if (dy < diameter) cx = Math.max(cx, previous.cx + Math.sqrt(diameter * diameter - dy * dy));
+    }
+    centers.push({ cx: Math.ceil(cx * 10) / 10, cy });
+  }
+  return centers;
+}
 /* Net worth history in the Swift Charts idiom: hairline gridlines with trailing compact value labels, a neutral line for the earlier periods meeting a tinted segment for the current period (DESIGN.md §5 trend rule), haloed marks, a date-proportional x axis. An incomplete current snapshot draws no mark and no segment. Hidden mode keeps fixed tracks and dates only. */
 function netWorthChart(o = {}) {
   const xl = S.size === 'xxL', big = typeof ipdRegular === 'function' && ipdRegular(), W = ipdChartW(), H = big ? Math.max(xl ? 230 : 200, Math.ceil(W / 4)) /* LANE:ipad: the chart fills the lead and keeps an aspect of at most 4:1, so it grows taller instead of leaving the lead empty (IP-01) */ : axChartFs() ? 220 : xl ? 170 : 140, top = 14, base = axChartFs() ? H - 12 : H - 24, fs = axChartFs() || (xl ? 15 : 12), est = (t) => t.length * fs * 0.58;
@@ -4316,7 +4329,7 @@ function netWorthChart(o = {}) {
   const labels=pts.map(x=>{const text=fixtureDate(x.label),w=text.length*fs*(x.current?.68:.62),cx=X(x.date),anchor=cx-w/2<0?'start':cx+w/2>px1?'end':'middle',left=anchor==='start'?cx:anchor==='end'?cx-w:cx-w/2;return {x,cx,w,anchor,left,right:left+w,text};});
   const every=labels.some((l,i)=>i&&l.left<labels[i-1].right+8)?2:1,chosen=labels.length>1?[labels[0],labels.at(-1)]:labels.slice();
   for(let i=1;i<labels.length-1;i++){const l=labels[i];if((n-1-i)%every)continue;if(chosen.every(other=>l.left>=other.right+8||l.right+8<=other.left))chosen.push(l);}
-  const axis=chosen.sort((a,b)=>a.cx-b.cx).map(l=>`<text x="${l.cx.toFixed(1)}" y="${H-3}" text-anchor="${l.anchor}" class="lbl${l.x.current?' cur':''}">${esc(l.text)}</text>`).join('');
+  const axis=chosen.sort((a,b)=>a.cx-b.cx).map(l=>`<text x="${l.cx.toFixed(1)}" y="${H-3}" text-anchor="${l.anchor}" pointer-events="none" class="lbl${l.x.current?' cur':''}">${esc(l.text)}</text>`).join('');
   const grid = series.ticks.map((v) => {
     const y = Y(v).toFixed(1), zero = !o.hidden && v === 0;
     return `<line x1="${px0}" y1="${y}" x2="${px1}" y2="${y}" stroke="var(--lead-${zero ? 'ink3' : 'track'})" stroke-width="1"/>${o.hidden ? '' : `<text x="${W}" y="${(Number(y) + fs * 0.36).toFixed(1)}" text-anchor="end" class="lbl">${esc(compactMoney(v))}</text>`}`;
@@ -4351,13 +4364,14 @@ function netWorthChart(o = {}) {
   const deltaLabels = deltas.map((l, i) => (deltas.length - 1 - i) % dEvery ? '' : `<text x="${l.cx.toFixed(1)}" y="${l.y.toFixed(1)}" text-anchor="${l.anchor}" class="lbl delta${l.neg ? ' neg' : ''}">${esc(l.text)}</text>`).join('');
   const pick = valid.find((x) => x.date === UI.capitalPick);
   const rule = pick ? `<line x1="${X(pick.date).toFixed(1)}" y1="${top - 6}" x2="${X(pick.date).toFixed(1)}" y2="${base}" stroke="var(--lead-ink2)" stroke-width="1"/>` : '';
-  const marks = valid.map((x) => {
+  const hits = capitalHitCenters(valid.map(x => ({ cx: X(x.date).toFixed(1), cy: Y(x.value).toFixed(1) })), hitRadius);
+  const marks = valid.map((x, i) => {
     const cx = X(x.date).toFixed(1), cy = Y(x.value).toFixed(1);
     const label = `${fixtureDate(x.label + ' 2026')} · ${fmt(x.value)} · ${snapshotStatus(x)}`;
     const mark = x.current
       ? `<circle data-snapshot-date="${x.date}" data-snapshot-kind="current" cx="${cx}" cy="${cy}" r="5" fill="var(--tint)" stroke="var(--lead)" stroke-width="2"/>`
       : `<circle data-snapshot-date="${x.date}" data-snapshot-kind="month-end" cx="${cx}" cy="${cy}" r="3" fill="var(--lead-ink2)" stroke="var(--lead)" stroke-width="1.5"/>`;
-    return `<g class="pt" role="button" tabindex="0" data-action="capital-pick:${x.date}" aria-label="${esc(label)}" aria-pressed="${x.date === UI.capitalPick}"><circle class="hit" cx="${cx}" cy="${cy}" r="${hitRadius.toFixed(3)}" fill="transparent"/>${mark}</g>`;
+    return `<g class="pt" role="button" tabindex="0" data-action="capital-pick:${x.date}" aria-label="${esc(label)}" aria-pressed="${x.date === UI.capitalPick}"><circle class="hit" cx="${hits[i].cx.toFixed(1)}" cy="${cy}" r="${hitRadius.toFixed(3)}" fill="transparent"/><circle class="focus-disc" cx="${cx}" cy="${cy}" r="${hitRadius.toFixed(3)}" fill="transparent" pointer-events="none" aria-hidden="true"/>${mark}</g>`;
   }).join('');
   const last = valid[valid.length - 1];
   const aria = msg('capitalChartLabel', { first: fixtureDate(series.first.label + ' 2026'), last: fixtureDate(last.label + ' 2026'), from: fmt(series.first.value), to: fmt(last.value), change: fmt(series.change, 'EUR', { sign: true }) });
