@@ -3335,3 +3335,14 @@ The review key `shaderfx=on` (default off, written only when on; panel block "Sh
 - **Tests.** `test_root_mockup_shaderfx.py` (7 tests): the key default, round trip, and rejection of other values; `moFlippedEnvelopes`; the panel buttons, the app flag, and the index control; in headless Chrome the frost keyframes and grain on show and on unlock, nothing with the key off or Reduce Motion; one bleed animation of 350 ms per flipped envelope and none on a second render; the lens only while the pointer is down. `test_mockup_motion_effects.py` (6 tests) covers the catalog.
 - **Observed in the browser.** Recorded in the OpenSpec evidence of `add-mockup-shader-effects`.
 - **Not run.** Native timing and energy, VoiceOver, iPad pointer and keyboard paths for the lens, the receipt surface for the sweep, Increase Contrast with the grain.
+
+## Ask AI provenance footer (2026-10-17)
+
+Source: `plans/design-audit-2026-10-17-ai-voice.md` (AV-05) and `openspec/changes/add-ask-ai-provenance/`. DESIGN.md section 7 (evidence-linked results) and section 10 (the Confirmed save checkmark draws once).
+
+- **The footer.** Every answer with a shown claim ends with one status line after the claims and the warnings and before Details: "Checked against 23 records · On this iPhone", or "Checked and corrected against 23 records · OpenAI" when a claim was corrected (RU «Сверено с вашими операциями (23 операции) · На этом iPhone», «Сверено и исправлено по вашим операциям (…) · OpenAI»). The route word is the device line or the recipient of the cloud route. Hidden mode keeps the count and the route. An empty scope or an answer with every claim withheld shows no footer. The source sentence, the identity, and the cutoff stay behind Details.
+- **The check.** The footer's checkmark draws once when the answer first appears (the `rec-draw` motion of the Saved state, 0.35 s) and is static on every later render of the same answer (Details, hidden mode, review controls) and under Reduce Motion. The result object remembers that it drew.
+- **Native candidate.** A `Label` in the footnote style under the claims of the answer view with `Image(systemName: "checkmark")` drawn once through a trimmed path animation on first appearance, `accessibilityAddTraits(.updatesFrequently)` off, `role: status` as an accessibility announcement of the completed check; the count comes from the validated result, the route word from the route of the run.
+- **Tests.** `test_root_mockup_ai_provenance.py` (2 tests: text, role, order, draw once, hidden mode; a corrected claim, a cloud route, an empty scope, Russian). `test_root_mockup_audit_oct14_as.py` (AS-27 Details behavior) and `test_root_mockup_p1.py` unchanged.
+- **Observed in the browser** (light L, Slate, EN): the footer under the two claims of the September answer with the check and "Checked against 23 records · On this iPhone"; Details below it.
+- **Not run.** RU render, dark, xxL, VoiceOver, native.

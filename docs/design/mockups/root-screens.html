@@ -1151,6 +1151,10 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .aians .aipill.cite{counter-increment:cite;position:relative;min-width:44px;min-height:44px;margin:-14px -10px -14px -8px;padding:0;justify-content:center;vertical-align:middle}
 .aians .aipill.cite::after{content:counter(cite);display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;background:var(--fill);color:var(--tint);font:600 12px var(--font-content)}
 .aians .aie-meta[hidden]{display:none}
+.aians .aie-prov{display:flex;align-items:center;gap:8px;margin:12px 0 0;font:400 13px/1.35 var(--font-content);color:var(--label2)} /* AV-05: what was checked, against what, and by which route */
+.aians .aie-prov .rec-check{flex:none;display:inline-flex;width:20px;height:20px;color:var(--label)}.aians .aie-prov .rec-check svg{width:20px;height:20px}
+.aians .aie-prov.draw .rec-check path{stroke-dasharray:30;stroke-dashoffset:0;animation:rec-draw .35s ease-out}
+@media (prefers-reduced-motion:reduce){.aians .aie-prov.draw .rec-check path{animation:none}}
 .aians .aipill{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:0 4px;border:0;background:none;color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
 .aians .act{display:inline-flex;align-items:center;gap:.4em;min-height:44px;margin-top:12px;padding:8px 16px;border:0;border-radius:999px;background:var(--bg);color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
 .aiprog{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:4px 4px 4px 16px;border-radius:26px;background:var(--fill2);font:400 15px var(--font-content);color:var(--label2)}
@@ -20015,6 +20019,7 @@ function aieCoverage(r) {
     + `<h3>${esc(tr('Domains'))}</h3>${cov.domains.map((d) => row(d.label, tr(state[d.state]))).join('')}`
     + `<h3>${esc(tr('Left out'))}</h3>${cov.left.map((x) => row(x.label, x.reason + (x.count === undefined ? '' : ' · ' + (x.count > 0 ? x.count : tr('None'))))).join('')}</div>`;
 }
+const withheldAll = (r) => r.claims.every((c) => c.status === 'withheld');
 function anAiAnswer() { /* replaces the single fixture sentence: claims with evidence, warnings, coverage, identity, and the stale banner */
   const r = aieShown(), hid = hiddenAmounts, label = tr('Answer');
   const stale = aieStale(r) ? recBanner(r.scopeKey !== aieKey() ? tr('This answer used an earlier scope.') : tr('Source data changed. This answer keeps the earlier data.'), '', [{ label: tr('Ask again'), action: 'aie-ask-again' }], 'info.circle').replace('class="rec-note info"', 'class="rec-note info aie-stale"') : '';
@@ -20024,11 +20029,14 @@ function anAiAnswer() { /* replaces the single fixture sentence: claims with evi
     : !r.claims.length ? `<p class="aitxt">${esc(tr('No recorded expense in this scope.'))}</p>`
     : shown.map(aieClaim).join('') + (withheld ? `<p class="aitxt aie-withheld">${esc(tr('This number could not be checked, so it is not shown.'))}</p>` : '');
   const warn = r.warnings.map((w) => `<p class="aie-warn">${sf('exclamationmark.triangle')}<span>${esc(w.text)}</span></p>`).join('');
+  const fixed = shown.some((c) => c.status === 'corrected'), route = r.model.route, where = route === 'device' ? tr('On this iPhone') : ST_RECIPIENT[route] || ''; /* AV-05: the provenance footer, the glanceable form of the source and identity lines behind Details */
+  const drawn = r.provDrawn; r.provDrawn = true; /* the check draws once per answer, not per render */
+  const prov = r.claims.length && !withheldAll(r) ? `<p class="aie-prov${drawn ? '' : ' draw'}" role="status"><span class="rec-check">${recGlyph('check')}</span><span>${esc(msg(fixed ? 'aieCheckedCorrected' : 'aieChecked', { count: anRecords(r.count), route: where }))}</span></p>` : '';
   const cover = `<button type="button" class="aie-cov" data-action="aie-coverage" aria-expanded="${AIE.cover}"${AIE.cover ? ' aria-controls="aie-covbody"' : ''}><span>${esc(tr('Details'))}</span>${sf(AIE.cover ? 'chevron.up' : 'chevron.down')}</button>`;
   const source = hid || !r.count ? `<p class="aisrc"><b>${esc(label)}</b></p>` : `<p class="aisrc"><b>${esc(label)}</b> · ${esc(msg('aieSource', { count: anRecords(r.count) }))}</p>`;
   const who = `<p class="aisrc">${esc(msg('aieIdentity', { identity: r.model.identity }))}</p><p class="aisrc">${esc(msg('aieCalculated', { cutoff: r.cutoff }))}</p>`;
   const pill = hid || !r.count ? '' : `<button type="button" class="aipill act-shape" data-action="ai-records">${esc(tr('Show records'))}</button>`;
-  return `${stale}<section class="aians" aria-label="${esc(label)}">${aieStrip(r, hid)}${text}${warn}${cover}<div class="aie-meta" id="aie-meta"${AIE.cover ? '' : ' hidden'}>${AIE.cover ? aieCoverage(r) : ''}${source}${who}${pill}</div></section>`;
+  return `${stale}<section class="aians" aria-label="${esc(label)}">${aieStrip(r, hid)}${text}${warn}${prov}${cover}<div class="aie-meta" id="aie-meta"${AIE.cover ? '' : ' hidden'}>${AIE.cover ? aieCoverage(r) : ''}${source}${who}${pill}</div></section>`;
 }
 
 /* ----- the evidence sheet and the records of the scope ----- */
@@ -20141,6 +20149,8 @@ Object.assign(MESSAGES, {
   aieCoverageDays: ['{days} of {of} days', '{days} из {of} дн.'],
   aieIdentity: ['Answered by {identity}', 'Ответил: {identity}'],
   aieCalculated: ['Calculated {cutoff}', 'Рассчитано: {cutoff}'],
+  aieChecked: ['Checked against {count} · {route}', 'Сверено с вашими операциями ({count}) · {route}'],
+  aieCheckedCorrected: ['Checked and corrected against {count} · {route}', 'Сверено и исправлено по вашим операциям ({count}) · {route}'],
   aieSource: ['Source: the {count} in this scope. No generated prediction or provider answer.', 'Источник: операции в этой области ({count}). Это не прогноз и не ответ поставщика ИИ.'],
   aieSpaceSent: ['Records of {space} are sent', 'Операции пространства «{space}» отправляются'],
 });
