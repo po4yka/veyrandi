@@ -42,6 +42,14 @@ Budget and goal detail owners SHALL project financial fact values with semantic 
 - **AND** the mask never selects or removes pixels from the contrast input, including when it omits a faint component
 - **AND** synthetic faint, colored, separate-symbol and mixed-ink cases qualify the mask limitations, and each actual complete Back capture and diagnostic mask is inspected
 
+#### Scenario: Native ink varies across nearby source RGB colors
+
+- **WHEN** complete native text has nearby dark RGB colors over a slightly varying light surface
+- **THEN** foreground sampling groups eligible original pixels by eight-bit relative luminance instead of preferring one exact RGB bucket
+- **AND** the selected group reports the lowest contrast among its unchanged original RGB colors
+- **AND** at least twelve opaque source pixels have one identical actual core color, and conservative tie resolution is deterministic
+- **AND** the original 4.5:1 floor rejects faint ink, including faint ink next to a smaller dark component, while absent or insufficient core pixels fail
+
 #### Scenario: Covered accessibility nodes do not replace rendered evidence
 - **WHEN** the system contrast auditor reports a Budget accessibility node whose retained capture contains native chrome instead of the reported content glyphs
 - **THEN** that failed app-wide result remains in the diagnostic evidence and SHALL NOT be represented as passed

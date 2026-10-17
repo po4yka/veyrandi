@@ -23,3 +23,10 @@ Native complete-phrase recognition SHALL analyze actual screenshot pixels inside
 - **AND** it recognizes those original pixels with the same exact complete-title comparison
 - **AND** it retains the complete original card, measured geometry and raw recognition observations
 - **AND** hidden-card privacy checks still inspect the complete card without this title crop
+
+#### Scenario: A native Menu is completely covered by top chrome
+
+- **WHEN** the native covered-Menu fixture positions the unchanged Menu under system chrome
+- **THEN** its measured occluding region spans the actual window top to the actual navigation-bar bottom, with the navigation-bar width
+- **AND** positioning and containment use that same measured region rather than fitting a64-point List accessibility wrapper inside a54-point navigation bar
+- **AND** the complete original Menu frame remains inside the actual window and occluding region, outside the content viewport, non-hittable, and accompanied by exactly one plain inline space name

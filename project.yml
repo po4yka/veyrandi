@@ -191,6 +191,7 @@ targets:
         excludes: [.swiftlint.yml]
       - path: Tests/VeyrandiShellTests/ShellTextReading.swift
       - path: Tests/VeyrandiShellTests/ShellSymbolPixels.swift
+      - path: Tests/VeyrandiShellTests/ShellPixelContrast.swift
     dependencies:
       - target: Veyrandi
     settings:

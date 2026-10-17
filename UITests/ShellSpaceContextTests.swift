@@ -180,16 +180,22 @@ final class ShellSpaceContextTests: XCTestCase {
         for movement in 0..<4 {
             guard menu.exists else { break }
             let frame = menu.frame
-            let coveredByNavigation = containsOnPixelGrid(bar.frame, frame, scale: pixelScale)
+            let occlusion = topChrome(in: app, navigation: bar)
+            guard containsOnPixelGrid(app.windows.firstMatch.frame, occlusion, scale: pixelScale) else {
+                XCTFail("The measured native top chrome must fit inside the actual window.")
+                return
+            }
+            let coveredByNavigation = containsOnPixelGrid(occlusion, frame, scale: pixelScale)
             let leftViewport = menuIsOutsideViewport(menu, scroll: scroll, in: app)
             if coveredByNavigation && leftViewport {
                 break
             }
-            let distance = frame.midY - bar.frame.midY + unconsumedDrag
+            let distance = frame.midY - occlusion.midY + unconsumedDrag
             let visible = viewport(scroll, in: app)
             guard distance.isFinite, distance > 0, distance < visible.height / 2 else { break }
             let geometry = XCTAttachment(
-                string: "movement: \(movement); menu: \(frame); navigation: \(bar.frame); drag distance: \(distance)")
+                string: "movement: \(movement); menu: \(frame); navigation: \(bar.frame); "
+                    + "native top chrome: \(occlusion); drag distance: \(distance)")
             geometry.name = "Covered space Menu positioning"
             geometry.lifetime = .keepAlways
             add(geometry)
@@ -209,13 +215,20 @@ final class ShellSpaceContextTests: XCTestCase {
         if menu.exists {
             XCTAssertTrue(containsOnPixelGrid(app.windows.firstMatch.frame, menu.frame, scale: pixelScale))
             XCTAssertTrue(
-                containsOnPixelGrid(bar.frame, menu.frame, scale: pixelScale), "Navigation must cover the whole Menu.")
+                containsOnPixelGrid(topChrome(in: app, navigation: bar), menu.frame, scale: pixelScale),
+                "Native top chrome must cover the whole Menu.")
             XCTAssertFalse(menu.isHittable, "A Menu covered by native navigation must not remain actionable.")
         }
         XCTAssertTrue(menuIsOutsideViewport(menu, scroll: scroll, in: app))
         XCTAssertTrue(inlineReady, "The fully covered Menu must yield one plain inline space name.")
         XCTAssertEqual(contextNameCount(scroll, bar: bar, in: app), 1)
         XCTAssertEqual(bar.buttons.matching(NSPredicate(format: "label == %@", spaceName)).count, 0)
+    }
+
+    private func topChrome(in app: XCUIApplication, navigation: XCUIElement) -> CGRect {
+        let window = app.windows.firstMatch.frame, bar = navigation.frame
+        // Native navigation chrome also occupies the status area above the navigation bar itself.
+        return CGRect(x: bar.minX, y: window.minY, width: bar.width, height: bar.maxY - window.minY)
     }
 
     private func dragContent(
