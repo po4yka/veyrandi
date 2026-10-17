@@ -1159,6 +1159,10 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .aians .act{display:inline-flex;align-items:center;gap:.4em;min-height:44px;margin-top:12px;padding:8px 16px;border:0;border-radius:999px;background:var(--bg);color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
 .aiprog{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:4px 4px 4px 16px;border-radius:26px;background:var(--fill2);font:400 15px var(--font-content);color:var(--label2)}
 .aiprog span{flex:1;min-width:0}
+.ait-env{margin:4px 0 16px} /* AV-11: the data envelope of the review request */
+.ait-env>p{margin:0 0 10px;font:600 17px/1.35 var(--font-content);color:var(--label)}
+.ait-ledger{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ait-ledger h3{margin:0 0 4px;font:600 13px/1.3 var(--font-content);color:var(--label2)}.ait-ledger ul{margin:0;padding:0;list-style:none;font:400 13px/1.45 var(--font-content);color:var(--label)}.ait-ledger li{overflow-wrap:anywhere}
+.ait-env .fbar{margin-top:12px}.app.xl .ait-ledger ul,.app.xl .ait-ledger h3{font-size:16px}
 .aiprog button{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:none;color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
 .aisugs{display:flex;flex-direction:column;margin:20px 0 0;margin-top:auto;border-radius:20px;overflow:hidden;background:var(--fill2)} /* AV-04: the group takes the free space above it and sits on the composer */
 .ai-page:has(.aisugs) .aicomp{margin-top:12px}
@@ -19496,6 +19500,7 @@ function aitReviewBody() {
   const rv = AIR.review; if (!rv) return '';
   const route = ST.ai.route, sc = aitScope(), why = aitReviewWhy();
   const intro = `<p>${esc(tr(ST.ai.ask ? 'The recipient receives the data below when you choose Send. This approval covers this question only.' : 'The recipient receives the data below when you choose Send. Later questions with the same route, scope, and prices are sent without this review until you turn it on in Settings.'))}</p>${why ? `<p class="help">${esc(why)}</p>` : ''}`;
+  const env = aitEnvelope(sc, route); /* AV-11: the data envelope before the detail groups */
   const where = recGroup(esc(tr('Where it goes')), [
     recCell('Recipient', esc(ST_RECIPIENT[route] || ''), { chev: false }),
     recCell('Route', esc(tr(ST_AI[route][0])), { chev: false }),
@@ -19518,7 +19523,14 @@ function aitReviewBody() {
   const foot = `<p class="help st-foot">${esc(tr('Veyrandi never switches to another route or provider by itself.'))}</p>`;
   const other = recGroup('', [stCell('Choose another route', { cls: 'action', action: 'st-page:ai' })]); /* a separate action; nothing switches by itself */
   const reason = aitSendWhy();
-  return intro + where + question + scope + sent + notSent + cost + foot + other + recDock(reason, tr('Send'), 'ait-send', !!reason, 'ait-send-btn');
+  return intro + env + where + question + scope + sent + notSent + cost + foot + other + recDock(reason, tr('Send'), 'ait-send', !!reason, 'ait-send-btn');
+}
+function aitEnvelope(sc, route) { /* one sentence, a Sent and Not sent ledger, and the share of data kinds on a neutral track (DESIGN.md signature move 1) */
+  const li = (t) => `<li>${esc(t)}</li>`;
+  const sent = [tr('Category totals for the period'), msg('aitRecords', { count: anRecords(sc.count) }), ...aieSentExtraLabels(sc).map((x) => x.raw ? x.text : tr(x.text)), tr('Your question')];
+  const kept = aitExcluded(sc).map((x) => tr(x.label) + (x.count === undefined ? '' : ' · ' + (x.count > 0 ? x.count : tr('None'))));
+  const all = sent.length + kept.length;
+  return `<div class="ait-env"><p>${esc(msg('aitEnvelope', { count: anRecords(sc.count), recipient: ST_RECIPIENT[route] || '' }))}</p><div class="ait-ledger"><div><h3>${esc(msg('aitSentH'))}</h3><ul>${sent.map(li).join('')}</ul></div><div><h3>${esc(msg('aitNotSentH'))}</h3><ul>${kept.map(li).join('')}</ul></div></div>${anFactBar(sent.length / all, { label: msg('aitEnvelopeShare', { sent: sent.length, all }) })}</div>`;
 }
 function aitOpenReview(q, el, retryOf = null) {
   AIR.review = { q, retryOf };
@@ -19800,6 +19812,8 @@ Object.assign(MESSAGES, {
   aitKey: ['API key ending {last}', 'API-ключ, оканчивается на {last}'],
   aitAccount: ['Account', 'Аккаунт'],
   aitScopeH: ['Scope', 'Область данных'],
+  aitEnvelope: ['{count} with their amounts, dates, and categories go to {recipient}. Everything else stays on this iPhone.', '{count} с суммами, датами и категориями отправляются {recipient}. Всё остальное остаётся на этом iPhone.'],
+  aitEnvelopeShare: ['{sent} of {all} kinds of data are sent', 'Отправляется видов данных: {sent} из {all}'],
   aitSentH: ['Sent', 'Что отправляется'],
   aitNotSentH: ['Not sent', 'Что не отправляется'],
 });
@@ -20129,11 +20143,11 @@ function aieLeave() { AIR.scopeDraft = null; AIE.note = ''; if (UI.sheet) UI.she
 function aieAskDiscard() { recAsk('Discard changes?', 'The changes are not saved. Keep editing or discard them.', `<button type="button" class="primary" data-action="aie-keep">${esc(tr('Keep editing'))}</button><button type="button" class="danger" data-action="aie-discard">${esc(tr('Discard'))}</button>`, 'aie-keep'); }
 p1AskDiscard = ((prev) => () => UI.sheet && UI.sheet.key === 'aie:scope' ? aieAskDiscard() : prev())(p1AskDiscard); /* the scope sheet has its own ask: the shared Discard resets every P1 draft, and a run in progress must stay */
 function aieReviewScopeGroup() { return recGroup(esc(msg('aitScopeH')), [stCell('Change scope', { sub: esc(aiScopeText()), action: 'aie-change-scope' })]); }
-function aieSentExtra(sc) {
-  const scope = sc.scope || aieScope(), cells = scope.spaces.filter((id) => id !== ST.space).map((id) => stCell(esc(msg('aieSpaceSent', { space: aieSpaceName(id) })), { raw: true }));
-  AIE_DOMAINS.filter(([id]) => id !== 'records' && scope.domains[id]).forEach(([, label]) => cells.push(stCell(label)));
-  return cells;
+function aieSentExtraLabels(sc) { /* AV-11: the envelope and the Sent group read one list */
+  const scope = sc.scope || aieScope();
+  return [...scope.spaces.filter((id) => id !== ST.space).map((id) => ({ raw: true, text: msg('aieSpaceSent', { space: aieSpaceName(id) }) })), ...AIE_DOMAINS.filter(([id]) => id !== 'records' && scope.domains[id]).map(([, label]) => ({ raw: false, text: label }))];
 }
+function aieSentExtra(sc) { return aieSentExtraLabels(sc).map((x) => x.raw ? stCell(esc(x.text), { raw: true }) : stCell(x.text)); }
 aitRefusalCard = ((prev) => (run) => { /* a refusal for scope reasons offers the scope */
   const html = prev(run);
   if (!run || run.why !== 'scope') return html;
