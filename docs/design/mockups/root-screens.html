@@ -1043,6 +1043,9 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .an-pv-scope{font:400 13px/1.3 var(--font-content);color:var(--label2);margin:4px 0 0}
 .an-pv-sent.sent{color:var(--label2);margin-top:8px}
 .an-pv-sent .v{color:var(--label)}
+.an-pv-res.saved{display:flex;align-items:center;gap:6px}.an-pv-res .rec-check{display:inline-flex;width:18px;height:18px;color:var(--label)}.an-pv-res .rec-check svg{width:18px;height:18px}
+.an-pv-res.draw .rec-check path{stroke-dasharray:30;stroke-dashoffset:0;animation:rec-draw .35s ease-out}
+@media (prefers-reduced-motion:reduce){.an-pv-res.draw .rec-check path{animation:none}}
 .an-pv-changes{margin-top:16px;border-top:.5px solid var(--sep)}
 .an-pv-chg{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:.5px solid var(--sep)}
 .an-pv-body{flex:1 1 0;min-width:0}
@@ -7471,8 +7474,8 @@ Object.assign(MESSAGES, {
   anShareRow: ['{category} is {pct} of expense', '{category} — {pct} расходов'],
   anLimitCategorize: ['Categorize opens the records of this fact. Open a record to change its category.', 'Команда «Указать категорию» открывает операции этого наблюдения. Откройте операцию, чтобы сменить её категорию.'],
   anLimitExclude: ['Exclude a record removes one record from this fact and recomputes it. Open a record to move it to Trash.', 'Команда «Исключить операцию» убирает одну операцию из наблюдения и пересчитывает его. Откройте операцию, чтобы переместить её в корзину.'],
-  anPvSentence: ['{verb} {amount} from {source} to {chip}', '{verb} {amount} из «{source}» в {chip}'], /* R2F-18: one pattern; {verb} is Move before Apply and Moved after it (R2F-17) */
-  anPvHidden: ['{verb} the record of {date} from {source} to {chip} Amounts are hidden.', '{verb} операцию от {date} из «{source}» в {chip} Суммы скрыты.'],
+  anPvSentence: ['{verb} {amount} from {source} to {chip}', '{verb} {amount} из {source} в {chip}'], /* R2F-18: one pattern; {verb} is Move before Apply and Moved after it (R2F-17) */
+  anPvHidden: ['{verb} the record of {date} from {source} to {chip} Amounts are hidden.', '{verb} операцию от {date} из {source} в {chip} Суммы скрыты.'],
   anPvMany: ['{verb} {count} ({amount}) to other categories.', '{verb} {count} ({amount}) в другие категории.'],
   anPvManyHidden: ['{verb} {count} to other categories. Amounts are hidden.', '{verb} {count} в другие категории. Суммы скрыты.'],
   anTotalOf: ['{name} total', '{name}, итого'],
@@ -7650,8 +7653,8 @@ function anAiPreviewBody() {
   const sentence = !first ? '' : counted.length > 1 /* one pair of names fits one record; several records state their count */
     ? (hiddenAmounts ? msg('anPvManyHidden', { verb, count: anRecords(counted.length) }) : msg('anPvMany', { verb, count: anRecords(counted.length), amount: vs(fmt(amount)) }))
     : hiddenAmounts
-      ? msg('anPvHidden', { verb, date: vs(esc(first.r ? anDate(first.r.date) : '')), source: vs(esc(categoryName(first.source))), chip: echip(first.target) + pn('.') })
-      : msg('anPvSentence', { verb, amount: vs(fmt(amount)), source: vs(esc(categoryName(first.source))), chip: echip(first.target) + pn('.') });
+      ? msg('anPvHidden', { verb, date: vs(esc(first.r ? anDate(first.r.date) : '')), source: echip(first.source), chip: echip(first.target) + pn('.') })
+      : msg('anPvSentence', { verb, amount: vs(fmt(amount)), source: echip(first.source), chip: echip(first.target) + pn('.') }); /* AV-14: both categories are chips */
   const bar = (k, html) => `<div class="an-pv-bar"><span class="an-pv-k">${esc(tr(k))}</span><span class="an-pv-v">${html}</span></div>`;
   const val = (k, v) => `<span class="an-pv-pv"><span class="an-pv-pk">${esc(tr(k))}</span> <b class="an-pv-pt">${esc(v)}</b></span>`;
   const total = (id, v) => `<span class="an-pv-ln"><span class="an-pv-pk">${esc(msg('anTotalOf', { name: categoryName(id) }))}</span> <b class="an-pv-pn">${esc(fmt(v))}</b></span>`; /* R2F-06: each figure says that it is a category total */
@@ -7661,7 +7664,7 @@ function anAiPreviewBody() {
     const result = res ? (c.outcome === 'saved' ? bar('Result', totals([total(c.before, anCatTotal(c.before)), total(c.target, anCatTotal(c.target))])) : '') /* derived rows show the recomputed totals only */
       : c.state === 'ok' ? bar('Result', totals([total(c.r.category, anCatTotal(c.r.category) - delta), total(c.target, anCatTotal(c.target) + delta)])) : '';
     const ctl = `<button type="button" class="an-pv-x" data-action="an-ai-toggle:${esc(c.id)}" aria-pressed="${c.included ? 'true' : 'false'}" aria-label="${esc(msg('anIncludeLabel', { name: c.name }))}"${!res && c.state === 'ok' ? '' : ' disabled'}>${sf(c.included ? 'checkmark.circle.fill' : 'circle')}</button>`;
-    const excluded = res ? `<div class="an-pv-exs an-pv-res" role="status">${esc(c.outcome === 'saved' ? tr('Saved') : c.outcome === 'failed' ? msg('anPvNotSaved') : tr(c.reason === 'excluded' ? 'Excluded by you' : 'Not changed'))}</div>`
+    const excluded = res ? `<div class="an-pv-exs an-pv-res${c.outcome === 'saved' ? ' saved' + (res.drawn ? '' : ' draw') : ''}" role="status">${c.outcome === 'saved' ? `<span class="rec-check">${recGlyph('check')}</span>` : ''}${esc(c.outcome === 'saved' ? tr('Saved') : c.outcome === 'failed' ? msg('anPvNotSaved') : tr(c.reason === 'excluded' ? 'Excluded by you' : 'Not changed'))}</div>` /* AV-14: a saved row draws its check once */
       : c.included ? '' : `<div class="an-pv-exs">${tr(c.state === 'ok' ? 'Excluded by you' : 'Not changed')}</div>`;
     const after = val('Category', categoryName(c.target));
     const afterBar = !res && c.state === 'ok' /* R2F-05, DESIGN.md §7 item 4: the After row edits the proposal; it opens the category choice */
@@ -8343,7 +8346,7 @@ function stConnectionsPage() {
     + stGroup(esc(tr('Automation')), [stCell('Shortcuts and Siri', { value: '4', action: 'st-na:Shortcuts and Siri' }), stCell('Personal data API', { value: esc(tr('No tokens')), action: 'st-na:Personal data API' })]);
 }
 function stAiPage() {
-  return stGroup(esc(tr('Analysis route')), Object.entries(ST_AI).map(([k, [label, sub]]) => stCell(label, { sub: esc(k === 'device' && !aitReady() ? aitDeviceReason() : tr(sub)) /* LANE:ai-trust: the readiness reason */, check: ST.ai.route === k, action: 'st-ai:' + k })), { role: 'radiogroup', foot: esc(tr('Veyrandi never switches to another route or provider by itself.')) })
+  return stGroup(esc(tr('Analysis route')), Object.entries(ST_AI).map(([k, [label, sub]]) => stCell(label, { sub: esc(k === 'device' && !aitReady() ? aitDeviceReason() : AIT_PAYER_SHORT[k] ? `${tr('Recipient')}: ${ST_RECIPIENT[k]} · ${tr('Paid by')}: ${tr(AIT_PAYER_SHORT[k])}` : tr(sub)) /* LANE:ai-trust: the readiness reason; AV-13: two facts for a cloud route */, ...(k === 'device' && aitReady() ? { lead: '<span class="ic"><canvas data-thinking-orb="breathing" data-orb-size="20" aria-hidden="true" width="20" height="20" style="width:20px;height:20px"></canvas></span>' } : {}) /* AV-13: the ready model breathes */, check: ST.ai.route === k, action: 'st-ai:' + k })), { role: 'radiogroup', foot: esc(tr('Veyrandi never switches to another route or provider by itself.')) })
     + stGroup(esc(tr('Before each request')), [stCell('Review the data to send', { toggle: ST.ai.ask, action: 'st-toggle:ask' })])
     + stGroup(esc(tr('History')), [stCell('Analysis runs', { value: '0', sub: esc(tr('Stored on this iPhone')), action: 'st-runs' })]);
 }
@@ -11541,7 +11544,7 @@ Object.entries({
   'Your drafts are kept. Nothing was added. Try again.': 'Черновики сохранены. Ничего не добавлено. Повторите попытку.',
   'Assumed. Confirm the due date.': 'Предположительно. Подтвердите срок.', 'Two categories fit.': 'Подходят две категории.', 'No category matched.': 'Категория не найдена.', 'No account matched the destination.': 'Счёт назначения не найден.',
   'A refund is saved as income here. Use the Refund type to link a purchase.': 'Здесь возврат сохраняется как доход. Чтобы привязать покупку, выберите тип «Возврат».', 'The repeat is not clear. Choose one.': 'Повтор не ясен. Выберите один.', 'A transfer uses the currency of the account.': 'Перевод идёт в валюте счёта.',
-  'Start': 'Начать', 'Tap to start': 'Нажмите, чтобы начать', 'Say what you paid, when, and how much': 'Скажите, что вы оплатили, когда и сколько', 'Elapsed time': 'Прошедшее время', 'Record again': 'Записать снова',
+  'Start': 'Начать', 'Tap to start': 'Нажмите, чтобы начать', 'your ChatGPT plan': 'ваш план ChatGPT', 'your API account': 'ваш API-аккаунт', 'your OpenRouter account': 'ваш аккаунт OpenRouter', 'Say what you paid, when, and how much': 'Скажите, что вы оплатили, когда и сколько', 'Elapsed time': 'Прошедшее время', 'Record again': 'Записать снова',
   'Allow Veyrandi to use the microphone?': 'Разрешить Veyrandi использовать микрофон?', 'Veyrandi uses the microphone only while you record.': 'Veyrandi использует микрофон, только пока вы записываете.', 'Allow': 'Разрешить', "Don't allow": 'Не разрешать',
   'Nothing is open.': 'Ничего не открыто.', 'Planned, not paid.': 'Запланировано, не оплачено.', 'Repeat not set': 'Повтор не выбран', 'Choose repeat': 'Выбрать повтор',
   'Text': 'Текст',
@@ -19486,6 +19489,7 @@ function aitCostText(tenThousandths, kind) { /* below one cent the figure says L
   if (tenThousandths < 100) return msg('aitCostLess', { amount: recFmt(1, 'EUR') });
   return msg(kind === 'upto' ? 'aitCostUpTo' : 'aitCostAbout', { amount: recFmt(aitHalfEven(tenThousandths, 100), 'EUR') });
 }
+const AIT_PAYER_SHORT = { chatgpt: 'your ChatGPT plan', openai: 'your API account', anthropic: 'your API account', openrouter: 'your OpenRouter account' }; /* AV-13: the short payer fact of the route rows */
 const AIT_PAYER = { chatgpt: 'Your ChatGPT plan', openai: 'Your OpenAI API account, billed by OpenAI', anthropic: 'Your Anthropic API account, billed by Anthropic', openrouter: 'Your OpenRouter account, billed by OpenRouter' };
 const AIT_MODEL = { chatgpt: 'Model chosen by the ChatGPT plan', openai: 'Model of your OpenAI key', anthropic: 'Model of your Anthropic key', openrouter: 'Route you set in OpenRouter' };
 function aitAccountText(route) { if (route === 'chatgpt') return tr('Your ChatGPT account'); const k = ST.ai.keys[route]; return k ? msg('aitKey', { last: hiddenAmounts ? '••••' : k }) : tr('No key saved'); }
@@ -22598,6 +22602,22 @@ Object.assign(RU_COPY, {
   'Show days as a list': 'Показать дни списком',
   'Typed': 'Набрано', 'Dictated': 'Надиктовано', 'From a document': 'Из документа', 'From a bank alert': 'Из банковского уведомления',
 });
+/* AV-14: on Apply, the changed digits of the recomputed totals roll as the heroes do (DESIGN.md section 10, Amount update); static under Reduce Motion. ponytail: index pairing of the totals before and after, enough for the one-package preview */
+function moRollText(el, was, is) {
+  if (!el || was === is || was.length !== is.length || prefersReducedMotion()) return;
+  const prev = Array.from(was), next = Array.from(is);
+  el.innerHTML = next.map((c, k) => (c === prev[k] ? `<span class="dg">${esc(c)}</span>` : `<span class="dg ch"><span class="dg-old" aria-hidden="true">${esc(prev[k])}</span><span class="dg-new">${esc(c)}</span></span>`)).join('');
+  if (typeof el.animate !== 'function') return;
+  moList(el, '.dg-old').forEach((old) => moAnimate(old, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-0.9em)', opacity: 0 }], { dur: '--mo-dur-medium', fill: 'both' }));
+  const fresh = moList(el, '.dg-new');
+  fresh.forEach((digit, k) => moAnimate(digit, [{ transform: 'translateY(0.9em)', opacity: 0 }, { transform: 'none', opacity: 1 }], { dur: '--mo-dur-medium', fill: 'both', then: k === fresh.length - 1 ? () => { el.textContent = is; } : undefined }));
+}
+ACTION_HANDLERS['an-ai-apply'] = ((prev) => (...args) => {
+  const was = [...document.querySelectorAll('[role="dialog"] .an-pv-pn')].map((el) => el.textContent);
+  const out = prev(...args);
+  [...document.querySelectorAll('[role="dialog"] .an-pv-pn')].forEach((el, i) => moRollText(el, was[i], el.textContent));
+  return out;
+})(ACTION_HANDLERS['an-ai-apply']);
 readHash();
 if (ST.theme === 'system') S.dark = stSystemDark();
 window.matchMedia?.('(prefers-color-scheme: dark)')?.addEventListener?.('change', () => { if (ST.theme === 'system') { S.dark = stSystemDark(); render(); } });
