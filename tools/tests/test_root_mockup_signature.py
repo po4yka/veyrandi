@@ -837,7 +837,7 @@ const before = {text: reading.textContent, role: reading.querySelector('[role="s
 page.document.querySelector('[data-action="ait-stop"]').click();
 console.log(JSON.stringify({before, after: scroll().textContent, progress: scroll().querySelectorAll('.aiprog').length}));
 """, "ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'; UI.aiState = 'reading'")
-        self.assertEqual(data['before'], {'text': 'Preparing the requestReading 23 recordsCancel', 'role': 'status'})  # the status row of a run (P1 B6); P2 R12: Cancel, not Stop
+        self.assertEqual(data['before'], {'text': 'Preparing the requestRead 23 recordsCancel', 'role': 'status'})  # the status row of a run (P1 B6); P2 R12: Cancel, not Stop; AV-06: the line says what was read
         self.assertIn('Canceled. Nothing changed.', data['after'])
         self.assertEqual(data['progress'], 0)
 

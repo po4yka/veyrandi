@@ -29,3 +29,9 @@
 
 - [x] 6.1 Render the catalog and the root surfaces in both appearances, EN and RU, xxL, and reduced motion; run the render audit; record the results in `evidence.md` and a dated section of the root handoff.
 - [x] 6.2 Run `python3 tools/color_tokens.py --check --gate`, the token matrix on the catalog, `python3 tools/run-python-tests.py`, strict OpenSpec validation, and a final diff review.
+
+## 7. Owner decisions of 2026-10-17 (applied in the same change)
+
+- [x] 7.1 Record the decisions in DESIGN.md sections 5, 9, and 10, the decision log, the index decision rows, the research document, and the catalog. TDD: not applicable (documentation).
+- [x] 7.2 Observe failing `test_root_mockup_shaderfx.py` (frost on the figures and tiles only, the lead bar bleed, no row bleed) and `test_mockup_motion_effects.py` (one bleeding bar); apply the scope in the root mockup (the new Planning lead bar, `plLeadBar`) and the catalog; pass the tests and the related suites.
+- [x] 7.3 Render the Planning lead bar and the scoped frost in the browser; rerun the gates and the full Python suite; record the results.

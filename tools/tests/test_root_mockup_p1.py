@@ -5023,7 +5023,7 @@ console.log(JSON.stringify({rows, st: aiSt()}));
         self.assertIn('Checking the numbers against your records', data['rows'][3]['status'])
         self.assertEqual([r['prov'] for r in data['rows']][:4], [0, 0, 1, 1])
         self.assertTrue(all(r['stop'] for r in data['rows'][:4]))
-        self.assertIn('Reading 23 records', data['rows'][0]['count'])
+        self.assertIn('Read 23 records', data['rows'][0]['count'])  # AV-06: the line says what was established, in the past tense
         self.assertEqual(data['rows'][4]['trace'], ['preparing', 'sending', 'generating', 'validating'])
         self.assertEqual(data['st'], 'example', 'the fifth step delivers the answer')
 

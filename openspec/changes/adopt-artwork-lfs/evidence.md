@@ -253,3 +253,56 @@ The earlier local results below predate that authorization.
 
 - Final combined gate passed: `BUILD_GATE_TIMEOUT=14400 CARGO_BUILD_JOBS=4 CMAKE_BUILD_PARALLEL_LEVEL=4 build-gate -- mise exec -- ./tools/check.sh` exited 0. All 112 OpenSpec items, 3,012 Python tests (189 workers, zero failures/import errors), and 2,758 Swift tests passed. Production coverage was 94.06% (39,135/41,608 lines), above the 94.02% floor. Log: `.local-output/artwork-lfs-check-stable-child.log`.
 - The unchanged 70-test card target, including OCR, passed in 5.987 seconds. The earlier Vision runtime error remains a diagnostic limitation, not a claimed code repair. No Swift change, retry, test exclusion or timeout increase is included. Hosted acceptance remains separate from this local pass.
+
+## Published rewritten refs (2026-10-17)
+
+- Atomic six-head push passed with explicit old-SHA leases. Main changed from
+  `97a60441f20e5b867b6b519eb352172b6de2110e` to
+  `3ee7ecdcb3d8aca59627de88677969659cd775ac`; an immediate remote inventory
+  matched all six prepared heads. No tags, stash refs or private branches were
+  published. The combined migration map contains 1,850 original commits.
+- The final source correction is preserved as local commit
+  `1d8e2d4e1963afc6202cf47c6b49a126487e5e74` and a verified incremental
+  backup bundle. Its tree and published rewritten main have the identical tree
+  `fd139d264d3e3ad9275f3103701dfb88b5509d19`.
+- Git LFS pre-push completed for all 1,102 objects. Independent inventory hashing
+  verified the same set and 1,893,593,676 bytes before publication.
+- Security run `39041874930` failed before any job steps: GitHub reported failed
+  recent account payments or an insufficient spending limit. Apple CI run
+  `39041874925` was in progress. Billing settings were not changed. This is not
+  green hosted acceptance; it remains an explicit open requirement.
+- Apple CI `39041874925` later ended cancelled. Its source and receipt jobs
+  failed before tests: runner-wide mise tool resolution hit three-second network
+  timeouts, checkout recreated the repository, and checkout including LFS exceeded
+  its five-minute budget. Native jobs were skipped. Log:
+  `published-apple-ci-failed.log` in the retained backup. This is a runner/setup
+  blocker, not observed Swift or Python test failure.
+- Subsequent published main through `06c053cf16bd256a7512095e58c0551d06104662`
+  descends from rewritten main and was retained by fast-forward before the final
+  documentation receipt. The full local gate above validates the integration tree
+  at `3ee7ecdc`; it is not claimed as a full gate for later unrelated mockup edits.
+
+## Fresh remote clone acceptance
+
+- Created `veyrandi-lfs-verified-20261017` directly from GitHub with smudge disabled
+  and verified an empty LFS cache before fetching. No LFS objects were copied from
+  local backups or another checkout. The full remote fetch completed with exit 0;
+  an interrupted transfer resumed from remote bytes. GitHub limits batch requests
+  to 100 objects; the successful invocation retained that limit and used 16
+  temporary concurrent transfers. Transfer tuning was command-local; no account
+  billing setting changed.
+- All 1,102 unique objects matched the pre-publication inventory, exact sizes and
+  SHA-256 values: 1,893,593,676 bytes. `git fsck --full --no-reflogs` and
+  `git lfs fsck --objects --pointers HEAD` passed. Hydration and the repository
+  validator passed for all 932 managed files and 31 galleries/templates.
+- Pinned-browser rendering loaded all 13 Norn-gallery images, 54 iOS-icon images
+  and 70 symbol-gallery images with no broken images or JavaScript errors. All
+  three screenshots were visually inspected. These are gallery checks, not native
+  app or full interaction acceptance.
+- The fresh Git pack is 32,524,190 bytes, compared with 1,583,162,956 bytes for
+  the original six-head pack. LFS payloads are separate; this is not a claim that
+  all repository data was reduced by the same ratio or that GitHub reclaimed old
+  unreachable objects.
+- Original bundles, worktree snapshots, all original LFS payloads, the 1,850-entry
+  commit map and fresh-clone reports remain in the verified local backup. Existing
+  user worktrees were not reset or rebased.

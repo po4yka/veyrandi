@@ -75,7 +75,9 @@ A six-remote-head rehearsal before publication converted 1,837 commits into
 1.58 GB to a 20.25 MB Git bundle, with LFS payloads stored separately. Final
 branch-tip extraction can add objects; record the final inventory before upload.
 
-This conversion does not rewrite old commits or shrink an existing Git pack.
+The current-tree integration alone did not rewrite old commits. The authorized
+full-history transfer is recorded below. Existing clones retain their old Git
+objects; their working files are not replaced by the remote ref update.
 GitHub LFS storage and downloads have separate quotas and charges; each changed
 object version can add storage. Check the owner's actual allowance and budget
 before an upload. Actions still download LFS objects. Fresh full
@@ -159,3 +161,35 @@ does not prove that a remote update or fresh-clone validation has completed.
 - [Git LFS repository installation and hooks](https://github.com/git-lfs/git-lfs/blob/main/docs/man/git-lfs-install.adoc)
 - [GitHub Actions checkout LFS option](https://github.com/actions/checkout)
 - [GitHub LFS billing](https://docs.github.com/en/billing/concepts/product-billing/git-lfs)
+
+## Published history transfer
+
+On 2026-10-17, the six inventoried remote heads were replaced in one atomic push
+with an explicit expected old SHA for each head. No tags or private local refs
+were published. The migration maps 1,850 original commits and retains 1,102 unique
+LFS objects with 1,893,593,676 bytes. Payload SHA-256 checks passed.
+
+The first published rewritten main is
+`3ee7ecdcb3d8aca59627de88677969659cd775ac`. Its tree exactly matches the
+locally checked integration and validation corrections. Current galleries remain
+Git text with relative asset URLs; historical embedded galleries retain their
+original bytes as LFS objects.
+
+Existing worktrees were preserved. Use a fresh hydrated clone for subsequent
+work, and transfer reviewed local changes explicitly. Do not merge an old-history
+branch into rewritten main: that would restore the removed blob history. Keep
+the verified original bundles and worktree backups until local work is recovered.
+
+A fresh GitHub clone with an initially empty LFS cache fetched all 1,102 objects
+and verified their exact sizes and SHA-256 values. Its Git pack is 32,524,190 bytes
+(about 32.5 MB), compared with the original six-head pack of 1,583,162,956 bytes.
+The 1.89 GB of LFS payloads are separate. Git and LFS integrity checks passed, as
+did hydration of 932 managed files and validation of 31 galleries/templates.
+Representative Norn, iOS-icon and symbol galleries loaded all 137 images without
+errors and were visually inspected.
+
+Hosted acceptance remains open. Security jobs did not start: GitHub reported
+failed account payments or an insufficient spending limit. Apple CI stopped
+during runner setup and its five-minute checkout
+step before running tests. See the change evidence for exact runs and the local
+full-check result; local success does not replace those hosted checks.

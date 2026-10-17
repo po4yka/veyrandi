@@ -1,0 +1,23 @@
+import Testing
+@testable import VeyrandiUI
+
+@Suite("Motion tokens (DESIGN.md section 10)")
+struct MotionTokenTests {
+    @Test("The durations are the section 10 review values")
+    func durations() {
+        #expect(Motion.fast == .milliseconds(120))
+        #expect(Motion.short == .milliseconds(200))
+        #expect(Motion.medium == .milliseconds(350))
+        #expect(Motion.long == .milliseconds(450))
+        #expect(Motion.reduced == .milliseconds(100))
+        #expect(Motion.stagger == .milliseconds(18))
+    }
+
+    @Test("The settle curve has no overshoot and the select spring has the small bounce")
+    func curves() {
+        #expect(Motion.settleCurve == MotionCurve(0.22, 0.61, 0.36, 1))
+        #expect(Motion.selectBounce == 0.1)
+        #expect(Motion.seconds(Motion.medium) == 0.35)
+        #expect(Motion.seconds(Motion.short) == 0.2)
+    }
+}

@@ -60,24 +60,28 @@ FROST_JS = """
 const click = (a) => document.querySelector(`[data-action="${a}"]`).click();
 click('privacy'); click('privacy'); /* hide, then show */
 const lead = document.querySelector('#scroll .lead');
-const runs = lead ? lead.getAnimations().map((a) => a.effect.getKeyframes().map((k) => k.filter || null)) : [];
-const grain = !!document.querySelector('#scroll .lead .mo-grain');
-const grainRuns = grain ? document.querySelector('#scroll .lead .mo-grain').getAnimations().map((a) => a.effect.getKeyframes().map((k) => k.opacity)) : [];
+const hero = document.querySelector('#scroll .lead .hero');
+const runs = hero ? hero.getAnimations().map((a) => a.effect.getKeyframes().map((k) => k.filter || null)) : [];
+const chartRuns = [...document.querySelectorAll('#scroll .lead .cash-svg')].flatMap((el) => el.getAnimations({ subtree: true })).map((a) => a.effect.getKeyframes().map((k) => k.filter || null));
+const leadFilter = lead ? lead.getAnimations().filter((a) => a.effect.getKeyframes().some((k) => k.filter)).length : 0; /* the card-height animation may run on the lead; no filter does */
+const grain = !!document.querySelector('#scroll .lead .hero .mo-grain') && !!document.querySelector('#scroll .tile .hero .mo-grain');
+const grainRuns = grain ? document.querySelector('#scroll .lead .hero .mo-grain').getAnimations().map((a) => a.effect.getKeyframes().map((k) => k.opacity)) : [];
 ST.lock.locked = true; render(); click('st-unlock');
 const scroll = document.getElementById('scroll');
 const unlock = scroll.getAnimations().map((a) => a.effect.getKeyframes().map((k) => k.filter || null));
 const unlockGrain = !!scroll.querySelector(':scope > .mo-grain');
-return { runs, grain, grainRuns, unlock, unlockGrain, hidden: hiddenAmounts };
+return { runs, grain, grainRuns, unlock, unlockGrain, hidden: hiddenAmounts, chartRuns, leadFilter };
 """
 
 INK_JS = """
-const row = () => document.querySelector('.row-main[data-detail-key="envelope:transport"]').closest('.row').querySelector('.mini i.over');
+const row = () => document.querySelector('#scroll .lead .lead-bar i.over'); /* the Planning lead bar (owner decision 2026-10-17); envelope rows update at once */
+const rowRuns = () => document.querySelector('.row-main[data-detail-key="envelope:transport"]').closest('.row').querySelector('.mini i.over').getAnimations().length;
 const before = { ...moFigureState(), over: [] };
 MO.seen = before; MO.pending = true; moFigures(new Set(['data']), !prefersReducedMotion());
 const runs = row().getAnimations().map((a) => ({ n: a.effect.getKeyframes().length, first: a.effect.getKeyframes()[0].clipPath || null, last: a.effect.getKeyframes().at(-1).clipPath || null, ms: a.effect.getComputedTiming().duration }));
 MO.seen = moFigureState(); MO.pending = true; moFigures(new Set(['data']), !prefersReducedMotion());
 const again = row().getAnimations().length;
-return { runs, again, overKeys: moFigureState().over };
+return { runs, again, overKeys: moFigureState().over, rowRuns: rowRuns() };
 """
 
 LENS_JS = """
@@ -102,6 +106,8 @@ class ShaderEffectsTests(unittest.TestCase):
         self.assertTrue(any(r and float(r[0]) > 0 and float(r[-1]) == 0 for r in got['grainRuns']), got['grainRuns'])
         self.assertTrue(any(r and r[0] == 'blur(6px)' for r in got['unlock']), got['unlock'])
         self.assertTrue(got['unlockGrain'])
+        self.assertFalse(any(r and r[0] == 'blur(6px)' for r in got['chartRuns']), 'the chart marks keep their fade')
+        self.assertEqual(got['leadFilter'], 0, 'the lead sheet itself is not blurred')
 
     def test_frost_is_off_without_the_key_and_immediate_with_reduce_motion(self):
         off = render(PAGE, 'frame=1', FROST_JS)
@@ -113,13 +119,14 @@ class ShaderEffectsTests(unittest.TestCase):
 
     def test_ink_bleed_plays_once_for_an_envelope_that_flipped_over(self):
         got = render(PAGE, 'frame=1&screen=planning&shaderfx=on', INK_JS)
-        self.assertIn('envelope:transport', got['overKeys'])
+        self.assertEqual(got['overKeys'], ['lead-bar'])
         self.assertEqual(len(got['runs']), 1, got)
         run = got['runs'][0]
         self.assertGreaterEqual(run['n'], 3)
         self.assertTrue(run['first'].startswith('polygon(') and run['last'].startswith('polygon('))
         self.assertEqual(run['ms'], 350, 'the Medium token')
         self.assertEqual(got['again'], 1, 'a render without a flip plays nothing new')
+        self.assertEqual(got['rowRuns'], 0, 'the envelope rows update at once')
         off = render(PAGE, 'frame=1&screen=planning', INK_JS)
         self.assertEqual(off['runs'], [])
         reduced = render(PAGE, 'frame=1&screen=planning&shaderfx=on&motion=reduced', INK_JS)

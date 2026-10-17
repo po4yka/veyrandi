@@ -57,8 +57,8 @@ console.log(JSON.stringify({both, one}));
 const before = sent(); click('an-ai-apply');
 console.log(JSON.stringify({before, after: sent(), apply: 0}));
 """, lang='ru')
-        self.assertEqual(data['before'], 'Перенести 52,75 € из «Продукты» в Путешествия.')
-        self.assertEqual(data['after'], 'Перенесено 52,75 € из «Продукты» в Путешествия.')
+        self.assertEqual(data['before'], 'Перенести 52,75 € из категории Продукты в Путешествия.')  # AV-14: the source is a chip, so the pattern names the category instead of quoting it
+        self.assertEqual(data['after'], 'Перенесено 52,75 € из категории Продукты в Путешествия.')
         self.assertNotIn('Куда', data['before'])
 
     def test_russian_disabled_apply_reads_apply(self):

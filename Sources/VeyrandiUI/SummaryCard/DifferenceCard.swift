@@ -64,7 +64,7 @@ public struct DifferenceCard: View {
         }
         // Hide replaces the values at once; show fades them in. Reduce Motion shows every change at once.
         .transaction(value: summary.isHidden) { transaction in
-            transaction.animation = summary.isHidden || reduceMotion ? nil : .easeIn(duration: 0.2)
+            transaction.animation = summary.isHidden || reduceMotion ? nil : Motion.fade
         }
         .transaction { transaction in
             if reduceMotion { transaction.animation = nil }
