@@ -1367,7 +1367,8 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .orb-status .orb-message{display:flex;align-items:center;gap:12px;flex:1 1 180px;min-width:0}
 .orb-status .orb-message span{min-width:0;overflow-wrap:anywhere}
 .orb-status canvas{flex:none;display:block}
-.app canvas[data-thinking-orb]{color:var(--ink)} /* AV-03: the orb draws in the surface ink through the adapter; the Voice disc overrides with --on-tint */
+.app canvas[data-thinking-orb],.app canvas[data-orb-mark]{color:var(--ink)}
+.orb-mark{display:block;flex:none}.tb .ib.lbl .orb-mark{margin-left:-2px} /* AV-03: the orb draws in the surface ink through the adapter; the Voice disc overrides with --on-tint */
 .orb-status button{min-height:44px;flex:none;padding:0 16px;border:0;border-radius:22px;background:none;color:var(--tint);font:600 15px var(--font-content);cursor:pointer} /* the same Cancel control as the run row (DESIGN.md §10: a native Cancel action) */
 
 .app.xl .orb-status button{margin-left:0}
@@ -3087,6 +3088,16 @@ return exports; })();
 </script>
 <script id="thinking-orbs-player">
 /* Browser adapter for the pinned Libraries.dev engine. No financial or service work. */
+window.drawThinkingOrbMark = function(canvas, tintOverride) { /* AV-02: one representative frame of the working orb as a static mark; the engine draws it, nothing animates */
+  const engine = window.ThinkingOrbsEngine, ctx = canvas.getContext && canvas.getContext('2d'); if (!engine || !ctx) return false;
+  const size = (canvas.style && parseFloat(canvas.style.width)) || 20, ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const tint = tintOverride ?? (window.getComputedStyle ? window.getComputedStyle(canvas).color : '');
+  canvas.width = size * ratio; canvas.height = size * ratio; ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, size, size);
+  const { mode, speed, opts } = engine.resolvePreset('working', size);
+  engine.MODE_DRAWS[mode](ctx, size, 0.8 * speed, false, opts);
+  if (tint) { ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = tint; ctx.fillRect(0, 0, size, size); ctx.globalCompositeOperation = 'source-over'; }
+  return true;
+};
 window.createThinkingOrbPlayer = function(canvas, options) {
   const { state, size, dark, phase, paused = false, reduced = false, active = true, level = null } = options;
   const tint = options.tint ?? (window.getComputedStyle ? window.getComputedStyle(canvas).color : ''); /* the surface ink of the canvas (CSS currentColor); the pinned engine stays monochrome and unmodified */
@@ -5283,10 +5294,10 @@ function toolbar() {
   const pd = pageDef(); if (pd && pd.def.toolbar) return pd.def.toolbar(pd.arg);
   if (UI.page && UI.page.startsWith('record:') && !ipdTwoPane()) return recordToolbar(recordView(UI.page.slice(7))); /* LANE:ipad: the detail pane has its own header */
   const s = SCREENS[S.screen];
-  const ctx = (ST.space === 'personal' && { transactions: ['magnifyingglass', 'Search'], analytics: ['sparkles', 'Ask AI'] }[S.screen]) || [hiddenAmounts ? 'eye.slash' : 'eye', hiddenAmounts ? 'Show amounts' : 'Hide amounts'];
+  const ctx = (ST.space === 'personal' && { transactions: ['magnifyingglass', 'Search'], analytics: ['orb', 'Ask AI'] }[S.screen]) || [hiddenAmounts ? 'eye.slash' : 'eye', hiddenAmounts ? 'Show amounts' : 'Hide amounts'];
   return `<div class="toolbar">
     ${stAvatar()}<div class="ttl"><b>${T(S.screen)}</b><small>${esc(T('space'))}</small></div>
-    <div class="tb glass group"><button class="ib${ctx[1] === 'Ask AI' ? ' lbl' : ''}" type="button" data-action="${ctx[1] === 'Search' ? 'search' : ctx[1] === 'Ask AI' ? 'ai' : 'privacy'}" aria-label="${esc(tr(ctx[1]))}">${sf(ctx[0])}${ctx[1] === 'Ask AI' ? `<span>${esc(tr(ctx[1]))}</span>` : ''}</button>${menuButton('more')}</div>
+    <div class="tb glass group"><button class="ib${ctx[1] === 'Ask AI' ? ' lbl' : ''}" type="button" data-action="${ctx[1] === 'Search' ? 'search' : ctx[1] === 'Ask AI' ? 'ai' : 'privacy'}" aria-label="${esc(tr(ctx[1]))}">${ctx[0] === 'orb' ? orbMark() : sf(ctx[0])}${ctx[1] === 'Ask AI' ? `<span>${esc(tr(ctx[1]))}</span>` : ''}</button>${menuButton('more')}</div>
     ${isReadOnly() ? '' : stAddButton()}
   </div>`;
 }
@@ -6445,6 +6456,7 @@ function lariWatch() {
   lariObserver = new MutationObserver(() => { lariObserver.disconnect(); lariWrap(stage); lariObserver.observe(stage, { childList: true, subtree: true, characterData: true }); });
   lariObserver.observe(stage, { childList: true, subtree: true, characterData: true });
 }
+function orbMark() { return '<canvas class="orb-mark" data-orb-mark="working" aria-hidden="true" width="20" height="20" style="width:20px;height:20px"></canvas>'; } /* AV-02: the AI mark, one static frame drawn after each render */
 function orbTarget() { /* one indicator at a time (AV-01): the canvas of the open sheet first, else the page canvas, which waits while a sheet, menu, lock, or setup covers it */
   const inSheet = document.querySelector('[role="dialog"] [data-thinking-orb]'), canvas = inSheet || document.querySelector('[data-thinking-orb]');
   return { canvas, active: !!canvas && (!!inSheet || (!UI.sheet && !UI.menu && !ST.lock.locked && !ST.setup)) };
@@ -6491,6 +6503,7 @@ function render() {
   document.querySelectorAll('.app a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
   bindActions();
   stAfterRender();
+  document.querySelectorAll('canvas[data-orb-mark]').forEach((c) => window.drawThinkingOrbMark && window.drawThinkingOrbMark(c));
   const orb = orbTarget();
   if (orb.canvas && window.createThinkingOrbPlayer) {
     ORB_REVIEW.player = window.createThinkingOrbPlayer(orb.canvas, {
@@ -8146,7 +8159,7 @@ function stRoot() {
     stCell('Language and region', { icon: 'globe', value: `<span lang="${S.lang === 'ru' ? 'ru' : 'en'}">${S.lang === 'ru' ? 'Русский' : 'English'}</span>`, action: 'st-page:language' }),
     stCell('Notifications', { icon: 'bell', value: esc(msg('stNotifOn', { count: Object.values(ST.notif).filter(Boolean).length })), action: 'st-page:notifications' }),
     stCell('Connections', { icon: 'link', value: cnStore().connections.length?String(cnStore().connections.length):esc(tr('None')), action: 'st-page:connections' }),
-    stCell('AI analysis', { icon: 'sparkles', value: esc(tr(ST_AI[ST.ai.route][0])), action: 'st-page:ai' })]);
+    stCell('AI analysis', { lead: `<span class="ic">${orbMark()}</span>`, value: esc(tr(ST_AI[ST.ai.route][0])), action: 'st-page:ai' })]);
   const help = stGroup(esc(tr('Help')), [
     stCell("What's new", { icon: 'star', action: 'st-page:whatsnew' }),
     stCell('Setup guides', { icon: 'questionmark.circle', action: 'st-page:guides' }),
@@ -11070,13 +11083,14 @@ function recPathLine(source) {
   if (source === 'voice' && r === 'device') return tr('Speech is turned into text and analyzed on this iPhone. Nothing is sent and audio is not kept.'); /* R3B-15: "on this iPhone" once */
   return source === 'voice' ? line + ' ' + tr('Speech recognition runs on this iPhone. Audio is not kept.') : line;
 }
-const recPathMarkup = (source) => `<p class="rec-path">${sf('sparkles')}<span id="rec-path">${esc(recPathLine(source))}</span></p><button type="button" class="rec-link" data-action="rec-fix:route">${esc(tr('Change route'))}</button>`;
+const recPathGlyph = () => sf(ST.ai.route === 'device' ? 'lock.fill' : 'arrow.up.right'); /* AV-02: the glyph of the subject of the line (stays here, or goes to a recipient), not an AI glyph */
+const recPathMarkup = (source) => `<p class="rec-path">${recPathGlyph()}<span id="rec-path">${esc(recPathLine(source))}</span></p><button type="button" class="rec-link" data-action="rec-fix:route">${esc(tr('Change route'))}</button>`;
 
 /* the explanation level: the cause, the action that fixes it, and the other ways to add */
 function recWhyBody(id) {
   const s = recMethodState(id), other = id === 'text' ? 'voice' : id === 'voice' ? 'text' : 'text'; /* S7: a file offers the Text card */
   if (s.ok) return `<p class="rec-help ok" role="status">${sf('checkmark.circle.fill')}<span>${esc(tr('This method is ready. Open it to continue.'))}</span></p>${recGroup('', [recCell(recMethodLabel(id), '', { icon: id === 'voice' ? 'microphone' : 'doc.text', action: 'rec-method:' + id })])}`;
-  const fixes = { route: [recCell(esc(msg('recChooseRoute')), '', { raw: true, icon: 'sparkles', action: 'rec-fix:route' })], settings: [recCell('Open Settings', '', { icon: 'gearshape', action: 'st-na:Open Settings' }), recCell('Type instead', '', { icon: 'doc.text', action: 'rec-fix:type' })], type: [recCell('Type instead', '', { icon: 'doc.text', action: 'rec-fix:type' })] }[s.fix];
+  const fixes = { route: [recCell(esc(msg('recChooseRoute')), '', { raw: true, icon: 'slider.horizontal.3', action: 'rec-fix:route' })], settings: [recCell('Open Settings', '', { icon: 'gearshape', action: 'st-na:Open Settings' }), recCell('Type instead', '', { icon: 'doc.text', action: 'rec-fix:type' })], type: [recCell('Type instead', '', { icon: 'doc.text', action: 'rec-fix:type' })] }[s.fix];
   const ways = [recCell('Open the form', '', { icon: 'square.and.pencil', action: 'entry:Expense' })];
   if (recMethodState(other).ok && !(id === 'voice' && s.fix !== 'route')) ways.push(recCell(recMethodLabel(other), '', { icon: other === 'voice' ? 'microphone' : 'doc.text', action: 'rec-method:' + other }));
   if (id === 'file' && !isReadOnly()) ways.push(recCell('Import a bank file', '', { icon: 'tray.and.arrow.down', action: 'rec-import-open' })); /* S8: a bank file needs no AI route */
@@ -13640,13 +13654,13 @@ function recRxBody() {
   const err = r.err ? `<p class="rec-help bad" id="rec-rcp-err" role="alert">${sf('exclamationmark.circle')}<span>${esc(r.err)}</span></p>` : '';
   return `${err}${recGroup('', [recCell('Take photo', '', { icon: 'camera', action: 'rec-rcp-photo:camera', sub: REC.panel.camera === 'denied' ? esc(tr('Camera access is off.')) : '' }), recCell('Choose photo', '', { icon: 'photo', action: 'rec-rcp-photo:library' })])}`
     + recGroup('', [recSw('Read the receipt with AI analysis', r.ai && !off, 'rec-rcp-ai', off, ''), recSw('Keep the image as an attachment', r.keep, 'rec-rcp-keep', false, '')], { foot: off ? `<span id="rec-rcp-why">${esc(recRxReason(st.key, 'receipt'))}</span>` : '' })
-    + `<p class="rec-path">${sf('sparkles')}<span id="rec-path">${esc(recRxPath('receipt'))}</span></p>${recRxLink()}<p class="rec-ctx">${esc(recSavesTo())}</p>`;
+    + `<p class="rec-path">${recPathGlyph()}<span id="rec-path">${esc(recRxPath('receipt'))}</span></p>${recRxLink()}<p class="rec-ctx">${esc(recSavesTo())}</p>`;
 }
 function recCropBody() {
   const a = REC.ai, r = a.rcpt, s = REC_RX_SAMPLES[r.sample], st = recRxRoute(), reading = r.ai && st.ok;
   const note = a.note === 'stopped' ? recBanner(tr('Stopped'), tr('Reading stopped. Nothing was saved.'), [], 'info.circle') : '';
   const label = reading ? tr('Use this area') : tr(r.keep ? 'Attach and enter manually' : 'Open the form');
-  return `${note}<div class="rec-receipt-box">${recRxSketch(s.id, { crop: true })}</div><p class="rec-ctx">${esc(tr('Move the corners to the receipt.'))}</p><p class="rec-path">${sf('sparkles')}<span>${esc(reading ? recRxPath('receipt') : recRxReason(st.ok ? 'off' : st.key, 'receipt'))}</span></p>`
+  return `${note}<div class="rec-receipt-box">${recRxSketch(s.id, { crop: true })}</div><p class="rec-ctx">${esc(tr('Move the corners to the receipt.'))}</p><p class="rec-path">${recPathGlyph()}<span>${esc(reading ? recRxPath('receipt') : recRxReason(st.ok ? 'off' : st.key, 'receipt'))}</span></p>`
     + `<button type="button" class="rec-link" data-action="rec-rcp-retake">${esc(tr('Retake'))}</button>${recDock('', label, 'rec-rcp-use', false, 'rec-rcp-use')}`;
 }
 function recOpenRx(el) {
@@ -13745,7 +13759,7 @@ function recRxSendBody() {
 /* ----- the file level ----- */
 function recFileBody() {
   const rows = REC_FILE_SAMPLES.filter((s) => s.read && !s.bad).map((s) => recCell(s.name, '', { icon: 'doc', action: 'rec-file:' + s.id, sub: esc([tr(s.what), recSizeText(s.bytes)].join(' · ')) }));
-  return `<p class="rec-path">${sf('sparkles')}<span id="rec-path">${esc(recRxPath('file'))}</span></p>${recRxLink()}${recGroup('', rows)}${recImpFileGroup()}<p class="rec-ctx">${esc(recSavesTo())}</p>`; /* S8: bank files import through their own flow */
+  return `<p class="rec-path">${recPathGlyph()}<span id="rec-path">${esc(recRxPath('file'))}</span></p>${recRxLink()}${recGroup('', rows)}${recImpFileGroup()}<p class="rec-ctx">${esc(recSavesTo())}</p>`; /* S8: bank files import through their own flow */
 }
 function recOpenFile(el) {
   UI.entry = null;
@@ -19431,7 +19445,7 @@ function aitDeviceBlock() { /* the title, the one-sentence reason, the actions a
   return `<div class="ait-ready">${recBanner(tr(d.title), aitDeviceReason(), d.acts.map((k) => ({ label: tr(AIT_DEVICE_ACTS[k][0]), action: AIT_DEVICE_ACTS[k][1] })))}<p class="help">${esc(checked)}</p></div>`;
 }
 function aitRouteGroup() { /* the device row of the route sheet in Settings: the same words as the page */
-  const cells = [stCell('On-device model', { icon: 'sparkles', sub: esc(aitDeviceSub()) })];
+  const cells = [stCell('On-device model', { lead: `<span class="ic">${orbMark()}</span>`, sub: esc(aitDeviceSub()) })];
   if (!aitReady() && ST.aiDevice !== 'unsupported') cells.push(stCell('Check again', { cls: 'action', action: 'ait-recheck' }));
   return stGroup('', cells, { foot: !aitReady() && AIR.stillNot ? esc(tr('Still not ready.')) : '' });
 }

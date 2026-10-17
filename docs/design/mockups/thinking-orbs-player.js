@@ -1,4 +1,14 @@
 /* Browser adapter for the pinned Libraries.dev engine. No financial or service work. */
+window.drawThinkingOrbMark = function(canvas, tintOverride) { /* AV-02: one representative frame of the working orb as a static mark; the engine draws it, nothing animates */
+  const engine = window.ThinkingOrbsEngine, ctx = canvas.getContext && canvas.getContext('2d'); if (!engine || !ctx) return false;
+  const size = (canvas.style && parseFloat(canvas.style.width)) || 20, ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const tint = tintOverride ?? (window.getComputedStyle ? window.getComputedStyle(canvas).color : '');
+  canvas.width = size * ratio; canvas.height = size * ratio; ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, size, size);
+  const { mode, speed, opts } = engine.resolvePreset('working', size);
+  engine.MODE_DRAWS[mode](ctx, size, 0.8 * speed, false, opts);
+  if (tint) { ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = tint; ctx.fillRect(0, 0, size, size); ctx.globalCompositeOperation = 'source-over'; }
+  return true;
+};
 window.createThinkingOrbPlayer = function(canvas, options) {
   const { state, size, dark, phase, paused = false, reduced = false, active = true, level = null } = options;
   const tint = options.tint ?? (window.getComputedStyle ? window.getComputedStyle(canvas).color : ''); /* the surface ink of the canvas (CSS currentColor); the pinned engine stays monochrome and unmodified */
