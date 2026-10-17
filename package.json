@@ -5,7 +5,7 @@
   "description": "Development workflow tools for Veyrandi",
   "license": "PolyForm-Noncommercial-1.0.0",
   "engines": {
-    "node": ">=24.13.1 <25"
+    "node": ">=24.22.0 <25"
   },
   "scripts": {
     "openspec": "./tools/openspec.sh",

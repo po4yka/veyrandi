@@ -798,7 +798,7 @@ console.log(JSON.stringify({scope: scroll.querySelector('.aiscope').textContent,
 """, "ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'; UI.aiState = 'idle'")
         self.assertEqual(data['scope'], 'September 2026 · Personal · EUR')  # P1 B7: the scope is period, spaces and currency
         self.assertEqual(data['scopeAction'], 'ai-scope')
-        self.assertEqual([s[0] for s in data['suggestions']], ['ai-example', 'ai-example-move'])
+        self.assertEqual([s[0] for s in data['suggestions']], ['ai-example', 'ai-ask:1', 'ai-ask:2', 'ai-example-move'])  # AV-04: two scope-computed questions sit between the spend question and the change request
         self.assertEqual((data['input'], data['textareas'], data['send']), (1, 0, 1))
         self.assertNotIn('Preview provider state', data['text'])
         self.assertNotIn('Example: recategorize', data['text'])
@@ -2265,8 +2265,8 @@ console.log(JSON.stringify(caps));
                     self.assertNotIn('·', re.sub(r'<span class="cs"[^>]*>[^<]*</span>', '', html), f'{setup} {lang}: no separator sits in the text flow')
 
     def test_the_planning_caption_row_has_two_parts_and_the_over_state_states_the_overshoot_in_the_chart_once(self):
-        # taste audit 2026-10-12 (MA-4): over the limit the pace chart readout states the overshoot; the figures row keeps Even pace only
-        for lang, keys, cap, status in (('en', ['Even pace'], 'Remaining\u00a0· Expense limit \u00a0· Estimate', '€187.72 ahead'), ('ru', ['Равномерный темп'], 'Остаток\u00a0· лимит расходов \u00a0· Оценка', '187,72 € быстрее')):  # the budget holds a converted record: the Estimate word (taste audit 2026-10-12, BL-1)
+        # The hero states the €107.72 overshoot; the chart labels €187.72 ahead of even pace. The figures row keeps Even pace only.
+        for lang, keys, cap, status in (('en', ['Even pace'], 'Remaining\u00a0· Expense limit \u00a0· Estimate', '€187.72 ahead'), ('ru', ['Равномерный темп'], 'Остаток\u00a0· лимит расходов \u00a0· Оценка', '187,72 € сверх темпа')):  # the budget holds a converted record: the Estimate word (taste audit 2026-10-12, BL-1)
             data = browser("""
 const lead = page.document.querySelector('.lead'), cap = lead.querySelector('div.cap'), figs = lead.querySelector('.figs');
 const f = figs.querySelectorAll('.f');

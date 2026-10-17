@@ -1,3 +1,4 @@
 - [x] 1. Observe actual installed contrast failures and inspect exact leaves.
 - [x] 2. Patch the two detail owners without changing financial facts.
-- [ ] 3. Run the unchanged native diagnostics and inspect corrected leaves.
+- [ ] 3. Run the unchanged Goal method and the complete Budget native pixel boundary; inspect every corrected leaf and coverage/end evidence.
+- [ ] 4. Qualify Budget Edit and native chrome with exact pixel measurements; retain four unfiltered semantic audit types, and preserve the original failed app-wide contrast result as diagnostic evidence.

@@ -1,4 +1,6 @@
 import CoreGraphics
+import ImageIO
+import UIKit
 import Vision
 import XCTest
 
@@ -135,7 +137,6 @@ extension XCTestCase {
             visible.lifetime = .keepAlways
             add(visible)
         }
-        request.regionOfInterest = titleRegion
         let image = try XCTUnwrap(screenshot.image.cgImage)
         let sample = try XCTUnwrap(ShellCanvas.read(image), "The actual rendered text pixels must be readable.")
         XCTAssertEqual(sample.nonopaque, 0, "The actual rendered title canvas must be opaque.")
@@ -151,7 +152,28 @@ extension XCTestCase {
         } else {
             XCTAssertLessThan(median, 50, "The actual title canvas must be dark before OCR.")
         }
-        try VNImageRequestHandler(data: screenshot.pngRepresentation, options: [:]).perform([request])
+        let orientation = try recognitionOrientation(screenshot.image.imageOrientation)
+        let crop = try XCTUnwrap(
+            ShellTextReading.recognitionCrop(
+                region: titleRegion, rasterSize: CGSize(width: image.width, height: image.height),
+                orientation: orientation),
+            "The measured visible title must define a nonempty crop inside the actual raster.")
+        let recognitionImage = try XCTUnwrap(image.cropping(to: crop), "The actual title pixels must be croppable.")
+        let recognitionGeometry = XCTAttachment(
+            string: "display-normalized title ROI: \(titleRegion); raw raster crop: \(crop); "
+                + "original orientation: \(screenshot.image.imageOrientation.rawValue); "
+                + "recognition orientation: \(orientation.rawValue)")
+        recognitionGeometry.name = "Physical native text recognition crop"
+        recognitionGeometry.lifetime = .keepAlways
+        add(recognitionGeometry)
+        let recognitionPixels = XCTAttachment(
+            image: UIImage(
+                cgImage: recognitionImage, scale: screenshot.image.scale, orientation: screenshot.image.imageOrientation
+            ))
+        recognitionPixels.name = "Actual measured text-only recognition pixels"
+        recognitionPixels.lifetime = .keepAlways
+        add(recognitionPixels)
+        try VNImageRequestHandler(cgImage: recognitionImage, orientation: orientation, options: [:]).perform([request])
         let lines = (request.results ?? []).sorted { $0.boundingBox.midY > $1.boundingBox.midY }
         let observations = lines.compactMap { observation in
             observation.topCandidates(1).first.map {
@@ -166,6 +188,23 @@ extension XCTestCase {
         add(raw)
         XCTAssertEqual(
             text, title.lowercased(), "The actual title pixels must contain the complete phrase without truncation.")
+    }
+
+    private func recognitionOrientation(_ orientation: UIImage.Orientation) throws -> CGImagePropertyOrientation {
+        switch orientation {
+        case .up: return .up
+        case .down: return .down
+        case .left: return .left
+        case .right: return .right
+        case .upMirrored: return .upMirrored
+        case .downMirrored: return .downMirrored
+        case .leftMirrored: return .leftMirrored
+        case .rightMirrored: return .rightMirrored
+        @unknown default:
+            return try XCTUnwrap(
+                nil as CGImagePropertyOrientation?,
+                "The actual screenshot orientation must have an explicit recognition mapping.")
+        }
     }
 
     private func renderedTitleRegion(frame: CGRect, iconFrame: CGRect?, scale: CGFloat) throws -> CGRect {

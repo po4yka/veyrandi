@@ -58,6 +58,151 @@ final class ShellPrivacyCoverTests: XCTestCase {
         XCTAssertTrue(shellTabButton(.overview, in: app).isSelected)
     }
 
+    func testAddPrivacyCoverPreservesTheChooserAndUnsavedManualForm() async throws {
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        openShellSheet(from: "shell.toolbar.add", in: app)
+        let chooser = app.shellElement("native.entry.chooser")
+        XCTAssertTrue(chooser.waitForExistence(timeout: shellTimeout))
+        let visibleChooser = try captureCard(checkpoint: "Add chooser with amounts shown")
+        XCTAssertTrue(
+            visibleChooser.phrases.contains("Manual"),
+            "The positive control must read the actual Add chooser in the app image.")
+        restore(app)
+        XCTAssertTrue(chooser.exists)
+        XCTAssertTrue(app.buttons["native.entry.manual"].isHittable)
+        app.buttons["native.entry.manual"].tap()
+        await fillUnsavedAddForm(in: app)
+        assertShownAddForm(in: app)
+        attach(app.screenshot(), name: "Actual unsaved Manual form before app switcher")
+        let visibleForm = try captureCard(checkpoint: "Unsaved Manual form with amounts shown")
+        XCTAssertTrue(
+            visibleForm.phrases.contains("New record"),
+            "The positive control must read the actual unsaved entry form.")
+        restore(app)
+        assertShownAddForm(in: app)
+        pauseAddForm(in: app)
+
+        let amounts = shellContextItem(.overview, in: app)
+        XCTAssertTrue(waitForShell(amounts, property: "label", equals: "Hide amounts"))
+        amounts.tap()
+        XCTAssertTrue(waitForShell(amounts, property: "label", equals: "Show amounts"))
+        openShellSheet(from: "shell.toolbar.add", in: app)
+        XCTAssertTrue(chooser.waitForExistence(timeout: shellTimeout))
+        let drafts = app.buttons.matching(
+            NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
+        XCTAssertTrue(drafts.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(drafts.count, 1, "Only this test's real unsaved draft may exist.")
+        let draftID = drafts.firstMatch.identifier
+        let draft = app.buttons[draftID]
+        XCTAssertFalse(draft.label.contains("Synthetic private note"))
+        XCTAssertFalse(draft.label.contains("Expense"))
+        for cycle in 1...2 {
+            try captureCard(checkpoint: "Hidden Add chooser · cycle \(cycle)").assertCover()
+            restore(app)
+            XCTAssertTrue(chooser.waitForExistence(timeout: shellTimeout))
+            XCTAssertTrue(app.buttons["native.entry.manual"].isHittable)
+            XCTAssertTrue(draft.isHittable)
+            XCTAssertFalse(draft.label.contains("Synthetic private note"))
+            XCTAssertFalse(draft.label.contains("Expense"))
+        }
+        draft.tap()
+        await assertHiddenAddForm(in: app)
+        attach(app.screenshot(), name: "Actual hidden unsaved Manual form before app switcher")
+        for cycle in 1...2 {
+            try captureCard(checkpoint: "Hidden unsaved Add form · cycle \(cycle)").assertCover()
+            restore(app)
+            await assertHiddenAddForm(in: app)
+        }
+        pauseAddForm(in: app)
+        XCTAssertTrue(shellTabButton(.overview, in: app).isSelected)
+        XCTAssertTrue(waitForShell(amounts, property: "label", equals: "Show amounts"))
+        amounts.tap()
+        XCTAssertTrue(waitForShell(amounts, property: "label", equals: "Hide amounts"))
+        openShellSheet(from: "shell.toolbar.add", in: app)
+        XCTAssertTrue(draft.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(drafts.count, 1)
+        draft.tap()
+        assertShownAddForm(in: app)
+        attach(app.screenshot(), name: "Exact unsaved Manual values after hidden app-switcher resumes")
+        app.buttons["native.entry.cancel"].tap()
+        let discard = app.buttons["Discard draft"]
+        XCTAssertTrue(discard.waitForExistence(timeout: shellTimeout))
+        discard.tap()
+        XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(shellTabButton(.overview, in: app).isSelected)
+        XCTAssertTrue(waitForShell(amounts, property: "label", equals: "Hide amounts"))
+    }
+
+    private func fillUnsavedAddForm(in app: XCUIApplication) async {
+        let account = app.shellElement("native.entry.account")
+        XCTAssertTrue(account.waitForExistence(timeout: shellTimeout))
+        account.tap()
+        let source = app.buttons["Shell fixture account · EUR"]
+        XCTAssertTrue(source.waitForExistence(timeout: shellTimeout))
+        source.tap()
+        let amount = app.textFields["native.entry.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        amount.tap()
+        amount.typeText("12.50")
+        finishAddInput(in: app)
+        let note = app.textFields["native.entry.note"]
+        XCTAssertTrue(note.waitForExistence(timeout: shellTimeout))
+        note.tap()
+        note.typeText("Synthetic private note")
+        finishAddInput(in: app)
+        let ready = await waitForNativeAction(app.buttons["native.entry.save"], in: app)
+        XCTAssertTrue(ready, "The real unsaved draft must be valid, without invoking Save.")
+    }
+
+    private func finishAddInput(in app: XCUIApplication) {
+        let done = app.buttons["native.entry.inputDone"]
+        XCTAssertTrue(done.waitForExistence(timeout: shellTimeout))
+        done.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
+    }
+
+    private func assertShownAddForm(in app: XCUIApplication) {
+        XCTAssertTrue(app.shellElement("native.entry.form").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.navigationBars["New record"].exists)
+        XCTAssertEqual(app.textFields["native.entry.amount"].value as? String, "12.50")
+        XCTAssertEqual(app.textFields["native.entry.note"].value as? String, "Synthetic private note")
+        let kind = app.shellElement("native.entry.kind")
+        let spokenKind = kind.label + " " + (kind.value as? String ?? "")
+        XCTAssertTrue(spokenKind.contains("Expense"), "Resume must preserve the accepted draft direction.")
+        XCTAssertTrue(app.shellElement("native.entry.account").label.contains("Shell fixture account"))
+        XCTAssertTrue(app.buttons["native.entry.cancel"].isHittable)
+        XCTAssertTrue(app.buttons["native.entry.save"].isEnabled)
+        XCTAssertFalse(app.shellElement("native.entry.saved").exists)
+    }
+
+    private func assertHiddenAddForm(in app: XCUIApplication) async {
+        XCTAssertTrue(app.shellElement("native.entry.form").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.navigationBars["New record"].exists)
+        let amount = app.textFields["native.entry.amount"]
+        XCTAssertTrue(amount.exists)
+        XCTAssertFalse((amount.value as? String ?? "").contains("12.50"))
+        XCTAssertFalse(app.textFields["native.entry.note"].exists)
+        let kind = app.shellElement("native.entry.kind")
+        let spokenKind = kind.label + " " + (kind.value as? String ?? "")
+        XCTAssertTrue(spokenKind.contains("Record type"))
+        XCTAssertFalse(spokenKind.contains("Expense"))
+        XCTAssertFalse(app.staticTexts["Synthetic private note"].exists)
+        XCTAssertTrue(app.buttons["native.entry.cancel"].isHittable)
+        XCTAssertFalse(app.shellElement("native.entry.saved").exists)
+        let ready = await waitForNativeAction(app.buttons["native.entry.save"], in: app)
+        XCTAssertTrue(ready, "Masking and resume must preserve the valid unsaved draft.")
+    }
+
+    private func pauseAddForm(in app: XCUIApplication) {
+        app.buttons["native.entry.cancel"].tap()
+        let pause = app.buttons["Save draft and close"]
+        XCTAssertTrue(pause.waitForExistence(timeout: shellTimeout))
+        pause.tap()
+        XCTAssertTrue(app.shellElement("native.entry.form").waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.buttons["shell.sheet.close"].waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(shellTabButton(.overview, in: app).isSelected)
+    }
+
     /// The system card AX frame excludes SpringBoard's app-name label above the snapshot. Its identifier includes
     /// the app bundle and a scene identifier, so neither another card nor the external title can satisfy the query.
     /// The cover also applies to an inactive scene. The app switcher does not require XCTest to report the app as

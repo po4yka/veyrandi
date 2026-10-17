@@ -7,7 +7,7 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 DESIGN = ROOT / "docs/design"
 INDEX = DESIGN / "index.html"
-MOCKUPS = ["root-screens", "upcoming-calendar", "difference-card", "card-use-cases", "widgets"]
+MOCKUPS = ["root-screens", "upcoming-calendar", "difference-card", "card-use-cases", "motion-effects", "widgets"]
 SCREENS = ["overview", "transactions", "planning", "capital", "analytics"]
 
 
@@ -39,9 +39,9 @@ class ScreensWallTests(unittest.TestCase):
             assert.equal(rows.length, 2, 'the root row and the row of the other mockups');
             const keys = (row) => row.querySelectorAll('[data-thumb]').map((t) => t.getAttribute('data-thumb'));
             assert.deepEqual(keys(rows[0]), ['overview', 'transactions', 'planning', 'capital', 'analytics'].map((k) => 'root:' + k));
-            assert.deepEqual(keys(rows[1]), ['calendar', 'difference', 'cards', 'widgets']);
+            assert.deepEqual(keys(rows[1]), ['calendar', 'difference', 'cards', 'motion', 'widgets']);
             const links = index.document.querySelectorAll('[data-thumb-open]');
-            assert.equal(links.length, 9);
+            assert.equal(links.length, 10);
             for (const link of links) {
               const href = link.getAttribute('href');
               const key = link.getAttribute('data-thumb-open');
@@ -75,7 +75,7 @@ class ScreensWallTests(unittest.TestCase):
             index.run('renderWall();');
             assert.equal(index.document.querySelectorAll('iframe').length, 0, 'nothing mounts on render');
             const io = index.run('globalThis.__io');
-            assert.equal(io.targets.length, 9);
+            assert.equal(io.targets.length, 10);
             assert.ok(/^\\d+px$/.test(io.options.rootMargin), 'a margin ahead of the scroll');
             io.callback([{ target: io.targets[1], isIntersecting: true }, { target: io.targets[2], isIntersecting: false }]);
             const frames = index.document.querySelectorAll('iframe');
@@ -93,7 +93,7 @@ class ScreensWallTests(unittest.TestCase):
             index.document.innerHTML = '<div id="wall"></div>';
             index.run('renderWall();');  // no IntersectionObserver in the harness, so every tile mounts
             const frames = () => index.document.querySelectorAll('iframe[data-thumb-frame]');
-            assert.equal(frames().length, 9);
+            assert.equal(frames().length, 10);
             for (const frame of frames()) {
               const src = frame.getAttribute('src');
               assert.ok(src.endsWith('&frame=1'), src);
@@ -105,7 +105,7 @@ class ScreensWallTests(unittest.TestCase):
             assert.deepEqual(root.map((f) => new URLSearchParams(f.getAttribute('src').split('#')[1]).get('screen')), ['overview', 'transactions', 'planning', 'capital', 'analytics']);
             // A review change repaints every frame and every link through the address, without a new iframe.
             index.run("S.pal = 'stone'; S.mode = 'dark'; S.lang = 'ru'; syncFrames();");
-            assert.equal(frames().length, 9);
+            assert.equal(frames().length, 10);
             for (const frame of frames()) {
               const q = new URLSearchParams(frame.getAttribute('src').split('#')[1]);
               assert.equal(q.get('pal'), 'stone'); assert.equal(q.get('mode'), 'dark'); assert.equal(q.get('frame'), '1');
@@ -162,7 +162,7 @@ class ScreensWallTests(unittest.TestCase):
             index.document.innerHTML = '<div id="artifacts"></div>';
             index.run('renderArtifacts();');
             const cards = index.document.querySelectorAll('[data-artifact]');
-            assert.equal(cards.length, 5);
+            assert.equal(cards.length, 6);
             for (const card of cards) {
               const id = card.getAttribute('data-artifact');
               const a = JSON.parse(index.run(`JSON.stringify(artifact(${JSON.stringify(id)}))`));

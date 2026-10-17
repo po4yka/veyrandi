@@ -207,7 +207,7 @@ class AuditOct14PlanningCapitalTests(unittest.TestCase):
             const env = flat('[aria-label="Envelopes"]');
             assert.ok(/114\\.62/.test(env) && /6\\.90/.test(env) && /107\\.72/.test(env), 'the envelope total is bridged to the hero: ' + env);
             run("S.lang='ru'; render()");
-            assert.ok(/быстрее/.test(q('.lead .pace .delta').textContent), 'RU label');
+            assert.ok(/сверх темпа/.test(q('.lead .pace .delta').textContent), 'RU label');
         """)
 
     # PC-09

@@ -14,7 +14,7 @@ python3 tools/mockup_browser.py install
 ./tools/openspec.sh --version
 ```
 
-Node 24.13.1 is pinned in `.mise.toml`. OpenSpec 1.14.0 is an exact npm development
+Node 24.22.0 is pinned in `.mise.toml`. OpenSpec 1.14.0 is an exact npm development
 dependency; `package-lock.json` pins its transitive packages and integrity values.
 The wrapper uses only that local CLI, disables telemetry and update checks for
 its process, and stops with installation instructions if the CLI is absent.

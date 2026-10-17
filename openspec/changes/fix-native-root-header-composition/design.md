@@ -1,0 +1,37 @@
+## Context
+
+Source baseline: Main 4ff21edae019052fbc853727b449821494581116, including captured working-tree DESIGN and handoff preimages. Reference: docs/design/mockups/root-screens.html at that revision plus the owner's accepted 2026-10-16 header decision. The mockup remains a visual reference; native acceptance is outstanding.
+
+## Goals / Non-Goals
+
+Add a reachable native space command while preserving the Overview composition, example exit, local search state and existing controls. Do not introduce another environment key, hoist search state, replace the root scroller, move service composition, alter private data or weaken a test.
+
+## Decisions
+
+A concrete NativeRootHeader child reads the existing nativeRootHeader app value. It composes a noninteractive container around SpaceMenu and keeps the inherited banner outside the search condition. List roots use a native Section header; Overview uses its existing VStack. The header layout uses accessibility containment so the Menu owns its accessible control. RootChrome continues to own title and toolbar, with plain inline subtitle in RootToolbar. App/NativeAppView's writer and empty/setup-state safeAreaInset remain untouched.
+
+An environment writer inside RootChrome cannot change @Environment reads belonging to the root that returned that modifier. Capital has a separate descendant consumer, making that incorrect composition inconsistent across roots. The concrete child removes that direction dependency without adding a key.
+
+## Deviations
+
+- The old toolbar largeSubtitle Menu becomes the explicitly approved native scroll header. The collapsed title retains a plain space subtitle.
+- Overview remains a ScrollView with its current financial blocks and natural header alignment. List roots retain native section semantics.
+- Mockup switching/New space/Join commands remain outside the one-current-space native contract.
+
+## Validation
+
+The public boundary is installed native UI: retain all four original SpaceMenu geometry/audit methods, all eight symmetric probes, real checked-space and Settings commands. Add demo/non-demo all-root assertions and Transactions search assertions proving Menu disappears while the independent example banner remains, then returns on close. Parent owns those fixture changes.
+
+The two example-data journeys run as separate English and largest-Russian XCTest methods in the existing header support file. The original ten-case iPad lane keeps every original method and assertion. The header qualification selects the four strict Menu methods, two existing accepted-content toolbar methods and both complete example journeys. Each example method keeps both orientations, all five roots, active Search with its keyboard, disclosure expansion and collapse, the real exit and retained exit after relaunch. This isolates the additional work from the iPad lane's unchanged execution cap; it does not omit a journey from normal discovery or acceptance.
+
+A lightweight structural regression may protect environment ownership and native insertion contracts, but is not runtime TDD or visual acceptance. No heavy build, rendering or Simulator work is authorized in this preparation. Compilation, native red/green, matched visual comparison, critique and composed checks remain required before completion.
+
+## Risks
+
+The measured nested AX ownership fix has not been established for the current Overview build. Preserve all original native assertions and negative results. The independent banner must keep its action identity and disabled environment. No accepted provider or cloud outcome follows from header work.
+
+## Contract reconciliation and consolidation order
+
+The complete MODIFIED blocks supersede only placement wording in Active space is visible, Root toolbar, and Space menu. All original scenarios and unrelated clauses remain; earlier implementation measurements and observations retain their historical scope.
+
+The original app-shell addition in add-app-navigation-shell is still active, and no consolidated openspec/specs/app-shell/spec.md exists yet. Consolidate that addition before this MODIFIED delta. This dependency does not authorize archiving incomplete work or closing native validation tasks. The new app-content ownership requirement remains ADDED.

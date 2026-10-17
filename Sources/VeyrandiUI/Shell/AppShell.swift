@@ -11,6 +11,8 @@
     public struct AppShell: View {
         private let state: ShellState
         private let ledger: NativeLedgerSession
+        @State private var addPresentationActive = false
+        @State private var settingsPresentationActive = false
 
         public init(state: ShellState, ledger: NativeLedgerSession) {
             self.state = state
@@ -30,6 +32,25 @@
             .environment(ledger)
             .shellEnvironment(state)
             .task { if ledger.book == nil { await ledger.load() } }
+        }
+
+        private var addRequested: Binding<Bool> {
+            Binding(
+                get: { state.sheet == .add && !settingsPresentationActive },
+                set: { if !$0, state.sheet == .add { state.sheet = nil } }
+            )
+        }
+
+        private var settingsRequested: Binding<Bool> {
+            Binding(
+                get: { state.sheet == .settings && !addPresentationActive },
+                set: { if !$0, state.sheet == .settings { state.sheet = nil } }
+            )
+        }
+
+        private func settingsDidDismiss() {
+            settingsPresentationActive = false
+            state.sheetDidDismiss()
         }
 
         private var startup: some View {
@@ -79,14 +100,16 @@
                     Text(verbatim: state.space.name)
                 }
             }
-            .sheet(item: $state.sheet, onDismiss: state.sheetDidDismiss) { sheet in
-                switch sheet {
-                case .add: AddSheet()
-                case .settings:
-                    SheetScaffold {
-                        SettingsSheet()
-                    }
+            .nativeAddSheet(
+                isPresented: addRequested,
+                onDismiss: state.sheetDidDismiss,
+                onPresentationChange: { addPresentationActive = $0 }
+            )
+            .sheet(isPresented: settingsRequested, onDismiss: settingsDidDismiss) {
+                SheetScaffold {
+                    SettingsSheet()
                 }
+                .onAppear { settingsPresentationActive = true }
             }
         }
     }

@@ -38,7 +38,7 @@ final class ShellPrivacyTests: XCTestCase {
             let headersVisible = headers.count == 2 && headers.allSatisfy { window.contains($0.frame) }
             if rowVisible && headersVisible { break }
             let collection = app.collectionViews["native.settings.form"]
-            guard movement < 8, collection.exists, collection.isHittable else { break }
+            guard movement < 8, collection.exists else { break }
             guard let viewport = settingsDataViewport(collection, app: app) else { break }
             geometry.append(
                 "movement: \(movement); books: \(books.exists ? String(describing: books.frame) : "absent"); "

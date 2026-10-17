@@ -163,6 +163,8 @@ aside h2:first-child{margin-top:0}
 .spacebtn{display:inline-flex;align-items:flex-start;gap:4px;min-height:44px;max-width:100%;text-align:left;margin:0 0 0 -2px;padding:13px 2px;box-sizing:border-box;border:0;background:none;font:600 15px var(--font-content);color:var(--tint);cursor:pointer;position:relative}
 .rostat{margin:-8px 0 0;font:500 13px/1.3 var(--font-content);color:var(--lead-ink);opacity:.72} /* R2F-07: why Add is missing, under the space label */
 .app.xl .rostat{font-size:16px}
+.root-space-header{margin:4px 0 12px}
+.root-space-header .spacebtn{margin:0}
 .spacebtn .sf{font-size:9px;opacity:.8;flex:none;align-self:flex-start;margin-top:4px} /* a long name wraps left-aligned and the chevron stays on its first line */
 .lead .trow h1{font:700 34px/1.2 var(--font-content);letter-spacing:-.02em;margin:0;color:var(--lead-ink);overflow-wrap:normal;word-break:normal}
  /* R2S-08: a large title wraps between words and never inside a word; one word that is wider than the line shrinks to fit, down to 0.7 (fitTitles), so critical text neither breaks nor truncates */
@@ -281,7 +283,7 @@ svg.line .lbl.cur{fill:var(--lead-ink);font-weight:600}
 svg.line .lbl.delta{font-size:11px;font-weight:500;fill:var(--lead-ink)}.app.xl svg.line .lbl.delta{font-size:14px}
 svg.line .pt{cursor:pointer;outline:none}
 .capital-history .seg button{min-width:44px;box-sizing:border-box}
-svg.line .pt:focus-visible .hit,svg.line .pt[aria-pressed=true] .hit{fill:var(--lead-fill)}
+svg.line .pt:focus-visible .focus-disc,svg.line .pt[aria-pressed=true] .focus-disc{fill:var(--lead-fill)}
 .lead .ctitle{font:600 15px var(--font-content);color:var(--lead-ink)}
 .lead .rline{font:400 15px/1.35 var(--font-content);color:var(--lead-cap);margin:4px 0 0;font-variant-numeric:tabular-nums}
 .lead .rline .v{color:var(--lead-ink);font-weight:500}
@@ -1149,12 +1151,22 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .aians .aipill.cite{counter-increment:cite;position:relative;min-width:44px;min-height:44px;margin:-14px -10px -14px -8px;padding:0;justify-content:center;vertical-align:middle}
 .aians .aipill.cite::after{content:counter(cite);display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;background:var(--fill);color:var(--tint);font:600 12px var(--font-content)}
 .aians .aie-meta[hidden]{display:none}
+.aians .aie-prov{display:flex;align-items:center;gap:8px;margin:12px 0 0;font:400 13px/1.35 var(--font-content);color:var(--label2)} /* AV-05: what was checked, against what, and by which route */
+.aians .aie-prov .rec-check{flex:none;display:inline-flex;width:20px;height:20px;color:var(--label)}.aians .aie-prov .rec-check svg{width:20px;height:20px}
+.aians .aie-prov.draw .rec-check path{stroke-dasharray:30;stroke-dashoffset:0;animation:rec-draw .35s ease-out}
+@media (prefers-reduced-motion:reduce){.aians .aie-prov.draw .rec-check path{animation:none}}
 .aians .aipill{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:0 4px;border:0;background:none;color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
 .aians .act{display:inline-flex;align-items:center;gap:.4em;min-height:44px;margin-top:12px;padding:8px 16px;border:0;border-radius:999px;background:var(--bg);color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
 .aiprog{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:4px 4px 4px 16px;border-radius:26px;background:var(--fill2);font:400 15px var(--font-content);color:var(--label2)}
 .aiprog span{flex:1;min-width:0}
+.ait-env{margin:4px 0 16px} /* AV-11: the data envelope of the review request */
+.ait-env>p{margin:0 0 10px;font:600 17px/1.35 var(--font-content);color:var(--label)}
+.ait-ledger{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ait-ledger h3{margin:0 0 4px;font:600 13px/1.3 var(--font-content);color:var(--label2)}.ait-ledger ul{margin:0;padding:0;list-style:none;font:400 13px/1.45 var(--font-content);color:var(--label)}.ait-ledger li{overflow-wrap:anywhere}
+.ait-env .fbar{margin-top:12px}.app.xl .ait-ledger ul,.app.xl .ait-ledger h3{font-size:16px}
 .aiprog button{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:none;color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
-.aisugs{display:flex;flex-direction:column;margin:20px 0 0;border-radius:20px;overflow:hidden;background:var(--fill2)}
+.aisugs{display:flex;flex-direction:column;margin:20px 0 0;margin-top:auto;border-radius:20px;overflow:hidden;background:var(--fill2)} /* AV-04: the group takes the free space above it and sits on the composer */
+.ai-page:has(.aisugs) .aicomp{margin-top:12px}
+.aisug .aisug-text{flex:1;min-width:0}.aisug .v{font-weight:600;font-variant-numeric:tabular-nums}.aisug .chip{vertical-align:baseline}
 .aisug{display:flex;align-items:center;gap:12px;min-height:56px;width:100%;padding:8px 16px;border:0;border-top:.5px solid var(--sep);background:none;color:var(--label);font:400 17px/1.3 var(--font-content);text-align:left;cursor:pointer}
 .aisug:first-child{border-top:0}
 .aisug .sf{flex:none;width:24px;font-size:18px;color:var(--label2);text-align:center}
@@ -1246,6 +1258,8 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .past-title .toolbar .tb.avatar{opacity:0;pointer-events:none;visibility:hidden;width:0;min-width:0;margin-right:-8px;overflow:hidden;transition:opacity var(--mo-dur-short),visibility 0s var(--mo-dur-short)}
 /* compact width and xxL: the condensed title drops the space line and Add keeps its icon only (aria-label stays), so the title keeps its width */
 .device[data-profile="compact"] .toolbar .ttl small,.app.xl .toolbar .ttl small{display:none}
+/* The native root keeps a plain space subtitle after its content header scrolls away. Detail pages keep their existing rules. */
+.app.past-title:has(.root-space-header) .toolbar .ttl small{display:block}
 .device[data-profile="compact"] .toolbar .tb.add{padding:0 12px 0 10px;gap:4px;font-size:15px}
 .device[data-profile="compact"] .past-title .toolbar .tb.add{padding:0}.device[data-profile="compact"] .past-title .toolbar .tb.add span{display:none}.device[data-profile="compact"] .toolbar .tb.group .ib.lbl{padding:0 4px 0 10px;gap:4px;font-size:14px}.device[data-profile="compact"] .app.xl .toolbar .tb.group .ib.lbl,.device[data-profile="compact"] .past-title .toolbar .tb.group .ib.lbl{width:44px;padding:0}.device[data-profile="compact"] .app.xl .toolbar .tb.group .ib.lbl span{display:none}.device[data-profile="compact"] .past-title .toolbar .tb.group .ib.lbl span{display:none} /* once the large title has scrolled away, the inline title takes the room of the label at the compact width *//* OT-27, IP-09: the iPhone keeps the Add label at the compact width and at the larger text size (DESIGN.md section 3); a regular iPad width shows it at xxL too, because the toolbar has the room (the iPad lane removed the rule that hid it) */
 .av{width:32px;height:32px;border-radius:50%;background:var(--fill);color:var(--label);display:inline-flex;align-items:center;justify-content:center;font:600 15px/1 var(--font-content);flex:none}
@@ -1357,9 +1371,14 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .orb-status .orb-message{display:flex;align-items:center;gap:12px;flex:1 1 180px;min-width:0}
 .orb-status .orb-message span{min-width:0;overflow-wrap:anywhere}
 .orb-status canvas{flex:none;display:block}
+.app canvas[data-thinking-orb],.app canvas[data-orb-mark]{color:var(--ink)}
+.orb-mark{display:block;flex:none}.tb .ib.lbl .orb-mark{margin-left:-2px} /* AV-03: the orb draws in the surface ink through the adapter; the Voice disc overrides with --on-tint */
 .orb-status button{min-height:44px;flex:none;padding:0 16px;border:0;border-radius:22px;background:none;color:var(--tint);font:600 15px var(--font-content);cursor:pointer} /* the same Cancel control as the run row (DESIGN.md §10: a native Cancel action) */
 
 .app.xl .orb-status button{margin-left:0}
+/* ===== Shader effects (review key shaderfx=on, root screens only): web stand-ins for the Metal effects of docs/design/shader-motion-research.md. The frost reveal (a 6 pt blur and a monochrome grain mask that leave on the Short token), the ink bleed (the over segment of an envelope bar grows once from the crossing point on the Medium token), and the scrub lens (a 36 pt circle that magnifies the columns around the selected day by 1.35 while the pointer is down). The grain adds no color (DESIGN.md section 9). ===== */
+.mo-grain{position:absolute;inset:0;pointer-events:none;background:var(--label);border-radius:inherit;z-index:5;-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -.5'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -.5'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");-webkit-mask-size:120px 120px;mask-size:120px 120px}
+.cash-svg .cash-lens-bg{fill:var(--lead)}.cash-svg .cash-lens-rim{fill:none;stroke:var(--sep);stroke-width:1}
 /* ===== Soft continuity motion (signature move 7, DESIGN.md section 10): the tokens are the --mo-* properties on :root ===== */
 .tabbar .tab-item{position:relative}
 .tab-lens{position:absolute;border-radius:27px;pointer-events:none}
@@ -1497,6 +1516,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .app.xl .preview-sheet .rec-note,.app.xl .preview-sheet .rec-ctx{font-size:18px}.app.xl .preview-sheet .rec-field input,.app.xl .preview-sheet .rec-field textarea,.app.xl .preview-sheet .rec-dock .go,.app.xl .preview-sheet .rec-tile{font-size:20px}.app.xl .preview-sheet .rec-dock .go{min-height:60px}
 .app.xl .preview-sheet .rec-seg button{font-size:18px}.app.xl .preview-sheet button.rec-link{font-size:21px}
 @media (prefers-reduced-motion:reduce){.preview-sheet .rec-saved .rec-check path{animation:none}}
+@media (prefers-reduced-motion:reduce){.preview-sheet .rec-bar::after{animation:none;inset:0;width:100%;left:0}}
 /* S2: Transfer, Planned payment, Refund, the transfer detail */
 .preview-sheet .rec-seg{flex-wrap:wrap}.preview-sheet .rec-seg button{flex:1 1 auto;min-height:28px}
 .preview-sheet .rec-seg2{margin:0 0 14px}
@@ -1528,7 +1548,10 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet .rec-path{display:flex;align-items:flex-start;gap:8px;margin:2px 4px 0;font:400 15px/1.4 var(--font-content);color:var(--label2)}.preview-sheet .rec-path .sf{flex:none;margin-top:2px;font-size:16px}
 .preview-sheet .rec-why-text{display:flex;align-items:flex-start;gap:8px;margin:0 4px 16px;font:400 17px/1.4 var(--font-content);color:var(--label)}.preview-sheet .rec-why-text .sf{flex:none;margin-top:2px;font-size:20px;color:var(--warn)}
 .preview-sheet .rec-help.ok .sf{color:var(--label2)}
-.preview-sheet .rec-run{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 0 12px;font:500 17px var(--font-content);color:var(--label)}
+.preview-sheet .rec-run{display:flex;align-items:center;justify-content:center;gap:12px;padding:20px 0 12px;font:500 17px var(--font-content);color:var(--label)} /* AV-01: the orb row, the same indicator as the Ask AI progress row */
+.preview-sheet .rec-run canvas{flex:none;display:block}
+/* the export sheet writes a file: a measured progress, not an AI run, so it keeps its bar */
+.preview-sheet #rec-exp-run{flex-direction:column}
 .preview-sheet .rec-bar{position:relative;display:block;width:160px;height:4px;border-radius:2px;background:var(--fill2);overflow:hidden}
 .preview-sheet .rec-bar::after{content:"";position:absolute;inset:0 auto 0 -40%;width:40%;border-radius:2px;background:var(--tint);animation:rec-slide 1.1s ease-in-out infinite}
 @keyframes rec-slide{from{left:-40%}to{left:100%}}
@@ -1537,9 +1560,10 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet .rec-voice{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0 4px}
 .preview-sheet .rec-disc{display:flex;align-items:center;justify-content:center;width:132px;height:132px;margin:6px 0;border-radius:50%;border:0;background:var(--sheet-cell);color:var(--label)}
 .preview-sheet .rec-disc .sf{font-size:44px}
-.preview-sheet .rec-disc.live{color:var(--label2);animation:rec-pulse 1.4s ease-in-out infinite}
-@keyframes rec-pulse{50%{box-shadow:0 0 0 14px var(--fill)}}
+.preview-sheet .rec-disc.live canvas{display:block;color:var(--on-tint)} /* AV-16: the listening orb follows the voice level; no timed ring pulse */
 .preview-sheet .rec-time{margin:0;font:600 22px var(--font-content);font-variant-numeric:tabular-nums;color:var(--label)}.preview-sheet .rec-time.idle{font:400 15px var(--font-content);color:var(--label2)}
+.preview-sheet .rec-time.cap{font:400 13px var(--font-content);color:var(--label2)} /* AV-18: the timer is a caption, not a stopwatch */
+.preview-sheet .rec-live mark.rec-heard{background:var(--fill);color:inherit;border-radius:4px;padding:0 3px} /* AV-17: heard, not understood */
 .preview-sheet .rec-live{min-height:3.2em;margin:4px 0 8px;text-align:center;font:400 17px/1.45 var(--font-content);color:var(--label);overflow-wrap:anywhere}
 .preview-sheet .rec-voice .rec-stop{width:100%}
 .preview-sheet .rec-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 0 6px;color:var(--label2)}.preview-sheet .rec-empty .sf{font-size:34px;margin-bottom:6px}.preview-sheet .rec-empty h3{margin:0 0 4px;font:700 20px var(--font-content);color:var(--label)}.preview-sheet .rec-empty p{margin:0 12px 16px;font:400 15px/1.4 var(--font-content)}
@@ -1587,7 +1611,6 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .app.xl .preview-sheet .rec-type,.app.xl .preview-sheet .rec-when,.app.xl .preview-sheet .rec-amt-sub,.app.xl .preview-sheet .rec-marks,.app.xl .preview-sheet .rec-why-list,.app.xl .preview-sheet .rec-bad,.app.xl .preview-sheet .rec-src,.app.xl .preview-sheet .rec-planned,.app.xl .preview-sheet .rec-legend,.app.xl .preview-sheet .rec-need,.app.xl .preview-sheet .rec-dup-t,.app.xl .preview-sheet .rec-dup-l,.app.xl .preview-sheet .rec-count{font-size:16px}
 .app.xl .preview-sheet .rec-card-meta,.app.xl .preview-sheet .rec-selbar,.app.xl .preview-sheet .rec-path,.app.xl .preview-sheet .rec-removed,.app.xl .preview-sheet .rec-un p,.app.xl .preview-sheet button.rec-add{font-size:18px}
 .app.xl .preview-sheet .rec-why-text{font-size:20px}
-@media (prefers-reduced-motion:reduce){.preview-sheet .rec-bar::after,.preview-sheet .rec-disc.live{animation:none}.preview-sheet .rec-bar::after{inset:0;width:100%;left:0}}
 .preview-sheet .rec-note.info{border-inline-start-color:var(--label3)}.preview-sheet .rec-note.info .sf{color:var(--label2)}
 .preview-sheet .rec-add-rep{margin:6px 0 4px 50px}
 .preview-sheet .rec-stackbtns{display:flex;flex-direction:column;gap:10px;margin-top:18px}.preview-sheet .rec-stackbtns button{width:100%;min-height:52px;border-radius:26px;font-size:17px}
@@ -3071,8 +3094,19 @@ return exports; })();
 </script>
 <script id="thinking-orbs-player">
 /* Browser adapter for the pinned Libraries.dev engine. No financial or service work. */
+window.drawThinkingOrbMark = function(canvas, tintOverride) { /* AV-02: one representative frame of the working orb as a static mark; the engine draws it, nothing animates */
+  const engine = window.ThinkingOrbsEngine, ctx = canvas.getContext && canvas.getContext('2d'); if (!engine || !ctx) return false;
+  const size = (canvas.style && parseFloat(canvas.style.width)) || 20, ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const tint = tintOverride ?? (window.getComputedStyle ? window.getComputedStyle(canvas).color : '');
+  canvas.width = size * ratio; canvas.height = size * ratio; ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, size, size);
+  const { mode, speed, opts } = engine.resolvePreset('working', size);
+  engine.MODE_DRAWS[mode](ctx, size, 0.8 * speed, false, opts);
+  if (tint) { ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = tint; ctx.fillRect(0, 0, size, size); ctx.globalCompositeOperation = 'source-over'; }
+  return true;
+};
 window.createThinkingOrbPlayer = function(canvas, options) {
-  const { state, size, dark, phase, paused = false, reduced = false, active = true } = options;
+  const { state, size, dark, phase, paused = false, reduced = false, active = true, level = null } = options;
+  const tint = options.tint ?? (window.getComputedStyle ? window.getComputedStyle(canvas).color : ''); /* the surface ink of the canvas (CSS currentColor); the pinned engine stays monochrome and unmodified */
   const engine = window.ThinkingOrbsEngine;
   const { mode, speed, opts } = engine.resolvePreset(state, size);
   const ctx = canvas.getContext('2d');
@@ -3087,8 +3121,11 @@ window.createThinkingOrbPlayer = function(canvas, options) {
   };
   const draw = () => {
     save();
-    ctx.clearRect(0, 0, size, size);
+    const s = level ? 1 + 0.1 * Math.min(1, Math.max(0, level())) : 1; /* ponytail: a scale about the center stands for the voice level (0 to 1); the engine has no amplitude input */
+    ctx.setTransform(ratio * s, 0, 0, ratio * s, size * ratio * (1 - s) / 2, size * ratio * (1 - s) / 2);
+    ctx.clearRect(-size, -size, size * 3, size * 3);
     engine.MODE_DRAWS[mode](ctx, size, (reduced || media.matches ? 0.8 : phase.elapsed / 1000) * speed, dark, opts);
+    if (tint) { ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = tint; ctx.fillRect(-size, -size, size * 3, size * 3); ctx.globalCompositeOperation = 'source-over'; } /* every mark takes the ink at its own alpha; the grey depth ramp of the engine becomes alpha only */
   };
   const tick = () => {
     timer = null;
@@ -3431,8 +3468,13 @@ function mini(frac, o = {}) {
   return `<div class="mini" aria-hidden="true" style="${o.cc || ''}"><i class="${o.over ? 'over' : ''}" style="width:${Math.min(1, frac) * 100}%"></i>${o.pace !== undefined ? `<b style="left:${o.pace * 100}%"></b>` : ''}</div>`;
 }
 /* Title row of the lead sheet: the large title at x 20 and the period control (a stepper where the screen is period-scoped, an as-of date where it is a snapshot). */
-/* Large title with the space as its subtitle (navigationSubtitle); the subtitle is the space menu, a 44 pt target. */
-const trow = (title, right) => `<div class="trow"><div class="tt"><h1>${esc(title)}</h1><button type="button" class="spacebtn" data-action="space" aria-haspopup="menu" aria-expanded="${UI.menu === 'space' ? 'true' : 'false'}" aria-label="${tr('Space')}: ${esc(T('space'))}">${esc(T('space'))}${sf('chevron.up.chevron.down')}</button>${isReadOnly() ? `<p class="rostat">${esc(stReadOnlyStatus())}</p>` : ''}</div><span class="sp"></span>${right || ''}</div>`;
+/* The owner-approved root space command is a first content/List header below the large title.
+   Detail-page title rows keep their existing context menu; the collapsed inline subtitle is plain text. */
+const spaceButton = (root = false) => `<button type="button" class="spacebtn${root ? ' act-shape' : ''}" data-action="space" aria-haspopup="menu" aria-expanded="${UI.menu === 'space' ? 'true' : 'false'}" aria-label="${tr('Space')}: ${esc(T('space'))}">${esc(T('space'))}${root ? '' : sf('chevron.up.chevron.down')}</button>`;
+const spaceReadOnly = () => isReadOnly() ? `<p class="rostat">${esc(stReadOnlyStatus())}</p>` : '';
+const titleRow = (title, right, context = '') => `<div class="trow"><div class="tt"><h1>${esc(title)}</h1>${context}</div><span class="sp"></span>${right || ''}</div>`;
+const trow = (title, right) => titleRow(title, right, spaceButton() + spaceReadOnly());
+const rootTrow = (title, right) => titleRow(title, right) + (S.screen === 'transactions' && UI.sheet?.key === 'root-search' ? '' : `<div class="root-space-header" data-root="${esc(S.screen)}">${spaceButton(true)}${spaceReadOnly()}</div>`);
 const stepper = (label, o = {}) => `<div class="stepper" role="group" aria-label="${tr('Period')}"><button type="button" data-action="period:previous" aria-label="${tr('Previous period')}">${sf('chevron.backward')}</button><span>${esc(periodLabel())}</span><button type="button" data-action="period:next" aria-label="${tr('Next period')}"${o.last && !(UI.period[S.screen] || 0) ? ' disabled' : ''}>${sf('chevron.forward')}</button></div>`;
 const asof = (t) => `<span class="asof">${esc(t)}</span>`;
 
@@ -3597,11 +3639,11 @@ function selectReviewScenario(name) {
 function emptyActualPeriod() {
   if (D.monthActual.length || (S.screen === 'transactions' && recXferDates().length)) return SCREENS[S.screen][3](); /* LANE:records */
   if (S.screen === 'overview') return overviewScreen('empty');
-  return `<div class="lead">${trow(T(S.screen), stepper(periodLabel(), { last: true }))}<div class="hero hero-state">${tr("No records")}</div>${capHtml(tr("No actual records · all accounts"))}<p class="sent-state">${msg('emptyPeriodSentence', { period: tr('September') })}</p>${actionButton('Add a record', 'add')}</div>`;
+  return `<div class="lead">${rootTrow(T(S.screen), stepper(periodLabel(), { last: true }))}<div class="hero hero-state">${tr("No records")}</div>${capHtml(tr("No actual records · all accounts"))}<p class="sent-state">${msg('emptyPeriodSentence', { period: tr('September') })}</p>${actionButton('Add a record', 'add')}</div>`;
 }
 /* One Overview arrangement for the normal, hidden, and empty screen (DESIGN.md §4). Each block has a version for each mode, or none when the mode has nothing true to show. The Customize order decides the lead in every mode: Cash flow leads when it is first and is a section further down otherwise, so no mode drops it. */
 function overviewScreen(mode) {
-  const blocks = overviewBlocks(mode), head = trow(T('overview'), stepper(mode === 'empty' ? periodLabel() : 'Sep 2026', { last: true }));
+  const blocks = overviewBlocks(mode), head = rootTrow(T('overview'), stepper(mode === 'empty' ? periodLabel() : 'Sep 2026', { last: true }));
   const [first, ...rest] = UI.dashboard.filter((id) => !UI.hiddenBlocks.includes(id) && (id === 'cashflow' || blocks[id]));
   const html = (id) => (id === 'cashflow' ? sec({ title: 'Cash flow', body: `<div class="cashflow">${overviewCash(mode)}</div>` }) : blocks[id]());
   const lead = first === 'cashflow' ? overviewCash(mode) : first ? ovGroupTiles([[first, html(first)]]) : `<p class="private-note">${tr("All dashboard blocks are hidden. Source records remain available in their sections.")}</p>`;
@@ -3733,10 +3775,21 @@ function cashPreview(t) {
   if (!svg || !readout || hiddenAmounts) return;
   svg.classList.toggle('picking', !!t);
   svg.querySelector('.cash-mark').innerHTML = cashMarker(cashModel().g, t);
+  cashLens(svg, t);
   readout.innerHTML = cashReadout(t);
   axScale(readout); fitFigures(readout);
   if (!prefersReducedMotion()) moAnimate(readout, [{ opacity: 0.35 }, { opacity: 1 }], { dur: '--mo-dur-fast' });
   input?.setAttribute('aria-valuetext', cashDayLabel(t || cashDay(TODAY.d)));
+}
+/* Scrub lens (shaderfx; research effect 3, a proposal): while the pointer is down, a 36 pt circle magnifies the columns around the selected day by 1.35 with a hairline rim; the marks outside the circle do not move and the readout stays the source of truth. Reduce Motion draws no lens. Native: distortionEffect centered on the touch. */
+function cashLens(svg, t) {
+  svg.querySelector('.cash-lens')?.remove();
+  if (!t || S.shaderfx !== 'on' || !CASH_TAP.down || prefersReducedMotion() || typeof document.createElementNS !== 'function') return;
+  const geo = cashModel().g, r = 36, k = 1.35, cx = geo.X(t.day - 0.5), cy = Math.max(r, geo.base - r); /* the slot of the day (a day without a column still gets the lens), the circle resting on the baseline */
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('class', 'cash-lens'); g.setAttribute('aria-hidden', 'true');
+  g.innerHTML = `<clipPath id="cash-lens-clip"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><circle class="cash-lens-bg" cx="${cx}" cy="${cy}" r="${r}"/><g clip-path="url(#cash-lens-clip)" transform="translate(${cx} ${cy}) scale(${k}) translate(${-cx} ${-cy})">${Array.from(svg.querySelectorAll('.cash-col'), (c) => c.outerHTML).join('')}</g><circle class="cash-lens-rim" cx="${cx}" cy="${cy}" r="${r}"/>`;
+  svg.appendChild(g);
 }
 /* Scrub (DESIGN.md section 5): the slider moves the selection one day at a time. While it moves, the preview changes in place; a release or a key press then renders the Selected card. The native build adds the Selection haptic on each day. */
 function cashScrub(input, settle) {
@@ -3751,8 +3804,9 @@ document.addEventListener('change', (e) => { if (e.target?.classList?.contains('
 /* At rest the slider already holds today, so a tap on today or Enter changes no value: select it here. */
 document.addEventListener('click', (e) => { if (e.target?.classList?.contains('cash-scrub') && UI.cashSelection === null) cashScrub(e.target, true); });
 /* A second tap on the selected column clears the selection (OT-24). The press records what was selected before the slider moved, so the tap that selects a day is never read as the second tap. */
-const CASH_TAP = { was: null };
-document.addEventListener('pointerdown', (e) => { if (e.target?.classList?.contains('cash-scrub')) CASH_TAP.was = UI.cashSelection; });
+const CASH_TAP = { was: null, down: false }; /* down: a pointer is pressed on the slider (the scrub lens shows only then) */
+document.addEventListener('pointerdown', (e) => { if (e.target?.classList?.contains('cash-scrub')) { CASH_TAP.was = UI.cashSelection; CASH_TAP.down = true; } });
+['pointerup', 'pointercancel'].forEach((type) => document.addEventListener(type, () => { CASH_TAP.down = false; }));
 document.addEventListener('click', (e) => {
   const input = e.target?.classList?.contains('cash-scrub') ? e.target : null;
   if (!input || UI.cashSelection === null || CASH_TAP.was !== UI.cashSelection || cashHoverDay(input, e.clientX) !== UI.cashSelection) return;
@@ -4002,7 +4056,7 @@ function screenTransactions() {
   const expense = actualSum(matching, -1) / 100;
   const income = actualSum(matching, 1) / 100;
   const lead = `<div class="lead">
-    ${trow(T('transactions'), stepper('Sep 2026', { last: true }))}
+    ${rootTrow(T('transactions'), stepper('Sep 2026', { last: true }))}
     ${recordSearchBar()}
     ${recordFilters()}
     <div class="record-summary" aria-label="${esc(tr("Matching record summary"))}"><p>${msg(UI.filters.Day || UI.filters.Date && recDateRangeOf(UI.filters.Date) ? 'recordFilteredSummary' : 'recordSummary', {scope:UI.filters.Day ? recordDate(UI.filters.Day) : recFilterValueText('Date', UI.filters.Date),count:filtered ? countText(matching.length, 'matching record', 'matching records', 'найденная операция', 'найденные операции', 'найденных операций') : countText(matching.length + recXferDates().length /* LANE:records: a transfer group counts once */, 'transaction', 'transactions', 'операция', 'операции', 'операций'),date:fixtureDate(TODAY.label)})}</p><div class="figs"><div class="f main"><div class="k">${tr("Difference")}</div><div class="v">${approxM(income - expense, matching, { sign: true })}</div></div><div class="f"><div class="k">${tr("Income")}</div><div class="v pos">${approxM(income, matching.filter((x) => x.amountMinor > 0))}</div></div><div class="f"><div class="k">${tr("Expense")}</div><div class="v">${approxM(expense, matching.filter((x) => x.amountMinor < 0))}</div></div></div></div>
@@ -4227,7 +4281,7 @@ function screenPlanning() {
   const worst = plMostOverEnvelope();
   /* Planning · Budget board: Remaining hero; caption Remaining · Expense limit, then the figures Even pace and, when ahead, Status (the status unit); over the limit the chart readout states the overshoot once; the sentence with the spent amount, the limit, and the days left, or the envelope chip and its over amount; Cover overspend as the one resolving action; the status lives in the caption, so the foot keeps the legend only */
   const lead = `<div class="lead">
-    ${trow(T('planning'), stepper('Sep 2026', { last: true }))}
+    ${rootTrow(T('planning'), stepper('Sep 2026', { last: true }))}
     ${hero(b.remaining)}
     ${plBudgetCaption(b)}
     ${plBudgetFigs(b)}
@@ -4250,7 +4304,7 @@ function privatePlanning() {
   const bd = budEmptyPlanning(true); if (bd) return bd; /* LANE:budget: no budget yet */
   const b = D.budget;
   /* the same structure as screenPlanning: the caption drops the even-pace amount and the status unit (they reveal the pace and the sign); no Cover overspend; the subscription rows keep names and dates */
-  const lead = `<div class="lead">${trow(T('planning'), stepper('Sep 2026', { last: true }))}${plHiddenHero()}${plBudgetCaption(b, { hidden: true })}<p class="sent-hidden">${msg('hiddenPlanningSummary', { date: fixtureDate(TODAY.label, 'long'), days: countText(TODAY.daysLeft, 'day', 'days', 'день', 'дня', 'дней') })}</p>${paceChart(b, { hidden: true })}<div class="foot">${plPaceLegend(b, { hidden: true })}</div><p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
+  const lead = `<div class="lead">${rootTrow(T('planning'), stepper('Sep 2026', { last: true }))}${plHiddenHero()}${plBudgetCaption(b, { hidden: true })}<p class="sent-hidden">${msg('hiddenPlanningSummary', { date: fixtureDate(TODAY.label, 'long'), days: countText(TODAY.daysLeft, 'day', 'days', 'день', 'дня', 'дней') })}</p>${paceChart(b, { hidden: true })}<div class="foot">${plPaceLegend(b, { hidden: true })}</div><p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
   const env = sec({ title: 'Envelopes', chev: false, body: `<div class="rows">${D.envelopes.map((e) => row({ lead: glyph(e.c), t: esc(tr(e.n)), s: tr('Amounts are hidden'), extra: '<div class="mini" aria-hidden="true"></div>', chev: false, route: 'private-detail' })).join('')}</div>` });
   const upcoming = plHiddenUpcomingBlock();
   const subs = plSubsBlock({ chev: false });
@@ -4299,6 +4353,19 @@ function compactMoney(v) {
   if (S.lang === 'ru') return `${sign}${text.replace('.', ',')}${k >= 1 ? ' тыс.' : ''} €`;
   return `${sign}€${text}${k >= 1 ? 'k' : ''}`;
 }
+/* Keep financial marks fixed. Separate only intersecting 44 pt pointer circles; their original marks stay inside. */
+function capitalHitCenters(points, radius) {
+  const centers = [], diameter = 2 * Number(radius.toFixed(3)) + 0.1;
+  for (const point of points) {
+    let cx = Number(point.cx); const cy = Number(point.cy);
+    for (const previous of centers) {
+      const dy = Math.abs(cy - previous.cy);
+      if (dy < diameter) cx = Math.max(cx, previous.cx + Math.sqrt(diameter * diameter - dy * dy));
+    }
+    centers.push({ cx: Math.ceil(cx * 10) / 10, cy });
+  }
+  return centers;
+}
 /* Net worth history in the Swift Charts idiom: hairline gridlines with trailing compact value labels, a neutral line for the earlier periods meeting a tinted segment for the current period (DESIGN.md §5 trend rule), haloed marks, a date-proportional x axis. An incomplete current snapshot draws no mark and no segment. Hidden mode keeps fixed tracks and dates only. */
 function netWorthChart(o = {}) {
   const xl = S.size === 'xxL', big = typeof ipdRegular === 'function' && ipdRegular(), W = ipdChartW(), H = big ? Math.max(xl ? 230 : 200, Math.ceil(W / 4)) /* LANE:ipad: the chart fills the lead and keeps an aspect of at most 4:1, so it grows taller instead of leaving the lead empty (IP-01) */ : axChartFs() ? 220 : xl ? 170 : 140, top = 14, base = axChartFs() ? H - 12 : H - 24, fs = axChartFs() || (xl ? 15 : 12), est = (t) => t.length * fs * 0.58;
@@ -4316,7 +4383,7 @@ function netWorthChart(o = {}) {
   const labels=pts.map(x=>{const text=fixtureDate(x.label),w=text.length*fs*(x.current?.68:.62),cx=X(x.date),anchor=cx-w/2<0?'start':cx+w/2>px1?'end':'middle',left=anchor==='start'?cx:anchor==='end'?cx-w:cx-w/2;return {x,cx,w,anchor,left,right:left+w,text};});
   const every=labels.some((l,i)=>i&&l.left<labels[i-1].right+8)?2:1,chosen=labels.length>1?[labels[0],labels.at(-1)]:labels.slice();
   for(let i=1;i<labels.length-1;i++){const l=labels[i];if((n-1-i)%every)continue;if(chosen.every(other=>l.left>=other.right+8||l.right+8<=other.left))chosen.push(l);}
-  const axis=chosen.sort((a,b)=>a.cx-b.cx).map(l=>`<text x="${l.cx.toFixed(1)}" y="${H-3}" text-anchor="${l.anchor}" class="lbl${l.x.current?' cur':''}">${esc(l.text)}</text>`).join('');
+  const axis=chosen.sort((a,b)=>a.cx-b.cx).map(l=>`<text x="${l.cx.toFixed(1)}" y="${H-3}" text-anchor="${l.anchor}" pointer-events="none" class="lbl${l.x.current?' cur':''}">${esc(l.text)}</text>`).join('');
   const grid = series.ticks.map((v) => {
     const y = Y(v).toFixed(1), zero = !o.hidden && v === 0;
     return `<line x1="${px0}" y1="${y}" x2="${px1}" y2="${y}" stroke="var(--lead-${zero ? 'ink3' : 'track'})" stroke-width="1"/>${o.hidden ? '' : `<text x="${W}" y="${(Number(y) + fs * 0.36).toFixed(1)}" text-anchor="end" class="lbl">${esc(compactMoney(v))}</text>`}`;
@@ -4351,13 +4418,14 @@ function netWorthChart(o = {}) {
   const deltaLabels = deltas.map((l, i) => (deltas.length - 1 - i) % dEvery ? '' : `<text x="${l.cx.toFixed(1)}" y="${l.y.toFixed(1)}" text-anchor="${l.anchor}" class="lbl delta${l.neg ? ' neg' : ''}">${esc(l.text)}</text>`).join('');
   const pick = valid.find((x) => x.date === UI.capitalPick);
   const rule = pick ? `<line x1="${X(pick.date).toFixed(1)}" y1="${top - 6}" x2="${X(pick.date).toFixed(1)}" y2="${base}" stroke="var(--lead-ink2)" stroke-width="1"/>` : '';
-  const marks = valid.map((x) => {
+  const hits = capitalHitCenters(valid.map(x => ({ cx: X(x.date).toFixed(1), cy: Y(x.value).toFixed(1) })), hitRadius);
+  const marks = valid.map((x, i) => {
     const cx = X(x.date).toFixed(1), cy = Y(x.value).toFixed(1);
     const label = `${fixtureDate(x.label + ' 2026')} · ${fmt(x.value)} · ${snapshotStatus(x)}`;
     const mark = x.current
       ? `<circle data-snapshot-date="${x.date}" data-snapshot-kind="current" cx="${cx}" cy="${cy}" r="5" fill="var(--tint)" stroke="var(--lead)" stroke-width="2"/>`
       : `<circle data-snapshot-date="${x.date}" data-snapshot-kind="month-end" cx="${cx}" cy="${cy}" r="3" fill="var(--lead-ink2)" stroke="var(--lead)" stroke-width="1.5"/>`;
-    return `<g class="pt" role="button" tabindex="0" data-action="capital-pick:${x.date}" aria-label="${esc(label)}" aria-pressed="${x.date === UI.capitalPick}"><circle class="hit" cx="${cx}" cy="${cy}" r="${hitRadius.toFixed(3)}" fill="transparent"/>${mark}</g>`;
+    return `<g class="pt" role="button" tabindex="0" data-action="capital-pick:${x.date}" aria-label="${esc(label)}" aria-pressed="${x.date === UI.capitalPick}"><circle class="hit" cx="${hits[i].cx.toFixed(1)}" cy="${cy}" r="${hitRadius.toFixed(3)}" fill="transparent"/><circle class="focus-disc" cx="${cx}" cy="${cy}" r="${hitRadius.toFixed(3)}" fill="transparent" pointer-events="none" aria-hidden="true"/>${mark}</g>`;
   }).join('');
   const last = valid[valid.length - 1];
   const aria = msg('capitalChartLabel', { first: fixtureDate(series.first.label + ' 2026'), last: fixtureDate(last.label + ' 2026'), from: fmt(series.first.value), to: fmt(last.value), change: fmt(series.change, 'EUR', { sign: true }) });
@@ -4438,7 +4506,7 @@ function screenCapital() {
     ? summarySentence(msg('capitalIncomplete', { reason: reasons.join(tr(' and ')) }), 'valuation-basis')
     : summarySentence(capitalSentence(), 'capital-change');
   const lead = `<div class="lead">
-    ${trow(T('capital'))}
+    ${rootTrow(T('capital'))}
     ${hero(D.netWorth, 'EUR', { approx: approx && !incomplete })}
     ${capLine([{ b: 'Net worth' }, { html: `<b class="nw">${esc(tr(incomplete ? 'Incomplete' : 'Estimate'))}</b> <button type="button" class="info" data-action="valuation-basis" aria-haspopup="dialog" aria-label="${esc(tr('Valuation basis'))}">${sf('info.circle')}</button>` }, { v: `${tr('As of')} ${fixtureDate(TODAY.label)}` }])}
     ${sentence}
@@ -4458,7 +4526,7 @@ function screenCapital() {
 }
 /* Hidden mode keeps the Capital structure: the as-of date, the subject, fixed tracks and dates, and the three sections with names (DESIGN.md §5, §12). */
 function privateCapital() {
-  const lead = `<div class="lead">${trow(T('capital'))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div>${capLine([{ b: 'Net worth' }, { v: `${tr('As of')} ${fixtureDate(TODAY.label)}` }])}<p class="sent-hidden">${msg('hiddenCapitalSummary', { date: fixtureDate(TODAY.label, 'long') })}</p>${balanceBar()}<div class="figs"><div class="f"><div class="k">${tr("Assets")}</div><div class="v">€••••</div></div><div class="f"><div class="k">${tr("Liabilities")}</div><div class="v">€••••</div></div></div>${netWorthChart({ hidden: true })}<p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
+  const lead = `<div class="lead">${rootTrow(T('capital'))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div>${capLine([{ b: 'Net worth' }, { v: `${tr('As of')} ${fixtureDate(TODAY.label)}` }])}<p class="sent-hidden">${msg('hiddenCapitalSummary', { date: fixtureDate(TODAY.label, 'long') })}</p>${balanceBar()}<div class="figs"><div class="f"><div class="k">${tr("Assets")}</div><div class="v">€••••</div></div><div class="f"><div class="k">${tr("Liabilities")}</div><div class="v">€••••</div></div></div>${netWorthChart({ hidden: true })}<p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
   const hiddenRows = (items) => `<div class="rows">${items.map((x) => row({ lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(acctLabel(x.n)), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
   const hiddenSec = (title, items) => sec({ title, chev: false, body: capShareTrack(null) + hiddenRows(items) });
   return `${lead}<div class="page">${capGroup('Assets', hiddenSec('Accounts', [...D.accounts, ...stSpace('personal').accounts.map((a) => ({ n: a.name, ic: ST_ACCT_ICON[a.type] }))]) + hiddenSec('Investments', D.investments))}${capGroup('Liabilities', hiddenSec('Debts', D.debts))}</div>`;
@@ -4501,11 +4569,11 @@ function comparisonCategoryDetail(id) {
 function screenAnalytics() {
   const scope = analyticsScope();
   const records = scope.records;
-  if (!records.length) return `<div class="lead">${trow(T('analytics'), stepper(periodLabel(), { last: true }))}${seg(['Week', 'Month', 'Year'], UI.range, { label: 'Period' })}<p class="private-note">${msg('emptyPeriod', {period:esc(periodLabel())})}</p>${actionButton('Return to current period', 'period:current')}</div>`;
+  if (!records.length) return `<div class="lead">${rootTrow(T('analytics'), stepper(periodLabel(), { last: true }))}${seg(['Week', 'Month', 'Year'], UI.range, { label: 'Period' })}<p class="private-note">${msg('emptyPeriod', {period:esc(periodLabel())})}</p>${actionButton('Return to current period', 'period:current')}</div>`;
   const expense = actualSum(records, -1) / 100;
   const cats = Object.keys(CAT).map((id) => [id, actualSum(records.filter((x) => x.category === id), -1) / 100]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]);
   const lead = `<div class="lead">
-    ${trow(T('analytics'), stepper('Sep 2026', { last: true }))}
+    ${rootTrow(T('analytics'), stepper('Sep 2026', { last: true }))}
     <div class="chead" style="margin-top:4px">${seg(['Week', 'Month', 'Year'], UI.range, { label: 'Period' })}</div>
     ${hero(expense, 'EUR', { approx: recApprox(records.filter((x) => x.amountMinor < 0)) })}
     ${capHtml(msg('analyticsCaption', {status:esc(tr(scope.status)),dates:esc(scope.caption)}))}
@@ -4846,9 +4914,9 @@ function countText(count, enSingular, enPlural, ruOne, ruFew, ruMany) {
 
 const MESSAGES = {
   "paceOverLabel": ["Over {value}", "Перерасход {value}"],
-  "paceAheadShort": ["{value} ahead", "{value} быстрее"],
-  "paceBehindShort": ["{value} behind", "{value} медленнее"],
-  "paceAccessibilityOver": ["Spent {spent} of the {limit} limit through {date}, over the limit by {value}, {ahead} ahead of even pace", "Расход {spent} из лимита {limit} по {date}; лимит превышен на {value}, быстрее равномерного темпа на {ahead}"],
+  "paceAheadShort": ["{value} ahead", "{value} сверх темпа"],
+  "paceBehindShort": ["{value} behind", "{value} ниже темпа"],
+  "paceAccessibilityOver": ["Spent {spent} of the {limit} limit through {date}, over the limit by {value}, {ahead} ahead of even pace", "Расход {spent} из лимита {limit} по {date}; лимит превышен на {value}, {ahead} сверх равномерного темпа"],
   "hiddenPlanningSummary": ["Amounts are hidden, so the spending against the limit through {date} is not shown. {days} left.", "Суммы скрыты, поэтому расход относительно лимита по {date} не показан. Осталось {days}."],
   "envelopeAhead": ["<span class=\"warn\">{symbol} Ahead of even pace</span> · {spent} of {limit}", "<span class=\"warn\">{symbol} Быстрее равномерного темпа</span> · {spent} из {limit}"],
   "envelopeSpent": ["Spent {spent} of {limit}", "Потрачено {spent} из {limit}"],
@@ -5180,7 +5248,7 @@ function percentText(n) { return `${n}${S.lang === 'ru' ? '\u202f%' : '%'}`; } /
 function localizedPercent(value) { return S.lang === 'ru' ? value.toLocaleString('ru-RU', {minimumFractionDigits:2,maximumFractionDigits:2}) : value.toFixed(2); }
 function filterLabel(field, value) { return value && (field === 'Category' || field === 'Type') ? tr(value) : value && field === 'Account' ? acctLabel(value) : value || tr(field); }
 const PROFILES = { large: {width:440,height:956,label:'iPhone 18 Pro Max · 440 × 956 CSS profile'}, compact: {width:375,height:812,label:'Compact iPhone content · 375 × 812 CSS profile'} };
-const S = { profile: 'large', screen: 'overview', dark: false, pal: COLOR_TOKENS.defaultPalette, size: 'L', ax: null, lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday', motion: 'full', glass: 'regular', glassfx: 'off', spaces: 'one', runway: 'off' };
+const S = { profile: 'large', screen: 'overview', dark: false, pal: COLOR_TOKENS.defaultPalette, size: 'L', ax: null, lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday', motion: 'full', glass: 'regular', glassfx: 'off', shaderfx: 'off', spaces: 'one', runway: 'off' };
 const GLASS_STATES = ['regular', 'clear', 'tinted', 'reduced', 'contrast']; /* the shared review key glass: the iOS 27 glass setting or one accessibility setting; a missing or unknown value is regular */
 const GLASS_LABELS = { regular: 'Regular (default)', clear: 'Clear', tinted: 'Tinted', reduced: 'Reduce Transparency', contrast: 'Increase Contrast (glass only)' };
 /* Text sizes (R2S-11): L, xxL, and the accessibility sizes AX3 and AX5. An accessibility size keeps the xxL layout (S.size is xxL, the class xl) and adds S.ax, which scales the text (the class a11y and axScale). */
@@ -5203,6 +5271,7 @@ function readHash() {
   if (['full', 'reduced'].includes(h.get('motion'))) S.motion = h.get('motion');
   S.glass = GLASS_STATES.includes(h.get('glass')) ? h.get('glass') : 'regular';
   S.glassfx = h.get('glassfx') === 'on' ? 'on' : 'off';
+  S.shaderfx = h.get('shaderfx') === 'on' ? 'on' : 'off'; /* the shader-effect stand-ins (docs/design/shader-motion-research.md); default off */
   stSetSpaces(['persisted', 'records'].includes(h.get('spaces')) ? h.get('spaces') : 'one');
   if (S.spaces === 'records' && h.get('space') && stSpace(h.get('space'))) { ST.space = h.get('space'); UI.page = null; } /* the address key space opens one of the spaces of the scenario */
 }
@@ -5214,6 +5283,7 @@ function writeHash() {
   if (S.motion !== 'full') h.set('motion', S.motion);
   if (S.glass !== 'regular') h.set('glass', S.glass);
   if (S.glassfx === 'on') h.set('glassfx', 'on');
+  if (S.shaderfx === 'on') h.set('shaderfx', 'on');
   if (S.spaces !== 'one') h.set('spaces', S.spaces);
   history.replaceState(null, '', '#' + h.toString());
 }
@@ -5230,10 +5300,10 @@ function toolbar() {
   const pd = pageDef(); if (pd && pd.def.toolbar) return pd.def.toolbar(pd.arg);
   if (UI.page && UI.page.startsWith('record:') && !ipdTwoPane()) return recordToolbar(recordView(UI.page.slice(7))); /* LANE:ipad: the detail pane has its own header */
   const s = SCREENS[S.screen];
-  const ctx = (ST.space === 'personal' && { transactions: ['magnifyingglass', 'Search'], analytics: ['sparkles', 'Ask AI'] }[S.screen]) || [hiddenAmounts ? 'eye.slash' : 'eye', hiddenAmounts ? 'Show amounts' : 'Hide amounts'];
+  const ctx = (ST.space === 'personal' && { transactions: ['magnifyingglass', 'Search'], analytics: ['orb', 'Ask AI'] }[S.screen]) || [hiddenAmounts ? 'eye.slash' : 'eye', hiddenAmounts ? 'Show amounts' : 'Hide amounts'];
   return `<div class="toolbar">
     ${stAvatar()}<div class="ttl"><b>${T(S.screen)}</b><small>${esc(T('space'))}</small></div>
-    <div class="tb glass group"><button class="ib${ctx[1] === 'Ask AI' ? ' lbl' : ''}" type="button" data-action="${ctx[1] === 'Search' ? 'search' : ctx[1] === 'Ask AI' ? 'ai' : 'privacy'}" aria-label="${esc(tr(ctx[1]))}">${sf(ctx[0])}${ctx[1] === 'Ask AI' ? `<span>${esc(tr(ctx[1]))}</span>` : ''}</button>${menuButton('more')}</div>
+    <div class="tb glass group"><button class="ib${ctx[1] === 'Ask AI' ? ' lbl' : ''}" type="button" data-action="${ctx[1] === 'Search' ? 'search' : ctx[1] === 'Ask AI' ? 'ai' : 'privacy'}" aria-label="${esc(tr(ctx[1]))}">${ctx[0] === 'orb' ? orbMark() : sf(ctx[0])}${ctx[1] === 'Ask AI' ? `<span>${esc(tr(ctx[1]))}</span>` : ''}</button>${menuButton('more')}</div>
     ${isReadOnly() ? '' : stAddButton()}
   </div>`;
 }
@@ -5448,6 +5518,7 @@ function glassFx() {
   const app = document.querySelector('.device .app');
   if (!app?.style?.setProperty) return; /* the minimal test DOM has no style API; the effects are display only */
   app.dataset.glassfx = S.glassfx;
+  app.dataset.shaderfx = S.shaderfx;
   glassLight(app);
   const lens = S.glassfx === 'on' && !!navigator.userAgentData;
   for (const el of app.querySelectorAll('.tabbar.glass, .toolbar .glass')) {
@@ -5876,10 +5947,37 @@ function moCard(snap, cause, reduced) {
 function moPrivacy(cause, reduced) {
   if (reduced) return;
   if (cause.has('show')) {
-    const marks = moList(document.querySelector('.app'), MO_MONEY).filter((el) => !(el.parentElement && el.parentElement.closest(MO_MONEY)));
+    const frost = S.shaderfx === 'on' ? document.querySelector('#scroll .lead') : null; /* shaderfx: the lead returns through the frost instead of the plain fade */
+    const marks = moList(document.querySelector('.app'), MO_MONEY).filter((el) => !(el.parentElement && el.parentElement.closest(MO_MONEY)) && !(frost && frost.contains(el)));
     marks.forEach((el) => moAnimate(el, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short' }));
+    if (frost) moFrost(frost);
   }
+  if (cause.has('unlock') && S.shaderfx === 'on') moFrost(document.getElementById('scroll')); /* the app-lock cover lifted: the page returns through the frost */
   if (cause.has('privacy')) moAnimate(document.querySelector('.toolbar [data-action="privacy"] svg'), [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short' });
+}
+/* Frost reveal (shaderfx; research effect 1): the element returns from a 6 pt blur under a monochrome grain to its plain state on the Short token. The grain is a transient mask with no color of its own (DESIGN.md section 9) and leaves with the animation; a new render drops both. Native: layerEffect with a progress argument. */
+function moFrost(el) {
+  if (!el || typeof el.appendChild !== 'function' || typeof document.createElement !== 'function') return;
+  const grain = document.createElement('div'); grain.className = 'mo-grain'; grain.setAttribute('aria-hidden', 'true'); el.appendChild(grain);
+  const blur = moAnimate(el, [{ filter: 'blur(6px)' }, { filter: 'blur(0px)' }], { dur: '--mo-dur-short' });
+  const fade = moAnimate(grain, [{ opacity: 0.55 }, { opacity: 0 }], { dur: '--mo-dur-short', then: () => grain.remove() });
+  if (!blur || !fade) grain.remove();
+}
+/* Ink bleed (shaderfx; research effect 4): the over segment of an envelope that flipped from within to over its limit in this render grows once from the crossing point on the Medium token. Its leading edge is a fixed set of offsets, the stand-in for the noise mask of the Metal function; every pixel is either the segment or the track. */
+const MO_INK_EDGE = [0.3, -0.5, 0.9, -0.2, 0.6, -0.8, 0.1, 0.7, -0.4, 0.4, -0.6, 0.2];
+function moInkClip(p) {
+  const n = MO_INK_EDGE.length, pts = ['0% 0%'];
+  MO_INK_EDGE.forEach((e, i) => { pts.push(`${Math.max(0, Math.min(100, p * 100 + e * 8)).toFixed(1)}% ${(i / (n - 1) * 100).toFixed(1)}%`); });
+  pts.push('0% 100%');
+  return `polygon(${pts.join(',')})`;
+}
+const moFlippedEnvelopes = (before, now) => (before && before.over && now && now.over ? now.over.filter((k) => !before.over.includes(k)) : []); /* a first view (no before) plays nothing */
+function moInk(keys) {
+  const scroll = document.getElementById('scroll');
+  keys.forEach((k) => {
+    const seg = scroll.querySelector(`.row-main[data-detail-key="${cssq(k)}"]`)?.closest('.row')?.querySelector('.mini i.over');
+    if (seg) moAnimate(seg, Array.from({ length: 11 }, (_u, i) => ({ clipPath: moInkClip(i / 10) })), { dur: '--mo-dur-medium' });
+  });
 }
 /* The figures that can roll: each hero with its number split from its currency, sign, and unit, and the summary sentence values. */
 const MO_FIXED = /\b(cur|sign|approx|unit)\b/;
@@ -5890,7 +5988,8 @@ function moHeroInfo(hero) {
 }
 function moFigureState() {
   const scroll = document.getElementById('scroll');
-  return { view: scroll.dataset.view, heroes: moList(scroll, '.hero').map(moHeroInfo), values: moList(scroll, '.sent .v').map((el) => el.textContent) };
+  return { view: scroll.dataset.view, heroes: moList(scroll, '.hero').map(moHeroInfo), values: moList(scroll, '.sent .v').map((el) => el.textContent),
+    over: moList(scroll, '.row-main[data-detail-key^="envelope:"]').filter((b) => b.closest('.row')?.querySelector('.mini i.over')).map((b) => b.getAttribute('data-detail-key')) }; /* the envelopes over their limit, for the ink bleed */
 }
 /* Amount update (DESIGN.md section 10): only the changed digits of a headline figure roll up to the new value on the same tabular widths; a sign, currency, unit, or length change crossfades the whole figure; the sentence values crossfade; the Over time columns change with the chart frame crossfade. */
 function moRoll(before, now) {
@@ -5915,7 +6014,7 @@ function moFigures(cause, animate) {
   if (cause.has('data') || cause.has('period')) MO.pending = true;
   if (document.querySelector('.preview-backdrop:not(.mo-out), .menu:not(.mo-out)')) return; /* a save plays once, when the sheet closes; a leaving copy of the sheet does not count */
   const now = moFigureState(), before = MO.seen;
-  if (animate && MO.pending && before && before.view === now.view) moRoll(before, now);
+  if (animate && MO.pending && before && before.view === now.view) { moRoll(before, now); if (S.shaderfx === 'on') moInk(moFlippedEnvelopes(before, now)); }
   MO.seen = now; MO.pending = false;
 }
 function moPlay(snap) {
@@ -5978,7 +6077,7 @@ function periodLabel() {
   if (S.screen === 'analytics') return analyticsScope().label;
   return new Date(Date.UTC(2026, 8 + (UI.period[S.screen] || 0), 1)).toLocaleDateString(S.lang === 'ru' ? 'ru-RU' : 'en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
-function emptyPeriod() { return `<div class="lead">${trow(T(S.screen), stepper(periodLabel(), { last: true }))}<p class="private-note">${msg('emptyPeriod', {period:esc(periodLabel())})}</p>${actionButton('Return to September', 'period:current')}</div>`; }
+function emptyPeriod() { return `<div class="lead">${rootTrow(T(S.screen), stepper(periodLabel(), { last: true }))}<p class="private-note">${msg('emptyPeriod', {period:esc(periodLabel())})}</p>${actionButton('Return to September', 'period:current')}</div>`; }
 function flowList() {
   const src = flowSource(), { shown, other, otherTotal } = categoryGroups(src.cats, 'overview');
   return `<div class="preview-summary"><p>${tr("Pooled income → expenses and difference · September · EUR")}</p><div class="rows">${row({ lead: glyph('income'), t: tr("Income"), s: tr("All recorded income sources, pooled"), amt: m(src.income, 'EUR', { sign: true }), amtCls: 'pos', route: 'category:income' })}</div><h3>${tr('Expense')} · ${m(src.expense)}</h3><div class="rows">${shown.map(([id, value]) => row({ lead: glyph(id), t: categoryName(id), s: tr("September actual spending"), amt: m(value), route: 'category:' + id })).join('')}${other.length ? row({ t: tr("Other"), s: msg('otherCategoryCount', {count:other.length}), amt: m(otherTotal), route: 'flow-other' }) : ''}${row({ key: 'flow:difference', t: tr("Difference"), s: tr("Income minus actual expense"), amt: m(src.diff, 'EUR', { sign: true }) })}</div><p>${tr("Category totals and the difference use the same period. Records do not link an income source to a spending category.")}</p></div>`;
@@ -6096,7 +6195,7 @@ function privateScreen() {
   if (S.screen === 'capital') return privateCapital();
   if (S.screen === 'overview') return privateOverview();
   const names = S.screen === 'capital' || S.screen === 'overview' ? D.accounts.map((x) => x.n) : S.screen === 'planning' ? D.upcoming.map((x) => x.n) : S.screen === 'transactions' ? filteredRecords().map((x) => x.title) : [];
-  return `<div class="lead">${trow(T(S.screen), S.screen === 'capital' ? asof(fixtureDate('24 Sep')) : stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div>${S.screen === 'transactions' ? `${capHtml(`${tr('Difference')} · ${dateRange(1, TODAY.d)}`)}` : ''}<p class="private-note">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p>${S.screen === 'overview' && UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? (UI.flow === 'Flow' ? hiddenFlowChart() : hiddenCashChart()) : ''}</div>${recNoticeMarkup()}${S.screen === 'transactions' ? `<div class="rec-tools">${recordSearchBar()}${recordFilters()}</div>` : ''}<div class="page">${S.screen === 'analytics' && ST.space === 'personal' ? privateAnalytics() : ''}${S.screen === 'transactions' ? recSelectBar() : ''}${S.screen === 'transactions' && !names.length ? `<p class="private-note">${tr("No matching records. Amount matching is off while amounts are hidden.")}</p>` : ''}${S.screen === 'transactions' ? recPrivateRows(names) : names.map((name) => row({ t: esc(name), s: tr("Amounts are hidden"), route: 'private-detail' })).join('')}${S.screen === 'transactions' ? recBatchBar() : ''}</div>`; /* LANE:records: names and words only; Select mode keeps its checkboxes */
+  return `<div class="lead">${rootTrow(T(S.screen), S.screen === 'capital' ? asof(fixtureDate('24 Sep')) : stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div>${S.screen === 'transactions' ? `${capHtml(`${tr('Difference')} · ${dateRange(1, TODAY.d)}`)}` : ''}<p class="private-note">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p>${S.screen === 'overview' && UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? (UI.flow === 'Flow' ? hiddenFlowChart() : hiddenCashChart()) : ''}</div>${recNoticeMarkup()}${S.screen === 'transactions' ? `<div class="rec-tools">${recordSearchBar()}${recordFilters()}</div>` : ''}<div class="page">${S.screen === 'analytics' && ST.space === 'personal' ? privateAnalytics() : ''}${S.screen === 'transactions' ? recSelectBar() : ''}${S.screen === 'transactions' && !names.length ? `<p class="private-note">${tr("No matching records. Amount matching is off while amounts are hidden.")}</p>` : ''}${S.screen === 'transactions' ? recPrivateRows(names) : names.map((name) => row({ t: esc(name), s: tr("Amounts are hidden"), route: 'private-detail' })).join('')}${S.screen === 'transactions' ? recBatchBar() : ''}</div>`; /* LANE:records: names and words only; Select mode keeps its checkboxes */
 }
 const sheetValue = (value) => typeof value === 'function' ? value() : value;
 /* R2F-27: a short sheet keeps its content height: the explanation of an unavailable method, and the result of an import or an export that opened on its own (a level of the Settings stack keeps the shared large detent) */
@@ -6266,7 +6365,7 @@ function handleAction(action, el) {
     group?.focus({preventScroll:true});
     return;
   }
-  if (action === 'search') { UI.searchDraft = UI.query; showSheet(() => 'Search records',() => `<label>${msg('searchLabel', {amount:hiddenAmounts ? '' : S.lang === 'ru' ? ', или сумме' : ', or amount'})}<input id="search-query" value="${esc(UI.searchDraft ?? UI.query)}" maxlength="80" autocomplete="off"></label><p>${tr(hiddenAmounts ? 'Amount matching is off while amounts are hidden.' : 'Amounts match in EUR and in the original currency.')}</p><div class="preview-actions">${actionButton('Search', 'apply-search')}</div>${recSearchExtras()}`, true); return; } /* LANE:records: recent searches */
+  if (action === 'search') { UI.searchDraft = UI.query; showSheet(() => 'Search records',() => `<label>${msg('searchLabel', {amount:hiddenAmounts ? '' : S.lang === 'ru' ? ', или сумме' : ', or amount'})}<input id="search-query" value="${esc(UI.searchDraft ?? UI.query)}" maxlength="80" autocomplete="off"></label><p>${tr(hiddenAmounts ? 'Amount matching is off while amounts are hidden.' : 'Amounts match in EUR and in the original currency.')}</p><div class="preview-actions">${actionButton('Search', 'apply-search')}</div>${recSearchExtras()}`, true, null, { key: 'root-search' }); return; } /* LANE:records: recent searches; the mounted sheet simulates active Search visibility */
   if (action === 'apply-search') { UI.query = document.getElementById('search-query').value.trim(); UI.searchDraft = null; UI.sheet = null; render(); return; }
   if (action === 'clear-search') { UI.query = ''; UI.filters = {}; render(); return; }
   if (action.startsWith('filter:')) { const key = action.slice(7); const options = [...new Set(D.monthActual.map((r) => recordField(r, key)))]; showSheet(() => msg('filterTitle', {field:S.lang === 'ru' ? tr(key) : key.toLowerCase()}),() => `<div class="preview-actions">${actionButton(msg('filterAny', {field:S.lang === 'ru' ? tr(key) : key.toLowerCase()}), 'set-filter:' + key + ':')}${options.map((x) => actionButton(filterLabel(key, x), 'set-filter:' + key + ':' + x)).join('')}</div>`, true, el); return; }
@@ -6363,6 +6462,11 @@ function lariWatch() {
   lariObserver = new MutationObserver(() => { lariObserver.disconnect(); lariWrap(stage); lariObserver.observe(stage, { childList: true, subtree: true, characterData: true }); });
   lariObserver.observe(stage, { childList: true, subtree: true, characterData: true });
 }
+function orbMark() { return '<canvas class="orb-mark" data-orb-mark="working" aria-hidden="true" width="20" height="20" style="width:20px;height:20px"></canvas>'; } /* AV-02: the AI mark, one static frame drawn after each render */
+function orbTarget() { /* one indicator at a time (AV-01): the canvas of the open sheet first, else the page canvas, which waits while a sheet, menu, lock, or setup covers it */
+  const inSheet = document.querySelector('[role="dialog"] [data-thinking-orb]'), canvas = inSheet || document.querySelector('[data-thinking-orb]');
+  return { canvas, active: !!canvas && (!!inSheet || (!UI.sheet && !UI.menu && !ST.lock.locked && !ST.setup)) };
+}
 function render() {
   if (HOST.on || HOST.exit) hostSync();
   HOST.stage = HOST.on;
@@ -6405,10 +6509,12 @@ function render() {
   document.querySelectorAll('.app a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
   bindActions();
   stAfterRender();
-  const orbCanvas = document.querySelector('[data-thinking-orb]');
-  if (orbCanvas && window.createThinkingOrbPlayer) {
-    ORB_REVIEW.player = window.createThinkingOrbPlayer(orbCanvas, {
-      ...ORB_REVIEW, size: Number(orbCanvas.dataset.orbSize) || ORB_REVIEW.size, state: orbCanvas.dataset.thinkingOrb || ORB_REVIEW.state /* LANE:ai-trust: a real run names its own orb state */, dark: S.dark, active: !UI.sheet && !UI.menu && !ST.lock.locked && !ST.setup
+  document.querySelectorAll('canvas[data-orb-mark]').forEach((c) => window.drawThinkingOrbMark && window.drawThinkingOrbMark(c));
+  const orb = orbTarget();
+  if (orb.canvas && window.createThinkingOrbPlayer) {
+    ORB_REVIEW.player = window.createThinkingOrbPlayer(orb.canvas, {
+      ...ORB_REVIEW, size: Number(orb.canvas.dataset.orbSize) || ORB_REVIEW.size, state: orb.canvas.dataset.thinkingOrb || ORB_REVIEW.state /* LANE:ai-trust: a real run names its own orb state */, dark: S.dark, active: orb.active,
+      level: orb.canvas.dataset.thinkingOrb === 'listening' && typeof recVoiceLevel === 'function' ? recVoiceLevel : null
     });
   }
   fitText();
@@ -6604,6 +6710,7 @@ function renderPanel() {
     <h2>Motion</h2><div class="opt">${b(S.motion === 'full', 'Full (default)', 'motion:full')}${b(S.motion === 'reduced', 'Reduced', 'motion:reduced')}</div><p class="credits">Reduced replaces every change at once, with one 0.1 s crossfade for the tab lens and the chart. The system Reduce Motion setting applies in both states.</p>
     <h2>Glass</h2><div class="opt">${GLASS_STATES.map((g) => b(S.glass === g, GLASS_LABELS[g], 'glass:' + g)).join('')}</div><p class="credits">The iOS 27 glass setting (Clear and Tinted are estimates) or one accessibility setting. Only the glass changes.</p>
     <h2>Glass effects</h2><div class="opt">${b(S.glassfx === 'off', 'Off (default)', 'glassfx:off')}${b(S.glassfx === 'on', 'On', 'glassfx:on')}</div><p class="credits">Lensing at the tab bar and toolbar edges (Chromium only; other browsers keep the blur), a rim highlight that follows the pointer, and a menu that morphs from its button. Browser glass stays an approximation; compare with tools/native-chrome-probe.sh.</p>
+    <h2>Shader effects</h2><div class="opt">${b(S.shaderfx === 'off', 'Off (default)', 'shaderfx:off')}${b(S.shaderfx === 'on', 'On', 'shaderfx:on')}</div><p class="credits">Web stand-ins for the Metal effects of docs/design/shader-motion-research.md (proposals): the frost reveal on Show amounts and on the app-lock lift, the ink bleed when an envelope flips over its limit, and the scrub lens while the pointer is down on the Over time chart. The motion-effects catalog shows each with frozen beats. Reduce Motion plays none of them.</p>
     <h2>Chips</h2><div class="opt">${b(S.chips === 'sticker', 'Sticker', 'chips:sticker')}${b(S.chips === 'flat', 'Flat', 'chips:flat')}</div>
     <h2>Overview Upcoming</h2><div class="opt">${b(S.runway === 'off', 'Compact list (default)', 'runway:off')}${b(S.runway === 'on', '14-day runway', 'runway:on', 'prop')}</div>
     <h2>Record detail</h2><div class="opt">${b(S.detail === 'rw', 'Editable space (default)', 'detail:rw')}${b(S.detail === 'ro', 'Read-only space', 'detail:ro')}</div>
@@ -6622,7 +6729,7 @@ function renderPanel() {
     if (k === 'scenario') selectReviewScenario(v);
     if (k === 'aistate') anReviewAiState(v);
     if (k === 'spaces') stSetSpaces(v);
-    if (k === 'screen') S.screen = v; if (k === 'mode') { S.dark = v === 'dark'; ST.theme = v; } if (k === 'pal') S.pal = v; if (k === 'size' && TEXT_SIZES.includes(v)) setTextSize(v); if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'runway' && ['off', 'on'].includes(v)) S.runway = v; if (k === 'motion' && ['full', 'reduced'].includes(v)) S.motion = v; if (k === 'glass' && GLASS_STATES.includes(v)) S.glass = v; if (k === 'glassfx' && ['off', 'on'].includes(v)) S.glassfx = v; if (k === 'detail') { S.detail = v; UI.menu = null; } if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v; if (k === 'st') stPanel(v); if (k === 'orb') orbReview(v); if (k === 'rec') recPanel(v); if (k === 'p1') p1Panel(v); /* LANE:budget */
+    if (k === 'screen') S.screen = v; if (k === 'mode') { S.dark = v === 'dark'; ST.theme = v; } if (k === 'pal') S.pal = v; if (k === 'size' && TEXT_SIZES.includes(v)) setTextSize(v); if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'runway' && ['off', 'on'].includes(v)) S.runway = v; if (k === 'motion' && ['full', 'reduced'].includes(v)) S.motion = v; if (k === 'glass' && GLASS_STATES.includes(v)) S.glass = v; if (k === 'glassfx' && ['off', 'on'].includes(v)) S.glassfx = v; if (k === 'shaderfx' && ['off', 'on'].includes(v)) S.shaderfx = v; if (k === 'detail') { S.detail = v; UI.menu = null; } if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v; if (k === 'st') stPanel(v); if (k === 'orb') orbReview(v); if (k === 'rec') recPanel(v); if (k === 'p1') p1Panel(v); /* LANE:budget */
     update();
     if (k === 'scenario') document.querySelector(`[data-act="scenario:${reviewScenario}"]`)?.focus();
   }));
@@ -6654,7 +6761,7 @@ function renderNotes() {
     ['upcoming-runway', 'Upcoming runway', !!document.querySelector('.runway'), 'On Overview the Upcoming block draws the next 14 days as one row of the calendar tiles above its three rows: a 26 pt wide tile with the category tint, a disc, a +N count, and the day number, and the weekday initial above it. The runway is not a control and has one text label that lists every day with an item. It shows only under Overview Upcoming · 14-day runway; the default is the compact list of DESIGN.md section 4.'],
     ['motion-timing', 'Motion timings and the selection bounce', !prefersReducedMotion(), 'The durations (0.12, 0.2, 0.35, and 0.45 s), the 250 ms hold before a scrub, and a selection overshoot of about 1 % of the travel are review values. DESIGN.md section 10 names only about 0.2 s for show and a bounce of about 0.1, and it claims no approved timing constants. The native values need a check on a real screen.'],
     ['hero-size', '48 pt lead hero', S.size === 'L' && !hiddenAmounts && !!document.querySelector('.scroll .hero:not(.hero-state)'), 'DESIGN.md §2: a 48 pt hero on a lead sheet and 34 pt on a card in the page; both scale with the Large Title style.'],
-    ['space-avatar', 'Space avatar', true, 'DESIGN.md §3: the leading space avatar opens Settings on every root; the large-title space subtitle opens the quick space menu.'],
+    ['space-avatar', 'Space avatar', true, 'DESIGN.md §3: the leading space avatar opens Settings on every root; the first content/List header below the large title opens the quick space menu; the inline subtitle is plain text.'],
     ['space-monogram', 'Space monogram details', true, 'The neutral disc, first grapheme (two or three letters for duplicate initials), and current-space tint ring are review details. The accepted avatar route does not accept these details.'],
   ];
   document.getElementById('notes').innerHTML = `<h2>Shown · this HTML template</h2><p>${esc(NOTES[S.screen])}</p>
@@ -6662,7 +6769,7 @@ function renderNotes() {
     <p>The root view, hidden state, missing-period state, and any open preview can change what is displayed. These notes describe HTML content and routes, not browser or native acceptance.</p>
     <h2>Shown · visual structure</h2>
     <p><b>Lead sheet.</b> The default arrangement uses a solid grouped-background lead surface with nominal 38 pt bottom corners, followed by plain sections with inset hairlines. This CSS surface does not establish native rendering of the summary card.</p>
-    <p><b>Title row.</b> The CSS template places the large title, space menu, and period control together. Scroll classes switch to an inline title; native navigation behavior is unrun.</p>
+    <p><b>Title row.</b> The CSS template keeps the title and period control in one row, then places the space Menu in the first content header. Scroll classes switch to a plain inline title and space subtitle. Transactions hides the header while its Search sheet is mounted; this simulates native Search visibility. Native header geometry and navigation behavior require separate checks.</p>
     <p><b>Settings.</b> The avatar opens one sheet: the active space (with New space and Join only in the Persisted spaces review scenario, DESIGN.md §3), Hide amounts and the lock, the sync status, then rows grouped by the DESIGN.md §12 scopes (this space; you in this space; you on all spaces) and Help. Each row pushes a level with Back. The Flows panel starts first-launch setup, locks the app, and selects the setup save result and the sync state. Nothing is saved and no service is called.</p>
     <p><b>Tracks and strips.</b> Quantities use a neutral ink fill on a neutral rounded track: the Transactions day bar, the Subscriptions and Capital share tracks, and the Capital balance bar. Category and content colors stay on the category strip, the category rows, and the envelope bar. Hidden mode keeps the tracks and hides the fills, the labels, and the percent text. A fill never carries meaning alone: the amount, the share, or the key beside it says the same in words.</p>
     <p><b>Flow diagram.</b> Flow draws a 14 pt Income capsule in the positive color on the left and, on the right, 14 pt capsules for the four largest categories in their category colors, Other in the neutral gray, and Difference in the ink, with heights proportional to the amounts (8 pt at least) and 4 pt gaps. Flat bands in the neutral track color join the pooled Income node to every right node: no gradient, no fade, and no band from an income source to a category. Each label is a 44 pt button in the system font with the name and the amount; a thin leader joins a label to its node. The header states the Income and Expense totals. The group reads as one summary sentence and the nodes follow in order (each category, Other, Difference). Show as list opens the exact list. Hidden mode keeps neutral tracks and hides the bands and the amounts.</p>
@@ -7402,6 +7509,7 @@ Object.assign(MESSAGES, {
   anAiScope: ['{period} \u00b7 {space} \u00b7 EUR \u00b7 All accounts', '{period} \u00b7 {space} \u00b7 EUR \u00b7 Все счета'],
   anAiScopeLabel: ['Data scope: {scope}', 'Область данных: {scope}'],
   anAiReading: ['Reading {count}', 'Читаю: {count}'],
+  recHeard: ['{count} heard', 'распознано: {count}'],
   anFilterIntro: ['Add one account or category filter. The report keeps the ledger scope and narrows its rows.', 'Добавьте фильтр по счёту или категории. Отчёт сохраняет выборку журнала и сужает строки.'],
 });
 
@@ -7621,6 +7729,7 @@ ACTION_HANDLERS['ai-back'] = () => { UI.page = null; render(); };
 ACTION_HANDLERS['ai-records'] = () => aieRecordsSheet(); /* LANE:ai-evidence: the records of the Ask AI scope, not only the month */
 /* ai-scope, the Data scope sheet, lives in LANE:ai-evidence (the scope can be edited there) */
 ACTION_HANDLERS['an-ai-open'] = () => { anAiSheet(); };
+ACTION_HANDLERS['ai-ask'] = (n, el) => { if (ST.ai.route === 'off') return; const x = AI_SUGS[Number(n)]; if (x) aitStart(x.plain, el); }; /* AV-04: a scope-computed question of the idle page (aiSuggestions) */
 ACTION_HANDLERS['an-ai-cat'] = (id, el) => { const c = AN.ai && !AN.ai.result && !isReadOnly() && AN.ai.changes.find((x) => x.id === id); if (!c) return; AN.ai.editId = id; showSheet(() => 'Category', anAiCatBody, true, el, { key: 'an-ai-cat', large: true }); };
 ACTION_HANDLERS['an-ai-cat-set'] = (cat) => { const c = AN.ai && AN.ai.changes.find((x) => x.id === AN.ai.editId); if (!c) return; c.target = cat; backSheet(); };
 ACTION_HANDLERS['an-ai-toggle'] = (id) => { const c = AN.ai && AN.ai.changes.find((x) => x.id === id); if (!c) return; c.included = !c.included; anAiSheet(); document.querySelector(`[data-action="an-ai-toggle:${cssq(id)}"]`)?.focus({ preventScroll: true }); };
@@ -8057,7 +8166,7 @@ function stRoot() {
     stCell('Language and region', { icon: 'globe', value: `<span lang="${S.lang === 'ru' ? 'ru' : 'en'}">${S.lang === 'ru' ? 'Русский' : 'English'}</span>`, action: 'st-page:language' }),
     stCell('Notifications', { icon: 'bell', value: esc(msg('stNotifOn', { count: Object.values(ST.notif).filter(Boolean).length })), action: 'st-page:notifications' }),
     stCell('Connections', { icon: 'link', value: cnStore().connections.length?String(cnStore().connections.length):esc(tr('None')), action: 'st-page:connections' }),
-    stCell('AI analysis', { icon: 'sparkles', value: esc(tr(ST_AI[ST.ai.route][0])), action: 'st-page:ai' })]);
+    stCell('AI analysis', { lead: `<span class="ic">${orbMark()}</span>`, value: esc(tr(ST_AI[ST.ai.route][0])), action: 'st-page:ai' })]);
   const help = stGroup(esc(tr('Help')), [
     stCell("What's new", { icon: 'star', action: 'st-page:whatsnew' }),
     stCell('Setup guides', { icon: 'questionmark.circle', action: 'st-page:guides' }),
@@ -8377,7 +8486,7 @@ const stResult = (title, text) => stOpenSheet(() => tr(title), () => `<div class
 
 /* ===== A space without records: the lead names the space and puts the next action in place (DESIGN.md §13 "No transactions", §4 space change) ===== */
 function stCapitalScreen(sp) { /* the accounts that the person added to this space; the balances are the opening balances */
-  return `<div class="lead">${trow(T('capital'), '')}</div><div class="page">${sec({ title: 'Accounts', chev: false, right: recCapitalRight(sp), body: `<div class="rows">${recAccountRows(sp)}</div>` })}</div>`; /* LANE:records: the order, the units, and the total; R3B-16: the toolbar holds the one Add account action, and the total shows from two accounts */
+  return `<div class="lead">${rootTrow(T('capital'), '')}</div><div class="page">${sec({ title: 'Accounts', chev: false, right: recCapitalRight(sp), body: `<div class="rows">${recAccountRows(sp)}</div>` })}</div>`; /* LANE:records: the order, the units, and the total; R3B-16: the toolbar holds the one Add account action, and the total shows from two accounts */
 }
 function stSpaceScreen() {
   const sp = stSpace(); if (S.screen === 'capital' && stAccts(sp).length) return stCapitalScreen(sp);
@@ -8385,7 +8494,7 @@ function stSpaceScreen() {
   const name = stName(sp), kind = S.screen === 'capital' ? 'Accounts' : S.screen === 'planning' ? 'Plans' : 'Records', rw = !isReadOnly();
   const body = !rw ? tr('Ask the owner for edit access.') /* the status line under the space label already says read-only and the role (R2F-07) */ : sp.shared ? msg('stEmptyShared', { space: name }) : msg('stEmptyPrivate', { space: name });
   const acts = rw ? (S.screen === 'capital' ? actCapsule(tr('Add account'), 'add-account') : actCapsule(T('add'), 'add')) + (['overview', 'transactions'].includes(S.screen) ? actCapsule(tr('Import a bank file'), 'st-na:Import a bank file') : '') : ''; /* the toolbar Add stays the one prominent action; Members lives in More and Settings */
-  return `<div class="lead">${trow(T(S.screen), '')}<div class="st-empty"><span class="ei">${sf(sp.shared ? 'person.2' : 'tray')}</span><h2>${esc(msg('stEmpty' + kind, { space: name }))}</h2><p>${esc(body)}</p>${stFresh(sp) ? `<p>${esc(msg('stFreshAcct', { name: ST.personalSetup.name, type: tr(ST_TYPES[ST.personalSetup.type]), amount: fmt(ST.personalSetup.balance, ST.personalSetup.cur) }))}</p>` : ''}${acts ? `<div class="acts">${acts}</div>` : ''}</div></div>`;
+  return `<div class="lead">${rootTrow(T(S.screen), '')}<div class="st-empty"><span class="ei">${sf(sp.shared ? 'person.2' : 'tray')}</span><h2>${esc(msg('stEmpty' + kind, { space: name }))}</h2><p>${esc(body)}</p>${stFresh(sp) ? `<p>${esc(msg('stFreshAcct', { name: ST.personalSetup.name, type: tr(ST_TYPES[ST.personalSetup.type]), amount: fmt(ST.personalSetup.balance, ST.personalSetup.cur) }))}</p>` : ''}${acts ? `<div class="acts">${acts}</div>` : ''}</div></div>`;
 }
 
 /* ===== App lock: a solid cover that keeps the requested destination (DESIGN.md §3 system surfaces, §12) ===== */
@@ -8691,7 +8800,7 @@ Object.assign(ACTION_HANDLERS, {
   'st-lock-now': () => { ST.lock.on = true; stLockSet(); render(); document.querySelector('.st-lock .go')?.focus(); },
   'st-unlock': () => { /* a failed Face ID check keeps the cover; only Face ID or the passcode lifts it */
     if (ST.lock.authFails) { ST.lock.error = 'face'; render(); document.querySelector('.st-lock .go')?.focus(); return; }
-    Object.assign(ST.lock, { locked: false, error: '' }); render(); focusAction('st-open');
+    Object.assign(ST.lock, { locked: false, error: '' }); moCause('unlock'); render(); focusAction('st-open');
   },
   'st-pc-open': () => { Object.assign(ST.lock, { view: 'passcode', code: '', error: '' }); render(); document.getElementById('st-lock-title')?.focus(); },
   'st-pc-close': () => { Object.assign(ST.lock, { view: 'main', code: '', error: '' }); render(); document.querySelector('.st-lock .go')?.focus(); },
@@ -8821,7 +8930,7 @@ Object.assign(ACTION_HANDLERS, {
     s.step += 1; if (s.step === 3 && hiddenAmounts && !s.failed) s.balance = ''; render(); document.querySelector('.st-setup h1')?.focus?.();
   },
 });
-/* The space subtitle opens the quick switcher; the menu aligns with the leading edge of its control. */
+/* The root List header opens the quick switcher; detail pages retain their existing context menu. */
 MENUS.space = () => [ST.spaces.map((x) => ({ label: stName(x), raw: true, icon: x.id === ST.space ? 'checkmark' : x.shared ? 'person.2' : 'person.crop.circle', checked: x.id === ST.space, action: 'st-switch:' + x.id })), ...(stPersist() ? [[mi('New space', 'plus', 'st-new'), mi('Join with an invitation', 'link', 'st-join')]] : []), [mi('Settings', 'gearshape', 'st-open')]];
 /* Review panel: flows that start outside the normal root screens. */
 const stPanelMarkup = (b) => `<h2>Spaces</h2><div class="opt">${b(!stPersist(), 'One space (current rule)', 'spaces:one')}${b(S.spaces === 'persisted', 'Persisted spaces (later change)', 'spaces:persisted', 'prop')}${b(S.spaces === 'records', 'Persisted spaces with records (Family)', 'spaces:records', 'prop')}</div><p class="credits">DESIGN.md §3: while spaces do not persist, the space menu lists the active space and Settings, with no switching, New space, or Join. The persisted scenario shows the Home space and the create, join, switch, member, and invitation flows of the later change.</p><h2>Flows</h2><div class="opt">${b(!!ST.setup, 'First-launch setup', 'st:setup')}${b(ST.lock.locked, 'Lock the app', 'st:lock')}${b(false, 'Leave the app', 'st:leave')}${ST.lock.on && ST.lock.after !== 'immediately' ? b(false, 'Return ' + ST_AFTER[ST.lock.after].toLowerCase(), 'st:return') : ''}${b(false, "What's new after update", 'st:whatsnew')}</div><p class="credits">Leave the app locks it at once when the lock is on and set to Immediately. With a timed setting, Leave keeps the app open and Return shows the lock as if the delay passed. No timers run in this preview.</p><p class="credits">${stWhatsNewSkip() ? 'What\'s new is skipped: ' + stWhatsNewSkip() + '.' : 'What\'s new opens the update sheet with a version title and Done. It is skipped during setup, the lock, and an entry draft.'}</p>
@@ -10729,7 +10838,7 @@ const recSpaceGroups = (sp) => recLiveGroups().filter((g) => !g.demo && g.space 
 const recSpaceHas = (sp) => S.screen === 'planning' ? recSpacePlans(sp).length > 0 || p1SpaceHas(sp) || !!(UI.notice?.p1 && BUD.last?.key===budKey(sp)) /* LANE:budget */ : recSpaceShows() && (recSpaceRecords(sp).length > 0 || recSpaceGroups(sp).length > 0);
 function recSpacePlanning(sp) {
   const items = recPlanItems((p) => p.space === sp.id && !p.demo).sort((a, b) => upcomingISO(a).localeCompare(upcomingISO(b)));
-  return `<div class="lead">${trow(T('planning'), '')}${budSpaceLead(sp)}</div><div class="page">${p1NoticeMarkup()}${sec({ title: 'Upcoming', chev: false, right: `<small>${tr('· 14 days')}</small>`, body: items.length ? `${plannedCap()}<div class="rows">${items.map((u) => upRow(u)).join('')}</div>` : `<p class="private-note">${tr('No planned payment on this day.')}</p>` })}${p1SpaceBlocks(sp)}</div>`; /* LANE:budget: the notice and the blocks that P1 lanes register */
+  return `<div class="lead">${rootTrow(T('planning'), '')}${budSpaceLead(sp)}</div><div class="page">${p1NoticeMarkup()}${sec({ title: 'Upcoming', chev: false, right: `<small>${tr('· 14 days')}</small>`, body: items.length ? `${plannedCap()}<div class="rows">${items.map((u) => upRow(u)).join('')}</div>` : `<p class="private-note">${tr('No planned payment on this day.')}</p>` })}${p1SpaceBlocks(sp)}</div>`; /* LANE:budget: the notice and the blocks that P1 lanes register */
 }
 
 /* ----- copy ----- */
@@ -10981,13 +11090,14 @@ function recPathLine(source) {
   if (source === 'voice' && r === 'device') return tr('Speech is turned into text and analyzed on this iPhone. Nothing is sent and audio is not kept.'); /* R3B-15: "on this iPhone" once */
   return source === 'voice' ? line + ' ' + tr('Speech recognition runs on this iPhone. Audio is not kept.') : line;
 }
-const recPathMarkup = (source) => `<p class="rec-path">${sf('sparkles')}<span id="rec-path">${esc(recPathLine(source))}</span></p><button type="button" class="rec-link" data-action="rec-fix:route">${esc(tr('Change route'))}</button>`;
+const recPathGlyph = () => sf(ST.ai.route === 'device' ? 'lock.fill' : 'arrow.up.right'); /* AV-02: the glyph of the subject of the line (stays here, or goes to a recipient), not an AI glyph */
+const recPathMarkup = (source) => `<p class="rec-path">${recPathGlyph()}<span id="rec-path">${esc(recPathLine(source))}</span></p><button type="button" class="rec-link" data-action="rec-fix:route">${esc(tr('Change route'))}</button>`;
 
 /* the explanation level: the cause, the action that fixes it, and the other ways to add */
 function recWhyBody(id) {
   const s = recMethodState(id), other = id === 'text' ? 'voice' : id === 'voice' ? 'text' : 'text'; /* S7: a file offers the Text card */
   if (s.ok) return `<p class="rec-help ok" role="status">${sf('checkmark.circle.fill')}<span>${esc(tr('This method is ready. Open it to continue.'))}</span></p>${recGroup('', [recCell(recMethodLabel(id), '', { icon: id === 'voice' ? 'microphone' : 'doc.text', action: 'rec-method:' + id })])}`;
-  const fixes = { route: [recCell(esc(msg('recChooseRoute')), '', { raw: true, icon: 'sparkles', action: 'rec-fix:route' })], settings: [recCell('Open Settings', '', { icon: 'gearshape', action: 'st-na:Open Settings' }), recCell('Type instead', '', { icon: 'doc.text', action: 'rec-fix:type' })], type: [recCell('Type instead', '', { icon: 'doc.text', action: 'rec-fix:type' })] }[s.fix];
+  const fixes = { route: [recCell(esc(msg('recChooseRoute')), '', { raw: true, icon: 'slider.horizontal.3', action: 'rec-fix:route' })], settings: [recCell('Open Settings', '', { icon: 'gearshape', action: 'st-na:Open Settings' }), recCell('Type instead', '', { icon: 'doc.text', action: 'rec-fix:type' })], type: [recCell('Type instead', '', { icon: 'doc.text', action: 'rec-fix:type' })] }[s.fix];
   const ways = [recCell('Open the form', '', { icon: 'square.and.pencil', action: 'entry:Expense' })];
   if (recMethodState(other).ok && !(id === 'voice' && s.fix !== 'route')) ways.push(recCell(recMethodLabel(other), '', { icon: other === 'voice' ? 'microphone' : 'doc.text', action: 'rec-method:' + other }));
   if (id === 'file' && !isReadOnly()) ways.push(recCell('Import a bank file', '', { icon: 'tray.and.arrow.down', action: 'rec-import-open' })); /* S8: a bank file needs no AI route */
@@ -11040,7 +11150,7 @@ function recTextBody() {
   const ph = 'coffee 4.50, taxi 12 yesterday, salary 2400 on the 25th';
   return `${notice}<div class="rec-text${hiddenAmounts ? ' hid' : ''}"><textarea id="rec-text" class="rec-textarea" rows="6" maxlength="${REC_TEXT_MAX}" aria-label="${esc(tr('Describe your records'))}" aria-describedby="rec-why" placeholder="${esc(tr(ph))}"${a.invalid ? ' aria-invalid="true"' : ''}>${esc(a.text)}</textarea></div><div id="rec-count-box">${recCountMarkup(a)}</div>`
     + (voice ? `<button type="button" class="rec-link" data-action="rec-voice-again">${esc(tr('Record again'))}</button>` : `<button type="button" class="rec-link" data-action="rec-text-example">${esc(tr('Try an example'))}</button>`)
-    + recPathMarkup(a.source) + `<p class="rec-ctx">${esc(recSavesTo())}</p>` + recDock(why, tr('Analyze'), 'rec-analyze', !!why, 'rec-analyze');
+    + recPathMarkup(a.source) + `<p class="rec-ctx">${esc(recSavesTo())}</p>` + recDock(why, voice && ST.ai.route === 'device' && recHeardCount(a.text) ? tr('Analyze') + ' · ' + msg('recHeard', { count: recHeardCount(a.text) }) : tr('Analyze'), 'rec-analyze', !!why, 'rec-analyze'); /* AV-17: the dock counts the heard amounts the review will show */
 }
 function recAiSoft() { /* typed text changes the count, the button, and its reason without a redraw */
   const a = REC.ai; if (!a || a.phase !== 'text') return;
@@ -11053,9 +11163,10 @@ function recAiSoft() { /* typed text changes the count, the button, and its reas
 document.addEventListener('input', (e) => { const t = e.target; if (t && t.id === 'rec-text' && REC.ai && REC.ai.phase === 'text') { REC.ai.text = t.value; REC.ai.note = REC.ai.note === 'stopped' || REC.ai.note === 'fail' ? REC.ai.note : ''; recAiSoft(); } });
 
 /* processing */
+const orbCanvas = (state, shown = 36) => `<canvas data-thinking-orb="${state}" data-orb-size="64" aria-hidden="true" width="64" height="64" style="width:${shown}px;height:${shown}px"></canvas>`; /* AV-01: the 64 preset of the one indicator, as the Ask AI progress row draws it */
 function recRunBody() {
   const a = REC.ai; if (recIsRx(a)) return recRxRunBody(); /* S7 */
-  return `<div class="rec-run" role="status"><span class="rec-bar" role="progressbar" aria-label="${esc(tr('Reading your text'))}" aria-busy="true"></span><span>${esc(tr('Reading your text'))}</span></div><div class="rec-sendtext">${esc(recMaskDigits(a.text))}</div><button type="button" class="rec-stop" data-action="rec-stop">${recGlyph('stop')}<span>${esc(tr('Stop'))}</span></button>`;
+  return `<div class="rec-run" role="status">${orbCanvas('breathing')}<span>${esc(tr('Reading your text'))}</span></div><div class="rec-sendtext">${esc(recMaskDigits(a.text))}</div><button type="button" class="rec-stop" data-action="rec-stop">${recGlyph('stop')}<span>${esc(tr('Stop'))}</span></button>`;
 }
 function recRunStart() {
   const a = REC.ai; a.note = ''; a.runId = ++recRunSeq; const id = a.runId;
@@ -11194,8 +11305,8 @@ const recVoiceWords = () => (S.lang === 'ru' ? REC_VOICE_SCRIPTS_RU : REC_VOICE_
 const recVoiceTime = (words) => { const s = Math.round(words * 0.45); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 function recVoiceBody() {
   const a = REC.ai, v = REC.voice, listening = v.state === 'listening', shown = recVoiceWords().slice(0, v.words).join(' ');
-  const disc = listening ? `<div class="rec-disc live" aria-hidden="true">${recGlyph('waveform')}</div><p class="rec-time" id="rec-time" role="timer" aria-label="${esc(tr('Elapsed time'))}">${recVoiceTime(v.words)}</p><p class="rec-live" id="rec-live" aria-live="polite">${esc(recMaskDigits(shown))}</p>`
-    : `<button type="button" class="rec-disc" data-action="rec-voice-start" tabindex="-1" aria-hidden="true">${sf('microphone')}</button><p class="rec-time idle">${esc(tr('Tap to start'))}</p>`; /* the disc is a large touch target; the labelled Start sits in the dock like Save and Analyze */
+  const disc = listening ? `<div class="rec-disc live" aria-hidden="true">${orbCanvas('listening', 64)}</div><p class="rec-time cap" id="rec-time" role="timer" aria-label="${esc(tr('Elapsed time'))}">${recVoiceTime(v.words)}</p><p class="rec-live" id="rec-live" aria-live="polite">${recHeardMarkup(shown)}</p>`
+    : `<div class="rec-disc" aria-hidden="true">${sf('microphone')}</div><p class="rec-time idle">${esc(tr('Say what you paid, when, and how much'))}</p>`; /* AV-15, AV-18: the disc is a stage, not a second Start; the labelled Start sits in the dock like Save and Analyze, and the caption says what to say */
   const st = recMethodState('voice');
   const notice = !st.ok ? recBanner(tr('Not available'), tr(st.reason), [{ label: tr('Choose a route'), action: 'rec-fix:route' }]) : '';
   const dock = listening ? recDock('', tr('Stop'), 'rec-voice-stop', false, 'rec-voice-go') : recDock(st.ok ? '' : tr(st.reason), tr('Start'), 'rec-voice-start', !st.ok, 'rec-voice-go');
@@ -11211,11 +11322,16 @@ function recVoiceStart() {
 }
 function recVoiceLive() { const a = REC.ai, v = REC.voice; return !!(a && v && v.state === 'listening' && a.phase === 'voice' && UI.sheet === a.sheet); }
 function recVoiceTick() { const v = REC.voice; if (!v) return; clearTimeout(v.timer); v.timer = setTimeout(() => { if (!recVoiceLive()) { if (REC.voice === v) v.state = 'idle'; return; } recVoiceAdvance(1); if (recVoiceLive()) recVoiceTick(); }, 450); }
+/* AV-17: while listening on the device route, candidate amounts and date words are marked as heard; no card, no claim, the review decides (owner decision 2026-10-17). A cloud route and hidden mode show plain text. */
+const REC_HEARD = /(?<![\p{L}\d])(?:\d+(?:[.,]\d+)?|today|yesterday|tomorrow|сегодня|вчера|завтра)(?![\p{L}\d])/giu, REC_HEARD_AMOUNT = /(?<![\p{L}\d])\d+(?:[.,]\d+)?(?![\p{L}\d])/gu;
+const recHeardMarkup = (text) => { const safe = esc(recMaskDigits(text)); return hiddenAmounts || ST.ai.route !== 'device' ? safe : safe.replace(REC_HEARD, (m) => `<mark class="rec-heard">${m}</mark>`); };
+const recHeardCount = (text) => (String(text || '').match(REC_HEARD_AMOUNT) || []).length;
+function recVoiceLevel() { const v = REC.voice; if (!v || v.state !== 'listening' || !v.heardAt) return 0; return Math.max(0, 1 - (Date.now() - v.heardAt) / 600); } /* AV-16: 0 to 1; the mockup follows the word cadence of the script, native follows the speech capture level */
 function recVoiceAdvance(n) { /* the transcript shows n more words; when the script ends, listening ends */
   const a = REC.ai, v = REC.voice; if (!a || !v || v.state !== 'listening') return;
-  const words = recVoiceWords(); v.words = Math.min(words.length, v.words + n);
+  const words = recVoiceWords(); v.words = Math.min(words.length, v.words + n); v.heardAt = Date.now();
   const live = document.getElementById('rec-live'), time = document.getElementById('rec-time');
-  if (live) live.textContent = recMaskDigits(words.slice(0, v.words).join(' ')); if (time) time.textContent = recVoiceTime(v.words);
+  if (live) live.innerHTML = recHeardMarkup(words.slice(0, v.words).join(' ')); if (time) time.textContent = recVoiceTime(v.words);
   if (v.words >= words.length) recVoiceFinish();
 }
 function recVoiceFinish() { /* the revealed words become the text that can be corrected and analyzed */
@@ -11242,7 +11358,6 @@ function recReviewDone(d) {
 const recAiFrom = (d) => d.aiSpan ? `<p class="rec-from" role="status">${esc(tr('From:'))} “${esc(recMaskDigits(d.aiSpan))}”</p>` : '';
 Object.assign(recGlyphs, {
   stop: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="5" y="5" width="14" height="14" rx="3.5" fill="currentColor"/></svg>',
-  waveform: '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><g fill="currentColor"><rect x="2.4" y="9" width="2.4" height="6" rx="1.2"/><rect x="6.8" y="6" width="2.4" height="12" rx="1.2"/><rect x="11.2" y="3" width="2.4" height="18" rx="1.2"/><rect x="15.6" y="6" width="2.4" height="12" rx="1.2"/><rect x="20" y="9" width="2.4" height="6" rx="1.2"/></g></svg>',
   checkoff: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
   checkon: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7.8 12.4l3 3 5.4-6.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 });
@@ -11426,7 +11541,7 @@ Object.entries({
   'Your drafts are kept. Nothing was added. Try again.': 'Черновики сохранены. Ничего не добавлено. Повторите попытку.',
   'Assumed. Confirm the due date.': 'Предположительно. Подтвердите срок.', 'Two categories fit.': 'Подходят две категории.', 'No category matched.': 'Категория не найдена.', 'No account matched the destination.': 'Счёт назначения не найден.',
   'A refund is saved as income here. Use the Refund type to link a purchase.': 'Здесь возврат сохраняется как доход. Чтобы привязать покупку, выберите тип «Возврат».', 'The repeat is not clear. Choose one.': 'Повтор не ясен. Выберите один.', 'A transfer uses the currency of the account.': 'Перевод идёт в валюте счёта.',
-  'Start': 'Начать', 'Tap to start': 'Нажмите, чтобы начать', 'Elapsed time': 'Прошедшее время', 'Record again': 'Записать снова',
+  'Start': 'Начать', 'Tap to start': 'Нажмите, чтобы начать', 'Say what you paid, when, and how much': 'Скажите, что вы оплатили, когда и сколько', 'Elapsed time': 'Прошедшее время', 'Record again': 'Записать снова',
   'Allow Veyrandi to use the microphone?': 'Разрешить Veyrandi использовать микрофон?', 'Veyrandi uses the microphone only while you record.': 'Veyrandi использует микрофон, только пока вы записываете.', 'Allow': 'Разрешить', "Don't allow": 'Не разрешать',
   'Nothing is open.': 'Ничего не открыто.', 'Planned, not paid.': 'Запланировано, не оплачено.', 'Repeat not set': 'Повтор не выбран', 'Choose repeat': 'Выбрать повтор',
   'Text': 'Текст',
@@ -13550,13 +13665,13 @@ function recRxBody() {
   const err = r.err ? `<p class="rec-help bad" id="rec-rcp-err" role="alert">${sf('exclamationmark.circle')}<span>${esc(r.err)}</span></p>` : '';
   return `${err}${recGroup('', [recCell('Take photo', '', { icon: 'camera', action: 'rec-rcp-photo:camera', sub: REC.panel.camera === 'denied' ? esc(tr('Camera access is off.')) : '' }), recCell('Choose photo', '', { icon: 'photo', action: 'rec-rcp-photo:library' })])}`
     + recGroup('', [recSw('Read the receipt with AI analysis', r.ai && !off, 'rec-rcp-ai', off, ''), recSw('Keep the image as an attachment', r.keep, 'rec-rcp-keep', false, '')], { foot: off ? `<span id="rec-rcp-why">${esc(recRxReason(st.key, 'receipt'))}</span>` : '' })
-    + `<p class="rec-path">${sf('sparkles')}<span id="rec-path">${esc(recRxPath('receipt'))}</span></p>${recRxLink()}<p class="rec-ctx">${esc(recSavesTo())}</p>`;
+    + `<p class="rec-path">${recPathGlyph()}<span id="rec-path">${esc(recRxPath('receipt'))}</span></p>${recRxLink()}<p class="rec-ctx">${esc(recSavesTo())}</p>`;
 }
 function recCropBody() {
   const a = REC.ai, r = a.rcpt, s = REC_RX_SAMPLES[r.sample], st = recRxRoute(), reading = r.ai && st.ok;
   const note = a.note === 'stopped' ? recBanner(tr('Stopped'), tr('Reading stopped. Nothing was saved.'), [], 'info.circle') : '';
   const label = reading ? tr('Use this area') : tr(r.keep ? 'Attach and enter manually' : 'Open the form');
-  return `${note}<div class="rec-receipt-box">${recRxSketch(s.id, { crop: true })}</div><p class="rec-ctx">${esc(tr('Move the corners to the receipt.'))}</p><p class="rec-path">${sf('sparkles')}<span>${esc(reading ? recRxPath('receipt') : recRxReason(st.ok ? 'off' : st.key, 'receipt'))}</span></p>`
+  return `${note}<div class="rec-receipt-box">${recRxSketch(s.id, { crop: true })}</div><p class="rec-ctx">${esc(tr('Move the corners to the receipt.'))}</p><p class="rec-path">${recPathGlyph()}<span>${esc(reading ? recRxPath('receipt') : recRxReason(st.ok ? 'off' : st.key, 'receipt'))}</span></p>`
     + `<button type="button" class="rec-link" data-action="rec-rcp-retake">${esc(tr('Retake'))}</button>${recDock('', label, 'rec-rcp-use', false, 'rec-rcp-use')}`;
 }
 function recOpenRx(el) {
@@ -13645,7 +13760,7 @@ function recRxFailBody() {
 }
 function recRxRunBody() {
   const a = REC.ai, rcpt = a.source === 'receipt', name = rcpt ? REC_RX_SAMPLES[a.rcpt.sample].file : a.rcpt.file.name, what = tr(rcpt ? 'Reading the receipt' : 'Reading the file');
-  return `<div class="rec-run" role="status"><span class="rec-bar" role="progressbar" aria-label="${esc(what)}" aria-busy="true"></span><span>${esc(what)}</span></div><div class="rec-sendtext">${esc(name)}</div><button type="button" class="rec-stop" data-action="rec-stop">${recGlyph('stop')}<span>${esc(tr('Stop'))}</span></button>`;
+  return `<div class="rec-run" role="status">${orbCanvas('searching')}<span>${esc(what)}</span></div><div class="rec-sendtext">${esc(name)}</div><button type="button" class="rec-stop" data-action="rec-stop">${recGlyph('stop')}<span>${esc(tr('Stop'))}</span></button>`;
 }
 function recRxSendBody() {
   const a = REC.ai, r = ST.ai.route, rcpt = a.source === 'receipt', name = rcpt ? REC_RX_SAMPLES[a.rcpt.sample].file : a.rcpt.file.name;
@@ -13655,7 +13770,7 @@ function recRxSendBody() {
 /* ----- the file level ----- */
 function recFileBody() {
   const rows = REC_FILE_SAMPLES.filter((s) => s.read && !s.bad).map((s) => recCell(s.name, '', { icon: 'doc', action: 'rec-file:' + s.id, sub: esc([tr(s.what), recSizeText(s.bytes)].join(' · ')) }));
-  return `<p class="rec-path">${sf('sparkles')}<span id="rec-path">${esc(recRxPath('file'))}</span></p>${recRxLink()}${recGroup('', rows)}${recImpFileGroup()}<p class="rec-ctx">${esc(recSavesTo())}</p>`; /* S8: bank files import through their own flow */
+  return `<p class="rec-path">${recPathGlyph()}<span id="rec-path">${esc(recRxPath('file'))}</span></p>${recRxLink()}${recGroup('', rows)}${recImpFileGroup()}<p class="rec-ctx">${esc(recSavesTo())}</p>`; /* S8: bank files import through their own flow */
 }
 function recOpenFile(el) {
   UI.entry = null;
@@ -15334,7 +15449,7 @@ function budEmptyPlanning(hidden = false) { /* the Personal demo screen without 
   if (BUD.by.personal !== null) return null;
   const rw = !isReadOnly();
   const empty = `<div class="st-empty"><span class="ei">${sf('tray')}</span><h2>${esc(tr('No budget yet'))}</h2><p>${esc(tr(rw ? 'Set a limit for a category. Spending, pace and envelopes follow your records.' : 'This space has no budget.'))}</p>${rw ? `<div class="acts">${actCapsule('Set a budget', 'bud-open', { icon: 'pencil', prominent: true })}</div>` : `<p>${esc(stLimitLine())}</p>`}</div>`;
-  return `<div class="lead">${trow(T('planning'), stepper('Sep 2026', { last: true }))}${empty}</div><div class="page">${p1PlanningBlocks({ env: '', upcoming: hidden ? plHiddenUpcomingBlock() : plUpcomingBlock(), subs: plSubsBlock(hidden ? { chev: false } : {}), goal: hidden ? '' : plGoalBlock(), hidden })}</div>`;
+  return `<div class="lead">${rootTrow(T('planning'), stepper('Sep 2026', { last: true }))}${empty}</div><div class="page">${p1PlanningBlocks({ env: '', upcoming: hidden ? plHiddenUpcomingBlock() : plUpcomingBlock(), subs: plSubsBlock(hidden ? { chev: false } : {}), goal: hidden ? '' : plGoalBlock(), hidden })}</div>`;
 }
 const budIncludedText = () => esc(msg('budIncluded', { names: new Intl.ListFormat(S.lang === 'ru' ? 'ru' : 'en-US', { style: 'long', type: 'conjunction' }).format(D.envelopes.map((e) => S.lang === 'ru' ? '«' + tr(e.n) + '»' : tr(e.n))) }));
 const budScopeAction = () => `<div class="preview-actions">${actionButton('Budget periods','bud-periods')}${isReadOnly()?'':actionButton('Edit budget', 'bud-open')}</div>`;
@@ -15709,7 +15824,7 @@ function budPace(r){
 const budCatStyle=cat=>{const c=recCatById(cat);return c?.color?'--cc:var(--c-'+esc(c.color)+')':cc(cat);};
 function budEnvelopeRows(r,hidden=false){const coverage=r.mode==='cash'?budCoverage():[];return `<div class="rows">${r.env.map(e=>{const g=coverage.find(g=>g.index===r.index&&g.target===e.id),unfunded=(g?.unfundedCash||0)+(g?.unfundedCard||0);return row({lead:recLead({category:e.cat,catId:CAT[e.cat]?null:e.cat,space:ST.space}),t:esc(e.name),s:hidden?tr('Amounts are hidden'):msg('envelopeSpent',{spent:recFmt(e.spent),limit:recFmt(e.capacity)}),amt:hidden?m(0):m(e.remaining/100),chev:r.mode==='cash'&&!isReadOnly(),route:r.mode==='cash'&&!isReadOnly()?'bud-fund:'+e.id:undefined,extra:hidden?'<div class="mini"></div>':mini(e.capacity>0?e.spent/e.capacity:0,{over:e.spent>e.capacity,cc:budCatStyle(e.cat)}),action:!hidden&&!isReadOnly()&&(unfunded>0||r.mode==='limit'&&e.remaining<0)?`<button type="button" class="btn-mini act-shape" data-action="${r.mode==='cash'?'bud-move:'+e.id:'cover:'+e.cat}">${esc(tr('Cover'))}</button>`:''});}).join('')}</div>`;}
 function budLeadContents(r,hidden=false){return `${budPeriodNav(r)}${hidden?plHiddenHero():hero(r.remaining/100)}${capLine([{ html: esc(tr('Remaining')) }, { html: `${esc(tr(budModeNames[r.mode]))}<button type="button" class="info" data-action="budget-scope" aria-label="${esc(tr('Budget scope'))}">${sf('info.circle')}</button>` }])}${hidden?`<p class="sent-hidden">${esc(tr('Amounts are hidden'))}</p>`:`<div class="figs"><div class="f"><div class="k">${esc(tr(r.mode==='cash'?'Assigned in this period':'Starting allocation'))}</div><div class="v">${recFmt(r.mode==='cash'?r.capacity:r.env.reduce((n,e)=>n+e.stated,0))}</div></div><div class="f"><div class="k">${esc(tr('Spent so far'))}</div><div class="v">${recFmt(r.spent)}</div></div></div>`}${budPace(r)}`;}
-function budPlanningBody(hidden=false){const r=budRead();if(!r)return '';const env=sec({title:'Envelopes',body:budEnvelopeRows(r,hidden)})+budFundingControls(r);return `<div class="lead">${trow(T('planning'),'')}${budLeadContents(r,hidden)}</div><div class="page">${p1PlanningBlocks({env,upcoming:hidden?plHiddenUpcomingBlock():plUpcomingBlock(),subs:plSubsBlock({chev:!hidden}),hidden})}</div>`;}
+function budPlanningBody(hidden=false){const r=budRead();if(!r)return '';const env=sec({title:'Envelopes',body:budEnvelopeRows(r,hidden)})+budFundingControls(r);return `<div class="lead">${rootTrow(T('planning'),'')}${budLeadContents(r,hidden)}</div><div class="page">${p1PlanningBlocks({env,upcoming:hidden?plHiddenUpcomingBlock():plUpcomingBlock(),subs:plSubsBlock({chev:!hidden}),hidden})}</div>`;}
 const budPlanningBase=screenPlanning,budPrivateBase=privatePlanning;
 screenPlanning=()=>budGet()&&!budSimple()?budPlanningBody():budPlanningBase();
 SCREENS.planning[3]=screenPlanning;
@@ -19341,7 +19456,7 @@ function aitDeviceBlock() { /* the title, the one-sentence reason, the actions a
   return `<div class="ait-ready">${recBanner(tr(d.title), aitDeviceReason(), d.acts.map((k) => ({ label: tr(AIT_DEVICE_ACTS[k][0]), action: AIT_DEVICE_ACTS[k][1] })))}<p class="help">${esc(checked)}</p></div>`;
 }
 function aitRouteGroup() { /* the device row of the route sheet in Settings: the same words as the page */
-  const cells = [stCell('On-device model', { icon: 'sparkles', sub: esc(aitDeviceSub()) })];
+  const cells = [stCell('On-device model', { lead: `<span class="ic">${orbMark()}</span>`, sub: esc(aitDeviceSub()) })];
   if (!aitReady() && ST.aiDevice !== 'unsupported') cells.push(stCell('Check again', { cls: 'action', action: 'ait-recheck' }));
   return stGroup('', cells, { foot: !aitReady() && AIR.stillNot ? esc(tr('Still not ready.')) : '' });
 }
@@ -19392,6 +19507,7 @@ function aitReviewBody() {
   const rv = AIR.review; if (!rv) return '';
   const route = ST.ai.route, sc = aitScope(), why = aitReviewWhy();
   const intro = `<p>${esc(tr(ST.ai.ask ? 'The recipient receives the data below when you choose Send. This approval covers this question only.' : 'The recipient receives the data below when you choose Send. Later questions with the same route, scope, and prices are sent without this review until you turn it on in Settings.'))}</p>${why ? `<p class="help">${esc(why)}</p>` : ''}`;
+  const env = aitEnvelope(sc, route); /* AV-11: the data envelope before the detail groups */
   const where = recGroup(esc(tr('Where it goes')), [
     recCell('Recipient', esc(ST_RECIPIENT[route] || ''), { chev: false }),
     recCell('Route', esc(tr(ST_AI[route][0])), { chev: false }),
@@ -19414,7 +19530,14 @@ function aitReviewBody() {
   const foot = `<p class="help st-foot">${esc(tr('Veyrandi never switches to another route or provider by itself.'))}</p>`;
   const other = recGroup('', [stCell('Choose another route', { cls: 'action', action: 'st-page:ai' })]); /* a separate action; nothing switches by itself */
   const reason = aitSendWhy();
-  return intro + where + question + scope + sent + notSent + cost + foot + other + recDock(reason, tr('Send'), 'ait-send', !!reason, 'ait-send-btn');
+  return intro + env + where + question + scope + sent + notSent + cost + foot + other + recDock(reason, tr('Send'), 'ait-send', !!reason, 'ait-send-btn');
+}
+function aitEnvelope(sc, route) { /* one sentence, a Sent and Not sent ledger, and the share of data kinds on a neutral track (DESIGN.md signature move 1) */
+  const li = (t) => `<li>${esc(t)}</li>`;
+  const sent = [tr('Category totals for the period'), msg('aitRecords', { count: anRecords(sc.count) }), ...aieSentExtraLabels(sc).map((x) => x.raw ? x.text : tr(x.text)), tr('Your question')];
+  const kept = aitExcluded(sc).map((x) => tr(x.label) + (x.count === undefined ? '' : ' · ' + (x.count > 0 ? x.count : tr('None'))));
+  const all = sent.length + kept.length;
+  return `<div class="ait-env"><p>${esc(msg('aitEnvelope', { count: anRecords(sc.count), recipient: ST_RECIPIENT[route] || '' }))}</p><div class="ait-ledger"><div><h3>${esc(msg('aitSentH'))}</h3><ul>${sent.map(li).join('')}</ul></div><div><h3>${esc(msg('aitNotSentH'))}</h3><ul>${kept.map(li).join('')}</ul></div></div>${anFactBar(sent.length / all, { label: msg('aitEnvelopeShare', { sent: sent.length, all }) })}</div>`;
 }
 function aitOpenReview(q, el, retryOf = null) {
   AIR.review = { q, retryOf };
@@ -19552,6 +19675,30 @@ function aitUnavailableBlock() { /* a cloud route that is not ready; a device ro
   const route = ST.ai.route; if (route === 'device' || route === 'off') return '';
   return recBanner(tr('This route is not ready'), (stAiReason(route) || tr('Check the sign-in or the key in Settings.')) + ' ' + tr('Veyrandi did not switch routes.'), [{ label: tr('Choose another route'), action: 'ait-choose-route' }]);
 }
+/* AV-04: the idle questions come from the facts of the scope (the week over week comparison and the answer's own snapshot), in the summary sentence style with one category chip; hidden mode drops the figures; the spend question and the change request keep their actions */
+let AI_SUGS = [];
+function aiSuggestions() {
+  const hid = hiddenAmounts, amount = (minor) => hid ? '' : recFmt(minor, 'EUR');
+  const sentence = (key, cat, minor, icon) => { const k = key + (hid ? 'Hidden' : ''), name = cat ? categoryName(cat) : '';
+    return { icon, html: msg(k, { category: cat ? chip(cat, name) : '', amount: `<span class="v">${esc(amount(minor))}</span>` }), plain: msg(k, { category: name, amount: amount(minor) }) }; };
+  const c = analysisComparison(), snap = aieSnapshot(AIR.scope), cats = aieCats(snap.data.records);
+  AI_SUGS = [{ icon: 'chart.bar', html: esc(tr(AN_AI_SPEND)), plain: tr(AN_AI_SPEND), action: 'ai-example' }];
+  if (c && c.changes[0]) { const [cat, delta] = c.changes[0]; AI_SUGS.push(sentence(delta > 0 ? 'aiSugRose' : 'aiSugFell', cat, Math.abs(delta), delta > 0 ? 'arrow.up' : 'arrow.down')); }
+  else if (cats[0]) AI_SUGS.push(sentence('aiSugTop', cats[0][0], cats[0][1], 'chart.bar'));
+  if (snap.available.subs && snap.subsMonth > 0) AI_SUGS.push(sentence('aiSugSubs', '', Math.round(snap.subsMonth * 100), 'arrow.clockwise'));
+  const rows = AI_SUGS.map((x, i) => `<button type="button" class="aisug" data-action="${x.action || 'ai-ask:' + i}">${sf(x.icon)}<span class="aisug-text">${x.html}</span></button>`).join('');
+  return `<div class="aisugs" role="group" aria-label="${esc(tr('Suggested questions'))}">${rows}<button type="button" class="aisug" data-action="ai-example-move">${sf('tag')}<span class="aisug-text">${esc(tr(AN_AI_MOVE))}</span></button></div>`;
+}
+Object.assign(MESSAGES, {
+  aiSugRose: ['Why did {category} rise {amount} last week?', 'Почему расходы на {category} выросли на {amount} за прошлую неделю?'],
+  aiSugRoseHidden: ['Why did {category} rise last week?', 'Почему расходы на {category} выросли за прошлую неделю?'],
+  aiSugFell: ['Why did {category} fall {amount} last week?', 'Почему расходы на {category} снизились на {amount} за прошлую неделю?'],
+  aiSugFellHidden: ['Why did {category} fall last week?', 'Почему расходы на {category} снизились за прошлую неделю?'],
+  aiSugTop: ['Why is {category} my largest category ({amount})?', 'Почему {category} моя крупнейшая категория ({amount})?'],
+  aiSugTopHidden: ['Why is {category} my largest category?', 'Почему {category} моя крупнейшая категория?'],
+  aiSugSubs: ['What do my subscriptions cost a month ({amount})?', 'Сколько стоят мои подписки в месяц ({amount})?'],
+  aiSugSubsHidden: ['What do my subscriptions cost a month?', 'Сколько стоят мои подписки в месяц?'],
+});
 function aiPage() {
   const st = UI.aiState, run = AIR.run, route = ST.ai.route, off = route === 'off';
   const asked = UI.aiAsked || (st === 'example' || st === 'reading' ? tr(AN_AI_SPEND) : '');
@@ -19561,7 +19708,7 @@ function aiPage() {
   const status = off ? `<h2 class="ai-off">${tr("AI analysis is off")}</h2><p class="private-note">${tr("No AI provider is connected.")}</p>` : `<button type="button" class="ai-route" data-action="st-page:ai"><span><b>${esc(tr(rLabel))}</b> · ${tr(route === 'device' ? 'Nothing leaves your device.' : rSub)}</span>${sf('chevron.forward')}</button>`;
   const lead = `<div class="lead">${trow(tr('Ask AI'), '')}<button type="button" class="aiscope" data-action="ai-scope" aria-haspopup="dialog" aria-label="${esc(msg('anAiScopeLabel', { scope }))}"><span>${esc(scope)}</span>${sf('chevron.down')}</button>${status}</div>`;
   const bubble = asked && st !== 'idle' ? `<div class="aiq"><p>${esc(hiddenAmounts && /\d/.test(asked) ? tr('Amounts are hidden') : asked)}</p></div>` : ''; /* a typed amount does not stay on screen after the person hides amounts */
-  const suggestions = `<div class="aisugs" role="group" aria-label="${esc(tr('Suggested questions'))}"><button type="button" class="aisug" data-action="ai-example">${sf('chart.bar')}<span>${esc(tr(AN_AI_SPEND))}</span></button><button type="button" class="aisug" data-action="ai-example-move">${sf('tag')}<span>${esc(tr(AN_AI_MOVE))}</span></button></div>`;
+  const suggestions = aiSuggestions();
   const deviceOff = route === 'device' && !aitReady();
   const body = st === 'idle' ? (off || deviceOff ? '' : suggestions)
     : st === 'example' ? anAiAnswer()
@@ -19672,6 +19819,8 @@ Object.assign(MESSAGES, {
   aitKey: ['API key ending {last}', 'API-ключ, оканчивается на {last}'],
   aitAccount: ['Account', 'Аккаунт'],
   aitScopeH: ['Scope', 'Область данных'],
+  aitEnvelope: ['{count} with their amounts, dates, and categories go to {recipient}. Everything else stays on this iPhone.', '{count} с суммами, датами и категориями отправляются {recipient}. Всё остальное остаётся на этом iPhone.'],
+  aitEnvelopeShare: ['{sent} of {all} kinds of data are sent', 'Отправляется видов данных: {sent} из {all}'],
   aitSentH: ['Sent', 'Что отправляется'],
   aitNotSentH: ['Not sent', 'Что не отправляется'],
 });
@@ -19713,7 +19862,7 @@ Object.entries({
 /* /LANE:ai-trust JS */
 /* LANE:ai-evidence JS (owned by the ai-evidence lane: the scope of an Ask AI request (period, spaces, currency, domains), the data that is left out, and the evidence-linked answer with its claims, assumptions, warnings, coverage and model identity; keep this block in place) */
 /* ===== Ask AI evidence (F-161, F-162, F-164, F-165, F-182). The answer is calculated from the records and the stores in integer minor units. No model text is generated: the fixture model only says numbers, and the calculation decides what is shown. ===== */
-const AIE = { seq: 0, cover: false, note: '' };
+const AIE = { seq: 0, cover: false, note: '', shownProvenance: new Set() };
 const AIE_PERIODS = {
   week: { from: '2026-09-21', to: REC_TODAY, days: 4, of: 7, opt: 'This week so far' },
   month: { from: '2026-09-01', to: REC_TODAY, days: 24, of: 30, opt: 'This month so far' },
@@ -19932,6 +20081,7 @@ function aieCoverage(r) {
     + `<h3>${esc(tr('Domains'))}</h3>${cov.domains.map((d) => row(d.label, tr(state[d.state]))).join('')}`
     + `<h3>${esc(tr('Left out'))}</h3>${cov.left.map((x) => row(x.label, x.reason + (x.count === undefined ? '' : ' · ' + (x.count > 0 ? x.count : tr('None'))))).join('')}</div>`;
 }
+const withheldAll = (r) => r.claims.every((c) => c.status === 'withheld');
 function anAiAnswer() { /* replaces the single fixture sentence: claims with evidence, warnings, coverage, identity, and the stale banner */
   const r = aieShown(), hid = hiddenAmounts, label = tr('Answer');
   const stale = aieStale(r) ? recBanner(r.scopeKey !== aieKey() ? tr('This answer used an earlier scope.') : tr('Source data changed. This answer keeps the earlier data.'), '', [{ label: tr('Ask again'), action: 'aie-ask-again' }], 'info.circle').replace('class="rec-note info"', 'class="rec-note info aie-stale"') : '';
@@ -19941,11 +20091,15 @@ function anAiAnswer() { /* replaces the single fixture sentence: claims with evi
     : !r.claims.length ? `<p class="aitxt">${esc(tr('No recorded expense in this scope.'))}</p>`
     : shown.map(aieClaim).join('') + (withheld ? `<p class="aitxt aie-withheld">${esc(tr('This number could not be checked, so it is not shown.'))}</p>` : '');
   const warn = r.warnings.map((w) => `<p class="aie-warn">${sf('exclamationmark.triangle')}<span>${esc(w.text)}</span></p>`).join('');
+  const fixed = shown.some((c) => c.status === 'corrected'), route = r.model.route, where = route === 'device' ? tr('On this iPhone') : ST_RECIPIENT[route] || ''; /* AV-05: the provenance footer, the glanceable form of the source and identity lines behind Details */
+  const hasProvenance = r.claims.length && !withheldAll(r), drawn = AIE.shownProvenance.has(r.id);
+  if (hasProvenance) AIE.shownProvenance.add(r.id); /* presentation state never changes the retained answer */
+  const prov = hasProvenance ? `<p class="aie-prov${drawn ? '' : ' draw'}" role="status"><span class="rec-check">${recGlyph('check')}</span><span>${esc(msg(fixed ? 'aieCheckedCorrected' : 'aieChecked', { count: anRecords(r.count), route: where }))}</span></p>` : '';
   const cover = `<button type="button" class="aie-cov" data-action="aie-coverage" aria-expanded="${AIE.cover}"${AIE.cover ? ' aria-controls="aie-covbody"' : ''}><span>${esc(tr('Details'))}</span>${sf(AIE.cover ? 'chevron.up' : 'chevron.down')}</button>`;
   const source = hid || !r.count ? `<p class="aisrc"><b>${esc(label)}</b></p>` : `<p class="aisrc"><b>${esc(label)}</b> · ${esc(msg('aieSource', { count: anRecords(r.count) }))}</p>`;
   const who = `<p class="aisrc">${esc(msg('aieIdentity', { identity: r.model.identity }))}</p><p class="aisrc">${esc(msg('aieCalculated', { cutoff: r.cutoff }))}</p>`;
   const pill = hid || !r.count ? '' : `<button type="button" class="aipill act-shape" data-action="ai-records">${esc(tr('Show records'))}</button>`;
-  return `${stale}<section class="aians" aria-label="${esc(label)}">${aieStrip(r, hid)}${text}${warn}${cover}<div class="aie-meta" id="aie-meta"${AIE.cover ? '' : ' hidden'}>${AIE.cover ? aieCoverage(r) : ''}${source}${who}${pill}</div></section>`;
+  return `${stale}<section class="aians" aria-label="${esc(label)}">${aieStrip(r, hid)}${text}${warn}${prov}${cover}<div class="aie-meta" id="aie-meta"${AIE.cover ? '' : ' hidden'}>${AIE.cover ? aieCoverage(r) : ''}${source}${who}${pill}</div></section>`;
 }
 
 /* ----- the evidence sheet and the records of the scope ----- */
@@ -19997,11 +20151,11 @@ function aieLeave() { AIR.scopeDraft = null; AIE.note = ''; if (UI.sheet) UI.she
 function aieAskDiscard() { recAsk('Discard changes?', 'The changes are not saved. Keep editing or discard them.', `<button type="button" class="primary" data-action="aie-keep">${esc(tr('Keep editing'))}</button><button type="button" class="danger" data-action="aie-discard">${esc(tr('Discard'))}</button>`, 'aie-keep'); }
 p1AskDiscard = ((prev) => () => UI.sheet && UI.sheet.key === 'aie:scope' ? aieAskDiscard() : prev())(p1AskDiscard); /* the scope sheet has its own ask: the shared Discard resets every P1 draft, and a run in progress must stay */
 function aieReviewScopeGroup() { return recGroup(esc(msg('aitScopeH')), [stCell('Change scope', { sub: esc(aiScopeText()), action: 'aie-change-scope' })]); }
-function aieSentExtra(sc) {
-  const scope = sc.scope || aieScope(), cells = scope.spaces.filter((id) => id !== ST.space).map((id) => stCell(esc(msg('aieSpaceSent', { space: aieSpaceName(id) })), { raw: true }));
-  AIE_DOMAINS.filter(([id]) => id !== 'records' && scope.domains[id]).forEach(([, label]) => cells.push(stCell(label)));
-  return cells;
+function aieSentExtraLabels(sc) { /* AV-11: the envelope and the Sent group read one list */
+  const scope = sc.scope || aieScope();
+  return [...scope.spaces.filter((id) => id !== ST.space).map((id) => ({ raw: true, text: msg('aieSpaceSent', { space: aieSpaceName(id) }) })), ...AIE_DOMAINS.filter(([id]) => id !== 'records' && scope.domains[id]).map(([, label]) => ({ raw: false, text: label }))];
 }
+function aieSentExtra(sc) { return aieSentExtraLabels(sc).map((x) => x.raw ? stCell(esc(x.text), { raw: true }) : stCell(x.text)); }
 aitRefusalCard = ((prev) => (run) => { /* a refusal for scope reasons offers the scope */
   const html = prev(run);
   if (!run || run.why !== 'scope') return html;
@@ -20058,6 +20212,8 @@ Object.assign(MESSAGES, {
   aieCoverageDays: ['{days} of {of} days', '{days} из {of} дн.'],
   aieIdentity: ['Answered by {identity}', 'Ответил: {identity}'],
   aieCalculated: ['Calculated {cutoff}', 'Рассчитано: {cutoff}'],
+  aieChecked: ['Checked against {count} · {route}', 'Сверено с вашими операциями ({count}) · {route}'],
+  aieCheckedCorrected: ['Checked and corrected against {count} · {route}', 'Сверено и исправлено по вашим операциям ({count}) · {route}'],
   aieSource: ['Source: the {count} in this scope. No generated prediction or provider answer.', 'Источник: операции в этой области ({count}). Это не прогноз и не ответ поставщика ИИ.'],
   aieSpaceSent: ['Records of {space} are sent', 'Операции пространства «{space}» отправляются'],
 });

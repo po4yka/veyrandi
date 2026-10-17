@@ -40,7 +40,7 @@ follows the copy rules of section 2.
 | Summary sentence | At most one summary sentence card per screen, with optional inline chips (2026-10-06) |
 | Block content | One question per block; scope once per screen; explanations in detail (2026-10-06) |
 | Story pages | Month review, debt payoff, and trip summary as story pages (2026-10-06) |
-| Gradients | None in app surfaces or illustrations; launcher material studies have a separate scope in section 9 (2026-10-08) |
+| Gradients | None in app surfaces; launcher material studies and the selected Norn companion have narrow exceptions in section 9 (2026-10-16) |
 | Theme | Follow the system; allow manual light or dark appearance; each custom color has light, dark, and Increase Contrast values that pass the contrast gate (2026-10-13) |
 | Transaction entry | Input-method chooser by default; amount-first and full-form alternatives |
 | Analysis | Insight cards and detailed reports with varied charts and animations |
@@ -260,10 +260,19 @@ items stay monochrome. When the sidebar is an overlay, as in portrait, a scrim d
 the content behind it, and a tap on the scrim closes the sidebar.
 
 **Owner decision (2026-10-08):** the leading space avatar opens Settings on every
-root. The space name is the subtitle of the large title, and the subtitle opens a
-space menu. While spaces do not persist, the menu lists the active space with a
+root. While spaces do not persist, the space menu lists the active space with a
 checkmark and a Settings command. The app shows no space switching, New space,
 Join, or disabled placeholder until a later change makes spaces persist.
+
+**Owner decision (2026-10-16):** place the space-name Menu in a native scroll
+header directly below the system large title. List roots use a native section
+header; Overview keeps its existing scroll composition. Keep a target of at least
+44 by 44 points, the selected current space, and Settings. The collapsed native
+navigation bar shows the plain space name only after the Menu leaves the
+unobscured content viewport completely. A partially visible Menu keeps the inline
+subtitle absent. Returning to the header restores the original Menu without a
+duplicate visible space name. Active Transactions Search hides only the Menu;
+app-provided content, including the example banner and its exit, stays available.
 
 **Design default:** when spaces persist, a space screen uses the Personal
 compositions over the records of that space. It shows only the blocks that its
@@ -913,6 +922,11 @@ visible prefilled context. Recompute the derived result from saved inputs. A per
 changes an amount in a derived chart through its source record or stated calculation
 input. Dragging a mark never invents a ledger value.
 
+**Owner decision (2026-10-17):** while Voice listens on the device route, the live
+transcript marks candidate amounts and date words as heard. A mark makes no claim;
+the review decides. A cloud route shows plain text until the review. The Voice disc
+is a stage, and the one Start control is in the dock.
+
 AI or capture output enters a review state. Show extracted fields, source,
 uncertainty, missing values, and possible duplicates. The user can correct or
 remove draft entries. Save feedback follows actual success. On failure, preserve
@@ -972,6 +986,12 @@ Keep the conversation's processing and progress states visible and cancellable.
 
 **Owner decision (2026-10-04):** Ask AI is a pushed page in the Analytics stack, and
 the change preview is a large sheet over it.
+
+**Owner decision (2026-10-17):** the Thinking Orb is the AI mark. One static frame of
+the orb at 20 points marks Ask AI in the toolbar and the AI rows in Settings; the
+sparkle symbol is not used for AI. A data-path line carries the glyph of its subject:
+a lock on the device route, an outward arrow on a cloud route. The Norn companion
+stays out of UI surfaces (section 9).
 
 **Design default:** from a card outside Analytics, Ask AI opens Analytics and pushes
 the page there. The preview never opens as a sheet on a sheet.
@@ -1363,6 +1383,16 @@ values of the palette subsection above.
 Custom artwork follows the repository's `ios-app-icons` skill. In-app illustrations
 use solid flat shapes, readable silhouettes, and sparse color. Their source art
 contains no sticker border, tilt, shadow, gradient, texture, or baked lighting.
+
+**Owner direction (2026-10-16):** the selected Norn companion, design 04,
+has a narrow exception to the flat illustration rule. Keep the selected face,
+hair, hood, braid with white thread, linen tunic, and dark overdress. Soft matte
+volume is allowed inside this character and its props. Remove fine ornament,
+engraving, and detailed fabric texture. Keep a transparent background with no
+external glow or cast shadow. Use a dedicated compact composition at 64 points
+and the regular composition at 96 points or larger; show the meaning in adjacent
+text. This exception does not change UI surfaces, control icons, charts, or color
+tokens, and does not authorize native app integration.
 
 **Owner direction (2026-10-08):** app-icon exploration starts with application
 identity and compares distinct concepts before refinement. Launcher artwork is

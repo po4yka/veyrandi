@@ -3,10 +3,9 @@
 
     /// Dated reports resolve their exact totals and source records from the accepted local ledger.
     struct AnalyticsRoot: View {
-        @Environment(\.nativeRootHeader) private var rootHeader
         var body: some View {
             List {
-                if let rootHeader { rootHeader }
+                NativeRootHeader()
                 NativeCashFlowPanel(root: .analytics)
             }
             .rootChrome(for: .analytics)

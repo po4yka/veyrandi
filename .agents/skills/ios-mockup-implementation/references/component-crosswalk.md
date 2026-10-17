@@ -13,16 +13,18 @@ When a change adds a reusable native view for a mockup element, add a row in the
 | --- | --- | --- | --- |
 | Five-tab bar, region "tab bar" (`.tabbar`) and the iPad sidebar | `AppShell` | `Sources/VeyrandiUI/Shell/AppShell.swift` | One `TabView` with `.sidebarAdaptable`; system Liquid Glass. Do not rebuild the CSS bar. |
 | Navigation stack of a root and its pushed pages (`PAGES`) | `DestinationStack` | `Sources/VeyrandiUI/Shell/DestinationStack.swift` | A pushed page is a route in the shell state, not a CSS page. |
-| Large title and space subtitle (`.spacebtn`, `data-action="space"`) | `RootChrome` | `Sources/VeyrandiUI/Chrome/RootChrome.swift` | Applies the title, the subtitle, and the root toolbar. |
+| System large title and root chrome | `RootChrome` | `Sources/VeyrandiUI/Chrome/RootChrome.swift` | Applies the large title and root toolbar. |
+| Root space header (`.spacebtn`, `data-action="space"`) | `NativeRootHeader` | `Sources/VeyrandiUI/Chrome/RootChrome.swift` | Native Section header for List roots; natural header in Overview. Keeps app-provided content independent of Menu visibility during Transactions Search. |
 | Space menu under the title | `SpaceMenu` | `Sources/VeyrandiUI/Chrome/SpaceMenu.swift` | |
-| Root toolbar (`.tb glass`) | `RootToolbar` | `Sources/VeyrandiUI/Chrome/RootToolbar.swift` | Avatar, context item, More, and Add. |
+| Root toolbar (`.tb glass`) | `RootToolbar` | `Sources/VeyrandiUI/Chrome/RootToolbar.swift` | Avatar, context item, More, Add, and the plain collapsed space subtitle. |
 | Space avatar (`.tb glass avatar`) | `SpaceAvatarButton` | `Sources/VeyrandiUI/Chrome/SpaceAvatarButton.swift` | Draws `SpaceMonogram`. |
 | Space monogram disc | `SpaceMonogram` | `Sources/VeyrandiUI/Chrome/SpaceMonogram.swift` | The mockup's uppercased monogram is a known defect. |
 | Add button (`.tb add`, `data-action="add"`) | `AddButton` | `Sources/VeyrandiUI/Chrome/AddButton.swift` | |
 | Context item of a root toolbar | `ContextItem` | `Sources/VeyrandiUI/Chrome/ContextItem.swift` | |
 | More menu (`data-action="more"`), region "Anchored menus" | `MoreMenu` | `Sources/VeyrandiUI/Chrome/MoreMenu.swift` | A native `Menu`; only working commands. |
 | Sheet frame, region "sheets" | `SheetScaffold` | `Sources/VeyrandiUI/Sheets/SheetScaffold.swift` | Inline title and the system Close control. |
-| Add chooser sheet | `AddSheet` | `Sources/VeyrandiUI/Sheets/AddSheet.swift` | Refusal-only until record entry exists. |
+| Add chooser and entry flow | `AddSheet` | `Sources/VeyrandiUI/Sheets/AddSheet.swift` | Native entry methods, recent records, retained drafts, editable form and saved confirmation. |
+| Add and transaction Edit presentation | `nativeAddSheet` | `Sources/VeyrandiUI/Sheets/NativeAddSheetPresentation.swift` | One native page-sheet owner; ordinary chooser starts at medium, forms use large, and unsaved forms prevent interactive dismissal. |
 | Settings by scope | `SettingsSheet` | `Sources/VeyrandiUI/Sheets/SettingsSheet.swift` | Only the Hide amounts row works now. |
 | Hidden amounts (`••••`) | `amountsHidden` | `Sources/VeyrandiUI/Privacy/AmountsHidden.swift` | The environment value; spoken text is hidden too. |
 | App cover when the scene is not active | `PrivacyCover` | `Sources/VeyrandiUI/Privacy/PrivacyCover.swift` | App name only (DESIGN.md section 12). |

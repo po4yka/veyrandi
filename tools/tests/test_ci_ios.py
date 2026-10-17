@@ -961,17 +961,35 @@ class AdmittedPhaseTests(unittest.TestCase):
         self.module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.module)
 
-    def test_public_phase_preserves_success_nonzero_and_requires_the_real_gate_marker(self):
+    def test_public_phase_accepts_held_marker_without_slot_and_preserves_child_status(self):
+        environment = dict(os.environ, BUILD_GATE_HELD="1")
+        environment.pop("BUILD_GATE_SLOT", None)
         for phase, status in (("source", 0), ("release", 17), ("semantic", 0)):
-            command = [sys.executable, str(ROOT / "tools/ci-ios.py"), "run-phase", "--phase", phase,
-                       "--", sys.executable, "-c", f"import sys; print('controlled phase'); sys.exit({status})"]
-            result = subprocess.run(command, env=dict(os.environ, BUILD_GATE_HELD="1"), capture_output=True, text=True)
-            self.assertEqual(result.returncode, status, result.stderr)
-            self.assertIn("controlled phase", result.stdout)
-        result = subprocess.run(command, env=dict(os.environ, BUILD_GATE_HELD=""), capture_output=True, text=True)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertNotIn("controlled phase", result.stdout)
-        self.assertIn("gate", result.stderr)
+            with self.subTest(phase=phase, status=status):
+                command = [sys.executable, str(ROOT / "tools/ci-ios.py"), "run-phase", "--phase", phase,
+                           "--", sys.executable, "-c", f"import sys; print('controlled phase'); sys.exit({status})"]
+                result = subprocess.run(command, env=environment, capture_output=True, text=True)
+                self.assertEqual(result.returncode, status, result.stderr)
+                self.assertIn("controlled phase", result.stdout)
+
+    def test_public_phase_rejects_invalid_held_marker_before_child_launch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            receipt = pathlib.Path(directory) / "child-started"
+            command = [sys.executable, str(ROOT / "tools/ci-ios.py"), "run-phase", "--phase", "source", "--",
+                       sys.executable, "-c", "import pathlib, sys; pathlib.Path(sys.argv[1]).touch()", str(receipt)]
+            for marker in (None, "", "0", "true", "01"):
+                for slot in (None, "1"):
+                    with self.subTest(marker=marker, slot=slot):
+                        environment = {key: value for key, value in os.environ.items()
+                                       if key not in ("BUILD_GATE_HELD", "BUILD_GATE_SLOT")}
+                        if marker is not None:
+                            environment["BUILD_GATE_HELD"] = marker
+                        if slot is not None:
+                            environment["BUILD_GATE_SLOT"] = slot
+                        result = subprocess.run(command, env=environment, capture_output=True, text=True)
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertIn("gate", result.stderr)
+                        self.assertFalse(receipt.exists(), "Rejected admission must not launch the child.")
 
     def test_external_timeout_reaps_the_real_child_and_keeps_unrelated_work(self):
         original = self.module.subprocess.Popen

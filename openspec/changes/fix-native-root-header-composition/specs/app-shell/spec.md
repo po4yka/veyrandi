@@ -1,0 +1,98 @@
+## ADDED Requirements
+
+### Requirement: Root header ownership preserves app content
+
+Each accepted root SHALL render one concrete native space Menu below the system large title without replacing app-provided root content. The app-provided example banner SHALL remain available independently of space Menu visibility.
+
+#### Scenario: Personal roots without an example banner
+
+- **WHEN** the user opens each of the five accepted roots outside Search
+- **THEN** one current-space Menu is rendered in the native scroll content
+- **AND** its effective target is at least 44 by 44 points and does not cover the large title
+- **AND** ordinary activation opens the selected current-space row and Settings
+
+#### Scenario: Example roots keep their exit
+
+- **WHEN** the isolated example is open on each accepted root
+- **THEN** the current-space Menu and the existing example banner are both available
+- **AND** the banner retains its existing start-own-data command
+
+#### Scenario: Transactions Search keeps the example banner
+
+- **WHEN** Search is presented on Transactions in the isolated example
+- **THEN** the space Menu is absent
+- **AND** the example banner and its exit remain available
+- **AND** closing Search restores exactly one space Menu
+
+#### Scenario: Current native layouts remain intact
+
+- **WHEN** the header is mounted on the current Overview and List roots
+- **THEN** Overview keeps its existing ScrollView and content
+- **AND** the List roots use a native Section header for the space command
+- **AND** a collapsed native navigation bar shows the plain space subtitle
+
+## MODIFIED Requirements
+
+### Requirement: Active space is visible
+
+Outside active Transactions Search, the active space name SHALL appear in the native scroll header directly below the system large title on every root. A collapsed inline navigation title SHALL show the plain space name. The sidebar header on an iPad SHALL also show the active space name. The space avatar SHALL show the first character of the space name without a change of case.
+
+#### Scenario: Space name on every root
+
+- **WHEN** each root is shown outside active Transactions Search
+- **THEN** its native scroll header shows the name of the active space
+- **AND** its collapsed inline title shows the plain space name
+
+#### Scenario: Monogram
+
+- **WHEN** the space name is "Personal", "Личное", or "home"
+- **THEN** the monogram is "P", "Л", or "h"
+
+#### Scenario: Empty name
+
+- **WHEN** the space name is empty
+- **THEN** the monogram is empty
+- **AND** the app keeps running
+
+### Requirement: Root toolbar
+
+Every root SHALL show a system large title. Outside active Transactions Search, a native scroll header directly below it SHALL show the space-name Menu. A collapsed inline navigation title SHALL show the plain space name. Its navigation bar SHALL show the space avatar at the leading edge, a context item, a More menu, and an Add button with a text label. The avatar SHALL be a system toolbar control with the glass capsule that the system draws around it. Its frame SHALL be at least 44 points wide and at least as high as the Add button. At accessibility text sizes and at regular width, Add MAY show its symbol only, and its accessibility label SHALL stay "Add". The top tab bar of an iPad leaves no room for the labeled button, and the system would move it into an overflow button. A pushed page SHALL show the system back control. It SHALL NOT inherit the root toolbar items. A page MAY add its own items.
+
+#### Scenario: Toolbar on every root
+
+- **WHEN** each of the five roots is shown on an iPhone
+- **THEN** it shows the avatar, the context item, the More menu, and the Add button with its text label
+
+#### Scenario: Toolbar on an iPad
+
+- **WHEN** each root is shown on an 11-inch iPad or iPad mini in portrait with the top tab bar, at default or largest Russian text size
+- **THEN** the navigation bar shows the avatar, the context item, the More menu, and the Add button, and Add may show its symbol only
+- **AND** its accessibility label is the localized Add label ("Add" in English or "Добавить" in Russian)
+- **AND** the system overflow button does not replace Add
+
+#### Scenario: Avatar hit area
+
+- **WHEN** a root is shown
+- **THEN** the frame of the avatar control is at least 44 points wide
+- **AND** it is at least as high as the frame of the Add button
+
+#### Scenario: Pushed page
+
+- **WHEN** the Ask AI page is open
+- **THEN** the navigation bar shows the system back control and the page title
+- **AND** it shows no avatar, no More menu, and no Add button
+
+### Requirement: Space menu
+
+The space name in the native scroll header directly below the system large title SHALL open a menu. In the collapsed inline title, the subtitle is plain text. The menu SHALL list the active space with a checkmark and a Settings command. The Settings command SHALL open the Settings sheet. The menu SHALL NOT list New space, Join, or another space until spaces persist.
+
+#### Scenario: Open the space menu
+
+- **WHEN** the user activates the space-name Menu in the native scroll header below the system large title
+- **THEN** the menu lists the active space with a checkmark and a Settings command
+- **AND** it lists nothing else
+
+#### Scenario: Settings command
+
+- **WHEN** the user chooses Settings in the space menu
+- **THEN** the Settings sheet opens

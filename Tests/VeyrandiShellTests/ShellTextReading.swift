@@ -1,4 +1,5 @@
 import CoreGraphics
+import ImageIO
 
 /// Test-only reading of native OCR observations. The expected phrase is never an input.
 enum ShellTextReading {
@@ -16,6 +17,47 @@ enum ShellTextReading {
             x: (visible.minX - framePixels.minX) / framePixels.width,
             y: (framePixels.maxY - visible.maxY) / framePixels.height,
             width: visible.width / framePixels.width, height: visible.height / framePixels.height)
+    }
+
+    /// Maps a display-normalized Vision region into an inward crop on the original oriented raster.
+    static func recognitionCrop(
+        region: CGRect, rasterSize: CGSize, orientation: CGImagePropertyOrientation
+    ) -> CGRect? {
+        guard valid(region), CGRect(x: 0, y: 0, width: 1, height: 1).contains(region),
+            rasterSize.width.isFinite, rasterSize.height.isFinite, rasterSize.width > 0, rasterSize.height > 0
+        else { return nil }
+        let display = CGRect(x: region.minX, y: 1 - region.maxY, width: region.width, height: region.height)
+        guard let raw = rawRasterRegion(display, orientation: orientation) else { return nil }
+        let left = (raw.minX * rasterSize.width).rounded(.up)
+        let top = (raw.minY * rasterSize.height).rounded(.up)
+        let right = (raw.maxX * rasterSize.width).rounded(.down)
+        let bottom = (raw.maxY * rasterSize.height).rounded(.down)
+        let crop = CGRect(x: left, y: top, width: right - left, height: bottom - top)
+        guard right > left, bottom > top, valid(crop),
+            CGRect(origin: .zero, size: rasterSize).contains(crop)
+        else { return nil }
+        return crop
+    }
+
+    private static func rawRasterRegion(_ display: CGRect, orientation: CGImagePropertyOrientation) -> CGRect? {
+        switch orientation {
+        case .up: return display
+        case .down:
+            return .init(x: 1 - display.maxX, y: 1 - display.maxY, width: display.width, height: display.height)
+        case .left:
+            return .init(x: 1 - display.maxY, y: display.minX, width: display.height, height: display.width)
+        case .right:
+            return .init(x: display.minY, y: 1 - display.maxX, width: display.height, height: display.width)
+        case .upMirrored:
+            return .init(x: 1 - display.maxX, y: display.minY, width: display.width, height: display.height)
+        case .downMirrored:
+            return .init(x: display.minX, y: 1 - display.maxY, width: display.width, height: display.height)
+        case .leftMirrored:
+            return .init(x: display.minY, y: display.minX, width: display.height, height: display.width)
+        case .rightMirrored:
+            return .init(x: 1 - display.maxY, y: 1 - display.maxX, width: display.height, height: display.width)
+        @unknown default: return nil
+        }
     }
 
     static func reading(_ observations: [Line]) -> String {

@@ -9,7 +9,6 @@
         private let referenceDay: FinancialDate?
         private let supplementary: Supplementary
         @Environment(NativeLedgerSession.self) private var ledger
-        @Environment(\.nativeRootHeader) private var rootHeader
         @Environment(ShellState.self) private var shell
         @State private var addingAccount = false
 
@@ -22,7 +21,7 @@
         var body: some View {
             let cutoff = referenceDay ?? NativeFinancialDay.current()
             List {
-                if root == .capital, let rootHeader { rootHeader }
+                if root == .capital { NativeRootHeader() }
                 Section {
                     if let book = ledger.book {
                         ForEach(book.units.filter { $0.metadata.state.isActive }, id: \.id) { unit in

@@ -1,0 +1,39 @@
+# Evidence
+
+Source inspection confirms three ShellAccessibilityTests sheet/Menu methods call a raw-launch shared helper, while its first action requires accepted-shell Add. Two ShellSheetTests Menu journeys also use raw launch; the Russian one expects shell.add.unavailable and obsolete refusal copy. The committed launchAcceptedShell helper instead performs native currency selection, first-account entry and Save in a unique store, then waits for native.accounts.
+
+This corrects fixture setup and expectations to existing production behavior. Production TDD is not applicable. The bounded retained-log search did not find exact current raw-launch startup results for these five methods. Earlier accepted-setup Menu geometry failures are not startup-red evidence. The parent is preparing an independent raw-source native run; its result, corrected native results and composed gates remain pending.
+
+The two accepted-root audit methods, populated Overview audits, appended four strict Menu geometry methods, largest chooser raster helpers, and other test methods must remain byte-identical. No production, audit filter, threshold, baseline, method-inventory or graph change is authorized here.
+
+Before source edits, `./tools/openspec.sh validate correct-native-menu-audit-fixtures --strict --no-interactive` passed. After the bounded patch, targeted `xcrun swift-format lint --strict` and `mise exec -- swiftlint lint --strict --quiet --no-cache` for both files passed, strict change validation passed again, and `git diff --check` passed. No compiler, native, Simulator or broad source gate ran in this task.
+
+The diff changes exactly three audit method signatures/calls and their shared setup, plus two sheet/Menu method signatures/setup and the Russian Manual assertion. The appended strict four-method diagnostic class remains byte-identical. The guarded preimages, complete two-file candidates, manifest and source-only patch are retained under `.local-output/menu-fixture-accepted-correction/`. Native and composed acceptance tasks remain open.
+
+## Fresh unchanged five-method native result
+
+The parent ran the unchanged V3 signed products on a fresh owned iPad Pro 13-inch M5, iOS27 build24A434, with the exact five original selectors. The completed native interval was 2026-10-17 00:55:39.513–00:59:23.541 UTC. Actual SDK summary: five total, one passed, four failed, zero skipped and zero expected failures; xcodebuild65, strict verifier1, aggregate1.
+
+All three ShellAccessibilityTests sheet/Menu methods and ShellSheetTests.testRussianSheetsAndSpaceMenu failed at the original assertion `shell.toolbar.add must open a sheet.` ShellSheetTests.testSpaceMenuListsTheActiveSpaceAndSettings passed. This is four observed Add-sheet boundary reds, not five startup reds or a claim that the English Menu journey failed.
+
+Exact commands, selectors, summary, complete test tree and native log are retained under the protected `native-current-fixture-preparation-v3/.local-output/legacy-menu-fixture-red/`; the result is `legacy-menu-red.xcresult`. The completed outcome SHA is `7ee751ea2d610ab5cd10cea23372e93e01dee784855acff246d7f1a9adf2a02a`. All 4,139 frozen source inputs remained unchanged, native product bytes matched before/after, owned shutdown/delete returned0 and the lease was released. Five separate state-update runtime warnings remain retained; this fixture correction does not attribute or waive them. Corrected native green and composed checks remain pending.
+
+## Corrected V6 native execution
+
+The frozen 4,159-input candidate `853d17e0748c204b1aaa7fdee6141cb2f7074523bcc1d9421f99df6704560985` completed all five corrected methods: both Sheet interaction methods passed (EN 89.986 seconds, RU 39.996 seconds); the three semantic methods failed at the first actual Add-sheet audit (EN normal 31.142 seconds, EN largest 25.135 seconds, RU largest 32.138 seconds). Native exit was 65 and the exact-inventory verifier returned 1, with zero skips. Accepted setup and the real Add sheet were reached. The original four audit types remain unchanged. The failure is “Potentially inaccessible text,” not the earlier obsolete setup prerequisite.
+
+The reviewer inspected all three original full-device Add-sheet captures: complete current-space text, Manual, title and Close are visible without affected clipping. The retained SDK issue description supplies no offending element, frame, label or hierarchy. It states only that displayed text should be represented through the accessibility API. No specific production label or background cause is established. The original pictures and full metadata review are retained at `native-menu-current-fixture-preparation-v6/.local-output/menu-audit-review/review.json`. A rejection-preserving issue callback is prepared separately to retrieve the actual element if the SDK supplies one; it is not a production fix or a waiver.
+
+All source inputs and signed products stayed unchanged; owned shutdown/deletion/lease release completed. Five state-update runtime warnings remain unresolved. After this exact closed boundary, the parent stopped only its obsolete coordinator before the remaining RU/adaptive/source phases; the whole V6 process ended 143 with all 4,159 final source guards intact. Header6 passed separately; Demo and Menu failures remain red. Neither this cancellation nor the two Sheet passes qualifies the complete Menu or current composed gate.
+
+## Rejection-preserving Add issue diagnostic
+
+The isolated diagnostic selected only the original English normal `testSheetsAndMenusPassTheAudit` method. Its first Add audit retained all four types and always returned false from the issue callback. The signed build passed. The method reproduced the failure in 32.510 seconds; native exit65, strict verifier1 and natural aggregate1, with one failed test and no skips. The actual callback reported raw audit type2 (`elementDetection`), “Potentially inaccessible text,” and **no associated accessibility element**. Therefore no offending frame, label or element crop was available. The full original screen and hierarchy were retained and reviewed: Add, Personal and Manual are exposed, but no specific offender or supported production fix is established. The diagnostic is inconclusive about ownership and does not qualify the complete Menu flow.
+
+The protected `add-semantic-issue-preparation/source/.local-output/add-semantic-review/review.json` maps the exact callback text, full hierarchy and original screen. The natural outcome SHA is `9e4f3b1ff5b59aa62108703be49cc537c0fd22d9d63e4800ff48dbad2ef9a84d`. All 4,159 source inputs stayed unchanged before/after/final; product bytes matched, app and runner ad hoc signature verification passed before/after, and owned shutdown/delete returned0 with the lease released. One state-update runtime warning remains separate and unresolved. Native green and composed acceptance tasks remain open; no audit issue was waived.
+
+## Separate accepted-setup fixture integration
+
+The two corrected files are byte-identical to the reviewed composed source candidate. The bounded fix is the accepted-shell prerequisite and current Manual chooser expectation; it does not waive the three actual Add-sheet semantic audit failures. In the closed V6 execution all five corrected methods reached their current native boundaries, both Sheet methods passed, and the three audit methods failed on the real Add sheet rather than the obsolete setup. Those three audit results and the unresolved runtime warnings remain open.
+
+The older managed result bundles and images cited above were later removed by another session. They are historical observations, not a claim that those paths still exist. Before this fixture commit, strict change validation, both files' strict formatting and SwiftLint, exact source comparison and `git diff --check` passed. No fresh current-Main five-method green is claimed; the composed source gate is prepared separately.

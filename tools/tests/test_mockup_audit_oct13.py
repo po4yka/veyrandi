@@ -42,7 +42,7 @@ const out=[];
 for(const lang of ['en','ru']) for(const route of ['off','openai']){
  app.run(`S.lang='${lang}'; ST.ai.route='${route}'; ACTION_HANDLERS.ai()`);
  const scroll=app.document.getElementById('scroll');
- out.push({lang,route,text:scroll.textContent,examples:scroll.querySelectorAll('.aisug').length,
+ out.push({lang,route,text:scroll.textContent,suggestions:[...scroll.querySelectorAll('.aisug')].map(b=>b.dataset.action),
   composer:!!scroll.querySelector('#ai-query'),settings:!!scroll.querySelector('[data-action="st-page:ai"]')});
 }
 console.log(JSON.stringify(out));
@@ -51,7 +51,8 @@ console.log(JSON.stringify(out));
             with self.subTest(lang=state['lang'], route=state['route']):
                 self.assertNotRegex(state['text'], r'(?i)prototype|fixture|preview|пример диалога|прототип|данные примера')
                 self.assertTrue(state['settings'])
-                self.assertEqual(state['examples'], 0 if state['route'] == 'off' else 2)
+                self.assertEqual(state['suggestions'], [] if state['route'] == 'off' else
+                                 ['ai-example', 'ai-ask:1', 'ai-ask:2', 'ai-example-move'])
                 self.assertEqual(state['composer'], state['route'] != 'off')
 
 

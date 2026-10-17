@@ -1,14 +1,60 @@
 ## ADDED Requirements
 
 ### Requirement: Native budget and goal detail text meets the rendered contrast floor
-Budget and goal detail owners SHALL explicitly project financial fact values with semantic primary text and explanatory footnote captions with the canonical generated secondary-label role, preserving exact financial values and hidden variants. Their light-mode ordinary text SHALL meet the current4.5:1 contrast floor.
+Budget and goal detail owners SHALL project financial fact values with semantic primary text and explanatory footnote captions with the canonical generated secondary-label role. They SHALL preserve exact financial values and hidden variants. Light-mode ordinary text SHALL meet the current 4.5:1 contrast floor.
 
 #### Scenario: Budget detail regular value and caption
 - **WHEN** the accepted EUR150 expense-limit detail is opened in light appearance
-- **THEN** its exact regular limit value and Expense limit caption pass the native contrast check
-- **AND** its period, schedule, dates, hidden projection and accepted limit do not change
+- **THEN** its exact regular limit value and complete Expense limit caption pass the original native pixel measurements
+- **AND** the actual form dates are captured before Save, retain the original full 365-day horizon, and match the saved detail dates exactly
+- **AND** its accepted identity, dates, schedule, horizon, hidden projection and limit remain unchanged
+
+#### Scenario: Budget financial facts retain their spoken purpose
+- **WHEN** assistive technology reads a Budget detail fact
+- **THEN** each currency, date, limit and period quantity is exposed together with its localized purpose
+- **AND** visible text, exact amounts, period context and hidden projections remain unchanged
+- **AND** the four enforced semantic audit types pass without filtering while the complete visible text pixel checks remain required
 
 #### Scenario: Goal detail regular value and caption
-- **WHEN** accepted EUR300 target with fundedEUR0 is opened in light appearance
-- **THEN** the target, funded value and meaningful no-cash-assignment caption pass the native contrast check
+- **WHEN** the accepted EUR300 target with funded EUR0 is opened in light appearance
+- **THEN** the target, funded value and meaningful no-cash-assignment caption pass the original native contrast method
 - **AND** the same accepted goal identity and Core progress remain in effect
+
+#### Scenario: Complete Budget text coverage clear of native chrome
+- **WHEN** the accepted Budget detail is checked in light appearance
+- **THEN** the expected period inventory is derived from the independently captured pre-Save creation dates and original monthly schedule, and a bounded native List traversal measures every accepted terms label and value, every original period header, and each period's Spending, Outgoing carry and Remaining label and exact amount
+- **AND** each complete text leaf is inside the actual unobscured native content viewport, retains its exact accessible text and complete rendered OCR phrase, and meets 4.5:1 on its own actual glyph pixels
+- **AND** every expected row is measured and the actual nonempty native List bottom is reached and stable after a further content drag
+- **AND** every visible fact has a unique actual preceding period context
+- **AND** missing, unexpected, empty, unreadable, context-free or incomplete content fails rather than reducing coverage
+
+#### Scenario: Budget native chrome
+- **WHEN** the accepted Budget detail is checked in light appearance
+- **THEN** its native title, original Edit text and five native tab labels meet 4.5:1 on their separate exact glyph pixels at every actual traversal pose
+- **AND** the original native Back control retains its Planning spoken label, remains visible and hittable, and its actual icon ink meets 4.5:1 at every actual traversal pose
+- **AND** Edit and Back retain their original identities, native placement and actions
+
+#### Scenario: Covered accessibility nodes do not replace rendered evidence
+- **WHEN** the system contrast auditor reports a Budget accessibility node whose retained capture contains native chrome instead of the reported content glyphs
+- **THEN** that failed app-wide result remains in the diagnostic evidence and SHALL NOT be represented as passed
+- **AND** Budget render acceptance requires the complete actual native pixel boundary above, not issue filtering or a sample of visible values
+- **AND** element detection, hit region, sufficient element description and trait audits remain enforced without filtering at the initial and terminal detail poses
+
+### Requirement: Budget date controls expose the selected financial day
+
+The native Budget anchor and horizon DatePickers SHALL expose their localized purpose and complete currently selected financial day, including its year, through the accessibility API. The value SHALL come from the actual bound FinancialDate and follow the interface locale. The controls SHALL retain native calendar interaction and unchanged financial inputs, bindings and horizon.
+
+#### Scenario: Read the selected Budget dates before Save
+
+- **WHEN** the person opens the native Budget editor in English or Russian
+- **THEN** Anchor date and Horizon end have localized accessible labels and complete selected-date values
+- **AND** the pre-Save fixture reads the actual selected days without inferring them from the detail or current clock
+
+#### Scenario: Complete rendered Budget date intervals
+
+- **WHEN** the complete accepted Budget period interval is visible without native chrome covering it
+- **THEN** its accessibility value retains the exact accepted start date, en dash and end date
+- **AND** one complete OCR observation contains both exact dates once and in order, with only one visible range separator and no extra or truncated text
+- **AND** the interval-specific OCR boundary accepts an ASCII hyphen or en dash only between those two complete dates
+- **AND** both dates, the separator and the complete interval glyph crop each meet the original 4.5:1 text contrast floor
+- **AND** monetary signs and the general complete-phrase OCR assertions retain their original exact behavior

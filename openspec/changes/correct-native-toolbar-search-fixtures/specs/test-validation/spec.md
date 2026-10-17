@@ -8,7 +8,8 @@ Toolbar and Search fixtures SHALL establish the accepted application through rea
 
 - **WHEN** the five toolbar cases inspect accepted content and normal or largest-text controls
 - **THEN** all five destinations retain their actual native identity and navigation title
-- **AND** account roots contain exactly one known synthetic EUR account with the full exact localized zero amount, while Transactions contains zero actual transaction rows
+- **AND** Capital contains exactly one known synthetic EUR account with the full exact localized zero amount, while Transactions contains zero actual transaction rows
+- **AND** the current Overview dashboard exposes its period and the previous/next-period controls instead of requiring Capital account rows
 - **AND** toolbar labels and controls remain present and reachable without an obsolete empty-root substitute
 
 #### Scenario: Explicit native Search lifecycle

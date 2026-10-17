@@ -161,9 +161,9 @@
                     }
                 }
                 .accessibilityIdentifier("native.budget.interval")
-                DatePicker(selection: date(\.anchor), displayedComponents: .date) { Text.shell("Anchor date") }
+                NativeBudgetDatePicker(title: "Anchor date", selection: date(\.anchor), day: input.anchor)
                     .accessibilityIdentifier("native.budget.anchor")
-                DatePicker(selection: date(\.horizonEnd), displayedComponents: .date) { Text.shell("Horizon end") }
+                NativeBudgetDatePicker(title: "Horizon end", selection: date(\.horizonEnd), day: input.horizonEnd)
                     .accessibilityIdentifier("native.budget.horizon")
                 Text.shell("Complete cycles may end after the selected horizon.")
                     .font(.footnote).foregroundStyle(.secondary)

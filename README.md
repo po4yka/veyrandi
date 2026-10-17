@@ -34,13 +34,15 @@ Financial UI, persistence, durable commands and sync remain Planned.
 ## Start
 
 Use macOS with Xcode 27.0 (27A266a), its bundled Swift compiler, and an iOS 27 Simulator.
-OpenSpec needs the Node 24.13.1 runtime pinned in `.mise.toml`.
+OpenSpec needs the Node 24.22.0 runtime pinned in `.mise.toml`.
 The initial app setup was checked with Xcode 27.0 and Swift 6.4. Select a compatible
 Xcode with `xcode-select` before using the tools. Install the versions of XcodeGen
 and SwiftLint in `.mise.toml` (`mise install` if you use mise).
 
 ```sh
 mise install
+git lfs install --local
+git lfs pull
 npm ci --ignore-scripts --no-audit --no-fund
 python3 tools/mockup_browser.py install
 ./tools/check.sh
@@ -48,6 +50,11 @@ python3 tools/mockup_browser.py install
 ./tools/analyze.sh
 open Veyrandi.xcodeproj
 ```
+
+Graphics and artwork bundles use Git LFS. Install the pinned tool before cloning,
+or run the commands above after a clone made with smudging disabled. Stage intentional
+media edits before checks. See [artwork storage](docs/artwork-storage.md) for hydration,
+contribution, CI, and history-transfer instructions.
 
 `project.yml` owns the Xcode project. After a graph change, run
 `python3 tools/verify-project.py --write` and commit the generated project with
@@ -140,6 +147,7 @@ acceptance through OpenSpec and TDD. Tablet renders do not prove tablet interact
 - [Name, origin, and brand meaning](docs/brand-origin.md)
 - [Mascot meaning, appearance, and character guide](docs/mascot.md)
 - [Mythology, money, time, and brand research](docs/brand-research/README.md)
+- [Unified character and symbol icon registry](artwork/index.html)
 - [Product design](DESIGN.md)
 - [Design documentation index and mockup catalog](docs/design/README.md)
 - [Icon sources, native motion, and interaction checks](docs/iconography.md)

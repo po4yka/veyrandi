@@ -25,4 +25,5 @@ Installed-app adaptive validation SHALL establish a fresh accepted account and e
 
 - **WHEN** the dedicated device passes through each supported portrait or landscape pose
 - **THEN** the fixture preserves exact setter and observed bitmap-orientation checks with full-device captures
-- **AND** cleanup returns the actual app window and accepted Overview account to canonical Portrait
+- **AND** cleanup returns the actual app window and Overview dashboard to canonical Portrait
+- **AND** its accepted account remains reachable on Capital before the fixture returns to the selected Overview

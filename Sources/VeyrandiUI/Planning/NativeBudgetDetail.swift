@@ -53,6 +53,7 @@
                 } label: {
                     Text.shell("Currency")
                 }
+                .accessibilityElement(children: .combine)
                 amount("Limit", plan.schedule.limit)
                 LabeledContent {
                     NativeBudgetCycleLabel(cycle: plan.schedule.cycle).foregroundStyle(Color.primary)
@@ -110,6 +111,7 @@
             } label: {
                 Text.shell(title)
             }
+            .accessibilityElement(children: .combine)
         }
 
         private func results(for plan: BudgetPlan) -> [BudgetPeriodCalculation]? {
@@ -141,6 +143,7 @@
             } label: {
                 Text.shell(title)
             }
+            .accessibilityElement(children: .combine)
         }
 
         private func date(_ title: LocalizedStringKey, _ day: FinancialDate) -> some View {
@@ -151,6 +154,7 @@
             } label: {
                 Text.shell(title)
             }
+            .accessibilityElement(children: .combine)
         }
 
         private func rolloverTitle(_ mode: RolloverMode) -> LocalizedStringKey {

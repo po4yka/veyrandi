@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import ImageIO
 import Testing
 
 private func readingLines(_ text: [String]) -> [ShellTextReading.Line] {
@@ -10,6 +11,69 @@ private func readingLines(_ text: [String]) -> [ShellTextReading.Line] {
 
 @Suite("Native rendered-text completeness")
 struct ShellTextReadingTests {
+    @Test("The observed fractional Manual title crop excludes the keyboard pixels without removing letters")
+    func observedManualRasterCrop() throws {
+        let region = try #require(
+            ShellTextReading.visibleRegion(
+                framePixels: CGRect(x: 548, y: 1201, width: 571, height: 127),
+                viewportPixels: CGRect(x: 651, y: 1201, width: 468, height: 127)))
+        #expect(
+            ShellTextReading.recognitionCrop(
+                region: region, rasterSize: CGSize(width: 570, height: 126), orientation: .up)
+                == CGRect(x: 103, y: 0, width: 467, height: 126))
+        #expect(
+            ShellTextReading.recognitionCrop(
+                region: region, rasterSize: CGSize(width: 126, height: 570), orientation: .left)
+                == CGRect(x: 0, y: 103, width: 126, height: 467))
+    }
+
+    @Test(
+        "The original raster orientation determines the physical crop",
+        arguments: [
+            (CGImagePropertyOrientation.up, CGRect(x: 16, y: 96, width: 32, height: 128)),
+            (.down, CGRect(x: 80, y: 32, width: 32, height: 128)),
+            (.left, CGRect(x: 16, y: 32, width: 64, height: 64)),
+            (.right, CGRect(x: 48, y: 160, width: 64, height: 64)),
+            (.upMirrored, CGRect(x: 80, y: 96, width: 32, height: 128)),
+            (.downMirrored, CGRect(x: 16, y: 32, width: 32, height: 128)),
+            (.leftMirrored, CGRect(x: 48, y: 32, width: 64, height: 64)),
+            (.rightMirrored, CGRect(x: 16, y: 160, width: 64, height: 64)),
+        ])
+    func orientedRasterCrop(orientation: CGImagePropertyOrientation, expected: CGRect) {
+        #expect(
+            ShellTextReading.recognitionCrop(
+                region: CGRect(x: 0.125, y: 0.125, width: 0.25, height: 0.5),
+                rasterSize: CGSize(width: 128, height: 256), orientation: orientation) == expected)
+    }
+
+    @Test(
+        "Invalid or empty measured recognition pixels cannot pass",
+        arguments: [
+            CGRect(x: CGFloat.nan, y: 0, width: 1, height: 1),
+            CGRect(x: 0, y: CGFloat.infinity, width: 1, height: 1),
+            CGRect(x: -0.1, y: 0, width: 1, height: 1),
+            CGRect(x: 0, y: 0, width: 2, height: 1),
+            CGRect.zero,
+            CGRect(x: 0.1, y: 0.1, width: 0.01, height: 0.01),
+        ])
+    func invalidRecognitionCrop(region: CGRect) {
+        #expect(
+            ShellTextReading.recognitionCrop(region: region, rasterSize: .init(width: 1, height: 1), orientation: .up)
+                == nil)
+    }
+
+    @Test(
+        "Invalid raster dimensions cannot supply recognition pixels",
+        arguments: [
+            CGSize.zero, CGSize(width: CGFloat.nan, height: 1), CGSize(width: 1, height: CGFloat.infinity),
+            CGSize(width: -1, height: 1),
+        ])
+    func invalidRasterSize(size: CGSize) {
+        #expect(
+            ShellTextReading.recognitionCrop(
+                region: CGRect(x: 0, y: 0, width: 1, height: 1), rasterSize: size, orientation: .up) == nil)
+    }
+
     @Test("The native blank leading behind the navigation bar is excluded from visible recognition")
     func observedVisibleLeading() {
         let frame = CGRect(x: 367, y: 210, width: 1888, height: 392)

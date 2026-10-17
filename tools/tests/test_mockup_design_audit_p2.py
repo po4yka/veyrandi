@@ -10,7 +10,7 @@ from test_root_mockup_signature import chrome_cases
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MOCKUPS = ROOT / 'docs/design/mockups'
-ARTIFACTS = ['root-screens', 'upcoming-calendar', 'difference-card', 'card-use-cases', 'widgets']
+ARTIFACTS = ['root-screens', 'upcoming-calendar', 'difference-card', 'card-use-cases', 'widgets', 'motion-effects']
 TOKENS = json.loads((ROOT / 'docs/design/color-tokens.json').read_text())
 TINT = TOKENS['palettes'][TOKENS['defaultPalette']]['tint']
 

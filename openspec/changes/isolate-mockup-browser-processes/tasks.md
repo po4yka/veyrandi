@@ -34,3 +34,14 @@
 - [x] 4.2 Implement explicit verified setup, offline complete-manifest checks and failure-path regressions; observe green.
 - [x] 4.3 Qualify the official shell across the unchanged complete Python suite and retain comparability limits.
 - [x] 4.4 Wire the exact runtime into local/CI checks without skips, fallback, retries or deadline changes; pass the composed gate and independent review before integration.
+
+## 5. Deterministic remaining-budget fixture
+
+- [x] 5.1 Retain the full-check failure and reproduce the original positive-time assumption with a real delayed child launch.
+- [x] 5.2 Control only the arithmetic clock in the public remaining-budget test; keep real leases, children, cleanup and exact positive budget assertions.
+- [x] 5.3 Pass normal/delayed startup and all capacity/process controls; retain the separate browser timeout and full-check gap.
+
+## 6. Stable successful-child fixture
+
+- [x] 6.1 Retain both timeout failures and compare fresh scripts with installed child programs; preserve real-process assertions and deadlines.
+- [x] 6.2 Run all capacity and ownership regressions, then the complete repository gate.

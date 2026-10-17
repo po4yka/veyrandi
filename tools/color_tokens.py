@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'docs/design/color-tokens.json'
 COLORSETS = ROOT / 'Sources/VeyrandiUI/Resources/Colors.xcassets'
 TARGETS = [ROOT / 'docs/design/index.html'] + [ROOT / f'docs/design/mockups/{n}.html' for n in (
-    'root-screens', 'upcoming-calendar', 'widgets', 'card-use-cases', 'difference-card')]
+    'root-screens', 'upcoming-calendar', 'widgets', 'card-use-cases', 'difference-card', 'motion-effects')]
 MODES = ('light', 'dark', 'icl', 'icd')
 BASE = {'light': 'light', 'dark': 'dark', 'icl': 'light', 'icd': 'dark'}  # appearance of each mode
 IC_OF = {'icl': 'light', 'icd': 'dark'}

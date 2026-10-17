@@ -82,6 +82,108 @@ final class ShellNavigationTests: XCTestCase {
         XCTAssertEqual(askAIContext(in: app).label, "Выберите счета для анализа")
     }
 
+    func testRussianAnalysisCommandsAtDefaultTextSize() async {
+        await assertRussianAnalysisCommands(arguments: ShellLaunch.russian)
+    }
+
+    func testRussianAnalysisCommandsAtLargestTextSize() async {
+        await assertRussianAnalysisCommands(arguments: ShellLaunch.russian + ShellLaunch.largestText)
+    }
+
+    private func assertRussianAnalysisCommands(arguments: [String]) async {
+        XCUIDevice.shared.orientation = .portrait
+        addTeardownBlock { restoreShellPortrait() }
+        let app = await launchAcceptedShell(arguments)
+        selectShellRoot(.analytics, in: app)
+        let askAI = shellContextItem(.analytics, in: app)
+        XCTAssertTrue(askAI.waitForExistence(timeout: shellTimeout))
+        askAI.tap()
+
+        let language = app.shellElement("native.analysis.language")
+        XCTAssertTrue(language.waitForExistence(timeout: shellTimeout))
+        showAnalysisCommand(language, in: app)
+        let languageReady = await waitForNativeAction(language, in: app)
+        XCTAssertTrue(languageReady)
+        XCTAssertTrue((language.label + " " + String(describing: language.value)).contains("Английский"))
+        attachAnalysisCommand(language, named: "Russian analysis language before selection", in: app)
+        language.tap()
+        for title in ["Английский", "Русский"] {
+            let choice = app.buttons.matching(NSPredicate(format: "label == %@", title))
+            XCTAssertEqual(choice.count, 1, "Both analysis languages must use their complete Russian titles.")
+            XCTAssertTrue(choice.firstMatch.isHittable)
+            XCTAssertTrue(app.windows.firstMatch.frame.contains(choice.firstMatch.frame))
+        }
+        attachAnalysisCommand(app.buttons["Русский"], named: "Russian analysis language menu", in: app)
+        app.buttons["Русский"].tap()
+        let selectionReady = await waitForNativeAction(language, in: app)
+        XCTAssertTrue(selectionReady)
+        XCTAssertTrue((language.label + " " + String(describing: language.value)).contains("Русский"))
+
+        let recheck = app.buttons.matching(NSPredicate(format: "label == %@", "Проверить ещё раз"))
+        showAnalysisCommand(recheck.firstMatch, in: app)
+        XCTAssertEqual(recheck.count, 1)
+        let recheckReady = await waitForNativeAction(recheck.firstMatch, in: app)
+        XCTAssertTrue(recheckReady)
+        attachAnalysisCommand(recheck.firstMatch, named: "Russian analysis readiness command", in: app)
+        let question = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Вопрос"))
+        showAnalysisCommand(question.firstMatch, in: app)
+        XCTAssertEqual(question.count, 1)
+        XCTAssertFalse(question.firstMatch.label.contains("Question"))
+        attachAnalysisCommand(question.firstMatch, named: "Russian analysis question command", in: app)
+        let back = app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch
+        XCTAssertTrue(back.isHittable)
+        back.tap()
+        XCTAssertTrue(shellTabButton(.analytics, in: app).isSelected)
+        XCTAssertTrue(app.shellElement("shell.toolbar.askAI").waitForExistence(timeout: shellTimeout))
+        assertRussianPhoneSelection(in: app)
+    }
+
+    private func assertRussianPhoneSelection(in app: XCUIApplication) {
+        for landscape in [false, true] {
+            XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
+            XCTAssertTrue(waitForShellWindow(in: app, landscape: landscape), "The native phone window must rotate.")
+            selectShellRoot(.transactions, in: app)
+            XCTAssertTrue(
+                app.shellElement(ShellRoot.transactions.acceptedContentIdentifier).waitForExistence(
+                    timeout: shellTimeout))
+            assertNativeSelectionActions(russian: true, in: app)
+        }
+        restoreShellPortrait()
+        XCTAssertTrue(waitForShellWindow(in: app, landscape: false), "The phone must return to canonical portrait.")
+    }
+
+    private func showAnalysisCommand(_ control: XCUIElement, in app: XCUIApplication) {
+        let viewport = app.windows.firstMatch.frame.insetBy(dx: 0, dy: 100)
+        for _ in 0..<8 {
+            if control.exists && control.isHittable && viewport.contains(control.frame) { break }
+            if control.exists && control.frame.midY < viewport.midY {
+                app.swipeDown(velocity: .slow)
+            } else {
+                app.swipeUp(velocity: .slow)
+            }
+        }
+        XCTAssertTrue(control.exists, "The actual analysis command must exist.")
+        XCTAssertTrue(control.isHittable, "The actual analysis command must be reachable.")
+        XCTAssertTrue(viewport.contains(control.frame), "The complete command must fit below native navigation.")
+    }
+
+    private func attachAnalysisCommand(_ control: XCUIElement, named name: String, in app: XCUIApplication) {
+        let geometry = XCTAttachment(
+            string: "label: \(control.label); value: \(String(describing: control.value)); "
+                + "frame: \(control.frame); window: \(app.windows.firstMatch.frame)\n\n\(app.debugDescription)")
+        geometry.name = name + " geometry"
+        geometry.lifetime = .keepAlways
+        add(geometry)
+        let capture = XCTAttachment(screenshot: app.screenshot())
+        capture.name = name
+        capture.lifetime = .keepAlways
+        add(capture)
+        let title = XCTAttachment(screenshot: control.screenshot())
+        title.name = name + " title"
+        title.lifetime = .keepAlways
+        add(title)
+    }
+
     /// Selects Analytics, activates Ask AI, and waits for the page.
     private func openAskAI(in app: XCUIApplication) {
         selectShellRoot(.analytics, in: app)

@@ -1,10 +1,7 @@
 #if os(iOS)
     import SwiftUI
 
-    /// The space name under the large title. It opens a menu with the active space and a Settings command.
-    ///
-    /// The menu holds a single-choice picker with the one space, so the system draws the checkmark and says
-    /// "selected". The frame is on the menu and not on its label: the system centers a bare item of this placement.
+    /// The native root header command. The system picker exposes the active space as selected.
     struct SpaceMenu: View {
         @Environment(ShellState.self) private var state
 
@@ -28,10 +25,12 @@
                 .accessibilityIdentifier("shell.space.settings")
             } label: {
                 Text(verbatim: state.space.name)
+                    .font(.subheadline)
+                    .multilineTextAlignment(.leading)
             }
+            .buttonStyle(.actionCapsule)
             .accessibilityLabel(Text.shell("Space: \(state.space.name)"))
             .accessibilityIdentifier("shell.space.menu")
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 #endif

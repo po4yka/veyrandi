@@ -52,6 +52,35 @@ struct ShellCatalogTests {
         #expect(Localizer(locale: russianLocale)("Data") == "Данные")
     }
 
+    @Test("The Transactions selection commands resolve in both supported languages")
+    func transactionSelectionActionsResolveInBothLanguages() {
+        #expect(Localizer(locale: englishLocale)("Select") == "Select")
+        #expect(Localizer(locale: englishLocale)("Done") == "Done")
+        #expect(Localizer(locale: russianLocale)("Select") == "Выбрать")
+        #expect(Localizer(locale: russianLocale)("Done") == "Готово")
+    }
+
+    @Test(
+        "Native command labels resolve in both supported languages",
+        arguments: [
+            ("English", "Английский"),
+            ("Russian", "Русский"),
+            ("Check again", "Проверить ещё раз"),
+            ("Question", "Вопрос"),
+            ("Check save status", "Проверить статус сохранения"),
+            ("Close", "Закрыть"),
+            ("Save file", "Сохранить файл"),
+            ("Retry original export", "Повторить исходный экспорт"),
+            ("From date", "Начальная дата"),
+            ("Choose actual record", "Выбрать фактическую операцию"),
+        ]
+    )
+    func nativeCommandsResolveInBothLanguages(english: String, russian: String) {
+        let key = String.LocalizationValue(english)
+        #expect(Localizer(locale: englishLocale)(key) == english)
+        #expect(Localizer(locale: russianLocale)(key) == russian)
+    }
+
     @Test("Each key has an English value equal to the key and a Russian value", arguments: checkedKeys)
     func bothLanguages(key: String) throws {
         let strings = try catalog()

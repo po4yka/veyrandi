@@ -153,7 +153,7 @@ class ChromeCapacityRecoveryTests(unittest.TestCase):
         self.assert_slots_free()
 
     def test_completed_launches_keep_the_original_slot_inodes(self):
-        command = [self.executable('exit 0')]
+        command = ['/usr/bin/true']
         chrome_process.run_chrome(command, profile=self.folder / 'profile-1', timeout=3)
         original = {p.name: p.stat().st_ino for p in self.leases.iterdir()}
         self.assertEqual(len(original), 4)
@@ -161,20 +161,73 @@ class ChromeCapacityRecoveryTests(unittest.TestCase):
         self.assertEqual({p.name: p.stat().st_ino for p in self.leases.iterdir()}, original)
 
     def test_browser_receives_only_budget_remaining_after_lease_wait(self):
-        slots = self.hold_slots()
-        release = threading.Thread(target=lambda: (time.sleep(0.1), fcntl.flock(slots[0], fcntl.LOCK_UN)))
-        release.start()
-        try:
-            with self.assertRaises(subprocess.TimeoutExpired) as error:
-                chrome_process.run_chrome([self.executable('exec sleep 60')],
-                                          profile=self.folder / 'profile', timeout=0.3)
-            self.assertGreater(error.exception.timeout, 0)
-            self.assertLess(error.exception.timeout, 0.25, 'Lease waiting must consume the original browser budget.')
-        finally:
-            release.join(timeout=3)
-            for descriptor in slots:
-                os.close(descriptor)
-        self.assert_slots_free()
+        real_launch = subprocess.Popen
+        real_monotonic = time.monotonic
+        for spawn_delay in (0, 0.35):
+            with self.subTest(spawn_delay=spawn_delay):
+                slots = self.hold_slots()
+                elapsed = [0.0]
+                children = []
+                release_errors = []
+                fixture_deadline = real_monotonic() + 3
+
+                def fixture_clock():
+                    if release_errors:
+                        raise AssertionError('Lease release thread failed.') from release_errors[0]
+                    if real_monotonic() >= fixture_deadline:
+                        raise TimeoutError('Remaining-budget fixture exceeded its real-time watchdog.')
+                    return elapsed[0]
+
+                def release_slot():
+                    try:
+                        time.sleep(0.1)
+                        elapsed[0] = 0.1
+                        fcntl.flock(slots[0], fcntl.LOCK_UN)
+                    except BaseException as error:
+                        release_errors.append(error)
+
+                def launch(*arguments, **options):
+                    child = real_launch(*arguments, **options)
+                    children.append(child)
+                    if spawn_delay:
+                        time.sleep(spawn_delay)
+                    return child
+
+                release = threading.Thread(target=release_slot)
+                try:
+                    # Real contention and children retain their lifetime checks. Only
+                    # deadline arithmetic uses a clock independent of host scheduling.
+                    with mock.patch.object(chrome_process.time, 'monotonic', side_effect=fixture_clock), \
+                            mock.patch.object(chrome_process.subprocess, 'Popen', side_effect=launch) as launched:
+                        release.start()
+                        with self.assertRaises(subprocess.TimeoutExpired) as error:
+                            chrome_process.run_chrome([self.executable('exec sleep 60')],
+                                                      profile=self.folder / 'profile', timeout=0.3)
+                        self.assertGreater(error.exception.timeout, 0)
+                        self.assertLess(error.exception.timeout, 0.25,
+                                        'Lease waiting must consume the original browser budget.')
+                        self.assertAlmostEqual(error.exception.timeout, 0.2)
+                        launched.assert_called_once()
+                    self.assertEqual(len(children), 1)
+                    self.assertIsNotNone(children[0].poll())
+                    self.assertTrue(children[0].stdout.closed)
+                    self.assertTrue(children[0].stderr.closed)
+                finally:
+                    if release.ident is not None:
+                        release.join(timeout=3)
+                    for child in children:
+                        if child.poll() is None:
+                            child.kill()
+                        child.wait(timeout=3)
+                        for pipe in (child.stdout, child.stderr):
+                            if pipe is not None:
+                                pipe.close()
+                    for descriptor in slots:
+                        os.close(descriptor)
+                    self.assertFalse(release.is_alive(), 'Lease release thread must finish.')
+                    if release_errors:
+                        raise AssertionError('Lease release thread failed.') from release_errors[0]
+                self.assert_slots_free()
 
     def test_success_failure_timeout_and_spawn_error_release_every_slot(self):
         for outcome in ['success', 'failure', 'timeout', 'spawn error']:
@@ -220,7 +273,7 @@ class ChromeCapacityRecoveryTests(unittest.TestCase):
     def test_denied_group_cleanup_releases_the_lease_without_hiding_failure(self):
         with mock.patch.object(chrome_process.os, 'killpg', side_effect=PermissionError('group denied')):
             with self.assertRaises(PermissionError):
-                chrome_process.run_chrome([self.executable('exit 0')],
+                chrome_process.run_chrome(['/usr/bin/true'],
                                           profile=self.folder / 'profile', timeout=3)
         self.assert_slots_free()
 

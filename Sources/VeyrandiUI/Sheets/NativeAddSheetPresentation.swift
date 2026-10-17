@@ -1,0 +1,245 @@
+#if os(iOS)
+    import SwiftUI
+    import UIKit
+    import VeyrandiCore
+
+    struct NativeAddSheetOptions: Equatable, Sendable {
+        let largeOnly: Bool
+        let preventsDismiss: Bool
+    }
+
+    extension View {
+        func nativeAddSheet(
+            isPresented: Binding<Bool>, initialEvent: LedgerEvent? = nil,
+            onDismiss: @escaping () -> Void = {}, onPresentationChange: @escaping (Bool) -> Void = { _ in }
+        ) -> some View {
+            background {
+                NativeAddSheetPresentation(
+                    isPresented: isPresented, initialEvent: initialEvent,
+                    onDismiss: onDismiss, onPresentationChange: onPresentationChange
+                )
+            }
+        }
+    }
+
+    private struct NativeAddSheetPresentation: UIViewControllerRepresentable {
+        @Binding var isPresented: Bool
+        let initialEvent: LedgerEvent?
+        let onDismiss: () -> Void
+        let onPresentationChange: (Bool) -> Void
+        @Environment(\.self) private var environment
+
+        func makeUIViewController(context: UIViewControllerRepresentableContext<Self>) -> NativeAddSheetController {
+            NativeAddSheetController()
+        }
+
+        func updateUIViewController(
+            _ controller: NativeAddSheetController, context: UIViewControllerRepresentableContext<Self>
+        ) {
+            controller.request(
+                isPresented: $isPresented, initialEvent: initialEvent, environment: environment,
+                onDismiss: onDismiss, onPresentationChange: onPresentationChange
+            )
+        }
+
+        static func dismantleUIViewController(_ controller: NativeAddSheetController, coordinator: ()) {
+            controller.removeMount()
+        }
+    }
+
+    /// Owns only this mount's Add host. Desired state remains in the caller's binding.
+    @MainActor
+    private final class NativeAddSheetController: UIViewController, UIAdaptivePresentationControllerDelegate {
+        private var binding: Binding<Bool>?
+        private var environment: EnvironmentValues?
+        private var initialEvent: LedgerEvent?
+        private var onDismiss: () -> Void = {}
+        private var onPresentationChange: (Bool) -> Void = { _ in }
+        private var pending: Task<Void, Never>?
+        private var host: UIHostingController<AnyView>?
+        private var options: NativeAddSheetOptions?
+        private var desired = false
+        private var mounted = true
+        private var presenting = false
+        private var dismissing = false
+        private var generation: UInt = 0
+        private var token: UInt = 0
+        private var presentedGeneration: UInt = 0
+        private var dismissal: () -> Void = {}
+
+        override func loadView() {
+            let anchor = NativeAddSheetAnchor()
+            anchor.backgroundColor = .clear
+            anchor.isUserInteractionEnabled = false
+            anchor.isAccessibilityElement = false
+            anchor.windowChanged = { [weak self] in self?.schedule() }
+            view = anchor
+        }
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            schedule()
+        }
+
+        func request(
+            isPresented: Binding<Bool>, initialEvent: LedgerEvent?, environment: EnvironmentValues,
+            onDismiss: @escaping () -> Void, onPresentationChange: @escaping (Bool) -> Void
+        ) {
+            guard mounted else { return }
+            binding = isPresented
+            self.initialEvent = initialEvent
+            self.environment = environment
+            self.onDismiss = onDismiss
+            self.onPresentationChange = onPresentationChange
+            if desired != isPresented.wrappedValue {
+                desired = isPresented.wrappedValue
+                generation &+= 1
+            }
+            // Replacing the same root view value preserves its navigation, draft and confirmation state.
+            if let host { host.rootView = content(environment) }
+            schedule()
+        }
+
+        private func schedule() {
+            guard mounted else { return }
+            pending?.cancel()
+            pending = Task { @MainActor [weak self] in
+                await Task.yield()
+                guard !Task.isCancelled, let self, mounted else { return }
+                pending = nil
+                reconcile()
+            }
+        }
+
+        private func reconcile() {
+            guard mounted, !presenting, !dismissing else { return }
+            if let host {
+                if !desired { dismiss(host) }
+            } else if desired, canPresent {
+                presentAdd()
+            }
+        }
+
+        private var canPresent: Bool {
+            guard viewIfLoaded?.window != nil else { return false }
+            var ancestor: UIViewController? = self
+            while let controller = ancestor {
+                guard controller.presentedViewController == nil else { return false }
+                ancestor = controller.parent
+            }
+            return true
+        }
+
+        private func content(_ environment: EnvironmentValues) -> AnyView {
+            AnyView(
+                AddSheet(
+                    initialEvent: initialEvent, close: { [weak self] in self?.close() },
+                    configurePresentation: { [weak self] in self?.configure($0) }
+                )
+                .environment(\.self, environment)
+            )
+        }
+
+        private func presentAdd() {
+            guard let environment else { return }
+            token &+= 1
+            let currentToken = token
+            presentedGeneration = generation
+            dismissal = onDismiss
+            let initial = NativeAddSheetOptions(
+                largeOnly: environment.dynamicTypeSize.isAccessibilitySize || initialEvent != nil,
+                preventsDismiss: initialEvent != nil
+            )
+            let controller = UIHostingController(rootView: content(environment))
+            controller.modalPresentationStyle = .pageSheet
+            controller.view.backgroundColor = .systemGroupedBackground
+            host = controller
+            options = nil
+            configure(initial)
+            controller.presentationController?.delegate = self
+            presenting = true
+            onPresentationChange(true)
+            present(controller, animated: true) { [weak self] in
+                guard let self, mounted, token == currentToken else { return }
+                presenting = false
+                schedule()
+            }
+        }
+
+        private func configure(_ next: NativeAddSheetOptions) {
+            guard mounted, let host, next != options else { return }
+            let detentsChanged = options?.largeOnly != next.largeOnly
+            options = next
+            host.isModalInPresentation = next.preventsDismiss
+            guard let sheet = host.sheetPresentationController else { return }
+            sheet.prefersGrabberVisible = true
+            sheet.prefersScrollingExpandsWhenScrolledToEdge = false
+            if detentsChanged {
+                let apply = {
+                    sheet.detents = next.largeOnly ? [.large()] : [.medium(), .large()]
+                    sheet.selectedDetentIdentifier = next.largeOnly ? .large : .medium
+                }
+                if presenting || host.presentingViewController == nil { apply() } else { sheet.animateChanges(apply) }
+            }
+        }
+
+        private func close() {
+            guard mounted else { return }
+            if desired {
+                desired = false
+                generation &+= 1
+                binding?.wrappedValue = false
+            }
+            schedule()
+        }
+
+        private func dismiss(_ controller: UIHostingController<AnyView>) {
+            dismissing = true
+            let currentToken = token
+            controller.dismiss(animated: true) { [weak self] in self?.finish(currentToken) }
+        }
+
+        func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+            guard presentationController.presentedViewController === host else { return }
+            finish(token)
+        }
+
+        private func finish(_ completedToken: UInt) {
+            guard mounted, host != nil, completedToken == token else { return }
+            host = nil
+            options = nil
+            presenting = false
+            dismissing = false
+            if generation == presentedGeneration, desired {
+                desired = false
+                generation &+= 1
+                binding?.wrappedValue = false
+            }
+            let completed = dismissal
+            dismissal = {}
+            completed()
+            onPresentationChange(false)
+            schedule()
+        }
+
+        func removeMount() {
+            mounted = false
+            pending?.cancel()
+            pending = nil
+            let controller = host
+            host = nil
+            controller?.presentationController?.delegate = nil
+            controller?.dismiss(animated: false)
+        }
+    }
+
+    @MainActor
+    private final class NativeAddSheetAnchor: UIView {
+        var windowChanged: (() -> Void)?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            windowChanged?()
+        }
+    }
+#endif

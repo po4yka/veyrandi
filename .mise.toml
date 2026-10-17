@@ -1,7 +1,7 @@
 [tools]
 xcodegen = "2.46.0"
 swiftlint = "0.65.1"
-node = "24.13.1"
+node = "24.22.0"
 python = "3.11.14"
 actionlint = "1.7.12"
 zizmor = "1.29.0"

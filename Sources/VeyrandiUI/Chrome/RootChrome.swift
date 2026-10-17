@@ -2,19 +2,71 @@
     public import SwiftUI
     import UIKit
 
-    /// The chrome that every root shares: the large title of the destination, the space name as subtitle, and the
-    /// root toolbar.
+    /// Required space command plus optional app content, owned below each root's environment boundary.
+    struct NativeRootHeader: View {
+        enum Placement { case list, scroll }
+        var placement: Placement = .list
+        var isSearchPresented = false
+        @Environment(\.nativeRootHeader) private var rootHeader
+        @State private var isMenuVisible = true
+
+        var body: some View {
+            Group {
+                if !isSearchPresented {
+                    if placement == .list {
+                        Section {
+                            EmptyView()
+                        } header: {
+                            spaceCommand
+                        }
+                    } else {
+                        spaceCommand
+                    }
+                }
+                if let rootHeader { rootHeader }
+            }
+        }
+
+        private var spaceCommand: some View {
+            HStack {
+                SpaceMenu()
+                    .onGeometryChange(for: Bool?.self) { proxy in
+                        guard let viewport = proxy.bounds(of: .named(NativeRootCoordinateSpace.viewport)),
+                            viewport.minX.isFinite, viewport.minY.isFinite,
+                            viewport.width.isFinite, viewport.height.isFinite,
+                            viewport.width > 0, viewport.height > 0,
+                            proxy.size.width.isFinite, proxy.size.height.isFinite,
+                            proxy.size.width > 0, proxy.size.height > 0
+                        else { return nil }
+                        let intersection = CGRect(origin: .zero, size: proxy.size).intersection(viewport)
+                        return !intersection.isNull && intersection.width > 0 && intersection.height > 0
+                    } action: { visible in
+                        if let visible, isMenuVisible != visible { isMenuVisible = visible }
+                    }
+                    .onDisappear { isMenuVisible = false }
+                    .preference(key: NativeRootSpaceMenuVisibility.self, value: isMenuVisible)
+                Spacer(minLength: 0)
+            }
+            .textCase(nil)
+            .accessibilityElement(children: .contain)
+        }
+    }
+
+    /// The system large title and root toolbar. Scroll content owns the space Menu.
     struct RootChrome: ViewModifier {
         let destination: RootDestination
         let isSearchPresented: Binding<Bool>
-        @Environment(ShellState.self) private var state
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
         @Environment(\.dismissSearch) private var dismissSearch
+        @State private var isSpaceMenuVisible = true
 
         func body(content: Content) -> some View {
             content
+                .coordinateSpace(.named(NativeRootCoordinateSpace.viewport))
+                .onPreferenceChange(NativeRootSpaceMenuVisibility.self) { visible in
+                    if isSpaceMenuVisible != visible { isSpaceMenuVisible = visible }
+                }
                 .navigationTitle(Text.shell(LocalizedStringKey(destination.titleKey)))
-                .navigationSubtitle(Text(verbatim: state.space.name))
                 .toolbarTitleDisplayMode(.large)
                 .toolbar {
                     if destination == .transactions && isSearchPresented.wrappedValue {
@@ -31,10 +83,23 @@
                         RootToolbar(
                             destination: destination,
                             isSearchPresented: isSearchPresented,
-                            isRegularWidth: horizontalSizeClass == .regular
+                            isRegularWidth: horizontalSizeClass == .regular,
+                            isSpaceMenuVisible: isSpaceMenuVisible
                         )
                     }
                 }
+        }
+    }
+
+    private enum NativeRootCoordinateSpace: Hashable, Sendable {
+        case viewport
+    }
+
+    nonisolated private struct NativeRootSpaceMenuVisibility: PreferenceKey {
+        static let defaultValue = false
+
+        static func reduce(value: inout Bool, nextValue: () -> Bool) {
+            value = value || nextValue()
         }
     }
 

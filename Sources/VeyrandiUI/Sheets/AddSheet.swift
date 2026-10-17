@@ -1,17 +1,27 @@
 #if os(iOS)
     import Foundation
     import SwiftUI
+    import UIKit
     import VeyrandiApplication
     import VeyrandiCore
 
     /// Add owns its navigation and close policy so the shared sheet chrome cannot discard raw input.
     struct AddSheet: View {
         var initialEvent: LedgerEvent?
-        init(initialEvent: LedgerEvent? = nil) { self.initialEvent = initialEvent }
+        let close: () -> Void
+        let configurePresentation: (NativeAddSheetOptions) -> Void
+
+        init(
+            initialEvent: LedgerEvent? = nil, close: @escaping () -> Void,
+            configurePresentation: @escaping (NativeAddSheetOptions) -> Void
+        ) {
+            self.initialEvent = initialEvent
+            self.close = close
+            self.configurePresentation = configurePresentation
+        }
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.locale) private var locale
-        @Environment(\.dismiss) private var dismiss
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.nativeOverviewContentSession) private var overview
@@ -21,7 +31,6 @@
         @State private var askClose = false
         @State private var returningToChooser = false
         @State private var appliedOpeningDefault = false
-        @State private var detent: PresentationDetent = .medium
         @State private var contextLinkFailed = false
 
         var body: some View {
@@ -40,10 +49,10 @@
                     ProgressView()
                 }
             }
-            .presentationDetents(
-                dynamicTypeSize.isAccessibilitySize || form ? [.large] : [.medium, .large], selection: $detent
-            )
-            .interactiveDismissDisabled(form && entry?.saved != true)
+            .background(Color(uiColor: UIColor.systemGroupedBackground))
+            .onChange(of: presentationOptions, initial: true) { _, options in
+                configurePresentation(options)
+            }
             .confirmationDialog(Text.shell("Keep this draft?"), isPresented: $askClose, titleVisibility: .visible) {
                 Button {
                 } label: {
@@ -82,6 +91,13 @@
             }
         }
 
+        private var presentationOptions: NativeAddSheetOptions {
+            NativeAddSheetOptions(
+                largeOnly: dynamicTypeSize.isAccessibilitySize || form || (initialEvent != nil && entry?.draft == nil),
+                preventsDismiss: form && entry?.saved != true
+            )
+        }
+
         private func chooser(_ entry: NativeEntrySession) -> some View {
             List {
                 Section { Text(verbatim: shell.space.name) }
@@ -107,12 +123,14 @@
                 if let date = today { NativeEntryRecentList(entry: entry, date: date, open: openForm) }
                 defaultsRecovery(entry)
             }
+            .listSectionSpacing(.compact)
+            .contentMargins(.top, 0, for: .scrollContent)
             .navigationTitle(Text.shell("Add"))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
                 if !form {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button(role: .close) { dismiss() }.accessibilityIdentifier("shell.sheet.close")
+                        Button(role: .close) { close() }.accessibilityIdentifier("shell.sheet.close")
                     }
                 }
             }
@@ -122,7 +140,7 @@
             if entry.saved {
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
-                        dismiss()
+                        close()
                     } label: {
                         Text.shell("Done")
                     }
@@ -203,7 +221,7 @@
             }
         }
         private func finishClose() async {
-            if returningToChooser { form = false; detent = .medium; await entry?.loadDrafts() } else { dismiss() }
+            if returningToChooser { form = false; await entry?.loadDrafts() } else { close() }
         }
         private var today: FinancialDate? {
             let parts = Calendar(identifier: .gregorian).dateComponents(
@@ -216,7 +234,7 @@
             if let tripID = overview?.pendingTripID, draft?.original == nil, draft?.overviewTripID == nil {
                 entry?.updateInput { $0.overviewTripID = tripID }
             }
-            detent = .large; form = true
+            form = true
         }
         private func saved(_ entry: NativeEntrySession) -> some View {
             ContentUnavailableView {

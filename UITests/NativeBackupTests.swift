@@ -76,10 +76,10 @@ final class NativeBackupTests: XCTestCase {
         let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
         await createVerifiedLocalBackup(in: app, accountName: "Secret 500 outgoing")
         let restore = app.buttons["native.data.restore.open"]
-        recordRestorePosition(restore, in: app, phase: "before original readiness wait")
+        recordRestorePosition(in: app, phase: "before original readiness wait")
         for _ in 0..<8 where !restore.exists || !restore.isHittable { app.swipeDown() }
         let ready = await waitForNativeAction(restore, in: app)
-        recordRestorePosition(restore, in: app, phase: "after original readiness wait")
+        recordRestorePosition(in: app, phase: "after original readiness wait")
         XCTAssertTrue(ready)
         guard ready else { return }
         restore.tap()
@@ -98,7 +98,7 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(
             hidden.frame.minY, settingsNavigation.frame.maxY, "The complete switch must be below Settings navigation.")
         guard hidden.isHittable, hidden.frame.minY >= settingsNavigation.frame.maxY else { return }
-        recordRestorePosition(hidden, in: app, phase: "before hidden restore privacy switch tap")
+        recordRestorePosition(in: app, phase: "before hidden restore privacy switch tap")
         setShellSwitch(hidden, to: "1")
         let data = app.buttons["native.settings.data"]
         for _ in 0..<6 where !data.isHittable { app.swipeUp() }
@@ -119,18 +119,9 @@ final class NativeBackupTests: XCTestCase {
         add(projection)
     }
 
-    private func recordRestorePosition(_ action: XCUIElement, in app: XCUIApplication, phase: String) {
-        let exists = action.exists
-        let frame = exists ? String(describing: action.frame) : "absent"
-        let hittable = exists && action.isHittable
-        let enabled = exists && action.isEnabled
-        let windows = app.windows.allElementsBoundByIndex.map { String(describing: $0.frame) }
-        let scrolls = app.scrollViews.allElementsBoundByIndex.map { String(describing: $0.frame) }
-        let collections = app.collectionViews.allElementsBoundByIndex.map { String(describing: $0.frame) }
-        let geometry = XCTAttachment(
-            string: "phase: \(phase); restore exists: \(exists); frame: \(frame); "
-                + "enabled: \(enabled); hittable: \(hittable); window: \(windows); "
-                + "scrolls: \(scrolls); collections: \(collections)\n\n\(app.debugDescription)")
+    private func recordRestorePosition(in app: XCUIApplication, phase: String) {
+        let hierarchy = app.debugDescription
+        let geometry = XCTAttachment(string: "phase: \(phase)\n\n" + hierarchy)
         let name = "Original hidden restore readiness · \(phase)"
         geometry.name = name
         geometry.lifetime = .keepAlways
@@ -202,6 +193,9 @@ final class NativeBackupTests: XCTestCase {
         guard chooseOriginalBackup(in: app) else { return false }
         let name = app.textFields["native.data.restore.name"]
         let nameReady = await waitForNativeAction(name, in: app)
+        if !nameReady {
+            recordRestorePosition(in: app, phase: "after sole file tap and original name readiness failure")
+        }
         XCTAssertTrue(nameReady)
         guard nameReady else { return false }
         name.tap(); name.typeText(destinationName)
@@ -266,6 +260,7 @@ final class NativeBackupTests: XCTestCase {
         XCTAssertTrue(exists, "The exact original backup must be present in the observed local file grid.")
         XCTAssertTrue(reachable, "The exact original backup must be reachable before selecting it.")
         guard reachable else { return false }
+        recordRestorePosition(in: app, phase: "exact original backup before sole file tap")
         original.tap()
         return true
     }

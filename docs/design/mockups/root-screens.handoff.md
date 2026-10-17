@@ -309,7 +309,7 @@ on iPad remain unrun.
 
 Every root screen now has a glass avatar with the space monogram at the leading
 toolbar edge. It opens one Settings sheet, the "consistent account or space menu"
-of DESIGN.md §3. The space subtitle under the large title opens the space menu
+of DESIGN.md §3. The native scroll header below the large title opens the space menu
 that aligns with its leading edge. Since 2026-10-12 the default menu lists the
 active space with a checkmark and Settings only (DESIGN.md §3, owner decision
 2026-10-08); the switcher with New space and Join is the Persisted spaces review
@@ -329,8 +329,8 @@ destination. Research media and product names stay out of the repository.
 
 | HTML surface | Native candidate | First check |
 | --- | --- | --- |
-| Space avatar on every root toolbar | Leading ToolbarItem Button with the space monogram; accessibility label "Settings and spaces · Personal" | The label names the current space; Close returns focus to the avatar |
-| Space subtitle menu | navigationSubtitle with a Menu: spaces with a checkmark, New space, Join, Settings | Selecting a space closes Settings, empties the old content at once, and resets every scroll position (§4) |
+| Space avatar on every root toolbar | Leading ToolbarItem Button with the space monogram; accessibility label "Settings · Personal" | The label names the current space; Close returns focus to the avatar |
+| Space header menu | NativeRootHeader in native scroll content; current space with a checkmark and Settings; plain native subtitle only after complete Menu viewport exit | Preserve the owner-approved 2026-10-16 native header placement, original capsule target and Settings action. New space, Join and switching remain absent until spaces persist. Transactions Search hides only Menu, not the app-provided example banner. |
 | Settings sheet | Large sheet with a NavigationStack and a Form | Sections in order: spaces; Hide amounts and the lock; This space · name; You in name; You · all spaces (Sync and backup is its first row, because backup, sync, and connections belong to the person on all spaces, DESIGN.md §12; its second line shows the sync status); Help |
 | Scope pages | NavigationLink destinations with Toggle, Picker (inline), and LabeledContent | A switch row is one control with role switch; a choice row is a radio in a radiogroup |
 | Appearance, Language and region | Picker rows that write the person-wide settings | Theme and palette change the app at once; System follows the iPhone appearance (the preview reads `prefers-color-scheme`, and the review panel Appearance keys set the theme radio); Slate is the accepted default and the first palette row (2026-10-13); language and week start follow the review keys |
@@ -3284,3 +3284,138 @@ Sources: DESIGN.md section 7 (owner decisions 2026-10-16), `docs/product-decisio
 - **Copy.** New EN and RU strings: Work-time comparison / Сравнение с рабочим временем, Choose a cost / Выберите стоимость, Not chosen / Не выбрана, Uses your own jobs and pay, The selected plan is unavailable.
 - **Tests.** The decisions module checks, for Family and Home in EN and RU with amounts shown and hidden, both entries and the purchase routes; that the comparison and purchase pages (`insight:worktime`, `pd-hub`, `pd-waiting`, `pd-reviews`, `pd-patterns`, `pd-rules`, `pd-challenges`, `pd-system`) hold no Personal name, id, or Laptop plan figure; the cost default (none, then the own plan, with 250 / 160 per 8 hours giving 12.5 work hours); the one-line statement; the Viewer state; the Personal default (`fixture`, 1,600); and that review and waiting counts follow the space (Family 1, Home 0, Personal its own). The comparison matrix test of a Viewer opens the page from the Planning entry now.
 - **Not run.** Native space-scoped queries and jobs, VoiceOver, and iPad for these screens.
+
+## Native space header composition (2026-10-17)
+
+Source: DESIGN.md §3, owner decision (2026-10-16) and exact visibility qualification (2026-10-17). This section replaces the
+native `navigationSubtitle` / `.largeSubtitle` menu mapping in the earlier
+Settings handoff. The dated mockup review and persisted-spaces scenarios above
+remain historical design evidence; they do not establish native acceptance.
+
+- Each root uses `NativeRootHeader` to put `SpaceMenu` in its first scrollable content header below the
+  native large title. The native `Menu` keeps its action capsule and a minimum
+  44 pt hit region. Its single-choice `Picker` lists the active space as selected,
+  followed by Settings. The leading avatar also opens Settings. The one-space
+  owner decision is unchanged: no New space, Join, switching, or placeholders.
+- When the menu scrolls out of the viewport, the native inline `.subtitle` shows
+  the plain space name. Returning to the header restores the menu. The inline
+  name is not another menu, and the expanded header has no duplicate subtitle.
+- Transactions keeps its native Search drawer before the content header. Active
+  Search hides the menu and keeps an existing example-data banner, including its
+  action to start with the person's own data.
+- Native checks must cover ordinary menu activation on every root, selected-space
+  and Settings content, collapse and return on Overview and Transactions, active
+  Search, and the retained example-data action. Native acceptance remains open;
+  this correction records the current composition, not a completed validation.
+
+No HTML behavior or Add sheet detent changes are included in this correction.
+
+## Planning: Russian monetary pace labels (2026-10-16)
+
+The short chart labels describe a money difference from uniform spending pace. Russian now uses “{value} сверх темпа” and “{value} ниже темпа”. The over-limit spoken description also uses “{ahead} сверх равномерного темпа”. English, amounts, calculations, and other translations are unchanged.
+
+The regression checks above, below, on-pace, and over-limit source records in English and Russian at normal and larger text sizes. It distinguishes the original €187.72 pace difference from the €107.72 limit overshoot. In the isolated candidate, the two-method test first failed eight Russian subcases, then passed after only these three messages changed. The same two tests passed on the composed Main HTML in 2.063 seconds. An earlier frozen-candidate source check passed 2,966 Python tests and its package tests. The original virtual-clock batch retains all 32 captures and its two settled-motion failures; the later diagnostic failures are also preserved. On 2026-10-17 the current combined HTML (32ea222f…) passed the corrected normal-clock pinned runtime 155.0.8059.79 matrix: 32/32 compact 375pt states in 153.955s, EN/RU, L/xxL, light/dark, and all four pace cases. The original 2400ms finite-settlement and 4000ms load-window bounds remain; no app animation is changed. All actual browser exits were 0, all private profiles were removed and all 19 input guards remained unchanged. The complete caption glyphs fit their annotation, chart and unobscured viewport. Exact figures, 30.00 above/120.00 below/on-pace and 187.72 pace lead versus 107.72 limit overshoot passed; the spoken over-limit relation also passed. Both raw audits retain zero findings for these 32 states. The render worker inspected all 32 screens; the parent independently reviewed all 32 through four montages and six full-size originals, finding no new affected-caption/chart clipping, monetary ambiguity or layout inconsistency. Artifacts are in managed `.local-output/render-realclock-matrices-corrected/pace/realclock-run-1/`. This is simulated mockup evidence, not native or full-app acceptance.
+
+## Native root header composition (2026-10-16)
+
+The owner approved a native scroll header below the system large title. The HTML places one space command after each root title. The native candidate uses NativeRootHeader to compose SpaceMenu with optional app-provided content. List roots use a Section header; Overview keeps its current ScrollView and financial blocks. The collapsed navigation bar must keep the plain space subtitle.
+
+The native candidate keeps the existing nativeRootHeader value as optional app content, including the isolated example banner, and reads it below the root boundary. During Transactions Search only SpaceMenu must disappear; the example exit must remain available. Closing Search must restore the Menu. Native Search retention is still failing and is not accepted by the HTML simulation.
+
+The native menu still exposes one checked current space and Settings. It does not implement the mockup's later switching, New space, or Join commands. Required validation retains the four original Menu geometry and semantic-audit cases, including all eight symmetric probes, then checks all roots, demo/search preservation and regular width. The isolated structural checks do not prove native interaction, geometry, contrast, or visual acceptance. Current native renders and the composed gates remain pending.
+
+The five-method DOM regression failed fifty-three missing-header assertions before the HTML change, then passed unchanged in 3.886 seconds. It covers all five roots in default, hidden, empty, long-name and shared states, Search close/restoration, the checked-space and Settings commands, and retained pushed-page context. On 2026-10-17 the same five methods passed against the current combined HTML in 7.677 seconds; all four guarded inputs stayed unchanged. The earlier scoped Header render completed 62 states and passed independent review. That frozen render is historical evidence, not a current native result. The later full source check failed on two browser-test workers before reaching Swift checks; the browser-budget assertion was fixed separately. Full source and native acceptance remain open in fix-native-root-header-composition/evidence.md.
+
+The header trigger keeps a 44-point target. Menu command rows use native iOS sizing. The iOS 27 probe measured 42 points; the shared mockup Menu keeps that height, as required by DESIGN.md. Raw small-target findings for those native rows remain visible and are intended. This exception does not apply to the header trigger or the strict native geometry probes.
+
+
+## Capital: separate snapshot targets (2026-10-17)
+
+The history chart keeps each financial mark, date, amount, route and focus/selection paint at its original data coordinate. Only colliding transparent circular hit regions separate horizontally. Each circle keeps a44pt minimum diameter and contains its complete stroked mark. Decorative axis dates remain visible and accessible but do not intercept pointer input. The existing pointer, Enter, Space and hidden-value routes remain covered by public DOM regressions.
+
+The current combined HTML passed the pinned real-clock48-state matrix: EN/RU, compact/large/iPad regular, L/xxL, light/dark and All/recent. All264 controls and2112 radial interior ownership samples passed, with actual browser exit0, profile cleanup and unchanged19-input guards. The render worker reviewed all48 screens and found no new affected-chart clipping, moved financial mark or label defect. The parent independently reviewed all48 captures as six montages and six full-resolution originals, with no new affected-chart finding. Raw32 bounding-box overlap findings remain in the original and final audits; no auditor check is filtered or waived.
+
+The original six RU circle intersections,54 actual date-label intercepts, five virtual-clock settlement failures and later one graceful-close transport failure remain retained. The successful follow-up changes only diagnostic receipt visibility and owned-browser close handling in ignored capture tooling; it changes no app motion or financial state. Artifacts are in managed `.local-output/render-realclock-matrices-corrected/capital/realclock-run-1/`. This is a simulated HTML mockup; native interaction, VoiceOver and the final composed repository/full-app gates are separate obligations. See `openspec/changes/fix-mockup-capital-hit-regions/evidence.md` for exact commands, results and limits.
+
+## One processing indicator for every AI run (2026-10-17)
+
+Source: `plans/design-audit-2026-10-17-ai-voice.md` (AV-01, AV-03, AV-16, AV-20) and `openspec/changes/unify-ai-processing-indicator/`. DESIGN.md sections 7 and 10 apply: the indicator measures nothing, and Reduce Motion shows one representative frame.
+
+- **One indicator.** The Text card run, the receipt and file runs, and Voice listening draw the Thinking Orb of the Ask AI progress row (`orbCanvas(state)`: the 64 preset shown at 36 pt in a run row, at 64 pt inside the Voice disc). The sliding progress bar of the runs and the static waveform glyph with the timed ring pulse of Voice are gone. States: `breathing` for the Text card ("Reading your text"), `searching` for a receipt or file, `listening` for Voice. The export sheet keeps its bar: writing a file is a measured progress, not an AI run.
+- **Level input.** The adapter accepts `level: () => 0..1` and scales the frame about its center by up to 10 percent. The mockup's `recVoiceLevel()` follows the word cadence of the scripted transcript (1 when a word arrives, 0 after 600 ms). Native: drive the same scale from the input level of the speech capture session (the `ios-speech` skill's AVAudioEngine tap), through a level parameter of `ThinkingOrb` in its `.listening` state. Reduce Motion keeps the static frame and ignores the level.
+- **Surface ink.** `.app canvas[data-thinking-orb]` draws in `--ink`; the Voice disc canvas draws in `--on-tint`. The adapter reads the canvas's computed color and composites it over the marks (`source-atop`), so the pinned engine and its hash are unchanged; the engine's grey depth ramp becomes alpha only. Ink against Paper and the row fill is 14:1 or more and on-tint against the tint is 6.7:1 or more in every palette and appearance (3:1 floor). Native: the orb already draws in `.primary` with `OrbContrast`; inside a tinted disc use the on-tint color.
+- **One player.** `orbTarget()` picks the canvas of the open sheet first, else the page canvas, which waits while a sheet, menu, lock, or setup covers it. A run that ends, stops, or closes removes its canvas.
+- **Tests.** `test_root_mockup_orb_unify.py` (4 tests: the run markup for the Text card and a file, the Voice disc with its level before, during, and after words, the sheet-first target, and the source rules), `orb_player_runtime.cjs` (tint compositing and restoration, no composite without a tint, the level scale at 1 and at rest), with `test_root_mockup_orbs.py` and the embed check unchanged and green.
+- **Observed in the browser** (served `docs/design`, 520 by 1000, Slate): the Text card run in light L, dark L, and light xxL (ink orb next to "Reading your text", the field and Stop unchanged, no overflow); Voice listening in light L (white orb at 64 pt inside the tint disc, the timer and the transcript under it, the dots move between two frames one second apart). The ink colors read back as `rgb(27, 32, 37)` (light), `rgb(232, 240, 246)` (dark), and `rgb(255, 255, 255)` (disc).
+- **Not run.** Reduce Motion in the browser for the new runs (the adapter path is unchanged and the lifecycle harness checks it), RU, iPad, VoiceOver, the receipt run render, and any native build. The audit's AV-15, AV-17, AV-18, and AV-19 (the Voice stage, heard highlights, captions) stay open.
+
+## Shader effects (2026-10-17)
+
+The review key `shaderfx=on` (default off, written only when on; panel block "Shader effects") turns on three web stand-ins for the Metal effects that [shader-motion-research.md](../shader-motion-research.md) selects. The [motion-effects catalog](motion-effects.html) shows each with a live board and three frozen beats; the native handoff table is in its notes panel. All three are proposals until the owner decides; the index records them as open items. OpenSpec change `add-mockup-shader-effects`.
+
+- **Frost reveal (effect 1).** `moPrivacy` runs `moFrost` on the lead (`#scroll .lead`) on the `show` cause and on the whole page (`#scroll`) on the new `unlock` cause that `st-unlock` adds before its render. The element returns from a 6 pt blur under a monochrome grain (`.mo-grain`, an SVG noise mask in the label color at 0.55, no color of its own) to its plain state on the Short token; the lead's money marks are excluded from the plain fade while the frost runs. Hide stays immediate. Reduce Motion: nothing plays (the §10 table keeps hide, show, and the lock immediate). Native: `layerEffect` with a progress argument, removed at 0.
+- **Ink bleed (effect 4).** `moFigureState` records the envelope rows whose bar has an over segment (`over`, the `data-detail-key` values). `moFigures` compares it with the previous render through `moFlippedEnvelopes` and plays `moInk` once for each envelope that flipped from within to over, on the Medium token: the over segment is clipped by a polygon whose leading edge is a fixed set of offsets (`moInkClip`), the stand-in for the noise mask. A first view, a hidden state, a render without a flip, and Reduce Motion play nothing. Native: `colorEffect` with a progress argument per flipped envelope id, removed at 1.
+- **Scrub lens (effect 3).** `cashPreview` calls `cashLens`: while a pointer is down on the slider (`CASH_TAP.down`, set on pointerdown and cleared on pointerup and pointercancel), a 36 pt circle at the slot of the selected day magnifies a copy of the columns by 1.35 inside a clip with a hairline rim (`.cash-lens`); the marks outside do not move and the readout stays the source of truth. Release, the settle render, Reduce Motion, and the key off remove it. Native: `distortionEffect` centered on the touch, `maxSampleOffset` radius × (1 − 1/scale).
+- **Not wired: the scan sweep (effect 2).** The recognition run shows the searching orb and DESIGN.md allows one indicator at a time (AV-01); the sweep stays in the catalog until the owner picks the orb or the sweep.
+- **Tests.** `test_root_mockup_shaderfx.py` (7 tests): the key default, round trip, and rejection of other values; `moFlippedEnvelopes`; the panel buttons, the app flag, and the index control; in headless Chrome the frost keyframes and grain on show and on unlock, nothing with the key off or Reduce Motion; one bleed animation of 350 ms per flipped envelope and none on a second render; the lens only while the pointer is down. `test_mockup_motion_effects.py` (6 tests) covers the catalog.
+- **Observed in the browser.** Recorded in the OpenSpec evidence of `add-mockup-shader-effects`.
+- **Not run.** Native timing and energy, VoiceOver, iPad pointer and keyboard paths for the lens, the receipt surface for the sweep, Increase Contrast with the grain.
+
+## Ask AI provenance footer (2026-10-17)
+
+Source: `plans/design-audit-2026-10-17-ai-voice.md` (AV-05) and `openspec/changes/add-ask-ai-provenance/`. DESIGN.md section 7 (evidence-linked results) and section 10 (the Confirmed save checkmark draws once).
+
+- **The footer.** Every answer with a shown claim ends with one status line after the claims and the warnings and before Details: "Checked against 23 records · On this iPhone", or "Checked and corrected against 23 records · OpenAI" when a claim was corrected (RU «Сверено с вашими операциями (23 операции) · На этом iPhone», «Сверено и исправлено по вашим операциям (…) · OpenAI»). The route word is the device line or the recipient of the cloud route. Hidden mode keeps the count and the route. An empty scope or an answer with every claim withheld shows no footer. The source sentence, the identity, and the cutoff stay behind Details.
+- **The check.** The footer's checkmark draws once when the answer first appears (the `rec-draw` motion of the Saved state, 0.35 s) and is static on every later render of the same answer (Details, hidden mode, review controls) and under Reduce Motion. The result object remembers that it drew.
+- **Native candidate.** A `Label` in the footnote style under the claims of the answer view with `Image(systemName: "checkmark")` drawn once through a trimmed path animation on first appearance, `accessibilityAddTraits(.updatesFrequently)` off, `role: status` as an accessibility announcement of the completed check; the count comes from the validated result, the route word from the route of the run.
+- **Tests.** `test_root_mockup_ai_provenance.py` (2 tests: text, role, order, draw once, hidden mode; a corrected claim, a cloud route, an empty scope, Russian). `test_root_mockup_audit_oct14_as.py` (AS-27 Details behavior) and `test_root_mockup_p1.py` unchanged.
+- **Observed in the browser** (light L, Slate, EN): the footer under the two claims of the September answer with the check and "Checked against 23 records · On this iPhone"; Details below it.
+- **Not run.** RU render, dark, xxL, VoiceOver, native.
+
+### Decisions applied (2026-10-17)
+
+The owner accepted the four effects the same day (DESIGN.md sections 5, 9, and 10; the decision log). The root now matches the decisions: the frost runs on the hero, the sentence values, and the tile figures (`.lead .hero, .lead .sent, .tile .hero`), not on the chart; the lens sits above the axis; the Planning lead has the new 14 pt spent-versus-limit bar (`plLeadBar`, a design default that shows without the key) and the ink bleed plays on its over part only, the envelope rows update at once. The key `shaderfx` stays off by default because the browser stand-ins are approximations, as `glassfx` is; the native build has no key. The document run moves from the orb to the scan sweep in a separate change. OpenSpec change `add-mockup-shader-effects`, tasks 7.
+
+
+## Ask AI questions computed from the scope (2026-10-17)
+
+Source: `plans/design-audit-2026-10-17-ai-voice.md` (AV-04) and `openspec/changes/compute-ask-ai-suggestions/`. DESIGN.md section 4 (the summary sentence with one chip) and section 7 (an AI dialogue inherits an explicit data scope).
+
+- **The questions.** The idle page offers three questions built from the facts of the scope: the spend question ("What did I spend in September?"), the largest category change of the Week over week comparison ("Why did Eating out rise €107.50 last week?", with the category as a sticker chip; "fall" when it fell; in the Week view, where no comparison exists, the largest category of the scope stands in: "Why is Groceries my largest category (€90.95)?"), and the monthly subscription cost ("What do my subscriptions cost a month (€62.87)?"). The figures come from the same snapshot the answer uses. The change request row ("Move the market record to Travel") stays as the fourth row and the entry to the change preview. A question starts a request with its plain sentence; the group shows on an empty conversation only. Hidden mode keeps the words and drops the figures. RU: «Почему расходы на Кафе и рестораны выросли на … за прошлую неделю?», «Почему … моя крупнейшая категория (…)?», «Сколько стоят мои подписки в месяц (…)?».
+- **Placement.** The group takes the free space above it (`margin-top: auto` in the page's flex column) and sits 12 pt above the composer at every height, where the thumb is; nothing scrolls to reach it.
+- **Native candidate.** A `VStack` of three `Button` rows in a grouped background pinned above the composer with `safeAreaInset(edge: .bottom)` or a `Spacer` in the page's `VStack`; each row is `Text` with an inline `Image` chip (the sentence style of the Overview lead); the sentences are `LocalizedStringResource` with the category name and the formatted amount as arguments; hidden mode selects the figure-free resource. The facts come from the same scope snapshot the answer validates against.
+- **Tests.** `test_root_mockup_ai_suggestions.py` (3 tests: the four rows and their actions, the computed sentences against the comparison and the snapshot, the chip, a question starting a run and the group leaving, hidden mode, the Week fallback, Russian, the anchoring rule). `test_root_mockup_signature.py` changed on purpose: the empty page lists four suggestion actions.
+- **Observed in the browser** (light L, Slate, EN, after a reload): the four rows above the composer with 199 pt of free space above the group and the group 32 pt above the composer's top edge; the Eating out chip in the sentence (`--chipc` `#8E7002`); hidden mode: "Why did Eating out rise last week?", "What do my subscriptions cost a month?". The pane was hidden for the screenshot, so the geometry was read through `getBoundingClientRect`.
+- **Not run.** RU render, dark, xxL, VoiceOver, native.
+
+## The Thinking Orb as the AI mark (2026-10-17)
+
+Source: `plans/design-audit-2026-10-17-ai-voice.md` (AV-02), the owner decision of 2026-10-17 in DESIGN.md section 7, and `openspec/changes/adopt-orb-ai-mark/`.
+
+- **The mark.** One static frame of the `working` orb at 20 pt, drawn by the engine through `drawThinkingOrbMark` after each render and composited with the surface ink, marks Ask AI in the Analytics toolbar (next to its label; the accessible name stays "Ask AI"), the AI analysis row of Settings, and the On-device model row. The mark canvases use their own attribute (`data-orb-mark`), so the one animated player (`orbTarget`) ignores them. Where the engine is absent, the canvas is an empty decorative box and the names carry the meaning.
+- **Subject glyphs.** The data-path line of the Text card, Voice, receipt, and file sheets starts with the lock (`lock.fill`) on the device route and the outward arrow (`arrow.up.right`) on a cloud route (`recPathGlyph`). The Choose a route cell of an unavailable method uses the route-choice glyph (`slider.horizontal.3`). No sparkle glyph remains in the app layer.
+- **Native candidate.** `ThinkingOrb(state: .working, size: .inline, isActive: false)` as the label image of the Ask AI toolbar button and as the `Label` icon of the two Settings rows (a paused frame, `accessibilityHidden`); `Image(systemName: "lock.fill")` and `"arrow.up.right"` on the data-path captions by route. The Norn companion is not used (DESIGN.md section 9).
+- **Tests.** `test_root_mockup_ai_mark.py` (3 tests: the toolbar and the two rows, the route glyphs by route, the sparkle-free source), `orb_player_runtime.cjs` (the one-frame mark with its tint), `test_root_mockup_orbs.py`, `test_root_mockup_orb_unify.py`, `test_root_mockup_settings.py`, and `test_root_mockup_audit_oct14_as.py` green; `test_root_mockup_records.py` recorded in the evidence.
+- **Observed in the browser** (light L, Slate, EN): the Ask AI capsule shows the small dotted orb before its label (212 inked pixels on the 40 by 40 device-pixel canvas, computed color `rgb(27, 32, 37)`), no sparkle; the AI analysis row of Settings carries the mark in its icon column.
+- **Not run.** Dark, xxL, RU, VoiceOver, native.
+
+## Review request: the data envelope (2026-10-17)
+
+Source: `plans/design-audit-2026-10-17-ai-voice.md` (AV-11) and `openspec/changes/redesign-review-request-envelope/`. DESIGN.md signature move 1 (a quantity is an ink fill on a neutral track) and section 7 (consent and the data path).
+
+- **The envelope.** The sheet opens with one sentence ("23 records with their amounts, dates, and categories go to OpenAI. Everything else stays on this iPhone."; RU «23 операции с суммами, датами и категориями отправляются OpenAI. Всё остальное остаётся на этом iPhone.»), a two-column ledger (Sent: the category totals, the records with their fields, the other spaces and domains of the scope, the question; Not sent: every excluded name with its count or None), and the fact bar with the share of data kinds that are sent (3 of 14 on the default scope, 21.4 percent, with the accessible label "3 of 14 kinds of data are sent"). The ledger and the groups read one list (`aieSentExtraLabels`, `aitExcluded`), so they cannot disagree. The detail groups, the route sentence, Choose another route, and the docked Send follow unchanged. Hidden mode keeps names and counts; the bar drops its fill and label as every fact bar does.
+- **Native candidate.** A `VStack` header above the `Form` sections: `Text` in the headline style, an `HStack` of two `VStack` columns of `Text` rows in the footnote style, and the fact bar as a `Capsule` track with an ink `Capsule` fill and an `accessibilityLabel` with the share; the lists come from the same request-scope model the sections read.
+- **Tests.** `test_root_mockup_review_envelope.py` (2 tests: position, sentence, columns, counts, fill, label, hidden mode; Russian). `test_root_mockup_p1.py` review tests (`-k Review -k review -k sent`) unchanged and green; the full module recorded in the evidence.
+- **Observed in the browser** (light L, Slate, EN): the envelope at the top of the sheet, 423 pt high, the fill at 21.4 percent; the Where it goes group follows.
+- **Not run.** RU render, dark, xxL, VoiceOver, native.
+
+## Voice: the stage, the captions, and the heard marks (2026-10-17)
+
+Source: `plans/design-audit-2026-10-17-ai-voice.md` (AV-15, AV-17, AV-18), the owner decision of 2026-10-17 in DESIGN.md section 6, and `openspec/changes/refine-voice-entry-stage/`.
+
+- **One Start.** The disc is a decorative stage (`div`, `aria-hidden`): the microphone when idle, the listening orb while listening. Start and Stop stay in the dock, as Save and Analyze do; the idle caption reads "Say what you paid, when, and how much" (RU «Скажите, что вы оплатили, когда и сколько»). The timer is a 13 pt caption under the stage.
+- **Heard marks.** On the device route, while words arrive, each candidate amount and each date word in the live transcript is a `mark.rec-heard` on the neutral fill (`recHeardMarkup`): "Coffee **4.00** **today**, lunch". The mark says heard, not understood: no card, no claim, the review decides. After Stop, the docked Analyze counts the heard amounts ("Analyze · 1 heard", RU «Анализировать · распознано: 1»). A cloud route shows plain text and the plain Analyze until the review; hidden mode shows the masked transcript without marks and keeps the count.
+- **Native candidate.** The stage is a `ZStack` of a `Circle` and either `Image(systemName: "mic")` or `ThinkingOrb(state: .listening, size: .regular)` with the capture level; the live transcript is an `AttributedString` whose heard ranges carry a background run (`SpeechTranscriber` gives the volatile and the finalized ranges; the amount and date candidates come from the same detector the review uses); the count is the number of amount candidates in the final transcript. The owner decision gates the marks to the device route.
+- **Tests.** `test_root_mockup_voice_stage.py` (2 tests: the stage, the captions, the marks, the count; the cloud route, hidden mode, Russian). `test_root_mockup_orb_unify.py` green; `test_root_mockup_records.py` recorded in the evidence.
+- **Observed in the browser** (light L, Slate, EN): idle with the microphone stage and the caption; listening with the orb, the small timer, and the two heard marks; the transcript phase with "Analyze · 1 heard" in the dock.
+- **Not run.** RU render, dark, xxL, VoiceOver, native.

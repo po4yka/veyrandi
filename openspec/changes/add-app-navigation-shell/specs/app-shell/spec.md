@@ -4,6 +4,8 @@
 
 Define the native application shell of Veyrandi. In this repository, the app shell is the container, the toolbar and menus, the sheet hosts, and the privacy cover that this specification defines. A root is the first screen of one destination. The earlier home screen no longer exists. The shell covers the five root destinations, the iPhone and iPad container, and navigation state for each destination. It covers the Add and Settings sheets, the Search and Ask AI entries, and app-wide display privacy. The shell hosts later feature screens. It does not claim any financial feature.
 
+> Placement supersession (2026-10-16): Only the placement clauses and placement-specific scenario wording of “Active space is visible”, “Root toolbar”, and “Space menu” below are superseded by the complete MODIFIED requirements in [fix-native-root-header-composition](../../../fix-native-root-header-composition/specs/app-shell/spec.md), following the owner-approved native header decision in DESIGN.md. Other clauses and scenarios remain unchanged. The earlier placement wording is retained for historical context.
+
 ## ADDED Requirements
 
 ### Requirement: Five root destinations
@@ -52,12 +54,12 @@ The tab bar on iPhone and the sidebar on iPad SHALL come from one native contain
 
 ### Requirement: Active space is visible
 
-The active space name SHALL show as the subtitle of the large title on every root, and in the sidebar header on an iPad. The space avatar SHALL show the first character of the space name without a change of case.
+The active space name SHALL show in the first scrollable content header below the large title on every root, and in the sidebar header on an iPad. After the content menu leaves the viewport, the native inline subtitle SHALL show the plain space name. The space avatar SHALL show the first character of the space name without a change of case.
 
 #### Scenario: Space name on every root
 
-- **WHEN** each root is shown
-- **THEN** its subtitle shows the name of the active space
+- **WHEN** each root is shown at its initial scroll position
+- **THEN** its first scrollable content header shows the name of the active space
 
 #### Scenario: Monogram
 
@@ -109,7 +111,7 @@ Opening a route SHALL select the destination that owns the route and push the ro
 
 ### Requirement: Root toolbar
 
-Every root SHALL show a large title with the space name as subtitle. Its navigation bar SHALL show the space avatar at the leading edge, a context item, a More menu, and an Add button with a text label. The avatar SHALL be a system toolbar control with the glass capsule that the system draws around it. Its frame SHALL be at least 44 points wide and at least as high as the Add button. At accessibility text sizes and at regular width, Add MAY show its symbol only, and its accessibility label SHALL stay "Add". The top tab bar of an iPad leaves no room for the labeled button, and the system would move it into an overflow button. A pushed page SHALL show the system back control. It SHALL NOT inherit the root toolbar items. A page MAY add its own items.
+Every root SHALL show a native large title and the space header defined by Active space is visible. Its navigation bar SHALL show the space avatar at the leading edge, a context item, a More menu, and an Add button with a text label. The avatar SHALL be a system toolbar control with the glass capsule that the system draws around it. Its frame SHALL be at least 44 points wide and at least as high as the Add button. At accessibility text sizes and at regular width, Add MAY show its symbol only, and its accessibility label SHALL stay "Add". The top tab bar of an iPad leaves no room for the labeled button, and the system would move it into an overflow button. A pushed page SHALL show the system back control. It SHALL NOT inherit the root toolbar items. A page MAY add its own items.
 
 #### Scenario: Toolbar on every root
 
@@ -238,13 +240,27 @@ The avatar SHALL open the Settings sheet on every root. Settings SHALL show only
 
 ### Requirement: Space menu
 
-At the large title, the space subtitle SHALL open a menu. In the collapsed inline title, the subtitle is plain text. The menu SHALL list the active space with a checkmark and a Settings command. The Settings command SHALL open the Settings sheet. The menu SHALL NOT list New space, Join, or another space until spaces persist.
+The first scrollable content header below the large title SHALL contain a native space menu. Its native action capsule SHALL provide a complete hit region of at least 44 points in each dimension. An ordinary tap on the control SHALL open the menu without touch forwarding. After the menu leaves the viewport, the native inline subtitle SHALL show the plain space name without a menu action. Returning to the header SHALL restore the menu. The expanded header SHALL NOT duplicate the name in a navigation subtitle. The menu SHALL list the active space with a checkmark and a Settings command. The Settings command SHALL open the Settings sheet. The menu SHALL NOT list New space, Join, or another space until spaces persist.
 
 #### Scenario: Open the space menu
 
-- **WHEN** the user activates the space subtitle at the large title
-- **THEN** the menu lists the active space with a checkmark and a Settings command
+- **WHEN** the user activates the space menu in the first scrollable content header on each root
+- **THEN** an ordinary tap opens the active space with a checkmark and a Settings command
 - **AND** it lists nothing else
+
+#### Scenario: Collapse and restore the space header
+
+- **WHEN** the user scrolls Overview or Transactions until the space menu leaves the viewport
+- **THEN** the native inline subtitle shows the plain space name without a menu action
+- **AND** returning to the first content header restores the menu and its active space and Settings commands
+
+#### Scenario: Transactions search and the space header
+
+- **WHEN** Transactions is shown before Search is active
+- **THEN** its native Search drawer precedes the scrollable space header
+- **WHEN** Search becomes active
+- **THEN** the space menu is hidden
+- **AND** an existing example-data banner and its action to start with the person's own data remain available
 
 #### Scenario: Settings command
 

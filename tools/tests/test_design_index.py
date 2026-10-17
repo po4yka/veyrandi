@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 DESIGN = ROOT / "docs/design"
 INDEX = DESIGN / "index.html"
 MOCKUPS = sorted((DESIGN / "mockups").glob("*.html"))
-CURRENT = ["card-use-cases", "difference-card", "root-screens", "upcoming-calendar", "widgets"]
+CURRENT = ["card-use-cases", "difference-card", "motion-effects", "root-screens", "upcoming-calendar", "widgets"]
 SHARED = {"mode": "dark", "pal": "stone", "size": "xxL", "lang": "ru", "weekStart": "sunday"}
 
 
