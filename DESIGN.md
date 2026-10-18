@@ -308,6 +308,11 @@ monochrome-first for the default, dark, clear, and tinted appearances. Alternate
 icons follow in a later release. The icon artwork does not use the color tokens of
 section 9, and a palette change does not change the icon.
 
+**Owner decision (2026-10-17):** Norn 04, expression A, is the primary iPhone and
+iPad app icon. Use the retained layered Icon Composer document with exact source
+parts and native appearance variants. Other retained concepts stay in the artwork
+comparison and are not application alternates.
+
 ## 4. Modular dashboard
 
 The dashboard is a personal arrangement of content blocks. Each block has a
