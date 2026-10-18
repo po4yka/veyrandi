@@ -5112,7 +5112,7 @@ console.log(JSON.stringify({out, notes, tags, files, spaces: run('ST.spaces.leng
             for text in ('The recipient receives the data below when you choose Send. This approval covers this question only.', 'Where it goes', 'Recipient', recipient, 'Paid by', payer, 'Model', model, 'Capability is checked separately from account permission.', 'Standard model', 'Account', account,
                          'Question', SPEND, 'Scope', 'September 2026 · Personal · EUR', 'Sent', 'Category totals for the period', '23 records: date, amount, category, payee', 'Your question',
                          'Not sent', 'Account numbers and the recovery kit', 'Notes on records', 'Tags', 'Attachments and receipt images', 'Location', 'Other spaces', 'Drafts', 'Not sent by default',
-                         'Cost', 'An estimate, not a quote. Stopping does not undo work the provider already did.', 'Veyrandi never switches to another route or provider by itself.', 'Choose another route'):
+                         'Cost', 'An estimate, not a quote. Stopping does not undo work the provider already did.', 'Choose another route'):  # AV-12: the sheet no longer carries the route sentence (test_root_mockup_route_promise.py)
                 self.assertIn(text, o['text'], (route, text))
             self.assertEqual((o['send'], o['off'], o['why'], o['cancel'], o['route'], o['dis']), ('Send', None, '', True, True, False))
             if route == 'chatgpt':
@@ -5352,7 +5352,8 @@ console.log(JSON.stringify(out));
         for kind, (title, sentence, actions) in expect.items():
             o = data[kind]
             self.assertIn(title, o['text']); self.assertIn(sentence, o['text'])
-            self.assertIn('Veyrandi did not switch routes.', o['text'])
+            if kind == 'key': self.assertNotIn('Veyrandi did not switch routes.', o['text'])  # AV-12: Replace the key offers no route action
+            else: self.assertIn('Veyrandi did not switch routes.', o['text'])
             self.assertEqual(o['actions'], actions, kind)
             self.assertEqual((o['field'], o['route'], o['recipient'], o['role']), ('Why was March high?', 'openai', 'OpenAI', 'alert'), kind)
             self.assertEqual(o['keys'], '{"openai":"1234","anthropic":"5678","openrouter":"9012"}')

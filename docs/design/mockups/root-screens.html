@@ -19574,10 +19574,10 @@ function aitReviewBody() {
       stCell('Highest output cost', { value: esc(hid ? tr('Amounts are hidden') : aitCostText(est.outCost, 'upto')) }),
       stCell('Price list', { sub: esc(tr('Price list dated 24 Sep 2026')) }),
     ], { foot: esc(tr('An estimate, not a quote. Stopping does not undo work the provider already did.')) });
-  const foot = `<p class="help st-foot">${esc(tr('Veyrandi never switches to another route or provider by itself.'))}</p>`;
+  /* AV-12: the sheet has no standalone route sentence; the intro and the Choose another route cell carry the meaning, and the Settings route group keeps the promise */
   const other = recGroup('', [stCell('Choose another route', { cls: 'action', action: 'st-page:ai' })]); /* a separate action; nothing switches by itself */
   const reason = aitSendWhy();
-  return intro + env + where + question + scope + sent + notSent + cost + foot + other + recDock(reason, tr('Send'), 'ait-send', !!reason, 'ait-send-btn');
+  return intro + env + where + question + scope + sent + notSent + cost + other + recDock(reason, tr('Send'), 'ait-send', !!reason, 'ait-send-btn'); /* AV-12: no foot sentence between Cost and the action */
 }
 function aitEnvelope(sc, route) { /* one sentence, a Sent and Not sent ledger, and the share of data kinds on a neutral track (DESIGN.md signature move 1) */
   const li = (t) => `<li>${esc(t)}</li>`;
@@ -19724,7 +19724,7 @@ function aitFailureBlock(run) {
   const acts = { rate: attempt < 2 ? [['Try again', 'ait-retry']] : [['Choose another route', 'ait-choose-route']], credit: [['Choose another route', 'ait-choose-route']], key: [['Replace the key', 'st-page:ai']], timeout: [['Review and try again', 'ait-review-again']], offline: [['Review and try again', 'ait-review-again']] }[kind];
   const cloud = aitCloud(run ? run.route : ST.ai.route);
   const head = tr(title) + (attempt > 1 ? ' · ' + msg('aitAttempt', { n: attempt }) : '');
-  return aitPriorLines() + recBanner(head, tr(text) + (cloud ? ' ' + tr('Veyrandi did not switch routes.') : ''), acts.map(([label, action]) => ({ label: tr(label), action }))).replace('role="status"', 'role="alert"');
+  return aitPriorLines() + recBanner(head, tr(text) + (cloud && kind !== 'key' ? ' ' + tr('Veyrandi did not switch routes.') : '') /* AV-12: Replace the key offers no route action, so the banner keeps no route sentence */, acts.map(([label, action]) => ({ label: tr(label), action }))).replace('role="status"', 'role="alert"');
 }
 function aitCanceledBlock() {
   const run = AIR.run, charge = run && run.stopped && run.sent && aitCloud(run.route);
