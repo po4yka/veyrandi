@@ -172,7 +172,7 @@ enum NativeExactValuePixels {
         return try glyphs(in: image, box: observation.boundingBox)
     }
 
-    /// Checks native mask geometry; contrast always receives the complete original raster.
+    /// Checks the sampled native core geometry; contrast always receives the complete original raster.
     @MainActor static func symbol(in image: CGImage) throws -> CGImage {
         let bytes = try rgba(image)
         var colors: [Int: Int] = [:]
@@ -181,8 +181,11 @@ enum NativeExactValuePixels {
             colors[rgb, default: 0] += 1
         }
         let background = try XCTUnwrap(colors.max { $0.value < $1.value }?.key)
-        let mask = try XCTUnwrap(ShellSymbolPixels.mask(in: image), "The actual symbol needs an automatic ink mask.")
-        retainInterval(XCTAttachment(image: UIImage(cgImage: mask)), name: "Native symbol automatic grayscale ink mask")
+        let mask = try XCTUnwrap(
+            ShellSymbolPixels.mask(in: image), "The actual symbol needs a sampled-core diagnostic mask.")
+        retainInterval(
+            XCTAttachment(image: UIImage(cgImage: mask)),
+            name: "Native symbol original-source sampled-core diagnostic mask")
         let maskBytes = try rgba(mask)
         var eligible = (0..<(image.width * image.height)).map { pixel in
             let index = pixel * 4
@@ -206,7 +209,7 @@ enum NativeExactValuePixels {
         let interior = components.filter { !$0.touchesBorder && $0.pixels >= 12 }
         XCTAssertEqual(interior.count, 1, "A native symbol must have exactly one interior ink component.")
         _ = try XCTUnwrap(interior.count == 1 ? interior.first : nil)
-        // Otsu can omit faint regions. Do not use its bounds to remove any source pixels from contrast.
+        // A sampled core is not the complete ink inventory. Keep all original source pixels for contrast.
         return image
     }
 

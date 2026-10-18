@@ -60,6 +60,19 @@ enum ShellPixelContrast {
             foregroundRGB: foreground.worstRGB, foregroundGroupCount: foreground.count)
     }
 
+    /// Diagnostic geometry of the same sampled core; never use this mask to remove contrast input pixels.
+    static func corePixels(rgba: [UInt8], width: Int, height: Int) -> [Bool]? {
+        guard let reading = read(rgba: rgba, width: width, height: height) else { return nil }
+        let backgroundLuminance = luminance(reading.backgroundRGB)
+        let selectedBin = Int((luminance(reading.foregroundRGB) * 255).rounded(.down))
+        return stride(from: 0, to: rgba.count, by: 4).map { index in
+            guard rgba[index + 3] == 255 else { return false }
+            let rgb = Int(rgba[index]) << 16 | Int(rgba[index + 1]) << 8 | Int(rgba[index + 2])
+            let value = luminance(rgb)
+            return value < backgroundLuminance - 0.05 && Int((value * 255).rounded(.down)) == selectedBin
+        }
+    }
+
     private static func backgroundColor(_ colors: [Int: Int]) -> Int? {
         // The crop border supplies the actual background. A tied darker color gives the lower contrast.
         colors.max { first, second in

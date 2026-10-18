@@ -21,6 +21,22 @@ struct ShellSymbolPixelsTests {
         try expectMask(source, blackRegions: [glyph])
     }
 
+    @Test("The sampled-core diagnostic excludes gray fragments from underlying glass content")
+    func sampledCoreExcludesUnderlyingGrayFragments() throws {
+        let core = CGRect(x: 12, y: 6, width: 5, height: 12)
+        let fragments = [CGRect(x: 3, y: 3, width: 4, height: 6), CGRect(x: 22, y: 13, width: 5, height: 5)]
+        let source = try raster { pixelX, pixelY in
+            let point = CGPoint(x: pixelX, y: pixelY)
+            if core.contains(point) { return (25, 25, 28) }
+            if fragments[0].contains(point) { return (166, 166, 169) }
+            if fragments[1].contains(point) { return (190, 190, 193) }
+            return (255, 255, 255)
+        }
+        let original = try pixels(source)
+        try expectMask(source, blackRegions: [core])
+        #expect(try pixels(source) == original)
+    }
+
     @Test("Faint gray ink is selected without changing its original colors")
     func faintGrayInk() throws {
         let glyph = CGRect(x: 12, y: 6, width: 5, height: 12)
@@ -52,7 +68,7 @@ struct ShellSymbolPixelsTests {
         try expectMask(source, blackRegions: glyphs)
     }
 
-    @Test("A mixed-ink mask can omit faint regions, which remain in the full measurement source")
+    @Test("The core diagnostic follows the larger faint group while complete-source contrast stays low")
     func mixedInkSourceRetained() throws {
         let dark = CGRect(x: 5, y: 8, width: 3, height: 4)
         let faint = CGRect(x: 21, y: 6, width: 5, height: 12)
@@ -63,11 +79,27 @@ struct ShellSymbolPixelsTests {
             return (255, 255, 255)
         }
         let original = try pixels(source)
-        try expectMask(source, blackRegions: [dark])
+        try expectMask(source, blackRegions: [faint])
+        let reading = try #require(ShellPixelContrast.read(rgba: original, width: width, height: height))
+        #expect(reading.foregroundRGB == 0xF0F0F0)
+        #expect(reading.ratio < 4.5)
         #expect(try pixels(source) == original)
         #expect(source.width == width && source.height == height)
         let index = (8 * width + 23) * 4
         #expect(Array(original[index..<(index + 4)]) == [240, 240, 240, 255])
+    }
+
+    @Test("Blank, translucent and insufficient identical cores cannot supply a diagnostic mask")
+    func absentCoreFailsClosed() throws {
+        let blank = try raster { _, _ in (255, 255, 255) }
+        let translucent = try raster(alpha: 128) { _, _ in (25, 25, 25) }
+        let short = CGRect(x: 12, y: 6, width: 1, height: 11)
+        let insufficient = try raster { pixelX, pixelY in
+            short.contains(CGPoint(x: pixelX, y: pixelY)) ? (25, 25, 25) : (255, 255, 255)
+        }
+        #expect(ShellSymbolPixels.mask(in: blank) == nil)
+        #expect(ShellSymbolPixels.mask(in: translucent) == nil)
+        #expect(ShellSymbolPixels.mask(in: insufficient) == nil)
     }
 
     private func expectMask(_ source: CGImage, blackRegions: [CGRect]) throws {
@@ -85,12 +117,12 @@ struct ShellSymbolPixelsTests {
         }
     }
 
-    private func raster(_ color: (Int, Int) -> (UInt8, UInt8, UInt8)) throws -> CGImage {
+    private func raster(alpha: UInt8 = 255, _ color: (Int, Int) -> (UInt8, UInt8, UInt8)) throws -> CGImage {
         var bytes: [UInt8] = []
         for pixelY in 0..<height {
             for pixelX in 0..<width {
                 let rgb = color(pixelX, pixelY)
-                bytes.append(contentsOf: [rgb.0, rgb.1, rgb.2, 255])
+                bytes.append(contentsOf: [rgb.0, rgb.1, rgb.2, alpha])
             }
         }
         let provider = try #require(CGDataProvider(data: Data(bytes) as CFData))

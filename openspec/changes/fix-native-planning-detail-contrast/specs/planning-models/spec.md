@@ -50,6 +50,13 @@ Budget and goal detail owners SHALL project financial fact values with semantic 
 - **AND** at least twelve opaque source pixels have one identical actual core color, and conservative tie resolution is deterministic
 - **AND** the original 4.5:1 floor rejects faint ink, including faint ink next to a smaller dark component, while absent or insufficient core pixels fail
 
+#### Scenario: Glass symbol capture includes underlying content
+
+- **WHEN** the original complete native Back raster includes gray scrolling content outside its glass surface
+- **THEN** the diagnostic mask uses the same winning original-source luminance group as the conservative source sampler and identifies the sampled core only
+- **AND** one interior core is required without selecting a largest component, inventing a child-image frame or cropping a circle
+- **AND** the complete unchanged source remains the contrast input at4.5:1, faint and mixed-faint cases still fail that floor, and two separate dark cores remain separate
+
 #### Scenario: Covered accessibility nodes do not replace rendered evidence
 - **WHEN** the system contrast auditor reports a Budget accessibility node whose retained capture contains native chrome instead of the reported content glyphs
 - **THEN** that failed app-wide result remains in the diagnostic evidence and SHALL NOT be represented as passed
