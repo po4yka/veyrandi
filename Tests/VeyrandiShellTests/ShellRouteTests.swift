@@ -1,0 +1,99 @@
+import Foundation
+import Testing
+import VeyrandiCore
+
+@testable import VeyrandiUI
+
+/// Every route that a page inside a destination stack can have, with the destination that owns it.
+@MainActor
+enum ShellRouteFixtures {
+    static let space = UUID()
+    static let entity = UUID()
+
+    static func routes() throws -> [(route: ShellRoute, destination: RootDestination)] {
+        var all: [(ShellRoute, RootDestination)] = [
+            (.analytics(.askAI), .analytics),
+            (.analytics(.historyRun(runID: entity)), .analytics),
+            (.accountUnit(root: .capital, spaceID: space, unitID: entity), .capital),
+            (.transactionEvent(root: .transactions, spaceID: space, eventID: entity), .transactions),
+            (.trash(root: .transactions, spaceID: space), .transactions),
+            (.trashedRecord(root: .transactions, spaceID: space, groupID: entity), .transactions),
+            (.accounts(root: .overview, spaceID: space), .overview),
+            (.budget(root: .planning, spaceID: space, budgetID: entity), .planning),
+            (.budget(root: .overview, spaceID: space, budgetID: entity), .overview),
+            (.goal(root: .planning, spaceID: space, goalID: entity), .planning),
+            (.subscription(root: .planning, spaceID: space, ownerID: entity), .planning),
+            (.debt(root: .capital, spaceID: space, debtID: entity), .capital),
+            (.debt(root: .overview, spaceID: space, debtID: entity), .overview),
+            (.investment(root: .capital, spaceID: space, positionID: entity), .capital),
+        ]
+        all += try overviewRoutes().map { (.overview(spaceID: space, $0), .overview) }
+        return all.map { (route: $0.0, destination: $0.1) }
+    }
+
+    static func overviewRoutes() throws -> [OverviewRoute] {
+        let day = try FinancialDate(year: 2026, month: 10, day: 17)
+        return [
+            .cashFlowDetail, .flowList, .days(.month), .days(.week), .dayRecords(day), .periodRecords,
+            .flowRecords(.income), .flowRecords(.expense),
+            .categoryRecords(.init(categoryID: entity, isOther: false, scope: .month)),
+            .categoryRecords(.init(categoryID: nil, isOther: true, scope: .week)),
+            .categories(.month), .categories(.week), .upcoming, .capitalHistory, .positions(liabilities: false),
+            .positions(liabilities: true), .unavailableValues, .trips, .trip(tripID: entity), .workInsight,
+            .emptyOwner(.goals),
+        ]
+    }
+}
+
+@Suite("Shell routes")
+@MainActor
+struct ShellRouteTests {
+    @Test("Every route belongs to the destination that it carries")
+    func destinations() throws {
+        for fixture in try ShellRouteFixtures.routes() {
+            #expect(fixture.route.destination == fixture.destination, "\(fixture.route)")
+        }
+    }
+
+    @Test("Every route survives a Codable round trip")
+    func codableRoundTrip() throws {
+        let routes = try ShellRouteFixtures.routes().map(\.route)
+        let data = try JSONEncoder().encode(routes)
+        #expect(try JSONDecoder().decode([ShellRoute].self, from: data) == routes)
+    }
+
+    @Test("Opening a route selects its destination and pushes it once")
+    func openSelectsAndPushesOnce() throws {
+        for fixture in try ShellRouteFixtures.routes() {
+            let state = makeShellState()
+            state.open(fixture.route)
+            state.open(fixture.route)
+            #expect(state.selection == fixture.destination, "\(fixture.route)")
+            #expect(state.path(for: fixture.destination) == [fixture.route], "\(fixture.route)")
+            for other in RootDestination.allCases where other != fixture.destination {
+                #expect(state.path(for: other).isEmpty, "\(fixture.route) leaked into \(other)")
+            }
+        }
+    }
+
+    @Test("A stack keeps only the routes of its destination")
+    func setPathFiltersByDestination() throws {
+        let state = makeShellState()
+        let all = try ShellRouteFixtures.routes().map(\.route)
+        for destination in RootDestination.allCases {
+            state.setPath(all, for: destination)
+            #expect(state.path(for: destination) == all.filter { $0.destination == destination })
+        }
+    }
+
+    @Test("A page reached from another root stays in the root that opened it")
+    func routeFromAnotherRootStaysThere() {
+        let state = makeShellState()
+        let fromOverview = ShellRoute.debt(
+            root: .overview, spaceID: ShellRouteFixtures.space, debtID: ShellRouteFixtures.entity)
+        state.open(fromOverview)
+        #expect(state.selection == .overview)
+        #expect(state.path(for: .overview) == [fromOverview])
+        #expect(state.path(for: .capital).isEmpty)
+    }
+}

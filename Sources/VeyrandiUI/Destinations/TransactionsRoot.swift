@@ -8,14 +8,16 @@
         @Environment(ShellState.self) private var shell
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
-        @State private var query = NativeTransactionQuery()
-        @State private var isSearchPresented = false
         @State private var filtersPresented = false
-        @State private var selecting = false
-        @State private var selected: Set<EntityID<LedgerEvent>> = []
         @State private var reviewingSelection = false
 
+        private var query: NativeTransactionQuery { shell.transactions.query }
+        private var isSearchPresented: Bool { shell.transactions.isSearchPresented }
+        private var selecting: Bool { shell.transactions.selecting }
+        private var selected: Set<EntityID<LedgerEvent>> { shell.transactions.selected }
+
         var body: some View {
+            @Bindable var shell = shell
             List {
                 NativeRootHeader(isSearchPresented: isSearchPresented)
                 Section {
@@ -45,7 +47,7 @@
                     .accessibilityIdentifier("native.transactions.trash")
                     if query != NativeTransactionQuery() {
                         Button {
-                            query = NativeTransactionQuery()
+                            shell.transactions.query = NativeTransactionQuery()
                         } label: {
                             Text.shell("Clear search and filters")
                         }
@@ -57,26 +59,27 @@
                 }
             }
             .accessibilityIdentifier("native.transactions.results")
-            .rootChrome(for: .transactions, search: $isSearchPresented)
+            .rootChrome(for: .transactions, search: $shell.transactions.isSearchPresented)
             .searchable(
-                text: $query.text, isPresented: $isSearchPresented,
+                text: $shell.transactions.query.text, isPresented: $shell.transactions.isSearchPresented,
                 placement: .navigationBarDrawer(displayMode: .automatic), prompt: Text.shell("Search"),
             )
             .searchPresentationToolbarBehavior(.avoidHidingContent)
-            .sheet(isPresented: $filtersPresented) { NativeTransactionFilters(query: $query) }
+            .sheet(isPresented: $filtersPresented) { NativeTransactionFilters(query: $shell.transactions.query) }
             .sheet(isPresented: $reviewingSelection) {
                 NativeRecordReviewSheet(action: .trash(selected.map { .init(spaceID: ledger.spaceID, id: $0) })) {
-                    selected.removeAll(); selecting = false; reviewingSelection = false
+                    shell.transactions.selected.removeAll(); shell.transactions.selecting = false
+                    reviewingSelection = false
                 }
             }
-            .onChange(of: query) { _, _ in selected.removeAll() }
+            .onChange(of: query) { _, _ in shell.transactions.selected.removeAll() }
             .onChange(of: ledger.book?.generation) { _, _ in
                 let current = Set(ledger.book?.events.filter { $0.metadata.state.isActive }.map(\.id) ?? [])
-                selected.formIntersection(current)
+                shell.transactions.selected.formIntersection(current)
             }
             .onChange(of: hidden) { _, value in
                 if value, query.isAmountLookup {
-                    query.text = ""
+                    shell.transactions.query.text = ""
                 }
             }
         }
@@ -95,7 +98,9 @@
                     ForEach(records, id: \.id) { event in
                         Button {
                             if selecting {
-                                if !selected.insert(event.id).inserted { selected.remove(event.id) }
+                                if !shell.transactions.selected.insert(event.id).inserted {
+                                    shell.transactions.selected.remove(event.id)
+                                }
                             } else {
                                 shell.open(
                                     .transactionEvent(
@@ -127,8 +132,8 @@
 
         @ViewBuilder private var selectionActions: some View {
             Button {
-                selecting.toggle()
-                if !selecting { selected.removeAll() }
+                shell.transactions.selecting.toggle()
+                if !selecting { shell.transactions.selected.removeAll() }
             } label: {
                 Text.shell(selecting ? "Done" : "Select")
             }

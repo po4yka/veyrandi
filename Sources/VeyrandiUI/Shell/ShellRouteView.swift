@@ -1,20 +1,52 @@
 #if os(iOS)
     import SwiftUI
+    import VeyrandiApplication
+    import VeyrandiCore
 
     /// The page of a route. The `switch` has one branch for each page, so the compiler checks that every route has a
     /// page.
     struct ShellRouteView: View {
         let route: ShellRoute
+        @Environment(\.nativeOverviewSnapshotSession) private var snapshots
 
         var body: some View {
             switch route {
             case .analytics(.askAI): AskAIPage()
+            case let .analytics(.historyRun(runID)): NativeAnalysisHistoryDetail(runID: .init(runID))
             case let .accountUnit(_, spaceID, unitID):
                 NativeAccountDetail(spaceID: spaceID, unitID: unitID)
             case let .transactionEvent(_, spaceID, eventID):
                 NativeTransactionDetail(spaceID: spaceID, eventID: eventID)
             case let .trash(_, spaceID): NativeTrashList(spaceID: spaceID)
             case let .trashedRecord(_, spaceID, groupID): NativeTrashDetail(spaceID: spaceID, groupID: groupID)
+            case let .accounts(root, _):
+                NativeAccountList(root: root, cutoff: root == .overview ? snapshots?.snapshot?.query.today : nil) {
+                    EmptyView()
+                }
+            case let .budget(_, _, budgetID): NativeBudgetRoutePage(budgetID: .init(budgetID))
+            case let .goal(_, _, goalID): NativeGoalDetail(goalID: .init(goalID))
+            case let .subscription(_, _, ownerID): NativeSubscriptionDetail(ownerID: .init(ownerID))
+            case let .debt(_, _, debtID): NativeDebtDetail(debtID: .init(debtID))
+            case let .investment(_, _, positionID): NativeInvestmentDetail(positionID: .init(positionID))
+            case let .overview(spaceID, overview): OverviewRouteView(spaceID: spaceID, route: overview)
+            }
+        }
+    }
+
+    /// The budget page by the saved mode of the budget. The route names the budget only.
+    private struct NativeBudgetRoutePage: View {
+        let budgetID: EntityID<Budget>
+        @Environment(NativeLedgerSession.self) private var ledger
+
+        private var isCashAssignment: Bool {
+            ledger.book?.planning.budgets.first { $0.budget.id == budgetID }?.budget.definition.mode == .cashAssignment
+        }
+
+        var body: some View {
+            if isCashAssignment {
+                NativeCashBudgetDetail(budgetID: budgetID)
+            } else {
+                NativeBudgetDetail(budgetID: budgetID)
             }
         }
     }

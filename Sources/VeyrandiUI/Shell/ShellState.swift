@@ -15,14 +15,11 @@ public enum ShellSheet: String, Identifiable, Hashable, Sendable {
 public final class ShellState {
     public var selection: RootDestination
     public private(set) var paths: [RootDestination: [ShellRoute]]
-    public var sheet: ShellSheet? {
-        didSet {
-            if let sheet {
-                pendingSheetFocusReturn = ShellSheetFocusReturn(destination: selection, sheet: sheet)
-                sheetFocusReturn = nil
-            }
-        }
-    }
+    public var sheet: ShellSheet?
+    /// The month that Overview shows. A relaunch returns to the current month.
+    public var overviewMonth: Date
+    /// The query, filters, search presentation, and selection of Transactions.
+    public var transactions: TransactionsPresentation
     public private(set) var amountsHidden: Bool
     private var originalSpace: ShellSpace
     /// Generic chrome and scope labels always read the current privacy projection.
@@ -32,11 +29,12 @@ public final class ShellState {
     private(set) var sheetFocusReturn: ShellSheetFocusReturn?
     private var pendingSheetFocusReturn: ShellSheetFocusReturn?
 
-    /// Requests the presenting control only after the native sheet finishes dismissing.
+    /// Requests the presenting control only after the native sheet finishes dismissing, and only while the page
+    /// that presented the sheet is still on top of the selected destination.
     func sheetDidDismiss() {
         guard sheet == nil, let target = pendingSheetFocusReturn else { return }
         pendingSheetFocusReturn = nil
-        guard selection == target.destination, path(for: target.destination).isEmpty else { return }
+        guard selection == target.destination, path(for: target.destination).last == target.route else { return }
         sheetFocusReturn = target
     }
 
@@ -47,6 +45,8 @@ public final class ShellState {
         self.sheet = nil
         self.amountsHidden = false
         self.originalSpace = space
+        self.overviewMonth = Date()
+        self.transactions = TransactionsPresentation()
     }
 
     /// Refreshes localized presentation while preserving accepted identity, navigation and privacy.
@@ -74,8 +74,12 @@ public final class ShellState {
         }
     }
 
-    /// Presents a sheet.
-    public func present(_ sheet: ShellSheet) {
+    /// Presents a sheet from the control with the accessibility identifier `origin`. The control receives
+    /// accessibility focus after the sheet closes, if its page is still on top.
+    public func present(_ sheet: ShellSheet, from origin: String) {
+        pendingSheetFocusReturn = ShellSheetFocusReturn(
+            destination: selection, sheet: sheet, route: path(for: selection).last, origin: origin)
+        sheetFocusReturn = nil
         self.sheet = sheet
     }
 

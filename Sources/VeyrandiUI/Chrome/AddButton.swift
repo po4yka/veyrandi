@@ -19,7 +19,7 @@
 
         var body: some View {
             Button {
-                state.present(.add)
+                state.present(.add, from: "shell.toolbar.add")
             } label: {
                 if horizontalSizeClass == .regular {
                     plus
@@ -35,7 +35,7 @@
             .buttonStyle(.borderedProminent)
             .accessibilityLabel(Text.shell("Add"))
             .accessibilityIdentifier("shell.toolbar.add")
-            .returnSheetFocus(destination: destination, sheet: .add)
+            .returnSheetFocus(destination: destination, origin: "shell.toolbar.add")
         }
 
         private var ink: Color {

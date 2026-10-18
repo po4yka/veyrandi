@@ -1510,7 +1510,9 @@ class SoftContinuityMotionTests(unittest.TestCase):
     def test_the_tokens_are_defined_once_and_nothing_but_the_selection_curve_overshoots(self):
         tokens = motion_tokens()
         self.assertEqual({k: v for k, v in tokens.items() if k.startswith('--mo-dur')},
-                         {'--mo-dur-fast': '.12s', '--mo-dur-short': '.2s', '--mo-dur-medium': '.35s', '--mo-dur-long': '.45s', '--mo-dur-reduced': '.1s', '--mo-dur-scan': '1.2s'})
+                         {'--mo-dur-fast': '.12s', '--mo-dur-short': '.2s', '--mo-dur-medium': '.35s', '--mo-dur-long': '.45s', '--mo-dur-reduced': '.1s'})
+        self.assertEqual(tokens['--mo-scan-cycle'], '1.2s')
+        self.assertNotIn('--mo-dur-scan', tokens, 'the processing cycle is separate from transition durations')
         self.assertEqual({k: v for k, v in tokens.items() if k.startswith('--mo-ease')},
                          {'--mo-ease': 'cubic-bezier(.22,.61,.36,1)', '--mo-ease-select': 'cubic-bezier(.3,1.2,.5,1)', '--mo-ease-scan': 'linear'})
         self.assertLessEqual(bezier_peak(tokens['--mo-ease']), 1e-9, 'the settle curve never passes its end value')

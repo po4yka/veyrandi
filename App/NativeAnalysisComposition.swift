@@ -6,34 +6,49 @@ import VeyrandiIntegrations
 enum NativeAnalysisComposition {
     static func model() -> any NativeAnalysisModel {
         #if DEBUG
-            let arguments = ProcessInfo.processInfo.arguments
-            if isControlledTest(arguments) {
-                return NativeControlledAnalysisModel()
+            if let mode = controlledTestMode(ProcessInfo.processInfo.arguments) {
+                return NativeControlledAnalysisModel(mode: mode)
             }
         #endif
         return FoundationModelsAnalysisModel()
     }
 
     #if DEBUG
-        private static func isControlledTest(_ arguments: [String]) -> Bool {
+        private static func controlledTestMode(_ arguments: [String]) -> NativeControlledAnalysisMode? {
             guard let store = arguments.firstIndex(of: "-native-test-store"),
                 arguments.indices.contains(store + 1), UUID(uuidString: arguments[store + 1]) != nil,
                 let model = arguments.firstIndex(of: "-native-test-analysis"),
                 arguments.indices.contains(model + 1)
-            else { return false }
-            return arguments[model + 1] == "ready"
+            else { return nil }
+            return NativeControlledAnalysisMode(rawValue: arguments[model + 1])
         }
     #endif
 }
 
 #if DEBUG
+    /// `ready` answers at once. `slow` answers the first request at once and holds every later request for twenty
+    /// seconds, so a UI test can navigate while a generation runs.
+    private enum NativeControlledAnalysisMode: String {
+        case ready
+        case slow
+    }
+
     /// Deterministic model boundary for an explicitly isolated native UI test. No generated financial data.
     private actor NativeControlledAnalysisModel: NativeAnalysisModel {
+        private let mode: NativeControlledAnalysisMode
+        private var requests = 0
+
+        init(mode: NativeControlledAnalysisMode) {
+            self.mode = mode
+        }
+
         func readiness(language: NativeAnalysisLanguage) async -> NativeAnalysisReadiness {
             .available(.init(contextSize: 4096, runtime: "Controlled native UI test model"))
         }
 
         func generate(_ input: NativeAnalysisModelInput) async throws -> NativeAnalysisSelection {
+            requests += 1
+            if mode == .slow, requests > 1 { try await Task.sleep(for: .seconds(20)) }
             try Task.checkCancellation()
             let facts = input.facts.filter {
                 switch input.question {

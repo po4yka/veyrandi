@@ -5,6 +5,7 @@
 
     struct NativeOverviewFlowChart: View {
         let snapshot: NativeOverviewSnapshot
+        @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.nativePalette) private var palette
@@ -68,11 +69,7 @@
 
         private var source: some View {
             VStack(alignment: .leading, spacing: 8) {
-                NavigationLink {
-                    NativeOverviewSourceRecords(
-                        eventIDs: Set(snapshot.report.value?.rows.filter(\.income).map(\.event.id) ?? []),
-                        title: "Income")
-                } label: {
+                NavigationLink(value: ledger.spaceID.overviewRoute(.flowRecords(.income))) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text.shell("Income").font(.headline)
                         OverviewAmount(
@@ -111,9 +108,10 @@
         private var rows: some View {
             VStack(alignment: .leading, spacing: 14) {
                 ForEach(Array(categories.enumerated()), id: \.offset) { index, category in
-                    NavigationLink {
-                        NativeOverviewSourceRecords(eventIDs: Set(category.eventIDs), title: "Category")
-                    } label: {
+                    NavigationLink(
+                        value: ledger.spaceID.overviewRoute(
+                            .categoryRecords(OverviewRouteResolution.selector(for: category, scope: .month)))
+                    ) {
                         HStack {
                             node(index: index, color: OverviewColors.category(category))
                             VStack(alignment: .leading) {
@@ -131,9 +129,7 @@
                     .buttonStyle(.plain).frame(minHeight: 44)
                 }
                 if shortfall == nil {
-                    NavigationLink {
-                        NativeOverviewCashFlowList(snapshot: snapshot)
-                    } label: {
+                    NavigationLink(value: ledger.spaceID.overviewRoute(.flowList)) {
                         HStack {
                             node(index: categories.count, color: colors.ink)
                             VStack(alignment: .leading) {

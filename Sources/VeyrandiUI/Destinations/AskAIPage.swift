@@ -60,7 +60,9 @@
             .onChange(of: date) { invalidate() }
             .onChange(of: question) { invalidate() }
             .onChange(of: scenePhase) { _, phase in if phase != .active { session?.cancel() } }
-            .onDisappear { session?.cancel() }
+            .onChange(of: shell.path(for: .analytics)) { _, path in
+                if !path.contains(.analytics(.askAI)) { session?.cancel() }
+            }
         }
 
         private var content: some View {

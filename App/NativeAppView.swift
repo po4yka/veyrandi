@@ -31,6 +31,7 @@ struct NativeAppView: View {
     @State private var dataRestore: NativeDataRestoreSession?
     @State private var dataDeletion: NativeDataDeletionSession?
     @State private var overview: NativeOverviewContentSession?
+    @State private var overviewSnapshots = NativeOverviewSnapshotSession()
     @State private var emptyLocalRegistry = false
     @Environment(\.locale) private var systemLocale
     @Environment(\.nativeOverviewReferenceDate) private var inheritedReferenceDate
@@ -101,6 +102,7 @@ struct NativeAppView: View {
         .nativeDataRestore(dataRestore)
         .nativeDataDeletion(dataDeletion)
         .nativeOverviewContent(overview)
+        .nativeOverviewSnapshots(overviewSnapshots)
         .onChange(of: dataDeletion?.unknown) { _, unknown in
             if unknown == true { invalidateFinancialMount() }
         }
@@ -256,6 +258,7 @@ extension NativeAppView {
         opening = true
         defer { opening = false }
         ledger = nil; analysis = nil; localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
+        overviewSnapshots.publish(nil)
         emptyLocalRegistry = false
         failed = false
         do {
@@ -284,6 +287,7 @@ extension NativeAppView {
 
     private func invalidateFinancialMount() {
         ledger = nil; analysis = nil; localBooks = nil; dataExport = nil; dataRestore = nil; overview = nil
+        overviewSnapshots.publish(nil)
         emptyLocalRegistry = false; shell.sheet = nil
     }
 

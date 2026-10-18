@@ -21,14 +21,10 @@
                     NativeOverviewCreationAction(destination: .capital, key: "Open section")
                 }
                 ForEach(positions, id: \.id) { position in
-                    NavigationLink {
-                        destination(position)
-                    } label: {
-                        HStack {
-                            Text(verbatim: hidden ? Localizer(locale: locale)("Account") : position.name)
-                            Spacer()
-                            OverviewAmount(money: position.amount, estimated: position.isEstimated)
-                        }
+                    if let route = route(position) {
+                        NavigationLink(value: route) { positionRow(position) }
+                    } else {
+                        positionRow(position)
                     }
                 }
                 if !snapshot.capital.gaps.isEmpty {
@@ -38,14 +34,24 @@
             .navigationTitle(Text.shell(liabilities ? "Liabilities" : "Assets")).toolbarTitleDisplayMode(.inline)
         }
 
-        @ViewBuilder private func destination(_ position: NativeOverviewPosition) -> some View {
-            if let unitID = position.accountUnitID {
-                NativeAccountDetail(spaceID: ledger.spaceID.rawValue, unitID: unitID.rawValue)
-            } else if let debtID = position.debtID {
-                NativeDebtDetail(debtID: debtID)
-            } else if let holdingID = position.holdingID {
-                NativeInvestmentDetail(positionID: holdingID)
+        private func positionRow(_ position: NativeOverviewPosition) -> some View {
+            HStack {
+                Text(verbatim: hidden ? Localizer(locale: locale)("Account") : position.name)
+                Spacer()
+                OverviewAmount(money: position.amount, estimated: position.isEstimated)
             }
+        }
+
+        private func route(_ position: NativeOverviewPosition) -> ShellRoute? {
+            let space = ledger.spaceID.rawValue
+            if let unitID = position.accountUnitID {
+                return .accountUnit(root: .overview, spaceID: space, unitID: unitID.rawValue)
+            }
+            if let debtID = position.debtID { return .debt(root: .overview, spaceID: space, debtID: debtID.rawValue) }
+            if let holdingID = position.holdingID {
+                return .investment(root: .overview, spaceID: space, positionID: holdingID.rawValue)
+            }
+            return nil
         }
     }
 
@@ -151,29 +157,20 @@
             }
         }
 
-        private func isCashBudget(_ id: EntityID<Budget>) -> Bool {
-            ledger.book?.planning.budgets.first { $0.budget.id == id }?.budget.definition.mode == .cashAssignment
-        }
-
         @ViewBuilder private var content: some View {
             switch kind {
             case .capital:
-                NavigationLink {
-                    NativeOverviewCapitalHistory(snapshot: snapshot)
-                } label: {
+                NavigationLink(value: ledger.spaceID.overviewRoute(.capitalHistory)) {
                     OverviewAmount(
                         money: snapshot.capital.netWorth, prominent: true, estimated: snapshot.capital.isEstimated)
                 }
             case .budget:
                 LazyVStack(alignment: .leading, spacing: 12) {
                     ForEach(snapshot.budgets, id: \.id) { budget in
-                        NavigationLink {
-                            if isCashBudget(budget.id) {
-                                NativeCashBudgetDetail(budgetID: budget.id)
-                            } else {
-                                NativeBudgetDetail(budgetID: budget.id)
-                            }
-                        } label: {
+                        NavigationLink(
+                            value: ShellRoute.budget(
+                                root: .overview, spaceID: ledger.spaceID.rawValue, budgetID: budget.id.rawValue)
+                        ) {
                             Text(verbatim: hidden ? Localizer(locale: locale)("Budget") : budget.name)
                         }
                     }
@@ -184,9 +181,11 @@
             case .subscriptions:
                 LazyVStack(alignment: .leading, spacing: 12) {
                     ForEach(ledger.book?.planning.subscriptions ?? [], id: \.subscription.id) { plan in
-                        NavigationLink {
-                            NativeSubscriptionDetail(ownerID: plan.subscription.id)
-                        } label: {
+                        NavigationLink(
+                            value: ShellRoute.subscription(
+                                root: .overview, spaceID: ledger.spaceID.rawValue,
+                                ownerID: plan.subscription.id.rawValue)
+                        ) {
                             Text(
                                 verbatim: hidden ? Localizer(locale: locale)("Subscription") : plan.subscription.name
                             )
@@ -197,9 +196,10 @@
             case .debt:
                 LazyVStack(alignment: .leading, spacing: 12) {
                     ForEach(ledger.book?.capital.debts ?? [], id: \.debt.id) { plan in
-                        NavigationLink {
-                            NativeDebtDetail(debtID: plan.debt.id)
-                        } label: {
+                        NavigationLink(
+                            value: ShellRoute.debt(
+                                root: .overview, spaceID: ledger.spaceID.rawValue, debtID: plan.debt.id.rawValue)
+                        ) {
                             Text(verbatim: hidden ? Localizer(locale: locale)("Debt") : plan.debt.definition.name)
                         }
                     }

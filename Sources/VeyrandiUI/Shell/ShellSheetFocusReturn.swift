@@ -1,5 +1,8 @@
-/// The root and toolbar control that receive accessibility focus after a sheet closes.
-struct ShellSheetFocusReturn: Equatable, Sendable {
+/// The control that receives accessibility focus after a sheet closes: the destination and the top route at the
+/// time of presentation, the sheet, and the accessibility identifier of the presenting control.
+struct ShellSheetFocusReturn: Hashable, Sendable {
     let destination: RootDestination
     let sheet: ShellSheet
+    let route: ShellRoute?
+    let origin: String
 }

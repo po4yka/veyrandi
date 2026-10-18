@@ -8,12 +8,15 @@
         let snapshot: NativeOverviewSnapshot
         let weekly: Bool
         var fullList = false
+        @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
         private var categories: [NativeOverviewCategory] {
             weekly ? snapshot.week.categories : snapshot.categories
         }
+
+        private var scope: OverviewRoute.Scope { weekly ? .week : .month }
 
         private var visible: [NativeOverviewCategory] {
             fullList ? categories : Array(categories.prefix(4))
@@ -22,12 +25,7 @@
         var body: some View {
             VStack(alignment: .leading, spacing: 16) {
                 if !fullList {
-                    NavigationLink {
-                        ScrollView {
-                            NativeOverviewCategories(snapshot: snapshot, weekly: weekly, fullList: true).padding(20)
-                        }
-                        .navigationTitle(Text.shell("Categories")).toolbarTitleDisplayMode(.inline)
-                    } label: {
+                    NavigationLink(value: ledger.spaceID.overviewRoute(.categories(scope))) {
                         OverviewSectionTitle(key: "Categories")
                     }
                 }
@@ -43,10 +41,11 @@
                     if categories.isEmpty {
                         Text.shell("No spending in this period")
                     }
-                    ForEach(Array(visible.enumerated()), id: \.offset) { _, category in
-                        NavigationLink {
-                            NativeOverviewSourceRecords(eventIDs: Set(category.eventIDs), title: "Category")
-                        } label: {
+                    ForEach(visible, id: \.self) { category in
+                        NavigationLink(
+                            value: ledger.spaceID.overviewRoute(
+                                .categoryRecords(OverviewRouteResolution.selector(for: category, scope: scope)))
+                        ) {
                             categoryRow(category)
                         }
                         .buttonStyle(.plain)

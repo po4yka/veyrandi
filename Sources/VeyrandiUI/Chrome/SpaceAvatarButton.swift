@@ -10,13 +10,13 @@
 
         var body: some View {
             Button {
-                state.present(.settings)
+                state.present(.settings, from: "shell.toolbar.avatar")
             } label: {
                 SpaceMonogram(space: state.space)
             }
             .accessibilityLabel(Text.shell("Settings · \(state.space.name)"))
             .accessibilityIdentifier("shell.toolbar.avatar")
-            .returnSheetFocus(destination: destination, sheet: .settings)
+            .returnSheetFocus(destination: destination, origin: "shell.toolbar.avatar")
         }
     }
 #endif

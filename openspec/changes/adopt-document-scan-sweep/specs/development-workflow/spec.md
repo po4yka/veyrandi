@@ -24,3 +24,11 @@ The root HTML mockup SHALL show the scan sweep for a document recognition run (a
 
 - **WHEN** a Text card run or a Voice capture runs
 - **THEN** the orb canvas is shown as before and no band exists
+
+#### Scenario: Shared processing motion tokens
+
+- **WHEN** a document run starts with the default processing tokens
+- **THEN** its band repeats with a 1200 ms cycle and a linear curve
+- **AND** the duration and curve come from `--mo-scan-cycle` and `--mo-ease-scan` through the shared motion readers, with no duration or curve literal in the mount
+- **WHEN** a browser check changes these CSS token values before the run
+- **THEN** the real band animation uses the changed values, and Stop still cancels it

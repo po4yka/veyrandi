@@ -127,7 +127,15 @@ console.log(JSON.stringify({before,after:run('JSON.stringify(REC.ledger)'),ok:re
 
     def test_cross_currency_coverage_uses_accepted_purchase_basis(self):
         d=browser("""
-run("recOpenEntry({kind:'Expense',account:'Everyday',payee:'Foreign purchase',cur:'GEL',curChosen:true,amount:'100',cat:'groceries',fresh:true});recSave(UI.entry);recOpenRefund('rec-1');UI.entry.cur='EUR';UI.entry.amount='20';recSave(UI.entry);recOpenRefund('rec-1');UI.entry.cur='EUR';UI.entry.amount='20'");
+run("recOpenEntry({kind:'Expense',account:'Everyday',payee:'Foreign purchase',cur:'GEL',curChosen:true,amount:'100',cat:'groceries',fresh:true})");
+run("recSave(UI.entry)");
+run("recOpenRefund('rec-1')");
+run("UI.entry.cur='EUR'");
+run("UI.entry.amount='20'");
+run("recSave(UI.entry)");
+run("recOpenRefund('rec-1')");
+run("UI.entry.cur='EUR'");
+run("UI.entry.amount='20'");
 const warning=run('recRefundState(UI.entry)');const savedBasis=run("REC.ledger.find(x=>x.id==='rec-2').refundCoverage");
 run("REC_FX.GEL.rate=0.7");
 console.log(JSON.stringify({warning,savedBasis,afterRate:run('recRefundState(UI.entry)')}));

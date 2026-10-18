@@ -29,7 +29,7 @@ struct NativeAcceptedSpaceLabelTests {
         let read = try await fixture.read(second.registry)
         let space = try ShellSpace.accepted(registry: second.registry, source: read, locale: .init(identifier: "en_US"))
         let shell = ShellState(space: space)
-        shell.open(.analytics(.askAI)); shell.present(.add); shell.setAmountsHidden(true)
+        shell.open(.analytics(.askAI)); shell.present(.add, from: "shell.toolbar.add"); shell.setAmountsHidden(true)
         #expect(shell.space.name == "Local space 3")
         #expect(shell.space.monogram == "3")
         #expect(shell.path(for: .analytics) == [.analytics(.askAI)])

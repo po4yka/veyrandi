@@ -4,12 +4,14 @@
 
     struct NativeOverviewFlowSourceRow: View {
         let category: NativeOverviewCategory
+        @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.locale) private var locale
         @Environment(\.amountsHidden) private var hidden
         var body: some View {
-            NavigationLink {
-                NativeOverviewSourceRecords(eventIDs: Set(category.eventIDs), title: "Category")
-            } label: {
+            NavigationLink(
+                value: ledger.spaceID.overviewRoute(
+                    .categoryRecords(OverviewRouteResolution.selector(for: category, scope: .month)))
+            ) {
                 HStack {
                     Text(
                         verbatim: hidden

@@ -8,6 +8,7 @@ The owner decided on 2026-10-17 (DESIGN.md section 10, the processing indicator)
 
 - The document run body of the root mockup (`recRxRunBody`) shows the document (the receipt sketch, or a document card for a file) with one hard-edged band that crosses it while the run phase is active, the localized status, and Stop. The orb canvas leaves this surface; the Text card and Voice keep the orb.
 - The band loops through the root motion module, stops on the result, the failure, or Stop, and stands still at 40 percent with Reduce Motion.
+- The scan cycle and its linear curve are defined once as processing tokens on `:root`. The mount reads them through the shared motion readers and preserves the 1.2 s cycle. The upcoming calendar retains its complete mirrored root token set.
 - The orb-unify test takes the new expectation for file runs; a new template test covers the document runs; the handoff, the catalog notes, the research document, and the index decision row record that the move is done.
 
 ## Capabilities
@@ -18,4 +19,4 @@ The owner decided on 2026-10-17 (DESIGN.md section 10, the processing indicator)
 
 ## Impact
 
-HTML mockup, its handoff, and template tests. No Swift, dependency, or schema change. No commit or publication is included.
+HTML mockup, its handoff, and template tests. No Swift, dependency, or schema change.

@@ -467,3 +467,7 @@ row line of the taste decision of 2026-10-12.
   "{name}, {category}, запланировано, не оплачено, {amount}".
 
 Unrun checks: browser rendering of the caption and VoiceOver.
+
+## Shared motion tokens — 2026-10-18
+
+The calendar mirrors the complete root motion-token set. It now includes the scan cycle and linear curve tokens added for document processing in the root mockup. The calendar does not use these two values; its transitions, content and commands stay unchanged. The existing token-equality regression verifies the shared values. The token-equality test passed. Normal and xxL before/after PNG files are identical, with no script errors or render-audit findings; both after images were inspected. The isolated correction source passed the full repository check: 3131 Python tests, 2760 Swift tests and 94.05 percent production coverage against the 94.02 floor.

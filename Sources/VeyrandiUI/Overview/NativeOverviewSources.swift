@@ -19,9 +19,10 @@
                     Text.shell("No matching records")
                 }
                 ForEach(events, id: \.id) { event in
-                    NavigationLink {
-                        NativeTransactionDetail(spaceID: ledger.spaceID.rawValue, eventID: event.id.rawValue)
-                    } label: {
+                    NavigationLink(
+                        value: ShellRoute.transactionEvent(
+                            root: .overview, spaceID: ledger.spaceID.rawValue, eventID: event.id.rawValue)
+                    ) {
                         NativeTransactionRow(event: event)
                     }
                     .accessibilityIdentifier("native.overview.source." + event.id.rawValue.uuidString)
@@ -35,7 +36,8 @@
     struct NativeOverviewDaysList: View {
         let snapshot: NativeOverviewSnapshot
         let weekly: Bool
-        var selection: Binding<FinancialDate?>?
+        @Environment(NativeLedgerSession.self) private var ledger
+        @Environment(\.nativeOverviewSnapshotSession) private var snapshots
         @Environment(\.dismiss) private var dismiss
         @Environment(\.locale) private var locale
         var body: some View {
@@ -49,15 +51,13 @@
                     (weekly ? snapshot.week.days : snapshot.days).filter { $0.canSelect && !$0.eventIDs.isEmpty },
                     id: \.date
                 ) { day in
-                    if let selection {
-                        Button {
-                            selection.wrappedValue = day.date; dismiss()
-                        } label: {
-                            dayLabel(day)
-                        }
+                    if weekly {
+                        NavigationLink(value: ledger.spaceID.overviewRoute(.dayRecords(day.date))) { dayLabel(day) }
                     } else {
-                        NavigationLink {
-                            NativeOverviewSourceRecords(eventIDs: Set(day.eventIDs), title: "Operations")
+                        // The month list selects the day on the daily chart, which offers the records of the day.
+                        Button {
+                            snapshots?.selectedDay = day.date
+                            dismiss()
                         } label: {
                             dayLabel(day)
                         }
@@ -87,9 +87,7 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
-                NavigationLink {
-                    NativeAccountList(root: .overview, cutoff: snapshot.query.today) { EmptyView() }
-                } label: {
+                NavigationLink(value: ShellRoute.accounts(root: .overview, spaceID: ledger.spaceID.rawValue)) {
                     OverviewSectionTitle(key: "Accounts")
                 }
                 if let book = ledger.book {
@@ -129,11 +127,10 @@
     struct NativeOverviewUpcomingSection: View {
         let snapshot: NativeOverviewSnapshot
         @Environment(ShellState.self) private var shell
+        @Environment(NativeLedgerSession.self) private var ledger
         var body: some View {
             VStack(alignment: .leading, spacing: 12) {
-                NavigationLink {
-                    NativeOverviewUpcomingList(snapshot: snapshot)
-                } label: {
+                NavigationLink(value: ledger.spaceID.overviewRoute(.upcoming)) {
                     OverviewSectionTitle(key: "Upcoming")
                 }
                 Text.shell("Next 14 days").font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
@@ -194,26 +191,38 @@
             return event.content.note ?? Localizer(locale: locale)("Recorded transaction")
         }
 
+        private var route: ShellRoute? {
+            if let id = item.subscriptionID {
+                return .subscription(root: .overview, spaceID: ledger.spaceID.rawValue, ownerID: id.rawValue)
+            }
+            if let id = item.eventID {
+                return .transactionEvent(root: .overview, spaceID: ledger.spaceID.rawValue, eventID: id.rawValue)
+            }
+            return nil
+        }
+
         var body: some View {
-            NavigationLink {
-                if let id = item.subscriptionID {
-                    NativeSubscriptionDetail(ownerID: id)
-                } else if let id = item.eventID {
-                    NativeTransactionDetail(spaceID: ledger.spaceID.rawValue, eventID: id.rawValue)
+            Group {
+                if let route {
+                    NavigationLink(value: route) { row }
+                } else {
+                    row
                 }
-            } label: {
-                HStack(alignment: textSize.isAccessibilitySize ? .top : .center) {
-                    Image(systemName: "calendar").frame(width: 32, height: 32)
-                    rowLayout {
-                        descriptiveText
-                        if !textSize.isAccessibilitySize { Spacer() }
-                        OverviewAmount(money: item.amount, estimated: item.isEstimated)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .frame(minHeight: 58)
             }
             .buttonStyle(.plain)
+        }
+
+        private var row: some View {
+            HStack(alignment: textSize.isAccessibilitySize ? .top : .center) {
+                Image(systemName: "calendar").frame(width: 32, height: 32)
+                rowLayout {
+                    descriptiveText
+                    if !textSize.isAccessibilitySize { Spacer() }
+                    OverviewAmount(money: item.amount, estimated: item.isEstimated)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(minHeight: 58)
         }
 
         private var rowLayout: AnyLayout {

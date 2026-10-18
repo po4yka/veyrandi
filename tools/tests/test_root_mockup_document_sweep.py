@@ -1,6 +1,6 @@
 """Document runs show the scan sweep (adopt-document-scan-sweep): a receipt or a file run draws the document with one band and no orb; text keeps the orb.
 
-Markup and events in the Node harness (tools/tests/mockup_runtime.cjs); the band motion itself is browser-only and recorded in the change evidence.
+Markup and events use the Node harness (tools/tests/mockup_runtime.cjs). A pinned-browser check verifies real animation timing, token reads, cancellation and Reduce Motion.
 """
 import pathlib
 import unittest
@@ -21,6 +21,42 @@ const grab = () => ({
 
 
 class DocumentSweepTests(unittest.TestCase):
+    def test_browser_sweep_reads_tokens_and_stops_with_the_run(self):
+        from test_root_mockup_signature import chrome_cases
+
+        start = """
+ST.ai.route = 'device'; REC.sync = false;
+document.querySelector('[data-action="add"]').click();
+document.querySelector('[data-action="rec-method:file"]').click();
+document.querySelector('[data-action="rec-file:invoice"]').click();
+"""
+        measure = """
+const band = document.querySelector('[role="dialog"] .rec-sweep');
+const runs = band.getAnimations(), sweep = runs[0], timing = sweep?.effect.getTiming();
+const out = {count: runs.length, still: band.classList.contains('still'),
+  duration: timing?.duration ?? null, easing: timing?.easing ?? null,
+  iterations: timing?.iterations === Infinity ? 'infinite' : timing?.iterations ?? null};
+document.querySelector('[data-action="rec-stop"]').click();
+out.removed = !document.querySelector('[role="dialog"] .rec-sweep');
+out.cancelled = !sweep || (sweep.playState === 'idle' && !MO.running.has(sweep));
+out.errors = window.__errors;
+return out;
+"""
+        override = """
+document.documentElement.style.setProperty('--mo-scan-cycle', '2.4s');
+document.documentElement.style.setProperty('--mo-ease-scan', 'ease-in-out');
+"""
+        results = chrome_cases([
+            ('screen=transactions&motion=full', start, measure),
+            ('screen=transactions&motion=full', override + start, measure),
+            ('screen=transactions&motion=reduced', start, measure),
+        ], keep_errors=True)
+        for data, duration, easing in zip(results[:2], (1200, 2400), ('linear', 'ease-in-out'), strict=True):
+            self.assertEqual(data, {'count': 1, 'still': False, 'duration': duration, 'easing': easing,
+                                    'iterations': 'infinite', 'removed': True, 'cancelled': True, 'errors': []})
+        self.assertEqual(results[2], {'count': 0, 'still': True, 'duration': None, 'easing': None,
+                                     'iterations': None, 'removed': True, 'cancelled': True, 'errors': []})
+
     def test_a_file_run_shows_the_band_on_a_document_card_and_no_orb(self):
         data = browser(AI_DEVICE + GRAB + """
 run('REC.sync = false');

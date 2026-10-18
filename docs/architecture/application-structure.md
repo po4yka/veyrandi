@@ -104,7 +104,10 @@ explicit continuation or discard choice. Manual, correction, import and AI draft
 In-memory preservation does not prove recovery after termination.
 
 A route carries stable identifiers and scope, not a copied mutable record or a
-credential. Returning from a source edit restores the report's selected period
+credential. Every page pushed inside a destination stack is a typed route in the
+shell state; a view-destination link is used only inside the stack of a sheet.
+An Overview page resolves its subject from the published Overview result, so a
+recalculation of the same month refreshes the page instead of popping it. Returning from a source edit restores the report's selected period
 and filters, then refreshes its derived result. A deleted or inaccessible record
 shows a recovery state instead of opening a new empty record.
 
