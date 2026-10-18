@@ -7,8 +7,8 @@
 
 ## 2. Dark tint hierarchy
 
-- [ ] 2.1 Compare complete-source Mono candidates and select the version with readable detail in native dark tints.
-- [ ] 2.2 Refresh affected native exports and comparison, verify source/alpha preservation, prepare this slice for its requested main commit and push.
+- [x] 2.1 Compare complete-source Mono candidates and select the version with readable detail in native dark tints.
+- [x] 2.2 Refresh affected native exports and comparison, verify source/alpha preservation, prepare this slice for its requested main commit and push.
 
 ## 3. Optical scale
 
