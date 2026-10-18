@@ -1,0 +1,47 @@
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: Continuous native material boundaries
+
+Retained native appearances MUST NOT add a bright artificial seam across continuous skin or at semantic cut edges. Color source pixels, masks, and visible source detail MUST remain exact.
+
+#### Scenario: Inspect the Norn 04 Clear neckline
+
+- **WHEN** effects 26 and 27 Clear renders are compared at full and Home Screen sizes
+- **THEN** the neckline, hair, and braid retain natural source boundaries without an extra bright cut line
+- **AND** exact Color assembly and Mono alpha remain unchanged
+
+### Requirement: Readable tonal and optical hierarchy
+
+The collection SHALL preserve recognizable silhouettes and material separation across native appearances. Optical placement SHALL be evaluated at small sizes and remain consistent across appearances.
+
+#### Scenario: Inspect dark tinted symbols
+
+- **WHEN** the selected dark tints render coins, ribbon, and textile
+- **THEN** their source shapes remain distinguishable through tonal hierarchy
+- **AND** the composition has no clipped foreground detail
+
+### Requirement: Traceable system appearance acceptance
+
+System captures MUST state runtime, device, wallpaper, tint, brightness, and size where applicable. Actual system surfaces and physical-device observations MUST be distinguished from static exports and unverified conditions.
+
+#### Scenario: Review extended appearance evidence
+
+- **WHEN** a reviewer opens the comparison
+- **THEN** representative hue, luminance, background, and size observations link to original captures
+- **AND** physical acceptance is claimed only for a connected signed iPhone that was actually inspected
+
+### Requirement: Deterministic icon artifact validation
+
+The public validation CLI SHALL fail for missing, corrupt, stale, unsafe, or inconsistent collection artifacts. It SHALL verify exact visible pixel assembly, masks, Mono alpha, native linked assets, exports, archives, the primary icon copy, and capture crops without external Python dependencies.
+
+#### Scenario: Reject pixel drift with refreshed hashes
+
+- **WHEN** a semantic part is changed and its file hash is refreshed without changing the canonical source
+- **THEN** the CLI exits nonzero and identifies the assembly mismatch
+
+#### Scenario: Reject inconsistent delivery copies
+
+- **WHEN** the App icon, a native linked asset, archive member, or raw capture crop differs from its declared source
+- **THEN** the CLI exits nonzero with an actionable path
