@@ -1510,15 +1510,25 @@ class SoftContinuityMotionTests(unittest.TestCase):
     def test_the_tokens_are_defined_once_and_nothing_but_the_selection_curve_overshoots(self):
         tokens = motion_tokens()
         self.assertEqual({k: v for k, v in tokens.items() if k.startswith('--mo-dur')},
-                         {'--mo-dur-fast': '.12s', '--mo-dur-short': '.2s', '--mo-dur-medium': '.35s', '--mo-dur-long': '.45s', '--mo-dur-reduced': '.1s'})
+                         {'--mo-dur-fast': '.12s', '--mo-dur-short': '.2s', '--mo-dur-medium': '.35s', '--mo-dur-long': '.45s', '--mo-dur-reduced': '.1s', '--mo-dur-scan': '1.2s'})
+        self.assertEqual({k: v for k, v in tokens.items() if k.startswith('--mo-ease')},
+                         {'--mo-ease': 'cubic-bezier(.22,.61,.36,1)', '--mo-ease-select': 'cubic-bezier(.3,1.2,.5,1)', '--mo-ease-scan': 'linear'})
         self.assertLessEqual(bezier_peak(tokens['--mo-ease']), 1e-9, 'the settle curve never passes its end value')
         peak = bezier_peak(tokens['--mo-ease-select'])
         self.assertGreater(peak, 0, 'the selection curve has a small bounce')
         self.assertLessEqual(peak, 0.03, 'about 0.1 bounce, never a large overshoot')
         text = MOCKUP.read_text()
-        self.assertEqual(len(re.findall(r'--mo-ease-select\s*:', text)), 1)
-        self.assertEqual(len(re.findall(r'--mo-ease\s*:', text)), 1)
-        self.assertEqual(len(re.findall(r'--mo-dur-short\s*:', text)), 1)
+        for token in tokens:
+            self.assertEqual(len(re.findall(re.escape(token) + r'\s*:', text)), 1, token)
+
+    def test_the_scan_sweep_uses_the_canonical_duration_and_curve(self):
+        data = browser(MOTION_STUBS + """
+page.document.getElementById('stage').innerHTML = '<div class="preview-sheet"><div class="rec-scan"><i class="rec-sweep"></i></div></div>';
+page.run('MO.running.clear(); recSweepMount()');
+console.log(JSON.stringify({runs: calls.map(({frames, options}) => ({frames, duration: options.duration, easing: options.easing, loops: options.iterations === Infinity})), registered: page.run('MO.running.size')}));
+""")
+        self.assertEqual(data, {'runs': [{'frames': [{'transform': 'translateY(0)'}, {'transform': 'translateY(74.0px)'}],
+                                        'duration': 1200, 'easing': 'linear', 'loops': True}], 'registered': 1})
 
     def test_the_motion_code_reads_only_tokens(self):
         source = browser("console.log(JSON.stringify(page.run('[moAnimate, moLens, moSegments, moMorph, moSheet, moMenu, moFrame, moPrivacy, moRoll, moFigures, moPlay, cashScrub, landWeek, settleBlocks, playCoverZoom].map(String).join(\"\\\\n\")')));")
