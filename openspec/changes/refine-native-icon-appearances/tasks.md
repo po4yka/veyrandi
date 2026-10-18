@@ -22,9 +22,9 @@
 
 ## 5. Extended system acceptance
 
-- [ ] 5.1 Run representative hue/luminance/wallpaper and small/large system appearance checks on dedicated Simulators, including search and settings; retain actual captures and limits.
-- [ ] 5.2 Build/install with configured local signing and inspect the connected physical iPhone; retain actual device evidence without exposing personal data.
-- [ ] 5.3 Publish the expanded comparison with precise observed coverage, prepare this slice for its requested main commit and push only after its required observations exist.
+- [x] 5.1 Run representative hue/luminance/wallpaper and small/large system appearance checks on dedicated Simulators, including search and settings; retain actual captures and limits.
+- [x] 5.2 Build/install with configured local signing and inspect the connected physical iPhone; retain actual device evidence without exposing personal data.
+- [x] 5.3 Publish the expanded comparison with precise observed coverage, prepare this slice for its requested main commit and push only after its required observations exist.
 
 ## 6. Artifact regression guard
 
