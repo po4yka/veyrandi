@@ -1,6 +1,7 @@
 """Exercise the public native icon verifier using real PNG and ZIP fixtures."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import struct
@@ -8,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 import zlib
 
@@ -132,7 +134,8 @@ class NativeIconVerificationTests(unittest.TestCase):
                     archive.write(path, str(path.relative_to(self.root)))
 
     def run_cli(self, *options):
-        return subprocess.run([sys.executable, str(CLI), '--repo', str(self.repo), *options], capture_output=True, text=True)
+        return subprocess.run([sys.executable, str(CLI), '--repo', str(self.repo), *options],
+                              env=self.fixture_env(), capture_output=True, text=True)
 
     def reject(self, expected, *options):
         result = self.run_cli(*options)
@@ -460,9 +463,12 @@ class NativeIconVerificationTests(unittest.TestCase):
         self.reject('Mono must be grayscale')
 
 
+    def fixture_env(self):
+        return {**os.environ, 'GIT_INDEX_FILE': str(self.repo / '.git/index')}
+
     def git(self, *arguments, data=None):
         return subprocess.run(['git', '-C', str(self.repo), *arguments], input=data,
-                              capture_output=True, check=True).stdout
+                              env=self.fixture_env(), capture_output=True, check=True).stdout
 
     def prepare_index(self):
         self.git('init', '-q')
@@ -472,6 +478,27 @@ class NativeIconVerificationTests(unittest.TestCase):
     def stage_blob(self, name, payload):
         oid = self.git('hash-object', '-w', '--stdin', data=payload).decode().strip()
         self.git('update-index', '--add', '--cacheinfo', '100644', oid, name)
+
+    def test_fixture_git_and_cli_isolate_inherited_caller_index(self):
+        with tempfile.TemporaryDirectory(prefix='veyrandi-caller-index-') as directory:
+            caller = Path(directory)
+            caller_index = caller / '.git/index'
+            caller_env = {**os.environ, 'GIT_INDEX_FILE': str(caller_index)}
+            subprocess.run(['git', '-C', str(caller), 'init', '-q'],
+                           env=caller_env, capture_output=True, check=True)
+            (caller / 'caller-sentinel.txt').write_text('Caller index must remain unchanged.\n')
+            subprocess.run(['git', '-C', str(caller), '-c', 'core.attributesFile=/dev/null',
+                            'add', 'caller-sentinel.txt'],
+                           env=caller_env, capture_output=True, check=True)
+            sentinel = caller_index.read_bytes()
+            with patch.dict(os.environ, {'GIT_INDEX_FILE': str(caller_index)}):
+                self.prepare_index()
+                self.assertEqual(caller_index.read_bytes(), sentinel,
+                                 'Fixture Git commands changed the inherited caller index')
+                result = self.run_cli('--index')
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(caller_index.read_bytes(), sentinel)
+                self.assertTrue((self.repo / '.git/index').is_file())
 
     def test_index_rejects_stale_lfs_export_and_passes_after_correct_pointer_is_staged(self):
         self.prepare_index()
