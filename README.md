@@ -55,6 +55,7 @@ Graphics and artwork bundles use Git LFS. Install the pinned tool before cloning
 or run the commands above after a clone made with smudging disabled. Stage intentional
 media edits before checks. See [artwork storage](docs/artwork-storage.md) for hydration,
 contribution, CI, and history-transfer instructions.
+Run `python3 tools/verify-native-icons.py --index` to check native icon artifacts and staged delivery separately; `check.sh` includes this check.
 
 `project.yml` owns the Xcode project. After a graph change, run
 `python3 tools/verify-project.py --write` and commit the generated project with

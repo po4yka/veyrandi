@@ -26,3 +26,5 @@ For visual assets, native before/after is the public red/green boundary. For the
 ## Risks / Trade-offs
 
 Turning off internal native effects can reduce artificial shine but improve material fidelity. Arbitrary user tints can compress contrast; test defined representative conditions instead of claiming universal contrast. Native light changes are platform output, not source-pixel drift. Keep failed candidates out of final documents. Preserve unrelated working and committed changes.
+
+The publication path set follows the complete eligible collection, not a diff against an old detached base. The validator index mode first checks working artifacts and then compares staged bytes or LFS OID/size descriptors with those checked files. This catches exports that return to an older base and new proof files that were not staged. Git batching keeps the index check bounded.

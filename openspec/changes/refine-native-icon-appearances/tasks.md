@@ -28,6 +28,6 @@
 
 ## 6. Artifact regression guard
 
-- [ ] 6.1 Observe real corrupt-fixture CLI regressions fail before implementing the validator.
-- [ ] 6.2 Implement the validator and observe fixture tests plus the complete real collection pass; integrate normal check.sh and document its command.
+- [x] 6.1 Observe real corrupt-fixture CLI regressions fail before implementing the validator.
+- [x] 6.2 Implement the validator and observe fixture tests plus the complete real collection pass; integrate normal check.sh and document its command, including complete-inventory index coherence.
 - [ ] 6.3 Run applicable tooling and asset checks, inspect final scope, prepare this slice for its requested main commit and push.

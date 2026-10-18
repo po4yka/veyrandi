@@ -45,3 +45,18 @@ The public validation CLI SHALL fail for missing, corrupt, stale, unsafe, or inc
 
 - **WHEN** the App icon, a native linked asset, archive member, or raw capture crop differs from its declared source
 - **THEN** the CLI exits nonzero with an actionable path
+
+### Requirement: Staged icon delivery coherence
+
+The repository icon validator SHALL offer an index check that follows the complete eligible icon inventory. It SHALL reject staged bytes or LFS descriptors that differ from the validated working files, including new unstaged icon artifacts. The normal check command SHALL include this index check.
+
+#### Scenario: An export returns to an older worktree base
+
+- **WHEN** valid working files and current metadata include an export whose bytes match an older detached base, but the index still contains another export revision
+- **THEN** the index check fails and names the inconsistent path
+- **AND** it passes only after the reviewed bytes are staged
+
+#### Scenario: Metadata or a new proof artifact is not staged
+
+- **WHEN** an eligible metadata file differs from its index entry or a new eligible icon proof file has no index entry
+- **THEN** the index check fails instead of accepting only the working collection
