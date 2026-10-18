@@ -8,7 +8,7 @@ class ImmutableAnswerTests(unittest.TestCase):
         data = browser(EV_PRE + """
 answer(); const before = res();
 run("editRecord('video', {amount: '-112.99'}); render()");
-const stale = !!q('.aie-stale'); click('aie-evidence:total'); const evidence = dialog();
+const stale = !!q('.aie-stale'); click('aie-cite:total'); click('aie-evidence:total'); const evidence = dialog();
 run("UI.sheet = null; hiddenAmounts = true; render(); hiddenAmounts = false; S.lang = 'ru'; render()");
 const after = res(); const translated = cardText();
 run("S.lang = 'en'; render()"); click('aie-ask-again'); const fresh = res();
@@ -25,7 +25,7 @@ console.log(JSON.stringify({before,after,stale,evidence,translated,fresh}));
         data = browser(EV_PRE + """
 aiGo('device'); setScope('aie-domain:budgets', 'aie-domain:subs', 'aie-domain:planned'); aiAsk(SPEND);
 const before = res();
-click('aie-evidence:budget'); const oldBudget = dialog(); run('UI.sheet = null; render()');
+click('aie-cite:budget'); click('aie-cite:subs'); click('aie-cite:planned'); click('aie-evidence:budget'); const oldBudget = dialog(); run('UI.sheet = null; render()');
 click('aie-evidence:subs'); const oldSubs = dialog(); run('UI.sheet = null; render()');
 click('aie-evidence:planned'); const oldPlanned = dialog();
 run("UI.sheet = null; D.envelopes[0].limit = 999; D.subs[0].v = 999; D.upcoming[0].v = 999; D.rateGEL = 0.9; render()");

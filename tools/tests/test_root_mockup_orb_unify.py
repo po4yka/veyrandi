@@ -1,4 +1,4 @@
-"""One Thinking Orb for every AI run in the root mockup (unify-ai-processing-indicator). Markup and events only; the lifecycle is in orb_player_runtime.cjs."""
+"""One Thinking Orb for every text and voice run in the root mockup (unify-ai-processing-indicator; document runs show the scan sweep since adopt-document-scan-sweep). Markup and events only; the lifecycle is in orb_player_runtime.cjs."""
 import pathlib
 import re
 import unittest
@@ -20,10 +20,15 @@ click('add'); click('rec-method:file'); click('rec-file:invoice');
 const file = grab();
 console.log(JSON.stringify({text, file}));
 """)
-        for run, state, phrase in [(data['text'], 'breathing', 'Reading your text'), (data['file'], 'searching', 'Reading the file')]:
-            self.assertEqual((run['state'], run['size'], run['hidden'], run['bar'], run['role']), (state, '64', 'true', False, 'status'))
-            self.assertIn(phrase, run['text'])
-            self.assertTrue(run['stop'])
+        run = data['text']
+        self.assertEqual((run['state'], run['size'], run['hidden'], run['bar'], run['role']), ('breathing', '64', 'true', False, 'status'))
+        self.assertIn('Reading your text', run['text'])
+        self.assertTrue(run['stop'])
+        # owner decision 2026-10-17 (DESIGN.md section 10): a document run shows the scan sweep on the document, not the orb (adopt-document-scan-sweep)
+        file = data['file']
+        self.assertEqual((file.get('state'), file['bar'], file['role']), (None, False, 'status'))  # JSON drops an undefined dataset value
+        self.assertIn('Reading the file', file['text'])
+        self.assertTrue(file['stop'])
 
     def test_voice_listening_shows_the_listening_orb_and_follows_the_words(self):
         data = browser(AI_DEVICE + """

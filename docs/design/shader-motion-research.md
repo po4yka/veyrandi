@@ -94,7 +94,7 @@ The catalog and the root mockup show the effects with DOM, CSS, and the Web Anim
 
 ## Owner decisions (2026-10-17)
 
-1. Recognition indicator: the orb for text and voice runs, the scan sweep on the document for a receipt, a photo, or a bank file. The root document run moves to the sweep in a separate change.
+1. Recognition indicator: the orb for text and voice runs, the scan sweep on the document for a receipt, a photo, or a bank file. The root document run shows the sweep since 2026-10-18 (`adopt-document-scan-sweep`).
 2. The scrub lens is accepted as the one exception to "chart marks remain stable"; the circle sits above the axis, centered on the selected day.
 3. The frost reveal replaces the plain fade for the hero, the sentence values, and the tile figures on Show amounts, and for the page on the app-lock lift; the chart marks keep their fade. A transient monochrome mask is not a gradient or a texture (§9).
 4. The ink bleed plays on the Planning lead bar only; the main budget block gains a 14 pt spent-versus-limit bar (§5); the envelope rows update at once.

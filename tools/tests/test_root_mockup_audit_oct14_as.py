@@ -131,11 +131,12 @@ class AuditOct14AnalyticsSystemTests(unittest.TestCase):
             assert.equal(qa('.lead .cell').length, 0, 'no route card in the lead');
             assert.ok(q('.lead [data-action="st-page:ai"]'), 'the route is one line that opens Settings');
             assert.ok(q('.aisugs') && q('.aicomp'), 'the suggestions and the composer are on the page');
-            assert.ok(!q('[data-action="ax-history"]'), 'no runs yet: no history row');
+            assert.ok(!q('[data-action="ax-history"]'), 'no runs yet: no history link');
             type('ai-query', 'What did I spend in September?'); click('ai-submit');
-            assert.equal(qa('[data-action="ax-history"]').length, 1, 'after a run there is one Analysis runs row');
-            const html = q('.ai-page').innerHTML, at = (needle) => html.indexOf(needle);
-            assert.ok(at('class="aians"') > 0 && at('class="aians"') < at('data-action="ax-history"') && at('data-action="ax-history"') < at('class="aicomp"'), 'answer, then the history row, then the composer');
+            assert.equal(qa('[data-action="ax-history"]').length, 1, 'after a run there is one Analysis runs entry');
+            const html = q('.ai-page').innerHTML;
+            assert.ok(!html.includes('ax-history') && html.includes('class="aians"') && html.includes('class="aicomp"'), 'AV-10: no runs row between the answer and the composer');
+            assert.ok(q('.lead .ai-runs') && q('.lead').innerHTML.indexOf('class="ai-route"') < q('.lead').innerHTML.indexOf('class="ai-runs"'), 'AV-10: the entry is a link in the lead under the route line');
             run("UI.page = null; render()"); click('st-open'); click('st-page:ai');
             const settings = dialog();
             for (const w of ['Model choice', 'Profile detail', 'Usage and limits', 'Periodic reviews', 'Standard model']) assert.ok(settings.includes(w), 'Settings holds: ' + w + ' ' + settings.slice(0, 200));
@@ -492,7 +493,8 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
             const card = q('.aians');
             const cites = qa('.aians .aie-claim .aipill.cite');
             assert.ok(cites.length >= 2, 'each claim carries an inline numbered citation');
-            for (const c of cites) assert.ok(/^Evidence/.test(c.getAttribute('aria-label')) && /aie-evidence:/.test(c.getAttribute('data-action')), 'a citation opens the evidence of its claim');
+            for (const c of cites) assert.ok(/^Evidence/.test(c.getAttribute('aria-label')) && /aie-cite:/.test(c.getAttribute('data-action')), 'a citation opens the evidence of its claim');  // AV-08: a tap expands the source rows; Show all opens the sheet
+            assert.ok(cites.every((c, i) => c.textContent.trim() === String(i + 1) && /class="chip sticker"/.test(c.innerHTML)), 'AV-08: the visible text of a citation is its number, set in a sticker chip');
             assert.ok(!qa('.aians .aipill').some((p) => !(p.getAttribute('class') || '').includes('cite') && /aie-evidence/.test(p.getAttribute('data-action'))), 'no separate Evidence row under a claim');
             const toggle = q('.aians [data-action="aie-coverage"]');
             assert.ok(/Details/.test(toggle.textContent) && toggle.getAttribute('aria-expanded') === 'false', 'one collapsed Details row: ' + toggle.textContent);
@@ -503,7 +505,8 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
             assert.ok(q('.aians .aie-meta').getAttribute('hidden') === null && q('.aians .aie-covbody'), 'opened: the coverage and the lines show');
         """)
         css = MOCKUP.read_text(encoding="utf-8")
-        self.assertRegex(css, r"\.aians\{[^}]*counter-reset:cite|\.aians[^{]*\{[^}]*counter-reset:\s*cite", "the citations are numbered by a CSS counter, so the button text stays Evidence")
+        self.assertRegex(css, r"\.aians \.aipill\.cite\{[^}]*min-width:44px;min-height:44px", "the citation keeps its 44 pt target around the chip")  # AV-08: the number is printed in the chip, so the CSS counter is gone
+        self.assertNotIn("counter-reset:cite", css)
 
 
 if __name__ == "__main__":

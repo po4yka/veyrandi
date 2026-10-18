@@ -2341,7 +2341,7 @@ console.log(JSON.stringify({before, cards, head, label, saved, after, rec, draft
         self.assertIn('Yesterday', data['cards'][1])
         self.assertIn('Dated after today', data['cards'][2]); self.assertIn('Income', data['cards'][2])
         self.assertEqual(data['head']['title'], 'Review drafts')
-        self.assertEqual(data['head']['sum'], 'Found 3 items in your text')
+        self.assertEqual(data['head']['sum'], 'Three items: coffee €4.50, taxi €12.00, and salary €2,400.00.')  # AV-21: the summary is a sentence
         self.assertEqual(data['head']['selected'], 'Selected 3 of 3')
         self.assertEqual(data['head']['checked'], ['true', 'true', 'true'])
         self.assertEqual(data['label'], 'Save selected (3)')
@@ -2483,15 +2483,15 @@ console.log(JSON.stringify({failed, saved, rows}));
         data = browser(AI_DEVICE + """
 click('add'); click('rec-method:text');
 type('rec-text', 'coffee 4.50, call the bank, taxi 12'); click('rec-analyze');
-const block = {sum: q('#rec-sum').textContent, text: q('.rec-unparsed').textContent, order: dialog().indexOf('Not understood') < dialog().indexOf('coffee')};
+const block = {sum: q('#rec-sum').textContent, text: q('.rec-unparsed').textContent, order: dialog().indexOf('Not understood') < dialog().indexOf(qa('.rec-card')[0].textContent)}; /* AV-21: the summary sentence names coffee too, so the order is checked against the first card */
 click('rec-ignore:0');
 const ignored = {block: !!q('.rec-unparsed'), sum: q('#rec-sum').textContent};
 console.log(JSON.stringify({block, ignored}));
 """)
-        self.assertEqual(data['block']['sum'], '2 items found, 1 not understood')
+        self.assertEqual(data['block']['sum'], 'Two expenses: coffee €4.50 and taxi €12.00. 1 not understood.')  # AV-21
         self.assertIn('call the bank', data['block']['text']); self.assertTrue(data['block']['order'])
         self.assertFalse(data['ignored']['block'])
-        self.assertEqual(data['ignored']['sum'], 'Found 2 items in your text')
+        self.assertEqual(data['ignored']['sum'], 'Two expenses: coffee €4.50 and taxi €12.00.')  # AV-21
         manual = browser(AI_DEVICE + """
 click('add'); click('rec-method:text');
 type('rec-text', 'coffee 4.50, call the bank'); click('rec-analyze');
@@ -2504,7 +2504,7 @@ console.log(JSON.stringify({form, after}));
         self.assertEqual(manual['form'], {'title': 'Expense', 'note': 'call the bank', 'back': True, 'save': 'Done', 'from': True})
         self.assertEqual((manual['after']['title'], manual['after']['cards'], manual['after']['unparsed'], manual['after']['ledger']), ('Review drafts', 2, False, 0))
         self.assertIn('Bank', manual['after']['last']); self.assertIn('€9.50', manual['after']['last'])
-        self.assertEqual(manual['after']['sum'], 'Found 2 items in your text')
+        self.assertEqual(manual['after']['sum'], 'Two expenses: coffee €4.50 and Bank €9.50.')  # AV-21
 
     def test_a_repeat_phrase_makes_a_planned_payment_and_an_unclear_repeat_needs_a_choice(self):
         data = browser(AI_DEVICE + """
@@ -8319,7 +8319,7 @@ console.log(JSON.stringify({card: qa('.rec-card')[0].textContent, date: run('REC
         data = browser("""
 const planned = run("msg('recPlannedFor', {date: recordDate('2026-09-29')})");
 const cap = run("msg('recFutureCap', {date: recordDate('2026-09-26')})");
-const dots = run("msg('recFound', {count: '3...'})");
+const dots = run("msg('recFoundSome', {count: '3...', rest: 1})");  /* AV-21: recFound is gone; recFoundSome keeps the ellipsis rule */
 console.log(JSON.stringify({planned, cap, dots}));
 """, lang='ru')
         self.assertNotIn('..', data['planned'])

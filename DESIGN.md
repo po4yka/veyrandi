@@ -999,6 +999,13 @@ sparkle symbol is not used for AI. A data-path line carries the glyph of its sub
 a lock on the device route, an outward arrow on a cloud route. The Norn companion
 stays out of UI surfaces (section 9).
 
+**Owner decision (2026-10-17):** a question can be spoken from the Ask AI composer. A
+microphone before the send arrow opens the Voice sheet in a question mode: the title
+reads "Ask by voice", the stage, the heard marks, and the transcript are those of Voice,
+and the docked action reads "Ask". The sheet saves nothing and shows no draft review.
+The spoken question enters the same request path as a typed one, so a cloud route opens
+the Review request first and the device route runs on this iPhone.
+
 **Design default:** from a card outside Analytics, Ask AI opens Analytics and pushes
 the page there. The preview never opens as a sheet on a sheet.
 

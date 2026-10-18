@@ -42,7 +42,7 @@
       "lighting" : "combined",
       "name" : "02-face-hair-thread",
       "position" : {
-        "scale" : 0.84,
+        "scale" : 0.85,
         "translation-in-points" : [
           0,
           0
@@ -52,6 +52,12 @@
         "kind" : "none",
         "opacity" : 0.5
       },
+      "specular-specializations" : [
+        {
+          "appearance" : "tinted",
+          "value" : false
+        }
+      ],
       "translucency" : {
         "enabled" : false,
         "value" : 0.3
@@ -82,6 +88,12 @@
               "value" : "normal"
             }
           ],
+          "glass-specializations" : [
+            {
+              "appearance" : "tinted",
+              "value" : false
+            }
+          ],
           "image-name" : "cloak-mono.png",
           "name" : "hood-cloak-mono",
           "opacity-specializations" : [
@@ -102,7 +114,7 @@
       "lighting" : "combined",
       "name" : "01-hood-cloak",
       "position" : {
-        "scale" : 0.84,
+        "scale" : 0.85,
         "translation-in-points" : [
           0,
           0
@@ -112,6 +124,12 @@
         "kind" : "none",
         "opacity" : 0.5
       },
+      "specular-specializations" : [
+        {
+          "appearance" : "tinted",
+          "value" : false
+        }
+      ],
       "translucency" : {
         "enabled" : false,
         "value" : 0.3

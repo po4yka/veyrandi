@@ -211,6 +211,7 @@ button.sent:focus-visible{outline:2px solid var(--tint);outline-offset:6px;borde
 .lead .chead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:16px}
 .lead .legend{font:400 13px var(--font-content);color:var(--lead-cap);display:inline-flex;align-items:center;gap:5px}
 .lead>button.ai-route{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin-top:2px;padding:0;background:none;border:0;border-radius:0;font:400 13px/1.35 var(--font-content);color:var(--lead-cap);text-align:left;cursor:pointer}.ai-route b{font-weight:600;color:var(--lead-ink)}.ai-route .sf{flex:none;font-size:12px;color:var(--lead-ink2)}.app.xl .lead>button.ai-route{font-size:16px}
+.lead>button.ai-runs{display:flex;align-items:center;width:100%;min-height:44px;padding:0;background:none;border:0;border-radius:0;font:400 13px/1.35 var(--font-content);color:var(--lead-cap);text-align:left;cursor:pointer}.app.xl .lead>button.ai-runs{font-size:16px} /* AV-10: a tertiary text link under the route line, 44 pt tall, no fill */
 p .tab,.sent .tab,.cap .tab,.private-note .tab{white-space:nowrap} /* AS-18: a signed figure never breaks between its sign and its amount */
 .preview-sheet .chead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin:16px 0 4px}.preview-sheet .chead .legend{font:400 13px var(--font-content);color:var(--label2)}
 .lead .cap2{display:flex;justify-content:space-between;font:400 13px var(--font-content);color:var(--lead-ink2);font-variant-numeric:tabular-nums;margin-top:10px}
@@ -1142,18 +1143,16 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .aiq{display:flex;justify-content:flex-end;margin:20px 0 0}
 .aiq p{box-sizing:border-box;max-width:80%;margin:0;padding:10px 16px;border-radius:20px;background:var(--fill);color:var(--label);font:400 17px/1.3 var(--font-content);overflow-wrap:anywhere}
 .aians{box-sizing:border-box;margin:12px 0 0;padding:16px;border-radius:26px;background:var(--fill2);color:var(--label)}
-.aians .strip{margin:0 0 6px}
+/* AV-07, AV-08: the answer card no longer shows the share strip; it leads the Evidence sheet of the category claim */
 .strip.off{background:var(--track)}
-.aians .strip-cap{margin:0 0 12px}
 .aians .aitxt{margin:0;font:400 17px/1.35 var(--font-content);color:var(--label)}
 .aians .aitxt+.aitxt{margin-top:10px}
 .aians .aisrc{margin:12px 0 0;font:400 13px/1.35 var(--font-content);color:var(--label2)}
 .aians .aichg{display:flex;align-items:center;gap:12px;margin:0 0 12px;color:var(--label2)}
 .aians .aichg .sf{font-size:16px}
-.aians{counter-reset:cite}
 .aians .aie-claim .aitxt{display:inline}.aians .aie-claim+.aie-claim{display:block;margin-top:10px}
-.aians .aipill.cite{counter-increment:cite;position:relative;min-width:44px;min-height:44px;margin:-14px -10px -14px -8px;padding:0;justify-content:center;vertical-align:middle}
-.aians .aipill.cite::after{content:counter(cite);display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;background:var(--fill);color:var(--tint);font:600 12px var(--font-content)}
+.aians .aipill.cite{position:relative;min-width:44px;min-height:44px;margin:-14px -10px -14px -8px;padding:0;justify-content:center;vertical-align:middle} /* AV-08: the 44 pt target holds a restrained sticker chip with the citation number; the chip is not a second control */
+.aians .aipill.cite .chip{pointer-events:none;font-size:13px}
 .aians .aie-meta[hidden]{display:none}
 .aians .aie-prov{display:flex;align-items:center;gap:8px;margin:12px 0 0;font:400 13px/1.35 var(--font-content);color:var(--label2)} /* AV-05: what was checked, against what, and by which route */
 .aians .aie-prov .rec-check{flex:none;display:inline-flex;width:20px;height:20px;color:var(--label)}.aians .aie-prov .rec-check svg{width:20px;height:20px}
@@ -1188,6 +1187,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .aisend{flex:none;width:44px;height:44px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .aisend span{width:36px;height:36px;border-radius:50%;background:var(--tint);color:var(--on-tint,#FFF);display:flex;align-items:center;justify-content:center}
 .aisend .sf{font-size:17px}
+.aimic{flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:var(--label2);display:flex;align-items:center;justify-content:center;cursor:pointer}.aimic .sf{font-size:20px} /* AV-09: the microphone of the composer, a 44 pt target before the send arrow */
 .app.xl .aiq p,.app.xl .aians .aitxt,.app.xl .aisug,.app.xl .aicomp input{font-size:21px}.app.xl .aians .aisrc,.app.xl .aiprog{font-size:18px}.app.xl .aiscope{font-size:18px}
 /* Places report (spending map): the stand-in map fills the page under the glass toolbar. The card is one detent: the summary and every place card share one height (the tallest, at most a third of the map), and taller content scrolls in the card. The pins sit in the region between the toolbar and the card with the map attribution (the MapKit safe area), so no pin is under the card, the attribution, or the toolbar. The card floats above the tab bar. */
 .app.page-places .scroll{overflow:hidden;padding:0;background:var(--sheet)}
@@ -1544,6 +1544,8 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .app.xl .preview-sheet .rec-lab,.app.xl .preview-sheet .cell .k small.err{font-size:16px}
 /* S3: Text card, Voice, the review cards, Drafts */
 .preview-sheet .rec-text{margin:0 0 6px}
+.preview-sheet .rec-fhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 12px 0 16px} /* AV-19: the field header of the Voice transcript phase */
+.preview-sheet .rec-fhead-label{font:400 15px/1.4 var(--font-content);color:var(--label2)}.app.xl .preview-sheet .rec-fhead-label{font-size:18px} /* AV-19 */
 .preview-sheet .rec-textarea{display:block;box-sizing:border-box;width:100%;min-height:150px;margin:0;padding:14px 16px;border:0;border-radius:20px;background:var(--sheet-cell);color:var(--label);font:400 17px/1.4 var(--font-content);resize:none}
 .preview-sheet .rec-textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--tint)}
 .preview-sheet .rec-textarea[aria-invalid=true]{box-shadow:inset 0 0 0 2px var(--neg)}
@@ -1555,6 +1557,13 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet .rec-help.ok .sf{color:var(--label2)}
 .preview-sheet .rec-run{display:flex;align-items:center;justify-content:center;gap:12px;padding:20px 0 12px;font:500 17px var(--font-content);color:var(--label)} /* AV-01: the orb row, the same indicator as the Ask AI progress row */
 .preview-sheet .rec-run canvas{flex:none;display:block}
+/* Scan sweep (owner decision 2026-10-17, DESIGN.md section 10): a document run shows the document with one hard-edged band in the label color at 12 % that crosses it while the run is active; text and voice keep the orb. The band is decorative; the status row carries the meaning. */
+.preview-sheet .rec-scan{position:relative;overflow:hidden;border-radius:12px;margin:16px auto 0;width:max-content;max-width:100%}
+.preview-sheet .rec-sweep{position:absolute;left:0;right:0;top:-24px;height:24px;background:var(--label);opacity:.12;pointer-events:none}
+.preview-sheet .rec-sweep.still{top:calc(40% - 12px)}
+.preview-sheet .rec-doc{width:220px;max-width:100%;padding:16px 18px 18px;border-radius:6px;background:var(--bg);box-shadow:0 0 0 1px var(--sep),0 2px 6px rgba(0,0,0,.12)}
+.preview-sheet .rec-doc i{display:block;height:7px;border-radius:4px;background:var(--fill);margin:0 0 9px}.preview-sheet .rec-doc i:last-child{margin-bottom:0}
+.preview-sheet .rec-doc i.t{width:40%;height:10px;background:var(--label3);margin-bottom:14px}.preview-sheet .rec-doc i.s{width:50%}.preview-sheet .rec-doc i.m{width:72%}
 /* the export sheet writes a file: a measured progress, not an AI run, so it keeps its bar */
 .preview-sheet #rec-exp-run{flex-direction:column}
 .preview-sheet .rec-bar{position:relative;display:block;width:160px;height:4px;border-radius:2px;background:var(--fill2);overflow:hidden}
@@ -1573,6 +1582,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet .rec-voice .rec-stop{width:100%}
 .preview-sheet .rec-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 0 6px;color:var(--label2)}.preview-sheet .rec-empty .sf{font-size:34px;margin-bottom:6px}.preview-sheet .rec-empty h3{margin:0 0 4px;font:700 20px var(--font-content);color:var(--label)}.preview-sheet .rec-empty p{margin:0 12px 16px;font:400 15px/1.4 var(--font-content)}
 .preview-sheet .rec-sum{margin:0 4px 2px;font:600 17px/1.35 var(--font-content);color:var(--label)}
+.preview-sheet .rec-sum.rec-sumsent{margin:0 4px 6px;font:600 22px/1.25 var(--font-display);letter-spacing:-.012em;color:var(--label2)}.preview-sheet .rec-sumsent .nm,.preview-sheet .rec-sumsent .v{color:var(--label)}.app.xl .preview-sheet .rec-sum.rec-sumsent{font-size:26px} /* AV-21: the review summary is a summary sentence: data spans in the label color, connective words in the secondary color */
 .preview-sheet .rec-legend{margin:0 4px 10px;font:400 13px/1.4 var(--font-content);color:var(--label2)}
 .preview-sheet .rec-selbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin:0 4px 6px;font:400 15px/1.3 var(--font-content);color:var(--label2)}
 .preview-sheet .rec-selbar .acts{display:flex;flex-wrap:wrap;gap:0 4px}
@@ -1605,7 +1615,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet .rec-dup p{margin:0}.preview-sheet .rec-dup-t{font:600 13px/1.4 var(--font-content)}.preview-sheet .rec-dup-l{font:400 13px/1.4 var(--font-content);color:var(--label2);overflow-wrap:anywhere}.preview-sheet .rec-dup-l b{display:block;font-weight:600;color:var(--label)}
 .preview-sheet .rec-dup .acts,.preview-sheet .rec-un .acts{display:flex;flex-wrap:wrap;gap:0 4px}
 .preview-sheet .rec-src{margin:8px 0 0 50px;font:400 13px/1.4 var(--font-content);color:var(--label2);overflow-wrap:anywhere}
-.preview-sheet .rec-span{padding:0 2px;border-radius:4px;background:var(--fill);color:var(--label)}
+.preview-sheet .rec-span{padding:0 2px;border-radius:4px;background:color-mix(in srgb,var(--tint) 14%,transparent);color:var(--label)} /* AV-21: the quote takes the tint of the selected card ring; the label color keeps the text above 4.5:1 in every palette and mode */
 .preview-sheet .rec-card-acts{display:flex;gap:0 4px;margin:2px 0 0 40px}
 .preview-sheet .rec-unparsed{margin:0 0 12px;padding:10px 14px;border-radius:16px;background:var(--sheet-cell);border-inline-start:3px solid var(--warn)}
 .preview-sheet .rec-un-h{display:flex;align-items:center;gap:8px;margin:0 0 4px;font:600 15px var(--font-content)}.preview-sheet .rec-un-h .sf{color:var(--warn)}
@@ -1843,6 +1853,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet .rec-fixacts button{min-width:44px}
 .preview-sheet .rec-sp-left .sf{margin-inline-end:6px;color:var(--tint)}
 .preview-sheet button.rec-link[data-action="rec-text-example"],.preview-sheet button.rec-link[data-action="rec-voice-again"],.preview-sheet button.rec-link[data-action="rec-fix:route"],.preview-sheet button.rec-link[data-action="rec-rcp-retake"]{width:auto;max-width:100%;align-self:flex-start;justify-self:start;padding:0 16px;margin-left:0;border-radius:22px;background:var(--fill2);text-decoration:none} /* a standalone action is a button shape, not an underlined link (R2F-19) */
+.preview-sheet .rec-fhead button.rec-link[data-action="rec-voice-again"]{align-self:center;min-height:44px;margin:0;padding:0 4px;border-radius:0;background:none;color:var(--tint);text-decoration:none} /* AV-19: a trailing text button in the tint color, not a grey capsule */
 .preview-sheet .rec-lines{padding:0 16px;border-radius:20px;background:var(--sheet-cell)}
 .preview-sheet .rec-lines .rec-line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0;border-top:.5px solid var(--sep)}
 .preview-sheet .rec-lines .rec-line:first-child{border-top:0}
@@ -2047,6 +2058,9 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .ai-page .aie-stale{margin:12px 0 0}
 .aie-sheet-error{margin:8px 4px 0;font:400 15px/1.4 var(--font-content);color:var(--neg)}
 .app.xl .aians .aie-note,.app.xl .aians .aie-warn,.app.xl .aians .aie-covbody ul,.app.xl .aians .aie-covrow{font-size:16px}
+.aians .aie-cite-rows{margin:6px 0 0;border-top:1px solid var(--sep)} /* AV-08: the top source rows under a claim */
+.aians .aie-cite-rows .grp{margin:0;background:none;border-radius:0}
+.aians .aie-cite-rows .aie-all{margin-top:0}
 /* /LANE:ai-evidence CSS */
 /* LANE:import CSS (owned by the import lane: the tag of a new account on a review row and the spacing of the new account cards; keep this block in place) */
 .rec-when .impf-tag{display:inline-block;margin-inline-start:8px;padding:1px 8px;border:1px solid var(--sep);border-radius:999px;color:var(--label2);font:600 12px/1.4 var(--font-content);vertical-align:1px}
@@ -6528,6 +6542,7 @@ function render() {
       level: orb.canvas.dataset.thinkingOrb === 'listening' && typeof recVoiceLevel === 'function' ? recVoiceLevel : null
     });
   }
+  recSweepMount();
   fitText();
   document.fonts?.ready.then(() => { fitHeroes(); fitTitles(); fitFigures(); fitLabels(); }); /* the embedded faces can decode after the first layout */
   observeChipFit();
@@ -7685,6 +7700,7 @@ function anAiPreviewBody() {
   if (res && counted.length) res.drawn = true; /* AV-14: all saved checks draw in this render, then stay static. */
   const notes = res ? '' : changes.filter((c) => c.state !== 'ok' && c.state !== 'readonly').map((c) => `<p class="an-pv-note">${sf('exclamationmark.circle')}<span>${esc(c.state === 'missing' ? msg('anPvMissing', { name: c.name }) : msg('anPvConflict', { name: c.name, category: categoryName(c.target) }))}</span></p>`).join('')
     + (isReadOnly() ? `<p class="an-pv-note">${sf('exclamationmark.circle')}<span>${esc(msg('anPvReadOnly'))}</span></p>` : '');
+  if (res) res.drawn = true;
   const n = changes.filter((c) => c.included).length;
   const dock = res ? `<div class="st-dock an-pv-dock"><button type="button" class="go" data-action="an-ai-done">${esc(tr('Done'))}</button></div>`
     : `<div class="st-dock an-pv-dock"><button type="button" class="go sec" data-action="an-ai-cancel">${esc(tr('Cancel'))}</button><button type="button" class="go" data-action="an-ai-apply"${n ? '' : ' disabled aria-disabled="true"'}>${esc(n ? msg('anApplyLabel', { count: anChanges(n) }) : tr('Apply'))}</button></div>`; /* R2F-17: nothing to apply, so the disabled button reads Apply */
@@ -7743,6 +7759,7 @@ ACTION_HANDLERS['ai-back'] = () => { UI.page = null; render(); };
 ACTION_HANDLERS['ai-records'] = () => aieRecordsSheet(); /* LANE:ai-evidence: the records of the Ask AI scope, not only the month */
 /* ai-scope, the Data scope sheet, lives in LANE:ai-evidence (the scope can be edited there) */
 ACTION_HANDLERS['an-ai-open'] = () => { anAiSheet(); };
+ACTION_HANDLERS['ai-voice'] = (_n, el) => { if (ST.ai.route === 'off') return; if (!recMethodState('voice').ok) { recOpenWhy('voice', el, true); return; } recOpenAi('voice', el, true); }; /* AV-09: the microphone of the Ask AI composer opens the Voice sheet in question mode, or the explanation of why it is not available */
 ACTION_HANDLERS['ai-ask'] = (n, el) => { if (ST.ai.route === 'off') return; const x = AI_SUGS[Number(n)]; if (x) aitStart(x.plain, el); }; /* AV-04: a scope-computed question of the idle page (aiSuggestions) */
 ACTION_HANDLERS['an-ai-cat'] = (id, el) => { const c = AN.ai && !AN.ai.result && !isReadOnly() && AN.ai.changes.find((x) => x.id === id); if (!c) return; AN.ai.editId = id; showSheet(() => 'Category', anAiCatBody, true, el, { key: 'an-ai-cat', large: true }); };
 ACTION_HANDLERS['an-ai-cat-set'] = (cat) => { const c = AN.ai && AN.ai.changes.find((x) => x.id === AN.ai.editId); if (!c) return; c.target = cat; backSheet(); };
@@ -11107,19 +11124,20 @@ function recPathLine(source) {
   return source === 'voice' ? line + ' ' + tr('Speech recognition runs on this iPhone. Audio is not kept.') : line;
 }
 const recPathGlyph = () => sf(ST.ai.route === 'device' ? 'lock.fill' : 'arrow.up.right'); /* AV-02: the glyph of the subject of the line (stays here, or goes to a recipient), not an AI glyph */
-const recPathMarkup = (source) => `<p class="rec-path">${recPathGlyph()}<span id="rec-path">${esc(recPathLine(source))}</span></p><button type="button" class="rec-link" data-action="rec-fix:route">${esc(tr('Change route'))}</button>`;
+const recPathCaption = (source) => `<p class="rec-path">${recPathGlyph()}<span id="rec-path">${esc(recPathLine(source))}</span></p>`; /* AV-19: the one caption of the data path, with its subject glyph */
+const recPathMarkup = (source) => recPathCaption(source) + `<button type="button" class="rec-link" data-action="rec-fix:route">${esc(tr('Change route'))}</button>`; /* AV-19: the caption and Change route; the Voice transcript phase draws the caption alone */
 
 /* the explanation level: the cause, the action that fixes it, and the other ways to add */
-function recWhyBody(id) {
+function recWhyBody(id, ask = false) { /* AV-09: ask is true for the microphone of the Ask AI composer: the fixes only, and Type instead returns to the composer */
   const s = recMethodState(id), other = id === 'text' ? 'voice' : id === 'voice' ? 'text' : 'text'; /* S7: a file offers the Text card */
   if (s.ok) return `<p class="rec-help ok" role="status">${sf('checkmark.circle.fill')}<span>${esc(tr('This method is ready. Open it to continue.'))}</span></p>${recGroup('', [recCell(recMethodLabel(id), '', { icon: id === 'voice' ? 'microphone' : 'doc.text', action: 'rec-method:' + id })])}`;
-  const fixes = { route: [recCell(esc(msg('recChooseRoute')), '', { raw: true, icon: 'slider.horizontal.3', action: 'rec-fix:route' })], settings: [recCell('Open Settings', '', { icon: 'gearshape', action: 'st-na:Open Settings' }), recCell('Type instead', '', { icon: 'doc.text', action: 'rec-fix:type' })], type: [recCell('Type instead', '', { icon: 'doc.text', action: 'rec-fix:type' })] }[s.fix];
+  const fixes = { route: [recCell(esc(msg('recChooseRoute')), '', { raw: true, icon: 'slider.horizontal.3', action: 'rec-fix:route' })], settings: [recCell('Open Settings', '', { icon: 'gearshape', action: 'st-na:Open Settings' }), recCell('Type instead', '', { icon: 'doc.text', action: ask ? 'rec-ask-type' : 'rec-fix:type' })], type: [recCell('Type instead', '', { icon: 'doc.text', action: ask ? 'rec-ask-type' : 'rec-fix:type' })] }[s.fix]; /* AV-09 */
   const ways = [recCell('Open the form', '', { icon: 'square.and.pencil', action: 'entry:Expense' })];
   if (recMethodState(other).ok && !(id === 'voice' && s.fix !== 'route')) ways.push(recCell(recMethodLabel(other), '', { icon: other === 'voice' ? 'microphone' : 'doc.text', action: 'rec-method:' + other }));
   if (id === 'file' && !isReadOnly()) ways.push(recCell('Import a bank file', '', { icon: 'tray.and.arrow.down', action: 'rec-import-open' })); /* S8: a bank file needs no AI route */
-  return `<p class="rec-why-text" role="status">${sf('exclamationmark.circle')}<span>${esc(id === 'file' ? recRxReason(s.key, 'file') : tr(s.reason))}</span></p>${recGroup('', fixes)}${recGroup(esc(tr('Other ways to add')), ways)}`;
+  return `<p class="rec-why-text" role="status">${sf('exclamationmark.circle')}<span>${esc(id === 'file' ? recRxReason(s.key, 'file') : tr(s.reason))}</span></p>${recGroup('', fixes)}${ask ? '' /* AV-09: the other ways add records */ : recGroup(esc(tr('Other ways to add')), ways)}`;
 }
-function recOpenWhy(id, el) { showSheet(() => recMethodLabel(id), () => recWhyBody(id), true, el, { key: 'rec:why' }); }
+function recOpenWhy(id, el, ask = false) { showSheet(() => ask ? 'Ask by voice' : recMethodLabel(id), () => recWhyBody(id, ask), true, el, { key: 'rec:why' }); } /* AV-09 */
 function recSwapSheet(key, title, body, parent) { /* the same dialog shows another level, with its own Back target */
   UI.sheet = { title, body, parent, raw: false, key, nav: undefined, safe: true }; render(); document.querySelector('[role="dialog"]')?.focus();
 }
@@ -11128,7 +11146,7 @@ function recSwapSheet(key, title, body, parent) { /* the same dialog shows anoth
 const recAiNew = (source) => ({ source, text: '', note: '', phase: source === 'voice' ? 'voice' : 'text', runId: 0, timer: 0, cards: [], unparsed: [], undo: -1, sheet: null, parent: null, invalid: false });
 function recAiLevel() { for (let s = UI.sheet; s; s = s.parent && s.parent.sheet) if (s.key && REC_AI_KEYS.includes(s.key)) return s.key; return ''; }
 function recAiActive() { const a = REC.ai; if (!a || !recAiLevel()) return false; if (a.phase === 'voice') return false; if (recIsRx(a)) return a.phase === 'review' && recLive(a).length > 0; /* S7: only a review that holds cards asks first */ if (a.phase === 'text') return !!a.text.trim(); return true; }
-const recAiTitle = () => { const a = REC.ai; if (recIsRx(a)) return a.phase === 'review' || a.phase === 'none' ? (a.source === 'receipt' ? 'Review receipt' : 'Review file') : a.phase === 'crop' ? 'Crop receipt' : a.source === 'receipt' ? 'Receipt or photo' : 'File import'; /* S7 */ return !a ? 'Add' : a.phase === 'review' ? 'Review drafts' : a.source === 'voice' ? 'Voice' : 'Text card'; };
+const recAiTitle = () => { const a = REC.ai; if (recIsRx(a)) return a.phase === 'review' || a.phase === 'none' ? (a.source === 'receipt' ? 'Review receipt' : 'Review file') : a.phase === 'crop' ? 'Crop receipt' : a.source === 'receipt' ? 'Receipt or photo' : 'File import'; /* S7 */ return !a ? 'Add' : a.phase === 'review' ? 'Review drafts' : a.ask ? 'Ask by voice' /* AV-09 */ : a.source === 'voice' ? 'Voice' : 'Text card'; };
 function recAiBody() { const a = REC.ai; if (!a) return `<p class="rec-ctx">${esc(tr('Nothing is open.'))}</p>`; return (REC_RX_BODIES[a.source] && REC_RX_BODIES[a.source][a.phase] || { voice: recVoiceBody, text: recTextBody, run: recRunBody, review: recReviewBody, none: recNoneBody }[a.phase])(); }
 const REC_AI_FOCUS = { run: '[data-action="rec-stop"]', review: '#rec-sum', none: '#rec-none', text: '#rec-text', voice: '#rec-voice-go' };
 function recAiPhase(phase, o = {}) { /* a new phase of the open AI sheet; it is drawn at once when the sheet is on screen */
@@ -11140,9 +11158,9 @@ function recAiPhase(phase, o = {}) { /* a new phase of the open AI sheet; it is 
     render(); const dlg = document.querySelector('[role="dialog"]'); (dlg && (dlg.querySelector(o.focus || REC_AI_FOCUS[phase]) || dlg))?.focus({ preventScroll: true });
   }
 }
-function recOpenAi(source, el) {
+function recOpenAi(source, el, ask = false) {
   UI.entry = null;
-  const a = REC.ai = recAiNew(source); REC.voice = source === 'voice' ? { sample: REC.panel.voice || (S.lang === 'ru' ? 3 : 1), state: 'idle', words: 0 } : null; /* the sample that speaks the language of the app */
+  const a = REC.ai = recAiNew(source); a.ask = ask; /* AV-09: a question from the Ask AI composer; the sheet asks and does not add */ REC.voice = source === 'voice' ? { sample: REC.panel.voice || (S.lang === 'ru' ? 3 : 1), state: 'idle', words: 0 } : null; /* the sample that speaks the language of the app */
   const cur = UI.sheet;
   if (cur && cur.key === 'rec:why') { recSwapSheet('rec:' + a.phase, recAiTitle, recAiBody, cur.parent); a.parent = cur.parent; }
   else { showSheet(recAiTitle, recAiBody, true, el, { key: 'rec:' + a.phase }); a.parent = UI.sheet.parent; }
@@ -11164,9 +11182,10 @@ function recTextBody() {
     : a.note === 'fail' ? recBanner(tr('Could not finish'), tr('The analysis did not finish. Nothing was saved. Your text is kept.'), [{ label: tr('Try again'), action: 'rec-retry' }, { label: tr('Open the form'), action: 'entry:Expense' }])
     : !st.ok ? recBanner(tr('Not available'), tr(st.reason), [{ label: tr('Choose a route'), action: 'rec-fix:route' }]) : '';
   const ph = 'coffee 4.50, taxi 12 yesterday, salary 2400 on the 25th';
-  return `${notice}<div class="rec-text${hiddenAmounts ? ' hid' : ''}"><textarea id="rec-text" class="rec-textarea" rows="6" maxlength="${REC_TEXT_MAX}" aria-label="${esc(tr('Describe your records'))}" aria-describedby="rec-why" placeholder="${esc(tr(ph))}"${a.invalid ? ' aria-invalid="true"' : ''}>${esc(a.text)}</textarea></div><div id="rec-count-box">${recCountMarkup(a)}</div>`
-    + (voice ? `<button type="button" class="rec-link" data-action="rec-voice-again">${esc(tr('Record again'))}</button>` : `<button type="button" class="rec-link" data-action="rec-text-example">${esc(tr('Try an example'))}</button>`)
-    + recPathMarkup(a.source) + `<p class="rec-ctx">${esc(recSavesTo())}</p>` + recDock(why, voice && ST.ai.route === 'device' && recHeardCount(a.text) ? tr('Analyze') + ' · ' + msg('recHeard', { count: recHeardCount(a.text) }) : tr('Analyze'), 'rec-analyze', !!why, 'rec-analyze'); /* AV-17: the dock counts the heard amounts the review will show */
+  const head = voice ? `<div class="rec-fhead"><span class="rec-fhead-label">${esc(tr('Transcript'))}</span><button type="button" class="rec-link" data-action="rec-voice-again">${esc(tr('Record again'))}</button></div>` : ''; /* AV-19: Record again trails a header row above the field */
+  return `${notice}${head}<div class="rec-text${hiddenAmounts ? ' hid' : ''}"><textarea id="rec-text" class="rec-textarea" rows="6" maxlength="${a.ask ? 200 /* AV-09: a spoken question is as long as a typed one */ : REC_TEXT_MAX}" aria-label="${esc(tr(a.ask ? 'Question' : 'Describe your records'))}" aria-describedby="rec-why" placeholder="${esc(tr(a.ask ? 'Ask about this scope' : ph))}"${a.invalid ? ' aria-invalid="true"' : ''}>${esc(a.text)}</textarea></div><div id="rec-count-box">${recCountMarkup(a)}</div>`
+    + (voice ? '' /* AV-19: Record again moved to the header row */ : `<button type="button" class="rec-link" data-action="rec-text-example">${esc(tr('Try an example'))}</button>`)
+    + (voice ? recPathCaption(a.source) /* AV-19: no Change route under the transcript */ : recPathMarkup(a.source)) + (a.ask ? '' /* AV-09: a question saves nothing */ : `<p class="rec-ctx">${esc(recSavesTo())}</p>`) + (a.ask ? recDock(why, tr('Ask'), 'rec-ask', !!why, 'rec-analyze') /* AV-09: Ask starts the question through aitStart */ : recDock(why, voice && ST.ai.route === 'device' && recHeardCount(a.text) ? tr('Analyze') + ' · ' + msg('recHeard', { count: recHeardCount(a.text) }) : tr('Analyze'), 'rec-analyze', !!why, 'rec-analyze')); /* AV-17: the dock counts the heard amounts the review will show; AV-09: a question has the Ask dock */
 }
 function recAiSoft() { /* typed text changes the count, the button, and its reason without a redraw */
   const a = REC.ai; if (!a || a.phase !== 'text') return;
@@ -11258,14 +11277,28 @@ function recDraftCard(c, i, cards) {
   const src = c.rc ? '' : `<p class="rec-src">${esc(tr('From:'))} “<mark class="rec-span">${esc(recMaskDigits(d.aiSpan || c.item.span.text))}</mark>”</p>`; /* S7: a receipt or a file shows its evidence instead */
   return `<div class="rec-card${c.checked && ok ? ' on' : ''}" data-i="${i}" role="group" aria-label="${esc(title)}"><div class="rec-card-head">${ck}<div class="rec-card-main"><div class="rec-type">${esc(tr(planned ? 'Planned payment' : d.kind))}</div><div class="rec-title">${esc(title)}</div><div class="rec-when">${when}</div></div><div class="rec-card-amt">${amt}</div></div>${planned ? `<p class="rec-planned">${esc(tr('Planned, not paid.'))}</p>` : ''}<div class="rec-card-meta">${catRow}${isX ? '' : `<span class="rec-acct">${esc(acctLabel(d.account))}</span>`}</div>${marksHtml}${badLine}${cands}${rule}${dupBlock}${src}${recRxCardExtra(c, i)}<div class="rec-card-acts"><button class="act-shape" type="button" data-action="rec-edit:${i}" aria-label="${esc(msg('recEditLabel', { title }))}">${esc(tr('Edit'))}</button><button class="act-shape" type="button" data-action="rec-remove:${i}" aria-label="${esc(msg('recRemoveLabel', { title }))}">${esc(tr('Remove'))}</button></div></div>`;
 }
+/* AV-21: the summary of the review as a summary sentence (DESIGN.md section 4). Up to three items are named with their amounts; more than three give the count, two names, and the rest, with no amounts, so a sentence never holds more than three figures. A card that needs a decision (unchecked, a missing amount, a duplicate) is counted but shows no amount, and hidden mode shows none. One chip names the category when every item shares it. */
+function recReviewSummary(live, sel, open) {
+  const n = live.length, picked = new Set(sel.map(([, i]) => i)), tail = open.length ? ' ' + msg('recSumRest', { rest: vs(open.length) }) : '';
+  if (!n) return msg('recSumNone') + tail;
+  const kinds = new Set(live.map(([c]) => c.d.kind)), kind = kinds.size === 1 && ['Expense', 'Income'].includes([...kinds][0]) ? [...kinds][0] : '';
+  const name = ([c, i]) => { const q = recParseAmount(c.d.amount, c.d.cur), show = n <= 3 && !hiddenAmounts && picked.has(i) && !q.error; return `<span class="nm">${esc(recCardTitle(c))}</span>${show ? ' ' + vs(esc(recFmt(q.minor, c.d.cur))) : ''}`; };
+  const cats = new Set(live.map(([c]) => (c.d.kind === 'Transfer' ? '' : c.d.cat))), cat = cats.size === 1 ? [...cats][0] : '';
+  const chipHtml = cat && cat !== 'income' ? (CAT[cat] ? echip(cat) : echip({ id: cat, name: recCatLabel(live[0][0].d) })).replace(/>\s+</g, '><') : '';
+  const end = chipHtml ? pn('.') : '.';
+  const where = !chipHtml ? '' : msg(n === 1 ? 'recSumIn' : n === 2 ? 'recSumBoth' : 'recSumAll', { chip: chipHtml });
+  const noun = L2([kind === 'Expense' ? ['expense', 'expenses'] : kind === 'Income' ? ['income', 'incomes'] : ['item', 'items'], kind === 'Expense' ? ['расход', 'расхода'] : kind === 'Income' ? ['доход', 'дохода'] : ['элемент', 'элемента']])[n === 1 ? 0 : 1];
+  const lead = n > 3 ? vs(esc(countText(n, 'item', 'items', 'элемент', 'элемента', 'элементов'))) : `${L2([['One', 'Two', 'Three'], ['Один', 'Два', 'Три']])[n - 1]} ${noun}`;
+  const [a, b, c] = live.slice(0, 3).map(name), names = n === 1 ? a : n === 2 ? msg('recSumNames2', { a, b }) : n === 3 ? msg('recSumNames3', { a, b, c }) : msg('recSumMore', { a, b, rest: vs(n - 2) });
+  return `${lead}: ${names}${where}${end}${tail}`;
+}
 function recReviewBody() {
   const a = REC.ai, live = recLive(a), n = live.length, ok = live.filter(([c, i]) => recCardOk(a.cards, i)), sel = live.filter(([c, i]) => c.checked && recCardOk(a.cards, i)), need = n - ok.length;
-  const open = a.unparsed.filter((u) => !u.ignored), count = countText(n, 'item', 'items', 'элемент', 'элемента', 'элементов');
-  const sum = open.length ? msg('recFoundSome', { count, rest: open.length }) : msg('recFound', { count });
+  const open = a.unparsed.filter((u) => !u.ignored), sum = recReviewSummary(live, sel, open); /* AV-21: a sentence, not a header */
   const unparsed = open.length ? `<div class="rec-unparsed" role="group" aria-label="${esc(tr('Not understood'))}"><p class="rec-un-h">${sf('exclamationmark.triangle')}<b>${esc(tr('Not understood'))}</b></p>${a.unparsed.map((u, k) => u.ignored ? '' : `<div class="rec-un"><p>“${esc(recMaskDigits(u.span))}”</p><div class="acts"><button class="act-shape" type="button" data-action="rec-manual:${k}">${esc(tr('Add manually'))}</button><button class="act-shape" type="button" data-action="rec-ignore:${k}">${esc(tr('Ignore'))}</button></div></div>`).join('')}</div>` : '';
   const undo = a.undo >= 0 && a.cards[a.undo] && a.cards[a.undo].removed ? `<div class="rec-removed" role="status"><span>${esc(msg('recRemoved', { title: recCardTitle(a.cards[a.undo]) }))}</span><button class="act-shape" type="button" data-action="rec-undo:${a.undo}">${esc(tr('Undo'))}</button></div>` : '';
   const why = recReviewReason(a, sel, live);
-  return `<p class="rec-sum" id="rec-sum" tabindex="-1" role="status">${esc(sum)}</p><p class="rec-legend">${esc(tr('A mark asks you to check a value. Nothing is saved until you choose Save selected.'))}</p>${unparsed}<div class="rec-selbar"><span id="rec-selected" role="status">${esc(msg('recSelected', { k: sel.length, n }))}</span><span class="acts">${sel.length < ok.length ? `<button class="act-shape" type="button" data-action="rec-accept-all">${esc(tr('Select all'))}</button>` : ''}${sel.length ? `<button class="act-shape" type="button" data-action="rec-select-none">${esc(tr('Select none'))}</button>` : ''}</span></div>${need ? `<p class="rec-need" id="rec-need" role="status">${esc(msg('recNeed', { n: need }))}</p>` : ''}${live.map(([c, i]) => recDraftCard(c, i, a.cards)).join('')}${undo}${recDock(why, msg('recSaveSel', { k: sel.length }), 'rec-save-selected', !!why, 'rec-save-selected')}`;
+  return `<p class="rec-sum rec-sumsent sent" id="rec-sum" tabindex="-1" role="status">${sum}</p><p class="rec-legend">${esc(tr('A mark asks you to check a value. Nothing is saved until you choose Save selected.'))}</p>${unparsed}<div class="rec-selbar"><span id="rec-selected" role="status">${esc(msg('recSelected', { k: sel.length, n }))}</span><span class="acts">${sel.length < ok.length ? `<button class="act-shape" type="button" data-action="rec-accept-all">${esc(tr('Select all'))}</button>` : ''}${sel.length ? `<button class="act-shape" type="button" data-action="rec-select-none">${esc(tr('Select none'))}</button>` : ''}</span></div>${need ? `<p class="rec-need" id="rec-need" role="status">${esc(msg('recNeed', { n: need }))}</p>` : ''}${live.map(([c, i]) => recDraftCard(c, i, a.cards)).join('')}${undo}${recDock(why, msg('recSaveSel', { k: sel.length }), 'rec-save-selected', !!why, 'rec-save-selected')}`; /* AV-21: the summary is a sentence */
 }
 function recReviewReason(a, sel, live) {
   if (sel.length) return '';
@@ -11326,7 +11359,7 @@ function recVoiceBody() {
   const st = recMethodState('voice');
   const notice = !st.ok ? recBanner(tr('Not available'), tr(st.reason), [{ label: tr('Choose a route'), action: 'rec-fix:route' }]) : '';
   const dock = listening ? recDock('', tr('Stop'), 'rec-voice-stop', false, 'rec-voice-go') : recDock(st.ok ? '' : tr(st.reason), tr('Start'), 'rec-voice-start', !st.ok, 'rec-voice-go');
-  return `${notice}${listening ? '' : recPathMarkup('voice')}<div class="rec-voice">${disc}</div><p class="rec-ctx">${esc(recSavesTo())}</p>${dock}`; /* the sentence that plays is a review input (the Voice sample panel row) */
+  return `${notice}${listening ? '' : recPathMarkup('voice')}<div class="rec-voice">${disc}</div>${a.ask ? '' /* AV-09: a question saves nothing */ : `<p class="rec-ctx">${esc(recSavesTo())}</p>`}${dock}`; /* the sentence that plays is a review input (the Voice sample panel row) */
 }
 function recVoiceStart() {
   const a = REC.ai, v = REC.voice; if (!a || !v || a.phase !== 'voice' || v.state === 'listening') return;
@@ -11341,6 +11374,7 @@ function recVoiceTick() { const v = REC.voice; if (!v) return; clearTimeout(v.ti
 /* AV-17: while listening on the device route, candidate amounts and date words are marked as heard; no card, no claim, the review decides (owner decision 2026-10-17). A cloud route and hidden mode show plain text. */
 const REC_HEARD = /(?<![\p{L}\d])(?:\d+(?:[.,]\d+)?|today|yesterday|tomorrow|сегодня|вчера|завтра)(?![\p{L}\d])/giu, REC_HEARD_AMOUNT = /(?<![\p{L}\d])\d+(?:[.,]\d+)?(?![\p{L}\d])/gu;
 const recHeardMarkup = (text) => { const safe = esc(recMaskDigits(text)); return hiddenAmounts || ST.ai.route !== 'device' ? safe : safe.replace(REC_HEARD, (m) => `<mark class="rec-heard">${m}</mark>`); };
+Object.assign(RU_COPY, { 'Ask by voice': 'Спросить голосом', 'Ask': 'Спросить' }); /* AV-09 */
 const recHeardCount = (text) => (String(text || '').match(REC_HEARD_AMOUNT) || []).length;
 function recVoiceLevel() { const v = REC.voice; if (!v || v.state !== 'listening' || !v.heardAt) return 0; return Math.max(0, 1 - (Date.now() - v.heardAt) / 600); } /* AV-16: 0 to 1; the mockup follows the word cadence of the script, native follows the speech capture level */
 function recVoiceAdvance(n) { /* the transcript shows n more words; when the script ends, listening ends */
@@ -11478,9 +11512,16 @@ Object.assign(ACTION_HANDLERS, {
   'rec-voice-open': (_a, el) => ACTION_HANDLERS['rec-method']('voice', el),
   'rec-voice-start': () => recVoiceStart(),
   'rec-voice-stop': () => { const v = REC.voice; if (v && v.state === 'listening') recVoiceFinish(); },
+  'rec-ask': (_a, el) => { /* AV-09: Ask closes the sheet and starts the question through the one entry of a typed question; the cloud route then opens the Review request, the device route runs; no draft and no record */
+    const a = REC.ai; if (!a || !a.ask || a.phase !== 'text') return;
+    const why = recAnalyzeReason(a), f = document.getElementById('rec-text');
+    if (why) { a.invalid = true; f?.setAttribute('aria-invalid', 'true'); f?.focus(); return; }
+    const question = a.text.trim(); REC.ai = null; REC.voice = null; closeSheet(true); aitStart(question, el, true); if (!UI.sheet) aitComposer();
+  },
+  'rec-ask-type': () => { REC.ai = null; REC.voice = null; closeSheet(true); aitComposer(); }, /* AV-09: Type instead returns to the composer */
   'rec-voice-again': () => { const a = REC.ai, v = REC.voice; if (!a || !v) return; v.state = 'idle'; v.words = 0; a.text = ''; a.note = ''; recAiPhase('voice'); },
   'rec-mic-allow': () => { REC.panel.mic = 'allowed'; if (UI.sheet) UI.sheet.ask = null; render(); recVoiceStart(); },
-  'rec-mic-deny': () => { REC.panel.mic = 'denied'; const a = REC.ai; if (UI.sheet) UI.sheet.ask = null; recSwapSheet('rec:why', () => recMethodLabel('voice'), () => recWhyBody('voice'), a ? a.parent : null); },
+  'rec-mic-deny': () => { REC.panel.mic = 'denied'; const a = REC.ai; if (UI.sheet) UI.sheet.ask = null; recSwapSheet('rec:why', () => a && a.ask ? 'Ask by voice' : recMethodLabel('voice'), () => recWhyBody('voice', !!(a && a.ask)), a ? a.parent : null); }, /* AV-09: a denied question keeps the question explanation */
   'rec-drafts-all': (_a, el) => recOpen('drafts', () => 'Drafts', recDraftsBody, el),
   'rec-recent': (i, el) => {
     const r = recRecents()[+i]; if (!r || isReadOnly()) return;
@@ -11507,7 +11548,10 @@ Object.assign(MESSAGES, {
   recSendTitle: ['Review the data to send', 'Проверьте данные перед отправкой'], /* a level title, not the Settings row that shares the English words */
   recChooseRoute: ['Choose a route', 'Выбрать маршрут'],
   recNotSentRx: ['Not sent: account numbers, other spaces, and your records', 'Не отправляются: номера счетов, другие пространства и ваши операции'], /* the image or the file text is what is sent, so attachments are not the exclusion */
-  recFound: ['Found {count} in your text', 'В тексте найдено: {count}'],
+  recSumNone: ['No drafts left.', 'Черновиков не осталось.'], /* AV-21: the summary sentence of the review and its parts */
+  recSumIn: [' in {chip}', ' в {chip}'], recSumBoth: [', both {chip}', ', оба в {chip}'], recSumAll: [', all {chip}', ', все в {chip}'],
+  recSumNames2: ['{a} and {b}', '{a} и {b}'], recSumNames3: ['{a}, {b}, and {c}', '{a}, {b} и {c}'], recSumMore: ['{a}, {b}, and {rest} more', '{a}, {b} и ещё {rest}'],
+  recSumRest: ['{rest} not understood.', 'Не распознано: {rest}.'],
   recFoundSome: ['{count} found, {rest} not understood', 'Найдено: {count}, не распознано: {rest}'],
   recSelected: ['Selected {k} of {n}', 'Выбрано {k} из {n}'],
   recNeed: ['{n} need review', 'Нужно проверить: {n}'],
@@ -11557,7 +11601,7 @@ Object.entries({
   'Your drafts are kept. Nothing was added. Try again.': 'Черновики сохранены. Ничего не добавлено. Повторите попытку.',
   'Assumed. Confirm the due date.': 'Предположительно. Подтвердите срок.', 'Two categories fit.': 'Подходят две категории.', 'No category matched.': 'Категория не найдена.', 'No account matched the destination.': 'Счёт назначения не найден.',
   'A refund is saved as income here. Use the Refund type to link a purchase.': 'Здесь возврат сохраняется как доход. Чтобы привязать покупку, выберите тип «Возврат».', 'The repeat is not clear. Choose one.': 'Повтор не ясен. Выберите один.', 'A transfer uses the currency of the account.': 'Перевод идёт в валюте счёта.',
-  'Start': 'Начать', 'Tap to start': 'Нажмите, чтобы начать', 'your ChatGPT plan': 'ваш план ChatGPT', 'your API account': 'ваш API-аккаунт', 'your OpenRouter account': 'ваш аккаунт OpenRouter', 'Say what you paid, when, and how much': 'Скажите, что вы оплатили, когда и сколько', 'Elapsed time': 'Прошедшее время', 'Record again': 'Записать снова',
+  'Start': 'Начать', 'Tap to start': 'Нажмите, чтобы начать', 'your ChatGPT plan': 'ваш план ChatGPT', 'your API account': 'ваш API-аккаунт', 'your OpenRouter account': 'ваш аккаунт OpenRouter', 'Say what you paid, when, and how much': 'Скажите, что вы оплатили, когда и сколько', 'Elapsed time': 'Прошедшее время', 'Record again': 'Записать снова', 'Transcript': 'Расшифровка', /* AV-19 */
   'Allow Veyrandi to use the microphone?': 'Разрешить Veyrandi использовать микрофон?', 'Veyrandi uses the microphone only while you record.': 'Veyrandi использует микрофон, только пока вы записываете.', 'Allow': 'Разрешить', "Don't allow": 'Не разрешать',
   'Nothing is open.': 'Ничего не открыто.', 'Planned, not paid.': 'Запланировано, не оплачено.', 'Repeat not set': 'Повтор не выбран', 'Choose repeat': 'Выбрать повтор',
   'Text': 'Текст',
@@ -13776,7 +13820,17 @@ function recRxFailBody() {
 }
 function recRxRunBody() {
   const a = REC.ai, rcpt = a.source === 'receipt', name = rcpt ? REC_RX_SAMPLES[a.rcpt.sample].file : a.rcpt.file.name, what = tr(rcpt ? 'Reading the receipt' : 'Reading the file');
-  return `<div class="rec-run" role="status">${orbCanvas('searching')}<span>${esc(what)}</span></div><div class="rec-sendtext">${esc(name)}</div><button type="button" class="rec-stop" data-action="rec-stop">${recGlyph('stop')}<span>${esc(tr('Stop'))}</span></button>`;
+  /* owner decision 2026-10-17 (DESIGN.md section 10): a document run shows the scan sweep on the document instead of the orb; the Text card and Voice keep the orb (AV-01: one indicator). Reduce Motion keeps the band still at 40 %. */
+  const doc = rcpt ? recRxSketch(a.rcpt.sample) : `<div class="rec-doc"><i class="t"></i><i class="m"></i><i></i><i class="s"></i><i class="m"></i><i></i></div>`;
+  return `<div class="rec-scan" aria-hidden="true">${doc}<i class="rec-sweep${prefersReducedMotion() ? ' still' : ''}"></i></div><div class="rec-run" role="status"><span>${esc(what)}</span></div><div class="rec-sendtext">${esc(name)}</div><button type="button" class="rec-stop" data-action="rec-stop">${recGlyph('stop')}<span>${esc(tr('Stop'))}</span></button>`;
+}
+/* The band crosses the document in 1.2 s and repeats while the run phase is drawn; the next render (the result, a failure, Stop) cancels it through moCancel. A still band (Reduce Motion) and the Node harness start nothing. */
+function recSweepMount() {
+  const band = document.querySelector('.preview-sheet .rec-sweep:not(.still)');
+  if (!band || typeof band.animate !== 'function' || !band.parentElement?.getBoundingClientRect) return;
+  const travel = band.parentElement.getBoundingClientRect().height + 24;
+  const run = band.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${travel.toFixed(1)}px)` }], { duration: 1200, iterations: Infinity, easing: 'linear' });
+  MO.running.add(run);
 }
 function recRxSendBody() {
   const a = REC.ai, r = ST.ai.route, rcpt = a.source === 'receipt', name = rcpt ? REC_RX_SAMPLES[a.rcpt.sample].file : a.rcpt.file.name;
@@ -19544,10 +19598,10 @@ function aitReviewBody() {
       stCell('Highest output cost', { value: esc(hid ? tr('Amounts are hidden') : aitCostText(est.outCost, 'upto')) }),
       stCell('Price list', { sub: esc(tr('Price list dated 24 Sep 2026')) }),
     ], { foot: esc(tr('An estimate, not a quote. Stopping does not undo work the provider already did.')) });
-  const foot = `<p class="help st-foot">${esc(tr('Veyrandi never switches to another route or provider by itself.'))}</p>`;
+  /* AV-12: the sheet has no standalone route sentence; the intro and the Choose another route cell carry the meaning, and the Settings route group keeps the promise */
   const other = recGroup('', [stCell('Choose another route', { cls: 'action', action: 'st-page:ai' })]); /* a separate action; nothing switches by itself */
   const reason = aitSendWhy();
-  return intro + env + where + question + scope + sent + notSent + cost + foot + other + recDock(reason, tr('Send'), 'ait-send', !!reason, 'ait-send-btn');
+  return intro + env + where + question + scope + sent + notSent + cost + other + recDock(reason, tr('Send'), 'ait-send', !!reason, 'ait-send-btn'); /* AV-12: no foot sentence between Cost and the action */
 }
 function aitEnvelope(sc, route) { /* one sentence, a Sent and Not sent ledger, and the share of data kinds on a neutral track (DESIGN.md signature move 1) */
   const li = (t) => `<li>${esc(t)}</li>`;
@@ -19694,7 +19748,7 @@ function aitFailureBlock(run) {
   const acts = { rate: attempt < 2 ? [['Try again', 'ait-retry']] : [['Choose another route', 'ait-choose-route']], credit: [['Choose another route', 'ait-choose-route']], key: [['Replace the key', 'st-page:ai']], timeout: [['Review and try again', 'ait-review-again']], offline: [['Review and try again', 'ait-review-again']] }[kind];
   const cloud = aitCloud(run ? run.route : ST.ai.route);
   const head = tr(title) + (attempt > 1 ? ' · ' + msg('aitAttempt', { n: attempt }) : '');
-  return aitPriorLines() + recBanner(head, tr(text) + (cloud ? ' ' + tr('Veyrandi did not switch routes.') : ''), acts.map(([label, action]) => ({ label: tr(label), action }))).replace('role="status"', 'role="alert"');
+  return aitPriorLines() + recBanner(head, tr(text) + (cloud && kind !== 'key' ? ' ' + tr('Veyrandi did not switch routes.') : '') /* AV-12: Replace the key offers no route action, so the banner keeps no route sentence */, acts.map(([label, action]) => ({ label: tr(label), action }))).replace('role="status"', 'role="alert"');
 }
 function aitCanceledBlock() {
   const run = AIR.run, charge = run && run.stopped && run.sent && aitCloud(run.route);
@@ -19727,6 +19781,7 @@ Object.assign(MESSAGES, {
   aiSugTopHidden: ['Why is {category} my largest category?', 'Почему {category} моя крупнейшая категория?'],
   aiSugSubs: ['What do my subscriptions cost a month ({amount})?', 'Сколько стоят мои подписки в месяц ({amount})?'],
   aiSugSubsHidden: ['What do my subscriptions cost a month?', 'Сколько стоят мои подписки в месяц?'],
+  aiRunsLink: ['Analysis runs \u00b7 {count}', 'Запуски анализа \u00b7 {count}'], /* AV-10: the lead link to the runs page; the Settings AI page keeps its own Analysis runs row */
 });
 function aiPage() {
   const st = UI.aiState, run = AIR.run, route = ST.ai.route, off = route === 'off';
@@ -19748,7 +19803,8 @@ function aiPage() {
     : st === 'unavailable' ? aitUnavailableBlock()
     : anAiStateBlock();
   const readyLine = route === 'device' && aitReady() && (AIR.readyNote || st === 'unavailable') ? `<p class="private-note" role="status">${esc(tr('Ready on this iPhone.'))}</p>` : '';
-  const composer = `<div class="aicomp"><div><input id="ai-query" type="text" maxlength="200" value="${esc(UI.aiQuery)}" placeholder="${esc(tr('Ask about this scope'))}" aria-label="${esc(tr('Question'))}" enterkeyhint="send" autocomplete="off"><button type="button" class="aisend" data-action="ai-submit" aria-label="${esc(tr('Send'))}"><span>${sf('arrow.up')}</span></button></div></div>`;
+  const mic = `<button type="button" class="aimic" data-action="ai-voice" aria-label="${esc(tr('Ask by voice'))}">${sf('microphone')}</button>`; /* AV-09: before the send arrow; the Off route draws no composer, so no microphone */
+  const composer = `<div class="aicomp"><div><input id="ai-query" type="text" maxlength="200" value="${esc(UI.aiQuery)}" placeholder="${esc(tr('Ask about this scope'))}" aria-label="${esc(tr('Question'))}" enterkeyhint="send" autocomplete="off">${mic}<button type="button" class="aisend" data-action="ai-submit" aria-label="${esc(tr('Send'))}"><span>${sf('arrow.up')}</span></button></div></div>`;
   const choose = `<p>${tr("Choose a route in Settings to ask a question.")}</p>${actionButton('Choose a route', 'st-page:ai')}`;
   /* the offline Thinking Orbs processing example is a review aid: the review panel starts it (Processing example › Start example), so the app layer shows no demo control (docs/design/AGENTS.md Layers) */
   return `${lead}<div class="page ai-page">${off ? choose : ''}${bubble}${orbStatus()}${body}${deviceOff ? aitDeviceBlock() : readyLine}${off ? '' : composer}</div>`;
@@ -19891,7 +19947,7 @@ Object.entries({
 /* /LANE:ai-trust JS */
 /* LANE:ai-evidence JS (owned by the ai-evidence lane: the scope of an Ask AI request (period, spaces, currency, domains), the data that is left out, and the evidence-linked answer with its claims, assumptions, warnings, coverage and model identity; keep this block in place) */
 /* ===== Ask AI evidence (F-161, F-162, F-164, F-165, F-182). The answer is calculated from the records and the stores in integer minor units. No model text is generated: the fixture model only says numbers, and the calculation decides what is shown. ===== */
-const AIE = { seq: 0, cover: false, note: '', shownProvenance: new Set() };
+const AIE = { seq: 0, cover: false, note: '', shownProvenance: new Set(), cites: new Set() }; /* AV-08: the claims whose source rows are open under them; presentation state, not part of a result, and reset when a new answer arrives */
 const AIE_PERIODS = {
   week: { from: '2026-09-21', to: REC_TODAY, days: 4, of: 7, opt: 'This week so far' },
   month: { from: '2026-09-01', to: REC_TODAY, days: 24, of: 30, opt: 'This month so far' },
@@ -19918,8 +19974,8 @@ function aieNorm(raw) { /* a scope with only valid parts and a stable key; at le
 AIR.scope = aieNorm(aieDefaultScope()); AIR.scopeSpace = ST.space; AIR.scopeDraft = null; AIR.result = null; AIR.model = 'matches';
 const aieScope = () => { if (AIR.scopeSpace !== ST.space) { AIR.scope = aieDefaultScope(); AIR.scopeSpace = ST.space; } return aieNorm(AIR.scope); }; /* a space switch gives the new space its own default scope, computed after ST.space changes */
 const aieKey = (sc = aieScope()) => sc.key;
-P1_RESET.push(() => { AIR.scope = aieNorm(aieDefaultScope()); AIR.scopeSpace = ST.space; AIR.scopeDraft = null; AIR.result = null; AIE.cover = false; AIE.note = ''; });
-P1_RESET_TRANSIENT.push(() => { AIR.scopeDraft = null; AIR.result = null; AIE.cover = false; AIE.note = ''; });
+P1_RESET.push(() => { AIR.scope = aieNorm(aieDefaultScope()); AIR.scopeSpace = ST.space; AIR.scopeDraft = null; AIR.result = null; AIE.cover = false; AIE.note = ''; AIE.cites.clear(); }); /* AV-08 */
+P1_RESET_TRANSIENT.push(() => { AIR.scopeDraft = null; AIR.result = null; AIE.cover = false; AIE.note = ''; AIE.cites.clear(); }); /* AV-08 */
 const aieLargePrev = recLarge;
 recLarge = (sheet) => sheet.key === 'aie:scope' || sheet.key === 'aie:evidence' || aieLargePrev(sheet);
 const aieOwn = (sp) => sp.id === 'personal' && !stFresh(sp); /* only the Personal demo ledger has the fixture records, budget, subscriptions and plans */
@@ -20073,12 +20129,12 @@ function aieAnswer(scope, run, prior = null) {
 }
 aitMake = ((prev) => (q, attempt, outcome, force) => { /* a run keeps the scope it started with */
   const run = prev(q, attempt, outcome, force), sc = aieClone(aieScope());
-  run.scope = sc; run.scopeKey = sc.key; AIR.result = null; AIE.cover = false;
+  run.scope = sc; run.scopeKey = sc.key; AIR.result = null; AIE.cover = false; AIE.cites.clear(); /* AV-08: a new run starts with every citation closed */
   return run;
 })(aitMake);
 aitDeliver = ((prev) => (id, terminal, kind = '', draw = true) => { /* the answer is calculated when the run is delivered */
   const run = AIR.run;
-  if (terminal === 'answered' && run && run.id === id && aitAlive(id) && !/move|перенес/i.test(run.q)) { AIR.result = aieAnswer(run.scope || aieClone(aieScope()), run); AIE.cover = false; }
+  if (terminal === 'answered' && run && run.id === id && aitAlive(id) && !/move|перенес/i.test(run.q)) { AIR.result = aieAnswer(run.scope || aieClone(aieScope()), run); AIE.cover = false; AIE.cites.clear(); /* AV-08: the new answer starts with every citation closed */ }
   return prev(id, terminal, kind, draw);
 })(aitDeliver);
 function aieShown() { /* the result of the run that is shown, or a fresh calculation for the answer without a run */
@@ -20097,10 +20153,10 @@ function aieStrip(r, hide) {
   const total = r.cats.reduce((s, [, v]) => s + v, 0);
   return `<div class="strip" aria-hidden="true">${r.cats.map(([id, value], i) => `<i style="flex:${value};${cc(id)}">${i === 0 ? categoryStripLabel(id, value, total, r.cats.length) : ''}</i>`).join('')}</div>${categoryBasis()}`;
 }
-function aieClaim(c) {
+function aieClaim(c, n, r) { /* AV-08: n is the citation number, r the shown result */
   if (c.status === 'withheld') return '';
-  const fixed = c.status === 'corrected';
-  return `<div class="aie-claim" data-claim="${esc(c.id)}"><p class="aitxt">${esc(c.text)}</p><button type="button" class="aipill cite" data-action="aie-evidence:${esc(c.id)}" aria-label="${esc(tr('Evidence') + ': ' + c.text)}"><span class="vh">${esc(tr('Evidence'))}</span></button>${fixed ? `<p class="aie-note"><span class="aie-chip">${esc(tr('Corrected'))}</span>${esc(msg('aieCorrected', { said: recFmt(c.said, c.cur), value: (c.approx && !hiddenAmounts ? '≈\u00a0' : '') + recFmt(c.value, c.cur) }))}</p>` : ''}</div>`; /* AS-27: a numbered citation after the claim (the number is a CSS counter), not an Evidence row under it */
+  const fixed = c.status === 'corrected', open = AIE.cites.has(c.id);
+  return `<div class="aie-claim" data-claim="${esc(c.id)}"><p class="aitxt">${esc(c.text)}</p><button type="button" class="aipill cite" data-action="aie-cite:${esc(c.id)}" aria-expanded="${open}"${open ? ` aria-controls="aie-cite-${esc(c.id)}"` : ''} aria-label="${esc(tr('Evidence') + ': ' + c.text)}">${chip(c.kind === 'rank' && CAT[c.category] ? c.category : 'uncat', String(n))}</button>${fixed ? `<p class="aie-note"><span class="aie-chip">${esc(tr('Corrected'))}</span>${esc(msg('aieCorrected', { said: recFmt(c.said, c.cur), value: (c.approx && !hiddenAmounts ? '≈\u00a0' : '') + recFmt(c.value, c.cur) }))}</p>` : ''}${open ? aieCiteRows(c, r) : ''}</div>`; /* AS-27: a citation after the claim, not an Evidence row under it; AV-08: the citation is a numbered chip that expands the top source rows under the claim */
 }
 function aieCoverage(r) {
   const cov = r.coverage, state = { included: 'Included', empty: 'Included, no data', off: 'Not selected', preview: 'Not available yet' };
@@ -20118,7 +20174,7 @@ function anAiAnswer() { /* replaces the single fixture sentence: claims with evi
   const shown = r.claims.filter((c) => c.status !== 'withheld');
   const text = hid ? `<p class="aitxt">${esc(tr('Amounts are hidden. Financial details and derived facts are hidden too.'))}</p>`
     : !r.claims.length ? `<p class="aitxt">${esc(tr('No recorded expense in this scope.'))}</p>`
-    : shown.map(aieClaim).join('') + (withheld ? `<p class="aitxt aie-withheld">${esc(tr('This number could not be checked, so it is not shown.'))}</p>` : '');
+    : shown.map((c, i) => aieClaim(c, i + 1, r)).join('') + (withheld ? `<p class="aitxt aie-withheld">${esc(tr('This number could not be checked, so it is not shown.'))}</p>` : ''); /* AV-08: each claim carries its citation number */
   const warn = r.warnings.map((w) => `<p class="aie-warn">${sf('exclamationmark.triangle')}<span>${esc(w.text)}</span></p>`).join('');
   const fixed = shown.some((c) => c.status === 'corrected'), route = r.model.route, where = route === 'device' ? tr('On this iPhone') : ST_RECIPIENT[route] || ''; /* AV-05: the provenance footer, the glanceable form of the source and identity lines behind Details */
   const hasProvenance = r.claims.length && !withheldAll(r), drawn = AIE.shownProvenance.has(r.id);
@@ -20128,24 +20184,29 @@ function anAiAnswer() { /* replaces the single fixture sentence: claims with evi
   const source = hid || !r.count ? `<p class="aisrc"><b>${esc(label)}</b></p>` : `<p class="aisrc"><b>${esc(label)}</b> · ${esc(msg('aieSource', { count: anRecords(r.count) }))}</p>`;
   const who = `<p class="aisrc">${esc(msg('aieIdentity', { identity: r.model.identity }))}</p><p class="aisrc">${esc(msg('aieCalculated', { cutoff: r.cutoff }))}</p>`;
   const pill = hid || !r.count ? '' : `<button type="button" class="aipill act-shape" data-action="ai-records">${esc(tr('Show records'))}</button>`;
-  return `${stale}<section class="aians" aria-label="${esc(label)}">${aieStrip(r, hid)}${text}${warn}${prov}${cover}<div class="aie-meta" id="aie-meta"${AIE.cover ? '' : ' hidden'}>${AIE.cover ? aieCoverage(r) : ''}${source}${who}${pill}</div></section>`;
+  return `${stale}<section class="aians" aria-label="${esc(label)}">${text}${warn}${prov}${cover}<div class="aie-meta" id="aie-meta"${AIE.cover ? '' : ' hidden'}>${AIE.cover ? aieCoverage(r) : ''}${source}${who}${pill}</div></section>`; /* AV-07: no share strip in the card; AV-08: the claims carry the citation chips */
 }
 
 /* ----- the evidence sheet and the records of the scope ----- */
 const aieRecordRow = (r) => { const here = r.space === ST.space; /* the record page opens only the records of the open space, so a row of another space names its space and is not a control */ return row({ lead: glyph(r.category), t: esc(r.title), s: `${esc(categoryName(r.category))} · ${esc(recordDate(r.date))}${here ? '' : ' · ' + esc(aieSpaceName(r.space))}`, amt: esc(recFmt(r.amountMinor, r.cur)), amtCls: r.amountMinor > 0 ? 'pos' : '', ...(here ? { route: 'record:' + r.id } : { chev: false }) }); };
-function aieSources(c, r) { /* the rows captured with the claim */
+function aieSources(c, r, limit = Infinity) { /* the rows captured with the claim; AV-08: limit takes the first rows for the inline expansion, and the third item is the full count */
   const source = r.snapshot;
-  if (c.kind === 'total' || c.kind === 'rank') return [tr('Records'), `<div class="rows">${source.data.records.filter((x) => c.records.includes(x.id)).map(aieRecordRow).join('')}</div>`];
+  if (c.kind === 'total' || c.kind === 'rank') { const recs = source.data.records.filter((x) => c.records.includes(x.id)); return [tr('Records'), `<div class="rows">${recs.slice(0, limit).map(aieRecordRow).join('')}</div>`, recs.length]; } /* AV-08 */
   const cells = c.kind === 'budget' ? source.envelopes.map((e) => recCell(esc(tr(e.n)), esc(msg('aieEnvelope', { spent: recFmt(Math.round(e.spent * 100), 'EUR'), limit: recFmt(Math.round(e.limit * 100), 'EUR') })), { raw: true, chev: false }))
     : c.kind === 'subs' ? source.subs.filter((x) => x.costed !== false).map((x) => recCell(x.n, esc(recFmt(Math.round(x.v * 100), 'EUR')), { raw: false, chev: false }))
     : [...source.upcoming.map((u) => recCell(u.n, esc(recFmt(Math.round(u.v * 100), 'EUR')), { chev: false, sub: esc(fixtureDate(`${u.d} ${u.mo}`)) })), source.plans.count ? recCell('Still to pay on plans', esc(recFmt(source.plans.unpaid, 'EUR')), { chev: false }) : ''].filter(Boolean);
-  return [c.kind === 'budget' ? tr('Budgets') : c.kind === 'subs' ? tr('Subscriptions') : tr('Planned payments and plans'), recGroup('', cells)];
+  return [c.kind === 'budget' ? tr('Budgets') : c.kind === 'subs' ? tr('Subscriptions') : tr('Planned payments and plans'), recGroup('', cells.slice(0, limit)), cells.length]; /* AV-08 */
+}
+function aieCiteRows(c, r) { /* AV-08: the top three source rows of a claim under it, and Show all, which opens the Evidence sheet */
+  const [, rows, count] = aieSources(c, r, 3);
+  return `<div class="aie-cite-rows" id="aie-cite-${esc(c.id)}">${rows}<button type="button" class="aipill aie-all" data-action="aie-evidence:${esc(c.id)}">${esc(msg('aieShowAll', { count }))}</button></div>`;
 }
 function aieEvidenceBody(id) {
   const r = aieShown(), c = r.claims.find((x) => x.id === id && x.status !== 'withheld'); if (!c) return '';
   const [head, rows] = aieSources(c, r);
+  const strip = c.kind === 'rank' && !hiddenAmounts ? aieStrip(r, false) : ''; /* AV-07, AV-08: the share strip of the category claim leads its Evidence sheet */
   const facts = recGroup('', [recCell('Period', esc(r.coverage.period.label), { chev: false }), recCell('Scope', esc(aieScopeText(r.scope)), { chev: false })]);
-  return `<p>${esc(tr(c.status === 'corrected' ? 'Corrected from your records' : 'Checked against your records'))}</p><p class="help">${esc(c.text)}</p>${facts}<p class="sh2" role="heading" aria-level="3">${esc(head)}</p>${rows}<p class="help">${esc(tr('Calculation reference') + ': ' + c.calc)}</p>`; /* the calculation id is a caption, not a row that looks like a control */
+  return `${strip}<p>${esc(tr(c.status === 'corrected' ? 'Corrected from your records' : 'Checked against your records'))}</p><p class="help">${esc(c.text)}</p>${facts}<p class="sh2" role="heading" aria-level="3">${esc(head)}</p>${rows}<p class="help">${esc(tr('Calculation reference') + ': ' + c.calc)}</p>`; /* the calculation id is a caption, not a row that looks like a control */
 }
 function aieRecordsSheet() { const r = aieShown(), recs = r.snapshot.data.records; showSheet(() => anRecords(recs.length), () => `<div class="rows">${recs.map(aieRecordRow).join('')}</div>`); }
 
@@ -20211,6 +20272,7 @@ Object.assign(ACTION_HANDLERS, {
   'aie-keep': () => { recAskClose('aie-scope-done'); },
   'aie-discard': () => { if (aieOpen()) aieLeave(); },
   'aie-evidence': (id, el) => { const r = aieShown(); if (!r.claims.some((c) => c.id === id && c.status !== 'withheld')) return; showSheet('Evidence', () => aieEvidenceBody(id), false, el, { key: 'aie:evidence' }); },
+  'aie-cite': (id) => { const r = aieShown(); if (hiddenAmounts || !r.claims.some((c) => c.id === id && c.status !== 'withheld')) return; if (!AIE.cites.delete(id)) AIE.cites.add(id); render(); document.querySelector(`[data-action="aie-cite:${id}"]`)?.focus({ preventScroll: true }); }, /* AV-08: the citation chip opens or closes the top source rows under its claim */
   'aie-coverage': () => { AIE.cover = !AIE.cover; render(); document.querySelector('[data-action="aie-coverage"]')?.focus({ preventScroll: true }); },
   'aie-ask-again': (_a, el) => { const q = (AIR.result && AIR.result.q) || UI.aiAsked; if (q) aitStart(q, el); },
 });
@@ -20243,6 +20305,7 @@ Object.assign(MESSAGES, {
   aieCalculated: ['Calculated {cutoff}', 'Рассчитано: {cutoff}'],
   aieChecked: ['Checked against {count} · {route}', 'Сверено с вашими операциями ({count}) · {route}'],
   aieCheckedCorrected: ['Checked and corrected against {count} · {route}', 'Сверено и исправлено по вашим операциям ({count}) · {route}'],
+  aieShowAll: ['Show all {count}', 'Показать все ({count})'], /* AV-08: opens the Evidence sheet from the rows under a claim */
   aieSource: ['Source: the {count} in this scope. No generated prediction or provider answer.', 'Источник: операции в этой области ({count}). Это не прогноз и не ответ поставщика ИИ.'],
   aieSpaceSent: ['Records of {space} are sent', 'Операции пространства «{space}» отправляются'],
 });
@@ -21956,7 +22019,7 @@ const axStartBase=aitStart;aitStart=(q,el,typed=false)=>{if(AIR.run&&!AIR.run.do
 const axSendWhyBase=aitSendWhy;aitSendWhy=()=>axEligibility()?tr(axEligibility()):axSendWhyBase();
 const axApprovalBase=aitApprovalGap;aitApprovalGap=(route=ST.ai.route)=>{const gap=axApprovalBase(route);if(gap)return gap;return AIR.approved?.profileSignature&&AIR.approved.profileSignature!==axSignature()?'profile':'';};
 const axReviewBase=aitReviewBody;aitReviewBody=()=>axReviewBase().replace(esc(tr(AIT_PAYER[ST.ai.route])),esc(tr(axProfile().payer==='application'?'App-funded provider account':AIT_PAYER[ST.ai.route]))).replace('<div class="rec-dock',`${recGroup(esc(tr('Selected profile and model')),[lfPair('Profile',esc(tr(axProfile().name))),lfPair('Workspace',esc(tr(axProfile().workspace))),lfPair('Model',esc(tr(axModel()?.name||'Model unavailable'))),lfPair('Payer',esc(tr(axProfile().payer))),lfPair('Recipient policy',esc(axProfile().recipient+(axProfile().upstream?' · '+axProfile().upstream:''))),lfPair('Catalog retrieved',esc(axProfile().validated))])}<div class="rec-dock`);
-const axPageBase=aiPage;aiPage=()=>{const base=axPageBase().replace('<div class="page ai-page">',`<div class="page ai-page">${AX.note?recBanner(tr(AX.note),tr('Your question is kept. No route was changed.'),[]):''}`),runs=axRuns().length?recGroup('',[stCell('Analysis runs',{value:String(axRuns().length),action:'ax-history'})]):'';return !runs?base:base.includes('<div class="aicomp">')?base.replace('<div class="aicomp">',`${runs}<div class="aicomp">`):base.replace(/<\/div>$/,`${runs}</div>`);};/* AS-3: the conversation leads; Model choice, Profile detail, Usage and limits, and Periodic reviews are the Settings AI page */
+const axPageBase=aiPage;aiPage=()=>{const base=axPageBase().replace('<div class="page ai-page">',`<div class="page ai-page">${AX.note?recBanner(tr(AX.note),tr('Your question is kept. No route was changed.'),[]):''}`),runs=axRuns().length?`<button type="button" class="ai-runs" data-action="ax-history">${esc(msg('aiRunsLink',{count:axRuns().length}))}</button>`:'';return !runs?base:base.replace('</div><div class="page ai-page">',`${runs}</div><div class="page ai-page">`);};/* AS-3: the conversation leads; Model choice, Profile detail, Usage and limits, and Periodic reviews are the Settings AI page. AV-10: the Analysis runs entry is a link in the lead under the route line, not a row between the conversation and the composer */
 function axSheet(title,body,key='ax:view'){stOpenSheet(()=>tr(title),body,null,key);}
 function axHistory(){return axRuns().length?recGroup('',axRuns().map(r=>stCell(hiddenAmounts?tr('Amounts are hidden'):r.question,{raw:true,value:esc(tr(r.status==='answered'?'Completed':r.status)),sub:esc(r.cutoff+' · '+tr(r.model?.name||'Model unavailable')),action:'ax-run:'+r.id}))):`<p>${esc(tr('No analysis runs yet'))}</p>`;}
 function axResultBody(r){if(!axCanSee(r)||r.trashed)return `<p>${esc(tr('Access changed'))}</p>`;const stale=axStale(r),text=r.result?hiddenAmounts?tr('Amounts are hidden'):aieAnswer(r.scope,r.run,r.result).claims.filter(c=>c.status!=='withheld').map(c=>c.text).join(' '):tr('No validated result');return recGroup('',[lfPair('Status',esc(tr(r.status==='answered'?'Completed':r.status))),lfPair('Input cutoff',esc(r.cutoff.replace('T',' · ')+' UTC')),lfPair('Conversation',esc(hiddenAmounts?tr('Amounts are hidden'):(AX.runs.find(x=>x.thread===r.thread)?.question||r.question))),lfPair('Selected data scope',esc(aieRange(r.scope.period).label+' · '+r.scope.spaces.map(id=>stName(stSpace(id))).join(', '))),lfPair('Profile',esc(tr(r.profile.name))),lfPair('Model',esc(tr(r.model?.name||'Model unavailable'))),lfPair('Payer',esc(tr({user:'User-funded',application:'App-funded',plan:'ChatGPT plan',device:'This device'}[r.profile.payer]||r.profile.payer))),lfPair('Recipient',esc(r.profile.recipient||tr('This device'))),lfPair('Freshness',esc(tr(stale?'Stale':'Current'))),stCell(text,{raw:true}),...(!stale?[stCell('Follow-up question',{action:'ax-follow:'+r.id})]:[stCell('Ask with current evidence',{action:'ax-new-thread:'+r.id})]),...(r.result?[stCell(r.saved?'Saved result':'Save result',{action:'ax-save:'+r.id}),stCell('Dismiss result',{action:'ax-dismiss:'+r.id}),stCell('Review result export',{action:'ax-export:'+r.id})]:[]),stCell('Delete local history',{action:'ax-delete:'+r.id})])+axChargeRows(r);}
