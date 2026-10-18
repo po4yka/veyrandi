@@ -1544,6 +1544,8 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .app.xl .preview-sheet .rec-lab,.app.xl .preview-sheet .cell .k small.err{font-size:16px}
 /* S3: Text card, Voice, the review cards, Drafts */
 .preview-sheet .rec-text{margin:0 0 6px}
+.preview-sheet .rec-fhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 12px 0 16px} /* AV-19: the field header of the Voice transcript phase */
+.preview-sheet .rec-fhead-label{font:400 15px/1.4 var(--font-content);color:var(--label2)}.app.xl .preview-sheet .rec-fhead-label{font-size:18px} /* AV-19 */
 .preview-sheet .rec-textarea{display:block;box-sizing:border-box;width:100%;min-height:150px;margin:0;padding:14px 16px;border:0;border-radius:20px;background:var(--sheet-cell);color:var(--label);font:400 17px/1.4 var(--font-content);resize:none}
 .preview-sheet .rec-textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--tint)}
 .preview-sheet .rec-textarea[aria-invalid=true]{box-shadow:inset 0 0 0 2px var(--neg)}
@@ -1850,6 +1852,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet .rec-fixacts button{min-width:44px}
 .preview-sheet .rec-sp-left .sf{margin-inline-end:6px;color:var(--tint)}
 .preview-sheet button.rec-link[data-action="rec-text-example"],.preview-sheet button.rec-link[data-action="rec-voice-again"],.preview-sheet button.rec-link[data-action="rec-fix:route"],.preview-sheet button.rec-link[data-action="rec-rcp-retake"]{width:auto;max-width:100%;align-self:flex-start;justify-self:start;padding:0 16px;margin-left:0;border-radius:22px;background:var(--fill2);text-decoration:none} /* a standalone action is a button shape, not an underlined link (R2F-19) */
+.preview-sheet .rec-fhead button.rec-link[data-action="rec-voice-again"]{align-self:center;min-height:44px;margin:0;padding:0 4px;border-radius:0;background:none;color:var(--tint);text-decoration:none} /* AV-19: a trailing text button in the tint color, not a grey capsule */
 .preview-sheet .rec-lines{padding:0 16px;border-radius:20px;background:var(--sheet-cell)}
 .preview-sheet .rec-lines .rec-line{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin:0;border-top:.5px solid var(--sep)}
 .preview-sheet .rec-lines .rec-line:first-child{border-top:0}
@@ -11119,7 +11122,8 @@ function recPathLine(source) {
   return source === 'voice' ? line + ' ' + tr('Speech recognition runs on this iPhone. Audio is not kept.') : line;
 }
 const recPathGlyph = () => sf(ST.ai.route === 'device' ? 'lock.fill' : 'arrow.up.right'); /* AV-02: the glyph of the subject of the line (stays here, or goes to a recipient), not an AI glyph */
-const recPathMarkup = (source) => `<p class="rec-path">${recPathGlyph()}<span id="rec-path">${esc(recPathLine(source))}</span></p><button type="button" class="rec-link" data-action="rec-fix:route">${esc(tr('Change route'))}</button>`;
+const recPathCaption = (source) => `<p class="rec-path">${recPathGlyph()}<span id="rec-path">${esc(recPathLine(source))}</span></p>`; /* AV-19: the one caption of the data path, with its subject glyph */
+const recPathMarkup = (source) => recPathCaption(source) + `<button type="button" class="rec-link" data-action="rec-fix:route">${esc(tr('Change route'))}</button>`; /* AV-19: the caption and Change route; the Voice transcript phase draws the caption alone */
 
 /* the explanation level: the cause, the action that fixes it, and the other ways to add */
 function recWhyBody(id, ask = false) { /* AV-09: ask is true for the microphone of the Ask AI composer: the fixes only, and Type instead returns to the composer */
@@ -11176,9 +11180,10 @@ function recTextBody() {
     : a.note === 'fail' ? recBanner(tr('Could not finish'), tr('The analysis did not finish. Nothing was saved. Your text is kept.'), [{ label: tr('Try again'), action: 'rec-retry' }, { label: tr('Open the form'), action: 'entry:Expense' }])
     : !st.ok ? recBanner(tr('Not available'), tr(st.reason), [{ label: tr('Choose a route'), action: 'rec-fix:route' }]) : '';
   const ph = 'coffee 4.50, taxi 12 yesterday, salary 2400 on the 25th';
-  return `${notice}<div class="rec-text${hiddenAmounts ? ' hid' : ''}"><textarea id="rec-text" class="rec-textarea" rows="6" maxlength="${a.ask ? 200 /* AV-09: a spoken question is as long as a typed one */ : REC_TEXT_MAX}" aria-label="${esc(tr(a.ask ? 'Question' : 'Describe your records'))}" aria-describedby="rec-why" placeholder="${esc(tr(a.ask ? 'Ask about this scope' : ph))}"${a.invalid ? ' aria-invalid="true"' : ''}>${esc(a.text)}</textarea></div><div id="rec-count-box">${recCountMarkup(a)}</div>`
-    + (voice ? `<button type="button" class="rec-link" data-action="rec-voice-again">${esc(tr('Record again'))}</button>` : `<button type="button" class="rec-link" data-action="rec-text-example">${esc(tr('Try an example'))}</button>`)
-    + recPathMarkup(a.source) + (a.ask ? '' /* AV-09: a question saves nothing */ : `<p class="rec-ctx">${esc(recSavesTo())}</p>`) + (a.ask ? recDock(why, tr('Ask'), 'rec-ask', !!why, 'rec-analyze') /* AV-09: Ask starts the question through aitStart */ : recDock(why, voice && ST.ai.route === 'device' && recHeardCount(a.text) ? tr('Analyze') + ' · ' + msg('recHeard', { count: recHeardCount(a.text) }) : tr('Analyze'), 'rec-analyze', !!why, 'rec-analyze')); /* AV-17: the dock counts the heard amounts the review will show; AV-09: a question has the Ask dock */
+  const head = voice ? `<div class="rec-fhead"><span class="rec-fhead-label">${esc(tr('Transcript'))}</span><button type="button" class="rec-link" data-action="rec-voice-again">${esc(tr('Record again'))}</button></div>` : ''; /* AV-19: Record again trails a header row above the field */
+  return `${notice}${head}<div class="rec-text${hiddenAmounts ? ' hid' : ''}"><textarea id="rec-text" class="rec-textarea" rows="6" maxlength="${a.ask ? 200 /* AV-09: a spoken question is as long as a typed one */ : REC_TEXT_MAX}" aria-label="${esc(tr(a.ask ? 'Question' : 'Describe your records'))}" aria-describedby="rec-why" placeholder="${esc(tr(a.ask ? 'Ask about this scope' : ph))}"${a.invalid ? ' aria-invalid="true"' : ''}>${esc(a.text)}</textarea></div><div id="rec-count-box">${recCountMarkup(a)}</div>`
+    + (voice ? '' /* AV-19: Record again moved to the header row */ : `<button type="button" class="rec-link" data-action="rec-text-example">${esc(tr('Try an example'))}</button>`)
+    + (voice ? recPathCaption(a.source) /* AV-19: no Change route under the transcript */ : recPathMarkup(a.source)) + (a.ask ? '' /* AV-09: a question saves nothing */ : `<p class="rec-ctx">${esc(recSavesTo())}</p>`) + (a.ask ? recDock(why, tr('Ask'), 'rec-ask', !!why, 'rec-analyze') /* AV-09: Ask starts the question through aitStart */ : recDock(why, voice && ST.ai.route === 'device' && recHeardCount(a.text) ? tr('Analyze') + ' · ' + msg('recHeard', { count: recHeardCount(a.text) }) : tr('Analyze'), 'rec-analyze', !!why, 'rec-analyze')); /* AV-17: the dock counts the heard amounts the review will show; AV-09: a question has the Ask dock */
 }
 function recAiSoft() { /* typed text changes the count, the button, and its reason without a redraw */
   const a = REC.ai; if (!a || a.phase !== 'text') return;
@@ -11577,7 +11582,7 @@ Object.entries({
   'Your drafts are kept. Nothing was added. Try again.': 'Черновики сохранены. Ничего не добавлено. Повторите попытку.',
   'Assumed. Confirm the due date.': 'Предположительно. Подтвердите срок.', 'Two categories fit.': 'Подходят две категории.', 'No category matched.': 'Категория не найдена.', 'No account matched the destination.': 'Счёт назначения не найден.',
   'A refund is saved as income here. Use the Refund type to link a purchase.': 'Здесь возврат сохраняется как доход. Чтобы привязать покупку, выберите тип «Возврат».', 'The repeat is not clear. Choose one.': 'Повтор не ясен. Выберите один.', 'A transfer uses the currency of the account.': 'Перевод идёт в валюте счёта.',
-  'Start': 'Начать', 'Tap to start': 'Нажмите, чтобы начать', 'your ChatGPT plan': 'ваш план ChatGPT', 'your API account': 'ваш API-аккаунт', 'your OpenRouter account': 'ваш аккаунт OpenRouter', 'Say what you paid, when, and how much': 'Скажите, что вы оплатили, когда и сколько', 'Elapsed time': 'Прошедшее время', 'Record again': 'Записать снова',
+  'Start': 'Начать', 'Tap to start': 'Нажмите, чтобы начать', 'your ChatGPT plan': 'ваш план ChatGPT', 'your API account': 'ваш API-аккаунт', 'your OpenRouter account': 'ваш аккаунт OpenRouter', 'Say what you paid, when, and how much': 'Скажите, что вы оплатили, когда и сколько', 'Elapsed time': 'Прошедшее время', 'Record again': 'Записать снова', 'Transcript': 'Расшифровка', /* AV-19 */
   'Allow Veyrandi to use the microphone?': 'Разрешить Veyrandi использовать микрофон?', 'Veyrandi uses the microphone only while you record.': 'Veyrandi использует микрофон, только пока вы записываете.', 'Allow': 'Разрешить', "Don't allow": 'Не разрешать',
   'Nothing is open.': 'Ничего не открыто.', 'Planned, not paid.': 'Запланировано, не оплачено.', 'Repeat not set': 'Повтор не выбран', 'Choose repeat': 'Выбрать повтор',
   'Text': 'Текст',
