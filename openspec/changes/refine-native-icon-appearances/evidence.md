@@ -54,3 +54,12 @@ Restore those11 reviewed PNGs in a separate correction commit. Future slices com
 - Observed documentation checks: inline gallery DATA equals the current manifest; static local-link validation passed995 targets with no duplicate HTML IDs; optical proof SHA matches the reviewed native thumbnail sheet; `node --check` passed for the inline gallery script; scoped `git diff --check` passed. Browser rendering remains part of the parent final review.
 
 - Parent browser review at1200px and390px:27cards,0brokenimages,0horizontaloverflow; optical table and actual proof inspected. Final85% `build-gate -- ./tools/build.sh` passed. Physical signed build also passed; installed/system observations remain step5.
+
+## 4. Mono materials
+
+- Retained source-derived M coin relief for16B/17B/21A. Color images, masks, source silhouettes and210 protected files remain byte-exact; all five coin Mono alpha planes remain exact. Other Mono source assets remain unchanged.
+- First16B candidate failed Color acceptance with effective RGB deltas up to96/255. The only subsequent document change was Glass Off in All appearances for the three invisible-in-Color Mono layers. Actual A/B restored Dark26/Default27/Dark27 exact equality and Default26 max2/255 (three pixels above1). This isolates hidden-layer Glass as the observed Combined-render cause. No private native configuration was hand edited.
+- Saved/closed/reopened, exported36 actual PNGs and inspected all six styles for both generations at1024/60/32px. Independent audit accepted all three corrected studies with no new halo, doubling, seam or clipping. TintedDark coin low-frequency span increases about18-21% for17B/21A, with microcontrast preserved/increased and mean changes under1.5/255.
+- Refresh dry-run/apply passed210 protected files, updated3documents/36exports/4archives and the symbol sheets. The accepted native27 small proof SHA256 is c1b58dde12252e819dae194f7068221a712e5939a1a260a9c99d026853be2eb0. Artwork changes do not change Swift behavior; TDD is not applicable.
+
+- From main with isolated staged index: `verify-native-icons.py --repo /Users/po4yka/GitRep/veyrandi --index` passed27assemblies/61parts/324exports/28archives/primary04/18historicalrawcaptures and1129stagedartifactmatches. Strict OpenSpec, local HTML links, DATA equality, parent proof inspection and staged diff checks passed.

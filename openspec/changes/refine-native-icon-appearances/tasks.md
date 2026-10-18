@@ -17,8 +17,8 @@
 
 ## 4. Mono materials
 
-- [ ] 4.1 Compare source-derived coin/ribbon/textile separation, including 16B, 17B, and 21A, in both effects generations.
-- [ ] 4.2 Publish accepted material refinements with exact Color sources and updated native outputs, prepare this slice for its requested main commit and push.
+- [x] 4.1 Compare source-derived coin/ribbon/textile separation, including 16B, 17B, and 21A, in both effects generations.
+- [x] 4.2 Publish accepted material refinements with exact Color sources and updated native outputs, prepare this slice for its requested main commit and push.
 
 ## 5. Extended system acceptance
 
