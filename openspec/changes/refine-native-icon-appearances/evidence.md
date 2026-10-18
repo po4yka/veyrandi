@@ -34,3 +34,11 @@ Other five refinements and expanded physical/system observations remain pending.
 - Refresh dry-run/apply passed210 protected files and regenerated324 actual exports,28 archives and review sheets. `verify-final.py` passed27 exact assemblies/61 source parts/324 exports/28 archives/primary04/18 historical captures. Strict OpenSpec and `git diff --check` passed.
 - Rendered the gallery at1200px and390px. Fixed new proof-image overflow; observed27 cards,0 broken images,0 horizontal overflow at both widths.
 - `build-gate -- ./tools/build.sh` passed for the04 C checkpoint at84% scale. Final scale and system/device observations remain separate. Xcode configured local Personal Team signing; local team values remain in ignored Local.xcconfig only.
+
+### Publication correction after the second slice
+
+The detached worktree was still based on d26d3b5c. Selecting publication paths with a diff against that old base omitted11 Default/Dark PNGs that returned exactly to the old bytes. The validated worktree and metadata were correct, but f3286124 retained previous-main LFS pointers for those11 exports. This is a publication selection error, not an artwork defect or an LFS content error.
+
+Restore those11 reviewed PNGs in a separate correction commit. Future slices compare the complete eligible icon inventory with the actual main files, then verify every staged export pointer against staged metadata. Do not infer the publication path set from an old-base diff.
+
+- Correction validation: all324 staged export LFS OIDs match staged materials hashes. The complete `verify-final.py` check also passed from main after the repair, including27 assemblies/61 parts/324 exports/28 archives/primary04/18 historical captures.
