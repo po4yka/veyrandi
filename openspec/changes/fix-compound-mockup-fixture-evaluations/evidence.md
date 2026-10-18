@@ -1,0 +1,19 @@
+## Retained red and applicability
+
+Closed `.local-output/motion-token-full-check/check.log`471–535 records the two VM3000 ms timeouts: OptionalFieldTests.setUpClass and CumulativeRefundTests.test_cross_currency_coverage_uses_accepted_purchase_basis. The parent reported full-check exit1, 3131 Python tests, 196 workers and three failed workers; the separate calendar-token failure is outside this change and was corrected by the parent. Focused six previously passed in 24.261 seconds, so these timeouts are not claimed to reproduce deterministically.
+
+Source review confirms compound evaluations at the recorded call sites. Product behavior and expectations do not change; this refactor has no new semantic TDD red. No timeout, production source, form or assertion may be weakened. At that point, post-refactor checks were pending.
+
+## Observed checks (2026-10-18)
+
+Strict OpenSpec validation passed before fixture edits. The post-change command `PYTHONPATH=tools/tests mise exec -- python3 -m unittest test_mockup_optional_fields.OptionalFieldTests test_root_mockup_financial_readiness.CumulativeRefundTests.test_cross_currency_coverage_uses_accepted_purchase_basis` passed all six methods in 9.586 seconds. The other three original CumulativeRefundTests passed in 9.531 seconds. All Python assertion ASTs remain equal to HEAD, including exact money values and ordering checks. The DOM runtime and both browser subprocess helpers remain byte-identical to HEAD, retaining VM3000 ms and outer90/60-second caps. `node --check tools/tests/mockup_runtime.cjs` and `git diff --check` passed. All ten parent-owned dirty motion/calendar files retain their pre-edit SHA-256 values.
+
+An additional exact-output comparison evaluated the original HEAD optional-form SCRIPT on the current page and reproduced its VM3000 ms timeout at the original inspectForm call, generated line91:59. It failed before emitting baseline rows, so old/new whole-output equality was not established. No baseline retry was made.
+
+A subsequent single execution of the corrected optional sweep also timed out after 3000 ms, at generated line107:3: the one `lfOpen(...)` form-open action. Draft plans, field checks, DOM reading and closure were already separate evaluations. This demonstrates that compound evaluation is not sufficient to explain or eliminate the current deadline failures. The first focused green remains valid as that execution's result; consistent optional-sweep qualification and the final full check remained open at that point. No delay, retry, skip, deadline increase or speculative production change was added after this red.
+
+A later final-candidate targeted command `PYTHONPATH=tools/tests mise exec -- python3 -m unittest test_mockup_optional_fields.OptionalFieldTests test_root_mockup_financial_readiness.CumulativeRefundTests` passed all nine methods in 14.988 seconds. This is an observed pass, not proof of stable host timing or a cause for the earlier single-action timeout. The final full source gate was still open at that point.
+
+## Final composition check
+
+Full isolated source check `build-gate -- mise exec -- ./tools/check.sh` passed on 2026-10-18: 3131 Python tests in 196 workers, zero failures/import errors; 2760 Swift tests across eight bundles; production coverage 94.05% (39142/41620) against 94.02%. Outcome `.local-output/motion-token-final-source-check/outcome.json` records exit0 and unchanged HEAD/file-content manifests. This checks the correction composition at HEAD `1ec0691973c6dc5212cdfef734e63764b2871de6`; it does not claim the later typed-route native composition or a native UI pass. Independent read-only review found no actionable issue: all 38 forms, shared state, action order, setup side effects and assertions are preserved. The corrected single-action red is retained; the split is not claimed to prevent arbitrary host deadline failures.

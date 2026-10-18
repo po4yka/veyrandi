@@ -3,17 +3,17 @@ import unittest
 
 from test_root_mockup_p1 import browser
 
-# One entry per form: kind, rec (open it on the first record of the kind), the action, setup (creates the records the form needs), and over, the values that make the form valid with every optional field blank.
+# One entry per form: kind, rec (open it on the first record of the kind), the action, setup (returns the creation arguments, or prepares an existing source record), and over, the values that make the form valid with every optional field blank.
 FORMS = r"""[
  {kind: 'goal', over: {name: 'Bike', target: '100.00'}},
  {kind: 'goal', rec: true, action: 'contribute', over: {amount: '10.00'}},
  {kind: 'goal', rec: true, action: 'withdraw', over: {amount: '1.00'}},
- {kind: 'goal', rec: true, action: 'reverse', setup: (make) => make('goal', 'emergency', 'contribute', {amount: '10.00'}), over: (g) => ({entry: g.history.find((h) => !h.reversed).id, reason: 'x'})},
+ {kind: 'goal', rec: true, action: 'reverse', setup: () => ['goal', 'emergency', 'contribute', {amount: '10.00'}], over: (g) => ({entry: g.history.find((h) => !h.reversed).id, reason: 'x'})},
  {kind: 'debt', over: {name: 'Loan', principal: '100.00'}},
  {kind: 'debt', rec: true, action: 'pay', over: {principalPay: '10.00'}},
  {kind: 'debt', rec: true, action: 'waive', over: {principalPay: '10.00', reason: 'x'}},
  {kind: 'debt', rec: true, action: 'terms', over: {}},
- {kind: 'debt', rec: true, action: 'reverse', setup: (make) => make('debt', 'lf-family', 'pay', {principalPay: '10.00'}), over: (g) => ({entry: g.settlements.find((h) => !h.reversed).id, reason: 'x'})},
+ {kind: 'debt', rec: true, action: 'reverse', setup: () => ['debt', 'lf-family', 'pay', {principalPay: '10.00'}], over: (g) => ({entry: g.settlements.find((h) => !h.reversed).id, reason: 'x'})},
  {kind: 'debt', rec: true, action: 'payoff', over: {budget: '1000.00'}},
  {kind: 'debt', rec: true, action: 'fee', over: {amount: '5.00'}},
  {kind: 'position', over: {name: 'Fund X'}},
@@ -23,25 +23,25 @@ FORMS = r"""[
  {kind: 'position', rec: true, action: 'adjust', over: {quantity: '5', reason: 'x'}},
  {kind: 'position', rec: true, action: 'distribution', over: {amount: '1.00'}},
  {kind: 'position', rec: true, action: 'quote', over: {price: '10', source: 'Broker'}},
- {kind: 'position', rec: true, action: 'reverse', setup: (make) => make('position', lfRows('position')[0].id, 'buy', {quantity: '1', price: '10'}), over: (g) => ({entry: g.events.find((h) => !h.reversed).id, reason: 'x'})},
+ {kind: 'position', rec: true, action: 'reverse', setup: () => ['position', lfRows('position')[0].id, 'buy', {quantity: '1', price: '10'}], over: (g) => ({entry: g.events.find((h) => !h.reversed).id, reason: 'x'})},
  {kind: 'position', rec: true, action: 'growth', over: {source: 'Assumption', starting: '100.00'}},
  {kind: 'asset', over: {name: 'Car', value: '1000.00', source: 'Dealer'}},
- {kind: 'asset', rec: true, action: 'growth', setup: (make) => make('asset', '', '', {name: 'Car', value: '1000.00', source: 'Dealer'}), over: {source: 'Assumption', starting: '100.00'}},
+ {kind: 'asset', rec: true, action: 'growth', setup: () => ['asset', '', '', {name: 'Car', value: '1000.00', source: 'Dealer'}], over: {source: 'Assumption', starting: '100.00'}},
  {kind: 'job', over: {name: 'Cafe'}},
  {kind: 'job', rec: true, action: 'shift', over: {}},
  {kind: 'job', rec: true, action: 'payterms', over: {}},
  {kind: 'job', rec: true, action: 'receipt', over: {amount: '10.00'}},
  {kind: 'job', rec: true, action: 'hours', over: {price: '10.00'}},
  {kind: 'business', over: {name: 'Studio'}},
- {kind: 'business', rec: true, action: 'client', setup: (make) => make('business', '', '', {name: 'Studio'}), over: {clientName: 'Acme'}},
+ {kind: 'business', rec: true, action: 'client', setup: () => ['business', '', '', {name: 'Studio'}], over: {clientName: 'Acme'}},
  {kind: 'business', rec: true, action: 'invoice', over: {title: 'Inv', amount: '10.00'}},
  {kind: 'business', rec: true, action: 'actual', over: {amount: '10.00'}},
  {kind: 'business', rec: true, action: 'link', setup: () => { D.ledger.find((r) => r.id === 'salary').kind = 'income'; }, over: {amount: '1.00', actual: 'salary'}}, /* the seeded ledger has no kind; the link needs a typed source record */
  {kind: 'list', over: {name: 'Shop'}},
- {kind: 'list', rec: true, action: 'item', setup: (make) => make('list', '', '', {name: 'Shop'}), over: {itemName: 'Milk'}},
+ {kind: 'list', rec: true, action: 'item', setup: () => ['list', '', '', {name: 'Shop'}], over: {itemName: 'Milk'}},
  {kind: 'list', rec: true, action: 'review', over: {amount: '10.00'}},
  {kind: 'habit', over: {name: 'Coffee'}},
- {kind: 'habit', rec: true, action: 'occurrence', setup: (make) => make('habit', '', '', {name: 'Coffee'}), over: {}},
+ {kind: 'habit', rec: true, action: 'occurrence', setup: () => ['habit', '', '', {name: 'Coffee'}], over: {}},
  {kind: 'item', over: {name: 'Laptop'}}
 ]"""
 
@@ -56,31 +56,51 @@ run(`
     LF.draft = d;
     return {d, fields: action ? def.actionFields(action, form, d) : def.fields};
   };
-  const make = (kind, id, action, over) => { lfOpen(kind, id, action, null, over); lfReview(); lfApply(); closeSheet(true); return lfRows(kind).at(-1); };
   const ids = (s) => [...s.matchAll(/for="lf-(\\w+)"/g)].map((m) => m[1]);
   const result = [];
-  const inspectForm = (f) => {
-    if (f.setup) f.setup(make);
+  let inspection, formSetup;
+  const beginInspection = (f) => {
     const id = f.rec ? lfRows(f.kind)[0].id : '';
-    const name = f.kind + ':' + (f.action || (id ? 'edit' : 'new'));
-    const defaults = draftOf(f.kind, id, f.action, {}).d.form, valid = draftOf(f.kind, id, f.action, f.over), d = valid.d;
+    inspection = {f, id, name: f.kind + ':' + (f.action || (id ? 'edit' : 'new'))};
+  };
+  const inspectBase = () => {
+    const d = inspection.valid.d;
     LF.draft = d; /* the option lists of some fields read the open draft */
-    const row = {name, base: lfPlan(d).error || '', fields: []}, optional = lfOptionalIds(d);
-    for (const [fid, label, kind, options] of valid.fields) {
-      const kept = d.form[fid]; d.form[fid] = '';
-      const blank = lfPlan(d); d.form[fid] = kept;
-      const list = typeof options === 'function' ? options(d.form) : options;
-      row.fields.push({id: fid, more: r2fIsOptional(fid, label, optional), blankOk: !blank.error, defaultBlank: defaults[fid] === '' || defaults[fid] == null, blankable: kind !== 'select' || !!(list || []).some(([v]) => v === '')});
-    }
-    lfOpen(f.kind, id, f.action || '', null, typeof f.over === 'function' ? f.over(id && lfGet(f.kind, id)) : f.over);
-    const html = document.querySelector('[role="dialog"]').innerHTML, at = html.indexOf('More options');
+    inspection.row = {name: inspection.name, base: lfPlan(d).error || '', fields: []};
+    inspection.optional = lfOptionalIds(d);
+  };
+  const inspectField = (index) => {
+    const {valid, defaults, row, optional} = inspection, d = valid.d;
+    const [fid, label, kind, options] = valid.fields[index];
+    const kept = d.form[fid]; d.form[fid] = '';
+    const blank = lfPlan(d); d.form[fid] = kept;
+    const list = typeof options === 'function' ? options(d.form) : options;
+    row.fields.push({id: fid, more: r2fIsOptional(fid, label, optional), blankOk: !blank.error, defaultBlank: defaults[fid] === '' || defaults[fid] == null, blankable: kind !== 'select' || !!(list || []).some(([v]) => v === '')});
+  };
+  const inspectDrawnForm = () => {
+    const html = document.querySelector('[role="dialog"]').innerHTML, at = html.indexOf('More options'), row = inspection.row;
     row.shownMain = ids(at < 0 ? html : html.slice(0, at)); row.shownMore = at < 0 ? [] : ids(html.slice(at));
-    closeSheet(true); LF.draft = null;
-    result.push(row);
   };
 `);
-// Keep every form under the runtime deadline; the sweep retains one shared page.
-for (let index = 0; index < run("forms.length"); index++) run(`inspectForm(forms[${index}])`);
+// Keep one shared page, but give each existing action or field check its own unchanged VM budget.
+for (let index = 0; index < run("forms.length"); index++) {
+  run(`formSetup = forms[${index}].setup?.() || null`);
+  if (run("formSetup !== null")) {
+    run("lfOpen(formSetup[0], formSetup[1], formSetup[2], null, formSetup[3])");
+    run("lfReview()");
+    run("lfApply()");
+    run("closeSheet(true)");
+  }
+  run(`beginInspection(forms[${index}])`);
+  run("inspection.defaults = draftOf(inspection.f.kind, inspection.id, inspection.f.action, {}).d.form");
+  run("inspection.valid = draftOf(inspection.f.kind, inspection.id, inspection.f.action, inspection.f.over)");
+  run("inspectBase()");
+  for (let field = 0; field < run("inspection.valid.fields.length"); field++) run(`inspectField(${field})`);
+  run("lfOpen(inspection.f.kind, inspection.id, inspection.f.action || '', null, typeof inspection.f.over === 'function' ? inspection.f.over(inspection.id && lfGet(inspection.f.kind, inspection.id)) : inspection.f.over)");
+  run("inspectDrawnForm()");
+  run("closeSheet(true)");
+  run("LF.draft = null; result.push(inspection.row)");
+}
 console.log(run("JSON.stringify(result)"));
 """
 
