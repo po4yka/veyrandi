@@ -93,7 +93,7 @@
                 }
             }
             .tabViewStyle(.sidebarAdaptable)
-            .defaultAdaptableTabBarPlacement(.sidebar)
+            .defaultAdaptableTabBarPlacement(.automatic)
             .tabViewSidebarHeader {
                 HStack {
                     SpaceMonogram(space: state.space, fill: .neutral)

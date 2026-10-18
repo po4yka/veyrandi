@@ -35,20 +35,25 @@ extension XCTestCase {
         return true
     }
 
-    func positionNativeRootControl(_ header: XCUIElement, root: ShellRoot, in app: XCUIApplication) -> Bool {
+    func positionNativeRootControl(
+        _ header: XCUIElement, root: ShellRoot, in app: XCUIApplication, towardEndWhenAbsent: Bool = false
+    ) -> Bool {
         for movement in 0...8 {
             guard let viewport = nativeHeaderViewport(root, in: app) else { break }
             if header.exists && viewport.contains(header.frame) && header.isHittable { return true }
             guard movement < 8, viewport.height > 88 else { break }
-            var upward = false
+            var upward = towardEndWhenAbsent
+            var targetBefore: CGRect?
             var overflow = viewport.height * 0.5
             if header.exists {
                 let frame = header.frame
+                targetBefore = frame
                 guard !frame.isEmpty, !frame.isNull, !frame.isInfinite,
                     frame.minX >= viewport.minX, frame.maxX <= viewport.maxX,
                     frame.height <= viewport.height
                 else { break }
                 if frame.minY < viewport.minY {
+                    upward = false
                     overflow = viewport.minY - frame.minY
                 } else if frame.maxY > viewport.maxY {
                     upward = true; overflow = frame.maxY - viewport.maxY
@@ -56,14 +61,30 @@ extension XCTestCase {
                     break
                 }
             }
-            let distance = min(overflow, viewport.height * 0.8, viewport.height - 88)
+            guard overflow > 0 else { break }
+            let distance = min(max(overflow, 44), viewport.height * 0.8, viewport.height - 88)
             guard distance > 0 else { break }
             let window = app.windows.firstMatch
             let startY = upward ? viewport.maxY - 44 : viewport.minY + 44
             let start = window.coordinate(withNormalizedOffset: .zero).withOffset(
                 CGVector(dx: viewport.midX - window.frame.minX, dy: startY - window.frame.minY))
+            let started = ProcessInfo.processInfo.systemUptime
             start.press(
                 forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: upward ? -distance : distance)))
+            let returned = ProcessInfo.processInfo.systemUptime
+            let targetAfter = header.exists ? header.frame : nil
+            let viewportAfter = nativeHeaderViewport(root, in: app)
+            let observation = XCTAttachment(
+                string: "root: \(root); movement: \(movement + 1)/8; target: \(header.identifier)\n"
+                    + "target before: \(String(describing: targetBefore)); viewport before: \(viewport)\n"
+                    + "start: (\(viewport.midX), \(startY)); signed distance: \(upward ? -distance : distance)\n"
+                    + "uptime before: \(started); command returned: \(returned); elapsed: \(returned - started)\n"
+                    + "target after: \(String(describing: targetAfter)); "
+                    + "viewport after: \(String(describing: viewportAfter)); "
+                    + "geometry captured uptime: \(ProcessInfo.processInfo.systemUptime)")
+            observation.name = "Native drag observation \(movement + 1)"
+            observation.lifetime = .keepAlways
+            add(observation)
         }
         captureNativeHeader(header, root: root, in: app, name: "Unpositioned native space header")
         XCTFail("The complete root control must be reachable within eight native scroll movements.")
@@ -107,4 +128,283 @@ extension XCTestCase {
         screenshot.name = name; screenshot.lifetime = .keepAlways; add(screenshot)
     }
 
+}
+@MainActor
+final class ShellDemoHeaderTests: XCTestCase {
+    func testEnglishExampleHeaderAndSearchPreserveTheExistingExit() async {
+        restoreShellPortrait()
+        addTeardownBlock { restoreShellPortrait() }
+        await assertNativeDemoHeaderSearch(arguments: ShellLaunch.english, russian: false)
+    }
+
+    func testRussianLargestExampleHeaderAndSearchPreserveTheExistingExit() async {
+        restoreShellPortrait()
+        addTeardownBlock { restoreShellPortrait() }
+        await assertNativeDemoHeaderSearch(arguments: ShellLaunch.russian + ShellLaunch.largestText, russian: true)
+    }
+
+    func testRussianLargestTransactionsSubmittedSearchDiagnostic() async {
+        restoreShellPortrait()
+        addTeardownBlock { restoreShellPortrait() }
+        let arguments =
+            ShellLaunch.russian + ShellLaunch.largestText
+            + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        let app = launchShell(arguments)
+        let banner = app.staticTexts["native.overview.demo.label"]
+        XCTAssertTrue(banner.waitForExistence(timeout: shellTimeout), "The isolated real example must load.")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(waitForShellWindow(in: app, landscape: true))
+        guard assertDemoSearch(app, banner: banner, russian: true, largest: true) else { return }
+        await assertDemoActualExitAndRelaunch(app, banner: banner, arguments: arguments)
+    }
+}
+
+@MainActor
+extension XCTestCase {
+    func assertNativeDemoHeaderSearch(arguments: [String], russian: Bool) async {
+        let arguments = arguments + ["-native-test-store", UUID().uuidString, "-native-test-demo"]
+        let app = launchShell(arguments)
+        let banner = app.staticTexts["native.overview.demo.label"]
+        XCTAssertTrue(banner.waitForExistence(timeout: shellTimeout), "The isolated real example must load.")
+        for landscape in [false, true] {
+            if landscape {
+                app.terminate()
+                app.launchArguments = arguments
+                app.launch()
+                XCTAssertTrue(banner.waitForExistence(timeout: shellTimeout), "The same isolated example must reload.")
+            }
+            XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
+            XCTAssertTrue(waitForShellWindow(in: app, landscape: landscape))
+            guard assertDemoRoots(app, banner: banner, russian: russian) else { return }
+            guard
+                assertDemoSearch(
+                    app, banner: banner, russian: russian,
+                    largest: arguments.contains("UICTContentSizeCategoryAccessibilityXXXL"))
+            else { return }
+        }
+        await assertDemoActualExitAndRelaunch(app, banner: banner, arguments: arguments)
+    }
+}
+
+@MainActor
+private extension XCTestCase {
+    func assertDemoActualExitAndRelaunch(_ app: XCUIApplication, banner: XCUIElement, arguments: [String]) async {
+        guard positionNativeRootControl(banner, root: .transactions, in: app) else { return }
+        let startOwn = app.buttons["native.overview.demo.startOwn"]
+        if arguments.contains("UICTContentSizeCategoryAccessibilityXXXL") {
+            let details = nativeDemoDisclosure(in: app)
+            XCTAssertTrue(details.exists)
+            XCTAssertFalse(startOwn.exists, "The collapsed native disclosure must hide the existing exit.")
+            details.tap()
+            XCTAssertTrue(startOwn.waitForExistence(timeout: shellTimeout))
+            guard positionNativeRootControl(startOwn, root: .transactions, in: app) else { return }
+            captureNativeHeader(
+                startOwn, root: .transactions, in: app, name: "Example disclosure exposes existing exit")
+            guard positionNativeRootControl(banner, root: .transactions, in: app) else { return }
+            details.tap()
+            XCTAssertTrue(startOwn.waitForNonExistence(timeout: shellTimeout))
+            guard positionNativeRootControl(banner, root: .transactions, in: app) else { return }
+            details.tap()
+        }
+        XCTAssertTrue(startOwn.waitForExistence(timeout: shellTimeout))
+        guard positionNativeRootControl(startOwn, root: .transactions, in: app) else { return }
+        let ready = await waitForNativeAction(startOwn, in: app)
+        XCTAssertTrue(ready)
+        guard ready else { return }
+        captureNativeHeader(startOwn, root: .transactions, in: app, name: "Existing example exit remains actionable")
+        startOwn.tap()
+        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(banner.waitForNonExistence(timeout: shellTimeout))
+        app.terminate()
+        app.launchArguments = arguments
+        app.launch()
+        XCTAssertTrue(app.buttons["EUR"].firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertFalse(banner.exists, "The real personal-setup exit must survive relaunch.")
+        restoreShellPortrait()
+        XCTAssertTrue(waitForShellWindow(in: app, landscape: false))
+    }
+
+    func assertDemoRoots(_ app: XCUIApplication, banner: XCUIElement, russian: Bool) -> Bool {
+        for root in ShellRoot.allCases {
+            selectShellRoot(root, in: app)
+            XCTAssertTrue(app.shellElement(root.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
+            guard assertNativeSpaceHeader(root, russian: russian, in: app) else { return false }
+            let menus = app.buttons.matching(identifier: "shell.space.menu")
+            XCTAssertEqual(menus.count, 1, "The example must keep exactly one space Menu on every root.")
+            guard positionNativeRootControl(menus.firstMatch, root: root, in: app) else { return false }
+            XCTAssertEqual(app.staticTexts.matching(identifier: "native.overview.demo.label").count, 1)
+            guard positionNativeRootControl(banner, root: root, in: app) else { return false }
+            XCTAssertTrue(banner.isHittable)
+            captureNativeHeader(banner, root: root, in: app, name: "Example banner and Menu coexist on \(root)")
+        }
+        return true
+    }
+
+    func assertDemoSearch(_ app: XCUIApplication, banner: XCUIElement, russian: Bool, largest: Bool) -> Bool {
+        selectShellRoot(.transactions, in: app)
+        let menu = app.shellElement("shell.space.menu")
+        XCTAssertTrue(menu.waitForExistence(timeout: shellTimeout))
+        guard positionNativeRootControl(menu, root: .transactions, in: app) else { return false }
+        XCTAssertTrue(menu.isHittable)
+        guard positionNativeRootControl(banner, root: .transactions, in: app) else { return false }
+        XCTAssertTrue(banner.isHittable)
+        captureNativeHeader(banner, root: .transactions, in: app, name: "Example banner before native Search")
+        app.shellElement("shell.toolbar.search").tap()
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(menu.waitForNonExistence(timeout: shellTimeout), "Only the space Menu hides during Search.")
+        XCTAssertTrue(banner.exists, "Search must preserve the inherited example banner.")
+        let query = russian ? "30,80" : "30.80"
+        let field = app.searchFields.firstMatch
+        let closeLabel = russian ? "Закрыть" : "close"
+        let close = app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", closeLabel))
+        XCTAssertEqual(close.count, 1)
+        XCTAssertTrue(close.firstMatch.isHittable)
+        field.typeText(query)
+        XCTAssertEqual(field.value as? String, query)
+        captureNativeHeader(banner, root: .transactions, in: app, name: "Typed example query before native submission")
+        field.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
+        guard assertDemoSearchContext(app, query: query) else { return false }
+        guard positionNativeRootControl(banner, root: .transactions, in: app) else { return false }
+        XCTAssertTrue(banner.isHittable, "The example banner must remain reachable during actual Search.")
+        captureNativeHeader(
+            banner, root: .transactions, in: app, name: "Example banner with submitted native Search context")
+        XCTAssertTrue(app.searchFields.firstMatch.exists, "The submitted Search query must remain available.")
+        guard assertDemoSearchContext(app, query: query) else { return false }
+        guard assertDemoExitDuringSearch(app, banner: banner, largest: largest, query: query) else { return false }
+        return assertDemoCloseAndReopen(app, banner: banner, query: query, russian: russian)
+    }
+
+    func assertDemoSearchContext(_ app: XCUIApplication, query: String) -> Bool {
+        let identifier = "native.transaction.76657972-616E-4469-8076-000000000084"
+        let record = app.buttons[identifier]
+        guard positionNativeRootControl(record, root: .transactions, in: app, towardEndWhenAbsent: true) else {
+            return false
+        }
+        let exists = record.waitForExistence(timeout: shellTimeout)
+        let actualQuery = app.searchFields.firstMatch.value as? String
+        let count = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.transaction.")).count
+        let selected = shellTabButton(.transactions, in: app).isSelected
+        let retained = exists && actualQuery == query && count == 1 && selected
+        if !retained {
+            captureNativeHeader(record, root: .transactions, in: app, name: "Submitted example Search context mismatch")
+        }
+        XCTAssertTrue(exists, "The same real sample record must remain in the query result.")
+        XCTAssertEqual(actualQuery, query, "Native interaction must retain the exact submitted query.")
+        XCTAssertEqual(count, 1, "The unique amount query must retain exactly one real record.")
+        XCTAssertTrue(selected, "Native interaction must keep Transactions selected.")
+        return retained
+    }
+
+    func nativeDemoDisclosure(in app: XCUIApplication) -> XCUIElement {
+        let banners = app.buttons.matching(identifier: "native.overview.demo.label")
+        XCTAssertEqual(banners.count, 1, "The example must have one native disclosure owner.")
+        let controls = banners.firstMatch.buttons.containing(.image, identifier: nil)
+        XCTAssertEqual(controls.count, 1, "The example must have one native disclosure button.")
+        let control = controls.firstMatch
+        XCTAssertTrue(control.exists)
+        XCTAssertTrue(control.isEnabled)
+        XCTAssertTrue(control.isHittable)
+        XCTAssertTrue(app.windows.firstMatch.frame.contains(control.frame))
+        return control
+    }
+
+    func assertDemoExitDuringSearch(_ app: XCUIApplication, banner: XCUIElement, largest: Bool, query: String) -> Bool {
+        if largest {
+            guard positionNativeRootControl(banner, root: .transactions, in: app) else { return false }
+        }
+        let details = largest ? nativeDemoDisclosure(in: app) : nil
+        let exit = app.buttons["native.overview.demo.startOwn"]
+        if let details {
+            XCTAssertTrue(details.exists)
+            XCTAssertFalse(exit.exists, "The collapsed native disclosure must hide the existing exit.")
+            details.tap()
+            captureNativeHeader(
+                details, root: .transactions, in: app, name: "Native disclosure immediately after Search expansion")
+            guard assertDemoSearchContext(app, query: query) else { return false }
+        }
+        guard positionNativeRootControl(exit, root: .transactions, in: app) else { return false }
+        XCTAssertTrue(exit.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(exit.isEnabled)
+        XCTAssertTrue(
+            exit.isHittable, "The existing example exit must remain available for the submitted Search context.")
+        captureNativeHeader(
+            exit, root: .transactions, in: app, name: "Existing example exit with retained Search context")
+        guard assertDemoSearchContext(app, query: query) else { return false }
+        if let details {
+            guard positionNativeRootControl(details, root: .transactions, in: app) else { return false }
+            details.tap()
+            XCTAssertTrue(exit.waitForNonExistence(timeout: shellTimeout))
+            captureNativeHeader(
+                details, root: .transactions, in: app, name: "Native disclosure collapsed with retained Search context")
+            guard assertDemoSearchContext(app, query: query) else { return false }
+        }
+        return true
+    }
+
+    func focusDemoSearchForClose(_ app: XCUIApplication, query: String) -> Bool {
+        let field = app.searchFields.firstMatch
+        guard field.exists && field.isHittable else {
+            captureNativeHeader(
+                field, root: .transactions, in: app, name: "Search field unavailable after context checks")
+            XCTFail("The native Search field must remain reachable for the separate Close contract.")
+            return false
+        }
+        XCTContext.runActivity(named: "Restore native Search focus only after query and exit checks") { _ in field.tap()
+        }
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("shell.space.menu").waitForNonExistence(timeout: shellTimeout))
+        let actualQuery = field.value as? String
+        let selected = shellTabButton(.transactions, in: app).isSelected
+        if actualQuery != query || !selected {
+            captureNativeHeader(field, root: .transactions, in: app, name: "Focused Search context mismatch")
+        }
+        XCTAssertEqual(actualQuery, query, "Restoring native focus must retain the submitted query.")
+        XCTAssertTrue(selected, "Restoring native focus must keep Transactions selected.")
+        return actualQuery == query && selected
+    }
+
+    func assertDemoCloseAndReopen(_ app: XCUIApplication, banner: XCUIElement, query: String, russian: Bool) -> Bool {
+        let menu = app.shellElement("shell.space.menu")
+        let field = app.searchFields.firstMatch
+        let closeLabel = russian ? "Закрыть" : "close"
+        let clearLabel = russian ? "Очистить поиск и фильтры" : "Clear search and filters"
+        let close = app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", closeLabel))
+        guard assertDemoSearchContext(app, query: query) else { return false }
+        guard focusDemoSearchForClose(app, query: query) else { return false }
+        XCTAssertEqual(close.count, 1)
+        XCTAssertTrue(close.firstMatch.isHittable)
+        close.firstMatch.tap()
+        XCTAssertTrue(menu.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(app.buttons.matching(identifier: "shell.space.menu").count, 1)
+        guard positionNativeRootControl(menu, root: .transactions, in: app) else { return false }
+        XCTAssertTrue(shellTabButton(.transactions, in: app).isSelected)
+        XCTAssertTrue(banner.exists)
+        captureNativeHeader(menu, root: .transactions, in: app, name: "Space Menu restored beside example banner")
+        XCTAssertNotEqual(field.value as? String, query)
+        XCTAssertFalse(app.buttons[clearLabel].exists)
+        app.shellElement("shell.toolbar.search").tap()
+        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(menu.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertNotEqual(field.value as? String, query)
+        XCTAssertFalse(app.buttons[clearLabel].exists)
+        field.typeText(query)
+        field.typeText("\n")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
+        guard assertDemoSearchContext(app, query: query) else { return false }
+        guard focusDemoSearchForClose(app, query: query) else { return false }
+        XCTAssertEqual(close.count, 1)
+        XCTAssertTrue(close.firstMatch.isHittable)
+        close.firstMatch.tap()
+        XCTAssertTrue(menu.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(app.buttons.matching(identifier: "shell.space.menu").count, 1)
+        guard positionNativeRootControl(menu, root: .transactions, in: app) else { return false }
+        XCTAssertTrue(shellTabButton(.transactions, in: app).isSelected)
+        XCTAssertTrue(banner.exists)
+        captureNativeHeader(
+            menu, root: .transactions, in: app, name: "Close and reopened-empty Search preserve example")
+        return true
+    }
 }

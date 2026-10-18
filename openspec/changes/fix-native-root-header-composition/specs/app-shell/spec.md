@@ -38,6 +38,32 @@ Each accepted root SHALL render one concrete native space Menu below the system 
 - **AND** the List roots use a native Section header for the space command
 - **AND** a collapsed native navigation bar shows the plain space subtitle
 
+#### Scenario: Example disclosure retains a submitted Search context
+
+- **WHEN** the isolated example Search submits its unique amount query 30.80 in English or 30,80 in Russian
+- **THEN** pre-submission Search exposes its keyboard and sole native Close while hiding the space Menu, and native Return dismisses the keyboard while retaining exact query, exactly one real matching event ending 000000000084 and selected Transactions
+- **AND** at accessibility text sizes the one enabled hittable native image-containing disclosure control exposes actual exit content after one expansion activation and removes it after one collapse activation, retaining query, real record and root throughout
+- **AND** actual collapsed/expanded content visibility is checked without relying on framework-private or English image identifiers
+- **AND** lazy result and banner/exit controls are reached independently within eight native movements, with existing44-point positive drag floor and unchanged gesture timings; bounded uptime and geometry observations preserve the original synchronization
+- **AND** after result/exit checks, an explicit native field tap may restore focus solely for Close; no result traversal follows that focus tap and passive exact-query/root checks remain
+- **AND** Close restores the unique Menu and clears prior query and localized Clear search and filters action; reopened Search is proved empty before typing and resubmitting the same real query
+- **AND** re-expansion, actual exit activation and setup persistence after relaunch remain required, without requiring keyboard focus to survive disclosure interaction
+
+#### Scenario: Complete example poses use a fixed lifecycle boundary
+
+- **WHEN** the complete example journey has passed all Portrait assertions
+- **THEN** the fixture terminates and relaunches once with the same arguments and isolated real store before Landscape
+- **AND** each pose retains all five roots, real Menu commands, submitted Search query and result, disclosure visibility and Close/reopen checks
+- **AND** the real example exit and persisted personal setup after relaunch remain required once after both poses
+- **AND** failure before the fixed boundary remains fatal, with no action retry, idle override or deadline increase
+- **AND** the original iPad navigation and rotation methods keep their continuous app lifetime and all cross-rotation state assertions
+
+#### Scenario: Minimized Russian diagnostic preserves public postconditions
+
+- **WHEN** the separate Russian largest-text diagnostic opens only Transactions in Landscape Left in a fresh isolated example
+- **THEN** it retains all submitted-query, real-record, disclosure-content, Close/reopen-empty, real-exit and relaunch postconditions above
+- **AND** only unrelated all-root visits and the second pose are omitted for diagnosis; both complete English and Russian journeys remain required with original native limits and no acceptance credit from preparation
+
 ## MODIFIED Requirements
 
 ### Requirement: Active space is visible
