@@ -9,6 +9,7 @@ Installed light-mode budget and goal detail value/caption leaves originally fail
 - Expose the actual bound anchor and horizon days as localized native DatePicker values before Save.
 - Replace Budget's invalid app-wide contrast measurement with complete installed native text coverage: accepted terms, every period header and fact, and native navigation/tab chrome at every actual traversal pose.
 - Require exact complete text, real unobscured pixels, a 4.5:1 floor for each label/value/date, bounded native traversal, and complete inventory plus actual List-end assertions.
+- Identify Back ink from the actual native image geometry at the measured pose. Keep its complete support and measure every full-coverage source pixel, including a faint minority, without a winning foreground histogram.
 - Keep element detection, hit region, sufficient element description and trait audits without issue filters. Keep Goal's original contrast method and Budget's original EUR150 and complete Expense limit assertions.
 
 ## Capabilities

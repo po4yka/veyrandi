@@ -91,3 +91,108 @@ enum ShellPixelContrast {
         return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
     }
 }
+
+extension ShellPixelContrast {
+    struct GlyphReading: Equatable {
+        let ratio: Double
+        let supportCount: Int
+        let fullCoverageCount: Int
+        let flatCoreCount: Int
+        let canvasCount: Int
+        let foregroundRGB: Int
+        let backgroundRGB: Int
+        /// Indices address original source pixels, not RGBA bytes.
+        let foregroundIndex: Int
+        let backgroundIndex: Int
+    }
+
+    private struct GlyphSample {
+        let rgb: Int
+        let pixel: Int
+        let value: Double
+    }
+
+    private typealias GlyphPair = (ratio: Double, glyph: GlyphSample, canvas: GlyphSample)
+
+    /// Measures supplied physical-pixel coverage only. This does not qualify its native owner or mapping.
+    /// All support must fit with its complete neighboring canvas. Partial alpha defines support, not opaque ink.
+    static func readGlyph(rgba: [UInt8], width: Int, height: Int, alpha: [UInt8]) -> GlyphReading? {
+        guard width > 0, height > 0, width <= Int.max / height,
+            width * height <= Int.max / 4, rgba.count == width * height * 4, alpha.count == width * height
+        else { return nil }
+        let support = alpha.indices.filter { alpha[$0] > 0 }
+        guard !support.isEmpty else { return nil }
+        var canvas = Set<Int>()
+        for pixel in support {
+            let pixelX = pixel % width, pixelY = pixel / width
+            guard pixelX > 0, pixelY > 0, pixelX < width - 1, pixelY < height - 1,
+                rgba[pixel * 4 + 3] == 255
+            else { return nil }
+            for deltaY in -1...1 {
+                for deltaX in -1...1 where deltaX != 0 || deltaY != 0 {
+                    let neighbor = pixel + deltaY * width + deltaX
+                    if alpha[neighbor] == 0 { canvas.insert(neighbor) }
+                }
+            }
+        }
+        let core = support.filter { alpha[$0] == 255 }
+        guard let ink = glyphPalette(rgba: rgba, pixels: core), ink.flatCoreCount >= 12,
+            let background = glyphPalette(rgba: rgba, pixels: Array(canvas)),
+            let worst = worstGlyphPair(ink.samples, background.samples)
+        else { return nil }
+        return GlyphReading(
+            ratio: worst.ratio, supportCount: support.count, fullCoverageCount: core.count,
+            flatCoreCount: ink.flatCoreCount, canvasCount: canvas.count,
+            foregroundRGB: worst.glyph.rgb, backgroundRGB: worst.canvas.rgb,
+            foregroundIndex: worst.glyph.pixel, backgroundIndex: worst.canvas.pixel)
+    }
+
+    private static func glyphPalette(
+        rgba: [UInt8], pixels: [Int]
+    ) -> (samples: [GlyphSample], flatCoreCount: Int)? {
+        var counts: [Int: Int] = [:], first: [Int: Int] = [:]
+        for pixel in pixels {
+            let index = pixel * 4
+            guard rgba[index + 3] == 255 else { return nil }
+            let rgb = Int(rgba[index]) << 16 | Int(rgba[index + 1]) << 8 | Int(rgba[index + 2])
+            counts[rgb, default: 0] += 1
+            first[rgb] = min(first[rgb] ?? pixel, pixel)
+        }
+        guard let flatCoreCount = counts.values.max() else { return nil }
+        let palette: [GlyphSample] = first.map { entry -> GlyphSample in
+            let value: Double = luminance(entry.key)
+            return GlyphSample(rgb: entry.key, pixel: entry.value, value: value)
+        }
+        let sorted: [GlyphSample] = palette.sorted { (left: GlyphSample, right: GlyphSample) -> Bool in
+            if left.value == right.value { return left.rgb < right.rgb }
+            return left.value < right.value
+        }
+        // Equal luminances give equal contrast; retain the lowest actual RGB and its first source pixel.
+        var samples: [GlyphSample] = []
+        for sample in sorted where samples.last?.value != sample.value { samples.append(sample) }
+        return (samples, flatCoreCount)
+    }
+
+    private static func worstGlyphPair(_ ink: [GlyphSample], _ canvas: [GlyphSample]) -> GlyphPair? {
+        var best: GlyphPair?
+        var neighbor = 0
+        for glyph in ink {
+            while neighbor + 1 < canvas.count, canvas[neighbor + 1].value <= glyph.value { neighbor += 1 }
+            // Contrast increases away from this glyph's luminance, so only the two nearest canvas values can win.
+            for index in neighbor...min(neighbor + 1, canvas.count - 1) {
+                let background = canvas[index]
+                let ratio = (max(glyph.value, background.value) + 0.05) / (min(glyph.value, background.value) + 0.05)
+                let candidate: GlyphPair = (ratio, glyph, background)
+                let improves =
+                    best.map {
+                        ratio < $0.ratio
+                            || (ratio == $0.ratio
+                                && (glyph.rgb, background.rgb, glyph.pixel, background.pixel)
+                                    < ($0.glyph.rgb, $0.canvas.rgb, $0.glyph.pixel, $0.canvas.pixel))
+                    } ?? true
+                if improves { best = candidate }
+            }
+        }
+        return best
+    }
+}

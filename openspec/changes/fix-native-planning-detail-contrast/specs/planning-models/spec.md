@@ -37,10 +37,19 @@ Budget and goal detail owners SHALL project financial fact values with semantic 
 #### Scenario: Native Back ink over a glass surface
 
 - **WHEN** the original Back raster contains light glass shading beside its actual chevron
-- **THEN** the complete unchanged native button raster remains the input to the existing contrast measurement and original 4.5:1 floor
-- **AND** an automatic grayscale mask is retained as a diagnostic and an additional fail-closed check for multiple detected interior components, without selecting the largest component
-- **AND** the mask never selects or removes pixels from the contrast input, including when it omits a faint component
-- **AND** synthetic faint, colored, separate-symbol and mixed-ink cases qualify the mask limitations, and each actual complete Back capture and diagnostic mask is inspected
+- **THEN** the complete unchanged native button raster remains the source of measured RGB values at the original 4.5:1 floor
+- **AND** ink membership comes from the unique actual native image, resolved configuration and draw geometry at that pose, independently of screenshot colors
+- **AND** every nonzero-alpha pixel, including antialiased caps, is inside the measured source with no clipping, component selection, erosion or fitted template
+- **AND** contrast includes every original opaque RGB pixel with full image coverage, including a faint minority or one weak pixel, against every original opaque canvas pixel with mapped alpha zero that is an 8-connected neighbor of the full nonzero-alpha support in the physical pixel grid
+- **AND** no winning color group, foreground eligibility threshold or minimum size for a weak part can remove that part from the measurement
+- **AND** the result distinguishes complete image support and full-coverage contrast from an unsupported claim about the exact color of every antialiased edge pixel
+
+#### Scenario: Native Back geometry is not qualified
+
+- **WHEN** the actual image owner, draw transform, physical pixel phase, unclipped support or the complete nonempty neighboring canvas set cannot be established at the measured pose
+- **THEN** Back pixel qualification fails rather than inferring a circle, selecting a dark component, fitting a replacement symbol or using a different pose
+- **AND** missing full-coverage ink or fewer than twelve identical opaque source pixels within the full-coverage glyph set cannot supply contrast
+- **AND** original screenshots, geometry, complete alpha support and worst source-color measurements are retained for inspection
 
 #### Scenario: Native ink varies across nearby source RGB colors
 
@@ -53,9 +62,9 @@ Budget and goal detail owners SHALL project financial fact values with semantic 
 #### Scenario: Glass symbol capture includes underlying content
 
 - **WHEN** the original complete native Back raster includes gray scrolling content outside its glass surface
-- **THEN** the diagnostic mask uses the same winning original-source luminance group as the conservative source sampler and identifies the sampled core only
-- **AND** one interior core is required without selecting a largest component, inventing a child-image frame or cropping a circle
-- **AND** the complete unchanged source remains the contrast input at4.5:1, faint and mixed-faint cases still fail that floor, and two separate dark cores remain separate
+- **THEN** actual native image geometry identifies the complete chevron independently of those content colors
+- **AND** the source remains unchanged and every full-coverage glyph pixel participates at 4.5:1, including faint ink beside a larger dark region
+- **AND** a second matching Back image owner or incomplete geometry fails rather than selecting the largest component or inventing a child-image frame
 
 #### Scenario: Covered accessibility nodes do not replace rendered evidence
 - **WHEN** the system contrast auditor reports a Budget accessibility node whose retained capture contains native chrome instead of the reported content glyphs
