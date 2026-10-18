@@ -9,9 +9,9 @@
             Section {
                 if session.history.isEmpty { Text.shell("No analysis history yet") }
                 ForEach(session.history, id: \.prepared.request.run.id) { record in
-                    NavigationLink {
-                        NativeAnalysisHistoryDetail(runID: record.prepared.request.run.id)
-                    } label: {
+                    NavigationLink(
+                        value: ShellRoute.analytics(.historyRun(runID: record.prepared.request.run.id.rawValue))
+                    ) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text.shell(LocalizedStringKey(record.statusKey))
                             Text(
@@ -31,7 +31,7 @@
         }
     }
 
-    private struct NativeAnalysisHistoryDetail: View {
+    struct NativeAnalysisHistoryDetail: View {
         let runID: EntityID<AnalysisRun>
         @Environment(\.nativeAnalysisSession) private var session
         @State private var delivery: NativeAnalysisDelivery?

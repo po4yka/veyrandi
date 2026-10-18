@@ -23,18 +23,17 @@
         @Environment(ShellState.self) private var shell
         @Environment(\.nativeCurrencySession) private var currency
         @Environment(\.nativeOverviewContentSession) private var content
+        @Environment(\.nativeOverviewSnapshotSession) private var snapshots
         @Environment(\.locale) private var locale
         @Environment(\.dynamicTypeSize) private var textSize
         @Environment(\.horizontalSizeClass) private var widthClass
         @Environment(\.scenePhase) private var scenePhase
         @Environment(\.nativeOverviewReferenceDate) private var referenceDate
         @Environment(\.nativeOverviewValuationInstant) private var valuationInstant
-        @State private var month = Date()
         @State private var now = Date()
         @State private var snapshot: NativeOverviewSnapshot?
         @State private var failed = false
         @State private var customize = false
-        @State private var reviewRates = false
         @State private var addingAccount = false
         @State private var chartMotion = NativeOverviewChartMotion()
 
@@ -42,7 +41,7 @@
 
         private var input: NativeOverviewInput? {
             guard let read = ledger.financialRead, let currency = currency?.value?.reportingCurrency,
-                let period = OverviewPresentation.month(containing: month),
+                let period = OverviewPresentation.month(containing: shell.overviewMonth),
                 let today = NativeFinancialDay.from(referenceDate ?? now),
                 let query = try? NativeOverviewQuery(
                     period: period, today: today,
@@ -96,14 +95,14 @@
             .rootChrome(for: .overview)
             .environment(\.overviewCustomizePresentation, $customize)
             .sheet(isPresented: $customize) { NativeOverviewCustomization() }
-            .sheet(isPresented: $reviewRates) { NativeOverviewCurrencySheet(addRate: false) }
             .sheet(isPresented: $addingAccount) {
                 NativeSetupView(purpose: .additionalAccount, onAccepted: { addingAccount = false })
             }
             .task(id: input) { await reload() }
+            .onChange(of: current, initial: true) { _, value in snapshots?.publish(value) }
             .task {
                 if let referenceDate {
-                    month = referenceDate; now = referenceDate
+                    shell.overviewMonth = referenceDate; now = referenceDate
                 }
                 await content?.load()
             }
@@ -119,9 +118,7 @@
                 dashboard(snapshot)
                     .environment(\.nativeOverviewReferenceDate, referenceDate ?? now)
                 if !snapshot.gaps.isEmpty {
-                    NavigationLink {
-                        unavailableSources(snapshot)
-                    } label: {
+                    NavigationLink(value: ledger.spaceID.overviewRoute(.unavailableValues)) {
                         Label {
                             Text.shell("Review unavailable values")
                         } icon: {
@@ -141,11 +138,13 @@
             } else if input == nil {
                 Text.shell("Choose a reporting currency to see Overview.")
                 Button {
-                    shell.present(.settings)
+                    shell.present(.settings, from: "native.overview.currencySettings")
                 } label: {
                     Text.shell("Currency and rates")
                 }
                 .buttonStyle(.actionCapsule)
+                .accessibilityIdentifier("native.overview.currencySettings")
+                .returnSheetFocus(destination: .overview, origin: "native.overview.currencySettings")
             } else {
                 ProgressView().frame(maxWidth: .infinity)
             }
@@ -266,61 +265,6 @@
     }
 
     private extension NativeOverviewScreen {
-        func unavailableSources(_ snapshot: NativeOverviewSnapshot) -> some View {
-            List {
-                if !snapshot.report.gaps.isEmpty {
-                    Section {
-                        Text.shell("Review recorded income and expenses, currency rates, and opening balances.")
-                        NavigationLink {
-                            NativeOverviewCashFlowDetail(snapshot: snapshot)
-                        } label: {
-                            Text.shell("Cash flow")
-                        }
-                    }
-                }
-                unavailableCapital(snapshot)
-                if let goal = snapshot.firstGoal, !goal.progress.gaps.isEmpty {
-                    Section {
-                        Text.shell("Review the goal’s funding and currency rates.")
-                        NavigationLink {
-                            NativeGoalDetail(goalID: goal.goalID)
-                        } label: {
-                            Text.shell("Savings goals")
-                        }
-                    }
-                }
-                Button {
-                    reviewRates = true
-                } label: {
-                    Text.shell("Currency and rates")
-                }
-            }
-            .navigationTitle(Text.shell("Unavailable values")).toolbarTitleDisplayMode(.inline)
-        }
-
-        @ViewBuilder func unavailableCapital(_ snapshot: NativeOverviewSnapshot) -> some View {
-            if !snapshot.capital.gaps.isEmpty {
-                Section {
-                    Text.shell("Review capital sources and dated values.")
-                    NavigationLink {
-                        NativeOverviewCapitalHistory(snapshot: snapshot)
-                    } label: {
-                        Text.shell("Net worth")
-                    }
-                    NavigationLink {
-                        NativeOverviewPositions(snapshot: snapshot, liabilities: false)
-                    } label: {
-                        Text.shell("Assets")
-                    }
-                    NavigationLink {
-                        NativeOverviewPositions(snapshot: snapshot, liabilities: true)
-                    } label: {
-                        Text.shell("Liabilities")
-                    }
-                }
-            }
-        }
-
         var monthPicker: some View {
             HStack {
                 Spacer()
@@ -332,7 +276,7 @@
                 .accessibilityLabel(Text.shell("Previous month"))
                 .accessibilityIdentifier("native.overview.previous")
                 .disabled(!canMove(-1))
-                Text(month, format: .dateTime.year().month(.wide)).font(.headline)
+                Text(shell.overviewMonth, format: .dateTime.year().month(.wide)).font(.headline)
                     .accessibilityIdentifier("native.overview.period")
                 Button {
                     moveMonth(1)
@@ -346,15 +290,17 @@
         }
 
         func moveMonth(_ delta: Int) {
-            guard canMove(delta), let next = Calendar.current.date(byAdding: .month, value: delta, to: month) else {
+            guard canMove(delta),
+                let next = Calendar.current.date(byAdding: .month, value: delta, to: shell.overviewMonth)
+            else {
                 return
             }
             chartMotion.request()
-            month = next
+            shell.overviewMonth = next
         }
 
         func canMove(_ delta: Int) -> Bool {
-            guard let next = Calendar.current.date(byAdding: .month, value: delta, to: month),
+            guard let next = Calendar.current.date(byAdding: .month, value: delta, to: shell.overviewMonth),
                 let period = OverviewPresentation.month(containing: next),
                 let today = NativeFinancialDay.from(referenceDate ?? now)
             else { return false }

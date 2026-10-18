@@ -23,9 +23,7 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: 10) {
-                NavigationLink {
-                    destination
-                } label: {
+                NavigationLink(value: route) {
                     heading
                         .foregroundStyle(.primary).frame(minHeight: 44).contentShape(.rect)
                 }
@@ -189,22 +187,17 @@
             }
         }
 
-        @ViewBuilder private var destination: some View {
+        private var route: ShellRoute {
             switch kind {
-            case .week: NativeOverviewDaysList(snapshot: snapshot, weekly: true)
-            case .topSpending:
-                ScrollView { NativeOverviewCategories(snapshot: snapshot, weekly: true, fullList: true).padding(20) }
-                    .navigationTitle(Text.shell("Top spending"))
-            case .netWorth: NativeOverviewCapitalHistory(snapshot: snapshot)
-            case .liabilities: NativeOverviewPositions(snapshot: snapshot, liabilities: true)
-            case .assets: NativeOverviewPositions(snapshot: snapshot, liabilities: false)
+            case .week: ledger.spaceID.overviewRoute(.days(.week))
+            case .topSpending: ledger.spaceID.overviewRoute(.categories(.week))
+            case .netWorth: ledger.spaceID.overviewRoute(.capitalHistory)
+            case .liabilities: ledger.spaceID.overviewRoute(.positions(liabilities: true))
+            case .assets: ledger.spaceID.overviewRoute(.positions(liabilities: false))
             case .goals:
-                if let goal {
-                    NativeGoalDetail(goalID: goal.goalID)
-                } else {
-                    NativeOverviewEmptyOwner(kind: .goals)
-                }
-            default: NativeOverviewEmptyOwner(kind: kind)
+                goal.map { .goal(root: .overview, spaceID: ledger.spaceID.rawValue, goalID: $0.goalID.rawValue) }
+                    ?? ledger.spaceID.overviewRoute(.emptyOwner(.goals))
+            default: ledger.spaceID.overviewRoute(.emptyOwner(kind))
             }
         }
     }

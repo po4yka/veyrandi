@@ -1,4 +1,4 @@
-public struct FinancialDate: Hashable, Comparable, Sendable {
+public struct FinancialDate: Hashable, Comparable, Sendable, Codable {
     public let year: Int
     public let month: Int
     public let day: Int
@@ -13,6 +13,14 @@ public struct FinancialDate: Hashable, Comparable, Sendable {
         self.year = year
         self.month = month
         self.day = day
+    }
+
+    /// Decoding uses the validating initializer, so a stored or transmitted date is checked like a typed one.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(
+            year: container.decode(Int.self, forKey: .year), month: container.decode(Int.self, forKey: .month),
+            day: container.decode(Int.self, forKey: .day))
     }
 
     public func adding(days: Int) throws -> Self {
@@ -31,7 +39,7 @@ public struct FinancialDate: Hashable, Comparable, Sendable {
 
 }
 
-public struct FinancialDateRange: Hashable, Sendable {
+public struct FinancialDateRange: Hashable, Sendable, Codable {
     public let start: FinancialDate
     public let end: FinancialDate
 
@@ -39,6 +47,14 @@ public struct FinancialDateRange: Hashable, Sendable {
         guard start <= end else { throw DomainValidationError.invalidValue("financial date range") }
         self.start = start
         self.end = end
+    }
+
+    /// Decoding uses the validating initializer, so a decoded range keeps its order.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(
+            start: container.decode(FinancialDate.self, forKey: .start),
+            end: container.decode(FinancialDate.self, forKey: .end))
     }
 
     public func contains(_ day: FinancialDate) -> Bool { start <= day && day <= end }

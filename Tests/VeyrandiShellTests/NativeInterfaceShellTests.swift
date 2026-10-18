@@ -8,7 +8,7 @@ struct NativeInterfaceShellTests {
         let shell = ShellState(space: .personal(locale: Locale(identifier: "en_US")))
         let route = ShellRoute.accountUnit(root: .transactions, spaceID: UUID(), unitID: UUID())
         shell.open(route)
-        shell.present(.settings)
+        shell.present(.settings, from: "shell.toolbar.avatar")
         shell.setAmountsHidden(true)
         shell.refreshSpace(locale: Locale(identifier: "ru_RU"))
         #expect(shell.space == .personal(locale: Locale(identifier: "ru_RU")))

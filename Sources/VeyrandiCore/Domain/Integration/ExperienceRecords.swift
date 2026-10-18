@@ -97,7 +97,7 @@ public struct PersonSettings: Hashable, DomainEntity {
 }
 
 /// Independently configurable dashboard blocks, including the six compact tiles.
-public enum DashboardBlockKind: Hashable, Sendable, CaseIterable {
+public enum DashboardBlockKind: Hashable, Sendable, CaseIterable, Codable {
     case cashFlow, accounts, upcomingPayments, categories, context, insights, capital, plans
     case budget, subscriptions, goals, debt
     case week, topSpending, netWorth, liabilities, assets

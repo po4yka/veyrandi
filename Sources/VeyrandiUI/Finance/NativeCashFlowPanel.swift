@@ -51,12 +51,14 @@
                             switch intent {
                             case .hideAmounts: shell.setAmountsHidden(true)
                             case .showAmounts: shell.setAmountsHidden(false)
-                            case .addTransaction: shell.present(.add)
-                            case .addRate, .conversionBasis: shell.present(.settings)
+                            case .addTransaction: shell.present(.add, from: "native.report.difference")
+                            case .addRate, .conversionBasis:
+                                shell.present(.settings, from: "native.report.difference")
                             default: showSources = true
                             }
                         }
                         .accessibilityIdentifier("native.report.difference")
+                        .returnSheetFocus(destination: root, origin: "native.report.difference")
                         if showSources, let report = result.value { sources(report, book: input.read.ledger) }
                     } else if failure || currentResult != nil {
                         Text.shell("The report could not be calculated. Check its source and period.")
@@ -66,7 +68,7 @@
                 } else {
                     Text.shell("Choose a reporting currency and a valid report period.")
                     Button {
-                        shell.present(.settings)
+                        shell.present(.settings, from: "native.report.currencySettings")
                     } label: {
                         Text.shell("Currency and rates")
                     }

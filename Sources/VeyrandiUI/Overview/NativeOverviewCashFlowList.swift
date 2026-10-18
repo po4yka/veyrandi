@@ -5,16 +5,13 @@
 
     struct NativeOverviewCashFlowList: View {
         let snapshot: NativeOverviewSnapshot
+        @Environment(NativeLedgerSession.self) private var ledger
 
         var body: some View {
             List {
                 NativeOverviewCashFlowTotals(snapshot: snapshot)
                 categoryRows
-                NavigationLink {
-                    NativeOverviewSourceRecords(
-                        eventIDs: Set(snapshot.report.value?.rows.map(\.event.id) ?? []), title: "Operations"
-                    )
-                } label: {
+                NavigationLink(value: ledger.spaceID.overviewRoute(.periodRecords)) {
                     Text.shell("Show operations")
                 }
             }

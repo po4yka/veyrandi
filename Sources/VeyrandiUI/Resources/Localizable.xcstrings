@@ -13859,6 +13859,23 @@
         }
       }
     },
+    "This Overview page is no longer available." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Overview page is no longer available."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта страница Обзора больше недоступна."
+          }
+        }
+      }
+    },
     "This trip or event is no longer available." : {
       "extractionState" : "manual",
       "localizations" : {

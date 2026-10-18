@@ -62,7 +62,7 @@ struct NativeLockLifecycleTests {
     func authenticatedUnlockKeepsContext() async throws {
         let shell = ShellState(space: try acceptedShellSpace(name: "Private book"))
         shell.open(.analytics(.askAI))
-        shell.present(.add)
+        shell.present(.add, from: "shell.toolbar.add")
         let session = AppLockSession(
             authenticator: ImmediateLockAuthenticator(result: .authenticated), preference: .immediate)
         await session.unlock(reason: "Unlock test")

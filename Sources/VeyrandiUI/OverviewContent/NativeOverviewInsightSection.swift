@@ -6,6 +6,7 @@
 
     struct NativeOverviewInsightSection: View {
         @Environment(\.nativeOverviewContentSession) private var content
+        @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
         @State private var creating = false
 
@@ -13,9 +14,7 @@
             VStack(alignment: .leading, spacing: 16) {
                 Text.shell("Insight").font(.title2.bold()).accessibilityAddTraits(.isHeader)
                 if let work = content?.value?.workInsight {
-                    NavigationLink {
-                        NativeOverviewWorkInsightDetail()
-                    } label: {
+                    NavigationLink(value: ledger.spaceID.overviewRoute(.workInsight)) {
                         VStack(alignment: .leading, spacing: 16) {
                             Label {
                                 if hidden { Text.shell("Work equivalent") } else { Text(verbatim: work.name) }

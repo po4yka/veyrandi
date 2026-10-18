@@ -11,6 +11,7 @@
         let motion: NativeOverviewChartMotion
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
         @Environment(\.nativeOverviewContentSession) private var content
+        @Environment(\.nativeOverviewSnapshotSession) private var snapshots
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.amountsHidden) private var hidden
@@ -19,10 +20,6 @@
         @State private var selected: FinancialDate?
         @State private var preview: FinancialDate?
         @State private var parts: [NativeOverviewCategory] = []
-        @State private var details = false
-        @State private var days = false
-        @State private var flowList = false
-        @State private var categoryRecords: Set<EntityID<LedgerEvent>>?
         @State private var conversion = false
         @State private var addRate = false
         private var mode: NativeOverviewCashFlowMode {
@@ -37,6 +34,7 @@
             VStack(alignment: .leading, spacing: 20) {
                 if showSummary, let summary {
                     DifferenceCard(summary: summary, surface: lead ? .lead : .page, onIntent: handle)
+                        .returnSheetFocus(destination: .overview, origin: "summary.difference")
                 }
                 modeControl
                     .disabled(content?.value == nil || content?.isSaving == true || content?.isLoading == true)
@@ -46,18 +44,16 @@
             }
             .padding(20)
             .background(.background.secondary, in: RoundedRectangle(cornerRadius: 30))
-            .navigationDestination(isPresented: $details) { NativeOverviewCashFlowDetail(snapshot: snapshot) }
-            .navigationDestination(isPresented: $days) {
-                NativeOverviewDaysList(snapshot: snapshot, weekly: false, selection: $selected)
-            }
-            .navigationDestination(isPresented: $flowList) { NativeOverviewCashFlowList(snapshot: snapshot) }
-            .navigationDestination(isPresented: categoryPresented) {
-                if let categoryRecords {
-                    NativeOverviewSourceRecords(eventIDs: categoryRecords, title: "Category")
-                }
-            }
             .sheet(isPresented: $conversion) { NativeOverviewCurrencySheet(addRate: addRate) }
-            .onChange(of: snapshot.query) { _, _ in
+            .onChange(of: snapshots?.selectedDay) { _, day in
+                guard let day else { return }
+                selected = day
+                snapshots?.selectedDay = nil
+            }
+            .onChange(of: snapshot.query.period) { _, _ in
+                selected = nil; preview = nil
+            }
+            .onChange(of: snapshot.query.reportingCurrency) { _, _ in
                 selected = nil; preview = nil
             }
             .onChange(of: snapshot.basis) { _, _ in
@@ -65,27 +61,19 @@
             }
         }
 
-        private var categoryPresented: Binding<Bool> {
-            .init(
-                get: { categoryRecords != nil },
-                set: {
-                    if !$0 {
-                        categoryRecords = nil
-                    }
-                })
-        }
-
         private func handle(_ intent: DifferenceCardIntent) {
             switch intent {
-            case .openDetail: details = true
+            case .openDetail: shell.open(ledger.spaceID.overviewRoute(.cashFlowDetail))
             case let .openCategory(id):
-                categoryRecords = Set(snapshot.categories.first { $0.categoryID == id }?.eventIDs ?? [])
+                if let category = snapshot.categories.first(where: { $0.categoryID == id }) {
+                    let selector = OverviewRouteResolution.selector(for: category, scope: .month)
+                    shell.open(ledger.spaceID.overviewRoute(.categoryRecords(selector)))
+                }
             case .conversionBasis: addRate = false; conversion = true
-            case .showAsList:
-                if mode == .flow { flowList = true } else { days = true }
+            case .showAsList: shell.open(ledger.spaceID.overviewRoute(mode == .flow ? .flowList : .days(.month)))
             case .hideAmounts: shell.setAmountsHidden(true)
             case .showAmounts: shell.setAmountsHidden(false)
-            case .addTransaction: shell.present(.add)
+            case .addTransaction: shell.present(.add, from: "summary.difference")
             case .addRate: addRate = true; conversion = true
             case .retry: Task { await ledger.load() }
             }
@@ -100,12 +88,7 @@
                 if let selected {
                     Text.shell("\(snapshot.days.first { $0.date == selected }?.eventIDs.count ?? 0) records")
                         .font(.caption).foregroundStyle(OverviewColors.secondaryLabel)
-                    NavigationLink {
-                        NativeOverviewSourceRecords(
-                            eventIDs: Set(snapshot.days.first { $0.date == selected }?.eventIDs ?? []),
-                            title: "Operations"
-                        )
-                    } label: {
+                    NavigationLink(value: ledger.spaceID.overviewRoute(.dayRecords(selected))) {
                         Text.shell("Show operations")
                     }
                     .buttonStyle(.actionCapsule).accessibilityIdentifier("native.overview.day.records")
@@ -116,17 +99,13 @@
                     }
                     .buttonStyle(.actionCapsule)
                 }
-                NavigationLink {
-                    NativeOverviewDaysList(snapshot: snapshot, weekly: false, selection: $selected)
-                } label: {
+                NavigationLink(value: ledger.spaceID.overviewRoute(.days(.month))) {
                     Text.shell("Show days as a list")
                 }
                 .buttonStyle(.actionCapsule).accessibilityIdentifier("native.overview.days")
             } else {
                 NativeOverviewFlowChart(snapshot: snapshot)
-                NavigationLink {
-                    NativeOverviewCashFlowList(snapshot: snapshot)
-                } label: {
+                NavigationLink(value: ledger.spaceID.overviewRoute(.flowList)) {
                     Text.shell("Show flow as a list")
                 }
                 .buttonStyle(.actionCapsule)

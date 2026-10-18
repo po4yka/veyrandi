@@ -35,13 +35,10 @@
                         Text.shell("No budget records yet").accessibilityIdentifier("shell.empty.planning")
                     }
                     ForEach(ledger.book?.planning.budgets ?? [], id: \.budget.id) { plan in
-                        NavigationLink {
-                            if plan.budget.definition.mode == .cashAssignment {
-                                NativeCashBudgetDetail(budgetID: plan.budget.id)
-                            } else {
-                                NativeBudgetDetail(budgetID: plan.budget.id)
-                            }
-                        } label: {
+                        NavigationLink(
+                            value: ShellRoute.budget(
+                                root: .planning, spaceID: ledger.spaceID.rawValue, budgetID: plan.budget.id.rawValue)
+                        ) {
                             Text(
                                 verbatim: NativePlanningOwnerLabel.text(
                                     plan.budget.definition.name, kind: .budget, hidden: hidden, locale: locale))
@@ -117,9 +114,10 @@
                 .buttonStyle(.actionCapsule)
                 .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.subscription.new")
                 ForEach(ledger.book?.planning.subscriptions ?? [], id: \.subscription.id) { owner in
-                    NavigationLink {
-                        NativeSubscriptionDetail(ownerID: owner.subscription.id)
-                    } label: {
+                    NavigationLink(
+                        value: ShellRoute.subscription(
+                            root: .planning, spaceID: ledger.spaceID.rawValue, ownerID: owner.subscription.id.rawValue)
+                    ) {
                         SubscriptionOwnerLabel(owner: owner)
                     }.accessibilityIdentifier("native.subscription.row.\(owner.subscription.id.rawValue.uuidString)")
                 }
@@ -138,9 +136,10 @@
                 .buttonStyle(.actionCapsule)
                 .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.goal.new")
                 ForEach(ledger.book?.planning.goals ?? [], id: \.id) { goal in
-                    NavigationLink {
-                        NativeGoalDetail(goalID: goal.id)
-                    } label: {
+                    NavigationLink(
+                        value: ShellRoute.goal(
+                            root: .planning, spaceID: ledger.spaceID.rawValue, goalID: goal.id.rawValue)
+                    ) {
                         Text(
                             verbatim: NativePlanningOwnerLabel.text(
                                 ledger.book?.planning.targets.first { $0.id == goal.target.id }?.name ?? "",

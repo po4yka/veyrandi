@@ -121,11 +121,14 @@
                 }
                 .accessibilityIdentifier("native.overview.trip.link")
                 Button {
-                    if content?.beginEntry(tripID: trip.id) == true { shell.present(.add) }
+                    if content?.beginEntry(tripID: trip.id) == true {
+                        shell.present(.add, from: "native.overview.trip.addRecord")
+                    }
                 } label: {
                     Text.shell("Add a record")
                 }
                 .accessibilityIdentifier("native.overview.trip.addRecord")
+                .returnSheetFocus(destination: .overview, origin: "native.overview.trip.addRecord")
                 .disabled(trip.isClosed)
                 ForEach(linkedRecords(trip), id: \.id) { event in
                     Button {

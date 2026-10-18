@@ -26,9 +26,10 @@
                     .buttonStyle(.actionCapsule)
                     .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.debt.new")
                     ForEach(ledger.book?.capital.debts ?? [], id: \.debt.id) { plan in
-                        NavigationLink {
-                            NativeDebtDetail(debtID: plan.debt.id)
-                        } label: {
+                        NavigationLink(
+                            value: ShellRoute.debt(
+                                root: .capital, spaceID: ledger.spaceID.rawValue, debtID: plan.debt.id.rawValue)
+                        ) {
                             Text(
                                 verbatim: hidden
                                     ? String(localized: "Debt", bundle: .module) : plan.debt.definition.name)
@@ -62,9 +63,10 @@
                 .buttonStyle(.actionCapsule)
                 .disabled(ledger.financialRead == nil).accessibilityIdentifier("native.investment.new")
                 ForEach(ledger.book?.capital.holdings ?? [], id: \.position.id) { holding in
-                    NavigationLink {
-                        NativeInvestmentDetail(positionID: holding.position.id)
-                    } label: {
+                    NavigationLink(
+                        value: ShellRoute.investment(
+                            root: .capital, spaceID: ledger.spaceID.rawValue, positionID: holding.position.id.rawValue)
+                    ) {
                         Text(
                             verbatim: hidden
                                 ? String(localized: "Investment holding", bundle: .module)

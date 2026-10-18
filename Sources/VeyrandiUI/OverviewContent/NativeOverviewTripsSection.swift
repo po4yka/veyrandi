@@ -6,13 +6,12 @@
 
     struct NativeOverviewTripsSection: View {
         @Environment(\.nativeOverviewContentSession) private var content
+        @Environment(NativeLedgerSession.self) private var ledger
         @State private var creating = false
 
         var body: some View {
             VStack(alignment: .leading, spacing: 16) {
-                NavigationLink {
-                    NativeOverviewTripsList()
-                } label: {
+                NavigationLink(value: ledger.spaceID.overviewRoute(.trips)) {
                     HStack {
                         Text.shell("Trips and events").font(.title2.bold())
                         Image(systemName: "chevron.forward").font(.caption).accessibilityHidden(true)
@@ -21,9 +20,7 @@
                 }
                 .accessibilityIdentifier("native.overview.trips.open")
                 if let trip = content?.value?.trips.first(where: { !$0.isClosed }) {
-                    NavigationLink {
-                        NativeOverviewTripDetail(tripID: trip.id)
-                    } label: {
+                    NavigationLink(value: ledger.spaceID.overviewRoute(.trip(tripID: trip.id))) {
                         NativeOverviewTripCard(trip: trip)
                     }
                     .buttonStyle(.plain)
@@ -118,14 +115,13 @@
 
     struct NativeOverviewTripsList: View {
         @Environment(\.nativeOverviewContentSession) private var content
+        @Environment(NativeLedgerSession.self) private var ledger
         @Environment(\.amountsHidden) private var hidden
         @State private var creating = false
         var body: some View {
             List {
                 ForEach(content?.value?.trips ?? []) { trip in
-                    NavigationLink {
-                        NativeOverviewTripDetail(tripID: trip.id)
-                    } label: {
+                    NavigationLink(value: ledger.spaceID.overviewRoute(.trip(tripID: trip.id))) {
                         VStack(alignment: .leading) {
                             if hidden { Text.shell("Trip or event") } else { Text(verbatim: trip.definition.name) }
                             NativeOverviewDateRange(period: trip.definition.dates).font(.caption).foregroundStyle(

@@ -8,11 +8,11 @@ struct ShellStateSheetTests {
     @Test("Presenting a sheet sets it, and a second sheet replaces the first", arguments: [ShellSheet.add, .settings])
     func presentSetsTheSheet(sheet: ShellSheet) {
         let state = makeShellState()
-        state.present(sheet)
+        state.present(sheet, from: "shell.toolbar.add")
         #expect(state.sheet == sheet)
 
         let other: ShellSheet = sheet == .add ? .settings : .add
-        state.present(other)
+        state.present(other, from: "shell.toolbar.avatar")
         #expect(state.sheet == other)
     }
 
@@ -21,7 +21,7 @@ struct ShellStateSheetTests {
         let state = makeShellState()
         state.open(.analytics(.askAI))
         state.selection = .planning
-        state.present(.add)
+        state.present(.add, from: "shell.toolbar.add")
         #expect(state.sheet == .add)
 
         state.sheet = nil
@@ -48,7 +48,7 @@ struct ShellStateSheetTests {
     func toggleFlipsTheFlag() {
         let state = makeShellState()
         state.open(.analytics(.askAI))
-        state.present(.settings)
+        state.present(.settings, from: "shell.toolbar.avatar")
 
         state.toggleAmounts()
         #expect(state.amountsHidden)
