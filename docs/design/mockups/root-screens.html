@@ -1582,6 +1582,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet .rec-voice .rec-stop{width:100%}
 .preview-sheet .rec-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 0 6px;color:var(--label2)}.preview-sheet .rec-empty .sf{font-size:34px;margin-bottom:6px}.preview-sheet .rec-empty h3{margin:0 0 4px;font:700 20px var(--font-content);color:var(--label)}.preview-sheet .rec-empty p{margin:0 12px 16px;font:400 15px/1.4 var(--font-content)}
 .preview-sheet .rec-sum{margin:0 4px 2px;font:600 17px/1.35 var(--font-content);color:var(--label)}
+.preview-sheet .rec-sum.rec-sumsent{margin:0 4px 6px;font:600 22px/1.25 var(--font-display);letter-spacing:-.012em;color:var(--label2)}.preview-sheet .rec-sumsent .nm,.preview-sheet .rec-sumsent .v{color:var(--label)}.app.xl .preview-sheet .rec-sum.rec-sumsent{font-size:26px} /* AV-21: the review summary is a summary sentence: data spans in the label color, connective words in the secondary color */
 .preview-sheet .rec-legend{margin:0 4px 10px;font:400 13px/1.4 var(--font-content);color:var(--label2)}
 .preview-sheet .rec-selbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin:0 4px 6px;font:400 15px/1.3 var(--font-content);color:var(--label2)}
 .preview-sheet .rec-selbar .acts{display:flex;flex-wrap:wrap;gap:0 4px}
@@ -1614,7 +1615,7 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-sheet .rec-dup p{margin:0}.preview-sheet .rec-dup-t{font:600 13px/1.4 var(--font-content)}.preview-sheet .rec-dup-l{font:400 13px/1.4 var(--font-content);color:var(--label2);overflow-wrap:anywhere}.preview-sheet .rec-dup-l b{display:block;font-weight:600;color:var(--label)}
 .preview-sheet .rec-dup .acts,.preview-sheet .rec-un .acts{display:flex;flex-wrap:wrap;gap:0 4px}
 .preview-sheet .rec-src{margin:8px 0 0 50px;font:400 13px/1.4 var(--font-content);color:var(--label2);overflow-wrap:anywhere}
-.preview-sheet .rec-span{padding:0 2px;border-radius:4px;background:var(--fill);color:var(--label)}
+.preview-sheet .rec-span{padding:0 2px;border-radius:4px;background:color-mix(in srgb,var(--tint) 14%,transparent);color:var(--label)} /* AV-21: the quote takes the tint of the selected card ring; the label color keeps the text above 4.5:1 in every palette and mode */
 .preview-sheet .rec-card-acts{display:flex;gap:0 4px;margin:2px 0 0 40px}
 .preview-sheet .rec-unparsed{margin:0 0 12px;padding:10px 14px;border-radius:16px;background:var(--sheet-cell);border-inline-start:3px solid var(--warn)}
 .preview-sheet .rec-un-h{display:flex;align-items:center;gap:8px;margin:0 0 4px;font:600 15px var(--font-content)}.preview-sheet .rec-un-h .sf{color:var(--warn)}
@@ -11275,14 +11276,28 @@ function recDraftCard(c, i, cards) {
   const src = c.rc ? '' : `<p class="rec-src">${esc(tr('From:'))} “<mark class="rec-span">${esc(recMaskDigits(d.aiSpan || c.item.span.text))}</mark>”</p>`; /* S7: a receipt or a file shows its evidence instead */
   return `<div class="rec-card${c.checked && ok ? ' on' : ''}" data-i="${i}" role="group" aria-label="${esc(title)}"><div class="rec-card-head">${ck}<div class="rec-card-main"><div class="rec-type">${esc(tr(planned ? 'Planned payment' : d.kind))}</div><div class="rec-title">${esc(title)}</div><div class="rec-when">${when}</div></div><div class="rec-card-amt">${amt}</div></div>${planned ? `<p class="rec-planned">${esc(tr('Planned, not paid.'))}</p>` : ''}<div class="rec-card-meta">${catRow}${isX ? '' : `<span class="rec-acct">${esc(acctLabel(d.account))}</span>`}</div>${marksHtml}${badLine}${cands}${rule}${dupBlock}${src}${recRxCardExtra(c, i)}<div class="rec-card-acts"><button class="act-shape" type="button" data-action="rec-edit:${i}" aria-label="${esc(msg('recEditLabel', { title }))}">${esc(tr('Edit'))}</button><button class="act-shape" type="button" data-action="rec-remove:${i}" aria-label="${esc(msg('recRemoveLabel', { title }))}">${esc(tr('Remove'))}</button></div></div>`;
 }
+/* AV-21: the summary of the review as a summary sentence (DESIGN.md section 4). Up to three items are named with their amounts; more than three give the count, two names, and the rest, with no amounts, so a sentence never holds more than three figures. A card that needs a decision (unchecked, a missing amount, a duplicate) is counted but shows no amount, and hidden mode shows none. One chip names the category when every item shares it. */
+function recReviewSummary(live, sel, open) {
+  const n = live.length, picked = new Set(sel.map(([, i]) => i)), tail = open.length ? ' ' + msg('recSumRest', { rest: vs(open.length) }) : '';
+  if (!n) return msg('recSumNone') + tail;
+  const kinds = new Set(live.map(([c]) => c.d.kind)), kind = kinds.size === 1 && ['Expense', 'Income'].includes([...kinds][0]) ? [...kinds][0] : '';
+  const name = ([c, i]) => { const q = recParseAmount(c.d.amount, c.d.cur), show = n <= 3 && !hiddenAmounts && picked.has(i) && !q.error; return `<span class="nm">${esc(recCardTitle(c))}</span>${show ? ' ' + vs(esc(recFmt(q.minor, c.d.cur))) : ''}`; };
+  const cats = new Set(live.map(([c]) => (c.d.kind === 'Transfer' ? '' : c.d.cat))), cat = cats.size === 1 ? [...cats][0] : '';
+  const chipHtml = cat && cat !== 'income' ? (CAT[cat] ? echip(cat) : echip({ id: cat, name: recCatLabel(live[0][0].d) })).replace(/>\s+</g, '><') : '';
+  const end = chipHtml ? pn('.') : '.';
+  const where = !chipHtml ? '' : msg(n === 1 ? 'recSumIn' : n === 2 ? 'recSumBoth' : 'recSumAll', { chip: chipHtml });
+  const noun = L2([kind === 'Expense' ? ['expense', 'expenses'] : kind === 'Income' ? ['income', 'incomes'] : ['item', 'items'], kind === 'Expense' ? ['расход', 'расхода'] : kind === 'Income' ? ['доход', 'дохода'] : ['элемент', 'элемента']])[n === 1 ? 0 : 1];
+  const lead = n > 3 ? vs(esc(countText(n, 'item', 'items', 'элемент', 'элемента', 'элементов'))) : `${L2([['One', 'Two', 'Three'], ['Один', 'Два', 'Три']])[n - 1]} ${noun}`;
+  const [a, b, c] = live.slice(0, 3).map(name), names = n === 1 ? a : n === 2 ? msg('recSumNames2', { a, b }) : n === 3 ? msg('recSumNames3', { a, b, c }) : msg('recSumMore', { a, b, rest: vs(n - 2) });
+  return `${lead}: ${names}${where}${end}${tail}`;
+}
 function recReviewBody() {
   const a = REC.ai, live = recLive(a), n = live.length, ok = live.filter(([c, i]) => recCardOk(a.cards, i)), sel = live.filter(([c, i]) => c.checked && recCardOk(a.cards, i)), need = n - ok.length;
-  const open = a.unparsed.filter((u) => !u.ignored), count = countText(n, 'item', 'items', 'элемент', 'элемента', 'элементов');
-  const sum = open.length ? msg('recFoundSome', { count, rest: open.length }) : msg('recFound', { count });
+  const open = a.unparsed.filter((u) => !u.ignored), sum = recReviewSummary(live, sel, open); /* AV-21: a sentence, not a header */
   const unparsed = open.length ? `<div class="rec-unparsed" role="group" aria-label="${esc(tr('Not understood'))}"><p class="rec-un-h">${sf('exclamationmark.triangle')}<b>${esc(tr('Not understood'))}</b></p>${a.unparsed.map((u, k) => u.ignored ? '' : `<div class="rec-un"><p>“${esc(recMaskDigits(u.span))}”</p><div class="acts"><button class="act-shape" type="button" data-action="rec-manual:${k}">${esc(tr('Add manually'))}</button><button class="act-shape" type="button" data-action="rec-ignore:${k}">${esc(tr('Ignore'))}</button></div></div>`).join('')}</div>` : '';
   const undo = a.undo >= 0 && a.cards[a.undo] && a.cards[a.undo].removed ? `<div class="rec-removed" role="status"><span>${esc(msg('recRemoved', { title: recCardTitle(a.cards[a.undo]) }))}</span><button class="act-shape" type="button" data-action="rec-undo:${a.undo}">${esc(tr('Undo'))}</button></div>` : '';
   const why = recReviewReason(a, sel, live);
-  return `<p class="rec-sum" id="rec-sum" tabindex="-1" role="status">${esc(sum)}</p><p class="rec-legend">${esc(tr('A mark asks you to check a value. Nothing is saved until you choose Save selected.'))}</p>${unparsed}<div class="rec-selbar"><span id="rec-selected" role="status">${esc(msg('recSelected', { k: sel.length, n }))}</span><span class="acts">${sel.length < ok.length ? `<button class="act-shape" type="button" data-action="rec-accept-all">${esc(tr('Select all'))}</button>` : ''}${sel.length ? `<button class="act-shape" type="button" data-action="rec-select-none">${esc(tr('Select none'))}</button>` : ''}</span></div>${need ? `<p class="rec-need" id="rec-need" role="status">${esc(msg('recNeed', { n: need }))}</p>` : ''}${live.map(([c, i]) => recDraftCard(c, i, a.cards)).join('')}${undo}${recDock(why, msg('recSaveSel', { k: sel.length }), 'rec-save-selected', !!why, 'rec-save-selected')}`;
+  return `<p class="rec-sum rec-sumsent sent" id="rec-sum" tabindex="-1" role="status">${sum}</p><p class="rec-legend">${esc(tr('A mark asks you to check a value. Nothing is saved until you choose Save selected.'))}</p>${unparsed}<div class="rec-selbar"><span id="rec-selected" role="status">${esc(msg('recSelected', { k: sel.length, n }))}</span><span class="acts">${sel.length < ok.length ? `<button class="act-shape" type="button" data-action="rec-accept-all">${esc(tr('Select all'))}</button>` : ''}${sel.length ? `<button class="act-shape" type="button" data-action="rec-select-none">${esc(tr('Select none'))}</button>` : ''}</span></div>${need ? `<p class="rec-need" id="rec-need" role="status">${esc(msg('recNeed', { n: need }))}</p>` : ''}${live.map(([c, i]) => recDraftCard(c, i, a.cards)).join('')}${undo}${recDock(why, msg('recSaveSel', { k: sel.length }), 'rec-save-selected', !!why, 'rec-save-selected')}`; /* AV-21: the summary is a sentence */
 }
 function recReviewReason(a, sel, live) {
   if (sel.length) return '';
@@ -11532,7 +11547,10 @@ Object.assign(MESSAGES, {
   recSendTitle: ['Review the data to send', 'Проверьте данные перед отправкой'], /* a level title, not the Settings row that shares the English words */
   recChooseRoute: ['Choose a route', 'Выбрать маршрут'],
   recNotSentRx: ['Not sent: account numbers, other spaces, and your records', 'Не отправляются: номера счетов, другие пространства и ваши операции'], /* the image or the file text is what is sent, so attachments are not the exclusion */
-  recFound: ['Found {count} in your text', 'В тексте найдено: {count}'],
+  recSumNone: ['No drafts left.', 'Черновиков не осталось.'], /* AV-21: the summary sentence of the review and its parts */
+  recSumIn: [' in {chip}', ' в {chip}'], recSumBoth: [', both {chip}', ', оба в {chip}'], recSumAll: [', all {chip}', ', все в {chip}'],
+  recSumNames2: ['{a} and {b}', '{a} и {b}'], recSumNames3: ['{a}, {b}, and {c}', '{a}, {b} и {c}'], recSumMore: ['{a}, {b}, and {rest} more', '{a}, {b} и ещё {rest}'],
+  recSumRest: ['{rest} not understood.', 'Не распознано: {rest}.'],
   recFoundSome: ['{count} found, {rest} not understood', 'Найдено: {count}, не распознано: {rest}'],
   recSelected: ['Selected {k} of {n}', 'Выбрано {k} из {n}'],
   recNeed: ['{n} need review', 'Нужно проверить: {n}'],
