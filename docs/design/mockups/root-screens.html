@@ -1142,18 +1142,16 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .aiq{display:flex;justify-content:flex-end;margin:20px 0 0}
 .aiq p{box-sizing:border-box;max-width:80%;margin:0;padding:10px 16px;border-radius:20px;background:var(--fill);color:var(--label);font:400 17px/1.3 var(--font-content);overflow-wrap:anywhere}
 .aians{box-sizing:border-box;margin:12px 0 0;padding:16px;border-radius:26px;background:var(--fill2);color:var(--label)}
-.aians .strip{margin:0 0 6px}
+/* AV-07, AV-08: the answer card no longer shows the share strip; it leads the Evidence sheet of the category claim */
 .strip.off{background:var(--track)}
-.aians .strip-cap{margin:0 0 12px}
 .aians .aitxt{margin:0;font:400 17px/1.35 var(--font-content);color:var(--label)}
 .aians .aitxt+.aitxt{margin-top:10px}
 .aians .aisrc{margin:12px 0 0;font:400 13px/1.35 var(--font-content);color:var(--label2)}
 .aians .aichg{display:flex;align-items:center;gap:12px;margin:0 0 12px;color:var(--label2)}
 .aians .aichg .sf{font-size:16px}
-.aians{counter-reset:cite}
 .aians .aie-claim .aitxt{display:inline}.aians .aie-claim+.aie-claim{display:block;margin-top:10px}
-.aians .aipill.cite{counter-increment:cite;position:relative;min-width:44px;min-height:44px;margin:-14px -10px -14px -8px;padding:0;justify-content:center;vertical-align:middle}
-.aians .aipill.cite::after{content:counter(cite);display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;background:var(--fill);color:var(--tint);font:600 12px var(--font-content)}
+.aians .aipill.cite{position:relative;min-width:44px;min-height:44px;margin:-14px -10px -14px -8px;padding:0;justify-content:center;vertical-align:middle} /* AV-08: the 44 pt target holds a restrained sticker chip with the citation number; the chip is not a second control */
+.aians .aipill.cite .chip{pointer-events:none;font-size:13px}
 .aians .aie-meta[hidden]{display:none}
 .aians .aie-prov{display:flex;align-items:center;gap:8px;margin:12px 0 0;font:400 13px/1.35 var(--font-content);color:var(--label2)} /* AV-05: what was checked, against what, and by which route */
 .aians .aie-prov .rec-check{flex:none;display:inline-flex;width:20px;height:20px;color:var(--label)}.aians .aie-prov .rec-check svg{width:20px;height:20px}
@@ -2047,6 +2045,9 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .ai-page .aie-stale{margin:12px 0 0}
 .aie-sheet-error{margin:8px 4px 0;font:400 15px/1.4 var(--font-content);color:var(--neg)}
 .app.xl .aians .aie-note,.app.xl .aians .aie-warn,.app.xl .aians .aie-covbody ul,.app.xl .aians .aie-covrow{font-size:16px}
+.aians .aie-cite-rows{margin:6px 0 0;border-top:1px solid var(--sep)} /* AV-08: the top source rows under a claim */
+.aians .aie-cite-rows .grp{margin:0;background:none;border-radius:0}
+.aians .aie-cite-rows .aie-all{margin-top:0}
 /* /LANE:ai-evidence CSS */
 /* LANE:import CSS (owned by the import lane: the tag of a new account on a review row and the spacing of the new account cards; keep this block in place) */
 .rec-when .impf-tag{display:inline-block;margin-inline-start:8px;padding:1px 8px;border:1px solid var(--sep);border-radius:999px;color:var(--label2);font:600 12px/1.4 var(--font-content);vertical-align:1px}
@@ -19891,7 +19892,7 @@ Object.entries({
 /* /LANE:ai-trust JS */
 /* LANE:ai-evidence JS (owned by the ai-evidence lane: the scope of an Ask AI request (period, spaces, currency, domains), the data that is left out, and the evidence-linked answer with its claims, assumptions, warnings, coverage and model identity; keep this block in place) */
 /* ===== Ask AI evidence (F-161, F-162, F-164, F-165, F-182). The answer is calculated from the records and the stores in integer minor units. No model text is generated: the fixture model only says numbers, and the calculation decides what is shown. ===== */
-const AIE = { seq: 0, cover: false, note: '', shownProvenance: new Set() };
+const AIE = { seq: 0, cover: false, note: '', shownProvenance: new Set(), cites: new Set() }; /* AV-08: the claims whose source rows are open under them; presentation state, not part of a result, and reset when a new answer arrives */
 const AIE_PERIODS = {
   week: { from: '2026-09-21', to: REC_TODAY, days: 4, of: 7, opt: 'This week so far' },
   month: { from: '2026-09-01', to: REC_TODAY, days: 24, of: 30, opt: 'This month so far' },
@@ -19918,8 +19919,8 @@ function aieNorm(raw) { /* a scope with only valid parts and a stable key; at le
 AIR.scope = aieNorm(aieDefaultScope()); AIR.scopeSpace = ST.space; AIR.scopeDraft = null; AIR.result = null; AIR.model = 'matches';
 const aieScope = () => { if (AIR.scopeSpace !== ST.space) { AIR.scope = aieDefaultScope(); AIR.scopeSpace = ST.space; } return aieNorm(AIR.scope); }; /* a space switch gives the new space its own default scope, computed after ST.space changes */
 const aieKey = (sc = aieScope()) => sc.key;
-P1_RESET.push(() => { AIR.scope = aieNorm(aieDefaultScope()); AIR.scopeSpace = ST.space; AIR.scopeDraft = null; AIR.result = null; AIE.cover = false; AIE.note = ''; });
-P1_RESET_TRANSIENT.push(() => { AIR.scopeDraft = null; AIR.result = null; AIE.cover = false; AIE.note = ''; });
+P1_RESET.push(() => { AIR.scope = aieNorm(aieDefaultScope()); AIR.scopeSpace = ST.space; AIR.scopeDraft = null; AIR.result = null; AIE.cover = false; AIE.note = ''; AIE.cites.clear(); }); /* AV-08 */
+P1_RESET_TRANSIENT.push(() => { AIR.scopeDraft = null; AIR.result = null; AIE.cover = false; AIE.note = ''; AIE.cites.clear(); }); /* AV-08 */
 const aieLargePrev = recLarge;
 recLarge = (sheet) => sheet.key === 'aie:scope' || sheet.key === 'aie:evidence' || aieLargePrev(sheet);
 const aieOwn = (sp) => sp.id === 'personal' && !stFresh(sp); /* only the Personal demo ledger has the fixture records, budget, subscriptions and plans */
@@ -20073,12 +20074,12 @@ function aieAnswer(scope, run, prior = null) {
 }
 aitMake = ((prev) => (q, attempt, outcome, force) => { /* a run keeps the scope it started with */
   const run = prev(q, attempt, outcome, force), sc = aieClone(aieScope());
-  run.scope = sc; run.scopeKey = sc.key; AIR.result = null; AIE.cover = false;
+  run.scope = sc; run.scopeKey = sc.key; AIR.result = null; AIE.cover = false; AIE.cites.clear(); /* AV-08: a new run starts with every citation closed */
   return run;
 })(aitMake);
 aitDeliver = ((prev) => (id, terminal, kind = '', draw = true) => { /* the answer is calculated when the run is delivered */
   const run = AIR.run;
-  if (terminal === 'answered' && run && run.id === id && aitAlive(id) && !/move|перенес/i.test(run.q)) { AIR.result = aieAnswer(run.scope || aieClone(aieScope()), run); AIE.cover = false; }
+  if (terminal === 'answered' && run && run.id === id && aitAlive(id) && !/move|перенес/i.test(run.q)) { AIR.result = aieAnswer(run.scope || aieClone(aieScope()), run); AIE.cover = false; AIE.cites.clear(); /* AV-08: the new answer starts with every citation closed */ }
   return prev(id, terminal, kind, draw);
 })(aitDeliver);
 function aieShown() { /* the result of the run that is shown, or a fresh calculation for the answer without a run */
@@ -20097,10 +20098,10 @@ function aieStrip(r, hide) {
   const total = r.cats.reduce((s, [, v]) => s + v, 0);
   return `<div class="strip" aria-hidden="true">${r.cats.map(([id, value], i) => `<i style="flex:${value};${cc(id)}">${i === 0 ? categoryStripLabel(id, value, total, r.cats.length) : ''}</i>`).join('')}</div>${categoryBasis()}`;
 }
-function aieClaim(c) {
+function aieClaim(c, n, r) { /* AV-08: n is the citation number, r the shown result */
   if (c.status === 'withheld') return '';
-  const fixed = c.status === 'corrected';
-  return `<div class="aie-claim" data-claim="${esc(c.id)}"><p class="aitxt">${esc(c.text)}</p><button type="button" class="aipill cite" data-action="aie-evidence:${esc(c.id)}" aria-label="${esc(tr('Evidence') + ': ' + c.text)}"><span class="vh">${esc(tr('Evidence'))}</span></button>${fixed ? `<p class="aie-note"><span class="aie-chip">${esc(tr('Corrected'))}</span>${esc(msg('aieCorrected', { said: recFmt(c.said, c.cur), value: (c.approx && !hiddenAmounts ? '≈\u00a0' : '') + recFmt(c.value, c.cur) }))}</p>` : ''}</div>`; /* AS-27: a numbered citation after the claim (the number is a CSS counter), not an Evidence row under it */
+  const fixed = c.status === 'corrected', open = AIE.cites.has(c.id);
+  return `<div class="aie-claim" data-claim="${esc(c.id)}"><p class="aitxt">${esc(c.text)}</p><button type="button" class="aipill cite" data-action="aie-cite:${esc(c.id)}" aria-expanded="${open}"${open ? ` aria-controls="aie-cite-${esc(c.id)}"` : ''} aria-label="${esc(tr('Evidence') + ': ' + c.text)}">${chip(c.kind === 'rank' && CAT[c.category] ? c.category : 'uncat', String(n))}</button>${fixed ? `<p class="aie-note"><span class="aie-chip">${esc(tr('Corrected'))}</span>${esc(msg('aieCorrected', { said: recFmt(c.said, c.cur), value: (c.approx && !hiddenAmounts ? '≈\u00a0' : '') + recFmt(c.value, c.cur) }))}</p>` : ''}${open ? aieCiteRows(c, r) : ''}</div>`; /* AS-27: a citation after the claim, not an Evidence row under it; AV-08: the citation is a numbered chip that expands the top source rows under the claim */
 }
 function aieCoverage(r) {
   const cov = r.coverage, state = { included: 'Included', empty: 'Included, no data', off: 'Not selected', preview: 'Not available yet' };
@@ -20118,7 +20119,7 @@ function anAiAnswer() { /* replaces the single fixture sentence: claims with evi
   const shown = r.claims.filter((c) => c.status !== 'withheld');
   const text = hid ? `<p class="aitxt">${esc(tr('Amounts are hidden. Financial details and derived facts are hidden too.'))}</p>`
     : !r.claims.length ? `<p class="aitxt">${esc(tr('No recorded expense in this scope.'))}</p>`
-    : shown.map(aieClaim).join('') + (withheld ? `<p class="aitxt aie-withheld">${esc(tr('This number could not be checked, so it is not shown.'))}</p>` : '');
+    : shown.map((c, i) => aieClaim(c, i + 1, r)).join('') + (withheld ? `<p class="aitxt aie-withheld">${esc(tr('This number could not be checked, so it is not shown.'))}</p>` : ''); /* AV-08: each claim carries its citation number */
   const warn = r.warnings.map((w) => `<p class="aie-warn">${sf('exclamationmark.triangle')}<span>${esc(w.text)}</span></p>`).join('');
   const fixed = shown.some((c) => c.status === 'corrected'), route = r.model.route, where = route === 'device' ? tr('On this iPhone') : ST_RECIPIENT[route] || ''; /* AV-05: the provenance footer, the glanceable form of the source and identity lines behind Details */
   const hasProvenance = r.claims.length && !withheldAll(r), drawn = AIE.shownProvenance.has(r.id);
@@ -20128,24 +20129,29 @@ function anAiAnswer() { /* replaces the single fixture sentence: claims with evi
   const source = hid || !r.count ? `<p class="aisrc"><b>${esc(label)}</b></p>` : `<p class="aisrc"><b>${esc(label)}</b> · ${esc(msg('aieSource', { count: anRecords(r.count) }))}</p>`;
   const who = `<p class="aisrc">${esc(msg('aieIdentity', { identity: r.model.identity }))}</p><p class="aisrc">${esc(msg('aieCalculated', { cutoff: r.cutoff }))}</p>`;
   const pill = hid || !r.count ? '' : `<button type="button" class="aipill act-shape" data-action="ai-records">${esc(tr('Show records'))}</button>`;
-  return `${stale}<section class="aians" aria-label="${esc(label)}">${aieStrip(r, hid)}${text}${warn}${prov}${cover}<div class="aie-meta" id="aie-meta"${AIE.cover ? '' : ' hidden'}>${AIE.cover ? aieCoverage(r) : ''}${source}${who}${pill}</div></section>`;
+  return `${stale}<section class="aians" aria-label="${esc(label)}">${text}${warn}${prov}${cover}<div class="aie-meta" id="aie-meta"${AIE.cover ? '' : ' hidden'}>${AIE.cover ? aieCoverage(r) : ''}${source}${who}${pill}</div></section>`; /* AV-07: no share strip in the card; AV-08: the claims carry the citation chips */
 }
 
 /* ----- the evidence sheet and the records of the scope ----- */
 const aieRecordRow = (r) => { const here = r.space === ST.space; /* the record page opens only the records of the open space, so a row of another space names its space and is not a control */ return row({ lead: glyph(r.category), t: esc(r.title), s: `${esc(categoryName(r.category))} · ${esc(recordDate(r.date))}${here ? '' : ' · ' + esc(aieSpaceName(r.space))}`, amt: esc(recFmt(r.amountMinor, r.cur)), amtCls: r.amountMinor > 0 ? 'pos' : '', ...(here ? { route: 'record:' + r.id } : { chev: false }) }); };
-function aieSources(c, r) { /* the rows captured with the claim */
+function aieSources(c, r, limit = Infinity) { /* the rows captured with the claim; AV-08: limit takes the first rows for the inline expansion, and the third item is the full count */
   const source = r.snapshot;
-  if (c.kind === 'total' || c.kind === 'rank') return [tr('Records'), `<div class="rows">${source.data.records.filter((x) => c.records.includes(x.id)).map(aieRecordRow).join('')}</div>`];
+  if (c.kind === 'total' || c.kind === 'rank') { const recs = source.data.records.filter((x) => c.records.includes(x.id)); return [tr('Records'), `<div class="rows">${recs.slice(0, limit).map(aieRecordRow).join('')}</div>`, recs.length]; } /* AV-08 */
   const cells = c.kind === 'budget' ? source.envelopes.map((e) => recCell(esc(tr(e.n)), esc(msg('aieEnvelope', { spent: recFmt(Math.round(e.spent * 100), 'EUR'), limit: recFmt(Math.round(e.limit * 100), 'EUR') })), { raw: true, chev: false }))
     : c.kind === 'subs' ? source.subs.filter((x) => x.costed !== false).map((x) => recCell(x.n, esc(recFmt(Math.round(x.v * 100), 'EUR')), { raw: false, chev: false }))
     : [...source.upcoming.map((u) => recCell(u.n, esc(recFmt(Math.round(u.v * 100), 'EUR')), { chev: false, sub: esc(fixtureDate(`${u.d} ${u.mo}`)) })), source.plans.count ? recCell('Still to pay on plans', esc(recFmt(source.plans.unpaid, 'EUR')), { chev: false }) : ''].filter(Boolean);
-  return [c.kind === 'budget' ? tr('Budgets') : c.kind === 'subs' ? tr('Subscriptions') : tr('Planned payments and plans'), recGroup('', cells)];
+  return [c.kind === 'budget' ? tr('Budgets') : c.kind === 'subs' ? tr('Subscriptions') : tr('Planned payments and plans'), recGroup('', cells.slice(0, limit)), cells.length]; /* AV-08 */
+}
+function aieCiteRows(c, r) { /* AV-08: the top three source rows of a claim under it, and Show all, which opens the Evidence sheet */
+  const [, rows, count] = aieSources(c, r, 3);
+  return `<div class="aie-cite-rows" id="aie-cite-${esc(c.id)}">${rows}<button type="button" class="aipill aie-all" data-action="aie-evidence:${esc(c.id)}">${esc(msg('aieShowAll', { count }))}</button></div>`;
 }
 function aieEvidenceBody(id) {
   const r = aieShown(), c = r.claims.find((x) => x.id === id && x.status !== 'withheld'); if (!c) return '';
   const [head, rows] = aieSources(c, r);
+  const strip = c.kind === 'rank' && !hiddenAmounts ? aieStrip(r, false) : ''; /* AV-07, AV-08: the share strip of the category claim leads its Evidence sheet */
   const facts = recGroup('', [recCell('Period', esc(r.coverage.period.label), { chev: false }), recCell('Scope', esc(aieScopeText(r.scope)), { chev: false })]);
-  return `<p>${esc(tr(c.status === 'corrected' ? 'Corrected from your records' : 'Checked against your records'))}</p><p class="help">${esc(c.text)}</p>${facts}<p class="sh2" role="heading" aria-level="3">${esc(head)}</p>${rows}<p class="help">${esc(tr('Calculation reference') + ': ' + c.calc)}</p>`; /* the calculation id is a caption, not a row that looks like a control */
+  return `${strip}<p>${esc(tr(c.status === 'corrected' ? 'Corrected from your records' : 'Checked against your records'))}</p><p class="help">${esc(c.text)}</p>${facts}<p class="sh2" role="heading" aria-level="3">${esc(head)}</p>${rows}<p class="help">${esc(tr('Calculation reference') + ': ' + c.calc)}</p>`; /* the calculation id is a caption, not a row that looks like a control */
 }
 function aieRecordsSheet() { const r = aieShown(), recs = r.snapshot.data.records; showSheet(() => anRecords(recs.length), () => `<div class="rows">${recs.map(aieRecordRow).join('')}</div>`); }
 
@@ -20211,6 +20217,7 @@ Object.assign(ACTION_HANDLERS, {
   'aie-keep': () => { recAskClose('aie-scope-done'); },
   'aie-discard': () => { if (aieOpen()) aieLeave(); },
   'aie-evidence': (id, el) => { const r = aieShown(); if (!r.claims.some((c) => c.id === id && c.status !== 'withheld')) return; showSheet('Evidence', () => aieEvidenceBody(id), false, el, { key: 'aie:evidence' }); },
+  'aie-cite': (id) => { const r = aieShown(); if (hiddenAmounts || !r.claims.some((c) => c.id === id && c.status !== 'withheld')) return; if (!AIE.cites.delete(id)) AIE.cites.add(id); render(); document.querySelector(`[data-action="aie-cite:${id}"]`)?.focus({ preventScroll: true }); }, /* AV-08: the citation chip opens or closes the top source rows under its claim */
   'aie-coverage': () => { AIE.cover = !AIE.cover; render(); document.querySelector('[data-action="aie-coverage"]')?.focus({ preventScroll: true }); },
   'aie-ask-again': (_a, el) => { const q = (AIR.result && AIR.result.q) || UI.aiAsked; if (q) aitStart(q, el); },
 });
@@ -20243,6 +20250,7 @@ Object.assign(MESSAGES, {
   aieCalculated: ['Calculated {cutoff}', 'Рассчитано: {cutoff}'],
   aieChecked: ['Checked against {count} · {route}', 'Сверено с вашими операциями ({count}) · {route}'],
   aieCheckedCorrected: ['Checked and corrected against {count} · {route}', 'Сверено и исправлено по вашим операциям ({count}) · {route}'],
+  aieShowAll: ['Show all {count}', 'Показать все ({count})'], /* AV-08: opens the Evidence sheet from the rows under a claim */
   aieSource: ['Source: the {count} in this scope. No generated prediction or provider answer.', 'Источник: операции в этой области ({count}). Это не прогноз и не ответ поставщика ИИ.'],
   aieSpaceSent: ['Records of {space} are sent', 'Операции пространства «{space}» отправляются'],
 });

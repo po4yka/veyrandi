@@ -492,7 +492,8 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
             const card = q('.aians');
             const cites = qa('.aians .aie-claim .aipill.cite');
             assert.ok(cites.length >= 2, 'each claim carries an inline numbered citation');
-            for (const c of cites) assert.ok(/^Evidence/.test(c.getAttribute('aria-label')) && /aie-evidence:/.test(c.getAttribute('data-action')), 'a citation opens the evidence of its claim');
+            for (const c of cites) assert.ok(/^Evidence/.test(c.getAttribute('aria-label')) && /aie-cite:/.test(c.getAttribute('data-action')), 'a citation opens the evidence of its claim');  // AV-08: a tap expands the source rows; Show all opens the sheet
+            assert.ok(cites.every((c, i) => c.textContent.trim() === String(i + 1) && /class="chip sticker"/.test(c.innerHTML)), 'AV-08: the visible text of a citation is its number, set in a sticker chip');
             assert.ok(!qa('.aians .aipill').some((p) => !(p.getAttribute('class') || '').includes('cite') && /aie-evidence/.test(p.getAttribute('data-action'))), 'no separate Evidence row under a claim');
             const toggle = q('.aians [data-action="aie-coverage"]');
             assert.ok(/Details/.test(toggle.textContent) && toggle.getAttribute('aria-expanded') === 'false', 'one collapsed Details row: ' + toggle.textContent);
@@ -503,7 +504,8 @@ console.log(JSON.stringify({card: !!q('#scroll .rec-note'), text: screenText()})
             assert.ok(q('.aians .aie-meta').getAttribute('hidden') === null && q('.aians .aie-covbody'), 'opened: the coverage and the lines show');
         """)
         css = MOCKUP.read_text(encoding="utf-8")
-        self.assertRegex(css, r"\.aians\{[^}]*counter-reset:cite|\.aians[^{]*\{[^}]*counter-reset:\s*cite", "the citations are numbered by a CSS counter, so the button text stays Evidence")
+        self.assertRegex(css, r"\.aians \.aipill\.cite\{[^}]*min-width:44px;min-height:44px", "the citation keeps its 44 pt target around the chip")  # AV-08: the number is printed in the chip, so the CSS counter is gone
+        self.assertNotIn("counter-reset:cite", css)
 
 
 if __name__ == "__main__":

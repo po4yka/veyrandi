@@ -5754,7 +5754,7 @@ console.log(JSON.stringify({t: claim('total'), k: claim('rank'), text: cardText(
     def test_a_far_off_total_and_a_wrong_rank_are_withheld_and_never_shown(self):
         data = browser(EV_PRE + """
 panel('p1:aie-model-withheld'); answer();
-console.log(JSON.stringify({t: claim('total'), k: claim('rank'), text: cardText(), sentences: cardText().split('This number could not be checked, so it is not shown.').length - 1, evidence: qa('[data-action^="aie-evidence:"]').length}));
+console.log(JSON.stringify({t: claim('total'), k: claim('rank'), text: cardText(), sentences: cardText().split('This number could not be checked, so it is not shown.').length - 1, evidence: qa('[data-action^="aie-cite:"]').length}));
 """)
         self.assertEqual(data['t']['status'], 'withheld')
         self.assertEqual(data['k']['status'], 'withheld')
@@ -6003,7 +6003,7 @@ console.log(JSON.stringify({before, after}));
         data = browser(EV_PRE + """
 aiGo('device'); setScope('aie-cur:GEL'); aiAsk(SPEND);
 const r = res(), text = cardText();
-click('aie-evidence:total');
+click('aie-cite:total'); click('aie-evidence:total');
 console.log(JSON.stringify({r, text, capsule: q('.aiscope').textContent, ev: dialog(), n: run('aitScope().count'), strip: !!q('.aians .strip')}));
 """)
         t = data['r']['claims'][0]
@@ -6146,17 +6146,17 @@ console.log(JSON.stringify({cells: qa('[role="dialog"] .cell').map((x) => x.text
     def test_each_claim_has_an_evidence_sheet_with_its_calculation_and_sources(self):
         data = browser(EV_PRE + """
 answer(); setScope('aie-domain:budgets', 'aie-domain:subs', 'aie-domain:planned'); click('aie-ask-again');
-const out = {buttons: qa('[data-action^="aie-evidence:"]').map((x) => [x.dataset.action, x.textContent])};
+const out = {buttons: qa('[data-action^="aie-cite:"]').map((x) => [x.dataset.action, x.textContent.trim()])};
 for (const kind of ['total', 'rank', 'budget', 'subs', 'planned']) {
-  click('aie-evidence:' + kind);
+  click('aie-cite:' + kind); click('aie-evidence:' + kind);
   out[kind] = {title: q('[role="dialog"] h2').textContent, text: dialog(), rows: qa('[role="dialog"] .row').length, calc: claim(kind).calc};
   click('close');
   out[kind].focus = focused();
 }
 console.log(JSON.stringify(out));
 """)
-        self.assertEqual([b[0] for b in data['buttons']], ['aie-evidence:total', 'aie-evidence:rank', 'aie-evidence:budget', 'aie-evidence:subs', 'aie-evidence:planned'])
-        self.assertTrue(all(b[1] == 'Evidence' for b in data['buttons']))
+        self.assertEqual([b[0] for b in data['buttons']], ['aie-cite:total', 'aie-cite:rank', 'aie-cite:budget', 'aie-cite:subs', 'aie-cite:planned'])  # AV-08: the citation chip expands the rows; Show all opens the sheet
+        self.assertEqual([b[1] for b in data['buttons']], ['1', '2', '3', '4', '5'], 'the visible text of a citation is its number')
         for kind in ('total', 'rank', 'budget', 'subs', 'planned'):
             e = data[kind]
             self.assertEqual(e['title'], 'Evidence')
@@ -6177,7 +6177,7 @@ console.log(JSON.stringify(out));
 
     def test_a_corrected_claim_says_so_in_its_evidence(self):
         data = browser(EV_PRE + """
-panel('p1:aie-model-corrected'); answer(); click('aie-evidence:total');
+panel('p1:aie-model-corrected'); answer(); click('aie-cite:total'); click('aie-evidence:total');
 console.log(JSON.stringify({t: dialog()}));
 """)
         self.assertIn('Corrected from your records', data['t'])
@@ -6185,7 +6185,7 @@ console.log(JSON.stringify({t: dialog()}));
 
     def test_evidence_rows_open_the_record_page(self):
         data = browser(EV_PRE + """
-answer(); click('aie-evidence:rank'); const first = q('[role="dialog"] .row [data-action], [role="dialog"] [data-action^="record:"]');
+answer(); click('aie-cite:rank'); click('aie-evidence:rank'); const first = q('[role="dialog"] .row [data-action], [role="dialog"] [data-action^="record:"]');
 console.log(JSON.stringify({acts: qa('[role="dialog"] [data-action^="record:"]').map((x) => x.dataset.action)}));
 """)
         self.assertEqual(data['acts'], ['record:rent', 'record:utilities'])
@@ -6195,7 +6195,7 @@ console.log(JSON.stringify({acts: qa('[role="dialog"] [data-action^="record:"]')
         data = browser(EV_PRE + """
 run('hiddenAmounts = true');
 answer('openai');
-const out = {card: cardText(), ev: qa('[data-action^="aie-evidence:"]').length, strip: qa('.aians .strip.off').length, pill: qa('[data-action="ai-records"]').length};
+const out = {card: cardText(), ev: qa('[data-action^="aie-cite:"]').length, strip: qa('.aians .strip').length, pill: qa('[data-action="ai-records"]').length};
 click('aie-coverage'); out.cov = q('.aie-covbody').textContent;
 openScope(); out.scope = dialog(); click('aie-scope-cancel');
 out.capsule = q('.aiscope').textContent;
@@ -6206,7 +6206,7 @@ console.log(JSON.stringify(out));
             self.assertIsNone(re.search(r'\d{1,3}(?:[.,]\d{2})|[€$£₾]', data[key]), (key, data[key]))
         self.assertIn('Amounts are hidden', data['card'])
         self.assertIn('Answered by OpenAI API', data['card'])
-        self.assertEqual((data['ev'], data['pill'], data['strip']), (0, 0, 1))
+        self.assertEqual((data['ev'], data['pill'], data['strip']), (0, 0, 0))  # AV-07: the card holds no strip, not even the empty track
         self.assertIn('Records', data['cov'])
         self.assertIn('24 of 30 days', data['cov'])
         self.assertIn('Notes on records', data['scope'])
@@ -6306,7 +6306,7 @@ const out = {};
 aiGo('openai'); approve(); out.capsule0 = q('.aiscope').textContent; aiAsk('Сколько я потратил?');
 out.answer = screenText(); click('aie-coverage'); out.coverage = q('.aie-covbody').textContent;
 setScope('aie-domain:budgets', 'aie-domain:subs', 'aie-domain:planned'); click('aie-ask-again'); click('ait-send');
-for (const k of ['budget', 'subs', 'planned']) { click('aie-evidence:' + k); out['evidence-' + k] = dialog().replace(/calc-[^ ]*-[a-z]+/g, ''); click('close'); }
+for (const k of ['budget', 'subs', 'planned']) { click('aie-cite:' + k); click('aie-evidence:' + k); out['evidence-' + k] = dialog().replace(/calc-[^ ]*-[a-z]+/g, ''); click('close'); }
 setScope('aie-domain:budgets', 'aie-domain:subs', 'aie-domain:planned');
 panel('p1:aie-model-corrected'); out.corrected = cardText();
 panel('p1:aie-model-withheld'); out.withheld = cardText(); panel('p1:aie-model-matches');
@@ -8068,7 +8068,7 @@ console.log(JSON.stringify({shown, hidden: q('.aiq p').textContent, text: screen
     def test_each_evidence_button_names_its_claim_and_coverage_points_at_a_body_only_when_it_exists(self):
         data = browser(AI_PRE + """
 aiGo('device'); aiAsk(SPEND);
-const labels = qa('[data-action^="aie-evidence:"]').map((b) => b.getAttribute('aria-label'));
+const labels = qa('[data-action^="aie-cite:"]').map((b) => b.getAttribute('aria-label'));
 const text = qa('.aie-claim .aitxt').map((x) => x.textContent);
 const closed = q('[data-action="aie-coverage"]').getAttribute('aria-controls');
 click('aie-coverage');
@@ -8118,7 +8118,7 @@ console.log(JSON.stringify({card, scope: dialog()}));
         data = browser(AI_PRE + """
 aiGo('device'); aiAsk(SPEND);
 const who = screenText();
-click('aie-evidence:total');
+click('aie-cite:total'); click('aie-evidence:total');
 console.log(JSON.stringify({who, sheet: dialog(), cell: qa('[role="dialog"] .cell').map((c) => c.textContent)}));
 """)
         self.assertIn('Answered by Apple on-device model on this iPhone', data['who'])

@@ -805,12 +805,12 @@ console.log(JSON.stringify({scope: scroll.querySelector('.aiscope').textContent,
         self.assertEqual(data['back'], 1)
         self.assertEqual(data['panel'], ['aistate:idle', 'aistate:review', 'aistate:reading', 'aistate:generating', 'aistate:validating', 'aistate:example', 'aistate:refused', 'aistate:runfailed', 'aistate:canceled', 'aistate:unavailable', 'aistate:recategorize'])  # P1 B6 extends the list
 
-    def test_answer_card_leads_with_its_evidence_then_sentence_then_source(self):
+    def test_answer_card_leads_with_its_sentence_then_source_without_the_strip(self):
         data = browser("""
 const scroll = page.document.getElementById('scroll');
 const card = scroll.querySelector('.aians'), html = card.innerHTML;
 console.log(JSON.stringify({question: scroll.querySelector('.aiq p').textContent, label: card.getAttribute('aria-label'), text: card.textContent,
-  order: [html.indexOf('class="strip"'), html.indexOf('class="aitxt"'), html.indexOf('class="aisrc"'), html.indexOf('ai-records')], strip: card.querySelector('.strip').getAttribute('aria-hidden')}));
+  order: [html.indexOf('class="aitxt"'), html.indexOf('class="aisrc"'), html.indexOf('ai-records')], strip: card.querySelectorAll('.strip').length}));
 """, "ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'; UI.aiState = 'example'")
         self.assertEqual(data['question'], 'What did I spend in September?')
         self.assertEqual(data['label'], 'Answer')
@@ -818,14 +818,14 @@ console.log(JSON.stringify({question: scroll.querySelector('.aiq p').textContent
         self.assertIn('No generated prediction or provider answer', data['text'])
         self.assertEqual(data['order'], sorted(data['order']))
         self.assertNotIn(-1, data['order'])
-        self.assertEqual(data['strip'], 'true')
+        self.assertEqual(data['strip'], 0, 'AV-07: the card leads with its sentence; the share strip moved to the Evidence sheet of the category claim')
 
-    def test_hidden_answer_keeps_the_track_and_no_amounts(self):
+    def test_hidden_answer_has_no_strip_and_no_amounts(self):
         data = browser("""
 const card = page.document.querySelector('.aians');
 console.log(JSON.stringify({off: card.querySelectorAll('.strip.off').length, segments: card.querySelectorAll('.strip i').length, text: card.textContent, records: card.querySelectorAll('[data-action="ai-records"]').length}));
 """, "ST.ai.route = 'device'; hiddenAmounts = true; S.screen = 'analytics'; UI.page = 'ai'; UI.aiState = 'example'")
-        self.assertEqual((data['off'], data['segments'], data['records']), (1, 0, 0))
+        self.assertEqual((data['off'], data['segments'], data['records']), (0, 0, 0))  # AV-07: no strip in the card, not even the empty track
         self.assertNotRegex(data['text'], r'€\d')
         self.assertIn('Amounts are hidden', data['text'])
 
