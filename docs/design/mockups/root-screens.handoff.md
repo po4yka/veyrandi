@@ -1348,6 +1348,10 @@ One short line each, marked `LANE:import`: the OFX generator and sample removed 
 
 Closes P1 row 19. The lane is `LANE:ipad` (JS and CSS, function prefix `ipd`, action prefix `ipd-`). An iPad window of 700 pt or more is a regular width: the iPhone tab bar gives way to a sidebar, Transactions becomes a list and a detail pane, the other screens flow in columns, sheets change their presentation, and a hardware keyboard layer and pointer states apply. A window narrower than 700 pt (the iPhone profiles and iPad Split View) runs the iPhone code path unchanged: a hash of the stage markup of both iPhone profiles, five screens, light and dark, a record page, and a sheet is identical before and after the slice.
 
+### Native adaptive placement (2026-10-18)
+
+The native shell uses one sidebar-adaptable TabView with automatic placement. The system may show top tabs before the sidebar opens; the HTML width rules are review approximations. Native qualification must open and use the sidebar in both orientations, retain all five destinations and their stacks, and check the SDK runtime-warning inventory. The complete English and largest-Russian Search journeys and three original iPad navigation methods passed on the owned M5 with empty warning inventories. Portrait overlay and landscape side-by-side sidebar captures were inspected. The full composed Simulator and ten-case iPad gates remain open.
+
 ### Profiles and size classes
 
 Five profiles join `PROFILES` by `Object.assign` from the lane. The sizes are review values for the iPadOS 27 reference, not hardware claims. Each entry carries `kind: 'ipad'`, and the profile hash (`profile=ipad11l`) works.

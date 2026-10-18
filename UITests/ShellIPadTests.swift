@@ -18,6 +18,9 @@ final class ShellIPadTests: XCTestCase {
                 assertNativeChrome(root, addLabel: "Add", in: app)
             }
             assertShellTabs(ShellRoot.allCases.map { $0.titles[0] }, selected: .analytics, in: app)
+            if UIDevice.current.userInterfaceIdiom == .pad {
+                await assertOpenNativeSidebar(in: app, landscape: landscape)
+            }
         }
     }
 
@@ -86,6 +89,48 @@ final class ShellIPadTests: XCTestCase {
         closeShellSheet(in: app)
         XCTAssertTrue(shellTabButton(.planning, in: app).isSelected)
         XCTAssertEqual(shellContextItem(.planning, in: app).label, "Показать суммы")
+    }
+
+    private func assertOpenNativeSidebar(in app: XCUIApplication, landscape: Bool) async {
+        let overview = app.cells.matching(NSPredicate(format: "label == %@", ShellRoot.overview.titles[0])).firstMatch
+        let analytics = app.cells.matching(NSPredicate(format: "label == %@", ShellRoot.analytics.titles[0])).firstMatch
+        let visible =
+            overview.exists && analytics.exists && overview.isHittable && analytics.isHittable
+            && analytics.frame.minY > overview.frame.maxY
+        if !visible {
+            let toggle = app.buttons.matching(NSPredicate(format: "identifier ==[c] %@", "ToggleSidebar"))
+            let control = toggle.firstMatch
+            XCTAssertTrue(control.waitForExistence(timeout: shellTimeout))
+            XCTAssertEqual(toggle.count, 1)
+            let ready = await waitForNativeAction(control, in: app)
+            XCTAssertTrue(ready)
+            control.tap()
+        }
+        var previousEdge = -CGFloat.infinity
+        for root in ShellRoot.allCases {
+            let matches = app.cells.matching(NSPredicate(format: "label == %@", root.titles[0]))
+            let cell = matches.firstMatch
+            XCTAssertTrue(cell.waitForExistence(timeout: shellTimeout))
+            XCTAssertEqual(matches.count, 1, "The native sidebar must expose one cell per destination.")
+            XCTAssertEqual(cell.elementType, .cell)
+            XCTAssertEqual(cell.label, root.titles[0])
+            XCTAssertTrue(cell.isEnabled)
+            XCTAssertTrue(cell.isHittable)
+            XCTAssertTrue(app.windows.firstMatch.frame.contains(cell.frame))
+            XCTAssertEqual(cell.isSelected, root == .analytics)
+            XCTAssertGreaterThan(cell.frame.minY, previousEdge, "Sidebar navigation must run top to bottom.")
+            previousEdge = cell.frame.minY
+        }
+        attach(name: "Open native sidebar \(landscape ? "landscape" : "portrait")")
+        let capital = app.cells.matching(NSPredicate(format: "label == %@", ShellRoot.capital.titles[0])).firstMatch
+        capital.tap()
+        XCTAssertTrue(
+            app.shellElement(ShellRoot.capital.acceptedContentIdentifier).waitForExistence(timeout: shellTimeout))
+        let selected = app.descendants(matching: .any).matching(
+            NSPredicate(
+                format: "label == %@ AND selected == true AND identifier != %@",
+                ShellRoot.capital.titles[0], "BackButton"))
+        XCTAssertTrue(selected.firstMatch.waitForExistence(timeout: shellTimeout))
     }
 
     private func rotate(_ app: XCUIApplication, landscape: Bool) {
