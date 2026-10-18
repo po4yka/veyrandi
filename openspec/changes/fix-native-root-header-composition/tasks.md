@@ -9,3 +9,8 @@
 - [x] 2.1 Run the unchanged four geometry/audit methods and inspect the actual native captures.
 - [ ] 2.2 Verify all roots with and without the example banner, plus Search hiding only Menu and restoring it on close.
 - [ ] 2.3 Run relevant build, source, semantic, regular-width and full composed gates; inspect visual comparisons and critique before acceptance.
+
+## 3. Reconstruct and qualify example Search
+
+- [x] 3.1 Validate the reconstructed diagnostic contract before fixture edits; prepare complete EN/RU journeys and minimized RU case from committed helper and retained text without borrowing deleted hash/native proof.
+- [ ] 3.2 Run fresh parent-owned original-limit diagnostics, inspect actual query/record/disclosure/Close/exit/relaunch and drag evidence, then qualify complete journeys; retain prior failures and remaining acceptance gaps.
