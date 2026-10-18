@@ -57,4 +57,4 @@ Logs live in `.local-output/typed-routes/`. Dedicated Simulator for this change:
 - Task 7.2: `./tools/test-ios.sh all` has not passed on this host; the snapshot comparison and the unit targets passed, the iPad lane passed, and the twenty UI failures reduced to nine pre-existing or load failures outside this change (above). A rerun on a quiet host, or on CI, is the remaining check.
 - `./tools/check.sh` as one command stops at another session's incomplete change (`refine-native-icon-appearances`) and at a mockup motion test of a foreign commit; every other step of the check passed individually.
 - Archiving needs the `app-shell` addition of `add-app-navigation-shell` consolidated under `openspec/specs/` first (the delta's MODIFIED requirement).
-- Nothing is committed.
+- Committed on main as 1ae42137 (`feat(shell): route every pushed page through typed shell routes`, 59 files); not pushed.
