@@ -1186,6 +1186,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .aisend{flex:none;width:44px;height:44px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .aisend span{width:36px;height:36px;border-radius:50%;background:var(--tint);color:var(--on-tint,#FFF);display:flex;align-items:center;justify-content:center}
 .aisend .sf{font-size:17px}
+.aimic{flex:none;width:44px;height:44px;padding:0;border:0;background:none;color:var(--label2);display:flex;align-items:center;justify-content:center;cursor:pointer}.aimic .sf{font-size:20px} /* AV-09: the microphone of the composer, a 44 pt target before the send arrow */
 .app.xl .aiq p,.app.xl .aians .aitxt,.app.xl .aisug,.app.xl .aicomp input{font-size:21px}.app.xl .aians .aisrc,.app.xl .aiprog{font-size:18px}.app.xl .aiscope{font-size:18px}
 /* Places report (spending map): the stand-in map fills the page under the glass toolbar. The card is one detent: the summary and every place card share one height (the tallest, at most a third of the map), and taller content scrolls in the card. The pins sit in the region between the toolbar and the card with the map attribution (the MapKit safe area), so no pin is under the card, the attribution, or the toolbar. The card floats above the tab bar. */
 .app.page-places .scroll{overflow:hidden;padding:0;background:var(--sheet)}
@@ -7744,6 +7745,7 @@ ACTION_HANDLERS['ai-back'] = () => { UI.page = null; render(); };
 ACTION_HANDLERS['ai-records'] = () => aieRecordsSheet(); /* LANE:ai-evidence: the records of the Ask AI scope, not only the month */
 /* ai-scope, the Data scope sheet, lives in LANE:ai-evidence (the scope can be edited there) */
 ACTION_HANDLERS['an-ai-open'] = () => { anAiSheet(); };
+ACTION_HANDLERS['ai-voice'] = (_n, el) => { if (ST.ai.route === 'off') return; if (!recMethodState('voice').ok) { recOpenWhy('voice', el, true); return; } recOpenAi('voice', el, true); }; /* AV-09: the microphone of the Ask AI composer opens the Voice sheet in question mode, or the explanation of why it is not available */
 ACTION_HANDLERS['ai-ask'] = (n, el) => { if (ST.ai.route === 'off') return; const x = AI_SUGS[Number(n)]; if (x) aitStart(x.plain, el); }; /* AV-04: a scope-computed question of the idle page (aiSuggestions) */
 ACTION_HANDLERS['an-ai-cat'] = (id, el) => { const c = AN.ai && !AN.ai.result && !isReadOnly() && AN.ai.changes.find((x) => x.id === id); if (!c) return; AN.ai.editId = id; showSheet(() => 'Category', anAiCatBody, true, el, { key: 'an-ai-cat', large: true }); };
 ACTION_HANDLERS['an-ai-cat-set'] = (cat) => { const c = AN.ai && AN.ai.changes.find((x) => x.id === AN.ai.editId); if (!c) return; c.target = cat; backSheet(); };
@@ -11111,16 +11113,16 @@ const recPathGlyph = () => sf(ST.ai.route === 'device' ? 'lock.fill' : 'arrow.up
 const recPathMarkup = (source) => `<p class="rec-path">${recPathGlyph()}<span id="rec-path">${esc(recPathLine(source))}</span></p><button type="button" class="rec-link" data-action="rec-fix:route">${esc(tr('Change route'))}</button>`;
 
 /* the explanation level: the cause, the action that fixes it, and the other ways to add */
-function recWhyBody(id) {
+function recWhyBody(id, ask = false) { /* AV-09: ask is true for the microphone of the Ask AI composer: the fixes only, and Type instead returns to the composer */
   const s = recMethodState(id), other = id === 'text' ? 'voice' : id === 'voice' ? 'text' : 'text'; /* S7: a file offers the Text card */
   if (s.ok) return `<p class="rec-help ok" role="status">${sf('checkmark.circle.fill')}<span>${esc(tr('This method is ready. Open it to continue.'))}</span></p>${recGroup('', [recCell(recMethodLabel(id), '', { icon: id === 'voice' ? 'microphone' : 'doc.text', action: 'rec-method:' + id })])}`;
-  const fixes = { route: [recCell(esc(msg('recChooseRoute')), '', { raw: true, icon: 'slider.horizontal.3', action: 'rec-fix:route' })], settings: [recCell('Open Settings', '', { icon: 'gearshape', action: 'st-na:Open Settings' }), recCell('Type instead', '', { icon: 'doc.text', action: 'rec-fix:type' })], type: [recCell('Type instead', '', { icon: 'doc.text', action: 'rec-fix:type' })] }[s.fix];
+  const fixes = { route: [recCell(esc(msg('recChooseRoute')), '', { raw: true, icon: 'slider.horizontal.3', action: 'rec-fix:route' })], settings: [recCell('Open Settings', '', { icon: 'gearshape', action: 'st-na:Open Settings' }), recCell('Type instead', '', { icon: 'doc.text', action: ask ? 'rec-ask-type' : 'rec-fix:type' })], type: [recCell('Type instead', '', { icon: 'doc.text', action: ask ? 'rec-ask-type' : 'rec-fix:type' })] }[s.fix]; /* AV-09 */
   const ways = [recCell('Open the form', '', { icon: 'square.and.pencil', action: 'entry:Expense' })];
   if (recMethodState(other).ok && !(id === 'voice' && s.fix !== 'route')) ways.push(recCell(recMethodLabel(other), '', { icon: other === 'voice' ? 'microphone' : 'doc.text', action: 'rec-method:' + other }));
   if (id === 'file' && !isReadOnly()) ways.push(recCell('Import a bank file', '', { icon: 'tray.and.arrow.down', action: 'rec-import-open' })); /* S8: a bank file needs no AI route */
-  return `<p class="rec-why-text" role="status">${sf('exclamationmark.circle')}<span>${esc(id === 'file' ? recRxReason(s.key, 'file') : tr(s.reason))}</span></p>${recGroup('', fixes)}${recGroup(esc(tr('Other ways to add')), ways)}`;
+  return `<p class="rec-why-text" role="status">${sf('exclamationmark.circle')}<span>${esc(id === 'file' ? recRxReason(s.key, 'file') : tr(s.reason))}</span></p>${recGroup('', fixes)}${ask ? '' /* AV-09: the other ways add records */ : recGroup(esc(tr('Other ways to add')), ways)}`;
 }
-function recOpenWhy(id, el) { showSheet(() => recMethodLabel(id), () => recWhyBody(id), true, el, { key: 'rec:why' }); }
+function recOpenWhy(id, el, ask = false) { showSheet(() => ask ? 'Ask by voice' : recMethodLabel(id), () => recWhyBody(id, ask), true, el, { key: 'rec:why' }); } /* AV-09 */
 function recSwapSheet(key, title, body, parent) { /* the same dialog shows another level, with its own Back target */
   UI.sheet = { title, body, parent, raw: false, key, nav: undefined, safe: true }; render(); document.querySelector('[role="dialog"]')?.focus();
 }
@@ -11129,7 +11131,7 @@ function recSwapSheet(key, title, body, parent) { /* the same dialog shows anoth
 const recAiNew = (source) => ({ source, text: '', note: '', phase: source === 'voice' ? 'voice' : 'text', runId: 0, timer: 0, cards: [], unparsed: [], undo: -1, sheet: null, parent: null, invalid: false });
 function recAiLevel() { for (let s = UI.sheet; s; s = s.parent && s.parent.sheet) if (s.key && REC_AI_KEYS.includes(s.key)) return s.key; return ''; }
 function recAiActive() { const a = REC.ai; if (!a || !recAiLevel()) return false; if (a.phase === 'voice') return false; if (recIsRx(a)) return a.phase === 'review' && recLive(a).length > 0; /* S7: only a review that holds cards asks first */ if (a.phase === 'text') return !!a.text.trim(); return true; }
-const recAiTitle = () => { const a = REC.ai; if (recIsRx(a)) return a.phase === 'review' || a.phase === 'none' ? (a.source === 'receipt' ? 'Review receipt' : 'Review file') : a.phase === 'crop' ? 'Crop receipt' : a.source === 'receipt' ? 'Receipt or photo' : 'File import'; /* S7 */ return !a ? 'Add' : a.phase === 'review' ? 'Review drafts' : a.source === 'voice' ? 'Voice' : 'Text card'; };
+const recAiTitle = () => { const a = REC.ai; if (recIsRx(a)) return a.phase === 'review' || a.phase === 'none' ? (a.source === 'receipt' ? 'Review receipt' : 'Review file') : a.phase === 'crop' ? 'Crop receipt' : a.source === 'receipt' ? 'Receipt or photo' : 'File import'; /* S7 */ return !a ? 'Add' : a.phase === 'review' ? 'Review drafts' : a.ask ? 'Ask by voice' /* AV-09 */ : a.source === 'voice' ? 'Voice' : 'Text card'; };
 function recAiBody() { const a = REC.ai; if (!a) return `<p class="rec-ctx">${esc(tr('Nothing is open.'))}</p>`; return (REC_RX_BODIES[a.source] && REC_RX_BODIES[a.source][a.phase] || { voice: recVoiceBody, text: recTextBody, run: recRunBody, review: recReviewBody, none: recNoneBody }[a.phase])(); }
 const REC_AI_FOCUS = { run: '[data-action="rec-stop"]', review: '#rec-sum', none: '#rec-none', text: '#rec-text', voice: '#rec-voice-go' };
 function recAiPhase(phase, o = {}) { /* a new phase of the open AI sheet; it is drawn at once when the sheet is on screen */
@@ -11141,9 +11143,9 @@ function recAiPhase(phase, o = {}) { /* a new phase of the open AI sheet; it is 
     render(); const dlg = document.querySelector('[role="dialog"]'); (dlg && (dlg.querySelector(o.focus || REC_AI_FOCUS[phase]) || dlg))?.focus({ preventScroll: true });
   }
 }
-function recOpenAi(source, el) {
+function recOpenAi(source, el, ask = false) {
   UI.entry = null;
-  const a = REC.ai = recAiNew(source); REC.voice = source === 'voice' ? { sample: REC.panel.voice || (S.lang === 'ru' ? 3 : 1), state: 'idle', words: 0 } : null; /* the sample that speaks the language of the app */
+  const a = REC.ai = recAiNew(source); a.ask = ask; /* AV-09: a question from the Ask AI composer; the sheet asks and does not add */ REC.voice = source === 'voice' ? { sample: REC.panel.voice || (S.lang === 'ru' ? 3 : 1), state: 'idle', words: 0 } : null; /* the sample that speaks the language of the app */
   const cur = UI.sheet;
   if (cur && cur.key === 'rec:why') { recSwapSheet('rec:' + a.phase, recAiTitle, recAiBody, cur.parent); a.parent = cur.parent; }
   else { showSheet(recAiTitle, recAiBody, true, el, { key: 'rec:' + a.phase }); a.parent = UI.sheet.parent; }
@@ -11165,9 +11167,9 @@ function recTextBody() {
     : a.note === 'fail' ? recBanner(tr('Could not finish'), tr('The analysis did not finish. Nothing was saved. Your text is kept.'), [{ label: tr('Try again'), action: 'rec-retry' }, { label: tr('Open the form'), action: 'entry:Expense' }])
     : !st.ok ? recBanner(tr('Not available'), tr(st.reason), [{ label: tr('Choose a route'), action: 'rec-fix:route' }]) : '';
   const ph = 'coffee 4.50, taxi 12 yesterday, salary 2400 on the 25th';
-  return `${notice}<div class="rec-text${hiddenAmounts ? ' hid' : ''}"><textarea id="rec-text" class="rec-textarea" rows="6" maxlength="${REC_TEXT_MAX}" aria-label="${esc(tr('Describe your records'))}" aria-describedby="rec-why" placeholder="${esc(tr(ph))}"${a.invalid ? ' aria-invalid="true"' : ''}>${esc(a.text)}</textarea></div><div id="rec-count-box">${recCountMarkup(a)}</div>`
+  return `${notice}<div class="rec-text${hiddenAmounts ? ' hid' : ''}"><textarea id="rec-text" class="rec-textarea" rows="6" maxlength="${a.ask ? 200 /* AV-09: a spoken question is as long as a typed one */ : REC_TEXT_MAX}" aria-label="${esc(tr(a.ask ? 'Question' : 'Describe your records'))}" aria-describedby="rec-why" placeholder="${esc(tr(a.ask ? 'Ask about this scope' : ph))}"${a.invalid ? ' aria-invalid="true"' : ''}>${esc(a.text)}</textarea></div><div id="rec-count-box">${recCountMarkup(a)}</div>`
     + (voice ? `<button type="button" class="rec-link" data-action="rec-voice-again">${esc(tr('Record again'))}</button>` : `<button type="button" class="rec-link" data-action="rec-text-example">${esc(tr('Try an example'))}</button>`)
-    + recPathMarkup(a.source) + `<p class="rec-ctx">${esc(recSavesTo())}</p>` + recDock(why, voice && ST.ai.route === 'device' && recHeardCount(a.text) ? tr('Analyze') + ' · ' + msg('recHeard', { count: recHeardCount(a.text) }) : tr('Analyze'), 'rec-analyze', !!why, 'rec-analyze'); /* AV-17: the dock counts the heard amounts the review will show */
+    + recPathMarkup(a.source) + (a.ask ? '' /* AV-09: a question saves nothing */ : `<p class="rec-ctx">${esc(recSavesTo())}</p>`) + (a.ask ? recDock(why, tr('Ask'), 'rec-ask', !!why, 'rec-analyze') /* AV-09: Ask starts the question through aitStart */ : recDock(why, voice && ST.ai.route === 'device' && recHeardCount(a.text) ? tr('Analyze') + ' · ' + msg('recHeard', { count: recHeardCount(a.text) }) : tr('Analyze'), 'rec-analyze', !!why, 'rec-analyze')); /* AV-17: the dock counts the heard amounts the review will show; AV-09: a question has the Ask dock */
 }
 function recAiSoft() { /* typed text changes the count, the button, and its reason without a redraw */
   const a = REC.ai; if (!a || a.phase !== 'text') return;
@@ -11327,7 +11329,7 @@ function recVoiceBody() {
   const st = recMethodState('voice');
   const notice = !st.ok ? recBanner(tr('Not available'), tr(st.reason), [{ label: tr('Choose a route'), action: 'rec-fix:route' }]) : '';
   const dock = listening ? recDock('', tr('Stop'), 'rec-voice-stop', false, 'rec-voice-go') : recDock(st.ok ? '' : tr(st.reason), tr('Start'), 'rec-voice-start', !st.ok, 'rec-voice-go');
-  return `${notice}${listening ? '' : recPathMarkup('voice')}<div class="rec-voice">${disc}</div><p class="rec-ctx">${esc(recSavesTo())}</p>${dock}`; /* the sentence that plays is a review input (the Voice sample panel row) */
+  return `${notice}${listening ? '' : recPathMarkup('voice')}<div class="rec-voice">${disc}</div>${a.ask ? '' /* AV-09: a question saves nothing */ : `<p class="rec-ctx">${esc(recSavesTo())}</p>`}${dock}`; /* the sentence that plays is a review input (the Voice sample panel row) */
 }
 function recVoiceStart() {
   const a = REC.ai, v = REC.voice; if (!a || !v || a.phase !== 'voice' || v.state === 'listening') return;
@@ -11342,6 +11344,7 @@ function recVoiceTick() { const v = REC.voice; if (!v) return; clearTimeout(v.ti
 /* AV-17: while listening on the device route, candidate amounts and date words are marked as heard; no card, no claim, the review decides (owner decision 2026-10-17). A cloud route and hidden mode show plain text. */
 const REC_HEARD = /(?<![\p{L}\d])(?:\d+(?:[.,]\d+)?|today|yesterday|tomorrow|сегодня|вчера|завтра)(?![\p{L}\d])/giu, REC_HEARD_AMOUNT = /(?<![\p{L}\d])\d+(?:[.,]\d+)?(?![\p{L}\d])/gu;
 const recHeardMarkup = (text) => { const safe = esc(recMaskDigits(text)); return hiddenAmounts || ST.ai.route !== 'device' ? safe : safe.replace(REC_HEARD, (m) => `<mark class="rec-heard">${m}</mark>`); };
+Object.assign(RU_COPY, { 'Ask by voice': 'Спросить голосом', 'Ask': 'Спросить' }); /* AV-09 */
 const recHeardCount = (text) => (String(text || '').match(REC_HEARD_AMOUNT) || []).length;
 function recVoiceLevel() { const v = REC.voice; if (!v || v.state !== 'listening' || !v.heardAt) return 0; return Math.max(0, 1 - (Date.now() - v.heardAt) / 600); } /* AV-16: 0 to 1; the mockup follows the word cadence of the script, native follows the speech capture level */
 function recVoiceAdvance(n) { /* the transcript shows n more words; when the script ends, listening ends */
@@ -11479,9 +11482,16 @@ Object.assign(ACTION_HANDLERS, {
   'rec-voice-open': (_a, el) => ACTION_HANDLERS['rec-method']('voice', el),
   'rec-voice-start': () => recVoiceStart(),
   'rec-voice-stop': () => { const v = REC.voice; if (v && v.state === 'listening') recVoiceFinish(); },
+  'rec-ask': (_a, el) => { /* AV-09: Ask closes the sheet and starts the question through the one entry of a typed question; the cloud route then opens the Review request, the device route runs; no draft and no record */
+    const a = REC.ai; if (!a || !a.ask || a.phase !== 'text') return;
+    const why = recAnalyzeReason(a), f = document.getElementById('rec-text');
+    if (why) { a.invalid = true; f?.setAttribute('aria-invalid', 'true'); f?.focus(); return; }
+    const question = a.text.trim(); REC.ai = null; REC.voice = null; closeSheet(true); aitStart(question, el, true); if (!UI.sheet) aitComposer();
+  },
+  'rec-ask-type': () => { REC.ai = null; REC.voice = null; closeSheet(true); aitComposer(); }, /* AV-09: Type instead returns to the composer */
   'rec-voice-again': () => { const a = REC.ai, v = REC.voice; if (!a || !v) return; v.state = 'idle'; v.words = 0; a.text = ''; a.note = ''; recAiPhase('voice'); },
   'rec-mic-allow': () => { REC.panel.mic = 'allowed'; if (UI.sheet) UI.sheet.ask = null; render(); recVoiceStart(); },
-  'rec-mic-deny': () => { REC.panel.mic = 'denied'; const a = REC.ai; if (UI.sheet) UI.sheet.ask = null; recSwapSheet('rec:why', () => recMethodLabel('voice'), () => recWhyBody('voice'), a ? a.parent : null); },
+  'rec-mic-deny': () => { REC.panel.mic = 'denied'; const a = REC.ai; if (UI.sheet) UI.sheet.ask = null; recSwapSheet('rec:why', () => a && a.ask ? 'Ask by voice' : recMethodLabel('voice'), () => recWhyBody('voice', !!(a && a.ask)), a ? a.parent : null); }, /* AV-09: a denied question keeps the question explanation */
   'rec-drafts-all': (_a, el) => recOpen('drafts', () => 'Drafts', recDraftsBody, el),
   'rec-recent': (i, el) => {
     const r = recRecents()[+i]; if (!r || isReadOnly()) return;
@@ -19749,7 +19759,8 @@ function aiPage() {
     : st === 'unavailable' ? aitUnavailableBlock()
     : anAiStateBlock();
   const readyLine = route === 'device' && aitReady() && (AIR.readyNote || st === 'unavailable') ? `<p class="private-note" role="status">${esc(tr('Ready on this iPhone.'))}</p>` : '';
-  const composer = `<div class="aicomp"><div><input id="ai-query" type="text" maxlength="200" value="${esc(UI.aiQuery)}" placeholder="${esc(tr('Ask about this scope'))}" aria-label="${esc(tr('Question'))}" enterkeyhint="send" autocomplete="off"><button type="button" class="aisend" data-action="ai-submit" aria-label="${esc(tr('Send'))}"><span>${sf('arrow.up')}</span></button></div></div>`;
+  const mic = `<button type="button" class="aimic" data-action="ai-voice" aria-label="${esc(tr('Ask by voice'))}">${sf('microphone')}</button>`; /* AV-09: before the send arrow; the Off route draws no composer, so no microphone */
+  const composer = `<div class="aicomp"><div><input id="ai-query" type="text" maxlength="200" value="${esc(UI.aiQuery)}" placeholder="${esc(tr('Ask about this scope'))}" aria-label="${esc(tr('Question'))}" enterkeyhint="send" autocomplete="off">${mic}<button type="button" class="aisend" data-action="ai-submit" aria-label="${esc(tr('Send'))}"><span>${sf('arrow.up')}</span></button></div></div>`;
   const choose = `<p>${tr("Choose a route in Settings to ask a question.")}</p>${actionButton('Choose a route', 'st-page:ai')}`;
   /* the offline Thinking Orbs processing example is a review aid: the review panel starts it (Processing example › Start example), so the app layer shows no demo control (docs/design/AGENTS.md Layers) */
   return `${lead}<div class="page ai-page">${off ? choose : ''}${bubble}${orbStatus()}${body}${deviceOff ? aitDeviceBlock() : readyLine}${off ? '' : composer}</div>`;
