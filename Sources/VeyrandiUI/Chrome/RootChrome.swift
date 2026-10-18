@@ -32,8 +32,8 @@
                     .background {
                         GeometryReader { proxy in
                             Color.clear.preference(
-                                key: NativeRootSpaceMenuVisibility.self,
-                                value: menuIntersectsViewport(proxy))
+                                key: NativeRootSpaceMenuGeometry.self,
+                                value: .init(menus: [proxy.frame(in: .global)]))
                         }
                         .allowsHitTesting(false)
                     }
@@ -43,20 +43,6 @@
             .accessibilityElement(children: .contain)
         }
 
-        private func menuIntersectsViewport(_ proxy: GeometryProxy) -> Bool {
-            guard let viewport = proxy.bounds(of: .named(NativeRootCoordinateSpace.viewport)),
-                viewport.minX.isFinite, viewport.minY.isFinite,
-                viewport.width.isFinite, viewport.height.isFinite,
-                viewport.width > 0, viewport.height > 0,
-                proxy.size.width.isFinite, proxy.size.height.isFinite,
-                proxy.size.width > 0, proxy.size.height > 0
-            else {
-                // Missing geometry does not establish that the Menu has completely left the viewport.
-                return true
-            }
-            let intersection = CGRect(origin: .zero, size: proxy.size).intersection(viewport)
-            return !intersection.isNull && intersection.width > 0 && intersection.height > 0
-        }
     }
 
     /// The system large title and root toolbar. Scroll content owns the space Menu.
@@ -69,7 +55,17 @@
 
         func body(content: Content) -> some View {
             content
-                .coordinateSpace(.named(NativeRootCoordinateSpace.viewport))
+                .transformAnchorPreference(key: NativeRootSpaceMenuGeometry.self, value: .bounds) { value, anchor in
+                    value.viewport = anchor
+                }
+                .backgroundPreferenceValue(NativeRootSpaceMenuGeometry.self) { geometry in
+                    GeometryReader { proxy in
+                        Color.clear.preference(
+                            key: NativeRootSpaceMenuVisibility.self,
+                            value: menuIsVisible(geometry, in: proxy))
+                    }
+                    .allowsHitTesting(false)
+                }
                 .onPreferenceChange(NativeRootSpaceMenuVisibility.self) { visible in
                     if isSpaceMenuVisible != visible { isSpaceMenuVisible = visible }
                 }
@@ -96,10 +92,40 @@
                     }
                 }
         }
+
+        private func menuIsVisible(_ geometry: NativeRootSpaceMenuGeometry.Value, in proxy: GeometryProxy) -> Bool {
+            guard !geometry.menus.isEmpty else { return false }
+            guard let anchor = geometry.viewport else { return true }
+            let origin = proxy.frame(in: .global).origin
+            let viewport = proxy[anchor].offsetBy(dx: origin.x, dy: origin.y)
+            guard validBounds(viewport) else { return true }
+            return geometry.menus.contains { menu in
+                guard validBounds(menu) else { return true }
+                let intersection = menu.intersection(viewport)
+                return !intersection.isNull && intersection.width > 0 && intersection.height > 0
+            }
+        }
+
+        private func validBounds(_ bounds: CGRect) -> Bool {
+            bounds.minX.isFinite && bounds.minY.isFinite && bounds.width.isFinite && bounds.height.isFinite
+                && bounds.width > 0 && bounds.height > 0
+        }
     }
 
-    private enum NativeRootCoordinateSpace: Hashable, Sendable {
-        case viewport
+    /// Global Menu frames cross native List hosts; only the root resolves an anchor in its own host.
+    nonisolated private struct NativeRootSpaceMenuGeometry: PreferenceKey {
+        struct Value {
+            var menus: [CGRect] = []
+            var viewport: Anchor<CGRect>?
+        }
+
+        static var defaultValue: Value { Value() }
+
+        static func reduce(value: inout Value, nextValue: () -> Value) {
+            let next = nextValue()
+            value.menus.append(contentsOf: next.menus)
+            if let viewport = next.viewport { value.viewport = viewport }
+        }
     }
 
     nonisolated private struct NativeRootSpaceMenuVisibility: PreferenceKey {

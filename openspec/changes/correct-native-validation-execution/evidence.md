@@ -257,3 +257,19 @@ The positioning and final containment now use the same measured contiguous nativ
 
 
 The exact successor `.local-output/overview/native85-focused.fgzmtlu3` keeps all2,118 compiled/validation input hashes stable and passes populated medium Add65.445s, canonical iPhone rotation64.776s, and complete Overview context99.113s. Transactions reaches the physically valid covered pose (Menu y36..100, navigation y62..116, viewport y116..791), passes whole-frame window/chrome containment, nonhittability and viewport exclusion, then fails only the required inline name at line223 (63.515s). Actual AX and PNG confirm one hidden Menu/Personal leaf and no navigation subtitle. The earlier deep collapse does show Personal, excluding a generally unsupported toolbar subtitle. xcodebuild65, exports0/0/0, exact verifier1, no skips or expected failures. This remains RED. Named List bounds or the conservative missing-geometry branch must be measured before choosing a production correction. The complete Budget successor is queued independently.
+
+
+## Native91 geometry cause (2026-10-18)
+
+The first DEBUG-only probe `.local-output/overview/native91-focused.25j5_oor` stops at compilation: its redundant geometry transform calls a View-isolated method with non-Sendable GeometryProxy. No UI assertion ran. The probe removes only that redundant leaf Bool call; the existing actual parent preference value is still logged.
+
+The exact unchanged Transactions method then reproduces the covered-context RED in67.477s (`native91-focused.mc7nafql`), with xcodebuild65, exports0/0/0, exact verifier1 and frozen inputs unchanged. After observing the owned phone in Shutdown, only that phone was booted without erase; unified-log extraction exits0 and retains304 numeric geometry/preference events for the actual test PID55672. Every leaf named-bounds result is nil, including the settled covered leaf global frame(32,46,87.333,44), so the conservative visible=true result persists. The root's own actual global viewport is(0,116,402,675). Its safeAreaInsets describe the surrounding chrome and must not be subtracted again. This establishes failed named lookup across the native List host, not a guessed occlusion threshold. Both diagnostic diffs are removed after the terminal run and RootChrome is byte-identical to its saved preimage.
+
+The same real gate then runs all six ShellSymbolPixelsTests: five original cases pass and the new underlying-gray-fragments case fails with49 issues in0.150s, exit1 (`native92-mask-red.log`). This is the expected RED counterexample before replacing Otsu; the complete native Budget and all final acceptance remain open.
+
+
+## Root-host viewport successor (2026-10-18)
+
+The current root publishes each original Menu global frame through the preference boundary, adds only its own bounds anchor, resolves that root anchor in its own host and compares both in window coordinates. It retains the original single Bool state, positive intersection and conservative invalid geometry. No named lookup crosses the List host, no second safe-area inset or environment key is added, and native layout/Search/activation stay unchanged. All DEBUG trace code is removed. Independent source review found no issue.
+
+The exact original four-case successor `.local-output/overview/native85-focused.dt_tvhey` is GREEN: populated medium65.001s, canonical phone rotation68.417s, complete Overview context102.436s, complete Transactions context84.840s. Transactions now passes the original partial, whole covered/nonhittable, unique inline, restored expanded Menu and real Settings return checks. xcodebuild0, SDK exports0/0/0, exact four-case verifier0; frozen source inputs unchanged, no failures/skips/expected failures. The complete Budget successor runs next; fresh ordinary check/full analysis/full phone/iPad acceptance remain pending.

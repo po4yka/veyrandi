@@ -24,6 +24,13 @@ Each accepted root SHALL render one concrete native space Menu below the system 
 - **AND** the example banner and its exit remain available
 - **AND** closing Search restores exactly one space Menu
 
+#### Scenario: Native List host keeps the visible space context
+
+- **WHEN** the original space Menu crosses the measured viewport boundary inside a native List host
+- **THEN** current geometry is compared in one coordinate plane even when a named ancestor lookup is unavailable inside the cell
+- **AND** positive visible intersection keeps only the content Menu, while complete occlusion yields exactly one plain inline space name
+- **AND** the measured root viewport is not inset twice and original activation, Search and return behavior remain intact
+
 #### Scenario: Current native layouts remain intact
 
 - **WHEN** the header is mounted on the current Overview and List roots

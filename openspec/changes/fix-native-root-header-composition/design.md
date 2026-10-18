@@ -39,3 +39,10 @@ The original app-shell addition in add-app-navigation-shell is still active, and
 ## Current-geometry visibility after native lifecycle events
 
 The original Native79 Transactions roundtrip fails at the partial rest: the actual Menu extends27⅔ points into the native viewport and its own44-point label extends17⅔ points, while the inline subtitle is already present. Actual rotation captures also show the duplicate. The child currently has independent geometry and onDisappear writers; the latter can latch false while a previously positive geometry projection stays unchanged. The bounded replacement publishes the current finite positive-intersection geometry directly through a noninteractive background preference and keeps only the existing root preference state. Unknown geometry cannot prove the Menu has left. No layout,44-point target, source content, Search or activation contract changes. This removes the independent lifecycle latch; original exact runtime qualification is still required before claiming the cause is resolved.
+
+
+## Actual native List host geometry (2026-10-18)
+
+Native91 establishes the remaining cause: every Menu leaf lookup of the named ancestor bounds returns nil across the native List host. The conservative branch therefore publishes visible=true even when the actual44-point control is at global y46..90 and completely behind native navigation. The root itself reports the correct unobscured viewport at(0,116,402,675). Those bounds already exclude the top and bottom chrome; applying safeAreaInsets a second time would be wrong.
+
+Pass the original Menu geometry through the existing preference boundary in actual window coordinates and resolve the root's own bounds in that same coordinate plane. Keep positive intersection, conservative invalid-geometry handling and the root's single visibility owner. Do not require named coordinate-space lookup across the native List cell, add an environment key, change a List/ScrollView, inset the measured root twice, or use UIScreen. Preserve the original partial, covered, return, Search, activation and rotation checks. Remove temporary geometry diagnostics before qualification.
