@@ -17,6 +17,7 @@
   --review:#C2185B;
   /* Motion tokens (signature move 7, DESIGN.md section 10). Every custom transition reads these and nothing else. Durations: fast is a readout or a content crossfade, short is a fade or a menu, medium is a travel or a frame, long is a sheet. Reduced is the one crossfade left when Motion is Reduced. --mo-ease settles with no overshoot. --mo-ease-select is for selection indicators only: a peak overshoot of about 1 % of the travel, the small bounce of DESIGN.md section 10 (SwiftUI bounce 0.1 is 0.15 %, bounce 0.3 is 4.6 %). Tune on the device. */
   --mo-dur-fast:.12s; --mo-dur-short:.2s; --mo-dur-medium:.35s; --mo-dur-long:.45s; --mo-dur-reduced:.1s; --mo-stagger:.018s;
+  --mo-scan-cycle:1.2s; --mo-ease-scan:linear;
   --mo-ease:cubic-bezier(.22,.61,.36,1);
   --mo-ease-select:cubic-bezier(.3,1.2,.5,1);
   --mo-menu-from:.92;
@@ -13827,8 +13828,10 @@ function recRxRunBody() {
 function recSweepMount() {
   const band = document.querySelector('.preview-sheet .rec-sweep:not(.still)');
   if (!band || typeof band.animate !== 'function' || !band.parentElement?.getBoundingClientRect) return;
+  const duration = moMs('--mo-scan-cycle'), easing = moVar('--mo-ease-scan');
+  if (!duration || !easing) return;
   const travel = band.parentElement.getBoundingClientRect().height + 24;
-  const run = band.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${travel.toFixed(1)}px)` }], { duration: 1200, iterations: Infinity, easing: 'linear' });
+  const run = band.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${travel.toFixed(1)}px)` }], { duration, iterations: Infinity, easing });
   MO.running.add(run);
 }
 function recRxSendBody() {

@@ -9,3 +9,9 @@
 
 - [x] 2.1 Render a receipt run and a file run in the browser in both appearances and with `motion=reduced`; record in `evidence.md`.
 - [x] 2.2 Update the root handoff, the catalog notes, the research document, and the index decision row; run the gates and strict validation; final diff review.
+
+## 3. Processing token regression
+
+- [x] 3.1 Reproduce the global motion-literal failure on current Main and reopen acceptance with an incident note.
+- [x] 3.2 Read the scan cycle and curve from shared tokens; verify real browser timing, token changes, Stop and Reduce Motion, and inspect normal and larger-text renders.
+- [x] 3.3 Mirror the new processing values in the calendar under its existing complete shared-token contract, pass the original regression and compare normal/larger-text renders.
