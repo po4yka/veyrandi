@@ -51,6 +51,16 @@ Budget and goal detail owners SHALL project financial fact values with semantic 
 - **AND** missing full-coverage ink or fewer than twelve identical opaque source pixels within the full-coverage glyph set cannot supply contrast
 - **AND** original screenshots, geometry, complete alpha support and worst source-color measurements are retained for inspection
 
+#### Scenario: Explicit synthetic Simulator observation
+
+- **WHEN** the installed DEBUG Simulator app and UI runner use an explicit fresh observation session and the same valid synthetic store UUID
+- **THEN** a bounded request receives an atomic matching response from the installed app through a fixed owned nonsymlink output directory
+- **AND** absent, duplicate, malformed, foreign, stale or path-escaping requests cannot enable observation or supply accepted evidence
+- **AND** canonical sorted JSON rejects duplicate keys, nonregular requests cannot block the main actor, and an existing response entry including a dangling symlink cannot be overwritten as fresh evidence
+- **AND** personal and demo stores, release builds and physical devices cannot enable this service
+- **AND** the exchange changes no visible UI, accessibility tree, permissions, entitlements or network behavior
+- **AND** a real round-trip test qualifies transport before public UIKit metadata is used to assess actual Back ownership, without qualifying image capture or alpha mapping
+
 #### Scenario: Native ink varies across nearby source RGB colors
 
 - **WHEN** complete native text has nearby dark RGB colors over a slightly varying light surface
