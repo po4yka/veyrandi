@@ -4,11 +4,11 @@
     import OSLog
     import VeyrandiCore
 
-    /// An explicit synthetic Simulator ping. This does not observe native images or financial content.
+    /// An explicit synthetic Simulator observation. This does not render images or read financial content.
     @MainActor
     enum NativeSimulatorObservationTesting {
         private enum Failure: String, Error {
-            case configuration, directory, staleResponse, request, timeout, storageIO
+            case configuration, directory, staleResponse, request, geometry, storageIO
         }
 
         private static let byteLimit = 16_384
@@ -24,7 +24,7 @@
                 let directory = try sessionDirectory(store: store, session: session)
                 let response = directory.appending(path: "response-1.json")
                 try requireAbsentEntry(response)
-                for _ in 0..<1200 {
+                while true {
                     try Task.checkCancellation()
                     try requireDirectory(directory)
                     let request = directory.appending(path: "request-1.json")
@@ -34,7 +34,6 @@
                     }
                     try await Task.sleep(for: .milliseconds(50))
                 }
-                throw Failure.timeout
             } catch is CancellationError {
                 return
             } catch {
@@ -94,16 +93,22 @@
                 try JSONSerialization.data(withJSONObject: object, options: [.sortedKeys]) == bytes,
                 Set(object.keys) == ["store", "session", "request", "sequence", "operation"],
                 object["store"] as? String == store.uuidString, object["session"] as? String == session.uuidString,
-                object["operation"] as? String == "ping", let nonce = object["request"] as? String,
+                let operation = object["operation"] as? String, ["ping", "nativeChrome"].contains(operation),
+                let nonce = object["request"] as? String,
                 let identity = UUID(uuidString: nonce), identity.uuidString == nonce,
                 let sequence = object["sequence"] as? NSNumber,
                 ["s", "i", "l", "q", "S", "I", "L", "Q"].contains(String(cString: sequence.objCType)),
                 sequence == NSNumber(value: 1), let application = Bundle.main.bundleIdentifier
             else { throw Failure.request }
-            let body: [String: Any] = [
+            var body: [String: Any] = [
                 "store": store.uuidString, "session": session.uuidString, "request": nonce, "sequence": 1,
-                "operation": "ping", "application": application, "result": "observed",
+                "operation": operation, "application": application, "result": "observed",
             ]
+            if operation == "nativeChrome" {
+                do { body["geometry"] = try NativeSimulatorObservationGeometry.observe() } catch {
+                    throw Failure.geometry
+                }
+            }
             let result = try JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])
             try requireDirectory(response.deletingLastPathComponent())
             guard result.count <= byteLimit else { throw Failure.request }

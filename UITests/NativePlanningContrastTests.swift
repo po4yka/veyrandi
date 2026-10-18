@@ -57,7 +57,8 @@ final class NativePlanningContrastTests: XCTestCase {
         let systemAppearance = try ShellSystemAppearance()
         defer { systemAppearance.restore() }
         try systemAppearance.set(.light)
-        let app = await createBackingAccount()
+        let observation = try NativeObservationRequestSupport()
+        let app = await createBackingAccount(arguments: observation.launchArguments)
         shellTabButton(.planning, in: app).tap()
         let create = app.buttons["native.budget.new"]
         XCTAssertTrue(create.waitForExistence(timeout: shellTimeout))
@@ -108,6 +109,7 @@ final class NativePlanningContrastTests: XCTestCase {
         XCTAssertTrue(app.windows.firstMatch.frame.contains(caption.frame), "The complete caption must be visible.")
         try measure(caption, completeTextLeaf: true, name: "Budget original expense-limit caption")
         captureScreen(app, name: "Light budget exact limit and meaningful caption")
+        try await observation.nativeChrome(in: app, test: self)
         try assertAllBudgetText(in: app, acceptedDates: acceptedDates)
     }
 
@@ -132,8 +134,10 @@ final class NativePlanningContrastTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(ratio, 4.5, "Actual regular value and caption glyphs must meet DESIGN.md.")
     }
 
-    private func createBackingAccount() async -> XCUIApplication {
-        let app = launchShell(ShellLaunch.english + ["-native-test-store", UUID().uuidString])
+    private func createBackingAccount(
+        arguments: [String] = ShellLaunch.english + ["-native-test-store", UUID().uuidString]
+    ) async -> XCUIApplication {
+        let app = launchShell(arguments)
         XCTAssertTrue(app.shellElement("native.setup.currency").waitForExistence(timeout: shellTimeout))
         app.buttons["EUR"].firstMatch.tap()
         app.shellElement("native.setup.continue").tap()
