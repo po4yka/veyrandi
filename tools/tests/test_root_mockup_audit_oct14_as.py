@@ -131,11 +131,12 @@ class AuditOct14AnalyticsSystemTests(unittest.TestCase):
             assert.equal(qa('.lead .cell').length, 0, 'no route card in the lead');
             assert.ok(q('.lead [data-action="st-page:ai"]'), 'the route is one line that opens Settings');
             assert.ok(q('.aisugs') && q('.aicomp'), 'the suggestions and the composer are on the page');
-            assert.ok(!q('[data-action="ax-history"]'), 'no runs yet: no history row');
+            assert.ok(!q('[data-action="ax-history"]'), 'no runs yet: no history link');
             type('ai-query', 'What did I spend in September?'); click('ai-submit');
-            assert.equal(qa('[data-action="ax-history"]').length, 1, 'after a run there is one Analysis runs row');
-            const html = q('.ai-page').innerHTML, at = (needle) => html.indexOf(needle);
-            assert.ok(at('class="aians"') > 0 && at('class="aians"') < at('data-action="ax-history"') && at('data-action="ax-history"') < at('class="aicomp"'), 'answer, then the history row, then the composer');
+            assert.equal(qa('[data-action="ax-history"]').length, 1, 'after a run there is one Analysis runs entry');
+            const html = q('.ai-page').innerHTML;
+            assert.ok(!html.includes('ax-history') && html.includes('class="aians"') && html.includes('class="aicomp"'), 'AV-10: no runs row between the answer and the composer');
+            assert.ok(q('.lead .ai-runs') && q('.lead').innerHTML.indexOf('class="ai-route"') < q('.lead').innerHTML.indexOf('class="ai-runs"'), 'AV-10: the entry is a link in the lead under the route line');
             run("UI.page = null; render()"); click('st-open'); click('st-page:ai');
             const settings = dialog();
             for (const w of ['Model choice', 'Profile detail', 'Usage and limits', 'Periodic reviews', 'Standard model']) assert.ok(settings.includes(w), 'Settings holds: ' + w + ' ' + settings.slice(0, 200));
