@@ -12,8 +12,8 @@
 
 ## 3. Optical scale
 
-- [ ] 3.1 Compare current and candidate placement at small sizes for all designs, with explicit focus on 04, 05A, 19C, and 28A.
-- [ ] 3.2 Apply accepted per-design placement consistently, reopen/export and inspect clipping, refresh delivery artifacts, prepare this slice for its requested main commit and push.
+- [x] 3.1 Compare current and candidate placement at small sizes for all designs, with explicit focus on 04, 05A, 19C, and 28A.
+- [x] 3.2 Apply accepted per-design placement consistently, reopen/export and inspect clipping, refresh delivery artifacts, prepare this slice for its requested main commit and push.
 
 ## 4. Mono materials
 

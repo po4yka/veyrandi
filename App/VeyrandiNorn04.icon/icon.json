@@ -42,7 +42,7 @@
       "lighting" : "combined",
       "name" : "02-face-hair-thread",
       "position" : {
-        "scale" : 0.84,
+        "scale" : 0.85,
         "translation-in-points" : [
           0,
           0
@@ -114,7 +114,7 @@
       "lighting" : "combined",
       "name" : "01-hood-cloak",
       "position" : {
-        "scale" : 0.84,
+        "scale" : 0.85,
         "translation-in-points" : [
           0,
           0
