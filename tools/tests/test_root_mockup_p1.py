@@ -7100,19 +7100,21 @@ console.log(JSON.stringify(out));
             self.assertTrue(x['avatar'], x)
             self.assertEqual(x['w'], {'large': '440', 'compact': '375', 'ipadsplit': '400'}[x['p']])
 
-    def test_a_compact_ipad_window_keeps_the_pushed_record_page_and_the_bottom_sheet(self):
+    def test_a_compact_ipad_window_keeps_the_pushed_record_page_and_full_screen_add(self):
         data = ibrowser("""
 prof('ipadsplit', 'transactions'); click('record:coffee');
 const page1 = {url: run('UI.page'), pushed: q('#scroll').textContent.includes('Eating out'), back: !!q('[data-action="page-back"]'), detail: !!q('.ipd-detail'), cls: q('.app').getAttribute('class')};
 click('page-back'); click('add');
-const sheet = {cls: q('.preview-backdrop').getAttribute('class'), dialog: !!q('[role="dialog"]'), grab: !!q('.grab')};
+const sheet = {cls: q('.preview-backdrop').getAttribute('class'), presentation: q('[role="dialog"]').getAttribute('data-presentation'), dialog: !!q('[role="dialog"]'), grab: !!q('.grab')};
 console.log(JSON.stringify({page1, sheet}));
 """)
         self.assertTrue(data['page1']['pushed'] and data['page1']['back'])
         self.assertFalse(data['page1']['detail'])
         self.assertNotIn('ipd', data['page1']['cls'])
-        self.assertEqual(data['sheet']['cls'], 'preview-backdrop')
-        self.assertTrue(data['sheet']['dialog'] and data['sheet']['grab'])
+        self.assertEqual(data['sheet']['cls'], 'preview-backdrop add-fullscreen')
+        self.assertEqual(data['sheet']['presentation'], 'add-fullscreen')
+        self.assertTrue(data['sheet']['dialog'])
+        self.assertFalse(data['sheet']['grab'], 'the full-screen Add host has no sheet grabber')
 
     # ----- 3 size classes and sidebar modes -----
     def test_width_class_and_sidebar_mode_follow_the_profile_width(self):
@@ -7571,7 +7573,8 @@ prof('ipad11p', 'capital'); click('more'); mclick('valuation-basis'); out.basis 
 prof('large', 'capital'); click('more'); mclick('valuation-basis'); out.phone = q('.preview-backdrop').getAttribute('class');
 console.log(JSON.stringify(out));
 """)
-        self.assertEqual(data['add'][0], 'preview-backdrop ipd-large')
+        self.assertEqual(data['add'][0], 'preview-backdrop add-fullscreen')
+        self.assertFalse(data['add'][1], 'A full-screen Add host has no sheet grabber')
         self.assertEqual(data['entry'], 'preview-backdrop ipd-form')
         self.assertEqual(data['settings'], 'preview-backdrop ipd-large')
         self.assertEqual(data['stack'], 'settings')

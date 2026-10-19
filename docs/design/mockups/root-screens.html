@@ -2160,6 +2160,15 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .preview-backdrop.ipd-popover::before{content:"";position:absolute;left:var(--ax,0);top:var(--ay,0);width:14px;height:14px;background:var(--sheet);transform:rotate(45deg);border-radius:3px;box-shadow:0 0 0 .5px var(--sep),0 2px 10px rgba(0,0,0,.12);pointer-events:none}
 .ipd-popover .preview-sheet .nav [data-action=close]{display:none}
 .preview-backdrop.ipd-popover::before{z-index:0}.ipd-popover .preview-sheet{z-index:1}
+/* Owner decision 2026-10-19: only toolbar Add owns this full-window navigation host. */
+.preview-backdrop.add-fullscreen{padding:0;align-items:stretch;background:var(--sheet);--status-ink:var(--label)}
+.add-fullscreen .preview-sheet{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;box-shadow:none;padding-top:62px}
+.add-fullscreen .vh{left:0;top:0} /* Existing hidden icon labels and date input stay inside this host. */
+.device[data-profile^="ipad"] .add-fullscreen .preview-sheet{padding-top:32px}
+.device[data-profile^="ipad"] .add-fullscreen .status{height:32px}
+.device[data-profile^="ipad"] .add-fullscreen .status .time{top:7px}
+.device[data-profile^="ipad"] .add-fullscreen .status .right{top:8px}
+.screen:has(.add-fullscreen)>.island{z-index:31}
 /* pointer: hover fills on a fine pointer only; hover never reveals a control */
 @media (hover: hover) and (pointer: fine){
 .app.ipd .row:hover,.app.ipd .grp .cell:hover,.app.ipd .ipd-link:hover,.app.ipd .ipd-space:hover{background:var(--fill2)}
@@ -6230,10 +6239,11 @@ const actionButton = (label, action, extra = '') => `<button type="button" data-
 function sheetMarkup() {
   if (!UI.sheet) return '';
   const sheet = UI.sheet, t = sheetValue(sheet.title), title = sheet.raw ? t : tr(t), nav = sheet.nav || {};
+  const add = sheet.presentation === 'add-fullscreen';
   const ph = '<span class="tb ph" aria-hidden="true"></span>'; /* nav.bare: the actions sit in a pinned footer of the body, so the nav holds the title only; a leading Cancel means a form sheet: the shell then draws no close button, and the trailing slot holds Done or stays empty; a leading Back (a step of a flow) keeps the close button (AS-17) */
   const left = nav.bare ? ph : nav.left ? `<button type="button" class="tb glass txt" data-action="${esc(nav.left.action)}">${esc(tr(nav.left.label))}</button>` : sheet.parent ? `<button type="button" class="tb glass" data-action="sheet-back">${sf('chevron.backward')}<span class="vh">${esc(tr('Back'))}</span></button>` : '<span class="tb ph" aria-hidden="true"></span>';
   const right = nav.bare ? ph : nav.right ? `<button type="button" class="tb glass txt${nav.right.primary ? ' primary' : ''}" data-action="${esc(nav.right.action)}">${esc(tr(nav.right.label))}</button>` : UI.entryDismissal || nav.left?.label === 'Cancel' ? ph : `<button type="button" class="tb glass" data-action="close">${sf('xmark')}<span class="vh">${esc(tr('Close'))}</span></button>`;
-  return `<div class="preview-backdrop${ipdSheetClass(sheet) /* LANE:ipad */ || (sheet.key === 'month' ? ' large' : '') /* the month grid is a large sheet with the calendar artifact's shell (taste audit 2026-10-12, MA-17) */}" data-action="${nav.dismiss ? esc(nav.dismiss) : nav.left ? esc(nav.left.action) : 'close'}"><section class="preview-sheet"${(stFixed(sheet) || recLarge(sheet) || sheet.large) && !recFitted(sheet) ? ' data-stack="settings"' : ''}${sheet.key === 'rec:add' ? ' data-detent="medium"' : ''} role="dialog" aria-modal="true" aria-labelledby="preview-title" tabindex="-1"><div class="grab" aria-hidden="true"></div><div class="nav">${left}<h2 id="preview-title">${esc(title)}</h2>${right}</div><div class="body">${sheetValue(sheet.body)}</div></section></div>${sheet.ask ? sheet.ask() : ''}`;
+  return `<div class="preview-backdrop${add ? ' add-fullscreen' : ipdSheetClass(sheet) /* LANE:ipad */ || (sheet.key === 'month' ? ' large' : '') /* the month grid is a large sheet with the calendar artifact's shell (taste audit 2026-10-12, MA-17) */}" data-action="${nav.dismiss ? esc(nav.dismiss) : nav.left ? esc(nav.left.action) : 'close'}"><section class="preview-sheet"${!add && (stFixed(sheet) || recLarge(sheet) || sheet.large) && !recFitted(sheet) ? ' data-stack="settings"' : ''}${add ? ' data-presentation="add-fullscreen"' : sheet.key === 'rec:add' ? ' data-detent="medium"' : ''} role="dialog" aria-modal="true" aria-labelledby="preview-title" tabindex="-1">${add ? statusBar() : '<div class="grab" aria-hidden="true"></div>'}<div class="nav">${left}<h2 id="preview-title">${esc(title)}</h2>${right}</div><div class="body">${sheetValue(sheet.body)}</div></section></div>${sheet.ask ? sheet.ask() : ''}`;
 }
 /* showSheet(title, body, privacySafe, source, o): source is the control that opened a level above the open sheet (Back returns to it); o.key replaces the open level with the same key; o.raw keeps a typed name exactly as entered; o.nav gives text buttons (Cancel / Save). */
 function showSheet(title, body, privacySafe = false, source = null, o = {}) {
@@ -6241,7 +6251,8 @@ function showSheet(title, body, privacySafe = false, source = null, o = {}) {
   let parent = source && UI.sheet && (!hiddenAmounts || (privacySafe && UI.sheet.safe))
     ? { sheet: UI.sheet, scroll: open ? open.scrollTop : 0, action: source.dataset.action, pos: [...document.querySelectorAll('[role="dialog"] [data-action]')].indexOf(source) } : null; /* the scroller is .body; pos tells two controls with one action apart */
   if (same) parent = UI.sheet.parent || null;
-  UI.sheet = hiddenAmounts && !privacySafe ? { title: 'Details', body: () => `<p>${tr("Amounts are hidden. Show amounts with the eye button in the toolbar to inspect financial details.")}</p>` } : { title, body, parent, raw: !!o.raw, key: o.key, nav: o.nav, safe: privacySafe, large: !!o.large };
+  const presentation = o.presentation || ((same || parent || (!source && o.key?.startsWith('rec:'))) ? UI.sheet?.presentation : undefined);
+  UI.sheet = hiddenAmounts && !privacySafe ? { title: 'Details', body: () => `<p>${tr("Amounts are hidden. Show amounts with the eye button in the toolbar to inspect financial details.")}</p>` } : { title, body, parent, raw: !!o.raw, key: o.key, nav: o.nav, safe: privacySafe, large: !!o.large, presentation };
   render(); document.querySelector('[role="dialog"]').focus();
   if (keep) document.querySelector('[role="dialog"] .body').scrollTop = keep; /* a level that redraws itself keeps its scroll */
 }
@@ -9659,7 +9670,7 @@ function recSave(d) {
 /* ----- the Add chooser, the form, and its levels ----- */
 const REC_METHODS = [{ id: 'form', kind: 'primary', icon: 'square.and.pencil', label: 'Form', sub: () => tr('Manual entry'), available: () => true, action: 'entry:Expense', level: 'rec:form' }];
 const recSavesTo = () => msg('recSavesTo', { space: stName(stSpace()), account: acctLabel(recDefaultAccount()) || tr('No account yet') });
-function recOpen(key, title, body, el, o = {}) { showSheet(title, body, true, el, { key: 'rec:' + key, raw: !!o.raw, nav: o.nav }); }
+function recOpen(key, title, body, el, o = {}) { showSheet(title, body, true, el, { key: 'rec:' + key, raw: !!o.raw, nav: o.nav, presentation: o.presentation }); }
 function recLarge(sheet) { return !!sheet.key && sheet.key.startsWith('rec:') && !['rec:add', 'rec:saved', 'rec:type', 'rec:attach-src'].includes(sheet.key); } /* the chooser and two short pickers (Type, attachment sources) are not large; they sized to their content (audit OT-11) */
 const recCell = (label, value, o = {}) => stCell(label, { raw: o.raw, value, action: o.action, icon: o.icon, sub: o.sub, cls: o.cls, chev: o.chev });
 const recGroup = (header, cells, o = {}) => stGroup(header, cells, o);
@@ -9668,13 +9679,13 @@ function recChooserBody() {
   const sources = REC_METHODS.filter((m) => m.kind === 'source' && m.available());
   return `<p class="rec-ctx">${esc(recSavesTo())}</p><p class="sh2" role="heading" aria-level="3">${esc(tr('Enter a record'))}</p><div class="rec-tiles">${tiles}</div>${sources.length ? recGroup(esc(tr('Other sources')), sources.map((m) => recCell(m.label, '', { icon: m.icon, action: m.action, sub: m.sub ? esc(m.sub()) : '' }))) : ''}${recChooserExtra()}`;
 }
-function recOpenChooser(el) { recOpen('add', () => 'Add', recChooserBody, el); }
-function recOpenEntry(init = {}, el = null) {
+function recOpenChooser(el, o = {}) { recOpen('add', () => 'Add', recChooserBody, el, o); }
+function recOpenEntry(init = {}, el = null, o = {}) {
   if (isReadOnly()) return;
   if (init.fresh) { UI.entry = null; if (init.method !== 'template') REC.tplNote = ''; }
   if (!UI.entry) UI.entry = recNewDraft(init); else if (init.kind) recSetKind(UI.entry, init.kind);
   if (!REC_TYPES[UI.entry.kind]) { UI.entry = null; return; }
-  showSheet(() => recFormTitle(), recFormBody, true, el, { key: 'rec:form' });
+  showSheet(() => recFormTitle(), recFormBody, true, el, { key: 'rec:form', presentation: o.presentation });
   if (UI.entry.mode === 'amount' && !UI.entry.edit) document.getElementById('entry-amount')?.focus();
 }
 const recFormTitle = () => UI.entry ? (UI.entry.planEdit ? 'Edit plan' /* LANE:occurrences */ : UI.entry.edit ? 'Edit record' : UI.entry.kind) : 'Expense';
@@ -10073,7 +10084,8 @@ function recDuplicate(id) { /* a copy of a record, dated today: nothing is saved
 ACTION_HANDLERS['add'] = (_a, el) => {
   if (isReadOnly()) return;
   UI.entry = null;
-  if (ST.entry === 'chooser') recOpenChooser(el); else recOpenEntry({ kind: 'Expense', fresh: true }, el);
+  const presentation = 'add-fullscreen';
+  if (ST.entry === 'chooser') recOpenChooser(el, { presentation }); else recOpenEntry({ kind: 'Expense', fresh: true }, el, { presentation });
 };
 ACTION_HANDLERS['entry'] = (kind, el) => {
   if (UI.sheet && UI.sheet.key === 'rec:add' && UI.sheet.parent && UI.entry) { backToSourceRecords(); return; } /* the chooser was pushed over a draft: the Form tile returns to it */
@@ -11139,7 +11151,8 @@ function recWhyBody(id, ask = false) { /* AV-09: ask is true for the microphone 
 }
 function recOpenWhy(id, el, ask = false) { showSheet(() => ask ? 'Ask by voice' : recMethodLabel(id), () => recWhyBody(id, ask), true, el, { key: 'rec:why' }); } /* AV-09 */
 function recSwapSheet(key, title, body, parent) { /* the same dialog shows another level, with its own Back target */
-  UI.sheet = { title, body, parent, raw: false, key, nav: undefined, safe: true }; render(); document.querySelector('[role="dialog"]')?.focus();
+  const presentation = parent?.sheet?.presentation || UI.sheet?.presentation;
+  UI.sheet = { title, body, parent, raw: false, key, nav: undefined, safe: true, presentation }; render(); document.querySelector('[role="dialog"]')?.focus();
 }
 
 /* ----- the AI sheet: one sheet object for the Text card, Voice, processing, and the review; its phase decides what it shows ----- */

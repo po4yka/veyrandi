@@ -856,10 +856,12 @@ Income, expense, transfer, and planning records retain distinct semantics.
 
 **Design defaults for entry:**
 
-- Add is one sheet with a navigation stack. It opens with the native zoom from the
-  toolbar Add item where available. The chooser uses the medium detent; manual
-  entry or a draft pushes the form and selects the large detent in the same update.
+- Add is one native full-screen flow with a navigation stack on iPhone and iPad
+  (owner decision, 2026-10-19). It opens with the native zoom from the toolbar Add
+  item where available. The chooser and its manual-entry or draft form use
+  the same full-screen presentation; they do not switch medium/large detents.
   Back and dismiss never discard typed input without a Keep editing or Discard question.
+  Settings and the existing record-edit route retain their native sheet presentation.
 - A sheet with a form has Cancel at the leading edge and its confirm action at the
   trailing edge or in its footer. It has no close button. A read-only sheet has the
   close button. A step of a flow has Back and the close button.

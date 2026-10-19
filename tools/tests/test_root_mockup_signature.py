@@ -1785,7 +1785,7 @@ document.getAnimations().forEach(a => a.finish());
         self.assertEqual(data['errors'], [])
         alpha = lambda color: float(re.findall(r'[\d.]+', color)[3]) if color.startswith('rgba') else 1.0
         backdrop = [alpha(r['bg']) for r in data['sheet']]
-        self.assertAlmostEqual(backdrop[0], 0.20, places=2, msg='the leaving copy starts at the open backdrop (black 20 percent, iOS 27)')
+        self.assertEqual(backdrop[0], 1, 'the leaving Add copy starts at its opaque full-screen surface')
         self.assertTrue(all(a >= b for a, b in zip(backdrop, backdrop[1:])), backdrop)
         self.assertEqual(backdrop[-1], 0, 'the backdrop stays clear until the copy is removed')
         self.assertEqual(data['sheet'][0]['tf'], 'matrix(1, 0, 0, 1, 0, 0)')
@@ -1811,7 +1811,7 @@ window.menu = sample([0, 60, 119, 125, 300], () => { const e = document.querySel
         self.assertGreater(len(rolls), 0)
         self.assertTrue(all(a['duration'] == 350 and a['props'] == ['opacity', 'transform'] or a['props'] == ['transform', 'opacity'] for a in rolls))
 
-    def test_add_opens_its_sheet_from_the_capsule_and_closing_returns_to_it(self):
+    def test_add_opens_full_screen_from_the_capsule_and_closing_returns_to_it(self):
         data = motion_probe('screen=overview', "document.querySelector('[data-action=add]').click(); window.open = anims(); window.rolePresent = document.querySelectorAll('[role=dialog]').length;"
                             "handleAction('close', {}); window.close = anims(); window.ghostRoles = document.querySelectorAll('[role=dialog]').length + document.querySelectorAll('.mo-out [data-action], .mo-out [id]').length;",
                             "return {open: window.open, close: window.close, errors: window.__errors, role: window.rolePresent, ghostRoles: window.ghostRoles}")
@@ -1820,10 +1820,10 @@ window.menu = sample([0, 60, 119, 125, 300], () => { const e = document.querySel
         panel = [a for a in data['open'] if a['cls'] == 'preview-sheet'][0]
         self.assertEqual((panel['duration'], sorted(panel['props'])), (450, ['backgroundColor', 'clipPath', 'transform', 'transformOrigin']))
         self.assertEqual(panel['easing'], 'cubic-bezier(0.22, 0.61, 0.36, 1)', 'no overshoot')
-        backdrop = [a for a in data['open'] if a['cls'] == 'preview-backdrop'][0]
+        backdrop = [a for a in data['open'] if a['cls'] == 'preview-backdrop add-fullscreen'][0]
         self.assertEqual((backdrop['duration'], backdrop['props']), (200, ['backgroundColor']))
-        content = [a for a in data['open'] if a['cls'] in ('grab', 'nav', 'body')]
-        self.assertEqual(sorted(a['cls'] for a in content), ['body', 'grab', 'nav'])
+        content = [a for a in data['open'] if a['cls'] in ('status', 'nav', 'body')]
+        self.assertEqual(sorted(a['cls'] for a in content), ['body', 'nav', 'status'])
         self.assertTrue(all(a['delay'] == 120 and a['props'] == ['opacity'] for a in content), 'the content fades in after the morph starts')
         closing = [a for a in data['close'] if a['cls'].startswith('preview-sheet')]
         self.assertEqual([(a['duration'], sorted(a['props'])) for a in closing], [(350, ['backgroundColor', 'clipPath', 'transform', 'transformOrigin'])])

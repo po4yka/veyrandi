@@ -1,3 +1,4 @@
+import Foundation
 import XCTest
 
 @MainActor
@@ -5,6 +6,77 @@ final class ShellSheetTests: XCTestCase {
     private static let englishFooter = "Hides amounts across the app. The setting resets when the app restarts."
     private static let russianFooter =
         "Скрывает суммы во всём приложении. Настройка сбрасывается при перезапуске приложения."
+
+    /// iOS 26 proves native Close and origin retention; iOS 27 also proves the actual VoiceOver speech.
+    func testAddAndSettingsCloseRetainOriginAndReturnVoiceOverFocusWhenAvailable() async throws {
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        if #available(iOS 27, *) {
+            let voiceOver = XCUIDevice.shared.voiceOverService
+            let wasEnabled = voiceOver.isEnabled
+            // XCTest runs this even when continueAfterFailure aborts the test method.
+            // It runs before launchShell's app termination because teardown blocks use LIFO order.
+            addTeardownBlock { @MainActor in
+                do {
+                    if voiceOver.isEnabled != wasEnabled {
+                        if wasEnabled { try voiceOver.enable() } else { try voiceOver.disable() }
+                    }
+                    XCTAssertEqual(voiceOver.isEnabled, wasEnabled, "Restore the initial VoiceOver state.")
+                    let state = XCTAttachment(
+                        string: "Initial VoiceOver enabled: \(wasEnabled); restored: \(voiceOver.isEnabled)")
+                    state.name = "VoiceOver state restored before app termination"
+                    state.lifetime = .keepAlways
+                    self.add(state)
+                } catch {
+                    XCTFail("Restoring the original VoiceOver state failed: \(error)")
+                }
+            }
+            if !wasEnabled { try voiceOver.enable() }
+            XCTAssertTrue(voiceOver.isEnabled)
+        }
+        for (identifier, label, modal) in [
+            ("shell.toolbar.add", "Add", "native.entry.chooser"),
+            ("shell.toolbar.avatar", "Settings · Personal", "shell.settings.amounts"),
+        ] {
+            let origins = app.buttons.matching(identifier: identifier)
+            XCTAssertTrue(origins.firstMatch.waitForExistence(timeout: shellTimeout))
+            XCTAssertEqual(origins.count, 1)
+            let origin = origins.firstMatch
+            XCTAssertEqual(origin.label, label)
+            XCTAssertTrue(origin.isEnabled)
+            XCTAssertTrue(origin.isHittable)
+            origin.tap()
+            if #available(iOS 27, *) {
+                try await assertCurrentVoiceOverSpeech(label, in: app, checkpoint: "origin selected")
+                origin.doubleTap()
+            }
+            let presented = app.shellElement(modal)
+            XCTAssertTrue(presented.waitForExistence(timeout: shellTimeout))
+            let closes = app.buttons.matching(identifier: "shell.sheet.close")
+            XCTAssertTrue(closes.firstMatch.waitForExistence(timeout: shellTimeout))
+            XCTAssertEqual(closes.count, 1)
+            if #available(iOS 27, *) {
+                // Prove focus left the origin; this does not prescribe the modal's reading order.
+                try await assertCurrentVoiceOverSpeech(
+                    label, in: app, expectingOrigin: false, checkpoint: "before Close")
+            }
+            if #available(iOS 27, *) {
+                let close = closes.firstMatch
+                XCTAssertEqual(close.label, "Close")
+                close.tap()
+                try await assertCurrentVoiceOverSpeech("Close", in: app, checkpoint: "Close selected")
+                close.doubleTap()
+                XCTAssertTrue(close.waitForNonExistence(timeout: shellTimeout), "The modal must close.")
+            } else {
+                closeShellSheet(in: app)
+            }
+            XCTAssertTrue(presented.waitForNonExistence(timeout: shellTimeout))
+            XCTAssertTrue(shellTabButton(.overview, in: app).isSelected)
+            XCTAssertEqual(origins.count, 1)
+            XCTAssertTrue(origin.isEnabled)
+            XCTAssertTrue(origin.isHittable)
+            if #available(iOS 27, *) { try await assertCurrentVoiceOverSpeech(label, in: app) }
+        }
+    }
 
     func testAddOpensManualChooserOnEveryRoot() async {
         let app = await launchAcceptedShell(ShellLaunch.english)
@@ -88,6 +160,70 @@ final class ShellSheetTests: XCTestCase {
         try await assertAddFits(
             ShellLaunch.russian + ShellLaunch.largestText,
             title: "Вручную", spaceName: "Личное", language: "ru-RU")
+    }
+
+    @available(iOS 27, *)
+    private func assertCurrentVoiceOverSpeech(
+        _ label: String, in app: XCUIApplication, expectingOrigin: Bool = true,
+        checkpoint: String = "after Close"
+    ) async throws {
+        let voiceOver = XCUIDevice.shared.voiceOverService
+        let expectedWords = label.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }
+        var utterance = ""
+        var serviceError: (any Error)?
+        var matched = false
+        var noSpeechCount = 0
+        let focused = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in
+                MainActor.assumeIsolated {
+                    // XCTest can evaluate the predicate again after it succeeds. Keep the proved speech.
+                    if matched || serviceError != nil { return true }
+                    do {
+                        utterance = try voiceOver.currentSpeech().utterance
+                        let words = utterance.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted)
+                            .filter { !$0.isEmpty }
+                        // The service returns "Add Button" without the comma used in its documentation example.
+                        // Require every label word in order, followed by the actual button role.
+                        let isOrigin =
+                            !expectedWords.isEmpty && words == expectedWords + ["button"]
+                        matched =
+                            expectingOrigin
+                            ? isOrigin : !utterance.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isOrigin
+                        return matched
+                    } catch let error as XCUIVoiceOverService.Error where error.code == .noSpeech {
+                        // Speech can be absent before focus settles. Absence never proves the expected focus.
+                        noSpeechCount += 1
+                        return false
+                    } catch {
+                        serviceError = error
+                        return true
+                    }
+                }
+            }, object: nil)
+        let result = await XCTWaiter.fulfillment(of: [focused], timeout: shellTimeout)
+        let evidence = XCTAttachment(
+            string:
+                "Expect origin: \(expectingOrigin); complete origin label: \(label); current utterance: \(utterance); "
+                + "no-speech observations: \(noSpeechCount); service error: \(String(describing: serviceError))\n"
+                + app.debugDescription)
+        evidence.name = "Actual VoiceOver focus \(checkpoint) · " + label
+        evidence.lifetime = .keepAlways
+        add(evidence)
+        attachScreen(named: "Actual VoiceOver focus \(checkpoint) · " + label)
+        if let serviceError { throw serviceError }
+        guard result == .completed else {
+            let failure =
+                "VoiceOver focus \(checkpoint); complete label: \(label); expect origin: \(expectingOrigin); "
+                + "waiter result: \(result); actual utterance: \(utterance.debugDescription); "
+                + "no-speech observations: \(noSpeechCount)"
+            // This fresh fixture contains synthetic labels only. Keep the actual failed speech in the local log
+            // as well as the attachment, even when the SDK cannot finalize the result bundle.
+            print(failure)
+            throw NSError(
+                domain: "VeyrandiUITests.VoiceOverFocus", code: 1,
+                userInfo: [NSLocalizedDescriptionKey: failure])
+        }
     }
 
     /// Checks complete actual chooser phrases, their native bounds and raster pixels in each supported pose.

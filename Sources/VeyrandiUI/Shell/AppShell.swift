@@ -3,10 +3,10 @@
     import VeyrandiCore
 
     /// The native app shell. One `TabView` hosts the five root destinations: a tab bar on iPhone and a sidebar on
-    /// iPad. The shell never swaps the container when the size class changes. The shell state also holds the one open
-    /// sheet. The environment values and the tint (`shellEnvironment(_:)`) sit above the sheet, so the sheet shares
-    /// them. The Hide amounts flag reaches every destination and every sheet as `\.amountsHidden`. One scene-local
-    /// privacy window covers the container and native presentations, including the sheet and its dimming view.
+    /// iPad. The shell never swaps the container when the size class changes. The shell state holds one open modal
+    /// route: Add uses a full-screen cover and Settings uses a sheet. The environment values and tint
+    /// (`shellEnvironment(_:)`) sit above both presenters. The Hide amounts flag reaches every destination and modal
+    /// as `\.amountsHidden`. One scene-local privacy window covers the container and native presentations.
     @MainActor
     public struct AppShell: View {
         private let state: ShellState
@@ -79,21 +79,29 @@
                     Text(verbatim: state.space.name)
                 }
             }
-            .sheet(item: $state.sheet, onDismiss: state.sheetDidDismiss) { sheet in
-                switch sheet {
-                case .add: AddSheet()
-                case .settings:
-                    SheetScaffold {
-                        SettingsSheet()
-                    }
+            .fullScreenCover(isPresented: presentation(for: .add), onDismiss: state.sheetDidDismiss) {
+                AddSheet()
+            }
+            .sheet(isPresented: presentation(for: .settings), onDismiss: state.sheetDidDismiss) {
+                SheetScaffold {
+                    SettingsSheet()
                 }
             }
+        }
+
+        private func presentation(for route: ShellSheet) -> Binding<Bool> {
+            Binding(
+                get: { state.sheet == route },
+                set: { presented in
+                    guard !presented, state.sheet == route else { return }
+                    state.sheet = nil
+                })
         }
     }
 
     extension View {
         /// The environment of the shell: the state, the Hide amounts flag, and the tint. `AppShell` applies it above
-        /// the sheet, and the snapshot cases apply it to hosted content, so both give the same values.
+        /// both modal presenters, and snapshot cases apply it to hosted content, so both give the same values.
         @MainActor
         func shellEnvironment(_ state: ShellState) -> some View {
             modifier(ShellEnvironmentModifier(state: state))

@@ -59,6 +59,58 @@ final class ShellPrivacyCoverTests: XCTestCase {
         XCTAssertTrue(shellTabButton(.overview, in: app).isSelected)
     }
 
+    func testAddPrivacyCoverRetainsIncompleteDraftInTheAppSwitcher() async throws {
+        let app = await launchAcceptedShell(ShellLaunch.english)
+        openShellSheet(from: "shell.toolbar.add", in: app)
+        let visible = try captureCard(checkpoint: "Add chooser with amounts shown")
+        // Vision can include the adjacent keyboard glyph in the same observation as Manual.
+        XCTAssertTrue(
+            visible.phrases.contains { $0.split(whereSeparator: \.isWhitespace).contains("Manual") },
+            "The positive control must read the actual Add chooser.")
+        restore(app)
+        closeShellSheet(in: app)
+        let amounts = shellContextItem(.overview, in: app)
+        amounts.tap()
+        XCTAssertTrue(waitForShell(amounts, property: "label", equals: "Show amounts"))
+        openShellSheet(from: "shell.toolbar.add", in: app)
+        let manual = app.shellElement("native.entry.manual")
+        XCTAssertTrue(manual.waitForExistence(timeout: shellTimeout))
+        manual.tap()
+        let form = app.shellElement("native.entry.form")
+        let amount = app.textFields["native.entry.amount"]
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        amount.tap()
+        amount.typeText("12.")
+
+        for cycle in 1...2 {
+            try captureCard(checkpoint: "Add unfinished entry with amounts hidden · cycle \(cycle)").assertCover()
+            restore(app)
+            XCTAssertTrue(form.waitForExistence(timeout: shellTimeout))
+            XCTAssertFalse(app.shellElement("native.entry.saved").exists)
+            XCTAssertFalse(app.shellElement("native.entry.save").isEnabled)
+        }
+        app.buttons["native.entry.cancel"].tap()
+        let pause = app.buttons["Save draft and close"]
+        XCTAssertTrue(pause.waitForExistence(timeout: shellTimeout))
+        pause.tap()
+        XCTAssertTrue(form.waitForNonExistence(timeout: shellTimeout))
+        XCTAssertTrue(amounts.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(waitForShell(amounts, property: "label", equals: "Show amounts"))
+        amounts.tap()
+        XCTAssertTrue(waitForShell(amounts, property: "label", equals: "Hide amounts"))
+        openShellSheet(from: "shell.toolbar.add", in: app)
+        let drafts = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "native.entry.draft."))
+        XCTAssertTrue(drafts.firstMatch.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(drafts.count, 1)
+        drafts.firstMatch.tap()
+        XCTAssertTrue(form.waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(amount.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(amount.value as? String, "12.", "Showing amounts must reveal the exact retained draft input.")
+        XCTAssertFalse(app.shellElement("native.entry.saved").exists)
+        XCTAssertFalse(app.shellElement("native.entry.save").isEnabled)
+        attach(XCUIScreen.main.screenshot(), name: "Add resumed draft after explicitly showing amounts")
+    }
+
     /// The system card AX frame excludes SpringBoard's external app-name label. On the reviewed iPad layout,
     /// its system icon overlaps the snapshot's bottom center. The card identifier includes
     /// the app bundle and a scene identifier, so neither another card nor the external title can satisfy the query.

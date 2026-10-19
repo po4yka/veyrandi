@@ -43,6 +43,33 @@ const fill = (o) => { for (const [k, v] of Object.entries(o)) type(k, v); };
 
 
 class RecordsEntryTests(unittest.TestCase):
+    def test_toolbar_add_retains_one_fullscreen_host_through_manual_and_saved_draft(self):
+        data = browser("""
+const host = () => ({cls: q('.preview-backdrop').getAttribute('class'), detent: q('.preview-sheet').getAttribute('data-detent'),
+  presentation: q('.preview-sheet').getAttribute('data-presentation'), grab: !!q('.grab')});
+click('add'); const chooser = host(); click('entry:Expense'); const form = host();
+const date = {type: q('#entry-date').getAttribute('type'), value: q('#entry-date').value, action: !!q('[data-action=entry-date-pick]')};
+type('entry-amount', '12'); click('close'); click('keep-entry');
+const kept = {host: host(), raw: page.document.getElementById('entry-amount').value};
+click('close'); click('entry-save-draft'); const id = run('REC.drafts[0].id');
+click('add'); click('rec-draft:' + id); const draft = {host: host(), raw: page.document.getElementById('entry-amount').value};
+run('closeSheet(true); ST.entry = "full"; render()'); click('add'); const direct = host();
+run('closeSheet(true); recOpenEntry({})'); const independent = host();
+run("closeSheet(true);S.screen='transactions';render()");click('record:supermarket');click('record-edit');const edit=host();
+console.log(JSON.stringify({chooser, form, kept, draft, direct, independent, edit, date}));
+""")
+        expected = {'cls': 'preview-backdrop add-fullscreen', 'detent': None,
+                    'presentation': 'add-fullscreen', 'grab': False}
+        for key in ('chooser', 'form', 'direct'):
+            self.assertEqual(data[key], expected, key)
+        for key in ('kept', 'draft'):
+            self.assertEqual(data[key], {'host': expected, 'raw': '12'}, key)
+        self.assertEqual(data['independent']['cls'], 'preview-backdrop')
+        self.assertIsNone(data['independent']['presentation'])
+        self.assertEqual(data['edit']['cls'], 'preview-backdrop')
+        self.assertIsNone(data['edit']['presentation'])
+        self.assertEqual(data['date'], {'type': 'date', 'value': '2026-09-24', 'action': True})
+
     # ----- the chooser and the form shell -----
     def test_add_opens_the_chooser_with_the_form_tile_and_the_form_has_every_field(self):
         data = browser("""
