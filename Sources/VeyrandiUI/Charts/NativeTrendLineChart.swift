@@ -229,7 +229,8 @@
     }
 
     /// The audio graph of a trend line: the x axis counts days from the first point; every spoken value is the
-    /// formatter text of the exact amount, never the `Double`. Hidden amounts give an empty graph that says so.
+    /// formatter text of the exact amount, never the `Double`. A missing value breaks the audio series as it
+    /// breaks the line, so one series is published per run. Hidden amounts give an empty graph that says so.
     private struct NativeTrendDescriptor: AXChartDescriptorRepresentable {
         let points: [NativeTrendPoint]
         let title: String
@@ -252,15 +253,20 @@
             ) { number in
                 valued.min { abs(($0.value ?? 0) - number) < abs(($1.value ?? 0) - number) }?.spoken ?? ""
             }
-            let series = AXDataSeriesDescriptor(
-                name: title, isContinuous: true,
-                dataPoints: zip(valued, offsets).map { point, offset in
-                    AXDataPoint(x: offset, y: point.value ?? 0, additionalValues: [], label: point.spoken)
-                })
+            let runs = NativeChartGeometry.runs(points) { $0.value != nil }
+            let series = runs.enumerated().map { index, run in
+                AXDataSeriesDescriptor(
+                    name: runs.count > 1 ? "\(title) \(index + 1)" : title, isContinuous: true,
+                    dataPoints: run.map { point in
+                        AXDataPoint(
+                            x: Double(first?.days(to: point.day) ?? 0), y: point.value ?? 0, additionalValues: [],
+                            label: point.spoken)
+                    })
+            }
             return AXChartDescriptor(
                 title: title,
                 summary: valued.isEmpty ? String(localized: "Amounts are hidden", bundle: .module) : nil,
-                xAxis: xAxis, yAxis: yAxis, additionalAxes: [], series: [series])
+                xAxis: xAxis, yAxis: yAxis, additionalAxes: [], series: series)
         }
     }
 #endif

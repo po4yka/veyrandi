@@ -76,6 +76,17 @@ The slices were implemented one after another in the branch worktree by bounded 
 - Simulator (dedicated iPhone 17, iOS 27.0, from the export): first run of NativeChartTests, NativeTypedRouteTests (7), NativeOverviewRouteTests, NativeBudgetTests, NativeCapitalTests, NativeOverviewTests (12), NativeSubscriptionTests (2), NativePlanningContrastTests, and NativePlanningPrivacyTests (2): 35 passed, 1 failed (the budget contrast audit flagged a "Remaining" row scrolled under the tab bar, the same case as the navigation bar); the audit handler now treats text under either bar as not shown. Rerun of NativeChartTests and NativePlanningContrastTests on the final tree: all 8 passed (TEST SUCCEEDED).
 - Unsigned Simulator build of the app (`xcodebuild build`, generic iOS Simulator, no signing): BUILD SUCCEEDED.
 
+## 12. Pull request review
+
+The automated review of pull request 16 raised five findings; each was checked against the code and the spec and fixed in the second commit of the branch.
+
+- Price steps across an uncovered day (P1): a term that ends before the next one starts no longer holds its price through the gap. Each step carries its term's end, the recorded and the planned lines are runs that break at an uncovered day, and `step(onOrBefore:)` returns nothing for such a day. Host test `anUncoveredDayBetweenTermsBreaksTheLine` (January term, no February term, March term; today 24 September: recorded runs `[1 Jan, 31 Jan]` and `[1 Mar, today]`, planned run `[today, 31 Dec]`, no step on 15 February) added; the existing expectations moved to runs; `swift test --filter "NativeSubscriptionPriceStepsTests|NativeChartGeometryTests|NativeBudgetPace|NativeOverviewHoursFraction|NativeNetWorthHistoryTrend"`: 15 tests in 3 suites and 34 tests in 6 suites passed.
+- Audio graph across a missing snapshot (P2): the trend line descriptor publishes one series per valued run, so VoiceOver does not bridge the gap that the line breaks.
+- Hours bar without a fraction (P2): the track receives the optional fraction, so a missing net pay or rate draws the dashed track of a missing value instead of a valid zero; hidden amounts still draw the plain track.
+- Pace chart in hidden mode (P2): the limit rule and the today rule hide with the amounts; the chart keeps its baseline and two fixed gridlines on the fixed scale, as the spec's hidden-amounts scenario asks.
+- Pace section on a new day (P2): the load and the bounds tasks key on the financial day as well as the read basis and the period, so the series, the today marker, and the stepper bounds follow a day change without a new read.
+- Checks: `tools/lint.sh` passed, the iOS typecheck with warnings as errors passed, and the six chart probes passed on the dedicated Simulator (TEST SUCCEEDED).
+
 ## Checks that did not run
 
 - No preview was rendered and no Simulator or device screenshot was inspected: light, dark, Increase Contrast, Russian, accessibility text sizes, iPad widths, Reduce Motion, and VoiceOver reading order of every new chart remain unobserved. The Xcode preview host asks for interactive approval that an autonomous worker cannot give.

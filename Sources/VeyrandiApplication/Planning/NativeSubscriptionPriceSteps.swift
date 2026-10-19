@@ -1,8 +1,10 @@
 public import VeyrandiCore
 
-/// One step of the price line: the terms start on `start` and charge `amount` until the next step.
+/// One step of the price line: the terms start on `start` and charge `amount` through `end`.
 public struct NativeSubscriptionPriceStep: Hashable, Sendable, Identifiable {
     public let start: FinancialDate
+    /// The last day of the term. A day after it that the next term does not cover has no price.
+    public let end: FinancialDate
     public let amount: Money
     /// The step starts after today, so its price is planned and the line is dashed from there.
     public let isPlanned: Bool
@@ -36,33 +38,60 @@ public struct NativeSubscriptionPriceSteps: Hashable, Sendable {
         var steps: [NativeSubscriptionPriceStep] = []
         for term in terms {
             guard let amount = term.charge.target else { return nil }
-            steps.append(.init(start: term.effective.start, amount: amount, isPlanned: term.effective.start > today))
+            steps.append(
+                .init(
+                    start: term.effective.start, end: term.effective.end, amount: amount,
+                    isPlanned: term.effective.start > today))
         }
         return .init(currency: currency, steps: steps, today: today, end: last.effective.end)
     }
 
-    /// The solid run: the steps that started on or before today, held until today or until the price ends, when
-    /// that comes first. It is empty when every step starts after today.
-    public var recorded: [NativeSubscriptionPricePoint] {
-        guard let current = steps.last(where: { !$0.isPlanned }) else { return [] }
-        let held = min(end, today)
-        let past = steps.filter { !$0.isPlanned }.map { NativeSubscriptionPricePoint(day: $0.start, amount: $0.amount) }
-        return current.start == held ? past : past + [.init(day: held, amount: current.amount)]
-    }
-
-    /// The dashed run: the price held from today, then the steps after today, held until the price ends. It is
-    /// empty when the price ends today or before, because a price that no longer applies is not planned.
-    public var planned: [NativeSubscriptionPricePoint] {
-        guard end > today, let last = steps.last else { return [] }
-        let later = steps.filter(\.isPlanned).map { NativeSubscriptionPricePoint(day: $0.start, amount: $0.amount) }
-        let join = steps.last(where: { !$0.isPlanned }).map {
-            [NativeSubscriptionPricePoint(day: today, amount: $0.amount)]
+    /// The runs of the whole line. Terms that follow each other without an uncovered day share one run; a day
+    /// that no term covers ends the run on the last day of its term and starts the next run on the next term's
+    /// first day, so no price is drawn or held where none applies. Each run ends with a vertex on its last day.
+    private var runs: [[NativeSubscriptionPricePoint]] {
+        var runs: [[NativeSubscriptionPricePoint]] = []
+        var current: [NativeSubscriptionPricePoint] = []
+        for (index, step) in steps.enumerated() {
+            current.append(.init(day: step.start, amount: step.amount))
+            let next = steps.indices.contains(index + 1) ? steps[index + 1] : nil
+            let covered = next.flatMap { next in (try? step.end.adding(days: 1)).map { $0 >= next.start } } ?? false
+            if !covered {
+                current.append(.init(day: step.end, amount: step.amount))
+                runs.append(current)
+                current = []
+            }
         }
-        return (join ?? []) + later + [.init(day: end, amount: last.amount)]
+        return runs
     }
 
-    /// The step that applies on `day`: the last one that started on or before it.
+    /// The solid runs: the steps that started on or before today, each held until today or until its run ends,
+    /// when that comes first. Empty when every step starts after today.
+    public var recorded: [[NativeSubscriptionPricePoint]] {
+        runs.compactMap { run in
+            guard let last = run.last, let held = run.last(where: { $0.day <= today }) else { return nil }
+            let past = run.filter { $0.day <= today }
+            let until = min(last.day, today)
+            return held.day == until ? past : past + [.init(day: until, amount: held.amount)]
+        }
+    }
+
+    /// The dashed runs: the price held from today, then the steps after today, each run held until it ends. A run
+    /// that ends today or before has no planned part, because a price that no longer applies is not planned.
+    public var planned: [[NativeSubscriptionPricePoint]] {
+        runs.compactMap { run in
+            guard let last = run.last, last.day > today else { return nil }
+            let later = run.filter { $0.day > today }
+            let join = run.last(where: { $0.day <= today }).map {
+                [NativeSubscriptionPricePoint(day: today, amount: $0.amount)]
+            }
+            return (join ?? []) + later
+        }
+    }
+
+    /// The step that applies on `day`: the last one that started on or before it, when its term still covers the
+    /// day. A day that no term covers has no step.
     public func step(onOrBefore day: FinancialDate) -> NativeSubscriptionPriceStep? {
-        steps.last { $0.start <= day }
+        steps.last { $0.start <= day }.flatMap { day <= $0.end ? $0 : nil }
     }
 }

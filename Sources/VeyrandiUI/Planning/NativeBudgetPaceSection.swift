@@ -25,9 +25,12 @@
         @State private var failed = false
         @State private var slow = false
 
+        /// What a load depends on: the read basis, the period, and the financial day, so a new day reloads the
+        /// series, the today marker, and the bounds without a new read.
         private struct LoadKey: Equatable {
             let basis: CalculationReadBasis?
             let period: EntityID<BudgetPeriod>?
+            let today: FinancialDate?
         }
 
         /// How long a load may take before the section shows the progress indicator.
@@ -60,8 +63,14 @@
             } header: {
                 Text.shell("Cumulative spending").foregroundStyle(OverviewColors.secondaryLabel)
             }
-            .task(id: ledger.financialRead?.basis) { await loadBounds() }
-            .task(id: LoadKey(basis: ledger.financialRead?.basis, period: period?.id)) { await load() }
+            .task(id: LoadKey(basis: ledger.financialRead?.basis, period: nil, today: NativeFinancialDay.current())) {
+                await loadBounds()
+            }
+            .task(
+                id: LoadKey(basis: ledger.financialRead?.basis, period: period?.id, today: NativeFinancialDay.current())
+            ) {
+                await load()
+            }
         }
 
         @ViewBuilder private var content: some View {

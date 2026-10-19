@@ -61,8 +61,12 @@
 
         private func chart(_ shape: NativeSubscriptionPriceShape) -> some View {
             Chart {
-                line(shape.recorded, series: "Recorded", planned: false)
-                line(shape.planned, series: "Planned", planned: true)
+                ForEach(Array(shape.recorded.enumerated()), id: \.offset) { index, run in
+                    line(run, series: "Recorded \(index)", planned: false)
+                }
+                ForEach(Array(shape.planned.enumerated()), id: \.offset) { index, run in
+                    line(run, series: "Planned \(index)", planned: true)
+                }
                 RuleMark(x: .value("Today", shape.today))
                     .foregroundStyle(colors.neutral).lineStyle(.init(lineWidth: NativeChartStyle.ruleWidth))
                     .accessibilityHidden(true)
@@ -92,7 +96,7 @@
             .accessibilityChartDescriptor(NativeSubscriptionPriceDescriptor(steps: steps, locale: locale))
         }
 
-        /// The recorded run is solid and the planned run is dashed; they share the point at today.
+        /// A recorded run is solid and a planned run is dashed; a run that spans today shares its point at today.
         @ChartContentBuilder private func line(
             _ points: [NativeSubscriptionPriceShape.Point], series: String, planned: Bool
         ) -> some ChartContent {
@@ -138,9 +142,10 @@
         }
     }
 
-    /// The geometry of the step line: the recorded and the planned run, the marks, and the domains. `Double`
+    /// The geometry of the step line: the recorded and the planned runs, the marks, and the domains. `Double`
     /// values are plot geometry only; the texts come from the exact amounts. The runs come from the projection:
-    /// they end with the last price term, so a price that no longer applies is not drawn.
+    /// each ends with its last price term and an uncovered day breaks them, so a price that does not apply is not
+    /// drawn.
     struct NativeSubscriptionPriceShape {
         struct Point {
             let date: Date
@@ -161,8 +166,8 @@
         /// heuristic of the layout, not a measurement.
         static let dayLabelShare = 0.35
 
-        let recorded: [Point]
-        let planned: [Point]
+        let recorded: [[Point]]
+        let planned: [[Point]]
         let marks: [Mark]
         let today: Date
         let domain: ClosedRange<Date>
@@ -171,10 +176,11 @@
 
         init?(steps: NativeSubscriptionPriceSteps) {
             let dates = steps.steps.compactMap { NativeFinancialDay.display($0.start) }
-            let recorded = steps.recorded.compactMap(Self.point)
-            let planned = steps.planned.compactMap(Self.point)
-            guard dates.count == steps.steps.count, recorded.count == steps.recorded.count,
-                planned.count == steps.planned.count, let first = dates.first,
+            let recorded = steps.recorded.map { $0.compactMap(Self.point) }
+            let planned = steps.planned.map { $0.compactMap(Self.point) }
+            guard dates.count == steps.steps.count,
+                zip(recorded, steps.recorded).allSatisfy({ $0.count == $1.count }),
+                zip(planned, steps.planned).allSatisfy({ $0.count == $1.count }), let first = dates.first,
                 let today = NativeFinancialDay.display(steps.today), let end = NativeFinancialDay.display(steps.end)
             else { return nil }
             let domain = min(first, today)...max(end, today)

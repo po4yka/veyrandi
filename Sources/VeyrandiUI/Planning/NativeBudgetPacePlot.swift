@@ -9,8 +9,8 @@
     /// The plot of the budget pace chart (DESIGN.md section 5, Planning; root mockup `paceChart`): the cumulative
     /// recorded spending as a daily step line in the chart ink, the part above the limit in the negative color, the
     /// limit as a dashed rule, a thin rule at today, and a baseline. There is no area fill and no even-pace line:
-    /// the domain model defines no even-pace basis. Hidden amounts keep the baseline, the limit rule, and the today
-    /// rule on a fixed scale and remove the series, the end dot, and the amount label.
+    /// the domain model defines no even-pace basis. Hidden amounts keep the baseline and two fixed gridlines on a
+    /// fixed scale and remove the series, the limit rule, the today rule, the end dot, and the amount label.
     struct NativeBudgetPacePlot: View {
         let pace: NativeBudgetPace
         @Environment(\.amountsHidden) private var hidden
@@ -21,9 +21,11 @@
         @ScaledMetric(relativeTo: .caption) private var plotHeight: CGFloat = 150
 
         private var colors: OverviewColors { .init(palette: palette) }
-        /// Hidden amounts use a fixed scale, so the rules say nothing about the amounts.
+        /// Hidden amounts use a fixed scale, so the gridlines say nothing about the amounts.
         private var domain: ClosedRange<Double> { hidden ? 0...1 : pace.yDomain }
-        private var limitValue: Double { hidden ? 0.6 : (pace.limit?.plotted ?? 0) }
+        private var limitValue: Double { pace.limit?.plotted ?? 0 }
+        /// The gridlines of hidden mode, spaced on the fixed scale.
+        private static let hiddenGridlines: [Double] = [0.5, 1.0]
         private var todayDate: Date? { pace.today.flatMap(NativeFinancialDay.display) }
 
         /// The period from its first to its last day; a one-day period keeps a one-day domain.
@@ -56,25 +58,30 @@
             .chartXAxis { xAxis }
             .chartXAxis(textSize.isAccessibilitySize ? .hidden : .automatic)
             .chartYAxis { yAxis }
-            .chartYAxis(hidden || textSize.isAccessibilitySize ? .hidden : .automatic)
+            .chartYAxis(textSize.isAccessibilitySize ? .hidden : .automatic)
             .animation(reduceMotion ? nil : Motion.settle(), value: pace)
             .animation(reduceMotion || hidden ? nil : Motion.fade, value: hidden)
             .accessibilityChartDescriptor(NativeBudgetPaceDescriptor(pace: pace, locale: locale, hidden: hidden))
         }
 
-        /// The baseline, the dashed limit rule, and the thin today rule: the marks that hidden amounts keep.
+        /// The baseline, then the dashed limit rule and the thin today rule. Hidden amounts keep the baseline only;
+        /// the limit and today rules are guides of the amounts, so they hide with them.
         @ChartContentBuilder private var rules: some ChartContent {
             RuleMark(y: .value("Baseline", 0.0))
                 .foregroundStyle(colors.neutral).lineStyle(.init(lineWidth: NativeChartStyle.ruleWidth))
                 .accessibilityHidden(true)
-            RuleMark(y: .value("Limit", limitValue))
-                .foregroundStyle(colors.neutral)
-                .lineStyle(.init(lineWidth: NativeChartStyle.ruleWidth, lineCap: .round, dash: NativeChartStyle.dash))
-                .accessibilityHidden(true)
-            if let todayDate {
-                RuleMark(x: .value("Today", todayDate))
-                    .foregroundStyle(colors.neutral).lineStyle(.init(lineWidth: NativeChartStyle.ruleWidth))
+            if !hidden {
+                RuleMark(y: .value("Limit", limitValue))
+                    .foregroundStyle(colors.neutral)
+                    .lineStyle(
+                        .init(lineWidth: NativeChartStyle.ruleWidth, lineCap: .round, dash: NativeChartStyle.dash)
+                    )
                     .accessibilityHidden(true)
+                if let todayDate {
+                    RuleMark(x: .value("Today", todayDate))
+                        .foregroundStyle(colors.neutral).lineStyle(.init(lineWidth: NativeChartStyle.ruleWidth))
+                        .accessibilityHidden(true)
+                }
             }
         }
 
@@ -152,15 +159,22 @@
             return Set(days).sorted().compactMap(NativeFinancialDay.display)
         }
 
-        /// One label at the limit rule, so the rule has its amount. The series has no labels of its own.
-        private var yAxis: some AxisContent {
-            AxisMarks(position: .trailing, values: [limitValue]) { _ in
-                AxisValueLabel {
-                    if !hidden, let limit = pace.limit {
-                        Text(verbatim: NativeBudgetPaceText.shown(limit, locale: locale)).monospacedDigit()
-                    }
+        /// One label at the limit rule, so the rule has its amount; the series has no labels of its own. Hidden
+        /// amounts draw two fixed gridlines and no label.
+        @AxisContentBuilder private var yAxis: some AxisContent {
+            if hidden {
+                AxisMarks(position: .trailing, values: Self.hiddenGridlines) { _ in
+                    AxisGridLine().foregroundStyle(colors.neutral.opacity(NativeChartStyle.guideOpacity))
                 }
-                .foregroundStyle(OverviewColors.secondaryLabel)
+            } else {
+                AxisMarks(position: .trailing, values: [limitValue]) { _ in
+                    AxisValueLabel {
+                        if let limit = pace.limit {
+                            Text(verbatim: NativeBudgetPaceText.shown(limit, locale: locale)).monospacedDigit()
+                        }
+                    }
+                    .foregroundStyle(OverviewColors.secondaryLabel)
+                }
             }
         }
     }
