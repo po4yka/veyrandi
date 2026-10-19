@@ -1,12 +1,13 @@
 ## Why
 
-Actual installed light-mode budget and goal detail value/caption leaves fail the current text contrast floor. Native LabeledContent renders regular values at approximately3.439:1 on white; meaningful captions render approximately4.004:1.
+Native Budget and Goal detail text needs the DESIGN contrast roles. Later installed Budget captures also show financial glyphs bleeding through the native bottom tab controls. The hard bottom scroll edge removes that visible bleed, while the original phone full system contrast audit remains red on an occluded accessibility leaf.
 
 ## What Changes
 
-- Set explicit primary semantic text for financial facts, and the canonical generated secondary-label role for explanatory footnote captions in these two owners.
-- Preserve native font size, owner masking, exact amount formatting and calculations.
-- Reuse the unchanged native contrast diagnostic assertions for acceptance.
+- Retain primary semantic financial facts and the canonical secondary explanatory caption role without changing exact values, font sizes, calculations or privacy.
+- Retain only the native hard bottom scroll-edge effect on the Budget List as a bounded visual improvement.
+- Remove the rejected plain-VStack experiment: it left the actual List viewport and phone SDK failure unchanged.
+- Keep the original full contrast diagnostics, all issues unhandled and all pixel floors unchanged. Full system contrast qualification remains open; this visual slice does not complete the feature.
 
 ## Capabilities
 
@@ -16,8 +17,8 @@ None.
 
 ### Modified Capabilities
 
-- `planning-models`: Budget and goal detail facts remain readable in supported appearances.
+- `planning-models`: Native detail readability and separation of scrolling financial text from pinned bottom controls.
 
 ## Impact
 
-Two UI detail files and the existing dedicated diagnostic fixture only. No catalog, financial schema, calculation or source authority change. Cash budgets remain outside this render proof.
+The existing detail owners and contrast regression boundary. The retained Budget edge change is one native modifier; it changes no model, rows, palette, bars, accessibility leaves, financial calculation or data format. Cash budgets and unobserved appearances remain outside the render proof.

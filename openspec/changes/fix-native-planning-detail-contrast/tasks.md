@@ -1,3 +1,4 @@
 - [x] 1. Observe actual installed contrast failures and inspect exact leaves.
 - [x] 2. Patch the two detail owners without changing financial facts.
-- [ ] 3. Run the unchanged native diagnostics and inspect corrected leaves.
+- [ ] 3. Complete the unchanged native full contrast diagnostics and inspect corrected leaves. The phone SDK failure remains open despite passing required glyph measurements and the retained hard-edge visual improvement.
+- [ ] 4. Complete supported-appearance visual qualification for the retained native hard edge; the selected-source check, full analysis and unsigned build passed. The rejected plain-VStack experiment supplies no viewport acceptance.
