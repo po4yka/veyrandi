@@ -6,7 +6,7 @@ Native29 placed the same original period header clear of chrome and measured its
 
 ## Goals and scope
 
-Keep the actual contrast floor and strengthen exact native render coverage without changing accepted financial inputs or suppressing audit findings. Keep Goal's method unchanged. Do not claim dark, Increase Contrast, Russian, iPad, VoiceOver or cash-budget acceptance from this light English fixture.
+Keep the actual contrast floor and strengthen exact native render coverage without changing accepted financial inputs or suppressing audit findings. Preserve Goal's original EUR300 target, EUR0 funded value, complete caption and unfiltered native contrast audit. Check current full-currency accessibility text separately from exact visible amount pixels; do not restore obsolete symbol-based spoken labels. Do not claim dark, Increase Contrast, Russian, iPad, VoiceOver or cash-budget acceptance from this light English fixture.
 
 ## Decisions
 
@@ -24,7 +24,7 @@ Measure native title, original Edit text and all five tab labels separately at e
 
 ## Risks and validation
 
-This is a replacement measurement contract, not a claim that the original complete contrast audit passed. The replacement fixture has not yet compiled or run. Parent must inspect the source patch, run the original named Budget method on the installed app, inspect original and measured pixels, verify complete inventory/end evidence, and complete local gates before acceptance. Native List virtualization may require causal fixture correction if it prevents complete coverage; it must never reduce the expected inventory or accept missing rows.
+This is a replacement measurement contract, not a claim that the original complete contrast audit passed. Native125 completes the existing fixture, but the retained Back sampler counterexample remains open; actual alpha capture and mapping are not qualified. Parent must inspect the source patch, run the original named Budget method on the installed app, inspect original and measured pixels, verify complete inventory/end evidence, and complete local gates before acceptance. Native List virtualization may require causal fixture correction if it prevents complete coverage; it must never reduce the expected inventory or accept missing rows.
 
 No data format change or migration applies.
 
@@ -51,4 +51,60 @@ LLDB cannot compile the actual UIKit metadata expression in the installed enviro
 
 The app enables observation only under `DEBUG && targetEnvironment(simulator)`, with exactly one explicit observation-session argument and one valid native-test-store argument. The selected configuration must match that store UUID and its canonical synthetic root; a demo namespace alone is insufficient. A structured task ends on cancellation. The first positive UI test must fail before this service exists and pass after the installed app answers its unique request. Metadata includes actual public window, navigation-bar, image-view and button geometry/state without private class names, arbitrary labels, rendering, layout or UI mutation. This transport proof does not qualify image ownership, alpha mapping or contrast.
 
-The fixed observation operations are `ping` and `nativeChrome`. Both use the same bounded canonical identity envelope and fresh sequence-one files; the metadata response adds only a bounded `geometry` object. Wait for the one explicit request for the structured app-task lifetime, then finish after the response. Metadata can be requested after native setup and Budget creation, so the ping slice's initial sixty-second limit does not define the observation lifetime. The complete original Budget fixture requests metadata at its actual initial light pose and retains the original full-screen and Back captures. All existing financial inputs, pre-Save date/horizon assertions, traversal, contrast floors and semantic audits remain. The geometry output stays explicitly unqualified until its actual owner and mapping are reviewed. Negative request cases use separate fresh synthetic sessions and run with the positive round-trip case.
+The fixed observation operations are `ping`, `nativeChrome` and `nativeGlyph`. A session accepts only ordered sequences1-65, with distinct request-N/response-N files and matching canonical identity envelopes. The service never rewrites an accepted response. Prior accepted files remain retained artifacts; only the current sequence request supplies new input. A preexisting next response, invalid current request, foreign identity or future/out-of-order filename ends the task without fallback. This private wire correlates each fresh installed-app exchange; it does not attest later external changes to retained files. The task otherwise waits for its next explicit request until cancellation. `nativeChrome` remains public metadata only. The complete original Budget fixture requests metadata and the first glyph candidate at its initial actual light pose, then retains all original financial inputs, pre-Save dates, horizon, traversal, floors and semantic audits. Each negative test has a fresh session and confirms that the app remains running in the foreground after its negative wait; FIFO also exercises the actual EUR action.
+
+`nativeGlyph` adds only independently observed finite positive `windowFrame` and `backFrame` arrays to its request. They identify the whole original AX control extent, never a glyph crop, path, label or replacement image. Require the exact current native window and a matching public ancestor extent of the sole image view under the sole known Budget navigation bar. The image and every relevant ancestor must remain visible and stable. Observe actual layer contents kind, dimensions, drawing configuration, affine mappings, masks, clipping and effects before claiming resolved-image support. Unsupported or ambiguous context fails closed.
+
+The first alpha candidate uses the existing UIImageView's `drawHierarchy(in:afterScreenUpdates:false)` on a new clear canvas aligned to the actual screen pixel grid and whole Back extent. It does not call layout, display, image/configuration setters or afterScreenUpdates:true. Retain its completeness boolean and complete PNG, capped at512x512 physical pixels and the existing16KiB envelope limit. False completion, empty, opaque, clipped, unsupported or unstable output cannot qualify the glyph. No CALayer or raw UIImage fallback is allowed. The candidate response is explicitly `qualified:false`: API completion alone does not prove compositor equivalence. Inspect it beside the unchanged original same-pose screenshots and actual backing metadata before adopting its alpha for contrast. First observe an actual missing-response red for this new installed-app operation, then implement it. The supplied-alpha contrast helper is already separately qualified; this slice does not replace the native Back sampler until mapping and full support are observed.
+
+### Adopt the observed image-view alpha
+
+Native128 returned complete actual UIImageView coverage on the independently
+observed whole Back canvas. In its same-pose original screenshot, all 671 ink
+pixels match nonzero alpha exactly; all 466 full-coverage pixels have source
+RGB 25,25,29. All 229 neighboring canvas pixels have source RGB 251,251,255.
+The original-source contrast is 16.98041266488172. This observed profile permits
+adoption after stable image/configuration/traits/tint and complete-support clip
+checks. The capture remains an unqualified observation on the wire. The UI
+boundary qualifies each fresh pose before passing the unchanged whole original
+RGB raster and alpha to `readGlyph`. It does not reuse initial-pose alpha.
+
+Every actual clipping ancestor supplies local bounds, corner metadata and its
+verified positive-axis mapping. For a rectangular clip use its bounds. For a
+circular rounded clip use the conservative central rectangle inset by half the
+radius; its corners lie inside the circular arcs. Check the entire physical
+cell of every nonzero-alpha pixel against every mapped safe rectangle. Reject
+unknown curves, unstable metadata, unsupported transforms or clipped support.
+This inclusion proof never selects a circle from screenshot colors or removes
+any supplied support. Retire the obsolete source-color symbol selector and its
+sole call site; retain independent faint-minority and single-weak-pixel tests.
+
+
+### Native continuous squircle clip profile
+
+Native133 observes a real square continuous clip with radius equal to half its
+side. Apple Tech Talk 10857 at16:11 describes CALayer continuous corners as a
+squircle: https://developer.apple.com/videos/play/tech-talks/10857/?time=971 .
+Treat the convexity and four edge midpoints of that named shape as a geometric
+inference, not a separately documented numeric CALayer or GPU guarantee.
+Their midpoint diamond contains the central half of the actual bounds. Use
+bounds inset by one quarter of each dimension for this known square,
+half-radius, all-four-corner profile. No exact continuous curve equation,
+replacement shape or screenshot-color boundary is fitted. Actual full-support
+inclusion and same-pose original captures still qualify every measured pose.
+Reject unknown curves, non-square continuous profiles, partial continuous
+radii, unknown corner flags and unstable mappings. Radius-zero known clips
+remain rectangles. This extends the supported observed geometry without
+changing, cropping or eroding the native alpha or changing contrast floors.
+
+### Goal spoken and visible amount boundaries
+
+Native133 retains the original Goal test failure before its contrast audit:
+its symbol-based accessibility assertion is stale after the accepted full-name
+spoken-money implementation. The original video shows EUR300.00 and EUR0.00
+correctly. Preserve that failure as evidence. Retain the original creation,
+identity, exact amounts, caption and unfiltered contrast audit. Record actual
+AX label/value fields, check full-currency spoken semantics, and independently
+require original visible EUR300.00 and EUR0.00 through their exact original
+pixel/OCR and 4.5:1 boundaries. No financial or spoken production behavior is
+changed to satisfy the obsolete fixture.

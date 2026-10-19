@@ -172,77 +172,15 @@ enum NativeExactValuePixels {
         return try glyphs(in: image, box: observation.boundingBox)
     }
 
-    /// Checks the sampled native core geometry; contrast always receives the complete original raster.
-    @MainActor static func symbol(in image: CGImage) throws -> CGImage {
-        let bytes = try rgba(image)
-        var colors: [Int: Int] = [:]
-        for index in stride(from: 0, to: bytes.count, by: 4) where bytes[index + 3] == 255 {
-            let rgb = Int(bytes[index]) << 16 | Int(bytes[index + 1]) << 8 | Int(bytes[index + 2])
-            colors[rgb, default: 0] += 1
-        }
-        let background = try XCTUnwrap(colors.max { $0.value < $1.value }?.key)
-        let mask = try XCTUnwrap(
-            ShellSymbolPixels.mask(in: image), "The actual symbol needs a sampled-core diagnostic mask.")
-        retainInterval(
-            XCTAttachment(image: UIImage(cgImage: mask)),
-            name: "Native symbol original-source sampled-core diagnostic mask")
-        let maskBytes = try rgba(mask)
-        var eligible = (0..<(image.width * image.height)).map { pixel in
-            let index = pixel * 4
-            return bytes[index + 3] == 255 && maskBytes[index + 3] == 255
-                && maskBytes[index] == 0 && maskBytes[index + 1] == 0 && maskBytes[index + 2] == 0
-        }
-        var components: [SymbolComponent] = []
-        for pixel in eligible.indices where eligible[pixel] {
-            components.append(
-                symbolComponent(from: pixel, eligible: &eligible, width: image.width, height: image.height))
-        }
-        let geometry = components.map {
-            "pixels: \($0.pixels); bounds: \($0.bounds); touches raster border: \($0.touchesBorder)"
-        }
-        let attachment = XCTAttachment(
-            string: "Raster: \(image.width) × \(image.height); background RGB: \(background)\n"
-                + geometry.joined(separator: "\n"))
-        let activityName = "Native symbol connected component geometry"
-        attachment.name = activityName; attachment.lifetime = .keepAlways
-        XCTContext.runActivity(named: activityName) { $0.add(attachment) }
-        let interior = components.filter { !$0.touchesBorder && $0.pixels >= 12 }
-        XCTAssertEqual(interior.count, 1, "A native symbol must have exactly one interior ink component.")
-        _ = try XCTUnwrap(interior.count == 1 ? interior.first : nil)
-        // A sampled core is not the complete ink inventory. Keep all original source pixels for contrast.
-        return image
-    }
-
-    private struct SymbolComponent {
-        let pixels: Int
-        let bounds: CGRect
-        let touchesBorder: Bool
-    }
-
-    private static func symbolComponent(
-        from seed: Int, eligible: inout [Bool], width: Int, height: Int
-    ) -> SymbolComponent {
-        var pending = [seed], count = 0, touchesBorder = false
-        var minX = width, minY = height, maxX = 0, maxY = 0
-        eligible[seed] = false
-        while let pixel = pending.popLast() {
-            let pixelX = pixel % width, pixelY = pixel / width
-            count += 1
-            minX = min(minX, pixelX); minY = min(minY, pixelY)
-            maxX = max(maxX, pixelX); maxY = max(maxY, pixelY)
-            touchesBorder = touchesBorder || pixelX == 0 || pixelY == 0 || pixelX == width - 1 || pixelY == height - 1
-            for neighborY in max(0, pixelY - 1)...min(height - 1, pixelY + 1) {
-                for neighborX in max(0, pixelX - 1)...min(width - 1, pixelX + 1) {
-                    let neighbor = neighborY * width + neighborX
-                    if eligible[neighbor] {
-                        eligible[neighbor] = false; pending.append(neighbor)
-                    }
-                }
-            }
-        }
-        return SymbolComponent(
-            pixels: count, bounds: CGRect(x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1),
-            touchesBorder: touchesBorder)
+    /// Actual coverage supplies membership; all measured colors remain from the whole original native screenshot.
+    static func glyphContrast(in image: CGImage, coverage: CGImage) throws -> ShellPixelContrast.GlyphReading {
+        _ = try XCTUnwrap(
+            image.width == coverage.width && image.height == coverage.height ? true : nil,
+            "Coverage and the original source must share the exact physical canvas.")
+        let alpha = try rgba(coverage).enumerated().compactMap { $0.offset % 4 == 3 ? $0.element : nil }
+        return try XCTUnwrap(
+            ShellPixelContrast.readGlyph(rgba: try rgba(image), width: image.width, height: image.height, alpha: alpha),
+            "The complete actual support, full-coverage ink and neighboring original canvas must be measurable.")
     }
 
     private static func glyphs(in image: CGImage, box: CGRect) throws -> CGImage {

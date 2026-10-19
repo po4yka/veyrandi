@@ -4,7 +4,7 @@
     import OSLog
     import VeyrandiCore
 
-    /// An explicit synthetic Simulator observation. This does not render images or read financial content.
+    /// Explicit synthetic Simulator observations. Release and physical devices have no observation service.
     @MainActor
     enum NativeSimulatorObservationTesting {
         private enum Failure: String, Error {
@@ -22,17 +22,11 @@
             do {
                 try validateConfiguration(store: store)
                 let directory = try sessionDirectory(store: store, session: session)
-                let response = directory.appending(path: "response-1.json")
-                try requireAbsentEntry(response)
-                while true {
-                    try Task.checkCancellation()
-                    try requireDirectory(directory)
-                    let request = directory.appending(path: "request-1.json")
-                    if FileManager.default.fileExists(atPath: request.path) {
-                        try respond(to: request, at: response, store: store, session: session)
-                        return
-                    }
-                    try await Task.sleep(for: .milliseconds(50))
+                for sequence in 1...65 {
+                    let response = directory.appending(path: "response-\(sequence).json")
+                    try await waitForRequest(in: directory, sequence: sequence)
+                    let request = directory.appending(path: "request-\(sequence).json")
+                    try respond(to: request, at: response, store: store, session: session, sequence: sequence)
                 }
             } catch is CancellationError {
                 return
@@ -40,6 +34,28 @@
                 let failure = (error as? Failure) ?? .storageIO
                 Logger(subsystem: "dev.po4yka.veyrandi", category: "synthetic-observation")
                     .error("Synthetic observation failed: \(failure.rawValue, privacy: .public)")
+            }
+        }
+
+        private static func waitForRequest(in directory: URL, sequence: Int) async throws {
+            while true {
+                try Task.checkCancellation()
+                try requireDirectory(directory)
+                try requireAbsentEntry(directory.appending(path: "response-\(sequence).json"))
+                let names = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+                for name in names where name.hasPrefix("request-") || name.hasPrefix("response-") {
+                    let prefix = name.hasPrefix("request-") ? "request-" : "response-"
+                    let digits = name.dropFirst(prefix.count).dropLast(5)
+                    guard let number = Int(digits), (1...65).contains(number),
+                        name == "\(prefix)\(number).json",
+                        number < sequence || (prefix == "request-" && number == sequence)
+                    else { throw Failure.request }
+                }
+                var status = stat()
+                let request = directory.appending(path: "request-\(sequence).json")
+                if request.path.withCString({ lstat($0, &status) }) == 0 { return }
+                guard errno == ENOENT else { throw Failure.storageIO }
+                try await Task.sleep(for: .milliseconds(50))
             }
         }
 
@@ -86,28 +102,39 @@
             else { throw Failure.directory }
         }
 
-        private static func respond(to request: URL, at response: URL, store: UUID, session: UUID) throws {
+        private static func respond(
+            to request: URL, at response: URL, store: UUID, session: UUID, sequence expected: Int
+        ) throws {
             let bytes = try readRequest(request)
             // This private wire accepts only canonical sorted JSON, including unique object keys.
             guard let object = try JSONSerialization.jsonObject(with: bytes) as? [String: Any],
                 try JSONSerialization.data(withJSONObject: object, options: [.sortedKeys]) == bytes,
-                Set(object.keys) == ["store", "session", "request", "sequence", "operation"],
                 object["store"] as? String == store.uuidString, object["session"] as? String == session.uuidString,
-                let operation = object["operation"] as? String, ["ping", "nativeChrome"].contains(operation),
+                let operation = object["operation"] as? String,
+                ["ping", "nativeChrome", "nativeGlyph"].contains(operation),
                 let nonce = object["request"] as? String,
                 let identity = UUID(uuidString: nonce), identity.uuidString == nonce,
                 let sequence = object["sequence"] as? NSNumber,
                 ["s", "i", "l", "q", "S", "I", "L", "Q"].contains(String(cString: sequence.objCType)),
-                sequence == NSNumber(value: 1), let application = Bundle.main.bundleIdentifier
+                sequence == NSNumber(value: expected), let application = Bundle.main.bundleIdentifier
             else { throw Failure.request }
+            var keys: Set<String> = ["store", "session", "request", "sequence", "operation"]
+            if operation == "nativeGlyph" { keys.formUnion(["windowFrame", "backFrame"]) }
+            guard Set(object.keys) == keys else { throw Failure.request }
             var body: [String: Any] = [
-                "store": store.uuidString, "session": session.uuidString, "request": nonce, "sequence": 1,
+                "store": store.uuidString, "session": session.uuidString, "request": nonce, "sequence": expected,
                 "operation": operation, "application": application, "result": "observed",
             ]
             if operation == "nativeChrome" {
                 do { body["geometry"] = try NativeSimulatorObservationGeometry.observe() } catch {
                     throw Failure.geometry
                 }
+            }
+            if operation == "nativeGlyph" {
+                do {
+                    body["capture"] = try NativeSimulatorGlyphObservation.observe(
+                        windowFrame: object["windowFrame"], backFrame: object["backFrame"])
+                } catch { throw Failure.geometry }
             }
             let result = try JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])
             try requireDirectory(response.deletingLastPathComponent())
@@ -118,7 +145,7 @@
 
         private static func publish(_ bytes: Data, at response: URL, nonce: UUID) throws {
             let temporary = response.deletingLastPathComponent()
-                .appending(path: ".response-1-\(nonce.uuidString).tmp")
+                .appending(path: ".\(response.deletingPathExtension().lastPathComponent)-\(nonce.uuidString).tmp")
             let descriptor = temporary.path.withCString {
                 open($0, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o600)
             }

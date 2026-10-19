@@ -1,4 +1,4 @@
 - [x] 1. Observe actual installed contrast failures and inspect exact leaves.
 - [x] 2. Patch the two detail owners without changing financial facts.
-- [ ] 3. Run the unchanged Goal method and the complete Budget native pixel boundary; inspect every corrected leaf and coverage/end evidence.
-- [ ] 4. Qualify Budget Edit and native chrome with exact pixel measurements, including actual Back geometry and faint-minority regression coverage; retain four unfiltered semantic audit types, and preserve the original failed app-wide contrast result as diagnostic evidence.
+- [ ] 3. Complete the combined Goal and Budget qualification after integrating current Main: preserve the original full unfiltered Budget system contrast audit in addition to the complete native pixel boundary and separate exact Goal spoken/visible checks.
+- [ ] 4. Complete supported-appearance native hard-edge qualification and Budget chrome measurements, including actual Back geometry and faint-minority coverage; retain every unhandled system contrast issue and the four unfiltered semantic audits until the complete combined boundary passes.

@@ -1,4 +1,4 @@
-import Foundation
+import CoreGraphics
 
 /// Test-only sampling of unchanged, opaque sRGB pixels. No contrast acceptance floor enters classification.
 enum ShellPixelContrast {
@@ -58,19 +58,6 @@ enum ShellPixelContrast {
             ratio: (backgroundLuminance + 0.05) / (foreground.worstLuminance + 0.05),
             flatCoreCount: foreground.flatCoreCount, backgroundRGB: background,
             foregroundRGB: foreground.worstRGB, foregroundGroupCount: foreground.count)
-    }
-
-    /// Diagnostic geometry of the same sampled core; never use this mask to remove contrast input pixels.
-    static func corePixels(rgba: [UInt8], width: Int, height: Int) -> [Bool]? {
-        guard let reading = read(rgba: rgba, width: width, height: height) else { return nil }
-        let backgroundLuminance = luminance(reading.backgroundRGB)
-        let selectedBin = Int((luminance(reading.foregroundRGB) * 255).rounded(.down))
-        return stride(from: 0, to: rgba.count, by: 4).map { index in
-            guard rgba[index + 3] == 255 else { return false }
-            let rgb = Int(rgba[index]) << 16 | Int(rgba[index + 1]) << 8 | Int(rgba[index + 2])
-            let value = luminance(rgb)
-            return value < backgroundLuminance - 0.05 && Int((value * 255).rounded(.down)) == selectedBin
-        }
     }
 
     private static func backgroundColor(_ colors: [Int: Int]) -> Int? {
@@ -145,6 +132,43 @@ extension ShellPixelContrast {
             flatCoreCount: ink.flatCoreCount, canvasCount: canvas.count,
             foregroundRGB: worst.glyph.rgb, backgroundRGB: worst.canvas.rgb,
             foregroundIndex: worst.glyph.pixel, backgroundIndex: worst.canvas.pixel)
+    }
+
+    /// Derives a conservative interior only for the supported public native clip profiles.
+    static func clipInterior(bounds: CGRect, radius: Double, curve: String, maskedCorners: Int) -> CGRect? {
+        guard !bounds.isNull, !bounds.isInfinite, bounds.minX.isFinite, bounds.minY.isFinite,
+            bounds.maxX.isFinite, bounds.maxY.isFinite, bounds.size.width > 0, bounds.size.height > 0,
+            radius.isFinite, radius >= 0, radius <= Double(min(bounds.width, bounds.height)) / 2,
+            ["circular", "continuous"].contains(curve), (0...15).contains(maskedCorners)
+        else { return nil }
+        if radius == 0 { return bounds }
+        if curve == "circular" { return bounds.insetBy(dx: radius / 2, dy: radius / 2) }
+        guard bounds.width == bounds.height, radius == Double(bounds.width) / 2, maskedCorners == 15
+        else { return nil }
+        // The supported square squircle's edge-midpoint convex hull contains this central half rectangle.
+        return bounds.insetBy(dx: bounds.width / 4, dy: bounds.height / 4)
+    }
+
+    /// Every support pixel owns its whole physical cell. No alpha threshold or clipping is applied.
+    static func supportFits(
+        alpha: [UInt8], width: Int, height: Int, scale: Double, safeFrames: [CGRect]
+    ) -> Bool {
+        guard width > 0, height > 0, width <= Int.max / height, alpha.count == width * height,
+            scale.isFinite, scale > 0, !safeFrames.isEmpty,
+            safeFrames.allSatisfy({
+                !$0.isNull && !$0.isInfinite && $0.minX.isFinite && $0.minY.isFinite
+                    && $0.maxX.isFinite && $0.maxY.isFinite && $0.width > 0 && $0.height > 0
+            })
+        else { return false }
+        var found = false
+        for pixel in alpha.indices where alpha[pixel] > 0 {
+            found = true
+            let cell = CGRect(
+                x: Double(pixel % width) / scale, y: Double(pixel / width) / scale,
+                width: 1 / scale, height: 1 / scale)
+            guard safeFrames.allSatisfy({ $0.contains(cell) }) else { return false }
+        }
+        return found
     }
 
     private static func glyphPalette(

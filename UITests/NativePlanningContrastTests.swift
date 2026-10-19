@@ -38,16 +38,18 @@ final class NativePlanningContrastTests: XCTestCase {
         row.tap()
         let target = app.shellElement("native.goal.target")
         XCTAssertTrue(target.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(target.label.contains("€300.00"))
         let funded = app.shellElement("native.goal.funded")
         XCTAssertTrue(funded.waitForExistence(timeout: shellTimeout))
-        XCTAssertTrue(funded.label.contains("€0.00"))
+        capture(target, name: "Goal target regular value EUR300 on light row")
+        capture(funded, name: "Goal funded regular zero value on light row")
+        XCTAssertEqual(target.label, "Target amount, 300.00 euros")
+        XCTAssertEqual(funded.label, "Funded, 0.00 euros")
         let caption = app.staticTexts["Saving a goal does not assign cash."]
         XCTAssertTrue(caption.exists)
         let light = try await waitForShellCanvas(in: target, appearance: .light)
         XCTAssertTrue(light, "Audit the actual light canvas, not the requested OS setting alone.")
-        capture(target, name: "Goal target regular value EUR300 on light row")
-        capture(funded, name: "Goal funded regular zero value on light row")
+        try measure(target, expected: "€300.00", name: "Goal exact original target")
+        try measure(funded, expected: "€0.00", name: "Goal exact original funded zero")
         capture(caption, name: "Goal meaningful footnote caption on light row")
         captureScreen(app, name: "Light goal exact values and meaningful caption")
         try app.performAccessibilityAudit(for: .contrast)
@@ -110,7 +112,7 @@ final class NativePlanningContrastTests: XCTestCase {
         try measure(caption, completeTextLeaf: true, name: "Budget original expense-limit caption")
         captureScreen(app, name: "Light budget exact limit and meaningful caption")
         try await observation.nativeChrome(in: app, test: self)
-        try assertAllBudgetText(in: app, acceptedDates: acceptedDates)
+        try await assertAllBudgetText(in: app, acceptedDates: acceptedDates, observation: observation)
     }
 
     private func measure(
@@ -243,8 +245,9 @@ extension NativePlanningContrastTests {
     }
 
     private func assertAllBudgetText(
-        in app: XCUIApplication, acceptedDates: (anchor: Date, horizon: Date)
-    ) throws {
+        in app: XCUIApplication, acceptedDates: (anchor: Date, horizon: Date),
+        observation: NativeObservationRequestSupport
+    ) async throws {
         let list = app.collectionViews["native.budget.detail"]
         XCTAssertTrue(list.exists)
         let expected = try budgetTextInventory(in: list, acceptedDates: acceptedDates)
@@ -259,7 +262,7 @@ extension NativePlanningContrastTests {
             let cells = list.cells.allElementsBoundByIndex.sorted { $0.frame.minY < $1.frame.minY }
             let signature = try measureBudgetCells(
                 cells, expected: expected, viewport: viewport, measured: &measured)
-            try measureBudgetChrome(in: app, step: step)
+            try await measureBudgetChrome(in: app, step: step, observation: observation)
             let screen = XCTAttachment(screenshot: app.screenshot())
             screen.name = "Budget complete contrast traversal step \(step)"
             screen.lifetime = .keepAlways; add(screen)
@@ -400,7 +403,9 @@ extension NativePlanningContrastTests {
         }
     }
 
-    private func measureBudgetChrome(in app: XCUIApplication, step: Int) throws {
+    private func measureBudgetChrome(
+        in app: XCUIApplication, step: Int, observation: NativeObservationRequestSupport
+    ) async throws {
         let navigation = app.navigationBars.firstMatch, tabs = app.tabBars.firstMatch
         let title = navigation.staticTexts["Contrast limit"].firstMatch
         try measureBudgetTitle(title, in: app, viewport: navigation.frame, step: step)
@@ -411,19 +416,9 @@ extension NativePlanningContrastTests {
         let back = navigation.buttons["BackButton"].firstMatch
         XCTAssertEqual(back.label, "Planning")
         XCTAssertTrue(back.exists && back.isHittable && navigation.frame.contains(back.frame))
-        // The native Back label is spoken. Its visible chevron is an icon, so measure actual ink, not invented text.
-        let backPixels = try XCTUnwrap(back.screenshot().image.cgImage)
-        let rawBack = XCTAttachment(image: UIImage(cgImage: backPixels))
-        rawBack.name = "Budget native Back original button step \(step)"; rawBack.lifetime = .keepAlways; add(rawBack)
-        let backGlyph = try NativeExactValuePixels.symbol(in: backPixels)
-        let backRatio = try NativeExactValuePixels.contrast(backGlyph)
-        let glyphBack = XCTAttachment(image: UIImage(cgImage: backGlyph))
-        glyphBack.name = "Budget native Back actual chevron step \(step)"; glyphBack.lifetime = .keepAlways
-        add(glyphBack)
-        let backReading = XCTAttachment(string: "Actual native chevron contrast: \(backRatio); floor: 4.5")
-        backReading.name = "Budget native Back contrast step \(step)"; backReading.lifetime = .keepAlways
-        add(backReading)
-        XCTAssertGreaterThanOrEqual(backRatio, 4.5, "Actual native Back chevron glyphs must meet DESIGN.md.")
+        // Fresh complete native coverage identifies membership; all colors come from this pose's whole Back.
+        let reading = try await observation.nativeGlyph(in: app, test: self, step: step)
+        XCTAssertGreaterThanOrEqual(reading.ratio, 4.5, "Actual native Back chevron glyphs must meet DESIGN.md.")
         let buttons = tabs.buttons.allElementsBoundByIndex
         XCTAssertEqual(buttons.map(\.label), ["Overview", "Transactions", "Planning", "Capital", "Analytics"])
         for button in buttons {

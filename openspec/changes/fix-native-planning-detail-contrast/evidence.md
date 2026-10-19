@@ -1,5 +1,9 @@
 # Canonical explanatory caption role
 
+## Current integration boundary
+
+Current Main `126a1cc6bd0a49be09c0dd2004574ce3916fc2a0` requires the original full unfiltered Budget system contrast audit as well as the retained native hard bottom edge. Preserve that stronger requirement additively when merging. Native136 and Native142 qualify only the recorded pixel/traversal boundary; they do not close Main's full-system or appearance qualification. Tasks3 and4 are reopened for the combined boundary. Native142 passes the current Budget traversal569.825s and Goal full-contrast method70.999s, but its ordinary composed phone gate fails16 other methods. Preserve all historical source-specific red and green receipts.
+
 The pending primary-only explanatory footnotes are superseded by the source-derived ShellSecondaryLabel asset required by DESIGN caption hierarchy. Only Expense limit and Saving a goal does not assign cash footnotes change role in this bridge. All financial values, currency/date facts, incomplete and hidden branches remain primary. No source tokens, tint, calculations, privacy or accepted records change.
 
 Strict validation of both existing contrast specs passed before behavior. The generator bridge red/green is recorded in the financial-caption change: two actual missing-asset/check failures, then26 focused tool tests pass in2.304 seconds. Exact four consumer strict SwiftLint and swift-format pass. This is not native render acceptance. Root must compile and rerun the unchanged Planning contrast diagnostic and inspect the canonical secondary caption pixels.
@@ -123,3 +127,178 @@ Native125 `.local-output/overview/native125-focused.3_7841z9` runs the seven obs
 All six negative requests produce no response: missing flag, malformed UUID, foreign store, duplicate JSON keys, preexisting dangling response and FIFO request. The dangling entry retains identity and no publication temporary remains. FIFO also performs the actual EUR action and enables Continue in16.291s. Non-FIFO tests still need a post-wait foreground assertion; these results do not qualify a publication race or client response-FIFO handling.
 
 The same installed Budget returns12581bytes of public native metadata: one bar, one image view,208 visited views. Independent AX records unchanged Back(16,62,44,44), bar(0,62,402,54), window(0,0,402,874), full raster1206x2622 and whole Back132x132, both orientation up. Image-view geometry maps to physical(89,218,49,69). Its intrinsic UIImage is38x50 and preferred symbol configuration differs; raw UIImage alpha is not the displayed-glyph mask. The nearest UIButton owns the image view but measures44x23 and has neither fixed AX identity. All27 ancestors are visible, alpha/opacity1, stable model/presentation, no animations; actual clipping and reciprocal scales remain relevant. Ownership-to-AX, resolved backing contents and alpha mapping stay unqualified. Tasks3-4 remain open.
+
+
+Native126 `native126-focused.6uik5a4e` observes the real installed-app RED for nativeGlyph. The complete original Budget method builds and opens the accepted EUR150 detail, obtains nativeChrome sequence1, then writes the distinct sequence2 nativeGlyph request with the independent whole Back/window frames. The unchanged App service supplies no response2; the actual10s waiter fails at NativeObservationRequestSupport.swift169. Method103.120s, xcodebuild65, SDK exports0/0/0, exact verifier1, unchanged frozen inputs, no deadline, skip, debugger or expected failure. This is the new operation's transport red, not a contrast or complete-Budget pass. App implementation follows this observed boundary. The client then adds PNG type and single-image validation before the green capture run.
+
+
+Native127 `native127-focused.x5xz0n5k` stops during App compilation before any of its eight methods runs. The current Swift overlay rejects CGImageGetTypeID in favor of CGImage.typeID and diagnoses the checked AnyObject-to-CGImage unsafeBitCast as replaceable with unsafeDowncast. xcodebuild65, SDK exports0/0/0, exact verifier1, unchanged frozen inputs, no deadline. This is a compiler failure, not a new behavioral red or native alpha observation. Apply the two compiler-directed API changes after the existing CF type check; all capture/wire guards stay unchanged.
+
+Native128 `native128-focused.8m22tsj4` passes all eight selected methods:
+xcodebuild0, SDK summary/tests/attachment exports0/0/0, exact verifier0,
+unchanged frozen inputs, no deadline, debugger, skip or expected failure.
+Budget558.563s retains its complete original traversal. All six negative
+requests also retain a post-wait foreground assertion. The original sampler
+still ran in this capture-observation run; this is not adoption acceptance.
+
+The actual nativeGlyph sequence2 response is12162bytes with a complete132x132
+transparent PNG. Independent inspection finds671 support pixels (466 full,
+205 partial), clear borders and bbox(45,38)-(78,95), maximum-exclusive.
+Same-pose original Back attachment `1CAE69F8-D1EC-4119-A22A-7CF8D48A933C.png`
+has exactly the same671 ink positions within the independently mapped image
+extent. No cap, antialiasing pixel or glass fragment is omitted or included.
+All466 full-coverage source pixels are RGB25,25,29; all229 adjacent canvas
+pixels are RGB251,251,255 and all900 relevant source pixels are opaque.
+Original-source contrast16.98041266488172, witness indices5221/4955. The
+independent full-screen AX crop matches all relevant pixels (one blue-channel
+difference outside support/canvas). Root and independent review inspect both
+original screenshots and the complete candidate. This qualifies the observed
+initial mapping only. Fresh per-pose alpha with resolved-state stability and
+complete-support ancestor clipping checks follows; tasks3-4 remain open.
+
+Adoption compilation checks first stop before test execution. Native129 host
+finds the missing defining CoreGraphics import for CGRect members; the helper
+and its regression file receive explicit imports. Native131 host and native130
+then identify an ambiguous `.infinity` argument in the new invalid-geometry
+case. Change that argument to `CGFloat.infinity`. Native130 has xcodebuild65,
+SDK exports0/0/0, exact verifier1 and unchanged frozen inputs, with no selected
+method executed. These are compiler failures, not behavioral red or acceptance.
+The next combined real-gated run executes host regressions before the original
+Goal, complete Budget and seven transport-boundary methods.
+
+Native132 `native132-focused.y0da0wag` stops at preparation: its dedicated
+phone UUID is absent from available devices. No build or test runs; frozen
+source inputs are unchanged. A second complete device inventory also lacks
+both former dedicated UUIDs. The iOS26.5/23F77 runtime remains available.
+Create fresh dedicated iPhone17Pro and iPadPro13-inch(M5,12GB) Simulators
+without deleting, resetting or reusing any existing device. Record their
+actual UUIDs in the local Native133 ownership record and use them explicitly
+for the successor focused run and full acceptance. This environment failure
+supplies no behavioral result.
+
+Native133 `native133-focused.0pkbf5v_` passes all23 host contrast regressions
+(13.75s build,0.005s execution) and all seven installed transport tests. The
+complete nine-method selection remains RED: xcodebuild65, SDK exports0/0/0,
+exact verifier1 and unchanged frozen source inputs. Budget126.917s stops on
+nativeGlyph sequence2 before any Back contrast result. Its actual nativeChrome
+response12689bytes records four continuous clips:44x44/r0,44x44/r22 and two
+402x874/r0. The circular-only guard rejects this observed native curve. No
+alpha adoption, traversal coverage or Budget pass is credited to this run.
+
+Goal55.253s creates and opens the original EUR300 goal, then fails its stale
+symbol-based AX assertion at line41 before the native contrast audit. The
+recorded video at52.7s shows complete EUR300.00 target and EUR0.00 funded.
+Production moneyValue uses the accepted full-name spoken formatter; the run
+retains no actual target/funded AX fields, so their exact field placement is
+not guessed. The bounded Native135 probe will inspect that same persisted
+synthetic goal using its existing Native133 app binary. This is observation,
+not an acceptance run. Its metadata selection does not read financial files.
+The Goal input also emits one SwiftUI invalid-frame warning; source diagnosis
+is separate from the stale AX assertion and no warning-free result is claimed.
+
+The continuous-profile successor uses Apple's named squircle class and the
+explicit geometric inference in design.md. It retains every original alpha
+pixel and source RGB. Independent pure geometry covers supported native
+profiles and unknown/invalid geometry; UI recomputes the safe-frame mapping
+from the actual serialized bounds rather than trusting that result alone.
+
+Native135 observes the installed Native133 binary with the same isolated goal
+store. No compiler or test action runs. Device Hub opens the actual saved goal;
+the subsequent runtime AX snapshot records `Target amount, 300.00 euros` and
+`Funded, 0.00 euros` as complete labels, with empty values. The retained snapshot
+is `native135-actual-goal-ax.json`; its screenshot shows both exact visible
+amounts. The dedicated phone is stopped and returned to its initial Shutdown
+state. This manual observation does not qualify contrast or actual VoiceOver
+speech. The first gated probe attempt expires after3600s without admission;
+the second waiting attempt is cancelled before admission to perform this
+non-build inspection. Neither attempt runs a build or test.
+
+The Goal fixture now asserts those two exact full-purpose spoken labels and
+separately applies the existing original-pixel OCR/contrast boundary to
+EUR300.00 and EUR0.00. Its setup, accepted amounts, caption and unfiltered
+native contrast audit remain unchanged. Captures precede the spoken assertions
+so any later failure retains actual fields. `./tools/lint.sh`,
+`python3 tools/verify-project.py`, strict change validation and
+`git diff --check` pass. Host and installed regression results remain pending
+the Native136 gated run; no green behavior result is credited here.
+
+Native136 `native136-focused.sdr3dyb1` passes29 host tests and all nine installed
+methods: xcodebuild0, SDK exports0/0/0, exact verifier0 and unchanged frozen
+source. Budget593.717s covers all59 rows,103 text leaves,13 original periods,
+365-day form horizon, stable bottom, four unfiltered semantic audit types at
+both endpoints and the real Back action. Goal70.237s passes both exact spoken
+labels, exact original EUR300.00/EUR0.00 OCR and contrast19.561630447769335,
+plus its original unfiltered contrast audit. Both rendered goal crops and the
+complete screen are inspected. Two invalid-frame runtime warnings remain
+retained, one per native Planning case; this is not warning-free evidence.
+
+Independent retained-artifact review measures all15 Back poses0-14, sequences
+2-16. Each complete132x132 alpha observation has671 support cells,466 full
+coverage cells,205 partial cells and229 neighboring source-canvas cells.
+Every support cell fits the actual image and all four independently mapped
+clip interiors. All original full-coverage RGB colors participate against
+all original neighboring canvas colors. Native counts, colors and source
+witnesses match the independent calculations at every pose. Actual contrast
+ranges15.792187473508571-16.98041266488172. At worst pose8 the actual foreground
+is RGB(26,25,29) at(74,39), canvas RGB(243,243,246) at(71,95). First, nearby,
+worst and final captures are inspected; no glyph endpoint is clipped.
+
+The supplemental cross-capture equality diagnostic remains failed and is
+not rewritten as green. Later sequential full-screen captures differ from
+whole-Back captures by1-2 RGB levels on relevant glyph/canvas pixels at
+poses1-14. Whole-Back RGB remains the measured original source; identical
+full-screen RGB and a universal compositor guarantee are not claimed.
+The primary review and exact mismatch diagnostics are retained separately.
+
+The first fresh full Native134 run `native134-final.jc7z40dj` fails check.sh
+before compilation because `.local-output/mockup-browser` is absent. Frozen
+sources are unchanged, no analysis or full Simulator gate starts, and this
+environment failure does not invalidate Native136. Restore only the local
+browser runtime with the repository installer and reviewed archive/file hashes,
+then repeat the ordinary full gate. No browser pin or check is relaxed.
+
+The restored pinned browser passes verification. The second full run
+`native134-final.7wbp76nl` fails check.sh after3132 Python tests: five cache
+tests still see the intentionally removed ShellSymbolPixels source/test files
+in the unstaged Git index, and one mockup Budget case exceeds the existing
+3000ms VM limit on its first gotoPlanning/render before the budget actions.
+There are three failed16-case batches and no import errors. The complete source
+manifest is unchanged; analysis and full Simulator testing do not start.
+
+Stage only the two intended obsolete-file deletions so the existing cache
+source inventory matches the accepted project graph. No cache code changes.
+`PYTHONPATH=tools/tests python3 -m unittest -q test_ci_ios.CacheGuardTests`
+then passes all8 cases in29.710s. The independent unmodified focused mockup
+case passes in1.156s. CPU contention is only a hypothesis; its original timeout
+is retained. No timeout increase, scenario simplification or retry mechanism
+is added. Repeat the required full check with the corrected index; if the VM
+timeout recurs, measure elapsed and CPU time at the failing call before a fix.
+
+The third full run `native134-final.i9jrzvrf` passes ordinary check.sh:
+3132 Python tests in196 batches,2812 Swift tests in eight bundles, production
+coverage94.05%(39215/41695), unchanged floor94.02%. The original mockup VM
+case passes unchanged in that complete run. Fresh unsigned build-for-testing
+also passes; full compiler evidence covers1475 files, with11 host and1464
+iOS analysis contexts. The full semantic analysis is not accepted: its
+analyze-0.log reports an unused Foundation import at
+ShellPixelContrastTests.swift:2. Stop the owned run after that explicit error.
+The wrapper records exit1 and an interruption PermissionError; subsequent
+bounded process/path and open-log checks find no remaining owned analysis
+parent or log writer. No full analysis or Simulator pass is credited.
+
+Remove only that unused Foundation import. Keep the required CoreGraphics
+import, all test cases and every assertion unchanged. This has no production
+behavior change; its red boundary is the observed analyzer diagnostic.
+Run a scoped semantic preflight on the changed files before the next required
+fresh full gate. The scoped preflight must not stand in for full acceptance.
+
+Native137 `native137-semantic.42yle2f0` analyzes all nine changed Swift files
+against the retained complete iOS compiler context. It finishes95s, exit2,
+with unchanged frozen sources and one violation: the same redundant Foundation
+import in ShellPixelContrast.swift:2. The three App files and other five test
+files report no diagnostic. Remove only that second Foundation import; keep
+CoreGraphics, numerical logic and all assertions. Native138 repeats this
+bounded diagnostic before the required fresh complete gate. Neither scoped
+run is represented as a fresh full semantic analysis.
+
+Native138 `native138-semantic.60m7kiqd` completes the nine-file diagnostic with zero violations and unchanged inputs. It then starts fresh full Native134 `native134-final._deyloae`: ordinary check.sh passes3132 Python tests/2812 Swift tests/94.05% coverage, and full analyze.sh passes fresh unsigned compilation plus all1475 files with zero violations. The ordinary all lane later exposes an unrelated stale opening-value query in NativeExportScopeTests. That full native run is not accepted; its interruption and incomplete SDK result are recorded in the validation-execution evidence. Native136 Planning coverage and all15 original whole-Back pose measurements remain the accepted scoped observations. The final exact export fixture is corrected and passes Native141; repeat full composed acceptance before the PR handoff.

@@ -19,6 +19,8 @@ Budget and goal detail owners SHALL project financial fact values with semantic 
 - **WHEN** the accepted EUR300 target with funded EUR0 is opened in light appearance
 - **THEN** the target, funded value and meaningful no-cash-assignment caption pass the original native contrast method
 - **AND** the same accepted goal identity and Core progress remain in effect
+- **AND** full-currency spoken accessibility text is checked separately from exact visible EUR300.00 and EUR0.00 original-pixel OCR and contrast; visual symbols are not required in the spoken label
+- **AND** its original unfiltered native contrast audit and complete caption remain enforced
 
 #### Scenario: Complete Budget text coverage clear of native chrome
 - **WHEN** the accepted Budget detail is checked in light appearance
@@ -61,6 +63,15 @@ Budget and goal detail owners SHALL project financial fact values with semantic 
 - **AND** the exchange changes no visible UI, accessibility tree, permissions, entitlements or network behavior
 - **AND** a real round-trip test qualifies transport before public UIKit metadata is used to assess actual Back ownership, without qualifying image capture or alpha mapping
 
+#### Scenario: Observe actual native glyph coverage before adoption
+
+- **WHEN** the installed synthetic Simulator app receives an ordered nativeGlyph request for the independently observed whole Back and window extents
+- **THEN** it verifies the actual unique Budget image-view context and records the public backing contents and draw geometry without changing the UI
+- **AND** it returns a bounded complete transparent PNG observation with the actual drawHierarchy completion result and qualified false
+- **AND** a failed, empty, opaque, clipped, unsupported, unstable or ambiguous observation cannot qualify image coverage or contrast, and no raw UIImage or layer-render fallback supplies evidence
+- **AND** original same-pose screenshots and actual physical dimensions remain separate and unchanged for inspection before capture adoption
+- **AND** all session operations use distinct ordered sequences1-65 with matching responses that the service never overwrites, and invalid current input never becomes a successful response
+
 #### Scenario: Native ink varies across nearby source RGB colors
 
 - **WHEN** complete native text has nearby dark RGB colors over a slightly varying light surface
@@ -100,3 +111,11 @@ The native Budget anchor and horizon DatePickers SHALL expose their localized pu
 - **AND** the interval-specific OCR boundary accepts an ASCII hyphen or en dash only between those two complete dates
 - **AND** both dates, the separator and the complete interval glyph crop each meet the original 4.5:1 text contrast floor
 - **AND** monetary signs and the general complete-phrase OCR assertions retain their original exact behavior
+
+
+#### Scenario: Observed continuous square native clip
+
+- **WHEN** the stable actual clipping ancestor has the built-in continuous curve, square bounds, half-side radius and all four corner flags
+- **THEN** complete-support inclusion uses the central half of its actual bounds, derived from the midpoint diamond of the named squircle profile
+- **AND** this geometric inference is recorded separately from actual same-pose alpha/source observations and is not claimed as an exact GPU curve equation
+- **AND** unknown curves, other continuous profiles, unsupported corner flags and clipped support fail rather than choosing or trimming favorable glyph pixels

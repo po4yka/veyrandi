@@ -45,6 +45,7 @@ final class NativeObservationBoundaryTests: XCTestCase {
         XCTAssertTrue(currency.waitForExistence(timeout: shellTimeout))
         _ = try XCTUnwrap(currency.exists ? true : nil, "The isolated native app must be alive before its request.")
         try await observation.assertRejected(fault, in: self)
+        XCTAssertEqual(app.state, .runningForeground, "A rejected request must leave native setup in the foreground.")
         if fault == .fifoRequest {
             let next = app.shellElement("native.setup.continue")
             XCTAssertFalse(next.isEnabled)

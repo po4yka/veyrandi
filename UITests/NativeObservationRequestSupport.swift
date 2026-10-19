@@ -1,16 +1,18 @@
 import CoreFoundation
 import Darwin
 import Foundation
+import ImageIO
 import UIKit
 import XCTest
 
 /// Simulator-only synthetic observation client. No request can select a filesystem path.
 @MainActor
-struct NativeObservationRequestSupport {
+final class NativeObservationRequestSupport {
     let store = UUID()
     let session = UUID()
     private let directory: URL
     private let byteLimit = 16_384
+    private var sequence = 1
 
     var launchArguments: [String] {
         ShellLaunch.english + [
@@ -39,6 +41,174 @@ struct NativeObservationRequestSupport {
 
     func ping(in test: XCTestCase) async throws {
         _ = try await exchange(operation: "ping", in: test)
+    }
+
+    func nativeGlyph(
+        in app: XCUIApplication, test: XCTestCase, step: Int
+    ) async throws -> ShellPixelContrast.GlyphReading {
+        let window = app.windows.firstMatch, navigation = app.navigationBars["Contrast limit"]
+        let back = navigation.buttons["BackButton"].firstMatch
+        let before = try nativePose(window: window, navigation: navigation, back: back)
+        let frameKeys = ["x", "y", "width", "height"]
+        let fields = try ["windowFrame": "window", "backFrame": "back"].mapValues { key in
+            let frame = try XCTUnwrap(before[key])
+            return try frameKeys.map { try XCTUnwrap(frame[$0]) }
+        }
+        let response = try await exchange(operation: "nativeGlyph", fields: fields, in: test)
+        let after = try nativePose(window: window, navigation: navigation, back: back)
+        XCTAssertEqual(before, after, "Native glyph observation cannot change the actual AX pose.")
+        let capture = try XCTUnwrap(response["capture"] as? [String: Any])
+        let (png, coverage) = try qualifiedCoverage(capture, window: window.frame, back: back.frame)
+        let original = back.screenshot(), screen = app.screenshot()
+        let raster = try XCTUnwrap(original.image.cgImage)
+        _ = try XCTUnwrap(
+            original.image.imageOrientation == .up ? true : nil,
+            "Original Back and coverage must have the same unrotated physical row convention.")
+        _ = try XCTUnwrap(coverage.width == raster.width && coverage.height == raster.height ? true : nil)
+        retain(png, name: "Complete native image-view alpha step \(step)", in: test, type: "public.png")
+        for (name, screenshot) in [
+            ("Whole original Back alongside alpha candidate", original),
+            ("Full original screen alongside alpha candidate", screen),
+        ] {
+            let attachment = XCTAttachment(screenshot: screenshot)
+            attachment.name = name + " step \(step)"; attachment.lifetime = .keepAlways; test.add(attachment)
+        }
+        retain(
+            try JSONSerialization.data(withJSONObject: ["before": before, "after": after], options: [.sortedKeys]),
+            name: "Actual native glyph AX poses step \(step)", in: test)
+        let reading = try NativeExactValuePixels.glyphContrast(in: raster, coverage: coverage)
+        retain(
+            Data(
+                ("Whole original Back step \(step); complete support: \(reading.supportCount); "
+                    + "full coverage: \(reading.fullCoverageCount); canvas: \(reading.canvasCount); "
+                    + "flat core: \(reading.flatCoreCount); source RGB: \(reading.foregroundRGB); "
+                    + "canvas RGB: \(reading.backgroundRGB); source witnesses: "
+                    + "\(reading.foregroundIndex),\(reading.backgroundIndex); ratio: \(reading.ratio); floor: 4.5").utf8
+            ),
+            name: "Original Back full-coverage contrast step \(step)", in: test, type: "public.utf8-plain-text")
+        return reading
+    }
+
+    private func qualifiedCoverage(
+        _ capture: [String: Any], window expectedWindow: CGRect, back expectedBack: CGRect
+    ) throws -> (Data, CGImage) {
+        XCTAssertEqual(
+            Set(capture.keys),
+            [
+                "role", "qualified", "complete", "png", "windowFrame", "backFrame", "imageFrameInBack", "scale",
+                "pixelWidth", "pixelHeight", "matchingAncestorCount", "stablePublicMetadata", "backing", "alphaAdopted",
+                "viewBounds", "imageFrameInScreen", "ancestors", "imageMetadata",
+                "preferredEqualsImageSymbolConfiguration", "clips", "stableResolvedDrawState",
+            ])
+        XCTAssertEqual(capture["role"] as? String, "nativeImageViewAlphaCandidate")
+        let qualified = try XCTUnwrap(capture["qualified"] as? NSNumber)
+        XCTAssertEqual(CFGetTypeID(qualified), CFBooleanGetTypeID())
+        XCTAssertFalse(qualified.boolValue, "Capture observation alone cannot qualify native alpha.")
+        let complete = try XCTUnwrap(capture["complete"] as? NSNumber)
+        XCTAssertEqual(CFGetTypeID(complete), CFBooleanGetTypeID())
+        XCTAssertTrue(complete.boolValue, "UIKit must report complete actual view data.")
+        let encoded = try XCTUnwrap(capture["png"] as? String)
+        let png = try XCTUnwrap(Data(base64Encoded: encoded))
+        XCTAssertEqual(png.base64EncodedString(), encoded)
+        let source = try XCTUnwrap(CGImageSourceCreateWithData(png as CFData, nil))
+        _ = try XCTUnwrap(
+            CGImageSourceGetType(source) as String? == "public.png" && CGImageSourceGetCount(source) == 1 ? true : nil,
+            "The complete alpha candidate must be one actual PNG image.")
+        let properties = try XCTUnwrap(CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any])
+        let width = try XCTUnwrap((properties[kCGImagePropertyPixelWidth] as? NSNumber)?.intValue)
+        let height = try XCTUnwrap((properties[kCGImagePropertyPixelHeight] as? NSNumber)?.intValue)
+        _ = try XCTUnwrap(width > 0 && height > 0 && width <= 512 && height <= 512 ? true : nil)
+        let coverage = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        let scale = try finiteNumber(capture["scale"])
+        let windowFrame = try finiteRect(capture["windowFrame"]), backFrame = try finiteRect(capture["backFrame"])
+        _ = try XCTUnwrap(
+            windowFrame == expectedWindow && backFrame == expectedBack && scale > 0
+                && [backFrame.minX, backFrame.minY, backFrame.width, backFrame.height].allSatisfy({
+                    ($0 * scale).rounded() == $0 * scale
+                })
+                && backFrame.width * scale == Double(width) && backFrame.height * scale == Double(height)
+                ? true : nil, "The independent AX pose and complete physical canvas must agree without fitting.")
+        for key in ["stablePublicMetadata", "stableResolvedDrawState"] {
+            let flag = try XCTUnwrap(capture[key] as? NSNumber)
+            _ = try XCTUnwrap(CFGetTypeID(flag) == CFBooleanGetTypeID() && flag.boolValue ? true : nil)
+        }
+        let clips = try XCTUnwrap(capture["clips"] as? [[String: Any]])
+        let safeFrames = [CGRect(origin: .zero, size: backFrame.size)] + (try safeClipFrames(clips, back: backFrame))
+        let alpha = try alphaBytes(coverage)
+        _ = try XCTUnwrap(
+            ShellPixelContrast.supportFits(
+                alpha: alpha, width: width, height: height, scale: scale,
+                safeFrames: safeFrames) ? true : nil,
+            "Every complete nonzero-alpha physical cell must fit every actual mapped ancestor clip.")
+        return (png, coverage)
+    }
+
+    private func safeClipFrames(_ clips: [[String: Any]], back: CGRect) throws -> [CGRect] {
+        try clips.map { clip in
+            _ = try XCTUnwrap(
+                Set(clip.keys) == [
+                    "localBounds", "curve", "maskedCorners", "cornerRadius", "screenFrame", "safeFrameInBack",
+                    "clipsToBounds", "masksToBounds", "positiveAxisScreenMapping",
+                ] ? true : nil)
+            var flags: [String: Bool] = [:]
+            for key in ["positiveAxisScreenMapping", "clipsToBounds", "masksToBounds"] {
+                let value = try XCTUnwrap(clip[key] as? NSNumber)
+                _ = try XCTUnwrap(CFGetTypeID(value) == CFBooleanGetTypeID() ? true : nil)
+                flags[key] = value.boolValue
+            }
+            _ = try XCTUnwrap(
+                flags["positiveAxisScreenMapping"] == true
+                    && (flags["clipsToBounds"] == true || flags["masksToBounds"] == true) ? true : nil)
+            let radius = try finiteNumber(clip["cornerRadius"]), corners = try finiteNumber(clip["maskedCorners"])
+            _ = try XCTUnwrap((0...15).contains(corners) && corners.rounded() == corners ? true : nil)
+            let bounds = try finiteRect(clip["localBounds"]), frame = try finiteRect(clip["screenFrame"])
+            let local = try XCTUnwrap(
+                ShellPixelContrast.clipInterior(
+                    bounds: bounds, radius: radius,
+                    curve: try XCTUnwrap(clip["curve"] as? String), maskedCorners: Int(corners)),
+                "Only the documented observed rounded-clip profiles can qualify complete support.")
+            let scaleX = frame.width / bounds.width, scaleY = frame.height / bounds.height
+            let expected = CGRect(
+                x: frame.minX + (local.minX - bounds.minX) * scaleX - back.minX,
+                y: frame.minY + (local.minY - bounds.minY) * scaleY - back.minY,
+                width: local.width * scaleX, height: local.height * scaleY)
+            let supplied = try finiteRect(clip["safeFrameInBack"])
+            _ = try XCTUnwrap(
+                expected == supplied ? true : nil,
+                "Independent actual-bound mapping must equal the complete supplied safe frame.")
+            return expected
+        }
+    }
+
+    private func finiteNumber(_ value: Any?) throws -> Double {
+        let number = try XCTUnwrap(value as? NSNumber)
+        return try XCTUnwrap(
+            CFGetTypeID(number) == CFNumberGetTypeID() && number.doubleValue.isFinite
+                ? number.doubleValue : nil)
+    }
+
+    private func finiteRect(_ value: Any?) throws -> CGRect {
+        let array = try XCTUnwrap(value as? [Any])
+        _ = try XCTUnwrap(array.count == 4 ? true : nil)
+        let values = try array.map { try finiteNumber($0) }
+        let rect = CGRect(x: values[0], y: values[1], width: values[2], height: values[3])
+        return try XCTUnwrap(
+            rect.width > 0 && rect.height > 0 && rect.maxX.isFinite && rect.maxY.isFinite
+                ? rect : nil)
+    }
+
+    private func alphaBytes(_ image: CGImage) throws -> [UInt8] {
+        var bytes = [UInt8](repeating: 0, count: image.width * image.height * 4)
+        let space = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
+        try bytes.withUnsafeMutableBytes { buffer in
+            let context = try XCTUnwrap(
+                CGContext(
+                    data: buffer.baseAddress, width: image.width, height: image.height,
+                    bitsPerComponent: 8, bytesPerRow: image.width * 4, space: space,
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue))
+            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        }
+        return stride(from: 3, to: bytes.count, by: 4).map { bytes[$0] }
     }
 
     func nativeChrome(in app: XCUIApplication, test: XCTestCase) async throws {
@@ -99,13 +269,17 @@ struct NativeObservationRequestSupport {
         }
     }
 
-    private func exchange(operation: String, in test: XCTestCase) async throws -> [String: Any] {
+    private func exchange(
+        operation: String, fields: [String: Any] = [:], in test: XCTestCase
+    ) async throws -> [String: Any] {
         try Self.requireDirectory(directory)
+        _ = try XCTUnwrap((1...65).contains(sequence) ? true : nil)
         let request = UUID()
-        let body = requestBody(operation: operation, nonce: request.uuidString)
+        var body = requestBody(operation: operation, nonce: request.uuidString)
+        for (key, value) in fields { body[key] = value }
         let bytes = try JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])
         try writeRequest(bytes, in: test)
-        let responseURL = directory.appending(path: "response-1.json")
+        let responseURL = directory.appending(path: "response-\(sequence).json")
         let predicate = NSPredicate { _, _ in
             FileManager.default.fileExists(atPath: responseURL.path)
         }
@@ -125,6 +299,7 @@ struct NativeObservationRequestSupport {
         _ = try XCTUnwrap(canonical == response ? true : nil, "The response must use canonical sorted JSON.")
         var keys: Set<String> = ["store", "session", "request", "sequence", "operation", "application", "result"]
         if operation == "nativeChrome" { keys.insert("geometry") }
+        if operation == "nativeGlyph" { keys.insert("capture") }
         XCTAssertEqual(Set(object.keys), keys)
         for (key, value) in [
             "store": store.uuidString, "session": session.uuidString, "request": request.uuidString,
@@ -132,26 +307,27 @@ struct NativeObservationRequestSupport {
         ] {
             XCTAssertEqual(object[key] as? String, value, "The app response must match \(key).")
         }
-        let sequence = try XCTUnwrap(object["sequence"] as? NSNumber)
+        let actualSequence = try XCTUnwrap(object["sequence"] as? NSNumber)
         let integerTypes: Set<String> = ["s", "i", "l", "q", "S", "I", "L", "Q"]
         XCTAssertTrue(
-            integerTypes.contains(String(cString: sequence.objCType)),
+            integerTypes.contains(String(cString: actualSequence.objCType)),
             "Sequence must be an integer, not a boolean or floating-point number.")
-        XCTAssertEqual(sequence, NSNumber(value: 1))
+        XCTAssertEqual(actualSequence, NSNumber(value: sequence))
+        sequence += 1
         return object
     }
 
     private func requestBody(operation: String, nonce: String) -> [String: Any] {
         [
             "store": store.uuidString, "session": session.uuidString, "request": nonce,
-            "sequence": 1, "operation": operation,
+            "sequence": sequence, "operation": operation,
         ]
     }
 
     private func writeRequest(_ bytes: Data, in test: XCTestCase) throws {
         try Self.requireDirectory(directory)
         _ = try XCTUnwrap(bytes.count <= byteLimit ? true : nil)
-        let request = directory.appending(path: "request-1.json")
+        let request = directory.appending(path: "request-\(sequence).json")
         _ = try XCTUnwrap(try entry(at: request) == nil ? true : nil)
         try bytes.write(to: request, options: .atomic)
         retain(bytes, name: "Actual synthetic observation request", in: test)
@@ -230,7 +406,7 @@ extension NativeObservationRequestSupport {
         try publishFault(fault, in: test)
         let predicate = NSPredicate { _, _ in
             MainActor.assumeIsolated {
-                do { return try entry(at: response) != original } catch { return true }
+                do { return try self.entry(at: response) != original } catch { return true }
             }
         }
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)

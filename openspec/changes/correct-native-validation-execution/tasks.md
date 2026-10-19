@@ -31,3 +31,8 @@
 - [x] 6.2 Qualify a stable opaque semantic background at the original medium detent with the original content, actions and unfiltered audit, then remove the temporary expansion diagnostic.
 
 - [x] 6.3 Inspect actual Add chooser and unsaved-form app-switcher cards, preserve the same real draft across hidden resumes, and verify exact retained input after showing amounts.
+
+## 7. Export setup readiness
+
+- [x] 7.1 Reproduce the original export fixture failure unchanged, retain a complete SDK result and inspect actual Overview AX and pixels before changing its readiness boundary.
+- [x] 7.2 Verify the original account name, EUR currency and complete500 opening in its revealed native row before export and after relaunch; retain all original scope and no-delivery assertions and pass the complete method.

@@ -30,3 +30,21 @@ Native complete-phrase recognition SHALL analyze actual screenshot pixels inside
 - **THEN** its measured occluding region spans the actual window top to the actual navigation-bar bottom, with the navigation-bar width
 - **AND** positioning and containment use that same measured region rather than fitting a64-point List accessibility wrapper inside a54-point navigation bar
 - **AND** the complete original Menu frame remains inside the actual window and occluding region, outside the content viewport, non-hittable, and accompanied by exactly one plain inline space name
+
+### Requirement: Scoped accepted-opening assertions
+
+Native export fixtures SHALL verify accepted setup and relaunch through the uniquely named account row with its original currency and complete opening balance. They SHALL retain the original export-scope, disabled-delivery and no-pending-file assertions. A global cash-flow text query SHALL NOT stand in for account persistence.
+
+#### Scenario: Accepted opening below the initial Overview viewport
+
+- **WHEN** the export fixture creates its EUR account with the original 500 opening
+- **THEN** it waits for the actual Overview and reveals the accepted account row through bounded native scrolling
+- **AND** that unique row identifies the original account, EUR currency and complete €500.00 balance
+- **AND** the cash-flow summary can correctly remain No records
+
+#### Scenario: Empty scope and retained accepted opening
+
+- **WHEN** the fixture deselects all books and then selects the original book again
+- **THEN** scope selection stays enabled, delivery stays disabled while empty and selection creates no pending original file
+- **WHEN** the same isolated store is relaunched
+- **THEN** the revealed original account row still identifies the same currency and complete €500.00 balance

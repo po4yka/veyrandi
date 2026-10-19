@@ -32,6 +32,21 @@
             ]
         }
 
+        static func knownBudgetImageContext() throws -> (window: UIWindow, image: UIImageView) {
+            let window = try foregroundWindow()
+            let found = try inventory(in: window)
+            guard found.objects.count == 1, found.objects.first?.topItem?.title == "Contrast limit",
+                found.imageViews.count == 1, let image = found.imageViews.first, image.window === window
+            else { throw NativeObservationGeometryFailure.window }
+            return (window, image)
+        }
+
+        static func clippingAncestors(
+            of image: UIImageView, in window: UIWindow
+        ) throws -> [NativeSimulatorObservationClip] {
+            try NativeObservationViewGeometry.clippingAncestors(of: image, in: window)
+        }
+
         private static func foregroundWindow() throws -> UIWindow {
             let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
                 .filter { $0.activationState == .foregroundActive }.flatMap(\.windows)
@@ -47,6 +62,7 @@
             var objects: [UINavigationBar] = []
             var bars: [[String: Any]] = []
             var images: [[String: Any]] = []
+            var imageViews: [UIImageView] = []
         }
 
         private static func inventory(in window: UIWindow) throws -> Inventory {
@@ -86,6 +102,7 @@
             var record = try imageRecord(image, bar: bar, window: window)
             record["index"] = result.images.count; record["barIndex"] = index
             result.images.append(record)
+            result.imageViews.append(image)
         }
 
         private static func containingBar(_ view: UIView) -> UINavigationBar? {
@@ -200,7 +217,7 @@
             while let current = ancestor {
                 guard records.count < 20_000 else { throw NativeObservationGeometryFailure.inventoryLimit }
                 effectiveAlpha *= current.alpha; effectiveOpacity *= CGFloat(current.layer.opacity)
-                records.append([
+                var record: [String: Any] = [
                     "boundsInWindow": try NativeObservationNumbers.rect(current.convert(current.bounds, to: window)),
                     "transform": try NativeObservationNumbers.affine(current.transform),
                     "alpha": try NativeObservationNumbers.scalar(current.alpha),
@@ -213,7 +230,11 @@
                     "sublayerTransform": try NativeObservationNumbers.transform(current.layer.sublayerTransform),
                     "animated": !(current.layer.animationKeys() ?? []).isEmpty,
                     "presentationMatchesModel": try presentationMatches(current.layer),
-                ])
+                ]
+                if current.clipsToBounds || current.layer.masksToBounds {
+                    record["cornerCurve"] = curveName(current.layer.cornerCurve)
+                }
+                records.append(record)
                 if current === window {
                     return [
                         "statesFromImageToWindow": records,
@@ -224,6 +245,52 @@
                 ancestor = current.superview
             }
             throw NativeObservationGeometryFailure.window
+        }
+
+        static func clippingAncestors(
+            of image: UIImageView, in window: UIWindow
+        ) throws -> [NativeSimulatorObservationClip] {
+            var result: [NativeSimulatorObservationClip] = []
+            var ancestor: UIView? = image
+            var visited = 0
+            while let view = ancestor {
+                visited += 1
+                guard visited <= 20_000, CATransform3DIsAffine(view.layer.transform),
+                    CATransform3DIsAffine(view.layer.sublayerTransform)
+                else { throw NativeObservationGeometryFailure.invalidGeometry }
+                if view.clipsToBounds || view.layer.masksToBounds {
+                    result.append(try clip(view, in: window))
+                }
+                if view === window { return result }
+                ancestor = view.superview
+            }
+            throw NativeObservationGeometryFailure.window
+        }
+
+        private static func clip(_ view: UIView, in window: UIWindow) throws -> NativeSimulatorObservationClip {
+            let bounds = view.bounds, screen = window.screen.coordinateSpace
+            let origin = view.convert(CGPoint(x: bounds.minX, y: bounds.minY), to: screen)
+            let right = view.convert(CGPoint(x: bounds.maxX, y: bounds.minY), to: screen)
+            let bottom = view.convert(CGPoint(x: bounds.minX, y: bounds.maxY), to: screen)
+            let corner = view.convert(CGPoint(x: bounds.maxX, y: bounds.maxY), to: screen)
+            guard right.y == origin.y, bottom.x == origin.x, corner == CGPoint(x: right.x, y: bottom.y),
+                right.x > origin.x, bottom.y > origin.y, bounds.width > 0, bounds.height > 0
+            else { throw NativeObservationGeometryFailure.invalidGeometry }
+            _ = try NativeObservationNumbers.rect(bounds)
+            let frame = CGRect(x: origin.x, y: origin.y, width: right.x - origin.x, height: bottom.y - origin.y)
+            _ = try NativeObservationNumbers.rect(frame)
+            let radius = view.layer.cornerRadius
+            _ = try NativeObservationNumbers.scalar(radius)
+            return NativeSimulatorObservationClip(
+                localBounds: bounds, screenFrame: frame, radius: radius, curve: curveName(view.layer.cornerCurve),
+                maskedCorners: view.layer.maskedCorners.rawValue, clipsToBounds: view.clipsToBounds,
+                masksToBounds: view.layer.masksToBounds)
+        }
+
+        private static func curveName(_ curve: CALayerCornerCurve) -> String {
+            if curve == .circular { return "circular" }
+            if curve == .continuous { return "continuous" }
+            return "unknown"
         }
 
         private static func presentationMatches(_ layer: CALayer) throws -> Any {

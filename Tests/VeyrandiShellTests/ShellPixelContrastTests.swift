@@ -1,10 +1,151 @@
+import CoreGraphics
 import Testing
+
+extension ShellPixelContrastTests {
+    @Test(
+        "A square continuous half-radius clip retains its central half at actual origins and scales",
+        arguments: [
+            CGRect(x: 0, y: 0, width: 44, height: 44),
+            CGRect(x: -8, y: 13, width: 22, height: 22),
+            CGRect(x: 16, y: 62, width: 88, height: 88),
+            CGRect(x: 48, y: 186, width: 132, height: 132),
+        ])
+    func continuousClipInterior(bounds: CGRect) {
+        let interior = ShellPixelContrast.clipInterior(
+            bounds: bounds, radius: Double(bounds.width) / 2, curve: "continuous", maskedCorners: 15)
+        #expect(
+            interior
+                == CGRect(
+                    x: bounds.minX + bounds.width / 4, y: bounds.minY + bounds.height / 4,
+                    width: bounds.width / 2, height: bounds.height / 2))
+    }
+
+    @Test("Zero-radius known clips retain their complete non-square bounds", arguments: ["circular", "continuous"])
+    func rectangularClipInterior(curve: String) {
+        let bounds = CGRect(x: -7, y: 12, width: 52, height: 18)
+        for corners in [0, 1, 15] {
+            #expect(
+                ShellPixelContrast.clipInterior(bounds: bounds, radius: 0, curve: curve, maskedCorners: corners)
+                    == bounds)
+        }
+    }
+
+    @Test("Circular clips preserve the radius-half interior for partial corners and full capsules")
+    func circularClipInterior() {
+        let bounds = CGRect(x: 5, y: -9, width: 80, height: 24)
+        for corners in [0, 1, 5, 15] {
+            #expect(
+                ShellPixelContrast.clipInterior(bounds: bounds, radius: 8, curve: "circular", maskedCorners: corners)
+                    == CGRect(x: 9, y: -5, width: 72, height: 16))
+            #expect(
+                ShellPixelContrast.clipInterior(bounds: bounds, radius: 12, curve: "circular", maskedCorners: corners)
+                    == CGRect(x: 11, y: -3, width: 68, height: 12))
+        }
+    }
+
+    @Test("Unsupported continuous clip geometry cannot supply an interior")
+    func unsupportedContinuousClip() {
+        #expect(
+            ShellPixelContrast.clipInterior(
+                bounds: CGRect(x: 0, y: 0, width: 44, height: 42), radius: 21,
+                curve: "continuous", maskedCorners: 15) == nil)
+        let square = CGRect(x: 0, y: 0, width: 44, height: 44)
+        #expect(
+            ShellPixelContrast.clipInterior(bounds: square, radius: 21, curve: "continuous", maskedCorners: 15) == nil)
+        for corners in [0, 1, 7, 14] {
+            #expect(
+                ShellPixelContrast.clipInterior(bounds: square, radius: 22, curve: "continuous", maskedCorners: corners)
+                    == nil)
+        }
+    }
+
+    @Test("Unknown clip curves, corner flags and invalid radii fail closed")
+    func invalidClipProfile() {
+        let bounds = CGRect(x: 0, y: 0, width: 44, height: 44)
+        for radius in [-1, 23, Double.nan, Double.infinity, -Double.infinity] {
+            #expect(
+                ShellPixelContrast.clipInterior(bounds: bounds, radius: radius, curve: "circular", maskedCorners: 15)
+                    == nil)
+        }
+        for corners in [-1, 16, Int.max] {
+            #expect(
+                ShellPixelContrast.clipInterior(bounds: bounds, radius: 0, curve: "circular", maskedCorners: corners)
+                    == nil)
+        }
+        #expect(ShellPixelContrast.clipInterior(bounds: bounds, radius: 0, curve: "unknown", maskedCorners: 15) == nil)
+    }
+
+    @Test("Empty and nonfinite native clip bounds cannot qualify an interior")
+    func invalidClipBounds() {
+        let bounds: [CGRect] = [
+            .null, .infinite, .zero,
+            CGRect(x: 0, y: 0, width: 0, height: 44),
+            CGRect(x: 0, y: 0, width: -44, height: 44),
+            CGRect(x: 0, y: 0, width: 44, height: -44),
+            CGRect(x: CGFloat.nan, y: 0, width: 44, height: 44),
+            CGRect(x: 0, y: CGFloat.infinity, width: 44, height: 44),
+            CGRect(x: 0, y: 0, width: CGFloat.nan, height: 44),
+            CGRect(x: 0, y: 0, width: 44, height: CGFloat.infinity),
+            CGRect(x: CGFloat.greatestFiniteMagnitude, y: 0, width: CGFloat.greatestFiniteMagnitude, height: 44),
+        ]
+        for rectangle in bounds {
+            #expect(
+                ShellPixelContrast.clipInterior(bounds: rectangle, radius: 0, curve: "circular", maskedCorners: 15)
+                    == nil)
+        }
+    }
+}
 
 /// Synthetic colors qualify source sampling; installed-app pixels still require their own complete native checks.
 @Suite("Original native pixel contrast sampling")
 struct ShellPixelContrastTests {
     private let width = 30
     private let height = 20
+
+    @Test("A single antialiased endpoint outside any actual ancestor clip rejects the whole glyph")
+    func completeSupportClips() {
+        var alpha = [UInt8](repeating: 0, count: 36)
+        alpha[14] = 255; alpha[15] = 1
+        let whole = CGRect(x: 0, y: 0, width: 6, height: 6)
+        let clip = CGRect(x: 2, y: 2, width: 1, height: 1)
+        #expect(
+            !ShellPixelContrast.supportFits(
+                alpha: alpha, width: 6, height: 6, scale: 1,
+                safeFrames: [whole, clip]))
+        alpha[15] = 0
+        #expect(
+            ShellPixelContrast.supportFits(
+                alpha: alpha, width: 6, height: 6, scale: 1,
+                safeFrames: [whole, clip]))
+    }
+
+    @Test("A support pixel's center inside a clip cannot conceal a clipped physical cell")
+    func completePhysicalCell() {
+        var alpha = [UInt8](repeating: 0, count: 36); alpha[14] = 255
+        #expect(
+            !ShellPixelContrast.supportFits(
+                alpha: alpha, width: 6, height: 6, scale: 3,
+                safeFrames: [CGRect(x: 0.8, y: 0.8, width: 1, height: 1)]))
+        #expect(
+            ShellPixelContrast.supportFits(
+                alpha: alpha, width: 6, height: 6, scale: 3,
+                safeFrames: [CGRect(x: 0, y: 0, width: 2, height: 2)]))
+    }
+
+    @Test("Missing support, clipping geometry or physical scale cannot qualify coverage")
+    func missingSupportGeometry() {
+        let alpha = [UInt8](repeating: 0, count: 36)
+        let frames = [CGRect(x: 0, y: 0, width: 6, height: 6)]
+        #expect(!ShellPixelContrast.supportFits(alpha: alpha, width: 6, height: 6, scale: 1, safeFrames: frames))
+        #expect(!ShellPixelContrast.supportFits(alpha: [255], width: 6, height: 6, scale: 1, safeFrames: frames))
+        #expect(!ShellPixelContrast.supportFits(alpha: [255], width: 1, height: 1, scale: 1, safeFrames: []))
+        #expect(!ShellPixelContrast.supportFits(alpha: [255], width: 1, height: 1, scale: .nan, safeFrames: frames))
+        #expect(!ShellPixelContrast.supportFits(alpha: [255], width: 1, height: 1, scale: 0, safeFrames: frames))
+        #expect(
+            !ShellPixelContrast.supportFits(
+                alpha: [255], width: 1, height: 1, scale: 1,
+                safeFrames: [CGRect(x: 0, y: 0, width: CGFloat.infinity, height: 1)]))
+    }
 
     @Test("Nearby dark source colors beat a larger single pale glass bucket")
     func splitOriginalInk() throws {
