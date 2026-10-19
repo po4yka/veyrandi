@@ -17,28 +17,83 @@ enum ShellLaunch {
 extension XCTestCase {
     /// Keyboard reflow must update the native action's activation frame before the one standard tap.
     func waitForNativeAction(_ action: XCUIElement, in app: XCUIApplication) async -> Bool {
+        let observation = NativeActionReadinessObservation()
         let predicate = NSPredicate { _, _ in
-            MainActor.assumeIsolated {
-                guard action.exists, action.isEnabled, action.isHittable else { return false }
-                let frame = action.frame
-                guard !frame.isNull, !frame.isEmpty, frame.minX >= 0, frame.minY >= 0 else { return false }
-                let keyboard = app.keyboards.firstMatch
-                return !keyboard.exists || action.frame.maxY <= keyboard.frame.minY
-            }
+            MainActor.assumeIsolated { observation.evaluate(action, in: app) }
         }
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
         let result = await XCTWaiter.fulfillment(of: [expectation], timeout: shellTimeout)
         let keyboard = app.keyboards.firstMatch
         let keyboardFrame = keyboard.exists ? String(describing: keyboard.frame) : "absent"
+        let originalGeometry =
+            action.exists
+            ? "action: \(action.frame); keyboard: \(keyboardFrame); "
+                + "enabled: \(action.isEnabled); hittable: \(action.isHittable)"
+            : "action absent; keyboard: \(keyboardFrame)\n" + app.debugDescription
         let geometry = XCTAttachment(
-            string: action.exists
-                ? "action: \(action.frame); keyboard: \(keyboardFrame); "
-                    + "enabled: \(action.isEnabled); hittable: \(action.isHittable)"
-                : "action absent; keyboard: \(keyboardFrame)\n" + app.debugDescription)
+            string: originalGeometry
+                + "\nwaiter result: \(result) (raw \(result.rawValue)); "
+                + "trace limit: 32; overflow: \(observation.overflow)\n"
+                + "Monotonic seconds from wait entry; phase elapsed includes local guard overhead.\n"
+                + observation.evaluations.joined(separator: "\n"),
+        )
         geometry.name = "Native action keyboard readiness"
         geometry.lifetime = .keepAlways
         add(geometry)
         return result == .completed
+    }
+}
+
+@MainActor
+private final class NativeActionReadinessObservation {
+    private let waitStarted = ProcessInfo.processInfo.systemUptime
+    private(set) var evaluations: [String] = []
+    private(set) var overflow = 0
+
+    func evaluate(_ action: XCUIElement, in app: XCUIApplication) -> Bool {
+        let started = ProcessInfo.processInfo.systemUptime
+        var phaseStarted = started
+        var phases: [String] = []
+        var ready = false
+        func phase(_ name: String, value: String) {
+            let ended = ProcessInfo.processInfo.systemUptime
+            phases.append("\(name): \(value); elapsed: \(ended - phaseStarted)")
+            phaseStarted = ended
+        }
+        defer {
+            let ended = ProcessInfo.processInfo.systemUptime
+            if evaluations.count < 32 {
+                evaluations.append(
+                    "start: \(started - waitStarted); end: \(ended - waitStarted); "
+                        + "ready: \(ready); " + phases.joined(separator: " | "),
+                )
+            } else {
+                overflow += 1
+            }
+        }
+        let exists = action.exists
+        phase("action.exists", value: String(exists))
+        guard exists else { return false }
+        let enabled = action.isEnabled
+        phase("action.isEnabled", value: String(enabled))
+        guard enabled else { return false }
+        let hittable = action.isHittable
+        phase("action.isHittable", value: String(hittable))
+        guard hittable else { return false }
+        let frame = action.frame
+        phase("action.frame", value: String(describing: frame))
+        guard !frame.isNull, !frame.isEmpty, frame.minX >= 0, frame.minY >= 0 else { return false }
+        let keyboard = app.keyboards.firstMatch
+        let keyboardExists = keyboard.exists
+        phase("keyboard.exists", value: String(keyboardExists))
+        if keyboardExists {
+            let keyboardFrame = keyboard.frame
+            phase("keyboard.frame", value: String(describing: keyboardFrame))
+            ready = frame.maxY <= keyboardFrame.minY
+        } else {
+            ready = true
+        }
+        return ready
     }
 }
 
