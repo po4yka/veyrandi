@@ -1,4 +1,5 @@
 import CoreGraphics
+import UIKit
 import XCTest
 
 /// Drives SpringBoard to inspect the real app-switcher snapshot of the installed application.
@@ -58,13 +59,15 @@ final class ShellPrivacyCoverTests: XCTestCase {
         XCTAssertTrue(shellTabButton(.overview, in: app).isSelected)
     }
 
-    /// The system card AX frame excludes SpringBoard's app-name label above the snapshot. Its identifier includes
+    /// The system card AX frame excludes SpringBoard's external app-name label. On the reviewed iPad layout,
+    /// its system icon overlaps the snapshot's bottom center. The card identifier includes
     /// the app bundle and a scene identifier, so neither another card nor the external title can satisfy the query.
     /// The cover also applies to an inactive scene. The app switcher does not require XCTest to report the app as
     /// background, so capture waits for the actual system container and visible card instead of an app-state enum.
     private func captureCard(checkpoint: String) throws -> SwitcherImageInspection {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
-        let start = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.99))
+        let start = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 1))
+            .withOffset(CGVector(dx: 0, dy: -1))
         let end = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         start.press(forDuration: 0.1, thenDragTo: end, withVelocity: 250, thenHoldForDuration: 0.5)
         attachSwitcher(springboard, checkpoint: checkpoint)
@@ -75,6 +78,35 @@ final class ShellPrivacyCoverTests: XCTestCase {
         )
         var card = cards.firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: shellTimeout))
+        let entryCard = card
+        let thumbnail = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in
+                MainActor.assumeIsolated {
+                    guard entryCard.exists else { return false }
+                    let frame = entryCard.frame
+                    let viewport = content.frame
+                    let screen = springboard.frame
+                    return frame.width > 0 && frame.height > 0
+                        && frame.width < viewport.width && frame.height < viewport.height
+                        && frame.width < screen.width && frame.height < screen.height
+                }
+            }, object: nil)
+        let entered = XCTWaiter.wait(for: [thumbnail], timeout: shellTimeout)
+        if entered != .completed {
+            attachSwitcher(springboard, checkpoint: checkpoint + " · switcher entry failed")
+            let frames = XCTAttachment(
+                string: "Switcher readiness: \(entered); card: \(card.frame); "
+                    + "content: \(content.frame); screen: \(springboard.frame)")
+            frames.name = checkpoint + " · switcher entry geometry"
+            frames.lifetime = .keepAlways
+            add(frames)
+        }
+        XCTAssertEqual(entered, .completed, "The native app card must shrink before the snapshot is inspected.")
+        guard entered == .completed else {
+            throw NSError(
+                domain: "VeyrandiE2ETests.SwitcherEntry", code: 1,
+                userInfo: [NSLocalizedDescriptionKey: "Native app-switcher thumbnail was not reached: \(entered)"])
+        }
         for _ in 0..<3 {
             let viewport = content.frame
             if viewport.contains(card.frame) { break }
@@ -94,10 +126,26 @@ final class ShellPrivacyCoverTests: XCTestCase {
         XCTAssertGreaterThan(card.frame.width, 0)
         XCTAssertGreaterThan(card.frame.height, 0)
         XCTAssertTrue(springboard.frame.contains(card.frame), "The whole card must be within the native screen frame.")
+        let cardFrame = card.frame
         let screenshot = card.screenshot()
         attach(screenshot, name: checkpoint + " · app card")
-        let image = try XCTUnwrap(screenshot.image.cgImage)
-        return try SwitcherImageInspection(image: image)
+        let rendered = screenshot.image
+        let image = try XCTUnwrap(rendered.cgImage)
+        let context = SwitcherCardContext(
+            screen: springboard.frame, card: cardFrame, imageScale: rendered.scale,
+            isPad: UIDevice.current.userInterfaceIdiom == .pad, orientationUp: rendered.imageOrientation == .up)
+        let inspection = try SwitcherImageInspection(image: image, context: context)
+        let actual = XCTAttachment(
+            string: "Actual OCR phrases: \(String(reflecting: inspection.phrases))\n"
+                + "UIImage orientation raw value: \(rendered.imageOrientation.rawValue); "
+                + "size: \(rendered.size); scale: \(rendered.scale)\n"
+                + "Raw CGImage: \(image.width) × \(image.height); captured card frame: \(cardFrame)\n"
+                + "System viewport: \(context.screen); isPad: \(context.isPad); "
+                + "reviewed decoration profile: \(context.matchesReviewedM5(image: image))")
+        actual.name = checkpoint + " · actual card OCR and image metadata"
+        actual.lifetime = .keepAlways
+        add(actual)
+        return inspection
     }
 
     private func attachSwitcher(_ springboard: XCUIApplication, checkpoint: String) {
