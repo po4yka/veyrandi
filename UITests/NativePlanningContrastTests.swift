@@ -65,14 +65,12 @@ final class NativePlanningContrastTests: XCTestCase {
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap()
         name.typeText("Contrast limit")
-        app.shellElement("native.budget.currency").tap()
-        app.buttons["EUR"].firstMatch.tap()
+        await selectNativeBudgetEuro(after: name, raw: "Contrast limit", in: app)
         let limit = app.textFields["native.budget.limit"]
         limit.tap()
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout))
         limit.typeText("150")
-        app.buttons["native.budget.inputDone"].tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
+        await completeNativeBudgetInput(limit, raw: "150", in: app, numeric: true)
         let save = app.buttons["native.budget.save"]
         let ready = await waitForNativeAction(save, in: app)
         XCTAssertTrue(ready)

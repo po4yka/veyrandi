@@ -8,9 +8,9 @@
         @Environment(NativeLedgerSession.self) private var ledger
         @Environment(ShellState.self) private var shell
         @Environment(\.dismiss) private var dismiss
-        @Environment(\.nativePalette) private var palette
         @Environment(\.amountsHidden) private var hidden
         @Environment(\.locale) private var displayLocale
+        @Environment(\.verticalSizeClass) private var verticalSizeClass
         @State private var input: NativeBudgetInput
         @State private var limitText: String
         @State private var capText: String
@@ -58,15 +58,6 @@
                 .toolbar {
                     if !saved {
                         NativePlanningPauseAction(recovery: recovery, busy: busy) { dismiss() }
-                        ToolbarItemGroup(placement: .keyboard) {
-                            Spacer()
-                            Button {
-                                focused = nil
-                            } label: {
-                                Text.shell("Done")
-                            }
-                            .accessibilityIdentifier("native.budget.inputDone")
-                        }
                         ToolbarItem(placement: .cancellationAction) {
                             Button {
                                 askDiscard = true
@@ -74,6 +65,19 @@
                                 Text.shell("Cancel")
                             }
                             .disabled(busy || failure == .unknownOutcome)
+                        }
+                        if usesCompactInputActions {
+                            ToolbarItemGroup(placement: .confirmationAction) {
+                                inputDoneAction
+                                Button(action: save) {
+                                    Text.shell(prepared == nil ? "Save" : "Retry original save")
+                                        .fixedSize(horizontal: true, vertical: false)
+                                        .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .disabled(saveUnavailable)
+                                .accessibilityIdentifier("native.budget.save")
+                            }
                         }
                     }
                 }
@@ -105,41 +109,41 @@
         }
 
         private var editor: some View {
-            Form {
-                identitySection
-                scheduleSection
-                NativePlanningDraftFailure(recovery: recovery)
-                if invalid || failure != nil {
-                    Section {
-                        Text.shell(
-                            failure == .unknownOutcome
-                                ? "The save outcome is unknown. Retry the original command or check its outcome."
-                                : "Check the budget fields and current source. Your entries remain available.")
-                        if prepared != nil, failure != .unknownOutcome {
-                            Button {
-                                Task { await reviewAgain() }
-                            } label: {
-                                Text.shell("Review changes")
+            ScrollViewReader { proxy in
+                Form {
+                    identitySection
+                    scheduleSection
+                    NativePlanningDraftFailure(recovery: recovery)
+                    if invalid || failure != nil {
+                        Section {
+                            Text.shell(
+                                failure == .unknownOutcome
+                                    ? "The save outcome is unknown. Retry the original command or check its outcome."
+                                    : "Check the budget fields and current source. Your entries remain available.")
+                            if prepared != nil, failure != .unknownOutcome {
+                                Button {
+                                    Task { await reviewAgain() }
+                                } label: {
+                                    Text.shell("Review changes")
+                                }
+                                .buttonStyle(.actionCapsule)
                             }
-                            .buttonStyle(.actionCapsule)
                         }
+                        .accessibilityIdentifier("native.budget.failure")
                     }
-                    .accessibilityIdentifier("native.budget.failure")
                 }
-            }
-            .accessibilityIdentifier("native.budget.form")
-            .safeAreaInset(edge: .bottom) {
-                Button {
-                    save()
-                } label: {
-                    Text.shell(prepared == nil ? "Save" : "Retry original save")
-                        .font(.headline.weight(.bold)).foregroundStyle(ShellTint.ink(for: palette))
-                        .frame(maxWidth: .infinity, minHeight: 44)
+                .accessibilityIdentifier("native.budget.form")
+                .safeAreaInset(edge: .bottom) {
+                    if !usesCompactInputActions { footer }
                 }
-                .buttonStyle(.borderedProminent)
-                .disabled(busy || ledger.isSaving || ledger.isLoading || (prepared == nil && amounts == nil))
-                .accessibilityIdentifier("native.budget.save")
-                .padding().background(.background)
+                .onGeometryChange(for: CGRect.self) { geometry in
+                    let insets = geometry.safeAreaInsets, size = geometry.size
+                    return CGRect(
+                        x: insets.leading, y: insets.top, width: max(0, size.width - insets.leading - insets.trailing),
+                        height: max(0, size.height - insets.top - insets.bottom))
+                } action: { _ in
+                    if let focused { proxy.scrollTo(focused, anchor: .center) }
+                }
             }
         }
 
@@ -182,12 +186,39 @@
             .disabled(busy || prepared != nil)
         }
 
+    }
+
+    extension NativeBudgetForm {
+        private var usesCompactInputActions: Bool { verticalSizeClass == .compact && focused != nil }
+
+        private var saveUnavailable: Bool {
+            busy || ledger.isSaving || ledger.isLoading || (prepared == nil && amounts == nil)
+        }
+
+        private var inputDoneAction: some View {
+            Button {
+                focused = nil
+            } label: {
+                Text.shell("Done").fixedSize(horizontal: true, vertical: false)
+                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("native.budget.inputDone")
+        }
+
+        private var footer: some View {
+            NativeBudgetInputFooter(
+                showDone: focused != nil, retrying: prepared != nil, saveUnavailable: saveUnavailable,
+                done: { focused = nil }, save: save)
+        }
+
         private var identitySection: some View {
             Section {
                 Text(verbatim: shell.space.name)
                 Text.shell("Expense limit").font(.footnote).foregroundStyle(.secondary)
                 TextField(text: nameText) { Text.shell("Name") }
                     .focused($focused, equals: "native.budget.name").accessibilityIdentifier("native.budget.name")
+                    .id("native.budget.name")
                 Picker(
                     selection: Binding<String?>(
                         get: { input.currency?.code },
@@ -211,9 +242,6 @@
             .disabled(busy || prepared != nil)
         }
 
-    }
-
-    extension NativeBudgetForm {
         private var prepared: NativeBudgetPrepared? { submission?.pending }
         private var saved: Bool { submission?.saved == true || recovery?.saved == true }
         private var busy: Bool { submission?.isSubmitting == true || recovery?.busy == true }
@@ -370,11 +398,12 @@
                             typedFields.insert(identifier); text.wrappedValue = value
                         })
                 ) { Text.shell(title) }
-                .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                .keyboardType(.numbersAndPunctuation).autocorrectionDisabled().multilineTextAlignment(.trailing)
                 .focused($focused, equals: identifier).accessibilityIdentifier(identifier)
             } label: {
                 Text.shell(title)
             }
+            .id(identifier)
         }
 
         private func date(_ path: WritableKeyPath<NativeBudgetInput, FinancialDate>) -> Binding<Date> {
@@ -389,23 +418,4 @@
         }
     }
 
-    enum BudgetCycleUnit: String, CaseIterable {
-        case days = "Days", weeks = "Weeks", months = "Months", years = "Years"
-        func cycle(_ count: Int) -> BudgetCycle {
-            switch self {
-            case .days: .days(count)
-            case .weeks: .weeks(count)
-            case .months: .months(count)
-            case .years: .years(count)
-            }
-        }
-        static func split(_ cycle: BudgetCycle) -> (Self, Int) {
-            switch cycle {
-            case .days(let count): (.days, count)
-            case .weeks(let count): (.weeks, count)
-            case .months(let count): (.months, count)
-            case .years(let count): (.years, count)
-            }
-        }
-    }
 #endif

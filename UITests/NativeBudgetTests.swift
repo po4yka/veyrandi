@@ -25,17 +25,13 @@ final class NativeBudgetTests: XCTestCase {
         let name = app.textFields["native.budget.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout))
         name.tap(); name.typeText("Fortnight")
-        app.shellElement("native.budget.currency").tap(); app.buttons["EUR"].firstMatch.tap()
+        await selectNativeBudgetEuro(after: name, raw: "Fortnight", in: app)
         XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
         let limitField = app.textFields["native.budget.limit"]
         limitField.tap()
         XCTAssertTrue(app.keyboards.keys["1"].waitForExistence(timeout: shellTimeout))
         limitField.typeText("150")
-        let inputDone = app.buttons["native.budget.inputDone"]
-        XCTAssertTrue(inputDone.waitForExistence(timeout: shellTimeout))
-        guard inputDone.exists else { return }
-        inputDone.tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
+        await completeNativeBudgetInput(limitField, raw: "150", in: app, numeric: true)
         XCTAssertEqual(app.textFields["native.budget.limit"].value as? String, "150")
         app.shellElement("native.budget.cycle").tap(); app.buttons["Weeks"].tap()
         attachRolloverState(app, name: "Before budget interval increment")
@@ -85,11 +81,9 @@ final class NativeBudgetTests: XCTestCase {
         app.buttons["native.budget.edit"].tap()
         let limit = app.textFields["native.budget.limit"]
         XCTAssertTrue(limit.waitForExistence(timeout: shellTimeout))
-        limit.tap(); limit.press(forDuration: 1)
-        let selectAll = app.menuItems["Select All"]
-        XCTAssertTrue(selectAll.waitForExistence(timeout: shellTimeout))
-        guard selectAll.exists else { return }
-        selectAll.tap(); limit.typeText("200")
+        limit.tap()
+        await replaceSoftwareBudgetInput(limit, with: "200", previous: "150.00", in: app)
+        XCTAssertEqual(limit.value as? String, "200")
         let correctionReady = await waitForNativeAction(app.buttons["native.budget.save"], in: app)
         XCTAssertTrue(correctionReady); app.buttons["native.budget.save"].tap()
         XCTAssertTrue(app.shellElement("native.budget.saved").waitForExistence(timeout: shellTimeout))

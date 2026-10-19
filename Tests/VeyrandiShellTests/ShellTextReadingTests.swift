@@ -10,6 +10,31 @@ private func readingLines(_ text: [String]) -> [ShellTextReading.Line] {
 
 @Suite("Native rendered-text completeness")
 struct ShellTextReadingTests {
+    @Test("Unrepresented native boundary drift remains inside the captured viewport", arguments: [CGFloat(2), 3])
+    func observedBoundaryDrift(scale: CGFloat) {
+        let field = CGRect(x: 94, y: 157.00000000000009, width: 686, height: 65)
+        let viewport = CGRect(x: 0, y: 78, width: 874, height: 144)
+        let keyboard = CGRect(x: 75, y: 222, width: 724, height: 177)
+        #expect(!viewport.contains(field))
+        #expect(field.intersects(keyboard))
+        let pixels = ShellTextReading.pixelFrame(field, scale: scale)
+        #expect(pixels == CGRect(x: 94 * scale, y: 157 * scale, width: 686 * scale, height: 65 * scale))
+        #expect(ShellTextReading.pixelFrame(viewport, scale: scale).contains(pixels))
+        #expect(!pixels.intersects(ShellTextReading.pixelFrame(keyboard, scale: scale)))
+    }
+
+    @Test("One actual pixel below the viewport remains an overlap", arguments: [CGFloat(2), 3])
+    func onePixelOverflow(scale: CGFloat) {
+        let field = CGRect(x: 94, y: 157, width: 686, height: 65 + 1 / scale)
+        let viewport = ShellTextReading.pixelFrame(CGRect(x: 0, y: 78, width: 874, height: 144), scale: scale)
+        let keyboard = ShellTextReading.pixelFrame(CGRect(x: 75, y: 222, width: 724, height: 177), scale: scale)
+        let pixels = ShellTextReading.pixelFrame(field, scale: scale)
+        #expect(pixels.maxY - viewport.maxY == 1)
+        #expect(!viewport.contains(pixels))
+        #expect(pixels.intersects(keyboard))
+        #expect(pixels.intersection(keyboard).height == 1)
+    }
+
     @Test("The native blank leading behind the navigation bar is excluded from visible recognition")
     func observedVisibleLeading() {
         let frame = CGRect(x: 367, y: 210, width: 1888, height: 392)
