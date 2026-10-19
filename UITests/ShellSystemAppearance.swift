@@ -17,6 +17,7 @@ final class ShellSystemAppearance {
 
     private let settings: XCUIApplication
     private let original: State
+    private var restorationPending = true
 
     init() throws {
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
@@ -36,6 +37,7 @@ final class ShellSystemAppearance {
 
     func set(_ mode: XCUIDevice.Appearance, returningTo app: XCUIApplication? = nil) throws {
         guard mode == .light || mode == .dark else { throw Failure.unsupportedMode }
+        restorationPending = true
         settings.activate()
         try Self.openAppearance(in: settings)
         try Self.setAutomatic(false, in: settings)
@@ -49,6 +51,7 @@ final class ShellSystemAppearance {
     }
 
     func restore() {
+        guard restorationPending else { return }
         settings.activate()
         defer { settings.terminate() }
         do {
@@ -60,6 +63,7 @@ final class ShellSystemAppearance {
             guard state.automatic == original.automatic,
                 original.automatic == true || state.mode == original.mode
             else { throw Failure.unavailable("Settings did not restore the original appearance.") }
+            restorationPending = false
             Self.capture("Restored original system appearance", in: settings)
         } catch {
             Self.capture("System appearance restoration failed", in: settings)

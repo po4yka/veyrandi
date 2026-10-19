@@ -64,9 +64,11 @@ enum NativeExactValuePixels {
         let background = try XCTUnwrap(colors.max { $0.value < $1.value }?.key)
         let backgroundLuminance = luminance(background)
         let foreground = try XCTUnwrap(
-            colors.filter { luminance($0.key) < backgroundLuminance - 0.05 }.max { $0.value < $1.value })
+            colors.filter { abs(luminance($0.key) - backgroundLuminance) > 0.05 }.max { $0.value < $1.value })
         XCTAssertGreaterThanOrEqual(foreground.value, 12, "An actual flat glyph core must exist.")
-        return (backgroundLuminance + 0.05) / (luminance(foreground.key) + 0.05)
+        let foregroundLuminance = luminance(foreground.key)
+        return (max(backgroundLuminance, foregroundLuminance) + 0.05)
+            / (min(backgroundLuminance, foregroundLuminance) + 0.05)
     }
 
     private static func rgba(_ image: CGImage) throws -> [UInt8] {
