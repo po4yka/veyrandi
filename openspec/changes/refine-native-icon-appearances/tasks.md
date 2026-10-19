@@ -31,3 +31,4 @@
 - [x] 6.1 Observe real corrupt-fixture CLI regressions fail before implementing the validator.
 - [x] 6.2 Implement the validator and observe fixture tests plus the complete real collection pass; integrate normal check.sh and document its command, including complete-inventory index coherence.
 - [ ] 6.3 Run applicable tooling and asset checks, inspect final scope, prepare this slice for its requested main commit and push.
+- [x] 6.4 Prevent index inspection from hanging on a large staged collection and verify the regression through the public CLI.

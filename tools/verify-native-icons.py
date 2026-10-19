@@ -14,6 +14,7 @@ import stat
 import struct
 import subprocess
 import sys
+import tempfile
 import zipfile
 import zlib
 
@@ -190,8 +191,12 @@ def verify_zip(path, expected):
 
 
 def git_read(repo, *arguments, data=None):
-    result = subprocess.run(['git', '--literal-pathspecs', '-C', str(repo), *arguments],
-                            input=data, capture_output=True)
+    # A seekable request removes simultaneous blocking writes to two Git pipes.
+    with tempfile.TemporaryFile() as request:
+        request.write(data or b'')
+        request.seek(0)
+        result = subprocess.run(['git', '--literal-pathspecs', '-C', str(repo), *arguments],
+                                stdin=request, capture_output=True)
     require(result.returncode == 0,
             'Git index inspection failed: ' + result.stderr.decode('utf-8', errors='replace').strip())
     return result.stdout
