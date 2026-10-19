@@ -32,6 +32,13 @@ System captures MUST state runtime, device, wallpaper, tint, brightness, and siz
 - **THEN** representative hue, luminance, background, and size observations link to original captures
 - **AND** physical acceptance is claimed only for a connected signed iPhone that was actually inspected
 
+#### Scenario: Inspect the physical primary icon across appearances
+
+- **WHEN** the connected signed iPhone shows the current primary icon in Default, Dark, Clear Light, Clear Dark, Tinted Light and Tinted Dark
+- **THEN** the review records each observed appearance, representative low, middle and high tint luminance, and photographic wallpaper
+- **AND** any corrected artwork is checked again in the affected conditions without losing source details
+- **AND** only isolated icon crops are published and the original device appearance and wallpaper are restored
+
 ### Requirement: Deterministic icon artifact validation
 
 The public validation CLI SHALL fail for missing, corrupt, stale, unsafe, or inconsistent collection artifacts. It SHALL verify exact visible pixel assembly, masks, Mono alpha, native linked assets, exports, archives, the primary icon copy, and capture crops without external Python dependencies.

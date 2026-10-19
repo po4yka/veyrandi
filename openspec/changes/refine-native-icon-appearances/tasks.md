@@ -25,10 +25,12 @@
 - [x] 5.1 Run representative hue/luminance/wallpaper and small/large system appearance checks on dedicated Simulators, including search and settings; retain actual captures and limits.
 - [x] 5.2 Build/install with configured local signing and inspect the connected physical iPhone; retain actual device evidence without exposing personal data.
 - [x] 5.3 Publish the expanded comparison with precise observed coverage, prepare this slice for its requested main commit and push only after its required observations exist.
+- [ ] 5.4 Inspect the current primary icon on the physical iPhone in all six appearances, with representative low, middle and high tint luminance and photographic wallpaper; correct observed artwork defects and repeat affected cases.
+- [ ] 5.5 Add the expanded physical evidence to the comparison, preserve source pixels and private device data, verify exact crops, and restore the device's original appearance and wallpaper.
 
 ## 6. Artifact regression guard
 
 - [x] 6.1 Observe real corrupt-fixture CLI regressions fail before implementing the validator.
 - [x] 6.2 Implement the validator and observe fixture tests plus the complete real collection pass; integrate normal check.sh and document its command, including complete-inventory index coherence.
-- [ ] 6.3 Run applicable tooling and asset checks, inspect final scope, prepare this slice for its requested main commit and push.
+- [x] 6.3 Run applicable tooling and asset checks, inspect final scope, prepare this slice for its requested main commit and push.
 - [x] 6.4 Prevent index inspection from hanging on a large staged collection and verify the regression through the public CLI.
