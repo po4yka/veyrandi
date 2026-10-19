@@ -95,16 +95,14 @@ final class NativePlanningContrastTests: XCTestCase {
         XCTAssertTrue(app.windows.firstMatch.frame.contains(caption.frame), "The complete caption must be visible.")
         try measure(caption, completeTextLeaf: true, name: "Budget original expense-limit caption")
         captureScreen(app, name: "Light budget exact limit and meaningful caption")
+        let window = app.windows.firstMatch.frame
+        let center = window.insetBy(dx: 8, dy: 200)
         let periodHeaders = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", " – "))
-            .allElementsBoundByIndex.filter { app.windows.firstMatch.frame.intersects($0.frame) }
-        let edgeHeader = try XCTUnwrap(periodHeaders.max { $0.frame.minY < $1.frame.minY })
-        let center = app.windows.firstMatch.frame.insetBy(dx: 8, dy: 200)
-        for _ in 0..<10 {
-            if center.contains(edgeHeader.frame) { break }
-            let moveDown = edgeHeader.frame.midY < center.midY
-            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-            start.press(
-                forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: moveDown ? 100 : -100)))
+            .allElementsBoundByIndex.filter { window.contains($0.frame) }
+        let edgeHeader = try XCTUnwrap(
+            periodHeaders.min { abs($0.frame.midY - center.midY) < abs($1.frame.midY - center.midY) })
+        guard try frameBudgetAudit(app, heading: edgeHeader, amount: amount, caption: caption, center: center) else {
+            return
         }
         XCTAssertTrue(center.contains(edgeHeader.frame), "Audit the complete original header clear of scroll edges.")
         capture(edgeHeader, name: "Budget original period header centered before unchanged full contrast audit")
@@ -191,5 +189,124 @@ final class NativePlanningContrastTests: XCTestCase {
         hierarchy.name = name + " hierarchy"
         hierarchy.lifetime = .keepAlways
         add(hierarchy)
+    }
+}
+
+@MainActor
+private extension NativePlanningContrastTests {
+    func frameBudgetAudit(
+        _ app: XCUIApplication, heading: XCUIElement, amount: XCUIElement, caption: XCUIElement, center: CGRect
+    ) throws -> Bool {
+        let originalHeading = heading.label
+        var previous: (geometry: BudgetAuditGeometry, travel: CGFloat)?
+        for movement in 0...10 {
+            let sameHeading = heading.label == originalHeading
+            XCTAssertTrue(sameHeading, "Position the selected original period, without replacing it.")
+            guard sameHeading else { return false }
+            let window = app.windows.firstMatch
+            let detail = app.collectionViews["native.budget.detail"]
+            let bars = app.navigationBars.matching(identifier: "Contrast limit")
+            XCTAssertEqual(bars.count, 1)
+            guard bars.count == 1 else { return false }
+            let frame = detail.frame.intersection(window.frame)
+            var top = max(frame.minY, bars.firstMatch.frame.maxY)
+            var bottom = frame.maxY
+            for bar in app.tabBars.allElementsBoundByIndex where frame.intersects(bar.frame) {
+                let visible = frame.intersection(bar.frame)
+                if visible.midY < frame.midY {
+                    top = max(top, visible.maxY)
+                } else {
+                    bottom = min(bottom, visible.minY)
+                }
+            }
+            let content = CGRect(x: frame.minX, y: top, width: frame.width, height: bottom - top)
+            let text = try detail.snapshot().allDescendants.filter { $0.elementType == .staticText }
+                .map(\.frame).filter { !$0.isEmpty }
+            let geometry = BudgetAuditGeometry(
+                window: frame, content: content, center: center, heading: heading.frame,
+                required: [amount.frame, caption.frame], text: text)
+            let observation = XCTAttachment(string: "movement: \(movement)/10; \(geometry)")
+            observation.name = "Complete Budget audit frame \(movement)"; observation.lifetime = .keepAlways
+            add(observation)
+            if geometry.isComplete(after: 0) { return true }
+            guard movement < 10, content.height > 88 else { break }
+            let displacement: CGFloat?
+            if !center.contains(heading.frame) {
+                displacement = heading.frame.midY < center.midY ? 100 : -100
+            } else {
+                displacement = geometry.displacement
+            }
+            guard let displacement else { break }
+            let travel = geometry.touchTravel(displacement, after: previous)
+            let distance = min(abs(travel), content.height * 0.8, content.height - 88)
+            guard distance > 0 else { break }
+            previous = (geometry, displacement > 0 ? distance : -distance)
+            let startY = displacement > 0 ? content.minY + 44 : content.maxY - 44
+            let start = window.coordinate(withNormalizedOffset: .zero).withOffset(
+                CGVector(dx: content.midX - window.frame.minX, dy: startY - window.frame.minY))
+            let gesture = XCTAttachment(
+                string: "requested vertical displacement: \(displacement); distance: \(distance)")
+            gesture.name = "Budget audit native movement \(movement + 1)"; gesture.lifetime = .keepAlways
+            add(gesture)
+            start.press(
+                forDuration: 0.05,
+                thenDragTo: start.withOffset(CGVector(dx: 0, dy: displacement > 0 ? distance : -distance)),
+                withVelocity: .slow, thenHoldForDuration: 0.1)
+        }
+        captureScreen(app, name: "Incomplete Budget contrast frame")
+        XCTFail("Keep the original measured facts clear and every window-intersecting detail text frame complete.")
+        return false
+    }
+}
+
+private struct BudgetAuditGeometry {
+    let window: CGRect
+    let content: CGRect
+    let center: CGRect
+    let heading: CGRect
+    let required: [CGRect]
+    let text: [CGRect]
+
+    func touchTravel(_ intent: CGFloat, after previous: (geometry: Self, travel: CGFloat)?) -> CGFloat {
+        guard let previous, heading == previous.geometry.heading, required == previous.geometry.required,
+            window == previous.geometry.window, content == previous.geometry.content,
+            (intent > 0) == (previous.travel > 0)
+        else { return intent }
+        return intent + previous.travel
+    }
+
+    func isComplete(after displacement: CGFloat) -> Bool {
+        guard !window.isEmpty, !content.isEmpty, !text.isEmpty,
+            center.contains(heading.offsetBy(dx: 0, dy: displacement)),
+            required.allSatisfy({ content.contains($0.offsetBy(dx: 0, dy: displacement)) })
+        else { return false }
+        return text.allSatisfy { original in
+            guard !original.isNull, !original.isInfinite else { return false }
+            let frame = original.offsetBy(dx: 0, dy: displacement)
+            guard frame.intersects(window) else { return true }
+            return window.contains(frame)
+                && (content.contains(frame) || frame.maxY <= content.minY || frame.minY >= content.maxY)
+        }
+    }
+
+    var displacement: CGFloat? {
+        let bound = min(content.height * 0.8, content.height - 88)
+        guard bound > 0 else { return nil }
+        let edges = [window.minY, content.minY, content.maxY, window.maxY, center.minY, center.maxY]
+        let crossings = (text + required + [heading]).flatMap { frame in
+            edges.flatMap { [$0 - frame.minY, $0 - frame.maxY] }
+        }
+        let limits = Set((crossings + [-bound, 0, bound]).filter { $0.isFinite && abs($0) <= bound }).sorted()
+        // Between consecutive edge crossings the same complete-frame predicate holds.
+        // Choose an interior point, then verify the actual native result on the next iteration.
+        let candidates = zip(limits, limits.dropFirst()).map { (offset: ($0 + $1) / 2, width: $1 - $0) }
+            .filter { $0.offset != 0 && isComplete(after: $0.offset) }
+        // Move toward later content when possible; prefer room over a narrow edge interval.
+        let negative = candidates.filter { $0.offset < 0 }
+        let preferred = negative.isEmpty ? candidates.filter { $0.offset > 0 } : negative
+        return preferred.max { left, right in
+            if left.width == right.width { return left.offset > right.offset }
+            return left.width < right.width
+        }?.offset
     }
 }
