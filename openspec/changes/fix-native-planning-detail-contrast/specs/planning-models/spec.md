@@ -93,6 +93,11 @@ Budget and goal detail owners SHALL project financial fact values with semantic 
 - **AND** Budget render acceptance requires the complete actual native pixel boundary above, not issue filtering or a sample of visible values
 - **AND** element detection, hit region, sufficient element description and trait audits remain enforced without filtering at the initial and terminal detail poses
 
+#### Scenario: Full Budget system contrast qualification
+- **WHEN** the unchanged Budget contrast method reaches its full system audit after the original amount, caption and date checks
+- **THEN** the original full audit SHALL pass with every issue unhandled and the original pixel floors unchanged
+- **AND** a passing glyph measurement or native edge visual check alone does not complete this qualification
+
 ### Requirement: Budget date controls expose the selected financial day
 
 The native Budget anchor and horizon DatePickers SHALL expose their localized purpose and complete currently selected financial day, including its year, through the accessibility API. The value SHALL come from the actual bound FinancialDate and follow the interface locale. The controls SHALL retain native calendar interaction and unchanged financial inputs, bindings and horizon.
@@ -119,3 +124,12 @@ The native Budget anchor and horizon DatePickers SHALL expose their localized pu
 - **THEN** complete-support inclusion uses the central half of its actual bounds, derived from the midpoint diamond of the named squircle profile
 - **AND** this geometric inference is recorded separately from actual same-pose alpha/source observations and is not claimed as an exact GPU curve equation
 - **AND** unknown curves, other continuous profiles, unsupported corner flags and clipped support fail rather than choosing or trimming favorable glyph pixels
+
+### Requirement: Native Budget bottom edge separates financial text from pinned controls
+The Budget detail SHALL use the native hard bottom scroll-edge effect to separate scrolling financial text from pinned bottom tab controls, while preserving the original values, labels, dates, rows, navigation and accessibility leaves.
+
+#### Scenario: Budget rows pass beneath native tabs
+- **WHEN** accepted Budget period rows scroll beneath the native bottom tab controls
+- **THEN** the native hard edge prevents the observed financial glyph bleed through those controls
+- **AND** the native List, tab bar and all original accessibility leaves remain intact
+- **AND** the unchanged full system contrast audit remains a separate qualification with every issue unhandled

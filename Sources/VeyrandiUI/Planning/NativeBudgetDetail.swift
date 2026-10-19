@@ -22,6 +22,7 @@
                     Text.shell("Unavailable").foregroundStyle(Color.primary)
                 }
             }
+            .scrollEdgeEffectStyle(.hard, for: .bottom)
             .accessibilityIdentifier("native.budget.detail")
             .navigationTitle(
                 Text(

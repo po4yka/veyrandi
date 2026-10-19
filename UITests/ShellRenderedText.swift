@@ -101,14 +101,15 @@ extension XCTestCase {
             screenshot.image.size.width, element.frame.width, accuracy: 1, "The crop must match its AX width.")
         XCTAssertEqual(
             screenshot.image.size.height, element.frame.height, accuracy: 1, "The crop must match its AX height.")
+        let iconPixels = iconFrame.map { ShellTextReading.pixelFrame($0, scale: screenshot.image.scale) }
         let geometry = XCTAttachment(
             string:
                 "AX frame: \(element.frame); image size: \(screenshot.image.size); scale: \(screenshot.image.scale); "
                 + "orientation: \(screenshot.image.imageOrientation.rawValue); pixels: "
                 + "\(screenshot.image.cgImage?.width ?? 0)×\(screenshot.image.cgImage?.height ?? 0); "
                 + "icon frame: \(String(describing: iconFrame)); "
-                + "pixel frame: \(pixelFrame(frame, scale: screenshot.image.scale)); "
-                + "pixel icon: \(String(describing: iconFrame.map { pixelFrame($0, scale: screenshot.image.scale) })); "
+                + "pixel frame: \(ShellTextReading.pixelFrame(frame, scale: screenshot.image.scale)); "
+                + "pixel icon: \(String(describing: iconPixels)); "
                 + "requested appearance: \(appearance.rawValue); "
                 + "provider appearance: \(XCUIDevice.shared.appearance.rawValue)"
         )
@@ -123,8 +124,8 @@ extension XCTestCase {
         if let viewport {
             let visibleRegion = try XCTUnwrap(
                 ShellTextReading.visibleRegion(
-                    framePixels: pixelFrame(frame, scale: screenshot.image.scale),
-                    viewportPixels: pixelFrame(viewport, scale: screenshot.image.scale)),
+                    framePixels: ShellTextReading.pixelFrame(frame, scale: screenshot.image.scale),
+                    viewportPixels: ShellTextReading.pixelFrame(viewport, scale: screenshot.image.scale)),
                 "The complete phrase must have a nonempty recognition region inside the native viewport.")
             titleRegion = titleRegion.intersection(visibleRegion)
             _ = try XCTUnwrap(
@@ -193,13 +194,13 @@ extension XCTestCase {
         XCTAssertGreaterThan(scale, 0, "The actual screenshot must define a positive pixel scale.")
         XCTAssertGreaterThan(frame.width, 0)
         XCTAssertGreaterThan(frame.height, 0)
-        let pixels = pixelFrame(frame, scale: scale)
+        let pixels = ShellTextReading.pixelFrame(frame, scale: scale)
         XCTAssertGreaterThan(pixels.width, 0)
         XCTAssertGreaterThan(pixels.height, 0)
         let whole = CGRect(x: 0, y: 0, width: 1, height: 1)
         guard let iconFrame, !iconFrame.isEmpty else { return whole }
         XCTAssertFalse(iconFrame.isInfinite, "The actual decorative icon geometry must be finite.")
-        let iconPixels = pixelFrame(iconFrame, scale: scale)
+        let iconPixels = ShellTextReading.pixelFrame(iconFrame, scale: scale)
         if !pixels.intersects(iconPixels) { return whole }
         XCTAssertTrue(
             pixels.contains(iconPixels), "A decorative icon must not partly overlap the complete text pixels.")
@@ -208,15 +209,6 @@ extension XCTestCase {
         XCTAssertGreaterThan(region.height, 0, "The complete title region must have height.")
         XCTAssertTrue(whole.contains(region), "The title region must be unclipped.")
         return region
-    }
-
-    /// Projects native point coordinates onto the actual capture grid, removing only unrepresented subpixel drift.
-    private func pixelFrame(_ frame: CGRect, scale: CGFloat) -> CGRect {
-        let minX = (frame.minX * scale).rounded()
-        let minY = (frame.minY * scale).rounded()
-        let maxX = (frame.maxX * scale).rounded()
-        let maxY = (frame.maxY * scale).rounded()
-        return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
     }
 
 }

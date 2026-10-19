@@ -968,7 +968,7 @@ The existing Save fails and Offline toggles of Records and entry govern every ne
 
 | HTML surface | Native candidate | Notes |
 | --- | --- | --- |
-| Budget editor, envelope, and category levels | A `NavigationStack` sheet with a `Form`; a decimal `TextField` for the limit; `Button` in `.safeAreaInset(edge: .bottom)` for Save budget; `confirmationDialog` for Remove | The check group is a `Section` of `Label` rows; a grey Save keeps its reason in `accessibilityHint` |
+| Budget editor, envelope, and category levels | A `NavigationStack` sheet with a `Form`; a locale-aware decimal `TextField` with the native numbers-and-punctuation keyboard; focused-input Done above Save in the regular-height footer; native navigation Done and Save while input is focused at compact height; `confirmationDialog` for Remove | The check group is a `Section` of `Label` rows; a grey Save keeps its reason in `accessibilityHint` |
 | Occurrence sheet and its levels | A sheet with `.presentationDetents`; grouped `Button` rows; `DatePicker` for On a date; `confirmationDialog` for Approve and Delete | The status line is a `status` element; groups follow the DESIGN.md section 5 order |
 | Repeating payments block and rule sheet | A `Section` of `NavigationLink` rows with a state `Label`; a sheet for the rule | State is a word plus a symbol, never colour alone |
 | Subscription form and levels | A `Form` with `Toggle`, `DatePicker`, and a `Picker` pushed as a `NavigationLink` for currency, repeat, category, and account | The live yearly line is a `Text` below the amount field |
@@ -1048,6 +1048,16 @@ Memory only; a reload restores the fixture. The monthly-only and typed-category 
 ### Tests changed on purpose
 
 None of the existing tests changed. `tools/tests/test_root_mockup_p1.py` holds `BudgetTests`, `RegistryTests` and `P1HygieneTests`. The contract expected the Health envelope to show 18.03 spent (the Pharmacy record alone); the September ledger also holds a Clinic record of 30.00, so Health spent is 48.03 and the test states that figure.
+
+### Native Budget input completion (2026-10-18)
+
+Done ends the native keyboard session and retains raw input and the unfinished editor. It does not save or close the form. At regular height, one localized Done action appears above Save in the form-owned footer. At compact height with input focus, Done and Save move to the owning navigation bar and the footer returns after completion. Both commands retain their identifiers and existing actions; each requires a complete 44-point target, and Save keeps its original eligibility. Compact command labels keep their intrinsic width. The focused row uses stable identity and native scrolling when the Form size or safe-area insets change, so its label and value stay together. The Form, focus binding, parser and privacy observers stay in place. Limit and the optional rollover cap use the native numbers-and-punctuation keyboard with autocorrection disabled; the exact locale parser determines validity.
+
+The input action is separate from the mockup's envelope-level Done action, which closes that level. HTML does not emulate the system keyboard. Native qualification must prove complete active-field and label visibility, minimum 44-point commands, complete Done text in the actual pixels, ordinary one-tap keyboard dismissal, raw input and Save eligibility at normal and largest text, through both rotations. Visibility checks include any native prediction panel and use the actual capture grid for containment; the minimum target remains 44 points. Current native qualification confirms both rotations and ordinary Done activation on largest-text iPhone and normal-text iPad, with complete labels, values and Done text. The original Save/edit, draft, EN/RU decimal and rollover-cap checks also passed the matching form composition. Selected-source checks, full semantic analysis and the unsigned Simulator build passed. The separate phone full contrast audit is still red.
+
+### Native Budget detail scroll edge (2026-10-18)
+
+Use the native hard bottom scroll-edge effect on the existing Budget detail List. Original light-phone captures confirm that it prevents financial glyphs from bleeding through the tab controls. Preserve the native hierarchy, all rows, values, labels, privacy projections, bars, scrolling and accessibility leaves. A plain VStack did not change the native viewport and is rejected. This visual improvement does not qualify the full phone contrast audit: the SDK still flags an occluded €0.00 leaf under the tab bar. The full audit remains unfiltered and open; do not infer an SDK cause or broader appearance acceptance from this light-phone comparison. HTML does not model the UIKit viewport.
 
 ## P1 slice B2: occurrence actions and the plan lifecycle (2026-10-10)
 

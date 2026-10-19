@@ -1,16 +1,16 @@
 ## Why
 
-Installed light-mode budget and goal detail value/caption leaves originally failed the text contrast floor. Explicit semantic foregrounds correct that render boundary. Budget's remaining app-wide contrast result is not a valid measurement of its visible List text: Native29 and Native30 report retained accessibility nodes behind native chrome, including a Limit crop that contains Back pixels and a Currency crop that contains the OS Settings backlink.
+Native Budget and Goal detail text needs the DESIGN contrast roles. Later installed Budget captures also show financial glyphs bleeding through the native bottom tab controls. The hard bottom scroll edge removes that visible bleed, while the original phone full system contrast audit remains red on an occluded accessibility leaf.
 
 ## What Changes
 
-- Keep primary semantic financial facts and canonical secondary explanatory captions.
-- Keep the Budget native Edit action and its original palette tint.
-- Expose the actual bound anchor and horizon days as localized native DatePicker values before Save.
-- Replace Budget's invalid app-wide contrast measurement with complete installed native text coverage: accepted terms, every period header and fact, and native navigation/tab chrome at every actual traversal pose.
-- Require exact complete text, real unobscured pixels, a 4.5:1 floor for each label/value/date, bounded native traversal, and complete inventory plus actual List-end assertions.
-- Identify Back ink from the actual native image geometry at the measured pose. Keep its complete support and measure every full-coverage source pixel, including a faint minority, without a winning foreground histogram.
-- Keep element detection, hit region, sufficient element description and trait audits without issue filters. Keep Goal's original contrast method and Budget's original EUR150 and complete Expense limit assertions.
+- Retain primary semantic financial facts and the canonical secondary explanatory caption role without changing exact values, font sizes, calculations or privacy.
+- Retain only the native hard bottom scroll-edge effect on the Budget List as a bounded visual improvement.
+- Remove the rejected plain-VStack experiment: it left the actual List viewport and phone SDK failure unchanged.
+- Keep the original full contrast diagnostics, all issues unhandled and all pixel floors unchanged. Full system contrast qualification remains open; this visual slice does not complete the feature.
+- Add complete original-pixel coverage for the unchanged365-day Budget inventory, full date intervals and native chrome at every traversal pose.
+- Check exact visible Goal money separately from full-currency spoken accessibility labels.
+- Qualify each actual native Back image-view alpha mask against public stable geometry and original screenshot RGB, using only explicit synthetic DEBUG Simulator observation. Preserve the whole original raster and fail closed on unsupported geometry.
 
 ## Capabilities
 
@@ -20,8 +20,8 @@ None.
 
 ### Modified Capabilities
 
-- `planning-models`: Budget and goal detail facts meet the rendered contrast floor; Budget measurement covers actual visible native content throughout its accepted horizon.
+- `planning-models`: Native detail readability and separation of scrolling financial text from pinned bottom controls.
 
 ## Impact
 
-Two detail owners and the existing dedicated installed-app fixture. No financial input, currency, period, horizon, calculation, schema, source authority or contrast floor changes. The previous full Budget contrast audit remains recorded as failed; replacement acceptance needs a new observed run. Cash budgets, other appearances and other Planning owners remain outside this render proof.
+The existing detail owners and contrast regression boundary. The retained Budget edge change is one native modifier; it changes no model, rows, palette, bars, accessibility leaves, financial calculation or data format. Cash budgets and unobserved appearances remain outside the render proof.

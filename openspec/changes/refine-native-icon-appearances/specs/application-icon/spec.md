@@ -60,3 +60,9 @@ The repository icon validator SHALL offer an index check that follows the comple
 
 - **WHEN** an eligible metadata file differs from its index entry or a new eligible icon proof file has no index entry
 - **THEN** the index check fails instead of accepting only the working collection
+
+#### Scenario: Inspect a large staged inventory
+
+- **WHEN** the staged icon collection contains many unique Git objects
+- **THEN** the index check reads every object's metadata and content and returns a terminal result without blocking on Git input or output
+- **AND** the same delivery coherence rules apply to every object

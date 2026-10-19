@@ -1,5 +1,43 @@
 ## Context
 
+Earlier installed detail failures led to explicit primary financial facts and the canonical secondary explanatory caption role. Current Budget limit, caption and date glyph measurements pass at 21, 5.4596 and 18.8194 against the unchanged 4.5 floor. The full phone SDK audit still reports second-period Spending `€0.00` at `(324,798.1667,46,20.3333)`, behind native TabBar `(0,791,402,83)`. It supplies no supported failing color pair or root-cause attribution.
+
+## Goals / Non-Goals
+
+Retain the observed native visual improvement without changing financial facts, privacy, native navigation or accessibility content. Full system contrast qualification remains required and open. This slice does not claim a phone full-audit fix, a system defect, a chrome-excluding List viewport or unobserved appearance acceptance.
+
+## Decisions
+
+Keep explicit primary semantic financial facts and the generated secondary explanatory captions. Preserve native text size, owner masking, exact formatting, hidden/incomplete branches and calculations.
+
+Use `.scrollEdgeEffectStyle(.hard, for: .bottom)` on the existing Budget List. The pre-hard original shows Spending and amount glyphs through the tab controls; the hard-only original removes that bleed while preserving the controls. This follows DESIGN sections 2 and 9: financial text uses stable readable surfaces, and system scroll-edge effects remain native. Apple describes [hard](https://developer.apple.com/documentation/swiftui/scrolledgeeffectstyle/hard) as a nearly opaque boundary. The API is available at the iOS 26 deployment floor.
+
+Remove the isolated `VStack(spacing: 0)` wrapper. Actual NEXT measurements leave `native.budget.detail` at `(0,0,402,874)`, identical to hard-only FINAL, and report the same occluded amount rectangle. Its phone full audit fails; the plain-stack viewport hypothesis is rejected. Keep the title, toolbar and editor sheet on the original List chain. Do not replace it with another unverified container or gesture adjustment.
+
+The HTML reference `docs/design/mockups/root-screens.html` and handoff at base `0805845606c4fc9480d52d3e973fdc08251a2e44` do not model UIKit scroll-edge compositing or the backing accessibility viewport. The retained deviation is native system edge treatment, with no HTML layout change. Parent owns the matching handoff update.
+
+## Validation boundaries
+
+The same original contrast method, required limit/caption/date measurements and full unhandled SDK audit remain the public boundary. Keep every issue unhandled, existing floors, ten-move fixture bound and default diagnostics. A visible improvement does not convert the known phone audit failure into acceptance. Native and source receipts remain tied to their exact source seals.
+
+The closed NEXT run passed both rotation methods and M5 contrast, but phone contrast stayed red. FINAL hard-only had the same phone red. Preserve both results; do not infer a source palette cause, hide the occluded leaf or declare an SDK misattribution proved. Remaining appearance checks and full contrast qualification stay open.
+
+## Risks / Trade-offs
+
+- A clearer native bottom boundary does not fix accessibility viewport exposure. Keep the failed full audit and its open qualification task.
+- The visual comparison covers the observed light phone state. Do not extend it to dark mode, largest text or other detail owners without corresponding evidence.
+- Retaining native chrome avoids a custom material or bar implementation. No color token, padding, clipping or accessibility-hiding change is introduced.
+
+## Data policy
+
+No schema, data format or migration change. No user data enters logs or diagnostics from this modifier.
+
+## Additional native pixel qualification
+
+The following design adds the original-pixel and synthetic observation boundaries. Main's full unfiltered system audit and appearance gates above remain mandatory.
+
+## Context
+
 Actual installed value glyphs originally measured about 3.439:1 and explanatory captions about 4.004:1. Explicit primary fact text and the generated canonical secondary caption role address that failure. Native25 measured the original native Edit label at 20.51:1 after its primary foreground change.
 
 Native29 placed the same original period header clear of chrome and measured its date at 18.8194:1. The unfiltered app-wide contrast issue moved to terms and periods behind native bars. Native30 made the navigation background opaque but the auditor still reported the covered Currency and Limit nodes. Their retained crops contain the OS Settings backlink and the native Back control respectively. Those crops cannot measure the reported content glyphs because those glyphs are absent. Hard edges, hidden bottom edges and opaque bar backgrounds did not fix this measurement scope.
@@ -12,7 +50,7 @@ Keep the actual contrast floor and strengthen exact native render coverage witho
 
 Use semantic primary text for meaningful native financial fact branches and the canonical generated secondary label for explanatory captions. Keep the native Edit button, its action and its original palette tint. The original tint measured 6.65:1, above the 4.5:1 floor. The primary-text experiment did not correct the invalid app-wide measurement and is removed.
 
-Replace only Budget's app-wide contrast call. Preserve its original EUR150 exact-value measurement and the complete Expense limit caption assertions. Run the four existing semantic audit types at the initial and terminal detail poses with no issue handler or filter.
+Preserve Main's original full unfiltered Budget contrast audit as an additional mandatory boundary, before the complete native traversal. Retain the original EUR150 exact-value measurement and complete Expense limit caption assertions. Run the four existing semantic audit types at the initial and terminal detail poses with no issue handler or filter. None of the pixel checks supersedes or waives the original full system audit.
 
 Capture the actual native form anchor and horizon before the original Save. Require the original full 365-day creation horizon. Build the complete expected render inventory from these independently captured inputs and the accepted monthly schedule; verify the detail dates equal the captured form dates. A shortened or changed detail horizon cannot shorten the expected inventory. The number of monthly periods follows the captured 365-day range and is not a globally hardcoded calendar-sensitive value. Terms include caption, currency, limit, repeat interval, both dates and rollover policy. Every original period includes its complete header, Spending, Outgoing carry and Remaining labels and separate exact amounts. Monthly boundaries use the independently captured creation anchor, not the test machine's date or a shortened detail horizon.
 
@@ -24,7 +62,7 @@ Measure native title, original Edit text and all five tab labels separately at e
 
 ## Risks and validation
 
-This is a replacement measurement contract, not a claim that the original complete contrast audit passed. Native125 completes the existing fixture, but the retained Back sampler counterexample remains open; actual alpha capture and mapping are not qualified. Parent must inspect the source patch, run the original named Budget method on the installed app, inspect original and measured pixels, verify complete inventory/end evidence, and complete local gates before acceptance. Native List virtualization may require causal fixture correction if it prevents complete coverage; it must never reduce the expected inventory or accept missing rows.
+This adds a separate exact-pixel measurement contract; it does not replace the original complete contrast audit or claim that audit passed. Native125 completes the existing fixture, but the retained Back sampler counterexample remains open; actual alpha capture and mapping are not qualified. Parent must inspect the source patch, run the original named Budget method on the installed app, inspect original and measured pixels, verify complete inventory/end evidence, and complete local gates before acceptance. Native List virtualization may require causal fixture correction if it prevents complete coverage; it must never reduce the expected inventory or accept missing rows.
 
 No data format change or migration applies.
 

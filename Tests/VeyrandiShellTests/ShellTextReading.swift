@@ -8,6 +8,15 @@ enum ShellTextReading {
         let bounds: CGRect
     }
 
+    /// Projects native point coordinates onto the actual capture grid, removing only unrepresented subpixel drift.
+    static func pixelFrame(_ frame: CGRect, scale: CGFloat) -> CGRect {
+        let minX = (frame.minX * scale).rounded()
+        let minY = (frame.minY * scale).rounded()
+        let maxX = (frame.maxX * scale).rounded()
+        let maxY = (frame.maxY * scale).rounded()
+        return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
+    }
+
     /// Display-normalized Vision region from actual capture-grid rectangles, with no image transform.
     static func visibleRegion(framePixels: CGRect, viewportPixels: CGRect) -> CGRect? {
         guard valid(framePixels), valid(viewportPixels) else { return nil }

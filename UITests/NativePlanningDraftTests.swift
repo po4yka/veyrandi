@@ -21,12 +21,11 @@ final class NativePlanningDraftTests: XCTestCase {
         newBudget.tap()
         let name = app.textFields["native.budget.name"]
         XCTAssertTrue(name.waitForExistence(timeout: shellTimeout)); name.tap(); name.typeText("Paused budget")
-        app.shellElement("native.budget.currency").tap(); app.buttons["EUR"].firstMatch.tap()
+        await selectNativeBudgetEuro(after: name, raw: "Paused budget", in: app)
         let limit = app.textFields["native.budget.limit"]
         XCTAssertTrue(limit.waitForExistence(timeout: shellTimeout)); limit.tap()
         XCTAssertTrue(app.keyboards.keys["1"].waitForExistence(timeout: shellTimeout)); limit.typeText("12.")
-        app.buttons["native.budget.inputDone"].tap()
-        XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: shellTimeout))
+        await completeNativeBudgetInput(limit, raw: "12.", in: app, numeric: true)
         XCTAssertFalse(app.buttons["native.budget.save"].isEnabled)
         keepRender("Incomplete budget before pause", in: app)
         let pause = app.buttons["native.planning.pause"]
@@ -50,10 +49,9 @@ final class NativePlanningDraftTests: XCTestCase {
         keepRender("Exact incomplete budget after relaunch", in: app)
         let currency = app.shellElement("native.budget.currency")
         XCTAssertTrue((currency.label + (currency.value as? String ?? "")).contains("EUR"))
-        limit.tap(); limit.press(forDuration: 1)
-        let selectAll = app.menuItems["Select All"]
-        XCTAssertTrue(selectAll.waitForExistence(timeout: shellTimeout)); guard selectAll.exists else { return }
-        selectAll.tap(); limit.typeText("20")
+        limit.tap()
+        await replaceSoftwareBudgetInput(limit, with: "20", previous: "12.", in: app)
+        XCTAssertEqual(limit.value as? String, "20")
         let saveReady = await waitForNativeAction(app.buttons["native.budget.save"], in: app)
         XCTAssertTrue(saveReady); guard saveReady else { return }
         app.buttons["native.budget.save"].tap()
