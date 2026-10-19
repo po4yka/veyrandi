@@ -1,4 +1,5 @@
 #if os(macOS)
+    import CoreML
     import Foundation
     import ImageIO
     import SwiftUI
@@ -12,10 +13,12 @@
         struct Result {
             let image: CGImage
             let text: String
-            let lines: [VNRecognizedTextObservation]
+            let lines: [RecognizedTextObservation]
         }
 
-        static func render(_ fixture: DifferenceRenderFixture, name: String, width: CGFloat = 335) throws -> Result {
+        static func render(
+            _ fixture: DifferenceRenderFixture, name: String, width: CGFloat = 335
+        ) async throws -> Result {
             let view = DifferenceCard(summary: fixture.summary, surface: fixture.surface) { _ in }
                 .frame(width: width, alignment: .leading)
                 .padding(16)
@@ -29,25 +32,23 @@
             renderer.scale = 3
             let image = try #require(renderer.cgImage, "ImageRenderer must produce the actual card")
             try export(image, name: name)
-            let request = VNRecognizeTextRequest()
-            request.recognitionLevel = .accurate
-            request.recognitionLanguages = [
-                fixture.locale.language.languageCode?.identifier == "ru" ? "ru-RU" : "en-US"
-            ]
-            request.usesLanguageCorrection = true
-            try VNImageRequestHandler(cgImage: image).perform([request])
-            let lines = request.results ?? []
-            let text = try lines.map { try recognizedLine($0, in: image, languages: request.recognitionLanguages) }
-                .joined(separator: " ")
+            let language = fixture.locale.language.languageCode?.identifier == "ru" ? "ru-RU" : "en-US"
+            let languages = [Locale.Language(identifier: language)]
+            let lines = try await recognize(image, languages: languages)
+            var recognized: [String] = []
+            for line in lines {
+                recognized.append(try await recognizedLine(line, in: image, languages: languages))
+            }
+            let text = recognized.joined(separator: " ")
             return .init(image: image, text: text, lines: lines)
         }
 
         /// Fixed two-stage OCR retains full pixel resolution of each detected line.
         /// This does not substitute model text for unreadable glyphs or alter the expected amount.
         private static func recognizedLine(
-            _ line: VNRecognizedTextObservation, in image: CGImage, languages: [String]
-        ) throws -> String {
-            let box = line.boundingBox
+            _ line: RecognizedTextObservation, in image: CGImage, languages: [Locale.Language]
+        ) async throws -> String {
+            let box = line.boundingBox.cgRect
             let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
             let rect = CGRect(
                 x: box.minX * CGFloat(image.width), y: (1 - box.maxY) * CGFloat(image.height),
@@ -55,12 +56,32 @@
             )
             .insetBy(dx: -12, dy: -12).intersection(bounds).integral
             let pixels = try #require(image.cropping(to: rect))
-            let request = VNRecognizeTextRequest()
+            let lines = try await recognize(pixels, languages: languages)
+            return lines.compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
+        }
+
+        private static func recognize(
+            _ image: CGImage, languages: [Locale.Language]
+        ) async throws -> [RecognizedTextObservation] {
+            var request = RecognizeTextRequest(.revision3)
             request.recognitionLevel = .accurate
             request.recognitionLanguages = languages
             request.usesLanguageCorrection = true
-            try VNImageRequestHandler(cgImage: pixels).perform([request])
-            return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
+            request.automaticallyDetectsLanguage = false
+            request.minimumTextHeightFraction = 0
+            request.customWords = []
+            request.regionOfInterest = .fullImage
+            let stages = request.supportedComputeStageDevices
+            try #require(!stages.isEmpty, "Text recognition must report supported compute stages")
+            for (stage, devices) in stages {
+                let cpus = devices.filter { if case .cpu = $0 { true } else { false } }
+                let cpu = try #require(
+                    cpus.count == 1 ? cpus.first : nil,
+                    "Text recognition must support exactly one CPU for \(stage)")
+                request.setComputeDevice(cpu, for: stage)
+                try #require(request.computeDevice(for: stage) == cpu, "Text recognition must retain the selected CPU")
+            }
+            return try await request.perform(on: image, orientation: .up)
         }
 
         /// Normalize OCR spacing and equivalent minus glyphs; retain every digit, decimal separator, word and sign.
